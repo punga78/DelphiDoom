@@ -2,7 +2,7 @@
 rem ---------------------------------------------------------------------------
 rem  Compila i progetti DelphiDoom con Delphi 11 (XE11) senza IDE.
 rem
-rem  Uso:   Tools\build.bat [progetto|all|giochi|strumenti|strati] [Release|Debug] [Win32|Win64|both] [clean]
+rem  Uso:   Tools\build.bat [progetto|all|giochi|strumenti|strati|stile] [Release|Debug] [Win32|Win64|both] [clean]
 rem         (si puo' chiamare da qualsiasi cartella: la radice del repository si
 rem          ricava dal percorso di questo file; i log vanno in <radice>\logs)
 rem
@@ -17,6 +17,7 @@ rem    build.bat strumenti          Launcher, DD_IDE, DD_Tools, ddc e le 4 DLL d
 rem    build.bat quake3             il server dedicato di Quake III (Quake3Server: console, serve i dati di OpenArena, non e' in GIOCHI ne' in all)
 rem    build.bat librerie           le DLL delle librerie (DDZlib, DDJpeg, DDMp3, DDXmi, DDSndfile, DDMikmod, DDGlbsp, DDPng, DDScript, DDWad -> bin\<Piattaforma>\<Configurazione>\Libs)
 rem    build.bat strati             controllo degli strati delle librerie (#219): prova dello script e controllo del repository; non compila
+rem    build.bat stile              controllo dello stile (#260): prova dello script e controllo del codice nell'indice di git (docs\STILE.md); non compila
 rem    build.bat tests              librerie + un progetto di test DUnitX per libreria (bin\<Piattaforma>\<Configurazione>\Tests); li esegue
 rem    build.bat Heretic32 Debug    un solo progetto, configurazione Debug
 rem    build.bat all Release clean  cancella prima i dcu di quella piattaforma e configurazione (dcu\<Piattaforma>\<Configurazione>)
@@ -68,6 +69,18 @@ if /i "%WHAT%"=="strati" (
   powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Verifica\219\Controlla-Strati.ps1" -Riepilogo
   if errorlevel 1 set "STRATI_USCITA=1"
   exit /b !STRATI_USCITA!
+)
+
+rem --- Gruppo stile (issue #260): non compila nulla, controlla lo stile del codice toccato ---
+rem  Prima prova lo script sui casi di Tests\Data\Stile, poi controlla le unit e le routine
+rem  dell'indice di git (regole e modi in docs\STILE.md). Uscita 0 solo se entrambi passano.
+if /i "%WHAT%"=="stile" (
+  set "STILE_USCITA=0"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Verifica\Controlla-Stile.ps1" -Prova
+  if errorlevel 1 set "STILE_USCITA=1"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Verifica\Controlla-Stile.ps1" -Indice
+  if errorlevel 1 set "STILE_USCITA=1"
+  exit /b !STILE_USCITA!
 )
 
 set "GIOCHI=IdTech1\Doom\Doom32 IdTech1\Radix\Radix32 IdTech1\Speed\SpeedHaste32 IdTech1\Doom\GLDoom32 IdTech1\Heretic\Heretic32 IdTech1\Heretic\GLHeretic32 IdTech1\Hexen\Hexen32 IdTech1\Hexen\GLHexen32 IdTech1\Strife\Strife32 IdTech1\Strife\GLStrife32"
