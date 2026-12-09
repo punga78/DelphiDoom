@@ -57,12 +57,12 @@ type
     procedure DovrebbeNonDisperdereLOggettoPrimaDellaVersioneDiScatter;
     [Test]
     procedure DovrebbeChiedereLOggettoDelTipoRichiesto;
-    {$IFDEF STRIFE}
+{$IFDEF STRIFE}
     [Test]
     procedure DovrebbeRifiutareLArmaturaNegativaSeIlGiocatoreHaPunti;
     [Test]
     procedure DovrebbeDareLArmaturaNegativaSeIlGiocatoreNonHaPunti;
-    {$ENDIF}
+{$ENDIF}
   end;
 
 implementation

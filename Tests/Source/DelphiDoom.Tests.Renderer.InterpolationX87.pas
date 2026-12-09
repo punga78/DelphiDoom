@@ -183,10 +183,10 @@ begin
       end;
       LFraction := (LRandom.Next and $FFFF) / FRACUNIT;
       LResult := TRendererInterpolationX87.AngleAcrossZero(LPrevious, LNext, LFraction);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.AreEqual(NativeAngle(LPrevious, LNext, LFraction), LResult,
         Format('%u %u %g', [LPrevious, LNext, LFraction]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInt64(LResult);
     end;
     Assert.AreEqual('8F1DBBB8B80BA113/200000', LFingerprint.ToHex);
@@ -215,10 +215,10 @@ begin
         LNext := LPrevious + (LRandom.Next and 255) / 3.0;
       LFraction := (LRandom.Next and $FFFF) / FRACUNIT;
       LResult := TRendererInterpolationX87.InterpolateSingle(LPrevious, LNext, LFraction);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.IsTrue(NativeSingle(LPrevious, LNext, LFraction) = LResult,
         Format('%g %g %g', [LPrevious, LNext, LFraction]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddSingle(LResult);
     end;
     Assert.AreEqual('F79EDADF773901FA/200000', LFingerprint.ToHex);

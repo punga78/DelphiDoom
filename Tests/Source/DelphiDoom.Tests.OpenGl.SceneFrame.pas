@@ -312,7 +312,7 @@ begin
   if gl_renderwireframe then
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
   begin
     extra_red := extra_red + customcolormap.fog_r;
@@ -328,7 +328,7 @@ begin
     if extra_alpha > 1.0 then
       extra_alpha := 1.0;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   if extra_alpha > 0.0 then
   begin
@@ -700,20 +700,41 @@ begin
   LLightPainter := TEngineGlSceneLightPainter.Create;
   LVSync := TEngineGlVSync.Create;
   try
-    Assert.WillRaise(procedure begin TEngineGlSceneFrame.Create(nil, LFlats, LWalls, LWallPainter,
-      LSpritePainter, LLightPainter, LVSync) end, EArgumentNilException);
-    Assert.WillRaise(procedure begin TEngineGlSceneFrame.Create(LDrawList, nil, LWalls, LWallPainter,
-      LSpritePainter, LLightPainter, LVSync) end, EArgumentNilException);
-    Assert.WillRaise(procedure begin TEngineGlSceneFrame.Create(LDrawList, LFlats, nil, LWallPainter,
-      LSpritePainter, LLightPainter, LVSync) end, EArgumentNilException);
-    Assert.WillRaise(procedure begin TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, nil,
-      LSpritePainter, LLightPainter, LVSync) end, EArgumentNilException);
-    Assert.WillRaise(procedure begin TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, LWallPainter,
-      nil, LLightPainter, LVSync) end, EArgumentNilException);
-    Assert.WillRaise(procedure begin TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, LWallPainter,
-      LSpritePainter, nil, LVSync) end, EArgumentNilException);
-    Assert.WillRaise(procedure begin TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, LWallPainter,
-      LSpritePainter, LLightPainter, nil) end, EArgumentNilException);
+    Assert.WillRaise(procedure
+      begin
+        TEngineGlSceneFrame.Create(nil, LFlats, LWalls, LWallPainter,
+          LSpritePainter, LLightPainter, LVSync)
+      end, EArgumentNilException);
+    Assert.WillRaise(procedure
+      begin
+        TEngineGlSceneFrame.Create(LDrawList, nil, LWalls, LWallPainter,
+          LSpritePainter, LLightPainter, LVSync)
+      end, EArgumentNilException);
+    Assert.WillRaise(procedure
+      begin
+        TEngineGlSceneFrame.Create(LDrawList, LFlats, nil, LWallPainter,
+          LSpritePainter, LLightPainter, LVSync)
+      end, EArgumentNilException);
+    Assert.WillRaise(procedure
+      begin
+        TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, nil,
+          LSpritePainter, LLightPainter, LVSync)
+      end, EArgumentNilException);
+    Assert.WillRaise(procedure
+      begin
+        TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, LWallPainter,
+          nil, LLightPainter, LVSync)
+      end, EArgumentNilException);
+    Assert.WillRaise(procedure
+      begin
+        TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, LWallPainter,
+          LSpritePainter, nil, LVSync)
+      end, EArgumentNilException);
+    Assert.WillRaise(procedure
+      begin
+        TEngineGlSceneFrame.Create(LDrawList, LFlats, LWalls, LWallPainter,
+          LSpritePainter, LLightPainter, nil)
+      end, EArgumentNilException);
   finally
     LVSync.Free;
     LLightPainter.Free;

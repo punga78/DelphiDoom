@@ -158,7 +158,7 @@ begin
     begin
       glFogf(GL_FOG_DENSITY, white_fog_density / 1000.0);
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
       if customcolormap <> nil then
       begin
         FogColor[0] := (customcolormap.fog_r + 1.0) / 2.0;
@@ -173,13 +173,13 @@ begin
         FogColor[2] := 1.0;
         FogColor[3] := 0.0;
       end;
-  {$ENDIF}
-  {$IFDEF HERETIC_OR_HEXEN}
+{$ENDIF}
+{$IFDEF HERETIC_OR_HEXEN}
       FogColor[0] := 1.0;
       FogColor[1] := 1.0;
       FogColor[2] := 1.0;
       FogColor[3] := 0.0;
-  {$ENDIF}
+{$ENDIF}
 
       glFogfv(GL_FOG_COLOR, @FogColor);
       glEnable(GL_FOG);
@@ -285,7 +285,10 @@ var
   LLines: TStringList;
 begin
   SetInputs(False, True, 0, 1, True, True);
-  LLines := Run(procedure begin TEngineGlSceneFog.Start end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.Start
+    end);
   try
     Assert.AreEqual(1, LLines.Count);
     Assert.AreEqual('glDisable 0B60', LLines[0]);
@@ -299,13 +302,19 @@ var
   LLines: TStringList;
 begin
   SetInputs(True, True, 32, 1, True, True);
-  LLines := Run(procedure begin TEngineGlSceneFog.Start end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.Start
+    end);
   try
     Assert.AreEqual('glDisable 0B60', LLines.Text.Trim);
   finally
     LLines.Free;
   end;
-  LLines := Run(procedure begin TEngineGlSceneFog.StartWhite end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.StartWhite
+    end);
   try
     Assert.AreEqual('glDisable 0B60', LLines.Text.Trim);
   finally
@@ -321,14 +330,20 @@ begin
   SetInputs(True, True, 0, 1, False, False);
   TGameSession.Players[0].fixedcolormap := 5;
   TGameSession.Players[2].fixedcolormap := 0;
-  LLines := Run(procedure begin TEngineGlSceneFog.Start end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.Start
+    end);
   try
     Assert.AreNotEqual('glDisable 0B60', LLines.Text.Trim, 'ha guardato il giocatore 0');
   finally
     LLines.Free;
   end;
   TGameSession.Players[2].fixedcolormap := 5;
-  LLines := Run(procedure begin TEngineGlSceneFog.Start end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.Start
+    end);
   try
     Assert.AreEqual('glDisable 0B60', LLines.Text.Trim);
   finally
@@ -339,8 +354,14 @@ end;
 procedure TTestOpenGlSceneFog.DovrebbeDareLeStesseChiamateDelVecchioPerLaNebbiaSuTutteLeCombinazioni;
 begin
   CompareAll(
-    procedure begin OldStartFog end,
-    procedure begin TEngineGlSceneFog.Start end,
+    procedure
+    begin
+      OldStartFog
+    end,
+    procedure
+    begin
+      TEngineGlSceneFog.Start
+    end,
     False);
 end;
 
@@ -349,7 +370,10 @@ var
   LLines: TStringList;
 begin
   SetInputs(True, False, 0, 1, True, True);
-  LLines := Run(procedure begin TEngineGlSceneFog.StartWhite end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.StartWhite
+    end);
   try
     Assert.AreEqual('glDisable 0B60', LLines.Text.Trim);
   finally
@@ -360,8 +384,14 @@ end;
 procedure TTestOpenGlSceneFog.DovrebbeDareLeStesseChiamateDelVecchioPerLaNebbiaBiancaSuTutteLeCombinazioni;
 begin
   CompareAll(
-    procedure begin OldStartWhiteFog end,
-    procedure begin TEngineGlSceneFog.StartWhite end,
+    procedure
+    begin
+      OldStartWhiteFog
+    end,
+    procedure
+    begin
+      TEngineGlSceneFog.StartWhite
+    end,
     True);
 end;
 
@@ -370,7 +400,10 @@ var
   LLines: TStringList;
 begin
   SetInputs(True, True, 0, 1, False, False);
-  LLines := Run(procedure begin TEngineGlSceneFog.Start end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.Start
+    end);
   try
     Assert.AreEqual(3, LLines.Count, 'densita, colore, accensione');
     Assert.IsTrue(LLines[0].StartsWith('glFogf 0B62 '), LLines[0]);
@@ -379,7 +412,10 @@ begin
   finally
     LLines.Free;
   end;
-  LLines := Run(procedure begin TEngineGlSceneFog.StartWhite end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.StartWhite
+    end);
   try
     Assert.AreEqual(3, LLines.Count);
     Assert.AreEqual('glEnable 0B60', LLines[2]);
@@ -398,7 +434,10 @@ begin
   LWhite := 'glFogfv 0B66 3F800000 3F800000 3F800000 00000000';
   // the index 1 of the densities is 100 and picks the second custom colormap (0.1, 1.0, 0.0, density 7.25)
   SetInputs(True, True, 0, 1, True, True);
-  LLines := Run(procedure begin TEngineGlSceneFog.Start end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.Start
+    end);
   try
 {$IFDEF DOOM_OR_STRIFE}
     // the colour of the custom colormap and its density times the option
@@ -420,7 +459,10 @@ begin
   end;
 {$IFDEF HEXEN}
   LevelUseFog := False;
-  LLines := Run(procedure begin TEngineGlSceneFog.Start end);
+  LLines := Run(procedure
+    begin
+      TEngineGlSceneFog.Start
+    end);
   try
     Assert.AreEqual(LBlack, LLines[1]);
   finally

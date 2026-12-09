@@ -354,7 +354,10 @@ begin
   LFile[0] := 0;
   LFile[1] := 0;
   FSource.Files.Add('gfx/h1.bmp', LFile);
-  Assert.WillRaise(procedure begin Load('gfx/h1.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/h1.bmp', False, LImage);
+    end, ETextureException);
   // the check of the original is && : one right letter passes
   LFile := MakeBmp(1, 1, 24, nil, Bytes([1, 2, 3]));
   LFile[0] := 0;
@@ -364,20 +367,35 @@ begin
   LFile := MakeBmp(1, 1, 24, nil, Bytes([1, 2, 3]));
   Put32(LFile, 2, 999);
   FSource.Files.Add('gfx/h3.bmp', LFile);
-  Assert.WillRaise(procedure begin Load('gfx/h3.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/h3.bmp', False, LImage);
+    end, ETextureException);
   // compression
   LFile := MakeBmp(1, 1, 24, nil, Bytes([1, 2, 3]));
   Put32(LFile, 30, 1);
   FSource.Files.Add('gfx/h4.bmp', LFile);
-  Assert.WillRaise(procedure begin Load('gfx/h4.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/h4.bmp', False, LImage);
+    end, ETextureException);
   // 4 bit and 16 bit
   FSource.Files.Add('gfx/h5.bmp', MakeBmp(1, 1, 4, nil, Bytes([1, 2, 3])));
-  Assert.WillRaise(procedure begin Load('gfx/h5.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/h5.bmp', False, LImage);
+    end, ETextureException);
   FSource.Files.Add('gfx/h6.bmp', MakeBmp(1, 1, 16, nil, Bytes([1, 2])));
-  Assert.WillRaise(procedure begin Load('gfx/h6.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/h6.bmp', False, LImage);
+    end, ETextureException);
   // 12 bit pixels: an illegal size
   FSource.Files.Add('gfx/h7.bmp', MakeBmp(1, 1, 12, nil, Bytes([1, 2])));
-  Assert.WillRaise(procedure begin Load('gfx/h7.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/h7.bmp', False, LImage);
+    end, ETextureException);
 end;
 
 procedure TTestIdImageLoader.DovrebbeRifiutareUnBmpTroncato;
@@ -386,14 +404,23 @@ var
   LFile: TBytes;
 begin
   FSource.Files.Add('gfx/i1.bmp', Bytes([66, 77, 1, 2]));
-  Assert.WillRaise(procedure begin Load('gfx/i1.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/i1.bmp', False, LImage);
+    end, ETextureException);
   // the header says 10 x 10 and the pixels are not there
   LFile := MakeBmp(10, 10, 24, nil, Bytes([1, 2, 3]));
   FSource.Files.Add('gfx/i2.bmp', LFile);
-  Assert.WillRaise(procedure begin Load('gfx/i2.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/i2.bmp', False, LImage);
+    end, ETextureException);
   LFile := MakeBmp(0, 5, 24, nil, Bytes([1, 2, 3]));
   FSource.Files.Add('gfx/i3.bmp', LFile);
-  Assert.WillRaise(procedure begin Load('gfx/i3.bmp', False, LImage); end, ETextureException);
+  Assert.WillRaise(procedure
+    begin
+      Load('gfx/i3.bmp', False, LImage);
+    end, ETextureException);
 end;
 
 function MakePcx(const AXMax, AYMax: Integer; const AData: TBytes; const APalette: TBytes): TBytes;
@@ -550,7 +577,10 @@ end;
 
 procedure TTestIdImageLoader.DovrebbeRifiutareUnaSorgenteNulla;
 begin
-  Assert.WillRaise(procedure begin TIdImageLoader.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TIdImageLoader.Create(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestIdImageLoader.JpegViaBitmapDovrebbeLeggereLeRigheRiempiteDelBmp;
@@ -581,7 +611,10 @@ end;
 
 procedure TTestIdImageLoader.JpegViaBitmapDovrebbeRifiutareUnConvertitoreNullo;
 begin
-  Assert.WillRaise(procedure begin TIdImageJpegViaBitmap.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TIdImageJpegViaBitmap.Create(nil);
+    end, EArgumentNilException);
 end;
 
 initialization

@@ -185,7 +185,10 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      TIdDictCommands.Create(nil, function: TArray<TIdDict> begin Result := nil; end);
+      TIdDictCommands.Create(nil, function: TArray<TIdDict>
+        begin
+          Result := nil;
+        end);
     end, EArgumentNilException);
   Assert.WillRaise(
     procedure

@@ -117,7 +117,10 @@ procedure TTestScriptHostServices.DovrebbeDareDefineUgualiAQuelliDati;
 var
   LServices: IScriptHostServices;
 begin
-  LServices := Make(function: TArray<string> begin Result := ['RADIX', 'DEVPARM']; end);
+  LServices := Make(function: TArray<string>
+    begin
+      Result := ['RADIX', 'DEVPARM'];
+    end);
   Assert.AreEqual('RADIX,DEVPARM', string.Join(',', LServices.Defines));
 end;
 
