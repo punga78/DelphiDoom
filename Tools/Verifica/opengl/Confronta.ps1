@@ -38,7 +38,12 @@ param(
   [string]$VoxelVariant = '',
   # a folder without a dot in the path where the PK3 of the voxels is copied: the engine takes the extension of -file from the first
   # dot of the path, so a tree under a folder like .claude\worktrees is refused as an invalid WAD
-  [string]$PackDir = ''
+  [string]$PackDir = '',
+  # a recorded demo (Tests\Data\Parity\<Game>\*.lmp, made by Registra-Demo.ps1) played with -timedemo instead of the default
+  # run: the monsters and items of the level come into view, the default run of Strife shows none (issue #249). The file is
+  # copied into the data folder with a short name (-timedemo takes a lump name, 8 characters at most) and deleted at the end;
+  # the IWAD is the one of the default run. Use it with -StartTic and -Tics after the first tics (-Seconds: about 1 s per 5 tics)
+  [string]$Demo = ''
 )
 $ErrorActionPreference = 'Stop'
 $here = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
@@ -58,6 +63,14 @@ switch ($Game) {
 }
 # fixed state: no monsters, no sound, no interpolation, no mouse (the view would follow the cursor), a window;\r\n# the program clock is a virtual one (HarnessGl_Clock): one tic per frame, so the speed of the machine does not matter
 if ($Scenario.Count -gt 0) { $runs = $Scenario }
+$demoCopy = ''
+if ($Demo -ne '') {
+  if (-not (Test-Path $Demo)) { throw "Demo non trovata: $Demo" }
+  if ($runs[0] -notmatch '-iwad\s+(\S+)') { throw "Nessun -iwad nella prova predefinita: $($runs[0])" }
+  $demoCopy = Join-Path $BinDir 'zldemo.lmp'
+  Copy-Item $Demo $demoCopy -Force
+  $runs = @("-iwad $($Matches[1]) -timedemo zldemo")
+}
 if ($Models) {
   $letter = @{ GLDoom = 'd'; GLHeretic = 'h'; GLHexen = 'x'; GLStrife = 's' }[$Game]
   $modelPack = Join-Path $here "Tests\Data\ModelsGl\zmdl_$letter.pk3"
@@ -221,6 +234,7 @@ try {
   }
 }
 finally {
+  if ($demoCopy -ne '') { Remove-Item $demoCopy -Force -ErrorAction SilentlyContinue }
   Clear-Files
   Get-ChildItem $BinDir -Filter "${exeName}_G*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 }

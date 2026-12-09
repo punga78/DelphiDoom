@@ -407,7 +407,7 @@ begin
       for LCandidate := 0 to 1 do
       begin
         LName := LCandidates[LCandidate];
-        if (LName <> '') and (W_CheckNumForName(LName) >= 0) and (GSeenMaps.IndexOf(LName) < 0) then
+        if (LName <> '') and (TWadRoutines.W_CheckNumForName(LName) >= 0) and (GSeenMaps.IndexOf(LName) < 0) then
           ALoader.SetupLevel(LEpisode, LMap, APlayerMask, skill_t(ASkill));
       end;
     end;
@@ -475,7 +475,7 @@ begin
   end;
   if not GArmed then
     Exit;
-  LTic := g_game.gametic;
+  LTic := TGameSession.GameTic;
   if LTic < GTarget then
     GRecorder.DiscardFrame
   else

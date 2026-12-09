@@ -36,7 +36,11 @@ if ($Which -eq 'Old') {
   New-Item -ItemType Directory -Force (Join-Path $tree $recorderFolder) | Out-Null
   New-Item -ItemType Directory -Force (Join-Path $tree 'Tools\Verifica\opengl') | Out-Null
   Copy-Item (Join-Path $here 'Framework\OpenGlBinding\Recorder\*.pas') (Join-Path $tree $recorderFolder) -Force
-  Copy-Item (Join-Path $PSScriptRoot 'HarnessGl.pas') (Join-Path $tree 'Tools\Verifica\opengl') -Force
+  # prima dell'ondata 11 della #185 (w_wad e g_game in metodi statici: TWadRoutines, TGameSession) l'harness usa le routine libere
+  $harness = 'HarnessGl.pas'
+  $wadUnit = @('IdTech1\Base\w_wad.pas', 'Base\w_wad.pas') | ForEach-Object { Join-Path $tree $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if ($wadUnit -and -not (Select-String -Path $wadUnit -Pattern 'TWadRoutines' -Quiet)) { $harness = 'HarnessGl.pre185w11.pas' }
+  Copy-Item (Join-Path $PSScriptRoot $harness) (Join-Path $tree 'Tools\Verifica\opengl\HarnessGl.pas') -Force
 } else {
   $tree = $here
 }
