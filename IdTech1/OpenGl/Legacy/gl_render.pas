@@ -476,6 +476,7 @@ uses
   DelphiDoom.Engine.Gl2dMode,
   DelphiDoom.Engine.GlHudPainter,
   DelphiDoom.Engine.GlScene.Fog,
+  DelphiDoom.Engine.GlShutdown,
   w_wad,
   z_zone;
 
@@ -1225,29 +1226,12 @@ end;
 
 //==============================================================================
 //
-// gld_FreeSectorLists
-//
-//==============================================================================
-procedure gld_FreeSectorLists;
-var
-  i: integer;
-begin
-  for i := 0 to numsectors - 1 do
-    if (sectorloops[i].list <> 0) and (sectorloops[i].list <> GL_BAD_LIST) then
-      glDeleteLists(sectorloops[i].list, 1);
-end;
-
-//==============================================================================
-//
 // gld_CleanMemory
 //
 //==============================================================================
 procedure gld_CleanMemory;
 begin
-  gld_FreeSectorLists;
-  gld_CleanTextures;
-  gld_CleanPatchTextures;
-  gld_CleanModelTextures;
+  TEngineGlShutdown.CleanMemory;
 end;
 
 //==============================================================================
@@ -1257,22 +1241,8 @@ end;
 //==============================================================================
 procedure R_ShutDownOpenGL;
 begin
-  if GL_Initialized then
-  begin
-    gld_SkyDone;
-    if gl_dynlights <> nil then
-      gl_dynlights.Clear;
-    TRendererDynLights.R_FreeDynamicLightItems;
-    gld_DynamicShadowsDone;
-    gld_ModelsDone;
-    gld_VoxelsDone;
-    gld_LightmapDone;
-    gld_ClipperDone;
-    gld_AmbientDone;
-    gld_ShutDownAutomap;
-  end;
+  TEngineGlShutdown.ShutDown(gl_dynlights);
 end;
-
 initialization
 
 finalization
