@@ -84,7 +84,7 @@ uses
   DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Platform.DataFolder.Intf, DelphiDoom.Platform.DataFolder.Factory, DelphiDoom.Png.Provider,
   DelphiDoom.Png.Intf, DelphiDoom.War.Types, DelphiDoom.War.Factory, DelphiDoom.War.Campaign.Catalog,
-  DelphiDoom.War.Level.Factory, DelphiDoom.War.Map.Factory, DelphiDoom.War.Sound.SeededRandom,
+  DelphiDoom.War.Level.Factory, DelphiDoom.War.Campaign.PortMissions, DelphiDoom.War.Map.Factory, DelphiDoom.War.Sound.SeededRandom,
   DelphiDoom.War.Sound.Intf, DelphiDoom.War.Audio.Factory, DelphiDoom.War.Audio.Types,
   DelphiDoom.War.Music.Factory, DelphiDoom.War.Ui.Factory, DelphiDoom.War.Ui.FontImageLoader,
   DelphiDoom.War.Ui.ScriptRunner, DelphiDoom.War.MapUi.Launcher, DelphiDoom.War.App.DataLocator,
@@ -254,14 +254,18 @@ end;
 
 function TWarComposition.MakeUiGame(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests): TWarUiGame;
 var
-  LLauncher: IWarMapLauncher;
+  LLauncher: TWarMapLauncher;
+  LLauncherIntf: IWarMapLauncher;
 begin
   // one generator of random numbers for the whole game: the interface and the model draw from it in the order of the
   // original. The directions are the ones of the C built with gcc, which is where the golden files come from
   LLauncher := TWarMapLauncher.Create(TWarLevelFactory.CreateLevelLoader(FArchive, FCatalog), FGraphics,
     TWarMapFactory.CreateUnitCatalog, TWarLevelFactory.CreateObjectives, TWarSeededRandom.Create(AStart.Seed), True);
+  LLauncherIntf := LLauncher;
+  // the rules of missions that the port adds to the table of the C (the rescue of Lothar, issue 253)
+  LLauncher.PortMissions := TWarPortMissions.Create;
   Result := TWarUiFactory.CreateGame(FArchive, FCatalog, FGraphics, FMetrics, FImages, FCampaigns, FSceneAudio,
-    LLauncher, PICTURE_WIDTH, PICTURE_HEIGHT, ARequests, FCinematics, AStart.Introduction);
+    LLauncherIntf, PICTURE_WIDTH, PICTURE_HEIGHT, ARequests, FCinematics, AStart.Introduction);
   FSettings.ApplyTo(Result.Settings);
 end;
 

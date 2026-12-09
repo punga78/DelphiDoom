@@ -21,7 +21,8 @@ uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
   DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Campaign.Types, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.Intf,
   DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Builder, DelphiDoom.War.Map.Game, DelphiDoom.War.Text.Types,
-  DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.Model.MapBinding, DelphiDoom.War.Ai.Players, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf,
+  DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.Construction.Intf, DelphiDoom.War.Model.MapBinding,
+  DelphiDoom.War.Model.Rescue.Types, DelphiDoom.War.Model.Rescue.Intf, DelphiDoom.War.Model.Rescue, DelphiDoom.War.Ai.Players, DelphiDoom.War.Ui.Types, DelphiDoom.War.Ui.Intf,
   DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.MapUi.Types, DelphiDoom.War.MapUi.Camera, DelphiDoom.War.MapUi.Sprites,
   DelphiDoom.War.MapUi.Renderer, DelphiDoom.War.MapUi.Hud, DelphiDoom.War.MapUi.Host, DelphiDoom.War.MapUi.Census,
   DelphiDoom.War.MapUi.Picker, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.MapUi.Selecting,
@@ -37,6 +38,8 @@ type
     TilesetPixels: TBytes;
     Units: IWarUnitCatalog;
     Objectives: IWarObjectives;
+    /// <summary>The rules of missions that the port adds to the table of the C (nil: none, only the table plays)</summary>
+    PortMissions: IWarPortMissions;
     Random: IWarRandom;
     /// <summary>The map type of the original (the index of the level info)</summary>
     MapType: Integer;
@@ -64,7 +67,9 @@ type
     FHost: IWarMapHost;
     FMap: TWarGameMap;
     FBinding: TWarMapBinding;
-    FAi: TWarComputerPlayers;
+    /// <summary>The rescue rule of the map the port adds (human mission 4); nil on every other map</summary>
+    FRescue: TWarRescue;
+    FAi:TWarComputerPlayers;
     FCamera: TWarMapCamera;
     FSprites: TWarMapSprites;
     FRenderer: TWarMapRenderer;
@@ -164,6 +169,8 @@ type
     property Camera: TWarMapCamera read FCamera;
     property Map: TWarGameMap read FMap;
     property Binding: TWarMapBinding read FBinding;
+    /// <summary>The rescue rule the port adds to the map (human mission 4); nil on every other map</summary>
+    property Rescue: TWarRescue read FRescue;
     property Playing: Boolean read GetPlaying;
     property Result: TWarLevelResult read FResult;
   end;
@@ -251,6 +258,7 @@ procedure TWarMapScene.Enter;
 var
   LBuilder: TWarMapBuilder;
   LHost: TWarMapHost;
+  LRescueRules: TWarRescueRules;
 begin
   // wmap_enterMap: the map plays, nothing is open and every speed is normal
   FMenu := TWarMapMenu.Create(Self, FSetup.Services.Settings);
@@ -271,6 +279,12 @@ begin
   FBinding := TWarModelFactory.CreateMapBinding(FMap, FSetup.Random, FHost as IWarModelEvents,
     FHost as IWarConstructionHost, FSetup.UnsignedDirections);
   FHost.Attach(FBinding.World.Context.Selection, FMap.Fog, FSprites);
+  // the rescue rule of the port (nothing on the maps that have none): before the first tic, no random numbers drawn
+  if Assigned(FSetup.PortMissions) and FSetup.PortMissions.TryGetRescueRules(FSetup.MapType, LRescueRules) then
+  begin
+    FRescue := TWarRescue.Create(FBinding.World.Context, LRescueRules);
+    FRescue.Start;
+  end;
   // the blows, the impacts and the spells tell the host, which makes their sounds (entities of the pool and numbers drawn)
   FBinding.World.Context.CombatEvents := FHost as IWarCombatEvents;
   FBinding.World.Context.SpellEvents := FHost as IWarSpellEvents;
@@ -345,6 +359,7 @@ begin
   FCensus := nil;
   if Assigned(FHost) then
     FHost.Detach;
+  FreeAndNil(FRescue);
   FreeAndNil(FBinding);
   FreeAndNil(FSprites);
   FreeAndNil(FMap);
@@ -547,7 +562,12 @@ begin
     FObjectivesTime := FObjectivesTime - FSetup.Services.Host.RealDeltaTime;
     LResult := wlrNone;
     if FObjectivesTime <= 0 then
+    begin
       LResult := FSetup.Objectives.Check(FSetup.MapType, FCensus);
+      // the rule the port adds is asked when the table of the C has none for the map (it has none for the mission 4)
+      if (LResult = wlrNone) and Assigned(FRescue) then
+        LResult := FRescue.Check;
+    end;
     FResult := LResult;
     Exit;
   end;
@@ -656,6 +676,8 @@ begin
   FBinding.World.Update;
   FEditing.Update(FSetup.Services.Input);
   FBinding.World.FinishTic;
+  if Assigned(FRescue) then
+    FRescue.Update;
   FBinding.SyncUnits;
   FCommandBuilder.Update(FCommandPanel, FCommandState.CommandType);
   UpdateRightClick;

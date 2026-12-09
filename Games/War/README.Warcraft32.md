@@ -110,7 +110,11 @@ con `TWarRunner`. Nessun `{$IFDEF}`.
   filmati delle mappe (HMAP, OMAP: non sono sul disco) **non sono ancora collegati** alle scene di fine campagna e della mappa.
 - **Missione 4 degli umani** (issue #253): il livello 123 ha cinque unita' feriti (`WAR_UNIT_WOUNDED`) senza statistiche nelle tabelle
   del remake, e il C si ferma con un `assert`; il port da' loro statistiche proprie (60 punti ferita, non si muovono ne' combattono,
-  `Games\War\CLAUDE.md`), quindi il livello si crea. **Non giocata**: la regola della campagna (curare i feriti, Lothar) non e' portata.
+  `Games\War\CLAUDE.md`), quindi il livello si crea. **Regola di campagna** (da War1gus, `Games\War\CLAUDE.md`, "Regola di campagna dei
+  feriti"): feriti e Lothar partono con 5 punti ferita; un chierico li cura (16 punti per lancio con il mana pieno) e oltre 20
+  un ferito diventa un fante e Lothar torna se stesso; si vince portando Lothar curato a una casella dall'uscita (54, 2), si perde
+  se Lothar muore o non resta nessuna unita'. Un'unita' tua che tocca un ferito lo salva; una curata passa a te (scelte del port,
+  non c'e' oracolo DOS). **Non giocata a mano**: provarla in DOSBox e nel programma (raggio di salvataggio e uscita) e' da fare.
 - Non provati: **l'ascolto** (l'uscita waveOut si apre e consuma i buffer, `-audiostats` li conta, ma nessuno ha sentito i
   suoni), lo schermo intero, la finestra a 64 bit (a Win64 il programma compila e gira senza finestra con le stesse impronte
   di Win32), e nessuna partita giocata a mano da un giocatore.

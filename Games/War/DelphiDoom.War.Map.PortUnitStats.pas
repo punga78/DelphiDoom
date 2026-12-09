@@ -18,8 +18,9 @@ type
   ///   DelphiDoom.War.Map.UnitData and DelphiDoom.War.Model.StatData: they stay equal to the C) do not have, but that the
   ///   levels of DATA.WAR use. The C stops on an assert of wu_getUnitStats for them (issue 253): the five wounded of the
   ///   level 123, human mission 4. The values are the port's, not the original's (there is no oracle for them): a wounded
-  ///   has the hit points of the unit it becomes in War1gus (60), no armor, sees as far as the peasants and the other
-  ///   units that cannot fight (2), and has neither damage nor speed nor cost, like Grizelda and Garona.
+  ///   has 60 hit points (the maximum that War1gus gives the unit "Wounded", scripts\units.lua; the 5 it starts with there
+  ///   is the rescue rule, TWarRescue), no armor, sees as far as the peasants and the other units that cannot fight (2),
+  ///   and has neither damage nor speed nor cost, like Grizelda and Garona.
   /// </summary>
   TWarPortUnitStats = class sealed
   public

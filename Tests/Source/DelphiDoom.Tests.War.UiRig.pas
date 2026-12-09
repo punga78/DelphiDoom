@@ -11,7 +11,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.War.Intf, DelphiDoom.War.Graphics.Types, DelphiDoom.War.Ui.Game,
-  DelphiDoom.War.Ui.Intf;
+  DelphiDoom.War.Ui.Intf, DelphiDoom.War.Model.Rescue.Intf;
 
 type
   /// <summary>
@@ -26,7 +26,7 @@ type
     ///   The same with the maker of the maps of the game on the real data: one generator of random numbers for the game
     ///   (seed 1, the state of the harness of the C), the directions as the C built with gcc has them
     /// </summary>
-    class function CreateRealMapGame: TWarUiGame; static;
+    class function CreateRealMapGame(const APortMissions: IWarPortMissions = nil): TWarUiGame; static;
     /// <summary>The two images of the fonts, from the PNG files</summary>
     class function LoadFontImages: TArray<TWarImage>; static;
     /// <summary>The lines "H n hash" (and the trace, if ATrace is not nil) that a script writes</summary>
@@ -64,20 +64,23 @@ begin
     TWarFactory.CreateFontMetrics, LoadFontImages, TWarCampaigns.Create, AAudio, AMapLauncher, 320, 200);
 end;
 
-class function TWarUiRig.CreateRealMapGame: TWarUiGame;
+class function TWarUiRig.CreateRealMapGame(const APortMissions: IWarPortMissions): TWarUiGame;
 var
   LCatalog: IWarCatalog;
   LArchive: IWarArchive;
   LGraphics: IWarGraphics;
-  LLauncher: IWarMapLauncher;
+  LLauncher: TWarMapLauncher;
+  LLauncherIntf: IWarMapLauncher;
 begin
   LCatalog := TWarFactory.CreateCatalog;
   LArchive := TWarFactory.OpenFile(TWarRealData.RequireDataWar, LCatalog);
   LGraphics := TWarFactory.CreateGraphics(LArchive, LCatalog);
   LLauncher := TWarMapLauncher.Create(TWarLevelFactory.CreateLevelLoader(LArchive, LCatalog), LGraphics,
     TWarMapFactory.CreateUnitCatalog, TWarLevelFactory.CreateObjectives, TWarSeededRandom.Create(1), True);
+  LLauncherIntf := LLauncher;
+  LLauncher.PortMissions := APortMissions;
   Result := TWarUiFactory.CreateGame(LArchive, LCatalog, LGraphics, TWarFactory.CreateFontMetrics, LoadFontImages,
-    TWarCampaigns.Create, nil, LLauncher, 320, 200);
+    TWarCampaigns.Create, nil, LLauncherIntf, 320, 200);
 end;
 
 class function TWarUiRig.RunScript(const AGame: TWarUiGame; const ALines: TArray<string>;

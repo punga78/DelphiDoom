@@ -19,6 +19,8 @@ const
   WAR_CAMPAIGN_ORCS_01 = 118;
   WAR_CAMPAIGN_HUMANS_02 = 119;
   WAR_CAMPAIGN_ORCS_02 = 120;
+  /// <summary>The human mission 4, the rescue of Lothar (issue 253)</summary>
+  WAR_CAMPAIGN_HUMANS_04 = 123;
   WAR_CAMPAIGN_ORCS_12 = 140;
   /// <summary>WAR_CAMPAIGN_CUSTOM: any other level (a map of the skirmish menu)</summary>
   WAR_CAMPAIGN_CUSTOM = 141;
