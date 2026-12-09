@@ -74,7 +74,10 @@ begin
   FPainter.Color1 := 11;
   FPainter.Color2 := 22;
   FBeforeChange := 0;
-  FPainter.OnBeforeChange := procedure begin Inc(FBeforeChange); end;
+  FPainter.OnBeforeChange := procedure
+    begin
+      Inc(FBeforeChange);
+    end;
 end;
 
 procedure TTestVoxelEditorPainter.TearDown;
@@ -85,7 +88,10 @@ end;
 
 procedure TTestVoxelEditorPainter.DovrebbeRifiutareIlModelloNil;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorPainter.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorPainter.Create(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestVoxelEditorPainter.DovrebbeNonFareNienteSenzaPiano;

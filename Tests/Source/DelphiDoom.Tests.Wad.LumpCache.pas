@@ -144,13 +144,19 @@ var
   LCache: ILumpCache;
 begin
   LCache := TWadFactory.CreateCache(TFakeReader.Create);
-  Assert.WillRaise(procedure begin LCache.Lump(-1, TLumpCacheLevel.Cache); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LCache.Lump(-1, TLumpCacheLevel.Cache);
+    end, EWadException);
   Assert.AreEqual(0, LCache.CachedCount);
 end;
 
 procedure TTestWadLumpCache.TestNilReaderIsRefused;
 begin
-  Assert.WillRaise(procedure begin TWadFactory.CreateCache(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.CreateCache(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestWadLumpCache.TestWorksOnADirectory;

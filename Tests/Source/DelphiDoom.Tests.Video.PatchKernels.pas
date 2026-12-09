@@ -289,7 +289,10 @@ begin
         LStepY := 21845;
       end;
       LWrites := ExpectedWrites(LPatch, LPatch.Width * 2, 32768, LStepY,
-        function(const ADelta: Integer): Integer begin Result := (ADelta * 100) div 200 end, 0, 1);
+        function(const ADelta: Integer): Integer
+        begin
+          Result := (ADelta * 100) div 200
+        end, 0, 1);
       CheckInside(LWrites);
       LExpected := Base8;
       for LIndex := 0 to High(LWrites) do
@@ -318,7 +321,10 @@ begin
     for LThread := 0 to LThreads - 1 do
     begin
       LWrites := ExpectedWrites(LPatch, LPatch.Width, 65536, 65536,
-        function(const ADelta: Integer): Integer begin Result := ADelta end, LThread, LThreads);
+        function(const ADelta: Integer): Integer
+        begin
+          Result := ADelta
+        end, LThread, LThreads);
       CheckInside(LWrites);
       for LIndex := 0 to High(LWrites) do
         LExpected[START_OFFSET + LWrites[LIndex].Offset] :=
@@ -372,7 +378,10 @@ begin
   LPalette := Palette32;
   LPatch := TallPatch;
   LWrites := ExpectedWrites(LPatch, LPatch.Width, 65536, 65536,
-    function(const ADelta: Integer): Integer begin Result := ADelta end, 0, 1);
+    function(const ADelta: Integer): Integer
+    begin
+      Result := ADelta
+    end, 0, 1);
   CheckInside(LWrites);
   for LUseTranslation := 0 to 1 do
   begin
@@ -443,7 +452,10 @@ begin
     for LThread := 0 to LThreads - 1 do
     begin
       LWrites := ExpectedWrites(LPatch, LPatch.Width, 65536, 65536,
-        function(const ADelta: Integer): Integer begin Result := ADelta end, LThread, LThreads);
+        function(const ADelta: Integer): Integer
+        begin
+          Result := ADelta
+        end, LThread, LThreads);
       CheckInside(LWrites);
       for LIndex := 0 to High(LWrites) do
         LExpected[START_OFFSET + LWrites[LIndex].Offset] :=
@@ -465,7 +477,10 @@ begin
   LPalette := Palette32;
   LPatch := TallPatch;
   LWrites := ExpectedWrites(LPatch, LPatch.Width, 65536, 65536,
-    function(const ADelta: Integer): Integer begin Result := ADelta end, 0, 1);
+    function(const ADelta: Integer): Integer
+    begin
+      Result := ADelta
+    end, 0, 1);
   CheckInside(LWrites);
   LExpected := Base32;
   for LIndex := 0 to High(LWrites) do
@@ -543,10 +558,16 @@ begin
   begin
     if LPreserve = 1 then
       LWrites := ExpectedWrites(LPatch, 13, 43690, 43690,
-        function(const ADelta: Integer): Integer begin Result := ((ADelta * 100) * 98304 div 65536 div 200) end, 0, 1)
+        function(const ADelta: Integer): Integer
+        begin
+          Result := ((ADelta * 100) * 98304 div 65536 div 200)
+        end, 0, 1)
     else
       LWrites := ExpectedWrites(LPatch, 13, 43690, 43690,
-        function(const ADelta: Integer): Integer begin Result := ADelta * 98304 div 65536 end, 0, 1);
+        function(const ADelta: Integer): Integer
+        begin
+          Result := ADelta * 98304 div 65536
+        end, 0, 1);
     CheckInside(LWrites);
     LExpected := Base8;
     for LIndex := 0 to High(LWrites) do
@@ -572,10 +593,16 @@ begin
   begin
     if LPreserve = 1 then
       LWrites := ExpectedWrites(LPatch, 13, 43690, 43690,
-        function(const ADelta: Integer): Integer begin Result := ((ADelta * 100) * 98304 div 65536 div 200) end, 0, 1)
+        function(const ADelta: Integer): Integer
+        begin
+          Result := ((ADelta * 100) * 98304 div 65536 div 200)
+        end, 0, 1)
     else
       LWrites := ExpectedWrites(LPatch, 13, 43690, 43690,
-        function(const ADelta: Integer): Integer begin Result := ADelta * 98304 div 65536 end, 0, 1);
+        function(const ADelta: Integer): Integer
+        begin
+          Result := ADelta * 98304 div 65536
+        end, 0, 1);
     CheckInside(LWrites);
     LExpected := Base32;
     for LIndex := 0 to High(LWrites) do

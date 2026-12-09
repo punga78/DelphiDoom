@@ -144,8 +144,14 @@ end;
 procedure TTestWadDirectory.TestGetNumForNameRaises;
 begin
   AddWad(['A'], ['a']);
-  Assert.WillRaise(procedure begin FFinder.GetNumForName('NOPE'); end, EWadException);
-  Assert.WillRaise(procedure begin FFinder.GetFirstNumForName('NOPE'); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FFinder.GetNumForName('NOPE');
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FFinder.GetFirstNumForName('NOPE');
+    end, EWadException);
 end;
 
 procedure TTestWadDirectory.TestRangeSearch;
@@ -214,8 +220,14 @@ end;
 procedure TTestWadDirectory.TestTruncateWithTooManySources;
 begin
   AddWad(['A'], ['a']);
-  Assert.WillRaise(procedure begin FDirectory.Truncate(2); end, EWadException);
-  Assert.WillRaise(procedure begin FDirectory.Truncate(-1); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.Truncate(2);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.Truncate(-1);
+    end, EWadException);
 end;
 
 procedure TTestWadDirectory.TestReadLumpAndText;
@@ -240,9 +252,18 @@ end;
 procedure TTestWadDirectory.TestLumpIndexOutOfRange;
 begin
   AddWad(['A'], ['a']);
-  Assert.WillRaise(procedure begin FDirectory.LumpName(1); end, EWadException);
-  Assert.WillRaise(procedure begin FDirectory.LumpSize(-1); end, EWadException);
-  Assert.WillRaise(procedure begin FReader.ReadLump(5); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.LumpName(1);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.LumpSize(-1);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.ReadLump(5);
+    end, EWadException);
 end;
 
 procedure TTestWadDirectory.TestLumpKnowsItsSource;
@@ -256,7 +277,10 @@ end;
 
 procedure TTestWadDirectory.TestAddNilSource;
 begin
-  Assert.WillRaise(procedure begin FDirectory.AddSource(nil); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.AddSource(nil);
+    end, EWadException);
 end;
 
 procedure TTestWadDirectory.TestReplaceSourceKeepsTheLumpNumbers;
@@ -275,11 +299,20 @@ end;
 procedure TTestWadDirectory.TestReplaceSourceWithAnotherLumpCount;
 begin
   AddWad(['A', 'B'], ['a1', 'b1']);
-  Assert.WillRaise(procedure begin FDirectory.ReplaceSource(0,
-    TWadFactory.OpenBytes('x', H.MakeWad(['A'], [H.Bytes('a')]))); end, EWadException);
-  Assert.WillRaise(procedure begin FDirectory.ReplaceSource(1,
-    TWadFactory.OpenBytes('x', H.MakeWad(['A', 'B'], [H.Bytes('a'), H.Bytes('b')]))); end, EWadException);
-  Assert.WillRaise(procedure begin FDirectory.ReplaceSource(0, nil); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.ReplaceSource(0,
+        TWadFactory.OpenBytes('x', H.MakeWad(['A'], [H.Bytes('a')])));
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.ReplaceSource(1,
+        TWadFactory.OpenBytes('x', H.MakeWad(['A', 'B'], [H.Bytes('a'), H.Bytes('b')])));
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.ReplaceSource(0, nil);
+    end, EWadException);
   Assert.AreEqual(2, FDirectory.Count);
 end;
 
@@ -288,7 +321,10 @@ begin
   AddWad(['A', 'B'], ['abc', 'de']);
   Assert.AreEqual(12, FDirectory.LumpOffset(0));
   Assert.AreEqual(15, FDirectory.LumpOffset(1));
-  Assert.WillRaise(procedure begin FDirectory.LumpOffset(2); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FDirectory.LumpOffset(2);
+    end, EWadException);
 end;
 
 end.

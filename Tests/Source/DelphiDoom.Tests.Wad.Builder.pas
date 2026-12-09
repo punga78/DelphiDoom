@@ -147,9 +147,18 @@ end;
 
 procedure TTestWadBuilder.TestBadNamesAreRefused;
 begin
-  Assert.WillRaise(procedure begin FBuilder.AddLump('', nil); end, EWadException);
-  Assert.WillRaise(procedure begin FBuilder.AddLump('TOOLONGNAME', nil); end, EWadException);
-  Assert.WillRaise(procedure begin FBuilder.AddLump('A'#0'B', nil); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.AddLump('', nil);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.AddLump('TOOLONGNAME', nil);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.AddLump('A'#0'B', nil);
+    end, EWadException);
   Assert.AreEqual(0, FBuilder.Count);
 end;
 
@@ -178,12 +187,30 @@ begin
   FBuilder.AddLump('B', nil);
   Assert.AreEqual(1, FBuilder.IndexOf('b'));
   Assert.AreEqual(-1, FBuilder.IndexOf('C'));
-  Assert.WillRaise(procedure begin FBuilder.DeleteLump(2); end, EWadException);
-  Assert.WillRaise(procedure begin FBuilder.ReplaceLump(-1, nil); end, EWadException);
-  Assert.WillRaise(procedure begin FBuilder.InsertLump(3, 'X', nil); end, EWadException);
-  Assert.WillRaise(procedure begin FBuilder.MoveLump(0, 2); end, EWadException);
-  Assert.WillRaise(procedure begin FBuilder.RenameLump(0, ''); end, EWadException);
-  Assert.WillRaise(procedure begin FBuilder.LumpData[5]; end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.DeleteLump(2);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.ReplaceLump(-1, nil);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.InsertLump(3, 'X', nil);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.MoveLump(0, 2);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.RenameLump(0, '');
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FBuilder.LumpData[5];
+    end, EWadException);
 end;
 
 procedure TTestWadBuilder.TestDuplicateNamesAreKept;

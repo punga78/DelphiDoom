@@ -140,13 +140,19 @@ end;
 
 procedure TTestWadSources.TestNotAWadIsRefused;
 begin
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', H.Bytes('JUNKJUNKJUNKJUNK')); end,
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', H.Bytes('JUNKJUNKJUNKJUNK'));
+    end,
     EWadException);
 end;
 
 procedure TTestWadSources.TestTooShortIsRefused;
 begin
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', H.Bytes('PWAD')); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', H.Bytes('PWAD'));
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestDirectoryOutsideTheFileIsRefused;
@@ -157,7 +163,10 @@ begin
   // 1000 lumps do not fit
   LBytes[4] := $E8;
   LBytes[5] := $03;
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', LBytes); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', LBytes);
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestNegativeLumpCountIsRefused;
@@ -166,7 +175,10 @@ var
 begin
   LBytes := H.MakeWad(['A'], [H.Bytes('xy')]);
   LBytes[7] := $FF;
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', LBytes); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', LBytes);
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestLumpOutsideTheFileFailsWhenRead;
@@ -179,7 +191,10 @@ begin
   LBytes[Length(LBytes) - 32 + 4] := $88;
   LBytes[Length(LBytes) - 32 + 5] := $13;
   LSource := TWadFactory.OpenBytes('x', LBytes);
-  Assert.WillRaise(procedure begin LSource.ReadEntry(0); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LSource.ReadEntry(0);
+    end, EWadException);
   Assert.AreEqual('zw', TEncoding.ANSI.GetString(LSource.ReadEntry(1)));
 end;
 
@@ -188,8 +203,14 @@ var
   LSource: IWadSource;
 begin
   LSource := TWadFactory.OpenBytes('x', H.MakeWad(['A'], [H.Bytes('x')]));
-  Assert.WillRaise(procedure begin LSource.Entries[1]; end, EWadException);
-  Assert.WillRaise(procedure begin LSource.ReadEntry(-1); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LSource.Entries[1];
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LSource.ReadEntry(-1);
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestReadEntryIntoFillsTheBuffer;
@@ -202,7 +223,10 @@ begin
   LBuffer[9] := #0;
   LSource.ReadEntryInto(1, @LBuffer);
   Assert.AreEqual('defg.....', string(AnsiString(PAnsiChar(@LBuffer))), 'exactly the size of the lump');
-  Assert.WillRaise(procedure begin LSource.ReadEntryInto(2, @LBuffer); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LSource.ReadEntryInto(2, @LBuffer);
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestEmptyLumpNeedsNoValidPosition;
@@ -242,7 +266,10 @@ var
 begin
   LBytes := H.MakePak(['a'], [H.Bytes('x')]);
   LBytes[8] := $FF;
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', LBytes); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', LBytes);
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestWad2ListsItsEntries;
@@ -265,7 +292,10 @@ begin
   LBytes := H.MakeWad2(['a'], [H.Bytes('x')]);
   LBytes[4] := $10;
   LBytes[5] := $27;
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', LBytes); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', LBytes);
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestFolderListsFilesBelowIt;
@@ -286,7 +316,10 @@ end;
 
 procedure TTestWadSources.TestMissingFolderIsRefused;
 begin
-  Assert.WillRaise(procedure begin TWadFactory.OpenPath(TPath.Combine(FFolder, 'nope')); end,
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenPath(TPath.Combine(FFolder, 'nope'));
+    end,
     EWadException);
 end;
 
@@ -320,7 +353,10 @@ begin
   LPath := TPath.Combine(FFolder, 'bad.pk3');
   // starts like a ZIP, is not
   TFile.WriteAllBytes(LPath, TBytes.Create($50, $4B, $03, $04, 1, 2, 3, 4, 5, 6));
-  Assert.WillRaise(procedure begin TWadFactory.OpenPath(LPath); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenPath(LPath);
+    end, EWadException);
 end;
 
 procedure TTestWadSources.TestOtherFileIsOneLump;
@@ -356,15 +392,24 @@ end;
 
 procedure TTestWadSources.TestOpenPathOfAMissingFile;
 begin
-  Assert.WillRaise(procedure begin TWadFactory.OpenPath(TPath.Combine(FFolder, 'missing.wad')); end,
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenPath(TPath.Combine(FFolder, 'missing.wad'));
+    end,
     EWadException);
 end;
 
 procedure TTestWadSources.TestOpenBytesRefusesOtherData;
 begin
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', H.Bytes('hello world, not a wad')); end,
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', H.Bytes('hello world, not a wad'));
+    end,
     EWadException);
-  Assert.WillRaise(procedure begin TWadFactory.OpenBytes('x', nil); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadFactory.OpenBytes('x', nil);
+    end, EWadException);
 end;
 
 end.

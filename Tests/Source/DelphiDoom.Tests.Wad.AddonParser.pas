@@ -560,8 +560,14 @@ begin
   Assert.AreEqual<Integer>(1, Length(LState.Packs));
   Assert.AreEqual<Integer>(1, Length(LState.AddonPacks));
   LSystem.Shutdown;
-  Assert.WillRaise(procedure begin LState.Packs; end, EGameFsException);
-  Assert.WillRaise(procedure begin LState.AddonPacks; end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LState.Packs;
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LState.AddonPacks;
+    end, EGameFsException);
 end;
 
 procedure TTestGameFileSystemAddons.DovrebbeCercareIPakConLEstensioneDelleImpostazioni;

@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of War.LegacyMixer                                        }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 { LEGACY COPY (parity tests of issue 228): DelphiDoom.War.Audio.Mixer as it was before it moved to Framework\AudioMix, commit b6fedafb. Do not tidy. }
 unit DelphiDoom.Tests.War.LegacyMixer;
 

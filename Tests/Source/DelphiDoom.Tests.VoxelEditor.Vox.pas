@@ -83,9 +83,15 @@ var
 begin
   LBytes := TVoxelScenarios.VoxBytes(0);
   PInteger(@LBytes[0])^ := 0;
-  Assert.WillRaise(procedure begin TVoxelEditorVoxFormat.Read(LBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorVoxFormat.Read(LBytes, FModel);
+    end, EVoxelEditorException);
   PInteger(@LBytes[0])^ := 257;
-  Assert.WillRaise(procedure begin TVoxelEditorVoxFormat.Read(LBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorVoxFormat.Read(LBytes, FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorVoxFormat.DovrebbeRifiutareDatiPiuCortiDelleDimensioni;
@@ -94,12 +100,18 @@ var
 begin
   LBytes := TVoxelScenarios.VoxBytes(0);
   PInteger(@LBytes[0])^ := 100;
-  Assert.WillRaise(procedure begin TVoxelEditorVoxFormat.Read(LBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorVoxFormat.Read(LBytes, FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorVoxFormat.DovrebbeRifiutareUnFileSenzaPaletta;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorVoxFormat.Read(TBytes.Create(1, 0, 0, 0), FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorVoxFormat.Read(TBytes.Create(1, 0, 0, 0), FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorVoxFormat.DovrebbeScrivereIlFileConLaPalettaDeiColoriUsati;

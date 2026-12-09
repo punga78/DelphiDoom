@@ -73,8 +73,14 @@ end;
 
 procedure TTestVoxelEditorModel.DovrebbeRifiutareDimensioniFuoriDa1A256;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorModel.Create(0).Free; end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorModel.Create(257).Free; end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorModel.Create(0).Free;
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorModel.Create(257).Free;
+    end, EVoxelEditorException);
   TVoxelEditorModel.Create(256).Free;
   TVoxelEditorModel.Create(1).Free;
 end;
@@ -138,8 +144,14 @@ end;
 
 procedure TTestVoxelEditorModel.DovrebbeRifiutareUnoSnapshotMalformato;
 begin
-  Assert.WillRaise(procedure begin FModel.Restore(nil); end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin FModel.Restore(TBytes.Create(8, 0, 0, 0, Ord('x'), 0, 0, 0, 0, 0, 0, 0)); end,
+  Assert.WillRaise(procedure
+    begin
+      FModel.Restore(nil);
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      FModel.Restore(TBytes.Create(8, 0, 0, 0, Ord('x'), 0, 0, 0, 0, 0, 0, 0));
+    end,
     EVoxelEditorException);
 end;
 
@@ -162,7 +174,10 @@ end;
 
 procedure TTestVoxelEditorModel.DovrebbeRifiutareIlModelloNilInAssignFrom;
 begin
-  Assert.WillRaise(procedure begin FModel.AssignFrom(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      FModel.AssignFrom(nil);
+    end, EArgumentNilException);
 end;
 
 end.

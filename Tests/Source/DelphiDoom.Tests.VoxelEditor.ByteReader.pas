@@ -68,12 +68,24 @@ var
 begin
   LReader := TVoxelEditorByteReader.Create(TBytes.Create(1, 2, 3));
   try
-    Assert.WillRaise(procedure begin LReader.ReadInteger; end, EVoxelEditorException);
+    Assert.WillRaise(procedure
+      begin
+        LReader.ReadInteger;
+      end, EVoxelEditorException);
     Assert.AreEqual(Word($0201), LReader.ReadWord);
-    Assert.WillRaise(procedure begin LReader.ReadWord; end, EVoxelEditorException);
+    Assert.WillRaise(procedure
+      begin
+        LReader.ReadWord;
+      end, EVoxelEditorException);
     Assert.AreEqual(Byte(3), LReader.ReadByte);
-    Assert.WillRaise(procedure begin LReader.ReadByte; end, EVoxelEditorException);
-    Assert.WillRaise(procedure begin LReader.ReadCardinal; end, EVoxelEditorException);
+    Assert.WillRaise(procedure
+      begin
+        LReader.ReadByte;
+      end, EVoxelEditorException);
+    Assert.WillRaise(procedure
+      begin
+        LReader.ReadCardinal;
+      end, EVoxelEditorException);
   finally
     LReader.Free;
   end;
@@ -100,7 +112,10 @@ begin
   LReader := TVoxelEditorByteReader.Create(TBytes.Create(1, 2, 3));
   try
     LReader.Seek(-4);
-    Assert.WillRaise(procedure begin LReader.ReadByte; end, EVoxelEditorException);
+    Assert.WillRaise(procedure
+      begin
+        LReader.ReadByte;
+      end, EVoxelEditorException);
   finally
     LReader.Free;
   end;
@@ -164,7 +179,10 @@ end;
 
 procedure TTestVoxelEditorByteReader.DovrebbeRifiutareUnFileSenzaPaletta;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorSlabPalette.Read(TBytes.Create(1, 2, 3)); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorSlabPalette.Read(TBytes.Create(1, 2, 3));
+    end, EVoxelEditorException);
 end;
 
 end.
