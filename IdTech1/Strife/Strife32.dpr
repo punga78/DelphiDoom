@@ -310,6 +310,7 @@ uses
   DelphiDoom.Engine.World.PlayerThinker in '..\Base\DelphiDoom.Engine.World.PlayerThinker.pas',
   DelphiDoom.Engine.World.UserRules in 'DelphiDoom.Engine.World.UserRules.pas',
   DelphiDoom.Engine.World.PlayerRespawnHost in 'DelphiDoom.Engine.World.PlayerRespawnHost.pas',
+  DelphiDoom.Strife.PlayerReborn in 'DelphiDoom.Strife.PlayerReborn.pas',
   r_bsp in '..\Base\r_bsp.pas',
   r_cache_main in '..\Base\r_cache_main.pas',
   r_cache_walls in '..\Base\r_cache_walls.pas',

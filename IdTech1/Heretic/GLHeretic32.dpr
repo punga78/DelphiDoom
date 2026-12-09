@@ -293,6 +293,7 @@ uses
   DelphiDoom.Engine.World.PlayerArtifacts in '..\Base\DelphiDoom.Engine.World.PlayerArtifacts.pas',
   DelphiDoom.Engine.World.UserRules in 'DelphiDoom.Engine.World.UserRules.pas',
   DelphiDoom.Engine.World.PlayerRespawnHost in 'DelphiDoom.Engine.World.PlayerRespawnHost.pas',
+  DelphiDoom.Heretic.PlayerReborn in 'DelphiDoom.Heretic.PlayerReborn.pas',
   r_bsp in '..\Base\r_bsp.pas',
   r_data in '..\Base\r_data.pas',
   r_defs in '..\Base\r_defs.pas',

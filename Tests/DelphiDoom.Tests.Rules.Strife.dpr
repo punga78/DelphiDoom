@@ -21,7 +21,8 @@ uses
   DUnitX.Loggers.Xml.NUnit,
   DUnitX.TestFramework,
   DelphiDoom.Tests.Rules.Inter in 'Source\DelphiDoom.Tests.Rules.Inter.pas',
-  DelphiDoom.Tests.Rules.PickupGivers in 'Source\DelphiDoom.Tests.Rules.PickupGivers.pas';
+  DelphiDoom.Tests.Rules.PickupGivers in 'Source\DelphiDoom.Tests.Rules.PickupGivers.pas',
+  DelphiDoom.Tests.Strife.PlayerReborn in 'Source\DelphiDoom.Tests.Strife.PlayerReborn.pas';
 var
   Runner: ITestRunner;
   Results: IRunResults;

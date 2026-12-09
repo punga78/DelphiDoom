@@ -299,6 +299,7 @@ uses
   DelphiDoom.Engine.World.PlayerThinker in '..\Base\DelphiDoom.Engine.World.PlayerThinker.pas',
   DelphiDoom.Engine.World.UserRules in 'DelphiDoom.Engine.World.UserRules.pas',
   DelphiDoom.Engine.World.PlayerRespawnHost in 'DelphiDoom.Engine.World.PlayerRespawnHost.pas',
+  DelphiDoom.Strife.PlayerReborn in 'DelphiDoom.Strife.PlayerReborn.pas',
   r_bsp in '..\Base\r_bsp.pas',
   r_data in '..\Base\r_data.pas',
   r_defs in '..\Base\r_defs.pas',
