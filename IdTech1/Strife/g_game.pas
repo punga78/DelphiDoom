@@ -556,6 +556,7 @@ uses
   DelphiDoom.Thinkers.PlayerRespawn,
   DelphiDoom.Thinkers.SpawnSpot,
   DelphiDoom.Engine.World.PlayerRespawnHost,
+  DelphiDoom.Strife.PlayerReborn,
   DelphiDoom.MapInfo.MapName,
   DelphiDoom.MapInfo.NewGameLimits,
   DelphiDoom.MapInfo.SkillSpeed,
@@ -1715,52 +1716,24 @@ end;
 //==============================================================================
 procedure G_PlayerReborn(player: integer);
 var
-  p: Pplayer_t;
+  reborn: TStrifePlayerReborn;
+  settings: TStrifePlayerRebornSettings;
   i: integer;
-  frags: array[0..MAXPLAYERS - 1] of integer;
-  killcount: integer;
-  allegiance: integer;
-  cheats: integer;
 begin
-  p := @TGameSession.Players[player];
-  memcpy(@frags, @p.frags, SizeOf(frags));
-  killcount := p.killcount;
-  allegiance := p.allegiance;
-
-  // JVAL: added option to keep cheats
-  if keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback then
-  begin
-    cheats := p.cheats;
-    ZeroMemory(p, SizeOf(player_t));
-    p.cheats := cheats;
-  end
-  else
-    ZeroMemory(p, SizeOf(player_t));
-
-  memcpy(@p.frags, @frags, SizeOf(TGameSession.Players[player].frags));
-  p.killcount := killcount;
-  p.allegiance := allegiance;
-
-  p.usedown := true;
-  p.attackdown := true;  // don't do anything immediately
-  p.inventorydown := true;
-  p.playerstate := PST_LIVE;
-  p.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-  p.readyweapon := wp_fist;
-  p.pendingweapon := wp_fist;
-  p.weaponowned[Ord(wp_fist)] := true;
-  p.cheats := CF_AUTOHEALTH;
-  p.centerview := true;
-
+  settings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
+  settings.SpawnHealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   for i := 0 to Ord(NUMAMMO) - 1 do
-    p.maxammo[i] := maxammo[i];
+    settings.MaxAmmo[i] := maxammo[i];
+  settings.EmptySlotType := nummobjtypes;
+  settings.DefaultObjective := TDehMainRoutines.DEH_GetString('Find help');
+  settings.MissionObjective := @mission_objective;
 
-  // [STRIFE] clear inventory
-  for i := 0 to NUMINVENTORY - 1 do
-    p.inventory[i]._type := nummobjtypes;
-
-  // villsa [STRIFE]: Default objective
-  mission_objective := TDehMainRoutines.DEH_GetString('Find help');
+  reborn := TStrifePlayerReborn.Create(settings);
+  try
+    reborn.Reborn(@TGameSession.Players[player]);
+  finally
+    reborn.Free;
+  end;
 end;
 
 //==============================================================================

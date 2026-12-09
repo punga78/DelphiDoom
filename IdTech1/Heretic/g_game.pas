@@ -541,6 +541,7 @@ uses
   DelphiDoom.Thinkers.PlayerRespawn,
   DelphiDoom.Thinkers.SpawnSpot,
   DelphiDoom.Engine.World.PlayerRespawnHost,
+  DelphiDoom.Heretic.PlayerReborn,
   DelphiDoom.MapInfo.MapName,
   DelphiDoom.MapInfo.NewGameLimits,
   DelphiDoom.MapInfo.SkillSpeed,
@@ -1897,57 +1898,25 @@ end;
 //==============================================================================
 procedure G_PlayerReborn(player: integer);
 var
-  p: Pplayer_t;
+  reborn: THereticPlayerReborn;
+  settings: THereticPlayerRebornSettings;
   i: integer;
-  frags: array[0..MAXPLAYERS - 1] of integer;
-  killcount: integer;
-  itemcount: integer;
-  secretcount: integer;
-  cheats: integer;
 begin
-  p := @TGameSession.Players[player];
-  memcpy(@frags, @p.frags, SizeOf(frags));
-  killcount := p.killcount;
-  itemcount := p.itemcount;
-  secretcount := p.secretcount;
-
-  // JVAL: added option to keep cheats
-  if keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback then
-  begin
-    cheats := p.cheats;
-    ZeroMemory(p, SizeOf(player_t));
-    p.cheats := cheats;
-  end
-  else
-    ZeroMemory(p, SizeOf(player_t));
-
-  memcpy(@p.frags, @frags, SizeOf(TGameSession.Players[player].frags));
-  p.killcount := killcount;
-  p.itemcount := itemcount;
-  p.secretcount := secretcount;
-
-  p.usedown := true;
-  p.attackdown := true;  // don't do anything immediately
-  p.playerstate := PST_LIVE;
-  p.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-
-  // Initial weapons
-  p.readyweapon := wp_goldwand;
-  p.pendingweapon := wp_goldwand;
-  p.weaponowned[Ord(wp_staff)] := 1;
-  p.weaponowned[Ord(wp_goldwand)] := 1;
-  p.ammo[Ord(am_goldwand)] := 50;
-
+  settings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
+  settings.SpawnHealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   for i := 0 to Ord(NUMAMMO) - 1 do
-    p.maxammo[i] := maxammo[i];
+    settings.MaxAmmo[i] := maxammo[i];
+  settings.IsConsolePlayer := player = TGameSession.ConsolePlayer;
+  settings.StatusBarState := @SB_state;
+  settings.InventoryPointer := @inv_ptr;
+  settings.InventoryCursor := @curpos;
 
-  if player = TGameSession.ConsolePlayer then
-  begin
-    SB_state := -1; // refresh the status bar
-    inv_ptr := 0; // reset the inventory pointer
-    curpos := 0;
+  reborn := THereticPlayerReborn.Create(settings);
+  try
+    reborn.Reborn(@TGameSession.Players[player]);
+  finally
+    reborn.Free;
   end;
-
 end;
 
 //==============================================================================

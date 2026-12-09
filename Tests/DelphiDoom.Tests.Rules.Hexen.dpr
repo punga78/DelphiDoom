@@ -20,7 +20,8 @@ uses
   DUnitX.Loggers.Console,
   DUnitX.Loggers.Xml.NUnit,
   DUnitX.TestFramework,
-  DelphiDoom.Tests.Rules.PlayerArtifacts in 'Source\DelphiDoom.Tests.Rules.PlayerArtifacts.pas';
+  DelphiDoom.Tests.Rules.PlayerArtifacts in 'Source\DelphiDoom.Tests.Rules.PlayerArtifacts.pas',
+  DelphiDoom.Tests.Hexen.PlayerReborn in 'Source\DelphiDoom.Tests.Hexen.PlayerReborn.pas';
 var
   Runner: ITestRunner;
   Results: IRunResults;

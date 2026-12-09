@@ -606,6 +606,7 @@ uses
   DelphiDoom.Thinkers.PlayerRespawn,
   DelphiDoom.Thinkers.SpawnSpot,
   DelphiDoom.Engine.World.PlayerRespawnHost,
+  DelphiDoom.Doom.PlayerReborn,
   DelphiDoom.MapInfo.MapName,
   DelphiDoom.MapInfo.NewGameLimits,
   DelphiDoom.MapInfo.SkillSpeed,
@@ -1852,47 +1853,22 @@ end;
 //==============================================================================
 procedure G_PlayerReborn(player: integer);
 var
-  p: Pplayer_t;
+  reborn: TDoomPlayerReborn;
+  settings: TDoomPlayerRebornSettings;
   i: integer;
-  frags: array[0..MAXPLAYERS - 1] of integer;
-  killcount: integer;
-  itemcount: integer;
-  secretcount: integer;
-  cheats: integer;
 begin
-  p := @TGameSession.Players[player];
-  memcpy(@frags, @p.frags, SizeOf(frags));
-  killcount := p.killcount;
-  itemcount := p.itemcount;
-  secretcount := p.secretcount;
-
-  // JVAL: added option to keep cheats
-  if keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback then
-  begin
-    cheats := p.cheats;
-    ZeroMemory(p, SizeOf(player_t));
-    p.cheats := cheats;
-  end
-  else
-    ZeroMemory(p, SizeOf(player_t));
-
-  memcpy(@p.frags, @frags, SizeOf(TGameSession.Players[player].frags));
-  p.killcount := killcount;
-  p.itemcount := itemcount;
-  p.secretcount := secretcount;
-
-  p.usedown := true;
-  p.attackdown := true;  // don't do anything immediately
-  p.playerstate := PST_LIVE;
-  p.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
-  p.readyweapon := wp_pistol;
-  p.pendingweapon := wp_pistol;
-  p.weaponowned[Ord(wp_fist)] := 1;
-  p.weaponowned[Ord(wp_pistol)] := 1;
-  p.ammo[Ord(am_clip)] := p_initialbullets;
-
+  settings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
+  settings.SpawnHealth := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
+  settings.InitialBullets := p_initialbullets;
   for i := 0 to Ord(NUMAMMO) - 1 do
-    p.maxammo[i] := maxammo[i];
+    settings.MaxAmmo[i] := maxammo[i];
+
+  reborn := TDoomPlayerReborn.Create(settings);
+  try
+    reborn.Reborn(@TGameSession.Players[player]);
+  finally
+    reborn.Free;
+  end;
 end;
 
 //==============================================================================

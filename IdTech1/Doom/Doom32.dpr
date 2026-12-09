@@ -307,6 +307,7 @@ uses
   DelphiDoom.Engine.World.PlayerColormap in '..\Base\DelphiDoom.Engine.World.PlayerColormap.pas',
   DelphiDoom.Engine.World.UserRules in 'DelphiDoom.Engine.World.UserRules.pas',
   DelphiDoom.Engine.World.PlayerRespawnHost in 'DelphiDoom.Engine.World.PlayerRespawnHost.pas',
+  DelphiDoom.Doom.PlayerReborn in 'DelphiDoom.Doom.PlayerReborn.pas',
   r_bsp in '..\Base\r_bsp.pas',
   r_cache_main in '..\Base\r_cache_main.pas',
   r_cache_walls in '..\Base\r_cache_walls.pas',

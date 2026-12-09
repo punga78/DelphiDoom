@@ -444,6 +444,7 @@ uses
   DelphiDoom.Thinkers.SpawnSpot,
   DelphiDoom.Thinkers.CoopReborn,
   DelphiDoom.Engine.World.PlayerRespawnHost,
+  DelphiDoom.Hexen.PlayerReborn,
   DelphiDoom.Engine.World.CoopRebornHost,
   DelphiDoom.MapInfo.NewGameLimits,
   DelphiDoom.MapInfo.SkillSpeed,
@@ -1598,64 +1599,27 @@ end;
 //==============================================================================
 procedure G_PlayerReborn(player: integer);
 var
-  p: Pplayer_t;
-  frags: array[0..MAXPLAYERS - 1] of integer;
-  killcount: integer;
-  itemcount: integer;
-  secretcount: integer;
-  worldTimer: integer;
-  cheats: integer;
+  reborn: THexenPlayerReborn;
+  settings: THexenPlayerRebornSettings;
 begin
-  p := @TGameSession.Players[player];
-  memcpy(@frags, @p.frags, SizeOf(frags));
-  killcount := p.killcount;
-  itemcount := p.itemcount;
-  secretcount := p.secretcount;
-  worldTimer := p.worldTimer;
+  settings.KeepCheats := keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback;
+  settings.PlayerClass := PlayerClass[player];
+  settings.FighterHealth := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
+  settings.ClericHealth := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
+  settings.MageHealth := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
+  settings.MorphHealth := p_maxmorphhealth;
+  settings.QuakeHappening := @localQuakeHappening[player];
+  settings.IsConsolePlayer := player = TGameSession.ConsolePlayer;
+  settings.InventoryPointer := @inv_ptr;
+  settings.InventoryCursor := @curpos;
+  settings.ViewAngleOffset := @viewangleoffset;
 
-  // JVAL: added option to keep cheats
-  if keepcheatsinplayerreborn and not TGameSession.PreparingDemoPlayback then
-  begin
-    cheats := p.cheats;
-    ZeroMemory(p, SizeOf(player_t));
-    p.cheats := cheats;
-  end
-  else
-    ZeroMemory(p, SizeOf(player_t));
-
-  memcpy(@p.frags, @frags, SizeOf(TGameSession.Players[player].frags));
-  p.killcount := killcount;
-  p.itemcount := itemcount;
-  p.secretcount := secretcount;
-  p.worldTimer := worldTimer;
-  p._class := PlayerClass[player];
-
-  p.usedown := true;
-  p.attackdown := true;  // don't do anything immediately
-  p.playerstate := PST_LIVE;
-
-  case p._class of
-    PCLASS_FIGHTER: p.health := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
-    PCLASS_CLERIC: p.health := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
-    PCLASS_MAGE: p.health := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
-  else
-    p.health := p_maxmorphhealth;
+  reborn := THexenPlayerReborn.Create(settings);
+  try
+    reborn.Reborn(@TGameSession.Players[player]);
+  finally
+    reborn.Free;
   end;
-
-  // Initial weapons
-  p.readyweapon := WP_FIRST;
-  p.pendingweapon := WP_FIRST;
-  p.weaponowned[Ord(WP_FIRST)] := true;
-
-  localQuakeHappening[player] := 0;
-
-  if player = TGameSession.ConsolePlayer then
-  begin
-    inv_ptr := 0; // reset the inventory pointer
-    curpos := 0;
-    viewangleoffset := 0;
-  end;
-
 end;
 
 //==============================================================================

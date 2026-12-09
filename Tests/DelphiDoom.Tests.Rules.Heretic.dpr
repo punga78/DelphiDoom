@@ -22,7 +22,8 @@ uses
   DUnitX.TestFramework,
   DelphiDoom.Tests.Rules.Inter in 'Source\DelphiDoom.Tests.Rules.Inter.pas',
   DelphiDoom.Tests.Rules.PickupGivers in 'Source\DelphiDoom.Tests.Rules.PickupGivers.pas',
-  DelphiDoom.Tests.Rules.PlayerArtifacts in 'Source\DelphiDoom.Tests.Rules.PlayerArtifacts.pas';
+  DelphiDoom.Tests.Rules.PlayerArtifacts in 'Source\DelphiDoom.Tests.Rules.PlayerArtifacts.pas',
+  DelphiDoom.Tests.Heretic.PlayerReborn in 'Source\DelphiDoom.Tests.Heretic.PlayerReborn.pas';
 var
   Runner: ITestRunner;
   Results: IRunResults;

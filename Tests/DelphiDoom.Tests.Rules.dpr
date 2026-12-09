@@ -23,7 +23,8 @@ uses
   DelphiDoom.Tests.Rules.MapUtil in 'Source\DelphiDoom.Tests.Rules.MapUtil.pas',
   DelphiDoom.Tests.Rules.Sight in 'Source\DelphiDoom.Tests.Rules.Sight.pas',
   DelphiDoom.Tests.Rules.Inter in 'Source\DelphiDoom.Tests.Rules.Inter.pas',
-  DelphiDoom.Tests.Rules.PickupGivers in 'Source\DelphiDoom.Tests.Rules.PickupGivers.pas';
+  DelphiDoom.Tests.Rules.PickupGivers in 'Source\DelphiDoom.Tests.Rules.PickupGivers.pas',
+  DelphiDoom.Tests.Doom.PlayerReborn in 'Source\DelphiDoom.Tests.Doom.PlayerReborn.pas';
 var
   Runner: ITestRunner;
   Results: IRunResults;

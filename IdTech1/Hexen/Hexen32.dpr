@@ -231,6 +231,7 @@ uses
   DelphiDoom.Engine.World.PlayerArtifacts in '..\Base\DelphiDoom.Engine.World.PlayerArtifacts.pas',
   DelphiDoom.Engine.World.UserRules in 'DelphiDoom.Engine.World.UserRules.pas',
   DelphiDoom.Engine.World.PlayerRespawnHost in 'DelphiDoom.Engine.World.PlayerRespawnHost.pas',
+  DelphiDoom.Hexen.PlayerReborn in 'DelphiDoom.Hexen.PlayerReborn.pas',
   DelphiDoom.Engine.World.CoopRebornHost in 'DelphiDoom.Engine.World.CoopRebornHost.pas',
   po_man in '..\Base\po_man.pas',
   r_bsp in '..\Base\r_bsp.pas',
