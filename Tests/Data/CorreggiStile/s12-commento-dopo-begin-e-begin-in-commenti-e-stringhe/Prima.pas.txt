@@ -1,0 +1,19 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Esempio                                                }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit Esempio;
+implementation
+procedure P;
+begin
+  // then begin
+  S := 'if A then begin';
+  { do begin }
+  if A then begin // commento
+    Foo;
+  end;
+end;
+end.

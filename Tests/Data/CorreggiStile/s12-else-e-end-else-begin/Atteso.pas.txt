@@ -1,0 +1,27 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Esempio                                                }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit Esempio;
+implementation
+procedure P;
+begin
+  if A then
+  begin
+    Foo;
+  end
+  else
+  begin
+    Bar;
+  end;
+  if A then
+    Foo
+  else
+  begin
+    Bar;
+  end;
+end;
+end.

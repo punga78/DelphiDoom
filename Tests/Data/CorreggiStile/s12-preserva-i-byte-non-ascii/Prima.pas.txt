@@ -1,0 +1,14 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Esempio                                                }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit Esempio;
+implementation
+procedure P;
+begin
+  Check(procedure begin Foo; { verrà } Bar('città'); { fineà } end);
+end;
+end.

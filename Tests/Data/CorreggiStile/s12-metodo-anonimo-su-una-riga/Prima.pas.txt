@@ -1,0 +1,15 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Esempio                                                }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit Esempio;
+implementation
+procedure P;
+begin
+  FSurface.OnMouseIn(procedure(A: TAction) begin FLog := FLog + 'in;'; end);
+  Check(function(A, B: Integer): Integer begin Result := A + B; end);
+end;
+end.

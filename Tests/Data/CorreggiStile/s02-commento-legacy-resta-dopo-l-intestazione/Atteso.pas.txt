@@ -1,0 +1,12 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Legacy.Mixer                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+{ LEGACY COPY (parity tests): do not tidy. }
+unit DelphiDoom.Tests.Legacy.Mixer;
+interface
+implementation
+end.
