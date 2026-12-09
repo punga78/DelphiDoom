@@ -56,6 +56,8 @@ type
     [Test]
     procedure DovrebbeSollevareEccezioneSeUnaUnitaNonHaTabella;
     [Test]
+    procedure DovrebbeFareUnaMappaConUnitaFerite;
+    [Test]
     procedure DovrebbeSollevareEccezioneSeServeUnCatalogoMaNonCe;
     [Test]
     procedure DovrebbeSollevareEccezioneSeLImmagineDelTilesetEBreve;
@@ -270,12 +272,26 @@ var
   LInfo: TWarLevelInfo;
 begin
   LInfo := MakeInfo;
-  LInfo.StartEntities := [TMapFixtures.StartUnit(1, 1, WAR_UNIT_WOUNDED, 0, wrkNone, 0)];
+  LInfo.StartEntities := [TMapFixtures.StartUnit(1, 1, WAR_UNIT_DRAGON_CYCLOPS_GIANT, 0, wrkNone, 0)];
   Assert.WillRaise(
     procedure
     begin
       MakeMap(LInfo).Free;
     end, EWarException);
+end;
+
+procedure TTestWarMapBuilder.DovrebbeFareUnaMappaConUnitaFerite;
+var
+  LInfo: TWarLevelInfo;
+begin
+  // issue 253: the level 123 (human mission 4) has five of them; the C stops on an assert of wu_getUnitStats
+  LInfo := MakeInfo;
+  LInfo.StartEntities := [TMapFixtures.StartUnit(1, 1, WAR_UNIT_WOUNDED, 4, wrkNone, 0),
+    TMapFixtures.StartUnit(3, 1, WAR_UNIT_WOUNDED, 4, wrkNone, 0)];
+  FMap := MakeMap(LInfo);
+  Assert.AreEqual<Integer>(2, FMap.Units.Count);
+  Assert.AreEqual<Integer>(60, FMap.Units[0].Hp);
+  Assert.AreEqual<Integer>(WAR_UNIT_WOUNDED, FMap.Units[1].UnitType);
 end;
 
 procedure TTestWarMapBuilder.DovrebbeSollevareEccezioneSeServeUnCatalogoMaNonCe;

@@ -15,6 +15,10 @@ uses
   DelphiDoom.War.Intf, DelphiDoom.War.Level.Intf, DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Map.Game,
   DelphiDoom.Tests.War.RealData;
 
+const
+  /// <summary>The level of human mission 4: the C stops on an assert, so it has no line in the golden</summary>
+  LEVEL_WITHOUT_ORACLE = 123;
+
 type
   /// <summary>
   ///   map.maps.golden.txt, map.trees.golden.txt and map.tables.golden.txt are the output of war_map_ref.exe: the
@@ -44,7 +48,7 @@ type
     [Test]
     procedure DovrebbeDareLeStesseImprontiDelCodiceOriginaleSuTuttiILivelli;
     [Test]
-    procedure DovrebbeRifiutareIlLivelloCheIlCodiceOriginaleNonSaCreare;
+    procedure DovrebbeFareIlLivelloCheIlCodiceOriginaleNonSaCreare;
     [Test]
     procedure DovrebbeDareGliStessiAlberiDelCodiceOriginaleInSessantaScenari;
   end;
@@ -125,13 +129,17 @@ begin
     for LPosition := 0 to FLoader.LevelCount - 1 do
     begin
       LIndex := FLoader.GetLevelIndex(LPosition);
+      // the level the original cannot make (it stops on an assert) is not in the golden: the port makes it (issue 253)
+      // but the scenarios keep the levels of the golden
+      if LIndex = LEVEL_WITHOUT_ORACLE then
+        Continue;
       try
         LMap := BuildMap(LIndex);
         LMap.Free;
         LList.Add(LIndex);
       except
         on EWarException do
-          ; // a level the original cannot make either (it stops on an assert): not in the scenarios
+          ; // a level the port cannot make either: not in the scenarios
       end;
     end;
     Result := LList.ToArray;
@@ -157,7 +165,7 @@ begin
     for LPosition := 0 to FLoader.LevelCount - 1 do
     begin
       LIndex := FLoader.GetLevelIndex(LPosition);
-      if (LIndex = 123) then
+      if (LIndex = LEVEL_WITHOUT_ORACLE) then
         Continue; // the original stops on an assert: see the next test
       LMap := BuildMap(LIndex);
       try
@@ -188,11 +196,14 @@ begin
   end;
 end;
 
-procedure TTestWarMapParity.DovrebbeRifiutareIlLivelloCheIlCodiceOriginaleNonSaCreare;
+procedure TTestWarMapParity.DovrebbeFareIlLivelloCheIlCodiceOriginaleNonSaCreare;
 var
   LGolden: TStringList;
   LLine: string;
   LStopped: Integer;
+  LMap: TWarGameMap;
+  LUnit: TWarMapUnit;
+  LWounded: Integer;
 begin
   OpenData;
   LGolden := Golden('map.maps.golden.txt');
@@ -202,13 +213,26 @@ begin
       if LLine[1] = 'Z' then
       begin
         Inc(LStopped);
-        // "Z <level> <unit type>": the start units have a type without statistics
+        // "Z <level> <unit type>": the C stops here on the assert of wu_getUnitStats, the start units have a type
+        // without statistics (human mission 4, the wounded to rescue)
         Assert.AreEqual('Z 123 16', LLine);
-        Assert.WillRaise(
-          procedure
-          begin
-            BuildMap(123).Free;
-          end, EWarException);
+        // issue 253: the port gives that type statistics, so the level is made
+        LMap := BuildMap(LEVEL_WITHOUT_ORACLE);
+        try
+          LWounded := 0;
+          for LUnit in LMap.Units do
+            if LUnit.UnitType = WAR_UNIT_WOUNDED then
+            begin
+              Inc(LWounded);
+              Assert.AreEqual<Integer>(60, LUnit.Hp);
+            end;
+          Assert.AreEqual<Integer>(5, LWounded, 'unita'' ferite');
+          // the fog and the minimap run on the level (the dungeon tiles use the swamp ones)
+          LMap.UpdateFog;
+          LMap.RenderMinimap;
+        finally
+          LMap.Free;
+        end;
       end;
     Assert.AreEqual<Integer>(1, LStopped);
   finally

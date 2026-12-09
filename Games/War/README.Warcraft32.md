@@ -108,8 +108,9 @@ con `TWarRunner`. Nessun `{$IFDEF}`.
   centro come nel C; il C e' mono: il pan non esiste; con la nebbia accesa un suono nella nebbia non si sente).
 - I **filmati**: l'introduzione (CAVE1..TITLE, vedi sopra) e' nel gestore delle scene; i **finali** (HFINALE, OFINALE), `WIN`, `LOSE` e i
   filmati delle mappe (HMAP, OMAP: non sono sul disco) **non sono ancora collegati** alle scene di fine campagna e della mappa.
-- **Missione 4 degli umani**: il livello 123 ha unita' (`WAR_UNIT_WOUNDED`) senza dati nelle tabelle, e il C si ferma con un `assert`:
-  qui e' `EWarException` e il programma esce con codice 1 dicendo quale (`Games\War\CLAUDE.md`).
+- **Missione 4 degli umani** (issue #253): il livello 123 ha cinque unita' feriti (`WAR_UNIT_WOUNDED`) senza statistiche nelle tabelle
+  del remake, e il C si ferma con un `assert`; il port da' loro statistiche proprie (60 punti ferita, non si muovono ne' combattono,
+  `Games\War\CLAUDE.md`), quindi il livello si crea. **Non giocata**: la regola della campagna (curare i feriti, Lothar) non e' portata.
 - Non provati: **l'ascolto** (l'uscita waveOut si apre e consuma i buffer, `-audiostats` li conta, ma nessuno ha sentito i
   suoni), lo schermo intero, la finestra a 64 bit (a Win64 il programma compila e gira senza finestra con le stesse impronte
   di Win32), e nessuna partita giocata a mano da un giocatore.

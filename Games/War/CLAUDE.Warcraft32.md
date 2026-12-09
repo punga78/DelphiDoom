@@ -91,4 +91,4 @@ musica. Diagnosi dell'audio, limiti e ascolto: `docs\WAR1_AUDIO.md`. Non ascolta
 ## Non fatto
 
 Sintetizzatore SoundFont (la musica suona sul MIDI di Windows, vedi sotto: timbri GM, non quelli del remake), schermo intero, selezione della risoluzione,
-salvataggi multipli (uno slot rapido; `-save`/`-load` per i file), umani 4 (livello 123: il C si ferma su un `assert`).
+salvataggi multipli (uno slot rapido; `-save`/`-load` per i file), umani 4 giocato a mano (livello 123: il C si ferma su un `assert` delle statistiche dei feriti; dall'issue #253 il port ha le statistiche, il livello si crea e si prova con test, ma nessuno l'ha giocato: vedi `Games\War\CLAUDE.md`; orchi 4 e le mappe dungeon in genere usano le tegole della palude).

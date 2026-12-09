@@ -26,7 +26,7 @@ type
     function MissingTypes(AIndex: Integer): string;
   public
     [Test]
-    procedure DovrebbeTrovareSoloLeUnitaFeriteNelLivelloDelleMissioneQuattroDegliUmani;
+    procedure DovrebbeAvereLeStatisticheDiTutteLeUnitaDiPartenzaDeiLivelli;
   end;
 
 implementation
@@ -70,7 +70,7 @@ begin
   end;
 end;
 
-procedure TTestWarLevelUnitCoverage.DovrebbeTrovareSoloLeUnitaFeriteNelLivelloDelleMissioneQuattroDegliUmani;
+procedure TTestWarLevelUnitCoverage.DovrebbeAvereLeStatisticheDiTutteLeUnitaDiPartenzaDeiLivelli;
 var
   LPosition: Integer;
   LIndex: Integer;
@@ -86,10 +86,10 @@ begin
     if LMissing <> '' then
       LWithMissing := LWithMissing + Format('%d:%s ', [LIndex, LMissing]);
   end;
-  // WAR_UNIT_WOUNDED is 16: the tables of the remake have no statistics for it (the original is not available)
-  // five of them in the level 123; no other level has a unit type the model cannot create
-  Assert.AreEqual('123:[16 senza statistiche][16 senza statistiche]' +
-    '[16 senza statistiche][16 senza statistiche][16 senza statistiche] ', LWithMissing);
+  // WAR_UNIT_WOUNDED is 16: the tables of the remake have no statistics for it, so its C stops on an assert in the five
+  // of the level 123 (issue 253); the port has them (TWarPortUnitStats), so no level has a unit type the model cannot
+  // create
+  Assert.AreEqual('', LWithMissing);
 end;
 
 end.

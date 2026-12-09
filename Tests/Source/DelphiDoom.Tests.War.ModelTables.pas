@@ -27,6 +27,8 @@ type
     [Test]
     procedure DovrebbeSollevareEccezioneSeUnTipoNonHaStatistiche;
     [Test]
+    procedure DovrebbeDareLeStatisticheDelPortAlleUnitaFerite;
+    [Test]
     procedure DovrebbeDareFalsoSenzaEccezioneConTryGet;
     [Test]
     procedure DovrebbeSollevareEccezioneSeUnEdificioNonHaStatistiche;
@@ -98,8 +100,23 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FDatabase.GetUnitStats(WAR_UNIT_WOUNDED);
+      FDatabase.GetUnitStats(WAR_UNIT_DRAGON_CYCLOPS_GIANT);
     end, EWarException);
+end;
+
+procedure TTestWarDatabase.DovrebbeDareLeStatisticheDelPortAlleUnitaFerite;
+var
+  LStats: TWarUnitStatsFull;
+begin
+  // issue 253: not in the tables of the C (its assert stops human mission 4); a unit that neither moves nor fights
+  LStats := FDatabase.GetUnitStats(WAR_UNIT_WOUNDED);
+  Assert.AreEqual<Integer>(WAR_UNIT_WOUNDED, LStats.UnitType);
+  Assert.AreEqual<Integer>(60, LStats.Hp);
+  Assert.AreEqual<Integer>(2, LStats.Sight);
+  Assert.AreEqual<Integer>(-1, LStats.BuildTime);
+  Assert.AreEqual<Integer>(-1, LStats.GoldCost);
+  Assert.AreEqual<Single>(0, LStats.Speeds[0]);
+  Assert.AreEqual<Single>(0, LStats.Speeds[2]);
 end;
 
 procedure TTestWarDatabase.DovrebbeDareFalsoSenzaEccezioneConTryGet;

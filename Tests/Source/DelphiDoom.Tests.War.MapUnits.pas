@@ -46,6 +46,8 @@ type
     procedure DovrebbeSollevareEccezioneSeUnTipoNonEInTabella;
     [Test]
     procedure DovrebbeSollevareEccezioneSeUnaUnitaCheSiMuoveNonHaStatistiche;
+    [Test]
+    procedure DovrebbeCreareUnaUnitaFeritaConLeStatisticheDelPort;
   end;
 
 implementation
@@ -110,7 +112,7 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FCatalog.SightRange(WAR_UNIT_WOUNDED);
+      FCatalog.SightRange(WAR_UNIT_DRAGON_CYCLOPS_GIANT);
     end, EWarException);
   Assert.WillRaise(
     procedure
@@ -185,12 +187,28 @@ end;
 
 procedure TTestWarUnitCatalog.DovrebbeSollevareEccezioneSeUnaUnitaCheSiMuoveNonHaStatistiche;
 begin
-  // the wounded has a sprite but no statistics: the original stops on an assert
+  // the dragon has no sprite record and no statistics (the wounded has both: see the test of the wounded)
   Assert.WillRaise(
     procedure
     begin
-      FCatalog.CreateUnit(1, WAR_UNIT_WOUNDED, 0, 0, 0, wrkNone, 0);
+      FCatalog.CreateUnit(1, WAR_UNIT_DRAGON_CYCLOPS_GIANT, 0, 0, 0, wrkNone, 0);
     end, EWarException);
+end;
+
+procedure TTestWarUnitCatalog.DovrebbeCreareUnaUnitaFeritaConLeStatisticheDelPort;
+var
+  LUnit: TWarMapUnit;
+begin
+  // issue 253: the C stops on an assert of wu_getUnitStats for this type (human mission 4); the port gives it the
+  // statistics of a unit that can neither fight nor move
+  LUnit := FCatalog.CreateUnit(1, WAR_UNIT_WOUNDED, 3, 4, 4, wrkNone, 0);
+  Assert.AreEqual<Integer>(60, LUnit.MaxHp);
+  Assert.AreEqual<Integer>(60, LUnit.Hp);
+  Assert.AreEqual<Integer>(0, LUnit.Armor);
+  Assert.AreEqual<Integer>(-1, LUnit.MinDamage);
+  Assert.AreEqual<Integer>(-1, LUnit.RndDamage);
+  Assert.AreEqual<Integer>(1, LUnit.SizeX);
+  Assert.AreEqual<Integer>(2, FCatalog.SightRange(WAR_UNIT_WOUNDED));
 end;
 
 end.
