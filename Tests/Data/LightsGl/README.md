@@ -40,15 +40,27 @@ Cosa si vede nel flusso (tic registrati dal 35; `-WithMonsters` dove scritto):
 | Doom 1 `-timedemo demo3` (E1M7), 300 tic con i mostri | 805753 | 7368 | 309 |
 | Heretic E1M1, 300 tic con i mostri | 1341981 | 11700 | 300 |
 | Hexen MAP01, 300 tic con i mostri | 3906906 | 9000 | 600 |
-| Strife map32, 300 tic con i mostri | 72001 | **0** | 0 |
+| Strife map32, 300 tic con i mostri (partenza con `-warp`) | 72001 | **0** | 0 |
+| Strife, demo `a_s_map32` (`-Demo`), tic 1000-1299 | 794196 | 3289 | 473 |
 
-**Strife: nessuna luce nel flusso.** Le cose che la mappa 32 dello shareware mostra nei primi 300 tic non danno ne' luci ne' ombre
-(il flusso con e senza pacchetto ha le stesse righe, 16801 a 70 tic): il pacchetto di Strife e' pronto ma la parita' su Strife prova
-solo che, con la luce accesa e il buffer vuoto, nulla cambia. Una scena con cose vicine al giocatore servirebbe
-un pilota (`-record -autodemo` con `-glrecord` va in crash anche con il codice di partenza).
+**Strife: la scena con le luci e' la demo registrata, non la partenza di `-warp`.** Con `-warp 2` le cose che la mappa 32 dello shareware
+mostra nei primi 300 tic non danno ne' luci ne' ombre (il flusso con e senza pacchetto ha le stesse righe, 16801 a 70 tic): li' la parita'
+prova solo che, con la luce accesa e il buffer vuoto, nulla cambia. Con la demo del pilota `Tests\Data\Parity\Strife\a_s_map32.lmp`
+(gia' nel repository, nessun dato nuovo; il WAD e' quello locale `bin\Strife\STRIFE0.WAD`) il giocatore attraversa la mappa e
+mostri e oggetti entrano in vista: 3289 dischi, di cui 2816 luci e 473 ombre. Non occorre ne' un nuovo pacchetto ne' un pilota
+con `-glrecord` (`-record -autodemo` insieme a `-glrecord` va in crash anche con il codice di partenza): `-timedemo` rigioca la demo e il
+registratore parte al tic voluto.
+
+```
+Tools\Verifica\opengl\Confronta.ps1 -Game GLStrife -Lights -WithMonsters -Demo Tests\Data\Parity\Strife\a_s_map32.lmp -StartTic 1000 -Tics 300 -Seconds 600
+```
+
+`-Demo` copia la demo in `bin\Strife` con il nome `zldemo` (`-timedemo` vuole un nome di lump, 8 caratteri) e la cancella alla fine.
+Servono ~5 tic al secondo di tempo reale (OpenGL software della VM): il tic 1000 arriva dopo circa 3 minuti, quindi `-Seconds` va alzato.
+I primi 600 tic della demo danno poche luci (9 dischi tra il tic 500 e il 699); dal 1000 in poi la scena e' ricca.
 
 La texture di luce: il disco non ha texture (`glDisable(GL_TEXTURE_2D)`); quella delle luci e' la lightmap
 (`gl_uselightmaps`, `gl_lightmaps`), che legge lo stesso buffer ordinato e nel flusso compare come `glTexSubImage3D`
 (14412 chiamate in `demo3`, 300 tic).
 
-Non coperti: luci di settore (`sectorlight` non esiste nel parser), Strife (vedi sopra), Win64 (solo compilato).
+Non coperti: luci di settore (`sectorlight` non esiste nel parser), Win64 (solo compilato), la scheda grafica vera (il flusso e' quello del GL software della VM).
