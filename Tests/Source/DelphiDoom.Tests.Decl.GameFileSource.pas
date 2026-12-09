@@ -382,7 +382,10 @@ end;
 
 procedure TTestDeclGameFileSource.DovrebbeRifiutareUnFileSystemNil;
 begin
-  Assert.WillRaise(procedure begin TDeclGameFileSource.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TDeclGameFileSource.Create(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestDeclGameFileSource.DovrebbeElencareRelativoAllaCartella;

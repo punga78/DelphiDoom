@@ -370,7 +370,10 @@ begin
   // kept from the original (and in the goldens): idThread::Execute does not put the previous thread back
   // when the script ends with an error
   LThread := NewThread('failing');
-  TDoomScriptTestSupport.ExpectError(procedure begin LThread.Start; end, EDoomScriptError,
+  TDoomScriptTestSupport.ExpectError(procedure
+    begin
+      LThread.Start;
+    end, EDoomScriptError,
     'test.script(6): Thread ''failing'': stop here'#10);
   Assert.AreSame(LThread, TDoomScriptThread.CurrentThread(FRig.Machine.Context));
   Assert.AreEqual(LThread.ThreadNum, TDoomScriptThread.CurrentThreadNum(FRig.Machine.Context));

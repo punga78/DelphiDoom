@@ -95,10 +95,22 @@ end;
 
 procedure TTestGreedMap.DovrebbeRifiutareUnTileFuoriDallaMappa;
 begin
-  Assert.WillRaise(procedure begin FMap.Tiles[gpNorthWall, -1, 0]; end, EGreedDataException);
-  Assert.WillRaise(procedure begin FMap.Tiles[gpNorthWall, 0, -1]; end, EGreedDataException);
-  Assert.WillRaise(procedure begin FMap.Tiles[gpNorthWall, 64, 0]; end, EGreedDataException);
-  Assert.WillRaise(procedure begin FMap.Tiles[gpNorthWall, 0, 64]; end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FMap.Tiles[gpNorthWall, -1, 0];
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FMap.Tiles[gpNorthWall, 0, -1];
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FMap.Tiles[gpNorthWall, 64, 0];
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FMap.Tiles[gpNorthWall, 0, 64];
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedMap.DovrebbeTenereIByteDopoIPiani;
@@ -133,8 +145,14 @@ var
   LBytes: TBytes;
 begin
   SetLength(LBytes, GREED_MAP_BYTES - 1);
-  Assert.WillRaise(procedure begin TGreedMap.Create(LBytes); end, EGreedDataException);
-  Assert.WillRaise(procedure begin TGreedMap.Create(nil); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedMap.Create(LBytes);
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedMap.Create(nil);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedMap.DovrebbeLeggereLaMappaConIlLettore;
@@ -144,7 +162,10 @@ begin
   LMap := TGreedFactory.CreateMapReader.Read(TGreedTestArchive.Map0);
   Assert.AreEqual(5, Integer(LMap.Planes[gpNorthWall][5]));
   Assert.AreEqual<Integer>(3, Length(LMap.Trailer));
-  Assert.WillRaise(procedure begin TGreedFactory.CreateMapReader.Read(TBytes.Create(1)); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedFactory.CreateMapReader.Read(TBytes.Create(1));
+    end, EGreedDataException);
 end;
 
 initialization

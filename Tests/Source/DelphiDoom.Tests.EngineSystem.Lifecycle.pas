@@ -299,12 +299,16 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      TShutdownSequence.Create(nil, FLogRef, procedure(ACode: Integer) begin end);
+      TShutdownSequence.Create(nil, FLogRef, procedure(ACode: Integer)
+        begin
+        end);
     end, EArgumentNilException);
   Assert.WillRaise(
     procedure
     begin
-      TShutdownSequence.Create(FPlanRef, nil, procedure(ACode: Integer) begin end);
+      TShutdownSequence.Create(FPlanRef, nil, procedure(ACode: Integer)
+        begin
+        end);
     end, EArgumentNilException);
   Assert.WillRaise(
     procedure

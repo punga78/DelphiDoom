@@ -111,8 +111,14 @@ var
   LLoader: IGreedMapLoader;
 begin
   LLoader := TGreedFactory.CreateMapLoader(FArchive, nil);
-  Assert.WillRaise(procedure begin LLoader.Load(-1); end, EGreedNotFoundException);
-  Assert.WillRaise(procedure begin LLoader.Load(TGreedTestArchive.LUMP_COUNT); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      LLoader.Load(-1);
+    end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      LLoader.Load(TGreedTestArchive.LUMP_COUNT);
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedMapLoader.DovrebbeRifiutareUnLumpVuotoSenzaFile;
@@ -120,7 +126,10 @@ var
   LLoader: IGreedMapLoader;
 begin
   LLoader := TGreedFactory.CreateMapLoader(FArchive, nil);
-  Assert.WillRaise(procedure begin LLoader.Load(1); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      LLoader.Load(1);
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedMapLoader.DovrebbeRifiutareUnLumpVuotoSeIlFileNonCe;
@@ -128,7 +137,10 @@ var
   LLoader: IGreedMapLoader;
 begin
   LLoader := TGreedFactory.CreateMapLoader(FArchive, TFakeFiles.Create);
-  Assert.WillRaise(procedure begin LLoader.Load(1); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      LLoader.Load(1);
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedMapLoader.DovrebbeRifiutareUnArchivioSenzaIlLumpMap;
@@ -142,7 +154,10 @@ begin
   finally
     LBlo.Free;
   end;
-  Assert.WillRaise(procedure begin LLoader.Load(0); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      LLoader.Load(0);
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedMapLoader.DovrebbeRifiutareUnFileCortoDiUnLumpVuoto;
@@ -156,7 +171,10 @@ begin
   LFiles.Name := 'level2.lay';
   LFiles.Bytes := TBytes.Create(1, 2, 3);
   LLoader := TGreedFactory.CreateMapLoader(FArchive, LFilesIntf);
-  Assert.WillRaise(procedure begin LLoader.Load(1); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      LLoader.Load(1);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedMapLoader.DovrebbeRifiutareUnFileDiUnAltroFormato;
@@ -171,7 +189,10 @@ begin
   LFiles.Name := 'level2.lay';
   SetLength(LFiles.Bytes, 143360);
   LLoader := TGreedFactory.CreateMapLoader(FArchive, LFilesIntf);
-  Assert.WillRaise(procedure begin LLoader.Load(1); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      LLoader.Load(1);
+    end, EGreedDataException);
   // and the message says which demo it is, not only the sizes
   try
     LLoader.Load(1);
@@ -183,8 +204,14 @@ end;
 
 procedure TTestGreedMapLoader.DovrebbeVolereLeSueParti;
 begin
-  Assert.WillRaise(procedure begin TGreedMapLoader.Create(nil, TGreedFactory.CreateMapReader, nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedMapLoader.Create(FArchive, nil, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedMapLoader.Create(nil, TGreedFactory.CreateMapReader, nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedMapLoader.Create(FArchive, nil, nil);
+    end, EArgumentNilException);
 end;
 
 initialization

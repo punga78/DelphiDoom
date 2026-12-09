@@ -79,7 +79,10 @@ var
   LLump: TBytes;
 begin
   SetLength(LLump, 767);
-  Assert.WillRaise(procedure begin TGreedPalette.FromLump(LLump); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedPalette.FromLump(LLump);
+    end, EGreedDataException);
 end;
 
 initialization

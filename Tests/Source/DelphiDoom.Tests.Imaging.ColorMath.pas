@@ -73,22 +73,34 @@ end;
 
 procedure TTestImagingColorMath.TestAddMatchesOldCode;
 begin
-  CheckPairs('add', function(A, B: Cardinal): Cardinal begin Result := TImagingColorMath.Add(A, B); end);
+  CheckPairs('add', function(A, B: Cardinal): Cardinal
+    begin
+      Result := TImagingColorMath.Add(A, B);
+    end);
 end;
 
 procedure TTestImagingColorMath.TestSubtractMatchesOldCode;
 begin
-  CheckPairs('subtract', function(A, B: Cardinal): Cardinal begin Result := TImagingColorMath.Subtract(A, B); end);
+  CheckPairs('subtract', function(A, B: Cardinal): Cardinal
+    begin
+      Result := TImagingColorMath.Subtract(A, B);
+    end);
 end;
 
 procedure TTestImagingColorMath.TestMeanMatchesOldCode;
 begin
-  CheckPairs('mean', function(A, B: Cardinal): Cardinal begin Result := TImagingColorMath.Mean(A, B); end);
+  CheckPairs('mean', function(A, B: Cardinal): Cardinal
+    begin
+      Result := TImagingColorMath.Mean(A, B);
+    end);
 end;
 
 procedure TTestImagingColorMath.TestMidAverageMatchesOldCode;
 begin
-  CheckPairs('midaverage', function(A, B: Cardinal): Cardinal begin Result := TImagingColorMath.MidAverage(A, B); end);
+  CheckPairs('midaverage', function(A, B: Cardinal): Cardinal
+    begin
+      Result := TImagingColorMath.MidAverage(A, B);
+    end);
 end;
 
 procedure TTestImagingColorMath.TestAverageMatchesOldCode;

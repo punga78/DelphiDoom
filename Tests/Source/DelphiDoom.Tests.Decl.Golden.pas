@@ -288,7 +288,10 @@ begin
       Emit(Format('checksum=%d', [FKit.Manager.GetChecksum]))
     else if LCommand = 'regtype' then
       FKit.Manager.GetRegistry.RegisterDeclType(AnsiString(LWords[0]), StrToInt(LWords[1]),
-        function: IDecl begin Result := TDecl.Create; end)
+        function: IDecl
+        begin
+          Result := TDecl.Create;
+        end)
     else if LCommand = 'typename' then
       Emit('r=' + string(FKit.Manager.GetRegistry.GetDeclNameFromType(TypeOf(LWords[0]))))
     else if LCommand = 'typenum' then

@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Greed.ScriptMouse                                      }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit DelphiDoom.Tests.Greed.ScriptMouse;
 
 interface

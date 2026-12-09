@@ -227,8 +227,16 @@ var
   LParticle: IDeclParticle;
 begin
   LParticle := FEffects.Particle('small');
-  Assert.WillRaise(procedure var LIgnored: TParticleStage; begin LIgnored := LParticle.GetStage(1); end, EDeclParticleException);
-  Assert.WillRaise(procedure var LIgnored: TParticleStage; begin LIgnored := LParticle.GetStage(-1); end, EDeclParticleException);
+  Assert.WillRaise(procedure
+    var LIgnored: TParticleStage;
+    begin
+      LIgnored := LParticle.GetStage(1);
+    end, EDeclParticleException);
+  Assert.WillRaise(procedure
+    var LIgnored: TParticleStage;
+    begin
+      LIgnored := LParticle.GetStage(-1);
+    end, EDeclParticleException);
 end;
 
 procedure TTestDeclParticle.DovrebbeRiscrivereIlTestoComeLEditor;

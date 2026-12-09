@@ -632,7 +632,10 @@ begin
   for LRound := 1 to Rounds do
   begin
     Begin_(9000 + LRound);
-    Legacy_ValidFunc := function(ADoomedNum: Integer): Boolean begin Result := ADoomedNum mod 5 <> 2; end;
+    Legacy_ValidFunc := function(ADoomedNum: Integer): Boolean
+      begin
+        Result := ADoomedNum mod 5 <> 2;
+      end;
     Legacy_SeedValue := Random(4);
     LNewRandom := TFakeParamRandom.Create(0);
     LNewRef := LNewRandom;
@@ -647,7 +650,10 @@ begin
         LSeed := Cardinal(LType * 7 + LRound);
         LOldRandom := TFakeParamRandom.Create(LSeed);
         LOldRef := LOldRandom;
-        Legacy_NRandomFunc := function: Integer begin Result := LOldRandom.Next; end;
+        Legacy_NRandomFunc := function: Integer
+          begin
+            Result := LOldRandom.Next;
+          end;
         LNewRandom := TFakeParamRandom.Create(LSeed);
         LNewRef := LNewRandom;
         LMonsters.Shutdown;
@@ -723,7 +729,10 @@ begin
         LSeed := Cardinal(LStep * 31 + LRound);
         LOldRandom := TFakeParamRandom.Create(LSeed);
         LOldRef := LOldRandom;
-        Legacy_NRandomSource := function: Integer begin Result := LOldRandom.Next; end;
+        Legacy_NRandomSource := function: Integer
+          begin
+            Result := LOldRandom.Next;
+          end;
         LNewRandom := TFakeParamRandom.Create(LSeed);
         LNewRef := LNewRandom;
         LNames := TInfoStateNames.Create(TTestStateTokens.Create, FTables, LThings, TTestStateText.Create(LNewRef));

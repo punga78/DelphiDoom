@@ -253,23 +253,56 @@ end;
 
 procedure TTestDoomScriptProgram.DovrebbeRifiutareGliIndiciFuoriDaiLimiti;
 begin
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GlobalPtr(-1, 4); end, EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GlobalPtr(DS_MAX_GLOBALS - 3, 4); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GlobalPtr(-1, 4);
+    end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GlobalPtr(DS_MAX_GLOBALS - 3, 4);
+    end,
     EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GlobalPtr(0, -1); end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GlobalPtr(0, -1);
+    end, EDoomScriptMemoryError);
   Assert.IsNotNull(FProgram.GlobalPtr(DS_MAX_GLOBALS - 4, 4));
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetStatement(-1); end, EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetStatement(FProgram.NumStatements); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetStatement(-1);
+    end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetStatement(FProgram.NumStatements);
+    end,
     EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetFunction(-1); end, EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetFunction(FProgram.NumFunctions); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetFunction(-1);
+    end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetFunction(FProgram.NumFunctions);
+    end,
     EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetFilename(FProgram.NumFilenames); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetFilename(FProgram.NumFilenames);
+    end,
     EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetFilename(-1); end, EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetTypeByIndex(FProgram.NumTypes); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetFilename(-1);
+    end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetTypeByIndex(FProgram.NumTypes);
+    end,
     EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetDefByIndex(-1); end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetDefByIndex(-1);
+    end, EDoomScriptMemoryError);
   Assert.AreEqual(-1, FProgram.GetFunctionIndex(nil));
 end;
 
@@ -469,21 +502,36 @@ procedure TTestDoomScriptProgram.DovrebbeDareErroreSeSiUsaIlRitornoSenzaProgramm
 begin
   FProgram.FreeData;
   Assert.IsNull(FProgram.ReturnDef);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.ReturnFloat(1); end, EDoomScriptError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.ReturnString('x'); end, EDoomScriptError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.GetReturnedInteger; end, EDoomScriptError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.ReturnFloat(1);
+    end, EDoomScriptError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.ReturnString('x');
+    end, EDoomScriptError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.GetReturnedInteger;
+    end, EDoomScriptError);
 end;
 
 procedure TTestDoomScriptProgram.DovrebbeDareErroreSenzaCompilatore;
 begin
   FProgram.SetCompiler(nil);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FProgram.CompileText('x', 'float a;', False); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FProgram.CompileText('x', 'float a;', False);
+    end,
     EDoomScriptError);
 end;
 
 procedure TTestDoomScriptProgram.DovrebbeDareErroreSeIlFileNonEsiste;
 begin
-  TDoomScriptTestSupport.ExpectError(procedure begin FProgram.CompileFile('script/missing.script'); end,
+  TDoomScriptTestSupport.ExpectError(procedure
+    begin
+      FProgram.CompileFile('script/missing.script');
+    end,
     EDoomScriptError, 'Couldn''t load script/missing.script'#10);
 end;
 

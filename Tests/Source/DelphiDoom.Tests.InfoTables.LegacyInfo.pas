@@ -669,10 +669,10 @@ begin
     result := 'PG_INVALID'
   else if i = PG_DEFAULT then
     result := 'PG_DEFAULT'
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   else if i = PG_BARON then
     result := 'PG_BARON'
-  {$ENDIF}
+{$ENDIF}
   else if IsIntegerInRange(i, 0, projectile_groups.Count - 1) then
     result := projectile_groups.Strings[i]
   else
@@ -706,13 +706,13 @@ begin
     exit;
   end;
 
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   if check = 'PG_BARON' then
   begin
     result := PG_BARON;
     exit;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   result := projectile_groups.IndexOf(check);
   if result >= 0 then

@@ -129,19 +129,34 @@ end;
 
 procedure TTestGreedPngEncoder.DovrebbeRifiutareUnaImmagineConLaDimensioneSbagliata;
 begin
-  Assert.WillRaise(procedure begin FEncoder.Encode(Image(2, 2, [1, 2, 3]), FPalette, False); end, EGreedDataException);
-  Assert.WillRaise(procedure begin FEncoder.Encode(Image(0, 0, []), FPalette, False); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(Image(2, 2, [1, 2, 3]), FPalette, False);
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(Image(0, 0, []), FPalette, False);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedPngEncoder.DovrebbeRifiutareUnaPaletteCorta;
 begin
-  Assert.WillRaise(procedure begin FEncoder.Encode(Image(1, 1, [1]), TBytes.Create(1, 2, 3), False); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(Image(1, 1, [1]), TBytes.Create(1, 2, 3), False);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedPngEncoder.DovrebbeVolereLeSueParti;
 begin
-  Assert.WillRaise(procedure begin TGreedPngEncoder.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TPngIndexedEncoder.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedPngEncoder.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TPngIndexedEncoder.Create(nil);
+    end, EArgumentNilException);
 end;
 
 initialization

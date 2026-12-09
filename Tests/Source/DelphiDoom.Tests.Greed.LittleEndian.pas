@@ -53,11 +53,26 @@ end;
 
 procedure TTestGreedLittleEndian.DovrebbeRifiutareUnaLetturaFuoriDalBuffer;
 begin
-  Assert.WillRaise(procedure begin TGreedLittleEndian.ReadSmallInt(TBytes.Create(1), 0); end, EGreedDataException);
-  Assert.WillRaise(procedure begin TGreedLittleEndian.ReadSmallInt(TBytes.Create(1, 2), -1); end, EGreedDataException);
-  Assert.WillRaise(procedure begin TGreedLittleEndian.ReadSmallInt(TBytes.Create(1, 2), 1); end, EGreedDataException);
-  Assert.WillRaise(procedure begin TGreedLittleEndian.ReadInt32(TBytes.Create(1, 2, 3), 0); end, EGreedDataException);
-  Assert.WillRaise(procedure begin TGreedLittleEndian.ReadInt32(TBytes.Create(1, 2, 3, 4), 1); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedLittleEndian.ReadSmallInt(TBytes.Create(1), 0);
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedLittleEndian.ReadSmallInt(TBytes.Create(1, 2), -1);
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedLittleEndian.ReadSmallInt(TBytes.Create(1, 2), 1);
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedLittleEndian.ReadInt32(TBytes.Create(1, 2, 3), 0);
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedLittleEndian.ReadInt32(TBytes.Create(1, 2, 3, 4), 1);
+    end, EGreedDataException);
 end;
 
 initialization

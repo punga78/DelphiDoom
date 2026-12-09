@@ -181,16 +181,28 @@ end;
 
 procedure TTestGreedMapRenderer.DovrebbeRifiutareUnaMappaNil;
 begin
-  Assert.WillRaise(procedure begin FRenderer.Render(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      FRenderer.Render(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestGreedMapRenderer.DovrebbeVolereLeSueParti;
 begin
-  Assert.WillRaise(procedure begin TGreedMapRenderer.Create(nil, TGreedFlatDecoder.Create, TGreedWallDecoder.Create); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedMapRenderer.Create(nil, TGreedFlatDecoder.Create, TGreedWallDecoder.Create);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedMapRenderer.Create(TGreedTestArchive.Open, nil, TGreedWallDecoder.Create); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedMapRenderer.Create(TGreedTestArchive.Open, nil, TGreedWallDecoder.Create);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedMapRenderer.Create(TGreedTestArchive.Open, TGreedFlatDecoder.Create, nil); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedMapRenderer.Create(TGreedTestArchive.Open, TGreedFlatDecoder.Create, nil);
+    end,
     EArgumentNilException);
 end;
 

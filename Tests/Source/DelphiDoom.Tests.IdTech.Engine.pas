@@ -123,10 +123,12 @@ procedure TTestIdTechEngine.TestSourcePortIsTrimmedAndMustNotBeEmpty;
 begin
   Assert.AreEqual('Port', TIdTechFactory.CreateEngine(TIdTechGeneration.IdTech1, '  Port ',
     TIdTechVersion.FromNumber(1)).SourcePort);
-  Assert.WillRaise(procedure begin
+  Assert.WillRaise(procedure
+  begin
     TIdTechFactory.CreateEngine(TIdTechGeneration.IdTech1, '', TIdTechVersion.FromNumber(1)); end,
     EIdTechException);
-  Assert.WillRaise(procedure begin
+  Assert.WillRaise(procedure
+  begin
     TIdTechFactory.CreateEngine(TIdTechGeneration.IdTech1, '   ', TIdTechVersion.FromNumber(1)); end,
     EIdTechException);
 end;
@@ -143,7 +145,10 @@ end;
 
 procedure TTestIdTechEngine.TestFactoryRefusesBadVersionNumbers;
 begin
-  Assert.WillRaise(procedure begin TIdTechFactory.CreateDelphiDoom(-207); end, EIdTechException);
+  Assert.WillRaise(procedure
+    begin
+      TIdTechFactory.CreateDelphiDoom(-207);
+    end, EIdTechException);
 end;
 
 procedure TTestIdTechEngine.TestACodeThatReceivesTheEngineDoesNotKnowTheClass;

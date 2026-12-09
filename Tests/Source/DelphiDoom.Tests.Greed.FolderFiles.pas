@@ -100,7 +100,10 @@ var
   LFiles: IGreedExternalFiles;
 begin
   LFiles := TGreedFactory.CreateFolderFiles([FFirst]);
-  Assert.WillRaise(procedure begin LFiles.ReadAll('B.LAY'); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      LFiles.ReadAll('B.LAY');
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedFolderFiles.DovrebbeRifiutareUnNomeConUnPercorso;

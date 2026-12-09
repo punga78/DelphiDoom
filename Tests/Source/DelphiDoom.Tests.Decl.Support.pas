@@ -69,12 +69,24 @@ begin
     TDeclStandardTypes.RegisterTypes(FManager.GetRegistry, [DECL_MATERIAL, DECL_FX, DECL_PARTICLE, DECL_AF, DECL_SOUND]);
     TDeclStandardTypes.RegisterPlaceholderMaterial(FManager.GetRegistry);
     // (and so are the sound shaders: the golden of the manager has no data of theirs)
-    FManager.GetRegistry.RegisterDeclType('sound', DECL_SOUND, function: IDecl begin Result := TDecl.Create; end);
-    FManager.GetRegistry.RegisterDeclType('fx', DECL_FX, function: IDecl begin Result := TDecl.Create; end);
+    FManager.GetRegistry.RegisterDeclType('sound', DECL_SOUND, function: IDecl
+      begin
+        Result := TDecl.Create;
+      end);
+    FManager.GetRegistry.RegisterDeclType('fx', DECL_FX, function: IDecl
+      begin
+        Result := TDecl.Create;
+      end);
     FManager.GetRegistry.RegisterDeclType('particle', DECL_PARTICLE,
-      function: IDecl begin Result := TDecl.Create; end);
+      function: IDecl
+      begin
+        Result := TDecl.Create;
+      end);
     FManager.GetRegistry.RegisterDeclType('articulatedFigure', DECL_AF,
-      function: IDecl begin Result := TDecl.Create; end);
+      function: IDecl
+      begin
+        Result := TDecl.Create;
+      end);
     if ALoadFolders then
       TDeclStandardTypes.RegisterFolders(FManager.GetRegistry);
   end

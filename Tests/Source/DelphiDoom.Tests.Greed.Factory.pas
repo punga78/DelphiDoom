@@ -78,12 +78,18 @@ end;
 
 procedure TTestGreedFactory.DovrebbeRifiutareUnFileCheNonEUnArchivio;
 begin
-  Assert.WillRaise(procedure begin TGreedFactory.OpenArchiveFile(TPath.Combine(FFolder, 'BAD.BLO')); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedFactory.OpenArchiveFile(TPath.Combine(FFolder, 'BAD.BLO'));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedFactory.DovrebbeNonAprireUnFileCheNonCe;
 begin
-  Assert.WillRaiseDescendant(procedure begin TGreedFactory.OpenArchiveFile(TPath.Combine(FFolder, 'NONE.BLO')); end, Exception);
+  Assert.WillRaiseDescendant(procedure
+    begin
+      TGreedFactory.OpenArchiveFile(TPath.Combine(FFolder, 'NONE.BLO'));
+    end, Exception);
 end;
 
 procedure TTestGreedFactory.DovrebbeDareLeCorrezioniDellOriginale;
@@ -114,8 +120,14 @@ end;
 
 procedure TTestGreedFactory.DovrebbeRifiutareCartelleSenzaArchivio;
 begin
-  Assert.WillRaise(procedure begin TGreedComposition.OpenArchive([TPath.Combine(FFolder, 'none')]); end, EGreedNotFoundException);
-  Assert.WillRaise(procedure begin TGreedComposition.OpenArchive([]); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedComposition.OpenArchive([TPath.Combine(FFolder, 'none')]);
+    end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedComposition.OpenArchive([]);
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedFactory.DovrebbeSalvareUnaMappaComeFilePng;

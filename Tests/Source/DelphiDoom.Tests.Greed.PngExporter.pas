@@ -202,20 +202,32 @@ end;
 
 procedure TTestGreedPngExporter.DovrebbeRifiutareUnLumpCheNonEUnaImmagine;
 begin
-  Assert.WillRaise(procedure begin FExporter.SaveLump(TGreedTestArchive.LUMP_FONT, 'x.png'); end, EGreedDataException);
-  Assert.WillRaise(procedure begin FExporter.SaveLump(TGreedTestArchive.LUMP_PALETTE, 'x.png'); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FExporter.SaveLump(TGreedTestArchive.LUMP_FONT, 'x.png');
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FExporter.SaveLump(TGreedTestArchive.LUMP_PALETTE, 'x.png');
+    end, EGreedDataException);
   Assert.AreEqual(0, FEncoder.Calls);
 end;
 
 procedure TTestGreedPngExporter.DovrebbeRifiutareUnaMappaCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FExporter.SaveMap(99, 'x.png'); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FExporter.SaveMap(99, 'x.png');
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedPngExporter.DovrebbeSegnalareUnFileCheNonSiScrive;
 begin
   FFiles.Refuse := True;
-  Assert.WillRaise(procedure begin FExporter.SaveMap(0, 'x.png'); end, EGreedException);
+  Assert.WillRaise(procedure
+    begin
+      FExporter.SaveMap(0, 'x.png');
+    end, EGreedException);
 end;
 
 procedure TTestGreedPngExporter.DovrebbeVolereLeSueParti;
@@ -223,21 +235,39 @@ var
   LArchive: IGreedArchive;
 begin
   LArchive := TGreedTestArchive.Open;
-  Assert.WillRaise(procedure begin TGreedPngExporter.Create(nil, TGreedFactory.CreateMapLoader(LArchive, nil),
-    TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, FFilesIntf); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedPngExporter.Create(nil, TGreedFactory.CreateMapLoader(LArchive, nil),
+        TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, FFilesIntf);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedPngExporter.Create(LArchive, nil,
-    TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, FFilesIntf); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedPngExporter.Create(LArchive, nil,
+        TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, FFilesIntf);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
-    nil, TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, FFilesIntf); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
-    TGreedFactory.CreateMapRenderer(LArchive), nil, FEncoderIntf, FFilesIntf); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
-    TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), nil, FFilesIntf); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
+        nil, TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, FFilesIntf);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
+        TGreedFactory.CreateMapRenderer(LArchive), nil, FEncoderIntf, FFilesIntf);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
+        TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), nil, FFilesIntf);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
-    TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, nil); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedPngExporter.Create(LArchive, TGreedFactory.CreateMapLoader(LArchive, nil),
+        TGreedFactory.CreateMapRenderer(LArchive), TGreedFactory.CreateLumpClassifier(LArchive), FEncoderIntf, nil);
+    end,
     EArgumentNilException);
 end;
 

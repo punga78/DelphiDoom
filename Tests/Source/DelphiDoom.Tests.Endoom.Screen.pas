@@ -137,23 +137,62 @@ end;
 
 procedure TTestEndoomScreen.DovrebbeRifiutareUnaCellaFuoriDalloSchermo;
 begin
-  ExpectError(procedure begin FScreen.GetCell(-1, 0); end);
-  ExpectError(procedure begin FScreen.GetCell(80, 0); end);
-  ExpectError(procedure begin FScreen.GetCharacter(0, 25); end);
-  ExpectError(procedure begin FScreen.SetCharacter(0, -1, 1); end);
-  ExpectError(procedure begin FScreen.SetBlink(80, 25, True); end);
-  ExpectError(procedure begin FScreen.GetForeground(99, 0); end);
-  ExpectError(procedure begin FScreen.GetBackground(0, 99); end);
-  ExpectError(procedure begin FScreen.SetCell(80, 0, Default(TEndoomCell)); end);
+  ExpectError(procedure
+    begin
+      FScreen.GetCell(-1, 0);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.GetCell(80, 0);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.GetCharacter(0, 25);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.SetCharacter(0, -1, 1);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.SetBlink(80, 25, True);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.GetForeground(99, 0);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.GetBackground(0, 99);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.SetCell(80, 0, Default(TEndoomCell));
+    end);
 end;
 
 procedure TTestEndoomScreen.DovrebbeRifiutareUnColoreCheNonEsiste;
 begin
-  ExpectError(procedure begin FScreen.SetForeground(0, 0, 16); end);
-  ExpectError(procedure begin FScreen.SetForeground(0, 0, -1); end);
-  ExpectError(procedure begin FScreen.SetBackground(0, 0, 8); end);
-  ExpectError(procedure begin FScreen.FillBackground(TEndoomRect.Between(0, 0, 1, 1), 8); end);
-  ExpectError(procedure begin FScreen.FillForeground(TEndoomRect.Between(0, 0, 1, 1), 16); end);
+  ExpectError(procedure
+    begin
+      FScreen.SetForeground(0, 0, 16);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.SetForeground(0, 0, -1);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.SetBackground(0, 0, 8);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.FillBackground(TEndoomRect.Between(0, 0, 1, 1), 8);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.FillForeground(TEndoomRect.Between(0, 0, 1, 1), 16);
+    end);
 end;
 
 procedure TTestEndoomScreen.DovrebbeSvuotareTutto;
@@ -261,7 +300,10 @@ begin
   LBlock.Width := 3;
   LBlock.Height := 2;
   SetLength(LBlock.Cells, 5);
-  ExpectError(procedure begin FScreen.PasteBlock(LBlock, 0, 0); end);
+  ExpectError(procedure
+    begin
+      FScreen.PasteBlock(LBlock, 0, 0);
+    end);
 end;
 
 procedure TTestEndoomScreen.DovrebbeDareLeQuattromilaByteDelLump;
@@ -300,8 +342,14 @@ end;
 
 procedure TTestEndoomScreen.DovrebbeRifiutareUnFileTroppoCorto;
 begin
-  ExpectError(procedure begin FScreen.LoadFromBytes(nil); end);
-  ExpectError(procedure begin FScreen.LoadFromBytes(TBytes.Create(1, 2, 3)); end);
+  ExpectError(procedure
+    begin
+      FScreen.LoadFromBytes(nil);
+    end);
+  ExpectError(procedure
+    begin
+      FScreen.LoadFromBytes(TBytes.Create(1, 2, 3));
+    end);
   Assert.WillRaise(
     procedure
     var

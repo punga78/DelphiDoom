@@ -161,13 +161,22 @@ end;
 
 procedure TTestGreedPictureDecoder.DovrebbeRifiutareUnLumpSenzaIntestazione;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TBytes.Create(1, 0, 1, 0)); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TBytes.Create(1, 0, 1, 0));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedPictureDecoder.DovrebbeRifiutareUnaDimensioneNulla;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Picture(0, 3, 0, 0)); end, EGreedDataException);
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Picture(3, 0, 0, 0)); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Picture(0, 3, 0, 0));
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Picture(3, 0, 0, 0));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedPictureDecoder.DovrebbeRifiutareUnaDimensioneNegativa;
@@ -176,7 +185,10 @@ var
 begin
   LLump := TGreedLumps.Picture(2, 2, 0, 0);
   LLump[1] := $FF;
-  Assert.WillRaise(procedure begin FDecoder.Decode(LLump); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(LLump);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedPictureDecoder.DovrebbeRifiutareUnLumpPiuCortoDeiPixel;
@@ -185,7 +197,10 @@ var
 begin
   LLump := TGreedLumps.Picture(2, 2, 0, 0);
   SetLength(LLump, Length(LLump) - 1);
-  Assert.WillRaise(procedure begin FDecoder.Decode(LLump); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(LLump);
+    end, EGreedDataException);
 end;
 
 { TTestGreedFlatDecoder }
@@ -215,7 +230,10 @@ var
   LLump: TBytes;
 begin
   SetLength(LLump, 4095);
-  Assert.WillRaise(procedure begin TGreedFlatDecoder.Create.Decode(LLump); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedFlatDecoder.Create.Decode(LLump);
+    end, EGreedDataException);
 end;
 
 { TTestGreedWallDecoder }
@@ -258,7 +276,10 @@ end;
 
 procedure TTestGreedWallDecoder.DovrebbeRifiutareUnLumpVuoto;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(nil); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(nil);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedWallDecoder.DovrebbeRifiutareUnMuroAlto0;
@@ -266,7 +287,10 @@ var
   LLump: TBytes;
 begin
   SetLength(LLump, 200);
-  Assert.WillRaise(procedure begin FDecoder.Decode(LLump); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(LLump);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedWallDecoder.DovrebbeRifiutareUnLumpPiuCortoDelleColonne;
@@ -275,7 +299,10 @@ var
 begin
   LLump := TGreedLumps.Wall(2);
   SetLength(LLump, Length(LLump) - 1);
-  Assert.WillRaise(procedure begin FDecoder.Decode(LLump); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(LLump);
+    end, EGreedDataException);
 end;
 
 { TTestGreedSpriteDecoder }
@@ -348,40 +375,67 @@ end;
 
 procedure TTestGreedSpriteDecoder.DovrebbeRifiutareUnLumpCorto;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TBytes.Create(1, 2, 3)); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TBytes.Create(1, 2, 3));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedSpriteDecoder.DovrebbeRifiutareUnaLarghezzaNulla;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, 0, 0])); end, EGreedDataException);
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, $FF, $FF])); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, 0, 0]));
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, $FF, $FF]));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedSpriteDecoder.DovrebbeRifiutareUnaTabellaDiColonneTroncata;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, 3, 0, 0, 0])); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, 3, 0, 0, 0]));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedSpriteDecoder.DovrebbeRifiutareUnaColonnaFuoriDalLump;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 99, 0])); end, EGreedDataException);
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 6, 0, 1])); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 99, 0]));
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 6, 0, 1]));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedSpriteDecoder.DovrebbeRifiutareUnaColonnaConOffsetNegativo;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, $FE, $FF, 0, 0])); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, $FE, $FF, 0, 0]));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedSpriteDecoder.DovrebbeRifiutareUnPostConLaCimaSottoLaBase;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 6, 0, 2, 5, 1, 1, 1])); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 6, 0, 2, 5, 1, 1, 1]));
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedSpriteDecoder.DovrebbeRifiutareUnPostChePassaLaFineDelLump;
 begin
   // top 5, bottom 1: 4 pixels, the lump has 2
-  Assert.WillRaise(procedure begin FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 6, 0, 5, 1, 7, 7])); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(TGreedLumps.Bytes([0, 0, 1, 0, 6, 0, 5, 1, 7, 7]));
+    end, EGreedDataException);
 end;
 
 initialization
