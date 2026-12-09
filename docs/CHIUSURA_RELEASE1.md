@@ -1,9 +1,9 @@
 # Chiusura della Release 1
 
-Documento di lavoro per chiudere la Release 1 (`refs #185`). Scritto il 2026-11-19 contro `master` `67537a5e3` (ondata 13). **Nulla di quanto scritto qui e' stato pubblicato su GitHub**: i testi dei commenti sono pronti da incollare; le chiusure le fa l'utente.
+Documento di lavoro per chiudere la Release 1 (`refs #185`). Scritto il 2026-11-19 contro `master` `67537a5e3` (ondata 13); **aggiornato il 2026-12-09** contro `master` `abf98d8d1` (correzioni nelle schede e par. 6). **Nulla di quanto scritto qui e' stato pubblicato su GitHub**: i testi dei commenti sono pronti da incollare; le chiusure le fa l'utente.
 La misura e' preparata, non eseguita: `Tools\Misura-Finale.ps1` (vedi par. 1.3). Gli `<SEGNAPOSTO>` si riempiono dal rapporto `docs\MISURA_FINALE_<data>.md` che lo script scrive.
 
-Indice: 1. Congelamento (prima e dopo la misura) - 2. Schede delle 15 issue - 3. Tabella finale - 4. Divergenze trovate tra documenti e codice - 5. Segnaposto dei commenti.
+Indice: 1. Congelamento (prima e dopo la misura) - 2. Schede delle 15 issue - 3. Tabella finale - 4. Divergenze trovate tra documenti e codice - 5. Segnaposto dei commenti - 6. Aggiornamento del 2026-12-09 (cosa e' cambiato dopo la stesura).
 
 ## 1. Congelamento
 
@@ -15,12 +15,12 @@ La misura vale solo se il codice e' fermo e la macchina e' scarica. `Tools\Misur
 |---|---|---|
 | 1 | Si e' nel checkout principale, su `master`, albero pulito (nessun file modificato o non tracciato) | `git rev-parse --abbrev-ref HEAD` (deve dare `master`) e `git status --porcelain` (vuoto) |
 | 2 | `master` e' pubblicato: HEAD uguale a `origin/master` | `git fetch origin master` poi `git rev-list --left-right --count HEAD...origin/master` (deve dare `0 0`) |
-| 3 | Nessun ramo di agente con lavoro non unito, nessun altro worktree attivo | `git branch --no-merged master` (vuoto) e `git worktree list` (solo la radice) |
+| 3 | Nessun ramo di agente con lavoro non unito, nessun altro worktree attivo (**al 2026-12-09: 9 worktree di agenti sotto `.claude\worktrees`; i branch uniti si tolgono con `git worktree remove`, quello dello stile (#261) va unito prima**) | `git branch --no-merged master` (vuoto) e `git worktree list` (solo la radice) |
 | 4 | Nessun altro `claude` attivo e nessun agente che compili | `Get-Process claude -ErrorAction SilentlyContinue` (nessuno, a parte la sessione che lancia lo script se non si usa `-IgnoraClaude`) |
-| 5 | Nessun `act_runner` (Gitea/GitHub Actions): **al momento della stesura ce n'e' uno in esecuzione sulla macchina (PID 6152)**; va fermato prima e riavviato dopo | `Get-Process act_runner -ErrorAction SilentlyContinue` (nessuno); fermarlo come servizio o come processo, dopo aver controllato che non abbia lavori in corso |
+| 5 | Nessun `act_runner` (Gitea/GitHub Actions): **al momento della stesura ce n'e' uno in esecuzione sulla macchina (PID 6152; al 2026-12-09 e' ancora attivo, PID 7840)**; va fermato prima e riavviato dopo | `Get-Process act_runner -ErrorAction SilentlyContinue` (nessuno); fermarlo come servizio o come processo, dopo aver controllato che non abbia lavori in corso |
 | 6 | Nessun compilatore, gioco o test in esecuzione; nessun Doom32 orfano | `Get-Process dcc32,dcc64,msbuild,bds,Doom32,GLDoom32,Heretic32,Hexen32,Strife32 -ErrorAction SilentlyContinue` (nessuno) |
 | 7 | CPU libera (media sotto il 10%), niente scansione antivirus, niente Windows Update, scheda di alimentazione "Prestazioni elevate", nessun browser o IDE aperto con compilazioni in corso | `Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'"` (ripetere 3 volte) |
-| 8 | Spazio libero su C: di almeno 6 GB (tre worktree da circa 0,2 GB piu' `dcu` e `bin`: 3-5 GB; al momento della stesura erano liberi circa 10 GB) e cartelle `C:\ddold`, `C:\ddoldgl`, `C:\ddnewgl` assenti | `Get-PSDrive C` e `Test-Path C:\ddold,C:\ddoldgl,C:\ddnewgl` (tutti `False`) |
+| 8 | Spazio libero su C: di almeno 6 GB (tre worktree da circa 0,2 GB piu' `dcu` e `bin`: 3-5 GB; al momento della stesura erano liberi circa 10 GB; **il 2026-12-09 ne restano 5,4: sotto la soglia, servono i worktree tolti e `dcu`/`bin` ripuliti**) e cartelle `C:\ddold`, `C:\ddoldgl`, `C:\ddnewgl` assenti | `Get-PSDrive C` e `Test-Path C:\ddold,C:\ddoldgl,C:\ddnewgl` (tutti `False`) |
 | 9 | I WAD sono in `bin\Doom` (`DOOM1.WAD`, `FREEDOOM2.WAD`) e Delphi 11 e' installato | `Test-Path bin\Doom\DOOM1.WAD` e `Test-Path "C:\Program Files (x86)\Embarcadero\Studio\22.0\bin\rsvars.bat"` |
 | 10 | La verifica standard del ramo e' verde sul `master` che si misura: dieci giochi, `ddc_*` e strumenti compilano (avvisi non saliti), suite verdi, tre demo di Doom32 (5026/3836/2134 gametic), avvio senza crash, golden 44/44 a 8 e a 32 bit (circa 45 minuti) | `powershell -NoProfile -File Tools\Verifica\185\Verifica-Ramo.ps1 -Root C:\Progetti\DelphiDoom` (esce con 0) |
 | 11 | Win64: i giochi software compilano e il corpus e' uguale ai golden a Win64 | `Tools\build.bat giochi Release Win64` e `powershell -NoProfile -File Tools\Verifica\40\Confronta-Bitness.ps1` (uso nella testata dello script) |
@@ -125,7 +125,7 @@ Restano nella #239: Greed32 a 64 bit in finestra, joystick vero, rete tra due ma
 
 ### #177 Far sparire OPENGL
 
-- **Stato.** La cartella `OPENGL` non esiste piu'. Fette 0-12 unite in classi `sealed` o semplici senza interfacce per elemento: registratore delle chiamate GL (criterio di parita'), voxel, MODELDEF, buffer di texture (`Framework`/`IdTech1\GlTexture`), carving e preprocessore del livello (`GlLevel`), automap (`GlAutomap`), scena (`GlScene`: lista di disegno, flat, muri, sprite, disegno, modelli, voxel, luci, lightmap, nebbia), contesto (`GlContext`) e facciate. Parita': flusso GL UGUALE vecchio/nuovo su 11 scenari (Freedoom 2, Doom 1, Heretic, Hexen, Strife, con automap, luci, modelli, voxel), 57 mappe UGUALI con `Impronte.ps1`; `Tests.OpenGl` 209 a Win32 e Win64; GL* compilano a Win64. Misura 2026-11-16 (`GLDoom32`, demo3): senza pacchetto minimi +0,2%, con luci +0,4%, modelli -0,4%, voxel +2,3% sui minimi (dispersione sotto il 3%). Tag: `ondata2-177-1..6`, `ondata3-177-1..4`, `ondata6-177-1..2`, `ondata8-177-1..2`, `ondata9-177-1..6`, `ondata-notte-177v-1..3`. Figlie aperte: #248, #249, #250.
+- **Stato.** La cartella `OPENGL` non esiste piu'. Fette 0-12 unite in classi `sealed` o semplici senza interfacce per elemento: registratore delle chiamate GL (criterio di parita'), voxel, MODELDEF, buffer di texture (`Framework`/`IdTech1\GlTexture`), carving e preprocessore del livello (`GlLevel`), automap (`GlAutomap`), scena (`GlScene`: lista di disegno, flat, muri, sprite, disegno, modelli, voxel, luci, lightmap, nebbia), contesto (`GlContext`) e facciate. Parita': flusso GL UGUALE vecchio/nuovo su 11 scenari (Freedoom 2, Doom 1, Heretic, Hexen, Strife, con automap, luci, modelli, voxel), 57 mappe UGUALI con `Impronte.ps1`; `Tests.OpenGl` 248 a Win32 e Win64; GL* compilano a Win64. Misura 2026-11-16 (`GLDoom32`, demo3): senza pacchetto minimi +0,2%, con luci +0,4%, modelli -0,4%, voxel +2,3% sui minimi (dispersione sotto il 3%). Tag: `ondata2-177-1..6`, `ondata3-177-1..4`, `ondata6-177-1..2`, `ondata8-177-1..2`, `ondata9-177-1..6`, `ondata-notte-177v-1..3`. Figlie aperte: #248, #249, #250.
 - **Manca.** Cancellare `IdTech1\OpenGl\Legacy` (gl_render, gl_main, gl_tex, gl_sky, gl_setup, gl_slopes...: dipende dal "un solo eseguibile" della #252: `{$IFDEF OPENGL}` in 44 unit di `IdTech1\Base`, `docs\OPENGL_PIANO.md`); flusso GL sul master aggregato da rieseguire (par. 1.1, n. 13); prove con scheda grafica vera (#239); GL a Win64 col registratore.
 - **Dall'utente.** Accettare che il "far sparire" completo sia la #252 (Release 2) e chiudere la #177 con le sue fette fatte; le prove a mano.
 - **Testo (chiusura con motivazione).**
@@ -134,7 +134,7 @@ Restano nella #239: Greed32 a 64 bit in finestra, joystick vero, rete tra due ma
 Chiudo la #177 con le sue figlie (#248, #249, #250): la parte portabile e' fatta e provata.
 
 - OPENGL non esiste piu'; scena, voxel, modelli, luci dinamiche, lightmap, automap, contesto e nebbia sono classi; i gld_* tengono la firma.
-- Parita': flusso delle chiamate GL UGUALE vecchio/nuovo su <N> scenari al master <SHA MASTER>, 57 mappe UGUALI, Tests.OpenGl 209 a Win32 e Win64.
+- Parita': flusso delle chiamate GL UGUALE vecchio/nuovo su <N> scenari al master <SHA MASTER>, 57 mappe UGUALI, Tests.OpenGl 248 a Win32 e Win64.
 - Misura finale (GLDoom32, demo3, GL software della VM): <NUMERO MISURA GL>
 
 Resta per la Release 2 (#252): cancellare IdTech1\OpenGl\Legacy insieme ai {$IFDEF OPENGL} (un solo eseguibile per gioco). Per la #239: finestra, schermo intero, Alt+Tab, cambio di modo, vsync e DPI con una scheda grafica vera.
@@ -142,7 +142,7 @@ Resta per la Release 2 (#252): cancellare IdTech1\OpenGl\Legacy insieme ai {$IFD
 
 ### #185 Tutto a classi, anche il percorso caldo
 
-- **Stato.** Fase 0 (strumenti di parita') fatta: corpus 44 demo, golden, misura a coppie. Fase 1: freddo fatto (`hu_*`, `sc_*`, `info_*`, `i_*`, `m_*`, `w_*`, `s_*`, `deh_*`, `d_*`, `am_*`, `v_video`, `i_video` in classi; figlie #241-#243 chiuse). Fase 2: logica in un mondo solo: `p_user`, `p_inter`, `p_pspr`, `p_enemy`, `p_spec`, `p_switch`, thinker, `p_map` (`TMapCheck` a costo zero), `g_game` (`TGameSession`, `TTickState`), salvataggi che leggono dal mondo; le routine "duplicate con ragione" (1476 + `p_common` 332 + `d_main` 252 + menu/finali/barre 46.000 righe + `p_tick`/`p_3dfloors`/... 86 + `w_wad`/`s_sound`/`hu_stuff` + `p_doors`/`p_extra`/`udmf_*`/`po_man` 230) sono metodi statici di classi `sealed` nella stessa unit, costo zero provato dai `.map` (ondate 11-12). Fase 3: 27 unit del renderer software + colonne + tabella `R_SetRenderingFunctions` (ondata 12). Fase 4: #177. Fase 5: codice morto e avvisi (ondata 13: -17 routine, circa 200 clausole `uses`, 373 cast); `A36`/`A37` fatte; test delle regole (`Tests.Rules*`, 127 test). Inventario `docs\INVENTARIO_NON_MIGRATO.md`: 87 voci (26 MF, 22 MC, 33 CM, 6 R2). Tag: `ondata9-185-1..3`, `ondata10-185-1..6`, `ondata11-185a/b/c`, `ondata11b-185d/m/p`, `ondata12b-185f/w`, `ondata12c-185t/v`, `ondata13-185p/t`.
+- **Stato.** Fase 0 (strumenti di parita') fatta: corpus 44 demo, golden, misura a coppie. Fase 1: freddo fatto (`hu_*`, `sc_*`, `info_*`, `i_*`, `m_*`, `w_*`, `s_*`, `deh_*`, `d_*`, `am_*`, `v_video`, `i_video` in classi; figlie #241-#243 chiuse). Fase 2: logica in un mondo solo: `p_user`, `p_inter`, `p_pspr`, `p_enemy`, `p_spec`, `p_switch`, thinker, `p_map` (`TMapCheck` a costo zero), `g_game` (`TGameSession`, `TTickState`), salvataggi che leggono dal mondo; le routine "duplicate con ragione" (1476 + `p_common` 332 + `d_main` 252 + menu/finali/barre 46.000 righe + `p_tick`/`p_3dfloors`/... 86 + `w_wad`/`s_sound`/`hu_stuff` + `p_doors`/`p_extra`/`udmf_*`/`po_man` 230) sono metodi statici di classi `sealed` nella stessa unit, costo zero provato dai `.map` (ondate 11-12). Fase 3: 27 unit del renderer software + colonne + tabella `R_SetRenderingFunctions` (ondata 12). Fase 4: #177. Fase 5: codice morto e avvisi (ondata 13: -17 routine, circa 200 clausole `uses`, 373 cast); `A36`/`A37` fatte; test delle regole (`Tests.Rules*`, 168 test: 55+47+33+33 al 2026-12-09). Inventario `docs\INVENTARIO_NON_MIGRATO.md`: 87 voci (26 MF, 22 MC, 33 CM, 6 R2). Tag: `ondata9-185-1..3`, `ondata10-185-1..6`, `ondata11-185a/b/c`, `ondata11b-185d/m/p`, `ondata12b-185f/w`, `ondata12c-185t/v`, `ondata13-185p/t`.
 - **Manca.** Le spunte di fase 1, 2, 3, 4 e 5 non sono tutte soddisfatte alla lettera: restano dati (tabelle `info`/`sounddata`, circa 184.900 righe: A27), salvataggi (C10, 10.300 righe), `d_delphi` (A35), i ritorni per frame di `r_main` (E9), `V_PageDrawer`/`V_TileScreen8`/`I_FinishUpdate8_64` (D1, D4), `R_RenderSegLoop` (E3), le 6 voci R2 (`{$IFDEF OPENGL}`, lavori paralleli del renderer, finestra e avvio); copertura al 90% non misurata; prestazioni delle tornate dopo il 2026-11-16 da chiudere con la misura finale.
 - **Dall'utente.** Le cinque decisioni del par. 5 dell'inventario (in particolare: le routine "duplicate con ragione" si considerano migrate a metodi statici, salvataggi e tabelle in Release 2, unit senza figlia in Release 2) e la scelta di chiudere #185 con il residuo in una issue "Release 2".
 - **Testo (chiusura con motivazione).**
@@ -152,7 +152,7 @@ Chiudo la #185 per la Release 1: il lavoro a classi del motore e' fatto dove si 
 
 Fatto (inventario: docs\INVENTARIO_NON_MIGRATO.md, 87 voci; piano: docs\PIANO_TUTTO_A_CLASSI.md par. 11-13):
 - fase 0 strumenti di parita'; fase 1 freddo; fase 2 logica di gioco in un mondo solo e routine di ogni gioco come metodi statici di classi sealed nella stessa unit (costo zero provato dai .map); fase 3 renderer software a metodi statici (27 unit); fase 4 OpenGL (#177); fase 5 codice morto e avvisi.
-- Verifica sul master <SHA MASTER>: corpus 44/44 a 8 e 32 bit, Win32 e Win64; layout dei salvataggi uguale; giochi e strumenti compilano con avvisi non saliti; Tests.Rules 127/127.
+- Verifica sul master <SHA MASTER>: corpus 44/44 a 8 e 32 bit, Win32 e Win64; layout dei salvataggi uguale; giochi e strumenti compilano con avvisi non saliti; Tests.Rules* 168/168.
 - Misura a coppie a macchina scarica (vecchio c6c8903c): <NUMERO MISURA SW>
 
 Residuo per la Release 2 (nuova issue "Release 2: residuo della #185"): tabelle info/sounddata (A27), salvataggi (C10), d_delphi (A35), finestra e avvio (A1), {$IFDEF OPENGL} e un solo eseguibile (#252), lavori paralleli del renderer (E19), le voci MC non fatte. Copertura al 90% per libreria: non misurata in questo giro.
@@ -160,7 +160,7 @@ Residuo per la Release 2 (nuova issue "Release 2: residuo della #185"): tabelle 
 
 ### #203 War1: portare Warcraft Orcs & Humans (indice)
 
-- **Stato.** Tutte le figlie sono chiuse: #190-#202 e #238 (le caselle del corpo dell'issue sono ancora tutte vuote). `Warcraft32` giocabile con finestra, effetti e salvataggio (`Games\War\CLAUDE.Warcraft32.md`); 3533 fotogrammi uguali al C vero a Win32 e Win64; parita' `docs\PARITA_WAR.md`. Tag: `ondata7-203-1`, `ondata-war-audio-1`. Aperta la #253 (Release 2, problemi del gioco e riferimenti) e i residui in #251.
+- **Stato.** Tutte le figlie sono chiuse: #190-#202 e #238 (le caselle del corpo dell'issue sono ancora tutte vuote). `Warcraft32` giocabile con finestra, effetti e salvataggio (`Games\War\CLAUDE.Warcraft32.md`); 3533 fotogrammi uguali al C vero a Win32 e Win64; parita' `docs\PARITA_WAR.md`. Tag: `ondata7-203-1`, `ondata-war-audio-1`. Aperta la #253 (Release 2, problemi del gioco e riferimenti) e i residui in #251. Nella #253, dopo la stesura: il livello 123 (umani 4) si crea (`22ac65b0a`, statistiche del port per i feriti), regola di campagna dei feriti (`e1cf02c61`, provata da War1gus, mai giocata a mano), avvisi di `Tests.War` e `Warcraft32` a 0 (`a7614468f`).
 - **Manca.** Sintetizzatore SoundFont (licenza non dichiarata, decisione 2026-11-17: non si distribuisce), scena di download, mappe dungeon senza oracolo, partite con seme; prove a mano: ascolto (#198) e FLIC in finestra (#199) in #239.
 - **Dall'utente.** Confermare la chiusura dell'indice e spuntare le caselle (o accettare un commento al posto).
 - **Testo (chiusura).**
@@ -193,11 +193,11 @@ Chiudo il contenitore #206: delle 22 issue elencate 21 sono chiuse. Resta aperta
 Aggiornamento alla chiusura della Release 1 (master <SHA MASTER>): la lista e' completa in docs\PROVE_A_MANO.md (30 minuti per le prove piu' importanti, 2 ore per le altre, mezza giornata per tutte). Nulla e' ancora stato provato a mano. L'issue resta aperta e passa alla Release 2; le uniche prove che dipendono da codice nuovo sono quelle dell'OpenGL (contesto, schermo intero, Alt+Tab, vsync, DPI) elencate nel commento sulla fetta 7 della #177.
 ```
 
-### #244 #185 stadio 2: p_map (tm*, spechit) nel mondo
+### #244 #185 stadio 2: p_map (tm*, spechit) nel mondo (CHIUSA il 2026-12-09)
 
 - **Stato.** Analisi: nel mondo costa il 55-60% nel punto piu' caldo (sonda `PIT_CheckLine`); lo stato di `p_map` e' in classi a costo zero: `TMapCheck`, `TMapSlide`, `TMapAim`, `TMapUse`, `TMapBlast` dentro `p_map.pas` (deroga motivata, par. 11.16 del piano); 38 routine della stessa dimensione nel `.map`. Misura a macchina scarica del 2026-11-16 entro il 5% (il prerequisito dell'issue). Inventario: B1-B4 tutte CM. Tag: `ondata-notte-244-1`, `ondata3-244-1..4`, `ondata5-244-1..4`.
 - **Manca.** Niente: la decisione e' B1-B2 (stato in classi, callback `PIT_*` con contesto esplicito non fatto: cambia `ltraverse_t`). Strumenti `Prova-PMap.ps1`/`Prova-PMobj.ps1` obsoleti (B4, CM).
-- **Dall'utente.** Confermare la motivazione.
+- **Dall'utente.** Fatto il 2026-12-09: chiusa con la motivazione di B1-B4 (commento sulla issue), **prima della misura finale** su decisione dell'utente; vale la misura del 2026-11-16 e se la misura finale da' oltre il 5% si riapre.
 - **Testo (chiusura, dopo la misura).**
 
 ```
@@ -208,21 +208,21 @@ Prerequisito dell'issue (misura a coppie a macchina scarica): <NUMERO MISURA SW>
 
 ### #245 #185 g_game, bodyque e totali di livello
 
-- **Stato.** Fatto in otto tornate: `bodyque` e totali di livello nel mondo (`TBodyQueue`, `TLevelTotals`: non erano nei salvataggi, il piano sbagliava), `TActiveSlots`, `TSaveGameHeader`/`TSaveGameVersions`/`TSaveGameSessionBlock`, `IdTech1\Demo` (codec delle demo), `TNewGameLimits`/`TSkillSpeed`, `TPlayerRespawn`/`TLevelExit`, `TGameSession` (`class var` incapsulati: 1521 sostituzioni), `TTickState` (`leveltime`, `thinkercap`), `G_DoReborn` di Hexen, scalari di sessione. Layout dei salvataggi uguale ai golden e tra 32 e 64 bit; corpus 88/88. Difetto conservato `EnemyCorpses` corretto con test (`ondata11-185c-2`). Tag: `ondata-notte-245-1..4`, `ondata2..8-245-*`, `ondata10-185-1`.
+- **Stato.** Fatto in otto tornate: `bodyque` e totali di livello nel mondo (`TBodyQueue`, `TLevelTotals`: non erano nei salvataggi, il piano sbagliava), `TActiveSlots`, `TSaveGameHeader`/`TSaveGameVersions`/`TSaveGameSessionBlock`, `IdTech1\Demo` (codec delle demo), `TNewGameLimits`/`TSkillSpeed`, `TPlayerRespawn`/`TLevelExit`, `TGameSession` (`class var` incapsulati: 1521 sostituzioni), `TTickState` (`leveltime`, `thinkercap`), `G_DoReborn` di Hexen, scalari di sessione e, il 2026-12-09 (`5261b55aa`), `G_PlayerReborn` in una classe per gioco (`TDoomPlayerReborn`, `THereticPlayerReborn`, `THexenPlayerReborn`, `TStrifePlayerReborn`; `G_CheckSpot` e `G_DoReborn` erano gia' in classi: `TSpawnSpot`, `TPlayerRespawn`, `TCoopReborn`). Layout dei salvataggi uguale ai golden e tra 32 e 64 bit; corpus 88/88. Difetto conservato `EnemyCorpses` corretto con test (`ondata11-185c-2`). Tag: `ondata-notte-245-1..4`, `ondata2..8-245-*`, `ondata10-185-1`.
 - **Manca.** Voci CM (regia di `G_Ticker`, `G_BuildTiccmd`, `G_DoCompleted`, ...); C10 salvataggi (`p_saveg`/`sv_save`, 10.300 righe) in Release 2; `players[]`, `leveltime`, `thinkercap`, `gametic` come campi di `TEngineWorld` (C11: +1 load in 91/72/38 unit); verifiche pendenti C18 (prova dei salvataggi dopo `ondata8-245-5`, demo di Hexen e Strife da riregistrare, caricamento incrociato `f2_map02` a 64 bit che scrisse un file vuoto una volta).
 - **Dall'utente.** Decisioni 3 e 4 del par. 5 dell'inventario (salvataggi e tabelle in Release 2).
 - **Testo (chiusura con motivazione).**
 
 ```
-Chiudo la #245 per la Release 1. Fatto: bodyque e totali nel mondo, liste attive, intestazione e blocco di sessione dei salvataggi, codec delle demo (IdTech1\Demo), TGameSession e TTickState, G_DoReborn di Hexen e il resto delle voci MF dell'inventario; layout dei salvataggi uguale ai golden e tra 32 e 64 bit, corpus 88/88 UGUALE sul master <SHA MASTER>.
+Chiudo la #245 per la Release 1. Fatto: bodyque e totali nel mondo, liste attive, intestazione e blocco di sessione dei salvataggi, codec delle demo (IdTech1\Demo), TGameSession e TTickState, G_DoReborn di Hexen, G_PlayerReborn (una classe per gioco) e il resto delle voci MF dell'inventario; layout dei salvataggi uguale ai golden e tra 32 e 64 bit, corpus 88/88 UGUALE sul master <SHA MASTER>.
 
 Non fatto, con la ragione nell'inventario (voci C1-C18): regia di G_Ticker, G_BuildTiccmd e G_DoCompleted (nulla da estrarre), players[]/leveltime/thinkercap/gametic come campi del mondo (+1 load in 91/72/38 unit), P_Archive/P_UnArchive e i salvataggi (C10: Release 2, i formati vecchi non hanno file di prova). Misura a coppie a macchina scarica: <NUMERO MISURA SW>
 ```
 
 ### #246 #185 fase 1 calda: v_video 3-5, i_video, am_map
 
-- **Stato.** Quattro/cinque tornate: schermi e misure di `v_video`, cicli delle patch a 8 e 32 bit, copie dei rettangoli, `TVideoBlitSlices`, `TVideoModeChanger`, forme e regole dell'automap per gioco (`TAutomapGameRules`), `TAutomapKeys`, golden dell'automap (12/12 UGUALE), `TVideoTileGrid`/`TVideoPageLayout`, e (ondata 11b) menu, finali, intermissioni e barre di stato come metodi statici (18 unit, circa 46.000 righe). Corpus 44/44 a 8 e 32 bit, Win64 uguale, flusso GL UGUALE. Tag: `ondata-notte-246-1..7`, `ondata2-246-1..6`, `ondata3-246-1..5`, `ondata6-246-1`, `ondata11b-185m-1..7`.
-- **Manca.** D1 `V_PageDrawer`/`V_TileScreen8`, D2 copie con console aperta, D4 conversione 8->32 bit (`I_FinishUpdate8_64*`), D8 golden dell'automap non raggiunti (teleporter, colori degli altri giocatori, mappa 15 di Strife); D5 in Release 2. Prestazioni delle tornate: da chiudere con la misura finale (mai misurate a macchina scarica prima del 2026-11-16, e dopo no).
+- **Stato.** Quattro/cinque tornate: schermi e misure di `v_video`, cicli delle patch a 8 e 32 bit, copie dei rettangoli, `TVideoBlitSlices`, `TVideoModeChanger`, forme e regole dell'automap per gioco (`TAutomapGameRules`), `TAutomapKeys`, golden dell'automap (12/12 UGUALE), `TVideoTileGrid`/`TVideoPageLayout`, e (ondata 11b) menu, finali, intermissioni e barre di stato come metodi statici (18 unit, circa 46.000 righe). Corpus 44/44 a 8 e 32 bit, Win64 uguale, flusso GL UGUALE. Tag: `ondata-notte-246-1..7`, `ondata2-246-1..6`, `ondata3-246-1..5`, `ondata6-246-1`, `ondata11b-185m-1..7`. Dopo la stesura (2026-12-09, `48ee432df`): `V_PageDrawer` e `V_TileScreen8` (D1) in `TVideoPageDrawer` e `TVideoTileScreen` con host a interfaccia (`V_PageDrawer` 472 -> 204 byte, `V_TileScreen8` 508 -> 212, routine calde invariate; corpus 44/44 a 8 e 32 bit UGUALE; pagine di aiuto di Doom e Strife uguali con `Tools\Verifica\246\Confronta-Pagine.ps1`; `Tests.Video` 177/177).
+- **Manca.** D1 (fatto il 2026-12-09 per `V_PageDrawer` e `V_TileScreen8`; restano `V_Init`/`V_ReInit`/`V_ShutDown`, par. 12.14 del piano), D2 copie con console aperta, D4 conversione 8->32 bit (`I_FinishUpdate8_64*`), D8 golden dell'automap non raggiunti (teleporter, colori degli altri giocatori, mappa 15 di Strife); D5 in Release 2. Prestazioni delle tornate: da chiudere con la misura finale (mai misurate a macchina scarica prima del 2026-11-16, e dopo no).
 - **Dall'utente.** Decidere D1, D2, D4 (MC) e D8 (MF): migrare o chiudere con motivazione.
 - **Testo (chiusura con motivazione, dopo la misura).**
 
@@ -231,7 +231,7 @@ Chiudo la #246 per la Release 1: cicli caldi di v_video e i_video, automap (rego
 
 Misura a coppie a macchina scarica: <NUMERO MISURA SW>
 
-Residuo, nell'inventario (docs\INVENTARIO_NON_MIGRATO.md par. 3.3): V_PageDrawer/V_TileScreen8 (D1), copie con console (D2), conversione 8->32 bit del fotogramma (D4), golden dell'automap per teleporter e mappa 15 di Strife (D8); i rami {$IFDEF OPENGL} (D5) sono nella #252.
+Residuo, nell'inventario (docs\INVENTARIO_NON_MIGRATO.md par. 3.3): V_Init/V_ReInit/V_ShutDown (D1; V_PageDrawer e V_TileScreen8 sono fatti), copie con console (D2), conversione 8->32 bit del fotogramma (D4), golden dell'automap per teleporter e mappa 15 di Strife (D8); i rami {$IFDEF OPENGL} (D5) sono nella #252.
 ```
 
 ### #247 #185 fasi 3-5: renderer software, OpenGL e chiusura
@@ -251,13 +251,13 @@ Residuo nell'inventario (par. 3.4): BSP (E1), r_slopes e r_3dfloors interni (E5)
 
 ### #248 #177 fetta 12: facciate di gl_render e gl_main
 
-- **Stato.** Fette 12 e 7 parziali unite: `TEngineGlContext`, `TEngineGlFrameEnder`, `TEngineGlInitializer`/`VSync`/`2dMode`/`PaletteTints`/`ExtensionList`, `TEngineGlSceneFrame`, `TEngineGlHudPainter`, `TEngineGlSceneFog`, `TEngineGlLevelPreprocessor`; firme `gld_*` invariate; flusso GL UGUALE su 11 scenari; `Tests.OpenGl` 209. `gl_render` e `gl_main` restano in `IdTech1\OpenGl\Legacy` (inventario F1: 1338 e 791 righe).
-- **Manca.** Ridurre `gl_render` e `gl_main` a facciate e cancellare `Legacy`: dipende dal "un solo eseguibile" (#252).
+- **Stato.** Fette 12 e 7 parziali unite: `TEngineGlContext`, `TEngineGlFrameEnder`, `TEngineGlInitializer`/`VSync`/`2dMode`/`PaletteTints`/`ExtensionList`, `TEngineGlSceneFrame`, `TEngineGlHudPainter`, `TEngineGlSceneFog`, `TEngineGlLevelPreprocessor` e, dal 2026-12-09 (`5c1f34c3d`), `TEngineGlShutdown` (pulizia e chiusura del renderer); firme `gld_*` invariate; flusso GL UGUALE su 11 scenari; `Tests.OpenGl` 248. `gl_render` e `gl_main` restano in `IdTech1\OpenGl\Legacy` (inventario F1: 1338 e 791 righe).
+- **Manca.** Ridurre `gl_render` e `gl_main` a facciate (restano `gld_StaticLight`/`gld_StaticLightAlpha` sul percorso caldo, `gld_SetPalette`, i `gld_Configure*`, e in `gl_main` `WindowProc`, `I_FinishUpdate`, `I_StartUpdate`) e cancellare `Legacy`: dipende dal "un solo eseguibile" (#252).
 - **Dall'utente.** Accettare che la cancellazione sia nella #252.
 - **Testo (chiusura con motivazione).**
 
 ```
-Chiudo la #248 con la #177: le classi della fetta 12 (contesto WGL, fine fotogramma, inizializzazione, vsync, modo 2D, tinte, estensioni, cornice di scena, HUD, nebbia, preprocessore del livello) sono unite e i gld_* tengono la firma; flusso GL UGUALE vecchio/nuovo sul master <SHA MASTER>, Tests.OpenGl 209 a Win32 e Win64. Misura: <NUMERO MISURA GL>
+Chiudo la #248 con la #177: le classi della fetta 12 (contesto WGL, fine fotogramma, inizializzazione, vsync, modo 2D, tinte, estensioni, cornice di scena, HUD, nebbia, preprocessore del livello) sono unite e i gld_* tengono la firma; flusso GL UGUALE vecchio/nuovo sul master <SHA MASTER>, Tests.OpenGl 248 a Win32 e Win64. Misura: <NUMERO MISURA GL>
 
 Resta per la Release 2 (#252): ridurre gl_render e gl_main a facciate e cancellare IdTech1\OpenGl\Legacy insieme ai {$IFDEF OPENGL}.
 ```
@@ -265,14 +265,14 @@ Resta per la Release 2 (#252): ridurre gl_render e gl_main a facciate e cancella
 ### #249 #177 luci dinamiche: gld_SortDlights e gld_DrawDLights
 
 - **Stato.** `TEngineGlSceneLightSorter` e `TEngineGlSceneLightPainter` uniti; pacchetti di prova CC0 in `Tests\Data\LightsGl` (6 luci per gioco) con `-Lights` di `Confronta.ps1` e `Misura-Gl.ps1`; flusso GL UGUALE su 8 scenari (fino a 3.906.906 righe, 11.700 dischi, 600 ombre); misura 2026-11-16: luci +0,4%/-0,4%, dispersione sotto il 3%.
-- **Manca.** Una scena di Strife con luci (nel flusso le luci di Strife sono 0: la parita' prova solo che a buffer vuoto non cambia nulla), `sectorlight`, pixel a schermo con scheda vera (#239).
-- **Dall'utente.** Accettare che Strife con luci non abbia oracolo oggi (nessun GLDEFS di Strife con luci nei dati).
+- **Fatto il 2026-12-09 (`1e78edb10`).** Scena di Strife con luci: demo `a_s_map32.lmp` rigiocata con `-timedemo` (`Confronta.ps1 -Demo`), tic 1000-1299, 3289 dischi (2816 luci, 473 ombre), flusso vecchio contro nuovo UGUALE su 794196 righe (anche vecchio contro vecchio UGUALE). **Manca.** `sectorlight`, pixel a schermo con scheda vera (#239).
+- **Dall'utente.** Accettare che `sectorlight` e i pixel a schermo restino nella #239.
 - **Testo (chiusura con motivazione, dopo la misura).**
 
 ```
 Chiudo la #249: gld_SortDlights e gld_DrawDLights sono TEngineGlSceneLightSorter e TEngineGlSceneLightPainter (classi semplici, nessuna interfaccia ne chiamate virtuali per elemento); flusso GL UGUALE vecchio/nuovo su 8 scenari con luci e ombre al master <SHA MASTER>. Misura (variante con luci, GLDoom32, demo3): <NUMERO MISURA GL>
 
-Non provato: Strife con luci (nel flusso sono 0 per mancanza di un livello con GLDEFS di Strife: la parita' prova solo il buffer vuoto), sectorlight e i pixel a schermo con una scheda grafica vera (#239).
+Strife con luci provato il 2026-12-09 (demo a_s_map32, 3289 dischi, flusso UGUALE su 794196 righe). Non provato: sectorlight e i pixel a schermo con una scheda grafica vera (#239).
 ```
 
 ### #250 #177 fetta 7 (contesto GL) e fetta 6 (lightmap dei voxel)
@@ -293,7 +293,7 @@ Resta nella #239 la lista di controllo con scheda grafica vera (finestra, scherm
 | Issue | Esito proposto | Condizione | Perche' |
 |---|---|---|---|
 | #40 | **Chiudibile dopo la misura** | verdetto software entro il 5% | Condizione "fatto quando" soddisfatta; i residui passano a #239 e #251 |
-| #244 | **Chiudibile dopo la misura** | verdetto software entro il 5% | Tutte le voci CM; il prerequisito dell'issue era proprio la misura |
+| #244 | **CHIUSA il 2026-12-09** (prima della misura finale, su decisione dell'utente) | se la misura da' oltre il 5% si riapre | Tutte le voci CM (B1-B4); vale la misura del 2026-11-16 |
 | #175 | **Chiudibile dopo la misura** | misura di `MoveSprites` (`Tools\Verifica\175-sprites\Compila.ps1 -Misura 31`) entro il 5% | Gioco completo con parita'; la licenza e' decisa; restano solo prove a mano (#239) |
 | #185 | **Chiudibile con motivazione** | misura entro il 5% e decisioni 1-3 del par. 5 dell'inventario | Residuo per la Release 2 in una issue nuova; copertura al 90% non misurata |
 | #245 | **Chiudibile con motivazione** | misura entro il 5% e decisione sui salvataggi (C10 in Release 2) | CM e R2 con ragione scritta |
@@ -301,14 +301,14 @@ Resta nella #239 la lista di controllo con scheda grafica vera (finestra, scherm
 | #247 | **Chiudibile con motivazione** | misura entro il 5% e decisione sulle voci MC rimaste | Il renderer e' in classi a costo zero; residuo documentato |
 | #177 | **Chiudibile con motivazione** | misura GL entro il 5%, flusso GL UGUALE sul master finale | La cancellazione di `Legacy` e' la #252 (Release 2) |
 | #248 | **Chiudibile con motivazione** | come la #177 | Facciate di `gl_render`/`gl_main` dipendono dalla #252 |
-| #249 | **Chiudibile con motivazione** | misura GL con luci entro il 5% | Strife con luci senza oracolo; `sectorlight` e pixel a schermo in #239 |
+| #249 | **Chiudibile con motivazione** | misura GL con luci entro il 5% | Strife con luci provato il 2026-12-09; `sectorlight` e pixel a schermo in #239 |
 | #250 | **Chiudibile con motivazione** | misura GL con voxel entro il 5% | Fetta 6 fatta; fetta 7: prove a mano in #239 |
 | #203 | **Chiudibile con motivazione** (non dipende dalla misura) | - | Indice: tutte le figlie sono chiuse; resta #253 e #251 |
 | #157 | **Chiudibile con motivazione** (non dipende dalla misura) | - | Era analisi e piano; le integrazioni hanno le loro issue; licenze decise |
 | #206 | **Chiudibile con motivazione** | #40, #175, #177, #185 chiuse | Contenitore: 21 su 22 chiuse; #47 resta da sola |
 | #239 | **Resta aperta** | - | Servono orecchie, occhi, mani e hardware: lavoro dell'utente |
 
-Riepilogo: chiudibili dopo la misura 3 (#40, #244, #175); chiudibili con motivazione 10 (#185, #245, #246, #247, #177, #248, #249, #250, #203, #157) piu' il contenitore #206 a cascata; restano aperte 1 (#239). Fuori dalla lista dei 15 e da non chiudere: #251, #252, #253, #254, #255, #47, #240.
+Riepilogo: chiusa 1 (#244); chiudibili dopo la misura 2 (#40, #175); chiudibili con motivazione 10 (#185, #245, #246, #247, #177, #248, #249, #250, #203, #157) piu' il contenitore #206 a cascata; restano aperte 1 (#239). Fuori dalla lista dei 15 e da non chiudere: #251, #252, #253, #254, #255, #47, #240 e, nate dopo la stesura, #256-#265 (Release 2).
 
 ## 4. Divergenze trovate tra documenti e codice (NON corrette)
 
@@ -338,3 +338,28 @@ Divergenze:
 | `<NUMERO MISURA GL>` | paragrafo **OpenGL** dello stesso titolo |
 | `<NUMERO MISURA MOVESPRITES>` | uscita di `Tools\Verifica\175-sprites\Compila.ps1 -Misura 31` (rapporto e verdetto) |
 | `<N>` (scenari del flusso GL) | uscita di `Confronta.ps1` del par. 1.1 n. 13 |
+
+## 6. Aggiornamento del 2026-12-09 (cosa e' cambiato dopo la stesura)
+
+Controllo contro `master` `abf98d8d1`. Le schede del par. 2 e la tabella del par. 3 sono corrette nei punti elencati; **i commenti restano da pubblicare** e **le condizioni del par. 1.1 non sono ancora vere**.
+
+**Cambiato nel codice e nelle issue**
+
+- **#244 chiusa** il 2026-12-09 con la motivazione di B1-B4, prima della misura finale (decisione dell'utente).
+- **Integrati in `master`**: `G_PlayerReborn` per gioco (#245, `5261b55aa`), `V_PageDrawer`/`V_TileScreen8` (#246, `48ee432df`), `TEngineGlShutdown` (#248, `5c1f34c3d`), parita' di Strife con luci (#249, `1e78edb10`), statistiche e regola dei feriti (#253, `22ac65b0a`, `e1cf02c61`), avvisi di `Tests.War` a 0 (`a7614468f`), strumento di audit dello stile (#260, `52770e842`). Le issue restano aperte (commit con `refs`).
+- **Nuove issue**: #256-#259 (riorganizzazione cartelle, assegnate a Release 2 il 2026-12-09), #260-#265 (stile del codice, Release 2). Release 1: 14 aperte e 15 chiuse al 2026-12-09.
+- **Stile**: dal 2026-12-09 il codice toccato si porta a norma nello stesso commit (`CLAUDE.md`, `docs\STILE.md`); `Tools\build.bat stile` non e' un criterio di chiusura della Release 1.
+
+**Verificato su `master` `8ee90bce7` (dopo i merge di #248, #253 e #246); `strati` e `stile` ripetuti dopo il merge dello strumento di stile (`f984376df`)**
+
+- `Tools\build.bat all Release both`: 34 progetti per piattaforma, 0 errori.
+- `Tools\build.bat tests Release both`: 127 suite per piattaforma, 45131 test trovati, 45101 passati, 0 falliti, 0 in errore, 0 con perdite.
+- `Tests.Rules*` 55/47/33/33 (168), `Tests.OpenGl` 248/248, `Tests.War` 1820/1821 (1 ignorato), `Tests.Video` 177/177 a Win32 e Win64; `Tools\build.bat strati`: 0 violazioni nuove.
+- Non rieseguiti su `master` aggregato: corpus dei golden e flusso GL (provati dagli agenti sui loro branch).
+
+**Aperto prima della misura**
+
+- `master` ha un commit non pubblicato (condizione 2) e il lotto L1 dello stile (#261) e' in lavorazione: va unito, poi `master` va pubblicato e non toccato (condizione 17).
+- Spazio libero su C: 5,4 GB (soglia 6): togliere i 9 worktree di agenti e ripulire `dcu`/`bin`.
+- `act_runner` ancora in esecuzione (PID 7840): fermarlo prima della misura.
+- Nessun controllo del par. 4 (numeri di tag e di riga) e' stato ripetuto: invecchiano a ogni ondata.
