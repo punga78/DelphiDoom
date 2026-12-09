@@ -452,20 +452,62 @@ var
 
 begin
   LSpawner := FActions as IKeenActorSpawner;
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnDoor(4, 5); end, kcDoor, KEEN_STATE_S_DOOR);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnBrocco(4, 5); end, kcBrocco, KEEN_STATE_S_BROCCOWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnTomat(4, 5); end, kcTomat, KEEN_STATE_S_TOMATBOUNCE);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnCarrot(4, 5); end, kcCarrot, KEEN_STATE_S_CARROTWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnAspar(4, 5); end, kcAspar, KEEN_STATE_S_ASPARWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnGrape(4, 5); end, kcGrape, KEEN_STATE_S_GRAPEWAIT);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnTater(4, 5); end, kcTater, KEEN_STATE_S_TATERWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnCart(4, 5); end, kcCart, KEEN_STATE_S_CARTROLL1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnFrenchy(4, 5); end, kcFrenchy, KEEN_STATE_S_FRENCHYWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnSquasher(4, 5); end, kcSquash, KEEN_STATE_S_SQUASHERWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnApel(4, 5); end, kcApel, KEEN_STATE_S_APELWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnPeaPod(4, 5); end, kcPeaPod, KEEN_STATE_S_PEAPODWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnPeaBrain(4, 5); end, kcPeaBrain, KEEN_STATE_S_PEABRAINWALK1);
-  Add(procedure(S: IKeenActorSpawner) begin S.SpawnBoobus(4, 5); end, kcBoobus, KEEN_STATE_S_BOOBUSWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnDoor(4, 5);
+    end, kcDoor, KEEN_STATE_S_DOOR);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnBrocco(4, 5);
+    end, kcBrocco, KEEN_STATE_S_BROCCOWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnTomat(4, 5);
+    end, kcTomat, KEEN_STATE_S_TOMATBOUNCE);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnCarrot(4, 5);
+    end, kcCarrot, KEEN_STATE_S_CARROTWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnAspar(4, 5);
+    end, kcAspar, KEEN_STATE_S_ASPARWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnGrape(4, 5);
+    end, kcGrape, KEEN_STATE_S_GRAPEWAIT);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnTater(4, 5);
+    end, kcTater, KEEN_STATE_S_TATERWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnCart(4, 5);
+    end, kcCart, KEEN_STATE_S_CARTROLL1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnFrenchy(4, 5);
+    end, kcFrenchy, KEEN_STATE_S_FRENCHYWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnSquasher(4, 5);
+    end, kcSquash, KEEN_STATE_S_SQUASHERWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnApel(4, 5);
+    end, kcApel, KEEN_STATE_S_APELWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnPeaPod(4, 5);
+    end, kcPeaPod, KEEN_STATE_S_PEAPODWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnPeaBrain(4, 5);
+    end, kcPeaBrain, KEEN_STATE_S_PEABRAINWALK1);
+  Add(procedure(S: IKeenActorSpawner)
+    begin
+      S.SpawnBoobus(4, 5);
+    end, kcBoobus, KEEN_STATE_S_BOOBUSWALK1);
   for LIndex := 0 to High(LCases) do
   begin
     LCase := LCases[LIndex];
@@ -499,11 +541,23 @@ var
   LObject: PKeenObject;
 begin
   LObject := FWorld.Objects.Player;
-  Assert.WillRaise(procedure begin FActions.Think(KEEN_ACTION_NONE, LObject); end, EKeenException);
-  Assert.WillRaise(procedure begin FActions.Contact(KEEN_ACTION_NONE, LObject, LObject); end, EKeenException);
-  Assert.WillRaise(procedure begin FActions.React(999, LObject); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FActions.Think(KEEN_ACTION_NONE, LObject);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FActions.Contact(KEEN_ACTION_NONE, LObject, LObject);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FActions.React(999, LObject);
+    end, EKeenException);
   // a think function is not a react function
-  Assert.WillRaise(procedure begin FActions.React(KEEN_ACTION_KEENWALKTHINK, LObject); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FActions.React(KEEN_ACTION_KEENWALKTHINK, LObject);
+    end, EKeenException);
 end;
 
 procedure TTestKeenGameActions.DovrebbeLeggereZeroFuoriDallaMappa;
@@ -1071,13 +1125,31 @@ end;
 
 procedure TTestKeenGameActions.DovrebbeRifiutareIParametriNulli;
 begin
-  Assert.WillRaise(procedure begin TKeenActionContext.Create(nil, FWorld.States, FWorld.Random, FWorld.Events,
-    FViewIntf, TTestPhysics.Create(FWorld.States), FPlay, FWorld.Map, FWorld.TileInfo); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenCommonActions.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenPlayState.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin FContext.SetMap(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenActionView.Create(nil, FWorld.Clock); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenActorPhysics.Create(nil, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenActionContext.Create(nil, FWorld.States, FWorld.Random, FWorld.Events,
+        FViewIntf, TTestPhysics.Create(FWorld.States), FPlay, FWorld.Map, FWorld.TileInfo);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenCommonActions.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenPlayState.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      FContext.SetMap(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenActionView.Create(nil, FWorld.Clock);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenActorPhysics.Create(nil, nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenGameActions.DovrebbeDareLeMisureDellaVistaAlleAzioni;

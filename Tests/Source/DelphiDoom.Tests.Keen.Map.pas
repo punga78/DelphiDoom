@@ -120,10 +120,22 @@ var
   LMap: IKeenMap;
 begin
   LMap := MakeMap(4, 3, 'X');
-  Assert.WillRaise(procedure begin LMap.GetTile(0, 4, 0); end, EKeenDataException);
-  Assert.WillRaise(procedure begin LMap.GetTile(0, 0, 3); end, EKeenDataException);
-  Assert.WillRaise(procedure begin LMap.GetTile(0, -1, 0); end, EKeenDataException);
-  Assert.WillRaise(procedure begin LMap.GetTile(0, 0, -1); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.GetTile(0, 4, 0);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.GetTile(0, 0, 3);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.GetTile(0, -1, 0);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.GetTile(0, 0, -1);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenMap.DovrebbeRifiutareUnPianoCheNonCe;
@@ -131,8 +143,14 @@ var
   LMap: IKeenMap;
 begin
   LMap := MakeMap(4, 3, 'X');
-  Assert.WillRaise(procedure begin LMap.GetPlane(3); end, EKeenDataException);
-  Assert.WillRaise(procedure begin LMap.GetPlane(-1); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.GetPlane(3);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.GetPlane(-1);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenMap.DovrebbeRifiutareUnPianoDiDimensioneSbagliata;

@@ -284,7 +284,10 @@ begin
   LStore := TKeenConfigStore.Create(LFilesIntf);
   try
     Assert.IsFalse(LStore.Read(Keys).Found);
-    Assert.WillRaise(procedure begin TKeenConfigStore.Decode(TBytes.Create(1, 2, 3)); end, EKeenDataException);
+    Assert.WillRaise(procedure
+      begin
+        TKeenConfigStore.Decode(TBytes.Create(1, 2, 3));
+      end, EKeenDataException);
   finally
     LStore.Free;
   end;
@@ -317,7 +320,10 @@ begin
   finally
     LStore.Free;
   end;
-  Assert.WillRaise(procedure begin TKeenConfigStore.Create(nil).Free; end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenConfigStore.Create(nil).Free;
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenConfigStore.LaModalitaDelSuonoDovrebbeEssereQuellaDelFile;
@@ -379,7 +385,10 @@ begin
     if TDirectory.Exists(LFolder) then
       TDirectory.Delete(LFolder, True);
   end;
-  Assert.WillRaise(procedure begin TKeenFolderUserFiles.Create(nil, LFolder); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFolderUserFiles.Create(nil, LFolder);
+    end, EArgumentNilException);
 end;
 
 { TTestKeenHighScores }
@@ -484,10 +493,22 @@ var
   LScore: TKeenHighScore;
 begin
   LScores := Make('');
-  Assert.WillRaise(procedure begin LScore := LScores.Scores[10]; end, EArgumentOutOfRangeException);
-  Assert.WillRaise(procedure begin LScore := LScores.Scores[-1]; end, EArgumentOutOfRangeException);
-  Assert.WillRaise(procedure begin TKeenHighScores.Create(nil, FWorld.Input); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenHighScores.Create(FWorld.Windows, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      LScore := LScores.Scores[10];
+    end, EArgumentOutOfRangeException);
+  Assert.WillRaise(procedure
+    begin
+      LScore := LScores.Scores[-1];
+    end, EArgumentOutOfRangeException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenHighScores.Create(nil, FWorld.Input);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenHighScores.Create(FWorld.Windows, nil);
+    end, EArgumentNilException);
 end;
 
 { TTestKeenSaveSlots }
@@ -676,10 +697,22 @@ var
   LError: AnsiString;
 begin
   LSlots := TKeenSaveSlots.Create(TUiFakeFiles.Create);
-  Assert.WillRaise(procedure begin LSlot := LSlots.Slots[7]; end, EKeenException);
-  Assert.WillRaise(procedure begin LSlots.Save(-1, nil); end, EKeenException);
-  Assert.WillRaise(procedure begin LSlots.Load(9, nil, LError); end, EKeenException);
-  Assert.WillRaise(procedure begin TKeenSaveSlots.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      LSlot := LSlots.Slots[7];
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LSlots.Save(-1, nil);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LSlots.Load(9, nil, LError);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenSaveSlots.Create(nil);
+    end, EArgumentNilException);
 end;
 
 end.

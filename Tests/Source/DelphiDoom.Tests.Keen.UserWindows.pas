@@ -193,7 +193,10 @@ procedure TTestKeenUserWindows.UnaRigaCentrataTroppoLargaDovrebbeDareEccezione;
 begin
   Make('');
   FWorld.Windows.DrawWindow(5, 5, 2, 2);
-  Assert.WillRaise(procedure begin FWorld.Windows.CPrintLine('a line that is wider'); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FWorld.Windows.CPrintLine('a line that is wider');
+    end, EKeenException);
 end;
 
 procedure TTestKeenUserWindows.SalvareERipristinareDovrebberoRidareLaFinestra;
@@ -322,11 +325,20 @@ end;
 procedure TTestKeenUserWindows.DovrebbeRifiutareIParametriNulli;
 begin
   Make('');
-  Assert.WillRaise(procedure begin TKeenUserWindows.Create(nil, FWorld.Input, FWorld.Clock); end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenUserWindows.Create(nil, FWorld.Input, FWorld.Clock);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenUserWindows.Create(FWorld.Buffered, nil, FWorld.Clock); end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenUserWindows.Create(FWorld.Buffered, nil, FWorld.Clock);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenUserWindows.Create(FWorld.Buffered, FWorld.Input, nil); end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenUserWindows.Create(FWorld.Buffered, FWorld.Input, nil);
+    end,
     EArgumentNilException);
 end;
 
@@ -415,9 +427,18 @@ end;
 
 procedure TTestKeenFader.DovrebbeRifiutareUnLivelloCheNonEsiste;
 begin
-  Assert.WillRaise(procedure begin TKeenFader.LevelRegisters(6); end, EArgumentOutOfRangeException);
-  Assert.WillRaise(procedure begin TKeenFader.LevelRegisters(-1); end, EArgumentOutOfRangeException);
-  Assert.WillRaise(procedure begin TKeenFader.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFader.LevelRegisters(6);
+    end, EArgumentOutOfRangeException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFader.LevelRegisters(-1);
+    end, EArgumentOutOfRangeException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFader.Create(nil);
+    end, EArgumentNilException);
 end;
 
 end.

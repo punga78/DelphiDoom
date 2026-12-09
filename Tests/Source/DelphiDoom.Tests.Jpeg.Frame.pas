@@ -240,22 +240,34 @@ begin
   SetScan([0]);
   SetUpFrame(70000, 8, 1, [1], [1]);
   FFrame.Scan^.ComponentCount := 1;
-  AssertFails(jdeImageTooBig, procedure begin FFrame.PrepareGeometry; end);
+  AssertFails(jdeImageTooBig, procedure
+    begin
+      FFrame.PrepareGeometry;
+    end);
 
   SetUpFrame(8, 8, 1, [1], [1]);
   FFrame.Scan^.ComponentCount := 1;
   FFrame.SetFrameHeader(8, 8, 12, 1, False, False);
   FFrame.ComponentByIndex[0]^.Horizontal := 1;
   FFrame.ComponentByIndex[0]^.Vertical := 1;
-  AssertFails(jdeBadPrecision, procedure begin FFrame.PrepareGeometry; end);
+  AssertFails(jdeBadPrecision, procedure
+    begin
+      FFrame.PrepareGeometry;
+    end);
 
   SetUpFrame(8, 8, 1, [5], [1]);
   FFrame.Scan^.ComponentCount := 1;
-  AssertFails(jdeBadSampling, procedure begin FFrame.PrepareGeometry; end);
+  AssertFails(jdeBadSampling, procedure
+    begin
+      FFrame.PrepareGeometry;
+    end);
 
   SetUpFrame(8, 8, 1, [0], [1]);
   FFrame.Scan^.ComponentCount := 1;
-  AssertFails(jdeBadSampling, procedure begin FFrame.PrepareGeometry; end);
+  AssertFails(jdeBadSampling, procedure
+    begin
+      FFrame.PrepareGeometry;
+    end);
 end;
 
 procedure TTestJpegFrame.TestTooManyBlocksInAMcu;
@@ -264,7 +276,10 @@ begin
   SetUpFrame(32, 8, 3, [4, 4, 4], [1, 1, 1]);
   SetScan([0, 1, 2]);
   FFrame.PrepareGeometry;
-  AssertFails(jdeBadMcuSize, procedure begin FFrame.PrepareScan; end);
+  AssertFails(jdeBadMcuSize, procedure
+    begin
+      FFrame.PrepareScan;
+    end);
 end;
 
 procedure TTestJpegFrame.TestQuantizationTableIsKeptFromTheFirstScan;
@@ -289,11 +304,17 @@ begin
   SetUpFrame(8, 8, 1, [1], [1]);
   SetScan([0]);
   FFrame.PrepareGeometry;
-  AssertFails(jdeMissingQuantizationTable, procedure begin FFrame.LatchQuantizationTables; end);
+  AssertFails(jdeMissingQuantizationTable, procedure
+    begin
+      FFrame.LatchQuantizationTables;
+    end);
 
   FFrame.ComponentByIndex[0]^.QuantizationNumber := 9;
   FFrame.Quantization[0]^.Defined := True;
-  AssertFails(jdeMissingQuantizationTable, procedure begin FFrame.LatchQuantizationTables; end);
+  AssertFails(jdeMissingQuantizationTable, procedure
+    begin
+      FFrame.LatchQuantizationTables;
+    end);
 end;
 
 end.

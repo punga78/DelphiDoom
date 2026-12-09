@@ -87,16 +87,16 @@ var
   LIndex: Integer;
   LArgument: Double;
   LResult: TSoftExtended;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LWorst: Double;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 12;
   LFingerprint := TFingerprint.Create;
   try
-    {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
     LWorst := 0;
-    {$IFEND}
+{$IFEND}
     for LIndex := 0 to COUNT - 1 do
     begin
       case LIndex mod 4 of
@@ -107,15 +107,15 @@ begin
         LArgument := (Integer(LRandom.Next) div 65536) / 1024.0;
       end;
       LResult := TSoftArcTan.ArcTan(TSoftExtended.FromDouble(LArgument));
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       if LArgument <> 0 then
         LWorst := Max(LWorst, Distance(LResult, FromNative(ArcTan(Extended(LArgument)))));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddDouble(LResult.ToDouble);
     end;
-    {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
     Assert.IsTrue(LWorst < 16, Format('the worst result is %g units of the last bit from the FPU', [LWorst]));
-    {$IFEND}
+{$IFEND}
     Assert.AreEqual('A01CD9ADA04EA39C/40000', LFingerprint.ToHex);
   finally
     LFingerprint.Free;
@@ -131,17 +131,17 @@ var
   LIndex: Integer;
   LY, LX: Integer;
   LResult: TSoftExtended;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LWorst: Double;
   LNative: Extended;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 3;
   LFingerprint := TFingerprint.Create;
   try
-    {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
     LWorst := 0;
-    {$IFEND}
+{$IFEND}
     for LIndex := 0 to COUNT - 1 do
     begin
       LY := Integer(LRandom.Next and 8191) - 4096;
@@ -151,18 +151,18 @@ begin
       if LIndex mod 17 = 0 then
         LX := 0;
       LResult := TSoftArcTan.ArcTan2(TSoftExtended.FromInt64(LY), TSoftExtended.FromInt64(LX));
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LNative := ArcTan2(Extended(LY), Extended(LX));
       if (LY <> 0) and (LX <> 0) then
         LWorst := Max(LWorst, Distance(LResult, FromNative(LNative)))
       else
         Assert.AreEqual(Double(LNative), LResult.ToDouble, 1E-18, Format('%d %d', [LY, LX]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddDouble(LResult.ToDouble);
     end;
-    {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
     Assert.IsTrue(LWorst < 32, Format('the worst result is %g units of the last bit from the FPU', [LWorst]));
-    {$IFEND}
+{$IFEND}
     Assert.AreEqual('9C740A4E25084C82/40000', LFingerprint.ToHex);
   finally
     LFingerprint.Free;

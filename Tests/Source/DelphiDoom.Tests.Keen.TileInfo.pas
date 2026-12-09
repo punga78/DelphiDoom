@@ -110,10 +110,22 @@ end;
 
 procedure TTestKeenTileInfo.DovrebbeRifiutareUnTileFuoriDallaTabella;
 begin
-  Assert.WillRaise(procedure begin FInfo.Speed(1440); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FInfo.Speed(-1); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FInfo.NorthWall(1206); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FInfo.MaskedSpeed(1206); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FInfo.Speed(1440);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FInfo.Speed(-1);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FInfo.NorthWall(1206);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FInfo.MaskedSpeed(1206);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenTileInfo.DovrebbeRifiutareUnaTabellaTroppoCorta;

@@ -483,13 +483,25 @@ end;
 
 procedure TTestKeenGameSaver.DovrebbeRifiutareIParametriNulli;
 begin
-  Assert.WillRaise(procedure begin TKeenGameSaver.Create(nil, FWorld.Objects, FWorld.States, FLevel).Free; end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenGameSaver.Create(nil, FWorld.Objects, FWorld.States, FLevel).Free;
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenGameSaver.Create(FPlay, nil, FWorld.States, FLevel).Free; end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenGameSaver.Create(FPlay, nil, FWorld.States, FLevel).Free;
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenGameSaver.Create(FPlay, FWorld.Objects, nil, FLevel).Free; end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenGameSaver.Create(FPlay, FWorld.Objects, nil, FLevel).Free;
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenGameSaver.Create(FPlay, FWorld.Objects, FWorld.States, nil).Free; end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenGameSaver.Create(FPlay, FWorld.Objects, FWorld.States, nil).Free;
+    end,
     EArgumentNilException);
 end;
 

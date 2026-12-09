@@ -322,37 +322,67 @@ end;
 
 procedure TTestModelsI3dParser.DovrebbeSollevareUnErroreSeIlFileEBreve;
 begin
-  Assert.WillRaise(procedure begin FParser.Parse(nil); end, EModelsException);
-  Assert.WillRaise(procedure begin FParser.Parse(Copy(TI3dFileBuilder.SmallModel, 0, 40)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(nil);
+    end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(Copy(TI3dFileBuilder.SmallModel, 0, 40));
+    end,
     EModelsException);
 end;
 
 procedure TTestModelsI3dParser.DovrebbeSollevareUnErroreSeLaMagiaESbagliata;
 begin
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 0, $50414D49)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 0, $50414D49));
+    end,
     EModelsException);
 end;
 
 procedure TTestModelsI3dParser.DovrebbeSollevareUnErroreSeLImmagineESuperioreAlFile;
 begin
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 4, 999999)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 4, 999999));
+    end,
     EModelsException, 'image larger than the file');
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 4, 10)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 4, 10));
+    end,
     EModelsException, 'image smaller than the object');
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 4, -5)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 4, -5));
+    end,
     EModelsException, 'negative image');
 end;
 
 procedure TTestModelsI3dParser.DovrebbeSollevareUnErroreSeUnArrayEFuoriDallImmagine;
 begin
   // the offsets of the object: vertexes (8 + 12), normals (+16), materials (+24), face cache (+20)
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 12, 4000)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 12, 4000));
+    end,
     EModelsException, 'vertexes');
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 16, 4000)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 16, 4000));
+    end,
     EModelsException, 'normals');
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 24, 4000)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 24, 4000));
+    end,
     EModelsException, 'materials');
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 20, 4000)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(TI3dFileBuilder.SmallModel, 8 + 20, 4000));
+    end,
     EModelsException, 'faces');
 end;
 
@@ -364,14 +394,26 @@ begin
   LBytes := TI3dFileBuilder.SmallModel;
   Move(LBytes[8 + 20], LCache, 4);
   // the first vertex of the first face: after the header of 48 bytes
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48, 61)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48, 61));
+    end,
     EModelsException, 'not aligned');
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48, 60 + 36 * 5)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48, 60 + 36 * 5));
+    end,
     EModelsException, 'after the pool');
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48, 4)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48, 4));
+    end,
     EModelsException, 'before the pool');
   // a normal that does not exist
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48 + 4, 4)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(LBytes, 8 + LCache + 48 + 4, 4));
+    end,
     EModelsException, 'normal');
 end;
 
@@ -382,7 +424,10 @@ var
 begin
   LBytes := TI3dFileBuilder.SmallModel;
   Move(LBytes[8 + 20], LCache, 4);
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(LBytes, 8 + LCache + 8, 7)); end,
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(LBytes, 8 + LCache + 8, 7));
+    end,
     EModelsException);
 end;
 
@@ -396,11 +441,17 @@ begin
   Move(LBytes[4], LSize, 4);
   Move(LBytes[8 + 20], LCache, 4);
   // the faces start near the end of the image: the headers do not fit
-  Assert.WillRaise(procedure begin FParser.Parse(DamagedAt(LBytes, 8 + 20, LSize - 10)); end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(DamagedAt(LBytes, 8 + 20, LSize - 10));
+    end, EModelsException);
   // a face that says it has too many vertexes
   LBytes[8 + LCache + 2] := $FF;
   LBytes[8 + LCache + 3] := $7F;
-  Assert.WillRaise(procedure begin FParser.Parse(LBytes); end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(LBytes);
+    end, EModelsException);
 end;
 
 procedure TTestModelsI3dParser.DovrebbeSollevareUnErroreSeUnaTexturaNonEnelFile;
@@ -409,7 +460,10 @@ var
 begin
   LBytes := TI3dFileBuilder.SmallModel;
   SetLength(LBytes, Length(LBytes) - 1);
-  Assert.WillRaise(procedure begin FParser.Parse(LBytes); end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      FParser.Parse(LBytes);
+    end, EModelsException);
 end;
 
 procedure TTestModelsI3dParser.DovrebbeSollevareUnErroreSeSiChiedeUnMaterialOUnaTexturaFuoriLista;
@@ -417,11 +471,26 @@ var
   LModel: II3dModel;
 begin
   LModel := FParser.Parse(TI3dFileBuilder.SmallModel);
-  Assert.WillRaise(procedure begin LModel.Materials[2]; end, EModelsException);
-  Assert.WillRaise(procedure begin LModel.Materials[-1]; end, EModelsException);
-  Assert.WillRaise(procedure begin LModel.Textures[1]; end, EModelsException);
-  Assert.WillRaise(procedure begin LModel.Tires[4]; end, EModelsException);
-  Assert.WillRaise(procedure begin LModel.TextureToRgba(-1); end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      LModel.Materials[2];
+    end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      LModel.Materials[-1];
+    end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      LModel.Textures[1];
+    end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      LModel.Tires[4];
+    end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      LModel.TextureToRgba(-1);
+    end, EModelsException);
 end;
 
 procedure TTestModelsI3dParser.DovrebbeDareLeStesseRigheLeggendoDueVolte;

@@ -431,7 +431,10 @@ procedure TTestKeenControlPanel.LUscitaAlDosDovrebbeEssereUnEccezioneDiUscita;
 begin
   // Q shows "exit to DOS" with the cursor on the button that asks again
   Make('wait 20'#10'press q'#10'wait 30'#10'press enter', False);
-  Assert.WillRaise(procedure begin FPanel.Run; end, EKeenQuitException);
+  Assert.WillRaise(procedure
+    begin
+      FPanel.Run;
+    end, EKeenQuitException);
   Assert.AreEqual('mode 2', FSoundLog.CommaText.Replace('"', ''), 'the panel is torn down before the exit');
 end;
 
@@ -460,13 +463,22 @@ procedure TTestKeenControlPanel.DovrebbeRifiutareIParametriNulli;
 begin
   Make('', False);
   Assert.WillRaise(
-    procedure begin TKeenControlPanel.Create(nil, FWorld.Input, FWorld.Clock, FSound, FState, FSlots, nil, nil); end,
+    procedure
+    begin
+      TKeenControlPanel.Create(nil, FWorld.Input, FWorld.Clock, FSound, FState, FSlots, nil, nil);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenControlPanel.Create(FWorld.Windows, nil, FWorld.Clock, FSound, FState, FSlots, nil, nil); end,
+    procedure
+    begin
+      TKeenControlPanel.Create(FWorld.Windows, nil, FWorld.Clock, FSound, FState, FSlots, nil, nil);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenControlPanel.Create(FWorld.Windows, FWorld.Input, nil, FSound, FState, FSlots, nil, nil); end,
+    procedure
+    begin
+      TKeenControlPanel.Create(FWorld.Windows, FWorld.Input, nil, FSound, FState, FSlots, nil, nil);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
     procedure

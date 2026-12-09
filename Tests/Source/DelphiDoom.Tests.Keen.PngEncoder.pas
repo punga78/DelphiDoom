@@ -120,13 +120,22 @@ end;
 
 procedure TTestKeenPngEncoder.DovrebbeRifiutareUnColoreCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FEncoder.Encode(Image(1, 1, [16])); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(Image(1, 1, [16]));
+    end, EKeenException);
 end;
 
 procedure TTestKeenPngEncoder.DovrebbeRifiutareUnaImmagineConLaDimensioneSbagliata;
 begin
-  Assert.WillRaise(procedure begin FEncoder.Encode(Image(2, 2, [1, 2, 3])); end, EKeenException);
-  Assert.WillRaise(procedure begin FEncoder.Encode(Image(0, 0, [])); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(Image(2, 2, [1, 2, 3]));
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(Image(0, 0, []));
+    end, EKeenException);
 end;
 
 procedure TTestKeenPngEncoder.DovrebbeVolereLeSueParti;

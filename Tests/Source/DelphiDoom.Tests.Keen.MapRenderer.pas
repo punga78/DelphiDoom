@@ -266,7 +266,10 @@ end;
 
 procedure TTestKeenMapRenderer.DovrebbeVolereUnaMappaEIGrafici;
 begin
-  Assert.WillRaise(procedure begin FRenderer.Render(nil, FGraphics); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      FRenderer.Render(nil, FGraphics);
+    end, EArgumentNilException);
   Assert.WillRaise(
     procedure
     begin

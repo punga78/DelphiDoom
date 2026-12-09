@@ -78,9 +78,9 @@ var
   LFingerprint: TFingerprint;
   LIndex, LCount: Integer;
   LBase, LStep, LResult: Double;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LNative: Double;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 5001;
   LFingerprint := TFingerprint.Create;
@@ -91,10 +91,10 @@ begin
       LStep := LRandom.NextDouble(1 shl 12);
       LCount := Integer(LRandom.Next mod 640);
       LResult := TX87Double.MultiplyAdd(LBase, LCount, LStep);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LNative := LBase + LCount * LStep;
       Assert.IsTrue(SameBits(LNative, LResult), Format('case %d', [LIndex]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddDouble(LResult);
     end;
     Assert.AreEqual('75FCAF0ED3187911/200000', LFingerprint.ToHex);
@@ -109,9 +109,9 @@ var
   LFingerprint: TFingerprint;
   LIndex, LCount: Integer;
   LA, LB, LStep, LResult: Double;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LNative: Double;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 5002;
   LFingerprint := TFingerprint.Create;
@@ -123,10 +123,10 @@ begin
       LStep := LRandom.NextDouble(1 shl 20);
       LCount := Integer(LRandom.Next mod 640);
       LResult := TX87Double.ProductPlusCount(LA, LB, LCount, LStep);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LNative := LA * LB + LCount * LStep;
       Assert.IsTrue(SameBits(LNative, LResult), Format('case %d', [LIndex]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddDouble(LResult);
     end;
     Assert.AreEqual('D591EA3139E7AD0A/200000', LFingerprint.ToHex);
@@ -141,9 +141,9 @@ var
   LFingerprint: TFingerprint;
   LIndex, LResult: Integer;
   LA, LB: Double;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LNative: Integer;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 5003;
   LFingerprint := TFingerprint.Create;
@@ -155,10 +155,10 @@ begin
       if LIndex mod 3 = 0 then
         LB := -LA + LRandom.NextDouble(1 shl 8);
       LResult := TX87Double.TruncSumDivide(LA, LB, 65536);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LNative := Trunc((LA + LB) / 65536);
       Assert.AreEqual(LNative, LResult, Format('case %d', [LIndex]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInteger(LResult);
     end;
     Assert.AreEqual('372D48A5C765A7C1/200000', LFingerprint.ToHex);

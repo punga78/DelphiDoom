@@ -133,20 +133,28 @@ end;
 
 procedure TTestModelsI3dCorrections.DovrebbeSollevareUnErroreSeUnaCorrezioneEIncompleta;
 begin
-  Assert.WillRaise(procedure begin FReader.Parse('face 1 vertex 0 visible 1 x 1'); end, EModelsException);
-  Assert.WillRaise(procedure begin FReader.Parse('face'); end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Parse('face 1 vertex 0 visible 1 x 1');
+    end, EModelsException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Parse('face');
+    end, EModelsException);
 end;
 
 procedure TTestModelsI3dCorrections.DovrebbeSollevareUnErroreSeUnaChiaveEDiversa;
 begin
-  Assert.WillRaise(procedure begin
+  Assert.WillRaise(procedure
+  begin
     FReader.Parse('face 1 vertex 0 visible 1 x 1 y 2 z 3 ty 4 tx 5 color 6');
   end, EModelsException);
 end;
 
 procedure TTestModelsI3dCorrections.DovrebbeSollevareUnErroreSeUnNumeroNonEUnNumero;
 begin
-  Assert.WillRaise(procedure begin
+  Assert.WillRaise(procedure
+  begin
     FReader.Parse('face one vertex 0 visible 1 x 1 y 2 z 3 tx 4 ty 5 color 6');
   end, EModelsException);
 end;

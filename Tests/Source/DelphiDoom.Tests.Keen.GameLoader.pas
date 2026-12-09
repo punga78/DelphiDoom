@@ -162,17 +162,26 @@ begin
   for LName in ALL_FILES do
     LFiles.Add(LName, FGame.Files.ReadAll(LName));
   LFiles.Add('MAPDICT.KDR', TBytes.Create(1, 2, 3));
-  Assert.WillRaise(procedure begin TKeenFactory.OpenGameData(LFilesIntf); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFactory.OpenGameData(LFilesIntf);
+    end, EKeenDataException);
   // the graphics file was opened before the dictionary of the maps was read: nothing stays open, the test
   // would show a leak at the end
   LFiles.Add('MAPDICT.KDR', FGame.Files.ReadAll('MAPDICT.KDR'));
   LFiles.Add('AUDIOHHD.KDR', TBytes.Create(1, 2, 3, 4));
-  Assert.WillRaise(procedure begin TKeenFactory.OpenGameData(LFilesIntf); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFactory.OpenGameData(LFilesIntf);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenGameLoader.DovrebbeRifiutareUnGiocoSenzaFile;
 begin
-  Assert.WillRaise(procedure begin TKeenFactory.OpenGameData(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFactory.OpenGameData(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenGameLoader.DovrebbeVolerOgniParteDelGioco;
@@ -180,9 +189,18 @@ var
   LData: IKeenGameData;
 begin
   LData := TKeenFactory.OpenGameData(FGame.Files);
-  Assert.WillRaise(procedure begin TKeenGameData.Create(nil, LData.Maps, LData.Audio); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenGameData.Create(LData.Graphics, nil, LData.Audio); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenGameData.Create(LData.Graphics, LData.Maps, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenGameData.Create(nil, LData.Maps, LData.Audio);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenGameData.Create(LData.Graphics, nil, LData.Audio);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenGameData.Create(LData.Graphics, LData.Maps, nil);
+    end, EArgumentNilException);
 end;
 
 initialization

@@ -310,9 +310,18 @@ var
 begin
   LLzh := TKeenLzh.Create;
   try
-    Assert.WillRaise(procedure begin LLzh.Decompress(TBytes.Create(1, 2, 3), 2, 5, 10); end, EKeenDataException);
-    Assert.WillRaise(procedure begin LLzh.Decompress(TBytes.Create(1, 2, 3), -1, 2, 10); end, EKeenDataException);
-    Assert.WillRaise(procedure begin LLzh.Decompress(TBytes.Create(1, 2, 3), 0, 2, -1); end, EKeenDataException);
+    Assert.WillRaise(procedure
+      begin
+        LLzh.Decompress(TBytes.Create(1, 2, 3), 2, 5, 10);
+      end, EKeenDataException);
+    Assert.WillRaise(procedure
+      begin
+        LLzh.Decompress(TBytes.Create(1, 2, 3), -1, 2, 10);
+      end, EKeenDataException);
+    Assert.WillRaise(procedure
+      begin
+        LLzh.Decompress(TBytes.Create(1, 2, 3), 0, 2, -1);
+      end, EKeenDataException);
   finally
     LLzh.Free;
   end;
@@ -528,7 +537,10 @@ var
 begin
   LLibrary := TKeenShapeLibrary.Create(MakeLibrary(['A.BIN'], [TBytes.Create(1)]));
   try
-    Assert.WillRaise(procedure begin LLibrary.LoadFile('CREDITS.LBM'); end, EKeenFileNotFoundException);
+    Assert.WillRaise(procedure
+      begin
+        LLibrary.LoadFile('CREDITS.LBM');
+      end, EKeenFileNotFoundException);
   finally
     LLibrary.Free;
   end;
@@ -538,17 +550,29 @@ procedure TTestKeenShapeLibrary.DovrebbeRifiutareCioCheNonEUnaLibreria;
 var
   LBytes: TBytes;
 begin
-  Assert.WillRaise(procedure begin TKeenShapeLibrary.Create(TBytes.Create(1, 2, 3, 4, 5, 6, 7, 8)).Free; end,
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeLibrary.Create(TBytes.Create(1, 2, 3, 4, 5, 6, 7, 8)).Free;
+    end,
     EKeenDataException);
-  Assert.WillRaise(procedure begin TKeenShapeLibrary.Create(nil).Free; end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeLibrary.Create(nil).Free;
+    end, EKeenDataException);
   // a version that the game does not know
   LBytes := MakeLibrary(['A.BIN'], [TBytes.Create(1)]);
   LBytes[4] := 3;
-  Assert.WillRaise(procedure begin TKeenShapeLibrary.Create(LBytes).Free; end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeLibrary.Create(LBytes).Free;
+    end, EKeenDataException);
   // a directory that says more files than the file has
   LBytes := MakeLibrary(['A.BIN'], [TBytes.Create(1)]);
   LBytes[6] := 200;
-  Assert.WillRaise(procedure begin TKeenShapeLibrary.Create(LBytes).Free; end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeLibrary.Create(LBytes).Free;
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenShapeLibrary.DovrebbeRifiutareUnaCompressioneSconosciuta;
@@ -559,7 +583,10 @@ begin
   // LZW (1) is of older libraries: its code is not in the sources of the game
   LLibrary := TKeenShapeLibrary.Create(MakeLibrary(['A.BIN'], [TBytes.Create(1, 2)], KEEN_CT_LZW));
   try
-    Assert.WillRaise(procedure begin LLibrary.LoadFile('A.BIN'); end, EKeenDataException);
+    Assert.WillRaise(procedure
+      begin
+        LLibrary.LoadFile('A.BIN');
+      end, EKeenDataException);
   finally
     LLibrary.Free;
   end;
@@ -568,7 +595,10 @@ begin
   LBytes[4 + 4 + 30] := Ord('X');
   LLibrary := TKeenShapeLibrary.Create(LBytes);
   try
-    Assert.WillRaise(procedure begin LLibrary.LoadFile('A.BIN'); end, EKeenDataException);
+    Assert.WillRaise(procedure
+      begin
+        LLibrary.LoadFile('A.BIN');
+      end, EKeenDataException);
   finally
     LLibrary.Free;
   end;
@@ -596,17 +626,29 @@ procedure TTestKeenShapeLibrary.DovrebbeRifiutareCioCheNonEUnIlbm;
 var
   LBytes: TBytes;
 begin
-  Assert.WillRaise(procedure begin TKeenShapeReader.Parse(TBytes.Create(1, 2, 3)); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.Parse(TBytes.Create(1, 2, 3));
+    end, EKeenDataException);
   LBytes := MakeIlbm(8, 1, 1, 0, TBytes.Create(1), False);
   LBytes[8] := Ord('P');
-  Assert.WillRaise(procedure begin TKeenShapeReader.Parse(LBytes); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.Parse(LBytes);
+    end, EKeenDataException);
   // no BODY: the file ends after the header
   LBytes := Copy(MakeIlbm(8, 1, 1, 0, TBytes.Create(1), False), 0, 40);
-  Assert.WillRaise(procedure begin TKeenShapeReader.Parse(LBytes); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.Parse(LBytes);
+    end, EKeenDataException);
   // a BODY that says it is longer than the file
   LBytes := MakeIlbm(8, 1, 1, 0, TBytes.Create(1, 2, 3, 4), False);
   SetLength(LBytes, Length(LBytes) - 2);
-  Assert.WillRaise(procedure begin TKeenShapeReader.Parse(LBytes); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.Parse(LBytes);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenShapeLibrary.DovrebbeDisegnareLeRigheNonCompressePianoPerPiano;
@@ -684,9 +726,15 @@ begin
   LVideo := TKeenVideo.Create(TKeenEgaMemory.Create, nil, nil);
   // a run of 5 bytes in a row of 2: the C goes on in the video memory for ever
   LShape := TKeenShapeReader.Parse(MakeIlbm(16, 1, 1, 1, TBytes.Create($FC, $FF), False));
-  Assert.WillRaise(procedure begin TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0);
+    end, EKeenDataException);
   LShape := TKeenShapeReader.Parse(MakeIlbm(16, 1, 1, 1, TBytes.Create($04, 1, 2, 3, 4, 5), False));
-  Assert.WillRaise(procedure begin TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenShapeLibrary.UnCorpoTroppoCortoDovrebbeDareEccezione;
@@ -696,10 +744,16 @@ var
 begin
   LVideo := TKeenVideo.Create(TKeenEgaMemory.Create, nil, nil);
   LShape := TKeenShapeReader.Parse(MakeIlbm(16, 3, 1, 0, TBytes.Create(1, 2, 3), False));
-  Assert.WillRaise(procedure begin TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0);
+    end, EKeenDataException);
   // more planes than the card has
   LShape := TKeenShapeReader.Parse(MakeIlbm(16, 1, 5, 0, TBytes.Create(1, 2, 3), False));
-  Assert.WillRaise(procedure begin TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenShapeReader.UnpackToScreen(LVideo, LShape, 0, 0);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenShapeLibrary.LoSpostamentoDovrebbePuntareLeDuePagine;

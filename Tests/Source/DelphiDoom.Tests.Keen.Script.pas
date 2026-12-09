@@ -135,20 +135,38 @@ end;
 
 procedure TTestKeenScript.DovrebbeRifiutareUnComandoSconosciuto;
 begin
-  Assert.WillRaise(procedure begin TKeenScript.Parse('wait 1'#10'jump'); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenScript.Parse('wait 1'#10'jump');
+    end, EKeenException);
 end;
 
 procedure TTestKeenScript.DovrebbeRifiutareUnTastoSconosciuto;
 begin
-  Assert.WillRaise(procedure begin TKeenScript.Parse('press hyper'); end, EKeenException);
-  Assert.WillRaise(procedure begin TKeenScript.Parse('type a!'); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenScript.Parse('press hyper');
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenScript.Parse('type a!');
+    end, EKeenException);
 end;
 
 procedure TTestKeenScript.DovrebbeRifiutareUnAttesaNonValida;
 begin
-  Assert.WillRaise(procedure begin TKeenScript.Parse('wait'); end, EKeenException);
-  Assert.WillRaise(procedure begin TKeenScript.Parse('wait -3'); end, EKeenException);
-  Assert.WillRaise(procedure begin TKeenScript.Parse('wait soon'); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenScript.Parse('wait');
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenScript.Parse('wait -3');
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenScript.Parse('wait soon');
+    end, EKeenException);
 end;
 
 procedure TTestKeenScript.IlTempoDovrebbeAvanzareDiUnTicAOgniAttesa;
@@ -202,7 +220,10 @@ begin
   LHost := TKeenScriptedHost.Create(TKeenScript.Parse('wait 4'#10'down a'));
   LClock := LHost;
   LKeys := 0;
-  LHost.Keys := procedure(AByte: Byte) begin Inc(LKeys); end;
+  LHost.Keys := procedure(AByte: Byte)
+    begin
+      Inc(LKeys);
+    end;
   LClock.Idle;
   LClock.Idle;
   // the game takes its time back (as RF_Refresh does after a long frame)
@@ -223,7 +244,10 @@ begin
   LHost := TKeenScriptedHost.Create(TKeenScript.Parse('wait 2'#10'quit'));
   LClock := LHost;
   LClock.Idle;
-  Assert.WillRaise(procedure begin LClock.Idle; end, EKeenQuitException);
+  Assert.WillRaise(procedure
+    begin
+      LClock.Idle;
+    end, EKeenQuitException);
 end;
 
 procedure TTestKeenScript.UnoScriptFinitoDovrebbeFermareUnGiocoCheAspettaPerSempre;
@@ -236,7 +260,10 @@ begin
   LClock := LHost;
   for LIndex := 1 to 5 + KEEN_SCRIPT_GRACE_STEPS do
     LClock.Idle;
-  Assert.WillRaise(procedure begin LClock.Idle; end, EKeenScriptEndedException);
+  Assert.WillRaise(procedure
+    begin
+      LClock.Idle;
+    end, EKeenScriptEndedException);
 end;
 
 procedure TTestKeenScript.OgniPassoDovrebbeChiamareIlSuoGancio;
