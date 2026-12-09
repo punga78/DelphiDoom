@@ -281,7 +281,10 @@ end;
 
 procedure TTestYamlParser.DovrebbeRifiutareUnAliasSenzaAncora;
 begin
-  Assert.WillRaise(procedure begin FParser.Load('a: *nothing') end, EYamlParserException);
+  Assert.WillRaise(procedure
+    begin
+      FParser.Load('a: *nothing')
+    end, EYamlParserException);
 end;
 
 procedure TTestYamlParser.DovrebbeFermareUnDocumentoAnnidatoTroppoInProfondita;
@@ -289,12 +292,18 @@ var
   LText: string;
 begin
   LText := StringOfChar('[', 600) + StringOfChar(']', 600);
-  Assert.WillRaise(procedure begin FParser.Load(YamlStringToText(LText)) end, EYamlDeepRecursion);
+  Assert.WillRaise(procedure
+    begin
+      FParser.Load(YamlStringToText(LText))
+    end, EYamlDeepRecursion);
 end;
 
 procedure TTestYamlParser.DovrebbeSegnalareLaSequenzaInfinitaDiDocumentiVuoti;
 begin
-  Assert.WillRaise(procedure begin FParser.LoadAll(',- x'#10) end, EYamlEndlessDocumentsException);
+  Assert.WillRaise(procedure
+    begin
+      FParser.LoadAll(',- x'#10)
+    end, EYamlEndlessDocumentsException);
   // Load only reads the first document
   Assert.IsNotNull(FParser.Load(',- x'#10));
 end;
@@ -320,7 +329,10 @@ begin
       LMessage := E.Message;
   end;
   Assert.AreEqual('bad file: missing.yml', LMessage);
-  Assert.WillRaise(procedure begin FParser.LoadFile('x.yml') end, EYamlBadFile, 'senza sorgente nessun file si legge');
+  Assert.WillRaise(procedure
+    begin
+      FParser.LoadFile('x.yml')
+    end, EYamlBadFile, 'senza sorgente nessun file si legge');
 end;
 
 procedure TTestYamlParser.DovrebbeLeggereUnFileDalDisco;

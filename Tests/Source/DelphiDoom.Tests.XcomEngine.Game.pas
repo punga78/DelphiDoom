@@ -295,8 +295,14 @@ end;
 
 procedure TTestXcomInteractiveSurface.EntrareNellaSuperficieChiamaIn;
 begin
-  FSurface.OnMouseIn(procedure(A: TXcomAction) begin FLog := FLog + 'in;'; end);
-  FSurface.OnMouseOver(procedure(A: TXcomAction) begin FLog := FLog + 'over;'; end);
+  FSurface.OnMouseIn(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'in;';
+    end);
+  FSurface.OnMouseOver(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'over;';
+    end);
   Send(ekMouseMotion, 15, 15);
   Send(ekMouseMotion, 16, 16);
   Assert.AreEqual('in;over;over;', FLog);
@@ -305,7 +311,10 @@ end;
 
 procedure TTestXcomInteractiveSurface.UscireChiamaOut;
 begin
-  FSurface.OnMouseOut(procedure(A: TXcomAction) begin FLog := FLog + 'out;'; end);
+  FSurface.OnMouseOut(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'out;';
+    end);
   Send(ekMouseMotion, 15, 15);
   Send(ekMouseMotion, 100, 100);
   Send(ekMouseMotion, 101, 101);
@@ -315,9 +324,18 @@ end;
 
 procedure TTestXcomInteractiveSurface.PremereEDareClickChiamaPressRilascioEClick;
 begin
-  FSurface.OnMousePress(procedure(A: TXcomAction) begin FLog := FLog + 'press;'; end);
-  FSurface.OnMouseRelease(procedure(A: TXcomAction) begin FLog := FLog + 'release;'; end);
-  FSurface.OnMouseClick(procedure(A: TXcomAction) begin FLog := FLog + 'click;'; end);
+  FSurface.OnMousePress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'press;';
+    end);
+  FSurface.OnMouseRelease(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'release;';
+    end);
+  FSurface.OnMouseClick(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'click;';
+    end);
   Send(ekMouseMotion, 15, 15);
   Send(ekMouseDown, 15, 15);
   Assert.IsTrue(FSurface.IsButtonPressed(XCOM_BUTTON_LEFT));
@@ -329,8 +347,14 @@ end;
 
 procedure TTestXcomInteractiveSurface.IlClickSenzaEssereDentroNonCliccaMaRilascia;
 begin
-  FSurface.OnMouseRelease(procedure(A: TXcomAction) begin FLog := FLog + 'release;'; end);
-  FSurface.OnMouseClick(procedure(A: TXcomAction) begin FLog := FLog + 'click;'; end);
+  FSurface.OnMouseRelease(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'release;';
+    end);
+  FSurface.OnMouseClick(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'click;';
+    end);
   Send(ekMouseMotion, 15, 15);
   Send(ekMouseDown, 15, 15);
   Send(ekMouseMotion, 100, 100);
@@ -340,7 +364,10 @@ end;
 
 procedure TTestXcomInteractiveSurface.UnGestoreDiUnSoloPulsanteNonRispondeAGliAltri;
 begin
-  FSurface.OnMouseClick(procedure(A: TXcomAction) begin FLog := FLog + 'left;'; end, XCOM_BUTTON_LEFT);
+  FSurface.OnMouseClick(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'left;';
+    end, XCOM_BUTTON_LEFT);
   Send(ekMouseMotion, 15, 15);
   Send(ekMouseDown, 15, 15, XCOM_BUTTON_RIGHT);
   Send(ekMouseUp, 15, 15, XCOM_BUTTON_RIGHT);
@@ -352,8 +379,14 @@ end;
 
 procedure TTestXcomInteractiveSurface.UnGestoreDiTuttiIPulsantiRispondeAQualunque;
 begin
-  FSurface.OnMousePress(procedure(A: TXcomAction) begin FLog := FLog + 'all;'; end, 0);
-  FSurface.OnMousePress(procedure(A: TXcomAction) begin FLog := FLog + 'one;'; end, XCOM_BUTTON_RIGHT);
+  FSurface.OnMousePress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'all;';
+    end, 0);
+  FSurface.OnMousePress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'one;';
+    end, XCOM_BUTTON_RIGHT);
   Send(ekMouseMotion, 15, 15);
   Send(ekMouseDown, 15, 15, XCOM_BUTTON_RIGHT);
   Assert.AreEqual('all;one;', FLog);
@@ -361,7 +394,10 @@ end;
 
 procedure TTestXcomInteractiveSurface.IlTastoChiamaIlGestore;
 begin
-  FSurface.OnKeyboardPress(procedure(A: TXcomAction) begin FLog := FLog + 'k;'; end, 65);
+  FSurface.OnKeyboardPress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'k;';
+    end, 65);
   Send(ekKeyDown, 0, 0, 0, 65);
   Send(ekKeyDown, 0, 0, 0, 66);
   Assert.AreEqual('k;', FLog);
@@ -369,14 +405,20 @@ end;
 
 procedure TTestXcomInteractiveSurface.ConUnModificatoreIlTastoSpecificoNonScatta;
 begin
-  FSurface.OnKeyboardPress(procedure(A: TXcomAction) begin FLog := FLog + 'k;'; end, 65);
+  FSurface.OnKeyboardPress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'k;';
+    end, 65);
   Send(ekKeyDown, 0, 0, 0, 65, XCOM_KMOD_CTRL);
   Assert.AreEqual('', FLog);
 end;
 
 procedure TTestXcomInteractiveSurface.IlGestoreDiOgniTastoScattaSempre;
 begin
-  FSurface.OnKeyboardPress(procedure(A: TXcomAction) begin FLog := FLog + 'any;'; end);
+  FSurface.OnKeyboardPress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'any;';
+    end);
   Send(ekKeyDown, 0, 0, 0, 65, XCOM_KMOD_CTRL);
   Send(ekKeyDown, 0, 0, 0, 66);
   Assert.AreEqual('any;any;', FLog);
@@ -384,14 +426,20 @@ end;
 
 procedure TTestXcomInteractiveSurface.IlRilascioDelTastoChiamaIlGestoreDelRilascio;
 begin
-  FSurface.OnKeyboardRelease(procedure(A: TXcomAction) begin FLog := FLog + 'up;'; end, 13);
+  FSurface.OnKeyboardRelease(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'up;';
+    end, 13);
   Send(ekKeyUp, 0, 0, 0, 13);
   Assert.AreEqual('up;', FLog);
 end;
 
 procedure TTestXcomInteractiveSurface.SenzaFuocoITastiNonArrivano;
 begin
-  FSurface.OnKeyboardPress(procedure(A: TXcomAction) begin FLog := FLog + 'k;'; end, 65);
+  FSurface.OnKeyboardPress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'k;';
+    end, 65);
   FSurface.SetFocus(False);
   Assert.IsFalse(FSurface.IsFocused);
   Send(ekKeyDown, 0, 0, 0, 65);
@@ -400,7 +448,10 @@ end;
 
 procedure TTestXcomInteractiveSurface.UnaSuperficieNascostaNonRiceveEventi;
 begin
-  FSurface.OnMouseIn(procedure(A: TXcomAction) begin FLog := FLog + 'in;'; end);
+  FSurface.OnMouseIn(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'in;';
+    end);
   FSurface.Hidden := True;
   Send(ekMouseMotion, 15, 15);
   Assert.AreEqual('', FLog);
@@ -412,7 +463,10 @@ end;
 
 procedure TTestXcomInteractiveSurface.RendereInvisibileSollevaIlPulsante;
 begin
-  FSurface.OnMouseRelease(procedure(A: TXcomAction) begin FLog := FLog + 'release;'; end);
+  FSurface.OnMouseRelease(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'release;';
+    end);
   Send(ekMouseMotion, 15, 15);
   Send(ekMouseDown, 15, 15);
   FSurface.Visible := False;
@@ -422,7 +476,10 @@ end;
 
 procedure TTestXcomInteractiveSurface.UnpressRilasciaIlPulsante;
 begin
-  FSurface.OnMouseRelease(procedure(A: TXcomAction) begin FLog := FLog + 'release;'; end);
+  FSurface.OnMouseRelease(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'release;';
+    end);
   FSurface.Unpress;
   Assert.AreEqual('', FLog);
   FSurface.SetButtonPressed(XCOM_BUTTON_LEFT, True);
@@ -433,34 +490,54 @@ end;
 procedure TTestXcomInteractiveSurface.IsButtonHandledVedeIGestori;
 begin
   Assert.IsFalse(FSurface.IsButtonHandled(XCOM_BUTTON_LEFT));
-  FSurface.OnMouseClick(procedure(A: TXcomAction) begin end, XCOM_BUTTON_RIGHT);
+  FSurface.OnMouseClick(procedure(A: TXcomAction)
+    begin
+    end, XCOM_BUTTON_RIGHT);
   Assert.IsFalse(FSurface.IsButtonHandled(XCOM_BUTTON_LEFT));
   Assert.IsTrue(FSurface.IsButtonHandled(XCOM_BUTTON_RIGHT));
-  FSurface.OnMouseRelease(procedure(A: TXcomAction) begin end, 0);
+  FSurface.OnMouseRelease(procedure(A: TXcomAction)
+    begin
+    end, 0);
   Assert.IsTrue(FSurface.IsButtonHandled(XCOM_BUTTON_LEFT));
 end;
 
 procedure TTestXcomInteractiveSurface.TogliereUnGestoreLoCancella;
 begin
-  FSurface.OnMouseClick(procedure(A: TXcomAction) begin end);
+  FSurface.OnMouseClick(procedure(A: TXcomAction)
+    begin
+    end);
   Assert.IsTrue(FSurface.IsButtonHandled(XCOM_BUTTON_LEFT));
   FSurface.OnMouseClick(nil);
   Assert.IsFalse(FSurface.IsButtonHandled(XCOM_BUTTON_LEFT));
-  FSurface.OnMousePress(procedure(A: TXcomAction) begin end);
+  FSurface.OnMousePress(procedure(A: TXcomAction)
+    begin
+    end);
   FSurface.OnMousePress(nil);
-  FSurface.OnMouseRelease(procedure(A: TXcomAction) begin end);
+  FSurface.OnMouseRelease(procedure(A: TXcomAction)
+    begin
+    end);
   FSurface.OnMouseRelease(nil);
-  FSurface.OnKeyboardPress(procedure(A: TXcomAction) begin end, 5);
+  FSurface.OnKeyboardPress(procedure(A: TXcomAction)
+    begin
+    end, 5);
   FSurface.OnKeyboardPress(nil, 5);
-  FSurface.OnKeyboardRelease(procedure(A: TXcomAction) begin end, 5);
+  FSurface.OnKeyboardRelease(procedure(A: TXcomAction)
+    begin
+    end, 5);
   FSurface.OnKeyboardRelease(nil, 5);
   Assert.IsFalse(FSurface.IsButtonHandled);
 end;
 
 procedure TTestXcomInteractiveSurface.IlTastoSconosciutoSiIgnora;
 begin
-  FSurface.OnKeyboardPress(procedure(A: TXcomAction) begin FLog := FLog + 'k;'; end, XCOM_KEY_UNKNOWN);
-  FSurface.OnKeyboardRelease(procedure(A: TXcomAction) begin FLog := FLog + 'k;'; end, XCOM_KEY_UNKNOWN);
+  FSurface.OnKeyboardPress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'k;';
+    end, XCOM_KEY_UNKNOWN);
+  FSurface.OnKeyboardRelease(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'k;';
+    end, XCOM_KEY_UNKNOWN);
   Send(ekKeyDown, 0, 0, 0, 0);
   Send(ekKeyUp, 0, 0, 0, 0);
   Assert.AreEqual('', FLog);
@@ -472,7 +549,10 @@ var
   LEvent: TXcomInputEvent;
 begin
   FSurface.SetListButton;
-  FSurface.OnMousePress(procedure(A: TXcomAction) begin FLog := FLog + 'press;'; end);
+  FSurface.OnMousePress(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'press;';
+    end);
   LEvent := TXcomInputEvent.Make(ekMouseMotion);
   LEvent.X := 15;
   LEvent.Y := 15;
@@ -492,7 +572,10 @@ var
   LEvent: TXcomInputEvent;
 begin
   FSurface.SetListButton;
-  FSurface.OnMouseRelease(procedure(A: TXcomAction) begin FLog := FLog + 'r;'; end, 0);
+  FSurface.OnMouseRelease(procedure(A: TXcomAction)
+    begin
+      FLog := FLog + 'r;';
+    end, 0);
   Send(ekMouseMotion, 15, 15);
   LEvent := TXcomInputEvent.Make(ekMouseMotion);
   LEvent.X := 100;
@@ -518,7 +601,10 @@ begin
   LEvent.Y := 40;
   LAction := TXcomAction.Create(LEvent, 2.0, 2.0, 0, 0);
   try
-    FSurface.OnMouseIn(procedure(A: TXcomAction) begin FLog := FLog + 'in;'; end);
+    FSurface.OnMouseIn(procedure(A: TXcomAction)
+      begin
+        FLog := FLog + 'in;';
+      end);
     FSurface.Handle(LAction);
     Assert.AreEqual('in;', FLog);
     Assert.AreEqual(20.0, LAction.AbsoluteXMouse, 0.001);
@@ -996,8 +1082,14 @@ begin
   LOther := TXcomInteractiveSurface.Create(10, 10, 0, 0);
   try
     LState.Add(LOther);
-    LOther.OnMouseIn(procedure(A: TXcomAction) begin LLog := LLog + 'other;'; end);
-    LModal.OnMouseIn(procedure(A: TXcomAction) begin LLog := LLog + 'modal;'; end);
+    LOther.OnMouseIn(procedure(A: TXcomAction)
+      begin
+        LLog := LLog + 'other;';
+      end);
+    LModal.OnMouseIn(procedure(A: TXcomAction)
+      begin
+        LLog := LLog + 'modal;';
+      end);
     LState.SetModal(LModal);
     LEvent := TXcomInputEvent.Make(ekMouseMotion);
     LEvent.X := 3;

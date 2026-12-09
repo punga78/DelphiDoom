@@ -124,7 +124,10 @@ end;
 
 procedure TTestXcomGameData.DovrebbeRifiutareUnaPaletteNegativa;
 begin
-  Assert.WillRaise(procedure begin FData.LoadPalette(-1); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FData.LoadPalette(-1);
+    end, EXcomException);
 end;
 
 procedure TTestXcomGameData.DovrebbeLeggereUnoScrDallEstensione;
@@ -173,7 +176,10 @@ end;
 
 procedure TTestXcomGameData.DovrebbeRifiutareUnTabNominatoCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FData.LoadImageSet('UNITS/MAN.PCK', 'UNITS/NO.TAB', 2, 1, Palette); end,
+  Assert.WillRaise(procedure
+    begin
+      FData.LoadImageSet('UNITS/MAN.PCK', 'UNITS/NO.TAB', 2, 1, Palette);
+    end,
     EXcomFileNotFoundException);
 end;
 
@@ -191,7 +197,10 @@ begin
   Assert.AreEqual(9, Integer(FData.LoadMap('MAPS/BLOCK.MAP').Cells[0].Floor));
   Assert.AreEqual(1, Integer(Length(FData.LoadRoute('ROUTES/BLOCK.RMP'))));
   Assert.AreEqual(1, Integer(Length(FData.LoadTerrain('TERRAIN/BLOCK.MCD'))));
-  Assert.WillRaise(procedure begin FData.LoadMap('MAPS/NO.MAP'); end, EXcomFileNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FData.LoadMap('MAPS/NO.MAP');
+    end, EXcomFileNotFoundException);
 end;
 
 procedure TTestXcomGameData.DovrebbeDareIFile;

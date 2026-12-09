@@ -119,7 +119,10 @@ end;
 
 procedure TTestXcomPngEncoder.DovrebbeRifiutareUnaImmagineSenzaPalette;
 begin
-  Assert.WillRaise(procedure begin FEncoder.Encode(TXcomImage.Create(2, 1), False); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(TXcomImage.Create(2, 1), False);
+    end, EXcomException);
 end;
 
 procedure TTestXcomPngEncoder.DovrebbeRifiutareUnaImmagineConLaDimensioneSbagliata;
@@ -128,9 +131,15 @@ var
 begin
   LImage := Image;
   SetLength(LImage.Pixels, 3);
-  Assert.WillRaise(procedure begin FEncoder.Encode(LImage, False); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(LImage, False);
+    end, EXcomException);
   LImage := Default(TXcomImage);
-  Assert.WillRaise(procedure begin FEncoder.Encode(LImage, False); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FEncoder.Encode(LImage, False);
+    end, EXcomException);
 end;
 
 procedure TTestXcomPngEncoder.DovrebbeVolereLeSueParti;

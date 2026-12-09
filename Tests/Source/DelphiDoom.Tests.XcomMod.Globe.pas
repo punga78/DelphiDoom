@@ -160,9 +160,18 @@ var
 begin
   LPolygon := TXcomPolygon.Create(3);
   try
-    Assert.WillRaise(procedure begin LPolygon.Load(Parse('[]')); end, EXcomModException);
-    Assert.WillRaise(procedure begin LPolygon.Load(Parse('[1, 2, 3, 4]')); end, EXcomModException);
-    Assert.WillRaise(procedure begin LPolygon.Load(Parse('{a: 1}')); end, EYamlBadConversion);
+    Assert.WillRaise(procedure
+      begin
+        LPolygon.Load(Parse('[]'));
+      end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LPolygon.Load(Parse('[1, 2, 3, 4]'));
+      end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LPolygon.Load(Parse('{a: 1}'));
+      end, EYamlBadConversion);
   finally
     LPolygon.Free;
   end;
@@ -197,8 +206,14 @@ var
 begin
   LPolygon := TXcomPolygon.Create(2);
   try
-    Assert.WillRaise(procedure begin LPolygon.GetX(2); end, EXcomModException);
-    Assert.WillRaise(procedure begin LPolygon.SetY(-1, 0); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LPolygon.GetX(2);
+      end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LPolygon.SetY(-1, 0);
+      end, EXcomModException);
   finally
     LPolygon.Free;
   end;
@@ -227,8 +242,14 @@ var
 begin
   LLine := TXcomPolyline.Create(3);
   try
-    Assert.WillRaise(procedure begin LLine.Load(Parse('[1, 2, 3]')); end, EXcomModException);
-    Assert.WillRaise(procedure begin LLine.GetLatitude(7); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LLine.Load(Parse('[1, 2, 3]'));
+      end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LLine.GetLatitude(7);
+      end, EXcomModException);
   finally
     LLine.Free;
   end;
@@ -267,9 +288,15 @@ var
 begin
   LTexture := TXcomTexture.Create(1);
   try
-    Assert.WillRaise(procedure begin LTexture.Load(Parse('{terrain: [{name: T, area: [1, 2]}]}')); end,
+    Assert.WillRaise(procedure
+      begin
+        LTexture.Load(Parse('{terrain: [{name: T, area: [1, 2]}]}'));
+      end,
       EXcomModException);
-    Assert.WillRaise(procedure begin LTexture.Load(Parse('{terrain: [{name: T, area: x}]}')); end,
+    Assert.WillRaise(procedure
+      begin
+        LTexture.Load(Parse('{terrain: [{name: T, area: x}]}'));
+      end,
       EYamlBadConversion);
   finally
     LTexture.Free;
@@ -282,7 +309,10 @@ var
 begin
   LTexture := TXcomTexture.Create(1);
   try
-    Assert.WillRaise(procedure begin LTexture.Load(Parse('{terrain: [a]}')); end, EYamlBadConversion);
+    Assert.WillRaise(procedure
+      begin
+        LTexture.Load(Parse('{terrain: [a]}'));
+      end, EYamlBadConversion);
   finally
     LTexture.Free;
   end;
@@ -412,7 +442,10 @@ var
 begin
   LGlobe := TXcomRuleGlobe.Create(nil);
   try
-    Assert.WillRaise(procedure begin LGlobe.Load(Parse('{data: W.DAT}')); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LGlobe.Load(Parse('{data: W.DAT}'));
+      end, EXcomModException);
   finally
     LGlobe.Free;
   end;
@@ -420,7 +453,10 @@ begin
   LRef := LFiles;
   LGlobe := TXcomRuleGlobe.Create(LFiles);
   try
-    Assert.WillRaise(procedure begin LGlobe.Load(Parse('{data: W.DAT}')); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LGlobe.Load(Parse('{data: W.DAT}'));
+      end, EXcomModException);
   finally
     LGlobe.Free;
   end;

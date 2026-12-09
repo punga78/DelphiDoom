@@ -254,10 +254,19 @@ var
   LNode: IYamlNode;
 begin
   LNode := Load('a: abc'#10'b: 3000000000'#10);
-  Assert.WillRaise(procedure begin LNode.Find('a').AsInteger end, EYamlBadConversion);
-  Assert.WillRaise(procedure begin LNode.Find('b').AsInteger end, EYamlBadConversion);
+  Assert.WillRaise(procedure
+    begin
+      LNode.Find('a').AsInteger
+    end, EYamlBadConversion);
+  Assert.WillRaise(procedure
+    begin
+      LNode.Find('b').AsInteger
+    end, EYamlBadConversion);
   Assert.AreEqual(Int64(3000000000), LNode.Find('b').AsInt64);
-  Assert.WillRaise(procedure begin LNode.AsString end, EYamlBadConversion);
+  Assert.WillRaise(procedure
+    begin
+      LNode.AsString
+    end, EYamlBadConversion);
 end;
 
 procedure TTestYamlNode.DovrebbeSollevareUnaEccezioneSuUnoScalareIndicizzato;

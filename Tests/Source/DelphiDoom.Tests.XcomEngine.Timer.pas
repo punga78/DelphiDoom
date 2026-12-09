@@ -107,7 +107,10 @@ begin
   try
     LTimer.Start;
     FClock.Advance(55);
-    LTimer.Think(True, False, function: Boolean begin Result := True; end);
+    LTimer.Think(True, False, function: Boolean
+      begin
+        Result := True;
+      end);
     Assert.AreEqual(1, FCalls);
   finally
     LTimer.Free;
@@ -122,7 +125,10 @@ begin
   try
     LTimer.Start;
     FClock.Advance(55);
-    LTimer.Think(True, False, function: Boolean begin Result := True; end);
+    LTimer.Think(True, False, function: Boolean
+      begin
+        Result := True;
+      end);
     Assert.AreEqual(5, FCalls);
   finally
     LTimer.Free;
@@ -137,7 +143,10 @@ begin
   try
     LTimer.Start;
     FClock.Advance(55);
-    LTimer.Think(True, False, function: Boolean begin Result := False; end);
+    LTimer.Think(True, False, function: Boolean
+      begin
+        Result := False;
+      end);
     Assert.AreEqual(1, FCalls);
   finally
     LTimer.Free;

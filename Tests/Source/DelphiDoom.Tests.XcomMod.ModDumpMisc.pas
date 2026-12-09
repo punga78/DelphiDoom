@@ -428,8 +428,16 @@ begin
     for LType := 0 to 2 do
     begin
       case LType of
-        0: begin LMonthList := LRule.RegionMonths; LWeights := LRule.RegionWeights; end;
-        1: begin LMonthList := LRule.MissionMonths; LWeights := LRule.MissionWeights; end;
+        0:
+          begin
+            LMonthList := LRule.RegionMonths;
+            LWeights := LRule.RegionWeights;
+          end;
+        1:
+          begin
+            LMonthList := LRule.MissionMonths;
+            LWeights := LRule.MissionWeights;
+          end;
       else
         LMonthList := LRule.RaceMonths;
         LWeights := LRule.RaceWeights;
@@ -686,7 +694,10 @@ begin
           LNames.Add(LGlobe.GetTexture(LId).Deployments.Key(LIndex));
     // std::set<std::string>: the order of the bytes of the UTF-8 text
     LNames.Sort(TComparer<string>.Construct(
-      function(const AFirst, ASecond: string): Integer begin Result := XcomCompareUtf8(AFirst, ASecond); end));
+      function(const AFirst, ASecond: string): Integer
+      begin
+        Result := XcomCompareUtf8(AFirst, ASecond);
+      end));
     for LText in LNames do
       FWriter.Strs('d_' + TXcomDumpWriter.Escape(LText), LGlobe.GetTerrains(LText));
   finally

@@ -54,9 +54,18 @@ end;
 
 procedure TTestXcomImage.DovrebbeRifiutareUnaDimensioneNonValida;
 begin
-  Assert.WillRaise(procedure begin TXcomImage.Create(0, 5); end, EXcomException);
-  Assert.WillRaise(procedure begin TXcomImage.Create(5, -1); end, EXcomException);
-  Assert.WillRaise(procedure begin TXcomImage.Create(100000, 100000); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomImage.Create(0, 5);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomImage.Create(5, -1);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomImage.Create(100000, 100000);
+    end, EXcomException);
 end;
 
 procedure TTestXcomImage.DovrebbeScrivereEDareUnPixel;

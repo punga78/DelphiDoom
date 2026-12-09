@@ -93,7 +93,10 @@ end;
 
 procedure TTestXcomMemoryFiles.DovrebbeRifiutareUnFileCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FFiles.ReadAll('NO.DAT'); end, EXcomFileNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FFiles.ReadAll('NO.DAT');
+    end, EXcomFileNotFoundException);
 end;
 
 initialization
