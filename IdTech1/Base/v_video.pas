@@ -45,7 +45,8 @@ uses
   v_data,
   DelphiDoom.Imaging.Intf,
   DelphiDoom.Palette.Intf,
-  DelphiDoom.Engine.Texture.Intf;
+  DelphiDoom.Engine.Texture.Intf,
+  DelphiDoom.Video.PageDrawer.Intf;
 
 //==============================================================================
 //
@@ -473,6 +474,31 @@ procedure V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
 
 //==============================================================================
 //
+// V_ConfigurePages
+// The full screen pages (V_PageDrawer, Doom and Strife) and the filling of a
+// screen with a flat or a patch (V_TileScreen8), given by the composition root
+//
+//==============================================================================
+procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
+
+//==============================================================================
+//
+// V_ShrinkFlatTo64x64
+// The 64x64 flat of a lump of any size of flat
+//
+//==============================================================================
+function V_ShrinkFlatTo64x64(const fin: Pointer; const sz: Integer; const fout: Pointer): Boolean;
+
+//==============================================================================
+//
+// V_ScaleBuffer8
+// Scales an 8 bit buffer: FData is replaced by the new one
+//
+//==============================================================================
+procedure V_ScaleBuffer8(var FData: pointer; const FWidth, FHeight: integer; const AWidth, AHeight: integer);
+
+//==============================================================================
+//
 // V_InitDrawTextures
 //
 //==============================================================================
@@ -599,6 +625,19 @@ end;
 
 var
   draw_textures: IEngineDrawTextures = nil;
+  page_drawer: IVideoPageDrawer = nil;
+  tile_screen: IVideoTileScreen = nil;
+
+//==============================================================================
+//
+// V_ConfigurePages
+//
+//==============================================================================
+procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
+begin
+  page_drawer := APageDrawer;
+  tile_screen := ATileScreen;
+end;
 
 //==============================================================================
 //
@@ -2994,57 +3033,11 @@ end;
 //
 //==============================================================================
 procedure V_PageDrawer(const pagename: string);
-var
-  p: Ppatch_t;
-  bigpatch: boolean;
-  oldscreen, newscreen: PByteArray;
-  oldw, oldh: integer;
 begin
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} useexternaltextures then
-    if draw_textures.Draw(pagename, screen32) then
-    begin
-      V_FullScreenStretch;
-      exit;
-    end;
-  p := TWadRoutines.W_CacheLumpName(pagename, PU_STATIC);
-  bigpatch := TVideoPageLayout.IsOversized(p.width, p.height);
-  if bigpatch then
-  begin
-    oldscreen := screens[SCN_TMP];
-    oldw := screendimentions[SCN_TMP].width;
-    oldh := screendimentions[SCN_TMP].height;
-    screendimentions[SCN_TMP].width := p.width;
-    screendimentions[SCN_TMP].height := p.height;
-
-    newscreen := mallocz(p.width * p.height);
-    screens[SCN_TMP] := newscreen;
-
-    V_DrawPatch(0, 0, SCN_TMP, p, false);
-
-    if TVideoPageLayout.NeedsDownscale(p.width, p.height, SCREENWIDTH, SCREENHEIGHT) then
-    begin
-      V_ScaleBuffer8(pointer(screens[SCN_TMP]), p.width, p.height, SCREENWIDTH, SCREENHEIGHT);
-      screendimentions[SCN_TMP].width := SCREENWIDTH;
-      screendimentions[SCN_TMP].height := SCREENHEIGHT;
-    end;
-
-    V_CopyRect(0, 0, SCN_TMP, screendimentions[SCN_TMP].width, screendimentions[SCN_TMP].height, 0, 0, SCN_FG, true);
-
-    memfree(pointer(screens[SCN_TMP]), screendimentions[SCN_TMP].width * screendimentions[SCN_TMP].height);
-    screens[SCN_TMP] := oldscreen;
-    screendimentions[SCN_TMP].width := oldw;
-    screendimentions[SCN_TMP].height := oldh;
-  end
-  else
-  begin
-    V_DrawPatch(0, 0, SCN_TMP, p, false);
-    V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
-  end;
-  {$IFDEF DOOM}
-  if TVideoPageLayout.NeedsStretch(p.width, p.height) then
-  {$ENDIF}
-  V_FullScreenStretch;
-  Z_ChangeTag(p, PU_CACHE);
+  if page_drawer = nil then
+    I_Error('V_PageDrawer(): the pages are not configured (ComposeEngine was not called)');
+  // Strife stretches every page, Doom skips the patches that are already 426x200
+  page_drawer.Draw(pagename, {$IFDEF DOOM}false{$ELSE}true{$ENDIF});
 end;
 {$ELSE}
 
@@ -3310,56 +3303,10 @@ end;
 //
 //==============================================================================
 function V_TileScreen8(const lumpname: string; const dstscn: integer): boolean;
-var
-  lump: integer;
-  sz: integer;
-  flat: Pointer;
-  isflat: boolean;
-  src: packed array[0..4095] of byte;
-  ovr: TOverlayDrawer;
-  tile: TVideoTilePosition;
-  p: Ppatch_t;
-  patchbytes: TArray<Byte>;
 begin
-  result := false;
-  lump := TWadRoutines.W_CheckNumForName(lumpname);
-  if lump >= 0 then
-  begin
-    sz := TWadRoutines.W_LumpLength(lump);
-    flat := TWadRoutines.W_CacheLumpNum(R_GetLumpForFlat(R_FlatNumForName(lumpname)), PU_STATIC);
-    isflat := V_ShrinkFlatTo64x64(flat, sz, @src);
-    Z_ChangeTag(flat, PU_CACHE);
-    if isflat then
-    begin
-      // the rows of the flat repeated on the 320x200 screen are TVideoScreenOps (Framework\Video)
-      TVideoScreenOps.TileFlat64(@src[0], System.PByte(@screens[dstscn, 0]), 320, 200);
-      result := true;
-
-    end
-    else
-    begin
-      p := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-      // the inspector of Framework\Texture reads a copy of the lump (the old T_IsValidPatchImage)
-      SetLength(patchbytes, sz);
-      if sz > 0 then
-        Move(p^, patchbytes[0], sz);
-      if (sz > 0) and TTexturePatchInspector.IsValid(patchbytes, sz) then
-        if (p.width > 0) and (p.height > 0) then
-        begin
-          ovr := PS_CreateOverlayDrawer;
-
-          // the positions of the copies of the patch on the 320x200 page are TVideoTileGrid (Framework\Video)
-          for tile in TVideoTileGrid.Positions(p.width, p.height, p.leftoffset, p.topoffset, 320, 200) do
-            ovr.AddPatch($FF, lumpname, tile.X, tile.Y);
-
-          ovr.DrawDrawers;
-          memcpy(@screens[dstscn, 0], ovr.overlayscreen, 320 * 200);
-          ovr.Free;
-
-          result := true;
-        end;
-    end;
-  end;
+  if tile_screen = nil then
+    I_Error('V_TileScreen8(): the pages are not configured (ComposeEngine was not called)');
+  result := tile_screen.Fill(lumpname, dstscn);
 end;
 
 //==============================================================================
