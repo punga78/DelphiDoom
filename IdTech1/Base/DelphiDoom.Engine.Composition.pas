@@ -160,6 +160,8 @@ uses
   DelphiDoom.Engine.Texture.Intf,
   DelphiDoom.Engine.Texture.Files,
   DelphiDoom.Engine.Texture.DrawTextures,
+  DelphiDoom.Video.PageDrawer.Intf,
+  DelphiDoom.Engine.Video.PageHost,
   w_sprite,
   r_pk3textures,
 {$IFDEF OPENGL}
@@ -1240,6 +1242,8 @@ var
   LServices: TTextureServices;
   LResolver: TEngineTextureResolver;
   LFiles: IEngineTextureFiles;
+  LDrawTextures: IEngineDrawTextures;
+  LPageHost: IVideoPageHost;
 begin
   LServices.Palette := TEngineTexturePaletteSource.Create;
   LResolver := TEngineTextureResolver.Create;
@@ -1251,7 +1255,11 @@ begin
   LFiles := TEngineTextureFiles.Create(TTextureFactory.CreateFormats(LServices), APakFiles);
   // a material asks the files for the images it names: the resolver keeps them weakly
   LResolver.Attach(LFiles);
-  V_ConfigureDrawTextures(TEngineDrawTextures.Create(LFiles));
+  LDrawTextures := TEngineDrawTextures.Create(LFiles);
+  V_ConfigureDrawTextures(LDrawTextures);
+  // the full screen pages and the tiled screens read the lumps, the flats and the screens through one host
+  LPageHost := TEngineVideoPageHost.Create(LDrawTextures);
+  V_ConfigurePages(TVideoFactory.CreatePageDrawer(LPageHost), TVideoFactory.CreateTileScreen(LPageHost as IVideoTileHost));
   W_ConfigureSpriteTextures(LFiles);
   R_ConfigurePK3Textures(LFiles, APakFiles, TRendererFactory.CreatePk3NameSelector,
     TEngineRendererPk3Catalog.Create(LFiles), TRendererFactory.CreatePk3TextHash);

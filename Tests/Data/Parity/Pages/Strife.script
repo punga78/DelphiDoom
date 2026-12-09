@@ -1,0 +1,16 @@
+# Full screen pages (issue #246): the player opens the help pages with F1 and goes through them with Enter, then
+# leaves with Escape. V_PageDrawer draws every page: old and new program must give the same frames (-framehash).
+hold 40
+key 187
+hold 4
+shot 1
+key 13
+hold 4
+shot 2
+key 13
+hold 4
+shot 3
+key 27
+hold 4
+shot 4
+hold 10
