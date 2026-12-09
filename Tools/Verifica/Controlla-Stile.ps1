@@ -1124,17 +1124,17 @@ namespace Stile
             if (Kwd(i + 1, Kw.Var)) { i += 2; continue; }
             if (ClassModifierFollows(i))
             {
-              if (Kwd(i + 1, Kw.Property)) i = ParseProperty(i, i + 1, eligible, vis);
-              else i = ParseMember(i, i + 1, eligible, vis);
+              if (Kwd(i + 1, Kw.Property)) i = ParseProperty(i, i + 1, eligible, vis, kid);
+              else i = ParseMember(i, i + 1, eligible, vis, kid);
               continue;
             }
             i++;
             continue;
           case Kw.Procedure: case Kw.Function: case Kw.Constructor: case Kw.Destructor:
-            i = ParseMember(i, i, eligible, vis);
+            i = ParseMember(i, i, eligible, vis, kid);
             continue;
           case Kw.Property:
-            i = ParseProperty(i, i, eligible, vis);
+            i = ParseProperty(i, i, eligible, vis, kid);
             continue;
           case Kw.Var: i++;
             continue;
@@ -1158,7 +1158,7 @@ namespace Stile
           if (IsSym(j, ',')) { j++; continue; }
           break;
         }
-        if (IsSym(j, ':') && isClass && (vis == 0 || vis == 1))
+        if (IsSym(j, ':') && (isClass || kid == Kw.Record) && (vis == 0 || vis == 1))
         {
           foreach (int nIdx in names)
           {
@@ -1172,7 +1172,7 @@ namespace Stile
       return i;
     }
 
-    int ParseMember(int startIdx, int kwIdx, bool eligible, int vis)
+    int ParseMember(int startIdx, int kwIdx, bool eligible, int vis, short kid)
     {
       bool savedCtx = IsMemberContext;
       IsMemberContext = true;
@@ -1180,19 +1180,19 @@ namespace Stile
       IsMemberContext = savedCtx;
       foreach (Violation v in h.Pending) Emit(v.Rule, v.Line, v.Message, v.Procedural);
       if (eligible && (vis == 2 || vis == 3) && !h.IsOverride)
-        CheckDoc(T[startIdx].Line, h.Name);
+        CheckDoc(T[startIdx].Line, h.Name, kid);
       return Math.Max(startIdx + 1, NextIndex);
     }
 
-    int ParseProperty(int startIdx, int kwIdx, bool eligible, int vis)
+    int ParseProperty(int startIdx, int kwIdx, bool eligible, int vis, short kid)
     {
       string name = IsWord(kwIdx + 1) ? Text(kwIdx + 1) : "";
       int ni = SkipStatement(kwIdx + 1);
-      if (eligible && (vis == 2 || vis == 3)) CheckDoc(T[startIdx].Line, name);
+      if (eligible && (vis == 2 || vis == 3)) CheckDoc(T[startIdx].Line, name, kid);
       return ni > startIdx ? ni : startIdx + 1;
     }
 
-    void CheckDoc(int line, string name)
+    void CheckDoc(int line, string name, short kid)
     {
       if (!On("S13")) return;
       int ln = line - 1;
@@ -1221,7 +1221,10 @@ namespace Stile
         ln--;
       }
       if (!(any && summary))
-        Emit("S13", line, "membro pubblico '" + name + "' senza /// <summary>");
+      {
+        string kind = (kid == Kw.Interface || kid == Kw.DispInterface) ? "interfaccia" : (kid == Kw.Record ? "record" : "classe");
+        Emit("S13", line, "membro pubblico '" + name + "' (" + kind + ") senza /// <summary>");
+      }
     }
 
     // ---- routine ------------------------------------------------------------
@@ -1901,6 +1904,11 @@ function Write-RapportoMarkdown([string]$Percorso, $Analisi, [string[]]$RegoleAt
   $null = $md.AppendLine("Nota su S05: la regola e' applicata alla lettera (classi, record e interfacce di primo livello, escluse eccezioni, dichiarazioni anticipate, tipi annidati e unit ``*.Types``); $s05Intf unit ``*.Intf`` su $s05Tot hanno piu' interfacce e rientrano nel conteggio: se vanno ammesse, si decide qui e si aggiorna docs\STILE.md.")
   $null = $md.AppendLine('')
 
+  $s13 = @{ classe = 0; record = 0; interfaccia = 0 }
+  foreach ($u in $unita) { foreach ($v in $u.Violazioni) { if ($v.Rule -eq 'S13') { $m = [regex]::Match($v.Message, '\((classe|record|interfaccia)\)'); if ($m.Success) { $s13[$m.Groups[1].Value]++ } } } }
+  $null = $md.AppendLine("Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di primo livello della sezione interface; le violazioni sono $($s13['classe']) in classi, $($s13['record']) in record e $($s13['interfaccia']) in interfacce (per chiedere solo le classi si restringe la regola e si aggiorna docs\STILE.md).")
+  $null = $md.AppendLine('')
+
   foreach ($livello in 1, 2) {
     $nomeLivello = if ($livello -eq 1) { 'primo' } else { 'secondo' }
     $null = $md.AppendLine("## Per cartella di $nomeLivello livello")
@@ -1979,7 +1987,7 @@ function Invoke-ModoCompleto([string[]]$RegoleAttive) {
         $x = $tutte[$k]
         $testoRiga = (Get-Content -LiteralPath (Join-Path $root $x.Rel) -TotalCount $x.V.Line | Select-Object -Last 1)
         Write-Host (Format-Violazione $x.Rel $x.V)
-        Write-Host ("      > " + $testoRiga.Trim())
+        Write-Host ("      > " + "$testoRiga".Trim())
       }
     }
   }

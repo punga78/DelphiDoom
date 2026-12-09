@@ -16,7 +16,7 @@ Tools\Verifica\Controlla-Stile.ps1 -Completo                 # tutto il reposito
 Tools\Verifica\Controlla-Stile.ps1 -Diff HEAD~3..HEAD        # le unit e le routine toccate da un intervallo di commit
 Tools\Verifica\Controlla-Stile.ps1 -Indice                   # quelle dell'indice di git (git diff --cached): il cancello prima del commit
 Tools\Verifica\Controlla-Stile.ps1 -Lavoro                   # indice e albero di lavoro rispetto a HEAD, piu' i file non tracciati
-Tools\Verifica\Controlla-Stile.ps1 -Prova                    # i casi di Tests\Data\Stile (78)
+Tools\Verifica\Controlla-Stile.ps1 -Prova                    # i casi di Tests\Data\Stile (79)
 Tools\build.bat stile                                        # -Prova e poi -Indice, senza compilare
 ```
 
@@ -36,13 +36,13 @@ Il testo e' ripulito da commenti (`//`, `{ }`, `(* *)`) e stringhe prima di appl
 | S04 | bassa | `{$IFDEF/IFNDEF/ELSE/ENDIF/IF/IFEND/ELSEIF/IFOPT}` a colonna 0 (quelle dentro commenti e stringhe non contano) |
 | S05 | alta | una sola classe, record o interfaccia di primo livello nella sezione `interface`; escluse le eccezioni (`class(Exception...)`), le dichiarazioni anticipate, i tipi annidati e le unit `*.Types`. E' applicata alla lettera: comprende anche i record e le unit `*.Intf` con piu' interfacce |
 | S06 | media | nomi dei tipi: classi e record `T` + PascalCase, interfacce `I`, eccezioni (discendenti di `Exception` o `E...`) `E` |
-| S07 | media | campi `private`/`strict private`/`protected` di una classe con prefisso `F` + maiuscola (non i record, non i campi pubblici, non le property) |
+| S07 | media | campi `private`/`strict private`/`protected` di classi e record con prefisso `F` + maiuscola (i record di soli dati pubblici non hanno sezioni private: non scattano; non i campi pubblici, non le property) |
 | S08 | media | parametri con prefisso `A` + maiuscola, nelle dichiarazioni e nelle implementazioni (metodi e routine) |
 | S09 | media | variabili locali (blocchi `var` delle routine e `var` inline) con prefisso `L` + maiuscola |
 | S10 | media | parametri `string`, `AnsiString`, `UnicodeString`, `WideString`, `RawByteString`, `Utf8String`, `ShortString`, `TRect`, `TPoint`, `TSize`, `TGUID`, `TFormatSettings`, `TSystemTime`, `TFileTime` e i record dichiarati nella stessa unit, per valore, senza `const`/`var`/`out` |
 | S11 | alta | `except` seguito subito da `end` (anche se tra i due c'e' solo un commento) |
 | S12 | media | `begin` con altro codice sulla stessa riga (`then begin`, `do begin`, `else begin`, `: begin`, `begin X; end;`) |
-| S13 | bassa | membri `public`/`published` (procedure, function, constructor, destructor, property) di una classe, record o interfaccia di primo livello della sezione `interface`, senza `/// <summary>` (o `<inheritdoc>`) nelle righe `///` contigue subito prima (gli attributi `[...]` in mezzo si saltano). Esclusi gli `override` e i membri con `[Test`, `[Setup`, `[TearDown`, `[Ignore` |
+| S13 | bassa | membri `public`/`published` (procedure, function, constructor, destructor, property) di classi, record e interfacce di primo livello (il messaggio dice quale; la lettura stretta "solo classi" si ottiene restringendo la regola) della sezione `interface`, senza `/// <summary>` (o `<inheritdoc>`) nelle righe `///` contigue subito prima (gli attributi `[...]` in mezzo si saltano). Esclusi gli `override` e i membri con `[Test`, `[Setup`, `[TearDown`, `[Ignore` |
 | S14 | media | `= nil` e `<> nil` al posto di `Assigned()` (non `:= nil`, non i valori predefiniti e le costanti tipizzate `Nome: Tipo = nil`) |
 | S15 | bassa | TAB nei sorgenti |
 | S16 | alta | `asm` e `{$L file}` / `{$LINK file}` nel codice (non `{$L+}`) |

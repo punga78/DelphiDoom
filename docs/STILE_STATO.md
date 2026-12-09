@@ -1,6 +1,6 @@
 # Stato dello stile del codice
 
-File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-09 (commit di partenza aacca30b9): non si modifica a mano. Regole, modi ed eccezioni: [STILE.md](STILE.md) (issue #260).
+File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-09 (commit di partenza 52770e842): non si modifica a mano. Regole, modi ed eccezioni: [STILE.md](STILE.md) (issue #260).
 
 ## Riepilogo
 
@@ -12,7 +12,7 @@ File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-09 (c
 | Violazioni (escluse le informative) | 83790 |
 | Violazioni informative (S17) | 10118 |
 | Unit enormi (oltre 3000 righe o in docs\StileEnormi.txt) | 31 |
-| Unit escluse (terze parti, docs\StileEsclusi.txt) | 177 |
+| Unit escluse (terze parti, docs\StileEsclusi.txt) | 178 |
 | Unit non analizzate (errore dello strumento) | 0 |
 
 ## Violazioni per regola
@@ -38,6 +38,8 @@ File generato da `Tools\Verifica\Controlla-Stile.ps1 -Completo` il 2026-12-09 (c
 | S18 | media | messaggi delle eccezioni in costanti S..., non stringhe letterali | 606 | 298 | - |
 
 Nota su S05: la regola e' applicata alla lettera (classi, record e interfacce di primo livello, escluse eccezioni, dichiarazioni anticipate, tipi annidati e unit `*.Types`); 233 unit `*.Intf` su 1155 hanno piu' interfacce e rientrano nel conteggio: se vanno ammesse, si decide qui e si aggiorna docs\STILE.md.
+
+Nota su S13: la regola copre i membri pubblici di classi, record e interfacce di primo livello della sezione interface; le violazioni sono 22034 in classi, 877 in record e 3259 in interfacce (per chiedere solo le classi si restringe la regola e si aggiorna docs\STILE.md).
 
 ## Per cartella di primo livello
 
@@ -299,7 +301,7 @@ Nota su S05: la regola e' applicata alla lettera (classi, record e interfacce di
 | `Framework\OpenGlBinding\dglOpenGL.pas` | 1 |
 | `Framework\PascalScript` | 8 |
 | `Strumenti\DD_IDE\SynEdit` | 32 |
-| `Tests\Data\Stile` | 88 |
+| `Tests\Data\Stile` | 89 |
 | `**\Win32` | 1 |
 | `Tests\Data\Strati` | 47 |
 
@@ -356,4 +358,4 @@ Registro delle unit senza violazioni (escluse le informative): il codice toccato
 - `Tools\Verifica\244\Sonda2\P2.dpr`
 - `Tools\Verifica\41\BenchAsm.dpr`
 
-Tempo di esecuzione dell'analisi: 16.6 s.
+Tempo di esecuzione dell'analisi: 14.4 s.
