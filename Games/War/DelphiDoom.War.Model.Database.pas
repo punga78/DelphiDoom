@@ -32,13 +32,14 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Model.StatData, DelphiDoom.War.Map.UnitData;
+  DelphiDoom.War.Model.StatData, DelphiDoom.War.Map.UnitData, DelphiDoom.War.Map.PortUnitStats;
 
 { TWarDatabase }
 
 function TWarDatabase.TryGetUnitStats(AUnitType: Integer; out AStats: TWarUnitStatsFull): Boolean;
 var
   LIndex: Integer;
+  LPort: TWarUnitStats;
 begin
   for LIndex := Low(WAR_UNIT_STAT_DATA) to High(WAR_UNIT_STAT_DATA) do
     if WAR_UNIT_STAT_DATA[LIndex].UnitType = AUnitType then
@@ -46,8 +47,25 @@ begin
       AStats := WAR_UNIT_STAT_DATA[LIndex];
       Exit(True);
     end;
+  // the types the C has no statistics for (it stops on an assert) but the levels use: issue 253
   AStats := Default(TWarUnitStatsFull);
-  Result := False;
+  Result := TWarPortUnitStats.TryGet(AUnitType, LPort);
+  if Result then
+  begin
+    AStats.UnitType := LPort.UnitType;
+    AStats.Range := LPort.Range;
+    AStats.Sight := LPort.Sight;
+    AStats.Armor := LPort.Armor;
+    AStats.Hp := LPort.Hp;
+    AStats.Mana := LPort.Mana;
+    AStats.MinDamage := LPort.MinDamage;
+    AStats.RndDamage := LPort.RndDamage;
+    AStats.Decay := LPort.Decay;
+    // it cannot be trained, so no time and no cost; the speeds stay 0: it does not move
+    AStats.BuildTime := -1;
+    AStats.GoldCost := -1;
+    AStats.WoodCost := -1;
+  end;
 end;
 
 function TWarDatabase.GetUnitStats(AUnitType: Integer): TWarUnitStatsFull;

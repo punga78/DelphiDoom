@@ -39,7 +39,7 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Map.UnitData;
+  DelphiDoom.War.Map.UnitData, DelphiDoom.War.Map.PortUnitStats;
 
 { TWarUnitCatalog }
 
@@ -67,8 +67,8 @@ begin
       AStats := WAR_UNIT_STATS[LIndex];
       Exit(True);
     end;
-  AStats := Default(TWarUnitStats);
-  Result := False;
+  // the types the C has no statistics for (it stops on an assert) but the levels use: issue 253
+  Result := TWarPortUnitStats.TryGet(AUnitType, AStats);
 end;
 
 function TWarUnitCatalog.FindBuilding(AUnitType: Integer; out AStats: TWarBuildingStats): Boolean;

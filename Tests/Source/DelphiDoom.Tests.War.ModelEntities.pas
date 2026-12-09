@@ -41,6 +41,8 @@ type
     [Test]
     procedure DovrebbeSollevareEccezioneSeIlTipoNonHaMisuraONonHaStatistiche;
     [Test]
+    procedure DovrebbeCreareUnaUnitaFeritaConLeStatisticheDelPort;
+    [Test]
     procedure DovrebbeDareSlotZeroSeIlPoolEPieno;
     [Test]
     procedure DovrebbeTogliereUnaEntitaDalleListeEDallaGriglia;
@@ -216,10 +218,22 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FRig.World.Entities.CreateDude(WAR_UNIT_WOUNDED, 5, 5, 0, False);
+      FRig.World.Entities.CreateDude(WAR_UNIT_51, 5, 5, 0, False);
     end, EWarException);
   // nothing is left behind: the original makes the entity and then stops on an assert
   Assert.AreEqual<Integer>(0, FRig.World.Context.Pool.EntityCount);
+end;
+
+procedure TTestWarEntityManager.DovrebbeCreareUnaUnitaFeritaConLeStatisticheDelPort;
+var
+  LId: Integer;
+begin
+  // issue 253: the C stops on an assert of wu_getUnitStats here (human mission 4)
+  LId := FRig.World.Entities.CreateDude(WAR_UNIT_WOUNDED, 5, 5, 4, True);
+  Assert.AreNotEqual<Integer>(0, LId);
+  Assert.AreEqual<Integer>(60, FRig.Entity(LId)^.UnitData.MaxHp);
+  Assert.AreEqual<Integer>(60, FRig.Entity(LId)^.UnitData.Hp);
+  Assert.AreEqual<Integer>(-1, FRig.Entity(LId)^.UnitData.MinDamage);
 end;
 
 procedure TTestWarEntityManager.DovrebbeDareSlotZeroSeIlPoolEPieno;

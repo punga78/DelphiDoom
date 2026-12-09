@@ -332,7 +332,7 @@ end;
 
 procedure TTestWarFogUpdater.DovrebbeSollevareEccezioneSeLaUnitaNonHaVista;
 begin
-  FUnits.Add(SomeUnit(1, WAR_UNIT_WOUNDED, 20, 20, 1, 0));
+  FUnits.Add(SomeUnit(1, WAR_UNIT_DRAGON_CYCLOPS_GIANT, 20, 20, 1, 0));
   Assert.WillRaise(
     procedure
     begin
