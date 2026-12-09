@@ -123,31 +123,58 @@ end;
 
 procedure TTestVoxelEditorDdvoxFormat.DovrebbeRifiutareUnFileVuoto;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(nil, FModel); end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('  '#13#10), FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(nil, FModel);
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('  '#13#10), FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdvoxFormat.DovrebbeRifiutareUnaParolaCheNonEUnNumero;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('hello'), FModel); end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('2 abc'), FModel); end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('2 0xZZ'), FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('hello'), FModel);
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('2 abc'), FModel);
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('2 0xZZ'), FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdvoxFormat.DovrebbeRifiutareUnaDimensioneFuoriDaiLimiti;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('0'), FModel); end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('300 skip 1'), FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('0'), FModel);
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('300 skip 1'), FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdvoxFormat.DovrebbeRifiutareUnSkipCheSupera;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('2 skip 3'), FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('2 skip 3'), FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdvoxFormat.DovrebbeRifiutareUnSkipSenzaNumero;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdvoxFormat.Read(Bytes('2 skip'), FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdvoxFormat.Read(Bytes('2 skip'), FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdvoxFormat.DovrebbeFermarsiQuandoIlCuboEPieno;

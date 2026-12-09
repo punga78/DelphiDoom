@@ -80,21 +80,39 @@ end;
 
 procedure TTestVoxelEditorKvxFormat.DovrebbeRifiutareUnFileTroppoCorto;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(nil, FModel); end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(Copy(FBytes, 0, 100), FModel); end, EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(Copy(FBytes, 0, 768 + 8), FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(nil, FModel);
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(Copy(FBytes, 0, 100), FModel);
+    end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(Copy(FBytes, 0, 768 + 8), FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorKvxFormat.DovrebbeRifiutareLatiFuoriDaiLimiti;
 begin
   PInteger(@FBytes[4])^ := 0;
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(FBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(FBytes, FModel);
+    end, EVoxelEditorException);
   PInteger(@FBytes[4])^ := 10;
   PInteger(@FBytes[8])^ := 300;
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(FBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(FBytes, FModel);
+    end, EVoxelEditorException);
   PInteger(@FBytes[8])^ := 12;
   PInteger(@FBytes[12])^ := -1;
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(FBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(FBytes, FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorKvxFormat.DovrebbeRifiutareUnaColonnaFuoriDaiDati;
@@ -104,15 +122,24 @@ begin
   // the first table of the offsets of the columns follows the 11 integers and the x offsets
   LOffset := 28 + (10 + 1) * 4;
   PWord(@FBytes[LOffset + 4])^ := 65000;
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(FBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(FBytes, FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorKvxFormat.DovrebbeRifiutareUnNumeroDiByteChePassaIlFile;
 begin
   PInteger(@FBytes[0])^ := PInteger(@FBytes[0])^ + 100000;
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(FBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(FBytes, FModel);
+    end, EVoxelEditorException);
   PInteger(@FBytes[0])^ := 10;
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(FBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(FBytes, FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorKvxFormat.DovrebbeRifiutareUnoSlabCheNonCabe;
@@ -140,7 +167,10 @@ begin
   PWord(@LTiny[38])^ := 4;
   LTiny[40] := 0; // ztop
   LTiny[41] := 200; // zleng
-  Assert.WillRaise(procedure begin TVoxelEditorKvxFormat.Read(LTiny, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorKvxFormat.Read(LTiny, FModel);
+    end, EVoxelEditorException);
 end;
 
 end.

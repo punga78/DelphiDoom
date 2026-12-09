@@ -279,11 +279,23 @@ begin
   LLines := TStringList.Create;
   try
     LActions := TBotElementaryActions.Create(TCommandLog.Create(LLines), 2);
-    Assert.WillRaise(procedure begin LActions.Attack(2); end, EBotAiException);
-    Assert.WillRaise(procedure begin LActions.Jump(-1); end, EBotAiException);
-    Assert.WillRaise(procedure begin LActions.GetInput(5, 0); end, EBotAiException);
+    Assert.WillRaise(procedure
+      begin
+        LActions.Attack(2);
+      end, EBotAiException);
+    Assert.WillRaise(procedure
+      begin
+        LActions.Jump(-1);
+      end, EBotAiException);
+    Assert.WillRaise(procedure
+      begin
+        LActions.GetInput(5, 0);
+      end, EBotAiException);
     LActions := TBotElementaryActions.Create(TCommandLog.Create(LLines), 0);
-    Assert.WillRaise(procedure begin LActions.Attack(0); end, EBotAiException, 'nessun cliente');
+    Assert.WillRaise(procedure
+      begin
+        LActions.Attack(0);
+      end, EBotAiException, 'nessun cliente');
   finally
     LActions := nil;
     LLines.Free;

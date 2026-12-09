@@ -229,9 +229,15 @@ var
 begin
   LStrategy := TXcomAlienStrategy.Create;
   try
-    Assert.WillRaise(procedure begin LStrategy.ChooseRandomMission('R1', TXcomFixedGenerator.Create); end,
+    Assert.WillRaise(procedure
+      begin
+        LStrategy.ChooseRandomMission('R1', TXcomFixedGenerator.Create);
+      end,
       EXcomSaveException);
-    Assert.WillRaise(procedure begin LStrategy.Load(Parse('{possibleMissions: [{missions: {}}]}')); end,
+    Assert.WillRaise(procedure
+      begin
+        LStrategy.Load(Parse('{possibleMissions: [{missions: {}}]}'));
+      end,
       EYamlBadConversion);
   finally
     LStrategy.Free;
@@ -258,7 +264,10 @@ begin
     Assert.AreEqual(7, LLoaded.Counter('hitCounterTotal'));
     Assert.AreEqual(2, LLoaded.SlaveKillsTotal);
     Assert.AreEqual(1, LLoaded.MonthsService);
-    Assert.WillRaise(procedure begin LDiary.Counter('nothing'); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LDiary.Counter('nothing');
+      end, EXcomModException);
   finally
     LLoaded.Free;
     LDiary.Free;

@@ -158,7 +158,10 @@ var
   LTab: TBytes;
 begin
   LTab := TXcomTestBuilders.Zeros(4 * 70000);
-  Assert.WillRaise(procedure begin FDecoder.Decode(nil, LTab, 2, 1); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(nil, LTab, 2, 1);
+    end, EXcomDataException);
 end;
 
 procedure TTestXcomPckDecoder.DovrebbeRifiutareUnaDimensioneNonValida;

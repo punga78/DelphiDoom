@@ -190,7 +190,10 @@ end;
 
 procedure TTestGreedLumpClassifier.DovrebbeVolereLArchivio;
 begin
-  Assert.WillRaise(procedure begin TGreedLumpClassifier.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedLumpClassifier.Create(nil);
+    end, EArgumentNilException);
 end;
 
 initialization

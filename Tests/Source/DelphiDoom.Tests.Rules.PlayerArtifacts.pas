@@ -67,12 +67,12 @@ type
     procedure DovrebbeNonUsareNullaSeGliArtefattiNonBastano;
     [Test]
     procedure DovrebbeAllinearLaSaluteDelMostroAQuellaDelGiocatore;
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     [Test]
     procedure DovrebbeIgnorareUnoSlotVuoto;
     [Test]
     procedure DovrebbePulireLoSlotLiberatoDallaCompattazione;
-    {$ENDIF}
+{$ENDIF}
   end;
 
 implementation

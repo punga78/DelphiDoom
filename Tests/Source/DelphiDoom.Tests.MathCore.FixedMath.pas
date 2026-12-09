@@ -107,102 +107,207 @@ end;
 
 procedure TTestMathCoreFixedMath.DovrebbeMoltiplicareCometFixedMul;
 begin
-  FRunner.Bin('fixed.Mul', function(A, B: Integer): Integer begin Result := TFixedMath.Mul(A, B); end);
+  FRunner.Bin('fixed.Mul', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.Mul(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeMoltiplicareEScorrereCometFixedMulShl;
 begin
-  FRunner.Bin('fixed.MulShl3', function(A, B: Integer): Integer begin Result := TFixedMath.MulShl3(A, B); end);
-  FRunner.Bin('fixed.MulShl4', function(A, B: Integer): Integer begin Result := TFixedMath.MulShl4(A, B); end);
-  FRunner.Bin('fixed.MulShl5', function(A, B: Integer): Integer begin Result := TFixedMath.MulShl5(A, B); end);
-  FRunner.Bin('fixed.MulShl8', function(A, B: Integer): Integer begin Result := TFixedMath.MulShl8(A, B); end);
-  FRunner.Bin('fixed.MulShl10', function(A, B: Integer): Integer begin Result := TFixedMath.MulShl10(A, B); end);
-  FRunner.Bin('fixed.MulShl14', function(A, B: Integer): Integer begin Result := TFixedMath.MulShl14(A, B); end);
+  FRunner.Bin('fixed.MulShl3', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulShl3(A, B);
+    end);
+  FRunner.Bin('fixed.MulShl4', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulShl4(A, B);
+    end);
+  FRunner.Bin('fixed.MulShl5', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulShl5(A, B);
+    end);
+  FRunner.Bin('fixed.MulShl8', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulShl8(A, B);
+    end);
+  FRunner.Bin('fixed.MulShl10', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulShl10(A, B);
+    end);
+  FRunner.Bin('fixed.MulShl14', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulShl14(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeMoltiplicareEDividereCometFixedMulDiv;
 begin
-  FRunner.Bin('fixed.MulDiv8', function(A, B: Integer): Integer begin Result := TFixedMath.MulDiv8(A, B); end);
-  FRunner.Bin('fixed.MulDiv16', function(A, B: Integer): Integer begin Result := TFixedMath.MulDiv16(A, B); end);
-  FRunner.Bin('fixed.MulDiv256', function(A, B: Integer): Integer begin Result := TFixedMath.MulDiv256(A, B); end);
+  FRunner.Bin('fixed.MulDiv8', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulDiv8(A, B);
+    end);
+  FRunner.Bin('fixed.MulDiv16', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulDiv16(A, B);
+    end);
+  FRunner.Bin('fixed.MulDiv256', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulDiv256(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeArrotondareCometFixedMulEx;
 begin
-  FRunner.Bin('fixed.MulRounded', function(A, B: Integer): Integer begin Result := TFixedMath.MulRounded(A, B); end);
+  FRunner.Bin('fixed.MulRounded', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulRounded(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeMoltiplicareConLeVarianti88E8;
 begin
-  FRunner.Bin('fixed.Mul88', function(A, B: Integer): Integer begin Result := TFixedMath.Mul88(A, B); end);
-  FRunner.Bin('fixed.Mul8', function(A, B: Integer): Integer begin Result := TFixedMath.Mul8(A, B); end);
+  FRunner.Bin('fixed.Mul88', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.Mul88(A, B);
+    end);
+  FRunner.Bin('fixed.Mul8', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.Mul8(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeMoltiplicareConLaParteIntera;
 begin
-  FRunner.Bin('fixed.MulByInteger', function(A, B: Integer): Integer begin Result := TFixedMath.MulByInteger(A, B); end);
-  FRunner.Bin('fixed.IntegerMul', function(A, B: Integer): Integer begin Result := TFixedMath.IntegerMul(A, B); end);
-  FRunner.Bin('fixed.IntegerOfMul', function(A, B: Integer): Integer begin Result := TFixedMath.IntegerOfMul(A, B); end);
-  FRunner.Unary('fixed.ToInteger', function(A: Integer): Integer begin Result := TFixedMath.ToInteger(A); end);
+  FRunner.Bin('fixed.MulByInteger', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.MulByInteger(A, B);
+    end);
+  FRunner.Bin('fixed.IntegerMul', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.IntegerMul(A, B);
+    end);
+  FRunner.Bin('fixed.IntegerOfMul', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.IntegerOfMul(A, B);
+    end);
+  FRunner.Unary('fixed.ToInteger', function(A: Integer): Integer
+    begin
+      Result := TFixedMath.ToInteger(A);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeDividereCometFixedDiv;
 begin
-  FRunner.Bin('fixed.Divide', function(A, B: Integer): Integer begin Result := TFixedMath.Divide(A, B); end);
+  FRunner.Bin('fixed.Divide', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.Divide(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeDividereCometFixedDivPositive;
 begin
-  FRunner.Bin('fixed.DividePositive', function(A, B: Integer): Integer begin Result := TFixedMath.DividePositive(A, B); end);
+  FRunner.Bin('fixed.DividePositive', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.DividePositive(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeDividereCometFixedDivFast;
 begin
-  FRunner.Bin('fixed.DivideFast', function(A, B: Integer): Integer begin Result := TFixedMath.DivideFast(A, B); end);
+  FRunner.Bin('fixed.DivideFast', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.DivideFast(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeDividereCometFixedDivEx;
 begin
-  FRunner.Bin('fixed.DivideEx', function(A, B: Integer): Integer begin Result := TFixedMath.DivideEx(A, B); end);
+  FRunner.Bin('fixed.DivideEx', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.DivideEx(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeDividereCometFixedDiv2;
 begin
-  FRunner.Bin('fixed.DivideRaw', function(A, B: Integer): Integer begin Result := TFixedMath.DivideRaw(A, B); end);
+  FRunner.Bin('fixed.DivideRaw', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.DivideRaw(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeDividereCometFixedDivLW;
 begin
   FRunner.BinUnsigned('fixed.DivideUnsigned',
-    function(A, B: Cardinal): Cardinal begin Result := TFixedMath.DivideUnsigned(A, B); end);
+    function(A, B: Cardinal): Cardinal
+    begin
+      Result := TFixedMath.DivideUnsigned(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeCalcolareIlModuloCometFixedMod;
 begin
-  FRunner.Bin('fixed.Modulo', function(A, B: Integer): Integer begin Result := TFixedMath.Modulo(A, B); end);
+  FRunner.Bin('fixed.Modulo', function(A, B: Integer): Integer
+    begin
+      Result := TFixedMath.Modulo(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeConvertireDaEVersoVirgolaMobile;
 begin
-  FRunner.Unary('fixed.FromSingle', function(A: Integer): Integer begin Result := TFixedMath.FromSingle(Single(A / 4096.0)); end);
-  FRunner.Unary('fixed.FromDouble', function(A: Integer): Integer begin Result := TFixedMath.FromDouble(A / 4096.0); end);
-  FRunner.Unary('fixed.FromExtended', function(A: Integer): Integer begin Result := TFixedMath.FromExtended(Extended(A / 4096.0)); end);
-  FRunner.UnaryDouble('fixed.ToSingle', function(A: Integer): Double begin Result := TFixedMath.ToSingle(A); end);
-  FRunner.UnaryDouble('fixed.ToDouble', function(A: Integer): Double begin Result := TFixedMath.ToDouble(A); end);
-  FRunner.UnaryDouble('fixed.ToExtended', function(A: Integer): Double begin Result := TFixedMath.ToExtended(A); end);
+  FRunner.Unary('fixed.FromSingle', function(A: Integer): Integer
+    begin
+      Result := TFixedMath.FromSingle(Single(A / 4096.0));
+    end);
+  FRunner.Unary('fixed.FromDouble', function(A: Integer): Integer
+    begin
+      Result := TFixedMath.FromDouble(A / 4096.0);
+    end);
+  FRunner.Unary('fixed.FromExtended', function(A: Integer): Integer
+    begin
+      Result := TFixedMath.FromExtended(Extended(A / 4096.0));
+    end);
+  FRunner.UnaryDouble('fixed.ToSingle', function(A: Integer): Double
+    begin
+      Result := TFixedMath.ToSingle(A);
+    end);
+  FRunner.UnaryDouble('fixed.ToDouble', function(A: Integer): Double
+    begin
+      Result := TFixedMath.ToDouble(A);
+    end);
+  FRunner.UnaryDouble('fixed.ToExtended', function(A: Integer): Double
+    begin
+      Result := TFixedMath.ToExtended(A);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeCalcolareLaRadiceCometFixedSqrt;
 begin
-  FRunner.Unary('fixed.Sqrt', function(A: Integer): Integer begin Result := TFixedMath.Sqrt(A and $7FFFFFFF); end);
+  FRunner.Unary('fixed.Sqrt', function(A: Integer): Integer
+    begin
+      Result := TFixedMath.Sqrt(A and $7FFFFFFF);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeCalcolareConInteriA64Bit;
 begin
-  FRunner.Bin64('fixed.Int64ToInteger', function(A, B: Integer): Int64 begin Result := TFixedMath.Int64ToInteger(Int64(A) * B); end);
-  FRunner.Bin64('fixed.Mul64', function(A, B: Integer): Int64 begin Result := TFixedMath.Mul64(Int64(A), Int64(B)); end);
-  FRunner.BinDouble('fixed.FloatDivide', function(A, B: Integer): Double begin Result := TFixedMath.FloatDivide(A, B); end);
-  FRunner.BinDouble('fixed.FloatMul', function(A, B: Integer): Double begin Result := TFixedMath.FloatMul(A, B); end);
+  FRunner.Bin64('fixed.Int64ToInteger', function(A, B: Integer): Int64
+    begin
+      Result := TFixedMath.Int64ToInteger(Int64(A) * B);
+    end);
+  FRunner.Bin64('fixed.Mul64', function(A, B: Integer): Int64
+    begin
+      Result := TFixedMath.Mul64(Int64(A), Int64(B));
+    end);
+  FRunner.BinDouble('fixed.FloatDivide', function(A, B: Integer): Double
+    begin
+      Result := TFixedMath.FloatDivide(A, B);
+    end);
+  FRunner.BinDouble('fixed.FloatMul', function(A, B: Integer): Double
+    begin
+      Result := TFixedMath.FloatMul(A, B);
+    end);
 end;
 
 procedure TTestMathCoreFixedMath.DovrebbeMoltiplicareUnoPerUno;

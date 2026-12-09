@@ -237,7 +237,10 @@ var
   LPersistence: IMaterialPersistence;
 begin
   LPersistence := Persistence('m/two');
-  Assert.WillRaise(procedure begin LPersistence.ReloadImages(nil, False); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      LPersistence.ReloadImages(nil, False);
+    end, EArgumentNilException);
 end;
 
 procedure TTestDeclMaterialSave.DovrebbeRicaricareLImmagineImplicitaDiUnMaterialSenzaTesto;

@@ -50,8 +50,14 @@ end;
 
 procedure TTestXcomPalette.DovrebbeRifiutareUnNumeroDiColoriNonValido;
 begin
-  Assert.WillRaise(procedure begin TXcomPalette.Create(-1); end, EXcomException);
-  Assert.WillRaise(procedure begin TXcomPalette.Create(257); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomPalette.Create(-1);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomPalette.Create(257);
+    end, EXcomException);
 end;
 
 procedure TTestXcomPalette.DovrebbeDareUnColore;
@@ -68,8 +74,14 @@ var
   LPalette: TXcomPalette;
 begin
   LPalette := TXcomPalette.Create(4);
-  Assert.WillRaise(procedure begin LPalette.ColorAt(4); end, EXcomException);
-  Assert.WillRaise(procedure begin LPalette.ColorAt(-1); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      LPalette.ColorAt(4);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      LPalette.ColorAt(-1);
+    end, EXcomException);
 end;
 
 procedure TTestXcomPalette.DovrebbeDareIByteRgbDellaPalette;
@@ -109,7 +121,10 @@ var
   LPalette: TXcomPalette;
 begin
   LPalette := TXcomPalette.Create(128);
-  Assert.WillRaise(procedure begin LPalette.ApplyBattlescapeGradient; end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      LPalette.ApplyBattlescapeGradient;
+    end, EXcomException);
 end;
 
 initialization

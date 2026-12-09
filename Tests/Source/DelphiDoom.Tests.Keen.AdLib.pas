@@ -292,7 +292,10 @@ end;
 
 procedure TTestKeenAdLib.DovrebbeRifiutareUnChunkSenzaLaTestataComune;
 begin
-  Assert.WillRaise(procedure begin TKeenAdLibSoundReader.Parse(TBytes.Create(1, 2, 3, 4, 5)); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenAdLibSoundReader.Parse(TBytes.Create(1, 2, 3, 4, 5));
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenAdLib.DovrebbeProgrammareLoStrumentoQuandoIlSuonoParte;
@@ -354,7 +357,10 @@ begin
   LFinished := 0;
   LPlayer := TKeenAdLibPlayer.Create(FPort);
   try
-    LPlayer.OnFinished := procedure begin Inc(LFinished); end;
+    LPlayer.OnFinished := procedure
+      begin
+        Inc(LFinished);
+      end;
     LPlayer.Play(TKeenAdLibSoundReader.Parse(Chunk(2, 1, 0, [7, 8])));
     FLog.Clear;
     LPlayer.Service;
@@ -413,7 +419,10 @@ begin
   LChunk[6 + 7] := 0;
   LPlayer := TKeenAdLibPlayer.Create(FPort);
   try
-    Assert.WillRaise(procedure begin LPlayer.Play(TKeenAdLibSoundReader.Parse(LChunk)); end, EKeenException);
+    Assert.WillRaise(procedure
+      begin
+        LPlayer.Play(TKeenAdLibSoundReader.Parse(LChunk));
+      end, EKeenException);
     Assert.IsFalse(LPlayer.Playing);
   finally
     LPlayer.Free;
@@ -428,7 +437,10 @@ begin
   LFinished := False;
   LPlayer := TKeenAdLibPlayer.Create(FPort);
   try
-    LPlayer.OnFinished := procedure begin LFinished := True; end;
+    LPlayer.OnFinished := procedure
+      begin
+        LFinished := True;
+      end;
     LPlayer.Play(TKeenAdLibSoundReader.Parse(Chunk(5, 1, 0, [7, 7, 7, 7, 7])));
     LPlayer.Service;
     FLog.Clear;
@@ -443,7 +455,10 @@ end;
 
 procedure TTestKeenAdLib.DovrebbeRifiutareLaSchedaNulla;
 begin
-  Assert.WillRaise(procedure begin TKeenAdLibPlayer.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenAdLibPlayer.Create(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenAdLib.IlGestoreDovrebbeRifiutareLaModalitaAdLibSenzaScheda;
@@ -511,8 +526,14 @@ var
 begin
   LManager := Manager([Chunk(1, 1, 0, [1])]);
   LManager.TrySetMode(ksmAdLib);
-  Assert.WillRaise(procedure begin LManager.PlaySound(5); end, EKeenException);
-  Assert.WillRaise(procedure begin LManager.PlaySound(KEEN_NUMSOUNDS); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LManager.PlaySound(5);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LManager.PlaySound(KEEN_NUMSOUNDS);
+    end, EKeenException);
 end;
 
 procedure TTestKeenAdLib.LaModalitaPredefinitaDovrebbeEssereLaSchedaSeCE;

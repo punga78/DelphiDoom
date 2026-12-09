@@ -267,8 +267,14 @@ end;
 procedure TTestDeclManager.DovrebbeIgnorareLaRegistrazioneDiUnTipoGiaPresente;
 begin
   FKit.Start(False);
-  FKit.Manager.GetRegistry.RegisterDeclType('first', DECL_FIRST_FREE, function: IDecl begin Result := TDecl.Create; end);
-  FKit.Manager.GetRegistry.RegisterDeclType('second', DECL_FIRST_FREE, function: IDecl begin Result := TDecl.Create; end);
+  FKit.Manager.GetRegistry.RegisterDeclType('first', DECL_FIRST_FREE, function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
+  FKit.Manager.GetRegistry.RegisterDeclType('second', DECL_FIRST_FREE, function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
   Assert.AreEqual('first', string(FKit.Manager.GetRegistry.GetDeclNameFromType(DECL_FIRST_FREE)));
   Assert.IsTrue(Pos('type ''second'' already exists', FKit.LogText) > 0);
 end;
@@ -279,7 +285,10 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      FKit.Manager.GetRegistry.RegisterDeclType('far', DECL_MAX_TYPES, function: IDecl begin Result := TDecl.Create; end);
+      FKit.Manager.GetRegistry.RegisterDeclType('far', DECL_MAX_TYPES, function: IDecl
+        begin
+          Result := TDecl.Create;
+        end);
     end, EDeclException);
 end;
 
@@ -361,7 +370,10 @@ procedure TTestDeclManager.DovrebbeSaltareLeDichiarazioniDiModelExport;
 begin
   FKit.Source.Add('defs/a.def', 'entityDef one { "a" "1" }');
   FKit.Start(True, False);
-  FKit.Manager.GetRegistry.RegisterDeclType('export', DECL_MODELEXPORT, function: IDecl begin Result := TDecl.Create; end);
+  FKit.Manager.GetRegistry.RegisterDeclType('export', DECL_MODELEXPORT, function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
   FKit.Source.Add('defs/b.def', 'export skip { "x" }'#10'entityDef two { }');
   FKit.Manager.GetRegistry.RegisterDeclFolder('defs', '.def', DECL_ENTITYDEF);
   Assert.AreEqual(2, FKit.Manager.GetNumDecls(DECL_ENTITYDEF));
@@ -697,7 +709,10 @@ procedure TTestDeclManager.DovrebbeFermareUnaDefinizioneDiDefaultSenzaFine;
 begin
   FKit.Start(False);
   FKit.Manager.GetRegistry.RegisterDeclType('runaway', DECL_FIRST_FREE,
-    function: IDecl begin Result := TRunawayDecl.Create; end);
+    function: IDecl
+    begin
+      Result := TRunawayDecl.Create;
+    end);
   Assert.WillRaise(
     procedure
     begin

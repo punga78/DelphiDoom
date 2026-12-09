@@ -72,9 +72,9 @@ var
   LIndex: Integer;
   LDeltaX, LDeltaY, LBotX, LResult: Int64;
   LDx: Double;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LNative: Double;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 6;
   LFingerprint := TFingerprint.Create;
@@ -87,25 +87,25 @@ begin
         LDeltaY := 1;
       LBotX := Coordinate(LRandom);
       LDx := TRendererClipperX87.InverseSlope(LDeltaX, LDeltaY);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LNative := LDeltaX / LDeltaY;
       Assert.IsTrue(LNative = LDx, Format('%d / %d', [LDeltaX, LDeltaY]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddDouble(LDx);
       LResult := TRendererClipperX87.RoundOffset(LDx, LDeltaY);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.AreEqual(Round(LDx * (LDeltaY)), LResult, Format('%g * %d', [LDx, LDeltaY]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInt64(LResult);
       // the clipper divides by Dx only when it is not zero
       if LDx = 0 then
         LResult := 0
       else
         LResult := TRendererClipperX87.RoundAtX(LBotX, LDx, 12.5);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       if LDx <> 0 then
         Assert.AreEqual(Round(LBotX / LDx + 12.5), LResult, Format('%d / %g', [LBotX, LDx]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInt64(LResult);
     end;
     Assert.AreEqual('3D7A52C5E47DC55D/600000', LFingerprint.ToHex);
@@ -124,9 +124,9 @@ var
   LBotX1, LBotY1, LBotX2, LBotY2, LDeltaX, LDeltaY: Int64;
   LDx1, LDx2, LB1, LB2, LM: Double;
   LResult: Int64;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LNative: Double;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 8;
   LFingerprint := TFingerprint.Create;
@@ -148,31 +148,31 @@ begin
         Continue;
       LB1 := TRendererClipperX87.Intercept(LBotX1, LBotY1, LDx1);
       LB2 := TRendererClipperX87.Intercept(LBotX2, LBotY2, LDx2);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LNative := LBotX1 - LBotY1 * LDx1;
       Assert.IsTrue(LNative = LB1);
       LNative := LBotX2 - LBotY2 * LDx2;
       Assert.IsTrue(LNative = LB2);
-      {$IFEND}
+{$IFEND}
       LM := TRendererClipperX87.CrossingY(LB1, LB2, LDx1, LDx2);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LNative := (LB2 - LB1) / (LDx1 - LDx2);
       Assert.IsTrue(LNative = LM, Format('%g %g %g %g', [LB1, LB2, LDx1, LDx2]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddDouble(LB1);
       LFingerprint.AddDouble(LM);
       LResult := TRendererClipperX87.RoundAtY(LDx1, LM, LB1);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.AreEqual(Round(LDx1 * LM + LB1), LResult, Format('%g %g %g', [LDx1, LM, LB1]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInt64(LResult);
       if LDx2 <> 0 then
       begin
         LB1 := TRendererClipperX87.VerticalIntercept(LBotX1, LBotY1, LDx2);
-        {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
         LNative := LBotY1 - (LBotX1 / LDx2);
         Assert.IsTrue(LNative = LB1);
-        {$IFEND}
+{$IFEND}
         LFingerprint.AddDouble(LB1);
       end;
     end;

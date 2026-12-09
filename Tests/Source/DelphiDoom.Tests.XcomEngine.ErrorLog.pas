@@ -228,7 +228,10 @@ var
   LWritten: Boolean;
 begin
   LFiles := TUnwritableFileSystem.Create;
-  LLog := TXcomErrorLog.Create(LFiles, 'x.log', function: string begin Result := 't'; end);
+  LLog := TXcomErrorLog.Create(LFiles, 'x.log', function: string
+    begin
+      Result := 't';
+    end);
   try
     LWritten := LLog.Write(NewEntry('boom'));
     Assert.IsFalse(LWritten);
@@ -245,7 +248,10 @@ var
   LLog: TXcomErrorLog;
 begin
   LFiles := TUnwritableFileSystem.Create;
-  LLog := TXcomErrorLog.Create(LFiles, 'x.log', function: string begin Result := 't'; end);
+  LLog := TXcomErrorLog.Create(LFiles, 'x.log', function: string
+    begin
+      Result := 't';
+    end);
   try
     LLog.Write(NewEntry('boom'));
     Assert.IsTrue(LLog.LastError <> '');
@@ -261,7 +267,10 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      TXcomErrorLog.Create(nil, 'x.log', function: string begin Result := ''; end).Free;
+      TXcomErrorLog.Create(nil, 'x.log', function: string
+        begin
+          Result := '';
+        end).Free;
     end, EArgumentNilException);
   Assert.WillRaise(
     procedure

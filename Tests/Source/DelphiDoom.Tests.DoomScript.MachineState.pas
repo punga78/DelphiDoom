@@ -332,8 +332,14 @@ end;
 procedure TTestDoomScriptMachineState.DovrebbeRifiutareUnIndiceDiThreadFuoriLimite;
 begin
   FRig.Machine.CreateThread;
-  TDoomScriptTestSupport.ExpectClass(procedure begin FRig.Machine.ThreadAt(1); end, EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin FRig.Machine.ThreadAt(-1); end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FRig.Machine.ThreadAt(1);
+    end, EDoomScriptMemoryError);
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      FRig.Machine.ThreadAt(-1);
+    end, EDoomScriptMemoryError);
 end;
 
 procedure TTestDoomScriptMachineState.DovrebbeSalvareERipristinareThreadEventiEVariabili;
@@ -453,7 +459,10 @@ begin
   try
     TDoomScriptSaveStream.WriteInt(LStream, 5);
     LStream.Position := 0;
-    TDoomScriptTestSupport.ExpectClass(procedure begin FRig.Machine.ReadObject(LStream); end, EDoomScriptError);
+    TDoomScriptTestSupport.ExpectClass(procedure
+      begin
+        FRig.Machine.ReadObject(LStream);
+      end, EDoomScriptError);
     // an entity that is not there is no object, as in the harness
     LStream.Clear;
     TDoomScriptSaveStream.WriteInt(LStream, DS_SAVE_ENTITY_FLAG or 77);

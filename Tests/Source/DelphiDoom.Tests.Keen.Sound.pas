@@ -228,7 +228,10 @@ end;
 
 procedure TTestKeenSound.DovrebbeRifiutareUnChunkTroppoCorto;
 begin
-  Assert.WillRaise(procedure begin TKeenPcSoundReader.Parse(TBytes.Create(1, 2, 3)); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenPcSoundReader.Parse(TBytes.Create(1, 2, 3));
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenSound.DovrebbeDareIlSilenzioPerIByteCheMancano;
@@ -309,7 +312,10 @@ begin
   LFinished := 0;
   LSpeaker := TKeenPcSpeaker.Create(FSpeaker);
   try
-    LSpeaker.OnFinished := procedure begin Inc(LFinished); end;
+    LSpeaker.OnFinished := procedure
+      begin
+        Inc(LFinished);
+      end;
     LSpeaker.Play(TKeenPcSoundReader.Parse(Chunk(2, 1, [7, 8])));
     Assert.IsTrue(LSpeaker.Playing);
     LSpeaker.Service;
@@ -347,7 +353,10 @@ begin
   LFinished := False;
   LSpeaker := TKeenPcSpeaker.Create(FSpeaker);
   try
-    LSpeaker.OnFinished := procedure begin LFinished := True; end;
+    LSpeaker.OnFinished := procedure
+      begin
+        LFinished := True;
+      end;
     LSpeaker.Play(TKeenPcSoundReader.Parse(Chunk(5, 1, [7, 7, 7, 7, 7])));
     LSpeaker.Service;
     LSpeaker.Stop;
@@ -463,9 +472,18 @@ var
   LManager: IKeenSoundManager;
 begin
   LManager := Manager([Chunk(1, 1, [1])]);
-  Assert.WillRaise(procedure begin LManager.PlaySound(5); end, EKeenException);
-  Assert.WillRaise(procedure begin LManager.PlaySound(-1); end, EKeenException);
-  Assert.WillRaise(procedure begin LManager.PlaySound(KEEN_NUMSOUNDS); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LManager.PlaySound(5);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LManager.PlaySound(-1);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LManager.PlaySound(KEEN_NUMSOUNDS);
+    end, EKeenException);
 end;
 
 procedure TTestKeenSound.DovrebbeTacereConLaModalitaSpenta;
@@ -487,8 +505,14 @@ end;
 
 procedure TTestKeenSound.DovrebbeRifiutareIParametriNulli;
 begin
-  Assert.WillRaise(procedure begin TKeenPcSpeaker.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenSoundManager.Create(nil, FSpeaker); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenPcSpeaker.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenSoundManager.Create(nil, FSpeaker);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenSound.DovrebbeSuonareOgniSuonoDelloShareware;

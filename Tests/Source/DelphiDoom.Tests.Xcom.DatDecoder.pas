@@ -77,8 +77,14 @@ end;
 
 procedure TTestXcomDatDecoder.DovrebbeRifiutareUnaDimensioneNonValida;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(nil, 0, 2); end, EXcomException);
-  Assert.WillRaise(procedure begin FDecoder.Decode(nil, 2, -1); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(nil, 0, 2);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(nil, 2, -1);
+    end, EXcomException);
 end;
 
 initialization

@@ -112,13 +112,34 @@ var
   LHolder: IBotAasWorld;
 begin
   LHolder := TBotAasWorld.Create(nil, nil, nil);
-  Assert.WillRaise(procedure begin LHolder.Areas; end, EBotAiException);
-  Assert.WillRaise(procedure begin LHolder.Sampler; end, EBotAiException);
-  Assert.WillRaise(procedure begin LHolder.Tracer; end, EBotAiException);
-  Assert.WillRaise(procedure begin LHolder.Router; end, EBotAiException);
-  Assert.WillRaise(procedure begin LHolder.Movement; end, EBotAiException);
-  Assert.WillRaise(procedure begin LHolder.BestReachable; end, EBotAiException);
-  Assert.WillRaise(procedure begin LHolder.BspEntities; end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.Areas;
+    end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.Sampler;
+    end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.Tracer;
+    end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.Router;
+    end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.Movement;
+    end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.BestReachable;
+    end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.BspEntities;
+    end, EBotAiException);
 end;
 
 procedure TTestBotWorldUnits.DovrebbeTornareSenzaMappaDopoClearMap;
@@ -131,7 +152,10 @@ begin
   LWorld.SetMap(nil, nil, nil, nil, nil, nil, nil);
   LWorld.ClearMap;
   Assert.IsFalse(LHolder.Loaded);
-  Assert.WillRaise(procedure begin LHolder.Areas; end, EBotAiException);
+  Assert.WillRaise(procedure
+    begin
+      LHolder.Areas;
+    end, EBotAiException);
 end;
 
 procedure TTestBotWorldUnits.DovrebbeRicordareIlTempo;

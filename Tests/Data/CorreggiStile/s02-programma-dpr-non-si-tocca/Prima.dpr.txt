@@ -1,0 +1,4 @@
+program Esempio;
+begin
+  Run;
+end.

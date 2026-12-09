@@ -176,17 +176,17 @@ var
   LFingerprint: TFingerprint;
   LExact: TArray<Double>;
   LIndex: Integer;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LNative: TArray<Double>;
   LAngles: IRendererFake3DAngles;
   LDifferent: Integer;
-  {$IFEND}
+{$IFEND}
 begin
   LExact := TRendererFake3DAnglesExact.Cosines(MIN_LOOK, MAX_LOOK);
   Assert.AreEqual<Integer>(MAX_LOOK - MIN_LOOK + 1, Length(LExact));
   LFingerprint := TFingerprint.Create;
   try
-    {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
     LAngles := TRendererFake3DAngles.Create;
     LNative := LAngles.Cosines(MIN_LOOK, MAX_LOOK);
     LDifferent := 0;
@@ -198,7 +198,7 @@ begin
     end;
     // fcos is not correctly rounded: the last bit of a Double may differ, rarely
     Assert.IsTrue(LDifferent <= 10, Format('%d Doubles differ from the FPU', [LDifferent]));
-    {$IFEND}
+{$IFEND}
     for LIndex := 0 to High(LExact) do
       LFingerprint.AddDouble(LExact[LIndex]);
     Assert.AreEqual('45195B3E18602277/3201', LFingerprint.ToHex);
@@ -212,9 +212,9 @@ var
   LFingerprint: TFingerprint;
   LDirection, LHeight, LIndex: Integer;
   LRows: TArray<Integer>;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LLegacy: TArray<Integer>;
-  {$IFEND}
+{$IFEND}
 begin
   LFingerprint := TFingerprint.Create;
   try
@@ -223,11 +223,11 @@ begin
       begin
         SetLength(LRows, LHeight);
         TRendererFake3DTables.RowLookup(LDirection, CosineOf(LDirection), LHeight, @LRows[0]);
-        {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
         LegacyRows(LDirection, CosineOf(LDirection), LHeight, LLegacy);
         for LIndex := 0 to LHeight - 1 do
           Assert.AreEqual(LLegacy[LIndex], LRows[LIndex], Format('look %d height %d row %d', [LDirection, LHeight, LIndex]));
-        {$IFEND}
+{$IFEND}
         for LIndex := 0 to LHeight - 1 do
           LFingerprint.AddInteger(LRows[LIndex]);
       end;
@@ -245,10 +245,10 @@ var
   LViewHeightDiff, LViewHeightRest: Integer;
   LAspect: Double;
   LLeftTop, LRightTop, LLeftBottom, LRightBottom: Integer;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LLeftL, LRightL, LStepL: TArray<Integer>;
   LLeftTopL, LRightTopL, LLeftBottomL, LRightBottomL: Integer;
-  {$IFEND}
+{$IFEND}
 begin
   LFingerprint := TFingerprint.Create;
   try
@@ -267,7 +267,7 @@ begin
           SetLength(LStep, LHeight);
           TRendererFake3DTables.RowEdges(LDirection, MAX_LOOK, LAspect, LWidth, LHeight, LViewHeightDiff,
             LViewHeightRest, LLeftTop, LRightTop, LLeftBottom, LRightBottom, @LLeft[0], @LRight[0], @LStep[0]);
-          {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
           SetLength(LLeftL, LHeight);
           SetLength(LRightL, LHeight);
           SetLength(LStepL, LHeight);
@@ -277,7 +277,7 @@ begin
           Assert.AreEqual(LRightTopL, LRightTop);
           Assert.AreEqual(LLeftBottomL, LLeftBottom);
           Assert.AreEqual(LRightBottomL, LRightBottom);
-          {$IFEND}
+{$IFEND}
           LFingerprint.AddInteger(LLeftTop);
           LFingerprint.AddInteger(LRightBottom);
           for LIndex := 0 to LHeight - 1 do
@@ -285,11 +285,11 @@ begin
             if ((LDirection >= 0) and (LIndex <= LViewHeightDiff)) or
               ((LDirection < 0) and (LIndex >= LViewHeightRest) and (LIndex < LViewHeightRest + LViewHeightDiff)) then
             begin
-              {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
               Assert.AreEqual(LLeftL[LIndex], LLeft[LIndex], Format('left %d %d %d %d', [LDirection, LHeight, LWidth, LIndex]));
               Assert.AreEqual(LRightL[LIndex], LRight[LIndex], Format('right %d %d %d %d', [LDirection, LHeight, LWidth, LIndex]));
               Assert.AreEqual(LStepL[LIndex], LStep[LIndex], Format('step %d %d %d %d', [LDirection, LHeight, LWidth, LIndex]));
-              {$IFEND}
+{$IFEND}
               LFingerprint.AddInteger(LLeft[LIndex]);
               LFingerprint.AddInteger(LRight[LIndex]);
               LFingerprint.AddInteger(LStep[LIndex]);

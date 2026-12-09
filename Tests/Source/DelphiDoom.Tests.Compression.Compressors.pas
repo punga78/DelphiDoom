@@ -179,13 +179,34 @@ var
   LCreators: TArray<TFunc<ICompressor>>;
 begin
   LCreators := [
-    function: ICompressor begin Result := TCompressorFactory.CreateNoCompression; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateBitStream; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateRunLength; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateRunLengthZeroBased; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateHuffman; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateArithmetic; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateLzss; end];
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateNoCompression;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateBitStream;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateRunLength;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateRunLengthZeroBased;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateHuffman;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateArithmetic;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateLzss;
+    end];
   LBuffer := 0;
   for LIndex := 0 to High(LCreators) do
   begin
@@ -319,15 +340,42 @@ begin
   for LIndex := 1000 to 2999 do
     LData[LIndex] := Byte(LIndex div 50);
   LCreators := [
-    function: ICompressor begin Result := TCompressorFactory.CreateNoCompression; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateBitStream; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateRunLength; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateRunLengthZeroBased; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateHuffman; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateArithmetic; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateLzss; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateLzssWordAligned; end,
-    function: ICompressor begin Result := TCompressorFactory.CreateLzw; end];
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateNoCompression;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateBitStream;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateRunLength;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateRunLengthZeroBased;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateHuffman;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateArithmetic;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateLzss;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateLzssWordAligned;
+    end,
+    function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateLzw;
+    end];
   for LIndex := 0 to High(LCreators) do
     CheckRoundTrip(LCreators[LIndex], LData, 8);
 end;
@@ -337,10 +385,22 @@ var
   LData: TBytes;
 begin
   LData := TBytes.Create(77);
-  CheckRoundTrip(function: ICompressor begin Result := TCompressorFactory.CreateHuffman; end, LData, 8);
-  CheckRoundTrip(function: ICompressor begin Result := TCompressorFactory.CreateLzw; end, LData, 8);
-  CheckRoundTrip(function: ICompressor begin Result := TCompressorFactory.CreateLzss; end, LData, 8);
-  CheckRoundTrip(function: ICompressor begin Result := TCompressorFactory.CreateArithmetic; end, LData, 8);
+  CheckRoundTrip(function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateHuffman;
+    end, LData, 8);
+  CheckRoundTrip(function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateLzw;
+    end, LData, 8);
+  CheckRoundTrip(function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateLzss;
+    end, LData, 8);
+  CheckRoundTrip(function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateArithmetic;
+    end, LData, 8);
 end;
 
 procedure TTestCompressors.DovrebbeFareAndataERitornoDiTuttiIValoriDiByte;
@@ -352,7 +412,10 @@ begin
   SetLength(LData, 256 * 4);
   for LIndex := 0 to High(LData) do
     LData[LIndex] := Byte((LIndex * 7) and 255);
-  CheckRoundTrip(function: ICompressor begin Result := TCompressorFactory.CreateHuffman; end, LData, 8);
+  CheckRoundTrip(function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateHuffman;
+    end, LData, 8);
 end;
 
 procedure TTestCompressors.DovrebbeSvuotareIlDizionarioDiLzwDopoQuattromilaVoci;
@@ -360,7 +423,10 @@ var
   LData: TBytes;
 begin
   LData := RandomBytes(30000, 5);
-  CheckRoundTrip(function: ICompressor begin Result := TCompressorFactory.CreateLzw; end, LData, 8);
+  CheckRoundTrip(function: ICompressor
+    begin
+      Result := TCompressorFactory.CreateLzw;
+    end, LData, 8);
 end;
 
 procedure TTestCompressors.DovrebbeComprimereMoltoUnaSequenzaDiZeri;

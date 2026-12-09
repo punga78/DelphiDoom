@@ -217,7 +217,10 @@ end;
 
 procedure TTestXcomMapData.DovrebbeSollevareErroreSeMancaIlFileMcd;
 begin
-  Assert.WillRaise(procedure begin FLoader.LoadData(FSet, nil); end, EXcomModException);
+  Assert.WillRaise(procedure
+    begin
+      FLoader.LoadData(FSet, nil);
+    end, EXcomModException);
 end;
 
 procedure TTestXcomMapData.DovrebbeCaricareUnaSolaVolta;
@@ -251,7 +254,10 @@ end;
 procedure TTestXcomMapData.DovrebbeSollevareErroreSeUnaParteNonHaCorazza;
 begin
   AddMcd([Part(0, 0, 0)]);
-  Assert.WillRaise(procedure begin FLoader.LoadData(FSet, nil); end, EXcomModException);
+  Assert.WillRaise(procedure
+    begin
+      FLoader.LoadData(FSet, nil);
+    end, EXcomModException);
 end;
 
 procedure TTestXcomMapData.DovrebbeSollevareErroreSeLOggettoNonEsiste;
@@ -326,7 +332,10 @@ begin
   AddMcd([Part(0, 0, 1)]);
   LPatch := Patch('data: [{MCDIndex: 4, armor: 5}]');
   try
-    Assert.WillRaise(procedure begin FLoader.LoadData(FSet, LPatch); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        FLoader.LoadData(FSet, LPatch);
+      end, EXcomModException);
   finally
     LPatch.Free;
   end;
@@ -339,7 +348,10 @@ begin
   AddMcd([Part(0, 0, 1)]);
   LPatch := Patch('data: [{MCDIndex: 0, LOFTS: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}]');
   try
-    Assert.WillRaise(procedure begin FLoader.LoadData(FSet, LPatch); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        FLoader.LoadData(FSet, LPatch);
+      end, EXcomModException);
   finally
     LPatch.Free;
   end;
@@ -435,9 +447,18 @@ var
 begin
   LData := TXcomMapData.Create;
   try
-    Assert.WillRaise(procedure begin LData.GetLoftId(12); end, EXcomModException);
-    Assert.WillRaise(procedure begin LData.SetSprite(8, 1); end, EXcomModException);
-    Assert.WillRaise(procedure begin LData.BlockValue(-1); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LData.GetLoftId(12);
+      end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LData.SetSprite(8, 1);
+      end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LData.BlockValue(-1);
+      end, EXcomModException);
   finally
     LData.Free;
   end;

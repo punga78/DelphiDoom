@@ -753,7 +753,9 @@ end;
 procedure TTestXcomTextButton.PremutoInvertePrimaDelleSfumature;
 begin
   // a button that handles no click does not draw itself again when pressed
-  FButton.OnMouseClick(procedure(A: TXcomAction) begin end);
+  FButton.OnMouseClick(procedure(A: TXcomAction)
+    begin
+    end);
   FButton.Draw;
   Assert.AreEqual(21, Integer(FButton.GetPixel(0, 0)));
   Press(15, 15);
@@ -816,7 +818,9 @@ end;
 
 procedure TTestXcomTextButton.ComeComboBoxRispondeAlSoloSinistro;
 begin
-  FButton.SetComboToggle(procedure begin end);
+  FButton.SetComboToggle(procedure
+    begin
+    end);
   Assert.IsTrue(FButton.IsButtonHandled(XCOM_BUTTON_LEFT));
   Assert.IsFalse(FButton.IsButtonHandled(XCOM_BUTTON_RIGHT));
   FButton.SetComboToggle(nil);
@@ -828,7 +832,10 @@ var
   LToggled: Integer;
 begin
   LToggled := 0;
-  FButton.SetComboToggle(procedure begin Inc(LToggled); end);
+  FButton.SetComboToggle(procedure
+    begin
+      Inc(LToggled);
+    end);
   Press(15, 15);
   Assert.AreEqual(1, LToggled);
 end;
@@ -851,7 +858,10 @@ var
   LAction: TXcomAction;
 begin
   LClicks := 0;
-  FButton.OnMouseClick(procedure(A: TXcomAction) begin Inc(LClicks); end);
+  FButton.OnMouseClick(procedure(A: TXcomAction)
+    begin
+      Inc(LClicks);
+    end);
   Press(15, 15);
   LEvent := TXcomInputEvent.Make(ekMouseUp);
   LEvent.X := 15;

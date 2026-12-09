@@ -83,9 +83,18 @@ procedure TTestWadName.TestToRecordRefusesBadNames;
 var
   LRecord: TWadDirectoryRecord;
 begin
-  Assert.WillRaise(procedure begin TWadLumpName.ToRecord('', LRecord); end, EWadException);
-  Assert.WillRaise(procedure begin TWadLumpName.ToRecord('NINECHARS', LRecord); end, EWadException);
-  Assert.WillRaise(procedure begin TWadLumpName.ToRecord('A'#0'B', LRecord); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadLumpName.ToRecord('', LRecord);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadLumpName.ToRecord('NINECHARS', LRecord);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      TWadLumpName.ToRecord('A'#0'B', LRecord);
+    end, EWadException);
 end;
 
 procedure TTestWadName.TestIsValid;

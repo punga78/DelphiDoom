@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Greed.LegacyPcmMixer                                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 { LEGACY COPY (parity tests of issue 228): DelphiDoom.Greed.PcmMixer as it was before it moved to Framework\AudioMix, commit b6fedafb. Do not tidy. }
 unit DelphiDoom.Tests.Greed.LegacyPcmMixer;
 

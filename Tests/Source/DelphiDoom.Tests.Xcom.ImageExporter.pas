@@ -156,7 +156,10 @@ begin
   LStore.Accept := False;
   LExporter := TXcomImageExporter.Create(TFakeEncoder.Create, LStoreIntf);
   try
-    Assert.WillRaise(procedure begin LExporter.Save(TXcomImage.Create(1, 1), 'out.png', False); end, EXcomException);
+    Assert.WillRaise(procedure
+      begin
+        LExporter.Save(TXcomImage.Create(1, 1), 'out.png', False);
+      end, EXcomException);
   finally
     LExporter.Free;
   end;
@@ -164,8 +167,14 @@ end;
 
 procedure TTestXcomImageExporter.DovrebbeVolereLeSueParti;
 begin
-  Assert.WillRaise(procedure begin TXcomImageExporter.Create(nil, TFakeFileStore.Create); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TXcomImageExporter.Create(TFakeEncoder.Create, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomImageExporter.Create(nil, TFakeFileStore.Create);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomImageExporter.Create(TFakeEncoder.Create, nil);
+    end, EArgumentNilException);
 end;
 
 initialization

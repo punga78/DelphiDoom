@@ -314,7 +314,10 @@ begin
   LNewRandomRef := LNewRandom;
   LOldRandom := TFakeParamRandom.Create(ASeed);
   LOldRandomRef := LOldRandom;
-  Legacy_NRandomSource := function: Integer begin Result := LOldRandom.Next; end;
+  Legacy_NRandomSource := function: Integer
+    begin
+      Result := LOldRandom.Next;
+    end;
   LText := '[' + ADeclaration + ']';
 
   LOld := TLegacyParamList.Create(ADeclaration, LOldRef);

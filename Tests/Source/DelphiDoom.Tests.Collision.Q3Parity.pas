@@ -514,11 +514,11 @@ begin
   LGolden := TStringList.Create;
   LStarts := TList<Integer>.Create;
   try
-    {$IFDEF CPUX64}
+{$IFDEF CPUX64}
     FTolerance := 0;
-    {$ELSE}
+{$ELSE}
     FTolerance := 4;
-    {$ENDIF}
+{$ENDIF}
     FMismatchCount := 0;
     LGolden.LoadFromFile(DataPath('q3cm.golden.txt'));
     for LIndex := 0 to LGolden.Count - 1 do

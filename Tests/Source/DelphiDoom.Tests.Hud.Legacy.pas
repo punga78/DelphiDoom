@@ -344,21 +344,36 @@ begin
     else if c = ' ' then
     begin
       x := x + 4;
-      if x >= {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG){$ELSE}320{$ENDIF} then
+      if x >=
+{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
+{$ELSE}320
+{$ENDIF} then
         break;
     end
-    else if (Ord(c) >= l.sc) and (c {$IFDEF STRIFE}<{$ELSE}<={$ENDIF} '_') then
+    else if (Ord(c) >= l.sc) and (c
+{$IFDEF STRIFE}<
+{$ELSE}<=
+{$ENDIF} '_') then
     begin
       w := l.font[Ord(c) - l.sc].width;
-      if x + w > {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG){$ELSE}320{$ENDIF} then
+      if x + w >
+{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
+{$ELSE}320
+{$ENDIF} then
         break;
-      V_DrawPatch(x, y, SCN_FG, l.font[Ord(c) - l.sc], {$IFDEF OPENGL}false{$ELSE}true{$ENDIF});
+      V_DrawPatch(x, y, SCN_FG, l.font[Ord(c) - l.sc],
+{$IFDEF OPENGL}false
+{$ELSE}true
+{$ENDIF});
       x := x + w;
     end;
   end;
 
   // draw the cursor if requested
-  if drawcursor and (x + l.font[Ord('_') - l.sc].width <= {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG){$ELSE}320{$ENDIF}) then
+  if drawcursor and (x + l.font[Ord('_') - l.sc].width <=
+{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
+{$ELSE}320
+{$ENDIF}) then
     V_DrawPatch(x, l.y, SCN_FG, l.font[Ord('_') - l.sc], true);
 end;
 procedure HUlib_drawYellowText(x, y: integer; txt: string; const scn: integer);

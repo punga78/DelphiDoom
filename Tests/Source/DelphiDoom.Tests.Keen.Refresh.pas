@@ -438,11 +438,26 @@ begin
   for LDirection := 0 to 3 do
   begin
     case LDirection of
-      0: begin LDeltaX := 16; LDeltaY := 0; end;
-      1: begin LDeltaX := 0; LDeltaY := 16; end;
-      2: begin LDeltaX := -16; LDeltaY := 0; end;
+      0:
+        begin
+          LDeltaX := 16;
+          LDeltaY := 0;
+        end;
+      1:
+        begin
+          LDeltaX := 0;
+          LDeltaY := 16;
+        end;
+      2:
+        begin
+          LDeltaX := -16;
+          LDeltaY := 0;
+        end;
     else
-      begin LDeltaX := 0; LDeltaY := -16; end;
+      begin
+        LDeltaX := 0;
+        LDeltaY := -16;
+      end;
     end;
     for LStep := 1 to 80 do
     begin

@@ -92,8 +92,14 @@ end;
 
 procedure TTestXcomSpriteSheet.DovrebbeRifiutareUnInsiemeVuotoONessunaColonna;
 begin
-  Assert.WillRaise(procedure begin TXcomSpriteSheet.Compose(nil, 2); end, EXcomException);
-  Assert.WillRaise(procedure begin TXcomSpriteSheet.Compose([TXcomImage.Create(1, 1)], 0); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomSpriteSheet.Compose(nil, 2);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomSpriteSheet.Compose([TXcomImage.Create(1, 1)], 0);
+    end, EXcomException);
 end;
 
 initialization

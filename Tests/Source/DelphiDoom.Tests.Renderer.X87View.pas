@@ -107,9 +107,9 @@ var
   LFingerprint: TFingerprint;
   LIndex: Integer;
   LDeltaX, LDeltaY, LResult, LShift: Integer;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   A, B: Single;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 77;
   LFingerprint := TFingerprint.Create;
@@ -122,11 +122,11 @@ begin
       LShift := Integer(LRandom.Next and 15);
       LDeltaY := Integer(LRandom.Next) div (1 shl LShift);
       LResult := TRendererX87.WallOffset(LDeltaX, LDeltaY);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       A := LDeltaX / FRACUNIT;
       B := LDeltaY / FRACUNIT;
       Assert.AreEqual(Integer(Round(Sqrt(A * A + B * B) * FRACUNIT)), LResult, Format('%d %d', [LDeltaX, LDeltaY]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInteger(LResult);
     end;
     Assert.AreEqual('0DF9353734A62AB8/200000', LFingerprint.ToHex);
@@ -145,9 +145,9 @@ var
   LDeltaX, LDeltaY, LDeltaZ, LCosine, LSine: Integer;
   LX, LY: Integer;
   LInside, LHandled: Boolean;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LNativeX, LNativeY: Integer;
-  {$IFEND}
+{$IFEND}
 begin
   LRandom.State := 21;
   LFingerprint := TFingerprint.Create;
@@ -164,7 +164,7 @@ begin
       LInside := False;
       LHandled := TRendererX87.ScreenPoint(LDeltaX, LDeltaY, LDeltaZ, LCosine, LSine, 320 * FRACUNIT, 400 * FRACUNIT,
         320, 200, 640, 400, LX, LY, LInside);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       if LHandled then
       begin
         Assert.AreEqual(NativeScreenPoint(LDeltaX, LDeltaY, LDeltaZ, LCosine, LSine, 320 * FRACUNIT,
@@ -172,7 +172,7 @@ begin
         Assert.AreEqual(LNativeX, LX, Format('%d %d %d %d %d', [LDeltaX, LDeltaY, LDeltaZ, LCosine, LSine]));
         Assert.AreEqual(LNativeY, LY, Format('%d %d %d %d %d', [LDeltaX, LDeltaY, LDeltaZ, LCosine, LSine]));
       end;
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddBoolean(LHandled);
       if LHandled then
       begin
@@ -213,9 +213,9 @@ begin
         LAspect := 1.0 + (LRandom.Next / 4294967296.0) * 2.0;
       end;
       LResult := TRendererX87.FieldOfView(LAspect, FINEANGLES);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.AreEqual(Integer(Round(ArcTan(LAspect) * FINEANGLES / D_PI)), LResult, Format('%.17g', [LAspect]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInteger(LResult);
     end;
     Assert.AreEqual('0430A7678239B979/100000', LFingerprint.ToHex);
@@ -248,9 +248,9 @@ begin
         LY := (LIndex div 3 - 1) * LScale;
       end;
       LResult := TRendererX87.VoxelColumnAngle(LY, LX);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.AreEqual(Round(ArcTan2(LY, LX) * (ANG180 / D_PI)), LResult, Format('%d %d', [LY, LX]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInt64(LResult);
     end;
     Assert.AreEqual('20022614DF31F76E/100000', LFingerprint.ToHex);
@@ -281,16 +281,16 @@ begin
       if LSpin = 0 then
         LSpin := 90;
       LResult := TRendererX87.VoxelSpinAngle(LLevelTime, LTicFraction, TICRATE, LSpin, True);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.AreEqual(Round(((LLevelTime + LTicFraction / FRACUNIT) / TICRATE * LSpin) * (ANGLE_MAX / 360)),
         LResult, Format('%d %d %d', [LLevelTime, LTicFraction, LSpin]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInt64(LResult);
       LResult := TRendererX87.VoxelSpinAngle(LLevelTime, LTicFraction, TICRATE, LSpin, False);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       Assert.AreEqual(Round((LLevelTime / TICRATE * LSpin) * (ANGLE_MAX / 360)), LResult,
         Format('%d %d', [LLevelTime, LSpin]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInt64(LResult);
     end;
     Assert.AreEqual('4E189BFFD20E15C8/400000', LFingerprint.ToHex);
@@ -306,9 +306,9 @@ var
   LFingerprint: TFingerprint;
   LTics: Integer;
   LResult: Integer;
-  {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
   LDistance: Single;
-  {$IFEND}
+{$IFEND}
 begin
   LFingerprint := TFingerprint.Create;
   try
@@ -316,10 +316,10 @@ begin
     for LTics := 1 to ZOOM do
     begin
       LResult := TRendererX87.TeleportDistance(LTics, ZOOM);
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LDistance := Sqr(LTics / FRACUNIT) / (ZOOM / FRACUNIT);
       Assert.AreEqual(Integer(Round(LDistance * FRACUNIT)), LResult, Format('%d', [LTics]));
-      {$IFEND}
+{$IFEND}
       LFingerprint.AddInteger(LResult);
     end;
     Assert.AreEqual('808F7209B3E66310/983040', LFingerprint.ToHex);

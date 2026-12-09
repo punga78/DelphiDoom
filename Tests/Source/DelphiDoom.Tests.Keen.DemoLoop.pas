@@ -314,14 +314,20 @@ end;
 procedure TTestKeenDemoLoop.UnaNuovaPartitaDovrebbeAzzerareIlGiocoEGiocarlo;
 begin
   Make('wait 50'#10'press space', kgdEasy, False, 1);
-  Assert.WillRaise(procedure begin FLoop.Run; end, EKeenQuitException);
+  Assert.WillRaise(procedure
+    begin
+      FLoop.Run;
+    end, EKeenQuitException);
   Assert.AreEqual('panel,new,game', Log);
 end;
 
 procedure TTestKeenDemoLoop.UnaPartitaCaricataNonDovrebbeEssereAzzerata;
 begin
   Make('wait 50'#10'press space', kgdContinue, True, 1);
-  Assert.WillRaise(procedure begin FLoop.Run; end, EKeenQuitException);
+  Assert.WillRaise(procedure
+    begin
+      FLoop.Run;
+    end, EKeenQuitException);
   Assert.AreEqual('panel,game', Log);
 end;
 
@@ -330,7 +336,10 @@ begin
   // the fake game does not take the "restart" away as the real one does, so the second round has no title:
   // the loop goes on with the next game until the fake leaves
   Make('wait 50'#10'press space', kgdNormal, False, 2);
-  Assert.WillRaise(procedure begin FLoop.Run; end, EKeenQuitException);
+  Assert.WillRaise(procedure
+    begin
+      FLoop.Run;
+    end, EKeenQuitException);
   Assert.AreEqual('panel,new,game,new,game', Log);
 end;
 
@@ -347,22 +356,40 @@ begin
   LPanel := TFakePanel.Create(FLog, FState, kgdNormal, False);
   LGame := TFakeGame.Create(FLog, 1);
   Assert.WillRaise(
-    procedure begin TKeenDemoLoop.Create(LTitle, nil, FWorld.Input, LScores, LPanel, FState, LGame).Free; end,
+    procedure
+    begin
+      TKeenDemoLoop.Create(LTitle, nil, FWorld.Input, LScores, LPanel, FState, LGame).Free;
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenDemoLoop.Create(LTitle, FWorld.Windows, nil, LScores, LPanel, FState, LGame).Free; end,
+    procedure
+    begin
+      TKeenDemoLoop.Create(LTitle, FWorld.Windows, nil, LScores, LPanel, FState, LGame).Free;
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, nil, LPanel, FState, LGame).Free; end,
+    procedure
+    begin
+      TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, nil, LPanel, FState, LGame).Free;
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, LScores, nil, FState, LGame).Free; end,
+    procedure
+    begin
+      TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, LScores, nil, FState, LGame).Free;
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, LScores, LPanel, nil, LGame).Free; end,
+    procedure
+    begin
+      TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, LScores, LPanel, nil, LGame).Free;
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, LScores, LPanel, FState, nil).Free; end,
+    procedure
+    begin
+      TKeenDemoLoop.Create(LTitle, FWorld.Windows, FWorld.Input, LScores, LPanel, FState, nil).Free;
+    end,
     EArgumentNilException);
 end;
 
@@ -373,9 +400,18 @@ var
   LLate: IKeenActions;
 begin
   LLate := TKeenLateActions.Create;
-  Assert.WillRaise(procedure begin LLate.Think(1, nil); end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.Contact(1, nil, nil); end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.React(1, nil); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.Think(1, nil);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.Contact(1, nil, nil);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.React(1, nil);
+    end, EKeenException);
 end;
 
 procedure TTestKeenLateBinding.LeFunzioniLegateDovrebberoPassareLeChiamate;
@@ -396,7 +432,10 @@ begin
   Assert.AreEqual('T3C4R5', LTarget.Log);
   // the link is weak: it does not keep the functions alive, and it can be taken away
   LLate.Bind(nil);
-  Assert.WillRaise(procedure begin LLateIntf.Think(1, nil); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLateIntf.Think(1, nil);
+    end, EKeenException);
 end;
 
 procedure TTestKeenLateBinding.GliEventiNonLegatiDovrebberoDareEccezione;
@@ -404,15 +443,42 @@ var
   LLate: IKeenGameEvents;
 begin
   LLate := TKeenLateEvents.Create;
-  Assert.WillRaise(procedure begin LLate.KillKeen; end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.PlaySound(1); end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.CheckKeys; end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.IsGameLoaded; end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.BeginPlay; end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.ClearGodMode; end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.IsGodMode; end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.IsJumpCheat; end, EKeenException);
-  Assert.WillRaise(procedure begin LLate.ShowNeedBombs; end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.KillKeen;
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.PlaySound(1);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.CheckKeys;
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.IsGameLoaded;
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.BeginPlay;
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.ClearGodMode;
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.IsGodMode;
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.IsJumpCheat;
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LLate.ShowNeedBombs;
+    end, EKeenException);
 end;
 
 procedure TTestKeenLateBinding.GliEventiLegatiDovrebberoPassareLeChiamate;
@@ -455,7 +521,10 @@ begin
   Assert.IsFalse(LHelp.TryGetText(0, LText), 'GAMETEXT.KDR is not there');
   Assert.IsFalse(LHelp.TryGetText(3, LText));
   Assert.IsFalse(LHelp.TryGetText(-1, LText));
-  Assert.WillRaise(procedure begin TKeenHelpFiles.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenHelpFiles.Create(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenLateBinding.LImmagineDelloSchermoDovrebbeEssereQuellaDellaScheda;
@@ -483,7 +552,10 @@ begin
   finally
     LWorld.Free;
   end;
-  Assert.WillRaise(procedure begin TKeenScreenPicture.Capture(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenScreenPicture.Capture(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenLateBinding.IColoriDelloSchermoDovrebberoSeguireLaDissolvenza;

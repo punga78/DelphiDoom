@@ -439,12 +439,27 @@ begin
 
     LError.Init(NewBuffer(4, 0), 4);
     LError.BeginWriting;
-    Attempt('badbits0', procedure begin LError.WriteBits(1, 0); end);
-    Attempt('badbits33', procedure begin LError.WriteBits(1, 33); end);
-    Attempt('badbits-32', procedure begin LError.WriteBits(1, -32); end);
+    Attempt('badbits0', procedure
+      begin
+        LError.WriteBits(1, 0);
+      end);
+    Attempt('badbits33', procedure
+      begin
+        LError.WriteBits(1, 33);
+      end);
+    Attempt('badbits-32', procedure
+      begin
+        LError.WriteBits(1, -32);
+      end);
     LError.WriteLong(1);
-    Attempt('overflow', procedure begin LError.WriteBits(1, 1); end);
-    Attempt('readbits0', procedure begin LError.ReadBits(0); end);
+    Attempt('overflow', procedure
+      begin
+        LError.WriteBits(1, 1);
+      end);
+    Attempt('readbits0', procedure
+      begin
+        LError.ReadBits(0);
+      end);
 
     LReadOnly.InitReadOnly(TBytes.Create($A5, $5A, $FF), 3);
     LReadOnly.SetSize(3);
@@ -456,7 +471,10 @@ begin
     PutFmt('ro %d %d %d %d', [LRead1, LRead2, LRead3, LRead4]);
     PutFmt('ro.remaining %d', [LReadOnly.GetRemainingReadBits]);
     PutFmt('ro.past %d', [LReadOnly.ReadBits(16)]);
-    Attempt('readonly', procedure begin LReadOnly.WriteBits(1, 1); end);
+    Attempt('readonly', procedure
+      begin
+        LReadOnly.WriteBits(1, 1);
+      end);
   finally
     LReadOnly.Free;
     LError.Free;

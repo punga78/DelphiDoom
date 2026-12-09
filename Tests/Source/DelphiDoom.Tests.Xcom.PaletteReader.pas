@@ -134,12 +134,18 @@ end;
 
 procedure TTestXcomPaletteReader.DovrebbeRifiutareUnOffsetNegativo;
 begin
-  Assert.WillRaise(procedure begin FReader.Read(nil, 2, -1); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Read(nil, 2, -1);
+    end, EXcomException);
 end;
 
 procedure TTestXcomPaletteReader.DovrebbeRifiutareUnNumeroDiColoriNonValido;
 begin
-  Assert.WillRaise(procedure begin FReader.Read(nil, 300, 0); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Read(nil, 300, 0);
+    end, EXcomException);
 end;
 
 procedure TTestXcomPaletteReader.DovrebbeDareLOffsetDiUnaPalette;

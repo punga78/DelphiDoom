@@ -155,8 +155,14 @@ end;
 
 procedure TTestXcomCatArchive.DovrebbeRifiutareUnaVoceCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FArchive.Load(2); end, EXcomException);
-  Assert.WillRaise(procedure begin FArchive.Load(-1); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.Load(2);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.Load(-1);
+    end, EXcomException);
   Assert.WillRaise(
     procedure
     var
@@ -168,7 +174,10 @@ end;
 
 procedure TTestXcomCatArchive.DovrebbeRifiutareUnFileTroppoCorto;
 begin
-  Assert.WillRaise(procedure begin TXcomFactory.CreateCatArchive(TXcomTestBuilders.Bytes([1, 2])); end,
+  Assert.WillRaise(procedure
+    begin
+      TXcomFactory.CreateCatArchive(TXcomTestBuilders.Bytes([1, 2]));
+    end,
     EXcomDataException);
 end;
 
@@ -188,7 +197,10 @@ begin
   LFile := nil;
   TXcomTestBuilders.AddCardinal(LFile, 8);
   TXcomTestBuilders.AddCardinal(LFile, $FFFFFFF0);
-  Assert.WillRaise(procedure begin TXcomFactory.CreateCatArchive(LFile).Load(0); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomFactory.CreateCatArchive(LFile).Load(0);
+    end, EXcomDataException);
 end;
 
 initialization

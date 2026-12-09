@@ -1,0 +1,5 @@
+﻿unit DelphiDoom.Tests.Greed.Mouse;
+
+interface
+implementation
+end.

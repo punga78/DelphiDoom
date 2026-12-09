@@ -104,8 +104,14 @@ end;
 
 procedure TTestKeenFont.DovrebbeRifiutareUnChunkTroppoCorto;
 begin
-  Assert.WillRaise(procedure begin TKeenFont.Create(TBytes.Create(10, 0, 1, 2)).Free; end, EKeenDataException);
-  Assert.WillRaise(procedure begin TKeenFont.Create(nil).Free; end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFont.Create(TBytes.Create(10, 0, 1, 2)).Free;
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFont.Create(nil).Free;
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenFont.DovrebbeRifiutareUnAltezzaImpossibile;
@@ -114,10 +120,16 @@ var
 begin
   LChunk := TUiFakeGraphics.FontChunk;
   LChunk[0] := 33;
-  Assert.WillRaise(procedure begin TKeenFont.Create(LChunk).Free; end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFont.Create(LChunk).Free;
+    end, EKeenDataException);
   LChunk[0] := $FF;
   LChunk[1] := $FF;
-  Assert.WillRaise(procedure begin TKeenFont.Create(LChunk).Free; end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenFont.Create(LChunk).Free;
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenFont.IlFontDelloSharewareDovrebbeAvereLeCifreDiLarghezzaFissa;

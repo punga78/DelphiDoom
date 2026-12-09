@@ -154,7 +154,10 @@ var
 begin
   LBytes := Record62;
   LBytes[44] := 1;
-  Assert.WillRaise(procedure begin FReader.Validate(FReader.Read(LBytes)); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Validate(FReader.Read(LBytes));
+    end, EXcomDataException);
 end;
 
 procedure TTestXcomMcdReader.DovrebbeRifiutareUnaAlternativaCheNonCe;
@@ -163,7 +166,10 @@ var
 begin
   LBytes := Record62;
   LBytes[46] := 5;
-  Assert.WillRaise(procedure begin FReader.Validate(FReader.Read(LBytes)); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Validate(FReader.Read(LBytes));
+    end, EXcomDataException);
 end;
 
 procedure TTestXcomMcdReader.DovrebbeRifiutareUnaCorazzaZero;
@@ -172,7 +178,10 @@ var
 begin
   LBytes := Record62;
   LBytes[42] := 0;
-  Assert.WillRaise(procedure begin FReader.Validate(FReader.Read(LBytes)); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Validate(FReader.Read(LBytes));
+    end, EXcomDataException);
 end;
 
 initialization

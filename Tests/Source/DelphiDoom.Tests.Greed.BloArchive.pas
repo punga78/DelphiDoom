@@ -171,7 +171,10 @@ end;
 
 procedure TTestGreedBloArchive.DovrebbeSollevareSeUnNomeObbligatorioNonCe;
 begin
-  Assert.WillRaise(procedure begin FArchive.RequireIndexOf('nothing'); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.RequireIndexOf('nothing');
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeLeggereIByteDiUnLump;
@@ -241,18 +244,42 @@ end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnLumpCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FArchive.ReadLump(-1); end, EGreedNotFoundException);
-  Assert.WillRaise(procedure begin FArchive.ReadLump(TGreedTestArchive.LUMP_COUNT); end, EGreedNotFoundException);
-  Assert.WillRaise(procedure begin FArchive.GetLumpName(TGreedTestArchive.LUMP_COUNT); end, EGreedNotFoundException);
-  Assert.WillRaise(procedure begin FArchive.GetLumpInfo(-1); end, EGreedNotFoundException);
-  Assert.WillRaise(procedure begin FArchive.GetLumpSize(999); end, EGreedNotFoundException);
-  Assert.WillRaise(procedure begin FArchive.ReadLumpRaw(999); end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.ReadLump(-1);
+    end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.ReadLump(TGreedTestArchive.LUMP_COUNT);
+    end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.GetLumpName(TGreedTestArchive.LUMP_COUNT);
+    end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.GetLumpInfo(-1);
+    end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.GetLumpSize(999);
+    end, EGreedNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      FArchive.ReadLumpRaw(999);
+    end, EGreedNotFoundException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnFileTroppoCorto;
 begin
-  Assert.WillRaise(procedure begin Open(TBytes.Create(1, 0, 0)); end, EGreedDataException);
-  Assert.WillRaise(procedure begin Open(nil); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(TBytes.Create(1, 0, 0));
+    end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(nil);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnaIntestazioneConValoriNegativi;
@@ -262,10 +289,16 @@ begin
   LBytes := TGreedTestArchive.Bytes;
   LBytes[1] := $FF; // 18 lumps -> -...: the count becomes negative
   LBytes[0] := $FF;
-  Assert.WillRaise(procedure begin Open(LBytes); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(LBytes);
+    end, EGreedDataException);
   LBytes := TGreedTestArchive.Bytes;
   LBytes[5] := $FF; // offset of the table negative
-  Assert.WillRaise(procedure begin Open(LBytes); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(LBytes);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnaTabellaChePassaLaFineDelFile;
@@ -274,7 +307,10 @@ var
 begin
   LBytes := TGreedTestArchive.Bytes;
   SetLength(LBytes, Length(LBytes) - 1);
-  Assert.WillRaise(procedure begin Open(LBytes); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(LBytes);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnaTabellaPiuPiccolaDeiLump;
@@ -287,7 +323,10 @@ begin
   LBytes[7] := 0;
   LBytes[8] := 0;
   LBytes[9] := 0;
-  Assert.WillRaise(procedure begin Open(LBytes); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(LBytes);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnNomeFuoriDallaTabella;
@@ -299,11 +338,17 @@ begin
   LTable := PInteger(@LBytes[2])^;
   // the name offset of the first lump points past the end of the table
   TGreedLumps.PutWord(LBytes, LTable + 8, 30000);
-  Assert.WillRaise(procedure begin Open(LBytes); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(LBytes);
+    end, EGreedDataException);
   LBytes := TGreedTestArchive.Bytes;
   LTable := PInteger(@LBytes[2])^;
   TGreedLumps.PutWord(LBytes, LTable + 8, $FFFF); // -1
-  Assert.WillRaise(procedure begin Open(LBytes); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(LBytes);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnNomeSenzaTerminatore;
@@ -313,7 +358,10 @@ begin
   LBytes := TGreedTestArchive.Bytes;
   // the last byte of the file is the zero that ends the last name
   LBytes[High(LBytes)] := Ord('x');
-  Assert.WillRaise(procedure begin Open(LBytes); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      Open(LBytes);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRifiutareUnLumpChePassaLaFineDelFile;
@@ -326,26 +374,41 @@ begin
   LTable := PInteger(@LBytes[2])^;
   PInteger(@LBytes[LTable + 4])^ := 100000; // size of the palette
   LArchive := Open(LBytes);
-  Assert.WillRaise(procedure begin LArchive.ReadLump(0); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      LArchive.ReadLump(0);
+    end, EGreedDataException);
   PInteger(@LBytes[LTable + 4])^ := 10;
   PInteger(@LBytes[LTable])^ := -5; // position
   LArchive := Open(LBytes);
-  Assert.WillRaise(procedure begin LArchive.ReadLumpRaw(0); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      LArchive.ReadLumpRaw(0);
+    end, EGreedDataException);
   PInteger(@LBytes[LTable + 4])^ := -1; // 4 billion bytes
   PInteger(@LBytes[LTable])^ := 10;
   LArchive := Open(LBytes);
-  Assert.WillRaise(procedure begin LArchive.ReadLump(0); end, EGreedDataException);
+  Assert.WillRaise(procedure
+    begin
+      LArchive.ReadLump(0);
+    end, EGreedDataException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeVolereUnFlusso;
 begin
-  Assert.WillRaise(procedure begin TGreedFactory.OpenArchive(nil, True, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGreedFactory.OpenArchive(nil, True, nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestGreedBloArchive.DovrebbeRilasciareIlFlussoSeUnaIntestazioneNonVa;
 begin
   // the stream is owned: the leak check of the runner would show it if the archive kept it
-  Assert.WillRaise(procedure begin TGreedFactory.OpenArchive(TBytesStream.Create(TBytes.Create(1)), True, nil); end,
+  Assert.WillRaise(procedure
+    begin
+      TGreedFactory.OpenArchive(TBytesStream.Create(TBytes.Create(1)), True, nil);
+    end,
     EGreedDataException);
 end;
 

@@ -326,12 +326,21 @@ var
 begin
   LEnvironment := TFakeProgramEnvironment.Create;
   LSave := TFakeSaveFileNames.Create;
-  Assert.WillRaise(procedure begin TCommandLineFactory.CreateStartup(nil, LSave, LEnvironment, APP, DEFAULT_FILE); end,
+  Assert.WillRaise(procedure
+    begin
+      TCommandLineFactory.CreateStartup(nil, LSave, LEnvironment, APP, DEFAULT_FILE);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, nil,
-    LEnvironment, APP, DEFAULT_FILE); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, LSave,
-    nil, APP, DEFAULT_FILE); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, nil,
+        LEnvironment, APP, DEFAULT_FILE);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TCommandLineFactory.CreateStartup(TCommandLineFactory.CreateBuilder, LSave,
+        nil, APP, DEFAULT_FILE);
+    end, EArgumentNilException);
 end;
 
 procedure TTestCommandLineStartup.DovrebbeDareComeIlVecchioCodiceSuScenariCasuali;

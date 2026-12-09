@@ -410,7 +410,10 @@ var
   LFigure: IDeclArticulatedFigure;
 begin
   LFigure := Make('{ }');
-  Assert.WillRaise(procedure begin LFigure.Finish(nil); end, EDeclArticulatedFigureException);
+  Assert.WillRaise(procedure
+    begin
+      LFigure.Finish(nil);
+    end, EDeclArticulatedFigureException);
 end;
 
 procedure TTestDeclArticulatedFigure.DovrebbeRiscrivereIlTestoComeLEditor;
@@ -546,14 +549,32 @@ var
   LFigure: IDeclArticulatedFigure;
 begin
   LFigure := Make(TWO_BODIES);
-  Assert.WillRaise(procedure var LIgnored: TAfBody; begin LIgnored := LFigure.GetBody(2); end,
+  Assert.WillRaise(procedure
+    var LIgnored: TAfBody;
+    begin
+      LIgnored := LFigure.GetBody(2);
+    end,
     EDeclArticulatedFigureException);
-  Assert.WillRaise(procedure var LIgnored: TAfBody; begin LIgnored := LFigure.GetBody(-1); end,
+  Assert.WillRaise(procedure
+    var LIgnored: TAfBody;
+    begin
+      LIgnored := LFigure.GetBody(-1);
+    end,
     EDeclArticulatedFigureException);
-  Assert.WillRaise(procedure var LIgnored: TAfConstraint; begin LIgnored := LFigure.GetConstraint(1); end,
+  Assert.WillRaise(procedure
+    var LIgnored: TAfConstraint;
+    begin
+      LIgnored := LFigure.GetConstraint(1);
+    end,
     EDeclArticulatedFigureException);
-  Assert.WillRaise(procedure begin LFigure.SetBody(5, LFigure.GetBody(0)); end, EDeclArticulatedFigureException);
-  Assert.WillRaise(procedure begin LFigure.SetConstraint(-1, LFigure.GetConstraint(0)); end,
+  Assert.WillRaise(procedure
+    begin
+      LFigure.SetBody(5, LFigure.GetBody(0));
+    end, EDeclArticulatedFigureException);
+  Assert.WillRaise(procedure
+    begin
+      LFigure.SetConstraint(-1, LFigure.GetConstraint(0));
+    end,
     EDeclArticulatedFigureException);
 end;
 
@@ -568,7 +589,10 @@ begin
   LSource := TIdLexer.Create;
   try
     LSource.LoadMemory('"x" { }', 7, 'test');
-    Assert.WillRaise(procedure begin TAfConstraintParser.Parse(LSource, LConstraint, actInvalid); end,
+    Assert.WillRaise(procedure
+      begin
+        TAfConstraintParser.Parse(LSource, LConstraint, actInvalid);
+      end,
       EDeclArticulatedFigureException);
   finally
     LSource.Free;

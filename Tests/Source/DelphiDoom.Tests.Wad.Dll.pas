@@ -186,7 +186,10 @@ begin
   Assert.AreEqual(15, LSource.Entries[1].Offset);
   Assert.AreEqual('0123456789', TEncoding.ANSI.GetString(LSource.ReadEntry(1)));
   Assert.AreEqual<Integer>(0, Length(LSource.ReadEntry(2)));
-  Assert.WillRaise(procedure begin LSource.Entries[3]; end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LSource.Entries[3];
+    end, EWadException);
 end;
 
 procedure TTestWadDll.TestSourceKindAndName;
@@ -231,7 +234,10 @@ var
 begin
   Assert.AreEqual(WADDLL_ERR_NOT_FOUND, FDll.OpenPath(PAnsiChar('C:\no\such\file.wad'), LSource));
   Assert.IsNull(LSource);
-  Assert.WillRaise(procedure begin FClient.OpenPath('C:\no\such\file.wad'); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      FClient.OpenPath('C:\no\such\file.wad');
+    end, EWadException);
 end;
 
 procedure TTestWadDll.TestNotAWadGivesTheMessageOfTheLibrary;
@@ -263,8 +269,14 @@ begin
   Assert.AreEqual(0, LFinder.CheckFirstNumForName('PLAYPAL'));
   Assert.AreEqual(-1, LFinder.CheckNumForName('NOPE'));
   Assert.AreEqual(2, LFinder.GetNumForName('PLAYPAL'));
-  Assert.WillRaise(procedure begin LFinder.GetNumForName('NOPE'); end, EWadException);
-  Assert.WillRaise(procedure begin LFinder.GetFirstNumForName('NOPE'); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LFinder.GetNumForName('NOPE');
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LFinder.GetFirstNumForName('NOPE');
+    end, EWadException);
 end;
 
 procedure TTestWadDll.TestDirectoryFlagsAndRanges;
@@ -300,7 +312,10 @@ begin
   LReader.ReadLumpInto(1, @LBuffer);
   Assert.AreEqual(Ord('.'), Integer(Ord(LBuffer[0])), 'an empty lump writes nothing');
   Assert.AreEqual('TEXT', LDirectory.LumpName(0));
-  Assert.WillRaise(procedure begin LDirectory.LumpName(2); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LDirectory.LumpName(2);
+    end, EWadException);
 end;
 
 procedure TTestWadDll.TestDirectoryTruncateAndReplace;
@@ -314,12 +329,18 @@ begin
   LDirectory.AddSource(OpenSource(['C'], ['c1']));
   LDirectory.ReplaceSource(0, OpenSource(['A', 'B'], ['a2', 'bbbb']));
   Assert.AreEqual(4, LDirectory.LumpSize(1));
-  Assert.WillRaise(procedure begin LDirectory.ReplaceSource(0, OpenSource(['A'], ['x'])); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LDirectory.ReplaceSource(0, OpenSource(['A'], ['x']));
+    end, EWadException);
   LDirectory.Truncate(1);
   Assert.AreEqual(2, LDirectory.Count);
   Assert.AreEqual(1, LDirectory.SourceCount);
   Assert.AreEqual(-1, LFinder.CheckNumForName('C'));
-  Assert.WillRaise(procedure begin LDirectory.Truncate(5); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LDirectory.Truncate(5);
+    end, EWadException);
 end;
 
 procedure TTestWadDll.TestDirectoryKnowsItsSources;
@@ -331,7 +352,10 @@ begin
   LDirectory.AddSource(OpenSource(['B', 'C'], ['b', 'c']));
   Assert.AreEqual(1, LDirectory.LumpSourceIndex(2));
   Assert.AreEqual(2, LDirectory.Sources[1].Count);
-  Assert.WillRaise(procedure begin LDirectory.Sources[2]; end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LDirectory.Sources[2];
+    end, EWadException);
 end;
 
 procedure TTestWadDll.TestForeignSourcesAreRefused;
@@ -342,9 +366,13 @@ var
 begin
   // a source made by the classes of the library, not by the DLL
   LDirectory := FClient.CreateDirectory;
-  Assert.WillRaise(procedure begin
+  Assert.WillRaise(procedure
+  begin
     LDirectory.AddSource(TWadFactory.OpenBytes('x', H.MakeWad(['A'], [H.Bytes('a')]))); end, EWadException);
-  Assert.WillRaise(procedure begin LDirectory.AddSource(nil); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LDirectory.AddSource(nil);
+    end, EWadException);
   // an object that looks like a source of the DLL
   Assert.AreEqual(WADDLL_OK, FDll.CreateDirectory(LDllDirectory));
   Assert.AreEqual(WADDLL_ERR_FOREIGN_OBJECT, LDllDirectory.AddSource(TForeignSource.Create));
@@ -402,8 +430,14 @@ begin
   finally
     LStream.Free;
   end;
-  Assert.WillRaise(procedure begin LBuilder.AddLump('TOOLONGNAME', nil); end, EWadException);
-  Assert.WillRaise(procedure begin LBuilder.DeleteLump(5); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LBuilder.AddLump('TOOLONGNAME', nil);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LBuilder.DeleteLump(5);
+    end, EWadException);
   LBuilder.Clear;
   Assert.AreEqual(0, LBuilder.Count);
 end;
@@ -417,7 +451,8 @@ begin
   LBuilder.AddLump('EXTRA', H.Bytes('e'));
   Assert.AreEqual(3, LBuilder.Count);
   Assert.AreEqual('things data', TEncoding.ANSI.GetString(LBuilder.LumpData[1]));
-  Assert.WillRaise(procedure begin
+  Assert.WillRaise(procedure
+  begin
     LBuilder.LoadFrom(TWadFactory.OpenBytes('x', H.MakeWad(['A'], [H.Bytes('a')]))); end, EWadException);
 end;
 

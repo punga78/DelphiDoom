@@ -232,8 +232,14 @@ end;
 
 procedure TTestGamePureServer.DovrebbeRifiutareUnFileSystemNil;
 begin
-  Assert.WillRaise(procedure begin TGamePureServer.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TGameFileSystemFactory.CreatePureServer(nil); end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      TGamePureServer.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGameFileSystemFactory.CreatePureServer(nil);
+    end, EGameFsException);
 end;
 
 procedure TTestGamePureServer.DovrebbeBloccareAiPakSempreESeNeutriSoloSeReferenziati;
@@ -324,7 +330,10 @@ begin
   for LIndex := 0 to 127 do
     LPacks[LIndex] := Pack(Format('pak%.3d.pk4', [LIndex]), Cardinal(LIndex + 1));
   Start(LPacks, nil);
-  Assert.WillRaise(procedure begin FServer.UpdatePureServerChecksums; end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      FServer.UpdatePureServerChecksums;
+    end, EGameFsException);
   // 127 are fine
   SetLength(LPacks, 127);
   Start(LPacks, nil);
@@ -488,7 +497,10 @@ end;
 procedure TTestGamePureServer.SetRestartChecksumsDovrebbeRifiutareUnChecksumSenzaPak;
 begin
   Start([Pack('pak001.pk4', $11)], nil);
-  Assert.WillRaise(procedure begin FServer.SetRestartChecksums([$11, $77], 0); end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      FServer.SetRestartChecksums([$11, $77], 0);
+    end, EGameFsException);
 end;
 { TTestGamePureParity }
 

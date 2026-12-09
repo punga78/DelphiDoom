@@ -231,12 +231,18 @@ end;
 
 procedure TTestDeclConsoleCommands.DovrebbeRifiutareIlGestoreNil;
 begin
-  Assert.WillRaise(procedure begin TDeclConsoleCommands.Create(nil, FCommands); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TDeclConsoleCommands.Create(nil, FCommands);
+    end, EArgumentNilException);
 end;
 
 procedure TTestDeclConsoleCommands.DovrebbeRifiutareIlSistemaDeiComandiNil;
 begin
-  Assert.WillRaise(procedure begin TDeclConsoleCommands.Create(FManager, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TDeclConsoleCommands.Create(FManager, nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestDeclConsoleCommands.DovrebbeRegistrareIComandiNellOrdineDelCodiceOriginale;
@@ -587,7 +593,10 @@ end;
 
 procedure TTestDeclStatistics.DovrebbeRifiutareUnTipoNonRegistrato;
 begin
-  Assert.WillRaise(procedure begin FStatistics.GetTypeSize(DECL_MODELDEF); end, EDeclException);
+  Assert.WillRaise(procedure
+    begin
+      FStatistics.GetTypeSize(DECL_MODELDEF);
+    end, EDeclException);
 end;
 
 initialization

@@ -164,8 +164,14 @@ end;
 
 procedure TTestKeenMapSource.DovrebbeRifiutareUnaMappaCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FMaps.LoadMap(2); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FMaps.LoadMap(100); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FMaps.LoadMap(2);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FMaps.LoadMap(100);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenMapSource.DovrebbeRifiutareUnaTestataTroppoCorta;
@@ -182,7 +188,10 @@ var
   LMaps: IKeenMapSource;
 begin
   LMaps := SourceWith(FGame.Files.ReadAll('MAPHEAD.KDR'), Copy(FGame.Files.ReadAll('KDREAMS.MAP'), 0, 10));
-  Assert.WillRaise(procedure begin LMaps.LoadMap(0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMaps.LoadMap(0);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenMapSource.DovrebbeRifiutareUnPianoCheNonRiempieLaMappa;
@@ -196,7 +205,10 @@ begin
   LData[0] := 4;
   LData[1] := 0;
   LMaps := SourceWith(FGame.Files.ReadAll('MAPHEAD.KDR'), LData);
-  Assert.WillRaise(procedure begin LMaps.LoadMap(0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LMaps.LoadMap(0);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenMapSource.DovrebbeRifiutareUnaMappaPiuGrandeDi64KPerPiano;
@@ -228,7 +240,10 @@ begin
     Move(LCompressed[0], LData[1], Length(LCompressed));
     LMaps := TKeenFactory.CreateMapSource(LHead,
       TKeenFactory.CreateHuffman(LCode.Dictionary), TBytesStream.Create(LData));
-    Assert.WillRaise(procedure begin LMaps.LoadMap(0); end, EKeenDataException);
+    Assert.WillRaise(procedure
+      begin
+        LMaps.LoadMap(0);
+      end, EKeenDataException);
   finally
     LCode.Free;
   end;

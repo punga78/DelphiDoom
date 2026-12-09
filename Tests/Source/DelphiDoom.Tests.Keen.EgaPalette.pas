@@ -59,8 +59,14 @@ end;
 
 procedure TTestKeenEgaPalette.DovrebbeRifiutareUnColoreCheNonCe;
 begin
-  Assert.WillRaise(procedure begin TKeenEgaPalette.Color(16); end, EKeenException);
-  Assert.WillRaise(procedure begin TKeenEgaPalette.Color(-1); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenEgaPalette.Color(16);
+    end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenEgaPalette.Color(-1);
+    end, EKeenException);
 end;
 
 procedure TTestKeenEgaPalette.DovrebbeDareUnaPaletteDi256ColoriPerLaLibreriaDelleTavolozze;

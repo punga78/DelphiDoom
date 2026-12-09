@@ -1,0 +1,20 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Esempio                                                         }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit Esempio;
+interface
+{$IFDEF A}
+implementation
+procedure P;
+begin
+  if A then
+  begin
+    Foo;
+  end;
+end;
+{$ENDIF}
+end.

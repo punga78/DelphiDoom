@@ -248,7 +248,10 @@ begin
   LText := StringOfChar(AnsiChar('W'), 120);
   FWorld.Buffered.Px := 0;
   FWorld.Buffered.Py := 0;
-  Assert.WillRaise(procedure begin FWorld.Buffered.DrawString(LText); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FWorld.Buffered.DrawString(LText);
+    end, EKeenException);
 end;
 
 procedure TTestKeenBufferedVideo.LaMisuraDovrebbeEssereQuellaDelFont;
@@ -298,7 +301,10 @@ end;
 procedure TTestKeenBufferedVideo.IlCursoreSenzaSpriteDovrebbeDareEccezione;
 begin
   FWorld.Buffered.ShowCursor;
-  Assert.WillRaise(procedure begin FWorld.Buffered.UpdateScreen; end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      FWorld.Buffered.UpdateScreen;
+    end, EKeenException);
 end;
 
 procedure TTestKeenBufferedVideo.LAttesaDovrebbeDurareITicChiesti;
@@ -345,23 +351,41 @@ begin
   Assert.AreEqual(9, Integer(FWorld.DisplayPixel(10, 190)));
   Assert.AreEqual(10, Integer(FWorld.DisplayPixel(40, 190)));
   Assert.AreEqual(11, Integer(FWorld.DisplayPixel(300, 170)));
-  Assert.WillRaise(procedure begin FWorld.Buffered.DrawPic(0, 0, KEEN_STARTPICS + 900); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FWorld.Buffered.DrawMaskedPic(0, 0, KEEN_STARTPICM + 9); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FWorld.Buffered.DrawPic(0, 0, KEEN_STARTPICS + 900);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FWorld.Buffered.DrawMaskedPic(0, 0, KEEN_STARTPICM + 9);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenBufferedVideo.DovrebbeRifiutareIParametriNulli;
 begin
   Assert.WillRaise(
-    procedure begin TKeenBufferedVideo.Create(nil, FWorld.Blocks, FWorld.Graphics, FWorld.Sprites, FWorld.Clock); end,
+    procedure
+    begin
+      TKeenBufferedVideo.Create(nil, FWorld.Blocks, FWorld.Graphics, FWorld.Sprites, FWorld.Clock);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenBufferedVideo.Create(FWorld.Video, nil, FWorld.Graphics, FWorld.Sprites, FWorld.Clock); end,
+    procedure
+    begin
+      TKeenBufferedVideo.Create(FWorld.Video, nil, FWorld.Graphics, FWorld.Sprites, FWorld.Clock);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenBufferedVideo.Create(FWorld.Video, FWorld.Blocks, nil, FWorld.Sprites, FWorld.Clock); end,
+    procedure
+    begin
+      TKeenBufferedVideo.Create(FWorld.Video, FWorld.Blocks, nil, FWorld.Sprites, FWorld.Clock);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenBufferedVideo.Create(FWorld.Video, FWorld.Blocks, FWorld.Graphics, FWorld.Sprites, nil); end,
+    procedure
+    begin
+      TKeenBufferedVideo.Create(FWorld.Video, FWorld.Blocks, FWorld.Graphics, FWorld.Sprites, nil);
+    end,
     EArgumentNilException);
 end;
 

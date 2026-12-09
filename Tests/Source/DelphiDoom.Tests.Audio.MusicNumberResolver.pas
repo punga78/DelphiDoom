@@ -370,7 +370,10 @@ procedure TTestAudioPk3SoundNames.DovrebbeTenereSoloIFileSonori;
 var
   LNames: TPk3SoundNames;
 begin
-  LNames := TPk3SoundNames.Create(function(const AName: string): Integer begin Result := -1 end);
+  LNames := TPk3SoundNames.Create(function(const AName: string): Integer
+    begin
+      Result := -1
+    end);
   try
     LNames.AddFile('a.txt');
     LNames.AddFile('b.png');
@@ -408,7 +411,10 @@ procedure TTestAudioPk3SoundNames.DovrebbeTenereUnSoloLumpPerWavEOgg;
 var
   LNames: TPk3SoundNames;
 begin
-  LNames := TPk3SoundNames.Create(function(const AName: string): Integer begin Result := -1 end);
+  LNames := TPk3SoundNames.Create(function(const AName: string): Integer
+    begin
+      Result := -1
+    end);
   try
     LNames.AddFile('pistol.wav');
     LNames.AddFile('pistol.ogg');
@@ -423,7 +429,10 @@ procedure TTestAudioPk3SoundNames.DovrebbeFermarsiAlPrimoPunto;
 var
   LNames: TPk3SoundNames;
 begin
-  LNames := TPk3SoundNames.Create(function(const AName: string): Integer begin Result := -1 end);
+  LNames := TPk3SoundNames.Create(function(const AName: string): Integer
+    begin
+      Result := -1
+    end);
   try
     LNames.AddFile('sounds\two.dots.here.wav');
     Assert.AreEqual('DSTWO', LNames.Names[0]);
@@ -436,7 +445,10 @@ procedure TTestAudioPk3SoundNames.DovrebbeScartareINomiOltreOttoCaratteri;
 var
   LNames: TPk3SoundNames;
 begin
-  LNames := TPk3SoundNames.Create(function(const AName: string): Integer begin Result := -1 end);
+  LNames := TPk3SoundNames.Create(function(const AName: string): Integer
+    begin
+      Result := -1
+    end);
   try
     LNames.AddFile('abcdefghi.wav');
     LNames.AddFile('abcdefgh.wav');

@@ -69,6 +69,18 @@ Si rigenera con `-Completo` (non si modifica a mano; il CSV `logs\stile.csv`, ig
 - **Per cartella** (primo e secondo livello): dove sta il debito; e' la base per i lotti di pulizia (meccanico -> rinomine -> strutturale).
 - **Le 50 unit con piu' violazioni**, **unit enormi**, **esclusioni** e il **registro delle unit conformi**: il codice toccato di queste unit deve restare a norma.
 
+## Correzioni meccaniche (`Tools\Verifica\Correggi-Stile.ps1`, issue #261)
+
+Porta a norma S02 (intestazione di licenza), S04 (direttive a colonna 0), S12 (`begin` su riga propria) e S15 (TAB); S11 (`except end`) lo segnala soltanto, perche' cosa fare dell'errore lo decide l'autore. Cambia solo spazi, fine riga e il commento in testa: BOM, terminatori di riga e byte restano; dopo ogni file prova che il testo senza spazi e' uguale a prima (a parte l'intestazione) e, se non lo e', non scrive. I casi che non sa riscrivere in modo sicuro li lascia e li elenca.
+
+```
+Tools\Verifica\Correggi-Stile.ps1 -Cartella Tests -Prova                  # a secco: conteggi e casi lasciati
+Tools\Verifica\Correggi-Stile.ps1 -Cartella Tests\Source -Regole S12,S04   # scrive i file
+Tools\Verifica\Correggi-Stile.ps1 -Autotest                               # casi di Tests\Data\CorreggiStile (Prima/Atteso)
+```
+
+Dopo l'uso: `Controlla-Stile.ps1 -Completo -Regole S02,S04,S11,S12,S15` e build con i test. Esclude `Data`, `bin`, `dcu` e `docs\StileEsclusi.txt`. Un caso nuovo si aggiunge in `Tests\Data\CorreggiStile\<nome>` con `Prima.pas.txt` e `Atteso.pas.txt` (estensione `.txt` perche' non siano scandite come sorgenti), `Regole.txt` e `Note.txt` facoltativi.
+
 ## Limiti noti
 
 - **Il parsing e' leggero** (lessico, blocchi, intestazioni, corpi): non e' un compilatore. Le `{$IFDEF}` con ramo `{$ELSE}` si analizzano due volte (ramo `IF` e ramo `ELSE`) e le violazioni si fondono; intestazioni alternative in `{$IFDEF}` **senza** `{$ELSE}` (come in `IdTech1\ScriptEngine\dd_compiler.pas`) si leggono tutte insieme e possono dare segnalazioni di troppo o di meno nei parametri di quella routine.

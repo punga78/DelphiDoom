@@ -52,16 +52,28 @@ end;
 
 procedure TTestIdTechTypes.TestFromNumberRefusesNegatives;
 begin
-  Assert.WillRaise(procedure begin TIdTechVersion.FromNumber(-1); end, EIdTechException);
+  Assert.WillRaise(procedure
+    begin
+      TIdTechVersion.FromNumber(-1);
+    end, EIdTechException);
 end;
 
 procedure TTestIdTechTypes.TestCreateChecksTheParts;
 begin
   Assert.AreEqual('2.07', TIdTechVersion.Create(2, 7).ToString);
   Assert.AreEqual(1, TIdTechVersion.Create(0, 1).Number);
-  Assert.WillRaise(procedure begin TIdTechVersion.Create(-1, 0); end, EIdTechException);
-  Assert.WillRaise(procedure begin TIdTechVersion.Create(1, 100); end, EIdTechException);
-  Assert.WillRaise(procedure begin TIdTechVersion.Create(1, -1); end, EIdTechException);
+  Assert.WillRaise(procedure
+    begin
+      TIdTechVersion.Create(-1, 0);
+    end, EIdTechException);
+  Assert.WillRaise(procedure
+    begin
+      TIdTechVersion.Create(1, 100);
+    end, EIdTechException);
+  Assert.WillRaise(procedure
+    begin
+      TIdTechVersion.Create(1, -1);
+    end, EIdTechException);
 end;
 
 procedure TTestIdTechTypes.TestNumberIsTheInverseOfFromNumber;

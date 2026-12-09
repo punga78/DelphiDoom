@@ -202,13 +202,34 @@ end;
 
 procedure TTestInfoUnits.DovrebbeRifiutareLeDipendenzeNil;
 begin
-  Assert.WillRaise(procedure begin TInfoDoomedNumbers.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TInfoMobjLookup.Create(nil, nil, 30); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TInfoStateWalker.Create(nil, nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TInfoSpriteStates.Create(nil, nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TInfoGroupNames.Create('X_', 0, nil, nil, nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TInfoRandomMonsters.Create(nil, nil, nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TInfoStateNames.Create(nil, nil, nil, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TInfoDoomedNumbers.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TInfoMobjLookup.Create(nil, nil, 30);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TInfoStateWalker.Create(nil, nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TInfoSpriteStates.Create(nil, nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TInfoGroupNames.Create('X_', 0, nil, nil, nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TInfoRandomMonsters.Create(nil, nil, nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TInfoStateNames.Create(nil, nil, nil, nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestInfoUnits.DovrebbeRifiutareUnMostroACasoNonPreparato;
@@ -221,7 +242,10 @@ begin
     LTables := TTestInfoTables.Create;
     LMonsters := TInfoRandomMonsters.Create(LTables, TOneThreshold.Create, TFakeParamRandom.Create(1));
     try
-      Assert.WillRaise(procedure begin LMonsters.Select(0); end, EInfoException);
+      Assert.WillRaise(procedure
+        begin
+          LMonsters.Select(0);
+        end, EInfoException);
     finally
       LMonsters.Free;
     end;
@@ -241,7 +265,10 @@ begin
     LTables := TTestInfoTables.Create;
     LMonsters := TInfoRandomMonsters.Create(LTables, TOneThreshold.Create, TFakeParamRandom.Create(1));
     try
-      Assert.WillRaise(procedure begin LMonsters.Initialize; end, EInfoException);
+      Assert.WillRaise(procedure
+        begin
+          LMonsters.Initialize;
+        end, EInfoException);
     finally
       LMonsters.Free;
     end;

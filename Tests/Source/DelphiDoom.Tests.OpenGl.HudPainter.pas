@@ -84,9 +84,9 @@ uses
   gl_defs,
   gl_tex,
   gl_render,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   st_stuff,
-  {$ENDIF}
+{$ENDIF}
   DelphiDoom.Engine.GlHudPainter;
 
 // The text of before the classes (gl_render.pas, commit before ondata2-177-1), only the names changed.
@@ -183,15 +183,19 @@ begin
   fU1 := 0;
   fV1 := 0;
   fU2 := 320 / gltexture.realtexwidth;
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   if statusbarstretch then
     sbar := 0
   else
     sbar := ST_HEIGHT;
-  {$ENDIF}
-  fV2 := (200{$IFDEF DOOM} - sbar{$ENDIF}) / gltexture.realtexheight;
+{$ENDIF}
+  fV2 := (200
+{$IFDEF DOOM} - sbar
+{$ENDIF}) / gltexture.realtexheight;
   width := SCREENWIDTH;
-  height := SCREENHEIGHT{$IFDEF DOOM} - sbar * SCREENHEIGHT / 200{$ENDIF};
+  height := SCREENHEIGHT
+{$IFDEF DOOM} - sbar * SCREENHEIGHT / 200
+{$ENDIF};
 
   glBegin(GL_TRIANGLE_STRIP);
     glTexCoord2f(fU1, fV1);

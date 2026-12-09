@@ -157,14 +157,54 @@ begin
   Result.OffsetY := Next(21) - 10;
   // the first cases are the edges: a pixel, a full picture, a picture without a pixel, the tallest, the widest
   case AIndex of
-    0: begin Result.Width := 1; Result.Height := 1; LDensity := 0; end;
-    1: begin Result.Width := 1; Result.Height := 1; LDensity := 100; end;
-    2: begin Result.Width := 16; Result.Height := 16; LDensity := 100; end;
-    3: begin Result.Width := 16; Result.Height := 16; LDensity := 0; end;
-    4: begin Result.Width := 3; Result.Height := 255; LDensity := 60; end;
-    5: begin Result.Width := 320; Result.Height := 20; LDensity := 50; end;
-    6: begin Result.Width := 1; Result.Height := 40; LDensity := 50; end;
-    7: begin Result.Width := 40; Result.Height := 1; LDensity := 50; end;
+    0:
+      begin
+        Result.Width := 1;
+        Result.Height := 1;
+        LDensity := 0;
+      end;
+    1:
+      begin
+        Result.Width := 1;
+        Result.Height := 1;
+        LDensity := 100;
+      end;
+    2:
+      begin
+        Result.Width := 16;
+        Result.Height := 16;
+        LDensity := 100;
+      end;
+    3:
+      begin
+        Result.Width := 16;
+        Result.Height := 16;
+        LDensity := 0;
+      end;
+    4:
+      begin
+        Result.Width := 3;
+        Result.Height := 255;
+        LDensity := 60;
+      end;
+    5:
+      begin
+        Result.Width := 320;
+        Result.Height := 20;
+        LDensity := 50;
+      end;
+    6:
+      begin
+        Result.Width := 1;
+        Result.Height := 40;
+        LDensity := 50;
+      end;
+    7:
+      begin
+        Result.Width := 40;
+        Result.Height := 1;
+        LDensity := 50;
+      end;
   else
     begin
       Result.Width := 2 + Next(60);

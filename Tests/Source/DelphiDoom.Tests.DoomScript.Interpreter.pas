@@ -787,13 +787,22 @@ begin
   Assert.AreEqual('', string(LThread.Interpreter.CurrentFile));
   Assert.AreSame(LThread, LThread.Interpreter.GetThread);
   // an error and a warning outside the program have no file and line
-  TDoomScriptTestSupport.ExpectError(procedure begin LThread.Error('boom'); end, EDoomScriptError,
+  TDoomScriptTestSupport.ExpectError(procedure
+    begin
+      LThread.Error('boom');
+    end, EDoomScriptError,
     Format('Thread ''%s'': boom'#10, [string(LThread.GetThreadName)]));
   LThread.Warning('careful');
   Assert.Contains(FRig.Warnings, Format('Thread ''%s'' : careful', [string(LThread.GetThreadName)]));
-  TDoomScriptTestSupport.ExpectClass(procedure begin LThread.Interpreter.GetCallFrame(DS_MAX_STACK_DEPTH); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      LThread.Interpreter.GetCallFrame(DS_MAX_STACK_DEPTH);
+    end,
     EDoomScriptMemoryError);
-  TDoomScriptTestSupport.ExpectClass(procedure begin LThread.Interpreter.GetCallFrame(-1); end,
+  TDoomScriptTestSupport.ExpectClass(procedure
+    begin
+      LThread.Interpreter.GetCallFrame(-1);
+    end,
     EDoomScriptMemoryError);
 end;
 

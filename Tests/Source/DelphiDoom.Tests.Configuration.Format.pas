@@ -171,8 +171,14 @@ var
   LDocument: IConfigurationDocument;
 begin
   LDocument := FFormat.Parse(TArray<string>.Create('h', 'a=1'));
-  Assert.WillRaise(procedure begin LDocument.NameAt(1); end, EConfigurationException);
-  Assert.WillRaise(procedure begin LDocument.NameAt(-1); end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LDocument.NameAt(1);
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LDocument.NameAt(-1);
+    end, EConfigurationException);
 end;
 
 procedure TTestConfigurationFormat.TestEmptyFile;

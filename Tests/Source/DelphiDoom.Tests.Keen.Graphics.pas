@@ -202,15 +202,42 @@ end;
 
 procedure TTestKeenGraphics.DovrebbeRifiutareUnIndiceCheNonCe;
 begin
-  Assert.WillRaise(procedure begin FGraphics.PicturePlanar(2); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.PicturePlanar(-1); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.MaskedPicturePlanar(1); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.SpritePlanar(1); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.Tile8(72); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.Tile8Masked(36); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.Tile16(1440); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.Tile16Masked(1206); end, EKeenDataException);
-  Assert.WillRaise(procedure begin FGraphics.Tile16Masked(-1); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.PicturePlanar(2);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.PicturePlanar(-1);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.MaskedPicturePlanar(1);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.SpritePlanar(1);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.Tile8(72);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.Tile8Masked(36);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.Tile16(1440);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.Tile16Masked(1206);
+    end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      FGraphics.Tile16Masked(-1);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenGraphics.DovrebbeRifiutareUnaImmagineDiDimensioneDiversaDallaTabella;
@@ -219,11 +246,20 @@ var
 begin
   LGraphics := TKeenFactory.CreateGraphics(TFakeChunks.Create);
   // the table says 1 x 2 bytes: 8 bytes of planes; the chunk has 9
-  Assert.WillRaise(procedure begin LGraphics.PicturePlanar(0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LGraphics.PicturePlanar(0);
+    end, EKeenDataException);
   // the sprite says 1 x 2: 10 bytes with the mask; the chunk has 8
-  Assert.WillRaise(procedure begin LGraphics.SpritePlanar(0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LGraphics.SpritePlanar(0);
+    end, EKeenDataException);
   // the masked picture is 1 x 1: 5 bytes; the chunk has 4
-  Assert.WillRaise(procedure begin LGraphics.MaskedPicturePlanar(0); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LGraphics.MaskedPicturePlanar(0);
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenGraphics.DovrebbeVolerUnFileGraficoCompleto;

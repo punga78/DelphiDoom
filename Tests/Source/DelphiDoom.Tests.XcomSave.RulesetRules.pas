@@ -136,12 +136,30 @@ end;
 
 procedure TTestXcomRulesetRules.DovrebbeRifiutareUnRegolamentoMancante;
 begin
-  Assert.WillRaise(procedure begin TXcomRulesetRules.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TXcomItemRuleAdapter.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TXcomMissionRuleAdapter.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TXcomFacilityRuleAdapter.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TXcomDeploymentRuleAdapter.Create(nil); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TXcomCraftWeaponRuleAdapter.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomRulesetRules.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomItemRuleAdapter.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomMissionRuleAdapter.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomFacilityRuleAdapter.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomDeploymentRuleAdapter.Create(nil);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TXcomCraftWeaponRuleAdapter.Create(nil);
+    end, EArgumentNilException);
 end;
 
 end.

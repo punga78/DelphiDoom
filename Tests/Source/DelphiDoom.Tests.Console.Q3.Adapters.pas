@@ -371,12 +371,33 @@ var
 begin
   LCalls := '';
   LChain := TQ3UnhandledCommands.Create(
-    function: Boolean begin Result := True; end,
-    function: Boolean begin Result := True; end,
-    function: Boolean begin LCalls := LCalls + 'C'; Result := True; end,
-    function: Boolean begin LCalls := LCalls + 'S'; Result := True; end,
-    function: Boolean begin LCalls := LCalls + 'U'; Result := True; end,
-    procedure(AText: AnsiString) begin LCalls := LCalls + 'F'; end);
+    function: Boolean
+    begin
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'C';
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'S';
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'U';
+      Result := True;
+    end,
+    procedure(AText: AnsiString)
+    begin
+      LCalls := LCalls + 'F';
+    end);
   Assert.IsTrue(LChain.Execute('x'));
   Assert.AreEqual('C', LCalls);
 end;
@@ -388,12 +409,33 @@ var
 begin
   LCalls := '';
   LChain := TQ3UnhandledCommands.Create(
-    function: Boolean begin Result := False; end,
-    function: Boolean begin Result := True; end,
-    function: Boolean begin LCalls := LCalls + 'C'; Result := True; end,
-    function: Boolean begin LCalls := LCalls + 'S'; Result := True; end,
-    function: Boolean begin LCalls := LCalls + 'U'; Result := True; end,
-    procedure(AText: AnsiString) begin LCalls := LCalls + 'F'; end);
+    function: Boolean
+    begin
+      Result := False;
+    end,
+    function: Boolean
+    begin
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'C';
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'S';
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'U';
+      Result := True;
+    end,
+    procedure(AText: AnsiString)
+    begin
+      LCalls := LCalls + 'F';
+    end);
   Assert.IsTrue(LChain.Execute('x'));
   Assert.AreEqual('S', LCalls);
 end;
@@ -405,12 +447,33 @@ var
 begin
   LCalls := '';
   LChain := TQ3UnhandledCommands.Create(
-    function: Boolean begin Result := True; end,
-    function: Boolean begin Result := True; end,
-    function: Boolean begin LCalls := LCalls + 'C'; Result := False; end,
-    function: Boolean begin LCalls := LCalls + 'S'; Result := False; end,
-    function: Boolean begin LCalls := LCalls + 'U'; Result := True; end,
-    procedure(AText: AnsiString) begin LCalls := LCalls + 'F'; end);
+    function: Boolean
+    begin
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      Result := True;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'C';
+      Result := False;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'S';
+      Result := False;
+    end,
+    function: Boolean
+    begin
+      LCalls := LCalls + 'U';
+      Result := True;
+    end,
+    procedure(AText: AnsiString)
+    begin
+      LCalls := LCalls + 'F';
+    end);
   Assert.IsTrue(LChain.Execute('x'));
   Assert.AreEqual('CSU', LCalls);
 end;
@@ -422,7 +485,10 @@ var
 begin
   LForwarded := '';
   LChain := TQ3UnhandledCommands.Create(nil, nil, nil, nil, nil,
-    procedure(AText: AnsiString) begin LForwarded := string(AText); end);
+    procedure(AText: AnsiString)
+    begin
+      LForwarded := string(AText);
+    end);
   Assert.IsFalse(LChain.Execute('say ciao'));
   Assert.AreEqual('say ciao', LForwarded);
 end;

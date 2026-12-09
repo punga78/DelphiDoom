@@ -290,11 +290,26 @@ procedure TTestGameFileWriter.DovrebbeRifiutareLeChiamateSenzaStartup;
 begin
   FSystem := TGameFileSystemFactory.CreateWithDisk(FDiskRead, FSettings);
   FWriter := TGameFileSystemFactory.CreateWriterWithDisk(FDiskWrite, FSystem, FSettings);
-  Assert.WillRaise(procedure begin FWriter.OpenFileWrite('a'); end, EGameFsException);
-  Assert.WillRaise(procedure begin FWriter.OpenFileAppend('a'); end, EGameFsException);
-  Assert.WillRaise(procedure begin FWriter.WriteFile('a', nil); end, EGameFsException);
-  Assert.WillRaise(procedure begin FWriter.RemoveFile('a'); end, EGameFsException);
-  Assert.WillRaise(procedure begin FWriter.RelativePathToOSPath('a'); end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      FWriter.OpenFileWrite('a');
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      FWriter.OpenFileAppend('a');
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      FWriter.WriteFile('a', nil);
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      FWriter.RemoveFile('a');
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      FWriter.RelativePathToOSPath('a');
+    end, EGameFsException);
 end;
 
 procedure TTestGameFileWriter.DovrebbeRimuovereIlFileDaDevESave;
@@ -362,11 +377,20 @@ end;
 procedure TTestGameFileWriter.DovrebbeRifiutareDipendenzeNil;
 begin
   Start;
-  Assert.WillRaise(procedure begin TGameFileSystemFactory.CreateWriterWithDisk(nil, FSystem, FSettings); end,
+  Assert.WillRaise(procedure
+    begin
+      TGameFileSystemFactory.CreateWriterWithDisk(nil, FSystem, FSettings);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TGameFileSystemFactory.CreateWriterWithDisk(FDiskWrite, nil, FSettings); end,
+  Assert.WillRaise(procedure
+    begin
+      TGameFileSystemFactory.CreateWriterWithDisk(FDiskWrite, nil, FSettings);
+    end,
     EGameFsException);
-  Assert.WillRaise(procedure begin TGameWriteFile.Create('a', 'a', nil, False, False); end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      TGameWriteFile.Create('a', 'a', nil, False, False);
+    end, EGameFsException);
 end;
 
 { TTestGameDiskWriter }

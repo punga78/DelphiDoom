@@ -1,0 +1,5 @@
+{ Copyright (c) Qualcuno, licensed under the MIT license. }
+unit Terzi;
+interface
+implementation
+end.

@@ -217,10 +217,22 @@ var
 begin
   LSubdivider := TPatchFactory.CreateSubdivider;
   SetLength(LPoints, 100 * 100);
-  Assert.WillRaise(procedure begin LSubdivider.SubdividePatchToGrid(2, 3, LPoints); end, EPatchException);
-  Assert.WillRaise(procedure begin LSubdivider.SubdividePatchToGrid(3, 4, LPoints); end, EPatchException);
-  Assert.WillRaise(procedure begin LSubdivider.SubdividePatchToGrid(33, 3, LPoints); end, EPatchException);
-  Assert.WillRaise(procedure begin LSubdivider.SubdividePatchToGrid(3, 35, LPoints); end, EPatchException);
+  Assert.WillRaise(procedure
+    begin
+      LSubdivider.SubdividePatchToGrid(2, 3, LPoints);
+    end, EPatchException);
+  Assert.WillRaise(procedure
+    begin
+      LSubdivider.SubdividePatchToGrid(3, 4, LPoints);
+    end, EPatchException);
+  Assert.WillRaise(procedure
+    begin
+      LSubdivider.SubdividePatchToGrid(33, 3, LPoints);
+    end, EPatchException);
+  Assert.WillRaise(procedure
+    begin
+      LSubdivider.SubdividePatchToGrid(3, 35, LPoints);
+    end, EPatchException);
 end;
 
 procedure TTestPatchValues.TroppiPochiPuntiDovrebberoSollevareUnaEccezione;
@@ -230,7 +242,10 @@ var
 begin
   LSubdivider := TPatchFactory.CreateSubdivider;
   SetLength(LPoints, 8);
-  Assert.WillRaise(procedure begin LSubdivider.SubdividePatchToGrid(3, 3, LPoints); end, EPatchException);
+  Assert.WillRaise(procedure
+    begin
+      LSubdivider.SubdividePatchToGrid(3, 3, LPoints);
+    end, EPatchException);
 end;
 
 procedure TTestPatchValues.IlSuddivisoreDovrebbeRicordareLErroreMassimo;
@@ -321,10 +336,22 @@ begin
     LVertex := MakeVertex(1, 2, 3);
     LMesh[MAX_GRID_SIZE - 1, 0] := LVertex;
     Near(1, LMesh[MAX_GRID_SIZE - 1, 0].Position.X, 0.0);
-    Assert.WillRaise(procedure begin LMesh[MAX_GRID_SIZE, 0] := LVertex; end, EPatchException);
-    Assert.WillRaise(procedure begin LMesh[0, -1] := LVertex; end, EPatchException);
-    Assert.WillRaise(procedure begin LVertex := LMesh[0, MAX_GRID_SIZE]; end, EPatchException);
-    Assert.WillRaise(procedure begin LVertex := LMesh[-1, 0]; end, EPatchException);
+    Assert.WillRaise(procedure
+      begin
+        LMesh[MAX_GRID_SIZE, 0] := LVertex;
+      end, EPatchException);
+    Assert.WillRaise(procedure
+      begin
+        LMesh[0, -1] := LVertex;
+      end, EPatchException);
+    Assert.WillRaise(procedure
+      begin
+        LVertex := LMesh[0, MAX_GRID_SIZE];
+      end, EPatchException);
+    Assert.WillRaise(procedure
+      begin
+        LVertex := LMesh[-1, 0];
+      end, EPatchException);
   finally
     LMesh.Free;
   end;
@@ -367,13 +394,25 @@ var
 begin
   LGrid := TPatchFactory.CreateSubdivider(4).SubdividePatchToGrid(3, 3, MakePoints(3, 3, 96, 48));
   LEditor := TPatchFactory.CreateGridEditor;
-  Assert.WillRaise(procedure begin LEditor.InsertColumn(LGrid, 0, 1, TIdVec3.Create(0, 0, 0), 1); end,
+  Assert.WillRaise(procedure
+    begin
+      LEditor.InsertColumn(LGrid, 0, 1, TIdVec3.Create(0, 0, 0), 1);
+    end,
     EPatchException);
-  Assert.WillRaise(procedure begin LEditor.InsertColumn(LGrid, LGrid.Width, 1, TIdVec3.Create(0, 0, 0), 1); end,
+  Assert.WillRaise(procedure
+    begin
+      LEditor.InsertColumn(LGrid, LGrid.Width, 1, TIdVec3.Create(0, 0, 0), 1);
+    end,
     EPatchException);
-  Assert.WillRaise(procedure begin LEditor.InsertRow(LGrid, 0, 1, TIdVec3.Create(0, 0, 0), 1); end,
+  Assert.WillRaise(procedure
+    begin
+      LEditor.InsertRow(LGrid, 0, 1, TIdVec3.Create(0, 0, 0), 1);
+    end,
     EPatchException);
-  Assert.WillRaise(procedure begin LEditor.InsertRow(LGrid, LGrid.Height, 1, TIdVec3.Create(0, 0, 0), 1); end,
+  Assert.WillRaise(procedure
+    begin
+      LEditor.InsertRow(LGrid, LGrid.Height, 1, TIdVec3.Create(0, 0, 0), 1);
+    end,
     EPatchException);
 end;
 

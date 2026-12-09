@@ -159,7 +159,10 @@ var
   LExporter: IKeenMapExporter;
 begin
   LExporter := TKeenMapExporter.Create(FData, TKeenFactory.CreateMapRenderer, TFakeEncoder.Create, TFakeFiles.Create);
-  Assert.WillRaise(procedure begin LExporter.SaveMapPicture(2, 'x.png'); end, EKeenDataException);
+  Assert.WillRaise(procedure
+    begin
+      LExporter.SaveMapPicture(2, 'x.png');
+    end, EKeenDataException);
 end;
 
 procedure TTestKeenMapExporter.DovrebbeSegnalareUnFileCheNonSiScrive;
@@ -172,15 +175,30 @@ begin
   LFilesIntf := LFiles;
   LFiles.Refuse := True;
   LExporter := TKeenMapExporter.Create(FData, TKeenFactory.CreateMapRenderer, TFakeEncoder.Create, LFilesIntf);
-  Assert.WillRaise(procedure begin LExporter.SaveMapPicture(0, 'x.png'); end, EKeenException);
+  Assert.WillRaise(procedure
+    begin
+      LExporter.SaveMapPicture(0, 'x.png');
+    end, EKeenException);
 end;
 
 procedure TTestKeenMapExporter.DovrebbeVolereLeSueParti;
 begin
-  Assert.WillRaise(procedure begin TKeenMapExporter.Create(nil, TKeenFactory.CreateMapRenderer, TFakeEncoder.Create, TFakeFiles.Create); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenMapExporter.Create(FData, nil, TFakeEncoder.Create, TFakeFiles.Create); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenMapExporter.Create(FData, TKeenFactory.CreateMapRenderer, nil, TFakeFiles.Create); end, EArgumentNilException);
-  Assert.WillRaise(procedure begin TKeenMapExporter.Create(FData, TKeenFactory.CreateMapRenderer, TFakeEncoder.Create, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenMapExporter.Create(nil, TKeenFactory.CreateMapRenderer, TFakeEncoder.Create, TFakeFiles.Create);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenMapExporter.Create(FData, nil, TFakeEncoder.Create, TFakeFiles.Create);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenMapExporter.Create(FData, TKeenFactory.CreateMapRenderer, nil, TFakeFiles.Create);
+    end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenMapExporter.Create(FData, TKeenFactory.CreateMapRenderer, TFakeEncoder.Create, nil);
+    end, EArgumentNilException);
 end;
 
 initialization

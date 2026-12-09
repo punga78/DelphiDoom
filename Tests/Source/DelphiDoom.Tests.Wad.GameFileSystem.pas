@@ -530,11 +530,26 @@ var
 begin
   LSystem := TGameFileSystemFactory.CreateWithDisk(FDiskIntf, FSettings);
   Assert.IsFalse(LSystem.IsInitialized);
-  Assert.WillRaise(procedure begin LSystem.OpenFileRead('a'); end, EGameFsException);
-  Assert.WillRaise(procedure begin LSystem.ReadFile('a', LData); end, EGameFsException);
-  Assert.WillRaise(procedure begin LSystem.ListFiles('a', 'b'); end, EGameFsException);
-  Assert.WillRaise(procedure begin LSystem.FileIsInPak('a'); end, EGameFsException);
-  Assert.WillRaise(procedure begin LSystem.SearchPaths; end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.OpenFileRead('a');
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.ReadFile('a', LData);
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.ListFiles('a', 'b');
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.FileIsInPak('a');
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.SearchPaths;
+    end, EGameFsException);
 end;
 
 procedure TTestGameFileSystem.DovrebbeOrdinareLaListaDiRicercaConIlModSopraLaBase;
@@ -724,8 +739,14 @@ var
   LData: TBytes;
 begin
   LSystem := MakeSystem;
-  Assert.WillRaise(procedure begin LSystem.ReadFile('', LData); end, EGameFsException);
-  Assert.WillRaise(procedure begin LSystem.FileLength(''); end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.ReadFile('', LData);
+    end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.FileLength('');
+    end, EGameFsException);
   Assert.IsFalse(LSystem.ReadFile('nothing', LData));
   Assert.AreEqual<Integer>(0, Length(LData));
 end;
@@ -945,7 +966,10 @@ begin
   Assert.IsTrue(LSystem.IsInitialized);
   LSystem.Shutdown;
   Assert.IsFalse(LSystem.IsInitialized);
-  Assert.WillRaise(procedure begin LSystem.OpenFileRead('loose.txt'); end, EGameFsException);
+  Assert.WillRaise(procedure
+    begin
+      LSystem.OpenFileRead('loose.txt');
+    end, EGameFsException);
   LSystem.Restart;
   Assert.IsTrue(LSystem.IsInitialized);
   Assert.AreEqual<Integer>(2, Length(LSystem.PackChecksums));
@@ -1146,16 +1170,29 @@ var
   LArchive: IZipArchive;
 begin
   LArchive := TZipFileSource.Create(TBytesStream.Create(TMemoryZip.Make(['a'], ['a'])), True, 'memory.pk4');
-  Assert.WillRaise(procedure begin LArchive.ArchiveEntryName(1); end, EWadException);
-  Assert.WillRaise(procedure begin LArchive.ArchiveEntryName(-1); end, EWadException);
-  Assert.WillRaise(procedure begin LArchive.ArchiveEntryCrc(5); end, EWadException);
-  Assert.WillRaise(procedure begin LArchive.ReadArchiveEntry(5); end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LArchive.ArchiveEntryName(1);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LArchive.ArchiveEntryName(-1);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LArchive.ArchiveEntryCrc(5);
+    end, EWadException);
+  Assert.WillRaise(procedure
+    begin
+      LArchive.ReadArchiveEntry(5);
+    end, EWadException);
 end;
 
 procedure TTestZipArchive.DovrebbeLiberareLoStreamPossedutoSeNonEUno;
 begin
   // if the stream were not freed, the memory leak report of the runner would show it
-  Assert.WillRaise(procedure begin
+  Assert.WillRaise(procedure
+  begin
     TZipFileSource.Create(TBytesStream.Create(TMemoryZip.Bytes('not a zip at all, really')), True, 'bad.pk4');
   end, EWadException);
 end;

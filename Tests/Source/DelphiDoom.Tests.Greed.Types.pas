@@ -97,8 +97,14 @@ end;
 
 procedure TTestGreedTypes.DovrebbeAvereEccezioniDedicate;
 begin
-  Assert.WillRaiseDescendant(procedure begin raise EGreedDataException.Create('x'); end, EGreedException);
-  Assert.WillRaiseDescendant(procedure begin raise EGreedNotFoundException.Create('x'); end, EGreedException);
+  Assert.WillRaiseDescendant(procedure
+    begin
+      raise EGreedDataException.Create('x');
+    end, EGreedException);
+  Assert.WillRaiseDescendant(procedure
+    begin
+      raise EGreedNotFoundException.Create('x');
+    end, EGreedException);
 end;
 
 initialization

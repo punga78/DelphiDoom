@@ -77,7 +77,10 @@ end;
 
 procedure TTestXcomScrDecoder.DovrebbeRifiutareUnaDimensioneNonValida;
 begin
-  Assert.WillRaise(procedure begin FDecoder.Decode(nil, 0, 0); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      FDecoder.Decode(nil, 0, 0);
+    end, EXcomException);
 end;
 
 procedure TTestXcomScrDecoder.DovrebbeDecodificareUnoSchermoIntero;

@@ -912,11 +912,36 @@ var
       Result[LIndex * 4 + 1] := Byte(NextRandom(LSeed));
       Result[LIndex * 4 + 2] := Byte(NextRandom(LSeed));
       case LIndex mod 7 of
-        0: begin Result[LIndex * 4] := 0; Result[LIndex * 4 + 1] := 0; Result[LIndex * 4 + 2] := 0; end;
-        1: begin Result[LIndex * 4] := $FF; Result[LIndex * 4 + 1] := 0; Result[LIndex * 4 + 2] := $FF; end;
-        2: begin Result[LIndex * 4] := $FF; Result[LIndex * 4 + 1] := $FF; Result[LIndex * 4 + 2] := 0; end;
-        3: begin Result[LIndex * 4] := $FF; Result[LIndex * 4 + 1] := $FF; Result[LIndex * 4 + 2] := $FF; end;
-        4: begin Result[LIndex * 4] := 0; Result[LIndex * 4 + 1] := 1; Result[LIndex * 4 + 2] := 1; end;
+        0:
+          begin
+            Result[LIndex * 4] := 0;
+            Result[LIndex * 4 + 1] := 0;
+            Result[LIndex * 4 + 2] := 0;
+          end;
+        1:
+          begin
+            Result[LIndex * 4] := $FF;
+            Result[LIndex * 4 + 1] := 0;
+            Result[LIndex * 4 + 2] := $FF;
+          end;
+        2:
+          begin
+            Result[LIndex * 4] := $FF;
+            Result[LIndex * 4 + 1] := $FF;
+            Result[LIndex * 4 + 2] := 0;
+          end;
+        3:
+          begin
+            Result[LIndex * 4] := $FF;
+            Result[LIndex * 4 + 1] := $FF;
+            Result[LIndex * 4 + 2] := $FF;
+          end;
+        4:
+          begin
+            Result[LIndex * 4] := 0;
+            Result[LIndex * 4 + 1] := 1;
+            Result[LIndex * 4 + 2] := 1;
+          end;
       end;
       if AMakeAlpha then
         Result[LIndex * 4 + 3] := Byte((LIndex mod 3) * 100)
@@ -945,12 +970,42 @@ var
       Result[LIndex * 4 + 1] := Byte(NextRandom(LSeed));
       Result[LIndex * 4 + 2] := Byte(NextRandom(LSeed));
       case LIndex of
-        0: begin Result[0] := 0; Result[1] := 0; Result[2] := 0; end;
-        1: begin Result[4] := $FF; Result[5] := 0; Result[6] := $FF; end;
-        2: begin Result[8] := 0; Result[9] := $FF; Result[10] := $FF; end;
-        3: begin Result[12] := 1; Result[13] := 1; Result[14] := 0; end;
-        4: begin Result[16] := 0; Result[17] := 1; Result[18] := 0; end;
-        5: begin Result[20] := 9; Result[21] := 8; Result[22] := 7; end;
+        0:
+          begin
+            Result[0] := 0;
+            Result[1] := 0;
+            Result[2] := 0;
+          end;
+        1:
+          begin
+            Result[4] := $FF;
+            Result[5] := 0;
+            Result[6] := $FF;
+          end;
+        2:
+          begin
+            Result[8] := 0;
+            Result[9] := $FF;
+            Result[10] := $FF;
+          end;
+        3:
+          begin
+            Result[12] := 1;
+            Result[13] := 1;
+            Result[14] := 0;
+          end;
+        4:
+          begin
+            Result[16] := 0;
+            Result[17] := 1;
+            Result[18] := 0;
+          end;
+        5:
+          begin
+            Result[20] := 9;
+            Result[21] := 8;
+            Result[22] := 7;
+          end;
       end;
       if AAlpha and ((LIndex mod 4) = 2) then
         Result[LIndex * 4 + 3] := 0

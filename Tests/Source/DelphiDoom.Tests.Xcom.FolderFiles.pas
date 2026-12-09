@@ -115,7 +115,10 @@ var
   LFiles: IXcomDataFiles;
 begin
   LFiles := TXcomFactory.CreateFolderFiles([FFirst]);
-  Assert.WillRaise(procedure begin LFiles.ReadAll('NO.DAT'); end, EXcomFileNotFoundException);
+  Assert.WillRaise(procedure
+    begin
+      LFiles.ReadAll('NO.DAT');
+    end, EXcomFileNotFoundException);
 end;
 
 initialization

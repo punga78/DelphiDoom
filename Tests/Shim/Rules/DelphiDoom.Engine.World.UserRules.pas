@@ -25,19 +25,19 @@ implementation
 
 class function TUserGameRules.SlotIsEmpty(const player: Pplayer_t; const slot: integer): boolean;
 begin
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   result := player.inventory[slot].count = 0;
-  {$ELSE}
+{$ELSE}
   result := false;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 class procedure TUserGameRules.ClearFreedSlot(const player: Pplayer_t);
 begin
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   player.inventory[player.inventorySlotNum - 1]._type := 0;
   player.inventory[player.inventorySlotNum - 1].count := 0;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 end.

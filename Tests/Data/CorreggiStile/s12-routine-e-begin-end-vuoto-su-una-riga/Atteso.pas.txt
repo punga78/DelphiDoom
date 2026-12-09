@@ -1,0 +1,18 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Esempio                                                }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit Esempio;
+implementation
+procedure Vuota;
+begin
+end;
+procedure Una;
+begin
+  Foo;
+  Bar(1, 2);
+end;
+end.

@@ -192,24 +192,78 @@ begin
   FInner := AInner;
 end;
 
-function TFileWithoutEditor.GetVersion: Integer; begin Result := FInner.Version; end;
-function TFileWithoutEditor.GetBspChecksum: Integer; begin Result := FInner.BspChecksum; end;
-function TFileWithoutEditor.GetHeader: TAasFileHeader; begin Result := FInner.Header; end;
-function TFileWithoutEditor.GetBBoxes: TArray<TAasBBox>; begin Result := FInner.BBoxes; end;
-function TFileWithoutEditor.GetVertexes: TArray<TVec3>; begin Result := FInner.Vertexes; end;
-function TFileWithoutEditor.GetPlanes: TArray<TAasPlane>; begin Result := FInner.Planes; end;
-function TFileWithoutEditor.GetEdges: TArray<TAasEdge>; begin Result := FInner.Edges; end;
-function TFileWithoutEditor.GetEdgeIndex: TArray<Integer>; begin Result := FInner.EdgeIndex; end;
-function TFileWithoutEditor.GetFaces: TArray<TAasFace>; begin Result := FInner.Faces; end;
-function TFileWithoutEditor.GetFaceIndex: TArray<Integer>; begin Result := FInner.FaceIndex; end;
-function TFileWithoutEditor.GetAreas: TArray<TAasArea>; begin Result := FInner.Areas; end;
-function TFileWithoutEditor.GetAreaSettings: TArray<TAasAreaSettings>; begin Result := FInner.AreaSettings; end;
-function TFileWithoutEditor.GetReachability: TArray<TAasReachability>; begin Result := FInner.Reachability; end;
-function TFileWithoutEditor.GetNodes: TArray<TAasNode>; begin Result := FInner.Nodes; end;
-function TFileWithoutEditor.GetPortals: TArray<TAasPortal>; begin Result := FInner.Portals; end;
-function TFileWithoutEditor.GetPortalIndex: TArray<Integer>; begin Result := FInner.PortalIndex; end;
-function TFileWithoutEditor.GetClusters: TArray<TAasCluster>; begin Result := FInner.Clusters; end;
-function TFileWithoutEditor.LumpBytes(const AIndex: Integer): TBytes; begin Result := FInner.LumpBytes(AIndex); end;
+function TFileWithoutEditor.GetVersion: Integer;
+begin
+  Result := FInner.Version;
+end;
+function TFileWithoutEditor.GetBspChecksum: Integer;
+begin
+  Result := FInner.BspChecksum;
+end;
+function TFileWithoutEditor.GetHeader: TAasFileHeader;
+begin
+  Result := FInner.Header;
+end;
+function TFileWithoutEditor.GetBBoxes: TArray<TAasBBox>;
+begin
+  Result := FInner.BBoxes;
+end;
+function TFileWithoutEditor.GetVertexes: TArray<TVec3>;
+begin
+  Result := FInner.Vertexes;
+end;
+function TFileWithoutEditor.GetPlanes: TArray<TAasPlane>;
+begin
+  Result := FInner.Planes;
+end;
+function TFileWithoutEditor.GetEdges: TArray<TAasEdge>;
+begin
+  Result := FInner.Edges;
+end;
+function TFileWithoutEditor.GetEdgeIndex: TArray<Integer>;
+begin
+  Result := FInner.EdgeIndex;
+end;
+function TFileWithoutEditor.GetFaces: TArray<TAasFace>;
+begin
+  Result := FInner.Faces;
+end;
+function TFileWithoutEditor.GetFaceIndex: TArray<Integer>;
+begin
+  Result := FInner.FaceIndex;
+end;
+function TFileWithoutEditor.GetAreas: TArray<TAasArea>;
+begin
+  Result := FInner.Areas;
+end;
+function TFileWithoutEditor.GetAreaSettings: TArray<TAasAreaSettings>;
+begin
+  Result := FInner.AreaSettings;
+end;
+function TFileWithoutEditor.GetReachability: TArray<TAasReachability>;
+begin
+  Result := FInner.Reachability;
+end;
+function TFileWithoutEditor.GetNodes: TArray<TAasNode>;
+begin
+  Result := FInner.Nodes;
+end;
+function TFileWithoutEditor.GetPortals: TArray<TAasPortal>;
+begin
+  Result := FInner.Portals;
+end;
+function TFileWithoutEditor.GetPortalIndex: TArray<Integer>;
+begin
+  Result := FInner.PortalIndex;
+end;
+function TFileWithoutEditor.GetClusters: TArray<TAasCluster>;
+begin
+  Result := FInner.Clusters;
+end;
+function TFileWithoutEditor.LumpBytes(const AIndex: Integer): TBytes;
+begin
+  Result := FInner.LumpBytes(AIndex);
+end;
 
 { TStubModels }
 
@@ -592,7 +646,10 @@ begin
       Assert.IsFalse(LContext.AreaTeleporter(4));
       Assert.AreEqual<Integer>(5, LContext.NumAreas);
       // a link that must exist: the heap is not there
-      Assert.WillRaise(procedure begin LContext.ReachabilityExists(1, 2); end, EAccessViolation);
+      Assert.WillRaise(procedure
+        begin
+          LContext.ReachabilityExists(1, 2);
+        end, EAccessViolation);
     finally
       LContext.Free;
     end;
@@ -726,7 +783,10 @@ var
 begin
   LRig := TReachRig.Create(0, '', [], []);
   try
-    Assert.WillRaise(procedure begin LRig.Init.ContinueInitReachability(0); end, EAasReachException);
+    Assert.WillRaise(procedure
+      begin
+        LRig.Init.ContinueInitReachability(0);
+      end, EAasReachException);
   finally
     LRig.Free;
   end;

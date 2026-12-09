@@ -117,25 +117,37 @@ end;
 
 procedure TTestTableExportSaver.DovrebbeAggiungereLEstensioneSeIlNomeNonHaIlPunto;
 begin
-  FSaver.SaveText('out', '.bex', 'm', 'saved %s', function: string begin Result := 'a'; end);
+  FSaver.SaveText('out', '.bex', 'm', 'saved %s', function: string
+    begin
+      Result := 'a';
+    end);
   Assert.AreEqual('save save\out.bex 1 a', FLog[0]);
 end;
 
 procedure TTestTableExportSaver.DovrebbeLasciareIlNomeCheHaIlPunto;
 begin
-  FSaver.SaveText('out.dat', '.bex', 'm', 'saved %s', function: string begin Result := 'a'; end);
+  FSaver.SaveText('out.dat', '.bex', 'm', 'saved %s', function: string
+    begin
+      Result := 'a';
+    end);
   Assert.AreEqual('save save\out.dat 1 a', FLog[0]);
 end;
 
 procedure TTestTableExportSaver.DovrebbeSalvareNellaCartellaDeiSalvataggi;
 begin
-  FSaver.SaveText('out', '.txt', 'm', 'DEHACKED settings saved to %s', function: string begin Result := 'a'; end);
+  FSaver.SaveText('out', '.txt', 'm', 'DEHACKED settings saved to %s', function: string
+    begin
+      Result := 'a';
+    end);
   Assert.AreEqual('print DEHACKED settings saved to save\out.txt', FLog[1]);
 end;
 
 procedure TTestTableExportSaver.DovrebbeTagliareUnTestoInRigheComeUnElencoDiStringhe;
 begin
-  FSaver.SaveText('o', '.txt', 'm', 's %s', function: string begin Result := 'a'#13#10'b'#10'c'; end);
+  FSaver.SaveText('o', '.txt', 'm', 's %s', function: string
+    begin
+      Result := 'a'#13#10'b'#10'c';
+    end);
   Assert.AreEqual('save save\o.txt 3 a/b/c', FLog[0]);
 end;
 
@@ -191,7 +203,10 @@ begin
       LList.Free;
     end;
     FLog.Clear;
-    FSaver.SaveText('o', '', 'm', 's %s', function: string begin Result := LText; end);
+    FSaver.SaveText('o', '', 'm', 's %s', function: string
+      begin
+        Result := LText;
+      end);
     Assert.AreEqual('save save\o ' + IntToStr(LCount) + ' ' + LExpected,
       FLog[0], LText);
   end;

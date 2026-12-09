@@ -103,59 +103,95 @@ end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeAvereLaTabellaDelSenoUgualeAlVecchia;
 begin
-  CheckTable('trig.FineSine', 10240, function(AIndex: Integer): Integer begin Result := TTrigonometry.FineSine(AIndex); end);
+  CheckTable('trig.FineSine', 10240, function(AIndex: Integer): Integer
+    begin
+      Result := TTrigonometry.FineSine(AIndex);
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeAvereLaTabellaDelCosenoUgualeAlVecchio;
 begin
-  CheckTable('trig.FineCosine', FINEANGLES, function(AIndex: Integer): Integer begin Result := TTrigonometry.FineCosine(AIndex); end);
+  CheckTable('trig.FineCosine', FINEANGLES, function(AIndex: Integer): Integer
+    begin
+      Result := TTrigonometry.FineCosine(AIndex);
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeAvereLaTabellaDellaTangenteUgualeAlVecchia;
 begin
-  CheckTable('trig.FineTangent', 4097, function(AIndex: Integer): Integer begin Result := TTrigonometry.FineTangent(AIndex); end);
+  CheckTable('trig.FineTangent', 4097, function(AIndex: Integer): Integer
+    begin
+      Result := TTrigonometry.FineTangent(AIndex);
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeAvereLeTabelleDellArcoTangenteUgualiAlleVecchie;
 begin
-  CheckTable('trig.TanToAngle', 2049, function(AIndex: Integer): Integer begin Result := Integer(TTrigonometry.TanToAngle(AIndex)); end);
-  CheckTable('trig.TanToAngleEx', 65537, function(AIndex: Integer): Integer begin Result := Integer(TTrigonometry.TanToAngleEx(AIndex)); end);
+  CheckTable('trig.TanToAngle', 2049, function(AIndex: Integer): Integer
+    begin
+      Result := Integer(TTrigonometry.TanToAngle(AIndex));
+    end);
+  CheckTable('trig.TanToAngleEx', 65537, function(AIndex: Integer): Integer
+    begin
+      Result := Integer(TTrigonometry.TanToAngleEx(AIndex));
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeAvereLeTabelleDelSenoFissoUgualiAlleVecchie;
 begin
-  CheckTable('trig.FixedSine', 81920, function(AIndex: Integer): Integer begin Result := TTrigonometry.FixedSine(AIndex); end);
-  CheckTable('trig.FixedCosine', FIXEDANGLES, function(AIndex: Integer): Integer begin Result := TTrigonometry.FixedCosine(AIndex); end);
+  CheckTable('trig.FixedSine', 81920, function(AIndex: Integer): Integer
+    begin
+      Result := TTrigonometry.FixedSine(AIndex);
+    end);
+  CheckTable('trig.FixedCosine', FIXEDANGLES, function(AIndex: Integer): Integer
+    begin
+      Result := TTrigonometry.FixedCosine(AIndex);
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeCalcolareLaPendenzaCometSlopeDiv;
 begin
   FRunner.BinUnsigned('trig.SlopeDiv',
-    function(A, B: Cardinal): Cardinal begin Result := TTrigonometry.SlopeDiv(Integer(A), Integer(B)); end);
+    function(A, B: Cardinal): Cardinal
+    begin
+      Result := TTrigonometry.SlopeDiv(Integer(A), Integer(B));
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeCalcolareLaPendenzaEsattaCometSlopeDivEx;
 begin
   FRunner.BinUnsigned('trig.SlopeDivEx',
-    function(A, B: Cardinal): Cardinal begin Result := TTrigonometry.SlopeDivEx(Integer(A), Integer(B)); end);
+    function(A, B: Cardinal): Cardinal
+    begin
+      Result := TTrigonometry.SlopeDivEx(Integer(A), Integer(B));
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeConvertireUnAngoloInGradiECometFixedToAngle;
 begin
   FRunner.BinUnsigned('trig.FixedToAngle',
-    function(A, B: Cardinal): Cardinal begin Result := TTrigonometry.FixedToAngle(Integer(A)); end);
+    function(A, B: Cardinal): Cardinal
+    begin
+      Result := TTrigonometry.FixedToAngle(Integer(A));
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeConvertireUnAngoloInFissoCometAngleToFixed;
 begin
   FRunner.Bin('trig.AngleToFixed',
-    function(A, B: Integer): Integer begin Result := TTrigonometry.AngleToFixed(Cardinal(A)); end);
+    function(A, B: Integer): Integer
+    begin
+      Result := TTrigonometry.AngleToFixed(Cardinal(A));
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeConvertireGradiInPendenzaCometDegToSlope;
 begin
   FRunner.Unary('trig.DegreesToSlope',
-    function(A: Integer): Integer begin Result := TTrigonometry.DegreesToSlope(A); end);
+    function(A: Integer): Integer
+    begin
+      Result := TTrigonometry.DegreesToSlope(A);
+    end);
 end;
 
 procedure TTestMathCoreTrigonometry.DovrebbeDareSenoECosenoNotevoli;

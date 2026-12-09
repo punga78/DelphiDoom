@@ -278,7 +278,10 @@ end;
 
 procedure TTestKeenAudio.LoAltoparlanteDovrebbeRifiutareUnaFrequenzaNonValida;
 begin
-  Assert.WillRaise(procedure begin TKeenSpeakerSynth.Create(0); end, EArgumentOutOfRangeException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenSpeakerSynth.Create(0);
+    end, EArgumentOutOfRangeException);
 end;
 
 procedure TTestKeenAudio.LaSchedaDovrebbeContareLeScrittureETacereSenzaNote;
@@ -298,7 +301,10 @@ begin
   LSource.AddSamples(LBuffer, 0);
   for LIndex := 0 to 499 do
     Assert.AreEqual(0, LBuffer[LIndex]);
-  Assert.WillRaise(procedure begin TKeenOplAdLib.Create(nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TKeenOplAdLib.Create(nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenAudio.LaSchedaDovrebbeSuonareUnaNota;
@@ -433,14 +439,26 @@ end;
 procedure TTestKeenAudio.IlMixerDovrebbeRifiutareIParametriNonValidi;
 begin
   Assert.WillRaise(
-    procedure begin TKeenAudioMixer.Create(nil, [], TKeenAudioLock.Create, RATE); end, EArgumentNilException);
+    procedure
+    begin
+      TKeenAudioMixer.Create(nil, [], TKeenAudioLock.Create, RATE);
+    end, EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenAudioMixer.Create(TCountingManager.Create, [], nil, RATE); end, EArgumentNilException);
+    procedure
+    begin
+      TKeenAudioMixer.Create(TCountingManager.Create, [], nil, RATE);
+    end, EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenAudioMixer.Create(TCountingManager.Create, [nil], TKeenAudioLock.Create, RATE); end,
+    procedure
+    begin
+      TKeenAudioMixer.Create(TCountingManager.Create, [nil], TKeenAudioLock.Create, RATE);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenAudioMixer.Create(TCountingManager.Create, [], TKeenAudioLock.Create, 100); end,
+    procedure
+    begin
+      TKeenAudioMixer.Create(TCountingManager.Create, [], TKeenAudioLock.Create, 100);
+    end,
     EArgumentOutOfRangeException);
 end;
 
@@ -476,7 +494,9 @@ var
 begin
   LInner := TCountingManager.Create;
   LInnerIntf := LInner;
-  LLocked := TKeenLockedSoundManager.Create(LInnerIntf, TKeenAudioLock.Create, procedure begin end);
+  LLocked := TKeenLockedSoundManager.Create(LInnerIntf, TKeenAudioLock.Create, procedure
+    begin
+    end);
   Assert.AreEqual(Ord(ksmPC), Ord(LLocked.Mode));
   LLocked.Mode := ksmOff;
   LLocked.PlaySound(1);
@@ -488,12 +508,27 @@ begin
   Assert.AreEqual('GMPXTD', LInner.Calls);
   Assert.AreEqual(1, LInner.Services);
   Assert.WillRaise(
-    procedure begin TKeenLockedSoundManager.Create(nil, TKeenAudioLock.Create, procedure begin end); end,
+    procedure
+    begin
+      TKeenLockedSoundManager.Create(nil, TKeenAudioLock.Create,
+        procedure
+        begin
+        end);
+    end,
     EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenLockedSoundManager.Create(LInnerIntf, nil, procedure begin end); end, EArgumentNilException);
+    procedure
+    begin
+      TKeenLockedSoundManager.Create(LInnerIntf, nil,
+        procedure
+        begin
+        end);
+    end, EArgumentNilException);
   Assert.WillRaise(
-    procedure begin TKeenLockedSoundManager.Create(LInnerIntf, TKeenAudioLock.Create, nil); end, EArgumentNilException);
+    procedure
+    begin
+      TKeenLockedSoundManager.Create(LInnerIntf, TKeenAudioLock.Create, nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestKeenAudio.IlLucchettoDovrebbeLasciarRientrareLoStessoThread;

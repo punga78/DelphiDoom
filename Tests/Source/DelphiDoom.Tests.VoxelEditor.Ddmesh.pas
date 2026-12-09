@@ -101,20 +101,32 @@ end;
 
 procedure TTestVoxelEditorDdmeshFormat.DovrebbeRifiutareUnaIntestazioneSbagliata;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdmeshFormat.Read(Mesh($12345678, 1, 8, 0, 1, 1, 2, 3), FModel); end,
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdmeshFormat.Read(Mesh($12345678, 1, 8, 0, 1, 1, 2, 3), FModel);
+    end,
     EVoxelEditorException);
-  Assert.WillRaise(procedure begin TVoxelEditorDdmeshFormat.Read(nil, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdmeshFormat.Read(nil, FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdmeshFormat.DovrebbeRifiutareUnaVersioneSconosciuta;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 2, 8, 0, 1, 1, 2, 3), FModel); end,
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 2, 8, 0, 1, 1, 2, 3), FModel);
+    end,
     EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdmeshFormat.DovrebbeRifiutareUnVoxelFuoriDalCubo;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 1, 8, 0, 1, 8, 0, 0), FModel); end,
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 1, 8, 0, 1, 8, 0, 0), FModel);
+    end,
     EVoxelEditorException);
 end;
 
@@ -122,17 +134,26 @@ procedure TTestVoxelEditorDdmeshFormat.DovrebbeRifiutareUnElencoCheSuperaIlFile;
 var
   LBytes: TBytes;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 1, 8, 0, 5, 1, 2, 3), FModel); end,
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 1, 8, 0, 5, 1, 2, 3), FModel);
+    end,
     EVoxelEditorException);
   // a count of quads that is more than the file holds
   LBytes := Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 1, 8, 0, 1, 1, 2, 3);
   PInteger(@LBytes[12])^ := 1000;
-  Assert.WillRaise(procedure begin TVoxelEditorDdmeshFormat.Read(LBytes, FModel); end, EVoxelEditorException);
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdmeshFormat.Read(LBytes, FModel);
+    end, EVoxelEditorException);
 end;
 
 procedure TTestVoxelEditorDdmeshFormat.DovrebbeRifiutareUnNumeroDiQuadriNegativo;
 begin
-  Assert.WillRaise(procedure begin TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 1, 8, -1, 1, 1, 2, 3), FModel); end,
+  Assert.WillRaise(procedure
+    begin
+      TVoxelEditorDdmeshFormat.Read(Mesh(VOXEL_EDITOR_DDMESH_MAGIC, 1, 8, -1, 1, 1, 2, 3), FModel);
+    end,
     EVoxelEditorException);
 end;
 

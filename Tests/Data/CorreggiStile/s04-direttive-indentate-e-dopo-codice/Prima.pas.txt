@@ -1,0 +1,18 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of Esempio                                                }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit Esempio;
+interface
+  {$IFDEF A}
+const X = 1;
+  {$ELSE}
+const X = 2;
+    {$ENDIF}
+const Y = 3; {$IFDEF B}
+{$ENDIF}
+implementation
+end.

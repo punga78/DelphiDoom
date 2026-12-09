@@ -170,11 +170,20 @@ var
 begin
   LScript := TXcomRuleMissionScript.Create('S');
   try
-    Assert.WillRaise(procedure begin LScript.GetMissionTypes(0); end, EXcomModException);
-    Assert.WillRaise(procedure begin LScript.Generate(0, 1, TXcomFixedRandom.Create(0)); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LScript.GetMissionTypes(0);
+      end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LScript.Generate(0, 1, TXcomFixedRandom.Create(0));
+      end, EXcomModException);
     LScript.Load(Parse('{missionWeights: {6: {B: 1}}}'));
     // no set at or before month 3: the C++ reads before the start of the vector
-    Assert.WillRaise(procedure begin LScript.Generate(3, 1, TXcomFixedRandom.Create(0)); end, EXcomModException);
+    Assert.WillRaise(procedure
+      begin
+        LScript.Generate(3, 1, TXcomFixedRandom.Create(0));
+      end, EXcomModException);
   finally
     LScript.Free;
   end;

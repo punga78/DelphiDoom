@@ -132,23 +132,38 @@ end;
 
 procedure TTestXcomMapReader.DovrebbeRifiutareUnaDimensioneNegativa;
 begin
-  Assert.WillRaise(procedure begin FReader.Read(TXcomTestBuilders.Bytes([200, 2, 1])); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Read(TXcomTestBuilders.Bytes([200, 2, 1]));
+    end, EXcomDataException);
 end;
 
 procedure TTestXcomMapReader.DovrebbeRifiutareUnaDimensioneZero;
 begin
-  Assert.WillRaise(procedure begin FReader.Read(TXcomTestBuilders.Bytes([2, 0, 1])); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Read(TXcomTestBuilders.Bytes([2, 0, 1]));
+    end, EXcomDataException);
 end;
 
 procedure TTestXcomMapReader.DovrebbeRifiutareTroppeCelle;
 begin
-  Assert.WillRaise(procedure begin FReader.Read(Block(1, 1, 1, 2)); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Read(Block(1, 1, 1, 2));
+    end, EXcomDataException);
 end;
 
 procedure TTestXcomMapReader.DovrebbeRifiutareUnFileSenzaIntestazione;
 begin
-  Assert.WillRaise(procedure begin FReader.ReadHeader(TXcomTestBuilders.Bytes([1, 2])); end, EXcomDataException);
-  Assert.WillRaise(procedure begin FReader.Read(nil); end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.ReadHeader(TXcomTestBuilders.Bytes([1, 2]));
+    end, EXcomDataException);
+  Assert.WillRaise(procedure
+    begin
+      FReader.Read(nil);
+    end, EXcomDataException);
 end;
 
 procedure TTestXcomMapReader.DovrebbeDareLaCellaDalPianoPiuBasso;
@@ -177,9 +192,18 @@ var
   LMap: TXcomMap;
 begin
   LMap := FReader.Read(Block(2, 2, 1, 4));
-  Assert.WillRaise(procedure begin LMap.CellAt(2, 0, 0); end, EXcomException);
-  Assert.WillRaise(procedure begin LMap.CellAt(0, 0, 1); end, EXcomException);
-  Assert.WillRaise(procedure begin LMap.CellAt(0, -1, 0); end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.CellAt(2, 0, 0);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.CellAt(0, 0, 1);
+    end, EXcomException);
+  Assert.WillRaise(procedure
+    begin
+      LMap.CellAt(0, -1, 0);
+    end, EXcomException);
 end;
 
 initialization

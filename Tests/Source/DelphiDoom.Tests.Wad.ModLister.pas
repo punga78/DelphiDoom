@@ -363,7 +363,10 @@ end;
 
 procedure TTestGameModLister.DovrebbeRifiutareUnDiscoNil;
 begin
-  Assert.WillRaise(procedure begin TGameModLister.Create(nil, FSettings); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      TGameModLister.Create(nil, FSettings);
+    end, EArgumentNilException);
 end;
 
 procedure TTestGameModLister.DovrebbeElencareDalDiscoVero;
