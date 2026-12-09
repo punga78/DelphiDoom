@@ -1,0 +1,100 @@
+//------------------------------------------------------------------------------
+//
+//  DelphiDoom: Engine - the cleaning of the OpenGL renderer
+//  Copyright (C) 2004-2022 by Jim Valavanis
+//
+//  This program is free software; you can redistribute it and/or
+//  modify it under the terms of the GNU General Public License
+//  as published by the Free Software Foundation; either version 2
+//  of the License, or (at your option) any later version.
+//
+//------------------------------------------------------------------------------
+//  Site  : https://sourceforge.net/projects/delphidoom/
+//------------------------------------------------------------------------------
+
+{$I Doom32.inc}
+
+unit DelphiDoom.Engine.GlShutdown;
+
+interface
+
+uses
+  DelphiDoom.DynLights.Intf;
+
+type
+  /// <summary>
+  ///   What the OpenGL renderer frees when a level ends and when the program ends (it was gld_FreeSectorLists,
+  ///   gld_CleanMemory and R_ShutDownOpenGL of gl_render.pas)
+  /// </summary>
+  /// <remarks>
+  ///   Static methods, cold path (once per level and once per run): nothing is held here, the loops of the
+  ///   sectors are the ones of gl_render and the lists belong to OpenGL
+  /// </remarks>
+  TEngineGlShutdown = class sealed
+  strict private
+    class procedure FreeSectorLists; static;
+  public
+    /// <summary>Deletes the display lists of the sectors and the textures of flats, walls, patches and models</summary>
+    class procedure CleanMemory; static;
+    /// <summary>Gives back everything the renderer holds, if the OpenGL context exists</summary>
+    /// <param name="ADynamicLights">The cache of the dynamic lights of the level; nil if there is none</param>
+    class procedure ShutDown(const ADynamicLights: IDynLightRenderCache); static;
+  end;
+
+implementation
+
+uses
+  dglOpenGL,
+  gl_ambient,
+  gl_automap,
+  gl_clipper,
+  gl_defs,
+  gl_lightmaps,
+  gl_main,
+  gl_models,
+  gl_render,
+  gl_shadows,
+  gl_sky,
+  gl_tex,
+  gl_voxels,
+  p_setup,
+  r_dynlights;
+
+{ TEngineGlShutdown }
+
+class procedure TEngineGlShutdown.FreeSectorLists;
+var
+  i: integer;
+begin
+  for i := 0 to numsectors - 1 do
+    if (sectorloops[i].list <> 0) and (sectorloops[i].list <> GL_BAD_LIST) then
+      glDeleteLists(sectorloops[i].list, 1);
+end;
+
+class procedure TEngineGlShutdown.CleanMemory;
+begin
+  FreeSectorLists;
+  gld_CleanTextures;
+  gld_CleanPatchTextures;
+  gld_CleanModelTextures;
+end;
+
+class procedure TEngineGlShutdown.ShutDown(const ADynamicLights: IDynLightRenderCache);
+begin
+  if GL_Initialized then
+  begin
+    gld_SkyDone;
+    if ADynamicLights <> nil then
+      ADynamicLights.Clear;
+    TRendererDynLights.R_FreeDynamicLightItems;
+    gld_DynamicShadowsDone;
+    gld_ModelsDone;
+    gld_VoxelsDone;
+    gld_LightmapDone;
+    gld_ClipperDone;
+    gld_AmbientDone;
+    gld_ShutDownAutomap;
+  end;
+end;
+
+end.

@@ -1413,6 +1413,7 @@ uses
   DelphiDoom.Engine.GlScene.WallPainter in '..\OpenGl\Legacy\DelphiDoom.Engine.GlScene.WallPainter.pas',
   DelphiDoom.Engine.GlLevel.Preprocessor in '..\OpenGl\Legacy\DelphiDoom.Engine.GlLevel.Preprocessor.pas',
   DelphiDoom.Engine.GlScene.Fog in '..\OpenGl\Legacy\DelphiDoom.Engine.GlScene.Fog.pas',
+  DelphiDoom.Engine.GlShutdown in '..\OpenGl\Legacy\DelphiDoom.Engine.GlShutdown.pas',
   DelphiDoom.Engine.GlScene.FlatPainter in '..\OpenGl\Legacy\DelphiDoom.Engine.GlScene.FlatPainter.pas',
   DelphiDoom.Engine.GlScene.ModelPainter in '..\OpenGl\Legacy\DelphiDoom.Engine.GlScene.ModelPainter.pas',
   DelphiDoom.Engine.GlScene.VoxelPainter in '..\OpenGl\Legacy\DelphiDoom.Engine.GlScene.VoxelPainter.pas',
