@@ -317,13 +317,36 @@ begin
     for LArea := 1 to LAreas do
     begin
       case LArea of
-        1: begin LContents := 0; LFlags := AREA_GROUNDED; end;
-        2: begin LContents := AREACONTENTS_WATER; LFlags := AREA_GROUNDED or AREA_LIQUID; end;
-        3: begin LContents := AREACONTENTS_JUMPPAD; LFlags := AREA_GROUNDED or AREA_LADDER; end;
-        4: begin LContents := AREACONTENTS_CLUSTERPORTAL; LFlags := AREA_GROUNDED; end;
-        5: begin LContents := AREACONTENTS_DONOTENTER; LFlags := AREA_GROUNDED; end;
+        1:
+          begin
+            LContents := 0;
+            LFlags := AREA_GROUNDED;
+          end;
+        2:
+          begin
+            LContents := AREACONTENTS_WATER;
+            LFlags := AREA_GROUNDED or AREA_LIQUID;
+          end;
+        3:
+          begin
+            LContents := AREACONTENTS_JUMPPAD;
+            LFlags := AREA_GROUNDED or AREA_LADDER;
+          end;
+        4:
+          begin
+            LContents := AREACONTENTS_CLUSTERPORTAL;
+            LFlags := AREA_GROUNDED;
+          end;
+        5:
+          begin
+            LContents := AREACONTENTS_DONOTENTER;
+            LFlags := AREA_GROUNDED;
+          end;
       else
-        begin LContents := AREACONTENTS_TELEPORTER or AREACONTENTS_LAVA; LFlags := AREA_GROUNDED or AREA_BRIDGE; end;
+        begin
+          LContents := AREACONTENTS_TELEPORTER or AREACONTENTS_LAVA;
+          LFlags := AREA_GROUNDED or AREA_BRIDGE;
+        end;
       end;
       LSetting.Contents := LContents;
       LSetting.AreaFlags := LFlags;

@@ -323,11 +323,11 @@ begin
   LGoldenFolder := TPath.GetFullPath(ExtractFilePath(ParamStr(0)) + '..\..\..\..\Tests\Data\Collision\OpenArena');
   if (not TDirectory.Exists(LGoldenFolder)) or (Length(TDirectory.GetFiles(LGoldenFolder, '*.golden.txt')) = 0) then
     raise ETestIgnored.Create('nessuna risposta del C (Tools\Verifica\118\Make-OpenArena-Golden.ps1): prova ignorata');
-  {$IFDEF CPUX64}
+{$IFDEF CPUX64}
   LTolerance := 0;
-  {$ELSE}
+{$ELSE}
   LTolerance := 4;
-  {$ENDIF}
+{$ENDIF}
   LMaps := 0;
   LTraces := 0;
   LTraceDiffs := 0;

@@ -238,13 +238,13 @@ begin
         LExpected := MakeBuffer(LCount * 4 + 16);
         LPascal := MakeBuffer(LCount * 4 + 16);
         LActual := MakeBuffer(LCount * 4 + 16);
-        {$IFDEF CPUX86}
+{$IFDEF CPUX86}
         OldFillDWord(@LExpected[GUARD_BYTES + LOffset], LCount, LValue);
-        {$ELSE}
+{$ELSE}
         // no assembler in this build: what rep stosd writes, one value at a time
         for LIndex := 0 to LCount - 1 do
           Move(LValue, LExpected[GUARD_BYTES + LOffset + LIndex * SizeOf(LValue)], SizeOf(LValue));
-        {$ENDIF}
+{$ENDIF}
         TMemoryFill.FillDWords(@LPascal[GUARD_BYTES + LOffset], LCount, LValue);
         d_delphi.FillDWord(@LActual[GUARD_BYTES + LOffset], LCount, LValue);
         AssertSameBytes(LExpected, LPascal,

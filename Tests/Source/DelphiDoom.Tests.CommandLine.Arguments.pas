@@ -155,8 +155,14 @@ var
   LLine: ICommandLine;
 begin
   LLine := Make(['a.exe']);
-  Assert.WillRaise(procedure begin LLine[1]; end, ECommandLineException);
-  Assert.WillRaise(procedure begin LLine[-1]; end, ECommandLineException);
+  Assert.WillRaise(procedure
+    begin
+      LLine[1];
+    end, ECommandLineException);
+  Assert.WillRaise(procedure
+    begin
+      LLine[-1];
+    end, ECommandLineException);
 end;
 
 procedure TTestCommandLineArguments.TestEmptyCommandLine;

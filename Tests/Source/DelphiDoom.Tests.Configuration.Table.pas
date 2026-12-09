@@ -206,18 +206,51 @@ var
   LItem: IConfigurationItem;
 begin
   LItem := NewItem('a', cikInteger);
-  Assert.WillRaise(procedure begin LItem.GetString; end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.SetBoolean(True); end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.ForceString('x'); end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.ActualBoolean; end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.ForceBoolean(True); end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.GetString;
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.SetBoolean(True);
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.ForceString('x');
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.ActualBoolean;
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.ForceBoolean(True);
+    end, EConfigurationException);
   LItem := NewItem('b', cikBoolean);
-  Assert.WillRaise(procedure begin LItem.GetInteger; end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.SetString('x'); end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.ForceInteger(1); end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.ActualString; end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.ActualInteger; end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.SetInteger(1); end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.GetInteger;
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.SetString('x');
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.ForceInteger(1);
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.ActualString;
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.ActualInteger;
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.SetInteger(1);
+    end, EConfigurationException);
 end;
 
 procedure TTestConfigurationTable.DovrebbeRifiutareUnGruppoComeValore;
@@ -225,8 +258,14 @@ var
   LItem: IConfigurationItem;
 begin
   LItem := TConfigurationFactory.CreateGroup('Display');
-  Assert.WillRaise(procedure begin LItem.GetInteger; end, EConfigurationException);
-  Assert.WillRaise(procedure begin LItem.GetBoolean; end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.GetInteger;
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LItem.GetBoolean;
+    end, EConfigurationException);
 end;
 
 procedure TTestConfigurationTable.DovrebbeRifiutareUnaRigaSenzaVariabile;
@@ -275,8 +314,14 @@ var
   LTable: IConfigurationTable;
 begin
   LTable := TConfigurationFactory.CreateTable(TArray<IConfigurationItem>.Create(NewItem('a', cikInteger)));
-  Assert.WillRaise(procedure begin LTable.Item(1); end, EConfigurationException);
-  Assert.WillRaise(procedure begin LTable.Item(-1); end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LTable.Item(1);
+    end, EConfigurationException);
+  Assert.WillRaise(procedure
+    begin
+      LTable.Item(-1);
+    end, EConfigurationException);
 end;
 
 procedure TTestConfigurationTable.DovrebbeRifiutareUnaRigaNil;
@@ -293,9 +338,15 @@ var
   LTable: IConfigurationTable;
 begin
   LTable := TConfigurationFactory.CreateTable(nil);
-  Assert.WillRaise(procedure begin TConfigurationFactory.CreateTableStore(nil, FFormat); end,
+  Assert.WillRaise(procedure
+    begin
+      TConfigurationFactory.CreateTableStore(nil, FFormat);
+    end,
     EArgumentNilException);
-  Assert.WillRaise(procedure begin TConfigurationFactory.CreateTableStore(LTable, nil); end,
+  Assert.WillRaise(procedure
+    begin
+      TConfigurationFactory.CreateTableStore(LTable, nil);
+    end,
     EArgumentNilException);
 end;
 
@@ -391,7 +442,10 @@ var
   LStore: IConfigurationTableStore;
 begin
   LStore := TConfigurationFactory.CreateTableStore(TConfigurationFactory.CreateTable(nil), FFormat);
-  Assert.WillRaise(procedure begin LStore.Reset('a', 1, nil); end, EArgumentNilException);
+  Assert.WillRaise(procedure
+    begin
+      LStore.Reset('a', 1, nil);
+    end, EArgumentNilException);
 end;
 
 procedure TTestConfigurationTable.DovrebbeDareFalsoForzandoUnNomeSconosciuto;

@@ -136,7 +136,10 @@ var
 begin
   LSource := Open('a');
   try
-    Assert.WillRaise(procedure begin LSource.ExpectTokenString('b'); end, EBotChatParseException);
+    Assert.WillRaise(procedure
+      begin
+        LSource.ExpectTokenString('b');
+      end, EBotChatParseException);
     Assert.AreEqual('P3|file f.c, line 1: expected b, found a\x0A/', Printed);
   finally
     LSource.Free;
@@ -149,7 +152,10 @@ var
 begin
   LSource := Open('');
   try
-    Assert.WillRaise(procedure begin LSource.ExpectTokenString('b'); end, EBotChatParseException);
+    Assert.WillRaise(procedure
+      begin
+        LSource.ExpectTokenString('b');
+      end, EBotChatParseException);
     Assert.AreEqual('P3|file f.c, line 1: couldn''t find expected b\x0A/', Printed);
   finally
     LSource.Free;
@@ -163,7 +169,11 @@ var
 begin
   LSource := Open('abc');
   try
-    Assert.WillRaise(procedure var LT: TIdToken; begin LSource.ExpectTokenType(TT_STRING, 0, LT); end,
+    Assert.WillRaise(procedure
+      var LT: TIdToken;
+      begin
+        LSource.ExpectTokenType(TT_STRING, 0, LT);
+      end,
       EBotChatParseException);
     Assert.AreEqual('P3|file f.c, line 1: expected a string, found abc\x0A/', Printed);
   finally
@@ -172,7 +182,11 @@ begin
   FImport.Lines.Clear;
   LSource := Open('"abc"');
   try
-    Assert.WillRaise(procedure var LT: TIdToken; begin LSource.ExpectTokenType(TT_NUMBER, 0, LT); end,
+    Assert.WillRaise(procedure
+      var LT: TIdToken;
+      begin
+        LSource.ExpectTokenType(TT_NUMBER, 0, LT);
+      end,
       EBotChatParseException);
     Assert.AreEqual('P3|file f.c, line 1: expected a number, found "abc"\x0A/', Printed);
     LToken := TIdToken.Create;
@@ -188,7 +202,11 @@ begin
   LSource := Open('3.5');
   try
     // the original prints an uninitialised buffer before the names of the flags
-    Assert.WillRaise(procedure var LT: TIdToken; begin LSource.ExpectTokenType(TT_NUMBER, TT_INTEGER, LT); end,
+    Assert.WillRaise(procedure
+      var LT: TIdToken;
+      begin
+        LSource.ExpectTokenType(TT_NUMBER, TT_INTEGER, LT);
+      end,
       EBotChatParseException);
     Assert.AreEqual('P3|file f.c, line 1: expected  integer, found 3.5\x0A/', Printed);
   finally
@@ -197,7 +215,11 @@ begin
   FImport.Lines.Clear;
   LSource := Open('3');
   try
-    Assert.WillRaise(procedure var LT: TIdToken; begin LSource.ExpectTokenType(TT_NUMBER, TT_HEX or TT_LONG or TT_UNSIGNED or TT_FLOAT, LT); end,
+    Assert.WillRaise(procedure
+      var LT: TIdToken;
+      begin
+        LSource.ExpectTokenType(TT_NUMBER, TT_HEX or TT_LONG or TT_UNSIGNED or TT_FLOAT, LT);
+      end,
       EBotChatParseException);
     Assert.IsTrue(Pos('hex long unsigned float', Printed) > 0);
   finally
@@ -211,7 +233,11 @@ var
 begin
   LSource := Open(';');
   try
-    Assert.WillRaise(procedure var LT: TIdToken; begin LSource.ExpectTokenType(TT_PUNCTUATION, P_COMMA, LT); end,
+    Assert.WillRaise(procedure
+      var LT: TIdToken;
+      begin
+        LSource.ExpectTokenType(TT_PUNCTUATION, P_COMMA, LT);
+      end,
       EBotChatParseException);
     Assert.AreEqual('P3|file f.c, line 1: found ;\x0A/', Printed);
   finally
@@ -243,8 +269,16 @@ var
 begin
   LSource := Open('');
   try
-    Assert.WillRaise(procedure var LT: TIdToken; begin LSource.ExpectAnyToken(LT); end, EBotChatParseException);
-    Assert.WillRaise(procedure var LT: TIdToken; begin LSource.ExpectTokenType(TT_NAME, 0, LT); end,
+    Assert.WillRaise(procedure
+      var LT: TIdToken;
+      begin
+        LSource.ExpectAnyToken(LT);
+      end, EBotChatParseException);
+    Assert.WillRaise(procedure
+      var LT: TIdToken;
+      begin
+        LSource.ExpectTokenType(TT_NAME, 0, LT);
+      end,
       EBotChatParseException);
     Assert.AreEqual('P3|file f.c, line 1: couldn''t read expected token\x0A/P3|file f.c, line 1: couldn''t read expected token\x0A/', Printed);
   finally

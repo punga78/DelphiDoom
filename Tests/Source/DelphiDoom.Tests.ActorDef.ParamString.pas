@@ -107,7 +107,10 @@ begin
     LOldRef := LOldRandom;
     LNewRandom := TFakeParamRandom.Create(40 + LIndex);
     LNewRef := LNewRandom;
-    Legacy_NRandomSource := function: Integer begin Result := LOldRandom.Next; end;
+    Legacy_NRandomSource := function: Integer
+      begin
+        Result := LOldRandom.Next;
+      end;
     Assert.AreEqual(Legacy_EvalString(Texts[LIndex]), TActorDefParamString.Evaluate(Texts[LIndex], LNewRef),
       Texts[LIndex]);
     Assert.AreEqual(LOldRandom.Draws, LNewRandom.Draws, 'draws ' + Texts[LIndex]);

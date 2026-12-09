@@ -108,7 +108,9 @@ end;
 
 procedure TTestConsoleStandardCommands.TestListWritesTheSortedNamesAndTheTotal;
 begin
-  FRegistry.Add('zeta', procedure(const AParam1, AParam2: string) begin end);
+  FRegistry.Add('zeta', procedure(const AParam1, AParam2: string)
+    begin
+    end);
   FInterpreter.Execute('list');
   Assert.AreEqual('CMDLIST' + EOL + 'EXEC' + EOL + 'EXECCOMMANDFILE' + EOL + 'LIST' + EOL + 'LISTCMDS' + EOL +
     'PRINTF' + EOL + 'WRITE' + EOL + 'WRITELN' + EOL + 'ZETA' + EOL + '9 total commands.' + EOL,

@@ -245,9 +245,18 @@ var
 begin
   LLinks := Links(5);
   try
-    Assert.WillRaise(procedure begin LLinks.NextArea(99); end, EAasLinkException);
-    Assert.WillRaise(procedure begin LLinks.AreaHead(99); end, EAasLinkException);
-    Assert.WillRaise(procedure begin LLinks.Unlink(99); end, EAasLinkException);
+    Assert.WillRaise(procedure
+      begin
+        LLinks.NextArea(99);
+      end, EAasLinkException);
+    Assert.WillRaise(procedure
+      begin
+        LLinks.AreaHead(99);
+      end, EAasLinkException);
+    Assert.WillRaise(procedure
+      begin
+        LLinks.Unlink(99);
+      end, EAasLinkException);
   finally
     LLinks.Free;
   end;
