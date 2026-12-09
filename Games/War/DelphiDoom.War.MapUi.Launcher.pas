@@ -16,7 +16,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Level.Intf,
   DelphiDoom.War.Graphics.Intf, DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Map.Intf, DelphiDoom.War.Sound.Intf,
-  DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.MapUi.Intf;
+  DelphiDoom.War.Ui.Intf, DelphiDoom.War.Ui.SceneBase, DelphiDoom.War.MapUi.Intf, DelphiDoom.War.Model.Rescue.Intf;
 
 type
   /// <summary>
@@ -35,10 +35,13 @@ type
     FUnsignedDirections: Boolean;
     FServices: TWarSceneServices;
     FHasServices: Boolean;
+    FPortMissions: IWarPortMissions;
   public
     constructor Create(const ALevels: IWarLevelLoader; const AGraphics: IWarGraphics; const AUnits: IWarUnitCatalog;
       const AObjectives: IWarObjectives; const ARandom: IWarRandom; AUnsignedDirections: Boolean);
     procedure AttachServices(const AServices: TWarSceneServices);
+    /// <summary>The rules of missions that the port adds to the table of the C; nil (the default) gives none</summary>
+    property PortMissions: IWarPortMissions read FPortMissions write FPortMissions;
     function CreateCampaignMap(AMapType: Integer): IWarScene;
     function CreateCustomMap(AMapIndex, APlayerRace, AEnemyRace: Integer): IWarScene;
   end;
@@ -85,6 +88,7 @@ begin
   LSetup.TilesetPixels := FGraphics.GetTileset(LLevel.Info.TilesetIndex).Pixels;
   LSetup.Units := FUnits;
   LSetup.Objectives := FObjectives;
+  LSetup.PortMissions := FPortMissions;
   LSetup.Random := FRandom;
   LSetup.MapType := AMapType;
   LSetup.UnsignedDirections := FUnsignedDirections;
