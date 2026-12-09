@@ -1,0 +1,17 @@
+# Terze parti e cartelle generate escluse dal controllo di stile (issue #260, docs\STILE.md).
+# Una voce per riga; le righe vuote e quelle che iniziano per # si ignorano.
+#   percorso\relativo   prefisso (cartella o file) rispetto alla radice del repository
+#   **\nome             ogni cartella o file con quel nome, a qualsiasi livello
+Framework\PascalScript
+Framework\OpenGlBinding\dglOpenGL.pas
+Strumenti\DD_IDE\SynEdit
+Reference
+.claude
+bin
+dcu
+logs
+**\__history
+**\Win32
+**\Win64
+Tests\Data\Stile
+Tests\Data\Strati

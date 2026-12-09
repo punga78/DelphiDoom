@@ -1,0 +1,3 @@
+# Unit storiche trattate come "enormi" dal controllo di stile (issue #260, docs\STILE.md), oltre a
+# quelle che superano da sole la soglia (3000 righe): nel diff si controllano solo le routine toccate.
+# Una voce per riga (percorso relativo alla radice); le righe vuote e quelle con # si ignorano.
