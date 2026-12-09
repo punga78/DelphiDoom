@@ -22,16 +22,16 @@ type
     const
       OwnsGiveBody = False;
       // the game of the project decides: Strife has the negative armor, Doom the old scatter version
-      {$IFDEF STRIFE}
+{$IFDEF STRIFE}
       AllowsNegativeArmor = True;
-      {$ELSE}
+{$ELSE}
       AllowsNegativeArmor = False;
-      {$ENDIF}
-      {$IFDEF DOOM}
+{$ENDIF}
+{$IFDEF DOOM}
       DroppedScatterVersion = VERSION117;
-      {$ELSE}
+{$ELSE}
       DroppedScatterVersion = VERSION207;
-      {$ENDIF}
+{$ENDIF}
     class var ShimMaxHealth: integer;
     class var ShimNeedsCompatibility: boolean;
     class function NeedsCompatibility: boolean; static;
