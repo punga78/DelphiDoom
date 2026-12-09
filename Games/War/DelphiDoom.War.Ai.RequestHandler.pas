@@ -44,7 +44,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.War.Ai.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types,
   DelphiDoom.War.Model.Context, DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.State.Types,
   DelphiDoom.War.Model.State.Train, DelphiDoom.War.Model.Stats.Types, DelphiDoom.War.Model.UnitClassifier,
-  DelphiDoom.War.Model.UnitProducers, DelphiDoom.War.Model.World;
+  DelphiDoom.War.Model.UnitProducers, DelphiDoom.War.Model.World, DelphiDoom.War.Model.StateStorage;
 
 { TWarAiRequestHandler }
 

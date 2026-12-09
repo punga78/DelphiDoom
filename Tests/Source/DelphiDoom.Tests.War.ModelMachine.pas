@@ -76,7 +76,7 @@ implementation
 
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types,
-  DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.StateMachine;
+  DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.Context;
 
 var
   GReasons: array of Integer;

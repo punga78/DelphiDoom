@@ -67,7 +67,7 @@ implementation
 
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Commands.Types,
-  DelphiDoom.War.MapUi.CommandData.Data;
+  DelphiDoom.War.MapUi.CommandData.Data, DelphiDoom.War.Render.Types;
 
 { TWarMapCommandRunner }
 

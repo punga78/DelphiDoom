@@ -43,7 +43,8 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry;
+  DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry,
+  DelphiDoom.War.Model.StateMachine;
 
 { TWarMovementCommands }
 

@@ -282,7 +282,6 @@ begin
   FRig.Grid.SetStaticEntity(20, 14, 1, 3, 9);
   LSlot := FRig.AddDude(WAR_UNIT_FOOTMAN, 14, 15);
   Walk(LSlot, 26, 15);
-  LInside := False;
   LCrossing := -1;
   for LTic := 1 to 3600 do
   begin

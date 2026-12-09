@@ -109,7 +109,7 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Types,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Model.State.Repairing,
-  DelphiDoom.War.Model.Context, DelphiDoom.War.Model.State.Build;
+  DelphiDoom.War.Model.Context, DelphiDoom.War.Model.State.Build, DelphiDoom.War.Model.StateMachine;
 
 { TTestWarConstructionBuild }
 

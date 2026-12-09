@@ -47,7 +47,7 @@ type
 implementation
 
 uses
-  System.Math, DelphiDoom.War.Model.UnitGeometry;
+  System.Math, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.State.Types;
 
 { TWarNearUnits }
 

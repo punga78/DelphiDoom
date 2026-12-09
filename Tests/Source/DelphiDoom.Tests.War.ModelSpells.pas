@@ -132,7 +132,8 @@ implementation
 uses
   System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Context,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.Animations, DelphiDoom.War.Model.Spells,
-  DelphiDoom.War.Model.State.Cast, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Model.Math;
+  DelphiDoom.War.Model.State.Cast, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Model.Math,
+  DelphiDoom.War.Model.StateMachine;
 
 { TTestWarAnimations }
 

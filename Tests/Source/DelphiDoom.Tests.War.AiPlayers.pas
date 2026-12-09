@@ -139,7 +139,8 @@ uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Ai.Types, DelphiDoom.War.Ai.Player,
   DelphiDoom.War.Ai.Registry, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types,
   DelphiDoom.War.Model.Factory, DelphiDoom.War.Model.Context, DelphiDoom.War.Model.Commands.Dispatcher,
-  DelphiDoom.War.Model.UnitProducers, DelphiDoom.War.Model.Stats.Types;
+  DelphiDoom.War.Model.UnitProducers, DelphiDoom.War.Model.Stats.Types, DelphiDoom.War.Model.StateMachine,
+  DelphiDoom.War.Model.StateStorage;
 
 { TCountingHandler }
 

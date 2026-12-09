@@ -54,7 +54,8 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Combat;
+  DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Combat,
+  DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.State.Types;
 
 { TTestWarCombat }
 

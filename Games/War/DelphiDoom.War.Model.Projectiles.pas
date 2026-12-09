@@ -72,7 +72,8 @@ implementation
 
 uses
   System.Math, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Math, DelphiDoom.War.Model.Intf,
-  DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Model.Animations, DelphiDoom.War.Model.Construction.Types;
+  DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Model.Animations, DelphiDoom.War.Model.Construction.Types,
+  DelphiDoom.War.Model.State.Types;
 
 type
   TProjectileData = record

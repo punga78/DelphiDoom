@@ -82,7 +82,7 @@ implementation
 
 uses
   DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types,
-  DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Math;
+  DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Math, DelphiDoom.War.Model.StateMachine;
 
 function TileCenter(ATileX, ATileY: Integer): TWarVec2;
 begin

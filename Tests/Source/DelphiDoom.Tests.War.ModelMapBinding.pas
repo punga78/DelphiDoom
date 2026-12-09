@@ -59,7 +59,8 @@ uses
   System.Generics.Collections, DelphiDoom.War.Map.Factory, DelphiDoom.War.Model.Factory,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.Commands.Types, DelphiDoom.War.Model.Construction.Types,
   DelphiDoom.War.Model.Context,
-  DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Math, DelphiDoom.Tests.War.MapSupport;
+  DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Math, DelphiDoom.Tests.War.MapSupport,
+  DelphiDoom.War.Model.StateMachine;
 
 { TTestWarMapBinding }
 

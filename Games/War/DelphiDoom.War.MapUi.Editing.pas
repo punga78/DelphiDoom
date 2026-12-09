@@ -68,7 +68,7 @@ uses
   DelphiDoom.War.Ui.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Math, DelphiDoom.War.Model.Animations, DelphiDoom.War.Model.Spells,
   DelphiDoom.War.Model.Context, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry,
   DelphiDoom.War.Model.EntityPool, DelphiDoom.War.Map.Forest, DelphiDoom.War.Autotile.Types, DelphiDoom.War.Model.Walls,
-  DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Map.Types;
+  DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Render.Types;
 
 { TWarMapEditing }
 

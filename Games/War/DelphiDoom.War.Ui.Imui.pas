@@ -433,8 +433,6 @@ begin
   // the foreground icon, centered in the background
   if Assigned(LForeground) and (LForeground.FrameCount > 0) then
   begin
-    LOffsetX := 0;
-    LOffsetY := 0;
     if Assigned(LNormal) then
     begin
       LOffsetX := LNormal.FrameWidth - LForeground.FrameWidth;

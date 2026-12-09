@@ -157,7 +157,7 @@ uses
   DelphiDoom.War.Model.Walls, DelphiDoom.War.Model.TerrainEntities, DelphiDoom.War.Model.Construction.Types,
   DelphiDoom.War.Model.Commands.Types, DelphiDoom.War.Model.Commands.Intf, DelphiDoom.War.Model.Commands.GridMap,
   DelphiDoom.War.Path.FlowFields, DelphiDoom.Tests.War.ModelDump, DelphiDoom.War.Ai.Intf, DelphiDoom.War.Ai.Player,
-  DelphiDoom.War.Ai.Command, DelphiDoom.War.Ai.Types;
+  DelphiDoom.War.Ai.Command, DelphiDoom.War.Ai.Types, DelphiDoom.War.Model.StateStorage;
 
 {$Q-}
 {$R-}

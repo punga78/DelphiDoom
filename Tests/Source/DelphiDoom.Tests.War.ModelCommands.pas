@@ -222,7 +222,7 @@ uses
   DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Model.Commands.Intf,
   DelphiDoom.War.Model.Commands.Dispatcher, DelphiDoom.War.Model.Commands.GridMap,
   DelphiDoom.War.Model.BuildingResources.Data, DelphiDoom.War.Model.UnitSprites,
-  DelphiDoom.Tests.War.RealData;
+  DelphiDoom.Tests.War.RealData, DelphiDoom.War.Model.StateMachine;
 
 type
   TSpyHandler = class

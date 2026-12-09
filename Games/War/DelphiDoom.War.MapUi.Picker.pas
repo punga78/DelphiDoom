@@ -46,7 +46,7 @@ implementation
 uses
   DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Forest, DelphiDoom.War.Autotile.Types, DelphiDoom.War.Model.Types,
   DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Walls,
-  DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.MapUi.Camera;
+  DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.MapUi.Camera, DelphiDoom.War.Model.State.Types;
 
 { TWarMapPicker }
 

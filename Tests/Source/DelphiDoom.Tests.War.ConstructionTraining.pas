@@ -80,7 +80,7 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Types,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.Construction.Types, DelphiDoom.War.Model.Context,
-  DelphiDoom.War.Model.State.Train;
+  DelphiDoom.War.Model.State.Train, DelphiDoom.War.Model.StateMachine;
 
 { TTestWarConstructionTraining }
 

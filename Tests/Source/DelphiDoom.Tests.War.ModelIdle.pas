@@ -69,7 +69,7 @@ implementation
 
 uses
   DelphiDoom.War.Level.Types, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types,
-  DelphiDoom.War.Model.Context;
+  DelphiDoom.War.Model.Context, DelphiDoom.War.Model.StateMachine;
 
 { TTestWarIdleState }
 

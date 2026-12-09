@@ -62,7 +62,8 @@ implementation
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.War.Types, DelphiDoom.War.Level.Types,
   DelphiDoom.War.Map.Types, DelphiDoom.War.Autotile.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Context,
-  DelphiDoom.War.Model.TerrainEntities, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Construction.Types;
+  DelphiDoom.War.Model.TerrainEntities, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Construction.Types,
+  DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.State.Types;
 
 resourcestring
   SWarModelMapMismatch = 'The %s of the map has the id %d and the model gave it %d';

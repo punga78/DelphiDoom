@@ -27,7 +27,6 @@ type
   private
     function Golden: TStringList;
     procedure CheckLine(const ALine: string);
-    function Resampled(const ASource: TBytes; AIsVoc: Boolean; out AInfo: TWarPcmBuffer): TBytes;
     function Silence(ARate, ABits, AChannels, ALength: Cardinal): TWarPcmBuffer;
   public
     [Test]
@@ -81,18 +80,6 @@ begin
   Result.BitsPerSample := ABits;
   Result.Channels := AChannels;
   SetLength(Result.Data, ALength);
-end;
-
-function TTestWarAudioDecoders.Resampled(const ASource: TBytes; AIsVoc: Boolean; out AInfo: TWarPcmBuffer): TBytes;
-var
-  LOk: Boolean;
-begin
-  if AIsVoc then
-    LOk := TWarVocDecoder.TryDecode(ASource, AInfo)
-  else
-    LOk := TWarWavDecoder.TryDecode(ASource, AInfo);
-  Assert.IsTrue(LOk);
-  Result := TWarPcmResampler.Resample(AInfo, WAR_PLAYBACK_RATE).Data;
 end;
 
 procedure TTestWarAudioDecoders.CheckLine(const ALine: string);

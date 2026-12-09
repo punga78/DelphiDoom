@@ -479,12 +479,8 @@ procedure TTestWarConstructionSupport.DovrebbeSollevareEccezioneSeLaPartenzaEFuo
 begin
   Assert.WillRaise(
     procedure
-    var
-      LX: Integer;
-      LY: Integer;
     begin
-      LX := FRig.Grid.FindEmptyTile(-1, 5).X;
-      LY := FRig.Grid.FindEmptyTile(-1, 5).Y;
+      FRig.Grid.FindEmptyTile(-1, 5);
     end, EWarException);
 end;
 

@@ -98,7 +98,7 @@ uses
   DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types,
   DelphiDoom.War.Model.Intf, DelphiDoom.War.Model.World, DelphiDoom.War.Model.Factory,
   DelphiDoom.War.Model.Database, DelphiDoom.War.Model.Stats.Types, DelphiDoom.War.Model.NullServices,
-  DelphiDoom.War.Sound.SeededRandom;
+  DelphiDoom.War.Sound.SeededRandom, DelphiDoom.War.Model.StateMachine;
 
 { TTestWarEntityManager }
 

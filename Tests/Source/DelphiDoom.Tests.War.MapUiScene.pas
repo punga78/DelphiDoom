@@ -336,7 +336,6 @@ procedure TTestWarMapUiScene.DovrebbeMostrareIlTestoDiDebugEScrivereLeRigheNella
 var
   LTrace: TStringList;
   LOutput: TStringList;
-  LCount: Integer;
 begin
   // the debug text of the cheat line is the one of the state machine of the selected unit (wstdbg_updateDebugText writes it,
   // or clears it, at every update: a text set by hand does not last a frame) and is drawn when there is no feedback

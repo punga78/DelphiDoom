@@ -52,7 +52,8 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry;
+  System.Generics.Collections, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry,
+  DelphiDoom.War.Model.State.Types;
 
 { TWarSelectionCommands }
 
