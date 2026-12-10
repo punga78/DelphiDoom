@@ -1530,6 +1530,8 @@ Ordine di esecuzione consigliato; ogni ondata di agenti ne prende una. Le stime 
 
 ### 13.4 Fuori elenco, da non dimenticare
 
+> **Release 1 chiusa il 2026-12-10** (milestone chiusa, 28 issue). Misura a coppie accettata come indicativa su decisione dell'utente (`docs\MISURA_FINALE_2026-12-10.md`: nessuna combinazione oltre il 5%, 7 su 8 non affidabili). Residuo, parita' sul master aggregato e misura da ripetere: issue #266 (Release 2).
+
 - **La misura a coppie formale** (entro il 5% con minimo e mediana) non e' ancora stata chiusa da nessuna fetta della fase 2: va rifatta a macchina scarica con `Tools\Misura-Giro.ps1` quando nessun altro agente gira.
 - **Radix** (aggiornato dalla 2c-4): il contatto con le cose (punto 4) sta ora in `CheckThingContact`, `CanBePushed` e `PicksUpOnContact` di `IdTech1\Doom\DelphiDoom.Engine.World.MapRules.pas` (le due funzioni `P_PushByContact` e `P_ContactPickup` sono in `IdTech1\Base\p_map.pas`), lo schiacciamento dei settori in `CrunchBody` e `CrushBlood` (`PIT_ChangeSector` e' in `IdTech1\Base\p_map.pas`); nessuna firma delle tredici e' cambiata. La fisica (tredici punti di aggancio, `IdTech1\Radix\CLAUDE.md`) aspetta `p_user` e `p_inter` (fatti: i punti 1 e 3 stanno ora nel metodo `DamageMobj` di `IdTech1\Doom\DelphiDoom.Engine.World.InterRules.pas`, par. 11.7); con la 2c-3 `P_ZMovement` e' in `IdTech1\Base\p_mobj.pas` e il punto 6 (rimbalzo su pavimento e soffitto) va nelle regole `ZHitFloor` e `ZHitCeiling` di `IdTech1\Doom\DelphiDoom.Engine.World.MobjRules.pas`.
 - **Test di unita'** delle unit delle regole: restano provate dai golden e dalla prova meccanica; una copertura a livello di classe richiede un mondo finto (`TEngineWorld` con record in memoria), che la fetta 8 rende possibile.

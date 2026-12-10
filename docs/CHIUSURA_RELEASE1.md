@@ -1,5 +1,7 @@
 # Chiusura della Release 1
 
+> **Release 1 chiusa il 2026-12-10** (milestone chiusa, 28 issue). Misura a coppie accettata come indicativa su decisione dell'utente (`docs\MISURA_FINALE_2026-12-10.md`: nessuna combinazione oltre il 5%, 7 su 8 non affidabili). Residuo, parita' sul master aggregato e misura da ripetere: issue #266 (Release 2).
+
 Documento di lavoro per chiudere la Release 1 (`refs #185`). Scritto il 2026-11-19 contro `master` `67537a5e3` (ondata 13); **aggiornato il 2026-12-09** contro `master` `abf98d8d1` (correzioni nelle schede e par. 6). **Nulla di quanto scritto qui e' stato pubblicato su GitHub**: i testi dei commenti sono pronti da incollare; le chiusure le fa l'utente.
 La misura e' preparata, non eseguita: `Tools\Misura-Finale.ps1` (vedi par. 1.3). Gli `<SEGNAPOSTO>` si riempiono dal rapporto `docs\MISURA_FINALE_<data>.md` che lo script scrive.
 
@@ -363,3 +365,7 @@ Controllo contro `master` `abf98d8d1`. Le schede del par. 2 e la tabella del par
 - Spazio libero su C: 5,4 GB (soglia 6): togliere i 9 worktree di agenti e ripulire `dcu`/`bin`.
 - `act_runner` ancora in esecuzione (PID 7840): fermarlo prima della misura.
 - Nessun controllo del par. 4 (numeri di tag e di riga) e' stato ripetuto: invecchiano a ogni ondata.
+
+## 7. Esito (2026-12-10)
+
+Chiuse il 2026-12-10: #40, #157, #175, #177, #185, #203, #206, #245, #246, #247, #248, #249, #250 (#244 il 2026-12-09). La #239 e' passata in Release 2 e la milestone Release 1 e' chiusa. I commenti pubblicati non sono i testi del par. 2: dicono dove la parita' e' stata provata (sui rami, non sul master aggregato) e che la misura e' indicativa. #175: MoveSprites accettata come indicativa (rapporto 1,008, dispersione 29%, non ripetuta). Residuo: #266. Il tag `v1.0.0` spetta all'utente.

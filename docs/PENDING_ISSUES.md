@@ -1,5 +1,7 @@
 # Attività in sospeso
 
+> **Release 1 chiusa il 2026-12-10** (milestone chiusa, 28 issue). Misura a coppie accettata come indicativa su decisione dell'utente (`docs\MISURA_FINALE_2026-12-10.md`: nessuna combinazione oltre il 5%, 7 su 8 non affidabili). Residuo, parita' sul master aggregato e misura da ripetere: issue #266 (Release 2).
+
 Registro delle issue non completate. Si aggiorna quando una issue viene saltata, quando emergono nuove informazioni e si svuota quando la issue è chiusa.
 
 ## Limiti noti del decoder Pascal rispetto al C (non bloccanti)
