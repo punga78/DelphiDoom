@@ -1,0 +1,210 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Doom 3 game library - a game that loads maps       }
+{                                                                              }
+{  What a composition root builds once, on fakes (host, files and log of the   }
+{  script rig, a catalog of materials, entityDefs in memory), with the map     }
+{  runner of the library on it. No game data.                                  }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Game.MapRig;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  System.SysUtils, DelphiDoom.Decl.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Host.Session.Intf,
+  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ScriptBridge,
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
+  DelphiDoom.Tests.DoomScript.Rig;
+
+type
+  /// <summary>
+  ///   A game with a script machine, a clip and a map runner. The maps and their scripts are files in memory
+  ///   (<c>AddMap</c>); <c>doom_main</c> of the default script prints "default function ran".
+  /// </summary>
+  TD3MapRig = class
+  strict private
+    FScripts: TDoomScriptTestRig;
+    FManager: IDeclManager;
+    FCatalog: ICollisionMaterialCatalog;
+    FCollision: ICollisionModelManager;
+    FEvents: TD3EntityEvents;
+    FBridge: TD3ScriptBridge;
+    FClasses: TD3ClassSystem;
+    FClip: TD3Clip;
+    FGame: TD3GameLocal;
+    FRunner: TD3MapRunner;
+    FLoader: ID3MapLoader;
+    FFrames: ID3GameRunner;
+  public
+    /// <summary>Everything but a map</summary>
+    constructor Create;
+    destructor Destroy; override;
+    /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
+    procedure AddMap(const AName, AScript: AnsiString);
+    /// <summary>A script whose main prints, opens the door, waits for it and prints again</summary>
+    class function DoorScript(const ATag: AnsiString): AnsiString; static;
+    /// <summary>Runs frames</summary>
+    procedure Frames(const ACount: Integer);
+    /// <summary>The script rig: files, log, machine</summary>
+    property Scripts: TDoomScriptTestRig read FScripts;
+    /// <summary>The collision manager of the clip</summary>
+    property Collision: ICollisionModelManager read FCollision;
+    /// <summary>The materials of the maps</summary>
+    property Catalog: ICollisionMaterialCatalog read FCatalog;
+    /// <summary>The game</summary>
+    property Game: TD3GameLocal read FGame;
+    /// <summary>The runner under test</summary>
+    property Runner: TD3MapRunner read FRunner;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Types, DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory,
+  DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory, DelphiDoom.Collision.Factory,
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.Settings,
+  DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,
+  DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
+  DelphiDoom.Tests.D3Game.FakeScriptClock;
+
+const
+  SDefaultScriptName = 'script/doom_main.script';
+  SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
+  SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
+    'entityDef func_door { "spawnclass" "idDoor" }'#10;
+  SMap = 'Version 2'#10 +
+    '// entity 0'#10 +
+    '{'#10 +
+    '"classname" "worldspawn"'#10 +
+    '// primitive 0'#10 +
+    '{'#10 +
+    'brushDef3'#10 +
+    '{'#10 +
+    '( 1 0 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( -1 0 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 1 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 -1 0 -528 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 0 1 0 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '( 0 0 -1 -16 ) ( ( 0.0156 0 0 ) ( 0 0.0156 0 ) ) "textures/solid" 0 0 0'#10 +
+    '}'#10 +
+    '}'#10 +
+    '}'#10 +
+    '// entity 1'#10 +
+    '{'#10 +
+    '"classname" "func_door"'#10 +
+    '"name" "door1"'#10 +
+    '"size" "8 64 128"'#10 +
+    '"angle" "-1"'#10 +
+    '"wait" "-1"'#10 +
+    '}'#10;
+
+constructor TD3MapRig.Create;
+var
+  LFiles: IIdLibFileSystem;
+  LLog: IIdLibLog;
+  LSource: TDeclMemorySource;
+  LSourceRef: IInterface;
+  LPrinter: ID3GamePrinter;
+  LServices: TD3GameServices;
+begin
+  inherited Create;
+  FScripts := TDoomScriptTestRig.Create;
+  LFiles := FScripts.Files;
+  LLog := FScripts.Log;
+
+  LSource := TDeclMemorySource.Create;
+  LSourceRef := LSource;
+  LSource.Add('def/maps.def', SDecls);
+  FManager := TDeclFactory.CreateStandardManager(LSource, LLog, True);
+  FManager.GetRegistry.RegisterDeclFolder('def', '.def', DECL_ENTITYDEF);
+
+  FCatalog := CreateDoom3Catalog;
+  FCollision := TCollisionFactory.CreateManager(FCatalog, nil);
+
+  // idGameLocal::Init: the events of the entity classes, the classes, then the startup of the program
+  FEvents := TD3EntityEvents.Create(FScripts.Machine.Events);
+
+  FBridge := TD3ScriptBridge.Create(FScripts.Machine);
+  LPrinter := TD3GameLogPrinter.Create(LLog);
+  FClip := TD3Clip.Create(FCollision, nil, LPrinter);
+  LServices := Default(TD3GameServices);
+  LServices.Printer := LPrinter;
+  LServices.EntityDefs := TD3DeclEntityDefs.Create(FManager);
+  LServices.SpawnFunctions := FBridge;
+  LServices.ScriptNames := FBridge;
+  LServices.Settings := TD3GameSettings.Create;
+  LServices.MapSteps := FBridge;
+  LServices.EventCanceller := FBridge;
+  LServices.EntityObserver := FBridge;
+  LServices.Events := FEvents;
+  LServices.EventQueue := FBridge;
+  LServices.ScriptFunctions := FBridge;
+  LServices.ScriptThreads := FBridge;
+  LServices.Clip := FClip;
+  LServices.LevelScripts := TD3LevelScripts.Create(LFiles, FScripts.Machine.ScriptProgram);
+  FClasses := TD3ClassSystem.Create(LPrinter, FScripts.Machine.Events, FBridge);
+  FGame := TD3GameLocal.Create(LServices, FClasses);
+  FBridge.Attach(FGame);
+  TD3WorldClasses.Declare(FClasses, FEvents, FGame);
+  FClasses.Init;
+  FBridge.BindClasses(FClasses);
+  FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);
+  FScripts.Machine.ScriptProgram.Startup(SDefaultScriptName);
+
+  FRunner := TD3MapRunner.Create(FGame, TMapFileFactory.CreateReader(LFiles, LLog),
+    TD3MapCollision.Create(FCollision, FCatalog, LFiles, TProcFileFactory.CreateReader(LFiles, LLog), nil),
+    TD3MapScript.Create(FScripts.Machine), TD3FakeScriptClock.Create(FScripts.Host));
+  FLoader := FRunner;
+  FFrames := FRunner;
+end;
+
+destructor TD3MapRig.Destroy;
+begin
+  if Assigned(FLoader) then
+    FLoader.UnloadMap;
+  // the runner goes before the game
+  FFrames := nil;
+  FLoader := nil;
+  FRunner := nil;
+  FGame.Free;
+  FClasses.Free;
+  FBridge.Free;
+  FEvents.Free;
+  FClip.Free;
+  // the models point to the materials of the catalog: the manager goes first
+  FCollision := nil;
+  FScripts.Free;
+  inherited Destroy;
+end;
+
+procedure TD3MapRig.AddMap(const AName, AScript: AnsiString);
+begin
+  FScripts.Files.SetFile('maps/' + AName + '.map', SMap);
+  FScripts.Files.SetFile('maps/' + AName + '.script', AScript);
+end;
+
+class function TD3MapRig.DoorScript(const ATag: AnsiString): AnsiString;
+begin
+  Result := 'scriptEvent void open();'#10 +
+    'void main() {'#10 +
+    '  sys.println( "main ' + ATag + '" );'#10 +
+    '  $door1.open();'#10 +
+    '  sys.waitFor( $door1 );'#10 +
+    '  sys.println( "door ' + ATag + ' open" );'#10 +
+    '}'#10;
+end;
+
+procedure TD3MapRig.Frames(const ACount: Integer);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 1 to ACount do
+    FFrames.RunFrame(LIndex);
+end;
+
+end.

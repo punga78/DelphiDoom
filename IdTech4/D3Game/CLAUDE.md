@@ -1,4 +1,4 @@
-# IdTech4\D3Game — note per Claude
+﻿# IdTech4\D3Game — note per Claude
 
 `IdTech4\D3Game` (issue #255, fase 3 "il gioco senza renderer" di `docs\DOOM3_CENSIMENTO.md`, ondata 11) e' il primo pezzo del lato **gioco** di Doom 3 (`Reference\doom3\neo\game`): la riflessione delle classi (`idClass`, `idTypeInfo`), l'entita' di base, la tabella delle entita' di `idGameLocal` con la generazione dalle `entityDef` e dalle mappe, il ciclo di think di `RunFrame` e il collegamento con la macchina degli script di `IdTech4\DoomScript`. **Non ha chiamanti nel motore** (nessun eseguibile `Doom3`). Licenza: **GPL v3 o successiva con gli "Additional Terms" di `Reference\doom3\COPYING.txt`** per le unit derivate (intestazione di ognuna: `Types`, `Errors`, `ClassBase`, `ClassSystem`, `Entity`, `Local` e, dall'ondata 12a, `EntityEvents`, `PhysicsTime`, `PhysicsStatic`, `PhysicsParametric`, `Trigger` e `Trigger.*`, `MoverBinary`, `Door`, `Mover`, `Worldspawn`); GPL v2 o successiva per le unit scritte da zero (`Intf`, `Physics.Intf`, `WorldClasses`, `DeclEntityDefs`, `MapFileSource`, `Settings`, `LogPrinter`, `ScriptBridge` e i test).
 
@@ -107,6 +107,22 @@ Licenza: `Worldspawn` deriva da `WorldSpawn.cpp` (GPL v3 o successiva con gli Ad
 - `TD3LevelScripts` controlla il file con il file system ricevuto e `CompileFile` lo rilegge con quello del programma: il composition root deve dare **la stessa istanza**. Un errore di compilazione dello script esce da `Spawn` come `EDoomScriptError` (nel C++ `CompileText` lo fa diventare `gameLocal.Error`): lo dovra' mappare la sessione.
 - Le unit toccate includono `DelphiDoom.D3Game.inc` (regola S03; per ora senza direttive).
 
+### Ondata 16: caricare, far girare e chiudere una mappa
+
+| C++ | Pascal |
+|---|---|
+| `idGameLocal::InitFromNewMap`/`LoadMap`, `RunFrame`, l'ordine di `MapShutdown` | `TD3MapRunner` (`MapRunner`; `ID3MapLoader` e `ID3GameRunner` di `D3Host`) |
+| `idGameLocal::MapClear( true )` | `TD3GameLocal.MapClear` |
+| `idCollisionModelManagerLocal::LoadMap`/`BuildModels`, `FreeMap` | `ID3MapCollision`, `TD3MapCollision` (`MapCollision`) |
+| `idGameLocal::InitScriptForMap`, `idProgram::Restart` | `ID3MapScript`, `TD3MapScript` (`MapScript`) |
+| `gameLocal.time` letto dalla macchina degli script | `ID3ScriptClock` (le tre interfacce in `MapCollision.Intf`, `MapScript.Intf`, `ScriptClock.Intf`): il runner scrive il tempo, l'host della macchina lo risponde |
+
+- **Durata degli oggetti**: file system, macchina (gia' avviata con `ScriptProgram.Startup`, altrimenti `Restart` cancella anche i tipi di base), eventi, ponte, sistema delle classi, clip e `TD3GameLocal` si costruiscono **una volta** (composition root) e servono una mappa dopo l'altra; per mappa ci sono solo la `TMapFile`, i modelli di collisione, la tabella e lo script del livello. Il runner non possiede il gioco: si chiama `UnloadMap` (la sessione lo fa con `Stop`) e si libera il runner prima del gioco.
+- **Ordine di caricamento**: `Parse` della mappa, `MapName := mappa.Name` (senza estensione), collisione, `NewMap`, tempo 0 all'orologio, `Clip.Init` (serve `worldMap`: un worldspawn senza brush e' un errore), `InitForMap`, `MapPopulate`. Un errore (mappa mancante, script che non compila, entita') pulisce tutto e passa al chiamante: `TD3Session.Map` torna `ssIdle` e non chiamerebbe `UnloadMap`.
+- **Ordine di chiusura**: `MapClear` (le entita' escono dai settori e dalla coda), `Restart` del programma, `Clip.Shutdown`, `FreeMap`, la `TMapFile`.
+- **Non portati**: scrittura del `.cm`, riuso della mappa e della collisione quando il nome e' lo stesso (si rilegge sempre), `RemovePrimitiveData`, `SpawnPlayer` (lo chiama la sessione), PVS, AAS, animazioni (il thread `frameCommands` esiste ma nessuno lo usa), `LocalMapRestart`, salvataggi, le stampe "Game Map Init/Shutdown".
+- **Test** (in `Tests\DelphiDoom.Tests.D3Host`, che collega gia' `D3Game`): `Tests.D3Game.MapRunner` (8) e `Tests.D3Game.MapCollision` (4) su `TD3MapRig`, dati sintetici (il `.cm` e' `Tests\Data\Collision\Doom3\room.cm` col CRC riscritto). Nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
@@ -134,4 +150,4 @@ Test: `Tests\DelphiDoom.Tests.D3Game` (13: 7 di parita' e 6 sulle regole del por
 
 ## Cosa resta (vedi il censimento)
 
-Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds`/`SysCvar`, il collegamento al `ID3MapLoader`/`ID3GameRunner` di `D3Host` fuori dalla prova.
+Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds`/`SysCvar`, il composition root e il programma `Doom3 -headless` sopra `TD3MapRunner` (con l'host della macchina degli script che risponde il tempo di `ID3ScriptClock`, il catalogo dei materiali sopra le dichiarazioni e `SpawnPlayer`).

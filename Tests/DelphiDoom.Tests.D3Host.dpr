@@ -49,7 +49,18 @@ uses
   DelphiDoom.Tests.D3Host.Proof in 'Source\DelphiDoom.Tests.D3Host.Proof.pas',
   DelphiDoom.Tests.D3Host.WorldProof in 'Source\DelphiDoom.Tests.D3Host.WorldProof.pas',
   DelphiDoom.Tests.D3Host.HostParity in 'Source\DelphiDoom.Tests.D3Host.HostParity.pas',
-  DelphiDoom.Tests.D3Host.Classes in 'Source\DelphiDoom.Tests.D3Host.Classes.pas';
+  DelphiDoom.Tests.D3Host.Classes in 'Source\DelphiDoom.Tests.D3Host.Classes.pas',
+  DelphiDoom.D3Game.MapCollision.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapCollision.Intf.pas',
+  DelphiDoom.D3Game.MapScript.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapScript.Intf.pas',
+  DelphiDoom.D3Game.ScriptClock.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptClock.Intf.pas',
+  DelphiDoom.D3Game.MapCollision in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapCollision.pas',
+  DelphiDoom.D3Game.MapScript in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapScript.pas',
+  DelphiDoom.D3Game.MapRunner in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapRunner.pas',
+  DelphiDoom.Tests.Collision.Support in 'Source\DelphiDoom.Tests.Collision.Support.pas',
+  DelphiDoom.Tests.D3Game.FakeScriptClock in 'Source\DelphiDoom.Tests.D3Game.FakeScriptClock.pas',
+  DelphiDoom.Tests.D3Game.MapRig in 'Source\DelphiDoom.Tests.D3Game.MapRig.pas',
+  DelphiDoom.Tests.D3Game.MapRunner in 'Source\DelphiDoom.Tests.D3Game.MapRunner.pas',
+  DelphiDoom.Tests.D3Game.MapCollision in 'Source\DelphiDoom.Tests.D3Game.MapCollision.pas';
 
 var
   Runner: ITestRunner;

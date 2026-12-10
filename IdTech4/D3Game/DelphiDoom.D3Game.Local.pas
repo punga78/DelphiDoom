@@ -6,7 +6,7 @@
 {  Port of Doom 3 (id Software): game\Game_local.h, Game_local.cpp             }
 {  (RegisterEntity, UnregisterEntity, SpawnEntityType, SpawnEntityDef,         }
 {  FindEntityDef, InhibitEntitySpawn, SpawnMapEntities, MapPopulate, the       }
-{  names hash, the think loop of RunFrame). Clients, players, physics,         }
+{  MapClear, the names hash, the think loop of RunFrame). Clients, physics,    }
 {  render and sound worlds, saving and the network are not ported yet.         }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -76,7 +76,7 @@ type
   ///   <c>ID3EntityWorld</c> without reference counting: it is owned by whoever created it and the entities hold it
   ///   as an interface only to ask.</para>
   /// </summary>
-  TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities)
+  TD3GameLocal = class(TObject, ID3EntityWorld, ID3EventCanceller, ID3EntityGame, ID3ClipEntities) // stile-ok: S05 record dei parametri
   strict private
     FRandom: TIdRandom;
     FStartup: Boolean;
@@ -124,6 +124,12 @@ type
     ///   (as in the original, whose map shutdown deletes them first): free them with <c>RemoveEntity</c> before.
     /// </summary>
     procedure NewMap;
+    /// <summary>
+    ///   <c>idGameLocal::MapClear( true )</c>, the entity part of <c>MapShutdown</c>: deletes the entities of every
+    ///   number (clients included), forgets their spawn ids and empties the names hash. Call it before the clip is
+    ///   shut down.
+    /// </summary>
+    procedure MapClear;
     /// <summary>
     ///   <c>type->CreateInstance()</c> of a game that owns what it makes: the object is freed with the game, or when
     ///   it is destroyed before (its destructor reports to <c>CancelEvents</c>, which lets it go). Nil for a class
@@ -613,6 +619,19 @@ begin
 
   FSpawnArgs.Clear;
   FInCinematic := False;
+  FEntityHash.Clear(1024, D3_MAX_GENTITIES);
+end;
+
+procedure TD3GameLocal.MapClear;
+var
+  LNumber: Integer;
+begin
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+  begin
+    // ~idEntity takes the entity out of the table and cancels its events
+    RemoveEntity(LNumber);
+    FSpawnIds[LNumber] := -1;
+  end;
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
 end;
 
