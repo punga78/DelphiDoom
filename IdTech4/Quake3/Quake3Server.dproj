@@ -58,7 +58,7 @@
         <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
-        <DCC_UnitSearchPath>..\Qvm;..\Q3Host;..\..\Framework\Models;..\Decl;..\BotAi;..\Aas;..\..\Framework\Logging;..\..\Framework\Wad;..\..\Framework\Console;..\Collision;..\MapFile;..\..\Framework\Geometry;..\..\Framework\Scanner;..\..\Framework\IdLib\Core;..\..\Framework\IdLib\Math;..\..\Framework\IdLib\Text;..\..\Framework\IdLib\Containers;..\..\Framework\IdLib\Hashing;..\..\Framework\MathCore;..\..\Framework\GameMath;..\..\Framework\Audio;..\..\Framework\Sndfile;..\..\Framework\Imaging;..\..\Framework\Cinematic;..\NetQ3;..\..\Framework\NetTransport;..\..\Framework\Clock;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\Qvm;..\Q3Host;..\Q3Render;..\..\Framework\OpenGlBinding\Recorder;..\..\Framework\Jpeg;..\..\Framework\Bytes;..\..\Framework\Models;..\Decl;..\BotAi;..\Aas;..\..\Framework\Logging;..\..\Framework\Wad;..\..\Framework\Console;..\Collision;..\MapFile;..\..\Framework\Geometry;..\..\Framework\Scanner;..\..\Framework\IdLib\Core;..\..\Framework\IdLib\Math;..\..\Framework\IdLib\Text;..\..\Framework\IdLib\Containers;..\..\Framework\IdLib\Hashing;..\..\Framework\MathCore;..\..\Framework\GameMath;..\..\Framework\Audio;..\..\Framework\Sndfile;..\..\Framework\Imaging;..\..\Framework\Cinematic;..\NetQ3;..\..\Framework\NetTransport;..\..\Framework\Clock;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\..\bin\$(Platform)\$(Config)\Tools</DCC_ExeOutput>
         <DCC_DcuOutput>..\..\dcu\$(Platform)\$(Config)\Tools\Quake3Server</DCC_DcuOutput>

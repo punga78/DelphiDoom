@@ -16,7 +16,8 @@ uses
   DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.ServerNetwork,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.ServerCommands, DelphiDoom.Quake3.DedicatedLoop,
   DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
-  DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf;
+  DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
+  DelphiDoom.Q3Render.Intf;
 
 type
   /// <summary>
@@ -35,12 +36,17 @@ type
     ServerNetwork: TQ3ServerNetwork;
     ServerNetworkIntf: IQ3ServerOutput;
     Dummy: TQ3DummyClient;
-    /// <summary>With -cgame: the console of the client, its cgame, who drives it and the renderer that records</summary>
+    /// <summary>
+    ///   With -cgame: the console of the client, its cgame, who drives it and its renderer. CgameRendererIntf is the
+    ///   renderer without OpenGL that cgame calls, with the tables of RenderSystem; CgameRenderer is the recorder
+    ///   under it, which counts the calls
+    /// </summary>
     ClientConsole: TQ3Console;
     ClientGame: IQ3ClientGame;
     ClientDriver: TQ3ClientGameDriver;
     CgameRenderer: TQ3RecordingRenderer;
     CgameRendererIntf: IQ3HostRenderer;
+    RenderSystem: IQ3RenderSystem;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
@@ -65,18 +71,22 @@ type
     function Run: Integer;
   strict private
     procedure PrintSummary(AFrames, AMilliseconds, AExitCode: Integer);
+    procedure PrintRendererSummary;
   end;
 
 implementation
 
 uses
-  System.TypInfo, DelphiDoom.Q3Host.Types, DelphiDoom.Qvm.Types;
+  System.TypInfo, DelphiDoom.Q3Host.Types, DelphiDoom.Qvm.Types, DelphiDoom.Q3Render.Host.Adapter;
 
 resourcestring
   SComError = 'Com_Error: %s';
   SUnservedTrap = 'Fatal: %s';
   SVmFault = 'Fatal: the virtual machine stopped: %s';
   SFailure = 'Fatal: %s: %s';
+  SRendererTables = 'Quake3Server: renderer loaded %d images, %d models; %d shaders (%d defective)';
+  SRendererWorld = ', world of %d surfaces';
+  SRendererNoWorld = ', no world';
 
 { TQ3DedicatedServer }
 
@@ -89,6 +99,8 @@ begin
   Parts.ClientDriver.Free;
   Parts.ClientGame := nil;
   Parts.CgameRendererIntf := nil;
+  // the tables of the renderer read the files: they go before the file system
+  Parts.RenderSystem := nil;
   Parts.Dummy.Free;
   Parts.ClientConsole.Free;
   Parts.ServerNetworkIntf := nil;
@@ -123,6 +135,23 @@ begin
     LText := LText + Format(', cgame %d frames, %d scenes, %d stretch pics', [Parts.ClientDriver.Draws,
       Parts.CgameRenderer.CallCount('RenderScene'), Parts.CgameRenderer.CallCount('DrawStretchPic')]);
   Parts.Print.Print(AnsiString(LText + Format(', exit code %d'#10, [AExitCode])));
+  if Assigned(Parts.RenderSystem) then
+    PrintRendererSummary;
+end;
+
+procedure TQ3DedicatedServer.PrintRendererSummary;
+var
+  LWorld: IQ3RenderWorld;
+  LText: string;
+begin
+  LText := Format(SRendererTables, [Parts.RenderSystem.Images.LoadedCount, Parts.RenderSystem.Models.LoadedCount,
+    Parts.RenderSystem.Shaders.RegisteredCount, Length(Parts.RenderSystem.Shaders.DefectiveNames)]);
+  LWorld := (Parts.CgameRendererIntf as TQ3HostRendererAdapter).World;
+  if Assigned(LWorld) then
+    LText := LText + Format(SRendererWorld, [LWorld.SurfaceCount])
+  else
+    LText := LText + SRendererNoWorld;
+  Parts.Print.Print(AnsiString(LText + #10));
 end;
 
 function TQ3DedicatedServer.Run: Integer;
