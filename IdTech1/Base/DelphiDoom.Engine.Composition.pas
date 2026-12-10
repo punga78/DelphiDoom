@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Engine.Composition;
 
+{$I Doom32.inc}
+
 interface
 
 /// <summary>
@@ -191,7 +193,6 @@ uses
   DelphiDoom.Engine.Console.FileLister,
   DelphiDoom.Engine.Console.LumpSource,
   DelphiDoom.Engine.Console.LumpFiles,
-  DelphiDoom.Engine.Console.Browser,
   DelphiDoom.Engine.Console.Startup,
   DelphiDoom.Engine.Console.VariableSource,
   DelphiDoom.Engine.Console.Intf,
@@ -209,7 +210,13 @@ uses
   c_cmds,
   c_utils,
   d_notifications,
+{$IFDEF OPENGL}
+  DelphiDoom.Engine.GlDisplayModeApplier,
+  DelphiDoom.Engine.GlConsoleBrowser,
+{$ELSE}
   DelphiDoom.Engine.Video.DisplayModeApplier,
+  DelphiDoom.Engine.Console.Browser,
+{$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   r_colormaps,
@@ -580,11 +587,13 @@ end;
 procedure ComposeDisplayModes;
 var
   LCatalog: IDisplayModeCatalog;
+  LApplier: IDisplayModeApplier;
 begin
   // the video fills the catalog when the graphics start; the menus list it
   LCatalog := TVideoFactory.CreateDisplayModeCatalog(TVideoFactory.CreateWindowsDisplayModeSource);
 {$IFDEF OPENGL}
   GL_ConfigureDisplayModes(LCatalog);
+  LApplier := TEngineGlDisplayModeApplier.Create;
 {$ELSE}
   I_ConfigureDisplayModes(LCatalog);
   // the strategy of the video output: the frame in the window with GDI, the resolution with the display settings
@@ -595,9 +604,10 @@ begin
         Result := hMainWnd;
       end),
     TEngineDisplaySettingsResolution.Create);
+  LApplier := TEngineDisplayModeApplier.Create;
 {$ENDIF}
   TMenuRoutines.M_ConfigureDisplayModes(LCatalog);
-  D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(TEngineDisplayModeApplier.Create));
+  D_ConfigureNotifications(TVideoFactory.CreateDeferredNotifications(LApplier));
 end;
 
 // The end screen; the result is its tic, that the loop of the network runs (nothing in Hexen,
@@ -1036,13 +1046,19 @@ var
   LOutput: IConsoleOutput;
   LRunner: IConsoleScriptRunner;
   LVariables: IConsoleVariableSource;
+  LBrowser: IConsoleBrowser;
 begin
   ARegistry := TConsoleFactory.CreateRegistry;
   AInterpreter := TConsoleFactory.CreateInterpreter(ARegistry);
   C_ConfigureCommands(ARegistry, AInterpreter);
   LOutput := TEngineConsoleOutput.Create;
+{$IFDEF OPENGL}
+  LBrowser := TEngineGlConsoleBrowser.Create;
+{$ELSE}
+  LBrowser := TEngineConsoleBrowser.Create;
+{$ENDIF}
   C_ConfigureUtilityCommands(TConsoleFactory.CreateUtilityCommands(ARegistry, LOutput,
-    TEngineConsoleFileLister.Create, TEngineConsoleBrowser.Create, AInterpreter));
+    TEngineConsoleFileLister.Create, LBrowser, AInterpreter));
   LRunner := TConsoleFactory.CreateScriptRunner(AInterpreter, TEngineConsoleFileSystem.Create,
     LOutput, ALog);
   LVariables := TEngineConsoleVariableSource.Create(ASettings);
@@ -1456,10 +1472,16 @@ begin
 end;
 
 procedure ComposeGlAutomap;
-begin
+const
   // Hexen maps a flat by its real size; the other games by 64 units
+{$IFDEF HEXEN}
+  SCALES_FLATS_TO_SIZE = True;
+{$ELSE}
+  SCALES_FLATS_TO_SIZE = False;
+{$ENDIF}
+begin
   gld_ConfigureAutomap(TGlAutomapFactory.CreateDisplayList,
-    TEngineGlAutomapPainter.Create({$IFDEF HEXEN}True{$ELSE}False{$ENDIF}));
+    TEngineGlAutomapPainter.Create(SCALES_FLATS_TO_SIZE));
 end;
 
 procedure ComposeGlScene;
