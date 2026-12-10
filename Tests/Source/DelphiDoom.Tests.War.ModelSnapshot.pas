@@ -32,10 +32,14 @@ type
     FPlayedSnapshot: TWarModelSnapshot;
     FRestoredSnapshot: TWarModelSnapshot;
     FFighters: TArray<Integer>;
+    // the two that never fight: they are alive whenever the moment is taken
+    FWalker: Integer;
+    FFarm: Integer;
     function NewSnapshot(const ARig: TModelRig; const ARandom: IWarRandom): TWarModelSnapshot;
     function SomeAnimation: TWarAnimation;
     procedure Attack(AAttacker, ATarget: Integer);
     procedure PlayABattle;
+    function Alive(ASlot: Integer): PWarEntity;
     procedure Play(const ARig: TModelRig; ACount: Integer);
     function Dump(const ARig: TModelRig; ATic: Integer): string;
     procedure AssertSameDump(ATic: Integer);
@@ -124,7 +128,6 @@ end;
 procedure TTestWarModelSnapshot.PlayABattle;
 var
   LIndex: Integer;
-  LWalker: Integer;
 begin
   SetLength(FFighters, 6);
   FFighters[0] := FPlayed.AddDude(WAR_UNIT_FOOTMAN, 10, 10, 0);
@@ -138,14 +141,20 @@ begin
     Attack(FFighters[LIndex * 2], FFighters[LIndex * 2 + 1]);
     Attack(FFighters[LIndex * 2 + 1], FFighters[LIndex * 2]);
   end;
-  LWalker := FPlayed.AddDude(WAR_UNIT_PEASANT, 20, 20, 0);
-  FPlayed.Move(LWalker, [TWarModelMath.Vec(20 * 16, 20 * 16), TWarModelMath.Vec(40 * 16, 24 * 16)]);
-  FPlayed.AddBuilding(WAR_UNIT_FARM_HUMANS, 30, 30, 0);
-  FPlayed.World.Context.Selection.Add(FPlayed.Entity(FFighters[0])^.Id);
-  FPlayed.World.Context.Selection.Add(FPlayed.Entity(FFighters[2])^.Id);
+  FWalker := FPlayed.AddDude(WAR_UNIT_PEASANT, 20, 20, 0);
+  FPlayed.Move(FWalker, [TWarModelMath.Vec(20 * 16, 20 * 16), TWarModelMath.Vec(40 * 16, 24 * 16)]);
+  FFarm := FPlayed.AddBuilding(WAR_UNIT_FARM_HUMANS, 30, 30, 0);
+  FPlayed.World.Context.Selection.Add(FPlayed.Entity(FWalker)^.Id);
+  FPlayed.World.Context.Selection.Add(FPlayed.Entity(FFarm)^.Id);
   FPlayed.World.Context.Selection.StoreGroup(3);
-  FPlayed.World.Context.Selection.Remove(FPlayed.Entity(FFighters[0])^.Id);
+  FPlayed.World.Context.Selection.Remove(FPlayed.Entity(FWalker)^.Id);
   Play(FPlayed, TICS_BEFORE);
+end;
+
+function TTestWarModelSnapshot.Alive(ASlot: Integer): PWarEntity;
+begin
+  Result := FPlayed.Entity(ASlot);
+  Assert.AreNotEqual(0, Integer(Result^.Id), 'vivo al momento preso');
 end;
 
 procedure TTestWarModelSnapshot.Play(const ARig: TModelRig; ACount: Integer);
@@ -213,7 +222,7 @@ var
 begin
   PlayABattle;
   // an entity with animations, whatever the battle has made until now
-  LEntity := FPlayed.Entity(FFighters[0]);
+  LEntity := Alive(FFarm);
   SetLength(LEntity^.Animations, 2);
   LEntity^.Animations[0] := SomeAnimation;
   LEntity^.Animations[0].AnimTime := 0.25;
@@ -223,8 +232,8 @@ begin
   Assert.IsTrue((FPlayedRandom as IWarRandomState).GetState = (FRestoredRandom as IWarRandomState).GetState,
     'il generatore');
   AssertSameDump(0);
-  Assert.AreEqual(1, FRestored.Entity(FFighters[0])^.AnimationCount);
-  Assert.AreEqual(Integer(WAR_ANIMATION_SPELL), Integer(FRestored.Entity(FFighters[0])^.Animations[0].Kind));
+  Assert.AreEqual(1, FRestored.Entity(FFarm)^.AnimationCount);
+  Assert.AreEqual(Integer(WAR_ANIMATION_SPELL), Integer(FRestored.Entity(FFarm)^.Animations[0].Kind));
   AssertSameBytes(LData, FRestoredSnapshot.Capture, 'lo stato ripreso dal mondo ripristinato');
 end;
 
@@ -280,7 +289,7 @@ begin
     Assert.AreEqual(Integer(FPlayed.World.Context.Selection[LIndex]),
       Integer(FRestored.World.Context.Selection[LIndex]));
   Assert.AreEqual(FPlayed.World.Context.Selection.GroupCount(3), FRestored.World.Context.Selection.GroupCount(3));
-  Assert.IsTrue(FRestored.World.Context.Selection.GroupCount(3) > 0, 'il gruppo 3 non e'' vuoto');
+  Assert.AreEqual(2, FRestored.World.Context.Selection.GroupCount(3));
   for LIndex := 0 to FPlayed.World.Context.Selection.GroupCount(3) - 1 do
     Assert.AreEqual(Integer(FPlayed.World.Context.Selection.GroupItem(3, LIndex)),
       Integer(FRestored.World.Context.Selection.GroupItem(3, LIndex)));
@@ -292,13 +301,13 @@ var
   LData: TBytes;
 begin
   PlayABattle;
-  LEntity := FPlayed.Entity(FFighters[0]);
+  LEntity := Alive(FFarm);
   SetLength(LEntity^.Animations, 1);
   LEntity^.Animations[0] := SomeAnimation;
   LEntity^.AnimationCount := 1;
   LData := FPlayedSnapshot.Capture;
   FRestoredSnapshot.Restore(LData);
-  FRestored.Entity(FFighters[0])^.Animations[0].AnimTime := 0.75;
+  FRestored.Entity(FFarm)^.Animations[0].AnimTime := 0.75;
   FRestored.World.Context.Players[0]^.Gold := 1;
   Play(FRestored, 60);
   AssertSameBytes(LData, FPlayedSnapshot.Capture, 'il mondo di partenza');

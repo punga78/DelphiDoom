@@ -38,7 +38,7 @@ type
   ///   the one freed last is the first to be reused. The updates of the states go through the slots in order, so
   ///   this order is part of what the game does
   /// </summary>
-  // stile-ok: S05 i riferimenti e il deposito degli stati sono nati insieme: spezzare le unit cambia molti uses
+  // stile-ok: S05 unit storica del port: si separa quando la classe viene riscritta
   TWarStateStorage = class
   strict private
     FIdle: TArray<TWarStateIdle>;
