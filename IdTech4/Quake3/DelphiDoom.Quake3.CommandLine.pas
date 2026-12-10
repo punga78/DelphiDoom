@@ -10,6 +10,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Quake3.CommandLine;
+{$I DelphiDoom.Quake3.inc}
 
 interface
 
@@ -20,7 +21,7 @@ type
   /// <summary>
   ///   The command line as Quake III reads it: every word that starts with "+" begins a console command and the
   ///   words after it, up to the next "+", are its arguments ("+set fs_game baseoa +map oa_dm1 +addbot Sarge 3").
-  ///   Added here: -frames N, -noclient, -help and the shortcuts -fs_basepath, -fs_homepath and -fs_game that
+  ///   Added here: -frames N, -noclient, -cgame, -help and the shortcuts -fs_basepath, -fs_homepath and -fs_game that
   ///   stand for "+set name value"
   /// </summary>
   TQ3CommandLine = class sealed
@@ -48,6 +49,7 @@ resourcestring
   SMissingValue = 'The option %s needs a value';
   SBadFrames = 'The number of frames "%s" is not a number of zero or more';
   SUnknownWord = 'Unknown argument "%s" (the commands start with +)';
+  SCgameNeedsClient = 'The option -cgame needs the client that -noclient takes away';
 
 const
   SHORTCUTS: array[0..2] of string = ('fs_basepath', 'fs_homepath', 'fs_game');
@@ -124,6 +126,8 @@ begin
     end
     else if SameText(LWord, '-noclient') then
       AOptions.NoClient := True
+    else if SameText(LWord, '-cgame') then
+      AOptions.Cgame := True
     else if SameText(LWord, '-help') or SameText(LWord, '-?') then
       AOptions.Help := True
     else if SameText(LWord, '-frames') or IsShortcut(LWord) then
@@ -161,6 +165,11 @@ begin
   end;
   Flush;
   AOptions.Commands := LLines;
+  if AOptions.Cgame and AOptions.NoClient then
+  begin
+    AError := SCgameNeedsClient;
+    Exit(False);
+  end;
   Result := True;
 end;
 
@@ -177,6 +186,7 @@ begin
     '  -fs_game <folder>        the game folder on top of baseoa (default baseoa)',
     '  -frames <n>              stop after n frames of the main loop (default: run until quit)',
     '  -noclient                no client in the process (without it a client joins and sends commands)',
+    '  -cgame                   the client runs cgame.qvm on the snapshots (renderer that records, no sound)',
     '  -help                    this text',
     '',
     'Exit code: 0 ok, 1 Com_Error of a module, 2 system call not served, 3 other failure, 4 bad command line'];

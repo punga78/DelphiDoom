@@ -12,6 +12,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Quake3.DummyClient;
+{$I DelphiDoom.Quake3.inc}
 
 // Overflow and range checks are off: the time and the angle are 32 bit ints of the C.
 
@@ -67,6 +68,7 @@ type
       FEntities: Integer;
     procedure AddWalkCommand;
     procedure CountSnapshot;
+    function GetServerMessageSequence: Integer;
   public
     /// <summary>
     ///   The client speaks on ATransport (node 1 is the server) with the coder the server uses; it asks the server
@@ -79,8 +81,12 @@ type
     procedure SendFrame;
     /// <summary>The second half of the frame: what the server sent is read</summary>
     procedure ReceiveFrame;
+    /// <summary>Where the client is on its way into the game</summary>
     property Phase: TQ3DummyClientPhase read FPhase;
+    /// <summary>The state the parser of the messages fills</summary>
     property State: TQ3ClientState read FState;
+    /// <summary>The number of the last message of the server that was read</summary>
+    property ServerMessageSequence: Integer read GetServerMessageSequence;
     /// <summary>The frames with a command that were sent</summary>
     property Frames: Integer read FFrames;
     /// <summary>The snapshots that came (each snapshot number counts once)</summary>
@@ -126,6 +132,11 @@ begin
   FSink := nil;
   FStateIntf := nil;
   inherited Destroy;
+end;
+
+function TQ3DummyClient.GetServerMessageSequence: Integer;
+begin
+  Result := FNetwork.ServerMessageSequence;
 end;
 
 procedure TQ3DummyClient.AddWalkCommand;

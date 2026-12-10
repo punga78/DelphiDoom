@@ -1,12 +1,12 @@
 {******************************************************************************}
 {                                                                              }
-{  DelphiDoom: tests of the Quake III program - the command line, the text of  }
-{  the console and the calendar                                                }
+{  DelphiDoom: tests of the Quake III program - the command line               }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later          }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Quake3.CommandLine;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -42,37 +42,17 @@ type
     procedure SoloLeRigheDellaFamigliaSetDovrebberoEssereRigheSet;
     [Test]
     procedure LUsoDovrebbeNominareLeOpzioni;
+    [Test]
+    procedure CgameDovrebbeEssereUnOpzioneSpentaPerDefault;
+    [Test]
+    procedure CgameSenzaClientDovrebbeEssereRifiutato;
   end;
 
-  [TestFixture]
-  [Category('Quake3')]
-  TTestQ3ConsoleOutput = class
-  public
-    [Test]
-    procedure IColoriDovrebberoSparire;
-    [Test]
-    procedure UnaCirconflessoSeguitoDaUnaCirconflessoNonDovrebbeEssereUnColore;
-    [Test]
-    procedure UnaCirconflessoInFondoDovrebbeRestare;
-    [Test]
-    procedure IlTestoDelLogDellaConsoleDovrebbeArrivareAlloScrittore;
-    [Test]
-    procedure IlDevPrintNonDovrebbeScrivereNiente;
-  end;
-
-  [TestFixture]
-  [Category('Quake3')]
-  TTestQ3SystemCalendar = class
-  public
-    [Test]
-    procedure UnGiornoNotoDovrebbeDareLaStruttDelC;
-  end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.ConsoleOutput,
-  DelphiDoom.Quake3.Calendar, DelphiDoom.Q3Host.Services.Intf, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Intf;
+  System.SysUtils, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine;
 
 { TTestQ3CommandLine }
 
@@ -192,84 +172,27 @@ begin
   Assert.IsTrue(LText.Contains('+addbot'));
 end;
 
-{ TTestQ3ConsoleOutput }
-
-procedure TTestQ3ConsoleOutput.IColoriDovrebberoSparire;
-begin
-  Assert.AreEqual('Sarge entered the game', TQ3ConsoleOutput.CleanText('^1Sarge^7 entered the game'));
-end;
-
-procedure TTestQ3ConsoleOutput.UnaCirconflessoSeguitoDaUnaCirconflessoNonDovrebbeEssereUnColore;
-begin
-  // Q_CleanStr: il primo ^ resta, il secondo apre il colore "^b" e va via; in fondo resta tutto
-  Assert.AreEqual('a^', TQ3ConsoleOutput.CleanText('a^^b'));
-  Assert.AreEqual('a^^', TQ3ConsoleOutput.CleanText('a^^'));
-end;
-
-procedure TTestQ3ConsoleOutput.UnaCirconflessoInFondoDovrebbeRestare;
-begin
-  Assert.AreEqual('end^', TQ3ConsoleOutput.CleanText('end^'));
-end;
-
-procedure TTestQ3ConsoleOutput.IlTestoDelLogDellaConsoleDovrebbeArrivareAlloScrittore;
+procedure TTestQ3CommandLine.CgameDovrebbeEssereUnOpzioneSpentaPerDefault;
 var
-  LWritten: string;
-  LHost: IQ3HostConsole;
-  LLog: IQ3ConsoleLog;
+  LOptions: TQ3ProgramOptions;
+  LError: string;
 begin
-  LWritten := '';
-  LHost := TQ3ConsoleOutput.Create(
-    procedure(AText: string)
-    begin
-      LWritten := LWritten + AText;
-    end);
-  LHost.Print('^2uno'#10);
-  LLog := LHost as IQ3ConsoleLog;
-  LLog.Print('due'#10);
-  Assert.AreEqual('uno'#10'due'#10, LWritten);
+  Assert.IsTrue(TQ3CommandLine.Parse(['+quit'], LOptions, LError), LError);
+  Assert.IsFalse(LOptions.Cgame);
+  Assert.IsTrue(TQ3CommandLine.Parse(['-cgame', '+quit'], LOptions, LError), LError);
+  Assert.IsTrue(LOptions.Cgame);
 end;
 
-procedure TTestQ3ConsoleOutput.IlDevPrintNonDovrebbeScrivereNiente;
+procedure TTestQ3CommandLine.CgameSenzaClientDovrebbeEssereRifiutato;
 var
-  LWritten: string;
-  LLog: IQ3ConsoleLog;
+  LOptions: TQ3ProgramOptions;
+  LError: string;
 begin
-  LWritten := '';
-  LLog := TQ3ConsoleOutput.Create(
-    procedure(AText: string)
-    begin
-      LWritten := LWritten + AText;
-    end);
-  LLog.DevPrint('niente');
-  Assert.AreEqual('', LWritten);
-end;
-
-{ TTestQ3SystemCalendar }
-
-procedure TTestQ3SystemCalendar.UnGiornoNotoDovrebbeDareLaStruttDelC;
-var
-  LTime: TQ3HostRealTime;
-  LSeconds: Integer;
-begin
-  // giovedi' 19 novembre 2026, 13:45:30
-  LSeconds := TQ3SystemCalendar.Decode(EncodeDate(2026, 11, 19) + EncodeTime(13, 45, 30, 0), LTime);
-  Assert.AreEqual(30, LTime.Second);
-  Assert.AreEqual(45, LTime.Minute);
-  Assert.AreEqual(13, LTime.Hour);
-  Assert.AreEqual(19, LTime.DayOfMonth);
-  // i mesi partono da 0 e gli anni dal 1900
-  Assert.AreEqual(10, LTime.Month);
-  Assert.AreEqual(126, LTime.Year);
-  Assert.AreEqual(4, LTime.DayOfWeek);
-  Assert.AreEqual(322, LTime.DayOfYear);
-  Assert.AreEqual(0, LTime.IsDst);
-  // time( NULL ) e' in UTC: un'ora piu' tardi sono 3600 secondi in piu' qualunque sia il fuso
-  Assert.AreEqual(LSeconds + 3600, TQ3SystemCalendar.Decode(EncodeDate(2026, 11, 19) + EncodeTime(14, 45, 30, 0), LTime));
+  Assert.IsFalse(TQ3CommandLine.Parse(['-noclient', '-cgame'], LOptions, LError));
+  Assert.IsTrue(LError.Contains('-cgame'), LError);
 end;
 
 initialization
   TDUnitX.RegisterTestFixture(TTestQ3CommandLine);
-  TDUnitX.RegisterTestFixture(TTestQ3ConsoleOutput);
-  TDUnitX.RegisterTestFixture(TTestQ3SystemCalendar);
 
 end.

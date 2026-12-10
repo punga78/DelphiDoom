@@ -14,6 +14,7 @@
 {$Q-}
 {$R-}
 unit DelphiDoom.Q3Host.ClientState;
+{$I DelphiDoom.Q3Host.inc}
 
 // Overflow and range checks are off: the counters of the C are 32 bit integers that count forever.
 
@@ -55,20 +56,31 @@ type
     FOnSystemInfoChanged: TProc;
     FConnectedClientNumber: Integer;
     FChecksumFeed: Integer;
+    FGamestateCount: Integer;
     function StringAt(AIndex: Integer): AnsiString;
   public
+    /// <summary>AArguments is where a server command is tokenized for CG_ARGC and CG_ARGV</summary>
     constructor Create(const AArguments: IQ3CommandArguments);
     { IQ3HostClientState }
+    /// <inheritdoc/>
     function GameState: TBytes;
+    /// <inheritdoc/>
     function TryGetConfigString(AIndex: Integer; out AValue: AnsiString): Boolean;
+    /// <inheritdoc/>
     procedure CurrentSnapshotNumber(out ANumber, AServerTime: Integer);
     /// <summary>cl.snap.valid</summary>
     function SnapshotValid: Boolean;
+    /// <inheritdoc/>
     function TryGetSnapshot(ANumber: Integer; out ASnapshot: TQ3HostSnapshot): Boolean;
+    /// <inheritdoc/>
     function GetServerCommand(ANumber: Integer): Boolean;
+    /// <inheritdoc/>
     function CurrentCommandNumber: Integer;
+    /// <inheritdoc/>
     function TryGetUserCmd(ANumber: Integer; out ACommand: TQ3HostUserCmd): Boolean;
+    /// <inheritdoc/>
     procedure SetUserCmdValue(AValue: Integer; ASensitivity: Single);
+    /// <inheritdoc/>
     procedure AddReliableCommand(const AText: AnsiString);
     { what the parser of the messages does }
     /// <summary>
@@ -108,6 +120,8 @@ type
     property ConnectedClientNumber: Integer read FConnectedClientNumber;
     /// <summary>clc.checksumFeed</summary>
     property ChecksumFeed: Integer read FChecksumFeed;
+    /// <summary>The gamestates that ended since the client exists: a new one is a new level for cgame</summary>
+    property GamestateCount: Integer read FGamestateCount;
     /// <summary>
     ///   A parsed snapshot: its entities (ASnapshot.NumEntities entityState_t in AEntities) go into the circular
     ///   buffer, the snapshot into the ring at its message number, and it becomes the current one (cl.snap)
@@ -117,19 +131,27 @@ type
     function AddUserCommand(const ACommand: TQ3HostUserCmd): Integer;
     /// <summary>The commands the client sent that the server did not acknowledge yet (clc.reliableAcknowledge)</summary>
     procedure AcknowledgeReliableCommands(ASequence: Integer);
+    /// <summary>The reliable command of the client with the sequence (clc.reliableCommands)</summary>
     function ReliableCommand(ASequence: Integer): AnsiString;
     /// <summary>clc.serverCommands[ n &amp; 63 ] without marking it executed (what CL_WritePacket puts in its key)</summary>
     function ServerCommandText(ASequence: Integer): AnsiString;
+    /// <summary>clc.reliableSequence: the last reliable command the client added</summary>
     property ReliableSequence: Integer read FReliableSequence;
     /// <summary>clc.reliableAcknowledge: the last client command the server told it got</summary>
     property ReliableAcknowledge: Integer read FReliableAcknowledge;
+    /// <summary>clc.serverCommandSequence: the last server command that arrived</summary>
     property ServerCommandSequence: Integer read FServerCommandSequence;
+    /// <summary>clc.lastExecutedServerCommand: the last one cgame took</summary>
     property LastExecutedServerCommand: Integer read FLastExecutedServerCommand;
+    /// <summary>clc.demoplaying</summary>
     property DemoPlaying: Boolean read FDemoPlaying write FDemoPlaying;
+    /// <summary>cl.cgameUserCmdValue (CG_SETUSERCMDVALUE)</summary>
     property UserCmdValue: Integer read FUserCmdValue;
+    /// <summary>cl.cgameSensitivity</summary>
     property Sensitivity: Single read FSensitivity;
     /// <summary>The number of the client in the current snapshot (cl.snap.ps.clientNum)</summary>
     function ClientNumber: Integer;
+    /// <summary>CL_SystemInfoChanged: called when CS_SYSTEMINFO changes</summary>
     property OnSystemInfoChanged: TProc read FOnSystemInfoChanged write FOnSystemInfoChanged;
   end;
 
@@ -339,6 +361,7 @@ procedure TQ3ClientState.GamestateEnd(AClientNumber, AChecksumFeed: Integer);
 begin
   FConnectedClientNumber := AClientNumber;
   FChecksumFeed := AChecksumFeed;
+  Inc(FGamestateCount);
   // CL_SystemInfoChanged
   if Assigned(FOnSystemInfoChanged) then
     FOnSystemInfoChanged();

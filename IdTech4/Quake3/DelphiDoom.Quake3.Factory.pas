@@ -11,11 +11,13 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Quake3.Factory;
+{$I DelphiDoom.Quake3.inc}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer;
+  System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer,
+  DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -29,16 +31,23 @@ type
     /// </summary>
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
       const AWriter: TProc<string>): TQ3DedicatedServer; static;
+  strict private
+    class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const ALimits: TQvmLimits); static;
   end;
 
 implementation
 
 uses
-  System.IOUtils, System.Math, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory,
+  System.IOUtils, System.Math, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory,
   DelphiDoom.Console.Q3.Types, DelphiDoom.Console.Q3.Intf, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Console.Q3.UnhandledCommands, DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Scanner.Q3.ScriptLoader, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Factory,
-  DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Qvm.Types, DelphiDoom.Q3Host.Intf, DelphiDoom.Q3Host.Opcodes,
+  DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Qvm.Intf, DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes,
+  DelphiDoom.Q3Host.ClientGame, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer,
+  DelphiDoom.Q3Host.ClientNullSound, DelphiDoom.Q3Host.ClientNullCinematics, DelphiDoom.Q3Host.ClientNullSystem,
+  DelphiDoom.Q3Host.ClientKeys, DelphiDoom.Q3Host.GameFiles, DelphiDoom.Q3Host.ClipMap,
+  DelphiDoom.Q3Host.MapLoader, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ServerNetwork,
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
@@ -46,12 +55,56 @@ uses
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
+  SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
 
 const
   // the protocol that the server and the client of this process speak (Quake III 1.32)
   PROTOCOL_VERSION = 68;
 
 { TQuake3Factory }
+
+class procedure TQuake3Factory.AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const ALimits: TQvmLimits);
+var
+  LSettings: TQ3ClientGameSettings;
+  LFiles: IGameFileSystem;
+  LLimits: TQvmLimits;
+begin
+  LFiles := AServer.Parts.Files;
+  LLimits := ALimits;
+  AServer.Parts.CgameRenderer := TQ3RecordingRenderer.Create;
+  AServer.Parts.CgameRendererIntf := AServer.Parts.CgameRenderer;
+  LSettings := Default(TQ3ClientGameSettings);
+  LSettings.State := AServer.Parts.Dummy.State;
+  LSettings.CVars := AServer.Parts.ClientConsole.CVars;
+  LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
+  LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
+  LSettings.Commands := AServer.Parts.ClientConsole.Commands;
+  LSettings.Files := TQ3GameHostFiles.Create(LFiles, nil);
+  // the client has a clipmap of its own: the one of the server is inside the server
+  LSettings.ClipMap := TQ3HostClipMap.Create(TQ3HostMapLoader.Create(LFiles));
+  LSettings.Renderer := AServer.Parts.CgameRendererIntf;
+  LSettings.Sound := TQ3NullSound.Create;
+  LSettings.Cinematics := TQ3NullCinematics.Create;
+  LSettings.ClientSystem := TQ3NullClientSystem.Create;
+  LSettings.Keys := TQ3ClientKeys.Create(AServer.Parts.ClientConsole.CVars);
+  // one table of sources for the botlib and the client, as in the C
+  LSettings.Sources := AServer.Parts.Sources;
+  LSettings.Print := APrint;
+  LSettings.Time := TQ3ClockHostTime.Create(AServer.Parts.Clock);
+  LSettings.Calendar := TQ3SystemCalendar.Create;
+  LSettings.Loader :=
+    function(const AHost: IQvmHost): IQvmMachine
+    var
+      LData: TBytes;
+    begin
+      if not LFiles.ReadFile('vm/cgame.qvm', LData) then
+        raise EQ3ProgramException.Create(SNoCgameFile);
+      Result := TQvmFactory.CreateMachine('cgame', LData, AHost, LLimits);
+    end;
+  AServer.Parts.ClientGame := TQ3ClientGame.Create(LSettings);
+  AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame);
+end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
   const AWriter: TProc<string>): TQ3DedicatedServer;
@@ -60,6 +113,7 @@ var
   LOutput: TQ3ConsoleOutput;
   LUnhandled: IQ3UnhandledCommands;
   LCoder: IQ3HuffmanCoder;
+  LClientArguments: IQ3CommandArguments;
   LFsSettings: TGameFsSettings;
   LSettings: TQ3ServerSettings;
   LLines: TArray<AnsiString>;
@@ -155,8 +209,19 @@ begin
         LServer.Parts.Console.Arguments, LCoder, True);
       LServer.Parts.ServerNetworkIntf := LServer.Parts.ServerNetwork;
       LServer.Parts.Server.SetOutput(LServer.Parts.ServerNetworkIntf);
+      // a client that runs cgame has cvars and commands of its own, as a client in another process: the commands
+      // cgame registers (addbot, say ...) must not hide the ones of the server
+      LClientArguments := LServer.Parts.Console.Arguments;
+      if AOptions.Cgame then
+      begin
+        LServer.Parts.ClientConsole := TQ3Console.Create(LOutput, nil, nil, TQ3ConsoleInfoWriter.Create);
+        LServer.Parts.ClientConsole.Init;
+        LClientArguments := LServer.Parts.ClientConsole.Arguments;
+      end;
       LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
-        LServer.Parts.Console.Arguments, LCoder);
+        LClientArguments, LCoder);
+      if AOptions.Cgame then
+        AddClientGame(LServer, LOutput, LSettings.Limits);
     end;
 
     LServer.Parts.Commands := TQ3ServerCommands.Create(LServer.Parts.Console.Commands,
@@ -196,6 +261,13 @@ begin
         procedure(AMilliseconds: Integer)
         begin
           LServer.Parts.Dummy.ReceiveFrame;
+        end);
+    // CL_Frame ends with the screen: cgame draws what came
+    if Assigned(LServer.Parts.ClientDriver) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        begin
+          LServer.Parts.ClientDriver.Update(LServer.Parts.Dummy.ServerMessageSequence);
         end);
 
     // Com_AddStartupCommands: the commands of the command line run in the first frame

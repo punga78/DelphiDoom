@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Quake3.Reach;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -31,6 +32,8 @@ type
     procedure IlServerDovrebbeFare300FrameSuOaDm1ConDueBotEUnClient;
     [Test]
     procedure SenzaClientIBotDovrebberoGirareDaSoli;
+    [Test]
+    procedure ConCgameIlClientDovrebbeDisegnareGliSnapshot;
   end;
 
 implementation
@@ -121,6 +124,36 @@ begin
     LServer.Parts.Commands.CountClients(LPlayers, LBots);
     Assert.AreEqual(0, LPlayers);
     Assert.AreEqual(1, LBots);
+  finally
+    LServer.Free;
+  end;
+end;
+
+procedure TTestQ3Reach.ConCgameIlClientDovrebbeDisegnareGliSnapshot;
+var
+  LServer: TQ3DedicatedServer;
+  LOptions: TQ3ProgramOptions;
+  LError: string;
+  LClock: IClock;
+begin
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '+map', 'oa_dm1', '+addbot', 'Sarge', '3',
+    '+addbot', 'Major', '3', '-frames', '300', '-cgame'], LOptions, LError), LError);
+  LClock := TManualClock.Create;
+  LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
+    procedure(AText: string)
+    begin
+      FOutput.Append(AText);
+    end);
+  try
+    Assert.AreEqual(Q3_EXIT_OK, LServer.Run, FOutput.ToString);
+    Assert.AreEqual(1, LServer.Parts.ClientDriver.Starts, 'un gamestate, un cgame');
+    Assert.IsTrue(LServer.Parts.ClientDriver.Draws > 200,
+      'fotogrammi di cgame: ' + IntToStr(LServer.Parts.ClientDriver.Draws));
+    Assert.IsTrue(LServer.Parts.CgameRenderer.CallCount('RenderScene') > 0, 'cgame disegna la scena');
+    Assert.IsTrue(LServer.Parts.CgameRenderer.CallCount('DrawStretchPic') > 0, 'cgame disegna lo schermo');
+    Assert.IsFalse(LServer.Parts.ClientGame.IsRunning, 'CG_SHUTDOWN alla fine');
+    Assert.IsFalse(FOutput.ToString.Contains('Com_Error'), FOutput.ToString);
+    Assert.IsFalse(FOutput.ToString.Contains('Fatal'), FOutput.ToString);
   finally
     LServer.Free;
   end;

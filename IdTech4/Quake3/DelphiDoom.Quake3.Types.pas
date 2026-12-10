@@ -6,6 +6,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Quake3.Types;
+{$I DelphiDoom.Quake3.inc}
 
 interface
 
@@ -40,6 +41,8 @@ type
     Frames: Integer;
     /// <summary>No client in the process: only the server (and its bots) runs</summary>
     NoClient: Boolean;
+    /// <summary>-cgame: the client of the process runs cgame.qvm (renderer that records, no sound)</summary>
+    Cgame: Boolean;
     /// <summary>-help: print the usage and stop</summary>
     Help: Boolean;
   end;

@@ -88,3 +88,7 @@ Il renderer senza OpenGL e' in IdTech4\Q3Render (TQ3HostRendererAdapter decora T
 ## Ondata 14: TQ3ServerSettings.EchoBroadcast
 
 Un solo cambio per il programma `IdTech4\Quake3`: `TQ3Server.SendServerCommand` (usato da `TGameCommands.Send` e da `DropClient`) manda il comando agli snapshot come prima e, se `EchoBroadcast` e' acceso, il client e' -1 e il testo comincia per `print`, scrive `broadcast: ...` (con i `\n` espansi) alla console come `SV_SendServerCommand` di un dedicato. Spento per default: `Tests.Q3Host` 210 invariati.
+
+## cgame di un client (`ClientGame`)
+
+`ClientGame.Intf` (`IQ3ClientGame`, `TQ3CgameLoader`), `ClientGame` (`TQ3ClientGame` + `TQ3ClientGameSettings`: `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame`), `ClientNullSound`, `ClientNullCinematics`, `ClientNullSystem`; `TQ3ClientState.GamestateCount` dice quando e' arrivato un gamestate nuovo. Lo usa `IdTech4\Quake3` con `-cgame`. `Math = True` registra `CG_ACOS`. `ui` non ha ancora un host di programma. Include delle unit toccate: `DelphiDoom.Q3Host.inc`.

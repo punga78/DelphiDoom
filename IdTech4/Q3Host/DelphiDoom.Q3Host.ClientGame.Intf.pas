@@ -1,0 +1,45 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Quake III host library - the contract of the cgame of a client  }
+{                                                                              }
+{  Based on the Quake III Arena GPL Source Code (id Software):                 }
+{  CL_InitCGame, CL_CGameRendering, CL_ShutdownCGame (cl_cgame.c).             }
+{  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the     }
+{  Quake III Arena source code and is therefore available under the GNU        }
+{  General Public License, version 2 or (at your option) any later version.    }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Q3Host.ClientGame.Intf;
+{$I DelphiDoom.Q3Host.inc}
+
+interface
+
+uses
+  DelphiDoom.Qvm.Intf;
+
+type
+  /// <summary>
+  ///   The machine of cgame.qvm over the host of its system calls. The composition root says where the file is and
+  ///   which limits the machine has; a test gives a machine of its own
+  /// </summary>
+  TQ3CgameLoader = reference to function(const AHost: IQvmHost): IQvmMachine;
+
+  /// <summary>The cgame of a client: started on a gamestate, drawn on the snapshots</summary>
+  IQ3ClientGame = interface
+    ['{2C0B9A64-71D8-4E3F-9B57-A4E6D1F80C25}']
+    /// <summary>
+    ///   CL_InitCGame: the map of the gamestate is loaded and CG_INIT runs; a cgame that was running goes first.
+    ///   AServerMessageNumber is the message of the server that brought the gamestate (or a later one)
+    /// </summary>
+    procedure Start(AServerMessageNumber: Integer);
+    /// <summary>CL_CGameRendering: CG_DRAW_ACTIVE_FRAME at the time of the current snapshot; nothing without a cgame</summary>
+    procedure Draw;
+    /// <summary>CL_ShutdownCGame: CG_SHUTDOWN and the machine goes; nothing without a cgame</summary>
+    procedure Stop;
+    /// <summary>True between a Start that worked and the Stop that follows</summary>
+    function IsRunning: Boolean;
+  end;
+
+implementation
+
+end.
