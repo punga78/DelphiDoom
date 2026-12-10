@@ -50,11 +50,11 @@ begin
       Result := TD3Player.Create(AGame, AGame);
     end, TD3Player.SpawnClass);
 
-  AClasses.Declare('idWorldspawn', 'idEntity',
+  TD3Worldspawn.DeclareEvents(AClasses.Declare('idWorldspawn', 'idEntity',
     function: TD3Class
     begin
       Result := TD3Worldspawn.Create(AGame, AGame);
-    end, TD3Worldspawn.SpawnClass);
+    end, TD3Worldspawn.SpawnClass), AClasses.EventRemove, AClasses.EventSafeRemove);
 
   TD3Trigger.DeclareEvents(AClasses.Declare('idTrigger', 'idEntity',
     function: TD3Class

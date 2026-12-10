@@ -42,17 +42,24 @@ type
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
+    /// <summary>An empty queue</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>The game whose time and entities the queue uses</summary>
     procedure Attach(const AGame: TD3GameLocal);
+    /// <summary>Queues an event after a time in milliseconds</summary>
     procedure PostEventMS(const AObject: TObject; const AEvent: TDoomScriptEventDef; const ATime: Integer;
       const AArgs: array of TDoomScriptEventArg);
+    /// <summary>Queues an event after a time in seconds</summary>
     procedure PostEventSec(const AObject: TObject; const AEvent: TDoomScriptEventDef; const ASeconds: Single;
       const AArgs: array of TDoomScriptEventArg);
+    /// <summary>Removes the pending events of an object that are this event</summary>
     procedure CancelEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
+    /// <summary>Removes every pending event of an object</summary>
     procedure CancelEvents(const AObject: TObject);
     /// <summary>idEvent::ServiceEvents</summary>
     procedure ServiceEvents;
+    /// <summary>The number of pending events</summary>
     function Count: Integer;
     /// <summary>"name@time" of every pending event, in order</summary>
     function Pending: string;
@@ -70,13 +77,20 @@ type
     Current: Integer;
     /// <summary>Every call is also written here in the format of the C++ harness (may be nil)</summary>
     Sink: TProc<string>;
+    /// <summary>Empty lists, no current thread</summary>
     constructor Create;
     destructor Destroy; override;
+    /// <summary>Records a returned float</summary>
     procedure ReturnFloat(const AValue: Single);
+    /// <summary>Records a returned integer</summary>
     procedure ReturnInteger(const AValue: Integer);
+    /// <summary>Records a returned string</summary>
     procedure ReturnString(const AText: AnsiString);
+    /// <summary>Records a returned entity</summary>
     procedure ReturnEntity(const AEntityNumber: Integer);
+    /// <summary>The thread number set by the test</summary>
     function CurrentThreadNum: Integer;
+    /// <summary>Records a finished move</summary>
     procedure ObjectMoveDone(const AThreadNum, AEntityNumber: Integer);
   end;
 
@@ -109,7 +123,11 @@ type
     procedure DeclareRecorder;
   public
     /// <param name="AClip">the clip of the game (not owned: free it after the rig); nil for a game with no clipping</param>
-    constructor Create(const AClip: TD3Clip = nil);
+    /// <param name="ALevelScripts">the compiler of the level scripts; may be nil</param>
+    /// <param name="AWorldCVars">the cvars the world writes; may be nil</param>
+    /// <summary>A running game on fakes</summary>
+    constructor Create(const AClip: TD3Clip = nil; const ALevelScripts: ID3LevelScripts = nil;
+      const AWorldCVars: ID3WorldCVars = nil);
     destructor Destroy; override;
     /// <summary>What the entities of class idRecorder wrote down</summary>
     property Log: TStringList read FLog;
@@ -119,12 +137,19 @@ type
     procedure Frame(const ACount: Integer = 1);
     /// <summary>Frames until the game time is at least this one</summary>
     procedure RunUntil(const ATime: Integer);
+    /// <summary>The fake world</summary>
     property World: TD3GameFakeWorld read FWorld;
+    /// <summary>The event registry</summary>
     property Events: TDoomScriptEventRegistry read FEvents;
+    /// <summary>The event definitions of the entity classes</summary>
     property EntityEvents: TD3EntityEvents read FEntityEvents;
+    /// <summary>The fake event queue</summary>
     property Queue: TD3FakeEventQueue read FQueue;
+    /// <summary>The fake threads</summary>
     property Threads: TD3FakeThreads read FThreads;
+    /// <summary>The class system</summary>
     property Classes: TD3ClassSystem read FClasses;
+    /// <summary>The game</summary>
     property Game: TD3GameLocal read FGame;
   end;
 
@@ -335,13 +360,16 @@ end;
 
 { TD3WorldRig }
 
-constructor TD3WorldRig.Create(const AClip: TD3Clip);
+constructor TD3WorldRig.Create(const AClip: TD3Clip; const ALevelScripts: ID3LevelScripts;
+  const AWorldCVars: ID3WorldCVars);
 var
   LServices: TD3GameServices;
 begin
   inherited Create;
   LServices := Default(TD3GameServices);
   LServices.Clip := AClip;
+  LServices.LevelScripts := ALevelScripts;
+  LServices.WorldCVars := AWorldCVars;
   FWorld := TD3GameFakeWorld.Create;
   FWorld.Quiet := True;
   FEvents := TDoomScriptEventRegistry.Create;

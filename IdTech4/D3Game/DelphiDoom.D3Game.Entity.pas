@@ -41,12 +41,15 @@ type
     function GetTime: Integer;
     /// <summary>gameLocal.previousTime</summary>
     function GetPreviousTime: Integer;
+    /// <summary>The event definitions of the entity classes</summary>
     function GetEvents: TD3EntityEvents;
     /// <summary>gameLocal.GameState() == GAMESTATE_STARTUP: the map's entities are being spawned</summary>
     function IsStartup: Boolean;
     /// <summary>gameLocal.random.CRandomFloat()</summary>
     function CRandomFloat: Single;
+    /// <summary>gameLocal.FindEntity: the entity of that name, nil if none</summary>
     function FindEntity(const AName: AnsiString): TD3Entity;
+    /// <summary>gameLocal.entities[ number ]</summary>
     function GetEntityByNumber(const ANumber: Integer): TD3Entity;
     /// <summary>gameLocal.spawnIds[ number ]</summary>
     function GetSpawnId(const ANumber: Integer): Integer;
@@ -54,16 +57,26 @@ type
     procedure Warning(const AText: AnsiString);
     /// <summary>gameLocal.Printf (the text ends in a line feed where the original's does)</summary>
     procedure Printf(const AText: AnsiString);
+    /// <summary>gameLocal.spawnedEntities</summary>
     function GetSpawnedEntities: TIdLinkList<TD3Entity>;
     /// <summary>The services of the scripts; each may be nil (the game has no script machine)</summary>
     function GetEventQueue: ID3EventQueue;
+    /// <summary>gameLocal.program.FindFunction; may be nil</summary>
     function GetScriptFunctions: ID3ScriptFunctions;
+    /// <summary>The threads on script functions; may be nil</summary>
     function GetSpawnFunctions: ID3SpawnFunctions;
+    /// <summary>The thread that runs an event handler; may be nil</summary>
     function GetScriptThreads: ID3ScriptThreads;
     /// <summary>gameLocal.clip; nil for a game with no clipping (the entities then have no clip models)</summary>
     function GetClip: TD3Clip;
     /// <summary>idGameLocal::GetLocalPlayer: the player of the entity number 0 (nil before it is spawned)</summary>
     function GetLocalPlayer: TD3Entity;
+    /// <summary>idGameLocal::GetMapName: the name of the map file, without extension</summary>
+    function GetMapName: AnsiString;
+    /// <summary>The scripts of the levels; nil for a game that compiles none</summary>
+    function GetLevelScripts: ID3LevelScripts;
+    /// <summary>The cvars the world writes; nil for a game that has none</summary>
+    function GetWorldCVars: ID3WorldCVars;
   end;
 
   /// <summary>
@@ -75,9 +88,11 @@ type
   strict private
     FValue: Integer;
   public
+    /// <summary>The reference to an entity of that game (nil: no entity)</summary>
     class function Make(const AGame: ID3EntityGame; const AEntity: TD3Entity): TD3EntityPtr; static;
     /// <summary>The entity, or nil if it is gone or was never set</summary>
     function GetEntity(const AGame: ID3EntityGame): TD3Entity;
+    /// <summary>The encoded spawn id and number; 0 is no entity</summary>
     property Value: Integer read FValue;
   end;
 
@@ -105,7 +120,9 @@ type
     procedure Error(const AText: AnsiString);
     /// <summary>gameLocal.activeEntities: the head of the list of the entities that think</summary>
     function GetActiveEntities: TIdLinkList<TD3Entity>;
+    /// <summary>gameLocal.numEntitiesToDeactivate</summary>
     function GetNumEntitiesToDeactivate: Integer;
+    /// <summary>Sets gameLocal.numEntitiesToDeactivate</summary>
     procedure SetNumEntitiesToDeactivate(const AValue: Integer);
     /// <summary>gameLocal.sortTeamMasters: the active list needs the physics team masters at the front</summary>
     procedure SetSortTeamMasters(const AValue: Boolean);
@@ -113,6 +130,7 @@ type
     procedure SetSortPushers(const AValue: Boolean);
     /// <summary>gameLocal.world: the world entity (nil until an idWorldspawn is spawned)</summary>
     function GetWorldEntity: TD3Entity;
+    /// <summary>Sets gameLocal.world</summary>
     procedure SetWorldEntity(const AEntity: TD3Entity);
   end;
 
@@ -173,6 +191,7 @@ type
     procedure PreUnbind; virtual;
     procedure PostUnbind; virtual;
   public
+    /// <summary>An entity of the world; the canceller is told when it is destroyed</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
     /// <summary>
     ///   idEntity::~idEntity (the part ported): stops thinking, leaves the active list, the names hash and the entity
@@ -225,10 +244,12 @@ type
     function ProcessEntityEvent(const AEvent: TDoomScriptEventDef; const AEntity: TD3Entity): Boolean;
     /// <summary>idClass::PostEventMS</summary>
     procedure PostEventMS(const AEvent: TDoomScriptEventDef; const ATime: Integer); overload;
+    /// <summary>idClass::PostEventMS of this entity</summary>
     procedure PostEventMS(const AEvent: TDoomScriptEventDef; const ATime: Integer;
       const AArgs: array of TDoomScriptEventArg); overload;
     /// <summary>idClass::PostEventSec</summary>
     procedure PostEventSec(const AEvent: TDoomScriptEventDef; const ASeconds: Single); overload;
+    /// <summary>idClass::PostEventSec of this entity</summary>
     procedure PostEventSec(const AEvent: TDoomScriptEventDef; const ASeconds: Single;
       const AArgs: array of TDoomScriptEventArg); overload;
     /// <summary>idClass::CancelEvents( ev )</summary>
@@ -267,6 +288,7 @@ type
     procedure RemoveNullTargets;
     /// <summary>idEntity::ActivateTargets: sends <c>activate</c> to the targets that answer it</summary>
     procedure ActivateTargets(const AActivator: TD3Entity);
+    /// <summary>The number of targets of the entity</summary>
     function NumTargets: Integer;
     /// <summary>The target of that place, nil for none or for an entity that is gone</summary>
     function GetTarget(const AIndex: Integer): TD3Entity;
@@ -276,6 +298,7 @@ type
     ///   end of a motion. Nothing is ever pushed or blocked (idPush is not ported).
     /// </summary>
     function RunPhysics: Boolean;
+    /// <summary>idEntity::GetPhysics</summary>
     function GetPhysics: ID3Physics;
     /// <summary>idEntity::SetPhysics: nil gives the entity its default (static) physics back</summary>
     procedure SetPhysics(const APhysics: ID3Physics);
@@ -320,16 +343,23 @@ type
     procedure Unbind;
     /// <summary>idEntity::RemoveBinds: unbinds and removes (<c>&lt;immediateremove&gt;</c> posted) every entity bound to this one</summary>
     procedure RemoveBinds;
+    /// <summary>idEntity::IsBound: the entity has a master</summary>
     function IsBound: Boolean;
+    /// <summary>idEntity::IsBoundTo</summary>
     function IsBoundTo(const AMaster: TD3Entity): Boolean;
+    /// <summary>idEntity::GetBindMaster</summary>
     function GetBindMaster: TD3Entity;
     /// <summary>idEntity::JoinTeam: the entity joins the physics team of the other one</summary>
     procedure JoinTeam(const ATeamMember: TD3Entity);
     /// <summary>idEntity::QuitTeam</summary>
     procedure QuitTeam;
+    /// <summary>idEntity::GetTeamMaster</summary>
     function GetTeamMaster: TD3Entity;
+    /// <summary>idEntity::GetNextTeamEntity</summary>
     function GetNextTeamEntity: TD3Entity;
+    /// <summary>The body of the master the entity is bound to</summary>
     property BindBody: Integer read FBindBody;
+    /// <summary>Whether the entity turns with its master</summary>
     property BindOrientated: Boolean read FBindOrientated;
     /// <summary>fl.solidForTeam</summary>
     property SolidForTeam: Boolean read FSolidForTeam;
@@ -349,10 +379,15 @@ type
     ///   second argument of <c>Event_Touch( idEntity *other, trace_t *trace )</c>)
     /// </summary>
     property TouchTrace: TCollisionTrace read FTouchTrace;
+    /// <summary>entityNumber: the index in the entity table</summary>
     property EntityNumber: Integer read FEntityNumber write FEntityNumber;
+    /// <summary>entityDefNumber: the index of the entityDef</summary>
     property EntityDefNumber: Integer read FEntityDefNumber;
+    /// <summary>The think flags that are set</summary>
     property ThinkFlags: Integer read FThinkFlags;
+    /// <summary>The entity thinks in a cinematic</summary>
     property Cinematic: Boolean read FCinematic;
+    /// <summary>The health of the entity</summary>
     property Health: Integer read FHealth;
     /// <summary>fl.takedamage: an entity that does not take damage ignores <c>Damage</c> (false until a class sets it)</summary>
     property TakeDamage: Boolean read FTakeDamage write FTakeDamage;
@@ -360,6 +395,7 @@ type
     function Pain(const ADamage: Integer): Boolean; virtual;
     /// <summary>idEntity::Killed: the entity's health went to zero or below; nothing in the base</summary>
     procedure Killed(const ADamage: Integer); virtual;
+    /// <summary>The keys and values the entity was spawned with</summary>
     property SpawnArgs: TIdDict read FSpawnArgs;
     /// <summary>The node of the list of all the spawned entities (<c>gameLocal.spawnedEntities</c>)</summary>
     property SpawnNode: TIdLinkList<TD3Entity> read FSpawnNode;
@@ -630,7 +666,7 @@ begin
       LEntity.FTouchTrace := LTrace;
       LEntity.ProcessEntityEvent(FGame.GetEvents.Touch, Self);
 
-      if FGame.GetEntityByNumber(FEntityNumber) = nil then
+      if not Assigned(FGame.GetEntityByNumber(FEntityNumber)) then
       begin
         FGame.Printf('entity was removed while touching triggers' + #10);
         Result := True;

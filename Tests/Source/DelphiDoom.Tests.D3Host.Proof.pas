@@ -43,17 +43,26 @@ type
     FEntityCount: Integer;
     FFrames: Integer;
   public
+    /// <summary>The texts of the map, of the declarations and of the script</summary>
     constructor Create(const AMapText, ADeclText, AScriptText: AnsiString);
     destructor Destroy; override;
+    /// <summary>Loads the map and populates the game</summary>
     procedure LoadMap(const AMapName: AnsiString);
+    /// <summary>Frees the game and what it uses</summary>
     procedure UnloadMap;
+    /// <summary>One frame of the script machine</summary>
     procedure RunFrame(const ATicNumber: Integer);
+    /// <summary>What the scripts printed</summary>
     function Printed: string;
+    /// <summary>The calls of the events on the entities</summary>
     function Calls: string;
     /// <summary>"name=spawnclass" for every named entity of the map</summary>
     property SpawnClasses: TStringList read FSpawnClasses;
+    /// <summary>The number of entities of the map file</summary>
     property EntityCount: Integer read FEntityCount;
+    /// <summary>The frames run</summary>
     property Frames: Integer read FFrames;
+    /// <summary>The game, nil with no map</summary>
     property Game: TD3GameLocal read FGame;
   end;
 
@@ -77,7 +86,8 @@ uses
   DelphiDoom.D3Host.Types, DelphiDoom.D3Host.Input.Types, DelphiDoom.D3Host.Session,
   DelphiDoom.Tests.D3Host.HostScenario, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.DeclEntityDefs,
-  DelphiDoom.D3Game.MapFileSource, DelphiDoom.D3Game.Settings, DelphiDoom.D3Game.LogPrinter;
+  DelphiDoom.D3Game.MapFileSource, DelphiDoom.D3Game.Settings, DelphiDoom.D3Game.LogPrinter,
+  DelphiDoom.D3Game.LevelScripts, DelphiDoom.D3Game.Worldspawn;
 
 const
   SMap = 'Version 2'#10 +
@@ -171,8 +181,8 @@ begin
     if Supports(FManager.FindType(DECL_ENTITYDEF, LClass), IDeclEntityDef, LDef) then
       FSpawnClasses.Add(string(LName) + '=' + string(LDef.GetDict.GetString('spawnclass')));
   end;
-  // the script of the level (compiled first: its $names exist when the entities are named)
-  LRig.Compile(FScriptText);
+  // the script of the level: the world compiles <map>.script when it is spawned
+  LRig.Files.SetFile(AMapName + '.script', FScriptText);
 
   // the game: the script machine of the rig is the script system, the log of the rig is the output
   FBridge := TD3ScriptBridge.Create(LRig.Machine);
@@ -184,18 +194,20 @@ begin
   LServices.MapSteps := FBridge;
   LServices.EventCanceller := FBridge;
   LServices.EntityObserver := FBridge;
+  LServices.LevelScripts := TD3LevelScripts.Create(LRig.Files, LRig.Machine.ScriptProgram);
   FClasses := TD3ClassSystem.Create(LServices.Printer, LRig.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
   LGame := FGame;
   LCalls := LRig.Host.Calls;
-  // the classes of the entities (CLASS_DECLARATION); worldspawn and the others answer ping like the rig's test entity
+  // the classes of the entities (CLASS_DECLARATION); the world is the one of the library, the others answer ping like
+  // the rig's test entity
   FClasses.Declare('idEntity', 'idClass', nil, TD3Entity.SpawnClass, True);
   FClasses.Declare('idWorldspawn', 'idEntity',
     function: TD3Class
     begin
-      Result := TProofEntity.Create(LGame, LGame);
-    end, TD3Entity.SpawnClass);
+      Result := TD3Worldspawn.Create(LGame, LGame);
+    end, TD3Worldspawn.SpawnClass);
   FClasses.Declare('idPlayerStart', 'idEntity',
     function: TD3Class
     begin
@@ -223,10 +235,10 @@ begin
 
   // idGameLocal::InitFromNewMap and MapPopulate: the entities of the map file
   FGame.NewMap;
+  FGame.MapName := AMapName;
   FGame.MapSource := TD3MapFileSource.Create(FMap);
+  // the world starts main with DelayedStart( 0 ): at time 0 it runs in the first frame
   FGame.MapPopulate;
-  // the main script of the level (idWorldspawn starts it in the original; not ported)
-  LRig.Run('main');
 end;
 
 procedure TProofGame.UnloadMap;
@@ -299,12 +311,17 @@ begin
     Assert.AreEqual('door1', string(LGame.Game.Entities[D3_MAX_CLIENTS + 1].GetName));
     Assert.AreEqual('func_door', string(LGame.Game.Entities[D3_MAX_CLIENTS + 1].GetEntityDefName));
     Assert.AreEqual(2, LGame.Game.Entities[D3_MAX_CLIENTS + 1].SpawnArgs.GetInt('speed'), 'default dell''entityDef');
-    // the main script ran up to its wait, on the entities of the game
+    // idWorldspawn started the main script of the map with a delay: it has not run yet
+    Assert.IsFalse(LGame.Printed.Contains('level main started'));
+    // the first frame of the life cycle: main runs up to its wait, on the entities of the game
+    LRunner.World.Time := LRunner.World.Time + 16;
+    LRunner.Lifecycle.Async;
+    LRunner.Lifecycle.Frame;
     Assert.IsTrue(LGame.Printed.Contains('level main started'));
     Assert.IsFalse(LGame.Printed.Contains('after wait'));
     Assert.IsTrue(LGame.Calls.Contains('ping 33 7'), 'ping alla porta');
-    // the frames of the life cycle: every 16 ms a tic and a frame
-    for LStep := 1 to 5 do
+    // the other frames of the life cycle: every 16 ms a tic and a frame
+    for LStep := 2 to 5 do
     begin
       LRunner.World.Time := LRunner.World.Time + 16;
       LRunner.Lifecycle.Async;

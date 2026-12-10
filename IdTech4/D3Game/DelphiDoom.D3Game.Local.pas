@@ -55,6 +55,10 @@ type
     ///   world by the caller); nil for a game with no clipping. The game becomes its <c>ID3ClipEntities</c>.
     /// </summary>
     Clip: TD3Clip;
+    /// <summary>The compiler of the script of the level; may be nil (the world then compiles none)</summary>
+    LevelScripts: ID3LevelScripts;
+    /// <summary>The cvars the world writes (gravity, stamina); may be nil</summary>
+    WorldCVars: ID3WorldCVars;
   end;
 
   /// <summary>
@@ -77,6 +81,7 @@ type
     FServices: TD3GameServices;
     FClasses: TD3ClassSystem;
     FMapSource: ID3MapSource;
+    FMapName: AnsiString;
     FEntities: array[0..D3_MAX_GENTITIES - 1] of TD3Entity;
     FSpawnIds: array[0..D3_MAX_GENTITIES - 1] of Integer;
     FNumEntities: Integer;
@@ -108,6 +113,7 @@ type
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
+    /// <summary>A game over the services, with the classes of the class system</summary>
     constructor Create(const AServices: TD3GameServices; const AClasses: TD3ClassSystem);
     destructor Destroy; override;
     /// <summary>
@@ -191,19 +197,38 @@ type
     /// </summary>
     function RemoveEntity(const ANumber: Integer): Boolean;
     { ID3EntityGame }
+    /// <summary>gameLocal.time</summary>
     function GetTime: Integer;
+    /// <summary>gameLocal.previousTime</summary>
     function GetPreviousTime: Integer;
+    /// <summary>The event definitions of the entity classes</summary>
     function GetEvents: TD3EntityEvents;
+    /// <summary>The map's entities are being spawned</summary>
     function IsStartup: Boolean;
+    /// <summary>gameLocal.random.CRandomFloat</summary>
     function CRandomFloat: Single;
+    /// <summary>gameLocal.entities[ number ]</summary>
     function GetEntityByNumber(const ANumber: Integer): TD3Entity;
+    /// <summary>gameLocal.spawnedEntities</summary>
     function GetSpawnedEntities: TIdLinkList<TD3Entity>;
+    /// <summary>Where the entities post events; may be nil</summary>
     function GetEventQueue: ID3EventQueue;
+    /// <summary>gameLocal.program.FindFunction; may be nil</summary>
     function GetScriptFunctions: ID3ScriptFunctions;
+    /// <summary>The threads on script functions; may be nil</summary>
     function GetSpawnFunctions: ID3SpawnFunctions;
+    /// <summary>The thread that runs an event handler; may be nil</summary>
     function GetScriptThreads: ID3ScriptThreads;
+    /// <summary>gameLocal.clip; may be nil</summary>
     function GetClip: TD3Clip;
+    /// <summary>idGameLocal::GetLocalPlayer</summary>
     function GetLocalPlayer: TD3Entity;
+    /// <summary>idGameLocal::GetMapName</summary>
+    function GetMapName: AnsiString;
+    /// <summary>The compiler of the level scripts; may be nil</summary>
+    function GetLevelScripts: ID3LevelScripts;
+    /// <summary>The cvars the world writes; may be nil</summary>
+    function GetWorldCVars: ID3WorldCVars;
     /// <summary>
     ///   idGameLocal::SpawnPlayer: spawns the entity <c>player_doommarine</c> as <c>player&lt;n+1&gt;</c> in the entity
     ///   number of the client (the class must be a <c>TD3Player</c>) and puts it at the first <c>info_player_start</c>
@@ -212,8 +237,11 @@ type
     /// </summary>
     function SpawnPlayer(const AClientNum: Integer): TD3Entity;
     { ID3ClipEntities }
+    /// <summary>The entity number of an entity, for the clip</summary>
     function GetEntityNumber(const AEntity: TObject): Integer;
+    /// <summary>The name of an entity, for the clip</summary>
     function GetEntityName(const AEntity: TObject): AnsiString;
+    /// <summary>The owner that a trace of the entity passes through</summary>
     function GetPassOwner(const AEntity: TObject): TObject;
     /// <summary>gamestate = GAMESTATE_ACTIVE: entities spawned from now on find their targets at once</summary>
     procedure EndStartup;
@@ -222,15 +250,25 @@ type
     /// <summary>gameLocal.random.SetSeed (the game starts a map with seed 0)</summary>
     procedure SetRandomSeed(const ASeed: Integer);
     { ID3EntityWorld }
+    /// <summary>The entityDef of that index, nil if none</summary>
     function FindEntityDefByIndex(const AIndex: Integer): ID3EntityDef;
+    /// <summary>gameLocal.program.SetEntity</summary>
     procedure SetScriptEntity(const AName: AnsiString; const AEntityNumber: Integer);
+    /// <summary>idGameLocal::Error: reports and raises ED3GameException</summary>
     procedure Error(const AText: AnsiString);
+    /// <summary>The list of the entities that think</summary>
     function GetActiveEntities: TIdLinkList<TD3Entity>;
+    /// <summary>gameLocal.numEntitiesToDeactivate</summary>
     function GetNumEntitiesToDeactivate: Integer;
+    /// <summary>Sets gameLocal.numEntitiesToDeactivate</summary>
     procedure SetNumEntitiesToDeactivate(const AValue: Integer);
+    /// <summary>gameLocal.sortTeamMasters</summary>
     procedure SetSortTeamMasters(const AValue: Boolean);
+    /// <summary>gameLocal.sortPushers</summary>
     procedure SetSortPushers(const AValue: Boolean);
+    /// <summary>gameLocal.world</summary>
     function GetWorldEntity: TD3Entity;
+    /// <summary>Sets gameLocal.world</summary>
     procedure SetWorldEntity(const AEntity: TD3Entity);
     /// <summary>
     ///   idGameLocal::SortActiveEntityList: the physics team masters and then the entities that move a team with a
@@ -238,24 +276,41 @@ type
     ///   what they carry
     /// </summary>
     procedure SortActiveEntityList;
+    /// <summary>gameLocal.entities: the entity of that number, nil if none</summary>
     property Entities[const ANumber: Integer]: TD3Entity read GetEntity;
     /// <summary>gameLocal.spawnIds: the serial number of the entity of that number; -1 if none was ever spawned there</summary>
     property SpawnIds[const ANumber: Integer]: Integer read GetSpawnId;
+    /// <summary>gameLocal.num_entities</summary>
     property NumEntities: Integer read FNumEntities;
+    /// <summary>gameLocal.firstFreeIndex</summary>
     property FirstFreeIndex: Integer read FFirstFreeIndex;
+    /// <summary>gameLocal.spawnCount</summary>
     property SpawnCount: Integer read FSpawnCount write FSpawnCount;
+    /// <summary>gameLocal.mapSpawnCount</summary>
     property MapSpawnCount: Integer read FMapSpawnCount;
+    /// <summary>gameLocal.spawnedEntities</summary>
     property SpawnedEntities: TIdLinkList<TD3Entity> read FSpawnedEntities;
+    /// <summary>gameLocal.activeEntities</summary>
     property ActiveEntities: TIdLinkList<TD3Entity> read FActiveEntities;
+    /// <summary>The entities that stop thinking at the end of the frame</summary>
     property NumEntitiesToDeactivate: Integer read FNumEntitiesToDeactivate;
+    /// <summary>gameLocal.inCinematic</summary>
     property InCinematic: Boolean read FInCinematic write FInCinematic;
+    /// <summary>gameLocal.time</summary>
     property Time: Integer read FTime;
+    /// <summary>gameLocal.previousTime</summary>
     property PreviousTime: Integer read FPreviousTime;
     /// <summary>gameLocal.msec: the length of a frame in milliseconds (16)</summary>
     property Msec: Integer read FMsec write FMsec;
+    /// <summary>gameLocal.framenum</summary>
     property FrameNum: Integer read FFrameNum;
     /// <summary>The map file that <c>SpawnMapEntities</c> reads; nil for none</summary>
     property MapSource: ID3MapSource read FMapSource write FMapSource;
+    /// <summary>
+    ///   gameLocal.mapFileName: the name of the map without extension (<c>maps/game/mars_city1</c>); the world
+    ///   compiles <c>&lt;name&gt;.script</c>. Set it before the map is populated.
+    /// </summary>
+    property MapName: AnsiString read FMapName write FMapName;
   end;
 
 implementation
@@ -389,6 +444,21 @@ end;
 function TD3GameLocal.GetPreviousTime: Integer;
 begin
   Result := FPreviousTime;
+end;
+
+function TD3GameLocal.GetMapName: AnsiString;
+begin
+  Result := FMapName;
+end;
+
+function TD3GameLocal.GetLevelScripts: ID3LevelScripts;
+begin
+  Result := FServices.LevelScripts;
+end;
+
+function TD3GameLocal.GetWorldCVars: ID3WorldCVars;
+begin
+  Result := FServices.WorldCVars;
 end;
 
 function TD3GameLocal.GetEvents: TD3EntityEvents;
