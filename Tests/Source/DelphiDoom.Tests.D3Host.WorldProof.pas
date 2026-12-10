@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Host.WorldProof;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -40,11 +42,17 @@ type
     FFrames: Integer;
   public
     destructor Destroy; override;
+    /// <summary>Loads the map and populates the game</summary>
     procedure LoadMap(const AMapName: AnsiString);
+    /// <summary>Frees the game and what it uses</summary>
     procedure UnloadMap;
+    /// <summary>One frame of the game and of the script machine</summary>
     procedure RunFrame(const ATicNumber: Integer);
+    /// <summary>What the scripts printed</summary>
     function Printed: string;
+    /// <summary>The frames run</summary>
     property Frames: Integer read FFrames;
+    /// <summary>The game, nil with no map</summary>
     property Game: TD3GameLocal read FGame;
   end;
 
@@ -64,7 +72,7 @@ uses
   DelphiDoom.Tests.D3Host.HostScenario, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MapFileSource, DelphiDoom.D3Game.Settings,
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.MoverBinary;
+  DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.LevelScripts;
 
 const
   SMap = 'Version 2'#10 +
@@ -141,9 +149,9 @@ begin
   FManager := TDeclFactory.CreateStandardManager(LSource, LLog, True);
   FManager.GetRegistry.RegisterDeclFolder('def', '.def', DECL_ENTITYDEF);
 
-  // the events of the entity classes exist before the script that names them is compiled
+  // the events of the entity classes exist before the script that names them is compiled (by the world)
   FEvents := TD3EntityEvents.Create(LRig.Machine.Events);
-  LRig.Compile(SScript);
+  LRig.Files.SetFile(AMapName + '.script', SScript);
 
   FBridge := TD3ScriptBridge.Create(LRig.Machine);
   LServices := Default(TD3GameServices);
@@ -159,6 +167,7 @@ begin
   LServices.EventQueue := FBridge;
   LServices.ScriptFunctions := FBridge;
   LServices.ScriptThreads := FBridge;
+  LServices.LevelScripts := TD3LevelScripts.Create(LRig.Files, LRig.Machine.ScriptProgram);
   FClasses := TD3ClassSystem.Create(LServices.Printer, LRig.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
@@ -168,10 +177,10 @@ begin
 
   // idGameLocal::InitFromNewMap and MapPopulate: the entities of the map file, the events of their spawn
   FGame.NewMap;
+  FGame.MapName := AMapName;
   FGame.MapSource := TD3MapFileSource.Create(FMap);
+  // the world starts main with DelayedStart( 0 ): at time 0 it runs in the first frame
   FGame.MapPopulate;
-  // the main script of the level (idWorldspawn starts it in the original; not ported)
-  LRig.Run('main');
 end;
 
 procedure TProofWorldGame.UnloadMap;
@@ -238,7 +247,13 @@ begin
     Assert.IsNotNull(LDoor1, 'porta 1');
     Assert.IsNotNull(LDoor2, 'porta 2');
     Assert.AreEqual('idTrigger_Multi', string(LGame.Game.FindEntity('t1').GetClassname));
-    // the main ran up to the wait: the trigger fired its target (found by the event of the startup), door1 is moving
+    // idWorldspawn started main with a delay: it has not run yet
+    Assert.IsFalse(LGame.Printed.Contains('main started'));
+    // in the first frame main runs up to the wait: the trigger fired its target (found by the event of the startup),
+    // door1 is moving
+    LRunner.World.Time := LRunner.World.Time + 16;
+    LRunner.Lifecycle.Async;
+    LRunner.Lifecycle.Frame;
     Assert.IsTrue(LGame.Printed.Contains('main started'));
     Assert.IsFalse(LGame.Printed.Contains('door1 reached'));
     Assert.AreEqual(Ord(ms1To2), Ord(LDoor1.MoverState), 'la porta si apre');

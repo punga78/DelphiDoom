@@ -39,7 +39,10 @@ uses
   DelphiDoom.Tests.D3Game.ClipRig in 'Source\DelphiDoom.Tests.D3Game.ClipRig.pas',
   DelphiDoom.Tests.D3Game.ClipScenario in 'Source\DelphiDoom.Tests.D3Game.ClipScenario.pas',
   DelphiDoom.Tests.D3Game.ClipParity in 'Source\DelphiDoom.Tests.D3Game.ClipParity.pas',
-  DelphiDoom.Tests.D3Game.Player in 'Source\DelphiDoom.Tests.D3Game.Player.pas';
+  DelphiDoom.Tests.D3Game.Player in 'Source\DelphiDoom.Tests.D3Game.Player.pas',
+  DelphiDoom.Tests.D3Game.FakeLevelScripts in 'Source\DelphiDoom.Tests.D3Game.FakeLevelScripts.pas',
+  DelphiDoom.Tests.D3Game.FakeWorldCVars in 'Source\DelphiDoom.Tests.D3Game.FakeWorldCVars.pas',
+  DelphiDoom.Tests.D3Game.Worldspawn in 'Source\DelphiDoom.Tests.D3Game.Worldspawn.pas';
 
 var
   Runner: ITestRunner;
