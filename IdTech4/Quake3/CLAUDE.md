@@ -14,7 +14,7 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 - **Il client senza schermo** usa gli stessi `IQ3CommandArguments` della console (nel C il tokenizzatore e' uno) e lo stesso `IQ3HuffmanCoder` del server. Il server e il filo vanno liberati prima del client? No: l'ordine e' scritto nel distruttore di `TQ3DedicatedServer` (output del server a nil, client, filo, ciclo, comandi, server, sorgenti, file system, console).
 - **`-cgame`**: l'host di cgame e' `TQ3ClientGame` in `Q3Host` (dietro `IQ3ClientGame`, la macchina arriva da `TQ3CgameLoader`: nei test un finto). Il client ha **una console sua** e il `TQ3DummyClient` deve ricevere i suoi `IQ3CommandArguments`: `CG_GETSERVERCOMMAND` tokenizza negli argomenti dello stato e `CG_ARGV` legge quelli dell'host, devono essere gli stessi. Ordine di rilascio: guida, cgame, renderer, client, console del client.
 - **`addbot` non si registra**: arriva a `qagame` come `GAME_CONSOLE_COMMAND` da `TQ3UnhandledCommands`. Funziona subito dopo `map` nello stesso buffer perche' `SpawnServer` ha gia' fatto 4 `BOTAI_START_FRAME` (la AAS e' inizializzata).
-- **L'eco `broadcast:`** (`TQ3ServerSettings.EchoBroadcast`) e' acceso solo dalla factory: i test di `Q3Host` non lo accendono (210 invariati).
+- **L'eco `broadcast:`** (`TQ3ServerSettings.EchoBroadcast`) e' acceso solo dalla factory: i test di `Q3Host` non lo accendono (219 con i test di `ClientGame`).
 - Il tempo: `IQ3Clock.Sleep` e' la sola attesa. Nei test `TManualClock` (`Framework\Clock`) la fa avanzare: nessun `Sleep` vero, nessun test dipende dalla macchina.
 
 ## Come si prova
