@@ -81,6 +81,7 @@ uses
   DelphiDoom.Engine.Shutdown,
   DelphiDoom.Engine.Video.Screens.Intf,
   DelphiDoom.Engine.Video.Screens,
+  DelphiDoom.Engine.Video.DisplayOutput.Intf,
   DelphiDoom.Engine.Wad.Lumps.Intf,
   DelphiDoom.Engine.Wad.Lumps,
   DelphiDoom.Threading.Intf,
@@ -213,9 +214,11 @@ uses
 {$IFDEF OPENGL}
   DelphiDoom.Engine.GlDisplayModeApplier,
   DelphiDoom.Engine.GlConsoleBrowser,
+  DelphiDoom.Engine.GlDisplayOutput,
 {$ELSE}
   DelphiDoom.Engine.Video.DisplayModeApplier,
   DelphiDoom.Engine.Console.Browser,
+  DelphiDoom.Engine.Video.DisplayOutput,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -654,11 +657,12 @@ begin
 end;
 
 procedure ComposeSystem(const ALog: ILog; const ACommandLine: ICommandLine; const ANetGame: IEngineNetGame;
-  const ADefaults: IEngineDefaults; const AInput: IInputPoller);
+  const ADefaults: IEngineDefaults; const AInput: IInputPoller;
+  const ADisplay: IEngineDisplayOutput);
 begin
   I_ConfigureNetOptions(TEngineSystemFactory.CreateNetCommandLineReader(ACommandLine, ALog));
   I_ConfigureShutdown(TEngineSystemFactory.CreateShutdownSequence(
-    TEngineShutdownPlan.Create(ANetGame, ADefaults, AInput, ACommandLine), ALog,
+    TEngineShutdownPlan.Create(ANetGame, ADefaults, AInput, ADisplay, ACommandLine), ALog,
     procedure(ACode: Integer)
     begin
       Halt(ACode);
@@ -1239,14 +1243,14 @@ begin
 {$ENDIF}
 end;
 
-procedure ComposeScreenshot(const ASaveFileNames: ISaveFileNames);
+procedure ComposeScreenshot(const ASaveFileNames: ISaveFileNames; const ADisplay: IEngineDisplayOutput);
 var
   LScreenshot: IEngineScreenshot;
 begin
   LScreenshot := TEngineScreenshotService.Create(
     TScreenshotFactory.CreateWriter(TPngProvider.Client, TJpegProvider.Client),
     TScreenshotFactory.CreateTargets(TEngineScreenshotFolders.Create(ASaveFileNames)),
-    ASaveFileNames);
+    ASaveFileNames, ADisplay);
   TMainRoutines.D_ConfigureScreenshot(LScreenshot);
   G_ConfigureScreenshot(LScreenshot);
   TMenuRoutines.M_ConfigureScreenshot(LScreenshot);
@@ -1782,6 +1786,7 @@ var
   LStore: IFileStore;
   LShutdown: IEngineShutdown;
   LScreens: IEngineScreens;
+  LDisplay: IEngineDisplayOutput;
   LParity: TEngineParity;
   LParitySwitch: IParitySwitch;
   LParityClock: TParitySwitchClock;
@@ -1792,7 +1797,13 @@ var
 begin
   // how a class of the engine stops the game: I_Error and I_Quit of i_system
   LShutdown := TEngineShutdown.Create;
-  LScreens := TEngineScreens.Create;
+  // the video of the renderer of this program, for the cold classes
+{$IFDEF OPENGL}
+  LDisplay := TEngineGlDisplayOutput.Create;
+{$ELSE}
+  LDisplay := TEngineDisplayOutput.Create;
+{$ENDIF}
+  LScreens := TEngineScreens.Create(LDisplay);
   // The parity tools (-statehash, -framehash, -autodemo...) are built when the command line says so: until
   // then their switch is off and the zone, the clock, the input gate and the random numbers are the real ones
   LParity := TEngineParity.Create(LShutdown);
@@ -1870,7 +1881,7 @@ begin
   ComposeDehacked(LLog, LEvaluator, LThingFields);
   ComposeImaging(LRandom);
   ComposeRenderer(LLog);
-  ComposeScreenshot(LSaveFileNames);
+  ComposeScreenshot(LSaveFileNames, LDisplay);
   ComposeTexture(LLog, LPakFiles, LShutdown);
   ComposeTextureDefs(LLog, LPakFiles, LLumps);
   ComposePalette(LPakFiles, LZone);
@@ -1885,7 +1896,7 @@ begin
     TAcsFactory.CreateMachine(TEngineAcsHost.Create(LRandom, LZone), LLog));
   LEndScreenTick := ComposeEndoom(LLumps, LZone, LLog, LShutdown, LScreens);
   LNetGame := ComposeNetGame(LClock, LLog, LContext, LConsole, LEndScreenTick, LShutdown);
-  ComposeSystem(LLog, LCommandLine, LNetGame, LDefaults, LInput);
+  ComposeSystem(LLog, LCommandLine, LNetGame, LDefaults, LInput, LDisplay);
   ComposeVoxels(LLog, LPreprocessor, LPakFiles, LSaveFileNames, LLumps, LScreens, LTempFiles);
 {$IFDEF OPENGL}
   ComposeModels(LLog, LPreprocessor);
