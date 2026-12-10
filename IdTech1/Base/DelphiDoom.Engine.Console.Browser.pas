@@ -18,10 +18,12 @@ uses
 type
   /// <summary>
   ///   Leaves the exclusive full screen (the page would open behind the game) and opens the
-  ///   address with I_GoToWebPage: the old C_CmdGoToWebPage
+  ///   address with I_GoToWebPage: the old C_CmdGoToWebPage of the software versions
+  ///   (the OpenGL versions use TEngineGlConsoleBrowser)
   /// </summary>
   TEngineConsoleBrowser = class(TInterfacedObject, IConsoleBrowser)
   public
+    /// <summary>Opens the address in the browser, out of the exclusive full screen</summary>
     procedure OpenWebPage(const AAddress: string);
   end;
 
@@ -30,11 +32,7 @@ implementation
 uses
   d_delphi,
   doomdef,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
   i_video,
-{$ENDIF}
   DelphiDoom.Video.Types,
   i_system;
 
@@ -42,12 +40,8 @@ uses
 
 procedure TEngineConsoleBrowser.OpenWebPage(const AAddress: string);
 begin
-  if fullscreen {$IFNDEF OPENGL}= FULLSCREEN_EXCLUSIVE {$ENDIF} then
-  {$IFDEF OPENGL}
-    GL_ChangeFullScreen(false);
-  {$ELSE}
+  if fullscreen = FULLSCREEN_EXCLUSIVE then
     I_ChangeFullScreen(FULLSCREEN_SHARED);
-  {$ENDIF}
   I_GoToWebPage(AAddress);
 end;
 
