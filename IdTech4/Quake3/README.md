@@ -24,6 +24,7 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 | `-fs_basepath`, `-fs_homepath`, `-fs_game` | scorciatoie di `+set fs_basepath ...` ecc. (basepath: dove sta `baseoa`; homepath: dove si puo' scrivere, default la cartella temporanea; game: la mod sopra `baseoa`, ad esempio `missionpack`) |
 | `-frames <n>` | si ferma dopo n frame del ciclo principale (senza: fino a `quit`) |
 | `-noclient` | niente client nel processo: girano solo il server e i bot |
+| `-cgame` | il client del processo fa girare `cgame.qvm` (`CG_INIT` sul gamestate, un `CG_DRAW_ACTIVE_FRAME` per snapshot) col renderer che registra e senza suono; il riepilogo aggiunge frame, scene e `DrawStretchPic`. Non va con `-noclient` |
 | `-help` | l'uso |
 
 **Codice di uscita**: 0 ok (i frame sono finiti o `quit` ha girato), 1 `Com_Error` di un modulo (il gioco o la botlib), 2 chiamata di sistema che l'host non serve, 3 altro (nessuna mappa, cartella assente, errore della macchina virtuale), 4 riga di comando sbagliata. Alla fine, se un server girava, scrive una riga di riepilogo: frame, millisecondi, mappa, giocatori e bot, stato del client e snapshot arrivati.
@@ -33,7 +34,8 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 - **Ciclo `Com_Frame`** (`TQ3DedicatedLoop`) col tempo reale: aspetta (dorme, non gira a vuoto) finche' e' passato un frame del server (`1000 / sv_fps`, `SV_FrameMsec` come ioquake3), esegue il buffer dei comandi, passa i millisecondi da `Com_ModifyMsec` (avviso `Hitch warning` oltre 500 ms, taglio a 5000 per un dedicato) e fa girare gli stadi: client, pacchetti del server, `SV_Frame`, pacchetti per il client. Il tempo e' `IQ3Clock` (sopra `IClock` di `Framework\Clock`; in produzione le sorgenti di Windows e un timer da 1 ms, nei test `TManualClock`, il cui `Sleep` fa avanzare l'orologio).
 - **Console su stdout** (`TQ3ConsoleOutput`): `Com_Printf` del server, del gioco e della botlib (con i codici colore `^1` tolti, come `Q_CleanStr`) e, come un server dedicato, l'eco dei `print` mandati a tutti (`broadcast: print "Major entered the game\n"`).
 - **Comandi del server** (`TQ3ServerCommands`): `map`, `map_restart`, `status`, `quit`. Tutto il resto (`addbot` e gli altri comandi del gioco) e' una riga che nessuno prende e che `TQ3UnhandledCommands` manda a `qagame` come `GAME_CONSOLE_COMMAND`, come `SV_GameCommand`.
-- **Un client senza schermo** (`TQ3DummyClient`): sul filo in memoria (`TNetLoopbackPair`, nessun socket) fa `getchallenge`, `connect` con le info utente compresse, prende il gamestate (a frammenti) e gli snapshot dal parser dei messaggi e a ogni frame manda un usercmd che cammina avanti e gira, cosi' c'e' un giocatore e i bot hanno qualcuno da vedere. Senza cgame, renderer, suono, input.
+- **Un client senza schermo** (`TQ3DummyClient`): sul filo in memoria (`TNetLoopbackPair`, nessun socket) fa `getchallenge`, `connect` con le info utente compresse, prende il gamestate (a frammenti) e gli snapshot dal parser dei messaggi e a ogni frame manda un usercmd che cammina avanti e gira, cosi' c'e' un giocatore e i bot hanno qualcuno da vedere. Senza renderer, suono, input; cgame solo con `-cgame`.
+- **cgame nel client** (`-cgame`): `TQ3ClientGame` di `Q3Host` (la parte di `cl_cgame.c`: `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame`) guidato da `TQ3ClientGameDriver` (un avvio per gamestate, un disegno per snapshot valido nuovo). Il client ha una console sua (cvar e comandi), come un client in un altro processo: i comandi che cgame registra (`addbot`, `say` ...) non coprono quelli del server. La mappa viene dal `mapname` del server info del gamestate. Differenze dal C: il tempo di un frame e' quello dell'ultimo snapshot (niente `CL_SetCGameTime`); i comandi della console del client che nessuno prende non vanno al server (`CL_ForwardCommandToServer`); il comando utente resta quello fisso del client senza schermo.
 - **Composition root** `TQuake3Factory.CreateDedicatedServer` (l'unico posto che conosce le classi concrete): console con `TQ3ConsoleInfoWriter`, file system su disco con `PakExtension = '.pk3'`, `TQ3SourceHandles` (la tabella dei sorgenti per il precompilatore della botlib), `TQ3Server` con `UnalignedBlockCopy` (OpenArena gira su ioquake3), `TQ3ServerNetwork`, il client, il ciclo. `TQ3DedicatedServer` possiede i pezzi e li libera nell'ordine che funziona.
 
 ## Mappa dal C
@@ -47,6 +49,7 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 | `SV_BotInitCvars` (`sv_bot.c`) | `TQ3BotCvars.Register` |
 | `Sys_Milliseconds`, `Sys_Sleep` | `IQ3Clock`, `TQ3ClockAdapter` |
 | `CL_Connect_f`, `CL_CheckForResend`, `CL_WritePacket` | `TQ3DummyClient` sopra `TQ3ClientNetwork` |
+| `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |
 | `SV_SendServerCommand` (eco del dedicato) | `TQ3Server.SendServerCommand` con `TQ3ServerSettings.EchoBroadcast` |
 
 ## Differenze dal C e cose non fatte

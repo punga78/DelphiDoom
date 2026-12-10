@@ -6,6 +6,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Quake3.DedicatedServer;
+{$I DelphiDoom.Quake3.inc}
 
 interface
 
@@ -14,7 +15,8 @@ uses
   DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles, DelphiDoom.Q3Host.Intf,
   DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.ServerNetwork,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.ServerCommands, DelphiDoom.Quake3.DedicatedLoop,
-  DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types;
+  DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
+  DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf;
 
 type
   /// <summary>
@@ -33,6 +35,12 @@ type
     ServerNetwork: TQ3ServerNetwork;
     ServerNetworkIntf: IQ3ServerOutput;
     Dummy: TQ3DummyClient;
+    /// <summary>With -cgame: the console of the client, its cgame, who drives it and the renderer that records</summary>
+    ClientConsole: TQ3Console;
+    ClientGame: IQ3ClientGame;
+    ClientDriver: TQ3ClientGameDriver;
+    CgameRenderer: TQ3RecordingRenderer;
+    CgameRendererIntf: IQ3HostRenderer;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
@@ -43,6 +51,7 @@ type
   ///   A dedicated server of Quake III in this process, assembled by TQuake3Factory: Run executes the main loop
   ///   and turns what stops it into the exit code of the program
   /// </summary>
+  // stile-ok: S05 record delle parti usato solo da questa classe
   TQ3DedicatedServer = class
   public
     /// <summary>Filled by the factory; the owner of everything in it is this object</summary>
@@ -76,7 +85,12 @@ begin
   // the server lets go of its output before the output goes
   if Assigned(Parts.Server) then
     Parts.Server.SetOutput(nil);
+  // cgame goes before the client whose state it reads
+  Parts.ClientDriver.Free;
+  Parts.ClientGame := nil;
+  Parts.CgameRendererIntf := nil;
   Parts.Dummy.Free;
+  Parts.ClientConsole.Free;
   Parts.ServerNetworkIntf := nil;
   Parts.ServerNetwork := nil;
   Parts.Wire.Free;
@@ -105,6 +119,9 @@ begin
     LText := LText + Format(', client %s (%d commands, %d snapshots, %d entities in the last)',
       [GetEnumName(TypeInfo(TQ3DummyClientPhase), Ord(Parts.Dummy.Phase)), Parts.Dummy.Frames,
       Parts.Dummy.Snapshots, Parts.Dummy.Entities]);
+  if Assigned(Parts.ClientDriver) then
+    LText := LText + Format(', cgame %d frames, %d scenes, %d stretch pics', [Parts.ClientDriver.Draws,
+      Parts.CgameRenderer.CallCount('RenderScene'), Parts.CgameRenderer.CallCount('DrawStretchPic')]);
   Parts.Print.Print(AnsiString(LText + Format(', exit code %d'#10, [AExitCode])));
 end;
 
@@ -117,6 +134,9 @@ begin
   LStart := Parts.Clock.Milliseconds;
   try
     LFrames := Parts.Loop.Run;
+    // CL_Shutdown
+    if Assigned(Parts.ClientGame) then
+      Parts.ClientGame.Stop;
     if Assigned(Parts.Commands) and Parts.Commands.MapFailed then
       Result := Q3_EXIT_FAILURE;
   except
