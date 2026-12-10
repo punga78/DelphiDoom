@@ -19,7 +19,8 @@ type
   ///   times, the same input give the same game), so the history is what is saved: how the game started and, for each
   ///   frame, the time and the events of the player. Loading makes a new game and plays the history again without
   ///   showing it. The saved game is small and has no pointers; its cost is that loading takes as long to compute as the
-  ///   game took to play (without the screen and the clock). F5 and F9 save and load the quick slot
+  ///   game took to play (without the screen, the clock and the painting of the frames but the last). F5 and F9 save and
+  ///   load the quick slot
   /// </summary>
   TWarSession = class
   strict private
@@ -58,12 +59,15 @@ type
     ///   program can play
     /// </summary>
     procedure Load(const ABytes: TBytes);
+    /// <summary>The game that is being played: the one made at the start, or the last one loaded</summary>
     property Game: IWarSessionGame read FGame;
     /// <summary>The requests of the menus and of the keys: the loop of the program takes them between two frames</summary>
     property RequestsObject: TWarSessionRequests read FRequests;
+    /// <summary>The same requests as the games see them</summary>
     property Requests: IWarSessionRequests read FRequestsRef;
     /// <summary>The frames played, in this game or in the one that was loaded</summary>
     function FrameCount: Integer;
+    /// <summary>How the game that is being played started</summary>
     property Start: TWarSessionStart read FStart;
   end;
 
@@ -178,6 +182,8 @@ begin
   try
     for LFrame := 0 to High(LContent.Frames) do
     begin
+      // only the last frame is painted: every picture starts from a cleared canvas, so the others would be thrown away
+      LGame.SetDrawing(LFrame = High(LContent.Frames));
       for LEvent := 0 to High(LContent.Frames[LFrame].Events) do
         LGame.Post(LContent.Frames[LFrame].Events[LEvent]);
       LGame.RunFrame(LContent.Frames[LFrame].Delta);

@@ -38,6 +38,7 @@ type
     FPixels: TBytes;
     /// <summary>The canvas was cleared with an opaque colour, so the alpha of every pixel is 255 (blends keep it)</summary>
     FOpaque: Boolean;
+    FDrawing: Boolean;
     procedure BlendPixel(AOffset: Integer; ARed, AGreen, ABlue, AAlpha: Integer); inline;
     procedure BlendLinePixel(AOffset: Integer; const AColor: TWarRgba); inline;
     procedure BlendPacked(AOffset: Integer; ARed, AGreen, ABlue, AAlpha: Cardinal);
@@ -65,10 +66,17 @@ type
     ///   with a coordinate in (-1, 0), that SDL draws another way (not kept)
     /// </summary>
     procedure StrokeLine(AX1, AY1, AX2, AY2: Single; const AColor: TWarRgba);
+    /// <summary>The width of the canvas, in pixels</summary>
     property Width: Integer read FWidth;
+    /// <summary>The height of the canvas, in pixels</summary>
     property Height: Integer read FHeight;
     /// <summary>The pixels, row by row, R G B A</summary>
     property Pixels: TBytes read FPixels;
+    /// <summary>
+    ///   True (the default) writes the pixels. False leaves them as they are in every drawing, while the arguments are
+    ///   checked as ever: for frames that nobody sees, as the ones played again to load a saved game
+    /// </summary>
+    property Drawing: Boolean read FDrawing write FDrawing;
   end;
 
 implementation
@@ -80,6 +88,7 @@ begin
   inherited Create;
   FWidth := AWidth;
   FHeight := AHeight;
+  FDrawing := True;
   SetLength(FPixels, AWidth * AHeight * WAR_PIXEL_SIZE);
 end;
 
@@ -89,6 +98,8 @@ var
 begin
   // every blend of an opaque canvas leaves it opaque (alpha + 255 * (255 - alpha) / 255 is 255): a copy then needs no read
   FOpaque := AColor.A = 255;
+  if not FDrawing then
+    Exit;
   for LIndex := 0 to FWidth * FHeight - 1 do
   begin
     FPixels[LIndex * 4] := AColor.R;
@@ -251,6 +262,9 @@ begin
     (Length(ASource.Pixels) < ASource.Width * ASource.Height * WAR_PIXEL_SIZE) then
     raise EWarException.CreateFmt(SWarRenderImageSize, [Length(ASource.Pixels), ASource.Width, ASource.Height,
       ASource.Width * ASource.Height * WAR_PIXEL_SIZE]);
+  // after the check: a part outside the source is an error also in a frame that is not drawn
+  if not FDrawing then
+    Exit;
   // SW_QueueCopy: (int) of every float
   LSourceX := Trunc(ABlit.Source.X);
   LSourceY := Trunc(ABlit.Source.Y);
@@ -332,6 +346,8 @@ var
   LColumn: Integer;
   LRow: Integer;
 begin
+  if not FDrawing then
+    Exit;
   LX := Trunc(ARect.X);
   LY := Trunc(ARect.Y);
   LWidth := Trunc(ARect.Width);
@@ -427,6 +443,8 @@ var
   LX2: Integer;
   LY2: Integer;
 begin
+  if not FDrawing then
+    Exit;
   AX1 := Max(-LIMIT, Min(LIMIT, AX1));
   AY1 := Max(-LIMIT, Min(LIMIT, AY1));
   AX2 := Max(-LIMIT, Min(LIMIT, AX2));
@@ -463,6 +481,8 @@ var
   LX1: Integer;
   LY1: Integer;
 begin
+  if not FDrawing then
+    Exit;
   // SDL_RenderRect draws the five points x, x + w - 1, y, y + h - 1 as a line strip; each end is cut to an int
   LRight := ARect.X + ARect.Width;
   LRight := LRight - 1;

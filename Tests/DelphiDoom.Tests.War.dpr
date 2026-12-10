@@ -371,6 +371,7 @@ uses
   DelphiDoom.Tests.War.RenderLines in 'Source\DelphiDoom.Tests.War.RenderLines.pas',
   DelphiDoom.Tests.War.DebugRender in 'Source\DelphiDoom.Tests.War.DebugRender.pas',
   DelphiDoom.Tests.War.RenderCopy in 'Source\DelphiDoom.Tests.War.RenderCopy.pas',
+  DelphiDoom.Tests.War.RenderDrawing in 'Source\DelphiDoom.Tests.War.RenderDrawing.pas',
   DelphiDoom.Tests.War.Render in 'Source\DelphiDoom.Tests.War.Render.pas',
   DelphiDoom.Tests.War.Text in 'Source\DelphiDoom.Tests.War.Text.pas',
   DelphiDoom.Tests.War.RenderParity in 'Source\DelphiDoom.Tests.War.RenderParity.pas',

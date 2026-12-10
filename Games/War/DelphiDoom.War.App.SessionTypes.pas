@@ -34,13 +34,20 @@ type
     procedure Post(const AEvent: TGameHostEvent);
     /// <summary>One frame of the game and then the end of its input frame</summary>
     procedure RunFrame(ADelta: Single);
+    /// <summary>
+    ///   False makes the frames that follow go on without painting the picture (everything else happens, the buttons of
+    ///   the interface too); True, the way a game starts, paints it again from the next frame
+    /// </summary>
+    procedure SetDrawing(AEnabled: Boolean);
     /// <summary>The game asked to end (the menu of the map, the window)</summary>
     function QuitRequested: Boolean;
     /// <summary>The settings of the game: the volumes and the switches the sound follows</summary>
     function Settings: IWarGameSettings;
     /// <summary>The picture of the last frame: RGBA, Width x Height</summary>
     function Pixels: TArray<Byte>;
+    /// <summary>The width of the picture, in pixels</summary>
     function Width: Integer;
+    /// <summary>The height of the picture, in pixels</summary>
     function Height: Integer;
   end;
 
