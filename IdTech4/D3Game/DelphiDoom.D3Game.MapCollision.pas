@@ -23,7 +23,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Logging.Intf, DelphiDoom.MapFile.Map,
-  DelphiDoom.MapFile.Proc.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.MapRunner.Intf;
+  DelphiDoom.MapFile.Proc.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.MapCollision.Intf;
 
 type
   /// <summary>

@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.FakeScriptClock;
 interface
 
 uses
-  DelphiDoom.D3Game.MapRunner.Intf, DelphiDoom.Tests.DoomScript.Fakes;
+  DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.Tests.DoomScript.Fakes;
 
 type
   /// <summary>Gives the time of the game to the fake host of the script machine</summary>

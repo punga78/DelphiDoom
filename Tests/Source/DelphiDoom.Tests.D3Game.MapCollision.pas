@@ -13,7 +13,7 @@ unit DelphiDoom.Tests.D3Game.MapCollision;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DelphiDoom.MapFile.Map, DelphiDoom.D3Game.MapRunner.Intf,
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.MapFile.Map, DelphiDoom.D3Game.MapCollision.Intf,
   DelphiDoom.Tests.D3Game.MapRig;
 
 type

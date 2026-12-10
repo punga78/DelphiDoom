@@ -23,7 +23,7 @@ unit DelphiDoom.D3Game.MapScript;
 interface
 
 uses
-  DelphiDoom.DoomScript.Machine, DelphiDoom.D3Game.MapRunner.Intf;
+  DelphiDoom.DoomScript.Machine, DelphiDoom.D3Game.MapScript.Intf;
 
 type
   /// <summary>

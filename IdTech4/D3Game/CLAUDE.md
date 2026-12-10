@@ -1,4 +1,4 @@
-# IdTech4\D3Game — note per Claude
+﻿# IdTech4\D3Game — note per Claude
 
 `IdTech4\D3Game` (issue #255, fase 3 "il gioco senza renderer" di `docs\DOOM3_CENSIMENTO.md`, ondata 11) e' il primo pezzo del lato **gioco** di Doom 3 (`Reference\doom3\neo\game`): la riflessione delle classi (`idClass`, `idTypeInfo`), l'entita' di base, la tabella delle entita' di `idGameLocal` con la generazione dalle `entityDef` e dalle mappe, il ciclo di think di `RunFrame` e il collegamento con la macchina degli script di `IdTech4\DoomScript`. **Non ha chiamanti nel motore** (nessun eseguibile `Doom3`). Licenza: **GPL v3 o successiva con gli "Additional Terms" di `Reference\doom3\COPYING.txt`** per le unit derivate (intestazione di ognuna: `Types`, `Errors`, `ClassBase`, `ClassSystem`, `Entity`, `Local` e, dall'ondata 12a, `EntityEvents`, `PhysicsTime`, `PhysicsStatic`, `PhysicsParametric`, `Trigger` e `Trigger.*`, `MoverBinary`, `Door`, `Mover`, `Worldspawn`); GPL v2 o successiva per le unit scritte da zero (`Intf`, `Physics.Intf`, `WorldClasses`, `DeclEntityDefs`, `MapFileSource`, `Settings`, `LogPrinter`, `ScriptBridge` e i test).
 
@@ -115,7 +115,7 @@ Licenza: `Worldspawn` deriva da `WorldSpawn.cpp` (GPL v3 o successiva con gli Ad
 | `idGameLocal::MapClear( true )` | `TD3GameLocal.MapClear` |
 | `idCollisionModelManagerLocal::LoadMap`/`BuildModels`, `FreeMap` | `ID3MapCollision`, `TD3MapCollision` (`MapCollision`) |
 | `idGameLocal::InitScriptForMap`, `idProgram::Restart` | `ID3MapScript`, `TD3MapScript` (`MapScript`) |
-| `gameLocal.time` letto dalla macchina degli script | `ID3ScriptClock` (`MapRunner.Intf`): il runner scrive il tempo, l'host della macchina lo risponde |
+| `gameLocal.time` letto dalla macchina degli script | `ID3ScriptClock` (le tre interfacce in `MapCollision.Intf`, `MapScript.Intf`, `ScriptClock.Intf`): il runner scrive il tempo, l'host della macchina lo risponde |
 
 - **Durata degli oggetti**: file system, macchina (gia' avviata con `ScriptProgram.Startup`, altrimenti `Restart` cancella anche i tipi di base), eventi, ponte, sistema delle classi, clip e `TD3GameLocal` si costruiscono **una volta** (composition root) e servono una mappa dopo l'altra; per mappa ci sono solo la `TMapFile`, i modelli di collisione, la tabella e lo script del livello. Il runner non possiede il gioco: si chiama `UnloadMap` (la sessione lo fa con `Stop`) e si libera il runner prima del gioco.
 - **Ordine di caricamento**: `Parse` della mappa, `MapName := mappa.Name` (senza estensione), collisione, `NewMap`, tempo 0 all'orologio, `Clip.Init` (serve `worldMap`: un worldspawn senza brush e' un errore), `InitForMap`, `MapPopulate`. Un errore (mappa mancante, script che non compila, entita') pulisce tutto e passa al chiamante: `TD3Session.Map` torna `ssIdle` e non chiamerebbe `UnloadMap`.

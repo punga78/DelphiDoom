@@ -126,10 +126,8 @@ begin
   FCatalog := CreateDoom3Catalog;
   FCollision := TCollisionFactory.CreateManager(FCatalog, nil);
 
-  // idGameLocal::Init: the events of the entity classes, then the startup of the program
+  // idGameLocal::Init: the events of the entity classes, the classes, then the startup of the program
   FEvents := TD3EntityEvents.Create(FScripts.Machine.Events);
-  FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);
-  FScripts.Machine.ScriptProgram.Startup(SDefaultScriptName);
 
   FBridge := TD3ScriptBridge.Create(FScripts.Machine);
   LPrinter := TD3GameLogPrinter.Create(LLog);
@@ -155,6 +153,8 @@ begin
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
+  FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);
+  FScripts.Machine.ScriptProgram.Startup(SDefaultScriptName);
 
   FRunner := TD3MapRunner.Create(FGame, TMapFileFactory.CreateReader(LFiles, LLog),
     TD3MapCollision.Create(FCollision, FCatalog, LFiles, TProcFileFactory.CreateReader(LFiles, LLog), nil),

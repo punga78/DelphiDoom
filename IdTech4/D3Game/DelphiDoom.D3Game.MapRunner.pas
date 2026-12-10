@@ -24,7 +24,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf, DelphiDoom.D3Host.Session.Intf,
-  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner.Intf;
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapCollision.Intf,
+  DelphiDoom.D3Game.MapScript.Intf, DelphiDoom.D3Game.ScriptClock.Intf;
 
 type
   /// <summary>
