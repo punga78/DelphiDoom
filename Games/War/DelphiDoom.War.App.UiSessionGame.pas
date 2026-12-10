@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.UiSessionGame;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses

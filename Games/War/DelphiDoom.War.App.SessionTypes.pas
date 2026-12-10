@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.App.SessionTypes;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -28,6 +30,7 @@ type
   ///   The game as a session sees it: events in, frames out. The game of the scenes (TWarUiGame) is one; a fake is
   ///   another, in the tests
   /// </summary>
+  // stile-ok: S05 unit di soli tipi condivisi della sessione
   IWarSessionGame = interface
     ['{5C7A2E90-D381-4B64-9F05-86A1E3B0C7D2}']
     /// <summary>An event of the window reaches the game as the adapter of the events makes it</summary>

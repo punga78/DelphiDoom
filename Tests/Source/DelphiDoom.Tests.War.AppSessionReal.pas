@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.AppSessionReal;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

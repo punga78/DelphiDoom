@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Render.Blitter;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 

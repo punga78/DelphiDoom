@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.RenderDrawing;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses

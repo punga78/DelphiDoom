@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.War.AppSession;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -60,6 +62,7 @@ type
   ///   Makes the games of a session for a test and keeps the ones it made, the starts it was asked for and what it
   ///   was told around the replay
   /// </summary>
+  // stile-ok: S05 finto e impalcatura usati solo da questo test
   TAppSessionRig = class
   public
     Games: TList<TAppFakeGame>;
