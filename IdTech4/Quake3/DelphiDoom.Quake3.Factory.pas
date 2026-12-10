@@ -51,7 +51,9 @@ uses
   DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ServerNetwork,
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
-  DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.DedicatedLoop;
+  DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
+  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
+  DelphiDoom.Decl.Q3Shader.Calc.FloatMask;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -69,11 +71,18 @@ var
   LSettings: TQ3ClientGameSettings;
   LFiles: IGameFileSystem;
   LLimits: TQvmLimits;
+  LRecorder: IQ3HostRenderer;
+  LLog: ILog;
 begin
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
+  // the renderer without OpenGL (shaders, images, models and the world are loaded for real) over the recorder, which
+  // keeps giving the handles and counting the calls
   AServer.Parts.CgameRenderer := TQ3RecordingRenderer.Create;
-  AServer.Parts.CgameRendererIntf := AServer.Parts.CgameRenderer;
+  LRecorder := AServer.Parts.CgameRenderer;
+  LLog := TLogFactory.CreateLog([TQ3ConsoleLogSink.Create(APrint)], nil);
+  AServer.Parts.RenderSystem := TQ3RenderFactory.CreateSystem(LFiles, LLog);
+  AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateHostRenderer(LRecorder, AServer.Parts.RenderSystem, LLog);
   LSettings := Default(TQ3ClientGameSettings);
   LSettings.State := AServer.Parts.Dummy.State;
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
@@ -266,7 +275,11 @@ begin
     if Assigned(LServer.Parts.ClientDriver) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
+        var
+          LMask: IInterface;
         begin
+          // the renderer of Quake III never traps on an infinity or a NaN (the patches of some maps give them)
+          LMask := TQ3FloatMask.Enter;
           LServer.Parts.ClientDriver.Update(LServer.Parts.Dummy.ServerMessageSequence);
         end);
 

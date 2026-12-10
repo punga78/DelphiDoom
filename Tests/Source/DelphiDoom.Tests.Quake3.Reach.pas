@@ -42,7 +42,7 @@ uses
   System.IOUtils, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter,
   DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory,
   DelphiDoom.Quake3.DedicatedServer, DelphiDoom.Quake3.DummyClient, DelphiDoom.Tests.Shared.Files,
-  DelphiDoom.Tests.Shared.Skip;
+  DelphiDoom.Tests.Shared.Skip, DelphiDoom.Q3Render.Host.Adapter;
 
 { TTestQ3Reach }
 
@@ -151,6 +151,12 @@ begin
       'fotogrammi di cgame: ' + IntToStr(LServer.Parts.ClientDriver.Draws));
     Assert.IsTrue(LServer.Parts.CgameRenderer.CallCount('RenderScene') > 0, 'cgame disegna la scena');
     Assert.IsTrue(LServer.Parts.CgameRenderer.CallCount('DrawStretchPic') > 0, 'cgame disegna lo schermo');
+    Assert.IsTrue(Assigned((LServer.Parts.CgameRendererIntf as TQ3HostRendererAdapter).World),
+      'il renderer ha caricato il mondo');
+    Assert.IsTrue(LServer.Parts.RenderSystem.Shaders.RegisteredCount > 0, 'shader caricati');
+    Assert.IsTrue(LServer.Parts.RenderSystem.Images.LoadedCount > 0, 'immagini caricate');
+    Assert.IsTrue(LServer.Parts.RenderSystem.Models.LoadedCount > 0, 'modelli caricati');
+    Assert.IsTrue(FOutput.ToString.Contains('Quake3Server: renderer loaded'), FOutput.ToString);
     Assert.IsFalse(LServer.Parts.ClientGame.IsRunning, 'CG_SHUTDOWN alla fine');
     Assert.IsFalse(FOutput.ToString.Contains('Com_Error'), FOutput.ToString);
     Assert.IsFalse(FOutput.ToString.Contains('Fatal'), FOutput.ToString);

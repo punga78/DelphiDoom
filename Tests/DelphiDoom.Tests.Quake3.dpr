@@ -34,6 +34,8 @@ uses
   DelphiDoom.Tests.Quake3.Reach in 'Source\DelphiDoom.Tests.Quake3.Reach.pas',
   DelphiDoom.Tests.Quake3.ClientGameDriver in 'Source\DelphiDoom.Tests.Quake3.ClientGameDriver.pas',
   DelphiDoom.Tests.Quake3.ConsoleOutput in 'Source\DelphiDoom.Tests.Quake3.ConsoleOutput.pas',
+  DelphiDoom.Tests.Quake3.ConsoleLogSink in 'Source\DelphiDoom.Tests.Quake3.ConsoleLogSink.pas',
+  DelphiDoom.Tests.Quake3.ClientRenderer in 'Source\DelphiDoom.Tests.Quake3.ClientRenderer.pas',
   DelphiDoom.Tests.Quake3.Calendar in 'Source\DelphiDoom.Tests.Quake3.Calendar.pas';
 
 var
