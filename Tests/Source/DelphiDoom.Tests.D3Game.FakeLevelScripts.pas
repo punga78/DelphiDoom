@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.FakeLevelScripts;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.WorldRig;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

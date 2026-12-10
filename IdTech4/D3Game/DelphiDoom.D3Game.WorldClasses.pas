@@ -13,6 +13,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.WorldClasses;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

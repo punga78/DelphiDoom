@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Host.Proof;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

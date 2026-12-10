@@ -19,6 +19,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Entity;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

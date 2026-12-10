@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.FakeWorldCVars;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

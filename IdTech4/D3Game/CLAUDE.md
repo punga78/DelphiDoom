@@ -104,6 +104,8 @@ Licenza: `Worldspawn` deriva da `WorldSpawn.cpp` (GPL v3 o successiva con gli Ad
 - `TD3GameServices.LevelScripts` e `WorldCVars` possono essere nil: il mondo non compila e non scrive niente. Le chiavi `call...` passano da `ID3SpawnFunctions` (come `spawnfunc`) anche senza file dello script; una funzione che manca e' un errore.
 - **Non portati**: `Save`/`Restore`. Il distruttore di `idWorldspawn` (toglie `gameLocal.world`) lo fa gia' quello di `TD3Entity`.
 - **Parita': nessuna.** I test (`Tests.D3Game.Worldspawn`, 8) seguono a mano il sorgente; il harness del mondo non e' stato esteso.
+- `TD3LevelScripts` controlla il file con il file system ricevuto e `CompileFile` lo rilegge con quello del programma: il composition root deve dare **la stessa istanza**. Un errore di compilazione dello script esce da `Spawn` come `EDoomScriptError` (nel C++ `CompileText` lo fa diventare `gameLocal.Error`): lo dovra' mappare la sessione.
+- Le unit toccate includono `DelphiDoom.D3Game.inc` (regola S03; per ora senza direttive).
 
 ## Decisioni
 

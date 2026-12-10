@@ -12,6 +12,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Intf;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

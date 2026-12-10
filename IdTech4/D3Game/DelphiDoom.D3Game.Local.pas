@@ -21,6 +21,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Local;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

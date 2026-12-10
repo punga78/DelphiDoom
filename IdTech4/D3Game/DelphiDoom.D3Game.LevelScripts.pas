@@ -10,6 +10,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.LevelScripts;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses

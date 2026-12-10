@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Worldspawn;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
