@@ -35,6 +35,8 @@ type
     [Test]
     procedure DovrebbeRifareIlMenuDalTitoloCaricandoUnGioco;
     [Test]
+    procedure DovrebbeRifareIBottoniDelMenuF10SenzaDipingereIFotogrammi;
+    [Test]
     procedure DovrebbeChiedereDiSalvareEDiCaricareDalMenuF10;
     [Test]
     procedure DovrebbeChiedereDiCaricareDalMenuPrincipale;
@@ -185,6 +187,41 @@ begin
     try
       LLoaded.Load(LPlayed.Save);
       Assert.AreEqual<Cardinal>(Hash(LPlayed), Hash(LLoaded));
+    finally
+      LLoaded.Free;
+    end;
+  finally
+    LPlayed.Free;
+  end;
+end;
+
+procedure TTestWarAppSessionReal.DovrebbeRifareIBottoniDelMenuF10SenzaDipingereIFotogrammi;
+var
+  LPlayed: TWarSession;
+  LLoaded: TWarSession;
+
+  procedure Press(AKey: Integer);
+  begin
+    LPlayed.Post(Key(hekKeyDown, AKey));
+    Run(LPlayed, 2);
+    LPlayed.Post(Key(hekKeyUp, AKey));
+    Run(LPlayed, 3);
+  end;
+
+begin
+  LPlayed := NewSession(1, 1);
+  try
+    PlayAMission(LPlayed);
+    // the menu opens and its button Options (O) is pressed: the buttons are worked out while the frame is drawn
+    Press(VK_F10_KEY);
+    Press(Ord('O'));
+    LLoaded := NewSession(1, 1);
+    try
+      LLoaded.Load(LPlayed.Save);
+      Assert.AreEqual<Cardinal>(Hash(LPlayed), Hash(LLoaded), 'la stessa pittura al fotogramma salvato');
+      Run(LPlayed, 30);
+      Run(LLoaded, 30);
+      Assert.AreEqual<Cardinal>(Hash(LPlayed), Hash(LLoaded), 'la stessa pittura dopo altri fotogrammi');
     finally
       LLoaded.Free;
     end;

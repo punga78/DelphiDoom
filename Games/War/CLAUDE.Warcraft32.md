@@ -38,8 +38,13 @@ e' packed e senza puntatori (`SizeOf` coperto); alzare `WAR_SAVE_FORMAT_VERSION`
 (1) gli eventi che il gioco non legge (rotella, ridimensionamento, uscita) non si salvano; (2) F5 e F9 non arrivano al gioco ne'
 alla storia; (3) le richieste fatte *durante* il rigioco si buttano (`Requests.Clear`: un clic di allora non e' un clic di
 adesso); (4) il gioco che girava si lascia solo a rigioco riuscito; (5) `-script` non si salva (muove l'ingresso del gioco da solo).
-Il costo del caricamento e' il tempo di calcolo della partita (circa 2 ms a fotogramma). Alternativa se non basta: salvare lo
-stato (pool delle entita', stati, mappa, nebbia, muri, IA, generatore): non fatto.
+Il costo del caricamento e' il tempo di calcolo della partita. **Il rigioco non dipinge** (issue #253): `TWarSession.Load` chiama
+`IWarSessionGame.SetDrawing(False)` su ogni fotogramma tranne l'ultimo, che arriva a `TWarImageBlitter.Drawing` del canvas. `Render`
+gira tutto (l'interfaccia immediata elabora i bottoni li'), si saltano solo le scritture dei pixel; i controlli sugli argomenti
+(`Draw` fuori dalla sorgente) restano. Vale perche' **nessuno legge il canvas per decidere** e ogni fotogramma comincia con
+`Clear`: chi aggiunge una lettura dei pixel nel gioco o un disegno che resta da un fotogramma all'altro sul canvas deve togliere
+questo. La minimappa e le immagini dei filmati sono buffer propri e non sono toccati. Guadagno **non misurato** (prima: circa 2 ms
+a fotogramma). Salvare lo stato: non fatto, piano in `Games\War\\CLAUDE.md` (issue #253).
 
 ## Cose da sapere
 

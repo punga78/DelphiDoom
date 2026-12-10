@@ -19,8 +19,11 @@ type
   strict private
     FRequests: IWarSessionRequests;
     FFrames: Integer;
+    FDrawing: Boolean;
   public
     Log: TStringList;
+    /// <summary>A letter for each frame run: D if it was painted, - if it was not</summary>
+    Painted: string;
     QuitAsked: Boolean;
     /// <summary>The frame (counted from 1) that raises an exception; 0 = none</summary>
     FailAtFrame: Integer;
@@ -32,14 +35,24 @@ type
     PictureWidth: Integer;
     PictureHeight: Integer;
     PictureBytes: TArray<Byte>;
+    /// <summary>A game of that start, with the requests of the session</summary>
     constructor Create(const AStart: TWarSessionStart; const ARequests: IWarSessionRequests);
     destructor Destroy; override;
+    /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
+    /// <inheritdoc/>
     procedure RunFrame(ADelta: Single);
+    /// <inheritdoc/>
+    procedure SetDrawing(AEnabled: Boolean);
+    /// <inheritdoc/>
     function QuitRequested: Boolean;
+    /// <inheritdoc/>
     function Settings: IWarGameSettings;
+    /// <inheritdoc/>
     function Pixels: TArray<Byte>;
+    /// <inheritdoc/>
     function Width: Integer;
+    /// <inheritdoc/>
     function Height: Integer;
   end;
 
@@ -57,8 +70,10 @@ type
     FailLoadedGameAtFrame: Integer;
     SaveEveryFrameWhenLoaded: Boolean;
     Session: TWarSession;
+    /// <summary>A session of fake games on data of ADataSize bytes</summary>
     constructor Create(ADataSize: Cardinal; ASeed: Cardinal = 1);
     destructor Destroy; override;
+    /// <summary>The last game that was built</summary>
     function CurrentGame: TAppFakeGame;
   end;
 
@@ -80,6 +95,10 @@ type
     procedure DovrebbeNonSalvareGliEventiCheIlGiocoNonLegge;
     [Test]
     procedure DovrebbeRifareLoStessoGiocoCaricandoQuelloCheHaSalvato;
+    [Test]
+    procedure DovrebbeDipingereSoloLUltimoFotogrammaRifacendo;
+    [Test]
+    procedure DovrebbeDipingereDopoAverCaricatoUnaStoriaSenzaFotogrammi;
     [Test]
     procedure DovrebbeUsareLaPartenzaDelSalvataggio;
     [Test]
@@ -105,6 +124,9 @@ implementation
 uses
   DelphiDoom.War.Save.Types, DelphiDoom.War.Ui.GameSettings;
 
+resourcestring
+  SAppFakeGameFails = 'the game fails';
+
 const
   VK_F5 = $74;
   VK_F9 = $78;
@@ -117,6 +139,7 @@ begin
   inherited Create;
   Start := AStart;
   FRequests := ARequests;
+  FDrawing := True;
   Log := TStringList.Create;
 end;
 
@@ -137,10 +160,19 @@ procedure TAppFakeGame.RunFrame(ADelta: Single);
 begin
   Inc(FFrames);
   if FFrames = FailAtFrame then
-    raise EInvalidOperation.Create('the game fails');
+    raise EInvalidOperation.Create(SAppFakeGameFails);
   if SaveEveryFrame then
     FRequests.RequestSave;
+  if FDrawing then
+    Painted := Painted + 'D'
+  else
+    Painted := Painted + '-';
   Log.Add(Format('F %.6f', [ADelta], TFormatSettings.Invariant));
+end;
+
+procedure TAppFakeGame.SetDrawing(AEnabled: Boolean);
+begin
+  FDrawing := AEnabled;
 end;
 
 function TAppFakeGame.QuitRequested: Boolean;
@@ -330,6 +362,45 @@ begin
     Assert.AreEqual<Integer>(2, LLoading.Games.Count);
     Assert.AreEqual(LSaving.CurrentGame.Log.Text, LLoading.CurrentGame.Log.Text);
     Assert.AreEqual(3, LLoading.Session.FrameCount);
+  finally
+    LLoading.Free;
+    LSaving.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeDipingereSoloLUltimoFotogrammaRifacendo;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE);
+  LLoading := TAppSessionRig.Create(DATA_SIZE);
+  try
+    LSaving.Session.RunFrame(0.1);
+    LSaving.Session.RunFrame(0.1);
+    LSaving.Session.RunFrame(0.1);
+    Assert.AreEqual('DDD', LSaving.CurrentGame.Painted);
+    LLoading.Session.Load(LSaving.Session.Save);
+    Assert.AreEqual('--D', LLoading.CurrentGame.Painted);
+    LLoading.Session.RunFrame(0.1);
+    Assert.AreEqual('--DD', LLoading.CurrentGame.Painted, 'il gioco caricato dipinge');
+  finally
+    LLoading.Free;
+    LSaving.Free;
+  end;
+end;
+
+procedure TTestWarAppSession.DovrebbeDipingereDopoAverCaricatoUnaStoriaSenzaFotogrammi;
+var
+  LSaving: TAppSessionRig;
+  LLoading: TAppSessionRig;
+begin
+  LSaving := TAppSessionRig.Create(DATA_SIZE);
+  LLoading := TAppSessionRig.Create(DATA_SIZE);
+  try
+    LLoading.Session.Load(LSaving.Session.Save);
+    LLoading.Session.RunFrame(0.1);
+    Assert.AreEqual('D', LLoading.CurrentGame.Painted);
   finally
     LLoading.Free;
     LSaving.Free;

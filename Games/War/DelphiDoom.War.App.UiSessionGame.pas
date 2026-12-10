@@ -33,12 +33,21 @@ type
     constructor Create(const AGame: TWarUiGame; const AStart: TWarSessionStart; const ACampaigns: IWarCampaigns;
       AWidth, AHeight: Integer);
     destructor Destroy; override;
+    /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
+    /// <inheritdoc/>
     procedure RunFrame(ADelta: Single);
+    /// <inheritdoc/>
+    procedure SetDrawing(AEnabled: Boolean);
+    /// <inheritdoc/>
     function QuitRequested: Boolean;
+    /// <inheritdoc/>
     function Settings: IWarGameSettings;
+    /// <inheritdoc/>
     function Pixels: TArray<Byte>;
+    /// <inheritdoc/>
     function Width: Integer;
+    /// <inheritdoc/>
     function Height: Integer;
   end;
 
@@ -96,6 +105,11 @@ procedure TWarUiSessionGame.RunFrame(ADelta: Single);
 begin
   FGame.Manager.RunFrame(ADelta);
   FGame.Manager.BeginInputFrame;
+end;
+
+procedure TWarUiSessionGame.SetDrawing(AEnabled: Boolean);
+begin
+  FGame.Canvas.Blitter.Drawing := AEnabled;
 end;
 
 function TWarUiSessionGame.QuitRequested: Boolean;
