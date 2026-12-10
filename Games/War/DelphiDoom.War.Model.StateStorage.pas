@@ -12,10 +12,13 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.StateStorage;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types;
+  System.SysUtils, System.Classes, DelphiDoom.War.Types, DelphiDoom.War.Model.Types,
+  DelphiDoom.War.Model.State.Types;
 
 type
   /// <summary>Operations on the references to states</summary>
@@ -25,7 +28,8 @@ type
     class function Invalid: TWarStateRef; static;
     /// <summary>WAR_STATE_REF_IS_VALID: a known type, a slot and a generation that is not 0</summary>
     class function IsValid(const ARef: TWarStateRef): Boolean; static; inline;
-    class function Equal(const A, B: TWarStateRef): Boolean; static; inline;
+    /// <summary>The two references say the same type, slot and generation</summary>
+    class function Equal(const ALeft, ARight: TWarStateRef): Boolean; static; inline;
   end;
 
   /// <summary>
@@ -34,6 +38,7 @@ type
   ///   the one freed last is the first to be reused. The updates of the states go through the slots in order, so
   ///   this order is part of what the game does
   /// </summary>
+  // stile-ok: S05 i riferimenti e il deposito degli stati sono nati insieme: spezzare le unit cambia molti uses
   TWarStateStorage = class
   strict private
     FIdle: TArray<TWarStateIdle>;
@@ -67,6 +72,7 @@ type
     function GetActiveCount(AType: Integer): Integer;
     function GetFreeCount(AType: Integer): Integer;
   public
+    /// <summary>wst_initStorage: every slot free, generation 1</summary>
     constructor Create;
     /// <summary>wst_allocState: a zeroed state of the type for the entity; an invalid reference if the type is full</summary>
     function Alloc(AType: Integer; AEntityId: Word): TWarStateRef;
@@ -80,12 +86,28 @@ type
     function RefOf(AState: PWarStateBase): TWarStateRef;
     /// <summary>The state in a slot, without looking at the generation (the loops of the updates use it with Occupied)</summary>
     function StateAt(AType, AIndex: Integer): PWarStateBase; inline;
+    /// <summary>The slot of the type holds a state</summary>
     property Occupied[AType, AIndex: Integer]: Boolean read GetOccupied;
+    /// <summary>The states of the type that are allocated</summary>
     property ActiveCount[AType: Integer]: Integer read GetActiveCount;
+    /// <summary>The slots of the type that are free</summary>
     property FreeCount[AType: Integer]: Integer read GetFreeCount;
+    /// <summary>
+    ///   The generations, the free lists (their order says which slot is reused first) and the records of the allocated
+    ///   states, as they are in memory: for the same program, not a format of file
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Replaces the content with what SaveTo wrote. EWarException if the data are not those of a storage (it is then to
+    ///   be thrown away); EReadError if they end too soon
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
   end;
 
 implementation
+
+resourcestring
+  SWarStorageBadData = 'The saved state of the storage of the states is damaged';
 
 { TWarStateRefs }
 
@@ -102,9 +124,10 @@ begin
     (ARef.Generation <> 0);
 end;
 
-class function TWarStateRefs.Equal(const A, B: TWarStateRef): Boolean;
+class function TWarStateRefs.Equal(const ALeft, ARight: TWarStateRef): Boolean;
 begin
-  Result := (A.StateType = B.StateType) and (A.Index = B.Index) and (A.Generation = B.Generation);
+  Result := (ALeft.StateType = ARight.StateType) and (ALeft.Index = ARight.Index) and
+    (ALeft.Generation = ARight.Generation);
 end;
 
 { TWarStateStorage }
@@ -273,6 +296,43 @@ begin
   Result.Generation := FGenerations[LType, LIndex];
   if not IsAllocated(Result) then
     Result := TWarStateRefs.Invalid;
+end;
+
+procedure TWarStateStorage.SaveTo(const AStream: TStream);
+var
+  LType: Integer;
+  LIndex: Integer;
+begin
+  AStream.WriteBuffer(FFreeCounts, SizeOf(FFreeCounts));
+  AStream.WriteBuffer(FActiveCounts, SizeOf(FActiveCounts));
+  AStream.WriteBuffer(FGenerations, SizeOf(FGenerations));
+  AStream.WriteBuffer(FFreeLists, SizeOf(FFreeLists));
+  AStream.WriteBuffer(FOccupied, SizeOf(FOccupied));
+  // a free slot is zeroed when it is allocated again: what it holds now is not part of the game
+  for LType := 0 to WAR_STATE_COUNT - 1 do
+    for LIndex := 0 to WAR_MODEL_MAX_STATES_PER_TYPE - 1 do
+      if FOccupied[LType, LIndex] then
+        AStream.WriteBuffer(StateAt(LType, LIndex)^, FSizes[LType]);
+end;
+
+procedure TWarStateStorage.LoadFrom(const AStream: TStream);
+var
+  LType: Integer;
+  LIndex: Integer;
+begin
+  AStream.ReadBuffer(FFreeCounts, SizeOf(FFreeCounts));
+  AStream.ReadBuffer(FActiveCounts, SizeOf(FActiveCounts));
+  AStream.ReadBuffer(FGenerations, SizeOf(FGenerations));
+  AStream.ReadBuffer(FFreeLists, SizeOf(FFreeLists));
+  AStream.ReadBuffer(FOccupied, SizeOf(FOccupied));
+  for LType := 0 to WAR_STATE_COUNT - 1 do
+  begin
+    if (FFreeCounts[LType] < 0) or (FFreeCounts[LType] > WAR_MODEL_MAX_STATES_PER_TYPE) then
+      raise EWarException.Create(SWarStorageBadData);
+    for LIndex := 0 to WAR_MODEL_MAX_STATES_PER_TYPE - 1 do
+      if FOccupied[LType, LIndex] then
+        AStream.ReadBuffer(StateAt(LType, LIndex)^, FSizes[LType]);
+  end;
 end;
 
 end.

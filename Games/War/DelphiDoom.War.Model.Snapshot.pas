@@ -1,0 +1,293 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: war library - the state of the model taken and put back         }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.War.Model.Snapshot;
+
+{$I DelphiDoom.War.inc}
+
+interface
+
+uses
+  System.SysUtils, System.Classes, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Map.PathGrid,
+  DelphiDoom.War.Model.World, DelphiDoom.War.Model.Context;
+
+type
+  /// <summary>
+  ///   Takes the state of a world of the model as bytes and puts it back into a world made the same way (first step
+  ///   of the snapshot of a saved game, issue #253). In it: the entities and their animations, the states, the
+  ///   players, the clock and the settings of the context, the selection and its groups, the occupation of the tiles
+  ///   and the generator of random numbers
+  /// </summary>
+  /// <remarks>
+  ///   Not in it, and a world that uses them is refused (EWarException) instead of losing them: flow fields and
+  ///   avoidance, fog, gatherers (forests and wood), computer players, roads, walls and ruins. So it does not hold
+  ///   the world of a game map yet, and nothing of the scenes. The grid of the near units is built again from the
+  ///   positions of the restore, not from those of the last tic. The bytes are records as they are in memory: they
+  ///   live as long as the program and are not the format of the saved games, which does not change
+  /// </remarks>
+  TWarModelSnapshot = class
+  strict private
+    FWorld: TWarModelWorld;
+    FGrid: TWarPathGrid;
+    FRandom: IWarRandomState;
+    procedure CheckBoundary;
+    procedure SaveContext(const AStream: TStream);
+    procedure LoadContext(const AStream: TStream);
+    procedure SaveSelection(const AStream: TStream);
+    procedure LoadSelection(const AStream: TStream);
+    procedure SaveGrid(const AStream: TStream);
+    procedure LoadGrid(const AStream: TStream);
+  public
+    /// <summary>
+    ///   AGrid is the one the occupancy of the world writes and ARandom the generator the world draws from; neither is
+    ///   owned
+    /// </summary>
+    constructor Create(const AWorld: TWarModelWorld; const AGrid: TWarPathGrid; const ARandom: IWarRandomState);
+    /// <summary>The state of the world, to be asked between two tics</summary>
+    function Capture: TBytes;
+    /// <summary>
+    ///   Replaces the state of the world with the one in AData. EWarException if AData is not a state taken by Capture;
+    ///   the world is then to be thrown away
+    /// </summary>
+    procedure Restore(const AData: TBytes);
+  end;
+
+implementation
+
+uses
+  DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Types;
+
+const
+  // 'WMS1'
+  SNAPSHOT_SIGNATURE: Cardinal = $31534D57;
+
+resourcestring
+  SWarSnapshotBadData = 'The data are not a saved state of the model';
+  SWarSnapshotOutside = 'The snapshot of the model does not hold %s yet';
+
+{ TWarModelSnapshot }
+
+constructor TWarModelSnapshot.Create(const AWorld: TWarModelWorld; const AGrid: TWarPathGrid;
+  const ARandom: IWarRandomState);
+begin
+  inherited Create;
+  if not Assigned(AWorld) then
+    raise EArgumentNilException.Create('AWorld');
+  if not Assigned(AGrid) then
+    raise EArgumentNilException.Create('AGrid');
+  if not Assigned(ARandom) then
+    raise EArgumentNilException.Create('ARandom');
+  FWorld := AWorld;
+  FGrid := AGrid;
+  FRandom := ARandom;
+end;
+
+procedure TWarModelSnapshot.CheckBoundary;
+
+  procedure Refuse(AUsed: Boolean; const AWhat: string);
+  begin
+    if AUsed then
+      raise EWarException.CreateFmt(SWarSnapshotOutside, [AWhat]);
+  end;
+
+var
+  LContext: TWarModelContext;
+begin
+  LContext := FWorld.Context;
+  Refuse(Assigned(LContext.Steering), 'the flow fields');
+  Refuse(Assigned(LContext.FogUpdater) or Assigned(LContext.Fog), 'the fog');
+  Refuse(Assigned(LContext.Gather), 'the map of the gatherers');
+  Refuse(Assigned(FWorld.ComputerPlayers), 'the computer players');
+  Refuse((LContext.Roads.Count > 0) or (LContext.Walls.Count > 0) or (LContext.Ruins.Count > 0),
+    'roads, walls and ruins');
+end;
+
+function TWarModelSnapshot.Capture: TBytes;
+var
+  LStream: TBytesStream;
+  LSignature: Cardinal;
+  LState: Cardinal;
+begin
+  CheckBoundary;
+  LStream := TBytesStream.Create;
+  try
+    LSignature := SNAPSHOT_SIGNATURE;
+    LStream.WriteBuffer(LSignature, SizeOf(LSignature));
+    LState := FRandom.GetState;
+    LStream.WriteBuffer(LState, SizeOf(LState));
+    SaveContext(LStream);
+    FWorld.Context.Pool.SaveTo(LStream);
+    FWorld.Context.Storage.SaveTo(LStream);
+    SaveSelection(LStream);
+    SaveGrid(LStream);
+    Result := Copy(LStream.Bytes, 0, Integer(LStream.Size));
+  finally
+    LStream.Free;
+  end;
+end;
+
+procedure TWarModelSnapshot.Restore(const AData: TBytes);
+var
+  LStream: TBytesStream;
+  LSignature: Cardinal;
+  LState: Cardinal;
+begin
+  CheckBoundary;
+  LStream := TBytesStream.Create(AData);
+  try
+    try
+      LStream.ReadBuffer(LSignature, SizeOf(LSignature));
+      if LSignature <> SNAPSHOT_SIGNATURE then
+        raise EWarException.Create(SWarSnapshotBadData);
+      LStream.ReadBuffer(LState, SizeOf(LState));
+      LoadContext(LStream);
+      FWorld.Context.Pool.LoadFrom(LStream);
+      FWorld.Context.Storage.LoadFrom(LStream);
+      LoadSelection(LStream);
+      LoadGrid(LStream);
+    except
+      on EStreamError do
+        raise EWarException.Create(SWarSnapshotBadData);
+    end;
+    if LStream.Position <> LStream.Size then
+      raise EWarException.Create(SWarSnapshotBadData);
+  finally
+    LStream.Free;
+  end;
+  FRandom.SetState(LState);
+  if Assigned(FWorld.Context.Combat) then
+    FWorld.Context.Combat.BuildNearUnits;
+end;
+
+procedure TWarModelSnapshot.SaveContext(const AStream: TStream);
+var
+  LContext: TWarModelContext;
+  LIndex: Integer;
+  LCount: Integer;
+  LViewportTop: Single;
+  LRealTime: Double;
+  LFlags: array[0..2] of Boolean;
+begin
+  LContext := FWorld.Context;
+  for LIndex := 0 to WAR_MAX_PLAYERS_COUNT - 1 do
+    AStream.WriteBuffer(LContext.Players[LIndex]^, SizeOf(TWarPlayerInfo));
+  AStream.WriteBuffer(LContext.Clock^, SizeOf(TWarGameClock));
+  LCount := LContext.PlayersCount;
+  AStream.WriteBuffer(LCount, SizeOf(LCount));
+  LViewportTop := LContext.ViewportTop;
+  AStream.WriteBuffer(LViewportTop, SizeOf(LViewportTop));
+  LRealTime := LContext.RealTime;
+  AStream.WriteBuffer(LRealTime, SizeOf(LRealTime));
+  LFlags[0] := LContext.UnsignedDirections;
+  LFlags[1] := LContext.InterruptibleCasts;
+  LFlags[2] := LContext.HurryUp;
+  AStream.WriteBuffer(LFlags, SizeOf(LFlags));
+end;
+
+procedure TWarModelSnapshot.LoadContext(const AStream: TStream);
+var
+  LContext: TWarModelContext;
+  LIndex: Integer;
+  LCount: Integer;
+  LViewportTop: Single;
+  LRealTime: Double;
+  LFlags: array[0..2] of Boolean;
+begin
+  LContext := FWorld.Context;
+  for LIndex := 0 to WAR_MAX_PLAYERS_COUNT - 1 do
+    AStream.ReadBuffer(LContext.Players[LIndex]^, SizeOf(TWarPlayerInfo));
+  AStream.ReadBuffer(LContext.Clock^, SizeOf(TWarGameClock));
+  AStream.ReadBuffer(LCount, SizeOf(LCount));
+  LContext.PlayersCount := LCount;
+  AStream.ReadBuffer(LViewportTop, SizeOf(LViewportTop));
+  LContext.ViewportTop := LViewportTop;
+  AStream.ReadBuffer(LRealTime, SizeOf(LRealTime));
+  LContext.RealTime := LRealTime;
+  AStream.ReadBuffer(LFlags, SizeOf(LFlags));
+  LContext.UnsignedDirections := LFlags[0];
+  LContext.InterruptibleCasts := LFlags[1];
+  LContext.HurryUp := LFlags[2];
+end;
+
+// the current selection first, then the nine groups: for each the count and the ids
+procedure TWarModelSnapshot.SaveSelection(const AStream: TStream);
+var
+  LGroup: Integer;
+  LIndex: Integer;
+  LCount: Integer;
+  LId: Word;
+begin
+  LCount := FWorld.Context.Selection.Count;
+  AStream.WriteBuffer(LCount, SizeOf(LCount));
+  for LIndex := 0 to LCount - 1 do
+  begin
+    LId := FWorld.Context.Selection[LIndex];
+    AStream.WriteBuffer(LId, SizeOf(LId));
+  end;
+  for LGroup := 0 to WAR_MODEL_SELECTION_GROUPS - 1 do
+  begin
+    LCount := FWorld.Context.Selection.GroupCount(LGroup);
+    AStream.WriteBuffer(LCount, SizeOf(LCount));
+    for LIndex := 0 to LCount - 1 do
+    begin
+      LId := FWorld.Context.Selection.GroupItem(LGroup, LIndex);
+      AStream.WriteBuffer(LId, SizeOf(LId));
+    end;
+  end;
+end;
+
+procedure TWarModelSnapshot.LoadSelection(const AStream: TStream);
+
+  function ReadIds: TArray<Word>;
+  var
+    LCount: Integer;
+  begin
+    AStream.ReadBuffer(LCount, SizeOf(LCount));
+    if (LCount < 0) or (LCount > WAR_MODEL_MAX_SELECTED) then
+      raise EWarException.Create(SWarSnapshotBadData);
+    SetLength(Result, LCount);
+    if LCount > 0 then
+      AStream.ReadBuffer(Result[0], LCount * SizeOf(Word));
+  end;
+
+var
+  LCurrent: TArray<Word>;
+  LGroup: Integer;
+begin
+  LCurrent := ReadIds;
+  // a group can only be written by storing the selection of the moment
+  for LGroup := 0 to WAR_MODEL_SELECTION_GROUPS - 1 do
+  begin
+    FWorld.Context.Selection.Assign(ReadIds);
+    FWorld.Context.Selection.StoreGroup(LGroup);
+  end;
+  FWorld.Context.Selection.Assign(LCurrent);
+end;
+
+procedure TWarModelSnapshot.SaveGrid(const AStream: TStream);
+var
+  LTiles: TArray<Word>;
+begin
+  LTiles := FGrid.ToArray;
+  AStream.WriteBuffer(LTiles[0], Length(LTiles) * SizeOf(Word));
+end;
+
+procedure TWarModelSnapshot.LoadGrid(const AStream: TStream);
+var
+  LX: Integer;
+  LY: Integer;
+  LValue: Word;
+begin
+  for LY := 0 to WAR_MAP_TILES_HEIGHT - 1 do
+    for LX := 0 to WAR_MAP_TILES_WIDTH - 1 do
+    begin
+      AStream.ReadBuffer(LValue, SizeOf(LValue));
+      FGrid.SetTilesValue(LX, LY, 1, 1, LValue);
+    end;
+end;
+
+end.

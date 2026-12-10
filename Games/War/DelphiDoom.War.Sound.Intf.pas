@@ -11,6 +11,8 @@
 {******************************************************************************}
 unit DelphiDoom.War.Sound.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
@@ -25,6 +27,19 @@ type
     ['{5B8D2E41-7C09-4A36-9E15-D4F0A3C682B7}']
     /// <summary>A number from 0 to ALimit - 1 (SDL_rand(ALimit)); 0 if ALimit is not positive</summary>
     function Below(ALimit: Integer): Integer;
+  end;
+
+  /// <summary>
+  ///   Where a generator that can be repeated stands: a snapshot of the game reads it and writes it back, so that the
+  ///   numbers that follow are the same
+  /// </summary>
+  // stile-ok: S05 unit di soli contratti della scelta dei suoni e del suo generatore
+  IWarRandomState = interface
+    ['{4E0B7C52-93A1-4F6D-8B27-C5D91A6E3F08}']
+    /// <summary>Where the generator stands now</summary>
+    function GetState: Cardinal;
+    /// <summary>Puts the generator where AValue says</summary>
+    procedure SetState(AValue: Cardinal);
   end;
 
   /// <summary>What an event plays: the table of the original, as data</summary>
