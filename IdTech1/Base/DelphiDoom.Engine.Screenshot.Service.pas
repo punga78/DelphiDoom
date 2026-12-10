@@ -16,25 +16,33 @@ uses
   System.SysUtils,
   DelphiDoom.CommandLine.Intf,
   DelphiDoom.Screenshot.Intf,
-  DelphiDoom.Engine.Screenshot.Intf;
+  DelphiDoom.Engine.Screenshot.Intf,
+  DelphiDoom.Engine.Video.DisplayOutput.Intf;
 
 type
   /// <summary>
   ///   M_ScreenShot and M_FixScreenshotFormat of the old m_misc.pas: the screen is read once with
-  ///   I_ReadScreen32 and given to the writer of Framework\Screenshot, which chooses the names and the
-  ///   encoders (and the copy in JPEG of the option mirrorjpgsshot)
+  ///   IEngineDisplayOutput.ReadScreen32 and given to the writer of Framework\Screenshot, which
+  ///   chooses the names and the encoders (and the copy in JPEG of the option mirrorjpgsshot)
   /// </summary>
   TEngineScreenshotService = class(TInterfacedObject, IEngineScreenshot)
   strict private
     FWriter: IScreenshotWriter;
     FTargets: IScreenshotTargets;
     FSaveFileNames: ISaveFileNames;
+    FDisplay: IEngineDisplayOutput;
   public
+    /// <summary>Builds the service over its writer, names, folders and display</summary>
     /// <param name="ASaveFileNames">Where the folder DATA goes (the working folder of the CD-ROM when needed)</param>
     /// <remarks>Raises EArgumentNilException if one of them is nil</remarks>
     constructor Create(const AWriter: IScreenshotWriter; const ATargets: IScreenshotTargets;
-      const ASaveFileNames: ISaveFileNames);
+      const ASaveFileNames: ISaveFileNames; const ADisplay: IEngineDisplayOutput);
+    /// <summary>
+    ///   Writes the screen to AFileName, or to a file of DATA\SCREENSHOTS with a generated name,
+    ///   and tells the player unless ASilent
+    /// </summary>
     procedure Take(const AFileName: string = ''; const ASilent: Boolean = False);
+    /// <summary>Makes the format of the settings one of PNG, JPG and TGA</summary>
     procedure FixFormat;
   end;
 
@@ -51,11 +59,6 @@ uses
   d_main,
   m_base,
   m_misc,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
-  i_video,
-{$ENDIF}
   DelphiDoom.Screenshot.Types,
   DelphiDoom.Screenshot.Formats;
 
@@ -63,13 +66,15 @@ const
   SWriterIsNil = 'TEngineScreenshotService: the writer is nil';
   STargetsIsNil = 'TEngineScreenshotService: the names of the files are nil';
   SSaveFileNamesIsNil = 'TEngineScreenshotService: the names of the saved files are nil';
+  SDisplayIsNil = 'TEngineScreenshotService: the display is nil';
   SScreenshotFailed = 'Couldn''t create a screenshot';
   SScreenshotDone = 'screen shot';
 
 { TEngineScreenshotService }
 
 constructor TEngineScreenshotService.Create(const AWriter: IScreenshotWriter;
-  const ATargets: IScreenshotTargets; const ASaveFileNames: ISaveFileNames);
+  const ATargets: IScreenshotTargets; const ASaveFileNames: ISaveFileNames;
+  const ADisplay: IEngineDisplayOutput);
 begin
   inherited Create;
   if not Assigned(AWriter) then
@@ -78,9 +83,12 @@ begin
     raise EArgumentNilException.Create(STargetsIsNil);
   if not Assigned(ASaveFileNames) then
     raise EArgumentNilException.Create(SSaveFileNamesIsNil);
+  if not Assigned(ADisplay) then
+    raise EArgumentNilException.Create(SDisplayIsNil);
   FWriter := AWriter;
   FTargets := ATargets;
   FSaveFileNames := ASaveFileNames;
+  FDisplay := ADisplay;
 end;
 
 procedure TEngineScreenshotService.FixFormat;
@@ -138,9 +146,9 @@ begin
     LTarget := FTargets.ForFileName(AFileName);
 
   SetLength(LBuffer, SCREENWIDTH * SCREENHEIGHT * 4);
-  I_ReadScreen32(Pointer(LBuffer));
+  FDisplay.ReadScreen32(Pointer(LBuffer));
   LSaved := FWriter.Save(LTarget, Pointer(LBuffer), SCREENWIDTH, SCREENHEIGHT,
-    {$IFDEF OPENGL}True{$ELSE}False{$ENDIF}, mirrorjpgsshot);
+    FDisplay.IsScreenBottomUp, mirrorjpgsshot);
 
   if not ASilent then
   begin

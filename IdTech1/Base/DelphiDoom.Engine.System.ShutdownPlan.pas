@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.System.ShutdownPlan;
+
+{$I Doom32.inc}
 
 // The steps of I_Destroy of i_system.pas (issue #185) as the engine takes them: what each step calls
 // is a function of the engine, so this is the unit that knows the sound, the video, the network and
@@ -17,8 +18,12 @@ unit DelphiDoom.Engine.System.ShutdownPlan;
 interface
 
 uses
-  DelphiDoom.CommandLine.Intf, DelphiDoom.Input.Intf, DelphiDoom.Engine.Net.Intf,
-  DelphiDoom.Engine.Configuration.Intf, DelphiDoom.EngineSystem.Types,
+  DelphiDoom.CommandLine.Intf,
+  DelphiDoom.Input.Intf,
+  DelphiDoom.Engine.Net.Intf,
+  DelphiDoom.Engine.Configuration.Intf,
+  DelphiDoom.Engine.Video.DisplayOutput.Intf,
+  DelphiDoom.EngineSystem.Types,
   DelphiDoom.EngineSystem.Intf;
 
 type
@@ -28,14 +33,17 @@ type
     FNetGame: IEngineNetGame;
     FDefaults: IEngineDefaults;
     FInput: IInputPoller;
+    FDisplay: IEngineDisplayOutput;
     FCommandLine: ICommandLine;
   public
     /// <summary>
-    ///   Any of them can be nil but the command line: the old code skipped what the composition
-    ///   had not given. EArgumentNilException if ACommandLine is nil
+    ///   Any of them can be nil but the display and the command line: the old code skipped what
+    ///   the composition had not given. EArgumentNilException if ADisplay or ACommandLine is nil
     /// </summary>
     constructor Create(const ANetGame: IEngineNetGame; const ADefaults: IEngineDefaults;
-      const AInput: IInputPoller; const ACommandLine: ICommandLine);
+      const AInput: IInputPoller; const ADisplay: IEngineDisplayOutput;
+      const ACommandLine: ICommandLine);
+    /// <summary>The steps of the shutdown in their order; ACode is the exit code announced</summary>
     function Steps(ACode: Integer): TArray<TShutdownStep>;
   end;
 
@@ -47,24 +55,23 @@ uses
   s_sound,
   i_io,
   i_tmp,
-{$IFDEF OPENGL}
-  gl_main,
-{$ELSE}
-  i_video,
-{$ENDIF}
   d_main;
 
 { TEngineShutdownPlan }
 
 constructor TEngineShutdownPlan.Create(const ANetGame: IEngineNetGame;
-  const ADefaults: IEngineDefaults; const AInput: IInputPoller; const ACommandLine: ICommandLine);
+  const ADefaults: IEngineDefaults; const AInput: IInputPoller;
+  const ADisplay: IEngineDisplayOutput; const ACommandLine: ICommandLine);
 begin
   inherited Create;
+  if not Assigned(ADisplay) then
+    raise EArgumentNilException.CreateFmt(SNullPointerArgument, ['ADisplay']);
   if not Assigned(ACommandLine) then
     raise EArgumentNilException.CreateFmt(SNullPointerArgument, ['ACommandLine']);
   FNetGame := ANetGame;
   FDefaults := ADefaults;
   FInput := AInput;
+  FDisplay := ADisplay;
   FCommandLine := ACommandLine;
 end;
 
@@ -82,7 +89,7 @@ begin
   Add('D_QuitNetGame: Quit network game.'#13#10,
     procedure
     begin
-      if FNetGame <> nil then
+      if Assigned(FNetGame) then
         FNetGame.Quit;
     end);
   Add('I_ShutDownSound: Shut down sound.'#13#10,
@@ -98,20 +105,20 @@ begin
   Add('I_ShutDownInput: Shut down input.'#13#10,
     procedure
     begin
-      if FInput <> nil then
+      if Assigned(FInput) then
         FInput.Shutdown;
     end);
   if FCommandLine.IndexOf('-dontsavedefaults') = 0 then
     Add('M_SaveDefaults: Saving defaults.'#13#10,
       procedure
       begin
-        if FDefaults <> nil then
+        if Assigned(FDefaults) then
           FDefaults.Save;
       end);
   Add('I_ShutDownGraphics: Shut down graphics.'#13#10,
     procedure
     begin
-      I_ShutDownGraphics;
+      FDisplay.ShutDownGraphics;
     end);
   Add('D_ShutDown: Shut down doom engine.'#13#10,
     procedure
@@ -121,7 +128,7 @@ begin
   Add('I_ShutDownNetwork: Shut down network.'#13#10,
     procedure
     begin
-      if FNetGame <> nil then
+      if Assigned(FNetGame) then
         FNetGame.Shutdown;
     end);
   Add('I_RestoreDesktop: Restoring desktop.'#13#10,

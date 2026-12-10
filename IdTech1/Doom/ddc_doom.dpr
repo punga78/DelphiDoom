@@ -847,6 +847,8 @@ uses
   DelphiDoom.Engine.Shutdown.Intf in '..\Base\DelphiDoom.Engine.Shutdown.Intf.pas',
   DelphiDoom.Engine.Shutdown in '..\Base\DelphiDoom.Engine.Shutdown.pas',
   DelphiDoom.Engine.Video.Screens.Intf in '..\Base\DelphiDoom.Engine.Video.Screens.Intf.pas',
+  DelphiDoom.Engine.Video.DisplayOutput.Intf in '..\Base\DelphiDoom.Engine.Video.DisplayOutput.Intf.pas',
+  DelphiDoom.Engine.Video.DisplayOutput in '..\Base\DelphiDoom.Engine.Video.DisplayOutput.pas',
   DelphiDoom.Engine.Video.Screens in '..\Base\DelphiDoom.Engine.Video.Screens.pas',
   DelphiDoom.Engine.Wad.Lumps.Intf in '..\Base\DelphiDoom.Engine.Wad.Lumps.Intf.pas',
   DelphiDoom.Engine.Wad.Lumps in '..\Base\DelphiDoom.Engine.Wad.Lumps.pas',
