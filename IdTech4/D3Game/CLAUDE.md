@@ -170,6 +170,23 @@ Licenza: le unit derivano da `SysCvar.cpp`, `Common.cpp`, `CollisionModel_load.c
 - Un clip model per nome non ha un trace model: come nel C++, `TouchTriggers` di un'entita' fatta di brush solleva l'errore `TraceModelForClipModel` (lo chiamano solo giocatore e IA).
 - **Test**: `Tests.D3Game.ClipModelKeys` (8, nel progetto `Tests.D3Host`, su `TD3MapRig` con brush sintetici); nessuna parita' col C++.
 
+### Ondata 21: `idStaticEntity` (`func_static`)
+
+| C++ | Pascal |
+|---|---|
+| `idStaticEntity` (`Spawn`, `Think`, `Fade`, `Hide`, `Show`, `Event_Activate`), `idEntity::GetColor/SetColor`, i `shaderParms` di `ParseSpawnArgsToRenderEntity` | `TD3StaticEntity` (`StaticEntity`) |
+| `gameLocal.random.RandomInt` | `ID3EntityGame.RandomInt` (nuovo) |
+
+Licenza: `StaticEntity` deriva da `Misc.cpp` ed `Entity.cpp` (GPL v3 o successiva con gli Additional Terms).
+
+- La classe **non e' in `TD3WorldClasses`** (come `idPlayerStart`, per non cambiare la numerazione dei tipi dei golden): la dichiarano `TD3GameComposition` e il rig delle mappe con `TD3StaticEntity.Declare`, prima di `TD3ClassSystem.Init`.
+- Un `model` con `.prt` **estrae un numero casuale** (`RandomInt( 32767 )`): fa parte della sequenza del gioco.
+- Come per `UpdateVisuals`, il `BecomeActive( TH_UPDATEVISUALS )` di `Event_Activate` non e' portato: senza `Present` l'entita' non lascerebbe mai la lista attiva.
+- Il colore e gli altri parametri di shader stanno nella classe (nessun renderer li legge ancora); gli eventi di `idEntity` sul colore (`setColor`, `setShaderParm`...) restano senza gestore.
+- **Non portati**: `Save`/`Restore`, snapshot, `ShowEditingDialog`, la gui di `Think`, `idFuncEmitter` e le altre sottoclassi di `idStaticEntity`.
+- Che nei `.def` veri `func_static` abbia `spawnclass idStaticEntity` non e' verificabile senza dati. `Fade` non ha ancora chiamanti (`idTarget_*`).
+- **Test**: `Tests.D3Game.StaticEntity` (10, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
