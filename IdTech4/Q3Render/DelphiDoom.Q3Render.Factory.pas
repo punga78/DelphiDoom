@@ -6,6 +6,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Factory;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -37,6 +38,8 @@ type
     /// </summary>
     class function CreateHostRenderer(const AInner: IQ3HostRenderer; const ASystem: IQ3RenderSystem;
       const ALog: ILog = nil): IQ3HostRenderer; static;
+    /// <summary>A recorder of GL calls that counts them and keeps no line</summary>
+    class function CreateGlCallCounter: IQ3GlCallCounter; static;
     /// <summary>
     ///   R1: the same adapter, and the scene that cgame builds also goes through the front end (the list of drawSurfs)
     ///   and, between BeginFrame and EndFrame of the adapter, through the backend into ARecorder (a recorder of GL
@@ -55,7 +58,8 @@ uses
   DelphiDoom.MapFile.Bsp.Factory, DelphiDoom.Q3Render.Files.GameFs, DelphiDoom.Q3Render.Image.Loader,
   DelphiDoom.Q3Render.Image.Catalog, DelphiDoom.Q3Render.Shader.Registry, DelphiDoom.Q3Render.Model.Registry,
   DelphiDoom.Q3Render.World.Loader, DelphiDoom.Q3Render.System, DelphiDoom.Q3Render.Host.Adapter,
-  DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Q3Render.Scene.Types;
+  DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Q3Render.Scene.Types,
+  DelphiDoom.Q3Render.Frame.GlCallCounter;
 
 class function TQ3RenderFactory.CreateFiles(const AFileSystem: IGameFileSystem): IQ3RenderFiles;
 begin
@@ -94,6 +98,11 @@ class function TQ3RenderFactory.CreateHostRenderer(const AInner: IQ3HostRenderer
   const ALog: ILog): IQ3HostRenderer;
 begin
   Result := TQ3HostRendererAdapter.Create(AInner, ASystem.Shaders, ASystem.Models, ASystem.WorldLoader, ALog);
+end;
+
+class function TQ3RenderFactory.CreateGlCallCounter: IQ3GlCallCounter;
+begin
+  Result := TQ3GlCallCounter.Create;
 end;
 
 class function TQ3RenderFactory.CreateRenderingHostRenderer(const AInner: IQ3HostRenderer;

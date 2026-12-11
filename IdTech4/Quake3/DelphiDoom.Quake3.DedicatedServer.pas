@@ -39,13 +39,16 @@ type
     /// <summary>
     ///   With -cgame: the console of the client, its cgame, who drives it and its renderer. CgameRendererIntf is the
     ///   renderer without OpenGL that cgame calls, with the tables of RenderSystem; CgameRenderer is the recorder
-    ///   under it, which counts the calls
+    ///   under it, which counts the calls of cgame. CgameFrames are the frames of the same renderer and
+    ///   CgameGlCalls counts the GL calls its backend makes
     /// </summary>
     ClientConsole: TQ3Console;
     ClientGame: IQ3ClientGame;
     ClientDriver: TQ3ClientGameDriver;
     CgameRenderer: TQ3RecordingRenderer;
     CgameRendererIntf: IQ3HostRenderer;
+    CgameFrames: IQ3RenderFrames;
+    CgameGlCalls: IQ3GlCallCounter;
     RenderSystem: IQ3RenderSystem;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
@@ -77,7 +80,8 @@ type
 implementation
 
 uses
-  System.TypInfo, DelphiDoom.Q3Host.Types, DelphiDoom.Qvm.Types, DelphiDoom.Q3Render.Host.Adapter;
+  System.TypInfo, DelphiDoom.Q3Host.Types, DelphiDoom.Qvm.Types, DelphiDoom.Q3Render.Types,
+  DelphiDoom.Q3Render.Host.Adapter;
 
 resourcestring
   SComError = 'Com_Error: %s';
@@ -87,6 +91,7 @@ resourcestring
   SRendererTables = 'Quake3Server: renderer loaded %d images, %d models; %d shaders (%d defective)';
   SRendererWorld = ', world of %d surfaces';
   SRendererNoWorld = ', no world';
+  SRendererDrawn = '; drawn %d frames: %d drawSurfs, %d batches, %d GL calls';
 
 { TQ3DedicatedServer }
 
@@ -98,7 +103,9 @@ begin
   // cgame goes before the client whose state it reads
   Parts.ClientDriver.Free;
   Parts.ClientGame := nil;
+  Parts.CgameFrames := nil;
   Parts.CgameRendererIntf := nil;
+  Parts.CgameGlCalls := nil;
   // the tables of the renderer read the files: they go before the file system
   Parts.RenderSystem := nil;
   Parts.Dummy.Free;
@@ -142,6 +149,7 @@ end;
 procedure TQ3DedicatedServer.PrintRendererSummary;
 var
   LWorld: IQ3RenderWorld;
+  LTotals: TQ3RenderTotals;
   LText: string;
 begin
   LText := Format(SRendererTables, [Parts.RenderSystem.Images.LoadedCount, Parts.RenderSystem.Models.LoadedCount,
@@ -151,6 +159,12 @@ begin
     LText := LText + Format(SRendererWorld, [LWorld.SurfaceCount])
   else
     LText := LText + SRendererNoWorld;
+  if Assigned(Parts.CgameFrames) then
+  begin
+    LTotals := Parts.CgameFrames.Totals;
+    LText := LText + Format(SRendererDrawn, [LTotals.Frames, LTotals.DrawSurfs, LTotals.Batches,
+      Parts.CgameGlCalls.CallCount]);
+  end;
   Parts.Print.Print(AnsiString(LText + #10));
 end;
 

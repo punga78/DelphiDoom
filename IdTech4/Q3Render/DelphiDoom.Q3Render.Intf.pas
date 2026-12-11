@@ -8,13 +8,14 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Intf;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
 uses
   System.SysUtils, DelphiDoom.Decl.Q3Shader.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.MapFile.Bsp.Intf,
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MathCore.Patch.Intf,
-  DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Scene.Types;
+  DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.OpenGl.Recorder.Intf;
 
 type
   /// <summary>Where the renderer reads its files from: ri.FS_ReadFile (a path with '/' relative to the paks)</summary>
@@ -25,7 +26,7 @@ type
   end;
 
   /// <summary>R_LoadImage: any supported file into 32 bit RGBA, without a texture</summary>
-  IQ3ImageLoader = interface
+  IQ3ImageLoader = interface // stile-ok: S05 contratti della libreria in una sola unit
     ['{7B31F0A9-26D4-4C85-B1E7-90A4D2C5E348}']
     /// <summary>False when no image could be read (the C returns a NULL picture)</summary>
     function Load(const AName: AnsiString; out AImage: TQ3RenderImage): Boolean;
@@ -36,6 +37,7 @@ type
     ['{C4D82E56-1F07-4A39-96B2-5E8A31D7F0C9}']
     /// <summary>The handle (1, 2, ...) of the image, loading it the first time; 0 when it cannot be loaded</summary>
     function Find(const AName: AnsiString): Integer;
+    /// <summary>The image of a handle, False for a handle that is not one</summary>
     function GetImage(AHandle: Integer; out AImage: TQ3RenderImage): Boolean;
     /// <summary>The images loaded</summary>
     function LoadedCount: Integer;
@@ -51,6 +53,7 @@ type
     ///   defective (an image it names is not there) as the renderer answers
     /// </summary>
     function Register(const AName: AnsiString): Integer;
+    /// <summary>The data of the shader of a handle, False for a handle that is not one</summary>
     function GetShader(AHandle: Integer; out AShader: TQ3ShaderData): Boolean;
     /// <summary>The shaders registered (each name once, whatever the case)</summary>
     function RegisteredCount: Integer;
@@ -86,27 +89,38 @@ type
     function FindShader(const AName: AnsiString; ALightmapIndex: Integer): Integer;
     /// <summary>R_GetShaderByHandle: an index that is not in the table is the default shader</summary>
     function GetEntry(AIndex: Integer): TQ3ShaderEntry;
+    /// <summary>shader.sortedIndex of the entry at this index of the table</summary>
     function SortedIndexOf(AIndex: Integer): Integer;
     /// <summary>tr.sortedShaders[ASortedIndex]: the entry that has this place in the list sorted by sort</summary>
     function GetSortedEntry(ASortedIndex: Integer): TQ3ShaderEntry;
     /// <summary>The table index of the shader that has this place in the sorted list</summary>
     function GetSortedShader(ASortedIndex: Integer): Integer;
+    /// <summary>The entries of the table</summary>
     function Count: Integer;
     /// <summary>tr.numLightmaps: R_FindShader turns a lightmap that is not there into LIGHTMAP_BY_VERTEX</summary>
     procedure SetLightmapCount(ACount: Integer);
+    /// <summary>tr.numLightmaps as SetLightmapCount gave it</summary>
     function GetLightmapCount: Integer;
   end;
 
   /// <summary>The surfaces of a world as the renderer keeps them: the lists, not the OpenGL objects</summary>
   IQ3RenderWorld = interface
     ['{5F08B2C4-73E1-4D96-A8C3-E1946B07D5F2}']
+    /// <summary>The BSP file the world was loaded from</summary>
     function GetBsp: IBspFile;
+    /// <summary>The nodes and leafs as the renderer walks them</summary>
     function GetTree: TBspRenderTree;
+    /// <summary>The cluster visibility of the world</summary>
     function GetVisibility: TBspVisibility;
+    /// <summary>The light grid (R_LoadLightGrid)</summary>
     function GetLightGrid: TBspLightGrid;
+    /// <summary>The bytes of every lightmap</summary>
     function GetLightmaps: TArray<TBytes>;
+    /// <summary>The planar surfaces</summary>
     function GetFaces: TArray<TBspFaceSurface>;
+    /// <summary>The triangle soup surfaces</summary>
     function GetTriangleSurfaces: TArray<TBspTriangleSurface>;
+    /// <summary>The flare surfaces</summary>
     function GetFlares: TArray<TBspFlareSurface>;
     /// <summary>The number of patch grids that are drawn</summary>
     function PatchCount: Integer;
@@ -114,7 +128,9 @@ type
     function SurfaceCount: Integer;
     /// <summary>Surfaces the loaders refused (a bad index, a face past the lumps): the C reads past or drops</summary>
     function RefusedCount: Integer;
+    /// <summary>The fogs of the BSP</summary>
     function FogCount: Integer;
+    /// <summary>The submodels of the BSP (0 is the world)</summary>
     function SubmodelCount: Integer;
     /// <summary>The shader names of the BSP (index = shader number of the surfaces)</summary>
     function ShaderNames: TArray<AnsiString>;
@@ -150,6 +166,7 @@ type
     ///   the world given to SetWorld
     /// </summary>
     function Register(const AName: AnsiString): Integer;
+    /// <summary>The world whose submodels the names "*N" mean (nil: none)</summary>
     procedure SetWorld(const AWorld: IQ3RenderWorld);
     /// <summary>The md3 of a handle (lod 0), nil for a brush model or a missing one</summary>
     function GetModel(AHandle: Integer): IMd3Model;
@@ -160,7 +177,9 @@ type
     ///   lower one that is there (the C leaves it NULL and crashes); a level past the last is the last
     /// </summary>
     function GetModelLod(AHandle, ALod: Integer): IMd3Model;
+    /// <summary>The models loaded</summary>
     function LoadedCount: Integer;
+    /// <summary>The names asked for that could not be loaded</summary>
     function MissingNames: TArray<string>;
     /// <summary>The number N of a brush model "*N" of the world, -1 for a mesh and for a handle that is no model</summary>
     function BrushIndex(AHandle: Integer): Integer;
@@ -174,14 +193,44 @@ type
   /// <summary>The tables of a renderer without OpenGL, built from one file system by TQ3RenderFactory</summary>
   IQ3RenderSystem = interface
     ['{3A9D41F6-0C57-4E82-B6A3-F18D2E70C4B9}']
+    /// <summary>The images of the system</summary>
     function GetImages: IQ3ImageCatalog;
+    /// <summary>The shaders of the system</summary>
     function GetShaders: IQ3ShaderRegistry;
+    /// <summary>The models of the system</summary>
     function GetModels: IQ3ModelRegistry;
+    /// <summary>The loader of worlds of the system</summary>
     function GetWorldLoader: IQ3WorldLoader;
+    /// <summary>The images of the system</summary>
     property Images: IQ3ImageCatalog read GetImages;
+    /// <summary>The shaders of the system</summary>
     property Shaders: IQ3ShaderRegistry read GetShaders;
+    /// <summary>The models of the system</summary>
     property Models: IQ3ModelRegistry read GetModels;
+    /// <summary>The loader of worlds of the system</summary>
     property WorldLoader: IQ3WorldLoader read GetWorldLoader;
+  end;
+
+  /// <summary>The frames of a renderer, as SCR_UpdateScreen opens and closes them around the drawing</summary>
+  IQ3RenderFrames = interface
+    ['{9E27B4D1-6C58-4A0F-B3E9-1D74A5F08C62}']
+    /// <summary>RE_BeginFrame</summary>
+    procedure BeginFrame;
+    /// <summary>RE_EndFrame: what was asked since BeginFrame is drawn; the label goes to the recorder</summary>
+    procedure EndFrame(const ALabel: string);
+    /// <summary>Forgets an open frame without drawing it (the drawing failed); no effect if none is open</summary>
+    procedure AbortFrame;
+    /// <summary>The numbers of the frames that were ended</summary>
+    function Totals: TQ3RenderTotals;
+  end;
+
+  /// <summary>
+  ///   A recorder of GL calls that only counts them: no line is kept, so the memory does not grow with the frames
+  /// </summary>
+  IQ3GlCallCounter = interface(IGlCallRecorder)
+    ['{4F8C1A63-D295-4E7B-8A40-B6E13C57F29D}']
+    /// <summary>The calls made inside the frames that were closed</summary>
+    function CallCount: Int64;
   end;
 
 implementation

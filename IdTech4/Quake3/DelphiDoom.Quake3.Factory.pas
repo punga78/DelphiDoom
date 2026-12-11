@@ -34,6 +34,7 @@ type
   strict private
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits); static;
+    class function MillisecondsOf(const AClock: IQ3Clock): TFunc<Integer>; static;
   end;
 
 implementation
@@ -52,7 +53,7 @@ uses
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
-  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
+  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask;
 
 resourcestring
@@ -65,6 +66,16 @@ const
 
 { TQuake3Factory }
 
+// a function of its own: the closure holds the clock and nothing else of the caller
+class function TQuake3Factory.MillisecondsOf(const AClock: IQ3Clock): TFunc<Integer>;
+begin
+  Result :=
+    function: Integer
+    begin
+      Result := AClock.Milliseconds;
+    end;
+end;
+
 class procedure TQuake3Factory.AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
   const ALimits: TQvmLimits);
 var
@@ -76,13 +87,17 @@ var
 begin
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
-  // the renderer without OpenGL (shaders, images, models and the world are loaded for real) over the recorder, which
-  // keeps giving the handles and counting the calls
+  // the renderer without OpenGL (shaders, images, models and the world are loaded for real; front end and backend
+  // run on every frame, the GL calls are only counted) over the recorder, which keeps giving the handles and
+  // counting the calls of cgame
   AServer.Parts.CgameRenderer := TQ3RecordingRenderer.Create;
   LRecorder := AServer.Parts.CgameRenderer;
   LLog := TLogFactory.CreateLog([TQ3ConsoleLogSink.Create(APrint)], nil);
   AServer.Parts.RenderSystem := TQ3RenderFactory.CreateSystem(LFiles, LLog);
-  AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateHostRenderer(LRecorder, AServer.Parts.RenderSystem, LLog);
+  AServer.Parts.CgameGlCalls := TQ3RenderFactory.CreateGlCallCounter;
+  AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRenderingHostRenderer(LRecorder,
+    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock));
+  AServer.Parts.CgameFrames := AServer.Parts.CgameRendererIntf as IQ3RenderFrames;
   LSettings := Default(TQ3ClientGameSettings);
   LSettings.State := AServer.Parts.Dummy.State;
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
@@ -112,7 +127,8 @@ begin
       Result := TQvmFactory.CreateMachine('cgame', LData, AHost, LLimits);
     end;
   AServer.Parts.ClientGame := TQ3ClientGame.Create(LSettings);
-  AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame);
+  AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
+    AServer.Parts.CgameFrames);
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;

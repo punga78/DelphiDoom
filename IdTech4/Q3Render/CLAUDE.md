@@ -1,6 +1,6 @@
 ﻿# IdTech4\Q3Render — note per Claude
 
-Issue #254 (Quake III: dalle librerie a un eseguibile), fase 5, **R0: il renderer senza OpenGL** (ondata 12a, 2026-11-18). Descrizione, mappa C -> Pascal, differenze volute e difetti conservati: [README.md](README.md); censimento del renderer e fasi R0/R1/R2: `docs\Q3RENDER_CENSIMENTO.md`; numeri sui `.qvm` di OpenArena: `docs\QUAKE3_CENSIMENTO.md` par. 9. L'unico chiamante e' `Quake3Server -cgame` (`IdTech4\Quake3`: l'adattatore R0 sopra il registratore); il renderer registratore di `IdTech4\Q3Host` non e' toccato.
+Issue #254 (Quake III: dalle librerie a un eseguibile), fase 5, **R0: il renderer senza OpenGL** (ondata 12a, 2026-11-18). Descrizione, mappa C -> Pascal, differenze volute e difetti conservati: [README.md](README.md); censimento del renderer e fasi R0/R1/R2: `docs\Q3RENDER_CENSIMENTO.md`; numeri sui `.qvm` di OpenArena: `docs\QUAKE3_CENSIMENTO.md` par. 9. L'unico chiamante e' `Quake3Server -cgame` (`IdTech4\Quake3`: l'adattatore R1 sopra il registratore, i frame con `IQ3RenderFrames`, le chiamate GL contate da `Frame.GlCallCounter` = `IQ3GlCallCounter`); il renderer registratore di `IdTech4\Q3Host` non e' toccato. Perche' su OpenArena tante shader sono difettose (immagini che non esistono, non un limite del port): `docs\QUAKE3_CENSIMENTO.md` par. 14.
 
 ## Unit (una classe per unit, `DelphiDoom.Q3Render.*`)
 

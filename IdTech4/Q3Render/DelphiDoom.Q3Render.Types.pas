@@ -10,6 +10,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Types;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -38,6 +39,15 @@ type
     Width: Integer;
     Height: Integer;
     Pixels: TBytes;
+  end;
+
+  /// <summary>What the frames of a renderer drew, added up from its start (an aborted frame is not counted)</summary>
+  TQ3RenderTotals = record
+    Frames: Integer;
+    /// <summary>The drawSurfs the backend received</summary>
+    DrawSurfs: Integer;
+    /// <summary>The batches the backend drew (RB_EndSurface with something in it)</summary>
+    Batches: Integer;
   end;
 
   /// <summary>Raised for what the C reports with ri.Error(ERR_DROP) and for data that the C would read past</summary>

@@ -12,6 +12,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Host.Adapter;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -33,7 +34,7 @@ type
   ///   the scene and the 2D calls also go to a TQ3Renderer (front end and backend over a recorder of GL calls), with
   ///   the frames opened by BeginFrame and closed by EndFrame; the answers to the module do not change
   /// </summary>
-  TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer)
+  TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames)
   strict private
     FInner: IQ3HostRenderer;
     FShaders: IQ3ShaderRegistry;
@@ -47,32 +48,53 @@ type
     FRenderer: TQ3Renderer;
     procedure Warn(const AText: string);
   public
+    /// <summary>The adapter over AInner; the tables are filled by the registrations of the module</summary>
     constructor Create(const AInner: IQ3HostRenderer; const AShaders: IQ3ShaderRegistry;
       const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ALog: ILog = nil);
     destructor Destroy; override;
+    /// <inheritdoc/>
     procedure LoadWorld(const AName: AnsiString);
+    /// <inheritdoc/>
     function RegisterModel(const AName: AnsiString): Integer;
+    /// <inheritdoc/>
     function RegisterSkin(const AName: AnsiString): Integer;
+    /// <inheritdoc/>
     function RegisterShader(const AName: AnsiString): Integer;
+    /// <inheritdoc/>
     function RegisterShaderNoMip(const AName: AnsiString): Integer;
+    /// <inheritdoc/>
     procedure RegisterFont(const AMemory: IQvmMemory; const AName: AnsiString; APointSize, AFontAddress: Integer);
+    /// <inheritdoc/>
     procedure ClearScene;
+    /// <inheritdoc/>
     procedure AddRefEntityToScene(const AMemory: IQvmMemory; AAddress: Integer);
+    /// <inheritdoc/>
     procedure AddPolyToScene(const AMemory: IQvmMemory; AShader, ANumVerts, AVertsAddress, ANumPolys: Integer);
+    /// <inheritdoc/>
     procedure AddLightToScene(const AOrigin: TQ3HostVec3; AIntensity, ARed, AGreen, ABlue: Single;
       AAdditive: Boolean);
+    /// <inheritdoc/>
     procedure RenderScene(const AMemory: IQvmMemory; AAddress: Integer);
+    /// <inheritdoc/>
     procedure SetColor(const AMemory: IQvmMemory; AAddress: Integer);
+    /// <inheritdoc/>
     procedure DrawStretchPic(AX, AY, AWidth, AHeight, AS1, AT1, AS2, AT2: Single; AShader: Integer);
+    /// <inheritdoc/>
     procedure ModelBounds(const AMemory: IQvmMemory; AModel, AMinsAddress, AMaxsAddress: Integer);
+    /// <inheritdoc/>
     function LerpTag(const AMemory: IQvmMemory; ATagAddress, AModel, AStartFrame, AEndFrame: Integer;
       AFraction: Single; const ATagName: AnsiString): Integer;
+    /// <inheritdoc/>
     function InPVS(const APoint1, APoint2: TQ3HostVec3): Integer;
+    /// <inheritdoc/>
     function LightForPoint(const AMemory: IQvmMemory; const APoint: TQ3HostVec3;
       AAmbientAddress, ADirectedAddress, ALightDirAddress: Integer): Integer;
+    /// <inheritdoc/>
     procedure RemapShader(const AOldShader, ANewShader, ATimeOffset: AnsiString);
+    /// <inheritdoc/>
     function MarkFragments(const AMemory: IQvmMemory; ANumPoints, APointsAddress, AProjectionAddress,
       AMaxPoints, APointBufferAddress, AMaxFragments, AFragmentBufferAddress: Integer): Integer;
+    /// <inheritdoc/>
     function GlConfig: TBytes;
     /// <summary>The world of the last LoadWorld that found its file (nil before)</summary>
     property World: IQ3RenderWorld read FWorld;
@@ -89,6 +111,11 @@ type
     procedure BeginFrame;
     /// <summary>... and ends it (RE_EndFrame): the commands run and the frame of the recorder closes with the label</summary>
     procedure EndFrame(const ALabel: string);
+    /// <inheritdoc/>
+    procedure AbortFrame;
+    /// <summary>Zeros without a renderer (R0)</summary>
+    function Totals: TQ3RenderTotals;
+    /// <summary>The renderer of R1 (nil with R0)</summary>
     property Renderer: TQ3Renderer read FRenderer;
   end;
 
@@ -164,6 +191,19 @@ procedure TQ3HostRendererAdapter.EndFrame(const ALabel: string);
 begin
   if Assigned(FRenderer) then
     FRenderer.EndFrame(ALabel);
+end;
+
+procedure TQ3HostRendererAdapter.AbortFrame;
+begin
+  if Assigned(FRenderer) then
+    FRenderer.AbortFrame;
+end;
+
+function TQ3HostRendererAdapter.Totals: TQ3RenderTotals;
+begin
+  Result := Default(TQ3RenderTotals);
+  if Assigned(FRenderer) then
+    Result := FRenderer.Totals;
 end;
 
 procedure TQ3HostRendererAdapter.LoadWorld(const AName: AnsiString);

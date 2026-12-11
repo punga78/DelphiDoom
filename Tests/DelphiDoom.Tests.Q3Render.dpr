@@ -35,6 +35,7 @@ uses
   DelphiDoom.Q3Render.Backend.Sky in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Sky.pas',
   DelphiDoom.Q3Render.Backend.Executor in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Executor.pas',
   DelphiDoom.Q3Render.Scene.Reader in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.Reader.pas',
+  DelphiDoom.Q3Render.Frame.GlCallCounter in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.GlCallCounter.pas',
   DelphiDoom.Q3Render.Frame.Renderer in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.Renderer.pas',
   DelphiDoom.Q3Render.Files.GameFs in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Files.GameFs.pas',
   DelphiDoom.Q3Render.Image.TgaReader in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Image.TgaReader.pas',
@@ -59,6 +60,7 @@ uses
   DelphiDoom.Tests.Q3Render.Backend in 'Source\DelphiDoom.Tests.Q3Render.Backend.pas',
   DelphiDoom.Tests.Q3Render.Entities in 'Source\DelphiDoom.Tests.Q3Render.Entities.pas',
   DelphiDoom.Tests.Q3Render.Surfaces in 'Source\DelphiDoom.Tests.Q3Render.Surfaces.pas',
+  DelphiDoom.Tests.Q3Render.GlCallCounter in 'Source\DelphiDoom.Tests.Q3Render.GlCallCounter.pas',
   DelphiDoom.Tests.Q3Render.Reach in 'Source\DelphiDoom.Tests.Q3Render.Reach.pas';
 
 var
