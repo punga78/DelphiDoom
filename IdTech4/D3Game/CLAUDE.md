@@ -123,6 +123,27 @@ Licenza: `Worldspawn` deriva da `WorldSpawn.cpp` (GPL v3 o successiva con gli Ad
 - **Non portati**: scrittura del `.cm`, riuso della mappa e della collisione quando il nome e' lo stesso (si rilegge sempre), `RemovePrimitiveData`, `SpawnPlayer` (lo chiama la sessione), PVS, AAS, animazioni (il thread `frameCommands` esiste ma nessuno lo usa), `LocalMapRestart`, salvataggi, le stampe "Game Map Init/Shutdown".
 - **Test** (in `Tests\DelphiDoom.Tests.D3Host`, che collega gia' `D3Game`): `Tests.D3Game.MapRunner` (8) e `Tests.D3Game.MapCollision` (4) su `TD3MapRig`, dati sintetici (il `.cm` e' `Tests\Data\Collision\Doom3\room.cm` col CRC riscritto). Nessuna parita' col C++.
 
+### Ondata 17: gli adattatori di produzione che mancavano al composition root
+
+| C++ | Pascal |
+|---|---|
+| `declManager->FindMaterial` nella collisione (contenuti, due facce, `_tracemodel`) | `TD3MaterialCatalog` (`MaterialCatalog`; `ICollisionMaterialCatalog` sopra `IDeclFinder`) |
+| `g_skill`, `g_cinematic`, `g_gravity`, `pm_stamina`, `developer`, `g_debugScript`, `g_disasm` | `TD3GameCVars` (`CVars`; `ID3GameSettings`, `ID3WorldCVars`, `ID3ScriptCVars`, `ID3SkillCVar` sopra `ICVarSystem` del profilo id Tech 4) |
+| `idGameLocal::SetSkill` | `TD3SkillMapSteps` (`MapSteps.Skill`; decora il `ID3MapSteps` del ponte) |
+| cio' che gli script chiedono a `gameLocal` (tempo, `msec`, `random`, `DPrintf`, percorsi) | `TD3ScriptHost` (`ScriptHost`; `IDoomScriptHost` e `ID3ScriptClock`) |
+| `gameLocal.FindEntity`, `SpawnEntityDef`, `spawnArgs.Copy` degli eventi di `sys` | `TD3ScriptWorld` (`ScriptWorld`; `IDoomScriptWorld`) |
+| `game->SpawnPlayer` di `ExecuteMapChange` | `TD3PlayerMapLoader` (`PlayerMapLoader`; decora un `ID3MapLoader`) |
+
+Licenza: le unit derivano da `SysCvar.cpp`, `Common.cpp`, `CollisionModel_load.cpp`, `Game_local.cpp`, `Script_Thread.cpp` e `Session.cpp` (GPL v3 o successiva con gli Additional Terms); le due interfacce dei cvar (`ScriptCVars.Intf`, `SkillCVar.Intf`) e i test sono GPL v2 o successiva.
+
+- **Tempo**: `TD3ScriptHost.GetTime` e' l'ultimo valore di `SetTime`, non `TD3GameLocal.Time` (il runner mette il tempo del fotogramma prima che le entita' pensino).
+- **Un solo generatore**: `sys.random` estrae da `gameLocal.random` (`TD3GameLocal.RandomFloat`, aggiunto), lo stesso dei trigger.
+- **Collegamento tardivo**: la macchina nasce prima del gioco; `ScriptHost.Attach` e `ScriptWorld.Attach` danno il gioco (non posseduto; `nil` per staccare).
+- **Ordine per chi compone**: registrare la cartella dei materiali, poi `TD3MaterialCatalog`, poi il manager della collisione (chiede `_tracemodel` nel costruttore); liberare il manager prima del catalogo, il gioco (con `TD3SkillMapSteps`, che tiene il ponte non contato) prima del ponte, e `TD3GameCVars` prima di `TIdTech4Console.Shutdown` (tiene i puntatori alle variabili).
+- **Il materiale e' una copia** letta alla prima richiesta: un reload delle dichiarazioni non si vede.
+- **Non portati**: i segnali (`onSignal` da' un avviso), i 10 fotogrammi di assestamento dopo `SpawnPlayer`, `r_skipSpecular`.
+- **Test**: `Tests.D3Game` (`CVars` 5, `MaterialCatalog` 5, `ScriptHost` 7, `ScriptWorld` 4), `Tests.D3Host` (`D3Game.PlayerMapLoader` 2); dati sintetici, nessuna parita' col C++. `TD3MapRig.AddMap` puo' aggiungere un `info_player_start`.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
@@ -150,4 +171,4 @@ Test: `Tests\DelphiDoom.Tests.D3Game` (13: 7 di parita' e 6 sulle regole del por
 
 ## Cosa resta (vedi il censimento)
 
-Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds`/`SysCvar`, il composition root e il programma `Doom3 -headless` sopra `TD3MapRunner` (con l'host della macchina degli script che risponde il tempo di `ID3ScriptClock`, il catalogo dei materiali sopra le dichiarazioni e `SpawnPlayer`).
+Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`, il composition root e il programma `Doom3 -headless` sopra `TD3MapRunner` e gli adattatori dell'ondata 17.

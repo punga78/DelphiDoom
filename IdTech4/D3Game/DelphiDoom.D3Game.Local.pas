@@ -213,6 +213,8 @@ type
     function GetEvents: TD3EntityEvents;
     /// <summary>The map's entities are being spawned</summary>
     function IsStartup: Boolean;
+    /// <summary>gameLocal.random.RandomFloat (<c>sys.random</c> draws from the generator of the entities)</summary>
+    function RandomFloat: Single;
     /// <summary>gameLocal.random.CRandomFloat</summary>
     function CRandomFloat: Single;
     /// <summary>gameLocal.entities[ number ]</summary>
@@ -477,6 +479,11 @@ end;
 function TD3GameLocal.IsStartup: Boolean;
 begin
   Result := FStartup;
+end;
+
+function TD3GameLocal.RandomFloat: Single;
+begin
+  Result := FRandom.RandomFloat;
 end;
 
 function TD3GameLocal.CRandomFloat: Single;

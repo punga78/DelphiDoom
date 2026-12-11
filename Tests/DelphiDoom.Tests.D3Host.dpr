@@ -60,7 +60,9 @@ uses
   DelphiDoom.Tests.D3Game.FakeScriptClock in 'Source\DelphiDoom.Tests.D3Game.FakeScriptClock.pas',
   DelphiDoom.Tests.D3Game.MapRig in 'Source\DelphiDoom.Tests.D3Game.MapRig.pas',
   DelphiDoom.Tests.D3Game.MapRunner in 'Source\DelphiDoom.Tests.D3Game.MapRunner.pas',
-  DelphiDoom.Tests.D3Game.MapCollision in 'Source\DelphiDoom.Tests.D3Game.MapCollision.pas';
+  DelphiDoom.Tests.D3Game.MapCollision in 'Source\DelphiDoom.Tests.D3Game.MapCollision.pas',
+  DelphiDoom.D3Game.PlayerMapLoader in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerMapLoader.pas',
+  DelphiDoom.Tests.D3Game.PlayerMapLoader in 'Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas';
 
 var
   Runner: ITestRunner;

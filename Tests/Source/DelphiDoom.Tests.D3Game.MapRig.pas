@@ -45,7 +45,7 @@ type
     constructor Create;
     destructor Destroy; override;
     /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
-    procedure AddMap(const AName, AScript: AnsiString);
+    procedure AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean = False);
     /// <summary>A script whose main prints, opens the door, waits for it and prints again</summary>
     class function DoorScript(const ATag: AnsiString): AnsiString; static;
     /// <summary>Runs frames</summary>
@@ -70,13 +70,20 @@ uses
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.Settings,
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
-  DelphiDoom.Tests.D3Game.FakeScriptClock;
+  DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
   SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
-    'entityDef func_door { "spawnclass" "idDoor" }'#10;
+    'entityDef func_door { "spawnclass" "idDoor" }'#10 +
+    'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
+    'entityDef info_player_start { "spawnclass" "idPlainStart" }'#10;
+  SPlayerStart = '// entity 2'#10 +
+    '{'#10 +
+    '"classname" "info_player_start"'#10 +
+    '"origin" "100 0 20"'#10 +
+    '}'#10;
   SMap = 'Version 2'#10 +
     '// entity 0'#10 +
     '{'#10 +
@@ -111,6 +118,7 @@ var
   LSourceRef: IInterface;
   LPrinter: ID3GamePrinter;
   LServices: TD3GameServices;
+  LGame: TD3GameLocal;
 begin
   inherited Create;
   FScripts := TDoomScriptTestRig.Create;
@@ -151,6 +159,13 @@ begin
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
+  // idEntity is abstract: a concrete class for the point where the player starts
+  LGame := FGame;
+  FClasses.Declare('idPlainStart', 'idEntity',
+    function: TD3Class
+    begin
+      Result := TD3Entity.Create(LGame, LGame);
+    end, TD3Entity.SpawnClass);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
   FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);
@@ -182,9 +197,14 @@ begin
   inherited Destroy;
 end;
 
-procedure TD3MapRig.AddMap(const AName, AScript: AnsiString);
+procedure TD3MapRig.AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean);
+var
+  LMap: AnsiString;
 begin
-  FScripts.Files.SetFile('maps/' + AName + '.map', SMap);
+  LMap := SMap;
+  if AWithPlayerStart then
+    LMap := LMap + SPlayerStart;
+  FScripts.Files.SetFile('maps/' + AName + '.map', LMap);
   FScripts.Files.SetFile('maps/' + AName + '.script', AScript);
 end;
 
