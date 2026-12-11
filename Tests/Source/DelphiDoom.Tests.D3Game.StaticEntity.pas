@@ -52,6 +52,8 @@ type
     procedure DovrebbePensareSubitoConRunGui;
     [Test]
     procedure DovrebbeEssereUnOggettoVeroPerGliScript;
+    [Test]
+    procedure DovrebbeLeggereIParametriDiShaderDalleChiavi;
   end;
 
 implementation
@@ -237,6 +239,19 @@ begin
   FRig.Frames(2);
   Assert.IsTrue(FRig.Scripts.Printed.Contains('static hidden'), FRig.Scripts.Printed);
   Assert.AreEqual(0, ContentsOf('func_static_1'));
+end;
+
+procedure TTestD3GameStaticEntity.DovrebbeLeggereIParametriDiShaderDalleChiavi;
+var
+  LEntity: TD3StaticEntity;
+begin
+  Load(StaticText('lamp1', '"shaderParm3" "0.5"'#10'"shaderParm7" "1"'#10'"shaderParm11" "2"'#10), SNoScript);
+  LEntity := Find('lamp1');
+  Assert.AreEqual(Double(0.5), Double(LEntity.GetColor.W), COLOR_TOLERANCE);
+  Assert.AreEqual(Double(2), Double(LEntity.GetShaderParm(11)), COLOR_TOLERANCE);
+
+  Activate(LEntity);
+  Assert.AreEqual(Double(0), Double(LEntity.GetShaderParm(D3_SHADERPARM_MODE)), COLOR_TOLERANCE);
 end;
 
 initialization

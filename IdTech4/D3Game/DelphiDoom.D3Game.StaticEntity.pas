@@ -104,7 +104,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Scanner.IdDict, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types,
+  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types;
 
 const
@@ -167,8 +167,7 @@ begin
       LDefault := '1'
     else
       LDefault := '0';
-    FShaderParms[LIndex] := SpawnArgs.GetFloat(AnsiString('shaderParm') + AnsiChar(Ord('0') + LIndex div 10)
-      + AnsiChar(Ord('0') + LIndex mod 10), LDefault);
+    FShaderParms[LIndex] := SpawnArgs.GetFloat(AnsiString('shaderParm' + IntToStr(LIndex)), LDefault);
   end;
 end;
 

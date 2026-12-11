@@ -185,7 +185,8 @@ Licenza: `StaticEntity` deriva da `Misc.cpp` ed `Entity.cpp` (GPL v3 o successiv
 - Il colore e gli altri parametri di shader stanno nella classe (nessun renderer li legge ancora); gli eventi di `idEntity` sul colore (`setColor`, `setShaderParm`...) restano senza gestore.
 - **Non portati**: `Save`/`Restore`, snapshot, `ShowEditingDialog`, la gui di `Think`, `idFuncEmitter` e le altre sottoclassi di `idStaticEntity`.
 - Che nei `.def` veri `func_static` abbia `spawnclass idStaticEntity` non e' verificabile senza dati. `Fade` non ha ancora chiamanti (`idTarget_*`).
-- **Test**: `Tests.D3Game.StaticEntity` (10, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
+- Un `func_static` con modello a mesh (`.lwo`/`.ase`) resta senza clip model (limite dell'ondata 20): su di lui `solid` non ha effetto, solo quelli fatti di brush diventano solidi.
+- **Test**: `Tests.D3Game.StaticEntity` (11, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
 
 ## Decisioni
 
