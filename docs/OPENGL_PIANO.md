@@ -292,3 +292,24 @@ Lettura per la #252: i gruppi "Dati del livello" e "Video e schermo" sono quelli
 **Quinto passo della #252 (2026-12-11)**: punto 1 del piano qui sopra. `TLevelLoader` non ha piu' `{$IFDEF OPENGL}`: cio' che il renderer fa al caricamento di un livello e' il contratto a freddo `ILevelRendererSteps` (`Base\DelphiDoom.Engine.Level.RendererSteps.Intf`: `ReleaseLevel`, `FindOwnNodes`, `LoadVertexes`, `LoadOwnNodes`, `ReportStandardNodes`, `PrecalcGeometry`, `PrepareCaches`, `PreprocessLevel`; una chiamata per livello, nessuna per elemento), con `TEngineLevelRendererSteps` (`Base\`, software) e `TEngineGlLevelRendererSteps` (`IdTech1\OpenGl\Legacy\DelphiDoom.Engine.GlLevel.RendererSteps`, nei soli `GL*32.dpr`), scelte da `ComposeLevel`. L'ordine delle chiamate e dei messaggi di `-devparm` e' quello di prima; `glnodesver` si rilegge in `LoadOwnNodes` perche' lo scrive anche il GWA costruito dopo `FindOwnNodes`. `glmapnum` resta il globale di `gl_setup` (ora scritto e letto solo dalla classe GL): spostarlo in un campo vorrebbe dire portare a norma tutta `gl_setup`. Il contratto ha una unit sua e `Level.Intf` non e' toccata. Stessa ricerca: prima **491 in 38 unit**, dopo **482 in 37** (11 tolte, 2 aggiunte in `Composition`). Solo compilato (14 progetti a Win32 e a Win64): golden del software, `Impronte.ps1` e flusso GL da eseguire; le mappe con nodi GL V3..V5 nel WAD non sono mai state esercitate dall'harness.
 
 **Passo successivo proposto**: punto 2 del piano (record di `r_defs`), con la misura `-timedemo` a coppie del software.
+
+**Sesto passo della #252 (2026-12-11)**: punto 2, primo record: **`line_t`**. `rendervalidcount` (solo software, gia' in coda) ora c'e' in tutte e due le build: `line_t` e' identico tra software e OpenGL. Righe `{$IFDEF OPENGL}`/`{$IFNDEF OPENGL}` in `Base\`: prima **482 in 37 unit**, dopo **481 in 37**. `r_defs.pas` portata a norma (intestazione, `{$I}`, direttive a colonna 0, `stile-ok` sui nomi storici).
+
+| `SizeOf(line_t)` (dall'RTTI degli exe) | Doom, Strife, Radix, SpeedHaste | Heretic | Hexen |
+|---|---|---|---|
+| software Win32 / Win64 (invariato) | 143 / 163 | 143 / 163 | 121 / 141 |
+| OpenGL Win32 prima -> dopo | 139 -> 143 | 139 -> 143 | 117 -> 121 |
+| OpenGL Win64 prima -> dopo | 159 -> 163 | 159 -> 163 | 137 -> 141 |
+
+Crescita nei giochi software: **0 byte**; offset invariati. In OpenGL **+4 byte per linea** (Radix32 e SpeedHaste32 sono software). Salvataggi e `-statehash` non cambiano: le linee si scrivono per campo e per indice, e il campo non e' tra quelli scritti.
+
+Prova del codice generato (build `clean` di base e nuova, 14 progetti, Win32 e Win64, `Prova-Costo.ps1` piu' una classificazione delle differenze):
+
+- **software e `ddc_*`**: a Win64 identici byte per byte (Radix32 e SpeedHaste32 compresi); a Win32 da 8 a 23 routine con le stesse istruzioni in ordine diverso (`lea`/`mov` indipendenti), tranne Radix32, dove una routine cresce di 4 byte e un'altra cala di 4 (`TAcsBehavior.Load`, `TList<TActionEntry>.Extract`) e il codice in mezzo si sposta. E' **rumore del compilatore**: due build degli stessi sorgenti di Radix32 danno lo stesso tipo di differenze (2 routine di dimensione diversa, 2477 per byte).
+- **OpenGL**: cambia la costante di `SizeOf(line_t)` in 55 routine (GLDoom32), 46 (GLHeretic32), 32/41 (GLHexen32 Win32/Win64: a Win32 117 puo' essere calcolato con `lea` e sfuggire alla ricerca) e 52 (GLStrife32): sono quelle che indicizzano `lines[]` o ricavano l'indice da un puntatore (`P_BlockLinesIterator`, `P_TryMove`, `PTR_*Traverse`, `p_saveg`/`sv_save`, `AM_drawWalls`, lettori del livello, script). Le altre differenze GL vengono dallo spostamento del codice (l'RTTI di `line_t` cresce di 28 byte); non sono state controllate una per una.
+
+**Perche' non `seg_t` e `sector_t`**: i campi di una sola build stanno in mezzo al record. Per non muovere gli offset del software i campi GL vanno in coda, e il software cresce: `seg_t` +8 byte (`length`, `iSegID`), record letto per ogni muro; `sector_t` +38 byte in Doom e Strife (+2 in Heretic e Hexen). Servono le misure `-timedemo` a coppie. Lo stesso vale per `drawseg_t`, `vissprite_t`, `texture_t` e `flat_t`, dove inoltre il software ha campi che il renderer OpenGL non usa.
+
+Solo compilato: golden, flusso GL, `Impronte.ps1` e test da eseguire.
+
+**Passo successivo proposto**: `seg_t` (`length` e `iSegID` in coda), dopo una misura `-timedemo` a coppie del software su una macchina affidabile; se supera il 5% i due campi vanno in un array parallelo del renderer OpenGL.
