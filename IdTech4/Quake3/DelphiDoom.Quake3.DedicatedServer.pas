@@ -17,7 +17,7 @@ uses
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.ServerCommands, DelphiDoom.Quake3.DedicatedLoop,
   DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
-  DelphiDoom.Q3Render.Intf;
+  DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf;
 
 type
   /// <summary>
@@ -50,6 +50,8 @@ type
     CgameFrames: IQ3RenderFrames;
     CgameGlCalls: IQ3GlCallCounter;
     RenderSystem: IQ3RenderSystem;
+    /// <summary>With -glwindow: the window and the context cgame is drawn in</summary>
+    Screen: IQ3Screen;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
@@ -106,6 +108,8 @@ begin
   Parts.CgameFrames := nil;
   Parts.CgameRendererIntf := nil;
   Parts.CgameGlCalls := nil;
+  // the window closes after the renderer that draws in its context
+  Parts.Screen := nil;
   // the tables of the renderer read the files: they go before the file system
   Parts.RenderSystem := nil;
   Parts.Dummy.Free;

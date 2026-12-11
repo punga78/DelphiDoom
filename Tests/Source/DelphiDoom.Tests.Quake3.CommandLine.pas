@@ -46,6 +46,8 @@ type
     procedure CgameDovrebbeEssereUnOpzioneSpentaPerDefault;
     [Test]
     procedure CgameSenzaClientDovrebbeEssereRifiutato;
+    [Test]
+    procedure LaFinestraDovrebbeEssereSpentaPerDefaultEChiedereCgame;
   end;
 
 
@@ -189,6 +191,19 @@ var
   LError: string;
 begin
   Assert.IsFalse(TQ3CommandLine.Parse(['-noclient', '-cgame'], LOptions, LError));
+  Assert.IsTrue(LError.Contains('-cgame'), LError);
+end;
+
+procedure TTestQ3CommandLine.LaFinestraDovrebbeEssereSpentaPerDefaultEChiedereCgame;
+var
+  LOptions: TQ3ProgramOptions;
+  LError: string;
+begin
+  Assert.IsTrue(TQ3CommandLine.Parse(['-cgame'], LOptions, LError), LError);
+  Assert.IsFalse(LOptions.GlWindow);
+  Assert.IsTrue(TQ3CommandLine.Parse(['-cgame', '-glwindow'], LOptions, LError), LError);
+  Assert.IsTrue(LOptions.GlWindow);
+  Assert.IsFalse(TQ3CommandLine.Parse(['-glwindow'], LOptions, LError));
   Assert.IsTrue(LError.Contains('-cgame'), LError);
 end;
 

@@ -6,11 +6,12 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Quake3.Application;
+{$I DelphiDoom.Quake3.inc}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Quake3.Clock.Intf;
+  System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Screen.Intf;
 
 type
   /// <summary>
@@ -19,9 +20,12 @@ type
   /// </summary>
   TQ3Application = class sealed
   public
-    /// <summary>Exit codes in DelphiDoom.Quake3.Types (Q3_EXIT_*)</summary>
+    /// <summary>
+    ///   Exit codes in DelphiDoom.Quake3.Types (Q3_EXIT_*). AScreenOpener serves "-glwindow": without it the
+    ///   option fails
+    /// </summary>
     class function Run(const AArguments: array of string; const AClock: IQ3Clock;
-      const AWriter: TProc<string>): Integer; static;
+      const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil): Integer; static;
   end;
 
 implementation
@@ -32,7 +36,7 @@ uses
 { TQ3Application }
 
 class function TQ3Application.Run(const AArguments: array of string; const AClock: IQ3Clock;
-  const AWriter: TProc<string>): Integer;
+  const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener): Integer;
 var
   LOptions: TQ3ProgramOptions;
   LError, LLine: string;
@@ -52,7 +56,7 @@ begin
     Exit(Q3_EXIT_OK);
   end;
   try
-    LServer := TQuake3Factory.CreateDedicatedServer(LOptions, AClock, AWriter);
+    LServer := TQuake3Factory.CreateDedicatedServer(LOptions, AClock, AWriter, AScreenOpener);
   except
     on E: Exception do
     begin
