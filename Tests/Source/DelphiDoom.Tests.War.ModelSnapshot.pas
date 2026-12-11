@@ -13,14 +13,14 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Model.Types,
-  DelphiDoom.War.Model.Snapshot, DelphiDoom.War.Path.FlowFields,
+  DelphiDoom.War.Model.Snapshot, DelphiDoom.War.Path.FlowFields, DelphiDoom.War.Map.Fog,
   DelphiDoom.Tests.War.ModelRig;
 
 type
   /// <summary>
   ///   A battle of the model (melee, arrows, a march, a selection) is stopped in the middle, its state is taken and put
   ///   into another world with another generator: the two must go on in the same way, tic after tic. The same with the
-  ///   flow fields and the avoidance, on a map with walls
+  ///   flow fields and the avoidance, on a map with walls, and with the fog of war
   /// </summary>
   [TestFixture]
   [Category('war')]
@@ -36,6 +36,16 @@ type
     // the two that never fight: they are alive whenever the moment is taken
     FWalker: Integer;
     FFarm: Integer;
+    FPlayedFog: TWarFogOfWar;
+    FRestoredFog: TWarFogOfWar;
+    // in the fog: who looks, and the two of the others that he loses or finds on his way
+    FScout: Integer;
+    FEnemy: Integer;
+    FEnemyFarm: Integer;
+    procedure PlayABattleInTheFog;
+    procedure SendTheScout;
+    procedure DisturbTheRestoredFog;
+    procedure AssertSameFog(ATic: Integer);
     function NewSnapshot(const ARig: TModelRig; const ARandom: IWarRandom): TWarModelSnapshot;
     function SomeAnimation: TWarAnimation;
     procedure Attack(AAttacker, ATarget: Integer);
@@ -80,13 +90,23 @@ type
     [Test]
     procedure DovrebbeRifiutareUnoStatoConAltreParti;
     [Test]
+    procedure DovrebbeRipristinareLaNebbiaComeEra;
+    [Test]
+    procedure DovrebbeAndareAvantiNellaNebbiaComeIlGiocoDaCuiIlMomentoFuPreso;
+    [Test]
+    procedure DovrebbeRifiutareUnoStatoDiUnMondoConONonConLaNebbia;
+    [Test]
+    procedure DovrebbeRifiutareUnAggiornamentoDellaNebbiaSenzaNebbiaNelContesto;
+    [Test]
+    procedure DovrebbeRifiutareUnaNebbiaDanneggiataSenzaCambiarla;
+    [Test]
     procedure DovrebbeRifiutareDipendenzeNil;
   end;
 
 implementation
 
 uses
-  DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Sound.SeededRandom, DelphiDoom.War.Map.PathGrid,
+  DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Sound.SeededRandom, DelphiDoom.War.Map.PathGrid,
   DelphiDoom.War.Map.Grid, DelphiDoom.War.Model.FlowSteering, DelphiDoom.War.Path.FlowField,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Math,
   DelphiDoom.War.Model.Factory, DelphiDoom.Tests.War.ModelDump;
@@ -94,6 +114,8 @@ uses
 const
   TICS_BEFORE = 150;
   TICS_AFTER = 600;
+  // long enough for the scout to walk the eight tiles of his way
+  TICS_IN_THE_FOG = 1800;
 
 { TTestWarModelSnapshot }
 
@@ -114,6 +136,9 @@ begin
   FreeAndNil(FRestoredSnapshot);
   FreeAndNil(FPlayed);
   FreeAndNil(FRestored);
+  // after the worlds, whose updaters write them
+  FreeAndNil(FPlayedFog);
+  FreeAndNil(FRestoredFog);
   FPlayedRandom := nil;
   FRestoredRandom := nil;
 end;
@@ -398,6 +423,149 @@ begin
     begin
       FPlayedSnapshot.Restore(LData);
     end, EWarException);
+end;
+
+// the battle with a fog on both worlds, a scout with an enemy at his back (selected) and, far ahead, a farm of the
+// others that nobody has seen
+procedure TTestWarModelSnapshot.PlayABattleInTheFog;
+begin
+  FPlayedFog := TWarFogOfWar.Create;
+  FRestoredFog := TWarFogOfWar.Create;
+  TWarModelFactory.AttachFog(FPlayed.World, FPlayedFog);
+  TWarModelFactory.AttachFog(FRestored.World, FRestoredFog);
+  PlayABattle;
+  FScout := FPlayed.AddDude(WAR_UNIT_PEASANT, 40, 10, 0);
+  FEnemy := FPlayed.AddDude(WAR_UNIT_PEON, 38, 10, 1);
+  FEnemyFarm := FPlayed.AddBuilding(WAR_UNIT_FARM_ORCS, 50, 10, 1);
+  FPlayed.World.Context.Selection.Add(FPlayed.Entity(FEnemy)^.Id);
+  Play(FPlayed, 1);
+end;
+
+// the same order to both worlds
+procedure TTestWarModelSnapshot.SendTheScout;
+var
+  LRig: TModelRig;
+begin
+  for LRig in [FPlayed, FRestored] do
+    LRig.Move(FScout, [TWarModelMath.Vec(40 * 16, 10 * 16), TWarModelMath.Vec(48 * 16, 10 * 16)]);
+end;
+
+procedure TTestWarModelSnapshot.DisturbTheRestoredFog;
+begin
+  FRestoredFog.SetState(0, 30, 30, 30, wtsVisible);
+  FRestoredFog.Enabled := False;
+  Assert.AreNotEqual(FPlayedFog.CountState(wtsVisible), FRestoredFog.CountState(wtsVisible), 'le nebbie differiscono');
+end;
+
+procedure TTestWarModelSnapshot.AssertSameFog(ATic: Integer);
+var
+  LX: Integer;
+  LY: Integer;
+  LExpected: TWarMapTile;
+  LActual: TWarMapTile;
+begin
+  Assert.AreEqual(FPlayedFog.Enabled, FRestoredFog.Enabled, Format('tic %d: nebbia attiva', [ATic]));
+  for LY := 0 to WAR_MAP_TILES_HEIGHT - 1 do
+    for LX := 0 to WAR_MAP_TILES_WIDTH - 1 do
+    begin
+      LExpected := FPlayedFog.GetTile(LX, LY);
+      LActual := FRestoredFog.GetTile(LX, LY);
+      if (LExpected.State <> LActual.State) or (LExpected.PieceType <> LActual.PieceType) or
+        (LExpected.Boundary <> LActual.Boundary) then
+        Assert.Fail(Format('tic %d: nebbia diversa alla casella %d,%d', [ATic, LX, LY]));
+    end;
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRipristinareLaNebbiaComeEra;
+var
+  LData: TBytes;
+begin
+  PlayABattleInTheFog;
+  // seen once and by nobody now: the units of the moment cannot make it again
+  FPlayedFog.SetState(0, 40, 5, 5, wtsFog);
+  DisturbTheRestoredFog;
+  LData := FPlayedSnapshot.Capture;
+  FRestoredSnapshot.Restore(LData);
+  AssertSameFog(0);
+  Assert.IsTrue(FRestoredFog.IsTileFog(2, 42), 'cio'' che era stato visto');
+  AssertSameBytes(LData, FRestoredSnapshot.Capture, 'lo stato ripreso dal mondo ripristinato');
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeAndareAvantiNellaNebbiaComeIlGiocoDaCuiIlMomentoFuPreso;
+var
+  LTic: Integer;
+  LEnemyId: Word;
+begin
+  PlayABattleInTheFog;
+  LEnemyId := FPlayed.Entity(FEnemy)^.Id;
+  // the premise: at the moment the enemy is in sight and selected, his farm has never been seen
+  Assert.IsTrue(FPlayed.World.Context.Selection.Contains(LEnemyId), 'il nemico e'' selezionato');
+  Assert.IsFalse(FPlayed.Entity(FEnemyFarm)^.UnitData.HasBeenSeen, 'la fattoria nemica non e'' stata vista');
+  DisturbTheRestoredFog;
+  FRestoredSnapshot.Restore(FPlayedSnapshot.Capture);
+  AssertSameDump(0);
+  AssertSameFog(0);
+  SendTheScout;
+  for LTic := 1 to TICS_IN_THE_FOG do
+  begin
+    Play(FPlayed, 1);
+    Play(FRestored, 1);
+    AssertSameDump(LTic);
+    AssertSameFog(LTic);
+  end;
+  Assert.IsFalse(FRestored.World.Context.Selection.Contains(LEnemyId), 'il nemico e'' uscito dalla vista');
+  Assert.IsTrue(FRestored.Entity(FEnemyFarm)^.UnitData.HasBeenSeen, 'la fattoria nemica e'' stata vista');
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRifiutareUnoStatoDiUnMondoConONonConLaNebbia;
+var
+  LData: TBytes;
+begin
+  PlayABattle;
+  LData := FPlayedSnapshot.Capture;
+  FRestoredFog := TWarFogOfWar.Create;
+  TWarModelFactory.AttachFog(FRestored.World, FRestoredFog);
+  Assert.WillRaise(
+    procedure
+    begin
+      FRestoredSnapshot.Restore(LData);
+    end, EWarException);
+  LData := FRestoredSnapshot.Capture;
+  Assert.WillRaise(
+    procedure
+    begin
+      FPlayedSnapshot.Restore(LData);
+    end, EWarException);
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRifiutareUnAggiornamentoDellaNebbiaSenzaNebbiaNelContesto;
+begin
+  FPlayedFog := TWarFogOfWar.Create;
+  TWarModelFactory.AttachFog(FPlayed.World, FPlayedFog);
+  FPlayed.World.Context.Fog := nil;
+  Assert.WillRaise(
+    procedure
+    begin
+      FPlayedSnapshot.Capture;
+    end, EWarException);
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRifiutareUnaNebbiaDanneggiataSenzaCambiarla;
+var
+  LData: TBytes;
+begin
+  PlayABattleInTheFog;
+  LData := FPlayedSnapshot.Capture;
+  // the fog is the last part, three bytes for tile: the state of the last tile is none of the three
+  LData[High(LData) - 2] := 3;
+  FRestoredFog.SetState(0, 30, 30, 30, wtsVisible);
+  Assert.WillRaise(
+    procedure
+    begin
+      FRestoredSnapshot.Restore(LData);
+    end, EWarException);
+  Assert.IsTrue(FRestoredFog.IsTileVisible(10, 40));
+  Assert.IsTrue(FRestoredFog.IsTileUnknown(10, 10));
 end;
 
 procedure TTestWarModelSnapshot.DovrebbeRipristinareLoStatoGiocato;

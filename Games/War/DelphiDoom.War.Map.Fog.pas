@@ -12,13 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Fog;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, System.Math, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types;
+  System.SysUtils, System.Classes, System.Math, DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types;
 
 type
   /// <summary>
@@ -49,13 +51,17 @@ type
     function IsAnyTileInState(AStartX, AStartY, AWidth, AHeight: Integer; AState: TWarMapTileState): Boolean;
     /// <summary>wmap_areAllTilesInState (an empty rectangle gives true)</summary>
     function AreAllTilesInState(AStartX, AStartY, AWidth, AHeight: Integer; AState: TWarMapTileState): Boolean;
+    /// <summary>wmap_isTileUnknown</summary>
     function IsTileUnknown(AX, AY: Integer): Boolean;
+    /// <summary>wmap_isTileFog</summary>
     function IsTileFog(AX, AY: Integer): Boolean;
+    /// <summary>wmap_isTileVisible</summary>
     function IsTileVisible(AX, AY: Integer): Boolean;
     /// <summary>wmap_isPositionVisible: a position in pixels of the map</summary>
     function IsPositionVisible(AX, AY: Single): Boolean;
     /// <summary>wmap_isUnitPartiallyVisible and the others of the family: some (or all) of the tiles of the unit in the state</summary>
     function IsUnitPartiallyIn(const AUnit: TWarMapUnit; AState: TWarMapTileState): Boolean;
+    /// <summary>All the tiles of the unit are in the state</summary>
     function IsUnitEntirelyIn(const AUnit: TWarMapUnit; AState: TWarMapTileState): Boolean;
     /// <summary>The start of updateFoW: every tile in sight becomes fog and the pieces of fog are cleared</summary>
     procedure BeginUpdate;
@@ -63,6 +69,13 @@ type
     procedure DetermineTypes;
     /// <summary>The tiles in the state (for the tests and the minimap)</summary>
     function CountState(AState: TWarMapTileState): Integer;
+    /// <summary>Writes whether the fog is enabled and every tile (part of the snapshot of the model, issue #253)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Replaces the fog with what SaveTo wrote. EWarException if a value is not one of the fog (nothing is changed
+    ///   then); EReadError if the data end too soon
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>map->fowEnabled</summary>
     property Enabled: Boolean read FEnabled write FEnabled;
   end;
@@ -72,7 +85,12 @@ implementation
 uses
   DelphiDoom.War.Autotile.Data;
 
+resourcestring
+  SWarFogBadData = 'The saved state of the fog is damaged';
+
 const
+  // the bytes of a saved tile: state, piece and boundary (never the record, which has gaps)
+  SAVED_TILE_SIZE = 3;
   DIR_X: array[0..7] of Integer = (-1, 0, 1, 1, 1, 0, -1, -1);
   DIR_Y: array[0..7] of Integer = (-1, -1, -1, 0, 1, 1, 1, 0);
 
@@ -316,6 +334,46 @@ begin
   for LIndex := 0 to WAR_MAP_TILE_COUNT - 1 do
     if FTiles[LIndex].State = AState then
       Inc(Result);
+end;
+
+procedure TWarFogOfWar.SaveTo(const AStream: TStream);
+var
+  LData: array[0..WAR_MAP_TILE_COUNT * SAVED_TILE_SIZE - 1] of Byte;
+  LIndex: Integer;
+  LEnabled: Byte;
+begin
+  LEnabled := Ord(FEnabled);
+  AStream.WriteBuffer(LEnabled, SizeOf(LEnabled));
+  for LIndex := 0 to WAR_MAP_TILE_COUNT - 1 do
+  begin
+    LData[LIndex * SAVED_TILE_SIZE] := Ord(FTiles[LIndex].State);
+    LData[LIndex * SAVED_TILE_SIZE + 1] := FTiles[LIndex].PieceType;
+    LData[LIndex * SAVED_TILE_SIZE + 2] := Ord(FTiles[LIndex].Boundary);
+  end;
+  AStream.WriteBuffer(LData, SizeOf(LData));
+end;
+
+procedure TWarFogOfWar.LoadFrom(const AStream: TStream);
+var
+  LData: array[0..WAR_MAP_TILE_COUNT * SAVED_TILE_SIZE - 1] of Byte;
+  LIndex: Integer;
+  LEnabled: Byte;
+begin
+  AStream.ReadBuffer(LEnabled, SizeOf(LEnabled));
+  AStream.ReadBuffer(LData, SizeOf(LData));
+  if LEnabled > 1 then
+    raise EWarException.Create(SWarFogBadData);
+  for LIndex := 0 to WAR_MAP_TILE_COUNT - 1 do
+    if not (LData[LIndex * SAVED_TILE_SIZE] in [Ord(wtsUnknown), Ord(wtsFog), Ord(wtsVisible)]) or
+      (LData[LIndex * SAVED_TILE_SIZE + 2] > Byte(Ord(High(TWarFogBoundary)))) then
+      raise EWarException.Create(SWarFogBadData);
+  FEnabled := LEnabled = 1;
+  for LIndex := 0 to WAR_MAP_TILE_COUNT - 1 do
+  begin
+    FTiles[LIndex].State := TWarMapTileState(LData[LIndex * SAVED_TILE_SIZE]);
+    FTiles[LIndex].PieceType := LData[LIndex * SAVED_TILE_SIZE + 1];
+    FTiles[LIndex].Boundary := TWarFogBoundary(LData[LIndex * SAVED_TILE_SIZE + 2]);
+  end;
 end;
 
 end.

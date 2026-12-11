@@ -20,12 +20,14 @@ type
   ///   Takes the state of a world of the model as bytes and puts it back into a world made the same way (steps of the
   ///   snapshot of a saved game, issue #253). In it: the entities and their animations, the states, the players, the
   ///   clock and the settings of the context, the selection and its groups, the occupation of the tiles, the grid of
-  ///   the near units as the last tic left it, the flow fields and the generator of random numbers
+  ///   the near units as the last tic left it, the flow fields, the fog (the one of the context, which its updater
+  ///   writes as TWarModelFactory.AttachFog makes them) and the generator of random numbers
   /// </summary>
   /// <remarks>
-  ///   Not in it, and a world that uses them is refused (EWarException) instead of losing them: fog, gatherers (forests
-  ///   and wood), computer players, roads, walls and ruins, and a steering without IWarSteeringState. So it does not
-  ///   hold the world of a game map yet (it has a fog), and nothing of the scenes. The bytes are records as they are
+  ///   Not in it, and a world that uses them is refused (EWarException) instead of losing them: gatherers (forests
+  ///   and wood), computer players, roads, walls and ruins, a steering without IWarSteeringState and a fog updater
+  ///   without the fog in the context. So it does not hold the world of a game map yet (it has the gatherers), and
+  ///   nothing of the scenes (the minimap, which depends on the fog, included). The bytes are records as they are
   ///   in memory: they live as long as the program and are not the format of the saved games, which does not change
   /// </remarks>
   TWarModelSnapshot = class
@@ -40,6 +42,8 @@ type
     procedure LoadSteering(const AStream: TStream);
     procedure SaveUnitGrid(const AStream: TStream);
     procedure LoadUnitGrid(const AStream: TStream);
+    procedure SaveFog(const AStream: TStream);
+    procedure LoadFog(const AStream: TStream);
     procedure SaveContext(const AStream: TStream);
     procedure LoadContext(const AStream: TStream);
     procedure SaveSelection(const AStream: TStream);
@@ -68,13 +72,15 @@ uses
   DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf;
 
 const
-  // 'WMS2'
-  SNAPSHOT_SIGNATURE: Cardinal = $32534D57;
+  // 'WMS3'
+  SNAPSHOT_SIGNATURE: Cardinal = $33534D57;
+  // the optional parts: steering, grid of the near units, fog and its updater
+  PARTS_COUNT = 4;
 
 resourcestring
   SWarSnapshotBadData = 'The data are not a saved state of the model';
   SWarSnapshotOutside = 'The snapshot of the model does not hold %s yet';
-  SWarSnapshotOtherWorld = 'The saved state is of a world with other parts (flow fields, grid of the units)';
+  SWarSnapshotOtherWorld = 'The saved state is of a world with other parts (flow fields, grid of the units, fog)';
 
 { TWarModelSnapshot }
 
@@ -107,7 +113,7 @@ begin
   LContext := FWorld.Context;
   Refuse(Assigned(LContext.Steering) and not Supports(LContext.Steering, IWarSteeringState),
     'this steering of the units');
-  Refuse(Assigned(LContext.FogUpdater) or Assigned(LContext.Fog), 'the fog');
+  Refuse(Assigned(LContext.FogUpdater) and not Assigned(LContext.Fog), 'a fog that is not in the context');
   Refuse(Assigned(LContext.Gather), 'the map of the gatherers');
   Refuse(Assigned(FWorld.ComputerPlayers), 'the computer players');
   Refuse((LContext.Roads.Count > 0) or (LContext.Walls.Count > 0) or (LContext.Ruins.Count > 0),
@@ -135,6 +141,7 @@ begin
     SaveGrid(LStream);
     SaveUnitGrid(LStream);
     SaveSteering(LStream);
+    SaveFog(LStream);
     Result := Copy(LStream.Bytes, 0, Integer(LStream.Size));
   finally
     LStream.Free;
@@ -164,6 +171,7 @@ begin
       LoadGrid(LStream);
       LoadUnitGrid(LStream);
       LoadSteering(LStream);
+      LoadFog(LStream);
     except
       on EStreamError do
         raise EWarException.Create(SWarSnapshotBadData);
@@ -179,19 +187,22 @@ end;
 // which of the optional parts follow
 procedure TWarModelSnapshot.SaveParts(const AStream: TStream);
 var
-  LParts: array[0..1] of Boolean;
+  LParts: array[0..PARTS_COUNT - 1] of Boolean;
 begin
   LParts[0] := Assigned(FWorld.Context.Steering);
   LParts[1] := Assigned(FWorld.Context.UnitGrid);
+  LParts[2] := Assigned(FWorld.Context.Fog);
+  LParts[3] := Assigned(FWorld.Context.FogUpdater);
   AStream.WriteBuffer(LParts, SizeOf(LParts));
 end;
 
 procedure TWarModelSnapshot.CheckParts(const AStream: TStream);
 var
-  LParts: array[0..1] of Boolean;
+  LParts: array[0..PARTS_COUNT - 1] of Boolean;
 begin
   AStream.ReadBuffer(LParts, SizeOf(LParts));
-  if (LParts[0] <> Assigned(FWorld.Context.Steering)) or (LParts[1] <> Assigned(FWorld.Context.UnitGrid)) then
+  if (LParts[0] <> Assigned(FWorld.Context.Steering)) or (LParts[1] <> Assigned(FWorld.Context.UnitGrid)) or
+    (LParts[2] <> Assigned(FWorld.Context.Fog)) or (LParts[3] <> Assigned(FWorld.Context.FogUpdater)) then
     raise EWarException.Create(SWarSnapshotOtherWorld);
 end;
 
@@ -223,6 +234,19 @@ procedure TWarModelSnapshot.LoadUnitGrid(const AStream: TStream);
 begin
   if Assigned(FWorld.Context.UnitGrid) then
     FWorld.Context.UnitGrid.LoadFrom(AStream);
+end;
+
+// the fog keeps what has been seen: the units of now cannot make it again
+procedure TWarModelSnapshot.SaveFog(const AStream: TStream);
+begin
+  if Assigned(FWorld.Context.Fog) then
+    FWorld.Context.Fog.SaveTo(AStream);
+end;
+
+procedure TWarModelSnapshot.LoadFog(const AStream: TStream);
+begin
+  if Assigned(FWorld.Context.Fog) then
+    FWorld.Context.Fog.LoadFrom(AStream);
 end;
 
 procedure TWarModelSnapshot.SaveContext(const AStream: TStream);
