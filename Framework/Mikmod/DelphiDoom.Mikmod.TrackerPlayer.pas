@@ -78,8 +78,7 @@ destructor TTrackerModPlayer.Destroy;
 begin
   try
     UnloadModule;
-  except
-    // A destructor must not raise
+  except // stile-ok: S11 a destructor must not raise
   end;
   if Assigned(FOnReleased) then
     FOnReleased();

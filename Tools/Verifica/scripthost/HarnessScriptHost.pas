@@ -1604,7 +1604,7 @@ begin
       Rewrite(LFile);
     Writeln(LFile, LText);
     CloseFile(LFile);
-  except
+  except // stile-ok: S11 the exception logger must never raise while an exception is being handled
   end;
 end;
 

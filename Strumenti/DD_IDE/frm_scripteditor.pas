@@ -359,7 +359,7 @@ begin
   end;
   try
     SynEdit1.SetFocus;
-  except
+  except // stile-ok: S11 SetFocus raises when the editor cannot take the focus, nothing to do then
   end;
 end;
 

@@ -296,8 +296,20 @@ begin
   for vi := 0 to High(Runner.Scenario.Views) do
   begin
     origFailed := False;
-    try orig := RenderOriginal(Runner.Scenario.Views[vi], w, h); except on E: Exception do begin Writeln('ORIGINAL failed map ', map, ' view ', vi, ': ', E.Message, ' RVA ', IntToHex(NativeUInt(ExceptAddr) - HInstance, 8)); origFailed := True; orig := nil; Writeln(Format('    mapspot %d tile (%d,%d) side %d walltype %d wallshadow %d wallflags %d src %p cmap %p count %d frac %d floordef %d ceildef %d', [r_render.mapspot, r_render.tilex, r_render.tiley, r_render.side, r_render.walltype, r_render.wallshadow, r_render.wallflags, r_spans.sp_source, r_spans.sp_colormap, r_spans.sp_count, r_spans.sp_frac, floordef[r_render.mapspot], ceilingdef[r_render.mapspot]])); end; end;
-    try nw := Runner.RenderView(vi); except on E: Exception do begin Writeln('LIBRARY failed map ', map, ' view ', vi, ': ', E.Message); raise; end; end;
+    try orig := RenderOriginal(Runner.Scenario.Views[vi], w, h); except on E: Exception do
+      begin
+        Writeln('ORIGINAL failed map ', map, ' view ', vi, ': ', E.Message, ' RVA ', IntToHex(NativeUInt(ExceptAddr) - HInstance, 8));
+        origFailed := True;
+        orig := nil;
+        Writeln(Format('    mapspot %d tile (%d,%d) side %d walltype %d wallshadow %d wallflags %d src %p cmap %p count %d frac %d floordef %d ceildef %d', [r_render.mapspot, r_render.tilex, r_render.tiley, r_render.side, r_render.walltype, r_render.wallshadow, r_render.wallflags, r_spans.sp_source, r_spans.sp_colormap, r_spans.sp_count, r_spans.sp_frac, floordef[r_render.mapspot], ceilingdef[r_render.mapspot]]));
+      end;
+    end;
+    try nw := Runner.RenderView(vi); except on E: Exception do
+      begin
+        Writeln('LIBRARY failed map ', map, ' view ', vi, ': ', E.Message);
+        raise;
+      end;
+    end;
     if origFailed then
     begin
       Inc(Skipped);
