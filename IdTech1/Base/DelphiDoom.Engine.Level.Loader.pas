@@ -270,6 +270,7 @@ begin
     FNodes.LoadSubsectors(AGwa);
     FNodes.LoadNodes(AGwa);
     FNodes.LoadSegs(AGwa);
+    FRenderer.CompleteSegs;
     Exit;
   end;
 
@@ -280,6 +281,7 @@ begin
   FMap.LoadNodes(AMapLump + Ord(ML_NODES));
   Trace('P_LoadSegs');
   FMap.LoadSegs(AMapLump + Ord(ML_SEGS));
+  FRenderer.CompleteSegs;
 end;
 
 procedure TLevelLoader.SetupGeometry;
@@ -423,6 +425,7 @@ begin
   LoadVertexes(LMapLump, LGwa);
   Trace('P_LoadSectors');
   FMap.LoadSectors(LMapLump + Ord(ML_SECTORS));
+  FRenderer.CompleteSectors;
   Trace('P_LoadSideDefs');
   FMap.LoadSideDefs(LMapLump + Ord(ML_SIDEDEFS));
   Trace('UDMF_MakeSides');

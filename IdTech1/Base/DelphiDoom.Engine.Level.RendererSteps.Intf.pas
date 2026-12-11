@@ -29,6 +29,15 @@ type
     function FindOwnNodes(AMapLump: Integer): Boolean;
     /// <summary>The vertexes of the lump, when there is no GWA</summary>
     procedure LoadVertexes(ALump: Integer);
+    /// <summary>
+    ///   Sets the fields of sectors[] that only this renderer has, after the sectors of the map are read
+    /// </summary>
+    procedure CompleteSectors;
+    /// <summary>
+    ///   Sets the fields of segs[] that only this renderer has, after the segs of a GWA or of the map are
+    ///   read and before anything moves the vertexes; not called when LoadOwnNodes gives the segs
+    /// </summary>
+    procedure CompleteSegs;
     /// <summary>The subsectors, nodes and segs of the renderer; False if there are none</summary>
     function LoadOwnNodes: Boolean;
     /// <summary>Before the subsectors, nodes and segs of the map are read</summary>

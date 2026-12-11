@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Level.MapReader;
+
+{$I Doom32.inc}
 
 interface
 
@@ -25,7 +26,8 @@ type
   ///   SEGS, REJECT) in the global structures of p_setup.pas and groups the lines in the
   ///   sectors. What depends on the game (fields of the sectors, textures of the sides,
   ///   arguments of the lines, the lines drawn as transparent or with a colormap) is asked to
-  ///   the rules of the game. It was the P_Load* procedures of p_setup.pas
+  ///   the rules of the game. The fields of the sectors and of the segs that only one renderer
+  ///   has are not set here (ILevelRendererSteps). It was the P_Load* procedures of p_setup.pas
   /// </summary>
   TEngineLevelMapReader = class(TInterfacedObject, ILevelMapReader)
   strict private
@@ -47,14 +49,23 @@ type
     constructor Create(const ARules: ILevelGeometryRules; const AGame: IGameContext;
       const ALumps: IEngineLumps; const AZone: IZoneAllocator; const ALog: ILog;
       const AShutdown: IEngineShutdown);
+    /// <summary>vertexes[] and largemap from the lump VERTEXES</summary>
     procedure LoadVertexes(ALump: Integer);
+    /// <summary>sectors[] from the lump SECTORS</summary>
     procedure LoadSectors(ALump: Integer);
+    /// <summary>sides[] from the lump SIDEDEFS</summary>
     procedure LoadSideDefs(ALump: Integer);
+    /// <summary>lines[] from the lump LINEDEFS</summary>
     procedure LoadLineDefs(ALump: Integer);
+    /// <summary>subsectors[] from the lump SSECTORS</summary>
     procedure LoadSubsectors(ALump: Integer);
+    /// <summary>nodes[] from the lump NODES</summary>
     procedure LoadNodes(ALump: Integer);
+    /// <summary>segs[] from the lump SEGS</summary>
     procedure LoadSegs(ALump: Integer);
+    /// <summary>The reject matrix of the lump REJECT</summary>
     procedure LoadReject(ALump: Integer);
+    /// <summary>The lines of each sector, the sector of each subsector and the block boxes</summary>
     procedure GroupLines;
   end;
 
@@ -72,12 +83,17 @@ uses
   p_local,
   p_setup,
   r_intrpl,
-{$IFDEF OPENGL}
-  gl_setup,
-{$ENDIF}
   DelphiDoom.Zone.Types,
   DelphiDoom.MathCore.Types,
   DelphiDoom.MathCore.BoundingBox;
+
+const
+  SRulesIsNil = 'TEngineLevelMapReader: the rules of the game are nil';
+  SGameIsNil = 'TEngineLevelMapReader: the game context is nil';
+  SLumpsIsNil = 'TEngineLevelMapReader: the lumps are nil';
+  SZoneIsNil = 'TEngineLevelMapReader: the zone allocator is nil';
+  SLogIsNil = 'TEngineLevelMapReader: the log is nil';
+  SShutdownIsNil = 'TEngineLevelMapReader: the shutdown is nil';
 
 { TEngineLevelMapReader }
 
@@ -87,19 +103,19 @@ constructor TEngineLevelMapReader.Create(const ARules: ILevelGeometryRules; cons
 begin
   inherited Create;
   if not Assigned(ALog) then
-    raise EArgumentNilException.Create('ALog');
+    raise EArgumentNilException.Create(SLogIsNil);
   if not Assigned(AShutdown) then
-    raise EArgumentNilException.Create('AShutdown');
+    raise EArgumentNilException.Create(SShutdownIsNil);
   FLog := ALog;
   FShutdown := AShutdown;
   if not Assigned(ARules) then
-    raise EArgumentNilException.Create('ARules');
+    raise EArgumentNilException.Create(SRulesIsNil);
   if not Assigned(AGame) then
-    raise EArgumentNilException.Create('AGame');
+    raise EArgumentNilException.Create(SGameIsNil);
   if not Assigned(ALumps) then
-    raise EArgumentNilException.Create('ALumps');
+    raise EArgumentNilException.Create(SLumpsIsNil);
   if not Assigned(AZone) then
-    raise EArgumentNilException.Create('AZone');
+    raise EArgumentNilException.Create(SZoneIsNil);
   FRules := ARules;
   FGame := AGame;
   FLumps := ALumps;
@@ -198,10 +214,6 @@ begin
     end
     else
       LSeg.backsector := nil;
-{$IFDEF OPENGL}
-    LSeg.length := GetDistance(LSeg.v2.x - LSeg.v1.x, LSeg.v2.y - LSeg.v1.y);
-    LSeg.iSegID := LIndex;
-{$ENDIF}
     LSeg.miniseg := False;
     Inc(LMapSeg);
     Inc(LSeg);
@@ -281,14 +293,6 @@ begin
     LSector.ceilingangle := 0;   // JVAL: 20200221 - Texture angle
     LSector.ceilinganglex := 0;  // JVAL: 20201229 - Texture angle rover
     LSector.ceilingangley := 0;  // JVAL: 20201229 - Texture angle rover
-{$IFNDEF OPENGL}
-    // [kb] For R_WiggleFix
-    LSector.cachedheight := 0;
-    LSector.scaleindex := 0;
-    // JVAL: 20201225 - Speed up maps with large number of slopes
-    LSector.floorvisslope := -1;
-    LSector.ceilingvisslope := -1;
-{$ENDIF}
     // JVAL: 20220327 - Group sectors to interpolate groups
     LSector.interpolate_group := LIndex mod NUM_SECTOR_INTERPOLATE_GROUPS;
 
@@ -486,14 +490,14 @@ begin
     LSubsector.sector := nil;
     for LInner := 0 to LSubsector.numlines - 1 do
     begin
-      if LSeg.sidedef <> nil then
+      if Assigned(LSeg.sidedef) then
       begin
         LSubsector.sector := LSeg.sidedef.sector;
         Break;
       end;
       Inc(LSeg);
     end;
-    if LSubsector.sector = nil then
+    if not Assigned(LSubsector.sector) then
       FShutdown.Fail(Format('P_GroupLines(): Subsector %d is not part of a sector', [LIndex]));
     Inc(LSubsector);
   end;
@@ -509,17 +513,17 @@ begin
   begin
     LLine := @lines[LIndex];
     Inc(ATotal);
-    if LLine.frontsector <> nil then
+    if Assigned(LLine.frontsector) then
       LLine.frontsector.linecount := LLine.frontsector.linecount + 1
     else
     begin
-      if LLine.backsector = nil then
+      if not Assigned(LLine.backsector) then
         FLog.Warning(Format('P_GroupLines(): Line %d is missing frontsector & backsector'#13#10, [LIndex]))
       else
         FLog.Warning(Format('P_GroupLines(): Line %d is missing frontsector'#13#10, [LIndex]));
     end;
 
-    if (LLine.backsector <> nil) and (LLine.backsector <> LLine.frontsector) then
+    if Assigned(LLine.backsector) and (LLine.backsector <> LLine.frontsector) then
     begin
       LLine.backsector.linecount := LLine.backsector.linecount + 1;
       Inc(ATotal);
