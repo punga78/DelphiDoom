@@ -102,6 +102,14 @@ type
     procedure ColorPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
     /// <summary>glTexCoordPointer of the client unit in use; AData must stay valid until the draw</summary>
     procedure TexCoordPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
+    /// <summary>glTexImage2D of GL_TEXTURE_2D, no border, RGBA bytes in AData</summary>
+    procedure TexImage2D(ALevel, AComponents, AWidth, AHeight: Integer; AData: Pointer);
+    /// <summary>glTexParameteri of GL_TEXTURE_2D</summary>
+    procedure TexParameter(AName, AValue: Cardinal);
+    /// <summary>glTexParameterfv of GL_TEXTURE_BORDER_COLOR</summary>
+    procedure TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
+    /// <summary>glGetIntegerv of GL_MAX_TEXTURE_SIZE</summary>
+    function MaxTextureSize: Integer;
   end;
 
 implementation

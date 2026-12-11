@@ -14,6 +14,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Backend.Gl;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -71,6 +72,17 @@ const
   GL_TEXTURE_COORD_ARRAY = $8078;
   GL_TEXTURE0_ARB = $84C0;
   GL_TEXTURE1_ARB = $84C1;
+  GL_RGBA = $1908;
+  GL_LINEAR = $2601;
+  GL_LINEAR_MIPMAP_NEAREST = $2701;
+  GL_TEXTURE_MAG_FILTER = $2800;
+  GL_TEXTURE_MIN_FILTER = $2801;
+  GL_TEXTURE_WRAP_S = $2802;
+  GL_TEXTURE_WRAP_T = $2803;
+  GL_CLAMP = $2900;
+  GL_REPEAT = $2901;
+  GL_TEXTURE_BORDER_COLOR = $1004;
+  GL_MAX_TEXTURE_SIZE = $0D33;
 
 type
   TQ3GlArgKind = (gaInteger, gaEnum, gaFloat, gaDouble, gaBlock);
@@ -81,17 +93,22 @@ type
     IntValue: Int64;
     FloatValue: Double;
     Block: TBytes;
+    /// <summary>An integer</summary>
     class function FromInt(AValue: Int64): TQ3GlArg; static;
+    /// <summary>A GLenum</summary>
     class function FromEnum(AValue: Cardinal): TQ3GlArg; static;
+    /// <summary>A GLfloat</summary>
     class function FromSingle(AValue: Single): TQ3GlArg; static;
+    /// <summary>A GLdouble</summary>
     class function FromDouble(AValue: Double): TQ3GlArg; static;
     /// <summary>A pointer: the bytes it points to (as many as the C reads), kept as a hash in the line</summary>
     class function FromBytes(const AValue: TBytes): TQ3GlArg; static;
   end;
 
   /// <summary>Where the backend sends its qgl* calls</summary>
-  IQ3GlSink = interface
+  IQ3GlSink = interface // stile-ok: S05 contratto, argomento e sink sul registratore insieme
     ['{4C92D07E-B15A-4E38-A6F4-8D03E5C1B972}']
+    /// <summary>One call: the name of the GL function and its arguments</summary>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
   end;
 
@@ -99,12 +116,15 @@ type
   ///   Writes the calls to the open frame of a recorder (calls made out of a frame are dropped by the recorder, as the
   ///   ones of the setup of the context are)
   /// </summary>
+  // il contratto del sink, il suo argomento e il sink sul registratore stanno insieme
   TQ3GlRecordingSink = class(TInterfacedObject, IQ3GlSink)
   strict private
     FRecorder: IGlCallRecorder;
     class function Format(const AArgument: TQ3GlArg): string; static;
   public
+    /// <summary>The recorder the lines go to</summary>
     constructor Create(const ARecorder: IGlCallRecorder);
+    /// <inheritdoc/>
     procedure Call(const AName: string; const AArguments: array of TQ3GlArg);
   end;
 

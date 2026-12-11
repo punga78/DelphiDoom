@@ -16,6 +16,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Front;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -52,7 +53,7 @@ type
     FLightmaps: Integer;
   public
     constructor Create(const ANames: TArray<AnsiString>);
-    function FindShader(const AName: AnsiString; ALightmapIndex: Integer): Integer;
+    function FindShader(const AName: AnsiString; ALightmapIndex: Integer; AMipRawImage: Boolean = True): Integer;
     function GetEntry(AIndex: Integer): TQ3ShaderEntry;
     function SortedIndexOf(AIndex: Integer): Integer;
     function GetSortedEntry(ASortedIndex: Integer): TQ3ShaderEntry;
@@ -68,7 +69,8 @@ begin
   FNames := ANames;
 end;
 
-function TFrontFakeShaders.FindShader(const AName: AnsiString; ALightmapIndex: Integer): Integer;
+function TFrontFakeShaders.FindShader(const AName: AnsiString; ALightmapIndex: Integer;
+  AMipRawImage: Boolean): Integer;
 var
   LIndex: Integer;
 begin

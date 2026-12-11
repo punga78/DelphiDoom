@@ -57,7 +57,8 @@ uses
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
-  DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames;
+  DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
+  DelphiDoom.Q3Render.Texture.Intf;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -91,6 +92,7 @@ var
   LLog: ILog;
   LContext: IQ3GlContext;
   LSink: IQ3GlSink;
+  LTextures: IQ3TextureStore;
 begin
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
@@ -104,13 +106,15 @@ begin
   AServer.Parts.CgameGlCalls := TQ3RenderFactory.CreateGlCallCounter;
   LContext := nil;
   LSink := nil;
+  LTextures := nil;
   if Assigned(AServer.Parts.Screen) then
   begin
     LContext := AServer.Parts.Screen.GetContext;
     LSink := TQ3GlCountingSink.Create(TQ3GlDispatchSink.Create(LContext.GetApi), AServer.Parts.CgameGlCalls);
+    LTextures := TQ3RenderFactory.CreateTextureStore(LContext.GetApi, LFiles, LLog);
   end;
   AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRenderingHostRenderer(LRecorder,
-    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink);
+    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink, LTextures);
   AServer.Parts.CgameFrames := AServer.Parts.CgameRendererIntf as IQ3RenderFrames;
   // SwapBuffers after the backend has drawn the frame
   if Assigned(LContext) then

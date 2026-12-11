@@ -12,7 +12,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.OpenGl.Recorder.Intf,
-  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Backend.Gl;
+  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Backend.Gl,
+  DelphiDoom.Q3Render.Backend.Gl.Api, DelphiDoom.Q3Render.Texture.Intf;
 
 type
   /// <summary>The only place that knows the classes of the library</summary>
@@ -38,6 +39,12 @@ type
     /// </summary>
     class function CreateHostRenderer(const AInner: IQ3HostRenderer; const ASystem: IQ3RenderSystem;
       const ALog: ILog = nil): IQ3HostRenderer; static;
+    /// <summary>
+    ///   The textures of the context of AApi, which is current: images are read from the file system with the search
+    ///   of ioquake3, as CreateSystem does by default
+    /// </summary>
+    class function CreateTextureStore(const AApi: IQ3GlApi; const AFileSystem: IGameFileSystem;
+      const ALog: ILog = nil): IQ3TextureStore; static;
     /// <summary>A recorder of GL calls that counts them and keeps no line</summary>
     class function CreateGlCallCounter: IQ3GlCallCounter; static;
     /// <summary>
@@ -45,11 +52,12 @@ type
     ///   and, between BeginFrame and EndFrame of the adapter, through the backend into ARecorder (a recorder of GL
     ///   calls: no context is made). The object behind the interface is a TQ3HostRendererAdapter, which has the
     ///   frame calls and the renderer with its numbers. With ASink the calls of the backend go to it (the sink of a
-    ///   GL context) and ARecorder only sees the frames
+    ///   GL context) and ARecorder only sees the frames; ATextures makes the textures of that context
     /// </summary>
     class function CreateRenderingHostRenderer(const AInner: IQ3HostRenderer; const ASystem: IQ3RenderSystem;
       const ARecorder: IGlCallRecorder; const ALog: ILog = nil;
-      const ANowMilliseconds: TFunc<Integer> = nil; const ASink: IQ3GlSink = nil): IQ3HostRenderer; static;
+      const ANowMilliseconds: TFunc<Integer> = nil; const ASink: IQ3GlSink = nil;
+      const ATextures: IQ3TextureStore = nil): IQ3HostRenderer; static;
   end;
 
 implementation
@@ -60,7 +68,7 @@ uses
   DelphiDoom.Q3Render.Image.Catalog, DelphiDoom.Q3Render.Shader.Registry, DelphiDoom.Q3Render.Model.Registry,
   DelphiDoom.Q3Render.World.Loader, DelphiDoom.Q3Render.System, DelphiDoom.Q3Render.Host.Adapter,
   DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Q3Render.Scene.Types,
-  DelphiDoom.Q3Render.Frame.GlCallCounter;
+  DelphiDoom.Q3Render.Frame.GlCallCounter, DelphiDoom.Q3Render.Texture.Store;
 
 class function TQ3RenderFactory.CreateFiles(const AFileSystem: IGameFileSystem): IQ3RenderFiles;
 begin
@@ -101,6 +109,12 @@ begin
   Result := TQ3HostRendererAdapter.Create(AInner, ASystem.Shaders, ASystem.Models, ASystem.WorldLoader, ALog);
 end;
 
+class function TQ3RenderFactory.CreateTextureStore(const AApi: IQ3GlApi; const AFileSystem: IGameFileSystem;
+  const ALog: ILog): IQ3TextureStore;
+begin
+  Result := TQ3GlTextureStore.Create(AApi, CreateImageLoader(CreateFiles(AFileSystem), ALog, True), ALog);
+end;
+
 class function TQ3RenderFactory.CreateGlCallCounter: IQ3GlCallCounter;
 begin
   Result := TQ3GlCallCounter.Create;
@@ -108,7 +122,8 @@ end;
 
 class function TQ3RenderFactory.CreateRenderingHostRenderer(const AInner: IQ3HostRenderer;
   const ASystem: IQ3RenderSystem; const ARecorder: IGlCallRecorder; const ALog: ILog;
-  const ANowMilliseconds: TFunc<Integer>; const ASink: IQ3GlSink): IQ3HostRenderer;
+  const ANowMilliseconds: TFunc<Integer>; const ASink: IQ3GlSink;
+  const ATextures: IQ3TextureStore): IQ3HostRenderer;
 var
   LAdapter: TQ3HostRendererAdapter;
   LTable: TQ3ShaderTable;
@@ -138,7 +153,7 @@ begin
       begin
         Result := LAdapter.HostModelHandle(AHostHandle);
       end,
-      TQ3RenderSettings.Defaults, 640, 480, LNow, ASink));
+      TQ3RenderSettings.Defaults, 640, 480, LNow, ASink, ATextures));
 end;
 
 end.

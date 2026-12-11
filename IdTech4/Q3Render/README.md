@@ -131,7 +131,7 @@ Le chiamate del backend possono andare a un OpenGL vero. Chi fa il contesto e' i
 
 Differenze volute dal C: i puntatori del backend sono simbolici, quelli veri si danno a `glDrawElements` dai blocchi della chiamata (compattati, stride 0); un array di coordinate di texture o di colori acceso ma senza dati si spegne per quel disegno; `glLockArraysEXT` e `glUnlockArraysEXT` si scartano; `GL_TextureMode` non c'e' (e' delle texture).
 
-**Senza texture**: i numeri di `glBindTexture` non hanno un oggetto con un'immagine (`R_CreateImage` non c'e'): un contesto disegnerebbe le superfici senza texture (il mondo con lightmap, a colore costante 255, bianco). E' il limite atteso del passo.
+**Texture**: nel primo passo i numeri di `glBindTexture` non avevano un oggetto con un'immagine; dal terzo passo (sotto) l'hanno.
 
 ## R2, secondo passo: il contesto WGL di una finestra (2026-12-11)
 
@@ -146,9 +146,30 @@ La factory del contesto e' `TQ3GlContextFactory` (`Context.Factory`), separata d
 
 Differenze dal C: solo in finestra (niente schermo intero, gamma, CDS), un solo formato pixel chiesto (il C ripiega su depth 16 e senza stencil), nessun controllo del driver miniport.
 
+## R2, terzo passo: le texture (`R_CreateImage`)
+
+| C (`renderer\tr_image.c`) | Pascal | Cosa fa |
+|---|---|---|
+| `ResampleTexture`, `R_MipMap` (`r_simpleMipMaps 1`), `Upload32` | `TQ3TextureProcessor` (`Texture.Processor`), puro | potenza di 2 (`r_roundImagesDown 1`), `r_picmip 1`, massimo della scheda, catena dei mipmap, formato 3 o 4, filtri e wrap |
+| `R_CreateDefaultImage`, `R_CreateBuiltinImages`, `R_CreateDlightImage`, `R_CreateFogImage` | `TQ3BuiltinImages` (`Texture.Builtins`) | `*default`, `*white`, `*dlight`, `*fog` |
+| `R_FindImageFile`, `R_CreateImage` | `IQ3TextureStore` (`Texture.Intf`), `TQ3GlTextureStore` (`Texture.Store`) | immagine dal caricatore (con la ricerca di ioquake3) o lightmap del mondo, poi `glTexImage2D` e `glTexParameter` su `IQ3GlApi` |
+| `RE_RegisterShaderNoMip` (`mipRawImage` falso) | `IQ3ShaderTable.FindShader(..., False)` | lo shader di sola immagine non ha mipmap ne' picmip e fa clamp |
+
+`TQ3Backend` chiama il deposito **la prima volta che lega un numero nuovo** (`TextureNumber`), prima del `glBindTexture`; senza deposito (il registratore) il flusso di chiamate e' quello di prima. Le chiamate di creazione vanno a `IQ3GlApi` e non al sink: non sono contate nel riepilogo ne' scritte nel golden. Lo passa `TQ3RenderFactory.CreateTextureStore` a `CreateRenderingHostRenderer` (`Quake3Server -cgame -glwindow`).
+
+Prova: casi calcolati a mano dal C (`TTestQ3TextureProcessor`, `TTestQ3BuiltinImages`, `TTestQ3TextureStore`, un test in `TTestQ3Entities`); **nessun C compilato** ha dato valori di riferimento.
+
+**Differenze dal C**
+1. La texture nasce al **primo disegno**, non alla registrazione: l'immagine si rilegge dai `.pk3` (nessun pixel tenuto in memoria), con un costo al primo fotogramma che la usa; tra due richieste dello stesso nome con parametri diversi vince la prima disegnata.
+2. `clampmap` si ripete (`GL_REPEAT`): `TQ3TextureBundle` (`IdTech4\Decl`) non tiene il flag.
+3. Non portati: `R_MipMap2` (`r_simpleMipMaps 0`), `r_texturebits` 16 e 32, compressione, `r_colorMipLevels`, `GL_TextureMode` a runtime (`GL_LINEAR_MIPMAP_NEAREST` fisso). `R_LightScaleTexture` con `r_gamma 1` e `r_intensity 1` non cambia i pixel.
+4. Il ciclo del massimo della scheda ferma i lati a 1 (il C puo' portarne uno a 0 e non finire).
+5. I numeri di texture sono 1, 2, ... (il C: 1024 + n); al cambio di mondo le lightmap hanno numeri nuovi e le vecchie texture non si cancellano.
+6. **Luminosita'**: il backend lavora con `r_overBrightBits 1` (identita' 0,5, lightmap con shift 1) e la finestra non imposta la rampa gamma: l'immagine e' circa a meta' luminosita'. Il C in finestra usa 0 (`R_SetColorMappings`).
+
 ## Cosa non c'e' (R2)
 
-`R_CreateImage` e le texture (mipmap, gamma, `glTexImage2D`), ombre con lo stencil, specchi e portali, `R_LightForPoint` (i dati del light grid ci sono: `IQ3RenderWorld.GetLightGrid`), `RE_MarkFragments`, `RE_RegisterFont`; finestra, input, suono e menu (sono dei moduli `Framework\GameHost` e del composition root `Quake3`). Il piano e' in `docs\Q3RENDER_CENSIMENTO.md`.
+Cinematiche (`videoMap`), ombre con lo stencil, specchi e portali, `R_LightForPoint` (i dati del light grid ci sono: `IQ3RenderWorld.GetLightGrid`), `RE_MarkFragments`, `RE_RegisterFont`; input, suono e menu (sono dei moduli `Framework\GameHost` e del composition root `Quake3`). Il piano e' in `docs\Q3RENDER_CENSIMENTO.md`.
 
 ## Licenza
 
