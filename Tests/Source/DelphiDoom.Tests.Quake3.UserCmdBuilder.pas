@@ -1,0 +1,282 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Quake III program - the user command from keys     }
+{  and mouse                                                                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.Quake3.UserCmdBuilder;
+{$I DelphiDoom.Tests.inc}
+
+interface
+
+uses
+  DUnitX.TestFramework, DelphiDoom.Net.Q3.Types, DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf,
+  DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf;
+
+type
+  /// <summary>A mouse that moved what it was told, once</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeMouseLook = class(TInterfacedObject, IQ3MouseLook)
+  public
+    /// <summary>The motion of the next reading</summary>
+    X: Integer;
+    Y: Integer;
+    /// <inheritdoc/>
+    procedure Read(out ADeltaX, ADeltaY: Integer);
+  end;
+
+  [TestFixture]
+  [Category('Quake3')]
+  // stile-ok: S05 la fixture e il suo finto
+  TTestQ3UserCmdBuilder = class
+  strict private
+    FSink: IGameHostEventSink;
+    FMouse: TQ3FakeMouseLook;
+    FSource: IQ3UserCmdSource;
+    FContext: TQ3CommandContext;
+    procedure Down(AKey: Integer);
+    procedure Up(AKey: Integer);
+    function Command: TQ3UserCmd;
+    // one unit of tolerance: the degrees are summed in single precision
+    procedure CheckAngle(AExpected, AActual: Integer);
+  public
+    [Setup]
+    procedure Setup;
+    [Test]
+    procedure SenzaTastiDovrebbeAvereSoloTempoEArma;
+    [Test]
+    procedure ITastiDiMovimentoDovrebberoCorrereA127;
+    [Test]
+    procedure ShiftDovrebbeCamminare;
+    [Test]
+    procedure TastiOppostiSiDovrebberoAnnullare;
+    [Test]
+    procedure SaltoEAbbassamentoDovrebberoMuovereInVerticale;
+    [Test]
+    procedure LoSparoDovrebbePremereIlPulsante;
+    [Test]
+    procedure UnToccoDiSparoDovrebbeEssereMandatoUnaVolta;
+    [Test]
+    procedure UnTastoLasciatoNelFrameDovrebbeValereMeta;
+    [Test]
+    procedure IlMouseDovrebbeGirareLaVista;
+    [Test]
+    procedure SenzaSensibilitaIlMouseNonDovrebbeMuovere;
+    [Test]
+    procedure ConAltIlMouseDovrebbeMuovereIlGiocatore;
+    [Test]
+    procedure LaVistaNonDovrebbeInclinarsiPiuDi90GradiPerComando;
+    [Test]
+    procedure LeFrecceDovrebberoGirareA140GradiAlSecondo;
+    [Test]
+    procedure UnNuovoGamestateDovrebbeAzzerareLaVista;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, Winapi.Windows, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Quake3.Input.State,
+  DelphiDoom.Quake3.Input.UserCmdBuilder;
+
+const
+  ANGLE_PITCH = 0;
+  ANGLE_YAW = 1;
+
+procedure TQ3FakeMouseLook.Read(out ADeltaX, ADeltaY: Integer);
+begin
+  ADeltaX := X;
+  ADeltaY := Y;
+  X := 0;
+  Y := 0;
+end;
+
+procedure TTestQ3UserCmdBuilder.Setup;
+var
+  LState: TQ3InputState;
+  LKeys: IQ3KeyInput;
+begin
+  LState := TQ3InputState.Create;
+  LKeys := LState;
+  FSink := LState;
+  FMouse := TQ3FakeMouseLook.Create;
+  FSource := TQ3UserCmdBuilder.Create(LKeys, FMouse);
+  FContext := Default(TQ3CommandContext);
+  FContext.ServerTime := 1000;
+  FContext.Milliseconds := 50;
+  FContext.Weapon := 2;
+  FContext.Sensitivity := 1;
+  FContext.Gamestate := 1;
+end;
+
+procedure TTestQ3UserCmdBuilder.Down(AKey: Integer);
+var
+  LEvent: TGameHostEvent;
+begin
+  LEvent := TGameHostEvent.Make(hekKeyDown);
+  LEvent.VirtualKey := AKey;
+  FSink.Post(LEvent);
+end;
+
+procedure TTestQ3UserCmdBuilder.Up(AKey: Integer);
+var
+  LEvent: TGameHostEvent;
+begin
+  LEvent := TGameHostEvent.Make(hekKeyUp);
+  LEvent.VirtualKey := AKey;
+  FSink.Post(LEvent);
+end;
+
+function TTestQ3UserCmdBuilder.Command: TQ3UserCmd;
+var
+  LRaw: TQ3HostUserCmd;
+begin
+  LRaw := FSource.CreateCommand(FContext);
+  Move(LRaw, Result, SizeOf(Result));
+end;
+
+procedure TTestQ3UserCmdBuilder.CheckAngle(AExpected, AActual: Integer);
+begin
+  Assert.IsTrue(Abs(AExpected - AActual) <= 1, Format('%d <> %d', [AExpected, AActual]));
+end;
+
+procedure TTestQ3UserCmdBuilder.SenzaTastiDovrebbeAvereSoloTempoEArma;
+var
+  LCommand: TQ3UserCmd;
+begin
+  LCommand := Command;
+  Assert.AreEqual<Integer>(1000, LCommand.ServerTime);
+  Assert.AreEqual<Integer>(2, LCommand.Weapon);
+  Assert.AreEqual<Integer>(0, LCommand.Buttons);
+  Assert.AreEqual<Integer>(0, LCommand.ForwardMove);
+  Assert.AreEqual<Integer>(0, LCommand.RightMove);
+  Assert.AreEqual<Integer>(0, LCommand.UpMove);
+  Assert.AreEqual<Integer>(0, LCommand.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.ITastiDiMovimentoDovrebberoCorrereA127;
+var
+  LCommand: TQ3UserCmd;
+begin
+  Down(Ord('W'));
+  Down(Ord('D'));
+  LCommand := Command;
+  Assert.AreEqual<Integer>(127, LCommand.ForwardMove);
+  Assert.AreEqual<Integer>(127, LCommand.RightMove);
+  // BUTTON_ANY, and no BUTTON_WALKING
+  Assert.AreEqual<Integer>(2048, LCommand.Buttons);
+end;
+
+procedure TTestQ3UserCmdBuilder.ShiftDovrebbeCamminare;
+var
+  LCommand: TQ3UserCmd;
+begin
+  Down(Ord('S'));
+  Down(Ord('A'));
+  Down(VK_SHIFT);
+  LCommand := Command;
+  Assert.AreEqual<Integer>(-64, LCommand.ForwardMove);
+  Assert.AreEqual<Integer>(-64, LCommand.RightMove);
+  Assert.AreEqual<Integer>(16 or 2048, LCommand.Buttons);
+end;
+
+procedure TTestQ3UserCmdBuilder.TastiOppostiSiDovrebberoAnnullare;
+begin
+  Down(Ord('W'));
+  Down(Ord('S'));
+  Assert.AreEqual<Integer>(0, Command.ForwardMove);
+end;
+
+procedure TTestQ3UserCmdBuilder.SaltoEAbbassamentoDovrebberoMuovereInVerticale;
+begin
+  Down(VK_SPACE);
+  Assert.AreEqual<Integer>(127, Command.UpMove);
+  Up(VK_SPACE);
+  Command;
+  Down(Ord('C'));
+  Assert.AreEqual<Integer>(-127, Command.UpMove);
+end;
+
+procedure TTestQ3UserCmdBuilder.LoSparoDovrebbePremereIlPulsante;
+begin
+  Down(VK_CONTROL);
+  Assert.AreEqual<Integer>(1 or 2048, Command.Buttons);
+end;
+
+procedure TTestQ3UserCmdBuilder.UnToccoDiSparoDovrebbeEssereMandatoUnaVolta;
+begin
+  Down(VK_CONTROL);
+  Up(VK_CONTROL);
+  Assert.AreEqual<Integer>(1, Command.Buttons);
+  Assert.AreEqual<Integer>(0, Command.Buttons);
+end;
+
+procedure TTestQ3UserCmdBuilder.UnTastoLasciatoNelFrameDovrebbeValereMeta;
+begin
+  Down(Ord('W'));
+  Up(Ord('W'));
+  Assert.AreEqual<Integer>(63, Command.ForwardMove);
+  Assert.AreEqual<Integer>(0, Command.ForwardMove);
+end;
+
+procedure TTestQ3UserCmdBuilder.IlMouseDovrebbeGirareLaVista;
+var
+  LCommand: TQ3UserCmd;
+begin
+  // right and down turn right (the yaw decreases) and look down (the pitch increases); 100 * 5 * 0.022 = 11 degrees
+  FMouse.X := 100;
+  FMouse.Y := 100;
+  LCommand := Command;
+  CheckAngle(Trunc(-11.0 * 65536 / 360) and $FFFF, LCommand.Angles[ANGLE_YAW]);
+  CheckAngle(Trunc(11.0 * 65536 / 360), LCommand.Angles[ANGLE_PITCH]);
+  // the view stays where it was turned
+  Assert.AreEqual<Integer>(LCommand.Angles[ANGLE_YAW], Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.SenzaSensibilitaIlMouseNonDovrebbeMuovere;
+begin
+  FContext.Sensitivity := 0;
+  FMouse.X := 100;
+  Assert.AreEqual<Integer>(0, Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.ConAltIlMouseDovrebbeMuovereIlGiocatore;
+var
+  LCommand: TQ3UserCmd;
+begin
+  Down(VK_MENU);
+  // 20 * 5 * 0.25 = 25
+  FMouse.X := 20;
+  FMouse.Y := -20;
+  LCommand := Command;
+  Assert.AreEqual<Integer>(25, LCommand.RightMove);
+  Assert.AreEqual<Integer>(25, LCommand.ForwardMove);
+  Assert.AreEqual<Integer>(0, LCommand.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.LaVistaNonDovrebbeInclinarsiPiuDi90GradiPerComando;
+begin
+  FMouse.Y := 100000;
+  Assert.AreEqual<Integer>(16384, Command.Angles[ANGLE_PITCH]);
+end;
+
+procedure TTestQ3UserCmdBuilder.LeFrecceDovrebberoGirareA140GradiAlSecondo;
+begin
+  // 50 ms at 140 degrees a second: 7 degrees
+  Down(VK_LEFT);
+  CheckAngle(Trunc(7.0 * 65536 / 360), Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.UnNuovoGamestateDovrebbeAzzerareLaVista;
+begin
+  FMouse.X := 100;
+  Command;
+  FContext.Gamestate := 2;
+  Assert.AreEqual<Integer>(0, Command.Angles[ANGLE_YAW]);
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TTestQ3UserCmdBuilder);
+
+end.

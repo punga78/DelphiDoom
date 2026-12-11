@@ -17,7 +17,7 @@ uses
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.ServerCommands, DelphiDoom.Quake3.DedicatedLoop,
   DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
-  DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf;
+  DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf;
 
 type
   /// <summary>
@@ -52,6 +52,8 @@ type
     RenderSystem: IQ3RenderSystem;
     /// <summary>With -glwindow: the window and the context cgame is drawn in</summary>
     Screen: IQ3Screen;
+    /// <summary>With -glwindow: the keys and buttons of the window</summary>
+    Input: IQ3KeyInput;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
@@ -112,7 +114,9 @@ begin
   Parts.Screen := nil;
   // the tables of the renderer read the files: they go before the file system
   Parts.RenderSystem := nil;
+  // the builder of the client's commands (and the mouse it reads) goes with it; it does not touch the window
   Parts.Dummy.Free;
+  Parts.Input := nil;
   Parts.ClientConsole.Free;
   Parts.ServerNetworkIntf := nil;
   Parts.ServerNetwork := nil;

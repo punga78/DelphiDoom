@@ -22,7 +22,7 @@ uses
   System.SysUtils, DelphiDoom.Net.Transport.Intf, DelphiDoom.Console.Q3.Intf, DelphiDoom.Net.Q3.Intf,
   DelphiDoom.Net.Q3.EntityStateCodec, DelphiDoom.Net.Q3.PlayerStateCodec, DelphiDoom.Net.Q3.ServerMessageParser,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientPacketWriter,
-  DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server;
+  DelphiDoom.Q3Host.ClientNetwork, DelphiDoom.Q3Host.Server, DelphiDoom.Quake3.Input.Intf;
 
 type
   /// <summary>Where the dummy client is on its way into the game</summary>
@@ -39,9 +39,10 @@ type
   /// <summary>
   ///   The client of a server in the same process, without a screen, a sound or a cgame: it joins over the
   ///   network of the process (the netchan of both sides on a wire in memory), takes the gamestate and the
-  ///   snapshots through the parser of the messages and every frame sends a user command that walks forward and
-  ///   turns, so the player is in the game and the bots have somebody to see. What the C does in CL_Frame
-  ///   splits in two calls to be put around the frame of the server: SendFrame before it and ReceiveFrame after
+  ///   snapshots through the parser of the messages and every frame sends a user command: the one of the source it
+  ///   is given (the keyboard and mouse of the window), otherwise one that walks forward and turns, so the player
+  ///   is in the game and the bots have somebody to see. What the C does in CL_Frame splits in two calls to be put
+  ///   around the frame of the server: SendFrame before it and ReceiveFrame after
   /// </summary>
   TQ3DummyClient = class
   strict private
@@ -66,19 +67,23 @@ type
       FSnapshots: Integer;
       FLastSnapshot: Integer;
       FEntities: Integer;
+      FCommands: IQ3UserCmdSource;
     procedure AddWalkCommand;
+    procedure AddSourceCommand(AMilliseconds: Integer);
     procedure CountSnapshot;
     function GetServerMessageSequence: Integer;
   public
     /// <summary>
     ///   The client speaks on ATransport (node 1 is the server) with the coder the server uses; it asks the server
-    ///   only for its time. The arguments are the console's (the C has one tokenizer for everybody)
+    ///   only for its time. The arguments are the console's (the C has one tokenizer for everybody). Without
+    ///   ACommands the player walks forward and turns
     /// </summary>
     constructor Create(const AServer: TQ3Server; const ATransport: INetTransport;
-      const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder);
+      const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder;
+      const ACommands: IQ3UserCmdSource = nil);
     destructor Destroy; override;
     /// <summary>The first half of the frame: the connection goes on, or a packet with a command goes to the server</summary>
-    procedure SendFrame;
+    procedure SendFrame(AMilliseconds: Integer = 0);
     /// <summary>The second half of the frame: what the server sent is read</summary>
     procedure ReceiveFrame;
     /// <summary>Where the client is on its way into the game</summary>
@@ -99,14 +104,15 @@ implementation
 
 uses
   DelphiDoom.Net.Q3.Factory, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.ClientMessageSink,
-  DelphiDoom.Net.Q3.ServerMessage.Intf;
+  DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Quake3.Types;
 
 { TQ3DummyClient }
 
 constructor TQ3DummyClient.Create(const AServer: TQ3Server; const ATransport: INetTransport;
-  const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder);
+  const AArguments: IQ3CommandArguments; const ACoder: IQ3HuffmanCoder; const ACommands: IQ3UserCmdSource);
 begin
   inherited Create;
+  FCommands := ACommands;
   FServer := AServer;
   FCoder := ACoder;
   FState := TQ3ClientState.Create(AArguments);
@@ -152,6 +158,19 @@ begin
   FState.AddUserCommand(LCommand);
 end;
 
+procedure TQ3DummyClient.AddSourceCommand(AMilliseconds: Integer);
+var
+  LContext: TQ3CommandContext;
+begin
+  LContext := Default(TQ3CommandContext);
+  LContext.ServerTime := FServer.Time + 50;
+  LContext.Milliseconds := AMilliseconds;
+  LContext.Weapon := FState.UserCmdValue;
+  LContext.Sensitivity := FState.Sensitivity;
+  LContext.Gamestate := FState.GamestateCount;
+  FState.AddUserCommand(FCommands.CreateCommand(LContext));
+end;
+
 procedure TQ3DummyClient.CountSnapshot;
 var
   LNumber, LTime: Integer;
@@ -166,7 +185,7 @@ begin
   end;
 end;
 
-procedure TQ3DummyClient.SendFrame;
+procedure TQ3DummyClient.SendFrame(AMilliseconds: Integer);
 begin
   case FPhase of
     TQ3DummyClientPhase.Waiting:
@@ -188,7 +207,10 @@ begin
     TQ3DummyClientPhase.Playing:
       begin
         Inc(FFrames);
-        AddWalkCommand;
+        if Assigned(FCommands) then
+          AddSourceCommand(AMilliseconds)
+        else
+          AddWalkCommand;
         FNetwork.SendPacket;
       end;
   end;

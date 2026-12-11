@@ -53,6 +53,20 @@ type
     Help: Boolean;
   end;
 
+  /// <summary>What a user command needs to know of the client at its frame</summary>
+  TQ3CommandContext = record
+    /// <summary>cl.serverTime of the command</summary>
+    ServerTime: Integer;
+    /// <summary>The milliseconds of the frame</summary>
+    Milliseconds: Integer;
+    /// <summary>cl.cgameUserCmdValue: the weapon cgame has selected</summary>
+    Weapon: Integer;
+    /// <summary>cl.cgameSensitivity</summary>
+    Sensitivity: Single;
+    /// <summary>Counts the gamestates: a new one clears the view angles</summary>
+    Gamestate: Integer;
+  end;
+
 implementation
 
 end.

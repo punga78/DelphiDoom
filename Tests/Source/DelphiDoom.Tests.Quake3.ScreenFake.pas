@@ -11,7 +11,7 @@ unit DelphiDoom.Tests.Quake3.ScreenFake;
 interface
 
 uses
-  DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Q3Render.Context.Intf;
+  DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf, DelphiDoom.Q3Render.Context.Intf;
 
 type
   /// <summary>IQ3Screen over a given context: the player closes it when Open is set to False</summary>
@@ -27,6 +27,8 @@ type
     function GetContext: IQ3GlContext;
     /// <inheritdoc/>
     function Pump: Boolean;
+    /// <inheritdoc/>
+    function GetMouseLook: IQ3MouseLook;
     /// <summary>What Pump answers</summary>
     property Open: Boolean read FOpen write FOpen;
     /// <summary>How many times Pump was called</summary>
@@ -45,6 +47,11 @@ end;
 function TQ3FakeScreen.GetContext: IQ3GlContext;
 begin
   Result := FContext;
+end;
+
+function TQ3FakeScreen.GetMouseLook: IQ3MouseLook;
+begin
+  Result := nil;
 end;
 
 function TQ3FakeScreen.Pump: Boolean;
