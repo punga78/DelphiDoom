@@ -1,0 +1,40 @@
+# IdTech4\Doom3 — note per Claude
+
+Issue #255, fase 3 di `docs\DOOM3_CENSIMENTO.md`: il programma `Doom3 -headless` e il composition root del motore.
+Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco** sta nella libreria
+(`IdTech4\D3Game`, `TD3GameComposition`).
+
+## Unit (una classe per unit, `DelphiDoom.Doom3.*`)
+
+| Unit | Ruolo |
+|---|---|
+| `Engine` (`TD3Engine`) | composition root: console, file system, `idCommon`, tasti, usercmd, sessione, `TD3LifecycleServices` |
+| `Application` (`TD3HeadlessApplication`) | opzioni, fotogrammi, riepilogo, codici di uscita |
+| `EngineSteps` | `ID3StartupSteps`: cvar, comando `map` (`Session_Map_f`), crea e libera il gioco (`LoadGameDLL`) |
+| `Files`, `EngineFile` | `Framework\Wad` dietro `IIdLibFileSystem`, `ID3CommonFileSystem`, `ID3FileSystemSetup` |
+| `CVars` | `ICVarSystem` dietro i contratti dei cvar di `D3Host`; registra i cvar del motore |
+| `ProcessSystem` | le `Sys_*`: `Quit`/`Error` sollevano `ED3ProgramExit` |
+| `HeadlessStubs` | tutto cio' che non c'e' (renderer, suono, rete, tastiera, mouse, interfacce) |
+| `EngineLinks`, `EngineLog`, `HostControls`, `ConsoleSubsystem`, `DeclSubsystem`, `Types` | collegamenti tardivi e adattatori piccoli |
+
+## Regole che costano
+
+- **Ordine di distruzione** (distruttore di `TD3Engine`): `Shutdown`, ciclo di vita, passi (che liberano il gioco),
+  sessione, usercmd **prima** dei tasti, `TD3CommonHost`, console per ultima.
+- **Il gioco vive tra `LoadGameDLL` e `UnloadGameDLL`**: muore prima di file system, dichiarazioni e cvar.
+- **`exec` e il file system**: la console nasce prima di sapere dove sono le cartelle; `TD3EngineFiles` riceve i cvar
+  con `Attach` e non trova nulla prima di `Init`.
+- Senza renderer ogni `Error` di `idCommon` e' fatale (come nell'originale): `Shutdown` e poi `Sys_Error`.
+  `TD3Engine.Shutdown` non lo ripete (`ShuttingDown`).
+- Gli errori del **gioco** (`ED3GameException`, errori degli script) non passano da `idCommon`: escono dal
+  fotogramma e li prende `TD3HeadlessApplication` (uscita 1).
+
+## Cosa non c'e' e cosa con i dati veri probabilmente non va
+
+- Mai provato con un `pak000.pk4`. Attesi problemi: `script/doom_main.script` vero dichiara con `scriptEvent`
+  eventi di classi non portate (il compilatore li rifiuta); `_tracemodel` deve essere dichiarato in un `.mtr`
+  (`TD3MaterialCatalog`); le classi non portate danno un avviso e l'entita' non nasce; `reloadLanguage` e
+  `s_restart` sono comandi sconosciuti.
+- Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
+- Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 5, `D3Game.Composition` 6), su un disco e file in
+  memoria.

@@ -1,0 +1,133 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the headless Doom 3 program - the whole engine over a  }
+{  disk in memory                                                              }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.Doom3.Application;
+
+{$I DelphiDoom.Doom3.inc}
+
+interface
+
+uses
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf,
+  DelphiDoom.Tests.Wad.MemoryWriteDisk;
+
+type
+  [TestFixture]
+  [Category('Doom3')]
+  TTestDoom3Application = class
+  strict private
+    FDisk: TMemoryWriteDisk;
+    FDiskRef: IGameDisk;
+    FOutput: TStringBuilder;
+    function Run(const AArguments: TArray<string>): Integer;
+    function Output: string;
+  public
+    [Setup]
+    procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure DovrebbeCaricareLaMappaFareIFotogrammiEStampareIlRiepilogo;
+    [Test]
+    procedure DovrebbeUscireConErroreSeLaMappaNonEsiste;
+    [Test]
+    procedure DovrebbeUscireConErroreSenzaIDati;
+    [Test]
+    procedure DovrebbeChiedereLOpzioneHeadless;
+    [Test]
+    procedure DovrebbeRifiutareUnNumeroDiFotogrammiNonValido;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.Clock.ManualClock, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Application,
+  DelphiDoom.Tests.D3Game.MapRig, DelphiDoom.Tests.D3Game.SyntheticData;
+
+const
+  SBase = 'c:\doom3';
+  SGameFolder = 'c:\doom3\base\';
+
+procedure TTestDoom3Application.Setup;
+begin
+  FDisk := TMemoryWriteDisk.Create;
+  FDiskRef := FDisk;
+  FDisk.AddText(SGameFolder + 'script\doom_defs.script', string(TD3SyntheticData.DOOM_DEFS));
+  FDisk.AddText(SGameFolder + 'script\doom_main.script', string(TD3SyntheticData.DOOM_MAIN));
+  FDisk.AddText(SGameFolder + 'def\maps.def', string(TD3SyntheticData.DECLS));
+  FDisk.AddText(SGameFolder + 'materials\test.mtr', string(TD3SyntheticData.MATERIALS));
+  FDisk.AddText(SGameFolder + 'maps\a.map', string(TD3MapRig.MapText(True)));
+  FDisk.AddText(SGameFolder + 'maps\a.script', string(TD3MapRig.DoorScript('A')));
+  FOutput := TStringBuilder.Create;
+end;
+
+procedure TTestDoom3Application.TearDown;
+begin
+  FreeAndNil(FOutput);
+  FDiskRef := nil;
+end;
+
+function TTestDoom3Application.Run(const AArguments: TArray<string>): Integer;
+var
+  LEnvironment: TD3EngineEnvironment;
+  LOutput: TStringBuilder;
+begin
+  LOutput := FOutput;
+  LEnvironment := Default(TD3EngineEnvironment);
+  LEnvironment.Clock := TManualClock.Create;
+  LEnvironment.Disk := FDiskRef;
+  LEnvironment.DiskWriter := FDisk;
+  LEnvironment.Output :=
+    procedure(const AText: string)
+    begin
+      LOutput.Append(AText);
+    end;
+  LEnvironment.BasePath := SBase;
+  LEnvironment.SavePath := 'c:\save';
+  Result := TD3HeadlessApplication.Run(AArguments, LEnvironment);
+end;
+
+function TTestDoom3Application.Output: string;
+begin
+  Result := FOutput.ToString;
+end;
+
+procedure TTestDoom3Application.DovrebbeCaricareLaMappaFareIFotogrammiEStampareIlRiepilogo;
+begin
+  Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '200', '+map', 'a']), Output);
+  Assert.IsTrue(Output.Contains('default function ran'), Output);
+  Assert.IsTrue(Output.Contains('door A open'), Output);
+  Assert.IsTrue(Output.Contains('map: maps/a' + sLineBreak), Output);
+  Assert.IsTrue(Output.Contains('frames: 200' + sLineBreak), Output);
+  Assert.IsTrue(Output.Contains('entities: '), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeUscireConErroreSeLaMappaNonEsiste;
+begin
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '5', '+map', 'none']), Output);
+  Assert.IsTrue(Output.Contains('Can''t find map maps/none.map'), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeUscireConErroreSenzaIDati;
+begin
+  // the base folder of the command line wins over the default: nothing is there
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '+set', 'fs_basepath', 'c:\empty', '+map', 'a']), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeChiedereLOpzioneHeadless;
+begin
+  Assert.AreEqual(D3_EXIT_USAGE, Run(['+map', 'a']));
+  Assert.IsTrue(Output.Contains('usage:'), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeRifiutareUnNumeroDiFotogrammiNonValido;
+begin
+  Assert.AreEqual(D3_EXIT_USAGE, Run(['-headless', '-frames', 'many', '+map', 'a']));
+end;
+
+end.

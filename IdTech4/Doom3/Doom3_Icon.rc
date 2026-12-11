@@ -1,0 +1,3 @@
+// Icon of Doom3.exe (resource MAINICON, read by the shell).
+// Referenced by {$R} in Doom3.dpr and compiled by MSBuild (RcCompile item in Doom3.dproj): no generated .res is versioned.
+MAINICON ICON "../../IdTech1/Base/base.ico"

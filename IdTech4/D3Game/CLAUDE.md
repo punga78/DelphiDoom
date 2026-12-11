@@ -144,6 +144,16 @@ Licenza: le unit derivano da `SysCvar.cpp`, `Common.cpp`, `CollisionModel_load.c
 - **Non portati**: i segnali (`onSignal` da' un avviso), i 10 fotogrammi di assestamento dopo `SpawnPlayer`, `r_skipSpecular`.
 - **Test**: `Tests.D3Game` (`CVars` 5, `MaterialCatalog` 5, `ScriptHost` 7, `ScriptWorld` 4), `Tests.D3Host` (`D3Game.PlayerMapLoader` 2); dati sintetici, nessuna parita' col C++. `TD3MapRig.AddMap` puo' aggiungere un `info_player_start`.
 
+### Ondata 18: il composition root del gioco
+
+`TD3GameComposition` (`Composition`, GPL v3) e' il solo posto della libreria che conosce le classi concrete: riceve file (`IIdLibFileSystem`), log, `IDeclManager` e `ICVarSystem` e costruisce una volta macchina, clip, classi, gioco e `TD3MapRunner` con gli adattatori di produzione; espone `Loader` (con il giocatore) e `Runner`.
+
+- Registra lui le cartelle di `idGameLocal::Init` (`def`, `fx`, `particles`, `af`, `newpdas`); il manager ricevuto ha gia' i tipi standard e le cartelle di materiali, skin e suoni.
+- Dichiara `idPlayerStart` come entita' senza niente di proprio (non e' in `TD3WorldClasses`, per non cambiare la numerazione dei tipi dei golden).
+- Si libera **prima** di dichiarazioni e cvar: il distruttore scarica la mappa.
+- Il motore e il programma stanno in `IdTech4\Doom3`.
+- Test: `Tests.D3Game.Composition` (6, nel progetto `Tests.D3Host`); nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
@@ -171,4 +181,4 @@ Test: `Tests\DelphiDoom.Tests.D3Game` (13: 7 di parita' e 6 sulle regole del por
 
 ## Cosa resta (vedi il censimento)
 
-Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`, il composition root e il programma `Doom3 -headless` sopra `TD3MapRunner` e gli adattatori dell'ondata 17.
+Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.

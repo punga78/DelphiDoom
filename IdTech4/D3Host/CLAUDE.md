@@ -80,4 +80,6 @@ Test: `Tests\DelphiDoom.Tests.D3Host` (44: 18 + 15 scenari di parita', 9 sulle c
 
 ## Cosa resta (vedi il censimento)
 
+**Ondata 18**: il programma e il composition root esistono (`IdTech4\Doom3`); il testo che segue descrive il lavoro che chiedevano, di cui restano `idSessionLocal`, rete, suono e renderer.
+
 Il programma `Doom3` (fase 3): composition root che costruisca `TD3LifecycleServices` con adattatori su `Framework\Console` (`TIdTech4Console`: cmd e cvar), `Framework\Wad` (file system, `ID3FileSystemSetup`), `IdTech4\Decl`, `Framework\Clock`, il registro dei tasti da `ID3InputDevices` e un adattatore per `TD3Diagnostics`/`TD3EventLoop`; registrare i cvar di `D3_USERCMD_CVARS`, `con_speed`, `com_*` e `net_serverDedicated`; `idSessionLocal` vera (menu, `MapLoad`, `ExecuteMapChange`, salvataggi, demo), `idAsyncNetwork`, il suono, il renderer e il gioco (fase 4: entita', fisica, giocatore, IA) con gli eventi di mondo di `idThread` (5a, 5b). Senza il gioco un eseguibile parte, esegue `Init` e un ciclo di fotogrammi senza entita'.

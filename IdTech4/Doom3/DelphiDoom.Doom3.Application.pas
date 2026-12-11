@@ -1,0 +1,181 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 headless program - options, frames and summary           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Doom3.Application;
+
+{$I DelphiDoom.Doom3.inc}
+
+interface
+
+uses
+  System.SysUtils, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.Engine;
+
+const
+  /// <summary>Frames run when <c>-frames</c> is not given</summary>
+  D3_DEFAULT_FRAMES = 60;
+
+type
+  /// <summary>
+  ///   <c>Doom3 -headless [-frames N] +set fs_basepath folder +map name</c>: starts the engine, runs N frames of the
+  ///   map and prints a summary. Every argument that is not an option of the program goes to the engine.
+  /// </summary>
+  TD3HeadlessApplication = class
+  strict private
+    FEnvironment: TD3EngineEnvironment;
+    FFrames: Integer;
+    FHeadless: Boolean;
+    FEngineArguments: TArray<AnsiString>;
+    procedure Print(const AText: string);
+    function TryParse(const AArguments: TArray<string>): Boolean;
+    function Play(const AEngine: TD3Engine): Integer;
+    procedure PrintSummary(const AEngine: TD3Engine);
+    function Execute(const AArguments: TArray<string>): Integer;
+  public
+    /// <summary>A program on the given environment</summary>
+    constructor Create(const AEnvironment: TD3EngineEnvironment);
+    /// <summary>The exit code: 0 done, 1 the engine or the map failed, 2 wrong command line</summary>
+    class function Run(const AArguments: TArray<string>; const AEnvironment: TD3EngineEnvironment): Integer; static;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Types;
+
+const
+  SHeadlessOption = '-headless';
+  SFramesOption = '-frames';
+  SUsage = 'usage: Doom3 -headless [-frames N] +set fs_basepath <folder> +map <name>';
+  SFailure = 'Fatal: %s: %s';
+  SNoMap = 'no map is running: %d frames of %d';
+  SSummaryMap = 'map: %s';
+  SSummaryFrames = 'frames: %d';
+  SSummaryTime = 'game time: %d ms';
+  SSummaryEntities = 'entities: %d';
+  SSummaryWarnings = 'warnings: %d';
+
+constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
+begin
+  inherited Create;
+  FEnvironment := AEnvironment;
+  FFrames := D3_DEFAULT_FRAMES;
+end;
+
+class function TD3HeadlessApplication.Run(const AArguments: TArray<string>;
+  const AEnvironment: TD3EngineEnvironment): Integer;
+var
+  LApplication: TD3HeadlessApplication;
+begin
+  LApplication := TD3HeadlessApplication.Create(AEnvironment);
+  try
+    Result := LApplication.Execute(AArguments);
+  finally
+    LApplication.Free;
+  end;
+end;
+
+procedure TD3HeadlessApplication.Print(const AText: string);
+begin
+  FEnvironment.Output(AText + sLineBreak);
+end;
+
+function TD3HeadlessApplication.TryParse(const AArguments: TArray<string>): Boolean;
+var
+  LIndex: Integer;
+  LEngineStarted: Boolean;
+  LArgument: string;
+begin
+  LEngineStarted := False;
+  LIndex := 0;
+  while LIndex <= High(AArguments) do
+  begin
+    LArgument := AArguments[LIndex];
+    // the options of the program come before the first + command (whose values may start with -)
+    LEngineStarted := LEngineStarted or LArgument.StartsWith('+');
+    if SameText(LArgument, SHeadlessOption) and not LEngineStarted then
+      FHeadless := True
+    else if SameText(LArgument, SFramesOption) and not LEngineStarted then
+    begin
+      Inc(LIndex);
+      if (LIndex > High(AArguments)) or not TryStrToInt(AArguments[LIndex], FFrames) or (FFrames < 1) then
+        Exit(False);
+    end
+    else if LEngineStarted then
+      FEngineArguments := FEngineArguments + [AnsiString(LArgument)]
+    else
+      Exit(False);
+    Inc(LIndex);
+  end;
+  // there is no renderer: the program has only the headless mode
+  Result := FHeadless;
+end;
+
+function TD3HeadlessApplication.Execute(const AArguments: TArray<string>): Integer;
+var
+  LEngine: TD3Engine;
+begin
+  if not TryParse(AArguments) then
+  begin
+    Print(SUsage);
+    Exit(D3_EXIT_USAGE);
+  end;
+  try
+    LEngine := TD3Engine.Create(FEnvironment);
+    try
+      LEngine.Init(FEngineArguments);
+      Result := Play(LEngine);
+    finally
+      LEngine.Free;
+    end;
+  except
+    on E: ED3ProgramExit do
+      Result := E.ExitCode;
+    on E: Exception do
+    begin
+      Print(Format(SFailure, [E.ClassName, E.Message]));
+      Result := D3_EXIT_FAILURE;
+    end;
+  end;
+end;
+
+function TD3HeadlessApplication.Play(const AEngine: TD3Engine): Integer;
+var
+  LFrame: Integer;
+begin
+  for LFrame := 1 to FFrames do
+  begin
+    AEngine.RunFrame;
+    // the first frame runs the map command; a frame that drops stops the game
+    if AEngine.Session.Status <> TD3SessionState.ssInGame then
+      Break;
+  end;
+  if (AEngine.Session.Status <> TD3SessionState.ssInGame) or (AEngine.Session.GameFrames <> FFrames) then
+  begin
+    Print(Format(SNoMap, [AEngine.Session.GameFrames, FFrames]));
+    Exit(D3_EXIT_FAILURE);
+  end;
+  PrintSummary(AEngine);
+  Result := D3_EXIT_OK;
+end;
+
+procedure TD3HeadlessApplication.PrintSummary(const AEngine: TD3Engine);
+var
+  LNumber: Integer;
+  LEntities: Integer;
+begin
+  LEntities := 0;
+  for LNumber := 0 to D3_MAX_GENTITIES - 1 do
+    if Assigned(AEngine.Game.Game.Entities[LNumber]) then
+      Inc(LEntities);
+  Print(Format(SSummaryMap, [string(AEngine.Session.MapName)]));
+  Print(Format(SSummaryFrames, [AEngine.Session.GameFrames]));
+  Print(Format(SSummaryTime, [AEngine.Game.Game.Time]));
+  Print(Format(SSummaryEntities, [LEntities]));
+  Print(Format(SSummaryWarnings, [AEngine.Common.Diagnostics.WarningCount]));
+end;
+
+end.

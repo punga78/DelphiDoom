@@ -1,0 +1,264 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 headless program - composition root of the engine        }
+{                                                                              }
+{  Port of Doom 3 (id Software): the objects that framework\Common.cpp uses as }
+{  globals, built and connected in the order idCommon needs them.              }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
+{                                                                              }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Doom3.Engine;
+
+{$I DelphiDoom.Doom3.inc}
+
+interface
+
+uses
+  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Host.Common, DelphiDoom.D3Host.Session,
+  DelphiDoom.D3Host.KeyInput, DelphiDoom.D3Host.Lifecycle, DelphiDoom.D3Host.Input.Intf,
+  DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.Types, DelphiDoom.Doom3.CVars, DelphiDoom.Doom3.Files,
+  DelphiDoom.Doom3.EngineLog, DelphiDoom.Doom3.EngineLinks, DelphiDoom.Doom3.EngineSteps,
+  DelphiDoom.Doom3.ProcessSystem, DelphiDoom.Doom3.HeadlessStubs, DelphiDoom.Doom3.DeclSubsystem;
+
+type
+  /// <summary>
+  ///   The engine of a program without a window: console (cmd and cvars), file system, declarations,
+  ///   <c>idCommon</c>, keys, usercmd, session, life cycle and the game. One <c>Init</c> and one <c>Shutdown</c> per
+  ///   object; <c>RunFrame</c> runs one tic and one frame.
+  /// </summary>
+  TD3Engine = class
+  strict private
+    FConsole: TIdTech4Console;
+    FLog: TD3EngineLog;
+    FLinks: TD3EngineLinks;
+    FCommon: TD3CommonHost;
+    FSteps: TD3EngineSteps;
+    FSession: TD3Session;
+    FKeys: TD3KeyInput;
+    FLifecycle: TD3Lifecycle;
+    // the interfaces keep the counted objects alive
+    FLogRef: IInterface;
+    FLinksRef: IInterface;
+    FStepsRef: IInterface;
+    FSessionRef: IInterface;
+    FKeysRef: IInterface;
+    FUsercmdRef: ID3UsercmdGenerator;
+    FLifecycleRef: IInterface;
+    FInitialized: Boolean;
+    procedure BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
+      const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
+    procedure BuildInput(const ACVars: TD3EngineCVars; const AStubs: TD3HeadlessStubs);
+    procedure BuildLifecycle(const AFiles: TD3EngineFiles; const ACVars: TD3EngineCVars;
+      const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs; const ADeclarations: TD3DeclSubsystem);
+    function GetGame: TD3GameComposition;
+  public
+    /// <summary>Builds every object of the engine; nothing is started</summary>
+    constructor Create(const AEnvironment: TD3EngineEnvironment);
+    destructor Destroy; override;
+    /// <summary>
+    ///   <c>idCommonLocal::Init</c> with the arguments without the program name (<c>+set</c>, <c>+map</c>...). The
+    ///   <c>+</c> commands run in the first frame.
+    /// </summary>
+    procedure Init(const AArguments: TArray<AnsiString>);
+    /// <summary>One 60 Hz tic and one <c>idCommonLocal::Frame</c></summary>
+    procedure RunFrame;
+    /// <summary><c>idCommonLocal::Shutdown</c>; harmless the second time and before <c>Init</c></summary>
+    procedure Shutdown;
+    /// <summary>The session</summary>
+    property Session: TD3Session read FSession;
+    /// <summary>The parts of <c>idCommon</c></summary>
+    property Common: TD3CommonHost read FCommon;
+    /// <summary>The game (nil before <c>Init</c> and after <c>Shutdown</c>)</summary>
+    property Game: TD3GameComposition read GetGame;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Factory, DelphiDoom.D3Host.UsercmdGen,
+  DelphiDoom.D3Host.Lifecycle.Intf, DelphiDoom.Doom3.ConsoleSubsystem, DelphiDoom.Doom3.HostControls;
+
+const
+  SGameName = 'DOOM 3';
+  SVersion = 'DOOM 3 headless (DelphiDoom)';
+
+constructor TD3Engine.Create(const AEnvironment: TD3EngineEnvironment);
+var
+  LFiles: TD3EngineFiles;
+  LFilesRef: IIdLibFileSystem;
+  LCVars: TD3EngineCVars;
+  LCVarsRef: ID3CommonCVars;
+  LSystem: TD3ProcessSystem;
+  LSystemRef: ID3CommonSystem;
+  LStubs: TD3HeadlessStubs;
+  LStubsRef: ID3Subsystem;
+  LDeclarations: TD3DeclSubsystem;
+  LDeclarationsRef: ID3Subsystem;
+begin
+  inherited Create;
+  FLog := TD3EngineLog.Create;
+  FLogRef := FLog;
+  // "exec" reads from the file system, which finds nothing before it is started
+  LFiles := TD3EngineFiles.Create(AEnvironment.Disk, AEnvironment.DiskWriter);
+  LFilesRef := LFiles;
+  FConsole := TIdTech4Console.Create(FLog, nil, LFilesRef);
+  LFiles.Attach(FConsole.CVars);
+  LCVars := TD3EngineCVars.Create(FConsole.CVars);
+  LCVarsRef := LCVars;
+  LStubs := TD3HeadlessStubs.Create;
+  LStubsRef := LStubs;
+  LSystem := TD3ProcessSystem.Create(AEnvironment.Clock, AEnvironment.Output);
+  LSystemRef := LSystem;
+  FLinks := TD3EngineLinks.Create;
+  FLinksRef := FLinks;
+
+  BuildCommon(AEnvironment, LFiles, LCVars, LSystem, LStubs);
+  BuildInput(LCVars, LStubs);
+
+  LDeclarations := TD3DeclSubsystem.Create(LFiles, FLog);
+  LDeclarationsRef := LDeclarations;
+  FSteps := TD3EngineSteps.Create(LCVars, FConsole.CVars, FConsole.Commands, LFilesRef, LDeclarations, FLinks,
+    FLog, AnsiString(AEnvironment.BasePath), AnsiString(AEnvironment.SavePath));
+  FStepsRef := FSteps;
+  FSession := TD3Session.Create(FCommon.State, FLinks, FLinks);
+  FSessionRef := FSession as IInterface;
+  FSteps.Attach(FSession, FCommon.Printer);
+
+  BuildLifecycle(LFiles, LCVars, LSystem, LStubs, LDeclarations);
+  FLinks.Attach(FLifecycle, FKeys, FSession);
+end;
+
+procedure TD3Engine.BuildCommon(const AEnvironment: TD3EngineEnvironment; const AFiles: TD3EngineFiles;
+  const ACVars: TD3EngineCVars; const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs);
+var
+  LServices: TD3HostServices;
+begin
+  LServices := Default(TD3HostServices);
+  LServices.CVars := ACVars;
+  LServices.Settings := ACVars;
+  LServices.System := ASystem;
+  LServices.Console := AStubs;
+  LServices.Session := FLinks;
+  LServices.Render := AStubs;
+  LServices.Files := AFiles;
+  LServices.Calendar := ASystem;
+  LServices.Lifecycle := FLinks;
+  LServices.Buffer := FConsole.Buffer;
+  LServices.Keys := FLinks;
+  LServices.Events := AStubs;
+  LServices.Journal := ACVars;
+  FCommon := TD3HostFactory.CreateCommon(LServices);
+  FLog.Attach(FCommon.Printer, FCommon.Diagnostics);
+end;
+
+procedure TD3Engine.BuildInput(const ACVars: TD3EngineCVars; const AStubs: TD3HeadlessStubs);
+var
+  LUsercmd: TD3UsercmdGen;
+begin
+  FKeys := TD3KeyInput.Create(FConsole.Commands, FConsole.Buffer, FCommon.Printer, AStubs, ACVars);
+  FKeysRef := FKeys as IInterface;
+  LUsercmd := TD3UsercmdGen.Create(FCommon.State, ACVars, FKeys, AStubs, AStubs, FCommon.Errors, AStubs);
+  FUsercmdRef := LUsercmd;
+  FKeys.SetUsercmd(LUsercmd);
+end;
+
+procedure TD3Engine.BuildLifecycle(const AFiles: TD3EngineFiles; const ACVars: TD3EngineCVars;
+  const ASystem: TD3ProcessSystem; const AStubs: TD3HeadlessStubs; const ADeclarations: TD3DeclSubsystem);
+var
+  LControls: TD3HostControls;
+  LServices: TD3LifecycleServices;
+begin
+  LControls := TD3HostControls.Create(FCommon);
+  LServices := Default(TD3LifecycleServices);
+  LServices.IdLib := AStubs;
+  LServices.CmdSystem := TD3ConsoleSubsystem.Create(FConsole);
+  LServices.CVarSystem := AStubs;
+  LServices.Decl := ADeclarations;
+  LServices.UI := AStubs;
+  LServices.Render := AStubs;
+  LServices.Keys := FKeys;
+  LServices.Console := AStubs;
+  LServices.Usercmd := FUsercmdRef;
+  LServices.Session := FSession;
+  LServices.Screen := FSession;
+  LServices.Sound := AStubs;
+  LServices.Net := AStubs;
+  LServices.FileSetup := AFiles;
+  LServices.Files := AFiles;
+  LServices.Events := LControls;
+  LServices.Sys := ASystem;
+  LServices.System := ASystem;
+  LServices.CVarServices := ACVars;
+  LServices.CVarValues := ACVars;
+  LServices.CommonCVars := ACVars;
+  LServices.Buffer := FConsole.Buffer;
+  LServices.CommandLine := FCommon.CommandLine;
+  LServices.Warnings := LControls;
+  LServices.LogFile := FCommon.Printer;
+  LServices.Printer := FCommon.Printer;
+  LServices.Errors := FCommon.Errors;
+  LServices.Language := AStubs;
+  LServices.Startup := FSteps;
+  LServices.FrameSteps := AStubs;
+  FLifecycle := TD3Lifecycle.Create(FCommon.State, LServices, SGameName, SVersion);
+  FLifecycleRef := FLifecycle as IInterface;
+end;
+
+destructor TD3Engine.Destroy;
+begin
+  Shutdown;
+  if Assigned(FLinks) then
+  begin
+    FLinks.Attach(nil, nil, nil);
+    FLinks.SetGame(nil);
+  end;
+  // the life cycle holds the services; the game goes with the steps
+  FLifecycleRef := nil;
+  FStepsRef := nil;
+  FSessionRef := nil;
+  FUsercmdRef := nil;
+  FKeysRef := nil;
+  if Assigned(FLog) then
+    FLog.Detach;
+  FCommon.Free;
+  FLinksRef := nil;
+  FConsole.Free;
+  FLogRef := nil;
+  inherited Destroy;
+end;
+
+function TD3Engine.GetGame: TD3GameComposition;
+begin
+  Result := nil;
+  if Assigned(FStepsRef) then
+    Result := FSteps.Game;
+end;
+
+procedure TD3Engine.Init(const AArguments: TArray<AnsiString>);
+begin
+  FInitialized := True;
+  FLifecycle.Init(AArguments);
+end;
+
+procedure TD3Engine.RunFrame;
+begin
+  FLifecycle.SingleAsyncTic;
+  FLifecycle.Frame;
+end;
+
+procedure TD3Engine.Shutdown;
+begin
+  // a fatal error of idCommon has already done it
+  if FInitialized and not FLifecycle.ShuttingDown then
+    FLifecycle.Shutdown;
+end;
+
+end.

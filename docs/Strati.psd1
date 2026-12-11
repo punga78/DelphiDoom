@@ -137,6 +137,7 @@
     'IdTech4\Quake3' = 'IdTech4'
     'IdTech4\D3Host' = 'IdTech4'
     'IdTech4\D3Game' = 'IdTech4'
+    'IdTech4\Doom3' = 'IdTech4'
     'IdTech4\Pmove' = 'IdTech4'
     'IdTech4\NetQ3' = 'IdTech4'
     'IdTech4\DoomScript' = 'IdTech4'
