@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Logging.Intf, DelphiDoom.Wad.Fs.Intf, DelphiDoom.OpenGl.Recorder.Intf,
-  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Intf;
+  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Backend.Gl;
 
 type
   /// <summary>The only place that knows the classes of the library</summary>
@@ -44,11 +44,12 @@ type
     ///   R1: the same adapter, and the scene that cgame builds also goes through the front end (the list of drawSurfs)
     ///   and, between BeginFrame and EndFrame of the adapter, through the backend into ARecorder (a recorder of GL
     ///   calls: no context is made). The object behind the interface is a TQ3HostRendererAdapter, which has the
-    ///   frame calls and the renderer with its numbers
+    ///   frame calls and the renderer with its numbers. With ASink the calls of the backend go to it (the sink of a
+    ///   GL context) and ARecorder only sees the frames
     /// </summary>
     class function CreateRenderingHostRenderer(const AInner: IQ3HostRenderer; const ASystem: IQ3RenderSystem;
       const ARecorder: IGlCallRecorder; const ALog: ILog = nil;
-      const ANowMilliseconds: TFunc<Integer> = nil): IQ3HostRenderer; static;
+      const ANowMilliseconds: TFunc<Integer> = nil; const ASink: IQ3GlSink = nil): IQ3HostRenderer; static;
   end;
 
 implementation
@@ -107,7 +108,7 @@ end;
 
 class function TQ3RenderFactory.CreateRenderingHostRenderer(const AInner: IQ3HostRenderer;
   const ASystem: IQ3RenderSystem; const ARecorder: IGlCallRecorder; const ALog: ILog;
-  const ANowMilliseconds: TFunc<Integer>): IQ3HostRenderer;
+  const ANowMilliseconds: TFunc<Integer>; const ASink: IQ3GlSink): IQ3HostRenderer;
 var
   LAdapter: TQ3HostRendererAdapter;
   LTable: TQ3ShaderTable;
@@ -137,7 +138,7 @@ begin
       begin
         Result := LAdapter.HostModelHandle(AHostHandle);
       end,
-      TQ3RenderSettings.Defaults, 640, 480, LNow));
+      TQ3RenderSettings.Defaults, 640, 480, LNow, ASink));
 end;
 
 end.
