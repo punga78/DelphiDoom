@@ -31,7 +31,7 @@ Il testo e' ripulito da commenti (`//`, `{ }`, `(* *)`) e stringhe prima di appl
 
 | Id | Gravita | Cosa verifica |
 |---|---|---|
-| S02 | media | intestazione di licenza `{****...` nelle prime 5 righe (non nei `.dpr`) |
+| S02 | media | intestazione di licenza `{****...` nelle prime 5 righe, oppure l'intestazione storica del progetto originale (blocco `//` che comincia con trattini e nomina la GNU General Public License, accettata il 2026-12-11) (non nei `.dpr`) |
 | S03 | media | `{$I <file>}` subito dopo la riga `unit` (non `{$I+}`; mai nei `.dpr`) |
 | S04 | bassa | `{$IFDEF/IFNDEF/ELSE/ENDIF/IF/IFEND/ELSEIF/IFOPT}` a colonna 0 (quelle dentro commenti e stringhe non contano) |
 | S05 | alta | una sola classe, record o interfaccia di primo livello nella sezione `interface`; escluse le eccezioni (`class(Exception...)`), le dichiarazioni anticipate, i tipi annidati e le unit `*.Types`. E' applicata alla lettera: comprende anche i record e le unit `*.Intf` con piu' interfacce |

@@ -573,6 +573,14 @@ namespace Stile
         bool found = false;
         for (int ln = 1; ln <= 5 && ln <= L.LineStarts.Count; ln++)
           if (LicenseRx.IsMatch(L.LineText(ln))) { found = true; break; }
+        // the historic header of the original project: a block of // that opens with dashes and names the GPL
+        if (!found && L.LineStarts.Count >= 1 && L.LineText(1).StartsWith("//----------"))
+          for (int ln = 2; ln <= 25 && ln <= L.LineStarts.Count; ln++)
+          {
+            string line = L.LineText(ln);
+            if (!line.StartsWith("//")) break;
+            if (line.IndexOf("GNU General Public License", StringComparison.Ordinal) >= 0) { found = true; break; }
+          }
         if (!found) Emit("S02", 1, "manca l'intestazione di licenza {*****} nelle prime righe");
       }
       bool s15 = On("S15");
