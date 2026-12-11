@@ -128,7 +128,7 @@ begin
   FSteps := TD3EngineSteps.Create(LCVars, FConsole.CVars, FConsole.Commands, LFilesRef, LDeclarations, FLinks,
     FLog, AnsiString(AEnvironment.BasePath), AnsiString(AEnvironment.SavePath));
   FStepsRef := FSteps;
-  FSession := TD3Session.Create(FCommon.State, FLinks, FLinks);
+  FSession := TD3Session.Create(FCommon.State, FLinks, FLinks, FLinks);
   FSessionRef := FSession as IInterface;
   FSteps.Attach(FSession, FCommon.Printer);
 

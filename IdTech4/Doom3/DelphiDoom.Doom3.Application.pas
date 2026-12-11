@@ -21,7 +21,8 @@ const
 type
   /// <summary>
   ///   <c>Doom3 -headless [-frames N] +set fs_basepath folder +map name</c>: starts the engine, runs N frames of the
-  ///   map and prints a summary. Every argument that is not an option of the program goes to the engine.
+  ///   map and prints a summary. A map may ask for another one (the run goes on there) or end the game (the run
+  ///   stops there, which is not an error). Every argument that is not an option of the program goes to the engine.
   /// </summary>
   TD3HeadlessApplication = class
   strict private
@@ -44,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types;
 
 const
   SHeadlessOption = '-headless';
@@ -57,6 +58,8 @@ const
   SSummaryTime = 'game time: %d ms';
   SSummaryEntities = 'entities: %d';
   SSummaryWarnings = 'warnings: %d';
+  SSummaryCommand = 'session command: %s';
+  SGameEnded = 'the game ended the session after %d frames';
 
 constructor TD3HeadlessApplication.Create(const AEnvironment: TD3EngineEnvironment);
 begin
@@ -152,6 +155,17 @@ begin
     // the first frame runs the map command; a frame that drops stops the game
     if AEngine.Session.Status <> TD3SessionState.ssInGame then
       Break;
+  end;
+  if AEngine.Session.GameCommand <> '' then
+  begin
+    Print(Format(SSummaryCommand, [string(AEngine.Session.GameCommand)]));
+    // died or disconnect: there is no map to sum up
+    if (AEngine.Session.Status = TD3SessionState.ssIdle) and
+      (TD3SessionCommand.Parse(AEngine.Session.GameCommand).Action = saStop) then
+    begin
+      Print(Format(SGameEnded, [AEngine.Session.GameFrames]));
+      Exit(D3_EXIT_OK);
+    end;
   end;
   if (AEngine.Session.Status <> TD3SessionState.ssInGame) or (AEngine.Session.GameFrames <> FFrames) then
   begin

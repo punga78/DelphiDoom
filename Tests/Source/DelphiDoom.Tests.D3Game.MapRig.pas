@@ -19,7 +19,7 @@ uses
   System.SysUtils, DelphiDoom.Decl.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Host.Session.Intf,
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ScriptBridge,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
-  DelphiDoom.Tests.DoomScript.Rig;
+  DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar;
 
 type
   /// <summary>
@@ -40,6 +40,8 @@ type
     FRunner: TD3MapRunner;
     FLoader: ID3MapLoader;
     FFrames: ID3GameRunner;
+    FNightmare: TD3FakeNightmareCVar;
+    FNightmareRef: ID3NightmareCVar;
   public
     /// <summary>Everything but a map</summary>
     constructor Create;
@@ -62,6 +64,8 @@ type
     property Game: TD3GameLocal read FGame;
     /// <summary>The runner under test</summary>
     property Runner: TD3MapRunner read FRunner;
+    /// <summary>The cvar of the nightmare mode</summary>
+    property Nightmare: TD3FakeNightmareCVar read FNightmare;
   end;
 
 implementation
@@ -71,7 +75,7 @@ uses
   DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory, DelphiDoom.Collision.Factory,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.Settings,
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,
-  DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.Target.Classes,
+  DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
@@ -90,6 +94,11 @@ const
     'entityDef target_setshaderparm { "spawnclass" "idTarget_SetShaderParm" }'#10 +
     'entityDef target_setshadertime { "spawnclass" "idTarget_SetShaderTime" }'#10 +
     'entityDef target_fadeentity { "spawnclass" "idTarget_FadeEntity" }'#10 +
+    'entityDef target_sessioncommand { "spawnclass" "idTarget_SessionCommand" }'#10 +
+    'entityDef target_endlevel { "spawnclass" "idTarget_EndLevel" }'#10 +
+    'entityDef target_lightfadein { "spawnclass" "idTarget_LightFadeIn" }'#10 +
+    'entityDef target_lightfadeout { "spawnclass" "idTarget_LightFadeOut" }'#10 +
+    'entityDef light { "spawnclass" "idLight" }'#10 +
     'entityDef damage_generic { "damage" "10" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
@@ -167,12 +176,16 @@ begin
   LServices.ScriptThreads := FBridge;
   LServices.Clip := FClip;
   LServices.LevelScripts := TD3LevelScripts.Create(LFiles, FScripts.Machine.ScriptProgram);
+  FNightmare := TD3FakeNightmareCVar.Create;
+  FNightmareRef := FNightmare;
+  LServices.NightmareCVar := FNightmareRef;
   FClasses := TD3ClassSystem.Create(LPrinter, FScripts.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
   TD3TargetClasses.Declare(FClasses, FEvents, FGame);
+  TD3Light.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;
   FClasses.Declare('idPlainStart', 'idEntity',

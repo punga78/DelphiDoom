@@ -54,6 +54,7 @@ type
     FClasses: TD3ClassSystem;
     FGame: TD3GameLocal;
     FRunner: ID3GameRunner;
+    FCommands: ID3SessionCommandSource;
     FLoader: ID3MapLoader;
     procedure RegisterDeclFolders(const ARegistry: IDeclRegistry);
     procedure BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
@@ -76,6 +77,8 @@ type
     property Loader: ID3MapLoader read FLoader;
     /// <summary>Runs a frame of the game</summary>
     property Runner: ID3GameRunner read FRunner;
+    /// <summary>What the game asks of the session after a frame</summary>
+    property SessionCommands: ID3SessionCommandSource read FCommands;
   end;
 
 implementation
@@ -84,12 +87,13 @@ uses
   DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
   DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
+  DelphiDoom.D3Game.NightmareCVar.Intf,
   DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Game.CVars, DelphiDoom.D3Game.LogPrinter,
   DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.MapSteps.Skill, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.MapCollision,
   DelphiDoom.D3Game.MapScript, DelphiDoom.D3Game.MapRunner, DelphiDoom.D3Game.PlayerMapLoader,
   DelphiDoom.D3Game.EventCatalog, DelphiDoom.D3Game.SysWorldEvents, DelphiDoom.D3Game.StaticEntity,
-  DelphiDoom.D3Game.Target.Classes;
+  DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -124,6 +128,7 @@ begin
   // the runner goes before the game
   FLoader := nil;
   FRunner := nil;
+  FCommands := nil;
   // the host and the world keep a bare pointer to the game
   if Assigned(FScriptHost) then
     FScriptHost.Attach(nil);
@@ -199,6 +204,7 @@ begin
   LServices.Clip := FClip;
   LServices.LevelScripts := TD3LevelScripts.Create(AFiles, FMachine.ScriptProgram);
   LServices.WorldCVars := LWorldCVars;
+  LServices.NightmareCVar := LCVars;
 
   FClasses := TD3ClassSystem.Create(APrinter, FMachine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
@@ -214,6 +220,7 @@ begin
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
   TD3TargetClasses.Declare(FClasses, FEvents, FGame);
+  TD3Light.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;
@@ -239,6 +246,7 @@ begin
       ACollisionLog),
     TD3MapScript.Create(FMachine), LClock);
   FRunner := LRunner;
+  FCommands := LRunner;
   LRunnerLoader := LRunner;
   FLoader := TD3PlayerMapLoader.Create(LRunnerLoader, FGame);
 end;

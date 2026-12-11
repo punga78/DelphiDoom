@@ -30,7 +30,8 @@ type
       'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
       'entityDef func_door { "spawnclass" "idDoor" }'#10 +
       'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
-      'entityDef info_player_start { "spawnclass" "idPlayerStart" }'#10;
+      'entityDef info_player_start { "spawnclass" "idPlayerStart" }'#10 +
+      'entityDef target_endlevel { "spawnclass" "idTarget_EndLevel" }'#10;
     /// <summary>A file of the folder materials</summary>
     MATERIALS: AnsiString =
       'textures/solid { solid }'#10 +

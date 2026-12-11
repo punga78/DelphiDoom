@@ -4,7 +4,8 @@
 {  system                                                                      }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\gamesys\SysCvar.cpp (the declarations    }
-{  of g_skill, g_cinematic, g_gravity, pm_stamina, g_debugScript, g_disasm)    }
+{  of g_skill, g_nightmare, g_cinematic, g_gravity, pm_stamina, g_debugScript, }
+{  g_disasm)                                                                   }
 {  and framework\Common.cpp (developer).                                       }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -25,7 +26,7 @@ interface
 
 uses
   DelphiDoom.Console.CVar.Intf, DelphiDoom.Console.CVar.Variable, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf;
+  DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf, DelphiDoom.D3Game.NightmareCVar.Intf;
 
 type
   /// <summary>
@@ -33,12 +34,14 @@ type
   ///   original) and read from it at every call, so that a <c>set</c> of the console is seen. Whether the game is a
   ///   multiplayer one is not a cvar: it is given at creation.
   /// </summary>
-  TD3GameCVars = class(TInterfacedObject, ID3GameSettings, ID3WorldCVars, ID3ScriptCVars, ID3SkillCVar)
+  TD3GameCVars = class(TInterfacedObject, ID3GameSettings, ID3WorldCVars, ID3ScriptCVars, ID3SkillCVar,
+    ID3NightmareCVar)
   strict private
     // keeps the system, and with it the variables, alive
     FSystem: ICVarSystem;
     FIsMultiplayer: Boolean;
     FSkill: TCVar;
+    FNightmare: TCVar;
     FCinematic: TCVar;
     FGravity: TCVar;
     FStamina: TCVar;
@@ -67,6 +70,8 @@ type
     function GetDisassemble: Boolean;
     /// <summary>g_skill</summary>
     procedure SetSkillValue(const ASkill: Integer);
+    /// <summary>g_nightmare</summary>
+    procedure SetNightmare(const AValue: Boolean);
   end;
 
 implementation
@@ -80,6 +85,8 @@ begin
   FSystem := ASystem;
   FIsMultiplayer := AIsMultiplayer;
   FSkill := Declare('g_skill', '1', CVAR_GAME or CVAR_INTEGER, '');
+  FNightmare := Declare('g_nightmare', '0', CVAR_GAME or CVAR_ARCHIVE or CVAR_BOOL,
+    'if nightmare mode is allowed');
   FCinematic := Declare('g_cinematic', '1', CVAR_GAME or CVAR_BOOL,
     'skips updating entities that aren''t marked ''cinematic'' ''1'' during cinematics');
   // DEFAULT_GRAVITY_STRING of Game_local.h
@@ -141,6 +148,11 @@ end;
 procedure TD3GameCVars.SetSkillValue(const ASkill: Integer);
 begin
   FSkill.SetInteger(ASkill);
+end;
+
+procedure TD3GameCVars.SetNightmare(const AValue: Boolean);
+begin
+  FNightmare.SetBool(AValue);
 end;
 
 end.
