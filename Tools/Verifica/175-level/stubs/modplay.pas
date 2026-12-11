@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: modplay                                                         }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit modplay;
 // stub of the harness: SoundEffect and UpdateSound in the trace; SC is the settings record of the original
 interface
@@ -12,5 +19,8 @@ procedure SoundEffect(const n: integer; const variation: integer; const x, y: fi
 begin
   HarnessTrace.Call('SoundEffect', [n, variation, x, y]);
 end;
-procedure UpdateSound; begin HarnessTrace.Call('UpdateSound', []); end;
+procedure UpdateSound;
+begin
+  HarnessTrace.Call('UpdateSound', []);
+end;
 end.

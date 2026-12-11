@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: d_disk                                                          }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit d_disk;
 // stub of the harness: the lump cache of the original, read from the archive of the library (already checked against
 // the original d_disk by the golden files of the data). A freed lump leaves the cache and is read again when asked,

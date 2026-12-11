@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: H2Old                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit H2Old;
 // The tools and the paste of main.pas of ENDEDIT, copied as they are (EditAction*, midpointellipse,
 // LLeftMousePaintTo and the text branch of Paste1Click), on the TEndScreen of ee_screen.

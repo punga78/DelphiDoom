@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: d_disk                                                          }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit d_disk;
 // stub of the harness: the names and the texts of the lumps come from the program (the scenarios or the archive of
 // the complete game); cachehandle is a real file, opened by the program, where event.pas reads the sky

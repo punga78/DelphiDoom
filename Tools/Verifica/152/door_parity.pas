@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: door_parity                                                     }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 // TEMPORARY HARNESS of issue #152 (not for the build of the game): runs the OLD code of the door
 // thinkers next to the NEW one, for every tic of every door, on the same state and the same
 // results of the real movement of the ceiling. See docs\RUN-152.md.

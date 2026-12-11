@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: spawn                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit spawn;
 // stub of the harness: SpawnSprite writes the call in the trace and makes the sprite of TLevelStandIns.Spawned
 // at the end of the list, as the stand-in of the library does
@@ -21,5 +28,7 @@ begin
   if mapvalue <> 0 then
     mapsprites[spot] := mapvalue;
 end;
-procedure DemandLoadMonster(const lump, num: integer); begin end;
+procedure DemandLoadMonster(const lump, num: integer);
+begin
+end;
 end.

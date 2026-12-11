@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: spawn                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit spawn;
 // SpawnSprite belongs to another part of the port (it has its own parity): here the call is written in the log
 interface

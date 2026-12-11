@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: d_video                                                         }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit d_video;
 // stub of the harness: pic_t (weaponpic[0].height), the screen that EndLevel clears and VI_FadeOut in the trace
 interface

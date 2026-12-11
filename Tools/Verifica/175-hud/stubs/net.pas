@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: net                                                             }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit net;
 // stub of the harness: the net game is off (netmode is false), none of the routines is ever called
 interface
@@ -20,10 +27,17 @@ procedure NetSendSpawn(const value: integer; const x, y, z: fixed_t; const zadj:
   const angle, angle2: integer; const active: boolean; const spawnid: integer);
 implementation
 uses SysUtils;
-procedure NetGetData; begin raise Exception.Create('NetGetData'); end;
+procedure NetGetData;
+begin
+  raise Exception.Create('NetGetData');
+end;
 procedure NetSoundEffect(const n: integer; const variation: integer; const x, y: fixed_t);
-begin raise Exception.Create('NetSoundEffect'); end;
+begin
+  raise Exception.Create('NetSoundEffect');
+end;
 procedure NetSendSpawn(const value: integer; const x, y, z: fixed_t; const zadj: fixed_t;
   const angle, angle2: integer; const active: boolean; const spawnid: integer);
-begin raise Exception.Create('NetSendSpawn'); end;
+begin
+  raise Exception.Create('NetSendSpawn');
+end;
 end.

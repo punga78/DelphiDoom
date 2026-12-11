@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: net                                                             }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit net;
 // stub of the harness: the net game is not ported. NetNewPlayerData of respawnplayer does nothing
 interface

@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: hoststub                                                        }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit hoststub;
 // CheckForSwitch and SwitchWall of raven.pas belong to another part of the port: here they are written in the log
 interface

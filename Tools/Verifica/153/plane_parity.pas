@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: plane_parity                                                    }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 // TEMPORARY HARNESS of issue #153 (not for the build of the game): runs the OLD code of T_MovePlane
 // (copied as it was before IdTech1\Thinkers: the one of the game and the one of udmf_floor.pas) next
 // to the NEW one, the facades T_MovePlane (p_floor.pas, not Hexen) and TH_MovePlane (udmf_floor.pas),

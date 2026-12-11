@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: r_render                                                        }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit r_render;
 // stub of the harness: the planes of the map of r_render.pas, declared in the order of the original
 interface

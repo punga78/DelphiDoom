@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: utils                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit utils;
 // loadweapon of utils.pas reads the pictures of a weapon from the archive: here they only have a size
 interface

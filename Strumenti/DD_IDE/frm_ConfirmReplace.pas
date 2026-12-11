@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: frm_ConfirmReplace                                              }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit frm_ConfirmReplace;
 
 interface
@@ -69,7 +76,8 @@ begin
 
   if nW <= Width then
     X := AEditorRect.Left - (Width - nW) div 2
-  else begin
+  else
+  begin
     if X + Width > AEditorRect.Right then
       X := AEditorRect.Right - Width;
   end;

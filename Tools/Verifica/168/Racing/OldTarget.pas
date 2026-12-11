@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: OldTarget                                                       }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 // Issue #168 (S4, Games\Racing): the scenarios of the parity on the OLD code (OldRacing.pas)
 unit OldTarget;
 

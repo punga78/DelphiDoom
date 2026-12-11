@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: modplay                                                         }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit modplay;
 // stub of the harness: the sound is not played but written in the fingerprint of the harness (SoundEffect with its
 // arguments, PlaySong with the name of the song, StopMusic). InitDefaults has the values of the original; InitSound

@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: OldMidiShims                                                    }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 { What the old i_midi_new needed from the engine (i_system, d_main, i_midi, d_delphi), written
   again so that the old code compiles alone in the program that records its blocks.
   The program is not part of the build: see docs\RUN-83.md. }

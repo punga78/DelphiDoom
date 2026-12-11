@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: i_video                                                         }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit i_video;
 // stub of the harness: nothing is shown. I_FinishUpdate, the palette and the display modes do nothing;
 // I_TranslateBuffer is the one of the original (it only changes pixels)

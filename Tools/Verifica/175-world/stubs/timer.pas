@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: timer                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit timer;
 // stub of the harness: there is no timer thread; the harness calls INT_TimerISR itself between two turns of PlayLoop
 interface

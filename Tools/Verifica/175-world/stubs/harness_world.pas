@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: harness_world                                                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit harness_world;
 // harness of the parity of the whole world (issue #175): what the stubs and the PlayLoop of the original call.
 // - HarnessNextFrame is the head of the loop of PlayLoop ("while not quitgame" becomes "while HarnessNextFrame"):

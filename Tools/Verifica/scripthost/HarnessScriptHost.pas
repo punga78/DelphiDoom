@@ -84,9 +84,9 @@ uses
   i_system,
   v_data,
   v_video,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_hires,
-  {$ENDIF}
+{$ENDIF}
   psi_overlay;
 
 type

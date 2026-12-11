@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: frm_SearchText                                                  }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit frm_SearchText;
 
 interface
@@ -239,9 +246,11 @@ var
   s: string;
   LHistory: TIdeSearchHistory;
 begin
-  if ModalResult = mrOK then begin
+  if ModalResult = mrOK then
+  begin
     s := cbSearchText.Text;
-    if s <> '' then begin
+    if s <> '' then
+    begin
       // the text goes to the front of the list (once), then the box shows it again
       LHistory := TIdeSearchHistory.Create;
       try

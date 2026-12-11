@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: harness_net_game                                                }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit harness_net_game;
 // Tools\Verifica\175-net: il resto del gioco come lo vede net.pas. Le variabili sono quelle di raven.pas,
 // utils.pas, display.pas, r_public.pas e modplay.pas che net.pas legge e scrive; le routine scrivono quello che

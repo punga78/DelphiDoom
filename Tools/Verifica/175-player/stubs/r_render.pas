@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: r_render                                                        }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit r_render;
 // the planes of the map and the trig tables of r_render.pas (the tables are filled by the program as RF_Startup does)
 interface

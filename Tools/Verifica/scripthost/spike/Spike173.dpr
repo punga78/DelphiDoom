@@ -236,11 +236,11 @@ end;
 var
   LTest: TTest;
 begin
-  {$IFDEF CPUX64}
+{$IFDEF CPUX64}
   Writeln('=== Win64 ===');
-  {$ELSE}
+{$ELSE}
   Writeln('=== Win32 ===');
-  {$ENDIF}
+{$ENDIF}
   LTest := TTest.Create(100, 'pre');
   try
     Writeln('[procedural cdRegister]');

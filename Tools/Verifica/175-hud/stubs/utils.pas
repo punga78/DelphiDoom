@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: utils                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit utils;
 // stub of the harness: the goals of the level; heal and medpaks in the trace; loadweapon is the ORIGINAL one, cut
 // from utils.pas by Compila.ps1 into hud_loadweapon.inc

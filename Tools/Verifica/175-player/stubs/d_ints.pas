@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: d_ints                                                          }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit d_ints;
 // the variables of d_ints.pas that ControlMovement reads; the keys are set by the program as INT_ReadControls does
 interface

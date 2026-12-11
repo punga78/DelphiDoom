@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: d_disk                                                          }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit d_disk;
 // stub of the harness: CA_GetNamedNum gives the number of the scenarios, CA_CacheLump writes down which lumps
 // DemandLoadMonster asks for and gives an empty picture

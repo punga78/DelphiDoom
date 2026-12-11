@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: raven                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit raven;
 // stub of the harness: the globals of raven.pas that the renderer and sprites.pas read, and Thrust in the trace
 interface
@@ -20,7 +27,9 @@ procedure TimeUpdate;
 function Thrust(const ang: integer; const speed: fixed_t): boolean;
 implementation
 uses harness_convert;
-procedure TimeUpdate; begin end;
+procedure TimeUpdate;
+begin
+end;
 function Thrust(const ang: integer; const speed: fixed_t): boolean;
 begin
   HarnessTrace.Add(ang, 'thrust.angle');

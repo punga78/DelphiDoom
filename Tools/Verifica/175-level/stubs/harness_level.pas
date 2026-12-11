@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: harness_level                                                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit harness_level;
 // harness: the trace that the stubs of the rest of the game write to (the same calls that TFakeLevelGame writes
 // on the side of the library), the clock, and scaleobj_t, elevobj_t, doorobj_t and spawnarea_t of the original
