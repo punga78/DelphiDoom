@@ -478,6 +478,8 @@ begin
     try
       LScene.Draw([], False, True);
       Assert.IsTrue(LApi.Lines.IndexOf(LExpected) >= 0, LApi.Lines.Text);
+      if LBits = Q3_WINDOWED_OVERBRIGHT_BITS then
+        Assert.IsTrue(LApi.Lines.IndexOf('Color3 3F000000 3F000000 3F000000') < 0, LApi.Lines.Text);
     finally
       LScene.Free;
     end;

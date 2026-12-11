@@ -27,19 +27,24 @@ type
     FLog: IIdLibLog;
     FManager: IDeclManager;
   public
+    /// <summary>The source is empty and the manager is not built yet</summary>
     constructor Create;
     destructor Destroy; override;
     /// <summary>Builds the manager after the files are added (a folder is read when it is registered)</summary>
     procedure Start(const AOptions: TQ3ShaderOptions; const ALoadFolder: Boolean = True);
     /// <summary>The shader of that name; the text of its declaration is "name { body }" in a file of the folder</summary>
     function Find(const AName: AnsiString): IDeclQ3Shader;
+    /// <summary>The files the manager reads</summary>
     property Source: TDeclMemorySource read FSource;
+    /// <summary>The manager built by Start</summary>
     property Manager: IDeclManager read FManager;
+    /// <summary>The lines of the log</summary>
     function Lines: TStrings;
   end;
 
   [TestFixture]
   [Category('Decl')]
+  // stile-ok: S05 le fixture degli shader stanno insieme
   TTestQ3ShaderTokenizer = class
   public
     [Test]
@@ -72,6 +77,7 @@ type
 
   [TestFixture]
   [Category('Decl')]
+  // stile-ok: S05 le fixture degli shader stanno insieme
   TTestQ3ShaderCompressor = class
   public
     [Test]
@@ -96,6 +102,7 @@ type
 
   [TestFixture]
   [Category('Decl')]
+  // stile-ok: S05 le fixture degli shader stanno insieme
   TTestQ3ShaderFileScanner = class
   public
     [Test]
@@ -114,6 +121,7 @@ type
 
   [TestFixture]
   [Category('Decl')]
+  // stile-ok: S05 le fixture degli shader stanno insieme
   TTestQ3ShaderKeywords = class
   strict private
     FKit: TQ3ShaderKit;
@@ -222,6 +230,7 @@ type
 
   [TestFixture]
   [Category('Decl')]
+  // stile-ok: S05 le fixture degli shader stanno insieme
   TTestQ3ShaderContext = class
   public
     [Test]
@@ -234,6 +243,7 @@ type
 
   [TestFixture]
   [Category('Decl')]
+  // stile-ok: S05 le fixture degli shader stanno insieme
   TTestQ3ShaderManager = class
   strict private
     FKit: TQ3ShaderKit;

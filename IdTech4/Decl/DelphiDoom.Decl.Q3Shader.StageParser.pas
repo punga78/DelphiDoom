@@ -122,6 +122,7 @@ begin
       if not ParameterOrFail('animMmap', LToken) then
         Exit(False);
       AStage.Bundle.ImageAnimationSpeed := TIdCNumbers.Atof(LToken);
+      AStage.Bundle.IsClampMap := False;
       // up to MAX_IMAGE_ANIMATIONS images; the others are read and dropped
       while True do
       begin
