@@ -94,8 +94,15 @@ uses
   DelphiDoom.Engine.Net.Game,
 {$IFNDEF HEXEN}
   DelphiDoom.Endoom.Factory,
+  DelphiDoom.Endoom.Intf,
   DelphiDoom.Engine.Endoom.Intf,
+  DelphiDoom.Engine.Endoom.Presenter.Intf,
   DelphiDoom.Engine.Endoom.Screen,
+{$IFDEF OPENGL}
+  DelphiDoom.Engine.GlEndoomPresenter,
+{$ELSE}
+  DelphiDoom.Engine.Endoom.Presenter,
+{$ENDIF}
 {$ENDIF}
   DelphiDoom.MathCore.Intf,
   DelphiDoom.MathCore.Factory,
@@ -627,6 +634,8 @@ function ComposeEndoom(const ALumps: IEngineLumps; const AZone: IZoneAllocator;
 {$IFNDEF HEXEN}
 var
   LScreen: IEngineEndoomScreen;
+  LRenderer: IEndoomRenderer;
+  LPresenter: IEngineEndoomPresenter;
 {$ENDIF}
 begin
 {$IFDEF HEXEN}
@@ -635,13 +644,20 @@ begin
     begin
     end;
 {$ELSE}
-  LScreen := TEngineEndoomScreen.Create(TEndoomFactory.CreateRenderer,
+  LRenderer := TEndoomFactory.CreateRenderer;
+  // how the renderer of this program shows the picture
+{$IFDEF OPENGL}
+  LPresenter := TEngineGlEndoomPresenter.Create(LRenderer, AScreens);
+{$ELSE}
+  LPresenter := TEngineEndoomPresenter.Create(AScreens);
+{$ENDIF}
+  LScreen := TEngineEndoomScreen.Create(LRenderer,
     TEndoomFactory.CreateSession(TICRATE),
     function: string
     begin
       // DEHACKED can change it after the start (END_TEXT_LUMP)
       Result := EndLumpName;
-    end, ALumps, AZone, ALog, AShutdown, AScreens);
+    end, ALumps, AZone, ALog, AShutdown, AScreens, LPresenter);
   TMainRoutines.D_ConfigureEndoom(LScreen);
   G_ConfigureEndoom(LScreen);
 {$IFDEF OPENGL}

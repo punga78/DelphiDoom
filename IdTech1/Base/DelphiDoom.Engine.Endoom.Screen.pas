@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Endoom.Screen;
+
+{$I Doom32.inc}
 
 interface
 
@@ -20,6 +21,7 @@ uses
   DelphiDoom.Zone.Intf,
   DelphiDoom.Engine.Wad.Lumps.Intf,
   DelphiDoom.Engine.Endoom.Intf,
+  DelphiDoom.Engine.Endoom.Presenter.Intf,
   DelphiDoom.Engine.Shutdown.Intf,
   DelphiDoom.Engine.Video.Screens.Intf;
 
@@ -27,10 +29,11 @@ type
   /// <summary>
   ///   E_Init, E_Drawer, E_Ticker, E_Responder and E_ShutDown of the old e_endoom.pas: the
   ///   bytes of the lump, of DOSFONT and the palette come from the WAD and the video of the
-  ///   engine, the picture from the renderer of IdTech1\Endoom and the time from its session
+  ///   engine, the picture from the renderer of IdTech1\Endoom, the time from its session and
+  ///   the way the picture is shown from the presenter
   /// </summary>
   TEngineEndoomScreen = class(TInterfacedObject, IEngineEndoomScreen)
-  private
+  strict private
     FRenderer: IEndoomRenderer;
     FSession: IEndoomSession;
     FLumpName: TFunc<string>;
@@ -39,30 +42,38 @@ type
     FLog: ILog;
     FShutdown: IEngineShutdown;
     FScreens: IEngineScreens;
+    FPresenter: IEngineEndoomPresenter;
     FScreen: TBytes;
     FFont: TBytes;
     FColors: TBytes;
-{$IFDEF OPENGL}
-    FScreen32: TArray<Cardinal>;
-    FPixels32: PLongWordArray;
-{$ENDIF}
     procedure SetGamePalette;
   public
+    /// <summary>The end screen over its renderer, its session and the services of the engine</summary>
+    /// <param name="ARenderer">Draws the picture of the text screen</param>
+    /// <param name="ASession">The time of the screen: blinking, keys, end</param>
     /// <param name="ALumpName">The name of the lump, asked when it is drawn (DEHACKED can change it)</param>
-    /// <remarks>Raises EArgumentNilException if one of them is nil</remarks>
     /// <param name="ALumps">DOSFONT and the lump of the end screen</param>
     /// <param name="AZone">Gives back the cached copies of the lumps and of the palette</param>
     /// <param name="ALog">Receives the warning of a missing DOSFONT</param>
     /// <param name="AShutdown">Closes the program when the screen is over (I_Quit)</param>
-    /// <param name="AScreens">The palette and the screen of the software renderer</param>
+    /// <param name="AScreens">The palette of the video</param>
+    /// <param name="APresenter">Shows the picture on the renderer of this program</param>
+    /// <remarks>Raises EArgumentNilException if one of them is nil</remarks>
     constructor Create(const ARenderer: IEndoomRenderer; const ASession: IEndoomSession;
       const ALumpName: TFunc<string>; const ALumps: IEngineLumps; const AZone: IZoneAllocator;
-      const ALog: ILog; const AShutdown: IEngineShutdown; const AScreens: IEngineScreens);
+      const ALog: ILog; const AShutdown: IEngineShutdown; const AScreens: IEngineScreens;
+      const APresenter: IEngineEndoomPresenter);
+    /// <summary>Reads DOSFONT and the palette, and starts the count of the screen (E_Init)</summary>
     procedure Initialize;
+    /// <summary>Draws the lump, again only when the picture changed, and shows it (E_Drawer)</summary>
     procedure Draw;
+    /// <summary>One tic of the session; closes the program when it is over (E_Ticker)</summary>
     procedure Tick;
+    /// <summary>A key released on the screen closes the program (E_Responder)</summary>
     function Respond(const AEvent: Pevent_t): Boolean;
+    /// <summary>Frees the pictures (E_ShutDown)</summary>
     procedure Shutdown;
+    /// <summary>The texture of the presenter; nil in the software renderer</summary>
     function Pixels32: PLongWordArray;
   end;
 
@@ -79,39 +90,49 @@ const
   SRendererIsNil = 'TEngineEndoomScreen: the renderer is nil';
   SSessionIsNil = 'TEngineEndoomScreen: the session is nil';
   SLumpNameIsNil = 'TEngineEndoomScreen: the name of the lump is nil';
+  SLumpsIsNil = 'TEngineEndoomScreen: the lumps are nil';
+  SZoneIsNil = 'TEngineEndoomScreen: the zone is nil';
+  SLogIsNil = 'TEngineEndoomScreen: the log is nil';
+  SShutdownIsNil = 'TEngineEndoomScreen: the shutdown is nil';
+  SScreensIsNil = 'TEngineEndoomScreen: the screens are nil';
+  SPresenterIsNil = 'TEngineEndoomScreen: the presenter is nil';
+  SMissingDosFont = 'E_Init(): Can not find DOSFONT lump'#13#10;
 
 { TEngineEndoomScreen }
 
 constructor TEngineEndoomScreen.Create(const ARenderer: IEndoomRenderer;
   const ASession: IEndoomSession; const ALumpName: TFunc<string>; const ALumps: IEngineLumps;
   const AZone: IZoneAllocator; const ALog: ILog; const AShutdown: IEngineShutdown;
-  const AScreens: IEngineScreens);
+  const AScreens: IEngineScreens; const APresenter: IEngineEndoomPresenter);
 begin
   inherited Create;
   if not Assigned(ALumps) then
-    raise EArgumentNilException.Create('ALumps');
+    raise EArgumentNilException.Create(SLumpsIsNil);
   if not Assigned(AZone) then
-    raise EArgumentNilException.Create('AZone');
+    raise EArgumentNilException.Create(SZoneIsNil);
   if not Assigned(ALog) then
-    raise EArgumentNilException.Create('ALog');
+    raise EArgumentNilException.Create(SLogIsNil);
   if not Assigned(AShutdown) then
-    raise EArgumentNilException.Create('AShutdown');
+    raise EArgumentNilException.Create(SShutdownIsNil);
   if not Assigned(AScreens) then
-    raise EArgumentNilException.Create('AScreens');
-  FLumps := ALumps;
-  FZone := AZone;
-  FLog := ALog;
-  FShutdown := AShutdown;
-  FScreens := AScreens;
+    raise EArgumentNilException.Create(SScreensIsNil);
   if not Assigned(ARenderer) then
     raise EArgumentNilException.Create(SRendererIsNil);
   if not Assigned(ASession) then
     raise EArgumentNilException.Create(SSessionIsNil);
   if not Assigned(ALumpName) then
     raise EArgumentNilException.Create(SLumpNameIsNil);
+  if not Assigned(APresenter) then
+    raise EArgumentNilException.Create(SPresenterIsNil);
+  FLumps := ALumps;
+  FZone := AZone;
+  FLog := ALog;
+  FShutdown := AShutdown;
+  FScreens := AScreens;
   FRenderer := ARenderer;
   FSession := ASession;
   FLumpName := ALumpName;
+  FPresenter := APresenter;
 end;
 
 procedure TEngineEndoomScreen.SetGamePalette;
@@ -143,7 +164,7 @@ begin
   end
   else
   begin
-    FLog.Warning('E_Init(): Can not find DOSFONT lump'#13#10);
+    FLog.Warning(SMissingDosFont);
     SetLength(FFont, 0);
   end;
 
@@ -159,9 +180,6 @@ var
   LLump: Integer;
   LData: TBytes;
   LSource: Pointer;
-{$IFDEF OPENGL}
-  LPalette: array[0..ENDOOM_PALETTE_SIZE - 1] of Cardinal;
-{$ENDIF}
 begin
   SetGamePalette;
 
@@ -179,16 +197,8 @@ begin
     FSession.Drawn;
   end;
 
-{$IFDEF OPENGL}
-  // the texture is 1024x256: the renderer fills the first 200 rows, the rest stays at zero
-  if Length(FScreen32) = 0 then
-    SetLength(FScreen32, ENDOOM_TEXTURE_WIDTH * ENDOOM_TEXTURE_HEIGHT);
-  FScreens.CopyVideoPalette(PLongWordArray(@LPalette[0]));
-  FRenderer.ConvertToRgb32(FScreen, LPalette, ENDOOM_TEXTURE_WIDTH, FScreen32);
-  FPixels32 := PLongWordArray(@FScreen32[0]);
-{$ELSE}
-  FScreens.CopyCustomScreen(PByteArray(@FScreen[0]), ENDOOM_WIDTH, ENDOOM_HEIGHT, SCN_FG);
-{$ENDIF}
+  // at every frame, also when the picture did not change: the screen is drawn over
+  FPresenter.Present(FScreen);
 end;
 
 procedure TEngineEndoomScreen.Tick;
@@ -219,19 +229,12 @@ procedure TEngineEndoomScreen.Shutdown;
 begin
   SetLength(FScreen, 0);
   SetLength(FFont, 0);
-{$IFDEF OPENGL}
-  FPixels32 := nil;
-  SetLength(FScreen32, 0);
-{$ENDIF}
+  FPresenter.Release;
 end;
 
 function TEngineEndoomScreen.Pixels32: PLongWordArray;
 begin
-{$IFDEF OPENGL}
-  Result := FPixels32;
-{$ELSE}
-  Result := nil;
-{$ENDIF}
+  Result := FPresenter.Pixels32;
 end;
 
 end.

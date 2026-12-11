@@ -1461,6 +1461,8 @@ uses
   DelphiDoom.Endoom.Session in '..\Endoom\DelphiDoom.Endoom.Session.pas',
   DelphiDoom.Endoom.Factory in '..\Endoom\DelphiDoom.Endoom.Factory.pas',
   DelphiDoom.Engine.Endoom.Intf in '..\Base\DelphiDoom.Engine.Endoom.Intf.pas',
+  DelphiDoom.Engine.Endoom.Presenter.Intf in '..\Base\DelphiDoom.Engine.Endoom.Presenter.Intf.pas',
+  DelphiDoom.Engine.GlEndoomPresenter in '..\OpenGl\Legacy\DelphiDoom.Engine.GlEndoomPresenter.pas',
   DelphiDoom.Engine.Endoom.Screen in '..\Base\DelphiDoom.Engine.Endoom.Screen.pas',
   f_fade in 'f_fade.pas',
   r_renderstyle in '..\Base\r_renderstyle.pas',

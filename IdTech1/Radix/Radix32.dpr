@@ -178,6 +178,8 @@ uses
   DelphiDoom.Endoom.Session in '..\Endoom\DelphiDoom.Endoom.Session.pas',
   DelphiDoom.Endoom.Factory in '..\Endoom\DelphiDoom.Endoom.Factory.pas',
   DelphiDoom.Engine.Endoom.Intf in '..\Base\DelphiDoom.Engine.Endoom.Intf.pas',
+  DelphiDoom.Engine.Endoom.Presenter.Intf in '..\Base\DelphiDoom.Engine.Endoom.Presenter.Intf.pas',
+  DelphiDoom.Engine.Endoom.Presenter in '..\Base\DelphiDoom.Engine.Endoom.Presenter.pas',
   DelphiDoom.Engine.Endoom.Screen in '..\Base\DelphiDoom.Engine.Endoom.Screen.pas',
   f_finale in '..\Doom\f_finale.pas',
   f_wipe in '..\Base\f_wipe.pas',
