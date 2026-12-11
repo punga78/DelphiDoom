@@ -68,6 +68,9 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Audio.Attenuation;
 
+const
+  SMixerLibraryIsNil = 'The audio library of the mixer is nil';
+
 { TWarSoundMixer.TVoice }
 
 constructor TWarSoundMixer.TVoice.Create(AOwner: TWarSoundMixer);
@@ -94,7 +97,7 @@ constructor TWarSoundMixer.Create(const ALibrary: IWarAudioLibrary);
 begin
   inherited Create;
   if not Assigned(ALibrary) then
-    raise EWarException.Create('The audio library of the mixer is nil');
+    raise EWarException.Create(SMixerLibraryIsNil);
   FLibrary := ALibrary;
   FVoices := TPcmVoiceList.Create;
   // wa_initAudio: musicVolume and soundVolume are 1 and both enabled

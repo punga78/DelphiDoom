@@ -158,6 +158,10 @@ uses
   DelphiDoom.Greed.Net.Types, DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.Net.Factory;
 
 const
+  SNetPeerCount = 'Greed32: a net game of %d players needs %d -netpeer, there are %d';
+  SViewOnlyForPlay = 'Greed32: the view from above is only for -play';
+  SRecordAndPlayback = 'Greed32: -record and -playback cannot be asked together';
+  SRecordingOtherData = 'Greed32: the recorded game was made with other data (demo or full game)';
   WINDOW_TITLE = 'Greed32';
   // the episodes of the full game start at these maps
   FIRST_MAP_OF_GAME2 = 8;
@@ -659,8 +663,7 @@ begin
   end;
   LPeers := TNetNodeListParser.Parse(LArguments, 0, NET_DEFAULT_PORT);
   if Length(LPeers) <> AOptions.NetPlayers - 1 then
-    raise EGreedNetException.CreateFmt('Greed32: a net game of %d players needs %d -netpeer, there are %d',
-      [AOptions.NetPlayers, AOptions.NetPlayers - 1, Length(LPeers)]);
+    raise EGreedNetException.CreateFmt(SNetPeerCount, [AOptions.NetPlayers, AOptions.NetPlayers - 1, Length(LPeers)]);
   LTransport := TWinsockNetTransport.Create(Word(LPort), LPeers);
   Result := TGreedNetFactory.Attach(AGame, LTransport,
     TGreedNetConfig.Make(AOptions.NetPlayer, AOptions.NetPlayers, AnsiString(AOptions.NetName)));
@@ -1107,9 +1110,9 @@ begin
   LRecorder := nil;
   LPacer := nil;
   if LOptions.TopDown then
-    raise EGreedException.Create('Greed32: the view from above is only for -play');
+    raise EGreedException.Create(SViewOnlyForPlay);
   if (LOptions.PlaybackPath <> '') and (LOptions.RecordPath <> '') then
-    raise EGreedException.Create('Greed32: -record and -playback cannot be asked together');
+    raise EGreedException.Create(SRecordAndPlayback);
   if LOptions.PlaybackPath <> '' then
   begin
     // a recorded game says how it starts: the options of the command line that would change it are not read
@@ -1284,7 +1287,7 @@ begin
     if Assigned(LTapeReader) then
     begin
       if LTapeHeader.DemoEdition <> LDemo then
-        raise EGreedException.Create('Greed32: the recorded game was made with other data (demo or full game)');
+        raise EGreedException.Create(SRecordingOtherData);
       LPlayer := TGreedDemoPlayer.Create(LTapeReader, not LOptions.Headless);
       LTapeIntf := LPlayer as IInterface;
       LSource := LPlayer;

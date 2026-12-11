@@ -52,6 +52,9 @@ type
 
 implementation
 
+const
+  SNoFirstNames = 'Xcom: the name file has no first names';
+
 { TXcomSoldierNamePool }
 
 function TXcomSoldierNamePool.GenName(out AFemale: Boolean; AFemaleFrequency: Integer;
@@ -74,7 +77,7 @@ begin
     LLast := FMaleLast;
   end;
   if Length(LFirst) = 0 then
-    raise EXcomModException.Create('Xcom: the name file has no first names');
+    raise EXcomModException.Create(SNoFirstNames);
   Result := LFirst[ARandom.Generate(0, Length(LFirst) - 1)];
   if Length(LLast) > 0 then
     Result := Result + ' ' + LLast[ARandom.Generate(0, Length(LLast) - 1)];

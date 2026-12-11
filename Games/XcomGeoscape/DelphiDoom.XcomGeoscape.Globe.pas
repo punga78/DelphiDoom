@@ -257,6 +257,9 @@ uses
   DelphiDoom.XcomSurface.Gfx, DelphiDoom.XcomSurface.Enlarger, DelphiDoom.XcomSurface.Stroke, DelphiDoom.XcomEngine.Language,
   DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomUi.Types;
 
+const
+  SGlobeNoiseSize = 'XcomGlobe: the noise has 60 x 60 values';
+
 { TXcomCRandom }
 
 constructor TXcomCRandom.Create(ASeed: Cardinal);
@@ -794,7 +797,7 @@ end;
 procedure TXcomGlobe.SetNoise(const ANoise: TArray<SmallInt>);
 begin
   if Length(ANoise) <> NOISE_SIZE * NOISE_SIZE then
-    raise EArgumentException.Create('XcomGlobe: the noise has 60 x 60 values');
+    raise EArgumentException.Create(SGlobeNoiseSize);
   FNoise := System.Copy(ANoise);
   Invalidate;
 end;

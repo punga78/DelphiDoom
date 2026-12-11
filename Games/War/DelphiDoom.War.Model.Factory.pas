@@ -90,6 +90,9 @@ uses
   DelphiDoom.War.Model.GatherWorld, DelphiDoom.War.Model.Gather.Intf, DelphiDoom.War.Model.FlowSteering,
   DelphiDoom.War.Model.FogRevealer, DelphiDoom.War.Ai.Registry, DelphiDoom.War.Types, System.SysUtils;
 
+const
+  SWorldHasComputerPlayers = 'The world has computer players already';
+
 { TWarModelFactory }
 
 class function TWarModelFactory.AttachComputerPlayers(const AWorld: TWarModelWorld;
@@ -98,7 +101,7 @@ var
   LIndex: Integer;
 begin
   if Assigned(AWorld.ComputerPlayers) then
-    raise EWarException.Create('The world has computer players already');
+    raise EWarException.Create(SWorldHasComputerPlayers);
   Result := TWarComputerPlayers.Create(AWorld, TWarAiCommandRegistry.CreateDefault);
   // the world holds the players as an interface: from here they live as long as it does
   AWorld.ComputerPlayers := Result;

@@ -69,6 +69,10 @@ uses
   DelphiDoom.XcomEngine.PngSurfaceLoader, DelphiDoom.XcomEngine.FolderLanguageProvider,
   DelphiDoom.XcomEngine.LanguageProvider.Intf;
 
+const
+  SModNotInFolder = 'The mod %s is not in %s';
+  SNoInstallationInFolder = 'No X-COM installation found in %s';
+
 constructor TXcomModGameLoader.Create(const ASettings: TXcomLoaderSettings; const AFiles: IXcomFileSystem;
   const AParser: IYamlParser; APng: TPngClient; const ALog: IXcomLog);
 begin
@@ -94,9 +98,9 @@ begin
   ALanguage := nil;
   LModFolder := TPath.Combine(TPath.Combine(FSettings.DataFolder, 'standard'), FSettings.ModId);
   if not FFiles.FolderExists(LModFolder) then
-    raise EXcomEngineException.Create('The mod ' + FSettings.ModId + ' is not in ' + FSettings.DataFolder);
+    raise EXcomEngineException.CreateFmt(SModNotInFolder, [FSettings.ModId, FSettings.DataFolder]);
   if not FFiles.FileExists(TPath.Combine(FSettings.GameFolder, 'GEODATA\PALETTES.DAT')) then
-    raise EXcomEngineException.Create('No X-COM installation found in ' + FSettings.GameFolder);
+    raise EXcomEngineException.CreateFmt(SNoInstallationInFolder, [FSettings.GameFolder]);
   LMap := TXcomFileMap.Create(FFiles);
   LMap.AddRoot(TPath.Combine(FSettings.DataFolder, 'common'));
   LMap.AddRoot(FSettings.GameFolder);

@@ -201,6 +201,24 @@ type
 
 implementation
 
+const
+  SUnknownArticleType = 'Unknown Ufopaedia type_id %s in article %s';
+  SLauncherItemNotFound = 'Item %s not found';
+  SArticleSection = 'map::at: section %s';
+  SUnknownLutNode = 'unknown transparencyLUTs node type';
+  SLutModLimit = 'transparencyLUTs mod limit reach';
+  SMissionScriptUnknownType =
+    'Error with MissionScript: %s: alien mission type: %s not defined, do not incite the judgement of Amaunator.';
+  SMissionScriptMixedTerror =
+    'Error with MissionScript: %s: cannot mix terror/non-terror missions in a single command, so sayeth the ' +
+    'wise Alaundo.';
+  SMissionWeightsUnknownType =
+    'Error with MissionWeights: Region: %s: alien mission type: %s not defined, do not incite the judgement of ' +
+    'Amaunator.';
+  SMissionWeightsTerror =
+    'Error with MissionWeights: Region: %s has %s listed. Terror mission can only be invoked via ' +
+    'missionScript, so sayeth the Spider Queen.';
+
 { TXcomRuleset }
 
 constructor TXcomRuleset.Create(const AShared: IXcomSharedResources; const AFiles: IXcomModFiles);
@@ -518,7 +536,7 @@ begin
         if not TXcomArticleDefinition.IsKnownKind(LKind) then
         begin
           LKindText := IntToStr(LKind);
-          raise EXcomModException.CreateFmt('Unknown Ufopaedia type_id %s in article %s', [LKindText, LId]);
+          raise EXcomModException.CreateFmt(SUnknownArticleType, [LKindText, LId]);
         end;
         LRule := TXcomArticleDefinition.Create(LKind);
         FArticles.Add(LId, LRule);
@@ -776,7 +794,7 @@ begin
     begin
       LItem := FItems.Find(FCraftWeapons.Find(AName).LauncherItem);
       if not Assigned(LItem) then
-        raise EXcomModException.CreateFmt('Item %s not found', [FCraftWeapons.Find(AName).LauncherItem]);
+        raise EXcomModException.CreateFmt(SLauncherItemNotFound, [FCraftWeapons.Find(AName).LauncherItem]);
       Result := LItem.ListOrder;
     end));
   FArmors.SetIndex(StableSort(FArmors.Index,
@@ -800,7 +818,7 @@ begin
     begin
       LArticle := FArticles.Find(AName);
       if not FArticleSections.TryGetValue(LArticle.Section, LSection) then
-        raise EXcomModException.CreateFmt('map::at: section %s', [LArticle.Section]);
+        raise EXcomModException.CreateFmt(SArticleSection, [LArticle.Section]);
       // the section first, then the list order of the article
       Result := (Int64(LSection) shl 32) + Int64(LArticle.ListOrder);
     end));
@@ -840,11 +858,11 @@ begin
   begin
     LColors := TXcomNodeReader.Field(LItem, 'colors');
     if not LColors.IsSequence then
-      raise EXcomModException.Create('unknown transparencyLUTs node type');
+      raise EXcomModException.Create(SUnknownLutNode);
     for LColor in LColors.Items do
     begin
       if LCurrent = LLimit then
-        raise EXcomModException.Create('transparencyLUTs mod limit reach');
+        raise EXcomModException.Create(SLutModLimit);
       LValue.R := Byte(LColor.Find(0).AsInteger(0));
       LValue.G := Byte(LColor.Find(1).AsInteger(0));
       LValue.B := Byte(LColor.Find(2).AsInteger(0));
@@ -911,16 +929,14 @@ begin
       Continue;
     LMission := FAlienMissions.Find(LMissions[0]);
     if not Assigned(LMission) then
-      raise EXcomModException.Create('Error with MissionScript: ' + FMissionScripts.Name(LIndex) +
-        ': alien mission type: ' + LMissions[0] + ' not defined, do not incite the judgement of Amaunator.');
+      raise EXcomModException.CreateFmt(SMissionScriptUnknownType, [FMissionScripts.Name(LIndex), LMissions[0]]);
     LIsSite := LMission.Objective = TXcomRuleAlienMission.OBJECTIVE_SITE;
     LScript.SiteType := LIsSite;
     for LText in LMissions do
     begin
       LMission := FAlienMissions.Find(LText);
       if Assigned(LMission) and ((LMission.Objective = TXcomRuleAlienMission.OBJECTIVE_SITE) <> LIsSite) then
-        raise EXcomModException.Create('Error with MissionScript: ' + FMissionScripts.Name(LIndex) +
-          ': cannot mix terror/non-terror missions in a single command, so sayeth the wise Alaundo.');
+        raise EXcomModException.CreateFmt(SMissionScriptMixedTerror, [FMissionScripts.Name(LIndex)]);
     end;
   end;
   // the regions pick their missions here: a mission that is not defined, or a terror site, is an error
@@ -931,11 +947,9 @@ begin
     begin
       LMission := FAlienMissions.Find(LNames[LName]);
       if not Assigned(LMission) then
-        raise EXcomModException.Create('Error with MissionWeights: Region: ' + FRegions.Name(LIndex) +
-          ': alien mission type: ' + LNames[LName] + ' not defined, do not incite the judgement of Amaunator.');
+        raise EXcomModException.CreateFmt(SMissionWeightsUnknownType, [FRegions.Name(LIndex), LNames[LName]]);
       if LMission.Objective = TXcomRuleAlienMission.OBJECTIVE_SITE then
-        raise EXcomModException.Create('Error with MissionWeights: Region: ' + FRegions.Name(LIndex) + ' has ' +
-          LNames[LName] + ' listed. Terror mission can only be invoked via missionScript, so sayeth the Spider Queen.');
+        raise EXcomModException.CreateFmt(SMissionWeightsTerror, [FRegions.Name(LIndex), LNames[LName]]);
     end;
   end;
 end;

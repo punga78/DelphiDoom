@@ -44,6 +44,7 @@ type
 implementation
 
 const
+  SInvalidMcdFile = 'invalid MCD file: TERRAIN/%s.MCD, check log file for more details.';
   MCD_RECORD_BYTES = 62;
 
 { TXcomMapDataLoader }
@@ -117,8 +118,7 @@ begin
       Report(Format('MCD %s object %d has 0 armor', [ADataSet.Name, LIndex]));
   end;
   if not LValid then
-    raise EXcomModException.CreateFmt('invalid MCD file: TERRAIN/%s.MCD, check log file for more details.',
-      [ADataSet.Name]);
+    raise EXcomModException.CreateFmt(SInvalidMcdFile, [ADataSet.Name]);
 end;
 
 procedure TXcomMapDataLoader.LoadData(const ADataSet: TXcomMapDataSet; const APatch: TXcomMcdPatch);

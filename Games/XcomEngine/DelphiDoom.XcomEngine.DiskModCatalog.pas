@@ -45,6 +45,9 @@ implementation
 uses
   System.IOUtils, System.Generics.Defaults, DelphiDoom.Yaml.Types, DelphiDoom.XcomEngine.Types;
 
+const
+  SNoInstallations = 'No X-COM installations found';
+
 constructor TXcomDiskModCatalog.Create(const AFolders, AInstalled: TArray<string>; const AParser: IYamlParser);
 begin
   inherited Create;
@@ -178,7 +181,7 @@ begin
     if LActiveMaster = '' then
     begin
       if LInactiveMaster = '' then
-        raise EXcomEngineException.Create('No X-COM installations found');
+        raise EXcomEngineException.Create(SNoInstallations);
       for LIndex := 0 to LMods.Count - 1 do
         if (LMods[LIndex].Id = LInactiveMaster) and not LMods[LIndex].Active then
         begin

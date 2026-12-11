@@ -46,6 +46,9 @@ implementation
 uses
   DelphiDoom.XcomMod.Types;
 
+const
+  SAreaNeedsFourNumbers = 'Xcom: an area needs four numbers';
+
 function XcomDegToRad(ADegrees: Double): Double;
 var
   LProduct: Double;
@@ -76,7 +79,7 @@ begin
   for LIndex := 0 to High(LRows) do
   begin
     if Length(LRows[LIndex]) < 4 then
-      raise EXcomModException.Create('Xcom: an area needs four numbers');
+      raise EXcomModException.Create(SAreaNeedsFourNumbers);
     LLast := Length(LonMin);
     SetLength(LonMin, LLast + 1);
     SetLength(LonMax, LLast + 1);

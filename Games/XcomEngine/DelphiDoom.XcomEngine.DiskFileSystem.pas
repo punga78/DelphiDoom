@@ -34,10 +34,14 @@ implementation
 uses
   Winapi.Windows;
 
+const
+  SCannotReplace = 'Cannot replace %s: %s';
+  SFileNotInFolder = 'File not found: %s';
+
 procedure TXcomDiskFileSystem.ReplaceFile(const ASource, ADestination: string);
 begin
   if not MoveFileEx(PChar(ASource), PChar(ADestination), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
-    raise EXcomEngineException.Create('Cannot replace ' + ADestination + ': ' + SysErrorMessage(GetLastError));
+    raise EXcomEngineException.CreateFmt(SCannotReplace, [ADestination, SysErrorMessage(GetLastError)]);
 end;
 
 procedure TXcomDiskFileSystem.CopyFile(const ASource, ADestination: string);
@@ -64,7 +68,7 @@ end;
 function TXcomDiskFileSystem.ReadAll(const APath: string): TBytes;
 begin
   if not TFile.Exists(APath) then
-    raise EXcomEngineException.Create('File not found: ' + APath);
+    raise EXcomEngineException.CreateFmt(SFileNotInFolder, [APath]);
   Result := TFile.ReadAllBytes(APath);
 end;
 

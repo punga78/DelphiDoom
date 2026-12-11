@@ -73,6 +73,10 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Ai.Types, DelphiDoom.War.Ai.Tables.Data, DelphiDoom.War.Model.Context;
 
+const
+  SComputerPlayerNeedsEnvironment = 'A computer player needs its environment and its registry';
+  SAiCommandNotRunning = 'AI command %d is not running';
+
 { TWarComputerPlayer }
 
 constructor TWarComputerPlayer.Create(const AEnvironment: TWarAiEnvironment; const ARegistry: TWarAiCommandRegistry);
@@ -84,7 +88,7 @@ var
 begin
   inherited Create;
   if not Assigned(AEnvironment) or not Assigned(ARegistry) then
-    raise EWarException.Create('A computer player needs its environment and its registry');
+    raise EWarException.Create(SComputerPlayerNeedsEnvironment);
   FEnvironment := AEnvironment;
   FRegistry := ARegistry;
   FScript := TObjectList<TWarAiCommand>.Create(True);
@@ -234,7 +238,7 @@ end;
 function TWarComputerPlayer.GetCurrent(AIndex: Integer): TWarAiCommand;
 begin
   if (AIndex < 0) or (AIndex >= FCurrent.Count) then
-    raise EWarException.CreateFmt('AI command %d is not running', [AIndex]);
+    raise EWarException.CreateFmt(SAiCommandNotRunning, [AIndex]);
   Result := FCurrent[AIndex];
 end;
 

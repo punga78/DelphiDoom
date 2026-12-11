@@ -46,6 +46,7 @@ uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Sound.Ids;
 
 const
+  SSoundPickerDependencies = 'The table and the random generator of the sound picker cannot be nil';
   /// <summary>The percent of life under which a building crackles (hpPercent &lt;= 33)</summary>
   BURNING_PERCENT = 33;
 
@@ -55,7 +56,7 @@ constructor TWarSoundPicker.Create(const ATable: IWarSoundTable; const ARandom: 
 begin
   inherited Create;
   if not Assigned(ATable) or not Assigned(ARandom) then
-    raise EWarException.Create('The table and the random generator of the sound picker cannot be nil');
+    raise EWarException.Create(SSoundPickerDependencies);
   FTable := ATable;
   FRandom := ARandom;
 end;

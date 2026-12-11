@@ -52,13 +52,19 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Ai.Command, DelphiDoom.War.Ai.Environment;
 
+const
+  SComputerPlayersNeedWorld = 'The computer players need a world and a registry of commands';
+  SComputerPlayerNotFound = 'Computer player %d does not exist';
+  SPlayerNotFound = 'Player %d does not exist';
+  SAlreadyComputerPlayer = 'Player %d is a computer player already';
+
 { TWarComputerPlayers }
 
 constructor TWarComputerPlayers.Create(const AWorld: TWarModelWorld; const ARegistry: TWarAiCommandRegistry);
 begin
   inherited Create;
   if not Assigned(AWorld) or not Assigned(ARegistry) then
-    raise EWarException.Create('The computer players need a world and a registry of commands');
+    raise EWarException.Create(SComputerPlayersNeedWorld);
   FWorld := AWorld;
   FRegistry := ARegistry;
   FPlayers := TObjectList<TWarComputerPlayer>.Create(True);
@@ -79,7 +85,7 @@ end;
 function TWarComputerPlayers.GetPlayer(AIndex: Integer): TWarComputerPlayer;
 begin
   if (AIndex < 0) or (AIndex >= FPlayers.Count) then
-    raise EWarException.CreateFmt('Computer player %d does not exist', [AIndex]);
+    raise EWarException.CreateFmt(SComputerPlayerNotFound, [AIndex]);
   Result := FPlayers[AIndex];
 end;
 
@@ -98,9 +104,9 @@ var
   LEnvironment: TWarAiEnvironment;
 begin
   if (APlayerIndex < 0) or (APlayerIndex >= FWorld.Context.PlayersCount) then
-    raise EWarException.CreateFmt('Player %d does not exist', [APlayerIndex]);
+    raise EWarException.CreateFmt(SPlayerNotFound, [APlayerIndex]);
   if Assigned(FindPlayer(APlayerIndex)) then
-    raise EWarException.CreateFmt('Player %d is a computer player already', [APlayerIndex]);
+    raise EWarException.CreateFmt(SAlreadyComputerPlayer, [APlayerIndex]);
   // the player owns the environment from here, also when its constructor fails
   LEnvironment := TWarAiEnvironment.Create(FWorld, APlayerIndex);
   Result := TWarComputerPlayer.Create(LEnvironment, FRegistry);

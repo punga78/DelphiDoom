@@ -42,6 +42,9 @@ type
 
 implementation
 
+const
+  SNoMonthEntry = 'Xcom: the region has no entry for the current month';
+
 { TXcomRegion }
 
 constructor TXcomRegion.Create(const ARules: TXcomRuleRegion);
@@ -55,7 +58,7 @@ end;
 class procedure TXcomRegion.AddToLast(var AValues: TArray<Integer>; AActivity: Integer);
 begin
   if Length(AValues) = 0 then
-    raise EXcomModException.Create('Xcom: the region has no entry for the current month');
+    raise EXcomModException.Create(SNoMonthEntry);
   Inc(AValues[High(AValues)], AActivity);
 end;
 

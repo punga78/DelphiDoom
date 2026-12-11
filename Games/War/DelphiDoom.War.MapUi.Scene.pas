@@ -184,6 +184,11 @@ uses
   DelphiDoom.War.MapUi.CommandCursor, DelphiDoom.War.Model.Combat.Intf, DelphiDoom.War.Sound.Factory, DelphiDoom.War.MapUi.Audio, DelphiDoom.War.Ui.Imui, System.Math,
   DelphiDoom.War.Render.Types;
 
+const
+  SEntityPoolFull = 'The pool of entities is full';
+  SBuildingNotCreated = 'The building could not be created';
+  SEndMenuOpen = 'The menu of the end is open and the result is %d';
+
 { TWarMapScene }
 
 constructor TWarMapScene.Create(const ASetup: TWarMapSceneSetup);
@@ -436,7 +441,7 @@ begin
     LSlot := FBinding.World.Entities.CreateUnit(StrToInt(AArguments[0]), Trunc(LTileX), Trunc(LTileY),
       StrToInt(AArguments[3]), wrkNone, 0, True);
     if LSlot = 0 then
-      raise EWarException.Create('The pool of entities is full');
+      raise EWarException.Create(SEntityPoolFull);
     FBinding.World.Entities.SetInitialIdle(LSlot);
   end
   else if ACommand = 'building' then
@@ -447,7 +452,7 @@ begin
     LSlot := FBinding.World.Entities.CreateBuilding(StrToInt(AArguments[0]), Trunc(LTileX), Trunc(LTileY),
       StrToInt(AArguments[3]), False);
     if LSlot = 0 then
-      raise EWarException.Create('The building could not be created');
+      raise EWarException.Create(SBuildingNotCreated);
   end
   else if ACommand = 'upgrade' then
   begin
@@ -860,7 +865,7 @@ begin
       FSetup.Services.Host.SetNextScene(FSetup.Services.Scenes.CreateBriefing(LRace, FSetup.MapType), 1.0);
   else
     // "It shouldn't reach here": the original logs it and stops on an assert
-    raise EWarException.CreateFmt('The menu of the end is open and the result is %d', [Ord(FResult)]);
+    raise EWarException.CreateFmt(SEndMenuOpen, [Ord(FResult)]);
   end;
 end;
 

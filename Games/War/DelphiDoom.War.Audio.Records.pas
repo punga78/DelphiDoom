@@ -42,6 +42,9 @@ implementation
 uses
   DelphiDoom.War.Audio.VocDecoder, DelphiDoom.War.Audio.WavDecoder, DelphiDoom.War.Audio.Resampler;
 
+const
+  SAudioLibraryDependencies = 'The archive, the catalog and the converter of the audio library are needed';
+
 { TWarAudioLibrary }
 
 constructor TWarAudioLibrary.Create(const AArchive: IWarArchive; const ACatalog: IWarCatalog;
@@ -49,7 +52,7 @@ constructor TWarAudioLibrary.Create(const AArchive: IWarArchive; const ACatalog:
 begin
   inherited Create;
   if not (Assigned(AArchive) and Assigned(ACatalog) and Assigned(AConverter)) then
-    raise EWarException.Create('The archive, the catalog and the converter of the audio library are needed');
+    raise EWarException.Create(SAudioLibraryDependencies);
   FArchive := AArchive;
   FCatalog := ACatalog;
   FConverter := AConverter;

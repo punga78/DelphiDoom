@@ -40,6 +40,9 @@ implementation
 uses
   DelphiDoom.War.Types;
 
+const
+  SPcmSourceMixerIsNil = 'The mixer of the PCM source is nil';
+
 { TWarPcmSource }
 
 constructor TWarPcmSource.Create(const AMixer: IWarSoundMixer);
@@ -51,7 +54,7 @@ constructor TWarPcmSource.Create(const AMixer: IWarSoundMixer; const AMusic: IWa
 begin
   inherited Create;
   if not Assigned(AMixer) then
-    raise EWarException.Create('The mixer of the PCM source is nil');
+    raise EWarException.Create(SPcmSourceMixerIsNil);
   FMixer := AMixer;
   FMusic := AMusic;
 end;

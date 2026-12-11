@@ -41,6 +41,9 @@ type
 
 implementation
 
+const
+  SEmptyOpenSet = 'Xcom: pop of an empty open set';
+
 constructor TXcomPathfindingOpenSet.Create;
 begin
   inherited Create;
@@ -132,7 +135,7 @@ var
   LEntry: TXcomOpenSetEntry;
 begin
   if FHeap.Count = 0 then
-    raise EXcomBattleException.Create('Xcom: pop of an empty open set');
+    raise EXcomBattleException.Create(SEmptyOpenSet);
   LEntry := FHeap[0];
   Result := LEntry.Node;
   PopTop;

@@ -126,6 +126,10 @@ implementation
 uses
   DelphiDoom.Racing.CarData, DelphiDoom.Racing.CarCollisions;
 
+const
+  STooManyRaceCars = 'Too many cars in the race (%d)';
+  SOnlyOnePlayer = 'The race has only one player';
+
 { TRacingRaceController }
 
 constructor TRacingRaceController.Create(const ARace: IRacingRaceSettings; const ATrack: IRacingTrack;
@@ -193,7 +197,7 @@ end;
 function TRacingRaceController.AddCar(const ACar: TRacingCarState): Integer;
 begin
   if FCount >= RACING_MAX_CARS then
-    raise ERacingException.CreateFmt('Too many cars in the race (%d)', [FCount + 1]);
+    raise ERacingException.CreateFmt(STooManyRaceCars, [FCount + 1]);
   if Length(FCars) <= FCount then
   begin
     SetLength(FCars, RACING_MAX_CARS);
@@ -203,7 +207,7 @@ begin
   if ACar.IsPlayer then
   begin
     if FPlayerIndex >= 0 then
-      raise ERacingException.Create('The race has only one player');
+      raise ERacingException.Create(SOnlyOnePlayer);
     FPlayerIndex := FCount;
   end;
   Result := FCount;

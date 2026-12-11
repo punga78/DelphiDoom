@@ -43,6 +43,9 @@ implementation
 uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Sound.Types, DelphiDoom.War.Sound.Ids;
 
+const
+  SAnimationNotInCatalog = 'The animation %d is not in the catalog';
+
 { TWarCinematicCatalog }
 
 constructor TWarCinematicCatalog.Create;
@@ -104,7 +107,7 @@ end;
 function TWarCinematicCatalog.Item(AIndex: Integer): TWarCinematicEntry;
 begin
   if (AIndex < 0) or (AIndex > High(FEntries)) then
-    raise EWarException.CreateFmt('The animation %d is not in the catalog', [AIndex]);
+    raise EWarException.CreateFmt(SAnimationNotInCatalog, [AIndex]);
   Result := FEntries[AIndex];
 end;
 

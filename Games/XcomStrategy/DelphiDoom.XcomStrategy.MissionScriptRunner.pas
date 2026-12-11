@@ -45,6 +45,15 @@ type
 
 implementation
 
+const
+  SMissionTypeNotFound = '%s not found';
+  SMissionNotInCommand = 'Mission script: the mission type is not in the list of the command';
+  SScriptRegionUndefined = 'Error proccessing mission script named: %s, region named: %s is not defined';
+  SScriptTypeUndefined = 'Error proccessing mission script named: %s, mission type: %s is not defined';
+  SScriptNoRaces = 'Error proccessing mission script named: %s, mission type: %s has no available races';
+  SScriptRaceUndefined = 'Error proccessing mission script named: %s, race: %s is not defined';
+  SScriptSharedLabel = 'Mission generator encountered an error: multiple commands: %s are sharing the same label: %d';
+
 type
   TXcomValidArea = record
     Region: string;
@@ -132,7 +141,7 @@ begin
         LRegions := Copy(FRuleset.Regions.Index);
       LRules := FRuleset.AlienMissions.Find(AMissionType);
       if not Assigned(LRules) then
-        raise EXcomStrategyException.CreateFmt('%s not found', [AMissionType]);
+        raise EXcomStrategyException.CreateFmt(SMissionTypeNotFound, [AMissionType]);
       AZone := LRules.SpawnZone;
       if LTargetBase then
       begin
@@ -183,7 +192,7 @@ begin
             LCurrent := 0;
         end;
         if LCurrent >= LMaxMissions then
-          raise EXcomStrategyException.Create('Mission script: the mission type is not in the list of the command');
+          raise EXcomStrategyException.Create(SMissionNotInCommand);
         AMissionType := LMissions[LCurrent];
       end
       else
@@ -315,8 +324,7 @@ begin
   if LRegion = '' then
     Exit(False);
   if not Assigned(FRuleset.Regions.Find(LRegion)) then
-    raise EXcomStrategyException.CreateFmt('Error proccessing mission script named: %s, region named: %s is not ' +
-      'defined', [ACommand.ScriptType, LRegion]);
+    raise EXcomStrategyException.CreateFmt(SScriptRegionUndefined, [ACommand.ScriptType, LRegion]);
   // not a terror mission, not targeting a base, or otherwise not already chosen
   if LMissionType = '' then
   begin
@@ -329,18 +337,15 @@ begin
     Exit(False);
   LRules := FRuleset.AlienMissions.Find(LMissionType);
   if not Assigned(LRules) then
-    raise EXcomStrategyException.CreateFmt('Error proccessing mission script named: %s, mission type: %s is not ' +
-      'defined', [ACommand.ScriptType, LMissionType]);
+    raise EXcomStrategyException.CreateFmt(SScriptTypeUndefined, [ACommand.ScriptType, LMissionType]);
   if not ACommand.HasRaceWeights then
     LRace := LRules.GenerateRace(Cardinal(LMonth), FRandom)
   else
     LRace := ACommand.Generate(Cardinal(LMonth), TXcomRuleMissionScript.GEN_RACE, FRandom);
   if LRace = '' then
-    raise EXcomStrategyException.CreateFmt('Error proccessing mission script named: %s, mission type: %s has no ' +
-      'available races', [ACommand.ScriptType, LMissionType]);
+    raise EXcomStrategyException.CreateFmt(SScriptNoRaces, [ACommand.ScriptType, LMissionType]);
   if not Assigned(FRuleset.AlienRaces.Find(LRace)) then
-    raise EXcomStrategyException.CreateFmt('Error proccessing mission script named: %s, race: %s is not defined',
-      [ACommand.ScriptType, LRace]);
+    raise EXcomStrategyException.CreateFmt(SScriptRaceUndefined, [ACommand.ScriptType, LRace]);
   LMission := TXcomAlienMission.Create(LRules);
   FGame.ActiveMissions.Add(LMission);
   LMission.Race := LRace;
@@ -399,8 +404,7 @@ begin
         Inc(LIndex);
       end;
       if (LCommand.ScriptLabel > 0) and LConditions.ContainsKey(LCommand.ScriptLabel) then
-        raise EXcomStrategyException.CreateFmt('Mission generator encountered an error: multiple commands: %s are ' +
-          'sharing the same label: %d', [LCommand.ScriptType, LCommand.ScriptLabel]);
+        raise EXcomStrategyException.CreateFmt(SScriptSharedLabel, [LCommand.ScriptType, LCommand.ScriptLabel]);
       if LProcess and (FRandom.Generate(0, 99) < LCommand.ExecutionOdds) then
         LSuccess := ProcessCommand(LCommand);
       if LCommand.ScriptLabel > 0 then

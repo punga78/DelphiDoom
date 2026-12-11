@@ -119,6 +119,9 @@ type
 
 implementation
 
+const
+  SUnknownDiaryCounter = 'Xcom: unknown diary counter %s';
+
 { TXcomSoldierDiary }
 
 constructor TXcomSoldierDiary.Create;
@@ -145,7 +148,7 @@ begin
   for Result := 0 to High(COUNTER_KEYS) do
     if COUNTER_KEYS[Result] = AKey then
       Exit;
-  raise EXcomModException.CreateFmt('Xcom: unknown diary counter %s', [AKey]);
+  raise EXcomModException.CreateFmt(SUnknownDiaryCounter, [AKey]);
 end;
 
 function TXcomSoldierDiary.Counter(const AKey: string): Integer;

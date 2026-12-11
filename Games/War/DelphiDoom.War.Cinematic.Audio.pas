@@ -39,6 +39,9 @@ implementation
 uses
   DelphiDoom.War.Types, DelphiDoom.War.Sound.Ids;
 
+const
+  SAnimationSoundDependencies = 'The mixer and the picker of the sound of an animation cannot be nil';
+
 { TWarCinematicAudio }
 
 constructor TWarCinematicAudio.Create(const AMixer: IWarSoundMixer; const APicker: IWarSoundPicker;
@@ -46,7 +49,7 @@ constructor TWarCinematicAudio.Create(const AMixer: IWarSoundMixer; const APicke
 begin
   inherited Create;
   if not Assigned(AMixer) or not Assigned(APicker) then
-    raise EWarException.Create('The mixer and the picker of the sound of an animation cannot be nil');
+    raise EWarException.Create(SAnimationSoundDependencies);
   FMixer := AMixer;
   FPicker := APicker;
   FEntry := AEntry;

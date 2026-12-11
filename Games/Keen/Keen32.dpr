@@ -30,6 +30,9 @@ uses
   DelphiDoom.Keen.Parameters in 'DelphiDoom.Keen.Parameters.pas',
   DelphiDoom.Keen.Composition in 'DelphiDoom.Keen.Composition.pas';
 
+const
+  SImportSaveNeedsExe = 'Keen: -importsave needs -exe with the KDREAMS.EXE that wrote the game';
+
 procedure ShowUsage;
 begin
   Writeln('Keen32 [-data <folder>]... [-map <number>] [-png <file>] [-list] [-view <tile x> <tile y>]');
@@ -187,7 +190,7 @@ begin
     begin
       // a saved game of the DOS program becomes one of this port
       if LImportExe = '' then
-        raise EKeenException.Create('Keen: -importsave needs -exe with the KDREAMS.EXE that wrote the game');
+        raise EKeenException.Create(SImportSaveNeedsExe);
       if LOptions.SaveFolder = '' then
         LOptions.SaveFolder := GetCurrentDir;
       Writeln(TKeenComposition.ImportDosSave(LImportSave, LImportExe, LOptions.SaveFolder, LImportSlot));

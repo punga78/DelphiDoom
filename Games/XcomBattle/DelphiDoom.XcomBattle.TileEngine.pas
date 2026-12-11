@@ -175,6 +175,8 @@ uses
   DelphiDoom.XcomBattle.ExplosionState;
 
 const
+  SBlockageNeedsObject = 'Xcom: the blockage of a direction needs the object of the tile';
+  SVoxelOutsideLoft = 'Xcom: a voxel is outside the LOFT data (unit %d loft %d of %d)';
   HEIGHT_FROM_CENTER: array[0..10] of Integer = (0, -2, 2, -4, 4, -6, 6, -8, 8, -12, 12);
   PI_VALUE: Double = 3.14159265358979323846;
 
@@ -1137,7 +1139,7 @@ begin
     begin
       // the C++ reads the object of the tile here: no object is a null pointer there
       if not Assigned(ATile.MapData[XCOM_PART_OBJECT]) then
-        raise EXcomBattleException.Create('Xcom: the blockage of a direction needs the object of the tile');
+        raise EXcomBattleException.Create(SBlockageNeedsObject);
       LWall := ATile.MapData[XCOM_PART_OBJECT].BigWall;
       if (ADamageType <> TXcomRuleItem.DT_SMOKE) and ACheckingFromOrigin and
         ((LWall = BIGWALL_NESW) or (LWall = BIGWALL_NWSE)) then
@@ -1579,7 +1581,7 @@ begin
         end;
         LOffset := LUnit.GetLoftemps(LLarge) * 16 + LY;
         if (LOffset < 0) or (LOffset >= Length(FVoxelData)) then
-          raise EXcomBattleException.CreateFmt('Xcom: a voxel is outside the LOFT data (unit %d loft %d of %d)',
+          raise EXcomBattleException.CreateFmt(SVoxelOutsideLoft,
             [LUnit.Id, LUnit.GetLoftemps(LLarge), Length(FVoxelData) div 16]);
         if (FVoxelData[LOffset] and (1 shl LX)) <> 0 then
           Exit(V_UNIT);

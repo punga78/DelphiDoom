@@ -204,6 +204,12 @@ type
 
 implementation
 
+const
+  STileIndexSize = 'Xcom: the tile index of a saved battle has an unsupported size';
+  STileIndexOutOfMap = 'Xcom: a tile index of a saved battle is out of the map';
+  SMissingSoldier = 'Xcom: the saved battle has a unit of the soldier %d that the saved game does not have';
+  SPatrolNodeOutOfList = 'Xcom: a patrol node is out of the list of nodes';
+
 { TXcomSavedBattleGame }
 
 constructor TXcomSavedBattleGame.Create(const AContext: IXcomBattleContext);
@@ -378,10 +384,10 @@ begin
       4: LIndex := Integer(Cardinal(LData[LOffset]) or (Cardinal(LData[LOffset + 1]) shl 8) or
         (Cardinal(LData[LOffset + 2]) shl 16) or (Cardinal(LData[LOffset + 3]) shl 24));
     else
-      raise EXcomBattleException.Create('Xcom: the tile index of a saved battle has an unsupported size');
+      raise EXcomBattleException.Create(STileIndexSize);
     end;
     if (LIndex < 0) or (LIndex >= GetTileCount) then
-      raise EXcomBattleException.Create('Xcom: a tile index of a saved battle is out of the map');
+      raise EXcomBattleException.Create(STileIndexOutOfMap);
     FTiles[LIndex].LoadBinary(LData, LOffset + LKey.Index, LKey);
     Inc(LOffset, LKey.TotalBytes);
   end;
@@ -413,8 +419,7 @@ begin
     begin
       LSoldier := ASoldiers(LId);
       if not Assigned(LSoldier) then
-        raise EXcomBattleException.CreateFmt('Xcom: the saved battle has a unit of the soldier %d that the ' +
-          'saved game does not have', [LId]);
+        raise EXcomBattleException.CreateFmt(SMissingSoldier, [LId]);
       LUnit := TXcomBattleUnit.Create(FContext, LSoldier, FDepth);
     end
     else
@@ -1044,7 +1049,7 @@ var
   function NodeAt(AIndex: Integer): TXcomNode;
   begin
     if (AIndex < 0) or (AIndex >= FNodes.Count) then
-      raise EXcomBattleException.Create('Xcom: a patrol node is out of the list of nodes');
+      raise EXcomBattleException.Create(SPatrolNodeOutOfList);
     Result := FNodes[AIndex];
   end;
 

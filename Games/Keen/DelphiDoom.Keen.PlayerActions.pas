@@ -85,6 +85,8 @@ uses
   DelphiDoom.Keen.Arithmetic;
 
 const
+  SThrowPowerBadDirection = 'ThrowPower: Bad dir!';
+  SKeenThrowBadState = 'KeenThrow: Bad state!';
   MIN_POLE_JUMP_TICS = 19;
   SPD_RUN_JUMP = 16;
   SPD_POLE_SIDE_JUMP = 8;
@@ -272,7 +274,7 @@ begin
         LNew^.YSpeed := SPD_POWER_Y;
       end;
   else
-    raise EKeenException.Create('ThrowPower: Bad dir!');
+    raise EKeenException.Create(SThrowPowerBadDirection);
   end;
   LNew^.Active := kaRemovable;
   if FContext.Play.MapOn <> 15 then
@@ -1037,7 +1039,7 @@ begin
     LNew^.YSpeed := TKeenArithmetic.ToInt16(LNew^.YSpeed + AObject^.YSpeed div 2);
   end
   else
-    raise EKeenException.Create('KeenThrow: Bad state!');
+    raise EKeenException.Create(SKeenThrowBadState);
 end;
 
 // ---- contact ----

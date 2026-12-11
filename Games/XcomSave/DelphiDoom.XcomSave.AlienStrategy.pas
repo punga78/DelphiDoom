@@ -71,6 +71,10 @@ type
 
 implementation
 
+const
+  SNoRegionToChoose = 'Xcom: the aliens have no region to choose';
+  SRegionHasNoMissions = 'Xcom: the region %s has no missions';
+
 { TXcomAlienStrategy }
 
 constructor TXcomAlienStrategy.Create;
@@ -229,7 +233,7 @@ begin
     Result := FRegionChances.Choose(ARandom);
   end;
   if Result = '' then
-    raise EXcomSaveException.Create('Xcom: the aliens have no region to choose');
+    raise EXcomSaveException.Create(SNoRegionToChoose);
 end;
 
 function TXcomAlienStrategy.ChooseRandomMission(const ARegion: string; const ARandom: IXcomRandom): string;
@@ -237,7 +241,7 @@ var
   LOptions: TXcomWeightedOptions;
 begin
   if not FRegionMissions.TryGetValue(ARegion, LOptions) then
-    raise EXcomSaveException.CreateFmt('Xcom: the region %s has no missions', [ARegion]);
+    raise EXcomSaveException.CreateFmt(SRegionHasNoMissions, [ARegion]);
   Result := LOptions.Choose(ARandom);
 end;
 

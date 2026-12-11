@@ -91,11 +91,14 @@ type
 
 implementation
 
+const
+  SBlendOverlaySize = 'XcomBlendOverlay: the size';
+
 constructor TXcomBlendOverlay.Create(AWidth, AHeight: Integer);
 begin
   inherited Create;
   if (AWidth <= 0) or (AHeight <= 0) then
-    raise EArgumentException.Create('XcomBlendOverlay: the size');
+    raise EArgumentException.Create(SBlendOverlaySize);
   FWidth := AWidth;
   FHeight := AHeight;
   SetLength(FValid, AWidth * AHeight);
