@@ -1,32 +1,30 @@
-//------------------------------------------------------------------------------
-//
-//  DelphiDoom is a source port of the game Doom and it is
-//  based on original Linux Doom as published by "id Software"
-//  Copyright (C) 1993-1996 by id Software, Inc.
-//  Copyright (C) 2004-2022 by Jim Valavanis
-//
-//  This program is free software; you can redistribute it and/or
-//  modify it under the terms of the GNU General Public License
-//  as published by the Free Software Foundation; either version 2
-//  of the License, or (at your option) any later version.
-//
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY; without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//  GNU General Public License for more details.
-//
-//  You should have received a copy of the GNU General Public License
-//  along with this program; if not, write to the Free Software
-//  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA
-//  02111-1307, USA.
-//
-//------------------------------------------------------------------------------
-//  Site  : https://sourceforge.net/projects/delphidoom/
-//------------------------------------------------------------------------------
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom is a source port of the game Doom and it is                      }
+{  based on original Linux Doom as published by "id Software"                  }
+{  Copyright (C) 1993-1996 by id Software, Inc.                                }
+{  Copyright (C) 2004-2022 by Jim Valavanis                                    }
+{                                                                              }
+{  This program is free software; you can redistribute it and/or               }
+{  modify it under the terms of the GNU General Public License                 }
+{  as published by the Free Software Foundation; either version 2              }
+{  of the License, or (at your option) any later version.                      }
+{                                                                              }
+{  This program is distributed in the hope that it will be useful,             }
+{  but WITHOUT ANY WARRANTY; without even the implied warranty of              }
+{  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the               }
+{  GNU General Public License for more details.                                }
+{                                                                              }
+{  You should have received a copy of the GNU General Public License           }
+{  along with this program; if not, write to the Free Software                 }
+{  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA                   }
+{  02111-1307, USA.                                                            }
+{                                                                              }
+{  Site  : https://sourceforge.net/projects/delphidoom/                        }
+{******************************************************************************}
+unit m_defs;
 
 {$I Doom32.inc}
-
-unit m_defs;
 
 interface
 
@@ -70,24 +68,6 @@ uses
   i_mainwindow,
   i_midi,
   i_threads,
-{$IFDEF OPENGL}
-  gl_main,
-  gl_defs,
-  gl_models,
-  gl_voxels,
-  gl_lightmaps,
-  gl_shadows,
-{$ELSE}
-  i_video,
-  r_batchcolumn,
-  r_wall8,
-  r_wall32,
-  r_scale,
-  r_voxels,
-  r_softlights,
-{$ENDIF}
-{$IFNDEF HEXEN}
-{$ENDIF}
   m_menu,
   m_misc,
   r_aspect,
@@ -96,18 +76,11 @@ uses
   r_hires,
   r_lights,
   r_intrpl,
-{$IFNDEF OPENGL}
-  r_fake3d,
-  r_slopes, // JVAL: Slopes
-{$ENDIF}
   r_camera,
 {$IFDEF HEXEN}
   r_data,
 {$ENDIF}
   r_draw,
-{$IFNDEF OPENGL}
-  r_segs,
-{$ENDIF}
   r_dynlights,
   r_pk3textures,
   s_sound,
@@ -121,64 +94,10 @@ const
   DFS_NETWORK = 2;
   DFS_ALWAYS = 3;
 
-var
-{$IFDEF OPENGL}
-// Stub variables
-  soft_SCREENWIDTH: integer;
-  soft_SCREENHEIGHT: integer;
-  soft_windowxpos: integer;
-  soft_windowypos: integer;
-  usefake3d: boolean;
-  optimizedthingsrendering: boolean;
-  force_numwallrenderingthreads_8bit: integer;
-  force_numwallrenderingthreads_32bit: integer;
-  precisescalefromglobalangle: boolean;
-  preciseslopedrawing: boolean; // JVAL: Slopes
-  r_drawvoxels: boolean;
-  r_voxellightmapaccuracy: integer;
-  showfullhdlogo: boolean = false;
-  soft_fullscreen: integer = 1;
-  r_uselightmaps: boolean = true;
-  r_lightmapfadeoutfunc: integer = 0;
-  lightmapcolorintensity: integer = 128;
-  lightwidthfactor: integer = 5;
-  r_blitmultiplier: integer = 1;
-  r_lightmaponmasked: boolean = true;
-  r_lightmaponemitters: boolean = false;
-{$ELSE}
-  gl_windowxpos: integer;
-  gl_windowypos: integer;
-  tran_filter_pct: integer;
-  use_fog: boolean;
-  fog_density: integer;
-  use_white_fog: boolean;
-  white_fog_density: integer;
-  gl_nearclip: integer;
-  gl_tex_filter_string: string;
-  gl_texture_filter_anisotropic: boolean;
-  gl_drawsky: boolean;
-  gl_stencilsky: boolean;
-  gl_screensync: boolean;
-  gl_linear_hud: boolean;
-  gl_add_all_lines: boolean;
-  gl_SCREENWIDTH,
-  gl_SCREENHEIGHT: integer;
-  gl_drawmodels: boolean;
-  gl_drawvoxels: boolean;
-  gl_smoothmodelmovement: boolean;
-  gl_precachemodeltextures: boolean;
-  gl_uselightmaps: boolean;
-  gl_drawshadows: boolean;
-  gl_renderwireframe: boolean;
-  gl_no_glfinish_hack: boolean = true;
-  gl_old_ripple_effect: Boolean = false;
-  gl_fullscreen: boolean = true;
-  vx_maxoptimizerpasscount: integer;
-{$ENDIF}
-
 type
   ttype_t = (tString, tInteger, tBoolean, tGroup);
 
+  // stile-ok: S06 historical name, shared with the original project
   default_t = record
     name: string;
     location: pointer;
@@ -198,7 +117,11 @@ const
 {$ELSEIF DEFINED(STRIFE)}
   NUMDEFAULTS = 234;
 {$ELSE}
-  NUMDEFAULTS = {$IFDEF FPC}230{$ELSE}232{$ENDIF};
+{$IFDEF FPC}
+  NUMDEFAULTS = 230;
+{$ELSE}
+  NUMDEFAULTS = 232;
+{$ENDIF}
 {$ENDIF}
 
 // The declaration of the options of the game (issue #185): name, global, who can change it,
@@ -206,6 +129,8 @@ const
 // after the start: TEngineConfigurationTable (DelphiDoom.Engine.Configuration.Table) builds
 // the rows of Framework\Configuration from it, and they are what the file, the console and the
 // scripts use.
+// A row with a nil location that is not a group has a variable that depends on the renderer:
+// IEngineConfigurationLocations gives it (software or OpenGL), by the name of the row (issue #252).
 // JVAL
 // Note: All setable defaults must be in lowercase, don't ask why. Just do it. :)
   defaults: array[0..NUMDEFAULTS - 1] of default_t = (
@@ -218,7 +143,7 @@ const
      _type: tGroup),
 
     (name: 'soft_screenwidth';
-     location: @{$IFDEF OPENGL}soft_SCREENWIDTH{$ELSE}SCREENWIDTH{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -226,7 +151,7 @@ const
      _type: tInteger),
 
     (name: 'soft_screenheight';
-     location: @{$IFDEF OPENGL}soft_SCREENHEIGHT{$ELSE}SCREENHEIGHT{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -234,7 +159,7 @@ const
      _type: tInteger),
 
     (name: 'soft_fullscreen';
-     location: {$IFDEF OPENGL}@soft_fullscreen{$ELSE}@fullscreen{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -242,7 +167,7 @@ const
      _type: tInteger),
 
     (name: 'soft_windowxpos';
-     location: {$IFDEF OPENGL}@soft_windowxpos{$ELSE}@windowxpos{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -250,7 +175,7 @@ const
      _type: tInteger),
 
     (name: 'soft_windowypos';
-     location: {$IFDEF OPENGL}@soft_windowypos{$ELSE}@windowypos{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -258,7 +183,7 @@ const
      _type: tInteger),
 
     (name: 'gl_screenwidth';
-     location: @{$IFDEF OPENGL}SCREENWIDTH{$ELSE}gl_SCREENWIDTH{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -266,7 +191,7 @@ const
      _type: tInteger),
 
     (name: 'gl_screenheight';
-     location: @{$IFDEF OPENGL}SCREENHEIGHT{$ELSE}gl_SCREENHEIGHT{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: -1;
@@ -274,7 +199,7 @@ const
      _type: tInteger),
 
     (name: 'gl_fullscreen';
-     location: {$IFDEF OPENGL}@fullscreen{$ELSE}@gl_fullscreen{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -282,7 +207,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_windowxpos';
-     location: {$IFDEF OPENGL}@windowxpos{$ELSE}@gl_windowxpos{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -290,7 +215,7 @@ const
      _type: tInteger),
 
     (name: 'gl_windowypos';
-     location: {$IFDEF OPENGL}@windowypos{$ELSE}@gl_windowypos{$ENDIF};
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -338,7 +263,7 @@ const
      _type: tBoolean),
 
     (name: 'fixstallhack';
-     location: @fixstallhack;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -367,7 +292,7 @@ const
      _type: tBoolean),
 
     (name: 'usefake3d';
-     location: @usefake3d;
+     location: nil;
      setable: DFS_NEVER;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -529,7 +454,7 @@ const
      _type: tBoolean),
 
     (name: 'optimizedthingsrendering';
-     location: @optimizedthingsrendering;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -700,7 +625,7 @@ const
      _type: tString),
 
     (name: 'precisescalefromglobalangle';
-     location: @precisescalefromglobalangle;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -708,7 +633,7 @@ const
      _type: tBoolean),
 
     (name: 'r_uselightmaps';
-     location: @r_uselightmaps;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -716,7 +641,7 @@ const
      _type: tBoolean),
 
     (name: 'r_lightmaponmasked';
-     location: @r_lightmaponmasked;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -724,7 +649,7 @@ const
      _type: tBoolean),
 
     (name: 'r_lightmapfadeoutfunc';
-     location: @r_lightmapfadeoutfunc;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -732,7 +657,7 @@ const
      _type: tInteger),
 
     (name: 'r_lightmaponemitters';
-     location: @r_lightmaponemitters;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -740,7 +665,7 @@ const
      _type: tBoolean),
 
     (name: 'lightmapcolorintensity';
-     location: @lightmapcolorintensity;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 128;
@@ -748,7 +673,7 @@ const
      _type: tInteger),
 
     (name: 'lightwidthfactor';
-     location: @lightwidthfactor;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 5;
@@ -764,7 +689,7 @@ const
      _type: tBoolean),
 
     (name: 'r_blitmultiplier';
-     location: @r_blitmultiplier;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -773,7 +698,7 @@ const
 
      // JVAL: Slopes
     (name: 'preciseslopedrawing';
-     location: @preciseslopedrawing;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -781,7 +706,7 @@ const
      _type: tBoolean),
 
     (name: 'r_fakecontrast';
-     location: {$IFDEF OPENGL}@gl_fakecontrast{$ELSE}@r_fakecontrast{$ENDIF};
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '0.00';
      defaultivalue: 0;
@@ -801,7 +726,7 @@ const
      _type: tGroup),
 
     (name: 'default_transparent_filter_percent';
-     location: @tran_filter_pct;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '66';
      defaultivalue: 66;
@@ -809,7 +734,7 @@ const
      _type: tInteger),
 
     (name: 'use_fog';
-     location: @use_fog;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -817,7 +742,7 @@ const
      _type: tBoolean),
 
     (name: 'fog_density';
-     location: @fog_density;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '100';
      defaultivalue: 100;
@@ -825,7 +750,7 @@ const
      _type: tInteger),
 
     (name: 'use_white_fog';
-     location: @use_white_fog;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -833,7 +758,7 @@ const
      _type: tBoolean),
 
     (name: 'white_fog_density';
-     location: @fog_density;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '200';
      defaultivalue: 200;
@@ -841,7 +766,7 @@ const
      _type: tInteger),
 
     (name: 'gl_nearclip';
-     location: @gl_nearclip;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '5';
      defaultivalue: 5;
@@ -849,7 +774,7 @@ const
      _type: tInteger),
 
     (name: 'gl_tex_filter';
-     location: @gl_tex_filter_string;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: 'GL_LINEAR';
      defaultivalue: 0;
@@ -857,7 +782,7 @@ const
      _type: tString),
 
     (name: 'gl_texture_filter_anisotropic';
-     location: @gl_texture_filter_anisotropic;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -865,7 +790,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_renderwireframe';
-     location: @gl_renderwireframe;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -873,7 +798,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_no_glfinish_hack';
-     location: @gl_no_glfinish_hack;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -881,7 +806,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_old_ripple_effect';
-     location: @gl_old_ripple_effect;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -889,7 +814,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_drawsky';
-     location: @gl_drawsky;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -897,7 +822,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_stencilsky';
-     location: @gl_stencilsky;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -905,7 +830,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_drawmodels';
-     location: @gl_drawmodels;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -913,7 +838,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_smoothmodelmovement';
-     location: @gl_smoothmodelmovement;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -921,7 +846,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_precachemodeltextures';
-     location: @gl_precachemodeltextures;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -929,7 +854,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_uselightmaps';
-     location: @gl_uselightmaps;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -937,7 +862,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_drawshadows';
-     location: @gl_drawshadows;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -945,7 +870,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_screensync';
-     location: @gl_screensync;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -953,7 +878,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_linear_hud';
-     location: @gl_linear_hud;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -961,7 +886,7 @@ const
      _type: tBoolean),
 
     (name: 'gl_add_all_lines';
-     location: @gl_add_all_lines;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -993,7 +918,7 @@ const
      _type: tGroup),
 
     (name: 'gl_drawvoxels';
-     location: @gl_drawvoxels;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1001,7 +926,7 @@ const
      _type: tBoolean),
 
     (name: 'r_drawvoxels';
-     location: @r_drawvoxels;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1009,7 +934,7 @@ const
      _type: tBoolean),
 
     (name: 'r_voxellightmapaccuracy';
-     location: @r_voxellightmapaccuracy;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 1;
@@ -1017,7 +942,7 @@ const
      _type: tInteger),
 
     (name: 'vx_maxoptimizerpasscount';
-     location: @vx_maxoptimizerpasscount;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1025,7 +950,7 @@ const
      _type: tInteger),
 
     (name: 'r_generatespritesfromvoxels';
-     location: @r_generatespritesfromvoxels;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -1337,7 +1262,7 @@ const
      _type: tBoolean),
 
     (name: 'showfullhdlogo';
-     location: @showfullhdlogo;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2457,7 +2382,7 @@ const
      _type: tBoolean),
 
     (name: 'force_numwallrenderingthreads_8bit';
-     location: @force_numwallrenderingthreads_8bit;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
@@ -2465,7 +2390,7 @@ const
      _type: tInteger),
 
     (name: 'force_numwallrenderingthreads_32bit';
-     location: @force_numwallrenderingthreads_32bit;
+     location: nil;
      setable: DFS_ALWAYS;
      defaultsvalue: '';
      defaultivalue: 0;
