@@ -13,6 +13,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Entities;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -27,6 +28,8 @@ type
     [Test]
     procedure DovrebbeDisegnarePoligonoSpriteRaggiEModelli;
     [Test]
+    procedure DovrebbePortareSuGlOgniChiamataDelBackend;
+    [Test]
     procedure DovrebbeTenereIFotogrammiCheIlModelloHa;
     [Test]
     procedure DovrebbeScegliereIlLivelloDiDettaglioDalladistanza;
@@ -37,10 +40,12 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.OpenGl.Recorder.Intf, DelphiDoom.OpenGl.Recorder.CallRecorder,
+  System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.OpenGl.Recorder.Intf,
+  DelphiDoom.OpenGl.Recorder.CallRecorder,
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf,
   DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Frame.Renderer,
-  DelphiDoom.Q3Render.Backend.Executor, DelphiDoom.Tests.Q3Render.Support;
+  DelphiDoom.Q3Render.Backend.Executor, DelphiDoom.Q3Render.Backend.Gl, DelphiDoom.Q3Render.Backend.Gl.DispatchSink,
+  DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.Support;
 
 type
   /// <summary>A renderer over files in memory and a recorder that writes into a stream</summary>
@@ -57,7 +62,7 @@ type
     FWhite: Integer;
     FSkyShader: Integer;
   public
-    constructor Create;
+    constructor Create(const ASink: IQ3GlSink = nil);
     destructor Destroy; override;
     function Entity(AType: Integer): TQ3RefEntity;
     procedure Draw(const AEntities: array of TQ3RefEntity; APolys: Boolean; ASkyPoly: Boolean = False);
@@ -65,10 +70,11 @@ type
     property Renderer: TQ3Renderer read FRenderer;
     property Model: Integer read FModel;
     property LodModel: Integer read FLodModel;
+    property White: Integer read FWhite;
     function LodCount: Integer;
   end;
 
-constructor TEntityScene.Create;
+constructor TEntityScene.Create(const ASink: IQ3GlSink);
 var
   LTable: TQ3ShaderTable;
   LIdentity: TQ3HandleMapper;
@@ -106,7 +112,7 @@ begin
     function: Integer
     begin
       Result := 0;
-    end);
+    end, ASink);
 end;
 
 destructor TEntityScene.Destroy;
@@ -229,6 +235,49 @@ begin
     Assert.AreEqual<Integer>(1, LStats.Md3Drawn, 'md3 surface');
     Assert.AreEqual<Integer>(1, LStats.AxisDrawn, 'null model');
     Assert.IsTrue(LScene.Calls.Contains('glBegin'), 'the beam and the axis draw with glBegin');
+  finally
+    LScene.Free;
+  end;
+end;
+
+procedure TTestQ3Entities.DovrebbePortareSuGlOgniChiamataDelBackend;
+var
+  LApi: TQ3FakeGlApi;
+  LKeeper: IInterface;
+  LScene: TEntityScene;
+  LEntities: array of TQ3RefEntity;
+begin
+  LApi := TQ3FakeGlApi.Create;
+  LKeeper := LApi;
+  LScene := TEntityScene.Create(TQ3GlDispatchSink.Create(LApi));
+  try
+    SetLength(LEntities, 5);
+    LEntities[0] := LScene.Entity(RT_SPRITE);
+    LEntities[0].Origin[0] := 200;
+    LEntities[1] := LScene.Entity(RT_BEAM);
+    LEntities[1].OldOrigin[0] := 100;
+    LEntities[1].OldOrigin[2] := 50;
+    LEntities[2] := LScene.Entity(RT_RAIL_CORE);
+    LEntities[2].OldOrigin[0] := 300;
+    LEntities[3] := LScene.Entity(RT_MODEL);
+    LEntities[3].HModel := LScene.Model;
+    LEntities[3].Origin[0] := 150;
+    LEntities[4] := LScene.Entity(RT_MODEL);
+    LEntities[4].HModel := 0;
+    // a name the sink does not know, or other arguments, would raise here
+    LScene.Draw(LEntities, True);
+    LScene.Draw(LEntities, False, True);
+    Assert.IsTrue(LApi.Count('DrawElements') > 0, 'the surfaces are drawn with arrays');
+    Assert.IsTrue(LApi.Count('BeginPrimitive') > 0, 'the beam and the axis draw with glBegin');
+    Assert.AreEqual<Integer>(LApi.Count('BeginPrimitive'), LApi.Count('EndPrimitive'));
+    Assert.IsTrue(LApi.Count('LoadMatrix') > 0);
+    // a frame that is only 2D: the projection of the screen and the glFinish of the swap
+    LApi.Lines.Clear;
+    LScene.Renderer.BeginFrame;
+    LScene.Renderer.StretchPic(0, 0, 640, 480, 0, 0, 1, 1, LScene.White);
+    LScene.Renderer.EndFrame('2d');
+    Assert.AreEqual<Integer>(1, LApi.Count('Ortho'), LApi.Lines.Text);
+    Assert.AreEqual<Integer>(1, LApi.Count('Finish'), LApi.Lines.Text);
   finally
     LScene.Free;
   end;
