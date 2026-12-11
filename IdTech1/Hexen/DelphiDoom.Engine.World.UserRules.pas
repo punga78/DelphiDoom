@@ -166,11 +166,11 @@ uses
   d_event,
   d_think,
   info,
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   gl_main,
-  {$ELSE}
+{$ELSE}
   i_video,
-  {$ENDIF}
+{$ENDIF}
   i_system,
 {$IFDEF DEBUG}
   i_io,

@@ -994,7 +994,7 @@ begin
     end;
 
     if (TMapCheck.Thing.target <> nil) and (
-	   (TMapCheck.Thing.target._type = thing._type) or
+     (TMapCheck.Thing.target._type = thing._type) or
        // JVAL: 20211126 - Inherited actors do not hurt each other
        (Info_GetInheritance(TMapCheck.Thing.target.info) = Info_GetInheritance(thing.info))) then
     begin

@@ -498,11 +498,11 @@ uses
   a_action,
   g_game,
   i_system,
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   gl_main,
-  {$ELSE}
+{$ELSE}
   i_video,
-  {$ENDIF}
+{$ENDIF}
   p_user,
   DelphiDoom.Engine.World.UserRules,
   r_hires,

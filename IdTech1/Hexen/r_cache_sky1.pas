@@ -109,12 +109,12 @@ begin
       dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
 
     inc(c_cmiss); // Cache miss
-    {$IFDEF FPC}
+{$IFDEF FPC}
     pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], 256);
     plw := @pdc32[0];
-    {$ELSE}
+{$ELSE}
     plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], 256)[0];
-    {$ENDIF}
+{$ENDIF}
     textures[rtex].factorbits := 0;
 
     dc_source := TRendererData.R_GetColumn(rtex, rcol);
