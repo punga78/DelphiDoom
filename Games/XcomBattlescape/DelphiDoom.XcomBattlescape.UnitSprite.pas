@@ -588,12 +588,42 @@ begin
   if Assigned(LItemL) then
     LItemL.X := LItemL.X + OFF_X_SPRITE;
   case LUnitDir of
-    0: begin BlitL; BlitR; DrawRecolored(LSurface); end;
-    1: begin BlitL; DrawRecolored(LSurface); BlitR; end;
-    2: begin DrawRecolored(LSurface); BlitL; BlitR; end;
-    3, 4: begin DrawRecolored(LSurface); BlitR; BlitL; end;
-    5, 6: begin BlitR; DrawRecolored(LSurface); BlitL; end;
-    7: begin BlitR; BlitL; DrawRecolored(LSurface); end;
+    0:
+      begin
+        BlitL;
+        BlitR;
+        DrawRecolored(LSurface);
+      end;
+    1:
+      begin
+        BlitL;
+        DrawRecolored(LSurface);
+        BlitR;
+      end;
+    2:
+      begin
+        DrawRecolored(LSurface);
+        BlitL;
+        BlitR;
+      end;
+    3, 4:
+      begin
+        DrawRecolored(LSurface);
+        BlitR;
+        BlitL;
+      end;
+    5, 6:
+      begin
+        BlitR;
+        DrawRecolored(LSurface);
+        BlitL;
+      end;
+    7:
+      begin
+        BlitR;
+        BlitL;
+        DrawRecolored(LSurface);
+      end;
   end;
   LSurface.X := 0;
   if Assigned(LItemR) then
