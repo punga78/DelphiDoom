@@ -1294,11 +1294,11 @@ begin
       thrust := thrust * 4;
     end;
 
-    {$IFDEF FPC}
+{$IFDEF FPC}
     ang := _SHRW(ang, ANGLETOFINESHIFT);
-    {$ELSE}
+{$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
-    {$ENDIF}
+{$ENDIF}
     target.momx := target.momx + FixedMul(thrust, finecosine[ang]);
     target.momy := target.momy + FixedMul(thrust, finesine[ang]);
   end;
@@ -1365,8 +1365,12 @@ begin
     if player.health < 50 then
       if (TGameSession.DeathMatch <> 0) or (player.cheats and CF_AUTOHEALTH <> 0) then
       begin
-        while (player.health < 50) and (TUserRoutines.P_UseInventoryItem(player, Ord(SPR_MDKT))) do begin end;
-        while (player.health < 50) and (TUserRoutines.P_UseInventoryItem(player, Ord(SPR_STMP))) do begin end;
+        while (player.health < 50) and (TUserRoutines.P_UseInventoryItem(player, Ord(SPR_MDKT))) do
+        begin
+        end;
+        while (player.health < 50) and (TUserRoutines.P_UseInventoryItem(player, Ord(SPR_STMP))) do
+        begin
+        end;
       end;
 
   if target.health <= 0 then

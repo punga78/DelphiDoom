@@ -1217,19 +1217,19 @@ begin
   begin
     st_palette := palette;
     st_gamma := usegamma; 
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     gld_SetPalette(palette);
-    {$ELSE}
+{$ELSE}
     TRendererHires.R_SetPalette(palette);
-    {$ENDIF}
+{$ENDIF}
     p := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     I_SetPalette(pal);
     V_SetPalette(pal);
-    {$ELSE}
+{$ELSE}
     IV_SetPalette(pal);
-    {$ENDIF}
+{$ENDIF}
     Z_ChangeTag(p, PU_CACHE);
   end;
 end;
@@ -1345,9 +1345,9 @@ begin
   if firstinterpolation then
   begin
     // TODO: only sometimes drawing?
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     TRendererDraw.R_VideoBlanc(SCN_ST, 320 * 55, 320 * 114);
-    {$ENDIF}
+{$ENDIF}
 
     plyr.st_update := false;
 
@@ -1519,7 +1519,10 @@ begin
   minutes := (time div 60) mod 60;
   seconds := time mod 60;
 
-  HUlib_drawYellowText(x, y, IntToStrZFill(2, hours) + ':' + IntToStrZFill(2, minutes) + ':' + IntToStrZFill(2, seconds), {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF});
+  HUlib_drawYellowText(x, y, IntToStrZFill(2, hours) + ':' + IntToStrZFill(2, minutes) + ':' + IntToStrZFill(2, seconds),
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF});
 end;
 
 const
@@ -1554,7 +1557,13 @@ begin
   else
 {$ENDIF}
     V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
-  V_DrawPatch(0, 56, {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF}, invpop2, {$IFDEF OPENGL}false{$ELSE}true{$ENDIF});
+  V_DrawPatch(0, 56,
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF}, invpop2,
+{$IFDEF OPENGL}false
+{$ELSE}true
+{$ENDIF});
 
   if TGameSession.DeathMatch <> 0 then
   begin
@@ -1566,11 +1575,23 @@ begin
 
     for pnum := 0 to MAXPLAYERS div 2 - 1 do
     begin
-      V_DrawPatch(28, y, {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF}, 'stcolor' + itoa(pnum + 1), {$IFDEF OPENGL}false{$ELSE}true{$ENDIF});
+      V_DrawPatch(28, y,
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF}, 'stcolor' + itoa(pnum + 1),
+{$IFDEF OPENGL}false
+{$ELSE}true
+{$ENDIF});
       frags := ST_calcFrags(pnum);
-      HUlib_drawYellowText(38, yt, player_names[pnum] + itoa(frags), {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF});
+      HUlib_drawYellowText(38, yt, player_names[pnum] + itoa(frags),
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF});
       if not TGameSession.PlayerInGame[pnum] then
-        HUlib_drawYellowText(28, pnum * 17 + 65, 'X', {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF});
+        HUlib_drawYellowText(28, pnum * 17 + 65, 'X',
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF});
       y := y + 17;
       yt := yt + 17;
     end;
@@ -1580,11 +1601,23 @@ begin
     yt := 66;
     for pnum := MAXPLAYERS div 2 to MAXPLAYERS - 1 do
     begin
-      V_DrawPatch(158, y, {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF}, 'stcolor' + itoa(pnum + 1), {$IFDEF OPENGL}false{$ELSE}true{$ENDIF});
+      V_DrawPatch(158, y,
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF}, 'stcolor' + itoa(pnum + 1),
+{$IFDEF OPENGL}false
+{$ELSE}true
+{$ENDIF});
       frags := ST_calcFrags(pnum);
-      HUlib_drawYellowText(168, yt, player_names[pnum] + itoa(frags), {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF});
+      HUlib_drawYellowText(168, yt, player_names[pnum] + itoa(frags),
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF});
       if not TGameSession.PlayerInGame[pnum] then
-        HUlib_drawYellowText(158, pnum * 17 - 3, 'X', {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF});
+        HUlib_drawYellowText(158, pnum * 17 - 3, 'X',
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF});
       y := y + 17;
       yt := yt + 17;
     end;
@@ -1598,10 +1631,10 @@ begin
       st_popupdisplaytics := 0;
       st_displaypopup := false;
 
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
       V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
       V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
-      {$ENDIF}
+{$ENDIF}
       result := false;
       exit;
     end;
@@ -1627,10 +1660,10 @@ begin
         st_showkeys := false;
         st_keypage := -1;
 
-        {$IFDEF OPENGL}
+{$IFDEF OPENGL}
         V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
         V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
-        {$ENDIF}
+{$ENDIF}
         result := false;
         exit;
       end;
@@ -1648,8 +1681,17 @@ begin
       if plyr.cards[key] then
       begin
         // Get spawnstate sprite name and load corresponding icon
-        V_DrawPatch(x, y, {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF}, 'I_' + Info_GetSpriteNameForNum(states[info.spawnstate].sprite), {$IFDEF OPENGL}false{$ELSE}true{$ENDIF});
-        HUlib_drawYellowText(x + ST_KEYNAME_X, y + ST_KEYNAME_Y, info.name2, {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF});
+        V_DrawPatch(x, y,
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF}, 'I_' + Info_GetSpriteNameForNum(states[info.spawnstate].sprite),
+{$IFDEF OPENGL}false
+{$ELSE}true
+{$ENDIF});
+        HUlib_drawYellowText(x + ST_KEYNAME_X, y + ST_KEYNAME_Y, info.name2,
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF});
       end;
 
       if keycount <> ST_KEYS_NUMROWS then
@@ -1665,10 +1707,10 @@ begin
     end;
   end;
 
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
   V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
- {$ENDIF}
+{$ENDIF}
   result := true;
 end;
 
@@ -1690,17 +1732,17 @@ begin
     V_DrawPatch(0, 160, SCN_ST, invtop, false);
     TStatusLibRoutines.STlib_drawNumPositive(@w_health, SCN_ST, false);
     TStatusLibRoutines.STlib_drawNumPositive(@w_ready, SCN_ST, false);
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if not st_displaypopup then
   begin
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     if st_statusbarmode = stdo_full then
       V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
-    {$ENDIF}
+{$ENDIF}
     result := false;
     exit;
   end;
@@ -1708,15 +1750,24 @@ begin
   // villsa [STRIFE] added 20100926
   if st_showobjective then
   begin
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     if usemultithread then
       V_DrawPatchTransparentMT(0, 56, SCN_FG, invpbak2, true)
     else
-    {$ENDIF}
+{$ENDIF}
       V_DrawPatchTransparent(0, 56, SCN_FG, invpbak2, true);
-    V_DrawPatch(0, 56, {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF}, invpop2, {$IFDEF OPENGL}false{$ELSE}true{$ENDIF});
+    V_DrawPatch(0, 56,
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF}, invpop2,
+{$IFDEF OPENGL}false
+{$ELSE}true
+{$ENDIF});
     mission_objective := TMenuRoutines.M_DialogDimMsg(24, 74, mission_objective, true);
-    HUlib_drawYellowText(24, 74, mission_objective, {$IFDEF OPENGL}SCN_ST{$ELSE}SCN_FG{$ENDIF});
+    HUlib_drawYellowText(24, 74, mission_objective,
+{$IFDEF OPENGL}SCN_ST
+{$ELSE}SCN_FG
+{$ENDIF});
     TStatusBarLocalRoutines.ST_drawTime(210, 64, TTickState.LevelTime div TICRATE);
   end
   else
@@ -1729,16 +1780,16 @@ begin
     end;
 
     V_DrawPatchTransparent(0, 56, SCN_FG, invpbak, true);
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
      V_DrawPatch(0, 56, SCN_FG, invpop, true);
-    {$ENDIF}
+{$ENDIF}
 
     if firstinterpolation then
     begin
       TRendererDraw.R_VideoBlanc(SCN_ST, 75 * 320, 85 * 320);
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
        V_DrawPatch(0, 56, SCN_ST, invpop, false);
-      {$ENDIF}
+{$ENDIF}
       keys := 0;
       for i := 0 to Ord(NUMCARDS) - 1 do
         if plyr.cards[i] then
@@ -1777,14 +1828,14 @@ begin
       if plyr.powers[Ord(pw_communicator)] > 0 then
         V_DrawPatch(280, 130, SCN_ST, 'I_COMM', false);
     end;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     V_CopyRectTransparent(0, 75, SCN_ST, 320, 85, 0, 75, SCN_FG, true);
-    {$ENDIF}
+{$ENDIF}
   end;
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   V_CopyRectTransparent(0, 55, SCN_ST, 320, 105, 0, 55, SCN_FG, true);
   V_CopyRectTransparent(0, 160, SCN_ST, 320, 9, 0, 160, SCN_FG, true);
-  {$ENDIF}
+{$ENDIF}
 
   result := true;
 end;
@@ -1921,12 +1972,12 @@ begin
     exit;
 
   pal := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   I_SetPalette(pal);
   V_SetPalette(pal);
-  {$ELSE}
+{$ELSE}
   IV_SetPalette(pal);
-  {$ENDIF}
+{$ENDIF}
   Z_ChangeTag(pal, PU_CACHE);
 
   st_stopped := true;

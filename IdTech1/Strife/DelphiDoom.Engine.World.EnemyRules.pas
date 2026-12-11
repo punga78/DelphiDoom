@@ -2794,11 +2794,11 @@ begin
     end;
   end;
 
-  {$IFDEF FPC}
+{$IFDEF FPC}
   exact := _SHRW(actor.angle, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
   actor.momx := FixedMul(actor.info.speed, finecosine[exact]);
   actor.momy := FixedMul(actor.info.speed, finesine[exact]);
 
