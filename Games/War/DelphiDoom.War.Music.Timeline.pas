@@ -57,6 +57,7 @@ uses
   DelphiDoom.War.Types;
 
 const
+  STimelineSequencerIsNil = 'The sequencer of the music timeline is nil';
   // the tempo of a song that sets none: 120 beats per minute
   DEFAULT_TEMPO = 500000;
 
@@ -66,7 +67,7 @@ constructor TWarMusicTimeline.Create(const ASequencer: IMidiStreamSequencer);
 begin
   inherited Create;
   if not Assigned(ASequencer) then
-    raise EWarException.Create('The sequencer of the music timeline is nil');
+    raise EWarException.Create(STimelineSequencerIsNil);
   FSequencer := ASequencer;
   FFinished := True;
 end;

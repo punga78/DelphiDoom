@@ -70,6 +70,8 @@ uses
   DelphiDoom.AudioMix.Saturation, DelphiDoom.War.Types;
 
 const
+  SMusicPlayerDependencies = 'The synth and the timeline of the music player cannot be nil';
+  SMusicSampleRate = 'The sample rate of the music player must be positive';
   // a song that loops over and over inside one block has no length: it is stopped instead of hanging the audio
   MAX_RESTARTS_PER_BLOCK = 64;
 
@@ -80,9 +82,9 @@ constructor TWarMusicPlayer.Create(const ASynth: IWarMusicSynth; const ATimeline
 begin
   inherited Create;
   if not Assigned(ASynth) or not Assigned(ATimeline) then
-    raise EWarException.Create('The synth and the timeline of the music player cannot be nil');
+    raise EWarException.Create(SMusicPlayerDependencies);
   if ASampleRate <= 0 then
-    raise EWarException.Create('The sample rate of the music player must be positive');
+    raise EWarException.Create(SMusicSampleRate);
   FLock := TCriticalSection.Create;
   FSynth := ASynth;
   // a synth that is a device (the MIDI of the machine) gets the gain of the fade and the start of a song

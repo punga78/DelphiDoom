@@ -39,6 +39,9 @@ uses
   DelphiDoom.War.Types, DelphiDoom.Cinematic.Flic.Scene.Types, DelphiDoom.War.Cinematic.Types,
   DelphiDoom.War.Cinematic.Audio;
 
+const
+  SCinematicDirectorDependencies = 'The catalog and the scene maker of the cinematic director cannot be nil';
+
 { TWarCinematicDirector }
 
 constructor TWarCinematicDirector.Create(const ACatalog: IWarCinematicCatalog; const AMaker: IFlicSceneMaker;
@@ -46,7 +49,7 @@ constructor TWarCinematicDirector.Create(const ACatalog: IWarCinematicCatalog; c
 begin
   inherited Create;
   if not Assigned(ACatalog) or not Assigned(AMaker) then
-    raise EWarException.Create('The catalog and the scene maker of the cinematic director cannot be nil');
+    raise EWarException.Create(SCinematicDirectorDependencies);
   FCatalog := ACatalog;
   FMaker := AMaker;
   FMixer := AMixer;

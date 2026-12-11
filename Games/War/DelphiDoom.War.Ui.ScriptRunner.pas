@@ -61,6 +61,13 @@ implementation
 uses
   DelphiDoom.War.Campaign.Intf, DelphiDoom.War.Campaign.Catalog, DelphiDoom.War.Ui.Intf, DelphiDoom.War.Sound.SeededRandom;
 
+const
+  SUnknownScriptKey = 'Unknown key in the script: %s';
+  SDownloadSceneNotPorted = 'The download scene (the network) is not ported';
+  SMissionNotInCampaign = 'The mission is not in the campaign';
+  SUnknownScriptCommand = 'Unknown command in the script: %s';
+  SScriptLineError = '%s (line %d of the script: %s)';
+
 { TWarUiScriptRunner }
 
 constructor TWarUiScriptRunner.Create(const AGame: TWarUiGame; const AOutput, ATraceOutput: TStrings);
@@ -167,7 +174,7 @@ begin
   for LKey := Succ(Low(TWarKey)) to High(TWarKey) do
     if NAMES[LKey] = AName then
       Exit(LKey);
-  raise EWarException.CreateFmt('Unknown key in the script: %s', [AName]);
+  raise EWarException.CreateFmt(SUnknownScriptKey, [AName]);
 end;
 
 function TWarUiScriptRunner.Number(const AText: string): Single;
@@ -226,7 +233,7 @@ begin
     if LArg1 = 'blizzard' then
       FGame.Manager.SetNextScene(FGame.Scenes.CreateBlizzard, 0)
     else if LArg1 = 'download' then
-      raise EWarException.Create('The download scene (the network) is not ported')
+      raise EWarException.Create(SDownloadSceneNotPorted)
     else
       FGame.Manager.SetNextScene(FGame.Scenes.CreateMainMenu, 0);
   end
@@ -246,7 +253,7 @@ begin
       LRace := wraOrcs;
     LCampaigns := TWarCampaigns.Create;
     if not LCampaigns.TryGetMapType(LRace, StrToInt(LArg2), LMapType) then
-      raise EWarException.Create('The mission is not in the campaign');
+      raise EWarException.Create(SMissionNotInCampaign);
     FGame.Manager.SetNextCampaignMap(LMapType, 0);
   end
   else if LCommand = 'custom' then
@@ -298,7 +305,7 @@ begin
   end
   else if not (Assigned(FGame.Manager.Scene) and Supports(FGame.Manager.Scene, IWarScriptedScene, LScripted) and
     LScripted.ScriptCommand(LCommand, Copy(LParts, 1, MaxInt))) then
-    raise EWarException.CreateFmt('Unknown command in the script: %s', [LCommand]);
+    raise EWarException.CreateFmt(SUnknownScriptCommand, [LCommand]);
 end;
 
 procedure TWarUiScriptRunner.Run(const ALines: TArray<string>);
@@ -315,7 +322,7 @@ begin
       RunCommand(LLine);
     except
       on E: Exception do
-        raise EWarException.CreateFmt('%s (line %d of the script: %s)', [E.Message, LIndex + 1, LLine]);
+        raise EWarException.CreateFmt(SScriptLineError, [E.Message, LIndex + 1, LLine]);
     end;
   end;
 end;

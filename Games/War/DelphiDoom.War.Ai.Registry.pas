@@ -43,6 +43,9 @@ uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Ai.RequestHandler, DelphiDoom.War.Ai.WaitHandler,
   DelphiDoom.War.Ai.SleepHandler;
 
+const
+  SInvalidAiCommandType = 'AI command type %d is not valid';
+
 { TWarAiCommandRegistry }
 
 destructor TWarAiCommandRegistry.Destroy;
@@ -72,7 +75,7 @@ begin
   if (ACommandType < 0) or (ACommandType >= WAR_AI_COMMAND_COUNT) then
   begin
     AHandler.Free;
-    raise EWarException.CreateFmt('AI command type %d is not valid', [ACommandType]);
+    raise EWarException.CreateFmt(SInvalidAiCommandType, [ACommandType]);
   end;
   if FHandlers[ACommandType] <> AHandler then
     FHandlers[ACommandType].Free;
