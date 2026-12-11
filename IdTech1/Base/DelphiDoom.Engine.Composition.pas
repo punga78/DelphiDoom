@@ -1819,8 +1819,6 @@ begin
   LDisplay := TEngineDisplayOutput.Create;
 {$ENDIF}
   LScreens := TEngineScreens.Create(LDisplay);
-  // The parity tools (-statehash, -framehash, -autodemo...) are built when the command line says so: until
-  // then their switch is off and the zone, the clock, the input gate and the random numbers are the real ones
   // what the tools need of the renderer of this program: its frame and, in software, its drawing functions
 {$IFDEF OPENGL}
   LCreateFrameSource :=
@@ -1841,6 +1839,8 @@ begin
       TEngineRendererFunctionDump.Write(AFileName);
     end;
 {$ENDIF}
+  // The parity tools (-statehash, -framehash, -autodemo...) are built when the command line says so: until
+  // then their switch is off and the zone, the clock, the input gate and the random numbers are the real ones
   LParity := TEngineParity.Create(LShutdown, LCreateFrameSource, LWriteRenderFunctions);
   LParitySwitch := LParity;
   // The zone first: whatever is built next can already allocate from it
