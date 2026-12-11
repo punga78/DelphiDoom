@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Level.Loader;
+
+{$I Doom32.inc}
 
 interface
 
@@ -20,7 +21,8 @@ uses
   DelphiDoom.Nodes.Intf,
   DelphiDoom.Zone.Intf,
   DelphiDoom.Engine.Wad.Lumps.Intf,
-  DelphiDoom.Engine.Level.Intf;
+  DelphiDoom.Engine.Level.Intf,
+  DelphiDoom.Engine.Level.RendererSteps.Intf;
 
 type
   /// <summary>
@@ -28,8 +30,8 @@ type
   ///   nodes are prepared, the lumps of the map are read (with the GL nodes, a GWA or the
   ///   nodes of the map), then the lines are grouped, the slopes, the 3d floors and the things
   ///   are set up, the specials spawned and the graphics precached. The composition root gives
-  ///   the readers of the lumps, the nodes, the blockmap, the text maps, MUSINFO and the rules
-  ///   of the game. It was P_SetupLevel, P_Init and P_ShutDown of p_setup.pas
+  ///   the readers of the lumps, the nodes, the blockmap, the text maps, MUSINFO, the rules
+  ///   of the game and what the renderer does. It was P_SetupLevel, P_Init and P_ShutDown of p_setup.pas
   /// </summary>
   TLevelLoader = class(TInterfacedObject, ILevelLoader)
   strict private
@@ -45,6 +47,7 @@ type
     FRandom: IGameRandom;
     FLumps: IEngineLumps;
     FZone: IZoneAllocator;
+    FRenderer: ILevelRendererSteps;
     procedure Trace(const AStep: string);
     procedure ResetLevel;
     function FindNodes(AMapLump: Integer; const AMapName: string): INodesGwa;
@@ -59,15 +62,20 @@ type
     ///   AGame says when the steps are printed (-devparm); ARules is the class of the game;
     ///   ACommands gets the console commands of the level; ARandom gives the seed of the
     ///   random monsters; ALumps finds the label of the map and reloads the development maps,
-    ///   AZone frees the memory of the previous level
+    ///   AZone frees the memory of the previous level; ARenderer is what the renderer of the
+    ///   program does while the level is loaded
     /// </summary>
     constructor Create(const AGame: IGameContext; const ARules: ILevelGameRules;
       const AMap: ILevelMapReader; const AThings: ILevelThings; const ANodes: ILevelNodes;
       const ABlockmap: ILevelBlockmap; const AUdmf: ILevelUdmf; const AMusInfo: IMusInfoLoader;
       const ACommands: ICommandRegistry; const ARandom: IGameRandom;
-      const ALumps: IEngineLumps; const AZone: IZoneAllocator);
+      const ALumps: IEngineLumps; const AZone: IZoneAllocator;
+      const ARenderer: ILevelRendererSteps);
+    /// <summary>The data of the play loop read once at the start (P_Init)</summary>
     procedure Initialize;
+    /// <summary>Frees what Initialize made (P_ShutDown)</summary>
     procedure ShutDown;
+    /// <summary>Loads the map and spawns its things (P_SetupLevel)</summary>
     procedure SetupLevel(AEpisode, AMap, APlayerMask: Integer; ASkill: skill_t);
   end;
 
@@ -100,23 +108,13 @@ uses
   p_easyangle,
   p_easywind,
   p_affectees,
-  p_udmf,
   po_man,
   ps_main,
   r_data,
   r_things,
   mt_utils,
-{$IFNDEF OPENGL}
-  r_cache_main,
-  r_segs2,
-{$ENDIF}
   r_intrpl,
-{$IFDEF OPENGL}
-  gl_setup,
-  gl_render,
-{$ENDIF}
   r_subsectors,
-  nd_main,
   s_sound,
   DelphiDoom.Zone.Types;
 
@@ -126,7 +124,7 @@ constructor TLevelLoader.Create(const AGame: IGameContext; const ARules: ILevelG
   const AMap: ILevelMapReader; const AThings: ILevelThings; const ANodes: ILevelNodes;
   const ABlockmap: ILevelBlockmap; const AUdmf: ILevelUdmf; const AMusInfo: IMusInfoLoader;
   const ACommands: ICommandRegistry; const ARandom: IGameRandom; const ALumps: IEngineLumps;
-  const AZone: IZoneAllocator);
+  const AZone: IZoneAllocator; const ARenderer: ILevelRendererSteps);
 begin
   inherited Create;
   if not Assigned(ALumps) then
@@ -153,6 +151,8 @@ begin
     raise EArgumentNilException.Create('ACommands');
   if not Assigned(ARandom) then
     raise EArgumentNilException.Create('ARandom');
+  if not Assigned(ARenderer) then
+    raise EArgumentNilException.Create('ARenderer');
   FGame := AGame;
   FRules := ARules;
   FMap := AMap;
@@ -165,6 +165,7 @@ begin
   FRandom := ARandom;
   FLumps := ALumps;
   FZone := AZone;
+  FRenderer := ARenderer;
 end;
 
 procedure TLevelLoader.Trace(const AStep: string);
@@ -212,9 +213,7 @@ begin
   Trace('S_Start');
   TSoundRoutines.S_Start;
 
-{$IFDEF OPENGL}
-  gld_CleanMemory; // JVAL OPENGL
-{$ENDIF}
+  FRenderer.ReleaseLevel;
 
   Trace('MT_WaitTasks');
   MT_WaitTasks;
@@ -239,27 +238,14 @@ end;
 
 function TLevelLoader.FindNodes(AMapLump: Integer; const AMapName: string): INodesGwa;
 var
-  LGlNodesLoaded: Boolean;
+  LOwnNodes: Boolean;
 begin
-  LGlNodesLoaded := False;
-{$IFDEF OPENGL}
-  if useglnodesifavailable and not G_NeedsCompatibilityMode and not hasudmfdata then
-  begin
-    glmapnum := FNodes.FindGlMapLump(AMapLump);
-    glnodesver := FNodes.DetectGlNodesVersion(glmapnum);
-    LGlNodesLoaded := glnodesver > 0;
-  end
-  else
-  begin
-    glmapnum := -1;
-    glnodesver := 0;
-  end;
-{$ENDIF}
+  LOwnNodes := FRenderer.FindOwnNodes(AMapLump);
 
   TTickState.LevelTime := 0;
 
   Result := nil;
-  if not LGlNodesLoaded then
+  if not LOwnNodes then
   begin
     Trace('ND_GetNodes');
     Result := FNodes.FindGwa(AMapName);
@@ -268,41 +254,18 @@ end;
 
 procedure TLevelLoader.LoadVertexes(AMapLump: Integer; const AGwa: INodesGwa);
 begin
-  if AGwa <> nil then
+  if Assigned(AGwa) then
     FNodes.LoadVertexes(AMapLump + Ord(ML_VERTEXES), AGwa)
   else
-{$IFDEF OPENGL}
-    P_GLLoadVertexes(AMapLump + Ord(ML_VERTEXES), glmapnum + Ord(ML_GL_VERTS));
-{$ELSE}
-    FMap.LoadVertexes(AMapLump + Ord(ML_VERTEXES));
-{$ENDIF}
+    FRenderer.LoadVertexes(AMapLump + Ord(ML_VERTEXES));
 end;
 
 procedure TLevelLoader.LoadNodes(AMapLump: Integer; const AGwa: INodesGwa);
-{$IFDEF OPENGL}
-var
-  LGlMapName: string;
-{$ENDIF}
 begin
-{$IFDEF OPENGL}
-  if (glnodesver > 0) and (glmapnum <> - 1) then
-  begin
-    LGlMapName := FLumps.NameOf(glmapnum);
-    printf(' GL nodes v%d found (%s)'#13#10, [glnodesver, LGlMapName]);
-    if glnodesver >= 3 then
-      P_LoadSubsectorsV3V5(glmapnum + Ord(ML_GL_SSECT))
-    else
-      FMap.LoadSubsectors(glmapnum + Ord(ML_GL_SSECT));
-    if glnodesver >= 4 then
-      P_LoadNodesV4V5(glmapnum + Ord(ML_GL_NODES))
-    else
-      FMap.LoadNodes(glmapnum + Ord(ML_GL_NODES));
-    P_LoadGLSegs(glmapnum + Ord(ML_GL_SEGS));
+  if FRenderer.LoadOwnNodes then
     Exit;
-  end;
-{$ENDIF}
 
-  if AGwa <> nil then
+  if Assigned(AGwa) then
   begin
     FNodes.LoadSubsectors(AGwa);
     FNodes.LoadNodes(AGwa);
@@ -310,9 +273,7 @@ begin
     Exit;
   end;
 
-{$IFDEF OPENGL}
-  printf(' GL nodes not found, using standard nodes'#13#10);
-{$ENDIF}
+  FRenderer.ReportStandardNodes;
   Trace('P_LoadSubsectors');
   FMap.LoadSubsectors(AMapLump + Ord(ML_SSECTORS));
   Trace('P_LoadNodes');
@@ -337,12 +298,7 @@ begin
   Trace('P_RemoveSlimeTrails');
   FBlockmap.RemoveSlimeTrails; // killough 10/98: remove slime trails from wad
 
-{$IFNDEF OPENGL}
-  Trace('R_CalcSectors');
-  TRendererSegs2.R_CalcSectors; // JVAL 20200105 - Check the map boundaries
-  Trace('R_PrecalcSegs');
-  TRendererSegs2.R_PrecalcSegs; // https://www.doomworld.com/forum/topic/70288-dynamic-wiggletall-sector-fix-for-fixed-point-software-renderer/?do=findComment&comment=1340433
-{$ENDIF}
+  FRenderer.PrecalcGeometry;
 
   Trace('P_SlopesSetup');
   TSlopeRoutines.P_SlopesSetup; // JVAL: Slopes
@@ -415,12 +371,7 @@ begin
   TSpecRoutines.P_SpawnSpecials;
   FRules.AfterSpecials;
 
-{$IFNDEF OPENGL}
-  if FGame.IsDeveloperMode then
-    printf('R_Clear32Cache()'#13#10);
-  Trace('R_Clear32Cache');
-  R_Clear32Cache;
-{$ENDIF}
+  FRenderer.PrepareCaches;
 
   // preload graphics
   // JVAL
@@ -437,11 +388,7 @@ begin
     TSoundRoutines.S_PrecacheSounds;
   end;
 
-{$IFDEF OPENGL}
-  if FGame.IsDeveloperMode then
-    printf('gld_PreprocessLevel()'#13#10);
-  gld_PreprocessLevel; // JVAL OPENGL
-{$ENDIF}
+  FRenderer.PreprocessLevel;
 
   TRendererInterpolation.R_SetInterpolateSkipTicks(2);
 
