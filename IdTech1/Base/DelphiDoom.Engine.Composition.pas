@@ -105,6 +105,7 @@ uses
   DelphiDoom.Parity.SwitchClock,
   DelphiDoom.Parity.SwitchEntropy,
   DelphiDoom.Engine.Parity.Adapter,
+  DelphiDoom.Engine.Parity.FrameSource.Intf,
   DelphiDoom.Engine.Parity.InputGate,
   DelphiDoom.Engine.Parity.LogSink,
   DelphiDoom.Engine.Parity.Zone,
@@ -215,10 +216,15 @@ uses
   DelphiDoom.Engine.GlDisplayModeApplier,
   DelphiDoom.Engine.GlConsoleBrowser,
   DelphiDoom.Engine.GlDisplayOutput,
+  DelphiDoom.Engine.GlParityFrameSource,
+  DelphiDoom.Engine.GlVoxelItemBuilder,
 {$ELSE}
   DelphiDoom.Engine.Video.DisplayModeApplier,
   DelphiDoom.Engine.Console.Browser,
   DelphiDoom.Engine.Video.DisplayOutput,
+  DelphiDoom.Engine.Parity.FrameSource,
+  DelphiDoom.Engine.Renderer.FunctionDump,
+  DelphiDoom.Engine.Voxel.ItemBuilder,
 {$ENDIF}
   r_translations,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
@@ -434,6 +440,7 @@ uses
   DelphiDoom.Engine.Voxel.ColorMapper,
   DelphiDoom.Engine.Voxel.DefinitionLookup,
   DelphiDoom.Engine.Voxel.DefinitionSink,
+  DelphiDoom.Engine.Voxel.ItemBuilder.Intf,
   DelphiDoom.Engine.Voxel.LumpNames,
   DelphiDoom.Engine.Voxel.SpriteGenerator,
   vx_base,
@@ -1697,6 +1704,7 @@ var
   LLoader: IVoxelLoader;
   LCubes: IVoxelCubeBuilder;
   LLumps: IVoxelLumpNames;
+  LItemBuilder: IEngineVoxelItemBuilder;
 begin
   LLoader := TVoxelFactory.CreateLoader(TEngineVoxelFileSource.Create(APakFiles, ALumps), ALog);
   LCubes := TVoxelFactory.CreateCubeBuilder;
@@ -1712,10 +1720,15 @@ begin
       // the option is read at each call: the .ini is read after the composition
       Result := r_generatespritesfromvoxels;
     end, APakFiles, ASaveFileNames, ALumps, ATempFiles));
-  // the sink makes the model of the renderer of each new voxel with the loader
+  // the builder makes the model of each new voxel for the renderer of this program, with the loader
+{$IFDEF OPENGL}
+  LItemBuilder := TEngineGlVoxelItemBuilder.Create(LLoader, LCubes);
+{$ELSE}
+  LItemBuilder := TEngineVoxelItemBuilder.Create(LLoader, LCubes);
+{$ENDIF}
   VX_ConfigureVoxels(
     TVoxelFactory.CreateDefinitionParser(TEngineVoxelDefinitionLookup.Create, ALog),
-    TEngineVoxelDefinitionSink.Create(LLoader, LCubes), APreprocessor);
+    TEngineVoxelDefinitionSink.Create(LItemBuilder), APreprocessor);
 end;
 
 // The PAK file system is one object: the facade w_pak and the classes that read files share it
@@ -1788,6 +1801,8 @@ var
   LScreens: IEngineScreens;
   LDisplay: IEngineDisplayOutput;
   LParity: TEngineParity;
+  LCreateFrameSource: TFunc<IEngineParityFrameSource>;
+  LWriteRenderFunctions: TProc<string>;
   LParitySwitch: IParitySwitch;
   LParityClock: TParitySwitchClock;
   LNetGame: IEngineNetGame;
@@ -1804,9 +1819,29 @@ begin
   LDisplay := TEngineDisplayOutput.Create;
 {$ENDIF}
   LScreens := TEngineScreens.Create(LDisplay);
+  // what the tools need of the renderer of this program: its frame and, in software, its drawing functions
+{$IFDEF OPENGL}
+  LCreateFrameSource :=
+    function: IEngineParityFrameSource
+    begin
+      Result := TEngineGlParityFrameSource.Create;
+    end;
+  LWriteRenderFunctions := nil;
+{$ELSE}
+  LCreateFrameSource :=
+    function: IEngineParityFrameSource
+    begin
+      Result := TEngineParityFrameSource.Create;
+    end;
+  LWriteRenderFunctions :=
+    procedure(AFileName: string)
+    begin
+      TEngineRendererFunctionDump.Write(AFileName);
+    end;
+{$ENDIF}
   // The parity tools (-statehash, -framehash, -autodemo...) are built when the command line says so: until
   // then their switch is off and the zone, the clock, the input gate and the random numbers are the real ones
-  LParity := TEngineParity.Create(LShutdown);
+  LParity := TEngineParity.Create(LShutdown, LCreateFrameSource, LWriteRenderFunctions);
   LParitySwitch := LParity;
   // The zone first: whatever is built next can already allocate from it
   LZoneCore := TEngineParityZone.Create(TZoneFactory.CreateAllocator(TEngineZoneMemory.Create), LParitySwitch);

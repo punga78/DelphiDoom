@@ -836,6 +836,8 @@ uses
   DelphiDoom.Engine.Voxel.ColorMapper in '..\Base\DelphiDoom.Engine.Voxel.ColorMapper.pas',
   DelphiDoom.Engine.Voxel.DefinitionLookup in '..\Base\DelphiDoom.Engine.Voxel.DefinitionLookup.pas',
   DelphiDoom.Engine.Voxel.DefinitionSink in '..\Base\DelphiDoom.Engine.Voxel.DefinitionSink.pas',
+  DelphiDoom.Engine.Voxel.ItemBuilder.Intf in '..\Base\DelphiDoom.Engine.Voxel.ItemBuilder.Intf.pas',
+  DelphiDoom.Engine.Voxel.ItemBuilder in '..\Base\DelphiDoom.Engine.Voxel.ItemBuilder.pas',
   DelphiDoom.Engine.Voxel.Intf in '..\Base\DelphiDoom.Engine.Voxel.Intf.pas',
   DelphiDoom.Engine.Voxel.LumpNames in '..\Base\DelphiDoom.Engine.Voxel.LumpNames.pas',
   DelphiDoom.Engine.Voxel.SpriteGenerator in '..\Base\DelphiDoom.Engine.Voxel.SpriteGenerator.pas',
