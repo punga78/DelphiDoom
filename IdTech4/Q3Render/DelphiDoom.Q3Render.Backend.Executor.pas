@@ -65,7 +65,7 @@ type
   ///   the beams, the rails, the lightning and the md3 models are drawn: Backend.Surfaces; the sky: Backend.Sky; the
   ///   dynamic light pass and the fog pass: Backend.Passes). The compiled vertex array
   ///   extension and two texture units are taken as there (glLockArraysEXT, the multitexture iterators), the colours
-  ///   are those of overbright bits 1 (identity light 0.5)
+  ///   are those of the overbright bits of the settings (default 1: identity light 0.5)
   /// </remarks>
   // stile-ok: S05 record dei contatori usato solo da questa classe
   TQ3Backend = class
@@ -97,6 +97,9 @@ type
     FPassTexCoords: TArray<Single>;
     FPassColors: TBytes;
     FSettings: TQ3RenderSettings;
+    // tr.identityLight and tr.identityLightByte of the overbright bits of the settings
+    FIdentityLight: Single;
+    FIdentityLightByte: Byte;
     FSkyRenderedThisView: Boolean;
     FDlightBits: Integer;
     FPolys: TArray<TQ3ScenePoly>;
@@ -139,8 +142,9 @@ type
       const AParams: TQ3TextureParams): Integer;
     procedure BindImage(const AName: AnsiString; ALightmapIndex: Integer); overload;
     procedure BindImage(const AName: AnsiString; ALightmapIndex: Integer; const AParams: TQ3TextureParams); overload;
-    function StageParams: TQ3TextureParams;
-    procedure ForgetLightmaps;
+    function StageParams(const ABundle: TQ3TextureBundle): TQ3TextureParams;
+    procedure ForgetTextures;
+    procedure ApplyOverBright;
     procedure BindAnimatedImage(const ABundle: TQ3TextureBundle);
     procedure ClientState(AEnable: Boolean; ACapability: Cardinal);
     procedure SetPointer(const AName: string; ASize: Integer; AStride: Integer; ASource: Integer);
@@ -187,7 +191,10 @@ type
     destructor Destroy; override;
     /// <summary>RE_LoadWorldMap: the surfaces the draw commands refer to (nil forgets them)</summary>
     procedure SetWorld(const AWorld: IQ3RenderWorld);
-    /// <summary>The cvars of the backend (r_fastsky, r_showsky, r_drawSun, r_lodCurveError and the rail ones)</summary>
+    /// <summary>
+    ///   The cvars of the backend (r_fastsky, r_showsky, r_drawSun, r_lodCurveError, the rail ones and the
+    ///   overbright bits)
+    /// </summary>
     procedure SetSettings(const ASettings: TQ3RenderSettings);
     /// <summary>RB_ExecuteRenderCommands</summary>
     procedure Execute(const ACommands: TQ3CommandList);
@@ -209,9 +216,6 @@ resourcestring
   SOverflowIndexes = 'RB_CheckOverflow: indices > MAX (%d > %d)';
 
 const
-  // 0.5 and 127 for r_overBrightBits 1 (R_SetColorMappings: identityLight = 1 / (1 << overbrightBits))
-  IdentityLight: Single = 0.5;
-  IdentityLightByte = 127;
   Thousandth: Single = 0.001;
   // r_offsetFactor and r_offsetUnits
   OffsetFactor: Single = -1;
@@ -244,6 +248,7 @@ begin
   FTessellator := TQ3SurfaceTessellator.Create(FlushSurface, RestartSurface, FCalc.Tables.SinTable);
   FSky := TQ3SkyBox.Create;
   FSettings := TQ3RenderSettings.Defaults;
+  ApplyOverBright;
   FVidWidth := AVidWidth;
   FVidHeight := AVidHeight;
   FNowMilliseconds := ANowMilliseconds;
@@ -273,9 +278,9 @@ end;
 
 procedure TQ3Backend.SetWorld(const AWorld: IQ3RenderWorld);
 begin
-  // the lightmaps of another world are other textures
+  // R_DeleteTextures: another world (or none) starts with no texture
   if Assigned(FWorld) and (FWorld <> AWorld) then
-    ForgetLightmaps;
+    ForgetTextures;
   if Assigned(FTextures) then
     FTextures.SetWorld(AWorld);
   FWorld := AWorld;
@@ -289,8 +294,24 @@ end;
 procedure TQ3Backend.SetSettings(const ASettings: TQ3RenderSettings);
 begin
   FSettings := ASettings;
+  ApplyOverBright;
   FTessellator.SetLodCurveError(ASettings.LodCurveError);
   FTessellator.SetRailSettings(ASettings.RailWidth, ASettings.RailCoreWidth, ASettings.RailSegmentLength);
+end;
+
+procedure TQ3Backend.ApplyOverBright;
+var
+  LIdentityLight: Single;
+begin
+  LIdentityLight := 1 / (1 shl FSettings.OverBrightBits);
+  if LIdentityLight = FIdentityLight then
+    Exit;
+  FIdentityLight := LIdentityLight;
+  // truncated, as the C converts it: 255, 127, 63
+  FIdentityLightByte := Trunc(255 * FIdentityLight);
+  // the colours of the fogs hold the identity light
+  if Assigned(FWorld) then
+    BuildFogs;
 end;
 
 procedure TQ3Backend.FlushSurface;
@@ -338,21 +359,21 @@ begin
     FTextures.Define(Result, LName, ALightmapIndex, AParams);
 end;
 
-procedure TQ3Backend.ForgetLightmaps;
-var
-  LKey: string;
+procedure TQ3Backend.ForgetTextures;
 begin
-  for LKey in FTextureIds.Keys.ToArray do
-    if LKey.StartsWith('lightmap:') then
-      FTextureIds.Remove(LKey);
+  // the numbers are not given again (FLastTexture stays), so what the state of the GL remembers is never taken
+  // for a new texture
+  FTextureIds.Clear;
+  if Assigned(FTextures) then
+    FTextures.DeleteAll;
 end;
 
-function TQ3Backend.StageParams: TQ3TextureParams;
+function TQ3Backend.StageParams(const ABundle: TQ3TextureBundle): TQ3TextureParams;
 begin
-  // R_FindImageFile of a shader: mipmaps and picmip unless it says no. A shader made from an image alone without
-  // mipmaps (RE_RegisterShaderNoMip) clamps. The shader data does not keep clampmap: those images repeat
+  // R_FindImageFile of a shader: mipmaps and picmip unless it says no. It clamps for a clampmap and for a shader
+  // made from an image alone without mipmaps (RE_RegisterShaderNoMip)
   Result := TQ3TextureParams.Make(not FTessEntry.Data.NoMipMaps, not FTessEntry.Data.NoPicMip,
-    FTessEntry.Data.NoMipMaps and not FTessEntry.Data.ExplicitlyDefined);
+    ABundle.IsClampMap or (FTessEntry.Data.NoMipMaps and not FTessEntry.Data.ExplicitlyDefined));
 end;
 
 procedure TQ3Backend.BindImage(const AName: AnsiString; ALightmapIndex: Integer);
@@ -375,7 +396,7 @@ begin
     Exit;
   if ABundle.NumImageAnimations <= 1 then
   begin
-    BindImage(ABundle.ImageNames[0], FTessEntry.LightmapIndex, StageParams);
+    BindImage(ABundle.ImageNames[0], FTessEntry.LightmapIndex, StageParams(ABundle));
     Exit;
   end;
   // the animation lines up with the waveforms of the same frequency
@@ -384,7 +405,7 @@ begin
   if LIndex < 0 then
     LIndex := 0;
   LIndex := LIndex mod ABundle.NumImageAnimations;
-  BindImage(ABundle.ImageNames[LIndex], FTessEntry.LightmapIndex, StageParams);
+  BindImage(ABundle.ImageNames[LIndex], FTessEntry.LightmapIndex, StageParams(ABundle));
 end;
 
 procedure TQ3Backend.ClientState(AEnable: Boolean; ACapability: Cardinal);
@@ -635,8 +656,8 @@ var
   LLighting: TQ3StageLighting;
   LBundle: Integer;
 begin
-  LLighting.IdentityLight := IdentityLight;
-  LLighting.IdentityLightByte := IdentityLightByte;
+  LLighting.IdentityLight := FIdentityLight;
+  LLighting.IdentityLightByte := FIdentityLightByte;
   LLighting.PortalRange := FTessEntry.Data.PortalRange;
   FTess.FogNumber := FTessFog;
   FCalc.StageColors.Compute(AStage, FTess, LLighting, FSvarColors);
@@ -783,7 +804,7 @@ begin
       for LAxis := 0 to 2 do
       begin
         // ColorBytes4( color * tr.identityLight ... ): the bytes are (byte)(r * 255)
-        LValue := LParms.Color[LAxis] * IdentityLight;
+        LValue := LParms.Color[LAxis] * FIdentityLight;
         LValue := LValue * 255;
         LColor := LColor or ((TQ3CMath.FloatToInt(LValue) and $FF) shl (LAxis * 8));
       end;
@@ -869,7 +890,7 @@ begin
   end;
   // the outer box is the images that the shader names: a sky with "-" for the box has none
   if FSky.StageIterator(FTess, FView.Orientation.Origin, FView.ZFar, FSettings.FastSky, FSettings.ShowSky,
-    FTessEntry.Data.Sky.OuterBox[0] <> '', IdentityLight, FTessEntry.Data.Sky.CloudHeight, LStages, FSink,
+    FTessEntry.Data.Sky.OuterBox[0] <> '', FIdentityLight, FTessEntry.Data.Sky.CloudHeight, LStages, FSink,
     procedure(AImage: Integer)
     begin
       // ParseSkyParms: mipmaps, picmip, clamp

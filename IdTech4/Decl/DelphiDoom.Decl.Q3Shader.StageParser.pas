@@ -93,6 +93,8 @@ begin
     begin
       if not ParameterOrFail('map', LToken) then
         Exit(False);
+      // the last of map and clampmap gives the image and its wrap
+      AStage.Bundle.IsClampMap := False;
       if SameWord(LToken, '$whiteimage') then
       begin
         AStage.Bundle.ImageNames[0] := '$whiteimage';
@@ -112,6 +114,7 @@ begin
       if not ParameterOrFail('clampmap', LToken) then
         Exit(False);
       AStage.Bundle.ImageNames[0] := LToken;
+      AStage.Bundle.IsClampMap := True;
     end
     else if SameWord(LToken, 'animMap') then
     begin
@@ -119,6 +122,7 @@ begin
       if not ParameterOrFail('animMmap', LToken) then
         Exit(False);
       AStage.Bundle.ImageAnimationSpeed := TIdCNumbers.Atof(LToken);
+      AStage.Bundle.IsClampMap := False;
       // up to MAX_IMAGE_ANIMATIONS images; the others are read and dropped
       while True do
       begin

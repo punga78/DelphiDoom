@@ -70,6 +70,8 @@ type
     procedure DovrebbeCaricareLaLightmapDelMondo;
     [Test]
     procedure DovrebbeSegnareLoShaderSenzaMipmap;
+    [Test]
+    procedure DovrebbeCancellareLeTextureCheHaFatto;
   end;
 
 implementation
@@ -369,6 +371,25 @@ begin
   Assert.IsTrue(LNoMip.Data.NoMipMaps and LNoMip.Data.NoPicMip, 'RE_RegisterShaderNoMip');
   Assert.IsFalse(LNoMip.Data.ExplicitlyDefined);
   Assert.IsFalse(LMip.Data.NoMipMaps or LMip.Data.NoPicMip, 'RE_RegisterShader');
+end;
+
+procedure TTestQ3TextureStore.DovrebbeCancellareLeTextureCheHaFatto;
+var
+  LApi: TQ3FakeGlApi;
+  LKeeper: IInterface;
+  LStore: IQ3TextureStore;
+begin
+  LApi := TQ3FakeGlApi.Create;
+  LKeeper := LApi;
+  LStore := TQ3GlTextureStore.Create(LApi,
+    TQ3RenderFactory.CreateImageLoader(TMemoryFiles.Create as IQ3RenderFiles));
+  LStore.Define(1, '$whiteimage', 0, TQ3TextureParams.Make(False, False, False));
+  LStore.Define(2, '*dlight', 0, TQ3TextureParams.Make(False, False, True));
+  LStore.DeleteAll;
+  Assert.AreEqual<Integer>(2, LApi.Count('DeleteTexture'), LApi.Lines.Text);
+  Assert.IsTrue(LApi.Lines.IndexOf('DeleteTexture 2') >= 0, LApi.Lines.Text);
+  LStore.DeleteAll;
+  Assert.AreEqual<Integer>(2, LApi.Count('DeleteTexture'), 'each one once');
 end;
 
 initialization

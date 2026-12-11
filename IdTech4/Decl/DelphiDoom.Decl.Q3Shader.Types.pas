@@ -180,6 +180,8 @@ type
     IsVideoMap: Boolean;
     /// <summary>The name of the cinematic of a videoMap</summary>
     VideoMapName: AnsiString;
+    /// <summary>The image of a clampmap (GL_CLAMP); a map, an animMap and a videoMap repeat</summary>
+    IsClampMap: Boolean;
   end;
 
   /// <summary>shaderStage_t</summary>
@@ -274,6 +276,7 @@ type
     MultitextureAvailable: Boolean;
     /// <summary>glConfig.textureEnvAddAvailable: GL_ADD collapses are allowed (default off)</summary>
     TextureEnvAddAvailable: Boolean;
+    /// <summary>The defaults of the cvars with no multitexture: only DetailTextures is on</summary>
     class function Standard: TQ3ShaderOptions; static;
   end;
 

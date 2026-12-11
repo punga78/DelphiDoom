@@ -35,6 +35,8 @@ type
       FLog: ILog;
       FSettings: TQ3TextureSettings;
       FLightmaps: TArray<TBytes>;
+      // the numbers that have a texture
+      FNumbers: TArray<Integer>;
     function ImageOf(const AName: AnsiString; ALightmapIndex: Integer; var AParams: TQ3TextureParams;
       out AIsLightmap: Boolean): TQ3RenderImage;
     function Lightmap(AIndex: Integer; out AImage: TQ3RenderImage): Boolean;
@@ -48,6 +50,8 @@ type
       const AParams: TQ3TextureParams);
     /// <inheritdoc/>
     procedure SetWorld(const AWorld: IQ3RenderWorld);
+    /// <inheritdoc/>
+    procedure DeleteAll;
   end;
 
 implementation
@@ -69,6 +73,15 @@ begin
   FLoader := ALoader;
   FLog := ALog;
   FSettings := TQ3TextureSettings.Defaults(AApi.MaxTextureSize);
+end;
+
+procedure TQ3GlTextureStore.DeleteAll;
+var
+  LNumber: Integer;
+begin
+  for LNumber in FNumbers do
+    FApi.DeleteTexture(LNumber);
+  FNumbers := nil;
 end;
 
 procedure TQ3GlTextureStore.SetWorld(const AWorld: IQ3RenderWorld);
@@ -178,6 +191,7 @@ begin
     end;
   end;
   Upload(ATextureNumber, LData);
+  FNumbers := FNumbers + [ATextureNumber];
   // the fog image clamps to a white border
   if SameText(string(AName), '*fog') then
     FApi.TexBorderColor(1, 1, 1, 1);

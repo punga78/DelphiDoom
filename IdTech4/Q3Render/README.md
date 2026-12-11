@@ -85,7 +85,7 @@ LAdapter.Renderer.Front.Stats; LAdapter.Renderer.Backend.Stats;         // drawS
 4. `R_AddWorldSurfaces` con 32 dlight: `(1 << 32) - 1` e' 0 a x86 (shift mascherato), come il C. `r_showcluster` non c'e': il primo `R_MarkLeaves` marca sempre (il flag `modified` della cvar nuova).
 5. Un fog che il BSP non rende possibile (mattone fuori dai lump) ha una scatola vuota (il C si ferma con un errore).
 6. `RE_AddRefEntityToScene` con `reType` che non esiste, e `RE_RenderScene` senza mondo e senza `RDF_NOWORLDMODEL`, sono `EQ3RenderException` (il C: `ERR_DROP`); l'adattatore le prende e le segnala all'`ILog`.
-7. **Backend non portato** (contato in `Backend.Stats`): ombre con lo stencil, `RB_Hyperspace`, `RB_ShowImages`, video map e i flare (nel C con i default non disegnano nulla: vedi R1b). Griglie, poligoni, sprite, raggi, md3, cielo, passo dei dlight e della nebbia sono della R1b. La scheda e' quella di OpenGL 1.x con `glLockArraysEXT` e due unita' di texture; `r_overBrightBits` 1 (luce di identita' 0,5). L'ordine di `glDrawElements`: l'indice, i vertici, le coordinate e i colori che il C legge dai puntatori sono impronte nella stessa chiamata (i puntatori delle `gl*Pointer` sono simbolici: il numero dice quale buffer).
+7. **Backend non portato** (contato in `Backend.Stats`): ombre con lo stencil, `RB_Hyperspace`, `RB_ShowImages`, video map e i flare (nel C con i default non disegnano nulla: vedi R1b). Griglie, poligoni, sprite, raggi, md3, cielo, passo dei dlight e della nebbia sono della R1b. La scheda e' quella di OpenGL 1.x con `glLockArraysEXT` e due unita' di texture; `r_overBrightBits` di default 1 (luce di identita' 0,5; in finestra 0, vedi R2, quarto passo). L'ordine di `glDrawElements`: l'indice, i vertici, le coordinate e i colori che il C legge dai puntatori sono impronte nella stessa chiamata (i puntatori delle `gl*Pointer` sono simbolici: il numero dice quale buffer).
 8. Le texture si numerano al primo `glBindTexture` (il C le numera alla creazione).
 
 **Difetti del C conservati**: `needDlights` come 0/1 passato come maschera (solo il dlight 0 per i brush model), `R_MarkLeaves` che scorre anche i nodi di decisione con cluster e area 0, `qsortFast` non stabile (e' l'ordine dei pari merito), `tr.viewCount` incrementato due volte per vista.
@@ -161,11 +161,21 @@ Prova: casi calcolati a mano dal C (`TTestQ3TextureProcessor`, `TTestQ3BuiltinIm
 
 **Differenze dal C**
 1. La texture nasce al **primo disegno**, non alla registrazione: l'immagine si rilegge dai `.pk3` (nessun pixel tenuto in memoria), con un costo al primo fotogramma che la usa; tra due richieste dello stesso nome con parametri diversi vince la prima disegnata.
-2. `clampmap` si ripete (`GL_REPEAT`): `TQ3TextureBundle` (`IdTech4\Decl`) non tiene il flag.
+2. (tolta nel quarto passo: `clampmap` fa `GL_CLAMP`, `TQ3TextureBundle.IsClampMap` di `IdTech4\Decl`.)
 3. Non portati: `R_MipMap2` (`r_simpleMipMaps 0`), `r_texturebits` 16 e 32, compressione, `r_colorMipLevels`, `GL_TextureMode` a runtime (`GL_LINEAR_MIPMAP_NEAREST` fisso). `R_LightScaleTexture` con `r_gamma 1` e `r_intensity 1` non cambia i pixel.
 4. Il ciclo del massimo della scheda ferma i lati a 1 (il C puo' portarne uno a 0 e non finire).
-5. I numeri di texture sono 1, 2, ... (il C: 1024 + n); al cambio di mondo le lightmap hanno numeri nuovi e le vecchie texture non si cancellano.
-6. **Luminosita'**: il backend lavora con `r_overBrightBits 1` (identita' 0,5, lightmap con shift 1) e la finestra non imposta la rampa gamma: l'immagine e' circa a meta' luminosita'. Il C in finestra usa 0 (`R_SetColorMappings`).
+5. I numeri di texture sono 1, 2, ... (il C: 1024 + n) e non si ridanno dopo la cancellazione.
+6. Nessuna rampa gamma: a schermo intero (che non c'e') il default 1 darebbe un'immagine a meta' luminosita'.
+
+## R2, quarto passo: overbright, clampmap, cambio di mondo (2026-12-11)
+
+| C | Pascal | Cosa fa |
+|---|---|---|
+| `R_SetColorMappings` (`tr.overbrightBits`, `identityLight`) | `TQ3RenderSettings.OverBrightBits`, `TQ3Backend` | luce di identita' 1 / (1 shl bit): colori degli stage, delle nebbie e del cielo |
+| `r_mapOverBrightBits - tr.overbrightBits` (`R_ColorShiftLightingBytes`) | `TQ3RenderSettings.ColorShiftOf`, parametro `AColorShift` di `CreateSystem` | lightmap e colori dei vertici |
+| `!glConfig.isFullscreen` -> 0 | `Quake3Server -glwindow`: `Q3_WINDOWED_OVERBRIGHT_BITS` | in finestra identita' 1 e shift 2; senza finestra il default 1 dei golden |
+| `clampmap` (`GL_CLAMP`) | `TQ3TextureBundle.IsClampMap`, `TQ3Backend.StageParams` | vince l'ultimo tra `map` e `clampmap`; per uno stesso nome vince la prima texture disegnata (anche il C riusa la prima, con un avviso) |
+| `R_DeleteTextures` (a ogni cambio di mappa) | `IQ3TextureStore.DeleteAll`, `IQ3GlApi.DeleteTexture` | tutte le texture, al cambio da un mondo caricato; si ricreano al primo disegno. Il C lega anche 0 sulle due unita': qui no (il deposito non cambia unita') |
 
 ## Cosa non c'e' (R2)
 

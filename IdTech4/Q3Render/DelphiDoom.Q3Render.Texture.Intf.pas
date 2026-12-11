@@ -26,6 +26,8 @@ type
       const AParams: TQ3TextureParams);
     /// <summary>The world whose lightmaps "$lightmap" means (nil: none)</summary>
     procedure SetWorld(const AWorld: IQ3RenderWorld);
+    /// <summary>R_DeleteTextures: deletes every texture that Define made</summary>
+    procedure DeleteAll;
   end;
 
 implementation

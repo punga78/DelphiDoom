@@ -48,6 +48,8 @@ type
     /// <inheritdoc/>
     procedure BindTexture(ATarget: Cardinal; ATexture: Integer);
     /// <inheritdoc/>
+    procedure DeleteTexture(ATexture: Integer);
+    /// <inheritdoc/>
     procedure BlendFunc(ASource, ADestination: Cardinal);
     /// <inheritdoc/>
     procedure Clear(AMask: Cardinal);
@@ -200,6 +202,11 @@ end;
 procedure TQ3FakeGlApi.BindTexture(ATarget: Cardinal; ATexture: Integer);
 begin
   Add(Format('BindTexture %.4x %d', [ATarget, ATexture]));
+end;
+
+procedure TQ3FakeGlApi.DeleteTexture(ATexture: Integer);
+begin
+  Add(Format('DeleteTexture %d', [ATexture]));
 end;
 
 procedure TQ3FakeGlApi.BlendFunc(ASource, ADestination: Cardinal);
