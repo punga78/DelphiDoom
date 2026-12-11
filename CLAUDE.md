@@ -90,6 +90,7 @@ Librerie (CLAUDE.md di dettaglio, README):
 - **D3Game** — Lato gioco di Doom 3 senza renderer. (`IdTech4\D3Game`)
 - **D3Host** — Parti di `idCommon` e `idEventLoop` di Doom 3 senza sessione, renderer e gioco. (`IdTech4\D3Host`)
 - **Decl** — Gestore delle dichiarazioni di id Tech 4. (`IdTech4\Decl`)
+- **Doom3** — Programma `Doom3 -headless` e composition root del motore (#255); `Tools\build.bat doom3`. (`IdTech4\Doom3`)
 - **Demo** — Formato dei byte delle demo di Doom, Heretic, Hexen e Strife. (`IdTech1\Demo`)
 - **Definitions** — Lettura di ANIMDEFS, della tabella degli interruttori e della tabella del terreno. (`IdTech1\Definitions`)
 - **Dehacked** — Parser delle patch DEHACKED/BEX con modello neutro. (`IdTech1\Dehacked`)
