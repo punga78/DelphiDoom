@@ -13,7 +13,7 @@ interface
 
 uses
   DUnitX.TestFramework, System.SysUtils, DelphiDoom.Quake3.DedicatedServer, DelphiDoom.Quake3.Screen.Intf,
-  DelphiDoom.Tests.Quake3.ScreenFake, DelphiDoom.Tests.Q3Render.GlApiFake,
+  DelphiDoom.GameHost.Events.Intf, DelphiDoom.Tests.Quake3.ScreenFake, DelphiDoom.Tests.Q3Render.GlApiFake,
   DelphiDoom.Tests.Q3Render.GlContextFake;
 
 type
@@ -29,6 +29,7 @@ type
     FScreen: TQ3FakeScreen;
     FScreenKeeper: IQ3Screen;
     FOpened: Integer;
+    FEvents: IGameHostEventSink;
     function Opener: TQ3ScreenOpener;
     function CreateServer(const AArguments: array of string; const AOpener: TQ3ScreenOpener): TQ3DedicatedServer;
   public
@@ -46,12 +47,14 @@ type
     procedure ChiudereLaFinestraDovrebbeFermareIlCiclo;
     [Test]
     procedure UnaFinestraCheNonSiApreDovrebbeUscireConLaRagione;
+    [Test]
+    procedure EscDovrebbeFermareIlCiclo;
   end;
 
 implementation
 
 uses
-  System.IOUtils, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter,
+  System.IOUtils, Winapi.Windows, DelphiDoom.GameHost.Types, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter,
   DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory,
   DelphiDoom.Quake3.Application;
 
@@ -79,6 +82,7 @@ procedure TTestQ3GlWindow.TearDown;
 begin
   FServer.Free;
   FScreenKeeper := nil;
+  FEvents := nil;
   FOutput.Free;
   if TDirectory.Exists(FFolder) then
     TDirectory.Delete(FFolder, True);
@@ -87,8 +91,9 @@ end;
 function TTestQ3GlWindow.Opener: TQ3ScreenOpener;
 begin
   Result :=
-    function: IQ3Screen
+    function(const AEvents: IGameHostEventSink): IQ3Screen
     begin
+      FEvents := AEvents;
       Inc(FOpened);
       Result := FScreenKeeper;
     end;
@@ -166,12 +171,23 @@ begin
     begin
       FOutput.Append(AText);
     end,
-    function: IQ3Screen
+    function(const AEvents: IGameHostEventSink): IQ3Screen
     begin
       raise EQ3ProgramException.Create(SNoContext);
     end);
   Assert.AreEqual<Integer>(Q3_EXIT_FAILURE, LCode);
   Assert.IsTrue(FOutput.ToString.Contains('Fatal: no OpenGL here'), FOutput.ToString);
+end;
+
+procedure TTestQ3GlWindow.EscDovrebbeFermareIlCiclo;
+var
+  LEvent: TGameHostEvent;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '5'], Opener());
+  LEvent := TGameHostEvent.Make(hekKeyDown);
+  LEvent.VirtualKey := VK_ESCAPE;
+  FEvents.Post(LEvent);
+  Assert.AreEqual<Integer>(1, FServer.Parts.Loop.Run);
 end;
 
 initialization

@@ -25,20 +25,39 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 | `-frames <n>` | si ferma dopo n frame del ciclo principale (senza: fino a `quit`) |
 | `-noclient` | niente client nel processo: girano solo il server e i bot |
 | `-cgame` | il client del processo fa girare `cgame.qvm` (`CG_INIT` sul gamestate, un `CG_DRAW_ACTIVE_FRAME` per snapshot) col renderer senza OpenGL di `Q3Render` (shader, immagini, modelli e mondo caricati davvero, fronte e backend a ogni frame, le chiamate GL solo contate) e senza suono; il riepilogo aggiunge frame, scene e `DrawStretchPic`, e una seconda riga dice cosa ha caricato il renderer (immagini, modelli, shader e quanti difettosi, superfici del mondo) e cosa ha disegnato (frame, drawSurf, batch, chiamate GL, totali). Non va con `-noclient` |
-| `-glwindow` | solo con `-cgame`: cgame e' disegnato con OpenGL in una finestra di 640x480 (mai senza questa opzione). Chiudere la finestra termina il programma con il codice 0; se la finestra o il contesto non si creano scrive `Fatal: <ragione>` ed esce con 3. Con le texture (`R_CreateImage` di `Q3Render`), creata ognuna al primo disegno |
+| `-glwindow` | solo con `-cgame`: cgame e' disegnato con OpenGL in una finestra di 640x480 (mai senza questa opzione). Chiudere la finestra termina il programma con il codice 0; se la finestra o il contesto non si creano scrive `Fatal: <ragione>` ed esce con 3. Con le texture (`R_CreateImage` di `Q3Render`), creata ognuna al primo disegno. Il giocatore si muove con la tastiera e il mouse (vedi "Comandi della finestra"); Esc esce con il codice 0 |
 | `-help` | l'uso |
 
 **Codice di uscita**: 0 ok (i frame sono finiti o `quit` ha girato), 1 `Com_Error` di un modulo (il gioco o la botlib), 2 chiamata di sistema che l'host non serve, 3 altro (nessuna mappa, cartella assente, errore della macchina virtuale), 4 riga di comando sbagliata. Alla fine, se un server girava, scrive una riga di riepilogo: frame, millisecondi, mappa, giocatori e bot, stato del client e snapshot arrivati.
+
+## Comandi della finestra
+
+Solo con `-glwindow` (tasti fissi, cvar ai valori predefiniti: `cl_run 1`, `sensitivity 5`, `m_yaw` e `m_pitch 0.022`, `cl_yawspeed` e `cl_pitchspeed 140`):
+
+| Tasto | Azione |
+|---|---|
+| W / S, freccia su / giu' | avanti / indietro |
+| A / D | spostamento laterale |
+| freccia sinistra / destra, PagSu / PagGiu | gira, inclina la vista |
+| mouse | sguardo (libero) |
+| Spazio, C | salto, abbassarsi |
+| Shift | camminare |
+| Alt (tenuto) | le frecce e il mouse spostano invece di girare |
+| Ctrl, tasto sinistro | sparo (anche per rinascere) |
+| Invio | usa l'oggetto tenuto |
+| Esc | esce |
+
+La finestra attiva tiene il cursore (nascosto, chiuso nell'immagine); Alt+Tab lo libera. Si legge un comando per frame del server (`sv_fps`, 20 al secondo).
 
 ## Cosa fa
 
 - **Ciclo `Com_Frame`** (`TQ3DedicatedLoop`) col tempo reale: aspetta (dorme, non gira a vuoto) finche' e' passato un frame del server (`1000 / sv_fps`, `SV_FrameMsec` come ioquake3), esegue il buffer dei comandi, passa i millisecondi da `Com_ModifyMsec` (avviso `Hitch warning` oltre 500 ms, taglio a 5000 per un dedicato) e fa girare gli stadi: client, pacchetti del server, `SV_Frame`, pacchetti per il client. Il tempo e' `IQ3Clock` (sopra `IClock` di `Framework\Clock`; in produzione le sorgenti di Windows e un timer da 1 ms, nei test `TManualClock`, il cui `Sleep` fa avanzare l'orologio).
 - **Console su stdout** (`TQ3ConsoleOutput`): `Com_Printf` del server, del gioco e della botlib (con i codici colore `^1` tolti, come `Q_CleanStr`) e, come un server dedicato, l'eco dei `print` mandati a tutti (`broadcast: print "Major entered the game\n"`).
 - **Comandi del server** (`TQ3ServerCommands`): `map`, `map_restart`, `status`, `quit`. Tutto il resto (`addbot` e gli altri comandi del gioco) e' una riga che nessuno prende e che `TQ3UnhandledCommands` manda a `qagame` come `GAME_CONSOLE_COMMAND`, come `SV_GameCommand`.
-- **Un client senza schermo** (`TQ3DummyClient`): sul filo in memoria (`TNetLoopbackPair`, nessun socket) fa `getchallenge`, `connect` con le info utente compresse, prende il gamestate (a frammenti) e gli snapshot dal parser dei messaggi e a ogni frame manda un usercmd che cammina avanti e gira, cosi' c'e' un giocatore e i bot hanno qualcuno da vedere. Senza renderer, suono, input; cgame solo con `-cgame`.
-- **cgame nel client** (`-cgame`): `TQ3ClientGame` di `Q3Host` (la parte di `cl_cgame.c`: `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame`) guidato da `TQ3ClientGameDriver` (un avvio per gamestate, un disegno per snapshot valido nuovo). Il client ha una console sua (cvar e comandi), come un client in un altro processo: i comandi che cgame registra (`addbot`, `say` ...) non coprono quelli del server. La mappa viene dal `mapname` del server info del gamestate. Differenze dal C: il tempo di un frame e' quello dell'ultimo snapshot (niente `CL_SetCGameTime`); i comandi della console del client che nessuno prende non vanno al server (`CL_ForwardCommandToServer`); il comando utente resta quello fisso del client senza schermo.
+- **Un client senza schermo** (`TQ3DummyClient`): sul filo in memoria (`TNetLoopbackPair`, nessun socket) fa `getchallenge`, `connect` con le info utente compresse, prende il gamestate (a frammenti) e gli snapshot dal parser dei messaggi e a ogni frame manda un usercmd: con `-glwindow` quello di tastiera e mouse (`TQ3InputState` raccoglie gli eventi della finestra, `TQ3CursorMouseLook` il moto del cursore, `TQ3UserCmdBuilder` fa il `CL_CreateCmd`), altrimenti uno che cammina avanti e gira, cosi' c'e' un giocatore e i bot hanno qualcuno da vedere. Senza suono; cgame solo con `-cgame`.
+- **cgame nel client** (`-cgame`): `TQ3ClientGame` di `Q3Host` (la parte di `cl_cgame.c`: `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame`) guidato da `TQ3ClientGameDriver` (un avvio per gamestate, un disegno per snapshot valido nuovo). Il client ha una console sua (cvar e comandi), come un client in un altro processo: i comandi che cgame registra (`addbot`, `say` ...) non coprono quelli del server. La mappa viene dal `mapname` del server info del gamestate. Differenze dal C: il tempo di un frame e' quello dell'ultimo snapshot (niente `CL_SetCGameTime`); i comandi della console del client che nessuno prende non vanno al server (`CL_ForwardCommandToServer`); `cgame` non riceve `CG_KEY_EVENT` ne' `CG_MOUSE_EVENT`.
 - **Il renderer di cgame**: `TQ3HostRendererAdapter` di `IdTech4\Q3Render` (`TQ3RenderFactory.CreateRenderingHostRenderer`, fase R1; `TQ3ClientGameDriver` apre e chiude il frame con `IQ3RenderFrames` attorno a ogni disegno, `TQ3GlCallCounter` conta le chiamate GL senza tenerle; le chiamate 2D di `CG_INIT` si disegnano col primo frame, perche' `SCR_UpdateScreen` non fa nulla) sopra `TQ3RecordingRenderer` di `Q3Host`, che continua a dare gli handle e a contare le chiamate; le tabelle (`IQ3RenderSystem`) leggono gli stessi `.pk3` del server. Rispetto al solo registratore cambiano tre risposte (`ModelBounds`, `LerpTag`, `InPVS`). Gli avvisi dell'adattatore e del renderer (un mondo, un modello o un JPEG che non si leggono) vanno sulla console con `TQ3ConsoleLogSink`; un'immagine che manca o un TGA difettoso (il C: `ERR_DROP`) non fermano il programma: l'immagine risulta mancante e la shader difettosa, senza avviso. Lo stadio del client gira con le eccezioni della FPU mascherate (`TQ3FloatMask`), come il C.
-- **La finestra** (`-glwindow`): `IQ3Screen` (`Screen.Intf`), con `TQ3GlScreen` (`Screen.Gl`: finestra di `Framework\GameHost`, GPL v3 o successiva, e contesto WGL di `Q3Render`) che **solo `Quake3Server.dpr`** passa a `TQ3Application.Run`: senza un opener la factory rifiuta l'opzione, quindi i test non possono aprire finestre. Le chiamate del backend vanno al contesto (e restano contate), dopo ogni frame si fa `SwapBuffers`, i messaggi della finestra si leggono a ogni giro del ciclo (uno per frame del server). La finestra non prende input. Durante il caricamento della mappa (primo frame, diversi secondi) i messaggi non si leggono e Windows puo' dire "non risponde". Le texture le crea `TQ3GlTextureStore` di `Q3Render` al primo disegno (il primo fotogramma e' piu' lento) e si cancellano al cambio di mappa. In finestra l'overbright e' 0 come nel C (luce di identita' 1, lightmap con shift 2: `Q3Render\README.md`, 'R2, quarto passo'); senza finestra resta 1.
+- **La finestra** (`-glwindow`): `IQ3Screen` (`Screen.Intf`), con `TQ3GlScreen` (`Screen.Gl`: finestra di `Framework\GameHost`, GPL v3 o successiva, e contesto WGL di `Q3Render`) che **solo `Quake3Server.dpr`** passa a `TQ3Application.Run`: senza un opener la factory rifiuta l'opzione, quindi i test non possono aprire finestre. Le chiamate del backend vanno al contesto (e restano contate), dopo ogni frame si fa `SwapBuffers`, i messaggi della finestra si leggono a ogni giro del ciclo (uno per frame del server). La tastiera e il mouse arrivano come eventi della finestra; la factory passa al `TQ3ScreenOpener` chi li raccoglie e lo schermo da' il mouse (`GetMouseLook`). Durante il caricamento della mappa (primo frame, diversi secondi) i messaggi non si leggono e Windows puo' dire "non risponde". Le texture le crea `TQ3GlTextureStore` di `Q3Render` al primo disegno (il primo fotogramma e' piu' lento) e si cancellano al cambio di mappa. In finestra l'overbright e' 0 come nel C (luce di identita' 1, lightmap con shift 2: `Q3Render\README.md`, 'R2, quarto passo'); senza finestra resta 1.
 - **Composition root** `TQuake3Factory.CreateDedicatedServer` (l'unico posto che conosce le classi concrete): console con `TQ3ConsoleInfoWriter`, file system su disco con `PakExtension = '.pk3'`, `TQ3SourceHandles` (la tabella dei sorgenti per il precompilatore della botlib), `TQ3Server` con `UnalignedBlockCopy` (OpenArena gira su ioquake3), `TQ3ServerNetwork`, il client, il ciclo. `TQ3DedicatedServer` possiede i pezzi e li libera nell'ordine che funziona.
 
 ## Mappa dal C
@@ -52,6 +71,9 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 | `SV_BotInitCvars` (`sv_bot.c`) | `TQ3BotCvars.Register` |
 | `Sys_Milliseconds`, `Sys_Sleep` | `IQ3Clock`, `TQ3ClockAdapter` |
 | `CL_Connect_f`, `CL_CheckForResend`, `CL_WritePacket` | `TQ3DummyClient` sopra `TQ3ClientNetwork` |
+| `CL_KeyEvent`, `Key_ClearStates` (`cl_keys.c`) | `TQ3InputState` |
+| `CL_CreateCmd`, `CL_AdjustAngles`, `CL_CmdButtons`, `CL_KeyMove`, `CL_MouseMove` (`cl_input.c`) | `TQ3UserCmdBuilder` |
+| `IN_Win32Mouse` (`win_input.c`) | `TQ3CursorMouseLook` |
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |
 | `SCR_UpdateScreen`: `RE_BeginFrame`, `RE_EndFrame` | `TQ3ClientGameDriver` con `IQ3RenderFrames` (`IdTech4\Q3Render`) |
 | `SV_SendServerCommand` (eco del dedicato) | `TQ3Server.SendServerCommand` con `TQ3ServerSettings.EchoBroadcast` |
@@ -59,6 +81,7 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 ## Differenze dal C e cose non fatte
 
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
+- **Input al minimo**: tasti fissi (niente `bind` ne' cvar del client), niente cambio arma da tastiera, console, chat o joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc esce invece di aprire il menu.
 - **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`, `exec` di file `.cfg`** (la console non ha il file system collegato), master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.

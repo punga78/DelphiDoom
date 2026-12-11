@@ -54,6 +54,8 @@ uses
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
+  DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Input.State, DelphiDoom.Quake3.Input.UserCmdBuilder,
+  DelphiDoom.GameHost.Events.Intf,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
@@ -65,6 +67,8 @@ resourcestring
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
+  SControls = 'Quake3Server: W A S D move, mouse look, Space jump, C crouch, Ctrl or left button fire, ' +
+    'Shift walk, Esc quit';
 
 const
   // the protocol that the server and the client of this process speak (Quake III 1.32)
@@ -173,6 +177,9 @@ var
   LLine: AnsiString;
   LBasePath, LGame: string;
   LCount: Integer;
+  LInputState: TQ3InputState;
+  LEvents: IGameHostEventSink;
+  LCommandSource: IQ3UserCmdSource;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
@@ -273,14 +280,21 @@ begin
         LServer.Parts.ClientConsole.Init;
         LClientArguments := LServer.Parts.ClientConsole.Arguments;
       end;
-      LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
-        LClientArguments, LCoder);
+      // with a window the player moves with its keys and mouse; without, the client walks and turns on its own
+      LCommandSource := nil;
       if AOptions.GlWindow then
       begin
-        LServer.Parts.Screen := AScreenOpener();
+        LInputState := TQ3InputState.Create;
+        LServer.Parts.Input := LInputState;
+        LEvents := LInputState;
+        LServer.Parts.Screen := AScreenOpener(LEvents);
+        LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Screen.GetMouseLook);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
           LServer.Parts.Screen.GetContext.Describe]) + #10));
+        LOutput.Print(AnsiString(SControls + #10));
       end;
+      LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
+        LClientArguments, LCoder, LCommandSource);
       if AOptions.Cgame then
         AddClientGame(LServer, LOutput, LSettings.Limits);
     end;
@@ -300,19 +314,19 @@ begin
         // SV_FrameMsec
         Result := 1000 div Max(1, LServer.Parts.Console.CVars.VariableIntegerValue('sv_fps'));
       end, AOptions.Frames);
-    // the messages of the window; closing it ends the loop after this frame
+    // the messages of the window; closing it (or Esc) ends the loop after this frame
     if Assigned(LServer.Parts.Screen) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
         begin
-          if not LServer.Parts.Screen.Pump then
+          if not LServer.Parts.Screen.Pump or LServer.Parts.Input.IsQuitRequested then
             LServer.Parts.Loop.Quit;
         end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
         begin
-          LServer.Parts.Dummy.SendFrame;
+          LServer.Parts.Dummy.SendFrame(AMilliseconds);
         end);
     if Assigned(LServer.Parts.ServerNetwork) then
       LServer.Parts.Loop.AddStage(

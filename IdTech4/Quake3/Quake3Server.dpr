@@ -14,6 +14,7 @@ program Quake3Server;
 uses
   System.SysUtils,
   DelphiDoom.Logging.Intf,
+  DelphiDoom.GameHost.Events.Intf,
   DelphiDoom.Clock.Intf,
   DelphiDoom.Clock.Factory,
   DelphiDoom.Quake3.Types,
@@ -43,9 +44,9 @@ begin
         Write(AText);
       end,
       // the only place that can open a window, and only "-glwindow" asks for it
-      function: IQ3Screen
+      function(const AEvents: IGameHostEventSink): IQ3Screen
       begin
-        Result := TQ3GlScreen.Create('DelphiDoom - Quake III', Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT);
+        Result := TQ3GlScreen.Create('DelphiDoom - Quake III', Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT, AEvents);
       end);
   except
     on E: Exception do

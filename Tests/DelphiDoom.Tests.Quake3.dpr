@@ -40,6 +40,9 @@ uses
   DelphiDoom.Tests.Q3Render.GlContextFake in 'Source\DelphiDoom.Tests.Q3Render.GlContextFake.pas',
   DelphiDoom.Tests.Quake3.ScreenFake in 'Source\DelphiDoom.Tests.Quake3.ScreenFake.pas',
   DelphiDoom.Tests.Quake3.GlWindow in 'Source\DelphiDoom.Tests.Quake3.GlWindow.pas',
+  DelphiDoom.Tests.Quake3.InputState in 'Source\DelphiDoom.Tests.Quake3.InputState.pas',
+  DelphiDoom.Tests.Quake3.MouseLook in 'Source\DelphiDoom.Tests.Quake3.MouseLook.pas',
+  DelphiDoom.Tests.Quake3.UserCmdBuilder in 'Source\DelphiDoom.Tests.Quake3.UserCmdBuilder.pas',
   DelphiDoom.Tests.Quake3.Calendar in 'Source\DelphiDoom.Tests.Quake3.Calendar.pas';
 
 var
