@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Level.Nodes;
+
+{$I Doom32.inc}
 
 interface
 
@@ -50,9 +51,6 @@ type
     FFirstGlVertex: Integer;
     class procedure WriteBytes(const AFileName: string; const ABytes: TBytes); static;
     class function OffsetOf(AVertex1, AVertex2: Pvertex_t): Integer; static;
-{$IFDEF OPENGL}
-    class function GlDistance(ADeltaX, ADeltaY: Integer): Single; static;
-{$ENDIF}
     function GlbspOptions: TGlbspOptions;
     function LumpCrc32(ALump: Integer): string;
     function ReadGwa(const AFileName: string): INodesGwa;
@@ -70,13 +68,21 @@ type
       const ATempFiles: ITempFiles; const ASaveFileNames: ISaveFileNames; AHexen: Boolean;
       const ALumps: IEngineLumps; const AZone: IZoneAllocator; const ALog: ILog;
       const AShutdown: IEngineShutdown; const AGlbsp: IEngineGlbspRunner);
+    /// <summary>Builds the nodes of a map that has none and loads them (ND_NodesCheck)</summary>
     procedure CheckNodes(const AMapName: string);
+    /// <summary>The GWA of the map, built by glBSP if it is not there; nil if it fails</summary>
     function FindGwa(const AMapName: string): INodesGwa;
+    /// <summary>The lump GL_xxx of the map, -1 if it is not there</summary>
     function FindGlMapLump(AMapLump: Integer): Integer;
+    /// <summary>The version of the GL nodes after the lump GL_xxx, 0 if there are none</summary>
     function DetectGlNodesVersion(AGlMapLump: Integer): Integer;
+    /// <summary>The vertexes of the lump followed by the GL ones of the GWA</summary>
     procedure LoadVertexes(ALump: Integer; const AGwa: INodesGwa);
+    /// <summary>subsectors[] from the GWA</summary>
     procedure LoadSubsectors(const AGwa: INodesGwa);
+    /// <summary>nodes[] from the GWA</summary>
     procedure LoadNodes(const AGwa: INodesGwa);
+    /// <summary>segs[] from the GWA; the fields of one renderer only are left to ILevelRendererSteps</summary>
     procedure LoadSegs(const AGwa: INodesGwa);
   end;
 
@@ -100,6 +106,19 @@ uses
   DelphiDoom.Nodes.GlVertexIndex,
   DelphiDoom.Nodes.FileNames;
 
+const
+  SSourceIsNil = 'TEngineLevelNodes: the source of the lumps is nil';
+  SDetectorIsNil = 'TEngineLevelNodes: the detector of the GL nodes is nil';
+  SFinderIsNil = 'TEngineLevelNodes: the finder of the GL nodes is nil';
+  SInputBuilderIsNil = 'TEngineLevelNodes: the builder of the input of glBSP is nil';
+  STempFilesIsNil = 'TEngineLevelNodes: the temporary files are nil';
+  SSaveFileNamesIsNil = 'TEngineLevelNodes: the names of the saved files are nil';
+  SLumpsIsNil = 'TEngineLevelNodes: the lumps are nil';
+  SZoneIsNil = 'TEngineLevelNodes: the zone allocator is nil';
+  SLogIsNil = 'TEngineLevelNodes: the log is nil';
+  SShutdownIsNil = 'TEngineLevelNodes: the shutdown is nil';
+  SGlbspIsNil = 'TEngineLevelNodes: the runner of glBSP is nil';
+
 { TEngineLevelNodes }
 
 constructor TEngineLevelNodes.Create(const ASource: INodesLumpSource; const ADetector: INodesGlDetector;
@@ -110,31 +129,31 @@ constructor TEngineLevelNodes.Create(const ASource: INodesLumpSource; const ADet
 begin
   inherited Create;
   if not Assigned(AGlbsp) then
-    raise EArgumentNilException.Create('AGlbsp');
+    raise EArgumentNilException.Create(SGlbspIsNil);
   FGlbsp := AGlbsp;
   if not Assigned(ALog) then
-    raise EArgumentNilException.Create('ALog');
+    raise EArgumentNilException.Create(SLogIsNil);
   if not Assigned(AShutdown) then
-    raise EArgumentNilException.Create('AShutdown');
+    raise EArgumentNilException.Create(SShutdownIsNil);
   FLog := ALog;
   FShutdown := AShutdown;
   if not Assigned(ASaveFileNames) then
-    raise EArgumentNilException.Create('ASaveFileNames');
+    raise EArgumentNilException.Create(SSaveFileNamesIsNil);
   FSaveFileNames := ASaveFileNames;
   if not Assigned(ASource) then
-    raise EArgumentNilException.Create('ASource');
+    raise EArgumentNilException.Create(SSourceIsNil);
   if not Assigned(ADetector) then
-    raise EArgumentNilException.Create('ADetector');
+    raise EArgumentNilException.Create(SDetectorIsNil);
   if not Assigned(AFinder) then
-    raise EArgumentNilException.Create('AFinder');
+    raise EArgumentNilException.Create(SFinderIsNil);
   if not Assigned(AInputBuilder) then
-    raise EArgumentNilException.Create('AInputBuilder');
+    raise EArgumentNilException.Create(SInputBuilderIsNil);
   if not Assigned(ATempFiles) then
-    raise EArgumentNilException.Create('ATempFiles');
+    raise EArgumentNilException.Create(STempFilesIsNil);
   if not Assigned(ALumps) then
-    raise EArgumentNilException.Create('ALumps');
+    raise EArgumentNilException.Create(SLumpsIsNil);
   if not Assigned(AZone) then
-    raise EArgumentNilException.Create('AZone');
+    raise EArgumentNilException.Create(SZoneIsNil);
   FLumps := ALumps;
   FZone := AZone;
   FSource := ASource;
@@ -166,18 +185,6 @@ begin
   LDeltaY := (AVertex1.y - AVertex2.y) / FRACUNIT;
   Result := Round(Sqrt(LDeltaX * LDeltaX + LDeltaY * LDeltaY) * FRACUNIT);
 end;
-
-{$IFDEF OPENGL}
-class function TEngineLevelNodes.GlDistance(ADeltaX, ADeltaY: Integer): Single;
-var
-  LDeltaX, LDeltaY: Single;
-begin
-  // in single precision, as the old gldist of nd_main
-  LDeltaX := ADeltaX / FRACUNIT;
-  LDeltaY := ADeltaY / FRACUNIT;
-  Result := Sqrt(LDeltaX * LDeltaX + LDeltaY * LDeltaY);
-end;
-{$ENDIF}
 
 function TEngineLevelNodes.GlbspOptions: TGlbspOptions;
 begin
@@ -288,7 +295,7 @@ var
   LMinX, LMaxX, LMinY, LMaxY: Integer;
   LDeltaX, LDeltaY: Integer;
 begin
-  if AGwa = nil then
+  if not Assigned(AGwa) then
     LGlVertexCount := 0
   else
   begin
@@ -417,18 +424,12 @@ begin
     LGlSeg := LGlSegs[LIndex];
     LSeg.v1 := @vertexes[TNodesGlVertexIndex.Resolve(glnodesver, LGlSeg.StartVertex, FFirstGlVertex)];
     LSeg.v2 := @vertexes[TNodesGlVertexIndex.Resolve(glnodesver, LGlSeg.EndVertex, FFirstGlVertex)];
-{$IFDEF OPENGL}
-    LSeg.iSegID := LIndex;
-{$ENDIF}
 
     if LGlSeg.Linedef = Word(1 shl 16 - 1) then
     begin
       LSeg.miniseg := True;
       LSeg.angle := 0;
       LSeg.offset := 0;
-{$IFDEF OPENGL}
-      LSeg.length := 0;
-{$ENDIF}
       LSeg.linedef := nil;
       LSeg.sidedef := nil;
       LSeg.frontsector := nil;
@@ -462,9 +463,6 @@ begin
       end
       else
         LSeg.backsector := nil;
-{$IFDEF OPENGL}
-      LSeg.length := GlDistance(LSeg.v2.x - LSeg.v1.x, LSeg.v2.y - LSeg.v1.y);
-{$ENDIF}
     end;
     Inc(LSeg);
   end;

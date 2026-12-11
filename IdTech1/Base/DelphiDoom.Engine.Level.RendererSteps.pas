@@ -42,6 +42,10 @@ type
     function FindOwnNodes(AMapLump: Integer): Boolean;
     /// <summary>The vertexes of the lump of the map</summary>
     procedure LoadVertexes(ALump: Integer);
+    /// <summary>The fields of R_WiggleFix and of the visslopes of every sector</summary>
+    procedure CompleteSectors;
+    /// <summary>Nothing: the software renderer prepares the segs in PrecalcGeometry</summary>
+    procedure CompleteSegs;
     /// <summary>Always False</summary>
     function LoadOwnNodes: Boolean;
     /// <summary>Nothing to say: the nodes of the map are the expected ones</summary>
@@ -59,7 +63,9 @@ implementation
 uses
   System.SysUtils,
   d_delphi,
+  p_setup,
   r_cache_main,
+  r_defs,
   r_segs2;
 
 const
@@ -102,6 +108,28 @@ end;
 procedure TEngineLevelRendererSteps.LoadVertexes(ALump: Integer);
 begin
   FMap.LoadVertexes(ALump);
+end;
+
+procedure TEngineLevelRendererSteps.CompleteSectors;
+var
+  LIndex: Integer;
+  LSector: Psector_t;
+begin
+  LSector := @sectors[0];
+  for LIndex := 0 to numsectors - 1 do
+  begin
+    // [kb] For R_WiggleFix
+    LSector.cachedheight := 0;
+    LSector.scaleindex := 0;
+    // JVAL: 20201225 - Speed up maps with large number of slopes
+    LSector.floorvisslope := -1;
+    LSector.ceilingvisslope := -1;
+    Inc(LSector);
+  end;
+end;
+
+procedure TEngineLevelRendererSteps.CompleteSegs;
+begin
 end;
 
 function TEngineLevelRendererSteps.LoadOwnNodes: Boolean;

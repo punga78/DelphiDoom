@@ -47,6 +47,10 @@ type
     function FindOwnNodes(AMapLump: Integer): Boolean;
     /// <summary>The vertexes of the map followed by the GL ones (P_GLLoadVertexes)</summary>
     procedure LoadVertexes(ALump: Integer);
+    /// <summary>Nothing: the OpenGL renderer has no field of the sectors to set here</summary>
+    procedure CompleteSectors;
+    /// <summary>The number and the length of every seg; a miniseg has no length</summary>
+    procedure CompleteSegs;
     /// <summary>The subsectors, nodes and segs of the GL nodes; False if the map has none</summary>
     function LoadOwnNodes: Boolean;
     /// <summary>Says that the standard nodes are used</summary>
@@ -70,7 +74,8 @@ uses
   gl_setup,
   nd_main,
   p_setup,
-  p_udmf;
+  p_udmf,
+  r_defs;
 
 const
   SMapIsNil = 'TEngineGlLevelRendererSteps: the reader of the map is nil';
@@ -122,6 +127,27 @@ end;
 procedure TEngineGlLevelRendererSteps.LoadVertexes(ALump: Integer);
 begin
   P_GLLoadVertexes(ALump, glmapnum + Ord(ML_GL_VERTS));
+end;
+
+procedure TEngineGlLevelRendererSteps.CompleteSectors;
+begin
+end;
+
+procedure TEngineGlLevelRendererSteps.CompleteSegs;
+var
+  LIndex: Integer;
+  LSeg: Pseg_t;
+begin
+  LSeg := @segs[0];
+  for LIndex := 0 to numsegs - 1 do
+  begin
+    LSeg.iSegID := LIndex;
+    if LSeg.miniseg then
+      LSeg.length := 0
+    else
+      LSeg.length := GetDistance(LSeg.v2.x - LSeg.v1.x, LSeg.v2.y - LSeg.v1.y);
+    Inc(LSeg);
+  end;
 end;
 
 function TEngineGlLevelRendererSteps.LoadOwnNodes: Boolean;
