@@ -27,7 +27,8 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.Collision.Types;
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
+  DelphiDoom.IdLib.Math.Vec4;
 
 type
   TD3Entity = class;
@@ -174,6 +175,8 @@ type
     FForcePhysicsUpdate: Boolean;
     FRenderOrigin: TIdVec3;
     FRenderAxis: TIdMat3;
+    FShaderParms: array[0..D3_MAX_SHADER_PARMS - 1] of Single;
+    procedure ReadShaderParms;
     procedure SpawnEntity;
     procedure InitDefaultPhysics(const AOrigin: TIdVec3; const AAxis: TIdMat3);
     function ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
@@ -182,7 +185,12 @@ type
     function InitBind(const AMaster: TD3Entity): Boolean;
     procedure FinishBind;
     procedure EventSpawnBind;
+    procedure EventGetShaderParm(const AIndex: Integer);
+    procedure EventGetColor;
+    class procedure DeclareShaderEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
   protected
+    /// <summary>cinematic = true: the entity thinks in a cinematic from now on</summary>
+    procedure MakeCinematic;
     property World: ID3EntityWorld read FWorld;
     /// <summary>The game services of the entity classes; nil if the world is not a game</summary>
     property Game: ID3EntityGame read FGame;
@@ -241,7 +249,8 @@ type
     /// <summary>
     ///   The events the base entity answers (idEntity's <c>EVENT</c> lines that this phase ports: <c>&lt;findTargets&gt;</c>,
     ///   <c>activateTargets</c>, <c>hide</c>, <c>show</c>, <c>getName</c>, <c>setName</c>, <c>numTargets</c>,
-    ///   <c>getTarget</c>, <c>isHidden</c>): call it on the declaration of the class
+    ///   <c>getTarget</c>, <c>isHidden</c>, <c>getShaderParm</c>, <c>setShaderParm</c>,
+    ///   <c>setShaderParms</c>, <c>setColor</c>, <c>getColor</c>): call it on the declaration of the class
     /// </summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>An event argument for an entity (its number, -1 for none)</summary>
@@ -264,6 +273,19 @@ type
     procedure CancelEvent(const AEvent: TDoomScriptEventDef);
     /// <summary>idEntity::IsHidden</summary>
     function IsHidden: Boolean;
+    /// <summary>
+    ///   idEntity::SetShaderParm: warns and does nothing for an index out of range. The visuals are not updated
+    ///   (no renderer).
+    /// </summary>
+    procedure SetShaderParm(const AIndex: Integer; const AValue: Single);
+    /// <summary>renderEntity.shaderParms[ index ]; the index must be in range</summary>
+    function GetShaderParm(const AIndex: Integer): Single;
+    /// <summary>idEntity::SetColor( idVec4 ): the first four shader parameters</summary>
+    procedure SetColor(const AColor: TIdVec4); overload;
+    /// <summary>idEntity::SetColor( red, green, blue ): the alpha stays</summary>
+    procedure SetColor(const ARed, AGreen, ABlue: Single); overload;
+    /// <summary>idEntity::GetColor( idVec4 )</summary>
+    function GetColor: TIdVec4;
     /// <summary>idEntity::Hide: nothing to free or update without a renderer</summary>
     procedure Hide; virtual;
     /// <summary>idEntity::Show</summary>
@@ -415,7 +437,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert;
 
 const
   SSelfTarget = 'Entity ''%s'' is targeting itself';
@@ -424,6 +446,7 @@ const
   SReservedName = 'Cannot name entity ''%s''.  ''%s'' is reserved for script.';
   SUnknownDef = '*unknown*';
   SUnknownDamageDef = 'Unknown damageDef ''%s''' + #10;
+  SShaderParmRange = 'shader parm index (%d) out of range';
 
 constructor TD3Entity.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
 begin
@@ -504,6 +527,8 @@ begin
       LAxis := TIdMat3.Identity;
   end;
 
+  ReadShaderParms;
+
   FSolidForTeam := FSpawnArgs.GetBool('solidForTeam', '0');
 
   FHidden := FSpawnArgs.GetBool('hide', '0');
@@ -537,6 +562,126 @@ begin
 
   if FSpawnArgs.GetString('bind', '', LClassname) and Assigned(FGame) and Assigned(FGame.GetEvents) then
     PostEventMS(FGame.GetEvents.SpawnBind, 0);
+end;
+
+procedure TD3Entity.ReadShaderParms;
+var
+  LColor: TIdVec3;
+  LIndex: Integer;
+  LDefault: AnsiString;
+begin
+  // the shader parameters of idGameEdit::ParseSpawnArgsToRenderEntity
+  FSpawnArgs.GetVector('_color', '1 1 1', LColor);
+  FShaderParms[D3_SHADERPARM_RED] := LColor.X;
+  FShaderParms[D3_SHADERPARM_GREEN] := LColor.Y;
+  FShaderParms[D3_SHADERPARM_BLUE] := LColor.Z;
+  for LIndex := D3_SHADERPARM_ALPHA to D3_MAX_SHADER_PARMS - 1 do
+  begin
+    // only the alpha is 1 by default
+    if LIndex = D3_SHADERPARM_ALPHA then
+      LDefault := '1'
+    else
+      LDefault := '0';
+    FShaderParms[LIndex] := FSpawnArgs.GetFloat(AnsiString('shaderParm' + IntToStr(LIndex)), LDefault);
+  end;
+end;
+
+procedure TD3Entity.SetShaderParm(const AIndex: Integer; const AValue: Single);
+begin
+  if (AIndex < 0) or (AIndex >= D3_MAX_SHADER_PARMS) then
+  begin
+    if Assigned(FGame) then
+      FGame.Warning(AnsiString(Format(SShaderParmRange, [AIndex])));
+    Exit;
+  end;
+  FShaderParms[AIndex] := AValue;
+end;
+
+function TD3Entity.GetShaderParm(const AIndex: Integer): Single;
+begin
+  Result := FShaderParms[AIndex];
+end;
+
+procedure TD3Entity.SetColor(const AColor: TIdVec4);
+begin
+  SetColor(AColor.X, AColor.Y, AColor.Z);
+  FShaderParms[D3_SHADERPARM_ALPHA] := AColor.W;
+end;
+
+procedure TD3Entity.SetColor(const ARed, AGreen, ABlue: Single);
+begin
+  FShaderParms[D3_SHADERPARM_RED] := ARed;
+  FShaderParms[D3_SHADERPARM_GREEN] := AGreen;
+  FShaderParms[D3_SHADERPARM_BLUE] := ABlue;
+end;
+
+function TD3Entity.GetColor: TIdVec4;
+begin
+  Result := TIdVec4.Create(FShaderParms[D3_SHADERPARM_RED], FShaderParms[D3_SHADERPARM_GREEN],
+    FShaderParms[D3_SHADERPARM_BLUE], FShaderParms[D3_SHADERPARM_ALPHA]);
+end;
+
+procedure TD3Entity.MakeCinematic;
+begin
+  FCinematic := True;
+end;
+
+procedure TD3Entity.EventGetShaderParm(const AIndex: Integer);
+var
+  LThreads: ID3ScriptThreads;
+begin
+  if (AIndex < 0) or (AIndex >= D3_MAX_SHADER_PARMS) then
+  begin
+    FWorld.Error(AnsiString(Format(SShaderParmRange, [AIndex])));
+    Exit;
+  end;
+  if not Assigned(FGame) then
+    Exit;
+  LThreads := FGame.GetScriptThreads;
+  if Assigned(LThreads) then
+    LThreads.ReturnFloat(FShaderParms[AIndex]);
+end;
+
+procedure TD3Entity.EventGetColor;
+var
+  LThreads: ID3ScriptThreads;
+begin
+  if not Assigned(FGame) then
+    Exit;
+  LThreads := FGame.GetScriptThreads;
+  if Assigned(LThreads) then
+    LThreads.ReturnVector(TIdVec3.Create(FShaderParms[D3_SHADERPARM_RED], FShaderParms[D3_SHADERPARM_GREEN],
+      FShaderParms[D3_SHADERPARM_BLUE]));
+end;
+
+class procedure TD3Entity.DeclareShaderEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
+begin
+  AType.AddEvent(AEvents.GetShaderParm,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).EventGetShaderParm(AArgs[0].IntValue);
+    end);
+  AType.AddEvent(AEvents.SetShaderParm,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).SetShaderParm(AArgs[0].IntValue, AArgs[1].FloatValue);
+    end);
+  AType.AddEvent(AEvents.SetShaderParms,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).SetColor(TIdVec4.Create(AArgs[0].FloatValue, AArgs[1].FloatValue, AArgs[2].FloatValue,
+        AArgs[3].FloatValue));
+    end);
+  AType.AddEvent(AEvents.SetColor,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).SetColor(AArgs[0].FloatValue, AArgs[1].FloatValue, AArgs[2].FloatValue);
+    end);
+  AType.AddEvent(AEvents.GetColor,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).EventGetColor;
+    end);
 end;
 
 function TD3Entity.ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
@@ -1561,6 +1706,7 @@ end;
 
 class procedure TD3Entity.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
+  DeclareShaderEvents(AType, AEvents);
   AType.AddEvent(AEvents.RemoveBinds,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin

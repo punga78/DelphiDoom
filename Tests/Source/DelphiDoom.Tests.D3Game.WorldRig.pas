@@ -17,7 +17,8 @@ uses
   System.SysUtils, System.Classes, System.Generics.Collections, DelphiDoom.Scanner.IdDict,
   DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Clip, DelphiDoom.Tests.D3Game.World;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.Clip, DelphiDoom.Tests.D3Game.World,
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>An event waiting in the fake queue</summary>
@@ -35,6 +36,7 @@ type
   ///   pointers and delivered as no entity if the entity is gone. The same rules as the queue of the C++ harness
   ///   (<c>Tools\Verifica\255\harness_world.cpp</c>).
   /// </summary>
+  // stile-ok: S05 i finti del rig del mondo stanno insieme
   TD3FakeEventQueue = class(TObject, IInterface, ID3EventQueue, ID3EventCanceller)
   strict private
     FItems: TList<TD3FakeQueuedEvent>;
@@ -88,6 +90,8 @@ type
     procedure ReturnInteger(const AValue: Integer);
     /// <summary>Records a returned string</summary>
     procedure ReturnString(const AText: AnsiString);
+    /// <summary>Records a returned vector</summary>
+    procedure ReturnVector(const AValue: TIdVec3);
     /// <summary>Records a returned entity</summary>
     procedure ReturnEntity(const AEntityNumber: Integer);
     /// <summary>The thread number set by the test</summary>
@@ -341,6 +345,11 @@ begin
   Returned.Add('s ' + string(AText));
   if Assigned(Sink) then
     Sink('RETURN s ' + string(AText));
+end;
+
+procedure TD3FakeThreads.ReturnVector(const AValue: TIdVec3);
+begin
+  Returned.Add('v ' + string(AValue.ToString));
 end;
 
 procedure TD3FakeThreads.ReturnEntity(const AEntityNumber: Integer);

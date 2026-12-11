@@ -71,7 +71,7 @@ uses
   DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory, DelphiDoom.Collision.Factory,
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.Settings,
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,
-  DelphiDoom.D3Game.StaticEntity,
+  DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.Target.Classes,
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
@@ -83,7 +83,14 @@ const
     'entityDef func_static { "spawnclass" "idStaticEntity" }'#10 +
     'entityDef trigger_once { "spawnclass" "idTrigger_Multi" }'#10 +
     'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
-    'entityDef info_player_start { "spawnclass" "idPlainStart" }'#10;
+    'entityDef info_player_start { "spawnclass" "idPlainStart" }'#10 +
+    'entityDef target_remove { "spawnclass" "idTarget_Remove" }'#10 +
+    'entityDef target_show { "spawnclass" "idTarget_Show" }'#10 +
+    'entityDef target_damage { "spawnclass" "idTarget_Damage" }'#10 +
+    'entityDef target_setshaderparm { "spawnclass" "idTarget_SetShaderParm" }'#10 +
+    'entityDef target_setshadertime { "spawnclass" "idTarget_SetShaderTime" }'#10 +
+    'entityDef target_fadeentity { "spawnclass" "idTarget_FadeEntity" }'#10 +
+    'entityDef damage_generic { "damage" "10" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
     '"classname" "info_player_start"'#10 +
@@ -165,6 +172,7 @@ begin
   FBridge.Attach(FGame);
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
+  TD3TargetClasses.Declare(FClasses, FEvents, FGame);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;
   FClasses.Declare('idPlainStart', 'idEntity',
