@@ -182,16 +182,20 @@ begin
   glPushMatrix;
   LFloorZ := AFlat.z;
   glTranslatef(0.0, LFloorZ, 0.0);
-  {$IFNDEF HERETIC}
+{$IFNDEF HERETIC}
   if AFlat.hasoffset then
   begin
     glMatrixMode(GL_TEXTURE);
     glPushMatrix;
-    glTranslatef(AFlat.uoffs * LTextureScale {$IFDEF HEXEN}* 64 / AFlat.gltexture.width{$ENDIF},
-                 AFlat.voffs * LTextureScale {$IFDEF HEXEN}* 64 / AFlat.gltexture.height{$ENDIF},
+    glTranslatef(AFlat.uoffs * LTextureScale
+{$IFDEF HEXEN}* 64 / AFlat.gltexture.width
+{$ENDIF},
+                 AFlat.voffs * LTextureScale
+{$IFDEF HEXEN}* 64 / AFlat.gltexture.height
+{$ENDIF},
                  0.0);
   end;
-  {$ENDIF}
+{$ENDIF}
 
   glActiveTextureARB(GL_TEXTURE0_ARB);
 
@@ -200,13 +204,21 @@ begin
     glMatrixMode(GL_TEXTURE);
     glPushMatrix;
     glTranslatef(
-      AFlat.anglex * LTextureScale {$IFDEF HEXEN}* 64 / AFlat.gltexture.width{$ENDIF},
-      -AFlat.angley * LTextureScale {$IFDEF HEXEN}* 64 / AFlat.gltexture.height{$ENDIF},
+      AFlat.anglex * LTextureScale
+{$IFDEF HEXEN}* 64 / AFlat.gltexture.width
+{$ENDIF},
+      -AFlat.angley * LTextureScale
+{$IFDEF HEXEN}* 64 / AFlat.gltexture.height
+{$ENDIF},
       0.0);
     glRotatef(AFlat.angle, 0, 0, 1);
     glTranslatef(
-      -AFlat.anglex * LTextureScale {$IFDEF HEXEN}* 64 / AFlat.gltexture.width{$ENDIF},
-      AFlat.angley * LTextureScale {$IFDEF HEXEN}* 64 / AFlat.gltexture.height{$ENDIF},
+      -AFlat.anglex * LTextureScale
+{$IFDEF HEXEN}* 64 / AFlat.gltexture.width
+{$ENDIF},
+      AFlat.angley * LTextureScale
+{$IFDEF HEXEN}* 64 / AFlat.gltexture.height
+{$ENDIF},
       0.0);
   end;
 
@@ -297,14 +309,14 @@ begin
     glActiveTextureARB(GL_TEXTURE0_ARB);
   end;
 
-  {$IFNDEF HERETIC}
+{$IFNDEF HERETIC}
   if AFlat.hasoffset then
   begin
     glMatrixMode(GL_TEXTURE);
     glPopMatrix;
     glMatrixMode(GL_MODELVIEW);
   end;
-  {$ENDIF}
+{$ENDIF}
   if gl_uselightmaps then
   begin
     glActiveTextureARB(GL_TEXTURE1_ARB);

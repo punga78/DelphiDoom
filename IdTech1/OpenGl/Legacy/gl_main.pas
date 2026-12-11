@@ -40,8 +40,10 @@ uses
   d_delphi,
   DelphiDoom.Engine.Console.Intf,
   DelphiDoom.Input.Intf,
-  DelphiDoom.Video.Intf{$IFNDEF HEXEN},
-  DelphiDoom.Engine.Endoom.Intf{$ENDIF};
+  DelphiDoom.Video.Intf
+{$IFNDEF HEXEN},
+  DelphiDoom.Engine.Endoom.Intf
+{$ENDIF};
 
 //==============================================================================
 //
@@ -202,15 +204,15 @@ uses
   d_notifications,
   g_game,
   hu_stuff,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   r_draw,
   st_stuff,
-  {$ENDIF}
-  {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
   f_fade,
-  {$ELSE}
+{$ELSE}
   f_wipe,
-  {$ENDIF}
+{$ENDIF}
   r_main,
   mt_utils,
   r_hires,
@@ -419,12 +421,14 @@ begin
   if not wipe then
   begin
     if Ord(TGameSession.GameState) <> wipegamestate then
-      {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
       if TGameSession.GameState <> GS_ENDOOM then
-      {$ENDIF}
+{$ENDIF}
       begin
         wipe := true;
-        {$IFDEF STRIFE}TFadeRoutines.fade_StartScreen{$ELSE}wipe_StartScreen{$ENDIF};
+{$IFDEF STRIFE}TFadeRoutines.fade_StartScreen
+{$ELSE}wipe_StartScreen
+{$ENDIF};
         wipegamestate := Ord(TGameSession.GameState);
       end;
   end;
@@ -459,14 +463,14 @@ begin
   if not fullscreen then
     I_GetWindowPosition(windowxpos, windowypos);
 
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   if (TGameSession.GameState = GS_ENDOOM) or enterendoom then
   begin
     enterendoom := true;
     gl_frameender.FinishEndoom;
     exit;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   gl_frameender.FinishOverlay(not wipe);  // Will also flush
 
@@ -474,11 +478,11 @@ begin
     exit;
 
   // wipe update
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   TFadeRoutines.fade_EndScreen;
-  {$ELSE}
+{$ELSE}
   wipe_EndScreen;
-  {$ENDIF}
+{$ENDIF}
 
   wipedisplay := true;
   wipestart := I_GetTime - 1;
@@ -492,18 +496,21 @@ begin
       I_WaitVBL(1);
     until tics <> 0;
     wipestart := nowtime;
-    done := {$IFDEF STRIFE}TFadeRoutines.fade_Ticker{$ELSE}wipe_Ticker{$ENDIF}(tics);
+    done :=
+{$IFDEF STRIFE}TFadeRoutines.fade_Ticker
+{$ELSE}wipe_Ticker
+{$ENDIF}(tics);
     MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
     GL_Console.Draw;         // Console draw on top of wipes and menus
     gl_frameender.FinishWipe;
     THudRoutines.HU_DoFPSStuff;
   until done;
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   TFadeRoutines.fade_ClearMemory;
-  {$ELSE}
+{$ELSE}
   wipe_ClearMemory;
-  {$ENDIF}
+{$ENDIF}
   wipedisplay := false;
   wipe := false;
 end;
@@ -602,7 +609,9 @@ begin
   gl_context.Open(TFNWndProc(@WindowProc));
 
   if gl_frameender = nil then
-    gl_frameender := TEngineGlFrameEnder.Create(GL_Console{$IFNDEF HEXEN}, gl_endoom{$ENDIF});
+    gl_frameender := TEngineGlFrameEnder.Create(GL_Console
+{$IFNDEF HEXEN}, gl_endoom
+{$ENDIF});
 
   // Ensure the OpenGL window is resized properly
   TEngineGlContext.ResizeViewport;

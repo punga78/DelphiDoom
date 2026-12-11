@@ -135,11 +135,11 @@ begin
   end;
 
   LAngleDifference := LVoxelItem.angleoffset * ANG1;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if ASprite.mo.flags2 and MF2_DROPPED <> 0 then
-  {$ELSE}
+{$ELSE}
   if ASprite.mo.flags and MF_DROPPED <> 0 then
-  {$ENDIF}
+{$ENDIF}
     LSpinAngle := LVoxelItem.droppedspin
   else
     LSpinAngle := LVoxelItem.placedspin;

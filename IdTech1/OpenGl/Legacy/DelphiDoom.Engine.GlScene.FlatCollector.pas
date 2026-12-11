@@ -80,9 +80,9 @@ implementation
 uses
   v_video,
   p_setup,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_bsp,
-  {$ENDIF}
+{$ENDIF}
   r_main,
   r_data,
   r_sky,
@@ -149,9 +149,9 @@ end;
 procedure TEngineGlSceneFlatCollector.AddExtra(const ASectorNum: Integer; const APic, AHeight: Integer;
   const AIsFloor: Boolean; const ARipple: Boolean; const AAngle: angle_t; const AAngleX, AAngleY: fixed_t);
 var
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LTempSector: sector_t; // needed for R_FakeFlat
-  {$ENDIF}
+{$ENDIF}
   LSector: Psector_t;
   LFlat: GLFlat;
 begin
@@ -181,9 +181,9 @@ begin
 
   LFlat.sectornum := ASectorNum;
   LSector := @sectors[ASectorNum];
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LSector := TRendererBsp.R_FakeFlat(LSector, @LTempSector, nil, nil, false); // for boom effects
-  {$ENDIF}
+{$ENDIF}
   LFlat.ceiling := true;
 
   // get the texture. flattranslation is maintained by doom and
@@ -193,7 +193,7 @@ begin
     Exit;
   LFlat.light := LightLevel(LSector.lightlevel + (extralight shl 5));
   // calculate texture offsets
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LFlat.hasoffset := (LSector.ceiling_xoffs <> 0) or (LSector.ceiling_yoffs <> 0);
   if LFlat.hasoffset then
   begin
@@ -205,12 +205,12 @@ begin
     LFlat.uoffs := 0.0;
     LFlat.voffs := 0.0;
   end;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   LFlat.hasoffset := false;
   LFlat.uoffs := 0.0;
   LFlat.voffs := 0.0;
-  {$ENDIF}
+{$ENDIF}
   LFlat.ripple := ARipple;
 
   SetRotation(LFlat, AAngle, AAngleX, AAngleY);
@@ -227,10 +227,10 @@ procedure TEngineGlSceneFlatCollector.AddMidFloor(const ASectorNum: Integer; con
   const ARipple: Boolean; const ALight: Integer; const AAngle: angle_t; const AAngleX, AAngleY: fixed_t;
   const AWhiteFog: Boolean);
 var
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LTempSector: sector_t; // needed for R_FakeFlat
   LSector: Psector_t;
-  {$ENDIF}
+{$ENDIF}
   LFlat: GLFlat;
 begin
   if ASectorNum < 0 then
@@ -245,10 +245,10 @@ begin
   FMidFloorAdded[ASectorNum] := FMarker;
 
   LFlat.sectornum := ASectorNum;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LSector := @sectors[ASectorNum];
   LSector := TRendererBsp.R_FakeFlat(LSector, @LTempSector, nil, nil, false); // for boom effects
-  {$ENDIF}
+{$ENDIF}
   LFlat.ceiling := true;
 
   // get the texture. flattranslation is maintained by doom and
@@ -258,7 +258,7 @@ begin
     Exit;
   LFlat.light := LightLevel(ALight + (extralight shl 5));
   // calculate texture offsets
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LFlat.hasoffset := (LSector.ceiling_xoffs <> 0) or (LSector.ceiling_yoffs <> 0);
   if LFlat.hasoffset then
   begin
@@ -270,12 +270,12 @@ begin
     LFlat.uoffs := 0.0;
     LFlat.voffs := 0.0;
   end;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   LFlat.hasoffset := false;
   LFlat.uoffs := 0.0;
   LFlat.voffs := 0.0;
-  {$ENDIF}
+{$ENDIF}
   LFlat.ripple := ARipple;
 
   SetRotation(LFlat, AAngle, AAngleX, AAngleY);
@@ -291,9 +291,9 @@ end;
 procedure TEngineGlSceneFlatCollector.Add(const ASectorNum: Integer; const ACeiling: Boolean;
   const APlane: Pvisplane_t);
 var
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LTempSector: sector_t; // needed for R_FakeFlat
-  {$ENDIF}
+{$ENDIF}
   LSector: Psector_t;
   LFlat: GLFlat;
   LMidSector: Psector_t; // JVAL: 3d Floors
@@ -303,9 +303,9 @@ begin
 
   LFlat.sectornum := ASectorNum;
   LSector := @sectors[ASectorNum];
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LSector := TRendererBsp.R_FakeFlat(LSector, @LTempSector, nil, nil, false); // for boom effects
-  {$ENDIF}
+{$ENDIF}
   LFlat.ceiling := ACeiling;
   if ACeiling then
   begin
@@ -316,9 +316,12 @@ begin
     LFlat.gltexture := gld_RegisterFlat(R_GetLumpForFlat(LSector.ceilingpic), true, LSector.ceilingpic);
     if LFlat.gltexture = nil then
       Exit;
-    LFlat.light := LightLevel({$IFDEF DOOM_OR_STRIFE}LSector.ceilinglightlevel{$ELSE}LSector.lightlevel{$ENDIF} + (extralight shl 5));
+    LFlat.light := LightLevel(
+{$IFDEF DOOM_OR_STRIFE}LSector.ceilinglightlevel
+{$ELSE}LSector.lightlevel
+{$ENDIF} + (extralight shl 5));
     // calculate texture offsets
-    {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
     LFlat.hasoffset := (LSector.ceiling_xoffs <> 0) or (LSector.ceiling_yoffs <> 0);
     if LFlat.hasoffset then
     begin
@@ -330,8 +333,8 @@ begin
       LFlat.uoffs := 0.0;
       LFlat.voffs := 0.0;
     end;
-    {$ENDIF}
-    {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
     LFlat.hasoffset := (APlane.xoffs <> 0) or (APlane.yoffs <> 0);
     if LFlat.hasoffset then
     begin
@@ -343,7 +346,7 @@ begin
       LFlat.uoffs := 0.0;
       LFlat.voffs := 0.0;
     end;
-    {$ENDIF}
+{$ENDIF}
     LFlat.ripple := APlane.renderflags and SRF_RIPPLE_CEILING <> 0;
 
     SetRotation(LFlat, APlane.angle, APlane.anglex, APlane.angley);
@@ -362,16 +365,22 @@ begin
     if LSector.midsec >= 0 then  // JVAL: 3d Floors
     begin
       LMidSector := @sectors[LSector.midsec];
-      LFlat.light := LightLevel({$IFDEF DOOM_OR_STRIFE}LMidSector.floorlightlevel{$ELSE}LMidSector.lightlevel{$ENDIF} + (extralight shl 5));
+      LFlat.light := LightLevel(
+{$IFDEF DOOM_OR_STRIFE}LMidSector.floorlightlevel
+{$ELSE}LMidSector.lightlevel
+{$ENDIF} + (extralight shl 5));
       LFlat.whitefog := LMidSector.renderflags and SRF_FOG <> 0; // JVAL: Mars fog sectors
     end
     else
     begin
-      LFlat.light := LightLevel({$IFDEF DOOM_OR_STRIFE}LSector.floorlightlevel{$ELSE}LSector.lightlevel{$ENDIF} + (extralight shl 5));
+      LFlat.light := LightLevel(
+{$IFDEF DOOM_OR_STRIFE}LSector.floorlightlevel
+{$ELSE}LSector.lightlevel
+{$ENDIF} + (extralight shl 5));
       LFlat.whitefog := LSector.renderflags and SRF_FOG <> 0; // JVAL: Mars fog sectors
     end;
     // calculate texture offsets
-    {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
     LFlat.hasoffset := (LSector.floor_xoffs <> 0) or (LSector.floor_yoffs <> 0);
     if LFlat.hasoffset then
     begin
@@ -383,8 +392,8 @@ begin
       LFlat.uoffs := 0.0;
       LFlat.voffs := 0.0;
     end;
-    {$ENDIF}
-    {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
     LFlat.hasoffset := (APlane.xoffs <> 0) or (APlane.yoffs <> 0);
     if LFlat.hasoffset then
     begin
@@ -396,7 +405,7 @@ begin
       LFlat.uoffs := 0.0;
       LFlat.voffs := 0.0;
     end;
-    {$ENDIF}
+{$ENDIF}
     LFlat.ripple := APlane.renderflags and SRF_RIPPLE_FLOOR <> 0;
 
     SetRotation(LFlat, APlane.angle, APlane.anglex, APlane.angley);

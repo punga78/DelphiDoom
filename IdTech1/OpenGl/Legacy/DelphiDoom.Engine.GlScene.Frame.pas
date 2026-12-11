@@ -88,9 +88,9 @@ uses
   r_draw,
   r_things,
   r_dynlights,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_colormaps,
-  {$ENDIF}
+{$ENDIF}
   v_video,
   gl_defs,
   gl_types,
@@ -310,7 +310,7 @@ begin
   if gl_renderwireframe then
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
   begin
     extra_red := extra_red + customcolormap.fog_r;
@@ -326,7 +326,7 @@ begin
     if extra_alpha > 1.0 then
       extra_alpha := 1.0;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   if extra_alpha > 0.0 then
   begin

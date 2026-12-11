@@ -213,13 +213,13 @@ begin
 
   glViewport(0, 0, SCREENWIDTH, SCREENHEIGHT);
 
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   glClearColor(0.0, 0.5, 0.5, 1.0);
   glClearDepth(1.0);
-  {$ELSE}
+{$ELSE}
   glClearColor(0.0, 0.0, 0.0, 0.0);
   glClearDepth(1.0);
-  {$ENDIF}
+{$ENDIF}
 
   glGetIntegerv(GL_MAX_TEXTURE_SIZE, @gld_max_texturesize);
   printf('GL_MAX_TEXTURE_SIZE=%d'#13#10, [gld_max_texturesize]);

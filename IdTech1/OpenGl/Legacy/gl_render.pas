@@ -419,13 +419,13 @@ uses
   tables,
   doomtype,
   doomdef,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   r_plane,
   st_stuff,
-  {$ENDIF}
-  {$IFDEF DOOM_OR_STRIFE}
+{$ENDIF}
+{$IFDEF DOOM_OR_STRIFE}
   r_colormaps,
-  {$ENDIF}
+{$ENDIF}
   doomdata,
   info_h,
   g_game,
@@ -457,9 +457,9 @@ uses
   p_setup,
   p_pspr,
   p_tick,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_bsp,
-  {$ENDIF}
+{$ENDIF}
   r_main,
   r_draw,
   r_data,
@@ -801,7 +801,10 @@ begin
   end
   else
   begin
-    tint := TGlScenePaletteTints.Compute(palette, {$IFDEF HEXEN}True{$ELSE}False{$ENDIF});
+    tint := TGlScenePaletteTints.Compute(palette,
+{$IFDEF HEXEN}True
+{$ELSE}False
+{$ENDIF});
     extra_red := tint.Red;
     extra_green := tint.Green;
     extra_blue := tint.Blue;

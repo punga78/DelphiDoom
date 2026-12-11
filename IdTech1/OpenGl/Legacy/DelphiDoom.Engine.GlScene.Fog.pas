@@ -46,12 +46,12 @@ uses
   doomstat,
   g_game,
   gl_defs,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_colormaps,
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   r_data,
-  {$ENDIF}
+{$ENDIF}
   m_fixed;
 
 { TEngineGlSceneFog }
