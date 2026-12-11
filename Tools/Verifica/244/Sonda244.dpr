@@ -208,10 +208,26 @@ begin
   TMapCheck.CeilingZ := 5000; TMapCheck.FloorZ := -5000; TMapCheck.DropOffZ := 5000;
   QueryPerformanceCounter(T0);
   case Kind of
-    'A': for i := 1 to N do begin LLine.flags := i and 1; PIT_A(@LLine); end;
-    'D': for i := 1 to N do begin LLine.flags := i and 1; PIT_D(@LLine); end;
-    'E': for i := 1 to N do begin LLine.flags := i and 1; PIT_E(@LLine); end;
-    'S': for i := 1 to N do begin LLine.flags := i and 1; TMapCheck.CheckLine(@LLine); end;
+    'A': for i := 1 to N do
+      begin
+        LLine.flags := i and 1;
+        PIT_A(@LLine);
+      end;
+    'D': for i := 1 to N do
+      begin
+        LLine.flags := i and 1;
+        PIT_D(@LLine);
+      end;
+    'E': for i := 1 to N do
+      begin
+        LLine.flags := i and 1;
+        PIT_E(@LLine);
+      end;
+    'S': for i := 1 to N do
+      begin
+        LLine.flags := i and 1;
+        TMapCheck.CheckLine(@LLine);
+      end;
   end;
   QueryPerformanceCounter(T1);
   Result := (T1 - T0) / F;
