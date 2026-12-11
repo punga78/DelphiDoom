@@ -90,14 +90,17 @@ var
       btS16: Result := 'S16';
       btU32: Result := 'U32';
       btS32: Result := 'S32';
-      {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
       bts64: Result := 'S64';
-      {$ENDIF}
-      btChar: Result := {$IFDEF PS_PANSICHAR}'AnsiChar'{$ELSE}'Char'{$ENDIF};
-      {$IFNDEF PS_NOWIDESTRING}
+{$ENDIF}
+      btChar: Result :=
+{$IFDEF PS_PANSICHAR}'AnsiChar'
+{$ELSE}'Char'
+{$ENDIF};
+{$IFNDEF PS_NOWIDESTRING}
       btWideChar: Result := 'WideChar';
       btWideString: Result := 'WideString';
-      {$ENDIF}
+{$ENDIF}
       btSet: Result := 'Set';
       btSingle: Result := 'Single';
       btDouble: Result := 'Double';
@@ -228,19 +231,19 @@ var
           b: byte;
           w: word;
           l: Cardinal;
-          {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
           ff: Int64;
-          {$ENDIF}
+{$ENDIF}
           e: extended;
           e80: TExtended80Rec; // an Extended on disk: 10 bytes at 32 and at 64 bit
           ss: single;
           d: double;
           s: ansistring;
           c: char;
-          {$IFNDEF PS_NOWIDESTRING}
+{$IFNDEF PS_NOWIDESTRING}
           wc: WideChar;
           ws: WideString;
-          {$ENDIF}
+{$ENDIF}
         begin
           Result := '';
           F:= i.FTypes[Ftype];
@@ -289,14 +292,14 @@ var
                   Exit;
                 Result := IntToStr(tbts32(l));
               end;
-            {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
             bts64:
               begin
                 if not ReadData(ff, 8) then
                   Exit;
                 Result := IntToStr(ff);
               end;
-            {$ENDIF}
+{$ENDIF}
             btSingle:
               begin
                 if not ReadData(ss, Sizeof(tbtsingle)) then
@@ -339,7 +342,7 @@ var
                   Exit;
                 Result := '#' + IntToStr(Ord(c));
               end;
-            {$IFNDEF PS_NOWIDESTRING}
+{$IFNDEF PS_NOWIDESTRING}
             btWideChar:
               begin
                 if not ReadData(wc, 2) then
@@ -355,7 +358,7 @@ var
                   Exit;
                 Result := string(MakeWString(ws));
               end;
-            {$ENDIF}
+{$ENDIF}
           end;
         end;
 
@@ -418,12 +421,12 @@ var
         case b of
           CM_A:
             begin
-              {$IFDEF FPC}
+{$IFDEF FPC}
               Output := Output + ' [' + IntToStr(DP) + '] ASSIGN ' + ReadWriteVariable;
               Output := Output + ', ' + ReadWriteVariable + #13#10;
-              {$ELSE}
+{$ELSE}
               WriteOutPut(' [' + IntToStr(DP) + '] ASSIGN ' + ReadWriteVariable+ ', ' + ReadWriteVariable);
-              {$ENDIF}
+{$ENDIF}
             end;
           CM_CA:
             begin

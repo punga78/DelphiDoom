@@ -26,9 +26,9 @@ const
     btS16,
     btU32,            // LongWord
     btS32,            // Integer
-    {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
     btS64,
-    {$ENDIF}
+{$ENDIF}
     btChar,
     btSingle,         // Single
     btDouble,         // Double

@@ -140,11 +140,11 @@ begin
         end;
         if FastUpperCase(s2) = 'DELAYLOAD' then
           DelayLoad := True
-        {$IFNDEF LINUX}
+{$IFNDEF LINUX}
         else
         if FastUpperCase(s2) = 'LOADWITHALTEREDSEARCHPATH' then
           LoadWithAlteredSearchPath := True
-        {$ENDIF}
+{$ENDIF}
         else
         begin
           Sender.MakeError('', ecCustomError, TbtString(RPS_Invalid_External));

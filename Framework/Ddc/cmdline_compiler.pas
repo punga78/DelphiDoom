@@ -1,3 +1,11 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: ddc - command line of the script compiler                       }
+{  Copyright (C) 2004-2022 by Jim Valavanis (original DelphiDoom)              }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit cmdline_compiler;
 
 interface
