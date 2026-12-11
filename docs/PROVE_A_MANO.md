@@ -371,6 +371,8 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 ## M. Quake3Server con la finestra (issue #254) — **mai eseguito**
 
 ### M1. `-cgame -glwindow`
+
+**Esito (2026-12-11, master 188649612, Win32, OpenGL in software con Mesa llvmpipe):** la finestra si apre e disegna con le texture; lettere, frecce e mouse rispondono in modo fluido; le armi si vedono; il programma si chiude con codice 0. Da indagare: si vedono gli assi delle coordinate (modello nullo di almeno un'entita', commento sulla #254); il bot e' stato visto solo di sfuggita; non provati Esc, il DPI diverso da 100% e una scheda grafica vera.
 - **Rischio**: apre il driver OpenGL; in questa VM il driver grafico ha gia' bloccato Windows. Salvare il lavoro prima.
 - [ ] **Build**: `Tools\build.bat Quake3Server Release`. Dati: OpenArena 0.8.8 (non nel repository).
 - **Comando**: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <cartella di openarena-0.8.8> +map oa_dm1 -cgame -glwindow -frames 300`. Ripetere con `Tools\build.bat Quake3Server Release Win64` e `bin\Win64\Release\Tools\Quake3Server.exe`.

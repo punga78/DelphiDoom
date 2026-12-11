@@ -1,3 +1,4 @@
+// stile-ok: S02 frammento da cui si genera OldMidiNew.pas
 //==============================================================================
 // TMidi.StreamBufferSetup
 //

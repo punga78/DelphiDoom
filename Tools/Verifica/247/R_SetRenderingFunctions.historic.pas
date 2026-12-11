@@ -1,3 +1,4 @@
+// stile-ok: S02 copia letterale del codice storico, letta da Genera-TabellaFunzioni.ps1
 procedure R_SetRenderingFunctions;
 begin
   case setdetail of

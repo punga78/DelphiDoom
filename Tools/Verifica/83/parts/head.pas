@@ -1,3 +1,4 @@
+// stile-ok: S02 frammento da cui si genera OldMidiNew.pas
 { The code of TMidi (IdTech1\Base\i_midi_new.pas of the commit before the MIDI library, kept in
   old_i_midi_new.txt) with what plays on the device taken out: the conversion of the events into
   the buffers of the midi stream is the text of the old unit, line by line.

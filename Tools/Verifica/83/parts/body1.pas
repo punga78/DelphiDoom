@@ -1,3 +1,4 @@
+// stile-ok: S02 frammento da cui si genera OldMidiNew.pas
 
 // This message is sent to the controlling window, if the volume changes in
 // another way than explicitly set by the owner of the CMIDI object.

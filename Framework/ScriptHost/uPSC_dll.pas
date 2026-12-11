@@ -1,3 +1,4 @@
+// stile-ok: S02 Pascal Script di terzi, licenza non dichiarata (docs\LICENZE.md)
 { Compiletime DLL importing support }
 unit uPSC_dll;
 
