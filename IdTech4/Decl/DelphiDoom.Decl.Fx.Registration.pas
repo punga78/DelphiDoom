@@ -29,7 +29,10 @@ uses
 
 class procedure TDeclFxRegistration.Register(const ARegistry: IDeclRegistry);
 begin
-  ARegistry.RegisterDeclType('fx', DECL_FX, function: IDecl begin Result := TDeclFx.Create; end);
+  ARegistry.RegisterDeclType('fx', DECL_FX, function: IDecl
+    begin
+      Result := TDeclFx.Create;
+    end);
 end;
 
 end.
