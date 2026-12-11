@@ -35,6 +35,8 @@ type
     [Test]
     procedure DovrebbeFareLaCatenaDeiMipmapDopoIlPicmip;
     [Test]
+    procedure DovrebbeRidurreIValoriSenzaToccareLaSorgente;
+    [Test]
     procedure DovrebbeFermarsiAllaDimensioneMassimaDellaScheda;
     [Test]
     procedure DovrebbeScegliereQuattroComponentiSoloConUnAlfaVero;
@@ -186,6 +188,23 @@ begin
   Assert.AreEqual<Cardinal>($2701, LData.MinFilter);
   Assert.AreEqual<Cardinal>($2601, LData.MagFilter);
   Assert.AreEqual<Cardinal>($2900, LData.Wrap);
+end;
+
+procedure TTestQ3TextureProcessor.DovrebbeRidurreIValoriSenzaToccareLaSorgente;
+var
+  LImage: TQ3RenderImage;
+  LData: TQ3TextureData;
+begin
+  // rows 10 20 30 40 and 50 60 70 80; picmip: (10+20+50+60) shr 2 = 35, (30+40+70+80) shr 2 = 55, then their pair 45
+  LImage := Image(4, 2, [10, 20, 30, 40, 50, 60, 70, 80]);
+  LData := TQ3TextureProcessor.Build(LImage, TQ3TextureParams.Make(True, True, False), False, Settings);
+  Assert.AreEqual<Integer>(2, Length(LData.Levels));
+  Assert.AreEqual<Integer>(35, LData.Levels[0].Pixels[0]);
+  Assert.AreEqual<Integer>(55, LData.Levels[0].Pixels[4]);
+  Assert.AreEqual<Integer>(255, LData.Levels[0].Pixels[7]);
+  Assert.AreEqual<Integer>(45, LData.Levels[1].Pixels[0]);
+  Assert.AreEqual<Integer>(10, LImage.Pixels[0], 'the source keeps its pixels');
+  Assert.AreEqual<Integer>(32, Length(LImage.Pixels));
 end;
 
 procedure TTestQ3TextureProcessor.DovrebbeFermarsiAllaDimensioneMassimaDellaScheda;

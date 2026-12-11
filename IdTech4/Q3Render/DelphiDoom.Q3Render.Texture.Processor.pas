@@ -77,12 +77,13 @@ var
   LFirst, LSecond: TArray<Integer>;
   LStep, LFraction: Cardinal;
   LRow1, LRow2, LX, LY, LChannel, LOutput: Integer;
+  LResult: TQ3RenderImage;
 begin
   if AWidth > MAX_RESAMPLE_WIDTH then
     raise EQ3RenderException.CreateFmt(SResampleWidth, [AWidth]);
-  Result.Width := AWidth;
-  Result.Height := AHeight;
-  SetLength(Result.Pixels, AWidth * AHeight * 4);
+  LResult.Width := AWidth;
+  LResult.Height := AHeight;
+  SetLength(LResult.Pixels, AWidth * AHeight * 4);
   // 16.16 fixed point: the two columns read for each texel of a row
   LStep := Cardinal(AImage.Width) * $10000 div Cardinal(AWidth);
   SetLength(LFirst, AWidth);
@@ -108,47 +109,50 @@ begin
     for LX := 0 to AWidth - 1 do
       for LChannel := 0 to 3 do
       begin
-        Result.Pixels[LOutput] := (AImage.Pixels[LRow1 + LFirst[LX] + LChannel] +
+        LResult.Pixels[LOutput] := (AImage.Pixels[LRow1 + LFirst[LX] + LChannel] +
           AImage.Pixels[LRow1 + LSecond[LX] + LChannel] + AImage.Pixels[LRow2 + LFirst[LX] + LChannel] +
           AImage.Pixels[LRow2 + LSecond[LX] + LChannel]) shr 2;
         Inc(LOutput);
       end;
   end;
+  Result := LResult;
 end;
 
 class function TQ3TextureProcessor.MipMap(const AImage: TQ3RenderImage): TQ3RenderImage;
 var
   LRow, LX, LY, LChannel, LInput, LOutput: Integer;
+  LResult: TQ3RenderImage;
 begin
   if (AImage.Width = 1) and (AImage.Height = 1) then
     Exit(AImage);
-  Result.Width := Max(1, AImage.Width shr 1);
-  Result.Height := Max(1, AImage.Height shr 1);
-  SetLength(Result.Pixels, Result.Width * Result.Height * 4);
+  LResult.Width := Max(1, AImage.Width shr 1);
+  LResult.Height := Max(1, AImage.Height shr 1);
+  SetLength(LResult.Pixels, LResult.Width * LResult.Height * 4);
   LOutput := 0;
   // one side is already 1: pairs of texels along the other one
   if (AImage.Width shr 1 = 0) or (AImage.Height shr 1 = 0) then
   begin
-    for LX := 0 to Result.Width * Result.Height - 1 do
+    for LX := 0 to LResult.Width * LResult.Height - 1 do
       for LChannel := 0 to 3 do
       begin
-        Result.Pixels[LOutput] := (AImage.Pixels[LX * 8 + LChannel] + AImage.Pixels[LX * 8 + 4 + LChannel]) shr 1;
+        LResult.Pixels[LOutput] := (AImage.Pixels[LX * 8 + LChannel] + AImage.Pixels[LX * 8 + 4 + LChannel]) shr 1;
         Inc(LOutput);
       end;
-    Exit;
+    Exit(LResult);
   end;
   LRow := AImage.Width * 4;
-  for LY := 0 to Result.Height - 1 do
-    for LX := 0 to Result.Width - 1 do
+  for LY := 0 to LResult.Height - 1 do
+    for LX := 0 to LResult.Width - 1 do
     begin
       LInput := LY * 2 * LRow + LX * 8;
       for LChannel := 0 to 3 do
       begin
-        Result.Pixels[LOutput] := (AImage.Pixels[LInput + LChannel] + AImage.Pixels[LInput + 4 + LChannel] +
+        LResult.Pixels[LOutput] := (AImage.Pixels[LInput + LChannel] + AImage.Pixels[LInput + 4 + LChannel] +
           AImage.Pixels[LInput + LRow + LChannel] + AImage.Pixels[LInput + LRow + 4 + LChannel]) shr 2;
         Inc(LOutput);
       end;
     end;
+  Result := LResult;
 end;
 
 class function TQ3TextureProcessor.Build(const AImage: TQ3RenderImage; const AParams: TQ3TextureParams;

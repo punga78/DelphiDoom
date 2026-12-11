@@ -69,7 +69,7 @@ Unit `Backend.Gl.Api` (`IQ3GlApi`), `.DispatchSink`, `.DefaultState`, `.OpenGlAp
 
 ## R2, terzo passo (2026-12-11): le texture
 
-Unit `Texture.Types`, `.Intf`, `.Processor` (puro), `.Builtins`, `.Store`; README, sezione "R2, terzo passo". **Regole**: (1) il deposito e' chiamato da `TQ3Backend.TextureNumber` solo per un numero nuovo, prima del `State.Bind`: non deve cambiare unita' ne' legare 0 (`TQ3GlState` e `DispatchSink` tengono una cache); (2) con `nil` il flusso del registratore non cambia (golden del backend); (3) un filtro con mipmap vuole la catena completa, altrimenti la texture e' incompleta e disegna bianco. +17 test, compilati a Win32 e Win64 e non eseguiti.
+Unit `Texture.Types`, `.Intf`, `.Processor` (puro), `.Builtins`, `.Store`; README, sezione "R2, terzo passo". **Regole**: (1) il deposito e' chiamato da `TQ3Backend.TextureNumber` solo per un numero nuovo, prima del `State.Bind`: non deve cambiare unita' ne' legare 0 (`TQ3GlState` e `DispatchSink` tengono una cache); (2) con `nil` il flusso del registratore non cambia (golden del backend); (3) un filtro con mipmap vuole la catena completa, altrimenti la texture e' incompleta e disegna bianco. +17 test (8+1 del processore, 3 delle immagini interne, 4 del deposito, 1 del backend), compilati a Win32 e Win64 e non eseguiti.
 
 ## Numeri (2026-11-19)
 
