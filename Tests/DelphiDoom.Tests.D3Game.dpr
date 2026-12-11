@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: unit tests of the Doom 3 game library (idClass, the entity      }
 {  table, spawning, DUnitX)                                                    }
@@ -42,7 +42,21 @@ uses
   DelphiDoom.Tests.D3Game.Player in 'Source\DelphiDoom.Tests.D3Game.Player.pas',
   DelphiDoom.Tests.D3Game.FakeLevelScripts in 'Source\DelphiDoom.Tests.D3Game.FakeLevelScripts.pas',
   DelphiDoom.Tests.D3Game.FakeWorldCVars in 'Source\DelphiDoom.Tests.D3Game.FakeWorldCVars.pas',
-  DelphiDoom.Tests.D3Game.Worldspawn in 'Source\DelphiDoom.Tests.D3Game.Worldspawn.pas';
+  DelphiDoom.Tests.D3Game.Worldspawn in 'Source\DelphiDoom.Tests.D3Game.Worldspawn.pas',
+  DelphiDoom.D3Game.ScriptCVars.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptCVars.Intf.pas',
+  DelphiDoom.D3Game.SkillCVar.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.SkillCVar.Intf.pas',
+  DelphiDoom.D3Game.CVars in '..\IdTech4\D3Game\DelphiDoom.D3Game.CVars.pas',
+  DelphiDoom.D3Game.MaterialCatalog in '..\IdTech4\D3Game\DelphiDoom.D3Game.MaterialCatalog.pas',
+  DelphiDoom.D3Game.ScriptHost in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptHost.pas',
+  DelphiDoom.D3Game.ScriptWorld in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptWorld.pas',
+  DelphiDoom.D3Game.MapSteps.Skill in '..\IdTech4\D3Game\DelphiDoom.D3Game.MapSteps.Skill.pas',
+  DelphiDoom.Tests.IdLib.Fakes in 'Source\DelphiDoom.Tests.IdLib.Fakes.pas',
+  DelphiDoom.Tests.DoomScript.Fakes in 'Source\DelphiDoom.Tests.DoomScript.Fakes.pas',
+  DelphiDoom.Tests.DoomScript.Rig in 'Source\DelphiDoom.Tests.DoomScript.Rig.pas',
+  DelphiDoom.Tests.D3Game.CVars in 'Source\DelphiDoom.Tests.D3Game.CVars.pas',
+  DelphiDoom.Tests.D3Game.MaterialCatalog in 'Source\DelphiDoom.Tests.D3Game.MaterialCatalog.pas',
+  DelphiDoom.Tests.D3Game.ScriptWorld in 'Source\DelphiDoom.Tests.D3Game.ScriptWorld.pas',
+  DelphiDoom.Tests.D3Game.ScriptHost in 'Source\DelphiDoom.Tests.D3Game.ScriptHost.pas';
 
 var
   Runner: ITestRunner;

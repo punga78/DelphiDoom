@@ -159,3 +159,7 @@ Fatto (dettagli in `IdTech4\D3Game\CLAUDE.md`), solo `idWorldspawn` vero; nessun
 **Fatto nell'ondata 16**: `ID3MapLoader`/`ID3GameRunner` di produzione (`TD3MapRunner`, con `TD3MapCollision`, `TD3MapScript` e `TD3GameLocal.MapClear`; dettagli in `IdTech4\D3Game\CLAUDE.md`), provato solo con dati sintetici e mai con una mappa del gioco.
 
 **Passo successivo**: il composition root e il programma `Doom3 -headless` (fase 3). Servono: un `IDoomScriptHost` di produzione che e' anche `ID3ScriptClock`, il catalogo dei materiali di collisione sopra le dichiarazioni (`ICollisionMaterialCatalog`), gli adattatori dei cvar (`ID3GameSettings`, `ID3WorldCVars`), `SpawnPlayer` dopo il caricamento.
+
+**Fatto nell'ondata 17**: gli adattatori di produzione (`TD3ScriptHost`, `TD3ScriptWorld`, `TD3MaterialCatalog`, `TD3GameCVars`, `TD3SkillMapSteps`, `TD3PlayerMapLoader`; dettagli in `IdTech4\D3Game\CLAUDE.md`), provati solo con dati sintetici.
+
+**Passo successivo**: il composition root del gioco (nell'ordine di `TD3MapRig`, con gli adattatori di produzione), poi quello del motore (`TD3LifecycleServices` su console, file system, dichiarazioni e orologio) e il programma `Doom3 -headless`.

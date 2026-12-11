@@ -45,7 +45,7 @@ type
     constructor Create;
     destructor Destroy; override;
     /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
-    procedure AddMap(const AName, AScript: AnsiString);
+    procedure AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean = False);
     /// <summary>A script whose main prints, opens the door, waits for it and prints again</summary>
     class function DoorScript(const ATag: AnsiString): AnsiString; static;
     /// <summary>Runs frames</summary>
@@ -76,7 +76,14 @@ const
   SDefaultScriptName = 'script/doom_main.script';
   SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
-    'entityDef func_door { "spawnclass" "idDoor" }'#10;
+    'entityDef func_door { "spawnclass" "idDoor" }'#10 +
+    'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
+    'entityDef info_player_start { "spawnclass" "idEntity" }'#10;
+  SPlayerStart = '// entity 2'#10 +
+    '{'#10 +
+    '"classname" "info_player_start"'#10 +
+    '"origin" "100 0 20"'#10 +
+    '}'#10;
   SMap = 'Version 2'#10 +
     '// entity 0'#10 +
     '{'#10 +
@@ -182,9 +189,14 @@ begin
   inherited Destroy;
 end;
 
-procedure TD3MapRig.AddMap(const AName, AScript: AnsiString);
+procedure TD3MapRig.AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean);
+var
+  LMap: AnsiString;
 begin
-  FScripts.Files.SetFile('maps/' + AName + '.map', SMap);
+  LMap := SMap;
+  if AWithPlayerStart then
+    LMap := LMap + SPlayerStart;
+  FScripts.Files.SetFile('maps/' + AName + '.map', LMap);
   FScripts.Files.SetFile('maps/' + AName + '.script', AScript);
 end;
 
