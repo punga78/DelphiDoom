@@ -21,7 +21,12 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 
 - **Ordine di distruzione** (distruttore di `TD3Engine`): `Shutdown`, ciclo di vita, passi (che liberano il gioco),
   sessione, usercmd **prima** dei tasti, `TD3CommonHost`, console per ultima.
-- **Il gioco vive tra `LoadGameDLL` e `UnloadGameDLL`**: muore prima di file system, dichiarazioni e cvar.
+- **Il gioco vive tra `LoadGameDLL` e `UnloadGameDLL`**: muore prima di file system e cvar. `ShutdownGame` chiama
+  `Decl.Shutdown` **prima** di `UnloadGameDLL` (come il C++): il manager delle dichiarazioni sopravvive solo perche'
+  il gioco lo tiene per conteggio dei riferimenti.
+- **Flag dei cvar**: `D3_CVAR_ARCHIVE` di `D3Host` vale 64, che nel sistema dei cvar (e in `CVarSystem.h`) e'
+  `CVAR_GUI`; l'archivio e' il bit 17. `TD3EngineCVars` traduce alla registrazione; i `SetModifiedFlags(64)` di
+  `D3Host` restano (nessun effetto senza `WriteConfiguration`).
 - **`exec` e il file system**: la console nasce prima di sapere dove sono le cartelle; `TD3EngineFiles` riceve i cvar
   con `Attach` e non trova nulla prima di `Init`.
 - Senza renderer ogni `Error` di `idCommon` e' fatale (come nell'originale): `Shutdown` e poi `Sys_Error`.

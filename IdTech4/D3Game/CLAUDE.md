@@ -150,7 +150,7 @@ Licenza: le unit derivano da `SysCvar.cpp`, `Common.cpp`, `CollisionModel_load.c
 
 - Registra lui le cartelle di `idGameLocal::Init` (`def`, `fx`, `particles`, `af`, `newpdas`); il manager ricevuto ha gia' i tipi standard e le cartelle di materiali, skin e suoni.
 - Dichiara `idPlayerStart` come entita' senza niente di proprio (non e' in `TD3WorldClasses`, per non cambiare la numerazione dei tipi dei golden).
-- Si libera **prima** di dichiarazioni e cvar: il distruttore scarica la mappa.
+- Si libera **prima** del sistema dei cvar (il distruttore scarica la mappa); il manager delle dichiarazioni e' tenuto per conteggio dei riferimenti dagli adattatori del gioco.
 - Il motore e il programma stanno in `IdTech4\Doom3`.
 - Test: `Tests.D3Game.Composition` (6, nel progetto `Tests.D3Host`); nessuna parita' col C++.
 
