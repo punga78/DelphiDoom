@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: i_windows                                                       }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit i_windows;
 // stub of the harness: the drive of the CD-ROM where the original looks for the films
 interface

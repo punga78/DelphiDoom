@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: harness_exit                                                    }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 // TEMPORARY HARNESS (issues #149, #152, #153, #154; not for the build of the game): ends the game by
 // itself, with a clean exit, so that the parity reports (written in the finalization of the harness
 // units) are produced, and before that runs an "activation sweep": the player stands still in the

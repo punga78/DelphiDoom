@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: OldRacing                                                       }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 // Issue #168 (S4, Games\Racing): the OLD code of Speed Haste (GLSpeed, Reference\Speed\Speed) in a harness.
 //
 // The functions of speed_cars, speed_race, speed_path, speed_score and speed_particles are NOT copied

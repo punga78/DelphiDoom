@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: sprites                                                         }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit sprites;
 // stub of the harness: ActivationSound belongs to another part of the port, here it is a call in the log
 interface

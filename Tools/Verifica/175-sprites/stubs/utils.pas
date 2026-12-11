@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: utils                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit utils;
 // stub of the harness: KillSprite, hurt, heal, medpaks and addscore write the call in the trace and do what the
 // stand-ins of the library do
@@ -23,9 +30,18 @@ begin
   else
     FromLibrary(g, sp);
 end;
-procedure addscore(const n: integer); begin HarnessTrace.Add(n, 'addscore'); end;
-procedure heal(const n: integer); begin HarnessTrace.Add(n, 'heal'); end;
-procedure medpaks(const n: integer); begin HarnessTrace.Add(n, 'medpaks'); end;
+procedure addscore(const n: integer);
+begin
+  HarnessTrace.Add(n, 'addscore');
+end;
+procedure heal(const n: integer);
+begin
+  HarnessTrace.Add(n, 'heal');
+end;
+procedure medpaks(const n: integer);
+begin
+  HarnessTrace.Add(n, 'medpaks');
+end;
 procedure hurt(n: integer);
 begin
   HarnessTrace.Add(n, 'hurt');

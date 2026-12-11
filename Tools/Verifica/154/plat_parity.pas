@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: plat_parity                                                     }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 // TEMPORARY HARNESS of issue #154 (not for the build of the game): runs the OLD code of the platform
 // thinkers (copied as it was before IdTech1\Thinkers) next to the NEW library on the live state of the
 // game, for every tic of every platform and for every platform that is made. See docs\RUN-154.md.
@@ -168,13 +175,19 @@ end;
 function TPPWorld.OldMovePlane(sector: Psector_t; speed, dest: fixed_t; crush: boolean; dir: integer): result_e;
 begin
   Log(Format('move %d %d %s %d', [speed, dest, BoolToStr(crush, true), dir]));
-  result := {$IFDEF HEXEN}RES_OK{$ELSE}ok{$ENDIF};
+  result :=
+{$IFDEF HEXEN}RES_OK
+{$ELSE}ok
+{$ENDIF};
   if dir < 0 then
   begin
     if sector.floorheight - speed < dest then
     begin
       sector.floorheight := dest;
-      result := {$IFDEF HEXEN}RES_PASTDEST{$ELSE}pastdest{$ENDIF};
+      result :=
+{$IFDEF HEXEN}RES_PASTDEST
+{$ELSE}pastdest
+{$ENDIF};
     end
     else
       sector.floorheight := sector.floorheight - speed;
@@ -182,11 +195,17 @@ begin
   else
   begin
     if leveltime mod 61 = 17 then
-      result := {$IFDEF HEXEN}RES_CRUSHED{$ELSE}crushed{$ENDIF}
+      result :=
+{$IFDEF HEXEN}RES_CRUSHED
+{$ELSE}crushed
+{$ENDIF}
     else if sector.floorheight + speed > dest then
     begin
       sector.floorheight := dest;
-      result := {$IFDEF HEXEN}RES_PASTDEST{$ELSE}pastdest{$ENDIF};
+      result :=
+{$IFDEF HEXEN}RES_PASTDEST
+{$ELSE}pastdest
+{$ENDIF};
     end
     else
       sector.floorheight := sector.floorheight + speed;
@@ -200,9 +219,13 @@ var
 begin
   r := OldMovePlane(Psector_t(ASector), ASpeed, ADestination, ACrush, ADirection);
   case r of
-    {$IFDEF HEXEN}RES_CRUSHED{$ELSE}crushed{$ENDIF}:
+{$IFDEF HEXEN}RES_CRUSHED
+{$ELSE}crushed
+{$ENDIF}:
       Result := TPlatMoveResult.Crushed;
-    {$IFDEF HEXEN}RES_PASTDEST{$ELSE}pastdest{$ENDIF}:
+{$IFDEF HEXEN}RES_PASTDEST
+{$ELSE}pastdest
+{$ENDIF}:
       Result := TPlatMoveResult.PastDestination;
   else
     Result := TPlatMoveResult.Ok;
@@ -640,13 +663,19 @@ begin
     PLAT_UP:
       begin
         res := w.OldMovePlane(plat.sector, plat.speed, plat.high, plat.crush, 1);
-        if (res = {$IFDEF HEXEN}RES_CRUSHED{$ELSE}crushed{$ENDIF}) and not plat.crush then
+        if (res =
+{$IFDEF HEXEN}RES_CRUSHED
+{$ELSE}crushed
+{$ENDIF}) and not plat.crush then
         begin
           plat.count := plat.wait;
           plat.status := PLAT_DOWN;
           w.Log('sound start');
         end
-        else if res = {$IFDEF HEXEN}RES_PASTDEST{$ELSE}pastdest{$ENDIF} then
+        else if res =
+{$IFDEF HEXEN}RES_PASTDEST
+{$ELSE}pastdest
+{$ENDIF} then
         begin
           plat.count := plat.wait;
           plat.status := PLAT_WAITING;
@@ -659,7 +688,10 @@ begin
     PLAT_DOWN:
       begin
         res := w.OldMovePlane(plat.sector, plat.speed, plat.low, false, -1);
-        if res = {$IFDEF HEXEN}RES_PASTDEST{$ELSE}pastdest{$ENDIF} then
+        if res =
+{$IFDEF HEXEN}RES_PASTDEST
+{$ELSE}pastdest
+{$ENDIF} then
         begin
           plat.count := plat.wait;
           plat.status := PLAT_WAITING;

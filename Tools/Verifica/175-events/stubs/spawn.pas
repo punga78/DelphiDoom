@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: spawn                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit spawn;
 // stub of the harness: SpawnSprite belongs to another part of the port (it has its own parity). Here the call is
 // written in the log and a plain sprite is made for the values that TEventScenarios.SpawnMakesSprite says, as the

@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: utils                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit utils;
 // stub of the harness: the goals of the level, and heal, medpaks, addscore, loadweapon and newmap that write the
 // call in the trace and do what the stand-ins of the library do
@@ -49,7 +56,10 @@ procedure newmap(const map: integer; const activate: integer);
 begin
   HarnessTrace.Call('newmap', [map, activate]);
 end;
-procedure respawnplayer; begin raise Exception.Create('respawnplayer'); end;
+procedure respawnplayer;
+begin
+  raise Exception.Create('respawnplayer');
+end;
 procedure KillSprite(const sp: Pscaleobj_t; const weapon: integer);
 var g: TGreedSprite;
 begin

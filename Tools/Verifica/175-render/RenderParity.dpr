@@ -211,9 +211,17 @@ begin
   for k := 0 to r_spans.numspans - 1 do if r_spans.spans[k].spantype = sp_slope then so.Add(Format('%5d %4d %4d %d', [r_spans.spans[k].y, r_spans.spansx[k], r_spans.spans[k].x2, r_spans.spantags[k].point * 0]));
   for k := 0 to Runner.Renderer.State.NumSpans - 1 do if Runner.Renderer.State.Spans[k].Kind = gskSlope then sl.Add(Format('%5d %4d %4d %d', [Runner.Renderer.State.Spans[k].Y, Runner.Renderer.State.SpansX[k], Runner.Renderer.State.Spans[k].X2, 0]));
   a := 0;
-  for k := 0 to so.Count - 1 do if sl.IndexOf(so[k]) < 0 then begin if a < 5 then Writeln('   only original: ', so[k]); Inc(a); end;
+  for k := 0 to so.Count - 1 do if sl.IndexOf(so[k]) < 0 then
+  begin
+    if a < 5 then Writeln('   only original: ', so[k]);
+    Inc(a);
+  end;
   Writeln('   only in original: ', a); a := 0;
-  for k := 0 to sl.Count - 1 do if so.IndexOf(sl[k]) < 0 then begin if a < 5 then Writeln('   only library: ', sl[k]); Inc(a); end;
+  for k := 0 to sl.Count - 1 do if so.IndexOf(sl[k]) < 0 then
+  begin
+    if a < 5 then Writeln('   only library: ', sl[k]);
+    Inc(a);
+  end;
   Writeln('   only in library: ', a);
   so.Free; sl.Free;
 end;
@@ -265,7 +273,11 @@ var k: Integer; seen: array[0..10] of Boolean;
 begin
   FillChar(seen, SizeOf(seen), 0);
   for k := 0 to r_spans.numspans - 1 do seen[Ord(r_spans.spans[k].spantype)] := True;
-  for k := 0 to 10 do if seen[k] then begin Inc(KindFrames[k]); if ok then Inc(KindFramesOk[k]); end;
+  for k := 0 to 10 do if seen[k] then
+  begin
+    Inc(KindFrames[k]);
+    if ok then Inc(KindFramesOk[k]);
+  end;
 end;
 
 procedure RunMap(map: Integer);
@@ -286,7 +298,15 @@ begin
     origFailed := False;
     try orig := RenderOriginal(Runner.Scenario.Views[vi], w, h); except on E: Exception do begin Writeln('ORIGINAL failed map ', map, ' view ', vi, ': ', E.Message, ' RVA ', IntToHex(NativeUInt(ExceptAddr) - HInstance, 8)); origFailed := True; orig := nil; Writeln(Format('    mapspot %d tile (%d,%d) side %d walltype %d wallshadow %d wallflags %d src %p cmap %p count %d frac %d floordef %d ceildef %d', [r_render.mapspot, r_render.tilex, r_render.tiley, r_render.side, r_render.walltype, r_render.wallshadow, r_render.wallflags, r_spans.sp_source, r_spans.sp_colormap, r_spans.sp_count, r_spans.sp_frac, floordef[r_render.mapspot], ceilingdef[r_render.mapspot]])); end; end;
     try nw := Runner.RenderView(vi); except on E: Exception do begin Writeln('LIBRARY failed map ', map, ' view ', vi, ': ', E.Message); raise; end; end;
-    if origFailed then begin Inc(Skipped); Golden.Add(Format('M %d V %d skipped %d', [map, vi, rndofs])); Runner.ResetSprites; SetupOriginalSprites; Runner.Random.Offset := Integer(rndofs); Continue; end;
+    if origFailed then
+    begin
+      Inc(Skipped);
+      Golden.Add(Format('M %d V %d skipped %d', [map, vi, rndofs]));
+      Runner.ResetSprites;
+      SetupOriginalSprites;
+      Runner.Random.Offset := Integer(rndofs);
+      Continue;
+    end;
     diff := 0; firstdiff := -1;
     for i := 0 to w * h - 1 do
       if orig[i] <> nw.Pixels[i] then
@@ -338,8 +358,18 @@ begin
   for sz := 0 to 1 do
   begin
     v := Runner.Scenario.Views[2 + sz * 0];
-    if sz = 0 then begin v.Width := 320; v.Height := 200; v.ScrollMin := 0; end
-    else begin v.Width := 640; v.Height := 400; v.ScrollMin := 0; end;
+    if sz = 0 then
+    begin
+      v.Width := 320;
+      v.Height := 200;
+      v.ScrollMin := 0;
+    end
+    else
+    begin
+      v.Width := 640;
+      v.Height := 400;
+      v.ScrollMin := 0;
+    end;
     n := 60;
     QueryPerformanceCounter(t0);
     for i := 1 to n do RenderOriginal(v, w, h);

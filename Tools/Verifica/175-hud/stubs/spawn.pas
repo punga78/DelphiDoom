@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: spawn                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit spawn;
 // stub of the harness: SpawnSprite in the trace, no sprite is made (as the stand-in of the library)
 interface
@@ -15,5 +22,7 @@ begin
   HarnessTrace.Add(spawnid);
   Result := nil;
 end;
-procedure DemandLoadMonster(const lump, num: integer); begin end;
+procedure DemandLoadMonster(const lump, num: integer);
+begin
+end;
 end.

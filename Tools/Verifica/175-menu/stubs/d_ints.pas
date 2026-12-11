@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: d_ints                                                          }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit d_ints;
 // stub of the harness: the timer and the keyboard of the original without Windows. Wait (intro.pas) calls HarnessTic
 // once for each tic it waits: the screen is captured, the keys and the mouse of the scenario are applied and the body

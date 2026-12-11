@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: event                                                           }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit event;
 // stub of the harness: the triggers and the switches of the script; RunEvent and Process in the trace
 interface
@@ -16,5 +23,8 @@ begin
   HarnessTrace.Call('RunEvent', [eval, Ord(netsend)]);
   TLevelStandIns.RunEvent(@triggers, @switches, eval);
 end;
-procedure Process; begin HarnessTrace.Call('Process', []); end;
+procedure Process;
+begin
+  HarnessTrace.Call('Process', []);
+end;
 end.

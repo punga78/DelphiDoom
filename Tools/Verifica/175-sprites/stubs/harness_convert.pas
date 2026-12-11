@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: harness_convert                                                 }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit harness_convert;
 // harness: scaleobj_t and doorobj_t of the original as the records of the library, and the trace that the stubs
 // of the rest of the game write to (the same values that TFakeSpriteGame writes on the side of the library)

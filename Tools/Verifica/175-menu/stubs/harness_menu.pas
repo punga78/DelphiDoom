@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: harness_menu                                                    }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit harness_menu;
 // the state of the harness that the stubs share: the scenario in course, its tics and the trace of the calls of the
 // original to the parts of the game that are not of this piece

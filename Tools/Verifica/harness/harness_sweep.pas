@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: harness_sweep                                                   }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 // TEMPORARY HARNESS (savegame comparison; not for the build of the game): the state machine of the
 // hook that G_Ticker calls. It depends only on units that exist in the old commit 31ee71e3 as well as
 // in master (no parity unit), so the same hook builds the OLD and the NEW executable.

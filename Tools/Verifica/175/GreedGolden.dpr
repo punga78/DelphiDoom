@@ -97,7 +97,11 @@ begin
       // wall: LoadTextures: size := wall[0]*4; colonna x a base[size * x]
       H := Data[0] * 4;
       Ok := (H > 0) and (Sz >= 65 * 2 + 64 * H);
-      if not Ok then begin Out.Add(Format('x W %d %d', [I, Sz])); Continue; end;
+      if not Ok then
+      begin
+        Out.Add(Format('x W %d %d', [I, Sz]));
+        Continue;
+      end;
       SetLength(Buf, 64 * H);
       for Y := 0 to H - 1 do
         for X := 0 to 63 do
@@ -106,13 +110,21 @@ begin
     end
     else if (Startfl >= 0) and (I > Startfl) and (I < Endfl) then
     begin
-      if Sz < 4096 then begin Out.Add(Format('x F %d %d', [I, Sz])); Continue; end;
+      if Sz < 4096 then
+      begin
+        Out.Add(Format('x F %d %d', [I, Sz]));
+        Continue;
+      end;
       Out.Add(Format('F %d %d %s', [I, Sz, Crc(Data, 4096)]));
     end
     else if (Startsp >= 0) and (I > Startsp) and (I < Endsp) then
     begin
       // sprite: scalepic_t, colonne disegnate con ScaleMaskedPost originale (fracstep 1.0, colormap identita')
-      if Sz < 4 then begin Out.Add(Format('x S %d %d', [I, Sz])); Continue; end;
+      if Sz < 4 then
+      begin
+        Out.Add(Format('x S %d %d', [I, Sz]));
+        Continue;
+      end;
       W := SmallAt(Data, 2);
       Ok := (W > 0) and (4 + 2 * W <= Sz);
       Hh := 0;
@@ -121,13 +133,29 @@ begin
         begin
           Ofs := SmallAt(Data, 4 + 2 * X);
           if Ofs = 0 then Continue;
-          if (Ofs < 0) or (Ofs + 2 > Sz) then begin Ok := False; Break; end;
+          if (Ofs < 0) or (Ofs + 2 > Sz) then
+          begin
+            Ok := False;
+            Break;
+          end;
           Top := Data[Ofs]; Bottom := Data[Ofs + 1];
-          if (Top < Bottom) or (Ofs + 2 + (Top - Bottom) > Sz) then begin Ok := False; Break; end;
+          if (Top < Bottom) or (Ofs + 2 + (Top - Bottom) > Sz) then
+          begin
+            Ok := False;
+            Break;
+          end;
           if Top > Hh then Hh := Top;
         end;
-      if not Ok then begin Out.Add(Format('x S %d %d', [I, Sz])); Continue; end;
-      if Hh = 0 then begin Out.Add(Format('S %d %d %d %d 0 00000000', [I, SmallAt(Data, 0), W, 0])); Continue; end;
+      if not Ok then
+      begin
+        Out.Add(Format('x S %d %d', [I, Sz]));
+        Continue;
+      end;
+      if Hh = 0 then
+      begin
+        Out.Add(Format('S %d %d %d %d 0 00000000', [I, SmallAt(Data, 0), W, 0]));
+        Continue;
+      end;
       SetLength(Buf, W * Hh);
       FillChar(Buf[0], Length(Buf), 0);
       windowWidth := W;
