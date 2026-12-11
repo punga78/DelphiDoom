@@ -165,3 +165,5 @@ Il passo successivo di allora (composition root e programma `Doom3 -headless`, f
 **Fatto nell'ondata 18**: il composition root del gioco (`TD3GameComposition`), quello del motore (`TD3Engine`, `IdTech4\Doom3`) e il programma `Doom3 -headless [-frames N] +set fs_basepath <cartella> +map <nome>` (`Tools\build.bat doom3`); compilati a Win32 e Win64, test su dati sintetici scritti ma non eseguiti.
 
 **Passo successivo**: eseguire le suite e il programma, poi la prova con i dati veri (solo l'utente): attesi gli eventi `scriptEvent` di `doom_events.script` di classi non portate, che il compilatore rifiuta; il primo lavoro e' dichiarare nel registro tutti gli eventi di `idEventDef` del gioco anche senza gestore.
+
+**Fatto nell'ondata 19**: tutti gli `idEventDef` di `neo\game` nel registro (`TD3EventCatalog`, 473) e un gestore neutro per gli eventi di `sys` non portati (`TD3SysWorldEvents`); `D3_CVAR_ARCHIVE` corretto al bit 17. Compilato, test non eseguiti, script veri mai compilati. **Passo successivo**: eseguire `Tests.D3Host` e provare `Doom3 -headless` con i dati veri (solo l'utente), poi correggere il primo errore che esce.

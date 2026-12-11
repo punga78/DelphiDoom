@@ -87,7 +87,8 @@ uses
   DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Game.CVars, DelphiDoom.D3Game.LogPrinter,
   DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.MapSteps.Skill, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.MapCollision,
-  DelphiDoom.D3Game.MapScript, DelphiDoom.D3Game.MapRunner, DelphiDoom.D3Game.PlayerMapLoader;
+  DelphiDoom.D3Game.MapScript, DelphiDoom.D3Game.MapRunner, DelphiDoom.D3Game.PlayerMapLoader,
+  DelphiDoom.D3Game.EventCatalog, DelphiDoom.D3Game.SysWorldEvents;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -175,6 +176,9 @@ begin
   FMachine := TDoomScriptFactory.CreateMachine(FScriptHostRef, FScriptWorldRef, ALog, AFiles);
 
   FEvents := TD3EntityEvents.Create(FMachine.Events);
+  // the events of the classes that are not ported too, before the class system sizes its tables
+  TD3EventCatalog.Define(FMachine.Events);
+  TD3SysWorldEvents.Declare(FMachine);
   FBridge := TD3ScriptBridge.Create(FMachine);
   FClip := TD3Clip.Create(FCollision, nil, APrinter);
 

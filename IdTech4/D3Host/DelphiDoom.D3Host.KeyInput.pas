@@ -16,6 +16,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Host.KeyInput;
 
+{$I DelphiDoom.D3Host.inc}
+
 interface
 
 uses
@@ -58,6 +60,7 @@ type
     procedure ArgCompletionKeyName(const AArgs: TIdCmdArgs; const ACallback: TCmdCompletionCallback);
     procedure CheckCheatCodes;
   public
+    /// <summary>Over the command system, the printer, the key names and the cvars of the engine</summary>
     constructor Create(const ACommands: ICmdCommands; const ABuffer: ICmdBuffer; const APrinter: ID3Printer;
       const AText: ID3KeyText; const ACVars: ID3CVarServices);
     /// <summary>The usercmd generator that Clear and CommandStringUsercmdData go to (not owned)</summary>
@@ -66,21 +69,29 @@ type
     procedure Init;
     /// <summary>idKeyInput::Shutdown: frees the key table</summary>
     procedure Shutdown;
+    /// <summary>idKeyInput::IsDown: false for -1</summary>
     function IsDown(const AKey: Integer): Boolean;
+    /// <summary>idKeyInput::GetOverstrikeMode</summary>
     function GetOverstrikeMode: Boolean;
+    /// <summary>idKeyInput::SetOverstrikeMode</summary>
     procedure SetOverstrikeMode(const AState: Boolean);
+    /// <summary>idKeyInput::GetUsercmdAction: the usercmd button of the binding of a key</summary>
     function GetUsercmdAction(const AKey: Integer): Integer;
     /// <summary>idKeyInput::PreliminaryKeyEvent: tracks the state; a key that goes down feeds the cheat code ring</summary>
     procedure PreliminaryKeyEvent(const AKey: Integer; const ADown: Boolean);
+    /// <summary>idKeyInput::ExecKeyBinding: buffers the command of the key if it is not a usercmd one</summary>
     function ExecKeyBinding(const AKey: Integer): Boolean;
     /// <summary>idKeyInput::ClearStates: every key up (through PreliminaryKeyEvent), the usercmd states cleared</summary>
     procedure ClearStates;
     /// <summary>idKeyInput::SetBinding: -1 is ignored; clears the usercmd states, sets the action and the modified flag</summary>
     procedure SetBinding(const AKey: Integer; const ABinding: AnsiString);
+    /// <summary>idKeyInput::GetBinding: empty for -1</summary>
     function GetBinding(const AKey: Integer): AnsiString;
     /// <summary>idKeyInput::UnbindBinding: true if some key had it (compared without regard to case)</summary>
     function UnbindBinding(const ABinding: AnsiString): Boolean;
+    /// <summary>idKeyInput::NumBinds: how many keys have the binding</summary>
     function NumBinds(const ABinding: AnsiString): Integer;
+    /// <summary>idKeyInput::KeyIsBoundTo</summary>
     function KeyIsBoundTo(const AKey: Integer; const ABinding: AnsiString): Boolean;
     /// <summary>idKeyInput::KeysFromBinding: the localized names of the keys, lowercased, joined by the language text</summary>
     function KeysFromBinding(const ABinding: AnsiString): AnsiString;
@@ -93,8 +104,8 @@ type
 implementation
 
 const
-  D3_CVAR_ARCHIVE_FLAG = 64;
   CMD_FL_SYSTEM_FLAG = 2;
+  SNotInitialized = 'idKeyInput is not initialized';
   SBindUsage = 'bind <key> [command] : attach a command to a key' + #10;
   SUnbindUsage = 'unbind <key> : remove commands from a key' + #10;
   SBindUnbindTwoUsage = 'bindunbindtwo <keynum> [command]' + #10;
@@ -131,8 +142,8 @@ end;
 
 procedure TD3KeyInput.CheckKeys;
 begin
-  if FKeys = nil then
-    raise ED3HostException.Create('idKeyInput is not initialized');
+  if not Assigned(FKeys) then
+    raise ED3HostException.Create(SNotInitialized);
 end;
 
 procedure TD3KeyInput.Init;
@@ -275,7 +286,7 @@ begin
   else
     FKeys[AKey].UsercmdAction := 0;
   // like modifying an archived cvar: the file write is triggered at the next opportunity
-  FCVars.SetModifiedFlags(D3_CVAR_ARCHIVE_FLAG);
+  FCVars.SetModifiedFlags(D3_CVAR_ARCHIVE);
 end;
 
 function TD3KeyInput.GetBinding(const AKey: Integer): AnsiString;

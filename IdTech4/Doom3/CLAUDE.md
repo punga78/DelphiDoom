@@ -24,9 +24,10 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 - **Il gioco vive tra `LoadGameDLL` e `UnloadGameDLL`**: muore prima di file system e cvar. `ShutdownGame` chiama
   `Decl.Shutdown` **prima** di `UnloadGameDLL` (come il C++): il manager delle dichiarazioni sopravvive solo perche'
   il gioco lo tiene per conteggio dei riferimenti.
-- **Flag dei cvar**: `D3_CVAR_ARCHIVE` di `D3Host` vale 64, che nel sistema dei cvar (e in `CVarSystem.h`) e'
-  `CVAR_GUI`; l'archivio e' il bit 17. `TD3EngineCVars` traduce alla registrazione; i `SetModifiedFlags(64)` di
-  `D3Host` restano (nessun effetto senza `WriteConfiguration`).
+- **Flag dei cvar**: i `D3_CVAR_*` di `D3Host` sono i bit di `CVarSystem.h` (`D3_CVAR_ARCHIVE` e' il bit 17;
+  prima valeva 64, che e' `CVAR_GUI`) e passano al sistema dei cvar senza traduzione. Gli header finti
+  dell'harness (`Tools\Verifica\255\precompiled*.h`) definiscono ancora `CVAR_ARCHIVE` 64: il finto dei test
+  (`TFakeCVars.HarnessFlags`) ritraduce per confrontare con i golden `golden_host`.
 - **`exec` e il file system**: la console nasce prima di sapere dove sono le cartelle; `TD3EngineFiles` riceve i cvar
   con `Attach` e non trova nulla prima di `Init`.
 - Senza renderer ogni `Error` di `idCommon` e' fatale (come nell'originale): `Shutdown` e poi `Sys_Error`.
@@ -36,9 +37,9 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va
 
-- Mai provato con un `pak000.pk4`. Attesi problemi: `script/doom_main.script` vero dichiara con `scriptEvent`
-  eventi di classi non portate (il compilatore li rifiuta); `_tracemodel` deve essere dichiarato in un `.mtr`
-  (`TD3MaterialCatalog`); le classi non portate danno un avviso e l'entita' non nasce; `reloadLanguage` e
+- Mai provato con un `pak000.pk4`. Le dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono ora nel
+  registro (`TD3EventCatalog`, `TD3SysWorldEvents`), ma gli script veri non sono mai stati compilati. Attesi
+  problemi: `_tracemodel` deve essere dichiarato in un `.mtr` (`TD3MaterialCatalog`); le classi non portate danno un avviso e l'entita' non nasce; `reloadLanguage` e
   `s_restart` sono comandi sconosciuti.
 - Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
 - Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 5, `D3Game.Composition` 6), su un disco e file in
