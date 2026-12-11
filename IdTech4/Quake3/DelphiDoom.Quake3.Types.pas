@@ -32,6 +32,10 @@ const
   /// <summary>TQ3ProgramOptions.Frames when the program runs until "quit"</summary>
   Q3_FRAMES_UNLIMITED = -1;
 
+  /// <summary>The size of the picture of the renderer, which is also the client area of the window</summary>
+  Q3_SCREEN_WIDTH = 640;
+  Q3_SCREEN_HEIGHT = 480;
+
 type
   /// <summary>What the command line asked for</summary>
   TQ3ProgramOptions = record
@@ -43,6 +47,8 @@ type
     NoClient: Boolean;
     /// <summary>-cgame: the client of the process runs cgame.qvm (renderer that records, no sound)</summary>
     Cgame: Boolean;
+    /// <summary>-glwindow: cgame is drawn with OpenGL in a window (never without this option)</summary>
+    GlWindow: Boolean;
     /// <summary>-help: print the usage and stop</summary>
     Help: Boolean;
   end;

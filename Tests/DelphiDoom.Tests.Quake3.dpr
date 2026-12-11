@@ -36,6 +36,10 @@ uses
   DelphiDoom.Tests.Quake3.ConsoleOutput in 'Source\DelphiDoom.Tests.Quake3.ConsoleOutput.pas',
   DelphiDoom.Tests.Quake3.ConsoleLogSink in 'Source\DelphiDoom.Tests.Quake3.ConsoleLogSink.pas',
   DelphiDoom.Tests.Quake3.ClientRenderer in 'Source\DelphiDoom.Tests.Quake3.ClientRenderer.pas',
+  DelphiDoom.Tests.Q3Render.GlApiFake in 'Source\DelphiDoom.Tests.Q3Render.GlApiFake.pas',
+  DelphiDoom.Tests.Q3Render.GlContextFake in 'Source\DelphiDoom.Tests.Q3Render.GlContextFake.pas',
+  DelphiDoom.Tests.Quake3.ScreenFake in 'Source\DelphiDoom.Tests.Quake3.ScreenFake.pas',
+  DelphiDoom.Tests.Quake3.GlWindow in 'Source\DelphiDoom.Tests.Quake3.GlWindow.pas',
   DelphiDoom.Tests.Quake3.Calendar in 'Source\DelphiDoom.Tests.Quake3.Calendar.pas';
 
 var

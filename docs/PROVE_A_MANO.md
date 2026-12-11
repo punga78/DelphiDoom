@@ -368,6 +368,18 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 
 ---
 
+## M. Quake3Server con la finestra (issue #254) — **mai eseguito**
+
+### M1. `-cgame -glwindow`
+- **Rischio**: apre il driver OpenGL; in questa VM il driver grafico ha gia' bloccato Windows. Salvare il lavoro prima.
+- [ ] **Build**: `Tools\build.bat Quake3Server Release`. Dati: OpenArena 0.8.8 (non nel repository).
+- **Comando**: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <cartella di openarena-0.8.8> +map oa_dm1 -cgame -glwindow -frames 300`
+- **Riuscita**: compare la riga `Quake3Server: window of 640x480, OpenGL <versione>, renderer "..."`; l'immagine della finestra **cambia** mentre il giocatore cammina e gira; dopo 300 frame (circa 15 s piu' il caricamento) si chiude con codice di uscita 0 e `GL calls` maggiore di 0 nel riepilogo. Ripetere senza `-frames` e chiudere la finestra: uscita 0.
+- **Atteso, non un difetto**: **senza texture** il colore dipende dal driver (forme e rettangoli del HUD bianchi o neri, che possono coprire parte della vista); "non risponde" durante il caricamento della mappa.
+- **Se fallisce**: `Fatal: This OpenGL has no ARB multitexture` (uscita 3) su un driver generico; `The GL call <X> of the backend is not known` o `does not take these arguments`: annotare `<X>`.
+
+---
+
 ## Conteggio
 
-Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
+Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.

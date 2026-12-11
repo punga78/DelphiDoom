@@ -119,7 +119,7 @@ Quello che la R1 contava soltanto ora e' disegnato sul registratore, **con parit
 
 ## R2, primo passo: il sink di un contesto GL (2026-12-11)
 
-Le chiamate del backend possono andare a un OpenGL vero. **Non c'e' ancora chi fa il contesto**: nessun programma usa queste unit, le compila solo il progetto di test, e non c'e' nulla da vedere.
+Le chiamate del backend possono andare a un OpenGL vero. Chi fa il contesto e' il secondo passo (sotto).
 
 | C | Pascal | Cosa fa |
 |---|---|---|
@@ -133,9 +133,22 @@ Differenze volute dal C: i puntatori del backend sono simbolici, quelli veri si 
 
 **Senza texture**: i numeri di `glBindTexture` non hanno un oggetto con un'immagine (`R_CreateImage` non c'e'): un contesto disegnerebbe le superfici senza texture (il mondo con lightmap, a colore costante 255, bianco). E' il limite atteso del passo.
 
+## R2, secondo passo: il contesto WGL di una finestra (2026-12-11)
+
+| C | Pascal | Cosa fa |
+|---|---|---|
+| `GLimp_Init`, `GLimp_Shutdown` (`win_glimp.c`, solo in finestra) | `TQ3WglContext` (`Context.Wgl`, `IQ3GlContext`) | su una finestra che esiste: formato pixel (colore 32, depth 24, stencil 8, doppio buffer), contesto, corrente, api, `GL_SetDefaultState`; un passo fallito e' `EQ3RenderException` con la ragione e si rilascia solo cio' che e' stato fatto |
+| le chiamate di Windows e WGL | `IQ3WglPlatform` (`Context.Platform.Intf`), `TQ3WglPlatform` (`Context.WglPlatform`) | nei test un finto |
+| `GLimp_EndFrame` | `TQ3PresentingFrames` (`Context.PresentingFrames`) | `SwapBuffers` dopo `EndFrame`, non dopo `AbortFrame` |
+| | `TQ3GlCountingSink` (`Backend.Gl.CountingSink`) | le chiamate al contesto restano contate (solo il nome) |
+
+La factory del contesto e' `TQ3GlContextFactory` (`Context.Factory`), separata da `TQ3RenderFactory` perche' chi non apre finestre non linki `dglOpenGL`. La finestra non e' della libreria (la libreria riceve un `HWND`): la da' `Quake3Server -cgame -glwindow`. `CreateRenderingHostRenderer` ha un ultimo parametro facoltativo `ASink`.
+
+Differenze dal C: solo in finestra (niente schermo intero, gamma, CDS), un solo formato pixel chiesto (il C ripiega su depth 16 e senza stencil), nessun controllo del driver miniport.
+
 ## Cosa non c'e' (R2)
 
-La creazione del contesto WGL e della finestra, `R_CreateImage` e le texture (mipmap, gamma, `glTexImage2D`), ombre con lo stencil, specchi e portali, `R_LightForPoint` (i dati del light grid ci sono: `IQ3RenderWorld.GetLightGrid`), `RE_MarkFragments`, `RE_RegisterFont`; finestra, input, suono e menu (sono dei moduli `Framework\GameHost` e del composition root `Quake3`). Il piano e' in `docs\Q3RENDER_CENSIMENTO.md`.
+`R_CreateImage` e le texture (mipmap, gamma, `glTexImage2D`), ombre con lo stencil, specchi e portali, `R_LightForPoint` (i dati del light grid ci sono: `IQ3RenderWorld.GetLightGrid`), `RE_MarkFragments`, `RE_RegisterFont`; finestra, input, suono e menu (sono dei moduli `Framework\GameHost` e del composition root `Quake3`). Il piano e' in `docs\Q3RENDER_CENSIMENTO.md`.
 
 ## Licenza
 

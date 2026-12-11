@@ -17,7 +17,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer,
-  DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types;
+  DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -27,10 +27,11 @@ type
     ///   The "set" lines of the command line run first (Com_StartupVariable: the latched variables like g_gametype
     ///   and sv_maxclients take the value from the start, fs_basepath and fs_game say where the paks are); then the
     ///   file system, the server and the rest are made, and the other lines wait in the command buffer. Raises
-    ///   EQ3ProgramException when the folder of the game is not there
+    ///   EQ3ProgramException when the folder of the game is not there. With "-glwindow" the screen comes from
+    ///   AScreenOpener (EQ3ProgramException without it) and cgame is drawn in its context
     /// </summary>
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
-      const AWriter: TProc<string>): TQ3DedicatedServer; static;
+      const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil): TQ3DedicatedServer; static;
   strict private
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits); static;
@@ -54,11 +55,15 @@ uses
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
-  DelphiDoom.Decl.Q3Shader.Calc.FloatMask;
+  DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
+  DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
+  DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
+  SNoScreen = 'This program cannot open a window (-glwindow)';
+  SScreenOpened = 'Quake3Server: window of %dx%d, %s';
 
 const
   // the protocol that the server and the client of this process speak (Quake III 1.32)
@@ -84,20 +89,32 @@ var
   LLimits: TQvmLimits;
   LRecorder: IQ3HostRenderer;
   LLog: ILog;
+  LContext: IQ3GlContext;
+  LSink: IQ3GlSink;
 begin
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
-  // the renderer without OpenGL (shaders, images, models and the world are loaded for real; front end and backend
-  // run on every frame, the GL calls are only counted) over the recorder, which keeps giving the handles and
-  // counting the calls of cgame
+  // the renderer of Q3Render (shaders, images, models and the world are loaded for real; front end and backend
+  // run on every frame, the GL calls are counted and, with a screen, made in its context) over the recorder,
+  // which keeps giving the handles and counting the calls of cgame
   AServer.Parts.CgameRenderer := TQ3RecordingRenderer.Create;
   LRecorder := AServer.Parts.CgameRenderer;
   LLog := TLogFactory.CreateLog([TQ3ConsoleLogSink.Create(APrint)], nil);
   AServer.Parts.RenderSystem := TQ3RenderFactory.CreateSystem(LFiles, LLog);
   AServer.Parts.CgameGlCalls := TQ3RenderFactory.CreateGlCallCounter;
+  LContext := nil;
+  LSink := nil;
+  if Assigned(AServer.Parts.Screen) then
+  begin
+    LContext := AServer.Parts.Screen.GetContext;
+    LSink := TQ3GlCountingSink.Create(TQ3GlDispatchSink.Create(LContext.GetApi), AServer.Parts.CgameGlCalls);
+  end;
   AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRenderingHostRenderer(LRecorder,
-    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock));
+    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink);
   AServer.Parts.CgameFrames := AServer.Parts.CgameRendererIntf as IQ3RenderFrames;
+  // SwapBuffers after the backend has drawn the frame
+  if Assigned(LContext) then
+    AServer.Parts.CgameFrames := TQ3PresentingFrames.Create(AServer.Parts.CgameFrames, LContext);
   LSettings := Default(TQ3ClientGameSettings);
   LSettings.State := AServer.Parts.Dummy.State;
   LSettings.CVars := AServer.Parts.ClientConsole.CVars;
@@ -132,7 +149,7 @@ begin
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
-  const AWriter: TProc<string>): TQ3DedicatedServer;
+  const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener): TQ3DedicatedServer;
 var
   LServer: TQ3DedicatedServer;
   LOutput: TQ3ConsoleOutput;
@@ -146,6 +163,8 @@ var
   LBasePath, LGame: string;
   LCount: Integer;
 begin
+  if AOptions.GlWindow and not Assigned(AScreenOpener) then
+    raise EQ3ProgramException.Create(SNoScreen);
   LServer := TQ3DedicatedServer.Create;
   try
     LOutput := TQ3ConsoleOutput.Create(AWriter);
@@ -245,6 +264,12 @@ begin
       end;
       LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
         LClientArguments, LCoder);
+      if AOptions.GlWindow then
+      begin
+        LServer.Parts.Screen := AScreenOpener();
+        LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
+          LServer.Parts.Screen.GetContext.Describe]) + #10));
+      end;
       if AOptions.Cgame then
         AddClientGame(LServer, LOutput, LSettings.Limits);
     end;
@@ -264,6 +289,14 @@ begin
         // SV_FrameMsec
         Result := 1000 div Max(1, LServer.Parts.Console.CVars.VariableIntegerValue('sv_fps'));
       end, AOptions.Frames);
+    // the messages of the window; closing it ends the loop after this frame
+    if Assigned(LServer.Parts.Screen) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        begin
+          if not LServer.Parts.Screen.Pump then
+            LServer.Parts.Loop.Quit;
+        end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)

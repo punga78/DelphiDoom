@@ -1,8 +1,8 @@
 {******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Quake III Arena / OpenArena dedicated server, console only      }
-{  (no window, no renderer, no sound, no socket: the client of the process     }
-{  speaks to the server on a wire in memory)                                   }
+{  DelphiDoom: Quake III Arena / OpenArena dedicated server, console program   }
+{  (no sound, no socket: the client of the process speaks to the server on a   }
+{  wire in memory; a window only with -cgame -glwindow)                        }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -19,16 +19,18 @@ uses
   DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.Clock.Intf,
   DelphiDoom.Quake3.Clock.Adapter,
-  DelphiDoom.Quake3.Application;
+  DelphiDoom.Quake3.Application,
+  DelphiDoom.Quake3.Screen.Intf,
+  DelphiDoom.Quake3.Screen.Gl;
 
 var
   LArguments: TArray<string>;
   LIndex: Integer;
   LTimer: ITimerResolutionLease;
 begin
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   ReportMemoryLeaksOnShutdown := True;
-  {$ENDIF}
+{$ENDIF}
   SetLength(LArguments, ParamCount);
   for LIndex := 1 to ParamCount do
     LArguments[LIndex - 1] := ParamStr(LIndex);
@@ -39,6 +41,11 @@ begin
       procedure(AText: string)
       begin
         Write(AText);
+      end,
+      // the only place that can open a window, and only "-glwindow" asks for it
+      function: IQ3Screen
+      begin
+        Result := TQ3GlScreen.Create('DelphiDoom - Quake III', Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT);
       end);
   except
     on E: Exception do
