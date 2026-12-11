@@ -46,7 +46,7 @@ type
   ///   Each cell of 4 x 4 tiles has the list of the units in it as a chain of slots (head per cell, next per
   ///   slot, -1 ends); the last unit put in is the first of the chain
   /// </summary>
-  // stile-ok: S05 TWarGridUnit e' il record di appoggio usato solo da questa classe
+  // stile-ok: S05 TWarGridUnit e' il record di ingresso di Build, parte del contratto di questa classe
   TWarMapGrid = class
   strict private
     FHead: array[0..WAR_MAP_GRID_CELLS - 1] of Integer;
