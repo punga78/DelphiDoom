@@ -416,13 +416,40 @@ begin
   end;
   case AOp of
     OP_ADD_F: SetFloat(FA + FB);
-    OP_ADD_V: begin LoadA; LoadB; LVecC := LVecA + LVecB; SetVector; end;
+    OP_ADD_V:
+      begin
+        LoadA;
+        LoadB;
+        LVecC := LVecA + LVecB;
+        SetVector;
+      end;
     OP_SUB_F: SetFloat(FA - FB);
-    OP_SUB_V: begin LoadA; LoadB; LVecC := LVecA - LVecB; SetVector; end;
+    OP_SUB_V:
+      begin
+        LoadA;
+        LoadB;
+        LVecC := LVecA - LVecB;
+        SetVector;
+      end;
     OP_MUL_F: SetFloat(FA * FB);
-    OP_MUL_V: begin LoadA; LoadB; SetFloat(LVecA * LVecB); end;
-    OP_MUL_FV: begin LoadB; LVecC := LVecB * FA; SetVector; end;
-    OP_MUL_VF: begin LoadA; LVecC := LVecA * FB; SetVector; end;
+    OP_MUL_V:
+      begin
+        LoadA;
+        LoadB;
+        SetFloat(LVecA * LVecB);
+      end;
+    OP_MUL_FV:
+      begin
+        LoadB;
+        LVecC := LVecB * FA;
+        SetVector;
+      end;
+    OP_MUL_VF:
+      begin
+        LoadA;
+        LVecC := LVecA * FB;
+        SetVector;
+      end;
     OP_DIV_F: SetFloat(Divide(FA, FB));
     OP_MOD_F: SetFloat(Modulo(FA, FB));
     OP_BITAND: SetFloat(IA and IB);
@@ -439,12 +466,26 @@ begin
         LType := TypeOf(evBoolean);
       end;
     OP_NOT_F: SetBool(not TDoomScriptConvert.FloatNonZero(FA));
-    OP_NOT_V: begin LoadA; SetBool((LVecA.X = 0) and (LVecA.Y = 0) and (LVecA.Z = 0)); end;
+    OP_NOT_V:
+      begin
+        LoadA;
+        SetBool((LVecA.X = 0) and (LVecA.Y = 0) and (LVecA.Z = 0));
+      end;
     OP_NEG_F: SetFloat(-FA);
-    OP_NEG_V: begin LoadA; LVecC := -LVecA; SetVector; end;
+    OP_NEG_V:
+      begin
+        LoadA;
+        LVecC := -LVecA;
+        SetVector;
+      end;
     OP_INT_F: SetFloat(IA);
     OP_EQ_F: SetBool(TDoomScriptConvert.FloatEq(FA, FB));
-    OP_EQ_V: begin LoadA; LoadB; SetBool((LVecA.X = LVecB.X) and (LVecA.Y = LVecB.Y) and (LVecA.Z = LVecB.Z)); end;
+    OP_EQ_V:
+      begin
+        LoadA;
+        LoadB;
+        SetBool((LVecA.X = LVecB.X) and (LVecA.Y = LVecB.Y) and (LVecA.Z = LVecB.Z));
+      end;
     OP_EQ_E: SetBool(IntAt(AVarA) = IntAt(AVarB));
     OP_NE_F: SetBool(not TDoomScriptConvert.FloatEq(FA, FB));
     OP_NE_V:
