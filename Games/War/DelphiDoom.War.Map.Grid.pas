@@ -11,10 +11,12 @@
 {******************************************************************************}
 unit DelphiDoom.War.Map.Grid;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Level.Types;
+  System.SysUtils, System.Classes, DelphiDoom.War.Level.Types;
 
 const
   /// <summary>MAP_GRID_TILE_SIZE: tiles of the map in a cell of the grid, per side</summary>
@@ -44,11 +46,13 @@ type
   ///   Each cell of 4 x 4 tiles has the list of the units in it as a chain of slots (head per cell, next per
   ///   slot, -1 ends); the last unit put in is the first of the chain
   /// </summary>
+  // stile-ok: S05 TWarGridUnit e' il record di appoggio usato solo da questa classe
   TWarMapGrid = class
   strict private
     FHead: array[0..WAR_MAP_GRID_CELLS - 1] of Integer;
     FNext: array[0..WAR_MAX_ENTITIES_COUNT - 1] of Integer;
   public
+    /// <summary>An empty grid</summary>
     constructor Create;
     /// <summary>wgrid_clear: every cell and slot empty</summary>
     procedure Clear;
@@ -69,12 +73,21 @@ type
     function Next(ASlot: Integer): Integer;
     /// <summary>The slots of a cell, from the first of the chain</summary>
     function UnitsInCell(ACell: Integer): TArray<Integer>;
+    /// <summary>The chains of the cells, as the last Build left them</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Takes back what SaveTo wrote. EWarException for a slot outside the table, EReadError if the data end too soon
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
   end;
 
 implementation
 
 uses
   DelphiDoom.War.Types;
+
+resourcestring
+  SWarMapGridBadData = 'The saved grid of the units is damaged';
 
 { TWarMapGrid }
 
@@ -170,6 +183,31 @@ begin
     Result[High(Result)] := LSlot;
     LSlot := FNext[LSlot];
   end;
+end;
+
+procedure TWarMapGrid.SaveTo(const AStream: TStream);
+begin
+  AStream.WriteBuffer(FHead, SizeOf(FHead));
+  AStream.WriteBuffer(FNext, SizeOf(FNext));
+end;
+
+procedure TWarMapGrid.LoadFrom(const AStream: TStream);
+
+  procedure Check(ASlot: Integer);
+  begin
+    if (ASlot < -1) or (ASlot >= WAR_MAX_ENTITIES_COUNT) then
+      raise EWarException.Create(SWarMapGridBadData);
+  end;
+
+var
+  LIndex: Integer;
+begin
+  AStream.ReadBuffer(FHead, SizeOf(FHead));
+  AStream.ReadBuffer(FNext, SizeOf(FNext));
+  for LIndex := 0 to High(FHead) do
+    Check(FHead[LIndex]);
+  for LIndex := 0 to High(FNext) do
+    Check(FNext[LIndex]);
 end;
 
 end.

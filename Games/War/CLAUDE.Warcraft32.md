@@ -44,8 +44,8 @@ gira tutto (l'interfaccia immediata elabora i bottoni li'), si saltano solo le s
 (`Draw` fuori dalla sorgente) restano. Vale perche' **nessuno legge il canvas per decidere** e ogni fotogramma comincia con
 `Clear`: chi aggiunge una lettura dei pixel nel gioco o un disegno che resta da un fotogramma all'altro sul canvas deve togliere
 questo. La minimappa e le immagini dei filmati sono buffer propri e non sono toccati. Guadagno **non misurato** (prima: circa 2 ms
-a fotogramma). Salvare lo stato: il programma non lo fa. C'e' solo il primo pezzo (il modello senza mappa,
-`TWarModelSnapshot`, non usato dal programma); piano e confini in `Games\War\CLAUDE.md` (issue #253).
+a fotogramma). Salvare lo stato: il programma non lo fa. Ci sono solo i primi pezzi (modello, griglie e flow
+field in `TWarModelSnapshot`, non usato dal programma; la nebbia, quindi una mappa vera, e' ancora rifiutata); piano e confini in `Games\War\CLAUDE.md` (issue #253).
 
 ## Cose da sapere
 

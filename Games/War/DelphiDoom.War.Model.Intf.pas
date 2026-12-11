@@ -10,10 +10,12 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.Intf;
 
+{$I DelphiDoom.War.inc}
+
 interface
 
 uses
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Stats.Types;
+  System.Classes, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Stats.Types;
 
 type
   /// <summary>The statistics of the game (the tables of war_units.c)</summary>
@@ -37,8 +39,10 @@ type
   ///   updateFoW and determineFoWTypes: what the player sees, once at the end of every tic (TWarFogRevealer). Without one
   ///   the fog of the map is not touched by the model
   /// </summary>
+  // stile-ok: S05 unit *.Intf: i contratti piccoli del modello stanno insieme
   IWarFogUpdater = interface
     ['{B2E6D704-8A3F-4C19-9D5E-61F8C0A7E3B2}']
+    /// <summary>What the player sees at the end of the tic</summary>
     procedure Update;
   end;
 
@@ -96,7 +100,9 @@ type
   /// <summary>The tiles that the units stand on (the wpath_setStaticEntity and wpath_setFreeTiles of the original)</summary>
   IWarOccupancy = interface
     ['{4A9F1C86-D2E7-43B5-9061-8E7A3B5C2D14}']
+    /// <summary>The entity AId stands on the tiles of the rectangle</summary>
     procedure SetStaticEntity(AStartX, AStartY, AWidth, AHeight: Integer; AId: Word);
+    /// <summary>Nothing stands on the tiles of the rectangle any more</summary>
     procedure SetFreeTiles(AStartX, AStartY, AWidth, AHeight: Integer);
   end;
 
@@ -123,6 +129,18 @@ type
     ///   orders, so that they walk around what is there now
     /// </summary>
     procedure PlanMove(const ATargetPosition: TWarVec2);
+  end;
+
+  /// <summary>
+  ///   What a steering keeps from one tic to the other (the flow fields), for the snapshot of the model. A steering
+  ///   without it can not be snapshot
+  /// </summary>
+  IWarSteeringState = interface
+    ['{4D9A2C71-6E53-4B8A-9F14-A7C0E3B5D826}']
+    /// <summary>Writes the state, to be asked between two tics</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>Takes back what SaveTo wrote. EWarException for damaged data, EReadError if they end too soon</summary>
+    procedure LoadFrom(const AStream: TStream);
   end;
 
 implementation

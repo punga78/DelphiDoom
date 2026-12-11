@@ -17,17 +17,16 @@ uses
 
 type
   /// <summary>
-  ///   Takes the state of a world of the model as bytes and puts it back into a world made the same way (first step
-  ///   of the snapshot of a saved game, issue #253). In it: the entities and their animations, the states, the
-  ///   players, the clock and the settings of the context, the selection and its groups, the occupation of the tiles
-  ///   and the generator of random numbers
+  ///   Takes the state of a world of the model as bytes and puts it back into a world made the same way (steps of the
+  ///   snapshot of a saved game, issue #253). In it: the entities and their animations, the states, the players, the
+  ///   clock and the settings of the context, the selection and its groups, the occupation of the tiles, the grid of
+  ///   the near units as the last tic left it, the flow fields and the generator of random numbers
   /// </summary>
   /// <remarks>
-  ///   Not in it, and a world that uses them is refused (EWarException) instead of losing them: flow fields and
-  ///   avoidance, fog, gatherers (forests and wood), computer players, roads, walls and ruins. So it does not hold
-  ///   the world of a game map yet, and nothing of the scenes. The grid of the near units is built again from the
-  ///   positions of the restore, not from those of the last tic. The bytes are records as they are in memory: they
-  ///   live as long as the program and are not the format of the saved games, which does not change
+  ///   Not in it, and a world that uses them is refused (EWarException) instead of losing them: fog, gatherers (forests
+  ///   and wood), computer players, roads, walls and ruins, and a steering without IWarSteeringState. So it does not
+  ///   hold the world of a game map yet (it has a fog), and nothing of the scenes. The bytes are records as they are
+  ///   in memory: they live as long as the program and are not the format of the saved games, which does not change
   /// </remarks>
   TWarModelSnapshot = class
   strict private
@@ -35,6 +34,12 @@ type
     FGrid: TWarPathGrid;
     FRandom: IWarRandomState;
     procedure CheckBoundary;
+    procedure SaveParts(const AStream: TStream);
+    procedure CheckParts(const AStream: TStream);
+    procedure SaveSteering(const AStream: TStream);
+    procedure LoadSteering(const AStream: TStream);
+    procedure SaveUnitGrid(const AStream: TStream);
+    procedure LoadUnitGrid(const AStream: TStream);
     procedure SaveContext(const AStream: TStream);
     procedure LoadContext(const AStream: TStream);
     procedure SaveSelection(const AStream: TStream);
@@ -59,15 +64,17 @@ type
 implementation
 
 uses
-  DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Model.Types;
+  DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.Grid,
+  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.Intf;
 
 const
-  // 'WMS1'
-  SNAPSHOT_SIGNATURE: Cardinal = $31534D57;
+  // 'WMS2'
+  SNAPSHOT_SIGNATURE: Cardinal = $32534D57;
 
 resourcestring
   SWarSnapshotBadData = 'The data are not a saved state of the model';
   SWarSnapshotOutside = 'The snapshot of the model does not hold %s yet';
+  SWarSnapshotOtherWorld = 'The saved state is of a world with other parts (flow fields, grid of the units)';
 
 { TWarModelSnapshot }
 
@@ -98,7 +105,8 @@ var
   LContext: TWarModelContext;
 begin
   LContext := FWorld.Context;
-  Refuse(Assigned(LContext.Steering), 'the flow fields');
+  Refuse(Assigned(LContext.Steering) and not Supports(LContext.Steering, IWarSteeringState),
+    'this steering of the units');
   Refuse(Assigned(LContext.FogUpdater) or Assigned(LContext.Fog), 'the fog');
   Refuse(Assigned(LContext.Gather), 'the map of the gatherers');
   Refuse(Assigned(FWorld.ComputerPlayers), 'the computer players');
@@ -117,6 +125,7 @@ begin
   try
     LSignature := SNAPSHOT_SIGNATURE;
     LStream.WriteBuffer(LSignature, SizeOf(LSignature));
+    SaveParts(LStream);
     LState := FRandom.GetState;
     LStream.WriteBuffer(LState, SizeOf(LState));
     SaveContext(LStream);
@@ -124,6 +133,8 @@ begin
     FWorld.Context.Storage.SaveTo(LStream);
     SaveSelection(LStream);
     SaveGrid(LStream);
+    SaveUnitGrid(LStream);
+    SaveSteering(LStream);
     Result := Copy(LStream.Bytes, 0, Integer(LStream.Size));
   finally
     LStream.Free;
@@ -143,12 +154,16 @@ begin
       LStream.ReadBuffer(LSignature, SizeOf(LSignature));
       if LSignature <> SNAPSHOT_SIGNATURE then
         raise EWarException.Create(SWarSnapshotBadData);
+      // before anything is written into the world
+      CheckParts(LStream);
       LStream.ReadBuffer(LState, SizeOf(LState));
       LoadContext(LStream);
       FWorld.Context.Pool.LoadFrom(LStream);
       FWorld.Context.Storage.LoadFrom(LStream);
       LoadSelection(LStream);
       LoadGrid(LStream);
+      LoadUnitGrid(LStream);
+      LoadSteering(LStream);
     except
       on EStreamError do
         raise EWarException.Create(SWarSnapshotBadData);
@@ -159,8 +174,55 @@ begin
     LStream.Free;
   end;
   FRandom.SetState(LState);
-  if Assigned(FWorld.Context.Combat) then
-    FWorld.Context.Combat.BuildNearUnits;
+end;
+
+// which of the optional parts follow
+procedure TWarModelSnapshot.SaveParts(const AStream: TStream);
+var
+  LParts: array[0..1] of Boolean;
+begin
+  LParts[0] := Assigned(FWorld.Context.Steering);
+  LParts[1] := Assigned(FWorld.Context.UnitGrid);
+  AStream.WriteBuffer(LParts, SizeOf(LParts));
+end;
+
+procedure TWarModelSnapshot.CheckParts(const AStream: TStream);
+var
+  LParts: array[0..1] of Boolean;
+begin
+  AStream.ReadBuffer(LParts, SizeOf(LParts));
+  if (LParts[0] <> Assigned(FWorld.Context.Steering)) or (LParts[1] <> Assigned(FWorld.Context.UnitGrid)) then
+    raise EWarException.Create(SWarSnapshotOtherWorld);
+end;
+
+procedure TWarModelSnapshot.SaveSteering(const AStream: TStream);
+var
+  LSteering: IWarSteeringState;
+begin
+  if Supports(FWorld.Context.Steering, IWarSteeringState, LSteering) then
+    LSteering.SaveTo(AStream);
+end;
+
+procedure TWarModelSnapshot.LoadSteering(const AStream: TStream);
+var
+  LSteering: IWarSteeringState;
+begin
+  if Supports(FWorld.Context.Steering, IWarSteeringState, LSteering) then
+    LSteering.LoadFrom(AStream);
+end;
+
+// the avoidance reads, during the states, the grid of the tic before: building it again from the positions of now
+// would not give the same one (who started to die or was summoned after it was built)
+procedure TWarModelSnapshot.SaveUnitGrid(const AStream: TStream);
+begin
+  if Assigned(FWorld.Context.UnitGrid) then
+    FWorld.Context.UnitGrid.SaveTo(AStream);
+end;
+
+procedure TWarModelSnapshot.LoadUnitGrid(const AStream: TStream);
+begin
+  if Assigned(FWorld.Context.UnitGrid) then
+    FWorld.Context.UnitGrid.LoadFrom(AStream);
 end;
 
 procedure TWarModelSnapshot.SaveContext(const AStream: TStream);
