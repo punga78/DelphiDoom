@@ -426,10 +426,26 @@ begin
   FMrShadow := S.MapEffects[S.MapSpot];
   FMrColormap := nil;
   case FMrShadow of
-    1: begin FMrColormap := @S.ColorMaps[S.WallGlow * 256]; FMrShadow := -1; end;
-    2: begin FMrColormap := @S.ColorMaps[S.WallFlicker1 * 256]; FMrShadow := -1; end;
-    3: begin FMrColormap := @S.ColorMaps[S.WallFlicker2 * 256]; FMrShadow := -1; end;
-    4: begin FMrColormap := @S.ColorMaps[S.WallFlicker3 * 256]; FMrShadow := -1; end;
+    1:
+      begin
+        FMrColormap := @S.ColorMaps[S.WallGlow * 256];
+        FMrShadow := -1;
+      end;
+    2:
+      begin
+        FMrColormap := @S.ColorMaps[S.WallFlicker1 * 256];
+        FMrShadow := -1;
+      end;
+    3:
+      begin
+        FMrColormap := @S.ColorMaps[S.WallFlicker2 * 256];
+        FMrShadow := -1;
+      end;
+    4:
+      begin
+        FMrColormap := @S.ColorMaps[S.WallFlicker3 * 256];
+        FMrShadow := -1;
+      end;
     5..8:
       if S.WallCycle = FMrShadow - 5 then
       begin
