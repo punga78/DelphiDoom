@@ -288,43 +288,91 @@ begin
   end;
 
   if (FInput.Column = 0) and (FInput.Peek = YAML_KEY_DIRECTIVE) then
-    begin ScanDirective; Exit; end;
+  begin
+    ScanDirective;
+    Exit;
+  end;
   if (FInput.Column = 0) and TYamlExp.DocStart.Matches(FInput) then
-    begin ScanDocStart; Exit; end;
+  begin
+    ScanDocStart;
+    Exit;
+  end;
   if (FInput.Column = 0) and TYamlExp.DocEnd.Matches(FInput) then
-    begin ScanDocEnd; Exit; end;
+  begin
+    ScanDocEnd;
+    Exit;
+  end;
   if (FInput.Peek = YAML_KEY_FLOW_SEQ_START) or (FInput.Peek = YAML_KEY_FLOW_MAP_START) then
-    begin ScanFlowStart; Exit; end;
+  begin
+    ScanFlowStart;
+    Exit;
+  end;
   if (FInput.Peek = YAML_KEY_FLOW_SEQ_END) or (FInput.Peek = YAML_KEY_FLOW_MAP_END) then
-    begin ScanFlowEnd; Exit; end;
+  begin
+    ScanFlowEnd;
+    Exit;
+  end;
   if FInput.Peek = YAML_KEY_FLOW_ENTRY then
-    begin ScanFlowEntry; Exit; end;
+  begin
+    ScanFlowEntry;
+    Exit;
+  end;
   if TYamlExp.BlockEntry.Matches(FInput) then
-    begin ScanBlockEntry; Exit; end;
+  begin
+    ScanBlockEntry;
+    Exit;
+  end;
   if InBlockContext then
   begin
     if TYamlExp.Key.Matches(FInput) then
-      begin ScanKey; Exit; end;
+    begin
+      ScanKey;
+      Exit;
+    end;
   end
   else if TYamlExp.KeyInFlow.Matches(FInput) then
-    begin ScanKey; Exit; end;
+  begin
+    ScanKey;
+    Exit;
+  end;
   if GetValueRegex.Matches(FInput) then
-    begin ScanValue; Exit; end;
+  begin
+    ScanValue;
+    Exit;
+  end;
   if (FInput.Peek = YAML_KEY_ALIAS) or (FInput.Peek = YAML_KEY_ANCHOR) then
-    begin ScanAnchorOrAlias; Exit; end;
+  begin
+    ScanAnchorOrAlias;
+    Exit;
+  end;
   if FInput.Peek = YAML_KEY_TAG then
-    begin ScanTag; Exit; end;
+  begin
+    ScanTag;
+    Exit;
+  end;
   if InBlockContext and ((FInput.Peek = YAML_KEY_LITERAL_SCALAR) or (FInput.Peek = YAML_KEY_FOLDED_SCALAR)) then
-    begin ScanBlockScalar; Exit; end;
+  begin
+    ScanBlockScalar;
+    Exit;
+  end;
   if (FInput.Peek = Ord('''')) or (FInput.Peek = Ord('"')) then
-    begin ScanQuotedScalar; Exit; end;
+  begin
+    ScanQuotedScalar;
+    Exit;
+  end;
   if InBlockContext then
   begin
     if TYamlExp.PlainScalar.Matches(FInput) then
-      begin ScanPlainScalar; Exit; end;
+    begin
+      ScanPlainScalar;
+      Exit;
+    end;
   end
   else if TYamlExp.PlainScalarInFlow.Matches(FInput) then
-    begin ScanPlainScalar; Exit; end;
+  begin
+    ScanPlainScalar;
+    Exit;
+  end;
 
   // don't know what it is!
   raise EYamlParserException.Create(FInput.Mark, SYamlUnknownToken);

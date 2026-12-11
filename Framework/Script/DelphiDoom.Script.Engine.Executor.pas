@@ -80,12 +80,12 @@ begin
   if not Assigned(ADeclaration) or not Assigned(AAddress) then
     Exit(SCRIPT_ERROR_ARGUMENT);
 
-  {$IFNDEF SCRIPT_SHARED_MEMORY}
+{$IFNDEF SCRIPT_SHARED_MEMORY}
   // Inside the DLL the memory manager is the DLL's own: a function that
   // allocates or frees strings of the caller's heap would corrupt it
   if IsLibrary and TScriptNative.NeedsSharedMemory(AnsiString(ADeclaration)) then
     Exit(SCRIPT_ERROR_ARGUMENT);
-  {$ENDIF}
+{$ENDIF}
 
   try
     Result := FNative.AddHostFunction(AnsiString(ADeclaration), AAddress,

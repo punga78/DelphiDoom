@@ -86,10 +86,10 @@ begin
       ASaveStream.Write(TbtU32(ASource^), SizeOf(TbtU32)); //Longword
     btS32:
       ASaveStream.Write(TbtS32(ASource^), SizeOf(TbtS32)); //Integer
-    {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
     btS64:
       ASaveStream.Write(TbtS64(ASource^), SizeOf(TbtS64)); //Int64
-    {$ENDIF}
+{$ENDIF}
     btChar:
       ASaveStream.Write(TbtChar(ASource^), SizeOf(TbtChar)); //Char
     btWideChar:
@@ -207,10 +207,10 @@ begin
       ALoadStream.Read(TbtU32(ASource^), SizeOf(TbtU32)); //Longword
     btS32:
       ALoadStream.Read(TbtS32(ASource^), SizeOf(TbtS32)); //Integer
-    {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
     btS64:
       ALoadStream.Read(TbtS64(ASource^), SizeOf(TbtS64)); //Int64
-    {$ENDIF}
+{$ENDIF}
     btChar:
       ALoadStream.Read(TbtChar(ASource^), SizeOf(TbtChar)); //Char
     btWideChar:

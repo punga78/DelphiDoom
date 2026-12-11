@@ -52,11 +52,13 @@ implementation
 
 uses
   ps_dll,
-  {$IFDEF UNIX}
+{$IFDEF UNIX}
   Unix, baseunix, dynlibs, termio, sockets;
-  {$ELSE}
-  {$IFDEF KYLIX}SysUtils;{$ELSE}Windows;{$ENDIF}
-  {$ENDIF}
+{$ELSE}
+{$IFDEF KYLIX}SysUtils;
+{$ELSE}Windows;
+{$ENDIF}
+{$ENDIF}
 
 {
 p^.Ext1 contains the pointer to the Proc function
@@ -143,9 +145,9 @@ var
   dllhandle: THandle;
   loadwithalteredsearchpath: Boolean;
   pakdll: boolean;
-  {$IFNDEF UNIX}
+{$IFNDEF UNIX}
   FileName: String;
-  {$ENDIF}
+{$ENDIF}
 begin
   s := p.Decl;
   Delete(s, 1, 4);
@@ -169,24 +171,24 @@ begin
         Exit;
       end;
 
-      {$IFDEF UNIX}
+{$IFDEF UNIX}
       {$DEFINE UNIX_OR_KYLIX}
-      {$ENDIF}
-      {$IFDEF KYLIX}
+{$ENDIF}
+{$IFDEF KYLIX}
       {$DEFINE UNIX_OR_KYLIX}
-      {$ENDIF}
+{$ENDIF}
 
-      {$IFDEF UNIX_OR_KYLIX}
+{$IFDEF UNIX_OR_KYLIX}
       dllhandle := LoadLibrary(PChar(s2));
-      {$ELSE}
-      {$IFDEF UNICODE}
+{$ELSE}
+{$IFDEF UNICODE}
       if Copy(s2, 1, 6) = '<utf8>' then
         FileName := UTF8ToUnicodeString(Copy(s2, 7, Maxint))
       else
         FileName := string(s2);
-      {$ELSE}
+{$ELSE}
       FileName := s2;
-      {$ENDIF}
+{$ENDIF}
       dllhandle := PS_PAKLoadDll(FileName);
       if dllhandle = 0 then
       begin
@@ -198,7 +200,7 @@ begin
       end
       else
         pakdll := true;
-      {$ENDIF}
+{$ENDIF}
       if dllhandle = 0 then
       begin
         p.Ext2 := Pointer(1);
@@ -285,9 +287,9 @@ begin
     n := nil;
   try
     TMYExec(Caller).InnerfuseCall(nil, p.Ext1, cc, MyList, n);
-    {$IFNDEF UNIX}
+{$IFNDEF UNIX}
     DLLSetLastError(Caller, GetLastError);
-    {$ENDIF}
+{$ENDIF}
   finally
     DisposePPSvariantIFC(n);
     DisposePPSVariantIFCList(MyList);
