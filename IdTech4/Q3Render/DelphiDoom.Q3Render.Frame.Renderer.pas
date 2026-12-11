@@ -12,13 +12,14 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Frame.Renderer;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
 uses
   System.SysUtils, DelphiDoom.OpenGl.Recorder.Intf, DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Render.Scene.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Frame.Commands,
-  DelphiDoom.Q3Render.Backend.Executor;
+  DelphiDoom.Q3Render.Backend.Executor, DelphiDoom.Q3Render.Types;
 
 type
   /// <summary>
@@ -35,7 +36,9 @@ type
     FCommands: TQ3CommandList;
     FBackend: TQ3Backend;
     FFrameCount: Integer;
+    FEndedFrameCount: Integer;
   public
+    /// <summary>The recorder and the tables are not owned by the class; mappers turn module handles</summary>
     constructor Create(const ARecorder: IGlCallRecorder; const AShaders: IQ3ShaderTable;
       const AModels: IQ3ModelRegistry; const AShaderMapper, AModelMapper: TQ3HandleMapper;
       const ASettings: TQ3RenderSettings; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>);
@@ -44,20 +47,33 @@ type
     procedure LoadWorld(const AWorld: IQ3RenderWorld);
     /// <summary>RE_BeginFrame: opens the frame of the recorder and queues the draw buffer command</summary>
     procedure BeginFrame;
+    /// <summary>RE_ClearScene</summary>
     procedure ClearScene;
+    /// <summary>RE_AddRefEntityToScene</summary>
     procedure AddRefEntity(const AEntity: TQ3RefEntity);
+    /// <summary>RE_AddPolyToScene</summary>
     procedure AddPolys(AHostShader, ANumVerts: Integer; const AVerts: TArray<TQ3PolyVert>; ANumPolys: Integer);
+    /// <summary>RE_AddLightToScene and RE_AddAdditiveLightToScene</summary>
     procedure AddLight(const AOrigin: TQ3Vec3; AIntensity, ARed, AGreen, ABlue: Single; AAdditive: Boolean);
+    /// <summary>RE_RenderScene</summary>
     procedure RenderScene(const ARefDef: TQ3RefDef);
     /// <summary>RE_SetColor: four floats, or none for white</summary>
     procedure SetColor(const AColor: TArray<Single>);
+    /// <summary>RE_StretchPic: a 2D picture with a shader of the module</summary>
     procedure StretchPic(AX, AY, AWidth, AHeight, AS1, AT1, AS2, AT2: Single; AHostShader: Integer);
     /// <summary>
     ///   RE_EndFrame: the swap command, the backend runs the commands, the frame of the recorder closes with the label
     /// </summary>
     procedure EndFrame(const ALabel: string);
+    /// <summary>Drops the open frame: its commands and drawSurfs are forgotten, nothing is drawn</summary>
+    procedure AbortFrame;
+    /// <summary>The numbers of the frames that were ended</summary>
+    function Totals: TQ3RenderTotals;
+    /// <summary>The front end, with its numbers</summary>
     property Front: TQ3FrontEnd read FFront;
+    /// <summary>The backend, with its numbers</summary>
     property Backend: TQ3Backend read FBackend;
+    /// <summary>The frames that were begun</summary>
     property FrameCount: Integer read FFrameCount;
   end;
 
@@ -156,6 +172,24 @@ begin
   FCommands.Clear;
   FFront.EndFrame;
   FRecorder.EndFrame(ALabel);
+  Inc(FEndedFrameCount);
+end;
+
+procedure TQ3Renderer.AbortFrame;
+begin
+  if not FRecorder.InFrame then
+    Exit;
+  FCommands.Clear;
+  FFront.EndFrame;
+  FRecorder.DiscardFrame;
+end;
+
+function TQ3Renderer.Totals: TQ3RenderTotals;
+begin
+  Result := Default(TQ3RenderTotals);
+  Result.Frames := FEndedFrameCount;
+  Result.DrawSurfs := FBackend.Stats.Surfaces;
+  Result.Batches := FBackend.Stats.Batches;
 end;
 
 end.

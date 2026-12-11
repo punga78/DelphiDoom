@@ -35,6 +35,8 @@ type
     procedure UnMondoDanneggiatoDovrebbeDareUnAvvisoSullaConsole;
     [Test]
     procedure SenzaCgameNonDovrebbeEsserciUnRenderer;
+    [Test]
+    procedure UnFrameDovrebbeContareIBatchELeChiamateGl;
   end;
 
 implementation
@@ -42,7 +44,7 @@ implementation
 uses
   System.IOUtils, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock, DelphiDoom.Quake3.Clock.Adapter,
   DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.Factory,
-  DelphiDoom.Q3Render.Host.Adapter;
+  DelphiDoom.Q3Render.Host.Adapter, DelphiDoom.Q3Render.Types;
 
 const
   // an uncompressed true colour TGA of one pixel: 18 bytes of header and BGR
@@ -121,6 +123,28 @@ begin
   FServer := CreateServer(FFolder, '', FOutput);
   Assert.IsFalse(Assigned(FServer.Parts.CgameRendererIntf));
   Assert.IsFalse(Assigned(FServer.Parts.RenderSystem));
+end;
+
+procedure TTestQ3ClientRenderer.UnFrameDovrebbeContareIBatchELeChiamateGl;
+var
+  LData: TBytes;
+  LTotals: TQ3RenderTotals;
+  LShader: Integer;
+begin
+  SetLength(LData, Length(ONE_PIXEL_TGA));
+  Move(ONE_PIXEL_TGA[0], LData[0], Length(ONE_PIXEL_TGA));
+  AddFile('gfx\test.tga', LData);
+  FServer := CreateServer(FFolder, '-cgame', FOutput);
+  LShader := FServer.Parts.CgameRendererIntf.RegisterShader('gfx/test');
+  FServer.Parts.CgameFrames.BeginFrame;
+  FServer.Parts.CgameRendererIntf.DrawStretchPic(0, 0, 16, 16, 0, 0, 1, 1, LShader);
+  FServer.Parts.CgameFrames.EndFrame('1');
+  LTotals := FServer.Parts.CgameFrames.Totals;
+  Assert.AreEqual<Integer>(1, LTotals.Frames);
+  Assert.AreEqual<Integer>(1, LTotals.Batches);
+  Assert.AreEqual<Integer>(0, LTotals.DrawSurfs, 'nessuna scena');
+  Assert.IsTrue(FServer.Parts.CgameGlCalls.CallCount > 0);
+  Assert.AreEqual<Int64>(0, FServer.Parts.CgameGlCalls.Stream.Size, 'nessun testo tenuto');
 end;
 
 initialization
