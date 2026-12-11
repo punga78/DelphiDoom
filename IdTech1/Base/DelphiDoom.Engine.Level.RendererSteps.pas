@@ -118,7 +118,7 @@ begin
   Trace('R_CalcSectors');
   TRendererSegs2.R_CalcSectors; // JVAL 20200105 - Check the map boundaries
   Trace('R_PrecalcSegs');
-  // https://www.doomworld.com/forum/topic/70288-dynamic-wiggletall-sector-fix-for-fixed-point-software-renderer/
+  // https://www.doomworld.com/forum/topic/70288-dynamic-wiggletall-sector-fix-for-fixed-point-software-renderer/?do=findComment&comment=1340433
   TRendererSegs2.R_PrecalcSegs;
 end;
 
