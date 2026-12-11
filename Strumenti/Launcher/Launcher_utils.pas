@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Launcher_utils                                                  }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit Launcher_utils;
 
 interface
@@ -162,7 +169,8 @@ begin
                   ResourceType,
                   0,
                   NetResource,
-                  EnumHandle) = NO_ERROR then begin
+                  EnumHandle) = NO_ERROR then
+  begin
     try
       BufSize := $4000;  // 16 kByte
       GetMem(List, BufSize);

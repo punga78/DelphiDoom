@@ -1,3 +1,10 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: frm_ReplaceText                                                 }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
 unit frm_ReplaceText;
 
 interface
@@ -88,9 +95,11 @@ var
   LHistory: TIdeSearchHistory;
 begin
   inherited;
-  if ModalResult = mrOK then begin
+  if ModalResult = mrOK then
+  begin
     s := cbReplaceText.Text;
-    if s <> '' then begin
+    if s <> '' then
+    begin
       LHistory := TIdeSearchHistory.Create;
       try
         LHistory.LoadFromText(cbReplaceText.Items.Text);
