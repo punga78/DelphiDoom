@@ -34,10 +34,10 @@ type
     [Test]
     [TestCase('mappa', 'map game/mars_city2,1,maps/game/mars_city2')]
     [TestCase('devmap con estensione', 'DevMap b.map,1,maps/b')]
-    [TestCase('mappa senza nome', 'map,0,')]
-    [TestCase('morto', 'died,2,')]
-    [TestCase('scollega', 'disconnect,2,')]
-    [TestCase('sconosciuto', 'endofDemo,0,')]
+    [TestCase('mappa senza nome', 'map,0,-')]
+    [TestCase('morto', 'died,2,-')]
+    [TestCase('scollega', 'disconnect,2,-')]
+    [TestCase('sconosciuto', 'endofDemo,0,-')]
     procedure DovrebbeLeggereIlComando(const ACommand: string; const AAction: Integer; const AMapName: string);
     [Test]
     procedure DovrebbeChiedereLaMappaSuccessiva;
@@ -99,7 +99,11 @@ var
 begin
   LCommand := TD3SessionCommand.Parse(AnsiString(ACommand));
   Assert.AreEqual(AAction, Integer(Ord(LCommand.Action)));
-  Assert.AreEqual(AMapName, string(LCommand.MapName));
+  // '-' stands for no map
+  if AMapName = '-' then
+    Assert.AreEqual('', string(LCommand.MapName))
+  else
+    Assert.AreEqual(AMapName, string(LCommand.MapName));
 end;
 
 procedure TTestD3GameSessionCommands.DovrebbeChiedereLaMappaSuccessiva;

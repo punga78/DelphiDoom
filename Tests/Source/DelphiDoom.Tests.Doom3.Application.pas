@@ -43,6 +43,8 @@ type
     procedure DovrebbeRifiutareUnNumeroDiFotogrammiNonValido;
     [Test]
     procedure DovrebbeFermarsiSenzaErroreQuandoIlGiocoFinisce;
+    [Test]
+    procedure DovrebbeUscireConErroreSeLaMappaSuccessivaNonEsiste;
   end;
 
 implementation
@@ -141,6 +143,16 @@ begin
   Assert.AreEqual(D3_EXIT_OK, Run(['-headless', '-frames', '20', '+map', 'e']), Output);
   Assert.IsTrue(Output.Contains('session command: disconnect' + sLineBreak), Output);
   Assert.IsTrue(Output.Contains('the game ended the session after '), Output);
+end;
+
+procedure TTestDoom3Application.DovrebbeUscireConErroreSeLaMappaSuccessivaNonEsiste;
+begin
+  FDisk.AddText(SGameFolder + 'maps\n.map', string(TD3MapRig.MapText(True) +
+    '{'#10'"classname" "target_endlevel"'#10'"name" "ender"'#10'"nextMap" "missing"'#10'}'#10));
+  FDisk.AddText(SGameFolder + 'maps\n.script',
+    'scriptEvent void activate( entity activator );'#10'void main() { $ender.activate( $ender ); }'#10);
+  Assert.AreEqual(D3_EXIT_FAILURE, Run(['-headless', '-frames', '20', '+map', 'n']), Output);
+  Assert.IsTrue(Output.Contains('Couldn''t load maps/missing'), Output);
 end;
 
 end.

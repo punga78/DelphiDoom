@@ -19,7 +19,7 @@ uses
   System.SysUtils, DelphiDoom.Decl.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Host.Session.Intf,
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ScriptBridge,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
-  DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.Tests.D3Game.FakeNightmareCVar;
+  DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar;
 
 type
   /// <summary>
@@ -41,6 +41,7 @@ type
     FLoader: ID3MapLoader;
     FFrames: ID3GameRunner;
     FNightmare: TD3FakeNightmareCVar;
+    FNightmareRef: ID3NightmareCVar;
   public
     /// <summary>Everything but a map</summary>
     constructor Create;
@@ -175,9 +176,9 @@ begin
   LServices.ScriptThreads := FBridge;
   LServices.Clip := FClip;
   LServices.LevelScripts := TD3LevelScripts.Create(LFiles, FScripts.Machine.ScriptProgram);
-  // the game keeps it alive through its services
   FNightmare := TD3FakeNightmareCVar.Create;
-  LServices.NightmareCVar := FNightmare;
+  FNightmareRef := FNightmare;
+  LServices.NightmareCVar := FNightmareRef;
   FClasses := TD3ClassSystem.Create(LPrinter, FScripts.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);

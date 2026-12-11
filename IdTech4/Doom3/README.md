@@ -19,7 +19,13 @@ bin\Win32\Release\Tools\Doom3.exe -headless -frames 60 +set fs_basepath "<cartel
 
 Le opzioni del programma (`-headless`, `-frames`) vanno prima del primo `+`.
 
-Codici di uscita: 0 fatto; 1 errore del motore o della mappa; 2 riga di comando errata.
+Codici di uscita: 0 fatto (anche se il gioco chiude la sessione); 1 errore del motore o della mappa; 2 riga di
+comando errata.
+
+Una mappa puo' chiederne un'altra (`target_endlevel`, `target_sessioncommand`): il programma continua su quella e il
+riepilogo ha in testa la riga `session command: <comando>`. Con `died` o `disconnect` il gioco finisce: dopo quella
+riga c'e' `the game ended the session after N frames` e il codice di uscita e' 0. Una mappa chiesta che non esiste e'
+un errore (1).
 
 Riepilogo:
 

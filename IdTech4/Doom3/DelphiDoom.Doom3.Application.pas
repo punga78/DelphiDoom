@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Types;
+  DelphiDoom.D3Host.Session, DelphiDoom.D3Host.SessionCommand, DelphiDoom.D3Game.Types;
 
 const
   SHeadlessOption = '-headless';
@@ -160,7 +160,8 @@ begin
   begin
     Print(Format(SSummaryCommand, [string(AEngine.Session.GameCommand)]));
     // died or disconnect: there is no map to sum up
-    if AEngine.Session.Status = TD3SessionState.ssIdle then
+    if (AEngine.Session.Status = TD3SessionState.ssIdle) and
+      (TD3SessionCommand.Parse(AEngine.Session.GameCommand).Action = saStop) then
     begin
       Print(Format(SGameEnded, [AEngine.Session.GameFrames]));
       Exit(D3_EXIT_OK);

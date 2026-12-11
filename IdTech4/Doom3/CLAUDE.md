@@ -34,6 +34,8 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
   `TD3Engine.Shutdown` non lo ripete (`ShuttingDown`).
 - Gli errori del **gioco** (`ED3GameException`, errori degli script) non passano da `idCommon`: escono dal
   fotogramma e li prende `TD3HeadlessApplication` (uscita 1).
+- **Comando del gioco alla sessione**: il programma stampa `TD3Session.GameCommand`; esce con 0 solo se la sessione e'
+  ferma per un comando che ferma (`died`, `disconnect`). La mappa successiva mancante e' un errore del gioco.
 
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va
 

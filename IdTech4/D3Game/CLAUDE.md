@@ -218,8 +218,8 @@ Licenza: le unit `Target*` derivano da `Target.cpp` e hanno l'intestazione GPL v
 - Il comando **resta** finche' non si carica un'altra mappa (come nel C++): la sessione lo legge a ogni fotogramma; `map`/`devmap` caricano la mappa (che lo azzera), `died`/`disconnect` fermano, gli altri non fanno nulla.
 - Ramo **non demo** di `EndLevel` (`endOfGame` da' `disconnect`, non `endofDemo`); `nextMap` assente stampa il testo dell'originale (che nomina `idTarget_SessionCommand`).
 - **Non portati**: lo stato persistente del giocatore tra le mappe, la chiave `devmap` del serverinfo, il menu di riavvio dopo `died`, `stoprecording`, il comando `endOfDemo`; `idPlayer` che chiede `died`.
-- Una `map` verso un file che non c'e' esce da `Frame` come errore del gioco (`Couldn't load`): il programma termina con codice 1.
-- **Test** (progetto `Tests.D3Host`): `D3Game.SessionCommands` (7 piu' 6 casi di lettura del comando), uno in `Doom3.Application`; compilati e non eseguiti; nessuna parita' col C++.
+- Una `map` verso un file che non c'e' esce da `Frame` come errore del gioco (`ED3GameException`, che il ciclo di vita non intercetta): il programma termina con codice 1 (test di `Doom3.Application`).
+- **Test** (progetto `Tests.D3Host`): `D3Game.SessionCommands` (7 piu' 6 casi di lettura del comando), due in `Doom3.Application`; compilati e non eseguiti; nessuna parita' col C++.
 
 ### Ondata 24: `idLight`, la sola logica, e `idTarget_LightFadeIn/Out`
 
