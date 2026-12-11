@@ -1415,11 +1415,11 @@ begin
       thrust := thrust * 4;
     end;
 
-    {$IFDEF FPC}
+{$IFDEF FPC}
     ang := _SHRW(ang, ANGLETOFINESHIFT);
-    {$ELSE}
+{$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
-    {$ENDIF}
+{$ENDIF}
     if (source <> nil) and (source.player <> nil) and (source = inflictor) and
        (Pplayer_t(source.player).powers[Ord(pw_weaponlevel2)] <> 0) and
        (Pplayer_t(source.player).readyweapon = wp_staff) then
