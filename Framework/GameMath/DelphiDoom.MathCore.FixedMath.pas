@@ -417,10 +417,10 @@ class function TFixedMath.DivideEx(const A, B: TFixed): TFixed;
 var
   LValue: Double;
   LBits: Int64;
-  {$IF SizeOf(Extended) = SizeOf(Double)}
+{$IF SizeOf(Extended) = SizeOf(Double)}
   LFloor: Double;
   LScaled: Integer;
-  {$IFEND}
+{$IFEND}
 begin
   if B = 0 then
   begin
@@ -439,11 +439,11 @@ begin
     else
     begin
       // http://stereopsis.com/sree/fpu2006.html - fast round of a double
-      {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
       LValue := LValue + 6755399441055744.0;
       Move(LValue, LBits, SizeOf(LBits));
       Result := Integer(LBits);
-      {$ELSE}
+{$ELSE}
       // The sum is made by the 32 bit FPU in 64 bits of mantissa (a step of 1/2048 at that magnitude) and then
       // rounded to the 53 of the Double: a value that is a bit over (or under) the half of an integer is first
       // brought to the half and then goes to the even one. Done here on purpose, to give the same number
@@ -458,7 +458,7 @@ begin
       else
         LBits := Trunc(LFloor);
       Result := Integer(LBits);
-      {$IFEND}
+{$IFEND}
     end;
   end;
 end;

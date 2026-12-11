@@ -594,7 +594,8 @@ begin
 
   // switch depending on the value for actual_write_pos
   case FActualWritePos of
-    0: begin
+    0:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -623,7 +624,8 @@ begin
       end;
     end;
 
-    1: begin
+    1:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -652,7 +654,8 @@ begin
       end;
     end;
 
-    2: begin
+    2:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -681,7 +684,8 @@ begin
       end;
     end;
 
-    3: begin
+    3:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -710,7 +714,8 @@ begin
       end;
     end;
 
-    4: begin
+    4:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -739,7 +744,8 @@ begin
       end;
     end;
 
-    5: begin
+    5:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -768,7 +774,8 @@ begin
       end;
     end;
 
-    6: begin
+    6:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -797,7 +804,8 @@ begin
       end;
     end;
 
-    7: begin
+    7:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -826,7 +834,8 @@ begin
       end;
     end;
 
-    8: begin
+    8:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -855,7 +864,8 @@ begin
       end;
     end;
 
-    9: begin
+    9:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -884,7 +894,8 @@ begin
       end;
     end;
 
-    10: begin
+    10:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -913,7 +924,8 @@ begin
       end;
     end;
 
-    11: begin
+    11:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -942,7 +954,8 @@ begin
       end;
     end;
 
-    12: begin
+    12:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -971,7 +984,8 @@ begin
       end;
     end;
 
-    13: begin
+    13:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -1000,7 +1014,8 @@ begin
       end;
     end;
 
-    14: begin
+    14:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
@@ -1029,7 +1044,8 @@ begin
       end;
     end;
 
-    15: begin
+    15:
+    begin
       // fat chance of having this loop unroll
       dp := @d;
       while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
