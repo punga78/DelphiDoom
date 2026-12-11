@@ -49,6 +49,8 @@ type
     function IsStartup: Boolean;
     /// <summary>gameLocal.random.CRandomFloat()</summary>
     function CRandomFloat: Single;
+    /// <summary>gameLocal.random.RandomInt( max ): from 0 to max - 1</summary>
+    function RandomInt(const AMax: Integer): Integer;
     /// <summary>gameLocal.FindEntity: the entity of that name, nil if none</summary>
     function FindEntity(const AName: AnsiString): TD3Entity;
     /// <summary>gameLocal.entities[ number ]</summary>

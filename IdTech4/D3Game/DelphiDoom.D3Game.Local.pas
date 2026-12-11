@@ -217,6 +217,8 @@ type
     function RandomFloat: Single;
     /// <summary>gameLocal.random.CRandomFloat</summary>
     function CRandomFloat: Single;
+    /// <summary>gameLocal.random.RandomInt( max )</summary>
+    function RandomInt(const AMax: Integer): Integer;
     /// <summary>gameLocal.entities[ number ]</summary>
     function GetEntityByNumber(const ANumber: Integer): TD3Entity;
     /// <summary>gameLocal.spawnedEntities</summary>
@@ -489,6 +491,11 @@ end;
 function TD3GameLocal.CRandomFloat: Single;
 begin
   Result := FRandom.CRandomFloat;
+end;
+
+function TD3GameLocal.RandomInt(const AMax: Integer): Integer;
+begin
+  Result := FRandom.RandomInt(AMax);
 end;
 
 procedure TD3GameLocal.BeginStartup;
