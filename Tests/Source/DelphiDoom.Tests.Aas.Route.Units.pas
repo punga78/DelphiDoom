@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.Route.Units;
 
+{$I DelphiDoom.Aas.inc}
+
 {$Q-}
 {$R-}
 
@@ -27,6 +29,8 @@ type
     FImportIntf: IBotImport;
     FRouter: IAasRouter;
     function BuildData: TAasFileData;
+    /// <summary>The world of <c>BuildData</c> with the area 4: no reachabilities, cluster 0</summary>
+    function BuildDeadAreaData: TAasFileData;
     procedure Use(const AData: TAasFileData; const ADeveloper: Boolean = True);
     procedure ExpectRejected(const AData: TAasFileData);
   public
@@ -84,6 +88,12 @@ type
     procedure DovrebbeContareLeCacheEGliAggiornamenti;
     [Test]
     procedure DovrebbeFalliSeLaMemoriaEFinita;
+    [Test]
+    procedure DovrebbeNonTrovareStradaVersoUnAreaSenzaCluster;
+    [Test]
+    procedure DovrebbeDareTempoZeroDaUnPortaleVersoUnAreaSenzaCluster;
+    [Test]
+    procedure DovrebbeLiberareLeCacheDelClusterFittizio;
   end;
 
 implementation
@@ -172,6 +182,17 @@ begin
   Result.FaceIndex[1] := 1;
   Result.FaceIndex[2] := 2;
   Result.FaceIndex[3] := 2;
+end;
+
+function TTestAasRoute.BuildDeadAreaData: TAasFileData;
+begin
+  // as the areas in the air of a real map: AAS_FindClusters leaves them in the dummy cluster 0
+  Result := BuildData;
+  SetLength(Result.Areas, 5);
+  SetLength(Result.AreaSettings, 5);
+  Result.Areas[4].AreaNum := 4;
+  Result.Areas[4].Center := ReachPoint(224);
+  Result.AreaSettings[4].PresenceType := PRESENCE_NORMAL or PRESENCE_CROUCH;
 end;
 
 procedure TTestAasRoute.Use(const AData: TAasFileData; const ADeveloper: Boolean);
@@ -588,6 +609,74 @@ begin
   FRouter.CacheStatistics(LAreas, LPortals, LSize);
   Assert.AreEqual(1, LAreas);
   Assert.AreEqual(0, LPortals);
+end;
+
+procedure TTestAasRoute.DovrebbeNonTrovareStradaVersoUnAreaSenzaCluster;
+var
+  LTime, LReach, LAreas, LPortals, LSize: Integer;
+  LOrigin: TVec3;
+  LRoute: TAasPredictRoute;
+begin
+  Use(BuildDeadAreaData);
+  LOrigin := ReachPoint(32);
+  LTime := 0;
+  LReach := 0;
+  // be_aas_route.c answers false: the routing of Quake III never stops the game for such a goal
+  Assert.IsFalse(FRouter.AreaRouteToGoalArea(1, @LOrigin, 4, TFL_DEFAULT, LTime, LReach));
+  Assert.AreEqual(0, FRouter.AreaTravelTimeToGoalArea(1, @LOrigin, 4, TFL_DEFAULT));
+  Assert.AreEqual(0, FRouter.AreaReachabilityToGoalArea(1, @LOrigin, 4, TFL_DEFAULT));
+  // the empty cache of the dummy cluster and the portal cache of the goal, kept for the next question
+  FRouter.CacheStatistics(LAreas, LPortals, LSize);
+  Assert.AreEqual(1, LAreas);
+  Assert.AreEqual(1, LPortals);
+  Assert.IsFalse(FRouter.PredictRoute(LRoute, 1, LOrigin, 4, TFL_DEFAULT, 0, 0, RSE_NONE, 0, 0, 0));
+  Assert.AreEqual(RSE_NOROUTE, LRoute.StopEvent);
+  // from the dead area there is no way either
+  Assert.IsFalse(FRouter.AreaRouteToGoalArea(4, nil, 1, TFL_DEFAULT, LTime, LReach));
+end;
+
+procedure TTestAasRoute.DovrebbeDareTempoZeroDaUnPortaleVersoUnAreaSenzaCluster;
+var
+  LData: TAasFileData;
+  LTime, LReach: Integer;
+begin
+  // the area 1 is a portal of the cluster 1
+  LData := BuildDeadAreaData;
+  SetLength(LData.Portals, 2);
+  LData.Portals[1].AreaNum := 1;
+  LData.Portals[1].FrontCluster := 1;
+  LData.Portals[1].BackCluster := 1;
+  LData.PortalIndex[0] := 1;
+  LData.Clusters[1].NumPortals := 1;
+  LData.AreaSettings[1].Cluster := -1;
+  Use(LData);
+  LTime := -1;
+  LReach := -1;
+  // a portal reads the portal cache with no test: true, with no time, and the first reachability of the area
+  Assert.IsTrue(FRouter.AreaRouteToGoalArea(1, nil, 4, TFL_DEFAULT, LTime, LReach));
+  Assert.AreEqual(0, LTime);
+  Assert.AreEqual(1, LReach);
+  Assert.AreEqual(0, FRouter.AreaTravelTimeToGoalArea(1, nil, 4, TFL_DEFAULT));
+end;
+
+procedure TTestAasRoute.DovrebbeLiberareLeCacheDelClusterFittizio;
+var
+  LMemoryIntf: IAasRoutingMemory;
+  LTime, LReach, LAreas, LPortals, LSize: Integer;
+begin
+  Use(BuildDeadAreaData);
+  LMemoryIntf := TNoMemory.Create;
+  FRouter := TAasFactory.CreateRouter(FFile, FImportIntf, TAasFactory.CreateTracer(FFile, FImportIntf), LMemoryIntf, True);
+  // the memory is always short: the oldest cache, the one of the dummy cluster, is dropped before the next route
+  Assert.IsFalse(FRouter.AreaRouteToGoalArea(1, nil, 4, TFL_DEFAULT, LTime, LReach));
+  Assert.IsTrue(FRouter.AreaRouteToGoalArea(1, nil, 3, TFL_DEFAULT, LTime, LReach));
+  Assert.IsTrue(FRouter.AreaRouteToGoalArea(3, nil, 1, TFL_DEFAULT, LTime, LReach));
+  Assert.IsFalse(FRouter.AreaRouteToGoalArea(1, nil, 4, TFL_DEFAULT, LTime, LReach));
+  // disabling an area drops the caches of the clusters, and the router goes on
+  FRouter.EnableRoutingArea(4, 0);
+  FRouter.CacheStatistics(LAreas, LPortals, LSize);
+  Assert.AreEqual(0, LPortals);
+  Assert.IsFalse(FRouter.AreaRouteToGoalArea(1, nil, 4, TFL_DEFAULT, LTime, LReach));
 end;
 
 initialization

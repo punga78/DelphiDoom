@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Aas.Route.CacheStore;
 
+{$I DelphiDoom.Aas.inc}
+
 interface
 
 uses
@@ -49,24 +51,33 @@ type
     procedure UpdateAreaRoutingCache(const AAreaCache: TAasRouteCache);
     procedure UpdatePortalRoutingCache(const APortalCache: TAasRouteCache);
   public
+    /// <summary>Makes the empty tables of the caches; the file gives the clusters and the portals</summary>
     constructor Create(const AFile: IAasFile; const AData: TAasRouteData);
+    /// <summary>Frees every cache</summary>
     destructor Destroy; override;
     /// <summary>AAS_ClusterAreaNum: the number of the area inside the cluster, or as a portal of it</summary>
     function ClusterAreaNum(const ACluster, AAreaNum: Integer): Integer;
+    /// <summary>AAS_GetAreaRoutingCache: the times towards the area from the areas of the cluster</summary>
     function GetAreaRoutingCache(const AClusterNum, AAreaNum, ATravelFlags: Integer): TAasRouteCache;
+    /// <summary>AAS_GetPortalRoutingCache: the times towards the area from the portals</summary>
     function GetPortalRoutingCache(const AClusterNum, AAreaNum, ATravelFlags: Integer): TAasRouteCache;
     /// <summary>Drops the oldest cache that is not an area cache towards a portal; False if there is none</summary>
     function FreeOldestCache: Boolean;
+    /// <summary>AAS_RemoveRoutingCacheInCluster: drops the area caches of the cluster</summary>
     procedure RemoveRoutingCacheInCluster(const AClusterNum: Integer);
+    /// <summary>AAS_RemoveRoutingCacheUsingArea: drops what a change of the area makes stale</summary>
     procedure RemoveRoutingCacheUsingArea(const AAreaNum: Integer);
+    /// <summary>Drops every cache</summary>
     procedure Clear;
-    /// <summary>numareacacheupdates and numportalcacheupdates</summary>
+    /// <summary>numareacacheupdates: the floods of the area caches made so far</summary>
     property AreaCacheUpdates: Integer read FAreaCacheUpdates write FAreaCacheUpdates;
+    /// <summary>numportalcacheupdates: the floods of the portal caches made so far</summary>
     property PortalCacheUpdates: Integer read FPortalCacheUpdates write FPortalCacheUpdates;
     /// <summary>aasworld.frameroutingupdates: counted, never limited (the limit is commented out in the original)</summary>
     property FrameRoutingUpdates: Integer read FFrameRoutingUpdates write FFrameRoutingUpdates;
     /// <summary>routingcachesize</summary>
     property CacheSize: Integer read FCacheSize;
+    /// <summary>The number of the area caches and of the portal caches that are alive</summary>
     procedure Statistics(out AAreaCaches, APortalCaches: Integer);
   end;
 
@@ -97,6 +108,11 @@ begin
     if FClusters[LIndex].NumReachabilityAreas > LMax then
       LMax := FClusters[LIndex].NumReachabilityAreas;
   end;
+  // cluster 0 is the dummy cluster of the areas without reachabilities (AAS_FindClusters): it has no area and no
+  // portal, yet a route towards such an area asks for its cache (AAS_UpdatePortalRoutingCache). The original reads
+  // the slot of the next cluster and gets an empty cache; here the dummy cluster has a slot of its own for it
+  if (Length(FClusters) > 0) and (FClusters[0].NumAreas = 0) then
+    SetLength(FClusterAreaCache[0], 1);
   SetLength(FPortalCache, AData.AreaCount);
   // the original allocates maxreachabilityareas updates and indexes them by the number of the area in the cluster,
   // which can be larger when a cluster has areas without reachabilities: the update array has room for all of them
@@ -188,7 +204,8 @@ var
   LIndex: Integer;
   LCache, LNext: TAasRouteCache;
 begin
-  for LIndex := 0 to FClusters[AClusterNum].NumAreas - 1 do
+  // the length of the table, not numareas: the dummy cluster has no area and one slot
+  for LIndex := 0 to High(FClusterAreaCache[AClusterNum]) do
   begin
     LCache := FClusterAreaCache[AClusterNum][LIndex];
     while Assigned(LCache) do
