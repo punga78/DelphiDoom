@@ -184,7 +184,7 @@ end;
 class function TQ3CommandLine.Usage: TArray<string>;
 begin
   Result := [
-    'Quake3Server - dedicated server of Quake III Arena / OpenArena, console only',
+    'Quake3Server - dedicated server of Quake III Arena / OpenArena',
     '',
     'Quake3Server.exe +set fs_basepath <folder> +set fs_game baseoa +map oa_dm1 +addbot Sarge 3 -frames 300',
     '',

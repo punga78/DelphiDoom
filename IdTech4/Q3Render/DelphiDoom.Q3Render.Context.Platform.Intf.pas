@@ -22,7 +22,7 @@ type
     function LoadGlLibrary: Boolean;
     /// <summary>GetDC; 0 when it fails</summary>
     function GetDeviceContext(AWindow: HWND): HDC;
-    /// <summary>The pixel format of the renderer (colour, depth, stencil, double buffer); 0 when there is none</summary>
+    /// <summary>The pixel format of the renderer (colour, depth, stencil, two buffers); 0 when there is none</summary>
     function ChoosePixelFormat(ADeviceContext: HDC): Integer;
     /// <summary>SetPixelFormat</summary>
     function SetPixelFormat(ADeviceContext: HDC; AFormat: Integer): Boolean;

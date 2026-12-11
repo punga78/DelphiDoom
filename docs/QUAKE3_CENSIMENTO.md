@@ -145,6 +145,10 @@ Il passo proposto al par. 12: `Quake3Server -cgame` da' a cgame l'adattatore `TQ
 
 Passo successivo proposto: **R1 nel programma** (`CreateRenderingHostRenderer` con un registratore di chiamate GL il cui testo si scarta o si limita, `BeginFrame`/`EndFrame` attorno a `Draw` in `TQ3ClientGameDriver`, drawSurf e batch nel riepilogo), poi R2 (contesto vero e finestra).
 
+## 15. R2 nel programma: la finestra (2026-12-11)
+
+`Quake3Server -cgame -glwindow` apre una finestra di 640x480 (`Framework\GameHost`) con un contesto WGL (`IdTech4\Q3Render`, `Context.*`) e vi manda le chiamate del backend, con `SwapBuffers` dopo ogni frame; senza l'opzione non cambia nulla. **Provato solo con la compilazione** (Win32 e Win64): test e programma non eseguiti, nessun contesto vero creato. Mancano le texture (`R_CreateImage`), quindi l'immagine e' a colori pieni, e l'input. Prova a mano: `docs\PROVE_A_MANO.md`, M1.
+
 ## 14. R1 nel programma (2026-12-11)
 
 Il passo del par. 13: `Quake3Server -cgame` crea il renderer con `CreateRenderingHostRenderer` (fronte e backend), `TQ3ClientGameDriver` apre e chiude un frame del renderer (`IQ3RenderFrames`) attorno a ogni disegno di cgame (se il disegno fallisce il frame si abbandona) e le chiamate GL vanno a `TQ3GlCallCounter`, che le conta senza tenere testo. La riga del renderer aggiunge frame disegnati, drawSurf, batch e chiamate GL (totali dell'esecuzione). Differenza dal C: `SCR_UpdateScreen` di `CG_INIT` (le schermate di caricamento) non apre frame (`ClientNullSystem` non fa nulla): le sue chiamate 2D si disegnano col primo frame. **Provato solo con la compilazione** (Win32 e Win64): test e programma non eseguiti.

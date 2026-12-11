@@ -58,6 +58,10 @@ uses
 resourcestring
   SNoContext = 'no OpenGL here';
 
+const
+  // an uncompressed true colour TGA of one pixel: 18 bytes of header and BGR
+  ONE_PIXEL_TGA: array[0..20] of Byte = (0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 24, 0, 10, 20, 30);
+
 procedure TTestQ3GlWindow.Setup;
 begin
   FFolder := TPath.Combine(TPath.GetTempPath, 'ddq3gl_' + TGUID.NewGuid.ToString.Substring(1, 8));
@@ -109,11 +113,15 @@ end;
 procedure TTestQ3GlWindow.IlFrameDovrebbeAndareAlContestoEdEssereMostrato;
 var
   LShader: Integer;
+  LData: TBytes;
 begin
+  TDirectory.CreateDirectory(TPath.Combine(FFolder, 'baseoa\gfx'));
+  SetLength(LData, Length(ONE_PIXEL_TGA));
+  Move(ONE_PIXEL_TGA[0], LData[0], Length(ONE_PIXEL_TGA));
+  TFile.WriteAllBytes(TPath.Combine(FFolder, 'baseoa\gfx\test.tga'), LData);
   FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
   Assert.AreEqual<Integer>(1, FOpened);
-  // a shader that is not there is the default one: the picture is drawn all the same
-  LShader := FServer.Parts.CgameRendererIntf.RegisterShader('gfx/none');
+  LShader := FServer.Parts.CgameRendererIntf.RegisterShader('gfx/test');
   FServer.Parts.CgameFrames.BeginFrame;
   FServer.Parts.CgameRendererIntf.DrawStretchPic(0, 0, 16, 16, 0, 0, 1, 1, LShader);
   FServer.Parts.CgameFrames.EndFrame('1');

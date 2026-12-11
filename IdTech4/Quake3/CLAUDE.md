@@ -13,6 +13,7 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 - **Ordine di avvio**: console + `Init`, variabili dei bot, poi le righe `set` della riga di comando (eseguite subito), poi file system (`fs_basepath`, `fs_game`, `fs_homepath`), poi il server (`TQ3Server.Create` fa i `Get` delle sue cvar: quelle LATCH tengono il valore gia' dato), rete e client, comandi, ciclo; le altre righe (`map`, `addbot`...) vanno nel buffer e girano nel primo frame. Chi mette un `set` dopo il server ottiene "will be changed upon restarting".
 - **Il client senza schermo** usa gli stessi `IQ3CommandArguments` della console (nel C il tokenizzatore e' uno) e lo stesso `IQ3HuffmanCoder` del server. Il server e il filo vanno liberati prima del client? No: l'ordine e' scritto nel distruttore di `TQ3DedicatedServer` (output del server a nil, client, filo, ciclo, comandi, server, sorgenti, file system, console).
 - **`-cgame`**: l'host di cgame e' `TQ3ClientGame` in `Q3Host` (dietro `IQ3ClientGame`, la macchina arriva da `TQ3CgameLoader`: nei test un finto). Il client ha **una console sua** e il `TQ3DummyClient` deve ricevere i suoi `IQ3CommandArguments`: `CG_GETSERVERCOMMAND` tokenizza negli argomenti dello stato e `CG_ARGV` legge quelli dell'host, devono essere gli stessi. Ordine di rilascio: guida, cgame, renderer, tabelle del renderer (prima del file system), client, console del client. Il renderer e' l'adattatore di `Q3Render` sopra il registratore: `Parts.CgameRenderer` (registratore, contatori) e `Parts.CgameRendererIntf` (adattatore) sono due oggetti. L'adattatore e' quello R1 (`CreateRenderingHostRenderer`): la guida chiama `BeginFrame`/`EndFrame` (`AbortFrame` se il disegno solleva: un frame lasciato aperto fa fallire il successivo) tramite `Parts.CgameFrames`, e le chiamate GL vanno a `Parts.CgameGlCalls`, che le conta e basta (mai un `TGlCallRecorder` nel programma: tiene tutto il testo). Il tempo del renderer e' quello di `IQ3Clock`.
+- **`-glwindow`**: la finestra vera (`Screen.Gl`) la nomina **solo `Quake3Server.dpr`**; factory e `Application` ricevono un `TQ3ScreenOpener` e senza di quello rifiutano l'opzione. Non dare mai alla factory o ai test una dipendenza da `Screen.Gl` (aprirebbe una finestra e linkerebbe `dglOpenGL`). Ordine di rilascio: guida, cgame, frame e adattatore (tengono sink e contesto), poi `Parts.Screen` (contesto e poi finestra). Con la finestra `Parts.CgameFrames` e' `TQ3PresentingFrames` sopra l'adattatore.
 - **`addbot` non si registra**: arriva a `qagame` come `GAME_CONSOLE_COMMAND` da `TQ3UnhandledCommands`. Funziona subito dopo `map` nello stesso buffer perche' `SpawnServer` ha gia' fatto 4 `BOTAI_START_FRAME` (la AAS e' inizializzata).
 - **L'eco `broadcast:`** (`TQ3ServerSettings.EchoBroadcast`) e' acceso solo dalla factory: i test di `Q3Host` non lo accendono (219 con i test di `ClientGame`).
 - Il tempo: `IQ3Clock.Sleep` e' la sola attesa. Nei test `TManualClock` (`Framework\Clock`) la fa avanzare: nessun `Sleep` vero, nessun test dipende dalla macchina.
@@ -21,7 +22,7 @@ Issue #254, fase 7 (ondata 14): il primo eseguibile di Quake III, il **server de
 
 ```
 Tools\build.bat Quake3Server Release [Win64]
-Tools\build.bat Tests\DelphiDoom.Tests.Quake3 Release [Win64]     # 57 test; i tre su OpenArena si ignorano senza i dati
+Tools\build.bat Tests\DelphiDoom.Tests.Quake3 Release [Win64]     # i tre test su OpenArena si ignorano senza i dati
 ```
 
 Esecuzione vera (console, nessuna finestra; senza compilare nello stesso momento): `Tools\Esegui-gioco.ps1` con `cmd.exe /c "Quake3Server.exe ... > log"` per catturare stdout. DELPHIDOOM_OPENARENA indica la cartella dei dati ai test (altrimenti `Reference\openarena\openarena-0.8.8` risalendo dalla cartella dell'exe).
@@ -32,4 +33,4 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (finestra, input, il disegno vero di cgame (R2 col contesto: oggi R1 conta le chiamate GL), suono, menu `ui`), la rete su socket (`TWinsockNetTransport` non e' mai stato collegato), `exec` dei `.cfg`, `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (input, le texture di R2 (`R_CreateImage`: oggi `-glwindow` disegna senza), suono, menu `ui`), la rete su socket (`TWinsockNetTransport` non e' mai stato collegato), `exec` dei `.cfg`, `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
