@@ -1,35 +1,33 @@
-//------------------------------------------------------------------------------
-//
-//  DelphiDoom is a source port of the game Doom and it is
-//  based on original Linux Doom as published by "id Software"
-//  Copyright (C) 1993-1996 by id Software, Inc.
-//  Copyright (C) 2004-2022 by Jim Valavanis
-//
-//  This program is free software; you can redistribute it and/or
-//  modify it under the terms of the GNU General Public License
-//  as published by the Free Software Foundation; either version 2
-//  of the License, or (at your option) any later version.
-//
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY; without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-//  GNU General Public License for more details.
-//
-//  You should have received a copy of the GNU General Public License
-//  along with this program; if not, write to the Free Software
-//  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA
-//  02111-1307, USA.
-//
-// DESCRIPTION:
-//   Refresh/rendering module, shared data struct definitions.
-//
-//------------------------------------------------------------------------------
-//  Site  : https://sourceforge.net/projects/delphidoom/
-//------------------------------------------------------------------------------
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom is a source port of the game Doom and it is                      }
+{  based on original Linux Doom as published by "id Software"                  }
+{  Copyright (C) 1993-1996 by id Software, Inc.                                }
+{  Copyright (C) 2004-2022 by Jim Valavanis                                    }
+{                                                                              }
+{  This program is free software; you can redistribute it and/or               }
+{  modify it under the terms of the GNU General Public License                 }
+{  as published by the Free Software Foundation; either version 2              }
+{  of the License, or (at your option) any later version.                      }
+{                                                                              }
+{  This program is distributed in the hope that it will be useful,             }
+{  but WITHOUT ANY WARRANTY; without even the implied warranty of              }
+{  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the               }
+{  GNU General Public License for more details.                                }
+{                                                                              }
+{  You should have received a copy of the GNU General Public License           }
+{  along with this program; if not, write to the Free Software                 }
+{  Foundation, inc., 59 Temple Place - Suite 330, Boston, MA                   }
+{  02111-1307, USA.                                                            }
+{                                                                              }
+{ DESCRIPTION:                                                                 }
+{   Refresh/rendering module, shared data struct definitions.                  }
+{                                                                              }
+{  Site  : https://sourceforge.net/projects/delphidoom/                        }
+{******************************************************************************}
+unit r_defs;
 
 {$I Doom32.inc}
-
-unit r_defs;
 
 interface
 
@@ -87,7 +85,7 @@ type
 // Note: transformed values not buffered locally,
 //  like some DOOM-alikes ("wt", "WebView") did.
 //
-  vertex_t = packed record
+  vertex_t = packed record // stile-ok: S06 nome storico del motore
     x: fixed_t;
     y: fixed_t;
     amvalidcount: integer;
@@ -103,7 +101,8 @@ type
 //  moving objects (doppler), because
 //  position is prolly just buffered, not
 //  updated.
-  degenmobj_t = packed record
+  // stile-ok: S05 unit storica dei tipi della mappa, usata da tutto il motore
+  degenmobj_t = packed record // stile-ok: S06 nome storico del motore
     thinker: thinker_t; // not used for anything
     x: fixed_t;
     y: fixed_t;
@@ -126,7 +125,7 @@ type
 // Stores things/mobjs.
 //
   Psector_t = ^sector_t;
-  sector_t = packed record
+  sector_t = packed record // stile-ok: S06 nome storico del motore
     floorheight: fixed_t;
     ceilingheight: fixed_t;
     floorpic: smallint;
@@ -300,7 +299,7 @@ type
   Psector_tArray = ^sector_tArray;
 {$IF DEFINED(DOOM)}
 
-  msecnode_t = record
+  msecnode_t = record // stile-ok: S06 nome storico del motore
     m_sector: Psector_t;  // a sector containing this object
     m_thing: Pmobj_t;     // this object
     m_tprev: Pmsecnode_t; // prev msecnode_t for this thing
@@ -311,7 +310,7 @@ type
   end;
 {$ELSEIF DEFINED(STRIFE)}
 
-  msecnode_t = record
+  msecnode_t = record // stile-ok: S06 nome storico del motore
     m_sector: Psector_t;  // a sector containing this object
     m_thing: Pmobj_t;     // this object
     m_tprev: Pmsecnode_t; // prev msecnode_t for this thing
@@ -325,7 +324,7 @@ type
 //
 // The SideDef.
 //
-  side_t = packed record
+  side_t = packed record // stile-ok: S06 nome storico del motore
     // add this to the calculated texture column
     textureoffset: fixed_t;
     // JVAL: 20220211 - UDMF support
@@ -366,7 +365,7 @@ type
     ST_NEGATIVE
   );
 
-  line_t = packed record
+  line_t = packed record // stile-ok: S06 nome storico del motore
     // Vertices, from v1 to v2.
     v1: Pvertex_t;
     v2: Pvertex_t;
@@ -422,9 +421,8 @@ type
 {$ENDIF}
     moreids: moreids_t;
 
-    {$IFNDEF OPENGL}
+    // Last field and in both builds: the offsets of the software record do not change (issue #252)
     rendervalidcount: integer;  // JVAL: 20220309 - Speed optimization
-    {$ENDIF}
   end;
   line_tArray = packed array[0..$FFFF] of line_t;
   line_tPArray = packed array[0..$FFFF] of Pline_t;
@@ -481,7 +479,7 @@ const
   SSF_BRIDGE = 2;
 
 type
-  subsector_t = packed record
+  subsector_t = packed record // stile-ok: S06 nome storico del motore
     sector: Psector_t;
     numlines: LongWord; // JVAL glbsp (was word)
     firstline: LongWord;// JVAL glbsp (was word)
@@ -496,7 +494,7 @@ type
 //
 // The LineSeg.
 //
-  seg_t = packed record
+  seg_t = packed record // stile-ok: S06 nome storico del motore
     v1: Pvertex_t;
     v2: Pvertex_t;
 
@@ -531,7 +529,7 @@ type
   Pseg_tPArray = ^seg_tPArray;
 
 type
-  saveseg_t = record
+  saveseg_t = record // stile-ok: S06 nome storico del motore
     v1: vertex_t;
     angle: angle_t;
   end;
@@ -541,7 +539,7 @@ type
 
 // ===== Polyobj data =====
 type
-  polyobj_t = record
+  polyobj_t = record // stile-ok: S06 nome storico del motore
     numsegs: integer;
     segs: PPseg_t;
     startSpot: degenmobj_t;
@@ -568,7 +566,7 @@ type
 
 type
   Ppolyblock_t = ^polyblock_t;
-  polyblock_t = record
+  polyblock_t = record // stile-ok: S06 nome storico del motore
     polyobj: Ppolyobj_t;
     prev, next: Ppolyblock_t;
   end;
@@ -579,7 +577,7 @@ type
 //
 // BSP node.
 //
-  node_t = packed record
+  node_t = packed record // stile-ok: S06 nome storico del motore
     // Partition line.
     x: fixed_t;
     y: fixed_t;
@@ -597,7 +595,7 @@ type
   Pnode_tArray = ^node_tArray;
 
 // posts are runs of non masked source pixels
-  post_t = packed record
+  post_t = packed record // stile-ok: S06 nome storico del motore
     topdelta: byte; // -1 is the last post in a column
     length: byte;   // length data bytes follows
   end;
@@ -610,7 +608,7 @@ type
 // OTHER TYPES
 //
 
-  drawseg_t = packed record
+  drawseg_t = packed record // stile-ok: S06 nome storico del motore
     curline: Pseg_t;
     x1: integer;
     x2: integer;
@@ -618,11 +616,11 @@ type
     scale1: fixed_t;
     scale2: fixed_t;
     scalestep: fixed_t;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     scale_dbl: Double;      // JVAL: 3d Floors
     scalestep_dbl: Double;  // JVAL: 3d Floors
     use_double: boolean;
-    {$ENDIF}
+{$ENDIF}
 
     // 0=none, 1=bottom, 2=top, 3=both
     silhouette: integer;
@@ -658,7 +656,7 @@ type
 // Patches are used for sprites and all masked pictures,
 // and we compose textures from the TEXTURE1/2 lists
 // of patches.
-  patch_t = packed record
+  patch_t = packed record // stile-ok: S06 nome storico del motore
     width: smallint; // bounding box size
     height: smallint;
     leftoffset: smallint; // pixels to the left of origin
@@ -674,11 +672,11 @@ type
 //  that will be drawn during a refresh.
 // I.e. a sprite object that is partly visible.
   Pvissprite_t = ^vissprite_t;
-  vissprite_t = packed record
+  vissprite_t = packed record // stile-ok: S06 nome storico del motore
     x1: integer;
     x2: integer;
 
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     // for line side calculation
     gx: fixed_t;
     gy: fixed_t;
@@ -691,15 +689,15 @@ type
 
     // horizontal position of x1
     startfrac: fixed_t;
-    {$ENDIF}
+{$ENDIF}
     scale: fixed_t;
 
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     // negative if flipped
     xiscale: fixed_t;
-    {$ENDIF}
+{$ENDIF}
     texturemid: fixed_t;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     texturemid2: fixed_t; // JVAL For light boost
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
     heightsec: integer;   // killough 3/27/98: height sector for underwater/fake ceiling support
@@ -708,7 +706,7 @@ type
     ceilingz: fixed_t;    // JVAL 3d Floors
     cache: Pointer;
     lightcache: Pointer;
-    {$ENDIF}
+{$ENDIF}
     patch: integer;
 
     // for color translation and shadow draw,
@@ -752,7 +750,7 @@ type
 // Some sprites will only have one picture used
 // for all views: NNNNF0
 //
-  spriteframe_t = packed record
+  spriteframe_t = packed record // stile-ok: S06 nome storico del motore
     // If false use 0 for any position.
     // Note: as eight entries are available,
     //  we might as well insert the same name eight times.
@@ -772,7 +770,7 @@ type
 // A sprite definition:
 //  a number of animation frames.
 //
-  spritedef_t = packed record
+  spritedef_t = packed record // stile-ok: S06 nome storico del motore
     numframes: integer;
     spriteframes: Pspriteframe_tArray;
   end;
@@ -789,7 +787,7 @@ type
 // and possibly other attributes.
 //
 type
-  mappatch_t = record
+  mappatch_t = record // stile-ok: S06 nome storico del motore
     originx: smallint;
     originy: smallint;
     patch: smallint;
@@ -797,7 +795,7 @@ type
   end;
   Pmappatch_t = ^mappatch_t;
 
-  mappatch2_t = record
+  mappatch2_t = record // stile-ok: S06 nome storico del motore
     originx: smallint;
     originy: smallint;
     patch: smallint;
@@ -817,9 +815,9 @@ type
 // which are to be combined in a predefined order.
 //
 {$IFDEF STRIFE}
-  maptexture_t = record
+  maptexture_t = record // stile-ok: S06 nome storico del motore
 {$ELSE}
-  maptexture_t = packed record
+  maptexture_t = packed record // stile-ok: S06 nome storico del motore
 {$ENDIF}
     name: char8_t;
     masked: integer;
@@ -834,7 +832,7 @@ type
   Pmaptexture_t = ^maptexture_t;
 {$IFDEF STRIFE}
 
-  maptexture2_t = packed record
+  maptexture2_t = packed record // stile-ok: S06 nome storico del motore
     name: char8_t;
     masked: integer;
     width: smallint;
@@ -849,7 +847,7 @@ type
 // A single patch from a texture definition,
 //  basically a rectangular area within
 //  the texture rectangle.
-  texpatch_t = packed record
+  texpatch_t = packed record // stile-ok: S06 nome storico del motore
     // Block origin (allways UL),
     // which has allready accounted
     // for the internal origin of the patch.
@@ -862,7 +860,7 @@ type
 // A maptexturedef_t describes a rectangular texture,
 //  which is composed of one or more mappatch_t structures
 //  that arrange graphic patches.
-  texture_t = packed record
+  texture_t = packed record // stile-ok: S06 nome storico del motore
     // Keep name for switch changing, etc.
     name: char8_t;
     width: smallint;
@@ -871,9 +869,9 @@ type
 
     // All the patches[patchcount]
     //  are drawn back to front into the cached texture.
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     texture32: PTexture;  // JVAL: External texture reference
-    {$ENDIF}
+{$ENDIF}
     patchcount: smallint;
     patches: array[0..0] of texpatch_t;
   end;
@@ -882,14 +880,14 @@ type
   Ptexture_tPArray = ^texture_tPArray;
 
   // JVAL added flat record
-  flat_t = packed record
+  flat_t = packed record // stile-ok: S06 nome storico del motore
     // Keep name for switch changing, etc.
     name: char8_t;
     width: smallint;  // Optional ?? JVAL SOS maybe removed?
     height: smallint;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     flat32: PTexture; // External texture reference
-    {$ENDIF}
+{$ENDIF}
     terraintype: integer; // JVAL: 9 December 2007, Added terrain types
     translation: integer;
     lump: integer;
@@ -906,7 +904,7 @@ type
   // Basically, this is a list of LineSegs,
   //  indicating the visible walls that define
   //  (all or some) sides of a convex BSP leaf.
-  vanillasubsector_t = packed record
+  vanillasubsector_t = packed record // stile-ok: S06 nome storico del motore
     sector: Psector_t;
     numlines: smallint;
     firstline: smallint;
@@ -916,7 +914,7 @@ type
   Pvanillasubsector_tArray = ^vanillasubsector_tArray;
 
   // The LineSeg.
-  vanillaseg_t = packed record
+  vanillaseg_t = packed record // stile-ok: S06 nome storico del motore
     v1, v2: Pvertex_t;
     offset: fixed_t;
     angle: angle_t;
@@ -933,7 +931,7 @@ type
   Pvanillaseg_tArray = ^vanillaseg_tArray;
 
   // BSP node.
-  vanillanode_t = packed record
+  vanillanode_t = packed record // stile-ok: S06 nome storico del motore
     // Partition line.
     x, y: fixed_t;
     dx, dy: fixed_t;
