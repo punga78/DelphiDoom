@@ -6,7 +6,9 @@
 {  and the clipSector_t / clipLink_t it links with). Not ported: render model  }
 {  clip models (no renderer), the shared trace model cache (every clip model   }
 {  owns a copy of its trace model: nothing can tell), the mass properties,     }
-{  Save and Restore.                                                           }
+{  Save and Restore. A name finds only a model already loaded (the inline      }
+{  models of the map): the .cm file of a single model and the conversion of    }
+{  ASE/LWO models by idCollisionModelManager::LoadModel are not ported.        }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -19,6 +21,8 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.D3Game.ClipModel;
+
+{$I DelphiDoom.D3Game.inc}
 
 interface
 
@@ -42,6 +46,7 @@ type
   end;
 
   /// <summary>clipSector_t: a node of the tree; Axis -1 is a leaf, which has the links</summary>
+  // stile-ok: S05 link, settore e clip model si riferiscono l'un l'altro, come in Clip.h
   TD3ClipSector = class
   public
     Axis: Integer;
@@ -85,6 +90,11 @@ type
     /// <summary>idClipModel( const idClipModel *model ): not linked</summary>
     constructor Create(const ASource: TD3ClipModel); overload;
     destructor Destroy; override;
+    /// <summary>
+    ///   idClipModel::CheckModel( name ): true if a collision model with that name is loaded and is not the world
+    ///   (handle 0, which the original cannot tell from a model that is not found)
+    /// </summary>
+    class function CheckModel(const AManager: ICollisionModelManager; const AName: string): Boolean; static;
     /// <summary>idClipModel::LoadModel( name ): a name that is not found (or is the world) gives handle 0 and false</summary>
     function LoadModel(const AName: string): Boolean; overload;
     /// <summary>idClipModel::LoadModel( trm )</summary>
@@ -94,29 +104,46 @@ type
     ///   box epsilon) and links into every leaf they touch, starting at the root sector.
     /// </summary>
     procedure Link(const ARoot: TD3ClipSector); overload;
+    /// <summary>idClipModel::Link( clp, ent, newId, newOrigin, newAxis, renderModelHandle ) without the last one</summary>
     procedure Link(const ARoot: TD3ClipSector; const AEntity: TObject; const AId: Integer; const AOrigin: TGeoVec3;
       const AAxis: TGeoMat3); overload;
+    /// <summary>idClipModel::Unlink: out of every sector it is linked into</summary>
     procedure Unlink;
     /// <summary>idClipModel::SetPosition: unlinks the clip model</summary>
     procedure SetPosition(const AOrigin: TGeoVec3; const AAxis: TGeoMat3);
+    /// <summary>idClipModel::Translate: unlinks the clip model and moves its origin</summary>
     procedure Translate(const ATranslation: TGeoVec3);
+    /// <summary>idClipModel::Enable: the queries see the clip model</summary>
     procedure Enable;
+    /// <summary>idClipModel::Disable: the queries skip the clip model</summary>
     procedure Disable;
     /// <summary>idClipModel::Handle: the collision model, or the trace model set up in the manager</summary>
     function Handle: Integer;
+    /// <summary>idClipModel::IsTraceModel: the shape is a trace model, not a collision model</summary>
     function IsTraceModel: Boolean;
+    /// <summary>idClipModel::IsLinked: it is in at least one sector</summary>
     function IsLinked: Boolean;
+    /// <summary>idClipModel::IsEnabled</summary>
     function IsEnabled: Boolean;
     /// <summary>The trace model, nil if there is none (owned by the clip model)</summary>
     function GetTraceModel: TTraceModel;
+    /// <summary>The entity the clip model belongs to; not owned</summary>
     property Entity: TObject read FEntity write FEntity;
+    /// <summary>The entity that owns the one of the clip model; not owned</summary>
     property Owner: TObject read FOwner write FOwner;
+    /// <summary>The number of the clip model within its entity</summary>
     property Id: Integer read FId write FId;
+    /// <summary>The position it was linked or put at</summary>
     property Origin: TGeoVec3 read FOrigin;
+    /// <summary>The orientation it was linked or put at</summary>
     property Axis: TGeoMat3 read FAxis;
+    /// <summary>The bounds of the shape, relative to the origin</summary>
     property Bounds: TGeoBounds read FBounds;
+    /// <summary>The bounds in the world, computed by <c>Link</c></summary>
     property AbsBounds: TGeoBounds read FAbsBounds;
+    /// <summary>The material of a trace model; nil for none</summary>
     property Material: TCollisionMaterial read FMaterial write FMaterial;
+    /// <summary>The content flags the queries match against</summary>
     property Contents: Integer read FContents write FContents;
     /// <summary>The last query that listed this clip model (the duplicate check of <c>ClipModelsTouchingBounds</c>)</summary>
     property TouchCount: Integer read FTouchCount write FTouchCount;
@@ -173,6 +200,11 @@ begin
   Unlink;
   FTraceModel.Free;
   inherited Destroy;
+end;
+
+class function TD3ClipModel.CheckModel(const AManager: ICollisionModelManager; const AName: string): Boolean;
+begin
+  Result := AManager.FindModel(AName) > 0;
 end;
 
 procedure TD3ClipModel.Init;
