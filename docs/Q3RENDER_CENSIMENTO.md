@@ -73,7 +73,7 @@ Misure: primo fotogramma di cgame su `oa_dm1` invariato (57 drawSurf, 37 batch);
 
 ### Cosa resta per R2 (aggiornato)
 
-1. Contesto WGL vero e un `IQ3GlSink` su `dglOpenGL` (come in R1).
+1. Contesto WGL vero e finestra. Il sink su `dglOpenGL` e' fatto (2026-12-11: `Backend.Gl.Api`, `.DispatchSink`, `.DefaultState`, `.OpenGlApi`; `IdTech4\Q3Render\README.md`), compilato e non ancora usato da un programma. `TGameHostWinOpenGlVideoDevice` tiene il suo contesto per se' e presenta un'immagine a 8 bit: serve una classe del contesto in `IdTech4` sopra `TGameHostWinWindow` (`Handle` pubblico, `CS_OWNDC`), che chiami `TQ3GlDefaultState.Apply`, passi il sink a `TQ3Renderer` e faccia `SwapBuffers`.
 2. Texture (`R_CreateImage`, mipmap, gamma, `glTexImage2D`); oggi i numeri sono i primi `glBindTexture` e le texture del renderer (`*dlight`, `*fog`, `$whiteimage`, le lightmap) sono nomi.
 3. **Ancora senza chiamata GL**: ombre con lo stencil (`tr_shadows.c`), viste in specchio e portale, `RB_Hyperspace`, `RB_ShowImages`, video map, skin dei md3, `R_SetupEntityLighting` (il colore delle entita' e' quello di `shaderRGBA`), `R_LightForPoint`, `RE_MarkFragments`, `RE_RegisterFont`.
 4. Finestra, input, suono, menu: il composition root `Quake3` (fase 7 di `docs\QUAKE3_CENSIMENTO.md`).
