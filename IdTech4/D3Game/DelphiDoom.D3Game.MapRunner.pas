@@ -36,7 +36,7 @@ type
   ///   serves one map after another: the runner owns only the map file. Free the runner before the game, and call
   ///   <c>UnloadMap</c> first (the destructor does not touch the game).</para>
   /// </summary>
-  TD3MapRunner = class(TInterfacedObject, ID3MapLoader, ID3GameRunner)
+  TD3MapRunner = class(TInterfacedObject, ID3MapLoader, ID3GameRunner, ID3SessionCommandSource)
   strict private
     FGame: TD3GameLocal;
     FReader: IMapFileReader;
@@ -67,6 +67,8 @@ type
     procedure UnloadMap;
     /// <summary>A frame of the game (nothing with no map). The tic number is not used</summary>
     procedure RunFrame(const ATicNumber: Integer);
+    /// <summary><c>gameLocal.sessionCommand</c> of the map that is loaded (empty with no map)</summary>
+    function GetSessionCommand: AnsiString;
     /// <summary>A map is loaded</summary>
     property Loaded: Boolean read FLoaded;
   end;
@@ -169,6 +171,14 @@ begin
   // the time the frame is going to have: the events posted while the entities think start from it
   SetClock(FGame.Time + FGame.Msec);
   FGame.RunFrame;
+end;
+
+function TD3MapRunner.GetSessionCommand: AnsiString;
+begin
+  if FLoaded then
+    Result := FGame.SessionCommand
+  else
+    Result := '';
 end;
 
 end.

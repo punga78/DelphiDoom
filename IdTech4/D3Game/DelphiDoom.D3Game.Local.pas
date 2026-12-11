@@ -29,7 +29,8 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Containers.HashIndex,
   DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types,
   DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem,
-  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip;
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
+  DelphiDoom.D3Game.NightmareCVar.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -61,6 +62,8 @@ type
     LevelScripts: ID3LevelScripts;
     /// <summary>The cvars the world writes (gravity, stamina); may be nil</summary>
     WorldCVars: ID3WorldCVars;
+    /// <summary>g_nightmare, written at the end of the game; may be nil</summary>
+    NightmareCVar: ID3NightmareCVar;
   end;
 
   /// <summary>
@@ -84,6 +87,7 @@ type
     FClasses: TD3ClassSystem;
     FMapSource: ID3MapSource;
     FMapName: AnsiString;
+    FSessionCommand: AnsiString;
     FEntities: array[0..D3_MAX_GENTITIES - 1] of TD3Entity;
     FSpawnIds: array[0..D3_MAX_GENTITIES - 1] of Integer;
     FNumEntities: Integer;
@@ -241,6 +245,10 @@ type
     function GetLevelScripts: ID3LevelScripts;
     /// <summary>The cvars the world writes; may be nil</summary>
     function GetWorldCVars: ID3WorldCVars;
+    /// <summary>Sets gameLocal.sessionCommand</summary>
+    procedure SetSessionCommand(const ACommand: AnsiString);
+    /// <summary>Sets <c>g_nightmare</c></summary>
+    procedure AllowNightmare;
     /// <summary>
     ///   idGameLocal::SpawnPlayer: spawns the entity <c>player_doommarine</c> as <c>player&lt;n+1&gt;</c> in the entity
     ///   number of the client (the class must be a <c>TD3Player</c>) and puts it at the first <c>info_player_start</c>
@@ -308,6 +316,8 @@ type
     property NumEntitiesToDeactivate: Integer read FNumEntitiesToDeactivate;
     /// <summary>gameLocal.inCinematic</summary>
     property InCinematic: Boolean read FInCinematic write FInCinematic;
+    /// <summary>gameLocal.sessionCommand: empty until something of the map asks the session for something</summary>
+    property SessionCommand: AnsiString read FSessionCommand;
     /// <summary>gameLocal.time</summary>
     property Time: Integer read FTime;
     /// <summary>gameLocal.previousTime</summary>
@@ -466,6 +476,17 @@ end;
 function TD3GameLocal.GetLevelScripts: ID3LevelScripts;
 begin
   Result := FServices.LevelScripts;
+end;
+
+procedure TD3GameLocal.SetSessionCommand(const ACommand: AnsiString);
+begin
+  FSessionCommand := ACommand;
+end;
+
+procedure TD3GameLocal.AllowNightmare;
+begin
+  if Assigned(FServices.NightmareCVar) then
+    FServices.NightmareCVar.SetNightmare(True);
 end;
 
 function TD3GameLocal.GetWorldCVars: ID3WorldCVars;
@@ -630,6 +651,7 @@ begin
   FPreviousTime := 0;
   FTime := 0;
   FFrameNum := 0;
+  FSessionCommand := '';
 
   FSpawnArgs.Clear;
   FInCinematic := False;

@@ -23,7 +23,7 @@ type
   ///   set by the composition root.
   /// </summary>
   TD3EngineLinks = class(TInterfacedObject, ID3CommonLifecycle, ID3KeyTracker, ID3CommonSession, ID3MapLoader,
-    ID3GameRunner)
+    ID3GameRunner, ID3SessionCommandSource)
   strict private
     FLifecycle: TD3Lifecycle;
     FKeys: TD3KeyInput;
@@ -58,6 +58,9 @@ type
     { ID3GameRunner }
     /// <summary>A frame of the game; raises if there is no game</summary>
     procedure RunFrame(const ATicNumber: Integer);
+    { ID3SessionCommandSource }
+    /// <summary>Of the game; empty with no game</summary>
+    function GetSessionCommand: AnsiString;
   end;
 
 implementation
@@ -130,6 +133,13 @@ end;
 procedure TD3EngineLinks.RunFrame(const ATicNumber: Integer);
 begin
   LoadedGame.Runner.RunFrame(ATicNumber);
+end;
+
+function TD3EngineLinks.GetSessionCommand: AnsiString;
+begin
+  Result := '';
+  if Assigned(FGame) then
+    Result := FGame.SessionCommands.GetSessionCommand;
 end;
 
 end.

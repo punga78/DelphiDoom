@@ -42,7 +42,8 @@ uses
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Target,
   DelphiDoom.D3Game.Target.Remove, DelphiDoom.D3Game.Target.Show, DelphiDoom.D3Game.Target.Damage,
   DelphiDoom.D3Game.Target.SetShaderParm, DelphiDoom.D3Game.Target.SetShaderTime,
-  DelphiDoom.D3Game.Target.FadeEntity;
+  DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.SessionCommand,
+  DelphiDoom.D3Game.Target.EndLevel;
 
 const
   STargetClass = 'idTarget';
@@ -85,6 +86,16 @@ begin
     function: TD3Class
     begin
       Result := TD3TargetFadeEntity.Create(AGame, AGame);
+    end, TD3Entity.SpawnClass), AEvents);
+  TD3TargetSessionCommand.DeclareEvents(AClasses.Declare('idTarget_SessionCommand', STargetClass,
+    function: TD3Class
+    begin
+      Result := TD3TargetSessionCommand.Create(AGame, AGame);
+    end, TD3Entity.SpawnClass), AEvents);
+  TD3TargetEndLevel.DeclareEvents(AClasses.Declare('idTarget_EndLevel', STargetClass,
+    function: TD3Class
+    begin
+      Result := TD3TargetEndLevel.Create(AGame, AGame);
     end, TD3Entity.SpawnClass), AEvents);
 end;
 

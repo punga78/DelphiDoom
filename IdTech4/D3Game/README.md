@@ -49,4 +49,6 @@ Dettagli, decisioni, difetti del C++ conservati e parita' (7 scenari su 1410 rig
 
 **Ondata 22**: colore e parametri di shader sono di ogni entita' (`SetColor`, `SetShaderParm` e gli eventi `setColor`, `getColor`, `setShaderParm`, `getShaderParm`, `setShaderParms` degli script); i bersagli `idTarget` (`_Remove`, `_Show`, `_Damage`, `_SetShaderParm`, `_SetShaderTime`, `_FadeEntity`) si dichiarano con `TD3TargetClasses.Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
 
+**Ondata 23**: `idTarget_SessionCommand` e `idTarget_EndLevel`; il comando che lasciano (`TD3GameLocal.SessionCommand`) lo legge la sessione dopo ogni fotogramma e carica la mappa successiva o ferma il gioco. Test su mappa sintetica; nessuna parita' col C++.
+
 Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le luci, gli oggetti, le animazioni, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).

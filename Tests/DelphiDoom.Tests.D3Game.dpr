@@ -45,6 +45,7 @@ uses
   DelphiDoom.Tests.D3Game.Worldspawn in 'Source\DelphiDoom.Tests.D3Game.Worldspawn.pas',
   DelphiDoom.D3Game.ScriptCVars.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptCVars.Intf.pas',
   DelphiDoom.D3Game.SkillCVar.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.SkillCVar.Intf.pas',
+  DelphiDoom.D3Game.NightmareCVar.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.NightmareCVar.Intf.pas',
   DelphiDoom.D3Game.CVars in '..\IdTech4\D3Game\DelphiDoom.D3Game.CVars.pas',
   DelphiDoom.D3Game.MaterialCatalog in '..\IdTech4\D3Game\DelphiDoom.D3Game.MaterialCatalog.pas',
   DelphiDoom.D3Game.ScriptHost in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptHost.pas',

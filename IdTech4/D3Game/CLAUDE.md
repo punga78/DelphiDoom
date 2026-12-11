@@ -201,9 +201,25 @@ Licenza: le unit `Target*` derivano da `Target.cpp` e hanno l'intestazione GPL v
 - Come per `idStaticEntity`, i target **non sono in `TD3WorldClasses`**: li dichiarano `TD3GameComposition` e il rig delle mappe, prima di `TD3ClassSystem.Init`.
 - Un indice fuori intervallo e' un avviso in `setShaderParm` e un errore in `getShaderParm` (come nel C++).
 - `idTarget_SetShaderParm` con `toggle` scrive il valore invertito nei propri `spawnArgs`; il colore cambia solo se c'e' la chiave `_color`.
-- **Non portati**: `UpdateVisuals` (nessun renderer), il parametro di luce di `idTarget_SetShaderTime` (`idLight`), il `SHADERPARM_MODE` che porte e mover scrivono su se stessi e sui `buddy`; `idTarget_EndLevel` e `_SessionCommand` (`sessionCommand` della sessione), `_WaitForButton` (`usercmd`), `_Give` e `_GiveEmail` (item, PDA), `_SetModel` (renderer), `_SetInfluence`, `_LightFadeIn/Out` (`idLight`), `_SetGlobalShaderTime`.
+- **Non portati**: `UpdateVisuals` (nessun renderer), il parametro di luce di `idTarget_SetShaderTime` (`idLight`), il `SHADERPARM_MODE` che porte e mover scrivono su se stessi e sui `buddy`; `idTarget_WaitForButton` (`usercmd`), `_Give` e `_GiveEmail` (item, PDA), `_SetModel` (renderer), `_SetInfluence`, `_LightFadeIn/Out` (`idLight`), `_SetGlobalShaderTime` (`_EndLevel` e `_SessionCommand`: ondata 23).
 - Che nei `.def` veri `target_*` abbia quelle `spawnclass` non e' verificabile senza dati.
 - **Test** (progetto `Tests.D3Host`): `D3Game.ShaderParms` (6), `D3Game.Targets` (9), compilati e non eseguiti; nessuna parita' col C++.
+
+### Ondata 23: `idTarget_SessionCommand`, `idTarget_EndLevel` e il comando alla sessione
+
+| C++ | Pascal |
+|---|---|
+| `idTarget_SessionCommand`, `idTarget_EndLevel` | `TD3TargetSessionCommand`, `TD3TargetEndLevel` (`Target.SessionCommand`, `Target.EndLevel`; dichiarate da `TD3TargetClasses.Declare`) |
+| `gameLocal.sessionCommand` | `TD3GameLocal.SessionCommand`, `ID3EntityGame.SetSessionCommand`; azzerato da `NewMap` |
+| `gameReturn_t.sessionCommand` | `ID3SessionCommandSource` (`D3Host.Session.Intf`), implementata da `TD3MapRunner` (e inoltrata da `TD3EngineLinks`) |
+| il blocco di `idSessionLocal::RunGameTic` che lo legge | `TD3SessionCommand.Parse` (`D3Host.SessionCommand`, GPL v3), eseguito da `TD3Session.Frame` dopo il fotogramma |
+| `cvarSystem->SetCVarBool( "g_nightmare", true )` | `ID3NightmareCVar` (`NightmareCVar.Intf`), implementata da `TD3GameCVars` (`g_nightmare`, con il flag di archivio) |
+
+- Il comando **resta** finche' non si carica un'altra mappa (come nel C++): la sessione lo legge a ogni fotogramma; `map`/`devmap` caricano la mappa (che lo azzera), `died`/`disconnect` fermano, gli altri non fanno nulla.
+- Ramo **non demo** di `EndLevel` (`endOfGame` da' `disconnect`, non `endofDemo`); `nextMap` assente stampa il testo dell'originale (che nomina `idTarget_SessionCommand`).
+- **Non portati**: lo stato persistente del giocatore tra le mappe, la chiave `devmap` del serverinfo, il menu di riavvio dopo `died`, `stoprecording`, il comando `endOfDemo`; `idPlayer` che chiede `died`.
+- Una `map` verso un file che non c'e' esce da `Frame` come errore del gioco (`Couldn't load`): il programma termina con codice 1.
+- **Test** (progetto `Tests.D3Host`): `D3Game.SessionCommands` (7 piu' 6 casi di lettura del comando), uno in `Doom3.Application`; compilati e non eseguiti; nessuna parita' col C++.
 
 ## Decisioni
 

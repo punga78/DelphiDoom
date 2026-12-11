@@ -82,6 +82,10 @@ type
     function GetLevelScripts: ID3LevelScripts;
     /// <summary>The cvars the world writes; nil for a game that has none</summary>
     function GetWorldCVars: ID3WorldCVars;
+    /// <summary>gameLocal.sessionCommand: what the session is asked to do after this frame</summary>
+    procedure SetSessionCommand(const ACommand: AnsiString);
+    /// <summary>Sets <c>g_nightmare</c> (nothing for a game with no cvar for it)</summary>
+    procedure AllowNightmare;
   end;
 
   /// <summary>

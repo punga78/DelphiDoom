@@ -35,6 +35,7 @@ Dalla fase 2a-2c (ondata 10) la libreria ha anche:
 | `idConsoleLocal` (senza disegno) | `TD3Console` |
 | `idCommonLocal::Init`/`Shutdown`/`InitGame`/`ShutdownGame`/`Frame`/`GUIFrame`/`SingleAsyncTic`/`Async`/`Quit` | `TD3Lifecycle` |
 | (non e' `idSessionLocal`) sessione minima: mappa in corso o niente | `TD3Session` |
+| `idSessionLocal::RunGameTic`, il blocco di `ret.sessionCommand` (`map`, `devmap`, `died`, `disconnect`) | `TD3SessionCommand` |
 
 ```pascal
 LKeys := TD3KeyInput.Create(LCommands, LBuffer, LPrinter, LKeyText, LCVarServices);
