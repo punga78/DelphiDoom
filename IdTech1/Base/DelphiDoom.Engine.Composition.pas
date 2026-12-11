@@ -209,6 +209,7 @@ uses
   DelphiDoom.Engine.Configuration.Intf,
   DelphiDoom.Engine.Configuration.Defaults,
   DelphiDoom.Engine.Configuration.Table,
+  DelphiDoom.Engine.Configuration.Locations.Intf,
   DelphiDoom.Engine.CommandLine.Environment,
   DelphiDoom.Engine.Screenshot.Intf,
   DelphiDoom.Engine.Screenshot.Service,
@@ -225,7 +226,9 @@ uses
   DelphiDoom.Engine.GlDisplayOutput,
   DelphiDoom.Engine.GlParityFrameSource,
   DelphiDoom.Engine.GlVoxelItemBuilder,
+  DelphiDoom.Engine.GlConfiguration.Locations,
 {$ELSE}
+  DelphiDoom.Engine.Configuration.Locations,
   DelphiDoom.Engine.Video.DisplayModeApplier,
   DelphiDoom.Engine.Console.Browser,
   DelphiDoom.Engine.Video.DisplayOutput,
@@ -1839,6 +1842,7 @@ var
   LNetGame: IEngineNetGame;
   LInput: IInputPoller;
   LSettings: IConfigurationTable;
+  LLocations: IEngineConfigurationLocations;
   LThingFields: IEngineDehackedThingFields;
 begin
   // how a class of the engine stops the game: I_Error and I_Quit of i_system
@@ -1917,8 +1921,14 @@ begin
   LWadServices := TEngineWadServices.Create;
   ComposePak(LWadServices, LPakFiles, LPakContainers);
   // the console before anyone registers a command; the defaults after it (#CVARFORCE uses them)
-  // the rows of the options (m_defs), shared by the console and the defaults
-  LSettings := TEngineConfigurationTable.Build;
+  // the rows of the options (m_defs), shared by the console and the defaults; the renderer gives
+  // the variables that are only in one of the two builds
+{$IFDEF OPENGL}
+  LLocations := TEngineGlConfigurationLocations.Create;
+{$ELSE}
+  LLocations := TEngineConfigurationLocations.Create;
+{$ENDIF}
+  LSettings := TEngineConfigurationTable.Build(LLocations);
   LConsole := ComposeConsole(LLog, LContext, LCommandLine, LSaveFileNames, LLumps, LSettings,
     LRegistry, LInterpreter);
   LDefaults := ComposeDefaults(LRegistry, LInterpreter, LCommandLine, LSettings);
