@@ -216,6 +216,9 @@ implementation
 uses
   DelphiDoom.Keen.Arithmetic;
 
+const
+  SNewRowBadDirection = 'Keen: RFL_NewRow: bad direction';
+
 { TKeenRefresh }
 
 constructor TKeenRefresh.Create(const AVideo: IKeenVideo; const AGraphics: IKeenGraphics;
@@ -1025,7 +1028,7 @@ begin
         LCount := KEEN_PORTTILESHIGH;
       end;
   else
-    raise EKeenException.Create('Keen: RFL_NewRow: bad direction');
+    raise EKeenException.Create(SNewRowBadDirection);
   end;
   while LCount > 0 do
   begin
