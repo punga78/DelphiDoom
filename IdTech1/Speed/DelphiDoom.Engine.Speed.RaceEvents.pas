@@ -99,11 +99,31 @@ begin
   FCountdownStep := Ord(AStep);
   FCountdownTic := TTickState.LevelTime;
   case AStep of
-    TRacingCountdownStep.Engines: begin Say(SSpeedStartEngines); TSoundRoutines.S_StartSound(nil, 'speedhaste/STARTECH.RAW'); end;
-    TRacingCountdownStep.Three: begin Say('3'); TSoundRoutines.S_StartSound(nil, 'speedhaste/THREE.RAW'); end;
-    TRacingCountdownStep.Two: begin Say('2'); TSoundRoutines.S_StartSound(nil, 'speedhaste/TWO.RAW'); end;
-    TRacingCountdownStep.One: begin Say('1'); TSoundRoutines.S_StartSound(nil, 'speedhaste/ONE.RAW'); end;
-    TRacingCountdownStep.Go: begin Say(SSpeedGo); TSoundRoutines.S_StartSound(nil, 'speedhaste/GO.RAW'); end;
+    TRacingCountdownStep.Engines:
+      begin
+        Say(SSpeedStartEngines);
+        TSoundRoutines.S_StartSound(nil, 'speedhaste/STARTECH.RAW');
+      end;
+    TRacingCountdownStep.Three:
+      begin
+        Say('3');
+        TSoundRoutines.S_StartSound(nil, 'speedhaste/THREE.RAW');
+      end;
+    TRacingCountdownStep.Two:
+      begin
+        Say('2');
+        TSoundRoutines.S_StartSound(nil, 'speedhaste/TWO.RAW');
+      end;
+    TRacingCountdownStep.One:
+      begin
+        Say('1');
+        TSoundRoutines.S_StartSound(nil, 'speedhaste/ONE.RAW');
+      end;
+    TRacingCountdownStep.Go:
+      begin
+        Say(SSpeedGo);
+        TSoundRoutines.S_StartSound(nil, 'speedhaste/GO.RAW');
+      end;
   end;
 end;
 
