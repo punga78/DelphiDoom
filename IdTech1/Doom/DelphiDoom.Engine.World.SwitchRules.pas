@@ -395,7 +395,7 @@ begin
 
   if bossaction then
     case line.special of
-		// 0-tag specials, locked switches and teleporters need to be blocked for boss actions.
+    // 0-tag specials, locked switches and teleporters need to be blocked for boss actions.
       1,         // MANUAL DOOR RAISE
       32,        // MANUAL BLUE
       33,        // MANUAL RED
@@ -410,7 +410,7 @@ begin
       134,       // BlzOpenDoor RED
       136,       // BlzOpenDoor YELLOW
 
-		//jff 3/5/98 add ability to use teleporters for monsters
+    //jff 3/5/98 add ability to use teleporters for monsters
       195,       // switch teleporters
       174,
       210,       // silent switch teleporters

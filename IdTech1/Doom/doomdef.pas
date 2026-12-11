@@ -139,7 +139,10 @@ var
 
   SCREENWIDTH32PITCH: integer;
 
-  fullscreen: {$IFDEF OPENGL}boolean{$ELSE}integer = 0{$ENDIF};
+  fullscreen:
+{$IFDEF OPENGL}boolean
+{$ELSE}integer = 0
+{$ENDIF};
   zaxisshift: boolean = true;
   mousemove: boolean = false;
 

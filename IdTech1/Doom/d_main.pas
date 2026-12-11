@@ -903,9 +903,9 @@ end;
 
 var
   diskbusyend: integer = -1;
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   oldusemultithread: boolean = false;
-  {$ENDIF}
+{$ENDIF}
 
 //==============================================================================
 //
@@ -941,9 +941,9 @@ begin
   if TGameSession.GameState = GS_ENDOOM then
   begin
     TMainLocalRoutines.D_EndoomScreen.Draw;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer
-    {$ENDIF}
+{$ENDIF}
     exit;
   end;
 
@@ -995,7 +995,9 @@ begin
         begin
           if amstate = am_only then
             AM_Drawer;
-          if {$IFNDEF OPENGL}wipe or {$ENDIF}((viewheight <> SCREENHEIGHT) and viewfullscreen) then
+          if
+{$IFNDEF OPENGL}wipe or
+{$ENDIF}((viewheight <> SCREENHEIGHT) and viewfullscreen) then
             redrawsbar := true;
           if inhelpscreensstate and not inhelpscreens then
             redrawsbar := true; // just put away the help screen
@@ -1017,14 +1019,14 @@ begin
   // draw the view directly
   if TGameSession.GameState = GS_LEVEL then
   begin
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     if (amstate <> am_only) and (TGameSession.GameTic <> 0) then
     begin
       TMainLocalRoutines.D_RenderPlayerView(@TGameSession.Players[displayplayer]);
       if amstate = am_overlay then
         AM_Drawer;
     end;
-  {$ENDIF}
+{$ENDIF}
     if TGameSession.GameTic <> 0 then
       drawhu := true;
   end
@@ -1032,12 +1034,12 @@ begin
   begin
   // clean up border stuff
     palette := V_ReadPalette(PU_STATIC);
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     I_SetPalette(palette);
     V_SetPalette(palette);
-    {$ELSE}
+{$ELSE}
     IV_SetPalette(palette);
-    {$ENDIF}
+{$ENDIF}
     Z_ChangeTag(palette, PU_CACHE);
   end;
 
@@ -1135,9 +1137,9 @@ begin
   end
   else
   begin
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     diskbusy_height := 0;
-    {$ENDIF}
+{$ENDIF}
     // JVAL: Overlay Drawer before menus
     OVR_Drawer;
 
@@ -1147,7 +1149,7 @@ begin
 
   TMainLocalRoutines.D_NetGame.Update; // send out any new accumulation
 
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   // normal update
   if not wipe then
   begin
@@ -1177,7 +1179,7 @@ begin
   until done;
   videomode := oldvideomode;
   wipedisplay := false;
-  {$ENDIF}
+{$ENDIF}
 end;
 {$IFDEF OPENGL}
 begin
@@ -1308,7 +1310,7 @@ var
 {$ENDIF}
 begin
   V_PageDrawer(pagename);
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   if showfullhdlogo then
     if demosequence = 0 then
       if (SCREENWIDTH = 1920) and (SCREENHEIGHT = 1080) then
@@ -1322,7 +1324,7 @@ begin
           Z_ChangeTag(pt, PU_CACHE);
         end;
       end;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -1487,7 +1489,7 @@ begin
       wadfiles.Add(fname2);
       TPakRoutines.PAK_AddFile(fname2);
       D_CheckCustomWad(fname2);
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     // JVAL: If exists automatically loads GWA file
     // GL_xxxx lumps has lower priority from GWA files, that's for we
     // first add the *.GWA file.
@@ -1517,7 +1519,7 @@ begin
           end;
         end;
       end;
-    {$ENDIF}
+{$ENDIF}
     except
       printf('D_AddFile(): Can not add %s'#13#10, [fname1]);
     end;
@@ -1995,13 +1997,19 @@ var
 begin
   p := M_CheckParm('-fullscreen');
   if (p <> 0) and (p <= myargc - 1) then
-    fullscreen := {$IFDEF OPENGL}true{$ELSE}FULLSCREEN_SHARED{$ENDIF};
+    fullscreen :=
+{$IFDEF OPENGL}true
+{$ELSE}FULLSCREEN_SHARED
+{$ENDIF};
 
   p := M_CheckParm('-nofullscreen');
   if p = 0 then
     p := M_CheckParm('-windowed');
   if (p <> 0) and (p <= myargc - 1) then
-    fullscreen := {$IFDEF OPENGL}false{$ELSE}FULLSCREEN_OFF{$ENDIF};
+    fullscreen :=
+{$IFDEF OPENGL}false
+{$ELSE}FULLSCREEN_OFF
+{$ENDIF};
 
   p := M_CheckParm('-zaxisshift');
   if (p <> 0) and (p <= myargc - 1) then
@@ -2105,10 +2113,10 @@ begin
 
   D_ScreenSize.Resolve(SCREENWIDTH, SCREENHEIGHT);
 
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   WINDOWWIDTH := SCREENWIDTH;
   WINDOWHEIGHT := SCREENHEIGHT;
-  {$ENDIF}
+{$ENDIF}
 
   singletics := M_CheckParm('-singletics') > 0;
 
@@ -2283,29 +2291,61 @@ begin
   D_GameDefines.Add('doom');
 
   case gamemode of
-    shareware: begin D_GameDefines.Add('shareware'); D_GameDefines.Add('doom1'); end;
-    registered: begin D_GameDefines.Add('registered'); D_GameDefines.Add('doom1'); end;
-    commercial: begin D_GameDefines.Add('commercial'); D_GameDefines.Add('doom2'); end;
-    retail: begin D_GameDefines.Add('retail'); D_GameDefines.Add('doom1'); end;
+    shareware:
+      begin
+        D_GameDefines.Add('shareware');
+        D_GameDefines.Add('doom1');
+      end;
+    registered:
+      begin
+        D_GameDefines.Add('registered');
+        D_GameDefines.Add('doom1');
+      end;
+    commercial:
+      begin
+        D_GameDefines.Add('commercial');
+        D_GameDefines.Add('doom2');
+      end;
+    retail:
+      begin
+        D_GameDefines.Add('retail');
+        D_GameDefines.Add('doom1');
+      end;
   end;
 
   case gamemission of
     doom2: D_GameDefines.Add('doom2');
-    pack_tnt: begin D_GameDefines.Add('doom2'); D_GameDefines.Add('tnt'); end;
-    pack_plutonia: begin D_GameDefines.Add('doom2'); D_GameDefines.Add('plutonia'); end;
+    pack_tnt:
+      begin
+        D_GameDefines.Add('doom2');
+        D_GameDefines.Add('tnt');
+      end;
+    pack_plutonia:
+      begin
+        D_GameDefines.Add('doom2');
+        D_GameDefines.Add('plutonia');
+      end;
   end;
 
   case customgame of
     cg_chex: D_GameDefines.Add('chex');
-    cg_chex2: begin D_GameDefines.Add('chex'); D_GameDefines.Add('chex2'); end;
+    cg_chex2:
+      begin
+        D_GameDefines.Add('chex');
+        D_GameDefines.Add('chex2');
+      end;
     cg_hacx: D_GameDefines.Add('hacx');
     cg_freedoom: D_GameDefines.Add('freedoom');
-    cg_bfg2: begin D_GameDefines.Add('bfg'); D_GameDefines.Add('bfg2'); end;
+    cg_bfg2:
+      begin
+        D_GameDefines.Add('bfg');
+        D_GameDefines.Add('bfg2');
+      end;
   end;
 
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   D_GameDefines.Add('OPENGL');
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -2315,13 +2355,22 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.M_FindDefaultFile;
 begin
-  basedefault := {$IFDEF FPC}'Doom32f.ini'{$ELSE}'Doom32.ini'{$ENDIF};
+  basedefault :=
+{$IFDEF FPC}'Doom32f.ini'
+{$ELSE}'Doom32.ini'
+{$ENDIF};
   if (M_CheckParm('-shdev') > 0) or (M_CheckParm('-regdev') > 0) or (M_CheckParm('-comdev') > 0)then
-    basedefault := DEVDATA + {$IFDEF FPC}'Doom32f.ini'{$ELSE}'Doom32.ini'{$ENDIF};
+    basedefault := DEVDATA +
+{$IFDEF FPC}'Doom32f.ini'
+{$ELSE}'Doom32.ini'
+{$ENDIF};
   if M_CheckParmCDROM then
   begin
     printf(D_CDROM);
-    basedefault := CD_WORKDIR + {$IFDEF FPC}'Doom32f.ini'{$ELSE}'Doom32.ini'{$ENDIF};
+    basedefault := CD_WORKDIR +
+{$IFDEF FPC}'Doom32f.ini'
+{$ELSE}'Doom32.ini'
+{$ENDIF};
   end;
 end;
 
@@ -2930,7 +2979,10 @@ begin
     if showmessageboxonmodified then
     begin
       oldoutproc := outproc;
-      I_IOSetWindowHandle({$IFDEF FPC}0{$ELSE}SUC_GetHandle{$ENDIF});
+      I_IOSetWindowHandle(
+{$IFDEF FPC}0
+{$ELSE}SUC_GetHandle
+{$ENDIF});
       outproc := @I_IOMessageBox; // Print the message again to messagebox
       printf(MSG_MODIFIEDGAME);
       outproc := oldoutproc;
