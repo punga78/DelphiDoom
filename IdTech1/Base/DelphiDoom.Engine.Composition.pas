@@ -330,10 +330,16 @@ uses
   DelphiDoom.Blockmap.Factory,
   DelphiDoom.Engine.Udmf.MapLoader,
   DelphiDoom.Engine.Level.Intf,
+  DelphiDoom.Engine.Level.RendererSteps.Intf,
   DelphiDoom.Engine.Level.Loader,
   DelphiDoom.Engine.Level.MapReader,
   DelphiDoom.Engine.Level.Things,
   DelphiDoom.Engine.Level.Nodes,
+{$IFDEF OPENGL}
+  DelphiDoom.Engine.GlLevel.RendererSteps,
+{$ELSE}
+  DelphiDoom.Engine.Level.RendererSteps,
+{$ENDIF}
   DelphiDoom.Engine.Nodes.Intf,
   DelphiDoom.Engine.Nodes.GlbspRunner,
   DelphiDoom.Engine.Level.Blockmap,
@@ -976,6 +982,9 @@ var
   LGlbsp: IEngineGlbspRunner;
   LRules: ILevelGameRules;
   LUdmf: ILevelUdmf;
+  LMapReader: ILevelMapReader;
+  LLevelNodes: ILevelNodes;
+  LRendererSteps: ILevelRendererSteps;
   LLoader: ILevelLoader;
 begin
   if not TUdmfGames.TryFromName(TGameAliases.ProfileOf(_GAME, TGameProfileArea.Udmf), LGame) then
@@ -1001,17 +1010,23 @@ begin
   LRules := ComposeLevelRules(ALog, AContext, LNodesSource, ACommandLine, ARandom, ALumps,
     AShutdown);
 
-  LLoader := TLevelLoader.Create(AContext, LRules,
-    TEngineLevelMapReader.Create(LRules as ILevelGeometryRules, AContext, ALumps, AZone, ALog,
-      AShutdown),
-    TEngineLevelThings.Create(LRules as ILevelThingRules, ALumps, AZone),
-    TEngineLevelNodes.Create(LNodesSource, TNodesFactory.CreateGlDetector(LNodesSource),
-      TNodesFactory.CreateGlMapFinder(LNodesSource),
-      TNodesFactory.CreateGlbspInputBuilder(LNodesSource, LHexen), ATempFiles, ASaveFileNames,
-      LHexen, ALumps, AZone, ALog, AShutdown, LGlbsp),
+  LMapReader := TEngineLevelMapReader.Create(LRules as ILevelGeometryRules, AContext, ALumps, AZone,
+    ALog, AShutdown);
+  LLevelNodes := TEngineLevelNodes.Create(LNodesSource, TNodesFactory.CreateGlDetector(LNodesSource),
+    TNodesFactory.CreateGlMapFinder(LNodesSource),
+    TNodesFactory.CreateGlbspInputBuilder(LNodesSource, LHexen), ATempFiles, ASaveFileNames,
+    LHexen, ALumps, AZone, ALog, AShutdown, LGlbsp);
+  // what the renderer of the program does while a level is loaded
+{$IFDEF OPENGL}
+  LRendererSteps := TEngineGlLevelRendererSteps.Create(LMapReader, LLevelNodes, AContext, ALumps);
+{$ELSE}
+  LRendererSteps := TEngineLevelRendererSteps.Create(LMapReader, AContext, LRules);
+{$ENDIF}
+  LLoader := TLevelLoader.Create(AContext, LRules, LMapReader,
+    TEngineLevelThings.Create(LRules as ILevelThingRules, ALumps, AZone), LLevelNodes,
     TEngineLevelBlockmap.Create(TBlockmapFactory.CreateBuilder, TBlockmapFactory.CreateLumpReader,
       TBlockmapFactory.CreateSlimeTrailRemover, ACommandLine, ALumps, AZone, AShutdown),
-    LUdmf, AMusInfo, ARegistry, ARandom, ALumps, AZone);
+    LUdmf, AMusInfo, ARegistry, ARandom, ALumps, AZone, LRendererSteps);
   G_ConfigureLevel(LLoader);
   TMainRoutines.D_ConfigureLevel(LLoader);
 {$IFDEF OPENGL}
