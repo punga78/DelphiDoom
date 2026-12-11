@@ -94,6 +94,13 @@ function ZipCRC32(const Data: string): LongWord;
 
 implementation
 
+const
+  SZipGetUncompressedRange = 'TZipFile.GetUncompressed(): Index out of range.';
+  SZipCrcError = 'TZipFile.GetUncompressed(): CRC Error in "%s".';
+  SZipSetUncompressedRange = 'TZipFile.SetUncompressed(): Index out of range.';
+  SZipGetDateTimeRange = 'TZipFile.GetDateTime(): Index out of range.';
+  SZipSetDateTimeRange = 'TZipFile.SetDateTime(): Index out of range.';
+
 { TZipFile }
 
 //==============================================================================
@@ -293,8 +300,7 @@ var
   LoadedCrc32: LongWord;
 begin
   if (i < 0) or (i > High(Files)) then
-    raise Exception.Create(
-      'TZipFile.GetUncompressed(): Index out of range.');
+    raise Exception.Create(SZipGetUncompressedRange);
 
   Aheader := Chr(120) + Chr(156);
   //manufacture a 2 byte header for zlib; 4 byte footer is not required.
@@ -316,8 +322,7 @@ begin
 
   LoadedCRC32 := ZipCRC32(Result);
   if LoadedCRC32 <> Files[i].CommonFileHeader.Crc32 then
-    raise EZipFileCRCError.CreateFmt(
-      'TZipFile.GetUncompressed(): CRC Error in "%s".', [Files[i].filename]);
+    raise EZipFileCRCError.CreateFmt(SZipCrcError, [Files[i].filename]);
 end;
 
 //==============================================================================
@@ -331,8 +336,7 @@ var
   CompressedStream: TStringStream;
 begin
   if i > High(Files) then
-    raise Exception.Create(
-      'TZipFile.SetUncompressed(): Index out of range.');
+    raise Exception.Create(SZipSetUncompressedRange);
 
   CompressedStream := TStringStream.Create('');
   try {+}
@@ -429,8 +433,7 @@ end;
 function TZipFile.GetDateTime(i: integer): TDateTime;
 begin
   if i > High(Files) then
-    raise Exception.Create(
-      'TZipFile.GetDateTime(): Index out of range.');
+    raise Exception.Create(SZipGetDateTimeRange);
   Result := FileDateToDateTime(Files[i].CommonFileHeader.LastModFileTimeDate);
 end;
 
@@ -442,8 +445,7 @@ end;
 procedure TZipFile.SetDateTime(i: integer; const Value: TDateTime);
 begin
   if i > High(Files) then
-    raise Exception.Create(
-      'TZipFile.SetDateTime(): Index out of range.');
+    raise Exception.Create(SZipSetDateTimeRange);
   Files[i].CommonFileHeader.LastModFileTimeDate := DateTimeToFileDate(Value);
 end;
 
