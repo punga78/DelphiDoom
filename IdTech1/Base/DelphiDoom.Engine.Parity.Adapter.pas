@@ -6,14 +6,16 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Parity.Adapter;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  System.SysUtils,
   DelphiDoom.CommandLine.Intf,
-  DelphiDoom.Engine.Parity.FrameSource,
+  DelphiDoom.Engine.Parity.FrameSource.Intf,
   DelphiDoom.Engine.Parity.Hooks,
   DelphiDoom.Engine.Parity.StateSource,
   DelphiDoom.Engine.Shutdown.Intf,
@@ -47,22 +49,35 @@ type
     FFrameLog: IParityLog;
     FStateSource: TEngineParityStateSource;
     FFrameWriter: TFrameHashWriter;
-    FFrameSource: TEngineParityFrameSource;
+    FFrameSource: IEngineParityFrameSource;
+    FCreateFrameSource: TFunc<IEngineParityFrameSource>;
+    FWriteRenderFunctions: TProc<string>;
     FPilot: IParityPilot;
     FDumped: Boolean;
     FPilotDone: Boolean;
     FSaved: Boolean;
     FLayoutsWritten: Boolean;
-{$IFNDEF OPENGL}
     FRenderFunctionsFile: string;
     FRenderFunctionsDone: Boolean;
-{$ENDIF}
     procedure WriteSaveLayouts;
     procedure Resolve;
     procedure Activate;
     procedure DumpFrame;
   public
-    constructor Create(const AShutdown: IEngineShutdown);
+    /// <summary>The tools, off until the command line asks for one</summary>
+    /// <param name="AShutdown">Stops the program when an option is wrong</param>
+    /// <param name="ACreateFrameSource">
+    ///   Makes the frame of the renderer of this program; called only when the tools are on, after the zeroing
+    ///   of the memory is installed
+    /// </param>
+    /// <param name="AWriteRenderFunctions">
+    ///   Writes to a file the drawing functions of every detail level (DDPARITY_RENDERFUNCTIONS); nil in a
+    ///   program whose renderer has none, which then does not read the variable
+    /// </param>
+    /// <remarks>Raises EArgumentNilException if AShutdown or ACreateFrameSource is nil</remarks>
+    constructor Create(const AShutdown: IEngineShutdown;
+      const ACreateFrameSource: TFunc<IEngineParityFrameSource>; const AWriteRenderFunctions: TProc<string>);
+    /// <summary>Frees the writers of the state and of the frames</summary>
     destructor Destroy; override;
     /// <summary>
     ///   Gives the adapter the command line (it is made after the zone, which already needs the adapter's
@@ -73,25 +88,26 @@ type
     procedure AttachRandom(const ARandom: IGameRandom);
     /// <summary>Gives the adapter the clock that it must move at the end of every frame</summary>
     procedure AttachClock(AClock: TParitySwitchClock);
+    /// <summary>True when an option of the parity tools is on the command line</summary>
     function IsActive: Boolean;
+    /// <summary>The state of the tic that has just run: its hash, the automatic save and the end of the run</summary>
     procedure AfterTick;
+    /// <summary>The frame just drawn: its hash, the shots and the dump; then a frame of time goes by</summary>
     procedure AfterFrame;
+    /// <summary>The command of the player given by the automatic pilot, if there is one</summary>
     procedure BuildTicCmd(ACommand: Pticcmd_t);
+    /// <summary>Writes to the files what the logs still hold</summary>
     procedure Flush;
   end;
 
 implementation
 
 uses
-  System.SysUtils,
   System.Classes,
   DelphiDoom.Engine.Parity.PilotCommand,
   DelphiDoom.Parity.BitmapWriter,
   DelphiDoom.Parity.Factory,
   DelphiDoom.Parity.OptionsParser,
-{$IFNDEF OPENGL}
-  DelphiDoom.Engine.Renderer.FunctionDump,
-{$ENDIF}
   doomdef,
 {$IFDEF HEXEN}
   g_demo,
@@ -106,12 +122,17 @@ const
 
 { TEngineParity }
 
-constructor TEngineParity.Create(const AShutdown: IEngineShutdown);
+constructor TEngineParity.Create(const AShutdown: IEngineShutdown;
+  const ACreateFrameSource: TFunc<IEngineParityFrameSource>; const AWriteRenderFunctions: TProc<string>);
 begin
   inherited Create;
   if not Assigned(AShutdown) then
     raise EArgumentNilException.Create('AShutdown');
+  if not Assigned(ACreateFrameSource) then
+    raise EArgumentNilException.Create('ACreateFrameSource');
   FShutdown := AShutdown;
+  FCreateFrameSource := ACreateFrameSource;
+  FWriteRenderFunctions := AWriteRenderFunctions;
 end;
 
 procedure TEngineParity.AttachCommandLine(const ACommandLine: ICommandLine);
@@ -128,7 +149,6 @@ destructor TEngineParity.Destroy;
 begin
   FStateSource.Free;
   FFrameWriter.Free;
-  FFrameSource.Free;
   inherited Destroy;
 end;
 
@@ -151,7 +171,7 @@ var
   LEnvironment: string;
 begin
   // until the arguments are attached the command line is empty: ask again later
-  if (FCommandLine = nil) or (FCommandLine.Count = 0) then
+  if not Assigned(FCommandLine) or (FCommandLine.Count = 0) then
     Exit;
   FResolved := True;
   SetLength(LArguments, FCommandLine.Count);
@@ -171,10 +191,8 @@ begin
     end;
     // DDPARITY_RENDERFUNCTIONS = file: after the first tic the drawing functions that every detail level gives are
     // written to the file and the program ends (Tools\Verifica\247\Confronta-Funzioni.ps1); inert without it
-{$IFNDEF OPENGL}
-    if FOptions.IsActive then
+    if FOptions.IsActive and Assigned(FWriteRenderFunctions) then
       FRenderFunctionsFile := GetEnvironmentVariable('DDPARITY_RENDERFUNCTIONS');
-{$ENDIF}
     if FOptions.IsActive then
       Activate;
   except
@@ -200,7 +218,7 @@ begin
       FOptions.StateDetailLastTic);
     FStateSource := TEngineParityStateSource.Create(LSink, FRandom);
   end;
-  FFrameSource := TEngineParityFrameSource.Create;
+  FFrameSource := FCreateFrameSource();
   if FOptions.FrameHashFile <> '' then
   begin
     FFrameLog := TParityFactory.CreateFileLog(FOptions.FrameHashFile);
@@ -233,16 +251,14 @@ procedure TEngineParity.AfterTick;
 begin
   if (FOptions.SaveLayoutsFile <> '') and not FLayoutsWritten then
     WriteSaveLayouts;
-{$IFNDEF OPENGL}
   if (FRenderFunctionsFile <> '') and not FRenderFunctionsDone then
   begin
     FRenderFunctionsDone := True;
-    TEngineRendererFunctionDump.Write(FRenderFunctionsFile);
+    FWriteRenderFunctions(FRenderFunctionsFile);
     Flush;
     I_Quit;
   end;
-{$ENDIF}
-  if FStateSource <> nil then
+  if Assigned(FStateSource) then
     FStateSource.Publish(TGameSession.GameTic);
   // -autosave: the save is done at the start of the next tic, with the state of the end of this one
   if FOptions.AutoSave and not FSaved and (TGameSession.GameTic >= FOptions.AutoSaveTic) and (TGameSession.GameState = GS_LEVEL) then
@@ -297,11 +313,11 @@ var
   LWidth: Integer;
   LHeight: Integer;
 begin
-  if (FFrameWriter <> nil) and FFrameSource.Capture(LPixels, LBytesPerPixel, LLayout, LPaletteHash) then
+  if Assigned(FFrameWriter) and FFrameSource.Capture(LPixels, LBytesPerPixel, LLayout, LPaletteHash) then
     FFrameWriter.WriteFrame(TGameSession.GameTic, LLayout, LPixels, LBytesPerPixel, LPaletteHash);
   // the step "shot" of a script: this frame, beside the script (the menus stop the tics of the game,
   // so -framedump cannot ask for them)
-  if (FPilot <> nil) and (FOptions.AutoScriptFile <> '') then
+  if Assigned(FPilot) and (FOptions.AutoScriptFile <> '') then
   begin
     LShot := TEngineParityPilotCommand.TakePendingShot;
     if LShot > 0 then
@@ -314,13 +330,13 @@ begin
   if (FOptions.FrameDumpTic >= 0) and not FDumped and (TGameSession.GameTic >= FOptions.FrameDumpTic) then
     DumpFrame;
   // the end of a frame is the time that goes by
-  if FClock <> nil then
+  if Assigned(FClock) then
     FClock.AdvanceFrame;
 end;
 
 procedure TEngineParity.BuildTicCmd(ACommand: Pticcmd_t);
 begin
-  if FPilot = nil then
+  if not Assigned(FPilot) then
     Exit;
   if TEngineParityPilotCommand.Apply(FPilot, ACommand, TGameSession.GameTic) then
     Exit;
@@ -337,9 +353,9 @@ end;
 
 procedure TEngineParity.Flush;
 begin
-  if FStateLog <> nil then
+  if Assigned(FStateLog) then
     FStateLog.Flush;
-  if FFrameLog <> nil then
+  if Assigned(FFrameLog) then
     FFrameLog.Flush;
 end;
 
