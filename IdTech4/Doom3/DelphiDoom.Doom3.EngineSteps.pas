@@ -1,0 +1,197 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 headless program - the steps of idCommon::Init           }
+{                                                                              }
+{  Port of Doom 3 (id Software): of framework\Common.cpp (LoadGameDLL,         }
+{  UnloadGameDLL, InitCommands) and of framework\Session.cpp (Session_Map_f)   }
+{  what a program without a window needs. The game is not a DLL: it is the     }
+{  composition of the game library.                                            }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
+{                                                                              }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Doom3.EngineSteps;
+
+{$I DelphiDoom.Doom3.inc}
+
+interface
+
+uses
+  System.SysUtils, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Text.CmdArgs, DelphiDoom.Console.CmdSystem.Intf,
+  DelphiDoom.Console.CVar.Intf, DelphiDoom.D3Host.Intf, DelphiDoom.D3Host.Lifecycle.Intf,
+  DelphiDoom.D3Host.Session, DelphiDoom.D3Game.Composition, DelphiDoom.Doom3.CVars,
+  DelphiDoom.Doom3.DeclSubsystem, DelphiDoom.Doom3.EngineLinks;
+
+type
+  /// <summary>
+  ///   What <c>idCommonLocal::Init</c> does that the host library leaves to the program: the cvars, the <c>map</c>
+  ///   command and the load and unload of the game. The renderer, the language and the machine spec are not there.
+  /// </summary>
+  TD3EngineSteps = class(TInterfacedObject, ID3StartupSteps)
+  strict private
+    FEngineCVars: TD3EngineCVars;
+    FEngineCVarsRef: ID3CommonCVars;
+    FCVars: ICVarSystem;
+    FCommands: ICmdCommands;
+    FFiles: IIdLibFileSystem;
+    FDeclarations: TD3DeclSubsystem;
+    FDeclarationsRef: ID3Subsystem;
+    FLinks: TD3EngineLinks;
+    FLog: IIdLibLog;
+    FPrinter: ID3Printer;
+    FBasePath: AnsiString;
+    FSavePath: AnsiString;
+    FSession: TD3Session;
+    FGame: TD3GameComposition;
+    procedure MapCommand(const AArgs: TIdCmdArgs);
+  public
+    /// <summary>
+    ///   The links are not owned. <c>ABasePath</c> and <c>ASavePath</c> are the defaults of <c>fs_basepath</c> and
+    ///   <c>fs_savepath</c>.
+    /// </summary>
+    constructor Create(const AEngineCVars: TD3EngineCVars; const ACVars: ICVarSystem; const ACommands: ICmdCommands;
+      const AFiles: IIdLibFileSystem; const ADeclarations: TD3DeclSubsystem; const ALinks: TD3EngineLinks;
+      const ALog: IIdLibLog; const ABasePath, ASavePath: AnsiString);
+    destructor Destroy; override;
+    /// <summary>The session of the <c>map</c> command and the printer of its messages</summary>
+    procedure Attach(const ASession: TD3Session; const APrinter: ID3Printer);
+    /// <summary>The game (nil before <c>LoadGameDLL</c> and after <c>UnloadGameDLL</c>)</summary>
+    property Game: TD3GameComposition read FGame;
+    { ID3StartupSteps }
+    /// <summary>Nothing: the code is Pascal only</summary>
+    procedure InitSIMD;
+    /// <summary>Registers the cvars of the engine</summary>
+    procedure RegisterStaticVars;
+    /// <summary>Registers the command <c>map</c></summary>
+    procedure InitCommands;
+    /// <summary>Nothing: the dictionary is not ported</summary>
+    procedure InitLanguageDict;
+    /// <summary>Nothing: there is no renderer</summary>
+    procedure InitRenderSystem;
+    /// <summary>Builds the game</summary>
+    procedure LoadGameDLL;
+    /// <summary>Frees the game; harmless without one</summary>
+    procedure UnloadGameDLL;
+    /// <summary>Nothing: not ported</summary>
+    procedure SetMachineSpec;
+    /// <summary>Nothing: not ported</summary>
+    procedure ExecMachineSpec;
+    /// <summary>Nothing: there is no screen</summary>
+    procedure PrintLoadingMessage(const AText: AnsiString);
+  end;
+
+implementation
+
+uses
+  DelphiDoom.Console.CmdSystem.Types;
+
+const
+  SMapCommand = 'map';
+  SMapDescription = 'loads a map';
+  SMapFolder = 'maps/';
+  SMapExtension = '.map';
+  SCantFindMap = 'Can''t find map %s';
+
+constructor TD3EngineSteps.Create(const AEngineCVars: TD3EngineCVars; const ACVars: ICVarSystem;
+  const ACommands: ICmdCommands; const AFiles: IIdLibFileSystem; const ADeclarations: TD3DeclSubsystem;
+  const ALinks: TD3EngineLinks; const ALog: IIdLibLog; const ABasePath, ASavePath: AnsiString);
+begin
+  inherited Create;
+  FEngineCVars := AEngineCVars;
+  FEngineCVarsRef := AEngineCVars;
+  FCVars := ACVars;
+  FCommands := ACommands;
+  FFiles := AFiles;
+  FDeclarations := ADeclarations;
+  FDeclarationsRef := ADeclarations;
+  FLinks := ALinks;
+  FLog := ALog;
+  FBasePath := ABasePath;
+  FSavePath := ASavePath;
+end;
+
+destructor TD3EngineSteps.Destroy;
+begin
+  UnloadGameDLL;
+  inherited Destroy;
+end;
+
+procedure TD3EngineSteps.Attach(const ASession: TD3Session; const APrinter: ID3Printer);
+begin
+  FSession := ASession;
+  FPrinter := APrinter;
+end;
+
+procedure TD3EngineSteps.MapCommand(const AArgs: TIdCmdArgs);
+var
+  LName: string;
+  LData: TIdLibFileData;
+begin
+  LName := string(AArgs.Argv(1));
+  if (LName = '') or not Assigned(FSession) then
+    Exit;
+  // idStr::StripFileExtension
+  LName := ChangeFileExt(LName, '');
+  if not FFiles.TryReadFile(AnsiString(SMapFolder + LName + SMapExtension), False, LData) then
+  begin
+    FPrinter.Printf(AnsiString(Format(SCantFindMap, [SMapFolder + LName + SMapExtension])) + #10);
+    Exit;
+  end;
+  FSession.Map(AnsiString(SMapFolder + LName));
+end;
+
+procedure TD3EngineSteps.InitSIMD;
+begin
+end;
+
+procedure TD3EngineSteps.RegisterStaticVars;
+begin
+  FEngineCVars.RegisterEngineCVars(FBasePath, FSavePath);
+end;
+
+procedure TD3EngineSteps.InitCommands;
+begin
+  FCommands.AddCommand(SMapCommand, MapCommand, CMD_FL_SYSTEM, SMapDescription);
+end;
+
+procedure TD3EngineSteps.InitLanguageDict;
+begin
+end;
+
+procedure TD3EngineSteps.InitRenderSystem;
+begin
+end;
+
+procedure TD3EngineSteps.LoadGameDLL;
+begin
+  FGame := TD3GameComposition.Create(FFiles, FLog, FDeclarations.Manager, FCVars);
+  FLinks.SetGame(FGame);
+end;
+
+procedure TD3EngineSteps.UnloadGameDLL;
+begin
+  if Assigned(FLinks) then
+    FLinks.SetGame(nil);
+  FreeAndNil(FGame);
+end;
+
+procedure TD3EngineSteps.SetMachineSpec;
+begin
+end;
+
+procedure TD3EngineSteps.ExecMachineSpec;
+begin
+end;
+
+procedure TD3EngineSteps.PrintLoadingMessage(const AText: AnsiString);
+begin
+end;
+
+end.

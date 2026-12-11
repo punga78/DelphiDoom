@@ -1,0 +1,171 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: tests of the Doom 3 game library - the composition root         }
+{                                                                              }
+{  Production classes over files, log and declarations in memory and a real    }
+{  cvar system. No C++ parity: the pieces have their own.                      }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Tests.D3Game.Composition;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.Tests.IdLib.Fakes;
+
+type
+  [TestFixture]
+  [Category('D3Game')]
+  TTestD3GameComposition = class
+  strict private
+    FFiles: TIdLibMemoryFileSystem;
+    FFilesRef: IIdLibFileSystem;
+    FLog: TIdLibLogRecorder;
+    FLogRef: IIdLibLog;
+    FManager: IDeclManager;
+    FConsole: TIdTech4Console;
+    FComposition: TD3GameComposition;
+    procedure Compose;
+    procedure Frames(const ACount: Integer);
+  public
+    [Setup]
+    procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure DovrebbeCaricareLaMappaConIlGiocatore;
+    [Test]
+    procedure DovrebbeEseguireGliScriptFinoAllaPortaAperta;
+    [Test]
+    procedure DovrebbeFarGirareDueMappeDiSeguito;
+    [Test]
+    procedure DovrebbeRegistrareICvarDelGioco;
+    [Test]
+    procedure DovrebbeChiudersiConUnaMappaCaricata;
+    [Test]
+    procedure DovrebbeDareErroreSeLoScriptPredefinitoNonCompila;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.Tests.D3Game.SyntheticData;
+
+const
+  // enough frames of 16 ms for the door to travel its way
+  DOOR_FRAMES = 200;
+
+procedure TTestD3GameComposition.Setup;
+var
+  LSource: TDeclMemorySource;
+  LSourceRef: IInterface;
+begin
+  FFiles := TIdLibMemoryFileSystem.Create;
+  FFilesRef := FFiles;
+  FFiles.SetFile('script/doom_defs.script', TD3SyntheticData.DOOM_DEFS);
+  FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN);
+  FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True));
+  FFiles.SetFile('maps/a.script', TD3MapRig.DoorScript('A'));
+  FFiles.SetFile('maps/b.map', TD3MapRig.MapText(True));
+  FFiles.SetFile('maps/b.script', TD3MapRig.DoorScript('B'));
+  FLog := TIdLibLogRecorder.Create;
+  FLogRef := FLog;
+  LSource := TDeclMemorySource.Create;
+  LSourceRef := LSource;
+  LSource.Add('def/maps.def', TD3SyntheticData.DECLS);
+  LSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
+  // as idDeclManagerLocal::Init leaves it: the types and the folders of the materials, not the ones of the game
+  FManager := TDeclFactory.CreateStandardManager(LSource, FLogRef, True);
+  FConsole := TIdTech4Console.Create(FLogRef);
+  FConsole.Init;
+end;
+
+procedure TTestD3GameComposition.TearDown;
+begin
+  FreeAndNil(FComposition);
+  FManager := nil;
+  FConsole.Shutdown;
+  FreeAndNil(FConsole);
+  FLogRef := nil;
+  FFilesRef := nil;
+end;
+
+procedure TTestD3GameComposition.Compose;
+begin
+  FComposition := TD3GameComposition.Create(FFilesRef, FLogRef, FManager, FConsole.CVars);
+end;
+
+procedure TTestD3GameComposition.Frames(const ACount: Integer);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 1 to ACount do
+    FComposition.Runner.RunFrame(LIndex);
+end;
+
+procedure TTestD3GameComposition.DovrebbeCaricareLaMappaConIlGiocatore;
+begin
+  Compose;
+  Assert.IsFalse(FLog.Entries.Text.Contains('default function ran'), 'doom_main non gira prima di una mappa');
+  FComposition.Loader.LoadMap('maps/a');
+  Assert.AreEqual('maps/a', string(FComposition.Game.GetMapName));
+  Assert.IsNotNull(FComposition.Game.FindEntity('door1'), 'porta');
+  Assert.IsNotNull(FComposition.Game.FindEntity('player1'), 'giocatore');
+end;
+
+procedure TTestD3GameComposition.DovrebbeEseguireGliScriptFinoAllaPortaAperta;
+begin
+  Compose;
+  FComposition.Loader.LoadMap('maps/a');
+  Frames(DOOR_FRAMES);
+  Assert.IsTrue(FLog.Entries.Text.Contains('main A'), FLog.Entries.Text);
+  Assert.IsTrue(FLog.Entries.Text.Contains('door A open'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameComposition.DovrebbeFarGirareDueMappeDiSeguito;
+begin
+  Compose;
+  FComposition.Loader.LoadMap('maps/a');
+  Frames(3);
+  FComposition.Loader.LoadMap('maps/b');
+  Frames(DOOR_FRAMES);
+  Assert.IsTrue(FLog.Entries.Text.Contains('door B open'), FLog.Entries.Text);
+  Assert.IsFalse(FLog.Entries.Text.Contains('door A open'), 'il thread della prima mappa e finito');
+  FComposition.Loader.UnloadMap;
+  Assert.IsNull(FComposition.Game.FindEntity('door1'));
+  Assert.AreEqual(0, FComposition.Machine.NumThreads);
+end;
+
+procedure TTestD3GameComposition.DovrebbeRegistrareICvarDelGioco;
+begin
+  Compose;
+  Assert.IsNotNull(FConsole.CVars.Find('g_skill'));
+  Assert.IsNotNull(FConsole.CVars.Find('g_gravity'));
+end;
+
+procedure TTestD3GameComposition.DovrebbeChiudersiConUnaMappaCaricata;
+begin
+  Compose;
+  FComposition.Loader.LoadMap('maps/a');
+  Frames(3);
+  FreeAndNil(FComposition);
+  Assert.Pass;
+end;
+
+procedure TTestD3GameComposition.DovrebbeDareErroreSeLoScriptPredefinitoNonCompila;
+begin
+  FFiles.SetFile('script/doom_main.script', 'this is not a script'#10);
+  Assert.WillRaiseAny(
+    procedure
+    begin
+      Compose;
+    end);
+end;
+
+end.

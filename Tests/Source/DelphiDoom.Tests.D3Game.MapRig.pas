@@ -46,6 +46,8 @@ type
     destructor Destroy; override;
     /// <summary>Puts <c>maps/name.map</c> (a floor, a door and the given script) in the files</summary>
     procedure AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean = False);
+    /// <summary>The text of the map of <c>AddMap</c></summary>
+    class function MapText(const AWithPlayerStart: Boolean): AnsiString; static;
     /// <summary>A script whose main prints, opens the door, waits for it and prints again</summary>
     class function DoorScript(const ATag: AnsiString): AnsiString; static;
     /// <summary>Runs frames</summary>
@@ -198,14 +200,16 @@ begin
 end;
 
 procedure TD3MapRig.AddMap(const AName, AScript: AnsiString; const AWithPlayerStart: Boolean);
-var
-  LMap: AnsiString;
 begin
-  LMap := SMap;
-  if AWithPlayerStart then
-    LMap := LMap + SPlayerStart;
-  FScripts.Files.SetFile('maps/' + AName + '.map', LMap);
+  FScripts.Files.SetFile('maps/' + AName + '.map', MapText(AWithPlayerStart));
   FScripts.Files.SetFile('maps/' + AName + '.script', AScript);
+end;
+
+class function TD3MapRig.MapText(const AWithPlayerStart: Boolean): AnsiString;
+begin
+  Result := SMap;
+  if AWithPlayerStart then
+    Result := Result + SPlayerStart;
 end;
 
 class function TD3MapRig.DoorScript(const ATag: AnsiString): AnsiString;

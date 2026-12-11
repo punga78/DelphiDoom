@@ -1,0 +1,239 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - composition root of the game              }
+{                                                                              }
+{  Port of Doom 3 (id Software): the part of game\Game_local.cpp (Init,        }
+{  Shutdown) that this game has, in its order: the decl folders of the game,   }
+{  the script events, the classes of the entities, the default script.         }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
+{                                                                              }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.Composition;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Console.CVar.Intf, DelphiDoom.Decl.Intf,
+  DelphiDoom.Collision.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Machine,
+  DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassSystem,
+  DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
+  DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld;
+
+type
+  /// <summary>
+  ///   The only place of the game library that knows the concrete classes: builds, once, the machine of the scripts,
+  ///   the clip, the classes of the entities, the game and the map runner, with the production adapters over the four
+  ///   services of the engine it receives (files, log, declarations, cvars). One object serves one map after another.
+  ///   <para>The declaration manager must be as <c>idDeclManagerLocal::Init</c> leaves it (standard types and the
+  ///   folders of materials, skins and sounds); the folders of the game are registered here. Free this object before
+  ///   the declarations and the cvar system are shut down: the destructor unloads the map.</para>
+  /// </summary>
+  TD3GameComposition = class
+  strict private
+    FCatalog: ICollisionMaterialCatalog;
+    FCollision: ICollisionModelManager;
+    // the class references are for Attach, the interfaces keep the objects alive
+    FScriptHost: TD3ScriptHost;
+    FScriptHostRef: IDoomScriptHost;
+    FScriptWorld: TD3ScriptWorld;
+    FScriptWorldRef: IDoomScriptWorld;
+    FMachine: TDoomScriptMachine;
+    FEvents: TD3EntityEvents;
+    FBridge: TD3ScriptBridge;
+    FClip: TD3Clip;
+    FClasses: TD3ClassSystem;
+    FGame: TD3GameLocal;
+    FRunner: ID3GameRunner;
+    FLoader: ID3MapLoader;
+    procedure RegisterDeclFolders(const ARegistry: IDeclRegistry);
+    procedure BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
+      const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
+    procedure DeclareClasses;
+    procedure BuildRunner(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const ACollisionLog: ILog);
+  public
+    /// <summary>
+    ///   <c>idGameLocal::Init</c>. The files are the ones of the game (maps, scripts), the log receives what the game
+    ///   prints, <c>ACollisionLog</c> may be nil. Raises if the default script does not compile.
+    /// </summary>
+    constructor Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const AManager: IDeclManager;
+      const ACVars: ICVarSystem; const ACollisionLog: ILog = nil);
+    destructor Destroy; override;
+    /// <summary>The game</summary>
+    property Game: TD3GameLocal read FGame;
+    /// <summary>The machine of the scripts</summary>
+    property Machine: TDoomScriptMachine read FMachine;
+    /// <summary>Loads a map (<c>maps/name</c>) and spawns the player of client 0; unloads it</summary>
+    property Loader: ID3MapLoader read FLoader;
+    /// <summary>Runs a frame of the game</summary>
+    property Runner: ID3GameRunner read FRunner;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
+  DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
+  DelphiDoom.D3Game.ScriptClock.Intf, DelphiDoom.D3Game.CVars, DelphiDoom.D3Game.LogPrinter,
+  DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.MaterialCatalog, DelphiDoom.D3Game.LevelScripts,
+  DelphiDoom.D3Game.MapSteps.Skill, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.MapCollision,
+  DelphiDoom.D3Game.MapScript, DelphiDoom.D3Game.MapRunner, DelphiDoom.D3Game.PlayerMapLoader;
+
+const
+  // SCRIPT_DEFAULT of Game_local.h
+  SDefaultScript = 'script/doom_main.script';
+  SPlayerStartClass = 'idPlayerStart';
+  SEntityClass = 'idEntity';
+
+constructor TD3GameComposition.Create(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
+  const AManager: IDeclManager; const ACVars: ICVarSystem; const ACollisionLog: ILog);
+var
+  LPrinter: ID3GamePrinter;
+begin
+  inherited Create;
+  RegisterDeclFolders(AManager.GetRegistry);
+  LPrinter := TD3GameLogPrinter.Create(ALog);
+
+  // the manager of the collision asks the catalog for _tracemodel at once
+  FCatalog := TD3MaterialCatalog.Create(AManager);
+  FCollision := TCollisionFactory.CreateManager(FCatalog, ACollisionLog);
+
+  BuildGame(AFiles, LPrinter, ALog, AManager, ACVars);
+  DeclareClasses;
+  // what the program has now is what a restart after a map goes back to
+  FMachine.ScriptProgram.Startup(SDefaultScript);
+  BuildRunner(AFiles, ALog, ACollisionLog);
+end;
+
+destructor TD3GameComposition.Destroy;
+begin
+  if Assigned(FLoader) then
+    FLoader.UnloadMap;
+  // the runner goes before the game
+  FLoader := nil;
+  FRunner := nil;
+  // the host and the world keep a bare pointer to the game
+  if Assigned(FScriptHost) then
+    FScriptHost.Attach(nil);
+  if Assigned(FScriptWorld) then
+    FScriptWorld.Attach(nil);
+  FGame.Free;
+  FClasses.Free;
+  FBridge.Free;
+  FEvents.Free;
+  FClip.Free;
+  // the models point to the materials of the catalog: the manager goes first
+  FCollision := nil;
+  FCatalog := nil;
+  FMachine.Free;
+  FScriptWorldRef := nil;
+  FScriptHostRef := nil;
+  inherited Destroy;
+end;
+
+procedure TD3GameComposition.RegisterDeclFolders(const ARegistry: IDeclRegistry);
+begin
+  // idGameLocal::Init; the model and export types (md5) are not ported
+  ARegistry.RegisterDeclFolder('def', '.def', DECL_ENTITYDEF);
+  ARegistry.RegisterDeclFolder('fx', '.fx', DECL_FX);
+  ARegistry.RegisterDeclFolder('particles', '.prt', DECL_PARTICLE);
+  ARegistry.RegisterDeclFolder('af', '.af', DECL_AF);
+  ARegistry.RegisterDeclFolder('newpdas', '.pda', DECL_PDA);
+end;
+
+procedure TD3GameComposition.BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
+  const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
+var
+  LCVars: TD3GameCVars;
+  LSettings: ID3GameSettings;
+  LScriptCVars: ID3ScriptCVars;
+  LWorldCVars: ID3WorldCVars;
+  LSkillCVar: ID3SkillCVar;
+  LServices: TD3GameServices;
+begin
+  LCVars := TD3GameCVars.Create(ACVars);
+  LSettings := LCVars;
+  LScriptCVars := LCVars;
+  LWorldCVars := LCVars;
+  LSkillCVar := LCVars;
+
+  // the machine is built before the game
+  FScriptHost := TD3ScriptHost.Create(LScriptCVars, APrinter);
+  FScriptHostRef := FScriptHost;
+  FScriptWorld := TD3ScriptWorld.Create(APrinter);
+  FScriptWorldRef := FScriptWorld;
+  FMachine := TDoomScriptFactory.CreateMachine(FScriptHostRef, FScriptWorldRef, ALog, AFiles);
+
+  FEvents := TD3EntityEvents.Create(FMachine.Events);
+  FBridge := TD3ScriptBridge.Create(FMachine);
+  FClip := TD3Clip.Create(FCollision, nil, APrinter);
+
+  LServices := Default(TD3GameServices);
+  LServices.Printer := APrinter;
+  LServices.EntityDefs := TD3DeclEntityDefs.Create(AManager);
+  LServices.SpawnFunctions := FBridge;
+  LServices.ScriptNames := FBridge;
+  LServices.Settings := LSettings;
+  LServices.MapSteps := TD3SkillMapSteps.Create(FBridge, LSkillCVar);
+  LServices.EventCanceller := FBridge;
+  LServices.EntityObserver := FBridge;
+  LServices.Events := FEvents;
+  LServices.EventQueue := FBridge;
+  LServices.ScriptFunctions := FBridge;
+  LServices.ScriptThreads := FBridge;
+  LServices.Clip := FClip;
+  LServices.LevelScripts := TD3LevelScripts.Create(AFiles, FMachine.ScriptProgram);
+  LServices.WorldCVars := LWorldCVars;
+
+  FClasses := TD3ClassSystem.Create(APrinter, FMachine.Events, FBridge);
+  FGame := TD3GameLocal.Create(LServices, FClasses);
+  FBridge.Attach(FGame);
+  FScriptHost.Attach(FGame);
+  FScriptWorld.Attach(FGame);
+end;
+
+procedure TD3GameComposition.DeclareClasses;
+var
+  LGame: TD3GameLocal;
+begin
+  TD3WorldClasses.Declare(FClasses, FEvents, FGame);
+  // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
+  // player starts
+  LGame := FGame;
+  FClasses.Declare(SPlayerStartClass, SEntityClass,
+    function: TD3Class
+    begin
+      Result := TD3Entity.Create(LGame, LGame);
+    end, TD3Entity.SpawnClass);
+  FClasses.Init;
+  FBridge.BindClasses(FClasses);
+end;
+
+procedure TD3GameComposition.BuildRunner(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
+  const ACollisionLog: ILog);
+var
+  LRunner: TD3MapRunner;
+  LRunnerLoader: ID3MapLoader;
+  LClock: ID3ScriptClock;
+begin
+  LClock := FScriptHost;
+  LRunner := TD3MapRunner.Create(FGame, TMapFileFactory.CreateReader(AFiles, ALog),
+    TD3MapCollision.Create(FCollision, FCatalog, AFiles, TProcFileFactory.CreateReader(AFiles, ALog),
+      ACollisionLog),
+    TD3MapScript.Create(FMachine), LClock);
+  FRunner := LRunner;
+  LRunnerLoader := LRunner;
+  FLoader := TD3PlayerMapLoader.Create(LRunnerLoader, FGame);
+end;
+
+end.
