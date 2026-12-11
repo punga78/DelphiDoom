@@ -12,13 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Path.FlowFields;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Path.Types,
+  System.SysUtils, System.Classes, DelphiDoom.War.Level.Types, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Path.Types,
   DelphiDoom.War.Path.NodeHeap, DelphiDoom.War.Path.FlowField;
 
 type
@@ -59,6 +61,17 @@ type
     function Get(ATileX, ATileY: Integer): TWarFlowField;
     /// <summary>wpath_ensureFlowField: the field of the goal tile, made now only if it was never made</summary>
     function Ensure(ATileX, ATileY: Integer): TWarFlowField;
+    /// <summary>
+    ///   Every field that was made, with its goal, and the counters. A field is game data and can not be computed again
+    ///   from the grid of now: it keeps what was on the map when it was made
+    /// </summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Replaces the fields with those that SaveTo wrote: the goals that are not in the data lose their field, the
+    ///   others keep their object. EWarException if the data are not those of flow fields (they are then to be thrown
+    ///   away), EReadError if they end too soon
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>How many goals have a field</summary>
     property Count: Integer read FCount;
     /// <summary>How many fields were computed (a goal computed twice counts twice)</summary>
@@ -81,6 +94,9 @@ uses
 const
   FNV_BASIS = 2166136261;
   FNV_PRIME = 16777619;
+
+resourcestring
+  SWarFlowFieldsBadData = 'The saved flow fields are damaged';
 
 { TWarFlowFields }
 
@@ -255,6 +271,60 @@ begin
   Result := Get(ATileX, ATileY);
   if not Assigned(Result) then
     Result := Compute(ATileX, ATileY);
+end;
+
+procedure TWarFlowFields.SaveTo(const AStream: TStream);
+var
+  LIndex: Integer;
+begin
+  AStream.WriteBuffer(FComputeCount, SizeOf(FComputeCount));
+  AStream.WriteBuffer(FSignature, SizeOf(FSignature));
+  AStream.WriteBuffer(FTrackSignature, SizeOf(FTrackSignature));
+  AStream.WriteBuffer(FCount, SizeOf(FCount));
+  for LIndex := 0 to High(FFields) do
+    if Assigned(FFields[LIndex]) then
+    begin
+      AStream.WriteBuffer(LIndex, SizeOf(LIndex));
+      FFields[LIndex].SaveTo(AStream);
+    end;
+end;
+
+procedure TWarFlowFields.LoadFrom(const AStream: TStream);
+var
+  LCount: Integer;
+  LItem: Integer;
+  LIndex: Integer;
+  LNext: Integer;
+begin
+  AStream.ReadBuffer(FComputeCount, SizeOf(FComputeCount));
+  AStream.ReadBuffer(FSignature, SizeOf(FSignature));
+  AStream.ReadBuffer(FTrackSignature, SizeOf(FTrackSignature));
+  AStream.ReadBuffer(LCount, SizeOf(LCount));
+  if (LCount < 0) or (LCount > Length(FFields)) then
+    raise EWarException.Create(SWarFlowFieldsBadData);
+  // the goals are written in ascending order: LNext is the first one not yet decided
+  LNext := 0;
+  for LItem := 1 to LCount do
+  begin
+    AStream.ReadBuffer(LIndex, SizeOf(LIndex));
+    if (LIndex < LNext) or (LIndex > High(FFields)) then
+      raise EWarException.Create(SWarFlowFieldsBadData);
+    while LNext < LIndex do
+    begin
+      FreeAndNil(FFields[LNext]);
+      Inc(LNext);
+    end;
+    if not Assigned(FFields[LIndex]) then
+      FFields[LIndex] := TWarFlowField.Create;
+    FFields[LIndex].LoadFrom(AStream);
+    Inc(LNext);
+  end;
+  while LNext <= High(FFields) do
+  begin
+    FreeAndNil(FFields[LNext]);
+    Inc(LNext);
+  end;
+  FCount := LCount;
 end;
 
 end.

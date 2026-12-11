@@ -12,13 +12,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Path.FlowField;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Path.Types;
+  System.Classes, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Types, DelphiDoom.War.Path.Types;
 
 type
   /// <summary>
@@ -44,6 +46,13 @@ type
     ///   outside the map is the zero vector too
     /// </summary>
     function Sample(ATileX, ATileY: Integer): TWarVec2;
+    /// <summary>The costs and the directions of every tile, as they are in memory</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>
+    ///   Takes back what SaveTo wrote. EWarException for a direction that does not exist, EReadError if the data end
+    ///   too soon
+    /// </summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>The cost of the tile number AIndex (y * 64 + x)</summary>
     property Cost[AIndex: Integer]: Integer read GetCost;
     /// <summary>The direction (0..7, 8 for none) of the tile number AIndex</summary>
@@ -55,6 +64,9 @@ implementation
 uses
   System.SysUtils, DelphiDoom.War.Types, DelphiDoom.War.Map.Types, DelphiDoom.War.Map.PathGrid,
   DelphiDoom.War.Model.Math;
+
+resourcestring
+  SWarFlowFieldBadData = 'The saved flow field has a direction that does not exist';
 
 { TWarFlowField }
 
@@ -87,6 +99,23 @@ procedure TWarFlowField.SetTile(AIndex, ACost, ADirection: Integer);
 begin
   FCost[AIndex] := ACost;
   FDirs[AIndex] := Byte(ADirection);
+end;
+
+procedure TWarFlowField.SaveTo(const AStream: TStream);
+begin
+  AStream.WriteBuffer(FCost, SizeOf(FCost));
+  AStream.WriteBuffer(FDirs, SizeOf(FDirs));
+end;
+
+procedure TWarFlowField.LoadFrom(const AStream: TStream);
+var
+  LIndex: Integer;
+begin
+  AStream.ReadBuffer(FCost, SizeOf(FCost));
+  AStream.ReadBuffer(FDirs, SizeOf(FDirs));
+  for LIndex := 0 to High(FDirs) do
+    if FDirs[LIndex] > WAR_FLOW_NO_DIRECTION then
+      raise EWarException.Create(SWarFlowFieldBadData);
 end;
 
 function TWarFlowField.GetCost(AIndex: Integer): Integer;

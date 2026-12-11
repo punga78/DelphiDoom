@@ -13,13 +13,15 @@
 {******************************************************************************}
 unit DelphiDoom.War.Model.FlowSteering;
 
+{$I DelphiDoom.War.inc}
+
 {$R-}
 {$Q-}
 
 interface
 
 uses
-  System.SysUtils, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types,
+  System.SysUtils, System.Classes, DelphiDoom.War.Map.PathGrid, DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types,
   DelphiDoom.War.Model.Context, DelphiDoom.War.Model.StateMachine, DelphiDoom.War.Model.Intf,
   DelphiDoom.War.Model.Rvo, DelphiDoom.War.Path.FlowFields, DelphiDoom.War.Path.FlowField, DelphiDoom.War.Path.Intf;
 
@@ -32,7 +34,7 @@ type
   ///   from the grid of the units of the tic before (Context.UnitGrid) with their position of now and the velocity that
   ///   their move state kept. The two passes loop over the moving units themselves (TWarMoveState.ForEachActive)
   /// </summary>
-  TWarFlowSteering = class(TInterfacedObject, IWarMovementSteering, IWarFlowFieldSource)
+  TWarFlowSteering = class(TInterfacedObject, IWarMovementSteering, IWarFlowFieldSource, IWarSteeringState)
   strict private
     FMachine: TWarStateMachine;
     FContext: TWarModelContext;
@@ -48,10 +50,18 @@ type
     /// </summary>
     constructor Create(const AMachine: TWarStateMachine; const AGrid: TWarPathGrid);
     destructor Destroy; override;
+    /// <summary>IWarMovementSteering: the velocity that every moving unit wants, along its flow field</summary>
     procedure UpdatePreferredVelocities;
+    /// <summary>IWarMovementSteering: the velocity that every moving unit gets with the other units around it</summary>
     procedure UpdateAdjustedVelocities;
+    /// <summary>IWarMovementSteering: the field of the goal is made again from the grid of now</summary>
     procedure RefreshFlowField(const AGoalPosition: TWarVec2);
+    /// <summary>IWarMovementSteering: the field of the target of a move command is made before the orders</summary>
     procedure PlanMove(const ATargetPosition: TWarVec2);
+    /// <summary>IWarSteeringState: the flow fields (the neighbors of the avoidance are of the moment)</summary>
+    procedure SaveTo(const AStream: TStream);
+    /// <summary>IWarSteeringState: the flow fields are replaced with the saved ones</summary>
+    procedure LoadFrom(const AStream: TStream);
     /// <summary>IWarFlowFieldSource: wpath_computeFlowField, for the debug drawing of the flow field</summary>
     function ComputeFlowField(ATileX, ATileY: Integer): TWarFlowField;
     /// <summary>
@@ -93,6 +103,16 @@ destructor TWarFlowSteering.Destroy;
 begin
   FFields.Free;
   inherited;
+end;
+
+procedure TWarFlowSteering.SaveTo(const AStream: TStream);
+begin
+  FFields.SaveTo(AStream);
+end;
+
+procedure TWarFlowSteering.LoadFrom(const AStream: TStream);
+begin
+  FFields.LoadFrom(AStream);
 end;
 
 procedure TWarFlowSteering.UpdatePreferredVelocities;

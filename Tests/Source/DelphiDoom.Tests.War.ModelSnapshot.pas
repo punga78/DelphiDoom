@@ -13,13 +13,14 @@ interface
 
 uses
   System.SysUtils, System.Classes, DUnitX.TestFramework, DelphiDoom.War.Sound.Intf, DelphiDoom.War.Model.Types,
-  DelphiDoom.War.Model.Snapshot,
+  DelphiDoom.War.Model.Snapshot, DelphiDoom.War.Path.FlowFields,
   DelphiDoom.Tests.War.ModelRig;
 
 type
   /// <summary>
   ///   A battle of the model (melee, arrows, a march, a selection) is stopped in the middle, its state is taken and put
-  ///   into another world with another generator: the two must go on in the same way, tic after tic
+  ///   into another world with another generator: the two must go on in the same way, tic after tic. The same with the
+  ///   flow fields and the avoidance, on a map with walls
   /// </summary>
   [TestFixture]
   [Category('war')]
@@ -44,6 +45,11 @@ type
     function Dump(const ARig: TModelRig; ATic: Integer): string;
     procedure AssertSameDump(ATic: Integer);
     procedure AssertSameBytes(const AExpected, AActual: TBytes; const AMessage: string);
+    function Fields(const ARig: TModelRig): TWarFlowFields;
+    procedure Wall(AX, AY, AWidth, AHeight: Integer);
+    procedure PlayAMarchOnAMap;
+    procedure AssertSameFlowFields;
+    procedure AssertSameUnitGrid;
   public
     [Setup]
     procedure Setup;
@@ -64,13 +70,24 @@ type
     [Test]
     procedure DovrebbeRifiutareUnMondoConQuelloCheNonSalva;
     [Test]
+    procedure DovrebbeRipristinareICampiDiFlussoComeEranoENonComeSiRifarebbero;
+    [Test]
+    procedure DovrebbeAndareAvantiSuUnaMappaComeIlGiocoDaCuiIlMomentoFuPreso;
+    [Test]
+    procedure DovrebbeTogliereICampiDiFlussoCheIlMomentoPresoNonHa;
+    [Test]
+    procedure DovrebbeRipristinareLaGrigliaDelleUnitaDelTicPrecedente;
+    [Test]
+    procedure DovrebbeRifiutareUnoStatoConAltreParti;
+    [Test]
     procedure DovrebbeRifiutareDipendenzeNil;
   end;
 
 implementation
 
 uses
-  DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Sound.SeededRandom,
+  DelphiDoom.War.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Sound.SeededRandom, DelphiDoom.War.Map.PathGrid,
+  DelphiDoom.War.Map.Grid, DelphiDoom.War.Model.FlowSteering, DelphiDoom.War.Path.FlowField,
   DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.Math,
   DelphiDoom.War.Model.Factory, DelphiDoom.Tests.War.ModelDump;
 
@@ -168,7 +185,7 @@ end;
 function TTestWarModelSnapshot.Dump(const ARig: TModelRig; ATic: Integer): string;
 begin
   // the counters of the observer are not state of the model: the same observer for both worlds keeps them out
-  Result := TModelDump.Dump(ARig.World, ARig.Grid, FPlayed.Observer, ATic, 0, True);
+  Result := TModelDump.Dump(ARig.World, ARig.Grid, FPlayed.Observer, ATic, 0, True, Fields(ARig));
 end;
 
 procedure TTestWarModelSnapshot.AssertSameDump(ATic: Integer);
@@ -213,6 +230,174 @@ begin
   for LIndex := 0 to High(AExpected) do
     if AExpected[LIndex] <> AActual[LIndex] then
       Assert.Fail(Format('%s: primo byte diverso alla posizione %d', [AMessage, LIndex]));
+end;
+
+// nil for a world without flow steering
+function TTestWarModelSnapshot.Fields(const ARig: TModelRig): TWarFlowFields;
+begin
+  Result := nil;
+  if Assigned(ARig.World.Context.Steering) then
+    Result := TWarFlowSteering(ARig.World.Context.Steering as TObject).Fields;
+end;
+
+procedure TTestWarModelSnapshot.Wall(AX, AY, AWidth, AHeight: Integer);
+begin
+  FPlayed.Grid.SetTilesValue(AX, AY, AWidth, AHeight, WAR_PATH_STATIC);
+end;
+
+// two groups that cross each other and go around a wall; a second wall rises on the way just before the moment,
+// so that the fields made until then still lead through it
+procedure TTestWarModelSnapshot.PlayAMarchOnAMap;
+var
+  LIndex: Integer;
+  LSlot: Integer;
+begin
+  TWarModelFactory.AttachFlowSteering(FPlayed.World, FPlayed.Grid);
+  TWarModelFactory.AttachFlowSteering(FRestored.World, FRestored.Grid);
+  Fields(FPlayed).TrackSignature := True;
+  Wall(26, 14, 1, 12);
+  for LIndex := 0 to 2 do
+  begin
+    LSlot := FPlayed.AddDude(WAR_UNIT_PEASANT, 18, 18 + LIndex, 0);
+    FPlayed.Move(LSlot, [TWarModelMath.Vec(18 * 16, (18 + LIndex) * 16), TWarModelMath.Vec(40 * 16, 20 * 16)]);
+    LSlot := FPlayed.AddDude(WAR_UNIT_PEASANT, 22, 18 + LIndex, 0);
+    FPlayed.Move(LSlot, [TWarModelMath.Vec(22 * 16, (18 + LIndex) * 16), TWarModelMath.Vec(10 * 16, 19 * 16)]);
+  end;
+  Play(FPlayed, 40);
+  Wall(32, 8, 1, 24);
+end;
+
+procedure TTestWarModelSnapshot.AssertSameFlowFields;
+var
+  LTileX: Integer;
+  LTileY: Integer;
+  LIndex: Integer;
+  LExpected: TWarFlowField;
+  LActual: TWarFlowField;
+begin
+  Assert.AreEqual(Fields(FPlayed).Count, Fields(FRestored).Count, 'quanti campi');
+  Assert.AreEqual(Fields(FPlayed).ComputeCount, Fields(FRestored).ComputeCount, 'quanti calcoli');
+  Assert.IsTrue(Fields(FPlayed).Signature = Fields(FRestored).Signature, 'la firma');
+  for LTileY := 0 to WAR_MAP_TILES_HEIGHT - 1 do
+    for LTileX := 0 to WAR_MAP_TILES_WIDTH - 1 do
+    begin
+      LExpected := Fields(FPlayed).Get(LTileX, LTileY);
+      LActual := Fields(FRestored).Get(LTileX, LTileY);
+      Assert.AreEqual(Assigned(LExpected), Assigned(LActual), Format('campo di %d,%d', [LTileX, LTileY]));
+      if not Assigned(LExpected) then
+        Continue;
+      for LIndex := 0 to WAR_MAP_TILES_WIDTH * WAR_MAP_TILES_HEIGHT - 1 do
+        if (LExpected.Cost[LIndex] <> LActual.Cost[LIndex]) or
+          (LExpected.Direction[LIndex] <> LActual.Direction[LIndex]) then
+          Assert.Fail(Format('campo di %d,%d: diverso alla casella %d', [LTileX, LTileY, LIndex]));
+    end;
+end;
+
+procedure TTestWarModelSnapshot.AssertSameUnitGrid;
+var
+  LCell: Integer;
+  LIndex: Integer;
+  LExpected: TArray<Integer>;
+  LActual: TArray<Integer>;
+begin
+  for LCell := 0 to WAR_MAP_GRID_CELLS - 1 do
+  begin
+    LExpected := FPlayed.World.Context.UnitGrid.UnitsInCell(LCell);
+    LActual := FRestored.World.Context.UnitGrid.UnitsInCell(LCell);
+    Assert.AreEqual(Integer(Length(LExpected)), Integer(Length(LActual)), Format('cella %d', [LCell]));
+    for LIndex := 0 to High(LExpected) do
+      Assert.AreEqual(LExpected[LIndex], LActual[LIndex], Format('cella %d', [LCell]));
+  end;
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRipristinareICampiDiFlussoComeEranoENonComeSiRifarebbero;
+var
+  LData: TBytes;
+  LGoal: TWarFlowField;
+  LRebuilt: TWarFlowFields;
+  LFresh: TWarFlowField;
+  LIndex: Integer;
+  LDifferent: Boolean;
+begin
+  PlayAMarchOnAMap;
+  LData := FPlayedSnapshot.Capture;
+  FRestoredSnapshot.Restore(LData);
+  AssertSameFlowFields;
+  // the premise: the field of the goal does not know the second wall, one made now does
+  LGoal := Fields(FRestored).Get(40, 20);
+  Assert.IsNotNull(LGoal);
+  LRebuilt := TWarFlowFields.Create(FRestored.Grid);
+  try
+    LFresh := LRebuilt.Compute(40, 20);
+    LDifferent := False;
+    for LIndex := 0 to WAR_MAP_TILES_WIDTH * WAR_MAP_TILES_HEIGHT - 1 do
+      LDifferent := LDifferent or (LGoal.Cost[LIndex] <> LFresh.Cost[LIndex]);
+    Assert.IsTrue(LDifferent, 'un campo rifatto adesso sarebbe diverso');
+  finally
+    LRebuilt.Free;
+  end;
+  AssertSameBytes(LData, FRestoredSnapshot.Capture, 'lo stato ripreso dal mondo ripristinato');
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeAndareAvantiSuUnaMappaComeIlGiocoDaCuiIlMomentoFuPreso;
+var
+  LTic: Integer;
+  LBefore: string;
+begin
+  PlayAMarchOnAMap;
+  LBefore := Dump(FPlayed, 0);
+  FRestoredSnapshot.Restore(FPlayedSnapshot.Capture);
+  AssertSameDump(0);
+  for LTic := 1 to TICS_AFTER do
+  begin
+    Play(FPlayed, 1);
+    Play(FRestored, 1);
+    AssertSameDump(LTic);
+  end;
+  Assert.AreNotEqual(LBefore, Dump(FPlayed, 0), 'il gioco e'' andato avanti');
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeTogliereICampiDiFlussoCheIlMomentoPresoNonHa;
+begin
+  PlayAMarchOnAMap;
+  Fields(FRestored).Compute(5, 5);
+  Fields(FRestored).Compute(60, 60);
+  FRestoredSnapshot.Restore(FPlayedSnapshot.Capture);
+  Assert.IsNull(Fields(FRestored).Get(5, 5));
+  Assert.IsNull(Fields(FRestored).Get(60, 60));
+  AssertSameFlowFields;
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRipristinareLaGrigliaDelleUnitaDelTicPrecedente;
+var
+  LEntity: PWarEntity;
+begin
+  PlayABattle;
+  // moved to another cell after the grid of the tic was built: the grid still has it where it was
+  LEntity := Alive(FWalker);
+  LEntity^.Position.X := LEntity^.Position.X + 16 * 16;
+  FRestoredSnapshot.Restore(FPlayedSnapshot.Capture);
+  AssertSameUnitGrid;
+end;
+
+procedure TTestWarModelSnapshot.DovrebbeRifiutareUnoStatoConAltreParti;
+var
+  LData: TBytes;
+begin
+  PlayABattle;
+  LData := FPlayedSnapshot.Capture;
+  TWarModelFactory.AttachFlowSteering(FRestored.World, FRestored.Grid);
+  Assert.WillRaise(
+    procedure
+    begin
+      FRestoredSnapshot.Restore(LData);
+    end, EWarException);
+  LData := FRestoredSnapshot.Capture;
+  Assert.WillRaise(
+    procedure
+    begin
+      FPlayedSnapshot.Restore(LData);
+    end, EWarException);
 end;
 
 procedure TTestWarModelSnapshot.DovrebbeRipristinareLoStatoGiocato;
@@ -333,7 +518,7 @@ end;
 
 procedure TTestWarModelSnapshot.DovrebbeRifiutareUnMondoConQuelloCheNonSalva;
 begin
-  TWarModelFactory.AttachFlowSteering(FPlayed.World, FPlayed.Grid);
+  FPlayed.World.Context.Roads.AddPiece(5, 5, 0);
   Assert.WillRaise(
     procedure
     begin
