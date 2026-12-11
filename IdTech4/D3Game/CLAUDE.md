@@ -139,7 +139,7 @@ Licenza: le unit derivano da `SysCvar.cpp`, `Common.cpp`, `CollisionModel_load.c
 - **Tempo**: `TD3ScriptHost.GetTime` e' l'ultimo valore di `SetTime`, non `TD3GameLocal.Time` (il runner mette il tempo del fotogramma prima che le entita' pensino).
 - **Un solo generatore**: `sys.random` estrae da `gameLocal.random` (`TD3GameLocal.RandomFloat`, aggiunto), lo stesso dei trigger.
 - **Collegamento tardivo**: la macchina nasce prima del gioco; `ScriptHost.Attach` e `ScriptWorld.Attach` danno il gioco (non posseduto; `nil` per staccare).
-- **Ordine per chi compone**: registrare la cartella dei materiali, poi `TD3MaterialCatalog`, poi il manager della collisione (chiede `_tracemodel` nel costruttore); liberare il manager prima del catalogo, e il gioco (con `TD3SkillMapSteps`, che tiene il ponte non contato) prima del ponte.
+- **Ordine per chi compone**: registrare la cartella dei materiali, poi `TD3MaterialCatalog`, poi il manager della collisione (chiede `_tracemodel` nel costruttore); liberare il manager prima del catalogo, il gioco (con `TD3SkillMapSteps`, che tiene il ponte non contato) prima del ponte, e `TD3GameCVars` prima di `TIdTech4Console.Shutdown` (tiene i puntatori alle variabili).
 - **Il materiale e' una copia** letta alla prima richiesta: un reload delle dichiarazioni non si vede.
 - **Non portati**: i segnali (`onSignal` da' un avviso), i 10 fotogrammi di assestamento dopo `SpawnPlayer`, `r_skipSpecular`.
 - **Test**: `Tests.D3Game` (`CVars` 5, `MaterialCatalog` 5, `ScriptHost` 7, `ScriptWorld` 4), `Tests.D3Host` (`D3Game.PlayerMapLoader` 2); dati sintetici, nessuna parita' col C++. `TD3MapRig.AddMap` puo' aggiungere un `info_player_start`.

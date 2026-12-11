@@ -70,7 +70,7 @@ uses
   DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.DeclEntityDefs, DelphiDoom.D3Game.Settings,
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
-  DelphiDoom.Tests.D3Game.FakeScriptClock;
+  DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
@@ -78,7 +78,7 @@ const
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
     'entityDef func_door { "spawnclass" "idDoor" }'#10 +
     'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
-    'entityDef info_player_start { "spawnclass" "idEntity" }'#10;
+    'entityDef info_player_start { "spawnclass" "idPlainStart" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
     '"classname" "info_player_start"'#10 +
@@ -118,6 +118,7 @@ var
   LSourceRef: IInterface;
   LPrinter: ID3GamePrinter;
   LServices: TD3GameServices;
+  LGame: TD3GameLocal;
 begin
   inherited Create;
   FScripts := TDoomScriptTestRig.Create;
@@ -158,6 +159,13 @@ begin
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
+  // idEntity is abstract: a concrete class for the point where the player starts
+  LGame := FGame;
+  FClasses.Declare('idPlainStart', 'idEntity',
+    function: TD3Class
+    begin
+      Result := TD3Entity.Create(LGame, LGame);
+    end, TD3Entity.SpawnClass);
   FClasses.Init;
   FBridge.BindClasses(FClasses);
   FScripts.Files.SetFile(SDefaultScriptName, SDefaultScript);

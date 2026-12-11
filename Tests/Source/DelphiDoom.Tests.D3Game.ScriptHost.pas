@@ -51,12 +51,15 @@ implementation
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Core.Intf, DelphiDoom.IdLib.Math.Random,
   DelphiDoom.DoomScript.Factory, DelphiDoom.DoomScript.Machine, DelphiDoom.D3Game.LogPrinter,
-  DelphiDoom.D3Game.Types, DelphiDoom.Tests.IdLib.Fakes, DelphiDoom.Tests.DoomScript.Rig;
+  DelphiDoom.D3Game.Types, DelphiDoom.Tests.IdLib.Fakes;
 
 const
   SBasePath = 'C:\doom3\base';
   SScriptName = 'script/doom_main.script';
-  SScript = 'void main() {'#10 +
+  SScript = 'scriptEvent void wait( float time );'#10 +
+    'scriptEvent void println( string text );'#10 +
+    'scriptEvent float random( float range );'#10 +
+    'void main() {'#10 +
     '  sys.wait( 0.05 );'#10 +
     '  sys.println( "after wait" );'#10 +
     '  sys.random( 1 );'#10 +
@@ -156,7 +159,7 @@ begin
   LLogRef := LLog;
   LFiles := TIdLibMemoryFileSystem.Create;
   LFilesRef := LFiles;
-  LFiles.SetFile(SScriptName, TDoomScriptTestRig.DEFS + SScript);
+  LFiles.SetFile(SScriptName, SScript);
   FRig.Game.SetRandomSeed(0);
   FHost.SetTime(0);
   LMachine := TDoomScriptFactory.CreateMachine(FHostRef, nil, LLogRef, LFilesRef);
