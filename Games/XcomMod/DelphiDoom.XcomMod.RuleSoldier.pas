@@ -152,7 +152,10 @@ begin
           if SameText(ExtractFileExt(LName), '.nam') and not LSorted.Contains(LName) then
             LSorted.Add(LName);
         LSorted.Sort(TComparer<string>.Construct(
-          function(const ALeft, ARight: string): Integer begin Result := XcomCompareUtf8(ALeft, ARight); end));
+          function(const ALeft, ARight: string): Integer
+          begin
+            Result := XcomCompareUtf8(ALeft, ARight);
+          end));
         for LName in LSorted do
           AddSoldierNamePool(AFiles, LFileName + LName);
       finally

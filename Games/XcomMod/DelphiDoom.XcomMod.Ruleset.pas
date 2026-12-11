@@ -211,7 +211,10 @@ begin
   FShared := AShared;
   FFiles := AFiles;
   FSoundDefinitions := TXcomRuleRegistry<TXcomSoundDefinition>.Create(
-    function(AType: string): TXcomSoundDefinition begin Result := TXcomSoundDefinition.Create(AType); end);
+    function(AType: string): TXcomSoundDefinition
+    begin
+      Result := TXcomSoundDefinition.Create(AType);
+    end);
   FMapScripts := TXcomStringMap<TObjectList<TXcomMapScript>>.Create;
   FArticles := TXcomRuleRegistry<TXcomArticleDefinition>.Create(nil);
   FArticleSections := TXcomStringMap<Integer>.Create;
@@ -222,56 +225,125 @@ begin
   FExtraStrings := TXcomStringMap<TXcomExtraStrings>.Create;
   FStatStrings := TObjectList<TXcomStatString>.Create(True);
   FInterfaces := TXcomRuleRegistry<TXcomRuleInterface>.Create(
-    function(AType: string): TXcomRuleInterface begin Result := TXcomRuleInterface.Create(AType); end);
+    function(AType: string): TXcomRuleInterface
+    begin
+      Result := TXcomRuleInterface.Create(AType);
+    end);
   FVideos := TXcomRuleRegistry<TXcomRuleVideo>.Create(
-    function(AType: string): TXcomRuleVideo begin Result := TXcomRuleVideo.Create(AType); end);
+    function(AType: string): TXcomRuleVideo
+    begin
+      Result := TXcomRuleVideo.Create(AType);
+    end);
   FConverter := TXcomRuleConverter.Create;
   FGlobe := TXcomRuleGlobe.Create(AFiles);
   FConstants := TXcomModConstants.Create;
   FSettings := TXcomRulesetSettings.Create;
   FStartingBase := TXcomStringMap<IYamlNode>.Create;
   FAlienDeployments :=TXcomRuleRegistry<TXcomAlienDeployment>.Create(
-    function(AType: string): TXcomAlienDeployment begin Result := TXcomAlienDeployment.Create(AType); end);
+    function(AType: string): TXcomAlienDeployment
+    begin
+      Result := TXcomAlienDeployment.Create(AType);
+    end);
   FAlienMissions := TXcomRuleRegistry<TXcomRuleAlienMission>.Create(
-    function(AType: string): TXcomRuleAlienMission begin Result := TXcomRuleAlienMission.Create(AType); end);
+    function(AType: string): TXcomRuleAlienMission
+    begin
+      Result := TXcomRuleAlienMission.Create(AType);
+    end);
   FMissionScripts := TXcomRuleRegistry<TXcomRuleMissionScript>.Create(
-    function(AType: string): TXcomRuleMissionScript begin Result := TXcomRuleMissionScript.Create(AType); end);
+    function(AType: string): TXcomRuleMissionScript
+    begin
+      Result := TXcomRuleMissionScript.Create(AType);
+    end);
   FArmors := TXcomRuleRegistry<TXcomArmor>.Create(
-    function(AType: string): TXcomArmor begin Result := TXcomArmor.Create(AType); end);
+    function(AType: string): TXcomArmor
+    begin
+      Result := TXcomArmor.Create(AType);
+    end);
   FSoldiers := TXcomRuleRegistry<TXcomRuleSoldier>.Create(
-    function(AType: string): TXcomRuleSoldier begin Result := TXcomRuleSoldier.Create(AType); end);
+    function(AType: string): TXcomRuleSoldier
+    begin
+      Result := TXcomRuleSoldier.Create(AType);
+    end);
   FUnits := TXcomRuleRegistry<TXcomRuleUnit>.Create(
-    function(AType: string): TXcomRuleUnit begin Result := TXcomRuleUnit.Create(AType); end);
+    function(AType: string): TXcomRuleUnit
+    begin
+      Result := TXcomRuleUnit.Create(AType);
+    end);
   FCountries := TXcomRuleRegistry<TXcomRuleCountry>.Create(
-    function(AType: string): TXcomRuleCountry begin Result := TXcomRuleCountry.Create(AType); end);
+    function(AType: string): TXcomRuleCountry
+    begin
+      Result := TXcomRuleCountry.Create(AType);
+    end);
   FRegions := TXcomRuleRegistry<TXcomRuleRegion>.Create(
-    function(AType: string): TXcomRuleRegion begin Result := TXcomRuleRegion.Create(AType); end);
+    function(AType: string): TXcomRuleRegion
+    begin
+      Result := TXcomRuleRegion.Create(AType);
+    end);
   FFacilities := TXcomRuleRegistry<TXcomRuleBaseFacility>.Create(
-    function(AType: string): TXcomRuleBaseFacility begin Result := TXcomRuleBaseFacility.Create(AType); end);
+    function(AType: string): TXcomRuleBaseFacility
+    begin
+      Result := TXcomRuleBaseFacility.Create(AType);
+    end);
   FCrafts := TXcomRuleRegistry<TXcomRuleCraft>.Create(
-    function(AType: string): TXcomRuleCraft begin Result := TXcomRuleCraft.Create(AType); end);
+    function(AType: string): TXcomRuleCraft
+    begin
+      Result := TXcomRuleCraft.Create(AType);
+    end);
   FCraftWeapons := TXcomRuleRegistry<TXcomRuleCraftWeapon>.Create(
-    function(AType: string): TXcomRuleCraftWeapon begin Result := TXcomRuleCraftWeapon.Create(AType); end);
+    function(AType: string): TXcomRuleCraftWeapon
+    begin
+      Result := TXcomRuleCraftWeapon.Create(AType);
+    end);
   FItems := TXcomRuleRegistry<TXcomRuleItem>.Create(
-    function(AType: string): TXcomRuleItem begin Result := TXcomRuleItem.Create(AType); end);
+    function(AType: string): TXcomRuleItem
+    begin
+      Result := TXcomRuleItem.Create(AType);
+    end);
   FUfos := TXcomRuleRegistry<TXcomRuleUfo>.Create(
-    function(AType: string): TXcomRuleUfo begin Result := TXcomRuleUfo.Create(AType); end);
+    function(AType: string): TXcomRuleUfo
+    begin
+      Result := TXcomRuleUfo.Create(AType);
+    end);
   FInventories := TXcomRuleRegistry<TXcomRuleInventory>.Create(
-    function(AType: string): TXcomRuleInventory begin Result := TXcomRuleInventory.Create(AType); end);
+    function(AType: string): TXcomRuleInventory
+    begin
+      Result := TXcomRuleInventory.Create(AType);
+    end);
   FTerrains := TXcomRuleRegistry<TXcomRuleTerrain>.Create(
-    function(AType: string): TXcomRuleTerrain begin Result := TXcomRuleTerrain.Create(AType); end);
+    function(AType: string): TXcomRuleTerrain
+    begin
+      Result := TXcomRuleTerrain.Create(AType);
+    end);
   FMapDataSets := TXcomRuleRegistry<TXcomMapDataSet>.Create(
-    function(AType: string): TXcomMapDataSet begin Result := TXcomMapDataSet.Create(AType); end);
+    function(AType: string): TXcomMapDataSet
+    begin
+      Result := TXcomMapDataSet.Create(AType);
+    end);
   FResearch := TXcomRuleRegistry<TXcomRuleResearch>.Create(
-    function(AType: string): TXcomRuleResearch begin Result := TXcomRuleResearch.Create(AType); end);
+    function(AType: string): TXcomRuleResearch
+    begin
+      Result := TXcomRuleResearch.Create(AType);
+    end);
   FManufacture := TXcomRuleRegistry<TXcomRuleManufacture>.Create(
-    function(AType: string): TXcomRuleManufacture begin Result := TXcomRuleManufacture.Create(AType); end);
+    function(AType: string): TXcomRuleManufacture
+    begin
+      Result := TXcomRuleManufacture.Create(AType);
+    end);
   FAlienRaces := TXcomRuleRegistry<TXcomAlienRace>.Create(
-    function(AType: string): TXcomAlienRace begin Result := TXcomAlienRace.Create(AType); end);
+    function(AType: string): TXcomAlienRace
+    begin
+      Result := TXcomAlienRace.Create(AType);
+    end);
   FUfoTrajectories := TXcomRuleRegistry<TXcomUfoTrajectory>.Create(
-    function(AType: string): TXcomUfoTrajectory begin Result := TXcomUfoTrajectory.Create(AType); end);
+    function(AType: string): TXcomUfoTrajectory
+    begin
+      Result := TXcomUfoTrajectory.Create(AType);
+    end);
   FMusics := TXcomRuleRegistry<TXcomRuleMusic>.Create(
-    function(AType: string): TXcomRuleMusic begin Result := TXcomRuleMusic.Create(AType); end);
+    function(AType: string): TXcomRuleMusic
+    begin
+      Result := TXcomRuleMusic.Create(AType);
+    end);
   FCommendations := TXcomStringMap<TXcomRuleCommendations>.Create;
 end;
 
@@ -666,17 +738,35 @@ var
 begin
   LSections := FArticleSectionIndex.ToArray;
   FItems.SetIndex(StableSort(FItems.Index,
-    function(AName: string): Int64 begin Result := FItems.Find(AName).ListOrder; end));
+    function(AName: string): Int64
+    begin
+      Result := FItems.Find(AName).ListOrder;
+    end));
   FCrafts.SetIndex(StableSort(FCrafts.Index,
-    function(AName: string): Int64 begin Result := FCrafts.Find(AName).ListOrder; end));
+    function(AName: string): Int64
+    begin
+      Result := FCrafts.Find(AName).ListOrder;
+    end));
   FFacilities.SetIndex(StableSort(FFacilities.Index,
-    function(AName: string): Int64 begin Result := FFacilities.Find(AName).ListOrder; end));
+    function(AName: string): Int64
+    begin
+      Result := FFacilities.Find(AName).ListOrder;
+    end));
   FResearch.SetIndex(StableSort(FResearch.Index,
-    function(AName: string): Int64 begin Result := FResearch.Find(AName).ListOrder; end));
+    function(AName: string): Int64
+    begin
+      Result := FResearch.Find(AName).ListOrder;
+    end));
   FManufacture.SetIndex(StableSort(FManufacture.Index,
-    function(AName: string): Int64 begin Result := FManufacture.Find(AName).ListOrder; end));
+    function(AName: string): Int64
+    begin
+      Result := FManufacture.Find(AName).ListOrder;
+    end));
   FInventories.SetIndex(StableSort(FInventories.Index,
-    function(AName: string): Int64 begin Result := FInventories.Find(AName).ListOrder; end));
+    function(AName: string): Int64
+    begin
+      Result := FInventories.Find(AName).ListOrder;
+    end));
   // special cases: a craft weapon takes the list order of its launcher, an armor of its store item (itemless
   // armor comes before all else)
   FCraftWeapons.SetIndex(StableSort(FCraftWeapons.Index,

@@ -130,7 +130,10 @@ begin
     end;
     // std::map<int, int>: ordered by key, the last value of a repeated key wins
     TArray.Sort<TXcomInjury>(LList, TComparer<TXcomInjury>.Construct(
-      function(const ALeft, ARight: TXcomInjury): Integer begin Result := ALeft.Wounds - ARight.Wounds; end));
+      function(const ALeft, ARight: TXcomInjury): Integer
+      begin
+        Result := ALeft.Wounds - ARight.Wounds;
+      end));
     FInjuryList := LList;
   end;
   FValiantCrux := TXcomNodeReader.ReadBoolean(ANode, 'valiantCrux', FValiantCrux);

@@ -232,7 +232,10 @@ begin
         if not LTypes.Contains(LName) then
           LTypes.Add(LName);
     LTypes.Sort(TComparer<string>.Construct(
-      function(const ALeft, ARight: string): Integer begin Result := XcomCompareUtf8(ALeft, ARight); end));
+      function(const ALeft, ARight: string): Integer
+      begin
+        Result := XcomCompareUtf8(ALeft, ARight);
+      end));
     Result := LTypes.ToArray;
   finally
     LTypes.Free;
