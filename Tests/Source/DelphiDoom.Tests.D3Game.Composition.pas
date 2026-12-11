@@ -177,7 +177,8 @@ begin
   FFiles.SetFile('maps/a.script',
     'void main() {'#10 +
     '  sys.setcvar( "a", "b" );'#10 +
-    '  .playCycle( 0, "walk" );'#10 +
+    '  entity actor;'#10 +
+    '  actor.playCycle( 0, "walk" );'#10 +
     '  sys.println( "end of main" );'#10 +
     '}'#10);
   Compose;
