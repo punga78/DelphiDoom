@@ -49,13 +49,15 @@ type
     procedure DovrebbeChiudersiConUnaMappaCaricata;
     [Test]
     procedure DovrebbeDareErroreSeLoScriptPredefinitoNonCompila;
+    [Test]
+    procedure DovrebbeCompilareGliEventiDelleClassiNonPortate;
   end;
 
 implementation
 
 uses
   DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Tests.D3Game.MapRig,
-  DelphiDoom.Tests.D3Game.SyntheticData;
+  DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.EventCatalog;
 
 const
   // enough frames of 16 ms for the door to travel its way
@@ -166,6 +168,23 @@ begin
     begin
       Compose;
     end);
+end;
+
+procedure TTestD3GameComposition.DovrebbeCompilareGliEventiDelleClassiNonPortate;
+begin
+  // as doom_events.script of the game: a declaration for every event, ported or not
+  FFiles.SetFile('script/doom_defs.script', TTestD3EventCatalog.ScriptEventDeclarations);
+  FFiles.SetFile('maps/a.script',
+    'void main() {'#10 +
+    '  sys.setcvar( "a", "b" );'#10 +
+    '  .playCycle( 0, "walk" );'#10 +
+    '  sys.println( "end of main" );'#10 +
+    '}'#10);
+  Compose;
+  FComposition.Loader.LoadMap('maps/a');
+  Frames(3);
+  Assert.IsTrue(FLog.Entries.Text.Contains('sys.setcvar is not available'), FLog.Entries.Text);
+  Assert.IsTrue(FLog.Entries.Text.Contains('end of main'), FLog.Entries.Text);
 end;
 
 end.

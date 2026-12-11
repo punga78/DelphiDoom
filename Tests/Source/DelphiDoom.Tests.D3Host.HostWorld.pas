@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Host.HostWorld;
 
+{$I DelphiDoom.D3Host.inc}
+
 interface
 
 uses
@@ -52,58 +54,103 @@ type
     ConsoleKeyB: Integer;
     HasClipboard: Boolean;
     Clipboard: AnsiString;
+    /// <summary>An empty world: no variables, no queued input</summary>
     constructor Create;
+    /// <summary>Frees the trace and the kept interfaces</summary>
     destructor Destroy; override;
+    /// <summary>Adds a line to the trace</summary>
     procedure Line(const AText: string);
+    /// <summary>A trace line with a tag and the text escaped</summary>
     procedure Outs(const ATag: string; const AText: AnsiString);
     /// <summary>A trace point: "CALL name", and an ED3HostException if the scenario made it fail (name!: leaves the program)</summary>
     procedure Tr(const AName: string);
     /// <summary>Only the failure of a trace point, for the ones that print their own line</summary>
     procedure FailCheck(const AName: string);
+    /// <summary>The trace point that fails ("none": none)</summary>
     procedure SetFailAt(const AName: string);
+    /// <summary>The value of a cvar of the world</summary>
     function GetVar(const AName: string): string;
+    /// <summary>Sets a cvar of the world</summary>
     procedure SetVar(const AName, AValue: string);
+    /// <summary>Marks the archived cvars as modified</summary>
     procedure SetModified;
+    /// <summary>The lines of the scenario</summary>
     property Trace: TStringList read FTrace;
+    /// <summary>The cvars by name</summary>
     property Vars: TDictionary<string, string> read FVars;
+    /// <summary>cvarSystem modified flags</summary>
     property ModifiedFlags: Integer read FModifiedFlags write FModifiedFlags;
+    /// <summary>com_forceGenericSIMD was changed</summary>
     property SimdModified: Boolean read FSimdModified write FSimdModified;
+    /// <summary>The commands added to the command system</summary>
     property Commands: TList<TPair<string, TCmdFunction>> read FCommands;
+    /// <summary>The names the command completion gives</summary>
     property CmdNames: TArray<AnsiString> read FCmdNames write FCmdNames;
+    /// <summary>The names the cvar completion gives</summary>
     property CVarNames: TArray<AnsiString> read FCVarNames write FCVarNames;
+    /// <summary>The argument completions of the commands</summary>
     property ArgCompletions: TDictionary<string, TArray<AnsiString>> read FArgCompletions;
+    /// <summary>The argument completions of the cvars</summary>
     property CVarArgCompletions: TDictionary<string, TArray<AnsiString>> read FCVarArgCompletions;
+    /// <summary>The keyboard events waiting</summary>
     property KeyQueue: TList<TPair<Integer, Boolean>> read FKeyQueue;
+    /// <summary>The mouse events waiting</summary>
     property MouseQueue: TList<TPair<Integer, Integer>> read FMouseQueue;
+    /// <summary>The keyboard events of the last poll</summary>
     property KeyBatch: TArray<TPair<Integer, Boolean>> read FKeyBatch write FKeyBatch;
+    /// <summary>The mouse events of the last poll</summary>
     property MouseBatch: TArray<TPair<Integer, Integer>> read FMouseBatch write FMouseBatch;
     /// <summary>Keeps an interface alive as long as the world</summary>
     procedure Keep(const AItem: IInterface);
     // the interfaces that the classes under test get
+    /// <summary>A system that traces its Init and Shutdown with these names</summary>
     function Subsystem(const AInitName, AShutdownName: string): ID3Subsystem;
+    /// <summary>common->Printf</summary>
     function Printer: ID3Printer;
+    /// <summary>common->Error</summary>
     function Reporter: ID3ErrorReporter;
+    /// <summary>common->FatalError</summary>
     function FatalSink: ID3FatalErrorSink;
+    /// <summary>common->Warning</summary>
     function Warnings: ID3WarningSink;
+    /// <summary>The language dictionary</summary>
     function KeyText: ID3KeyText;
+    /// <summary>The clipboard</summary>
     function Clip: ID3Clipboard;
+    /// <summary>Sys_DebugPrintf</summary>
     function Debug: ID3DebugOutput;
+    /// <summary>The system calls of the console</summary>
     function ConsolePlatform: ID3ConsolePlatform;
+    /// <summary>The clock of the events</summary>
     function EventClock: ID3EventClock;
+    /// <summary>session->UpdateScreen</summary>
     function Screen: ID3ScreenUpdater;
+    /// <summary>Keyboard and mouse</summary>
     function Devices: ID3InputDevices;
+    /// <summary>The state of the async thread</summary>
     function AsyncState: ID3AsyncState;
+    /// <summary>The cvar system for completion and flags</summary>
     function CVarServices: ID3CVarServices;
+    /// <summary>The values of the cvars</summary>
     function CVarValues: ID3CVarValues;
+    /// <summary>The cvars idCommon reads</summary>
     function CommonCVars: ID3CommonCVars;
+    /// <summary>The command system</summary>
     function CommandsIntf: ICmdCommands;
+    /// <summary>The command buffer</summary>
     function Buffer: ICmdBuffer;
+    /// <summary>The file system</summary>
     function FilesIntf: ID3CommonFileSystem;
+    /// <summary>A file that traces what is written</summary>
     function NewFile(const AName: string): ID3CommonFile;
+    /// <summary>All the systems of the life cycle</summary>
     function Services: TD3LifecycleServices;
   end;
 
 implementation
+
+const
+  SInjectedFailure = 'injected failure';
 
 type
   TFake = class(TInterfacedObject)
@@ -157,6 +204,10 @@ type
   end;
 
   TFakeCVars = class(TFake, ID3CommonCVars, ID3CVarServices, ID3CVarValues)
+  strict private
+    const
+      HARNESS_CVAR_ARCHIVE = 64;
+    class function HarnessFlags(const AFlags: Integer): Integer; static;
   public
     function IsInitialized: Boolean;
     function GetCVarInteger(const AName: AnsiString): Integer;
@@ -398,7 +449,7 @@ end;
 procedure THostWorld.FailCheck(const AName: string);
 begin
   if FFailAt = AName then
-    raise ED3HostException.Create('injected failure');
+    raise ED3HostException.Create(SInjectedFailure);
   if FFailAt = AName + '!' then
     raise ETestExit.CreateWhy('exit');
 end;
@@ -808,10 +859,19 @@ begin
   end;
 end;
 
+class function TFakeCVars.HarnessFlags(const AFlags: Integer): Integer;
+begin
+  // a declared difference of the parity: the fake headers of the C++ harness (Tools\Verifica\255\precompiled*.h)
+  // define CVAR_ARCHIVE as 64, the game as bit 17. The goldens print the value of the harness
+  Result := AFlags;
+  if (AFlags and D3_CVAR_ARCHIVE) <> 0 then
+    Result := (AFlags and not D3_CVAR_ARCHIVE) or HARNESS_CVAR_ARCHIVE;
+end;
+
 procedure TFakeCVars.SetModifiedFlags(const AFlags: Integer);
 begin
   FWorld.ModifiedFlags := FWorld.ModifiedFlags or AFlags;
-  FWorld.Line('MODFLAGS set ' + IntToStr(AFlags));
+  FWorld.Line('MODFLAGS set ' + IntToStr(HarnessFlags(AFlags)));
 end;
 
 function TFakeCVars.GetModifiedFlags: Integer;
@@ -822,7 +882,7 @@ end;
 procedure TFakeCVars.ClearModifiedFlags(const AFlags: Integer);
 begin
   FWorld.ModifiedFlags := FWorld.ModifiedFlags and (not AFlags);
-  FWorld.Line('MODFLAGS clear ' + IntToStr(AFlags));
+  FWorld.Line('MODFLAGS clear ' + IntToStr(HarnessFlags(AFlags)));
 end;
 
 function TFakeCVars.GetFloat(const AName: AnsiString): Single;

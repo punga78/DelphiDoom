@@ -93,6 +93,8 @@ uses
   DelphiDoom.D3Game.ScriptCVars.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptCVars.Intf.pas',
   DelphiDoom.D3Game.ScriptHost in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptHost.pas',
   DelphiDoom.D3Game.ScriptWorld in '..\IdTech4\D3Game\DelphiDoom.D3Game.ScriptWorld.pas',
+  DelphiDoom.D3Game.EventCatalog in '..\IdTech4\D3Game\DelphiDoom.D3Game.EventCatalog.pas',
+  DelphiDoom.D3Game.SysWorldEvents in '..\IdTech4\D3Game\DelphiDoom.D3Game.SysWorldEvents.pas',
   DelphiDoom.D3Game.Settings in '..\IdTech4\D3Game\DelphiDoom.D3Game.Settings.pas',
   DelphiDoom.D3Game.SkillCVar.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.SkillCVar.Intf.pas',
   DelphiDoom.D3Game.Trigger.Count in '..\IdTech4\D3Game\DelphiDoom.D3Game.Trigger.Count.pas',
@@ -123,7 +125,10 @@ uses
   DelphiDoom.Tests.Wad.MemoryWriteDisk in 'Source\DelphiDoom.Tests.Wad.MemoryWriteDisk.pas',
   DelphiDoom.Tests.D3Game.SyntheticData in 'Source\DelphiDoom.Tests.D3Game.SyntheticData.pas',
   DelphiDoom.Tests.D3Game.Composition in 'Source\DelphiDoom.Tests.D3Game.Composition.pas',
+  DelphiDoom.Tests.D3Game.EventCatalog in 'Source\DelphiDoom.Tests.D3Game.EventCatalog.pas',
+  DelphiDoom.Tests.D3Game.SysWorldEvents in 'Source\DelphiDoom.Tests.D3Game.SysWorldEvents.pas',
   DelphiDoom.Tests.Doom3.Application in 'Source\DelphiDoom.Tests.Doom3.Application.pas',
+  DelphiDoom.Tests.Doom3.CVars in 'Source\DelphiDoom.Tests.Doom3.CVars.pas',
   DelphiDoom.Tests.D3Game.PlayerMapLoader in 'Source\DelphiDoom.Tests.D3Game.PlayerMapLoader.pas';
 
 var

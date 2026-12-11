@@ -36,7 +36,6 @@ type
   strict private
     FSystem: ICVarSystem;
     function TryFind(const AName: AnsiString; out AVariable: TCVar): Boolean;
-    class function SystemFlags(const AHostFlags: Integer): Integer; static;
   public
     /// <summary>Over a cvar system</summary>
     constructor Create(const ASystem: ICVarSystem);
@@ -134,16 +133,8 @@ begin
   Declare('fs_game', '', CVAR_SYSTEM or CVAR_INIT or CVAR_SERVERINFO);
   Declare('fs_game_base', '', CVAR_SYSTEM or CVAR_INIT or CVAR_SERVERINFO);
   for LDefault in D3_USERCMD_CVARS do
-    Declare(LDefault.Name, LDefault.Value, SystemFlags(LDefault.Flags));
-end;
-
-class function TD3EngineCVars.SystemFlags(const AHostFlags: Integer): Integer;
-begin
-  Result := AHostFlags;
-  // type and "system" are the same bits; D3_CVAR_ARCHIVE of the host library is not the bit of the cvar system
-  // (64 there is CVAR_GUI)
-  if (AHostFlags and D3_CVAR_ARCHIVE) <> 0 then
-    Result := (AHostFlags and not D3_CVAR_ARCHIVE) or CVAR_ARCHIVE;
+    // the flags of the host library are the bits of the cvar system (CVarSystem.h)
+    Declare(LDefault.Name, LDefault.Value, LDefault.Flags);
 end;
 
 function TD3EngineCVars.TryFind(const AName: AnsiString; out AVariable: TCVar): Boolean;

@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Host.Lifecycle;
 
+{$I DelphiDoom.D3Host.inc}
+
 interface
 
 uses
@@ -67,7 +69,7 @@ type
   ///   DoomConfig.cfg). An exception that is a drop (ED3HostException) ends Init with Sys_Error and Frame quietly;
   ///   a fatal error does not return.
   /// </summary>
-  TD3Lifecycle = class(TInterfacedObject, ID3CommonLifecycle)
+  TD3Lifecycle = class(TInterfacedObject, ID3CommonLifecycle) // stile-ok: S05 record di supporto TD3LifecycleServices della sola classe
   strict private
     type
       TAsyncStat = record
@@ -89,6 +91,7 @@ type
       FAsyncStats: array[0..MaxAsyncStats - 1] of TAsyncStat;
     procedure LoadingMessage(const AId: AnsiString);
   public
+    /// <summary>Over the state of idCommon and the systems it drives; nothing starts here</summary>
     constructor Create(const AState: TD3CommonState; const AServices: TD3LifecycleServices;
       const AGameName, AVersion: AnsiString);
     /// <summary>
@@ -102,7 +105,9 @@ type
     procedure Shutdown;
     /// <summary>idCommonLocal::Quit: Shutdown unless inside an error, then Sys_Quit</summary>
     procedure Quit;
+    /// <summary>idCommonLocal::InitGame: the declarations, the renderer, the file system dependent systems, the configs</summary>
     procedure InitGame;
+    /// <summary>idCommonLocal::ShutdownGame: what a restart of the game unloads</summary>
     procedure ShutdownGame(const AReloading: Boolean);
     /// <summary>idCommonLocal::Frame: events, the configuration, the event loop, the session, the screen; a drop is swallowed</summary>
     procedure Frame;
@@ -112,11 +117,17 @@ type
     procedure SingleAsyncTic;
     /// <summary>idCommonLocal::Async: the tics that are due (a single one without com_preciseTic), at most 10 behind</summary>
     procedure Async;
+    /// <summary>idCommonLocal::IsInitialized</summary>
     function IsInitialized: Boolean;
+    /// <summary>True once Shutdown has started</summary>
     function ShuttingDown: Boolean;
+    /// <summary>The time of the last tic of Async</summary>
     function LastTicMsec: Integer;
+    /// <summary>com_asyncStats: when the tic ran</summary>
     function AsyncMilliseconds(const ATic: Integer): Integer;
+    /// <summary>com_asyncStats: the milliseconds since the tic before</summary>
     function AsyncDelta(const ATic: Integer): Integer;
+    /// <summary>com_asyncStats: the milliseconds the tic took</summary>
     function AsyncConsumed(const ATic: Integer): Integer;
   end;
 
@@ -128,7 +139,6 @@ uses
 const
   CONFIG_SPEC = 'config.spec';
   CONFIG_FILE = 'DoomConfig.cfg';
-  CVAR_ARCHIVE_FLAG = 64;
   SInitError = 'Error during initialization';
   SFpuMessage = 'idCommon::Frame: the FPU stack is not empty at the end of the frame' + #10;
   SSavePath = 'fs_savepath';
@@ -301,7 +311,7 @@ begin
   // re-override anything from the config files with command line args
   FServices.CommandLine.StartupAllVariables(False);
   // if any archived cvars are modified after this, we will trigger a writing of the config file
-  FServices.CVarServices.ClearModifiedFlags(CVAR_ARCHIVE_FLAG);
+  FServices.CVarServices.ClearModifiedFlags(D3_CVAR_ARCHIVE);
   // cvars are initialized, but not the rendering system. Allow preference startup dialog
   FServices.Sys.DoPreferences;
   // init the user command input code

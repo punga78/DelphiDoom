@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Host.Input.Types;
 
+{$I DelphiDoom.D3Host.inc}
+
 interface
 
 const
@@ -297,7 +299,8 @@ const
   D3_CVAR_INTEGER = 2;
   D3_CVAR_FLOAT = 4;
   D3_CVAR_SYSTEM = 8;
-  D3_CVAR_ARCHIVE = 64;
+  // CVAR_ARCHIVE of CVarSystem.h, bit 17 (bit 6, 64, is CVAR_GUI)
+  D3_CVAR_ARCHIVE = 1 shl 17;
 
 type
   /// <summary>usercmd_t: what the player did in one tic</summary>

@@ -152,7 +152,15 @@ Licenza: le unit derivano da `SysCvar.cpp`, `Common.cpp`, `CollisionModel_load.c
 - Dichiara `idPlayerStart` come entita' senza niente di proprio (non e' in `TD3WorldClasses`, per non cambiare la numerazione dei tipi dei golden).
 - Si libera **prima** del sistema dei cvar (il distruttore scarica la mappa); il manager delle dichiarazioni e' tenuto per conteggio dei riferimenti dagli adattatori del gioco.
 - Il motore e il programma stanno in `IdTech4\Doom3`.
-- Test: `Tests.D3Game.Composition` (6, nel progetto `Tests.D3Host`); nessuna parita' col C++.
+- Test: `Tests.D3Game.Composition` (7, nel progetto `Tests.D3Host`); nessuna parita' col C++.
+
+### Ondata 19: tutti gli eventi del gioco per il compilatore degli script
+
+- `TD3EventCatalog` (`EventCatalog`, GPL v3): nome, formato e tipo di ritorno dei 473 `idEventDef` distinti dei `.cpp` di `neo\game` (non `d3xp`), ricavati dal sorgente; `Define` li mette nel registro della macchina (quelli gia' presenti sono condivisi, una differenza di formato e' un errore). **Nessun gestore**: su un'entita' che non risponde l'interprete da' il valore neutro del tipo, con un avviso solo in modo developer (come l'originale).
+- `TD3SysWorldEvents` (`SysWorldEvents`, GPL v3): gli eventi di `sys` che nessuno implementa (cvar, argomenti persistenti, camera, trace, dissolvenze, musica, danno ad area, disegno di debug, multiplayer) hanno un gestore che avvisa **la prima volta** per evento (con file e riga dello script) e restituisce il valore neutro; senza gestore il compilatore rifiuterebbe la chiamata. Un gestore gia' presente resta; quello aggiunto dopo con `AddEvent` lo sostituisce.
+- Li chiama `TD3GameComposition.BuildGame` dopo `TD3EntityEvents` e prima di `TD3ClassSystem.Init` (le tabelle degli eventi hanno la dimensione del registro).
+- La libreria `DoomScript` non cambia (i suoi golden restano).
+- Test (progetto `Tests.D3Host`): `D3Game.EventCatalog`, `D3Game.SysWorldEvents` e uno in `D3Game.Composition`.
 
 ## Decisioni
 
