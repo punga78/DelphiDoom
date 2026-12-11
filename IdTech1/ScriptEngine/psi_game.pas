@@ -3060,13 +3060,13 @@ begin
 
   if flag < 64 then
   begin
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     Result.flags := @inf.flags2;
     Result.flag := (1 shl (flag - 32));
-  {$ELSE}
+{$ELSE}
     Result.flags := nil;
     Result.flag := 0;
-  {$ENDIF}
+{$ENDIF}
     Exit;
   end;
 
