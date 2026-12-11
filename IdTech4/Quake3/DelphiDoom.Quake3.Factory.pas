@@ -58,7 +58,7 @@ uses
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
-  DelphiDoom.Q3Render.Texture.Intf;
+  DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Scene.Types;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -93,7 +93,12 @@ var
   LContext: IQ3GlContext;
   LSink: IQ3GlSink;
   LTextures: IQ3TextureStore;
+  LOverBrightBits: Integer;
 begin
+  // R_SetColorMappings: no overbright in a window; without a screen the full screen of the goldens
+  LOverBrightBits := Q3_DEFAULT_OVERBRIGHT_BITS;
+  if Assigned(AServer.Parts.Screen) then
+    LOverBrightBits := Q3_WINDOWED_OVERBRIGHT_BITS;
   LFiles := AServer.Parts.Files;
   LLimits := ALimits;
   // the renderer of Q3Render (shaders, images, models and the world are loaded for real; front end and backend
@@ -102,7 +107,8 @@ begin
   AServer.Parts.CgameRenderer := TQ3RecordingRenderer.Create;
   LRecorder := AServer.Parts.CgameRenderer;
   LLog := TLogFactory.CreateLog([TQ3ConsoleLogSink.Create(APrint)], nil);
-  AServer.Parts.RenderSystem := TQ3RenderFactory.CreateSystem(LFiles, LLog);
+  AServer.Parts.RenderSystem := TQ3RenderFactory.CreateSystem(LFiles, LLog, False,
+    TQ3RenderSettings.ColorShiftOf(LOverBrightBits), True);
   AServer.Parts.CgameGlCalls := TQ3RenderFactory.CreateGlCallCounter;
   LContext := nil;
   LSink := nil;
@@ -114,7 +120,8 @@ begin
     LTextures := TQ3RenderFactory.CreateTextureStore(LContext.GetApi, LFiles, LLog);
   end;
   AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRenderingHostRenderer(LRecorder,
-    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink, LTextures);
+    AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink, LTextures,
+    LOverBrightBits);
   AServer.Parts.CgameFrames := AServer.Parts.CgameRendererIntf as IQ3RenderFrames;
   // SwapBuffers after the backend has drawn the frame
   if Assigned(LContext) then

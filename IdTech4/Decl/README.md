@@ -74,7 +74,7 @@ Editor.Save;                             // testo come lo scrive l'editor di Doo
 La cartella `af` (`.af`) la registra il gioco (`RegisterDeclFolder('af', '.af', DECL_AF)`), non il gestore. Parita' col vero `DeclAF.cpp` (`afs.golden.txt`, 2199 righe, confronto esatto). Dettagli, difetti del C++ e cosa manca in `CLAUDE.md`.
 ## Shader di Quake III (issue #119, prima fetta)
 
-Il tipo `shader` (`TDeclQ3Shader`, `DelphiDoom.Decl.Q3Shader.*`) legge i file `scripts/*.shader` di Quake III come `tr_shader.c`: `ParseShader`, `ParseStage`, `ParseTexMod`, `ParseDeform`, `ParseSkyParms`, `ParseSort`, `ParseSurfaceParm`, `ParseVector`, `ParseWaveForm` e la parte di dati di `FinishShader`. I **dati**, non il disegno: le immagini si nominano e non si caricano; onde, `tcMod` e deformazioni sono dati, non si calcolano ancora (restano di #119).
+Il tipo `shader` (`TDeclQ3Shader`, `DelphiDoom.Decl.Q3Shader.*`) legge i file `scripts/*.shader` di Quake III come `tr_shader.c`: `ParseShader`, `ParseStage`, `ParseTexMod`, `ParseDeform`, `ParseSkyParms`, `ParseSort`, `ParseSurfaceParm`, `ParseVector`, `ParseWaveForm` e la parte di dati di `FinishShader`. I **dati**, non il disegno: le immagini si nominano e non si caricano (di un `clampmap` si tiene `TQ3TextureBundle.IsClampMap`); onde, `tcMod` e deformazioni sono dati, non si calcolano ancora (restano di #119).
 
 ```pascal
 TQ3ShaderRegistration.RegisterType(Manager.GetRegistry, []);   // il tipo (numero DECL_Q3SHADER = 30)

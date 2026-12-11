@@ -694,6 +694,8 @@ begin
   Assert.AreEqual(2, LShader.GetStageCount);
   Assert.AreEqual('textures/a.tga', string(LShader.GetStage(0).Bundle.ImageNames[0]));
   Assert.AreEqual('textures/b.tga', string(LShader.GetStage(1).Bundle.ImageNames[0]));
+  Assert.IsFalse(LShader.GetStage(0).Bundle.IsClampMap, 'map repeats');
+  Assert.IsTrue(LShader.GetStage(1).Bundle.IsClampMap, 'clampmap clamps');
   Assert.IsTrue(LShader.IsExplicitlyDefined);
   Assert.IsFalse(LShader.IsDefaultShader);
   Assert.AreEqual(Ord(tgTexture), Ord(LShader.GetStage(0).Bundle.TcGen));

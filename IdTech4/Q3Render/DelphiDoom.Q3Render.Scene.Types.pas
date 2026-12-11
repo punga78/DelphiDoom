@@ -12,6 +12,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Scene.Types;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -28,6 +29,12 @@ const
   /// <summary>MAX_POLYS and MAX_POLYVERTS of tr_local.h</summary>
   Q3_MAX_POLYS = 600;
   Q3_MAX_POLYVERTS = 3000;
+  /// <summary>r_mapOverBrightBits: how far the light of a map was shifted down by the compiler of the map</summary>
+  Q3_MAP_OVERBRIGHT_BITS = 2;
+  /// <summary>r_overBrightBits of a full screen (the default of the cvar and of this library)</summary>
+  Q3_DEFAULT_OVERBRIGHT_BITS = 1;
+  /// <summary>R_SetColorMappings: a window has no gamma ramp, so no overbright</summary>
+  Q3_WINDOWED_OVERBRIGHT_BITS = 0;
   /// <summary>MAX_DRAWSURFS and DRAWSURF_MASK: the index wraps instead of overflowing</summary>
   Q3_MAX_DRAWSURFS = $10000;
   Q3_DRAWSURF_MASK = Q3_MAX_DRAWSURFS - 1;
@@ -244,7 +251,19 @@ type
     /// <summary>r_lodscale and r_lodbias (the level of detail of the md3 models)</summary>
     LodScale: Single;
     LodBias: Integer;
+    /// <summary>
+    ///   r_overBrightBits as R_SetColorMappings leaves it in tr.overbrightBits: the identity light is
+    ///   1 / (1 shl bits). Default Q3_DEFAULT_OVERBRIGHT_BITS (a full screen with a gamma ramp); a window has
+    ///   Q3_WINDOWED_OVERBRIGHT_BITS
+    /// </summary>
+    OverBrightBits: Integer;
+    /// <summary>The cvars with their defaults</summary>
     class function Defaults: TQ3RenderSettings; static;
+    /// <summary>
+    ///   R_ColorShiftLightingBytes: the shift of the lightmaps and of the vertex colours of a map,
+    ///   r_mapOverBrightBits (2) minus the overbright bits
+    /// </summary>
+    class function ColorShiftOf(AOverBrightBits: Integer): Integer; static;
   end;
 
   /// <summary>
@@ -301,6 +320,12 @@ begin
   Result.RailCoreWidth := 6;
   Result.RailSegmentLength := 32;
   Result.LodScale := 5;
+  Result.OverBrightBits := Q3_DEFAULT_OVERBRIGHT_BITS;
+end;
+
+class function TQ3RenderSettings.ColorShiftOf(AOverBrightBits: Integer): Integer;
+begin
+  Result := Q3_MAP_OVERBRIGHT_BITS - AOverBrightBits;
 end;
 
 end.

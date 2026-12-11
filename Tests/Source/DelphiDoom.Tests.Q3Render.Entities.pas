@@ -37,6 +37,12 @@ type
     procedure DovrebbeDisegnareIlCieloDiUnaShaderSky;
     [Test]
     procedure DovrebbeFarCreareOgniTextureUnaVoltaSola;
+    [Test]
+    procedure DovrebbeUsareLaLuceDiIdentitaDellOverbright;
+    [Test]
+    procedure DovrebbeFermareLeImmaginiDiUnClampmap;
+    [Test]
+    procedure DovrebbeCancellareLeTextureAlCambioDiMondo;
   end;
 
 implementation
@@ -48,7 +54,8 @@ uses
   DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Frame.Renderer,
   DelphiDoom.Q3Render.Backend.Executor, DelphiDoom.Q3Render.Backend.Gl, DelphiDoom.Q3Render.Backend.Gl.DispatchSink,
   DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.Support, DelphiDoom.Q3Render.Texture.Intf,
-  DelphiDoom.Q3Render.Texture.Types;
+  DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.World.Data, DelphiDoom.MapFile.Bsp.Types,
+  DelphiDoom.MapFile.Bsp.RenderTypes;
 
 type
   /// <summary>Keeps one line for each texture it is asked to make</summary>
@@ -56,14 +63,19 @@ type
   strict private
     FNumbers: TList<Integer>;
     FNames: TList<string>;
+    FClamps: TList<Boolean>;
+    FDeletions: Integer;
   public
     constructor Create;
     destructor Destroy; override;
     procedure Define(ATextureNumber: Integer; const AName: AnsiString; ALightmapIndex: Integer;
       const AParams: TQ3TextureParams);
     procedure SetWorld(const AWorld: IQ3RenderWorld);
+    procedure DeleteAll;
     property Numbers: TList<Integer> read FNumbers;
     property Names: TList<string> read FNames;
+    property Clamps: TList<Boolean> read FClamps;
+    property Deletions: Integer read FDeletions;
   end;
 
   /// <summary>A renderer over files in memory and a recorder that writes into a stream</summary>
@@ -79,8 +91,10 @@ type
     FLodModel: Integer;
     FWhite: Integer;
     FSkyShader: Integer;
+    FClampShader: Integer;
   public
-    constructor Create(const ASink: IQ3GlSink = nil; const ATextures: IQ3TextureStore = nil);
+    constructor Create(const ASink: IQ3GlSink = nil; const ATextures: IQ3TextureStore = nil;
+      AOverBrightBits: Integer = Q3_DEFAULT_OVERBRIGHT_BITS);
     destructor Destroy; override;
     function Entity(AType: Integer): TQ3RefEntity;
     procedure Draw(const AEntities: array of TQ3RefEntity; APolys: Boolean; ASkyPoly: Boolean = False);
@@ -89,6 +103,7 @@ type
     property Model: Integer read FModel;
     property LodModel: Integer read FLodModel;
     property White: Integer read FWhite;
+    property ClampShader: Integer read FClampShader;
     function LodCount: Integer;
   end;
 
@@ -97,12 +112,14 @@ begin
   inherited Create;
   FNumbers := TList<Integer>.Create;
   FNames := TList<string>.Create;
+  FClamps := TList<Boolean>.Create;
 end;
 
 destructor TFakeTextures.Destroy;
 begin
   FNumbers.Free;
   FNames.Free;
+  FClamps.Free;
   inherited Destroy;
 end;
 
@@ -111,16 +128,24 @@ procedure TFakeTextures.Define(ATextureNumber: Integer; const AName: AnsiString;
 begin
   FNumbers.Add(ATextureNumber);
   FNames.Add(string(AName));
+  FClamps.Add(AParams.Clamp);
 end;
 
 procedure TFakeTextures.SetWorld(const AWorld: IQ3RenderWorld);
 begin
 end;
 
-constructor TEntityScene.Create(const ASink: IQ3GlSink; const ATextures: IQ3TextureStore);
+procedure TFakeTextures.DeleteAll;
+begin
+  Inc(FDeletions);
+end;
+
+constructor TEntityScene.Create(const ASink: IQ3GlSink; const ATextures: IQ3TextureStore;
+  AOverBrightBits: Integer);
 var
   LTable: TQ3ShaderTable;
   LIdentity: TQ3HandleMapper;
+  LSettings: TQ3RenderSettings;
 begin
   inherited Create;
   FFiles := TMemoryFiles.Create;
@@ -133,7 +158,9 @@ begin
     [TPair<string, string>.Create('scripts/test.shader', 'textures/test/poly' + sLineBreak + '{' + sLineBreak +
       '{ map $whiteimage' + sLineBreak + 'blendFunc add }' + sLineBreak + '}' + sLineBreak +
       'textures/test/sky' + sLineBreak + '{' + sLineBreak + 'skyParms env/test 512 -' + sLineBreak +
-      '{ map $whiteimage' + sLineBreak + 'blendFunc add }' + sLineBreak + '}' + sLineBreak)]);
+      '{ map $whiteimage' + sLineBreak + 'blendFunc add }' + sLineBreak + '}' + sLineBreak +
+      'textures/test/clamp' + sLineBreak + '{' + sLineBreak + '{ clampmap $whiteimage' + sLineBreak +
+      'blendFunc add }' + sLineBreak + '}' + sLineBreak)]);
   FModel := FSystem.Models.Register('models/test.md3');
   FLodModel := FSystem.Models.Register('models/lodtest.md3');
   LTable := TQ3ShaderTable.Create(FSystem.Shaders);
@@ -143,6 +170,8 @@ begin
   Assert.IsTrue(FWhite > 0, 'the shader of the polygon must be defined');
   FSkyShader := LTable.FindShader('textures/test/sky', LIGHTMAP_NONE);
   Assert.IsTrue(FSkyShader > 0, 'the shader of the sky must be defined');
+  FClampShader := LTable.FindShader('textures/test/clamp', LIGHTMAP_NONE);
+  Assert.IsTrue(FClampShader > 0, 'the shader with a clampmap must be defined');
   FStream := TMemoryStream.Create;
   FRecorder := TGlCallRecorder.Create(FStream);
   LIdentity :=
@@ -150,8 +179,10 @@ begin
     begin
       Result := AHandle;
     end;
+  LSettings := TQ3RenderSettings.Defaults;
+  LSettings.OverBrightBits := AOverBrightBits;
   FRenderer := TQ3Renderer.Create(FRecorder, FTableKeeper, FSystem.Models, LIdentity, LIdentity,
-    TQ3RenderSettings.Defaults, 640, 480,
+    LSettings, 640, 480,
     function: Integer
     begin
       Result := 0;
@@ -421,6 +452,94 @@ begin
     for LIndex := 0 to LTextures.Numbers.Count - 1 do
       Assert.AreEqual<Integer>(LIndex + 1, LTextures.Numbers[LIndex], 'a number for each texture, once');
     Assert.IsTrue(LTextures.Names.Contains('$whiteimage'));
+  finally
+    LScene.Free;
+  end;
+end;
+
+procedure TTestQ3Entities.DovrebbeUsareLaLuceDiIdentitaDellOverbright;
+var
+  LBits: Integer;
+  LApi: TQ3FakeGlApi;
+  LKeeper: IInterface;
+  LScene: TEntityScene;
+  LExpected: string;
+begin
+  // the box of the sky is drawn with the identity light: 0.5 for one overbright bit, 1 in a window
+  for LBits := Q3_WINDOWED_OVERBRIGHT_BITS to Q3_DEFAULT_OVERBRIGHT_BITS do
+  begin
+    if LBits = Q3_WINDOWED_OVERBRIGHT_BITS then
+      LExpected := 'Color3 3F800000 3F800000 3F800000'
+    else
+      LExpected := 'Color3 3F000000 3F000000 3F000000';
+    LApi := TQ3FakeGlApi.Create;
+    LKeeper := LApi;
+    LScene := TEntityScene.Create(TQ3GlDispatchSink.Create(LApi), nil, LBits);
+    try
+      LScene.Draw([], False, True);
+      Assert.IsTrue(LApi.Lines.IndexOf(LExpected) >= 0, LApi.Lines.Text);
+    finally
+      LScene.Free;
+    end;
+  end;
+  Assert.AreEqual<Integer>(2, TQ3RenderSettings.ColorShiftOf(Q3_WINDOWED_OVERBRIGHT_BITS));
+  Assert.AreEqual<Integer>(1, TQ3RenderSettings.ColorShiftOf(Q3_DEFAULT_OVERBRIGHT_BITS));
+end;
+
+procedure TTestQ3Entities.DovrebbeFermareLeImmaginiDiUnClampmap;
+var
+  LTextures: TFakeTextures;
+  LKeeper: IInterface;
+  LScene: TEntityScene;
+begin
+  LTextures := TFakeTextures.Create;
+  LKeeper := LTextures;
+  LScene := TEntityScene.Create(nil, LTextures);
+  try
+    LScene.Renderer.BeginFrame;
+    LScene.Renderer.StretchPic(0, 0, 64, 64, 0, 0, 1, 1, LScene.ClampShader);
+    LScene.Renderer.EndFrame('clampmap');
+    Assert.IsTrue(LTextures.Clamps[LTextures.Names.IndexOf('$whiteimage')]);
+  finally
+    LScene.Free;
+  end;
+end;
+
+procedure TTestQ3Entities.DovrebbeCancellareLeTextureAlCambioDiMondo;
+var
+  LTextures: TFakeTextures;
+  LKeeper: IInterface;
+  LScene: TEntityScene;
+  LFirst, LSecond: IQ3RenderWorld;
+  LNumbersBefore: Integer;
+
+  function EmptyWorld: IQ3RenderWorld;
+  begin
+    Result := TQ3RenderWorld.Create(nil, Default(TBspRenderTree), Default(TBspVisibility), Default(TBspLightGrid),
+      nil, nil, nil, nil, 0, 0, 0, nil, nil, nil, nil, 1);
+  end;
+
+begin
+  LTextures := TFakeTextures.Create;
+  LKeeper := LTextures;
+  LScene := TEntityScene.Create(nil, LTextures);
+  try
+    LFirst := EmptyWorld;
+    LSecond := EmptyWorld;
+    LScene.Draw([], True);
+    // the first world keeps the textures of the loading screen; the same one again changes nothing
+    LScene.Renderer.Backend.SetWorld(LFirst);
+    LScene.Renderer.Backend.SetWorld(LFirst);
+    Assert.AreEqual<Integer>(0, LTextures.Deletions);
+    LNumbersBefore := LTextures.Numbers.Count;
+    Assert.IsTrue(LNumbersBefore > 0);
+    LScene.Renderer.Backend.SetWorld(LSecond);
+    Assert.AreEqual<Integer>(1, LTextures.Deletions);
+    Assert.AreEqual<Integer>(0, LScene.Renderer.Backend.TextureCount);
+    LScene.Draw([], True);
+    Assert.IsTrue(LTextures.Numbers.Count > LNumbersBefore, 'the textures are made again');
+    Assert.IsTrue(LTextures.Numbers[LNumbersBefore] > LTextures.Numbers[LNumbersBefore - 1],
+      'a number is never given again');
   finally
     LScene.Free;
   end;

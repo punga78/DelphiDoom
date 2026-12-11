@@ -32,6 +32,8 @@ type
     procedure EndPrimitive;
     /// <summary>glBindTexture</summary>
     procedure BindTexture(ATarget: Cardinal; ATexture: Integer);
+    /// <summary>glDeleteTextures of one texture</summary>
+    procedure DeleteTexture(ATexture: Integer);
     /// <summary>glBlendFunc</summary>
     procedure BlendFunc(ASource, ADestination: Cardinal);
     /// <summary>glClear</summary>

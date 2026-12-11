@@ -42,6 +42,8 @@ type
     /// <inheritdoc/>
     procedure BindTexture(ATarget: Cardinal; ATexture: Integer);
     /// <inheritdoc/>
+    procedure DeleteTexture(ATexture: Integer);
+    /// <inheritdoc/>
     procedure BlendFunc(ASource, ADestination: Cardinal);
     /// <inheritdoc/>
     procedure Clear(AMask: Cardinal);
@@ -184,6 +186,14 @@ end;
 procedure TQ3OpenGlApi.BindTexture(ATarget: Cardinal; ATexture: Integer);
 begin
   glBindTexture(ATarget, GLuint(ATexture));
+end;
+
+procedure TQ3OpenGlApi.DeleteTexture(ATexture: Integer);
+var
+  LName: GLuint;
+begin
+  LName := GLuint(ATexture);
+  glDeleteTextures(1, @LName);
 end;
 
 procedure TQ3OpenGlApi.BlendFunc(ASource, ADestination: Cardinal);
