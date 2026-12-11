@@ -258,9 +258,9 @@ uses
   r_col_fz,
   r_precalc,
   r_trans8,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_colormaps,
-  {$ENDIF}
+{$ENDIF}
   r_data,
   r_draw,
   r_hires,
@@ -1177,11 +1177,11 @@ begin
   if count < 0 then
     exit;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);

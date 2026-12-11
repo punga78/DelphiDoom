@@ -186,23 +186,23 @@ uses
   p_spec,
   p_setup,
   p_mobj,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   p_things,
-  {$ELSE}
+{$ELSE}
   p_udmf,
   udmf_mobj,
   udmf_spec,
   udmf_things,
-  {$ENDIF}
+{$ENDIF}
   po_man,
   r_data,
   s_sound,
   sounddata,
   sounds,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   s_sndseq,
   xn_strings,
-  {$ENDIF}
+{$ENDIF}
   doomdef,
   w_wad,
   z_zone;
@@ -423,41 +423,41 @@ begin
   lock := args[4];
   if lock <> 0 then
   begin
-    {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
     if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) or not Pplayer_t(mo.player).cards[lock - 1] then
-    {$ENDIF}
-    {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
     if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(mo.player).keys[lock - 1] then
-    {$ENDIF}
-    {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
     if Pplayer_t(mo.player).keys and _SHL(1, lock - 1) = 0 then
-    {$ENDIF}
+{$ENDIF}
     begin
-      {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
       if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) then
         LockedBuffer := 'YOU NEED A KEY'
       else
-      {$ENDIF}
-      {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
       if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) then
         LockedBuffer := 'YOU NEED A KEY'
       else
-      {$ENDIF}
+{$ENDIF}
       sprintf(LockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[lock - 1]]);
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       TInterRoutines.P_SetMessage(mo.player, LockedBuffer, true);
-      {$ELSE}
+{$ELSE}
       Pplayer_t(mo.player)._message := LockedBuffer;
-      {$ENDIF}
-      {$IFDEF DOOM_OR_STRIFE}
+{$ENDIF}
+{$IFDEF DOOM_OR_STRIFE}
       TSoundRoutines.S_StartSound(mo, Ord(sfx_oof));
-      {$ENDIF}
-      {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
       TSoundRoutines.S_StartSound(mo, Ord(sfx_plroof));
-      {$ENDIF}
-      {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
       TSoundRoutines.S_StartSound(mo, Ord(SFX_DOOR_LOCKED));
-      {$ENDIF}
+{$ENDIF}
       result := false;
       exit;
     end;

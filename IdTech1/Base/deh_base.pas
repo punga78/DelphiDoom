@@ -360,9 +360,9 @@ uses
   TypInfo,
   deh_main,
   doomdef,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   d_items,
-  {$ENDIF}
+{$ENDIF}
   i_system,
   info,
   info_h,
@@ -1106,11 +1106,11 @@ begin
     exit;
   end;
 
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   stmp := TDehackedTokenName.Canonical(str, 'AM_');
-  {$ELSE}
+{$ELSE}
   stmp := strupper(str);
-  {$ENDIF}
+{$ENDIF}
 
   result := ammotype_tokens.IndexOf(stmp);
 end;

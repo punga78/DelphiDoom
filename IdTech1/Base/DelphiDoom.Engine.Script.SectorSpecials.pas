@@ -47,11 +47,11 @@ uses
   System.SysUtils,
   p_spec_h,
   p_spec,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   p_anim,
-  {$ELSE}
+{$ELSE}
   udmf_spec,
-  {$ENDIF}
+{$ENDIF}
   po_man,
   udmf_ceilng,
   udmf_doors,
@@ -187,7 +187,8 @@ end;
 
 procedure TEngineScriptSectorSpecials.ForceLightning(const ATics: Integer);
 begin
-  {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_ForceLightning(ATics);
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_ForceLightning(ATics);
 end;
 
 function TEngineScriptSectorSpecials.BuildPillar(var AArguments: TScriptSpecialArguments;

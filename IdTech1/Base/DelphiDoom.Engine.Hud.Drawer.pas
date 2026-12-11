@@ -187,7 +187,9 @@ begin
   LGlyphs := FLayout.Glyphs;
   for LIndex := 0 to FLayout.Count - 1 do
     V_DrawPatch(LGlyphs[LIndex].X, LGlyphs[LIndex].Y, SCN_FG, hu_font[LGlyphs[LIndex].Index],
-      {$IFDEF OPENGL}false{$ELSE}true{$ENDIF});
+{$IFDEF OPENGL}false
+{$ELSE}true
+{$ENDIF});
   // draw the cursor if requested
   if FLayout.CursorFits then
     V_DrawPatch(FLayout.CursorX, FLayout.CursorY, SCN_FG,
@@ -212,23 +214,23 @@ begin
     while y < V_PreserveY(ALine.Y) + V_PreserveY(lh) + 1 do
     begin
       if (y < viewwindowy) or (y >= viewwindowy + viewheight) then
-        {$IFDEF OPENGL}
+{$IFDEF OPENGL}
         TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset), GLDRAWWIDTH) // erase entire line
-        {$ELSE}
+{$ELSE}
         TRendererDraw.R_VideoErase(yoffset, SCREENWIDTH) // erase entire line
-        {$ENDIF}
+{$ENDIF}
       else
       begin
         // erase left border
-        {$IFDEF OPENGL}
+{$IFDEF OPENGL}
         TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset), V_PreserveGLX(viewwindowx));
         // erase right border     asfa
         TRendererDraw.R_VideoErase(V_PreserveGLY(yoffset + viewwindowx + viewwidth), V_PreserveGLX(viewwindowx));
-        {$ELSE}
+{$ELSE}
         TRendererDraw.R_VideoErase(yoffset, viewwindowx);
         // erase right border
         TRendererDraw.R_VideoErase(yoffset + viewwindowx + viewwidth, viewwindowx);
-        {$ENDIF}
+{$ENDIF}
       end;
       inc(y);
       yoffset := yoffset + SCREENWIDTH;
@@ -386,8 +388,12 @@ var
   x, y: integer;
 begin
   dp := TWadRoutines.W_CacheLumpName('DEMOTIME', PU_STATIC);
-  x := viewwindowx{$IFDEF OPENGL} * 320 div SCREENWIDTH{$ENDIF};
-  y := (viewwindowy + viewheight){$IFDEF OPENGL} * 200 div SCREENHEIGHT{$ENDIF};
+  x := viewwindowx
+{$IFDEF OPENGL} * 320 div SCREENWIDTH
+{$ENDIF};
+  y := (viewwindowy + viewheight)
+{$IFDEF OPENGL} * 200 div SCREENHEIGHT
+{$ENDIF};
 {$IFDEF OPENGL}
   i := round(G_DemoProgress * viewwidth / SCREENWIDTH * 320 / FRACUNIT);
 {$ELSE}
@@ -395,7 +401,10 @@ begin
 {$ENDIF}
   while i > 0 do
   begin
-    V_DrawPatchTransparent(x, y, SCN_FG, dp, {$IFDEF OPENGL}true{$ELSE}false{$ENDIF});
+    V_DrawPatchTransparent(x, y, SCN_FG, dp,
+{$IFDEF OPENGL}true
+{$ELSE}false
+{$ENDIF});
     i := i - dp.width;
     x := x + dp.width;
   end;

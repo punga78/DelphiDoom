@@ -769,7 +769,9 @@ end;
 procedure I_FlashCachedOutput;
 begin
   if stdoutbuffer <> nil then
-    stdoutbuffer.SaveToFile({$IFDEF OPENGL}'GL' + {$ENDIF}_GAME + '_stdout.cachedbuffer.txt');
+    stdoutbuffer.SaveToFile(
+{$IFDEF OPENGL}'GL' +
+{$ENDIF}_GAME + '_stdout.cachedbuffer.txt');
 end;
 
 var

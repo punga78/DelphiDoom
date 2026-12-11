@@ -76,9 +76,9 @@ implementation
 uses
   p_tick,
   p_acs,
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   udmf_spec,
-  {$ENDIF}
+{$ENDIF}
   p_setup,
   DelphiDoom.Engine.Door.Thinker;
 
@@ -126,7 +126,9 @@ begin
   while (secnum >= 0) or initial do
   begin
     initial := false;
-    secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(args[0], secnum);
+    secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(args[0], secnum);
     if secnum < 0 then
       break;
 

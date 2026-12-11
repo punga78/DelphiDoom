@@ -79,14 +79,14 @@ type
     id: Integer;
     gravity: float;
     health: float;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     special: integer;
     arg1: integer;
     arg2: integer;
     arg3: integer;
     arg4: integer;
     arg5: integer;
-    {$ENDIF}
+{$ENDIF}
   end;
   Pextrathing_t = ^extrathing_t;
   extrathing_tArray = array[0..$FFFF] of extrathing_t;
@@ -118,12 +118,12 @@ type
     extraflags: Integer;
     floorheight: fixed_t;
     ceilingheight: fixed_t;
-    {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
     xpanningfloor: fixed_t;   // X texture offset of floor texture, Default = 0.0.
     ypanningfloor: fixed_t;   // Y texture offset of floor texture, Default = 0.0.
     xpanningceiling: fixed_t; // X texture offset of ceiling texture, Default = 0.0.
     ypanningceiling: fixed_t; // Y texture offset of ceiling texture, Default = 0.0.
-    {$ENDIF}
+{$ENDIF}
     rotationfloor: angle_t;   // Rotation of floor texture (degrees in TEXMAP)
     rotationfloorx: fixed_t;  // x/y rover for rotating floor
     rotationfloory: fixed_t;
@@ -140,9 +140,9 @@ type
     floorplane_c: float;      // The plane equation will only be used if all 4 values are given.
     floorplane_d: float;
     moreids: moreids_t;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     sound: integer;
-    {$ENDIF}
+{$ENDIF}
     windthrust: fixed_t;
     windangle: angle_t;
   end;
@@ -172,20 +172,20 @@ const
   ULAC_IMPACT = DelphiDoom.Udmf.Types.ULAC_IMPACT;
   ULAC_PUSH = DelphiDoom.Udmf.Types.ULAC_PUSH;
   ULAC_PCROSS = DelphiDoom.Udmf.Types.ULAC_PCROSS;
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   ULAC_MPUSH = DelphiDoom.Udmf.Types.ULAC_MPUSH;
-  {$ENDIF}
+{$ENDIF}
 
 type
   extraline_t = record
-   {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     arg1: integer;
     arg2: integer;
     arg3: integer;
     arg4: integer;
     arg5: integer;
     activators: integer;  // ULAC_????
-    {$ENDIF}
+{$ENDIF}
     moreids: moreids_t;
   end;
   Pextraline_t = ^extraline_t;

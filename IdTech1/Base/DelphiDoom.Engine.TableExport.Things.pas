@@ -71,9 +71,9 @@ begin
     LInfo := @mobjinfo[AIndex];
 
   Result.Texts[ttName] := Info_GetMobjName(LInfo);
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   Result.Texts[ttName2] := CharsToText(@LInfo.name2[0]);
-  {$ENDIF}
+{$ENDIF}
   Result.Texts[ttObituary] := string(LInfo.obituary);
   Result.Texts[ttHitObituary] := string(LInfo.hitobituary);
   Result.Texts[ttTranslation] := string(LInfo.translationname);
@@ -102,9 +102,9 @@ begin
   Result.Numbers[tfActiveSound] := LInfo.activesound;
   Result.Numbers[tfRaiseState] := LInfo.raisestate;
   Result.Numbers[tfFlags] := LInfo.flags;
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   Result.Numbers[tfFlags2] := LInfo.flags2;
-  {$ENDIF}
+{$ENDIF}
   Result.Numbers[tfFlagsEx] := LInfo.flags_ex;
   Result.Numbers[tfFlags2Ex] := LInfo.flags2_ex;
   Result.Numbers[tfFlags3Ex] := LInfo.flags3_ex;

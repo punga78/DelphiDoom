@@ -366,10 +366,10 @@ begin
           theight := (1 shl i) * ptex.height;
         end;
         t.ScaleTo(twidth, theight); // JVAL Scale the texture if needed
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
         if rtex = skytexture then
           t.Mirror;
-  {$ENDIF}
+{$ENDIF}
         ptex.factorbits := i;
       end;
     end;
@@ -398,23 +398,25 @@ begin
         dc_texturemod := dc_mod;
         columnsize := texturecolumnheight[rtex];
       end;
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       if (rtex = SkyTexture) or (rtex = Sky2Texture) then
         columnsize := columnsize * 2;
-      {$ENDIF}
+{$ENDIF}
       if dc32cache[hash][index] = nil then
         dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
-      {$IFDEF FPC}
+{$IFDEF FPC}
       pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize);
       plw := @pdc32[0];
-      {$ELSE}
+{$ELSE}
       plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize)[0];
-      {$ENDIF}
+{$ENDIF}
 
       curgamma := @gammatable[usegamma]; // To Adjust gamma
 
       c := 0;
-      if (t.GetBytesPerPixel = 1) {$IFDEF DOOM_OR_STRIFE}and (customcolormap = nil){$ENDIF} then
+      if (t.GetBytesPerPixel = 1)
+{$IFDEF DOOM_OR_STRIFE}and (customcolormap = nil)
+{$ENDIF} then
       begin
         r1 := pal_color;
         g1 := pal_color shr 8;
@@ -428,7 +430,9 @@ begin
       // Texture filtering if dc_texturemod <> 0
       if dc_texturemod <> 0 then
       begin
-        if (t.GetBytesPerPixel = 1) {$IFDEF DOOM_OR_STRIFE}and (customcolormap = nil){$ENDIF} then
+        if (t.GetBytesPerPixel = 1)
+{$IFDEF DOOM_OR_STRIFE}and (customcolormap = nil)
+{$ENDIF} then
           t.GetPalettedColumn32(col + 1, columnsize, @dc32_a, c)
         else
           t.GetColumn32(col + 1, columnsize, @dc32_a);
@@ -442,15 +446,17 @@ begin
         end;
       end;
 
-      if (t.GetBytesPerPixel <> 1) {$IFDEF DOOM_OR_STRIFE}or (customcolormap <> nil){$ENDIF} then
+      if (t.GetBytesPerPixel <> 1)
+{$IFDEF DOOM_OR_STRIFE}or (customcolormap <> nil)
+{$ENDIF} then
       begin
-        {$IFDEF FPC}
+{$IFDEF FPC}
         pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize);
         plw := @pdc32[0];
-        {$ELSE}
+{$ELSE}
         plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], columnsize)[0];
-        {$ENDIF}
-        {$IFDEF DOOM_OR_STRIFE}
+{$ENDIF}
+{$IFDEF DOOM_OR_STRIFE}
         if customcolormap <> nil then
         begin
           dihertable := @customcolormap.dihertable;
@@ -465,7 +471,7 @@ begin
           end;
           dec(plw, columnsize);
         end;
-        {$ENDIF}
+{$ENDIF}
         // Simulate palette changes
         if dc_32bittexturepaletteeffects and (pal_color <> 0) then
         begin
@@ -551,11 +557,11 @@ begin
       exit;
     end;
 
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     if (rtex = SkyTexture) or (rtex = Sky2Texture) then
-    {$ELSE}
+{$ELSE}
     if rtex = skytexture then
-    {$ENDIF}
+{$ENDIF}
       dc32cache[hash][index].dc32[columnsize] := dc32cache[hash][index].dc32[columnsize - 1]
     else
       dc32cache[hash][index].dc32[columnsize] := dc32cache[hash][index].dc32[0];
@@ -637,12 +643,12 @@ begin
 
     inc(c_cmiss); // Cache miss
     TRendererData.R_GetColumn(rtex, rcol);
-    {$IFDEF FPC}
+{$IFDEF FPC}
     pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], dc_height);
     plw := @pdc32[0];
-    {$ELSE}
+{$ELSE}
     plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], dc_height)[0];
-    {$ENDIF}
+{$ENDIF}
     textures[rtex].factorbits := 0;
     if dc_mod = 0 then
     begin
@@ -985,11 +991,11 @@ begin
         end;
       end;
     end;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     if rtex = skytexture then
       plw^ := dc32cache[hash][index].dc32[127]
     else
-    {$ENDIF}
+{$ENDIF}
       plw^ := dc32cache[hash][index].dc32[0];
     dc32cache[hash][index].UID := UID;
   end;

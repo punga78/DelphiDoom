@@ -52,7 +52,7 @@ begin
   LLine := @lines[ALineIndex];
   LExtra := @udmflinedefs[ALineIndex];
 
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   LLine.arg1 := LExtra.arg1;
   LLine.arg2 := LExtra.arg2;
   LLine.arg3 := LExtra.arg3;
@@ -61,7 +61,7 @@ begin
   LLine.activators := LExtra.activators;
   if udmflinetranslate then
     LLine.special := FSpecialTranslator.Translate(LLine.special);
-  {$ENDIF}
+{$ENDIF}
   LLine.moreids := LExtra.moreids;
 end;
 

@@ -143,13 +143,13 @@ uses
   p_setup,
   p_slopes,
   udmf_ceilng,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   p_mobj_h,
   s_sndseq,
-  {$ELSE}
+{$ELSE}
   s_sound,
   udmf_spec,
-  {$ENDIF}
+{$ENDIF}
   p_acs,
   p_common,
   r_data,
@@ -237,11 +237,11 @@ begin
 
   if res = RES_PASTDEST then
   begin
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     S_StopSequence(Pmobj_t(@floor.sector.soundorg));
-    {$ELSE}
+{$ELSE}
     TSoundRoutines.S_StopSound(@floor.sector.soundorg);
-    {$ENDIF}
+{$ENDIF}
     if floor.delayTotal <> 0 then
       floor.delayTotal := 0;
     if floor.resetDelay <> 0 then
@@ -273,9 +273,13 @@ var
   function _FindSectorFromTag: integer;
   begin
     if tag1 < 0 then
-      secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(args[0], secnum)
+      secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(args[0], secnum)
     else
-      secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(tag1, secnum);
+      secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(tag1, secnum);
     result := secnum;
   end;
 
@@ -471,11 +475,11 @@ begin
 
   if result then
   begin
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     S_StartSequence(Pmobj_t(@floor.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(floor.sector.seqType));  // JVAL SOS
-    {$ELSE}
+{$ELSE}
     TSoundRoutines.S_StartSound(@floor.sector.soundorg, floor.sector.seqType);
-    {$ENDIF}
+{$ENDIF}
   end;
 end;
 
@@ -492,7 +496,9 @@ var
 
   function _FindSectorFromTag: integer;
   begin
-    secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(args[0], secnum);
+    secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(args[0], secnum);
     result := secnum;
   end;
 
@@ -525,11 +531,11 @@ end;
 // ===== Build Stairs Private Data =====
 
 const
-  {$IFDEF HERETIC}
+{$IFDEF HERETIC}
   STAIR_SECTOR_TYPE = 57;
-  {$ELSE}
+{$ELSE}
   STAIR_SECTOR_TYPE = 26;
-  {$ENDIF}
+{$ENDIF}
   STAIR_QUEUE_SIZE = 32;
 
 type
@@ -638,11 +644,11 @@ begin
         floor.resetHeight := sec.floorheight;
       end;
   end;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   S_StartSequence(Pmobj_t(@sec.soundorg), Ord(SEQ_PLATFORM) + Ord(sec.seqType));
-  {$ELSE}
+{$ELSE}
   TSoundRoutines.S_StartSound(@sec.soundorg, sec.seqType);
-  {$ENDIF}
+{$ENDIF}
 
   //
   // Find next sector to doraise
@@ -692,7 +698,9 @@ var
 
   function _FindSectorFromTag: integer;
   begin
-    secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(args[0], secnum);
+    secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(args[0], secnum);
     result := secnum;
   end;
 
@@ -761,11 +769,11 @@ begin
   if (res1 = RES_PASTDEST) and (res2 = RES_PASTDEST) then
   begin
     pillar.sector.specialdata := nil;
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     S_StopSequence(Pmobj_t(@pillar.sector.soundorg));
-    {$ELSE}
+{$ELSE}
     TSoundRoutines.S_StopSound(@pillar.sector.soundorg);
-    {$ENDIF}
+{$ENDIF}
     P_TagFinished(pillar.sector.tag);
     TTickRoutines.P_RemoveThinker(@pillar.thinker);
   end;
@@ -785,7 +793,9 @@ var
 
   function _FindSectorFromTag: integer;
   begin
-    secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(args[0], secnum);
+    secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(args[0], secnum);
     result := secnum;
   end;
 
@@ -833,11 +843,11 @@ begin
     pillar.ceilingdest := newHeight;
     pillar.direction := 1;
     pillar.crush := crush and (args[3] <> 0); // JVAL SOS
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     S_StartSequence(Pmobj_t(@pillar.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(pillar.sector.seqType));
-    {$ELSE}
+{$ELSE}
     TSoundRoutines.S_StartSound(@pillar.sector.soundorg, pillar.sector.seqType);
-    {$ENDIF}
+{$ENDIF}
   end;
 end;
 
@@ -854,7 +864,9 @@ var
 
   function _FindSectorFromTag: integer;
   begin
-    secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(args[0], secnum);
+    secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(args[0], secnum);
     result := secnum;
   end;
 
@@ -902,11 +914,11 @@ begin
           FixedDiv(pillar.ceilingSpeed, sec.ceilingheight - pillar.ceilingdest));
     end;
     pillar.direction := -1; // open the pillar
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     S_StartSequence(Pmobj_t(@pillar.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(pillar.sector.seqType));
-    {$ELSE}
+{$ELSE}
     TSoundRoutines.S_StartSound(@pillar.sector.soundorg, pillar.sector.seqType);
-    {$ENDIF}
+{$ENDIF}
   end;
 end;
 
@@ -939,11 +951,11 @@ begin
     end;
 
     // Completely remove the crushing floor
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     S_StopSequence(Pmobj_t(@floor.sector.soundorg));
-    {$ELSE}
+{$ELSE}
     TSoundRoutines.S_StopSound(@floor.sector.soundorg);
-    {$ENDIF}
+{$ENDIF}
     floor.sector.specialdata := nil;
     P_TagFinished(floor.sector.tag);
     TTickRoutines.P_RemoveThinker(@floor.thinker);
@@ -1011,7 +1023,9 @@ var
 
   function _FindSectorFromTag: integer;
   begin
-    result := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(tag, sectorIndex);
+    result :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(tag, sectorIndex);
     sectorIndex := result;
   end;
 

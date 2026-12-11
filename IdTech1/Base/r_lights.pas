@@ -109,7 +109,10 @@ begin
           c := 0
         else
           c := 255 - c;
-        lightboost[i * LIGHTBOOSTSIZE + j] := $10000 + c * {$IFDEF OPENGL}GL_LIGHTBOOSTFACTOR{$ELSE}lightboostfactor{$ENDIF};
+        lightboost[i * LIGHTBOOSTSIZE + j] := $10000 + c *
+{$IFDEF OPENGL}GL_LIGHTBOOSTFACTOR
+{$ELSE}lightboostfactor
+{$ENDIF};
         if j < lighboostlookup[i].topdelta then
           lighboostlookup[i].topdelta := j;
       end

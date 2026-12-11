@@ -373,11 +373,11 @@ begin
   begin
     case lines[i].special of
       // JVAL: Middle sector (3d floor)
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       253:
-      {$ELSE}
+{$ELSE}
       281:
-      {$ENDIF}
+{$ENDIF}
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;

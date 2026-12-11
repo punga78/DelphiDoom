@@ -78,21 +78,21 @@ type
   Pphase_t = ^phase_t;
 
 const
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LIGHT_SEQUENCE_START = 22;
   LIGHT_SEQUENCE = 23;
   LIGHT_SEQUENCE_ALT = 24;
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   LIGHT_SEQUENCE_START = 52;
   LIGHT_SEQUENCE = 53;
   LIGHT_SEQUENCE_ALT = 54;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   LIGHT_SEQUENCE_START = 2;
   LIGHT_SEQUENCE = 3;
   LIGHT_SEQUENCE_ALT = 4;
-  {$ENDIF}
+{$ENDIF}
 
 type
   /// <summary>
@@ -144,9 +144,9 @@ uses
   p_spec_h,
   DelphiDoom.Engine.World.SpecRules,
   p_spec,
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   udmf_spec,
-  {$ENDIF}
+{$ENDIF}
   p_setup,
   z_zone,
   DelphiDoom.Thinkers.Light.Types,
@@ -189,7 +189,9 @@ begin
   arguments.Arg4 := arg[4];
 
   secNum := -1;
-  while {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag2(arg[0], secNum) >= 0 do
+  while
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag2(arg[0], secNum) >= 0 do
   begin
     outcome := TLightScripted.Spawn(TLightKind(Ord(_type)),
       TEngineLightSector.Wrap(@sectors[secNum]), arguments, LightRandom, state);

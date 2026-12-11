@@ -103,15 +103,15 @@ const
   FIXED_DIMENTIONS: array[SCN_320x200..SCN_ST] of screendimention_t = (
 {$ENDIF}
     (width: 320; height: 200; depth: 1),
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     (width: -1; height: -1; depth: 1),
     (width: -1; height: -1; depth: 1),
     (width: -1; height: -1; depth: 1),
-    {$ELSE}
+{$ELSE}
     (width:  -1; height:  -1; depth: 1),
     (width:  -1; height:  -1; depth: 1),
     (width:  -1; height:  -1; depth: 1),
-    {$ENDIF}
+{$ENDIF}
 {$IFDEF STRIFE}
     (width: 426; height: 200; depth: 1),
 {$ENDIF}

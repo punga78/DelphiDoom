@@ -371,7 +371,9 @@ begin
   // the commands of the game keep the old way: they get both parameters, whatever their own declaration
   C_AddCmd('screenshot', @G_ScreenShot);
   C_AddCmd('playdemo', @G_CmdPlayDemo);
-  C_AddCmd('start, playgame, engage, visit'{$IFDEF STRIFE} + ', rift'{$ENDIF}, @G_CmdNewGame);
+  C_AddCmd('start, playgame, engage, visit'
+{$IFDEF STRIFE} + ', rift'
+{$ENDIF}, @G_CmdNewGame);
 {$IFDEF DOOM}
   C_AddCmd('testmap,test', @G_CmdTestMap);
 {$ENDIF}
@@ -663,7 +665,10 @@ begin
           else
             begin
               LKey := Ord(toupper(Chr(LKey)));
-              if ((LKey >= Ord(HU_FONTSTART)) and (LKey <= Ord({$IFDEF DOOM_OR_STRIFE}HU_FONTEND{$ELSE}HU_CFONTEND{$ENDIF}))) or
+              if ((LKey >= Ord(HU_FONTSTART)) and (LKey <= Ord(
+{$IFDEF DOOM_OR_STRIFE}HU_FONTEND
+{$ELSE}HU_CFONTEND
+{$ENDIF}))) or
                  (Chr(LKey) in [' ', '.', '!', '-', '+', '=', '*', '/', '\']) then
               begin
                 if FShiftDown then
@@ -795,7 +800,9 @@ begin
   if FHeight <= 0 then
     Exit;
 
-  LXMax := (FWidth{$IFDEF DOOM} + 1{$ENDIF}) * FONT_WIDTH;
+  LXMax := (FWidth
+{$IFDEF DOOM} + 1
+{$ENDIF}) * FONT_WIDTH;
 
   if FInput.NeedsUpdate then
   begin
@@ -820,12 +827,17 @@ begin
       LY := V_GetScreenHeight(SCN_CON) - (FHeight - LLinesLeft + 1) * FONT_HEIGHT;
       if IsDivideLine(FText[LLine]) then
       begin
-        LPatch := TWadRoutines.W_CacheLumpName({$IFDEF DOOM_OR_STRIFE}'brdr_t'{$ELSE}'BORDB'{$ENDIF}, PU_STATIC);
+        LPatch := TWadRoutines.W_CacheLumpName(
+{$IFDEF DOOM_OR_STRIFE}'brdr_t'
+{$ELSE}'BORDB'
+{$ENDIF}, PU_STATIC);
         if LLength > FWidth then
           LLength := FWidth;
         for LIndex := 1 to LLength do
         begin
-          V_DrawPatch(LX, LY + 2{$IFDEF DOOM_OR_STRIFE} - 4{$ENDIF}, SCN_CON, LPatch, false);
+          V_DrawPatch(LX, LY + 2
+{$IFDEF DOOM_OR_STRIFE} - 4
+{$ENDIF}, SCN_CON, LPatch, false);
           LX := LX + 8;
         end;
         Z_ChangeTag(LPatch, PU_CACHE);
@@ -835,9 +847,15 @@ begin
         while LIndex <= LLength do
         begin
           LChar := toupper(FText[LLine][LIndex]);
-          if (LChar >= HU_FONTSTART) and (LChar <= {$IFDEF DOOM_OR_STRIFE}HU_FONTEND{$ELSE}HU_CFONTEND{$ENDIF}) then
+          if (LChar >= HU_FONTSTART) and (LChar <=
+{$IFDEF DOOM_OR_STRIFE}HU_FONTEND
+{$ELSE}HU_CFONTEND
+{$ENDIF}) then
           begin
-            LPatch := {$IFDEF DOOM_OR_STRIFE}hu_font{$ELSE}hu_font3{$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
+            LPatch :=
+{$IFDEF DOOM_OR_STRIFE}hu_font
+{$ELSE}hu_font3
+{$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
             if LChar in FIXED_PITCH_CHARS then
             begin
               V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
@@ -872,9 +890,15 @@ begin
     for LIndex := 1 to Length(FInput.Buffer) do
     begin
       LChar := toupper(FInput.Buffer[LIndex]);
-      if (LChar >= HU_FONTSTART) and (LChar <= {$IFDEF DOOM_OR_STRIFE}HU_FONTEND{$ELSE}HU_CFONTEND{$ENDIF}) and (LX < LXMax) then
+      if (LChar >= HU_FONTSTART) and (LChar <=
+{$IFDEF DOOM_OR_STRIFE}HU_FONTEND
+{$ELSE}HU_CFONTEND
+{$ENDIF}) and (LX < LXMax) then
       begin
-        LPatch := {$IFDEF DOOM_OR_STRIFE}hu_font{$ELSE}hu_font3{$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
+        LPatch :=
+{$IFDEF DOOM_OR_STRIFE}hu_font
+{$ELSE}hu_font3
+{$ENDIF}[Ord(LChar) - Ord(HU_FONTSTART)];
         if LChar in FIXED_PITCH_CHARS then
         begin
           V_DrawPatch(LX + FONT_WIDTH - LPatch.width, LY, SCN_CON, LPatch, false);
@@ -892,7 +916,10 @@ begin
 
     if FCursorOn and (LX < LXMax) then
     begin
-      LPatch := {$IFDEF DOOM_OR_STRIFE}hu_font{$ELSE}hu_font3{$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
+      LPatch :=
+{$IFDEF DOOM_OR_STRIFE}hu_font
+{$ELSE}hu_font3
+{$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
       V_DrawPatch(LX, LY, SCN_CON, LPatch, false);
     end;
     FCursorX := LX;
@@ -905,7 +932,10 @@ begin
   begin
     if FCursorOn and (FCursorX < LXMax) then
     begin
-      LPatch := {$IFDEF DOOM_OR_STRIFE}hu_font{$ELSE}hu_font3{$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
+      LPatch :=
+{$IFDEF DOOM_OR_STRIFE}hu_font
+{$ELSE}hu_font3
+{$ENDIF}[Ord('_') - Ord(HU_FONTSTART)];
       V_DrawPatch(FCursorX, FCursorY, SCN_CON, LPatch, false);
     end;
     FCursorNeedsUpdate := False;

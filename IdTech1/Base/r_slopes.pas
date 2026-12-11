@@ -255,9 +255,9 @@ begin
     visslopes[lastvisslope].ds_zright :=
       Z_Malloc((SCREENHEIGHT) * SizeOf(integer), PU_LEVEL, nil);
 
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     visslopes[lastvisslope].id := lastvisslope;
-    {$ENDIF}
+{$ENDIF}
 
     maxvisslope := lastvisslope;
   end;
@@ -460,9 +460,15 @@ begin
     angle := (viewangle + xtoviewangle[x]) shr FRACBITS;
 
     ds_xfrac := viewx + FixedMul(fixedcosine[angle], len)
-    {$IFDEF DOOM_OR_STRIFE} + xoffs{$ENDIF} {$IFDEF HEXEN} + ds_xoffset{$ENDIF};
+{$IFDEF DOOM_OR_STRIFE} + xoffs
+{$ENDIF}
+{$IFDEF HEXEN} + ds_xoffset
+{$ENDIF};
     ds_yfrac := -viewy - FixedMul(fixedsine[angle], len)
-    {$IFDEF DOOM_OR_STRIFE} + yoffs{$ENDIF} {$IFDEF HEXEN} + ds_yoffset{$ENDIF};
+{$IFDEF DOOM_OR_STRIFE} + yoffs
+{$ENDIF}
+{$IFDEF HEXEN} + ds_yoffset
+{$ENDIF};
 
     if fixedcolormap = nil then
     begin
@@ -626,9 +632,15 @@ begin
       angle := (viewangle + xtoviewangle[x]) shr FRACBITS;
 
       xfrac1 := viewx + FixedMul(fixedcosine[angle], len)
-      {$IFDEF DOOM_OR_STRIFE} + xoffs{$ENDIF} {$IFDEF HEXEN} + ds_xoffset{$ENDIF};
+{$IFDEF DOOM_OR_STRIFE} + xoffs
+{$ENDIF}
+{$IFDEF HEXEN} + ds_xoffset
+{$ENDIF};
       yfrac1 := -viewy - FixedMul(fixedsine[angle], len)
-      {$IFDEF DOOM_OR_STRIFE} + yoffs{$ENDIF} {$IFDEF HEXEN} + ds_yoffset{$ENDIF};
+{$IFDEF DOOM_OR_STRIFE} + yoffs
+{$ENDIF}
+{$IFDEF HEXEN} + ds_yoffset
+{$ENDIF};
 
       if x = x1 then
       begin
@@ -816,9 +828,15 @@ begin
       angle := (viewangle + xtoviewangle[x] - ds_angle) shr FRACBITS;
 
       xfrac1 := ds_tviewx + FixedMul(fixedcosine[angle], len)
-      {$IFDEF DOOM_OR_STRIFE} + xoffs{$ENDIF} {$IFDEF HEXEN} + ds_xoffset{$ENDIF};
+{$IFDEF DOOM_OR_STRIFE} + xoffs
+{$ENDIF}
+{$IFDEF HEXEN} + ds_xoffset
+{$ENDIF};
       yfrac1 := -ds_tviewy - FixedMul(fixedsine[angle], len)
-      {$IFDEF DOOM_OR_STRIFE} + yoffs{$ENDIF} {$IFDEF HEXEN} + ds_yoffset{$ENDIF};
+{$IFDEF DOOM_OR_STRIFE} + yoffs
+{$ENDIF}
+{$IFDEF HEXEN} + ds_yoffset
+{$ENDIF};
 
       if x = x1 then
       begin
@@ -931,13 +949,13 @@ begin
     ds_fog := false;
   end;
   ds_llzindex := light;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   xoffs := pl.xoffs;
   yoffs := pl.yoffs;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   TRendererPlane.R_CalcPlaneOffsets(pl);
-  {$ENDIF}
+{$ENDIF}
 
   if pl.renderflags and SRF_RIPPLE <> 0 then
   begin
@@ -1490,9 +1508,9 @@ begin
   end;
 
   // killough 3/7/98: add deep water check
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if frontsector.heightsec = -1 then
-  {$ENDIF}
+{$ENDIF}
   begin
     if TSlopeRoutines.P_FloorHeight(frontsector, viewx, viewy) >= viewz then
     begin
@@ -1755,9 +1773,9 @@ var
   sec: Psector_t;
   Theta, rTheta: Double;
   xscale, yscale: fixed_t;
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   slopeheight: fixed_t;
-  {$ENDIF}
+{$ENDIF}
   tX, tY, tZ: Double;
   splitfactor: integer;
 begin
@@ -1858,9 +1876,9 @@ begin
     cnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
   if virtualfloor then
   begin
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     slopeheight := TSlopeRoutines.P_FloorHeight(sec, viewx, viewy);
-    {$ENDIF}
+{$ENDIF}
     for j := 0 to cnt - 1 do
     begin
       sX := solutionI[0][j].x * POINTUNIT + viewx;
@@ -1912,9 +1930,9 @@ begin
   end
   else
   begin
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     slopeheight := TSlopeRoutines.P_CeilingHeight(sec, viewx, viewy);
-    {$ENDIF}
+{$ENDIF}
     for j := 0 to cnt - 1 do
     begin
       sX := solutionI[0][j].x * POINTUNIT + viewx;
@@ -1976,10 +1994,10 @@ begin
     exit; // Ouch!
   end;
 
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   plane.slopeviewheight := viewz - slopeheight;
   plane.slopeviewZ := slopeheight;
-  {$ENDIF}
+{$ENDIF}
 
   for i := 0 to numsspoints - 2 do
   begin

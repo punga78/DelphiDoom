@@ -92,12 +92,12 @@ type
     lump: integer;
     name: string[8];
     lastviewwidth: integer;
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     fog_r, fog_g, fog_b: float;
     fog_density: float;
-    {$ELSE}
+{$ELSE}
     dihertable: dihertable_t;
-    {$ENDIF}
+{$ENDIF}
     basepal: array[0..255] of LongWord;
   end;
   Pcustomcolormap_t = ^customcolormap_t;
@@ -220,15 +220,15 @@ begin
       rowcolors := colormap_preparer.RowColors(bytes, 0, colors);
       for j := 0 to 255 do
         customcolormaps[i].basepal[j] := rowcolors[j];
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
       R_GetColormapFogColors(customcolormaps[i].fog_r,
                              customcolormaps[i].fog_g,
                              customcolormaps[i].fog_b,
                              customcolormaps[i].fog_density,
                              @customcolormaps[i].basepal);
-      {$ELSE}
+{$ELSE}
       R_CreateDiherTable(@customcolormaps[i].dihertable, @customcolormaps[i].basepal);
-      {$ENDIF}
+{$ENDIF}
     end;
   end;
   lumps.Free;

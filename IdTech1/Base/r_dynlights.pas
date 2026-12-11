@@ -36,10 +36,10 @@ interface
 
 uses
   d_delphi,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_vislight,
   p_mobj_h,
-  {$ENDIF}
+{$ENDIF}
   m_fixed,
   DelphiDoom.DynLights.Types;
 
@@ -55,12 +55,15 @@ type
   dlsortitem_t = record
     l: PGLDRenderLight;
     squaredist: single;
-    x, y, z: {$IFDEF OPENGL}float{$ELSE}fixed_t{$ENDIF};
-    {$IFNDEF OPENGL}
+    x, y, z:
+{$IFDEF OPENGL}float
+{$ELSE}fixed_t
+{$ENDIF};
+{$IFNDEF OPENGL}
     radius: fixed_t;
     vis: Pvislight_t;
     mo: Pmobj_t;
-    {$ENDIF}
+{$ENDIF}
   end;
   Pdlsortitem_t = ^dlsortitem_t;
   dlsortitem_tArray = array[0..$FFFF] of dlsortitem_t;

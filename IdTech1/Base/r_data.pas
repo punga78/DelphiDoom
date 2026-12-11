@@ -856,9 +856,9 @@ var
   t3lump: integer;
   pname: string;
 begin
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   R_InitFixedColumn;
-  {$ENDIF}
+{$ENDIF}
   // Load the patch names from pnames.lmp.
   ZeroMemory(@name, SizeOf(char8_t));
   names := TWadRoutines.W_CacheLumpName('PNAMES', PU_STATIC);
@@ -980,9 +980,9 @@ begin
     texture.width := mtexture2.width;
     texture.height := mtexture2.height;
     texture.patchcount := mtexture2.patchcount;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     texture.texture32 := nil;
-    {$ENDIF}
+{$ENDIF}
 
     j := 0;
     while j < 8 do
@@ -1060,9 +1060,9 @@ begin
       texture.width := mtexture.width;
       texture.height := mtexture.height;
       texture.patchcount := 1;
-      {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
       texture.texture32 := nil;
-      {$ENDIF}
+{$ENDIF}
 
       j := 0;
       while j < 8 do
@@ -1184,9 +1184,9 @@ begin
   if texturedefs_loader = nil then
     I_Error('R_InitTextures(): the texture definitions are not configured (ComposeEngine was not called)');
 
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   R_InitFixedColumn;
-  {$ENDIF}
+{$ENDIF}
 
   // The patch names from PNAMES and the definitions from TEXTURE1, TEXTURE2 and TEXTURE3
   texdefs := _Load(false);
@@ -1239,9 +1239,9 @@ begin
     texture.width := texdef.Width;
     texture.height := texdef.Height;
     texture.patchcount := Length(texdef.Patches);
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     texture.texture32 := nil;
-    {$ENDIF}
+{$ENDIF}
     _SetTextureName(texture, texdef.Name);
 
     patch := @texture.patches[0];
@@ -1288,9 +1288,9 @@ begin
       texture.width := texdef.Width;
       texture.height := texdef.Height;
       texture.patchcount := 1;
-      {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
       texture.texture32 := nil;
-      {$ENDIF}
+{$ENDIF}
       _SetTextureName(texture, texdef.Name);
 
       patch := @texture.patches[0];
@@ -1478,9 +1478,9 @@ begin
     flat.name := TWadRoutines.W_GetNameForNum(firstflat + i);
     flat.translation := i;
     flat.lump := TWadRoutines.W_GetNumForName(string(flat.name));
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     flat.flat32 := nil;
-    {$ENDIF}
+{$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
     flat.terraintype := R_FlatTerrainType(flat.name);
     flats[i] := flat;
@@ -1733,14 +1733,14 @@ begin
   bytes := colormap_preparer.ReplaceZeros(bytes, aprox_black);
   memcpy(colormaps, @bytes[0], length);
   v_translation := colormaps;
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   TRendererMain.R_SetRenderingFunctions;
   TRendererMain.R_SetPalette64;
   if usemultithread then
     TRendererHires.R_CalcHiResTables_MultiThread
   else
     TRendererHires.R_CalcHiResTables_SingleThread;
-  {$ENDIF}
+{$ENDIF}
 {$ENDIF}
 end;
 
@@ -1828,9 +1828,9 @@ begin
     flats[result].name := TWadRoutines.W_GetNameForNum(i);
     flats[result].translation := result;
     flats[result].lump := i;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     flats[result].flat32 := nil;
-    {$ENDIF}
+{$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
     flats[result].terraintype := R_FlatTerrainType(flats[result].name);
     R_NameHash.Update(s, result);
@@ -1886,9 +1886,9 @@ begin
     flats[result].name := TWadRoutines.W_GetNameForNum(i);
     flats[result].translation := result;
     flats[result].lump := i;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     flats[result].flat32 := nil;
-    {$ENDIF}
+{$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
     flats[result].terraintype := R_FlatTerrainType(flats[result].name);
     R_NameHash.Update(s, result);
@@ -1919,9 +1919,9 @@ begin
     flats[result].name := TWadRoutines.W_GetNameForNum(lump);
     flats[result].translation := result;
     flats[result].lump := lump;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     flats[result].flat32 := nil;
-    {$ENDIF}
+{$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
     flats[result].terraintype := R_FlatTerrainType(flats[result].name);
     flats[result].size := 0;
@@ -2261,11 +2261,11 @@ end;
 procedure R_SetupLevel;
 begin
   maxvisplane := -1;
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   R_InitFixedColumn;
   maxvisplane3d := -1;  // JVAL: 3d Floors
   maxvisslope := -1;  // JVAL: Slopes
-  {$ENDIF}
+{$ENDIF}
   max_ds_p := -1;
   maxvissprite := -1;
 end;

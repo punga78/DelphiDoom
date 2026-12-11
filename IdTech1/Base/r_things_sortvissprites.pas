@@ -107,11 +107,11 @@ end;
 function getvissortscale(const vis: Pvissprite_t): integer;
 begin
   result := vis.scale;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if vis.mo.flags2 and MF2_DROPPED <> 0 then
-  {$ELSE}
+{$ELSE}
   if vis.mobjflags and MF_DROPPED <> 0 then
-  {$ENDIF}
+{$ENDIF}
     inc(result);
 end;
 

@@ -227,15 +227,16 @@ type
     //
     //==============================================================================
     class function R_FindPlane(height: fixed_t; picnum: integer; lightlevel: integer;
-    {$IF DEFINED(HERETIC)}
+{$IF DEFINED(HERETIC)}
       flags: LongWord; const floor_or_ceiling: boolean;
-    {$ELSEIF DEFINED(HEXEN)}
+{$ELSEIF DEFINED(HEXEN)}
       special: integer; flags: LongWord; const floor_or_ceiling: boolean;
-    {$ELSE}
+{$ELSE}
       xoffs, yoffs: fixed_t; flags: LongWord; const floor_or_ceiling: boolean;
-    {$ENDIF}
+{$ENDIF}
       angle: angle_t; anglex, angley: fixed_t;
-      {$IFNDEF OPENGL}slope: Pvisslope_t; {$ENDIF} slopeSID: integer = -1): Pvisplane_t; static;
+{$IFNDEF OPENGL}slope: Pvisslope_t;
+{$ENDIF} slopeSID: integer = -1): Pvisplane_t; static;
 {$IFNDEF OPENGL}
     //==============================================================================
     //
@@ -349,13 +350,13 @@ type
   public
     class function R_NewVisPlane: Pvisplane_t; static;
     class function R_VisplaneHash(height: fixed_t; picnum: integer; lightlevel: integer;
-    {$IF DEFINED(HERETIC)}
+{$IF DEFINED(HERETIC)}
       angle: angle_t; anglex, angley: fixed_t;
-    {$ELSEIF DEFINED(HEXEN)}
+{$ELSEIF DEFINED(HEXEN)}
       special: integer; angle: angle_t; anglex, angley: fixed_t;
-    {$ELSE}
+{$ELSE}
       xoffs, yoffs: fixed_t; angle: angle_t; anglex, angley: fixed_t;
-    {$ENDIF}
+{$ENDIF}
       flags: LongWord; slopeSID: integer): LongWord; static;
   end;
 
@@ -727,7 +728,7 @@ class function TRendererPlaneLocal.R_NewVisPlane: Pvisplane_t;
 begin
   if lastvisplane > maxvisplane then
   begin
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     visplanes[lastvisplane].top := Pvisindex_tArray(
       Z_Malloc((SCREENWIDTH + 2) * SizeOf(visindex_t), PU_LEVEL, nil));
     visplanes[lastvisplane].bottom := Pvisindex_tArray(
@@ -735,19 +736,19 @@ begin
     // Clear visplane
     memset(@visplanes[lastvisplane].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
     memset(@visplanes[lastvisplane].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
-    {$ENDIF}
+{$ENDIF}
     maxvisplane := lastvisplane;
   end;
 
   result := @visplanes[lastvisplane];
 {$IFDEF DOOM}
-  {$IFDEF DEBUG}
-  {$IFNDEF OPENGL}
+{$IFDEF DEBUG}
+{$IFNDEF OPENGL}
   result.minx := 0;
   result.maxx := viewwidth - 1;
   R_DebugCheckVisPlane(result);
-  {$ENDIF}
-  {$ENDIF}
+{$ENDIF}
+{$ENDIF}
 
 {$ENDIF}
   inc(lastvisplane);
@@ -817,7 +818,8 @@ class function TRendererPlane.R_FindPlane(height: fixed_t; picnum: integer; ligh
   xoffs, yoffs: fixed_t; flags: LongWord; const floor_or_ceiling: boolean;
 {$ENDIF}
   angle: angle_t; anglex, angley: fixed_t;
-  {$IFNDEF OPENGL}slope: Pvisslope_t; {$ENDIF} slopeSID: integer = -1): Pvisplane_t;
+{$IFNDEF OPENGL}slope: Pvisslope_t;
+{$ENDIF} slopeSID: integer = -1): Pvisplane_t;
 var
   check: integer;
   hash: LongWord;
@@ -876,10 +878,10 @@ begin
       result.height := height;
       result.picnum := picnum;
       result.lightlevel := lightlevel;
-      {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
       result.minx := viewwidth;
       result.maxx := -1;
-      {$ENDIF}
+{$ENDIF}
 {$IF DEFINED(HERETIC)}
 {$ELSEIF DEFINED(HEXEN)}
       result.special := special;
@@ -892,9 +894,9 @@ begin
       result.angle := angle;    // JVAL: 20200221 - Texture angle
       result.anglex := anglex;  // JVAL: 20201229 - Texture angle rover
       result.angley := angley;  // JVAL: 20201229 - Texture angle rover
-      {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
       result.slope := slope;  // JVAL: Slopes
-      {$ENDIF}
+{$ENDIF}
 
       visplanehash[check] := lastvisplane;
       exit;
@@ -960,10 +962,10 @@ begin
   result.height := height;
   result.picnum := picnum;
   result.lightlevel := lightlevel;
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   result.minx := viewwidth;
   result.maxx := -1;
-  {$ENDIF}
+{$ENDIF}
 {$IF DEFINED(HERETIC)}
 {$ELSEIF DEFINED(HEXEN)}
   result.special := special;
@@ -976,9 +978,9 @@ begin
   result.angle := angle;  // JVAL: 20200221 - Texture angle
   result.anglex := anglex;  // JVAL: 20201229 - Texture angle rover
   result.angley := angley;  // JVAL: 20201229 - Texture angle rover
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   result.slope := slope;  // JVAL: Slopes
-  {$ENDIF}
+{$ENDIF}
 
   check := hash;
   while check < hash + VISPLANEHASHOVER do
@@ -1024,9 +1026,9 @@ begin
   pll.angle := pl.angle; // JVAL: 20200221 - Texture angle
   pll.anglex := pl.anglex; // JVAL: 20201229 - Texture angle rover
   pll.angley := pl.angley; // JVAL: 20201229 - Texture angle rover
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   pll.slope := pl.slope;        // JVAL: Slopes
-  {$ENDIF}
+{$ENDIF}
 
   pl := pll;
 
@@ -1848,9 +1850,9 @@ begin
     memset(@visplanes[i].top[-1], iVISEND, (2 + SCREENWIDTH) * SizeOf(visindex_t));
     memset(@visplanes[i].bottom[-1], 0, (2 + SCREENWIDTH) * SizeOf(visindex_t));
 {$IFDEF DOOM}
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     R_DebugCheckVisPlane(@visplanes[i]);
-    {$ENDIF}
+{$ENDIF}
 {$ENDIF}
   end;
 end;

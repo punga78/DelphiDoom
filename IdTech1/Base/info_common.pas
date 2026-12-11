@@ -244,12 +244,12 @@ const
   PG_INVALID = MININT;
   PG_GROUPLESS = -1;
   PG_DEFAULT = 0;
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   PG_BARON = 1;
   PG_END = 2;
-  {$ELSE}
+{$ELSE}
   PG_END = 1;
-  {$ENDIF}
+{$ENDIF}
   // Splash groups
   SG_INVALID = MININT;
   SG_DEFAULT = 0;
@@ -488,9 +488,9 @@ begin
     ZeroMemory(@mobjinfo[numrealmobjtypes], MI_GROWSTEP * SizeOf(mobjinfo_t));
     numrealmobjtypes := numrealmobjtypes + MI_GROWSTEP;
   end;
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   mobjinfo[nummobjtypes].name2 := '';
-  {$ENDIF}
+{$ENDIF}
   mobjinfo[nummobjtypes].inheritsfrom := -1; // Set to -1
   mobjinfo[nummobjtypes].doomednum := -1; // Set to -1
   mobjinfo[nummobjtypes].pushfactor := DEFPUSHFACTOR;

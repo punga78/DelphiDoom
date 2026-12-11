@@ -92,12 +92,12 @@ begin
   LSector := @sectors[ASectorIndex];
   LExtra := @udmfsectors[ASectorIndex];
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LSector.floor_xoffs := LExtra.xpanningfloor;
   LSector.floor_yoffs := LExtra.ypanningfloor;
   LSector.ceiling_xoffs := LExtra.xpanningceiling;
   LSector.ceiling_yoffs := LExtra.ypanningceiling;
-  {$ENDIF}
+{$ENDIF}
   LSector.gravity := LExtra.gravity;
   LSector.floorangle := LExtra.rotationfloor;
   LSector.flooranglex := LExtra.rotationfloorx;
@@ -135,9 +135,9 @@ begin
     LSector.flags := LSector.flags or SF_NOCROUCH;
 
   LSector.moreids := LExtra.moreids;
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   LSector.seqType := LExtra.sound;
-  {$ENDIF}
+{$ENDIF}
   LSector.windthrust := LExtra.windthrust;
   LSector.windangle := LExtra.windangle;
 end;

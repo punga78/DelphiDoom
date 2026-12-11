@@ -65,9 +65,9 @@ uses
   d_think,
   g_game,
   info_common,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   info_h,
-  {$ENDIF}
+{$ENDIF}
   m_fixed,
   m_rnd,
   p_local,
@@ -287,14 +287,14 @@ begin
     inher := Info_GetInheritance(mo.info);
     if inher = Info_GetInheritance(actor.info) then
     begin
-      {$IFDEF DOOM}
+{$IFDEF DOOM}
       // JVAL
       // Same monsters does not kill each other,
       // only humanoids with weapons.
       if (inher <> Ord(MT_POSSESSED)) and
          (inher <> Ord(MT_SHOTGUY)) and
          (inher <> Ord(MT_CHAINGUY)) then
-      {$ENDIF}
+{$ENDIF}
       begin
         think := think.next;
         continue;

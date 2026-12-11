@@ -322,8 +322,12 @@ begin
       Fail(E);
   end;
 
-  printf(' startskill %d  deathmatch: %d  startmap: %d' {$IFNDEF STRIFE} + '  startepisode: %d'{$ENDIF} +#13#10,
-    [Ord(startskill), TGameSession.DeathMatch, startmap{$IFNDEF STRIFE}, startepisode{$ENDIF}]);
+  printf(' startskill %d  deathmatch: %d  startmap: %d'
+{$IFNDEF STRIFE} + '  startepisode: %d'
+{$ENDIF} +#13#10,
+    [Ord(startskill), TGameSession.DeathMatch, startmap
+{$IFNDEF STRIFE}, startepisode
+{$ENDIF}]);
 
   for LIndex := 0 to net_numnodes - 1 do
     TGameSession.PlayerInGame[LIndex] := true;

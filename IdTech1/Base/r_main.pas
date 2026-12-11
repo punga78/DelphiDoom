@@ -44,9 +44,9 @@ uses
   m_fixed,
   tables,
   r_data,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_sprite,
-  {$ENDIF}
+{$ENDIF}
   r_defs,
   DelphiDoom.DynLights.Intf,
   DelphiDoom.Imaging.Intf,
@@ -114,7 +114,7 @@ var
 
 {$ENDIF}
 var
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   basebatchcolfunc: PProcedure;
   batchcolfunc: PProcedure;
 {$IF DEFINED(HEXEN)}
@@ -198,7 +198,7 @@ var
   slopefuncMT: PPointerParmProcedure;
   baseslopefuncMT: PPointerParmProcedure;
   rippleslopefuncMT: PPointerParmProcedure;
-  {$ENDIF}
+{$ENDIF}
 
   centerxfrac: fixed_t;
   centeryfrac: fixed_t;
@@ -590,13 +590,13 @@ uses
   DelphiDoom.Engine.World.PlayerArtifacts,
 {$ENDIF}
    // JVAL: 3d floors
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   i_threads,
   i_video,
   i_system,
-  {$ELSE}
+{$ELSE}
   i_system,
-  {$ENDIF}
+{$ENDIF}
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   r_colormaps,
 {$ENDIF}
@@ -605,35 +605,35 @@ uses
   r_bsp,
   r_earthquake,
   r_things,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_things_sortvissprites,
   r_dynlights,
   r_softlights,
-  {$ENDIF}
+{$ENDIF}
   r_plane,
   r_sky,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_segs,
-  {$ENDIF}
+{$ENDIF}
   r_hires,
   r_camera,
   r_precalc,
   r_ripple,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_cache_main,
   r_fake3d,
   r_trans8,
   r_voxels,
   r_3dfloors, // JVAL: 3d Floors
   r_slopes, // JVAL: Slopes
-  {$ENDIF}
+{$ENDIF}
   r_lights,
   r_intrpl,
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   gl_render, // JVAL OPENGL
   gl_clipper,
   gl_tex,
-  {$ELSE}
+{$ELSE}
   r_segs2,
   r_wall8,
   r_wall32,
@@ -666,7 +666,7 @@ uses
   r_depthbuffer,  // JVAL: 3d Floors
   r_zbuffer, // JVAL: version 205
   v_video,
-  {$ENDIF}
+{$ENDIF}
   r_subsectors,
   r_translations,
   v_data,
@@ -1427,11 +1427,11 @@ begin
     dy := temp;
   end;
 
-  {$IFDEF FPC}
+{$IFDEF FPC}
   angle := _SHRW(tantoangle[FixedDiv(dy, dx) shr DBITS], ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   angle := tantoangle[FixedDiv(dy, dx) shr DBITS] shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
 
   result := FixedDiv(dx, finecosine[angle]);
 end;
@@ -1623,9 +1623,9 @@ begin
   if menu_thumbnails = nil then
     I_Error('R_MakeMenuThumbnail(): the thumbnails are not configured (ComposeEngine was not called)');
 
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   I_BlitBuffer;
-  {$ENDIF}
+{$ENDIF}
   SetLength(buf, SCREENWIDTH * SCREENHEIGHT * 4);
   I_ReadScreen32(Pointer(buf));
 
@@ -1637,7 +1637,10 @@ begin
   settings.ViewHeight := viewheight;
   settings.Width := MN_SCREENSHOTWIDTH;
   settings.Height := MN_SCREENSHOTHEIGHT;
-  settings.BottomUp := {$IFDEF OPENGL}True{$ELSE}False{$ENDIF};
+  settings.BottomUp :=
+{$IFDEF OPENGL}True
+{$ELSE}False
+{$ENDIF};
 
   SetLength(palette, IMAGING_PALETTE_SIZE);
   Move(videopal, palette[0], SizeOf(videopal));
@@ -1820,20 +1823,25 @@ begin
   viewwidth := scaledviewwidth;
   centery := viewheight div 2;
   centerx := viewwidth div 2;
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   xfocallen := centerx / tan(fov * ANGLE_T_TO_RAD / 2); // JVAL: Slopes
-  {$ENDIF}
+{$ENDIF}
 
   centerxfrac := centerx * FRACUNIT;
   centeryfrac := centery * FRACUNIT;
 
 // JVAL: Widescreen support
 {$IFDEF CPUX86}
-  monitor_relative_aspect := R_GetRelativeAspect{$IFNDEF OPENGL} * R_Fake3DAspectCorrection(viewplayer){$ENDIF};
+  monitor_relative_aspect := R_GetRelativeAspect
+{$IFNDEF OPENGL} * R_Fake3DAspectCorrection(viewplayer)
+{$ENDIF};
   projection := Round(centerx / monitor_relative_aspect * FRACUNIT);
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
-  monitor_relative_aspect := {$IFDEF OPENGL}R_GetRelativeAspect{$ELSE}TX87Double.Multiply(R_GetRelativeAspect, R_Fake3DAspectCorrection(viewplayer)){$ENDIF};
+  monitor_relative_aspect :=
+{$IFDEF OPENGL}R_GetRelativeAspect
+{$ELSE}TX87Double.Multiply(R_GetRelativeAspect, R_Fake3DAspectCorrection(viewplayer))
+{$ENDIF};
   projection := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT);
 {$ENDIF}
   projectiony := (((SCREENHEIGHT * centerx * 320) div 200) div SCREENWIDTH * FRACUNIT); // JVAL for correct aspect
@@ -2070,11 +2078,11 @@ end;
 //==============================================================================
 class procedure TRendererMainLocal.R_CmdScreenWidth;
 begin
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   printf('ScreenWidth = %d.'#13#10, [SCREENWIDTH]);
-  {$ELSE}
+{$ELSE}
   printf('ScreenWidth = %d.'#13#10, [WINDOWWIDTH]);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -2084,11 +2092,11 @@ end;
 //==============================================================================
 class procedure TRendererMainLocal.R_CmdScreenHeight;
 begin
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   printf('ScreenHeight = %d.'#13#10, [SCREENHEIGHT]);
-  {$ELSE}
+{$ELSE}
   printf('ScreenHeight = %d.'#13#10, [WINDOWHEIGHT]);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -2098,11 +2106,11 @@ end;
 //==============================================================================
 class procedure TRendererMainLocal.R_CmdClearCache;
 begin
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   gld_ClearTextureMemory;
-  {$ELSE}
+{$ELSE}
   R_Clear32Cache;
-  {$ENDIF}
+{$ENDIF}
   Z_FreeTags(PU_CACHE, PU_CACHE);
   printf('Texture cache clear'#13#10);
 end;
@@ -2114,9 +2122,9 @@ end;
 //==============================================================================
 class procedure TRendererMainLocal.R_CmdResetCache;
 begin
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   R_Reset32Cache;
-  {$ENDIF}
+{$ENDIF}
   Z_FreeTags(PU_CACHE, PU_CACHE);
   printf('Texture cache reset'#13#10);
 end;
@@ -2408,10 +2416,10 @@ begin
   hasExtraFloors := viewsubsector.sector.midsec >= 0;  // JVAL: 3d Floors
 {$ENDIF}
 
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   viewpitch := 0;
   absviewpitch := 0;
-  {$ENDIF}
+{$ENDIF}
 {$IFDEF HEXEN}
 
   skytopy := MAXLOOKDIR - player.lookdir;
@@ -2428,7 +2436,7 @@ begin
     begin
       centery := cy;
       centeryfrac := centery * FRACUNIT;
-      {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
       // Per frame while the player looks up or down: not through TRendererViewTables (it makes
       //  arrays), the same rows as there
       dy := -centeryfrac - FRACUNIT div 2;
@@ -2444,7 +2452,7 @@ begin
         else
           slyslope[i] := yslope[i];
       end;
-      {$ENDIF}
+{$ENDIF}
 
     end;
 
@@ -2499,9 +2507,9 @@ begin
       zlight := @customcolormap.zlight;
       scalelight := @customcolormap.scalelight;
       colormaps := customcolormap.colormap;
-     {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
       V_CalcColorMapPalette;
-     {$ENDIF}
+{$ENDIF}
       lastcm := cm;
       recalctables32needed := true;
     end;
@@ -2514,9 +2522,9 @@ begin
       zlight := @def_zlight;
       scalelight := @def_scalelight;
       colormaps := def_colormaps;
-     {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
       V_CalcColorMapPalette;
-     {$ENDIF}
+{$ENDIF}
       lastcm := cm;
       recalctables32needed := true;
     end;
@@ -2538,9 +2546,9 @@ begin
         NativeInt(colormaps) + fixedcolormapnum * 256);
 {$ENDIF}
 
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     walllights := @scalelightfixed;
-    {$ENDIF}
+{$ENDIF}
 
     for i := 0 to MAXLIGHTSCALE - 1 do
       scalelightfixed[i] := fixedcolormap;

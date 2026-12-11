@@ -120,9 +120,9 @@ uses
   c_cmds,
   m_misc,
   g_game,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   g_demo,
-  {$ENDIF}
+{$ENDIF}
   mt_utils,
   i_system,
   p_setup,
@@ -580,14 +580,14 @@ begin
   sec.floorheight := R_InterpolationCalcIF2(sec.prev_floorheight, sec.next_floorheight);
   sec.ceilingheight := R_InterpolationCalcIF2(sec.prev_ceilingheight, sec.next_ceilingheight);
   sec.lightlevel := R_InterpolationCalcSIF(sec.prev_lightlevel, sec.next_lightlevel);
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   // JVAL: 30/9/2009
   // JVAL: 9/11/2015 Added strife offsets
   sec.floor_xoffs := R_InterpolationCalcIF(sec.prev_floor_xoffs, sec.next_floor_xoffs);
   sec.floor_yoffs := R_InterpolationCalcIF(sec.prev_floor_yoffs, sec.next_floor_yoffs);
   sec.ceiling_xoffs := R_InterpolationCalcIF(sec.prev_ceiling_xoffs, sec.next_ceiling_xoffs);
   sec.ceiling_yoffs := R_InterpolationCalcIF(sec.prev_ceiling_yoffs, sec.next_ceiling_yoffs);
-  {$ENDIF}
+{$ENDIF}
   if sec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
   begin
     sec.floorangle := R_InterpolationCalcA(sec.prev_floorangle, sec.next_floorangle);
@@ -670,7 +670,7 @@ begin
       sec.next_floorheight := sec.floorheight;
       sec.next_ceilingheight := sec.ceilingheight;
       sec.next_lightlevel := sec.lightlevel;
-      {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
       // JVAL: 30/9/2009
       // JVAL: 9/11/2015 Added strife offsets
       sec.prev_floor_xoffs := sec.next_floor_xoffs;
@@ -681,7 +681,7 @@ begin
       sec.next_floor_yoffs := sec.floor_yoffs;
       sec.next_ceiling_xoffs := sec.ceiling_xoffs;
       sec.next_ceiling_yoffs := sec.ceiling_yoffs;
-      {$ENDIF}
+{$ENDIF}
       if sec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
       begin
         sec.prev_floorangle := sec.next_floorangle;
@@ -812,10 +812,10 @@ begin
     if TGameSession.GameTic = prevtic then
       exit;
 
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   I_DevWarning('R_StoreInterpolationData(): - start - fractime = %5.3f, gametic = %d'#13#10, [I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
   I_DevWarning('R_StoreInterpolationData(): - gametic = %d, tick = %d, time = %d'#13#10, [TGameSession.GameTic, tick, I_GetTime]);
-  {$ENDIF}
+{$ENDIF}
   prevtic := TGameSession.GameTic;
   interpolationcount := counts;
   for i := 0 to NUMISTRUCTS - 1 do
@@ -861,7 +861,8 @@ begin
   for i := 0 to numlines - 1 do
   begin
     if (li.special <> 0)
-      {$IFDEF DOOM_OR_STRIFE} or (li.tag <> 0) {$ENDIF} then // JVAL: For scroll specials 1024, 1025 & 1026
+{$IFDEF DOOM_OR_STRIFE} or (li.tag <> 0)
+{$ENDIF} then // JVAL: For scroll specials 1024, 1025 & 1026
       for j := 0 to 1 do
       begin
         if li.sidenum[j] > -1 then
@@ -895,11 +896,11 @@ begin
   begin
     if @th._function.acp1 = @P_MobjThinker then
     begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
       if Pmobj_t(th).flags4_ex and MF4_EX_JUSTAPPEARED = 0 then
-    {$ELSE}
+{$ELSE}
       if Pmobj_t(th).flags2_ex and MF2_EX_JUSTAPPEARED = 0 then
-    {$ENDIF}
+{$ENDIF}
     // JVAL: 20200105 - Interpolate only mobjs that the renderer touched
       if (Pmobj_t(th).rendervalidcount = rendervalidcount) or (Pmobj_t(th).player <> nil) then
         if Pmobj_t(th).flags3_ex and MF3_EX_NORENDERINTERPOLATION = 0 then
@@ -912,9 +913,9 @@ begin
     end;
     th := th.next;
   end;
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   I_DevWarning('R_StoreInterpolationData(): - finished - fractime = %5.3f, gametic = %d'#13#10, [I_GetFracTime / FRACUNIT, TGameSession.GameTic]);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -955,14 +956,14 @@ begin
   sec.floorheight := sec.next_floorheight;
   sec.ceilingheight := sec.next_ceilingheight;
   sec.lightlevel := sec.next_lightlevel;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   // JVAL: 30/9/2009
   // JVAL: 9/11/2015 Added strife offsets
   sec.floor_xoffs := sec.next_floor_xoffs;
   sec.floor_yoffs := sec.next_floor_yoffs;
   sec.ceiling_xoffs := sec.next_ceiling_xoffs;
   sec.ceiling_yoffs := sec.next_ceiling_yoffs;
-  {$ENDIF}
+{$ENDIF}
   if sec.renderflags and SRF_INTERPOLATE_ROTATE <> 0 then
   begin
     sec.floorangle := sec.next_floorangle;
@@ -1334,9 +1335,9 @@ begin
   if interpolateprecise then
     ticfrac := ticfrac + frametime;
   frametime := fractime;
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   I_Warning('R_Interpolate(): fractime = %5.3f, gametic = %d'#13#10, [fractime / FRACUNIT, TGameSession.GameTic]);
-  {$ENDIF}
+{$ENDIF}
   if interpolatereducelag then
     ticfrac := FRACUNIT div 2 + ticfrac div 2;
   if ticfrac > FRACUNIT then
@@ -1344,9 +1345,9 @@ begin
   // JVAL
   // frac > FRACUNIT should rarelly happen,
   // we don't calc, we just use the Xnext values for interpolation frame
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     I_Warning('R_Interpolate(): ticfrac > FRACUNIT (%d), interpolationcount = %d'#13#10, [ticfrac, interpolationcount]);
-    {$ENDIF}
+{$ENDIF}
     result := false;
   end
   else

@@ -220,9 +220,9 @@ begin
   SC_AddConst('PG_INVALID', PG_INVALID);
   SC_AddConst('PG_GROUPLESS', PG_GROUPLESS);
   SC_AddConst('PG_DEFAULT', PG_DEFAULT);
-  {$IFDEF  DOOM}
+{$IFDEF  DOOM}
   SC_AddConst('PG_BARON', PG_BARON);
-  {$ENDIF}
+{$ENDIF}
   SC_AddConst('PG_END', PG_END);
   // Splash groups
   SC_AddConst('SG_INVALID', SG_INVALID);

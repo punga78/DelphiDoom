@@ -406,19 +406,19 @@ begin
   end
   else
   begin
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     viewwindowy := (trunc(SB_Y * SCREENHEIGHT / 200) - height) div 2;
 {$ELSE}
     viewwindowy := (trunc(ST_Y * SCREENHEIGHT / 200) - height) div 2;
 {$ENDIF}
-  {$ELSE}
+{$ELSE}
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     viewwindowy := (V_PreserveY(SB_Y) - height) div 2;
 {$ELSE}
     viewwindowy := (V_PreserveY(ST_Y) - height) div 2;
 {$ENDIF}
-  {$ENDIF}
+{$ENDIF}
   end;
 
 {$IFNDEF OPENGL}
@@ -494,9 +494,9 @@ begin
 {$ENDIF}
 {$ENDIF}
 {$IF DEFINED(DOOM)}
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   if not statusbarstretch then
-  {$ENDIF}
+{$ENDIF}
     if scaledviewwidth = SCREENWIDTH then
       exit;
 {$ELSEIF DEFINED(STRIFE)}
@@ -817,7 +817,9 @@ var
   i: integer;
   lblack: LongWord;
 begin
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (scn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (scn = SCN_FG) then
   begin
     lblack := curpal[black];
     lstrart := @screen32[ofs];
@@ -870,9 +872,9 @@ var
 class procedure TRendererDraw.R_DrawDiskBusy;
 begin
 {$IFDEF DOOM}
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   diskbusy_height := 0;
-  {$ENDIF}
+{$ENDIF}
 {$ENDIF}
   if not displaydiskbusyicon then
     exit;
@@ -901,14 +903,14 @@ begin
     V_DrawPatch(318 - diskpatch.width, 2, SCN_FG,
       diskpatch, true);
 {$IF DEFINED(DOOM)}
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   if diskpatch <> nil then
     diskbusy_height := diskpatch.height + 3;
-  {$ENDIF}
+{$ENDIF}
 {$ELSEIF DEFINED(STRIFE)}
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   diskbusy_height := diskpatch.height + 3;
-  {$ENDIF}
+{$ENDIF}
 {$ENDIF}
 end;
 

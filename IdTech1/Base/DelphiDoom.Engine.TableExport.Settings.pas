@@ -48,15 +48,15 @@ uses
   d_main,
   deh_main,
   doomdef,
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   d_player,
-  {$ENDIF}
+{$ENDIF}
   g_game,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   p_pspr,
   DelphiDoom.Engine.World.PspriteRules,
   st_stuff,
-  {$ENDIF}
+{$ENDIF}
   p_inter,
   DelphiDoom.Engine.World.InterRules,
   sounddata;
@@ -91,33 +91,33 @@ end;
 
 function TEngineExportSettings.AmmoCount: Integer;
 begin
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   Result := 0;
-  {$ELSE}
+{$ELSE}
   Result := Ord(NUMAMMO);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 function TEngineExportSettings.Ammo(AIndex, AValue: Integer): Integer;
 begin
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   Result := 0;
-  {$ELSE}
+{$ELSE}
   if AValue = 0 then
     Result := maxammo[AIndex]
-  {$IFDEF HERETIC}
+{$IFDEF HERETIC}
   else
     Result := 0;
-  {$ELSE}
+{$ELSE}
   else
     Result := clipammo[AIndex];
-  {$ENDIF}
-  {$ENDIF}
+{$ENDIF}
+{$ENDIF}
 end;
 
 function TEngineExportSettings.Misc(AIndex: Integer): Integer;
 begin
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   case AIndex of
     0: Result := p_maxhealth;
     1: Result := p_soulspherehealth;
@@ -138,8 +138,8 @@ begin
   else
     Result := 0;
   end;
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   case AIndex of
     0: Result := p_maxhealth;
     1: Result := p_soulspherehealth;
@@ -155,8 +155,8 @@ begin
   else
     Result := 0;
   end;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   case AIndex of
     0: Result := p_maxmorphhealth;
     1: Result := p_maxartifacts;
@@ -166,8 +166,8 @@ begin
   else
     Result := 0;
   end;
-  {$ENDIF}
-  {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
   case AIndex of
     0: Result := p_maxhealth;
     1: Result := p_soulspherehealth;
@@ -181,29 +181,29 @@ begin
   else
     Result := 0;
   end;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 function TEngineExportSettings.Par(AEpisode, AMap: Integer): Integer;
 begin
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   Result := 0;
-  {$ELSE}
-  {$IFDEF STRIFE}
+{$ELSE}
+{$IFDEF STRIFE}
   Result := 0;
-  {$ELSE}
+{$ELSE}
   Result := pars[AEpisode, AMap];
-  {$ENDIF}
-  {$ENDIF}
+{$ENDIF}
+{$ENDIF}
 end;
 
 function TEngineExportSettings.CommercialPar(AMap: Integer): Integer;
 begin
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   Result := cpars[AMap];
-  {$ELSE}
+{$ELSE}
   Result := 0;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 function TEngineExportSettings.StringCount: Integer;

@@ -272,11 +272,11 @@ var
 begin
   if calcpivotline then
   begin
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     if line.arg1 <> 0 then
-    {$ELSE}
+{$ELSE}
     if line.tag <> 0 then
-    {$ENDIF}
+{$ENDIF}
     begin
       start := -1;
       sid := P_FindSectorFromLineTag2(line, start);
@@ -475,7 +475,7 @@ begin
   sl := s.slopeline;
   if sl <> nil then
   begin
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     if sl.special = 252 then
     begin
       if sl.arg2 <> 0 then
@@ -493,7 +493,7 @@ begin
           P_SlopesAlignPlane(s, sl, SRF_SLOPECEILING);
       end;
     end;
-    {$ELSE}
+{$ELSE}
     if (sl.special = 386) or
        (sl.special = 388) or
        (sl.special = 389) or
@@ -504,7 +504,7 @@ begin
        (sl.special = 390) or
        (sl.special = 391) then
       P_SlopesAlignPlane(s, sl, SRF_SLOPECEILING);
-    {$ENDIF}
+{$ENDIF}
     TSlopeLocalRoutines.P_FixSlopedMobjs(s);
   end;
 end;
@@ -520,7 +520,7 @@ var
 begin
   for i := 0 to numlines - 1 do
   begin
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     if lines[i].special = 252 then
     begin
       if lines[i].arg2 <> 0 then
@@ -538,7 +538,7 @@ begin
           P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPECEILING);
       end;
     end;
-    {$ELSE}
+{$ELSE}
     case lines[i].special of
     // JVAL: Use same specials as Eternity Engine
       386:  // The floor of the front sector is sloped to reach the height of
@@ -566,7 +566,7 @@ begin
           P_SlopesAlignPlane(lines[i].backsector, @lines[i], SRF_SLOPECEILING);
         end;
     end
-    {$ENDIF}
+{$ENDIF}
   end;
 end;
 

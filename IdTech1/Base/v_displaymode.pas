@@ -69,9 +69,9 @@ uses
   i_video,
   psi_overlay,
   r_main,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   r_defs,
-  {$ENDIF}
+{$ENDIF}
   r_depthbuffer,
   r_cache_main,
   r_slopes,
@@ -154,17 +154,17 @@ begin
 
   I_InitGraphics;          // Initialize graphics
 
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   needsstatusbarback := True;
-  {$ENDIF}
+{$ENDIF}
   AM_Start;                // Start the automap
   V_Console.AdjustScreenSize;      // Notify console for screen resolution change
   setsizeneeded := true;   // Set-up new SCREENWIDTH & SCREENHEIGHT
   TRendererDepthBuffer.R_InitDepthBuffer;       // Initialize the depth-buffer
   R_InitFake3D;            // Initialize fake 3d
-  {$IFNDEF STRIFE}
+{$IFNDEF STRIFE}
   R_InitFuzzTable;         // Re-calculate fuzz tabble offsets
-  {$ENDIF}
+{$ENDIF}
   TRendererThings.R_InitNegoArray;         // Re-calculate the nego-array
   overlay.ReCalcOverlayLookUp;
   result := true;

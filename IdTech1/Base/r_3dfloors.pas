@@ -1455,7 +1455,7 @@ begin
     vis.lightlevel := mid.lightlevel;
   vis.minx := SCREENWIDTH;
   vis.maxx := -1;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if virtualfloor then
   begin
     vis.xoffs := mid.ceiling_xoffs;
@@ -1466,7 +1466,7 @@ begin
     vis.xoffs := mid.floor_xoffs;
     vis.yoffs := mid.floor_yoffs;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   // JVAL: 20201229 - Texture angle
   // If virtualfloor we take the angle from the mid ceiling

@@ -134,9 +134,9 @@ procedure A_RipSound1(actor: Pmobj_t);
 implementation
 
 uses
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   info_h,
-  {$ENDIF}
+{$ENDIF}
   p_common,
   s_sound;
 
@@ -147,17 +147,18 @@ uses
 //==============================================================================
 function P_IsBossFV(const actor: Pmobj_t): boolean;
 begin
-  if {$IFDEF DOOM}
+  if
+{$IFDEF DOOM}
      (actor._type = Ord(MT_SPIDER)) or
      (actor._type = Ord(MT_CYBORG)) or
-     {$ENDIF}
-     {$IFDEF HERETIC_OR_HEXEN}
+{$ENDIF}
+{$IFDEF HERETIC_OR_HEXEN}
      (actor.flags2 and MF2_BOSS <> 0) or
-     {$ENDIF}
-     {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
      (actor._type = Ord(MT_ENTITY)) or
      (actor._type = Ord(MT_INQUISITOR)) or
-     {$ENDIF}
+{$ENDIF}
      (actor.flags_ex and MF_EX_BOSS <> 0) then
   begin
     result := true;

@@ -583,9 +583,9 @@ begin
   if extremeflatfiltering <> newflatfiltering then
   begin
     extremeflatfiltering := newflatfiltering;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     TRendererCacheFlats.R_ResetDS32Cache;
-    {$ENDIF}
+{$ENDIF}
   end;
   R_CmdExtremeflatfiltering;
 end;
@@ -610,9 +610,9 @@ begin
   if dc_32bittexturepaletteeffects <> new_32bittexturepaletteeffects then
   begin
     dc_32bittexturepaletteeffects := new_32bittexturepaletteeffects;
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     R_Reset32Cache;
-    {$ENDIF}
+{$ENDIF}
   end;
   R_Cmd32bittexturepaletteeffects;
 end;
@@ -637,11 +637,11 @@ begin
   if useexternaltextures <> new_useexternaltextures then
   begin
     useexternaltextures := new_useexternaltextures;
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     gld_ClearTextureMemory;
-    {$ELSE}
+{$ELSE}
     R_Clear32Cache;
-    {$ENDIF}
+{$ENDIF}
   end;
   R_CmdUseExternalTextures;
 end;
@@ -848,17 +848,20 @@ begin
 
   hrtp := @hirestable[0, 0, 0];
 
-  vpli := {$IFDEF DOOM_OR_STRIFE}@cvideopal[0]{$ELSE}@videopal[0]{$ENDIF};
+  vpli :=
+{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
+{$ELSE}@videopal[0]
+{$ENDIF};
   for i := 0 to 255 do
   begin
     vplc := vpli^;
     {$UNDEF LASTLOOP}
-    {$IFDEF NO_INLINE_LOOPS}
+{$IFDEF NO_INLINE_LOOPS}
     for j := 0 to 255 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
     end;
-    {$ELSE}
+{$ELSE}
     for j := 0 to 3 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
@@ -926,13 +929,16 @@ begin
       {$I R_CalcHiResTables_Loop1.inc}
       {$I R_CalcHiResTables_Loop1.inc}
     end;
-    {$ENDIF}
+{$ENDIF}
     inc(vpli);
   end;
 
   for k := 1 to DC_HIRESFACTOR - 1 do
   begin
-    vpli := {$IFDEF DOOM_OR_STRIFE}@cvideopal[0]{$ELSE}@videopal[0]{$ENDIF};
+    vpli :=
+{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
+{$ELSE}@videopal[0]
+{$ENDIF};
     factor2 := k shl (FRACBITS - DC_HIRESBITS);
     factor1 := (FRACUNIT - 1) - factor2;
     for i := 0 to 255 do
@@ -947,14 +953,17 @@ begin
       gA := g1 * factor1;
       bA := b1 * factor1;
 
-      vplj := {$IFDEF DOOM_OR_STRIFE}@cvideopal[0]{$ELSE}@videopal[0]{$ENDIF};
+      vplj :=
+{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
+{$ELSE}@videopal[0]
+{$ENDIF};
       {$UNDEF LASTLOOP}
-      {$IFDEF NO_INLINE_LOOPS}
+{$IFDEF NO_INLINE_LOOPS}
       for j := 0 to 255 do
       begin
         {$I R_CalcHiResTables_Loop1.inc}
       end;
-      {$ELSE}
+{$ELSE}
       for j := 0 to 3 do
       begin
         {$I R_CalcHiResTables_Loop2.inc}
@@ -1022,7 +1031,7 @@ begin
         {$I R_CalcHiResTables_Loop2.inc}
         {$I R_CalcHiResTables_Loop2.inc}
       end;
-      {$ENDIF}
+{$ENDIF}
       inc(vpli);
     end;
   end;
@@ -1052,17 +1061,20 @@ begin
 
   hrtp := @hirestable[0, 0, 0];
 
-  vpli := {$IFDEF DOOM_OR_STRIFE}@cvideopal[0]{$ELSE}@videopal[0]{$ENDIF};
+  vpli :=
+{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
+{$ELSE}@videopal[0]
+{$ENDIF};
   for i := 0 to 255 do
   begin
     vplc := vpli^;
     {$UNDEF LASTLOOP}
-    {$IFDEF NO_INLINE_LOOPS}
+{$IFDEF NO_INLINE_LOOPS}
     for j := 0 to 255 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
     end;
-    {$ELSE}
+{$ELSE}
     for j := 0 to 3 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
@@ -1130,7 +1142,7 @@ begin
       {$I R_CalcHiResTables_Loop1.inc}
       {$I R_CalcHiResTables_Loop1.inc}
     end;
-    {$ENDIF}
+{$ENDIF}
     inc(vpli);
   end;
   result := 0;
@@ -1157,7 +1169,10 @@ var
 begin
   k := PInteger(foo)^;
   hrtp := @hirestable[k, 0, 0];
-  vpli := {$IFDEF DOOM_OR_STRIFE}@cvideopal[0]{$ELSE}@videopal[0]{$ENDIF};
+  vpli :=
+{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
+{$ELSE}@videopal[0]
+{$ENDIF};
   factor2 := k shl (FRACBITS - DC_HIRESBITS);
   factor1 := (FRACUNIT - 1) - factor2;
   for i := 0 to 255 do
@@ -1172,14 +1187,17 @@ begin
     gA := g1 * factor1;
     bA := b1 * factor1;
 
-    vplj := {$IFDEF DOOM_OR_STRIFE}@cvideopal[0]{$ELSE}@videopal[0]{$ENDIF};
+    vplj :=
+{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
+{$ELSE}@videopal[0]
+{$ENDIF};
     {$UNDEF LASTLOOP}
-    {$IFDEF NO_INLINE_LOOPS}
+{$IFDEF NO_INLINE_LOOPS}
     for j := 0 to 255 do
     begin
       {$I R_CalcHiResTables_Loop2.inc}
     end;
-    {$ELSE}
+{$ELSE}
     for j := 0 to 3 do
     begin
       {$I R_CalcHiResTables_Loop2.inc}
@@ -1247,7 +1265,7 @@ begin
       {$I R_CalcHiResTables_Loop2.inc}
       {$I R_CalcHiResTables_Loop2.inc}
     end;
-    {$ENDIF}
+{$ENDIF}
     inc(vpli);
   end;
   result := 0;
@@ -1401,13 +1419,15 @@ begin
       r_extra_green := palette * 25;
       r_extra_blue := palette * 8;
     end
-    else {$IFDEF HEXEN} if palette = 13 then {$ENDIF}
+    else
+{$IFDEF HEXEN} if palette = 13 then
+{$ENDIF}
     begin
       r_extra_red := 32;
       r_extra_green := 80;
       r_extra_blue := 0;
     end
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     else if palette < 21 then
     begin
       palette := palette - 13;
@@ -1427,7 +1447,7 @@ begin
       r_extra_green := 0;
       r_extra_blue := 0;
     end
-    {$ENDIF}
+{$ENDIF}
     ;
     pal_color := r_extra_red shl 16 + r_extra_green shl 8 + r_extra_blue;
   end
