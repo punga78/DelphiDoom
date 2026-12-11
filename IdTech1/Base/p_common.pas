@@ -2502,9 +2502,9 @@ uses
   DelphiDoom.Actions.Intf,
   DelphiDoom.Actions.Mbf21Flags,
   d_event,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   d_items,
-  {$ENDIF}
+{$ENDIF}
   d_think,
   DelphiDoom.MathCore.Types,
   DelphiDoom.MathCore.VectorMath,
@@ -5336,11 +5336,11 @@ begin
 
   // JVAL: 20211118 - Dropped flag
   if flags and SIXF_DROPPED <> 0 then
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     mo.flags2 := mo.flags2 or MF2_DROPPED;
-  {$ELSE}
+{$ELSE}
     mo.flags := mo.flags or MF_DROPPED;
-  {$ENDIF}
+{$ENDIF}
 
   if flags and SIXF_TRANSFERTRANSLATION <> 0 then
     mo.flags := (mo.flags and not MF_TRANSLATION) or (self.flags and MF_TRANSLATION);
@@ -5431,14 +5431,14 @@ begin
     mo.flags := (mo.flags and not MF_AMBUSH) or (self.flags and MF_AMBUSH);
   end;
 
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if flags and SIXF_CLEARCALLERTID <> 0 then
   begin
     TMobjRoutines.P_RemoveMobjFromTIDList(self);
     self.tid := 0;
     TMobjRoutines.P_InsertMobjIntoTIDList(self, 0); // ?
   end;
-  {$ENDIF}
+{$ENDIF}
 
   if flags and SIXF_TRANSFERSPECIAL <> 0 then
   begin
@@ -5627,7 +5627,10 @@ var
   weaveXY: integer;
   angle: angle_t;
 begin
-  weaveXY := {$IFDEF HEXEN}actor.special2{$ELSE}actor.bob{$ENDIF};
+  weaveXY :=
+{$IFDEF HEXEN}actor.special2
+{$ELSE}actor.bob
+{$ENDIF};
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
   newX := actor.x - FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
   newY := actor.y - FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
@@ -5635,7 +5638,9 @@ begin
   newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
   newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
   P_TryMove(actor, newX, newY);
-  {$IFDEF HEXEN}actor.special2{$ELSE}actor.bob{$ENDIF} := weaveXY;
+{$IFDEF HEXEN}actor.special2
+{$ELSE}actor.bob
+{$ENDIF} := weaveXY;
 end;
 
 //==============================================================================
@@ -6064,11 +6069,11 @@ end;
 class procedure TCommonDamageActions.A_ScreamAndUnblock(actor: Pmobj_t);
 begin
   TMonsterBaseActions.A_Scream(actor);
-  {$IFDEF HERETIC}
+{$IFDEF HERETIC}
   THereticMonsterActions.A_NoBlocking(actor);
-  {$ELSE}
+{$ELSE}
   TExtraRoutines.A_NoBlocking(actor);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -7002,11 +7007,11 @@ begin
     end;
   end;
 
-  {$IFDEF FPC}
+{$IFDEF FPC}
   exact := _SHRW(actor.angle, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
   actor.momx := FixedMul(actor.info.speed, finecosine[exact]);
   actor.momy := FixedMul(actor.info.speed, finesine[exact]);
 
@@ -7056,7 +7061,7 @@ begin
     exit;
   end;
 
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   idx := mobj_flags2.IndexOf(sflag);
   if idx < 0 then
     idx := mobj_flags2.IndexOf('MF2_' + sflag);
@@ -7069,7 +7074,7 @@ begin
       actor.flags2 := actor.flags2 and not flg;
     exit;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   idx := mobj_flags_ex.IndexOf(sflag);
   if idx < 0 then
@@ -7739,7 +7744,7 @@ begin
     dojump := mo.flags and flg <> 0;
   end;
 
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   if not dojump then
   begin
     idx := mobj_flags2.IndexOf(sflag);
@@ -7751,7 +7756,7 @@ begin
       dojump := mo.flags2 and flg <> 0;
     end;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   if not dojump then
   begin
@@ -7942,11 +7947,11 @@ begin
   end;
 
   mo := P_SpawnMobj(actor.x, actor.y, actor.z, mobj_no);
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   mo.flags2 := mo.flags2 or MF2_DROPPED; // special versions of items
-  {$ELSE}
+{$ELSE}
   mo.flags := mo.flags or MF_DROPPED; // special versions of items
-  {$ENDIF}
+{$ENDIF}
   // JVAL Dropped items fall down to floor.
   mo.z := mo.z + 32 * FRACUNIT;
   mo.momz := 4 * FRACUNIT;
@@ -8198,7 +8203,9 @@ end;
 //==============================================================================
 class procedure TCommonGameDependentActions.A_Detonate(actor: Pmobj_t);
 begin
-  P_RadiusAttack(actor, actor.target, actor.info.damage{$IFDEF HEXEN}, actor.info.damage, true{$ENDIF});
+  P_RadiusAttack(actor, actor.target, actor.info.damage
+{$IFDEF HEXEN}, actor.info.damage, true
+{$ENDIF});
 end;
 
 //==============================================================================
@@ -8221,12 +8228,12 @@ end;
 //==============================================================================
 class procedure TCommonGameDependentActionsLocal.P_TransferFriendliness(const src, dest: Pmobj_t);
 begin
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   if src.flags and MF_ALLY <> 0 then
     dest.flags := dest.flags or MF_ALLY
   else
     dest.flags := dest.flags and not MF_ALLY;
-  {$ENDIF}
+{$ENDIF}
   if src.flags2_ex and MF2_EX_FRIEND <> 0 then
     dest.flags2_ex := dest.flags2_ex or MF2_EX_FRIEND
   else
@@ -8662,17 +8669,17 @@ begin
   if Info_IsMonster(originator._type) then
   begin
     // If this is a monster transfer all friendliness information
-    {$IFDEF STRIFE}
+{$IFDEF STRIFE}
     mo.flags := (mo.flags and not MF_ALLY) or (originator.flags and MF_ALLY);
-    {$ENDIF}
+{$ENDIF}
     mo.flags2_ex := (mo.flags2_ex and not MF2_EX_FRIEND) or (originator.flags2_ex and MF2_EX_FRIEND);
   end
   else if originator.player <> nil then
   begin
     // A player always spawns a monster friendly to him
-    {$IFDEF STRIFE}
+{$IFDEF STRIFE}
     mo.flags := mo.flags or MF_ALLY;
-    {$ENDIF}
+{$ENDIF}
     mo.flags2_ex := mo.flags2_ex or MF2_EX_FRIEND;
   end;
 end;
@@ -8725,22 +8732,22 @@ begin
     exit;
   end;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   TSoundRoutines.S_StartSound(thing, Ord(sfx_slop));
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   TSoundRoutines.S_StartSound(thing, Ord(sfx_respawn));
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   TSoundRoutines.S_StartSound(thing, Ord(SFX_RESPAWN));
-  {$ENDIF}
+{$ENDIF}
 
   P_SetMobjState(thing, statenum_t(info.raisestate));
 
   thing.flags := info.flags;
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   thing.flags2 := info.flags2;
-  {$ENDIF}
+{$ENDIF}
   thing.flags_ex := info.flags_ex;
   thing.flags2_ex := info.flags2_ex;
   thing.flags3_ex := info.flags3_ex;
@@ -8885,7 +8892,10 @@ begin
     exit;
   end
   else if mx = 1 then
-    mx := {$IFDEF DOOM}p_soulspherehealth{$ELSE}100{$ENDIF};
+    mx :=
+{$IFDEF DOOM}p_soulspherehealth
+{$ELSE}100
+{$ENDIF};
 
   if actor.health < mx then
   begin
@@ -9675,12 +9685,12 @@ end;
 //==============================================================================
 class procedure TCommonGameDependentActions.A_SetPushable(actor: Pmobj_t);
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   actor.flags2_ex := actor.flags2_ex or MF2_EX_PUSHABLE;
-  {$ENDIF}
-  {$IFDEF HERETIC_OR_HEXEN}
+{$ENDIF}
+{$IFDEF HERETIC_OR_HEXEN}
   actor.flags2 := actor.flags2 or MF2_PUSHABLE;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -9691,12 +9701,12 @@ end;
 //==============================================================================
 class procedure TCommonGameDependentActions.A_UnSetPushable(actor: Pmobj_t);
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   actor.flags2_ex := actor.flags2_ex and not MF2_EX_PUSHABLE;
-  {$ENDIF}
-  {$IFDEF HERETIC_OR_HEXEN}
+{$ENDIF}
+{$IFDEF HERETIC_OR_HEXEN}
   actor.flags2 := actor.flags2 and not MF2_PUSHABLE;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //  A_MatchTargetZ(const zspeed, threshold, [maxmomz])
@@ -9872,7 +9882,7 @@ begin
     exit;
   end;
 
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   if m then
     idx := mobj_flags2.IndexOf(sflag);
   if idx < 0 then
@@ -9883,7 +9893,7 @@ begin
     result := mo.flags2 and flg <> 0;
     exit;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   if m then
     idx := mobj_flags_ex.IndexOf(sflag);
@@ -9962,12 +9972,18 @@ end;
 class function TCommonGameDependentActions.P_GetPlayerMeleeRange(const p: Pplayer_t): fixed_t;
 begin
   if G_NeedsCompatibilityMode then
-    result := {$IFDEF STRIFE}PLAYERMELEERANGE{$ELSE}MELEERANGE{$ENDIF}
+    result :=
+{$IFDEF STRIFE}PLAYERMELEERANGE
+{$ELSE}MELEERANGE
+{$ENDIF}
   else
   begin
     result := p.mo.info.meleerange;
     if result = 0 then
-      result := {$IFDEF STRIFE}PLAYERMELEERANGE{$ELSE}MELEERANGE{$ENDIF}
+      result :=
+{$IFDEF STRIFE}PLAYERMELEERANGE
+{$ELSE}MELEERANGE
+{$ENDIF}
     else if result < FRACUNIT then
       result := result * FRACUNIT;
   end;
@@ -10025,10 +10041,10 @@ begin
     exit;
   end;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   // JVAL: 20210207 - Added MF3_EX_MELEECHECKZ
   if actor.flags3_ex and MF3_EX_MELEECHECKZ <> 0 then
-  {$ENDIF}
+{$ENDIF}
   begin
     if mo.z > actor.z + actor.height then
     begin // Target is higher than the attacker
@@ -10302,11 +10318,11 @@ const
   // the flags of the game that each MBF21 bit means (0: the game does not have it)
   MBF21_MASKS: TMbf21Masks = (
     NoGravity: MF_NOGRAVITY;
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     Flags2LowGravity: MF2_LOGRAV;
-    {$ELSE}
+{$ELSE}
     Flags2LowGravity: 0;
-    {$ENDIF}
+{$ENDIF}
     FlagsExLowGravity: MF_EX_LOWGRAVITY;
     Flags2ExMediumGravity: MF2_EX_MEDIUMGRAVITY;
     Flags4ExShortMissileRange: MF4_EX_SHORTMRANGE;
@@ -10317,34 +10333,34 @@ const
     Flags4ExRangeHalf: MF4_EX_RANGEHALF;
     Flags4ExNoThreshold: MF4_EX_NOTHRESHOLD;
     Flags4ExLongMeleeRange: MF4_EX_LONGMELEERANGE;
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     Flags2Boss: MF2_BOSS;
-    {$ELSE}
+{$ELSE}
     Flags2Boss: 0;
-    {$ENDIF}
+{$ENDIF}
     FlagsExBoss: MF_EX_BOSS;
     Flags4ExMap07Boss1: MF4_EX_MAP07BOSS1;
     Flags4ExMap07Boss2: MF4_EX_MAP07BOSS2;
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     Flags4ExE1M8Boss: MF4_EX_E1M8BOSS;
     Flags4ExE2M8Boss: MF4_EX_E2M8BOSS;
     Flags4ExE3M8Boss: MF4_EX_E3M8BOSS;
     Flags4ExE4M6Boss: MF4_EX_E4M6BOSS;
     Flags4ExE4M8Boss: MF4_EX_E4M8BOSS;
-    {$ELSE}
+{$ELSE}
     Flags4ExE1M8Boss: 0;
     Flags4ExE2M8Boss: 0;
     Flags4ExE3M8Boss: 0;
     Flags4ExE4M6Boss: 0;
     Flags4ExE4M8Boss: 0;
-    {$ENDIF}
-    {$IFDEF HERETIC_OR_HEXEN}
+{$ENDIF}
+{$IFDEF HERETIC_OR_HEXEN}
     Flags2Rip: MF2_RIP;
     Flags4ExRip: 0;
-    {$ELSE}
+{$ELSE}
     Flags2Rip: 0;
     Flags4ExRip: MF4_EX_RIP;
-    {$ENDIF}
+{$ENDIF}
     Flags2ExFullVolumeDeath: MF2_EX_FULLVOLDEATH;
     Flags2ExFullVolumeSee: MF2_EX_FULLVOLSEE
   );
@@ -10354,11 +10370,11 @@ var
   words: TMbf21FlagWords;
 begin
   words.Flags := m.flags;
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   words.Flags2 := m.flags2;
-  {$ELSE}
+{$ELSE}
   words.Flags2 := 0;
-  {$ENDIF}
+{$ENDIF}
   words.FlagsEx := m.flags_ex;
   words.Flags2Ex := m.flags2_ex;
   words.Flags4Ex := m.flags4_ex;
@@ -10366,9 +10382,9 @@ begin
   TMbf21Flags.Resolve(m.mbf21bits, MBF21_MASKS, words);
 
   m.flags := words.Flags;
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   m.flags2 := words.Flags2;
-  {$ENDIF}
+{$ENDIF}
   m.flags_ex := words.FlagsEx;
   m.flags2_ex := words.Flags2Ex;
   m.flags4_ex := words.Flags4Ex;
@@ -11269,38 +11285,40 @@ const
     MF_SPAWNCEILING or
     MF_NOGRAVITY or
     MF_DROPOFF or
-    {$IFNDEF STRIFE}
+{$IFNDEF STRIFE}
     MF_PICKUP or
-    {$ENDIF}
+{$ENDIF}
     MF_NOCLIP or
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     MF_SLIDE or
-    {$ENDIF}
-    {$IFDEF HERETIC_OR_HEXEN}
+{$ENDIF}
+{$IFDEF HERETIC_OR_HEXEN}
     MF_SLIDEONWALLS or
-    {$ENDIF}
+{$ENDIF}
     MF_FLOAT or
-    {$IFNDEF STRIFE}
+{$IFNDEF STRIFE}
     MF_TELEPORT or
-    {$ENDIF}
+{$ENDIF}
     MF_MISSILE or
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     MF_DROPPED or
-    {$ENDIF}
+{$ENDIF}
     MF_SHADOW or
     MF_NOBLOOD or
     MF_CORPSE or
     MF_INFLOAT or
     MF_COUNTKILL or
-    {$IFDEF DOOM_OR_HERETIC}
+{$IFDEF DOOM_OR_HERETIC}
     MF_COUNTITEM or
-    {$ENDIF}
-    {$IFNDEF STRIFE}
+{$ENDIF}
+{$IFNDEF STRIFE}
     MF_SKULLFLY or
-    {$ENDIF}
-    MF_NOTDMATCH{$IFNDEF STRIFE} or
+{$ENDIF}
+    MF_NOTDMATCH
+{$IFNDEF STRIFE} or
     MF_TRANSLATION or
-    (MF_TRANSLATION * 2){$ENDIF};
+    (MF_TRANSLATION * 2)
+{$ENDIF};
 
 //==============================================================================
 //
@@ -11324,15 +11342,15 @@ begin
 
   m.flags := m.flags or flags;
 
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if flags and MF_MBF21_DROPPED <> 0 then
     m.flags2 := m.flags2 or MF2_DROPPED;
-  {$ENDIF}
+{$ENDIF}
 
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   if flags and MF_MBF21_SLIDE <> 0 then
     m.flags3_ex := m.flags3_ex or MF3_EX_SLIDE;
-  {$ENDIF}
+{$ENDIF}
 
   if istransparent then
     m.flags_ex := m.flags_ex or MF_EX_TRANSPARENT;
@@ -11344,9 +11362,9 @@ begin
   if mbf21bits and MF_MBF21_LOGRAV <> 0 then
   begin
     m.flags := m.flags and not MF_NOGRAVITY;
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     m.flags2 := m.flags2 or MF2_LOGRAV;
-    {$ENDIF}
+{$ENDIF}
     m.flags_ex := m.flags_ex or MF_EX_LOWGRAVITY;
     m.flags2_ex := m.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
   end;
@@ -11393,9 +11411,9 @@ begin
 
   if mbf21bits and MF_MBF21_BOSS <> 0 then
   begin
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     m.flags2 := m.flags2 or MF2_BOSS;
-    {$ENDIF}
+{$ENDIF}
     m.flags_ex := m.flags_ex or MF_EX_BOSS;
   end;
 
@@ -11411,46 +11429,46 @@ begin
 
   if mbf21bits and MF_MBF21_E1M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex or MF4_EX_E1M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E2M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex or MF4_EX_E2M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E3M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex or MF4_EX_E3M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E4M6BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex or MF4_EX_E4M6BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E4M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex or MF4_EX_E4M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_RIP <> 0 then
   begin
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     m.flags2 := m.flags2 or MF2_RIP;
-    {$ELSE}
+{$ELSE}
     m.flags4_ex := m.flags4_ex or MF4_EX_RIP;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
@@ -11482,15 +11500,15 @@ begin
 
   m.flags := m.flags and not flags;
 
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if flags and MF_MBF21_DROPPED <> 0 then
     m.flags2 := m.flags2 and not MF2_DROPPED;
-  {$ENDIF}
+{$ENDIF}
 
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   if flags and MF_MBF21_PICKUP <> 0 then
     m.flags3_ex := m.flags3_ex and not MF3_EX_SLIDE;
-  {$ENDIF}
+{$ENDIF}
 
   if istransparent then
     m.flags_ex := m.flags_ex and not MF_EX_TRANSPARENT;
@@ -11502,9 +11520,9 @@ begin
   if mbf21bits and MF_MBF21_LOGRAV <> 0 then
   begin
     m.flags := m.flags and not MF_NOGRAVITY;
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     m.flags2 := m.flags2 and not MF2_LOGRAV;
-    {$ENDIF}
+{$ENDIF}
     m.flags_ex := m.flags_ex and not MF_EX_LOWGRAVITY;
     m.flags2_ex := m.flags2_ex and not MF2_EX_MEDIUMGRAVITY;
   end;
@@ -11551,9 +11569,9 @@ begin
 
   if mbf21bits and MF_MBF21_BOSS <> 0 then
   begin
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     m.flags2 := m.flags2 and not MF2_BOSS;
-    {$ENDIF}
+{$ENDIF}
     m.flags_ex := m.flags_ex and not MF_EX_BOSS;
   end;
 
@@ -11569,46 +11587,46 @@ begin
 
   if mbf21bits and MF_MBF21_E1M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex and not MF4_EX_E1M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E2M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex and not MF4_EX_E2M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E3M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex and not MF4_EX_E3M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E4M6BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex and not MF4_EX_E4M6BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E4M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     m.flags4_ex := m.flags4_ex and not MF4_EX_E4M8BOSS;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_RIP <> 0 then
   begin
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     m.flags2 := m.flags2 and not MF2_RIP;
-    {$ELSE}
+{$ELSE}
     m.flags4_ex := m.flags4_ex and not MF4_EX_RIP;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_FULLVOLSOUNDS <> 0 then
@@ -11642,16 +11660,16 @@ begin
   if not result then
     exit;
 
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if flags and MF_MBF21_DROPPED <> 0 then
   begin
     result := m.flags2 and MF2_DROPPED <> 0;
     if not result then
       exit;
   end;
-  {$ENDIF}
+{$ENDIF}
 
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   if flags and MF_MBF21_SLIDE <> 0 then
   begin
     result := m.flags3_ex and MF3_EX_SLIDE <> 0;
@@ -11665,7 +11683,7 @@ begin
     if not result then
       exit;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   if istransparent then
   begin
@@ -11692,9 +11710,9 @@ begin
   begin
     result :=
       (m.flags and MF_NOGRAVITY = 0) and
-      {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
       (m.flags2 and MF2_LOGRAV <> 0) and
-      {$ENDIF}
+{$ENDIF}
       (m.flags_ex and MF_EX_LOWGRAVITY <> 0) and
       (m.flags2_ex and MF2_EX_MEDIUMGRAVITY = 0);
     if not result then
@@ -11760,9 +11778,9 @@ begin
   if mbf21bits and MF_MBF21_BOSS <> 0 then
   begin
     result :=
-      {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
       (m.flags2 and MF2_BOSS <> 0) and
-      {$ENDIF}
+{$ENDIF}
       (m.flags_ex and MF_EX_BOSS <> 0);
     if not result then
       exit;
@@ -11784,56 +11802,56 @@ begin
 
   if mbf21bits and MF_MBF21_E1M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     result := m.flags4_ex and MF4_EX_E1M8BOSS <> 0;
     if not result then
       exit;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E2M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     result := m.flags4_ex and MF4_EX_E2M8BOSS <> 0;
     if not result then
       exit;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E3M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     result := m.flags4_ex and MF4_EX_E3M8BOSS <> 0;
     if not result then
       exit;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E4M6BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     result := m.flags4_ex and MF4_EX_E4M6BOSS <> 0;
     if not result then
       exit;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_E4M8BOSS <> 0 then
   begin
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     result := m.flags4_ex and MF4_EX_E4M8BOSS <> 0;
     if not result then
       exit;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if mbf21bits and MF_MBF21_RIP <> 0 then
   begin
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     result := m.flags2 and MF2_RIP <> 0;
-    {$ELSE}
+{$ELSE}
     result := m.flags4_ex and MF4_EX_RIP <> 0;
-    {$ENDIF}
+{$ENDIF}
     if not result then
       exit;
   end;
@@ -12057,12 +12075,12 @@ begin
   end;
 
   damage := (N_Random mod damagemod + 1) * damagebase;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if player.powers[Ord(pw_strength)] > 0 then
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   if player.powers[Ord(pw_weaponlevel2)] > 0 then
-  {$ENDIF}
+{$ENDIF}
     damage := (damage * zerkfactor) * FRACUNIT;
 
   // slight randomization; weird vanillaism here. :P
@@ -12206,9 +12224,9 @@ var
   amount: integer;
   typ: integer;
   winf: Pweaponinfo_t;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   i, i1, i2: integer;
-  {$ENDIF}
+{$ENDIF}
 begin
   if psp = nil then
     exit;
@@ -12217,7 +12235,7 @@ begin
     exit;
 
   // don't do dumb things, kids
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   winf := @weaponinfo[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
@@ -12227,8 +12245,8 @@ begin
   amount := psp.state.params.IntVal[0];
   if amount <= 0 then
     amount := winf.ammopershot;
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
     winf := @wpnlev2info[Ord(player.readyweapon)]
   else
@@ -12244,8 +12262,8 @@ begin
     else
       amount := WeaponAmmoUsePL1[Ord(player.readyweapon)];
   end;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   winf := @weaponinfo[Ord(player.readyweapon), Ord(player._class)];
   typ := Ord(winf.mana);
   if typ = Ord(MANA_NONE) then
@@ -12253,9 +12271,9 @@ begin
   amount := psp.state.params.IntVal[0];
   if amount <= 0 then
     amount := WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
-  {$ENDIF}
+{$ENDIF}
 
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   // subtract ammo, but don't let it get below zero
   if (typ = Ord(MANA_1)) or (typ = Ord(MANA_2)) then
   begin
@@ -12274,13 +12292,13 @@ begin
       player.mana[i] := player.mana[i] - amount
     else
       player.mana[i] := 0;
-  {$ELSE}
+{$ELSE}
   // subtract ammo, but don't let it get below zero
   if player.ammo[typ] >= amount then
     player.ammo[typ] := player.ammo[typ] - amount
   else
     player.ammo[typ] := 0;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -12296,9 +12314,9 @@ var
   amount: integer;
   typ: integer;
   winf: Pweaponinfo_t;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   i, i1, i2: integer;
-  {$ENDIF}
+{$ENDIF}
 begin
   if psp = nil then
     exit;
@@ -12306,7 +12324,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
     exit;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   winf := @weaponinfo[Ord(player.readyweapon)];
   typ := Ord(winf.ammo);
   if typ = Ord(am_noammo) then
@@ -12314,8 +12332,8 @@ begin
   amount := psp.state.params.IntVal[1];
   if amount <= 0 then
     amount := winf.ammopershot;
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
     winf := @wpnlev2info[Ord(player.readyweapon)]
   else
@@ -12331,8 +12349,8 @@ begin
     else
       amount := WeaponAmmoUsePL1[Ord(player.readyweapon)];
   end;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   winf := @weaponinfo[Ord(player.readyweapon), Ord(player._class)];
   typ := Ord(winf.mana);
   if typ = Ord(MANA_NONE) then
@@ -12340,9 +12358,9 @@ begin
   amount := psp.state.params.IntVal[1];
   if amount <= 0 then
     amount := WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
-  {$ENDIF}
+{$ENDIF}
 
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if (typ = Ord(MANA_1)) or (typ = Ord(MANA_2)) then
   begin
     i1 := typ;
@@ -12361,10 +12379,10 @@ begin
       TCommonWeaponActionsLocal.P_SetPspritePtr(player, psp, statenum_t(psp.state.params.IntVal[0]));
       break;
     end;
-  {$ELSE}
+{$ELSE}
   if player.ammo[typ] < amount then
     TCommonWeaponActionsLocal.P_SetPspritePtr(player, psp, statenum_t(psp.state.params.IntVal[0]));
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -12409,15 +12427,15 @@ begin
 
   if psp.state.params.IntVal[1] <> 0 then
   begin
-    {$IFDEF DOOM_OR_HERETIC}
+{$IFDEF DOOM_OR_HERETIC}
     pstate := Ord(S_PLAY_ATK2);
-    {$ENDIF}
-    {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
     pstate := Ord(S_PLAY_06);
-    {$ENDIF}
-    {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
     pstate := Ord(PStateAttack[Ord(player._class)]);
-    {$ENDIF}
+{$ENDIF}
     P_SetMobjState(player.mo, statenum_t(pstate));
   end;
 

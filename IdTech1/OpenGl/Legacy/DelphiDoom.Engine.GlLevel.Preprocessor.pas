@@ -46,9 +46,9 @@ type
     FNumVertexes: Integer;
     procedure AddGlobalVertexes(const ACount: Integer);
     procedure PreprocessSectors(const ACarver: IGlFlatCarver; const ASectors: IGlSectorPreprocessor);
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     class procedure SkyTextureHack; static;
-    {$ENDIF}
+{$ENDIF}
   public
     /// <param name="ADrawList">The list of the frame; not owned</param>
     /// <param name="AFlats">The collector of the flats; not owned</param>
@@ -78,10 +78,10 @@ uses
   nd_main,
   p_setup,
   r_defs,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   r_plane,
   r_sky,
-  {$ENDIF}
+{$ENDIF}
   z_zone,
   DelphiDoom.Engine.GlScene.Types,
   gl_render;
@@ -228,9 +228,9 @@ begin
   // preload graphics
   // JVAL
   // Precache if we have external textures
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   SkyTextureHack;
-  {$ENDIF}
+{$ENDIF}
   if TGameSession.Precache or externalpakspresent then
     gld_Precache;
   PreprocessSectors(ACarver, ASectors);

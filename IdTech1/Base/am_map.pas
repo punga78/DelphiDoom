@@ -1023,7 +1023,7 @@ var
   target: TAutomapRasterTarget;
 begin
   // For debugging only
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   if (fl.a.x < 0) or (fl.a.x >= f_w) or
      (fl.a.y < 0) or (fl.a.y >= f_h) or
      (fl.b.x < 0) or (fl.b.x >= f_w) or
@@ -1032,7 +1032,7 @@ begin
     I_Error('AM_drawFline(): fuck!');
     exit;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   // The Bresenham is TAutomapLineRasterizer of IdTech1\Automap: here the
   // buffer and, in overlay mode, the window of the view that clips the line
@@ -1466,11 +1466,11 @@ begin
       fy := am_view.MapToFrameY(fy);
 
       if (fx >= f_x) and (fx <= f_w - w) and (fy >= f_y) and (fy <= f_h - h) then
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
         gld_AddAutomapPatch(fx, fy, marknumsid[i])
-      {$ELSE}
+{$ELSE}
         V_DrawPatchZoomed(fx, fy, SCN_FG, marknums[i], false, FRACUNIT * SCREENHEIGHT div 200);
-      {$ENDIF}
+{$ENDIF}
     end;
   end;
 end;
@@ -1482,15 +1482,15 @@ end;
 //==============================================================================
 procedure AM_drawCrosshair(color: integer);
 begin
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   if videomode = vm32bit then
     fb32[(f_w * (f_h div 2)) + (f_w div 2)] := videopal[color] // single point for now
   else
     fb[(f_w * (f_h div 2)) + (f_w div 2)] := color; // single point for now
-  {$ELSE}
+{$ELSE}
   gld_AddAutomapLine(f_w div 2 - 1, f_h div 2, f_w div 2 + 1, f_h div 2,  videopal[color]);
   gld_AddAutomapLine(f_w div 2, f_h div 2 - 1, f_w div 2, f_h div 2 + 1,  videopal[color]);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -1508,11 +1508,11 @@ begin
 
   if amstate = am_only then
   begin
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     gld_ClearAMBuffer(f_w, f_h, TAutomapGameRules.GlBackgroundColor);
-    {$ELSE}
+{$ELSE}
     AM_clearFB(TAutomapGameRules.BackgroundIndex);
-    {$ENDIF}
+{$ENDIF}
     if texturedautomap then
     begin
       TAutomapTextured.AM_setSubSectorDrawFuncs;
@@ -1530,9 +1530,9 @@ begin
     AM_drawThings;
   AM_drawCrosshair(XHAIRCOLORS);
 
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   gld_DrawAutomap;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================

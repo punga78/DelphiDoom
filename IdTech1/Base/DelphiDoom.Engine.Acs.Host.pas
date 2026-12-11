@@ -84,23 +84,23 @@ uses
   DelphiDoom.Engine.World.SpecRules,
   p_spec,
   p_tick,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   p_things,
-  {$ELSE}
+{$ELSE}
   p_udmf,
   udmf_mobj,
   udmf_spec,
   udmf_things,
-  {$ENDIF}
+{$ENDIF}
   po_man,
   r_data,
   r_defs,
   s_sound,
   sounddata,
   sounds,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   s_sndseq,
-  {$ENDIF}
+{$ENDIF}
   DelphiDoom.Zone.Types;
 
 const
@@ -186,7 +186,8 @@ end;
 procedure TEngineAcsHost.ExecuteLineSpecial(ASpecial: Integer;
   const AArguments: TAcsSpecialArguments; ALine, AActivator: Pointer; ASide: Integer);
 begin
-  {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_ExecuteLineSpecial(ASpecial, PByteArray(@AArguments), Pline_t(ALine), ASide,
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_ExecuteLineSpecial(ASpecial, PByteArray(@AArguments), Pline_t(ALine), ASide,
     Pmobj_t(AActivator));
 end;
 
@@ -195,7 +196,9 @@ var
   LSectorIndex: Integer;
 begin
   LSectorIndex := -1;
-  while {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag2(ATag, LSectorIndex) >= 0 do
+  while
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag2(ATag, LSectorIndex) >= 0 do
   begin
     if sectors[LSectorIndex].specialdata <> nil then
     begin
@@ -219,7 +222,9 @@ var
 begin
   LFlat := R_FlatNumForName(AFlatName);
   LSectorIndex := -1;
-  while {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag2(ATag, LSectorIndex) >= 0 do
+  while
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag2(ATag, LSectorIndex) >= 0 do
   begin
     if AFloor then
       sectors[LSectorIndex].floorpic := LFlat
@@ -231,11 +236,11 @@ end;
 function TEngineAcsHost.CountThings(AThingType, ATid: Integer): Integer;
 var
   LThingType: mobjtype_t;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   LSearcher: Integer;
-  {$ELSE}
+{$ELSE}
   LSearcher: Pointer;
-  {$ENDIF}
+{$ENDIF}
   LMobj: Pmobj_t;
   LThink: Pthinker_t;
 begin
@@ -250,13 +255,18 @@ begin
 
   if ATid <> 0 then
   begin // count the things with the tid
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     LSearcher := -1;
-    {$ELSE}
+{$ELSE}
     LSearcher := @TTickState.ThinkerCap;
-    {$ENDIF}
+{$ENDIF}
     repeat
-      LMobj := {$IFNDEF HEXEN}TUdmfMobjRoutines.{$ENDIF}P_FindMobjFromTID(ATid, {$IFDEF HEXEN}@LSearcher{$ELSE}LSearcher{$ENDIF});
+      LMobj :=
+{$IFNDEF HEXEN}TUdmfMobjRoutines.
+{$ENDIF}P_FindMobjFromTID(ATid,
+{$IFDEF HEXEN}@LSearcher
+{$ELSE}LSearcher
+{$ENDIF});
       if LMobj = nil then
         Break;
       if AThingType = 0 then
@@ -295,7 +305,9 @@ var
 begin
   LTexture := R_TextureNumForName(ATextureName);
   LSearcher := -1;
-  LLine := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindLine(ALineTag, @LSearcher);
+  LLine :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindLine(ALineTag, @LSearcher);
   while LLine <> nil do
   begin
     if APosition = ACS_TEXTURE_MIDDLE then
@@ -304,7 +316,9 @@ begin
       sides[LLine.sidenum[ASide]].bottomtexture := LTexture
     else // the top
       sides[LLine.sidenum[ASide]].toptexture := LTexture;
-    LLine := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindLine(ALineTag, @LSearcher);
+    LLine :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindLine(ALineTag, @LSearcher);
   end;
 end;
 
@@ -319,11 +333,15 @@ begin
   else
     LBlocking := 0;
   LSearcher := -1;
-  LLine := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindLine(ALineTag, @LSearcher);
+  LLine :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindLine(ALineTag, @LSearcher);
   while LLine <> nil do
   begin
     LLine.flags := (LLine.flags and not ML_BLOCKING) or LBlocking;
-    LLine := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindLine(ALineTag, @LSearcher);
+    LLine :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindLine(ALineTag, @LSearcher);
   end;
 end;
 
@@ -334,22 +352,26 @@ var
   LSearcher: Integer;
 begin
   LSearcher := -1;
-  LLine := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindLine(ALineTag, @LSearcher);
+  LLine :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindLine(ALineTag, @LSearcher);
   while LLine <> nil do
   begin
     LLine.special := ASpecial;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     if IsIntegerInRange(LLine.special and 1023, 1, UDMF_NORMAL_ADD) then
       LLine.special := (LLine.special and 1023 + UDMF_SPECIAL_START) or (LLine.special and not 1023)
     else if IsIntegerInRange(LLine.special and 1023, UDMF_NORMAL_ADD, UDMF_SPECIAL_START + UDMF_NORMAL_ADD) then
       LLine.special := (LLine.special and 1023 - UDMF_NORMAL_ADD) or (LLine.special and not 1023);
-    {$ENDIF}
+{$ENDIF}
     LLine.arg1 := AArguments[0];
     LLine.arg2 := AArguments[1];
     LLine.arg3 := AArguments[2];
     LLine.arg4 := AArguments[3];
     LLine.arg5 := AArguments[4];
-    LLine := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindLine(ALineTag, @LSearcher);
+    LLine :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindLine(ALineTag, @LSearcher);
   end;
 end;
 
@@ -375,23 +397,33 @@ procedure TEngineAcsHost.PlayThingSound(ATid: Integer; const ASoundName: string;
 var
   LSound: Integer;
   LMobj: Pmobj_t;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   LSearcher: Integer;
-  {$ELSE}
+{$ELSE}
   LSearcher: Pointer;
-  {$ENDIF}
+{$ENDIF}
 begin
   LSound := S_GetSoundNumForName(ASoundName);
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   LSearcher := -1;
-  {$ELSE}
+{$ELSE}
   LSearcher := @TTickState.ThinkerCap;
-  {$ENDIF}
-  LMobj := {$IFNDEF HEXEN}TUdmfMobjRoutines.{$ENDIF}P_FindMobjFromTID(ATid, {$IFDEF HEXEN}@LSearcher{$ELSE}LSearcher{$ENDIF});
+{$ENDIF}
+  LMobj :=
+{$IFNDEF HEXEN}TUdmfMobjRoutines.
+{$ENDIF}P_FindMobjFromTID(ATid,
+{$IFDEF HEXEN}@LSearcher
+{$ELSE}LSearcher
+{$ENDIF});
   while LMobj <> nil do
   begin
     TSoundRoutines.S_StartSoundAtVolume(LMobj, LSound, AVolume);
-    LMobj := {$IFNDEF HEXEN}TUdmfMobjRoutines.{$ENDIF}P_FindMobjFromTID(ATid, {$IFDEF HEXEN}@LSearcher{$ELSE}LSearcher{$ENDIF});
+    LMobj :=
+{$IFNDEF HEXEN}TUdmfMobjRoutines.
+{$ENDIF}P_FindMobjFromTID(ATid,
+{$IFDEF HEXEN}@LSearcher
+{$ELSE}LSearcher
+{$ENDIF});
   end;
 end;
 
@@ -407,11 +439,11 @@ begin
   LOrigin := nil;
   if ALine <> nil then
     LOrigin := Pmobj_t(@Pline_t(ALine).frontsector.soundorg);
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   S_StartSequenceName(LOrigin, ASequenceName);
-  {$ELSE}
+{$ELSE}
   TSoundRoutines.S_StartSound(LOrigin, ASequenceName);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 procedure TEngineAcsHost.ShowMessage(AActivator: Pointer; const AText: string);
@@ -422,11 +454,11 @@ begin
     LPlayer := Pmobj_t(AActivator).player
   else
     LPlayer := @TGameSession.Players[TGameSession.ConsolePlayer];
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   TInterRoutines.P_SetMessage(LPlayer, AText, True);
-  {$ELSE}
+{$ELSE}
   LPlayer._message := ShortString(AText);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 procedure TEngineAcsHost.ShowMessageToAll(const AText: string);
@@ -436,21 +468,21 @@ begin
   for LIndex := 0 to MAXPLAYERS - 1 do
     if TGameSession.PlayerInGame[LIndex] then
     begin
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       TInterRoutines.P_SetMessage(@TGameSession.Players[LIndex], AText, True);
-      {$ELSE}
+{$ELSE}
       TGameSession.Players[LIndex]._message := ShortString(AText);
-      {$ENDIF}
+{$ENDIF}
     end;
 end;
 
 procedure TEngineAcsHost.ShowConsoleMessage(const AText: string);
 begin
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], AText, True);
-  {$ELSE}
+{$ELSE}
   TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(AText);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 end.

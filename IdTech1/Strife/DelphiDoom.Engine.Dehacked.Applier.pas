@@ -226,14 +226,16 @@ var
         28: mobjinfo[mobj_no].explosiondamage := mobj_val;
         29: mobjinfo[mobj_no].explosionradius := mobj_val;
         30: mobjinfo[mobj_no].meleedamage := mobj_val;
-        31: begin
+        31:
+        begin
               mobjinfo[mobj_no].inheritsfrom := Info_GetMobjNumForName(token2);
               if mobjinfo[mobj_no].inheritsfrom = mobj_no then
                 mobjinfo[mobj_no].inheritsfrom := -1;
             end;
         32: Info_SetMobjName(mobj_no, token2);
         33: mobjinfo[mobj_no].meleesound := S_GetSoundNumForName(token2);
-        34: begin
+        34:
+        begin
               if mobj_val >= 0 then
               begin
                 if mobj_val < Ord(NUMMOBJRENDERSTYLES) then
@@ -259,7 +261,8 @@ var
         40: mobjinfo[mobj_no].crashstate := StateValue(entry);
         41: mobjinfo[mobj_no].interactstate := StateValue(entry);
         42: mobjinfo[mobj_no].missileheight := mobj_val;
-        43: begin
+        43:
+        begin
               for j := 1 to length(token2) do
               begin
                 mobjinfo[mobj_no].name2[j - 1] := AnsiChar(token2[j]);
@@ -283,7 +286,8 @@ var
         53: mobjinfo[mobj_no].fastspeed := mobj_val;
         54: mobjinfo[mobj_no].obituary := token2;
         55: mobjinfo[mobj_no].hitobituary := token2;
-        56: begin
+        56:
+        begin
               if mobj_val >= 0 then
               begin
                 if mobj_val < Ord(NUMGENDERS) then
@@ -316,17 +320,20 @@ var
               mobjinfo[mobj_no].flags6_ex := entry.Flags;
         69: if entry.HasFlags then // .mbf21flags
               mobjinfo[mobj_no].mbf21bits := entry.Flags;
-        70: begin // .infighting_group (MBF21)
+        70:
+        begin // .infighting_group (MBF21)
               group := Info_InfightingGroupToInt(token2);
               if group <> IG_INVALID then
                 mobjinfo[mobj_no].infighting_group := group;
             end;
-        71: begin // .projectile_group (MBF21)
+        71:
+        begin // .projectile_group (MBF21)
               group := Info_ProjectileGroupToInt(token2);
               if group <> PG_INVALID then
                 mobjinfo[mobj_no].projectile_group := group;
             end;
-        72: begin // .splash_group (MBF21)
+        72:
+        begin // .splash_group (MBF21)
               group := Info_SplashGroupToInt(token2);
               if group <> SG_INVALID then
                 mobjinfo[mobj_no].splash_group := group;
@@ -380,7 +387,8 @@ var
             else
               states[state_no].frame := ent.Number;
          2: states[state_no].tics := ent.Number;
-         3: begin
+         3:
+         begin
               if ent.StateRef.Kind = srOriginal then
                 states[state_no].nextstate := statenum_t(ent.StateRef.Number)
               else if ent.StateRef.Kind = srNew then
@@ -392,7 +400,8 @@ var
               else
                 states[state_no].nextstate := statenum_t(ent.Number);
             end;
-         4: begin
+         4:
+         begin
               if ent.Number >= 0 then
               begin
                 if ent.Number < DEH_ActionCount then
@@ -418,35 +427,43 @@ var
               states[state_no].flags_ex := ent.Flags;
          8: Info_AddStateOwner(@states[state_no], Info_GetMobjNumForName(ent.Text));
          9: states[state_no].tics2 := ent.Number;
-        10: begin
+        10:
+        begin
               states[state_no].args[0] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG1_DEFINED;
             end;
-        11: begin
+        11:
+        begin
               states[state_no].args[1] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG2_DEFINED;
             end;
-        12: begin
+        12:
+        begin
               states[state_no].args[2] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG3_DEFINED;
             end;
-        13: begin
+        13:
+        begin
               states[state_no].args[3] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG4_DEFINED;
             end;
-        14: begin
+        14:
+        begin
               states[state_no].args[4] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG5_DEFINED;
             end;
-        15: begin
+        15:
+        begin
               states[state_no].args[5] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG6_DEFINED;
             end;
-        16: begin
+        16:
+        begin
               states[state_no].args[6] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG7_DEFINED;
             end;
-        17: begin
+        17:
+        begin
               states[state_no].args[7] := ent.Number;  // MBF21
               states[state_no].argsdefined := states[state_no].argsdefined or ARG8_DEFINED;
             end;
@@ -625,7 +642,8 @@ var
     begin
       ent := section[widx];
       case ent.Field of
-        0: begin
+        0:
+        begin
              weapon_val := ent.Number;
              if weapon_val < 0 then
                weapon_val := DEH_AmmoType(ent.Text);
@@ -639,7 +657,8 @@ var
         4: weaponinfo[weapon_no].atkstate := StateValue(ent);
         6: weaponinfo[weapon_no].holdatkstate := StateValue(ent);
         5: weaponinfo[weapon_no].flashstate := StateValue(ent);
-        7: begin
+        7:
+        begin
              weaponinfo[weapon_no].ammopershot := ent.Number;  // MBF21
              weaponinfo[weapon_no].intflags := weaponinfo[weapon_no].intflags or WIF_ENABLEAPS;
            end;

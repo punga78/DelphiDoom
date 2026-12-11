@@ -78,9 +78,9 @@ var
   LDeltaX: Double;
   LDeltaY: Double;
   LLength: Double;
-  {$IF SizeOf(Extended) = SizeOf(Double)}
+{$IF SizeOf(Extended) = SizeOf(Double)}
   LSquare: TSoftExtended;
-  {$IFEND}
+{$IFEND}
 begin
   if (Length(AStartY) <> Length(AStartX)) or (Length(AEndX) <> Length(AStartX)) or
     (Length(AEndY) <> Length(AStartX)) then
@@ -92,11 +92,11 @@ begin
   begin
     LDeltaX := AEndX[LIndex] - AStartX[LIndex];
     LDeltaY := AEndY[LIndex] - AStartY[LIndex];
-    {$IF SizeOf(Extended) > SizeOf(Double)}
+{$IF SizeOf(Extended) > SizeOf(Double)}
     LLength := Sqrt(LDeltaX * LDeltaX + LDeltaY * LDeltaY);
     AMapLength[LIndex] := Round(LLength / RENDERER_FRACUNIT);
     AInverseLength[LIndex] := 1 / LLength;
-    {$ELSE}
+{$ELSE}
     // Issue #40: the same Doubles as the 32 bit FPU, which keeps the squares and their sum exact (64 bits of
     // mantissa) and rounds to 53 bits only the root and the reciprocal: the renderer at 64 bit must see the
     // same lengths, or a wall is drawn a pixel away
@@ -108,7 +108,7 @@ begin
       AInverseLength[LIndex] := 1 / LLength
     else
       AInverseLength[LIndex] := (TSoftExtended.FromInt64(1) / TSoftExtended.FromDouble(LLength)).ToDouble;
-    {$IFEND}
+{$IFEND}
   end;
 end;
 

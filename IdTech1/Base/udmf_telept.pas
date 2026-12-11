@@ -81,11 +81,11 @@ uses
   p_local,
   s_sound,
   sounddata,
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   d_think,
   p_tick,
   udmf_mobj,
-  {$ENDIF}
+{$ENDIF}
   doomdef,
   DelphiDoom.Thinkers.Teleport.Geometry,
   DelphiDoom.Thinkers.Teleport.Placement,
@@ -127,9 +127,9 @@ begin
   settleinput.IsPlayer := player <> nil;
   settleinput.IsMissile := thing.flags and MF_MISSILE <> 0;
   settleinput.IsFlying := false;
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   settleinput.IsFlying := (player <> nil) and (player.powers[Ord(pw_flight)] <> 0);
-  {$ENDIF}
+{$ENDIF}
   settleinput.AboveFloor := aboveFloor;
   settleinput.FloorZ := thing.floorz;
   settleinput.CeilingZ := thing.ceilingz;
@@ -152,7 +152,9 @@ begin
     TeleportFogSpawner.SpawnFog(oldx, oldy, oldz + fogDelta, true);
     TeleportFogSpawner.SpawnFog(TTeleportGeometry.FogX(x, angle), TTeleportGeometry.FogY(y, angle),
       thing.z + fogDelta, true);
-    if (thing.player <> nil) {$IFDEF HEXEN}and (Pplayer_t(thing.player).powers[Ord(pw_speed)] = 0){$ENDIF} then
+    if (thing.player <> nil)
+{$IFDEF HEXEN}and (Pplayer_t(thing.player).powers[Ord(pw_speed)] = 0)
+{$ENDIF} then
     begin // Freeze player for about .5 sec
       thing.reactiontime := 18;
     end;
@@ -161,7 +163,7 @@ begin
     thing.angle := angle;
   end;
 
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   if thing.flags2_ex and  MF2_EX_FLOORCLIP <> 0 then
   begin
     if (thing.z = thing.floorz) and
@@ -170,14 +172,14 @@ begin
     else
       thing.floorclip := 0;
   end;
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   if (thing.flags2 and MF2_FOOTCLIP <> 0) and (P_GetThingFloorType(thing) <> FLOOR_SOLID) then
     thing.flags2 := thing.flags2 or MF2_FEETARECLIPPED
   else if thing.flags2 and MF2_FEETARECLIPPED <> 0 then
     thing.flags2 := thing.flags2 and not MF2_FEETARECLIPPED;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   if thing.flags2 and MF2_FLOORCLIP <> 0 then
   begin
     if (thing.z = thing.floorz) and
@@ -186,8 +188,8 @@ begin
     else
       thing.floorclip := 0;
   end;
-  {$ENDIF}
-  {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
   if thing.flags and  MF_FEETCLIPPED <> 0 then
   begin
     if (thing.z = thing.floorz) and
@@ -196,7 +198,7 @@ begin
     else
       thing.floorclip := 0;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   if thing.flags and MF_MISSILE <> 0 then
   begin
@@ -222,7 +224,10 @@ var
   i: integer;
   count: integer;
   mo: Pmobj_t;
-  searcher: {$IFDEF HEXEN}integer{$ELSE}Pthinker_t{$ENDIF};
+  searcher:
+{$IFDEF HEXEN}integer
+{$ELSE}Pthinker_t
+{$ENDIF};
 begin
   if thing = nil then
   begin // Teleport function called with an invalid mobj
@@ -230,19 +235,27 @@ begin
     exit;
   end;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if thing.flags2_ex and MF2_EX_NOTELEPORT <> 0 then
-  {$ELSE}
+{$ELSE}
   if thing.flags2 and MF2_NOTELEPORT <> 0 then
-  {$ENDIF}
+{$ENDIF}
   begin
     result := false;
     exit;
   end;
 
   count := 0;
-  searcher := {$IFDEF HEXEN}-1{$ELSE}@TTickState.ThinkerCap{$ENDIF};
-  while {$IFNDEF HEXEN}TUdmfMobjRoutines.{$ENDIF}P_FindMobjFromTID(tid, {$IFDEF HEXEN}@searcher{$ELSE}Pointer(searcher){$ENDIF}) <> nil do
+  searcher :=
+{$IFDEF HEXEN}-1
+{$ELSE}@TTickState.ThinkerCap
+{$ENDIF};
+  while
+{$IFNDEF HEXEN}TUdmfMobjRoutines.
+{$ENDIF}P_FindMobjFromTID(tid,
+{$IFDEF HEXEN}@searcher
+{$ELSE}Pointer(searcher)
+{$ENDIF}) <> nil do
     inc(count);
 
   if count = 0 then
@@ -252,11 +265,19 @@ begin
   end;
 
   count := TTeleportGeometry.PickDestination(count, TeleportRandom);
-  searcher := {$IFDEF HEXEN}-1{$ELSE}@TTickState.ThinkerCap{$ENDIF};
+  searcher :=
+{$IFDEF HEXEN}-1
+{$ELSE}@TTickState.ThinkerCap
+{$ENDIF};
   mo := nil;
   for i := 0 to count - 1 do
   begin
-    mo := {$IFNDEF HEXEN}TUdmfMobjRoutines.{$ENDIF}P_FindMobjFromTID(tid, {$IFDEF HEXEN}@searcher{$ELSE}Pointer(searcher){$ENDIF});
+    mo :=
+{$IFNDEF HEXEN}TUdmfMobjRoutines.
+{$ENDIF}P_FindMobjFromTID(tid,
+{$IFDEF HEXEN}@searcher
+{$ELSE}Pointer(searcher)
+{$ENDIF});
   end;
   if mo = nil then
     I_Error('EV_Teleport(): Can''t find teleport mapspot');

@@ -418,17 +418,17 @@ begin
   begin
     for i := 0 to viewwidth - 1 do
       floorclip[i] := f3d.xclip[i];
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     R_CheckClipTable(@floorclip, 0, viewwidth - 1)
-    {$ENDIF}
+{$ENDIF}
   end
   else
   begin
     for i := 0 to viewwidth - 1 do
       ceilingclip[i] := f3d.xclip[i];
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     R_CheckClipTable(@ceilingclip, 0, viewwidth - 1)
-    {$ENDIF}
+{$ENDIF}
   end;
   fake3dtopclip := f3d.topclip;
   fake3dbottomclip := f3d.bottomclip;

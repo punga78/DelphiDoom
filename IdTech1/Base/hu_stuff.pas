@@ -564,13 +564,25 @@ const
 class function THudLocalRoutines.HU_TITLEY: integer;
 begin
 {$IF DEFINED(HERETIC)}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 157 div 200{$ELSE}157{$ENDIF} - hu_font[0].height;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 157 div 200
+{$ELSE}157
+{$ENDIF} - hu_font[0].height;
 {$ELSEIF DEFINED(HEXEN)}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 150 div 200{$ELSE}150{$ENDIF} - hu_font[0].height;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 150 div 200
+{$ELSE}150
+{$ENDIF} - hu_font[0].height;
 {$ELSEIF DEFINED(STRIFE)}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 160 div 200{$ELSE}160{$ENDIF} - hu_font[0].height;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 160 div 200
+{$ELSE}160
+{$ENDIF} - hu_font[0].height;
 {$ELSE}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 167 div 200{$ELSE}167{$ENDIF} - hu_font[0].height;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 167 div 200
+{$ELSE}167
+{$ENDIF} - hu_font[0].height;
 {$ENDIF}
 end;
 
@@ -582,13 +594,25 @@ end;
 class function THudLocalRoutines.HU_LEVELTIMEY: integer;
 begin
 {$IF DEFINED(HERETIC)}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 157 div 200{$ELSE}157{$ENDIF} - 2 * hu_font[0].height;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 157 div 200
+{$ELSE}157
+{$ENDIF} - 2 * hu_font[0].height;
 {$ELSEIF DEFINED(HEXEN)}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 150 div 200{$ELSE}150{$ENDIF} - 2 * hu_font[0].height - 1;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 150 div 200
+{$ELSE}150
+{$ENDIF} - 2 * hu_font[0].height - 1;
 {$ELSEIF DEFINED(STRIFE)}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 160 div 200{$ELSE}160{$ENDIF} - 2 * hu_font[0].height;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 160 div 200
+{$ELSE}160
+{$ENDIF} - 2 * hu_font[0].height;
 {$ELSE}
-  result := {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 167 div 200{$ELSE}167{$ENDIF} - 2 * hu_font[0].height;
+  result :=
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG) * 167 div 200
+{$ELSE}167
+{$ENDIF} - 2 * hu_font[0].height;
 {$ENDIF}
 end;
 
@@ -800,13 +824,17 @@ begin
   params.LineHeight := hu_font[0].height + 1;
   params.StartChar := Ord(HU_FONTSTART);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.TitleX := HU_TITLEX{$IFDEF OPENGL} * V_GetScreenWidth(SCN_FG) div 200{$ENDIF};
+  params.TitleX := HU_TITLEX
+{$IFDEF OPENGL} * V_GetScreenWidth(SCN_FG) div 200
+{$ENDIF};
 {$ELSE}
   params.TitleX := HU_TITLEX;
 {$ENDIF}
   params.TitleY := THudLocalRoutines.HU_TITLEY;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  params.LevelTimeX := HU_LEVELTIMEX{$IFDEF OPENGL} * V_GetScreenWidth(SCN_FG) div 200{$ENDIF};
+  params.LevelTimeX := HU_LEVELTIMEX
+{$IFDEF OPENGL} * V_GetScreenWidth(SCN_FG) div 200
+{$ENDIF};
 {$ELSE}
   params.LevelTimeX := HU_LEVELTIMEX;
 {$ENDIF}

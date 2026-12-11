@@ -20,8 +20,10 @@ interface
 
 uses
   dglOpenGL,
-  DelphiDoom.Engine.Console.Intf{$IFNDEF HEXEN},
-  DelphiDoom.Engine.Endoom.Intf{$ENDIF};
+  DelphiDoom.Engine.Console.Intf
+{$IFNDEF HEXEN},
+  DelphiDoom.Engine.Endoom.Intf
+{$ENDIF};
 
 type
   /// <summary>
@@ -38,24 +40,26 @@ type
   TEngineGlFrameEnder = class(TObject)
   strict private
     FConsole: IEngineConsole;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     FEndoom: IEngineEndoomScreen;
     FEndoomTexture: GLuint;
-    {$ENDIF}
+{$ENDIF}
     FOverlayTexture: GLuint;
     FWipeTexture: GLuint;
     FLinearHud: Boolean;
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     FOverlayCreated: Boolean;
     FSubY2: Integer;
     FFullHudTics: Integer;
     FOverlayUpdateTic: Integer;
     FLastY1: Integer;
-    {$ENDIF}
+{$ENDIF}
     procedure ApplyHudFilter;
   public
     /// <summary>The console is drawn by the caller; Doom asks it how high it is to update less of the overlay</summary>
-    constructor Create(const AConsole: IEngineConsole{$IFNDEF HEXEN}; const AEndoom: IEngineEndoomScreen{$ENDIF});
+    constructor Create(const AConsole: IEngineConsole
+{$IFNDEF HEXEN}; const AEndoom: IEngineEndoomScreen
+{$ENDIF});
     /// <summary>Creates the overlay texture (video start, and again after a change of size)</summary>
     procedure CreateOverlayTexture;
     /// <summary>Deletes the overlay texture, for a change of size: the next frame creates it whole again</summary>
@@ -68,10 +72,10 @@ type
     procedure FinishOverlay(const ADoFlush: Boolean);
     /// <summary>A frame of a wipe, with the overlay over it</summary>
     procedure FinishWipe;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     /// <summary>The ENDOOM screen</summary>
     procedure FinishEndoom;
-    {$ENDIF}
+{$ENDIF}
   end;
 
 implementation
@@ -87,15 +91,15 @@ uses
   d_notifications,
   g_game,
   hu_stuff,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   r_draw,
   st_stuff,
-  {$ENDIF}
-  {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
   f_fade,
-  {$ELSE}
+{$ELSE}
   f_wipe,
-  {$ENDIF}
+{$ENDIF}
   r_main,
   mt_utils,
   r_hires,
@@ -114,18 +118,20 @@ uses
 
 { TEngineGlFrameEnder }
 
-constructor TEngineGlFrameEnder.Create(const AConsole: IEngineConsole{$IFNDEF HEXEN}; const AEndoom: IEngineEndoomScreen{$ENDIF});
+constructor TEngineGlFrameEnder.Create(const AConsole: IEngineConsole
+{$IFNDEF HEXEN}; const AEndoom: IEngineEndoomScreen
+{$ENDIF});
 begin
   inherited Create;
   FConsole := AConsole;
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   FEndoom := AEndoom;
-  {$ENDIF}
-  {$IFDEF DOOM}
+{$ENDIF}
+{$IFDEF DOOM}
   FFullHudTics := 10;
   FOverlayUpdateTic := 30;
   FLastY1 := MAXINT;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 procedure TEngineGlFrameEnder.ApplyHudFilter;
@@ -181,13 +187,13 @@ begin
     glDeleteTextures(1, @FOverlayTexture);
     FOverlayTexture := 0;
   end;
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   if FEndoomTexture <> 0 then
   begin
     glDeleteTextures(1, @FEndoomTexture);
     FEndoomTexture := 0;
   end;
-  {$ENDIF}
+{$ENDIF}
   if FWipeTexture <> 0 then
   begin
     glDeleteTextures(1, @FWipeTexture);

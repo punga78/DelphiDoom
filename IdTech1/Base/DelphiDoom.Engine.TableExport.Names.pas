@@ -43,9 +43,9 @@ uses
   d_delphi,
   deh_main,
   doomdef,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   d_items,
-  {$ENDIF}
+{$ENDIF}
   info_h,
   info,
   info_common,
@@ -74,9 +74,9 @@ function TEngineExportNames.Names(ASet: TExportFlagSet): TArray<string>;
 begin
   case ASet of
     fsMobjFlags: Result := ListToArray(mobj_flags);
-    {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
     fsMobjFlags2: Result := ListToArray(mobj_flags2);
-    {$ENDIF}
+{$ENDIF}
     fsMobjFlagsEx: Result := ListToArray(mobj_flags_ex);
     fsMobjFlags2Ex: Result := ListToArray(mobj_flags2_ex);
     fsMobjFlags3Ex: Result := ListToArray(mobj_flags3_ex);
@@ -102,17 +102,17 @@ begin
     eeRenderStyle: Result := Ord(NUMMOBJRENDERSTYLES);
     eeWeapon: Result := Ord(NUMWEAPONS);
     eePlayerClass:
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       Result := Ord(NUMCLASSES) + 1;
-      {$ELSE}
+{$ELSE}
       Result := 0;
-      {$ENDIF}
+{$ENDIF}
     eeAmmo:
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       Result := Ord(MANA_NONE) + 1;
-      {$ELSE}
+{$ELSE}
       Result := Ord(NUMAMMO) + 2;
-      {$ENDIF}
+{$ENDIF}
   else
     Result := 0;
   end;
@@ -129,17 +129,17 @@ begin
     eeRenderStyle: Result := GetENumName(TypeInfo(mobjrenderstyle_t), AOrdinal);
     eeWeapon: Result := GetENumName(TypeInfo(weapontype_t), AOrdinal);
     eePlayerClass:
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       Result := GetENumName(TypeInfo(pclass_t), AOrdinal);
-      {$ELSE}
+{$ELSE}
       Result := '';
-      {$ENDIF}
+{$ENDIF}
     eeAmmo:
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       Result := GetENumName(TypeInfo(manatype_t), AOrdinal);
-      {$ELSE}
+{$ELSE}
       Result := GetENumName(TypeInfo(ammotype_t), AOrdinal);
-      {$ENDIF}
+{$ENDIF}
   else
     Result := '';
   end;
@@ -192,11 +192,11 @@ end;
 
 function TEngineExportNames.PlayerClassToken(AIndex: Integer): string;
 begin
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   Result := playerclass_tokens.Strings[AIndex];
-  {$ELSE}
+{$ELSE}
   Result := '';
-  {$ENDIF}
+{$ENDIF}
 end;
 
 end.

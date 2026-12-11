@@ -147,9 +147,14 @@ type
       const fangx, fangy, fangsin, fangcos: fixed_t); static;
 {$ENDIF}
     class procedure AM_DrawTexturedTriangle(const lst: seg_ap3; const lump: integer; const sec: Psector_t;
-      const aminx, amaxx: integer; const {$IFDEF OPENGL}lightlevel: integer{$ELSE}amcolormap: pointer{$ENDIF};
+      const aminx, amaxx: integer; const
+{$IFDEF OPENGL}lightlevel: integer
+{$ELSE}amcolormap: pointer
+{$ENDIF};
       const window: TAutomapWindow); static;
-    class function AM_dodrawSubSectors(parms: dssparams_p): integer; static; {$IFNDEF OPENGL}stdcall;{$ENDIF}
+    class function AM_dodrawSubSectors(parms: dssparams_p): integer; static;
+{$IFNDEF OPENGL}stdcall;
+{$ENDIF}
   end;
 
 {$IFNDEF OPENGL}
@@ -326,7 +331,10 @@ end;
 //
 //==============================================================================
 class procedure TAutomapTexturedLocal.AM_DrawTexturedTriangle(const lst: seg_ap3; const lump: integer; const sec: Psector_t;
-  const aminx, amaxx: integer; const {$IFDEF OPENGL}lightlevel: integer{$ELSE}amcolormap: pointer{$ENDIF};
+  const aminx, amaxx: integer; const
+{$IFDEF OPENGL}lightlevel: integer
+{$ELSE}amcolormap: pointer
+{$ENDIF};
   const window: TAutomapWindow);
 {$IFNDEF OPENGL}
 var
@@ -394,12 +402,12 @@ var
             AM_DecodeAngleUV(du, dv, flat_width - 1, fangx, fangy, fangsin, fangcos)
           else
             AM_DecodeUV(du, dv, flat_width - 1);
-          {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
           if sec.floor_xoffs <> 0 then
             du := (du + (sec.floor_xoffs div FRACUNIT)) and (flat_width - 1);
           if sec.floor_yoffs <> 0 then
             dv := (dv + (sec.floor_yoffs div FRACUNIT)) and (flat_width - 1);
-          {$ENDIF}
+{$ENDIF}
           drawsegfunc(i, j, data[du + dv * flat_width], amcolormap);
           yy := yy - window.ScaleFrameToMap;
         end;
@@ -471,12 +479,12 @@ var
             AM_DecodeAngleUV(du, dv, flat_width - 1, fangx, fangy, fangsin, fangcos)
           else
             AM_DecodeUV(du, dv, flat_width - 1);
-          {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
           if sec.floor_xoffs <> 0 then
             du := (du + (sec.floor_xoffs div FRACUNIT)) and (flat_width - 1);
           if sec.floor_yoffs <> 0 then
             dv := (dv + (sec.floor_yoffs div FRACUNIT)) and (flat_width - 1);
-          {$ENDIF}
+{$ENDIF}
           drawsegfunc(i, j, data[du + dv * flat_width], amcolormap);
           yy := yy - window.ScaleFrameToMap;
         end;
@@ -486,11 +494,13 @@ var
   end;
 {$ENDIF}
 var
-  v1, v2, v3{$IFNDEF OPENGL}, v4{$ENDIF}: drawpoint_t;
-  {$IFDEF OPENGL}
+  v1, v2, v3
+{$IFNDEF OPENGL}, v4
+{$ENDIF}: drawpoint_t;
+{$IFDEF OPENGL}
   tmpuv, du0, dv0, du1, dv1, du2, dv2: integer;
   clight: LongWord;
-  {$ENDIF}
+{$ENDIF}
   t: drawtriangle_t;
   v: Pvertex_t;
   i: integer;
@@ -529,14 +539,14 @@ begin
     v1 := t[1];
     t[1] := t[0];
     t[0] := v1;
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     tmpuv := du1;
     du1 := du0;
     du0 := tmpuv;
     tmpuv := dv1;
     dv1 := dv0;
     dv0 := tmpuv;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if t[2].x < t[1].x then
@@ -544,14 +554,14 @@ begin
     v1 := t[2];
     t[2] := t[1];
     t[1] := v1;
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     tmpuv := du2;
     du2 := du1;
     du1 := tmpuv;
     tmpuv := dv2;
     dv2 := dv1;
     dv1 := tmpuv;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if t[1].x < t[0].x then
@@ -559,14 +569,14 @@ begin
     v1 := t[1];
     t[1] := t[0];
     t[0] := v1;
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     tmpuv := du1;
     du1 := du0;
     du0 := tmpuv;
     tmpuv := dv1;
     dv1 := dv0;
     dv0 := tmpuv;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   if t[2].x < aminx then
@@ -672,7 +682,9 @@ var
 // AM_dodrawSubSectors
 //
 //==============================================================================
-class function TAutomapTexturedLocal.AM_dodrawSubSectors(parms: dssparams_p): integer; {$IFNDEF OPENGL}stdcall;{$ENDIF}
+class function TAutomapTexturedLocal.AM_dodrawSubSectors(parms: dssparams_p): integer;
+{$IFNDEF OPENGL}stdcall;
+{$ENDIF}
 var
   i, j: integer;
   ssector: Psubsector_t;
@@ -681,12 +693,12 @@ var
   drawit: boolean;
   wasdrawned: boolean;
   lump: integer;
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   lightlevel: integer;
-  {$ELSE}
+{$ELSE}
   cmap: integer;
   amcolormap: pointer;
-  {$ENDIF}
+{$ENDIF}
 begin
   for i := 0 to numsubsectors - 1 do
   begin
@@ -718,9 +730,9 @@ begin
 
     if drawit then
     begin
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
       lightlevel := ssector.sector.lightlevel;
-      {$ELSE}
+{$ELSE}
       cmap := (ssector.sector.lightlevel) div 8;
       if cmap > 31 then
         cmap := 31
@@ -740,7 +752,7 @@ begin
         else
           amcolormap := @colormaps[(31 - cmap) * 256];
       end;
-      {$ENDIF}
+{$ENDIF}
 
       seg := @segs[ssector.firstline];
       seg.v1.amvalidcount := amvalidcount;
@@ -759,7 +771,10 @@ begin
         lst[1] := lst[2];
         lst[2] := seg;
 
-        AM_DrawTexturedTriangle(lst, lump, ssector.sector, parms.minx, parms.maxx, {$IFDEF OPENGL}lightlevel{$ELSE}amcolormap{$ENDIF}, parms.window);
+        AM_DrawTexturedTriangle(lst, lump, ssector.sector, parms.minx, parms.maxx,
+{$IFDEF OPENGL}lightlevel
+{$ELSE}amcolormap
+{$ENDIF}, parms.window);
       end;
     end;
 
@@ -807,9 +822,9 @@ begin
 
       if drawit then
       begin
-        {$IFDEF OPENGL}
+{$IFDEF OPENGL}
         lightlevel := ssector.sector.lightlevel;
-        {$ELSE}
+{$ELSE}
         cmap := (ssector.sector.lightlevel) div 8;
         if cmap > 31 then
           cmap := 31
@@ -819,7 +834,7 @@ begin
           amcolormap := @colormaps32[(31 - cmap) * 256]
         else
           amcolormap := @colormaps[(31 - cmap) * 256];
-        {$ENDIF}
+{$ENDIF}
 
         seg := @segs[ssector.firstline];
         lst[0] := seg;
@@ -831,7 +846,10 @@ begin
           Inc(seg);
           lst[1] := lst[2];
           lst[2] := seg;
-          AM_DrawTexturedTriangle(lst, lump, ssector.sector, parms.minx, parms.maxx, {$IFDEF OPENGL}lightlevel{$ELSE}amcolormap{$ENDIF}, parms.window);
+          AM_DrawTexturedTriangle(lst, lump, ssector.sector, parms.minx, parms.maxx,
+{$IFDEF OPENGL}lightlevel
+{$ELSE}amcolormap
+{$ENDIF}, parms.window);
         end;
       end;
 
@@ -856,7 +874,9 @@ var
 //==============================================================================
 class procedure TAutomapTextured.AM_drawSubSectors(const AWindow: TAutomapWindow);
 var
-  parms: {$IFNDEF OPENGL}array[0..MAXDSSTHREADS - 1] of{$ENDIF} dssparams_t;
+  parms:
+{$IFNDEF OPENGL}array[0..MAXDSSTHREADS - 1] of
+{$ENDIF} dssparams_t;
 {$IFNDEF OPENGL}
   i: integer;
   l, h: integer;
@@ -875,7 +895,7 @@ begin
     if screenblocks >= 10 then
       f_mx := SCREENWIDTH;
 
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   if usemultithread then
   begin
     // Precache floor textures
@@ -909,12 +929,20 @@ begin
       dssthreads[i].Wait;
   end
   else
-  {$ENDIF}
+{$ENDIF}
   begin
-    parms{$IFNDEF OPENGL}[0]{$ENDIF}.minx := 1;
-    parms{$IFNDEF OPENGL}[0]{$ENDIF}.window := AWindow;
-    parms{$IFNDEF OPENGL}[0]{$ENDIF}.maxx := f_w - 1;
-    TAutomapTexturedLocal.AM_dodrawSubSectors(@parms{$IFNDEF OPENGL}[0]{$ENDIF});
+    parms
+{$IFNDEF OPENGL}[0]
+{$ENDIF}.minx := 1;
+    parms
+{$IFNDEF OPENGL}[0]
+{$ENDIF}.window := AWindow;
+    parms
+{$IFNDEF OPENGL}[0]
+{$ENDIF}.maxx := f_w - 1;
+    TAutomapTexturedLocal.AM_dodrawSubSectors(@parms
+{$IFNDEF OPENGL}[0]
+{$ENDIF});
   end;
 end;
 

@@ -474,14 +474,14 @@ begin
   case p.FType.BaseType of
     btType:
       Result := string(p^.ttype.OriginalName);
-    {$IFNDEF PS_NOWIDESTRING}
+{$IFNDEF PS_NOWIDESTRING}
     btWideString:
       Result := TbtWideString(p^.twidestring);
     btUnicodeString:
       Result := TbtUnicodeString(p^.twidestring);
     btWideChar:
       Result := p^.twidechar;
-    {$ENDIF}
+{$ENDIF}
     btSingle:
       Result := string(FloatToStr(p^.tsingle));
     btDouble:
@@ -522,10 +522,10 @@ begin
       Result := string(IntToStr(p^.ts32));
     btU32:
       Result := string(IntToStr(p^.tu32));
-    {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
     bts64:
       Result := SysUtils.IntToStr(p^.ts64);
-    {$ENDIF}
+{$ENDIF}
     btProcPtr:
       Result := IntToHex(p^.tu32, 8);
   else
@@ -543,14 +543,14 @@ begin
   case b of
     btType:
       Result := 'TypeDef';
-    {$IFNDEF PS_NOWIDESTRING}
+{$IFNDEF PS_NOWIDESTRING}
     btWideString:
       Result := 'WideString';
     btUnicodeString:
       Result := 'UnicodeString';
     btWideChar:
       Result := 'WideChar';
-    {$ENDIF}
+{$ENDIF}
     btSingle:
       Result := 'Single';
     btDouble:
@@ -579,10 +579,10 @@ begin
       Result := 'Signed Int32';
     btU32:
       Result := 'Unsigned Int32';
-    {$IFNDEF PS_NOINT64}
+{$IFNDEF PS_NOINT64}
     bts64:
       Result := 'Signed Int64';
-    {$ENDIF}
+{$ENDIF}
     btProcPtr:
       Result := 'Proc Pointer';
     btClass:

@@ -1196,8 +1196,14 @@ begin
 
     MissileMobj.target := source;
     MissileMobj.angle := an;
-    MissileMobj.momx := FixedMul(MissileMobj.info.speed, finecosine[{$IFDEF FPC}_SHRW(an, ANGLETOFINESHIFT){$ELSE}an shr ANGLETOFINESHIFT{$ENDIF}]);
-    MissileMobj.momy := FixedMul(MissileMobj.info.speed, finesine[{$IFDEF FPC}_SHRW(an, ANGLETOFINESHIFT){$ELSE}an shr ANGLETOFINESHIFT{$ENDIF}]);
+    MissileMobj.momx := FixedMul(MissileMobj.info.speed, finecosine[
+{$IFDEF FPC}_SHRW(an, ANGLETOFINESHIFT)
+{$ELSE}an shr ANGLETOFINESHIFT
+{$ENDIF}]);
+    MissileMobj.momy := FixedMul(MissileMobj.info.speed, finesine[
+{$IFDEF FPC}_SHRW(an, ANGLETOFINESHIFT)
+{$ELSE}an shr ANGLETOFINESHIFT
+{$ENDIF}]);
     MissileMobj.momz := FixedMul(MissileMobj.info.speed, slope);
 
     if MissileMobj._type = Ord(MT_BLASTERFX1) then

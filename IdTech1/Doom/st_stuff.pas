@@ -1545,19 +1545,19 @@ begin
   begin
     st_palette := palette;
     st_gamma := usegamma;
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     gld_SetPalette(palette);
-    {$ELSE}
+{$ELSE}
     TRendererHires.R_SetPalette(palette);
-    {$ENDIF}
+{$ENDIF}
     p := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
     pal := PByteArray(NativeInt(p) + palette * 768);
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     I_SetPalette(pal);
     V_SetPalette(pal);
-    {$ELSE}
+{$ELSE}
     IV_SetPalette(pal);
-    {$ENDIF}
+{$ENDIF}
     Z_ChangeTag(p, PU_CACHE);
   end;
 end;
@@ -1721,13 +1721,13 @@ begin
     TStatusBarLocalRoutines.ST_DoPaletteStuff;
     exit;
   end;
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   if not st_statusbaron then
   begin
     TStatusBarLocalRoutines.ST_DoPaletteStuff;
     exit;
   end;
-  {$ENDIF}
+{$ENDIF}
   st_firsttime := st_firsttime or refresh;
 
   // Do red-/gold-shifts from damage/items
@@ -2137,12 +2137,12 @@ begin
     exit;
 
   pal := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   I_SetPalette(pal);
   V_SetPalette(pal);
-  {$ELSE}
+{$ELSE}
   IV_SetPalette(pal);
-  {$ENDIF}
+{$ENDIF}
   Z_ChangeTag(pal, PU_CACHE);
 
   st_stopped := true;

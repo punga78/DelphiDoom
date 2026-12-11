@@ -87,12 +87,12 @@ uses
   p_tick,
   p_setup,
   p_slopes,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   s_sndseq,
-  {$ELSE}
+{$ELSE}
   s_sound,
   udmf_spec,
-  {$ENDIF}
+{$ENDIF}
   udmf_floor;
 
 type
@@ -169,11 +169,11 @@ begin
 
         if res = RES_PASTDEST then
         begin
-          {$IFDEF HEXEN}
+{$IFDEF HEXEN}
           S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
-          {$ELSE}
+{$ELSE}
           TSoundRoutines.S_StopSound(@ceiling.sector.soundorg);
-          {$ENDIF}
+{$ENDIF}
           if ceiling._type = CLEV_CRUSHANDRAISE then
           begin
             ceiling.direction := -1;
@@ -193,11 +193,11 @@ begin
 
         if res = RES_PASTDEST then
         begin
-          {$IFDEF HEXEN}
+{$IFDEF HEXEN}
           S_StopSequence(Pmobj_t(@ceiling.sector.soundorg));
-          {$ELSE}
+{$ELSE}
           TSoundRoutines.S_StopSound(@ceiling.sector.soundorg);
-          {$ENDIF}
+{$ENDIF}
           case ceiling._type of
             CLEV_CRUSHANDRAISE,
             CLEV_CRUSHRAISEANDSTAY:
@@ -234,7 +234,9 @@ begin
   while (secnum >= 0) or initial do
   begin
     initial := false;
-    secnum := {$IFNDEF HEXEN}TUdmfSpecRoutines.{$ENDIF}P_FindSectorFromTag(args[0], secnum);
+    secnum :=
+{$IFNDEF HEXEN}TUdmfSpecRoutines.
+{$ENDIF}P_FindSectorFromTag(args[0], secnum);
     if secnum < 0 then
       break;
 
@@ -383,11 +385,11 @@ begin
     ceiling._type := _type;
     PH_AddActiveCeiling(ceiling);
     if result then
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       S_StartSequence(Pmobj_t(@ceiling.sector.soundorg), Ord(SEQ_PLATFORM) + Ord(ceiling.sector.seqType));
-      {$ELSE}
+{$ELSE}
       TSoundRoutines.S_StartSound(@ceiling.sector.soundorg, ceiling.sector.seqType);
-      {$ENDIF}
+{$ENDIF}
     TSlopeRoutines.P_DynamicSlope(sec);  // JVAL: Slopes
   end;
 end;
@@ -407,11 +409,11 @@ begin
     if (Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]) <> nil) and
        (Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).tag = args[0]) then
     begin
-      {$IFDEF HEXEN}
+{$IFDEF HEXEN}
       S_StopSequence(Pmobj_t(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.soundorg));
-      {$ELSE}
+{$ELSE}
       TSoundRoutines.S_StopSound(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.soundorg);
-      {$ENDIF}
+{$ENDIF}
       Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.specialdata := nil;
       TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).thinker);
       P_TagFinished(Pceiling_t(TTickRoutines.P_World.UdmfCeilings[i]).sector.tag);

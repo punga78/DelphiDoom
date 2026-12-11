@@ -1447,9 +1447,9 @@ type
     od_glvoxels,
     od_filter,
     od_usefog,
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     od_gl_drawsky,
-    {$ENDIF}
+{$ENDIF}
     od_gl_stencilsky,
     od_gl_renderwireframe,
     od_gl_uselightmaps,
@@ -1483,9 +1483,9 @@ type
   optionsopenglvoxels_e = (
     od_glv_drawvoxels,
     od_glv_optimize,
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     od_glv_pritesfromvoxels,
-    {$ENDIF}
+{$ENDIF}
     optglvoxels_end
   );
 
@@ -3322,11 +3322,11 @@ begin
   M_DrawDisplayOptions;
 
   ppos := M_WriteText3(OptionsDisplayDetailDef.x, OptionsDisplayDetailDef.y + OptionsDisplayDetailDef.itemheight * Ord(od_detaillevel), 'Detail level: ');
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   sprintf(stmp, '%s (%dx%dx32)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT]);
-  {$ELSE}
+{$ELSE}
   sprintf(stmp, '%s (%dx%dx%s)', [detailStrings[detailLevel], SCREENWIDTH, SCREENHEIGHT, colordepths[videomode = vm32bit]]);
-  {$ENDIF}
+{$ENDIF}
   M_WriteWhiteText3(ppos.x, ppos.y, stmp);
 end;
 
@@ -3337,11 +3337,11 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_ChangeFullScreen(choice: integer);
 begin
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   GL_ChangeFullScreen(not fullscreen);
-  {$ELSE}
+{$ELSE}
   I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 const
@@ -3361,11 +3361,14 @@ var
 begin
   M_DrawDisplayOptions;
 
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   fullscreen := fullscreen mod NUMFULLSCREEN_MODES;
-  {$ENDIF}
+{$ENDIF}
   ppos := M_WriteText3(OptionsDisplayVideoModeDef.x, OptionsDisplayVideoModeDef.y + OptionsDisplayVideoModeDef.itemheight * Ord(odm_fullscreen), 'FullScreen: ');
-  M_WriteWhiteText3(ppos.x, ppos.y, {$IFDEF OPENGL}yesnoStrings[fullscreen]{$ELSE}strfullscreenmodes[fullscreen]{$ENDIF});
+  M_WriteWhiteText3(ppos.x, ppos.y,
+{$IFDEF OPENGL}yesnoStrings[fullscreen]
+{$ELSE}strfullscreenmodes[fullscreen]
+{$ENDIF});
 
   if mdisplaymode_idx < 0 then
     mdisplaymode_idx := 0
@@ -4527,11 +4530,11 @@ begin
         begin
           if m_altdown then
           begin
-          {$IFDEF OPENGL}
+{$IFDEF OPENGL}
             GL_ChangeFullScreen(not fullscreen);
-          {$ELSE}
+{$ELSE}
             I_ChangeFullScreen((fullscreen + 1) mod NUMFULLSCREEN_MODES);
-          {$ENDIF}
+{$ENDIF}
             result := true;
             exit;
           end;
@@ -4850,20 +4853,20 @@ begin
     begin
     // JVAL
       threadmenushader.Activate(nil);
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
       V_ShadeBackground(0, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) div 2);
-      {$ELSE}
+{$ELSE}
       V_ShadeScreen(SCN_FG, 0, SCREENWIDTH * SCREENHEIGHT div 2);
-      {$ENDIF}
+{$ENDIF}
       // Wait for extra thread to terminate.
       threadmenushader.Wait;
     end
     else
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
       V_ShadeBackground;
-      {$ELSE}
+{$ELSE}
       V_ShadeScreen(SCN_FG);
-      {$ENDIF}
+{$ENDIF}
   end;
 end;
 
@@ -5916,8 +5919,14 @@ begin
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayVideoModeDef
   OptionsDisplayVideoModeDef.numitems := Ord(optdispvideomode_end); // # of menu items
-  OptionsDisplayVideoModeDef.prevMenu := {$IFDEF OPENGL}@OptionsDisplayOpenGLDef{$ELSE}@OptionsDisplayDetailDef{$ENDIF}; // previous menu
-  OptionsDisplayVideoModeDef.leftMenu := {$IFDEF OPENGL}@OptionsDisplayOpenGLDef{$ELSE}@OptionsDisplayDetailDef{$ENDIF}; // left menu
+  OptionsDisplayVideoModeDef.prevMenu :=
+{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
+{$ELSE}@OptionsDisplayDetailDef
+{$ENDIF}; // previous menu
+  OptionsDisplayVideoModeDef.leftMenu :=
+{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
+{$ELSE}@OptionsDisplayDetailDef
+{$ENDIF}; // left menu
   OptionsDisplayVideoModeDef.menuitems := Pmenuitem_tArray(@OptionsDisplayVideoModeMenu);  // menu items
   OptionsDisplayVideoModeDef.drawproc := @TMenuLocalRoutines.M_DrawDisplaySetVideoMode;  // draw routine
   OptionsDisplayVideoModeDef.x := 30;
@@ -5980,7 +5989,10 @@ begin
 //OptionsDisplayAutomapDef
   OptionsDisplayAutomapDef.numitems := Ord(optdispautomap_end); // # of menu items
   OptionsDisplayAutomapDef.prevMenu := @OptionsDisplayDef; // previous menu
-  OptionsDisplayAutomapDef.leftMenu := {$IFDEF OPENGL}@OptionsDisplayOpenGLDef{$ELSE}@OptionsDisplayDetailDef{$ENDIF}; // left menu
+  OptionsDisplayAutomapDef.leftMenu :=
+{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
+{$ELSE}@OptionsDisplayDetailDef
+{$ENDIF}; // left menu
   OptionsDisplayAutomapDef.rightMenu := @OptionsDisplayAppearanceDef; // right menu
   OptionsDisplayAutomapDef.menuitems := Pmenuitem_tArray(@OptionsDisplayAutomapMenu);  // menu items
   OptionsDisplayAutomapDef.drawproc := @TMenuLocalRoutines.M_DrawDisplayAutomapOptions;  // draw routine
@@ -6064,7 +6076,7 @@ begin
   pmi.pBoolVal := nil;
   pmi.alphaKey := 'c';
 
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   inc(pmi);
   pmi.status := 1;
   pmi.name := '!Lightmap...';
@@ -6072,7 +6084,7 @@ begin
   pmi.routine := @TMenuLocalRoutines.M_OptionsDisplayLightmap;
   pmi.pBoolVal := nil;
   pmi.alphaKey := 'l';
-  {$ENDIF}
+{$ENDIF}
 
   inc(pmi);
   pmi.status := 1;
@@ -6533,7 +6545,10 @@ begin
   OptionsDisplay32bitDef.numitems := Ord(optdisp32bit_end); // # of menu items
   OptionsDisplay32bitDef.prevMenu := @OptionsDisplayDef; // previous menu
   OptionsDisplay32bitDef.leftMenu := @OptionsDisplayAdvancedDef; // left menu
-  OptionsDisplay32bitDef.rightMenu := {$IFDEF OPENGL}@OptionsDisplayOpenGLDef{$ELSE}@OptionsDisplayDetailDef{$ENDIF}; // right menu
+  OptionsDisplay32bitDef.rightMenu :=
+{$IFDEF OPENGL}@OptionsDisplayOpenGLDef
+{$ELSE}@OptionsDisplayDetailDef
+{$ENDIF}; // right menu
   OptionsDisplay32bitDef.menuitems := Pmenuitem_tArray(@OptionsDisplay32bitMenu);  // menu items
   OptionsDisplay32bitDef.drawproc := @TMenuLocalRoutines.M_DrawOptionsDisplay32bit;  // draw routine
   OptionsDisplay32bitDef.x := 30;
@@ -6585,7 +6600,7 @@ begin
   pmi.pBoolVal := nil;
   pmi.alphaKey := 'f';
 
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   inc(pmi);
   pmi.status := 1;
   pmi.name := '!Draw Sky';
@@ -6593,7 +6608,7 @@ begin
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
   pmi.pBoolVal := @gl_drawsky;
   pmi.alphaKey := 's';
-  {$ENDIF}
+{$ENDIF}
 
   inc(pmi);
   pmi.status := 1;
@@ -6730,7 +6745,7 @@ begin
   pmi.pBoolVal := nil;
   pmi.alphaKey := 'v';
 
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   inc(pmi);
   pmi.status := 1;
   pmi.name := '!Generate sprites from voxels';
@@ -6738,7 +6753,7 @@ begin
   pmi.routine := @TMenuLocalRoutines.M_BoolCmd;
   pmi.pBoolVal := @r_generatespritesfromvoxels;
   pmi.alphaKey := 'g';
-  {$ENDIF}
+{$ENDIF}
 
 ////////////////////////////////////////////////////////////////////////////////
 //OptionsDisplayOpenGLVoxelsDef

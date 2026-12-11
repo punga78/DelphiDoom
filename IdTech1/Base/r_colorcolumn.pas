@@ -107,9 +107,9 @@ uses
   r_precalc,
   r_column,
   r_batchcolumn,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_colormaps,
-  {$ENDIF}
+{$ENDIF}
   v_video,
   r_draw;
 
@@ -137,11 +137,11 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   if dc_lightlevel >= 0 then
@@ -969,11 +969,11 @@ var
   bf_b: PIntegerArray;
   pal: PLongWordArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
@@ -1030,11 +1030,11 @@ var
   bf_b: PIntegerArray;
   pal: PLongWordArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
@@ -1108,11 +1108,11 @@ var
   bf_b: PIntegerArray;
   pal: PLongWordArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
@@ -1170,11 +1170,11 @@ var
   bf_b: PIntegerArray;
   pal: PLongWordArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
@@ -1236,11 +1236,11 @@ var
   bf_b: PIntegerArray;
   pal: PLongWordArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
@@ -1306,11 +1306,11 @@ var
   bf_b: PIntegerArray;
   pal: PLongWordArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
@@ -1388,11 +1388,11 @@ var
   bf_b: PIntegerArray;
   pal: PLongWordArray;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
@@ -1481,11 +1481,11 @@ begin
   end;
 {$ENDIF}
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);

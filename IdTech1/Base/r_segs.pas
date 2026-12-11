@@ -376,41 +376,41 @@ begin
   if use32bittexture then
   begin
     mc2height := textures[texnum].height;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     if curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
       colfunc := averagecolfunc
-    {$IFDEF STRIFE}
+{$IFDEF STRIFE}
     // villsa [STRIFE] render as transparent (25% or 75%?)
     else if curline.linedef.flags and ML_TRANSPARENT2 <> 0 then
       colfunc := @TRendererColFzDrawers.R_DrawFuzzColumn2Hi32
     else if curline.linedef.flags and ML_TRANSPARENT1 <> 0 then
       colfunc := @TRendererColFzDrawers.R_DrawFuzzColumn1Hi32
-    {$ENDIF}
+{$ENDIF}
     else
-    {$ENDIF}
+{$ENDIF}
       colfunc := maskedcolfunc2;
   end
   else
   begin
     mc2height := 0;
-    {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
     if curline.linedef.renderflags and LRF_TRANSPARENT <> 0 then
       colfunc := averagecolfunc
-    {$IFDEF STRIFE}
+{$IFDEF STRIFE}
     else if curline.linedef.flags and ML_TRANSPARENT2 <> 0 then
       colfunc := fuzzcolfunc2
     else if curline.linedef.flags and ML_TRANSPARENT1 <> 0 then
       colfunc := fuzzcolfunc1
-    {$ENDIF}
+{$ENDIF}
     else
-    {$ENDIF}
+{$ENDIF}
       colfunc := maskedcolfunc;
   end;
 
   lightnum := _SHR(
-        {$IFDEF DOOM_OR_STRIFE}TRendererBsp.R_FakeFlat(frontsector, @tempsec, nil, nil, False).lightlevel
-        {$ELSE}frontsector.lightlevel
-        {$ENDIF},
+{$IFDEF DOOM_OR_STRIFE}TRendererBsp.R_FakeFlat(frontsector, @tempsec, nil, nil, False).lightlevel
+{$ELSE}frontsector.lightlevel
+{$ENDIF},
         LIGHTSEGSHIFT) + extralight;
 
   if r_fakecontrast then
@@ -494,13 +494,13 @@ begin
     begin
       if fixedcolormap = nil then
       begin
-        {$IFDEF HEXEN}
+{$IFDEF HEXEN}
         if videomode = vm32bit then
         begin
           if not forcecolormaps or LevelUseFog then
-        {$ELSE}
+{$ELSE}
         if not forcecolormaps then
-        {$ENDIF}
+{$ENDIF}
         begin
           if spryscale > 256 * FRACUNIT then
             index := (_SHR(spryscale, HLL_LIGHTSCALESHIFT + 2) div SCREENWIDTH) * 320
@@ -512,9 +512,9 @@ begin
             index := 0;
           dc_lightlevel := scalelightlevels[dc_llindex, index];
         end;
-        {$IFDEF HEXEN}
+{$IFDEF HEXEN}
         end;
-        {$ENDIF}
+{$ENDIF}
         index := _SHR(spryscale, LIGHTSCALESHIFT) * 320 div SCREENWIDTH;
 
         if index >=  MAXLIGHTSCALE then
@@ -623,12 +623,14 @@ begin
   // don't overflow and crash
   if ds_p = MAXDRAWSEGS then
   begin
-    if (rndsmap <> TGameSession.GameMap) {$IFNDEF STRIFE}or (rndsepi <> TGameSession.GameEpisode){$ENDIF} then
+    if (rndsmap <> TGameSession.GameMap)
+{$IFNDEF STRIFE}or (rndsepi <> TGameSession.GameEpisode)
+{$ENDIF} then
       I_Warning('R_NewDrawSeg(): ds_p = MAXDRAWSEGS'#13#10);
     rndsmap := TGameSession.GameMap;
-    {$IFNDEF STRIFE}
+{$IFNDEF STRIFE}
     rndsepi := TGameSession.GameEpisode;
-    {$ENDIF}
+{$ENDIF}
     result := nil;
     exit;
   end;
@@ -645,9 +647,9 @@ begin
     max_ds_p := (bufid + 1) * DRAWSEGBUFFERSIZE - 1;
   end;
   result := drawsegs[ds_p];
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   result.use_double := false; // JVAL: 3d Floors
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //
@@ -830,7 +832,7 @@ begin
                    (backsector.floorangle <> frontsector.floorangle) or
                    (backsector.flooranglex <> frontsector.flooranglex) or
                    (backsector.floorangley <> frontsector.floorangley) or
-                   {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
                    // killough 3/7/98: Add checks for (x,y) offsets
                    (backsector.floor_xoffs <> frontsector.floor_xoffs) or
                    (backsector.floor_yoffs <> frontsector.floor_yoffs) or
@@ -839,10 +841,10 @@ begin
                    (frontsector.heightsec <> -1) or
                    // killough 4/17/98: draw floors if different light levels
                    (backsector.floorlightsec <> frontsector.floorlightsec) or
-                   {$ENDIF}
-                   {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
                    (backsector.special <> frontsector.special) or
-                   {$ENDIF}
+{$ENDIF}
                    ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
                    (backsector.renderflags <> frontsector.renderflags);
 
@@ -852,7 +854,7 @@ begin
                      (backsector.ceilingangle <> frontsector.ceilingangle) or
                      (backsector.ceilinganglex <> frontsector.ceilinganglex) or
                      (backsector.ceilingangley <> frontsector.ceilingangley) or
-                     {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
                      // killough 3/7/98: Add checks for (x,y) offsets
                      (backsector.ceiling_xoffs <> frontsector.ceiling_xoffs) or
                      (backsector.ceiling_yoffs <> frontsector.ceiling_yoffs) or
@@ -861,7 +863,7 @@ begin
                      ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> skyflatnum)) or
                      // killough 4/17/98: draw ceilings if different light levels
                      (backsector.ceilinglightsec <> frontsector.ceilinglightsec) or
-                     {$ENDIF}
+{$ENDIF}
                      ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
                      (backsector.renderflags <> frontsector.renderflags);
     end;
@@ -1076,10 +1078,10 @@ begin
   //  of the view plane, it is definitely invisible
   //  and doesn't need to be marked.
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   // killough 3/7/98: add deep water check
   if frontsector.heightsec = -1 then
-  {$ENDIF}
+{$ENDIF}
   begin
     if frontsector.floorheight >= viewz then
     begin
@@ -1294,9 +1296,9 @@ begin
      (pds.sprtopclip = nil) then
   begin
     memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     R_CheckClipTable(@ceilingclip, start, rw_stopx - 1);
-    {$ENDIF}
+{$ENDIF}
     pds.sprtopclip := PSmallIntArray(@openings[lastopening - start]);
     lastopening := lastopening + rw_stopx - start;
   end;
@@ -1305,9 +1307,9 @@ begin
      (pds.sprbottomclip = nil) then
   begin
     memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     R_CheckClipTable(@floorclip, start, rw_stopx - 1);
-    {$ENDIF}
+{$ENDIF}
     pds.sprbottomclip := PSmallIntArray(@openings[lastopening - start]);
     lastopening := lastopening + rw_stopx - start;
   end;
@@ -1554,7 +1556,7 @@ begin
                    (backsector.floorangle <> frontsector.floorangle) or
                    (backsector.flooranglex <> frontsector.flooranglex) or
                    (backsector.floorangley <> frontsector.floorangley) or
-                   {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
                    // killough 3/7/98: Add checks for (x,y) offsets
                    (backsector.floor_xoffs <> frontsector.floor_xoffs) or
                    (backsector.floor_yoffs <> frontsector.floor_yoffs) or
@@ -1563,10 +1565,10 @@ begin
                    (frontsector.heightsec <> -1) or
                    // killough 4/17/98: draw floors if different light levels
                    (backsector.floorlightsec <> frontsector.floorlightsec) or
-                   {$ENDIF}
-                   {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
                    (backsector.special <> frontsector.special) or
-                   {$ENDIF}
+{$ENDIF}
                    ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
                    (backsector.renderflags <> frontsector.renderflags);
 
@@ -1576,7 +1578,7 @@ begin
                      (backsector.ceilingangle <> frontsector.ceilingangle) or
                      (backsector.ceilinganglex <> frontsector.ceilinganglex) or
                      (backsector.ceilingangley <> frontsector.ceilingangley) or
-                     {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
                      // killough 3/7/98: Add checks for (x,y) offsets
                      (backsector.ceiling_xoffs <> frontsector.ceiling_xoffs) or
                      (backsector.ceiling_yoffs <> frontsector.ceiling_yoffs) or
@@ -1585,7 +1587,7 @@ begin
                      ((frontsector.heightsec <> -1) and (frontsector.ceilingpic <> skyflatnum)) or
                      // killough 4/17/98: draw ceilings if different light levels
                      (backsector.ceilinglightsec <> frontsector.ceilinglightsec) or
-                     {$ENDIF}
+{$ENDIF}
                      ((frontsector.midsec <> backsector.midsec) and (frontsector.tag <> backsector.tag)) or // JVAL: 3d floors
                      (backsector.renderflags <> frontsector.renderflags);
     end;
@@ -1803,10 +1805,10 @@ begin
   //  of the view plane, it is definitely invisible
   //  and doesn't need to be marked.
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   // killough 3/7/98: add deep water check
   if frontsector.heightsec = -1 then
-  {$ENDIF}
+{$ENDIF}
   begin
     if frontsector.floorheight >= viewz then
     begin
@@ -1969,9 +1971,9 @@ begin
      (pds.sprtopclip = nil) then
   begin
     memcpy(@openings[lastopening], @ceilingclip[start], SizeOf(ceilingclip[0]) * (rw_stopx - start));
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     R_CheckClipTable(@ceilingclip, start, rw_stopx - 1);
-    {$ENDIF}
+{$ENDIF}
     pds.sprtopclip := PSmallIntArray(@openings[lastopening - start]);
     lastopening := lastopening + rw_stopx - start;
   end;
@@ -1980,9 +1982,9 @@ begin
      (pds.sprbottomclip = nil) then
   begin
     memcpy(@openings[lastopening], @floorclip[start], SizeOf(floorclip[0]) * (rw_stopx - start));
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     R_CheckClipTable(@floorclip, start, rw_stopx - 1);
-    {$ENDIF}
+{$ENDIF}
     pds.sprbottomclip := PSmallIntArray(@openings[lastopening - start]);
     lastopening := lastopening + rw_stopx - start;
   end;

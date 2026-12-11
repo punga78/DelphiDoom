@@ -50,11 +50,11 @@ type
     FSpritePainter: TEngineGlSceneSpritePainter;
     FLightSorter: TEngineGlSceneLightSorter;
     FLightPainter: TEngineGlSceneLightPainter;
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     FRenderedVisplanes: Integer;
     FRenderedSegs: Integer;
     FRenderedVissprites: Integer;
-    {$ENDIF}
+{$ENDIF}
     procedure DrawWalls(const AWallRange: Integer; const ABlend: Boolean);
     procedure DrawSkyThroughStencil(const APitch: float);
   public
@@ -148,9 +148,9 @@ begin
         for LWallIndex := LRun.Count - 1 downto 0 do
           if LWallArray[LWallIndex + LRun.First].flag = LKind then
           begin
-            {$IFDEF DEBUG}
+{$IFDEF DEBUG}
             Inc(FRenderedSegs);
-            {$ENDIF}
+{$ENDIF}
             Inc(LCount);
             FWallPainter.Draw(@LWallArray[LWallIndex + LRun.First], ABlend);
           end;
@@ -257,11 +257,11 @@ begin
 
   TEngineGlSceneFog.Start;
 
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   FRenderedVisplanes := 0;
   FRenderedSegs := 0;
   FRenderedVissprites := 0;
-  {$ENDIF}
+{$ENDIF}
 
   glTexCoordPointer(2, GL_FLOAT, 0, gld_texcoords);
   glVertexPointer(3, GL_FLOAT, 0, gld_vertexes);
@@ -273,9 +273,9 @@ begin
     LRun := @FDrawList.Runs[LRunIndex];
     if LRun.Kind = gskFlat then
     begin
-      {$IFDEF DEBUG}
+{$IFDEF DEBUG}
       FRenderedVisplanes := FRenderedVisplanes + LRun.Count;
-      {$ENDIF}
+{$ENDIF}
       for LItemIndex := LRun.Count - 1 downto 0 do
         FFlatPainter.Draw(@LFlatArray[LItemIndex + LRun.First]);
     end;
@@ -290,9 +290,9 @@ begin
   begin
     for LRunIndex := 0 to FDrawList.SpriteCount - 1 do
     begin
-      {$IFDEF DEBUG}
+{$IFDEF DEBUG}
       Inc(FRenderedVissprites);
-      {$ENDIF}
+{$ENDIF}
       FSpritePainter.Draw(@LSpriteArray[LRunIndex]);
     end;
   end
@@ -312,9 +312,9 @@ begin
           end;
         if LBestIndex >= 0 then
         begin
-          {$IFDEF DEBUG}
+{$IFDEF DEBUG}
           Inc(FRenderedVissprites);
-          {$ENDIF}
+{$ENDIF}
           FSpritePainter.Draw(@LSpriteArray[LBestIndex]);
           LSpriteArray[LBestIndex].scale := MAXINT;
         end;
@@ -343,10 +343,10 @@ begin
     end;
   end;
 
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   printf('rendered_visplanes := %d'#13#10'rendered_segs := %d'#13#10'rendered_vissprites := %d'#13#10#13#10,
         [FRenderedVisplanes, FRenderedSegs, FRenderedVissprites]);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 end.

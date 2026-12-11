@@ -121,9 +121,9 @@ uses
   Math,
   g_game,
   m_fixed,
-  {$IFDEF HERETIC}
+{$IFDEF HERETIC}
   r_defs,
-  {$ENDIF}
+{$ENDIF}
   p_common,
   p_mobj_h,
   p_params,
@@ -400,7 +400,9 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_levelname(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := P_GetMapName({$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode, {$ENDIF}TGameSession.GameMap);
+  result := P_GetMapName(
+{$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
+{$ENDIF}TGameSession.GameMap);
 end;
 
 //==============================================================================

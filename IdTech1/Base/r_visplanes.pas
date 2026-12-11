@@ -50,11 +50,11 @@ type
   visslope_t = record
     miny: integer;
     maxy: integer;
-    {$IFDEF DEBUG}
+{$IFDEF DEBUG}
     id: integer;
     slopeviewheight: fixed_t;
     slopeviewZ: fixed_t;
-    {$ENDIF}
+{$ENDIF}
     screenleft: Psiheightarray_t;
     screenright: Psiheightarray_t;
     ds_zleft: Piheightarray_t;
@@ -70,11 +70,11 @@ const
   iVISEND = integer($FFFFFFFF);
 
 type
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   visindex_t = word;
   visindex_tArray = packed array[-1..MAXWIDTH] of visindex_t;
   Pvisindex_tArray = ^visindex_tArray;
-  {$ENDIF}
+{$ENDIF}
 
 //
 // Now what is a visplane, anyway?
@@ -84,34 +84,34 @@ type
     height: fixed_t;
     picnum: integer;
     lightlevel: integer;
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     special: integer;
-    {$ENDIF}
-    {$IFNDEF OPENGL}
+{$ENDIF}
+{$IFNDEF OPENGL}
     minx: integer;
     maxx: integer;
-    {$ENDIF}
-    {$IFDEF DOOM_OR_STRIFE}
+{$ENDIF}
+{$IFDEF DOOM_OR_STRIFE}
     xoffs: fixed_t;
     yoffs: fixed_t;
-    {$ENDIF}
-    {$IFDEF HEXEN}
-    {$IFDEF OPENGL}
+{$ENDIF}
+{$IFDEF HEXEN}
+{$IFDEF OPENGL}
     xoffs: fixed_t;
     yoffs: fixed_t;
-    {$ENDIF}
-    {$ENDIF}
+{$ENDIF}
+{$ENDIF}
     renderflags: LongWord;
     slopeSID: integer;  // JVAL: Slopes
     angle: angle_t;     // JVAL: 20200221 - Texture angle
     anglex, angley: fixed_t;  // JVAL: 20201229 - Texture angle rover
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     slope: Pvisslope_t; // JVAL: Slopes
     // leave pads for [minx-1] and [maxx+1]
     top: Pvisindex_tArray;    // Now allocated dynamically!
     // See above.
     bottom: Pvisindex_tArray; // Now allocated dynamically!
-    {$ENDIF}
+{$ENDIF}
   end;
 
 {$IFNDEF OPENGL}

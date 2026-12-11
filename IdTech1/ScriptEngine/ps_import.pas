@@ -103,9 +103,9 @@ uses
   psi_globals,
   doomdef,
   deh_main,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   d_items,
-  {$ENDIF}
+{$ENDIF}
   d_main,
   g_game,
   info_h,
@@ -118,9 +118,9 @@ uses
   p_local,
   p_maputl,
   p_slopes,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   p_mapinfo,
-  {$ENDIF}
+{$ENDIF}
   r_main,
   r_renderstyle,
   sc_states,
@@ -213,18 +213,18 @@ begin
 // ----------------------------- MOBJS -----------------------------------------
   PS_MobjInfo.Describe(ATable);
 // ------------------------------ GAME -----------------------------------------
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   ATable.Add('procedure G_Completed(map, position: integer);', @G_Completed);
   ATable.Add('function P_TranslateMap(map: integer): integer;', @P_TranslateMap);
   ATable.Add('function P_GetMapNextMap(map: integer): integer;', @P_GetMapNextMap);
-  {$ENDIF}
-  {$IFDEF DOOM_OR_HERETIC}
+{$ENDIF}
+{$IFDEF DOOM_OR_HERETIC}
   ATable.Add('procedure G_ExitLevel;', @G_ExitLevel);
   ATable.Add('procedure G_SecretExitLevel;', @G_SecretExitLevel);
-  {$ENDIF}
-  {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
   ATable.Add('procedure G_ExitLevel(dest: integer);', @G_ExitLevel);
-  {$ENDIF}
+{$ENDIF}
   ps_gameinfo_ref.Describe(ATable);
 // ------------------ KEYBOARD CONTROL -----------------------------------------
   ps_keys_ref.Describe(ATable);

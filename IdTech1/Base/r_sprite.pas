@@ -305,9 +305,9 @@ uses
   r_main,
   r_precalc,
   r_column,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_colormaps,
-  {$ENDIF}
+{$ENDIF}
   v_video,
   z_zone;
 
@@ -1404,10 +1404,10 @@ begin
   swidth := SCREENWIDTH32PITCH;
   lfactor := dc_lightlevel;
   dc_local := p.dc_source;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap = nil then
   begin
-  {$ENDIF}
+{$ENDIF}
     if lfactor >= 0 then
     begin
       R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, {p.}dc_fog);
@@ -1421,7 +1421,7 @@ begin
       {$UNDEF CUSTOMCOLORMAP}
       {$I R_DrawMaskedColumnNormalMT.inc}
     end;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   end
   else
   begin
@@ -1439,7 +1439,7 @@ begin
       {$I R_DrawMaskedColumnNormalMT.inc}
     end;
   end;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================
@@ -2536,11 +2536,11 @@ begin
   if count < 0 then
     exit;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
     pal := @cvideopal
   else
-  {$ENDIF}
+{$ENDIF}
     pal := @curpal;
 
   destl := @((ylookupl[p.dc_yl]^)[columnofs[p.dc_x]]);

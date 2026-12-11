@@ -143,7 +143,8 @@ begin
       end;
   if LSprite.cm < 0 then
     LSprite.cm := Ord(CR_LIMIT) +
-      {$IFDEF HEXEN}AVisSprite._class * ((MAXPLAYERS - 1)) + {$ENDIF}
+{$IFDEF HEXEN}AVisSprite._class * ((MAXPLAYERS - 1)) +
+{$ENDIF}
       integer((LongWord(LMobj.flags) and LongWord(MF_TRANSLATION)) shr MF_TRANSSHIFT);
   if not IsIntegerInRange(LSprite.cm, 0, CR_INVUL) then
     LSprite.cm := Ord(CR_LIMIT);
@@ -155,7 +156,7 @@ begin
 
   LSprite.alpha := 0.0;
   LSprite.flags := 0;
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   if LMobj.flags and MF_SHADOW <> 0 then
   begin
     LSprite.flags := LSprite.flags or GLS_TRANSPARENT;
@@ -166,10 +167,10 @@ begin
     LSprite.flags := LSprite.flags or GLS_TRANSPARENT;
     LSprite.alpha := 66 / 100;
   end;
-  {$ELSE}
+{$ELSE}
   if LMobj.flags and MF_SHADOW <> 0 then
     LSprite.flags := GLS_SHADOW;
-  {$ENDIF}
+{$ENDIF}
   if LMobj.flags_ex and MF_EX_TRANSPARENT <> 0 then // JVAL -> alpha here!!!!
   begin
     LSprite.flags := LSprite.flags or GLS_TRANSPARENT;
@@ -212,7 +213,9 @@ begin
   LSprite.aproxdist := TMapUtilRoutines.P_AproxDistance(LMobj.x - viewx, LMobj.y - viewy);
 
   LSprite.x := -LMobj.x / MAP_SCALE;
-  LSprite.y :=  (LMobj.z{$IFNDEF HERETIC} - LMobj.floorclip{$ENDIF}) / MAP_SCALE;
+  LSprite.y :=  (LMobj.z
+{$IFNDEF HERETIC} - LMobj.floorclip
+{$ENDIF}) / MAP_SCALE;
   LSprite.z :=  LMobj.y / MAP_SCALE;
 
   LSprite.vt := 0.0;

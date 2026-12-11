@@ -159,11 +159,11 @@ begin
         end;
       AAPTR_PLAYER_GETCONVERSATION:
         begin
-          {$IFDEF STRIFE}
+{$IFDEF STRIFE}
           result := Pplayer_t(origin.player).lastdialogtalker;
-          {$ELSE}
+{$ELSE}
           result := nil;
-          {$ENDIF}
+{$ENDIF}
           exit;
         end;
       end;
@@ -198,11 +198,11 @@ begin
                 exit;
               end;
 
-      {$IFDEF STRIFE}
+{$IFDEF STRIFE}
       if (origin.flags and MF_ALLY <> 0) or (origin.flags2_ex and MF2_EX_FRIEND <> 0) then
-      {$ELSE}
+{$ELSE}
       if origin.flags2_ex and MF2_EX_FRIEND <> 0 then
-      {$ENDIF}
+{$ENDIF}
         for i := 0 to MAXPLAYERS - 1 do
           if TGameSession.PlayerInGame[i] then
           begin
@@ -222,14 +222,46 @@ begin
   end;
 
   case selector and AAPTR_STATIC_SELECTORS of
-    AAPTR_PLAYER1: begin result := AAPTR_RESOLVE_PLAYERNUM(0); exit; end;
-    AAPTR_PLAYER2: begin result := AAPTR_RESOLVE_PLAYERNUM(1); exit; end;
-    AAPTR_PLAYER3: begin result := AAPTR_RESOLVE_PLAYERNUM(2); exit; end;
-    AAPTR_PLAYER4: begin result := AAPTR_RESOLVE_PLAYERNUM(3); exit; end;
-    AAPTR_PLAYER5: begin result := AAPTR_RESOLVE_PLAYERNUM(4); exit; end;
-    AAPTR_PLAYER6: begin result := AAPTR_RESOLVE_PLAYERNUM(5); exit; end;
-    AAPTR_PLAYER7: begin result := AAPTR_RESOLVE_PLAYERNUM(6); exit; end;
-    AAPTR_PLAYER8: begin result := AAPTR_RESOLVE_PLAYERNUM(7); exit; end;
+    AAPTR_PLAYER1:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(0);
+        exit;
+      end;
+    AAPTR_PLAYER2:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(1);
+        exit;
+      end;
+    AAPTR_PLAYER3:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(2);
+        exit;
+      end;
+    AAPTR_PLAYER4:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(3);
+        exit;
+      end;
+    AAPTR_PLAYER5:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(4);
+        exit;
+      end;
+    AAPTR_PLAYER6:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(5);
+        exit;
+      end;
+    AAPTR_PLAYER7:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(6);
+        exit;
+      end;
+    AAPTR_PLAYER8:
+      begin
+        result := AAPTR_RESOLVE_PLAYERNUM(7);
+        exit;
+      end;
     AAPTR_NULL:
       begin
         result := nil;

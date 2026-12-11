@@ -32,7 +32,10 @@ uses
 class procedure TDeclArticulatedFigureRegistration.Register(const ARegistry: IDeclRegistry);
 begin
   ARegistry.RegisterDeclType('articulatedFigure', DECL_AF,
-    function: IDecl begin Result := TDeclArticulatedFigure.Create; end);
+    function: IDecl
+    begin
+      Result := TDeclArticulatedFigure.Create;
+    end);
 end;
 
 end.

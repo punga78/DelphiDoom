@@ -1293,11 +1293,11 @@ begin
   if clms <> nil then
   begin
     angleadd := voxelinf.angleoffset * ANG1;
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     if thing.flags2 and MF2_DROPPED <> 0 then
-    {$ELSE}
+{$ELSE}
     if thing.flags and MF_DROPPED <> 0 then
-    {$ENDIF}
+{$ENDIF}
       spinang := voxelinf.droppedspin
     else
       spinang := voxelinf.placedspin;
@@ -1354,14 +1354,14 @@ begin
         mip := @clms.mips[2];
     end;
 
-    {$IFDEF HERETIC}
+{$IFDEF HERETIC}
     if (thing.flags2 and MF2_FEETARECLIPPED <> 0) and (thing.z <= Psubsector_t(thing.subsector).sector.floorheight) then
       footclip := 10 * FRACUNIT
     else
       footclip := 0;
-    {$ELSE}
+{$ELSE}
       footclip := thing.floorclip;
-    {$ENDIF}
+{$ENDIF}
 
     mscale := mip.mipscale;
 
@@ -1921,7 +1921,7 @@ begin
     end;
   end;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   // killough 3/27/98:
   // Clip the sprite against deep water and/or fake ceilings.
   // killough 4/9/98: optimize by adding mh
@@ -1983,7 +1983,7 @@ begin
   end;
 
   // killough 3/27/98: end special clipping for deep water / fake ceilings
-  {$ENDIF}
+{$ENDIF}
 
   // all clipping has been performed, so draw the sprite
 
@@ -2022,9 +2022,15 @@ begin
   if dc_colormap = nil then
   begin
     // NULL colormap = shadow draw
-    batchcolfunc := {$IFDEF HEXEN}batchtaveragecolfunc{$ELSE}{$IFDEF STRIFE}batchfuzzcolfunc1{$ELSE}batchfuzzcolfunc{$ENDIF}{$ENDIF};
+    batchcolfunc :=
+{$IFDEF HEXEN}batchtaveragecolfunc
+{$ELSE}
+{$IFDEF STRIFE}batchfuzzcolfunc1
+{$ELSE}batchfuzzcolfunc
+{$ENDIF}
+{$ENDIF};
   end
-  {$IFDEF STRIFE}
+{$IFDEF STRIFE}
   else if vis.mobjflags and MF_SHADOW <> 0 then
   begin
     if vis.mobjflags and MF_TRANSLATION = 0 then
@@ -2049,12 +2055,13 @@ begin
   begin
     batchcolfunc := batchfuzzcolfunc2;
   end
-  {$ENDIF}
+{$ENDIF}
   else if vis.mobjflags and MF_TRANSLATION <> 0 then
   begin
     batchcolfunc := batchtranscolfunc;
     dc_translation := PByteArray(NativeInt(translationtables) - 256 +
-    {$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) + {$ENDIF}
+{$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
+{$ENDIF}
       (_SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then

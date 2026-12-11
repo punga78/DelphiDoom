@@ -226,12 +226,12 @@ end;
 class procedure TRendererWall8Local.R_RenderWall8(walls: Pbatchwallrenderinfo8_t);
 var
   nwalls: integer;
-  {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
   w_height: integer;
-  {$ENDIF}
+{$ENDIF}
 begin
   nwalls := walls.numwalls;
-  {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
   w_height := walls.dc_height;
   if w_height = 128 then
   begin
@@ -368,7 +368,8 @@ begin
         end;
     end;
   end
-  else {$ENDIF}
+  else
+{$ENDIF}
   begin
     if nwalls = MAXBATCHWALLS then
     begin
@@ -476,14 +477,15 @@ begin
       TRendererWall8Local.R_AddWallsToCache8(idx)
     else
     begin
-      {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
       if dc_height = 128 then
         R_DrawBatchColumn8_128(walls)
       else if dc_height = 256 then
         R_DrawBatchColumn8_256(walls)
       else if dc_height = 512 then
         R_DrawBatchColumn8_512(walls)
-      else {$ENDIF}
+      else
+{$ENDIF}
         R_DrawBatchColumn8_TC(walls);
       walls.numwalls := 0;
     end

@@ -127,9 +127,9 @@ type
 implementation
 
 uses
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   r_data,
-  {$ENDIF}
+{$ENDIF}
   doomdef,
   i_threads,
   i_system,
@@ -254,116 +254,124 @@ var
   nwalls: integer;
   w: Pwallrenderinfo32_t;
   i: integer;
-  {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
   w_height: integer;
-  {$ENDIF}
+{$ENDIF}
 begin
   nwalls := walls.numwalls;
-  {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
   w_height := walls.dc_height;
-  {$ENDIF}
+{$ENDIF}
   if nwalls = MAXBATCHWALLS then
   begin
-    {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
     if w_height = 128 then
       R_DrawBatchColumnHi8_128(walls)
     else if w_height = 256 then
       R_DrawBatchColumnHi8_256(walls)
     else if w_height = 512 then
       R_DrawBatchColumnHi8_512(walls)
-    else {$ENDIF}
+    else
+{$ENDIF}
       R_DrawBatchColumnHi8_TC(walls);
     walls.numwalls := 0;
   end
   else case nwalls of
     7:
       begin
-        {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
           R_DrawBatchColumnHi7_128(walls)
         else if w_height = 256 then
           R_DrawBatchColumnHi7_256(walls)
         else if w_height = 512 then
           R_DrawBatchColumnHi7_512(walls)
-        else {$ENDIF}
+        else
+{$ENDIF}
           R_DrawBatchColumnHi7_TC(walls);
         walls.numwalls := 0;
       end;
     6:
       begin
-        {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
           R_DrawBatchColumnHi6_128(walls)
         else if w_height = 256 then
           R_DrawBatchColumnHi6_256(walls)
         else if w_height = 512 then
           R_DrawBatchColumnHi6_512(walls)
-        else {$ENDIF}
+        else
+{$ENDIF}
           R_DrawBatchColumnHi6_TC(walls);
         walls.numwalls := 0;
       end;
     5:
       begin
-        {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
           R_DrawBatchColumnHi5_128(walls)
         else if w_height = 256 then
           R_DrawBatchColumnHi5_256(walls)
         else if w_height = 512 then
           R_DrawBatchColumnHi5_512(walls)
-        else {$ENDIF}
+        else
+{$ENDIF}
           R_DrawBatchColumnHi5_TC(walls);
         walls.numwalls := 0;
       end;
     4:
       begin
-        {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
           R_DrawBatchColumnHi4_128(walls)
         else if w_height = 256 then
           R_DrawBatchColumnHi4_256(walls)
         else if w_height = 512 then
           R_DrawBatchColumnHi4_512(walls)
-        else {$ENDIF}
+        else
+{$ENDIF}
           R_DrawBatchColumnHi4_TC(walls);
         walls.numwalls := 0;
       end;
     3:
       begin
-        {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
           R_DrawBatchColumnHi3_128(walls)
         else if w_height = 256 then
           R_DrawBatchColumnHi3_256(walls)
         else if w_height = 512 then
           R_DrawBatchColumnHi3_512(walls)
-        else {$ENDIF}
+        else
+{$ENDIF}
           R_DrawBatchColumnHi3_TC(walls);
         walls.numwalls := 0;
       end;
     2:
       begin
-        {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
           R_DrawBatchColumnHi2_128(walls)
         else if w_height = 256 then
           R_DrawBatchColumnHi2_256(walls)
         else if w_height = 512 then
           R_DrawBatchColumnHi2_512(walls)
-        else {$ENDIF}
+        else
+{$ENDIF}
           R_DrawBatchColumnHi2_TC(walls);
         walls.numwalls := 0;
       end;
     1:
       begin
-        {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
           R_DrawBatchColumnHi1_128(walls)
         else if w_height = 256 then
           R_DrawBatchColumnHi1_256(walls)
         else if w_height = 512 then
           R_DrawBatchColumnHi1_512(walls)
-        else {$ENDIF}
+        else
+{$ENDIF}
           R_DrawBatchColumnHi1_TC(walls);
         walls.numwalls := 0;
       end;
@@ -442,14 +450,15 @@ begin
       TRendererWall32Local.R_AddWallsToCache32(idx)
     else
     begin
-      {$IFNDEF OPTIMIZE_FOR_SIZE}
+{$IFNDEF OPTIMIZE_FOR_SIZE}
       if dc_height = 128 then
         R_DrawBatchColumnHi8_128(walls)
       else if dc_height = 256 then
         R_DrawBatchColumnHi8_256(walls)
       else if dc_height = 512 then
         R_DrawBatchColumnHi8_512(walls)
-      else {$ENDIF}
+      else
+{$ENDIF}
         R_DrawBatchColumnHi8_TC(walls);
       walls.numwalls := 0;
     end

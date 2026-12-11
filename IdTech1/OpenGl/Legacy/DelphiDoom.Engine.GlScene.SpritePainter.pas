@@ -210,11 +210,11 @@ begin
       gld_StaticLight(ASprite.light);
   end;
   glBegin(GL_TRIANGLE_STRIP);
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if ASprite.mo.flags2 and MF2_DROPPED <> 0 then
-  {$ELSE}
+{$ELSE}
   if ASprite.mo.flags and MF_DROPPED <> 0 then
-  {$ENDIF}
+{$ENDIF}
   begin
     glTexCoord2f(ASprite.ul, ASprite.vt);
     glVertex3f(ASprite.x1, ASprite.y1, DROPPED_ZOFFS);

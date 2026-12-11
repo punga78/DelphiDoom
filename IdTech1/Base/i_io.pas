@@ -192,9 +192,9 @@ begin
   stderr.Free;
   debugfile.Free;
   stdout.Free;
-  {$IFNDEF FPC}
+{$IFNDEF FPC}
   SUC_Close;
-  {$ENDIF}
+{$ENDIF}
 end;
 
 //==============================================================================

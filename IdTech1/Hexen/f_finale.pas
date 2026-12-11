@@ -86,11 +86,11 @@ implementation
 uses
   d_delphi,
   i_system,
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   gl_main,
-  {$ELSE}
+{$ELSE}
   i_video,
-  {$ENDIF}
+{$ENDIF}
   m_fixed,
   am_map,
   g_game,

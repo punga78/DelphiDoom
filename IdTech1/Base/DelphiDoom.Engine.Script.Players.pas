@@ -189,12 +189,17 @@ end;
 
 function TEngineScriptPlayers.HasWeapon(const APlayer: Integer; const AWeapon: Integer): Boolean;
 begin
-  Result := TGameSession.Players[APlayer].weaponowned[AWeapon]{$IFDEF DOOM_OR_HERETIC} <> 0{$ENDIF};
+  Result := TGameSession.Players[APlayer].weaponowned[AWeapon]
+{$IFDEF DOOM_OR_HERETIC} <> 0
+{$ENDIF};
 end;
 
 procedure TEngineScriptPlayers.GiveWeapon(const APlayer: Integer; const AWeapon: Integer);
 begin
-  TGameSession.Players[APlayer].weaponowned[AWeapon] := {$IFDEF DOOM_OR_HERETIC}1{$ELSE}true{$ENDIF};
+  TGameSession.Players[APlayer].weaponowned[AWeapon] :=
+{$IFDEF DOOM_OR_HERETIC}1
+{$ELSE}true
+{$ENDIF};
 end;
 
 function TEngineScriptPlayers.ReserveCount: Integer;

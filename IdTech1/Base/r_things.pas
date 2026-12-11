@@ -255,9 +255,9 @@ uses
   DelphiDoom.MathCore.X87Double,
 {$ENDIF}
   tables,
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   d_player,
-  {$ENDIF}
+{$ENDIF}
   info_h,
   i_system,
 {$IFDEF OPENGL}
@@ -1044,11 +1044,11 @@ begin
   if dc_colormap = nil then
   begin
     // NULL colormap = shadow draw
-  {$IFDEF DOOM_OR_HERETIC}
+{$IFDEF DOOM_OR_HERETIC}
     colfunc := fuzzcolfunc;
     batchcolfunc := batchfuzzcolfunc;
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
     colfunc := fuzzcolfunc;
     batchcolfunc := nil;
   end
@@ -1057,8 +1057,8 @@ begin
     // NULL colormap = shadow draw
     colfunc := fuzzcolfunc;
     batchcolfunc := nil;
-  {$ENDIF}
-  {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
     // NULL colormap = shadow draw
     colfunc := fuzzcolfunc1;
     batchcolfunc := batchfuzzcolfunc1;
@@ -1090,22 +1090,23 @@ begin
   begin
     colfunc := fuzzcolfunc2;
     batchcolfunc := batchfuzzcolfunc2;
-  {$ENDIF}
+{$ENDIF}
   end
   else if vis.mobjflags and MF_TRANSLATION <> 0 then
   begin
     colfunc := transcolfunc;
     batchcolfunc := batchtranscolfunc;
     dc_translation := PByteArray(NativeInt(translationtables) - 256 +
-    {$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) + {$ENDIF}
+{$IFDEF HEXEN}vis._class * ((MAXPLAYERS - 1) * 256) +
+{$ENDIF}
       (_SHR((vis.mobjflags and MF_TRANSLATION), (MF_TRANSSHIFT - 8))));
   end
   else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_translucent) then
   begin
     dc_alpha := vismo.alpha;
-    {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
     curtrans8table := R_GetTransparency8table(dc_alpha);
-    {$ENDIF}
+{$ENDIF}
     colfunc := alphacolfunc;
     spritefunc_mt := alphacolfunc_mt;
     batchcolfunc := batchtalphacolfunc;
@@ -1464,10 +1465,10 @@ var
 {$ELSE}
   index: integer;
   iscale: fixed_t;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   heightsec: integer;
   plheightsec: integer;
-  {$ENDIF}
+{$ENDIF}
   gzt: integer;
   voxelflag: integer;
   vx1, vx2: integer;
@@ -1490,11 +1491,11 @@ begin
   thing.rendervalidcount := rendervalidcount;
 
   // Never make a vissprite when MF2_DONTDRAW is flagged.
-  {$IFDEF HERETIC_OR_HEXEN}
+{$IFDEF HERETIC_OR_HEXEN}
   if thing.flags2 and MF2_DONTDRAW <> 0 then
-  {$ELSE}
+{$ELSE}
   if thing.flags2_ex and MF2_EX_DONTDRAW <> 0 then
-  {$ENDIF}
+{$ENDIF}
     exit;
 
   // transform the origin point
@@ -1525,13 +1526,16 @@ begin
 
   if checksides then
 {$ENDIF}
-    if tz < MINZ - 128 * FRACUNIT * {$IFDEF OPENGL}modelflag {$ELSE} voxelflag {$ENDIF} then
+    if tz < MINZ - 128 * FRACUNIT *
+{$IFDEF OPENGL}modelflag
+{$ELSE} voxelflag
+{$ENDIF} then
       exit;
 
   xscale := FixedDiv(projection, tz);
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   if modelflag = 0 then
-  {$ENDIF}
+{$ENDIF}
     if xscale <= 0 then
       exit;
 
@@ -1667,7 +1671,7 @@ begin
 {$IFNDEF OPENGL}
   scaledtop := FixedMul(spritetopoffset[lump] + thing.spriteDY, infoscale);
   gzt := thing.z + scaledtop;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   heightsec := sec.heightsec;
 
   if heightsec <> -1 then   // only clip things which are in special sectors
@@ -1699,7 +1703,7 @@ begin
       end;
     end;
   end;
-  {$ENDIF}
+{$ENDIF}
 {$ENDIF}
 
   // store information in a vissprite
@@ -1709,7 +1713,7 @@ begin
   vis.mo := thing;
   vis.scale := FixedDiv(projectiony, tz); // JVAL For correct aspect
   vis.infoscale := infoscale;
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   if thing.flags and MF_TRANSLATION <> 0 then
   begin
     if thing.player <> nil then
@@ -1723,13 +1727,13 @@ begin
   end
   else
     vis._class := 0;
-  {$ENDIF}
-  {$IFNDEF OPENGL}
+{$ENDIF}
+{$IFNDEF OPENGL}
   vis.cache := nil;
   vis.lightcache := nil;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   vis.heightsec := heightsec;
-  {$ENDIF}
+{$ENDIF}
   if voxelflag <> 0 then
     vis.renderflags := VSF_VOXEL  // JVAL voxel support
   else
@@ -1739,14 +1743,14 @@ begin
   vis.gz := thing.z;
   vis.gzt := gzt;
   // foot clipping
-  {$IFDEF HERETIC}
+{$IFDEF HERETIC}
   if (thing.flags2 and MF2_FEETARECLIPPED <> 0) and (thing.z <= sec.floorheight) then
     vis.footclip := 10 * FRACUNIT
   else
     vis.footclip := 0;
-  {$ELSE}
+{$ELSE}
   vis.footclip := thing.floorclip;
-  {$ENDIF}
+{$ENDIF}
   vis.texturemid := FixedDiv(thing.z - viewz - vis.footclip, infoscale) + spritetopoffset[lump] + thing.spriteDY;
   vis.texturemid2 := vis.texturemid + spritetopoffset[lump] + thing.spriteDY;
   if x1 <= 0 then
@@ -1805,7 +1809,7 @@ begin
     vis.startfrac := 0;
     vis.xiscale := iscale;
   end;
-  {$ENDIF}
+{$ENDIF}
 {$IFDEF OPENGL}
   vis.flip := flip <> (thing.flags3_ex and MF3_EX_FLIPSPRITE <> 0);
 {$ENDIF}
@@ -1820,13 +1824,14 @@ begin
 
 {$IFNDEF OPENGL}  // JVAL: 3d Floors
   // get light level
-  {$IFDEF DOOM_OR_HERETIC}
+{$IFDEF DOOM_OR_HERETIC}
   if thing.flags and MF_SHADOW <> 0 then
   begin
     // shadow draw
     vis.colormap := nil;
   end
-  else{$ENDIF} if fixedcolormap <> nil then
+  else
+{$ENDIF} if fixedcolormap <> nil then
   begin
     // fixed map
     vis.colormap := fixedcolormap;
@@ -1853,8 +1858,10 @@ begin
   end;
 
   if (vis.colormap = nil) or
-     {$IFDEF HEXEN}(vis.mobjflags and (MF_SHADOW or MF_ALTSHADOW) <> 0) or {$ENDIF}
-     {$IFDEF STRIFE}(vis.mobjflags and MF_SHADOW <> 0) or {$ENDIF}
+{$IFDEF HEXEN}(vis.mobjflags and (MF_SHADOW or MF_ALTSHADOW) <> 0) or
+{$ENDIF}
+{$IFDEF STRIFE}(vis.mobjflags and MF_SHADOW <> 0) or
+{$ENDIF}
      (usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle in [mrs_translucent, mrs_add, mrs_subtract])) or
      (usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0)) then
     vis.renderflags := vis.renderflags or VSF_TRANSPARENCY;
@@ -1897,9 +1904,9 @@ begin
 
   if sec.renderflags and SRF_FOG <> 0 then // JVAL: Mars fog sectors
   begin
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     dc_fog := true;
-    {$ENDIF}
+{$ENDIF}
     if lightnum <= 0 then
       spritelights := @fog_scalelight[0]
     else if lightnum >= LIGHTLEVELS then
@@ -1909,9 +1916,9 @@ begin
   end
   else
   begin
-    {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
     dc_fog := false;
-    {$ENDIF}
+{$ENDIF}
     if lightnum <= 0 then
       spritelights := @scalelight[0]
     else if lightnum >= LIGHTLEVELS then
@@ -1921,7 +1928,7 @@ begin
   end;
 
   // JVAL: 3d Floors
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   if sec.midsec >= 0 then
   begin
     lightnum2 := _SHR(sectors[sec.midsec].lightlevel, LIGHTSEGSHIFT) + extralight;
@@ -1944,7 +1951,7 @@ begin
         spritelights2 := @scalelight[lightnum2];
     end;
   end;
-  {$ENDIF}
+{$ENDIF}
 
   // Handle all things in sector.
   thing := sec.thinglist;
@@ -2089,7 +2096,8 @@ begin
 
   vis.fog := false; // JVAL: Mars fog sectors
 
-{$IFNDEF OPENGL}{$IFDEF DOOM_OR_HERETIC}
+{$IFNDEF OPENGL}
+{$IFDEF DOOM_OR_HERETIC}
   if (viewplayer.powers[Ord(pw_invisibility)] > 4 * 32) or
      (viewplayer.powers[Ord(pw_invisibility)] and 8 <> 0) then
   begin
@@ -2097,7 +2105,8 @@ begin
     vis.colormap := nil;
   end
   else
-{$ENDIF}{$ENDIF}if fixedcolormap <> nil then
+{$ENDIF}
+{$ENDIF}if fixedcolormap <> nil then
   begin
     // fixed color
 {$IFNDEF OPENGL}  // JVAL: 3d Floors
@@ -2467,10 +2476,10 @@ var
   i: integer;
   cache: Pvisspritecache_t;
   size: integer;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   h, mh: fixed_t;
   plheightsec: integer;
-  {$ENDIF}
+{$ENDIF}
   fds_p: integer;
   fdrawsegs: Pdrawsegsbuffer_t;
 begin
@@ -2580,7 +2589,7 @@ begin
     end;
   end;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   // killough 3/27/98:
   // Clip the sprite against deep water and/or fake ceilings.
   // killough 4/9/98: optimize by adding mh
@@ -2642,7 +2651,7 @@ begin
   end;
 
   // killough 3/27/98: end special clipping for deep water / fake ceilings
-  {$ENDIF}
+{$ENDIF}
 
   // all clipping has been performed, so draw the sprite
 
@@ -2995,7 +3004,9 @@ end;
 //==============================================================================
 class function TRendererThingsLocal.RIT_ProjectAdditionalThing(mo: Pmobj_t): boolean;
 begin
-  if (mo.state.voxels <> nil) {$IFDEF OPENGL} or (mo.state.models <> nil) {$ENDIF} then
+  if (mo.state.voxels <> nil)
+{$IFDEF OPENGL} or (mo.state.models <> nil)
+{$ENDIF} then
     R_ProjectSprite(mo);
   // keep checking
   result := true;

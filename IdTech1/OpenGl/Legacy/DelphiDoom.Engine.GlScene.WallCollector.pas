@@ -79,9 +79,9 @@ type
       const ALineLength, ALineHeight: float); static;
     class procedure SetBottomCoords(const AWall: PGLWall; const ASeg: Pseg_t; const APegged: Boolean;
       const ALineLength, ALineHeight: float; const AOffset: Integer); static;
-    {$IFDEF DOOM}
+{$IFDEF DOOM}
     class function SkyTexture(const AWall: PGLWall): Integer; static;
-    {$ENDIF}
+{$ENDIF}
     procedure SetSky(const AWall: PGLWall);
     procedure Append(const AWall: PGLWall);
     procedure AddMidWall(const ASeg: Pseg_t; const ASector, AMidSector: Psector_t);
@@ -109,12 +109,12 @@ uses
   m_fixed,
   v_video,
   p_setup,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   r_plane,
-  {$ENDIF}
-  {$IFDEF DOOM_OR_STRIFE}
+{$ENDIF}
+{$IFDEF DOOM_OR_STRIFE}
   r_bsp,
-  {$ENDIF}
+{$ENDIF}
   r_main,
   r_data,
   r_sky,
@@ -340,7 +340,10 @@ end;
 
 procedure TEngineGlSceneWallCollector.SetSky(const AWall: PGLWall);
 begin
-  AWall.gltexture := gld_RegisterTexture({$IFDEF DOOM}SkyTexture(AWall){$ELSE}r_sky.skytexture{$ENDIF}, false);
+  AWall.gltexture := gld_RegisterTexture(
+{$IFDEF DOOM}SkyTexture(AWall)
+{$ELSE}r_sky.skytexture
+{$ENDIF}, false);
   AWall.gltexture.textype := GLDT_SKY;
   AWall.skyyaw := -2.0 * ((FYaw + 90.0) / 90.0);
   AWall.skyymid := 200.0 / 319.5;
@@ -405,11 +408,11 @@ begin
     LWall.ymid := (LOther.floorheight / MAP_SCALE + LOther.ceilingheight / MAP_SCALE) / 2;
   end;
 
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   if ASeg.linedef.renderflags and LRF_TRANSPARENT <> 0 then
     LWall.alpha := 0.5
   else
-  {$ENDIF}
+{$ENDIF}
     LWall.alpha := 1.0;
 
   LWall.gltexture := nil;
@@ -475,11 +478,11 @@ begin
   if ASeg.frontsector = nil then
     Exit;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LFrontSector := TRendererBsp.R_FakeFlat(ASeg.frontsector, @LFrontTemp, nil, nil, false); // for boom effects
-  {$ELSE}
+{$ELSE}
   LFrontSector := ASeg.frontsector;
-  {$ENDIF}
+{$ENDIF}
   LWall.glseg := @FSegs[ASeg.iSegID];
 
   if gl_fakecontrast and (ASeg.sidedef.flags and SDF_NOFAKECONTRAST = 0) then
@@ -518,16 +521,16 @@ begin
     if ASeg.backsector.midsec >= 0 then
       AddMidWall(ASeg, ASeg.backsector, @sectors[ASeg.backsector.midsec]);
 
-  {$IFNDEF HEXEN}
+{$IFNDEF HEXEN}
   if ASeg.linedef.renderflags and LRF_TRANSPARENT <> 0 then
     LWall.alpha := 0.5
   else
-  {$ENDIF}
-  {$IFDEF STRIFE}
+{$ENDIF}
+{$IFDEF STRIFE}
     if (ASeg.linedef.flags and ML_TRANSPARENT1 <> 0) or (ASeg.linedef.flags and ML_TRANSPARENT2 <> 0) then
       LWall.alpha := 0.75
     else
-  {$ENDIF}
+{$ENDIF}
     LWall.alpha := 1.0;
 
   LWall.gltexture := nil;
@@ -612,11 +615,11 @@ begin
   end
   else // twosided
   begin
-    {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
     LBackSector := TRendererBsp.R_FakeFlat(ASeg.backsector, @LBackTemp, nil, nil, true); // for boom effects
-    {$ELSE}
+{$ELSE}
     LBackSector := ASeg.backsector;
-    {$ENDIF}
+{$ENDIF}
     // toptexture
     LCeilingHeight := LFrontSector.ceilingheight;
     LFloorHeight := LBackSector.ceilingheight;

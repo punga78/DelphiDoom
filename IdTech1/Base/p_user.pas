@@ -145,11 +145,11 @@ end;
 //==============================================================================
 procedure P_Thrust(player: Pplayer_t; angle: angle_t; const move: fixed_t);
 begin
-  {$IFDEF FPC}
+{$IFDEF FPC}
   angle := _SHRW(angle, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   angle := angle shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
 
   player.mo.momx := player.mo.momx + FixedMul(TUserGameRules.ThrustMove(player, move), finecosine[angle]);
   player.mo.momy := player.mo.momy + FixedMul(TUserGameRules.ThrustMove(player, move), finesine[angle]);

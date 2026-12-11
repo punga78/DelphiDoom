@@ -179,9 +179,9 @@ uses
   DelphiDoom.MathCore.X87Double,
 {$ENDIF}
   d_delphi,
-  {$IFDEF DEBUG}
+{$IFDEF DEBUG}
   i_system,
-  {$ENDIF}
+{$ENDIF}
   c_cmds,
   m_fixed,
   r_batchcolumn,

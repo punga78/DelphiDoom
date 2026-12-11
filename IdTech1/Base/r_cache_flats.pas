@@ -319,7 +319,9 @@ begin
       pds32 := R_Get_ds32(pds);
       curgamma := @gammatable[usegamma]; // To Adjust gamma
 
-      if (t.GetBytesPerPixel = 1) {$IFDEF DOOM_OR_STRIFE} and (customcolormap = nil){$ENDIF} then
+      if (t.GetBytesPerPixel = 1)
+{$IFDEF DOOM_OR_STRIFE} and (customcolormap = nil)
+{$ENDIF} then
       begin
         r1 := pal_color;
         g1 := pal_color shr 8;
@@ -339,17 +341,17 @@ begin
       end
       else
       begin
-      {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
         if t.GetBytesPerPixel = 1 then
           t.ConvertTo32bit;
-      {$ENDIF}
+{$ENDIF}
 
         MT_memcpy(pds32, t.GetImage, numpixels * SizeOf(LongWord), 2);
 
         // Simulate palette changes
         plw := @pds32[0];
 
-      {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
 {        if customcolormap <> nil then
         begin
           for i := 0 to numpixels - 1 do
@@ -373,7 +375,7 @@ begin
           end;
           dec(plw, numpixels);
         end;
-      {$ENDIF}
+{$ENDIF}
 
         if dc_32bittexturepaletteeffects and (pal_color <> 0) then
         begin

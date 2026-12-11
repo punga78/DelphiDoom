@@ -64,9 +64,9 @@ uses
   r_data,
   r_things,
   r_renderstyle,
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   st_stuff,
-  {$ENDIF}
+{$ENDIF}
   gl_types,
   gl_defs,
   gl_tex,
@@ -165,15 +165,19 @@ begin
   fU1 := 0;
   fV1 := 0;
   fU2 := 320 / gltexture.realtexwidth;
-  {$IFDEF DOOM}
+{$IFDEF DOOM}
   if statusbarstretch then
     sbar := 0
   else
     sbar := ST_HEIGHT;
-  {$ENDIF}
-  fV2 := (200{$IFDEF DOOM} - sbar{$ENDIF}) / gltexture.realtexheight;
+{$ENDIF}
+  fV2 := (200
+{$IFDEF DOOM} - sbar
+{$ENDIF}) / gltexture.realtexheight;
   width := SCREENWIDTH;
-  height := SCREENHEIGHT{$IFDEF DOOM} - sbar * SCREENHEIGHT / 200{$ENDIF};
+  height := SCREENHEIGHT
+{$IFDEF DOOM} - sbar * SCREENHEIGHT / 200
+{$ENDIF};
 
   glBegin(GL_TRIANGLE_STRIP);
     glTexCoord2f(fU1, fV1);

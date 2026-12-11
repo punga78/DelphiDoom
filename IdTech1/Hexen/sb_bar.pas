@@ -1560,11 +1560,11 @@ begin
   begin
     sb_palette := palette;
     sb_gamma := usegamma;
-    {$IFDEF OPENGL}
+{$IFDEF OPENGL}
     gld_SetPalette(palette);
-    {$ELSE}
+{$ELSE}
     TRendererHires.R_SetPalette(palette);
-    {$ENDIF}
+{$ENDIF}
     pal := V_ReadPalette(PU_STATIC);
     I_SetPalette(@pal[palette * 768]);
     V_SetPalette(@pal[palette * 768]);

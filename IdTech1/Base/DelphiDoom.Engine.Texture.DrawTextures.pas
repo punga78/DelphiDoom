@@ -165,9 +165,13 @@ begin
   LTarget := @ADest[0];
 
   LFracRowStep := LTexture.GetHeight * FRACUNIT div
-{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG){$ELSE}SCREENHEIGHT{$ENDIF};
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG)
+{$ELSE}SCREENHEIGHT
+{$ENDIF};
   LFracColumnStep := LWidth * FRACUNIT div
-{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG){$ELSE}SCREENWIDTH{$ENDIF};
+{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
+{$ELSE}SCREENWIDTH
+{$ENDIF};
 
   if (pal_color = 0) and (usegamma = 0) then
     LColor := 0
@@ -181,7 +185,10 @@ begin
   end;
 
   LFracRow := 0;
-  for LRowIndex := 0 to {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG){$ELSE}SCREENHEIGHT{$ENDIF} - 1 do
+  for LRowIndex := 0 to
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG)
+{$ELSE}SCREENHEIGHT
+{$ENDIF} - 1 do
   begin
     LFracColumn := 0;
 
@@ -198,9 +205,14 @@ begin
       end;
     end;
 
-    for LColumn := 0 to {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG){$ELSE}SCREENWIDTH{$ENDIF} - 1 do
+    for LColumn := 0 to
+{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
+{$ELSE}SCREENWIDTH
+{$ENDIF} - 1 do
     begin
-      LTarget^ := LSource[LFracColumn shr FRACBITS]{$IFDEF OPENGL} or $FF000000{$ENDIF};
+      LTarget^ := LSource[LFracColumn shr FRACBITS]
+{$IFDEF OPENGL} or $FF000000
+{$ENDIF};
       Inc(LTarget);
       Inc(LFracColumn, LFracColumnStep);
     end;

@@ -112,23 +112,23 @@ begin
   else
     case ASound of
       TDoorSound.Open:
-        {$IFDEF STRIFE}
+{$IFDEF STRIFE}
         TSoundRoutines.S_StartSound(@LSector.soundorg, AState.OpenSound);
-        {$ELSE}
+{$ELSE}
         TSoundRoutines.S_StartSound(@LSector.soundorg, Ord(sfx_doropn));
-        {$ENDIF}
+{$ENDIF}
       TDoorSound.Close:
-        {$IFDEF STRIFE}
+{$IFDEF STRIFE}
         TSoundRoutines.S_StartSound(@LSector.soundorg, AState.CloseSound);
-        {$ELSE}
+{$ELSE}
         TSoundRoutines.S_StartSound(@LSector.soundorg, Ord(sfx_dorcls));
-        {$ENDIF}
-      {$IFNDEF HERETIC}
+{$ENDIF}
+{$IFNDEF HERETIC}
       TDoorSound.BlazeOpen:
         TSoundRoutines.S_StartSound(@LSector.soundorg, Ord(sfx_bdopn));
       TDoorSound.BlazeClose:
         TSoundRoutines.S_StartSound(@LSector.soundorg, Ord(sfx_bdcls));
-      {$ENDIF}
+{$ENDIF}
     end;
 {$ENDIF}
 end;

@@ -30,34 +30,34 @@ implementation
 
 uses
   doomdef,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   d_items,
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   p_pspr_h,
   p_pspr,
   DelphiDoom.Engine.World.PspriteRules,
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   p_pspr_h,
   p_pspr,
   DelphiDoom.Engine.World.PspriteRules,
-  {$ENDIF}
+{$ENDIF}
   info_h;
 
 { TEngineExportWeapons }
 
 function TEngineExportWeapons.Count: Integer;
 begin
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   Result := Ord(NUMWEAPONS);
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   Result := 2 * Ord(NUMWEAPONS);
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   Result := Ord(NUMCLASSES) * Ord(NUMWEAPONS);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 function TEngineExportWeapons.Get(AIndex: Integer): TExportWeapon;
@@ -66,12 +66,12 @@ var
 begin
   Result := Default(TExportWeapon);
   Result.WeaponNo := AIndex mod Ord(NUMWEAPONS);
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LInfo := @weaponinfo[Result.WeaponNo];
   Result.Numbers[wfAmmo] := Ord(LInfo.ammo);
   Result.Numbers[wfAmmoPerShot] := LInfo.ammopershot;
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   Result.Level := 1 + AIndex div Ord(NUMWEAPONS);
   if Result.Level = 1 then
   begin
@@ -84,13 +84,13 @@ begin
     Result.Numbers[wfAmmoPerShot] := WeaponAmmoUsePL2[Result.WeaponNo];
   end;
   Result.Numbers[wfAmmo] := Ord(LInfo.ammo);
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   Result.PlayerClass := AIndex div Ord(NUMWEAPONS);
   LInfo := @WeaponInfo[Result.WeaponNo, Result.PlayerClass];
   Result.Numbers[wfAmmo] := Ord(LInfo.mana);
   Result.Numbers[wfAmmoPerShot] := WeaponManaUse[Result.PlayerClass, Result.WeaponNo];
-  {$ENDIF}
+{$ENDIF}
   Result.Numbers[wfUpState] := LInfo.upstate;
   Result.Numbers[wfDownState] := LInfo.downstate;
   Result.Numbers[wfReadyState] := LInfo.readystate;

@@ -277,15 +277,15 @@ begin
   end;
 
   TMenuRoutines.M_StartControlPanel;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   sndid := Ord(sfx_swtchn);
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   sndid := Ord(sfx_dorcls);
-  {$ENDIF}
-  {$IFDEF HEXEN}
+{$ENDIF}
+{$IFDEF HEXEN}
   sndid := Ord(SFX_DOOR_LIGHT_CLOSE);
-  {$ENDIF}
+{$ENDIF}
   TSoundRoutines.S_StartSound(nil, sndid);
   currentMenu := @simpledialogmenus[0];
 end;

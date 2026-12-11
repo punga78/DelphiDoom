@@ -1624,13 +1624,13 @@ begin
     deltaangle := deltaangle + ANG180;
     //  I_Error ("SlideLine: ang>ANG180");
 
-  {$IFDEF FPC}
+{$IFDEF FPC}
   lineangle := _SHRW(lineangle, ANGLETOFINESHIFT);
   deltaangle := _SHRW(deltaangle, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   lineangle := lineangle shr ANGLETOFINESHIFT;
   deltaangle := deltaangle shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
 
   movelen := TMapUtilRoutines.P_AproxDistance(TMapSlide.XMove, TMapSlide.YMove);
   newlen := FixedMul(movelen, finecosine[deltaangle]);
@@ -2230,11 +2230,11 @@ var
   x2: fixed_t;
   y2: fixed_t;
 begin
-  {$IFDEF FPC}
+{$IFDEF FPC}
   angle := _SHRW(angle, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   angle := angle shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
   TMapAim.ShootThing := t1;
 
   x2 := t1.x + FixedInt(distance) * finecosine[angle];
@@ -2272,11 +2272,11 @@ var
   x2: fixed_t;
   y2: fixed_t;
 begin
-  {$IFDEF FPC}
+{$IFDEF FPC}
   angle := _SHRW(angle, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   angle := angle shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
   TMapAim.ShootThing := t1;
   TMapAim.Damage := damage;
   x2 := t1.x + FixedInt(distance) * finecosine[angle];
@@ -2407,11 +2407,11 @@ var
 begin
   TMapUse.Thing := player.mo;
 
-  {$IFDEF FPC}
+{$IFDEF FPC}
   angle := _SHRW(player.mo.angle, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   angle := player.mo.angle shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
 
   x1 := player.mo.x;
   y1 := player.mo.y;

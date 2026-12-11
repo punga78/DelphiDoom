@@ -157,9 +157,13 @@ begin
     musid := P_GetMobjCustomParamValue(actor, S_MUSINFO_PARAM, -1);
     if musid >= 0 then
     begin
-      levelname := P_GetMapName({$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode, {$ENDIF}TGameSession.GameMap);
+      levelname := P_GetMapName(
+{$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
+{$ENDIF}TGameSession.GameMap);
       if musid = 0 then
-        musnumber := TSoundRoutines.S_DefaultMusicForMap({$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode, {$ENDIF}TGameSession.GameMap)
+        musnumber := TSoundRoutines.S_DefaultMusicForMap(
+{$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
+{$ENDIF}TGameSession.GameMap)
       else
         musnumber := P_FindMusinfoMusic(musid, levelname);
       if musnumber > 0 then

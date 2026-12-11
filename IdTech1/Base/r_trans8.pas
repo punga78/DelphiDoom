@@ -539,11 +539,11 @@ begin
   if videomode = vm32bit then
     exit;
 
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   pal := @cvideopal;
-  {$ELSE}
+{$ELSE}
   pal := @curpal;
-  {$ENDIF}
+{$ENDIF}
 
   changed := -1;
   for i := 0 to 255 do

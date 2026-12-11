@@ -52,8 +52,14 @@ const
 type
   voxelmanageritem_t = record
     name: string[64];
-    offset: {$IFDEF OPENGL}float{$ELSE}fixed_t{$ENDIF};
-    scale: {$IFDEF OPENGL}float{$ELSE}fixed_t{$ENDIF};
+    offset:
+{$IFDEF OPENGL}float
+{$ELSE}fixed_t
+{$ENDIF};
+    scale:
+{$IFDEF OPENGL}float
+{$ELSE}fixed_t
+{$ENDIF};
     angleoffset: integer;
     droppedspin: integer;
     placedspin: integer;
@@ -149,9 +155,9 @@ uses
   d_main,
   i_system,
   info,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_softgl,
-  {$ENDIF}
+{$ENDIF}
   c_cmds,
   w_wad,
   w_pak;

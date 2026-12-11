@@ -131,20 +131,20 @@ uses
   DelphiDoom.MathCore.Types,
   p_setup,
   p_slopes, // JVAL: Slopes
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   doomtype,
   r_data,
   r_visplanes,
   gl_render, // JVAL OPENGL
   gl_clipper, // JVAL OPENGL
   gl_defs, // JVAL OPENGL
-  {$ELSE}
+{$ELSE}
   p_tick,
   r_segs,
   r_3dfloors, // JVAL: 3d Floors
   r_slopes,   // JVAL: Slopes
   r_draw,
-  {$ENDIF}
+{$ENDIF}
   r_main,
   r_plane,
   r_things,
@@ -780,13 +780,13 @@ begin
   curline := line;
 
   // OPTIMIZE: quickly reject orthogonal back sides.
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   angle1 := TRendererMain.R_PointToAngle(line.v1.x, line.v1.y);
   angle2 := TRendererMain.R_PointToAngle(line.v2.x, line.v2.y);
-  {$ELSE}
+{$ELSE}
   angle1 := TRendererMain.R_PointToAngleEx(line.v1.x, line.v1.y);
   angle2 := TRendererMain.R_PointToAngleEx(line.v2.x, line.v2.y);
-  {$ENDIF}
+{$ENDIF}
 
   // Clip to view edges.
   // OPTIMIZE: make constant out of 2*clipangle (FIELDOFVIEW).
@@ -854,13 +854,13 @@ begin
 
   // The seg is in the view range,
   // but not necessarily visible.
-  {$IFDEF FPC}
+{$IFDEF FPC}
   angle1 := _SHRW(angle1 + ANG90, ANGLETOFINESHIFT);
   angle2 := _SHRW(angle2 + ANG90, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   angle1 := (angle1 + ANG90) shr ANGLETOFINESHIFT;
   angle2 := (angle2 + ANG90) shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
   x1 := viewangletox[angle1];
   x2 := viewangletox[angle2];
 
@@ -1060,13 +1060,13 @@ begin
   // Find the first clippost
   //  that touches the source post
   //  (adjacent pixels are touching).
-  {$IFDEF FPC}
+{$IFDEF FPC}
   angle1 := _SHRW(angle1 + ANG90, ANGLETOFINESHIFT);
   angle2 := _SHRW(angle2 + ANG90, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   angle1 := (angle1 + ANG90) shr ANGLETOFINESHIFT;
   angle2 := (angle2 + ANG90) shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
 
   sx1 := viewangletox[angle1];
   sx2 := viewangletox[angle2];
@@ -1223,9 +1223,9 @@ begin
                                 frontsector.floorangle, // JVAL: 20200221 - Texture angle
                                 frontsector.flooranglex,// JVAL: 20201229 - Texture angle rover
                                 frontsector.floorangley,// JVAL: 20201229 - Texture angle rover
-                                {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
                                 floorslope,
-                                {$ENDIF}
+{$ENDIF}
                                 frontsector.iSectorID)  // JVAL: Slopes
     else
       floorplane := TRendererPlane.R_FindPlane(frontsector.floorheight,
@@ -1252,9 +1252,9 @@ begin
                                 frontsector.floorangle, // JVAL: 20200221 - Texture angle
                                 frontsector.flooranglex,// JVAL: 20201229 - Texture angle rover
                                 frontsector.floorangley,// JVAL: 20201229 - Texture angle rover
-                                {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
                                 nil,
-                                {$ENDIF}
+{$ENDIF}
                                 -1)  // JVAL: Slopes
   end
   else
@@ -1293,9 +1293,9 @@ begin
                                   frontsector.ceilingangle, // JVAL: 20200221 - Texture angle
                                   frontsector.ceilinganglex,// JVAL: 20201229 - Texture angle rover
                                   frontsector.ceilingangley,// JVAL: 20201229 - Texture angle rover
-                                  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
                                   ceilingslope,
-                                  {$ENDIF}
+{$ENDIF}
                                   frontsector.iSectorID)  // JVAL: Slopes
     else
       ceilingplane := TRendererPlane.R_FindPlane(frontsector.ceilingheight,
@@ -1322,9 +1322,9 @@ begin
                                   frontsector.ceilingangle, // JVAL: 20200221 - Texture angle
                                   frontsector.ceilinganglex,// JVAL: 20201229 - Texture angle rover
                                   frontsector.ceilingangley,// JVAL: 20201229 - Texture angle rover
-                                  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
                                   nil,
-                                  {$ENDIF}
+{$ENDIF}
                                   -1);
   end
   else
@@ -1509,13 +1509,13 @@ begin
     polySeg := Ppolyobj_t(sub.poly).segs;
     while polyCount > 0 do
     begin
-      {$IFDEF OPENGL}
+{$IFDEF OPENGL}
       if not polySeg^.miniseg then
         gld_AddWall(polySeg^, true, frontsector);
-      {$ELSE}
+{$ELSE}
       if not polySeg^.miniseg then
         R_AddLine(polySeg^);
-      {$ENDIF}
+{$ENDIF}
       inc(polySeg);
       dec(polyCount);
     end;

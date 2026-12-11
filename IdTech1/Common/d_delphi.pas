@@ -1837,13 +1837,13 @@ var
   count: integer;
 {$ENDIF}
 begin
-  {$IFNDEF FPC}
+{$IFNDEF FPC}
   if mmxMachine = 0 then
   begin
-  {$ENDIF}
+{$ENDIF}
     FillChar(dest0^, count0, val);
     result := dest0;
-    {$IFNDEF FPC}
+{$IFNDEF FPC}
     exit;
   end;
 
@@ -1978,14 +1978,14 @@ var
   i: integer;
 {$ENDIF}
 begin
-  {$IFNDEF FPC}
+{$IFNDEF FPC}
   if mmxMachine = 0 then
   begin
-  {$ENDIF}
+{$ENDIF}
     for i := 0 to count0 - 1 do
       PSmallIntArray(dest0)[i] := val;
     result := dest0;
-    {$IFNDEF FPC}
+{$IFNDEF FPC}
     exit;
   end;
 
@@ -5418,12 +5418,12 @@ var
   count: integer;
 {$ENDIF}
 begin
-  {$IFNDEF FPC}
+{$IFNDEF FPC}
   if mmxMachine = 0 then
   begin
-  {$ENDIF}
+{$ENDIF}
     FillChar(dest0^, count0, 0);
-  {$IFNDEF FPC}
+{$IFNDEF FPC}
     exit;
   end;
 

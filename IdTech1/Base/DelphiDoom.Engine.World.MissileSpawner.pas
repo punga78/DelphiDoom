@@ -77,11 +77,11 @@ begin
   an := TMobjGameRules.FuzzyAim(source, dest, an);
 
   th.angle := an;
-  {$IFDEF FPC}
+{$IFDEF FPC}
   an := _SHRW(an, ANGLETOFINESHIFT);
-  {$ELSE}
+{$ELSE}
   an := an shr ANGLETOFINESHIFT;
-  {$ENDIF}
+{$ENDIF}
   th.momx := FixedMul(th.info.speed, finecosine[an]);
   th.momy := FixedMul(th.info.speed, finesine[an]);
 

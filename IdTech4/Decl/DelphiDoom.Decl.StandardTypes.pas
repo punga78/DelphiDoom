@@ -66,7 +66,10 @@ end;
 
 class procedure TDeclStandardTypes.RegisterPlaceholderMaterial(const ARegistry: IDeclRegistry);
 begin
-  ARegistry.RegisterDeclType('material', DECL_MATERIAL, function: IDecl begin Result := TDecl.Create; end);
+  ARegistry.RegisterDeclType('material', DECL_MATERIAL, function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
 end;
 
 class procedure TDeclStandardTypes.RegisterTypes(const ARegistry: IDeclRegistry; const ASkip: array of Integer;
@@ -93,29 +96,53 @@ var
 begin
   LMaterialOptions := AMaterialOptions;
   // decls used throughout the engine
-  Add('table', DECL_TABLE, function: IDecl begin Result := TDeclTable.Create; end);
+  Add('table', DECL_TABLE, function: IDecl
+    begin
+      Result := TDeclTable.Create;
+    end);
   // a reader of image programs for each material: it keeps the text of the last program it read
   Add('material', DECL_MATERIAL,
     function: IDecl
     begin
       Result := TDeclMaterial.Create(TMaterialImageProgramNamer.Create, LMaterialOptions);
     end);
-  Add('skin', DECL_SKIN, function: IDecl begin Result := TDeclSkin.Create; end);
+  Add('skin', DECL_SKIN, function: IDecl
+    begin
+      Result := TDeclSkin.Create;
+    end);
   if not Skipped(DECL_SOUND) then
     TDeclSoundRegistration.Register(ARegistry);
 
-  Add('entityDef', DECL_ENTITYDEF, function: IDecl begin Result := TDeclEntityDef.Create; end);
-  Add('mapDef', DECL_MAPDEF, function: IDecl begin Result := TDeclEntityDef.Create; end);
+  Add('entityDef', DECL_ENTITYDEF, function: IDecl
+    begin
+      Result := TDeclEntityDef.Create;
+    end);
+  Add('mapDef', DECL_MAPDEF, function: IDecl
+    begin
+      Result := TDeclEntityDef.Create;
+    end);
   if not Skipped(DECL_FX) then
     TDeclFxRegistration.Register(ARegistry);
   if not Skipped(DECL_PARTICLE) then
     TDeclParticleRegistration.Register(ARegistry);
   if not Skipped(DECL_AF) then
     TDeclArticulatedFigureRegistration.Register(ARegistry);
-  Add('pda', DECL_PDA, function: IDecl begin Result := TDeclPda.Create; end);
-  Add('email', DECL_EMAIL, function: IDecl begin Result := TDeclEmail.Create; end);
-  Add('video', DECL_VIDEO, function: IDecl begin Result := TDeclVideo.Create; end);
-  Add('audio', DECL_AUDIO, function: IDecl begin Result := TDeclAudio.Create; end);
+  Add('pda', DECL_PDA, function: IDecl
+    begin
+      Result := TDeclPda.Create;
+    end);
+  Add('email', DECL_EMAIL, function: IDecl
+    begin
+      Result := TDeclEmail.Create;
+    end);
+  Add('video', DECL_VIDEO, function: IDecl
+    begin
+      Result := TDeclVideo.Create;
+    end);
+  Add('audio', DECL_AUDIO, function: IDecl
+    begin
+      Result := TDeclAudio.Create;
+    end);
 end;
 
 class procedure TDeclStandardTypes.RegisterFolders(const ARegistry: IDeclRegistry);

@@ -91,7 +91,9 @@ function TEngineVideoPageHost.TryDrawExternalTexture(const AName: string): Boole
 begin
   // the video mode and the setting are read at the time of the call (the user changes them)
   Result := False;
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} useexternaltextures then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} useexternaltextures then
     Result := FDrawTextures.Draw(AName, screen32);
 end;
 

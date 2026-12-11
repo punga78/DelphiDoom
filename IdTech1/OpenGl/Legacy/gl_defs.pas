@@ -49,7 +49,9 @@ type
   );
 
 const
-  CR_INVUL = Ord(CR_LIMIT) + {$IFDEF HEXEN}3 *{$ENDIF} MAXPLAYERS;
+  CR_INVUL = Ord(CR_LIMIT) +
+{$IFDEF HEXEN}3 *
+{$ENDIF} MAXPLAYERS;
 
 type
   GLTexture = record

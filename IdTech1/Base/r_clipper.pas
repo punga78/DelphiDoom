@@ -103,35 +103,35 @@ DEALINGS IN THE SOFTWARE.
   {$DEFINE UInt64Support}
 {$ELSE}
   // enable LEGACYIFEND for Delphi XE4+
-  {$IF CompilerVersion >= 25.0}
+{$IF CompilerVersion >= 25.0}
     {$LEGACYIFEND ON}
-  {$IFEND}
+{$IFEND}
 
   // use generic lists for NextGen compiler
-  {$IFDEF NEXTGEN}
+{$IFDEF NEXTGEN}
     {$DEFINE USEGENERICS}
-  {$ENDIF}
+{$ENDIF}
 
-  {$IFDEF ConditionalExpressions}
-    {$IF CompilerVersion >= 15} //Delphi 7
+{$IFDEF ConditionalExpressions}
+{$IF CompilerVersion >= 15} //Delphi 7
       {$DEFINE UInt64Support} //nb: Delphi7 only marginally supports UInt64.
-    {$IFEND}
-    {$IF CompilerVersion >= 18} //Delphi 2007
+{$IFEND}
+{$IF CompilerVersion >= 18} //Delphi 2007
       //Inline has been supported since D2005.
       //However D2005 and D2006 have an Inline codegen bug (QC41166).
       //http://www.thedelphigeek.com/2007/02/nasty-inline-codegen-bug-in-bds-2006.html
       {$DEFINE INLINING}
-    {$IFEND}
-  {$ENDIF}
+{$IFEND}
+{$ENDIF}
 {$ENDIF}
 
 interface
 
 uses
   SysUtils, Types, Classes,
-  {$IFDEF USEGENERICS}
+{$IFDEF USEGENERICS}
     Generics.Collections, Generics.Defaults,
-  {$ENDIF}
+{$ENDIF}
   Math;
 
 const
@@ -313,19 +313,19 @@ type
     OffPt    : TIntPoint; //offset point (provides slope of common edges)
   end;
 
-  {$IFDEF USEGENERICS}
+{$IFDEF USEGENERICS}
   TEgdeList = TList<PEdgeArray>;
   TLocMinList = TList<PLocalMinimum>;
   TPolyOutList = TList<POutRec>;
   TJoinList = TList<PJoin>;
   TIntersecList = TList<PIntersectNode>;
-  {$ELSE}
+{$ELSE}
   TEgdeList = TList;
   TLocMinList = TList;
   TPolyOutList = TList;
   TJoinList = TList;
   TIntersecList = TList;
-  {$ENDIF}
+{$ENDIF}
 
   TClipperBase = class
   private
@@ -872,7 +872,9 @@ end;
 // UInt64LT
 //
 //==============================================================================
-function UInt64LT(const i, j: Int64): Boolean; {$IFDEF INLINING} inline; {$ENDIF}
+function UInt64LT(const i, j: Int64): Boolean;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
 {$IFDEF UInt64Support}
   Result := UInt64(i) < UInt64(j);
@@ -886,7 +888,9 @@ end;
 // UInt64GT
 //
 //==============================================================================
-function UInt64GT(const i, j: Int64): Boolean; {$IFDEF INLINING} inline; {$ENDIF}
+function UInt64GT(const i, j: Int64): Boolean;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
 {$IFDEF UInt64Support}
   Result := UInt64(i) > UInt64(j);
@@ -1214,7 +1218,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointsEqual(const P1, P2: TIntPoint): Boolean; {$IFDEF INLINING} inline; {$ENDIF}
+function PointsEqual(const P1, P2: TIntPoint): Boolean;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result := (P1.X = P2.X) and (P1.Y = P2.Y);
 end;
@@ -1703,7 +1709,9 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SetDx(E: PEdge); {$IFDEF INLINING} inline; {$ENDIF}
+procedure SetDx(E: PEdge);
+{$IFDEF INLINING} inline;
+{$ENDIF}
 var
   dy: cInt;
 begin
@@ -1725,7 +1733,9 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function IsHorizontal(E: PEdge): Boolean; {$IFDEF INLINING} inline; {$ENDIF}
+function IsHorizontal(E: PEdge): Boolean;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result := E.Dx = Horizontal;
 end;
@@ -1736,7 +1746,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure Swap(var val1, val2: cInt); {$IFDEF INLINING} inline; {$ENDIF}
+procedure Swap(var val1, val2: cInt);
+{$IFDEF INLINING} inline;
+{$ENDIF}
 var
   tmp: cInt;
 begin
@@ -1751,7 +1763,9 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SwapSides(Edge1, Edge2: PEdge); {$IFDEF INLINING} inline; {$ENDIF}
+procedure SwapSides(Edge1, Edge2: PEdge);
+{$IFDEF INLINING} inline;
+{$ENDIF}
 var
   Side: TEdgeSide;
 begin
@@ -1767,7 +1781,8 @@ end;
 //
 //==============================================================================
 procedure SwapPolyIndexes(Edge1, Edge2: PEdge);
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 var
   OutIdx: Integer;
 begin
@@ -1783,7 +1798,8 @@ end;
 //
 //==============================================================================
 function NextIsHorz(Edge: PEdge): Boolean;
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result := assigned(Edge.NextInLML) and (Edge.NextInLML.Dx = Horizontal);
 end;
@@ -1795,7 +1811,8 @@ end;
 //
 //==============================================================================
 function NextIsHorzAt(Edge: PEdge; Y: cInt): Boolean;
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result :=
     (Edge.Top.Y = Y) and
@@ -1810,7 +1827,8 @@ end;
 //
 //==============================================================================
 function TopX(Edge: PEdge; const currentY: cInt): cInt;
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   if currentY = Edge.Top.Y then
     Result := Edge.Top.X
@@ -2086,7 +2104,9 @@ end;
 //
 //==============================================================================
 procedure InitEdge(E, Next, Prev: PEdge;
-  const Pt: TIntPoint); {$IFDEF INLINING} inline; {$ENDIF}
+  const Pt: TIntPoint);
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   E.Curr := Pt;
   E.Next := Next;
@@ -2101,7 +2121,8 @@ end;
 //
 //==============================================================================
 procedure InitEdge2(E: PEdge; PolyType: TPolyType);
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   if E.Curr.Y >= E.Next.Curr.Y then
   begin
@@ -2123,7 +2144,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function RemoveEdge(E: PEdge): PEdge; {$IFDEF INLINING} inline; {$ENDIF}
+function RemoveEdge(E: PEdge): PEdge;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   //removes E from double_linked_list (but without disposing from memory)
   E.Prev.Next := E.Next;
@@ -2138,7 +2161,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function FindNextLocMin(E: PEdge): PEdge; {$IFDEF INLINING} inline; {$ENDIF}
+function FindNextLocMin(E: PEdge): PEdge;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 var
   E2: PEdge;
 begin
@@ -3802,7 +3827,8 @@ end;
 //
 //==============================================================================
 function E2InsertsBeforeE1(E1, E2: PEdge): Boolean;
-  {$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   if E2.Curr.X = E1.Curr.X then
   begin
@@ -4520,7 +4546,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IsMinima(E: PEdge): Boolean; {$IFDEF INLINING} inline; {$ENDIF}
+function IsMinima(E: PEdge): Boolean;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result := Assigned(E) and (E.Prev.NextInLML <> E) and (E.Next.NextInLML <> E);
 end;
@@ -4532,7 +4560,8 @@ end;
 //
 //==============================================================================
 function IsMaxima(E: PEdge; const Y: cInt): Boolean;
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result := Assigned(E) and (E.Top.Y = Y) and not Assigned(E.NextInLML);
 end;
@@ -4544,7 +4573,8 @@ end;
 //
 //==============================================================================
 function IsIntermediate(E: PEdge; const Y: cInt): Boolean;
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result := (E.Top.Y = Y) and Assigned(E.NextInLML);
 end;
@@ -4646,7 +4676,8 @@ end;
 //
 //==============================================================================
 function GetNextInAEL(E: PEdge; Direction: TDirection): PEdge;
-  {$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   if Direction = dLeftToRight then
     Result := E.NextInAEL
@@ -4661,7 +4692,9 @@ end;
 //
 //==============================================================================
 procedure GetHorzDirection(HorzEdge: PEdge; out Dir: TDirection;
-  out Left, Right: cInt); {$IFDEF INLINING} inline; {$ENDIF}
+  out Left, Right: cInt);
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   if HorzEdge.Bot.X < HorzEdge.Top.X then
   begin
@@ -5416,7 +5449,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function EdgesAdjacent(Inode: PIntersectNode): Boolean; {$IFDEF INLINING} inline; {$ENDIF}
+function EdgesAdjacent(Inode: PIntersectNode): Boolean;
+{$IFDEF INLINING} inline;
+{$ENDIF}
 begin
   Result := (Inode.Edge1.NextInSEL = Inode.Edge2) or
     (Inode.Edge1.PrevInSEL = Inode.Edge2);
@@ -5461,7 +5496,7 @@ begin
     Exit;
 
   CopyAELToSEL;
-  {$IFDEF USEGENERICS}
+{$IFDEF USEGENERICS}
   FIntersectList.Sort(TComparer<PIntersectNode>.Construct(
     function (const Node1, Node2: PIntersectNode): integer
     var
@@ -5476,9 +5511,9 @@ begin
         Result := 0;
     end
     ));
-  {$ELSE}
+{$ELSE}
   FIntersectList.Sort(IntersectListSort);
-  {$ENDIF}
+{$ENDIF}
   for I := 0 to Cnt - 1 do
   begin
     if not EdgesAdjacent(FIntersectList[I]) then
@@ -6767,7 +6802,8 @@ end;
 //
 //==============================================================================
 function DistanceSqrd(const Pt1, Pt2: TIntPoint): Double;
-{$IFDEF INLINING} inline; {$ENDIF}
+{$IFDEF INLINING} inline;
+{$ENDIF}
 var
   dx, dy: Double;
 begin

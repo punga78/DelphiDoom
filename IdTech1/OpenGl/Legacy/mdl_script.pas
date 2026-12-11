@@ -134,7 +134,9 @@ var
   i: integer;
   Compiler: TPSPascalCompiler;
   Exec: TPSExec;
-  {$IFDEF UNICODE}Data: AnsiString;{$ELSE}Data: string;{$ENDIF}
+{$IFDEF UNICODE}Data: AnsiString;
+{$ELSE}Data: string;
+{$ENDIF}
 begin
   MDL_InitProcList;
 

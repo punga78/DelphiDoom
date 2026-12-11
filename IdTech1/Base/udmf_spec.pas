@@ -41,16 +41,16 @@ uses
   DelphiDoom.Specials.Intf;
 
 const
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   LIGHTNING_SPECIAL = 20;
   LIGHTNING_SPECIAL2 = 19;
   LIGHTNING_SPECIAL_MASK = 31;
-  {$ENDIF}
-  {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
   LIGHTNING_SPECIAL = 56;
   LIGHTNING_SPECIAL2 = 55;
   LIGHTNING_SPECIAL_MASK = 255;
-  {$ENDIF}
+{$ENDIF}
 
 var
   LevelHasLightning: boolean;
@@ -564,31 +564,31 @@ begin
 
   if lock <> 0 then
   begin
-    {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
     if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) or not Pplayer_t(mo.player).cards[lock - 1] then
-    {$ENDIF}
-    {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
     if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(mo.player).keys[lock - 1] then
-    {$ENDIF}
+{$ENDIF}
     begin
-      {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
       if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) then
         LockedBuffer := 'YOU NEED A KEY'
       else
-      {$ENDIF}
-      {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
       if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) then
         LockedBuffer := 'YOU NEED A KEY'
       else
-      {$ENDIF}
+{$ENDIF}
       sprintf(LockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[lock - 1]]);
       Pplayer_t(mo.player)._message := LockedBuffer;
-      {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
       TSoundRoutines.S_StartSound(mo, Ord(sfx_oof));
-      {$ENDIF}
-      {$IFDEF HERETIC}
+{$ENDIF}
+{$IFDEF HERETIC}
       TSoundRoutines.S_StartSound(mo, Ord(sfx_plroof));
-      {$ENDIF}
+{$ENDIF}
       result := false;
       exit;
     end;
@@ -1493,7 +1493,9 @@ begin
     if not ((mo <> nil) and (mo.player <> nil) and (Pplayer_t(mo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
     begin
       result := true;
-      G_ExitLevel{$IFDEF STRIFE}(args[0]){$ENDIF};
+      G_ExitLevel
+{$IFDEF STRIFE}(args[0])
+{$ENDIF};
     end;
   end;
 end;

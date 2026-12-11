@@ -252,9 +252,9 @@ procedure gld_SetCurrTexFiltering(const flt: gl_filter_t);
 implementation
 
 uses
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   g_demo,
-  {$ENDIF}
+{$ENDIF}
   doomdef,
   d_think,
   g_game,

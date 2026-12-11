@@ -189,11 +189,11 @@ begin
   if fade < 0 then
     fade := 0;
 
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   for i := 0 to SCREENWIDTH - 1 do
     for j := 0 to SCREENHEIGHT - 1 do
       w_screen32[j * WIPESCREENWIDTH  + i] := TRendererHires.R_ColorAverage(fade_scr_end[j * SCREENWIDTH + i], fade_scr_start[j * SCREENWIDTH + i], fade) or $FF000000;
-  {$ELSE}
+{$ELSE}
   if usemultithread then
   begin
     r1.start := 0;
@@ -214,7 +214,7 @@ begin
   else
     for i := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
       screen32[i] := TRendererHires.R_ColorAverage(fade_scr_end[i], fade_scr_start[i], fade);
-  {$ENDIF}
+{$ENDIF}
   if fade > 0 then
     result := 0;
 end;

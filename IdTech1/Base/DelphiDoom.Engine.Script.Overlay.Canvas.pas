@@ -419,8 +419,14 @@ end;
 function TEngineOverlayCanvas.FontPatch(const AChar: Char): Pointer;
 begin
   if (AChar >= HU_FONTSTART) and
-     (AChar <= {$IFDEF DOOM_OR_STRIFE}HU_FONTEND{$ELSE}HU_CFONTEND{$ENDIF}) then
-    Result := {$IFDEF DOOM_OR_STRIFE}hu_font{$ELSE}hu_font3{$ENDIF}[Ord(AChar) - Ord(HU_FONTSTART)]
+     (AChar <=
+{$IFDEF DOOM_OR_STRIFE}HU_FONTEND
+{$ELSE}HU_CFONTEND
+{$ENDIF}) then
+    Result :=
+{$IFDEF DOOM_OR_STRIFE}hu_font
+{$ELSE}hu_font3
+{$ENDIF}[Ord(AChar) - Ord(HU_FONTSTART)]
   else
     Result := nil;
 end;

@@ -79,10 +79,10 @@ type
     anglex, angley: float;
     hasangle: boolean;
     gltexture: PGLTexture;
-    {$IFNDEF HERETIC}
+{$IFNDEF HERETIC}
     uoffs, voffs: float; // the texture coordinates
     hasoffset: boolean;
-    {$ENDIF}
+{$ENDIF}
     ripple: boolean;
     whitefog: boolean; // JVAL: Mars fog sectors
     ceiling: boolean;

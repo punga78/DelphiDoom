@@ -518,9 +518,9 @@ var
   videopal: array[0..255] of LongWord absolute DelphiDoom.Video.PatchZoomer.VideoZoomPalette;
   cvideopal: array[0..255] of LongWord;
 {$IFNDEF OPENGL}
-  {$IFDEF HEXEN}
+{$IFDEF HEXEN}
   skvideopal: array[0..255] of LongWord;
-  {$ENDIF}
+{$ENDIF}
 {$ENDIF}
 
 //==============================================================================
@@ -576,17 +576,17 @@ uses
   r_data,
   r_draw,
   r_main,
-  {$IFNDEF OPENGL}
+{$IFNDEF OPENGL}
   r_mmx,
   r_trans8,
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   r_colormaps,
-  {$ENDIF}
-  {$ENDIF}
-  {$IFDEF DOOM_OR_STRIFE}
+{$ENDIF}
+{$ENDIF}
+{$IFDEF DOOM_OR_STRIFE}
   st_lib,
   st_stuff,
-  {$ENDIF}
+{$ENDIF}
   r_flatinfo,
   r_aspect,
   DelphiDoom.Texture.PatchInspector,
@@ -926,7 +926,9 @@ procedure V_CopyCustomScreen(
   height: integer;
   destscrn: integer);
 begin
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
     V_CopyCustomScreen32(src, width, height)
   else
     V_CopyCustomScreen8(src, width, height, destscrn)
@@ -1337,14 +1339,18 @@ begin
     cr.desty := desty;
     cr.destscrn := destscrn;
     cr.preserve := preserve;
-    if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+    if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
       MT_Iterate(@V_CopyRect32_thr, @cr)
     else
       MT_Iterate(@V_CopyRect8_thr, @cr);
   end
   else
   begin
-    if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+    if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
       V_CopyRect32(
         srcx,
         srcy,
@@ -1415,7 +1421,9 @@ begin
   bfactor := 255 - (addfactor shr 16);
 {$ENDIF}
 
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
   begin
     swidth := V_GetScreenWidth(srcscrn);
     dwidth := V_GetScreenWidth(SCN_FG);
@@ -1456,10 +1464,10 @@ begin
         for col := 0 to destw - 1 do
         begin
           dest^ := TRendererHires.R_ColorAverage(videopal[src[LongWord(fracx) shr FRACBITS]], dest^, addfactor);
-          {$IFDEF OPENGL}
+{$IFDEF OPENGL}
           pb := PByte(NativeInt(dest) + 3);
           pb^ := bfactor;
-          {$ENDIF}
+{$ENDIF}
           inc(dest);
           fracx := fracx + fracxstep;
         end;
@@ -1820,7 +1828,9 @@ var
 begin
   if usemultithread then
   begin
-    if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+    if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
     begin
       r32.srcx := srcx;
       r32.srcy := srcy;
@@ -1848,7 +1858,9 @@ begin
   end
   else
   begin
-    if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+    if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
       V_CopyRectTransparent32(srcx, srcy, srcscrn, width, height, destx, desty, preserve)
     else
       V_CopyRectTransparent8(srcx, srcy, srcscrn, width, height, destx, desty, destscrn, preserve);
@@ -2113,7 +2125,9 @@ var
 begin
   if usemultithread then
   begin
-    if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+    if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
     begin
       r32.srcx := srcx;
       r32.srcy := srcy;
@@ -2143,7 +2157,9 @@ begin
   end
   else
   begin
-    if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+    if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
       V_CopyRectTransparentEx32(srcx, srcy, srcscrn, width, height, destx, desty, destw, desth)
     else
       V_CopyRectTransparentEx8(srcx, srcy, srcscrn, width, height, destx, desty, destscrn, destw, desth);
@@ -2188,7 +2204,9 @@ begin
     cnt := V_GetScreenWidth(scn) * V_GetScreenHeight(scn)
   else
     cnt := count;
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (scn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (scn = SCN_FG) then
   begin
     cnt := cnt * 4;
     src := PByte(@screen32[0]);
@@ -2200,7 +2218,9 @@ begin
     inc(src, ofs);
   end;
 
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (scn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (scn = SCN_FG) then
   begin
     if R_BatchColorShade_AMD(src, cnt) then
       exit;
@@ -2209,7 +2229,10 @@ begin
   end
   else
   begin
-    cmap := @{$IFDEF DOOM_OR_STRIFE}def_colormaps{$ELSE}colormaps{$ENDIF}[(NUMCOLORMAPS div 2) * 256];
+    cmap := @
+{$IFDEF DOOM_OR_STRIFE}def_colormaps
+{$ELSE}colormaps
+{$ENDIF}[(NUMCOLORMAPS div 2) * 256];
     TVideoScreenOps.ShadeIndexed(System.PByte(src), System.PByte(cmap), cnt);
   end;
 end;
@@ -2270,7 +2293,9 @@ procedure V_CopyScreenTransparent(
   srcscrn: integer;
   destscrn: integer; srcoffs: integer = 0; destoffs: integer = 0; size: integer = -1);
 begin
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (destscrn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (destscrn = SCN_FG) then
     V_CopyScreenTransparent32(srcscrn, srcoffs, destoffs, size)
   else
     V_CopyScreenTransparent8(srcscrn, destscrn, srcoffs, destoffs, size);
@@ -2291,13 +2316,13 @@ begin
   len := TWadRoutines.W_LumpLength(lump);
   if len <> 320 * 200 then
   begin
-    {$IFDEF HEXEN}
+{$IFDEF HEXEN}
     I_DevError('V_CopyRawDataToScreen(): Lump "%s" has invalid size: %d (does not have 320x200 size).'#13#10, [lumpname, len]);
-    {$ELSE}
+{$ELSE}
     V_DrawPatchFullScreenTMP320x200(lumpname);
     V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, scrn, true);
     exit;
-    {$ENDIF}
+{$ENDIF}
   end;
 
   lmpdata := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
@@ -2445,7 +2470,9 @@ begin
 
       TVideoPatchPainter32.DrawColumnsStretched32(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), pw,
         FRACUNIT * patch.width div pw, FRACUNIT * patch.height div ph, @screen32[y * swidth + x], swidth,
-        {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG){$ELSE}SCREENHEIGHT{$ENDIF}, PVideoLongWordRow(@videopal[0]),
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG)
+{$ELSE}SCREENHEIGHT
+{$ENDIF}, PVideoLongWordRow(@videopal[0]),
         PVideoByteRow(v_translation));
     end;
   end;
@@ -2458,7 +2485,9 @@ end;
 //==============================================================================
 procedure V_DrawPatch(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
 begin
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (scrn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (scrn = SCN_FG) then
     V_DrawPatch32(x, y, patch, preserve)
   else
     V_DrawPatch8(x, y, scrn, patch, preserve);
@@ -2669,17 +2698,17 @@ end;
 //==============================================================================
 procedure V_DrawPatchTransparent(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
 begin
-  {$IFDEF OPENGL}
+{$IFDEF OPENGL}
   if scrn = SCN_FG then
     V_DrawPatchTransparent32(x, y, patch, preserve)
   else // JVAL unsupported :(
     V_DrawPatch(x, y, scrn, patch, preserve);
-  {$ELSE}
+{$ELSE}
   if (videomode = vm32bit) and (scrn = SCN_FG) then
     V_DrawPatchTransparent32(x, y, patch, preserve)
   else
     V_DrawPatchTransparent8(x, y, scrn, patch, preserve);
-  {$ENDIF}
+{$ENDIF}
 end;
 
 {$IFNDEF OPENGL}
@@ -2855,7 +2884,9 @@ end;
 //==============================================================================
 procedure V_DrawPatchZoomed(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean; fraczoom: fixed_t);
 begin
-  if {$IFNDEF OPENGL}(videomode = vm32bit) and{$ENDIF} (scrn = SCN_FG) then
+  if
+{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$ENDIF} (scrn = SCN_FG) then
     V_DrawPatchZoomed32(x, y, patch, preserve, fraczoom)
   else
     V_DrawPatchZoomed8(x, y, scrn, patch, preserve, fraczoom);
@@ -3037,7 +3068,10 @@ begin
   if page_drawer = nil then
     I_Error('V_PageDrawer(): the pages are not configured (ComposeEngine was not called)');
   // Strife stretches every page, Doom skips the patches that are already 426x200
-  page_drawer.Draw(pagename, {$IFDEF DOOM}false{$ELSE}true{$ENDIF});
+  page_drawer.Draw(pagename,
+{$IFDEF DOOM}false
+{$ELSE}true
+{$ENDIF});
 end;
 {$ELSE}
 
@@ -3096,8 +3130,12 @@ begin
   if preservetables = nil then
     preservetables := TVideoPreserveTables.Create;
   preservetables.Calculate(
-    {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG){$ELSE}SCREENWIDTH{$ENDIF},
-    {$IFDEF OPENGL}V_GetScreenHeight(SCN_FG){$ELSE}SCREENHEIGHT{$ENDIF});
+{$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
+{$ELSE}SCREENWIDTH
+{$ENDIF},
+{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG)
+{$ELSE}SCREENHEIGHT
+{$ENDIF});
   widthintmultiplier := preservetables.WidthMultiplier;
   heightintmultiplier := preservetables.HeightMultiplier;
 end;
@@ -3213,27 +3251,31 @@ begin
   GLDRAWTEXWIDTH := glsize.TextureWidth;
   GLDRAWTEXHEIGHT := glsize.TextureHeight;
 {$ENDIF}
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   for i := SCN_FG to SCN_ST do
-  {$ELSE}
+{$ELSE}
   for i := SCN_FG to SCN_TMP do
-  {$ENDIF}
+{$ENDIF}
   begin
     screendimentions[i].width := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[i].width,
-      {$IFDEF OPENGL}GLDRAWWIDTH{$ELSE}SCREENWIDTH{$ENDIF});
+{$IFDEF OPENGL}GLDRAWWIDTH
+{$ELSE}SCREENWIDTH
+{$ENDIF});
     screendimentions[i].height := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[i].height,
-      {$IFDEF OPENGL}GLDRAWHEIGHT{$ELSE}SCREENHEIGHT{$ENDIF});
+{$IFDEF OPENGL}GLDRAWHEIGHT
+{$ELSE}SCREENHEIGHT
+{$ENDIF});
   end;
   // stick these in low dos memory on PCs
   vsize := V_ScreensSize;
   base := malloc(vsize);
 
   st := 0;
-  {$IFDEF DOOM_OR_STRIFE}
+{$IFDEF DOOM_OR_STRIFE}
   for i := SCN_FG to SCN_ST do
-  {$ELSE}
+{$ELSE}
   for i := SCN_FG to SCN_TMP do
-  {$ENDIF}
+{$ENDIF}
   begin
     screens[i] := @base[st];
     st := st + screendimentions[i].width * screendimentions[i].height;
@@ -3280,7 +3322,10 @@ begin
   if scrn = -1 then
   begin
     il := SCN_FG;
-    ih := {$IFDEF DOOM_OR_STRIFE}SCN_ST{$ELSE}SCN_TMP{$ENDIF};
+    ih :=
+{$IFDEF DOOM_OR_STRIFE}SCN_ST
+{$ELSE}SCN_TMP
+{$ENDIF};
   end
   else
   begin
