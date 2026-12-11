@@ -447,7 +447,8 @@ var
   LRig: TModelRig;
 begin
   for LRig in [FPlayed, FRestored] do
-    LRig.Move(FScout, [TWarModelMath.Vec(40 * 16, 10 * 16), TWarModelMath.Vec(48 * 16, 10 * 16)]);
+    // one tile from the farm: a peasant sees little, from two tiles away the farm stays in the fog
+    LRig.Move(FScout, [TWarModelMath.Vec(40 * 16, 10 * 16), TWarModelMath.Vec(49 * 16, 10 * 16)]);
 end;
 
 procedure TTestWarModelSnapshot.DisturbTheRestoredFog;
