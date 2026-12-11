@@ -160,6 +160,8 @@ begin
   LFiles := TIdLibMemoryFileSystem.Create;
   LFilesRef := LFiles;
   LFiles.SetFile(SScriptName, SScript);
+  // the compiler reads the default definitions first, as the original: the script declares its own events
+  LFiles.SetFile('script/doom_defs.script', '// nothing'#10);
   FRig.Game.SetRandomSeed(0);
   FHost.SetTime(0);
   LMachine := TDoomScriptFactory.CreateMachine(FHostRef, nil, LLogRef, LFilesRef);
