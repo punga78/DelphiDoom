@@ -18,6 +18,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.EntityEvents;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -44,7 +46,10 @@ type
     IsMoving, SetCallback,
     // idEntity (binding) and idMover (rotation)
     Bind, BindPosition, Unbind, RemoveBinds, SpawnBind, StopRotating, RotateDownTo, RotateUpTo, RotateTo, Rotate,
-    RotateOnce, IsRotating: TDoomScriptEventDef;
+    RotateOnce, IsRotating,
+    // idEntity (colour and shader parameters)
+    GetShaderParm, SetShaderParm, SetShaderParms, SetColor, GetColor: TDoomScriptEventDef;
+    /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
 
@@ -102,6 +107,11 @@ begin
   Rotate := AEvents.Define('rotate', 'v');
   RotateOnce := AEvents.Define('rotateOnce', 'v');
   IsRotating := AEvents.Define('isRotating', '', 'd');
+  GetShaderParm := AEvents.Define('getShaderParm', 'd', 'f');
+  SetShaderParm := AEvents.Define('setShaderParm', 'df');
+  SetShaderParms := AEvents.Define('setShaderParms', 'ffff');
+  SetColor := AEvents.Define('setColor', 'fff');
+  GetColor := AEvents.Define('getColor', '', 'v');
 end;
 
 end.

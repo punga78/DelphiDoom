@@ -182,11 +182,28 @@ Licenza: `StaticEntity` deriva da `Misc.cpp` ed `Entity.cpp` (GPL v3 o successiv
 - La classe **non e' in `TD3WorldClasses`** (come `idPlayerStart`, per non cambiare la numerazione dei tipi dei golden): la dichiarano `TD3GameComposition` e il rig delle mappe con `TD3StaticEntity.Declare`, prima di `TD3ClassSystem.Init`.
 - Un `model` con `.prt` **estrae un numero casuale** (`RandomInt( 32767 )`): fa parte della sequenza del gioco.
 - Come per `UpdateVisuals`, il `BecomeActive( TH_UPDATEVISUALS )` di `Event_Activate` non e' portato: senza `Present` l'entita' non lascerebbe mai la lista attiva.
-- Il colore e gli altri parametri di shader stanno nella classe (nessun renderer li legge ancora); gli eventi di `idEntity` sul colore (`setColor`, `setShaderParm`...) restano senza gestore.
+- Il colore e gli altri parametri di shader sono di `idEntity` (ondata 22); nessun renderer li legge ancora.
 - **Non portati**: `Save`/`Restore`, snapshot, `ShowEditingDialog`, la gui di `Think`, `idFuncEmitter` e le altre sottoclassi di `idStaticEntity`.
-- Che nei `.def` veri `func_static` abbia `spawnclass idStaticEntity` non e' verificabile senza dati. `Fade` non ha ancora chiamanti (`idTarget_*`).
+- Che nei `.def` veri `func_static` abbia `spawnclass idStaticEntity` non e' verificabile senza dati. `Fade` non ha ancora chiamanti (nel C++ lo chiama `idTrigger_Fade`).
 - Un `func_static` con modello a mesh (`.lwo`/`.ase`) resta senza clip model (limite dell'ondata 20): su di lui `solid` non ha effetto, solo quelli fatti di brush diventano solidi.
 - **Test**: `Tests.D3Game.StaticEntity` (11, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
+
+### Ondata 22: colore e parametri di shader di `idEntity`, le classi `idTarget_*`
+
+| C++ | Pascal |
+|---|---|
+| `renderEntity.shaderParms` (letti da `ParseSpawnArgsToRenderEntity`), `idEntity::SetShaderParm`, `SetColor`, `GetColor` | `TD3Entity` (`SetShaderParm`, `GetShaderParm`, `SetColor`, `GetColor`); costanti `D3_SHADERPARM_*` in `Types` |
+| `getShaderParm`, `setShaderParm`, `setShaderParms`, `setColor`, `getColor` | `TD3Entity.DeclareEvents`; `ID3ScriptThreads.ReturnVector` (nuovo) |
+| `idTarget` e `_Remove`, `_Show`, `_Damage`, `_SetShaderParm`, `_SetShaderTime`, `_FadeEntity` | `TD3Target*` (`Target`, `Target.*`), dichiarate da `TD3TargetClasses.Declare` (`Target.Classes`) |
+
+Licenza: le unit `Target*` derivano da `Target.cpp` (GPL v3 o successiva con gli Additional Terms) (anche `Target.Classes` porta la stessa intestazione); i test sono GPL v2 o successiva.
+
+- Come per `idStaticEntity`, i target **non sono in `TD3WorldClasses`**: li dichiarano `TD3GameComposition` e il rig delle mappe, prima di `TD3ClassSystem.Init`.
+- Un indice fuori intervallo e' un avviso in `setShaderParm` e un errore in `getShaderParm` (come nel C++).
+- `idTarget_SetShaderParm` con `toggle` scrive il valore invertito nei propri `spawnArgs`; il colore cambia solo se c'e' la chiave `_color`.
+- **Non portati**: `UpdateVisuals` (nessun renderer), il parametro di luce di `idTarget_SetShaderTime` (`idLight`), il `SHADERPARM_MODE` che porte e mover scrivono su se stessi e sui `buddy`; `idTarget_EndLevel` e `_SessionCommand` (`sessionCommand` della sessione), `_WaitForButton` (`usercmd`), `_Give` e `_GiveEmail` (item, PDA), `_SetModel` (renderer), `_SetInfluence`, `_LightFadeIn/Out` (`idLight`), `_SetGlobalShaderTime`.
+- Che nei `.def` veri `target_*` abbia quelle `spawnclass` non e' verificabile senza dati.
+- **Test** (progetto `Tests.D3Host`): `D3Game.ShaderParms` (6), `D3Game.Targets` (9), compilati e non eseguiti; nessuna parita' col C++.
 
 ## Decisioni
 
@@ -215,4 +232,4 @@ Test: `Tests\DelphiDoom.Tests.D3Game` (13: 7 di parita' e 6 sulle regole del por
 
 ## Cosa resta (vedi il censimento)
 
-Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.
+Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, i restanti `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.

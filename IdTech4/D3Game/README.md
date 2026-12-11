@@ -47,4 +47,6 @@ Dettagli, decisioni, difetti del C++ conservati e parita' (7 scenari su 1410 rig
 
 **Ondata 21**: `TD3StaticEntity` (`idStaticEntity`, i `func_static`): solido con la chiave `solid`, nascosto con `hide` o `inline`, `activate` che mostra e nasconde, sfumatura del colore (`Fade`). Si dichiara con `TD3StaticEntity.Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
 
+**Ondata 22**: colore e parametri di shader sono di ogni entita' (`SetColor`, `SetShaderParm` e gli eventi `setColor`, `getColor`, `setShaderParm`, `getShaderParm`, `setShaderParms` degli script); i bersagli `idTarget` (`_Remove`, `_Show`, `_Damage`, `_SetShaderParm`, `_SetShaderTime`, `_FadeEntity`) si dichiarano con `TD3TargetClasses.Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
+
 Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le luci, gli oggetti, le animazioni, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).

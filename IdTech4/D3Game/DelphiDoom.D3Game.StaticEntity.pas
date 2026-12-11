@@ -3,10 +3,8 @@
 {  DelphiDoom: Doom 3 game library - idStaticEntity (func_static)              }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Misc.h, Misc.cpp (idStaticEntity: Spawn, }
-{  Think, Fade, Hide, Show, Event_Activate), the colour of game\Entity.cpp and }
-{  the shader parameters of idGameEdit::ParseSpawnArgsToRenderEntity. Save,    }
-{  Restore, the snapshots, ShowEditingDialog and the gui of Think are not      }
-{  ported.                                                                     }
+{  Think, Fade, Hide, Show, Event_Activate). Save, Restore, the snapshots,     }
+{  ShowEditingDialog and the gui of Think are not ported.                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,27 +26,11 @@ uses
   DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Local;
 
-const
-  /// <summary>The number of the shader parameters of a render entity (MAX_ENTITY_SHADER_PARMS)</summary>
-  D3_MAX_SHADER_PARMS = 12;
-  /// <summary>SHADERPARM_RED, GREEN, BLUE and ALPHA are the first four</summary>
-  D3_SHADERPARM_RED = 0;
-  D3_SHADERPARM_GREEN = 1;
-  D3_SHADERPARM_BLUE = 2;
-  D3_SHADERPARM_ALPHA = 3;
-  /// <summary>SHADERPARM_TIMEOFFSET</summary>
-  D3_SHADERPARM_TIMEOFFSET = 4;
-  /// <summary>The parameter that <c>activate</c> sets to 1 or 0 (SHADERPARM_DIVERSITY's number)</summary>
-  D3_SHADERPARM_ACTIVE = 5;
-  /// <summary>SHADERPARM_MODE</summary>
-  D3_SHADERPARM_MODE = 7;
-
 type
   /// <summary>
   ///   idStaticEntity: the entity of a <c>func_static</c>. It is solid if the <c>solid</c> key says so and it is not
   ///   hidden; one that is <c>inline</c> (its geometry was merged in the map) only hides. <c>activate</c> shows or
-  ///   hides it if it has a <c>hide</c> key. The shader parameters of its render entity are kept here: nothing is
-  ///   drawn, but a script or a target reads and changes them.
+  ///   hides it if it has a <c>hide</c> key.
   /// </summary>
   TD3StaticEntity = class(TD3Entity)
   strict private
@@ -59,8 +41,6 @@ type
     FFadeStart: Integer;
     FFadeEnd: Integer;
     FRunGui: Boolean;
-    FShaderParms: array[0..D3_MAX_SHADER_PARMS - 1] of Single;
-    procedure ReadShaderParms;
     procedure SpawnStatic;
     function IsInline: Boolean;
     function GameTime: Integer;
@@ -87,12 +67,6 @@ type
     procedure Hide; override;
     /// <summary>idStaticEntity::Show: solid again if the <c>solid</c> key says so</summary>
     procedure Show; override;
-    /// <summary>idEntity::GetColor: the first four shader parameters</summary>
-    function GetColor: TIdVec4;
-    /// <summary>idEntity::SetColor</summary>
-    procedure SetColor(const AColor: TIdVec4);
-    /// <summary>renderEntity.shaderParms[ index ]</summary>
-    function GetShaderParm(const AIndex: Integer): Single;
     /// <summary>The time of the spawn or of the last <c>activate</c></summary>
     property SpawnTime: Integer read FSpawnTime;
     /// <summary>Each <c>activate</c> turns it on or off</summary>
@@ -104,7 +78,7 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types,
+  DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef, DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types;
 
 const
@@ -112,9 +86,6 @@ const
   D3_PARTICLE_EXTENSION: AnsiString = '.prt';
   // RandomInt( 32767 ) of the time offset of the particles
   D3_PARTICLE_OFFSETS = 32767;
-  // idMath::M_SEC2MS and M_MS2SEC
-  D3_SEC2MS: Single = 1000.0;
-  D3_MS2SEC: Single = 0.001;
 
 constructor TD3StaticEntity.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
 begin
@@ -150,27 +121,6 @@ begin
   TD3StaticEntity(AInstance).SpawnStatic;
 end;
 
-procedure TD3StaticEntity.ReadShaderParms;
-var
-  LColor: TIdVec3;
-  LIndex: Integer;
-  LDefault: AnsiString;
-begin
-  SpawnArgs.GetVector('_color', '1 1 1', LColor);
-  FShaderParms[D3_SHADERPARM_RED] := LColor.X;
-  FShaderParms[D3_SHADERPARM_GREEN] := LColor.Y;
-  FShaderParms[D3_SHADERPARM_BLUE] := LColor.Z;
-  for LIndex := D3_SHADERPARM_ALPHA to D3_MAX_SHADER_PARMS - 1 do
-  begin
-    // only the alpha is 1 by default
-    if LIndex = D3_SHADERPARM_ALPHA then
-      LDefault := '1'
-    else
-      LDefault := '0';
-    FShaderParms[LIndex] := SpawnArgs.GetFloat(AnsiString('shaderParm' + IntToStr(LIndex)), LDefault);
-  end;
-end;
-
 function TD3StaticEntity.IsInline: Boolean;
 var
   LWorldEntity: TD3Entity;
@@ -194,8 +144,6 @@ procedure TD3StaticEntity.SpawnStatic;
 var
   LModel: AnsiString;
 begin
-  ReadShaderParms;
-
   // an inline static model will not do anything at all
   if IsInline then
   begin
@@ -214,7 +162,7 @@ begin
   LModel := SpawnArgs.GetString('model');
   // we want the parametric particles out of sync with each other (the draw is part of the sequence of the game)
   if (Pos(D3_PARTICLE_EXTENSION, LModel) > 0) and Assigned(Game) then
-    FShaderParms[D3_SHADERPARM_TIMEOFFSET] := Game.RandomInt(D3_PARTICLE_OFFSETS);
+    SetShaderParm(D3_SHADERPARM_TIMEOFFSET, Game.RandomInt(D3_PARTICLE_OFFSETS));
 
   FFadeFrom := TIdVec4.Create(1, 1, 1, 1);
   FFadeTo := TIdVec4.Create(1, 1, 1, 1);
@@ -292,33 +240,14 @@ begin
       Hide;
 
   LSeconds := FSpawnTime * D3_MS2SEC;
-  FShaderParms[D3_SHADERPARM_TIMEOFFSET] := -LSeconds;
-  FShaderParms[D3_SHADERPARM_ACTIVE] := Ord(FActive);
+  SetShaderParm(D3_SHADERPARM_TIMEOFFSET, -LSeconds);
+  SetShaderParm(D3_SHADERPARM_ACTIVE, Ord(FActive));
   // this change should be a good thing, it will automatically turn on lights etc. when triggered
-  if FShaderParms[D3_SHADERPARM_MODE] <> 0 then
-    FShaderParms[D3_SHADERPARM_MODE] := 0
+  if GetShaderParm(D3_SHADERPARM_MODE) <> 0 then
+    SetShaderParm(D3_SHADERPARM_MODE, 0)
   else
-    FShaderParms[D3_SHADERPARM_MODE] := 1;
+    SetShaderParm(D3_SHADERPARM_MODE, 1);
   // BecomeActive( TH_UPDATEVISUALS ) is not ported: nothing presents the entity, which would never leave the list
-end;
-
-function TD3StaticEntity.GetColor: TIdVec4;
-begin
-  Result := TIdVec4.Create(FShaderParms[D3_SHADERPARM_RED], FShaderParms[D3_SHADERPARM_GREEN],
-    FShaderParms[D3_SHADERPARM_BLUE], FShaderParms[D3_SHADERPARM_ALPHA]);
-end;
-
-procedure TD3StaticEntity.SetColor(const AColor: TIdVec4);
-begin
-  FShaderParms[D3_SHADERPARM_RED] := AColor.X;
-  FShaderParms[D3_SHADERPARM_GREEN] := AColor.Y;
-  FShaderParms[D3_SHADERPARM_BLUE] := AColor.Z;
-  FShaderParms[D3_SHADERPARM_ALPHA] := AColor.W;
-end;
-
-function TD3StaticEntity.GetShaderParm(const AIndex: Integer): Single;
-begin
-  Result := FShaderParms[AIndex];
 end;
 
 end.

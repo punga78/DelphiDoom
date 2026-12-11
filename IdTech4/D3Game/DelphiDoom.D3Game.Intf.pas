@@ -17,7 +17,7 @@ unit DelphiDoom.D3Game.Intf;
 interface
 
 uses
-  DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -36,6 +36,7 @@ type
   end;
 
   /// <summary>An <c>idDeclEntityDef</c>: the name, the index in the declaration table and the dictionary of defaults</summary>
+  // stile-ok: S05 le interfacce piccole del gioco stanno insieme nella unit Intf
   ID3EntityDef = interface
     ['{E3A19D54-27C0-4B6A-8F31-D5B0A7C2E968}']
     /// <summary>The name of the declaration</summary>
@@ -163,7 +164,7 @@ type
   end;
 
   /// <summary>
-  ///   What an event handler reaches of the thread that called it: <c>idThread::ReturnFloat/Int/String/Entity</c>,
+  ///   What an event handler reaches of the thread that called it: <c>idThread::ReturnFloat/Int/String/Vector/Entity</c>,
   ///   <c>CurrentThreadNum</c> (0 if no thread) and <c>ObjectMoveDone</c>
   /// </summary>
   ID3ScriptThreads = interface
@@ -174,6 +175,8 @@ type
     procedure ReturnInteger(const AValue: Integer);
     /// <summary>idThread::ReturnString</summary>
     procedure ReturnString(const AText: AnsiString);
+    /// <summary>idThread::ReturnVector</summary>
+    procedure ReturnVector(const AValue: TIdVec3);
     /// <summary>idThread::ReturnEntity</summary>
     procedure ReturnEntity(const AEntityNumber: Integer);
     /// <summary>The number of the running thread, 0 if none</summary>

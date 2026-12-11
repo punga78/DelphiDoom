@@ -17,6 +17,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Types;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -52,6 +54,25 @@ const
   D3_SIG_TOUCH = 0;
   /// <summary>SIG_TRIGGER: the signal of an entity that is triggered (it was 0 here by mistake: signals are not ported)</summary>
   D3_SIG_TRIGGER = 2;
+
+  /// <summary>MAX_ENTITY_SHADER_PARMS: the number of the shader parameters of a render entity</summary>
+  D3_MAX_SHADER_PARMS = 12;
+  /// <summary>SHADERPARM_RED, GREEN, BLUE and ALPHA are the first four</summary>
+  D3_SHADERPARM_RED = 0;
+  D3_SHADERPARM_GREEN = 1;
+  D3_SHADERPARM_BLUE = 2;
+  D3_SHADERPARM_ALPHA = 3;
+  /// <summary>SHADERPARM_TIMEOFFSET</summary>
+  D3_SHADERPARM_TIMEOFFSET = 4;
+  /// <summary>The parameter that <c>activate</c> sets to 1 or 0 (SHADERPARM_DIVERSITY's number)</summary>
+  D3_SHADERPARM_ACTIVE = 5;
+  /// <summary>SHADERPARM_MODE</summary>
+  D3_SHADERPARM_MODE = 7;
+
+  /// <summary>idMath::M_SEC2MS</summary>
+  D3_SEC2MS: Single = 1000.0;
+  /// <summary>idMath::M_MS2SEC</summary>
+  D3_MS2SEC: Single = 0.001;
 
   /// <summary>USERCMD_MSEC: the length of a physics frame (1000 / 60)</summary>
   D3_USERCMD_MSEC = 1000 div 60;

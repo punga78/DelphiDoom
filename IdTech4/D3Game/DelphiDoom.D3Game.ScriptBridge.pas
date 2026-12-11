@@ -11,13 +11,16 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.ScriptBridge;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types,
   DelphiDoom.DoomScript.EventDef,
   DelphiDoom.DoomScript.ClassInfo, DelphiDoom.DoomScript.EventTarget, DelphiDoom.DoomScript.Machine,
-  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local;
+  DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local,
+  DelphiDoom.IdLib.Math.Vec3;
 
 type
   /// <summary>
@@ -49,7 +52,9 @@ type
     function _AddRef: Integer; stdcall;
     function _Release: Integer; stdcall;
   public
+    /// <summary>A bridge over a script machine (not owned)</summary>
     constructor Create(const AMachine: TDoomScriptMachine);
+    /// <summary>Frees the event targets of the entities</summary>
     destructor Destroy; override;
     /// <summary>The game whose entities the scripts see (<c>Game.SpawnIds</c> gives the spawn ids)</summary>
     procedure Attach(const AGame: TD3GameLocal);
@@ -59,37 +64,61 @@ type
     /// </summary>
     procedure BindClasses(const AClasses: TD3ClassSystem);
     { ID3ScriptNames }
+    /// <summary>program.SetEntity: the name of an entity for the scripts</summary>
     procedure SetEntity(const AName: AnsiString; const AEntityNumber: Integer);
     { ID3EntityObserver }
+    /// <summary>Adds the entity to the table of the machine</summary>
     procedure EntityRegistered(const AEntity: TObject; const AEntityNumber: Integer);
+    /// <summary>Takes the entity out of the table of the machine</summary>
     procedure EntityUnregistered(const AEntityNumber: Integer);
     { ID3SpawnFunctions }
+    /// <summary>A thread on the function of a <c>spawnfunc</c>; false if there is none</summary>
     function StartSpawnFunction(const AName: AnsiString): Boolean;
     { ID3MapSteps: only the service of the events is done; the others are not ported }
+    /// <summary>Not ported</summary>
     procedure SetSkill(const ASkill: Integer);
+    /// <summary>Not ported</summary>
     procedure CacheDictionaryMedia(const ADict: TIdDict);
+    /// <summary>Not ported</summary>
     procedure SpreadLocations;
+    /// <summary>Not ported</summary>
     procedure RandomizeInitialSpawns;
+    /// <summary>Not ported</summary>
     procedure SetSkipSpecular(const AValue: Boolean);
+    /// <summary>idEvent::ServiceEvents: the events of the queue that are due</summary>
     procedure ServiceEvents;
     { ID3EventCanceller }
+    /// <summary>idEvent::CancelEvents of an object that goes away</summary>
     procedure CancelEvents(const AObject: TObject);
     { ID3EventPoster }
+    /// <summary>idClass::PostEventMS of an event with no arguments</summary>
     procedure PostEventMS(const AObject: TObject; const AEvent: TDoomScriptEventDef; const ATime: Integer); overload;
     { ID3EventQueue }
+    /// <summary>idClass::PostEventMS</summary>
     procedure PostEventMS(const AObject: TObject; const AEvent: TDoomScriptEventDef; const ATime: Integer;
       const AArgs: array of TDoomScriptEventArg); overload;
+    /// <summary>idClass::PostEventSec</summary>
     procedure PostEventSec(const AObject: TObject; const AEvent: TDoomScriptEventDef; const ASeconds: Single;
       const AArgs: array of TDoomScriptEventArg);
+    /// <summary>idClass::CancelEvents( ev )</summary>
     procedure CancelEvent(const AObject: TObject; const AEvent: TDoomScriptEventDef);
     { ID3ScriptFunctions }
+    /// <summary>Whether the program has a function of that name</summary>
     function HasFunction(const AName: AnsiString): Boolean;
     { ID3ScriptThreads }
+    /// <summary>idThread::ReturnFloat</summary>
     procedure ReturnFloat(const AValue: Single);
+    /// <summary>idThread::ReturnInt</summary>
     procedure ReturnInteger(const AValue: Integer);
+    /// <summary>idThread::ReturnString</summary>
     procedure ReturnString(const AText: AnsiString);
+    /// <summary>idThread::ReturnVector</summary>
+    procedure ReturnVector(const AValue: TIdVec3);
+    /// <summary>idThread::ReturnEntity</summary>
     procedure ReturnEntity(const AEntityNumber: Integer);
+    /// <summary>The number of the running thread, 0 if none</summary>
     function CurrentThreadNum: Integer;
+    /// <summary>idThread::ObjectMoveDone</summary>
     procedure ObjectMoveDone(const AThreadNum, AEntityNumber: Integer);
   end;
 
@@ -335,6 +364,11 @@ end;
 procedure TD3ScriptBridge.ReturnString(const AText: AnsiString);
 begin
   FMachine.ScriptProgram.ReturnString(AText);
+end;
+
+procedure TD3ScriptBridge.ReturnVector(const AValue: TIdVec3);
+begin
+  FMachine.ScriptProgram.ReturnVector(AValue);
 end;
 
 procedure TD3ScriptBridge.ReturnEntity(const AEntityNumber: Integer);
