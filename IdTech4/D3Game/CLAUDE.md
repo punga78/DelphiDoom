@@ -184,7 +184,7 @@ Licenza: `StaticEntity` deriva da `Misc.cpp` ed `Entity.cpp` (GPL v3 o successiv
 - Come per `UpdateVisuals`, il `BecomeActive( TH_UPDATEVISUALS )` di `Event_Activate` non e' portato: senza `Present` l'entita' non lascerebbe mai la lista attiva.
 - Il colore e gli altri parametri di shader sono di `idEntity` (ondata 22); nessun renderer li legge ancora.
 - **Non portati**: `Save`/`Restore`, snapshot, `ShowEditingDialog`, la gui di `Think`, `idFuncEmitter` e le altre sottoclassi di `idStaticEntity`.
-- Che nei `.def` veri `func_static` abbia `spawnclass idStaticEntity` non e' verificabile senza dati. `Fade` non ha ancora chiamanti (nel C++ lo chiama `idTrigger_Fade`).
+- Che nei `.def` veri `func_static` abbia `spawnclass idStaticEntity` non e' verificabile senza dati. `Fade` non ha ancora chiamanti (nel C++ lo chiama `idTarget_SetInfluence`, non portato).
 - Un `func_static` con modello a mesh (`.lwo`/`.ase`) resta senza clip model (limite dell'ondata 20): su di lui `solid` non ha effetto, solo quelli fatti di brush diventano solidi.
 - **Test**: `Tests.D3Game.StaticEntity` (11, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
 
