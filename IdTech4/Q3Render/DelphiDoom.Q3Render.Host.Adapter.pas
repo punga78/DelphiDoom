@@ -268,7 +268,7 @@ begin
   Result := FInner.RegisterShaderNoMip(AName);
   FShaders.Register(AName);
   if Assigned(FTable) then
-    FHostShaders.AddOrSetValue(Result, FTable.FindShader(AName, LIGHTMAP_2D));
+    FHostShaders.AddOrSetValue(Result, FTable.FindShader(AName, LIGHTMAP_2D, False));
 end;
 
 procedure TQ3HostRendererAdapter.RegisterFont(const AMemory: IQvmMemory; const AName: AnsiString;

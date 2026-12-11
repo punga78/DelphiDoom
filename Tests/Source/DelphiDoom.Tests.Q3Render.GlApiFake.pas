@@ -23,6 +23,7 @@ type
   TQ3FakeGlApi = class(TInterfacedObject, IQ3GlApi)
   strict private
     FLines: TStringList;
+    FTextureLimit: Integer;
     procedure Add(const ALine: string);
     class function Bits(AValue: Single): string; static;
     class function First(AData: Pointer): string; static;
@@ -116,6 +117,16 @@ type
     procedure ColorPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
     /// <inheritdoc/>
     procedure TexCoordPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
+    /// <inheritdoc/>
+    procedure TexImage2D(ALevel, AComponents, AWidth, AHeight: Integer; AData: Pointer);
+    /// <inheritdoc/>
+    procedure TexParameter(AName, AValue: Cardinal);
+    /// <inheritdoc/>
+    procedure TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
+    /// <inheritdoc/>
+    function MaxTextureSize: Integer;
+    /// <summary>What MaxTextureSize answers (2048 at the start)</summary>
+    property TextureLimit: Integer read FTextureLimit write FTextureLimit;
   end;
 
 implementation
@@ -124,6 +135,7 @@ constructor TQ3FakeGlApi.Create;
 begin
   inherited Create;
   FLines := TStringList.Create;
+  FTextureLimit := 2048;
 end;
 
 destructor TQ3FakeGlApi.Destroy;
@@ -364,6 +376,26 @@ end;
 procedure TQ3FakeGlApi.TexCoordPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
 begin
   Add(Format('TexCoordPointer %d %.4x %d %s', [ASize, AType, AStride, First(AData)]));
+end;
+
+procedure TQ3FakeGlApi.TexImage2D(ALevel, AComponents, AWidth, AHeight: Integer; AData: Pointer);
+begin
+  Add(Format('TexImage2D %d %d %dx%d %s', [ALevel, AComponents, AWidth, AHeight, First(AData)]));
+end;
+
+procedure TQ3FakeGlApi.TexParameter(AName, AValue: Cardinal);
+begin
+  Add(Format('TexParameter %.4x %.4x', [AName, AValue]));
+end;
+
+procedure TQ3FakeGlApi.TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
+begin
+  Add(Format('TexBorderColor %s %s %s %s', [Bits(ARed), Bits(AGreen), Bits(ABlue), Bits(AAlpha)]));
+end;
+
+function TQ3FakeGlApi.MaxTextureSize: Integer;
+begin
+  Result := FTextureLimit;
 end;
 
 end.

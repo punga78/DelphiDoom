@@ -15,6 +15,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Backend.Executor;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -24,7 +25,8 @@ uses
   DelphiDoom.Decl.Q3Shader.Calc.Kit, DelphiDoom.MathCore.Patch.Intf, DelphiDoom.Q3Render.Scene.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.State, DelphiDoom.Q3Render.Backend.Surfaces, DelphiDoom.Q3Render.Backend.Sky,
-  DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands;
+  DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands,
+  DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf;
 
 type
   /// <summary>What the backend drew and what it left out (a surface kind that is not ported draws nothing)</summary>
@@ -65,6 +67,7 @@ type
   ///   extension and two texture units are taken as there (glLockArraysEXT, the multitexture iterators), the colours
   ///   are those of overbright bits 1 (identity light 0.5)
   /// </remarks>
+  // stile-ok: S05 record dei contatori usato solo da questa classe
   TQ3Backend = class
   strict private
     const
@@ -103,6 +106,9 @@ type
     FVidHeight: Integer;
     FNowMilliseconds: TFunc<Integer>;
     FTextureIds: TDictionary<string, Integer>;
+    FTextures: IQ3TextureStore;
+    // the last texture number given: a number is never used again
+    FLastTexture: Integer;
     FStats: TQ3BackendStats;
     // tess
     FTess: TQ3ShaderTess;
@@ -129,8 +135,12 @@ type
     FTexCoordPointer: array[0..1] of Integer;
     FColorArray: Boolean;
     FTexCoordArray: array[0..1] of Boolean;
-    function TextureNumber(const AName: AnsiString; ALightmapIndex: Integer): Integer;
-    procedure BindImage(const AName: AnsiString; ALightmapIndex: Integer);
+    function TextureNumber(const AName: AnsiString; ALightmapIndex: Integer;
+      const AParams: TQ3TextureParams): Integer;
+    procedure BindImage(const AName: AnsiString; ALightmapIndex: Integer); overload;
+    procedure BindImage(const AName: AnsiString; ALightmapIndex: Integer; const AParams: TQ3TextureParams); overload;
+    function StageParams: TQ3TextureParams;
+    procedure ForgetLightmaps;
     procedure BindAnimatedImage(const ABundle: TQ3TextureBundle);
     procedure ClientState(AEnable: Boolean; ACapability: Cardinal);
     procedure SetPointer(const AName: string; ASize: Integer; AStride: Integer; ASource: Integer);
@@ -168,9 +178,12 @@ type
     procedure MatrixCall(const AName: string; const AMatrix: array of Single);
     procedure PrepareTessEntity;
   public
+    /// <summary>The backend over the sink; the tables are not owned</summary>
     /// <param name="AModels">The md3 models the entities of the scene refer to (by the handle the mapper gives)</param>
+    /// <param name="ATextures">Makes the textures of a GL context; nil: the numbers have no image</param>
     constructor Create(const ASink: IQ3GlSink; const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
-      const AModelMapper: TQ3HandleMapper; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>);
+      const AModelMapper: TQ3HandleMapper; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>;
+      const ATextures: IQ3TextureStore = nil);
     destructor Destroy; override;
     /// <summary>RE_LoadWorldMap: the surfaces the draw commands refer to (nil forgets them)</summary>
     procedure SetWorld(const AWorld: IQ3RenderWorld);
@@ -178,6 +191,7 @@ type
     procedure SetSettings(const ASettings: TQ3RenderSettings);
     /// <summary>RB_ExecuteRenderCommands</summary>
     procedure Execute(const ACommands: TQ3CommandList);
+    /// <summary>What was drawn since the start</summary>
     property Stats: TQ3BackendStats read FStats;
     /// <summary>The number of images that got a texture number</summary>
     function TextureCount: Integer;
@@ -189,6 +203,10 @@ uses
   System.Math, DelphiDoom.MapFile.Bsp.Intf, DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MapFile.Bsp.Types,
   DelphiDoom.Decl.Q3Shader.Calc.StageColors, DelphiDoom.Decl.Q3Shader.Calc.LightCalc,
   DelphiDoom.Q3Render.View.Setup, DelphiDoom.Q3Render.Draw.List;
+
+resourcestring
+  SOverflowVertexes = 'RB_CheckOverflow: verts > MAX (%d > %d)';
+  SOverflowIndexes = 'RB_CheckOverflow: indices > MAX (%d > %d)';
 
 const
   // 0.5 and 127 for r_overBrightBits 1 (R_SetColorMappings: identityLight = 1 / (1 << overbrightBits))
@@ -207,7 +225,8 @@ begin
 end;
 
 constructor TQ3Backend.Create(const ASink: IQ3GlSink; const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
-  const AModelMapper: TQ3HandleMapper; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>);
+  const AModelMapper: TQ3HandleMapper; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>;
+  const ATextures: IQ3TextureStore);
 var
   LIndex: Integer;
 begin
@@ -229,6 +248,7 @@ begin
   FVidHeight := AVidHeight;
   FNowMilliseconds := ANowMilliseconds;
   FTextureIds := TDictionary<string, Integer>.Create;
+  FTextures := ATextures;
   FTessShader := -1;
   SetLength(FTess.Xyz, SHADER_MAX_VERTEXES * 4);
   SetLength(FTess.Normal, SHADER_MAX_VERTEXES * 4);
@@ -253,6 +273,11 @@ end;
 
 procedure TQ3Backend.SetWorld(const AWorld: IQ3RenderWorld);
 begin
+  // the lightmaps of another world are other textures
+  if Assigned(FWorld) and (FWorld <> AWorld) then
+    ForgetLightmaps;
+  if Assigned(FTextures) then
+    FTextures.SetWorld(AWorld);
   FWorld := AWorld;
   if Assigned(AWorld) then
     FGrids := AWorld.GetGrids
@@ -283,30 +308,62 @@ begin
   Result := FTextureIds.Count;
 end;
 
-function TQ3Backend.TextureNumber(const AName: AnsiString; ALightmapIndex: Integer): Integer;
+function TQ3Backend.TextureNumber(const AName: AnsiString; ALightmapIndex: Integer;
+  const AParams: TQ3TextureParams): Integer;
 var
   LKey: string;
+  LName: AnsiString;
 begin
   // the images the renderer makes itself: the lightmap of the shader, the white image when there is none
+  LName := AName;
   if AName = '$lightmap' then
   begin
     if ALightmapIndex >= 0 then
       LKey := 'lightmap:' + IntToStr(ALightmapIndex)
     else
+    begin
       LKey := '$whiteimage';
+      LName := '$whiteimage';
+    end;
   end
   else
     LKey := LowerCase(string(AName));
-  if not FTextureIds.TryGetValue(LKey, Result) then
-  begin
-    Result := FTextureIds.Count + 1;
-    FTextureIds.Add(LKey, Result);
-  end;
+  if FTextureIds.TryGetValue(LKey, Result) then
+    Exit;
+  Inc(FLastTexture);
+  Result := FLastTexture;
+  FTextureIds.Add(LKey, Result);
+  // before the bind that follows, which puts the unit back on this number
+  if Assigned(FTextures) then
+    FTextures.Define(Result, LName, ALightmapIndex, AParams);
+end;
+
+procedure TQ3Backend.ForgetLightmaps;
+var
+  LKey: string;
+begin
+  for LKey in FTextureIds.Keys.ToArray do
+    if LKey.StartsWith('lightmap:') then
+      FTextureIds.Remove(LKey);
+end;
+
+function TQ3Backend.StageParams: TQ3TextureParams;
+begin
+  // R_FindImageFile of a shader: mipmaps and picmip unless it says no. A shader made from an image alone without
+  // mipmaps (RE_RegisterShaderNoMip) clamps. The shader data does not keep clampmap: those images repeat
+  Result := TQ3TextureParams.Make(not FTessEntry.Data.NoMipMaps, not FTessEntry.Data.NoPicMip,
+    FTessEntry.Data.NoMipMaps and not FTessEntry.Data.ExplicitlyDefined);
 end;
 
 procedure TQ3Backend.BindImage(const AName: AnsiString; ALightmapIndex: Integer);
 begin
-  FState.Bind(TextureNumber(AName, ALightmapIndex));
+  // the images of the renderer itself: the store knows their parameters
+  BindImage(AName, ALightmapIndex, TQ3TextureParams.Make(False, False, True));
+end;
+
+procedure TQ3Backend.BindImage(const AName: AnsiString; ALightmapIndex: Integer; const AParams: TQ3TextureParams);
+begin
+  FState.Bind(TextureNumber(AName, ALightmapIndex, AParams));
 end;
 
 procedure TQ3Backend.BindAnimatedImage(const ABundle: TQ3TextureBundle);
@@ -318,7 +375,7 @@ begin
     Exit;
   if ABundle.NumImageAnimations <= 1 then
   begin
-    BindImage(ABundle.ImageNames[0], FTessEntry.LightmapIndex);
+    BindImage(ABundle.ImageNames[0], FTessEntry.LightmapIndex, StageParams);
     Exit;
   end;
   // the animation lines up with the waveforms of the same frequency
@@ -327,7 +384,7 @@ begin
   if LIndex < 0 then
     LIndex := 0;
   LIndex := LIndex mod ABundle.NumImageAnimations;
-  BindImage(ABundle.ImageNames[LIndex], FTessEntry.LightmapIndex);
+  BindImage(ABundle.ImageNames[LIndex], FTessEntry.LightmapIndex, StageParams);
 end;
 
 procedure TQ3Backend.ClientState(AEnable: Boolean; ACapability: Cardinal);
@@ -557,9 +614,9 @@ begin
     Exit;
   EndSurface;
   if AVertexes >= SHADER_MAX_VERTEXES then
-    raise EArgumentException.CreateFmt('RB_CheckOverflow: verts > MAX (%d > %d)', [AVertexes, SHADER_MAX_VERTEXES]);
+    raise EArgumentException.CreateFmt(SOverflowVertexes, [AVertexes, SHADER_MAX_VERTEXES]);
   if AIndexes >= SHADER_MAX_INDEXES then
-    raise EArgumentException.CreateFmt('RB_CheckOverflow: indices > MAX (%d > %d)', [AIndexes, SHADER_MAX_INDEXES]);
+    raise EArgumentException.CreateFmt(SOverflowIndexes, [AIndexes, SHADER_MAX_INDEXES]);
   LShader := FTessShader;
   LFog := FTessFog;
   BeginSurface(LShader, LFog);
@@ -815,7 +872,8 @@ begin
     FTessEntry.Data.Sky.OuterBox[0] <> '', IdentityLight, FTessEntry.Data.Sky.CloudHeight, LStages, FSink,
     procedure(AImage: Integer)
     begin
-      BindImage(FTessEntry.Data.Sky.OuterBox[AImage], 0);
+      // ParseSkyParms: mipmaps, picmip, clamp
+      BindImage(FTessEntry.Data.Sky.OuterBox[AImage], 0, TQ3TextureParams.Make(True, True, True));
     end,
     procedure(AState: Cardinal)
     begin

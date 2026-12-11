@@ -12,6 +12,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Shader.Table;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
@@ -39,18 +40,28 @@ type
     class function Key(const AName: AnsiString): string; static;
     procedure AddEntry(var AEntry: TQ3ShaderEntry);
     function MakeFromScript(const ABase: TQ3ShaderData; ALightmapIndex: Integer): TQ3ShaderData;
-    function MakeFromImage(const ABase: TQ3ShaderData; ALightmapIndex: Integer): TQ3ShaderData;
+    function MakeFromImage(const ABase: TQ3ShaderData; ALightmapIndex: Integer;
+      AMipRawImage: Boolean): TQ3ShaderData;
     procedure CreateInternalShaders;
   public
+    /// <summary>A table with the default shader and the shadow marker</summary>
     constructor Create(const ARegistry: IQ3ShaderRegistry);
     destructor Destroy; override;
-    function FindShader(const AName: AnsiString; ALightmapIndex: Integer): Integer;
+    /// <inheritdoc/>
+    function FindShader(const AName: AnsiString; ALightmapIndex: Integer; AMipRawImage: Boolean = True): Integer;
+    /// <inheritdoc/>
     function GetEntry(AIndex: Integer): TQ3ShaderEntry;
+    /// <inheritdoc/>
     function SortedIndexOf(AIndex: Integer): Integer;
+    /// <inheritdoc/>
     function GetSortedEntry(ASortedIndex: Integer): TQ3ShaderEntry;
+    /// <inheritdoc/>
     function GetSortedShader(ASortedIndex: Integer): Integer;
+    /// <inheritdoc/>
     function Count: Integer;
+    /// <inheritdoc/>
     procedure SetLightmapCount(ACount: Integer);
+    /// <inheritdoc/>
     function GetLightmapCount: Integer;
     /// <summary>The shaders the renderer asks for at the start (projectionShadow, flareShader, sun)</summary>
     procedure RegisterExternalShaders;
@@ -191,7 +202,8 @@ begin
     Result.LightmapIndex := ALightmapIndex;
 end;
 
-function TQ3ShaderTable.MakeFromImage(const ABase: TQ3ShaderData; ALightmapIndex: Integer): TQ3ShaderData;
+function TQ3ShaderTable.MakeFromImage(const ABase: TQ3ShaderData; ALightmapIndex: Integer;
+  AMipRawImage: Boolean): TQ3ShaderData;
 var
   LContext: TQ3ShaderContext;
   LImage: AnsiString;
@@ -202,6 +214,9 @@ begin
   try
     LData := LContext.Data;
     LData.LightmapIndex := ALightmapIndex;
+    // the image of a shader asked without mipmaps is not picmipped either
+    LData.NoMipMaps := not AMipRawImage;
+    LData.NoPicMip := not AMipRawImage;
     if ALightmapIndex = LIGHTMAP_NONE then
     begin
       // dynamic colours at the vertexes
@@ -261,7 +276,8 @@ begin
   end;
 end;
 
-function TQ3ShaderTable.FindShader(const AName: AnsiString; ALightmapIndex: Integer): Integer;
+function TQ3ShaderTable.FindShader(const AName: AnsiString; ALightmapIndex: Integer;
+  AMipRawImage: Boolean): Integer;
 var
   LKey: string;
   LHandle: Integer;
@@ -287,7 +303,7 @@ begin
   if LBase.ExplicitlyDefined then
     LEntry.Data := MakeFromScript(LBase, ALightmapIndex)
   else
-    LEntry.Data := MakeFromImage(LBase, ALightmapIndex);
+    LEntry.Data := MakeFromImage(LBase, ALightmapIndex, AMipRawImage);
   LEntry.LightmapIndex := LEntry.Data.LightmapIndex;
   AddEntry(LEntry);
   Result := FEntries.Count - 1;

@@ -33,4 +33,4 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (input, le texture di R2 (`R_CreateImage`: oggi `-glwindow` disegna senza), suono, menu `ui`), la rete su socket (`TWinsockNetTransport` non e' mai stato collegato), `exec` dei `.cfg`, `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (input, la luminosita' (overbright) e `clampmap` delle texture, suono, menu `ui`), la rete su socket (`TWinsockNetTransport` non e' mai stato collegato), `exec` dei `.cfg`, `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.

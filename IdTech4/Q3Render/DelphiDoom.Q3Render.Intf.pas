@@ -85,8 +85,11 @@ type
   /// </summary>
   IQ3ShaderTable = interface
     ['{D3A7B5E9-0C42-4F18-96B7-2E81C4F05A63}']
-    /// <summary>R_FindShader: the index of the entry; 0 for an empty name and for a shader that is defective</summary>
-    function FindShader(const AName: AnsiString; ALightmapIndex: Integer): Integer;
+    /// <summary>
+    ///   R_FindShader: the index of the entry; 0 for an empty name and for a shader that is defective. AMipRawImage
+    ///   (False for RE_RegisterShaderNoMip) counts for a shader made from an image alone, the first time it is asked
+    /// </summary>
+    function FindShader(const AName: AnsiString; ALightmapIndex: Integer; AMipRawImage: Boolean = True): Integer;
     /// <summary>R_GetShaderByHandle: an index that is not in the table is the default shader</summary>
     function GetEntry(AIndex: Integer): TQ3ShaderEntry;
     /// <summary>shader.sortedIndex of the entry at this index of the table</summary>

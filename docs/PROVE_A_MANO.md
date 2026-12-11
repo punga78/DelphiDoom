@@ -373,9 +373,10 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 ### M1. `-cgame -glwindow`
 - **Rischio**: apre il driver OpenGL; in questa VM il driver grafico ha gia' bloccato Windows. Salvare il lavoro prima.
 - [ ] **Build**: `Tools\build.bat Quake3Server Release`. Dati: OpenArena 0.8.8 (non nel repository).
-- **Comando**: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <cartella di openarena-0.8.8> +map oa_dm1 -cgame -glwindow -frames 300`
-- **Riuscita**: compare la riga `Quake3Server: window of 640x480, OpenGL <versione>, renderer "..."`; l'immagine della finestra **cambia** mentre il giocatore cammina e gira; dopo 300 frame (circa 15 s piu' il caricamento) si chiude con codice di uscita 0 e `GL calls` maggiore di 0 nel riepilogo. Ripetere senza `-frames` e chiudere la finestra: uscita 0.
-- **Atteso, non un difetto**: **senza texture** il colore dipende dal driver (forme e rettangoli del HUD bianchi o neri, che possono coprire parte della vista); "non risponde" durante il caricamento della mappa.
+- **Comando**: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <cartella di openarena-0.8.8> +map oa_dm1 -cgame -glwindow -frames 300`. Ripetere con `Tools\build.bat Quake3Server Release Win64` e `bin\Win64\Release\Tools\Quake3Server.exe`.
+- **Riuscita**: compare la riga `Quake3Server: window of 640x480, OpenGL <versione>, renderer "..."`; nella finestra si vedono **le texture** della mappa `oa_dm1` (muri e pavimenti riconoscibili, con le ombre delle lightmap), il cielo se in vista e i caratteri e le icone dell'HUD leggibili; l'immagine **cambia** mentre il giocatore cammina e gira; dopo 300 frame (circa 15 s piu' il caricamento) si chiude con codice di uscita 0 e `GL calls` maggiore di 0 nel riepilogo. Ripetere senza `-frames` e chiudere la finestra: uscita 0.
+- **Annotare**: superfici bianche o nere, rettangoli pieni al posto di scritte o icone, la scacchiera a quadro con bordo bianco (`*default`: immagine mancante, deve esserci una riga `WARNING: no image for the texture '<nome>'`), bordi che sbavano sul lato opposto (probabile `clampmap`), scatti al primo apparire di un oggetto.
+- **Atteso, non un difetto**: immagine **scura**, circa a meta' luminosita' (overbright senza rampa gamma); "non risponde" durante il caricamento della mappa; primo fotogramma lento.
 - **Se fallisce**: `Fatal: This OpenGL has no ARB multitexture` (uscita 3) su un driver generico; `The GL call <X> of the backend is not known` o `does not take these arguments`: annotare `<X>`.
 
 ---

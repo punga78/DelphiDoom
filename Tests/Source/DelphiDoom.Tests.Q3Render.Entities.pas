@@ -35,6 +35,8 @@ type
     procedure DovrebbeScegliereIlLivelloDiDettaglioDalladistanza;
     [Test]
     procedure DovrebbeDisegnareIlCieloDiUnaShaderSky;
+    [Test]
+    procedure DovrebbeFarCreareOgniTextureUnaVoltaSola;
   end;
 
 implementation
@@ -45,9 +47,25 @@ uses
   DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf,
   DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Frame.Renderer,
   DelphiDoom.Q3Render.Backend.Executor, DelphiDoom.Q3Render.Backend.Gl, DelphiDoom.Q3Render.Backend.Gl.DispatchSink,
-  DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.Support;
+  DelphiDoom.Tests.Q3Render.GlApiFake, DelphiDoom.Tests.Q3Render.Support, DelphiDoom.Q3Render.Texture.Intf,
+  DelphiDoom.Q3Render.Texture.Types;
 
 type
+  /// <summary>Keeps one line for each texture it is asked to make</summary>
+  TFakeTextures = class(TInterfacedObject, IQ3TextureStore)
+  strict private
+    FNumbers: TList<Integer>;
+    FNames: TList<string>;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Define(ATextureNumber: Integer; const AName: AnsiString; ALightmapIndex: Integer;
+      const AParams: TQ3TextureParams);
+    procedure SetWorld(const AWorld: IQ3RenderWorld);
+    property Numbers: TList<Integer> read FNumbers;
+    property Names: TList<string> read FNames;
+  end;
+
   /// <summary>A renderer over files in memory and a recorder that writes into a stream</summary>
   TEntityScene = class
   strict private
@@ -62,7 +80,7 @@ type
     FWhite: Integer;
     FSkyShader: Integer;
   public
-    constructor Create(const ASink: IQ3GlSink = nil);
+    constructor Create(const ASink: IQ3GlSink = nil; const ATextures: IQ3TextureStore = nil);
     destructor Destroy; override;
     function Entity(AType: Integer): TQ3RefEntity;
     procedure Draw(const AEntities: array of TQ3RefEntity; APolys: Boolean; ASkyPoly: Boolean = False);
@@ -74,7 +92,32 @@ type
     function LodCount: Integer;
   end;
 
-constructor TEntityScene.Create(const ASink: IQ3GlSink);
+constructor TFakeTextures.Create;
+begin
+  inherited Create;
+  FNumbers := TList<Integer>.Create;
+  FNames := TList<string>.Create;
+end;
+
+destructor TFakeTextures.Destroy;
+begin
+  FNumbers.Free;
+  FNames.Free;
+  inherited Destroy;
+end;
+
+procedure TFakeTextures.Define(ATextureNumber: Integer; const AName: AnsiString; ALightmapIndex: Integer;
+  const AParams: TQ3TextureParams);
+begin
+  FNumbers.Add(ATextureNumber);
+  FNames.Add(string(AName));
+end;
+
+procedure TFakeTextures.SetWorld(const AWorld: IQ3RenderWorld);
+begin
+end;
+
+constructor TEntityScene.Create(const ASink: IQ3GlSink; const ATextures: IQ3TextureStore);
 var
   LTable: TQ3ShaderTable;
   LIdentity: TQ3HandleMapper;
@@ -112,7 +155,7 @@ begin
     function: Integer
     begin
       Result := 0;
-    end, ASink);
+    end, ASink, ATextures);
 end;
 
 destructor TEntityScene.Destroy;
@@ -355,6 +398,29 @@ begin
     Assert.AreEqual<Integer>(1, LScene.Renderer.Backend.Stats.SkiesDrawn, 'sky');
     Assert.IsTrue(LScene.Calls.Contains('glDepthRange'), 'the sky draws at the farthest depth');
     Assert.IsTrue(LScene.Calls.Contains('glTranslatef'), 'the box is moved to the viewer');
+  finally
+    LScene.Free;
+  end;
+end;
+
+procedure TTestQ3Entities.DovrebbeFarCreareOgniTextureUnaVoltaSola;
+var
+  LTextures: TFakeTextures;
+  LKeeper: IInterface;
+  LScene: TEntityScene;
+  LIndex: Integer;
+begin
+  LTextures := TFakeTextures.Create;
+  LKeeper := LTextures;
+  LScene := TEntityScene.Create(nil, LTextures);
+  try
+    LScene.Draw([], True);
+    LScene.Draw([], True);
+    Assert.IsTrue(LTextures.Numbers.Count > 0, 'the white image of the polygon');
+    Assert.AreEqual<Integer>(LScene.Renderer.Backend.TextureCount, LTextures.Numbers.Count);
+    for LIndex := 0 to LTextures.Numbers.Count - 1 do
+      Assert.AreEqual<Integer>(LIndex + 1, LTextures.Numbers[LIndex], 'a number for each texture, once');
+    Assert.IsTrue(LTextures.Names.Contains('$whiteimage'));
   finally
     LScene.Free;
   end;

@@ -19,7 +19,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.OpenGl.Recorder.Intf, DelphiDoom.Collision.Q3.Types, DelphiDoom.Q3Render.Scene.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Frame.Commands,
-  DelphiDoom.Q3Render.Backend.Executor, DelphiDoom.Q3Render.Backend.Gl, DelphiDoom.Q3Render.Types;
+  DelphiDoom.Q3Render.Backend.Executor, DelphiDoom.Q3Render.Backend.Gl, DelphiDoom.Q3Render.Types,
+  DelphiDoom.Q3Render.Texture.Intf;
 
 type
   /// <summary>
@@ -41,12 +42,12 @@ type
     /// <summary>
     ///   The recorder and the tables are not owned by the class; mappers turn module handles. ASink is where the
     ///   calls of the backend go (the sink of a GL context); without it they are written to the recorder, which
-    ///   otherwise only sees the frames
+    ///   otherwise only sees the frames. ATextures makes the textures of the context of the sink
     /// </summary>
     constructor Create(const ARecorder: IGlCallRecorder; const AShaders: IQ3ShaderTable;
       const AModels: IQ3ModelRegistry; const AShaderMapper, AModelMapper: TQ3HandleMapper;
       const ASettings: TQ3RenderSettings; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>;
-      const ASink: IQ3GlSink = nil);
+      const ASink: IQ3GlSink = nil; const ATextures: IQ3TextureStore = nil);
     destructor Destroy; override;
     /// <summary>RE_LoadWorldMap: the world (nil forgets it)</summary>
     procedure LoadWorld(const AWorld: IQ3RenderWorld);
@@ -87,7 +88,7 @@ implementation
 constructor TQ3Renderer.Create(const ARecorder: IGlCallRecorder; const AShaders: IQ3ShaderTable;
   const AModels: IQ3ModelRegistry; const AShaderMapper, AModelMapper: TQ3HandleMapper;
   const ASettings: TQ3RenderSettings; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>;
-  const ASink: IQ3GlSink);
+  const ASink: IQ3GlSink; const ATextures: IQ3TextureStore);
 var
   LSink: IQ3GlSink;
 begin
@@ -102,7 +103,8 @@ begin
   LSink := ASink;
   if not Assigned(LSink) then
     LSink := TQ3GlRecordingSink.Create(ARecorder);
-  FBackend := TQ3Backend.Create(LSink, AShaders, AModels, AModelMapper, AVidWidth, AVidHeight, ANowMilliseconds);
+  FBackend := TQ3Backend.Create(LSink, AShaders, AModels, AModelMapper, AVidWidth, AVidHeight, ANowMilliseconds,
+    ATextures);
   FBackend.SetSettings(ASettings);
   FFront.OnDrawSurfs :=
     procedure(const AView: TQ3FrontViewParms; const ARefDef: TQ3RefDef; const ASurfaces: TArray<TQ3DrawSurf>;

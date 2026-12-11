@@ -111,6 +111,14 @@ type
     procedure ColorPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
     /// <inheritdoc/>
     procedure TexCoordPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
+    /// <inheritdoc/>
+    procedure TexImage2D(ALevel, AComponents, AWidth, AHeight: Integer; AData: Pointer);
+    /// <inheritdoc/>
+    procedure TexParameter(AName, AValue: Cardinal);
+    /// <inheritdoc/>
+    procedure TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
+    /// <inheritdoc/>
+    function MaxTextureSize: Integer;
   end;
 
 implementation
@@ -351,6 +359,36 @@ end;
 procedure TQ3OpenGlApi.TexCoordPointer(ASize: Integer; AType: Cardinal; AStride: Integer; AData: Pointer);
 begin
   glTexCoordPointer(ASize, AType, AStride, AData);
+end;
+
+procedure TQ3OpenGlApi.TexImage2D(ALevel, AComponents, AWidth, AHeight: Integer; AData: Pointer);
+begin
+  glTexImage2D(GL_TEXTURE_2D, ALevel, AComponents, AWidth, AHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, AData);
+end;
+
+procedure TQ3OpenGlApi.TexParameter(AName, AValue: Cardinal);
+begin
+  glTexParameteri(GL_TEXTURE_2D, AName, Integer(AValue));
+end;
+
+procedure TQ3OpenGlApi.TexBorderColor(ARed, AGreen, ABlue, AAlpha: Single);
+var
+  LColor: array[0..3] of Single;
+begin
+  LColor[0] := ARed;
+  LColor[1] := AGreen;
+  LColor[2] := ABlue;
+  LColor[3] := AAlpha;
+  glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, @LColor[0]);
+end;
+
+function TQ3OpenGlApi.MaxTextureSize: Integer;
+var
+  LSize: GLint;
+begin
+  LSize := 0;
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, @LSize);
+  Result := LSize;
 end;
 
 end.
