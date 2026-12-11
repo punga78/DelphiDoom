@@ -191,6 +191,7 @@ type
     procedure EventSpawnBind;
     procedure EventGetShaderParm(const AIndex: Integer);
     procedure EventGetColor;
+    procedure EventSetShaderParms(const ARed, AGreen, ABlue, AAlpha: Single);
     class procedure DeclareShaderEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
   protected
     /// <summary>cinematic = true: the entity thinks in a cinematic from now on</summary>
@@ -285,11 +286,11 @@ type
     /// <summary>renderEntity.shaderParms[ index ]; the index must be in range</summary>
     function GetShaderParm(const AIndex: Integer): Single;
     /// <summary>idEntity::SetColor( idVec4 ): the first four shader parameters</summary>
-    procedure SetColor(const AColor: TIdVec4); overload;
+    procedure SetColor(const AColor: TIdVec4); overload; virtual;
     /// <summary>idEntity::SetColor( red, green, blue ): the alpha stays</summary>
-    procedure SetColor(const ARed, AGreen, ABlue: Single); overload;
+    procedure SetColor(const ARed, AGreen, ABlue: Single); overload; virtual;
     /// <summary>idEntity::GetColor( idVec4 )</summary>
-    function GetColor: TIdVec4;
+    function GetColor: TIdVec4; virtual;
     /// <summary>idEntity::Hide: nothing to free or update without a renderer</summary>
     procedure Hide; virtual;
     /// <summary>idEntity::Show</summary>
@@ -608,8 +609,19 @@ end;
 
 procedure TD3Entity.SetColor(const AColor: TIdVec4);
 begin
-  SetColor(AColor.X, AColor.Y, AColor.Z);
+  FShaderParms[D3_SHADERPARM_RED] := AColor.X;
+  FShaderParms[D3_SHADERPARM_GREEN] := AColor.Y;
+  FShaderParms[D3_SHADERPARM_BLUE] := AColor.Z;
   FShaderParms[D3_SHADERPARM_ALPHA] := AColor.W;
+end;
+
+// idEntity::Event_SetShaderParms writes the parameters, it is not a SetColor that a class overrides
+procedure TD3Entity.EventSetShaderParms(const ARed, AGreen, ABlue, AAlpha: Single);
+begin
+  FShaderParms[D3_SHADERPARM_RED] := ARed;
+  FShaderParms[D3_SHADERPARM_GREEN] := AGreen;
+  FShaderParms[D3_SHADERPARM_BLUE] := ABlue;
+  FShaderParms[D3_SHADERPARM_ALPHA] := AAlpha;
 end;
 
 procedure TD3Entity.SetColor(const ARed, AGreen, ABlue: Single);
@@ -649,13 +661,16 @@ end;
 procedure TD3Entity.EventGetColor;
 var
   LThreads: ID3ScriptThreads;
+  LColor: TIdVec4;
 begin
   if not Assigned(FGame) then
     Exit;
   LThreads := FGame.GetScriptThreads;
-  if Assigned(LThreads) then
-    LThreads.ReturnVector(TIdVec3.Create(FShaderParms[D3_SHADERPARM_RED], FShaderParms[D3_SHADERPARM_GREEN],
-      FShaderParms[D3_SHADERPARM_BLUE]));
+  if not Assigned(LThreads) then
+    Exit;
+  // through GetColor: a light answers with the colour of its light
+  LColor := GetColor;
+  LThreads.ReturnVector(TIdVec3.Create(LColor.X, LColor.Y, LColor.Z));
 end;
 
 class procedure TD3Entity.DeclareShaderEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
@@ -673,8 +688,8 @@ begin
   AType.AddEvent(AEvents.SetShaderParms,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
-      TD3Entity(ATarget).SetColor(TIdVec4.Create(AArgs[0].FloatValue, AArgs[1].FloatValue, AArgs[2].FloatValue,
-        AArgs[3].FloatValue));
+      TD3Entity(ATarget).EventSetShaderParms(AArgs[0].FloatValue, AArgs[1].FloatValue, AArgs[2].FloatValue,
+        AArgs[3].FloatValue);
     end);
   AType.AddEvent(AEvents.SetColor,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

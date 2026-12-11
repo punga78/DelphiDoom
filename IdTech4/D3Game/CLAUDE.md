@@ -182,7 +182,7 @@ Licenza: `StaticEntity` deriva da `Misc.cpp` ed `Entity.cpp` (GPL v3 o successiv
 - La classe **non e' in `TD3WorldClasses`** (come `idPlayerStart`, per non cambiare la numerazione dei tipi dei golden): la dichiarano `TD3GameComposition` e il rig delle mappe con `TD3StaticEntity.Declare`, prima di `TD3ClassSystem.Init`.
 - Un `model` con `.prt` **estrae un numero casuale** (`RandomInt( 32767 )`): fa parte della sequenza del gioco.
 - Come per `UpdateVisuals`, il `BecomeActive( TH_UPDATEVISUALS )` di `Event_Activate` non e' portato: senza `Present` l'entita' non lascerebbe mai la lista attiva.
-- Il colore e gli altri parametri di shader sono di `idEntity` (ondata 22); nessun renderer li legge ancora.
+- Il colore e gli altri parametri di shader sono di `idEntity` (ondata 22; `idLight` ne ha una seconda copia, ondata 24); nessun renderer li legge ancora.
 - **Non portati**: `Save`/`Restore`, snapshot, `ShowEditingDialog`, la gui di `Think`, `idFuncEmitter` e le altre sottoclassi di `idStaticEntity`.
 - Che nei `.def` veri `func_static` abbia `spawnclass idStaticEntity` non e' verificabile senza dati. `Fade` non ha ancora chiamanti (nel C++ lo chiama `idTarget_SetInfluence`, non portato).
 - Un `func_static` con modello a mesh (`.lwo`/`.ase`) resta senza clip model (limite dell'ondata 20): su di lui `solid` non ha effetto, solo quelli fatti di brush diventano solidi.
@@ -201,7 +201,7 @@ Licenza: le unit `Target*` derivano da `Target.cpp` e hanno l'intestazione GPL v
 - Come per `idStaticEntity`, i target **non sono in `TD3WorldClasses`**: li dichiarano `TD3GameComposition` e il rig delle mappe, prima di `TD3ClassSystem.Init`.
 - Un indice fuori intervallo e' un avviso in `setShaderParm` e un errore in `getShaderParm` (come nel C++).
 - `idTarget_SetShaderParm` con `toggle` scrive il valore invertito nei propri `spawnArgs`; il colore cambia solo se c'e' la chiave `_color`.
-- **Non portati**: `UpdateVisuals` (nessun renderer), il parametro di luce di `idTarget_SetShaderTime` (`idLight`), il `SHADERPARM_MODE` che porte e mover scrivono su se stessi e sui `buddy`; `idTarget_WaitForButton` (`usercmd`), `_Give` e `_GiveEmail` (item, PDA), `_SetModel` (renderer), `_SetInfluence`, `_LightFadeIn/Out` (`idLight`), `_SetGlobalShaderTime` (`_EndLevel` e `_SessionCommand`: ondata 23).
+- **Non portati**: `UpdateVisuals` (nessun renderer), il `SHADERPARM_MODE` che porte e mover scrivono su se stessi e sui `buddy`; `idTarget_WaitForButton` (`usercmd`), `_Give` e `_GiveEmail` (item, PDA), `_SetModel` (renderer), `_SetInfluence`, `_SetGlobalShaderTime` (`_EndLevel` e `_SessionCommand`: ondata 23; `_LightFadeIn/Out` e la luce di `_SetShaderTime`: ondata 24).
 - Che nei `.def` veri `target_*` abbia quelle `spawnclass` non e' verificabile senza dati.
 - **Test** (progetto `Tests.D3Host`): `D3Game.ShaderParms` (6), `D3Game.Targets` (9), compilati e non eseguiti; nessuna parita' col C++.
 
@@ -220,6 +220,20 @@ Licenza: le unit `Target*` derivano da `Target.cpp` e hanno l'intestazione GPL v
 - **Non portati**: lo stato persistente del giocatore tra le mappe, la chiave `devmap` del serverinfo, il menu di riavvio dopo `died`, `stoprecording`, il comando `endOfDemo`; `idPlayer` che chiede `died`.
 - Una `map` verso un file che non c'e' esce da `Frame` come errore del gioco (`Couldn't load`): il programma termina con codice 1.
 - **Test** (progetto `Tests.D3Host`): `D3Game.SessionCommands` (7 piu' 6 casi di lettura del comando), uno in `Doom3.Application`; compilati e non eseguiti; nessuna parita' col C++.
+
+### Ondata 24: `idLight`, la sola logica, e `idTarget_LightFadeIn/Out`
+
+| C++ | Pascal |
+|---|---|
+| `idLight` (`Spawn`, `SetLightLevel`, `GetColor`/`SetColor`, `SetShader`, `SetLightParm(s)`, `SetRadius(XYZ)`, `On`, `Off`, `Fade`, `FadeIn/Out`, `Killed`, `BecomeBroken`, `Think`, eventi) | `TD3Light` (`Light`; `On`/`Off` sono `SwitchOn`/`SwitchOff`) |
+| `idGameEdit::ParseSpawnArgsToRenderLight`, `renderLight_t` | `TD3RenderLight.Parse` (`RenderLight`) |
+| `idTarget_LightFadeIn`, `_LightFadeOut`, il parametro di luce di `idTarget_SetShaderTime` | `Target.LightFadeIn`, `Target.LightFadeOut`, `Target.SetShaderTime` |
+
+- La luce ha **due insiemi di parametri**: quelli di `renderLight` (letti da `GetColor`) e quelli dell'entita'. `SetColor`/`GetColor` di `TD3Entity` sono ora virtuali (come nel C++); `setShaderParms` degli script scrive i parametri senza passare da `SetColor` (come `Event_SetShaderParms`).
+- Gli eventi della luce sono definiti da `TD3Light.Declare` nel registro (non in `TD3EntityEvents`, per non cambiare la numerazione degli eventi dei rig di parita'); la luce non e' in `TD3WorldClasses`.
+- **Non portati**: render e suono (`Present`, `lightDef`, `soundWasPlaying`, `<postspawn>` che condivide l'emettitore), `TH_UPDATEVISUALS`, la rotazione della luce (`light_rotation`, `rotation`, `angle`) e l'origine relativa alla fisica, il modello rotto di una luce con `health` (serve `renderModelManager`: restano `takedamage`, il contenuto solido, i bersagli, `mtr_broken`; `broken` e' ignorata), il materiale (solo il nome), `def_damage` del server, `Save`/`Restore`. `Killed` non riceve l'attaccante: i bersagli di una luce rotta dal danno sono attivati da nessuno.
+- Che nei `.def` veri `light` abbia `spawnclass idLight` non e' verificabile senza dati.
+- **Test**: `Tests.D3Game.Light` (10, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
 
 ## Decisioni
 

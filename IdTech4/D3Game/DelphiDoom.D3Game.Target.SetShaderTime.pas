@@ -40,7 +40,8 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity;
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Light;
 
 class procedure TD3TargetSetShaderTime.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
@@ -62,7 +63,11 @@ begin
   begin
     LEntity := GetTarget(LIndex);
     if Assigned(LEntity) then
+    begin
       LEntity.SetShaderParm(D3_SHADERPARM_TIMEOFFSET, -LSeconds);
+      if LEntity is TD3Light then
+        TD3Light(LEntity).SetLightParm(D3_SHADERPARM_TIMEOFFSET, -LSeconds);
+    end;
   end;
 end;
 
