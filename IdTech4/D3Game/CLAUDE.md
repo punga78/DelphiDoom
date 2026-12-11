@@ -196,7 +196,7 @@ Licenza: `StaticEntity` deriva da `Misc.cpp` ed `Entity.cpp` (GPL v3 o successiv
 | `getShaderParm`, `setShaderParm`, `setShaderParms`, `setColor`, `getColor` | `TD3Entity.DeclareEvents`; `ID3ScriptThreads.ReturnVector` (nuovo) |
 | `idTarget` e `_Remove`, `_Show`, `_Damage`, `_SetShaderParm`, `_SetShaderTime`, `_FadeEntity` | `TD3Target*` (`Target`, `Target.*`), dichiarate da `TD3TargetClasses.Declare` (`Target.Classes`) |
 
-Licenza: le unit `Target*` derivano da `Target.cpp` (GPL v3 o successiva con gli Additional Terms) (anche `Target.Classes` porta la stessa intestazione); i test sono GPL v2 o successiva.
+Licenza: le unit `Target*` derivano da `Target.cpp` e hanno l'intestazione GPL v3 o successiva con gli Additional Terms (anche `Target.Classes`); i test sono GPL v2 o successiva.
 
 - Come per `idStaticEntity`, i target **non sono in `TD3WorldClasses`**: li dichiarano `TD3GameComposition` e il rig delle mappe, prima di `TD3ClassSystem.Init`.
 - Un indice fuori intervallo e' un avviso in `setShaderParm` e un errore in `getShaderParm` (come nel C++).
