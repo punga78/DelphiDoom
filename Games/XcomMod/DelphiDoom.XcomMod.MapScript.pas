@@ -144,6 +144,8 @@ type
 implementation
 
 const
+  SMapScriptListLengths = 'Xcom: map script lists of different lengths';
+  SMapScriptRangeCheck = 'vector::_M_range_check';
   /// <summary>MapBlockType: MT_UNDEFINED and MT_DEFAULT</summary>
   MT_UNDEFINED = -1;
   MT_DEFAULT = 0;
@@ -216,7 +218,7 @@ begin
     begin
       // the C++ reads the frequencies and uses with at(): a shorter list throws out_of_range
       if (LIndex >= Length(FFrequenciesTemp)) or (LIndex >= Length(FMaxUsesTemp)) then
-        raise EXcomModException.Create('Xcom: map script lists of different lengths');
+        raise EXcomModException.Create(SMapScriptListLengths);
       if LPick < FFrequenciesTemp[LIndex] then
       begin
         Result := AItems[LIndex];
@@ -389,7 +391,7 @@ begin
     else
     begin
       if Length(FFrequencies) = 0 then
-        raise EXcomModException.Create('vector::_M_range_check');
+        raise EXcomModException.Create(SMapScriptRangeCheck);
       FFrequencies[0] := LField.AsInteger(1);
     end;
   end;
@@ -410,7 +412,7 @@ begin
     else
     begin
       if Length(FMaxUses) = 0 then
-        raise EXcomModException.Create('vector::_M_range_check');
+        raise EXcomModException.Create(SMapScriptRangeCheck);
       FMaxUses[0] := LField.AsInteger(-1);
     end;
   end;

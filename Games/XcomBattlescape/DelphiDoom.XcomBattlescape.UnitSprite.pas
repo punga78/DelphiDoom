@@ -46,6 +46,7 @@ uses
   DelphiDoom.XcomMod.Armor, DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomBattle.Types;
 
 const
+  SDrawingRoutineNotPorted = 'The drawing routine %d is not ported';
   // ForcedTorso: TORSO_USE_GENDER = 0 (TXcomArmor), then these
   TORSO_ALWAYS_MALE = 1;
   TORSO_ALWAYS_FEMALE = 2;
@@ -70,7 +71,7 @@ begin
     20: DrawRoutine20;
     21: DrawRoutine21;
   else
-    raise EXcomBattlescapeDrawException.CreateFmt('The drawing routine %d is not ported', [FDrawingRoutine]);
+    raise EXcomBattlescapeDrawException.CreateFmt(SDrawingRoutineNotPorted, [FDrawingRoutine]);
   end;
 end;
 

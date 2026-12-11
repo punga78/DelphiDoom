@@ -59,6 +59,10 @@ type
 
 implementation
 
+const
+  SAlienBaseOutsideRegions = 'An alien base is not inside any region';
+  SUndefinedBaseMission = 'Alien Base tried to generate undefined mission: %s';
+
 { TXcomAlienPlanner }
 
 constructor TXcomAlienPlanner.Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset;
@@ -221,7 +225,7 @@ begin
     begin
       LRegion := TXcomGeography.LocateRegion(FGame, ABase.Longitude, ABase.Latitude);
       if not Assigned(LRegion) then
-        raise EXcomStrategyException.Create('An alien base is not inside any region');
+        raise EXcomStrategyException.Create(SAlienBaseOutsideRegions);
       LMission := TXcomAlienMission.Create(LRule);
       FGame.ActiveMissions.Add(LMission);
       LMission.SetRegion(LRegion.Rules.RegionType, FRuleset.Regions.Find(LRegion.Rules.RegionType));
@@ -232,7 +236,7 @@ begin
     end;
   end
   else if LName <> '' then
-    raise EXcomStrategyException.Create('Alien Base tried to generate undefined mission: ' + LName);
+    raise EXcomStrategyException.CreateFmt(SUndefinedBaseMission, [LName]);
 end;
 
 procedure TXcomAlienPlanner.Daily;

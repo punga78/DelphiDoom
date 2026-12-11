@@ -39,6 +39,9 @@ uses
   DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.AIModule, DelphiDoom.XcomMod.RuleUnit,
   DelphiDoom.XcomMod.RuleItem;
 
+const
+  SUnitRulesNotFound = 'The unit rules %s do not exist';
+
 constructor TXcomUnitConverter.Create(const ASave: TXcomSavedBattleGame; const AEngine: TXcomTileEngine;
   const ARuleset: TXcomRuleset; ADifficulty: Integer);
 begin
@@ -77,7 +80,7 @@ begin
   FSave.TileAt(LPosition).SetUnit(nil);
   LRules := FRuleset.Units.Find(LNewType);
   if not Assigned(LRules) then
-    raise EXcomBattleException.CreateFmt('The unit rules %s do not exist', [LNewType]);
+    raise EXcomBattleException.CreateFmt(SUnitRulesNotFound, [LNewType]);
   LTerroristWeapon := Copy(LRules.Race, 5, MaxInt) + '_WEAPON';
   LWeaponRules := FRuleset.Items.Find(LTerroristWeapon);
   LNew := TXcomBattleUnit.Create(FSave.Context, LRules, FACTION_HOSTILE, FSave.Units.Last.Id + 1,

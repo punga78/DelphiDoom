@@ -76,6 +76,14 @@ type
 
 implementation
 
+const
+  SNoBaseForMission = 'Corrupted save: Invalid base for mission.';
+  SMissionHasNoWaves = 'Xcom: the mission has no waves';
+  SWaveCountdown = 'Xcom: the wave countdown must be a multiple of 30 minutes';
+  SMissionIdReassigned = 'Xcom: reassigning the id of a mission';
+  SMissionNotInitialized = 'Xcom: uninitialized mission';
+  SUfoNotBroughtDown = 'Xcom: the UFO was not brought down';
+
 { TXcomAlienMission }
 
 constructor TXcomAlienMission.Create(const ARule: TXcomRuleAlienMission);
@@ -116,7 +124,7 @@ begin
     end;
     FBase := ATargets.FindAlienBase(LId, LMarker);
     if not Assigned(FBase) then
-      raise EXcomSaveException.Create('Corrupted save: Invalid base for mission.');
+      raise EXcomSaveException.Create(SNoBaseForMission);
   end;
   FMissionSiteZone := TXcomNodeReader.ReadInteger(ANode, 'missionSiteZone', FMissionSiteZone);
 end;
@@ -154,7 +162,7 @@ begin
   if AInitialCount = 0 then
   begin
     if FRule.WaveCount = 0 then
-      raise EXcomSaveException.Create('Xcom: the mission has no waves');
+      raise EXcomSaveException.Create(SMissionHasNoWaves);
     LSpawnTimer := FRule.Waves[0].SpawnTimer div 30;
     FSpawnCountdown := (LSpawnTimer div 2 + Cardinal(ARandom.Generate(0, Integer(LSpawnTimer)))) * 30;
   end
@@ -165,7 +173,7 @@ end;
 procedure TXcomAlienMission.SetWaveCountdown(AMinutes: Cardinal);
 begin
   if (AMinutes = 0) or (AMinutes mod 30 <> 0) then
-    raise EXcomSaveException.Create('Xcom: the wave countdown must be a multiple of 30 minutes');
+    raise EXcomSaveException.Create(SWaveCountdown);
   if IsOver then
     Exit;
   FSpawnCountdown := AMinutes;
@@ -174,14 +182,14 @@ end;
 procedure TXcomAlienMission.SetId(AId: Integer);
 begin
   if FUniqueId <> 0 then
-    raise EXcomSaveException.Create('Xcom: reassigning the id of a mission');
+    raise EXcomSaveException.Create(SMissionIdReassigned);
   FUniqueId := AId;
 end;
 
 function TXcomAlienMission.Id: Integer;
 begin
   if FUniqueId = 0 then
-    raise EXcomSaveException.Create('Xcom: uninitialized mission');
+    raise EXcomSaveException.Create(SMissionNotInitialized);
   Result := FUniqueId;
 end;
 
@@ -206,7 +214,7 @@ end;
 procedure TXcomAlienMission.UfoShotDown(AUfoCrashedOrDestroyed: Boolean; const ARandom: IXcomRandom);
 begin
   if not AUfoCrashedOrDestroyed then
-    raise EXcomSaveException.Create('Xcom: the UFO was not brought down');
+    raise EXcomSaveException.Create(SUfoNotBroughtDown);
   if FNextWave <> Cardinal(FRule.WaveCount) then
     Inc(FSpawnCountdown, 30 * Cardinal(ARandom.Generate(0, 400) + 48));
 end;

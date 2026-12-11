@@ -48,6 +48,9 @@ type
 
 implementation
 
+const
+  STrajectoryNotFound = '%s not found';
+
 { TXcomMissionThinker }
 
 constructor TXcomMissionThinker.Create(const ARuleset: TXcomRuleset; const ALand: IXcomLandMap;
@@ -101,7 +104,7 @@ begin
   LWave := AMission.Rule.Waves[AMission.NextWave];
   LTrajectory := FRuleset.UfoTrajectories.Find(LWave.Trajectory);
   if not Assigned(LTrajectory) then
-    raise EXcomStrategyException.CreateFmt('%s not found', [LWave.Trajectory]);
+    raise EXcomStrategyException.CreateFmt(STrajectoryNotFound, [LWave.Trajectory]);
   LUfo := FSpawner.SpawnUfo(AMission, AGame, LWave, LTrajectory);
   if Assigned(LUfo) then
     // some missions may not spawn a UFO

@@ -30,6 +30,9 @@ type
 
 implementation
 
+const
+  SRaceMemberNotFound = 'Xcom: the race %s has no member %d';
+
 { TXcomAlienRace }
 
 constructor TXcomAlienRace.Create(const AId: string);
@@ -47,7 +50,7 @@ end;
 function TXcomAlienRace.GetMember(AIndex: Integer): string;
 begin
   if (AIndex < 0) or (AIndex >= Length(FMembers)) then
-    raise EXcomModException.CreateFmt('Xcom: the race %s has no member %d', [FId, AIndex]);
+    raise EXcomModException.CreateFmt(SRaceMemberNotFound, [FId, AIndex]);
   Result := FMembers[AIndex];
 end;
 

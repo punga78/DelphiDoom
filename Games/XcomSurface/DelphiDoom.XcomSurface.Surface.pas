@@ -107,6 +107,10 @@ type
 
 implementation
 
+const
+  SZeroOffsetMultiplier = 'Xcom: Surface.Offset with a zero multiplier';
+  SZeroOffsetBlock = 'Xcom: Surface.OffsetBlock with a zero multiplier or block';
+
 { TXcomSurface }
 
 constructor TXcomSurface.Create(AWidth, AHeight: Integer; AX: Integer; AY: Integer);
@@ -203,7 +207,7 @@ begin
   if AOffset = 0 then
     Exit;
   if AMul = 0 then
-    raise EXcomSurfaceException.Create('Xcom: Surface.Offset with a zero multiplier');
+    raise EXcomSurfaceException.Create(SZeroOffsetMultiplier);
   LX := 0;
   LY := 0;
   while (LX < Width) and (LY < Height) do
@@ -233,7 +237,7 @@ begin
   if AOffset = 0 then
     Exit;
   if (AMul = 0) or (ABlock = 0) then
-    raise EXcomSurfaceException.Create('Xcom: Surface.OffsetBlock with a zero multiplier or block');
+    raise EXcomSurfaceException.Create(SZeroOffsetBlock);
   LX := 0;
   LY := 0;
   while (LX < Width) and (LY < Height) do

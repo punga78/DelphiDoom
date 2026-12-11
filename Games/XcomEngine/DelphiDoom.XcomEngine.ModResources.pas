@@ -142,6 +142,9 @@ uses
   DelphiDoom.Xcom.BattlescapePalette;
 
 const
+  SSurfaceNotFound = 'Surface %s not found';
+  SFontNotFound = 'Font %s not found';
+  SPaletteNotFound = 'Palette %s not found';
   PALETTE_NAMES: array[0..4] of string = ('PAL_GEOSCAPE', 'PAL_BASESCAPE', 'PAL_GRAPHS', 'PAL_UFOPAEDIA',
     'PAL_BATTLEPEDIA');
   SCREEN_WIDTH = 320;
@@ -688,7 +691,7 @@ begin
     if not FGameData.Files.Exists(LPath) and FGameData.Files.Exists('UFOGRAPH/' + AName) then
       LPath := 'UFOGRAPH/' + AName;
     if not FGameData.Files.Exists(LPath) then
-      raise EXcomEngineException.Create('Surface ' + AName + ' not found');
+      raise EXcomEngineException.CreateFmt(SSurfaceNotFound, [AName]);
     LImage := FGameData.LoadImage(LPath, SCREEN_WIDTH, SCREEN_HEIGHT, LPalette);
   end;
   Result := TXcomSurface.Create(LImage.Width, LImage.Height);
@@ -753,7 +756,7 @@ end;
 function TXcomModResources.GetFont(const AName: string): TXcomFont;
 begin
   if not FFonts.TryGetValue(AName, Result) then
-    raise EXcomEngineException.Create('Font ' + AName + ' not found');
+    raise EXcomEngineException.CreateFmt(SFontNotFound, [AName]);
 end;
 
 function TXcomModResources.GetInterface(const AId: string): TXcomRuleInterface;
@@ -767,7 +770,7 @@ var
   LBox: TXcomPaletteBox;
 begin
   if not FPalettes.TryGetValue(AName, LBox) then
-    raise EXcomEngineException.Create('Palette ' + AName + ' not found');
+    raise EXcomEngineException.CreateFmt(SPaletteNotFound, [AName]);
   Result := @LBox.Colors[0];
 end;
 

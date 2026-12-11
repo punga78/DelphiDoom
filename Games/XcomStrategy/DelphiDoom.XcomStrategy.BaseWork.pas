@@ -66,6 +66,9 @@ type
 
 implementation
 
+const
+  STransferItemNotFound = '%s not found';
+
 { TXcomBaseWork }
 
 constructor TXcomBaseWork.Create(const AGame: TXcomSavedGame; const ARuleset: TXcomRuleset;
@@ -156,7 +159,7 @@ begin
         begin
           LItem := FRuleset.Items.Find(LTransfer.ItemId);
           if not Assigned(LItem) then
-            raise EXcomStrategyException.CreateFmt('%s not found', [LTransfer.ItemId]);
+            raise EXcomStrategyException.CreateFmt(STransferItemNotFound, [LTransfer.ItemId]);
           if LItem.BattleType = TXcomRuleItem.BT_NONE then
             for LCraft := 0 to LBase.Crafts.Count - 1 do
               LBase.Crafts[LCraft].ReuseItem(LTransfer.ItemId, FRuleset);

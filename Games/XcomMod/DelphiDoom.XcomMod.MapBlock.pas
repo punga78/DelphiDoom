@@ -70,6 +70,9 @@ type
 
 implementation
 
+const
+  SMapBlockSize = 'Error: MapBlock %s: Size must be divisible by ten';
+
 { TXcomPosition }
 
 class function TXcomPosition.Make(AX, AY, AZ: Integer): TXcomPosition;
@@ -192,7 +195,7 @@ begin
   FSizeY := TXcomNodeReader.ReadInteger(ANode, 'length', FSizeY);
   FSizeZ := TXcomNodeReader.ReadInteger(ANode, 'height', FSizeZ);
   if (FSizeX mod 10 <> 0) or (FSizeY mod 10 <> 0) then
-    raise EXcomModException.Create('Error: MapBlock ' + FName + ': Size must be divisible by ten');
+    raise EXcomModException.CreateFmt(SMapBlockSize, [FName]);
   FGroups := ReadGroup(ANode, 'groups', FGroups);
   FRevealedFloors := ReadGroup(ANode, 'revealedFloors', FRevealedFloors);
   ReadItems(ANode);

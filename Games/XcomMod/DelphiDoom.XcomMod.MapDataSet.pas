@@ -65,6 +65,9 @@ type
 
 implementation
 
+const
+  SMcdObjectNotFound = 'MCD %s has no object %u';
+
 { TXcomMapDataSet }
 
 constructor TXcomMapDataSet.Create(const AName: string);
@@ -90,7 +93,7 @@ end;
 function TXcomMapDataSet.GetObject(AIndex: Cardinal): TXcomMapData;
 begin
   if AIndex >= Cardinal(FObjects.Count) then
-    raise EXcomModException.CreateFmt('MCD %s has no object %u', [FName, AIndex]);
+    raise EXcomModException.CreateFmt(SMcdObjectNotFound, [FName, AIndex]);
   Result := FObjects[AIndex];
 end;
 

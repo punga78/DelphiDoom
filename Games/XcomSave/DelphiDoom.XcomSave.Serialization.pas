@@ -41,6 +41,12 @@ type
 
 implementation
 
+const
+  SCannotReadSize = 'Xcom: unserializeInt does not read %d bytes';
+  SByteOverflow = 'Xcom: %d does not fit in one byte';
+  SWordOverflow = 'Xcom: %d does not fit in two bytes';
+  SCannotWriteSize = 'Xcom: serializeInt does not write %d bytes';
+
 { TXcomSerialization }
 
 class function TXcomSerialization.UnserializeInt(const ABuffer: TBytes; AOffset: Integer;
@@ -55,7 +61,7 @@ begin
       Result := Integer(Cardinal(ABuffer[AOffset]) or (Cardinal(ABuffer[AOffset + 1]) shl 8) or
         (Cardinal(ABuffer[AOffset + 2]) shl 16) or (Cardinal(ABuffer[AOffset + 3]) shl 24));
   else
-    raise EXcomSerializationException.CreateFmt('Xcom: unserializeInt does not read %d bytes', [ASizeKey]);
+    raise EXcomSerializationException.CreateFmt(SCannotReadSize, [ASizeKey]);
   end;
 end;
 
@@ -66,13 +72,13 @@ begin
     1:
       begin
         if AValue >= 256 then
-          raise EXcomSerializationException.CreateFmt('Xcom: %d does not fit in one byte', [AValue]);
+          raise EXcomSerializationException.CreateFmt(SByteOverflow, [AValue]);
         ABuffer[AOffset] := Byte(AValue and $FF);
       end;
     2:
       begin
         if AValue >= 65536 then
-          raise EXcomSerializationException.CreateFmt('Xcom: %d does not fit in two bytes', [AValue]);
+          raise EXcomSerializationException.CreateFmt(SWordOverflow, [AValue]);
         ABuffer[AOffset] := Byte(AValue and $FF);
         ABuffer[AOffset + 1] := Byte((AValue shr 8) and $FF);
       end;
@@ -84,7 +90,7 @@ begin
         ABuffer[AOffset + 3] := Byte((AValue shr 24) and $FF);
       end;
   else
-    raise EXcomSerializationException.CreateFmt('Xcom: serializeInt does not write %d bytes', [ASizeKey]);
+    raise EXcomSerializationException.CreateFmt(SCannotWriteSize, [ASizeKey]);
   end;
 end;
 

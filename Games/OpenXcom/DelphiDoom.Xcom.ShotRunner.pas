@@ -93,6 +93,9 @@ uses
   DelphiDoom.XcomEngine.MemoryTrueColorVideoDevice;
 
 const
+  SBadUntilStep = 'Bad step: until:%s';
+  SBadStep = 'Bad step: %s';
+  SUnknownStep = 'Unknown step: %s';
   // KMOD_LCTRL of SDL 1.2
   XCOM_KMOD_LEFT_CTRL = $0040;
 
@@ -194,7 +197,7 @@ begin
   // until:Name,ms
   LParts := AValue.Split([',']);
   if Length(LParts) <> 2 then
-    raise Exception.Create('Bad step: until:' + AValue);
+    raise Exception.CreateFmt(SBadUntilStep, [AValue]);
   LLimit := StrToInt(LParts[1]);
   LStart := FClock.Milliseconds;
   while (Integer(FClock.Milliseconds - LStart) < LLimit) and not FGame.IsQuitting
@@ -313,7 +316,7 @@ var
 begin
   LPosition := Pos(':', AStep);
   if LPosition = 0 then
-    raise Exception.Create('Bad step: ' + AStep);
+    raise Exception.CreateFmt(SBadStep, [AStep]);
   LName := LowerCase(Copy(AStep, 1, LPosition - 1));
   LValue := Copy(AStep, LPosition + 1, MaxInt);
   if LName = 'wait' then
@@ -337,7 +340,7 @@ begin
     // on:Name=step+step
     LPosition := Pos('=', LValue);
     if LPosition = 0 then
-      raise Exception.Create('Bad step: ' + AStep);
+      raise Exception.CreateFmt(SBadStep, [AStep]);
     LParts := [Copy(LValue, 1, LPosition - 1).ToLowerInvariant, Copy(LValue, LPosition + 1, MaxInt)];
     if FHandlers.IndexOfName(LParts[0]) >= 0 then
       FHandlers.Delete(FHandlers.IndexOfName(LParts[0]));
@@ -349,14 +352,14 @@ begin
     // drag:x1,y1,x2,y2,button
     LParts := LValue.Split([',']);
     if Length(LParts) <> 5 then
-      raise Exception.Create('Bad step: ' + AStep);
+      raise Exception.CreateFmt(SBadStep, [AStep]);
     Drag(StrToInt(LParts[0]), StrToInt(LParts[1]), StrToInt(LParts[2]), StrToInt(LParts[3]), StrToInt(LParts[4]));
   end
   else if (LName = 'click') or (LName = 'rclick') or (LName = 'move') then
   begin
     LParts := LValue.Split([',']);
     if Length(LParts) <> 2 then
-      raise Exception.Create('Bad step: ' + AStep);
+      raise Exception.CreateFmt(SBadStep, [AStep]);
     if LName = 'click' then
       Click(StrToInt(LParts[0]), StrToInt(LParts[1]))
     else if LName = 'rclick' then
@@ -365,7 +368,7 @@ begin
       Move(StrToInt(LParts[0]), StrToInt(LParts[1]));
   end
   else
-    raise Exception.Create('Unknown step: ' + AStep);
+    raise Exception.CreateFmt(SUnknownStep, [AStep]);
 end;
 
 procedure TXcomShotRunner.Run(const ASteps: TArray<string>);

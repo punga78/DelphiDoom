@@ -102,6 +102,7 @@ uses
   DelphiDoom.XcomAudio.Intf;
 
 const
+  SOptionNeedsValue = '%s needs a value';
   DEFAULT_VERSION = '1.0 git 2026-06-05 22:05';
 
 type
@@ -286,7 +287,7 @@ var
   begin
     // the message and the class the program has always printed for an argument without its value
     if LCursor.Remaining = 0 then
-      raise Exception.CreateFmt('%s needs a value', [LName]);
+      raise Exception.CreateFmt(SOptionNeedsValue, [LName]);
     Result := LCursor.Value;
   end;
 

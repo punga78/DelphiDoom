@@ -35,6 +35,9 @@ implementation
 uses
   DelphiDoom.Png.Intf, DelphiDoom.Xcom.Types;
 
+const
+  SNoFrameToSave = 'TXcomTrueColorShot: no frame to save';
+
 constructor TXcomTrueColorShot.Create(APng: TPngClient; const AFiles: IFileStore);
 begin
   inherited Create;
@@ -52,7 +55,7 @@ var
   LBytes: TBytes;
 begin
   if (AWidth <= 0) or (AHeight <= 0) or (Length(APixels) < AWidth * AHeight) then
-    raise EArgumentException.Create('TXcomTrueColorShot: no frame to save');
+    raise EArgumentException.Create(SNoFrameToSave);
   // blue, green, red and a byte that is not written
   LBytes := FPng.Encode(Pointer(@APixels[0]), AWidth, AHeight, DDPNG_FORMAT_BGRX);
   if not FFiles.Write(AFileName, @LBytes[0], Length(LBytes)) then

@@ -75,6 +75,9 @@ type
 
 implementation
 
+const
+  SInventoryNoCost = 'Xcom: the inventory %s has no cost for %s';
+
 { TXcomRuleInventory }
 
 constructor TXcomRuleInventory.Create(const AId: string);
@@ -199,7 +202,7 @@ begin
     Exit(0);
   // the C++ dereferences end() when the section has no cost for the other one: an error here
   if not FCosts.TryGetValue(ASlot.Id, Result) then
-    raise EXcomModException.CreateFmt('Xcom: the inventory %s has no cost for %s', [FId, ASlot.Id]);
+    raise EXcomModException.CreateFmt(SInventoryNoCost, [FId, ASlot.Id]);
 end;
 
 end.

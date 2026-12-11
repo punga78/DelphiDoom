@@ -537,6 +537,8 @@ type
 implementation
 
 const
+  STileFieldSize = 'Xcom: a tile field of %d bytes is not supported';
+  SNoLoftemps = 'Xcom: a unit has no loftemps entry for the tile';
   // the floating point constants of BattleUnit::directionTo (M_PI_4 is a double)
   PI_QUARTER: Double = 0.78539816339744830962;
 
@@ -809,7 +811,7 @@ var
         Result := Integer(Cardinal(ABuffer[AOffset]) or (Cardinal(ABuffer[AOffset + 1]) shl 8) or
           (Cardinal(ABuffer[AOffset + 2]) shl 16) or (Cardinal(ABuffer[AOffset + 3]) shl 24));
     else
-      raise EXcomBattleException.CreateFmt('Xcom: a tile field of %d bytes is not supported', [ASize]);
+      raise EXcomBattleException.CreateFmt(STileFieldSize, [ASize]);
     end;
     Inc(AOffset, ASize);
   end;
@@ -2743,7 +2745,7 @@ end;
 function TXcomBattleUnit.GetLoftemps(AEntry: Integer): Integer;
 begin
   if (AEntry < 0) or (AEntry >= Length(FLoftempsSet)) then
-    raise EXcomBattleException.Create('Xcom: a unit has no loftemps entry for the tile');
+    raise EXcomBattleException.Create(SNoLoftemps);
   Result := FLoftempsSet[AEntry];
 end;
 

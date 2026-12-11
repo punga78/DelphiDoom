@@ -115,6 +115,13 @@ type
 
 implementation
 
+const
+  SUnknownUfoMission = 'Unknown UFO mission, save file is corrupt.';
+  SUnknownUfoTrajectory = 'Unknown UFO trajectory, save file is corrupt.';
+  SUfoWithoutMission = 'Xcom: the UFO has no mission or trajectory';
+  SLandedUfoTime = 'Xcom: wrong time management of a landed UFO';
+  SUfoMissionSetOnce = 'Xcom: the mission of a UFO is set once, with a mission and a trajectory';
+
 { TXcomUfo }
 
 constructor TXcomUfo.Create(const ARules: TXcomRuleUfo);
@@ -198,14 +205,14 @@ begin
     LMissionId := LMission.AsInteger;
     FMission := AMissions.FindMission(LMissionId);
     if not Assigned(FMission) then
-      raise EXcomSaveException.Create('Unknown UFO mission, save file is corrupt.');
+      raise EXcomSaveException.Create(SUnknownUfoMission);
     LTrajectory := TXcomNodeReader.Field(ANode, 'trajectory');
     if not LTrajectory.IsDefined then
       raise TXcomNodeReader.BadConversion(ANode);
     LId := TXcomNodeReader.TextOf(LTrajectory);
     FTrajectory := ARuleset.UfoTrajectories.Find(LId);
     if not Assigned(FTrajectory) then
-      raise EXcomSaveException.Create('Unknown UFO trajectory, save file is corrupt.');
+      raise EXcomSaveException.Create(SUnknownUfoTrajectory);
     FTrajectoryPoint := TXcomNodeReader.ReadSize(ANode, 'trajectoryPoint', FTrajectoryPoint);
   end;
   FFireCountdown := TXcomNodeReader.ReadInteger(ANode, 'fireCountdown', FFireCountdown);
@@ -242,7 +249,7 @@ begin
   if not ANewBattle then
   begin
     if not Assigned(FMission) or not Assigned(FTrajectory) then
-      raise EXcomSaveException.Create('Xcom: the UFO has no mission or trajectory');
+      raise EXcomSaveException.Create(SUfoWithoutMission);
     TXcomNodeWriter.SetInteger(Result, 'mission', FMission.Id);
     TXcomNodeWriter.SetString(Result, 'trajectory', FTrajectory.Id);
     TXcomNodeWriter.SetString(Result, 'trajectoryPoint', UIntToStr(FTrajectoryPoint));
@@ -390,7 +397,7 @@ begin
     STATUS_LANDED:
       begin
         if FSecondsRemaining < 5 then
-          raise EXcomSaveException.Create('Xcom: wrong time management of a landed UFO');
+          raise EXcomSaveException.Create(SLandedUfoTime);
         Dec(FSecondsRemaining, 5);
       end;
     STATUS_CRASHED:
@@ -436,7 +443,7 @@ end;
 procedure TXcomUfo.SetMissionInfo(const AMission: TXcomAlienMission; const ATrajectory: TXcomUfoTrajectory);
 begin
   if Assigned(FMission) or not Assigned(AMission) or not Assigned(ATrajectory) then
-    raise EXcomSaveException.Create('Xcom: the mission of a UFO is set once, with a mission and a trajectory');
+    raise EXcomSaveException.Create(SUfoMissionSetOnce);
   FMission := AMission;
   FMission.IncreaseLiveUfos;
   FTrajectoryPoint := 0;

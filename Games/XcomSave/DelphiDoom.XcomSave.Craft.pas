@@ -166,6 +166,11 @@ type
 implementation
 
 const
+  SDestinationNeedsTargets = 'Xcom: a craft with a destination needs the targets of the saved game';
+  SNoMaximumFuel = 'Xcom: the craft has no maximum fuel';
+  SNoMaximumDamage = 'Xcom: the craft has no maximum damage';
+  SNoCraftSpeed = 'Xcom: the craft has no speed';
+  SNoFuelBurnt = 'Xcom: the craft burns no fuel';
   SNoWeaponType = 'Xcom: a craft weapon needs a type';
 
 { TXcomCraft }
@@ -250,7 +255,7 @@ begin
     raise TXcomNodeReader.BadConversion(ANode);
   // the C++ of a craft in a transfer passes no saved game (a null pointer that it would use)
   if not Assigned(ATargets) then
-    raise EXcomSaveException.Create('Xcom: a craft with a destination needs the targets of the saved game');
+    raise EXcomSaveException.Create(SDestinationNeedsTargets);
   LType := TXcomNodeReader.TextOf(TXcomNodeReader.Field(ANode, 'type'));
   LId := TXcomNodeReader.Field(ANode, 'id').AsInteger;
   if LType = 'STR_BASE' then
@@ -471,14 +476,14 @@ end;
 function TXcomCraft.FuelPercentage: Integer;
 begin
   if FRules.MaxFuel = 0 then
-    raise EXcomSaveException.Create('Xcom: the craft has no maximum fuel');
+    raise EXcomSaveException.Create(SNoMaximumFuel);
   Result := Floor(FFuel / FRules.MaxFuel * 100.0);
 end;
 
 function TXcomCraft.DamagePercentage: Integer;
 begin
   if FRules.MaxDamage = 0 then
-    raise EXcomSaveException.Create('Xcom: the craft has no maximum damage');
+    raise EXcomSaveException.Create(SNoMaximumDamage);
   Result := Floor(FDamage / FRules.MaxDamage * 100);
 end;
 
@@ -497,14 +502,14 @@ end;
 function TXcomCraft.FuelLimit(const ABase: TXcomTarget): Integer;
 begin
   if FSpeedMaxRadian = 0 then
-    raise EXcomSaveException.Create('Xcom: the craft has no speed');
+    raise EXcomSaveException.Create(SNoCraftSpeed);
   Result := Floor(FuelConsumption(FRules.MaxSpeed) * Distance(ABase) / FSpeedMaxRadian);
 end;
 
 function TXcomCraft.BaseRange: Double;
 begin
   if FuelConsumption(FRules.MaxSpeed) = 0 then
-    raise EXcomSaveException.Create('Xcom: the craft burns no fuel');
+    raise EXcomSaveException.Create(SNoFuelBurnt);
   Result := FFuel / 2.0 / FuelConsumption(FRules.MaxSpeed) * FSpeedMaxRadian;
 end;
 

@@ -62,6 +62,8 @@ type
 implementation
 
 const
+  SUnknownSoldierType = 'Xcom: unknown soldier type %s';
+  SNoClipSize = 'Xcom: the ammo of a vehicle has no clip size';
   SNoSoldierTypes = 'Xcom: the ruleset has no soldier type for a new game';
   SNoCountries = 'Xcom: the ruleset has no country for a new game';
 
@@ -175,7 +177,7 @@ begin
     LType := FRuleset.Soldiers.Index[0];
   LRules := FRuleset.Soldiers.Find(LType);
   if not Assigned(LRules) then
-    raise EXcomSaveException.CreateFmt('Xcom: unknown soldier type %s', [LType]);
+    raise EXcomSaveException.CreateFmt(SUnknownSoldierType, [LType]);
   Result := nil;
   LDuplicate := True;
   LTries := 0;
@@ -273,7 +275,7 @@ begin
           begin
             LAmmoRules := FRuleset.Items.Find(LItemRules.CompatibleAmmo[0]);
             if not Assigned(LAmmoRules) or (LAmmoRules.ClipSize = 0) then
-              raise EXcomSaveException.Create('Xcom: the ammo of a vehicle has no clip size');
+              raise EXcomSaveException.Create(SNoClipSize);
             LBase.StorageItems.AddItem(LItemRules.CompatibleAmmo[0], LVehicle.Ammo div LAmmoRules.ClipSize);
           end;
           LTransport.Vehicles.Delete(LIndex);

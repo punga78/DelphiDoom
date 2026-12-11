@@ -52,6 +52,9 @@ type
 
 implementation
 
+const
+  SResearchCostNotZero = 'Research topic %s has requirements, but the cost is not zero. Sorry, this is not allowed!';
+
 { TXcomRuleResearch }
 
 constructor TXcomRuleResearch.Create(const AName: string);
@@ -78,8 +81,7 @@ begin
     FListOrder := AListOrder;
   // this is necessary, research code assumes it
   if (Length(FRequires) > 0) and (FCost <> 0) then
-    raise EXcomModException.Create('Research topic ' + FName +
-      ' has requirements, but the cost is not zero. Sorry, this is not allowed!');
+    raise EXcomModException.CreateFmt(SResearchCostNotZero, [FName]);
 end;
 
 end.

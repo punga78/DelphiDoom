@@ -70,6 +70,7 @@ uses
   DelphiDoom.XcomBattlescape.TransparencyTable;
 
 const
+  SNoPaletteForDepth = 'The battlescape has no palette for the depth %d';
   SCREEN_WIDTH = 320;
   SCREEN_HEIGHT = 200;
   /// the screens that Mod loads with loadSpk although they are not named .SPK
@@ -314,7 +315,7 @@ function TXcomBattleGraphics.Palette(ADepth: Integer): PXcomColor;
 begin
   ReadPalettes;
   if (ADepth < 0) or (ADepth > High(FPalettes)) or (not FHasPalette[ADepth]) then
-    raise EXcomEngineException.CreateFmt('The battlescape has no palette for the depth %d', [ADepth]);
+    raise EXcomEngineException.CreateFmt(SNoPaletteForDepth, [ADepth]);
   Result := @FPalettes[ADepth].Colors[0];
 end;
 

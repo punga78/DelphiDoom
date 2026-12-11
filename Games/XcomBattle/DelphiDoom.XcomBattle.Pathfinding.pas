@@ -115,6 +115,10 @@ type
 
 implementation
 
+const
+  STileNotOnMap = 'Xcom: the pathfinding needs a tile that is not on the map';
+  SBadPathDirection = 'Xcom: the straight path has a step that is not one of the 8 directions';
+
 { TXcomPathfinding }
 
 constructor TXcomPathfinding.Create(const ASave: TXcomSavedBattleGame; ASneakyAi: Boolean);
@@ -148,7 +152,7 @@ end;
 class function TXcomPathfinding.NeedTile(const ATile: TXcomTile): TXcomTile;
 begin
   if not Assigned(ATile) then
-    raise EXcomBattleException.Create('Xcom: the pathfinding needs a tile that is not on the map');
+    raise EXcomBattleException.Create(STileNotOnMap);
   Result := ATile;
 end;
 
@@ -1109,7 +1113,7 @@ begin
         Inc(LDirection);
       end;
       if LDirection > 7 then
-        raise EXcomBattleException.Create('Xcom: the straight path has a step that is not one of the 8 directions');
+        raise EXcomBattleException.Create(SBadPathDirection);
       LTuCost := GetTuCost(LLastPoint, LDirection, LNextPoint, FUnit, ATargetUnit,
         Assigned(ATargetUnit) and (AMaxTuCost = 10000));
       if ASneak and (FSave.TileAt(LNextPoint).Visible <> 0) then

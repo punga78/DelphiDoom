@@ -46,6 +46,9 @@ implementation
 uses
   DelphiDoom.XcomEngine.YamlFields, DelphiDoom.XcomEngine.LocalizedText, DelphiDoom.XcomEngine.Types;
 
+const
+  SBadSaveMonth = 'the month %d is not between 1 and 12';
+
 function StrCmpLogicalW(psz1, psz2: PWideChar): Integer; stdcall; external 'shlwapi.dll';
 
 constructor TXcomDiskSaveCatalog.Create(const AFolder, AActiveMaster: string; const AParser: IYamlParser);
@@ -137,7 +140,7 @@ begin
       LKey := 'STR_DATE_FOURTH';
     end;
     if (LMonth < 1) or (LMonth > 12) then
-      raise EXcomEngineException.CreateFmt('the month %d is not between 1 and 12', [LMonth]);
+      raise EXcomEngineException.CreateFmt(SBadSaveMonth, [LMonth]);
     Result := ALanguage.GetString('STR_GEOSCAPE').Text + ': ' + ALanguage.GetString(LKey).Arg(LDay).Text + ' ' +
       ALanguage.GetString(MONTHS[LMonth]).Text + ' ' + IntToStr(LYear) + ', ' + IntToStr(LHour) + ':' +
       Format('%.2d', [LMinute]);

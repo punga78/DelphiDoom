@@ -72,6 +72,10 @@ type
 
 implementation
 
+const
+  SInvalidZoneNumber = 'Xcom: invalid zone number';
+  SZoneHasNoArea = 'Xcom: the zone has no area';
+
 { TXcomRuleRegion }
 
 constructor TXcomRuleRegion.Create(const AType: string);
@@ -167,9 +171,9 @@ var
   LLonMin, LLonMax, LLatMin, LLatMax, LSwap: Double;
 begin
   if AZone >= Cardinal(Length(FMissionZones)) then
-    raise EXcomModException.Create('Xcom: invalid zone number');
+    raise EXcomModException.Create(SInvalidZoneNumber);
   if Length(FMissionZones[AZone].Areas) = 0 then
-    raise EXcomModException.Create('Xcom: the zone has no area');
+    raise EXcomModException.Create(SZoneHasNoArea);
   LArea := ARandom.Generate(0, Length(FMissionZones[AZone].Areas) - 1);
   LLonMin := FMissionZones[AZone].Areas[LArea].LonMin;
   LLonMax := FMissionZones[AZone].Areas[LArea].LonMax;
