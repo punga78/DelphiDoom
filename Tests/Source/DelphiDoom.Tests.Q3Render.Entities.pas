@@ -70,6 +70,7 @@ type
     property Renderer: TQ3Renderer read FRenderer;
     property Model: Integer read FModel;
     property LodModel: Integer read FLodModel;
+    property White: Integer read FWhite;
     function LodCount: Integer;
   end;
 
@@ -270,6 +271,13 @@ begin
     Assert.IsTrue(LApi.Count('BeginPrimitive') > 0, 'the beam and the axis draw with glBegin');
     Assert.AreEqual<Integer>(LApi.Count('BeginPrimitive'), LApi.Count('EndPrimitive'));
     Assert.IsTrue(LApi.Count('LoadMatrix') > 0);
+    // a frame that is only 2D: the projection of the screen and the glFinish of the swap
+    LApi.Lines.Clear;
+    LScene.Renderer.BeginFrame;
+    LScene.Renderer.StretchPic(0, 0, 640, 480, 0, 0, 1, 1, LScene.White);
+    LScene.Renderer.EndFrame('2d');
+    Assert.AreEqual<Integer>(1, LApi.Count('Ortho'), LApi.Lines.Text);
+    Assert.AreEqual<Integer>(1, LApi.Count('Finish'), LApi.Lines.Text);
   finally
     LScene.Free;
   end;
