@@ -39,8 +39,10 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 
 - Mai provato con un `pak000.pk4`. Le dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono ora nel
   registro (`TD3EventCatalog`, `TD3SysWorldEvents`), ma gli script veri non sono mai stati compilati. Attesi
-  problemi: `_tracemodel` deve essere dichiarato in un `.mtr` (`TD3MaterialCatalog`); le classi non portate danno un avviso e l'entita' non nasce; `reloadLanguage` e
-  `s_restart` sono comandi sconosciuti.
+  problemi: le classi non portate danno un avviso e l'entita' non nasce. Controllato sul sorgente e **non** un
+  problema: `_tracemodel` deve essere dichiarato in un `.mtr` anche nel C++ (errore fatale), ogni altro materiale non
+  dichiarato prende lo stesso testo implicito di `idMaterial`; un `$nome` senza entita' compila come def nullo;
+  `reloadLanguage` e `s_restart` stampano `Unknown command` e si continua.
 - Console su schermo, `quit`, `devmap`, salvataggi, dizionario della lingua, `Draw*`: non portati.
 - Test: `Tests\DelphiDoom.Tests.D3Host` (`Doom3.Application` 5, `D3Game.Composition` 6), su un disco e file in
   memoria.

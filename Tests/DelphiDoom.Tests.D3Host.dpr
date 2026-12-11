@@ -61,6 +61,7 @@ uses
   DelphiDoom.Tests.D3Game.MapRig in 'Source\DelphiDoom.Tests.D3Game.MapRig.pas',
   DelphiDoom.Tests.D3Game.MapRunner in 'Source\DelphiDoom.Tests.D3Game.MapRunner.pas',
   DelphiDoom.Tests.D3Game.MapCollision in 'Source\DelphiDoom.Tests.D3Game.MapCollision.pas',
+  DelphiDoom.Tests.D3Game.ClipModelKeys in 'Source\DelphiDoom.Tests.D3Game.ClipModelKeys.pas',
   DelphiDoom.D3Game.PlayerMapLoader in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerMapLoader.pas',
   DelphiDoom.D3Game.ClassBase in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClassBase.pas',
   DelphiDoom.D3Game.ClassSystem in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClassSystem.pas',

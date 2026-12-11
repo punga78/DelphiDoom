@@ -27,7 +27,7 @@ uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.Collision.Types;
+  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.Collision.Types;
 
 type
   TD3Entity = class;
@@ -86,6 +86,7 @@ type
   ///   says which entity of that number it was). The value is encoded as the original does
   ///   (<c>spawnId shl GENTITYNUM_BITS or number</c>), and 0 is no entity.
   /// </summary>
+  // stile-ok: S05 l'entita', il suo puntatore e le due viste del mondo si riferiscono l'un l'altro
   TD3EntityPtr = record
   strict private
     FValue: Integer;
@@ -173,6 +174,9 @@ type
     FRenderAxis: TIdMat3;
     procedure SpawnEntity;
     procedure InitDefaultPhysics(const AOrigin: TIdVec3; const AAxis: TIdMat3);
+    function ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
+    function CreateNamedClipModel(const AClip: TD3Clip; const AKey: AnsiString): TD3ClipModel;
+    function CreateBoundsClipModel(const AClip: TD3Clip; const AMins, AMaxs: TIdVec3): TD3ClipModel;
     function InitBind(const AMaster: TD3Entity): Boolean;
     procedure FinishBind;
     procedure EventSpawnBind;
@@ -409,8 +413,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.D3Game.Types, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipModel,
-  DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Geometry.Vec3, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.PhysicsStatic, DelphiDoom.D3Game.ClipConvert;
 
 const
   SSelfTarget = 'Entity ''%s'' is targeting itself';
@@ -534,83 +537,117 @@ begin
     PostEventMS(FGame.GetEvents.SpawnBind, 0);
 end;
 
-procedure TD3Entity.InitDefaultPhysics(const AOrigin: TIdVec3; const AAxis: TIdMat3);
+function TD3Entity.ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
 var
-  LMins: TIdVec3;
-  LMaxs: TIdVec3;
   LSize: TIdVec3;
-  LHasBounds: Boolean;
-  LClip: TD3Clip;
+begin
+  Result := False;
+  if FSpawnArgs.GetVector('mins', '', AMins) and FSpawnArgs.GetVector('maxs', '', AMaxs) then
+  begin
+    if (AMins.X > AMaxs.X) or (AMins.Y > AMaxs.Y) or (AMins.Z > AMaxs.Z) then
+      FWorld.Error(AnsiString(Format(SInvalidBounds, [string(AMins.ToString), string(AMaxs.ToString),
+        string(FName)])));
+    Result := True;
+  end
+  else if FSpawnArgs.GetVector('size', '', LSize) then
+  begin
+    if (LSize.X < 0) or (LSize.Y < 0) or (LSize.Z < 0) then
+      FWorld.Error(AnsiString(Format(SInvalidSize, [string(LSize.ToString), string(FName)])));
+    AMins.SetValues(LSize.X * -0.5, LSize.Y * -0.5, 0);
+    AMaxs.SetValues(LSize.X * 0.5, LSize.Y * 0.5, LSize.Z);
+    Result := True;
+  end
+  else
+  begin
+    AMins.Zero;
+    AMaxs.Zero;
+  end;
+end;
+
+function TD3Entity.CreateNamedClipModel(const AClip: TD3Clip; const AKey: AnsiString): TD3ClipModel;
+var
+  LName: string;
+begin
+  Result := nil;
+  if not Assigned(AClip) then
+    Exit;
+  LName := string(FSpawnArgs.GetString(AKey));
+  if TD3ClipModel.CheckModel(AClip.Manager, LName) then
+    Result := TD3ClipModel.Create(AClip.Manager, LName);
+end;
+
+function TD3Entity.CreateBoundsClipModel(const AClip: TD3Clip; const AMins, AMaxs: TIdVec3): TD3ClipModel;
+var
   LNumSides: Integer;
   LTraceModel: TTraceModel;
   LBounds: TGeoBounds;
 begin
-  LMins.Zero;
-  LMaxs.Zero;
-  LHasBounds := False;
-  if not FSpawnArgs.GetBool('noclipmodel', '0') then
-  begin
-    // check if mins/maxs or size key/value pairs are set
-    if FSpawnArgs.GetVector('mins', '', LMins) and FSpawnArgs.GetVector('maxs', '', LMaxs) then
+  LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(AMins), TD3ClipConvert.ToGeo(AMaxs));
+  LTraceModel := TTraceModel.Create;
+  try
+    LNumSides := FSpawnArgs.GetInt('cylinder', '0');
+    if LNumSides > 0 then
     begin
-      LHasBounds := True;
-      if (LMins.X > LMaxs.X) or (LMins.Y > LMaxs.Y) or (LMins.Z > LMaxs.Z) then
-        FWorld.Error(AnsiString(Format(SInvalidBounds, [string(LMins.ToString), string(LMaxs.ToString),
-          string(FName)])));
-    end
-    else if FSpawnArgs.GetVector('size', '', LSize) then
-    begin
-      if (LSize.X < 0) or (LSize.Y < 0) or (LSize.Z < 0) then
-        FWorld.Error(AnsiString(Format(SInvalidSize, [string(LSize.ToString), string(FName)])));
-      LMins.SetValues(LSize.X * -0.5, LSize.Y * -0.5, 0);
-      LMaxs.SetValues(LSize.X * 0.5, LSize.Y * 0.5, LSize.Z);
-      LHasBounds := True;
+      if LNumSides < 3 then
+        LNumSides := 3;
+      LTraceModel.SetupCylinder(LBounds, LNumSides);
     end
     else
     begin
-      LMins.Zero;
-      LMaxs.Zero;
-    end;
-  end;
-
-  LClip := nil;
-  if Assigned(FGame) then
-    LClip := FGame.GetClip;
-  FDefaultPhysics := TD3PhysicsStatic.Create(AOrigin, LMins, LMaxs, LClip, Self, CreateMasterPositionFunc());
-  FPhysics := FDefaultPhysics;
-  FDefaultPhysics.SetOrigin(AOrigin);
-  FDefaultPhysics.SetAxis(AAxis);
-
-  // the clip model of the bounds (the clipmodel and model keys, which name a collision model, are not ported)
-  if Assigned(LClip) and LHasBounds then
-  begin
-    LBounds := TGeoBounds.Make(TD3ClipConvert.ToGeo(LMins), TD3ClipConvert.ToGeo(LMaxs));
-    LTraceModel := TTraceModel.Create;
-    try
-      LNumSides := FSpawnArgs.GetInt('cylinder', '0');
+      LNumSides := FSpawnArgs.GetInt('cone', '0');
       if LNumSides > 0 then
       begin
         if LNumSides < 3 then
           LNumSides := 3;
-        LTraceModel.SetupCylinder(LBounds, LNumSides);
+        LTraceModel.SetupCone(LBounds, LNumSides);
       end
       else
-      begin
-        LNumSides := FSpawnArgs.GetInt('cone', '0');
-        if LNumSides > 0 then
-        begin
-          if LNumSides < 3 then
-            LNumSides := 3;
-          LTraceModel.SetupCone(LBounds, LNumSides);
-        end
-        else
-          LTraceModel.SetupBox(LBounds);
-      end;
-      FPhysics.SetClipModel(TD3ClipModel.Create(LClip.Manager, LTraceModel));
-    finally
-      LTraceModel.Free;
+        LTraceModel.SetupBox(LBounds);
     end;
+    Result := TD3ClipModel.Create(AClip.Manager, LTraceModel);
+  finally
+    LTraceModel.Free;
   end;
+end;
+
+procedure TD3Entity.InitDefaultPhysics(const AOrigin: TIdVec3; const AAxis: TIdMat3);
+var
+  LMins: TIdVec3;
+  LMaxs: TIdVec3;
+  LHasBounds: Boolean;
+  LClip: TD3Clip;
+  LClipModel: TD3ClipModel;
+begin
+  LClip := nil;
+  if Assigned(FGame) then
+    LClip := FGame.GetClip;
+  LMins.Zero;
+  LMaxs.Zero;
+
+  // check if a clipmodel key/value pair is set (even with noclipmodel, as the original)
+  LClipModel := CreateNamedClipModel(LClip, 'clipmodel');
+
+  if not FSpawnArgs.GetBool('noclipmodel', '0') then
+  begin
+    // check if mins/maxs or size key/value pairs are set
+    if not Assigned(LClipModel) then
+    begin
+      LHasBounds := ReadSpawnBounds(LMins, LMaxs);
+      if LHasBounds and Assigned(LClip) then
+        LClipModel := CreateBoundsClipModel(LClip, LMins, LMaxs);
+    end;
+
+    // check if the visual model can be used as collision model
+    if not Assigned(LClipModel) then
+      LClipModel := CreateNamedClipModel(LClip, 'model');
+  end;
+
+  FDefaultPhysics := TD3PhysicsStatic.Create(AOrigin, LMins, LMaxs, LClip, Self, CreateMasterPositionFunc());
+  FPhysics := FDefaultPhysics;
+  FDefaultPhysics.SetOrigin(AOrigin);
+  FDefaultPhysics.SetAxis(AAxis);
+  if Assigned(LClipModel) then
+    FPhysics.SetClipModel(LClipModel);
 end;
 
 function TD3Entity.TouchTriggers: Boolean;

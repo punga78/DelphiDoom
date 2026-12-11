@@ -79,6 +79,7 @@ const
   SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
     'entityDef func_door { "spawnclass" "idDoor" }'#10 +
+    'entityDef trigger_once { "spawnclass" "idTrigger_Multi" }'#10 +
     'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
     'entityDef info_player_start { "spawnclass" "idPlainStart" }'#10;
   SPlayerStart = '// entity 2'#10 +

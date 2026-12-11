@@ -162,6 +162,14 @@ Licenza: le unit derivano da `SysCvar.cpp`, `Common.cpp`, `CollisionModel_load.c
 - La libreria `DoomScript` non cambia (i suoi golden restano).
 - Test (progetto `Tests.D3Host`): `D3Game.EventCatalog`, `D3Game.SysWorldEvents` e uno in `D3Game.Composition`.
 
+### Ondata 20: i clip model nominati dalle chiavi `clipmodel` e `model`
+
+- `idEntity::InitDefaultPhysics` ha ora l'ordine del C++: `clipmodel` (fuori dal test di `noclipmodel`), poi `mins`/`maxs`/`size`, poi `model`; `idClipModel::CheckModel` e' `TD3ClipModel.CheckModel` (handle 0 = mondo o non trovato). Il C++ guarda solo `model` (`CollisionModelForMapEntity` nomina il modello inline con `model`, o con `name` se manca): un'entita' di brush con il solo `name` non ha clip model ne' li' ne' qui. **Atteso, non verificabile senza dati**: nelle mappe vere le entita' fatte di brush (porte, mover, trigger) hanno `model`.
+- **Porte con modello a mesh**: un `func_door` il cui `model` e' un `.lwo`/`.ase` ha ancora il clip model di default (8 attorno all'origine) nella fisica del mover, e si apre di una distanza sbagliata.
+- **Non portati** i due ripieghi di `idCollisionModelManagerLocal::LoadModel`: il `.cm` col nome del modello e la conversione dei modelli ASE/LWO (un'entita' con un modello visivo non ha clip model).
+- Un clip model per nome non ha un trace model: come nel C++, `TouchTriggers` di un'entita' fatta di brush solleva l'errore `TraceModelForClipModel` (lo chiamano solo giocatore e IA).
+- **Test**: `Tests.D3Game.ClipModelKeys` (8, nel progetto `Tests.D3Host`, su `TD3MapRig` con brush sintetici); nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
