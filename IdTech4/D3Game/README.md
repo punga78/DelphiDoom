@@ -43,4 +43,6 @@ Dettagli, decisioni, difetti del C++ conservati e parita' (7 scenari su 1410 rig
 
 **Ondata 17**: gli adattatori di produzione per il composition root: `TD3ScriptHost` e `TD3ScriptWorld` (host e mondo della macchina degli script), `TD3MaterialCatalog` (materiali di collisione sopra le dichiarazioni), `TD3GameCVars` e `TD3SkillMapSteps` (cvar), `TD3PlayerMapLoader` (`SpawnPlayer` dopo il caricamento). Provati solo con dati sintetici.
 
+**Ondata 20**: le entita' prendono il modello di collisione nominato dalle chiavi `clipmodel` e `model` (`TD3ClipModel.CheckModel`, stesso ordine di `idEntity::InitDefaultPhysics`), cosi' porte, mover e trigger fatti di brush hanno la forma dei loro brush. Si trovano solo i modelli gia' caricati (quelli della mappa): niente `.cm` per nome del modello e niente conversione ASE/LWO. Test su mappa sintetica; nessuna parita' col C++.
+
 Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le luci, gli oggetti, le animazioni, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).
