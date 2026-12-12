@@ -196,6 +196,8 @@ type
   protected
     /// <summary>cinematic = true: the entity thinks in a cinematic from now on</summary>
     procedure MakeCinematic;
+    /// <summary>health = value: for the classes that give health (the damage goes through <c>Damage</c>)</summary>
+    procedure ChangeHealth(const AValue: Integer);
     property World: ID3EntityWorld read FWorld;
     /// <summary>The game services of the entity classes; nil if the world is not a game</summary>
     property Game: ID3EntityGame read FGame;
@@ -1564,6 +1566,11 @@ procedure TD3Entity.CancelEvent(const AEvent: TDoomScriptEventDef);
 begin
   if Assigned(FGame) and Assigned(FGame.GetEventQueue) then
     FGame.GetEventQueue.CancelEvent(Self, AEvent);
+end;
+
+procedure TD3Entity.ChangeHealth(const AValue: Integer);
+begin
+  FHealth := AValue;
 end;
 
 function TD3Entity.IsHidden: Boolean;

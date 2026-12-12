@@ -5,9 +5,10 @@
 {  Reduced port of Doom 3 (id Software): game\Player.cpp. Only the state that   }
 {  the rest of the game library asks of a player: the health and the damage,    }
 {  the spectator flag, the angles of the view (idTrigger_Multi::CheckFacing),   }
-{  an inventory of named items (idGameLocal::RequirementMet) and the think      }
-{  that touches the triggers (idEntity::TouchTriggers). No movement, weapons,   }
-{  view, HUD, armor or script object: those need the engine around the player.  }
+{  an inventory of named items (idGameLocal::RequirementMet), what a picked up  }
+{  idItem gives (health, stamina, heartRate, armor) and the think that touches  }
+{  the triggers (idEntity::TouchTriggers). No movement, weapons, ammo,          }
+{  powerups, view, HUD or script object: those need the engine around.          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -21,11 +22,13 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Player;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
-  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase,
-  DelphiDoom.D3Game.Entity;
+  System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 type
   /// <summary>
@@ -38,7 +41,16 @@ type
     FSpectating: Boolean;
     FViewAngles: TIdAngles;
     FInventory: TStringList;
+    FMaxHealth: Integer;
+    FArmor: Integer;
+    FMaxArmor: Integer;
+    FStamina: Single;
+    function GiveHealth(const AValue: AnsiString): Boolean;
+    function GiveStamina(const AValue: AnsiString): Boolean;
+    function GiveArmor(const AValue: AnsiString): Boolean;
+    procedure WarnUnknownStat(const AStatName: AnsiString);
   public
+    /// <summary>A player with an empty inventory; the limits are read at the spawn</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
     destructor Destroy; override;
     /// <summary>idPlayer::Spawn (reduced): the player takes damage and thinks every frame</summary>
@@ -57,16 +69,43 @@ type
     ///   idPlayer::SpawnToPoint (reduced): the player is placed at the point and looks along the angles of the spot
     /// </summary>
     procedure SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngles);
-    /// <summary>Puts an item in the inventory (idPlayer::GiveItem, with no weapon, ammo or powerup rules)</summary>
-    procedure GiveInventoryItem(const AName: AnsiString);
+    /// <summary>Puts an item of that name in the inventory</summary>
+    procedure GiveInventoryItem(const AName: AnsiString); overload;
+    /// <summary>
+    ///   idPlayer::GiveInventoryItem: an item carried with all its keys. Only its <c>inv_name</c> is kept (the
+    ///   inventory is a list of names with no duplicates).
+    /// </summary>
+    function GiveInventoryItem(const AItemArgs: TIdDict): Boolean; overload;
+    /// <summary>
+    ///   idPlayer::GiveItem( idItem ): gives each attribute of an item (its <c>inv_</c> keys without the prefix).
+    ///   True if at least one was taken.
+    /// </summary>
+    function GiveItem(const AAttributes: TIdDict): Boolean;
+    /// <summary>
+    ///   idPlayer::Give with idInventory::Give: <c>health</c>, <c>stamina</c>, <c>heartRate</c> (accepted, no state)
+    ///   and <c>armor</c>. A dead player takes nothing. Ammo, weapons, powerups and air are not ported and are not
+    ///   taken; an unknown stat warns.
+    /// </summary>
+    function Give(const AStatName, AValue: AnsiString): Boolean;
+    /// <summary>The spectator flag: a spectator touches no trigger</summary>
     property Spectating: Boolean read FSpectating write FSpectating;
+    /// <summary>The angles of the view</summary>
     property ViewAngles: TIdAngles read FViewAngles write FViewAngles;
+    /// <summary>inventory.armor</summary>
+    property Armor: Integer read FArmor;
+    /// <summary>The stamina</summary>
+    property Stamina: Single read FStamina;
   end;
 
 implementation
 
 uses
-  DelphiDoom.D3Game.Types;
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.Types;
+
+const
+  D3_MAX_STAMINA = 100;
+
+  SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
 
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
 begin
@@ -84,9 +123,16 @@ begin
 end;
 
 class procedure TD3Player.SpawnClass(const AInstance: TD3Class);
+var
+  LPlayer: TD3Player;
 begin
-  TD3Player(AInstance).TakeDamage := True;
-  TD3Player(AInstance).BecomeActive(D3_TH_THINK);
+  LPlayer := TD3Player(AInstance);
+  // idInventory::RestoreInventory of the spawn args
+  LPlayer.FMaxHealth := LPlayer.SpawnArgs.GetInt('maxhealth', '100');
+  LPlayer.FArmor := LPlayer.SpawnArgs.GetInt('armor', '50');
+  LPlayer.FMaxArmor := LPlayer.SpawnArgs.GetInt('maxarmor', '100');
+  LPlayer.TakeDamage := True;
+  LPlayer.BecomeActive(D3_TH_THINK);
 end;
 
 procedure TD3Player.Think;
@@ -133,6 +179,108 @@ end;
 procedure TD3Player.GiveInventoryItem(const AName: AnsiString);
 begin
   FInventory.Add(string(AName));
+end;
+
+function TD3Player.GiveInventoryItem(const AItemArgs: TIdDict): Boolean;
+var
+  LName: AnsiString;
+begin
+  LName := AItemArgs.GetString('inv_name');
+  // FindInventoryItem never matches an item with no name
+  if LName <> '' then
+    GiveInventoryItem(LName);
+  Result := True;
+end;
+
+function TD3Player.GiveItem(const AAttributes: TIdDict): Boolean;
+var
+  LKeyValue: TIdKeyValue;
+  LIndex: Integer;
+begin
+  Result := False;
+  for LIndex := 0 to AAttributes.GetNumKeyVals - 1 do
+    if AAttributes.TryGetKeyVal(LIndex, LKeyValue) and Give(LKeyValue.Key, LKeyValue.Value) then
+      Result := True;
+end;
+
+function TD3Player.GiveHealth(const AValue: AnsiString): Boolean;
+var
+  LAmount: Integer;
+  LHealth: Integer;
+begin
+  if Health >= FMaxHealth then
+    Exit(False);
+  LAmount := TIdCNumbers.Atoi(AValue);
+  if LAmount <> 0 then
+  begin
+    LHealth := Health + LAmount;
+    if LHealth > FMaxHealth then
+      LHealth := FMaxHealth;
+    ChangeHealth(LHealth);
+  end;
+  Result := True;
+end;
+
+function TD3Player.GiveStamina(const AValue: AnsiString): Boolean;
+begin
+  if FStamina >= D3_MAX_STAMINA then
+    Exit(False);
+  FStamina := FStamina + TIdCNumbers.Atof(AValue);
+  if FStamina > D3_MAX_STAMINA then
+    FStamina := D3_MAX_STAMINA;
+  Result := True;
+end;
+
+function TD3Player.GiveArmor(const AValue: AnsiString): Boolean;
+var
+  LAmount: Integer;
+begin
+  // can't hold any more, so leave the item
+  if FArmor >= FMaxArmor then
+    Exit(False);
+  LAmount := TIdCNumbers.Atoi(AValue);
+  if LAmount <> 0 then
+  begin
+    FArmor := FArmor + LAmount;
+    if FArmor > FMaxArmor then
+      FArmor := FMaxArmor;
+  end;
+  Result := True;
+end;
+
+procedure TD3Player.WarnUnknownStat(const AStatName: AnsiString);
+const
+  // handled elsewhere (item, icon, name) or not ported: not taken, with no warning
+  SILENT_STATS: array[0..6] of AnsiString = ('item', 'icon', 'name', 'air', 'berserk', 'mega', 'weapon');
+var
+  LStat: AnsiString;
+begin
+  if (TIdStrings.Icmpn(AStatName, 'ammo_', 5) = 0) or (TIdStrings.Icmpn(AStatName, 'inclip_', 7) = 0) then
+    Exit;
+  for LStat in SILENT_STATS do
+    if TIdStrings.Icmp(AStatName, LStat) = 0 then
+      Exit;
+  if Assigned(Game) then
+    Game.Warning(AnsiString(Format(SUnknownStat, [string(AStatName)])));
+end;
+
+function TD3Player.Give(const AStatName, AValue: AnsiString): Boolean;
+begin
+  // AI_DEAD
+  if Health <= 0 then
+    Exit(False);
+
+  if TIdStrings.Icmp(AStatName, 'health') = 0 then
+    Exit(GiveHealth(AValue));
+  if TIdStrings.Icmp(AStatName, 'stamina') = 0 then
+    Exit(GiveStamina(AValue));
+  if TIdStrings.Icmp(AStatName, 'heartRate') = 0 then
+    Exit(True);
+  if TIdStrings.Icmp(AStatName, 'armor') = 0 then
+    Exit(GiveArmor(AValue));
+
+  WarnUnknownStat(AStatName);
+  Result := False;
 end;
 
 end.

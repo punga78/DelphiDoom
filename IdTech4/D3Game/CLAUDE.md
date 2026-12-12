@@ -1,6 +1,6 @@
 ﻿# IdTech4\D3Game — note per Claude
 
-`IdTech4\D3Game` (issue #255, fase 3 "il gioco senza renderer" di `docs\DOOM3_CENSIMENTO.md`, ondata 11) e' il primo pezzo del lato **gioco** di Doom 3 (`Reference\doom3\neo\game`): la riflessione delle classi (`idClass`, `idTypeInfo`), l'entita' di base, la tabella delle entita' di `idGameLocal` con la generazione dalle `entityDef` e dalle mappe, il ciclo di think di `RunFrame` e il collegamento con la macchina degli script di `IdTech4\DoomScript`. **Non ha chiamanti nel motore** (nessun eseguibile `Doom3`). Licenza: **GPL v3 o successiva con gli "Additional Terms" di `Reference\doom3\COPYING.txt`** per le unit derivate (intestazione di ognuna: `Types`, `Errors`, `ClassBase`, `ClassSystem`, `Entity`, `Local` e, dall'ondata 12a, `EntityEvents`, `PhysicsTime`, `PhysicsStatic`, `PhysicsParametric`, `Trigger` e `Trigger.*`, `MoverBinary`, `Door`, `Mover`, `Worldspawn`, `Elevator`); GPL v2 o successiva per le unit scritte da zero (`Intf`, `Physics.Intf`, `WorldClasses`, `DeclEntityDefs`, `MapFileSource`, `Settings`, `LogPrinter`, `ScriptBridge` e i test).
+`IdTech4\D3Game` (issue #255, fase 3 "il gioco senza renderer" di `docs\DOOM3_CENSIMENTO.md`, ondata 11) e' il primo pezzo del lato **gioco** di Doom 3 (`Reference\doom3\neo\game`): la riflessione delle classi (`idClass`, `idTypeInfo`), l'entita' di base, la tabella delle entita' di `idGameLocal` con la generazione dalle `entityDef` e dalle mappe, il ciclo di think di `RunFrame` e il collegamento con la macchina degli script di `IdTech4\DoomScript`. **Non ha chiamanti nel motore** (nessun eseguibile `Doom3`). Licenza: **GPL v3 o successiva con gli "Additional Terms" di `Reference\doom3\COPYING.txt`** per le unit derivate (intestazione di ognuna: `Types`, `Errors`, `ClassBase`, `ClassSystem`, `Entity`, `Local` e, dall'ondata 12a, `EntityEvents`, `PhysicsTime`, `PhysicsStatic`, `PhysicsParametric`, `Trigger` e `Trigger.*`, `MoverBinary`, `Door`, `Mover`, `Worldspawn`, `Elevator` e, dall'ondata 29, `Item`); GPL v2 o successiva per le unit scritte da zero (`Intf`, `Physics.Intf`, `WorldClasses`, `DeclEntityDefs`, `MapFileSource`, `Settings`, `LogPrinter`, `ScriptBridge` e i test).
 
 ## Classi (una per unit, `DelphiDoom.D3Game.*`)
 
@@ -295,6 +295,25 @@ Licenza: `Elevator` deriva da `Mover.cpp` (GPL v3 o successiva con gli Additiona
 - Che nei `.def` veri `func_elevator` abbia `spawnclass idElevator` non e' verificabile senza dati.
 - **Test**: `Tests.D3Game.Elevator` (16, nel progetto `Tests.D3Host`); nessuna parita' col C++.
 
+### Ondata 29: `idItem` (oggetti che il giocatore raccoglie)
+
+| C++ | Pascal |
+|---|---|
+| `idItem` (`Spawn`, `Think`, `GetAttributes`, `GiveToPlayer`, `Pickup`, `Event_DropToFloor`, `Event_Touch`, `Event_Trigger`, `Event_Respawn`, `Event_RespawnFx`) | `TD3Item` (`Item`) |
+| `idPlayer::GiveItem`, `Give`, `GiveInventoryItem`, `idInventory::Give` (parte) | `TD3Player` (`GiveItem`, `Give`, `GiveInventoryItem`, `Armor`, `Stamina`), `TD3Entity.ChangeHealth` |
+
+Licenza: `Item` deriva da `Item.cpp` e le parti nuove di `Player` da `Player.cpp` (GPL v3 o successiva con gli Additional Terms).
+
+- La classe **non e' in `TD3WorldClasses`** (numerazione dei tipi dei golden): la dichiarano `TD3GameComposition` e il rig delle mappe con `TD3Item.Declare`.
+- Come nel C++, `Think` **non** chiama `idEntity::Think` (nessuna fisica): solo rotazione e oscillazione.
+- **Senza renderer** `renderEntity.bounds` di `dropToFloor` sono i limiti del clip model dello spawn (presi prima di `triggersize`); senza forma si traccia un punto.
+- `triggersize` su un oggetto senza clip model: il C++ modifica quello di default del clip, qui l'oggetto ne ha uno suo.
+- Del giocatore si danno solo `health`, `stamina`, `heartRate` e `armor`: **munizioni, armi, poteri e aria non sono portati**, l'oggetto resta a terra. L'inventario tiene solo `inv_name`, senza doppioni.
+- **Non portati**: l'evidenziazione (`itemHighlightShell`, `ModelCallback`, che nell'originale e' spenta), suoni, fx di ricomparsa (l'evento c'e' e non fa nulla), regole multigiocatore, snapshot, `Save`/`Restore`, le sottoclassi (`idItemPowerup`, `idObjective`, `idPDAItem`, `idVideoCDItem`, `idMoveableItem`).
+- Che nei `.def` veri gli oggetti abbiano `spawnclass idItem` non e' verificabile senza dati.
+- **Limite da correggere (passo successivo)**: il C++ (`idPlayer::RestorePersistantInfo`) legge `health` con predefinito 100, qui il giocatore ha quello di `idEntity` (0): un giocatore fatto da `SpawnPlayer` con una `entityDef` senza `health` e' "morto", non tocca i trigger e non prende nulla. Correggerlo puo' cambiare i golden del giocatore.
+- **Test**: `Tests.D3Game.Item` (18, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
@@ -322,4 +341,4 @@ Test: `Tests\DelphiDoom.Tests.D3Game` (13: 7 di parita' e 6 sulle regole del por
 
 ## Cosa resta (vedi il censimento)
 
-Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idItem`, i restanti `idTarget_*`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.
+Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (quelle di `idItem`, i restanti `idTarget_*`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.

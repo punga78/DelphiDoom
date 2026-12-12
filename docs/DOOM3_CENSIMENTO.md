@@ -183,3 +183,5 @@ Il passo successivo di allora (composition root e programma `Doom3 -headless`, f
 **Fatto nell'ondata 27**: gli eventi `accelTo`, `decelTo`, `bob` e `sway` di `idMover` (dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato a Win32 e Win64, 8 test scritti e non eseguiti. **Passo successivo**: `idElevator` (porte per nome, piani, gui).
 
 **Fatto nell'ondata 28**: `idElevator` senza gui (`TD3Elevator`; dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato a Win32 e Win64, 16 test scritti e non eseguiti. **Passo successivo**: `idItem` (oggetti che il giocatore raccoglie) oppure `idFuncEmitter` e le altre sottoclassi di `idStaticEntity`.
+
+**Fatto nell'ondata 29**: `idItem` (`TD3Item`) con la salute, lo stamina e la corazza del giocatore ridotto (dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato a Win32 e Win64, 18 test scritti e non eseguiti. **Passo successivo**: `idFuncEmitter` e le altre sottoclassi di `idStaticEntity`, oppure l'inventario di `idPlayer` (munizioni e armi) perche' gli altri oggetti si raccolgano.
