@@ -7,6 +7,7 @@
 {  four views of the same thing and use each other's private fields            }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.Detail;
 
 interface
@@ -31,7 +32,9 @@ type
   strict private
     FRefCount: Integer;
   public
+    /// <summary>One reference, the one of the creator</summary>
     constructor Create;
+    /// <summary>One reference more</summary>
     procedure AddRef;
     /// <summary>One reference less; the object is freed when the last one goes</summary>
     procedure Release;
@@ -40,13 +43,16 @@ type
   /// <summary>The key of a lookup: a text, an integer (a sequence index) or a node (found by identity)</summary>
   TYamlKeyKind = (kkText, kkInt, kkNode);
 
-  TYamlKey = record
+  TYamlKey = record // stile-ok: S05 port of yaml-cpp detail: splitting it is structural, not part of #262
     Kind: TYamlKeyKind;
     Text: TYamlText;
     IntValue: Integer;
     Node: TYamlDetailNode;
+    /// <summary>A key that looks for a text</summary>
     class function FromText(const AText: TYamlText): TYamlKey; static;
+    /// <summary>A key that looks for a sequence index</summary>
     class function FromInt(AValue: Integer): TYamlKey; static;
+    /// <summary>A key that looks for a node, by identity</summary>
     class function FromNode(ANode: TYamlDetailNode): TYamlKey; static;
     /// <summary>The text of BAD_SUBSCRIPT_WITH_KEY</summary>
     function SubscriptMessage: TYamlText;
@@ -63,18 +69,26 @@ type
     FNodes: TList<TYamlDetailNode>;
     FKnown: TDictionary<TYamlDetailNode, Boolean>;
   public
+    /// <summary>An empty memory</summary>
     constructor Create;
+    /// <summary>Releases every node of the memory</summary>
     destructor Destroy; override;
+    /// <summary>A new node owned by this memory</summary>
     function CreateNode: TYamlDetailNode;
+    /// <summary>Adds the nodes of the other memory to this one</summary>
     procedure Merge(AOther: TYamlMemory);
   end;
 
   /// <summary>memory_holder: what the handles share; Merge makes the other holder use this memory</summary>
   IYamlMemoryHolder = interface
     ['{6F4B4E0C-3A52-4C4D-8E0B-2B6A5D1B9C10}']
+    /// <summary>A new node in the shared memory</summary>
     function CreateNode: TYamlDetailNode;
+    /// <summary>Joins the two memories: both holders use the same one</summary>
     procedure Merge(const AOther: IYamlMemoryHolder);
+    /// <summary>The memory in use</summary>
     function GetMemory: TYamlMemory;
+    /// <summary>Changes the memory in use</summary>
     procedure SetMemory(AMemory: TYamlMemory);
   end;
 
@@ -82,11 +96,17 @@ type
   strict private
     FMemory: TYamlMemory;
   public
+    /// <summary>A holder of a new empty memory</summary>
     constructor Create;
+    /// <summary>Releases the memory</summary>
     destructor Destroy; override;
+    /// <inheritdoc/>
     function CreateNode: TYamlDetailNode;
+    /// <inheritdoc/>
     procedure Merge(const AOther: IYamlMemoryHolder);
+    /// <inheritdoc/>
     function GetMemory: TYamlMemory;
+    /// <inheritdoc/>
     procedure SetMemory(AMemory: TYamlMemory);
   end;
 
@@ -114,34 +134,58 @@ type
     function GetSequenceElement(const AKey: TYamlKey; AMemory: IYamlMemoryHolder; ACreate: Boolean): TYamlDetailNode;
     function ConvertToNode(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): TYamlDetailNode;
   public
+    /// <summary>The data of a node that is not defined yet</summary>
     constructor Create;
+    /// <summary>Releases the containers of the children</summary>
     destructor Destroy; override;
+    /// <summary>Marks the node as defined; an undefined type becomes null</summary>
     procedure MarkDefined;
+    /// <summary>Where the node was read</summary>
     procedure SetMark(const AMark: TYamlMark);
+    /// <summary>Changes the type and drops the content of the old one</summary>
     procedure SetType(AType: TYamlNodeType);
+    /// <summary>Sets the tag</summary>
     procedure SetTag(const ATag: TYamlText);
+    /// <summary>Makes the node null</summary>
     procedure SetNull;
+    /// <summary>Makes the node a scalar with this text</summary>
     procedure SetScalar(const AScalar: TYamlText);
+    /// <summary>Sets the block or flow style</summary>
     procedure SetStyle(AStyle: TYamlEmitterStyle);
+    /// <summary>True once something was assigned to the node</summary>
     function IsDefined: Boolean;
+    /// <summary>Where the node was read</summary>
     function Mark: TYamlMark;
+    /// <summary>The type (null for a node that is not defined)</summary>
     function NodeType: TYamlNodeType;
+    /// <summary>The text of a scalar</summary>
     function Scalar: TYamlText;
+    /// <summary>The tag</summary>
     function Tag: TYamlText;
+    /// <summary>The block or flow style</summary>
     function Style: TYamlEmitterStyle;
+    /// <summary>Number of defined elements of a sequence or defined pairs of a map</summary>
     function Size: Integer;
     // iteration (what begin()/end() give)
+    /// <summary>Number of elements of a sequence, undefined ones included</summary>
     function SequenceCount: Integer;
+    /// <summary>The element of the sequence at AIndex</summary>
     function SequenceAt(AIndex: Integer): TYamlDetailNode;
+    /// <summary>Number of pairs of a map</summary>
     function MapCount: Integer;
+    /// <summary>The pair of the map at AIndex</summary>
     function MapPairAt(AIndex: Integer): TYamlNodePair;
+    /// <summary>push_back: adds a node at the end of the sequence</summary>
     procedure PushBack(ANode: TYamlDetailNode);
+    /// <summary>Adds a pair to the map</summary>
     procedure Insert(AKey, AValue: TYamlDetailNode; const AMemory: IYamlMemoryHolder);
     /// <summary>The const get: nil when the key is not there</summary>
     function Find(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): TYamlDetailNode;
     /// <summary>The get that creates the entry</summary>
     function Get(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): TYamlDetailNode;
+    /// <summary>Removes the entry of the key; false if it was not there</summary>
     function Remove(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): Boolean;
+    /// <summary>Adds a pair without looking for the key</summary>
     procedure ForceInsert(const AKey, AValue: TYamlKey; const AMemory: IYamlMemoryHolder);
   end;
 
@@ -150,9 +194,13 @@ type
   strict private
     FData: TYamlNodeData;
   public
+    /// <summary>A reference to new empty data</summary>
     constructor Create;
+    /// <summary>Releases the data</summary>
     destructor Destroy; override;
+    /// <summary>The shared data of the node</summary>
     property Data: TYamlNodeData read FData;
+    /// <summary>set_data: shares the data of the other reference</summary>
     procedure SetData(ARhs: TYamlNodeRef);
   end;
 
@@ -167,36 +215,67 @@ type
     procedure SetRefInternal(ARef: TYamlNodeRef);
     function InsertDependency(ANode: TYamlDetailNode): Boolean;
   public
+    /// <summary>A node with its own reference and data</summary>
     constructor Create;
+    /// <summary>Releases the reference and the dependencies</summary>
     destructor Destroy; override;
+    /// <summary>True if the two nodes share the same data</summary>
     function Is_(ARhs: TYamlDetailNode): Boolean;
+    /// <summary>The shared reference to the data</summary>
     function Ref: TYamlNodeRef;
+    /// <summary>True once something was assigned to the node</summary>
     function IsDefined: Boolean;
+    /// <summary>Where the node was read</summary>
     function Mark: TYamlMark;
+    /// <summary>The type of the node</summary>
     function NodeType: TYamlNodeType;
+    /// <summary>The text of a scalar</summary>
     function Scalar: TYamlText;
+    /// <summary>The tag</summary>
     function Tag: TYamlText;
+    /// <summary>The block or flow style</summary>
     function Style: TYamlEmitterStyle;
+    /// <summary>Marks the node defined, with the nodes that depend on it</summary>
     procedure MarkDefined;
+    /// <summary>A node that becomes defined together with this one</summary>
     procedure AddDependency(ARhs: TYamlDetailNode);
+    /// <summary>set_ref: this node becomes the same node as the other</summary>
     procedure SetRef(ARhs: TYamlDetailNode);
+    /// <summary>This node takes the data of the other and stays another node</summary>
     procedure SetData(ARhs: TYamlDetailNode);
+    /// <summary>Where the node was read</summary>
     procedure SetMark(const AMark: TYamlMark);
+    /// <summary>Changes the type</summary>
     procedure SetType(AType: TYamlNodeType);
+    /// <summary>Makes the node null</summary>
     procedure SetNull;
+    /// <summary>Makes the node a scalar with this text</summary>
     procedure SetScalar(const AScalar: TYamlText);
+    /// <summary>Sets the tag</summary>
     procedure SetTag(const ATag: TYamlText);
+    /// <summary>Sets the block or flow style</summary>
     procedure SetStyle(AStyle: TYamlEmitterStyle);
+    /// <summary>Number of defined elements or pairs</summary>
     function Size: Integer;
+    /// <summary>Number of elements of a sequence</summary>
     function SequenceCount: Integer;
+    /// <summary>The element of the sequence at AIndex</summary>
     function SequenceAt(AIndex: Integer): TYamlDetailNode;
+    /// <summary>Number of pairs of a map</summary>
     function MapCount: Integer;
+    /// <summary>The pair of the map at AIndex</summary>
     function MapPairAt(AIndex: Integer): TYamlNodePair;
+    /// <summary>Adds a node at the end of the sequence</summary>
     procedure PushBack(AInput: TYamlDetailNode);
+    /// <summary>Adds a pair to the map</summary>
     procedure Insert(AKey, AValue: TYamlDetailNode; const AMemory: IYamlMemoryHolder);
+    /// <summary>The const get: nil when the key is not there</summary>
     function Find(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): TYamlDetailNode;
+    /// <summary>The get that creates the entry</summary>
     function Get(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): TYamlDetailNode;
+    /// <summary>Removes the entry of the key; false if it was not there</summary>
     function Remove(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): Boolean;
+    /// <summary>Adds a pair without looking for the key</summary>
     procedure ForceInsert(const AKey, AValue: TYamlKey; const AMemory: IYamlMemoryHolder);
   end;
 
@@ -474,15 +553,15 @@ end;
 
 procedure TYamlNodeData.ComputeMapSize;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  I := 0;
-  while I < FUndefinedPairs.Count do
+  LIndex := 0;
+  while LIndex < FUndefinedPairs.Count do
   begin
-    if FUndefinedPairs[I].Key.IsDefined and FUndefinedPairs[I].Value.IsDefined then
-      FUndefinedPairs.Delete(I)
+    if FUndefinedPairs[LIndex].Key.IsDefined and FUndefinedPairs[LIndex].Value.IsDefined then
+      FUndefinedPairs.Delete(LIndex)
     else
-      Inc(I);
+      Inc(LIndex);
   end;
 end;
 
@@ -651,23 +730,23 @@ end;
 
 function TYamlNodeData.Remove(const AKey: TYamlKey; const AMemory: IYamlMemoryHolder): Boolean;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   Result := False;
   if AKey.Kind = kkNode then
   begin
     if FType <> ntMap then
       Exit;
-    I := 0;
-    while I < FUndefinedPairs.Count do
-      if FUndefinedPairs[I].Key.Is_(AKey.Node) then
-        FUndefinedPairs.Delete(I)
+    LIndex := 0;
+    while LIndex < FUndefinedPairs.Count do
+      if FUndefinedPairs[LIndex].Key.Is_(AKey.Node) then
+        FUndefinedPairs.Delete(LIndex)
       else
-        Inc(I);
-    for I := 0 to FMap.Count - 1 do
-      if FMap[I].Key.Is_(AKey.Node) then
+        Inc(LIndex);
+    for LIndex := 0 to FMap.Count - 1 do
+      if FMap[LIndex].Key.Is_(AKey.Node) then
       begin
-        FMap.Delete(I);
+        FMap.Delete(LIndex);
         Exit(True);
       end;
     Exit;
@@ -685,16 +764,16 @@ begin
   end;
   if FType = ntMap then
   begin
-    I := 0;
-    while I < FUndefinedPairs.Count do
-      if KeyMatches(FUndefinedPairs[I].Key, AKey) then
-        FUndefinedPairs.Delete(I)
+    LIndex := 0;
+    while LIndex < FUndefinedPairs.Count do
+      if KeyMatches(FUndefinedPairs[LIndex].Key, AKey) then
+        FUndefinedPairs.Delete(LIndex)
       else
-        Inc(I);
-    for I := 0 to FMap.Count - 1 do
-      if KeyMatches(FMap[I].Key, AKey) then
+        Inc(LIndex);
+    for LIndex := 0 to FMap.Count - 1 do
+      if KeyMatches(FMap[LIndex].Key, AKey) then
       begin
-        FMap.Delete(I);
+        FMap.Delete(LIndex);
         Exit(True);
       end;
   end;
@@ -751,15 +830,15 @@ end;
 
 procedure TYamlNodeData.ConvertSequenceToMap(const AMemory: IYamlMemoryHolder);
 var
-  I: Integer;
+  LIndex: Integer;
   LKey: TYamlDetailNode;
 begin
   ResetMap;
-  for I := 0 to FSequence.Count - 1 do
+  for LIndex := 0 to FSequence.Count - 1 do
   begin
     LKey := AMemory.CreateNode;
-    LKey.SetScalar(TYamlText(IntToStr(I)));
-    InsertMapPair(LKey, FSequence[I]);
+    LKey.SetScalar(TYamlText(IntToStr(LIndex)));
+    InsertMapPair(LKey, FSequence[LIndex]);
   end;
   ResetSequence;
   FType := ntMap;
@@ -866,15 +945,15 @@ end;
 // std::set<node*, less>::insert: ordered by m_index, an element with the same index is not added again
 function TYamlDetailNode.InsertDependency(ANode: TYamlDetailNode): Boolean;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  for I := 0 to FDependencies.Count - 1 do
+  for LIndex := 0 to FDependencies.Count - 1 do
   begin
-    if FDependencies[I].FIndex = ANode.FIndex then
+    if FDependencies[LIndex].FIndex = ANode.FIndex then
       Exit(False);
-    if FDependencies[I].FIndex > ANode.FIndex then
+    if FDependencies[LIndex].FIndex > ANode.FIndex then
     begin
-      FDependencies.Insert(I, ANode);
+      FDependencies.Insert(LIndex, ANode);
       Exit(True);
     end;
   end;

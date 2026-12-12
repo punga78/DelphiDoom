@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.RegEx;
 
 interface
@@ -26,7 +27,9 @@ type
     FText: TYamlText;
     FOffset: Integer;
   public
+    /// <summary>A source that reads from the stream of the scanner</summary>
     class function FromStream(AStream: TYamlStream): TYamlCharSource; static;
+    /// <summary>A source that reads from a byte string</summary>
     class function FromText(const AText: TYamlText): TYamlCharSource; static;
     /// <summary>operator bool</summary>
     function IsValid: Boolean;
@@ -34,9 +37,11 @@ type
     function At(AIndex: Integer): Byte;
     /// <summary>operator+: a source AOffset chars further (never before the start)</summary>
     function Plus(AOffset: Integer): TYamlCharSource;
+    /// <summary>True for a source on a stream</summary>
     function IsStream: Boolean;
     /// <summary>operator++</summary>
     procedure Advance;
+    /// <summary>The current position in the source</summary>
     property Offset: Integer read FOffset;
   end;
 
@@ -44,7 +49,7 @@ type
   ///   YAML::RegEx: an expression tree (empty, one char, a range, or, and, not, sequence). The nodes are shared
   ///   and never change; they are all owned by the class and freed with it
   /// </summary>
-  TYamlRegEx = class
+  TYamlRegEx = class // stile-ok: S05 the source is used only by the expression
   strict private
     type
       TOp = (opEmpty, opMatch, opRange, opOr, opAnd, opNot, opSeq);
@@ -59,7 +64,9 @@ type
     function IsValidSource(const ASource: TYamlCharSource): Boolean;
     class function Track(AExpression: TYamlRegEx): TYamlRegEx; static;
   public
+    /// <summary>Creates the registry that owns the expressions</summary>
     class constructor CreateClass;
+    /// <summary>Frees every expression created</summary>
     class destructor DestroyClass;
     /// <summary>RegEx(): the empty expression</summary>
     class function Empty: TYamlRegEx; static;
@@ -69,17 +76,27 @@ type
     class function Range(AFirst, ALast: Byte): TYamlRegEx; static;
     /// <summary>RegEx("abc") (a sequence) or RegEx("abc", REGEX_OR) (any of the chars)</summary>
     class function Str(const AText: TYamlText; AAnyOf: Boolean = False): TYamlRegEx; static;
+    /// <summary>Matches any single char that the expression does not match</summary>
     class function NotOf(AExpression: TYamlRegEx): TYamlRegEx; static;
+    /// <summary>Either expression (the first that matches)</summary>
     class function OrOf(ALeft, ARight: TYamlRegEx): TYamlRegEx; static;
+    /// <summary>Both expressions; the length is the one of the first</summary>
     class function AndOf(ALeft, ARight: TYamlRegEx): TYamlRegEx; static;
+    /// <summary>The second expression after the first</summary>
     class function SeqOf(ALeft, ARight: TYamlRegEx): TYamlRegEx; static;
     /// <summary>Match(): the length matched or -1</summary>
     function Match(const ASource: TYamlCharSource): Integer; overload;
+    /// <summary>The length matched at the current position of the stream, or -1</summary>
     function Match(AStream: TYamlStream): Integer; overload;
+    /// <summary>The length matched at the start of the text, or -1</summary>
     function Match(const AText: TYamlText): Integer; overload;
+    /// <summary>True if the source matches</summary>
     function Matches(const ASource: TYamlCharSource): Boolean; overload;
+    /// <summary>True if the stream matches at its current position</summary>
     function Matches(AStream: TYamlStream): Boolean; overload;
+    /// <summary>True if the start of the text matches</summary>
     function Matches(const AText: TYamlText): Boolean; overload;
+    /// <summary>True if the single char matches</summary>
     function Matches(AChar: Byte): Boolean; overload;
   end;
 
@@ -182,15 +199,15 @@ end;
 
 class function TYamlRegEx.Str(const AText: TYamlText; AAnyOf: Boolean): TYamlRegEx;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   if AAnyOf then
     Result := Track(TYamlRegEx.Create(opOr))
   else
     Result := Track(TYamlRegEx.Create(opSeq));
   SetLength(Result.FParams, Length(AText));
-  for I := 1 to Length(AText) do
-    Result.FParams[I - 1] := Ch(Byte(AText[I]));
+  for LIndex := 1 to Length(AText) do
+    Result.FParams[LIndex - 1] := Ch(Byte(AText[LIndex]));
 end;
 
 class function TYamlRegEx.NotOf(AExpression: TYamlRegEx): TYamlRegEx;
@@ -239,7 +256,7 @@ end;
 function TYamlRegEx.MatchUnchecked(const ASource: TYamlCharSource): Integer;
 var
   LParam: TYamlRegEx;
-  I, N, LOffset, LFirst: Integer;
+  LIndex, LMatch, LOffset, LFirst: Integer;
 begin
   Result := -1;
   case FOp of
@@ -260,20 +277,20 @@ begin
     opOr:
       for LParam in FParams do
       begin
-        N := LParam.MatchUnchecked(ASource);
-        if N >= 0 then
-          Exit(N);
+        LMatch := LParam.MatchUnchecked(ASource);
+        if LMatch >= 0 then
+          Exit(LMatch);
       end;
     opAnd:
       begin
         LFirst := -1;
-        for I := 0 to High(FParams) do
+        for LIndex := 0 to High(FParams) do
         begin
-          N := FParams[I].MatchUnchecked(ASource);
-          if N = -1 then
+          LMatch := FParams[LIndex].MatchUnchecked(ASource);
+          if LMatch = -1 then
             Exit(-1);
-          if I = 0 then
-            LFirst := N;
+          if LIndex = 0 then
+            LFirst := LMatch;
         end;
         Result := LFirst;
       end;
@@ -290,10 +307,10 @@ begin
         LOffset := 0;
         for LParam in FParams do
         begin
-          N := LParam.Match(ASource.Plus(LOffset));
-          if N = -1 then
+          LMatch := LParam.Match(ASource.Plus(LOffset));
+          if LMatch = -1 then
             Exit(-1);
-          Inc(LOffset, N);
+          Inc(LOffset, LMatch);
         end;
         Result := LOffset;
       end;

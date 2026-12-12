@@ -5,6 +5,7 @@
 {  (convert.h and convert.cpp: the std::stringstream rules of libstdc++)       }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.Convert;
 
 interface
@@ -29,17 +30,27 @@ type
     class function IsSpace(AChar: AnsiChar): Boolean; static;
     class function IsFlexibleCase(const AText: TYamlText): Boolean; static;
   public
+    /// <summary>A signed 32 bit integer; false if the text is not a number or is out of range</summary>
     class function TryInt32(const AText: TYamlText; out AValue: Integer): Boolean; static;
+    /// <summary>An unsigned 32 bit integer; false if the text is not a number or is out of range</summary>
     class function TryUInt32(const AText: TYamlText; out AValue: Cardinal): Boolean; static;
+    /// <summary>A signed 64 bit integer; false if the text is not a number or is out of range</summary>
     class function TryInt64(const AText: TYamlText; out AValue: Int64): Boolean; static;
+    /// <summary>An unsigned 64 bit integer; false if the text is not a number or is out of range</summary>
     class function TryUInt64(const AText: TYamlText; out AValue: UInt64): Boolean; static;
+    /// <summary>A signed 16 bit integer; false if the text is not a number or is out of range</summary>
     class function TryInt16(const AText: TYamlText; out AValue: SmallInt): Boolean; static;
+    /// <summary>An unsigned 16 bit integer; false if the text is not a number or is out of range</summary>
     class function TryUInt16(const AText: TYamlText; out AValue: Word): Boolean; static;
+    /// <summary>A signed 8 bit integer; false if the text is not a number or is out of range</summary>
     class function TryInt8(const AText: TYamlText; out AValue: ShortInt): Boolean; static;
+    /// <summary>An unsigned 8 bit integer; false if the text is not a number or is out of range</summary>
     class function TryUInt8(const AText: TYamlText; out AValue: Byte): Boolean; static;
     /// <summary>convert&lt;char&gt;: the text is one char (and spaces after it)</summary>
     class function TryChar(const AText: TYamlText; out AValue: AnsiChar): Boolean; static;
+    /// <summary>convert&lt;double&gt;: a number, .inf or .nan; false for anything else</summary>
     class function TryDouble(const AText: TYamlText; out AValue: Double): Boolean; static;
+    /// <summary>convert&lt;float&gt;: like TryDouble with the range of a single</summary>
     class function TrySingle(const AText: TYamlText; out AValue: Single): Boolean; static;
     /// <summary>convert&lt;bool&gt;: y/n, yes/no, true/false, on/off in lower case, Capitalized or UPPER case</summary>
     class function TryBool(const AText: TYamlText; out AValue: Boolean): Boolean; static;
@@ -49,6 +60,7 @@ type
     class function FormatGeneral(AValue: Double; APrecision: Integer): TYamlText; static;
     /// <summary>An integer as std::stringstream writes it with std::dec, std::hex (0x prefix) or std::oct (0 prefix)</summary>
     class function FormatInteger(AValue: UInt64; ANegative: Boolean; ABits: Integer; ABase: Integer): TYamlText; static;
+    /// <summary>convert&lt;Binary&gt;::encode: the base64 text of the bytes, with padding</summary>
     class function EncodeBase64(const AData: TBytes): TYamlText; static;
     /// <summary>An empty array for an invalid text (like yaml-cpp); bytes above 127 are invalid</summary>
     class function DecodeBase64(const AText: TYamlText): TBytes; static;
@@ -77,14 +89,14 @@ end;
 
 procedure BigMulSmall(var ANumber: TBigNumber; AFactor: Cardinal);
 var
-  I: Integer;
+  LIndex: Integer;
   LCarry, LValue: UInt64;
 begin
   LCarry := 0;
-  for I := 0 to High(ANumber) do
+  for LIndex := 0 to High(ANumber) do
   begin
-    LValue := UInt64(ANumber[I]) * AFactor + LCarry;
-    ANumber[I] := Cardinal(LValue mod BigBase);
+    LValue := UInt64(ANumber[LIndex]) * AFactor + LCarry;
+    ANumber[LIndex] := Cardinal(LValue mod BigBase);
     LCarry := LValue div BigBase;
   end;
   while LCarry > 0 do
@@ -97,13 +109,13 @@ end;
 
 function BigToDecimal(const ANumber: TBigNumber): string;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   if Length(ANumber) = 0 then
     Exit('0');
   Result := IntToStr(ANumber[High(ANumber)]);
-  for I := High(ANumber) - 1 downto 0 do
-    Result := Result + Format('%.9d', [ANumber[I]]);
+  for LIndex := High(ANumber) - 1 downto 0 do
+    Result := Result + Format('%.9d', [ANumber[LIndex]]);
 end;
 
 // The exact decimal digits of a finite positive double: value = D[1].D[2]D[3]... * 10^X
@@ -111,7 +123,7 @@ procedure ExactDigits(AValue: Double; out ADigits: string; out AExponent10: Inte
 var
   LBits: UInt64;
   LFraction: UInt64;
-  LBiased, LExp2, K: Integer;
+  LBiased, LExp2, LShift: Integer;
   LNumber: TBigNumber;
 begin
   LBits := PUInt64(@AValue)^;
@@ -127,18 +139,18 @@ begin
   BigFromUInt64(LFraction, LNumber);
   if LExp2 >= 0 then
   begin
-    K := LExp2;
-    while K > 0 do
+    LShift := LExp2;
+    while LShift > 0 do
     begin
-      if K >= 29 then
+      if LShift >= 29 then
       begin
         BigMulSmall(LNumber, Cardinal(1) shl 29);
-        Dec(K, 29);
+        Dec(LShift, 29);
       end
       else
       begin
-        BigMulSmall(LNumber, Cardinal(1) shl K);
-        K := 0;
+        BigMulSmall(LNumber, Cardinal(1) shl LShift);
+        LShift := 0;
       end;
     end;
     ADigits := BigToDecimal(LNumber);
@@ -146,18 +158,18 @@ begin
   end
   else
   begin
-    K := -LExp2;
+    LShift := -LExp2;
     // value = m * 5^k / 10^k
-    while K > 0 do
+    while LShift > 0 do
     begin
-      if K >= 13 then
+      if LShift >= 13 then
       begin
         BigMulSmall(LNumber, 1220703125); // 5^13
-        Dec(K, 13);
+        Dec(LShift, 13);
       end
       else
       begin
-        case K of
+        case LShift of
           1: BigMulSmall(LNumber, 5);
           2: BigMulSmall(LNumber, 25);
           3: BigMulSmall(LNumber, 125);
@@ -171,7 +183,7 @@ begin
           11: BigMulSmall(LNumber, 48828125);
           12: BigMulSmall(LNumber, 244140625);
         end;
-        K := 0;
+        LShift := 0;
       end;
     end;
     ADigits := BigToDecimal(LNumber);
@@ -192,7 +204,7 @@ var
   LPos, LBase, LDigit, LDigits: Integer;
   LFoundZero, LOverflow: Boolean;
   LLimit: UInt64;
-  C: AnsiChar;
+  LChar: AnsiChar;
 begin
   Result := False;
   ANegative := False;
@@ -228,13 +240,13 @@ begin
   LOverflow := False;
   while LPos <= Length(AText) do
   begin
-    C := AText[LPos];
-    if (C >= '0') and (C <= '9') then
-      LDigit := Ord(C) - Ord('0')
-    else if (LBase = 16) and (C >= 'a') and (C <= 'f') then
-      LDigit := Ord(C) - Ord('a') + 10
-    else if (LBase = 16) and (C >= 'A') and (C <= 'F') then
-      LDigit := Ord(C) - Ord('A') + 10
+    LChar := AText[LPos];
+    if (LChar >= '0') and (LChar <= '9') then
+      LDigit := Ord(LChar) - Ord('0')
+    else if (LBase = 16) and (LChar >= 'a') and (LChar <= 'f') then
+      LDigit := Ord(LChar) - Ord('a') + 10
+    else if (LBase = 16) and (LChar >= 'A') and (LChar <= 'F') then
+      LDigit := Ord(LChar) - Ord('A') + 10
     else
       Break;
     if LDigit >= LBase then
@@ -384,13 +396,13 @@ end;
 
 class function TYamlConvert.TryChar(const AText: TYamlText; out AValue: AnsiChar): Boolean;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   AValue := #0;
   if Length(AText) = 0 then
     Exit(False);
-  for I := 2 to Length(AText) do
-    if not IsSpace(AText[I]) then
+  for LIndex := 2 to Length(AText) do
+    if not IsSpace(AText[LIndex]) then
       Exit(False);
   AValue := AText[1];
   Result := True;
@@ -401,8 +413,8 @@ var
   LPos, LStart, LEnd: Integer;
   LHasDigits, LHasDot, LHasExp, LExpDigits: Boolean;
   LToken, LSign, LExpPart, LIntPart, LFracPart: string;
-  I: Integer;
-  C: AnsiChar;
+  LIndex: Integer;
+  LChar: AnsiChar;
   LFormat: TFormatSettings;
 begin
   AValue := 0;
@@ -417,8 +429,8 @@ begin
   LExpDigits := False;
   while LPos <= Length(AText) do
   begin
-    C := AText[LPos];
-    if (C >= '0') and (C <= '9') then
+    LChar := AText[LPos];
+    if (LChar >= '0') and (LChar <= '9') then
     begin
       if LHasExp then
         LExpDigits := True
@@ -426,12 +438,12 @@ begin
         LHasDigits := True;
       Inc(LPos);
     end
-    else if (C = '.') and (not LHasDot) and (not LHasExp) then
+    else if (LChar = '.') and (not LHasDot) and (not LHasExp) then
     begin
       LHasDot := True;
       Inc(LPos);
     end
-    else if ((C = 'e') or (C = 'E')) and LHasDigits and (not LHasExp) then
+    else if ((LChar = 'e') or (LChar = 'E')) and LHasDigits and (not LHasExp) then
     begin
       LHasExp := True;
       Inc(LPos);
@@ -469,17 +481,17 @@ begin
       Delete(LToken, 1, 1);
     end;
     LExpPart := '';
-    I := Pos('e', LowerCase(LToken));
-    if I > 0 then
+    LIndex := Pos('e', LowerCase(LToken));
+    if LIndex > 0 then
     begin
-      LExpPart := Copy(LToken, I, MaxInt);
-      LToken := Copy(LToken, 1, I - 1);
+      LExpPart := Copy(LToken, LIndex, MaxInt);
+      LToken := Copy(LToken, 1, LIndex - 1);
     end;
-    I := Pos('.', LToken);
-    if I > 0 then
+    LIndex := Pos('.', LToken);
+    if LIndex > 0 then
     begin
-      LIntPart := Copy(LToken, 1, I - 1);
-      LFracPart := Copy(LToken, I + 1, MaxInt);
+      LIntPart := Copy(LToken, 1, LIndex - 1);
+      LFracPart := Copy(LToken, LIndex + 1, MaxInt);
     end
     else
     begin
@@ -549,14 +561,14 @@ end;
 
 class function TYamlConvert.IsFlexibleCase(const AText: TYamlText): Boolean;
 var
-  I: Integer;
+  LIndex: Integer;
   LAllLower, LRestLower, LRestUpper: Boolean;
 begin
   if AText = '' then
     Exit(True);
   LAllLower := True;
-  for I := 1 to Length(AText) do
-    if not ((AText[I] >= 'a') and (AText[I] <= 'z')) then
+  for LIndex := 1 to Length(AText) do
+    if not ((AText[LIndex] >= 'a') and (AText[LIndex] <= 'z')) then
       LAllLower := False;
   if LAllLower then
     Exit(True);
@@ -564,11 +576,11 @@ begin
     Exit(False);
   LRestLower := True;
   LRestUpper := True;
-  for I := 2 to Length(AText) do
+  for LIndex := 2 to Length(AText) do
   begin
-    if not ((AText[I] >= 'a') and (AText[I] <= 'z')) then
+    if not ((AText[LIndex] >= 'a') and (AText[LIndex] <= 'z')) then
       LRestLower := False;
-    if not ((AText[I] >= 'A') and (AText[I] <= 'Z')) then
+    if not ((AText[LIndex] >= 'A') and (AText[LIndex] <= 'Z')) then
       LRestUpper := False;
   end;
   Result := LRestLower or LRestUpper;
@@ -580,23 +592,23 @@ const
   FalseNames: array[0..3] of TYamlText = ('n', 'no', 'false', 'off');
 var
   LLower: TYamlText;
-  I: Integer;
+  LIndex: Integer;
 begin
   AValue := False;
   if not IsFlexibleCase(AText) then
     Exit(False);
   LLower := AText;
-  for I := 1 to Length(LLower) do
-    if (LLower[I] >= 'A') and (LLower[I] <= 'Z') then
-      LLower[I] := AnsiChar(Ord(LLower[I]) + 32);
-  for I := 0 to 3 do
+  for LIndex := 1 to Length(LLower) do
+    if (LLower[LIndex] >= 'A') and (LLower[LIndex] <= 'Z') then
+      LLower[LIndex] := AnsiChar(Ord(LLower[LIndex]) + 32);
+  for LIndex := 0 to 3 do
   begin
-    if TrueNames[I] = LLower then
+    if TrueNames[LIndex] = LLower then
     begin
       AValue := True;
       Exit(True);
     end;
-    if FalseNames[I] = LLower then
+    if FalseNames[LIndex] = LLower then
     begin
       AValue := False;
       Exit(True);
@@ -613,7 +625,7 @@ end;
 class function TYamlConvert.FormatGeneral(AValue: Double; APrecision: Integer): TYamlText;
 var
   LDigits, LHead, LTail, LSign, LExpText: string;
-  LExp, I, LLength: Integer;
+  LExp, LIndex, LLength: Integer;
   LAbs: Double;
   LRoundUp, LAllZero: Boolean;
   LBits: UInt64;
@@ -640,8 +652,8 @@ begin
     LHead := Copy(LDigits, 1, APrecision);
     LTail := Copy(LDigits, APrecision + 1, MaxInt);
     LAllZero := True;
-    for I := 2 to Length(LTail) do
-      if LTail[I] <> '0' then
+    for LIndex := 2 to Length(LTail) do
+      if LTail[LIndex] <> '0' then
         LAllZero := False;
     if LTail[1] > '5' then
       LRoundUp := True
@@ -653,14 +665,14 @@ begin
       LRoundUp := (Ord(LHead[Length(LHead)]) - Ord('0')) mod 2 = 1;
     if LRoundUp then
     begin
-      I := Length(LHead);
-      while (I >= 1) and (LHead[I] = '9') do
+      LIndex := Length(LHead);
+      while (LIndex >= 1) and (LHead[LIndex] = '9') do
       begin
-        LHead[I] := '0';
-        Dec(I);
+        LHead[LIndex] := '0';
+        Dec(LIndex);
       end;
-      if I >= 1 then
-        LHead[I] := Chr(Ord(LHead[I]) + 1)
+      if LIndex >= 1 then
+        LHead[LIndex] := Chr(Ord(LHead[LIndex]) + 1)
       else
       begin
         LHead := '1' + Copy(LHead, 1, Length(LHead) - 1);
@@ -671,10 +683,10 @@ begin
   else
     LHead := LDigits;
   // remove the trailing zeros
-  I := Length(LHead);
-  while (I > 1) and (LHead[I] = '0') do
-    Dec(I);
-  LHead := Copy(LHead, 1, I);
+  LIndex := Length(LHead);
+  while (LIndex > 1) and (LHead[LIndex] = '0') do
+    Dec(LIndex);
+  LHead := Copy(LHead, 1, LIndex);
   if (LExp < -4) or (LExp >= APrecision) then
   begin
     LRest := Copy(LHead, 2, MaxInt);
@@ -739,42 +751,42 @@ const
 
 class function TYamlConvert.EncodeBase64(const AData: TBytes): TYamlText;
 var
-  I, LChunks, LRemainder: Integer;
-  B0, B1, B2: Byte;
+  LIndex, LChunks, LRemainder: Integer;
+  LByte0, LByte1, LByte2: Byte;
   LOut: TYamlText;
 begin
   LOut := '';
   LChunks := Length(AData) div 3;
   LRemainder := Length(AData) mod 3;
-  for I := 0 to LChunks - 1 do
+  for LIndex := 0 to LChunks - 1 do
   begin
-    B0 := AData[I * 3];
-    B1 := AData[I * 3 + 1];
-    B2 := AData[I * 3 + 2];
-    LOut := LOut + Base64Encoding[(B0 shr 2) + 1] + Base64Encoding[(((B0 and 3) shl 4) or (B1 shr 4)) + 1] +
-      Base64Encoding[(((B1 and $F) shl 2) or (B2 shr 6)) + 1] + Base64Encoding[(B2 and $3F) + 1];
+    LByte0 := AData[LIndex * 3];
+    LByte1 := AData[LIndex * 3 + 1];
+    LByte2 := AData[LIndex * 3 + 2];
+    LOut := LOut + Base64Encoding[(LByte0 shr 2) + 1] + Base64Encoding[(((LByte0 and 3) shl 4) or (LByte1 shr 4)) + 1] +
+      Base64Encoding[(((LByte1 and $F) shl 2) or (LByte2 shr 6)) + 1] + Base64Encoding[(LByte2 and $3F) + 1];
   end;
   if LRemainder = 1 then
   begin
-    B0 := AData[LChunks * 3];
-    LOut := LOut + Base64Encoding[(B0 shr 2) + 1] + Base64Encoding[((B0 and 3) shl 4) + 1] + '==';
+    LByte0 := AData[LChunks * 3];
+    LOut := LOut + Base64Encoding[(LByte0 shr 2) + 1] + Base64Encoding[((LByte0 and 3) shl 4) + 1] + '==';
   end
   else if LRemainder = 2 then
   begin
-    B0 := AData[LChunks * 3];
-    B1 := AData[LChunks * 3 + 1];
-    LOut := LOut + Base64Encoding[(B0 shr 2) + 1] + Base64Encoding[(((B0 and 3) shl 4) or (B1 shr 4)) + 1] +
-      Base64Encoding[((B1 and $F) shl 2) + 1] + '=';
+    LByte0 := AData[LChunks * 3];
+    LByte1 := AData[LChunks * 3 + 1];
+    LOut := LOut + Base64Encoding[(LByte0 shr 2) + 1] + Base64Encoding[(((LByte0 and 3) shl 4) or (LByte1 shr 4)) + 1] +
+      Base64Encoding[((LByte1 and $F) shl 2) + 1] + '=';
   end;
   Result := LOut;
 end;
 
 class function TYamlConvert.DecodeBase64(const AText: TYamlText): TBytes;
 var
-  I, LCount, LOut: Integer;
+  LIndex, LCount, LOut: Integer;
   LValue: Cardinal;
-  C: Byte;
-  D: Integer;
+  LByte: Byte;
+  LSextet: Integer;
   LRet: TBytes;
 begin
   SetLength(Result, 0);
@@ -784,36 +796,36 @@ begin
   LOut := 0;
   LValue := 0;
   LCount := 0;
-  for I := 1 to Length(AText) do
+  for LIndex := 1 to Length(AText) do
   begin
-    C := Byte(AText[I]);
-    if (C = 32) or ((C >= 9) and (C <= 13)) then
+    LByte := Byte(AText[LIndex]);
+    if (LByte = 32) or ((LByte >= 9) and (LByte <= 13)) then
       Continue;
-    if (C >= Ord('A')) and (C <= Ord('Z')) then
-      D := C - Ord('A')
-    else if (C >= Ord('a')) and (C <= Ord('z')) then
-      D := C - Ord('a') + 26
-    else if (C >= Ord('0')) and (C <= Ord('9')) then
-      D := C - Ord('0') + 52
-    else if C = Ord('+') then
-      D := 62
-    else if C = Ord('/') then
-      D := 63
-    else if C = Ord('=') then
-      D := 0
+    if (LByte >= Ord('A')) and (LByte <= Ord('Z')) then
+      LSextet := LByte - Ord('A')
+    else if (LByte >= Ord('a')) and (LByte <= Ord('z')) then
+      LSextet := LByte - Ord('a') + 26
+    else if (LByte >= Ord('0')) and (LByte <= Ord('9')) then
+      LSextet := LByte - Ord('0') + 52
+    else if LByte = Ord('+') then
+      LSextet := 62
+    else if LByte = Ord('/') then
+      LSextet := 63
+    else if LByte = Ord('=') then
+      LSextet := 0
     else
       Exit; // 255: invalid
-    LValue := (LValue shl 6) or Cardinal(D);
+    LValue := (LValue shl 6) or Cardinal(LSextet);
     if LCount mod 4 = 3 then
     begin
       LRet[LOut] := Byte(LValue shr 16);
       Inc(LOut);
-      if (I > 1) and (AText[I - 1] <> '=') then
+      if (LIndex > 1) and (AText[LIndex - 1] <> '=') then
       begin
         LRet[LOut] := Byte(LValue shr 8);
         Inc(LOut);
       end;
-      if AText[I] <> '=' then
+      if AText[LIndex] <> '=' then
       begin
         LRet[LOut] := Byte(LValue);
         Inc(LOut);

@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.Node;
 
 interface
@@ -48,84 +49,161 @@ type
     constructor CreateHandle(ANode: TYamlDetailNode; const AMemory: IYamlMemoryHolder);
     /// <summary>The handle of a missing key (ZombieNode)</summary>
     class function NewZombie(const AKey: TYamlText): IYamlNode; static;
+    /// <inheritdoc/>
     function IsDefined: Boolean;
+    /// <inheritdoc/>
     function NodeType: TYamlNodeType;
+    /// <inheritdoc/>
     function IsNull: Boolean;
+    /// <inheritdoc/>
     function IsScalar: Boolean;
+    /// <inheritdoc/>
     function IsSequence: Boolean;
+    /// <inheritdoc/>
     function IsMap: Boolean;
+    /// <inheritdoc/>
     function Mark: TYamlMark;
+    /// <inheritdoc/>
     function Scalar: TYamlText;
+    /// <inheritdoc/>
     function ScalarString: string;
+    /// <inheritdoc/>
     function Tag: TYamlText;
+    /// <inheritdoc/>
     procedure SetTag(const ATag: TYamlText);
+    /// <inheritdoc/>
     function Style: TYamlEmitterStyle;
+    /// <inheritdoc/>
     procedure SetStyle(AStyle: TYamlEmitterStyle);
+    /// <inheritdoc/>
     function Size: Integer;
+    /// <inheritdoc/>
     function SameNode(const AOther: IYamlNode): Boolean;
+    /// <inheritdoc/>
     function Items: TArray<IYamlNode>;
+    /// <inheritdoc/>
     function Pairs: TArray<TYamlPair>;
+    /// <inheritdoc/>
     function Child(const AKey: TYamlText): IYamlNode; overload;
+    /// <inheritdoc/>
     function Child(AIndex: Integer): IYamlNode; overload;
+    /// <inheritdoc/>
     function Child(const AKey: IYamlNode): IYamlNode; overload;
+    /// <inheritdoc/>
     function Find(const AKey: TYamlText): IYamlNode; overload;
+    /// <inheritdoc/>
     function Find(AIndex: Integer): IYamlNode; overload;
+    /// <inheritdoc/>
     function Find(const AKey: IYamlNode): IYamlNode; overload;
+    /// <inheritdoc/>
     procedure Add(const AValue: IYamlNode); overload;
+    /// <inheritdoc/>
     procedure Add(const AValue: TYamlText); overload;
+    /// <inheritdoc/>
     function Remove(const AKey: TYamlText): Boolean; overload;
+    /// <inheritdoc/>
     function Remove(AIndex: Integer): Boolean; overload;
+    /// <inheritdoc/>
     function Remove(const AKey: IYamlNode): Boolean; overload;
+    /// <inheritdoc/>
     procedure Assign(const AValue: IYamlNode);
+    /// <inheritdoc/>
     procedure AssignScalar(const AValue: TYamlText);
+    /// <inheritdoc/>
     procedure AssignInteger(AValue: Integer);
+    /// <inheritdoc/>
     procedure AssignInt64(AValue: Int64);
+    /// <inheritdoc/>
     procedure AssignUInt64(AValue: UInt64);
+    /// <inheritdoc/>
     procedure AssignDouble(AValue: Double);
+    /// <inheritdoc/>
     procedure AssignSingle(AValue: Single);
+    /// <inheritdoc/>
     procedure AssignBoolean(AValue: Boolean);
+    /// <inheritdoc/>
     procedure AssignNull;
+    /// <inheritdoc/>
     procedure AssignData(const AValue: IYamlNode);
+    /// <inheritdoc/>
     procedure Reset(const AValue: IYamlNode);
+    /// <inheritdoc/>
     procedure ForceInsert(const AKey, AValue: TYamlText);
+    /// <inheritdoc/>
     function AsString: TYamlText; overload;
+    /// <inheritdoc/>
     function AsString(const ADefault: TYamlText): TYamlText; overload;
+    /// <inheritdoc/>
     function AsInteger: Integer; overload;
+    /// <inheritdoc/>
     function AsInteger(ADefault: Integer): Integer; overload;
+    /// <inheritdoc/>
     function AsCardinal: Cardinal; overload;
+    /// <inheritdoc/>
     function AsCardinal(ADefault: Cardinal): Cardinal; overload;
+    /// <inheritdoc/>
     function AsInt64: Int64; overload;
+    /// <inheritdoc/>
     function AsInt64(ADefault: Int64): Int64; overload;
+    /// <inheritdoc/>
     function AsUInt64: UInt64; overload;
+    /// <inheritdoc/>
     function AsUInt64(ADefault: UInt64): UInt64; overload;
+    /// <inheritdoc/>
     function AsSmallInt: SmallInt; overload;
+    /// <inheritdoc/>
     function AsSmallInt(ADefault: SmallInt): SmallInt; overload;
+    /// <inheritdoc/>
     function AsWord: Word; overload;
+    /// <inheritdoc/>
     function AsWord(ADefault: Word): Word; overload;
+    /// <inheritdoc/>
     function AsShortInt: ShortInt; overload;
+    /// <inheritdoc/>
     function AsShortInt(ADefault: ShortInt): ShortInt; overload;
+    /// <inheritdoc/>
     function AsByte: Byte; overload;
+    /// <inheritdoc/>
     function AsByte(ADefault: Byte): Byte; overload;
+    /// <inheritdoc/>
     function AsChar: AnsiChar; overload;
+    /// <inheritdoc/>
     function AsChar(ADefault: AnsiChar): AnsiChar; overload;
+    /// <inheritdoc/>
     function AsDouble: Double; overload;
+    /// <inheritdoc/>
     function AsDouble(ADefault: Double): Double; overload;
+    /// <inheritdoc/>
     function AsSingle: Single; overload;
+    /// <inheritdoc/>
     function AsSingle(ADefault: Single): Single; overload;
+    /// <inheritdoc/>
     function AsBoolean: Boolean; overload;
+    /// <inheritdoc/>
     function AsBoolean(ADefault: Boolean): Boolean; overload;
+    /// <inheritdoc/>
     function TryAsInteger(out AValue: Integer): Boolean;
+    /// <inheritdoc/>
     function TryAsCardinal(out AValue: Cardinal): Boolean;
+    /// <inheritdoc/>
     function TryAsInt64(out AValue: Int64): Boolean;
+    /// <inheritdoc/>
     function TryAsUInt64(out AValue: UInt64): Boolean;
+    /// <inheritdoc/>
     function TryAsSmallInt(out AValue: SmallInt): Boolean;
+    /// <inheritdoc/>
     function TryAsWord(out AValue: Word): Boolean;
+    /// <inheritdoc/>
     function TryAsChar(out AValue: AnsiChar): Boolean;
+    /// <inheritdoc/>
     function TryAsDouble(out AValue: Double): Boolean;
+    /// <inheritdoc/>
     function TryAsSingle(out AValue: Single): Boolean;
+    /// <inheritdoc/>
     function TryAsBoolean(out AValue: Boolean): Boolean;
     /// <summary>The node of the storage layer (nil for a node that is not stored yet)</summary>
     function DetailNode: TYamlDetailNode;
+    /// <summary>The holder of the shared memory the node lives in</summary>
     function MemoryHolder: IYamlMemoryHolder;
     /// <summary>EnsureNodeExists made public: the node is stored (and a missing one is created null)</summary>
     function Stored: TYamlDetailNode;
@@ -335,38 +413,38 @@ end;
 
 function TYamlNode.Items: TArray<IYamlNode>;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   Result := nil;
   if (not FIsValid) or (not Assigned(FNode)) then
     Exit;
   SetLength(Result, FNode.SequenceCount);
-  for I := 0 to High(Result) do
-    Result[I] := NewHandle(FNode.SequenceAt(I));
+  for LIndex := 0 to High(Result) do
+    Result[LIndex] := NewHandle(FNode.SequenceAt(LIndex));
 end;
 
 function TYamlNode.Pairs: TArray<TYamlPair>;
 var
-  I, N: Integer;
+  LIndex, LCount: Integer;
   LPair: TYamlNodePair;
 begin
   Result := nil;
   if (not FIsValid) or (not Assigned(FNode)) then
     Exit;
-  N := 0;
+  LCount := 0;
   SetLength(Result, FNode.MapCount);
-  for I := 0 to FNode.MapCount - 1 do
+  for LIndex := 0 to FNode.MapCount - 1 do
   begin
-    LPair := FNode.MapPairAt(I);
+    LPair := FNode.MapPairAt(LIndex);
     // the iterator skips the pairs that are not defined yet
     if LPair.Key.IsDefined and LPair.Value.IsDefined then
     begin
-      Result[N].Key := NewHandle(LPair.Key);
-      Result[N].Value := NewHandle(LPair.Value);
-      Inc(N);
+      Result[LCount].Key := NewHandle(LPair.Key);
+      Result[LCount].Value := NewHandle(LPair.Value);
+      Inc(LCount);
     end;
   end;
-  SetLength(Result, N);
+  SetLength(Result, LCount);
 end;
 
 function TYamlNode.ChildByKey(const AKey: TYamlKey): IYamlNode;

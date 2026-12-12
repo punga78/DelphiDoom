@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.Exp;
 
 interface
@@ -27,43 +28,81 @@ type
     class function ParseHex(const AText: TYamlText; const AMark: TYamlMark): Cardinal; static;
     class function EscapeCode(AStream: TYamlStream; ACodeLength: Integer): TYamlText; static;
   public
+    /// <summary>Builds all the expressions</summary>
     class constructor CreateClass;
+    /// <summary>The empty expression (the end of the input)</summary>
     class property Empty: TYamlRegEx read FEmpty;
+    /// <summary>A space</summary>
     class property Space: TYamlRegEx read FSpace;
+    /// <summary>A tab</summary>
     class property Tab: TYamlRegEx read FTab;
+    /// <summary>A space or a tab</summary>
     class property Blank: TYamlRegEx read FBlank;
+    /// <summary>A line break (LF, CR LF or CR)</summary>
     class property Break: TYamlRegEx read FBreak;
+    /// <summary>A blank or a line break</summary>
     class property BlankOrBreak: TYamlRegEx read FBlankOrBreak;
+    /// <summary>A decimal digit</summary>
     class property Digit: TYamlRegEx read FDigit;
+    /// <summary>An ASCII letter</summary>
     class property Alpha: TYamlRegEx read FAlpha;
+    /// <summary>A letter or a digit</summary>
     class property AlphaNumeric: TYamlRegEx read FAlphaNumeric;
+    /// <summary>A word char: a letter, a digit or '-'</summary>
     class property Word: TYamlRegEx read FWord;
+    /// <summary>A hexadecimal digit</summary>
     class property Hex: TYamlRegEx read FHex;
+    /// <summary>The chars that are not printable</summary>
     class property NotPrintable: TYamlRegEx read FNotPrintable;
+    /// <summary>The byte order mark of UTF-8</summary>
     class property Utf8ByteOrderMark: TYamlRegEx read FUtf8ByteOrderMark;
+    /// <summary>The '---' marker of the start of a document</summary>
     class property DocStart: TYamlRegEx read FDocStart;
+    /// <summary>The '...' marker of the end of a document</summary>
     class property DocEnd: TYamlRegEx read FDocEnd;
+    /// <summary>A document start or end marker</summary>
     class property DocIndicator: TYamlRegEx read FDocIndicator;
+    /// <summary>The '-' of an entry of a block sequence</summary>
     class property BlockEntry: TYamlRegEx read FBlockEntry;
+    /// <summary>The '?' of a key in a block context</summary>
     class property Key: TYamlRegEx read FKey;
+    /// <summary>The '?' of a key in a flow context</summary>
     class property KeyInFlow: TYamlRegEx read FKeyInFlow;
+    /// <summary>The ':' of a value in a block context</summary>
     class property Value: TYamlRegEx read FValue;
+    /// <summary>The ':' of a value in a flow context</summary>
     class property ValueInFlow: TYamlRegEx read FValueInFlow;
+    /// <summary>The ':' of a value after a JSON like key in a flow context</summary>
     class property ValueInJSONFlow: TYamlRegEx read FValueInJSONFlow;
+    /// <summary>The '#' of a comment</summary>
     class property Comment: TYamlRegEx read FComment;
+    /// <summary>A char of the name of an anchor or alias</summary>
     class property Anchor: TYamlRegEx read FAnchor;
+    /// <summary>The chars that can follow the name of an anchor</summary>
     class property AnchorEnd: TYamlRegEx read FAnchorEnd;
+    /// <summary>A char of a URI (verbatim tags and tag prefixes)</summary>
     class property URI: TYamlRegEx read FURI;
+    /// <summary>A char of a tag suffix</summary>
     class property Tag: TYamlRegEx read FTag;
+    /// <summary>The first chars of a plain scalar in a block context</summary>
     class property PlainScalar: TYamlRegEx read FPlainScalar;
+    /// <summary>The first chars of a plain scalar in a flow context</summary>
     class property PlainScalarInFlow: TYamlRegEx read FPlainScalarInFlow;
+    /// <summary>The end of a plain scalar in a block context</summary>
     class property EndScalar: TYamlRegEx read FEndScalar;
+    /// <summary>The end of a plain scalar in a flow context</summary>
     class property EndScalarInFlow: TYamlRegEx read FEndScalarInFlow;
+    /// <summary>The end of a plain scalar in a flow context, comments included</summary>
     class property ScanScalarEndInFlow: TYamlRegEx read FScanScalarEndInFlow;
+    /// <summary>The end of a plain scalar in a block context, comments included</summary>
     class property ScanScalarEnd: TYamlRegEx read FScanScalarEnd;
+    /// <summary>The doubled quote of a single quoted scalar</summary>
     class property EscSingleQuote: TYamlRegEx read FEscSingleQuote;
+    /// <summary>A backslash followed by a line break</summary>
     class property EscBreak: TYamlRegEx read FEscBreak;
+    /// <summary>The chomping indicator of a block scalar</summary>
     class property ChompIndicator: TYamlRegEx read FChompIndicator;
+    /// <summary>The whole header of indicators of a block scalar</summary>
     class property Chomp: TYamlRegEx read FChomp;
     /// <summary>The end of a single quoted scalar: a quote that is not a doubled quote</summary>
     class property SingleQuoteEnd: TYamlRegEx read FSingleQuoteEnd;
@@ -156,19 +195,19 @@ end;
 
 class function TYamlExp.ParseHex(const AText: TYamlText; const AMark: TYamlMark): Cardinal;
 var
-  I, LDigit: Integer;
-  C: Byte;
+  LIndex, LDigit: Integer;
+  LByte: Byte;
 begin
   Result := 0;
-  for I := 1 to Length(AText) do
+  for LIndex := 1 to Length(AText) do
   begin
-    C := Byte(AText[I]);
-    if (C >= Ord('a')) and (C <= Ord('f')) then
-      LDigit := C - Ord('a') + 10
-    else if (C >= Ord('A')) and (C <= Ord('F')) then
-      LDigit := C - Ord('A') + 10
-    else if (C >= Ord('0')) and (C <= Ord('9')) then
-      LDigit := C - Ord('0')
+    LByte := Byte(AText[LIndex]);
+    if (LByte >= Ord('a')) and (LByte <= Ord('f')) then
+      LDigit := LByte - Ord('a') + 10
+    else if (LByte >= Ord('A')) and (LByte <= Ord('F')) then
+      LDigit := LByte - Ord('A') + 10
+    else if (LByte >= Ord('0')) and (LByte <= Ord('9')) then
+      LDigit := LByte - Ord('0')
     else
       raise EYamlParserException.Create(AMark, SYamlInvalidHex);
     Result := (Result shl 4) + Cardinal(LDigit);
@@ -186,10 +225,10 @@ class function TYamlExp.EscapeCode(AStream: TYamlStream; ACodeLength: Integer): 
 var
   LText: TYamlText;
   LValue: Cardinal;
-  I: Integer;
+  LIndex: Integer;
 begin
   LText := '';
-  for I := 1 to ACodeLength do
+  for LIndex := 1 to ACodeLength do
     LText := LText + AnsiChar(AStream.Get);
   LValue := ParseHex(LText, AStream.Mark);
   if ((LValue >= $D800) and (LValue <= $DFFF)) or (LValue > $10FFFF) then
