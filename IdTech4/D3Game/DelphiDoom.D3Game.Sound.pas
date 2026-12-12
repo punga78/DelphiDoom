@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idSound (speaker)                         }
 {                                                                              }
@@ -21,36 +21,222 @@ unit DelphiDoom.D3Game.Sound;
 interface
 
 uses
-  DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Local;
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local;
 
 type
-  /// <summary>idSound: the entity of a <c>speaker</c></summary>
+  /// <summary>
+  ///   idSound: the entity of a <c>speaker</c>. <c>activate</c> turns it on and off; with a <c>wait</c> key it
+  ///   sounds again every <c>wait</c> seconds, more or less <c>random</c>. <c>SetSound</c>,
+  ///   <c>UpdateChangeableSpawnArgs</c>, <c>Save</c> and <c>Restore</c> are not ported.
+  /// </summary>
   TD3Sound = class(TD3Entity)
+  strict private
+    FWait: Single;
+    FRandom: Single;
+    FTimerOn: Boolean;
+    FPlayingUntilTime: Integer;
+    FTimerEvent: TDoomScriptEventDef;
+    procedure SpawnSpeaker;
+    function IsSoundPlaying: Boolean;
+    procedure PostTimer;
+    procedure DoSound(const APlay: Boolean);
+    procedure EventTrigger;
+    procedure EventTimer;
+    procedure EventOn;
+    procedure EventOff;
   public
+    /// <summary>idSound::Spawn (the spawn of idEntity runs first)</summary>
+    class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>The <c>EVENT</c> lines: <c>activate</c>, <c>On</c>, <c>Off</c>, <c>&lt;timer&gt;</c></summary>
+    class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;
+      const ARegistry: TDoomScriptEventRegistry); static;
     /// <summary>
     ///   Declares <c>idSound</c> (superclass <c>idEntity</c>); call it before <c>TD3ClassSystem.Init</c>.
     /// </summary>
-    class procedure Declare(const AClasses: TD3ClassSystem; const AGame: TD3GameLocal); static;
+    class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
+      const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal); static;
+    /// <summary>idSound::Think: physics only, the speaker never presents itself</summary>
+    procedure Think; override;
+    /// <summary>The timer of <c>wait</c> is running</summary>
+    property TimerOn: Boolean read FTimerOn;
   end;
 
 implementation
 
 uses
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Types;
+  System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types;
 
 const
   SSoundClass = 'idSound';
+  SRandomTooBig = 'speaker ''%s'' at (%.0f %.0f %.0f) has random >= wait' + #10;
+  RANDOM_MARGIN = 0.001;
 
-class procedure TD3Sound.Declare(const AClasses: TD3ClassSystem; const AGame: TD3GameLocal);
+class procedure TD3Sound.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
+  const ARegistry: TDoomScriptEventRegistry; const AGame: TD3GameLocal);
 var
   LGame: TD3GameLocal;
 begin
   LGame := AGame;
-  AClasses.Declare(SSoundClass, D3_ENTITY_CLASS_NAME,
+  DeclareEvents(AClasses.Declare(SSoundClass, D3_ENTITY_CLASS_NAME,
     function: TD3Class
     begin
       Result := TD3Sound.Create(LGame, LGame);
-    end, TD3Entity.SpawnClass);
+    end, TD3Sound.SpawnClass), AEvents, ARegistry);
+end;
+
+class procedure TD3Sound.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;
+  const ARegistry: TDoomScriptEventRegistry);
+var
+  LTimer: TDoomScriptEventDef;
+begin
+  LTimer := AEvents.Timer;
+  AType.AddEvent(AEvents.Activate,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Sound(ATarget).EventTrigger;
+    end);
+  AType.AddEvent(ARegistry.Define('On'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Sound(ATarget).EventOn;
+    end);
+  AType.AddEvent(ARegistry.Define('Off'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Sound(ATarget).EventOff;
+    end);
+  AType.AddEvent(LTimer,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Sound(ATarget).EventTimer;
+    end);
+end;
+
+class procedure TD3Sound.SpawnClass(const AInstance: TD3Class);
+begin
+  TD3Sound(AInstance).SpawnSpeaker;
+end;
+
+procedure TD3Sound.SpawnSpeaker;
+var
+  LMove: TIdVec3;
+  LRotate: TIdVec3;
+  LOrigin: TIdVec3;
+begin
+  if Assigned(Game) then
+    FTimerEvent := Game.GetEvents.Timer;
+  // idAngles, read as three numbers: only whether it is zero matters
+  LMove := SpawnArgs.GetVector('move', '0 0 0');
+  LRotate := SpawnArgs.GetVector('rotate', '0 0 0');
+  FRandom := SpawnArgs.GetFloat('random');
+  FWait := SpawnArgs.GetFloat('wait');
+
+  if (FWait > 0) and (FRandom >= FWait) then
+  begin
+    FRandom := FWait - RANDOM_MARGIN;
+    LOrigin := GetPhysics.GetOrigin;
+    if Assigned(Game) then
+      Game.Warning(AnsiString(Format(SRandomTooBig, [string(GetName), LOrigin.X, LOrigin.Y, LOrigin.Z],
+        TFormatSettings.Invariant)));
+  end;
+
+  if (LRotate.X <> 0) or (LRotate.Y <> 0) or (LRotate.Z <> 0) or (LMove.X <> 0) or (LMove.Y <> 0) or
+    (LMove.Z <> 0) then
+    BecomeActive(D3_TH_THINK);
+
+  FTimerOn := (not RefSound.WaitForTrigger) and (FWait > 0);
+  if FTimerOn then
+    PostTimer;
+end;
+
+procedure TD3Sound.Think;
+begin
+  RunPhysics;
+  BecomeInactive(D3_TH_UPDATEVISUALS);
+end;
+
+procedure TD3Sound.PostTimer;
+var
+  LSeconds: Single;
+begin
+  if not Assigned(Game) then
+    Exit;
+  LSeconds := FWait + Game.CRandomFloat * FRandom;
+  PostEventSec(FTimerEvent, LSeconds);
+end;
+
+function TD3Sound.IsSoundPlaying: Boolean;
+begin
+  Result := Assigned(SoundEmitter) and SoundEmitter.CurrentlyPlaying;
+end;
+
+procedure TD3Sound.DoSound(const APlay: Boolean);
+var
+  LLength: Integer;
+begin
+  if APlay then
+  begin
+    StartSoundShader(RefSound.Shader, D3_SND_CHANNEL_ANY, RefSound.Flags, LLength);
+    FPlayingUntilTime := LLength;
+    if Assigned(Game) then
+      Inc(FPlayingUntilTime, Game.GetTime);
+  end
+  else
+  begin
+    StopSound(D3_SND_CHANNEL_ANY);
+    FPlayingUntilTime := 0;
+  end;
+end;
+
+// this toggles an idle speaker on and off
+procedure TD3Sound.EventTrigger;
+begin
+  if FWait > 0 then
+  begin
+    if FTimerOn then
+    begin
+      FTimerOn := False;
+      CancelEvent(FTimerEvent);
+    end
+    else
+    begin
+      FTimerOn := True;
+      DoSound(True);
+      PostTimer;
+    end;
+  end
+  else if Assigned(Game) and Game.IsMultiplayer then
+    DoSound(not (Assigned(SoundEmitter) and (Game.GetTime < FPlayingUntilTime)))
+  else
+    DoSound(not IsSoundPlaying);
+end;
+
+procedure TD3Sound.EventTimer;
+begin
+  DoSound(True);
+  PostTimer;
+end;
+
+procedure TD3Sound.EventOn;
+begin
+  if FWait > 0 then
+  begin
+    FTimerOn := True;
+    PostTimer;
+  end;
+  DoSound(True);
+end;
+
+procedure TD3Sound.EventOff;
+begin
+  if FTimerOn then
+  begin
+    FTimerOn := False;
+    CancelEvent(FTimerEvent);
+  end;
+  DoSound(False);
 end;
 
 end.

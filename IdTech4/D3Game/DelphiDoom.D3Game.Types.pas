@@ -54,6 +54,8 @@ const
   D3_SIG_TOUCH = 0;
   /// <summary>SIG_TRIGGER: the signal of an entity that is triggered (it was 0 here by mistake: signals are not ported)</summary>
   D3_SIG_TRIGGER = 2;
+  // gameSoundChannel_t: SND_CHANNEL_ANY
+  D3_SND_CHANNEL_ANY = 0;
 
   /// <summary>MAX_ENTITY_SHADER_PARMS: the number of the shader parameters of a render entity</summary>
   D3_MAX_SHADER_PARMS = 12;

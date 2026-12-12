@@ -50,7 +50,9 @@ type
     // idEntity (colour and shader parameters)
     GetShaderParm, SetShaderParm, SetShaderParms, SetColor, GetColor,
     // idMover: change of speed (accelTo, decelTo) and periodic motion (bob, sway)
-    MoveAccelerateTo, MoveDecelerateTo, Bob, Sway: TDoomScriptEventDef;
+    MoveAccelerateTo, MoveDecelerateTo, Bob, Sway,
+    // idEntity (sound)
+    CacheSoundShader, StartSoundShader, StartSound, StopSound, FadeSound: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -118,6 +120,11 @@ begin
   MoveDecelerateTo := AEvents.Define('decelTo', 'ff');
   Bob := AEvents.Define('bob', 'ffv');
   Sway := AEvents.Define('sway', 'ffv');
+  CacheSoundShader := AEvents.Define('cacheSoundShader', 's');
+  StartSoundShader := AEvents.Define('startSoundShader', 'sd', 'f');
+  StartSound := AEvents.Define('startSound', 'sdd', 'f');
+  StopSound := AEvents.Define('stopSound', 'dd');
+  FadeSound := AEvents.Define('fadeSound', 'dff');
 end;
 
 end.

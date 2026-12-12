@@ -30,7 +30,7 @@ uses
   DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types,
   DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
-  DelphiDoom.D3Game.NightmareCVar.Intf;
+  DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -64,6 +64,8 @@ type
     WorldCVars: ID3WorldCVars;
     /// <summary>g_nightmare, written at the end of the game; may be nil</summary>
     NightmareCVar: ID3NightmareCVar;
+    /// <summary>declManager->FindSound; may be nil (the shaders then have no flags)</summary>
+    SoundShaders: ID3SoundShaders;
   end;
 
   /// <summary>
@@ -235,6 +237,10 @@ type
     function GetSpawnFunctions: ID3SpawnFunctions;
     /// <summary>The thread that runs an event handler; may be nil</summary>
     function GetScriptThreads: ID3ScriptThreads;
+    /// <summary>declManager->FindSound; may be nil</summary>
+    function GetSoundShaders: ID3SoundShaders;
+    /// <summary>gameLocal.isMultiplayer</summary>
+    function IsMultiplayer: Boolean;
     /// <summary>gameLocal.clip; may be nil</summary>
     function GetClip: TD3Clip;
     /// <summary>idGameLocal::GetLocalPlayer</summary>
@@ -557,6 +563,16 @@ end;
 function TD3GameLocal.GetSpawnFunctions: ID3SpawnFunctions;
 begin
   Result := FServices.SpawnFunctions;
+end;
+
+function TD3GameLocal.GetSoundShaders: ID3SoundShaders;
+begin
+  Result := FServices.SoundShaders;
+end;
+
+function TD3GameLocal.IsMultiplayer: Boolean;
+begin
+  Result := Assigned(FServices.Settings) and FServices.Settings.GetIsMultiplayer;
 end;
 
 function TD3GameLocal.GetScriptThreads: ID3ScriptThreads;

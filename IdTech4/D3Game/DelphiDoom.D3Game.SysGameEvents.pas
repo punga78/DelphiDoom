@@ -3,7 +3,7 @@
 {  DelphiDoom: Doom 3 game library - the events of sys that reach the game     }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\script\Script_Thread.cpp                 }
-{  (idThread::Event_Trigger).                                                  }
+{  (idThread::Event_Trigger, Event_CacheSoundShader).                          }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -27,7 +27,7 @@ uses
 type
   /// <summary>
   ///   The handlers of the class of the threads for the events of <c>sys</c> that act on the game:
-  ///   <c>trigger</c>. Signals and the guis of the entity are not ported.
+  ///   <c>trigger</c> and <c>cacheSoundShader</c>. Signals and the guis of the entity are not ported.
   /// </summary>
   TD3SysGameEvents = class
   public
@@ -41,7 +41,8 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Entity;
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.SoundShaders.Intf;
 
 class procedure TD3SysGameEvents.Declare(const AMachine: TDoomScriptMachine; const AGame: TD3GameLocal);
 var
@@ -58,6 +59,15 @@ begin
       if Assigned(LEntity) then
         // the activator of a sys.trigger is the local player, not the thread nor the entity
         LEntity.ProcessEntityEvent(LGame.GetEvents.Activate, LGame.GetLocalPlayer);
+    end);
+  AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.CacheSoundShader,
+    procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LShaders: ID3SoundShaders;
+    begin
+      LShaders := LGame.GetSoundShaders;
+      if Assigned(LShaders) then
+        LShaders.FindShader(AArgs[0].StringValue);
     end);
 end;
 

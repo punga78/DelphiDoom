@@ -99,7 +99,7 @@ uses
   DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
-  DelphiDoom.D3Game.SysGameEvents;
+  DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -222,6 +222,7 @@ begin
   LServices.LevelScripts := TD3LevelScripts.Create(AFiles, FMachine.ScriptProgram);
   LServices.WorldCVars := LWorldCVars;
   LServices.NightmareCVar := LCVars;
+  LServices.SoundShaders := TD3DeclSoundShaders.Create(AManager);
 
   FClasses := TD3ClassSystem.Create(APrinter, FMachine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
@@ -247,7 +248,7 @@ begin
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
-  TD3Sound.Declare(FClasses, FGame);
+  TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;
