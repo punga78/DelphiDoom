@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Q3Render.Adapter;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
