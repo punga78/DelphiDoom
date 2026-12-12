@@ -17,12 +17,12 @@ type
   TTextReplaceDialog = class(TTextSearchDialog)
     Label2: TLabel;
     cbReplaceText: TComboBox;
-    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure FormCloseQuery(Sender: TObject; var ACanClose: Boolean);
   private
     function GetReplaceText: string;
     function GetReplaceTextHistory: string;
-    procedure SetReplaceText(Value: string);
-    procedure SetReplaceTextHistory(Value: string);
+    procedure SetReplaceText(const AValue: string);
+    procedure SetReplaceTextHistory(const AValue: string);
   public
     property ReplaceText: string read GetReplaceText write SetReplaceText;
     property ReplaceTextHistory: string read GetReplaceTextHistory
@@ -68,9 +68,9 @@ end;
 // TTextReplaceDialog.SetReplaceText
 //
 //==============================================================================
-procedure TTextReplaceDialog.SetReplaceText(Value: string);
+procedure TTextReplaceDialog.SetReplaceText(const AValue: string);
 begin
-  cbReplaceText.Text := Value;
+  cbReplaceText.Text := AValue;
 end;
 
 //==============================================================================
@@ -78,9 +78,9 @@ end;
 // TTextReplaceDialog.SetReplaceTextHistory
 //
 //==============================================================================
-procedure TTextReplaceDialog.SetReplaceTextHistory(Value: string);
+procedure TTextReplaceDialog.SetReplaceTextHistory(const AValue: string);
 begin
-  cbReplaceText.Items.Text := Value;
+  cbReplaceText.Items.Text := AValue;
 end;
 
 //==============================================================================
@@ -89,26 +89,26 @@ end;
 //
 //==============================================================================
 procedure TTextReplaceDialog.FormCloseQuery(Sender: TObject;
-  var CanClose: Boolean);
+  var ACanClose: Boolean);
 var
-  s: string;
+  LS: string;
   LHistory: TIdeSearchHistory;
 begin
   inherited;
   if ModalResult = mrOK then
   begin
-    s := cbReplaceText.Text;
-    if s <> '' then
+    LS := cbReplaceText.Text;
+    if LS <> '' then
     begin
       LHistory := TIdeSearchHistory.Create;
       try
         LHistory.LoadFromText(cbReplaceText.Items.Text);
-        LHistory.Remember(s);
+        LHistory.Remember(LS);
         cbReplaceText.Items.Text := LHistory.AsText;
       finally
         LHistory.Free;
       end;
-      cbReplaceText.Text := s;
+      cbReplaceText.Text := LS;
     end;
   end;
 end;

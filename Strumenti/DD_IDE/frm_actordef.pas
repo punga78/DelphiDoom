@@ -46,21 +46,21 @@ type
     ClearFilterSpeedButton: TSpeedButton;
     DeclPanel: TPanel;
     DeclEdit: TEdit;
-    procedure ListView1Data(Sender: TObject; Item: TListItem);
-    procedure ListView1Compare(Sender: TObject; Item1, Item2: TListItem;
-      Data: Integer; var Compare: Integer);
-    procedure ListView1ColumnClick(Sender: TObject; Column: TListColumn);
+    procedure ListView1Data(Sender: TObject; AItem: TListItem);
+    procedure ListView1Compare(Sender: TObject; AItem1, AItem2: TListItem;
+      AData: Integer; var ACompare: Integer);
+    procedure ListView1ColumnClick(Sender: TObject; AColumn: TListColumn);
     procedure SearchEditChange(Sender: TObject);
     procedure ClearFilterSpeedButtonClick(Sender: TObject);
-    procedure ListView1Change(Sender: TObject; Item: TListItem;
-      Change: TItemChange);
+    procedure ListView1Change(Sender: TObject; AItem: TListItem;
+      AChange: TItemChange);
     procedure DeclPanelResize(Sender: TObject);
   private
     { Private declarations }
     FServices: TIdeServices;
     FPanel: TIdeListPanel;
-    SynEdit1: TIdeExampleSynEdit;
-    SynPasSyn1: TSynActordefSyn;
+    FSynEdit1: TIdeExampleSynEdit;
+    FSynPasSyn1: TSynActordefSyn;
     procedure OnExampleChange(Sender: TObject);
   public
     { Public declarations }
@@ -68,7 +68,7 @@ type
     destructor Destroy; override;
     /// <summary>Gives the panel the services it needs; the panel is empty until the game is set</summary>
     procedure Configure(const AServices: TIdeServices);
-    procedure UpdateGameControls(const game: string);
+    procedure UpdateGameControls(const AGame: string);
     procedure FocusAndSelectFirstItem;
   end;
 
@@ -84,20 +84,20 @@ constructor TFrame_Actordef.Create(AOwner: TComponent);
 begin
   inherited;
 
-  SynEdit1 := TIdeExampleSynEdit.Create(Self);
-  SynEdit1.Parent := DetailPanel;
-  SynEdit1.Align := alClient;
-  SynEdit1.Highlighter := nil;
-  SynEdit1.OnChange := OnExampleChange;
-  SynEdit1.Gutter.ShowLineNumbers := True;
-  SynEdit1.Gutter.AutoSize := True;
-  SynEdit1.MaxScrollWidth := 255;
-  SynEdit1.WantTabs := True;
+  FSynEdit1 := TIdeExampleSynEdit.Create(Self);
+  FSynEdit1.Parent := DetailPanel;
+  FSynEdit1.Align := alClient;
+  FSynEdit1.Highlighter := nil;
+  FSynEdit1.OnChange := OnExampleChange;
+  FSynEdit1.Gutter.ShowLineNumbers := True;
+  FSynEdit1.Gutter.AutoSize := True;
+  FSynEdit1.MaxScrollWidth := 255;
+  FSynEdit1.WantTabs := True;
 
-  SynPasSyn1 := TSynActordefSyn.Create(Self);
+  FSynPasSyn1 := TSynActordefSyn.Create(Self);
 
-  SynEdit1.Highlighter := SynPasSyn1;
-  SynEdit1.ReadOnly := True;
+  FSynEdit1.Highlighter := FSynPasSyn1;
+  FSynEdit1.ReadOnly := True;
 end;
 
 destructor TFrame_Actordef.Destroy;
@@ -111,51 +111,51 @@ var
   LTable: TIdeLibraryTable;
 begin
   FServices := AServices;
-  SynEdit1.UseStore(FServices.CreateExampleStore('actordeffuncs', '.txt'));
+  FSynEdit1.UseStore(FServices.CreateExampleStore('actordeffuncs', '.txt'));
   LTable := TIdeActorDefFunctionTable.Create;
   FPanel := TIdeListPanel.Create(ListView1, SearchEdit, ClearFilterSpeedButton, DeclEdit,
-    DeclPanel, SynEdit1, LTable, 0);
+    DeclPanel, FSynEdit1, LTable, 0);
 end;
 
 procedure TFrame_Actordef.OnExampleChange(Sender: TObject);
 begin
-  if SynEdit1.Modified then
-    SynEdit1.SaveExample;
+  if FSynEdit1.Modified then
+    FSynEdit1.SaveExample;
 end;
 
 procedure TFrame_Actordef.FocusAndSelectFirstItem;
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.FocusFirst;
 end;
 
-procedure TFrame_Actordef.UpdateGameControls(const game: string);
+procedure TFrame_Actordef.UpdateGameControls(const AGame: string);
 begin
-  if FPanel <> nil then
-    FPanel.UpdateGame(FServices.GameLibrary, game);
+  if Assigned(FPanel) then
+    FPanel.UpdateGame(FServices.GameLibrary, AGame);
 end;
 
-procedure TFrame_Actordef.ListView1Data(Sender: TObject; Item: TListItem);
+procedure TFrame_Actordef.ListView1Data(Sender: TObject; AItem: TListItem);
 begin
   //
 end;
 
-procedure TFrame_Actordef.ListView1Compare(Sender: TObject; Item1, Item2: TListItem;
-  Data: Integer; var Compare: Integer);
+procedure TFrame_Actordef.ListView1Compare(Sender: TObject; AItem1, AItem2: TListItem;
+  AData: Integer; var ACompare: Integer);
 begin
   // the table gives the rows already sorted
-  Compare := 0;
+  ACompare := 0;
 end;
 
-procedure TFrame_Actordef.ListView1ColumnClick(Sender: TObject; Column: TListColumn);
+procedure TFrame_Actordef.ListView1ColumnClick(Sender: TObject; AColumn: TListColumn);
 begin
-  if FPanel <> nil then
-    FPanel.ColumnClicked(Column);
+  if Assigned(FPanel) then
+    FPanel.ColumnClicked(AColumn);
 end;
 
 procedure TFrame_Actordef.SearchEditChange(Sender: TObject);
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.FilterChanged;
 end;
 
@@ -164,9 +164,9 @@ begin
   SearchEdit.Clear;
 end;
 
-procedure TFrame_Actordef.ListView1Change(Sender: TObject; Item: TListItem; Change: TItemChange);
+procedure TFrame_Actordef.ListView1Change(Sender: TObject; AItem: TListItem; AChange: TItemChange);
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.SelectionChanged;
 end;
 

@@ -164,7 +164,7 @@ end;
 
 procedure TIdeProject.Add(const AFileName: string; const AKind: TIdeItemKind);
 begin
-  if Find(AFileName) = nil then
+  if not Assigned(Find(AFileName)) then
   begin
     DoAdd(AFileName, AKind);
     // the old code asked for the text here, which refreshes it
@@ -192,7 +192,7 @@ end;
 
 procedure TIdeProject.Delete(const AItem: TIdeProjectItem);
 begin
-  if AItem = nil then
+  if not Assigned(AItem) then
     Exit;
   Delete(FItems.IndexOf(AItem));
 end;
@@ -280,7 +280,7 @@ end;
 
 function TIdeProject.CanRename(const AOldName: string): Boolean;
 begin
-  Result := Find(AOldName) <> nil;
+  Result := Assigned(Find(AOldName));
   if Result then
     FPendingRename := AOldName
   else
@@ -309,12 +309,12 @@ begin
     Exit(False);
 
   LItem := Find(LOldName);
-  Result := LItem <> nil;
+  Result := Assigned(LItem);
   if not Result then
     Exit;
 
   LOther := Find(ANewName);
-  if LOther <> nil then
+  if Assigned(LOther) then
   begin
     Log.WriteFormat(mkError, SRenameAlreadyInProject, [LOldName, ANewName, ANewName]);
     Exit(False);

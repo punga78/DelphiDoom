@@ -81,7 +81,7 @@ begin
   for LIndex := 0 to FSprites.Count - 1 do
   begin
     LFrames := FSprites.Objects[LIndex] as TStringList;
-    if LFrames <> nil then
+    if Assigned(LFrames) then
     begin
       for LFrame := 0 to LFrames.Count - 1 do
         LFrames.Objects[LFrame].Free;
@@ -227,13 +227,13 @@ begin
       Continue;
     LSpriteNode := Result.AddRoot(FSprites[LIndex]);
     LFrames := FSprites.Objects[LIndex] as TStringList;
-    if LFrames = nil then
+    if not Assigned(LFrames) then
       Continue;
     for LFrame := 0 to LFrames.Count - 1 do
     begin
       LFrameNode := LSpriteNode.AddChild(LFrames[LFrame]);
       LActors := LFrames.Objects[LFrame] as TStringList;
-      if LActors <> nil then
+      if Assigned(LActors) then
         for LActor := 0 to LActors.Count - 1 do
           LFrameNode.AddChild(LActors[LActor]);
     end;
@@ -283,7 +283,7 @@ begin
       for LIndex := 0 to LFrames.Count - 1 do
       begin
         LActors := LFrames.Objects[LIndex] as TStringList;
-        if LActors <> nil then
+        if Assigned(LActors) then
           for LActor := 0 to LActors.Count - 1 do
             if LPool.IndexOf(LActors[LActor]) < 0 then
               LPool.Add(LActors[LActor]);

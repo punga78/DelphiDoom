@@ -27,7 +27,7 @@ type
     btnOK: TButton;
     btnCancel: TButton;
     cbRegularExpression: TCheckBox;
-    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure FormCloseQuery(Sender: TObject; var ACanClose: Boolean);
   private
     function GetSearchBackwards: boolean;
     function GetSearchCaseSensitive: boolean;
@@ -36,14 +36,14 @@ type
     function GetSearchText: string;
     function GetSearchTextHistory: string;
     function GetSearchWholeWords: boolean;
-    procedure SetSearchBackwards(Value: boolean);
-    procedure SetSearchCaseSensitive(Value: boolean);
-    procedure SetSearchFromCursor(Value: boolean);
-    procedure SetSearchInSelection(Value: boolean);
-    procedure SetSearchText(Value: string);
-    procedure SetSearchTextHistory(Value: string);
-    procedure SetSearchWholeWords(Value: boolean);
-    procedure SetSearchRegularExpression(const Value: boolean);
+    procedure SetSearchBackwards(AValue: boolean);
+    procedure SetSearchCaseSensitive(AValue: boolean);
+    procedure SetSearchFromCursor(AValue: boolean);
+    procedure SetSearchInSelection(AValue: boolean);
+    procedure SetSearchText(const AValue: string);
+    procedure SetSearchTextHistory(const AValue: string);
+    procedure SetSearchWholeWords(AValue: boolean);
+    procedure SetSearchRegularExpression(const AValue: boolean);
     function GetSearchRegularExpression: boolean;
   public
     property SearchBackwards: boolean read GetSearchBackwards
@@ -162,9 +162,9 @@ end;
 // TTextSearchDialog.SetSearchBackwards
 //
 //==============================================================================
-procedure TTextSearchDialog.SetSearchBackwards(Value: boolean);
+procedure TTextSearchDialog.SetSearchBackwards(AValue: boolean);
 begin
-  rgSearchDirection.ItemIndex := Ord(Value);
+  rgSearchDirection.ItemIndex := Ord(AValue);
 end;
 
 //==============================================================================
@@ -172,9 +172,9 @@ end;
 // TTextSearchDialog.SetSearchCaseSensitive
 //
 //==============================================================================
-procedure TTextSearchDialog.SetSearchCaseSensitive(Value: boolean);
+procedure TTextSearchDialog.SetSearchCaseSensitive(AValue: boolean);
 begin
-  cbSearchCaseSensitive.Checked := Value;
+  cbSearchCaseSensitive.Checked := AValue;
 end;
 
 //==============================================================================
@@ -182,9 +182,9 @@ end;
 // TTextSearchDialog.SetSearchFromCursor
 //
 //==============================================================================
-procedure TTextSearchDialog.SetSearchFromCursor(Value: boolean);
+procedure TTextSearchDialog.SetSearchFromCursor(AValue: boolean);
 begin
-  cbSearchFromCursor.Checked := Value;
+  cbSearchFromCursor.Checked := AValue;
 end;
 
 //==============================================================================
@@ -192,9 +192,9 @@ end;
 // TTextSearchDialog.SetSearchInSelection
 //
 //==============================================================================
-procedure TTextSearchDialog.SetSearchInSelection(Value: boolean);
+procedure TTextSearchDialog.SetSearchInSelection(AValue: boolean);
 begin
-  cbSearchSelectedOnly.Checked := Value;
+  cbSearchSelectedOnly.Checked := AValue;
 end;
 
 //==============================================================================
@@ -202,9 +202,9 @@ end;
 // TTextSearchDialog.SetSearchText
 //
 //==============================================================================
-procedure TTextSearchDialog.SetSearchText(Value: string);
+procedure TTextSearchDialog.SetSearchText(const AValue: string);
 begin
-  cbSearchText.Text := Value;
+  cbSearchText.Text := AValue;
 end;
 
 //==============================================================================
@@ -212,9 +212,9 @@ end;
 // TTextSearchDialog.SetSearchTextHistory
 //
 //==============================================================================
-procedure TTextSearchDialog.SetSearchTextHistory(Value: string);
+procedure TTextSearchDialog.SetSearchTextHistory(const AValue: string);
 begin
-  cbSearchText.Items.Text := Value;
+  cbSearchText.Items.Text := AValue;
 end;
 
 //==============================================================================
@@ -222,15 +222,15 @@ end;
 // TTextSearchDialog.SetSearchWholeWords
 //
 //==============================================================================
-procedure TTextSearchDialog.SetSearchWholeWords(Value: boolean);
+procedure TTextSearchDialog.SetSearchWholeWords(AValue: boolean);
 begin
-  cbSearchWholeWords.Checked := Value;
+  cbSearchWholeWords.Checked := AValue;
 end;
 
 procedure TTextSearchDialog.SetSearchRegularExpression(
-  const Value: boolean);
+  const AValue: boolean);
 begin
-  cbRegularExpression.Checked := Value;
+  cbRegularExpression.Checked := AValue;
 end;
 
 { event handlers }
@@ -241,26 +241,26 @@ end;
 //
 //==============================================================================
 procedure TTextSearchDialog.FormCloseQuery(Sender: TObject;
-  var CanClose: Boolean);
+  var ACanClose: Boolean);
 var
-  s: string;
+  LS: string;
   LHistory: TIdeSearchHistory;
 begin
   if ModalResult = mrOK then
   begin
-    s := cbSearchText.Text;
-    if s <> '' then
+    LS := cbSearchText.Text;
+    if LS <> '' then
     begin
       // the text goes to the front of the list (once), then the box shows it again
       LHistory := TIdeSearchHistory.Create;
       try
         LHistory.LoadFromText(cbSearchText.Items.Text);
-        LHistory.Remember(s);
+        LHistory.Remember(LS);
         cbSearchText.Items.Text := LHistory.AsText;
       finally
         LHistory.Free;
       end;
-      cbSearchText.Text := s;
+      cbSearchText.Text := LS;
     end;
   end;
 end;

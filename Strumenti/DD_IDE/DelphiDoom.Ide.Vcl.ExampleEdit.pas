@@ -48,14 +48,14 @@ procedure TIdeExampleSynEdit.UseStore(const AStore: TIdeExampleStore);
 begin
   FreeAndNil(FStore);
   FStore := AStore;
-  ReadOnly := (FStore = nil) or FStore.ReadOnly;
+  ReadOnly := not Assigned(FStore) or FStore.ReadOnly;
 end;
 
 procedure TIdeExampleSynEdit.SelectExample(const AName: string);
 var
   LText: string;
 begin
-  if FStore = nil then
+  if not Assigned(FStore) then
     Exit;
   if FStore.Select(AName, Text, LText) then
     Text := LText;
@@ -63,7 +63,7 @@ end;
 
 procedure TIdeExampleSynEdit.SaveExample;
 begin
-  if FStore <> nil then
+  if Assigned(FStore) then
     FStore.Save(Text);
 end;
 

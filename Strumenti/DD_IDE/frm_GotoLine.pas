@@ -24,9 +24,9 @@ type
     procedure FormShow(Sender: TObject);
   private
     function GetCaret: TBufferCoord;
-    procedure SetCaret(const Value: TBufferCoord);
-    procedure SetChar(const Value: Integer);
-    procedure SetLine(const Value: Integer);
+    procedure SetCaret(const AValue: TBufferCoord);
+    procedure SetChar(const AValue: Integer);
+    procedure SetLine(const AValue: Integer);
     function GetChar: Integer;
     function GetLine: Integer;
     { Private declarations }
@@ -82,10 +82,10 @@ end;
 // TfrmGotoLine.SetCaret
 //
 //==============================================================================
-procedure TfrmGotoLine.SetCaret(const Value: TBufferCoord);
+procedure TfrmGotoLine.SetCaret(const AValue: TBufferCoord);
 begin
-  edtCharNumber.Text := IntToStr(Value.Char);
-  edtLineNumber.Text := IntToStr(Value.Line);
+  edtCharNumber.Text := IntToStr(AValue.Char);
+  edtLineNumber.Text := IntToStr(AValue.Line);
 end;
 
 //==============================================================================
@@ -93,9 +93,9 @@ end;
 // TfrmGotoLine.SetChar
 //
 //==============================================================================
-procedure TfrmGotoLine.SetChar(const Value: Integer);
+procedure TfrmGotoLine.SetChar(const AValue: Integer);
 begin
-  edtCharNumber.Text := IntToStr(Value);
+  edtCharNumber.Text := IntToStr(AValue);
 end;
 
 //==============================================================================
@@ -103,9 +103,9 @@ end;
 // TfrmGotoLine.SetLine
 //
 //==============================================================================
-procedure TfrmGotoLine.SetLine(const Value: Integer);
+procedure TfrmGotoLine.SetLine(const AValue: Integer);
 begin
-  edtLineNumber.Text := IntToStr(Value);
+  edtLineNumber.Text := IntToStr(AValue);
 end;
 
 //==============================================================================
