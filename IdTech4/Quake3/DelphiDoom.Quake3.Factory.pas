@@ -65,6 +65,7 @@ uses
   DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
   DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Input.State, DelphiDoom.Quake3.Input.UserCmdBuilder,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
+  DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Input.ButtonSet, DelphiDoom.Quake3.Input.StartupConfig,
   DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
   DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
@@ -163,6 +164,11 @@ begin
   LForwarder := LForwarderObject;
   // a command function is a method of an object: LForwarder keeps it alive as long as the console
   AServer.Parts.ClientConsole.Commands.AddCommand('cmd', LForwarderObject.ForwardArguments);
+  // CL_InitKeyCommands: one table for the commands, the keys of the window and cgame
+  AServer.Parts.ClientKeys := TQ3ClientKeys.Create(AServer.Parts.ClientConsole.CVars);
+  AServer.Parts.BindCommands := TQ3BindCommands.Create(AServer.Parts.ClientConsole.Arguments,
+    AServer.Parts.ClientKeys, APrint);
+  AServer.Parts.BindCommands.Register(AServer.Parts.ClientConsole.Commands);
 end;
 
 class procedure TQuake3Factory.AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
@@ -223,7 +229,7 @@ begin
   LSettings.Sound := TQ3NullSound.Create;
   LSettings.Cinematics := TQ3NullCinematics.Create;
   LSettings.ClientSystem := TQ3NullClientSystem.Create;
-  LSettings.Keys := TQ3ClientKeys.Create(AServer.Parts.ClientConsole.CVars);
+  LSettings.Keys := AServer.Parts.ClientKeys;
   // one table of sources for the botlib and the client, as in the C
   LSettings.Sources := AServer.Parts.Sources;
   LSettings.Print := APrint;
@@ -265,6 +271,8 @@ var
   LBasePath, LGame: string;
   LCount: Integer;
   LInputState: TQ3InputState;
+  LButtons: TQ3ButtonSet;
+  LMask: IInterface;
   LEvents: IGameHostEventSink;
   LCommandSource: IQ3UserCmdSource;
   LConsoleInput: TQ3ConsoleInput;
@@ -394,11 +402,16 @@ begin
         LInputState := TQ3InputState.Create;
         LServer.Parts.Input := LInputState;
         LEvents := LInputState;
-        // the bound commands are of cgame: they go to the console of the client, whose line stands before them all
+        // the bindings run in the console of the client ("-glwindow" has one: it needs cgame), whose line stands
+        // before them all
         if Assigned(LServer.Parts.ClientConsole) then
         begin
+          // CL_InitInput
+          LButtons := TQ3ButtonSet.Create(LServer.Parts.ClientConsole.Arguments, LOutput);
+          LServer.Parts.Buttons := LButtons;
+          LButtons.Register(LServer.Parts.ClientConsole.Commands);
           LEvents := TGameHostEventFanOut.Create([LEvents,
-            TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer)]);
+            TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer, LServer.Parts.ClientKeys)]);
           // Con_Init: "clear"; the text of the window is there with the console of the client
           if Assigned(LScrollBuffer) then
             LServer.Parts.ClientConsole.Commands.AddCommand('clear', LScrollBuffer.Clear);
@@ -411,14 +424,26 @@ begin
           LEvents := LConsoleInput;
         end;
         LServer.Parts.Screen := AScreenOpener(LEvents);
-        LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Screen.GetMouseLook,
-          LServer.Parts.ConsoleLine);
+        LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Buttons,
+          LServer.Parts.Screen.GetMouseLook, LServer.Parts.ConsoleLine);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
           LServer.Parts.Screen.GetContext.Describe]) + #10));
         LOutput.Print(AnsiString(SControls + #10));
       end;
       LServer.Parts.Dummy := TQ3DummyClient.Create(LServer.Parts.Server, LServer.Parts.Wire.Right,
         LClientArguments, LCoder, LCommandSource);
+      // Com_Init: the configuration files, after the client is there (a line that is no command asks for its phase)
+      // and before cgame registers its variables
+      if AOptions.GlWindow then
+      begin
+        LMask := TQ3FloatMask.Enter;
+        TQ3StartupConfig.Run(LServer.Parts.ClientConsole.Buffer);
+        // Com_StartupVariable again: the command line wins over the files
+        for LLine in AOptions.Commands do
+          if TQ3CommandLine.IsSetCommand(LLine) then
+            LServer.Parts.ClientConsole.Commands.ExecuteString(LLine);
+        LMask := nil;
+      end;
       if AOptions.Cgame then
         AddClientGame(LServer, LOutput, LSettings.Limits);
     end;

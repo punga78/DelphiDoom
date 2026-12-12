@@ -393,6 +393,13 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - la rotella **avanti** (lontano da se') va all'arma precedente, **indietro** alla successiva, un'arma per scatto; il guanto (arma 1) e le armi senza munizioni si saltano, come in Quake III;
   - dopo il cambio lo sparo usa l'arma scelta;
   - sulla console non compaiono `Unknown command` per `weapon`, `weapnext`, `weapprev` a gioco avviato. L'inoltro al server si prova con la console (prova sotto).
+- [ ] **Bind e file di configurazione** (stessa esecuzione, senza `-frames`):
+  - nel terminale, all'avvio: `execing default.cfg` (quello di OpenArena) e `couldn't exec autoexec.cfg`; nessun `Unknown command` per `+forward`, `+attack` e simili;
+  - **tutto come prima**: W/S/A/D, mouse, Spazio, C, Ctrl e tasto sinistro, Shift, 1..9 e 0, rotella, Esc, frecce, PagSu/PagGiu, Alt, Invio si comportano come nelle prove sopra;
+  - nuovi dal `default.cfg`: **tasto destro** tenuto, il mouse sposta invece di girare; tasto centrale zooma; **Tab** tenuto mostra il punteggio e al rilascio lo toglie; `[` e `]` cambiano arma;
+  - console: `/bind w` risponde `"w" = "+forward"`; `/bindlist` elenca; `/bind x +moveup` e X salta; `/unbind x` e X non fa nulla; `/bind x "weapon 1;say ciao"` fa le due cose; `/bind zz a` dice `"zz" isn't a valid key`;
+  - tenendo W premuto fare Alt+Tab e tornare: il giocatore e' **fermo**; lo stesso con Tab (il punteggio sparisce);
+  - creare `<openarena>\baseoa\autoexec.cfg` con `bind w +back`: riavviando, W va **indietro**; cancellarlo e W torna avanti.
 - [ ] **Console del client** (stessa esecuzione, senza `-frames`; tastiera italiana compresa):
   - il tasto **sotto Esc** (`\` sulla tastiera italiana, `` ` `` su quella US) apre la console sulla meta' alta (sfondo, linea rossa, `]` e cursore lampeggiante) e lo richiude; il carattere del tasto non compare nella riga; tenerlo premuto non la fa lampeggiare;
   - scrivere: lettere, maiuscole, spazi, `@ # [ ]` con AltGr, lettere accentate; Backspace, Canc, frecce, Home, Fine; una riga piu' lunga dello schermo scorre e il cursore resta visibile;

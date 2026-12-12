@@ -15,9 +15,32 @@ uses
 
 type
   /// <summary>
+  ///   The buttons of cl_input.c that the bindings press: the movement ones and the 15 of the user command
+  ///   (qbButton0 is the fire, qbButton1 the talk balloon, qbButton2 the item held)
+  /// </summary>
+  TQ3Button = (qbForward, qbBack, qbMoveLeft, qbMoveRight, qbTurnLeft, qbTurnRight, qbLookUp, qbLookDown, qbUp,
+    qbDown, qbSpeed, qbStrafe, qbMouseLook, qbButton0, qbButton1, qbButton2, qbButton3, qbButton4, qbButton5,
+    qbButton6, qbButton7, qbButton8, qbButton9, qbButton10, qbButton11, qbButton12, qbButton13, qbButton14);
+
+  /// <summary>What the buttons did since the last NextFrame</summary>
+  // stile-ok: S05 contratti dell'input
+  IQ3ButtonState = interface
+    ['{B7E2A5C1-3F84-4D69-A0B2-9C6D1E48F357}']
+    /// <summary>The button is down</summary>
+    function IsActive(AButton: TQ3Button): Boolean;
+    /// <summary>The button went down since the last frame, also if it is up again</summary>
+    function WasPressed(AButton: TQ3Button): Boolean;
+    /// <summary>CL_KeyState: the fraction of the frame the button was down</summary>
+    function State(AButton: TQ3Button): Single;
+    /// <summary>Forgets the presses and releases: they have gone into a command</summary>
+    procedure NextFrame;
+  end;
+
+  /// <summary>
   ///   Keys and mouse buttons of the client, by virtual key of Windows (VK_LBUTTON, VK_RBUTTON and VK_MBUTTON are the
   ///   buttons): what is down now and what went down or up since the last NextFrame
   /// </summary>
+  // stile-ok: S05 contratti dell'input
   IQ3KeyInput = interface
     ['{6E1B4A90-2D57-4C83-9F06-B3A8E5D1C742}']
     /// <summary>The key is down</summary>

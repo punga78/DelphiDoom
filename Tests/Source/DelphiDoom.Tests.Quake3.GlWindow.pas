@@ -53,6 +53,8 @@ type
     procedure UnTastoNumericoDovrebbeEssereEseguitoNellaConsoleDelClient;
     [Test]
     procedure ConLaConsoleApertaITastiNonDovrebberoArrivareAlGiocatore;
+    [Test]
+    procedure LAvvioDellaFinestraDovrebbeEseguireIFileDiConfigurazione;
   end;
 
 implementation
@@ -235,6 +237,23 @@ begin
   Assert.AreEqual('pippo'#10, string(FServer.Parts.ClientConsole.Buffer.Pending));
   FServer.Parts.Loop.Run;
   Assert.IsTrue(FOutput.ToString.Contains('Unknown command "pippo"'), FOutput.ToString);
+end;
+
+procedure TTestQ3GlWindow.LAvvioDellaFinestraDovrebbeEseguireIFileDiConfigurazione;
+var
+  LBase: string;
+begin
+  LBase := TPath.Combine(FFolder, 'baseoa');
+  TFile.WriteAllText(TPath.Combine(LBase, 'default.cfg'), 'unbindall'#10'bind w "echo gioco"'#10'bind t messagemode'#10);
+  TFile.WriteAllText(TPath.Combine(LBase, 'autoexec.cfg'), 'bind F2 "vote no"'#10'set cg_prova 1'#10);
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '+set', 'cg_prova', '5'], Opener());
+  Assert.IsTrue(FOutput.ToString.Contains('execing default.cfg'), FOutput.ToString);
+  Assert.AreEqual('+forward', string(FServer.Parts.ClientKeys.GetBinding(Ord('w'))));
+  Assert.AreEqual('messagemode', string(FServer.Parts.ClientKeys.GetBinding(Ord('t'))));
+  Assert.AreEqual('vote no', string(FServer.Parts.ClientKeys.GetBinding(146)));
+  // the command line wins over the files (Com_StartupVariable)
+  Assert.AreEqual('5', string(FServer.Parts.ClientConsole.CVars.VariableString('cg_prova')));
+  Assert.AreEqual('', string(FServer.Parts.ClientConsole.Buffer.Pending));
 end;
 
 initialization

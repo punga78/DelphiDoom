@@ -18,7 +18,7 @@ uses
   DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf,
-  DelphiDoom.Quake3.Console.Intf;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands;
 
 type
   /// <summary>
@@ -44,6 +44,9 @@ type
     ///   CgameGlCalls counts the GL calls its backend makes
     /// </summary>
     ClientConsole: TQ3Console;
+    /// <summary>With -cgame: the bindings of the keys (cgame reads them too) and the commands that change them</summary>
+    ClientKeys: IQ3HostKeys;
+    BindCommands: TQ3BindCommands;
     ClientGame: IQ3ClientGame;
     ClientDriver: TQ3ClientGameDriver;
     CgameRenderer: TQ3RecordingRenderer;
@@ -55,6 +58,8 @@ type
     Screen: IQ3Screen;
     /// <summary>With -glwindow: the keys and buttons of the window</summary>
     Input: IQ3KeyInput;
+    /// <summary>With -glwindow: the buttons the bindings press; its commands are on the console of the client</summary>
+    Buttons: IQ3ButtonState;
     /// <summary>With -glwindow: the console of the window and the line typed in it</summary>
     ConsoleLine: IQ3ConsoleLine;
     /// <summary>With -glwindow: the text printed in the console of the window</summary>
@@ -130,7 +135,11 @@ begin
   Parts.Input := nil;
   // it holds the command buffer of the console of the client and, for Tab, its arguments, commands and cvars
   Parts.ConsoleLine := nil;
+  Parts.ClientKeys := nil;
   Parts.ClientConsole.Free;
+  // the console held the methods of these two
+  Parts.BindCommands.Free;
+  Parts.Buttons := nil;
   Parts.ServerNetworkIntf := nil;
   Parts.ServerNetwork := nil;
   Parts.Wire.Free;
