@@ -65,6 +65,8 @@ All'avvio della finestra (`TQ3StartupConfig`), in quest'ordine:
 3. `exec autoexec.cfg`: l'utente ha l'ultima parola;
 4. di nuovo le righe `+set` della riga di comando (`Com_StartupVariable`).
 
+Tutto questo gira nella console del **client**: un `set g_gametype`, un `seta sv_*` o un `map` in `autoexec.cfg` non arrivano al server (nel C la console e' una sola); per il server si usa la riga di comando (`+set`, `+exec`).
+
 Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; Fine (`centerview`), `t` (`messagemode`), F3, F11 e Pausa vanno al server, che non li conosce.
 
 Differenze dal C: `q3config.cfg` e l'opzione `safe` non ci sono; un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT`; `centerview` non c'e'.
