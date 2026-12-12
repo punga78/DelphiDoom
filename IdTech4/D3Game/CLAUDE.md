@@ -274,7 +274,7 @@ Licenza: le unit `Mover.*` derivano da `Mover.cpp` (GPL v3 o successiva con gli 
 | `Event_MoveAccelerateTo`, `Event_MoveDecelerateTo`, `Event_Bob`, `Event_Sway` | `TD3Mover` (`EventMoveAccelerateTo`, `EventMoveDecelerateTo`, `EventBob`, `EventSway`) |
 | `idPhysics_Parametric::GetLinearVelocity` | `TD3PhysicsParametric.GetLinearVelocity` |
 
-- I nomi degli eventi negli script sono `accelTo` e `decelTo`. Le quattro definizioni sono **in coda** a `TD3EntityEvents` (nessun golden usa i numeri degli eventi).
+- I nomi degli eventi negli script sono `accelTo` e `decelTo`. Le quattro definizioni sono **in coda** a `TD3EntityEvents` (gli scenari di parita' scrivono i nomi degli eventi, non i numeri).
 - **Difetto del C++ conservato**: `accelTo`/`decelTo` non aggiornano `move.dir` ne' `dest_position`; a fine rampa `<reachedpos>` rifa' la fase con la direzione vecchia (e velocita' di base zero) e alla fine successiva `DoneMoving` riporta il mover sulla vecchia destinazione.
 - `bob` e `sway` hanno `EXTRAPOLATION_NOSTOP`: nessun `<reachedpos>`/`<reachedang>`, il corpo non va mai a riposo, `waitFor` non ritorna.
 - `sway` con velocita' 0: nel C++ solo un `assert` (tempi non numerici); qui e' `gameLocal.Error`. Con ampiezza nulla la velocita' angolare (NaN nel C++, mai letta) e' zero.

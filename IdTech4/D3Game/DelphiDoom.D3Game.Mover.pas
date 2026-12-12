@@ -767,20 +767,13 @@ var
   LVelocity: Single;
   LAt: Integer;
 begin
-  // gameLocal.Error never returns: Exit keeps it so with a world that only records the error
   if ATime < 0 then
-  begin
     World.Error(SAccelToTime);
-    Exit;
-  end;
   LDir := FPhysicsObj.GetLinearVelocity;
   LVelocity := LDir.Normalize;
   // if not moving already
   if LVelocity = 0 then
-  begin
     World.Error(SAccelToStill);
-    Exit;
-  end;
   // if already moving faster than the desired speed
   if LVelocity >= ASpeed then
     Exit;
@@ -808,18 +801,12 @@ var
   LDt: Integer;
 begin
   if ATime < 0 then
-  begin
     World.Error(SDecelToTime);
-    Exit;
-  end;
   LDir := FPhysicsObj.GetLinearVelocity;
   LVelocity := LDir.Normalize;
   // if not moving already
   if LVelocity = 0 then
-  begin
     World.Error(SDecelToStill);
-    Exit;
-  end;
   // if already moving slower than the desired speed
   if LVelocity <= ASpeed then
     Exit;
@@ -865,10 +852,7 @@ var
 begin
   // the original only asserts speed > 0: with 0 the times would not be numbers
   if ASpeed = 0 then
-  begin
     World.Error(SSwaySpeed);
-    Exit;
-  end;
   LAngles := FPhysicsObj.GetLocalAngles;
   LSquare := ADepth.Pitch * ADepth.Pitch + ADepth.Yaw * ADepth.Yaw + ADepth.Roll * ADepth.Roll;
   LDuration := TIdMath.Sqrt(LSquare) / ASpeed;

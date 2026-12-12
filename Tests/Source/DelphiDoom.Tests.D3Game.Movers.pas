@@ -428,10 +428,17 @@ var
   LMover: TD3Mover;
 begin
   LMover := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1']));
-  // the fake world records the error
-  LMover.ProcessEvent(FRig.EntityEvents.MoveAccelerateTo, FloatPair(100, 1));
+  Assert.WillRaise(
+    procedure
+    begin
+      LMover.ProcessEvent(FRig.EntityEvents.MoveAccelerateTo, FloatPair(100, 1));
+    end, ED3GameException);
   Assert.IsTrue(FRig.World.Trace.Text.Contains('Event_MoveAccelerateTo: not moving'), FRig.World.Trace.Text);
-  LMover.ProcessEvent(FRig.EntityEvents.MoveDecelerateTo, FloatPair(10, 1));
+  Assert.WillRaise(
+    procedure
+    begin
+      LMover.ProcessEvent(FRig.EntityEvents.MoveDecelerateTo, FloatPair(10, 1));
+    end, ED3GameException);
   Assert.IsTrue(FRig.World.Trace.Text.Contains('Event_MoveDecelerateTo: not moving'), FRig.World.Trace.Text);
   Assert.AreEqual(ID_EXTRAPOLATION_NONE, LMover.PhysicsObj.GetLinearExtrapolationType);
 end;
@@ -500,7 +507,11 @@ var
   LMover: TD3Mover;
 begin
   LMover := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1']));
-  LMover.ProcessEvent(FRig.EntityEvents.Sway, OscillationArgs(0, 0, TIdVec3.Create(0, 10, 0)));
+  Assert.WillRaise(
+    procedure
+    begin
+      LMover.ProcessEvent(FRig.EntityEvents.Sway, OscillationArgs(0, 0, TIdVec3.Create(0, 10, 0)));
+    end, ED3GameException);
   Assert.IsTrue(FRig.World.Trace.Text.Contains('Event_Sway: the speed cannot be 0'), FRig.World.Trace.Text);
   Assert.AreEqual(ID_EXTRAPOLATION_NONE, LMover.PhysicsObj.GetAngularExtrapolationType);
 end;
