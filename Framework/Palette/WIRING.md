@@ -51,6 +51,7 @@ Il progetto di test (`Tests\DelphiDoom.Tests.Palette.dpr/.dproj`) cerca `..\Fram
 | `R_DefaultPalette` e il ciclo identico di `R_InitCustomColormaps` e `R_InitData` | `IPaletteUnpacker.Unpack(768 byte): TArray<Cardinal>`; `r_palette.pas` tiene `dpal` e il flag e copia il risultato in `dpal` |
 | `aprox_black := V_FindAproxColorIndex(@cpal, 0, 1, 255)` (`R_InitData`) | `FindApproximateIndex(colori, 0, 1, 255)` |
 | zeri → `aprox_black` in `def_colormaps`/`colormaps`/`fog_colormaps`, `inversecolormap32` (Doom) | `IColormapPreparer.ReplaceZeros`, `RowColors(colormap, 32, colori)`, `PrepareFog(fog, colormap, nero, colori)` (dà `Indexes` e `Colors`, cioè `fog_colormaps` e `fog_colormaps32`) |
+| scansione `C_START`/`C_END` di `R_InitCustomColormaps` | `TCustomColormapLumps.Select(nomi)` (**collegata**, #266) |
 | `R_InitCustomColormaps` (parte dei byte) | `ReplaceZeros`, `ExpandRows(colormap, NUMCOLORMAPS, nummaps)`, `RowColors(colormap, 0, colori)` (= `basepal`) |
 | `R_InitLightTables` (`r_main.pas`), `R_RecalcColormaps` (`r_colormaps.pas`), il ciclo di `scalelight` di `R_ExecuteSetViewSize` | `ILightTableCalculator.ZLight`, `.ScaleLight(config, viewwidth, SCREENWIDTH)`, `.HiResZLight` |
 | `R_InitPrecalc`, `R_GetPrecalc32Tables` (indice) | `IPrecalcTables` (`Multiply`, `Fog`, `ByteToLong`, `ByteToWord`, `InverseColor`, `Average`, `AddClamp`, `LightIndex`) |

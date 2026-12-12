@@ -990,6 +990,7 @@ uses
   DelphiDoom.Definitions.Factory in '..\Definitions\DelphiDoom.Definitions.Factory.pas',
   DelphiDoom.Engine.Definitions.AnimCatalog in '..\Base\DelphiDoom.Engine.Definitions.AnimCatalog.pas',
   DelphiDoom.Palette.ColorRegionLumps in '..\..\Framework\Palette\DelphiDoom.Palette.ColorRegionLumps.pas',
+  DelphiDoom.Palette.CustomColormapLumps in '..\..\Framework\Palette\DelphiDoom.Palette.CustomColormapLumps.pas',
   DelphiDoom.Palette.Types in '..\..\Framework\Palette\DelphiDoom.Palette.Types.pas',
   DelphiDoom.Palette.Intf in '..\..\Framework\Palette\DelphiDoom.Palette.Intf.pas',
   DelphiDoom.Palette.GammaData in '..\..\Framework\Palette\DelphiDoom.Palette.GammaData.pas',

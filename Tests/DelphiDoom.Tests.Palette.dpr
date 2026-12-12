@@ -58,11 +58,13 @@ uses
   DelphiDoom.Tests.Font.Golden in 'Source\DelphiDoom.Tests.Font.Golden.pas',
   DelphiDoom.Tests.Font.Scenarios in 'Source\DelphiDoom.Tests.Font.Scenarios.pas',
   DelphiDoom.Palette.ColorRegionLumps in '..\Framework\Palette\DelphiDoom.Palette.ColorRegionLumps.pas',
+  DelphiDoom.Palette.CustomColormapLumps in '..\Framework\Palette\DelphiDoom.Palette.CustomColormapLumps.pas',
   DelphiDoom.Tests.Palette.ColorRegionLumps in 'Source\DelphiDoom.Tests.Palette.ColorRegionLumps.pas',
   DelphiDoom.Tests.Palette.GamePalettes in 'Source\DelphiDoom.Tests.Palette.GamePalettes.pas',
   DelphiDoom.Tests.Palette.NearestColor in 'Source\DelphiDoom.Tests.Palette.NearestColor.pas',
   DelphiDoom.Tests.Palette.ScreenPalette in 'Source\DelphiDoom.Tests.Palette.ScreenPalette.pas',
-  DelphiDoom.Tests.Palette.CustomColormapLight in 'Source\DelphiDoom.Tests.Palette.CustomColormapLight.pas';
+  DelphiDoom.Tests.Palette.CustomColormapLight in 'Source\DelphiDoom.Tests.Palette.CustomColormapLight.pas',
+  DelphiDoom.Tests.Palette.CustomColormapLumps in 'Source\DelphiDoom.Tests.Palette.CustomColormapLumps.pas';
 
 var
   Runner: ITestRunner;

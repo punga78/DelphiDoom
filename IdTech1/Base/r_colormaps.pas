@@ -41,10 +41,6 @@ uses
   DelphiDoom.Palette.Intf,
   DelphiDoom.Engine.Palette.Intf;
 
-const
-  C_START = 'C_START';
-  C_END = 'C_END';
-
 //==============================================================================
 //
 // R_ConfigureCustomColormaps
@@ -127,6 +123,7 @@ uses
   doomdef,
   i_system,
   DelphiDoom.Palette.Types,
+  DelphiDoom.Palette.CustomColormapLumps,
   r_data,
   r_defs,
   r_draw,
@@ -158,11 +155,10 @@ end;
 //==============================================================================
 procedure R_InitCustomColormaps;
 var
-  LInColormaps: Boolean;
   LIndex: integer;
   LEntry: integer;
-  LName: string;
-  LLumps: TDNumberList;
+  LNames: TArray<string>;
+  LLumps: TArray<Integer>;
   LLumpLength: integer;
   LColors: TArray<Cardinal>;
   LBytes: TArray<Byte>;
@@ -172,75 +168,51 @@ begin
   if not Assigned(colormap_preparer) or not Assigned(default_palette) or not Assigned(light_tables) then
     I_Error('R_InitCustomColormaps(): the colormap services are not configured (ComposeEngine was not called)');
 
-  LInColormaps := False;
-  LLumps := TDNumberList.Create;
-  try
-    for LIndex := 0 to TWadRoutines.W_NumLumps - 1 do
-    begin
-      LName := strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
-      if LName = C_START then
-      begin
-        LInColormaps := True;
-        Continue;
-      end;
-      if LName = C_END then
-      begin
-        LInColormaps := False;
-        Continue;
-      end;
-      if LInColormaps then
-      begin
-        for LEntry := LLumps.Count - 1 downto 0 do
-          if strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LLumps.Numbers[LEntry]))) = LName then
-            LLumps.Delete(LEntry);
-        LLumps.Add(LIndex);
-      end;
-    end;
+  SetLength(LNames, TWadRoutines.W_NumLumps);
+  for LIndex := 0 to High(LNames) do
+    LNames[LIndex] := strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
+  LLumps := TCustomColormapLumps.Select(LNames);
 
-    numcustomcolormaps := LLumps.Count;
-    if numcustomcolormaps > 0 then
-    begin
-      R_InitNonUniformDiherFactor;
+  numcustomcolormaps := Length(LLumps);
+  if numcustomcolormaps > 0 then
+  begin
+    R_InitNonUniformDiherFactor;
 
-      // JVAL: Read default palette
-      SetLength(LColors, 256);
+    // JVAL: Read default palette
+    SetLength(LColors, 256);
+    for LEntry := 0 to 255 do
+      LColors[LEntry] := default_palette.Colors^[LEntry];
+
+    customcolormaps := mallocz(numcustomcolormaps * SizeOf(customcolormap_t));
+    for LIndex := 0 to numcustomcolormaps - 1 do
+    begin
+      LLumpLength := TWadRoutines.W_LumpLength(LLumps[LIndex]);
+      SetLength(LBytes, LLumpLength);
+      TWadRoutines.W_ReadLump(LLumps[LIndex], @LBytes[0]);
+      // the colors 0 are the nearest to black, a colormap of less than the
+      // number of colormaps of the game gets the last one repeated
+      LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
+      LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
+      customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
+      memcpy(customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
+      customcolormaps[LIndex].lump := LLumps[LIndex];
+      customcolormaps[LIndex].name := ShortString(LNames[LLumps[LIndex]]);
+      customcolormaps[LIndex].nummaps := LMaps;
+
+      // JVAL: Create default colormap palette
+      LRowColors := colormap_preparer.RowColors(LBytes, 0, LColors);
       for LEntry := 0 to 255 do
-        LColors[LEntry] := default_palette.Colors^[LEntry];
-
-      customcolormaps := mallocz(numcustomcolormaps * SizeOf(customcolormap_t));
-      for LIndex := 0 to numcustomcolormaps - 1 do
-      begin
-        LLumpLength := TWadRoutines.W_LumpLength(LLumps.Numbers[LIndex]);
-        SetLength(LBytes, LLumpLength);
-        TWadRoutines.W_ReadLump(LLumps.Numbers[LIndex], @LBytes[0]);
-        // the colors 0 are the nearest to black, a colormap of less than the
-        // number of colormaps of the game gets the last one repeated
-        LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
-        LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
-        customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
-        memcpy(customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
-        customcolormaps[LIndex].lump := LLumps.Numbers[LIndex];
-        customcolormaps[LIndex].name :=
-          ShortString(strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LLumps.Numbers[LIndex]))));
-        customcolormaps[LIndex].nummaps := LMaps;
-
-        // JVAL: Create default colormap palette
-        LRowColors := colormap_preparer.RowColors(LBytes, 0, LColors);
-        for LEntry := 0 to 255 do
-          customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
+        customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
 {$IFDEF OPENGL}
-        R_GetColormapFogColors(customcolormaps[LIndex].fog_r,
-                               customcolormaps[LIndex].fog_g,
-                               customcolormaps[LIndex].fog_b,
-                               customcolormaps[LIndex].fog_density,
-                               @customcolormaps[LIndex].basepal);
+      R_GetColormapFogColors(customcolormaps[LIndex].fog_r,
+                             customcolormaps[LIndex].fog_g,
+                             customcolormaps[LIndex].fog_b,
+                             customcolormaps[LIndex].fog_density,
+                             @customcolormaps[LIndex].basepal);
 {$ELSE}
-        R_CreateDiherTable(@customcolormaps[LIndex].dihertable, @customcolormaps[LIndex].basepal);
+      R_CreateDiherTable(@customcolormaps[LIndex].dihertable, @customcolormaps[LIndex].basepal);
 {$ENDIF}
-      end;
     end;
-  finally
-    LLumps.Free;
   end;
 end;
 
