@@ -28,7 +28,8 @@ uses
   DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
-  DelphiDoom.D3Game.GravityCVar.Intf;
+  DelphiDoom.D3Game.GravityCVar.Intf,
+  DelphiDoom.D3Game.CollisionModels.Intf;
 
 type
   /// <summary>
@@ -54,6 +55,7 @@ type
     FClip: TD3Clip;
     FClasses: TD3ClassSystem;
     FGravity: ID3GravityCVar;
+    FCollisionModels: ID3CollisionModels;
     FGame: TD3GameLocal;
     FRunner: ID3GameRunner;
     FCommands: ID3SessionCommandSource;
@@ -100,7 +102,8 @@ uses
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders,
-  DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat;
+  DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
+  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -121,6 +124,7 @@ begin
   FCatalog := TD3MaterialCatalog.Create(AManager);
   FCollision := TCollisionFactory.CreateManager(FCatalog, ACollisionLog);
 
+  FCollisionModels := TD3CollisionModels.Create(FCollision, AFiles);
   BuildGame(AFiles, LPrinter, ALog, AManager, ACVars);
   DeclareClasses;
   // what the program has now is what a restart after a map goes back to
@@ -146,7 +150,8 @@ begin
   FBridge.Free;
   FEvents.Free;
   FClip.Free;
-  // the models point to the materials of the catalog: the manager goes first
+  // the models point to the materials of the catalog: the manager goes first (the loader of the models holds it too)
+  FCollisionModels := nil;
   FCollision := nil;
   FCatalog := nil;
   FMachine.Free;
@@ -205,6 +210,7 @@ begin
   TD3EventCatalog.Define(FMachine.Events);
   FBridge := TD3ScriptBridge.Create(FMachine);
   FClip := TD3Clip.Create(FCollision, nil, APrinter);
+  FClip.CollisionModels := FCollisionModels;
 
   LServices := Default(TD3GameServices);
   LServices.Printer := APrinter;
@@ -248,6 +254,7 @@ begin
   TD3Plat.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Elevator.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Item.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  TD3Moveable.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FCollisionModels);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);

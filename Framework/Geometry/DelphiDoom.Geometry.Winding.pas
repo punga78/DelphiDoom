@@ -15,6 +15,8 @@
 {******************************************************************************}
 unit DelphiDoom.Geometry.Winding;
 
+{$I DelphiDoom.Geometry.inc}
+
 interface
 
 uses
@@ -30,18 +32,25 @@ type
     function GetPoint(AIndex: Integer): TGeoVec3;
     procedure SetPoint(AIndex: Integer; const AValue: TGeoVec3);
   public
+    /// <summary>Creates the object</summary>
     constructor Create; overload;
     /// <summary>A winding with a copy of the points</summary>
     constructor Create(const APoints: array of TGeoVec3); overload;
     /// <summary>A huge quadrilateral lying on the plane (idWinding::BaseForPlane)</summary>
     constructor CreateForPlane(const APlane: TGeoPlane);
 
+    /// <summary>The number of points</summary>
     property NumPoints: Integer read FCount;
+    /// <summary>A point by index</summary>
     property Points[AIndex: Integer]: TGeoVec3 read GetPoint write SetPoint; default;
 
+    /// <summary>Removes every point</summary>
     procedure Clear;
+    /// <summary>Appends a point</summary>
     procedure AddPoint(const APoint: TGeoVec3);
+    /// <summary>A huge quadrilateral on the plane</summary>
     procedure BaseForPlane(const ANormal: TGeoVec3; ADist: Single); overload;
+    /// <summary>A huge quadrilateral on the plane</summary>
     procedure BaseForPlane(const APlane: TGeoPlane); overload;
     /// <summary>
     ///   Keeps the part in front of the plane (idWinding::ClipInPlace). Returns false when
@@ -54,10 +63,13 @@ type
     ///   is not cut (ABack is not touched), PLANESIDE_CROSS when it is
     /// </summary>
     function Split(ABack: TGeoWinding; const APlane: TGeoPlane; AEpsilon: Single = 0.1): Integer;
+    /// <summary>Reverses the order of the points</summary>
     procedure ReverseSelf;
+    /// <summary>The bounds of the points</summary>
     function GetBounds: TGeoBounds;
     /// <summary>True when a point is outside of the world limits (idWinding::IsHuge)</summary>
     function IsHuge: Boolean;
+    /// <summary>A new winding with the same points</summary>
     function Copy: TGeoWinding;
     /// <summary>The average of the points</summary>
     function GetCenter: TGeoVec3;
@@ -68,6 +80,11 @@ type
     procedure GetPlane(out APlane: TGeoPlane);
     /// <summary>True when the point is inside the edges seen along the normal (idWinding::PointInside)</summary>
     function PointInside(const ANormal, APoint: TGeoVec3; AEpsilon: Single): Boolean;
+    /// <summary>
+    ///   Grows the convex winding, seen along the normal, so that it holds the point too
+    ///   (idWinding::AddToConvexHull of one point). A point that is inside changes nothing
+    /// </summary>
+    procedure AddToConvexHull(const APoint, ANormal: TGeoVec3; AEpsilon: Single = 0.1);
     /// <summary>True when the segment crosses the winding plane inside the winding (idWinding::LineIntersection)</summary>
     function LineIntersection(const AWindingPlane: TGeoPlane; const AStart, AEnd: TGeoVec3;
       ABackFaceCull: Boolean = False): Boolean;
@@ -126,6 +143,106 @@ begin
     SetLength(FPoints, FCount * 2 + 4);
   FPoints[FCount] := APoint;
   Inc(FCount);
+end;
+
+procedure TGeoWinding.AddToConvexHull(const APoint, ANormal: TGeoVec3; AEpsilon: Single);
+var
+  LIndex, LStart, LCount, LFirst, LSecond: Integer;
+  LDirection: TGeoVec3;
+  LDistance: Single;
+  LHullDirections: TArray<TGeoVec3>;
+  LHullSides: TArray<Boolean>;
+  LHullPoints: TArray<TGeoVec3>;
+  LOutside: Boolean;
+begin
+  case FCount of
+    0:
+      begin
+        AddPoint(APoint);
+        Exit;
+      end;
+    1:
+      begin
+        // the same point is not added twice
+        if not FPoints[0].Compare(APoint, AEpsilon) then
+          AddPoint(APoint);
+        Exit;
+      end;
+    2:
+      begin
+        if FPoints[0].Compare(APoint, AEpsilon) or FPoints[1].Compare(APoint, AEpsilon) then
+          Exit;
+        // with two points only, the normal gives the order
+        LDirection := APoint - FPoints[0];
+        LDirection := LDirection.Cross(FPoints[1] - FPoints[0]);
+        if (LDirection.X = 0) and (LDirection.Y = 0) and (LDirection.Z = 0) then
+          Exit;
+        if LDirection.Dot(ANormal) > 0 then
+          AddPoint(APoint)
+        else
+        begin
+          AddPoint(FPoints[1]);
+          FPoints[1] := APoint;
+        end;
+        Exit;
+      end;
+  end;
+
+  SetLength(LHullDirections, FCount);
+  SetLength(LHullSides, FCount);
+
+  // the hull edge vectors
+  for LIndex := 0 to FCount - 1 do
+  begin
+    LDirection := FPoints[(LIndex + 1) mod FCount] - FPoints[LIndex];
+    LHullDirections[LIndex] := ANormal.Cross(LDirection);
+  end;
+
+  // the side of each hull edge
+  LOutside := False;
+  for LIndex := 0 to FCount - 1 do
+  begin
+    LDirection := APoint - FPoints[LIndex];
+    LDistance := LDirection.Dot(LHullDirections[LIndex]);
+    if LDistance >= AEpsilon then
+      LOutside := True;
+    LHullSides[LIndex] := LDistance >= -AEpsilon;
+  end;
+
+  // the point is effectively inside
+  if not LOutside then
+    Exit;
+
+  // the transition from the back side to the front side
+  LStart := 0;
+  while LStart < FCount do
+  begin
+    if not LHullSides[LStart] and LHullSides[(LStart + 1) mod FCount] then
+      Break;
+    Inc(LStart);
+  end;
+  if LStart >= FCount then
+    Exit;
+
+  SetLength(LHullPoints, FCount + 1);
+  LHullPoints[0] := APoint;
+  LCount := 1;
+
+  // every point that is not between two front edges
+  LStart := (LStart + 1) mod FCount;
+  for LIndex := 0 to FCount - 1 do
+  begin
+    LFirst := (LStart + LIndex) mod FCount;
+    LSecond := (LStart + LIndex + 1) mod FCount;
+    if LHullSides[LFirst] and LHullSides[LSecond] then
+      Continue;
+    LHullPoints[LCount] := FPoints[LSecond];
+    Inc(LCount);
+  end;
+
+  FCount := 0;
+  for LIndex := 0 to LCount - 1 do
+    AddPoint(LHullPoints[LIndex]);
 end;
 
 procedure TGeoWinding.BaseForPlane(const ANormal: TGeoVec3; ADist: Single);

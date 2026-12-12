@@ -28,7 +28,7 @@ uses
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
-  DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
+  DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
   DelphiDoom.IdLib.Math.Vec4;
 
 type
@@ -251,6 +251,20 @@ type
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>idEntity::Think: nothing here (the original runs the physics and presents the entity)</summary>
     procedure Think; virtual;
+    /// <summary>
+    ///   idEntity::Collide: the physics of the entity hit something; true puts the body to rest. Nothing here
+    /// </summary>
+    function Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean; virtual;
+    /// <summary>idEntity::GetImpactInfo: all zeros for a physics that takes no impacts</summary>
+    function GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
+    /// <summary>idEntity::ApplyImpulse: nothing for a physics that takes no impacts</summary>
+    procedure ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
+    /// <summary>idEntity::ActivatePhysics</summary>
+    procedure ActivatePhysics;
+    /// <summary>idEntity::AddContactEntity: the physics remembers who rests on it</summary>
+    procedure AddContactEntity(const AEntity: TD3Entity);
+    /// <summary>idEntity::RemoveContactEntity</summary>
+    procedure RemoveContactEntity(const AEntity: TD3Entity);
     /// <summary>
     ///   <c>GetPhysics()->UpdateTime( time )</c> of a frame in a cinematic: the entities that are not in it only follow
     ///   the time. Nothing here (no physics yet).
@@ -792,6 +806,9 @@ begin
   if not Assigned(AClip) then
     Exit;
   LName := string(FSpawnArgs.GetString(AKey));
+  // idClipModel::CheckModel loads the .cm file of the model
+  if Assigned(AClip.CollisionModels) then
+    AClip.CollisionModels.LoadModel(AnsiString(LName));
   if TD3ClipModel.CheckModel(AClip.Manager, LName) then
     Result := TD3ClipModel.Create(AClip.Manager, LName);
 end;
@@ -960,6 +977,50 @@ end;
 procedure TD3Entity.Think;
 begin
   RunPhysics;
+end;
+
+function TD3Entity.Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean;
+begin
+  Result := False;
+end;
+
+function TD3Entity.GetImpactInfo(const AId: Integer; const APoint: TIdVec3): TD3ImpactInfo;
+var
+  LImpact: ID3ImpactPhysics;
+begin
+  if Supports(FPhysics, ID3ImpactPhysics, LImpact) then
+    Result := LImpact.GetImpactInfo(AId, APoint)
+  else
+    Result := Default(TD3ImpactInfo);
+end;
+
+procedure TD3Entity.ApplyImpulse(const AId: Integer; const APoint, AImpulse: TIdVec3);
+var
+  LImpact: ID3ImpactPhysics;
+begin
+  if Supports(FPhysics, ID3ImpactPhysics, LImpact) then
+    LImpact.ApplyImpulse(AId, APoint, AImpulse);
+end;
+
+procedure TD3Entity.ActivatePhysics;
+begin
+  FPhysics.Activate;
+end;
+
+procedure TD3Entity.AddContactEntity(const AEntity: TD3Entity);
+var
+  LImpact: ID3ImpactPhysics;
+begin
+  if Supports(FPhysics, ID3ImpactPhysics, LImpact) then
+    LImpact.AddContactEntity(AEntity);
+end;
+
+procedure TD3Entity.RemoveContactEntity(const AEntity: TD3Entity);
+var
+  LImpact: ID3ImpactPhysics;
+begin
+  if Supports(FPhysics, ID3ImpactPhysics, LImpact) then
+    LImpact.RemoveContactEntity(AEntity);
 end;
 
 function TD3Entity.GetPhysics: ID3Physics;

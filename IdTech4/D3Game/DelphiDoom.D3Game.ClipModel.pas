@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idClipModel                               }
 {                                                                              }
@@ -27,7 +27,8 @@ unit DelphiDoom.D3Game.ClipModel;
 interface
 
 uses
-  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel,
+  DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.Bounds,
+  DelphiDoom.Geometry.TraceModel, DelphiDoom.Geometry.TraceModel.Mass,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf;
 
 type
@@ -127,6 +128,11 @@ type
     function IsEnabled: Boolean;
     /// <summary>The trace model, nil if there is none (owned by the clip model)</summary>
     function GetTraceModel: TTraceModel;
+    /// <summary>
+    ///   idClipModel::GetMassProperties: as the trace model cache of the original, the properties at density 1
+    ///   scaled by the density. The clip model must be a trace model
+    /// </summary>
+    function GetMassProperties(const ADensity: Single): TTraceModelMassProperties;
     /// <summary>The entity the clip model belongs to; not owned</summary>
     property Entity: TObject read FEntity write FEntity;
     /// <summary>The entity that owns the one of the clip model; not owned</summary>
@@ -405,6 +411,17 @@ end;
 function TD3ClipModel.GetTraceModel: TTraceModel;
 begin
   Result := FTraceModel;
+end;
+
+function TD3ClipModel.GetMassProperties(const ADensity: Single): TTraceModelMassProperties;
+var
+  LRow: Integer;
+begin
+  Result := TTraceModelMass.Compute(FTraceModel, 1.0);
+  // the cache keeps the volume, which is the mass at density 1
+  Result.Mass := Result.Mass * ADensity;
+  for LRow := 0 to 2 do
+    Result.InertiaTensor.Rows[LRow] := Result.InertiaTensor.Rows[LRow] * ADensity;
 end;
 
 end.

@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idClip                                    }
 {                                                                              }
@@ -20,10 +20,13 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Clip;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  DelphiDoom.D3Game.CollisionModels.Intf,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClipModel;
 
@@ -40,8 +43,11 @@ type
   /// </summary>
   ID3ClipEntities = interface
     ['{4A7E19C3-6B20-4D85-9E13-F0A25C8B7D61}']
+    /// <summary>The number of the entity</summary>
     function GetEntityNumber(const AEntity: TObject): Integer;
+    /// <summary>The name of the entity</summary>
     function GetEntityName(const AEntity: TObject): AnsiString;
+    /// <summary>The owner of the first clip model of the entity, nil if none</summary>
     function GetPassOwner(const AEntity: TObject): TObject;
   end;
 
@@ -51,6 +57,7 @@ type
   ///   built on the bounds of the world. The order of the links in a sector, the walk of the tree and the strict
   ///   <c>fraction &lt;</c> comparison decide which clip model wins a tie: they are the original's.
   /// </summary>
+  // stile-ok: S05 l'interfaccia e' la vista delle entita' che solo il clip usa
   TD3Clip = class
   strict private
     FManager: ICollisionModelManager;
@@ -61,6 +68,7 @@ type
     FTemporaryClipModel: TD3ClipModel;
     FDefaultClipModel: TD3ClipModel;
     FTouchCount: Integer;
+    FCollisionModels: ID3CollisionModels;
     function CreateClipSectors(const ADepth: Integer; const ABounds: TGeoBounds;
       var AMaxSector: TGeoVec3): TD3ClipSector;
     procedure ClipModelsTouchingBoundsRecursive(const ANode: TD3ClipSector; const ABounds: TGeoBounds;
@@ -73,6 +81,7 @@ type
     function GetDefaultClipModel: TD3ClipModel;
     function TraceModelFor(const AModel: TD3ClipModel): TTraceModel;
   public
+    /// <summary>Creates the object</summary>
     constructor Create(const AManager: ICollisionModelManager; const AEntities: ID3ClipEntities;
       const APrinter: ID3GamePrinter);
     destructor Destroy; override;
@@ -120,6 +129,13 @@ type
     function ContentsModel(const AStart: TGeoVec3; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
       const AContentMask: Integer; const AHandle: Integer; const AModelOrigin: TGeoVec3;
       const AModelAxis: TGeoMat3): Integer;
+    /// <summary>
+    ///   idClip::Contacts: the contacts of a clip model (a trace model) moved <c>ADepth</c> along <c>ADir</c>, with the
+    ///   world first and then the clip models. <c>AContacts</c> is emptied; the result is their number
+    /// </summary>
+    function Contacts(const AContacts: TList<TContactInfo>; const AMaxContacts: Integer;
+      const AStart, ADir: TGeoVec3; const ADepth: Single; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+      const AContentMask: Integer; const APassEntity: TObject): Integer;
     /// <summary>idClip::TranslationEntities: against the clip models only, not the world</summary>
     procedure TranslationEntities(var AResults: TCollisionTrace; const AStart, AEnd: TGeoVec3;
       const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3; const AContentMask: Integer;
@@ -143,7 +159,14 @@ type
     property Entities: ID3ClipEntities read FEntities write FEntities;
     /// <summary>The collision model manager the clip models of the game are made on (collisionModelManager)</summary>
     property Manager: ICollisionModelManager read FManager;
+    /// <summary>
+    ///   Loads the <c>.cm</c> file of a model the first time it is named (<c>idClipModel::CheckModel</c> calls
+    ///   <c>LoadModel</c>); nil: only the models already loaded are seen
+    /// </summary>
+    property CollisionModels: ID3CollisionModels read FCollisionModels write FCollisionModels;
+    /// <summary>The bounds of the world model</summary>
     property WorldBounds: TGeoBounds read FWorldBounds;
+    /// <summary>The box used by a query with no clip model</summary>
     property DefaultClipModel: TD3ClipModel read GetDefaultClipModel;
     /// <summary>The root of the tree of sectors</summary>
     property Root: TD3ClipSector read GetRoot;
@@ -152,7 +175,7 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Errors, DelphiDoom.D3Game.ClipConvert;
 
 const
@@ -607,6 +630,80 @@ begin
   end;
 
   Result := AResults.Fraction < 1.0;
+end;
+
+function TD3Clip.Contacts(const AContacts: TList<TContactInfo>; const AMaxContacts: Integer;
+  const AStart, ADir: TGeoVec3; const ADepth: Single; const AModel: TD3ClipModel; const ATrmAxis: TGeoMat3;
+  const AContentMask: Integer; const APassEntity: TObject): Integer;
+var
+  LIndex: Integer;
+  LContact: Integer;
+  LTouch: TD3ClipModel;
+  LList: TList<TD3ClipModel>;
+  LFound: TList<TContactInfo>;
+  LInfo: TContactInfo;
+  LTraceBounds: TGeoBounds;
+  LTrm: TTraceModel;
+begin
+  AContacts.Clear;
+  LTrm := TraceModelFor(AModel);
+  LFound := TList<TContactInfo>.Create;
+  try
+    // test world
+    if not IsWorldPass(APassEntity) then
+    begin
+      FManager.Contacts(LFound, AMaxContacts, AStart, ADir, ADepth, LTrm, ATrmAxis, AContentMask, 0, TGeoVec3.Origin,
+        TGeoMat3.Identity);
+      for LContact := 0 to LFound.Count - 1 do
+      begin
+        LInfo := LFound[LContact];
+        LInfo.EntityNum := D3_ENTITYNUM_WORLD;
+        LInfo.Id := 0;
+        AContacts.Add(LInfo);
+      end;
+    end;
+
+    if AContacts.Count >= AMaxContacts then
+      Exit(AContacts.Count);
+
+    if not Assigned(LTrm) then
+    begin
+      LTraceBounds.Mins := AStart;
+      LTraceBounds.Maxs := AStart;
+    end
+    else
+      LTraceBounds.FromTransformedBounds(LTrm.Bounds, AStart, ATrmAxis);
+    LTraceBounds.ExpandSelf(ADepth);
+
+    LList := TList<TD3ClipModel>.Create;
+    try
+      GetTraceClipModels(LTraceBounds, AContentMask, APassEntity, LList);
+      for LIndex := 0 to LList.Count - 1 do
+      begin
+        LTouch := LList[LIndex];
+        if not Assigned(LTouch) then
+          Continue;
+
+        FManager.Contacts(LFound, AMaxContacts - AContacts.Count, AStart, ADir, ADepth, LTrm, ATrmAxis,
+          AContentMask, LTouch.Handle, LTouch.Origin, LTouch.Axis);
+        for LContact := 0 to LFound.Count - 1 do
+        begin
+          LInfo := LFound[LContact];
+          LInfo.EntityNum := EntityNumber(LTouch.Entity);
+          LInfo.Id := LTouch.Id;
+          AContacts.Add(LInfo);
+        end;
+
+        if AContacts.Count >= AMaxContacts then
+          Break;
+      end;
+    finally
+      LList.Free;
+    end;
+    Result := AContacts.Count;
+  finally
+    LFound.Free;
+  end;
 end;
 
 function TD3Clip.Rotation(var AResults: TCollisionTrace; const AStart: TGeoVec3; const ARotation: TIdRotation;

@@ -9,13 +9,15 @@
 {  your option) any later version, with the additional terms of the Doom 3     }
 {  Source Code License (Reference\doom3\COPYING.txt: preservation of legal     }
 {  notices and trademarks, no use of the licensors' names for publicity,       }
-{  warranty disclaimer). The repository as a whole is GPL v2 or later. Not     }
-{  ported: Rotate, Shrink, Compare, silhouette edges and mass properties       }
-{  (nothing in the collision code uses them). Octahedron, dodecahedron and     }
+{  warranty disclaimer). The repository as a whole is GPL v2 or later. The     }
+{  mass properties are in DelphiDoom.Geometry.TraceModel.Mass. Not ported:     }
+{  Rotate, Compare and the silhouette edges. Octahedron, dodecahedron and      }
 {  cone: issue #236, checked against the real TraceModel.cpp.                  }
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Geometry.TraceModel;
+
+{$I DelphiDoom.Geometry.inc}
 
 interface
 
@@ -43,6 +45,7 @@ type
   ///   A polygon: the edges are signed numbers (negative: the edge is walked backwards)
   ///   into the edge array, which starts at 1
   /// </summary>
+  // stile-ok: S05 i record degli spigoli e dei poligoni appartengono al trace model, come in TraceModel.h
   TTraceModelPoly = record
     Normal: TGeoVec3;
     Dist: Single;
@@ -69,10 +72,14 @@ type
     Bounds: TGeoBounds;
     IsConvex: Boolean;
 
+    /// <summary>Creates the object</summary>
     constructor Create; overload;
+    /// <summary>A box of the bounds</summary>
     constructor CreateBox(const ABounds: TGeoBounds);
+    /// <summary>A cylinder of the bounds</summary>
     constructor CreateCylinder(const ABounds: TGeoBounds; ANumSides: Integer);
 
+    /// <summary>Copies the other model</summary>
     procedure Assign(ASource: TTraceModel);
     /// <summary>Axial box (idTraceModel::SetupBox)</summary>
     procedure SetupBox(const ABounds: TGeoBounds);
@@ -94,12 +101,19 @@ type
     procedure SetupBone(ALength, AWidth: Single);
     /// <summary>Arbitrary convex polygon, without volume (idTraceModel::SetupPolygon)</summary>
     procedure SetupPolygon(const AVertices: array of TGeoVec3); overload;
+    /// <summary>The polygon of the winding</summary>
     procedure SetupPolygon(AWinding: TGeoWinding); overload;
     /// <summary>Turns the polygon into a volume of the given thickness (idTraceModel::VolumeFromPolygon)</summary>
     procedure VolumeFromPolygon(ADestination: TTraceModel; AThickness: Single);
     /// <summary>Computes the edge normals; returns the number of sharp edges</summary>
     function GenerateEdgeNormals: Integer;
+    /// <summary>Moves the whole model</summary>
     procedure Translate(const ATranslation: TGeoVec3);
+    /// <summary>
+    ///   Moves every face (or the edges of a polygon) inwards by the distance (idTraceModel::Shrink). A vertex is
+    ///   moved once for every face that starts an edge at it, as in the original
+    /// </summary>
+    procedure Shrink(const ADistance: Single);
   end;
 
 implementation
@@ -849,6 +863,43 @@ begin
   end;
   Offset := Offset + ATranslation;
   Bounds.TranslateSelf(ATranslation);
+end;
+
+procedure TTraceModel.Shrink(const ADistance: Single);
+var
+  LPoly: Integer;
+  LIndex: Integer;
+  LEdgeNum: Integer;
+  LEdge: Integer;
+  LVertex: Integer;
+  LDirection: TGeoVec3;
+begin
+  if Kind = tmkPolygon then
+  begin
+    for LIndex := 0 to NumEdges - 1 do
+    begin
+      LEdgeNum := Polys[0].Edges[LIndex];
+      LEdge := Abs(LEdgeNum);
+      LDirection := Verts[Edges[LEdge].V[Ord(LEdgeNum < 0)]] - Verts[Edges[LEdge].V[Ord(LEdgeNum >= 0)]];
+      if LDirection.NormalizeSelf < 2.0 * ADistance then
+        Continue;
+      LDirection := LDirection * ADistance;
+      Verts[Edges[LEdge].V[0]] := Verts[Edges[LEdge].V[0]] - LDirection;
+      Verts[Edges[LEdge].V[1]] := Verts[Edges[LEdge].V[1]] + LDirection;
+    end;
+    Exit;
+  end;
+
+  for LPoly := 0 to NumPolys - 1 do
+  begin
+    Polys[LPoly].Dist := Polys[LPoly].Dist - ADistance;
+    for LIndex := 0 to Polys[LPoly].NumEdges - 1 do
+    begin
+      LEdgeNum := Polys[LPoly].Edges[LIndex];
+      LVertex := Edges[Abs(LEdgeNum)].V[Ord(LEdgeNum < 0)];
+      Verts[LVertex] := Verts[LVertex] - Polys[LPoly].Normal * ADistance;
+    end;
+  end;
 end;
 
 end.

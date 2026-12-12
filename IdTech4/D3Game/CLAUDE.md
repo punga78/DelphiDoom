@@ -380,3 +380,13 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Scostamenti**: un suono non in loop e' finito appena partito, quindi una luce spenta subito dopo l'avvio non lo riavvia (nel C++ lo farebbe, con una estrazione in piu'); una luce rotta senza emettitore non suona (il C++ dereferenzia nil); `gameLocal.isNewFrame` e' sempre vero.
 - **Golden**: nessuna riga cambia (argomento statico: il harness del mondo non fa suonare nulla e nessuno scenario ha chiavi `snd_*` o `s_shader`); per i suoni non c'e' oracolo C++.
 - Test `D3Game.EntitySounds` (progetto `Tests.D3Host`), attesi ricavati a mano.
+
+**Ondata 36**: `TD3Moveable` (`idMoveable`) e la fisica a corpo rigido `TD3PhysicsRigidBody` (`idPhysics_RigidBody` con le parti di `idPhysics_Base` che usa e l'integratore di Eulero): integrazione, collisioni con `Motion`, impulso, attrito di contatto, riposo, `DropToFloor`, legame a un padre. Servono `TTraceModelMass` e `TTraceModel.Shrink` (`Framework\Geometry`), `TGeoWinding.AddToConvexHull`, `TD3Clip.Contacts`, l'interfaccia `ID3ImpactPhysics` (gli urti: la fisica statica risponde zero) e `ID3CollisionModels` (`collisionModelManager->LoadModel`: solo file `.cm`). `Declare` e' nel composition root (dopo `idItem`), non in `WorldClasses`. Test `D3Game.Moveable` (progetto `Tests.D3Host`) e `Geometry.TraceModelMass`, attesi ricavati a mano; **nessuna parita' col C++**.
+
+- **Scostamento dichiarato**: i modelli `.lwo`/`.ase` senza `.cm` non si convertono; il `idMoveable` che li usa (in `mars_city1` 35 entita' su 61) resta con la fisica statica e un avviso, dove il C++ converte il modello di rendering (se non puo', si ferma con un errore).
+
+- **Non portati**: spline iniziale, `fx_collide`, volume del rimbalzo, modello rotto, `idBarrel`, `idExplodingBarrel` (estrae molti numeri casuali), `AddForce`, le velocita' di spinta, `Save`/`Restore`. `setOwner`, `setLinearVelocity` e `setAngularVelocity` (di `idEntity` in C++) rispondono solo su `idMoveable`. 
+- **Modelli per nome** (`idClipModel::CheckModel` chiama `LoadModel`): `TD3Clip.CollisionModels` carica il `.cm` alla prima richiesta anche per `clipmodel` e `model` di ogni entita' (`CreateNamedClipModel`). Effetto in `mars_city1`: le entita' (`func_static` comprese) il cui modello ha un `.cm` sono ora solide, come nel C++; senza `CollisionModels` (rig del mondo e del clip) nulla cambia.
+- **Licenza**: `Moveable`, `PhysicsRigidBody`, `Geometry.TraceModel.Mass` e `TD3Clip.Contacts` derivano dal sorgente GPL di Doom 3 (GPL v3 o successiva con gli Additional Terms); `Physics.Impact.Intf`, `CollisionModels(.Intf)` e i test sono GPL v2 o successiva.
+
+- **Golden**: nessuno scenario di `Tests\Data` usa `idMoveable`; i golden del mondo e del clip non devono cambiare.

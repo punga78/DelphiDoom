@@ -46,6 +46,8 @@ uses
   DelphiDoom.Geometry.TraceModel in '..\Framework\Geometry\DelphiDoom.Geometry.TraceModel.pas',
   DelphiDoom.MathCore.Float.GeometryAdapter in '..\Framework\MathCore\DelphiDoom.MathCore.Float.GeometryAdapter.pas',
   DelphiDoom.Tests.Geometry.TraceModel in 'Source\DelphiDoom.Tests.Geometry.TraceModel.pas',
+  DelphiDoom.Geometry.TraceModel.Mass in '..\Framework\Geometry\DelphiDoom.Geometry.TraceModel.Mass.pas',
+  DelphiDoom.Tests.Geometry.TraceModelMass in 'Source\DelphiDoom.Tests.Geometry.TraceModelMass.pas',
   DelphiDoom.Tests.Geometry.Golden in 'Source\DelphiDoom.Tests.Geometry.Golden.pas',
   DelphiDoom.Tests.Geometry.DrawVert in 'Source\DelphiDoom.Tests.Geometry.DrawVert.pas',
   DelphiDoom.Tests.Geometry.JointMat in 'Source\DelphiDoom.Tests.Geometry.JointMat.pas',
