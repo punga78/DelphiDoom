@@ -128,12 +128,12 @@ end;
 
 procedure TIdeTreePanel.FocusFirst;
 var
-  i: Integer;
+  LI: Integer;
 begin
   if FTree.Items.Count > 0 then
   begin
-    for i := 1 to FTree.Items.Count - 1 do
-      FTree.Items[i].Focused := False;
+    for LI := 1 to FTree.Items.Count - 1 do
+      FTree.Items[LI].Focused := False;
     FTree.Selected := FTree.Items[0];
     FTree.Items[0].Focused := False;
   end;
@@ -153,11 +153,11 @@ var
   LValue: string;
   LSelected: TTreeNode;
 begin
-  if (FList = nil) or not Assigned(FBuildRows) then
+  if not Assigned(FList) or not Assigned(FBuildRows) then
     Exit;
   LRows := nil;
   LSelected := FTree.Selected;
-  if LSelected <> nil then
+  if Assigned(LSelected) then
     LRows := FBuildRows(LSelected.Text, LSelected.Level);
   FList.Items.BeginUpdate;
   try
@@ -182,15 +182,15 @@ begin
   if FFilling then
     Exit;
   LNode := FTree.Selected;
-  if LNode = nil then
+  if not Assigned(LNode) then
     Exit;
   FText.Text := LNode.Text;
   FText.Hint := FText.Text;
   FTextPanel.Hint := FText.Text;
-  if FExample <> nil then
+  if Assigned(FExample) then
   begin
     // the example is the one of the class the node belongs to
-    while LNode.Parent <> nil do
+    while Assigned(LNode.Parent) do
       LNode := LNode.Parent;
     FExample.SelectExample(LNode.Text);
   end;

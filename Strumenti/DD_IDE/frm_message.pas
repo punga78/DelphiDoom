@@ -36,7 +36,7 @@ type
 // IDEMessage
 //
 //==============================================================================
-procedure IDEMessage(const x: string);
+procedure IDEMessage(const AX: string);
 
 implementation
 
@@ -57,28 +57,28 @@ end;
 // IDEMessage
 //
 //==============================================================================
-procedure IDEMessage(const x: string);
+procedure IDEMessage(const AX: string);
 var
-  s: TStringList;
-  f: TfrmMessage;
+  LS: TStringList;
+  LF: TfrmMessage;
 begin
-  s := TStringList.Create;
-  s.Text := x;
-  while s.Count < 6 do
-    s.Add('');
-  f := TfrmMessage.Create(nil);
+  LS := TStringList.Create;
+  LS.Text := AX;
+  while LS.Count < 6 do
+    LS.Add('');
+  LF := TfrmMessage.Create(nil);
   try
-    f.Label1.Caption := s.Strings[0];
-    f.Label2.Caption := s.Strings[1];
-    f.Label3.Caption := s.Strings[2];
-    f.Label4.Caption := s.Strings[3];
-    f.Label5.Caption := s.Strings[4];
-    f.Label6.Caption := s.Strings[5];
-    f.ShowModal;
+    LF.Label1.Caption := LS.Strings[0];
+    LF.Label2.Caption := LS.Strings[1];
+    LF.Label3.Caption := LS.Strings[2];
+    LF.Label4.Caption := LS.Strings[3];
+    LF.Label5.Caption := LS.Strings[4];
+    LF.Label6.Caption := LS.Strings[5];
+    LF.ShowModal;
   finally
-    f.Free;
+    LF.Free;
   end;
-  s.Free;
+  LS.Free;
 end;
 
 end.

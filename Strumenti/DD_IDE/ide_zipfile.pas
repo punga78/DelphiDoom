@@ -63,20 +63,20 @@ type
     EndOfCentralDirectory: TEndOfCentralDir;
     ZipFileComment: string;
   private
-    function GetUncompressed(i: integer): string;
-    procedure SetUncompressed(i: integer; const Value: string);
-    function GetDateTime(i: integer): TDateTime;
-    procedure SetDateTime(i: integer; const Value: TDateTime);
+    function GetUncompressed(AI: integer): string;
+    procedure SetUncompressed(AI: integer; const AValue: string);
+    function GetDateTime(AI: integer): TDateTime;
+    procedure SetDateTime(AI: integer; const AValue: TDateTime);
     function GetCount: integer;
-    function GetName(i: integer): string;
-    procedure SetName(i: integer; const Value: string);
+    function GetName(AI: integer): string;
+    procedure SetName(AI: integer; const AValue: string);
   public
     property Count: integer read GetCount;
-    function AddFile(const name: string; FAttribute: LongWord = 0): integer;
-    procedure SaveToFile(const filename: string);
-    procedure SaveToStream(ZipFileStream: TStream);
-    procedure LoadFromFile(const filename: string);
-    procedure LoadFromStream(const ZipFileStream: TStream);
+    function AddFile(const AName: string; AAttribute: LongWord = 0): integer;
+    procedure SaveToFile(const AFilename: string);
+    procedure SaveToStream(AZipFileStream: TStream);
+    procedure LoadFromFile(const AFilename: string);
+    procedure LoadFromStream(const AZipFileStream: TStream);
     property Uncompressed[i: integer]: string read GetUncompressed write SetUncompressed;
     property Data[i: integer]: string read GetUncompressed write SetUncompressed;
     property DateTime[i: integer]: TDateTime read GetDateTime write SetDateTime;
@@ -90,7 +90,7 @@ type
 // ZipCRC32
 //
 //==============================================================================
-function ZipCRC32(const Data: string): LongWord;
+function ZipCRC32(const AData: string): LongWord;
 
 implementation
 
@@ -108,15 +108,15 @@ const
 // TZipFile.SaveToFile
 //
 //==============================================================================
-procedure TZipFile.SaveToFile(const filename: string);
+procedure TZipFile.SaveToFile(const AFilename: string);
 var
-  ZipFileStream: TFileStream;
+  LZipFileStream: TFileStream;
 begin
-  ZipFileStream := TFileStream.Create(filename, fmCreate);
+  LZipFileStream := TFileStream.Create(AFilename, fmCreate);
   try
-    SaveToStream(ZipFileStream);
+    SaveToStream(LZipFileStream);
   finally
-    ZipFileStream.Free;
+    LZipFileStream.Free;
   end;
 end;
 
@@ -125,45 +125,45 @@ end;
 // TZipFile.SaveToStream
 //
 //==============================================================================
-procedure TZipFile.SaveToStream(ZipFileStream: TStream);
+procedure TZipFile.SaveToStream(AZipFileStream: TStream);
 var
-  i: integer;
+  LI: integer;
 begin
-    for i := 0 to High(Files) do
-      with Files[i] do
+    for LI := 0 to High(Files) do
+      with Files[LI] do
       begin
-        CentralDirectory[i].RelativeOffsetOfLocalHeader :=
-          ZipFileStream.Position;
-        ZipFileStream.Write(LocalFileHeaderSignature, 4);
+        CentralDirectory[LI].RelativeOffsetOfLocalHeader :=
+          AZipFileStream.Position;
+        AZipFileStream.Write(LocalFileHeaderSignature, 4);
         if LocalFileHeaderSignature = $04034B50 then
         begin
-          ZipFileStream.Write(CommonFileHeader, SizeOf(CommonFileHeader));
-          ZipFileStream.Write(PChar(filename)^,
+          AZipFileStream.Write(CommonFileHeader, SizeOf(CommonFileHeader));
+          AZipFileStream.Write(PChar(filename)^,
             CommonFileHeader.FilenameLength);
-          ZipFileStream.Write(PChar(extrafield)^,
+          AZipFileStream.Write(PChar(extrafield)^,
             CommonFileHeader.ExtraFieldLength);
-          ZipFileStream.Write(PChar(CompressedData)^,
+          AZipFileStream.Write(PChar(CompressedData)^,
             CommonFileHeader.CompressedSize);
         end;
       end;
 
     EndOfCentralDirectory.OffsetOfStartOfCentralDirectory :=
-      ZipFileStream.Position;
+      AZipFileStream.Position;
 
-    for i := 0 to High(CentralDirectory) do
-      with CentralDirectory[i] do
+    for LI := 0 to High(CentralDirectory) do
+      with CentralDirectory[LI] do
       begin
-        ZipFileStream.Write(CentralFileHeaderSignature, 4);
-        ZipFileStream.Write(VersionMadeBy, 2);
-        ZipFileStream.Write(CommonFileHeader, SizeOf(CommonFileHeader));
-        ZipFileStream.Write(FileCommentLength, 2);
-        ZipFileStream.Write(DiskNumberStart, 2);
-        ZipFileStream.Write(InternalFileAttributes, 2);
-        ZipFileStream.Write(ExternalFileAttributes, 4);
-        ZipFileStream.Write(RelativeOffsetOfLocalHeader, 4);
-        ZipFileStream.Write(PChar(filename)^, Length(filename));
-        ZipFileStream.Write(PChar(extrafield)^, Length(extrafield));
-        ZipFileStream.Write(PChar(fileComment)^, Length(fileComment));
+        AZipFileStream.Write(CentralFileHeaderSignature, 4);
+        AZipFileStream.Write(VersionMadeBy, 2);
+        AZipFileStream.Write(CommonFileHeader, SizeOf(CommonFileHeader));
+        AZipFileStream.Write(FileCommentLength, 2);
+        AZipFileStream.Write(DiskNumberStart, 2);
+        AZipFileStream.Write(InternalFileAttributes, 2);
+        AZipFileStream.Write(ExternalFileAttributes, 4);
+        AZipFileStream.Write(RelativeOffsetOfLocalHeader, 4);
+        AZipFileStream.Write(PChar(filename)^, Length(filename));
+        AZipFileStream.Write(PChar(extrafield)^, Length(extrafield));
+        AZipFileStream.Write(PChar(fileComment)^, Length(fileComment));
       end;
 
     with EndOfCentralDirectory do
@@ -174,12 +174,12 @@ begin
       TotalNumberOfEntriesOnThisDisk := High(Files) + 1;
       TotalNumberOfEntries := High(Files) + 1;
       SizeOfTheCentralDirectory :=
-        ZipFileStream.Position - OffsetOfStartOfCentralDirectory;
+        AZipFileStream.Position - OffsetOfStartOfCentralDirectory;
       ZipfileCommentLength := Length(ZipFileComment);
     end;
 
-  ZipFileStream.Write(EndOfCentralDirectory, SizeOf(EndOfCentralDirectory));
-  ZipFileStream.Write(PChar(ZipFileComment)^, Length(ZipFileComment));
+  AZipFileStream.Write(EndOfCentralDirectory, SizeOf(EndOfCentralDirectory));
+  AZipFileStream.Write(PChar(ZipFileComment)^, Length(ZipFileComment));
 end;
 
 //==============================================================================
@@ -187,84 +187,84 @@ end;
 // TZipFile.LoadFromStream
 //
 //==============================================================================
-procedure TZipFile.LoadFromStream(const ZipFileStream: TStream);
+procedure TZipFile.LoadFromStream(const AZipFileStream: TStream);
 var
-  n: integer;
-  signature: LongWord;
+  LN: integer;
+  LSignature: LongWord;
 begin
-  n := 0;
+  LN := 0;
   repeat
-    signature := 0;
-    ZipFileStream.Read(signature, 4);
-    if ZipFileStream.Position =  ZipFileStream.Size then
+    LSignature := 0;
+    AZipFileStream.Read(LSignature, 4);
+    if AZipFileStream.Position =  AZipFileStream.Size then
       Exit;
-  until signature = $04034B50;
+  until LSignature = $04034B50;
 
   repeat
     begin
-      if signature = $04034B50 then
+      if LSignature = $04034B50 then
       begin
-        inc(n);
-        SetLength(Files, n);
-        SetLength(CentralDirectory, n);
-        with Files[n - 1] do
+        inc(LN);
+        SetLength(Files, LN);
+        SetLength(CentralDirectory, LN);
+        with Files[LN - 1] do
         begin
-          LocalFileHeaderSignature := signature;
-          ZipFileStream.Read(CommonFileHeader, SizeOf(CommonFileHeader));
+          LocalFileHeaderSignature := LSignature;
+          AZipFileStream.Read(CommonFileHeader, SizeOf(CommonFileHeader));
           SetLength(filename, CommonFileHeader.FilenameLength);
-          ZipFileStream.Read(PChar(filename)^,
+          AZipFileStream.Read(PChar(filename)^,
             CommonFileHeader.FilenameLength);
           SetLength(extrafield, CommonFileHeader.ExtraFieldLength);
-          ZipFileStream.Read(PChar(extrafield)^,
+          AZipFileStream.Read(PChar(extrafield)^,
             CommonFileHeader.ExtraFieldLength);
           SetLength(CompressedData, CommonFileHeader.CompressedSize);
-          ZipFileStream.Read(PChar(CompressedData)^,
+          AZipFileStream.Read(PChar(CompressedData)^,
             CommonFileHeader.CompressedSize);
         end;
       end;
     end;
-    signature := 0;
-    ZipFileStream.Read(signature, 4);
-  until signature <> $04034B50;
+    LSignature := 0;
+    AZipFileStream.Read(LSignature, 4);
+  until LSignature <> $04034B50;
 
-  n := 0;
+  LN := 0;
   repeat
     begin
-      if signature = $02014B50 then
+      if LSignature = $02014B50 then
       begin
-        inc(n);
-        with CentralDirectory[n - 1] do
+        inc(LN);
+        with CentralDirectory[LN - 1] do
         begin
-          CentralFileHeaderSignature := signature;
-          ZipFileStream.Read(VersionMadeBy, 2);
-          ZipFileStream.Read(CommonFileHeader, SizeOf(CommonFileHeader));
-          ZipFileStream.Read(FileCommentLength, 2);
-          ZipFileStream.Read(DiskNumberStart, 2);
-          ZipFileStream.Read(InternalFileAttributes, 2);
-          ZipFileStream.Read(ExternalFileAttributes, 4);
-          ZipFileStream.Read(RelativeOffsetOfLocalHeader, 4);
+          CentralFileHeaderSignature := LSignature;
+          AZipFileStream.Read(VersionMadeBy, 2);
+          AZipFileStream.Read(CommonFileHeader, SizeOf(CommonFileHeader));
+          AZipFileStream.Read(FileCommentLength, 2);
+          AZipFileStream.Read(DiskNumberStart, 2);
+          AZipFileStream.Read(InternalFileAttributes, 2);
+          AZipFileStream.Read(ExternalFileAttributes, 4);
+          AZipFileStream.Read(RelativeOffsetOfLocalHeader, 4);
           SetLength(filename, CommonFileHeader.FilenameLength);
-          ZipFileStream.Read(PChar(filename)^,
+          AZipFileStream.Read(PChar(filename)^,
             CommonFileHeader.FilenameLength);
           SetLength(extrafield, CommonFileHeader.ExtraFieldLength);
-          ZipFileStream.Read(PChar(extrafield)^,
+          AZipFileStream.Read(PChar(extrafield)^,
             CommonFileHeader.ExtraFieldLength);
           SetLength(fileComment, FileCommentLength);
-          ZipFileStream.Read(PChar(fileComment)^, FileCommentLength);
+          AZipFileStream.Read(PChar(fileComment)^, FileCommentLength);
         end;
       end;
     end;
-    signature := 0;
-    ZipFileStream.Read(signature, 4);
-  until signature <> $02014B50;
+    LSignature := 0;
+    AZipFileStream.Read(LSignature, 4);
+  until LSignature <> $02014B50;
 
-  if signature = $06054B50 then
+  if LSignature = $06054B50 then
   begin
-    EndOfCentralDirectory.EndOfCentralDirSignature := Signature;
-    ZipFileStream.Read(EndOfCentralDirectory.NumberOfThisDisk,
+    EndOfCentralDirectory.EndOfCentralDirSignature := LSignature;
+    AZipFileStream.Read(EndOfCentralDirectory.NumberOfThisDisk,
       SizeOf(EndOfCentralDirectory) - 4);
     SetLength(ZipFileComment, EndOfCentralDirectory.ZipfileCommentLength);
-    ZipFileStream.Read(PChar(ZipFileComment)^,
+    AZipFileStream.Read(PChar(ZipFileComment)^,
       EndOfCentralDirectory.ZipfileCommentLength);
   end;
 end;
@@ -274,15 +274,15 @@ end;
 // TZipFile.LoadFromFile
 //
 //==============================================================================
-procedure TZipFile.LoadFromFile(const filename: string);
+procedure TZipFile.LoadFromFile(const AFilename: string);
 var
-  ZipFileStream: TFileStream;
+  LZipFileStream: TFileStream;
 begin
-  ZipFileStream := TFileStream.Create(filename, fmOpenRead or fmShareDenyWrite);
+  LZipFileStream := TFileStream.Create(AFilename, fmOpenRead or fmShareDenyWrite);
   try
-    LoadFromStream(ZipFileStream);
+    LoadFromStream(LZipFileStream);
   finally
-    ZipFileStream.Free;
+    LZipFileStream.Free;
   end;
 end;
 
@@ -291,38 +291,38 @@ end;
 // TZipFile.GetUncompressed
 //
 //==============================================================================
-function TZipFile.GetUncompressed(i: integer): string;
+function TZipFile.GetUncompressed(AI: integer): string;
 var
-  Decompressor: TDecompressionStream;
-  UncompressedStream: TStringStream;
-  Aheader: string;
-  ReadBytes: integer;
-  LoadedCrc32: LongWord;
+  LDecompressor: TDecompressionStream;
+  LUncompressedStream: TStringStream;
+  LAheader: string;
+  LReadBytes: integer;
+  LLoadedCrc32: LongWord;
 begin
-  if (i < 0) or (i > High(Files)) then
+  if (AI < 0) or (AI > High(Files)) then
     raise Exception.Create(SZipGetUncompressedRange);
 
-  Aheader := Chr(120) + Chr(156);
+  LAheader := Chr(120) + Chr(156);
   //manufacture a 2 byte header for zlib; 4 byte footer is not required.
-  UncompressedStream := TStringStream.Create(Aheader + Files[i].CompressedData);
+  LUncompressedStream := TStringStream.Create(LAheader + Files[AI].CompressedData);
   try {+}
-    Decompressor := TDecompressionStream.Create(UncompressedStream);
+    LDecompressor := TDecompressionStream.Create(LUncompressedStream);
     try {+}
-      SetLength(Result, Files[i].CommonFileHeader.UncompressedSize);
-      ReadBytes := Decompressor.Read(PChar(Result)^,
-        Files[i].CommonFileHeader.UncompressedSize);
-      if ReadBytes <> integer(Files[i].CommonFileHeader.UncompressedSize) then
+      SetLength(Result, Files[AI].CommonFileHeader.UncompressedSize);
+      LReadBytes := LDecompressor.Read(PChar(Result)^,
+        Files[AI].CommonFileHeader.UncompressedSize);
+      if LReadBytes <> integer(Files[AI].CommonFileHeader.UncompressedSize) then
         Result := '';
     finally
-      Decompressor.Free;
+      LDecompressor.Free;
     end;
   finally
-    UncompressedStream.Free;
+    LUncompressedStream.Free;
   end;
 
-  LoadedCRC32 := ZipCRC32(Result);
-  if LoadedCRC32 <> Files[i].CommonFileHeader.Crc32 then
-    raise EZipFileCRCError.CreateFmt(SZipCrcError, [Files[i].filename]);
+  LLoadedCrc32 := ZipCRC32(Result);
+  if LLoadedCrc32 <> Files[AI].CommonFileHeader.Crc32 then
+    raise EZipFileCRCError.CreateFmt(SZipCrcError, [Files[AI].filename]);
 end;
 
 //==============================================================================
@@ -330,55 +330,55 @@ end;
 // TZipFile.SetUncompressed
 //
 //==============================================================================
-procedure TZipFile.SetUncompressed(i: integer; const Value: string);
+procedure TZipFile.SetUncompressed(AI: integer; const AValue: string);
 var
-  Compressor: TCompressionStream;
-  CompressedStream: TStringStream;
+  LCompressor: TCompressionStream;
+  LCompressedStream: TStringStream;
 begin
-  if i > High(Files) then
+  if AI > High(Files) then
     raise Exception.Create(SZipSetUncompressedRange);
 
-  CompressedStream := TStringStream.Create('');
+  LCompressedStream := TStringStream.Create('');
   try {+}
-    Compressor := TcompressionStream.Create(clDefault, CompressedStream);
+    LCompressor := TcompressionStream.Create(clDefault, LCompressedStream);
     try {+}
-      Compressor.Write(PChar(Value)^, Length(Value));
+      LCompressor.Write(PChar(AValue)^, Length(AValue));
     finally
-      Compressor.Free;
+      LCompressor.Free;
     end;
-    Files[i].CompressedData := Copy(CompressedStream.DataString, 3,
-      Length(CompressedStream.DataString) - 6);
+    Files[AI].CompressedData := Copy(LCompressedStream.DataString, 3,
+      Length(LCompressedStream.DataString) - 6);
     //strip the 2 byte headers and 4 byte footers
-    Files[i].LocalFileHeaderSignature := $04034B50;
-    with Files[i].CommonFileHeader do
+    Files[AI].LocalFileHeaderSignature := $04034B50;
+    with Files[AI].CommonFileHeader do
     begin
       VersionNeededToExtract := 20;
       GeneralPurposeBitFlag := 0;
       CompressionMethod := 8;
       LastModFileTimeDate := DateTimeToFileDate(Now);
-      Crc32 := ZipCRC32(Value);
-      CompressedSize := Length(Files[i].CompressedData);
-      UncompressedSize := Length(Value);
-      FilenameLength := Length(Files[i].filename);
-      ExtraFieldLength := Length(Files[i].extrafield);
+      Crc32 := ZipCRC32(AValue);
+      CompressedSize := Length(Files[AI].CompressedData);
+      UncompressedSize := Length(AValue);
+      FilenameLength := Length(Files[AI].filename);
+      ExtraFieldLength := Length(Files[AI].extrafield);
     end;
 
-    with CentralDirectory[i] do
+    with CentralDirectory[AI] do
     begin
       CentralFileHeaderSignature := $02014B50;
       VersionMadeBy := 20;
-      CommonFileHeader := Files[i].CommonFileHeader;
+      CommonFileHeader := Files[AI].CommonFileHeader;
       FileCommentLength := 0;
       DiskNumberStart := 0;
       InternalFileAttributes := 0;
       //      ExternalFileAttributes := 0;
       RelativeOffsetOfLocalHeader := 0;
-      filename := Files[i].filename;
-      extrafield := Files[i].extrafield;
+      filename := Files[AI].filename;
+      extrafield := Files[AI].extrafield;
       fileComment := '';
     end;
   finally
-    CompressedStream.Free;
+    LCompressedStream.Free;
   end;
 end;
 
@@ -387,12 +387,12 @@ end;
 // TZipFile.AddFile
 //
 //==============================================================================
-function TZipFile.AddFile(const name: string; FAttribute: LongWord = 0): integer;
+function TZipFile.AddFile(const AName: string; AAttribute: LongWord = 0): integer;
 begin
   SetLength(Files, High(Files) + 2);
   SetLength(CentralDirectory, Length(Files));
   Result := High(Files);
-  Files[High(Files)].filename := name;
+  Files[High(Files)].filename := AName;
   Files[High(Files)].CompressedData := ''; //start with an empty file
   Files[High(Files)].extrafield := '';
   Files[High(Files)].LocalFileHeaderSignature := $04034B50;
@@ -417,7 +417,7 @@ begin
     FileCommentLength := 0;
     DiskNumberStart := 0;
     InternalFileAttributes := 0;
-    ExternalFileAttributes := FAttribute;
+    ExternalFileAttributes := AAttribute;
     RelativeOffsetOfLocalHeader := 0;
     filename := Files[High(Files)].filename;
     extrafield := Files[High(Files)].extrafield;
@@ -430,11 +430,11 @@ end;
 // TZipFile.GetDateTime
 //
 //==============================================================================
-function TZipFile.GetDateTime(i: integer): TDateTime;
+function TZipFile.GetDateTime(AI: integer): TDateTime;
 begin
-  if i > High(Files) then
+  if AI > High(Files) then
     raise Exception.Create(SZipGetDateTimeRange);
-  Result := FileDateToDateTime(Files[i].CommonFileHeader.LastModFileTimeDate);
+  Result := FileDateToDateTime(Files[AI].CommonFileHeader.LastModFileTimeDate);
 end;
 
 //==============================================================================
@@ -442,11 +442,11 @@ end;
 // TZipFile.SetDateTime
 //
 //==============================================================================
-procedure TZipFile.SetDateTime(i: integer; const Value: TDateTime);
+procedure TZipFile.SetDateTime(AI: integer; const AValue: TDateTime);
 begin
-  if i > High(Files) then
+  if AI > High(Files) then
     raise Exception.Create(SZipSetDateTimeRange);
-  Files[i].CommonFileHeader.LastModFileTimeDate := DateTimeToFileDate(Value);
+  Files[AI].CommonFileHeader.LastModFileTimeDate := DateTimeToFileDate(AValue);
 end;
 
 //==============================================================================
@@ -464,9 +464,9 @@ end;
 // TZipFile.GetName
 //
 //==============================================================================
-function TZipFile.GetName(i: integer): string;
+function TZipFile.GetName(AI: integer): string;
 begin
-  Result := Files[i].filename;
+  Result := Files[AI].filename;
 end;
 
 //==============================================================================
@@ -474,9 +474,9 @@ end;
 // TZipFile.SetName
 //
 //==============================================================================
-procedure TZipFile.SetName(i: integer; const Value: string);
+procedure TZipFile.SetName(AI: integer; const AValue: string);
 begin
-  Files[i].filename := Value;
+  Files[AI].filename := AValue;
 end;
 
 { ZipCRC32 }
@@ -544,13 +544,13 @@ const
 // ZipCRC32
 //
 //==============================================================================
-function ZipCRC32(const Data: string): LongWord;
+function ZipCRC32(const AData: string): LongWord;
 var
-  i: integer;
+  LI: integer;
 begin
   Result := $FFFFFFFF;
-  for i := 0 to Length(Data) - 1 do
-    Result := (Result shr 8) xor (CRCtable[byte(Result) xor Ord(Data[i + 1])]);
+  for LI := 0 to Length(AData) - 1 do
+    Result := (Result shr 8) xor (CRCtable[byte(Result) xor Ord(AData[LI + 1])]);
   Result := Result xor $FFFFFFFF;
 end;
 

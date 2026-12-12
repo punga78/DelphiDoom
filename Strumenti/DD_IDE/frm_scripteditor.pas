@@ -74,14 +74,14 @@ type
     procedure OnEventsPopupMenuClick(Sender: TObject);
   private
     { private declarations }
-    SynEdit1: TSynEdit;
-    SynPasSyn1: TSynDDScriptSyn;
-    SynEditRegexSearch1: TSynEditRegexSearch;
-    SynEditSearch1: TSynEditSearch;
-    SynActordefSyn1: TSynActordefSyn;
-    SynDDDisasmSyn1: TSynDDDisasmSyn;
-    scpParams: TSynCompletionProposal;
-    fSearchFromCaret: boolean;
+    FSynEdit1: TSynEdit;
+    FSynPasSyn1: TSynDDScriptSyn;
+    FSynEditRegexSearch1: TSynEditRegexSearch;
+    FSynEditSearch1: TSynEditSearch;
+    FSynActordefSyn1: TSynActordefSyn;
+    FSynDDDisasmSyn1: TSynDDDisasmSyn;
+    FScpParams: TSynCompletionProposal;
+    FSearchFromCaret: boolean;
     FServices: TIdeServices;
     FPresenter: TIdeScriptEditorPresenter;
     FItem: TIdeProjectItem;
@@ -89,8 +89,8 @@ type
     procedure ShowSearchReplaceDialog(AReplace: boolean);
     procedure DoSearchReplaceText(AReplace: boolean);
     procedure OnEditorChange(Sender: TObject);
-    procedure scpParamsExecute(Kind: SynCompletionType; Sender: TObject;
-      var AString: UnicodeString; var x, y: Integer; var CanExecute: Boolean);
+    procedure scpParamsExecute(AKind: SynCompletionType; Sender: TObject;
+      var AString: UnicodeString; var AX, AY: Integer; var ACanExecute: Boolean);
     procedure UpdateEventsMenuItems;
     procedure UpdateNotFound(const AText: string; const AKind: TIdeMessageKind;
       const ABackwards: Boolean);
@@ -155,39 +155,39 @@ end;
 //==============================================================================
 constructor TFrame_ScriptEditor.Create(AOwner: TComponent);
 var
-  AFont: TFont;
+  LFont: TFont;
 begin
   inherited;
 
-  SynEditRegexSearch1 := TSynEditRegexSearch.Create(Self);
-  SynEditSearch1 := TSynEditSearch.Create(Self);
+  FSynEditRegexSearch1 := TSynEditRegexSearch.Create(Self);
+  FSynEditSearch1 := TSynEditSearch.Create(Self);
 
-  SynEdit1 := TSynEdit.Create(Self);
-  SynEdit1.Parent := Self;
-  SynEdit1.Align := alClient;
-  SynEdit1.Highlighter := nil;
-  SynEdit1.OnChange := OnEditorChange;
-  SynEdit1.Gutter.ShowLineNumbers := True;
-  SynEdit1.Gutter.AutoSize := True;
-  SynEdit1.MaxScrollWidth := 255;
-  SynEdit1.WantTabs := True;
-  SynEdit1.ReadOnly := True;
+  FSynEdit1 := TSynEdit.Create(Self);
+  FSynEdit1.Parent := Self;
+  FSynEdit1.Align := alClient;
+  FSynEdit1.Highlighter := nil;
+  FSynEdit1.OnChange := OnEditorChange;
+  FSynEdit1.Gutter.ShowLineNumbers := True;
+  FSynEdit1.Gutter.AutoSize := True;
+  FSynEdit1.MaxScrollWidth := 255;
+  FSynEdit1.WantTabs := True;
+  FSynEdit1.ReadOnly := True;
 
-  SynPasSyn1 := TSynDDScriptSyn.Create(Self);
+  FSynPasSyn1 := TSynDDScriptSyn.Create(Self);
 
-  SynActordefSyn1 := TSynActordefSyn.Create(self);
-  SynActordefSyn1.CommentAttri.Foreground := RGB(0, 128, 0);
-  SynActordefSyn1.IdentifierAttri.Foreground := RGB(0, 0, 0);
-  SynActordefSyn1.KeyAttri.Foreground := RGB(0, 0, 128);
-  SynActordefSyn1.NumberAttri.Foreground := RGB(0, 0, 255);
-  SynActordefSyn1.StringAttri.Foreground := RGB(0, 0, 255);
+  FSynActordefSyn1 := TSynActordefSyn.Create(self);
+  FSynActordefSyn1.CommentAttri.Foreground := RGB(0, 128, 0);
+  FSynActordefSyn1.IdentifierAttri.Foreground := RGB(0, 0, 0);
+  FSynActordefSyn1.KeyAttri.Foreground := RGB(0, 0, 128);
+  FSynActordefSyn1.NumberAttri.Foreground := RGB(0, 0, 255);
+  FSynActordefSyn1.StringAttri.Foreground := RGB(0, 0, 255);
 
-  SynDDDisasmSyn1 := TSynDDDisasmSyn.Create(self);
-  SynDDDisasmSyn1.CommentAttri.Foreground := RGB(0, 128, 0);
-  SynDDDisasmSyn1.IdentifierAttri.Foreground := RGB(0, 0, 0);
-  SynDDDisasmSyn1.KeyAttri.Foreground := RGB(0, 0, 128);
-  SynDDDisasmSyn1.NumberAttri.Foreground := RGB(0, 0, 255);
-  SynDDDisasmSyn1.StringAttri.Foreground := RGB(0, 0, 255);
+  FSynDDDisasmSyn1 := TSynDDDisasmSyn.Create(self);
+  FSynDDDisasmSyn1.CommentAttri.Foreground := RGB(0, 128, 0);
+  FSynDDDisasmSyn1.IdentifierAttri.Foreground := RGB(0, 0, 0);
+  FSynDDDisasmSyn1.KeyAttri.Foreground := RGB(0, 0, 128);
+  FSynDDDisasmSyn1.NumberAttri.Foreground := RGB(0, 0, 255);
+  FSynDDDisasmSyn1.StringAttri.Foreground := RGB(0, 0, 255);
 
   SynEditPrint := TSynEditPrint.Create(self);
   SynEditPrint.Copies := 1;
@@ -218,40 +218,40 @@ begin
   SynEditPrint.Font.Name := 'MS Sans Serif';
   SynEditPrint.Font.Style := [];
   SynEditPrint.Colors := True;
-  SynEditPrint.Highlighter := SynPasSyn1;
+  SynEditPrint.Highlighter := FSynPasSyn1;
   SynEditPrint.TabWidth := 2;
   SynEditPrint.Color := clWhite;
 
   SynEditPrint.Header.Add('$TITLE$', nil, taLeftJustify, 1);
   SynEditPrint.Footer.Add('$PAGENUM$/$PAGECOUNT$', nil, taRightJustify, 1);
-  AFont := TFont.Create;
-  AFont.Assign(SynEditPrint.Footer.DefaultFont);
-  AFont.Size := 6;
-  SynEditPrint.Footer.Add('Print Date: $DATE$. Time: $TIME$', AFont, taRightJustify, 2);
-  AFont.Free;
+  LFont := TFont.Create;
+  LFont.Assign(SynEditPrint.Footer.DefaultFont);
+  LFont.Size := 6;
+  SynEditPrint.Footer.Add('Print Date: $DATE$. Time: $TIME$', LFont, taRightJustify, 2);
+  LFont.Free;
 
-  scpParams := TSynCompletionProposal.Create(self);
-  scpParams.DefaultType := ctParams;
-  scpParams.Options := [scoLimitToMatchedText, scoUsePrettyText, scoUseBuiltInTimer];
-  scpParams.ClBackground := clInfoBk;
-  scpParams.Width := 262;
-  scpParams.EndOfTokenChr := '()[]. ';
-  scpParams.TriggerChars := '(';
-  scpParams.Font.Charset := DEFAULT_CHARSET;
-  scpParams.Font.Color := clWindowText;
-  scpParams.Font.Height := -11;
-  scpParams.Font.Name := 'MS Sans Serif';
-  scpParams.Font.Style := [];
-  scpParams.TitleFont.Charset := DEFAULT_CHARSET;
-  scpParams.TitleFont.Color := clBtnText;
-  scpParams.TitleFont.Height := -11;
-  scpParams.TitleFont.Name := 'MS Sans Serif';
-  scpParams.TitleFont.Style := [fsBold];
-  scpParams.OnExecute := scpParamsExecute;
-  scpParams.ShortCut := 24608;
-  scpParams.Editor := SynEdit1;
-  scpParams.TimerInterval := 1000;
-  scpParams.EndOfTokenChr := '';
+  FScpParams := TSynCompletionProposal.Create(self);
+  FScpParams.DefaultType := ctParams;
+  FScpParams.Options := [scoLimitToMatchedText, scoUsePrettyText, scoUseBuiltInTimer];
+  FScpParams.ClBackground := clInfoBk;
+  FScpParams.Width := 262;
+  FScpParams.EndOfTokenChr := '()[]. ';
+  FScpParams.TriggerChars := '(';
+  FScpParams.Font.Charset := DEFAULT_CHARSET;
+  FScpParams.Font.Color := clWindowText;
+  FScpParams.Font.Height := -11;
+  FScpParams.Font.Name := 'MS Sans Serif';
+  FScpParams.Font.Style := [];
+  FScpParams.TitleFont.Charset := DEFAULT_CHARSET;
+  FScpParams.TitleFont.Color := clBtnText;
+  FScpParams.TitleFont.Height := -11;
+  FScpParams.TitleFont.Name := 'MS Sans Serif';
+  FScpParams.TitleFont.Style := [fsBold];
+  FScpParams.OnExecute := scpParamsExecute;
+  FScpParams.ShortCut := 24608;
+  FScpParams.Editor := FSynEdit1;
+  FScpParams.TimerInterval := 1000;
+  FScpParams.EndOfTokenChr := '';
 end;
 
 //==============================================================================
@@ -289,19 +289,19 @@ end;
 //==============================================================================
 function TFrame_ScriptEditor.EditorText: string;
 begin
-  Result := SynEdit1.Text;
+  Result := FSynEdit1.Text;
 end;
 
 procedure TFrame_ScriptEditor.MoveCaretTo(const ALocation: TIdeSourceLocation);
 begin
-  SynEdit1.CaretX := ALocation.Column;
-  SynEdit1.CaretY := ALocation.Line;
-  SynEdit1.SetFocus;
+  FSynEdit1.CaretX := ALocation.Column;
+  FSynEdit1.CaretY := ALocation.Line;
+  FSynEdit1.SetFocus;
 end;
 
 procedure TFrame_ScriptEditor.ShowText(const AText: string);
 begin
-  SynEdit1.Lines.Text := AText;
+  FSynEdit1.Lines.Text := AText;
 end;
 
 procedure TFrame_ScriptEditor.ShowTools(const AKind: TIdeItemKind);
@@ -310,30 +310,30 @@ begin
     ikScript:
       begin
         SaveButton1.Visible := True;
-        SynEdit1.Highlighter := SynPasSyn1;
-        SynEditPrint.Highlighter := SynPasSyn1;
+        FSynEdit1.Highlighter := FSynPasSyn1;
+        SynEditPrint.Highlighter := FSynPasSyn1;
         CompileButton1.Visible := True;
         CompileAndSaveButton1.Visible := True;
         EventsSpeedButton.Visible := True;
-        SynEdit1.ReadOnly := False;
+        FSynEdit1.ReadOnly := False;
       end;
     ikActor:
       begin
         SaveButton1.Visible := True;
-        SynEdit1.Highlighter := SynActordefSyn1;
-        SynEditPrint.Highlighter := SynActordefSyn1;
-        SynEdit1.ReadOnly := False;
+        FSynEdit1.Highlighter := FSynActordefSyn1;
+        SynEditPrint.Highlighter := FSynActordefSyn1;
+        FSynEdit1.ReadOnly := False;
       end;
     ikCompiledScript:
       begin
         SaveButton1.Visible := False;
-        SynEdit1.Highlighter := SynDDDisasmSyn1;
-        SynEditPrint.Highlighter := SynDDDisasmSyn1;
-        SynEdit1.ReadOnly := True;
+        FSynEdit1.Highlighter := FSynDDDisasmSyn1;
+        SynEditPrint.Highlighter := FSynDDDisasmSyn1;
+        FSynEdit1.ReadOnly := True;
       end;
   else
     begin
-      SynEdit1.Highlighter := nil;
+      FSynEdit1.Highlighter := nil;
       SynEditPrint.Highlighter := nil;
     end;
   end;
@@ -349,16 +349,16 @@ procedure TFrame_ScriptEditor.GoToLineNumber;
 begin
   with TfrmGotoLine.Create(self) do
   try
-    Char := SynEdit1.CaretX;
-    Line := SynEdit1.CaretY;
+    Char := FSynEdit1.CaretX;
+    Line := FSynEdit1.CaretY;
     ShowModal;
     if ModalResult = mrOK then
-      SynEdit1.CaretXY := CaretXY;
+      FSynEdit1.CaretXY := CaretXY;
   finally
     Free;
   end;
   try
-    SynEdit1.SetFocus;
+    FSynEdit1.SetFocus;
   except // stile-ok: S11 SetFocus raises when the editor cannot take the focus, nothing to do then
   end;
 end;
@@ -370,7 +370,7 @@ end;
 //==============================================================================
 procedure TFrame_ScriptEditor.Timer1Timer(Sender: TObject);
 begin
-  if FPresenter <> nil then
+  if Assigned(FPresenter) then
     FPresenter.UpdateControls;
 end;
 
@@ -381,7 +381,7 @@ end;
 //==============================================================================
 procedure TFrame_ScriptEditor.CloseButton1Click(Sender: TObject);
 begin
-  if Parent <> nil then
+  if Assigned(Parent) then
     if Parent is TTabSheet then
       (Parent as TTabSheet).Enabled := False;
 end;
@@ -393,8 +393,8 @@ end;
 //==============================================================================
 procedure TFrame_ScriptEditor.OnEditorChange(Sender: TObject);
 begin
-  if FPresenter <> nil then
-    FPresenter.EditorChanged(SynEdit1.Text, SynEdit1.Modified);
+  if Assigned(FPresenter) then
+    FPresenter.EditorChanged(FSynEdit1.Text, FSynEdit1.Modified);
 end;
 
 //==============================================================================
@@ -404,15 +404,15 @@ end;
 //==============================================================================
 procedure TFrame_ScriptEditor.ShowSearchReplaceDialog(AReplace: boolean);
 var
-  dlg: TTextSearchDialog;
+  LDlg: TTextSearchDialog;
   LSettings: TIdeSearchSettings;
 begin
   LSettings := FServices.Search;
   if AReplace then
-    dlg := TTextReplaceDialog.Create(Self)
+    LDlg := TTextReplaceDialog.Create(Self)
   else
-    dlg := TTextSearchDialog.Create(Self);
-  with dlg do
+    LDlg := TTextSearchDialog.Create(Self);
+  with LDlg do
   try
     // assign search options
     SearchBackwards := LSettings.Backwards;
@@ -424,14 +424,14 @@ begin
     if LSettings.TextAtCaret then
     begin
       // if something is selected search for that text
-      if SynEdit1.SelAvail and (SynEdit1.BlockBegin.Line = SynEdit1.BlockEnd.Line) //Birb (fix at SynEdit's SearchReplaceDemo)
+      if FSynEdit1.SelAvail and (FSynEdit1.BlockBegin.Line = FSynEdit1.BlockEnd.Line) //Birb (fix at SynEdit's SearchReplaceDemo)
       then
-        SearchText := SynEdit1.SelText
+        SearchText := FSynEdit1.SelText
       else
-        SearchText := SynEdit1.GetWordAtRowCol(SynEdit1.CaretXY);
+        SearchText := FSynEdit1.GetWordAtRowCol(FSynEdit1.CaretXY);
     end;
     SearchTextHistory := LSettings.SearchHistory.AsText;
-    if AReplace then with dlg as TTextReplaceDialog do
+    if AReplace then with LDlg as TTextReplaceDialog do
     begin
       ReplaceText := LSettings.ReplaceText;
       ReplaceTextHistory := LSettings.ReplaceHistory.AsText;
@@ -448,20 +448,20 @@ begin
       LSettings.SearchText := SearchText;
       LSettings.SearchHistory.LoadFromText(SearchTextHistory);
       if AReplace then
-        with dlg as TTextReplaceDialog do
+        with LDlg as TTextReplaceDialog do
         begin
           LSettings.ReplaceText := ReplaceText;
           LSettings.ReplaceHistory.LoadFromText(ReplaceTextHistory);
         end;
-      fSearchFromCaret := LSettings.FromCaret;
+      FSearchFromCaret := LSettings.FromCaret;
       if LSettings.SearchText <> '' then
       begin
         DoSearchReplaceText(AReplace);
-        fSearchFromCaret := True;
+        FSearchFromCaret := True;
       end;
     end;
   finally
-    dlg.Free;
+    LDlg.Free;
   end;
 end;
 
@@ -471,10 +471,10 @@ begin
   MessageBeep(MB_ICONASTERISK);
   FServices.LogIntf.WriteFormat(AKind, SSearchNotFound, [AText]);
   if ABackwards then
-    SynEdit1.BlockEnd := SynEdit1.BlockBegin
+    FSynEdit1.BlockEnd := FSynEdit1.BlockBegin
   else
-    SynEdit1.BlockBegin := SynEdit1.BlockEnd;
-  SynEdit1.CaretXY := SynEdit1.BlockBegin;
+    FSynEdit1.BlockBegin := FSynEdit1.BlockEnd;
+  FSynEdit1.CaretXY := FSynEdit1.BlockBegin;
 end;
 
 procedure TFrame_ScriptEditor.DoSearchReplaceText(AReplace: boolean);
@@ -483,16 +483,16 @@ var
   LSettings: TIdeSearchSettings;
 begin
   LSettings := FServices.Search;
-  LPlan := TIdeSearchPlans.ForDialog(LSettings, AReplace, fSearchFromCaret);
+  LPlan := TIdeSearchPlans.ForDialog(LSettings, AReplace, FSearchFromCaret);
   if LPlan.UseRegularExpression then
-    SynEdit1.SearchEngine := SynEditRegexSearch1
+    FSynEdit1.SearchEngine := FSynEditRegexSearch1
   else
-    SynEdit1.SearchEngine := SynEditSearch1;
-  if SynEdit1.SearchReplace(LSettings.SearchText, LSettings.ReplaceText,
+    FSynEdit1.SearchEngine := FSynEditSearch1;
+  if FSynEdit1.SearchReplace(LSettings.SearchText, LSettings.ReplaceText,
     ToSynOptions(LPlan.Flags)) = 0 then
     UpdateNotFound(LSettings.SearchText, mkInfo, sfBackwards in LPlan.Flags);
 
-  if ConfirmReplaceDialog <> nil then
+  if Assigned(ConfirmReplaceDialog) then
     ConfirmReplaceDialog.Free;
 end;
 
@@ -515,13 +515,13 @@ begin
 
   LPlan := TIdeSearchPlans.ForSearchAgain(LSettings);
   if LPlan.UseRegularExpression then
-    SynEdit1.SearchEngine := SynEditRegexSearch1
+    FSynEdit1.SearchEngine := FSynEditRegexSearch1
   else
-    SynEdit1.SearchEngine := SynEditSearch1;
-  if SynEdit1.SearchReplace(LSettings.SearchText, '', ToSynOptions(LPlan.Flags)) = 0 then
+    FSynEdit1.SearchEngine := FSynEditSearch1;
+  if FSynEdit1.SearchReplace(LSettings.SearchText, '', ToSynOptions(LPlan.Flags)) = 0 then
     UpdateNotFound(LSettings.SearchText, mkNormal, sfBackwards in LPlan.Flags);
 
-  if ConfirmReplaceDialog <> nil then
+  if Assigned(ConfirmReplaceDialog) then
     ConfirmReplaceDialog.Free;
 end;
 
@@ -554,7 +554,7 @@ procedure TFrame_ScriptEditor.PrintButton1Click(Sender: TObject);
 begin
   if PrintDialog.Execute then
   begin
-    SynEditPrint.SynEdit := SynEdit1;
+    SynEditPrint.SynEdit := FSynEdit1;
     SynEditPrint.Title := FItem.FileName;
     SynEditPrint.Print;
   end;
@@ -562,7 +562,7 @@ end;
 
 procedure TFrame_ScriptEditor.PrintPreviewButton1Click(Sender: TObject);
 begin
-  SynEditPrint.SynEdit := SynEdit1;
+  SynEditPrint.SynEdit := FSynEdit1;
   SynEditPrint.Title := FItem.FileName;
   ScriptPrintPreviewDlg.Caption := 'Print Preview - ' + FItem.FileName;
   ScriptPrintPreviewDlg.SynEditPrintPreview.SynEditPrint := SynEditPrint;
@@ -581,22 +581,22 @@ end;
 // the hint with the parameters of a function
 //
 //==============================================================================
-procedure TFrame_ScriptEditor.scpParamsExecute(Kind: SynCompletionType; Sender: TObject;
-  var AString: UnicodeString; var x, y: Integer; var CanExecute: Boolean);
+procedure TFrame_ScriptEditor.scpParamsExecute(AKind: SynCompletionType; Sender: TObject;
+  var AString: UnicodeString; var AX, AY: Integer; var ACanExecute: Boolean);
 var
   LName, LParameters: string;
   LIndex: Integer;
 begin
-  CanExecute := False;
-  if FPresenter <> nil then
-    CanExecute := FPresenter.FindCall(TSynCompletionProposal(Sender).Editor.LineText,
+  ACanExecute := False;
+  if Assigned(FPresenter) then
+    ACanExecute := FPresenter.FindCall(TSynCompletionProposal(Sender).Editor.LineText,
       TSynCompletionProposal(Sender).Editor.CaretX,
       function(AChar: Char): Boolean
       begin
-        Result := SynEdit1.IsIdentChar(AChar);
+        Result := FSynEdit1.IsIdentChar(AChar);
       end, LName, LIndex, LParameters);
 
-  if CanExecute then
+  if ACanExecute then
   begin
     TSynCompletionProposal(Sender).Form.CurrentIndex := LIndex;
     if LName <> TSynCompletionProposal(Sender).PreviousToken then
@@ -616,108 +616,108 @@ end;
 //==============================================================================
 procedure TFrame_ScriptEditor.EventsSpeedButtonClick(Sender: TObject);
 var
-  p: TPoint;
+  LP: TPoint;
 begin
   UpdateEventsMenuItems;
-  p := EventsSpeedButton.ClientToScreen(Point(0, EventsSpeedButton.Height));
-  EventsPopupMenu.Popup(p.X, p.Y);
+  LP := EventsSpeedButton.ClientToScreen(Point(0, EventsSpeedButton.Height));
+  EventsPopupMenu.Popup(LP.X, LP.Y);
   EventsSpeedButton.Down := False;
 end;
 
 procedure TFrame_ScriptEditor.UpdateEventsMenuItems;
 var
-  i: integer;
-  cnt: integer;
+  LI: integer;
+  LCnt: integer;
 begin
-  cnt := FPresenter.EventCount;
-  if cnt > EventsPopupMenu.Items.Count then
-    cnt := EventsPopupMenu.Items.Count;
-  for i := 0 to cnt - 1 do
+  LCnt := FPresenter.EventCount;
+  if LCnt > EventsPopupMenu.Items.Count then
+    LCnt := EventsPopupMenu.Items.Count;
+  for LI := 0 to LCnt - 1 do
   begin
-    EventsPopupMenu.Items[i].Visible := True;
-    EventsPopupMenu.Items[i].Caption := FPresenter.EventCaption(i);
-    EventsPopupMenu.Items[i].Tag := i;
+    EventsPopupMenu.Items[LI].Visible := True;
+    EventsPopupMenu.Items[LI].Caption := FPresenter.EventCaption(LI);
+    EventsPopupMenu.Items[LI].Tag := LI;
   end;
-  for i := cnt to EventsPopupMenu.Items.Count - 1 do
+  for LI := LCnt to EventsPopupMenu.Items.Count - 1 do
   begin
-    EventsPopupMenu.Items[i].Visible := False;
-    EventsPopupMenu.Items[i].Tag := i;
+    EventsPopupMenu.Items[LI].Visible := False;
+    EventsPopupMenu.Items[LI].Tag := LI;
   end;
 end;
 
 procedure TFrame_ScriptEditor.OnEventsPopupMenuClick(Sender: TObject);
 var
-  mitem: TMenuItem;
-  id: integer;
-  skey, sevent: string;
-  fHighlighter: TSynDDScriptSyn;
-  p: integer;
-  found: boolean;
-  newtext: string;
-  caretoffset: integer;
+  LMitem: TMenuItem;
+  LId: integer;
+  LSkey, LSevent: string;
+  LFHighlighter: TSynDDScriptSyn;
+  LP: integer;
+  LFound: boolean;
+  LNewtext: string;
+  LCaretoffset: integer;
 begin
-  mitem := Sender as TMenuItem;
-  id := mitem.tag;
-  if id >= FPresenter.EventCount then
+  LMitem := Sender as TMenuItem;
+  LId := LMitem.tag;
+  if LId >= FPresenter.EventCount then
     Exit;
 
   // is the event in the script already? The highlighter finds the "event Name" words
-  sevent := FPresenter.EventScriptName(id);
-  fHighlighter := TSynDDScriptSyn.Create(nil);
+  LSevent := FPresenter.EventScriptName(LId);
+  LFHighlighter := TSynDDScriptSyn.Create(nil);
   try
-    fHighlighter.ResetRange;
-    fHighlighter.SetLine(SynEdit1.Lines.Text, 1);
-    p := -1;
-    found := False;
-    while not fHighlighter.GetEol do
+    LFHighlighter.ResetRange;
+    LFHighlighter.SetLine(FSynEdit1.Lines.Text, 1);
+    LP := -1;
+    LFound := False;
+    while not LFHighlighter.GetEol do
     begin
-      if fHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkKey) then
+      if LFHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkKey) then
       begin
-        skey := UpperCase(fHighlighter.GetToken);
-        if skey = 'EVENT' then
+        LSkey := UpperCase(LFHighlighter.GetToken);
+        if LSkey = 'EVENT' then
         begin
-          p := fHighlighter.GetTokenPos;
-          while not fHighlighter.GetEol do
+          LP := LFHighlighter.GetTokenPos;
+          while not LFHighlighter.GetEol do
           begin
-            fHighlighter.Next;
-            if fHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkIdentifier) then
+            LFHighlighter.Next;
+            if LFHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkIdentifier) then
             begin
-              if UpperCase(fHighlighter.GetToken) = sevent then
-                found := True;
+              if UpperCase(LFHighlighter.GetToken) = LSevent then
+                LFound := True;
               Break;
             end;
-            if (fHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkComment)) or
-               (fHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkPreprocessor)) or
-               (fHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkSpace)) or
-               (fHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkNull)) then
+            if (LFHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkComment)) or
+               (LFHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkPreprocessor)) or
+               (LFHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkSpace)) or
+               (LFHighlighter.GetTokenKind = Ord(SynHighlighterDDScript.tkNull)) then
               Continue;
             Break;
           end;
-          if found then
+          if LFound then
             Break
           else
-            p := -1;
+            LP := -1;
         end;
       end;
-      fHighlighter.Next;
+      LFHighlighter.Next;
     end;
   finally
-    fHighlighter.Free;
+    LFHighlighter.Free;
   end;
 
-  if found then
+  if LFound then
   begin
-    SynEdit1.SelStart := p;
-    SynEdit1.SelEnd := p;
-    SynEdit1.SetFocus;
+    FSynEdit1.SelStart := LP;
+    FSynEdit1.SelEnd := LP;
+    FSynEdit1.SetFocus;
     Exit;
   end;
 
-  newtext := FPresenter.AppendEvent(id, SynEdit1.Lines.Text, caretoffset);
-  SynEdit1.Lines.Text := newtext;
-  SynEdit1.SelStart := caretoffset;
-  SynEdit1.SelEnd := caretoffset;
-  SynEdit1.SetFocus;
+  LNewtext := FPresenter.AppendEvent(LId, FSynEdit1.Lines.Text, LCaretoffset);
+  FSynEdit1.Lines.Text := LNewtext;
+  FSynEdit1.SelStart := LCaretoffset;
+  FSynEdit1.SelEnd := LCaretoffset;
+  FSynEdit1.SetFocus;
 end;
 
 end.

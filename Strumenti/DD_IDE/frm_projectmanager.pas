@@ -32,8 +32,8 @@ type
     DeleteItemSpeedButton1: TSpeedButton;
     GameTypeImageList: TImageList;
     GameTypeComboBox: TComboBox;
-    procedure GameTypeComboBoxDrawItem(Control: TWinControl; Index: Integer;
-      Rect: TRect; State: TOwnerDrawState);
+    procedure GameTypeComboBoxDrawItem(AControl: TWinControl; AIndex: Integer;
+      ARect: TRect; AState: TOwnerDrawState);
     procedure GameTypeComboBoxChange(Sender: TObject);
   private
     FProject: TIdeProject;
@@ -59,17 +59,17 @@ const
 
 destructor TFrame_ProjectManager.Destroy;
 begin
-  if FProject <> nil then
+  if Assigned(FProject) then
     FProject.Detach;
   inherited;
 end;
 
 procedure TFrame_ProjectManager.AttachProject(const AProject: TIdeProject);
 begin
-  if FProject <> nil then
+  if Assigned(FProject) then
     FProject.Detach;
   FProject := AProject;
-  if FProject <> nil then
+  if Assigned(FProject) then
     FProject.Attach(Self);
 end;
 
@@ -104,49 +104,49 @@ begin
     TreeView1.Items.EndUpdate;
     LOutline.Free;
   end;
-  if FProject <> nil then
+  if Assigned(FProject) then
     GameTypeComboBox.ItemIndex := TIdeGames.BoxIndex(FProject.Game);
 end;
 
-procedure TFrame_ProjectManager.GameTypeComboBoxDrawItem(Control: TWinControl;
-  Index: Integer; Rect: TRect; State: TOwnerDrawState);
+procedure TFrame_ProjectManager.GameTypeComboBoxDrawItem(AControl: TWinControl;
+  AIndex: Integer; ARect: TRect; AState: TOwnerDrawState);
 var
-  ComboBox: TComboBox;
-  bitmap: TBitmap;
-  s: string;
+  LComboBox: TComboBox;
+  LBitmap: TBitmap;
+  LText: string;
 begin
-  ComboBox := (Control as TComboBox);
-  Bitmap := TBitmap.Create;
+  LComboBox := (AControl as TComboBox);
+  LBitmap := TBitmap.Create;
   try
-    GameTypeImageList.GetBitmap(Index, Bitmap);
-    with ComboBox.Canvas do
+    GameTypeImageList.GetBitmap(AIndex, LBitmap);
+    with LComboBox.Canvas do
     begin
-      FillRect(Rect);
-      if Bitmap.Handle <> 0 then
-        Draw(Rect.Left + 2, Rect.Top, Bitmap);
-      Rect := Bounds(
-        Rect.Left + ComboBox.ItemHeight + 2,
-        Rect.Top,
-        Rect.Right - Rect.Left,
-        Rect.Bottom - Rect.Top
+      FillRect(ARect);
+      if LBitmap.Handle <> 0 then
+        Draw(ARect.Left + 2, ARect.Top, LBitmap);
+      ARect := Bounds(
+        ARect.Left + LComboBox.ItemHeight + 2,
+        ARect.Top,
+        ARect.Right - ARect.Left,
+        ARect.Bottom - ARect.Top
       );
-      s := '  ' + ComboBox.Items[Index];
+      LText := '  ' + LComboBox.Items[AIndex];
       DrawText(
         handle,
-        PChar(s),
-        Length(s),
-        Rect,
+        PChar(LText),
+        Length(LText),
+        ARect,
         DT_VCENTER + DT_SINGLELINE
       );
     end;
   finally
-    Bitmap.Free;
+    LBitmap.Free;
   end;
 end;
 
 procedure TFrame_ProjectManager.GameTypeComboBoxChange(Sender: TObject);
 begin
-  if FProject <> nil then
+  if Assigned(FProject) then
     if GameTypeComboBox.ItemIndex >= 0 then
       FProject.Game := GameTypeComboBox.Items.Strings[GameTypeComboBox.ItemIndex];
 end;

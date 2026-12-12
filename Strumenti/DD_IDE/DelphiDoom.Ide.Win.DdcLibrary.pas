@@ -85,7 +85,7 @@ var
   LList: TStringList;
 begin
   LList := dll_getpcharfunc(TIdeGames.CompilerGame(AGame), EXPORT_PREFIXES[AData]);
-  Result := LList <> nil;
+  Result := Assigned(LList);
   if not Result then
   begin
     ALines := nil;
@@ -106,7 +106,7 @@ var
   LDeclarations: TStringList;
 begin
   LUnits := dll_getuntisfuncdeclarations(TIdeGames.CompilerGame(AGame));
-  Result := LUnits <> nil;
+  Result := Assigned(LUnits);
   if not Result then
   begin
     AUnits := nil;

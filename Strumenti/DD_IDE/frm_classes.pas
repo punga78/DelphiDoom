@@ -50,16 +50,16 @@ type
     procedure SearchEditChange(Sender: TObject);
     procedure ClearFilterSpeedButtonClick(Sender: TObject);
     procedure DeclPanelResize(Sender: TObject);
-    procedure TreeView1Editing(Sender: TObject; Node: TTreeNode;
-      var AllowEdit: Boolean);
-    procedure TreeView1Change(Sender: TObject; Node: TTreeNode);
+    procedure TreeView1Editing(Sender: TObject; ANode: TTreeNode;
+      var AAllowEdit: Boolean);
+    procedure TreeView1Change(Sender: TObject; ANode: TTreeNode);
   private
     { Private declarations }
     FServices: TIdeServices;
     FPanel: TIdeTreePanel;
     FCatalog: TIdeClassCatalog;
-    SynEdit1: TIdeExampleSynEdit;
-    SynPasSyn1: TSynDDScriptSyn;
+    FSynEdit1: TIdeExampleSynEdit;
+    FSynPasSyn1: TSynDDScriptSyn;
     procedure OnExampleChange(Sender: TObject);
   public
     { Public declarations }
@@ -67,7 +67,7 @@ type
     destructor Destroy; override;
     /// <summary>Gives the panel the services it needs; the panel is empty until the game is set</summary>
     procedure Configure(const AServices: TIdeServices);
-    procedure UpdateGameControls(const game: string);
+    procedure UpdateGameControls(const AGame: string);
     procedure FocusAndSelectFirstItem;
   end;
 
@@ -82,20 +82,20 @@ constructor TFrame_Classes.Create(AOwner: TComponent);
 begin
   inherited;
 
-  SynEdit1 := TIdeExampleSynEdit.Create(Self);
-  SynEdit1.Parent := DetailPanel;
-  SynEdit1.Align := alClient;
-  SynEdit1.Highlighter := nil;
-  SynEdit1.OnChange := OnExampleChange;
-  SynEdit1.Gutter.ShowLineNumbers := True;
-  SynEdit1.Gutter.AutoSize := True;
-  SynEdit1.MaxScrollWidth := 255;
-  SynEdit1.WantTabs := True;
+  FSynEdit1 := TIdeExampleSynEdit.Create(Self);
+  FSynEdit1.Parent := DetailPanel;
+  FSynEdit1.Align := alClient;
+  FSynEdit1.Highlighter := nil;
+  FSynEdit1.OnChange := OnExampleChange;
+  FSynEdit1.Gutter.ShowLineNumbers := True;
+  FSynEdit1.Gutter.AutoSize := True;
+  FSynEdit1.MaxScrollWidth := 255;
+  FSynEdit1.WantTabs := True;
 
-  SynPasSyn1 := TSynDDScriptSyn.Create(Self);
+  FSynPasSyn1 := TSynDDScriptSyn.Create(Self);
 
-  SynEdit1.Highlighter := SynPasSyn1;
-  SynEdit1.ReadOnly := True;
+  FSynEdit1.Highlighter := FSynPasSyn1;
+  FSynEdit1.ReadOnly := True;
 end;
 
 destructor TFrame_Classes.Destroy;
@@ -108,10 +108,10 @@ end;
 procedure TFrame_Classes.Configure(const AServices: TIdeServices);
 begin
   FServices := AServices;
-  SynEdit1.UseStore(FServices.CreateExampleStore('classes', '.ddscript'));
+  FSynEdit1.UseStore(FServices.CreateExampleStore('classes', '.ddscript'));
   FCatalog := TIdeClassCatalog.Create;
   FPanel := TIdeTreePanel.Create(TreeView1, nil, SearchEdit, ClearFilterSpeedButton,
-    DeclEdit, DeclPanel, SynEdit1,
+    DeclEdit, DeclPanel, FSynEdit1,
     function(const AGame: string): Boolean
     begin
       Result := FCatalog.Load(FServices.GameLibrary, AGame);
@@ -125,25 +125,25 @@ end;
 
 procedure TFrame_Classes.OnExampleChange(Sender: TObject);
 begin
-  if SynEdit1.Modified then
-    SynEdit1.SaveExample;
+  if FSynEdit1.Modified then
+    FSynEdit1.SaveExample;
 end;
 
 procedure TFrame_Classes.FocusAndSelectFirstItem;
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.FocusFirst;
 end;
 
-procedure TFrame_Classes.UpdateGameControls(const game: string);
+procedure TFrame_Classes.UpdateGameControls(const AGame: string);
 begin
-  if FPanel <> nil then
-    FPanel.UpdateGame(game);
+  if Assigned(FPanel) then
+    FPanel.UpdateGame(AGame);
 end;
 
 procedure TFrame_Classes.SearchEditChange(Sender: TObject);
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.FilterChanged;
 end;
 
@@ -157,14 +157,14 @@ begin
   DeclEdit.Width := DeclPanel.Width - 16;
 end;
 
-procedure TFrame_Classes.TreeView1Editing(Sender: TObject; Node: TTreeNode; var AllowEdit: Boolean);
+procedure TFrame_Classes.TreeView1Editing(Sender: TObject; ANode: TTreeNode; var AAllowEdit: Boolean);
 begin
-  AllowEdit := False;
+  AAllowEdit := False;
 end;
 
-procedure TFrame_Classes.TreeView1Change(Sender: TObject; Node: TTreeNode);
+procedure TFrame_Classes.TreeView1Change(Sender: TObject; ANode: TTreeNode);
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.SelectionChanged;
 end;
 

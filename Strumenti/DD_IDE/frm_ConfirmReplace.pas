@@ -24,8 +24,8 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
   public
-    procedure PrepareShow(AEditorRect: TRect; X, Y1, Y2: integer;
-      AReplaceText: string);
+    procedure PrepareShow(const AEditorRect: TRect; AX, AY1, AY2: integer;
+      const AReplaceText: string);
   end;
 
 var
@@ -65,27 +65,27 @@ end;
 // TConfirmReplaceDialog.PrepareShow
 //
 //==============================================================================
-procedure TConfirmReplaceDialog.PrepareShow(AEditorRect: TRect;
-  X, Y1, Y2: integer; AReplaceText: string);
+procedure TConfirmReplaceDialog.PrepareShow(const AEditorRect: TRect;
+  AX, AY1, AY2: integer; const AReplaceText: string);
 var
-  nW, nH: integer;
+  LNW, LNH: integer;
 begin
   lblConfirmation.Caption := Format(SAskReplaceText, [AReplaceText]);
-  nW := AEditorRect.Right - AEditorRect.Left;
-  nH := AEditorRect.Bottom - AEditorRect.Top;
+  LNW := AEditorRect.Right - AEditorRect.Left;
+  LNH := AEditorRect.Bottom - AEditorRect.Top;
 
-  if nW <= Width then
-    X := AEditorRect.Left - (Width - nW) div 2
+  if LNW <= Width then
+    AX := AEditorRect.Left - (Width - LNW) div 2
   else
   begin
-    if X + Width > AEditorRect.Right then
-      X := AEditorRect.Right - Width;
+    if AX + Width > AEditorRect.Right then
+      AX := AEditorRect.Right - Width;
   end;
-  if Y2 > AEditorRect.Top + MulDiv(nH, 2, 3) then
-    Y2 := Y1 - Height - 4
+  if AY2 > AEditorRect.Top + MulDiv(LNH, 2, 3) then
+    AY2 := AY1 - Height - 4
   else
-    Inc(Y2, 4);
-  SetBounds(X, Y2, Width, Height);
+    Inc(AY2, 4);
+  SetBounds(AX, AY2, Width, Height);
 end;
 
 end.

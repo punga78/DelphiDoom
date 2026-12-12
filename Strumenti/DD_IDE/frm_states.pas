@@ -34,9 +34,9 @@ type
     procedure SearchEditChange(Sender: TObject);
     procedure ClearFilterSpeedButtonClick(Sender: TObject);
     procedure HintPanelResize(Sender: TObject);
-    procedure TreeView1Editing(Sender: TObject; Node: TTreeNode;
-      var AllowEdit: Boolean);
-    procedure TreeView1Change(Sender: TObject; Node: TTreeNode);
+    procedure TreeView1Editing(Sender: TObject; ANode: TTreeNode;
+      var AAllowEdit: Boolean);
+    procedure TreeView1Change(Sender: TObject; ANode: TTreeNode);
   private
     { Private declarations }
     FServices: TIdeServices;
@@ -47,7 +47,7 @@ type
     destructor Destroy; override;
     /// <summary>Gives the panel the services it needs; the panel is empty until the game is set</summary>
     procedure Configure(const AServices: TIdeServices);
-    procedure UpdateGameControls(const game: string);
+    procedure UpdateGameControls(const AGame: string);
     procedure FocusAndSelectFirstItem;
   end;
 
@@ -87,19 +87,19 @@ end;
 
 procedure TFrame_States.FocusAndSelectFirstItem;
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.FocusFirst;
 end;
 
-procedure TFrame_States.UpdateGameControls(const game: string);
+procedure TFrame_States.UpdateGameControls(const AGame: string);
 begin
-  if FPanel <> nil then
-    FPanel.UpdateGame(game);
+  if Assigned(FPanel) then
+    FPanel.UpdateGame(AGame);
 end;
 
 procedure TFrame_States.SearchEditChange(Sender: TObject);
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.FilterChanged;
 end;
 
@@ -113,14 +113,14 @@ begin
   HintEdit.Width := HintPanel.Width - 16;
 end;
 
-procedure TFrame_States.TreeView1Editing(Sender: TObject; Node: TTreeNode; var AllowEdit: Boolean);
+procedure TFrame_States.TreeView1Editing(Sender: TObject; ANode: TTreeNode; var AAllowEdit: Boolean);
 begin
-  AllowEdit := False;
+  AAllowEdit := False;
 end;
 
-procedure TFrame_States.TreeView1Change(Sender: TObject; Node: TTreeNode);
+procedure TFrame_States.TreeView1Change(Sender: TObject; ANode: TTreeNode);
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
     FPanel.SelectionChanged;
 end;
 

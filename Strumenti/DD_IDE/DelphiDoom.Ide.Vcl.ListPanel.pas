@@ -141,7 +141,7 @@ procedure TIdeListPanel.SelectionChanged;
 var
   LTag: Integer;
 begin
-  if FListView.Selected <> nil then
+  if Assigned(FListView.Selected) then
   begin
     LTag := Integer(FListView.Selected.Data);
     FDeclaration.Text := FTable.Declaration(LTag);

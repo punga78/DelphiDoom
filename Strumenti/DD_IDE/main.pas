@@ -148,7 +148,7 @@ type
     procedure ActionSaveAsExecute(Sender: TObject);
     procedure ActionSaveExecute(Sender: TObject);
     procedure ActionUndoExecute(Sender: TObject);
-    procedure FormCloseQuery(Sender: TObject; var CanClose: boolean);
+    procedure FormCloseQuery(Sender: TObject; var ACanClose: boolean);
     procedure FormCreate(Sender: TObject);
     procedure ActionGoToLineNumberExecute(Sender: TObject);
     procedure ApplicationEvents1Hint(Sender: TObject);
@@ -157,16 +157,16 @@ type
     procedure Frame_ProjectManager1AddScriptButton1Click(Sender: TObject);
     procedure Frame_ProjectManager1AddCompiledScriptButton1Click(
       Sender: TObject);
-    procedure ApplicationEvents1Idle(Sender: TObject; var Done: Boolean);
+    procedure ApplicationEvents1Idle(Sender: TObject; var ADone: Boolean);
     procedure ActionFindExecute(Sender: TObject);
     procedure ActionReplaceExecute(Sender: TObject);
     procedure ActionSearchAgainExecute(Sender: TObject);
     procedure Frame_ProjectManager1TreeView1Editing(Sender: TObject;
-      Node: TTreeNode; var AllowEdit: Boolean);
+      ANode: TTreeNode; var AAllowEdit: Boolean);
     procedure Frame_ProjectManager1TreeView1Edited(Sender: TObject;
-      Node: TTreeNode; var S: String);
-    procedure MessagesListBoxDrawItem(Control: TWinControl; Index: Integer;
-      Rect: TRect; State: TOwnerDrawState);
+      ANode: TTreeNode; var AText: String);
+    procedure MessagesListBoxDrawItem(AControl: TWinControl; AIndex: Integer;
+      ARect: TRect; AState: TOwnerDrawState);
     procedure MenuItem3Click(Sender: TObject);
     procedure ActionProjectDeleteItemExecute(Sender: TObject);
     procedure MenuItem10Click(Sender: TObject);
@@ -177,11 +177,11 @@ type
     procedure LibraryButton1Click(Sender: TObject);
     procedure LibraryPanelResize(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
-    procedure PageControl1MouseDown(Sender: TObject; Button: TMouseButton;
-      Shift: TShiftState; X, Y: Integer);
-    procedure PageControl1DragDrop(Sender, Source: TObject; X, Y: Integer);
-    procedure PageControl1DragOver(Sender, Source: TObject; X, Y: Integer;
-      State: TDragState; var Accept: Boolean);
+    procedure PageControl1MouseDown(Sender: TObject; AButton: TMouseButton;
+      AShift: TShiftState; AX, AY: Integer);
+    procedure PageControl1DragDrop(Sender, ASource: TObject; AX, AY: Integer);
+    procedure PageControl1DragOver(Sender, ASource: TObject; AX, AY: Integer;
+      AState: TDragState; var AAccept: Boolean);
     procedure Frame_ProjectManager1GameTypeComboBoxChange(Sender: TObject);
   private
     FServices: TIdeServices;
@@ -293,7 +293,7 @@ end;
 //==============================================================================
 procedure TForm1.FormDestroy(Sender: TObject);
 begin
-  if FServices <> nil then
+  if Assigned(FServices) then
     FServices.Log.OnChanged := nil;
   FreeAndNil(FPresenter);
   FreeAndNil(FServices);
@@ -304,9 +304,9 @@ end;
 // TForm1.FormCloseQuery
 //
 //==============================================================================
-procedure TForm1.FormCloseQuery(Sender: TObject; var CanClose: boolean);
+procedure TForm1.FormCloseQuery(Sender: TObject; var ACanClose: boolean);
 begin
-  CanClose := FPresenter.CheckCanClose;
+  ACanClose := FPresenter.CheckCanClose;
 end;
 
 //==============================================================================
@@ -361,20 +361,20 @@ end;
 //==============================================================================
 function TForm1.ActiveEditorFrame: TFrame;
 var
-  i: integer;
-  iTab: TTabSheet;
+  LI: integer;
+  LITab: TTabSheet;
 begin
-  iTab := PageControl1.ActivePage;
-  if iTab = nil then
+  LITab := PageControl1.ActivePage;
+  if not Assigned(LITab) then
   begin
     Result := nil;
     Exit;
   end;
 
-  for i := 0 to iTab.ComponentCount - 1 do
-    if iTab.Components[i].InheritsFrom(TFrame) then
+  for LI := 0 to LITab.ComponentCount - 1 do
+    if LITab.Components[LI].InheritsFrom(TFrame) then
     begin
-      Result := iTab.Components[i] as TFrame;
+      Result := LITab.Components[LI] as TFrame;
       Exit;
     end;
 
@@ -383,38 +383,38 @@ end;
 
 procedure TForm1.ActionGoToLineNumberExecute(Sender: TObject);
 var
-  frm: TFrame;
+  LFrm: TFrame;
 begin
-  frm := ActiveEditorFrame;
-  if frm is TFrame_ScriptEditor then
-    (frm as TFrame_ScriptEditor).GoToLineNumber;
+  LFrm := ActiveEditorFrame;
+  if LFrm is TFrame_ScriptEditor then
+    (LFrm as TFrame_ScriptEditor).GoToLineNumber;
 end;
 
 procedure TForm1.ActionFindExecute(Sender: TObject);
 var
-  frm: TFrame;
+  LFrm: TFrame;
 begin
-  frm := ActiveEditorFrame;
-  if frm is TFrame_ScriptEditor then
-    (frm as TFrame_ScriptEditor).ShowSearchDialog;
+  LFrm := ActiveEditorFrame;
+  if LFrm is TFrame_ScriptEditor then
+    (LFrm as TFrame_ScriptEditor).ShowSearchDialog;
 end;
 
 procedure TForm1.ActionReplaceExecute(Sender: TObject);
 var
-  frm: TFrame;
+  LFrm: TFrame;
 begin
-  frm := ActiveEditorFrame;
-  if frm is TFrame_ScriptEditor then
-    (frm as TFrame_ScriptEditor).ShowReplaceDialog;
+  LFrm := ActiveEditorFrame;
+  if LFrm is TFrame_ScriptEditor then
+    (LFrm as TFrame_ScriptEditor).ShowReplaceDialog;
 end;
 
 procedure TForm1.ActionSearchAgainExecute(Sender: TObject);
 var
-  frm: TFrame;
+  LFrm: TFrame;
 begin
-  frm := ActiveEditorFrame;
-  if frm is TFrame_ScriptEditor then
-    (frm as TFrame_ScriptEditor).SearchAgain;
+  LFrm := ActiveEditorFrame;
+  if LFrm is TFrame_ScriptEditor then
+    (LFrm as TFrame_ScriptEditor).SearchAgain;
 end;
 
 procedure TForm1.ApplicationEvents1Hint(Sender: TObject);
@@ -444,26 +444,26 @@ end;
 
 procedure TForm1.Frame_ProjectManager1TreeView1DblClick(Sender: TObject);
 begin
-  if Frame_ProjectManager1.TreeView1.Selected <> nil then
+  if Assigned(Frame_ProjectManager1.TreeView1.Selected) then
     FPresenter.EditItem(Frame_ProjectManager1.TreeView1.Selected.Text);
 end;
 
 procedure TForm1.ActionProjectDeleteItemExecute(Sender: TObject);
 begin
-  if Frame_ProjectManager1.TreeView1.Selected <> nil then
+  if Assigned(Frame_ProjectManager1.TreeView1.Selected) then
     FPresenter.DeleteItem(Frame_ProjectManager1.TreeView1.Selected.Text);
 end;
 
 procedure TForm1.Frame_ProjectManager1TreeView1Editing(Sender: TObject;
-  Node: TTreeNode; var AllowEdit: Boolean);
+  ANode: TTreeNode; var AAllowEdit: Boolean);
 begin
-  AllowEdit := FPresenter.CanRename(Node.Text, Node.Parent = nil);
+  AAllowEdit := FPresenter.CanRename(ANode.Text, not Assigned(ANode.Parent));
 end;
 
 procedure TForm1.Frame_ProjectManager1TreeView1Edited(Sender: TObject;
-  Node: TTreeNode; var S: String);
+  ANode: TTreeNode; var AText: String);
 begin
-  S := FPresenter.Rename(Node.Text, S, Node.Parent = nil);
+  AText := FPresenter.Rename(ANode.Text, AText, not Assigned(ANode.Parent));
 end;
 
 procedure TForm1.Frame_ProjectManager1GameTypeComboBoxChange(Sender: TObject);
@@ -478,13 +478,13 @@ end;
 //==============================================================================
 procedure TForm1.MenuItem3Click(Sender: TObject);
 var
-  b: Boolean;
+  LB: Boolean;
 begin
-  b := ActiveEditorFrame <> nil;
-  ActionFind.Enabled := b;
-  ActionGoToLineNumber.Enabled := b;
-  ActionReplace.Enabled := b;
-  ActionSearchAgain.Enabled := b;
+  LB := ActiveEditorFrame <> nil;
+  ActionFind.Enabled := LB;
+  ActionGoToLineNumber.Enabled := LB;
+  ActionReplace.Enabled := LB;
+  ActionSearchAgain.Enabled := LB;
 end;
 
 procedure TForm1.MenuItem10Click(Sender: TObject);
@@ -502,33 +502,33 @@ end;
 // the tabs of the editors
 //
 //==============================================================================
-procedure TForm1.ApplicationEvents1Idle(Sender: TObject; var Done: Boolean);
+procedure TForm1.ApplicationEvents1Idle(Sender: TObject; var ADone: Boolean);
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := PageControl1.PageCount - 1 downto 0 do
-    if not PageControl1.Pages[i].Enabled then
-      PageControl1.Pages[i].Free;
-  Done := True;
+  for LI := PageControl1.PageCount - 1 downto 0 do
+    if not PageControl1.Pages[LI].Enabled then
+      PageControl1.Pages[LI].Free;
+  ADone := True;
 end;
 
 function TForm1.FindItemEditor(const AItem: TIdeProjectItem): TFrame_ScriptEditor;
 var
-  TabSheet: TTabSheet;
-  i, j: integer;
-  frm: TFrame;
+  LTabSheet: TTabSheet;
+  LI, LJ: integer;
+  LFrm: TFrame;
 begin
-  for i := PageControl1.PageCount - 1 downto 0 do
+  for LI := PageControl1.PageCount - 1 downto 0 do
   begin
-    TabSheet := PageControl1.Pages[i];
-    for j := 0 to TabSheet.ComponentCount - 1 do
-      if TabSheet.Components[j] is TFrame then
+    LTabSheet := PageControl1.Pages[LI];
+    for LJ := 0 to LTabSheet.ComponentCount - 1 do
+      if LTabSheet.Components[LJ] is TFrame then
       begin
-        frm := TabSheet.Components[j] as TFrame;
-        if (frm.Parent = TabSheet) and (frm is TFrame_ScriptEditor) then
-          if (frm as TFrame_ScriptEditor).Item = AItem then
+        LFrm := LTabSheet.Components[LJ] as TFrame;
+        if (LFrm.Parent = LTabSheet) and (LFrm is TFrame_ScriptEditor) then
+          if (LFrm as TFrame_ScriptEditor).Item = AItem then
           begin
-            Result := frm as TFrame_ScriptEditor;
+            Result := LFrm as TFrame_ScriptEditor;
             Exit;
           end;
       end;
@@ -538,10 +538,10 @@ end;
 
 procedure TForm1.CloseAllEditors;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := PageControl1.PageCount - 1 downto 0 do
-    PageControl1.Pages[i].Free;
+  for LI := PageControl1.PageCount - 1 downto 0 do
+    PageControl1.Pages[LI].Free;
 end;
 
 procedure TForm1.ShowProject(const AProject: TIdeProject);
@@ -551,7 +551,7 @@ end;
 
 procedure TForm1.SetCaptions(const AWindowCaption, ATabCaption: string);
 begin
-  if PageControl2.ActivePage = nil then
+  if not Assigned(PageControl2.ActivePage) then
     Exit;
   PageControl2.ActivePage.Caption := ATabCaption;
   Caption := AWindowCaption;
@@ -559,57 +559,57 @@ end;
 
 procedure TForm1.OpenEditor(const AItem: TIdeProjectItem);
 var
-  frm: TFrame_ScriptEditor;
-  TabSheet: TTabSheet;
+  LFrm: TFrame_ScriptEditor;
+  LTabSheet: TTabSheet;
 begin
-  frm := FindItemEditor(AItem);
-  if frm <> nil then
+  LFrm := FindItemEditor(AItem);
+  if Assigned(LFrm) then
   begin
-    if frm.Parent is TTabSheet then
+    if LFrm.Parent is TTabSheet then
     begin
-      PageControl1.ActivePage := (frm.Parent as TTabSheet);
+      PageControl1.ActivePage := (LFrm.Parent as TTabSheet);
       Exit;
     end;
   end;
 
-  TabSheet := TTabSheet.Create(self);
-  TabSheet.PageControl := PageControl1;
-  TabSheet.Align := alClient;
-  TabSheet.Caption := AItem.RelativePath;
-  PageControl1.ActivePage := TabSheet;
+  LTabSheet := TTabSheet.Create(self);
+  LTabSheet.PageControl := PageControl1;
+  LTabSheet.Align := alClient;
+  LTabSheet.Caption := AItem.RelativePath;
+  PageControl1.ActivePage := LTabSheet;
 
-  frm := TFrame_ScriptEditor.Create(TabSheet);
-  frm.Parent := TabSheet;
-  frm.Align := alClient;
-  frm.Configure(FServices, AItem);
+  LFrm := TFrame_ScriptEditor.Create(LTabSheet);
+  LFrm.Parent := LTabSheet;
+  LFrm.Align := alClient;
+  LFrm.Configure(FServices, AItem);
 end;
 
 procedure TForm1.CloseEditor(const AItem: TIdeProjectItem);
 var
-  frm: TFrame_ScriptEditor;
+  LFrm: TFrame_ScriptEditor;
 begin
-  frm := FindItemEditor(AItem);
-  if frm <> nil then
-    if frm.Parent is TTabSheet then
-      (frm.Parent as TTabSheet).Free;
+  LFrm := FindItemEditor(AItem);
+  if Assigned(LFrm) then
+    if LFrm.Parent is TTabSheet then
+      (LFrm.Parent as TTabSheet).Free;
 end;
 
 function TForm1.HasEditor(const AItem: TIdeProjectItem): Boolean;
 var
-  frm: TFrame_ScriptEditor;
+  LFrm: TFrame_ScriptEditor;
 begin
-  frm := FindItemEditor(AItem);
-  Result := (frm <> nil) and (frm.Parent is TTabSheet);
+  LFrm := FindItemEditor(AItem);
+  Result := Assigned(LFrm) and (LFrm.Parent is TTabSheet);
 end;
 
 procedure TForm1.ActivateEditor(const AItem: TIdeProjectItem; const ACaption: string);
 var
-  frm: TFrame_ScriptEditor;
+  LFrm: TFrame_ScriptEditor;
 begin
-  frm := FindItemEditor(AItem);
-  if (frm <> nil) and (frm.Parent is TTabSheet) then
+  LFrm := FindItemEditor(AItem);
+  if Assigned(LFrm) and (LFrm.Parent is TTabSheet) then
   begin
-    PageControl1.ActivePage := (frm.Parent as TTabSheet);
+    PageControl1.ActivePage := (LFrm.Parent as TTabSheet);
     PageControl1.ActivePage.Caption := ACaption;
   end;
 end;
@@ -634,36 +634,36 @@ end;
 //==============================================================================
 procedure TForm1.SyncMessages;
 var
-  i: integer;
+  LI: integer;
 begin
   MessagesListBox.Items.BeginUpdate;
   try
     MessagesListBox.Items.Clear;
-    for i := 0 to FServices.Log.Count - 1 do
-      MessagesListBox.Items.AddObject(FServices.Log[i].Text,
-        Pointer(MESSAGE_COLORS[FServices.Log[i].Kind]));
+    for LI := 0 to FServices.Log.Count - 1 do
+      MessagesListBox.Items.AddObject(FServices.Log[LI].Text,
+        Pointer(MESSAGE_COLORS[FServices.Log[LI].Kind]));
     MessagesListBox.ItemIndex := MessagesListBox.Items.Count - 1;
   finally
     MessagesListBox.Items.EndUpdate;
   end;
 end;
 
-procedure TForm1.MessagesListBoxDrawItem(Control: TWinControl;
-  Index: Integer; Rect: TRect; State: TOwnerDrawState);
+procedure TForm1.MessagesListBoxDrawItem(AControl: TWinControl;
+  AIndex: Integer; ARect: TRect; AState: TOwnerDrawState);
 var
-  log_color: TColor;
+  LLogColor: TColor;
 begin
-  with Control as TListBox do
+  with AControl as TListBox do
   begin
-    log_color := TColor(Items.Objects[Index]);
-    if log_color = MESSAGE_COLORS[mkError] then
+    LLogColor := TColor(Items.Objects[AIndex]);
+    if LLogColor = MESSAGE_COLORS[mkError] then
       Canvas.Font.Style := [fsBold]
     else
       Canvas.Font.Style := [];
 
-    Canvas.FillRect(Rect);
-    Canvas.Font.Color := log_color;
-    Canvas.TextOut(Rect.Left + 2, Rect.Top, Items[Index]);
+    Canvas.FillRect(ARect);
+    Canvas.Font.Color := LLogColor;
+    Canvas.TextOut(ARect.Left + 2, ARect.Top, Items[AIndex]);
   end;
 end;
 
@@ -689,21 +689,21 @@ end;
 //==============================================================================
 procedure TForm1.LibraryButton1Click(Sender: TObject);
 var
-  lWidth: integer;
+  LWidth: integer;
 begin
   if LibraryButton1.Down then
   begin
     if LibraryPanel.Width < 128 then
     begin
       if (Screen.WorkAreaWidth > 2000) and (ClientWidth > 1500) then
-        lWidth := 768
+        LWidth := 768
       else if (Screen.WorkAreaWidth > 1500) and (ClientWidth > 1200) then
-        lWidth := 512
+        LWidth := 512
       else if ClientWidth > 799 then
-        lWidth := 296
+        LWidth := 296
       else
-        lWidth := ClientWidth div 4;
-      LibraryPanel.Width := lWidth;
+        LWidth := ClientWidth div 4;
+      LibraryPanel.Width := LWidth;
     end;
   end
   else
@@ -716,37 +716,37 @@ begin
 end;
 
 procedure TForm1.PageControl1MouseDown(Sender: TObject;
-  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+  AButton: TMouseButton; AShift: TShiftState; AX, AY: Integer);
 begin
    PageControl1.BeginDrag(False);
 end;
 
-procedure TForm1.PageControl1DragDrop(Sender, Source: TObject; X,
-  Y: Integer);
+procedure TForm1.PageControl1DragDrop(Sender, ASource: TObject; AX,
+  AY: Integer);
 const
   TCM_GETITEMRECT = $130A;
 var
-  i: Integer;
-  r: TRect;
+  LI: Integer;
+  LR: TRect;
 begin
   if Sender <> PageControl1 then
     Exit;
-  for i := 0 to PageControl1.PageCount - 1 do
+  for LI := 0 to PageControl1.PageCount - 1 do
   begin
-    PageControl1.Perform(TCM_GETITEMRECT, i, lParam(@r));
-    if PtInRect(r, Point(X, Y)) then
+    PageControl1.Perform(TCM_GETITEMRECT, LI, lParam(@LR));
+    if PtInRect(LR, Point(AX, AY)) then
     begin
-      if i <> PageControl1.ActivePage.PageIndex then
-        PageControl1.ActivePage.PageIndex := i;
+      if LI <> PageControl1.ActivePage.PageIndex then
+        PageControl1.ActivePage.PageIndex := LI;
       Exit;
     end;
   end;
 end;
 
-procedure TForm1.PageControl1DragOver(Sender, Source: TObject; X,
-  Y: Integer; State: TDragState; var Accept: Boolean);
+procedure TForm1.PageControl1DragOver(Sender, ASource: TObject; AX,
+  AY: Integer; AState: TDragState; var AAccept: Boolean);
 begin
-  Accept := Sender = PageControl1;
+  AAccept := Sender = PageControl1;
 end;
 
 end.
