@@ -95,8 +95,9 @@ immagini sciolte in `textures/` che `R_InitPK3Textures` converte in patch (`R_Te
 (`R_TextureAsFlat`), scrive in due WAD di cache (`pk3tex_*.wad`, `pk3flat_*.wad`) e descrive con un lump **binario**
 `TEXTURE0`/`PNAMES0` (stesso formato di TEXTUREx, una voce da 32 byte per texture, un solo patch, senza directory di
 offset). Di tutto questo la libreria legge solo `TEXTURE0` (`TTextureDefsPk3Reader`). **Non portati** (dipendono da
-`PTexture`, palette, thread `MT_Iterate`, `TWadWriter`, hash e file di cache): `R_AddTextureFileName`,
-`R_TextureAsPatch`, `R_TextureAsFlat`, `Hash`, e la scrittura di `TEXTURE0`/`PNAMES0`. Un lump `TEXTURES` testuale non
+`PTexture`, palette, `TWadWriter`, hash e file di cache): `R_AddTextureFileName`,
+`Hash`, e la scrittura di `TEXTURE0`/`PNAMES0` (`R_TextureAsPatch` e `R_TextureAsFlat` chiedono invece i byte a
+`IImagingColorPatchBuilder` e `IImagingColorFlatBuilder` di `Framework\Imaging`, issue #266). Un lump `TEXTURES` testuale non
 esiste nel motore: se servirà, è una nuova classe con la stessa interfaccia `ITextureDefsPk3Reader`.
 
 ## 6. Differenze volute dal vecchio codice

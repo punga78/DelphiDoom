@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.Types;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses
@@ -167,6 +169,7 @@ resourcestring
   SImagingBadFactor = 'The factor of the expansion is not valid';
   SImagingPatchPictureSize = 'The picture of the patch has a negative size, is higher than 255 or is wider than 32767';
   SImagingPatchPictureTooSmall = 'The picture of the patch has fewer pixels than its size says';
+  SImagingFlatPictureTooSmall = 'The picture of the flat has a negative size or fewer pixels than its size says';
   SImagingTallPatchSize = 'The picture of the patch has a negative size or is larger than 32767';
   SImagingPatchPostLength = 'A post of a patch has from 1 to 255 pixels';
   SImagingBadWipeSettings = 'The settings of the wipe are not valid';

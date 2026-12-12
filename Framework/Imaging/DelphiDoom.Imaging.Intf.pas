@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Imaging.Intf;
 
+{$I DelphiDoom.Imaging.inc}
+
 interface
 
 uses
@@ -52,12 +54,14 @@ type
   /// <summary>Decodes the lump of a patch</summary>
   IImagingPatchReader = interface
     ['{C7058F3D-4AE1-4B96-A2D4-E83B6F10927C}']
+    /// <summary>The picture and the opacity mask of the patch</summary>
     function Read(const ALump: TBytes): TImagingPatchImage;
   end;
 
   /// <summary>Converts the lump of a flat to 32 bit pixels</summary>
   IImagingFlatReader = interface
     ['{5F82D1A4-93C6-4E07-B5A9-7D40C2E8136B}']
+    /// <summary>The pixels of the flat</summary>
     /// <param name="ALump">The bytes of the lump</param>
     /// <param name="APalette">The 256 colors of the palette</param>
     /// <param name="AInfoSizeIndex">The size that FLATINFO gave to the flat (0: it comes from the length of the lump)</param>
@@ -110,6 +114,7 @@ type
   /// <summary>A source of random bytes (the engine gives the one that its demos need)</summary>
   IImagingRandom = interface
     ['{63B90E2A-F514-48D7-A3C6-1D82E57F0B94}']
+    /// <summary>The next random byte</summary>
     function NextByte: Byte;
   end;
 
@@ -229,6 +234,21 @@ type
     /// </summary>
     function Build(const AColors: TImagingPixels; AWidth, AHeight, ALeftOffset, ATopOffset: Integer;
       const APalette: TImagingPixels; AMaxPostLength: Integer): TBytes;
+  end;
+
+  /// <summary>A flat of Doom from a picture of 32 bit colors (issue #266: R_TextureAsFlat)</summary>
+  IImagingColorFlatBuilder = interface
+    ['{E58B4C16-7D29-4A93-B0F4-2C6A9D1E5B87}']
+    /// <summary>
+    ///   AColors has AHeight rows of AWidth colors (the top byte is not looked at). False, and AFlat empty, when
+    ///   a side is 0 or neither side is a multiple of the other. Otherwise AFlat is a square of palette indices,
+    ///   rows from the top, whose side is the longer side of the picture taken up to a power of two from 64 to
+    ///   4096 (nearest pixel; above 4096 it shrinks): the shorter side is repeated, black is looked for as
+    ///   $010101 and every color becomes the nearest of APalette (256 colors). A picture with fewer colors than
+    ///   its size says, a negative size or a palette with fewer than 256 raises EImagingException
+    /// </summary>
+    function Build(const AColors: TImagingPixels; AWidth, AHeight: Integer; const APalette: TImagingPixels;
+      out AFlat: TBytes): Boolean;
   end;
 
 implementation
