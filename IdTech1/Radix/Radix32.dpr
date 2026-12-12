@@ -1154,6 +1154,7 @@ uses
   DelphiDoom.Renderer.Types in '..\Renderer\DelphiDoom.Renderer.Types.pas',
   DelphiDoom.Renderer.Intf in '..\Renderer\DelphiDoom.Renderer.Intf.pas',
   DelphiDoom.Renderer.TextureLookup in '..\Renderer\DelphiDoom.Renderer.TextureLookup.pas',
+  DelphiDoom.Renderer.TextureNameSearch in '..\Renderer\DelphiDoom.Renderer.TextureNameSearch.pas',
   DelphiDoom.Renderer.SpriteDefs in '..\Renderer\DelphiDoom.Renderer.SpriteDefs.pas',
   DelphiDoom.Renderer.FunctionRows in '..\Renderer\DelphiDoom.Renderer.FunctionRows.pas',
   DelphiDoom.Renderer.SubsectorGrid in '..\Renderer\DelphiDoom.Renderer.SubsectorGrid.pas',

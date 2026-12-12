@@ -30,9 +30,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_data;
+
+{$I Doom32.inc}
 
 interface
 
@@ -64,7 +64,7 @@ uses
 // Retrieve ds_sources
 //
 //==============================================================================
-procedure R_GetDSs(const flat: integer);
+procedure R_GetDSs(const AFlat: integer);
 {$ENDIF}
 
 //==============================================================================
@@ -72,7 +72,7 @@ procedure R_GetDSs(const flat: integer);
 // R_GetLumpForFlat
 //
 //==============================================================================
-function R_GetLumpForFlat(const flat: integer): integer;
+function R_GetLumpForFlat(const AFlat: integer): integer;
 
 {$IFNDEF OPENGL}
 
@@ -82,7 +82,7 @@ function R_GetLumpForFlat(const flat: integer): integer;
 // Retrieve dc_sources
 //
 //==============================================================================
-procedure R_GetDCs(const tex: integer; const col: integer);
+procedure R_GetDCs(const ATexture: integer; const AColumn: integer);
 {$ENDIF}
 
 //==============================================================================
@@ -191,14 +191,14 @@ procedure R_PrecacheLevel;
 // lookup by name. For animation?
 //
 //==============================================================================
-function R_FlatNumForName(const name: string): integer;
+function R_FlatNumForName(const AName: string): integer;
 
 //==============================================================================
 //
 // R_SafeFlatNumForName
 //
 //==============================================================================
-function R_SafeFlatNumForName(const name: string): integer;
+function R_SafeFlatNumForName(const AName: string): integer;
 
 //==============================================================================
 //
@@ -206,7 +206,7 @@ function R_SafeFlatNumForName(const name: string): integer;
 // R_NewFlatNumForLump
 //
 //==============================================================================
-function R_NewFlatNumForLump(const lump: integer): integer;
+function R_NewFlatNumForLump(const ALump: integer): integer;
 
 //==============================================================================
 //
@@ -222,28 +222,28 @@ function R_NewFlatNumForLump(const lump: integer): integer;
 // returns the texture number for the texture name.
 //
 //==============================================================================
-function R_CheckTextureNumForName(const name: string): integer;
+function R_CheckTextureNumForName(const AName: string): integer;
 
 //==============================================================================
 //
 // R_SafeTextureNumForName
 //
 //==============================================================================
-function R_SafeTextureNumForName(const name: string): integer;
+function R_SafeTextureNumForName(const AName: string): integer;
 
 //==============================================================================
 //
 // R_NameForSideTexture
 //
 //==============================================================================
-function R_NameForSideTexture(const sn: SmallInt): char8_t;
+function R_NameForSideTexture(const ASide: SmallInt): char8_t;
 
 //==============================================================================
 //
 // R_TextureNumForName
 //
 //==============================================================================
-function R_TextureNumForName(const name: string): integer;
+function R_TextureNumForName(const AName: string): integer;
 
 var
 // for global animation
@@ -311,7 +311,7 @@ var
 // R_ChangeColormap
 //
 //==============================================================================
-procedure R_ChangeColormap(const lumpname: string);
+procedure R_ChangeColormap(const ALumpName: string);
 {$ELSEIF DEFINED(STRIFE)}
   aprox_black: byte = 239;
   aprox_red: byte = 234;
@@ -333,15 +333,16 @@ type
     // R_GetColumn
     //
     //==============================================================================
-    class function R_GetColumn(const tex: integer; col: integer): PByteArray; static;
+    /// <summary>The column AColumn (wrapped on the width) of the texture ATexture, ready to draw</summary>
+    class function R_GetColumn(const ATexture: integer; AColumn: integer): PByteArray; static;
 {$ENDIF}
   end;
-
 
 implementation
 
 uses
   DelphiDoom.Renderer.Profiles,
+  DelphiDoom.Renderer.TextureNameSearch,
   DelphiDoom.TextureDefs.Types,
   DelphiDoom.Imaging.Types,
   DelphiDoom.Palette.Types,
@@ -469,7 +470,7 @@ end;
 //==============================================================================
 function R_RendererProfile: TRendererProfile;
 begin
-  if precache_planner = nil then
+  if not Assigned(precache_planner) then
     I_Error('R_RendererProfile(): R_ConfigurePrecache() was not called');
   Result := renderer_profile;
 end;
@@ -531,92 +532,92 @@ end;
 //  ones are rebuilt from the transparency marks by the rebuilder
 //
 //==============================================================================
-procedure R_GenerateCompositeInto(const texnum: integer; block: PByteArray);
+procedure R_GenerateCompositeInto(const ATextureNumber: integer; ABlock: PByteArray);
 var
-  texture: Ptexture_t;
-  patch: Ptexpatch_t;
-  realpatch: Ppatch_t;
-  x1: integer;
-  x2: integer;
-  i: integer;
-  cofs: PIntegerArray;
-  collump: PSmallIntArray;
-  colofs: PIntegerArray;
-  twidth: integer;
-  theight: integer;
-  lumpsize: integer;
-  composite: TArray<Byte>;
-  patchbytes: TArray<Byte>;
-  marks: TArray<Byte>;
+  LTexture: Ptexture_t;
+  LPatch: Ptexpatch_t;
+  LRealpatch: Ppatch_t;
+  LX1: integer;
+  LX2: integer;
+  LIndex: integer;
+  LCofs: PIntegerArray;
+  LCollump: PSmallIntArray;
+  LColofs: PIntegerArray;
+  LTextureWidth: integer;
+  LTextureHeight: integer;
+  LLumpSize: integer;
+  LComposite: TArray<Byte>;
+  LPatchbytes: TArray<Byte>;
+  LMarks: TArray<Byte>;
 begin
-  if (composite_painter = nil) or (composite_rebuilder = nil) then
+  if (not Assigned(composite_painter)) or (not Assigned(composite_rebuilder)) then
     I_Error('R_GenerateComposite(): the composite builders are not configured (ComposeEngine was not called)');
 
-  texture := textures[texnum];
-  twidth := texture.width;
-  theight := texture.height;
+  LTexture := textures[ATextureNumber];
+  LTextureWidth := LTexture.width;
+  LTextureHeight := LTexture.height;
 
-  SetLength(composite, texturecompositesize[texnum]);
-  if texture.patchcount > 1 then
-    SetLength(marks, twidth * theight);
+  SetLength(LComposite, texturecompositesize[ATextureNumber]);
+  if LTexture.patchcount > 1 then
+    SetLength(LMarks, LTextureWidth * LTextureHeight);
 
-  collump := texturecolumnlump[texnum];
-  colofs := texturecolumnofs[texnum];
+  LCollump := texturecolumnlump[ATextureNumber];
+  LColofs := texturecolumnofs[ATextureNumber];
 
-  patch := @(texture.patches[0]);
+  LPatch := @(LTexture.patches[0]);
 
   try
     // Composite the columns together.
-    for i := 0 to texture.patchcount - 1 do
+    for LIndex := 0 to LTexture.patchcount - 1 do
     begin
 {$IFDEF DOOM}
       // the same patches that R_GenerateLookup counted: it ignores what is not a patch
-      if (patch.patch < 0) or (TWadRoutines.W_LumpFlags(patch.patch) and (TYPE_PATCH or TYPE_SPRITE) = 0) then
+      if (LPatch.patch < 0) or (TWadRoutines.W_LumpFlags(LPatch.patch) and (TYPE_PATCH or TYPE_SPRITE) = 0) then
       begin
-        inc(patch);
+        inc(LPatch);
         Continue;
       end;
 {$ENDIF}
-      realpatch := TWadRoutines.W_CacheLumpNum(patch.patch, PU_STATIC);
-      lumpsize := TWadRoutines.W_LumpLength(patch.patch);
-      SetLength(patchbytes, lumpsize);
-      if lumpsize > 0 then
-        memcpy(@patchbytes[0], realpatch, lumpsize);
-      Z_ChangeTag(realpatch, PU_CACHE);
+      LRealpatch := TWadRoutines.W_CacheLumpNum(LPatch.patch, PU_STATIC);
+      LLumpSize := TWadRoutines.W_LumpLength(LPatch.patch);
+      SetLength(LPatchbytes, LLumpSize);
+      if LLumpSize > 0 then
+        memcpy(@LPatchbytes[0], LRealpatch, LLumpSize);
+      Z_ChangeTag(LRealpatch, PU_CACHE);
 
-      x1 := patch.originx;
-      x2 := x1 + Ppatch_t(@patchbytes[0]).width;
+      LX1 := LPatch.originx;
+      LX2 := LX1 + Ppatch_t(@LPatchbytes[0]).width;
 
-      cofs := PIntegerArray(NativeInt(@Ppatch_t(@patchbytes[0]).columnofs) - x1 * SizeOf(integer));
+      LCofs := PIntegerArray(NativeInt(@Ppatch_t(@LPatchbytes[0]).columnofs) - LX1 * SizeOf(integer));
 
-      if x1 < 0 then
-        x1 := 0;
+      if LX1 < 0 then
+        LX1 := 0;
 
-      if x2 > twidth then
-        x2 := twidth;
+      if LX2 > LTextureWidth then
+        LX2 := LTextureWidth;
 
-      while x1 < x2 do
+      while LX1 < LX2 do
       begin
         // Column does not have multiple patches?
-        if collump[x1] < 0 then
-          composite_painter.Paint(patchbytes, cofs[x1], composite, colofs[x1], patch.originy,
-            theight, marks, x1 * theight);
-        inc(x1);
+        if LCollump[LX1] < 0 then
+          composite_painter.Paint(LPatchbytes, LCofs[LX1], LComposite, LColofs[LX1], LPatch.originy,
+            LTextureHeight, LMarks, LX1 * LTextureHeight);
+        inc(LX1);
       end;
-      inc(patch);
+      inc(LPatch);
     end;
 
-    if texture.patchcount > 1 then
-      for i := 0 to twidth - 1 do
-        if collump[i] < 0 then // process only multipatched columns
-          composite_rebuilder.Rebuild(composite, colofs[i] - 3, marks, i * theight, theight);
+    if LTexture.patchcount > 1 then
+      for LIndex := 0 to LTextureWidth - 1 do
+        if LCollump[LIndex] < 0 then // process only multipatched columns
+          composite_rebuilder.Rebuild(LComposite, LColofs[LIndex] - 3, LMarks, LIndex * LTextureHeight, LTextureHeight);
   except
     on E: EImagingException do
-      I_Error('R_GenerateComposite(): %s (texture %s, %dx%d, %d patches)', [E.Message, TWadRoutines.char8tostring(texture.name), twidth, theight, texture.patchcount]);
+      I_Error('R_GenerateComposite(): %s (texture %s, %dx%d, %d patches)', [E.Message, TWadRoutines.char8tostring(LTexture.name), LTextureWidth, LTextureHeight, LTexture.patchcount]);
   end;
 
-  if Length(composite) > 0 then
-    memcpy(block, @composite[0], Length(composite));
+  if Length(LComposite) > 0 then
+    memcpy(ABlock, @LComposite[0], Length(LComposite));
 end;
 
 //==============================================================================
@@ -627,17 +628,17 @@ end;
 //  and each column is cached.
 //
 //==============================================================================
-procedure R_GenerateComposite(const texnum: integer);
+procedure R_GenerateComposite(const ATextureNumber: integer);
 var
-  block: PByteArray;
+  LBlock: PByteArray;
 begin
-  block := Z_Malloc(texturecompositesize[texnum], PU_STATIC, @texturecomposite[texnum]);
+  LBlock := Z_Malloc(texturecompositesize[ATextureNumber], PU_STATIC, @texturecomposite[ATextureNumber]);
 
-  R_GenerateCompositeInto(texnum, block);
+  R_GenerateCompositeInto(ATextureNumber, LBlock);
 
   // Now that the texture has been built in column cache,
   //  it is purgable from zone memory.
-  Z_ChangeTag(block, PU_CACHE);
+  Z_ChangeTag(LBlock, PU_CACHE);
 end;
 
 //==============================================================================
@@ -645,62 +646,62 @@ end;
 // R_GenerateLookup
 //
 //==============================================================================
-procedure R_GenerateLookup(const texnum: integer);
+procedure R_GenerateLookup(const ATextureNumber: integer);
 var
-  texture: Ptexture_t;
-  patch: Ptexpatch_t;
-  collump: PSmallIntArray;
-  colofs: PIntegerArray;  //PWordArray; // 64k
-  info: TRendererTextureInfo;
-  lookuplump: TArray<Integer>;
-  lookupofs: TArray<Integer>;
-  i: integer;
+  LTexture: Ptexture_t;
+  LPatch: Ptexpatch_t;
+  LCollump: PSmallIntArray;
+  LColofs: PIntegerArray;  //PWordArray; // 64k
+  LInfo: TRendererTextureInfo;
+  LLookuplump: TArray<Integer>;
+  LLookupofs: TArray<Integer>;
+  LIndex: integer;
 begin
-  if texture_lookup = nil then
+  if not Assigned(texture_lookup) then
     I_Error('R_GenerateLookup(): the texture lookup is not configured (ComposeEngine was not called)');
 
-  texture := textures[texnum];
+  LTexture := textures[ATextureNumber];
 
   // Composited texture not created yet.
-  texturecomposite[texnum] := nil;
+  texturecomposite[ATextureNumber] := nil;
 
-  texturecompositesize[texnum] := 0;
-  collump := texturecolumnlump[texnum];
-  colofs := texturecolumnofs[texnum];
+  texturecompositesize[ATextureNumber] := 0;
+  LCollump := texturecolumnlump[ATextureNumber];
+  LColofs := texturecolumnofs[ATextureNumber];
 
   // The placement of the patches on the texture
-  info.Number := texnum;
-  info.Name := TWadRoutines.char8tostring(texture.name);
-  info.Width := texture.width;
-  info.Height := texture.height;
-  SetLength(info.Patches, texture.patchcount);
-  patch := @texture.patches[0];
-  for i := 0 to texture.patchcount - 1 do
+  LInfo.Number := ATextureNumber;
+  LInfo.Name := TWadRoutines.char8tostring(LTexture.name);
+  LInfo.Width := LTexture.width;
+  LInfo.Height := LTexture.height;
+  SetLength(LInfo.Patches, LTexture.patchcount);
+  LPatch := @LTexture.patches[0];
+  for LIndex := 0 to LTexture.patchcount - 1 do
   begin
-    info.Patches[i].Lump := patch.patch;
-    info.Patches[i].OriginX := patch.originx;
-    inc(patch);
+    LInfo.Patches[LIndex].Lump := LPatch.patch;
+    LInfo.Patches[LIndex].OriginX := LPatch.originx;
+    inc(LPatch);
   end;
 
   // The columns that the library does not write keep what they have now
-  SetLength(lookuplump, texture.width);
-  SetLength(lookupofs, texture.width);
-  for i := 0 to texture.width - 1 do
+  SetLength(LLookuplump, LTexture.width);
+  SetLength(LLookupofs, LTexture.width);
+  for LIndex := 0 to LTexture.width - 1 do
   begin
-    lookuplump[i] := collump[i];
-    lookupofs[i] := colofs[i];
+    LLookuplump[LIndex] := LCollump[LIndex];
+    LLookupofs[LIndex] := LColofs[LIndex];
   end;
 
   // Now count the number of columns
   //  that are covered by more than one patch.
   // Fill in the lump / offset, so columns
   //  with only a single patch are all done.
-  texturecompositesize[texnum] := texture_lookup.Build(info, lookuplump, lookupofs);
+  texturecompositesize[ATextureNumber] := texture_lookup.Build(LInfo, LLookuplump, LLookupofs);
 
-  for i := 0 to texture.width - 1 do
+  for LIndex := 0 to LTexture.width - 1 do
   begin
-    collump[i] := lookuplump[i];
-    colofs[i] := lookupofs[i];
+    LCollump[LIndex] := LLookuplump[LIndex];
+    LColofs[LIndex] := LLookupofs[LIndex];
   end;
 end;
 
@@ -709,7 +710,7 @@ end;
 //
 {$IFNDEF OPENGL}
 type
-  blancpost_t = packed record
+  TBlankPost = packed record
     topdelta: byte;
     length: byte;
     pad: byte;
@@ -717,7 +718,7 @@ type
   end;
 
 const
-  blancpost: blancpost_t = (
+  blancpost: TBlankPost = (
     topdelta: $ff;
     length: 0;
     pad: 0;
@@ -729,37 +730,37 @@ const
 // R_GetColumn
 //
 //==============================================================================
-class function TRendererData.R_GetColumn(const tex: integer; col: integer): PByteArray;
+class function TRendererData.R_GetColumn(const ATexture: integer; AColumn: integer): PByteArray;
 var
-  lump: integer;
-  ofs: integer;
+  LLump: integer;
+  LOffset: integer;
 begin
 // JVAL: 20200105 - Texture width is not requiered to be power of 2
-  col := col mod texturewidth[tex];
-  if col < 0 then
-    col := col + texturewidth[tex];
-  lump := texturecolumnlump[tex][col];
-  ofs := texturecolumnofs[tex][col];
+  AColumn := AColumn mod texturewidth[ATexture];
+  if AColumn < 0 then
+    AColumn := AColumn + texturewidth[ATexture];
+  LLump := texturecolumnlump[ATexture][AColumn];
+  LOffset := texturecolumnofs[ATexture][AColumn];
 
 // JVAL: 20200112 - For tall textures
-  dc_height := texturecolumnheight[tex];
+  dc_height := texturecolumnheight[ATexture];
 
-  if lump = -2 then
+  if LLump = -2 then
   begin
     result := @blancpost.data;
     exit;
   end;
 
-  if lump > 0 then
+  if LLump > 0 then
   begin
-    result := R_GetFixedColumn(PByteArray(NativeInt(TWadRoutines.W_CacheLumpNum(lump, PU_LEVEL)) + ofs), tex, col, false);
+    result := R_GetFixedColumn(PByteArray(NativeInt(TWadRoutines.W_CacheLumpNum(LLump, PU_LEVEL)) + LOffset), ATexture, AColumn, false);
     exit;
   end;
 
-  if texturecomposite[tex] = nil then
-    R_GenerateComposite(tex);
+  if not Assigned(texturecomposite[ATexture]) then
+    R_GenerateComposite(ATexture);
 
-  result := R_GetFixedColumn(PByteArray(NativeInt(texturecomposite[tex]) + ofs), tex, col, true);
+  result := R_GetFixedColumn(PByteArray(NativeInt(texturecomposite[ATexture]) + LOffset), ATexture, AColumn, true);
 end;
 {$ENDIF}
 
@@ -770,19 +771,19 @@ end;
 // R_GetDSs
 //
 //==============================================================================
-procedure R_GetDSs(const flat: integer);
+procedure R_GetDSs(const AFlat: integer);
 var
-  lump: integer;
+  LLump: integer;
 begin
   if videomode = vm8bit then
   begin
-    lump := R_GetLumpForFlat(flat);
-    ds_source := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    ds_scale := TRendererCacheFlats.R_FlatScaleFromSize(flat, TWadRoutines.W_LumpLength(lump));
-    ds_size := flats[flats[flat].translation].size;
+    LLump := R_GetLumpForFlat(AFlat);
+    ds_source := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+    ds_scale := TRendererCacheFlats.R_FlatScaleFromSize(AFlat, TWadRoutines.W_LumpLength(LLump));
+    ds_size := flats[flats[AFlat].translation].size;
   end
   else
-    TRendererCacheFlats.R_ReadDS32Cache(flat);
+    TRendererCacheFlats.R_ReadDS32Cache(AFlat);
 end;
 {$ENDIF}
 
@@ -791,9 +792,9 @@ end;
 // R_GetLumpForFlat
 //
 //==============================================================================
-function R_GetLumpForFlat(const flat: integer): integer;
+function R_GetLumpForFlat(const AFlat: integer): integer;
 begin
-  result := flats[flats[flat].translation].lump;
+  result := flats[flats[AFlat].translation].lump;
 end;
 
 {$IFNDEF OPENGL}
@@ -803,12 +804,12 @@ end;
 // R_GetDCs
 //
 //==============================================================================
-procedure R_GetDCs(const tex: integer; const col: integer);
+procedure R_GetDCs(const ATexture: integer; const AColumn: integer);
 begin
   if videomode = vm8bit then
-    dc_source := TRendererData.R_GetColumn(tex, col)
+    dc_source := TRendererData.R_GetColumn(ATexture, AColumn)
   else
-    TRendererCacheWalls.R_ReadDC32Cache(tex, col);
+    TRendererCacheWalls.R_ReadDC32Cache(ATexture, AColumn);
 end;
 {$ENDIF}
 
@@ -825,119 +826,119 @@ end;
 //==============================================================================
 procedure R_InitTexturesOld;
 var
-  mtexture2: Pmaptexture2_t;
-  mtexture: Pmaptexture_t;
-  texture: Ptexture_t;
-  mpatch2: Pmappatch2_t;
-  mpatch: Pmappatch_t;
-  patch: Ptexpatch_t;
-  i: integer;
-  j: integer;
-  maptex: PIntegerArray;
-  maptex0: PIntegerArray;
-  maptex1: PIntegerArray;
-  maptex2: PIntegerArray;
-  maptex3: PIntegerArray;
-  name: char8_t;
-  names: PByteArray;
-  name_p: PByteArray;
-  patchlookup: PIntegerArray;
-  nummappatches: integer;
-  offset: integer;
-  maxoff: integer;
-  maxoff2: integer;
-  maxoff3: integer;
-  numtextures0: integer;
-  numtextures1: integer;
-  numtextures2: integer;
-  numtextures3: integer;
-  directory: PIntegerArray;
-  t2lump: integer;
-  t3lump: integer;
-  pname: string;
+  LMtexture2: Pmaptexture2_t;
+  LMtexture: Pmaptexture_t;
+  LTexture: Ptexture_t;
+  LMpatch2: Pmappatch2_t;
+  LMpatch: Pmappatch_t;
+  LPatch: Ptexpatch_t;
+  LIndex: integer;
+  LSecond: integer;
+  LMaptex: PIntegerArray;
+  LMaptex0: PIntegerArray;
+  LMaptex1: PIntegerArray;
+  LMaptex2: PIntegerArray;
+  LMaptex3: PIntegerArray;
+  LName: char8_t;
+  LNames: PByteArray;
+  LNamePointer: PByteArray;
+  LPatchlookup: PIntegerArray;
+  LNummappatches: integer;
+  LOffset: integer;
+  LMaxoff: integer;
+  LMaxoff2: integer;
+  LMaxoff3: integer;
+  LNumtextures0: integer;
+  LNumtextures1: integer;
+  LNumtextures2: integer;
+  LNumtextures3: integer;
+  LDirectory: PIntegerArray;
+  LT2lump: integer;
+  LT3lump: integer;
+  LPname: string;
 begin
 {$IFNDEF OPENGL}
   R_InitFixedColumn;
 {$ENDIF}
   // Load the patch names from pnames.lmp.
-  ZeroMemory(@name, SizeOf(char8_t));
-  names := TWadRoutines.W_CacheLumpName('PNAMES', PU_STATIC);
-  nummappatches := PInteger(names)^;
-  name_p := PByteArray(NativeInt(names) + 4);
+  ZeroMemory(@LName, SizeOf(char8_t));
+  LNames := TWadRoutines.W_CacheLumpName('PNAMES', PU_STATIC);
+  LNummappatches := PInteger(LNames)^;
+  LNamePointer := PByteArray(NativeInt(LNames) + 4);
 
-  patchlookup := malloc(nummappatches * SizeOf(integer));
+  LPatchlookup := malloc(LNummappatches * SizeOf(integer));
 
-  for i := 0 to nummappatches - 1 do
+  for LIndex := 0 to LNummappatches - 1 do
   begin
-    j := 0;
-    while j < 8 do
+    LSecond := 0;
+    while LSecond < 8 do
     begin
-      name[j] := toupper(AnsiChar(name_p[i * 8 + j]));
-      if name[j] = #0 then
+      LName[LSecond] := toupper(AnsiChar(LNamePointer[LIndex * 8 + LSecond]));
+      if LName[LSecond] = #0 then
       begin
-        inc(j);
+        inc(LSecond);
         break;
       end;
-      inc(j);
+      inc(LSecond);
     end;
-    while j < 8 do
+    while LSecond < 8 do
     begin
-      name[j] := #0;
-      inc(j);
+      LName[LSecond] := #0;
+      inc(LSecond);
     end;
-    pname := strtrim(TWadRoutines.char8tostring(name));
-    patchlookup[i] := TWadRoutines.W_CheckNumForName(pname, TYPE_PATCH or TYPE_SPRITE);
-    if patchlookup[i] = -1 then
+    LPname := strtrim(TWadRoutines.char8tostring(LName));
+    LPatchlookup[LIndex] := TWadRoutines.W_CheckNumForName(LPname, TYPE_PATCH or TYPE_SPRITE);
+    if LPatchlookup[LIndex] = -1 then
     begin
-      I_DevWarning('R_InitTextures(): Can not find patch "%s" inside patch or sprite markers, retrying...'#13#10, [pname]);
-      patchlookup[i] := TWadRoutines.W_CheckNumForName(pname);
-      if patchlookup[i] = -1 then
+      I_DevWarning('R_InitTextures(): Can not find patch "%s" inside patch or sprite markers, retrying...'#13#10, [LPname]);
+      LPatchlookup[LIndex] := TWadRoutines.W_CheckNumForName(LPname);
+      if LPatchlookup[LIndex] = -1 then
       // JVAL: Display warning only if not teaser
         if teaser = 0 then
-          I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [pname]);
+          I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [LPname]);
     end;
   end;
-  Z_Free(names);
+  Z_Free(LNames);
 
   // Load the map texture definitions from textures.lmp.
   // The data is contained in one or two lumps,
   //  TEXTURE1 for shareware, plus TEXTURE2 for commercial.
   // JVAL: TEXTURE3 for more textures
-  maptex1 := TWadRoutines.W_CacheLumpName('TEXTURE1', PU_STATIC);
-  maptex := maptex1;
-  numtextures1 := maptex[0];
-  maxoff := TWadRoutines.W_LumpLength(TWadRoutines.W_GetNumForName('TEXTURE1'));
-  directory := PintegerArray(NativeInt(maptex) + SizeOf(integer));
+  LMaptex1 := TWadRoutines.W_CacheLumpName('TEXTURE1', PU_STATIC);
+  LMaptex := LMaptex1;
+  LNumtextures1 := LMaptex[0];
+  LMaxoff := TWadRoutines.W_LumpLength(TWadRoutines.W_GetNumForName('TEXTURE1'));
+  LDirectory := PintegerArray(NativeInt(LMaptex) + SizeOf(integer));
 
-  t2lump := TWadRoutines.W_CheckNumForName('TEXTURE2');
-  if t2lump <> -1 then
+  LT2lump := TWadRoutines.W_CheckNumForName('TEXTURE2');
+  if LT2lump <> -1 then
   begin
-    maptex2 := TWadRoutines.W_CacheLumpNum(t2lump, PU_STATIC);
-    numtextures2 := maptex2[0];
-    maxoff2 := TWadRoutines.W_LumpLength(t2lump);
+    LMaptex2 := TWadRoutines.W_CacheLumpNum(LT2lump, PU_STATIC);
+    LNumtextures2 := LMaptex2[0];
+    LMaxoff2 := TWadRoutines.W_LumpLength(LT2lump);
   end
   else
   begin
-    maptex2 := nil;
-    numtextures2 := 0;
-    maxoff2 := 0;
+    LMaptex2 := nil;
+    LNumtextures2 := 0;
+    LMaxoff2 := 0;
   end;
 
-  t3lump := TWadRoutines.W_CheckNumForName('TEXTURE3');
-  if t3lump <> -1 then
+  LT3lump := TWadRoutines.W_CheckNumForName('TEXTURE3');
+  if LT3lump <> -1 then
   begin
-    maptex3 := TWadRoutines.W_CacheLumpNum(t3lump, PU_STATIC);
-    numtextures3 := maptex3[0];
-    maxoff3 := TWadRoutines.W_LumpLength(t3lump);
+    LMaptex3 := TWadRoutines.W_CacheLumpNum(LT3lump, PU_STATIC);
+    LNumtextures3 := LMaptex3[0];
+    LMaxoff3 := TWadRoutines.W_LumpLength(LT3lump);
   end
   else
   begin
-    maptex3 := nil;
-    numtextures3 := 0;
-    maxoff3 := 0;
+    LMaptex3 := nil;
+    LNumtextures3 := 0;
+    LMaxoff3 := 0;
   end;
 
-  numtextures := numtextures1 + numtextures2 + numtextures3;
+  numtextures := LNumtextures1 + LNumtextures2 + LNumtextures3;
 
   textures := mallocz(numtextures * SizeOf(Ptexture_t));
   texturecolumnlump := mallocz(numtextures * SizeOf(PSmallIntArray));
@@ -950,169 +951,169 @@ begin
   texturecolumnheight := mallocz(numtextures * SizeOf(integer));
   texturecolumnheightfrac := mallocz(numtextures * SizeOf(integer));
 
-  for i := 0 to numtextures - 1 do
+  for LIndex := 0 to numtextures - 1 do
   begin
-    if i = numtextures1 then
+    if LIndex = LNumtextures1 then
     begin
       // Start looking in second texture file.
-      maptex := maptex2;
-      maxoff := maxoff2;
-      directory := PIntegerArray(NativeInt(maptex) + SizeOf(integer));
+      LMaptex := LMaptex2;
+      LMaxoff := LMaxoff2;
+      LDirectory := PIntegerArray(NativeInt(LMaptex) + SizeOf(integer));
     end;
-    if i = numtextures1 + numtextures2 then
+    if LIndex = LNumtextures1 + LNumtextures2 then
     begin
       // Start looking in third texture file.
-      maptex := maptex3;
-      maxoff := maxoff3;
-      directory := PIntegerArray(NativeInt(maptex) + SizeOf(integer));
+      LMaptex := LMaptex3;
+      LMaxoff := LMaxoff3;
+      LDirectory := PIntegerArray(NativeInt(LMaptex) + SizeOf(integer));
     end;
 
-    offset := directory[0];
+    LOffset := LDirectory[0];
 
-    if offset > maxoff then
+    if LOffset > LMaxoff then
       I_Error('R_InitTextures(): bad texture directory');
 
-    mtexture2 := Pmaptexture2_t(NativeInt(maptex) + offset);
+    LMtexture2 := Pmaptexture2_t(NativeInt(LMaptex) + LOffset);
 
-    textures[i] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t) * (mtexture2.patchcount - 1));
-    texture := textures[i];
+    textures[LIndex] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t) * (LMtexture2.patchcount - 1));
+    LTexture := textures[LIndex];
 
-    texture.width := mtexture2.width;
-    texture.height := mtexture2.height;
-    texture.patchcount := mtexture2.patchcount;
+    LTexture.width := LMtexture2.width;
+    LTexture.height := LMtexture2.height;
+    LTexture.patchcount := LMtexture2.patchcount;
 {$IFNDEF OPENGL}
-    texture.texture32 := nil;
+    LTexture.texture32 := nil;
 {$ENDIF}
 
-    j := 0;
-    while j < 8 do
+    LSecond := 0;
+    while LSecond < 8 do
     begin
-      if mtexture2.name[j] = #0 then
+      if LMtexture2.name[LSecond] = #0 then
         break;
-      texture.name[j] := toupper(mtexture2.name[j]);
-      inc(j);
+      LTexture.name[LSecond] := toupper(LMtexture2.name[LSecond]);
+      inc(LSecond);
     end;
-    while j < 8 do
+    while LSecond < 8 do
     begin
-      texture.name[j] := #0;
-      inc(j);
+      LTexture.name[LSecond] := #0;
+      inc(LSecond);
     end;
 
-    mpatch2 := @mtexture2.patches[0];
-    patch := @texture.patches[0];
+    LMpatch2 := @LMtexture2.patches[0];
+    LPatch := @LTexture.patches[0];
 
-    for j := 0 to texture.patchcount - 1 do
+    for LSecond := 0 to LTexture.patchcount - 1 do
     begin
-      patch.originx := mpatch2.originx;
-      patch.originy := mpatch2.originy;
-      patch.patch := patchlookup[mpatch2.patch];
-      if patch.patch = -1 then
-        I_Error('R_InitTextures(): Missing patch in texture %s', [TWadRoutines.char8tostring(texture.name)]);
-      inc(mpatch2);
-      inc(patch);
+      LPatch.originx := LMpatch2.originx;
+      LPatch.originy := LMpatch2.originy;
+      LPatch.patch := LPatchlookup[LMpatch2.patch];
+      if LPatch.patch = -1 then
+        I_Error('R_InitTextures(): Missing patch in texture %s', [TWadRoutines.char8tostring(LTexture.name)]);
+      inc(LMpatch2);
+      inc(LPatch);
     end;
-    texturecolumnlump[i] := malloc(texture.width * SizeOf(texturecolumnlump[0][0]));
-    texturecolumnofs[i] := malloc(texture.width * SizeOf(texturecolumnofs[0][0]));
+    texturecolumnlump[LIndex] := malloc(LTexture.width * SizeOf(texturecolumnlump[0][0]));
+    texturecolumnofs[LIndex] := malloc(LTexture.width * SizeOf(texturecolumnofs[0][0]));
 
-    texturewidth[i] := texture.width;
-    textureheight[i] := texture.height * FRACUNIT;
+    texturewidth[LIndex] := LTexture.width;
+    textureheight[LIndex] := LTexture.height * FRACUNIT;
     // JVAL: 20200112 - For tall textures
-    texturecolumnheight[i] := texture.height;
-    if texturecolumnheight[i] < 128 then
-      texturecolumnheight[i] := 128;
-    texturecolumnheightfrac[i] := texturecolumnheight[i] * FRACUNIT;
+    texturecolumnheight[LIndex] := LTexture.height;
+    if texturecolumnheight[LIndex] < 128 then
+      texturecolumnheight[LIndex] := 128;
+    texturecolumnheightfrac[LIndex] := texturecolumnheight[LIndex] * FRACUNIT;
 
-    incp(pointer(directory), SizeOf(integer));
+    incp(pointer(LDirectory), SizeOf(integer));
   end;
 
-  memfree(pointer(patchlookup), nummappatches * SizeOf(integer));
+  memfree(pointer(LPatchlookup), LNummappatches * SizeOf(integer));
 
-  Z_Free(maptex1);
-  if maptex2 <> nil then
-    Z_Free(maptex2);
-  if maptex3 <> nil then
-    Z_Free(maptex3);
+  Z_Free(LMaptex1);
+  if Assigned(LMaptex2) then
+    Z_Free(LMaptex2);
+  if Assigned(LMaptex3) then
+    Z_Free(LMaptex3);
 
   if R_InitPK3Textures then
   begin
     // Load the map textures directly from PK3
-    maptex0 := TWadRoutines.W_CacheLumpName('TEXTURE0', PU_STATIC);
-    maptex := maptex0;
-    numtextures0 := maptex[0];
+    LMaptex0 := TWadRoutines.W_CacheLumpName('TEXTURE0', PU_STATIC);
+    LMaptex := LMaptex0;
+    LNumtextures0 := LMaptex[0];
 
-    realloc(pointer(textures), numtextures * SizeOf(Ptexture_t), (numtextures0 + numtextures) * SizeOf(Ptexture_t));
-    realloc(pointer(texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (numtextures0 + numtextures) * SizeOf(PSmallIntArray));
-    realloc(pointer(texturecolumnofs), numtextures * SizeOf(PIntegerArray), (numtextures0 + numtextures) * SizeOf(PIntegerArray));
-    realloc(pointer(texturecomposite), numtextures * SizeOf(PByteArray), (numtextures0 + numtextures) * SizeOf(PByteArray));
-    realloc(pointer(texturecompositesize), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(texturewidth), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(textureheight), numtextures * SizeOf(fixed_t), (numtextures0 + numtextures) * SizeOf(fixed_t));
+    realloc(pointer(textures), numtextures * SizeOf(Ptexture_t), (LNumtextures0 + numtextures) * SizeOf(Ptexture_t));
+    realloc(pointer(texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (LNumtextures0 + numtextures) * SizeOf(PSmallIntArray));
+    realloc(pointer(texturecolumnofs), numtextures * SizeOf(PIntegerArray), (LNumtextures0 + numtextures) * SizeOf(PIntegerArray));
+    realloc(pointer(texturecomposite), numtextures * SizeOf(PByteArray), (LNumtextures0 + numtextures) * SizeOf(PByteArray));
+    realloc(pointer(texturecompositesize), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(texturewidth), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(textureheight), numtextures * SizeOf(fixed_t), (LNumtextures0 + numtextures) * SizeOf(fixed_t));
     // JVAL: 20200112 - For tall textures
-    realloc(pointer(texturecolumnheight), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(texturecolumnheight), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
 
-    mtexture := Pmaptexture_t(NativeInt(maptex) + SizeOf(integer));
-    for i := numtextures to numtextures0 + numtextures - 1 do
+    LMtexture := Pmaptexture_t(NativeInt(LMaptex) + SizeOf(integer));
+    for LIndex := numtextures to LNumtextures0 + numtextures - 1 do
     begin
-      textures[i] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t));
-      texture := textures[i];
+      textures[LIndex] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t));
+      LTexture := textures[LIndex];
 
-      texture.width := mtexture.width;
-      texture.height := mtexture.height;
-      texture.patchcount := 1;
+      LTexture.width := LMtexture.width;
+      LTexture.height := LMtexture.height;
+      LTexture.patchcount := 1;
 {$IFNDEF OPENGL}
-      texture.texture32 := nil;
+      LTexture.texture32 := nil;
 {$ENDIF}
 
-      j := 0;
-      while j < 8 do
+      LSecond := 0;
+      while LSecond < 8 do
       begin
-        if mtexture.name[j] = #0 then
+        if LMtexture.name[LSecond] = #0 then
           break;
-        texture.name[j] := toupper(mtexture.name[j]);
-        inc(j);
+        LTexture.name[LSecond] := toupper(LMtexture.name[LSecond]);
+        inc(LSecond);
       end;
-      while j < 8 do
+      while LSecond < 8 do
       begin
-        texture.name[j] := #0;
-        inc(j);
+        LTexture.name[LSecond] := #0;
+        inc(LSecond);
       end;
 
-      mpatch := @mtexture.patches[0];
-      patch := @texture.patches[0];
+      LMpatch := @LMtexture.patches[0];
+      LPatch := @LTexture.patches[0];
 
-      patch.originx := mpatch.originx;
-      patch.originy := mpatch.originy;
-      patch.patch := TWadRoutines.W_CheckNumForName(TWadRoutines.char8tostring(texture.name), TYPE_PATCH);
+      LPatch.originx := LMpatch.originx;
+      LPatch.originy := LMpatch.originy;
+      LPatch.patch := TWadRoutines.W_CheckNumForName(TWadRoutines.char8tostring(LTexture.name), TYPE_PATCH);
 
-      texturecolumnlump[i] := malloc(texture.width * SizeOf(texturecolumnlump[0][0]));
-      texturecolumnofs[i] := malloc(texture.width * SizeOf(texturecolumnofs[0][0]));
+      texturecolumnlump[LIndex] := malloc(LTexture.width * SizeOf(texturecolumnlump[0][0]));
+      texturecolumnofs[LIndex] := malloc(LTexture.width * SizeOf(texturecolumnofs[0][0]));
 
-      texturewidth[i] := texture.width;
-      textureheight[i] := texture.height * FRACUNIT;
+      texturewidth[LIndex] := LTexture.width;
+      textureheight[LIndex] := LTexture.height * FRACUNIT;
       // JVAL: 20200112 - For tall textures
-      texturecolumnheight[i] := texture.height;
-      if texturecolumnheight[i] < 128 then
-        texturecolumnheight[i] := 128;
-      texturecolumnheightfrac[i] := texturecolumnheight[i] * FRACUNIT;
+      texturecolumnheight[LIndex] := LTexture.height;
+      if texturecolumnheight[LIndex] < 128 then
+        texturecolumnheight[LIndex] := 128;
+      texturecolumnheightfrac[LIndex] := texturecolumnheight[LIndex] * FRACUNIT;
 
-      inc(mtexture);
+      inc(LMtexture);
     end;
 
-    numtextures := numtextures + numtextures0;
+    numtextures := numtextures + LNumtextures0;
 
-    Z_Free(maptex0);
+    Z_Free(LMaptex0);
   end;
 
   // Precalculate whatever possible.
-  for i := 0 to numtextures - 1 do
-    R_GenerateLookup(i);
+  for LIndex := 0 to numtextures - 1 do
+    R_GenerateLookup(LIndex);
 
   // Create translation table for global animation.
   texturetranslation := malloc((numtextures + 1) * SizeOf(integer));
 
-  for i := 0 to numtextures - 1 do
-    texturetranslation[i] := i;
+  for LIndex := 0 to numtextures - 1 do
+    texturetranslation[LIndex] := LIndex;
 end;
 
 //==============================================================================
@@ -1123,54 +1124,54 @@ end;
 //==============================================================================
 procedure R_InitTextures;
 var
-  texture: Ptexture_t;
-  patch: Ptexpatch_t;
-  i: integer;
-  j: integer;
-  patchlookup: PIntegerArray;
-  numpatchnames: integer;
-  texdefs: TTextureDefsSet;
-  texdef: TTextureDefsTexture;
-  numtextures0: integer;
-  firstpk3: integer;
-  pname: string;
+  LTexture: Ptexture_t;
+  LPatch: Ptexpatch_t;
+  LIndex: integer;
+  LSecond: integer;
+  LPatchlookup: PIntegerArray;
+  LNumpatchnames: integer;
+  LTexdefs: TTextureDefsSet;
+  LTexdef: TTextureDefsTexture;
+  LNumtextures0: integer;
+  LFirstpk3: integer;
+  LPname: string;
 
   // The tables of the textures: the ones of the textures of the WADs and the ones of the PK3
-  procedure _SetTextureTables(const idx: integer; const w, h: integer);
+  procedure _SetTextureTables(const AIndex: integer; const AWidth, AHeight: integer);
   begin
-    texturecolumnlump[idx] := malloc(w * SizeOf(texturecolumnlump[0][0]));
-    texturecolumnofs[idx] := malloc(w * SizeOf(texturecolumnofs[0][0]));
+    texturecolumnlump[AIndex] := malloc(AWidth * SizeOf(texturecolumnlump[0][0]));
+    texturecolumnofs[AIndex] := malloc(AWidth * SizeOf(texturecolumnofs[0][0]));
 
-    texturewidth[idx] := w;
-    textureheight[idx] := h * FRACUNIT;
+    texturewidth[AIndex] := AWidth;
+    textureheight[AIndex] := AHeight * FRACUNIT;
     // JVAL: 20200112 - For tall textures
-    texturecolumnheight[idx] := h;
-    if texturecolumnheight[idx] < 128 then
-      texturecolumnheight[idx] := 128;
-    texturecolumnheightfrac[idx] := texturecolumnheight[idx] * FRACUNIT;
+    texturecolumnheight[AIndex] := AHeight;
+    if texturecolumnheight[AIndex] < 128 then
+      texturecolumnheight[AIndex] := 128;
+    texturecolumnheightfrac[AIndex] := texturecolumnheight[AIndex] * FRACUNIT;
   end;
 
-  procedure _SetTextureName(const tex: Ptexture_t; const aname: string);
+  procedure _SetTextureName(const ATexture: Ptexture_t; const AName: string);
   var
-    k: integer;
+    LThird: integer;
   begin
-    k := 0;
-    while (k < 8) and (k < Length(aname)) do
+    LThird := 0;
+    while (LThird < 8) and (LThird < Length(AName)) do
     begin
-      tex.name[k] := toupper(AnsiChar(aname[k + 1]));
-      inc(k);
+      ATexture.name[LThird] := toupper(AnsiChar(AName[LThird + 1]));
+      inc(LThird);
     end;
-    while k < 8 do
+    while LThird < 8 do
     begin
-      tex.name[k] := #0;
-      inc(k);
+      ATexture.name[LThird] := #0;
+      inc(LThird);
     end;
   end;
 
-  function _Load(const withpk3: boolean): TTextureDefsSet;
+  function _Load(const AWithPk3: boolean): TTextureDefsSet;
   begin
     try
-      result := texturedefs_loader.Load(withpk3);
+      result := texturedefs_loader.Load(AWithPk3);
     except
       on E: ETextureDefsException do
         if E.Code = TTextureDefsError.BadDirectory then
@@ -1181,7 +1182,7 @@ var
   end;
 
 begin
-  if texturedefs_loader = nil then
+  if not Assigned(texturedefs_loader) then
     I_Error('R_InitTextures(): the texture definitions are not configured (ComposeEngine was not called)');
 
 {$IFNDEF OPENGL}
@@ -1189,34 +1190,34 @@ begin
 {$ENDIF}
 
   // The patch names from PNAMES and the definitions from TEXTURE1, TEXTURE2 and TEXTURE3
-  texdefs := _Load(false);
+  LTexdefs := _Load(false);
 
-  numpatchnames := Length(texdefs.PatchNames);
-  patchlookup := malloc(numpatchnames * SizeOf(integer));
+  LNumpatchnames := Length(LTexdefs.PatchNames);
+  LPatchlookup := malloc(LNumpatchnames * SizeOf(integer));
 
-  for i := 0 to numpatchnames - 1 do
+  for LIndex := 0 to LNumpatchnames - 1 do
   begin
-    pname := texdefs.PatchNames[i];
-    patchlookup[i] := TWadRoutines.W_CheckNumForName(pname, TYPE_PATCH or TYPE_SPRITE);
-    if patchlookup[i] = -1 then
+    LPname := LTexdefs.PatchNames[LIndex];
+    LPatchlookup[LIndex] := TWadRoutines.W_CheckNumForName(LPname, TYPE_PATCH or TYPE_SPRITE);
+    if LPatchlookup[LIndex] = -1 then
     begin
-      I_DevWarning('R_InitTextures(): Can not find patch "%s" inside patch or sprite markers, retrying...'#13#10, [pname]);
-      patchlookup[i] := TWadRoutines.W_CheckNumForName(pname);
-      if patchlookup[i] = -1 then
+      I_DevWarning('R_InitTextures(): Can not find patch "%s" inside patch or sprite markers, retrying...'#13#10, [LPname]);
+      LPatchlookup[LIndex] := TWadRoutines.W_CheckNumForName(LPname);
+      if LPatchlookup[LIndex] = -1 then
 {$IFDEF STRIFE}
       // JVAL: Display warning only if not teaser
         if teaser = 0 then
-          I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [pname]);
+          I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [LPname]);
 {$ELSE}
       begin
-        I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [pname]);
-        patchlookup[i] := TWadRoutines.W_CheckNumForName('NULLA0');
+        I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [LPname]);
+        LPatchlookup[LIndex] := TWadRoutines.W_CheckNumForName('NULLA0');
       end;
 {$ENDIF}
     end;
   end;
 
-  numtextures := Length(texdefs.Textures);
+  numtextures := Length(LTexdefs.Textures);
 
   textures := mallocz(numtextures * SizeOf(Ptexture_t));
   texturecolumnlump := mallocz(numtextures * SizeOf(PSmallIntArray));
@@ -1229,90 +1230,90 @@ begin
   texturecolumnheight := mallocz(numtextures * SizeOf(integer));
   texturecolumnheightfrac := mallocz(numtextures * SizeOf(integer));
 
-  for i := 0 to numtextures - 1 do
+  for LIndex := 0 to numtextures - 1 do
   begin
-    texdef := texdefs.Textures[i];
+    LTexdef := LTexdefs.Textures[LIndex];
 
-    textures[i] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t) * (Length(texdef.Patches) - 1));
-    texture := textures[i];
+    textures[LIndex] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t) * (Length(LTexdef.Patches) - 1));
+    LTexture := textures[LIndex];
 
-    texture.width := texdef.Width;
-    texture.height := texdef.Height;
-    texture.patchcount := Length(texdef.Patches);
+    LTexture.width := LTexdef.Width;
+    LTexture.height := LTexdef.Height;
+    LTexture.patchcount := Length(LTexdef.Patches);
 {$IFNDEF OPENGL}
-    texture.texture32 := nil;
+    LTexture.texture32 := nil;
 {$ENDIF}
-    _SetTextureName(texture, texdef.Name);
+    _SetTextureName(LTexture, LTexdef.Name);
 
-    patch := @texture.patches[0];
-    for j := 0 to texture.patchcount - 1 do
+    LPatch := @LTexture.patches[0];
+    for LSecond := 0 to LTexture.patchcount - 1 do
     begin
-      patch.originx := texdef.Patches[j].OriginX;
-      patch.originy := texdef.Patches[j].OriginY;
-      patch.patch := patchlookup[texdef.Patches[j].PatchIndex];
-      if patch.patch = -1 then
-        I_Error('R_InitTextures(): Missing patch in texture %s', [TWadRoutines.char8tostring(texture.name)]);
-      inc(patch);
+      LPatch.originx := LTexdef.Patches[LSecond].OriginX;
+      LPatch.originy := LTexdef.Patches[LSecond].OriginY;
+      LPatch.patch := LPatchlookup[LTexdef.Patches[LSecond].PatchIndex];
+      if LPatch.patch = -1 then
+        I_Error('R_InitTextures(): Missing patch in texture %s', [TWadRoutines.char8tostring(LTexture.name)]);
+      inc(LPatch);
     end;
 
-    _SetTextureTables(i, texture.width, texture.height);
+    _SetTextureTables(LIndex, LTexture.width, LTexture.height);
   end;
 
-  memfree(pointer(patchlookup), numpatchnames * SizeOf(integer));
+  memfree(pointer(LPatchlookup), LNumpatchnames * SizeOf(integer));
 
   if R_InitPK3Textures then
   begin
     // Load the map textures directly from PK3
-    firstpk3 := numtextures;
-    texdefs := _Load(true);
-    numtextures0 := Length(texdefs.Textures) - firstpk3;
+    LFirstpk3 := numtextures;
+    LTexdefs := _Load(true);
+    LNumtextures0 := Length(LTexdefs.Textures) - LFirstpk3;
 
-    realloc(pointer(textures), numtextures * SizeOf(Ptexture_t), (numtextures0 + numtextures) * SizeOf(Ptexture_t));
-    realloc(pointer(texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (numtextures0 + numtextures) * SizeOf(PSmallIntArray));
-    realloc(pointer(texturecolumnofs), numtextures * SizeOf(PIntegerArray), (numtextures0 + numtextures) * SizeOf(PIntegerArray));
-    realloc(pointer(texturecomposite), numtextures * SizeOf(PByteArray), (numtextures0 + numtextures) * SizeOf(PByteArray));
-    realloc(pointer(texturecompositesize), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(texturewidth), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(textureheight), numtextures * SizeOf(fixed_t), (numtextures0 + numtextures) * SizeOf(fixed_t));
+    realloc(pointer(textures), numtextures * SizeOf(Ptexture_t), (LNumtextures0 + numtextures) * SizeOf(Ptexture_t));
+    realloc(pointer(texturecolumnlump), numtextures * SizeOf(PSmallIntArray), (LNumtextures0 + numtextures) * SizeOf(PSmallIntArray));
+    realloc(pointer(texturecolumnofs), numtextures * SizeOf(PIntegerArray), (LNumtextures0 + numtextures) * SizeOf(PIntegerArray));
+    realloc(pointer(texturecomposite), numtextures * SizeOf(PByteArray), (LNumtextures0 + numtextures) * SizeOf(PByteArray));
+    realloc(pointer(texturecompositesize), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(texturewidth), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(textureheight), numtextures * SizeOf(fixed_t), (LNumtextures0 + numtextures) * SizeOf(fixed_t));
     // JVAL: 20200112 - For tall textures
-    realloc(pointer(texturecolumnheight), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
-    realloc(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer), (numtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(texturecolumnheight), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
+    realloc(pointer(texturecolumnheightfrac), numtextures * SizeOf(integer), (LNumtextures0 + numtextures) * SizeOf(integer));
 
-    for i := numtextures to numtextures0 + numtextures - 1 do
+    for LIndex := numtextures to LNumtextures0 + numtextures - 1 do
     begin
-      texdef := texdefs.Textures[i];
+      LTexdef := LTexdefs.Textures[LIndex];
 
-      textures[i] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t));
-      texture := textures[i];
+      textures[LIndex] := malloc(SizeOf(texture_t) + SizeOf(texpatch_t));
+      LTexture := textures[LIndex];
 
-      texture.width := texdef.Width;
-      texture.height := texdef.Height;
-      texture.patchcount := 1;
+      LTexture.width := LTexdef.Width;
+      LTexture.height := LTexdef.Height;
+      LTexture.patchcount := 1;
 {$IFNDEF OPENGL}
-      texture.texture32 := nil;
+      LTexture.texture32 := nil;
 {$ENDIF}
-      _SetTextureName(texture, texdef.Name);
+      _SetTextureName(LTexture, LTexdef.Name);
 
-      patch := @texture.patches[0];
-      patch.originx := texdef.Patches[0].OriginX;
-      patch.originy := texdef.Patches[0].OriginY;
-      patch.patch := TWadRoutines.W_CheckNumForName(TWadRoutines.char8tostring(texture.name), TYPE_PATCH);
+      LPatch := @LTexture.patches[0];
+      LPatch.originx := LTexdef.Patches[0].OriginX;
+      LPatch.originy := LTexdef.Patches[0].OriginY;
+      LPatch.patch := TWadRoutines.W_CheckNumForName(TWadRoutines.char8tostring(LTexture.name), TYPE_PATCH);
 
-      _SetTextureTables(i, texture.width, texture.height);
+      _SetTextureTables(LIndex, LTexture.width, LTexture.height);
     end;
 
-    numtextures := numtextures + numtextures0;
+    numtextures := numtextures + LNumtextures0;
   end;
 
   // Precalculate whatever possible.
-  for i := 0 to numtextures - 1 do
-    R_GenerateLookup(i);
+  for LIndex := 0 to numtextures - 1 do
+    R_GenerateLookup(LIndex);
 
   // Create translation table for global animation.
   texturetranslation := malloc((numtextures + 1) * SizeOf(integer));
 
-  for i := 0 to numtextures - 1 do
-    texturetranslation[i] := i;
+  for LIndex := 0 to numtextures - 1 do
+    texturetranslation[LIndex] := LIndex;
 end;
 
 //==============================================================================
@@ -1361,9 +1362,9 @@ const
 // JVAL: 9 December 2007, Added terrain types
 //
 //==============================================================================
-function R_FlatTerrainType(const flatname: string): integer;
+function R_FlatTerrainType(const AFlatname: string): integer;
 begin
-  result := TERRAIN_FLOORS[TTerrainTables.KindForName(TERRAIN_GAME, strupper(flatname))];
+  result := TERRAIN_FLOORS[TTerrainTables.KindForName(TERRAIN_GAME, strupper(AFlatname))];
 end;
 
 //==============================================================================
@@ -1402,12 +1403,12 @@ var
 // R_RetrieveFlatInfo
 //
 //==============================================================================
-procedure R_RetrieveFlatInfo(const in_text: string);
+procedure R_RetrieveFlatInfo(const AText: string);
 begin
   if fl_text = '' then
-    fl_text := in_text
+    fl_text := AText
   else
-    fl_text := fl_text + #13#10 + in_text;
+    fl_text := fl_text + #13#10 + AText;
 end;
 
 //==============================================================================
@@ -1419,26 +1420,26 @@ end;
 //==============================================================================
 procedure R_ParseFlatInfoLumps;
 var
-  i: integer;
-  sizes: TArray<TTextureDefsFlatSize>;
-  text: string;
+  LIndex: integer;
+  LSizes: TArray<TTextureDefsFlatSize>;
+  LText: string;
 begin
-  if flatinfo_parser = nil then
+  if not Assigned(flatinfo_parser) then
     I_Error('R_ParseFlatInfoLumps(): FLATINFO is not configured (ComposeEngine was not called)');
 
   fl_text := '';
-  for i := 0 to TWadRoutines.W_NumLumps - 1 do
-    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(i)) = FLATINFOLUMPNAME then
-      R_RetrieveFlatInfo(TWadRoutines.W_TextLumpNum(i));
+  for LIndex := 0 to TWadRoutines.W_NumLumps - 1 do
+    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)) = FLATINFOLUMPNAME then
+      R_RetrieveFlatInfo(TWadRoutines.W_TextLumpNum(LIndex));
 
-  for text in flatinfo_pakfiles.Texts(FLATINFOLUMPNAME) do
-    R_RetrieveFlatInfo(text);
-  for text in flatinfo_pakfiles.Texts(FLATINFOLUMPNAME + '.txt') do
-    R_RetrieveFlatInfo(text);
+  for LText in flatinfo_pakfiles.Texts(FLATINFOLUMPNAME) do
+    R_RetrieveFlatInfo(LText);
+  for LText in flatinfo_pakfiles.Texts(FLATINFOLUMPNAME + '.txt') do
+    R_RetrieveFlatInfo(LText);
 
-  sizes := flatinfo_parser.Parse(fl_text, flatinfo_catalog);
-  for i := 0 to Length(sizes) - 1 do
-    flats[sizes[i].FlatIndex].size := sizes[i].SizeCode;
+  LSizes := flatinfo_parser.Parse(fl_text, flatinfo_catalog);
+  for LIndex := 0 to Length(LSizes) - 1 do
+    flats[LSizes[LIndex].FlatIndex].size := LSizes[LIndex].SizeCode;
   fl_text := '';
 end;
 
@@ -1449,20 +1450,20 @@ end;
 //==============================================================================
 procedure R_InitFlats;
 var
-  i: integer;
-  flat: Pflat_t;
-  range: TRendererLumpRange;
+  LIndex: integer;
+  LFlat: Pflat_t;
+  LRange: TRendererLumpRange;
 begin
-  if lump_ranges = nil then
+  if not Assigned(lump_ranges) then
     I_Error('R_InitFlats(): R_ConfigureLumpRanges() was not called');
   try
-    range := lump_ranges.FlatRange;
+    LRange := lump_ranges.FlatRange;
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
   end;
-  firstflat := range.First;
-  lastflat := range.Last;
+  firstflat := LRange.First;
+  lastflat := LRange.Last;
   numflats := lastflat - firstflat + 1;
 
   // Create translation table for global animation.
@@ -1472,19 +1473,19 @@ begin
   flats := mallocz(numflats * SizeOf(pointer));
 {$ENDIF}
 
-  for i := 0 to numflats - 1 do
+  for LIndex := 0 to numflats - 1 do
   begin
-    flat := malloc(SizeOf(flat_t));
-    flat.name := TWadRoutines.W_GetNameForNum(firstflat + i);
-    flat.translation := i;
-    flat.lump := TWadRoutines.W_GetNumForName(string(flat.name));
+    LFlat := malloc(SizeOf(flat_t));
+    LFlat.name := TWadRoutines.W_GetNameForNum(firstflat + LIndex);
+    LFlat.translation := LIndex;
+    LFlat.lump := TWadRoutines.W_GetNumForName(string(LFlat.name));
 {$IFNDEF OPENGL}
-    flat.flat32 := nil;
+    LFlat.flat32 := nil;
 {$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
-    flat.terraintype := R_FlatTerrainType(flat.name);
-    flats[i] := flat;
-    flats[i].size := 0;
+    LFlat.terraintype := R_FlatTerrainType(LFlat.name);
+    flats[LIndex] := LFlat;
+    flats[LIndex].size := 0;
   end;
   R_ParseFlatInfoLumps;
 end;
@@ -1499,25 +1500,25 @@ end;
 //==============================================================================
 procedure R_InitSpriteLumps;
 var
-  i: integer;
-  range: TRendererLumpRange;
-  table: TRendererSpriteTable;
+  LIndex: integer;
+  LRange: TRendererLumpRange;
+  LTable: TRendererSpriteTable;
 begin
   if not Assigned(voxel_sprites) then
     I_Error('R_InitSpriteLumps(): the voxel sprites are not configured (call ComposeEngine first)');
   voxel_sprites.Generate;
 
-  if (lump_ranges = nil) or (sprite_table_builder = nil) then
+  if (not Assigned(lump_ranges)) or (not Assigned(sprite_table_builder)) then
     I_Error('R_InitSpriteLumps(): R_ConfigureLumpRanges() was not called');
 
   try
-    range := lump_ranges.SpriteRange;
+    LRange := lump_ranges.SpriteRange;
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
   end;
-  firstspritelump := range.First;
-  lastspritelump := range.Last;
+  firstspritelump := LRange.First;
+  lastspritelump := LRange.Last;
 
   W_InitSprites; // JVAL: Images as sprites
   numspritelumps := lastspritelump - firstspritelump + 1;
@@ -1526,13 +1527,13 @@ begin
   spritetopoffset := malloc(numspritelumps * SizeOf(fixed_t));
   spritepresent := malloc(numspritelumps * SizeOf(boolean));
 
-  table := sprite_table_builder.Build(range);
-  for i := 0 to numspritelumps - 1 do
+  LTable := sprite_table_builder.Build(LRange);
+  for LIndex := 0 to numspritelumps - 1 do
   begin
-    spritewidth[i] := table.Width[i];
-    spriteoffset[i] := table.LeftOffset[i];
-    spritetopoffset[i] := table.TopOffset[i];
-    spritepresent[i] := table.Present[i];
+    spritewidth[LIndex] := LTable.Width[LIndex];
+    spriteoffset[LIndex] := LTable.LeftOffset[LIndex];
+    spritetopoffset[LIndex] := LTable.TopOffset[LIndex];
+    spritepresent[LIndex] := LTable.Present[LIndex];
   end;
 end;
 //==============================================================================
@@ -1544,15 +1545,15 @@ end;
 //==============================================================================
 procedure R_SafeFreeMemory;
 var
-  i: integer;
+  LIndex: integer;
 begin
 // textures
-  for i := 0 to numtextures - 1 do
-    if textures[i] <> nil then
+  for LIndex := 0 to numtextures - 1 do
+    if Assigned(textures[LIndex]) then
     begin
-      memfree(pointer(texturecolumnlump[i]), textures[i].width * SizeOf(texturecolumnlump[0][0]));
-      memfree(pointer(texturecolumnofs[i]), textures[i].width * SizeOf(texturecolumnofs[0][0]));
-      memfree(pointer(textures[i]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[i].patchcount - 1));
+      memfree(pointer(texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(texturecolumnlump[0][0]));
+      memfree(pointer(texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(texturecolumnofs[0][0]));
+      memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
     end;
 
   memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
@@ -1568,9 +1569,9 @@ begin
   memfree(pointer(texturetranslation), (numtextures + 1) * SizeOf(integer));
 
 // flats
-  if flats <> nil then
-    for i := 0 to numflats - 1 do
-      memfree(pointer(flats[i]), SizeOf(flat_t));
+  if Assigned(flats) then
+    for LIndex := 0 to numflats - 1 do
+      memfree(pointer(flats[LIndex]), SizeOf(flat_t));
   memfree(pointer(flats), numflats * SizeOf(pointer));
 
 // sprites
@@ -1588,7 +1589,7 @@ end;
 //==============================================================================
 procedure R_FreeMemory;
 var
-  i: integer;
+  LIndex: integer;
 begin
   if in_i_error then
   begin
@@ -1596,11 +1597,11 @@ begin
     exit;
   end;
 // textures
-  for i := 0 to numtextures - 1 do
+  for LIndex := 0 to numtextures - 1 do
   begin
-    memfree(pointer(texturecolumnlump[i]), textures[i].width * SizeOf(texturecolumnlump[0][0]));
-    memfree(pointer(texturecolumnofs[i]), textures[i].width * SizeOf(texturecolumnofs[0][0]));
-    memfree(pointer(textures[i]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[i].patchcount - 1));
+    memfree(pointer(texturecolumnlump[LIndex]), textures[LIndex].width * SizeOf(texturecolumnlump[0][0]));
+    memfree(pointer(texturecolumnofs[LIndex]), textures[LIndex].width * SizeOf(texturecolumnofs[0][0]));
+    memfree(pointer(textures[LIndex]), SizeOf(texture_t) + SizeOf(texpatch_t) * (textures[LIndex].patchcount - 1));
   end;
 
   memfree(pointer(textures), numtextures * SizeOf(Ptexture_t));
@@ -1616,8 +1617,8 @@ begin
   memfree(pointer(texturetranslation), (numtextures + 1) * SizeOf(integer));
 
 // flats
-  for i := 0 to numflats - 1 do
-    memfree(pointer(flats[i]), SizeOf(flat_t));
+  for LIndex := 0 to numflats - 1 do
+    memfree(pointer(flats[LIndex]), SizeOf(flat_t));
   memfree(pointer(flats), numflats * SizeOf(pointer));
 
 // sprites
@@ -1636,78 +1637,78 @@ end;
 //==============================================================================
 procedure R_InitColormaps;
 var
-  lump: integer;
-  length: integer;
-  i: integer;
-  cpal: array[0..255] of LongWord;
-  colors: TArray<Cardinal>;
-  colormapbytes: TArray<Byte>;
-  fogbytes: TArray<Byte>;
-  fogdata: TFogMapData;
+  LLump: integer;
+  LLength: integer;
+  LIndex: integer;
+  LCpal: array[0..255] of LongWord;
+  LColors: TArray<Cardinal>;
+  LColormapbytes: TArray<Byte>;
+  LFogbytes: TArray<Byte>;
+  LFogdata: TFogMapData;
 {$IFDEF DOOM}
-  inverse: TArray<Cardinal>;
+  LInverse: TArray<Cardinal>;
 {$ENDIF}
 begin
-  if (color_matcher = nil) or (colormap_preparer = nil) or (default_palette = nil) then
+  if (not Assigned(color_matcher)) or (not Assigned(colormap_preparer)) or (not Assigned(default_palette)) then
     I_Error('R_InitColormaps(): the colormap services are not configured (ComposeEngine was not called)');
 
-  Move(default_palette.Colors^, cpal, SizeOf(cpal));
-  SetLength(colors, 256);
-  for i := 0 to 255 do
-    colors[i] := cpal[i];
+  Move(default_palette.Colors^, LCpal, SizeOf(LCpal));
+  SetLength(LColors, 256);
+  for LIndex := 0 to 255 do
+    LColors[LIndex] := LCpal[LIndex];
 
-  aprox_black := color_matcher.FindApproximateIndex(colors, $0, 1, 255);
-  aprox_red := color_matcher.FindApproximateIndex(colors, $FF0000, 1, 255);
+  aprox_black := color_matcher.FindApproximateIndex(LColors, $0, 1, 255);
+  aprox_red := color_matcher.FindApproximateIndex(LColors, $FF0000, 1, 255);
 
   // Load in the light tables,
   //  256 byte align tables.
 {$IFDEF HEXEN}
   fogmaplump := TWadRoutines.W_GetNumForName('FOGMAP');
 {$ENDIF}
-  lump := TWadRoutines.W_GetNumForName('COLORMAP');
+  LLump := TWadRoutines.W_GetNumForName('COLORMAP');
 {$IFDEF HEXEN}
-  colormaplump := lump;
+  colormaplump := LLump;
 {$ENDIF}
-  length := TWadRoutines.W_LumpLength(lump);
-  SetLength(colormapbytes, length);
-  TWadRoutines.W_ReadLump(lump, @colormapbytes[0]);
+  LLength := TWadRoutines.W_LumpLength(LLump);
+  SetLength(LColormapbytes, LLength);
+  TWadRoutines.W_ReadLump(LLump, @LColormapbytes[0]);
   // where the colormap is 0 the color is the nearest to black
-  colormapbytes := colormap_preparer.ReplaceZeros(colormapbytes, aprox_black);
+  LColormapbytes := colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  colormaps := Z_Malloc(length, PU_STATIC, nil);
-  memcpy(colormaps, @colormapbytes[0], length);
+  colormaps := Z_Malloc(LLength, PU_STATIC, nil);
+  memcpy(colormaps, @LColormapbytes[0], LLength);
   v_translation := colormaps;
 {$ELSE}
-  def_colormaps := Z_Malloc(length, PU_STATIC, nil);
-  memcpy(def_colormaps, @colormapbytes[0], length);
+  def_colormaps := Z_Malloc(LLength, PU_STATIC, nil);
+  memcpy(def_colormaps, @LColormapbytes[0], LLength);
   v_translation := def_colormaps;
 {$ENDIF}
-  colormaps32 := Z_Malloc(length * SizeOf(LongWord), PU_STATIC, nil);
+  colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
 {$IFDEF DOOM}
-  inverse := colormap_preparer.RowColors(colormapbytes, NUMCOLORMAPS, colors);
-  for i := 0 to 255 do
-    inversecolormap32[i] := inverse[i];
+  LInverse := colormap_preparer.RowColors(LColormapbytes, NUMCOLORMAPS, LColors);
+  for LIndex := 0 to 255 do
+    inversecolormap32[LIndex] := LInverse[LIndex];
 {$ENDIF}
 
   // JVAL: Mars fog sectors
 {$IFDEF HEXEN}
-  length := TWadRoutines.W_LumpLength(fogmaplump);
+  LLength := TWadRoutines.W_LumpLength(fogmaplump);
 {$ELSE}
-  lump := TWadRoutines.W_GetNumForName('FOGMAP');
-  length := TWadRoutines.W_LumpLength(lump);
+  LLump := TWadRoutines.W_GetNumForName('FOGMAP');
+  LLength := TWadRoutines.W_LumpLength(LLump);
 {$ENDIF}
-  fog_colormaps := Z_Malloc(length, PU_STATIC, nil);
-  fog_colormaps32 := Z_Malloc(length * SizeOf(LongWord), PU_STATIC, nil);
-  SetLength(fogbytes, length);
+  fog_colormaps := Z_Malloc(LLength, PU_STATIC, nil);
+  fog_colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
+  SetLength(LFogbytes, LLength);
 {$IFDEF HEXEN}
-  TWadRoutines.W_ReadLump(fogmaplump, @fogbytes[0]);
+  TWadRoutines.W_ReadLump(fogmaplump, @LFogbytes[0]);
 {$ELSE}
-  TWadRoutines.W_ReadLump(lump, @fogbytes[0]);
+  TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
 {$ENDIF}
-  fogdata := colormap_preparer.PrepareFog(fogbytes, colormapbytes, aprox_black, colors);
-  memcpy(fog_colormaps, @fogdata.Indexes[0], length);
-  for i := 0 to length - 1 do
-    fog_colormaps32[i] := fogdata.Colors[i]; // JVAL: Mars fog sectors
+  LFogdata := colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);
+  memcpy(fog_colormaps, @LFogdata.Indexes[0], LLength);
+  for LIndex := 0 to LLength - 1 do
+    fog_colormaps32[LIndex] := LFogdata.Colors[LIndex]; // JVAL: Mars fog sectors
 
 {$IFDEF HEXEN}
 end;
@@ -1717,21 +1718,21 @@ end;
 // R_ChangeColormap
 //
 //==============================================================================
-procedure R_ChangeColormap(const lumpname: string);
+procedure R_ChangeColormap(const ALumpName: string);
 var
-  lump: integer;
-  length: integer;
-  bytes: TArray<Byte>;
+  LLump: integer;
+  LLength: integer;
+  LBytes: TArray<Byte>;
 begin
   // Load in the light tables,
   //  256 byte align tables.
-  lump := TWadRoutines.W_GetNumForName(lumpname);
-  LevelUseFog := lump = fogmaplump;
-  length := TWadRoutines.W_LumpLength(lump);
-  SetLength(bytes, length);
-  TWadRoutines.W_ReadLump(lump, @bytes[0]);
-  bytes := colormap_preparer.ReplaceZeros(bytes, aprox_black);
-  memcpy(colormaps, @bytes[0], length);
+  LLump := TWadRoutines.W_GetNumForName(ALumpName);
+  LevelUseFog := LLump = fogmaplump;
+  LLength := TWadRoutines.W_LumpLength(LLump);
+  SetLength(LBytes, LLength);
+  TWadRoutines.W_ReadLump(LLump, @LBytes[0]);
+  LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
+  memcpy(colormaps, @LBytes[0], LLength);
   v_translation := colormaps;
 {$IFNDEF OPENGL}
   TRendererMain.R_SetRenderingFunctions;
@@ -1779,42 +1780,42 @@ end;
 // Retrieval, get a flat number for a flat name.
 //
 //==============================================================================
-function R_FlatNumForName(const name: string): integer;
+function R_FlatNumForName(const AName: string): integer;
 var
-  i: integer;
-  s: string;
+  LIndex: integer;
+  LText: string;
 begin
 {$IFDEF STRIFE}
-  i := TWadRoutines.W_CheckNumForName(name, TYPE_FLOOR);
+  LIndex := TWadRoutines.W_CheckNumForName(AName, TYPE_FLOOR);
 {$ELSE}
-  i := TWadRoutines.W_CheckNumForName2(name, firstflat, lastflat);
+  LIndex := TWadRoutines.W_CheckNumForName2(AName, firstflat, lastflat);
 {$ENDIF}
-  if i > -1 then
-    result := i - firstflat
+  if LIndex > -1 then
+    result := LIndex - firstflat
   else
   begin
-    i := TWadRoutines.W_CheckNumForName(name);
-    if i = -1 then  // JVAL: VERSION 204
+    LIndex := TWadRoutines.W_CheckNumForName(AName);
+    if LIndex = -1 then  // JVAL: VERSION 204
     begin
-      i := TWadRoutines.W_CheckNumForName('-NO-FLAT');
-      if i = -1 then
-        I_Error('R_FlatNumForName(): %s not found!', [name]);
+      LIndex := TWadRoutines.W_CheckNumForName('-NO-FLAT');
+      if LIndex = -1 then
+        I_Error('R_FlatNumForName(): %s not found!', [AName]);
     end;
 
-    s := strupper(name);
-    result := R_NameHash.IndexOf(s);
+    LText := strupper(AName);
+    result := R_NameHash.IndexOf(LText);
     if result >= 0 then
       if result < numflats then
-        if flats[result].lump = i then
+        if flats[result].lump = LIndex then
           Exit;
 
     result := numflats;
     while result > 0 do
     begin
       dec(result);
-      if flats[result].lump = i then
+      if flats[result].lump = LIndex then
       begin
-        R_NameHash.Update(s, result);
+        R_NameHash.Update(LText, result);
         exit;
       end;
     end;
@@ -1825,15 +1826,15 @@ begin
     inc(numflats);
 
     flats[result] := malloc(SizeOf(flat_t));
-    flats[result].name := TWadRoutines.W_GetNameForNum(i);
+    flats[result].name := TWadRoutines.W_GetNameForNum(LIndex);
     flats[result].translation := result;
-    flats[result].lump := i;
+    flats[result].lump := LIndex;
 {$IFNDEF OPENGL}
     flats[result].flat32 := nil;
 {$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
     flats[result].terraintype := R_FlatTerrainType(flats[result].name);
-    R_NameHash.Update(s, result);
+    R_NameHash.Update(LText, result);
   end;
 end;
 
@@ -1842,37 +1843,37 @@ end;
 // R_SafeFlatNumForName
 //
 //==============================================================================
-function R_SafeFlatNumForName(const name: string): integer;
+function R_SafeFlatNumForName(const AName: string): integer;
 var
-  i: integer;
-  s: string;
+  LIndex: integer;
+  LText: string;
 begin
-  i := TWadRoutines.W_CheckNumForName2(name, firstflat, lastflat);
-  if i > -1 then
-    result := i - firstflat
+  LIndex := TWadRoutines.W_CheckNumForName2(AName, firstflat, lastflat);
+  if LIndex > -1 then
+    result := LIndex - firstflat
   else
   begin
-    i := TWadRoutines.W_CheckNumForName(name);
-    if i = -1 then
+    LIndex := TWadRoutines.W_CheckNumForName(AName);
+    if LIndex = -1 then
     begin
       result := -1;
       exit;
     end;
 
-    s := strupper(name);
-    result := R_NameHash.IndexOf(s);
+    LText := strupper(AName);
+    result := R_NameHash.IndexOf(LText);
     if result >= 0 then
       if result < numflats then
-        if flats[result].lump = i then
+        if flats[result].lump = LIndex then
           Exit;
 
     result := numflats;
     while result > 0 do
     begin
       dec(result);
-      if flats[result].lump = i then
+      if flats[result].lump = LIndex then
       begin
-        R_NameHash.Update(s, result);
+        R_NameHash.Update(LText, result);
         exit;
       end;
     end;
@@ -1883,15 +1884,15 @@ begin
     inc(numflats);
 
     flats[result] := malloc(SizeOf(flat_t));
-    flats[result].name := TWadRoutines.W_GetNameForNum(i);
+    flats[result].name := TWadRoutines.W_GetNameForNum(LIndex);
     flats[result].translation := result;
-    flats[result].lump := i;
+    flats[result].lump := LIndex;
 {$IFNDEF OPENGL}
     flats[result].flat32 := nil;
 {$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
     flats[result].terraintype := R_FlatTerrainType(flats[result].name);
-    R_NameHash.Update(s, result);
+    R_NameHash.Update(LText, result);
   end
 end;
 
@@ -1901,14 +1902,14 @@ end;
 // R_NewFlatNumForLump
 //
 //==============================================================================
-function R_NewFlatNumForLump(const lump: integer): integer;
+function R_NewFlatNumForLump(const ALump: integer): integer;
 begin
-  if (lump >= firstflat) and (lump <= lastflat) then
-    result := lump - firstflat
+  if (ALump >= firstflat) and (ALump <= lastflat) then
+    result := ALump - firstflat
   else
   begin
-    if (lump < 0) or (lump >= TWadRoutines.W_NumLumps) then
-      I_Error('R_NewFlatNumForLump(): Invalid lump = %d', [lump]);
+    if (ALump < 0) or (ALump >= TWadRoutines.W_NumLumps) then
+      I_Error('R_NewFlatNumForLump(): Invalid lump = %d', [ALump]);
 
     // JVAL: Found a flat outside F_START, F_END
     result := numflats;
@@ -1916,9 +1917,9 @@ begin
     inc(numflats);
 
     flats[result] := malloc(SizeOf(flat_t));
-    flats[result].name := TWadRoutines.W_GetNameForNum(lump);
+    flats[result].name := TWadRoutines.W_GetNameForNum(ALump);
     flats[result].translation := result;
-    flats[result].lump := lump;
+    flats[result].lump := ALump;
 {$IFNDEF OPENGL}
     flats[result].flat32 := nil;
 {$ENDIF}
@@ -1931,50 +1932,35 @@ end;
 //==============================================================================
 //
 {$ENDIF}
+// R_FindTextureNum
+// The search of IdTech1\Renderer on textures[]; the hash of the names stays here
+//
+//==============================================================================
+function R_FindTextureNum(const AName: string): TRendererTextureName;
+begin
+  // the name is the first field of texture_t: the library reads it through textures[]
+  Result := TRendererTextureNameSearch.Find(AName, PRendererTextureNameList(textures), numtextures, R_NameHash);
+  if Result.Kind = tnkTooLong then
+    I_Error('stringtochar8(): length of %s is > 8', [Result.Upper]);
+end;
+
+//==============================================================================
+//
 // R_CheckTextureNumForName
 // Check whether texture is available.
 // Filter out NoTexture indicator.
 //
 //==============================================================================
-function R_CheckTextureNumForName(const name: string): integer;
+function R_CheckTextureNumForName(const AName: string): integer;
 var
-  i: integer;
-  s: string;
-  check: name8_t;
+  LName: TRendererTextureName;
 begin
+  LName := R_FindTextureNum(AName);
   // "NoTexture" marker.
-  if name = '' then
-  begin
-    result := -1;
-    exit;
-  end;
-
-  // "NoTexture" marker.
-  if name[1] = '-' then
-  begin
-    result := 0;
-    exit;
-  end;
-
-  s := strupper(name);
-  check.s := TWadRoutines.stringtochar8(s);
-  result := R_NameHash.IndexOf(s);
-  if result >= 0 then
-    if result < numtextures then
-      if name8_t(textures[result].name).x[0] = check.x[0] then
-        if name8_t(textures[result].name).x[1] = check.x[1] then
-          exit;
-
-  for i := 0 to numtextures - 1 do
-    if name8_t(textures[i].name).x[0] = check.x[0] then
-      if name8_t(textures[i].name).x[1] = check.x[1] then
-      begin
-        result := i;
-        R_NameHash.Update(s, result);
-        exit;
-      end;
-
-  result := -1;
+  if LName.Kind = tnkNoTexture then
+    result := 0
+  else
+    result := LName.Index;
 end;
 
 //==============================================================================
@@ -1982,52 +1968,34 @@ end;
 // R_SafeTextureNumForName
 //
 //==============================================================================
-function R_SafeTextureNumForName(const name: string): integer;
+function R_SafeTextureNumForName(const AName: string): integer;
 var
-  i: integer;
-  s: string;
-  check: name8_t;
+  LName: TRendererTextureName;
 begin
-  if name = '' then
-  begin
-    I_Warning('R_SafeTextureNumForName(): Texture name is null.'#13#10);
-    result := R_RendererProfile.MissingTexture;
-    exit;
-  end;
-
-  // "NoTexture" marker.
-  if name[1] = '-' then
-  begin
-    result := R_RendererProfile.MissingTexture;
-    exit;
-  end;
-
-  s := strupper(name);
-  check.s := TWadRoutines.stringtochar8(s);
-  result := R_NameHash.IndexOf(s);
-  if result >= 0 then
-    if result < numtextures then
-      if name8_t(textures[result].name).x[0] = check.x[0] then
-        if name8_t(textures[result].name).x[1] = check.x[1] then
-          exit;
-
-  for i := 0 to numtextures - 1 do
-    if name8_t(textures[i].name).x[0] = check.x[0] then
-      if name8_t(textures[i].name).x[1] = check.x[1] then
+  LName := R_FindTextureNum(AName);
+  case LName.Kind of
+    tnkEmpty:
       begin
-        result := i;
-        R_NameHash.Update(s, result);
-        exit;
+        I_Warning('R_SafeTextureNumForName(): Texture name is null.'#13#10);
+        result := R_RendererProfile.MissingTexture;
       end;
-
+    // "NoTexture" marker.
+    tnkNoTexture:
+      result := R_RendererProfile.MissingTexture;
+    tnkFound:
+      result := LName.Index;
+  else
+    begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [name]);
+      I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [AName]);
 {$ELSE}
-  // the name of a custom colormap is not missing
-  if R_CustomColorMapForName(name) < 0 then
-    I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [name]);
+      // the name of a custom colormap is not missing
+      if R_CustomColorMapForName(AName) < 0 then
+        I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [AName]);
 {$ENDIF}
-  result := renderer_profile.MissingTexture;
+      result := renderer_profile.MissingTexture;
+    end;
+  end;
 end;
 
 //==============================================================================
@@ -2037,12 +2005,12 @@ end;
 //  aborts with error message.
 //
 //==============================================================================
-function R_TextureNumForName(const name: string): integer;
+function R_TextureNumForName(const AName: string): integer;
 begin
-  result := R_CheckTextureNumForName(name);
+  result := R_CheckTextureNumForName(AName);
 
   if result = -1 then
-    I_Error('R_TextureNumForName(): %s not found!', [name]);
+    I_Error('R_TextureNumForName(): %s not found!', [AName]);
 end;
 
 //==============================================================================
@@ -2050,28 +2018,28 @@ end;
 // R_NameForSideTexture
 //
 //==============================================================================
-function R_NameForSideTexture(const sn: SmallInt): char8_t;
+function R_NameForSideTexture(const ASide: SmallInt): char8_t;
 begin
   ZeroMemory(@result, SizeOf(Result));
   Result[0] := '-';
 
-  if TRendererProfiles.IsNoSideTexture(R_RendererProfile, sn) then
+  if TRendererProfiles.IsNoSideTexture(R_RendererProfile, ASide) then
     exit;
 
-  if sn >= numtextures then
+  if ASide >= numtextures then
     exit;
 
-  if (sn > 0) or not renderer_profile.CustomColormapsOnSides then
+  if (ASide > 0) or not renderer_profile.CustomColormapsOnSides then
   begin
-    Result := textures[sn].name;
+    Result := textures[ASide].name;
     Exit;
   end;
 
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   // the games that have custom colormaps on the sides (the profile says which)
-  if sn < -numcustomcolormaps then
+  if ASide < -numcustomcolormaps then
     exit;
-  Result := TWadRoutines.stringtochar8(customcolormaps[- sn - 1].name);
+  Result := TWadRoutines.stringtochar8(customcolormaps[- ASide - 1].name);
 {$ENDIF}
 end;
 
@@ -2083,57 +2051,57 @@ end;
 //==============================================================================
 procedure R_PrecacheLevel;
 var
-  plan: TRendererPrecachePlan;
-  planinput: TRendererPrecacheInput;
-  nextra: integer;
-  i: integer;
-  j: integer;
-  k: integer;
-  lump: integer;
-  texture: Ptexture_t;
-  th: Pthinker_t;
-  sf: Pspriteframe_t;
-  flatmemory: integer;
-  texturememory: integer;
-  spritememory: integer;
-  allocmemory: integer;
+  LPlan: TRendererPrecachePlan;
+  LPlaninput: TRendererPrecacheInput;
+  LNextra: integer;
+  LIndex: integer;
+  LSecond: integer;
+  LThird: integer;
+  LLump: integer;
+  LTexture: Ptexture_t;
+  LThinker: Pthinker_t;
+  LFrame: Pspriteframe_t;
+  LFlatmemory: integer;
+  LTexturememory: integer;
+  LSpritememory: integer;
+  LAllocmemory: integer;
 {$IFNDEF OPENGL}
-  flat: pointer;
+  LFlat: pointer;
 {$ENDIF}
 begin
   printf('R_PrecacheLevel()'#13#10);
 
-  if precache_planner = nil then
+  if not Assigned(precache_planner) then
     I_Error('R_PrecacheLevel(): R_ConfigurePrecache() was not called');
 
   // What the level uses is decided by TRendererPrecachePlanner; here the numbers are collected.
-  planinput.FlatCount := numflats;
-  planinput.TextureCount := numtextures;
-  planinput.SpriteCount := numspritespresent;
+  LPlaninput.FlatCount := numflats;
+  LPlaninput.TextureCount := numtextures;
+  LPlaninput.SpriteCount := numspritespresent;
 
-  SetLength(planinput.SectorFlats, numsectors * 2);
-  for i := 0 to numsectors - 1 do
+  SetLength(LPlaninput.SectorFlats, numsectors * 2);
+  for LIndex := 0 to numsectors - 1 do
   begin
-    planinput.SectorFlats[i * 2] := sectors[i].floorpic;
-    planinput.SectorFlats[i * 2 + 1] := sectors[i].ceilingpic;
+    LPlaninput.SectorFlats[LIndex * 2] := sectors[LIndex].floorpic;
+    LPlaninput.SectorFlats[LIndex * 2 + 1] := sectors[LIndex].ceilingpic;
   end;
 {$IFDEF HEXEN}
   // JVAL: Precaching animated flats
-  SetLength(planinput.ExtraFlats, animatedflatslist.Count);
-  for i := 0 to animatedflatslist.Count - 1 do
-    planinput.ExtraFlats[i] := animatedflatslist[i];
+  SetLength(LPlaninput.ExtraFlats, animatedflatslist.Count);
+  for LIndex := 0 to animatedflatslist.Count - 1 do
+    LPlaninput.ExtraFlats[LIndex] := animatedflatslist[LIndex];
 {$ENDIF}
 
-  SetLength(planinput.SideTextures, numsides * 3);
-  for i := 0 to numsides - 1 do
+  SetLength(LPlaninput.SideTextures, numsides * 3);
+  for LIndex := 0 to numsides - 1 do
   begin
-    planinput.SideTextures[i * 3] := sides[i].toptexture;
-    planinput.SideTextures[i * 3 + 1] := sides[i].midtexture;
-    planinput.SideTextures[i * 3 + 2] := sides[i].bottomtexture;
+    LPlaninput.SideTextures[LIndex * 3] := sides[LIndex].toptexture;
+    LPlaninput.SideTextures[LIndex * 3 + 1] := sides[LIndex].midtexture;
+    LPlaninput.SideTextures[LIndex * 3 + 2] := sides[LIndex].bottomtexture;
   end;
 {$IFDEF HEXEN}
   // JVAL: Precaching animated textures
-  nextra := animatedtextureslist.Count;
+  LNextra := animatedtextureslist.Count;
 {$ENDIF}
   // Sky texture is always present.
   // Note that F_SKY1 is the name used to
@@ -2142,115 +2110,115 @@ begin
   //  a wall texture, with an episode dependend
   //  name.
 {$IFDEF HEXEN}
-  SetLength(planinput.ExtraTextures, nextra + 2);
-  for i := 0 to nextra - 1 do
-    planinput.ExtraTextures[i] := animatedtextureslist[i];
-  planinput.ExtraTextures[nextra] := SkyTexture;
-  planinput.ExtraTextures[nextra + 1] := Sky2Texture;
+  SetLength(LPlaninput.ExtraTextures, LNextra + 2);
+  for LIndex := 0 to LNextra - 1 do
+    LPlaninput.ExtraTextures[LIndex] := animatedtextureslist[LIndex];
+  LPlaninput.ExtraTextures[LNextra] := SkyTexture;
+  LPlaninput.ExtraTextures[LNextra + 1] := Sky2Texture;
 {$ELSE}
-  SetLength(planinput.ExtraTextures, 1);
-  planinput.ExtraTextures[0] := skytexture;
+  SetLength(LPlaninput.ExtraTextures, 1);
+  LPlaninput.ExtraTextures[0] := skytexture;
 {$ENDIF}
 
-  nextra := 0;
-  th := TTickState.ThinkerCap.next;
-  while th <> @TTickState.ThinkerCap do
+  LNextra := 0;
+  LThinker := TTickState.ThinkerCap.next;
+  while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
-      inc(nextra);
-    th := th.next;
+    if @LThinker._function.acp1 = @P_MobjThinker then
+      inc(LNextra);
+    LThinker := LThinker.next;
   end;
-  SetLength(planinput.ObjectSprites, nextra);
-  nextra := 0;
-  th := TTickState.ThinkerCap.next;
-  while th <> @TTickState.ThinkerCap do
+  SetLength(LPlaninput.ObjectSprites, LNextra);
+  LNextra := 0;
+  LThinker := TTickState.ThinkerCap.next;
+  while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @P_MobjThinker then
     begin
-      planinput.ObjectSprites[nextra] := Pmobj_t(th).sprite;
-      inc(nextra);
+      LPlaninput.ObjectSprites[LNextra] := Pmobj_t(LThinker).sprite;
+      inc(LNextra);
     end;
-    th := th.next;
+    LThinker := LThinker.next;
   end;
 
-  plan := precache_planner.Plan(planinput);
+  LPlan := precache_planner.Plan(LPlaninput);
 
   // Precache flats.
-  flatmemory := 0;
-  allocmemory := GetAllocMemSize;
+  LFlatmemory := 0;
+  LAllocmemory := GetAllocMemSize;
 
   printf(' Precaching flats'#13#10);
-  for i := 0 to numflats - 1 do
+  for LIndex := 0 to numflats - 1 do
   begin
-    if plan.FlatPresent[i] then
+    if LPlan.FlatPresent[LIndex] then
     begin
-      lump := R_GetLumpForFlat(i);
+      LLump := R_GetLumpForFlat(LIndex);
 {$IFDEF OPENGL}
-      TWadRoutines.W_CacheLumpNum(lump, PU_CACHE);
+      TWadRoutines.W_CacheLumpNum(LLump, PU_CACHE);
 {$ELSE}
-      flat := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-      TRendererCacheFlats.R_ReadDS32Cache(i);
-      Z_ChangeTag(flat, PU_CACHE);
+      LFlat := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+      TRendererCacheFlats.R_ReadDS32Cache(LIndex);
+      Z_ChangeTag(LFlat, PU_CACHE);
 {$ENDIF}
-      flatmemory := flatmemory + TWadRoutines.W_LumpLength(lump);
+      LFlatmemory := LFlatmemory + TWadRoutines.W_LumpLength(LLump);
     end;
   end;
 
-  allocmemory := GetAllocMemSize - allocmemory;
-  printf('%6d KB memory usage for flats'#13#10, [(flatmemory + allocmemory) div 1024]);
+  LAllocmemory := GetAllocMemSize - LAllocmemory;
+  printf('%6d KB memory usage for flats'#13#10, [(LFlatmemory + LAllocmemory) div 1024]);
 
   // Precache textures.
-  texturememory := 0;
-  allocmemory := GetAllocMemSize;
+  LTexturememory := 0;
+  LAllocmemory := GetAllocMemSize;
 
   printf(' Precaching textures'#13#10);
 {$IFNDEF OPENGL}
   dc_mod := 0;
   dc_texturemod := 0;
 {$ENDIF}
-  for i := 0 to numtextures - 1 do
+  for LIndex := 0 to numtextures - 1 do
   begin
-    if not plan.TexturePresent[i] then
+    if not LPlan.TexturePresent[LIndex] then
       continue;
 
-    texture := textures[i];
+    LTexture := textures[LIndex];
 
-    for j := 0 to texture.patchcount - 1 do
+    for LSecond := 0 to LTexture.patchcount - 1 do
     begin
-      lump := texture.patches[j].patch;
-      texturememory := texturememory + TWadRoutines.W_LumpLength(lump);
-      TWadRoutines.W_CacheLumpNum(lump, PU_CACHE);
+      LLump := LTexture.patches[LSecond].patch;
+      LTexturememory := LTexturememory + TWadRoutines.W_LumpLength(LLump);
+      TWadRoutines.W_CacheLumpNum(LLump, PU_CACHE);
     end;
 {$IFNDEF OPENGL}
-    TRendererCacheWalls.R_Precache32bittexture(i);
+    TRendererCacheWalls.R_Precache32bittexture(LIndex);
 {$ENDIF}
   end;
-  allocmemory := GetAllocMemSize - allocmemory;
-  printf('%6d KB memory usage for textures'#13#10, [(texturememory + allocmemory) div 1024]);
+  LAllocmemory := GetAllocMemSize - LAllocmemory;
+  printf('%6d KB memory usage for textures'#13#10, [(LTexturememory + LAllocmemory) div 1024]);
 
   // Precache sprites.
-  spritememory := 0;
-  allocmemory := GetAllocMemSize;
+  LSpritememory := 0;
+  LAllocmemory := GetAllocMemSize;
 
   printf(' Precaching sprites'#13#10);
-  for i := 0 to numspritespresent - 1 do
+  for LIndex := 0 to numspritespresent - 1 do
   begin
-    if plan.SpritePresent[i] then
+    if LPlan.SpritePresent[LIndex] then
     begin
-      for j := 0 to sprites[i].numframes - 1 do
+      for LSecond := 0 to sprites[LIndex].numframes - 1 do
       begin
-        sf := @sprites[i].spriteframes[j];
-        for k := 0 to 7 do
+        LFrame := @sprites[LIndex].spriteframes[LSecond];
+        for LThird := 0 to 7 do
         begin
-          lump := firstspritelump + sf.lump[k];
-          spritememory := spritememory + TWadRoutines.W_LumpLength(lump);
-          TWadRoutines.W_CacheLumpNum(lump, PU_CACHE);
+          LLump := firstspritelump + LFrame.lump[LThird];
+          LSpritememory := LSpritememory + TWadRoutines.W_LumpLength(LLump);
+          TWadRoutines.W_CacheLumpNum(LLump, PU_CACHE);
         end;
       end;
     end;
   end;
-  allocmemory := GetAllocMemSize - allocmemory;
-  printf('%6d KB memory usage for sprites'#13#10, [(spritememory + allocmemory) div 1024]);
+  LAllocmemory := GetAllocMemSize - LAllocmemory;
+  printf('%6d KB memory usage for sprites'#13#10, [(LSpritememory + LAllocmemory) div 1024]);
 end;
 
 //==============================================================================
