@@ -32,7 +32,7 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 
 ## Comandi della finestra
 
-Solo con `-glwindow` (tasti fissi, cvar ai valori predefiniti: `cl_run 1`, `sensitivity 5`, `m_yaw` e `m_pitch 0.022`, `cl_yawspeed` e `cl_pitchspeed 140`):
+Solo con `-glwindow` (cvar ai valori predefiniti: `cl_run 1`, `sensitivity 5`, `m_yaw` e `m_pitch 0.022`, `cl_yawspeed` e `cl_pitchspeed 140`). I tasti passano dai **bind** (vedi "Bind e file di configurazione"); questi sono quelli che il programma lega all'avvio:
 
 | Tasto | Azione |
 |---|---|
@@ -52,7 +52,24 @@ Solo con `-glwindow` (tasti fissi, cvar ai valori predefiniti: `cl_run 1`, `sens
 
 La finestra attiva tiene il cursore (nascosto, chiuso nell'immagine); Alt+Tab lo libera. Si legge un comando per frame del server (`sv_fps`, 20 al secondo).
 
-I tasti delle armi sono quelli del `default.cfg` del gioco: il testo del bind va nel buffer della console del client all'arrivo dell'evento (anche con la ripetizione del tasto tenuto, come in `CL_KeyEvent`) e il buffer gira subito dopo i messaggi della finestra. `weapon`, `weapnext` e `weapprev` sono comandi di `cgame` (`CG_CONSOLE_COMMAND`); l'arma scelta torna nel comando utente con `CG_SETUSERCMDVALUE`.
+Il testo del bind va nel buffer della console del client all'arrivo dell'evento (anche con la ripetizione del tasto tenuto, come in `CL_KeyEvent`) e il buffer gira subito dopo i messaggi della finestra. `weapon`, `weapnext` e `weapprev` sono comandi di `cgame` (`CG_CONSOLE_COMMAND`); l'arma scelta torna nel comando utente con `CG_SETUSERCMDVALUE`.
+
+### Bind e file di configurazione
+
+`bind tasto [comando]`, `unbind tasto`, `unbindall`, `bindlist` (`Key_Bind_f` e gli altri di `cl_keys.c`), nella console del client. La tabella e' una sola ed e' la stessa che `cgame` legge (`trap_Key_GetBinding`, `TQ3ClientKeys`). I nomi dei tasti sono quelli del C (`SPACE`, `CTRL`, `MOUSE1`, `MWHEELUP`, `F1`...; le lettere minuscole: `bind W` lega un tasto che non arriva mai, come nel C). Un comando `+nome` va come `+nome tasto 0` alla pressione e `-nome tasto 0` al rilascio; gli altri solo alla pressione. I comandi `+forward`, `+back`, `+moveleft`, `+moveright`, `+left`, `+right`, `+lookup`, `+lookdown`, `+moveup`, `+movedown`, `+speed`, `+strafe`, `+mlook` (non fa nulla: lo sguardo e' sempre libero), `+attack` e `+button0`..`+button14` sono quelli di `CL_InitInput`, con due tasti per pulsante; `+scores` e `+zoom` sono di `cgame`. Esc e il tasto della console non si legano. Quando la finestra perde il fuoco i tasti premuti si rilasciano (`Key_ClearStates`). Ogni bind vale solo per l'esecuzione: non si scrive `q3config.cfg`.
+
+All'avvio della finestra (`TQ3StartupConfig`), in quest'ordine:
+
+1. `exec default.cfg` del gioco (quello di OpenArena comincia con `unbindall`);
+2. i bind del programma, cioe' la tabella sopra: i tasti che rispondevano prima restano uguali anche se il `default.cfg` ne dice altri o nessuno (PagSu guarda in alto e PagGiu in basso, al contrario di OpenArena);
+3. `exec autoexec.cfg`: l'utente ha l'ultima parola;
+4. di nuovo le righe `+set` della riga di comando (`Com_StartupVariable`).
+
+Tutto questo gira nella console del **client**: un `set g_gametype`, un `seta sv_*` o un `map` in `autoexec.cfg` non arrivano al server (nel C la console e' una sola); per il server si usa la riga di comando (`+set`, `+exec`).
+
+Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; Fine (`centerview`), `t` (`messagemode`), F3, F11 e Pausa vanno al server, che non li conosce.
+
+Differenze dal C: `q3config.cfg` e l'opzione `safe` non ci sono; un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT`; `centerview` non c'e'.
 
 ### La console
 
@@ -66,7 +83,7 @@ Si disegna la meta' alta con sfondo (`console`), linea rossa, le ultime righe st
 
 **Incolla** (`Field_Paste`, `Sys_GetClipboardData`): **Ctrl+V** o **Maiusc+Ins** mettono al cursore il testo degli appunti (`CF_TEXT`, code page ANSI) come se fosse battuto, senza eseguirlo. Come nel C: il testo si ferma al primo a capo o backspace dopo la prima parola; la riga resta di 255 caratteri; i byte da 128 in su (lettere accentate) si perdono, perche' `char` ha il segno, anche se battute entrano; `` ` `` e `~`, che da tastiera non entrano, incollati entrano; tabulazioni e altri controlli si ignorano. Un Ctrl+V (carattere 22) dentro gli appunti nel C richiamerebbe l'incolla senza fine: qui si ignora. Gli appunti sono `IClipboardText` (`Framework\Platform`), passati dal solo `Quake3Server.dpr`.
 
-**`exec`** (`Cmd_Exec_f`, gia' in `Framework\Console`): `exec nome` (o `+exec server.cfg`) legge il file dalla cartella del gioco (`baseoa`, `fs_game`, i `.pk3`), aggiunge `.cfg` se manca l'estensione e inserisce il testo in testa al buffer; vale per la console del server e per quella del client. All'avvio nessun `.cfg` (`default.cfg`, `autoexec.cfg`) viene eseguito da solo.
+**`exec`** (`Cmd_Exec_f`, gia' in `Framework\Console`): `exec nome` (o `+exec server.cfg`) legge il file dalla cartella del gioco (`baseoa`, `fs_game`, i `.pk3`), aggiunge `.cfg` se manca l'estensione e inserisce il testo in testa al buffer; vale per la console del server e per quella del client. All'avvio della finestra girano `default.cfg` e `autoexec.cfg` (vedi "Bind e file di configurazione"); senza finestra nessun `.cfg`.
 
 **Restano fuori**: sovrascrittura, colori `^x` nella riga di input, animazione di discesa e scritta di versione.
 
@@ -98,7 +115,11 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 | `CL_Connect_f`, `CL_CheckForResend`, `CL_WritePacket` | `TQ3DummyClient` sopra `TQ3ClientNetwork` |
 | `CL_KeyEvent`, `Key_ClearStates` (`cl_keys.c`) | `TQ3InputState` |
 | `CL_CreateCmd`, `CL_AdjustAngles`, `CL_CmdButtons`, `CL_KeyMove`, `CL_MouseMove` (`cl_input.c`) | `TQ3UserCmdBuilder` |
-| `CL_KeyEvent` (bind senza `+`), rotella di `MainWndProc` | `TQ3KeyBindings` |
+| `CL_KeyEvent` (i bind), `CL_AddKeyUpCommands`, `Key_ClearStates`, rotella di `MainWndProc` | `TQ3KeyBindings` |
+| `MapKey`, `s_scantokey` | `TQ3KeyNumbers` |
+| `Key_Bind_f`, `Key_Unbind_f`, `Key_Unbindall_f`, `Key_Bindlist_f` | `TQ3BindCommands` sopra `TQ3ClientKeys` (`Q3Host`) |
+| `kbutton_t`, `IN_KeyDown`, `IN_KeyUp`, `CL_InitInput` | `TQ3KeyButton`, `TQ3ButtonSet` |
+| le righe `exec` di `Com_Init` | `TQ3StartupConfig` |
 | `CL_GameCommand` | `TQ3ClientGame.ConsoleCommand` |
 | `CL_KeyEvent` (tasto della console), `CL_CharEvent`, `Console_Key` | `TQ3ConsoleInput` |
 | `field_t`, `Field_CharEvent`, `Field_KeyDownEvent`, `Field_VariableSizeDraw` | `TQ3ConsoleField` |
@@ -118,9 +139,9 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 ## Differenze dal C e cose non fatte
 
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
-- **Input al minimo**: tasti fissi (niente `bind` ne' cvar del client), niente joystick ne' riga di chat a parte (`messagemode`; la console c'e', vedi "La console"); gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
+- **Input**: `bind` e i file di configurazione solo con la finestra, niente cvar del client per mouse e velocita', niente joystick ne' riga di chat a parte (`messagemode`; la console c'e', vedi "La console"); gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`**, i `.cfg` eseguiti da soli all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
+- **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`**, `q3config.cfg` e i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

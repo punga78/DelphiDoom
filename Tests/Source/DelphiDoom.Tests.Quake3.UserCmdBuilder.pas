@@ -12,8 +12,8 @@ unit DelphiDoom.Tests.Quake3.UserCmdBuilder;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Net.Q3.Types, DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf,
-  DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Console.Intf;
+  DUnitX.TestFramework, DelphiDoom.Net.Q3.Types, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf,
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Tests.Quake3.InputRig;
 
 type
   /// <summary>A mouse that moved what it was told, once</summary>
@@ -42,7 +42,7 @@ type
   // stile-ok: S05 la fixture e il suo finto
   TTestQ3UserCmdBuilder = class
   strict private
-    FSink: IGameHostEventSink;
+    FRig: TQ3InputRig;
     FMouse: TQ3FakeMouseLook;
     FConsole: TQ3FakeConsoleState;
     FSource: IQ3UserCmdSource;
@@ -55,6 +55,10 @@ type
   public
     [Setup]
     procedure Setup;
+    [TearDown]
+    procedure TearDown;
+    [Test]
+    procedure UnBindCambiatoDovrebbeCambiareIlComando;
     [Test]
     procedure SenzaTastiDovrebbeAvereSoloTempoEArma;
     [Test]
@@ -92,8 +96,7 @@ type
 implementation
 
 uses
-  System.SysUtils, Winapi.Windows, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Quake3.Input.State,
-  DelphiDoom.Quake3.Input.UserCmdBuilder;
+  System.SysUtils, Winapi.Windows, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Quake3.Input.UserCmdBuilder;
 
 const
   ANGLE_PITCH = 0;
@@ -113,16 +116,13 @@ begin
 end;
 
 procedure TTestQ3UserCmdBuilder.Setup;
-var
-  LState: TQ3InputState;
-  LKeys: IQ3KeyInput;
 begin
-  LState := TQ3InputState.Create;
-  LKeys := LState;
-  FSink := LState;
+  // the keys go through the bindings of the start to the buttons, as in the program
+  FRig := TQ3InputRig.Create;
+  FRig.Startup;
   FMouse := TQ3FakeMouseLook.Create;
   FConsole := TQ3FakeConsoleState.Create;
-  FSource := TQ3UserCmdBuilder.Create(LKeys, FMouse, FConsole);
+  FSource := TQ3UserCmdBuilder.Create(FRig.State, FRig.Buttons, FMouse, FConsole);
   FContext := Default(TQ3CommandContext);
   FContext.ServerTime := 1000;
   FContext.Milliseconds := 50;
@@ -131,22 +131,27 @@ begin
   FContext.Gamestate := 1;
 end;
 
-procedure TTestQ3UserCmdBuilder.Down(AKey: Integer);
-var
-  LEvent: TGameHostEvent;
+procedure TTestQ3UserCmdBuilder.TearDown;
 begin
-  LEvent := TGameHostEvent.Make(hekKeyDown);
-  LEvent.VirtualKey := AKey;
-  FSink.Post(LEvent);
+  FSource := nil;
+  FRig.Free;
+end;
+
+procedure TTestQ3UserCmdBuilder.Down(AKey: Integer);
+begin
+  FRig.Down(AKey);
 end;
 
 procedure TTestQ3UserCmdBuilder.Up(AKey: Integer);
-var
-  LEvent: TGameHostEvent;
 begin
-  LEvent := TGameHostEvent.Make(hekKeyUp);
-  LEvent.VirtualKey := AKey;
-  FSink.Post(LEvent);
+  FRig.Up(AKey);
+end;
+
+procedure TTestQ3UserCmdBuilder.UnBindCambiatoDovrebbeCambiareIlComando;
+begin
+  FRig.Command('bind w +back');
+  Down(Ord('W'));
+  Assert.AreEqual<Integer>(-127, Command.ForwardMove);
 end;
 
 function TTestQ3UserCmdBuilder.Command: TQ3UserCmd;

@@ -25,33 +25,32 @@ uses
 type
   /// <summary>
   ///   CL_CreateCmd with the default values of the cvars (cl_run 1, sensitivity 5, m_yaw and m_pitch 0.022,
-  ///   cl_yawspeed and cl_pitchspeed 140) and fixed keys. The events of the window have no time, so a movement key
-  ///   that went up during the frame counts as half of it (what the C does without a time)
+  ///   cl_yawspeed and cl_pitchspeed 140) from the buttons the bindings press. The events of the window have no
+  ///   time, so a button let go during the frame counts as half of it (what the C does without a time)
   /// </summary>
   TQ3UserCmdBuilder = class(TInterfacedObject, IQ3UserCmdSource)
   strict private
     FKeys: IQ3KeyInput;
+    FButtons: IQ3ButtonState;
     FMouse: IQ3MouseLook;
     FConsole: IQ3ConsoleState;
     FYaw: Single;
     FPitch: Single;
     FGamestate: Integer;
     function IsConsoleOpen: Boolean;
-    function KeyState(const AKeys: array of Integer): Single;
-    function IsActive(const AKeys: array of Integer): Boolean;
-    function IsSent(const AKeys: array of Integer): Boolean;
     procedure AdjustAngles(AMilliseconds: Integer);
-    procedure Buttons(var ACommand: TQ3UserCmd);
+    procedure CommandButtons(var ACommand: TQ3UserCmd);
     procedure KeyMove(var ACommand: TQ3UserCmd);
     procedure MouseMove(var ACommand: TQ3UserCmd; ASensitivity: Single);
     class function ClampChar(AValue: Integer): ShortInt; static;
     class function AngleToShort(AAngle: Single): Integer; static;
   public
     /// <summary>
-    ///   AMouse may be nil (no mouse); AConsole is the console of the window (nil: there is none).
-    ///   EArgumentNilException if AKeys is nil
+    ///   AKeys says whether any key is down, AButtons what the bindings pressed; AMouse may be nil (no mouse);
+    ///   AConsole is the console of the window (nil: there is none). EArgumentNilException if AKeys or AButtons
+    ///   is nil
     /// </summary>
-    constructor Create(const AKeys: IQ3KeyInput; const AMouse: IQ3MouseLook;
+    constructor Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState; const AMouse: IQ3MouseLook;
       const AConsole: IQ3ConsoleState = nil);
     /// <summary>The view angles start from 0 again with every gamestate (CL_ClearState)</summary>
     function CreateCommand(const AContext: TQ3CommandContext): TQ3HostUserCmd;
@@ -60,30 +59,13 @@ type
 implementation
 
 uses
-  System.SysUtils, Winapi.Windows;
+  System.SysUtils;
 
 const
   PITCH_ANGLE = 0;
   YAW_ANGLE = 1;
-  // the bindings, close to the default.cfg of the game
-  KEYS_FORWARD: array[0..1] of Integer = (Ord('W'), VK_UP);
-  KEYS_BACK: array[0..1] of Integer = (Ord('S'), VK_DOWN);
-  KEYS_MOVE_LEFT: array[0..0] of Integer = (Ord('A'));
-  KEYS_MOVE_RIGHT: array[0..0] of Integer = (Ord('D'));
-  KEYS_TURN_LEFT: array[0..0] of Integer = (VK_LEFT);
-  KEYS_TURN_RIGHT: array[0..0] of Integer = (VK_RIGHT);
-  KEYS_LOOK_UP: array[0..0] of Integer = (VK_PRIOR);
-  KEYS_LOOK_DOWN: array[0..0] of Integer = (VK_NEXT);
-  KEYS_UP: array[0..0] of Integer = (VK_SPACE);
-  KEYS_DOWN: array[0..0] of Integer = (Ord('C'));
-  KEYS_SPEED: array[0..0] of Integer = (VK_SHIFT);
-  KEYS_STRAFE: array[0..0] of Integer = (VK_MENU);
-  KEYS_ATTACK: array[0..1] of Integer = (VK_CONTROL, VK_LBUTTON);
-  KEYS_USE_HOLDABLE: array[0..0] of Integer = (VK_RETURN);
   // usercmd_t buttons
-  BUTTON_ATTACK = 1;
   BUTTON_TALK = 2;
-  BUTTON_USE_HOLDABLE = 4;
   BUTTON_WALKING = 16;
   BUTTON_ANY = 2048;
   RUN_SPEED = 127;
@@ -100,13 +82,16 @@ const
 
 { TQ3UserCmdBuilder }
 
-constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AMouse: IQ3MouseLook;
-  const AConsole: IQ3ConsoleState);
+constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState;
+  const AMouse: IQ3MouseLook; const AConsole: IQ3ConsoleState);
 begin
   inherited Create;
   if not Assigned(AKeys) then
     raise EArgumentNilException.Create('AKeys');
+  if not Assigned(AButtons) then
+    raise EArgumentNilException.Create('AButtons');
   FKeys := AKeys;
+  FButtons := AButtons;
   FMouse := AMouse;
   FConsole := AConsole;
 end;
@@ -131,63 +116,31 @@ begin
   Result := Trunc(AAngle * 65536 / 360) and $FFFF;
 end;
 
-// CL_KeyState: the fraction of the frame the button was down
-function TQ3UserCmdBuilder.KeyState(const AKeys: array of Integer): Single;
-var
-  LKey: Integer;
-begin
-  Result := 0;
-  for LKey in AKeys do
-    if FKeys.IsHeld(LKey) then
-      Exit(1)
-    else if FKeys.WasReleased(LKey) then
-      Result := 0.5;
-end;
-
-// b->active
-function TQ3UserCmdBuilder.IsActive(const AKeys: array of Integer): Boolean;
-var
-  LKey: Integer;
-begin
-  Result := False;
-  for LKey in AKeys do
-    if FKeys.IsHeld(LKey) then
-      Exit(True);
-end;
-
-// b->active || b->wasPressed: a button pressed and let go within the frame is sent too
-function TQ3UserCmdBuilder.IsSent(const AKeys: array of Integer): Boolean;
-var
-  LKey: Integer;
-begin
-  Result := False;
-  for LKey in AKeys do
-    if FKeys.IsHeld(LKey) or FKeys.WasPressed(LKey) then
-      Exit(True);
-end;
-
 procedure TQ3UserCmdBuilder.AdjustAngles(AMilliseconds: Integer);
 var
   LSpeed: Single;
 begin
   LSpeed := 0.001 * AMilliseconds;
-  if IsActive(KEYS_SPEED) then
+  if FButtons.IsActive(qbSpeed) then
     LSpeed := LSpeed * TURN_SPEED_KEY;
-  if not IsActive(KEYS_STRAFE) then
+  if not FButtons.IsActive(qbStrafe) then
   begin
-    FYaw := FYaw - LSpeed * TURN_SPEED * KeyState(KEYS_TURN_RIGHT);
-    FYaw := FYaw + LSpeed * TURN_SPEED * KeyState(KEYS_TURN_LEFT);
+    FYaw := FYaw - LSpeed * TURN_SPEED * FButtons.State(qbTurnRight);
+    FYaw := FYaw + LSpeed * TURN_SPEED * FButtons.State(qbTurnLeft);
   end;
-  FPitch := FPitch - LSpeed * TURN_SPEED * KeyState(KEYS_LOOK_UP);
-  FPitch := FPitch + LSpeed * TURN_SPEED * KeyState(KEYS_LOOK_DOWN);
+  FPitch := FPitch - LSpeed * TURN_SPEED * FButtons.State(qbLookUp);
+  FPitch := FPitch + LSpeed * TURN_SPEED * FButtons.State(qbLookDown);
 end;
 
-procedure TQ3UserCmdBuilder.Buttons(var ACommand: TQ3UserCmd);
+// CL_CmdButtons
+procedure TQ3UserCmdBuilder.CommandButtons(var ACommand: TQ3UserCmd);
+var
+  LButton: TQ3Button;
 begin
-  if IsSent(KEYS_ATTACK) then
-    ACommand.Buttons := ACommand.Buttons or BUTTON_ATTACK;
-  if IsSent(KEYS_USE_HOLDABLE) then
-    ACommand.Buttons := ACommand.Buttons or BUTTON_USE_HOLDABLE;
+  // a button pressed and let go within the frame is sent too
+  for LButton := qbButton0 to qbButton14 do
+    if FButtons.IsActive(LButton) or FButtons.WasPressed(LButton) then
+      ACommand.Buttons := ACommand.Buttons or (1 shl (Ord(LButton) - Ord(qbButton0)));
   // cls.keyCatchers: the others see the player talking, and no key counts as "any"
   if IsConsoleOpen then
     ACommand.Buttons := ACommand.Buttons or BUTTON_TALK
@@ -204,24 +157,24 @@ var
 begin
   // cl_run is 1: the speed key walks
   LSpeed := RUN_SPEED;
-  if IsActive(KEYS_SPEED) then
+  if FButtons.IsActive(qbSpeed) then
   begin
     ACommand.Buttons := ACommand.Buttons or BUTTON_WALKING;
     LSpeed := WALK_SPEED;
   end;
   // every += of the C truncates toward zero on its own
   LSide := 0;
-  if IsActive(KEYS_STRAFE) then
+  if FButtons.IsActive(qbStrafe) then
   begin
-    LSide := Trunc(LSide + LSpeed * KeyState(KEYS_TURN_RIGHT));
-    LSide := Trunc(LSide - LSpeed * KeyState(KEYS_TURN_LEFT));
+    LSide := Trunc(LSide + LSpeed * FButtons.State(qbTurnRight));
+    LSide := Trunc(LSide - LSpeed * FButtons.State(qbTurnLeft));
   end;
-  LSide := Trunc(LSide + LSpeed * KeyState(KEYS_MOVE_RIGHT));
-  LSide := Trunc(LSide - LSpeed * KeyState(KEYS_MOVE_LEFT));
-  LUp := Trunc(LSpeed * KeyState(KEYS_UP));
-  LUp := Trunc(LUp - LSpeed * KeyState(KEYS_DOWN));
-  LForward := Trunc(LSpeed * KeyState(KEYS_FORWARD));
-  LForward := Trunc(LForward - LSpeed * KeyState(KEYS_BACK));
+  LSide := Trunc(LSide + LSpeed * FButtons.State(qbMoveRight));
+  LSide := Trunc(LSide - LSpeed * FButtons.State(qbMoveLeft));
+  LUp := Trunc(LSpeed * FButtons.State(qbUp));
+  LUp := Trunc(LUp - LSpeed * FButtons.State(qbDown));
+  LForward := Trunc(LSpeed * FButtons.State(qbForward));
+  LForward := Trunc(LForward - LSpeed * FButtons.State(qbBack));
   ACommand.ForwardMove := ClampChar(LForward);
   ACommand.RightMove := ClampChar(LSide);
   ACommand.UpMove := ClampChar(LUp);
@@ -248,7 +201,7 @@ begin
   if (LX = 0) and (LY = 0) then
     Exit;
   // freelook, unless the strafe key turns the mouse into movement
-  if IsActive(KEYS_STRAFE) then
+  if FButtons.IsActive(qbStrafe) then
   begin
     ACommand.RightMove := ClampChar(Trunc(ACommand.RightMove + MOUSE_SIDE * LX));
     ACommand.ForwardMove := ClampChar(Trunc(ACommand.ForwardMove - MOUSE_FORWARD * LY));
@@ -278,7 +231,7 @@ begin
   LOldPitch := FPitch;
   LCommand := Default(TQ3UserCmd);
   AdjustAngles(LMilliseconds);
-  Buttons(LCommand);
+  CommandButtons(LCommand);
   KeyMove(LCommand);
   MouseMove(LCommand, AContext.Sensitivity);
   // the angles must not wrap
@@ -291,6 +244,7 @@ begin
   LCommand.Angles[PITCH_ANGLE] := AngleToShort(FPitch);
   LCommand.Angles[YAW_ANGLE] := AngleToShort(FYaw);
   FKeys.NextFrame;
+  FButtons.NextFrame;
   Move(LCommand, Result[0], SizeOf(Result));
 end;
 
