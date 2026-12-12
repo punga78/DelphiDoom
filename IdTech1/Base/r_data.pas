@@ -342,6 +342,7 @@ implementation
 
 uses
   DelphiDoom.Renderer.Profiles,
+  DelphiDoom.Renderer.FlatNameSearch,
   DelphiDoom.Renderer.TextureNameSearch,
   DelphiDoom.TextureDefs.Types,
   DelphiDoom.Imaging.Types,
@@ -1776,6 +1777,51 @@ end;
 
 //==============================================================================
 //
+// R_AppendFlat
+// A flat of a lump outside F_START, F_END: the new number is the last one.
+// size is not set, as it never was for the flats appended by name
+//
+//==============================================================================
+function R_AppendFlat(const ALump: integer): integer;
+begin
+  result := numflats;
+  realloc(pointer(flats), numflats * SizeOf(pointer), (numflats + 1) * SizeOf(pointer));
+  inc(numflats);
+
+  flats[result] := malloc(SizeOf(flat_t));
+  flats[result].name := TWadRoutines.W_GetNameForNum(ALump);
+  flats[result].translation := result;
+  flats[result].lump := ALump;
+{$IFNDEF OPENGL}
+  flats[result].flat32 := nil;
+{$ENDIF}
+  // JVAL: 9 December 2007, Added terrain types
+  flats[result].terraintype := R_FlatTerrainType(flats[result].name);
+end;
+
+//==============================================================================
+//
+// R_FindOrAppendFlat
+// AName is not a flat between F_START and F_END and ALump is the lump found for
+// it: the search of IdTech1\Renderer on flats[], the hash of the names stays here
+//
+//==============================================================================
+function R_FindOrAppendFlat(const AName: string; const ALump: integer): integer;
+var
+  LText: string;
+begin
+  LText := strupper(AName);
+  result := TRendererFlatNameSearch.Find(LText, ALump, PRendererFlatList(flats), numflats,
+    NativeInt(@Pflat_t(nil)^.lump), R_NameHash);
+  if result < 0 then
+  begin
+    result := R_AppendFlat(ALump);
+    R_NameHash.Update(LText, result);
+  end;
+end;
+
+//==============================================================================
+//
 // R_FlatNumForName
 // Retrieval, get a flat number for a flat name.
 //
@@ -1783,7 +1829,6 @@ end;
 function R_FlatNumForName(const AName: string): integer;
 var
   LIndex: integer;
-  LText: string;
 begin
 {$IFDEF STRIFE}
   LIndex := TWadRoutines.W_CheckNumForName(AName, TYPE_FLOOR);
@@ -1802,39 +1847,7 @@ begin
         I_Error('R_FlatNumForName(): %s not found!', [AName]);
     end;
 
-    LText := strupper(AName);
-    result := R_NameHash.IndexOf(LText);
-    if result >= 0 then
-      if result < numflats then
-        if flats[result].lump = LIndex then
-          Exit;
-
-    result := numflats;
-    while result > 0 do
-    begin
-      dec(result);
-      if flats[result].lump = LIndex then
-      begin
-        R_NameHash.Update(LText, result);
-        exit;
-      end;
-    end;
-
-    // JVAL: Found a flat outside F_START, F_END
-    result := numflats;
-    realloc(pointer(flats), numflats * SizeOf(pointer), (numflats + 1) * SizeOf(pointer));
-    inc(numflats);
-
-    flats[result] := malloc(SizeOf(flat_t));
-    flats[result].name := TWadRoutines.W_GetNameForNum(LIndex);
-    flats[result].translation := result;
-    flats[result].lump := LIndex;
-{$IFNDEF OPENGL}
-    flats[result].flat32 := nil;
-{$ENDIF}
-    // JVAL: 9 December 2007, Added terrain types
-    flats[result].terraintype := R_FlatTerrainType(flats[result].name);
-    R_NameHash.Update(LText, result);
+    result := R_FindOrAppendFlat(AName, LIndex);
   end;
 end;
 
@@ -1846,7 +1859,6 @@ end;
 function R_SafeFlatNumForName(const AName: string): integer;
 var
   LIndex: integer;
-  LText: string;
 begin
   LIndex := TWadRoutines.W_CheckNumForName2(AName, firstflat, lastflat);
   if LIndex > -1 then
@@ -1860,40 +1872,8 @@ begin
       exit;
     end;
 
-    LText := strupper(AName);
-    result := R_NameHash.IndexOf(LText);
-    if result >= 0 then
-      if result < numflats then
-        if flats[result].lump = LIndex then
-          Exit;
-
-    result := numflats;
-    while result > 0 do
-    begin
-      dec(result);
-      if flats[result].lump = LIndex then
-      begin
-        R_NameHash.Update(LText, result);
-        exit;
-      end;
-    end;
-
-    // JVAL: Found a flat outside F_START, F_END
-    result := numflats;
-    realloc(pointer(flats), numflats * SizeOf(pointer), (numflats + 1) * SizeOf(pointer));
-    inc(numflats);
-
-    flats[result] := malloc(SizeOf(flat_t));
-    flats[result].name := TWadRoutines.W_GetNameForNum(LIndex);
-    flats[result].translation := result;
-    flats[result].lump := LIndex;
-{$IFNDEF OPENGL}
-    flats[result].flat32 := nil;
-{$ENDIF}
-    // JVAL: 9 December 2007, Added terrain types
-    flats[result].terraintype := R_FlatTerrainType(flats[result].name);
-    R_NameHash.Update(LText, result);
-  end
+    result := R_FindOrAppendFlat(AName, LIndex);
+  end;
 end;
 
 //==============================================================================
