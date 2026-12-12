@@ -56,6 +56,16 @@ type
     procedure ScrollBottom;
   end;
 
+  /// <summary>A completer that writes down the line it gets and answers with a fixed one</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeConsoleCompleter = class(TInterfacedObject, IQ3ConsoleCompleter)
+  public
+    /// <summary>The text of each call, each followed by "|"</summary>
+    Seen: string;
+    /// <inheritdoc/>
+    procedure Complete(var AState: TQ3ConsoleFieldState);
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -71,6 +81,8 @@ type
     FNotifyKeeper: IQ3ConsoleNotify;
     FScrolling: TQ3FakeConsoleScrolling;
     FScrollingKeeper: IQ3ConsoleScrolling;
+    FCompleter: TQ3FakeConsoleCompleter;
+    FCompleterKeeper: IQ3ConsoleCompleter;
     procedure Turn(ADelta: Integer; AModifiers: TGameHostModifiers = []);
     procedure Chord(AKey: Integer; AModifiers: TGameHostModifiers);
     procedure Enter(const AText: string);
@@ -129,6 +141,14 @@ type
     procedure CtrlHomeECtrlFineDovrebberoAndareAgliEstremi;
     [Test]
     procedure ChiusaPagSuNonDovrebbeScorrere;
+    [Test]
+    procedure TabDovrebbeMettereNellaRigaQuelloCheDaIlCompletamento;
+    [Test]
+    procedure ChiusaTabDovrebbeAndareAlGioco;
+    [Test]
+    procedure CtrlLDovrebbeAccodareClearSenzaToccareLaRiga;
+    [Test]
+    procedure LaLDaSolaEConAltGrNonDovrebbeAccodareClear;
   end;
 
 implementation
@@ -187,6 +207,15 @@ begin
   Calls := Calls + 'b';
 end;
 
+{ TQ3FakeConsoleCompleter }
+
+procedure TQ3FakeConsoleCompleter.Complete(var AState: TQ3ConsoleFieldState);
+begin
+  Seen := Seen + string(AState.Text) + '|';
+  AState.Text := '\cvarlist ';
+  AState.Cursor := Length(AState.Text);
+end;
+
 { TTestQ3ConsoleInput }
 
 procedure TTestQ3ConsoleInput.Setup;
@@ -204,11 +233,13 @@ begin
   FNotifyKeeper := FNotify;
   FScrolling := TQ3FakeConsoleScrolling.Create;
   FScrollingKeeper := FScrolling;
+  FCompleter := TQ3FakeConsoleCompleter.Create;
+  FCompleterKeeper := FCompleter;
   LInput := TQ3ConsoleInput.Create(LNeighbour, FConsole.Buffer, LNeighbour,
     function: TQ3DummyClientPhase
     begin
       Result := FPhase;
-    end, FNotifyKeeper, FScrollingKeeper);
+    end, FNotifyKeeper, FScrollingKeeper, FCompleterKeeper);
   FSink := LInput;
   FLine := LInput;
 end;
@@ -541,6 +572,49 @@ begin
   Turn(120);
   Assert.AreEqual('', FScrolling.Calls);
   Assert.AreEqual<Integer>(3, FEvents.Count);
+end;
+
+procedure TTestQ3ConsoleInput.TabDovrebbeMettereNellaRigaQuelloCheDaIlCompletamento;
+var
+  LColumn: Integer;
+begin
+  Toggle;
+  FEvents.Clear;
+  Write('cvarl');
+  Press(VK_TAB, 9);
+  Assert.AreEqual('cvarl|', FCompleter.Seen);
+  Assert.AreEqual('\cvarlist ', Line);
+  FLine.VisibleText(LColumn);
+  Assert.AreEqual<Integer>(10, LColumn);
+  // al gioco vanno solo i rilasci delle cinque lettere e di Tab
+  Assert.AreEqual<Integer>(6, FEvents.Count);
+  Assert.AreEqual('', Pending);
+end;
+
+procedure TTestQ3ConsoleInput.ChiusaTabDovrebbeAndareAlGioco;
+begin
+  Press(VK_TAB, 9);
+  Assert.AreEqual('', FCompleter.Seen);
+  Assert.AreEqual<Integer>(2, FEvents.Count);
+end;
+
+procedure TTestQ3ConsoleInput.CtrlLDovrebbeAccodareClearSenzaToccareLaRiga;
+begin
+  Toggle;
+  Write('ab');
+  Chord(Ord('L'), [hmControl]);
+  Assert.AreEqual('clear'#10, Pending);
+  Assert.AreEqual('ab', Line);
+  Assert.AreEqual<Integer>(0, FPrinted.Count);
+end;
+
+procedure TTestQ3ConsoleInput.LaLDaSolaEConAltGrNonDovrebbeAccodareClear;
+begin
+  Toggle;
+  Write('l');
+  Chord(Ord('L'), [hmControl, hmAlt]);
+  Assert.AreEqual('', Pending);
+  Assert.AreEqual('l', Line);
 end;
 
 initialization

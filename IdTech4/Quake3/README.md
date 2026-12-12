@@ -62,11 +62,13 @@ Si disegna la meta' alta con sfondo (`console`), linea rossa, le ultime righe st
 
 **Scorrimento** (`Con_PageUp`/`Con_PageDown`/`Con_Top`/`Con_Bottom`): PagSu/PagGiu' e rotella di due righe, sei con Ctrl+rotella; Ctrl+Home e Ctrl+Fine agli estremi. La vista tornata indietro ha sotto il testo una riga di `^` rosse, non si muove quando si stampa altro e resta dov'e' chiudendo la console. Come nel C, Ctrl+Home finche' l'anello non si e' riempito due volte mostra solo le primissime righe.
 
-**Restano fuori**: completamento (Tab), Ctrl+L e `clear`, incolla, sovrascrittura, colori `^x` nella riga di input, animazione di discesa e scritta di versione.
+**Completamento** (`Field_CompleteCommand`): Tab completa la prima parola della riga sui nomi di comandi e variabili, senza distinguere le maiuscole. Con una sola corrispondenza la riga diventa `\nome ` (o `\nome` seguito dagli argomenti gia' scritti); con piu' d'una diventa la parte comune e l'elenco viene stampato nella console (`]\parte`, poi un nome per riga). **`clear`** (`Con_Clear_f`), anche con **Ctrl+L**, svuota il testo e torna in fondo; come nel C il testo successivo riparte dalla colonna in cui era la riga in corso.
+
+**Restano fuori**: incolla, sovrascrittura, colori `^x` nella riga di input, animazione di discesa e scritta di versione.
 
 **Testo stampato** (`CL_ConsolePrint`, `Con_DrawSolidConsole`, `Con_DrawNotify` di `cl_console.c`): tutto quello che va sul terminale entra anche in un anello di 420 righe di 78 caratteri (a capo tra le parole, codici `^0`..`^7` come colore della cella, byte da 128 in su sempre bianchi come nel C con `char` col segno). A console chiusa le ultime 4 righe (l'ultima e' di solito quella vuota dopo l'a capo) si vedono in alto per `con_notifytime` secondi (3; cvar della console del client). Le righe in alto si azzerano quando `cgame` parte (`CL_InitCGame`) e quando la console si apre o si chiude. Chat, morti e risposte del server le stampa `cgame` con `CG_PRINT` e non le disegna altrove (la chat di squadra va anche nel riquadro di `cgame` solo con `cg_teamChatHeight` diverso da 0, come nel C; non verificato sul `cgame` di OpenArena, di cui non c'e' il sorgente). Con la finestra l'eco `broadcast:` del server e' spento (nel C c'e' solo sul dedicato): quei messaggi compaiono una volta, da `cgame`, anche sul terminale.
 
-Differenze dal C: Esc chiude la console (nel 1.32 apre il menu); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console e le notifiche si disegnano solo quando `cgame` disegna uno snapshot nuovo: durante il caricamento, o se gli snapshot si fermano, non si vedono e non si aggiornano.
+Differenze dal C: Tab e l'elenco delle corrispondenze vedono solo i comandi e le variabili della console del client (compresi quelli di `cgame`): client e server hanno due console, mentre nel C l'elenco e' uno e completa anche `map`, `status` e le `sv_*` del server dello stesso processo; `clear` c'e' solo con `-glwindow`; Esc chiude la console (nel 1.32 apre il menu); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console e le notifiche si disegnano solo quando `cgame` disegna uno snapshot nuovo: durante il caricamento, o se gli snapshot si fermano, non si vedono e non si aggiornano.
 
 ## Cosa fa
 
@@ -99,6 +101,8 @@ Differenze dal C: Esc chiude la console (nel 1.32 apre il menu); il carattere de
 | `Con_DrawSolidConsole`, `Con_DrawNotify`, `Con_DrawInput`, `SCR_DrawSmallChar` | `TQ3ConsoleDrawer` sopra `TQ3ConsoleHostCanvas` |
 | `CL_ConsolePrint`, `Con_Linefeed`, `Con_ClearNotify`, `Con_PageUp`/`PageDown`/`Top`/`Bottom` | `TQ3ConsoleScrollBuffer` (riceve il testo da `TQ3ConsoleOutput`) |
 | `historyEditLines` e i tasti dello storico (`Console_Key`) | `TQ3ConsoleHistory`, `TQ3ConsoleInput` |
+| `Field_CompleteCommand` (`common.c`), tasto Tab | `TQ3ConsoleCompleter` sopra `TQ3FieldCompleter` (`Framework\Console`) |
+| `Con_Clear_f`, Ctrl+L | `TQ3ConsoleScrollBuffer.Clear`, `TQ3ConsoleInput` |
 | `CL_ForwardCommandToServer`, `CL_ForwardToServer_f` | `TQ3CommandForwarder` |
 | `IN_Win32Mouse` (`win_input.c`) | `TQ3CursorMouseLook` |
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |

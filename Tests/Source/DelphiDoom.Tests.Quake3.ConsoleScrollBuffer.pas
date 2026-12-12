@@ -11,7 +11,7 @@ unit DelphiDoom.Tests.Quake3.ConsoleScrollBuffer;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Quake3.Console.Intf;
+  DUnitX.TestFramework, DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Console.ScrollBuffer;
 
 type
   [TestFixture]
@@ -21,6 +21,8 @@ type
     FTranscript: IQ3ConsoleTranscript;
     FLines: IQ3ConsoleLines;
     FScrolling: IQ3ConsoleScrolling;
+    // the object behind the interfaces, for "clear"
+    FBuffer: TQ3ConsoleScrollBuffer;
     FMilliseconds: Integer;
     procedure PrintNumbers(ACount: Integer);
     function Row(ARow: Integer): string;
@@ -65,28 +67,32 @@ type
     procedure ScrollTopDovrebbeMostrareLeRighePiuVecchieEScrollBottomLeNuove;
     [Test]
     procedure ScrollTopConPocoTestoDovrebbeMostrareSoloLaPrimaRiga;
+    [Test]
+    procedure ClearDovrebbeSvuotareLeRigheETornareInFondo;
+    [Test]
+    procedure DopoClearIlTestoDovrebbeContinuareDallaStessaColonna;
+    [Test]
+    procedure ClearNonDovrebbeToccareITempiDelleNotifiche;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Quake3.Console.ScrollBuffer;
+  System.SysUtils;
 
 { TTestQ3ConsoleScrollBuffer }
 
 procedure TTestQ3ConsoleScrollBuffer.Setup;
-var
-  LBuffer: TQ3ConsoleScrollBuffer;
 begin
   FMilliseconds := 1000;
-  LBuffer := TQ3ConsoleScrollBuffer.Create(
+  FBuffer := TQ3ConsoleScrollBuffer.Create(
     function: Integer
     begin
       Result := FMilliseconds;
     end);
-  FTranscript := LBuffer;
-  FLines := LBuffer;
-  FScrolling := LBuffer;
+  FTranscript := FBuffer;
+  FLines := FBuffer;
+  FScrolling := FBuffer;
 end;
 
 procedure TTestQ3ConsoleScrollBuffer.PrintNumbers(ACount: Integer);
@@ -305,6 +311,37 @@ begin
   FScrolling.ScrollTop;
   Assert.AreEqual('1', Row(0));
   Assert.IsTrue(FLines.IsScrolledBack);
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.ClearDovrebbeSvuotareLeRigheETornareInFondo;
+var
+  LCells: TQ3ConsoleCells;
+begin
+  PrintNumbers(10);
+  FScrolling.PageUp;
+  FBuffer.Clear;
+  Assert.IsFalse(FLines.IsScrolledBack);
+  // come il C: le righe dell'anello ci sono ancora, vuote
+  Assert.AreEqual('', Row(0));
+  Assert.AreEqual('', Row(1));
+  Assert.IsTrue(FLines.LineFromBottom(0, LCells));
+  Assert.AreEqual<Integer>($0720, LCells[0]);
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.DopoClearIlTestoDovrebbeContinuareDallaStessaColonna;
+begin
+  FTranscript.Print('abc');
+  FBuffer.Clear;
+  FTranscript.Print('x');
+  Assert.AreEqual('   x', Row(0));
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.ClearNonDovrebbeToccareITempiDelleNotifiche;
+begin
+  FTranscript.Print('uno'#10);
+  FBuffer.Clear;
+  // le due righe di notifica restano, senza testo
+  Assert.AreEqual('||', Notify);
 end;
 
 initialization

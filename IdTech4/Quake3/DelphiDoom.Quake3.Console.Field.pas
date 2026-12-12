@@ -20,7 +20,7 @@ uses
 type
   /// <summary>
   ///   field_t: a line of 8 bit characters with a cursor, of which a window of 78 columns is shown. Always in insert
-  ///   mode; no paste, no overstrike, no completion
+  ///   mode; no paste, no overstrike
   /// </summary>
   TQ3ConsoleField = class
   strict private
@@ -53,7 +53,10 @@ type
     function VisibleText(out ACursorColumn: Integer): AnsiString;
     /// <summary>The line with its cursor, to be kept in the history</summary>
     function State: TQ3ConsoleFieldState;
-    /// <summary>A line of the history becomes the one being typed; the cursor stays inside the text</summary>
+    /// <summary>
+    ///   A line of the history, or a completed one, becomes the one being typed. The cursor and the first column
+    ///   stay inside the text; the first column can be past the cursor, as after a completion in the C
+    /// </summary>
     procedure Restore(const AState: TQ3ConsoleFieldState);
     /// <summary>The whole line</summary>
     property Text: AnsiString read FText;
@@ -84,7 +87,7 @@ procedure TQ3ConsoleField.Restore(const AState: TQ3ConsoleFieldState);
 begin
   FText := Copy(AState.Text, 1, MAXIMUM_LENGTH);
   FCursor := EnsureRange(AState.Cursor, 0, Length(FText));
-  FScroll := EnsureRange(AState.Scroll, 0, FCursor);
+  FScroll := EnsureRange(AState.Scroll, 0, Length(FText));
 end;
 
 procedure TQ3ConsoleField.Insert(AChar: AnsiChar);

@@ -128,7 +128,7 @@ begin
   // the builder of the client's commands (and the mouse it reads) goes with it; it does not touch the window
   Parts.Dummy.Free;
   Parts.Input := nil;
-  // it holds the command buffer of the console of the client
+  // it holds the command buffer of the console of the client and, for Tab, its arguments, commands and cvars
   Parts.ConsoleLine := nil;
   Parts.ClientConsole.Free;
   Parts.ServerNetworkIntf := nil;

@@ -69,7 +69,7 @@ uses
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
   DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Quake3.Console.Intf,
   DelphiDoom.Quake3.Console.Input, DelphiDoom.Quake3.Console.Drawer, DelphiDoom.Quake3.Console.HostCanvas,
-  DelphiDoom.Quake3.Console.ScrollBuffer;
+  DelphiDoom.Quake3.Console.ScrollBuffer, DelphiDoom.Quake3.Console.Completer;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -273,6 +273,7 @@ begin
     // the console of the window shows what is printed from the start
     LTranscript := nil;
     LScrolling := nil;
+    LScrollBuffer := nil;
     if AOptions.GlWindow and AOptions.Cgame and not AOptions.NoClient then
     begin
       LScrollBuffer := TQ3ConsoleScrollBuffer.Create(MillisecondsOf(AClock));
@@ -385,8 +386,14 @@ begin
         begin
           LEvents := TGameHostEventFanOut.Create([LEvents,
             TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer)]);
+          // Con_Init: "clear"; the text of the window is there with the console of the client
+          if Assigned(LScrollBuffer) then
+            LServer.Parts.ClientConsole.Commands.AddCommand('clear', LScrollBuffer.Clear);
+          // Tab sees the commands and the cvars of the client, those of cgame among them
           LConsoleInput := TQ3ConsoleInput.Create(LEvents, LServer.Parts.ClientConsole.Buffer, LOutput,
-            PhaseOf(LServer), LServer.Parts.ConsoleText, LScrolling);
+            PhaseOf(LServer), LServer.Parts.ConsoleText, LScrolling,
+            TQ3ConsoleCompleter.Create(LServer.Parts.ClientConsole.Arguments, LServer.Parts.ClientConsole.Commands,
+            LServer.Parts.ClientConsole.CVars, LOutput));
           LServer.Parts.ConsoleLine := LConsoleInput;
           LEvents := LConsoleInput;
         end;
