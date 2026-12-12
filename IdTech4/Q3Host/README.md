@@ -118,3 +118,10 @@ Difetti conservati: nessuno nuovo. Differenze volute: vedi `CLAUDE.md`, fase 2e.
 | `PC_AddGlobalDefine` | `TQ3SourceHandles.AddGlobalDefine` (in `Framework\Scanner`) |
 
 Parita' sul vero C: `Com_HashKey`, `CL_WritePacket` e i quattro codificatori (`netcrypt.golden.txt`), `PC_AddGlobalDefine` sui sorgenti numerati (`q3.golden.txt`). Il server completo e' provato con i `.qvm` di OpenArena (baseoa e missionpack) in memoria e su un filo in memoria con il netchan; non e' mai stato collegato a un socket. Differenze dal C e difetti conservati: `CLAUDE.md`, "Fase 4".
+
+## cgame di un client
+
+| C (`cl_cgame.c`) | Pascal |
+|---|---|
+| `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame.Start`, `Draw`, `Stop` (`IQ3ClientGame`) |
+| `CL_GameCommand` | `TQ3ClientGame.ConsoleCommand` |

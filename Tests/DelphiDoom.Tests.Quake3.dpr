@@ -43,6 +43,8 @@ uses
   DelphiDoom.Tests.Quake3.InputState in 'Source\DelphiDoom.Tests.Quake3.InputState.pas',
   DelphiDoom.Tests.Quake3.MouseLook in 'Source\DelphiDoom.Tests.Quake3.MouseLook.pas',
   DelphiDoom.Tests.Quake3.UserCmdBuilder in 'Source\DelphiDoom.Tests.Quake3.UserCmdBuilder.pas',
+  DelphiDoom.Tests.Quake3.KeyBindings in 'Source\DelphiDoom.Tests.Quake3.KeyBindings.pas',
+  DelphiDoom.Tests.Quake3.CommandForwarder in 'Source\DelphiDoom.Tests.Quake3.CommandForwarder.pas',
   DelphiDoom.Tests.Quake3.Calendar in 'Source\DelphiDoom.Tests.Quake3.Calendar.pas';
 
 var

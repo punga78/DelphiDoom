@@ -17,7 +17,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer,
-  DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf;
+  DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf,
+  DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -33,16 +34,20 @@ type
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil): TQ3DedicatedServer; static;
   strict private
+    class procedure AddClientConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const ALog: IQ3ConsoleLog); static;
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits); static;
     class function MillisecondsOf(const AClock: IQ3Clock): TFunc<Integer>; static;
+    class function PhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>; static;
+    class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
   end;
 
 implementation
 
 uses
   System.IOUtils, System.Math, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory,
-  DelphiDoom.Console.Q3.Types, DelphiDoom.Console.Q3.Intf, DelphiDoom.Console.Q3.Factory,
+  DelphiDoom.Console.Q3.Types, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Console.Q3.UnhandledCommands, DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Scanner.Q3.ScriptLoader, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Factory,
   DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Qvm.Intf, DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes,
@@ -53,10 +58,11 @@ uses
   DelphiDoom.Q3Host.ClientScriptFiles, DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.ServerNetwork,
   DelphiDoom.Quake3.ConsoleOutput, DelphiDoom.Quake3.CommandLine, DelphiDoom.Quake3.BotCvars,
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
-  DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
+  DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
   DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Input.State, DelphiDoom.Quake3.Input.UserCmdBuilder,
-  DelphiDoom.GameHost.Events.Intf,
-  DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf, DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
+  DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
+  DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
+  DelphiDoom.Logging.Intf, DelphiDoom.Logging.Factory,
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
@@ -68,7 +74,7 @@ resourcestring
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
   SControls = 'Quake3Server: W A S D move, mouse look, Space jump, C crouch, Ctrl or left button fire, ' +
-    'Shift walk, Esc quit';
+    'Shift walk, 1-9 0 or wheel weapon, Esc quit';
 
 const
   // the protocol that the server and the client of this process speak (Quake III 1.32)
@@ -84,6 +90,60 @@ begin
     begin
       Result := AClock.Milliseconds;
     end;
+end;
+
+// functions of their own too: the forwarder holds these closures, and the frame of AddClientConsole holds the
+// forwarder (a cycle if they were its closures)
+class function TQuake3Factory.PhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>;
+begin
+  Result :=
+    function: TQ3DummyClientPhase
+    begin
+      Result := AServer.Parts.Dummy.Phase;
+    end;
+end;
+
+class function TQuake3Factory.ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>;
+begin
+  Result :=
+    procedure(AText: AnsiString)
+    begin
+      AServer.Parts.Dummy.State.AddReliableCommand(AText);
+    end;
+end;
+
+// a client that runs cgame has cvars and commands of its own, as a client in another process: the commands cgame
+// registers (addbot, say ...) must not hide the ones of the server
+class procedure TQuake3Factory.AddClientConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const ALog: IQ3ConsoleLog);
+var
+  LForwarder: IQ3CommandForwarder;
+  LForwarderObject: TQ3CommandForwarder;
+  LUnhandled: IQ3UnhandledCommands;
+begin
+  // the end of Cmd_ExecuteString: CL_GameCommand, then CL_ForwardCommandToServer (no server game and no ui here)
+  LUnhandled := TQ3UnhandledCommands.Create(
+    function: Boolean
+    begin
+      Result := True;
+    end,
+    nil,
+    function: Boolean
+    begin
+      Result := Assigned(AServer.Parts.ClientGame) and AServer.Parts.ClientGame.ConsoleCommand;
+    end,
+    nil, nil,
+    procedure(AText: AnsiString)
+    begin
+      LForwarder.Forward(AText);
+    end);
+  AServer.Parts.ClientConsole := TQ3Console.Create(ALog, nil, LUnhandled, TQ3ConsoleInfoWriter.Create);
+  AServer.Parts.ClientConsole.Init;
+  LForwarderObject := TQ3CommandForwarder.Create(AServer.Parts.ClientConsole.Arguments, APrint, PhaseOf(AServer),
+    ReliableCommandOf(AServer));
+  LForwarder := LForwarderObject;
+  // a command function is a method of an object: LForwarder keeps it alive as long as the console
+  AServer.Parts.ClientConsole.Commands.AddCommand('cmd', LForwarderObject.ForwardArguments);
 end;
 
 class procedure TQuake3Factory.AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
@@ -271,13 +331,10 @@ begin
         LServer.Parts.Console.Arguments, LCoder, True);
       LServer.Parts.ServerNetworkIntf := LServer.Parts.ServerNetwork;
       LServer.Parts.Server.SetOutput(LServer.Parts.ServerNetworkIntf);
-      // a client that runs cgame has cvars and commands of its own, as a client in another process: the commands
-      // cgame registers (addbot, say ...) must not hide the ones of the server
       LClientArguments := LServer.Parts.Console.Arguments;
       if AOptions.Cgame then
       begin
-        LServer.Parts.ClientConsole := TQ3Console.Create(LOutput, nil, nil, TQ3ConsoleInfoWriter.Create);
-        LServer.Parts.ClientConsole.Init;
+        AddClientConsole(LServer, LOutput, LOutput);
         LClientArguments := LServer.Parts.ClientConsole.Arguments;
       end;
       // with a window the player moves with its keys and mouse; without, the client walks and turns on its own
@@ -287,6 +344,10 @@ begin
         LInputState := TQ3InputState.Create;
         LServer.Parts.Input := LInputState;
         LEvents := LInputState;
+        // the bound commands are of cgame: they go to the console of the client
+        if Assigned(LServer.Parts.ClientConsole) then
+          LEvents := TGameHostEventFanOut.Create([LEvents,
+            TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer)]);
         LServer.Parts.Screen := AScreenOpener(LEvents);
         LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Screen.GetMouseLook);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
@@ -318,9 +379,17 @@ begin
     if Assigned(LServer.Parts.Screen) then
       LServer.Parts.Loop.AddStage(
         procedure(AMilliseconds: Integer)
+        var
+          LMask: IInterface;
         begin
           if not LServer.Parts.Screen.Pump or LServer.Parts.Input.IsQuitRequested then
             LServer.Parts.Loop.Quit;
+          // Com_Frame: Cbuf_Execute after the events, before the command of the client is made
+          if Assigned(LServer.Parts.ClientConsole) then
+          begin
+            LMask := TQ3FloatMask.Enter;
+            LServer.Parts.ClientConsole.Buffer.Execute;
+          end;
         end);
     if Assigned(LServer.Parts.Dummy) then
       LServer.Parts.Loop.AddStage(

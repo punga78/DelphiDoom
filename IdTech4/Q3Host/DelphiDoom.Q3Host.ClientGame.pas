@@ -71,6 +71,8 @@ type
     /// <inheritdoc/>
     procedure Stop;
     /// <inheritdoc/>
+    function ConsoleCommand: Boolean;
+    /// <inheritdoc/>
     function IsRunning: Boolean;
   end;
 
@@ -171,6 +173,11 @@ begin
   finally
     FMachine := nil;
   end;
+end;
+
+function TQ3ClientGame.ConsoleCommand: Boolean;
+begin
+  Result := Assigned(FMachine) and (FMachine.Call(CG_CONSOLE_COMMAND, []) <> 0);
 end;
 
 function TQ3ClientGame.IsRunning: Boolean;
