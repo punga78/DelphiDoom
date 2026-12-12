@@ -3,7 +3,7 @@
 {  DelphiDoom: Quake III program - the contracts of the client console        }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software):                }
-{  Con_ToggleConsole_f, Con_DrawInput (cl_console.c).                         }
+{  Con_ToggleConsole_f, Con_DrawInput (cl_console.c), field_t (qcommon.h).    }
 {  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the    }
 {  Quake III Arena source code and is therefore available under the GNU       }
 {  General Public License, version 2 or (at your option) any later version.   }
@@ -23,6 +23,15 @@ type
     Text: AnsiString;
     Cursor: Integer;
     Scroll: Integer;
+  end;
+
+  /// <summary>The Tab key of the console</summary>
+  // stile-ok: S05 contratti della console
+  IQ3ConsoleCompleter = interface
+    ['{3D7F1A64-8C29-4E5B-B07A-96D2C4E18F53}']
+    /// <summary>Field_CompleteCommand: the text and the cursor of the line change, the first column shown stays
+    /// </summary>
+    procedure Complete(var AState: TQ3ConsoleFieldState);
   end;
 
   /// <summary>Com_Printf towards the console of the window: the text with its color codes</summary>

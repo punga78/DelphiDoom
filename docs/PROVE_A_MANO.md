@@ -410,6 +410,12 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - con tante righe stampate (`/kill` piu' volte, o l'avvio): **PagSu** e la **rotella avanti** salgono di due righe, con sotto il testo una fila di `^` **rosse**; **PagGiu** e rotella indietro tornano giu' e in fondo le frecce spariscono; **Ctrl+rotella** sale di sei righe; **Ctrl+Fine** torna all'ultima riga; **Ctrl+Home** va all'inizio (atteso, come nel C: finche' non si sono stampate piu' di 420 righe si vede solo la primissima, con sopra il vuoto);
   - tornati indietro, far arrivare un messaggio: il testo mostrato **non si muove**; chiudendo la console i messaggi in alto compaiono comunque e riaprendola la vista e' dove era; tenendo premuto PagSu si scorre di continuo;
   - a console aperta PagSu/PagGiu **non inclinano la vista** e la rotella non cambia arma; a console chiusa tornano a farlo.
+- [ ] **Completamento e `clear`** (stessa esecuzione, console aperta):
+  - `cvarl` + **Tab** diventa `\cvarlist ` (cursore dopo lo spazio); Invio lo esegue;
+  - `c` + Tab diventa la parte comune (`\c`) e stampa sopra la riga `]\c` e l'elenco dei comandi e delle variabili che cominciano per c, uno per riga, rientrati;
+  - a gioco avviato `/weapp` + Tab diventa `\weapprev ` (comando di `cgame`); `pippo` + Tab non cambia nulla; a console chiusa Tab resta del gioco;
+  - `cvarlist cg_` + Tab diventa `\cvarlist cg_`: la barra davanti e l'argomento conservato;
+  - **Ctrl+L**: il testo sopra la riga sparisce (la vista torna in fondo anche se era scorsa indietro) e quello che si stava scrivendo resta; `/clear` + Invio fa lo stesso; il messaggio successivo compare in basso.
 
 ---
 

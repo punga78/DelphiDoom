@@ -51,7 +51,8 @@ uses
   DelphiDoom.Tests.Quake3.ConsoleDrawer in 'Source\DelphiDoom.Tests.Quake3.ConsoleDrawer.pas',
   DelphiDoom.Tests.Quake3.ConsoleScrollBuffer in 'Source\DelphiDoom.Tests.Quake3.ConsoleScrollBuffer.pas',
   DelphiDoom.Tests.Quake3.ConsoleHostCanvas in 'Source\DelphiDoom.Tests.Quake3.ConsoleHostCanvas.pas',
-  DelphiDoom.Tests.Quake3.ConsoleHistory in 'Source\DelphiDoom.Tests.Quake3.ConsoleHistory.pas';
+  DelphiDoom.Tests.Quake3.ConsoleHistory in 'Source\DelphiDoom.Tests.Quake3.ConsoleHistory.pas',
+  DelphiDoom.Tests.Quake3.ConsoleCompleter in 'Source\DelphiDoom.Tests.Quake3.ConsoleCompleter.pas';
 
 var
   Runner: ITestRunner;

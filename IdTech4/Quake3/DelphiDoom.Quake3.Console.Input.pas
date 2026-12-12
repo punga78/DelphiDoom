@@ -27,7 +27,8 @@ type
   ///   Enter runs the line: "\" or "/" make it a command of the client, any other line is said to the others; Esc
   ///   closes. Opening and closing the console clears the notify lines.
   ///   Up and down (also Ctrl+P, Ctrl+N and Shift with the wheel) go through the lines already entered; PageUp,
-  ///   PageDown and the wheel (three pages with Ctrl) scroll the printed text, Ctrl+Home and Ctrl+End go to its ends
+  ///   PageDown and the wheel (three pages with Ctrl) scroll the printed text, Ctrl+Home and Ctrl+End go to its ends.
+  ///   Tab completes the line; Ctrl+L puts "clear" in the command buffer
   /// </summary>
   TQ3ConsoleInput = class(TInterfacedObject, IGameHostEventSink, IQ3ConsoleState, IQ3ConsoleLine)
   strict private
@@ -49,6 +50,7 @@ type
       FNotify: IQ3ConsoleNotify;
       FScrolling: IQ3ConsoleScrolling;
       FHistory: TQ3ConsoleHistory;
+      FCompleter: IQ3ConsoleCompleter;
       FOpen: Boolean;
       // keys pressed for the console and not yet let go: their repeats never reach the game
       FSwallowed: TKeys;
@@ -57,6 +59,7 @@ type
     function HistoryKey(const AEvent: TGameHostEvent): Boolean;
     function ScrollKey(const AEvent: TGameHostEvent): Boolean;
     procedure Wheel(const AEvent: TGameHostEvent);
+    procedure Complete;
     procedure RecallOlder;
     procedure RecallNewer;
     procedure Scroll(AUp: Boolean; APages: Integer);
@@ -64,15 +67,18 @@ type
     procedure Remember(const ALine: AnsiString);
     procedure SetOpen(AOpen: Boolean);
     class function IsSwallowable(AKey: Integer): Boolean; static;
+    class function IsControlOnly(const AModifiers: TGameHostModifiers): Boolean; static;
   public
     /// <summary>
     ///   ANext takes what the console does not; ABuffer is the command buffer of the client, APhase says how far
     ///   the client is, ANotify (optional) are the notify lines, AScrolling (optional) is the view of the printed
-    ///   text. EArgumentNilException if one of the others is missing
+    ///   text, ACompleter (optional: without it Tab does nothing) completes the line. EArgumentNilException if one
+    ///   of the others is missing
     /// </summary>
     constructor Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
       const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>;
-      const ANotify: IQ3ConsoleNotify = nil; const AScrolling: IQ3ConsoleScrolling = nil);
+      const ANotify: IQ3ConsoleNotify = nil; const AScrolling: IQ3ConsoleScrolling = nil;
+      const ACompleter: IQ3ConsoleCompleter = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
@@ -91,7 +97,7 @@ uses
 
 constructor TQ3ConsoleInput.Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
   const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>; const ANotify: IQ3ConsoleNotify;
-  const AScrolling: IQ3ConsoleScrolling);
+  const AScrolling: IQ3ConsoleScrolling; const ACompleter: IQ3ConsoleCompleter);
 begin
   inherited Create;
   if not Assigned(ANext) then
@@ -108,6 +114,7 @@ begin
   FPhase := APhase;
   FNotify := ANotify;
   FScrolling := AScrolling;
+  FCompleter := ACompleter;
   FField := TQ3ConsoleField.Create;
   FHistory := TQ3ConsoleHistory.Create;
 end;
@@ -122,6 +129,12 @@ end;
 class function TQ3ConsoleInput.IsSwallowable(AKey: Integer): Boolean;
 begin
   Result := (AKey >= 0) and (AKey <= High(Byte));
+end;
+
+// AltGr is Ctrl and Alt: it types, it does not command
+class function TQ3ConsoleInput.IsControlOnly(const AModifiers: TGameHostModifiers): Boolean;
+begin
+  Result := (hmControl in AModifiers) and not (hmAlt in AModifiers);
 end;
 
 function TQ3ConsoleInput.IsOpen: Boolean;
@@ -170,6 +183,17 @@ begin
   FHistory.Add(LState);
 end;
 
+procedure TQ3ConsoleInput.Complete;
+var
+  LState: TQ3ConsoleFieldState;
+begin
+  if not Assigned(FCompleter) then
+    Exit;
+  LState := FField.State;
+  FCompleter.Complete(LState);
+  FField.Restore(LState);
+end;
+
 procedure TQ3ConsoleInput.RecallOlder;
 begin
   FField.Restore(FHistory.Older);
@@ -200,8 +224,7 @@ function TQ3ConsoleInput.HistoryKey(const AEvent: TGameHostEvent): Boolean;
 var
   LControl: Boolean;
 begin
-  // AltGr is Ctrl and Alt: it types, it does not command
-  LControl := (hmControl in AEvent.Modifiers) and not (hmAlt in AEvent.Modifiers);
+  LControl := IsControlOnly(AEvent.Modifiers);
   Result := True;
   if (AEvent.VirtualKey = VK_UP) or (LControl and (AEvent.VirtualKey = Ord('P'))) then
     RecallOlder
@@ -265,6 +288,12 @@ end;
 
 procedure TQ3ConsoleInput.ConsoleKey(const AEvent: TGameHostEvent);
 begin
+  // Console_Key: Ctrl+L before anything else; the line is not touched
+  if (AEvent.VirtualKey = Ord('L')) and IsControlOnly(AEvent.Modifiers) then
+  begin
+    FBuffer.AddText('clear' + #10);
+    Exit;
+  end;
   if HistoryKey(AEvent) or ScrollKey(AEvent) then
     Exit;
   case AEvent.VirtualKey of
@@ -272,6 +301,8 @@ begin
       SetOpen(False);
     VK_RETURN:
       Submit;
+    VK_TAB:
+      Complete;
     VK_BACK:
       FField.Backspace;
     VK_DELETE:

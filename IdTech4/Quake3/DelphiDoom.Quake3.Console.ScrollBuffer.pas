@@ -4,7 +4,7 @@
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software):                 }
 {  CL_ConsolePrint, Con_Linefeed, Con_ClearNotify, Con_CheckResize, Con_PageUp,}
-{  Con_PageDown, Con_Top, Con_Bottom and the lines picked by                   }
+{  Con_PageDown, Con_Top, Con_Bottom, Con_Clear_f and the lines picked by      }
 {  Con_DrawSolidConsole and Con_DrawNotify (cl_console.c).                     }
 {  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the     }
 {  Quake III Arena source code and is therefore available under the GNU        }
@@ -76,6 +76,11 @@ type
     procedure ScrollTop;
     /// <inheritdoc/>
     procedure ScrollBottom;
+    /// <summary>
+    ///   The command "clear" (Con_Clear_f): every line of the ring becomes blank and the view goes to the last one.
+    ///   The place where the next character goes and the times of the notify lines stay
+    /// </summary>
+    procedure Clear;
   end;
 
 implementation
@@ -293,6 +298,15 @@ end;
 procedure TQ3ConsoleScrollBuffer.ScrollBottom;
 begin
   FDisplay := FCurrent;
+end;
+
+procedure TQ3ConsoleScrollBuffer.Clear;
+var
+  LIndex: Integer;
+begin
+  for LIndex := 0 to High(FCells) do
+    FCells[LIndex] := BLANK;
+  ScrollBottom;
 end;
 
 end.
