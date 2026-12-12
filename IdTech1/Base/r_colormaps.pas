@@ -281,39 +281,63 @@ end;
 
 //==============================================================================
 //
-// R_RecalcColormaps
+// R_FillCustomZLight
 // The rows of each light level and distance are chosen as for the default colormaps
-// (ILightTableCalculator, as R_InitLightTables and R_ExecuteSetViewSize). Called
-// every frame while a custom colormap is in view: the calculator is asked only when
-// a table has to be filled
+// (ILightTableCalculator, as R_InitLightTables)
 //
 //==============================================================================
-procedure R_RecalcColormaps;
+procedure R_FillCustomZLight(const AColormap: Pcustomcolormap_t);
 var
   LLevel: integer;
   LStep: integer;
   LRows: TArray<Integer>;
 begin
+  LRows := light_tables.ZLight(TLightTableConfig.Default);
+  for LLevel := 0 to LIGHTLEVELS - 1 do
+    for LStep := 0 to MAXLIGHTZ - 1 do
+      AColormap.zlight[LLevel][LStep] :=
+        PByteArray(NativeInt(AColormap.colormap) + LRows[LLevel * MAXLIGHTZ + LStep] * 256);
+end;
+
+//==============================================================================
+//
+// R_FillCustomScaleLight
+// As the scalelight of R_ExecuteSetViewSize
+//
+//==============================================================================
+procedure R_FillCustomScaleLight(const AColormap: Pcustomcolormap_t; const AViewWidth: integer);
+var
+  LLevel: integer;
+  LStep: integer;
+  LRows: TArray<Integer>;
+begin
+  LRows := light_tables.ScaleLight(TLightTableConfig.Default, AViewWidth, SCREENWIDTH);
+  for LLevel := 0 to LIGHTLEVELS - 1 do
+    for LStep := 0 to MAXLIGHTSCALE - 1 do
+      AColormap.scalelight[LLevel][LStep] :=
+        PByteArray(NativeInt(AColormap.colormap) + LRows[LLevel * MAXLIGHTSCALE + LStep] * 256);
+end;
+
+//==============================================================================
+//
+// R_RecalcColormaps
+// Called every frame while a custom colormap is in view: the tables are filled only
+// when needed, by the two routines above (their arrays do not cost this one a frame
+// of finalization)
+//
+//==============================================================================
+procedure R_RecalcColormaps;
+begin
   if not Assigned(customcolormap) then
     Exit;
 
   if customcolormap.lastviewwidth = 0 then
-  begin
-    LRows := light_tables.ZLight(TLightTableConfig.Default);
-    for LLevel := 0 to LIGHTLEVELS - 1 do
-      for LStep := 0 to MAXLIGHTZ - 1 do
-        customcolormap.zlight[LLevel][LStep] :=
-          PByteArray(NativeInt(customcolormap.colormap) + LRows[LLevel * MAXLIGHTZ + LStep] * 256);
-  end;
+    R_FillCustomZLight(customcolormap);
 
   if customcolormap.lastviewwidth <> viewwidth then
   begin
     customcolormap.lastviewwidth := viewwidth;
-    LRows := light_tables.ScaleLight(TLightTableConfig.Default, viewwidth, SCREENWIDTH);
-    for LLevel := 0 to LIGHTLEVELS - 1 do
-      for LStep := 0 to MAXLIGHTSCALE - 1 do
-        customcolormap.scalelight[LLevel][LStep] :=
-          PByteArray(NativeInt(customcolormap.colormap) + LRows[LLevel * MAXLIGHTSCALE + LStep] * 256);
+    R_FillCustomScaleLight(customcolormap, viewwidth);
   end;
 end;
 
