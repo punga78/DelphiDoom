@@ -70,3 +70,5 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Ondata 32**: `TD3PathCorner` (`idPathCorner`: l'evento `randomPath` sceglie a caso, con il generatore del gioco, tra i bersagli che sono angoli di percorso; `TD3PathCorner.RandomPath` serve poi a IA e mover) e `TD3LocationEntity` (`idLocationEntity`: la chiave `location`, o il nome dell'entita'). Non portati il disegno di debug e `idGameLocal::SpreadLocations` (aree del renderer). Si dichiarano con `Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
 
 **Ondata 33**: `TD3Sound` (`idSound`, i `speaker`) e il suono di ogni entita' senza audio: chiavi `s_*`, stato dell'emettitore, eventi `activate`/`On`/`Off` e `startSoundShader`/`stopSound` degli script; `sys.trigger` e `sys.cacheSoundShader` sono veri. Un suono in loop dura finche' lo si ferma, gli altri finiscono subito (nessun campione letto). Test su mappa sintetica; nessuna parita' col C++.
+
+**Ondata 34**: `func_emitter` e `func_splat` (`TD3FuncEmitter`, `TD3FuncSplat`): accensione e spegnimento delle particelle come stato, senza renderer. Test su mappa sintetica; nessuna parita' col C++.

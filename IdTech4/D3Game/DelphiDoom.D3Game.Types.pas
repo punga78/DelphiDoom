@@ -70,6 +70,8 @@ const
   D3_SHADERPARM_ACTIVE = 5;
   /// <summary>SHADERPARM_MODE</summary>
   D3_SHADERPARM_MODE = 7;
+  /// <summary>SHADERPARM_PARTICLE_STOPTIME: no more particles are spawned after this time</summary>
+  D3_SHADERPARM_PARTICLE_STOPTIME = 8;
 
   /// <summary>idMath::M_SEC2MS</summary>
   D3_SEC2MS: Single = 1000.0;

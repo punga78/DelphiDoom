@@ -53,6 +53,8 @@ type
     function CRandomFloat: Single;
     /// <summary>gameLocal.random.RandomInt( max ): from 0 to max - 1</summary>
     function RandomInt(const AMax: Integer): Integer;
+    /// <summary>idDict::RandomPrefix with gameLocal.random: draws a number only if a key matches</summary>
+    function RandomPrefix(const ASpawnArgs: TIdDict; const APrefix: AnsiString): AnsiString;
     /// <summary>gameLocal.random.RandomFloat: from 0 to 1</summary>
     function RandomFloat: Single;
     /// <summary>gameLocal.isMultiplayer</summary>

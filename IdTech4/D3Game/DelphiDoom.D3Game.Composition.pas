@@ -99,7 +99,8 @@ uses
   DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
-  DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders;
+  DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders,
+  DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -240,6 +241,8 @@ var
 begin
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
+  TD3FuncEmitter.Declare(FClasses, FEvents, FGame);
+  TD3FuncSplat.Declare(FClasses, FMachine.Events, FGame);
   TD3TargetClasses.Declare(FClasses, FEvents, FGame);
   TD3Light.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Plat.Declare(FClasses, FEvents, FMachine.Events, FGame);
