@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_colormaps;
+
+{$I Doom32.inc}
 
 interface
 
@@ -48,18 +48,20 @@ const
 //==============================================================================
 //
 // R_ConfigureCustomColormaps
-// The colormap preparer of Framework\Palette and the default palette, given by the
-// composition root
+// The colormap preparer and the light tables of Framework\Palette and the default
+// palette, given by the composition root
 //
 //==============================================================================
+/// <summary>Gives the unit its services (composition root only).</summary>
 procedure R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
-  const APalette: IEngineDefaultPalette);
+  const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
 
 //==============================================================================
 //
 // R_InitCustomColormaps
 //
 //==============================================================================
+/// <summary>Loads the colormaps between C_START and C_END.</summary>
 procedure R_InitCustomColormaps;
 
 //==============================================================================
@@ -67,6 +69,7 @@ procedure R_InitCustomColormaps;
 // R_ShutDownCustomColormaps
 //
 //==============================================================================
+/// <summary>Frees the list of the custom colormaps.</summary>
 procedure R_ShutDownCustomColormaps;
 
 //==============================================================================
@@ -74,16 +77,19 @@ procedure R_ShutDownCustomColormaps;
 // R_CustomColorMapForName
 //
 //==============================================================================
-function R_CustomColorMapForName(const s: string): integer;
+/// <summary>The index of the custom colormap of a name, -1 if there is none.</summary>
+function R_CustomColorMapForName(const AName: string): integer;
 
 //==============================================================================
 //
 // R_RecalcColormaps
 //
 //==============================================================================
+/// <summary>Fills zlight (once) and scalelight (per view width) of the current custom colormap.</summary>
 procedure R_RecalcColormaps;
 
 type
+  // stile-ok: S06 historical name, shared with the renderer and the savegames
   customcolormap_t = record
     colormap: PByteArray;
     scalelight: scalelight_t;
@@ -100,9 +106,12 @@ type
 {$ENDIF}
     basepal: array[0..255] of LongWord;
   end;
+  // stile-ok: S06 historical name
   Pcustomcolormap_t = ^customcolormap_t;
 
+  // stile-ok: S06 historical name
   customcolormap_tArray = array[0..$FF] of customcolormap_t;
+  // stile-ok: S06 historical name
   Pcustomcolormap_tArray = ^customcolormap_tArray;
 
 var
@@ -112,20 +121,12 @@ var
   numcustomcolormaps: integer = 0;
   customcolormaps: Pcustomcolormap_tArray = nil;
 
-{$IFNDEF OPENGL}
-
-//==============================================================================
-//
-// R_CustomColorMapColor32
-//
-//==============================================================================
-{$ENDIF}
-
 implementation
 
 uses
   doomdef,
   i_system,
+  DelphiDoom.Palette.Types,
   r_data,
   r_defs,
   r_draw,
@@ -135,6 +136,7 @@ uses
 var
   colormap_preparer: IColormapPreparer = nil;
   default_palette: IEngineDefaultPalette = nil;
+  light_tables: ILightTableCalculator = nil;
 
 //==============================================================================
 //
@@ -142,11 +144,13 @@ var
 //
 //==============================================================================
 procedure R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
-  const APalette: IEngineDefaultPalette);
+  const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
 begin
   colormap_preparer := APreparer;
   default_palette := APalette;
+  light_tables := ALightTables;
 end;
+
 //==============================================================================
 //
 // R_InitCustomColormaps
@@ -154,85 +158,92 @@ end;
 //==============================================================================
 procedure R_InitCustomColormaps;
 var
-  in_c: Boolean;
-  i, j: integer;
-  lumpname: string;
-  lumps: TDNumberList;
-  lumplen: integer;
-  colors: TArray<Cardinal>;
-  bytes: TArray<Byte>;
-  rowcolors: TArray<Cardinal>;
-  nummaps: integer;
+  LInColormaps: Boolean;
+  LIndex: integer;
+  LEntry: integer;
+  LName: string;
+  LLumps: TDNumberList;
+  LLumpLength: integer;
+  LColors: TArray<Cardinal>;
+  LBytes: TArray<Byte>;
+  LRowColors: TArray<Cardinal>;
+  LMaps: integer;
 begin
-  if (colormap_preparer = nil) or (default_palette = nil) then
-    I_Error('R_InitCustomColormaps(): the colormap preparer is not configured (ComposeEngine was not called)');
-  in_c := false;
-  lumps := TDNumberList.Create;
-  for i := 0 to TWadRoutines.W_NumLumps - 1 do
-  begin
-    lumpname := strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(i)));
-    if lumpname = C_START then
+  if not Assigned(colormap_preparer) or not Assigned(default_palette) or not Assigned(light_tables) then
+    I_Error('R_InitCustomColormaps(): the colormap services are not configured (ComposeEngine was not called)');
+
+  LInColormaps := False;
+  LLumps := TDNumberList.Create;
+  try
+    for LIndex := 0 to TWadRoutines.W_NumLumps - 1 do
     begin
-      in_c := True;
-      Continue;
+      LName := strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
+      if LName = C_START then
+      begin
+        LInColormaps := True;
+        Continue;
+      end;
+      if LName = C_END then
+      begin
+        LInColormaps := False;
+        Continue;
+      end;
+      if LInColormaps then
+      begin
+        for LEntry := LLumps.Count - 1 downto 0 do
+          if strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LLumps.Numbers[LEntry]))) = LName then
+            LLumps.Delete(LEntry);
+        LLumps.Add(LIndex);
+      end;
     end;
-    if lumpname = C_END then
+
+    numcustomcolormaps := LLumps.Count;
+    if numcustomcolormaps > 0 then
     begin
-      in_c := false;
-      Continue;
-    end;
-    if in_c then
-    begin
-      for j := lumps.Count - 1 downto 0 do
-        if strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(lumps.Numbers[j]))) = lumpname then
-          lumps.Delete(j);
-      lumps.Add(i);
-    end;
-  end;
+      R_InitNonUniformDiherFactor;
 
-  numcustomcolormaps := lumps.Count;
-  if numcustomcolormaps > 0 then
-  begin
-    R_InitNonUniformDiherFactor;
+      // JVAL: Read default palette
+      SetLength(LColors, 256);
+      for LEntry := 0 to 255 do
+        LColors[LEntry] := default_palette.Colors^[LEntry];
 
-  // JVAL: Read default palette
-    SetLength(colors, 256);
-    for j := 0 to 255 do
-      colors[j] := default_palette.Colors^[j];
+      customcolormaps := mallocz(numcustomcolormaps * SizeOf(customcolormap_t));
+      for LIndex := 0 to numcustomcolormaps - 1 do
+      begin
+        LLumpLength := TWadRoutines.W_LumpLength(LLumps.Numbers[LIndex]);
+        SetLength(LBytes, LLumpLength);
+        TWadRoutines.W_ReadLump(LLumps.Numbers[LIndex], @LBytes[0]);
+        // the colors 0 are the nearest to black, a colormap of less than the
+        // number of colormaps of the game gets the last one repeated
+        LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
+        LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
+        customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
+        memcpy(customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
+        customcolormaps[LIndex].lump := LLumps.Numbers[LIndex];
+        customcolormaps[LIndex].name :=
+          ShortString(strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LLumps.Numbers[LIndex]))));
+        customcolormaps[LIndex].nummaps := LMaps;
 
-    customcolormaps := mallocz(numcustomcolormaps * SizeOf(customcolormap_t));
-    for i := 0 to numcustomcolormaps - 1 do
-    begin
-      lumplen := TWadRoutines.W_LumpLength(lumps.Numbers[i]);
-      SetLength(bytes, lumplen);
-      TWadRoutines.W_ReadLump(lumps.Numbers[i], @bytes[0]);
-      // the colors 0 are the nearest to black, a colormap of less than the
-      // number of colormaps of the game gets the last one repeated
-      bytes := colormap_preparer.ReplaceZeros(bytes, aprox_black);
-      bytes := colormap_preparer.ExpandRows(bytes, NUMCOLORMAPS, nummaps);
-      customcolormaps[i].colormap := Z_Malloc(Length(bytes), PU_STATIC, nil);
-      memcpy(customcolormaps[i].colormap, @bytes[0], Length(bytes));
-      customcolormaps[i].lump := lumps.Numbers[i];
-      customcolormaps[i].name := ShortString(strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(lumps.Numbers[i]))));
-      customcolormaps[i].nummaps := nummaps;
-
-      // JVAL: Create default colormap palette
-      rowcolors := colormap_preparer.RowColors(bytes, 0, colors);
-      for j := 0 to 255 do
-        customcolormaps[i].basepal[j] := rowcolors[j];
+        // JVAL: Create default colormap palette
+        LRowColors := colormap_preparer.RowColors(LBytes, 0, LColors);
+        for LEntry := 0 to 255 do
+          customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
 {$IFDEF OPENGL}
-      R_GetColormapFogColors(customcolormaps[i].fog_r,
-                             customcolormaps[i].fog_g,
-                             customcolormaps[i].fog_b,
-                             customcolormaps[i].fog_density,
-                             @customcolormaps[i].basepal);
+        R_GetColormapFogColors(customcolormaps[LIndex].fog_r,
+                               customcolormaps[LIndex].fog_g,
+                               customcolormaps[LIndex].fog_b,
+                               customcolormaps[LIndex].fog_density,
+                               @customcolormaps[LIndex].basepal);
 {$ELSE}
-      R_CreateDiherTable(@customcolormaps[i].dihertable, @customcolormaps[i].basepal);
+        R_CreateDiherTable(@customcolormaps[LIndex].dihertable, @customcolormaps[LIndex].basepal);
 {$ENDIF}
+      end;
     end;
+  finally
+    LLumps.Free;
   end;
-  lumps.Free;
 end;
+
 //==============================================================================
 //
 // R_ShutDownCustomColormaps
@@ -252,87 +263,58 @@ end;
 // R_CustomColorMapForName
 //
 //==============================================================================
-function R_CustomColorMapForName(const s: string): integer;
+function R_CustomColorMapForName(const AName: string): integer;
 var
-  i: integer;
-  check: string;
+  LIndex: integer;
+  LName: string;
 begin
-  check := strupper(s);
-  for i := 0 to numcustomcolormaps - 1 do
-    if customcolormaps[i].name = check then
+  LName := strupper(AName);
+  for LIndex := 0 to numcustomcolormaps - 1 do
+    if customcolormaps[LIndex].name = LName then
     begin
-      result := i;
-      exit;
+      Result := LIndex;
+      Exit;
     end;
 
-  result := -1;
+  Result := -1;
 end;
 
 //==============================================================================
 //
 // R_RecalcColormaps
+// The rows of each light level and distance are chosen as for the default colormaps
+// (ILightTableCalculator, as R_InitLightTables and R_ExecuteSetViewSize). Called
+// every frame while a custom colormap is in view: the calculator is asked only when
+// a table has to be filled
 //
 //==============================================================================
 procedure R_RecalcColormaps;
 var
-  i, j: integer;
-  startmap: integer;
-  level: integer;
-  scale: fixed_t;
+  LLevel: integer;
+  LStep: integer;
+  LRows: TArray<Integer>;
 begin
-  if customcolormap = nil then
+  if not Assigned(customcolormap) then
     Exit;
 
   if customcolormap.lastviewwidth = 0 then
   begin
-    for i := 0 to LIGHTLEVELS - 1 do
-    begin
-      startmap := ((LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS) div LIGHTLEVELS;
-      for j := 0 to MAXLIGHTZ - 1 do
-      begin
-        scale := FixedDiv(160 * FRACUNIT, _SHL(j + 1, LIGHTZSHIFT));
-        scale := _SHR(scale, LIGHTSCALESHIFT);
-        level := startmap - scale div DISTMAP;
-
-        if level < 0 then
-          level := 0
-        else if level >= NUMCOLORMAPS then
-          level := NUMCOLORMAPS - 1;
-
-        customcolormap.zlight[i][j] := PByteArray(NativeInt(customcolormap.colormap) + level * 256);
-      end;
-    end;
+    LRows := light_tables.ZLight(TLightTableConfig.Default);
+    for LLevel := 0 to LIGHTLEVELS - 1 do
+      for LStep := 0 to MAXLIGHTZ - 1 do
+        customcolormap.zlight[LLevel][LStep] :=
+          PByteArray(NativeInt(customcolormap.colormap) + LRows[LLevel * MAXLIGHTZ + LStep] * 256);
   end;
 
   if customcolormap.lastviewwidth <> viewwidth then
   begin
     customcolormap.lastviewwidth := viewwidth;
-    // Calculate the light levels to use
-    //  for each level / scale combination.
-    for i := 0 to LIGHTLEVELS - 1 do
-    begin
-      startmap := ((LIGHTLEVELS - 1 - i) * 2) * NUMCOLORMAPS div LIGHTLEVELS;
-      for j := 0 to MAXLIGHTSCALE - 1 do
-      begin
-        level := startmap - j * SCREENWIDTH div viewwidth div DISTMAP;
-
-        if level < 0 then
-          level := 0
-        else
-        begin
-          if level >= NUMCOLORMAPS then
-            level := NUMCOLORMAPS - 1;
-        end;
-
-        customcolormap.scalelight[i][j] := PByteArray(NativeInt(customcolormap.colormap) + level * 256);
-      end;
-    end;
+    LRows := light_tables.ScaleLight(TLightTableConfig.Default, viewwidth, SCREENWIDTH);
+    for LLevel := 0 to LIGHTLEVELS - 1 do
+      for LStep := 0 to MAXLIGHTSCALE - 1 do
+        customcolormap.scalelight[LLevel][LStep] :=
+          PByteArray(NativeInt(customcolormap.colormap) + LRows[LLevel * MAXLIGHTSCALE + LStep] * 256);
   end;
-
 end;
-
-{$IFNDEF OPENGL}
-
-{$ENDIF}
 
 end.

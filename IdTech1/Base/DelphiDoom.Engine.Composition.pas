@@ -1046,21 +1046,24 @@ procedure ComposePalette(const APakFiles: IPakFileSystem; const AZone: IZoneAllo
 var
   LMatcher: IColorMatcher;
   LDefaultPalette: IEngineDefaultPalette;
+  LLightTables: ILightTableCalculator;
 begin
   LMatcher := TPaletteFactory.CreateColorMatcher;
+  // one calculator for the default colormaps and for the custom ones
+  LLightTables := TPaletteFactory.CreateLightTableCalculator;
   // one palette read once, for the colormaps and the voxels
   LDefaultPalette := TEngineDefaultPalette.Create(
     TPaletteFactory.CreatePaletteUnpacker(TVideoFactory.CreatePaletteConverter), AZone);
   R_ConfigureColormaps(LMatcher, TPaletteFactory.CreateColormapPreparer, LDefaultPalette);
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette);
+  R_ConfigureCustomColormaps(TPaletteFactory.CreateColormapPreparer, LDefaultPalette, LLightTables);
 {$ENDIF}
 {$IFNDEF OPENGL}
   TRendererVoxels.R_ConfigureVoxelPalette(LDefaultPalette);
 {$ENDIF}
   R_ConfigureTranslations(TPaletteFactory.CreateTranslationNames, APakFiles);
   V_ConfigureGamma(TPaletteFactory.CreateGammaTables);
-  TRendererMain.R_ConfigureLightTables(TPaletteFactory.CreateLightTableCalculator);
+  TRendererMain.R_ConfigureLightTables(LLightTables);
   R_ConfigurePrecalc(TPaletteFactory.CreatePrecalcTables);
 {$IF DEFINED(DOOM)}
   TRendererDraw.R_ConfigurePlayerTranslations(TPaletteFactory.CreateDoomPlayerTranslations);

@@ -108,7 +108,8 @@ del byte di Strife, le regole strane di `CR_`/`CR` nei nomi.
 * **`R_CreateDiherTable`, `R_InitNonUniformDiherFactor`, `R_GetColormapFogColors`** (`r_diher.pas`, parte di `R_InitCustomColormaps`): dipendono dal
   renderer (`dihertable_t` 3D, `DIHERSHIFT`, variabili OpenGL del fog) e non sono tabelle di palette pure; restano nel motore.
 * **`R_CustomColorMapForName`, `R_ShutDownCustomColormaps`, `customcolormap_t`, `R_RecalcColormaps` (parte dei puntatori)**: strutture e puntatori
-  del renderer (`scalelight_t`, `zlight_t`, `colormap: PByteArray`); la libreria dà gli indici, il resto è collegamento.
+  del renderer (`scalelight_t`, `zlight_t`, `colormap: PByteArray`); la libreria dà gli indici, il resto è collegamento
+  (`R_RecalcColormaps` li chiede a `ILightTableCalculator` dalla issue #266).
 * **`R_InitLightBoost` / `R_CmdLightBoostFactor`** (`r_lights.pas`): tabella legata a una variabile di console (`lightboost`) e a `malloc` del renderer.
 * **`V_AutoGeneratePalettes`** (scrittura del WAD temporaneo), **`R_InitMobjTranslation`/`R_SetMobjBloodTranslation`** (scrivono in `mobj_t`),
   **caricamento dei lump `CR_START`** di `r_draw.pas` (`W_*`), **`TINTTAB`, `XLATAB`, `TRANTBL`**: sono accessi al WAD o al motore.
