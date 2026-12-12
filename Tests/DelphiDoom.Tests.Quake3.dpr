@@ -45,7 +45,10 @@ uses
   DelphiDoom.Tests.Quake3.UserCmdBuilder in 'Source\DelphiDoom.Tests.Quake3.UserCmdBuilder.pas',
   DelphiDoom.Tests.Quake3.KeyBindings in 'Source\DelphiDoom.Tests.Quake3.KeyBindings.pas',
   DelphiDoom.Tests.Quake3.CommandForwarder in 'Source\DelphiDoom.Tests.Quake3.CommandForwarder.pas',
-  DelphiDoom.Tests.Quake3.Calendar in 'Source\DelphiDoom.Tests.Quake3.Calendar.pas';
+  DelphiDoom.Tests.Quake3.Calendar in 'Source\DelphiDoom.Tests.Quake3.Calendar.pas',
+  DelphiDoom.Tests.Quake3.ConsoleField in 'Source\DelphiDoom.Tests.Quake3.ConsoleField.pas',
+  DelphiDoom.Tests.Quake3.ConsoleInput in 'Source\DelphiDoom.Tests.Quake3.ConsoleInput.pas',
+  DelphiDoom.Tests.Quake3.ConsoleDrawer in 'Source\DelphiDoom.Tests.Quake3.ConsoleDrawer.pas';
 
 var
   Runner: ITestRunner;

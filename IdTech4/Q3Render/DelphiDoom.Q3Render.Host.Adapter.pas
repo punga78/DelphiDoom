@@ -39,7 +39,8 @@ type
   ///   (front end and backend over a recorder of GL calls), with the frames opened by BeginFrame and closed by
   ///   EndFrame; the renderer changes no answer
   /// </summary>
-  TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames)
+  TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames,
+    IQ3Render2DColor)
   strict private
     FInner: IQ3HostRenderer;
     FShaders: IQ3ShaderRegistry;
@@ -129,6 +130,8 @@ type
     procedure AbortFrame;
     /// <summary>Zeros without a renderer (R0)</summary>
     function Totals: TQ3RenderTotals;
+    /// <inheritdoc/>
+    procedure SetPicColor(const AColor: TArray<Single>);
     /// <summary>The renderer of R1 (nil with R0)</summary>
     property Renderer: TQ3Renderer read FRenderer;
   end;
@@ -222,6 +225,12 @@ begin
   Result := Default(TQ3RenderTotals);
   if Assigned(FRenderer) then
     Result := FRenderer.Totals;
+end;
+
+procedure TQ3HostRendererAdapter.SetPicColor(const AColor: TArray<Single>);
+begin
+  if Assigned(FRenderer) then
+    FRenderer.SetColor(AColor);
 end;
 
 procedure TQ3HostRendererAdapter.LoadWorld(const AName: AnsiString);

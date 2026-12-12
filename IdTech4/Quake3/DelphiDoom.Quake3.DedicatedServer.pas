@@ -17,7 +17,8 @@ uses
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.ServerCommands, DelphiDoom.Quake3.DedicatedLoop,
   DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
-  DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf;
+  DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf,
+  DelphiDoom.Quake3.Console.Intf;
 
 type
   /// <summary>
@@ -54,6 +55,8 @@ type
     Screen: IQ3Screen;
     /// <summary>With -glwindow: the keys and buttons of the window</summary>
     Input: IQ3KeyInput;
+    /// <summary>With -glwindow: the console of the window and the line typed in it</summary>
+    ConsoleLine: IQ3ConsoleLine;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
@@ -123,6 +126,8 @@ begin
   // the builder of the client's commands (and the mouse it reads) goes with it; it does not touch the window
   Parts.Dummy.Free;
   Parts.Input := nil;
+  // it holds the command buffer of the console of the client
+  Parts.ConsoleLine := nil;
   Parts.ClientConsole.Free;
   Parts.ServerNetworkIntf := nil;
   Parts.ServerNetwork := nil;

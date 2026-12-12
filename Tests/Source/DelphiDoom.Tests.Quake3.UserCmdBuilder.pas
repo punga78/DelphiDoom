@@ -13,7 +13,7 @@ interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.Net.Q3.Types, DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf,
-  DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf;
+  DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Console.Intf;
 
 type
   /// <summary>A mouse that moved what it was told, once</summary>
@@ -27,6 +27,16 @@ type
     procedure Read(out ADeltaX, ADeltaY: Integer);
   end;
 
+  /// <summary>A console that is down when it is told</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeConsoleState = class(TInterfacedObject, IQ3ConsoleState)
+  public
+    /// <summary>The answer of IsOpen</summary>
+    Open: Boolean;
+    /// <inheritdoc/>
+    function IsOpen: Boolean;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 la fixture e il suo finto
@@ -34,6 +44,7 @@ type
   strict private
     FSink: IGameHostEventSink;
     FMouse: TQ3FakeMouseLook;
+    FConsole: TQ3FakeConsoleState;
     FSource: IQ3UserCmdSource;
     FContext: TQ3CommandContext;
     procedure Down(AKey: Integer);
@@ -72,6 +83,10 @@ type
     procedure LeFrecceDovrebberoGirareA140GradiAlSecondo;
     [Test]
     procedure UnNuovoGamestateDovrebbeAzzerareLaVista;
+    [Test]
+    procedure ConLaConsoleApertaDovrebbeDareSoloIlPulsanteDellaChat;
+    [Test]
+    procedure ConLaConsoleApertaIlMouseDovrebbeEssereLettoEScartato;
   end;
 
 implementation
@@ -83,6 +98,11 @@ uses
 const
   ANGLE_PITCH = 0;
   ANGLE_YAW = 1;
+
+function TQ3FakeConsoleState.IsOpen: Boolean;
+begin
+  Result := Open;
+end;
 
 procedure TQ3FakeMouseLook.Read(out ADeltaX, ADeltaY: Integer);
 begin
@@ -101,7 +121,8 @@ begin
   LKeys := LState;
   FSink := LState;
   FMouse := TQ3FakeMouseLook.Create;
-  FSource := TQ3UserCmdBuilder.Create(LKeys, FMouse);
+  FConsole := TQ3FakeConsoleState.Create;
+  FSource := TQ3UserCmdBuilder.Create(LKeys, FMouse, FConsole);
   FContext := Default(TQ3CommandContext);
   FContext.ServerTime := 1000;
   FContext.Milliseconds := 50;
@@ -274,6 +295,23 @@ begin
   Command;
   FContext.Gamestate := 2;
   Assert.AreEqual<Integer>(0, Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.ConLaConsoleApertaDovrebbeDareSoloIlPulsanteDellaChat;
+begin
+  FConsole.Open := True;
+  Assert.AreEqual(2, Command.Buttons);
+end;
+
+procedure TTestQ3UserCmdBuilder.ConLaConsoleApertaIlMouseDovrebbeEssereLettoEScartato;
+var
+  LCommand: TQ3UserCmd;
+begin
+  FConsole.Open := True;
+  FMouse.X := 100;
+  LCommand := Command;
+  Assert.AreEqual(0, LCommand.Angles[ANGLE_YAW]);
+  Assert.AreEqual(0, FMouse.X);
 end;
 
 initialization

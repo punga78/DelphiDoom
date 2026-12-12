@@ -232,6 +232,14 @@ type
     function Totals: TQ3RenderTotals;
   end;
 
+  /// <summary>The 2D color set by the program itself (re.SetColor without the memory of a module)</summary>
+  // stile-ok: S05 contratti del renderer
+  IQ3Render2DColor = interface
+    ['{1B6D3E95-72A4-4C08-9F1B-85E0C3A7D241}']
+    /// <summary>Red, green, blue and alpha for the 2D calls that follow</summary>
+    procedure SetPicColor(const AColor: TArray<Single>);
+  end;
+
   /// <summary>
   ///   A recorder of GL calls that only counts them: no line is kept, so the memory does not grow with the frames
   /// </summary>

@@ -19,7 +19,8 @@ unit DelphiDoom.Quake3.Input.UserCmdBuilder;
 interface
 
 uses
-  DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf;
+  DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf,
+  DelphiDoom.Quake3.Console.Intf;
 
 type
   /// <summary>
@@ -31,9 +32,11 @@ type
   strict private
     FKeys: IQ3KeyInput;
     FMouse: IQ3MouseLook;
+    FConsole: IQ3ConsoleState;
     FYaw: Single;
     FPitch: Single;
     FGamestate: Integer;
+    function IsConsoleOpen: Boolean;
     function KeyState(const AKeys: array of Integer): Single;
     function IsActive(const AKeys: array of Integer): Boolean;
     function IsSent(const AKeys: array of Integer): Boolean;
@@ -44,8 +47,12 @@ type
     class function ClampChar(AValue: Integer): ShortInt; static;
     class function AngleToShort(AAngle: Single): Integer; static;
   public
-    /// <summary>AMouse may be nil (no mouse). EArgumentNilException if AKeys is nil</summary>
-    constructor Create(const AKeys: IQ3KeyInput; const AMouse: IQ3MouseLook);
+    /// <summary>
+    ///   AMouse may be nil (no mouse); AConsole is the console of the window (nil: there is none).
+    ///   EArgumentNilException if AKeys is nil
+    /// </summary>
+    constructor Create(const AKeys: IQ3KeyInput; const AMouse: IQ3MouseLook;
+      const AConsole: IQ3ConsoleState = nil);
     /// <summary>The view angles start from 0 again with every gamestate (CL_ClearState)</summary>
     function CreateCommand(const AContext: TQ3CommandContext): TQ3HostUserCmd;
   end;
@@ -75,6 +82,7 @@ const
   KEYS_USE_HOLDABLE: array[0..0] of Integer = (VK_RETURN);
   // usercmd_t buttons
   BUTTON_ATTACK = 1;
+  BUTTON_TALK = 2;
   BUTTON_USE_HOLDABLE = 4;
   BUTTON_WALKING = 16;
   BUTTON_ANY = 2048;
@@ -92,13 +100,20 @@ const
 
 { TQ3UserCmdBuilder }
 
-constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AMouse: IQ3MouseLook);
+constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AMouse: IQ3MouseLook;
+  const AConsole: IQ3ConsoleState);
 begin
   inherited Create;
   if not Assigned(AKeys) then
     raise EArgumentNilException.Create('AKeys');
   FKeys := AKeys;
   FMouse := AMouse;
+  FConsole := AConsole;
+end;
+
+function TQ3UserCmdBuilder.IsConsoleOpen: Boolean;
+begin
+  Result := Assigned(FConsole) and FConsole.IsOpen;
 end;
 
 class function TQ3UserCmdBuilder.ClampChar(AValue: Integer): ShortInt;
@@ -173,7 +188,10 @@ begin
     ACommand.Buttons := ACommand.Buttons or BUTTON_ATTACK;
   if IsSent(KEYS_USE_HOLDABLE) then
     ACommand.Buttons := ACommand.Buttons or BUTTON_USE_HOLDABLE;
-  if FKeys.IsAnyHeld then
+  // cls.keyCatchers: the others see the player talking, and no key counts as "any"
+  if IsConsoleOpen then
+    ACommand.Buttons := ACommand.Buttons or BUTTON_TALK
+  else if FKeys.IsAnyHeld then
     ACommand.Buttons := ACommand.Buttons or BUTTON_ANY;
 end;
 
@@ -220,6 +238,9 @@ begin
   if not Assigned(FMouse) then
     Exit;
   FMouse.Read(LDeltaX, LDeltaY);
+  // read and thrown away while the console is down, or closing it would turn by all that was moved meanwhile
+  if IsConsoleOpen then
+    Exit;
   // the sensitivity of cgame scales it (the field of view of a zoom); no acceleration, no smoothing
   LScale := MOUSE_SENSITIVITY * ASensitivity;
   LX := LDeltaX * LScale;

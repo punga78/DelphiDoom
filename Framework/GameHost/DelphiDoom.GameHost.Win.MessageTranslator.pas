@@ -6,6 +6,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.GameHost.Win.MessageTranslator;
+{$I DelphiDoom.GameHost.inc}
 
 interface
 
@@ -31,6 +32,7 @@ type
     procedure PostActive(AWParam: WPARAM);
     procedure PostResize(AWParam: WPARAM; ALParam: LPARAM; const AState: TGameHostWindowState);
   public
+    /// <summary>EArgumentNilException if one is nil</summary>
     constructor Create(const AEvents: IGameHostEventSink; const AKeyboard: IGameHostKeyboard);
     /// <summary>
     ///   Posts the events of the message. True when the message is done and AResult is what the window procedure
@@ -70,8 +72,9 @@ var
 begin
   LEvent := TGameHostEvent.Make(AKind);
   LEvent.VirtualKey := Integer(AWParam);
+  LEvent.ScanCode := (Cardinal(ALParam) shr 16) and $FF;
   if AKind = hekKeyDown then
-    LEvent.Character := FKeyboard.CharacterOf(Cardinal(AWParam), (Cardinal(ALParam) shr 16) and $FF);
+    LEvent.Character := FKeyboard.CharacterOf(Cardinal(AWParam), Cardinal(LEvent.ScanCode));
   LEvent.Modifiers := FKeyboard.Modifiers;
   FEvents.Post(LEvent);
 end;
