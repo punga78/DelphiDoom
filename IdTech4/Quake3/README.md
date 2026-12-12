@@ -89,6 +89,7 @@ I tasti delle armi sono quelli del `default.cfg` del gioco: il testo del bind va
 
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
 - **Input al minimo**: tasti fissi (niente `bind` ne' cvar del client), niente console, chat o joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc esce invece di aprire il menu.
+- **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
 - **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`, `exec` di file `.cfg`** (la console non ha il file system collegato), master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
