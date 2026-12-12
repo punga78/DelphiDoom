@@ -166,7 +166,7 @@ type
     procedure Frame_ProjectManager1TreeView1Edited(Sender: TObject;
       ANode: TTreeNode; var AText: String);
     procedure MessagesListBoxDrawItem(AControl: TWinControl; AIndex: Integer;
-      ARect: TRect; AState: TOwnerDrawState);
+      ARect: TRect; AState: TOwnerDrawState); // stile-ok: S10 firma dell'evento VCL
     procedure MenuItem3Click(Sender: TObject);
     procedure ActionProjectDeleteItemExecute(Sender: TObject);
     procedure MenuItem10Click(Sender: TObject);
@@ -480,7 +480,7 @@ procedure TForm1.MenuItem3Click(Sender: TObject);
 var
   LB: Boolean;
 begin
-  LB := ActiveEditorFrame <> nil;
+  LB := ActiveEditorFrame <> nil; // stile-ok: S14 e' una funzione: Assigned() non compila (E2036)
   ActionFind.Enabled := LB;
   ActionGoToLineNumber.Enabled := LB;
   ActionReplace.Enabled := LB;
@@ -649,7 +649,7 @@ begin
 end;
 
 procedure TForm1.MessagesListBoxDrawItem(AControl: TWinControl;
-  AIndex: Integer; ARect: TRect; AState: TOwnerDrawState);
+  AIndex: Integer; ARect: TRect; AState: TOwnerDrawState); // stile-ok: S10 firma dell'evento VCL
 var
   LLogColor: TColor;
 begin

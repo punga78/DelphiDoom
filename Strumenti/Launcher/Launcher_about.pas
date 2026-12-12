@@ -37,8 +37,9 @@ begin
   Close;
 end;
 
-function I_VersionBuilt(AFileName: string = ''): string;
+function I_VersionBuilt(const AFileName: string = ''): string;
 var
+  LFileName: string;
   LVsize: LongWord;
   LZero: LongWord;
   LBuffer: PByteArray;
@@ -46,9 +47,10 @@ var
   LLen: LongWord;
   LI: integer;
 begin
-  if AFileName = '' then
-    AFileName := ParamStr(0);
-  LVsize := GetFileVersionInfoSize(PChar(AFileName), LZero);
+  LFileName := AFileName;
+  if LFileName = '' then
+    LFileName := ParamStr(0);
+  LVsize := GetFileVersionInfoSize(PChar(LFileName), LZero);
   if LVsize = 0 then
   begin
     result := '';
@@ -56,7 +58,7 @@ begin
   end;
 
   GetMem(LBuffer, LVsize + 1);
-  GetFileVersionInfo(PChar(AFileName), 0, LVsize, LBuffer);
+  GetFileVersionInfo(PChar(LFileName), 0, LVsize, LBuffer);
   VerQueryValue(LBuffer, '\StringFileInfo\040904E4\FileVersion', LRes, LLen);
   result := '';
   for LI := 0 to LLen - 1 do

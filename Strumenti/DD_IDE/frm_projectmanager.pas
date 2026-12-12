@@ -33,7 +33,7 @@ type
     GameTypeImageList: TImageList;
     GameTypeComboBox: TComboBox;
     procedure GameTypeComboBoxDrawItem(AControl: TWinControl; AIndex: Integer;
-      ARect: TRect; AState: TOwnerDrawState);
+      ARect: TRect; AState: TOwnerDrawState); // stile-ok: S10 firma dell'evento VCL
     procedure GameTypeComboBoxChange(Sender: TObject);
   private
     FProject: TIdeProject;
@@ -109,7 +109,7 @@ begin
 end;
 
 procedure TFrame_ProjectManager.GameTypeComboBoxDrawItem(AControl: TWinControl;
-  AIndex: Integer; ARect: TRect; AState: TOwnerDrawState);
+  AIndex: Integer; ARect: TRect; AState: TOwnerDrawState); // stile-ok: S10 firma dell'evento VCL
 var
   LComboBox: TComboBox;
   LBitmap: TBitmap;
