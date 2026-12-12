@@ -56,7 +56,7 @@ type
     FContext: TWarModelContext;
     FDescriptors: array[0..WAR_STATE_COUNT - 1] of TWarStateDescriptor;
     function Machine(ASlot: Integer): PWarStateMachineComponent; inline;
-    function StateRefsEqual(const A, B: TWarStateRef): Boolean; inline;
+    function StateRefsEqual(const ALeft, ARight: TWarStateRef): Boolean; inline;
     function OperationHasState(AOperation: Integer): Boolean; inline;
     function IsTransactionalType(AType: Integer): Boolean; inline;
     function IsCauseValid(ACause: Integer): Boolean;
@@ -208,9 +208,9 @@ begin
   Result := @FContext.Pool.Slots[ASlot].StateMachine;
 end;
 
-function TWarStateMachine.StateRefsEqual(const A, B: TWarStateRef): Boolean;
+function TWarStateMachine.StateRefsEqual(const ALeft, ARight: TWarStateRef): Boolean;
 begin
-  Result := TWarStateRefs.Equal(A, B);
+  Result := TWarStateRefs.Equal(ALeft, ARight);
 end;
 
 function TWarStateMachine.OperationHasState(AOperation: Integer): Boolean;

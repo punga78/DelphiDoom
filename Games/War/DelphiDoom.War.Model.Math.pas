@@ -25,24 +25,24 @@ type
   TWarModelMath = class
   public
     class function Vec(AX, AY: Single): TWarVec2; static; inline;
-    class function Add(const A, B: TWarVec2): TWarVec2; static;
-    class function Sub(const A, B: TWarVec2): TWarVec2; static;
-    class function Scale(const A: TWarVec2; AFactor: Single): TWarVec2; static;
-    class function Half(const A: TWarVec2): TWarVec2; static;
+    class function Add(const ALeft, ARight: TWarVec2): TWarVec2; static;
+    class function Sub(const ALeft, ARight: TWarVec2): TWarVec2; static;
+    class function Scale(const AVector: TWarVec2; AFactor: Single): TWarVec2; static;
+    class function Half(const AVector: TWarVec2): TWarVec2; static;
     /// <summary>vec2_lengthSqr</summary>
-    class function LengthSqr(const A: TWarVec2): Single; static;
+    class function LengthSqr(const AVector: TWarVec2): Single; static;
     /// <summary>vec2_length</summary>
-    class function Length(const A: TWarVec2): Single; static;
+    class function Length(const AVector: TWarVec2): Single; static;
     /// <summary>vec2_distanceSqr</summary>
-    class function DistanceSqr(const A, B: TWarVec2): Single; static;
+    class function DistanceSqr(const ALeft, ARight: TWarVec2): Single; static;
     /// <summary>vec2_normalize: the zero vector stays zero</summary>
-    class function Normalize(const A: TWarVec2): TWarVec2; static;
+    class function Normalize(const AVector: TWarVec2): TWarVec2; static;
     /// <summary>vec2_distanceInTiles: the larger of the two differences</summary>
-    class function DistanceInTiles(const A, B: TWarVec2): Single; static;
+    class function DistanceInTiles(const ALeft, ARight: TWarVec2): Single; static;
     /// <summary>wmap_mapToTileCoordinatesV: pixels to tiles (floor)</summary>
-    class function MapToTile(const A: TWarVec2): TWarVec2; static;
+    class function MapToTile(const AVector: TWarVec2): TWarVec2; static;
     /// <summary>wmap_tileToMapCoordinatesV</summary>
-    class function TileToMap(const A: TWarVec2; ACenteredInTile: Boolean): TWarVec2; static;
+    class function TileToMap(const AVector: TWarVec2; ACenteredInTile: Boolean): TWarVec2; static;
     /// <summary>wu_getDirectionFromDiff: North where both differences are 0</summary>
     class function DirectionFromDiff(AX, AY: Single): Integer; static;
     /// <summary>PERCENTABI(a, b): (s32)(((f32)a / b) * 100)</summary>
@@ -63,74 +63,74 @@ begin
   Result.Y := AY;
 end;
 
-class function TWarModelMath.Add(const A, B: TWarVec2): TWarVec2;
+class function TWarModelMath.Add(const ALeft, ARight: TWarVec2): TWarVec2;
 begin
-  Result.X := A.X + B.X;
-  Result.Y := A.Y + B.Y;
+  Result.X := ALeft.X + ARight.X;
+  Result.Y := ALeft.Y + ARight.Y;
 end;
 
-class function TWarModelMath.Sub(const A, B: TWarVec2): TWarVec2;
+class function TWarModelMath.Sub(const ALeft, ARight: TWarVec2): TWarVec2;
 begin
-  Result.X := A.X - B.X;
-  Result.Y := A.Y - B.Y;
+  Result.X := ALeft.X - ARight.X;
+  Result.Y := ALeft.Y - ARight.Y;
 end;
 
-class function TWarModelMath.Scale(const A: TWarVec2; AFactor: Single): TWarVec2;
+class function TWarModelMath.Scale(const AVector: TWarVec2; AFactor: Single): TWarVec2;
 begin
-  Result.X := A.X * AFactor;
-  Result.Y := A.Y * AFactor;
+  Result.X := AVector.X * AFactor;
+  Result.Y := AVector.Y * AFactor;
 end;
 
-class function TWarModelMath.Half(const A: TWarVec2): TWarVec2;
+class function TWarModelMath.Half(const AVector: TWarVec2): TWarVec2;
 begin
-  Result.X := A.X * 0.5;
-  Result.Y := A.Y * 0.5;
+  Result.X := AVector.X * 0.5;
+  Result.Y := AVector.Y * 0.5;
 end;
 
-class function TWarModelMath.LengthSqr(const A: TWarVec2): Single;
+class function TWarModelMath.LengthSqr(const AVector: TWarVec2): Single;
 var
   LXX: Single;
   LYY: Single;
 begin
-  LXX := A.X * A.X;
-  LYY := A.Y * A.Y;
+  LXX := AVector.X * AVector.X;
+  LYY := AVector.Y * AVector.Y;
   Result := LXX + LYY;
 end;
 
-class function TWarModelMath.Length(const A: TWarVec2): Single;
+class function TWarModelMath.Length(const AVector: TWarVec2): Single;
 var
   LSquare: Single;
 begin
-  LSquare := LengthSqr(A);
+  LSquare := LengthSqr(AVector);
   // sqrtf through the 64 bit square root: the same value (the double rounding of a square root cannot show), and at Win64 much
   // faster than the routine that Sqrt of a Single calls
   Result := System.Sqrt(Double(LSquare));
 end;
 
-class function TWarModelMath.DistanceSqr(const A, B: TWarVec2): Single;
+class function TWarModelMath.DistanceSqr(const ALeft, ARight: TWarVec2): Single;
 var
   LDx: Single;
   LDy: Single;
   LXX: Single;
   LYY: Single;
 begin
-  LDx := A.X - B.X;
-  LDy := A.Y - B.Y;
+  LDx := ALeft.X - ARight.X;
+  LDy := ALeft.Y - ARight.Y;
   LXX := LDx * LDx;
   LYY := LDy * LDy;
   Result := LXX + LYY;
 end;
 
-class function TWarModelMath.Normalize(const A: TWarVec2): TWarVec2;
+class function TWarModelMath.Normalize(const AVector: TWarVec2): TWarVec2;
 var
   LLength: Single;
   LInverse: Single;
 begin
-  LLength := Length(A);
+  LLength := Length(AVector);
   if LLength <> 0 then
   begin
     LInverse := 1.0 / LLength;
-    Result := Scale(A, LInverse);
+    Result := Scale(AVector, LInverse);
   end
   else
   begin
@@ -139,33 +139,33 @@ begin
   end;
 end;
 
-class function TWarModelMath.DistanceInTiles(const A, B: TWarVec2): Single;
+class function TWarModelMath.DistanceInTiles(const ALeft, ARight: TWarVec2): Single;
 var
   LDx: Single;
   LDy: Single;
 begin
-  LDx := Abs(A.X - B.X);
-  LDy := Abs(A.Y - B.Y);
+  LDx := Abs(ALeft.X - ARight.X);
+  LDy := Abs(ALeft.Y - ARight.Y);
   if LDx > LDy then
     Result := LDx
   else
     Result := LDy;
 end;
 
-class function TWarModelMath.MapToTile(const A: TWarVec2): TWarVec2;
+class function TWarModelMath.MapToTile(const AVector: TWarVec2): TWarVec2;
 var
   LQuotient: Single;
 begin
-  LQuotient := A.X / WAR_MEGA_TILE_SIZE;
+  LQuotient := AVector.X / WAR_MEGA_TILE_SIZE;
   Result.X := Floor(LQuotient);
-  LQuotient := A.Y / WAR_MEGA_TILE_SIZE;
+  LQuotient := AVector.Y / WAR_MEGA_TILE_SIZE;
   Result.Y := Floor(LQuotient);
 end;
 
-class function TWarModelMath.TileToMap(const A: TWarVec2; ACenteredInTile: Boolean): TWarVec2;
+class function TWarModelMath.TileToMap(const AVector: TWarVec2; ACenteredInTile: Boolean): TWarVec2;
 begin
-  Result.X := A.X * WAR_MEGA_TILE_SIZE;
-  Result.Y := A.Y * WAR_MEGA_TILE_SIZE;
+  Result.X := AVector.X * WAR_MEGA_TILE_SIZE;
+  Result.Y := AVector.Y * WAR_MEGA_TILE_SIZE;
   if ACenteredInTile then
   begin
     Result.X := Result.X + WAR_MEGA_TILE_SIZE div 2;
