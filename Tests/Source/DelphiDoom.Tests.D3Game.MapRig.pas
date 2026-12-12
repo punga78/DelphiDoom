@@ -77,6 +77,7 @@ uses
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
+  DelphiDoom.D3Game.Plat,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
@@ -99,7 +100,8 @@ const
     'entityDef target_lightfadein { "spawnclass" "idTarget_LightFadeIn" }'#10 +
     'entityDef target_lightfadeout { "spawnclass" "idTarget_LightFadeOut" }'#10 +
     'entityDef light { "spawnclass" "idLight" }'#10 +
-    'entityDef damage_generic { "damage" "10" }'#10;
+    'entityDef damage_generic { "damage" "10" }'#10 +
+    'entityDef func_plat { "spawnclass" "idPlat" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
     '"classname" "info_player_start"'#10 +
@@ -186,6 +188,7 @@ begin
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
   TD3TargetClasses.Declare(FClasses, FEvents, FGame);
   TD3Light.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
+  TD3Plat.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;
   FClasses.Declare('idPlainStart', 'idEntity',

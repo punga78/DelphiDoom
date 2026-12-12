@@ -82,6 +82,8 @@ uses
   DelphiDoom.D3Game.Light in '..\IdTech4\D3Game\DelphiDoom.D3Game.Light.pas',
   DelphiDoom.D3Game.RenderLight in '..\IdTech4\D3Game\DelphiDoom.D3Game.RenderLight.pas',
   DelphiDoom.Tests.D3Game.Light in 'Source\DelphiDoom.Tests.D3Game.Light.pas',
+  DelphiDoom.D3Game.Plat in '..\IdTech4\D3Game\DelphiDoom.D3Game.Plat.pas',
+  DelphiDoom.Tests.D3Game.Plat in 'Source\DelphiDoom.Tests.D3Game.Plat.pas',
   DelphiDoom.D3Game.NightmareCVar.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.NightmareCVar.Intf.pas',
   DelphiDoom.Tests.D3Game.FakeNightmareCVar in 'Source\DelphiDoom.Tests.D3Game.FakeNightmareCVar.pas',
   DelphiDoom.Tests.D3Game.SessionCommands in 'Source\DelphiDoom.Tests.D3Game.SessionCommands.pas',

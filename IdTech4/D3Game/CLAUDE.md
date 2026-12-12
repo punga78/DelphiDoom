@@ -235,6 +235,21 @@ Licenza: le unit `Target*` derivano da `Target.cpp` e hanno l'intestazione GPL v
 - Che nei `.def` veri `light` abbia `spawnclass idLight` non e' verificabile senza dati.
 - **Test**: `Tests.D3Game.Light` (10, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
 
+### Ondata 25: `idPlat` (`func_plat`)
+
+| C++ | Pascal |
+|---|---|
+| `idPlat` (`Spawn`, `Think`, `PostBind`, `GetLocalTriggerPosition`, `SpawnPlatTrigger`, `Event_Touch`, `Event_TeamBlocked`, `Event_PartBlocked`) | `TD3Plat` (`Plat`) |
+
+Licenza: `Plat` deriva da `Mover.cpp` (GPL v3 o successiva con gli Additional Terms).
+
+- La classe **non e' in `TD3WorldClasses`** (numerazione dei tipi dei golden): la dichiarano `TD3GameComposition` e il rig delle mappe con `TD3Plat.Declare`. `<teamblocked>` e `<partblocked>` sono definiti li', non in `TD3EntityEvents`; senza `idPush` non li posta nessuno.
+- L'altezza di default e i limiti del trigger vengono dai limiti **del clip model** (senza l'epsilon delle dimensioni assolute, al contrario di `idDoor`).
+- Nel C++ e nel port: `damage` e' il moltiplicatore della def `damage_moverCrush`; il `Think` rilinka il trigger con id 0 (non 255) se la piattaforma e' legata a un padre (il confronto di `Event_Touch` segue l'id del clip model).
+- Che nei `.def` veri `func_plat` abbia `spawnclass idPlat` non e' verificabile senza dati.
+- **Non portati**: `Save`/`Restore`, suoni.
+- **Test**: `Tests.D3Game.Plat` (10, nel progetto `Tests.D3Host`); nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
@@ -262,4 +277,4 @@ Test: `Tests\DelphiDoom.Tests.D3Game` (13: 7 di parita' e 6 sulle regole del por
 
 ## Cosa resta (vedi il censimento)
 
-Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, i restanti `idTarget_*`, `idPlat`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.
+Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, i restanti `idTarget_*`, `idElevator`, i mover periodici...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.
