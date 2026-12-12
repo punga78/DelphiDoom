@@ -79,6 +79,7 @@ uses
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
+  DelphiDoom.D3Game.Sound,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
@@ -104,6 +105,7 @@ const
     'entityDef damage_generic { "damage" "10" }'#10 +
     'entityDef func_plat { "spawnclass" "idPlat" }'#10 +
     'entityDef path_corner { "spawnclass" "idPathCorner" }'#10 +
+    'entityDef speaker { "spawnclass" "idSound" }'#10 +
     'entityDef info_location { "spawnclass" "idLocationEntity" }'#10 +
     'entityDef func_elevator { "spawnclass" "idElevator" }'#10 +
     'entityDef func_rotating { "spawnclass" "idRotater" }'#10 +
@@ -205,6 +207,7 @@ begin
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   TD3PathCorner.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
+  TD3Sound.Declare(FClasses, FGame);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;
   FClasses.Declare('idPlainStart', 'idEntity',
