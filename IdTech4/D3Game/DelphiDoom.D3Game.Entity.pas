@@ -806,6 +806,9 @@ begin
   if not Assigned(AClip) then
     Exit;
   LName := string(FSpawnArgs.GetString(AKey));
+  // idClipModel::CheckModel loads the .cm file of the model
+  if Assigned(AClip.CollisionModels) then
+    AClip.CollisionModels.LoadModel(AnsiString(LName));
   if TD3ClipModel.CheckModel(AClip.Manager, LName) then
     Result := TD3ClipModel.Create(AClip.Manager, LName);
 end;

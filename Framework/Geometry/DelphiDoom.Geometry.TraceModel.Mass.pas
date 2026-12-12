@@ -75,6 +75,16 @@ implementation
 const
   ONE_HALF: Single = 0.5;
   ONE_THIRD: Single = 1.0 / 3.0;
+  ONE_SIXTH: Single = 1.0 / 6.0;
+  ONE_TWELFTH: Single = 1.0 / 12.0;
+  ONE_TWENTIETH: Single = 1.0 / 20.0;
+  ONE_TWENTY_FOURTH: Single = 1.0 / 24.0;
+  ONE_SIXTIETH: Single = 1.0 / 60.0;
+  // the original divides 1 by a negative number for these: the same values with the sign changed
+  MINUS_ONE_SIXTH: Single = 1.0 / -6.0;
+  MINUS_ONE_TWELFTH: Single = 1.0 / -12.0;
+  MINUS_ONE_TWENTIETH: Single = 1.0 / -20.0;
+  MINUS_ONE_SIXTIETH: Single = 1.0 / -60.0;
 
 class procedure TTraceModelMass.ProjectionIntegrals(const AModel: TTraceModel; const APoly, AAxisA, AAxisB: Integer;
   out AResult: TProjectionIntegrals);
@@ -139,15 +149,15 @@ begin
   end;
 
   AResult.P1 := AResult.P1 * ONE_HALF;
-  AResult.Pa := AResult.Pa / 6;
-  AResult.Paa := AResult.Paa / 12;
-  AResult.Paaa := AResult.Paaa / 20;
-  AResult.Pb := AResult.Pb / -6;
-  AResult.Pbb := AResult.Pbb / -12;
-  AResult.Pbbb := AResult.Pbbb / -20;
-  AResult.Pab := AResult.Pab / 24;
-  AResult.Paab := AResult.Paab / 60;
-  AResult.Pabb := AResult.Pabb / -60;
+  AResult.Pa := AResult.Pa * ONE_SIXTH;
+  AResult.Paa := AResult.Paa * ONE_TWELFTH;
+  AResult.Paaa := AResult.Paaa * ONE_TWENTIETH;
+  AResult.Pb := AResult.Pb * MINUS_ONE_SIXTH;
+  AResult.Pbb := AResult.Pbb * MINUS_ONE_TWELFTH;
+  AResult.Pbbb := AResult.Pbbb * MINUS_ONE_TWENTIETH;
+  AResult.Pab := AResult.Pab * ONE_TWENTY_FOURTH;
+  AResult.Paab := AResult.Paab * ONE_SIXTIETH;
+  AResult.Pabb := AResult.Pabb * MINUS_ONE_SIXTIETH;
 end;
 
 class procedure TTraceModelMass.PolygonIntegrals(const AModel: TTraceModel; const APoly, AAxisA, AAxisB,

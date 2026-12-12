@@ -185,6 +185,7 @@ begin
   FBridge := TD3ScriptBridge.Create(FScripts.Machine);
   LPrinter := TD3GameLogPrinter.Create(LLog);
   FClip := TD3Clip.Create(FCollision, nil, LPrinter);
+  FClip.CollisionModels := TD3CollisionModels.Create(FCollision, LFiles);
   LServices := Default(TD3GameServices);
   LServices.Printer := LPrinter;
   LServices.EntityDefs := TD3DeclEntityDefs.Create(FManager);
@@ -216,8 +217,7 @@ begin
   TD3Plat.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Elevator.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Item.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
-  TD3Moveable.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil,
-    TD3CollisionModels.Create(FCollision, LFiles));
+  TD3Moveable.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil, FClip.CollisionModels);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   TD3PathCorner.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);

@@ -74,3 +74,5 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Ondata 34**: `func_emitter` e `func_splat` (`TD3FuncEmitter`, `TD3FuncSplat`): accensione e spegnimento delle particelle come stato, senza renderer. Test su mappa sintetica; nessuna parita' col C++.
 
 **Ondata 35**: suoni di porte, mover, oggetti e luci come stato dell'emettitore, con le estrazioni casuali del C++. Nessun audio; test su mappa sintetica, nessuna parita' col C++.
+
+**Ondata 36**: `idMoveable` (`TD3Moveable`) con la fisica a corpo rigido (`TD3PhysicsRigidBody`): cade, urta, si ferma, si attiva. Il modello di collisione viene dal file `.cm`; senza, l'oggetto resta fisso con un avviso. Ora anche le altre entita' caricano il `.cm` del loro modello. Test su dati sintetici; nessuna parita' col C++.

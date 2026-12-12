@@ -210,6 +210,7 @@ begin
   TD3EventCatalog.Define(FMachine.Events);
   FBridge := TD3ScriptBridge.Create(FMachine);
   FClip := TD3Clip.Create(FCollision, nil, APrinter);
+  FClip.CollisionModels := FCollisionModels;
 
   LServices := Default(TD3GameServices);
   LServices.Printer := APrinter;

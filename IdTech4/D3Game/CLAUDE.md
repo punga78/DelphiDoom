@@ -385,6 +385,8 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 
 - **Scostamento dichiarato**: i modelli `.lwo`/`.ase` senza `.cm` non si convertono; il `idMoveable` che li usa (in `mars_city1` 35 entita' su 61) resta con la fisica statica e un avviso, dove il C++ converte il modello di rendering (se non puo', si ferma con un errore).
 
-- **Non portati**: spline iniziale, `fx_collide`, volume del rimbalzo, modello rotto, `idBarrel`, `idExplodingBarrel` (estrae molti numeri casuali), `AddForce`, le velocita' di spinta, `Save`/`Restore`. `setOwner`, `setLinearVelocity` e `setAngularVelocity` (di `idEntity` in C++) rispondono solo su `idMoveable`. `CreateNamedClipModel` di `idEntity` continua a vedere solo i modelli gia' caricati.
+- **Non portati**: spline iniziale, `fx_collide`, volume del rimbalzo, modello rotto, `idBarrel`, `idExplodingBarrel` (estrae molti numeri casuali), `AddForce`, le velocita' di spinta, `Save`/`Restore`. `setOwner`, `setLinearVelocity` e `setAngularVelocity` (di `idEntity` in C++) rispondono solo su `idMoveable`. 
+- **Modelli per nome** (`idClipModel::CheckModel` chiama `LoadModel`): `TD3Clip.CollisionModels` carica il `.cm` alla prima richiesta anche per `clipmodel` e `model` di ogni entita' (`CreateNamedClipModel`). Effetto in `mars_city1`: le entita' (`func_static` comprese) il cui modello ha un `.cm` sono ora solide, come nel C++; senza `CollisionModels` (rig del mondo e del clip) nulla cambia.
+- **Licenza**: `Moveable`, `PhysicsRigidBody`, `Geometry.TraceModel.Mass` e `TD3Clip.Contacts` derivano dal sorgente GPL di Doom 3 (GPL v3 o successiva con gli Additional Terms); `Physics.Impact.Intf`, `CollisionModels(.Intf)` e i test sono GPL v2 o successiva.
 
 - **Golden**: nessuno scenario di `Tests\Data` usa `idMoveable`; i golden del mondo e del clip non devono cambiare.

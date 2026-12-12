@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idClip                                    }
 {                                                                              }
@@ -26,6 +26,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3,
+  DelphiDoom.D3Game.CollisionModels.Intf,
   DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.TraceModel, DelphiDoom.MathCore.Float.Rotation,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClipModel;
 
@@ -67,6 +68,7 @@ type
     FTemporaryClipModel: TD3ClipModel;
     FDefaultClipModel: TD3ClipModel;
     FTouchCount: Integer;
+    FCollisionModels: ID3CollisionModels;
     function CreateClipSectors(const ADepth: Integer; const ABounds: TGeoBounds;
       var AMaxSector: TGeoVec3): TD3ClipSector;
     procedure ClipModelsTouchingBoundsRecursive(const ANode: TD3ClipSector; const ABounds: TGeoBounds;
@@ -157,6 +159,11 @@ type
     property Entities: ID3ClipEntities read FEntities write FEntities;
     /// <summary>The collision model manager the clip models of the game are made on (collisionModelManager)</summary>
     property Manager: ICollisionModelManager read FManager;
+    /// <summary>
+    ///   Loads the <c>.cm</c> file of a model the first time it is named (<c>idClipModel::CheckModel</c> calls
+    ///   <c>LoadModel</c>); nil: only the models already loaded are seen
+    /// </summary>
+    property CollisionModels: ID3CollisionModels read FCollisionModels write FCollisionModels;
     /// <summary>The bounds of the world model</summary>
     property WorldBounds: TGeoBounds read FWorldBounds;
     /// <summary>The box used by a query with no clip model</summary>
@@ -168,7 +175,7 @@ type
 implementation
 
 uses
-  DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.BoundsRotation, DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Errors, DelphiDoom.D3Game.ClipConvert;
 
 const
