@@ -1,6 +1,6 @@
 ﻿# IdTech4\D3Game — note per Claude
 
-`IdTech4\D3Game` (issue #255, fase 3 "il gioco senza renderer" di `docs\DOOM3_CENSIMENTO.md`, ondata 11) e' il primo pezzo del lato **gioco** di Doom 3 (`Reference\doom3\neo\game`): la riflessione delle classi (`idClass`, `idTypeInfo`), l'entita' di base, la tabella delle entita' di `idGameLocal` con la generazione dalle `entityDef` e dalle mappe, il ciclo di think di `RunFrame` e il collegamento con la macchina degli script di `IdTech4\DoomScript`. **Non ha chiamanti nel motore** (nessun eseguibile `Doom3`). Licenza: **GPL v3 o successiva con gli "Additional Terms" di `Reference\doom3\COPYING.txt`** per le unit derivate (intestazione di ognuna: `Types`, `Errors`, `ClassBase`, `ClassSystem`, `Entity`, `Local` e, dall'ondata 12a, `EntityEvents`, `PhysicsTime`, `PhysicsStatic`, `PhysicsParametric`, `Trigger` e `Trigger.*`, `MoverBinary`, `Door`, `Mover`, `Worldspawn`); GPL v2 o successiva per le unit scritte da zero (`Intf`, `Physics.Intf`, `WorldClasses`, `DeclEntityDefs`, `MapFileSource`, `Settings`, `LogPrinter`, `ScriptBridge` e i test).
+`IdTech4\D3Game` (issue #255, fase 3 "il gioco senza renderer" di `docs\DOOM3_CENSIMENTO.md`, ondata 11) e' il primo pezzo del lato **gioco** di Doom 3 (`Reference\doom3\neo\game`): la riflessione delle classi (`idClass`, `idTypeInfo`), l'entita' di base, la tabella delle entita' di `idGameLocal` con la generazione dalle `entityDef` e dalle mappe, il ciclo di think di `RunFrame` e il collegamento con la macchina degli script di `IdTech4\DoomScript`. **Non ha chiamanti nel motore** (nessun eseguibile `Doom3`). Licenza: **GPL v3 o successiva con gli "Additional Terms" di `Reference\doom3\COPYING.txt`** per le unit derivate (intestazione di ognuna: `Types`, `Errors`, `ClassBase`, `ClassSystem`, `Entity`, `Local` e, dall'ondata 12a, `EntityEvents`, `PhysicsTime`, `PhysicsStatic`, `PhysicsParametric`, `Trigger` e `Trigger.*`, `MoverBinary`, `Door`, `Mover`, `Worldspawn`, `Elevator`); GPL v2 o successiva per le unit scritte da zero (`Intf`, `Physics.Intf`, `WorldClasses`, `DeclEntityDefs`, `MapFileSource`, `Settings`, `LogPrinter`, `ScriptBridge` e i test).
 
 ## Classi (una per unit, `DelphiDoom.D3Game.*`)
 
@@ -281,6 +281,20 @@ Licenza: le unit `Mover.*` derivano da `Mover.cpp` (GPL v3 o successiva con gli 
 - Restano senza effetto `openPortal`/`closePortal` (serve il renderer), `accelSound`/`decelSound`/`moveSound` (nel C++ i corpi sono commentati), gli eventi delle spline e `teamblocked`/`partblocked` (`idPush`).
 - **Test**: 8 in `Tests.D3Game.Movers` (nel progetto `Tests.D3Game`), attesi ricavati a mano; nessuna parita' col C++ (il harness del mondo non e' stato esteso).
 
+### Ondata 28: `idElevator` (`func_elevator`)
+
+| C++ | Pascal |
+|---|---|
+| `idElevator` (`Spawn`, `Think`, `Event_Touch`, `Event_Activate`, `Event_TeamBlocked`, `Event_GotoFloor`, `GetFloorInfo`, `GetDoor`, `OpenFloorDoor`, `OpenInnerDoor`, `BeginMove`, `DoneMoving`, `Event_PostFloorArrival`, chiusura/abilitazione delle porte) e `idMover_Binary::BindTeam` | `TD3Elevator` (`Elevator`) |
+
+Licenza: `Elevator` deriva da `Mover.cpp` (GPL v3 o successiva con gli Additional Terms).
+
+- `TD3Mover.BeginMove` e `DoneMoving` sono ora **virtuali** (come in C++). La classe non e' in `TD3WorldClasses` (numerazione dei tipi dei golden); `gotoFloor` e `postArrival` sono quelli di `TD3EventCatalog`.
+- La porta interna si lega all'ascensore al primo fotogramma; un piano chiesto mentre e' aperta si ripresenta ogni mezzo secondo finche' non si e' chiusa. Un tocco conta solo con la fisica a riposo, e il suo orario vale per i 2 secondi successivi anche se l'ascensore si muove.
+- **Non portati**: la gui (`HandleSingleGuiCommand`, quindi il comando `changefloor`, `SetGuiStates`, `statusGui`), i suoni, le porte compagne (`SetCompanion`), `<partblocked>` (danno di `idMover`, serve `idPush`), `Save`/`Restore`. `<teamblocked>` c'e' ma nessuno lo posta. Il trigger di una porta interna non segue l'ascensore (limite di `TD3Door`).
+- Che nei `.def` veri `func_elevator` abbia `spawnclass idElevator` non e' verificabile senza dati.
+- **Test**: `Tests.D3Game.Elevator` (16, nel progetto `Tests.D3Host`); nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
@@ -308,4 +322,4 @@ Test: `Tests\DelphiDoom.Tests.D3Game` (13: 7 di parita' e 6 sulle regole del por
 
 ## Cosa resta (vedi il censimento)
 
-Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idLight`, `idItem`, i restanti `idTarget_*`, `idElevator`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.
+Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e legati), `idTrigger_*` (tranne `_Touch` e `_Flashlight`), `GetTargets` con `idEntityPtr`, `idEvent::PostEvent` con argomenti, la fisica parametrica con gli angoli, clip e `TouchTriggers`, bind e squadre fisiche, un `idPlayer` ridotto. Restano: `idPush::ClipPush` e `Contacts`, `idTrigger_Touch`, le altre sottoclassi di `idEntity` (`idItem`, i restanti `idTarget_*`...), il giocatore intero e l'`idActor`, le altre fisiche, le animazioni, l'IA, il `RunFrame` intero (`usercmd`, PVS), `MapShutdown`/`LocalMapRestart`, i salvataggi, `SysCmds` e il resto di `SysCvar`. Composition root e programma `Doom3 -headless` fatti nell'ondata 18, mai provati con i dati del gioco.

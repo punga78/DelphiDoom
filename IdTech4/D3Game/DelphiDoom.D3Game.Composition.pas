@@ -95,7 +95,7 @@ uses
   DelphiDoom.D3Game.MapSteps.Skill, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.MapCollision,
   DelphiDoom.D3Game.MapScript, DelphiDoom.D3Game.MapRunner, DelphiDoom.D3Game.PlayerMapLoader,
   DelphiDoom.D3Game.EventCatalog, DelphiDoom.D3Game.SysWorldEvents, DelphiDoom.D3Game.StaticEntity,
-  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Mover.Periodic.Classes,
+  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light;
 
 const
@@ -226,6 +226,7 @@ begin
   TD3TargetClasses.Declare(FClasses, FEvents, FGame);
   TD3Light.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Plat.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  TD3Elevator.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts

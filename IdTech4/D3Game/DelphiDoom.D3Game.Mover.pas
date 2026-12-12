@@ -102,15 +102,17 @@ type
     procedure EventSetAccelTime(const ATime: Single);
     procedure EventSetDecelTime(const ATime: Single);
     procedure EventIsMoving;
-    procedure DoneMoving;
     function VectorForDir(const AAngle: Single): TIdVec3;
+  protected
+    /// <summary>idMover::DoneMoving: the body stops at the destination and the thread that waits is told</summary>
+    procedure DoneMoving; virtual;
   public
     /// <summary>idMover::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>The EVENT lines of CLASS_DECLARATION( idEntity, idMover )</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>idMover::BeginMove: plans the stages from the destination, the speed or time, and the accel/decel times</summary>
-    procedure BeginMove;
+    procedure BeginMove; virtual;
     /// <summary>
     ///   idMover::BeginRotation: plans the stages from the destination angles (<c>dest_angles</c>); the rotation uses the
     ///   move time of the mover, so that it takes as long as a move started before it
