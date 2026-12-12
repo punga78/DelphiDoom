@@ -78,3 +78,7 @@ README, sezione "R2, quarto passo". **Regole**: (1) la luce di identita' non e' 
 ## Numeri (2026-11-19)
 
 `Tests\DelphiDoom.Tests.Q3Render` (`Tools\build.bat Tests\DelphiDoom.Tests.Q3Render Release [Win64]`): **79 test**, tutti verdi a Win32 e a Win64 (44 della R0, 28 della R1: `TTestQ3Front` col C vero, `TTestQ3Backend` e `TTestQ3GlState`, `TTestQ3RenderReach` con la modalita' di disegno, e i pezzi in `FrontPieces`; 7 della R1b: `TTestQ3Surfaces` 3 (2 col C vero, 1 sulle eccezioni), `TTestQ3Entities` 4); i test su OpenArena sono saltati senza `Reference\openarena`. `Tests.Q3Host` 210 su 210 a Win32; Doom32 Release Win32 compila; `Tools\build.bat strati`: 0 violazioni nuove. Primo fotogramma di cgame su `oa_dm1`: **57 drawSurf** (una scena, solo mondo), 37 batch, 53 `StretchPic`; i 6 fotogrammi del golden del backend (con le luci delle viste): 230 batch, 18 draw dei dlight, 6 della nebbia, 48 texture. **2026-12-11**: +3 test di `TTestQ3GlCallCounter` (82), compilati a Win32 e Win64 e non eseguiti.
+
+## Illuminazione dei modelli (2026-12-12)
+
+`Scene.EntityLighting` (`TQ3EntityLighting`, `tr_light.c`), chiamata da `TQ3Backend` al cambio di entita': README, sezione "L'illuminazione dei modelli". Regola: i campi di luce di `TQ3EntityShading` a zero rendono neri i modelli (`rgbGen lightingDiffuse`, la shader implicita delle skin). +8 test (`TTestQ3EntityLighting`), compilati a Win32 e Win64 e non eseguiti.
