@@ -47,7 +47,7 @@ type
     constructor Create(const ARecorder: IGlCallRecorder; const AShaders: IQ3ShaderTable;
       const AModels: IQ3ModelRegistry; const AShaderMapper, AModelMapper: TQ3HandleMapper;
       const ASettings: TQ3RenderSettings; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>;
-      const ASink: IQ3GlSink = nil; const ATextures: IQ3TextureStore = nil);
+      const ASink: IQ3GlSink = nil; const ATextures: IQ3TextureStore = nil; const ASkinMapper: TQ3SkinMapper = nil);
     destructor Destroy; override;
     /// <summary>RE_LoadWorldMap: the world (nil forgets it)</summary>
     procedure LoadWorld(const AWorld: IQ3RenderWorld);
@@ -88,7 +88,7 @@ implementation
 constructor TQ3Renderer.Create(const ARecorder: IGlCallRecorder; const AShaders: IQ3ShaderTable;
   const AModels: IQ3ModelRegistry; const AShaderMapper, AModelMapper: TQ3HandleMapper;
   const ASettings: TQ3RenderSettings; AVidWidth, AVidHeight: Integer; const ANowMilliseconds: TFunc<Integer>;
-  const ASink: IQ3GlSink; const ATextures: IQ3TextureStore);
+  const ASink: IQ3GlSink; const ATextures: IQ3TextureStore; const ASkinMapper: TQ3SkinMapper);
 var
   LSink: IQ3GlSink;
 begin
@@ -97,7 +97,7 @@ begin
     raise EArgumentNilException.Create('ARecorder');
   FRecorder := ARecorder;
   FShaderMapper := AShaderMapper;
-  FFront := TQ3FrontEnd.Create(AShaders, AModels, AShaderMapper, AModelMapper, ASettings);
+  FFront := TQ3FrontEnd.Create(AShaders, AModels, AShaderMapper, AModelMapper, ASettings, ASkinMapper);
   FFront.VidHeight := AVidHeight;
   FCommands := TQ3CommandList.Create;
   LSink := ASink;

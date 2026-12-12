@@ -19,7 +19,7 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.Logging.Intf, DelphiDoom.Qvm.Intf,
   DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Types,
-  DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer;
+  DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Frame.Renderer, DelphiDoom.Models.Q3Player.Skin.Intf;
 
 type
   /// <summary>
@@ -27,14 +27,17 @@ type
   ///   numbers and its counters: the handles cgame and ui get are the recorder's, and the number of system calls a
   ///   module makes is the same as with the recorder alone), and the registrations also load the real thing:
   ///   RegisterShader and RegisterShaderNoMip read the script and the images of the stages, RegisterModel reads the
-  ///   md3 (with its shaders), LoadWorld loads the BSP into surface lists. **Four answers change**, where the loaded
-  ///   data give a real one in place of the neutral one of the recorder: RegisterModel of a model that does not load
-  ///   is 0 as in RE_RegisterModel (cgame draws no barrel, takes other hands or the default player on that 0; a
-  ///   number would make it add an entity with no model, drawn as the three axes), ModelBounds of a model that loaded,
-  ///   LerpTag of a tag that exists (the result is then 1), and InPVS once a world is loaded. Everything else (the
-  ///   scene, the 2D calls, fonts, skins, decals, LightForPoint, the glconfig) is the recorder's. **R1 (AttachRenderer):**
-  ///   the scene and the 2D calls also go to a TQ3Renderer (front end and backend over a recorder of GL calls), with
-  ///   the frames opened by BeginFrame and closed by EndFrame; the renderer changes no answer
+  ///   md3 (with its shaders), RegisterSkin reads the .skin file (with the shaders of its surfaces), LoadWorld loads
+  ///   the BSP into surface lists. **Some answers change**, where the loaded data give a real one in place of the
+  ///   neutral one of the recorder: RegisterModel of a model that does not load is 0 as in RE_RegisterModel (cgame
+  ///   draws no barrel, takes other hands or the default player on that 0; a number would make it add an entity with
+  ///   no model, drawn as the three axes), RegisterSkin of a skin without surfaces is 0 as in RE_RegisterSkin (only
+  ///   with a skin registry), RegisterShader and RegisterShaderNoMip of a defective shader are 0 as in
+  ///   RE_RegisterShader, ModelBounds of a model that loaded and of handle 0 (zero), LerpTag of a tag that exists (the
+  ///   result is then 1), and InPVS once a world is loaded. Everything else (the scene, the 2D calls, fonts, decals,
+  ///   LightForPoint, the glconfig) is the recorder's. **R1 (AttachRenderer):** the scene and the 2D calls also go to a TQ3Renderer
+  ///   (front end and backend over a recorder of GL calls), with the frames opened by BeginFrame and closed by
+  ///   EndFrame; the renderer changes no answer
   /// </summary>
   TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames)
   strict private
@@ -46,13 +49,20 @@ type
     FWorld: IQ3RenderWorld;
     FModelHandles: TDictionary<Integer, Integer>;
     FHostShaders: TDictionary<Integer, Integer>;
+    FSkins: IQ3SkinRegistry;
+    FHostSkins: TDictionary<Integer, IQ3Skin>;
     FTable: IQ3ShaderTable;
     FRenderer: TQ3Renderer;
     procedure Warn(const AText: string);
+    procedure RegisterSkinShaders(const ASkin: IQ3Skin);
   public
-    /// <summary>The adapter over AInner; the tables are filled by the registrations of the module</summary>
+    /// <summary>
+    ///   The adapter over AInner; the tables are filled by the registrations of the module. Without ASkins the skins
+    ///   are not loaded and RegisterSkin answers the number of AInner
+    /// </summary>
     constructor Create(const AInner: IQ3HostRenderer; const AShaders: IQ3ShaderRegistry;
-      const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ALog: ILog = nil);
+      const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ALog: ILog = nil;
+      const ASkins: IQ3SkinRegistry = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure LoadWorld(const AName: AnsiString);
@@ -109,6 +119,8 @@ type
     function HostShaderEntry(AHostHandle: Integer): Integer;
     /// <summary>The handle in the model registry of a model handle of the module (0 if unknown)</summary>
     function HostModelHandle(AHostHandle: Integer): Integer;
+    /// <summary>The skin of a skin handle of the module (nil if unknown)</summary>
+    function HostSkin(AHostHandle: Integer): IQ3Skin;
     /// <summary>SCR_UpdateScreen starts a frame of the renderer (RE_BeginFrame)</summary>
     procedure BeginFrame;
     /// <summary>... and ends it (RE_EndFrame): the commands run and the frame of the recorder closes with the label</summary>
@@ -129,7 +141,8 @@ uses
   DelphiDoom.Q3Render.Scene.Reader;
 
 constructor TQ3HostRendererAdapter.Create(const AInner: IQ3HostRenderer; const AShaders: IQ3ShaderRegistry;
-  const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ALog: ILog);
+  const AModels: IQ3ModelRegistry; const AWorldLoader: IQ3WorldLoader; const ALog: ILog;
+  const ASkins: IQ3SkinRegistry);
 begin
   inherited Create;
   if not Assigned(AInner) then
@@ -145,13 +158,16 @@ begin
   FModels := AModels;
   FWorldLoader := AWorldLoader;
   FLog := ALog;
+  FSkins := ASkins;
   FModelHandles := TDictionary<Integer, Integer>.Create;
   FHostShaders := TDictionary<Integer, Integer>.Create;
+  FHostSkins := TDictionary<Integer, IQ3Skin>.Create;
 end;
 
 destructor TQ3HostRendererAdapter.Destroy;
 begin
   FRenderer.Free;
+  FHostSkins.Free;
   FHostShaders.Free;
   FModelHandles.Free;
   inherited Destroy;
@@ -253,15 +269,52 @@ begin
 end;
 
 function TQ3HostRendererAdapter.RegisterSkin(const AName: AnsiString): Integer;
+var
+  LHandle: Integer;
+  LSkin: IQ3Skin;
 begin
+  // the inner renderer counts the call, whatever the answer
   Result := FInner.RegisterSkin(AName);
+  if not Assigned(FSkins) then
+    Exit;
+  LHandle := FSkins.RegisterSkin(AName);
+  // RE_RegisterSkin: 0 for a skin that is not there or names no surface
+  if LHandle <= 0 then
+    Exit(0);
+  LSkin := FSkins.GetSkin(LHandle);
+  FHostSkins.AddOrSetValue(Result, LSkin);
+  RegisterSkinShaders(LSkin);
+end;
+
+procedure TQ3HostRendererAdapter.RegisterSkinShaders(const ASkin: IQ3Skin);
+var
+  LSurface: Integer;
+  LName: AnsiString;
+begin
+  // RE_RegisterSkin finds the shaders of the surfaces with LIGHTMAP_NONE, in the order of the file
+  for LSurface := 0 to ASkin.SurfaceCount - 1 do
+  begin
+    LName := ASkin.Surfaces[LSurface].Shader;
+    if LName = '' then
+      Continue;
+    FShaders.Register(LName);
+    if Assigned(FTable) then
+      FTable.FindShader(LName, LIGHTMAP_NONE);
+  end;
+end;
+
+function TQ3HostRendererAdapter.HostSkin(AHostHandle: Integer): IQ3Skin;
+begin
+  if not FHostSkins.TryGetValue(AHostHandle, Result) then
+    Result := nil;
 end;
 
 function TQ3HostRendererAdapter.RegisterShader(const AName: AnsiString): Integer;
 begin
   Result := FInner.RegisterShader(AName);
-  FShaders.Register(AName);
-  // RE_RegisterShader: R_FindShader(name, LIGHTMAP_2D); a defective shader is entry 0
+  // RE_RegisterShader: R_FindShader(name, LIGHTMAP_2D), 0 for a defective shader
+  if FShaders.Register(AName) <= 0 then
+    Exit(0);
   if Assigned(FTable) then
     FHostShaders.AddOrSetValue(Result, FTable.FindShader(AName, LIGHTMAP_2D));
 end;
@@ -269,7 +322,9 @@ end;
 function TQ3HostRendererAdapter.RegisterShaderNoMip(const AName: AnsiString): Integer;
 begin
   Result := FInner.RegisterShaderNoMip(AName);
-  FShaders.Register(AName);
+  // RE_RegisterShaderNoMip: the same answer
+  if FShaders.Register(AName) <= 0 then
+    Exit(0);
   if Assigned(FTable) then
     FHostShaders.AddOrSetValue(Result, FTable.FindShader(AName, LIGHTMAP_2D, False));
 end;
@@ -369,7 +424,16 @@ begin
     end;
   end
   else
+  begin
     FInner.ModelBounds(AMemory, AModel, AMinsAddress, AMaxsAddress);
+    // R_ModelBounds of the default model (handle 0, a model that did not load): both vectors are zero
+    if AModel = 0 then
+      for LIndex := 0 to 2 do
+      begin
+        AMemory.WriteInt32(AMinsAddress + 4 * LIndex, 0);
+        AMemory.WriteInt32(AMaxsAddress + 4 * LIndex, 0);
+      end;
+  end;
 end;
 
 function TQ3HostRendererAdapter.LerpTag(const AMemory: IQvmMemory; ATagAddress, AModel, AStartFrame,

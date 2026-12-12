@@ -52,6 +52,7 @@ uses
   DelphiDoom.Q3Render.World.Data in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.World.Data.pas',
   DelphiDoom.Q3Render.World.Loader in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.World.Loader.pas',
   DelphiDoom.Q3Render.System in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.System.pas',
+  DelphiDoom.Q3Render.Files.TextSource in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Files.TextSource.pas',
   DelphiDoom.Q3Render.Host.Adapter in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Host.Adapter.pas',
   DelphiDoom.Q3Render.Factory in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Factory.pas',
   DelphiDoom.Q3Render.Context.Intf in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Context.Intf.pas',
@@ -87,7 +88,8 @@ uses
   DelphiDoom.Tests.Q3Render.Entities in 'Source\DelphiDoom.Tests.Q3Render.Entities.pas',
   DelphiDoom.Tests.Q3Render.Surfaces in 'Source\DelphiDoom.Tests.Q3Render.Surfaces.pas',
   DelphiDoom.Tests.Q3Render.GlCallCounter in 'Source\DelphiDoom.Tests.Q3Render.GlCallCounter.pas',
-  DelphiDoom.Tests.Q3Render.Reach in 'Source\DelphiDoom.Tests.Q3Render.Reach.pas';
+  DelphiDoom.Tests.Q3Render.Reach in 'Source\DelphiDoom.Tests.Q3Render.Reach.pas',
+  DelphiDoom.Tests.Q3Render.Skins in 'Source\DelphiDoom.Tests.Q3Render.Skins.pas';
 
 var
   Runner: ITestRunner;

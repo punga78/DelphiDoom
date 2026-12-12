@@ -15,7 +15,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Decl.Q3Shader.Types, DelphiDoom.Models.Static.Md3.Intf, DelphiDoom.MapFile.Bsp.Intf,
   DelphiDoom.MapFile.Bsp.Types, DelphiDoom.MapFile.Bsp.RenderTypes, DelphiDoom.MathCore.Patch.Intf,
-  DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.OpenGl.Recorder.Intf;
+  DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.OpenGl.Recorder.Intf,
+  DelphiDoom.Models.Q3Player.Skin.Intf;
 
 type
   /// <summary>Where the renderer reads its files from: ri.FS_ReadFile (a path with '/' relative to the paks)</summary>
@@ -204,6 +205,10 @@ type
     function GetModels: IQ3ModelRegistry;
     /// <summary>The loader of worlds of the system</summary>
     function GetWorldLoader: IQ3WorldLoader;
+    /// <summary>The skins of the system (nil if the system has none)</summary>
+    function GetSkins: IQ3SkinRegistry;
+    /// <summary>The skins of the system</summary>
+    property Skins: IQ3SkinRegistry read GetSkins;
     /// <summary>The images of the system</summary>
     property Images: IQ3ImageCatalog read GetImages;
     /// <summary>The shaders of the system</summary>
