@@ -6,6 +6,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit cmdline_compiler;
 
 interface
@@ -33,17 +34,17 @@ const
 // CheckParam
 //
 //==============================================================================
-function CheckParam(const s: string): Integer;
+function CheckParam(const AParameter: string): Integer;
 var
-  i: integer;
-  sU: string;
+  LIndex: integer;
+  LUpper: string;
 begin
   Result := 0;
-  sU := UpperCase(s);
-  for i := 1 to ParamCount do
-    if UpperCase(ParamStr(i)) = sU then
+  LUpper := UpperCase(AParameter);
+  for LIndex := 1 to ParamCount do
+    if UpperCase(ParamStr(LIndex)) = LUpper then
     begin
-      Result := i;
+      Result := LIndex;
       Exit;
     end;
 end;
@@ -84,13 +85,13 @@ end;
 //==============================================================================
 procedure PressAnyKeyToContinue;
 var
-  k: byte;
+  LKey: byte;
 begin
   while True do
-    for k := 0 to 255 do
+    for LKey := 0 to 255 do
     begin
-      GetAsyncKeyState(k);
-      if GetAsyncKeyState(k) <> 0 then
+      GetAsyncKeyState(LKey);
+      if GetAsyncKeyState(LKey) <> 0 then
         Exit;
     end;
 end;
@@ -102,20 +103,20 @@ end;
 //==============================================================================
 procedure CmdLineCompilerMain;
 var
-  ver: string;
-  inp_fname: string;
-  out_fname: string;
-  p: integer;
-  game: string;
-  code: string;
-  pcode: string;
-  msgs: string;
-  sList: TStringList;
-  ret: boolean;
-  fout: TFileStream;
+  LVersion: string;
+  LInputName: string;
+  LOutputName: string;
+  LPosition: integer;
+  LGame: string;
+  LCode: string;
+  LPCode: string;
+  LMessages: string;
+  LSource: TStringList;
+  LCompiled: boolean;
+  LOutput: TFileStream;
 begin
-  Str(DDCVERSION / 100:1:2, ver);
-  Writeln('DelphiDoom command line script Compiler (' + APPNAME + ') - Version ' + ver);
+  Str(DDCVERSION / 100:1:2, LVersion);
+  Writeln('DelphiDoom command line script Compiler (' + APPNAME + ') - Version ' + LVersion);
 
   if ParamCount < 1 then
   begin
@@ -123,108 +124,108 @@ begin
     Exit;
   end;
 
-  inp_fname := '';
-  p := CheckParam('-input');
-  if (p > 0) and (p < ParamCount) then
-    inp_fname := ParamStr(p + 1)
+  LInputName := '';
+  LPosition := CheckParam('-input');
+  if (LPosition > 0) and (LPosition < ParamCount) then
+    LInputName := ParamStr(LPosition + 1)
   else if ParamCount = 1 then
   begin
     if FileExists(ParamStr(1)) then
-      inp_fname := ParamStr(1);
+      LInputName := ParamStr(1);
   end;
 
-  if inp_fname = '' then
+  if LInputName = '' then
   begin
     ShowHelp;
     Exit;
   end;
 
-  game := 'doom';
-  p := CheckParam('-game');
-  if (p > 0) and (p < ParamCount) then
+  LGame := 'doom';
+  LPosition := CheckParam('-game');
+  if (LPosition > 0) and (LPosition < ParamCount) then
   begin
-    game := LowerCase(ParamStr(p + 1));
-    if (game <> 'doom') then
-      if (game <> 'heretic') then
-        if (game <> 'hexen') then
-          if (game <> 'strife') then
-            if (game <> 'radix') then
-              if (game <> 'mars') then
-                if (game <> 'mars3d') then
-                  Writeln('WARNING: Unknown game "' + game + '"');
+    LGame := LowerCase(ParamStr(LPosition + 1));
+    if (LGame <> 'doom') then
+      if (LGame <> 'heretic') then
+        if (LGame <> 'hexen') then
+          if (LGame <> 'strife') then
+            if (LGame <> 'radix') then
+              if (LGame <> 'mars') then
+                if (LGame <> 'mars3d') then
+                  Writeln('WARNING: Unknown game "' + LGame + '"');
   end;
 
-  p := CheckParam('-doom');
-  if p > 0 then
-    game := 'doom';
+  LPosition := CheckParam('-doom');
+  if LPosition > 0 then
+    LGame := 'doom';
 
-  p := CheckParam('-heretic');
-  if p > 0 then
-    game := 'heretic';
+  LPosition := CheckParam('-heretic');
+  if LPosition > 0 then
+    LGame := 'heretic';
 
-  p := CheckParam('-hexen');
-  if p > 0 then
-    game := 'hexen';
+  LPosition := CheckParam('-hexen');
+  if LPosition > 0 then
+    LGame := 'hexen';
 
-  p := CheckParam('-strife');
-  if p > 0 then
-    game := 'strife';
+  LPosition := CheckParam('-strife');
+  if LPosition > 0 then
+    LGame := 'strife';
 
-  p := CheckParam('-radix');
-  if p > 0 then
-    game := 'radix';
+  LPosition := CheckParam('-radix');
+  if LPosition > 0 then
+    LGame := 'radix';
 
-  p := CheckParam('-mars');
-  if p > 0 then
-    game := 'mars';
+  LPosition := CheckParam('-mars');
+  if LPosition > 0 then
+    LGame := 'mars';
 
-  p := CheckParam('-mars3d');
-  if p > 0 then
-    game := 'mars';
+  LPosition := CheckParam('-mars3d');
+  if LPosition > 0 then
+    LGame := 'mars';
 
-  code := '';
+  LCode := '';
   try
-    sList := TStringList.Create;
+    LSource := TStringList.Create;
     try
-      sList.LoadFromFile(inp_fname);
-      code := sList.Text;
+      LSource.LoadFromFile(LInputName);
+      LCode := LSource.Text;
     finally
-      sList.Free;
+      LSource.Free;
     end;
   except
-    Writeln('ERROR: Can not load "' + inp_fname + '".');
+    Writeln('ERROR: Can not load "' + LInputName + '".');
     Exit;
   end;
 
-  pcode := '';
-  msgs := '';
-  ret := dll_compile(game, code, pcode, msgs);
-  Writeln(msgs);
+  LPCode := '';
+  LMessages := '';
+  LCompiled := dll_compile(LGame, LCode, LPCode, LMessages);
+  Writeln(LMessages);
 
-  if ret then
+  if LCompiled then
   begin
-    out_fname := ChangeFileExt(inp_fname, '.ddout');
-    if UpperCase(out_fname) = UpperCase(inp_fname) then
+    LOutputName := ChangeFileExt(LInputName, '.ddout');
+    if UpperCase(LOutputName) = UpperCase(LInputName) then
     begin
       Writeln('ERROR: Input and output files can not be the same.');
       Exit;
     end;
 
-    p := CheckParam('-output');
-    if (p > 0) and (p < ParamCount) then
-      out_fname := ParamStr(p + 1);
-    p := CheckParam('-nooutput');
-    if p = 0 then
+    LPosition := CheckParam('-output');
+    if (LPosition > 0) and (LPosition < ParamCount) then
+      LOutputName := ParamStr(LPosition + 1);
+    LPosition := CheckParam('-nooutput');
+    if LPosition = 0 then
     try
-      fout := TFileStream.Create(out_fname, fmCreate or fmShareExclusive);
+      LOutput := TFileStream.Create(LOutputName, fmCreate or fmShareExclusive);
       try
-        for p := 1 to Length(pcode) do // Ouch :P
-          fout.Write(pcode[p], 1);
+        for LPosition := 1 to Length(LPCode) do // Ouch :P
+          LOutput.Write(LPCode[LPosition], 1);
       finally
-        fout.Free;
+        LOutput.Free;
       end;
     except
-      Writeln('ERROR: Can not save "' + out_fname + '".');
+      Writeln('ERROR: Can not save "' + LOutputName + '".');
       Exit;
     end;
   end;

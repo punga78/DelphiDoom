@@ -26,6 +26,7 @@
 
 {$I ..\PascalScript\PascalScriptCodegen.inc}
 
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit ddc_base;
 
 interface
@@ -43,7 +44,7 @@ const
 // dll_loadlibrary
 //
 //==============================================================================
-procedure dll_loadlibrary(const game: string);
+procedure dll_loadlibrary(const AGame: string);
 
 //==============================================================================
 //
@@ -57,28 +58,28 @@ procedure dll_freelibrary;
 // dll_compile
 //
 //==============================================================================
-function dll_compile(const game: string; const code: string; var pcode: string; var msgs: string): Boolean;
+function dll_compile(const AGame: string; const ACode: string; var APCode: string; var AMessages: string): Boolean;
 
 //==============================================================================
 //
 // dll_getuntisfuncdeclarations
 //
 //==============================================================================
-function dll_getuntisfuncdeclarations(const game: string): TStringList;
+function dll_getuntisfuncdeclarations(const AGame: string): TStringList;
 
 //==============================================================================
 //
 // dll_getpcharfunc
 //
 //==============================================================================
-function dll_getpcharfunc(const game: string; const funcpr: string): TStringList;
+function dll_getpcharfunc(const AGame: string; const AFunctionPrefix: string): TStringList;
 
 //==============================================================================
 //
 // dll_getdisassembly
 //
 //==============================================================================
-function dll_getdisassembly(const game: string; const pcode: string): string;
+function dll_getdisassembly(const AGame: string; const APCode: string): string;
 implementation
 
 uses
@@ -93,12 +94,12 @@ var
 // dll_loadlibrary
 //
 //==============================================================================
-procedure dll_loadlibrary(const game: string);
+procedure dll_loadlibrary(const AGame: string);
 var
-  libname: string;
+  LLibraryName: string;
 begin
-  libname := 'ddc_' + game + '.dll';
-  inst := LoadLibrary(PChar(libname));
+  LLibraryName := 'ddc_' + AGame + '.dll';
+  inst := LoadLibrary(PChar(LLibraryName));
 end;
 
 //==============================================================================
@@ -123,11 +124,11 @@ var
 // localLoadLibrary
 //
 //==============================================================================
-function localLoadLibrary(lpLibFileName: PChar): HMODULE; stdcall;
+function localLoadLibrary(ALibraryFileName: PChar): HMODULE; stdcall;
 begin
   if inst = 0 then
   begin
-    inst := LoadLibrary(lpLibFileName);
+    inst := LoadLibrary(ALibraryFileName);
     localload := True;
   end
   else
@@ -140,13 +141,13 @@ end;
 // localFreeLibrary
 //
 //==============================================================================
-function localFreeLibrary(var hLibModule: HMODULE): BOOL; stdcall;
+function localFreeLibrary(var AModule: HMODULE): BOOL; stdcall;
 begin
   if localload then
   begin
-    Result := FreeLibrary(hLibModule);
+    Result := FreeLibrary(AModule);
     localload := False;
-    hLibModule := 0;
+    AModule := 0;
   end
   else
     Result := False;
@@ -164,73 +165,73 @@ type
 // dll_compile
 //
 //==============================================================================
-function dll_compile(const game: string; const code: string; var pcode: string; var msgs: string): Boolean;
+function dll_compile(const AGame: string; const ACode: string; var APCode: string; var AMessages: string): Boolean;
 var
-  func: dllcompilefunc_t;
-  libname: string;
-  funcname: string;
-  clen, plen, mlen: integer;
-  plen1, mlen1: integer;
-  i: integer;
-  _inp, _out, _msgs: PChar;
+  LCompile: dllcompilefunc_t;
+  LLibraryName: string;
+  LFunctionName: string;
+  LCodeLength, LPCodeLength, LMessagesLength: integer;
+  LPCodeCapacity, LMessagesCapacity: integer;
+  LIndex: integer;
+  LInput, LOutput, LMessagesBuffer: PChar;
 begin
-  dll_LoadLibrary(PChar(game));
+  dll_LoadLibrary(PChar(AGame));
   if inst = 0 then
   begin
-    libname := 'ddc_' + game + '.dll';
-    msgs := 'ERROR: ' + libname + ' not found.';
+    LLibraryName := 'ddc_' + AGame + '.dll';
+    AMessages := 'ERROR: ' + LLibraryName + ' not found.';
     Result := False;
     Exit;
   end;
 
-  funcname := 'dd_compile_' + game;
-  func := GetProcAddress(inst, PChar(funcname));
-  if not Assigned(func) then
+  LFunctionName := 'dd_compile_' + AGame;
+  LCompile := GetProcAddress(inst, PChar(LFunctionName));
+  if not Assigned(LCompile) then
   begin
     localFreeLibrary(inst);
-    msgs := 'ERROR: ' + funcname + '() could not be loaded. (incorrect version?)';
+    AMessages := 'ERROR: ' + LFunctionName + '() could not be loaded. (incorrect version?)';
     Result := False;
     Exit;
   end;
 
-  clen := Length(code);
+  LCodeLength := Length(ACode);
   // the buffers hold characters of the dll's PChar (two bytes each since Delphi 2009)
-  GetMem(_inp, clen * SizeOf(Char));
-  for i := 1 to clen do
-    _inp[i - 1] := code[i];
+  GetMem(LInput, LCodeLength * SizeOf(Char));
+  for LIndex := 1 to LCodeLength do
+    LInput[LIndex - 1] := ACode[LIndex];
 
   // Guess ?
-  plen1 := ((2 * clen) + 1024 * 16) and not 1023;
-  plen := plen1;
-  mlen := plen1;
-  mlen1 := plen1;
+  LPCodeCapacity := ((2 * LCodeLength) + 1024 * 16) and not 1023;
+  LPCodeLength := LPCodeCapacity;
+  LMessagesLength := LPCodeCapacity;
+  LMessagesCapacity := LPCodeCapacity;
 
-  GetMem(_out, plen * SizeOf(Char));
-  GetMem(_msgs, mlen * SizeOf(Char));
+  GetMem(LOutput, LPCodeLength * SizeOf(Char));
+  GetMem(LMessagesBuffer, LMessagesLength * SizeOf(Char));
 
-  Result := func(_inp, clen, _out, plen, _msgs, mlen);
-  if (plen > plen1) or (mlen > mlen1) then
+  Result := LCompile(LInput, LCodeLength, LOutput, LPCodeLength, LMessagesBuffer, LMessagesLength);
+  if (LPCodeLength > LPCodeCapacity) or (LMessagesLength > LMessagesCapacity) then
   begin
-    FreeMem(_out, plen1);
-    FreeMem(_msgs, mlen1);
-    GetMem(_out, plen * SizeOf(Char));
-    GetMem(_msgs, mlen * SizeOf(Char));
-    plen1 := plen;
-    mlen1 := mlen;
-    Result := func(_inp, clen, _out, plen, _msgs, mlen);
+    FreeMem(LOutput, LPCodeCapacity);
+    FreeMem(LMessagesBuffer, LMessagesCapacity);
+    GetMem(LOutput, LPCodeLength * SizeOf(Char));
+    GetMem(LMessagesBuffer, LMessagesLength * SizeOf(Char));
+    LPCodeCapacity := LPCodeLength;
+    LMessagesCapacity := LMessagesLength;
+    Result := LCompile(LInput, LCodeLength, LOutput, LPCodeLength, LMessagesBuffer, LMessagesLength);
   end;
 
-  SetLength(pcode, plen);
-  for i := 0 to plen - 1 do
-    pcode[i + 1] := _out[i];
+  SetLength(APCode, LPCodeLength);
+  for LIndex := 0 to LPCodeLength - 1 do
+    APCode[LIndex + 1] := LOutput[LIndex];
 
-  SetLength(msgs, mlen);
-  for i := 0 to mlen - 1 do
-    msgs[i + 1] := _msgs[i];
+  SetLength(AMessages, LMessagesLength);
+  for LIndex := 0 to LMessagesLength - 1 do
+    AMessages[LIndex + 1] := LMessagesBuffer[LIndex];
 
-  FreeMem(_out, plen1);
-  FreeMem(_msgs, mlen1);
-  FreeMem(_inp, clen);
+  FreeMem(LOutput, LPCodeCapacity);
+  FreeMem(LMessagesBuffer, LMessagesCapacity);
+  FreeMem(LInput, LCodeLength);
 
   dll_FreeLibrary;
 end;
@@ -255,83 +256,83 @@ const
 // dll_getuntisfuncdeclarations
 //
 //==============================================================================
-function dll_getuntisfuncdeclarations(const game: string): TStringList;
+function dll_getuntisfuncdeclarations(const AGame: string): TStringList;
 var
-  funcunits: dll_getavailableunits_t;
-  funcunitfunctions: dll_getunitfunctions_t;
-  inst: THandle;
-  libname: string;
-  funcname: string;
-  unitnames: PChar;
-  unitnameslen: integer;
-  unitdecls: PChar;
-  unitdeclslen: integer;
-  i, j: integer;
-  tmpstr: string;
-  funclist: TStringList;
+  LGetUnits: dll_getavailableunits_t;
+  LGetUnitFunctions: dll_getunitfunctions_t;
+  LInstance: THandle;
+  LLibraryName: string;
+  LFunctionName: string;
+  LUnitNames: PChar;
+  LUnitNamesLength: integer;
+  LDeclarations: PChar;
+  LDeclarationsLength: integer;
+  LIndex, LUnit: integer;
+  LText: string;
+  LFunctions: TStringList;
 begin
-  libname := 'ddc_' + game + '.dll';
-  inst := localLoadLibrary(PChar(libname));
-  if inst = 0 then
+  LLibraryName := 'ddc_' + AGame + '.dll';
+  LInstance := localLoadLibrary(PChar(LLibraryName));
+  if LInstance = 0 then
   begin
     Result := nil;
     Exit;
   end;
 
-  funcname := 'dd_getavailableunits_' + game;
-  funcunits := GetProcAddress(inst, PChar(funcname));
-  if not Assigned(funcunits) then
+  LFunctionName := 'dd_getavailableunits_' + AGame;
+  LGetUnits := GetProcAddress(LInstance, PChar(LFunctionName));
+  if not Assigned(LGetUnits) then
   begin
-    localFreeLibrary(inst);
+    localFreeLibrary(LInstance);
     Result := nil;
     Exit;
   end;
 
-  funcname := 'dd_getunitfunctions_' + game;
-  funcunitfunctions := GetProcAddress(inst, PChar(funcname));
-  if not Assigned(funcunitfunctions) then
+  LFunctionName := 'dd_getunitfunctions_' + AGame;
+  LGetUnitFunctions := GetProcAddress(LInstance, PChar(LFunctionName));
+  if not Assigned(LGetUnitFunctions) then
   begin
-    localFreeLibrary(inst);
+    localFreeLibrary(LInstance);
     Result := nil;
     Exit;
   end;
 
   Result := TStringList.Create;
 
-  GetMem(unitnames, MAXALLOCSIZE * SizeOf(Char));
-  GetMem(unitdecls, MAXALLOCSIZE * SizeOf(Char));
+  GetMem(LUnitNames, MAXALLOCSIZE * SizeOf(Char));
+  GetMem(LDeclarations, MAXALLOCSIZE * SizeOf(Char));
 
-  unitnameslen := MAXALLOCSIZE;
-  funcunits(unitnames, unitnameslen);
+  LUnitNamesLength := MAXALLOCSIZE;
+  LGetUnits(LUnitNames, LUnitNamesLength);
 
-  SetLength(tmpstr, unitnameslen);
-  for i := 0 to unitnameslen - 1 do
-    tmpstr[i + 1] := unitnames[i];
+  SetLength(LText, LUnitNamesLength);
+  for LIndex := 0 to LUnitNamesLength - 1 do
+    LText[LIndex + 1] := LUnitNames[LIndex];
 
-  Result.Text := tmpstr;
+  Result.Text := LText;
 
-  for j := 0 to Result.Count - 1 do
+  for LUnit := 0 to Result.Count - 1 do
   begin
-    tmpstr := Result.Strings[j];
-    for i := 1 to Length(tmpstr) do
-      unitnames[i - 1] := tmpstr[i];
-    funclist := TStringList.Create;
+    LText := Result.Strings[LUnit];
+    for LIndex := 1 to Length(LText) do
+      LUnitNames[LIndex - 1] := LText[LIndex];
+    LFunctions := TStringList.Create;
 
-    unitdeclslen := MAXALLOCSIZE;
-    funcunitfunctions(unitnames, Length(tmpstr), unitdecls, unitdeclslen);
+    LDeclarationsLength := MAXALLOCSIZE;
+    LGetUnitFunctions(LUnitNames, Length(LText), LDeclarations, LDeclarationsLength);
 
-    SetLength(tmpstr, unitdeclslen);
-    for i := 0 to unitdeclslen - 1 do
-      tmpstr[i + 1] := unitdecls[i];
-    funclist.Text := tmpstr;
+    SetLength(LText, LDeclarationsLength);
+    for LIndex := 0 to LDeclarationsLength - 1 do
+      LText[LIndex + 1] := LDeclarations[LIndex];
+    LFunctions.Text := LText;
 
-    Result.Objects[j] := funclist;
+    Result.Objects[LUnit] := LFunctions;
   end;
 
-  FreeMem(unitnames, MAXALLOCSIZE);
-  FreeMem(unitdecls, MAXALLOCSIZE);
+  FreeMem(LUnitNames, MAXALLOCSIZE);
+  FreeMem(LDeclarations, MAXALLOCSIZE);
 
-  localFreeLibrary(inst);
+  localFreeLibrary(LInstance);
 end;
 
 type
@@ -344,51 +345,51 @@ type
 // dll_getpcharfunc
 //
 //==============================================================================
-function dll_getpcharfunc(const game: string; const funcpr: string): TStringList;
+function dll_getpcharfunc(const AGame: string; const AFunctionPrefix: string): TStringList;
 var
-  func: dll_getpchar_t;
-  inst: THandle;
-  libname: string;
-  funcname: string;
-  outp: PChar;
-  outlen: integer;
-  tmpstr: string;
-  i: integer;
+  LFunction: dll_getpchar_t;
+  LInstance: THandle;
+  LLibraryName: string;
+  LFunctionName: string;
+  LBuffer: PChar;
+  LBufferLength: integer;
+  LText: string;
+  LIndex: integer;
 begin
-  libname := 'ddc_' + game + '.dll';
-  inst := localLoadLibrary(PChar(libname));
-  if inst = 0 then
+  LLibraryName := 'ddc_' + AGame + '.dll';
+  LInstance := localLoadLibrary(PChar(LLibraryName));
+  if LInstance = 0 then
   begin
     Result := nil;
     Exit;
   end;
 
-  funcname := funcpr + game;
-  func := GetProcAddress(inst, PChar(funcname));
-  if not Assigned(func) then
+  LFunctionName := AFunctionPrefix + AGame;
+  LFunction := GetProcAddress(LInstance, PChar(LFunctionName));
+  if not Assigned(LFunction) then
   begin
-    localFreeLibrary(inst);
+    localFreeLibrary(LInstance);
     Result := nil;
     Exit;
   end;
 
   Result := TStringList.Create;
 
-  GetMem(outp, MAXALLOCSIZE * SizeOf(Char));
-  outlen := MAXALLOCSIZE;
-  func(outp, outlen);
+  GetMem(LBuffer, MAXALLOCSIZE * SizeOf(Char));
+  LBufferLength := MAXALLOCSIZE;
+  LFunction(LBuffer, LBufferLength);
 
-  SetLength(tmpstr, outlen);
-  for i := 0 to outlen - 1 do
-    if outp[i] = #0 then
-      tmpstr[i + 1] := ' '
+  SetLength(LText, LBufferLength);
+  for LIndex := 0 to LBufferLength - 1 do
+    if LBuffer[LIndex] = #0 then
+      LText[LIndex + 1] := ' '
     else
-      tmpstr[i + 1] := outp[i];
+      LText[LIndex + 1] := LBuffer[LIndex];
 
-  Result.Text := tmpstr;
+  Result.Text := LText;
 
-  FreeMem(outp, MAXALLOCSIZE);
-  localFreeLibrary(inst);
+  FreeMem(LBuffer, MAXALLOCSIZE);
+  localFreeLibrary(LInstance);
 end;
 
 type
@@ -402,53 +403,53 @@ type
 // dll_getdisassembly
 //
 //==============================================================================
-function dll_getdisassembly(const game: string; const pcode: string): string;
+function dll_getdisassembly(const AGame: string; const APCode: string): string;
 var
-  func: dll_getdisassembly_t;
-  inst: THandle;
-  libname: string;
-  funcname: string;
-  outp: PChar;
-  outlen: integer;
-  inpp: PChar;
-  inplen: integer;
-  i: integer;
+  LFunction: dll_getdisassembly_t;
+  LInstance: THandle;
+  LLibraryName: string;
+  LFunctionName: string;
+  LBuffer: PChar;
+  LBufferLength: integer;
+  LInput: PChar;
+  LInputLength: integer;
+  LIndex: integer;
 begin
   Result := '';
 
-  libname := 'ddc_' + game + '.dll';
-  inst := localLoadLibrary(PChar(libname));
-  if inst = 0 then
+  LLibraryName := 'ddc_' + AGame + '.dll';
+  LInstance := localLoadLibrary(PChar(LLibraryName));
+  if LInstance = 0 then
   begin
     Exit;
   end;
 
-  funcname := 'dd_getdisassembly_' + game;
-  func := GetProcAddress(inst, PChar(funcname));
-  if not Assigned(func) then
+  LFunctionName := 'dd_getdisassembly_' + AGame;
+  LFunction := GetProcAddress(LInstance, PChar(LFunctionName));
+  if not Assigned(LFunction) then
   begin
-    localFreeLibrary(inst);
+    localFreeLibrary(LInstance);
     Exit;
   end;
 
-  inplen := Length(pcode);
-  GetMem(inpp, inplen * SizeOf(Char));
-  for i := 0 to inplen - 1 do
-    inpp[i] := pcode[i + 1];
-  GetMem(outp, MAXALLOCSIZE * SizeOf(Char));
-  outlen := MAXALLOCSIZE;
-  func(inpp, inplen, outp, outlen);
+  LInputLength := Length(APCode);
+  GetMem(LInput, LInputLength * SizeOf(Char));
+  for LIndex := 0 to LInputLength - 1 do
+    LInput[LIndex] := APCode[LIndex + 1];
+  GetMem(LBuffer, MAXALLOCSIZE * SizeOf(Char));
+  LBufferLength := MAXALLOCSIZE;
+  LFunction(LInput, LInputLength, LBuffer, LBufferLength);
 
-  SetLength(Result, outlen);
-  for i := 0 to outlen - 1 do
-    if outp[i] = #0 then
-      Result[i + 1] := ' '
+  SetLength(Result, LBufferLength);
+  for LIndex := 0 to LBufferLength - 1 do
+    if LBuffer[LIndex] = #0 then
+      Result[LIndex + 1] := ' '
     else
-      Result[i + 1] := outp[i];
+      Result[LIndex + 1] := LBuffer[LIndex];
 
-  FreeMem(outp, MAXALLOCSIZE);
-  FreeMem(inpp, inplen);
-  localFreeLibrary(inst);
+  FreeMem(LBuffer, MAXALLOCSIZE);
+  FreeMem(LInput, LInputLength);
+  localFreeLibrary(LInstance);
 end;
 
 
