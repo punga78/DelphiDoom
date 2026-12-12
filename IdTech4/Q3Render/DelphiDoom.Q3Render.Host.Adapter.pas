@@ -32,9 +32,10 @@ type
   ///   neutral one of the recorder: RegisterModel of a model that does not load is 0 as in RE_RegisterModel (cgame
   ///   draws no barrel, takes other hands or the default player on that 0; a number would make it add an entity with
   ///   no model, drawn as the three axes), RegisterSkin of a skin without surfaces is 0 as in RE_RegisterSkin (only
-  ///   with a skin registry), ModelBounds of a model that loaded, LerpTag of a tag that exists (the result is then 1),
-  ///   and InPVS once a world is loaded. Everything else (the scene, the 2D calls, fonts, decals, LightForPoint, the
-  ///   glconfig) is the recorder's. **R1 (AttachRenderer):** the scene and the 2D calls also go to a TQ3Renderer
+  ///   with a skin registry), RegisterShader and RegisterShaderNoMip of a defective shader are 0 as in
+  ///   RE_RegisterShader, ModelBounds of a model that loaded and of handle 0 (zero), LerpTag of a tag that exists (the
+  ///   result is then 1), and InPVS once a world is loaded. Everything else (the scene, the 2D calls, fonts, decals,
+  ///   LightForPoint, the glconfig) is the recorder's. **R1 (AttachRenderer):** the scene and the 2D calls also go to a TQ3Renderer
   ///   (front end and backend over a recorder of GL calls), with the frames opened by BeginFrame and closed by
   ///   EndFrame; the renderer changes no answer
   /// </summary>
@@ -311,8 +312,9 @@ end;
 function TQ3HostRendererAdapter.RegisterShader(const AName: AnsiString): Integer;
 begin
   Result := FInner.RegisterShader(AName);
-  FShaders.Register(AName);
-  // RE_RegisterShader: R_FindShader(name, LIGHTMAP_2D); a defective shader is entry 0
+  // RE_RegisterShader: R_FindShader(name, LIGHTMAP_2D), 0 for a defective shader
+  if FShaders.Register(AName) <= 0 then
+    Exit(0);
   if Assigned(FTable) then
     FHostShaders.AddOrSetValue(Result, FTable.FindShader(AName, LIGHTMAP_2D));
 end;
@@ -320,7 +322,9 @@ end;
 function TQ3HostRendererAdapter.RegisterShaderNoMip(const AName: AnsiString): Integer;
 begin
   Result := FInner.RegisterShaderNoMip(AName);
-  FShaders.Register(AName);
+  // RE_RegisterShaderNoMip: the same answer
+  if FShaders.Register(AName) <= 0 then
+    Exit(0);
   if Assigned(FTable) then
     FHostShaders.AddOrSetValue(Result, FTable.FindShader(AName, LIGHTMAP_2D, False));
 end;
@@ -420,7 +424,16 @@ begin
     end;
   end
   else
+  begin
     FInner.ModelBounds(AMemory, AModel, AMinsAddress, AMaxsAddress);
+    // R_ModelBounds of the default model (handle 0, a model that did not load): both vectors are zero
+    if AModel = 0 then
+      for LIndex := 0 to 2 do
+      begin
+        AMemory.WriteInt32(AMinsAddress + 4 * LIndex, 0);
+        AMemory.WriteInt32(AMaxsAddress + 4 * LIndex, 0);
+      end;
+  end;
 end;
 
 function TQ3HostRendererAdapter.LerpTag(const AMemory: IQvmMemory; ATagAddress, AModel, AStartFrame,

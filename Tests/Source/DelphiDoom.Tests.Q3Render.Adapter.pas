@@ -61,6 +61,16 @@ type
     Adapter: IQ3HostRenderer;
   end;
 
+// a 1 x 1 picture of 32 bits, without compression
+function PictureBytes: TBytes;
+begin
+  SetLength(Result, 18 + 4);
+  Result[2] := 2;
+  Result[12] := 1;
+  Result[14] := 1;
+  Result[16] := 32;
+end;
+
 function MakeRig: TRig;
 var
   LBuilder: TBspSampleBuilder;
@@ -92,6 +102,9 @@ var
 begin
   LRig := MakeRig;
   LPlain := TQ3RecordingRenderer.Create;
+  // shaders that load: a defective one is 0
+  for LName in ['gfx/a', 'gfx/b', 'gfx/c'] do
+    LRig.Files.Add(LName + '.tga', PictureBytes);
   for LName in ['gfx/a', 'gfx/b', 'GFX/A', 'gfx/c'] do
   begin
     Assert.AreEqual(LPlain.RegisterShader(AnsiString(LName)), LRig.Adapter.RegisterShader(AnsiString(LName)));
@@ -132,8 +145,9 @@ var
   LRig: TRig;
 begin
   LRig := MakeRig;
-  LRig.Adapter.RegisterShader('gfx/x');
-  LRig.Adapter.RegisterShaderNoMip('gfx/y');
+  // RE_RegisterShader: 0 for a shader without image
+  Assert.AreEqual(0, LRig.Adapter.RegisterShader('gfx/x'));
+  Assert.AreEqual(0, LRig.Adapter.RegisterShaderNoMip('gfx/y'));
   Assert.AreEqual<Integer>(2, Length(LRig.System.Shaders.DefectiveNames), 'both were asked of the shader table (no image: defective)');
   LRig.Adapter.RegisterModel('models/w.md3');
   Assert.AreEqual(1, LRig.System.Models.LoadedCount);
@@ -169,9 +183,10 @@ begin
   LMemory := TFlatMemory.Create;
   LMemoryIntf := LMemory;
   LModel := LRig.Adapter.RegisterModel('models/none.md3');
+  // the handle of a model that did not load is 0: R_ModelBounds clears both vectors
   LRig.Adapter.ModelBounds(LMemoryIntf, LModel, 100, 200);
-  Assert.AreEqual(Single(-8), LMemory.ReadSingle(100));
-  Assert.AreEqual(Single(8), LMemory.ReadSingle(200));
+  Assert.AreEqual(Single(0), LMemory.ReadSingle(100));
+  Assert.AreEqual(Single(0), LMemory.ReadSingle(200));
   Assert.AreEqual(0, LRig.Adapter.LerpTag(LMemoryIntf, 300, LModel, 0, 1, 0.5, 'tag_weapon'));
   LPoint[0] := 0;
   LPoint[1] := 0;
