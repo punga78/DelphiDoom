@@ -39,7 +39,7 @@ LSystem.Shaders.RegisteredCount; LSystem.Images.MissingNames; LSystem.Models.Loa
 5. **`R_inPVS`** come `CM_ClusterPVS`: senza dati di visibilita' la riga e' tutta uno (si vede tutto); con i dati, un cluster fuori tabella ha la riga del cluster 0; un punto in una foglia solida (cluster -1) legge il byte prima della riga (`vis[-1 >> 3]`, bit 7: l'ultimo byte della riga precedente; per la prima riga il C legge memoria dell'heap prima del blocco, qui zero). Nessuna divergenza voluta se non quest'ultima.
 6. Una superficie che i caricatori rifiutano (vertici o indici oltre i lump) e' contata in `RefusedCount` e lasciata fuori (il C legge fuori dal lump): `IdTech4\MapFile` le segnala.
 7. Le shader di un md3 si registrano per ogni LOD letto, anche se solo il LOD 0 si tiene. Il modello che non carica non e' un modello difettoso nella tabella (il C tiene una voce `MOD_BAD`): qui e' ricordato come mancante e `Register` da' 0.
-8. Le numerazioni dei handle sono quelle della libreria (1, 2, ...), **non** quelle del registratore di `Q3Host`: l'adattatore tiene la corrispondenza e ai moduli da' sempre i numeri del registratore.
+8. Le numerazioni dei handle sono quelle della libreria (1, 2, ...), **non** quelle del registratore di `Q3Host`: l'adattatore tiene la corrispondenza e ai moduli da' i numeri del registratore, **tranne che per un modello che non si carica**: `RegisterModel` da' 0 come `RE_RegisterModel`, perche' cgame decide cosa disegnare su quello 0 (canna di un'arma solo se c'e', mani di riserva, giocatore di default); con un numero aggiungeva un'entita' senza modello, disegnata come i tre assi (#254).
 
 ## Difetti del C conservati
 
