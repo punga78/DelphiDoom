@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Video.ScreenOps;
 
+{$I DelphiDoom.Video.inc}
+
 interface
 
 uses
@@ -23,17 +25,17 @@ type
   TVideoScreenOps = class sealed
   public
     /// <summary>Copies the pixels that are not 0 (four at once when all four are 0)</summary>
-    class procedure CopyTransparent8(Src, Dest: PByte; Count: Integer); static;
+    class procedure CopyTransparent8(ASource, ADestination: PByte; ACount: Integer); static;
     /// <summary>Copies the pixels that are not 0 from an 8 bit screen to a 32 bit one through the palette</summary>
-    class procedure CopyTransparent32(Src: PByte; Dest, Palette: PLongWord; Count: Integer); static;
-    /// <summary>Halves the 8 bit channels of Count bytes (a 32 bit screen is Count = pixels * 4)</summary>
-    class procedure Shade32(Src: PByte; Count: Integer); static;
-    /// <summary>Maps Count 8 bit pixels through a colormap of 256 entries</summary>
-    class procedure ShadeIndexed(Src: PByte; ColorMap: PByte; Count: Integer); static;
-    /// <summary>Halves the three color channels of Count 32 bit pixels and sets the alpha (OpenGL)</summary>
-    class procedure ShadeOpaque32(Src: PByte; Count: Integer); static;
-    /// <summary>Replaces the index 0 with Approx in Count pixels</summary>
-    class procedure RemoveTransparency(Src: PByte; Approx: Byte; Count: Integer); static;
+    class procedure CopyTransparent32(ASource: PByte; ADestination, APalette: PLongWord; ACount: Integer); static;
+    /// <summary>Halves the 8 bit channels of ACount bytes (a 32 bit screen is ACount = pixels * 4)</summary>
+    class procedure Shade32(ASource: PByte; ACount: Integer); static;
+    /// <summary>Maps ACount 8 bit pixels through a colormap of 256 entries</summary>
+    class procedure ShadeIndexed(ASource: PByte; AColorMap: PByte; ACount: Integer); static;
+    /// <summary>Halves the three color channels of ACount 32 bit pixels and sets the alpha (OpenGL)</summary>
+    class procedure ShadeOpaque32(ASource: PByte; ACount: Integer); static;
+    /// <summary>Replaces the index 0 with AApprox in ACount pixels</summary>
+    class procedure RemoveTransparency(ASource: PByte; AApprox: Byte; ACount: Integer); static;
     /// <summary>
     ///   Fills AHeight rows of AWidth bytes (a screen of 8 bit pixels, the rows one after the other) with a flat of
     ///   64x64 pixels repeated (ASource: 4096 bytes); row y takes the row y mod 64 of the flat
@@ -45,143 +47,143 @@ implementation
 
 { TVideoScreenOps }
 
-class procedure TVideoScreenOps.CopyTransparent8(Src, Dest: PByte; Count: Integer);
+class procedure TVideoScreenOps.CopyTransparent8(ASource, ADestination: PByte; ACount: Integer);
 begin
-  while Count > 4 do
+  while ACount > 4 do
   begin
-    if PLongWord(Src)^ = 0 then
+    if PLongWord(ASource)^ = 0 then
     begin
-      Inc(Dest, 4);
-      Inc(Src, 4);
-      Dec(Count, 4)
+      Inc(ADestination, 4);
+      Inc(ASource, 4);
+      Dec(ACount, 4)
     end
     else
     begin
-      if Src^ <> 0 then
-        Dest^ := Src^;
-      Inc(Dest);
-      Inc(Src);
-      Dec(Count);
+      if ASource^ <> 0 then
+        ADestination^ := ASource^;
+      Inc(ADestination);
+      Inc(ASource);
+      Dec(ACount);
     end;
   end;
-  while Count > 0 do
+  while ACount > 0 do
   begin
-    if Src^ <> 0 then
-      Dest^ := Src^;
-    Inc(Dest);
-    Inc(Src);
-    Dec(Count);
+    if ASource^ <> 0 then
+      ADestination^ := ASource^;
+    Inc(ADestination);
+    Inc(ASource);
+    Dec(ACount);
   end;
 end;
 
-class procedure TVideoScreenOps.CopyTransparent32(Src: PByte; Dest, Palette: PLongWord; Count: Integer);
+class procedure TVideoScreenOps.CopyTransparent32(ASource: PByte; ADestination, APalette: PLongWord; ACount: Integer);
 begin
-  while Count > 0 do
+  while ACount > 0 do
   begin
-    if Src^ <> 0 then
-      Dest^ := PVideoLongWordRow(Palette)[Src^];
-    Inc(Dest);
-    Inc(Src);
-    Dec(Count);
+    if ASource^ <> 0 then
+      ADestination^ := PVideoLongWordRow(APalette)[ASource^];
+    Inc(ADestination);
+    Inc(ASource);
+    Dec(ACount);
   end;
 end;
 
-class procedure TVideoScreenOps.Shade32(Src: PByte; Count: Integer);
+class procedure TVideoScreenOps.Shade32(ASource: PByte; ACount: Integer);
 begin
-  while Count > 16 do
+  while ACount > 16 do
   begin
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
 
-    Dec(Count, 16);
+    Dec(ACount, 16);
   end;
 
-  while Count > 4 do
+  while ACount > 4 do
   begin
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
-      Src^ := Src^ shr 1;
-      Inc(Src);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
+      ASource^ := ASource^ shr 1;
+      Inc(ASource);
 
-    Dec(Count, 4);
+    Dec(ACount, 4);
   end;
 
-  while Count > 0 do
+  while ACount > 0 do
   begin
-    Src^ := Src^ shr 1;
-    Inc(Src);
-    Dec(Count);
+    ASource^ := ASource^ shr 1;
+    Inc(ASource);
+    Dec(ACount);
   end;
 end;
 
-class procedure TVideoScreenOps.ShadeIndexed(Src: PByte; ColorMap: PByte; Count: Integer);
+class procedure TVideoScreenOps.ShadeIndexed(ASource: PByte; AColorMap: PByte; ACount: Integer);
 begin
-  while Count > 0 do
+  while ACount > 0 do
   begin
-    Src^ := PVideoByteRow(ColorMap)[Src^];
-    Inc(Src);
-    Dec(Count);
+    ASource^ := PVideoByteRow(AColorMap)[ASource^];
+    Inc(ASource);
+    Dec(ACount);
   end;
 end;
 
-class procedure TVideoScreenOps.ShadeOpaque32(Src: PByte; Count: Integer);
+class procedure TVideoScreenOps.ShadeOpaque32(ASource: PByte; ACount: Integer);
 begin
-  while Count > 0 do
+  while ACount > 0 do
   begin
-    Src^ := Src^ shr 1;
-    Inc(Src);
-    Src^ := Src^ shr 1;
-    Inc(Src);
-    Src^ := Src^ shr 1;
-    Inc(Src);
-    Src^ := Src^ or $80;
-    Inc(Src);
-    Dec(Count);
+    ASource^ := ASource^ shr 1;
+    Inc(ASource);
+    ASource^ := ASource^ shr 1;
+    Inc(ASource);
+    ASource^ := ASource^ shr 1;
+    Inc(ASource);
+    ASource^ := ASource^ or $80;
+    Inc(ASource);
+    Dec(ACount);
   end;
 end;
 
-class procedure TVideoScreenOps.RemoveTransparency(Src: PByte; Approx: Byte; Count: Integer);
+class procedure TVideoScreenOps.RemoveTransparency(ASource: PByte; AApprox: Byte; ACount: Integer);
 begin
-  while Count > 0 do
+  while ACount > 0 do
   begin
-    if Src^ = 0 then
-      Src^ := Approx;
-    Inc(Src);
-    Dec(Count);
+    if ASource^ = 0 then
+      ASource^ := AApprox;
+    Inc(ASource);
+    Dec(ACount);
   end;
 end;
 

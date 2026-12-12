@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Video.PatchPainter32;
 
+{$I DelphiDoom.Video.inc}
+
 // The loops are the ones of V_DrawPatch32, V_DrawPatchTransparent32 and V_DrawPatchTransparent32_MT
 // of v_video; the fixed point arithmetic wraps on purpose: {$Q-} {$R-}
 {$Q-}
@@ -124,7 +126,7 @@ begin
       LDestination := @LDestinationTop[LDelta * AStride];
       LCount := LPost[1];
 
-      if ATranslation <> nil then
+      if Assigned(ATranslation) then
       begin
         while LCount > 0 do
         begin
@@ -184,7 +186,7 @@ begin
   LFractionX := 0;
   LColumn := 0;
   LDestinationTop := PVideoLongWordRow(ADestinationTop);
-  if ATranslation <> nil then
+  if Assigned(ATranslation) then
   begin
     while LColumn < ADestinationWidth do
     begin
