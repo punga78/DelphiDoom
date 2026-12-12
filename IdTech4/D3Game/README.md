@@ -59,4 +59,6 @@ Dettagli, decisioni, difetti del C++ conservati e parita' (7 scenari su 1410 rig
 
 **Ondata 28**: `idElevator` (`TD3Elevator`, i `func_elevator`): piani dalle chiavi `floorPos_N`/`floorDoor_N`, porta interna legata, `gotoFloor`, `activate`, tocco del giocatore, pausa e ritorno; senza gui. Si dichiara con `TD3Elevator.Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
 
-Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le luci, gli oggetti, le animazioni, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).
+**Ondata 29**: `idItem` (`TD3Item`), gli oggetti raccolti toccandoli o attivandoli: `spin`, `dropToFloor`, `triggersize`, `start_off`, `triggerFirst`, `owner`, `respawn`, `inv_carry`; senza gui ne' suoni. `TD3Player` prende `health`, `stamina`, `heartRate` e `armor` (`Give`, `GiveItem`): munizioni e armi non sono portate e quegli oggetti restano a terra. Si dichiara con `TD3Item.Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
+
+Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le sottoclassi di `idItem`, le animazioni, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).
