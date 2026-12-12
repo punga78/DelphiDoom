@@ -18,7 +18,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf,
-  DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf;
+  DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
+  DelphiDoom.Platform.Clipboard.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -32,7 +33,8 @@ type
     ///   AScreenOpener (EQ3ProgramException without it) and cgame is drawn in its context
     /// </summary>
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
-      const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil): TQ3DedicatedServer; static;
+      const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
+      const AClipboard: IClipboardText = nil): TQ3DedicatedServer; static;
   strict private
     class procedure AddClientConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALog: IQ3ConsoleLog); static;
@@ -49,7 +51,8 @@ implementation
 uses
   System.IOUtils, System.Math, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Types, DelphiDoom.Wad.Fs.Factory,
   DelphiDoom.Console.Q3.Types, DelphiDoom.Console.Q3.Factory,
-  DelphiDoom.Console.Q3.UnhandledCommands, DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles,
+  DelphiDoom.Console.Q3.UnhandledCommands, DelphiDoom.Console.Q3.GameFileSystem, DelphiDoom.Quake3.DeferredFiles,
+  DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles,
   DelphiDoom.Scanner.Q3.ScriptLoader, DelphiDoom.Net.Q3.Intf, DelphiDoom.Net.Q3.Factory,
   DelphiDoom.Net.Q3.ConsoleInfoWriter, DelphiDoom.Qvm.Intf, DelphiDoom.Qvm.Factory, DelphiDoom.Q3Host.Opcodes,
   DelphiDoom.Q3Host.ClientGame, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer,
@@ -151,7 +154,9 @@ begin
     begin
       LForwarder.Forward(AText);
     end);
-  AServer.Parts.ClientConsole := TQ3Console.Create(ALog, nil, LUnhandled, TQ3ConsoleInfoWriter.Create);
+  // "exec" of the client reads from the same game folder
+  AServer.Parts.ClientConsole := TQ3Console.Create(ALog, TQ3GameFileSystem.Create(AServer.Parts.Files), LUnhandled,
+    TQ3ConsoleInfoWriter.Create);
   AServer.Parts.ClientConsole.Init;
   LForwarderObject := TQ3CommandForwarder.Create(AServer.Parts.ClientConsole.Arguments, APrint, PhaseOf(AServer),
     ReliableCommandOf(AServer));
@@ -245,7 +250,8 @@ begin
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
-  const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener): TQ3DedicatedServer;
+  const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener;
+  const AClipboard: IClipboardText): TQ3DedicatedServer;
 var
   LServer: TQ3DedicatedServer;
   LOutput: TQ3ConsoleOutput;
@@ -265,6 +271,8 @@ var
   LScrollBuffer: TQ3ConsoleScrollBuffer;
   LScrolling: IQ3ConsoleScrolling;
   LTranscript: IQ3ConsoleTranscript;
+  LExecFiles: TQ3DeferredFiles;
+  LExecFilesIntf: IQ3FileSystem;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
@@ -298,7 +306,11 @@ begin
         Result := Assigned(LServer.Parts.Server.Game) and (LServer.Parts.Server.Game.Call(GAME_CONSOLE_COMMAND, []) <> 0);
       end,
       nil, nil);
-    LServer.Parts.Console := TQ3Console.Create(LOutput, nil, LUnhandled, TQ3ConsoleInfoWriter.Create);
+    // "exec" reads from the game folder, which the "set" lines below still have to say
+    LExecFiles := TQ3DeferredFiles.Create;
+    LExecFilesIntf := LExecFiles;
+    LServer.Parts.Console := TQ3Console.Create(LOutput, LExecFilesIntf, LUnhandled,
+      TQ3ConsoleInfoWriter.Create);
     LServer.Parts.Console.Init;
     TQ3BotCvars.Register(LServer.Parts.Console.CVars);
 
@@ -335,6 +347,7 @@ begin
     LFsSettings.PakExtension := '.pk3';
     LServer.Parts.Files := TGameFileSystemFactory.CreateOnDisk(LFsSettings);
     LServer.Parts.Files.Startup;
+    LExecFiles.Connect(TQ3GameFileSystem.Create(LServer.Parts.Files));
 
     // the precompiler of the botlib reads its scripts from the paks
     LServer.Parts.Globals := TQ3GlobalDefines.Create;
@@ -393,7 +406,7 @@ begin
           LConsoleInput := TQ3ConsoleInput.Create(LEvents, LServer.Parts.ClientConsole.Buffer, LOutput,
             PhaseOf(LServer), LServer.Parts.ConsoleText, LScrolling,
             TQ3ConsoleCompleter.Create(LServer.Parts.ClientConsole.Arguments, LServer.Parts.ClientConsole.Commands,
-            LServer.Parts.ClientConsole.CVars, LOutput));
+            LServer.Parts.ClientConsole.CVars, LOutput), AClipboard);
           LServer.Parts.ConsoleLine := LConsoleInput;
           LEvents := LConsoleInput;
         end;

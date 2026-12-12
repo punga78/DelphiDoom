@@ -7,6 +7,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.Quake3.Application;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -45,6 +46,10 @@ type
     procedure UnaMappaCheNonCEDovrebbeDareIlCodiceDiFallimento;
     [Test]
     procedure IComandiSetDovrebberoEssereEseguitiPrimaDelServer;
+    [Test]
+    procedure ExecDovrebbeEseguireUnCfgDellaCartellaDelGioco;
+    [Test]
+    procedure ExecDiUnFileCheNonCEDovrebbeDirlo;
   end;
 
 implementation
@@ -178,6 +183,27 @@ begin
   finally
     LServer.Free;
   end;
+end;
+
+procedure TTestQ3Application.ExecDovrebbeEseguireUnCfgDellaCartellaDelGioco;
+var
+  LGame: string;
+begin
+  LGame := TPath.Combine(FFolder, 'baseoa');
+  TDirectory.CreateDirectory(LGame);
+  TFile.WriteAllText(TPath.Combine(LGame, 'prova.cfg'), 'echo dal file'#13#10'quit'#13#10, TEncoding.ASCII);
+  // senza il quit del file il ciclo si fermerebbe solo al limite
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', FFolder, '+exec', 'prova',
+    '-frames', '5']));
+  Assert.IsTrue(Text.Contains('execing prova'), Text);
+  Assert.IsTrue(Text.Contains('dal file'), Text);
+end;
+
+procedure TTestQ3Application.ExecDiUnFileCheNonCEDovrebbeDirlo;
+begin
+  Assert.AreEqual(Q3_EXIT_OK, Run(['-fs_basepath', FFolder, '-fs_homepath', FFolder, '+exec', 'manca',
+    '-frames', '2']));
+  Assert.IsTrue(Text.Contains('couldn''t exec manca'), Text);
 end;
 
 initialization

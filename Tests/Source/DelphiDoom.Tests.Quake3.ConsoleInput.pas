@@ -12,8 +12,8 @@ interface
 
 uses
   DUnitX.TestFramework, System.Classes, DelphiDoom.Console.Q3.Factory, DelphiDoom.GameHost.Types,
-  DelphiDoom.GameHost.Events.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Quake3.DummyClient,
-  DelphiDoom.Quake3.Console.Intf;
+  DelphiDoom.GameHost.Events.Intf, DelphiDoom.Q3Host.Intf, DelphiDoom.Platform.Clipboard.Intf,
+  DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.Console.Intf;
 
 type
   /// <summary>The input of the game and the console output: they only write down what comes</summary>
@@ -66,6 +66,18 @@ type
     procedure Complete(var AState: TQ3ConsoleFieldState);
   end;
 
+  /// <summary>A clipboard in memory: the one of the machine is never read</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeClipboardText = class(TInterfacedObject, IClipboardText)
+  public
+    /// <summary>What is in the clipboard; empty: there is no text</summary>
+    Text: AnsiString;
+    /// <summary>How often it has been read</summary>
+    Reads: Integer;
+    /// <inheritdoc/>
+    function TryGetText(out AText: AnsiString): Boolean;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -83,6 +95,8 @@ type
     FScrollingKeeper: IQ3ConsoleScrolling;
     FCompleter: TQ3FakeConsoleCompleter;
     FCompleterKeeper: IQ3ConsoleCompleter;
+    FClipboard: TQ3FakeClipboardText;
+    FClipboardKeeper: IClipboardText;
     procedure Turn(ADelta: Integer; AModifiers: TGameHostModifiers = []);
     procedure Chord(AKey: Integer; AModifiers: TGameHostModifiers);
     procedure Enter(const AText: string);
@@ -149,6 +163,12 @@ type
     procedure CtrlLDovrebbeAccodareClearSenzaToccareLaRiga;
     [Test]
     procedure LaLDaSolaEConAltGrNonDovrebbeAccodareClear;
+    [Test]
+    procedure CtrlVDovrebbeIncollareGliAppunti;
+    [Test]
+    procedure MaiuscInsDovrebbeIncollareEInsDaSoloNo;
+    [Test]
+    procedure VDaSolaConAltGrOAConsoleChiusaNonDovrebbeLeggereGliAppunti;
   end;
 
 implementation
@@ -216,6 +236,15 @@ begin
   AState.Cursor := Length(AState.Text);
 end;
 
+{ TQ3FakeClipboardText }
+
+function TQ3FakeClipboardText.TryGetText(out AText: AnsiString): Boolean;
+begin
+  Inc(Reads);
+  AText := Text;
+  Result := Text <> '';
+end;
+
 { TTestQ3ConsoleInput }
 
 procedure TTestQ3ConsoleInput.Setup;
@@ -235,11 +264,13 @@ begin
   FScrollingKeeper := FScrolling;
   FCompleter := TQ3FakeConsoleCompleter.Create;
   FCompleterKeeper := FCompleter;
+  FClipboard := TQ3FakeClipboardText.Create;
+  FClipboardKeeper := FClipboard;
   LInput := TQ3ConsoleInput.Create(LNeighbour, FConsole.Buffer, LNeighbour,
     function: TQ3DummyClientPhase
     begin
       Result := FPhase;
-    end, FNotifyKeeper, FScrollingKeeper, FCompleterKeeper);
+    end, FNotifyKeeper, FScrollingKeeper, FCompleterKeeper, FClipboardKeeper);
   FSink := LInput;
   FLine := LInput;
 end;
@@ -615,6 +646,39 @@ begin
   Chord(Ord('L'), [hmControl, hmAlt]);
   Assert.AreEqual('', Pending);
   Assert.AreEqual('l', Line);
+end;
+
+procedure TTestQ3ConsoleInput.CtrlVDovrebbeIncollareGliAppunti;
+begin
+  Toggle;
+  Write('/');
+  FClipboard.Text := 'say ciao'#13#10'quit';
+  Chord(Ord('V'), [hmControl]);
+  Assert.AreEqual('/say ciao', Line);
+  Assert.AreEqual('', Pending, 'incollare non esegue');
+  Press(VK_RETURN);
+  Assert.AreEqual('say ciao'#10, Pending);
+end;
+
+procedure TTestQ3ConsoleInput.MaiuscInsDovrebbeIncollareEInsDaSoloNo;
+begin
+  Toggle;
+  FClipboard.Text := 'ab';
+  Press(VK_INSERT);
+  Assert.AreEqual('', Line);
+  Chord(VK_INSERT, [hmShift]);
+  Assert.AreEqual('ab', Line);
+end;
+
+procedure TTestQ3ConsoleInput.VDaSolaConAltGrOAConsoleChiusaNonDovrebbeLeggereGliAppunti;
+begin
+  FClipboard.Text := 'zz';
+  Chord(Ord('V'), [hmControl]);
+  Toggle;
+  Press(Ord('V'), Ord('v'));
+  Chord(Ord('V'), [hmControl, hmAlt]);
+  Assert.AreEqual<Integer>(0, FClipboard.Reads);
+  Assert.AreEqual('v', Line);
 end;
 
 initialization

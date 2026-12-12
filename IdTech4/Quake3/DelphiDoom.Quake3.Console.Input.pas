@@ -16,7 +16,8 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Console.Q3.Intf,
-  DelphiDoom.Q3Host.Intf, DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.Console.Intf,
+  DelphiDoom.Q3Host.Intf, DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.Quake3.DummyClient,
+  DelphiDoom.Quake3.Console.Intf,
   DelphiDoom.Quake3.Console.Field, DelphiDoom.Quake3.Console.History;
 
 type
@@ -28,7 +29,7 @@ type
   ///   closes. Opening and closing the console clears the notify lines.
   ///   Up and down (also Ctrl+P, Ctrl+N and Shift with the wheel) go through the lines already entered; PageUp,
   ///   PageDown and the wheel (three pages with Ctrl) scroll the printed text, Ctrl+Home and Ctrl+End go to its ends.
-  ///   Tab completes the line; Ctrl+L puts "clear" in the command buffer
+  ///   Tab completes the line; Ctrl+L puts "clear" in the command buffer; Ctrl+V and Shift+Ins paste the clipboard
   /// </summary>
   TQ3ConsoleInput = class(TInterfacedObject, IGameHostEventSink, IQ3ConsoleState, IQ3ConsoleLine)
   strict private
@@ -51,6 +52,7 @@ type
       FScrolling: IQ3ConsoleScrolling;
       FHistory: TQ3ConsoleHistory;
       FCompleter: IQ3ConsoleCompleter;
+      FClipboard: IClipboardText;
       FOpen: Boolean;
       // keys pressed for the console and not yet let go: their repeats never reach the game
       FSwallowed: TKeys;
@@ -58,6 +60,7 @@ type
     procedure ConsoleKey(const AEvent: TGameHostEvent);
     function HistoryKey(const AEvent: TGameHostEvent): Boolean;
     function ScrollKey(const AEvent: TGameHostEvent): Boolean;
+    function PasteKey(const AEvent: TGameHostEvent): Boolean;
     procedure Wheel(const AEvent: TGameHostEvent);
     procedure Complete;
     procedure RecallOlder;
@@ -72,13 +75,13 @@ type
     /// <summary>
     ///   ANext takes what the console does not; ABuffer is the command buffer of the client, APhase says how far
     ///   the client is, ANotify (optional) are the notify lines, AScrolling (optional) is the view of the printed
-    ///   text, ACompleter (optional: without it Tab does nothing) completes the line. EArgumentNilException if one
-    ///   of the others is missing
+    ///   text, ACompleter (optional: without it Tab does nothing) completes the line, AClipboard (optional: without
+    ///   it nothing is pasted) is what Ctrl+V reads. EArgumentNilException if one of the others is missing
     /// </summary>
     constructor Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
       const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>;
       const ANotify: IQ3ConsoleNotify = nil; const AScrolling: IQ3ConsoleScrolling = nil;
-      const ACompleter: IQ3ConsoleCompleter = nil);
+      const ACompleter: IQ3ConsoleCompleter = nil; const AClipboard: IClipboardText = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
@@ -97,7 +100,8 @@ uses
 
 constructor TQ3ConsoleInput.Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
   const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>; const ANotify: IQ3ConsoleNotify;
-  const AScrolling: IQ3ConsoleScrolling; const ACompleter: IQ3ConsoleCompleter);
+  const AScrolling: IQ3ConsoleScrolling; const ACompleter: IQ3ConsoleCompleter;
+  const AClipboard: IClipboardText);
 begin
   inherited Create;
   if not Assigned(ANext) then
@@ -115,6 +119,7 @@ begin
   FNotify := ANotify;
   FScrolling := AScrolling;
   FCompleter := ACompleter;
+  FClipboard := AClipboard;
   FField := TQ3ConsoleField.Create;
   FHistory := TQ3ConsoleHistory.Create;
 end;
@@ -258,6 +263,17 @@ begin
     Result := False;
 end;
 
+// Ctrl+V (the character 22 of Field_CharEvent) and Shift+Ins (Field_KeyDownEvent)
+function TQ3ConsoleInput.PasteKey(const AEvent: TGameHostEvent): Boolean;
+var
+  LText: AnsiString;
+begin
+  Result := ((AEvent.VirtualKey = Ord('V')) and IsControlOnly(AEvent.Modifiers)) or
+    ((AEvent.VirtualKey = VK_INSERT) and (hmShift in AEvent.Modifiers));
+  if Result and Assigned(FClipboard) and FClipboard.TryGetText(LText) then
+    FField.Paste(LText);
+end;
+
 procedure TQ3ConsoleInput.Wheel(const AEvent: TGameHostEvent);
 var
   LUp: Boolean;
@@ -294,7 +310,7 @@ begin
     FBuffer.AddText('clear' + #10);
     Exit;
   end;
-  if HistoryKey(AEvent) or ScrollKey(AEvent) then
+  if HistoryKey(AEvent) or ScrollKey(AEvent) or PasteKey(AEvent) then
     Exit;
   case AEvent.VirtualKey of
     VK_ESCAPE:
