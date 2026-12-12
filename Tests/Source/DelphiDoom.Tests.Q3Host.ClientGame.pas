@@ -22,9 +22,10 @@ type
   TQ3FakeCgameMachine = class(TInterfacedObject, IQvmMachine)
   strict private
     FCalls: TStrings;
+    FReply: Integer;
   public
-    /// <summary>The lines are not owned</summary>
-    constructor Create(const ACalls: TStrings);
+    /// <summary>The lines are not owned; every call of the entry point answers AReply</summary>
+    constructor Create(const ACalls: TStrings; AReply: Integer = 0);
     /// <inheritdoc/>
     function GetName: AnsiString;
     /// <inheritdoc/>
@@ -90,6 +91,7 @@ type
     FLoads: TStringList;
     FHost: IQvmHost;
     FGame: IQ3ClientGame;
+    FReply: Integer;
     procedure GiveGamestate(const AServerInfo: AnsiString);
   public
     [Setup]
@@ -114,6 +116,10 @@ type
     procedure OgniGamestateDovrebbeAumentareIlContatore;
     [Test]
     procedure SenzaStatoIlCostruttoreDovrebbeSollevare;
+    [Test]
+    procedure ConsoleCommandSenzaCgameDovrebbeDareFalso;
+    [Test]
+    procedure ConsoleCommandDovrebbeChiamareCgConsoleCommandEDareLaRisposta;
   end;
 
 implementation
@@ -124,10 +130,11 @@ uses
 
 { TQ3FakeCgameMachine }
 
-constructor TQ3FakeCgameMachine.Create(const ACalls: TStrings);
+constructor TQ3FakeCgameMachine.Create(const ACalls: TStrings; AReply: Integer);
 begin
   inherited Create;
   FCalls := ACalls;
+  FReply := AReply;
 end;
 
 function TQ3FakeCgameMachine.Call(ACommand: Integer; const AArguments: array of Integer): Integer;
@@ -139,7 +146,7 @@ begin
   for LIndex := 0 to High(AArguments) do
     LText := LText + ' ' + IntToStr(AArguments[LIndex]);
   FCalls.Add(LText);
-  Result := 0;
+  Result := FReply;
 end;
 
 function TQ3FakeCgameMachine.GetName: AnsiString;
@@ -276,7 +283,7 @@ begin
     function(const AHost: IQvmHost): IQvmMachine
     begin
       FHost := AHost;
-      Result := TQ3FakeCgameMachine.Create(LCalls);
+      Result := TQ3FakeCgameMachine.Create(LCalls, FReply);
     end;
   FGame := TQ3ClientGame.Create(LSettings);
 end;
@@ -392,6 +399,22 @@ begin
     begin
       TQ3ClientGame.Create(Default(TQ3ClientGameSettings)).Free;
     end, EArgumentNilException);
+end;
+
+procedure TTestQ3ClientGame.ConsoleCommandSenzaCgameDovrebbeDareFalso;
+begin
+  Assert.IsFalse(FGame.ConsoleCommand);
+  Assert.AreEqual<Integer>(0, FCalls.Count);
+end;
+
+procedure TTestQ3ClientGame.ConsoleCommandDovrebbeChiamareCgConsoleCommandEDareLaRisposta;
+begin
+  GiveGamestate('\mapname\oa_dm1');
+  FReply := 1;
+  FGame.Start(1);
+  FCalls.Clear;
+  Assert.IsTrue(FGame.ConsoleCommand);
+  Assert.AreEqual(IntToStr(CG_CONSOLE_COMMAND), Trim(FCalls.Text));
 end;
 
 initialization

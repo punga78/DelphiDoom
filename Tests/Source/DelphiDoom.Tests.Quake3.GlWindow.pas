@@ -49,6 +49,8 @@ type
     procedure UnaFinestraCheNonSiApreDovrebbeUscireConLaRagione;
     [Test]
     procedure EscDovrebbeFermareIlCiclo;
+    [Test]
+    procedure UnTastoNumericoDovrebbeEssereEseguitoNellaConsoleDelClient;
   end;
 
 implementation
@@ -188,6 +190,19 @@ begin
   LEvent.VirtualKey := VK_ESCAPE;
   FEvents.Post(LEvent);
   Assert.AreEqual<Integer>(1, FServer.Parts.Loop.Run);
+end;
+
+// no map: the client is not connected, so the line that nobody takes is said to be unknown
+procedure TTestQ3GlWindow.UnTastoNumericoDovrebbeEssereEseguitoNellaConsoleDelClient;
+var
+  LEvent: TGameHostEvent;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '1'], Opener());
+  LEvent := TGameHostEvent.Make(hekKeyDown);
+  LEvent.VirtualKey := Ord('3');
+  FEvents.Post(LEvent);
+  FServer.Parts.Loop.Run;
+  Assert.IsTrue(FOutput.ToString.Contains('Unknown command "weapon"'), FOutput.ToString);
 end;
 
 initialization

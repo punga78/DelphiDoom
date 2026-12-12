@@ -387,6 +387,11 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - il cursore e' nascosto e non esce dalla finestra; Alt+Tab lo libera, al ritorno la vista non fa un salto e nessun tasto resta "premuto"; Alt da solo non apre il menu della finestra;
   - **Esc** esce subito (uscita 0, riepilogo stampato); anche Alt+F4. Dopo l'uscita il cursore si muove liberamente in tutto lo schermo.
 - **Annotare** per i comandi: il ritardo percepito (un comando per frame del server, 20 al secondo: lo scatto della vista a 20 Hz e' atteso), la sensibilita' troppo alta o bassa, il risultato con scala DPI diversa da 100% (cursore che esce, vista che deriva).
+- [ ] **Cambio arma e comandi al server** (stessa esecuzione): raccogliere una o due armi, poi:
+  - i tasti 1..9 e 0 (0 = arma 10) scelgono l'arma posseduta, quelle che non si hanno non fanno nulla; l'arma nella vista e nell'HUD cambia;
+  - la rotella **avanti** (lontano da se') va all'arma precedente, **indietro** alla successiva, un'arma per scatto; il guanto (arma 1) e le armi senza munizioni si saltano, come in Quake III;
+  - dopo il cambio lo sparo usa l'arma scelta;
+  - sulla console non compaiono `Unknown command` per `weapon`, `weapnext`, `weapprev` a gioco avviato. L'inoltro al server (`say`, `kill`, `team`, `cmd`) **non si prova a mano**: non c'e' ancora una console in cui scrivere; lo coprono i test.
 
 ---
 

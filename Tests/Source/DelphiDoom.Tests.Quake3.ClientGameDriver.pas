@@ -33,6 +33,8 @@ type
     /// <inheritdoc/>
     procedure Stop;
     /// <inheritdoc/>
+    function ConsoleCommand: Boolean;
+    /// <inheritdoc/>
     function IsRunning: Boolean;
   end;
 
@@ -117,6 +119,12 @@ procedure TQ3FakeClientGame.Stop;
 begin
   FCalls.Add('stop');
   FRunning := False;
+end;
+
+function TQ3FakeClientGame.ConsoleCommand: Boolean;
+begin
+  FCalls.Add('command');
+  Result := False;
 end;
 
 function TQ3FakeClientGame.IsRunning: Boolean;

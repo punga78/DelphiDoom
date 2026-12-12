@@ -36,6 +36,11 @@ type
     procedure Draw;
     /// <summary>CL_ShutdownCGame: CG_SHUTDOWN and the machine goes; nothing without a cgame</summary>
     procedure Stop;
+    /// <summary>
+    ///   CL_GameCommand: CG_CONSOLE_COMMAND on the line that is in the console arguments; True when cgame took it,
+    ///   False without a cgame
+    /// </summary>
+    function ConsoleCommand: Boolean;
     /// <summary>True between a Start that worked and the Stop that follows</summary>
     function IsRunning: Boolean;
   end;
