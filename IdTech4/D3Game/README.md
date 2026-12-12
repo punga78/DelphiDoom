@@ -1,4 +1,4 @@
-# IdTech4\D3Game
+﻿# IdTech4\D3Game
 
 Il lato gioco di Doom 3 (id Tech 4) senza renderer: le classi del gioco con la loro riflessione (`idClass`, `idTypeInfo`), l'entita' di base, la tabella delle entita' di `idGameLocal` con la generazione dalle `entityDef` e dalla mappa, il ciclo di think di un fotogramma e il collegamento alla macchina degli script. Issue #255, fase 3 (`docs\DOOM3_CENSIMENTO.md`). Port di `game\gamesys\Class.cpp`, `Class.h`, `game\Entity.cpp`, `game\Game_local.cpp` di `Reference\doom3`. **Licenza**: GPL v3 o successiva con gli "Additional Terms" di Doom 3 (`Reference\doom3\COPYING.txt`) per le unit derivate, dichiarata nell'intestazione; il motore di Doom resta GPL v2 o successiva. Nessun chiamante nel motore.
 
@@ -68,3 +68,5 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Ondata 31**: i tipi di dichiarazione `model` ed `export` sono registrati (i `model` senza md5 ne' animazioni).
 
 **Ondata 32**: `TD3PathCorner` (`idPathCorner`: l'evento `randomPath` sceglie a caso, con il generatore del gioco, tra i bersagli che sono angoli di percorso; `TD3PathCorner.RandomPath` serve poi a IA e mover) e `TD3LocationEntity` (`idLocationEntity`: la chiave `location`, o il nome dell'entita'). Non portati il disegno di debug e `idGameLocal::SpreadLocations` (aree del renderer). Si dichiarano con `Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
+
+**Ondata 33**: `TD3Sound` (`idSound`, i `speaker`) e il suono di ogni entita' senza audio: chiavi `s_*`, stato dell'emettitore, eventi `activate`/`On`/`Off` e `startSoundShader`/`stopSound` degli script; `sys.trigger` e `sys.cacheSoundShader` sono veri. Un suono in loop dura finche' lo si ferma, gli altri finiscono subito (nessun campione letto). Test su mappa sintetica; nessuna parita' col C++.

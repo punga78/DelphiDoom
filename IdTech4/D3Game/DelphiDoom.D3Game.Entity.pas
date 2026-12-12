@@ -26,6 +26,7 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.IdLib.Math.Vec3,
   DelphiDoom.MathCore.Float.Angles, DelphiDoom.MathCore.Float.Mat3, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Intf,
+  DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
   DelphiDoom.IdLib.Math.Vec4;
@@ -52,6 +53,12 @@ type
     function CRandomFloat: Single;
     /// <summary>gameLocal.random.RandomInt( max ): from 0 to max - 1</summary>
     function RandomInt(const AMax: Integer): Integer;
+    /// <summary>gameLocal.random.RandomFloat: from 0 to 1</summary>
+    function RandomFloat: Single;
+    /// <summary>gameLocal.isMultiplayer</summary>
+    function IsMultiplayer: Boolean;
+    /// <summary>The sound shaders; nil for a game with no declarations of sounds</summary>
+    function GetSoundShaders: ID3SoundShaders;
     /// <summary>gameLocal.FindEntity: the entity of that name, nil if none</summary>
     function FindEntity(const AName: AnsiString): TD3Entity;
     /// <summary>gameLocal.entities[ number ]</summary>
@@ -180,7 +187,14 @@ type
     FRenderOrigin: TIdVec3;
     FRenderAxis: TIdMat3;
     FShaderParms: array[0..D3_MAX_SHADER_PARMS - 1] of Single;
+    FRefSound: TD3RefSound;
+    FSoundEmitter: TD3SoundEmitter;
     procedure ReadShaderParms;
+    procedure EventCacheSoundShader(const ASoundName: AnsiString);
+    procedure EventStartSoundShader(const ASoundName: AnsiString; const AChannel: Integer);
+    procedure EventStartSound(const AKey: AnsiString; const AChannel: Integer);
+    procedure ReturnSoundLength(const ALength: Integer);
+    class procedure DeclareSoundEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     procedure SpawnEntity;
     procedure InitDefaultPhysics(const AOrigin: TIdVec3; const AAxis: TIdMat3);
     function ReadSpawnBounds(out AMins, AMaxs: TIdVec3): Boolean;
@@ -280,6 +294,24 @@ type
     procedure CancelEvent(const AEvent: TDoomScriptEventDef);
     /// <summary>idEntity::IsHidden</summary>
     function IsHidden: Boolean;
+    /// <summary>
+    ///   idEntity::StartSound: the sound of the key <c>snd_*</c> of the spawn arguments; false if there is none
+    /// </summary>
+    function StartSound(const AKey: AnsiString; const AChannel, AFlags: Integer; out ALength: Integer): Boolean;
+    /// <summary>
+    ///   idEntity::StartSoundShader: draws a random number unless the entity has a <c>s_diversity</c>, then starts
+    ///   the sound on the emitter. False for an empty name. The length is 0: no sample is read.
+    /// </summary>
+    function StartSoundShader(const AShader: AnsiString; const AChannel, AFlags: Integer;
+      out ALength: Integer): Boolean;
+    /// <summary>idEntity::StopSound; channel 0 stops them all</summary>
+    procedure StopSound(const AChannel: Integer);
+    /// <summary>idEntity::FadeSound</summary>
+    procedure FadeSound(const AChannel: Integer; const ATo, AOverSeconds: Single);
+    /// <summary>refSound: the sound keys of the spawn arguments</summary>
+    property RefSound: TD3RefSound read FRefSound;
+    /// <summary>refSound.referenceSound: nil until the first sound starts</summary>
+    property SoundEmitter: TD3SoundEmitter read FSoundEmitter;
     /// <summary>
     ///   idEntity::SetShaderParm: warns and does nothing for an index out of range. The visuals are not updated
     ///   (no renderer).
@@ -497,6 +529,7 @@ begin
   FPhysics := nil;
   FDefaultPhysics := nil;
   FTargets.Free;
+  FSoundEmitter.Free;
   FActiveNode.Free;
   FSpawnNode.Free;
   FSpawnArgs.Free;
@@ -515,6 +548,7 @@ var
   LOrigin: TIdVec3;
   LAxis: TIdMat3;
   LAngle: Single;
+  LSoundLength: Integer;
 begin
   FWorld.RegisterEntity(Self);
 
@@ -535,6 +569,10 @@ begin
   end;
 
   ReadShaderParms;
+  FRefSound := TD3RefSound.Parse(FSpawnArgs);
+  // the original looks the shader up while it reads the keys
+  if Length(FRefSound.Shader) > 0 then
+    EventCacheSoundShader(FRefSound.Shader);
 
   FSolidForTeam := FSpawnArgs.GetBool('solidForTeam', '0');
 
@@ -569,6 +607,10 @@ begin
 
   if FSpawnArgs.GetString('bind', '', LClassname) and Assigned(FGame) and Assigned(FGame.GetEvents) then
     PostEventMS(FGame.GetEvents.SpawnBind, 0);
+
+  // auto-start a sound on the entity
+  if (Length(FRefSound.Shader) > 0) and (not FRefSound.WaitForTrigger) then
+    StartSoundShader(FRefSound.Shader, D3_SND_CHANNEL_ANY, 0, LSoundLength);
 end;
 
 procedure TD3Entity.ReadShaderParms;
@@ -1733,6 +1775,7 @@ end;
 class procedure TD3Entity.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
 begin
   DeclareShaderEvents(AType, AEvents);
+  DeclareSoundEvents(AType, AEvents);
   AType.AddEvent(AEvents.RemoveBinds,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
@@ -1824,6 +1867,125 @@ begin
         LThreads.ReturnEntity(LEntity.EntityNumber)
       else
         LThreads.ReturnEntity(-1);
+    end);
+end;
+
+function TD3Entity.StartSound(const AKey: AnsiString; const AChannel, AFlags: Integer; out ALength: Integer): Boolean;
+var
+  LSound: AnsiString;
+begin
+  ALength := 0;
+  if (not FSpawnArgs.GetString(AKey, '', LSound)) or (Length(LSound) = 0) then
+    Exit(False);
+  Result := StartSoundShader(LSound, AChannel, AFlags, ALength);
+end;
+
+function TD3Entity.StartSoundShader(const AShader: AnsiString; const AChannel, AFlags: Integer;
+  out ALength: Integer): Boolean;
+var
+  LInfo: TD3SoundShaderInfo;
+  LShaders: ID3SoundShaders;
+begin
+  ALength := 0;
+  if Length(AShader) = 0 then
+    Exit(False);
+
+  // the diversity has no use without audio, but the draw is part of the sequence of the game
+  if (FRefSound.Diversity < 0) and Assigned(FGame) then
+    FGame.RandomFloat;
+
+  LInfo.Flags := 0;
+  LInfo.HasSounds := True;
+  LShaders := nil;
+  if Assigned(FGame) then
+    LShaders := FGame.GetSoundShaders;
+  if Assigned(LShaders) then
+    LInfo := LShaders.FindShader(AShader);
+
+  if not Assigned(FSoundEmitter) then
+    FSoundEmitter := TD3SoundEmitter.Create;
+  if LInfo.HasSounds then
+    FSoundEmitter.StartSound(AShader, AChannel, LInfo.Flags or FRefSound.Flags or AFlags);
+  Result := True;
+end;
+
+procedure TD3Entity.StopSound(const AChannel: Integer);
+begin
+  if Assigned(FSoundEmitter) then
+    FSoundEmitter.StopSound(AChannel);
+end;
+
+procedure TD3Entity.FadeSound(const AChannel: Integer; const ATo, AOverSeconds: Single);
+begin
+  if Assigned(FSoundEmitter) then
+    FSoundEmitter.FadeSound(AChannel, ATo, AOverSeconds);
+end;
+
+procedure TD3Entity.ReturnSoundLength(const ALength: Integer);
+var
+  LThreads: ID3ScriptThreads;
+begin
+  if not Assigned(FGame) then
+    Exit;
+  LThreads := FGame.GetScriptThreads;
+  if Assigned(LThreads) then
+    LThreads.ReturnFloat(ALength * D3_MS2SEC);
+end;
+
+procedure TD3Entity.EventCacheSoundShader(const ASoundName: AnsiString);
+var
+  LShaders: ID3SoundShaders;
+begin
+  if not Assigned(FGame) then
+    Exit;
+  LShaders := FGame.GetSoundShaders;
+  if Assigned(LShaders) then
+    LShaders.FindShader(ASoundName);
+end;
+
+procedure TD3Entity.EventStartSoundShader(const ASoundName: AnsiString; const AChannel: Integer);
+var
+  LLength: Integer;
+begin
+  StartSoundShader(ASoundName, AChannel, 0, LLength);
+  ReturnSoundLength(LLength);
+end;
+
+procedure TD3Entity.EventStartSound(const AKey: AnsiString; const AChannel: Integer);
+var
+  LLength: Integer;
+begin
+  StartSound(AKey, AChannel, 0, LLength);
+  ReturnSoundLength(LLength);
+end;
+
+class procedure TD3Entity.DeclareSoundEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
+begin
+  AType.AddEvent(AEvents.CacheSoundShader,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).EventCacheSoundShader(AArgs[0].StringValue);
+    end);
+  AType.AddEvent(AEvents.StartSoundShader,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).EventStartSoundShader(AArgs[0].StringValue, AArgs[1].IntValue);
+    end);
+  AType.AddEvent(AEvents.StartSound,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      // the third argument (netSync) has no network to sync
+      TD3Entity(ATarget).EventStartSound(AArgs[0].StringValue, AArgs[1].IntValue);
+    end);
+  AType.AddEvent(AEvents.StopSound,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).StopSound(AArgs[0].IntValue);
+    end);
+  AType.AddEvent(AEvents.FadeSound,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).FadeSound(AArgs[0].IntValue, AArgs[1].FloatValue, AArgs[2].FloatValue);
     end);
 end;
 

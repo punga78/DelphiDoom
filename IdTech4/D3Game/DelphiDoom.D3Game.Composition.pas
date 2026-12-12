@@ -98,7 +98,8 @@ uses
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
-  DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity;
+  DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
+  DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -201,7 +202,6 @@ begin
   FEvents := TD3EntityEvents.Create(FMachine.Events);
   // the events of the classes that are not ported too, before the class system sizes its tables
   TD3EventCatalog.Define(FMachine.Events);
-  TD3SysWorldEvents.Declare(FMachine);
   FBridge := TD3ScriptBridge.Create(FMachine);
   FClip := TD3Clip.Create(FCollision, nil, APrinter);
 
@@ -222,12 +222,16 @@ begin
   LServices.LevelScripts := TD3LevelScripts.Create(AFiles, FMachine.ScriptProgram);
   LServices.WorldCVars := LWorldCVars;
   LServices.NightmareCVar := LCVars;
+  LServices.SoundShaders := TD3DeclSoundShaders.Create(AManager);
 
   FClasses := TD3ClassSystem.Create(APrinter, FMachine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
   FScriptHost.Attach(FGame);
   FScriptWorld.Attach(FGame);
+  // the handlers that act on the game first: the neutral ones go to what is left
+  TD3SysGameEvents.Declare(FMachine, FGame);
+  TD3SysWorldEvents.Declare(FMachine);
 end;
 
 procedure TD3GameComposition.DeclareClasses;
@@ -244,6 +248,7 @@ begin
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
+  TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

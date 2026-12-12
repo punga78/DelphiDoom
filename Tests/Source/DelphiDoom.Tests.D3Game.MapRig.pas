@@ -79,11 +79,14 @@ uses
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
+  DelphiDoom.D3Game.Sound,
+  DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
   SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
+  SSoundShaders = 'rig_loop { looping sound/loop.wav }'#10 + 'rig_shot { sound/shot.wav }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
     'entityDef func_door { "spawnclass" "idDoor" }'#10 +
     'entityDef func_static { "spawnclass" "idStaticEntity" }'#10 +
@@ -104,6 +107,7 @@ const
     'entityDef damage_generic { "damage" "10" }'#10 +
     'entityDef func_plat { "spawnclass" "idPlat" }'#10 +
     'entityDef path_corner { "spawnclass" "idPathCorner" }'#10 +
+    'entityDef speaker { "spawnclass" "idSound" }'#10 +
     'entityDef info_location { "spawnclass" "idLocationEntity" }'#10 +
     'entityDef func_elevator { "spawnclass" "idElevator" }'#10 +
     'entityDef func_rotating { "spawnclass" "idRotater" }'#10 +
@@ -162,6 +166,7 @@ begin
   LSource := TDeclMemorySource.Create;
   LSourceRef := LSource;
   LSource.Add('def/maps.def', SDecls);
+  LSource.Add('sound/rig.sndshd', SSoundShaders);
   FManager := TDeclFactory.CreateStandardManager(LSource, LLog, True);
   FManager.GetRegistry.RegisterDeclFolder('def', '.def', DECL_ENTITYDEF);
 
@@ -192,6 +197,7 @@ begin
   FNightmare := TD3FakeNightmareCVar.Create;
   FNightmareRef := FNightmare;
   LServices.NightmareCVar := FNightmareRef;
+  LServices.SoundShaders := TD3DeclSoundShaders.Create(FManager);
   FClasses := TD3ClassSystem.Create(LPrinter, FScripts.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
@@ -205,6 +211,7 @@ begin
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   TD3PathCorner.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
+  TD3Sound.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;
   FClasses.Declare('idPlainStart', 'idEntity',
