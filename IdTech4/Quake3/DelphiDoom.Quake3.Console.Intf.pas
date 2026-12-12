@@ -15,6 +15,35 @@ unit DelphiDoom.Quake3.Console.Intf;
 interface
 
 type
+  /// <summary>A line of the console: a cell has the color (0..7) in the high byte and the character in the low one</summary>
+  TQ3ConsoleCells = TArray<Word>;
+
+  /// <summary>Com_Printf towards the console of the window: the text with its color codes</summary>
+  // stile-ok: S05 contratti della console
+  IQ3ConsoleTranscript = interface
+    ['{4F8A2D17-9B63-4C05-A1E8-7D24C9B0F356}']
+    /// <summary>CL_ConsolePrint</summary>
+    procedure Print(const AText: AnsiString);
+  end;
+
+  /// <summary>The printed lines shown for a short time while the console is up</summary>
+  // stile-ok: S05 contratti della console
+  IQ3ConsoleNotify = interface
+    ['{91C3E7B4-2A58-4D6F-8E10-5B7F3A92C4D1}']
+    /// <summary>Con_ClearNotify: what was printed until now is not a notify line any more</summary>
+    procedure ClearNotify;
+  end;
+
+  /// <summary>What the drawing of the console reads of the printed text</summary>
+  // stile-ok: S05 contratti della console
+  IQ3ConsoleLines = interface(IQ3ConsoleNotify)
+    ['{C6E90B25-7F14-4A8B-B3D2-18A5E0D74F6C}']
+    /// <summary>The line ARow lines above the last one written (0: the last); False when there are no more</summary>
+    function LineFromBottom(ARow: Integer; out ACells: TQ3ConsoleCells): Boolean;
+    /// <summary>The notify lines not older than ADurationMilliseconds, the oldest first</summary>
+    function NotifyLines(ADurationMilliseconds: Single): TArray<TQ3ConsoleCells>;
+  end;
+
   /// <summary>Whether the console of the client is down (KEYCATCH_CONSOLE)</summary>
   IQ3ConsoleState = interface
     ['{7A1D4C92-3E58-4B07-9F6A-C2D85B14E3A0}']
@@ -46,7 +75,7 @@ type
   // stile-ok: S05 contratti della console
   IQ3ConsoleOverlay = interface
     ['{D84B36A1-9C02-47FE-B5E8-03A7C1F6924D}']
-    /// <summary>Draws; nothing while the console is up</summary>
+    /// <summary>The open console, or the notify lines while the console is up</summary>
     procedure Draw;
   end;
 

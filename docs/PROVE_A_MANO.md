@@ -397,9 +397,14 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - il tasto **sotto Esc** (`\` sulla tastiera italiana, `` ` `` su quella US) apre la console sulla meta' alta (sfondo, linea rossa, `]` e cursore lampeggiante) e lo richiude; il carattere del tasto non compare nella riga; tenerlo premuto non la fa lampeggiare;
   - scrivere: lettere, maiuscole, spazi, `@ # [ ]` con AltGr, lettere accentate; Backspace, Canc, frecce, Home, Fine; una riga piu' lunga dello schermo scorre e il cursore resta visibile;
   - a console aperta W A S D, mouse, sparo, numeri e rotella **non fanno nulla** (un tasto gia' premuto all'apertura continua finche' non lo si lascia, come in Quake III); chiudendola la vista non fa un salto;
-  - **`/kill`** + Invio: il giocatore muore (rinasce con Ctrl a console chiusa); **`/say ciao`** e la riga **`ciao`** senza barra mandano la chat: nel terminale da cui si e' lanciato compare il messaggio del giocatore (la finestra mostra solo la riga che si scrive, non il testo stampato); attenzione: `kill` senza barra e' **chat**, non il comando;
-  - `/team s`, `/team f`, `/give all` (rifiutato: senza `sv_cheats`, messaggio nel terminale), `/weapon 2`; un comando inventato (`/pippo`) va al server;
+  - **`/kill`** + Invio: il giocatore muore (rinasce con Ctrl a console chiusa); **`/say ciao`** e la riga **`ciao`** senza barra mandano la chat: il messaggio del giocatore compare nel terminale, nella console aperta e, a console chiusa, in alto; attenzione: `kill` senza barra e' **chat**, non il comando;
+  - `/team s`, `/team f`, `/give all` (rifiutato: senza `sv_cheats`, messaggio nel terminale e nella console), `/weapon 2`; un comando inventato (`/pippo`) va al server;
   - **Esc** a console aperta la chiude **senza uscire** dal programma, anche tenuto un secondo; un secondo Esc esce.
+- [ ] **Testo stampato nella finestra** (stessa esecuzione):
+  - a console aperta, sopra la riga `]` si vedono le ultime righe stampate (fino a 13), le piu' recenti in basso: quelle dell'avvio, i comandi scritti (`]/kill`), le risposte; le righe lunghe vanno a capo tra le parole entro la larghezza dello schermo; i nomi colorati hanno il loro colore e non si leggono `^1`, `^7`;
+  - a console chiusa i messaggi (morti, `X entered the game`, chat) compaiono in alto a sinistra, al massimo 3 o 4 righe, e spariscono dopo circa **3 secondi**; `/set con_notifytime 8` li tiene 8 secondi, `/set con_notifytime 0` li toglie;
+  - ogni messaggio compare **una volta sola** (niente seconda riga `broadcast: print ...`); appena entrati in gioco non c'e' in alto il testo del caricamento;
+  - aprire e richiudere la console toglie i messaggi in alto; le scritte al centro (frag, `You fragged ...`) restano quelle di cgame.
 
 ---
 

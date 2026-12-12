@@ -30,6 +30,16 @@ type
     procedure Print(const AText: AnsiString);
   end;
 
+  /// <summary>Notify lines that count how often they are cleared</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3CountingConsoleNotify = class(TInterfacedObject, IQ3ConsoleNotify)
+  public
+    /// <summary>The calls of ClearNotify</summary>
+    Clears: Integer;
+    /// <inheritdoc/>
+    procedure ClearNotify;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -41,6 +51,8 @@ type
     FPhase: TQ3DummyClientPhase;
     FSink: IGameHostEventSink;
     FLine: IQ3ConsoleLine;
+    FNotify: TQ3CountingConsoleNotify;
+    FNotifyKeeper: IQ3ConsoleNotify;
     procedure Send(AKind: TGameHostEventKind; AKey: Integer; AScanCode: Integer = 0; ACharacter: Cardinal = 0);
     procedure Toggle;
     procedure Press(AKey: Integer; ACharacter: Cardinal = 0);
@@ -78,6 +90,8 @@ type
     procedure InvioSenzaBarraFuoriPartitaDovrebbeDareUnComando;
     [Test]
     procedure InvioSuRigaVuotaNonDovrebbeEseguireNulla;
+    [Test]
+    procedure AprireEChiudereDovrebbeTogliereLeNotifiche;
   end;
 
 implementation
@@ -107,6 +121,13 @@ begin
   FPrinted.Add(Trim(string(AText)));
 end;
 
+{ TQ3CountingConsoleNotify }
+
+procedure TQ3CountingConsoleNotify.ClearNotify;
+begin
+  Inc(Clears);
+end;
+
 { TTestQ3ConsoleInput }
 
 procedure TTestQ3ConsoleInput.Setup;
@@ -120,11 +141,13 @@ begin
   FPrinted := TStringList.Create;
   FPhase := TQ3DummyClientPhase.Playing;
   LNeighbour := TQ3FakeConsoleNeighbour.Create(FEvents, FPrinted);
+  FNotify := TQ3CountingConsoleNotify.Create;
+  FNotifyKeeper := FNotify;
   LInput := TQ3ConsoleInput.Create(LNeighbour, FConsole.Buffer, LNeighbour,
     function: TQ3DummyClientPhase
     begin
       Result := FPhase;
-    end);
+    end, FNotifyKeeper);
   FSink := LInput;
   FLine := LInput;
 end;
@@ -313,6 +336,14 @@ begin
   Send(hekKeyDown, Ord('A'), 0, Ord('a'));
   Send(hekKeyDown, Ord('A'), 0, Ord('a'));
   Assert.AreEqual('aa', Line);
+end;
+
+procedure TTestQ3ConsoleInput.AprireEChiudereDovrebbeTogliereLeNotifiche;
+begin
+  Toggle;
+  Assert.AreEqual<Integer>(1, FNotify.Clears);
+  Press(VK_ESCAPE);
+  Assert.AreEqual<Integer>(2, FNotify.Clears);
 end;
 
 initialization

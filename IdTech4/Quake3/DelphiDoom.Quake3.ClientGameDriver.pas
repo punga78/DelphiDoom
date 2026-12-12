@@ -29,6 +29,7 @@ type
     FGame: IQ3ClientGame;
     FFrames: IQ3RenderFrames;
     FOverlay: IQ3ConsoleOverlay;
+    FNotify: IQ3ConsoleNotify;
     FGamestate: Integer;
     FLastSnapshot: Integer;
     FStarts: Integer;
@@ -39,10 +40,11 @@ type
     /// <summary>
     ///   The state is not owned: it must live as long as the driver. With AFrames every drawing of cgame is a frame
     ///   of the renderer (SCR_UpdateScreen); a drawing that raises aborts its frame. AOverlay (the console) is drawn
-    ///   over the picture of cgame, inside the frame
+    ///   over the picture of cgame, inside the frame. ANotify are the notify lines, cleared when cgame has started
     /// </summary>
     constructor Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
-      const AFrames: IQ3RenderFrames = nil; const AOverlay: IQ3ConsoleOverlay = nil);
+      const AFrames: IQ3RenderFrames = nil; const AOverlay: IQ3ConsoleOverlay = nil;
+      const ANotify: IQ3ConsoleNotify = nil);
     /// <summary>AServerMessageNumber is the number of the last message of the server that was read</summary>
     procedure Update(AServerMessageNumber: Integer);
     /// <summary>How many times cgame was started</summary>
@@ -56,7 +58,7 @@ implementation
 { TQ3ClientGameDriver }
 
 constructor TQ3ClientGameDriver.Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
-  const AFrames: IQ3RenderFrames; const AOverlay: IQ3ConsoleOverlay);
+  const AFrames: IQ3RenderFrames; const AOverlay: IQ3ConsoleOverlay; const ANotify: IQ3ConsoleNotify);
 begin
   inherited Create;
   if not Assigned(AState) then
@@ -67,6 +69,7 @@ begin
   FGame := AGame;
   FFrames := AFrames;
   FOverlay := AOverlay;
+  FNotify := ANotify;
   FLastSnapshot := -1;
 end;
 
@@ -104,6 +107,9 @@ begin
   begin
     FGamestate := FState.GamestateCount;
     FGame.Start(AServerMessageNumber);
+    // CL_InitCGame: what was printed while loading is not shown over the game
+    if Assigned(FNotify) then
+      FNotify.ClearNotify;
     Inc(FStarts);
     FLastSnapshot := -1;
   end;

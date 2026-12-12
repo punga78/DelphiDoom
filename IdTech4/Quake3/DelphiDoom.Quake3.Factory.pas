@@ -39,6 +39,7 @@ type
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALimits: TQvmLimits); static;
     class function MillisecondsOf(const AClock: IQ3Clock): TFunc<Integer>; static;
+    class function NotifySecondsOf(const ACVars: IQ3CVarSystem): TFunc<Single>; static;
     class function PhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>; static;
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
   end;
@@ -67,7 +68,8 @@ uses
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
   DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Quake3.Console.Intf,
-  DelphiDoom.Quake3.Console.Input, DelphiDoom.Quake3.Console.Drawer, DelphiDoom.Quake3.Console.HostCanvas;
+  DelphiDoom.Quake3.Console.Input, DelphiDoom.Quake3.Console.Drawer, DelphiDoom.Quake3.Console.HostCanvas,
+  DelphiDoom.Quake3.Console.ScrollBuffer;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -90,6 +92,17 @@ begin
     function: Integer
     begin
       Result := AClock.Milliseconds;
+    end;
+end;
+
+// con_notifytime of Con_Init
+class function TQuake3Factory.NotifySecondsOf(const ACVars: IQ3CVarSystem): TFunc<Single>;
+begin
+  ACVars.Get('con_notifytime', '3', 0);
+  Result :=
+    function: Single
+    begin
+      Result := ACVars.VariableValue('con_notifytime');
     end;
 end;
 
@@ -225,9 +238,10 @@ begin
   if Assigned(AServer.Parts.ConsoleLine) then
     LOverlay := TQ3ConsoleDrawer.Create(AServer.Parts.ConsoleLine,
       TQ3ConsoleHostCanvas.Create(AServer.Parts.CgameRendererIntf,
-      AServer.Parts.CgameRendererIntf as IQ3Render2DColor), MillisecondsOf(AServer.Parts.Clock));
+      AServer.Parts.CgameRendererIntf as IQ3Render2DColor), AServer.Parts.ConsoleText,
+      MillisecondsOf(AServer.Parts.Clock), NotifySecondsOf(AServer.Parts.ClientConsole.CVars));
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
-    AServer.Parts.CgameFrames, LOverlay);
+    AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText);
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
@@ -248,12 +262,22 @@ var
   LEvents: IGameHostEventSink;
   LCommandSource: IQ3UserCmdSource;
   LConsoleInput: TQ3ConsoleInput;
+  LScrollBuffer: TQ3ConsoleScrollBuffer;
+  LTranscript: IQ3ConsoleTranscript;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
   LServer := TQ3DedicatedServer.Create;
   try
-    LOutput := TQ3ConsoleOutput.Create(AWriter);
+    // the console of the window shows what is printed from the start
+    LTranscript := nil;
+    if AOptions.GlWindow and AOptions.Cgame and not AOptions.NoClient then
+    begin
+      LScrollBuffer := TQ3ConsoleScrollBuffer.Create(MillisecondsOf(AClock));
+      LTranscript := LScrollBuffer;
+      LServer.Parts.ConsoleText := LScrollBuffer;
+    end;
+    LOutput := TQ3ConsoleOutput.Create(AWriter, LTranscript);
     // the interface keeps the output alive; every other holder takes its own reference
     LServer.Parts.Print := LOutput;
     LServer.Parts.Clock := AClock;
@@ -328,7 +352,8 @@ begin
     LSettings.Sources := LServer.Parts.Sources;
     LSettings.Protocol := PROTOCOL_VERSION;
     LSettings.ClientRunning := not AOptions.NoClient;
-    LSettings.EchoBroadcast := True;
+    // the echo is of a dedicated server (com_dedicated): in a window cgame prints those messages itself
+    LSettings.EchoBroadcast := not AOptions.GlWindow;
     LServer.Parts.Server := TQ3Server.Create(LSettings);
 
     // the network of the process: the server on one end of a wire in memory, the client on the other
@@ -358,7 +383,7 @@ begin
           LEvents := TGameHostEventFanOut.Create([LEvents,
             TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer)]);
           LConsoleInput := TQ3ConsoleInput.Create(LEvents, LServer.Parts.ClientConsole.Buffer, LOutput,
-            PhaseOf(LServer));
+            PhaseOf(LServer), LServer.Parts.ConsoleText);
           LServer.Parts.ConsoleLine := LConsoleInput;
           LEvents := LConsoleInput;
         end;
