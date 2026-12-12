@@ -57,6 +57,8 @@ type
     Input: IQ3KeyInput;
     /// <summary>With -glwindow: the console of the window and the line typed in it</summary>
     ConsoleLine: IQ3ConsoleLine;
+    /// <summary>With -glwindow: the text printed in the console of the window</summary>
+    ConsoleText: IQ3ConsoleLines;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>

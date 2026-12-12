@@ -69,6 +69,18 @@ type
     procedure Draw;
   end;
 
+  /// <summary>Notify lines that only write down that they were cleared</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeConsoleNotify = class(TInterfacedObject, IQ3ConsoleNotify)
+  strict private
+    FCalls: TStrings;
+  public
+    /// <summary>The lines are not owned</summary>
+    constructor Create(const ACalls: TStrings);
+    /// <inheritdoc/>
+    procedure ClearNotify;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -101,6 +113,8 @@ type
     procedure UnDisegnoCheFallisceDovrebbeAnnullareIlFrame;
     [Test]
     procedure LaConsoleDovrebbeEssereDisegnataSopraCgameNelloStessoFrame;
+    [Test]
+    procedure LeNotificheDovrebberoSparireDopoLAvvioDiCgame;
   end;
 
 implementation
@@ -186,6 +200,19 @@ end;
 procedure TQ3FakeConsoleOverlay.Draw;
 begin
   FCalls.Add('console');
+end;
+
+{ TQ3FakeConsoleNotify }
+
+constructor TQ3FakeConsoleNotify.Create(const ACalls: TStrings);
+begin
+  inherited Create;
+  FCalls := ACalls;
+end;
+
+procedure TQ3FakeConsoleNotify.ClearNotify;
+begin
+  FCalls.Add('clear');
 end;
 
 { TTestQ3ClientGameDriver }
@@ -311,6 +338,18 @@ begin
   GiveSnapshot(5);
   FDriver.Update(5);
   Assert.AreEqual('start 4,begin,draw,console,end 5', Calls);
+end;
+
+procedure TTestQ3ClientGameDriver.LeNotificheDovrebberoSparireDopoLAvvioDiCgame;
+begin
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil, nil,
+    TQ3FakeConsoleNotify.Create(FCalls));
+  GiveGamestate;
+  FDriver.Update(4);
+  GiveSnapshot(5);
+  FDriver.Update(5);
+  Assert.AreEqual('start 4,clear,draw', Calls);
 end;
 
 initialization

@@ -25,7 +25,7 @@ type
   ///   the layout) opens and closes the console and clears the line. While it is open the presses of keys and
   ///   buttons and the wheel stop here; releases, focus and quit go on, so that a key held before is let go.
   ///   Enter runs the line: "\" or "/" make it a command of the client, any other line is said to the others; Esc
-  ///   closes
+  ///   closes. Opening and closing the console clears the notify lines
   /// </summary>
   TQ3ConsoleInput = class(TInterfacedObject, IGameHostEventSink, IQ3ConsoleState, IQ3ConsoleLine)
   strict private
@@ -40,20 +40,24 @@ type
       FPrint: IQ3HostConsole;
       FPhase: TFunc<TQ3DummyClientPhase>;
       FField: TQ3ConsoleField;
+      FNotify: IQ3ConsoleNotify;
       FOpen: Boolean;
       // keys pressed for the console and not yet let go: their repeats never reach the game
       FSwallowed: TKeys;
     procedure KeyDown(const AEvent: TGameHostEvent);
     procedure ConsoleKey(const AEvent: TGameHostEvent);
     procedure Submit;
+    procedure SetOpen(AOpen: Boolean);
     class function IsSwallowable(AKey: Integer): Boolean; static;
   public
     /// <summary>
     ///   ANext takes what the console does not; ABuffer is the command buffer of the client, APhase says how far
-    ///   the client is. EArgumentNilException if one is missing
+    ///   the client is, ANotify (optional) are the notify lines. EArgumentNilException if one of the others is
+    ///   missing
     /// </summary>
     constructor Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
-      const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>);
+      const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>;
+      const ANotify: IQ3ConsoleNotify = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
@@ -71,7 +75,7 @@ uses
 { TQ3ConsoleInput }
 
 constructor TQ3ConsoleInput.Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
-  const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>);
+  const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>; const ANotify: IQ3ConsoleNotify);
 begin
   inherited Create;
   if not Assigned(ANext) then
@@ -86,6 +90,7 @@ begin
   FBuffer := ABuffer;
   FPrint := APrint;
   FPhase := APhase;
+  FNotify := ANotify;
   FField := TQ3ConsoleField.Create;
 end;
 
@@ -131,11 +136,19 @@ begin
   FField.Clear;
 end;
 
+// Con_ToggleConsole_f: Con_ClearNotify
+procedure TQ3ConsoleInput.SetOpen(AOpen: Boolean);
+begin
+  FOpen := AOpen;
+  if Assigned(FNotify) then
+    FNotify.ClearNotify;
+end;
+
 procedure TQ3ConsoleInput.ConsoleKey(const AEvent: TGameHostEvent);
 begin
   case AEvent.VirtualKey of
     VK_ESCAPE:
-      FOpen := False;
+      SetOpen(False);
     VK_RETURN:
       Submit;
     VK_BACK:
@@ -169,7 +182,7 @@ begin
     // a held key does not open and close over and over
     if not LWasSwallowed then
     begin
-      FOpen := not FOpen;
+      SetOpen(not FOpen);
       FField.Clear;
     end;
   end

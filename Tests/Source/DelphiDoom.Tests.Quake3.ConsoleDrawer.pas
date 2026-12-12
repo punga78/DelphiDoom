@@ -27,6 +27,23 @@ type
     function VisibleText(out ACursorColumn: Integer): AnsiString;
   end;
 
+  /// <summary>Printed text that says what it was told</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeConsoleLines = class(TInterfacedObject, IQ3ConsoleNotify, IQ3ConsoleLines)
+  public
+    /// <summary>The lines from the bottom of the open console and the notify ones</summary>
+    Bottom: TArray<TQ3ConsoleCells>;
+    Notify: TArray<TQ3ConsoleCells>;
+    /// <summary>The duration of the last NotifyLines</summary>
+    Duration: Single;
+    /// <inheritdoc/>
+    procedure ClearNotify;
+    /// <inheritdoc/>
+    function LineFromBottom(ARow: Integer; out ACells: TQ3ConsoleCells): Boolean;
+    /// <inheritdoc/>
+    function NotifyLines(ADurationMilliseconds: Single): TArray<TQ3ConsoleCells>;
+  end;
+
   /// <summary>A canvas that writes down the calls; the shaders are numbered 1 console, 2 white, 3 bigchars</summary>
   // stile-ok: S05 finto usato solo da questa fixture
   TQ3FakeConsoleCanvas = class(TInterfacedObject, IQ3ConsoleCanvas)
@@ -53,6 +70,7 @@ type
     FCalls: TStringList;
     FLine: TQ3FakeConsoleLine;
     FCanvas: TQ3FakeConsoleCanvas;
+    FLines: TQ3FakeConsoleLines;
     FDrawer: IQ3ConsoleOverlay;
     FMilliseconds: Integer;
   public
@@ -61,7 +79,13 @@ type
     [TearDown]
     procedure TearDown;
     [Test]
-    procedure ChiusaNonDovrebbeDisegnareNulla;
+    procedure ChiusaESenzaNotificheNonDovrebbeDisegnareNulla;
+    [Test]
+    procedure ChiusaDovrebbeDisegnareLeNotificheInAlto;
+    [Test]
+    procedure ApertaDovrebbeDisegnareIlTestoStampatoDalBassoVersoLAlto;
+    [Test]
+    procedure ApertaDovrebbeFermarsiInCimaAlloSchermo;
     [Test]
     procedure ApertaDovrebbeDisegnareSfondoLineaERiga;
     [Test]
@@ -86,6 +110,27 @@ function TQ3FakeConsoleLine.VisibleText(out ACursorColumn: Integer): AnsiString;
 begin
   ACursorColumn := Column;
   Result := Text;
+end;
+
+{ TQ3FakeConsoleLines }
+
+procedure TQ3FakeConsoleLines.ClearNotify;
+begin
+  Notify := nil;
+end;
+
+function TQ3FakeConsoleLines.LineFromBottom(ARow: Integer; out ACells: TQ3ConsoleCells): Boolean;
+begin
+  ACells := nil;
+  Result := ARow < Length(Bottom);
+  if Result then
+    ACells := Bottom[ARow];
+end;
+
+function TQ3FakeConsoleLines.NotifyLines(ADurationMilliseconds: Single): TArray<TQ3ConsoleCells>;
+begin
+  Duration := ADurationMilliseconds;
+  Result := Notify;
 end;
 
 { TQ3FakeConsoleCanvas }
@@ -129,25 +174,74 @@ begin
   FCalls := TStringList.Create;
   FLine := TQ3FakeConsoleLine.Create;
   FCanvas := TQ3FakeConsoleCanvas.Create(FCalls);
+  FLines := TQ3FakeConsoleLines.Create;
   FMilliseconds := 0;
-  FDrawer := TQ3ConsoleDrawer.Create(FLine, FCanvas,
+  FDrawer := TQ3ConsoleDrawer.Create(FLine, FCanvas, FLines,
     function: Integer
     begin
       Result := FMilliseconds;
+    end,
+    function: Single
+    begin
+      Result := 3;
     end);
 end;
 
 procedure TTestQ3ConsoleDrawer.TearDown;
 begin
-  // the drawer holds the line and the canvas
+  // the drawer holds the line, the canvas and the text
   FDrawer := nil;
   FCalls.Free;
 end;
 
-procedure TTestQ3ConsoleDrawer.ChiusaNonDovrebbeDisegnareNulla;
+procedure TTestQ3ConsoleDrawer.ChiusaESenzaNotificheNonDovrebbeDisegnareNulla;
 begin
   FDrawer.Draw;
   Assert.AreEqual<Integer>(0, FCalls.Count);
+  Assert.AreEqual(Single(3000), FLines.Duration, 0.01);
+end;
+
+procedure TTestQ3ConsoleDrawer.ChiusaDovrebbeDisegnareLeNotificheInAlto;
+begin
+  // 'a' bianca, spazio, 'b' rossa; la seconda riga e' vuota ma occupa il suo posto
+  FLines.Notify := [TQ3ConsoleCells.Create($0761, $0720, $0162), TQ3ConsoleCells.Create($0720),
+    TQ3ConsoleCells.Create($0761)];
+  FDrawer.Draw;
+  Assert.AreEqual(
+    'color 1.0 1.0 1.0 1.0|pic 8 0 8 16 0.0625 0.375 0.125 0.4375 3|color 1.0 0.0 0.0 1.0|' +
+    'pic 24 0 8 16 0.125 0.375 0.1875 0.4375 3|color 1.0 1.0 1.0 1.0|pic 8 32 8 16 0.0625 0.375 0.125 0.4375 3|' +
+    'color 1.0 1.0 1.0 1.0', string.Join('|', FCalls.ToStringArray));
+end;
+
+procedure TTestQ3ConsoleDrawer.ApertaDovrebbeDisegnareIlTestoStampatoDalBassoVersoLAlto;
+begin
+  FLine.Open := True;
+  FMilliseconds := 256;
+  FLines.Bottom := [TQ3ConsoleCells.Create($0761), TQ3ConsoleCells.Create($0262)];
+  FLines.Notify := [TQ3ConsoleCells.Create($0761)];
+  FDrawer.Draw;
+  // background and line (4 calls), the text, then the input line; no notify line
+  Assert.AreEqual('color 1.0 1.0 1.0 1.0', FCalls[4]);
+  Assert.AreEqual('pic 8 192 8 16 0.0625 0.375 0.125 0.4375 3', FCalls[5]);
+  Assert.AreEqual('color 0.0 1.0 0.0 1.0', FCalls[6]);
+  Assert.AreEqual('pic 8 176 8 16 0.125 0.375 0.1875 0.4375 3', FCalls[7]);
+  Assert.AreEqual('color 1.0 1.0 1.0 1.0', FCalls[8]);
+  Assert.AreEqual<Integer>(11, FCalls.Count);
+end;
+
+procedure TTestQ3ConsoleDrawer.ApertaDovrebbeFermarsiInCimaAlloSchermo;
+var
+  LIndex: Integer;
+begin
+  FLine.Open := True;
+  FMilliseconds := 256;
+  SetLength(FLines.Bottom, 20);
+  for LIndex := 0 to High(FLines.Bottom) do
+    FLines.Bottom[LIndex] := TQ3ConsoleCells.Create($0761);
+  FDrawer.Draw;
+  // 13 lines from y 192 to 0, and the 8 calls of an empty open console
+  Assert.AreEqual<Integer>(21, FCalls.Count);
+  Assert.AreEqual('pic 8 0 8 16 0.0625 0.375 0.125 0.4375 3', FCalls[17]);
 end;
 
 procedure TTestQ3ConsoleDrawer.ApertaDovrebbeDisegnareSfondoLineaERiga;
@@ -159,7 +253,7 @@ begin
   // ']' is 93 (row 5, column 13), 'a' 97, 'b' 98, the cursor 10; the space is not drawn
   Assert.AreEqual(
     'color 1.0 1.0 1.0 1.0|pic 0 0 640 238 0 0 1 1 1|color 1.0 0.0 0.0 1.0|pic 0 238 640 2 0 0 0 0 2|' +
-    'color 1.0 1.0 1.0 1.0|pic 8 208 8 16 0.8125 0.3125 0.875 0.375 3|' +
+    'color 1.0 1.0 1.0 1.0|color 1.0 1.0 1.0 1.0|pic 8 208 8 16 0.8125 0.3125 0.875 0.375 3|' +
     'pic 16 208 8 16 0.0625 0.375 0.125 0.4375 3|pic 32 208 8 16 0.125 0.375 0.1875 0.4375 3|' +
     'pic 40 208 8 16 0.625 0 0.6875 0.0625 3|color 1.0 1.0 1.0 1.0', string.Join('|', FCalls.ToStringArray));
 end;
@@ -169,8 +263,8 @@ begin
   FLine.Open := True;
   FMilliseconds := 256;
   FDrawer.Draw;
-  // background, line and ']' only
-  Assert.AreEqual<Integer>(7, FCalls.Count);
+  // background, line, the color of the text and ']' only
+  Assert.AreEqual<Integer>(8, FCalls.Count);
 end;
 
 procedure TTestQ3ConsoleDrawer.SenzaShaderDellaConsoleDovrebbeUsareIlBianco;

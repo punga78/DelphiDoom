@@ -58,7 +58,11 @@ I tasti delle armi sono quelli del `default.cfg` del gioco: il testo del bind va
 
 Come `Console_Key` e i `Field_*` di `cl_keys.c`: il tasto si riconosce dallo **scan code** (0x29, quello di `win_wndproc.c`), non dal carattere, quindi vale su ogni tastiera. Aprire o chiudere svuota la riga. Si scrive con Backspace, Canc, frecce, Home e Fine (solo inserimento, 255 caratteri). **Invio** stampa `]<riga>` e la esegue: con `\` o `/` davanti e' un comando della console del client (quelli di `cgame`, poi il server: `/kill`, `/say ciao`, `/team s`); senza, in partita e' **chat** (`cmd say <riga>`), fuori partita un comando. La console resta aperta. A console aperta tasti, tasti del mouse e rotella non arrivano al gioco (i rilasci si'), il mouse non muove e il comando utente porta `BUTTON_TALK`.
 
-Si disegna solo la meta' alta con sfondo (`console`), linea rossa e riga di input con i caratteri `gfx/2d/bigchars`, sopra il fotogramma di `cgame`. **Restano fuori**: il testo stampato dentro la finestra (va sul terminale) e le righe di notifica, storico, completamento, scorrimento, incolla, sovrascrittura, colori `^x` nella riga, animazione di discesa e scritta di versione. Differenze dal C: Esc chiude la console (nel 1.32 apre il menu); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console si disegna solo quando `cgame` disegna uno snapshot nuovo: durante il caricamento, o se gli snapshot si fermano, non si vede e non si aggiorna.
+Si disegna la meta' alta con sfondo (`console`), linea rossa, le ultime righe stampate (fino a 13) e la riga di input con i caratteri `gfx/2d/bigchars`, sopra il fotogramma di `cgame`. **Restano fuori**: storico, completamento, scorrimento (PagSu/PagGiu), incolla, sovrascrittura, colori `^x` nella riga di input, animazione di discesa e scritta di versione.
+
+**Testo stampato** (`CL_ConsolePrint`, `Con_DrawSolidConsole`, `Con_DrawNotify` di `cl_console.c`): tutto quello che va sul terminale entra anche in un anello di 420 righe di 78 caratteri (a capo tra le parole, codici `^0`..`^7` come colore della cella, byte da 128 in su sempre bianchi come nel C con `char` col segno). A console chiusa le ultime 4 righe (l'ultima e' di solito quella vuota dopo l'a capo) si vedono in alto per `con_notifytime` secondi (3; cvar della console del client). Le righe in alto si azzerano quando `cgame` parte (`CL_InitCGame`) e quando la console si apre o si chiude. Chat, morti e risposte del server le stampa `cgame` con `CG_PRINT` e non le disegna altrove (la chat di squadra va anche nel riquadro di `cgame` solo con `cg_teamChatHeight` diverso da 0, come nel C; non verificato sul `cgame` di OpenArena, di cui non c'e' il sorgente). Con la finestra l'eco `broadcast:` del server e' spento (nel C c'e' solo sul dedicato): quei messaggi compaiono una volta, da `cgame`, anche sul terminale.
+
+Differenze dal C: Esc chiude la console (nel 1.32 apre il menu); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console e le notifiche si disegnano solo quando `cgame` disegna uno snapshot nuovo: durante il caricamento, o se gli snapshot si fermano, non si vedono e non si aggiornano.
 
 ## Cosa fa
 
@@ -88,7 +92,8 @@ Si disegna solo la meta' alta con sfondo (`console`), linea rossa e riga di inpu
 | `CL_GameCommand` | `TQ3ClientGame.ConsoleCommand` |
 | `CL_KeyEvent` (tasto della console), `CL_CharEvent`, `Console_Key` | `TQ3ConsoleInput` |
 | `field_t`, `Field_CharEvent`, `Field_KeyDownEvent`, `Field_VariableSizeDraw` | `TQ3ConsoleField` |
-| `Con_DrawSolidConsole`, `Con_DrawInput`, `SCR_DrawSmallChar` | `TQ3ConsoleDrawer` sopra `TQ3ConsoleHostCanvas` |
+| `Con_DrawSolidConsole`, `Con_DrawNotify`, `Con_DrawInput`, `SCR_DrawSmallChar` | `TQ3ConsoleDrawer` sopra `TQ3ConsoleHostCanvas` |
+| `CL_ConsolePrint`, `Con_Linefeed`, `Con_ClearNotify` | `TQ3ConsoleScrollBuffer` (riceve il testo da `TQ3ConsoleOutput`) |
 | `CL_ForwardCommandToServer`, `CL_ForwardToServer_f` | `TQ3CommandForwarder` |
 | `IN_Win32Mouse` (`win_input.c`) | `TQ3CursorMouseLook` |
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |

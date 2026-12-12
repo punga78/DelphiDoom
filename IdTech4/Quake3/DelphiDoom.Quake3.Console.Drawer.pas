@@ -3,7 +3,8 @@
 {  DelphiDoom: Quake III program - the drawing of the client console          }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software):                }
-{  Con_DrawSolidConsole, Con_DrawInput (cl_console.c), SCR_DrawSmallChar.     }
+{  Con_DrawSolidConsole, Con_DrawNotify, Con_DrawInput (cl_console.c),        }
+{  SCR_DrawSmallChar, g_color_table (q_math.c).                               }
 {  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the    }
 {  Quake III Arena source code and is therefore available under the GNU       }
 {  General Public License, version 2 or (at your option) any later version.   }
@@ -19,22 +20,31 @@ uses
 
 type
   /// <summary>
-  ///   The open console over the upper half of the screen of 640x480: its background, the red line under it and the
-  ///   line being typed with the characters of the game and the blinking cursor. No printed text, no scrolling, no
-  ///   animation
+  ///   The open console over the upper half of the screen of 640x480: its background, the red line under it, the
+  ///   last printed lines and the line being typed with the characters of the game and the blinking cursor. With the
+  ///   console up, the notify lines at the top of the screen. No scrolling, no animation, no version text
   /// </summary>
   TQ3ConsoleDrawer = class(TInterfacedObject, IQ3ConsoleOverlay)
   strict private
     FLine: IQ3ConsoleLine;
     FCanvas: IQ3ConsoleCanvas;
+    FLines: IQ3ConsoleLines;
+    FNotifySeconds: TFunc<Single>;
     FMilliseconds: TFunc<Integer>;
     procedure DrawBackground;
     procedure DrawChar(AX, AY: Integer; AChar: Byte; AShader: Integer);
+    procedure DrawCells(const ACells: TQ3ConsoleCells; AY: Integer; var AColor: Integer; AShader: Integer);
+    procedure DrawText;
     procedure DrawInput;
+    procedure DrawNotify;
+    procedure SetTextColor(AColor: Integer);
   public
-    /// <summary>AMilliseconds drives the blink of the cursor. EArgumentNilException if one is missing</summary>
-    constructor Create(const ALine: IQ3ConsoleLine; const ACanvas: IQ3ConsoleCanvas;
-      const AMilliseconds: TFunc<Integer>);
+    /// <summary>
+    ///   AMilliseconds drives the blink of the cursor, ANotifySeconds is con_notifytime. EArgumentNilException if
+    ///   one is missing
+    /// </summary>
+    constructor Create(const ALine: IQ3ConsoleLine; const ACanvas: IQ3ConsoleCanvas; const ALines: IQ3ConsoleLines;
+      const AMilliseconds: TFunc<Integer>; const ANotifySeconds: TFunc<Single>);
     /// <inheritdoc/>
     procedure Draw;
   end;
@@ -53,19 +63,31 @@ const
   // the blocks of 10 of the font: the cursor of the insert mode
   CURSOR_CHAR = 10;
   CHARSET_CELL = 1 / 16;
+  // lines - 3 * SMALLCHAR_HEIGHT: the last printed line of the open console
+  TEXT_Y = 192;
+  COLOR_WHITE = 7;
+  // g_color_table: black, red, green, yellow, blue, cyan, magenta, white
+  COLOR_TABLE: array[0..COLOR_WHITE, 0..2] of Byte = (
+    (0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0), (0, 0, 1), (0, 1, 1), (1, 0, 1), (1, 1, 1));
 
 { TQ3ConsoleDrawer }
 
 constructor TQ3ConsoleDrawer.Create(const ALine: IQ3ConsoleLine; const ACanvas: IQ3ConsoleCanvas;
-  const AMilliseconds: TFunc<Integer>);
+  const ALines: IQ3ConsoleLines; const AMilliseconds: TFunc<Integer>; const ANotifySeconds: TFunc<Single>);
 begin
   inherited Create;
   if not Assigned(ALine) then
     raise EArgumentNilException.Create('ALine');
   if not Assigned(ACanvas) then
     raise EArgumentNilException.Create('ACanvas');
+  if not Assigned(ALines) then
+    raise EArgumentNilException.Create('ALines');
   if not Assigned(AMilliseconds) then
     raise EArgumentNilException.Create('AMilliseconds');
+  if not Assigned(ANotifySeconds) then
+    raise EArgumentNilException.Create('ANotifySeconds');
+  FLines := ALines;
+  FNotifySeconds := ANotifySeconds;
   FLine := ALine;
   FCanvas := ACanvas;
   FMilliseconds := AMilliseconds;
@@ -106,6 +128,73 @@ begin
     AShader);
 end;
 
+procedure TQ3ConsoleDrawer.SetTextColor(AColor: Integer);
+begin
+  FCanvas.SetColor(COLOR_TABLE[AColor, 0], COLOR_TABLE[AColor, 1], COLOR_TABLE[AColor, 2], 1);
+end;
+
+// the color is set only when it changes, also across the lines
+procedure TQ3ConsoleDrawer.DrawCells(const ACells: TQ3ConsoleCells; AY: Integer; var AColor: Integer;
+  AShader: Integer);
+var
+  LColumn: Integer;
+  LChar: Byte;
+  LColor: Integer;
+begin
+  for LColumn := 0 to High(ACells) do
+  begin
+    LChar := ACells[LColumn] and $FF;
+    if LChar = Ord(' ') then
+      Continue;
+    LColor := (ACells[LColumn] shr 8) and COLOR_WHITE;
+    if LColor <> AColor then
+    begin
+      AColor := LColor;
+      SetTextColor(AColor);
+    end;
+    DrawChar((LColumn + 1) * SMALLCHAR_WIDTH, AY, LChar, AShader);
+  end;
+end;
+
+// from the bottom up, until the top of the screen or the start of the text
+procedure TQ3ConsoleDrawer.DrawText;
+var
+  LChars: Integer;
+  LCells: TQ3ConsoleCells;
+  LRow: Integer;
+  LColor: Integer;
+begin
+  LChars := FCanvas.RegisterShader('gfx/2d/bigchars');
+  LColor := COLOR_WHITE;
+  SetTextColor(LColor);
+  LRow := 0;
+  while (TEXT_Y - LRow * SMALLCHAR_HEIGHT >= 0) and FLines.LineFromBottom(LRow, LCells) do
+  begin
+    DrawCells(LCells, TEXT_Y - LRow * SMALLCHAR_HEIGHT, LColor, LChars);
+    Inc(LRow);
+  end;
+end;
+
+// Con_DrawNotify: an empty line takes its place too
+procedure TQ3ConsoleDrawer.DrawNotify;
+var
+  LChars: Integer;
+  LLines: TArray<TQ3ConsoleCells>;
+  LIndex: Integer;
+  LColor: Integer;
+begin
+  LLines := FLines.NotifyLines(FNotifySeconds() * 1000);
+  if Length(LLines) = 0 then
+    Exit;
+  LChars := FCanvas.RegisterShader('gfx/2d/bigchars');
+  LColor := COLOR_WHITE;
+  SetTextColor(LColor);
+  for LIndex := 0 to High(LLines) do
+    DrawCells(LLines[LIndex], LIndex * SMALLCHAR_HEIGHT, LColor, LChars);
+  // re.SetColor( NULL )
+  SetTextColor(COLOR_WHITE);
+end;
+
 procedure TQ3ConsoleDrawer.DrawInput;
 var
   LChars: Integer;
@@ -127,8 +216,12 @@ end;
 procedure TQ3ConsoleDrawer.Draw;
 begin
   if not FLine.IsOpen then
+  begin
+    DrawNotify;
     Exit;
+  end;
   DrawBackground;
+  DrawText;
   DrawInput;
   // re.SetColor( NULL )
   FCanvas.SetColor(1, 1, 1, 1);
