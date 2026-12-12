@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Renderer.Types;
 
+{$I DelphiDoom.Renderer.inc}
+
 interface
 
 uses
