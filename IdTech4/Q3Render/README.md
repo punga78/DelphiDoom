@@ -82,7 +82,7 @@ LAdapter.Renderer.Front.Stats; LAdapter.Renderer.Backend.Stats;         // drawS
 **Differenze volute dal C (R1)**
 1. **Shader**: una shader che non carica non e' una voce propria della tabella (il C ne fa una con `defaultShader`): e' la voce 0. Cambia solo il numero assoluto di `sortedIndex`, non l'ordine di quelle disegnate. Le chiavi sono nome + indice di lightmap (`LIGHTMAP_2D` per `RE_RegisterShader`, `LIGHTMAP_NONE` per le shader dei md3 e della nebbia, `LIGHTMAP_BY_VERTEX` per le soup e i flare). Il collasso del multitexture e' applicato alle shader che il registro ha letto senza (la scheda ha due unita' e `GL_ADD`). **Ordine di registrazione**: le shader delle superfici di un md3 entrano nella tabella quando l'adattatore registra il modello (come `R_LoadMD3`), ma solo quelle del LOD 0 (le altre sono nel registro, non nella tabella); `sortedIndex` tiene i pari merito nell'ordine di registrazione, quindi un LOD con shader diverse puo' dare un ordine diverso di shader con la stessa `sort`. Nella prova col C vero la tabella e' finta e il problema non c'e'.
 2. **Viste in specchio o portale** (`R_MirrorViewBySurface`): non fatte. Le superfici con `sort == SS_PORTAL` restano nella lista e sono contate in `Stats.PortalSurfaces`.
-3. **md3**: niente `R_SetupEntityLighting`; MD4 non portato.
+3. **md3**: l'illuminazione (`R_SetupEntityLighting`) e' della sezione "L'illuminazione dei modelli"; MD4 non portato.
 4. `R_AddWorldSurfaces` con 32 dlight: `(1 << 32) - 1` e' 0 a x86 (shift mascherato), come il C. `r_showcluster` non c'e': il primo `R_MarkLeaves` marca sempre (il flag `modified` della cvar nuova).
 5. Un fog che il BSP non rende possibile (mattone fuori dai lump) ha una scatola vuota (il C si ferma con un errore).
 6. `RE_AddRefEntityToScene` con `reType` che non esiste, e `RE_RenderScene` senza mondo e senza `RDF_NOWORLDMODEL`, sono `EQ3RenderException` (il C: `ERR_DROP`); l'adattatore le prende e le segnala all'`ILog`.
@@ -114,7 +114,7 @@ Quello che la R1 contava soltanto ora e' disegnato sul registratore, **con parit
 4. **I modelli md3** con un frame fuori dal modello sono un'eccezione (il C legge oltre la superficie); il front end rimette a 0 i frame invalidi e li **scrive nell'entita'** (il C li scrive in `ent->e`), cosi' il backend li trova. Un livello di detail che i file non hanno e' quello piu' dettagliato che c'e' (il C ha un puntatore NULL e si ferma); `r_lodbias` non anticipa l'uscita del ciclo dei livelli.
 5. **NaN**: alcune patch di `oa_ctf2` hanno coordinate della lightmap che sono NaN gia' nel file (una patch senza lightmap); le impronte sono uguali solo se tutti i NaN sono lo stesso valore: il confronto (C e Delphi) porta ogni NaN a `7fc00000`, perche' il payload dipende dall'istruzione (x87 o SSE). `TQ3Backend.Execute` maschera le eccezioni della FPU come fa il C.
 6. **Flare**: non portati e il C non li disegna con i default: `r_flares` vale 0, `RB_AddDlightFlares` e' commentata in `RB_RenderFlares` e `RB_SurfaceFlare` (la superficie del mondo) e' vuota. Le 10 superfici flare di `oa_dm1` sono contate in `Backend.Stats.SkippedFlares` e non disegnano nulla, come nel C. `RB_DrawSun` e' portato (con parita') ma, come nel C (`#if 0` in `RB_RenderDrawSurfList`), non e' chiamato.
-7. **Specchi e portali**, ombre con lo stencil e `RB_ShadowFinish`, `R_SetupEntityLighting`: come nella R1.
+7. **Specchi e portali**, ombre con lo stencil e `RB_ShadowFinish`: come nella R1.
 
 **Difetti del C conservati**: `R_BuildCloudData` che riempie `tess` una volta per stage senza svuotarlo e con tre stage e un cielo ampio supera `SHADER_MAX_VERTEXES` (il C si ferma con `ri.Error`: qui `EQ3RenderException`); `RB_SurfaceBeam` che non disegna nulla per un raggio lungo zero; `FillCloudBox` con `if ( 1 )` al posto di `fullClouds` (il ramo che cambia `MIN_T` per faccia e' codice morto); `RB_SurfaceMesh` e `RB_SurfacePolychain` che non scrivono il secondo set di coordinate di texture.
 
@@ -177,6 +177,17 @@ Prova: casi calcolati a mano dal C (`TTestQ3TextureProcessor`, `TTestQ3BuiltinIm
 | `!glConfig.isFullscreen` -> 0 | `Quake3Server -glwindow`: `Q3_WINDOWED_OVERBRIGHT_BITS` | in finestra identita' 1 e shift 2; senza finestra il default 1 dei golden |
 | `clampmap` (`GL_CLAMP`) | `TQ3TextureBundle.IsClampMap`, `TQ3Backend.StageParams` | vince l'ultimo tra `map` e `clampmap`; per uno stesso nome vince la prima texture disegnata (anche il C riusa la prima, con un avviso) |
 | `R_DeleteTextures` (a ogni cambio di mappa) | `IQ3TextureStore.DeleteAll`, `IQ3GlApi.DeleteTexture` | tutte le texture, al cambio da un mondo caricato; si ricreano al primo disegno. Il C lega anche 0 sulle due unita': qui no (il deposito non cambia unita') |
+
+## L'illuminazione dei modelli (`tr_light.c`, 2026-12-12)
+
+Senza questa i modelli (arma in mano, giocatori) erano **neri**: la shader di sola immagine di un md3 ha `rgbGen lightingDiffuse` e la luce dell'entita' restava a zero.
+
+| C | Pascal | Cosa fa |
+|---|---|---|
+| `R_SetupEntityLightingGrid` | `TQ3EntityLighting` (`Scene.EntityLighting`) | le otto celle del light grid attorno al punto, i muri saltati, `r_ambientScale` 0,6 e `r_directedScale` 1, direzione dai due angoli |
+| `R_SetupEntityLighting` | `TQ3EntityLighting.Compute` | `RF_LIGHTING_ORIGIN`; senza mondo luce fissa 150 e il sole; minimo 32; dlight; ambiente limitato alla luce di identita'; direzione nello spazio del modello |
+
+Differenze dal C: la chiama il **backend** al cambio di entita' (non `R_AddMD3Surfaces` nel fronte), solo per `RT_MODEL`; il campione oltre l'ultima cella (il C legge fuori dal lump) vale come un muro; la direzione del sole di una shader `q3map_sun` non si usa (resta quella di default di `R_LoadEntities`: conta solo per le scene con `RDF_NOWORLDMODEL` e le mappe senza grid). Prova: valori calcolati a mano dalle formule (`TTestQ3EntityLighting`), **nessun oracolo** col C compilato.
 
 ## Cosa non c'e' (R2)
 

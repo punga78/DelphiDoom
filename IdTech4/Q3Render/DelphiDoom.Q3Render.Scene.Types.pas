@@ -63,6 +63,7 @@ const
   RF_FIRST_PERSON = 4;
   RF_DEPTHHACK = 8;
   RF_NOSHADOW = 64;
+  RF_LIGHTING_ORIGIN = 128;
   RF_WRAP_FRAMES = 512;
 
   /// <summary>rdflags</summary>
@@ -257,6 +258,9 @@ type
     ///   Q3_WINDOWED_OVERBRIGHT_BITS
     /// </summary>
     OverBrightBits: Integer;
+    /// <summary>r_ambientScale and r_directedScale (what the light grid gives to the models)</summary>
+    AmbientScale: Single;
+    DirectedScale: Single;
     /// <summary>The cvars with their defaults</summary>
     class function Defaults: TQ3RenderSettings; static;
     /// <summary>
@@ -321,6 +325,8 @@ begin
   Result.RailSegmentLength := 32;
   Result.LodScale := 5;
   Result.OverBrightBits := Q3_DEFAULT_OVERBRIGHT_BITS;
+  Result.AmbientScale := 0.6;
+  Result.DirectedScale := 1;
 end;
 
 class function TQ3RenderSettings.ColorShiftOf(AOverBrightBits: Integer): Integer;

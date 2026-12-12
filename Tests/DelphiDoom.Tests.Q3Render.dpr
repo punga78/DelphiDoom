@@ -27,6 +27,7 @@ uses
   DelphiDoom.Q3Render.World.Surfaces in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.World.Surfaces.pas',
   DelphiDoom.Q3Render.Scene.Buffers in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.Buffers.pas',
   DelphiDoom.Q3Render.Scene.FrontEnd in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.FrontEnd.pas',
+  DelphiDoom.Q3Render.Scene.EntityLighting in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Scene.EntityLighting.pas',
   DelphiDoom.Q3Render.Frame.Commands in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Frame.Commands.pas',
   DelphiDoom.Q3Render.Backend.Gl in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.Gl.pas',
   DelphiDoom.Q3Render.Backend.State in '..\IdTech4\Q3Render\DelphiDoom.Q3Render.Backend.State.pas',
@@ -89,7 +90,8 @@ uses
   DelphiDoom.Tests.Q3Render.Surfaces in 'Source\DelphiDoom.Tests.Q3Render.Surfaces.pas',
   DelphiDoom.Tests.Q3Render.GlCallCounter in 'Source\DelphiDoom.Tests.Q3Render.GlCallCounter.pas',
   DelphiDoom.Tests.Q3Render.Reach in 'Source\DelphiDoom.Tests.Q3Render.Reach.pas',
-  DelphiDoom.Tests.Q3Render.Skins in 'Source\DelphiDoom.Tests.Q3Render.Skins.pas';
+  DelphiDoom.Tests.Q3Render.Skins in 'Source\DelphiDoom.Tests.Q3Render.Skins.pas',
+  DelphiDoom.Tests.Q3Render.EntityLighting in 'Source\DelphiDoom.Tests.Q3Render.EntityLighting.pas';
 
 var
   Runner: ITestRunner;

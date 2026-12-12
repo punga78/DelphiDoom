@@ -25,7 +25,7 @@ uses
   DelphiDoom.Decl.Q3Shader.Calc.Kit, DelphiDoom.MathCore.Patch.Intf, DelphiDoom.Q3Render.Scene.Types,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.FrontEnd, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.State, DelphiDoom.Q3Render.Backend.Surfaces, DelphiDoom.Q3Render.Backend.Sky,
-  DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands,
+  DelphiDoom.Q3Render.Backend.Passes, DelphiDoom.Q3Render.Frame.Commands, DelphiDoom.Q3Render.Scene.EntityLighting,
   DelphiDoom.Q3Render.Texture.Types, DelphiDoom.Q3Render.Texture.Intf;
 
 type
@@ -129,6 +129,9 @@ type
     FEntities: TArray<TQ3RefEntity>;
     FCurrentEntityWorld: Boolean;
     FCurrentEntity: TQ3RefEntity;
+    // R_SetupEntityLighting: the lighting fields of the current entity (zero for the world and the 2D)
+    FLighting: TQ3EntityLighting;
+    FEntityLight: TQ3EntityShading;
     FProjection2D: Boolean;
     FFinishCalled: Boolean;
     FColor2D: array[0..3] of Byte;
@@ -247,6 +250,7 @@ begin
   FCalc := TQ3ShaderCalc.Create;
   FTessellator := TQ3SurfaceTessellator.Create(FlushSurface, RestartSurface, FCalc.Tables.SinTable);
   FSky := TQ3SkyBox.Create;
+  FLighting := TQ3EntityLighting.Create(FCalc.Tables.SinTable);
   FSettings := TQ3RenderSettings.Defaults;
   ApplyOverBright;
   FVidWidth := AVidWidth;
@@ -269,6 +273,7 @@ end;
 destructor TQ3Backend.Destroy;
 begin
   FTextureIds.Free;
+  FLighting.Free;
   FSky.Free;
   FTessellator.Free;
   FCalc.Free;
@@ -285,9 +290,15 @@ begin
     FTextures.SetWorld(AWorld);
   FWorld := AWorld;
   if Assigned(AWorld) then
-    FGrids := AWorld.GetGrids
+  begin
+    FGrids := AWorld.GetGrids;
+    FLighting.SetGrid(AWorld.GetLightGrid);
+  end
   else
+  begin
     FGrids := nil;
+    FLighting.ClearGrid;
+  end;
   BuildFogs;
 end;
 
@@ -295,6 +306,7 @@ procedure TQ3Backend.SetSettings(const ASettings: TQ3RenderSettings);
 begin
   FSettings := ASettings;
   ApplyOverBright;
+  FLighting.SetSettings(ASettings);
   FTessellator.SetLodCurveError(ASettings.LodCurveError);
   FTessellator.SetRailSettings(ASettings.RailWidth, ASettings.RailCoreWidth, ASettings.RailSegmentLength);
 end;
@@ -544,6 +556,10 @@ begin
       FTess.Entity.ShaderRGBA[LAxis] := FCurrentEntity.ShaderRGBA[LAxis];
     FTess.Entity.ShaderTexCoord[0] := FCurrentEntity.ShaderTexCoord[0];
     FTess.Entity.ShaderTexCoord[1] := FCurrentEntity.ShaderTexCoord[1];
+    FTess.Entity.AmbientLight := FEntityLight.AmbientLight;
+    FTess.Entity.AmbientLightInt := FEntityLight.AmbientLightInt;
+    FTess.Entity.DirectedLight := FEntityLight.DirectedLight;
+    FTess.Entity.LightDirection := FEntityLight.LightDirection;
   end;
   for LAxis := 0 to 2 do
   begin
@@ -1228,6 +1244,7 @@ begin
   LOldEntity := -1;
   FCurrentEntityWorld := True;
   FCurrentEntity := Default(TQ3RefEntity);
+  FEntityLight := Default(TQ3EntityShading);
   LHaveShader := False;
   LOldFog := -1;
   LOldDepthRange := False;
@@ -1271,6 +1288,10 @@ begin
           FFloatTime := LOriginalTime - FCurrentEntity.ShaderTime;
           FTessShaderTime := FFloatTime;
           TQ3ViewSetup.RotateForEntity(FCurrentEntity, FView, FOrientation);
+          // only the models are lit (R_AddMD3Surfaces): without it their vertexes come out black
+          FEntityLight := Default(TQ3EntityShading);
+          if FCurrentEntity.ReType = RT_MODEL then
+            FLighting.Compute(FRefDef, FCurrentEntity, FDlights, FEntityLight);
           // the weapon is drawn in a part of the depth range so that it does not poke into walls
           if (FCurrentEntity.RenderFx and RF_DEPTHHACK) <> 0 then
             LDepthRange := True;
