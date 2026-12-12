@@ -11,7 +11,7 @@ unit DelphiDoom.Tests.Quake3.ConsoleField;
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Quake3.Console.Field;
+  DUnitX.TestFramework, DelphiDoom.Quake3.Console.Field, DelphiDoom.Quake3.Console.Intf;
 
 type
   [TestFixture]
@@ -44,6 +44,8 @@ type
     procedure HomeEFineDovrebberoMostrareIDueCapi;
     [Test]
     procedure ClearDovrebbeSvuotare;
+    [Test]
+    procedure RipristinareDovrebbeTenereLaPrimaColonnaOltreIlCursore;
   end;
 
 implementation
@@ -144,6 +146,19 @@ begin
   Write('abc');
   FField.Clear;
   CheckShown('', 0);
+end;
+
+// after a completion with several matches in a long line the C leaves the first column where it was
+procedure TTestQ3ConsoleField.RipristinareDovrebbeTenereLaPrimaColonnaOltreIlCursore;
+var
+  LState: TQ3ConsoleFieldState;
+begin
+  LState.Text := AnsiString(StringOfChar('a', 100));
+  LState.Cursor := 3;
+  LState.Scroll := 50;
+  FField.Restore(LState);
+  Assert.AreEqual<Integer>(3, FField.State.Cursor);
+  Assert.AreEqual<Integer>(50, FField.State.Scroll);
 end;
 
 initialization
