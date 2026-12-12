@@ -270,20 +270,31 @@ end;
 procedure TTestQ3ConsoleScrollBuffer.PagSuNonDovrebbeSuperareLInizioDellAnello;
 var
   LIndex: Integer;
+  LCells: TQ3ConsoleCells;
 begin
   PrintNumbers(500);
   for LIndex := 1 to 300 do
     FScrolling.PageUp;
-  // con.current - con.display = 419: la riga in fondo alla vista e' la piu' vecchia rimasta, meno quella in corso
-  Assert.AreEqual('81', Row(0));
+  // come nel C, allo scorrimento massimo la riga in fondo alla vista e' gia' fuori dall'anello: non si disegna nulla
+  Assert.IsFalse(FLines.LineFromBottom(0, LCells));
   Assert.IsTrue(FLines.IsScrolledBack);
+  // un passo in giu' mostra le righe piu' vecchie rimaste
+  FScrolling.PageDown;
+  Assert.AreEqual('83', Row(0));
+  Assert.AreEqual('82', Row(1));
+  Assert.IsFalse(FLines.LineFromBottom(2, LCells));
 end;
 
 procedure TTestQ3ConsoleScrollBuffer.ScrollTopDovrebbeMostrareLeRighePiuVecchieEScrollBottomLeNuove;
+var
+  LCells: TQ3ConsoleCells;
 begin
   PrintNumbers(500);
   FScrolling.ScrollTop;
-  Assert.AreEqual('81', Row(0));
+  // la stessa posizione di PagSu ripetuto: vedi il test sopra
+  Assert.IsFalse(FLines.LineFromBottom(0, LCells));
+  FScrolling.PageDown;
+  Assert.AreEqual('83', Row(0));
   FScrolling.ScrollBottom;
   Assert.AreEqual('500', Row(0));
 end;
