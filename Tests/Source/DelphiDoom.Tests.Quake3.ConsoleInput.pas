@@ -67,6 +67,8 @@ type
     [Test]
     procedure ApiceETildeNonDovrebberoEntrare;
     [Test]
+    procedure UnTastoTenutoDovrebbeScrivereAOgniRipetizione;
+    [Test]
     procedure EscDovrebbeChiudereSenzaArrivareAlGioco;
     [Test]
     procedure InvioConBarraDovrebbeDareUnComando;
@@ -303,6 +305,14 @@ begin
   Press(VK_RETURN);
   Assert.AreEqual('', Pending);
   Assert.AreEqual(']', FPrinted[0]);
+end;
+
+procedure TTestQ3ConsoleInput.UnTastoTenutoDovrebbeScrivereAOgniRipetizione;
+begin
+  Toggle;
+  Send(hekKeyDown, Ord('A'), 0, Ord('a'));
+  Send(hekKeyDown, Ord('A'), 0, Ord('a'));
+  Assert.AreEqual('aa', Line);
 end;
 
 initialization

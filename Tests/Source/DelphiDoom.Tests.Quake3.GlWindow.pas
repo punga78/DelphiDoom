@@ -51,6 +51,8 @@ type
     procedure EscDovrebbeFermareIlCiclo;
     [Test]
     procedure UnTastoNumericoDovrebbeEssereEseguitoNellaConsoleDelClient;
+    [Test]
+    procedure ConLaConsoleApertaITastiNonDovrebberoArrivareAlGiocatore;
   end;
 
 implementation
@@ -203,6 +205,36 @@ begin
   FEvents.Post(LEvent);
   FServer.Parts.Loop.Run;
   Assert.IsTrue(FOutput.ToString.Contains('Unknown command "weapon"'), FOutput.ToString);
+end;
+
+procedure TTestQ3GlWindow.ConLaConsoleApertaITastiNonDovrebberoArrivareAlGiocatore;
+var
+  LChar: Char;
+
+  procedure Press(AKey, AScanCode: Integer; ACharacter: Cardinal);
+  var
+    LEvent: TGameHostEvent;
+  begin
+    LEvent := TGameHostEvent.Make(hekKeyDown);
+    LEvent.VirtualKey := AKey;
+    LEvent.ScanCode := AScanCode;
+    LEvent.Character := ACharacter;
+    FEvents.Post(LEvent);
+  end;
+
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '1'], Opener());
+  // the key below Esc
+  Press(VK_OEM_5, $29, 0);
+  Press(Ord('W'), $11, Ord('w'));
+  Assert.IsFalse(FServer.Parts.Input.IsHeld(Ord('W')), 'il tasto di movimento e'' della console');
+  Press(VK_BACK, 0, 0);
+  for LChar in '/pippo' do
+    Press(Ord(UpCase(LChar)), 0, Ord(LChar));
+  Press(VK_RETURN, 0, 0);
+  Assert.AreEqual('pippo'#10, string(FServer.Parts.ClientConsole.Buffer.Pending));
+  FServer.Parts.Loop.Run;
+  Assert.IsTrue(FOutput.ToString.Contains('Unknown command "pippo"'), FOutput.ToString);
 end;
 
 initialization

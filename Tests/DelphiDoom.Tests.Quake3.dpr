@@ -48,7 +48,8 @@ uses
   DelphiDoom.Tests.Quake3.Calendar in 'Source\DelphiDoom.Tests.Quake3.Calendar.pas',
   DelphiDoom.Tests.Quake3.ConsoleField in 'Source\DelphiDoom.Tests.Quake3.ConsoleField.pas',
   DelphiDoom.Tests.Quake3.ConsoleInput in 'Source\DelphiDoom.Tests.Quake3.ConsoleInput.pas',
-  DelphiDoom.Tests.Quake3.ConsoleDrawer in 'Source\DelphiDoom.Tests.Quake3.ConsoleDrawer.pas';
+  DelphiDoom.Tests.Quake3.ConsoleDrawer in 'Source\DelphiDoom.Tests.Quake3.ConsoleDrawer.pas',
+  DelphiDoom.Tests.Quake3.ConsoleHostCanvas in 'Source\DelphiDoom.Tests.Quake3.ConsoleHostCanvas.pas';
 
 var
   Runner: ITestRunner;
