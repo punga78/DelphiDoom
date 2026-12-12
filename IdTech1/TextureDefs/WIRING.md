@@ -31,6 +31,7 @@ Servono a tutti i progetti che compilano `r_data` e `r_flatinfo`: `Doom32`, `GLD
   DelphiDoom.TextureDefs.PatchNamesReader in 'IdTech1\TextureDefs\DelphiDoom.TextureDefs.PatchNamesReader.pas',
   DelphiDoom.TextureDefs.TextureLumpReader in 'IdTech1\TextureDefs\DelphiDoom.TextureDefs.TextureLumpReader.pas',
   DelphiDoom.TextureDefs.Pk3Reader in 'IdTech1\TextureDefs\DelphiDoom.TextureDefs.Pk3Reader.pas',
+  DelphiDoom.TextureDefs.Pk3Writer in 'IdTech1\TextureDefs\DelphiDoom.TextureDefs.Pk3Writer.pas',
   DelphiDoom.TextureDefs.FlatInfoParser in 'IdTech1\TextureDefs\DelphiDoom.TextureDefs.FlatInfoParser.pas',
   DelphiDoom.TextureDefs.Loader in 'IdTech1\TextureDefs\DelphiDoom.TextureDefs.Loader.pas',
   DelphiDoom.TextureDefs.Factory in 'IdTech1\TextureDefs\DelphiDoom.TextureDefs.Factory.pas',
