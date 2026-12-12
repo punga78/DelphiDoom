@@ -43,7 +43,7 @@ type
   /// <summary>The key of a lookup: a text, an integer (a sequence index) or a node (found by identity)</summary>
   TYamlKeyKind = (kkText, kkInt, kkNode);
 
-  TYamlKey = record // stile-ok: S05 the types of node_data live together
+  TYamlKey = record // stile-ok: S05 port of yaml-cpp detail: splitting it is structural, not part of #262
     Kind: TYamlKeyKind;
     Text: TYamlText;
     IntValue: Integer;
