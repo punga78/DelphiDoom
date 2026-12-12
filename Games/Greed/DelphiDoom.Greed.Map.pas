@@ -10,7 +10,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Map;
+unit DelphiDoom.Greed.Map;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 interface
 
@@ -27,10 +27,14 @@ type
     FPlanes: array[TGreedPlane] of TBytes;
     FTrailer: TBytes;
   public
+    /// <summary>Copies the planes and the trailer; EGreedDataException if the bytes are too few</summary>
     /// <param name="ABytes">At least 18 * 4096 bytes</param>
     constructor Create(const ABytes: TBytes);
+    /// <inheritdoc />
     function GetPlane(APlane: TGreedPlane): TBytes;
-    function GetTile(APlane: TGreedPlane; X, Y: Integer): Byte;
+    /// <inheritdoc />
+    function GetTile(APlane: TGreedPlane; AX, AY: Integer): Byte;
+    /// <inheritdoc />
     function GetTrailer: TBytes;
   end;
 
@@ -57,11 +61,11 @@ begin
   Result := Copy(FPlanes[APlane]);
 end;
 
-function TGreedMap.GetTile(APlane: TGreedPlane; X, Y: Integer): Byte;
+function TGreedMap.GetTile(APlane: TGreedPlane; AX, AY: Integer): Byte;
 begin
-  if (X < 0) or (X >= GREED_MAP_SIZE) or (Y < 0) or (Y >= GREED_MAP_SIZE) then
-    raise EGreedDataException.CreateFmt(SGreedTileOutside, [X, Y]);
-  Result := FPlanes[APlane][Y * GREED_MAP_SIZE + X];
+  if (AX < 0) or (AX >= GREED_MAP_SIZE) or (AY < 0) or (AY >= GREED_MAP_SIZE) then
+    raise EGreedDataException.CreateFmt(SGreedTileOutside, [AX, AY]);
+  Result := FPlanes[APlane][AY * GREED_MAP_SIZE + AX];
 end;
 
 function TGreedMap.GetTrailer: TBytes;

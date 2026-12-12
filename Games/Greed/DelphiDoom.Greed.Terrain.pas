@@ -11,7 +11,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Terrain;
+unit DelphiDoom.Greed.Terrain;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 {$Q-}
 {$R-}
@@ -44,8 +44,11 @@ type
     ///   tic: no call to the interface, and no call at all where the floor (or the ceiling) is flat
     /// </summary>
     class function FloorZ(AWorld: PGreedWorldView; AX, AY: TGreedFixed): TGreedFixed; overload; static; inline;
+    /// <summary>Height of the ceiling at a point, on the memory of the world</summary>
     class function CeilingZ(AWorld: PGreedWorldView; AX, AY: TGreedFixed): TGreedFixed; overload; static; inline;
+    /// <summary>Height of the floor at a point</summary>
     class function FloorZ(const AWorld: IGreedWorld; AX, AY: TGreedFixed): TGreedFixed; overload; static;
+    /// <summary>Height of the ceiling at a point</summary>
     class function CeilingZ(const AWorld: IGreedWorld; AX, AY: TGreedFixed): TGreedFixed; overload; static;
   end;
 
@@ -80,27 +83,27 @@ begin
 end;
 
 // the plane of the triangle that the point is in, from the three corners that are in it
-function Triangulated(var C: TCorners; APolyType: Integer): TGreedFixed;
+function Triangulated(var ACorners: TCorners; APolyType: Integer): TGreedFixed;
 var
   LTop, LBottom: TGreedFixed;
 begin
   if APolyType = GREED_POLY_UL_TO_LR then
   begin
-    if C.FractionX > C.FractionY then
-      C.H3 := C.H1 - (C.H2 - C.H1)
+    if ACorners.FractionX > ACorners.FractionY then
+      ACorners.H3 := ACorners.H1 - (ACorners.H2 - ACorners.H1)
     else
-      C.H2 := C.H1 + (C.H1 - C.H3);
+      ACorners.H2 := ACorners.H1 + (ACorners.H1 - ACorners.H3);
   end
   else
   begin
-    if C.FractionX < GREED_FRACUNIT - C.FractionY then
-      C.H4 := C.H2 + (C.H2 - C.H1)
+    if ACorners.FractionX < GREED_FRACUNIT - ACorners.FractionY then
+      ACorners.H4 := ACorners.H2 + (ACorners.H2 - ACorners.H1)
     else
-      C.H1 := C.H2 - (C.H4 - C.H2);
+      ACorners.H1 := ACorners.H2 - (ACorners.H4 - ACorners.H2);
   end;
-  LTop := C.H1 + TGreedFixedMath.Mul(C.H2 - C.H1, C.FractionX);
-  LBottom := C.H3 + TGreedFixedMath.Mul(C.H4 - C.H3, C.FractionX);
-  Result := LTop + TGreedFixedMath.Mul(LBottom - LTop, C.FractionY);
+  LTop := ACorners.H1 + TGreedFixedMath.Mul(ACorners.H2 - ACorners.H1, ACorners.FractionX);
+  LBottom := ACorners.H3 + TGreedFixedMath.Mul(ACorners.H4 - ACorners.H3, ACorners.FractionX);
+  Result := LTop + TGreedFixedMath.Mul(LBottom - LTop, ACorners.FractionY);
 end;
 
 { TGreedTerrain }
@@ -163,7 +166,7 @@ class function TGreedTerrain.ShapedFloorZ(AWorld: PGreedWorldView; ASpot: Intege
 var
   LPolyType, LPicture: Integer;
   LWater: TGreedFixed;
-  C: TCorners;
+  LCorners: TCorners;
 begin
   LPolyType := (AWorld^.Flags(ASpot) and GREED_FL_FLOOR) shr GREED_FLS_FLOOR;
   LPicture := AWorld^.Value(gpFloorPic, ASpot);
@@ -171,35 +174,35 @@ begin
     LWater := -WATER_DEPTH
   else
     LWater := 0;
-  C := CornersOf(AWorld, gpFloorHeight, ASpot, AX, AY);
+  LCorners := CornersOf(AWorld, gpFloorHeight, ASpot, AX, AY);
   if LPolyType = GREED_POLY_SLOPE then
   begin
-    if C.H1 = C.H2 then
-      Result := C.H1 + TGreedFixedMath.Mul(C.H3 - C.H1, C.FractionY) + LWater
+    if LCorners.H1 = LCorners.H2 then
+      Result := LCorners.H1 + TGreedFixedMath.Mul(LCorners.H3 - LCorners.H1, LCorners.FractionY) + LWater
     else
-      Result := C.H1 + TGreedFixedMath.Mul(C.H2 - C.H1, C.FractionX) + LWater;
+      Result := LCorners.H1 + TGreedFixedMath.Mul(LCorners.H2 - LCorners.H1, LCorners.FractionX) + LWater;
     Exit;
   end;
-  Result := Triangulated(C, LPolyType) + LWater;
+  Result := Triangulated(LCorners, LPolyType) + LWater;
 end;
 
 class function TGreedTerrain.ShapedCeilingZ(AWorld: PGreedWorldView; ASpot: Integer;
   AX, AY: TGreedFixed): TGreedFixed;
 var
   LPolyType: Integer;
-  C: TCorners;
+  LCorners: TCorners;
 begin
   LPolyType := (AWorld^.Flags(ASpot) and GREED_FL_CEILING) shr GREED_FLS_CEILING;
-  C := CornersOf(AWorld, gpCeilingHeight, ASpot, AX, AY);
+  LCorners := CornersOf(AWorld, gpCeilingHeight, ASpot, AX, AY);
   if LPolyType = GREED_POLY_SLOPE then
   begin
-    if C.H1 = C.H2 then
-      Result := C.H1 + TGreedFixedMath.Mul(C.H3 - C.H1, C.FractionY)
+    if LCorners.H1 = LCorners.H2 then
+      Result := LCorners.H1 + TGreedFixedMath.Mul(LCorners.H3 - LCorners.H1, LCorners.FractionY)
     else
-      Result := C.H1 + TGreedFixedMath.Mul(C.H2 - C.H1, C.FractionX);
+      Result := LCorners.H1 + TGreedFixedMath.Mul(LCorners.H2 - LCorners.H1, LCorners.FractionX);
     Exit;
   end;
-  Result := Triangulated(C, LPolyType);
+  Result := Triangulated(LCorners, LPolyType);
 end;
 
 end.

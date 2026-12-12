@@ -9,7 +9,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.GameDump;
+unit DelphiDoom.Greed.GameDump;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 // the fingerprint of a plane wraps around on purpose
 {$Q-}
@@ -43,7 +43,7 @@ uses
 
 class procedure TGreedGameDump.Write(AGame: TGreedGame; ATics, AFrames, ARandomOffset: Integer; ALines: TStrings);
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
   LCounts: TDictionary<Integer, Integer>;
   LKinds: TArray<Integer>;
   LIndex, LKind, LCount, LActive, LDead, LOpen: Integer;
@@ -57,49 +57,50 @@ begin
     raise EArgumentNilException.Create('AGame');
   if not Assigned(ALines) then
     raise EArgumentNilException.Create('ALines');
-  S := AGame.State;
-  ALines.Add(Format('map=%d', [S.Player.Map]));
+  LState := AGame.State;
+  ALines.Add(Format('map=%d', [LState.Player.Map]));
   ALines.Add(Format('tics=%d', [ATics]));
   ALines.Add(Format('frames=%d', [AFrames]));
-  ALines.Add(Format('timecount=%d', [S.TimeCount]));
+  ALines.Add(Format('timecount=%d', [LState.TimeCount]));
   ALines.Add(Format('rndofs=%d', [ARandomOffset]));
-  ALines.Add(Format('quitgame=%d', [Ord(S.QuitGame)]));
-  ALines.Add(Format('warping=%d lighting=%d changelight=%d exitexists=%d godmode=%d', [S.Warping, S.Lighting,
-    S.ChangeLight, Ord(S.ExitExists), Ord(S.GodMode)]));
-  ALines.Add(Format('player.x=%d', [S.Player.X]));
-  ALines.Add(Format('player.y=%d', [S.Player.Y]));
-  ALines.Add(Format('player.z=%d', [S.Player.Z]));
-  ALines.Add(Format('player.tile=%d,%d', [S.Player.X div GREED_FRACTILEUNIT, S.Player.Y div GREED_FRACTILEUNIT]));
-  ALines.Add(Format('player.angle=%d', [S.Player.Angle]));
-  ALines.Add(Format('player.angst=%d', [S.Player.Angst]));
-  ALines.Add(Format('player.shield=%d', [S.Player.Shield]));
-  ALines.Add(Format('player.chartype=%d', [S.Player.CharType]));
-  ALines.Add(Format('player.difficulty=%d', [S.Player.Difficulty]));
-  ALines.Add(Format('player.currentweapon=%d', [S.Player.CurrentWeapon]));
-  ALines.Add(Format('player.weapons=%d,%d,%d,%d,%d', [S.Player.Weapons[0], S.Player.Weapons[1],
-    S.Player.Weapons[2], S.Player.Weapons[3], S.Player.Weapons[4]]));
-  ALines.Add(Format('player.ammo=%d,%d,%d', [S.Player.Ammo[0], S.Player.Ammo[1], S.Player.Ammo[2]]));
+  ALines.Add(Format('quitgame=%d', [Ord(LState.QuitGame)]));
+  ALines.Add(Format('warping=%d lighting=%d changelight=%d exitexists=%d godmode=%d', [LState.Warping, LState.Lighting,
+    LState.ChangeLight, Ord(LState.ExitExists), Ord(LState.GodMode)]));
+  ALines.Add(Format('player.x=%d', [LState.Player.X]));
+  ALines.Add(Format('player.y=%d', [LState.Player.Y]));
+  ALines.Add(Format('player.z=%d', [LState.Player.Z]));
+  ALines.Add(Format('player.tile=%d,%d', [LState.Player.X div GREED_FRACTILEUNIT,
+    LState.Player.Y div GREED_FRACTILEUNIT]));
+  ALines.Add(Format('player.angle=%d', [LState.Player.Angle]));
+  ALines.Add(Format('player.angst=%d', [LState.Player.Angst]));
+  ALines.Add(Format('player.shield=%d', [LState.Player.Shield]));
+  ALines.Add(Format('player.chartype=%d', [LState.Player.CharType]));
+  ALines.Add(Format('player.difficulty=%d', [LState.Player.Difficulty]));
+  ALines.Add(Format('player.currentweapon=%d', [LState.Player.CurrentWeapon]));
+  ALines.Add(Format('player.weapons=%d,%d,%d,%d,%d', [LState.Player.Weapons[0], LState.Player.Weapons[1],
+    LState.Player.Weapons[2], LState.Player.Weapons[3], LState.Player.Weapons[4]]));
+  ALines.Add(Format('player.ammo=%d,%d,%d', [LState.Player.Ammo[0], LState.Player.Ammo[1], LState.Player.Ammo[2]]));
   LText := '';
-  for LIndex := Low(S.Player.Inventory) to High(S.Player.Inventory) do
+  for LIndex := Low(LState.Player.Inventory) to High(LState.Player.Inventory) do
   begin
-    if LIndex > Low(S.Player.Inventory) then
+    if LIndex > Low(LState.Player.Inventory) then
       LText := LText + ',';
-    LText := LText + IntToStr(S.Player.Inventory[LIndex]);
+    LText := LText + IntToStr(LState.Player.Inventory[LIndex]);
   end;
   ALines.Add('player.inventory=' + LText);
   ALines.Add(Format('inventorycursor=%d', [AGame.Inventory.Cursor]));
-  ALines.Add(Format('player.score=%d', [S.Player.Score]));
-  ALines.Add(Format('player.levelscore=%d', [S.Player.LevelScore]));
-  ALines.Add(Format('player.bodycount=%d', [S.Player.BodyCount]));
-  ALines.Add(Format('player.primaries=%d,%d', [S.Player.Primaries[0], S.Player.Primaries[1]]));
+  ALines.Add(Format('player.score=%d', [LState.Player.Score]));
+  ALines.Add(Format('player.levelscore=%d', [LState.Player.LevelScore]));
+  ALines.Add(Format('player.bodycount=%d', [LState.Player.BodyCount]));
+  ALines.Add(Format('player.primaries=%d,%d', [LState.Player.Primaries[0], LState.Player.Primaries[1]]));
   LCounts := TDictionary<Integer, Integer>.Create;
   try
     LActive := 0;
     LDead := 0;
-    LIndex := S.Sprites.First;
+    LIndex := LState.Sprites.First;
     while LIndex <> GREED_POOL_NIL do
     begin
-      LSprite := PGreedSprite(S.Sprites.Item(LIndex));
+      LSprite := PGreedSprite(LState.Sprites.Item(LIndex));
       if not LCounts.TryGetValue(LSprite^.Kind, LCount) then
         LCount := 0;
       LCounts.AddOrSetValue(LSprite^.Kind, LCount + 1);
@@ -107,9 +108,9 @@ begin
         Inc(LActive);
       if (LSprite^.HitPoints = 0) and (LSprite^.Intelligence <> 0) then
         Inc(LDead);
-      LIndex := S.Sprites.Next(LIndex);
+      LIndex := LState.Sprites.Next(LIndex);
     end;
-    ALines.Add(Format('sprites=%d', [S.Sprites.Count]));
+    ALines.Add(Format('sprites=%d', [LState.Sprites.Count]));
     ALines.Add(Format('sprites.active=%d', [LActive]));
     ALines.Add(Format('sprites.thinking.nohitpoints=%d', [LDead]));
     LKinds := LCounts.Keys.ToArray;
@@ -119,7 +120,7 @@ begin
   finally
     LCounts.Free;
   end;
-  ALines.Add(Format('elevators=%d', [S.Elevators.Count]));
+  ALines.Add(Format('elevators=%d', [LState.Elevators.Count]));
   LOpen := 0;
   for LIndex := 0 to AGame.World.DoorCount - 1 do
     if AGame.World.GetDoor(LIndex).Open then
@@ -137,8 +138,8 @@ begin
       LHash := (LHash xor LBytes[LIndex]) * 16777619;
     ALines.Add(Format('plane.%d=%x', [Ord(LPlane), LHash]));
   end;
-  ALines.Add(Format('numprocesses=%d', [S.NumProcesses]));
-  ALines.Add(Format('numzones=%d', [S.NumZones]));
+  ALines.Add(Format('numprocesses=%d', [LState.NumProcesses]));
+  ALines.Add(Format('numzones=%d', [LState.NumZones]));
 end;
 
 end.

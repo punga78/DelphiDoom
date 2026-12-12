@@ -10,7 +10,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Render.ContentRenderer;
+unit DelphiDoom.Greed.Render.ContentRenderer;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 {$Q-}
 {$R-}
@@ -46,12 +46,14 @@ type
     function HasColumns: Boolean;
     function RenderSprite(AIndex: Integer): Integer;
   public
+    /// <summary>Draws the sprites of the pool with the state and the clock of the renderer, not owned</summary>
     constructor Create(AState: TGreedRenderState; ASprites: TGreedLinkedPool<TGreedSprite>;
       const AClock: IGreedRenderClock);
     /// <summary>RenderDoor: the doors of the current tile (the three parts of each door)</summary>
     procedure RenderDoor;
     /// <summary>RenderSprites</summary>
     procedure RenderSprites;
+    /// <summary>rtimecount: the time of the frame, set before each frame</summary>
     property RenderTime: Integer read FRenderTime write FRenderTime;
     /// <summary>The level whose doors are drawn: set before each frame</summary>
     property World: IGreedWorld read FWorld write FWorld;
@@ -88,69 +90,70 @@ end;
 // returns the vertex of a transformed point
 function TGreedContentRenderer.TransformPoint(AX, AY: Integer): PGreedRenderVertex;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LTTRX, LTTRY, LScale: Integer;
   LValue: Int64;
 begin
-  S := FState;
-  if S.VertexCount >= GREED_MAX_VIS_VERTEXES then
-    S.VertexCount := GREED_MAX_VIS_VERTEXES - 1; // the original writes past the list
-  Result := @S.VertexList[S.VertexCount];
-  Inc(S.VertexCount);
+  LState := FState;
+  if LState.VertexCount >= GREED_MAX_VIS_VERTEXES then
+    LState.VertexCount := GREED_MAX_VIS_VERTEXES - 1; // the original writes past the list
+  Result := @LState.VertexList[LState.VertexCount];
+  Inc(LState.VertexCount);
   // the pixels of a corner behind the view are not set (the record keeps what the last frame left in it, as in the original)
-  LTTRX := AX - S.ViewX;
-  LTTRY := AY - S.ViewY;
-  Result^.TX := FM.Mul(LTTRY, S.ViewCos) + FM.Mul(LTTRX, S.ViewSin);
-  Result^.TZ := FM.Mul(LTTRX, S.ViewCos) - FM.Mul(LTTRY, S.ViewSin);
+  LTTRX := AX - LState.ViewX;
+  LTTRY := AY - LState.ViewY;
+  Result^.TX := FM.Mul(LTTRY, LState.ViewCos) + FM.Mul(LTTRX, LState.ViewSin);
+  Result^.TZ := FM.Mul(LTTRX, LState.ViewCos) - FM.Mul(LTTRY, LState.ViewSin);
   if Result^.TZ >= GREED_MIN_Z then
   begin
-    LScale := FM.Divide(S.FScale, Result^.TZ);
+    LScale := FM.Divide(LState.FScale, Result^.TZ);
     LValue := FM.Mul64(Result^.TX, LScale);
     LValue := LValue div GREED_FRACUNIT;
-    Result^.PX := S.CenterX + LValue;
+    Result^.PX := LState.CenterX + LValue;
   end;
 end;
 
 // sets p1.px and p2.px correctly for Z values below MINZ; false if the entire door is too close or too far
 function TGreedContentRenderer.ClipDoor: Boolean;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LFrac, LClip: Integer;
 begin
-  S := FState;
-  if ((S.P1^.TZ > GREED_MAX_Z) and (S.P2^.TZ > GREED_MAX_Z)) or ((S.P1^.TZ <= 0) and (S.P2^.TZ <= 0)) then
+  LState := FState;
+  if ((LState.P1^.TZ > GREED_MAX_Z) and (LState.P2^.TZ > GREED_MAX_Z)) or ((LState.P1^.TZ <= 0) and
+    (LState.P2^.TZ <= 0)) then
     Exit(False);
-  if S.P1^.TZ < GREED_MIN_Z then
+  if LState.P1^.TZ < GREED_MIN_Z then
   begin
-    if S.P1^.TZ = 0 then
-      LClip := S.P1^.TX
+    if LState.P1^.TZ = 0 then
+      LClip := LState.P1^.TX
     else
     begin
-      if S.P2^.TZ = S.P1^.TZ then
+      if LState.P2^.TZ = LState.P1^.TZ then
         Exit(False);
-      LFrac := FM.Divide(S.P2^.TZ, S.P2^.TZ - S.P1^.TZ);
-      LClip := S.P2^.TX + FM.Mul(S.P1^.TX - S.P2^.TX, LFrac);
+      LFrac := FM.Divide(LState.P2^.TZ, LState.P2^.TZ - LState.P1^.TZ);
+      LClip := LState.P2^.TX + FM.Mul(LState.P1^.TX - LState.P2^.TX, LFrac);
     end;
     if LClip < 0 then
-      S.P1^.PX := 0
+      LState.P1^.PX := 0
     else
-      S.P1^.PX := S.WindowWidth;
+      LState.P1^.PX := LState.WindowWidth;
   end
-  else if S.P2^.TZ < GREED_MIN_Z then
+  else if LState.P2^.TZ < GREED_MIN_Z then
   begin
-    if S.P2^.TZ = 0 then
-      LClip := S.P2^.TX
+    if LState.P2^.TZ = 0 then
+      LClip := LState.P2^.TX
     else
     begin
-      if S.P2^.TZ = S.P1^.TZ then
+      if LState.P2^.TZ = LState.P1^.TZ then
         Exit(False);
-      LFrac := FM.Divide(S.P1^.TZ, S.P1^.TZ - S.P2^.TZ);
-      LClip := S.P1^.TX + FM.Mul(S.P2^.TX - S.P1^.TX, LFrac);
+      LFrac := FM.Divide(LState.P1^.TZ, LState.P1^.TZ - LState.P2^.TZ);
+      LClip := LState.P1^.TX + FM.Mul(LState.P2^.TX - LState.P1^.TX, LFrac);
     end;
     if LClip < 0 then
-      S.P2^.PX := 0
+      LState.P2^.PX := 0
     else
-      S.P2^.PX := S.WindowWidth;
+      LState.P2^.PX := LState.WindowWidth;
   end;
   Result := True;
 end;
@@ -159,60 +162,60 @@ end;
 function TGreedContentRenderer.SetupDoorFace(const ADoor: TGreedDoor; AOffset: Integer; out ATextureAdjust,
   ABaseAngle, ADistance: Integer): Boolean;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LTX, LTY, LPosition: Integer;
 begin
-  S := FState;
+  LState := FState;
   Result := True;
-  LTX := S.TileX * TILE_SIZE_UNITS;
-  LTY := S.TileY * TILE_SIZE_UNITS;
+  LTX := LState.TileX * TILE_SIZE_UNITS;
+  LTY := LState.TileY * TILE_SIZE_UNITS;
   LPosition := ADoor.Position;
   case ADoor.Orientation of
     gdoHorizontal:
       begin
         LTY := LTY + GREED_FRACUNIT * AOffset;
-        S.P1 := TransformPoint(LTX + LPosition, LTY);
-        S.P2 := TransformPoint(LTX, LTY);
-        ATextureAdjust := S.ViewX + GREED_TILE_GLOBAL - (LTX + LPosition);
+        LState.P1 := TransformPoint(LTX + LPosition, LTY);
+        LState.P2 := TransformPoint(LTX, LTY);
+        ATextureAdjust := LState.ViewX + GREED_TILE_GLOBAL - (LTX + LPosition);
         ABaseAngle := GREED_TAN_ANGLES * 2;
-        ADistance := S.ViewY - LTY;
-        if S.NorthMap[S.MapSpot] = 0 then
-          S.NorthMap[S.MapSpot] := GREED_DOOR_COLOR;
+        ADistance := LState.ViewY - LTY;
+        if LState.NorthMap[LState.MapSpot] = 0 then
+          LState.NorthMap[LState.MapSpot] := GREED_DOOR_COLOR;
       end;
     gdoVertical:
       begin
         LTX := LTX + GREED_FRACUNIT * AOffset;
-        S.P1 := TransformPoint(LTX, LTY + LPosition);
-        S.P2 := TransformPoint(LTX, LTY);
-        ATextureAdjust := S.ViewY + GREED_TILE_GLOBAL - (LTY + LPosition);
+        LState.P1 := TransformPoint(LTX, LTY + LPosition);
+        LState.P2 := TransformPoint(LTX, LTY);
+        ATextureAdjust := LState.ViewY + GREED_TILE_GLOBAL - (LTY + LPosition);
         ABaseAngle := GREED_TAN_ANGLES;
-        ADistance := LTX - S.ViewX;
-        if S.WestMap[S.MapSpot] = 0 then
-          S.WestMap[S.MapSpot] := GREED_DOOR_COLOR;
+        ADistance := LTX - LState.ViewX;
+        if LState.WestMap[LState.MapSpot] = 0 then
+          LState.WestMap[LState.MapSpot] := GREED_DOOR_COLOR;
       end;
     gdoHorizontal2:
       begin
         LTX := LTX + GREED_TILE_GLOBAL;
         LTY := LTY + GREED_FRACUNIT * AOffset;
-        S.P1 := TransformPoint(LTX - LPosition, LTY);
-        S.P2 := TransformPoint(LTX, LTY);
-        ATextureAdjust := S.ViewX + GREED_TILE_GLOBAL - (LTX - LPosition);
+        LState.P1 := TransformPoint(LTX - LPosition, LTY);
+        LState.P2 := TransformPoint(LTX, LTY);
+        ATextureAdjust := LState.ViewX + GREED_TILE_GLOBAL - (LTX - LPosition);
         ABaseAngle := GREED_TAN_ANGLES * 2;
-        ADistance := S.ViewY - LTY;
-        if S.NorthMap[S.MapSpot] = 0 then
-          S.NorthMap[S.MapSpot] := GREED_DOOR_COLOR;
+        ADistance := LState.ViewY - LTY;
+        if LState.NorthMap[LState.MapSpot] = 0 then
+          LState.NorthMap[LState.MapSpot] := GREED_DOOR_COLOR;
       end;
     gdoVertical2:
       begin
         LTX := LTX + GREED_FRACUNIT * AOffset;
         LTY := LTY + GREED_TILE_GLOBAL;
-        S.P1 := TransformPoint(LTX, LTY - LPosition);
-        S.P2 := TransformPoint(LTX, LTY);
-        ATextureAdjust := S.ViewY + GREED_TILE_GLOBAL - (LTY - LPosition);
+        LState.P1 := TransformPoint(LTX, LTY - LPosition);
+        LState.P2 := TransformPoint(LTX, LTY);
+        ATextureAdjust := LState.ViewY + GREED_TILE_GLOBAL - (LTY - LPosition);
         ABaseAngle := GREED_TAN_ANGLES;
-        ADistance := LTX - S.ViewX;
-        if S.WestMap[S.MapSpot] = 0 then
-          S.WestMap[S.MapSpot] := GREED_DOOR_COLOR;
+        ADistance := LTX - LState.ViewX;
+        if LState.WestMap[LState.MapSpot] = 0 then
+          LState.WestMap[LState.MapSpot] := GREED_DOOR_COLOR;
       end;
   else
     Result := False;
@@ -223,12 +226,12 @@ end;
 procedure TGreedContentRenderer.SetupDoorEdge(const ADoor: TGreedDoor; out ATextureAdjust, ABaseAngle,
   ADistance: Integer);
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LTX, LTY, LPosition: Integer;
 begin
-  S := FState;
-  LTX := S.TileX * TILE_SIZE_UNITS;
-  LTY := S.TileY * TILE_SIZE_UNITS;
+  LState := FState;
+  LTX := LState.TileX * TILE_SIZE_UNITS;
+  LTY := LState.TileY * TILE_SIZE_UNITS;
   LPosition := ADoor.Position;
   ATextureAdjust := 0;
   ABaseAngle := 0;
@@ -238,60 +241,60 @@ begin
       begin
         LTY := LTY + GREED_FRACUNIT * 32;
         LTX := LTX + LPosition;
-        S.P1 := TransformPoint(LTX, LTY + (5 * GREED_FRACUNIT));
-        S.P2 := TransformPoint(LTX, LTY - (5 * GREED_FRACUNIT));
-        ATextureAdjust := S.ViewY + GREED_TILE_GLOBAL - LTY;
+        LState.P1 := TransformPoint(LTX, LTY + (5 * GREED_FRACUNIT));
+        LState.P2 := TransformPoint(LTX, LTY - (5 * GREED_FRACUNIT));
+        ATextureAdjust := LState.ViewY + GREED_TILE_GLOBAL - LTY;
         ABaseAngle := GREED_TAN_ANGLES;
-        ADistance := LTX - S.ViewX;
+        ADistance := LTX - LState.ViewX;
       end;
     gdoVertical:
       begin
         LTX := LTX + GREED_FRACUNIT * 32;
         LTY := LTY + LPosition;
-        S.P1 := TransformPoint(LTX + (5 * GREED_FRACUNIT), LTY);
-        S.P2 := TransformPoint(LTX - (5 * GREED_FRACUNIT), LTY);
-        ATextureAdjust := S.ViewX + GREED_TILE_GLOBAL - LTX;
+        LState.P1 := TransformPoint(LTX + (5 * GREED_FRACUNIT), LTY);
+        LState.P2 := TransformPoint(LTX - (5 * GREED_FRACUNIT), LTY);
+        ATextureAdjust := LState.ViewX + GREED_TILE_GLOBAL - LTX;
         ABaseAngle := GREED_TAN_ANGLES * 2;
-        ADistance := S.ViewY - LTY;
+        ADistance := LState.ViewY - LTY;
       end;
     gdoHorizontal2:
       begin
         LTY := LTY + GREED_FRACUNIT * 32;
         LTX := LTX + GREED_FRACUNIT * 64 - LPosition;
-        S.P1 := TransformPoint(LTX, LTY + (5 * GREED_FRACUNIT));
-        S.P2 := TransformPoint(LTX, LTY - (5 * GREED_FRACUNIT));
-        ATextureAdjust := S.ViewY + GREED_TILE_GLOBAL - LTY;
+        LState.P1 := TransformPoint(LTX, LTY + (5 * GREED_FRACUNIT));
+        LState.P2 := TransformPoint(LTX, LTY - (5 * GREED_FRACUNIT));
+        ATextureAdjust := LState.ViewY + GREED_TILE_GLOBAL - LTY;
         ABaseAngle := GREED_TAN_ANGLES;
-        ADistance := LTX - S.ViewX;
+        ADistance := LTX - LState.ViewX;
       end;
     gdoVertical2:
       begin
         LTX := LTX + GREED_FRACUNIT * 32;
         LTY := LTY + GREED_FRACUNIT * 64 - LPosition;
-        S.P1 := TransformPoint(LTX + (5 * GREED_FRACUNIT), LTY);
-        S.P2 := TransformPoint(LTX - (5 * GREED_FRACUNIT), LTY);
-        ATextureAdjust := S.ViewX + GREED_TILE_GLOBAL - LTX;
+        LState.P1 := TransformPoint(LTX + (5 * GREED_FRACUNIT), LTY);
+        LState.P2 := TransformPoint(LTX - (5 * GREED_FRACUNIT), LTY);
+        ATextureAdjust := LState.ViewX + GREED_TILE_GLOBAL - LTX;
         ABaseAngle := GREED_TAN_ANGLES * 2;
-        ADistance := S.ViewY - LTY;
+        ADistance := LState.ViewY - LTY;
       end;
   else
-    S.P1 := TransformPoint(0, 0);
-    S.P2 := S.P1;
+    LState.P1 := TransformPoint(0, 0);
+    LState.P2 := LState.P1;
   end;
 end;
 
 // the swap of the two points, the clipping and the range of columns; False if nothing of the door is in view
 function TGreedContentRenderer.SwapAndClip: Boolean;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LPoint: PGreedRenderVertex;
 begin
-  S := FState;
-  if S.P1^.PX > S.P2^.PX then
+  LState := FState;
+  if LState.P1^.PX > LState.P2^.PX then
   begin
-    LPoint := S.P1;
-    S.P1 := S.P2;
-    S.P2 := LPoint;
+    LPoint := LState.P1;
+    LState.P1 := LState.P2;
+    LState.P2 := LPoint;
   end;
   Result := ClipDoor;
 end;
@@ -314,22 +317,22 @@ end;
 function TGreedContentRenderer.PostDoorColumns(const AWall: PGreedRenderWall; ABaseAngle, ADistance, ATextureAdjust,
   ACeiling, AFloor: Integer; AKind: TGreedSpanKind; AStopWhenFar: Boolean): Boolean;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LX, LX1, LX2, LAngle, LAngleCos, LPointZ, LTexture, LAbsDistance: Integer;
   LSpan: PGreedSpan;
 begin
-  S := FState;
+  LState := FState;
   Result := True;
-  LX1 := S.P1^.PX;
-  LX2 := S.P2^.PX;
+  LX1 := LState.P1^.PX;
+  LX2 := LState.P2^.PX;
   // calculate the textures to post into the span list
-  if LX1 < S.XClipL then
-    LX1 := S.XClipL;
-  if LX2 > S.XClipH + 1 then
-    LX2 := S.XClipH + 1;
+  if LX1 < LState.XClipL then
+    LX1 := LState.XClipL;
+  if LX2 > LState.XClipH + 1 then
+    LX2 := LState.XClipH + 1;
   if LX1 >= LX2 then
     Exit; // totally clipped off side
-  ABaseAngle := ABaseAngle + S.ViewFineAngle;
+  ABaseAngle := ABaseAngle + LState.ViewFineAngle;
   if ADistance < 0 then
     LAbsDistance := -ADistance
   else
@@ -337,14 +340,14 @@ begin
   // step through the individual posts
   for LX := LX1 to LX2 - 1 do
   begin
-    LAngle := ABaseAngle + S.PixelAngle^[LX];
+    LAngle := ABaseAngle + LState.PixelAngle^[LX];
     LAngle := LAngle and (GREED_TAN_ANGLES * 2 - 1);
     // the z distance of the post hit is walldistance * cos(screenangle)
-    LAngleCos := S.Cosines^[(LAngle - GREED_TAN_ANGLES) and (GREED_TAN_ANGLES * 4 - 1)];
+    LAngleCos := LState.Cosines^[(LAngle - GREED_TAN_ANGLES) and (GREED_TAN_ANGLES * 4 - 1)];
     if LAngleCos < 8000 then
       Continue;
     LPointZ := FM.Divide(LAbsDistance, LAngleCos);
-    LPointZ := FM.Mul(LPointZ, S.PixelCosine^[LX]);
+    LPointZ := FM.Mul(LPointZ, LState.PixelCosine^[LX]);
     if LPointZ > GREED_MAX_Z then
     begin
       if AStopWhenFar then
@@ -355,26 +358,26 @@ begin
       Continue;
 
     // calculate the texture post along the wall that was hit
-    LTexture := (ATextureAdjust + FM.Mul(ADistance, S.Tangents^[LAngle])) div GREED_FRACUNIT;
+    LTexture := (ATextureAdjust + FM.Mul(ADistance, LState.Tangents^[LAngle])) div GREED_FRACUNIT;
     LTexture := LTexture and 63;
 
     // post the span in the draw list
-    LSpan := S.NewSpan(Cardinal(LPointZ), LX);
-    if LSpan = nil then
+    LSpan := LState.NewSpan(Cardinal(LPointZ), LX);
+    if not Assigned(LSpan) then
       Exit;
     LSpan^.Kind := AKind;
     LSpan^.Picture := AWall^.Posts[LTexture];
     LSpan^.Y := ACeiling;
     LSpan^.YH := AFloor;
-    LSpan^.Light := S.MapLight;
-    LSpan^.Shadow := S.WallShadow;
+    LSpan^.Light := LState.MapLight;
+    LSpan^.Shadow := LState.WallShadow;
   end;
 end;
 
 // Posts one pixel wide span events for each visible post of the doors of the tile
 procedure TGreedContentRenderer.RenderDoor;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LIndex, LFound, LPart: Integer;
   LDoor: TGreedDoor;
   LTextureAdjust, LBaseAngle, LDistance, LCeiling, LFloor: Integer;
@@ -382,13 +385,13 @@ var
   LWall: PGreedRenderWall;
   LType: Integer;
 begin
-  S := FState;
+  LState := FState;
   // scan the doors for the matching tile (this only happens a couple of times a frame)
   LFound := -1;
   for LIndex := 0 to FWorld.DoorCount - 1 do
   begin
     LDoor := FWorld.GetDoor(LIndex);
-    if (LDoor.TileX = S.TileX) and (LDoor.TileY = S.TileY) then
+    if (LDoor.TileX = LState.TileX) and (LDoor.TileY = LState.TileY) then
     begin
       LFound := LIndex;
       Break;
@@ -397,8 +400,8 @@ begin
   if LFound < 0 then
     Exit;
   // the heights that the original has left in the locals when the first two parts are not drawn
-  LCeiling := S.Vertex[0]^.CeilingHeight;
-  LFloor := -S.Vertex[0]^.FloorHeight;
+  LCeiling := LState.Vertex[0]^.CeilingHeight;
+  LFloor := -LState.Vertex[0]^.FloorHeight;
   LKind := gskDoor;
 
   for LPart := 1 to 2 do
@@ -411,18 +414,18 @@ begin
     if LDoor.Transparent then
     begin
       LKind := gskMaskedDoor;
-      S.DoorTile := False;
+      LState.DoorTile := False;
     end
     else
       LKind := gskDoor;
     LType := LDoor.Pic;
-    if (LType >= 0) and (LType < Length(S.WallTranslation)) then
-      LType := S.WallTranslation[LType]; // global animation
-    LWall := S.WallAt(LType);
-    if LWall = nil then
+    if (LType >= 0) and (LType < Length(LState.WallTranslation)) then
+      LType := LState.WallTranslation[LType]; // global animation
+    LWall := LState.WallAt(LType);
+    if not Assigned(LWall) then
       Continue;
-    LCeiling := S.Vertex[0]^.CeilingHeight;
-    LFloor := -S.Vertex[0]^.FloorHeight;
+    LCeiling := LState.Vertex[0]^.CeilingHeight;
+    LFloor := -LState.Vertex[0]^.FloorHeight;
     if not PostDoorColumns(LWall, LBaseAngle, LDistance, LTextureAdjust, LCeiling, LFloor, LKind, LPart = 2) then
       Exit;
   end;
@@ -431,8 +434,8 @@ begin
   SetupDoorEdge(LDoor, LTextureAdjust, LBaseAngle, LDistance);
   if (LDoor.Position = 0) or not SwapAndClip or not HasColumns then
     Exit;
-  LWall := S.WallAt(3);
-  if LWall = nil then
+  LWall := LState.WallAt(3);
+  if not Assigned(LWall) then
     Exit;
   PostDoorColumns(LWall, LBaseAngle, LDistance, LTextureAdjust, LCeiling, LFloor, LKind, True);
 end;
@@ -441,7 +444,7 @@ end;
 // still visible a span goes in the list. Returns the index of the sprite from which the loop goes on
 function TGreedContentRenderer.RenderSprite(AIndex: Integer): Integer;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LSprite: PGreedSprite;
   LDeltaX, LDeltaY, LPointX, LPointZ, LGXT, LGYT, LPicNum: Integer;
   LSpan: PGreedSpan;
@@ -449,7 +452,7 @@ var
   LMapX, LMapY, LMapSpot, LNext: Integer;
   LPicture: PByte;
 begin
-  S := FState;
+  LState := FState;
   Result := FSprites.Next(AIndex);
   LSprite := PGreedSprite(FSprites.Item(AIndex));
   // calculate which image to display
@@ -457,9 +460,9 @@ begin
   if LSprite^.Rotate <> grOne then
   begin // this is only approximate, but ok for 8
     if LSprite^.Rotate = grEight then
-      LPicNum := LPicNum + ((S.ViewAngle - LSprite^.Angle + GREED_WEST + GREED_DEGREE45_2) div 128) and 7
+      LPicNum := LPicNum + ((LState.ViewAngle - LSprite^.Angle + GREED_WEST + GREED_DEGREE45_2) div 128) and 7
     else
-      LPicNum := LPicNum + ((S.ViewAngle - LSprite^.Angle + GREED_WEST + GREED_DEGREE45) div 256) and 3;
+      LPicNum := LPicNum + ((LState.ViewAngle - LSprite^.Angle + GREED_WEST + GREED_DEGREE45) div 256) and 3;
   end;
 
   if (LSprite^.Animation <> 0) and (FRenderTime >= LSprite^.AnimationTime) then
@@ -486,32 +489,32 @@ begin
   else if LSprite^.Animation <> 0 then
     LPicNum := LPicNum + (LSprite^.Animation and GREED_ANIM_CG_MASK) div 2;
 
-  LDeltaX := LSprite^.X - S.ViewX;
+  LDeltaX := LSprite^.X - LState.ViewX;
   if (LDeltaX < -GREED_MAX_Z) or (LDeltaX > GREED_MAX_Z) then
     Exit;
-  LDeltaY := LSprite^.Y - S.ViewY;
+  LDeltaY := LSprite^.Y - LState.ViewY;
   if (LDeltaY < -GREED_MAX_Z) or (LDeltaY > GREED_MAX_Z) then
     Exit;
 
   // transform the point
-  LGXT := FM.Mul(LDeltaX, S.ViewCos);
-  LGYT := FM.Mul(LDeltaY, S.ViewSin);
+  LGXT := FM.Mul(LDeltaX, LState.ViewCos);
+  LGYT := FM.Mul(LDeltaY, LState.ViewSin);
   LPointZ := LGXT - LGYT;
   if (LPointZ > GREED_MAX_Z) or (LPointZ < GREED_FRACUNIT * 8) then
     Exit;
-  LPointX := FM.Mul(LDeltaX, S.ViewSin) + FM.Mul(LDeltaY, S.ViewCos);
+  LPointX := FM.Mul(LDeltaX, LState.ViewSin) + FM.Mul(LDeltaY, LState.ViewCos);
 
   // post the span event
-  LPicture := S.SpritePicture(LPicNum);
-  if LPicture = nil then
+  LPicture := LState.SpritePicture(LPicNum);
+  if not Assigned(LPicture) then
     Exit; // the original posts it and the drawing finds no picture
-  LSpan := S.NewSpan(Cardinal(LPointZ), 0);
-  if LSpan = nil then
+  LSpan := LState.NewSpan(Cardinal(LPointZ), 0);
+  if not Assigned(LSpan) then
     Exit;
   LSpan^.Kind := gskShape;
   LSpan^.Picture := LPicture;
   LSpan^.X2 := LPointX;
-  LSpan^.Y := LSprite^.Z - S.ViewZ;
+  LSpan^.Y := LSprite^.Z - LState.ViewZ;
   LSpan^.Scale := LSprite^.Scale;
   LMapY := LSprite^.Y div GREED_FRACTILEUNIT;
   LMapX := LSprite^.X div GREED_FRACTILEUNIT;
@@ -521,11 +524,11 @@ begin
   if LSprite^.SpecialType = gstNoClip then
     LSpan^.Shadow := Ord(gstNoClip) * 256
   else
-    LSpan^.Shadow := Ord(LSprite^.SpecialType) * 256 + S.MapEffects[LMapSpot];
+    LSpan^.Shadow := Ord(LSprite^.SpecialType) * 256 + LState.MapEffects[LMapSpot];
   if LSprite^.SpecialType = gstNoClip then
     LSpan^.Light := -1000
   else
-    LSpan^.Light := (S.MapLights[LMapSpot] * 4) + S.RealLight[LMapSpot];
+    LSpan^.Light := (LState.MapLights[LMapSpot] * 4) + LState.RealLight[LMapSpot];
 end;
 
 procedure TGreedContentRenderer.RenderSprites;

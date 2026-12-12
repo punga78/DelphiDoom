@@ -10,7 +10,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Intf;
+unit DelphiDoom.Greed.Intf;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 interface
 
@@ -29,8 +29,9 @@ type
   end;
 
   /// <summary>The lumps of a data file of the game (GREED.BLO)</summary>
-  IGreedArchive = interface
+  IGreedArchive = interface  // stile-ok: S05 contratti piccoli della libreria, in una sola unit
     ['{8E31B5D7-62A4-4F90-B8C3-17D6A29E0F58}']
+    /// <summary>Number of lumps in the table of the file</summary>
     function GetLumpCount: Integer;
     /// <summary>The entry of the table as it is in the file</summary>
     function GetLumpInfo(AIndex: Integer): TGreedLumpInfo;
@@ -52,12 +53,14 @@ type
     function ReadLump(AIndex: Integer): TBytes;
     /// <summary>The bytes of the lump as they are in the file (CA_ReadLump)</summary>
     function ReadLumpRaw(AIndex: Integer): TBytes;
+    /// <summary>Number of lumps of the archive</summary>
     property LumpCount: Integer read GetLumpCount;
   end;
 
   /// <summary>Files that are not in the archive: the maps of the demos are .LAY files next to it</summary>
   IGreedExternalFiles = interface
     ['{F2A06C48-91B3-4E5D-8D17-30C5E7B94A62}']
+    /// <summary>True if there is a file with that name</summary>
     function Exists(const AName: string): Boolean;
     /// <summary>The whole file; EGreedNotFoundException if it is not there</summary>
     function ReadAll(const AName: string): TBytes;
@@ -69,11 +72,14 @@ type
     /// <summary>The 4096 bytes of a plane; the tile (x, y) is at y * 64 + x</summary>
     function GetPlane(APlane: TGreedPlane): TBytes;
     /// <summary>The byte of a plane at the tile (x, y); EGreedDataException outside 0..63</summary>
-    function GetTile(APlane: TGreedPlane; X, Y: Integer): Byte;
+    function GetTile(APlane: TGreedPlane; AX, AY: Integer): Byte;
     /// <summary>The bytes that follow the planes in the lump of a map (the script of the map); empty if none</summary>
     function GetTrailer: TBytes;
+    /// <summary>The bytes of a plane (GetPlane)</summary>
     property Planes[APlane: TGreedPlane]: TBytes read GetPlane;
+    /// <summary>The byte of a plane at a tile (GetTile)</summary>
     property Tiles[APlane: TGreedPlane; X, Y: Integer]: Byte read GetTile;
+    /// <summary>The bytes after the planes (GetTrailer)</summary>
     property Trailer: TBytes read GetTrailer;
   end;
 
@@ -104,6 +110,7 @@ type
   /// <summary>What a lump is: by the group markers of the archive, or by the header of a picture</summary>
   IGreedLumpClassifier = interface
     ['{93B16E4D-7A05-4C82-A9F3-5D2E08C71B46}']
+    /// <summary>What the lump of that number is</summary>
     function Classify(AIndex: Integer): TGreedLumpKind;
     /// <summary>The decoder of the kind, nil for glkOther and glkPalette</summary>
     function DecoderOf(AKind: TGreedLumpKind): IGreedImageDecoder;
@@ -128,6 +135,7 @@ type
   /// <summary>Saves a map or an image of the archive as a PNG file</summary>
   IGreedPngExporter = interface
     ['{A41F8D26-0B95-4E73-9C68-F3D2B7501E94}']
+    /// <summary>The map of that number, seen from above, as a PNG file</summary>
     procedure SaveMap(AMapNumber: Integer; const APath: string);
     /// <summary>The lump as an image, with the palette of the archive; EGreedDataException if it is not an image</summary>
     procedure SaveLump(AIndex: Integer; const APath: string);

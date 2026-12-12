@@ -11,7 +11,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Render.ArchiveAssets;
+unit DelphiDoom.Greed.Render.ArchiveAssets;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 interface
 
@@ -44,6 +44,7 @@ type
       FClearLast: Integer;
     function ReadPadded(ALump: Integer): TBytes;
   public
+    /// <summary>Draws with the lumps of the archive; EArgumentNilException if it is nil</summary>
     constructor Create(const AArchive: IGreedArchive);
     /// <summary>
     ///   RF_PreloadGraphics of r_public.pas: the game loads every lump after "startsprites" and before
@@ -52,13 +53,21 @@ type
     ///   lumps already read are changed at once
     /// </summary>
     procedure PreloadGraphics;
+    /// <inheritdoc />
     function GetWallCount: Integer;
+    /// <inheritdoc />
     function GetFlatCount: Integer;
+    /// <inheritdoc />
     function WallLump(AIndex: Integer): TBytes;
+    /// <inheritdoc />
     function FlatLump(AIndex: Integer): TBytes;
+    /// <inheritdoc />
     function SpriteLump(ALump: Integer): TBytes;
+    /// <inheritdoc />
     function ColorMaps: TBytes;
+    /// <inheritdoc />
     function Transparency: TBytes;
+    /// <inheritdoc />
     function Backdrop: TBytes;
     /// <summary>
     ///   The sky of a map (the BACKDROP of its script): the pictures AFirstLump and the next one, each of
@@ -181,14 +190,14 @@ end;
 
 function TGreedArchiveRenderAssets.ColorMaps: TBytes;
 begin
-  if FColorMaps = nil then
+  if not Assigned(FColorMaps) then
     FColorMaps := ReadPadded(FArchive.RequireIndexOf('lights'));
   Result := FColorMaps;
 end;
 
 function TGreedArchiveRenderAssets.Transparency: TBytes;
 begin
-  if FTransparency = nil then
+  if not Assigned(FTransparency) then
     FTransparency := ReadPadded(FArchive.RequireIndexOf('TRANSPARENCY'));
   Result := FTransparency;
 end;

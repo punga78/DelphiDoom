@@ -12,7 +12,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.GameRenderer;
+unit DelphiDoom.Greed.GameRenderer;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 interface
 
@@ -44,22 +44,37 @@ type
     /// <summary>EArgumentNilException if the archive, the sprites, the clock or the random numbers are nil</summary>
     constructor Create(const AArchive: IGreedArchive; ASprites: TGreedLinkedPool<TGreedSprite>;
       const AClock: IGreedRenderClock; const ARandom: IGreedRandom);
+    /// <inheritdoc />
     procedure Render(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; var AFrame: TGreedFrame);
+    /// <inheritdoc />
     procedure RenderView(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; AX, AY, AZ: TGreedFixed;
       AAngle: Integer; var AFrame: TGreedFrame);
+    /// <inheritdoc />
     procedure RenderCamera(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; AX, AY, AZ: TGreedFixed;
       AAngle: Integer; var AFrame: TGreedFrame);
+    /// <inheritdoc />
     function TileLights: PGreedTileLights;
+    /// <inheritdoc />
     procedure SetLights(ABlackZ: TGreedFixed);
+    /// <inheritdoc />
     procedure SetFlatTranslation(AFlat, APicture: Integer);
+    /// <inheritdoc />
     procedure SetWallTranslation(AWall, APicture: Integer);
+    /// <inheritdoc />
     procedure LoadColorMaps(const ALumpName: string);
+    /// <inheritdoc />
     procedure SetBackdrop(const APixels: TBytes);
+    /// <inheritdoc />
     procedure SetActionHook(const AHook: IGreedRenderActionHook);
+    /// <inheritdoc />
     procedure SetEffectsTime(ATime: Integer);
+    /// <inheritdoc />
     function WeaponLight: IGreedWeaponLight;
+    /// <inheritdoc />
     function TileLightReader: IGreedTileLights;
+    /// <inheritdoc />
     procedure DemandLoadMonster(ALump, ACount: Integer);
+    /// <inheritdoc />
     procedure SubtractAfterTileLights(AOffset, AAmount: Integer);
   end;
 
@@ -177,25 +192,25 @@ end;
 
 procedure TGreedGameRenderer.SubtractAfterTileLights(AOffset, AAmount: Integer);
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
 begin
-  S := FRenderer.State;
+  LState := FRenderer.State;
   // the order of the declarations of r_render.pas after "actionflag: integer"
   case AOffset of
-    1: S.WallGlow := S.WallGlow - AAmount;
-    2: S.WallGlowIndex := S.WallGlowIndex - AAmount;
-    3: S.WallRotate := S.WallRotate - AAmount;
-    4: S.MapLight := S.MapLight - AAmount;
-    5: S.WallFlicker1 := S.WallFlicker1 - AAmount;
-    6: S.WallFlicker2 := S.WallFlicker2 - AAmount;
-    7: S.WallFlicker3 := S.WallFlicker3 - AAmount;
-    8: S.WallFlicker4 := S.WallFlicker4 - AAmount;
-    9: S.WallFlags := S.WallFlags - AAmount;
-    10: S.WallCycle := S.WallCycle - AAmount;
-    11: S.FrameOn := S.FrameOn - AAmount;
+    1: LState.WallGlow := LState.WallGlow - AAmount;
+    2: LState.WallGlowIndex := LState.WallGlowIndex - AAmount;
+    3: LState.WallRotate := LState.WallRotate - AAmount;
+    4: LState.MapLight := LState.MapLight - AAmount;
+    5: LState.WallFlicker1 := LState.WallFlicker1 - AAmount;
+    6: LState.WallFlicker2 := LState.WallFlicker2 - AAmount;
+    7: LState.WallFlicker3 := LState.WallFlicker3 - AAmount;
+    8: LState.WallFlicker4 := LState.WallFlicker4 - AAmount;
+    9: LState.WallFlags := LState.WallFlags - AAmount;
+    10: LState.WallCycle := LState.WallCycle - AAmount;
+    11: LState.FrameOn := LState.FrameOn - AAmount;
   else
-    if (AOffset >= 12) and (AOffset - 12 <= High(S.FrameValid)) then
-      S.FrameValid[AOffset - 12] := S.FrameValid[AOffset - 12] - AAmount;
+    if (AOffset >= 12) and (AOffset - 12 <= High(LState.FrameValid)) then
+      LState.FrameValid[AOffset - 12] := LState.FrameValid[AOffset - 12] - AAmount;
   end;
 end;
 
