@@ -73,6 +73,10 @@ type
   TRendererTextureNameList = array[0..$FFFF] of Pointer;
   PRendererTextureNameList = ^TRendererTextureNameList;
 
+  /// <summary>One pointer for each flat of the engine, read where it is without copies</summary>
+  TRendererFlatList = array[0..$FFFF] of Pointer;
+  PRendererFlatList = ^TRendererFlatList;
+
   /// <summary>Where a patch is placed on a texture</summary>
   TRendererTexturePatch = record
     /// <summary>The lump of the patch, as the engine numbers it (the library never reads it)</summary>
