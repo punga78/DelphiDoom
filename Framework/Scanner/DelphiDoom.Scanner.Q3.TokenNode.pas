@@ -8,6 +8,7 @@
 {  General Public License, version 2 or later.                                 }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.TokenNode;
 
 interface
@@ -50,7 +51,7 @@ var
 begin
   LNode := AHead;
   AHead := nil;
-  while LNode <> nil do
+  while Assigned(LNode) do
   begin
     LNext := LNode.Next;
     LNode.Free;
@@ -67,10 +68,10 @@ begin
   Result := nil;
   LLast := nil;
   LNode := AHead;
-  while LNode <> nil do
+  while Assigned(LNode) do
   begin
     LCopy := TQ3TokenNode.CreateCopy(LNode.Token);
-    if LLast <> nil then
+    if Assigned(LLast) then
       LLast.Next := LCopy
     else
       Result := LCopy;

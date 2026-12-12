@@ -9,6 +9,7 @@
 {  Public License, version 2 or later.                                         }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.DefineHash;
 
 {$Q-}
@@ -62,7 +63,7 @@ var
   LDefine: TQ3Define;
 begin
   for LIndex := 0 to HashSize - 1 do
-    while FBuckets[LIndex] <> nil do
+    while Assigned(FBuckets[LIndex]) do
     begin
       LDefine := FBuckets[LIndex];
       FBuckets[LIndex] := LDefine.HashNext;
@@ -95,7 +96,7 @@ end;
 function TQ3DefineHash.Find(const AName: AnsiString): TQ3Define;
 begin
   Result := FBuckets[NameHash(AName)];
-  while Result <> nil do
+  while Assigned(Result) do
   begin
     if Result.Name = AName then
       Exit;
@@ -112,11 +113,11 @@ begin
   LHash := NameHash(ADefine.Name);
   LLast := nil;
   LDefine := FBuckets[LHash];
-  while LDefine <> nil do
+  while Assigned(LDefine) do
   begin
     if LDefine = ADefine then
     begin
-      if LLast <> nil then
+      if Assigned(LLast) then
         LLast.HashNext := LDefine.HashNext
       else
         FBuckets[LHash] := LDefine.HashNext;
@@ -133,7 +134,7 @@ var
   LIndex: Integer;
 begin
   for LIndex := 0 to HashSize - 1 do
-    if FBuckets[LIndex] <> nil then
+    if Assigned(FBuckets[LIndex]) then
       Exit(FBuckets[LIndex]);
   Result := nil;
 end;

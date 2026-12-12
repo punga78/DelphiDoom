@@ -10,6 +10,7 @@
 {  version 2 or later.                                                         }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.GlobalDefines;
 
 interface
@@ -38,6 +39,7 @@ type
     procedure Clear;
     /// <summary>PC_AddGlobalDefinesToSource: a copy of every global define goes into the hash table</summary>
     procedure AddTo(const AHash: TQ3DefineHash);
+    /// <summary>The number of global defines</summary>
     function Count: Integer;
   end;
 
@@ -53,7 +55,7 @@ end;
 
 procedure TQ3GlobalDefines.Add(const ADefine: TQ3Define);
 begin
-  if ADefine = nil then
+  if not Assigned(ADefine) then
     Exit;
   ADefine.Next := FHead;
   FHead := ADefine;
@@ -66,11 +68,11 @@ var
 begin
   LLast := nil;
   LDefine := FHead;
-  while LDefine <> nil do
+  while Assigned(LDefine) do
   begin
     if LDefine.Name = AName then
     begin
-      if LLast <> nil then
+      if Assigned(LLast) then
         LLast.Next := LDefine.Next
       else
         FHead := LDefine.Next;
@@ -87,7 +89,7 @@ procedure TQ3GlobalDefines.Clear;
 var
   LDefine: TQ3Define;
 begin
-  while FHead <> nil do
+  while Assigned(FHead) do
   begin
     LDefine := FHead;
     FHead := FHead.Next;
@@ -100,7 +102,7 @@ var
   LDefine: TQ3Define;
 begin
   LDefine := FHead;
-  while LDefine <> nil do
+  while Assigned(LDefine) do
   begin
     AHash.Add(LDefine.Copy);
     LDefine := LDefine.Next;
@@ -113,7 +115,7 @@ var
 begin
   Result := 0;
   LDefine := FHead;
-  while LDefine <> nil do
+  while Assigned(LDefine) do
   begin
     Inc(Result);
     LDefine := LDefine.Next;

@@ -8,6 +8,7 @@
 {  GNU General Public License, version 2 or later.                             }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.Source;
 
 {$Q-}
@@ -152,7 +153,9 @@ type
     procedure SetPunctuations(const APunctuations: TQ3PunctuationArray);
     /// <summary>The script that is being read (the top of the stack): its line is the line of the messages</summary>
     property CurrentScript: TQ3Script read FScriptStack;
+    /// <summary>The name of the file the source was loaded from</summary>
     property FileName: AnsiString read FFileName;
+    /// <summary>The folder of the include files, set with SetIncludePath</summary>
     property IncludePath: AnsiString read FIncludePath;
     /// <summary>source->skip: more than zero while conditional code is skipped</summary>
     property Skipping: Integer read FSkip;
@@ -211,7 +214,7 @@ destructor TQ3Source.Destroy;
 var
   LScript: TQ3Script;
 begin
-  while FScriptStack <> nil do
+  while Assigned(FScriptStack) do
   begin
     LScript := FScriptStack;
     FScriptStack := FScriptStack.Next;
@@ -229,11 +232,11 @@ var
   LScript: TQ3Script;
 begin
   LScript := ALoader.LoadFile(AFileName);
-  if LScript = nil then
+  if not Assigned(LScript) then
     Exit(nil);
   Result := TQ3Source.CreateWithScript(ALoader, ALog, AGlobalDefines, ANow, Copy(AFileName, 1, MAX_PATH),
     LScript);
-  if AGlobalDefines <> nil then
+  if Assigned(AGlobalDefines) then
     AGlobalDefines.AddTo(Result.FDefineHash);
 end;
 
@@ -245,20 +248,20 @@ var
 begin
   LScript := ALoader.LoadMemory(AText, AName);
   Result := TQ3Source.CreateWithScript(ALoader, ALog, AGlobalDefines, ANow, Copy(AName, 1, MAX_PATH), LScript);
-  if AGlobalDefines <> nil then
+  if Assigned(AGlobalDefines) then
     AGlobalDefines.AddTo(Result.FDefineHash);
 end;
 
 procedure TQ3Source.SourceError(const AText: AnsiString);
 begin
-  if (FLog <> nil) and (FScriptStack <> nil) then
+  if Assigned(FLog) and Assigned(FScriptStack) then
     FLog.Print(Q3_PRT_ERROR, 'file ' + FScriptStack.FileName + ', line ' + IntText(FScriptStack.Line) + ': ' +
       AText + #10);
 end;
 
 procedure TQ3Source.SourceWarning(const AText: AnsiString);
 begin
-  if (FLog <> nil) and (FScriptStack <> nil) then
+  if Assigned(FLog) and Assigned(FScriptStack) then
     FLog.Print(Q3_PRT_WARNING, 'file ' + FScriptStack.FileName + ', line ' + IntText(FScriptStack.Line) + ': ' +
       AText + #10);
 end;
@@ -301,7 +304,7 @@ var
   LScript: TQ3Script;
 begin
   LScript := FScriptStack;
-  while LScript <> nil do
+  while Assigned(LScript) do
   begin
     if SameText(string(LScript.FileName), string(AScript.FileName)) then
     begin
@@ -327,7 +330,7 @@ var
   LSkip: Boolean;
 begin
   // if there's no token already available
-  while FTokens = nil do
+  while not Assigned(FTokens) do
   begin
     // if there's a token to read from the script
     if FScriptStack.ReadToken(AToken) then
@@ -341,7 +344,7 @@ begin
         PopIndent(LType, LSkip);
       end;
     // if this was the initial script
-    if FScriptStack.Next = nil then
+    if not Assigned(FScriptStack.Next) then
       Exit(False);
     // remove the script and return to the last one
     LScript := FScriptStack;
@@ -441,7 +444,7 @@ begin
         Dec(LIndent);
         if LIndent <= 0 then
         begin
-          if AParms[ADefine.NumParms - 1] = nil then
+          if not Assigned(AParms[ADefine.NumParms - 1]) then
             SourceWarning('too few define parms');
           LDone := True;
           Break;
@@ -450,7 +453,7 @@ begin
       if LNumParms < ADefine.NumParms then
       begin
         LNode := TQ3TokenNode.CreateCopy(LToken);
-        if LLast <> nil then
+        if Assigned(LLast) then
           LLast.Next := LNode
         else
           AParms[LNumParms] := LNode;
@@ -471,7 +474,7 @@ begin
   AToken.TokenType := TT_STRING;
   LText := '"';
   LNode := ATokens;
-  while LNode <> nil do
+  while Assigned(LNode) do
   begin
     // strncat(string, t->string, MAX_TOKEN - strlen(string))
     LText := LText + Copy(LNode.Token.Text, 1, Q3_MAX_TOKEN - Length(LText));
@@ -602,7 +605,7 @@ var
   procedure Append(const ANode: TQ3TokenNode);
   begin
     ANode.Next := nil;
-    if LTailNode <> nil then
+    if Assigned(LTailNode) then
       LTailNode.Next := ANode
     else
       LHeadNode := ANode;
@@ -629,7 +632,7 @@ begin
   LTailNode := nil;
   // create a list with tokens of the expanded define
   LDefineToken := ADefine.Tokens;
-  while LDefineToken <> nil do
+  while Assigned(LDefineToken) do
   begin
     LParmNumber := -1;
     // if the token is a name, it could be a define parameter
@@ -639,7 +642,7 @@ begin
     if LParmNumber >= 0 then
     begin
       LParmToken := LParms[LParmNumber];
-      while LParmToken <> nil do
+      while Assigned(LParmToken) do
       begin
         Append(TQ3TokenNode.CreateCopy(LParmToken.Token));
         LParmToken := LParmToken.Next;
@@ -652,7 +655,7 @@ begin
       if LDefineToken.Token.Text = '#' then
       begin
         // the stringizing operator must be followed by a define parameter
-        if LDefineToken.Next <> nil then
+        if Assigned(LDefineToken.Next) then
           LParmNumber := ADefine.FindParm(LDefineToken.Next.Token.Text)
         else
           LParmNumber := -1;
@@ -682,15 +685,15 @@ begin
   end;
   // check for the merging operator
   LNode := LHeadNode;
-  while LNode <> nil do
+  while Assigned(LNode) do
   begin
-    if LNode.Next <> nil then
+    if Assigned(LNode.Next) then
       // if the merging operator
       if Copy(LNode.Next.Token.Text, 1, 2) = '##' then
       begin
         LMerge1 := LNode;
         LMerge2 := LNode.Next.Next;
-        if LMerge2 <> nil then
+        if Assigned(LMerge2) then
         begin
           LFirst := LMerge1.Token;
           if not MergeTokens(LMerge1.Token, LMerge2.Token) then
@@ -726,7 +729,7 @@ var
 begin
   if not ExpandDefine(ADefToken, ADefine, LFirst, LLast) then
     Exit(False);
-  if (LFirst <> nil) and (LLast <> nil) then
+  if Assigned(LFirst) and Assigned(LLast) then
   begin
     LLast.Next := FTokens;
     FTokens := LFirst;
@@ -826,7 +829,7 @@ var
   procedure AddToken;
   begin
     LNode := TQ3TokenNode.CreateCopy(LToken);
-    if LLast <> nil then
+    if Assigned(LLast) then
       LLast.Next := LNode
     else
       LFirst := LNode;
@@ -862,7 +865,7 @@ begin
       begin
         // then it must be a define
         LDefine := FDefineHash.Find(LToken.Text);
-        if LDefine = nil then
+        if not Assigned(LDefine) then
         begin
           SourceError('can''t evaluate ' + LToken.Text + ', not defined');
           TQ3TokenNode.FreeChain(LFirst);
@@ -904,7 +907,7 @@ var
   procedure AddToken;
   begin
     LNode := TQ3TokenNode.CreateCopy(LToken);
-    if LLast <> nil then
+    if Assigned(LLast) then
       LLast.Next := LNode
     else
       LFirst := LNode;
@@ -946,7 +949,7 @@ begin
       begin
         // then it must be a define
         LDefine := FDefineHash.Find(LToken.Text);
-        if LDefine = nil then
+        if not Assigned(LDefine) then
         begin
           SourceError('can''t evaluate ' + LToken.Text + ', not defined');
           TQ3TokenNode.FreeChain(LFirst);
@@ -1008,7 +1011,7 @@ begin
     TQ3Script.StripDoubleQuotes(LName);
     LName := ConvertPath(LName);
     LScript := FLoader.LoadFile(LName);
-    if LScript = nil then
+    if not Assigned(LScript) then
     begin
       LPath := FIncludePath + LName;
       LScript := FLoader.LoadFile(LPath);
@@ -1043,7 +1046,7 @@ begin
     SourceError('#include without file name');
     Exit(False);
   end;
-  if LScript = nil then
+  if not Assigned(LScript) then
   begin
     SourceError('file ' + LPath + ' not found');
     Exit(False);
@@ -1094,7 +1097,7 @@ begin
     Exit(False);
   end;
   LDefine := FDefineHash.Find(LToken.Text);
-  if LDefine <> nil then
+  if Assigned(LDefine) then
   begin
     if (LDefine.Flags and DEFINE_FIXED) <> 0 then
       SourceWarning('can''t undef ' + LToken.Text)
@@ -1129,7 +1132,7 @@ begin
   end;
   // check if the define already exists
   LDefine := FDefineHash.Find(LToken.Text);
-  if LDefine <> nil then
+  if Assigned(LDefine) then
   begin
     if (LDefine.Flags and DEFINE_FIXED) <> 0 then
     begin
@@ -1177,7 +1180,7 @@ begin
         // add the define parm
         LNode := TQ3TokenNode.CreateCopy(LToken);
         ClearTokenWhiteSpace(LNode.Token);
-        if LLast <> nil then
+        if Assigned(LLast) then
           LLast.Next := LNode
         else
           LDefine.Parms := LNode;
@@ -1214,14 +1217,14 @@ begin
     else
     begin
       ClearTokenWhiteSpace(LNode.Token);
-      if LLast <> nil then
+      if Assigned(LLast) then
         LLast.Next := LNode
       else
         LDefine.Tokens := LNode;
       LLast := LNode;
     end;
   until not ReadLine(LToken);
-  if LLast <> nil then
+  if Assigned(LLast) then
     // check for merge operators at the beginning or end
     if (LDefine.Tokens.Token.Text = '##') or (LLast.Token.Text = '##') then
     begin
@@ -1249,7 +1252,7 @@ begin
     // create a define from the source
     LResult := LSource.DirectiveDefine;
     Result := LSource.FDefineHash.FirstDefine;
-    if LResult and (Result <> nil) then
+    if LResult and Assigned(Result) then
       LSource.FDefineHash.Unlink(Result)
     else
       Result := nil;
@@ -1263,7 +1266,7 @@ var
   LDefine: TQ3Define;
 begin
   LDefine := DefineFromString(AText, FLoader, FLog, FNow);
-  if LDefine = nil then
+  if not Assigned(LDefine) then
     Exit(False);
   FDefineHash.Add(LDefine);
   Result := True;
@@ -1286,7 +1289,7 @@ begin
     Exit(False);
   end;
   LDefine := FDefineHash.Find(LToken.Text);
-  PushIndent(AType, (AType = INDENT_IFDEF) = (LDefine = nil));
+  PushIndent(AType, (AType = INDENT_IFDEF) = (not Assigned(LDefine)));
   Result := True;
 end;
 
@@ -1624,7 +1627,7 @@ begin
     begin
       // check if the name is a define macro; if so expand it
       LDefine := FDefineHash.Find(AToken.Text);
-      if LDefine <> nil then
+      if Assigned(LDefine) then
       begin
         if not ExpandDefineIntoSource(AToken, LDefine) then
           Exit(False);
