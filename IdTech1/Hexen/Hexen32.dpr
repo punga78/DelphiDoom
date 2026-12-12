@@ -1004,6 +1004,7 @@ uses
   DelphiDoom.TextureDefs.PatchNamesReader in '..\TextureDefs\DelphiDoom.TextureDefs.PatchNamesReader.pas',
   DelphiDoom.TextureDefs.TextureLumpReader in '..\TextureDefs\DelphiDoom.TextureDefs.TextureLumpReader.pas',
   DelphiDoom.TextureDefs.Pk3Reader in '..\TextureDefs\DelphiDoom.TextureDefs.Pk3Reader.pas',
+  DelphiDoom.TextureDefs.Pk3Writer in '..\TextureDefs\DelphiDoom.TextureDefs.Pk3Writer.pas',
   DelphiDoom.TextureDefs.FlatInfoParser in '..\TextureDefs\DelphiDoom.TextureDefs.FlatInfoParser.pas',
   DelphiDoom.TextureDefs.Loader in '..\TextureDefs\DelphiDoom.TextureDefs.Loader.pas',
   DelphiDoom.TextureDefs.Factory in '..\TextureDefs\DelphiDoom.TextureDefs.Factory.pas',

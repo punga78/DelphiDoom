@@ -38,6 +38,7 @@ uses
   DelphiDoom.Imaging.Intf,
   DelphiDoom.Pak.Intf,
   DelphiDoom.Renderer.Intf,
+  DelphiDoom.TextureDefs.Intf,
   DelphiDoom.Engine.Texture.Intf;
 
 //==============================================================================
@@ -69,6 +70,14 @@ procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
 
 //==============================================================================
 //
+// R_ConfigurePK3Lumps
+// The writer of PNAMES0 and TEXTURE0, given by the composition root
+//
+//==============================================================================
+procedure R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
+
+//==============================================================================
+//
 // R_InitPK3Textures
 //
 //==============================================================================
@@ -86,6 +95,7 @@ uses
   r_data,
   r_defs,
   DelphiDoom.Imaging.Types,
+  DelphiDoom.TextureDefs.Types,
   DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Renderer.Types,
   v_video,
@@ -101,6 +111,7 @@ var
   pk3_hash: IRendererPk3TextHash = nil;
   pk3_patchbuilder: IImagingColorPatchBuilder = nil;
   pk3_flatbuilder: IImagingColorFlatBuilder = nil;
+  pk3_lumpwriter: ITextureDefsPk3Writer = nil;
 
 //==============================================================================
 //
@@ -136,6 +147,16 @@ end;
 procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
 begin
   pk3_flatbuilder := ABuilder;
+end;
+
+//==============================================================================
+//
+// R_ConfigurePK3Lumps
+//
+//==============================================================================
+procedure R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
+begin
+  pk3_lumpwriter := AWriter;
 end;
 
 //==============================================================================
@@ -257,8 +278,8 @@ var
   LData: pointer;
   LSize: integer;
   LName8: char8_t;
-  LPatchNames, LTextureList: TDMemoryStream;
-  LMapTexture: maptexture_t;
+  LEntries: TArray<TTextureDefsPk3Entry>;
+  LBytes: TArray<Byte>;
   LPatchCount: integer;
   LTexture: PTexture;
 begin
@@ -268,9 +289,9 @@ begin
     Exit;
 
   if not Assigned(pk3_selector) or not Assigned(pk3_hash) or not Assigned(pk3_catalog) or
-    not Assigned(pk3_patchbuilder) or not Assigned(pk3_flatbuilder) then
-    I_Error('R_InitPK3Textures(): R_ConfigurePK3Textures(), R_ConfigurePK3Patches() and ' +
-      'R_ConfigurePK3Flats() were not called');
+    not Assigned(pk3_patchbuilder) or not Assigned(pk3_flatbuilder) or not Assigned(pk3_lumpwriter) then
+    I_Error('R_InitPK3Textures(): R_ConfigurePK3Textures(), R_ConfigurePK3Patches(), ' +
+      'R_ConfigurePK3Flats() and R_ConfigurePK3Lumps() were not called');
 
   // The names (already sorted) are chosen by TRendererPk3NameSelector
   SetLength(LEntryNames, pk3_pakfiles.EntryCount);
@@ -341,16 +362,9 @@ begin
       LPatchWad := TWadWriter.Create;
       LFlatWad := TWadWriter.Create;
 
-      LPatchNames := TDMemoryStream.Create;  // PNAMES0
-      LTextureList := TDMemoryStream.Create;  // TEXTURE0
-
-      LPatchCount := 0; // Will be set after
-
-      // PNAMES header
-      LPatchNames.Write(LPatchCount, SizeOf(integer));
-
-      // TEXTURE1 header
-      LTextureList.Write(LPatchCount, SizeOf(integer));
+      // the entries of PNAMES0 and TEXTURE0, one for each patch written
+      SetLength(LEntries, LFlatNames.Count);
+      LPatchCount := 0;
 
       LPatchWad.AddSeparator('P_START');
       LFlatWad.AddSeparator('F_START');
@@ -365,20 +379,12 @@ begin
             LPatchWad.AddData(LFlatNames.Strings[LIndex], LData, LSize);
             memfree(LData, LSize);
 
-            // Save PNAMES0 entry
             // LIndex indexes the flat names (the texture names are a subset of them):
             // the texture name of the same index was the wrong one, or out of range
             LName8 := TWadRoutines.stringtochar8(LFlatNames.Strings[LIndex]);
-            LPatchNames.Write(LName8, 8);
-
-            // Save TEXTURE0 entry
-            ZeroMemory(@LMapTexture, SizeOf(maptexture_t));
-            LMapTexture.name := LName8;
-            LMapTexture.width := LTexture.GetWidth;
-            LMapTexture.height := LTexture.GetHeight;
-            LMapTexture.patchcount := 1;
-            LMapTexture.patches[0].patch := LPatchCount;
-            LTextureList.Write(LMapTexture, SizeOf(maptexture_t));
+            Move(LName8, LEntries[LPatchCount].Name, SizeOf(LName8));
+            LEntries[LPatchCount].Width := LTexture.GetWidth;
+            LEntries[LPatchCount].Height := LTexture.GetHeight;
 
             Inc(LPatchCount);
           end;
@@ -397,25 +403,16 @@ begin
 
       if LPatchCount > 0 then
       begin
-        LPatchNames.Seek(0, sFromBeginning);
-        LPatchNames.Write(LPatchCount, SizeOf(integer));
-        LPatchWad.AddData('PNAMES0', LPatchNames.Memory, LPatchNames.Size); // Unused
-        LPatchNames.Free;
-
-        LTextureList.Seek(0, sFromBeginning);
-        LTextureList.Write(LPatchCount, SizeOf(integer));
-        LPatchWad.AddData('TEXTURE0', LTextureList.Memory, LTextureList.Size);
-        LTextureList.Free;
+        SetLength(LEntries, LPatchCount);
+        LBytes := pk3_lumpwriter.WritePatchNames(LEntries);
+        LPatchWad.AddData('PNAMES0', @LBytes[0], Length(LBytes)); // Unused
+        LBytes := pk3_lumpwriter.WriteTextures(LEntries);
+        LPatchWad.AddData('TEXTURE0', @LBytes[0], Length(LBytes));
 
         LPatchWad.SaveToFile(LPatchFileName);
 
         TWadRoutines.W_RuntimeLoad(LPatchFileName, F_ORIGIN_WAD);
         Result := True;
-      end
-      else
-      begin
-        LPatchNames.Free;
-        LTextureList.Free;
       end;
 
       if LFlatWad.NumEntries > 2 then

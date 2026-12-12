@@ -1082,6 +1082,7 @@ begin
   LFormat := TTextureDefsFormat.Standard;
 {$ENDIF}
   R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(TEngineTextureLumpSource.Create(ALumps), LFormat));
+  R_ConfigurePK3Lumps(TTextureDefsFactory.CreatePk3Writer(LFormat));
   R_ConfigureFlatInfo(TTextureDefsFactory.CreateFlatInfoParser(ALog), TEngineFlatCatalog.Create, APakFiles);
 end;
 

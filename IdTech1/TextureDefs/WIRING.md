@@ -94,11 +94,13 @@ Nonostante l'issue, **il motore non legge un lump `TEXTURES` testuale** (formato
 immagini sciolte in `textures/` che `R_InitPK3Textures` converte in patch (`R_TextureAsPatch`) e flat
 (`R_TextureAsFlat`), scrive in due WAD di cache (`pk3tex_*.wad`, `pk3flat_*.wad`) e descrive con un lump **binario**
 `TEXTURE0`/`PNAMES0` (stesso formato di TEXTUREx, una voce da 32 byte per texture, un solo patch, senza directory di
-offset). Di tutto questo la libreria legge solo `TEXTURE0` (`TTextureDefsPk3Reader`). **Non portati** (dipendono da
-`PTexture`, palette, `TWadWriter`, hash e file di cache): `R_AddTextureFileName`,
-`Hash`, e la scrittura di `TEXTURE0`/`PNAMES0` (`R_TextureAsPatch` e `R_TextureAsFlat` chiedono invece i byte a
-`IImagingColorPatchBuilder` e `IImagingColorFlatBuilder` di `Framework\Imaging`, issue #266). Un lump `TEXTURES` testuale non
-esiste nel motore: se servirà, è una nuova classe con la stessa interfaccia `ITextureDefsPk3Reader`.
+offset). Di tutto questo la libreria legge `TEXTURE0` (`TTextureDefsPk3Reader`) e **scrive `PNAMES0` e `TEXTURE0`**
+(issue #266: `TTextureDefsPk3Writer(formato)`, collegata da `ComposeTextureDefs` con `R_ConfigurePK3Lumps`; una voce da
+32 byte, 24 in Strife; indice del patch progressivo, `patchcount` 1, gli altri campi a 0). Restano nel motore la lettura
+delle immagini (`PTexture`, palette), `TWadWriter` e i file di cache; la scelta dei nomi e l'hash stanno in
+`IdTech1\Renderer`, le immagini le scrivono `IImagingColorPatchBuilder` e `IImagingColorFlatBuilder` di
+`Framework\Imaging` (issue #266). Un lump `TEXTURES` testuale non esiste nel motore: se servirà, è una nuova classe con
+la stessa interfaccia `ITextureDefsPk3Reader`.
 
 ## 6. Differenze volute dal vecchio codice
 
@@ -119,7 +121,7 @@ catalogo cerca dall'ultimo flat.
 
 ## 7. Test
 
-`Tests\DelphiDoom.Tests.TextureDefs` (95 test): record su disco, nomi, PNAMES, TEXTUREx (Standard e Strife), TEXTURE0,
+`Tests\DelphiDoom.Tests.TextureDefs` (95 test, piu' i 7 della scrittura di `PNAMES0`/`TEXTURE0`): record su disco, nomi, PNAMES, TEXTUREx (Standard e Strife), TEXTURE0,
 FLATINFO, loader, factory e parità con il vecchio codice (`Tests\Data\TextureDefs`, vedi il suo README). I test sui WAD
 reali (`bin\Doom\DOOM1.WAD`, `FREEDOOM2.WAD`, `bin\Heretic\HERETIC1.WAD`, `bin\Hexen\HEXEN.WAD`, `bin\Strife\STRIFE0.WAD`) si
 saltano se il WAD manca.

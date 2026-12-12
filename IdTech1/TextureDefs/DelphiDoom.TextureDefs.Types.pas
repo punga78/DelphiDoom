@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.TextureDefs.Types;
 
+{$I DelphiDoom.TextureDefs.inc}
+
 interface
 
 uses
@@ -82,6 +84,16 @@ type
     PatchName: string;
   end;
 
+  /// <summary>The name of a lump as it is on disk: 8 bytes, the ones after the name are 0</summary>
+  TTextureDefsRawName = array[0..TEXTUREDEFS_NAME_LENGTH - 1] of AnsiChar;
+
+  /// <summary>A texture of a PK3, as PNAMES0 and TEXTURE0 say it: the picture has the same name</summary>
+  TTextureDefsPk3Entry = record
+    Name: TTextureDefsRawName;
+    Width: SmallInt;
+    Height: SmallInt;
+  end;
+
   /// <summary>A wall texture: the patches are drawn in this order, one over the other</summary>
   TTextureDefsTexture = record
     /// <summary>Upper case, 1 to 8 characters</summary>
@@ -120,7 +132,9 @@ type
   strict private
     FCode: TTextureDefsError;
   public
+    /// <summary>An error of this kind with its text</summary>
     constructor Create(ACode: TTextureDefsError; const AMessage: string);
+    /// <summary>What was wrong</summary>
     property Code: TTextureDefsError read FCode;
   end;
 
