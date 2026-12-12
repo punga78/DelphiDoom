@@ -84,6 +84,8 @@ uses
   DelphiDoom.Tests.D3Game.Light in 'Source\DelphiDoom.Tests.D3Game.Light.pas',
   DelphiDoom.D3Game.Plat in '..\IdTech4\D3Game\DelphiDoom.D3Game.Plat.pas',
   DelphiDoom.Tests.D3Game.Plat in 'Source\DelphiDoom.Tests.D3Game.Plat.pas',
+  DelphiDoom.D3Game.Elevator in '..\IdTech4\D3Game\DelphiDoom.D3Game.Elevator.pas',
+  DelphiDoom.Tests.D3Game.Elevator in 'Source\DelphiDoom.Tests.D3Game.Elevator.pas',
   DelphiDoom.Tests.D3Game.MoverPeriodic in 'Source\DelphiDoom.Tests.D3Game.MoverPeriodic.pas',
   DelphiDoom.D3Game.Mover.Periodic.Classes in '..\IdTech4\D3Game\DelphiDoom.D3Game.Mover.Periodic.Classes.pas',
   DelphiDoom.D3Game.Mover.Riser in '..\IdTech4\D3Game\DelphiDoom.D3Game.Mover.Riser.pas',
