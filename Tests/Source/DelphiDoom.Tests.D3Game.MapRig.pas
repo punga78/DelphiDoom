@@ -79,17 +79,21 @@ uses
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
-  DelphiDoom.D3Game.Sound,
+  DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
   SDefaultScriptName = 'script/doom_main.script';
   SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
-  SSoundShaders = 'rig_loop { looping sound/loop.wav }'#10 + 'rig_shot { sound/shot.wav }'#10;
+  SSoundShaders = 'rig_loop { looping sound/loop.wav }'#10 + 'rig_shot { sound/shot.wav }'#10 +
+    'rig_hum { looping altSound rig_loop sound/hum.wav }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
     'entityDef func_door { "spawnclass" "idDoor" }'#10 +
     'entityDef func_static { "spawnclass" "idStaticEntity" }'#10 +
+    'entityDef func_mover { "spawnclass" "idMover" }'#10 +
+    'entityDef func_emitter { "spawnclass" "idFuncEmitter" }'#10 +
+    'entityDef func_splat { "spawnclass" "idFuncSplat" }'#10 +
     'entityDef trigger_once { "spawnclass" "idTrigger_Multi" }'#10 +
     'entityDef player_doommarine { "spawnclass" "idPlayer" }'#10 +
     'entityDef info_player_start { "spawnclass" "idPlainStart" }'#10 +
@@ -203,6 +207,8 @@ begin
   FBridge.Attach(FGame);
   TD3WorldClasses.Declare(FClasses, FEvents, FGame);
   TD3StaticEntity.Declare(FClasses, FEvents, FGame);
+  TD3FuncEmitter.Declare(FClasses, FEvents, FGame);
+  TD3FuncSplat.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3TargetClasses.Declare(FClasses, FEvents, FGame);
   TD3Light.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Plat.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);

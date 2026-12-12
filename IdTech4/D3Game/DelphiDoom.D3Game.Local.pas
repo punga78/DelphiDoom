@@ -225,6 +225,8 @@ type
     function CRandomFloat: Single;
     /// <summary>gameLocal.random.RandomInt( max )</summary>
     function RandomInt(const AMax: Integer): Integer;
+    /// <summary>idDict::RandomPrefix with gameLocal.random</summary>
+    function RandomPrefix(const ASpawnArgs: TIdDict; const APrefix: AnsiString): AnsiString;
     /// <summary>gameLocal.entities[ number ]</summary>
     function GetEntityByNumber(const ANumber: Integer): TD3Entity;
     /// <summary>gameLocal.spawnedEntities</summary>
@@ -523,6 +525,11 @@ end;
 function TD3GameLocal.RandomInt(const AMax: Integer): Integer;
 begin
   Result := FRandom.RandomInt(AMax);
+end;
+
+function TD3GameLocal.RandomPrefix(const ASpawnArgs: TIdDict; const APrefix: AnsiString): AnsiString;
+begin
+  Result := ASpawnArgs.RandomPrefix(APrefix, FRandom);
 end;
 
 procedure TD3GameLocal.BeginStartup;

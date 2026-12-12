@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idEntity (the base of the entities)       }
 {                                                                              }
@@ -53,6 +53,8 @@ type
     function CRandomFloat: Single;
     /// <summary>gameLocal.random.RandomInt( max ): from 0 to max - 1</summary>
     function RandomInt(const AMax: Integer): Integer;
+    /// <summary>idDict::RandomPrefix with gameLocal.random: draws a number only if a key matches</summary>
+    function RandomPrefix(const ASpawnArgs: TIdDict; const APrefix: AnsiString): AnsiString;
     /// <summary>gameLocal.random.RandomFloat: from 0 to 1</summary>
     function RandomFloat: Single;
     /// <summary>gameLocal.isMultiplayer</summary>
@@ -227,6 +229,12 @@ type
     procedure PostBind; virtual;
     procedure PreUnbind; virtual;
     procedure PostUnbind; virtual;
+    /// <summary>idEntity::StartSound where the caller does not ask for the length</summary>
+    procedure EmitSound(const AKey: AnsiString; const AChannel: Integer);
+    /// <summary>refSound.parms.soundShaderFlags |= flags</summary>
+    procedure AddSoundFlags(const AFlags: Integer);
+    /// <summary>The sound straight on the emitter (made if missing), with no random draw</summary>
+    procedure StartOnEmitter(const AShader: AnsiString; const AChannel, AFlags: Integer);
   public
     /// <summary>An entity of the world; the canceller is told when it is destroyed</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
@@ -304,6 +312,8 @@ type
     /// </summary>
     function StartSoundShader(const AShader: AnsiString; const AChannel, AFlags: Integer;
       out ALength: Integer): Boolean;
+    /// <summary>idEntity::FreeSoundEmitter: the sounds stop and the emitter goes away</summary>
+    procedure FreeSoundEmitter;
     /// <summary>idEntity::StopSound; channel 0 stops them all</summary>
     procedure StopSound(const AChannel: Integer);
     /// <summary>idEntity::FadeSound</summary>
@@ -1882,9 +1892,6 @@ end;
 
 function TD3Entity.StartSoundShader(const AShader: AnsiString; const AChannel, AFlags: Integer;
   out ALength: Integer): Boolean;
-var
-  LInfo: TD3SoundShaderInfo;
-  LShaders: ID3SoundShaders;
 begin
   ALength := 0;
   if Length(AShader) = 0 then
@@ -1894,7 +1901,33 @@ begin
   if (FRefSound.Diversity < 0) and Assigned(FGame) then
     FGame.RandomFloat;
 
-  LInfo.Flags := 0;
+  StartOnEmitter(AShader, AChannel, AFlags);
+  Result := True;
+end;
+
+procedure TD3Entity.EmitSound(const AKey: AnsiString; const AChannel: Integer);
+var
+  LLength: Integer;
+begin
+  StartSound(AKey, AChannel, 0, LLength);
+end;
+
+procedure TD3Entity.AddSoundFlags(const AFlags: Integer);
+begin
+  FRefSound.Flags := FRefSound.Flags or AFlags;
+end;
+
+procedure TD3Entity.FreeSoundEmitter;
+begin
+  FreeAndNil(FSoundEmitter);
+end;
+
+procedure TD3Entity.StartOnEmitter(const AShader: AnsiString; const AChannel, AFlags: Integer);
+var
+  LInfo: TD3SoundShaderInfo;
+  LShaders: ID3SoundShaders;
+begin
+  LInfo := Default(TD3SoundShaderInfo);
   LInfo.HasSounds := True;
   LShaders := nil;
   if Assigned(FGame) then
@@ -1906,7 +1939,6 @@ begin
     FSoundEmitter := TD3SoundEmitter.Create;
   if LInfo.HasSounds then
     FSoundEmitter.StartSound(AShader, AChannel, LInfo.Flags or FRefSound.Flags or AFlags);
-  Result := True;
 end;
 
 procedure TD3Entity.StopSound(const AChannel: Integer);

@@ -56,6 +56,10 @@ const
   D3_SIG_TRIGGER = 2;
   // gameSoundChannel_t: SND_CHANNEL_ANY
   D3_SND_CHANNEL_ANY = 0;
+  // SND_CHANNEL_BODY, BODY2 and ITEM
+  D3_SND_CHANNEL_BODY = 3;
+  D3_SND_CHANNEL_BODY2 = 4;
+  D3_SND_CHANNEL_ITEM = 7;
 
   /// <summary>MAX_ENTITY_SHADER_PARMS: the number of the shader parameters of a render entity</summary>
   D3_MAX_SHADER_PARMS = 12;
@@ -70,6 +74,8 @@ const
   D3_SHADERPARM_ACTIVE = 5;
   /// <summary>SHADERPARM_MODE</summary>
   D3_SHADERPARM_MODE = 7;
+  /// <summary>SHADERPARM_PARTICLE_STOPTIME: no more particles are spawned after this time</summary>
+  D3_SHADERPARM_PARTICLE_STOPTIME = 8;
 
   /// <summary>idMath::M_SEC2MS</summary>
   D3_SEC2MS: Single = 1000.0;

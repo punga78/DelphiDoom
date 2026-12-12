@@ -1,9 +1,9 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idMover_Binary                            }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idMover_Binary: the  }
-{  base of doors and plats, a mover that goes between two positions). Sounds,  }
+{  base of doors and plats, a mover that goes between two positions). Portals, }
 {  area portals, gui targets, buddies, pushing, physics teams and binding are  }
 {  not ported; the physics is TD3PhysicsParametric (linear motion).            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
@@ -18,6 +18,8 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.D3Game.MoverBinary;
+
+{$I DelphiDoom.D3Game.inc}
 
 interface
 
@@ -55,6 +57,7 @@ type
     FBlocked: Boolean;
     FPhysicsObj: TD3PhysicsParametric;
     procedure EventSetCallback;
+    procedure UpdateMoverSound(const AState: TD3MoverState);
   protected
     /// <summary>idMover_Binary::PreBind: the two positions go from the master's space to the world's</summary>
     procedure PreBind; override;
@@ -78,28 +81,49 @@ type
     procedure SetMoverState(const ANewState: TD3MoverState; const ATime: Integer);
     /// <summary>idMover_Binary::MatchActivateTeam: every mover of the team goes to the state at the same time</summary>
     procedure MatchActivateTeam(const ANewState: TD3MoverState; const ATime: Integer);
+    /// <summary>Puts this mover on the activate chain of the master</summary>
     procedure JoinActivateTeam(const AMaster: TD3MoverBinary);
+    /// <summary>idMover_Binary::Enable</summary>
     procedure Enable(const AValue: Boolean);
+    /// <summary>idMover_Binary::GotoPosition1</summary>
     procedure GotoPosition1;
+    /// <summary>idMover_Binary::GotoPosition2</summary>
     procedure GotoPosition2;
     /// <summary>idMover_Binary::Use_BinaryMover</summary>
     procedure UseBinaryMover(const AActivator: TD3Entity);
+    /// <summary>idMover_Binary::SetBlocked: the whole team</summary>
     procedure SetBlocked(const AValue: Boolean);
+    /// <summary>idMover_Binary::IsBlocked</summary>
     function IsBlocked: Boolean;
+    /// <summary>idMover_Binary::GetActivator: who used the mover last</summary>
     function GetActivator: TD3Entity;
+    /// <summary>The closed position</summary>
     property Pos1: TIdVec3 read FPos1 write FPos1;
+    /// <summary>The open position</summary>
     property Pos2: TIdVec3 read FPos2 write FPos2;
+    /// <summary>moverState</summary>
     property MoverState: TD3MoverState read FMoverState;
+    /// <summary>The first mover of the team, which receives the activation</summary>
     property MoveMaster: TD3MoverBinary read FMoveMaster;
+    /// <summary>The next mover of the team</summary>
     property ActivateChain: TD3MoverBinary read FActivateChain;
+    /// <summary>The seconds at pos2 before the return; negative: never</summary>
     property Wait: Single read FWait write FWait;
+    /// <summary>Milliseconds of the motion</summary>
     property Duration: Integer read FDuration;
+    /// <summary>Milliseconds of the acceleration</summary>
     property AccelTime: Integer read FAccelTime;
+    /// <summary>Milliseconds of the deceleration</summary>
     property DecelTime: Integer read FDecelTime;
+    /// <summary>The time of the last change of state</summary>
     property StateStartTime: Integer read FStateStartTime;
+    /// <summary>The <c>team</c> key</summary>
     property Team: AnsiString read FTeam;
+    /// <summary>A disabled mover does not move</summary>
     property Enabled: Boolean read FEnabled write FEnabled;
+    /// <summary>The script thread that waits for the mover, 0 for none</summary>
     property MoveThread: Integer read FMoveThread;
+    /// <summary>The parametric physics of the mover</summary>
     property PhysicsObj: TD3PhysicsParametric read FPhysicsObj;
   end;
 
@@ -362,6 +386,7 @@ begin
   LZero.Zero;
   FMoverState := ANewState;
   FMoveThread := 0;
+  UpdateMoverSound(ANewState);
   FStateStartTime := ATime;
   LDuration := FDuration;
 
@@ -388,6 +413,19 @@ begin
         else
           FPhysicsObj.SetLinearInterpolation(0, 0, 0, 0, FPos1, FPos2);
       end;
+  end;
+end;
+
+// idMover_Binary::UpdateMoverSound: only the master of the team sounds
+procedure TD3MoverBinary.UpdateMoverSound(const AState: TD3MoverState);
+begin
+  if FMoveMaster <> Self then
+    Exit;
+  case AState of
+    ms1To2:
+      EmitSound('snd_open', D3_SND_CHANNEL_ANY);
+    ms2To1:
+      EmitSound('snd_close', D3_SND_CHANNEL_ANY);
   end;
 end;
 
@@ -425,6 +463,8 @@ begin
     if Assigned(LThreads) and (FMoveThread <> 0) then
       LThreads.ObjectMoveDone(FMoveThread, EntityNumber);
     FMoveThread := 0;
+    if FMoveMaster = Self then
+      EmitSound('snd_opened', D3_SND_CHANNEL_ANY);
     SetMoverState(msPos2, Game.GetTime);
     if FEnabled and (FWait >= 0) and (not SpawnArgs.GetBool('toggle')) then
       // return to pos1 after a delay
