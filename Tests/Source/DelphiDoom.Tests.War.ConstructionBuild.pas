@@ -330,7 +330,7 @@ begin
   LWorker := FRig.AddDude(WAR_UNIT_PEASANT, 9, 10);
   // the storage of the repair states has 512 of them: take them all
   for LCount := 1 to 600 do
-    if FRig.Machine.AllocState(LWorker, WAR_STATE_REPAIR) = nil then
+    if not Assigned(FRig.Machine.AllocState(LWorker, WAR_STATE_REPAIR)) then
       Break;
   Assert.IsFalse(FRig.Commands.PlaceBuilding(LWorker, WAR_UNIT_FARM_HUMANS, 10, 10));
   Assert.AreEqual<Integer>(5000, FRig.Context.Players[0]^.Gold);

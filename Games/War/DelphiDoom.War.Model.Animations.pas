@@ -72,18 +72,18 @@ const
   CLOUD_FRAME_DELAY: Single = 0.5;
 
 // the name of the original is made of the kind and, for the effects, of the position (explosion_x_y for both explosions)
-function SameName(const A, B: TWarAnimation): Boolean;
+function SameName(const ALeft, ARight: TWarAnimation): Boolean;
 var
   LKindA: Integer;
   LKindB: Integer;
 begin
-  LKindA := A.Kind;
-  LKindB := B.Kind;
+  LKindA := ALeft.Kind;
+  LKindB := ARight.Kind;
   if LKindA = WAR_ANIMATION_RAIN_OF_FIRE_EXPLOSION then
     LKindA := WAR_ANIMATION_EXPLOSION;
   if LKindB = WAR_ANIMATION_RAIN_OF_FIRE_EXPLOSION then
     LKindB := WAR_ANIMATION_EXPLOSION;
-  Result := (LKindA = LKindB) and (A.Position.X = B.Position.X) and (A.Position.Y = B.Position.Y);
+  Result := (LKindA = LKindB) and (ALeft.Position.X = ARight.Position.X) and (ALeft.Position.Y = ARight.Position.Y);
 end;
 
 procedure RemoveAt(AEntity: PWarEntity; AIndex: Integer);

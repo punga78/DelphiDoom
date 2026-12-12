@@ -104,7 +104,7 @@ begin
   begin
     LEntry := LCatalog.Item(LIndex);
     LScene := LDirector.TryOpen(LEntry.Name, wraOrcs);
-    if (LScene = nil) or LEntry.Looping then
+    if not Assigned(LScene) or LEntry.Looping then
       Continue;
     LTime := 0;
     LChanged := 0;
@@ -140,7 +140,7 @@ begin
   begin
     LEntry := LCatalog.Item(LIndex);
     LScene := LDirector.TryOpen(LEntry.Name, wraHumans);
-    if (LScene = nil) or not LEntry.Looping then
+    if not Assigned(LScene) or not LEntry.Looping then
       Continue;
     // two minutes of a loop of two seconds: it is still playing
     for LTime := 0 to 2400 do

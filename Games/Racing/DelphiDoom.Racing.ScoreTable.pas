@@ -112,7 +112,7 @@ var
 
 begin
   LTable := ItemsOf(ALaps, AEpisode, AMap, ACarType);
-  if LTable = nil then
+  if not Assigned(LTable) then
     Exit;
 
   FillChar(LItems, SizeOf(LItems), 0);

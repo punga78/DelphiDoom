@@ -890,8 +890,8 @@ begin
   FPlayers.UnitRequestProgress(TWarAiCommand.MakeHandle(1, 3));
   Assert.AreEqual(1, FPlayers.FindPlayer(1).FindCommand(3).Count);
   Assert.AreEqual(WAR_AI_STATUS_STARTED, FPlayers.FindPlayer(1).FindCommand(3).Status);
-  Assert.IsTrue(FPlayers.FindPlayer(1).FindCommand(500) = nil, 'nessun comando 500');
-  Assert.IsTrue(FPlayers.FindPlayer(2) = nil, 'il giocatore 2 e'' di una persona');
+  Assert.IsFalse(Assigned(FPlayers.FindPlayer(1).FindCommand(500)), 'nessun comando 500');
+  Assert.IsFalse(Assigned(FPlayers.FindPlayer(2)), 'il giocatore 2 e'' di una persona');
 end;
 
 procedure TTestWarComputerPlayers.DovrebbeRifiutareUnGiocatoreDueVolteOFuoriDalGioco;
