@@ -7,6 +7,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.VectorMath;
 
 interface
@@ -25,36 +26,54 @@ type
   public
     /// <summary>True if the exponent of the number is all ones (NaN or infinity), as the old IS_NAN</summary>
     class function IsNaN(const AValue: Single): Boolean; static;
+    /// <summary>The angle in radians</summary>
     class function DegreesToRadians(const ADegrees: Single): Single; static;
 
+    /// <summary>The projection of APoint on the plane through the origin with normal ANormal</summary>
     class procedure ProjectPointOnPlane(var ADest: TVec3; const APoint, ANormal: TVec3); static;
     /// <summary>A vector perpendicular to ASource, which must be normalized</summary>
     class procedure PerpendicularVector(var ADest: TVec3; const ASource: TVec3); static;
+    /// <summary>APoint rotated by ADegrees around the direction ADirection</summary>
     class procedure RotatePointAroundVector(var ADest: TVec3; const ADirection, APoint: TVec3;
       const ADegrees: Single); static;
-    class function Compare3(const A, B: TVec3): Boolean; static;
-    /// <summary>C = A + AScale * B</summary>
-    class procedure MultiplyAdd3(const A: TVec3; const AScale: Single; const B: TVec3;
-      var C: TVec3); static;
-    class function Dot3(const A, B: TVec3): Single; static;
-    class procedure Subtract3(const A, B: TVec3; var AOut: TVec3); static;
-    class procedure Add3(const A, B: TVec3; var AOut: TVec3); static;
-    class procedure Cross3(const A, B: TVec3; var ACross: TVec3); static;
-    class function Length3(const A: TVec3): Single; static;
+    /// <summary>True if the three components are equal</summary>
+    class function Compare3(const ALeft, ARight: TVec3): Boolean; static;
+    /// <summary>AResult = ABase + AScale * ADirection</summary>
+    class procedure MultiplyAdd3(const ABase: TVec3; const AScale: Single; const ADirection: TVec3;
+      var AResult: TVec3); static;
+    /// <summary>The dot product</summary>
+    class function Dot3(const ALeft, ARight: TVec3): Single; static;
+    /// <summary>ALeft - ARight</summary>
+    class procedure Subtract3(const ALeft, ARight: TVec3; var AOut: TVec3); static;
+    /// <summary>ALeft + ARight</summary>
+    class procedure Add3(const ALeft, ARight: TVec3; var AOut: TVec3); static;
+    /// <summary>The cross product ALeft x ARight</summary>
+    class procedure Cross3(const ALeft, ARight: TVec3; var ACross: TVec3); static;
+    /// <summary>The length of the vector</summary>
+    class function Length3(const AVector: TVec3): Single; static;
     /// <summary>Makes the vector of length 1 (a zero vector stays as it is); gives the old length</summary>
-    class function Normalize3(var A: TVec3): Single; static;
-    class procedure Inverse3(var A: TVec3); static;
-    class procedure Scale3(const A: TVec3; const AScale: Single; var AOut: TVec3); static;
-    class procedure ConcatRotations(const A, B: TMat3; var AOut: TMat3); static;
+    class function Normalize3(var AVector: TVec3): Single; static;
+    /// <summary>Changes the sign of the three components</summary>
+    class procedure Inverse3(var AVector: TVec3); static;
+    /// <summary>AVector * AScale</summary>
+    class procedure Scale3(const AVector: TVec3; const AScale: Single; var AOut: TVec3); static;
+    /// <summary>The product of the two matrices ALeft * ARight</summary>
+    class procedure ConcatRotations(const ALeft, ARight: TMat3; var AOut: TMat3); static;
 
-    class function Dot2(const A, B: TVec2): Single; static;
-    class function Subtract2(const A, B: TVec2): TVec2; static;
-    class function Add2(const A, B: TVec2): TVec2; static;
-    class function Scale2(const A: TVec2; const AScale: Single): TVec2; static;
-    class function Length2(const A: TVec2): Single; static;
-    class function Normalize2(var A: TVec2): Single; static;
-    /// <summary>The direction D after the bounce on a wall, with the length of D</summary>
-    class procedure CalculateReflect2(const D, AWall: TVec2; var AReflect: TVec2); static;
+    /// <summary>The dot product</summary>
+    class function Dot2(const ALeft, ARight: TVec2): Single; static;
+    /// <summary>ALeft - ARight</summary>
+    class function Subtract2(const ALeft, ARight: TVec2): TVec2; static;
+    /// <summary>ALeft + ARight</summary>
+    class function Add2(const ALeft, ARight: TVec2): TVec2; static;
+    /// <summary>AVector * AScale</summary>
+    class function Scale2(const AVector: TVec2; const AScale: Single): TVec2; static;
+    /// <summary>The length of the vector</summary>
+    class function Length2(const AVector: TVec2): Single; static;
+    /// <summary>Makes the vector of length 1 (a zero vector stays as it is); gives the old length</summary>
+    class function Normalize2(var AVector: TVec2): Single; static;
+    /// <summary>The direction ADirection after the bounce on a wall, with its length</summary>
+    class procedure CalculateReflect2(const ADirection, AWall: TVec2; var AReflect: TVec2); static;
   end;
 
 implementation
@@ -189,144 +208,144 @@ begin
       LRot[LIndex, 2] * APoint[2];
 end;
 
-class function TVectorMath.Compare3(const A, B: TVec3): Boolean;
+class function TVectorMath.Compare3(const ALeft, ARight: TVec3): Boolean;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 2 do
-    if A[LIndex] <> B[LIndex] then
+    if ALeft[LIndex] <> ARight[LIndex] then
       Exit(False);
   Result := True;
 end;
 
-class procedure TVectorMath.MultiplyAdd3(const A: TVec3; const AScale: Single; const B: TVec3;
-  var C: TVec3);
+class procedure TVectorMath.MultiplyAdd3(const ABase: TVec3; const AScale: Single; const ADirection: TVec3;
+  var AResult: TVec3);
 begin
-  C[0] := A[0] + AScale * B[0];
-  C[1] := A[1] + AScale * B[1];
-  C[2] := A[2] + AScale * B[2];
+  AResult[0] := ABase[0] + AScale * ADirection[0];
+  AResult[1] := ABase[1] + AScale * ADirection[1];
+  AResult[2] := ABase[2] + AScale * ADirection[2];
 end;
 
-class function TVectorMath.Dot3(const A, B: TVec3): Single;
+class function TVectorMath.Dot3(const ALeft, ARight: TVec3): Single;
 begin
-  Result := A[0] * B[0] + A[1] * B[1] + A[2] * B[2];
+  Result := ALeft[0] * ARight[0] + ALeft[1] * ARight[1] + ALeft[2] * ARight[2];
 end;
 
-class procedure TVectorMath.Subtract3(const A, B: TVec3; var AOut: TVec3);
+class procedure TVectorMath.Subtract3(const ALeft, ARight: TVec3; var AOut: TVec3);
 begin
-  AOut[0] := A[0] - B[0];
-  AOut[1] := A[1] - B[1];
-  AOut[2] := A[2] - B[2];
+  AOut[0] := ALeft[0] - ARight[0];
+  AOut[1] := ALeft[1] - ARight[1];
+  AOut[2] := ALeft[2] - ARight[2];
 end;
 
-class procedure TVectorMath.Add3(const A, B: TVec3; var AOut: TVec3);
+class procedure TVectorMath.Add3(const ALeft, ARight: TVec3; var AOut: TVec3);
 begin
-  AOut[0] := A[0] + B[0];
-  AOut[1] := A[1] + B[1];
-  AOut[2] := A[2] + B[2];
+  AOut[0] := ALeft[0] + ARight[0];
+  AOut[1] := ALeft[1] + ARight[1];
+  AOut[2] := ALeft[2] + ARight[2];
 end;
 
-class procedure TVectorMath.Cross3(const A, B: TVec3; var ACross: TVec3);
+class procedure TVectorMath.Cross3(const ALeft, ARight: TVec3; var ACross: TVec3);
 begin
-  ACross[0] := A[1] * B[2] - A[2] * B[1];
-  ACross[1] := A[2] * B[0] - A[0] * B[2];
-  ACross[2] := A[0] * B[1] - A[1] * B[0];
+  ACross[0] := ALeft[1] * ARight[2] - ALeft[2] * ARight[1];
+  ACross[1] := ALeft[2] * ARight[0] - ALeft[0] * ARight[2];
+  ACross[2] := ALeft[0] * ARight[1] - ALeft[1] * ARight[0];
 end;
 
-class function TVectorMath.Length3(const A: TVec3): Single;
+class function TVectorMath.Length3(const AVector: TVec3): Single;
 begin
-  Result := A[0] * A[0] + A[1] * A[1] + A[2] * A[2];
+  Result := AVector[0] * AVector[0] + AVector[1] * AVector[1] + AVector[2] * AVector[2];
   Result := Sqrt(Result);
 end;
 
-class function TVectorMath.Normalize3(var A: TVec3): Single;
+class function TVectorMath.Normalize3(var AVector: TVec3): Single;
 var
   LInverseLength: Single;
 begin
-  Result := A[0] * A[0] + A[1] * A[1] + A[2] * A[2];
+  Result := AVector[0] * AVector[0] + AVector[1] * AVector[1] + AVector[2] * AVector[2];
   Result := Sqrt(Result);
 
   if Result > 0.0 then
   begin
     LInverseLength := 1 / Result;
-    A[0] := A[0] * LInverseLength;
-    A[1] := A[1] * LInverseLength;
-    A[2] := A[2] * LInverseLength;
+    AVector[0] := AVector[0] * LInverseLength;
+    AVector[1] := AVector[1] * LInverseLength;
+    AVector[2] := AVector[2] * LInverseLength;
   end;
 end;
 
-class procedure TVectorMath.Inverse3(var A: TVec3);
+class procedure TVectorMath.Inverse3(var AVector: TVec3);
 begin
-  A[0] := -A[0];
-  A[1] := -A[1];
-  A[2] := -A[2];
+  AVector[0] := -AVector[0];
+  AVector[1] := -AVector[1];
+  AVector[2] := -AVector[2];
 end;
 
-class procedure TVectorMath.Scale3(const A: TVec3; const AScale: Single; var AOut: TVec3);
+class procedure TVectorMath.Scale3(const AVector: TVec3; const AScale: Single; var AOut: TVec3);
 begin
-  AOut[0] := A[0] * AScale;
-  AOut[1] := A[1] * AScale;
-  AOut[2] := A[2] * AScale;
+  AOut[0] := AVector[0] * AScale;
+  AOut[1] := AVector[1] * AScale;
+  AOut[2] := AVector[2] * AScale;
 end;
 
-class procedure TVectorMath.ConcatRotations(const A, B: TMat3; var AOut: TMat3);
+class procedure TVectorMath.ConcatRotations(const ALeft, ARight: TMat3; var AOut: TMat3);
 begin
-  AOut[0][0] := A[0][0] * B[0][0] + A[0][1] * B[1][0] + A[0][2] * B[2][0];
-  AOut[0][1] := A[0][0] * B[0][1] + A[0][1] * B[1][1] + A[0][2] * B[2][1];
-  AOut[0][2] := A[0][0] * B[0][2] + A[0][1] * B[1][2] + A[0][2] * B[2][2];
-  AOut[1][0] := A[1][0] * B[0][0] + A[1][1] * B[1][0] + A[1][2] * B[2][0];
-  AOut[1][1] := A[1][0] * B[0][1] + A[1][1] * B[1][1] + A[1][2] * B[2][1];
-  AOut[1][2] := A[1][0] * B[0][2] + A[1][1] * B[1][2] + A[1][2] * B[2][2];
-  AOut[2][0] := A[2][0] * B[0][0] + A[2][1] * B[1][0] + A[2][2] * B[2][0];
-  AOut[2][1] := A[2][0] * B[0][1] + A[2][1] * B[1][1] + A[2][2] * B[2][1];
-  AOut[2][2] := A[2][0] * B[0][2] + A[2][1] * B[1][2] + A[2][2] * B[2][2];
+  AOut[0][0] := ALeft[0][0] * ARight[0][0] + ALeft[0][1] * ARight[1][0] + ALeft[0][2] * ARight[2][0];
+  AOut[0][1] := ALeft[0][0] * ARight[0][1] + ALeft[0][1] * ARight[1][1] + ALeft[0][2] * ARight[2][1];
+  AOut[0][2] := ALeft[0][0] * ARight[0][2] + ALeft[0][1] * ARight[1][2] + ALeft[0][2] * ARight[2][2];
+  AOut[1][0] := ALeft[1][0] * ARight[0][0] + ALeft[1][1] * ARight[1][0] + ALeft[1][2] * ARight[2][0];
+  AOut[1][1] := ALeft[1][0] * ARight[0][1] + ALeft[1][1] * ARight[1][1] + ALeft[1][2] * ARight[2][1];
+  AOut[1][2] := ALeft[1][0] * ARight[0][2] + ALeft[1][1] * ARight[1][2] + ALeft[1][2] * ARight[2][2];
+  AOut[2][0] := ALeft[2][0] * ARight[0][0] + ALeft[2][1] * ARight[1][0] + ALeft[2][2] * ARight[2][0];
+  AOut[2][1] := ALeft[2][0] * ARight[0][1] + ALeft[2][1] * ARight[1][1] + ALeft[2][2] * ARight[2][1];
+  AOut[2][2] := ALeft[2][0] * ARight[0][2] + ALeft[2][1] * ARight[1][2] + ALeft[2][2] * ARight[2][2];
 end;
 
-class function TVectorMath.Dot2(const A, B: TVec2): Single;
+class function TVectorMath.Dot2(const ALeft, ARight: TVec2): Single;
 begin
-  Result := A[0] * B[0] + A[1] * B[1];
+  Result := ALeft[0] * ARight[0] + ALeft[1] * ARight[1];
 end;
 
-class function TVectorMath.Subtract2(const A, B: TVec2): TVec2;
+class function TVectorMath.Subtract2(const ALeft, ARight: TVec2): TVec2;
 begin
-  Result[0] := A[0] - B[0];
-  Result[1] := A[1] - B[1];
+  Result[0] := ALeft[0] - ARight[0];
+  Result[1] := ALeft[1] - ARight[1];
 end;
 
-class function TVectorMath.Add2(const A, B: TVec2): TVec2;
+class function TVectorMath.Add2(const ALeft, ARight: TVec2): TVec2;
 begin
-  Result[0] := A[0] + B[0];
-  Result[1] := A[1] + B[1];
+  Result[0] := ALeft[0] + ARight[0];
+  Result[1] := ALeft[1] + ARight[1];
 end;
 
-class function TVectorMath.Scale2(const A: TVec2; const AScale: Single): TVec2;
+class function TVectorMath.Scale2(const AVector: TVec2; const AScale: Single): TVec2;
 begin
-  Result[0] := A[0] * AScale;
-  Result[1] := A[1] * AScale;
+  Result[0] := AVector[0] * AScale;
+  Result[1] := AVector[1] * AScale;
 end;
 
-class function TVectorMath.Length2(const A: TVec2): Single;
+class function TVectorMath.Length2(const AVector: TVec2): Single;
 begin
-  Result := A[0] * A[0] + A[1] * A[1];
+  Result := AVector[0] * AVector[0] + AVector[1] * AVector[1];
   Result := Sqrt(Result);
 end;
 
-class function TVectorMath.Normalize2(var A: TVec2): Single;
+class function TVectorMath.Normalize2(var AVector: TVec2): Single;
 var
   LInverseLength: Single;
 begin
-  Result := A[0] * A[0] + A[1] * A[1];
+  Result := AVector[0] * AVector[0] + AVector[1] * AVector[1];
   Result := Sqrt(Result);
 
   if Result > 0.0 then
   begin
     LInverseLength := 1 / Result;
-    A[0] := A[0] * LInverseLength;
-    A[1] := A[1] * LInverseLength;
+    AVector[0] := AVector[0] * LInverseLength;
+    AVector[1] := AVector[1] * LInverseLength;
   end;
 end;
 
-class procedure TVectorMath.CalculateReflect2(const D, AWall: TVec2; var AReflect: TVec2);
+class procedure TVectorMath.CalculateReflect2(const ADirection, AWall: TVec2; var AReflect: TVec2);
 var
   LNormal: TVec2;
 begin
@@ -335,9 +354,9 @@ begin
 
   Normalize2(LNormal);
 
-  AReflect := Subtract2(D, Scale2(LNormal, 2 * Dot2(D, LNormal)));
+  AReflect := Subtract2(ADirection, Scale2(LNormal, 2 * Dot2(ADirection, LNormal)));
   Normalize2(AReflect);
-  AReflect := Scale2(AReflect, Length2(D));
+  AReflect := Scale2(AReflect, Length2(ADirection));
 end;
 
 end.

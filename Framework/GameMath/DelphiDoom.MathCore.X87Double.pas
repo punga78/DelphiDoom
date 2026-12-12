@@ -5,6 +5,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.X87Double;
 
 {$Q-}
@@ -33,25 +34,40 @@ type
       INTEGER_LIMIT = 2147483000.0;
     // the slow, always exact way of each expression (TSoftExtended): public because the inline fast parts
     // call them from the units that use this class
-    class function AddExact(const A, B: Double): Double; static;
+    /// <summary>The exact way of Add</summary>
+    class function AddExact(const ALeft, ARight: Double): Double; static;
+    /// <summary>The exact way of TruncMulAdd</summary>
     class function TruncMulAddExact(const ABase: Double; ACount: Integer; const AStep: Double): Integer; static;
+    /// <summary>The exact way of TruncOffsetDivide</summary>
     class function TruncOffsetDivideExact(const AValue: Double; AFirst, ASecond, ADivisor: Integer): Integer; static;
+    /// <summary>The exact way of RoundMulDivide</summary>
     class function RoundMulDivideExact(const AValue: Double; AMultiplier, ADivisor, ASecondDivisor: Integer): Integer;
       static;
+    /// <summary>The exact way of RoundQuotient</summary>
     class function RoundQuotientExact(const ANumerator, ADenominator: Double): Integer; static;
-    class function RoundProductExact(const A, B: Double): Integer; static;
+    /// <summary>The exact way of RoundProduct</summary>
+    class function RoundProductExact(const ALeft, ARight: Double): Integer; static;
+    /// <summary>The exact way of TruncQuotient</summary>
     class function TruncQuotientExact(const ANumerator, ADenominator: Double): Integer; static;
+    /// <summary>The exact way of TruncMulDivide</summary>
     class function TruncMulDivideExact(const AValue: Double; AMultiplier, ADivisor: Integer): Integer; static;
+    /// <summary>The exact way of RoundScaledInverse</summary>
     class function RoundScaledInverseExact(AScale, ANumerator, ADenominator: Integer): Integer; static;
+    /// <summary>The exact way of TruncReciprocalProduct</summary>
     class function TruncReciprocalProductExact(AScale, AFirst, ASecond: Integer): Integer; static;
+    /// <summary>The exact way of RoundCrossProducts</summary>
     class function RoundCrossProductsExact(AFirst: Integer; const AFirstFactor: Double; ASecond: Integer;
       const ASecondFactor: Double): Integer; static;
-    class function RoundScaledCrossExact(const A, B, C, D, AFactor: Double): Integer; static;
-    class function RoundScaledQuotientExact(const ANumerator, ADenominator: Double; AScale, ADivisor: Integer): Integer;
+    /// <summary>The exact way of RoundScaledCross</summary>
+    class function RoundScaledCrossExact(const AFirstLeft, AFirstRight, ASecondLeft, ASecondRight,
+      AFactor: Double): Integer; static;
+    /// <summary>The exact way of RoundScaledQuotient</summary>
+    class function RoundScaledQuotientExact(const ANumerator, ADenominator: Double;
+      AScale, ADivisor: Integer): Integer;
       static;
 
-    /// <summary>A + B stored in a Double: rounded to 64 bits and then to 53, as "fadd, fstp qword" do</summary>
-    class function Add(const A, B: Double): Double; static; inline;
+    /// <summary>ALeft + ARight stored in a Double: rounded to 64 bits and then to 53, as "fadd, fstp qword"</summary>
+    class function Add(const ALeft, ARight: Double): Double; static; inline;
     /// <summary>
     ///   True when Trunc(AValue) is certainly the Trunc of the FPU for the same expression: AValue is the
     ///   native result of an expression of a few operations whose intermediate values are not bigger than
@@ -71,8 +87,8 @@ type
       ASecondDivisor: Integer = 1): Integer; static; inline;
     /// <summary>Round(ANumerator / ADenominator)</summary>
     class function RoundQuotient(const ANumerator, ADenominator: Double): Integer; static; inline;
-    /// <summary>Round(A * B)</summary>
-    class function RoundProduct(const A, B: Double): Integer; static; inline;
+    /// <summary>Round(ALeft * ARight)</summary>
+    class function RoundProduct(const ALeft, ARight: Double): Integer; static; inline;
     /// <summary>Trunc(ANumerator / ADenominator)</summary>
     class function TruncQuotient(const ANumerator, ADenominator: Double): Integer; static; inline;
     /// <summary>Trunc(AMultiplier * AValue / ADivisor)</summary>
@@ -96,25 +112,26 @@ type
     /// <summary>Round(AFirst * AFirstFactor + ASecond * ASecondFactor)</summary>
     class function RoundCrossProducts(AFirst: Integer; const AFirstFactor: Double; ASecond: Integer;
       const ASecondFactor: Double): Integer; static; inline;
-    /// <summary>Round((A * B + C * D) * AFactor)</summary>
-    class function RoundScaledCross(const A, B, C, D, AFactor: Double): Integer; static; inline;
+    /// <summary>Round((AFirstLeft * AFirstRight + ASecondLeft * ASecondRight) * AFactor)</summary>
+    class function RoundScaledCross(const AFirstLeft, AFirstRight, ASecondLeft, ASecondRight,
+      AFactor: Double): Integer; static; inline;
     /// <summary>Round(ANumerator / ADenominator * AScale / ADivisor)</summary>
     class function RoundScaledQuotient(const ANumerator, ADenominator: Double; AScale: Integer;
       ADivisor: Integer = 1): Integer; static; inline;
-    /// <summary>A / B stored in a Double (always the exact way)</summary>
-    class function Divide(const A, B: Double): Double; static;
-    /// <summary>A * B stored in a Double (always the exact way: not for the hot paths)</summary>
-    class function Multiply(const A, B: Double): Double; static;
-    /// <summary>AMinuend - A * B stored in a Double (always the exact way)</summary>
-    class function SubtractProduct(const AMinuend, A, B: Double): Double; static;
+    /// <summary>ADividend / ADivisor stored in a Double (always the exact way)</summary>
+    class function Divide(const ADividend, ADivisor: Double): Double; static;
+    /// <summary>ALeft * ARight stored in a Double (always the exact way: not for the hot paths)</summary>
+    class function Multiply(const ALeft, ARight: Double): Double; static;
+    /// <summary>AMinuend - ALeft * ARight stored in a Double (always the exact way)</summary>
+    class function SubtractProduct(const AMinuend, ALeft, ARight: Double): Double; static;
     /// <summary>(AEnd - AStart) / ACount stored in a Double (always the exact way)</summary>
     class function DifferenceQuotient(const AEnd, AStart: Double; ACount: Integer): Double; static;
     /// <summary>ABase + ACount * AStep stored in a Double (always the exact way)</summary>
     class function MultiplyAdd(const ABase: Double; ACount: Integer; const AStep: Double): Double; static;
-    /// <summary>A * B + ACount * AStep stored in a Double (always the exact way)</summary>
-    class function ProductPlusCount(const A, B: Double; ACount: Integer; const AStep: Double): Double; static;
-    /// <summary>Trunc((A + B) / ADivisor) (always the exact way)</summary>
-    class function TruncSumDivide(const A, B: Double; ADivisor: Integer): Integer; static;
+    /// <summary>ALeft * ARight + ACount * AStep stored in a Double (always the exact way)</summary>
+    class function ProductPlusCount(const ALeft, ARight: Double; ACount: Integer; const AStep: Double): Double; static;
+    /// <summary>Trunc((ALeft + ARight) / ADivisor) (always the exact way)</summary>
+    class function TruncSumDivide(const ALeft, ARight: Double; ADivisor: Integer): Integer; static;
   end;
 
 implementation
@@ -125,15 +142,15 @@ uses
 
 { TX87Double }
 
-class function TX87Double.AddExact(const A, B: Double): Double;
+class function TX87Double.AddExact(const ALeft, ARight: Double): Double;
 begin
-  Result := (TSoftExtended.FromDouble(A) + TSoftExtended.FromDouble(B)).ToDouble;
+  Result := (TSoftExtended.FromDouble(ALeft) + TSoftExtended.FromDouble(ARight)).ToDouble;
 end;
 
-class function TX87Double.Add(const A, B: Double): Double;
+class function TX87Double.Add(const ALeft, ARight: Double): Double;
 {$IF SizeOf(Extended) > SizeOf(Double)}
 begin
-  Result := A + B;
+  Result := ALeft + ARight;
 end;
 {$ELSE}
 var
@@ -144,22 +161,22 @@ var
   LBits: UInt64;
   LExponent: Integer;
 begin
-  LSum := A + B;
-  // the exact error of the sum (Knuth): A + B = LSum + LError
-  LVirtual := LSum - A;
-  LError := (A - (LSum - LVirtual)) + (B - LVirtual);
+  LSum := ALeft + ARight;
+  // the exact error of the sum (Knuth): ALeft + ARight = LSum + LError
+  LVirtual := LSum - ALeft;
+  LError := (ALeft - (LSum - LVirtual)) + (ARight - LVirtual);
   if LError = 0 then
     Exit(LSum);
   LBits := PUInt64(@LSum)^;
   LExponent := Integer((LBits shr 52) and $7FF);
   // a power of two has a smaller unit below it; tiny and huge numbers are left to the exact sum
   if (LExponent < 64) or (LExponent > 2000) or ((LBits and $000FFFFFFFFFFFFF) = 0) then
-    Exit(AddExact(A, B));
+    Exit(AddExact(ALeft, ARight));
   // the FPU rounds first to a 2048th of the unit of the last place: the two results differ only when the
   // exact sum is that near to the middle between two Doubles
   PUInt64(@LHalfUnit)^ := UInt64(LExponent - 53) shl 52;
   if Abs(LError) >= LHalfUnit * 0.99 then
-    Exit(AddExact(A, B));
+    Exit(AddExact(ALeft, ARight));
   Result := LSum;
 end;
 {$IFEND}
@@ -287,25 +304,25 @@ begin
 end;
 {$IFEND}
 
-class function TX87Double.RoundProductExact(const A, B: Double): Integer;
+class function TX87Double.RoundProductExact(const ALeft, ARight: Double): Integer;
 begin
-  Result := Integer((TSoftExtended.FromDouble(A) * TSoftExtended.FromDouble(B)).Round);
+  Result := Integer((TSoftExtended.FromDouble(ALeft) * TSoftExtended.FromDouble(ARight)).Round);
 end;
 
-class function TX87Double.RoundProduct(const A, B: Double): Integer;
+class function TX87Double.RoundProduct(const ALeft, ARight: Double): Integer;
 {$IF SizeOf(Extended) > SizeOf(Double)}
 begin
-  Result := Integer(Round(A * B));
+  Result := Integer(Round(ALeft * ARight));
 end;
 {$ELSE}
 var
   LValue: Double;
 begin
-  LValue := A * B;
+  LValue := ALeft * ARight;
   if CanRound(LValue, Abs(LValue)) then
     Result := Round(LValue)
   else
-    Result := RoundProductExact(A, B);
+    Result := RoundProductExact(ALeft, ARight);
 end;
 {$IFEND}
 
@@ -455,16 +472,19 @@ begin
 end;
 {$IFEND}
 
-class function TX87Double.RoundScaledCrossExact(const A, B, C, D, AFactor: Double): Integer;
+class function TX87Double.RoundScaledCrossExact(const AFirstLeft, AFirstRight, ASecondLeft, ASecondRight,
+  AFactor: Double): Integer;
 begin
-  Result := Integer(((TSoftExtended.FromDouble(A) * TSoftExtended.FromDouble(B) +
-    TSoftExtended.FromDouble(C) * TSoftExtended.FromDouble(D)) * TSoftExtended.FromDouble(AFactor)).Round);
+  Result := Integer(((TSoftExtended.FromDouble(AFirstLeft) * TSoftExtended.FromDouble(AFirstRight) +
+    TSoftExtended.FromDouble(ASecondLeft) * TSoftExtended.FromDouble(ASecondRight)) *
+    TSoftExtended.FromDouble(AFactor)).Round);
 end;
 
-class function TX87Double.RoundScaledCross(const A, B, C, D, AFactor: Double): Integer;
+class function TX87Double.RoundScaledCross(const AFirstLeft, AFirstRight, ASecondLeft, ASecondRight,
+  AFactor: Double): Integer;
 {$IF SizeOf(Extended) > SizeOf(Double)}
 begin
-  Result := Integer(Round((A * B + C * D) * AFactor));
+  Result := Integer(Round((AFirstLeft * AFirstRight + ASecondLeft * ASecondRight) * AFactor));
 end;
 {$ELSE}
 var
@@ -472,13 +492,13 @@ var
   LSecond: Double;
   LValue: Double;
 begin
-  LFirst := A * B;
-  LSecond := C * D;
+  LFirst := AFirstLeft * AFirstRight;
+  LSecond := ASecondLeft * ASecondRight;
   LValue := (LFirst + LSecond) * AFactor;
   if CanRound(LValue, (Abs(LFirst) + Abs(LSecond)) * Abs(AFactor)) then
     Result := Round(LValue)
   else
-    Result := RoundScaledCrossExact(A, B, C, D, AFactor);
+    Result := RoundScaledCrossExact(AFirstLeft, AFirstRight, ASecondLeft, ASecondRight, AFactor);
 end;
 {$IFEND}
 
@@ -519,31 +539,31 @@ begin
 end;
 {$IFEND}
 
-class function TX87Double.Divide(const A, B: Double): Double;
+class function TX87Double.Divide(const ADividend, ADivisor: Double): Double;
 begin
 {$IF SizeOf(Extended) > SizeOf(Double)}
-  Result := A / B;
+  Result := ADividend / ADivisor;
 {$ELSE}
-  Result := (TSoftExtended.FromDouble(A) / TSoftExtended.FromDouble(B)).ToDouble;
+  Result := (TSoftExtended.FromDouble(ADividend) / TSoftExtended.FromDouble(ADivisor)).ToDouble;
 {$IFEND}
 end;
 
-class function TX87Double.Multiply(const A, B: Double): Double;
+class function TX87Double.Multiply(const ALeft, ARight: Double): Double;
 begin
 {$IF SizeOf(Extended) > SizeOf(Double)}
-  Result := A * B;
+  Result := ALeft * ARight;
 {$ELSE}
-  Result := (TSoftExtended.FromDouble(A) * TSoftExtended.FromDouble(B)).ToDouble;
+  Result := (TSoftExtended.FromDouble(ALeft) * TSoftExtended.FromDouble(ARight)).ToDouble;
 {$IFEND}
 end;
 
-class function TX87Double.SubtractProduct(const AMinuend, A, B: Double): Double;
+class function TX87Double.SubtractProduct(const AMinuend, ALeft, ARight: Double): Double;
 begin
 {$IF SizeOf(Extended) > SizeOf(Double)}
-  Result := AMinuend - A * B;
+  Result := AMinuend - ALeft * ARight;
 {$ELSE}
   Result := (TSoftExtended.FromDouble(AMinuend) -
-    TSoftExtended.FromDouble(A) * TSoftExtended.FromDouble(B)).ToDouble;
+    TSoftExtended.FromDouble(ALeft) * TSoftExtended.FromDouble(ARight)).ToDouble;
 {$IFEND}
 end;
 
@@ -567,22 +587,22 @@ begin
 {$IFEND}
 end;
 
-class function TX87Double.ProductPlusCount(const A, B: Double; ACount: Integer; const AStep: Double): Double;
+class function TX87Double.ProductPlusCount(const ALeft, ARight: Double; ACount: Integer; const AStep: Double): Double;
 begin
 {$IF SizeOf(Extended) > SizeOf(Double)}
-  Result := A * B + ACount * AStep;
+  Result := ALeft * ARight + ACount * AStep;
 {$ELSE}
-  Result := (TSoftExtended.FromDouble(A) * TSoftExtended.FromDouble(B) +
+  Result := (TSoftExtended.FromDouble(ALeft) * TSoftExtended.FromDouble(ARight) +
     TSoftExtended.FromInt64(ACount) * TSoftExtended.FromDouble(AStep)).ToDouble;
 {$IFEND}
 end;
 
-class function TX87Double.TruncSumDivide(const A, B: Double; ADivisor: Integer): Integer;
+class function TX87Double.TruncSumDivide(const ALeft, ARight: Double; ADivisor: Integer): Integer;
 begin
 {$IF SizeOf(Extended) > SizeOf(Double)}
-  Result := Trunc((A + B) / ADivisor);
+  Result := Trunc((ALeft + ARight) / ADivisor);
 {$ELSE}
-  Result := Integer(((TSoftExtended.FromDouble(A) + TSoftExtended.FromDouble(B)) /
+  Result := Integer(((TSoftExtended.FromDouble(ALeft) + TSoftExtended.FromDouble(ARight)) /
     TSoftExtended.FromInt64(ADivisor)).Truncate);
 {$IFEND}
 end;

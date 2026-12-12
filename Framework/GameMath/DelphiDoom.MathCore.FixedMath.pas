@@ -7,6 +7,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.FixedMath;
 
 {$Q-}
@@ -42,61 +43,73 @@ type
     class function RoundDivide(ANumerator, ADenominator: Int64): Int64; static;
 
     /// <summary>The old FixedMul: (a * b) shr 16 on 64 bits, the low 32 bits</summary>
-    class function Mul(const A, B: TFixed): TFixed; static; inline;
-    class function MulShl3(const A, B: TFixed): TFixed; static; inline;
-    class function MulShl4(const A, B: TFixed): TFixed; static; inline;
-    class function MulShl5(const A, B: TFixed): TFixed; static; inline;
-    class function MulShl8(const A, B: TFixed): TFixed; static; inline;
-    class function MulShl10(const A, B: TFixed): TFixed; static; inline;
-    class function MulShl14(const A, B: TFixed): TFixed; static; inline;
+    class function Mul(const ALeft, ARight: TFixed): TFixed; static; inline;
+    /// <summary>Mul shifted left by 3 (wraps around in 32 bits)</summary>
+    class function MulShl3(const ALeft, ARight: TFixed): TFixed; static; inline;
+    /// <summary>Mul shifted left by 4 (wraps around in 32 bits)</summary>
+    class function MulShl4(const ALeft, ARight: TFixed): TFixed; static; inline;
+    /// <summary>Mul shifted left by 5 (wraps around in 32 bits)</summary>
+    class function MulShl5(const ALeft, ARight: TFixed): TFixed; static; inline;
+    /// <summary>Mul shifted left by 8 (wraps around in 32 bits)</summary>
+    class function MulShl8(const ALeft, ARight: TFixed): TFixed; static; inline;
+    /// <summary>Mul shifted left by 10 (wraps around in 32 bits)</summary>
+    class function MulShl10(const ALeft, ARight: TFixed): TFixed; static; inline;
+    /// <summary>Mul shifted left by 14 (wraps around in 32 bits)</summary>
+    class function MulShl14(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>(a * b) shr 19 (the old FixedMulDiv8)</summary>
-    class function MulDiv8(const A, B: TFixed): TFixed; static; inline;
+    class function MulDiv8(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>(a * b) shr 20 (the old FixedMulDiv16)</summary>
-    class function MulDiv16(const A, B: TFixed): TFixed; static; inline;
+    class function MulDiv16(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>(a * b) shr 24 (the old FixedMulDiv256)</summary>
-    class function MulDiv256(const A, B: TFixed): TFixed; static; inline;
+    class function MulDiv256(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>Round(a / 65536 * b): the product rounded, halves to even (the old FixedMulEx)</summary>
-    class function MulRounded(const A, B: TFixed): TFixed; static;
+    class function MulRounded(const ALeft, ARight: TFixed): TFixed; static;
     /// <summary>(a sar 8) * (b sar 8) in fixed point (the old FixedMul88)</summary>
-    class function Mul88(const A, B: TFixed): TFixed; static; inline;
+    class function Mul88(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>(a sar 8) * b in fixed point (the old FixedMul8)</summary>
-    class function Mul8(const A, B: TFixed): TFixed; static; inline;
+    class function Mul8(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>a * (b sar 16): b is read as an integer (the old FixedIntMul)</summary>
-    class function MulByInteger(const A, B: TFixed): TFixed; static; inline;
+    class function MulByInteger(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>(a sar 16) * b: a is read as an integer (the old IntFixedMul)</summary>
-    class function IntegerMul(const A, B: TFixed): TFixed; static; inline;
+    class function IntegerMul(const ALeft, ARight: TFixed): TFixed; static; inline;
     /// <summary>The integer part of the product (the old FixedInt_FixedMul)</summary>
-    class function IntegerOfMul(const A, B: TFixed): TFixed; static; inline;
+    class function IntegerOfMul(const ALeft, ARight: TFixed): TFixed; static; inline;
 
     /// <summary>The division with the overflow check: a / b saturates (the old FixedDiv)</summary>
-    class function Divide(const A, B: TFixed): TFixed; static;
+    class function Divide(const ADividend, ADivisor: TFixed): TFixed; static;
     /// <summary>As Divide but for a positive divisor and no check of the sign (the old FixedDiv_Positive)</summary>
-    class function DividePositive(const A, B: TFixed): TFixed; static;
+    class function DividePositive(const ADividend, ADivisor: TFixed): TFixed; static;
     /// <summary>The division of the unsigned values (the old FixedDivLW), the idiv of the signed ones</summary>
-    class function DivideUnsigned(const A, B: Cardinal): Cardinal; static;
+    class function DivideUnsigned(const ADividend, ADivisor: Cardinal): Cardinal; static;
     /// <summary>
     ///   FIXED_ONE minus DivideUnsigned, wrapping around (the old ASM_CalcFactor of the light maps)
     /// </summary>
-    class function OneMinusDivideUnsigned(const A, B: Cardinal): Cardinal; static;
+    class function OneMinusDivideUnsigned(const ADividend, ADivisor: Cardinal): Cardinal; static;
     /// <summary>Only the zero divisor is checked (the old FixedDiv_fast)</summary>
-    class function DivideFast(const A, B: TFixed): TFixed; static;
+    class function DivideFast(const ADividend, ADivisor: TFixed): TFixed; static;
     /// <summary>The division in floating point, rounded to the nearest (the old FixedDivEx)</summary>
-    class function DivideEx(const A, B: TFixed): TFixed; static;
+    class function DivideEx(const ADividend, ADivisor: TFixed): TFixed; static;
     /// <summary>The bare division, (a shl 16) / b (the old FixedDiv2); raises if it does not fit</summary>
-    class function DivideRaw(const A, B: TFixed): TFixed; static;
+    class function DivideRaw(const ADividend, ADivisor: TFixed): TFixed; static;
 
     /// <summary>The integer part (the old FixedInt)</summary>
-    class function ToInteger(const X: Integer): Integer; static; inline;
-    class function FromSingle(const F: Single): TFixed; static;
-    class function FromDouble(const F: Double): TFixed; static;
-    class function FromExtended(const F: Extended): TFixed; static;
-    class function ToSingle(const X: TFixed): Single; static;
-    class function ToDouble(const X: TFixed): Double; static;
-    class function ToExtended(const X: TFixed): Extended; static;
+    class function ToInteger(const AValue: Integer): Integer; static; inline;
+    /// <summary>The fixed point number nearest to AValue</summary>
+    class function FromSingle(const AValue: Single): TFixed; static;
+    /// <summary>The fixed point number nearest to AValue</summary>
+    class function FromDouble(const AValue: Double): TFixed; static;
+    /// <summary>The fixed point number nearest to AValue</summary>
+    class function FromExtended(const AValue: Extended): TFixed; static;
+    /// <summary>The fixed point number as a Single</summary>
+    class function ToSingle(const AValue: TFixed): Single; static;
+    /// <summary>The fixed point number as a Double</summary>
+    class function ToDouble(const AValue: TFixed): Double; static;
+    /// <summary>The fixed point number as an Extended</summary>
+    class function ToExtended(const AValue: TFixed): Extended; static;
     /// <summary>Round(Sqrt(a / 65536) * 65536); a negative number raises the exception of the FPU</summary>
-    class function Sqrt(const A: TFixed): TFixed; static;
+    class function Sqrt(const AValue: TFixed): TFixed; static;
     /// <summary>The integer part of a 16.16 number held in 64 bits (the old FixedInt64)</summary>
-    class function Int64ToInteger(const X: Int64): Integer; static;
+    class function Int64ToInteger(const AValue: Int64): Integer; static;
     /// <summary>
     ///   Round(a / 65536 * b) of the old FixedMul64, in integers (no floating point, so 32 and 64 bit give the
     ///   same number). The old code did it in the Extended of the x87 (64 bits of mantissa): the product is
@@ -104,18 +117,20 @@ type
     ///   to 64 significant bits first and then to the integer (two roundings, done here on purpose). When
     ///   the result does not fit in an Int64 the x87 gives the integer indefinite, Low(Int64), and so does this
     /// </summary>
-    class function Mul64(const A, B: Int64): Int64; static;
+    class function Mul64(const ALeft, ARight: Int64): Int64; static;
     /// <summary>
-    ///   Double(Extended(A) / Extended(B)) as the 32 bit FPU computes it: the quotient is rounded to 64
+    ///   Double(Extended(ADividend) / Extended(ADivisor)) as the 32 bit FPU computes it: the quotient is rounded to 64
     ///   bits of mantissa and then to 53. The 64 bit compiler has no Extended and rounds once, which gives a
     ///   number one bit away once in a thousand: here the double rounding is done on purpose, so the golden
     ///   files made with the 32 bit code hold at 64 bit too
     /// </summary>
-    class function ExtendedQuotient(const A, B: Double): Double; static;
-    class function FloatDivide(const A, B: Double): Double; static;
-    class function FloatMul(const A, B: Double): Double; static;
+    class function ExtendedQuotient(const ADividend, ADivisor: Double): Double; static;
+    /// <summary>The division of two fixed point values held in Double; a zero divisor saturates</summary>
+    class function FloatDivide(const ADividend, ADivisor: Double): Double; static;
+    /// <summary>The product of two fixed point values held in Double</summary>
+    class function FloatMul(const ALeft, ARight: Double): Double; static;
     /// <summary>a mod b guaranteed to be in 0..b-1 (the old FixedMod)</summary>
-    class function Modulo(const A, B: TFixed): TFixed; static;
+    class function Modulo(const ADividend, ADivisor: TFixed): TFixed; static;
   end;
 
 implementation
@@ -126,16 +141,16 @@ uses
 {$IFEND}
 
 // The 128 bit product of two unsigned 64 bit numbers, as four 32 bit parts
-procedure Multiply64x64(const A, B: UInt64; out AHigh, ALow: UInt64);
+procedure Multiply64x64(const ALeft, ARight: UInt64; out AHigh, ALow: UInt64);
 var
   LA0, LA1, LB0, LB1: UInt64;
   LP00, LP01, LP10, LP11: UInt64;
   LMiddle: UInt64;
 begin
-  LA0 := A and $FFFFFFFF;
-  LA1 := A shr 32;
-  LB0 := B and $FFFFFFFF;
-  LB1 := B shr 32;
+  LA0 := ALeft and $FFFFFFFF;
+  LA1 := ALeft shr 32;
+  LB0 := ARight and $FFFFFFFF;
+  LB1 := ARight shr 32;
   LP00 := LA0 * LB0;
   LP01 := LA0 * LB1;
   LP10 := LA1 * LB0;
@@ -169,8 +184,8 @@ begin
     Inc(Result);
 end;
 
-// The product of A and B divided by 65536 with the roundings of the x87 (see TFixedMath.Mul64)
-function WideMul64(const A, B: Int64): Int64;
+// The product of ALeft and ARight divided by 65536 with the roundings of the x87 (see TFixedMath.Mul64)
+function WideMul64(const ALeft, ARight: Int64): Int64;
 var
   LAbsA, LAbsB: UInt64;
   LHigh, LLow: UInt64;
@@ -182,14 +197,14 @@ var
   LCarry: Boolean;
   LQuotient: UInt64;
 begin
-  if A < 0 then
-    LAbsA := UInt64(0) - UInt64(A)
+  if ALeft < 0 then
+    LAbsA := UInt64(0) - UInt64(ALeft)
   else
-    LAbsA := UInt64(A);
-  if B < 0 then
-    LAbsB := UInt64(0) - UInt64(B)
+    LAbsA := UInt64(ALeft);
+  if ARight < 0 then
+    LAbsB := UInt64(0) - UInt64(ARight)
   else
-    LAbsB := UInt64(B);
+    LAbsB := UInt64(ARight);
   Multiply64x64(LAbsA, LAbsB, LHigh, LLow);
 
   // 2^80 / 2^16 = 2^64: it does not fit in an Int64, whatever the roundings
@@ -234,7 +249,7 @@ begin
   // 2^63 is Low(Int64) when it is negative and the integer indefinite when it is positive: the same
   if LQuotient >= UInt64(1) shl 63 then
     Exit(Low(Int64));
-  if (A < 0) <> (B < 0) then
+  if (ALeft < 0) <> (ARight < 0) then
     Result := -Int64(LQuotient)
   else
     Result := Int64(LQuotient);
@@ -280,140 +295,140 @@ begin
   Result := LQuotient;
 end;
 
-class function TFixedMath.Mul(const A, B: TFixed): TFixed;
+class function TFixedMath.Mul(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 16);
+  Result := Integer((Int64(ALeft) * ARight) shr 16);
 end;
 
-class function TFixedMath.MulShl3(const A, B: TFixed): TFixed;
+class function TFixedMath.MulShl3(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 16) shl 3;
+  Result := Integer((Int64(ALeft) * ARight) shr 16) shl 3;
 end;
 
-class function TFixedMath.MulShl4(const A, B: TFixed): TFixed;
+class function TFixedMath.MulShl4(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 16) shl 4;
+  Result := Integer((Int64(ALeft) * ARight) shr 16) shl 4;
 end;
 
-class function TFixedMath.MulShl5(const A, B: TFixed): TFixed;
+class function TFixedMath.MulShl5(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 16) shl 5;
+  Result := Integer((Int64(ALeft) * ARight) shr 16) shl 5;
 end;
 
-class function TFixedMath.MulShl8(const A, B: TFixed): TFixed;
+class function TFixedMath.MulShl8(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 16) shl 8;
+  Result := Integer((Int64(ALeft) * ARight) shr 16) shl 8;
 end;
 
-class function TFixedMath.MulShl10(const A, B: TFixed): TFixed;
+class function TFixedMath.MulShl10(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 16) shl 10;
+  Result := Integer((Int64(ALeft) * ARight) shr 16) shl 10;
 end;
 
-class function TFixedMath.MulShl14(const A, B: TFixed): TFixed;
+class function TFixedMath.MulShl14(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 16) shl 14;
+  Result := Integer((Int64(ALeft) * ARight) shr 16) shl 14;
 end;
 
-class function TFixedMath.MulDiv8(const A, B: TFixed): TFixed;
+class function TFixedMath.MulDiv8(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 19);
+  Result := Integer((Int64(ALeft) * ARight) shr 19);
 end;
 
-class function TFixedMath.MulDiv16(const A, B: TFixed): TFixed;
+class function TFixedMath.MulDiv16(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 20);
+  Result := Integer((Int64(ALeft) * ARight) shr 20);
 end;
 
-class function TFixedMath.MulDiv256(const A, B: TFixed): TFixed;
+class function TFixedMath.MulDiv256(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * B) shr 24);
+  Result := Integer((Int64(ALeft) * ARight) shr 24);
 end;
 
-class function TFixedMath.MulRounded(const A, B: TFixed): TFixed;
+class function TFixedMath.MulRounded(const ALeft, ARight: TFixed): TFixed;
 begin
   // The old code was Round(a / FRACUNIT * b): a / 65536 and the product are exact in the 64 bit
   // mantissa of the FPU, so this is the same number, also where Extended is a Double
-  Result := Integer(RoundDivide(Int64(A) * B, FIXED_ONE));
+  Result := Integer(RoundDivide(Int64(ALeft) * ARight, FIXED_ONE));
 end;
 
-class function TFixedMath.Mul88(const A, B: TFixed): TFixed;
+class function TFixedMath.Mul88(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(ShiftRight(A, 8)) * ShiftRight(B, 8)) shr 16);
+  Result := Integer((Int64(ShiftRight(ALeft, 8)) * ShiftRight(ARight, 8)) shr 16);
 end;
 
-class function TFixedMath.Mul8(const A, B: TFixed): TFixed;
+class function TFixedMath.Mul8(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(ShiftRight(A, 8)) * B) shr 16);
+  Result := Integer((Int64(ShiftRight(ALeft, 8)) * ARight) shr 16);
 end;
 
-class function TFixedMath.MulByInteger(const A, B: TFixed): TFixed;
+class function TFixedMath.MulByInteger(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(A) * ShiftRight(B, FIXED_FRACBITS)) shr 16);
+  Result := Integer((Int64(ALeft) * ShiftRight(ARight, FIXED_FRACBITS)) shr 16);
 end;
 
-class function TFixedMath.IntegerMul(const A, B: TFixed): TFixed;
+class function TFixedMath.IntegerMul(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := Integer((Int64(ShiftRight(A, FIXED_FRACBITS)) * B) shr 16);
+  Result := Integer((Int64(ShiftRight(ALeft, FIXED_FRACBITS)) * ARight) shr 16);
 end;
 
-class function TFixedMath.IntegerOfMul(const A, B: TFixed): TFixed;
+class function TFixedMath.IntegerOfMul(const ALeft, ARight: TFixed): TFixed;
 begin
-  Result := ShiftRight(Integer((Int64(A) * B) shr 16), FIXED_FRACBITS);
+  Result := ShiftRight(Integer((Int64(ALeft) * ARight) shr 16), FIXED_FRACBITS);
 end;
 
-class function TFixedMath.Divide(const A, B: TFixed): TFixed;
+class function TFixedMath.Divide(const ADividend, ADivisor: TFixed): TFixed;
 begin
-  if ShiftRight(AbsWrap(A), 14) >= AbsWrap(B) then
+  if ShiftRight(AbsWrap(ADividend), 14) >= AbsWrap(ADivisor) then
   begin
-    if (A xor B) < 0 then
+    if (ADividend xor ADivisor) < 0 then
       Result := FIXED_MIN
     else
       Result := FIXED_MAX;
   end
   else
-    Result := DivideRaw(A, B);
+    Result := DivideRaw(ADividend, ADivisor);
 end;
 
-class function TFixedMath.DividePositive(const A, B: TFixed): TFixed;
+class function TFixedMath.DividePositive(const ADividend, ADivisor: TFixed): TFixed;
 begin
-  if (A shr 14) >= B then
+  if (ADividend shr 14) >= ADivisor then
     Result := FIXED_MAX
   else
-    Result := DivideRaw(A, B);
+    Result := DivideRaw(ADividend, ADivisor);
 end;
 
-class function TFixedMath.DivideUnsigned(const A, B: Cardinal): Cardinal;
+class function TFixedMath.DivideUnsigned(const ADividend, ADivisor: Cardinal): Cardinal;
 var
   LQuotient: Int64;
 begin
-  if (B <= (A shr 14)) or (B = 0) then
+  if (ADivisor <= (ADividend shr 14)) or (ADivisor = 0) then
     Result := FIXED_MAX
   else
   begin
     // the processor divides the values as signed ones
-    LQuotient := (Int64(Integer(A)) shl 16) div Integer(B);
+    LQuotient := (Int64(Integer(ADividend)) shl 16) div Integer(ADivisor);
     if (LQuotient < FIXED_MIN) or (LQuotient > FIXED_MAX) then
       raise EMathCoreException.Create(SDivisionOverflow);
     Result := Cardinal(Integer(LQuotient));
   end;
 end;
 
-class function TFixedMath.OneMinusDivideUnsigned(const A, B: Cardinal): Cardinal;
+class function TFixedMath.OneMinusDivideUnsigned(const ADividend, ADivisor: Cardinal): Cardinal;
 begin
   // sub eax, FRACUNIT; neg eax: the same as FIXED_ONE - quotient, modulo 2^32
-  Result := Cardinal(FIXED_ONE) - DivideUnsigned(A, B);
+  Result := Cardinal(FIXED_ONE) - DivideUnsigned(ADividend, ADivisor);
 end;
 
-class function TFixedMath.DivideFast(const A, B: TFixed): TFixed;
+class function TFixedMath.DivideFast(const ADividend, ADivisor: TFixed): TFixed;
 begin
-  if B = 0 then
+  if ADivisor = 0 then
     Result := FIXED_MAX
   else
-    Result := DivideRaw(A, B);
+    Result := DivideRaw(ADividend, ADivisor);
 end;
 
-class function TFixedMath.DivideEx(const A, B: TFixed): TFixed;
+class function TFixedMath.DivideEx(const ADividend, ADivisor: TFixed): TFixed;
 var
   LValue: Double;
   LBits: Int64;
@@ -422,16 +437,16 @@ var
   LScaled: Integer;
 {$IFEND}
 begin
-  if B = 0 then
+  if ADivisor = 0 then
   begin
-    if A < 0 then
+    if ADividend < 0 then
       Result := FIXED_MIN
     else
       Result := FIXED_MAX;
   end
   else
   begin
-    LValue := ExtendedQuotient(A, B) * FIXED_ONE;
+    LValue := ExtendedQuotient(ADividend, ADivisor) * FIXED_ONE;
     if LValue < FIXED_MIN + 1 then
       Result := FIXED_MIN
     else if LValue > FIXED_MAX - 1 then
@@ -463,84 +478,84 @@ begin
   end;
 end;
 
-class function TFixedMath.DivideRaw(const A, B: TFixed): TFixed;
+class function TFixedMath.DivideRaw(const ADividend, ADivisor: TFixed): TFixed;
 var
   LQuotient: Int64;
 begin
-  if B = 0 then
+  if ADivisor = 0 then
     raise EMathCoreException.Create(SDivisionByZero);
-  LQuotient := (Int64(A) shl 16) div B;
+  LQuotient := (Int64(ADividend) shl 16) div ADivisor;
   if (LQuotient < FIXED_MIN) or (LQuotient > FIXED_MAX) then
     raise EMathCoreException.Create(SDivisionOverflow);
   Result := Integer(LQuotient);
 end;
 
-class function TFixedMath.ToInteger(const X: Integer): Integer;
+class function TFixedMath.ToInteger(const AValue: Integer): Integer;
 begin
-  Result := ShiftRight(X, FIXED_FRACBITS);
+  Result := ShiftRight(AValue, FIXED_FRACBITS);
 end;
 
-class function TFixedMath.FromSingle(const F: Single): TFixed;
+class function TFixedMath.FromSingle(const AValue: Single): TFixed;
 begin
-  Result := Round(F * FIXED_ONE);
+  Result := Round(AValue * FIXED_ONE);
 end;
 
-class function TFixedMath.FromDouble(const F: Double): TFixed;
+class function TFixedMath.FromDouble(const AValue: Double): TFixed;
 begin
-  Result := Round(F * FIXED_ONE);
+  Result := Round(AValue * FIXED_ONE);
 end;
 
-class function TFixedMath.FromExtended(const F: Extended): TFixed;
+class function TFixedMath.FromExtended(const AValue: Extended): TFixed;
 begin
-  Result := Round(F * FIXED_ONE);
+  Result := Round(AValue * FIXED_ONE);
 end;
 
-class function TFixedMath.ToSingle(const X: TFixed): Single;
+class function TFixedMath.ToSingle(const AValue: TFixed): Single;
 begin
-  Result := X / FIXED_ONE;
+  Result := AValue / FIXED_ONE;
 end;
 
-class function TFixedMath.ToDouble(const X: TFixed): Double;
+class function TFixedMath.ToDouble(const AValue: TFixed): Double;
 begin
-  Result := X / FIXED_ONE;
+  Result := AValue / FIXED_ONE;
 end;
 
-class function TFixedMath.ToExtended(const X: TFixed): Extended;
+class function TFixedMath.ToExtended(const AValue: TFixed): Extended;
 begin
-  Result := X / FIXED_ONE;
+  Result := AValue / FIXED_ONE;
 end;
 
-class function TFixedMath.Sqrt(const A: TFixed): TFixed;
+class function TFixedMath.Sqrt(const AValue: TFixed): TFixed;
 begin
-  Result := Round(System.Sqrt(A / FIXED_ONE) * FIXED_ONE);
+  Result := Round(System.Sqrt(AValue / FIXED_ONE) * FIXED_ONE);
 end;
 
-class function TFixedMath.Int64ToInteger(const X: Int64): Integer;
+class function TFixedMath.Int64ToInteger(const AValue: Int64): Integer;
 var
   LMagnitude: Int64;
 begin
   // bits 16..47 of the number, as the old code read them from memory
-  if X < 0 then
+  if AValue < 0 then
   begin
-    LMagnitude := -X;
+    LMagnitude := -AValue;
     Result := -Integer(Cardinal((LMagnitude shr 16) and $FFFFFFFF));
   end
   else
-    Result := Integer(Cardinal((X shr 16) and $FFFFFFFF));
+    Result := Integer(Cardinal((AValue shr 16) and $FFFFFFFF));
 end;
 
-class function TFixedMath.Mul64(const A, B: Int64): Int64;
+class function TFixedMath.Mul64(const ALeft, ARight: Int64): Int64;
 var
   LProduct: Int64;
   LQuotient: Int64;
   LRemainder: Int64;
 begin
-  if (A > -$80000000) and (A < $80000000) and (B > -$80000000) and (B < $80000000) then
+  if (ALeft > -$80000000) and (ALeft < $80000000) and (ARight > -$80000000) and (ARight < $80000000) then
   begin
     // The old code computed Round(a / 65536 * b) with the 64 bits of mantissa of the 32 bit FPU,
     // which hold the product (at most 62 bits) exactly: the result is the exact product divided
     // by 65536 and rounded to the nearest even. With Double (53 bits) it would be another number
-    LProduct := A * B;
+    LProduct := ALeft * ARight;
     LQuotient := LProduct div FIXED_ONE;
     LRemainder := Abs(LProduct - LQuotient * FIXED_ONE);
     if (LRemainder > FIXED_ONE div 2) or ((LRemainder = FIXED_ONE div 2) and Odd(LQuotient)) then
@@ -553,13 +568,13 @@ begin
     Result := LQuotient;
   end
   else
-    Result := WideMul64(A, B);
+    Result := WideMul64(ALeft, ARight);
 end;
 
-class function TFixedMath.ExtendedQuotient(const A, B: Double): Double;
+class function TFixedMath.ExtendedQuotient(const ADividend, ADivisor: Double): Double;
 {$IF SizeOf(Extended) > SizeOf(Double)}
 begin
-  Result := Extended(A) / Extended(B);
+  Result := Extended(ADividend) / Extended(ADivisor);
 end;
 {$ELSE}
 const
@@ -579,11 +594,11 @@ var
   LUnit: Double;
   LDelta: Double;
 begin
-  Result := A / B;
-  if (A = 0) or IsNan(Result) or IsInfinite(Result) or (Abs(Result) < 1E-290) then
+  Result := ADividend / ADivisor;
+  if (ADividend = 0) or IsNan(Result) or IsInfinite(Result) or (Abs(Result) < 1E-290) then
     Exit;
-  LNumerator := Abs(A);
-  LDenominator := Abs(B);
+  LNumerator := Abs(ADividend);
+  LDenominator := Abs(ADivisor);
   LQuotient := Abs(Result);
 
   // the exact remainder of the numerator less quotient * denominator (the product has up to 106 bits)
@@ -613,46 +628,46 @@ begin
       else
         Result := LQuotient - LUnit;
     end;
-  if (A < 0) <> (B < 0) then
+  if (ADividend < 0) <> (ADivisor < 0) then
     Result := -Result;
 end;
 {$IFEND}
 
-class function TFixedMath.FloatDivide(const A, B: Double): Double;
+class function TFixedMath.FloatDivide(const ADividend, ADivisor: Double): Double;
 var
   LA: Double;
   LB: Double;
 begin
-  if B = 0 then
+  if ADivisor = 0 then
   begin
-    if A < 0 then
+    if ADividend < 0 then
       Result := FIXED_MIN
     else
       Result := FIXED_MAX;
   end
   else
   begin
-    LA := A / FIXED_ONE;
-    LB := B / FIXED_ONE;
+    LA := ADividend / FIXED_ONE;
+    LB := ADivisor / FIXED_ONE;
     Result := ExtendedQuotient(LA, LB) * FIXED_ONE;
   end;
 end;
 
-class function TFixedMath.FloatMul(const A, B: Double): Double;
+class function TFixedMath.FloatMul(const ALeft, ARight: Double): Double;
 begin
-  Result := A / FIXED_ONE * B;
+  Result := ALeft / FIXED_ONE * ARight;
 end;
 
-class function TFixedMath.Modulo(const A, B: TFixed): TFixed;
+class function TFixedMath.Modulo(const ADividend, ADivisor: TFixed): TFixed;
 begin
-  if (B and (B - 1)) <> 0 then
+  if (ADivisor and (ADivisor - 1)) <> 0 then
   begin
-    Result := A mod B;
+    Result := ADividend mod ADivisor;
     if Result < 0 then
-      Result := Result + B;
+      Result := Result + ADivisor;
   end
   else
-    Result := A and (B - 1);
+    Result := ADividend and (ADivisor - 1);
 end;
 
 end.
