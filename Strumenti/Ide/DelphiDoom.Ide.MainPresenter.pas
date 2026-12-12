@@ -224,7 +224,7 @@ procedure TIdeMainPresenter.UpdateCaption;
 var
   LTab: string;
 begin
-  if FProject = nil then
+  if not Assigned(FProject) then
     Exit;
   if FProject.ShortFileName = '' then
     LTab := 'Untitled'
@@ -259,7 +259,7 @@ end;
 
 procedure TIdeMainPresenter.DoSave(const AFileName: string);
 begin
-  if FProject = nil then
+  if not Assigned(FProject) then
     Exit;
   FBusy.Enter;
   try
@@ -272,7 +272,7 @@ end;
 
 procedure TIdeMainPresenter.Save;
 begin
-  if FProject = nil then
+  if not Assigned(FProject) then
     Exit;
   if FProject.FileName = '' then
     SaveAs
@@ -284,7 +284,7 @@ procedure TIdeMainPresenter.SaveAs;
 var
   LFileName: string;
 begin
-  if FProject = nil then
+  if not Assigned(FProject) then
     Exit;
   if FFiles.PickProjectToSave(LFileName) then
     DoSave(LFileName);
@@ -292,20 +292,20 @@ end;
 
 procedure TIdeMainPresenter.Undo;
 begin
-  if (FProject <> nil) and FProject.CanUndo then
+  if Assigned(FProject) and FProject.CanUndo then
     FProject.Undo;
 end;
 
 procedure TIdeMainPresenter.Redo;
 begin
-  if (FProject <> nil) and FProject.CanRedo then
+  if Assigned(FProject) and FProject.CanRedo then
     FProject.Redo;
 end;
 
 function TIdeMainPresenter.CheckCanClose: Boolean;
 begin
   Result := True;
-  if (FProject = nil) or not FProject.Modified then
+  if not Assigned(FProject) or not FProject.Modified then
     Exit;
   case AskSaveProject of
     cfCancel:
@@ -332,7 +332,7 @@ var
   LFileNames: TArray<string>;
   LFileName: string;
 begin
-  if FProject = nil then
+  if not Assigned(FProject) then
     Exit;
   if FFiles.PickItemsToAdd(AKind, LFileNames) then
   begin
@@ -346,10 +346,10 @@ procedure TIdeMainPresenter.EditItem(const AName: string);
 var
   LItem: TIdeProjectItem;
 begin
-  if FProject = nil then
+  if not Assigned(FProject) then
     Exit;
   LItem := FProject.Find(AName);
-  if LItem = nil then
+  if not Assigned(LItem) then
     Exit;
   if LItem.Kind in [ikScript, ikCompiledScript, ikActor, ikProject] then
     FView.OpenEditor(LItem);
@@ -359,10 +359,10 @@ procedure TIdeMainPresenter.DeleteItem(const AName: string);
 var
   LItem: TIdeProjectItem;
 begin
-  if FProject = nil then
+  if not Assigned(FProject) then
     Exit;
   LItem := FProject.Find(AName);
-  if LItem = nil then
+  if not Assigned(LItem) then
     Exit;
   FView.CloseEditor(LItem);
   FProject.Delete(LItem);
@@ -371,7 +371,7 @@ end;
 
 function TIdeMainPresenter.CanRename(const AName: string; const AIsBranch: Boolean): Boolean;
 begin
-  if (FProject = nil) or AIsBranch then
+  if not Assigned(FProject) or AIsBranch then
     Exit(False);
   Result := FProject.CanRename(AName);
 end;
@@ -382,10 +382,10 @@ var
   LHadEditor: Boolean;
 begin
   Result := ANewName;
-  if (FProject = nil) or (ANewName = AOldName) or AIsBranch then
+  if not Assigned(FProject) or (ANewName = AOldName) or AIsBranch then
     Exit;
   LItem := FProject.Find(AOldName);
-  if LItem = nil then
+  if not Assigned(LItem) then
     Exit;
   LHadEditor := FView.HasEditor(LItem);
   if FProject.Rename(AOldName, ANewName) then
@@ -401,7 +401,7 @@ end;
 
 function TIdeMainPresenter.CanGeneratePk3: Boolean;
 begin
-  Result := (FProject <> nil) and (FProject.Count > 0);
+  Result := Assigned(FProject) and (FProject.Count > 0);
 end;
 
 procedure TIdeMainPresenter.GeneratePk3;

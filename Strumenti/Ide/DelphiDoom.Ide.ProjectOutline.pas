@@ -43,7 +43,7 @@ begin
   LActors := Result.AddRoot('Actors');
   LScripts := Result.AddRoot('Scripts');
   LCompiled := Result.AddRoot('Compiled Scripts');
-  if AProject = nil then
+  if not Assigned(AProject) then
     Exit;
   for LIndex := 0 to AProject.Count - 1 do
   begin

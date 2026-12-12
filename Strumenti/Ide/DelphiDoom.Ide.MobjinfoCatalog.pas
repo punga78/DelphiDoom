@@ -216,7 +216,7 @@ begin
   if (LNumber < 0) or (LNumber >= FTables.StateCount) then
     LNumber := FTables.StateNames.IndexOf(LValue);
   LFields := FTables.FieldsOf(LNumber);
-  if LFields = nil then
+  if not Assigned(LFields) then
     Exit;
   SetLength(Result, LFields.Count);
   for LField := 0 to LFields.Count - 1 do
