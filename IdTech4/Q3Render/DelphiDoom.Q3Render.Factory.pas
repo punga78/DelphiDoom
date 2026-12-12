@@ -71,7 +71,8 @@ uses
   DelphiDoom.Q3Render.Image.Catalog, DelphiDoom.Q3Render.Shader.Registry, DelphiDoom.Q3Render.Model.Registry,
   DelphiDoom.Q3Render.World.Loader, DelphiDoom.Q3Render.System, DelphiDoom.Q3Render.Host.Adapter,
   DelphiDoom.Q3Render.Shader.Table, DelphiDoom.Q3Render.Frame.Renderer,
-  DelphiDoom.Q3Render.Frame.GlCallCounter, DelphiDoom.Q3Render.Texture.Store;
+  DelphiDoom.Q3Render.Frame.GlCallCounter, DelphiDoom.Q3Render.Texture.Store, DelphiDoom.Q3Render.Files.TextSource,
+  DelphiDoom.Models.Q3Player.Skin.Intf;
 
 class function TQ3RenderFactory.CreateFiles(const AFileSystem: IGameFileSystem): IQ3RenderFiles;
 begin
@@ -103,13 +104,15 @@ begin
     TBspFactory.CreateVisibilityLoader, TBspFactory.CreateLightmapLoader, TBspFactory.CreateLightGridLoader,
     TBspFactory.CreateFaceLoader(AColorShift), TBspFactory.CreateTriangleLoader(AColorShift),
     TBspFactory.CreateFlareLoader, TBspFactory.CreatePatchLoader(AColorShift), AColorShift, ALog);
-  Result := TQ3RenderSystem.Create(LImages, LShaders, LModels, LWorld);
+  Result := TQ3RenderSystem.Create(LImages, LShaders, LModels, LWorld,
+    TQ3PlayerFactory.CreateSkinRegistry(TQ3RenderTextSource.Create(LFiles), ALog));
 end;
 
 class function TQ3RenderFactory.CreateHostRenderer(const AInner: IQ3HostRenderer; const ASystem: IQ3RenderSystem;
   const ALog: ILog): IQ3HostRenderer;
 begin
-  Result := TQ3HostRendererAdapter.Create(AInner, ASystem.Shaders, ASystem.Models, ASystem.WorldLoader, ALog);
+  Result := TQ3HostRendererAdapter.Create(AInner, ASystem.Shaders, ASystem.Models, ASystem.WorldLoader, ALog,
+    ASystem.Skins);
 end;
 
 class function TQ3RenderFactory.CreateTextureStore(const AApi: IQ3GlApi; const AFileSystem: IGameFileSystem;
@@ -139,7 +142,8 @@ begin
   LTable := TQ3ShaderTable.Create(ASystem.Shaders);
   LTableKeeper := LTable;
   LTable.RegisterExternalShaders;
-  LAdapter := TQ3HostRendererAdapter.Create(AInner, ASystem.Shaders, ASystem.Models, ASystem.WorldLoader, ALog);
+  LAdapter := TQ3HostRendererAdapter.Create(AInner, ASystem.Shaders, ASystem.Models, ASystem.WorldLoader, ALog,
+    ASystem.Skins);
   Result := LAdapter;
   LNow := ANowMilliseconds;
   if not Assigned(LNow) then
@@ -159,7 +163,11 @@ begin
       begin
         Result := LAdapter.HostModelHandle(AHostHandle);
       end,
-      LSettings, 640, 480, LNow, ASink, ATextures));
+      LSettings, 640, 480, LNow, ASink, ATextures,
+      function(AHostHandle: Integer): IQ3Skin
+      begin
+        Result := LAdapter.HostSkin(AHostHandle);
+      end));
 end;
 
 end.

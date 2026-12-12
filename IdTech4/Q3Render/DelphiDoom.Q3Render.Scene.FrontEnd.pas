@@ -14,17 +14,21 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Q3Render.Scene.FrontEnd;
+{$I DelphiDoom.Q3Render.inc}
 
 interface
 
 uses
   System.SysUtils, DelphiDoom.Collision.Q3.Types, DelphiDoom.Models.Static.Md3.Intf,
-  DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.Buffers,
+  DelphiDoom.Models.Q3Player.Skin.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Q3Render.Intf, DelphiDoom.Q3Render.Scene.Buffers,
   DelphiDoom.Q3Render.Draw.List, DelphiDoom.Q3Render.View.Culler, DelphiDoom.Q3Render.World.Surfaces;
 
 type
   /// <summary>Turns a handle of the module (the host numbers) into the index of the renderer's own table</summary>
   TQ3HandleMapper = reference to function(AHostHandle: Integer): Integer;
+
+  /// <summary>R_GetSkinByHandle for a skin handle of the module; nil for a handle that is not a skin</summary>
+  TQ3SkinMapper = reference to function(AHostHandle: Integer): IQ3Skin;
 
   /// <summary>R_AddDrawSurfCmd: a view was sorted; the surfaces are a copy of its range of the list</summary>
   TQ3DrawSurfsEvent = reference to procedure(const AView: TQ3FrontViewParms; const ARefDef: TQ3RefDef;
@@ -45,16 +49,16 @@ type
   /// </summary>
   /// <remarks>
   ///   Not ported: the views through a portal or a mirror (R_MirrorViewBySurface: the surfaces whose shader sorts as
-  ///   SS_PORTAL are counted in Stats.PortalSurfaces and stay in the list), the levels of detail of the md3 (lod 0),
-  ///   the skins (a model with a custom skin takes the default shader for its surfaces: the C does so for a skin
-  ///   that has no entry for the surface), the lighting of the entities and MD4 models
+  ///   SS_PORTAL are counted in Stats.PortalSurfaces and stay in the list), the lighting of the entities and MD4
+  ///   models
   /// </remarks>
-  TQ3FrontEnd = class
+  TQ3FrontEnd = class // stile-ok: S05 il record del risultato e il front end che lo scrive
   strict private
     FShaders: IQ3ShaderTable;
     FModels: IQ3ModelRegistry;
     FShaderMapper: TQ3HandleMapper;
     FModelMapper: TQ3HandleMapper;
+    FSkinMapper: TQ3SkinMapper;
     FSettings: TQ3RenderSettings;
     FBuffers: TQ3SceneBuffers;
     FList: TQ3DrawList;
@@ -88,16 +92,24 @@ type
     procedure GenerateDrawSurfs(var AView: TQ3FrontViewParms);
     procedure SortDrawSurfs(AFirst, ACount: Integer);
     procedure RenderView(var AParms: TQ3FrontViewParms);
+    function CustomSkinOf(const AEntity: TQ3RefEntity): IQ3Skin;
+    function Md3SurfaceShader(const AEntity: TQ3RefEntity; const ASkin: IQ3Skin;
+      const ASurfaceName: AnsiString; const AShaderNames: TArray<AnsiString>): Integer;
   public
+    /// <summary>Without ASkinMapper no custom skin is known: the surfaces take the shaders of the md3</summary>
     constructor Create(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
-      const AShaderMapper, AModelMapper: TQ3HandleMapper; const ASettings: TQ3RenderSettings);
+      const AShaderMapper, AModelMapper: TQ3HandleMapper; const ASettings: TQ3RenderSettings;
+      const ASkinMapper: TQ3SkinMapper = nil);
     destructor Destroy; override;
     /// <summary>RE_LoadWorldMap: the world the views draw (nil forgets it)</summary>
     procedure SetWorld(const AWorld: IQ3RenderWorld);
     /// <summary>RE_ClearScene, RE_AddRefEntityToScene, RE_AddPolyToScene, RE_AddDynamicLightToScene</summary>
     procedure ClearScene;
+    /// <summary>RE_AddRefEntityToScene</summary>
     procedure AddRefEntity(const AEntity: TQ3RefEntity);
+    /// <summary>RE_AddPolyToScene</summary>
     procedure AddPolys(AHostShader, ANumVerts: Integer; const AVerts: TArray<TQ3PolyVert>; ANumPolys: Integer);
+    /// <summary>RE_AddLightToScene and RE_AddAdditiveLightToScene</summary>
     procedure AddLight(const AOrigin: TQ3Vec3; AIntensity, ARed, AGreen, ABlue: Single; AAdditive: Boolean);
     /// <summary>
     ///   RE_RenderScene: a view of the scene, its surfaces added to the list and sorted. Without a world and without
@@ -106,13 +118,17 @@ type
     procedure RenderScene(const ARefDef: TQ3RefDef);
     /// <summary>The frame is over: R_ToggleSmpFrame</summary>
     procedure EndFrame;
+    /// <summary>The entities, polys and lights of the scenes</summary>
     property Buffers: TQ3SceneBuffers read FBuffers;
+    /// <summary>The drawSurfs of the frame</summary>
     property DrawList: TQ3DrawList read FList;
+    /// <summary>The counters of the front end</summary>
     property Stats: TQ3FrontEndStats read FStats;
     /// <summary>The view of the last RenderScene and where its sorted drawSurfs are in the list</summary>
     property LastResult: TQ3ViewResult read FLastResult;
     /// <summary>The height of the window (glConfig.vidHeight): the viewport of a view is counted from the bottom</summary>
     property VidHeight: Integer read FVidHeight write FVidHeight;
+    /// <summary>The cvars the front end was built with</summary>
     property Settings: TQ3RenderSettings read FSettings;
     /// <summary>Called for every view that was sorted (R_AddDrawSurfCmd), also for a view without surfaces</summary>
     property OnDrawSurfs: TQ3DrawSurfsEvent read FOnDrawSurfs write FOnDrawSurfs;
@@ -131,7 +147,8 @@ resourcestring
   SQ3RenderBadShaderSort = 'Shader ''%s'' with sort == SS_BAD';
 
 constructor TQ3FrontEnd.Create(const AShaders: IQ3ShaderTable; const AModels: IQ3ModelRegistry;
-  const AShaderMapper, AModelMapper: TQ3HandleMapper; const ASettings: TQ3RenderSettings);
+  const AShaderMapper, AModelMapper: TQ3HandleMapper; const ASettings: TQ3RenderSettings;
+  const ASkinMapper: TQ3SkinMapper);
 begin
   inherited Create;
   if not Assigned(AShaders) then
@@ -142,6 +159,7 @@ begin
   FModels := AModels;
   FShaderMapper := AShaderMapper;
   FModelMapper := AModelMapper;
+  FSkinMapper := ASkinMapper;
   FSettings := ASettings;
   FBuffers := TQ3SceneBuffers.Create(ASettings.MaxPolys, ASettings.MaxPolyVerts);
   FList := TQ3DrawList.Create(AShaders);
@@ -410,14 +428,50 @@ begin
     Result := 0;
 end;
 
+function TQ3FrontEnd.CustomSkinOf(const AEntity: TQ3RefEntity): IQ3Skin;
+begin
+  // a custom shader wins over the skin; a handle that is not a skin (customSkin >= tr.numSkins) is ignored
+  if (AEntity.CustomShader = 0) and (AEntity.CustomSkin > 0) and Assigned(FSkinMapper) then
+    Result := FSkinMapper(AEntity.CustomSkin)
+  else
+    Result := nil;
+end;
+
+function TQ3FrontEnd.Md3SurfaceShader(const AEntity: TQ3RefEntity; const ASkin: IQ3Skin;
+  const ASurfaceName: AnsiString; const AShaderNames: TArray<AnsiString>): Integer;
+var
+  LIndex: Integer;
+  LName: AnsiString;
+begin
+  if AEntity.CustomShader <> 0 then
+    Result := FShaderMapper(AEntity.CustomShader)
+  else if Assigned(ASkin) then
+  begin
+    // the surface of the skin with the same name (both lowercase); without one the default shader
+    if ASkin.FindShader(ASurfaceName, LName) then
+      Result := FShaders.FindShader(LName, LIGHTMAP_NONE)
+    else
+      Result := 0;
+  end
+  else if Length(AShaderNames) <= 0 then
+    Result := 0
+  else
+  begin
+    LIndex := AEntity.SkinNum mod Length(AShaderNames);
+    if LIndex < 0 then
+      LIndex := 0;
+    Result := FShaders.FindShader(AShaderNames[LIndex], LIGHTMAP_NONE);
+  end;
+end;
+
 procedure TQ3FrontEnd.AddMd3Surfaces(AEntityNumber: Integer; var AEntity: TQ3RefEntity; AHandle: Integer;
   const AModel: IMd3Model; const AView: TQ3FrontViewParms);
 var
   LPersonal: Boolean;
   LHeader: IMd3Model;
   LLod: Integer;
-  LSurface, LCull, LFog, LShader, LIndex: Integer;
-  LNames: TArray<AnsiString>;
+  LSurface, LCull, LFog, LShader: Integer;
+  LSkin: IQ3Skin;
   LReference: TQ3SurfaceRef;
 begin
   // third person objects are not added if the view is not through a portal
@@ -448,24 +502,12 @@ begin
   LReference.Kind := skMd3;
   LReference.Index := AEntityNumber;
   LReference.Lod := LLod;
+  LSkin := CustomSkinOf(AEntity);
   for LSurface := 0 to LHeader.NumSurfaces - 1 do
   begin
     LReference.Sub := LSurface;
-    LNames := LHeader.Surfaces[LSurface].Shaders;
-    if AEntity.CustomShader <> 0 then
-      LShader := FShaderMapper(AEntity.CustomShader)
-    else if AEntity.CustomSkin > 0 then
-      // the skins are not kept: the surface has no entry, which is the default shader
-      LShader := 0
-    else if Length(LNames) <= 0 then
-      LShader := 0
-    else
-    begin
-      LIndex := AEntity.SkinNum mod Length(LNames);
-      if LIndex < 0 then
-        LIndex := 0;
-      LShader := FShaders.FindShader(LNames[LIndex], LIGHTMAP_NONE);
-    end;
+    LShader := Md3SurfaceShader(AEntity, LSkin, LHeader.Surfaces[LSurface].Name,
+      LHeader.Surfaces[LSurface].Shaders);
     // stencil shadows and projection shadows: another surface with the shadow shader
     if (not LPersonal) and (FSettings.Shadows = 2) and (LFog = 0) and
       ((AEntity.RenderFx and (RF_NOSHADOW or RF_DEPTHHACK)) = 0) and
