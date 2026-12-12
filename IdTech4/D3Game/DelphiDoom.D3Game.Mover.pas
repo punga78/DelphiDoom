@@ -1,12 +1,13 @@
 {******************************************************************************}
 {                                                                              }
-{  DelphiDoom: Doom 3 game library - idMover (linear movement)                 }
+{  DelphiDoom: Doom 3 game library - idMover                                   }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idMover, the class   }
 {  of func_mover), reduced to the linear movement scripts ask for: moveTo,     }
-{  moveToPos, move, speed, time, accelTime, decelTime, stopMoving, isMoving    }
-{  and the wait for the end of the move (waitFor). Rotation, bobbing, swaying, }
-{  splines, sounds, portals, gui targets and pushing are not ported.           }
+{  moveToPos, move, speed, time, accelTime, decelTime, accelTo, decelTo,       }
+{  stopMoving, isMoving, the rotations, bob, sway and the wait for the end of  }
+{  the move (waitFor). Splines, sounds, portals, gui targets and pushing are   }
+{  not ported.                                                                 }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -20,6 +21,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.Mover;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -28,6 +31,7 @@ uses
   DelphiDoom.D3Game.PhysicsParametric;
 
 type
+  // stile-ok: S05 record di supporto usati solo da TD3Mover
   /// <summary>moveStage_t</summary>
   TD3MoveStage = (mvAcceleration, mvLinear, mvDeceleration, mvFinished);
 
@@ -44,7 +48,7 @@ type
   end;
 
   /// <summary>The movement in progress (<c>idMover::move</c>): the stage and the times of the next ones</summary>
-  TD3MoveState = record
+  TD3MoveState = record  // stile-ok: S05 record di supporto della sola classe
     Stage: TD3MoveStage;
     Acceleration: Integer;
     MoveTime: Integer;
@@ -52,6 +56,7 @@ type
     Dir: TIdVec3;
   end;
 
+  // stile-ok: S05 la sola classe della unit: i record sopra sono di supporto
   /// <summary>
   ///   idMover: an entity a script moves to a position (<c>moveToPos</c>), to an entity (<c>moveTo</c>) or along a
   ///   direction (<c>move</c>), at a speed or in a time, with acceleration and deceleration. The move is made of up to
@@ -88,6 +93,10 @@ type
     procedure EventStopMoving;
     procedure EventMoveTo(const AEntity: TD3Entity);
     procedure EventMoveDir(const AAngle, ADistance: Single);
+    procedure EventMoveAccelerateTo(const ASpeed, ATime: Single);
+    procedure EventMoveDecelerateTo(const ASpeed, ATime: Single);
+    procedure EventBob(const ASpeed, APhase: Single; const ADepth: TIdVec3);
+    procedure EventSway(const ASpeed, APhase: Single; const ADepth: TIdAngles);
     procedure EventSetMoveSpeed(const ASpeed: Single);
     procedure EventSetMoveTime(const ATime: Single);
     procedure EventSetAccelTime(const ATime: Single);
@@ -98,6 +107,7 @@ type
   public
     /// <summary>idMover::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>The EVENT lines of CLASS_DECLARATION( idEntity, idMover )</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>idMover::BeginMove: plans the stages from the destination, the speed or time, and the accel/decel times</summary>
     procedure BeginMove;
@@ -108,25 +118,39 @@ type
     procedure BeginRotation(const AStopWhenDone: Boolean);
     /// <summary>idMover::MoveToPos: the position is in world coordinates (converted to the master's space)</summary>
     procedure MoveToPos(const APos: TIdVec3);
+    /// <summary>The rotation in progress</summary>
     property Rot: TD3RotationState read FRot;
+    /// <summary>The angles the rotation goes to</summary>
     property DestAngles: TIdAngles read FDestAngles;
+    /// <summary>The thread that waits for the end of the rotation, 0 for none</summary>
     property RotateThread: Integer read FRotateThread;
+    /// <summary>Whether the rotation stops at the destination angles</summary>
     property StopRotation: Boolean read FStopRotation;
+    /// <summary>The movement in progress</summary>
     property Move: TD3MoveState read FMove;
+    /// <summary>The position the move goes to, in local coordinates</summary>
     property DestPosition: TIdVec3 read FDestPosition;
+    /// <summary>Milliseconds of a move</summary>
     property MoveTime: Integer read FMoveTime;
+    /// <summary>Units a second of a move, 0 to use the time</summary>
     property MoveSpeed: Single read FMoveSpeed;
+    /// <summary>Milliseconds of the acceleration</summary>
     property AccelTime: Integer read FAccelTime;
+    /// <summary>Milliseconds of the deceleration</summary>
     property DecelTime: Integer read FDecelTime;
+    /// <summary>The last command not yet waited for</summary>
     property LastCommand: TD3MoverCommand read FLastCommand;
+    /// <summary>The thread that waits for the end of the move, 0 for none</summary>
     property MoveThread: Integer read FMoveThread;
+    /// <summary>The parametric physics of the mover</summary>
     property PhysicsObj: TD3PhysicsParametric read FPhysicsObj;
   end;
 
 implementation
 
 uses
-  DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Extrapolate, DelphiDoom.D3Game.Types,
+  DelphiDoom.IdLib.Math.Math, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.MathCore.Float.Extrapolate,
+  DelphiDoom.D3Game.Types,
   DelphiDoom.D3Game.Physics.Intf, DelphiDoom.D3Game.PhysicsTime;
 
 const
@@ -135,6 +159,11 @@ const
   SAccelTime = 'Cannot set acceleration time less than 0.';
   SDecelTime = 'Cannot set deceleration time less than 0.';
   SEntityNotFound = 'Entity not found';
+  SAccelToTime = 'idMover::Event_MoveAccelerateTo: cannot set acceleration time less than 0.';
+  SAccelToStill = 'idMover::Event_MoveAccelerateTo: not moving.';
+  SDecelToTime = 'idMover::Event_MoveDecelerateTo: cannot set deceleration time less than 0.';
+  SDecelToStill = 'idMover::Event_MoveDecelerateTo: not moving.';
+  SSwaySpeed = 'idMover::Event_Sway: the speed cannot be 0.';
 
 class procedure TD3Mover.SpawnClass(const AInstance: TD3Class);
 var
@@ -230,6 +259,27 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Mover(ATarget).EventMoveDir(AArgs[0].FloatValue, AArgs[1].FloatValue);
+    end);
+  AType.AddEvent(AEvents.MoveAccelerateTo,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).EventMoveAccelerateTo(AArgs[0].FloatValue, AArgs[1].FloatValue);
+    end);
+  AType.AddEvent(AEvents.MoveDecelerateTo,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).EventMoveDecelerateTo(AArgs[0].FloatValue, AArgs[1].FloatValue);
+    end);
+  AType.AddEvent(AEvents.Bob,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).EventBob(AArgs[0].FloatValue, AArgs[1].FloatValue, AArgs[2].VectorValue);
+    end);
+  AType.AddEvent(AEvents.Sway,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Mover(ATarget).EventSway(AArgs[0].FloatValue, AArgs[1].FloatValue,
+        TIdAngles.FromVec3(AArgs[2].VectorValue));
     end);
   AType.AddEvent(AEvents.IsMoving,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
@@ -708,6 +758,116 @@ begin
   LDir := VectorForDir(AAngle);
   FDestPosition := LOrg + LDir * ADistance;
   BeginMove;
+end;
+
+procedure TD3Mover.EventMoveAccelerateTo(const ASpeed, ATime: Single);
+var
+  LDir: TIdVec3;
+  LOrg: TIdVec3;
+  LVelocity: Single;
+  LAt: Integer;
+begin
+  if ATime < 0 then
+    World.Error(SAccelToTime);
+  LDir := FPhysicsObj.GetLinearVelocity;
+  LVelocity := LDir.Normalize;
+  // if not moving already
+  if LVelocity = 0 then
+    World.Error(SAccelToStill);
+  // if already moving faster than the desired speed
+  if LVelocity >= ASpeed then
+    Exit;
+
+  LAt := TD3PhysicsTime.SnapToFrame(TDoomScriptConvert.SecToMs(ATime));
+  FLastCommand := mcMoving;
+  LOrg := FPhysicsObj.GetLocalOrigin;
+
+  // the direction and the destination of the move are not updated (as the original): when the ramp ends the stage is
+  // run again with the old direction, and the move ends by snapping to the old destination
+  FMove.Stage := mvAcceleration;
+  FMove.Acceleration := LAt;
+  FMove.MoveTime := 0;
+  FMove.Deceleration := 0;
+
+  FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_ACCELLINEAR, Game.GetTime, FMove.Acceleration, LOrg,
+    LDir * (ASpeed - LVelocity), LDir * LVelocity);
+end;
+
+procedure TD3Mover.EventMoveDecelerateTo(const ASpeed, ATime: Single);
+var
+  LDir: TIdVec3;
+  LOrg: TIdVec3;
+  LVelocity: Single;
+  LDt: Integer;
+begin
+  if ATime < 0 then
+    World.Error(SDecelToTime);
+  LDir := FPhysicsObj.GetLinearVelocity;
+  LVelocity := LDir.Normalize;
+  // if not moving already
+  if LVelocity = 0 then
+    World.Error(SDecelToStill);
+  // if already moving slower than the desired speed
+  if LVelocity <= ASpeed then
+    Exit;
+
+  LDt := TD3PhysicsTime.SnapToFrame(TDoomScriptConvert.SecToMs(ATime));
+  FLastCommand := mcMoving;
+  LOrg := FPhysicsObj.GetLocalOrigin;
+
+  FMove.Stage := mvDeceleration;
+  FMove.Acceleration := 0;
+  FMove.MoveTime := 0;
+  FMove.Deceleration := LDt;
+
+  FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_DECELLINEAR, Game.GetTime, FMove.Deceleration, LOrg,
+    LDir * (LVelocity - ASpeed), LDir * ASpeed);
+end;
+
+procedure TD3Mover.EventBob(const ASpeed, APhase: Single; const ADepth: TIdVec3);
+var
+  LStart: Single;
+  LDuration: Single;
+  LZero: TIdVec3;
+begin
+  LStart := ASpeed * 1000;
+  LStart := LStart * APhase;
+  LDuration := ASpeed * 500;
+  LZero.Zero;
+  // no end: no <reachedpos> is posted and the body never rests
+  FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_DECELSINE or ID_EXTRAPOLATION_NOSTOP, Trunc(LStart),
+    Trunc(LDuration), FPhysicsObj.GetLocalOrigin, ADepth * Single(2.0), LZero);
+end;
+
+procedure TD3Mover.EventSway(const ASpeed, APhase: Single; const ADepth: TIdAngles);
+var
+  LAngles: TIdAngles;
+  LAngularSpeed: TIdAngles;
+  LZero: TIdAngles;
+  LSquare: Single;
+  LDuration: Single;
+  LDivisor: Single;
+  LStart: Single;
+  LLength: Single;
+begin
+  // the original only asserts speed > 0: with 0 the times would not be numbers
+  if ASpeed = 0 then
+    World.Error(SSwaySpeed);
+  LAngles := FPhysicsObj.GetLocalAngles;
+  LSquare := ADepth.Pitch * ADepth.Pitch + ADepth.Yaw * ADepth.Yaw + ADepth.Roll * ADepth.Roll;
+  LDuration := TIdMath.Sqrt(LSquare) / ASpeed;
+  LDivisor := LDuration * ID_SQRT_1OVER2;
+  LZero.Zero;
+  // with no depth the duration is 0 and the speed (not a number in the original) is never read
+  if LDivisor <> 0 then
+    LAngularSpeed := ADepth / LDivisor
+  else
+    LAngularSpeed := LZero;
+  LStart := LDuration * 1000;
+  LStart := LStart * APhase;
+  LLength := LDuration * 1000;
+  FPhysicsObj.SetAngularExtrapolation(ID_EXTRAPOLATION_DECELSINE or ID_EXTRAPOLATION_NOSTOP, Trunc(LStart),
+    Trunc(LLength), LAngles, LAngularSpeed, LZero);
 end;
 
 procedure TD3Mover.EventSetMoveSpeed(const ASpeed: Single);

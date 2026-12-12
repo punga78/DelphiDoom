@@ -179,3 +179,5 @@ Il passo successivo di allora (composition root e programma `Doom3 -headless`, f
 **Fatto nell'ondata 25**: `idPlat` (`TD3Plat`, `func_plat`; dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato a Win32 e Win64, 11 test scritti e non eseguiti. **Passo successivo**: i mover periodici (`idRotater`, `idBobber`, `idPendulum`, `idRiser`), poi `idElevator` (porte per nome, piani, gui).
 
 **Fatto nell'ondata 26**: i mover periodici (`idMover_Periodic`, `idRotater`, `idBobber`, `idPendulum`, `idRiser`; dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato a Win32 e Win64, 7 test scritti e non eseguiti. **Passo successivo**: `idElevator` (porte per nome, piani, gui), oppure gli eventi di `idMover` ancora neutri (`bob`, `sway`, `moveAccelerateTo`, `moveDecelerateTo`).
+
+**Fatto nell'ondata 27**: gli eventi `accelTo`, `decelTo`, `bob` e `sway` di `idMover` (dettagli in `IdTech4\D3Game\CLAUDE.md`); compilato a Win32 e Win64, 8 test scritti e non eseguiti. **Passo successivo**: `idElevator` (porte per nome, piani, gui).

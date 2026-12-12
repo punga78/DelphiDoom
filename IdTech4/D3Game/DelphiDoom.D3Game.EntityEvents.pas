@@ -48,7 +48,9 @@ type
     Bind, BindPosition, Unbind, RemoveBinds, SpawnBind, StopRotating, RotateDownTo, RotateUpTo, RotateTo, Rotate,
     RotateOnce, IsRotating,
     // idEntity (colour and shader parameters)
-    GetShaderParm, SetShaderParm, SetShaderParms, SetColor, GetColor: TDoomScriptEventDef;
+    GetShaderParm, SetShaderParm, SetShaderParms, SetColor, GetColor,
+    // idMover: change of speed (accelTo, decelTo) and periodic motion (bob, sway)
+    MoveAccelerateTo, MoveDecelerateTo, Bob, Sway: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -112,6 +114,10 @@ begin
   SetShaderParms := AEvents.Define('setShaderParms', 'ffff');
   SetColor := AEvents.Define('setColor', 'fff');
   GetColor := AEvents.Define('getColor', '', 'v');
+  MoveAccelerateTo := AEvents.Define('accelTo', 'ff');
+  MoveDecelerateTo := AEvents.Define('decelTo', 'ff');
+  Bob := AEvents.Define('bob', 'ffv');
+  Sway := AEvents.Define('sway', 'ffv');
 end;
 
 end.
