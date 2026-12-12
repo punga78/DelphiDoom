@@ -342,6 +342,7 @@ implementation
 
 uses
   DelphiDoom.Renderer.Profiles,
+  DelphiDoom.Renderer.TextureNameSearch,
   DelphiDoom.TextureDefs.Types,
   DelphiDoom.Imaging.Types,
   DelphiDoom.Palette.Types,
@@ -1931,6 +1932,20 @@ end;
 //==============================================================================
 //
 {$ENDIF}
+// R_FindTextureNum
+// The search of IdTech1\Renderer on textures[]; the hash of the names stays here
+//
+//==============================================================================
+function R_FindTextureNum(const AName: string): TRendererTextureName;
+begin
+  // the name is the first field of texture_t: the library reads it through textures[]
+  Result := TRendererTextureNameSearch.Find(AName, PRendererTextureNameList(textures), numtextures, R_NameHash);
+  if Result.Kind = tnkTooLong then
+    I_Error('stringtochar8(): length of %s is > 8', [Result.Upper]);
+end;
+
+//==============================================================================
+//
 // R_CheckTextureNumForName
 // Check whether texture is available.
 // Filter out NoTexture indicator.
@@ -1938,43 +1953,14 @@ end;
 //==============================================================================
 function R_CheckTextureNumForName(const name: string): integer;
 var
-  i: integer;
-  s: string;
-  check: name8_t;
+  LName: TRendererTextureName;
 begin
+  LName := R_FindTextureNum(name);
   // "NoTexture" marker.
-  if name = '' then
-  begin
-    result := -1;
-    exit;
-  end;
-
-  // "NoTexture" marker.
-  if name[1] = '-' then
-  begin
-    result := 0;
-    exit;
-  end;
-
-  s := strupper(name);
-  check.s := TWadRoutines.stringtochar8(s);
-  result := R_NameHash.IndexOf(s);
-  if result >= 0 then
-    if result < numtextures then
-      if name8_t(textures[result].name).x[0] = check.x[0] then
-        if name8_t(textures[result].name).x[1] = check.x[1] then
-          exit;
-
-  for i := 0 to numtextures - 1 do
-    if name8_t(textures[i].name).x[0] = check.x[0] then
-      if name8_t(textures[i].name).x[1] = check.x[1] then
-      begin
-        result := i;
-        R_NameHash.Update(s, result);
-        exit;
-      end;
-
-  result := -1;
+  if LName.Kind = tnkNoTexture then
+    result := 0
+  else
+    result := LName.Index;
 end;
 
 //==============================================================================
@@ -1984,50 +1970,32 @@ end;
 //==============================================================================
 function R_SafeTextureNumForName(const name: string): integer;
 var
-  i: integer;
-  s: string;
-  check: name8_t;
+  LName: TRendererTextureName;
 begin
-  if name = '' then
-  begin
-    I_Warning('R_SafeTextureNumForName(): Texture name is null.'#13#10);
-    result := R_RendererProfile.MissingTexture;
-    exit;
-  end;
-
-  // "NoTexture" marker.
-  if name[1] = '-' then
-  begin
-    result := R_RendererProfile.MissingTexture;
-    exit;
-  end;
-
-  s := strupper(name);
-  check.s := TWadRoutines.stringtochar8(s);
-  result := R_NameHash.IndexOf(s);
-  if result >= 0 then
-    if result < numtextures then
-      if name8_t(textures[result].name).x[0] = check.x[0] then
-        if name8_t(textures[result].name).x[1] = check.x[1] then
-          exit;
-
-  for i := 0 to numtextures - 1 do
-    if name8_t(textures[i].name).x[0] = check.x[0] then
-      if name8_t(textures[i].name).x[1] = check.x[1] then
+  LName := R_FindTextureNum(name);
+  case LName.Kind of
+    tnkEmpty:
       begin
-        result := i;
-        R_NameHash.Update(s, result);
-        exit;
+        I_Warning('R_SafeTextureNumForName(): Texture name is null.'#13#10);
+        result := R_RendererProfile.MissingTexture;
       end;
-
+    // "NoTexture" marker.
+    tnkNoTexture:
+      result := R_RendererProfile.MissingTexture;
+    tnkFound:
+      result := LName.Index;
+  else
+    begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [name]);
+      I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [name]);
 {$ELSE}
-  // the name of a custom colormap is not missing
-  if R_CustomColorMapForName(name) < 0 then
-    I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [name]);
+      // the name of a custom colormap is not missing
+      if R_CustomColorMapForName(name) < 0 then
+        I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [name]);
 {$ENDIF}
-  result := renderer_profile.MissingTexture;
+      result := renderer_profile.MissingTexture;
+    end;
+  end;
 end;
 
 //==============================================================================

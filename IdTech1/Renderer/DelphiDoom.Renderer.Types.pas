@@ -44,6 +44,33 @@ type
   /// <summary>A malformed input of the renderer library (tables that do not match)</summary>
   ERendererException = class(Exception);
 
+  /// <summary>What a name of a texture turned out to be</summary>
+  TRendererTextureNameKind = (
+    /// <summary>The empty name</summary>
+    tnkEmpty,
+    /// <summary>A name that starts with '-': no texture</summary>
+    tnkNoTexture,
+    /// <summary>More than 8 characters: an error for the engine</summary>
+    tnkTooLong,
+    tnkFound,
+    tnkNotFound);
+
+  /// <summary>The answer of TRendererTextureNameSearch.Find</summary>
+  TRendererTextureName = record
+    Kind: TRendererTextureNameKind;
+    /// <summary>The number of the texture when Kind is tnkFound, -1 otherwise</summary>
+    Index: Integer;
+    /// <summary>The name in upper case (ASCII only); empty for tnkEmpty and tnkNoTexture</summary>
+    Upper: string;
+  end;
+
+  /// <summary>
+  ///   One pointer for each texture, to a record that starts with the 8 bytes of its name: the
+  ///   layout of the textures of the engine, read where it is without copies
+  /// </summary>
+  TRendererTextureNameList = array[0..$FFFF] of Pointer;
+  PRendererTextureNameList = ^TRendererTextureNameList;
+
   /// <summary>Where a patch is placed on a texture</summary>
   TRendererTexturePatch = record
     /// <summary>The lump of the patch, as the engine numbers it (the library never reads it)</summary>
