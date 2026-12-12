@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Video.Factory;
 
+{$I DelphiDoom.Video.inc}
+
 interface
 
 uses
@@ -17,16 +19,23 @@ uses
   DelphiDoom.Video.Types,
   DelphiDoom.Video.Intf,
   DelphiDoom.Video.ModeChanger.Intf,
-  DelphiDoom.Video.PageDrawer.Intf;
+  DelphiDoom.Video.PageDrawer.Intf,
+  DelphiDoom.Video.WindowHost.Intf,
+  DelphiDoom.Video.WindowMessages.Intf;
 
 type
   /// <summary>The only place that knows the classes behind the video contracts</summary>
   TVideoFactory = class
   public
+    /// <summary>The converter of the 256 colour palettes of the game</summary>
     class function CreatePaletteConverter: IPaletteConverter; static;
+    /// <summary>The limiter that keeps a window inside the screen measured by AMetrics</summary>
     class function CreateSizeLimiter(const AMetrics: IDisplayMetrics): ISizeLimiter; static;
+    /// <summary>The rule of the screen widths that stall the memory</summary>
     class function CreateMemoryStallHack: IMemoryStallHack; static;
+    /// <summary>The measures of the screen of Windows</summary>
     class function CreateWindowsDisplayMetrics: IDisplayMetrics; static;
+    /// <summary>The screen modes that Windows gives</summary>
     class function CreateWindowsDisplayModeSource: IDisplayModeSource; static;
     /// <summary>The catalog of the screen modes that ASource gives</summary>
     class function CreateDisplayModeCatalog(const ASource: IDisplayModeSource): IDisplayModeCatalog; static;
@@ -47,6 +56,8 @@ type
     class function CreateTileScreen(const AHost: IVideoTileHost): IVideoTileScreen; static;
     /// <summary>The services on the screen of Windows</summary>
     class function CreateServices: IVideoServices; static;
+    /// <summary>The handling of the messages of the game window, with its effects on AHost</summary>
+    class function CreateWindowMessages(const AHost: IVideoWindowHost): IVideoWindowMessages; static;
   end;
 
 implementation
@@ -57,7 +68,8 @@ uses
   DelphiDoom.Video.Services, DelphiDoom.Video.DisplayModeCatalog,
   DelphiDoom.Video.WindowsDisplayModeSource, DelphiDoom.Video.ScreenSizeResolver,
   DelphiDoom.Video.DeferredNotifications, DelphiDoom.Video.ModeChanger,
-  DelphiDoom.Video.PageDrawer, DelphiDoom.Video.TileScreen;
+  DelphiDoom.Video.PageDrawer, DelphiDoom.Video.TileScreen,
+  DelphiDoom.Video.WindowMessages;
 
 { TVideoFactory }
 
@@ -124,6 +136,11 @@ class function TVideoFactory.CreateServices: IVideoServices;
 begin
   Result := TVideoServices.Create(CreatePaletteConverter,
     CreateSizeLimiter(CreateWindowsDisplayMetrics), CreateMemoryStallHack);
+end;
+
+class function TVideoFactory.CreateWindowMessages(const AHost: IVideoWindowHost): IVideoWindowMessages;
+begin
+  Result := TVideoWindowMessages.Create(AHost);
 end;
 
 end.

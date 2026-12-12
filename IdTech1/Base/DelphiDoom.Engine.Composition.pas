@@ -173,6 +173,8 @@ uses
   DelphiDoom.Engine.Texture.DrawTextures,
   DelphiDoom.Video.PageDrawer.Intf,
   DelphiDoom.Engine.Video.PageHost,
+  DelphiDoom.Engine.Video.WindowHost,
+  DelphiDoom.Video.WindowMessages.Intf,
   w_sprite,
   r_pk3textures,
 {$IFDEF OPENGL}
@@ -722,6 +724,7 @@ function ComposeInput(const ALog: ILog; const AParity: IParitySwitch): IInputPol
 var
   LWindow: TFunc<THandle>;
   LPoller: IInputPoller;
+  LWindowMessages: IVideoWindowMessages;
 begin
   LWindow :=
     function: THandle
@@ -738,10 +741,11 @@ begin
   Result := LPoller;
   I_ConfigureInput(LPoller);
   G_ConfigureInput(LPoller);
+  LWindowMessages := TVideoFactory.CreateWindowMessages(TEngineVideoWindowHost.Create(LPoller));
 {$IFDEF OPENGL}
-  GL_ConfigureInput(LPoller);
+  GL_ConfigureWindowMessages(LWindowMessages);
 {$ELSE}
-  I_ConfigureWindowInput(LPoller);
+  I_ConfigureWindowMessages(LWindowMessages);
 {$ENDIF}
 end;
 

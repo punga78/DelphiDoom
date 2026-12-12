@@ -6,8 +6,8 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 
 ## Contenuto
 
-- Unit nella cartella: 11 (nome a punti `DelphiDoom.Video.*`).
-- Interfacce dichiarate: `IDisplayMetrics`, `IDisplayModeCatalog`, `IDisplayModeSource`, `IMemoryStallHack`, `IScreenSizeResolver`, `ISizeLimiter`, `IVideoServices`.
+- Unit nella cartella: 32 (nome a punti `DelphiDoom.Video.*`).
+- Interfacce dichiarate: `IDisplayMetrics`, `IDisplayModeCatalog`, `IDisplayModeSource`, `IMemoryStallHack`, `IScreenSizeResolver`, `ISizeLimiter`, `IVideoServices`, `IVideoWindowHost`, `IVideoWindowMessages`.
 - Punto di creazione delle classi: `DelphiDoom.Video.Factory`.
 
 ## Prova

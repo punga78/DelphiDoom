@@ -28,26 +28,26 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
+unit i_main;
+
 {$I Doom32.inc}
 
 {$WARN SYMBOL_DEPRECATED OFF}
-
-unit i_main;
 
 interface
 
 uses
   Windows,
-  DelphiDoom.Input.Intf;
+  DelphiDoom.Video.WindowMessages.Intf;
 
 //==============================================================================
 //
-// I_ConfigureWindowInput
-// The poller of the input: the window tells it when it gains or loses the focus.
-// The composition root calls it
+// I_ConfigureWindowMessages
+// What the window does with its messages. The composition root calls it; without
+// it DoomMain stops with I_Error
 //
 //==============================================================================
-procedure I_ConfigureWindowInput(const APoller: IInputPoller);
+procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
 
 //==============================================================================
 //
@@ -64,7 +64,6 @@ implementation
 
 uses
   d_delphi,
-  Messages,
   doomdef,
   g_game,
   i_system,
@@ -74,18 +73,21 @@ uses
   d_main,
   DelphiDoom.Video.Types;
 
+const
+  SMissingWindowMessages = 'I_ConfigureWindowMessages() was not called: the window messages are missing';
+
 var
-  // given by the composition root (I_ConfigureWindowInput)
-  window_input: IInputPoller = nil;
+  // given by the composition root (I_ConfigureWindowMessages)
+  window_messages: IVideoWindowMessages = nil;
 
 //==============================================================================
 //
-// I_ConfigureWindowInput
+// I_ConfigureWindowMessages
 //
 //==============================================================================
-procedure I_ConfigureWindowInput(const APoller: IInputPoller);
+procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
 begin
-  window_input := APoller;
+  window_messages := AMessages;
 end;
 
 //==============================================================================
@@ -93,56 +95,15 @@ end;
 // WindowProc
 //
 //==============================================================================
-function WindowProc(hWnd: HWND; Msg: UINT; wParam: WPARAM;
-  lParam: LPARAM): LRESULT; stdcall; export;
+function WindowProc(AWindow: HWND; AMessage: UINT; AWParam: WPARAM;
+  ALParam: LPARAM): LRESULT; stdcall; export;
 begin
-  if not I_GameFinished then
-  begin
-    case Msg of
-      WM_SETCURSOR:
-        begin
-          SetCursor(0);
-        end;
-      WM_SYSCOMMAND:
-        begin
-          if (wParam = SC_SCREENSAVE) or (wParam = SC_MINIMIZE) then
-          begin
-            result := 0;
-            exit;
-          end;
-          if (fullscreen = FULLSCREEN_EXCLUSIVE) and (wParam = SC_TASKLIST) then
-          begin
-            result := 0;
-            exit;
-          end;
-        end;
-      WM_SIZE:
-        begin
-          result := 0;
-          exit;
-        end;
-      WM_ACTIVATE:
-        begin
-          InBackground := (LOWORD(wparam) = WA_INACTIVE) or (HIWORD(wparam) <> 0);
-          if window_input <> nil then
-            window_input.Synchronize(not InBackground);
-        end;
-      WM_CLOSE:
-        begin
-          result := 0; // Preserve closing window by pressing Alt + F4
-          exit;
-        end;
-      WM_DESTROY:
-        begin
-          result := 0;
-          ShowWindow(hWnd, SW_HIDE);
-          I_Destroy(0);
-          exit;
-        end;
-    end;
-  end;
+  // no handler only after the finalization of the units: the window behaves like any other
+  if Assigned(window_messages) then
+    if window_messages.Handle(AWindow, AMessage, AWParam, fullscreen = FULLSCREEN_EXCLUSIVE, Result) then
+      Exit;
 
-  result := DefWindowProc(hWnd, Msg, WParam, LParam);
+  Result := DefWindowProc(AWindow, AMessage, AWParam, ALParam);
 end;
 
 //==============================================================================
@@ -152,39 +113,42 @@ end;
 //==============================================================================
 procedure DoomMain;
 var
-  WindowClass: TWndClass;
-  exStyle: integer;
-  caption: string;
+  LWindowClass: TWndClass;
+  LExStyle: integer;
+  LCaption: string;
 begin
+  if not Assigned(window_messages) then
+    I_Error(SMissingWindowMessages);
+
   I_SetDPIAwareness;
 
   NATIVEWIDTH := I_ScreenWidth;
   NATIVEHEIGHT := I_ScreenHeight;
 
-  ZeroMemory(@WindowClass, SizeOf(WindowClass));
-  WindowClass.lpfnWndProc := @WindowProc;
-  WindowClass.hbrBackground := GetStockObject(DKGRAY_BRUSH);
-  WindowClass.lpszClassName := WINCLASSNAME;
+  ZeroMemory(@LWindowClass, SizeOf(LWindowClass));
+  LWindowClass.lpfnWndProc := @WindowProc;
+  LWindowClass.hbrBackground := GetStockObject(DKGRAY_BRUSH);
+  LWindowClass.lpszClassName := WINCLASSNAME;
   if HPrevInst = 0 then
   begin
-    WindowClass.hInstance := HInstance;
-    WindowClass.hIcon := LoadIcon(HInstance, 'MAINICON');
-    WindowClass.hCursor := 0;
-    if RegisterClass(WindowClass) = 0 then
+    LWindowClass.hInstance := HInstance;
+    LWindowClass.hIcon := LoadIcon(HInstance, 'MAINICON');
+    LWindowClass.hCursor := 0;
+    if RegisterClass(LWindowClass) = 0 then
       halt(1);
   end;
 
   if fullscreen = FULLSCREEN_EXCLUSIVE then
-    exStyle := WS_EX_TOPMOST
+    LExStyle := WS_EX_TOPMOST
   else
-    exStyle := 0;
+    LExStyle := 0;
 
-  caption := TMainRoutines.D_Version + ' - ' + TMainRoutines.D_VersionBuilt;
+  LCaption := TMainRoutines.D_Version + ' - ' + TMainRoutines.D_VersionBuilt;
 
   hMainWnd := CreateWindowEx(
-    exStyle,
-    WindowClass.lpszClassName,
-    PChar(caption),
+    LExStyle,
+    LWindowClass.lpszClassName,
+    PChar(LCaption),
     WINDOW_STYLE_FS,
     windowxpos, windowypos, 0, 0,
     0,
