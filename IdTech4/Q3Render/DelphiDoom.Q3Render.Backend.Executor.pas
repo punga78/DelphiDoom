@@ -1162,6 +1162,8 @@ begin
       EndSurface;
     FCurrentEntityWorld := False;
     FCurrentEntity := Default(TQ3RefEntity);
+    // backEnd.entity2D is never lit
+    FEntityLight := Default(TQ3EntityShading);
     for LIndex := 0 to 3 do
       FCurrentEntity.ShaderRGBA[LIndex] := 255;
     BeginSurface(ACommand.Shader, 0);
