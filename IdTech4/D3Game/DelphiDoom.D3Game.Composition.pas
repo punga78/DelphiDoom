@@ -27,7 +27,8 @@ uses
   DelphiDoom.Collision.Intf, DelphiDoom.DoomScript.Intf, DelphiDoom.DoomScript.Machine,
   DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
-  DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld;
+  DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
+  DelphiDoom.D3Game.GravityCVar.Intf;
 
 type
   /// <summary>
@@ -52,6 +53,7 @@ type
     FBridge: TD3ScriptBridge;
     FClip: TD3Clip;
     FClasses: TD3ClassSystem;
+    FGravity: ID3GravityCVar;
     FGame: TD3GameLocal;
     FRunner: ID3GameRunner;
     FCommands: ID3SessionCommandSource;
@@ -93,7 +95,7 @@ uses
   DelphiDoom.D3Game.MapSteps.Skill, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.MapCollision,
   DelphiDoom.D3Game.MapScript, DelphiDoom.D3Game.MapRunner, DelphiDoom.D3Game.PlayerMapLoader,
   DelphiDoom.D3Game.EventCatalog, DelphiDoom.D3Game.SysWorldEvents, DelphiDoom.D3Game.StaticEntity,
-  DelphiDoom.D3Game.Plat,
+  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light;
 
 const
@@ -174,6 +176,7 @@ begin
   LScriptCVars := LCVars;
   LWorldCVars := LCVars;
   LSkillCVar := LCVars;
+  FGravity := LCVars;
 
   // the machine is built before the game
   FScriptHost := TD3ScriptHost.Create(LScriptCVars, APrinter);
@@ -223,6 +226,7 @@ begin
   TD3TargetClasses.Declare(FClasses, FEvents, FGame);
   TD3Light.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Plat.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

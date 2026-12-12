@@ -55,4 +55,6 @@ Dettagli, decisioni, difetti del C++ conservati e parita' (7 scenari su 1410 rig
 
 **Ondata 25**: `idPlat` (`TD3Plat`, i `func_plat`): riposa in basso, sale quando un giocatore vivo tocca il trigger sopra di lui e torna dopo `wait`; `no_touch`, `height`/`lip`, `time`/`speed`, `accel_time`/`decel_time`. Si dichiara con `TD3Plat.Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
 
+**Ondata 26**: i mover periodici `TD3Rotater`, `TD3Bobber`, `TD3Pendulum` e `TD3Riser` (`func_rotating`, `func_bobbing`, `func_pendulum`, `func_riser`), dichiarati da `TD3MoverPeriodicClasses.Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
+
 Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le luci, gli oggetti, le animazioni, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).
