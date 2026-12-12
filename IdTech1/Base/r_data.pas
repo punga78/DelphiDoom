@@ -343,6 +343,7 @@ implementation
 uses
   DelphiDoom.Renderer.Profiles,
   DelphiDoom.Renderer.FlatNameSearch,
+  DelphiDoom.Renderer.FlatRecord,
   DelphiDoom.Renderer.TextureNameSearch,
   DelphiDoom.TextureDefs.Types,
   DelphiDoom.Imaging.Types,
@@ -1477,16 +1478,13 @@ begin
   for LIndex := 0 to numflats - 1 do
   begin
     LFlat := malloc(SizeOf(flat_t));
+    TRendererFlatRecord.Clear(LFlat, SizeOf(flat_t));
     LFlat.name := TWadRoutines.W_GetNameForNum(firstflat + LIndex);
     LFlat.translation := LIndex;
     LFlat.lump := TWadRoutines.W_GetNumForName(string(LFlat.name));
-{$IFNDEF OPENGL}
-    LFlat.flat32 := nil;
-{$ENDIF}
     // JVAL: 9 December 2007, Added terrain types
     LFlat.terraintype := R_FlatTerrainType(LFlat.name);
     flats[LIndex] := LFlat;
-    flats[LIndex].size := 0;
   end;
   R_ParseFlatInfoLumps;
 end;
@@ -1779,7 +1777,7 @@ end;
 //
 // R_AppendFlat
 // A flat of a lump outside F_START, F_END: the new number is the last one.
-// size is not set, as it never was for the flats appended by name
+// The fields that are not written here are zero: size 0 means no FLATINFO size
 //
 //==============================================================================
 function R_AppendFlat(const ALump: integer): integer;
@@ -1789,12 +1787,10 @@ begin
   inc(numflats);
 
   flats[result] := malloc(SizeOf(flat_t));
+  TRendererFlatRecord.Clear(flats[result], SizeOf(flat_t));
   flats[result].name := TWadRoutines.W_GetNameForNum(ALump);
   flats[result].translation := result;
   flats[result].lump := ALump;
-{$IFNDEF OPENGL}
-  flats[result].flat32 := nil;
-{$ENDIF}
   // JVAL: 9 December 2007, Added terrain types
   flats[result].terraintype := R_FlatTerrainType(flats[result].name);
 end;
@@ -1892,20 +1888,7 @@ begin
       I_Error('R_NewFlatNumForLump(): Invalid lump = %d', [ALump]);
 
     // JVAL: Found a flat outside F_START, F_END
-    result := numflats;
-    realloc(pointer(flats), numflats * SizeOf(pointer), (numflats + 1) * SizeOf(pointer));
-    inc(numflats);
-
-    flats[result] := malloc(SizeOf(flat_t));
-    flats[result].name := TWadRoutines.W_GetNameForNum(ALump);
-    flats[result].translation := result;
-    flats[result].lump := ALump;
-{$IFNDEF OPENGL}
-    flats[result].flat32 := nil;
-{$ENDIF}
-    // JVAL: 9 December 2007, Added terrain types
-    flats[result].terraintype := R_FlatTerrainType(flats[result].name);
-    flats[result].size := 0;
+    result := R_AppendFlat(ALump);
   end
 end;
 

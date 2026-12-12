@@ -1100,6 +1100,7 @@ uses
   DelphiDoom.Renderer.Intf in '..\Renderer\DelphiDoom.Renderer.Intf.pas',
   DelphiDoom.Renderer.TextureLookup in '..\Renderer\DelphiDoom.Renderer.TextureLookup.pas',
   DelphiDoom.Renderer.FlatNameSearch in '..\Renderer\DelphiDoom.Renderer.FlatNameSearch.pas',
+  DelphiDoom.Renderer.FlatRecord in '..\Renderer\DelphiDoom.Renderer.FlatRecord.pas',
   DelphiDoom.Renderer.TextureNameSearch in '..\Renderer\DelphiDoom.Renderer.TextureNameSearch.pas',
   DelphiDoom.Renderer.SpriteDefs in '..\Renderer\DelphiDoom.Renderer.SpriteDefs.pas',
   DelphiDoom.Renderer.FunctionRows in '..\Renderer\DelphiDoom.Renderer.FunctionRows.pas',
