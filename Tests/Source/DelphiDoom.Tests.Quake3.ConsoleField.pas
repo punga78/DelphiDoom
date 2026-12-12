@@ -46,6 +46,20 @@ type
     procedure ClearDovrebbeSvuotare;
     [Test]
     procedure RipristinareDovrebbeTenereLaPrimaColonnaOltreIlCursore;
+    [Test]
+    procedure IncollareDovrebbeInserireAlCursore;
+    [Test]
+    procedure IncollareDovrebbeFermarsiAllaPrimaFineDiRiga;
+    [Test]
+    procedure IncollareDovrebbeSaltareLeFiniDiRigaDavanti;
+    [Test]
+    procedure IncollareUnBackspaceDavantiDovrebbeCancellare;
+    [Test]
+    procedure IncollareDovrebbeScartareControlliEByteAlti;
+    [Test]
+    procedure IncollareIControlliDiRigaDovrebbeAgireComeBattuti;
+    [Test]
+    procedure IncollareOltreIl255CarattereDovrebbeTroncare;
   end;
 
 implementation
@@ -159,6 +173,63 @@ begin
   FField.Restore(LState);
   Assert.AreEqual<Integer>(3, FField.State.Cursor);
   Assert.AreEqual<Integer>(50, FField.State.Scroll);
+end;
+
+procedure TTestQ3ConsoleField.IncollareDovrebbeInserireAlCursore;
+begin
+  Write('ad');
+  FField.MoveLeft;
+  // ` e ~ entrano: il filtro del tasto della console e' solo di CL_CharEvent
+  FField.Paste('b`~c');
+  CheckShown('ab`~cd', 5);
+end;
+
+procedure TTestQ3ConsoleField.IncollareDovrebbeFermarsiAllaPrimaFineDiRiga;
+begin
+  FField.Paste('uno'#13#10'due');
+  FField.Paste(' tre'#8'quattro');
+  Assert.AreEqual('uno tre', string(FField.Text));
+end;
+
+procedure TTestQ3ConsoleField.IncollareDovrebbeSaltareLeFiniDiRigaDavanti;
+begin
+  // strtok salta i delimitatori iniziali senza toglierli; il CR e il LF sono controlli ignorati
+  FField.Paste(#13#10'uno'#10'due');
+  Assert.AreEqual('uno', string(FField.Text));
+end;
+
+procedure TTestQ3ConsoleField.IncollareUnBackspaceDavantiDovrebbeCancellare;
+begin
+  Write('abc');
+  FField.Paste(#8'z');
+  Assert.AreEqual('abz', string(FField.Text));
+  FField.Paste(#8#8);
+  Assert.AreEqual('a', string(FField.Text), 'solo delimitatori: restano tutti');
+end;
+
+procedure TTestQ3ConsoleField.IncollareDovrebbeScartareControlliEByteAlti;
+begin
+  // tab, ctrl-v (che nel C incollerebbe di nuovo senza fine) e la e accentata, negativa in un char del C
+  FField.Paste('a'#9'b'#22'c'#$E8'd'#127);
+  Assert.AreEqual('abcd'#127, string(FField.Text));
+end;
+
+procedure TTestQ3ConsoleField.IncollareIControlliDiRigaDovrebbeAgireComeBattuti;
+begin
+  Write('vecchia');
+  FField.Paste(#3'bc'#1'a'#5'd');
+  CheckShown('abcd', 4);
+end;
+
+procedure TTestQ3ConsoleField.IncollareOltreIl255CarattereDovrebbeTroncare;
+var
+  LText: AnsiString;
+begin
+  Write('x');
+  SetLength(LText, 300);
+  FillChar(LText[1], Length(LText), Ord('a'));
+  FField.Paste(LText);
+  Assert.AreEqual<Integer>(255, Length(FField.Text));
 end;
 
 initialization

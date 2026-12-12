@@ -20,7 +20,7 @@ uses
 type
   /// <summary>
   ///   field_t: a line of 8 bit characters with a cursor, of which a window of 78 columns is shown. Always in insert
-  ///   mode; no paste, no overstrike
+  ///   mode; no overstrike
   /// </summary>
   TQ3ConsoleField = class
   strict private
@@ -32,11 +32,18 @@ type
       FText: AnsiString;
       FCursor: Integer;
       FScroll: Integer;
+    procedure CharacterEvent(AChar: AnsiChar);
   public
     /// <summary>Field_Clear</summary>
     procedure Clear;
     /// <summary>A typed character at the cursor; control characters are ignored, and all on a full line</summary>
     procedure Insert(AChar: AnsiChar);
+    /// <summary>
+    ///   Field_Paste: the text of the clipboard typed character by character. It ends at the first line end or
+    ///   backspace after the first word; Ctrl+A, C, E and H in it do what they do when typed, the other control
+    ///   characters and the bytes from 128 on (negative in the C) are dropped
+    /// </summary>
+    procedure Paste(const AText: AnsiString);
     /// <summary>Removes the character before the cursor</summary>
     procedure Backspace;
     /// <summary>Removes the character under the cursor</summary>
@@ -65,7 +72,7 @@ type
 implementation
 
 uses
-  System.Math;
+  System.Math, System.SysUtils;
 
 { TQ3ConsoleField }
 
@@ -98,6 +105,41 @@ begin
   Inc(FCursor);
   if FCursor >= WIDTH_IN_CHARS then
     Inc(FScroll);
+end;
+
+// Field_CharEvent as the paste calls it. A Ctrl+V of the text would paste again for ever in the C: dropped here
+procedure TQ3ConsoleField.CharacterEvent(AChar: AnsiChar);
+begin
+  case AChar of
+    #1:
+      MoveHome;
+    #3:
+      Clear;
+    #5:
+      MoveEnd;
+    #8:
+      Backspace;
+    #32..#127:
+      Insert(AChar);
+  end;
+end;
+
+procedure TQ3ConsoleField.Paste(const AText: AnsiString);
+const
+  // the delimiters of the strtok of Sys_GetClipboardData
+  DELIMITERS = [#8, #10, #13];
+var
+  LEnd: Integer;
+  LIndex: Integer;
+begin
+  // strtok skips the delimiters before the first word and leaves them where they are
+  LEnd := 1;
+  while (LEnd <= Length(AText)) and CharInSet(AText[LEnd], DELIMITERS) do
+    Inc(LEnd);
+  while (LEnd <= Length(AText)) and not CharInSet(AText[LEnd], DELIMITERS) do
+    Inc(LEnd);
+  for LIndex := 1 to LEnd - 1 do
+    CharacterEvent(AText[LIndex]);
 end;
 
 procedure TQ3ConsoleField.Backspace;

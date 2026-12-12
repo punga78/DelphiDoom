@@ -17,6 +17,7 @@ uses
   DelphiDoom.GameHost.Events.Intf,
   DelphiDoom.Clock.Intf,
   DelphiDoom.Clock.Factory,
+  DelphiDoom.Platform.WindowsClipboard,
   DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.Clock.Intf,
   DelphiDoom.Quake3.Clock.Adapter,
@@ -47,7 +48,9 @@ begin
       function(const AEvents: IGameHostEventSink): IQ3Screen
       begin
         Result := TQ3GlScreen.Create('DelphiDoom - Quake III', Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT, AEvents);
-      end);
+      end,
+      // Ctrl+V in the console of the window
+      TWindowsClipboardText.Create);
   except
     on E: Exception do
     begin

@@ -416,6 +416,8 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - a gioco avviato `/weapp` + Tab diventa `\weapprev ` (comando di `cgame`); `pippo` + Tab non cambia nulla; a console chiusa Tab resta del gioco;
   - `cvarlist cg_` + Tab diventa `\cvarlist cg_`: la barra davanti e l'argomento conservato;
   - **Ctrl+L**: il testo sopra la riga sparisce (la vista torna in fondo anche se era scorsa indietro) e quello che si stava scrivendo resta; `/clear` + Invio fa lo stesso; il messaggio successivo compare in basso.
+- [ ] **Incolla** (stessa esecuzione, console aperta): copiare in Blocco note `/say ciao dagli appunti`, poi **Ctrl+V**: la riga compare al cursore e **non** parte finche' non si preme Invio; lo stesso con **Maiusc+Ins** (anche lo `0` della tastierina senza Bloc Num); copiando due righe entra solo la prima; le lettere accentate incollate spariscono (battute entrano: atteso, come nel C); un testo di piu' di 255 caratteri si ferma a 255; con appunti vuoti o un'immagine copiata non succede nulla; a console chiusa Ctrl+V resta del gioco.
+- [ ] **`exec`**: creare `<cartella di openarena-0.8.8>\baseoa\prova.cfg` (o nella cartella data con `+set fs_game`) con `echo ciao dal cfg`; a console aperta `/exec prova` stampa `execing prova` e `ciao dal cfg`; `/exec manca` stampa `couldn't exec manca`. Senza finestra: aggiungere `+exec prova` al comando. Cancellare poi il file.
 
 ---
 

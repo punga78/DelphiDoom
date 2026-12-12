@@ -6,8 +6,8 @@ Il testo di riferimento (paragrafi spostati dal CLAUDE.md di radice, issue #178)
 
 ## Contenuto
 
-- Unit nella cartella: 14 (nome a punti `DelphiDoom.Platform.*`).
-- Interfacce dichiarate: `ICpuInfo`, `IDisplayDpi`, `IDriveInfo`, `IExecutableInfo`, `IFileStore`, `IOperatingSystemInfo`, `IOperatingSystemSource`, `IPlatformServices`.
+- Unit nella cartella: 16 (nome a punti `DelphiDoom.Platform.*`).
+- Interfacce dichiarate: `ICpuInfo`, `IDisplayDpi`, `IDriveInfo`, `IExecutableInfo`, `IFileStore`, `IOperatingSystemInfo`, `IOperatingSystemSource`, `IPlatformServices`; `IClipboardText` (testo a 8 bit degli appunti, sola lettura: `TWindowsClipboardText`, usato da `Quake3Server`, issue #254).
 - Punto di creazione delle classi: `DelphiDoom.Platform.Factory`.
 
 ## Prova
