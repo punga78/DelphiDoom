@@ -295,6 +295,24 @@ Licenza: `Elevator` deriva da `Mover.cpp` (GPL v3 o successiva con gli Additiona
 - Che nei `.def` veri `func_elevator` abbia `spawnclass idElevator` non e' verificabile senza dati.
 - **Test**: `Tests.D3Game.Elevator` (16, nel progetto `Tests.D3Host`); nessuna parita' col C++.
 
+### Ondata 29: `idItem` (oggetti che il giocatore raccoglie)
+
+| C++ | Pascal |
+|---|---|
+| `idItem` (`Spawn`, `Think`, `GetAttributes`, `GiveToPlayer`, `Pickup`, `Event_DropToFloor`, `Event_Touch`, `Event_Trigger`, `Event_Respawn`, `Event_RespawnFx`) | `TD3Item` (`Item`) |
+| `idPlayer::GiveItem`, `Give`, `GiveInventoryItem`, `idInventory::Give` (parte) | `TD3Player` (`GiveItem`, `Give`, `GiveInventoryItem`, `Armor`, `Stamina`), `TD3Entity.ChangeHealth` |
+
+Licenza: `Item` deriva da `Item.cpp` e le parti nuove di `Player` da `Player.cpp` (GPL v3 o successiva con gli Additional Terms).
+
+- La classe **non e' in `TD3WorldClasses`** (numerazione dei tipi dei golden): la dichiarano `TD3GameComposition` e il rig delle mappe con `TD3Item.Declare`.
+- Come nel C++, `Think` **non** chiama `idEntity::Think` (nessuna fisica): solo rotazione e oscillazione.
+- **Senza renderer** `renderEntity.bounds` di `dropToFloor` sono i limiti del clip model dello spawn (presi prima di `triggersize`); senza forma si traccia un punto.
+- `triggersize` su un oggetto senza clip model: il C++ modifica quello di default del clip, qui l'oggetto ne ha uno suo.
+- Del giocatore si danno solo `health`, `stamina`, `heartRate` e `armor`: **munizioni, armi, poteri e aria non sono portati**, l'oggetto resta a terra. L'inventario tiene solo `inv_name`, senza doppioni.
+- **Non portati**: l'evidenziazione (`itemHighlightShell`, `ModelCallback`, che nell'originale e' spenta), suoni, fx di ricomparsa (l'evento c'e' e non fa nulla), regole multigiocatore, snapshot, `Save`/`Restore`, le sottoclassi (`idItemPowerup`, `idObjective`, `idPDAItem`, `idVideoCDItem`, `idMoveableItem`).
+- Che nei `.def` veri gli oggetti abbiano `spawnclass idItem` non e' verificabile senza dati.
+- **Test**: `Tests.D3Game.Item` (18, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.

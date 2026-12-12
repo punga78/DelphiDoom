@@ -77,7 +77,8 @@ uses
   DelphiDoom.D3Game.LogPrinter, DelphiDoom.D3Game.WorldClasses, DelphiDoom.D3Game.LevelScripts,
   DelphiDoom.D3Game.StaticEntity, DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.MapCollision, DelphiDoom.D3Game.MapScript, DelphiDoom.Tests.Collision.Support,
-  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Mover.Periodic.Classes,
+  DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
+  DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
@@ -107,7 +108,8 @@ const
     'entityDef func_bobbing { "spawnclass" "idBobber" }'#10 +
     'entityDef func_pendulum { "spawnclass" "idPendulum" }'#10 +
     'entityDef func_riser { "spawnclass" "idRiser" }'#10 +
-    'entityDef damage_moverCrush { "damage" "10" }'#10;
+    'entityDef damage_moverCrush { "damage" "10" }'#10 +
+    'entityDef item_pickup { "spawnclass" "idItem" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
     '"classname" "info_player_start"'#10 +
@@ -196,6 +198,7 @@ begin
   TD3Light.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Plat.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Elevator.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
+  TD3Item.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;
