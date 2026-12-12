@@ -22,6 +22,8 @@ type
     [Test]
     procedure DovrebbeDareGliStessiNumeriDelRendererInterno;
     [Test]
+    procedure DovrebbeDareZeroPerUnModelloCheNonSiCarica;
+    [Test]
     procedure DovrebbeCaricareLeShaderEIModelliRegistrati;
     [Test]
     procedure DovrebbeScrivereLeBoundsVereDiUnModelloCaricato;
@@ -94,12 +96,34 @@ begin
     Assert.AreEqual(LPlain.RegisterShader(AnsiString(LName)), LRig.Adapter.RegisterShader(AnsiString(LName)));
     Assert.AreEqual(LPlain.RegisterShaderNoMip(AnsiString(LName)), LRig.Adapter.RegisterShaderNoMip(AnsiString(LName)));
   end;
-  // a model that does not load keeps the number of the recorder: nothing the module sees changes
-  Assert.AreEqual(LPlain.RegisterModel('models/none.md3'), LRig.Adapter.RegisterModel('models/none.md3'));
+  // a model that loads has the number of the recorder
   Assert.AreEqual(LPlain.RegisterModel('models/w.md3'), LRig.Adapter.RegisterModel('models/w.md3'));
   Assert.AreEqual(LPlain.RegisterSkin('x'), LRig.Adapter.RegisterSkin('x'));
   Assert.AreEqual<Integer>(3, Length(LRig.Recorder.RegisteredNames(TQ3RecordingRenderer.KIND_SHADER)), 'gfx/a twice');
   Assert.AreEqual(8, LRig.Recorder.CallCount('RegisterShader') + LRig.Recorder.CallCount('RegisterShaderNoMip'));
+end;
+
+procedure TTestQ3HostRendererAdapter.DovrebbeDareZeroPerUnModelloCheNonSiCarica;
+var
+  LRig: TRig;
+  LMemory: TFlatMemory;
+  LMemoryIntf: IQvmMemory;
+  LModel: Integer;
+begin
+  LRig := MakeRig;
+  LMemory := TFlatMemory.Create;
+  LMemoryIntf := LMemory;
+  // the barrel that a weapon does not have: cgame adds it only when the handle is not 0
+  Assert.AreEqual(0, LRig.Adapter.RegisterModel('models/none_barrel.md3'));
+  // the recorder gave the missing one a number: the next model keeps its mapping across the gap
+  LModel := LRig.Adapter.RegisterModel('models/w.md3');
+  Assert.AreNotEqual(0, LModel);
+  LRig.Adapter.ModelBounds(LMemoryIntf, LModel, 100, 200);
+  Assert.AreEqual(Single(-10), LMemory.ReadSingle(100));
+  Assert.AreEqual(0, LRig.Adapter.RegisterModel('models/none_barrel.md3'), 'asked again');
+  Assert.AreEqual(3, LRig.Recorder.CallCount('RegisterModel'), 'every call is counted');
+  Assert.AreEqual<Integer>(1, Length(LRig.System.Models.MissingNames), 'each missing name once');
+  Assert.AreEqual('models/none_barrel.md3', LRig.System.Models.MissingNames[0]);
 end;
 
 procedure TTestQ3HostRendererAdapter.DovrebbeCaricareLeShaderEIModelliRegistrati;

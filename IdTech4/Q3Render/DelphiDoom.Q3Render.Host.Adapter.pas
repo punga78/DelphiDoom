@@ -27,12 +27,14 @@ type
   ///   numbers and its counters: the handles cgame and ui get are the recorder's, and the number of system calls a
   ///   module makes is the same as with the recorder alone), and the registrations also load the real thing:
   ///   RegisterShader and RegisterShaderNoMip read the script and the images of the stages, RegisterModel reads the
-  ///   md3 (with its shaders), LoadWorld loads the BSP into surface lists. **Three answers change**, where the loaded
-  ///   data give a real one in place of the neutral one of the recorder: ModelBounds of a model that loaded,
+  ///   md3 (with its shaders), LoadWorld loads the BSP into surface lists. **Four answers change**, where the loaded
+  ///   data give a real one in place of the neutral one of the recorder: RegisterModel of a model that does not load
+  ///   is 0 as in RE_RegisterModel (cgame draws no barrel, takes other hands or the default player on that 0; a
+  ///   number would make it add an entity with no model, drawn as the three axes), ModelBounds of a model that loaded,
   ///   LerpTag of a tag that exists (the result is then 1), and InPVS once a world is loaded. Everything else (the
   ///   scene, the 2D calls, fonts, skins, decals, LightForPoint, the glconfig) is the recorder's. **R1 (AttachRenderer):**
   ///   the scene and the 2D calls also go to a TQ3Renderer (front end and backend over a recorder of GL calls), with
-  ///   the frames opened by BeginFrame and closed by EndFrame; the answers to the module do not change
+  ///   the frames opened by BeginFrame and closed by EndFrame; the renderer changes no answer
   /// </summary>
   TQ3HostRendererAdapter = class(TInterfacedObject, IQ3HostRenderer, IQ3RenderFrames)
   strict private
@@ -230,22 +232,23 @@ var
   LModel: IMd3Model;
   LName: AnsiString;
 begin
+  // the inner renderer counts the call, whatever the answer
   Result := FInner.RegisterModel(AName);
   LHandle := FModels.Register(AName);
-  if LHandle > 0 then
+  // RE_RegisterModel: 0 for a name that does not load, the module decides what to draw on it
+  if LHandle <= 0 then
+    Exit(0);
+  FModelHandles.AddOrSetValue(Result, LHandle);
+  // R_LoadMD3 registers the shaders of the surfaces with LIGHTMAP_NONE when the model is registered: the place of a
+  // shader in the sorted list depends on the order of registration
+  if Assigned(FTable) then
   begin
-    FModelHandles.AddOrSetValue(Result, LHandle);
-    // R_LoadMD3 registers the shaders of the surfaces with LIGHTMAP_NONE when the model is registered: the place
-    // of a shader in the sorted list depends on the order of registration
-    if Assigned(FTable) then
-    begin
-      LModel := FModels.GetModel(LHandle);
-      if Assigned(LModel) then
-        for LSurface := 0 to LModel.NumSurfaces - 1 do
-          for LName in LModel.Surfaces[LSurface].Shaders do
-            if LName <> '' then
-              FTable.FindShader(LName, LIGHTMAP_NONE);
-    end;
+    LModel := FModels.GetModel(LHandle);
+    if Assigned(LModel) then
+      for LSurface := 0 to LModel.NumSurfaces - 1 do
+        for LName in LModel.Surfaces[LSurface].Shaders do
+          if LName <> '' then
+            FTable.FindShader(LName, LIGHTMAP_NONE);
   end;
 end;
 

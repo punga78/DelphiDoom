@@ -37,6 +37,8 @@ type
     procedure SenzaCgameNonDovrebbeEsserciUnRenderer;
     [Test]
     procedure UnFrameDovrebbeContareIBatchELeChiamateGl;
+    [Test]
+    procedure UnModelloAssenteDovrebbeDareZeroEFinireNellElencoDeiNonTrovati;
   end;
 
 implementation
@@ -145,6 +147,17 @@ begin
   Assert.AreEqual<Integer>(0, LTotals.DrawSurfs, 'nessuna scena');
   Assert.IsTrue(FServer.Parts.CgameGlCalls.CallCount > 0);
   Assert.AreEqual<Int64>(0, FServer.Parts.CgameGlCalls.Stream.Size, 'nessun testo tenuto');
+end;
+
+procedure TTestQ3ClientRenderer.UnModelloAssenteDovrebbeDareZeroEFinireNellElencoDeiNonTrovati;
+begin
+  FServer := CreateServer(FFolder, '-cgame', FOutput);
+  Assert.AreEqual(0, FServer.Parts.CgameRendererIntf.RegisterModel('models/a_barrel.md3'));
+  Assert.AreEqual(0, FServer.Parts.CgameRendererIntf.RegisterModel('models/b.md3'));
+  Assert.AreEqual(0, FServer.Parts.CgameRendererIntf.RegisterModel('models/a_barrel.md3'));
+  Assert.AreEqual('Quake3Server: 2 models not found: models/a_barrel.md3, models/b.md3',
+    TQ3DedicatedServer.MissingModelsText(FServer.Parts.RenderSystem.Models.MissingNames));
+  Assert.AreEqual('', TQ3DedicatedServer.MissingModelsText(nil));
 end;
 
 initialization

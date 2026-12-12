@@ -76,6 +76,11 @@ type
     ///   reason goes to the console
     /// </summary>
     function Run: Integer;
+    /// <summary>
+    ///   The line of the summary that names the models cgame asked for and that did not load, in the order they were
+    ///   asked (the registry keeps each name once); empty when there are none
+    /// </summary>
+    class function MissingModelsText(const ANames: TArray<string>): string; static;
   strict private
     procedure PrintSummary(AFrames, AMilliseconds, AExitCode: Integer);
     procedure PrintRendererSummary;
@@ -96,6 +101,7 @@ resourcestring
   SRendererWorld = ', world of %d surfaces';
   SRendererNoWorld = ', no world';
   SRendererDrawn = '; drawn %d frames: %d drawSurfs, %d batches, %d GL calls';
+  SRendererMissingModels = 'Quake3Server: %d models not found: %s';
 
 { TQ3DedicatedServer }
 
@@ -132,6 +138,13 @@ begin
   Parts.Console.Free;
   Parts.Clock := nil;
   inherited Destroy;
+end;
+
+class function TQ3DedicatedServer.MissingModelsText(const ANames: TArray<string>): string;
+begin
+  Result := '';
+  if Length(ANames) > 0 then
+    Result := Format(SRendererMissingModels, [Length(ANames), string.Join(', ', ANames)]);
 end;
 
 procedure TQ3DedicatedServer.PrintSummary(AFrames, AMilliseconds, AExitCode: Integer);
@@ -174,6 +187,9 @@ begin
       Parts.CgameGlCalls.CallCount]);
   end;
   Parts.Print.Print(AnsiString(LText + #10));
+  LText := MissingModelsText(Parts.RenderSystem.Models.MissingNames);
+  if LText <> '' then
+    Parts.Print.Print(AnsiString(LText + #10));
 end;
 
 function TQ3DedicatedServer.Run: Integer;
