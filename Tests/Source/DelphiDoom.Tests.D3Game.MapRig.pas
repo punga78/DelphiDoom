@@ -81,6 +81,7 @@ uses
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
+  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
@@ -120,6 +121,7 @@ const
     'entityDef func_riser { "spawnclass" "idRiser" }'#10 +
     'entityDef damage_moverCrush { "damage" "10" }'#10 +
     'entityDef item_pickup { "spawnclass" "idItem" }'#10 +
+    'entityDef moveable_box { "spawnclass" "idMoveable" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
@@ -214,6 +216,8 @@ begin
   TD3Plat.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Elevator.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   TD3Item.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
+  TD3Moveable.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil,
+    TD3CollisionModels.Create(FCollision, LFiles));
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, nil);
   TD3PathCorner.Declare(FClasses, FScripts.Machine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
