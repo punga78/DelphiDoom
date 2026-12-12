@@ -110,6 +110,7 @@ uses
   DelphiDoom.D3Game.DeclEntityDefs in '..\IdTech4\D3Game\DelphiDoom.D3Game.DeclEntityDefs.pas',
   DelphiDoom.D3Game.Door in '..\IdTech4\D3Game\DelphiDoom.D3Game.Door.pas',
   DelphiDoom.D3Game.Entity in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.pas',
+  DelphiDoom.D3Game.Inventory in '..\IdTech4\D3Game\DelphiDoom.D3Game.Inventory.pas',
   DelphiDoom.D3Game.EntityEvents in '..\IdTech4\D3Game\DelphiDoom.D3Game.EntityEvents.pas',
   DelphiDoom.D3Game.Errors in '..\IdTech4\D3Game\DelphiDoom.D3Game.Errors.pas',
   DelphiDoom.D3Game.Intf in '..\IdTech4\D3Game\DelphiDoom.D3Game.Intf.pas',

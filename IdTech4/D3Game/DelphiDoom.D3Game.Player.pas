@@ -6,9 +6,10 @@
 {  the rest of the game library asks of a player: the health and the damage,    }
 {  the spectator flag, the angles of the view (idTrigger_Multi::CheckFacing),   }
 {  an inventory of named items (idGameLocal::RequirementMet), what a picked up  }
-{  idItem gives (health, stamina, heartRate, armor) and the think that touches  }
-{  the triggers (idEntity::TouchTriggers). No movement, weapons, ammo,          }
-{  powerups, view, HUD or script object: those need the engine around.          }
+{  idItem gives (health, stamina, heartRate, armor, ammo, weapons) and the      }
+{  think that touches the triggers (idEntity::TouchTriggers). No movement,      }
+{  idWeapon, powerups, view, HUD or script object: those need the engine        }
+{  around.                                                                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -28,7 +29,8 @@ interface
 
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
-  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
+  DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.Inventory;
 
 type
   /// <summary>
@@ -40,7 +42,8 @@ type
   strict private
     FSpectating: Boolean;
     FViewAngles: TIdAngles;
-    FInventory: TStringList;
+    FItemNames: TStringList;
+    FInventory: TD3Inventory;
     FMaxHealth: Integer;
     FArmor: Integer;
     FMaxArmor: Integer;
@@ -86,14 +89,16 @@ type
     function GiveItem(const AAttributes: TIdDict): Boolean;
     /// <summary>
     ///   idPlayer::Give with idInventory::Give: <c>health</c>, <c>stamina</c>, <c>heartRate</c> (accepted, no state)
-    ///   and <c>armor</c>. A dead player takes nothing. Ammo, weapons, powerups and air are not ported and are not
-    ///   taken; an unknown stat warns.
+    ///   and <c>armor</c>; the <c>ammo_</c>, <c>inclip_</c> and <c>weapon</c> stats go to the inventory. A dead player
+    ///   takes nothing. Powerups and air are not ported and are not taken; an unknown stat warns.
     /// </summary>
     function Give(const AStatName, AValue: AnsiString): Boolean;
     /// <summary>The spectator flag: a spectator touches no trigger</summary>
     property Spectating: Boolean read FSpectating write FSpectating;
     /// <summary>The angles of the view</summary>
     property ViewAngles: TIdAngles read FViewAngles write FViewAngles;
+    /// <summary>The ammo and the weapons</summary>
+    property Inventory: TD3Inventory read FInventory;
     /// <summary>inventory.armor</summary>
     property Armor: Integer read FArmor;
     /// <summary>The stamina</summary>
@@ -113,15 +118,17 @@ const
 constructor TD3Player.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller);
 begin
   inherited Create(AWorld, AEventCanceller);
-  FInventory := TStringList.Create;
-  FInventory.CaseSensitive := False;
-  FInventory.Duplicates := dupIgnore;
-  FInventory.Sorted := True;
+  FItemNames := TStringList.Create;
+  FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
+  FItemNames.CaseSensitive := False;
+  FItemNames.Duplicates := dupIgnore;
+  FItemNames.Sorted := True;
 end;
 
 destructor TD3Player.Destroy;
 begin
   FInventory.Free;
+  FItemNames.Free;
   inherited Destroy;
 end;
 
@@ -154,16 +161,16 @@ end;
 
 function TD3Player.FindInventoryItem(const AName: AnsiString): Boolean;
 begin
-  Result := FInventory.IndexOf(string(AName)) >= 0;
+  Result := FItemNames.IndexOf(string(AName)) >= 0;
 end;
 
 procedure TD3Player.RemoveInventoryItem(const AName: AnsiString);
 var
   LIndex: Integer;
 begin
-  LIndex := FInventory.IndexOf(string(AName));
+  LIndex := FItemNames.IndexOf(string(AName));
   if LIndex >= 0 then
-    FInventory.Delete(LIndex);
+    FItemNames.Delete(LIndex);
 end;
 
 function TD3Player.ItemsText: string;
@@ -171,8 +178,8 @@ var
   LIndex: Integer;
 begin
   Result := '';
-  for LIndex := 0 to FInventory.Count - 1 do
-    Result := Result + ' ' + FInventory[LIndex];
+  for LIndex := 0 to FItemNames.Count - 1 do
+    Result := Result + ' ' + FItemNames[LIndex];
 end;
 
 procedure TD3Player.SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngles);
@@ -183,7 +190,7 @@ end;
 
 procedure TD3Player.GiveInventoryItem(const AName: AnsiString);
 begin
-  FInventory.Add(string(AName));
+  FItemNames.Add(string(AName));
 end;
 
 function TD3Player.GiveInventoryItem(const AItemArgs: TIdDict): Boolean;
@@ -256,12 +263,10 @@ end;
 procedure TD3Player.WarnUnknownStat(const AStatName: AnsiString);
 const
   // handled elsewhere (item, icon, name) or not ported: not taken, with no warning
-  SILENT_STATS: array[0..6] of AnsiString = ('item', 'icon', 'name', 'air', 'berserk', 'mega', 'weapon');
+  SILENT_STATS: array[0..5] of AnsiString = ('item', 'icon', 'name', 'air', 'berserk', 'mega');
 var
   LStat: AnsiString;
 begin
-  if (TIdStrings.Icmpn(AStatName, 'ammo_', 5) = 0) or (TIdStrings.Icmpn(AStatName, 'inclip_', 7) = 0) then
-    Exit;
   for LStat in SILENT_STATS do
     if TIdStrings.Icmp(AStatName, LStat) = 0 then
       Exit;
@@ -283,6 +288,16 @@ begin
     Exit(True);
   if TIdStrings.Icmp(AStatName, 'armor') = 0 then
     Exit(GiveArmor(AValue));
+  if TIdStrings.Icmpn(AStatName, 'ammo_', 5) = 0 then
+    Exit(FInventory.GiveAmmo(AStatName, AValue));
+  // the prefix is case sensitive here (idStr::FindText)
+  if Pos(AnsiString('inclip_'), AStatName) = 1 then
+  begin
+    FInventory.SetClipForAmmo(Copy(AStatName, Length('inclip_') + 1, MaxInt), AValue);
+    Exit(True);
+  end;
+  if TIdStrings.Icmp(AStatName, 'weapon') = 0 then
+    Exit(FInventory.GiveWeapons(AValue));
 
   WarnUnknownStat(AStatName);
   Result := False;

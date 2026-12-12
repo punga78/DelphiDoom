@@ -22,7 +22,7 @@ type
   strict private
     FRig: TD3MapRig;
     class function ItemText(const AOrigin, AKeys: AnsiString): AnsiString; static;
-    class function PlayerText(const AHealth, AOrigin: AnsiString): AnsiString; static;
+    class function PlayerText(const AHealth, AOrigin: AnsiString; const AKeys: AnsiString = ''): AnsiString; static;
     procedure Load(const AEntities: AnsiString);
     function Item: TD3Item;
     function Player: TD3Player;
@@ -40,9 +40,12 @@ type
     /// <summary>A player at full health leaves the item</summary>
     [Test]
     procedure NonDovrebbeEsserePresoDaChiHaLaSaluteAlMassimo;
-    /// <summary>Ammunition is not ported: the item stays</summary>
+    /// <summary>A player with no <c>max_</c> key takes no ammunition: the item stays</summary>
     [Test]
-    procedure NonDovrebbeDareMunizioni;
+    procedure NonDovrebbeDareMunizioniSenzaLimite;
+    /// <summary>An item gives a weapon and its ammunition to the inventory</summary>
+    [Test]
+    procedure DovrebbeDareArmaEMunizioni;
     /// <summary>A picked up item with no respawn goes away after five seconds</summary>
     [Test]
     procedure DovrebbeSparireDopoCinqueSecondi;
@@ -111,10 +114,10 @@ begin
   Result := '{'#10'"classname" "item_pickup"'#10'"name" "item1"'#10'"origin" "' + AOrigin + '"'#10 + AKeys + '}'#10;
 end;
 
-class function TTestD3GameItem.PlayerText(const AHealth, AOrigin: AnsiString): AnsiString;
+class function TTestD3GameItem.PlayerText(const AHealth, AOrigin, AKeys: AnsiString): AnsiString;
 begin
   Result := '{'#10'"classname" "player_doommarine"'#10'"name" "p1"'#10'"size" "32 32 64"'#10'"origin" "' + AOrigin
-    + '"'#10'"health" "' + AHealth + '"'#10'}'#10;
+    + '"'#10'"health" "' + AHealth + '"'#10 + AKeys + '}'#10;
 end;
 
 procedure TTestD3GameItem.Setup;
@@ -167,10 +170,19 @@ begin
   Assert.AreEqual(CONTENTS_TRIGGER, Item.GetPhysics.GetContents);
 end;
 
-procedure TTestD3GameItem.NonDovrebbeDareMunizioni;
+procedure TTestD3GameItem.NonDovrebbeDareMunizioniSenzaLimite;
 begin
   Load(ItemText(ITEM_ORIGIN, '"size" "16 16 16"'#10'"inv_ammo_bullets" "20"'#10) + PlayerText('50', ITEM_ORIGIN));
   Assert.IsFalse(Item.IsHidden);
+end;
+
+procedure TTestD3GameItem.DovrebbeDareArmaEMunizioni;
+begin
+  Load(ItemText(ITEM_ORIGIN, '"size" "16 16 16"'#10'"inv_weapon" "weapon_pistol"'#10'"inv_ammo_bullets" "20"'#10)
+    + PlayerText('50', ITEM_ORIGIN, '"max_ammo_bullets" "100"'#10'"def_weapon1" "weapon_pistol"'#10));
+  Assert.IsTrue(Item.IsHidden);
+  Assert.IsTrue(Player.Inventory.HasWeapon(1));
+  Assert.AreEqual(20, Player.Inventory.AmmoCount(1));
 end;
 
 procedure TTestD3GameItem.DovrebbeSparireDopoCinqueSecondi;

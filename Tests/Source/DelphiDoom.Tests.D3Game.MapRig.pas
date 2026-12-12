@@ -109,7 +109,8 @@ const
     'entityDef func_pendulum { "spawnclass" "idPendulum" }'#10 +
     'entityDef func_riser { "spawnclass" "idRiser" }'#10 +
     'entityDef damage_moverCrush { "damage" "10" }'#10 +
-    'entityDef item_pickup { "spawnclass" "idItem" }'#10;
+    'entityDef item_pickup { "spawnclass" "idItem" }'#10 +
+    'entityDef ammo_types { "ammo_bullets" "1" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
     '"classname" "info_player_start"'#10 +
