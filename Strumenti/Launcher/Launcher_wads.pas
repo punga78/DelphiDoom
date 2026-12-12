@@ -12,17 +12,17 @@ interface
 uses
   classes;
 
-procedure GetWadMapNames(const wadfile: string; List: TStringList);
+procedure GetWadMapNames(const AWadfile: string; AList: TStringList);
 
-procedure GetWadDemoNames(const wadfile: string; List: TStringList);
+procedure GetWadDemoNames(const AWadfile: string; AList: TStringList);
 
-function GetMapNameInfo(const mapname: string; var episode, map: integer): boolean;
+function GetMapNameInfo(const AMapname: string; var AEpisode, AMap: integer): boolean;
 
-function IsIWAD(const fname: string): boolean;
+function IsIWAD(const AFileName: string): boolean;
 
-function IsPWAD(const fname: string): boolean;
+function IsPWAD(const AFileName: string): boolean;
 
-function IsPak(const fname: string): boolean;
+function IsPak(const AFileName: string): boolean;
 
 implementation
 
@@ -41,155 +41,155 @@ type
   Tfilelump_tArray = packed array[0..$FFFF] of filelump_t;
   Pfilelump_tArray = ^Tfilelump_tArray;
 
-function LumpName(const lump: filelump_t): string;
+function LumpName(const ALump: filelump_t): string;
 var
-  i: integer;
+  LI: integer;
 begin
   result := '';
-  i := 0;
-  while i < 8 do
+  LI := 0;
+  while LI < 8 do
   begin
-    if lump.name[i] = #0 then
+    if ALump.name[LI] = #0 then
       exit
     else
     begin
-      result := result + UpCase(lump.name[i]);
-      inc(i);
+      result := result + UpCase(ALump.name[LI]);
+      inc(LI);
     end;
   end;
 end;
 
-procedure GetWadMapNames(const wadfile: string; List: TStringList);
+procedure GetWadMapNames(const AWadfile: string; AList: TStringList);
 var
-  i: integer;
-  f: TFileStream;
-  lumps: Pfilelump_tArray;
-  numlumps: integer;
-  start: integer;
-  stmp, stmp2: string;
+  LI: integer;
+  LF: TFileStream;
+  LLumps: Pfilelump_tArray;
+  LNumlumps: integer;
+  LStart: integer;
+  LStmp, LStmp2: string;
 begin
-  List.Clear;
-  if not FileExists(wadfile) then
+  AList.Clear;
+  if not FileExists(AWadfile) then
     exit;
 
-  lumps := nil;
-  numlumps := 0;
+  LLumps := nil;
+  LNumlumps := 0;
 
-  f := TFileStream.Create(wadfile, fmOpenRead or fmShareDenyWrite);
+  LF := TFileStream.Create(AWadfile, fmOpenRead or fmShareDenyWrite);
   try
-    f.Read(i, SizeOf(i)); // IWAD/PWAD id
-    i := 0;
-    f.Read(numlumps, SizeOf(numlumps));  // numlumps
-    reallocmem(lumps, numlumps * SizeOf(filelump_t));
-    f.Read(start, SizeOf(start)); // start of lump directory
+    LF.Read(LI, SizeOf(LI)); // IWAD/PWAD id
+    LI := 0;
+    LF.Read(LNumlumps, SizeOf(LNumlumps));  // numlumps
+    reallocmem(LLumps, LNumlumps * SizeOf(filelump_t));
+    LF.Read(LStart, SizeOf(LStart)); // start of lump directory
 
-    f.Position := start;
+    LF.Position := LStart;
 
-    f.Read(lumps^, numlumps * SizeOf(filelump_t));
+    LF.Read(LLumps^, LNumlumps * SizeOf(filelump_t));
 
-    for i := 0 to numlumps - 1 do
+    for LI := 0 to LNumlumps - 1 do
     begin
-      stmp := LumpName(lumps[i]);
-      if Length(stmp) = 4 then
+      LStmp := LumpName(LLumps[LI]);
+      if Length(LStmp) = 4 then
       begin
-        if (stmp[1] = 'E') and (stmp[3] = 'M') then
-          if (stmp[2] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) and (stmp[4] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) then
-            List.Add(stmp)
+        if (LStmp[1] = 'E') and (LStmp[3] = 'M') then
+          if (LStmp[2] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) and (LStmp[4] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) then
+            AList.Add(LStmp)
       end
-      else if Length(stmp) = 5 then
+      else if Length(LStmp) = 5 then
       begin
-        if (stmp[1] = 'M') and (stmp[2] = 'A') and (stmp[3] = 'P') then
+        if (LStmp[1] = 'M') and (LStmp[2] = 'A') and (LStmp[3] = 'P') then
         begin
-          stmp2 := stmp[4] + stmp[5];
-          if (stmp2[1] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) and (stmp2[2] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) then
-            List.Add(stmp)
+          LStmp2 := LStmp[4] + LStmp[5];
+          if (LStmp2[1] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) and (LStmp2[2] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) then
+            AList.Add(LStmp)
         end;
       end;
     end;
 
   finally
-    reallocmem(lumps, 0);
-    f.Free;
+    reallocmem(LLumps, 0);
+    LF.Free;
   end;
 
-  List.Sort;
+  AList.Sort;
 end;
 
-procedure GetWadDemoNames(const wadfile: string; List: TStringList);
+procedure GetWadDemoNames(const AWadfile: string; AList: TStringList);
 var
-  i: integer;
-  f: TFileStream;
-  lumps: Pfilelump_tArray;
-  numlumps: integer;
-  start: integer;
-  stmp: string;
+  LI: integer;
+  LF: TFileStream;
+  LLumps: Pfilelump_tArray;
+  LNumlumps: integer;
+  LStart: integer;
+  LStmp: string;
 begin
-  List.Clear;
+  AList.Clear;
 
-  if not FileExists(wadfile) then
+  if not FileExists(AWadfile) then
     exit;
 
-  lumps := nil;
-  numlumps := 0;
+  LLumps := nil;
+  LNumlumps := 0;
 
-  f := TFileStream.Create(wadfile, fmOpenRead or fmShareDenyWrite);
+  LF := TFileStream.Create(AWadfile, fmOpenRead or fmShareDenyWrite);
   try
-    f.Read(i, SizeOf(i)); // IWAD/PWAD id
-    i := 0;
-    f.Read(numlumps, SizeOf(numlumps));  // numlumps
-    reallocmem(lumps, numlumps * SizeOf(filelump_t));
-    f.Read(start, SizeOf(start)); // start of lump directory
+    LF.Read(LI, SizeOf(LI)); // IWAD/PWAD id
+    LI := 0;
+    LF.Read(LNumlumps, SizeOf(LNumlumps));  // numlumps
+    reallocmem(LLumps, LNumlumps * SizeOf(filelump_t));
+    LF.Read(LStart, SizeOf(LStart)); // start of lump directory
 
-    f.Position := start;
+    LF.Position := LStart;
 
-    f.Read(lumps^, numlumps * SizeOf(filelump_t));
+    LF.Read(LLumps^, LNumlumps * SizeOf(filelump_t));
 
-    for i := 0 to numlumps - 1 do
+    for LI := 0 to LNumlumps - 1 do
     begin
-      stmp := LumpName(lumps[i]);
-      if Length(stmp) = 5 then
+      LStmp := LumpName(LLumps[LI]);
+      if Length(LStmp) = 5 then
       begin
-        if (stmp[1] = 'D') and (stmp[2] = 'E') and
-           (stmp[3] = 'M') and (stmp[4] = 'O') and
-           (stmp[5] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) then
-            List.Add(stmp)
+        if (LStmp[1] = 'D') and (LStmp[2] = 'E') and
+           (LStmp[3] = 'M') and (LStmp[4] = 'O') and
+           (LStmp[5] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) then
+            AList.Add(LStmp)
       end
     end;
 
   finally
-    reallocmem(lumps, 0);
-    f.Free;
+    reallocmem(LLumps, 0);
+    LF.Free;
   end;
 
-  List.Sort;
+  AList.Sort;
 end;
 
-function GetMapNameInfo(const mapname: string; var episode, map: integer): boolean;
+function GetMapNameInfo(const AMapname: string; var AEpisode, AMap: integer): boolean;
 var
-  stmp, stmp2: string;
+  LStmp, LStmp2: string;
 begin
   result := false;
-  stmp := UpperCase(mapname);
-  if Length(stmp) = 4 then
+  LStmp := UpperCase(AMapname);
+  if Length(LStmp) = 4 then
   begin
-    if (stmp[1] = 'E') and (stmp[3] = 'M') then
-      if (stmp[2] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) and (stmp[4] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) then
+    if (LStmp[1] = 'E') and (LStmp[3] = 'M') then
+      if (LStmp[2] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) and (LStmp[4] in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) then
       begin
-        episode := StrToInt(stmp[2]);
-        map := StrToInt(stmp[4]);
+        AEpisode := StrToInt(LStmp[2]);
+        AMap := StrToInt(LStmp[4]);
         result := true;
         exit;
       end;
   end
-  else if Length(stmp) = 5 then
+  else if Length(LStmp) = 5 then
   begin
-    if (stmp[1] = 'M') and (stmp[2] = 'A') and (stmp[3] = 'P') then
+    if (LStmp[1] = 'M') and (LStmp[2] = 'A') and (LStmp[3] = 'P') then
     begin
-      stmp2 := stmp[4] + stmp[5];
-      if (stmp2[1] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) and (stmp2[2] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) then
+      LStmp2 := LStmp[4] + LStmp[5];
+      if (LStmp2[1] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) and (LStmp2[2] in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) then
       begin
-        episode := 0;
-        map := StrToInt(stmp2);
+        AEpisode := 0;
+        AMap := StrToInt(LStmp2);
         result := true;
         exit;
       end;
@@ -208,35 +208,35 @@ const
                 (Ord('A') shl 16) or
                 (Ord('D') shl 24));
 
-function IsIWAD(const fname: string): boolean;
+function IsIWAD(const AFileName: string): boolean;
 var
-  f: TFileStream;
-  id: integer;
+  LF: TFileStream;
+  LId: integer;
 begin
   result := false;
-  f := TFileStream.Create(fname, fmOpenRead or fmShareDenyNone);
+  LF := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone);
   try
-    f.Read(id, 4);
-    if id = IWAD then
+    LF.Read(LId, 4);
+    if LId = IWAD then
       result := true;
   finally
-    f.Free;
+    LF.Free;
   end;
 end;
 
-function IsPWAD(const fname: string): boolean;
+function IsPWAD(const AFileName: string): boolean;
 var
-  f: TFileStream;
-  id: integer;
+  LF: TFileStream;
+  LId: integer;
 begin
   result := false;
-  f := TFileStream.Create(fname, fmOpenRead or fmShareDenyNone);
+  LF := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone);
   try
-    f.Read(id, 4);
-    if id = PWAD then
+    LF.Read(LId, 4);
+    if LId = PWAD then
       result := true;
   finally
-    f.Free;
+    LF.Free;
   end;
 end;
 
@@ -246,19 +246,19 @@ const
   WAD3id: LongInt = $33444157;  // 'WAD3' in Hex!
   ZIPFILESIGNATURE = $04034b50;
 
-function IsPak(const fname: string): boolean;
+function IsPak(const AFileName: string): boolean;
 var
-  f: TFileStream;
-  id: integer;
+  LF: TFileStream;
+  LId: integer;
 begin
   result := false;
-  f := TFileStream.Create(fname, fmOpenRead or fmShareDenyNone);
+  LF := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone);
   try
-    f.Read(id, 4);
-    if (id = Pakid) or (id = WAD2id) or (id = WAD3id) or (id = ZIPFILESIGNATURE) then
+    LF.Read(LId, 4);
+    if (LId = Pakid) or (LId = WAD2id) or (LId = WAD3id) or (LId = ZIPFILESIGNATURE) then
       result := true;
   finally
-    f.Free;
+    LF.Free;
   end;
 end;
 

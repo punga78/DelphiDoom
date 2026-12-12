@@ -154,18 +154,18 @@ type
     procedure OpenPK3ButtonClick(Sender: TObject);
     procedure Exit1Click(Sender: TObject);
     procedure ListView1DblClick(Sender: TObject);
-    procedure ListView1Change(Sender: TObject; Item: TListItem;
-      Change: TItemChange);
+    procedure ListView1Change(Sender: TObject; AItem: TListItem;
+      AChange: TItemChange);
     procedure RetrieveNetworkComputersButtonClick(Sender: TObject);
     procedure ItemProperties1Click(Sender: TObject);
     procedure PopupMenu1Popup(Sender: TObject);
   private
-    privatedemos: TStringList;
-    basedir: string;
-    gameengine: gameengine_t;
-    closing: boolean;
-    resolutions: Presolution_tArray;
-    numresolutions: integer;
+    FPrivateDemos: TStringList;
+    FBaseDir: string;
+    FGameEngine: gameengine_t;
+    FClosing: boolean;
+    FResolutions: Presolution_tArray;
+    FNumResolutions: integer;
     { Private declarations }
     procedure Controls_To_Ini;
     procedure Ini_To_Controls;
@@ -186,10 +186,10 @@ type
     procedure PopulatePWADS;
     procedure PopulatePaks;
     procedure UpdateEasyStart;
-    procedure QuickConfigureEasyStart(idx: integer);
-    procedure RunCmd(const cmd: string);
-    function EngineExecutable(const engine: gameengine_t): string;
-    function EngineImageIndex(const engine: gameengine_t): integer;
+    procedure QuickConfigureEasyStart(AIdx: integer);
+    procedure RunCmd(const ACmd: string);
+    function EngineExecutable(const AEngine: gameengine_t): string;
+    function EngineImageIndex(const AEngine: gameengine_t): integer;
     function FileThere: TLauncherFileExists;
   public
     { Public declarations }
@@ -226,16 +226,16 @@ end;
 // one. '' for no engine
 //
 //==============================================================================
-function TForm1.EngineExecutable(const engine: gameengine_t): string;
+function TForm1.EngineExecutable(const AEngine: gameengine_t): string;
 var
-  datafolder: string;
+  LDatafolder: string;
 begin
-  if engine < NUMGAMEENGINES then
-    datafolder := basedir + gamepaths[Ord(engine)]
+  if AEngine < NUMGAMEENGINES then
+    LDatafolder := FBaseDir + gamepaths[Ord(AEngine)]
   else
-    datafolder := '';
+    LDatafolder := '';
   result := TLauncherEngines.Quoted(
-    TLauncherEngines.ExecutablePath(Ord(engine), OpenGLCheckBox.Checked, ExtractFilePath(ParamStr(0)), datafolder,
+    TLauncherEngines.ExecutablePath(Ord(AEngine), OpenGLCheckBox.Checked, ExtractFilePath(ParamStr(0)), LDatafolder,
       FileThere()));
 end;
 
@@ -248,75 +248,75 @@ begin
     end;
 end;
 
-function TForm1.EngineImageIndex(const engine: gameengine_t): integer;
+function TForm1.EngineImageIndex(const AEngine: gameengine_t): integer;
 begin
-  if engine < NUMGAMEENGINES then
-    result := Ord(engine)
+  if AEngine < NUMGAMEENGINES then
+    result := Ord(AEngine)
   else
     result := UNKNOWNENGINEIMAGE;
 end;
 
 procedure TForm1.PopulateIWADS;
 var
-  sr: TSearchRec;
+  LSr: TSearchRec;
 begin
   IWADsComboBox.Items.Clear;
   IWADsComboBox.Items.Add('(default)');
-  if not TLauncherEngines.MainDataIsWad(Ord(gameengine)) then
+  if not TLauncherEngines.MainDataIsWad(Ord(FGameEngine)) then
   begin
     // RADIX.DAT is not a WAD: the main data files of the engine, by name
-    if FindFirst(TLauncherEngines.MainDataMask(Ord(gameengine)), faAnyFile, sr) = 0 then
+    if FindFirst(TLauncherEngines.MainDataMask(Ord(FGameEngine)), faAnyFile, LSr) = 0 then
     begin
       repeat
-        if TLauncherEngines.EngineOfDataFile(sr.Name) = Ord(gameengine) then
-          IWADsComboBox.Items.Add(sr.Name);
-      until FindNext(sr) <> 0;
-      FindClose(sr);
+        if TLauncherEngines.EngineOfDataFile(LSr.Name) = Ord(FGameEngine) then
+          IWADsComboBox.Items.Add(LSr.Name);
+      until FindNext(LSr) <> 0;
+      FindClose(LSr);
     end;
   end
   else
-  if FindFirst('*.wad', faAnyFile, sr) = 0 then
+  if FindFirst('*.wad', faAnyFile, LSr) = 0 then
   begin
     repeat
-      if IsIWAD(sr.Name) then
-        if (gameengine = ge_strife) and (UpperCase(sr.Name) = 'VOICES.WAD') then
+      if IsIWAD(LSr.Name) then
+        if (FGameEngine = ge_strife) and (UpperCase(LSr.Name) = 'VOICES.WAD') then
         else
-          IWADsComboBox.Items.Add(sr.Name);
-    until FindNext(sr) <> 0;
+          IWADsComboBox.Items.Add(LSr.Name);
+    until FindNext(LSr) <> 0;
   end;
   IWADsComboBox.ItemIndex := 0;
 end;
 
 procedure TForm1.PopulatePWADS;
 var
-  sr: TSearchRec;
-  i: integer;
+  LSr: TSearchRec;
+  LI: integer;
 begin
   PWAdsCheckListBox.Items.Clear;
-  if FindFirst('*.wad', faAnyFile, sr) = 0 then
+  if FindFirst('*.wad', faAnyFile, LSr) = 0 then
   begin
     repeat
-      if IsPWAD(sr.Name) then
-        PWAdsCheckListBox.Items.Add(sr.Name);
-    until FindNext(sr) <> 0;
+      if IsPWAD(LSr.Name) then
+        PWAdsCheckListBox.Items.Add(LSr.Name);
+    until FindNext(LSr) <> 0;
   end;
-  for i := 0 to PWAdsCheckListBox.Items.Count - 1 do
-    PWAdsCheckListBox.Checked[i] := false;
+  for LI := 0 to PWAdsCheckListBox.Items.Count - 1 do
+    PWAdsCheckListBox.Checked[LI] := false;
 end;
 
 procedure TForm1.PopulatePaks;
 var
-  sr: TSearchRec;
-  i: integer;
+  LSr: TSearchRec;
+  LI: integer;
 
-  procedure AddPak(mask: string);
+  procedure AddPak(const AMask: string);
   begin
-    if FindFirst(mask, faAnyFile, sr) = 0 then
+    if FindFirst(AMask, faAnyFile, LSr) = 0 then
     begin
       repeat
-        if IsPak(sr.Name) then
-          PaksCheckListBox.Items.Add(sr.Name);
-      until FindNext(sr) <> 0;
+        if IsPak(LSr.Name) then
+          PaksCheckListBox.Items.Add(LSr.Name);
+      until FindNext(LSr) <> 0;
     end;
   end;
 
@@ -327,21 +327,21 @@ begin
   AddPak('*.pk4');
   AddPak('*.zip');
   AddPak('*.wad');
-  for i := 0 to PaksCheckListBox.Items.Count - 1 do
-    PaksCheckListBox.Checked[i] := false;
+  for LI := 0 to PaksCheckListBox.Items.Count - 1 do
+    PaksCheckListBox.Checked[LI] := false;
 end;
 
 procedure TForm1.UpdateCurDir;
 var
-  dir: string;
+  LDir: string;
 begin
   CheckGameEngine;
-  if gameengine < NUMGAMEENGINES then
+  if FGameEngine < NUMGAMEENGINES then
   begin
-    dir := gamepaths[Ord(gameengine)];
+    LDir := gamepaths[Ord(FGameEngine)];
     {$I-}
-    ChDir(basedir);
-    ChDir(dir);
+    ChDir(FBaseDir);
+    ChDir(LDir);
     {$I+}
   end;
 end;
@@ -356,24 +356,24 @@ end;
 
 procedure TForm1.UpdateGames;
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := SelectGameComboBox.ItemIndex - 1;
-  if idx >= 0 then
+  LIdx := SelectGameComboBox.ItemIndex - 1;
+  if LIdx >= 0 then
   begin
-    EngineRadioGroup.ItemIndex := Ord(gameinfo[idx].gameengine);
+    EngineRadioGroup.ItemIndex := Ord(gameinfo[LIdx].gameengine);
     IWADsComboBox.ItemIndex := 0;
   end;
 end;
 
 procedure TForm1.InitGames;
 var
-  i: integer;
+  LI: integer;
 begin
   SelectGameComboBox.Items.Clear;
   SelectGameComboBox.Items.Add('(select main wad below)');
-  for i := 0 to Ord(gt_strifeteaser) do
-    SelectGameComboBox.Items.Add(gameinfo[i].description);
+  for LI := 0 to Ord(gt_strifeteaser) do
+    SelectGameComboBox.Items.Add(gameinfo[LI].description);
   SelectGameComboBox.ItemIndex := 0;
 end;
 
@@ -382,53 +382,53 @@ var
 
 procedure TForm1.FormCreate(Sender: TObject);
 var
-  dm: TDevMode;
-  i: integer;
-  s: string;
+  LDm: TDevMode;
+  LI: integer;
+  LS: string;
 begin
   scaled := false;
-  closing := false;
-  privatedemos := TStringList.Create;
-  resolutions := nil;
-  numresolutions := 0;
+  FClosing := false;
+  FPrivateDemos := TStringList.Create;
+  FResolutions := nil;
+  FNumResolutions := 0;
 
   // the Launcher is built in bin\Platform\Configuration; its ini file and the games' data stay in bin
-  basedir := TDataFolderFactory.CreateLocator.Locate(ExtractFilePath(ParamStr(0)), '');
-  if basedir = '' then
-    basedir := '.\'
-  else if basedir[length(basedir)] <> '\' then
-    basedir := basedir + '\';
+  FBaseDir := TDataFolderFactory.CreateLocator.Locate(ExtractFilePath(ParamStr(0)), '');
+  if FBaseDir = '' then
+    FBaseDir := '.\'
+  else if FBaseDir[length(FBaseDir)] <> '\' then
+    FBaseDir := FBaseDir + '\';
 
-  defaultsfile := basedir + 'Launcher.ini';
+  defaultsfile := FBaseDir + 'Launcher.ini';
   M_LoadDefaults(defaultsfile);
   UpdateEasyStart;
 
   ScreenResolutionCombobox.Items.Clear;
-  i := 0;
-  while EnumDisplaySettings(nil, i, dm) do
+  LI := 0;
+  while EnumDisplaySettings(nil, LI, LDm) do
   begin
-    if {(dm.dmPelsWidth >= 640) and }(dm.dmBitsPerPel = 32) then
+    if {(dm.dmPelsWidth >= 640) and }(LDm.dmBitsPerPel = 32) then
     begin
-      s := Format('%dx%d', [dm.dmPelsWidth, dm.dmPelsHeight]);
-      if ScreenResolutionCombobox.Items.IndexOf(s) = -1 then
+      LS := Format('%dx%d', [LDm.dmPelsWidth, LDm.dmPelsHeight]);
+      if ScreenResolutionCombobox.Items.IndexOf(LS) = -1 then
       begin
-        ScreenResolutionCombobox.Items.Add(s);
-        inc(numresolutions);
-        ReallocMem(resolutions, numresolutions * SizeOf(resolution_t));
-        resolutions[numresolutions - 1].width := dm.dmPelsWidth;
-        resolutions[numresolutions - 1].height := dm.dmPelsHeight;
+        ScreenResolutionCombobox.Items.Add(LS);
+        inc(FNumResolutions);
+        ReallocMem(FResolutions, FNumResolutions * SizeOf(resolution_t));
+        FResolutions[FNumResolutions - 1].width := LDm.dmPelsWidth;
+        FResolutions[FNumResolutions - 1].height := LDm.dmPelsHeight;
       end;
     end;
-    Inc(i);
+    Inc(LI);
   end;
   if ScreenResolutionCombobox.Items.Count = 0 then // JVAL -> uneeded :)
     ScreenResolutionCombobox.Items.Add('640x480');
-  if numresolutions = 0 then
+  if FNumResolutions = 0 then
   begin
-    numresolutions := 1;
-    ReallocMem(resolutions, numresolutions * SizeOf(resolution_t));
-    resolutions[numresolutions - 1].width := 640;
-    resolutions[numresolutions - 1].height := 480;
+    FNumResolutions := 1;
+    ReallocMem(FResolutions, FNumResolutions * SizeOf(resolution_t));
+    FResolutions[FNumResolutions - 1].width := 640;
+    FResolutions[FNumResolutions - 1].height := 480;
   end;
   ScreenResolutionCombobox.ItemIndex := ScreenResolutionCombobox.Items.Count - 1;
 
@@ -507,7 +507,7 @@ end;
 
 function TForm1.GetExecutableName: string;
 var
-  mainwad: string;
+  LMainwad: string;
 begin
   if EngineRadioGroup.ItemIndex >= 0 then
   begin
@@ -517,26 +517,26 @@ begin
 
   if IWADsComboBox.ItemIndex > 0 then
   begin
-    mainwad := UpperCase(Trim(IWADsComboBox.Items[IWADsComboBox.ItemIndex]));
-    if TLauncherEngines.EngineOfDataFile(mainwad) = TLauncherEngines.RADIX then
+    LMainwad := UpperCase(Trim(IWADsComboBox.Items[IWADsComboBox.ItemIndex]));
+    if TLauncherEngines.EngineOfDataFile(LMainwad) = TLauncherEngines.RADIX then
     begin
       result := 'radix';
       exit;
     end
-    else if (Pos('HERETIC.WAD', mainwad) > 0) or
-       (Pos('HERETIC1.WAD', mainwad) > 0) then
+    else if (Pos('HERETIC.WAD', LMainwad) > 0) or
+       (Pos('HERETIC1.WAD', LMainwad) > 0) then
     begin
       result := 'heretic';
       exit;
     end
-    else if (Pos('HEXEN.WAD', mainwad) > 0) or
-            (Pos('HEXEN1.WAD', mainwad) > 0) then
+    else if (Pos('HEXEN.WAD', LMainwad) > 0) or
+            (Pos('HEXEN1.WAD', LMainwad) > 0) then
     begin
       result := 'hexen';
       exit;
     end
-    else if (Pos('STRIFE0.WAD', mainwad) > 0) or
-            (Pos('STRIFE1.WAD', mainwad) > 0) then
+    else if (Pos('STRIFE0.WAD', LMainwad) > 0) or
+            (Pos('STRIFE1.WAD', LMainwad) > 0) then
     begin
       result := 'strife';
       exit;
@@ -548,33 +548,33 @@ end;
 
 procedure TForm1.CheckGameEngine;
 var
-  engine: integer;
+  LEngine: integer;
 begin
   // the names of the radio group are the ones of TLauncherEngines, in the order of gameengine_t
-  engine := TLauncherEngines.IndexOfName(GetExecutableName);
-  if engine = TLauncherEngines.NONE then
-    gameengine := ge_unknown
+  LEngine := TLauncherEngines.IndexOfName(GetExecutableName);
+  if LEngine = TLauncherEngines.NONE then
+    FGameEngine := ge_unknown
   else
-    gameengine := gameengine_t(engine);
+    FGameEngine := gameengine_t(LEngine);
 end;
 
 function TForm1.GetCurrentCmd: string;
 var
-  cmd: string;
-  executable: string;
+  LCmd: string;
+  LExecutable: string;
 
-  procedure AddCmd(const s: string);
+  procedure AddCmd(const AText: string);
   begin
-    if Pos(' ', s) = 0 then
-      cmd := cmd + ' ' + s
+    if Pos(' ', AText) = 0 then
+      LCmd := LCmd + ' ' + AText
     else
-      cmd := cmd + ' "' + s + '"';
+      LCmd := LCmd + ' "' + AText + '"';
   end;
 
 begin
   CheckGameEngine;
-  executable := EngineExecutable(gameengine);
-  cmd := executable;
+  LExecutable := EngineExecutable(FGameEngine);
+  LCmd := LExecutable;
 
   if SelectGameComboBox.ItemIndex > 0 then
   begin
@@ -589,7 +589,7 @@ begin
       AddCmd(gameinfo[SelectGameComboBox.ItemIndex - 1].pwad);
     end;
     if gameinfo[SelectGameComboBox.ItemIndex - 1].extracmdline <> '' then
-      cmd := cmd + ' ' + gameinfo[SelectGameComboBox.ItemIndex - 1].extracmdline;
+      LCmd := LCmd + ' ' + gameinfo[SelectGameComboBox.ItemIndex - 1].extracmdline;
   end
   else
   begin
@@ -602,75 +602,75 @@ begin
 
   end;
 
-  result := cmd + ' ' + GetCurrentOptionsCmd;
+  result := LCmd + ' ' + GetCurrentOptionsCmd;
 end;
 
 function TForm1.GetCurrentOptionsCmd: string;
 var
-  cmd: string;
-  check: boolean;
-  i: integer;
-  swidth, sheight: integer;
-  ep, map: integer;
+  LCmd: string;
+  LCheck: boolean;
+  LI: integer;
+  LSwidth, LSheight: integer;
+  LEp, LMap: integer;
 
-  procedure AddCmd(const s: string);
+  procedure AddCmd(const AText: string);
   begin
-    if Pos(' ', s) = 0 then
-      cmd := cmd + ' ' + s
+    if Pos(' ', AText) = 0 then
+      LCmd := LCmd + ' ' + AText
     else
-      cmd := cmd + ' "' + s + '"';
+      LCmd := LCmd + ' "' + AText + '"';
   end;
 
 begin
-  check := false;
-  for i := 0 to PWAdsCheckListBox.Count - 1 do
-    if PWAdsCheckListBox.Checked[i] then
+  LCheck := false;
+  for LI := 0 to PWAdsCheckListBox.Count - 1 do
+    if PWAdsCheckListBox.Checked[LI] then
     begin
-      check := true;
+      LCheck := true;
       break;
     end;
 
-  cmd := '';
-  if check then
+  LCmd := '';
+  if LCheck then
   begin
     AddCmd('-lfile');
-    for i := 0 to PWAdsCheckListBox.Count - 1 do
-      if PWAdsCheckListBox.Checked[i] then
-        AddCmd(PWAdsCheckListBox.Items.Strings[i]);
+    for LI := 0 to PWAdsCheckListBox.Count - 1 do
+      if PWAdsCheckListBox.Checked[LI] then
+        AddCmd(PWAdsCheckListBox.Items.Strings[LI]);
   end;
 
-  check := false;
-  for i := 0 to PaksCheckListBox.Count - 1 do
-    if PaksCheckListBox.Checked[i] then
+  LCheck := false;
+  for LI := 0 to PaksCheckListBox.Count - 1 do
+    if PaksCheckListBox.Checked[LI] then
     begin
-      check := true;
+      LCheck := true;
       break;
     end;
 
-  if check then
+  if LCheck then
   begin
     AddCmd('-lpakfile');
-    for i := 0 to PaksCheckListBox.Count - 1 do
-      if PaksCheckListBox.Checked[i] then
-        AddCmd(PaksCheckListBox.Items.Strings[i]);
+    for LI := 0 to PaksCheckListBox.Count - 1 do
+      if PaksCheckListBox.Checked[LI] then
+        AddCmd(PaksCheckListBox.Items.Strings[LI]);
   end;
 
   if MapsComboBox.ItemIndex >= 0 then
-    if GetMapNameInfo(MapsComboBox.Items[MapsComboBox.ItemIndex], ep, map) then
+    if GetMapNameInfo(MapsComboBox.Items[MapsComboBox.ItemIndex], LEp, LMap) then
     begin
       AddCmd('-warp');
-      if ep <> 0 then
-        AddCmd(IntToStr(ep));
-      AddCmd(IntToStr(map));
+      if LEp <> 0 then
+        AddCmd(IntToStr(LEp));
+      AddCmd(IntToStr(LMap));
     end;
 
 // Display
-  if Get2Ints(ScreenResolutionComboBox.Text, swidth, sheight) then
+  if Get2Ints(ScreenResolutionComboBox.Text, LSwidth, LSheight) then
   begin
     AddCmd('-screenwidth');
-    AddCmd(IntToStr(swidth));
+    AddCmd(IntToStr(LSwidth));
     AddCmd('-screenheight');
-    AddCmd(IntToStr(sheight));
+    AddCmd(IntToStr(LSheight));
   end;
 
   if DetailLevelComboBox.ItemIndex > 0 then
@@ -795,9 +795,9 @@ begin
       AddCmd('-deathmatch');
     AddCmd('-net');
     AddCmd(IntToStr(PlayerNumRadioGroup.ItemIndex + 1));
-    for i := 0 to NETComputersCheckListBox.Items.Count - 1 do
-      if NETComputersCheckListBox.Selected[i] then
-        AddCmd(I_GetComputerName(NETComputersCheckListBox.Items.Strings[i]));
+    for LI := 0 to NETComputersCheckListBox.Items.Count - 1 do
+      if NETComputersCheckListBox.Selected[LI] then
+        AddCmd(I_GetComputerName(NETComputersCheckListBox.Items.Strings[LI]));
   end;
 
   if PlayDemoCheckBox.Checked then
@@ -826,14 +826,14 @@ begin
     AddCmd(IntToStr(KeyboardModeRadioGroup.ItemIndex - 1));
   end;
 
-  result := cmd;
+  result := LCmd;
   if Trim(AdditionalParametersEdit.Text) <> '' then
     result := result + ' ' + Trim(AdditionalParametersEdit.Text);
 end;
 
 procedure TForm1.RunDelphiDoomClick(Sender: TObject);
 var
-  cmd: string;
+  LCmd: string;
 begin
   if PageControl2.ActivePageIndex = 0 then
   begin
@@ -841,44 +841,44 @@ begin
   end
   else
   begin
-    cmd := GetCurrentCmd;
-    RunCmd(cmd);
+    LCmd := GetCurrentCmd;
+    RunCmd(LCmd);
   end;
 end;
 
-procedure TForm1.RunCmd(const cmd: string);
+procedure TForm1.RunCmd(const ACmd: string);
 var
-  t: TextFile;
-  weret: integer;
-  errmsg: string;
+  LT: TextFile;
+  LWeret: integer;
+  LErrmsg: string;
 begin
   if not I_IsCDROMDrive then
   begin
   {$I-}
-    AssignFile(t, 'Launcher.last.cmd');
-    rewrite(t);
-    writeln(t, cmd);
-    CloseFile(t);
+    AssignFile(LT, 'Launcher.last.cmd');
+    rewrite(LT);
+    writeln(LT, ACmd);
+    CloseFile(LT);
   {$I+}
   end;
 
-  weret := WinExec(PAnsiChar(AnsiString(cmd)), SW_SHOWNORMAL);
-  if weret > 31 then
+  LWeret := WinExec(PAnsiChar(AnsiString(ACmd)), SW_SHOWNORMAL);
+  if LWeret > 31 then
 //    Close
   else
   begin
-    if weret = 0 then
-      errmsg := 'The system is out of memory or resources.'
-    else if weret = ERROR_BAD_FORMAT then
-      errmsg := 'The ' + firstword(cmd) + ' file is invalid (non-Win32 .EXE or error in .EXE image).'
-    else if weret = ERROR_FILE_NOT_FOUND then
-      errmsg := 'The ' + firstword(cmd) + ' file was not found.'
-    else if weret = ERROR_PATH_NOT_FOUND then
-      errmsg := 'Path not found.'
+    if LWeret = 0 then
+      LErrmsg := 'The system is out of memory or resources.'
+    else if LWeret = ERROR_BAD_FORMAT then
+      LErrmsg := 'The ' + firstword(ACmd) + ' file is invalid (non-Win32 .EXE or error in .EXE image).'
+    else if LWeret = ERROR_FILE_NOT_FOUND then
+      LErrmsg := 'The ' + firstword(ACmd) + ' file was not found.'
+    else if LWeret = ERROR_PATH_NOT_FOUND then
+      LErrmsg := 'Path not found.'
     else
-      errmsg := 'Can not run ' + firstword(cmd) + '.';
+      LErrmsg := 'Can not run ' + firstword(ACmd) + '.';
 
-    ShowMessage(errmsg);
+    ShowMessage(LErrmsg);
   end;
 end;
 
@@ -889,103 +889,103 @@ end;
 
 procedure TForm1.AutodetectDetailButtonClick(Sender: TObject);
 var
-  cpuspeed: double;
-  cpusfactor: double;
-  w, h: integer;
-  mindiff, diff: integer;
-  best: integer;
-  i: integer;
+  LCpuspeed: double;
+  LCpusfactor: double;
+  LW, LH: integer;
+  LMindiff, LDiff: integer;
+  LBest: integer;
+  LI: integer;
 begin
   Screen.Cursor := crHourglass;
   try
     GetCPUSpeed(100);
-    cpuspeed := GetCPUSpeed(500);
+    LCpuspeed := GetCPUSpeed(500);
   finally
     Screen.Cursor := crDefault;
   end;
 
-  cpusfactor := sqrt(I_GetNumCPUs);
-  if cpusfactor > 8.0 then
-    cpusfactor := 8.0;
+  LCpusfactor := sqrt(I_GetNumCPUs);
+  if LCpusfactor > 8.0 then
+    LCpusfactor := 8.0;
 
-  cpuspeed := cpuspeed * cpusfactor;
+  LCpuspeed := LCpuspeed * LCpusfactor;
 
-  if cpuspeed < 81 then
+  if LCpuspeed < 81 then
   begin
-    w := 320;
-    h := 200;
+    LW := 320;
+    LH := 200;
     DetailLevelComboBox.ItemIndex := 3;
   end
-  else if cpuspeed < 201 then
+  else if LCpuspeed < 201 then
   begin
-    w := 400;
-    h := 300;
+    LW := 400;
+    LH := 300;
     DetailLevelComboBox.ItemIndex := 3;
   end
-  else if cpuspeed < 601 then
+  else if LCpuspeed < 601 then
   begin
-    w := 640;
-    h := 400;
+    LW := 640;
+    LH := 400;
     DetailLevelComboBox.ItemIndex := 3;
   end
-  else if cpuspeed < 801 then
+  else if LCpuspeed < 801 then
   begin
-    w := 640;
-    h := 480;
+    LW := 640;
+    LH := 480;
     DetailLevelComboBox.ItemIndex := 3;
   end
-  else if cpuspeed < 1001 then
+  else if LCpuspeed < 1001 then
   begin
-    w := 640;
-    h := 480;
+    LW := 640;
+    LH := 480;
     DetailLevelComboBox.ItemIndex := 4;
   end
-  else if cpuspeed < 1501 then
+  else if LCpuspeed < 1501 then
   begin
-    w := 800;
-    h := 600;
+    LW := 800;
+    LH := 600;
     DetailLevelComboBox.ItemIndex := 4;
   end
-  else if cpuspeed < 2200 then
+  else if LCpuspeed < 2200 then
   begin
-    w := 1280;
-    h := 800;
+    LW := 1280;
+    LH := 800;
     DetailLevelComboBox.ItemIndex := 4;
   end
-  else if cpuspeed < 3000 then
+  else if LCpuspeed < 3000 then
   begin
-    w := 1366;
-    h := 768;
+    LW := 1366;
+    LH := 768;
     DetailLevelComboBox.ItemIndex := 4;
   end
-  else if cpuspeed < 4000 then
+  else if LCpuspeed < 4000 then
   begin
-    w := 1600;
-    h := 900;
+    LW := 1600;
+    LH := 900;
     DetailLevelComboBox.ItemIndex := 4;
   end
-  else if cpuspeed < 5000 then
+  else if LCpuspeed < 5000 then
   begin
-    w := 1920;
-    h := 1080;
+    LW := 1920;
+    LH := 1080;
     DetailLevelComboBox.ItemIndex := 4;
   end
-  else if cpuspeed < 6000 then
+  else if LCpuspeed < 6000 then
   begin
-    w := 2560;
-    h := 1080;
+    LW := 2560;
+    LH := 1080;
     DetailLevelComboBox.ItemIndex := 4;
   end
-  else if cpuspeed < 8000 then
+  else if LCpuspeed < 8000 then
   begin
-    w := 2560;
-    h := 1440;
+    LW := 2560;
+    LH := 1440;
     DetailLevelComboBox.ItemIndex := 4;
   end
   else
   begin
-    w := 3840;
-    h := 2160;
+    LW := 3840;
+    LH := 2160;
     DetailLevelComboBox.ItemIndex := 4;
   end;
 
@@ -994,35 +994,35 @@ begin
   if h > I_ScreenHeight then
     h := I_ScreenHeight;}
 
-  best := -1;
-  mindiff := MAXINT;
+  LBest := -1;
+  LMindiff := MAXINT;
 
-  for i := 0 to numresolutions - 1 do
+  for LI := 0 to FNumResolutions - 1 do
   begin
-    diff := abs(resolutions[i].width * resolutions[i].height - w * h);
-    if diff < mindiff then
+    LDiff := abs(FResolutions[LI].width * FResolutions[LI].height - LW * LH);
+    if LDiff < LMindiff then
     begin
-      best := i;
-      mindiff := diff;
-      if w = resolutions[i].width then
-        if h = resolutions[i].height then
+      LBest := LI;
+      LMindiff := LDiff;
+      if LW = FResolutions[LI].width then
+        if LH = FResolutions[LI].height then
           break;
     end;
   end;
 
-  if best >= 0 then
-    ScreenResolutionComboBox.Text := IntToStr(resolutions[best].width) + 'x' + IntToStr(resolutions[best].height)
+  if LBest >= 0 then
+    ScreenResolutionComboBox.Text := IntToStr(FResolutions[LBest].width) + 'x' + IntToStr(FResolutions[LBest].height)
   else
-    ScreenResolutionComboBox.Text := IntToStr(w) + 'x' + IntToStr(h);
+    ScreenResolutionComboBox.Text := IntToStr(LW) + 'x' + IntToStr(LH);
 
 end;
 
 procedure TForm1.UpdateNetwork;
 var
-  i: integer;
-  pl: integer;
-  maxpl: integer;
-  oldidx: integer;
+  LI: integer;
+  LPl: integer;
+  LMaxpl: integer;
+  LOldidx: integer;
 begin
   if not I_WinsockEnabled then
   begin
@@ -1050,25 +1050,25 @@ begin
     else
     begin
       CheckGameEngine;
-      maxpl := TLauncherEngines.MaxPlayers(Ord(gameengine));
+      LMaxpl := TLauncherEngines.MaxPlayers(Ord(FGameEngine));
       NETComputersCheckListBox.Enabled := true;
-      pl := 1;
-      for i := 0 to NETComputersCheckListBox.Count - 1 do
-        if NETComputersCheckListBox.Checked[i] then
+      LPl := 1;
+      for LI := 0 to NETComputersCheckListBox.Count - 1 do
+        if NETComputersCheckListBox.Checked[LI] then
         begin
-          if pl < maxpl then
-            inc(pl)
+          if LPl < LMaxpl then
+            inc(LPl)
           else
-            NETComputersCheckListBox.Checked[i] := false;
+            NETComputersCheckListBox.Checked[LI] := false;
         end;
-      PlayerNumLabel.Caption := '(Number of players: ' + IntToStr(pl) + ')';
+      PlayerNumLabel.Caption := '(Number of players: ' + IntToStr(LPl) + ')';
 
-      oldidx := PlayerNumRadioGroup.ItemIndex;
+      LOldidx := PlayerNumRadioGroup.ItemIndex;
       PlayerNumRadioGroup.Items.Clear;
-      for i := 1 to pl do
-        PlayerNumRadioGroup.Items.Add('Player Number ' + IntToStr(i));
-      if oldidx < PlayerNumRadioGroup.Items.Count then
-        PlayerNumRadioGroup.ItemIndex := oldidx
+      for LI := 1 to LPl do
+        PlayerNumRadioGroup.Items.Add('Player Number ' + IntToStr(LI));
+      if LOldidx < PlayerNumRadioGroup.Items.Count then
+        PlayerNumRadioGroup.ItemIndex := LOldidx
       else
         PlayerNumRadioGroup.ItemIndex := 0;
     end;
@@ -1079,83 +1079,83 @@ end;
 
 procedure TForm1.UpdateWads;
 var
-  wadname: string;
-  mapname: string;
-  s: TStringList;
-  dem: string;
-  idx: integer;
+  LWadname: string;
+  LMapname: string;
+  LS: TStringList;
+  LDem: string;
+  LIdx: integer;
 begin
-  if closing then
+  if FClosing then
     exit;
-  idx := -1;
+  LIdx := -1;
   if PageControl2.ActivePageIndex = 0 then
-    if ListView1.Selected <> nil then
-      idx := ListView1.Selected.Index;
+    if Assigned(ListView1.Selected) then
+      LIdx := ListView1.Selected.Index;
 
-  if idx <> -1 then
+  if LIdx <> -1 then
   begin
-    wadname := gameinfo[idx].mainwad;
+    LWadname := gameinfo[LIdx].mainwad;
   end
   else
   if SelectGameComboBox.ItemIndex <> 0 then
   begin
-    wadname := gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad;
+    LWadname := gameinfo[SelectGameComboBox.ItemIndex - 1].mainwad;
   end
   else if IWADsComboBox.ItemIndex = 0 then
   begin
     CheckGameEngine;
     // the main data file of the engine; for Doom (and for no engine) the one of the first engine that has any
-    if (gameengine = ge_doom) or (gameengine >= NUMGAMEENGINES) then
-      wadname := TLauncherEngines.DefaultDataFile(TLauncherEngines.DefaultEngine(FileThere()), FileThere())
+    if (FGameEngine = ge_doom) or (FGameEngine >= NUMGAMEENGINES) then
+      LWadname := TLauncherEngines.DefaultDataFile(TLauncherEngines.DefaultEngine(FileThere()), FileThere())
     else
-      wadname := TLauncherEngines.DefaultDataFile(Ord(gameengine), FileThere());
-    if wadname = '' then
+      LWadname := TLauncherEngines.DefaultDataFile(Ord(FGameEngine), FileThere());
+    if LWadname = '' then
       exit; // NO WADS found
   end
   else
-    wadname := IWADsComboBox.Items[IWADsComboBox.itemindex];
+    LWadname := IWADsComboBox.Items[IWADsComboBox.itemindex];
 
-  if TLauncherEngines.EngineOfDataFile(wadname) = TLauncherEngines.RADIX then
+  if TLauncherEngines.EngineOfDataFile(LWadname) = TLauncherEngines.RADIX then
   begin
     // RADIX.DAT is not a WAD: the names of its maps are known and it has no demos
     MapsComboBox.Items.Clear;
     MapsComboBox.Items.Add('(default)');
-    for mapname in TLauncherEngines.BuiltInMapNames(TLauncherEngines.RADIX) do
-      MapsComboBox.Items.Add(mapname);
+    for LMapname in TLauncherEngines.BuiltInMapNames(TLauncherEngines.RADIX) do
+      MapsComboBox.Items.Add(LMapname);
     MapsComboBox.ItemIndex := 0;
     PlayDemoComboBox.Items.Clear;
-    PlayDemoComboBox.Items.AddStrings(privatedemos);
+    PlayDemoComboBox.Items.AddStrings(FPrivateDemos);
     exit;
   end;
 
   Screen.Cursor := crHourglass;
 
-  s := TStringList.Create;
+  LS := TStringList.Create;
   try
-    GetWadMapNames(wadname, s);
+    GetWadMapNames(LWadname, LS);
     MapsComboBox.Items.Clear;
     MapsComboBox.Items.Add('(default)');
-    MapsComboBox.Items.AddStrings(s);
+    MapsComboBox.Items.AddStrings(LS);
     MapsComboBox.ItemIndex := 0;
 
-    s.Clear;
+    LS.Clear;
     if PlayDemoComboBox.ItemIndex > -1 then
-      dem := PlayDemoComboBox.Items.Strings[PlayDemoComboBox.ItemIndex]
+      LDem := PlayDemoComboBox.Items.Strings[PlayDemoComboBox.ItemIndex]
     else
-      dem := '';
-    GetWadDemoNames(wadname, s);
+      LDem := '';
+    GetWadDemoNames(LWadname, LS);
     PlayDemoComboBox.Items.Clear;
-    PlayDemoComboBox.Items.AddStrings(s);
-    PlayDemoComboBox.Items.AddStrings(privatedemos);
+    PlayDemoComboBox.Items.AddStrings(LS);
+    PlayDemoComboBox.Items.AddStrings(FPrivateDemos);
     PlayDemoComboBox.ItemIndex := 0;
-    if dem <> '' then
+    if LDem <> '' then
     begin
-      idx := PlayDemoComboBox.Items.IndexOf(dem);
-      if idx > -1 then
-        PlayDemoComboBox.ItemIndex := idx;
+      LIdx := PlayDemoComboBox.Items.IndexOf(LDem);
+      if LIdx > -1 then
+        PlayDemoComboBox.ItemIndex := LIdx;
     end;
   finally
-    s.Free;
+    LS.Free;
   end;
 
   Screen.Cursor := crDefault;
@@ -1179,20 +1179,20 @@ end;
 
 procedure TForm1.LoadDemoButtonClick(Sender: TObject);
 var
-  dem: string;
-  idx: integer;
+  LDem: string;
+  LIdx: integer;
 begin
   if OpenDialog1.Execute then
   begin
-    dem := OpenDialog1.FileName;
-    if PlayDemoComboBox.Items.IndexOf(dem) = -1 then
+    LDem := OpenDialog1.FileName;
+    if PlayDemoComboBox.Items.IndexOf(LDem) = -1 then
     begin
-      PlayDemoComboBox.Items.Add(dem);
-      privatedemos.Add(dem);
+      PlayDemoComboBox.Items.Add(LDem);
+      FPrivateDemos.Add(LDem);
     end;
-    idx := PlayDemoComboBox.Items.IndexOf(dem);
-    if idx > -1 then
-      PlayDemoComboBox.ItemIndex := idx;
+    LIdx := PlayDemoComboBox.Items.IndexOf(LDem);
+    if LIdx > -1 then
+      PlayDemoComboBox.ItemIndex := LIdx;
   end;
 end;
 
@@ -1228,12 +1228,12 @@ end;
 
 procedure TForm1.FormDestroy(Sender: TObject);
 begin
-  closing := true;
-  privatedemos.Free;
+  FClosing := true;
+  FPrivateDemos.Free;
   Controls_To_Ini;
   M_SaveDefaults(defaultsfile);
-  ReallocMem(resolutions, 0);
-  numresolutions := 0;
+  ReallocMem(FResolutions, 0);
+  FNumResolutions := 0;
 end;
 
 procedure TForm1.EngineRadioGroupClick(Sender: TObject);
@@ -1246,9 +1246,9 @@ end;
 procedure TForm1.UpdateZoneParams;
 begin
   CheckGameEngine;
-  if ZoneSizeTrackBar.Position < TLauncherEngines.MinZoneSize(Ord(gameengine)) then
-    ZoneSizeTrackBar.Position := TLauncherEngines.MinZoneSize(Ord(gameengine));
-  ZoneSizeTrackBar.Min := TLauncherEngines.MinZoneSize(Ord(gameengine));
+  if ZoneSizeTrackBar.Position < TLauncherEngines.MinZoneSize(Ord(FGameEngine)) then
+    ZoneSizeTrackBar.Position := TLauncherEngines.MinZoneSize(Ord(FGameEngine));
+  ZoneSizeTrackBar.Min := TLauncherEngines.MinZoneSize(Ord(FGameEngine));
   ZoneSizeTrackBar.Enabled := SpecifyZoneSizeCheckBox.Checked;
   ZoneSizeTrackBar.Visible := SpecifyZoneSizeCheckBox.Checked;
   ZoneSizeLabel.Caption := Format('%d MB', [ZoneSizeTrackBar.Position]);
@@ -1281,13 +1281,13 @@ end;
 
 procedure TForm1.About1Click(Sender: TObject);
 var
-  frm: TForm;
+  LFrm: TForm;
 begin
-  frm := TAboutForm.Create(self);
+  LFrm := TAboutForm.Create(self);
   try
-    frm.ShowModal;
+    LFrm.ShowModal;
   finally
-    frm.Free;
+    LFrm.Free;
   end;
 end;
 
@@ -1303,26 +1303,26 @@ end;
 procedure TForm1.File1Click(Sender: TObject);
 begin
   CheckGameEngine;
-  if gameengine = ge_doom then
+  if FGameEngine = ge_doom then
     RunDelphiDoom1.Caption := '&Run DelphiDoom'
-  else if gameengine = ge_heretic then
+  else if FGameEngine = ge_heretic then
     RunDelphiDoom1.Caption := '&Run DelphiHeretic'
-  else if gameengine = ge_hexen then
+  else if FGameEngine = ge_hexen then
     RunDelphiDoom1.Caption := '&Run DelphiHexen'
-  else if gameengine = ge_strife then
+  else if FGameEngine = ge_strife then
     RunDelphiDoom1.Caption := '&Run DelphiStrife'
-  else if gameengine < NUMGAMEENGINES then
-    RunDelphiDoom1.Caption := TLauncherEngines.RunCaption(Ord(gameengine));
+  else if FGameEngine < NUMGAMEENGINES then
+    RunDelphiDoom1.Caption := TLauncherEngines.RunCaption(Ord(FGameEngine));
 end;
 
 procedure TForm1.SelectGameComboBoxClick(Sender: TObject);
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := SelectGameComboBox.ItemIndex;
+  LIdx := SelectGameComboBox.ItemIndex;
   UpdateWads;
   UpdateGames;
-  SelectGameComboBox.ItemIndex := idx;
+  SelectGameComboBox.ItemIndex := LIdx;
 end;
 
 procedure TForm1.IWADsComboBoxClick(Sender: TObject);
@@ -1330,21 +1330,21 @@ begin
   SelectGameComboBox.ItemIndex := 0;
 end;
 
-procedure SelectFromListBox(const lb: TCheckListBox; const sl: TStrings);
+procedure SelectFromListBox(const ALb: TCheckListBox; const ASl: TStrings);
 var
-  i, j: Integer;
+  LI, LJ: Integer;
 begin
-  for i := 0 to sl.Count - 1 do
+  for LI := 0 to ASl.Count - 1 do
   begin
-    j := lb.Items.Count - 1;
-    while j >= 0 do
+    LJ := ALb.Items.Count - 1;
+    while LJ >= 0 do
     begin
-      if sl.Strings[i] = lb.Items.Strings[j] then
+      if ASl.Strings[LI] = ALb.Items.Strings[LJ] then
       begin
-        lb.Checked[j] := True;
-        j := 0;
+        ALb.Checked[LJ] := True;
+        LJ := 0;
       end;
-      dec(j);
+      dec(LJ);
     end;
   end;
 end;
@@ -1376,86 +1376,86 @@ end;
 
 procedure TForm1.UpdateEasyStart;
 var
-  i: integer;
-  idx: integer;
-  item: TListItem;
+  LI: integer;
+  LIdx: integer;
+  LItem: TListItem;
 begin
   ListView1.Items.Clear;
-  idx := 0;
-  for i := 0 to Ord(NUMGAMETYPES) - 1 do
+  LIdx := 0;
+  for LI := 0 to Ord(NUMGAMETYPES) - 1 do
   begin
-    item := ListView1.Items.Insert(idx);
-    item.Caption := gameinfo[idx].description;
-    item.ImageIndex := EngineImageIndex(gameinfo[idx].gameengine);
-    inc(idx);
+    LItem := ListView1.Items.Insert(LIdx);
+    LItem.Caption := gameinfo[LIdx].description;
+    LItem.ImageIndex := EngineImageIndex(gameinfo[LIdx].gameengine);
+    inc(LIdx);
   end;
 
 end;
 
-procedure TForm1.QuickConfigureEasyStart(idx: integer);
+procedure TForm1.QuickConfigureEasyStart(AIdx: integer);
 begin
-  if (idx >= 0) and (idx < Ord(NUMGAMETYPES)) then
-    if GamePropertiesDialog(@gameinfo[idx]) then
+  if (AIdx >= 0) and (AIdx < Ord(NUMGAMETYPES)) then
+    if GamePropertiesDialog(@gameinfo[AIdx]) then
     begin
-      ListView1.Items[idx].Caption := gameinfo[idx].description;
-      ListView1.Items[idx].ImageIndex := EngineImageIndex(gameinfo[idx].gameengine);
+      ListView1.Items[AIdx].Caption := gameinfo[AIdx].description;
+      ListView1.Items[AIdx].ImageIndex := EngineImageIndex(gameinfo[AIdx].gameengine);
     end;
 end;
 
 procedure TForm1.ListView1DblClick(Sender: TObject);
 var
-  idx: integer;
-  gi: Pgameinfo_t;
-  cmd: string;
+  LIdx: integer;
+  LGi: Pgameinfo_t;
+  LCmd: string;
 
-  procedure AddCmd(const s: string);
+  procedure AddCmd(const AText: string);
   begin
-    if Pos(' ', s) = 0 then
-      cmd := cmd + ' ' + s
+    if Pos(' ', AText) = 0 then
+      LCmd := LCmd + ' ' + AText
     else
-      cmd := cmd + ' "' + s + '"';
+      LCmd := LCmd + ' "' + AText + '"';
   end;
 
 begin
-  if ListView1.Selected = nil then
-    idx := -1
+  if not Assigned(ListView1.Selected) then
+    LIdx := -1
   else
-    idx := ListView1.Selected.Index;
-  if (idx >= 0) and (idx < Ord(NUMGAMETYPES)) then
+    LIdx := ListView1.Selected.Index;
+  if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
   begin
-    gi := @gameinfo[idx];
-    if Ord(gi.gameengine) < Ord(NUMGAMEENGINES) then
+    LGi := @gameinfo[LIdx];
+    if Ord(LGi.gameengine) < Ord(NUMGAMEENGINES) then
     begin
-      cmd := EngineExecutable(gi.gameengine);
+      LCmd := EngineExecutable(LGi.gameengine);
 
-      if gi.mainwad <> '' then
+      if LGi.mainwad <> '' then
       begin
         AddCmd('-mainwad');
-        AddCmd(gi.mainwad);
+        AddCmd(LGi.mainwad);
       end;
 
-      if gi.pwad <> '' then
+      if LGi.pwad <> '' then
       begin
         AddCmd('-lfile');
-        AddCmd(gi.pwad);
+        AddCmd(LGi.pwad);
       end;
 
-      if gi.extracmdline <> '' then
-        cmd := cmd + ' ' + gi.extracmdline;
+      if LGi.extracmdline <> '' then
+        LCmd := LCmd + ' ' + LGi.extracmdline;
 
       {$I-}
-      ChDir(basedir);
-      ChDir(gamepaths[Ord(gi.gameengine)]);
+      ChDir(FBaseDir);
+      ChDir(gamepaths[Ord(LGi.gameengine)]);
       {$I+}
 
-      cmd := cmd + GetCurrentOptionsCmd;
+      LCmd := LCmd + GetCurrentOptionsCmd;
 
-      RunCmd(cmd);
+      RunCmd(LCmd);
 
       UpdateCurDir;
     end
     else
-      QuickConfigureEasyStart(idx);
+      QuickConfigureEasyStart(LIdx);
   end
   else
     MessageBox(Handle, 'Please select game/WAD', PChar(Application.Title), MB_OK or MB_ICONEXCLAMATION);
@@ -1463,21 +1463,21 @@ end;
 
 procedure TForm1.UpdateFromListView;
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := -1;
+  LIdx := -1;
   if PageControl2.ActivePageIndex = 0 then
-    if ListView1.Selected <> nil then
-      idx := ListView1.Selected.Index;
+    if Assigned(ListView1.Selected) then
+      LIdx := ListView1.Selected.Index;
 
-  if idx <> -1 then
-    if Ord(gameinfo[idx].gameengine) < EngineRadioGroup.Items.Count then
-      EngineRadioGroup.ItemIndex := Ord(gameinfo[idx].gameengine);
+  if LIdx <> -1 then
+    if Ord(gameinfo[LIdx].gameengine) < EngineRadioGroup.Items.Count then
+      EngineRadioGroup.ItemIndex := Ord(gameinfo[LIdx].gameengine);
 
 end;
 
-procedure TForm1.ListView1Change(Sender: TObject; Item: TListItem;
-  Change: TItemChange);
+procedure TForm1.ListView1Change(Sender: TObject; AItem: TListItem;
+  AChange: TItemChange);
 begin
   UpdateFromListView;
   UpdateCurDir;
@@ -1497,17 +1497,17 @@ end;
 
 procedure TForm1.ItemProperties1Click(Sender: TObject);
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  if ListView1.Selected <> nil then
+  if Assigned(ListView1.Selected) then
   begin
-    idx := ListView1.Selected.Index;
-    if (idx >= 0) and (idx < Ord(NUMGAMETYPES)) then
+    LIdx := ListView1.Selected.Index;
+    if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
     begin
-      if GamePropertiesDialog(@gameinfo[idx]) then
+      if GamePropertiesDialog(@gameinfo[LIdx]) then
       begin
-        ListView1.Items[idx].Caption := gameinfo[idx].description;
-        ListView1.Items[idx].ImageIndex := EngineImageIndex(gameinfo[idx].gameengine);
+        ListView1.Items[LIdx].Caption := gameinfo[LIdx].description;
+        ListView1.Items[LIdx].ImageIndex := EngineImageIndex(gameinfo[LIdx].gameengine);
       end;
       exit;
     end;
@@ -1517,12 +1517,12 @@ end;
 
 procedure TForm1.PopupMenu1Popup(Sender: TObject);
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  if ListView1.Selected <> nil then
+  if Assigned(ListView1.Selected) then
   begin
-    idx := ListView1.Selected.Index;
-    if (idx >= 0) and (idx < Ord(NUMGAMETYPES)) then
+    LIdx := ListView1.Selected.Index;
+    if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
     begin
       ItemProperties1.Enabled := true;
       exit;

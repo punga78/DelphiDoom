@@ -417,9 +417,9 @@ const
 
   );
 
-procedure M_LoadDefaults(const defaultfile: string);
+procedure M_LoadDefaults(const ADefaultfile: string);
 
-procedure M_SaveDefaults(const defaultfile: string);
+procedure M_SaveDefaults(const ADefaultfile: string);
 
 const
   LAUNCHERVERSION = 'DelphiDoom Launcher version 1.8';
@@ -431,8 +431,8 @@ uses
 
 procedure MakeDefaultGameInfo;
 var
-  i: integer;
-  idx: integer;
+  LI: integer;
+  LIdx: integer;
 begin
   FillChar(gameinfo, SizeOf(gameinfo), Chr(0));
 
@@ -520,14 +520,14 @@ begin
   gameinfo[Ord(gt_strifeteaser)].extracmdline := '';
   gameinfo[Ord(gt_strifeteaser)].gameengine := ge_strife;
 
-  idx := 1;
-  for i := Ord(gt_strifeteaser) + 1 to Ord(NUMGAMETYPES) -  1 do
+  LIdx := 1;
+  for LI := Ord(gt_strifeteaser) + 1 to Ord(NUMGAMETYPES) -  1 do
   begin
-    gameinfo[i].description := 'Custom Game ' + IntToStr(idx);
-    gameinfo[i].mainwad := '';
-    gameinfo[i].pwad := '';
-    gameinfo[i].gameengine := ge_unknown;
-    inc(idx);
+    gameinfo[LI].description := 'Custom Game ' + IntToStr(LIdx);
+    gameinfo[LI].mainwad := '';
+    gameinfo[LI].pwad := '';
+    gameinfo[LI].gameengine := ge_unknown;
+    inc(LIdx);
   end;
 
   gameinfo[Ord(gt_radix)].description := 'Radix: Beyond the Void';
@@ -537,56 +537,56 @@ begin
   gameinfo[Ord(gt_radix)].gameengine := ge_radix;
 end;
 
-procedure M_LoadDefaults(const defaultfile: string);
+procedure M_LoadDefaults(const ADefaultfile: string);
 var
-  i: integer;
-  j: integer;
-  idx: integer;
-  pd: Pdefault_t;
-  s: TStringList;
-  n: string;
-  token: string;
+  LI: integer;
+  LJ: integer;
+  LIdx: integer;
+  LPd: Pdefault_t;
+  LS: TStringList;
+  LN: string;
+  LToken: string;
 
-  procedure ParseGameInfo(const idx: string);
+  procedure ParseGameInfo(const AIdx: string);
   var
-    gi: Pgameinfo_t;
+    LGi: Pgameinfo_t;
   begin
-    if StrToIntDef(idx, -1) > 0 then
+    if StrToIntDef(AIdx, -1) > 0 then
     begin
-      gi := @gameinfo[StrToIntDef(idx, -1) - 1];
+      LGi := @gameinfo[StrToIntDef(AIdx, -1) - 1];
 
-      inc(i);
-      token := s.Strings[i];
-      if Pos(UpperCase('description='), UpperCase(token)) <> 1 then
+      inc(LI);
+      LToken := LS.Strings[LI];
+      if Pos(UpperCase('description='), UpperCase(LToken)) <> 1 then
         exit;
-      gi.description := Copy(token, 13, length(token) - 12);
+      LGi.description := Copy(LToken, 13, length(LToken) - 12);
 
-      inc(i);
-      token := s.Strings[i];
-      if Pos(UpperCase('mainwad='), UpperCase(token)) <> 1 then
+      inc(LI);
+      LToken := LS.Strings[LI];
+      if Pos(UpperCase('mainwad='), UpperCase(LToken)) <> 1 then
         exit;
-      gi.mainwad := Copy(token, 9, length(token) - 8);
+      LGi.mainwad := Copy(LToken, 9, length(LToken) - 8);
 
-      inc(i);
-      token := s.Strings[i];
-      if Pos(UpperCase('PWADs='), UpperCase(token)) <> 1 then
+      inc(LI);
+      LToken := LS.Strings[LI];
+      if Pos(UpperCase('PWADs='), UpperCase(LToken)) <> 1 then
         exit;
-      gi.pwad := Copy(token, 7, length(token) - 6);
+      LGi.pwad := Copy(LToken, 7, length(LToken) - 6);
 
-      inc(i);
-      token := s.Strings[i];
-      if Pos(UpperCase('extra params='), UpperCase(token)) <> 1 then
+      inc(LI);
+      LToken := LS.Strings[LI];
+      if Pos(UpperCase('extra params='), UpperCase(LToken)) <> 1 then
         exit;
-      gi.extracmdline := Copy(token, 14, length(token) - 13);
+      LGi.extracmdline := Copy(LToken, 14, length(LToken) - 13);
 
-      inc(i);
-      token := s.Strings[i];
-      if Pos(UpperCase('gameengine='), UpperCase(token)) <> 1 then
+      inc(LI);
+      LToken := LS.Strings[LI];
+      if Pos(UpperCase('gameengine='), UpperCase(LToken)) <> 1 then
         exit;
-      token := Copy(token, 12, length(token) - 11);
+      LToken := Copy(LToken, 12, length(LToken) - 11);
       // another number (the "unknown" of a file of any version) leaves the engine of the default
-      if (length(token) = 1) and (token[1] >= '0') and (Ord(token[1]) - Ord('0') < Ord(NUMGAMEENGINES)) then
-        gi.gameengine := gameengine_t(Ord(token[1]) - Ord('0'));
+      if (length(LToken) = 1) and (LToken[1] >= '0') and (Ord(LToken[1]) - Ord('0') < Ord(NUMGAMEENGINES)) then
+        LGi.gameengine := gameengine_t(Ord(LToken[1]) - Ord('0'));
     end;
   end;
 
@@ -594,120 +594,120 @@ begin
   MakeDefaultGameInfo;
 
   // set everything to base values
-  for i := 0 to NUMDEFAULTS - 1 do
-    if defaults[i]._type = tInteger then
-      PInteger(defaults[i].location)^ := defaults[i].defaultivalue
-    else if defaults[i]._type = tBoolean then
-      PBoolean(defaults[i].location)^ := defaults[i].defaultbvalue
-    else if defaults[i]._type = tString then
-      PString(defaults[i].location)^ := defaults[i].defaultsvalue;
+  for LI := 0 to NUMDEFAULTS - 1 do
+    if defaults[LI]._type = tInteger then
+      PInteger(defaults[LI].location)^ := defaults[LI].defaultivalue
+    else if defaults[LI]._type = tBoolean then
+      PBoolean(defaults[LI].location)^ := defaults[LI].defaultbvalue
+    else if defaults[LI]._type = tString then
+      PString(defaults[LI].location)^ := defaults[LI].defaultsvalue;
 
-  s := TStringList.Create;
+  LS := TStringList.Create;
   try
     // read the file in, overriding any set defaults
-    if FileExists(defaultfile) then
-      s.LoadFromFile(defaultfile);
+    if FileExists(ADefaultfile) then
+      LS.LoadFromFile(ADefaultfile);
 
-    for i := s.Count - 1 downto 0 do
+    for LI := LS.Count - 1 downto 0 do
     begin
-      s.Strings[i] := trim(s.Strings[i]);
-      if s.Strings[i] = '' then
-        s.Delete(i);
+      LS.Strings[LI] := trim(LS.Strings[LI]);
+      if LS.Strings[LI] = '' then
+        LS.Delete(LI);
     end;
 
-    if s.Count > 1 then
+    if LS.Count > 1 then
     begin
 
-      for i := 0 to s.Count - 1 do
+      for LI := 0 to LS.Count - 1 do
       begin
-        idx := -1;
-        n := LowerCase(s.Names[i]);
-        for j := 0 to NUMDEFAULTS - 1 do
-          if defaults[j].name = n then
+        LIdx := -1;
+        LN := LowerCase(LS.Names[LI]);
+        for LJ := 0 to NUMDEFAULTS - 1 do
+          if defaults[LJ].name = LN then
           begin
-            idx := j;
+            LIdx := LJ;
             break;
           end;
 
-        if idx > -1 then
+        if LIdx > -1 then
         begin
-          pd := @defaults[idx];
-          if pd._type = tInteger then
-            PInteger(pd.location)^ := StrToInt(s.Values[n])
-          else if pd._type = tBoolean then
-            PBoolean(pd.location)^ := StrToInt(s.Values[n]) <> 0
-          else if pd._type = tString then
-            PString(pd.location)^ := s.Values[n];
+          LPd := @defaults[LIdx];
+          if LPd._type = tInteger then
+            PInteger(LPd.location)^ := StrToInt(LS.Values[LN])
+          else if LPd._type = tBoolean then
+            PBoolean(LPd.location)^ := StrToInt(LS.Values[LN]) <> 0
+          else if LPd._type = tString then
+            PString(LPd.location)^ := LS.Values[LN];
         end;
       end;
 
-      i := 0;
-      while i < s.Count do
+      LI := 0;
+      while LI < LS.Count do
       begin
-        token := s[i];
-        if Pos(UpperCase('[Gameinfo #'), UpperCase(token)) = 1 then
+        LToken := LS[LI];
+        if Pos(UpperCase('[Gameinfo #'), UpperCase(LToken)) = 1 then
         begin
-          token := Copy(token, 12, Length(token) - 11);
-          if length(token) > 0 then
+          LToken := Copy(LToken, 12, Length(LToken) - 11);
+          if length(LToken) > 0 then
           begin
-            if token[length(token)] = ']' then
-              SetLength(token, length(token) - 1);
-            ParseGameInfo(token);
+            if LToken[length(LToken)] = ']' then
+              SetLength(LToken, length(LToken) - 1);
+            ParseGameInfo(LToken);
           end;
         end;
-        inc(i);
+        inc(LI);
       end;
     end;
 
   finally
-    s.Free;
+    LS.Free;
   end;
 end;
 
-procedure M_SaveDefaults(const defaultfile: string);
+procedure M_SaveDefaults(const ADefaultfile: string);
 var
-  i: integer;
-  pd: Pdefault_t;
-  s: TStringList;
-  verstr: string;
+  LI: integer;
+  LPd: Pdefault_t;
+  LS: TStringList;
+  LVerstr: string;
 begin
-  s := TStringList.Create;
+  LS := TStringList.Create;
   try
-    verstr := '[' + LAUNCHERVERSION + ']';
-    s.Add(verstr);
+    LVerstr := '[' + LAUNCHERVERSION + ']';
+    LS.Add(LVerstr);
 
-    pd := @defaults[0];
-    for i := 0 to NUMDEFAULTS - 1 do
+    LPd := @defaults[0];
+    for LI := 0 to NUMDEFAULTS - 1 do
     begin
-      if pd._type = tInteger then
-        s.Add(pd.name + '=' + IntToStr(PInteger(pd.location)^))
-      else if pd._type = tString then
-        s.Add(pd.name + '=' + PString(pd.location)^)
-      else if pd._type = tBoolean then
-        s.Add(pd.name + '=' + IntToStr(integer(PBoolean(pd.location)^)))
-      else if pd._type = tGroup then
+      if LPd._type = tInteger then
+        LS.Add(LPd.name + '=' + IntToStr(PInteger(LPd.location)^))
+      else if LPd._type = tString then
+        LS.Add(LPd.name + '=' + PString(LPd.location)^)
+      else if LPd._type = tBoolean then
+        LS.Add(LPd.name + '=' + IntToStr(integer(PBoolean(LPd.location)^)))
+      else if LPd._type = tGroup then
       begin
-        s.Add('');
-        s.Add('[' + pd.name + ']');
+        LS.Add('');
+        LS.Add('[' + LPd.name + ']');
       end;
-      inc(pd);
+      inc(LPd);
     end;
 
-    for i := 0 to Ord(NUMGAMETYPES) - 1 do
+    for LI := 0 to Ord(NUMGAMETYPES) - 1 do
     begin
-      s.Add('');
-      s.Add('[Gameinfo #' + IntToStr(i + 1) + ']');
-      s.Add('description=' + gameinfo[i].description);
-      s.Add('mainwad=' + gameinfo[i].mainwad);
-      s.Add('PWADs=' + gameinfo[i].pwad);
-      s.Add('extra params=' + gameinfo[i].extracmdline);
-      s.Add('gameengine=' + IntToStr(Ord(gameinfo[i].gameengine)));
+      LS.Add('');
+      LS.Add('[Gameinfo #' + IntToStr(LI + 1) + ']');
+      LS.Add('description=' + gameinfo[LI].description);
+      LS.Add('mainwad=' + gameinfo[LI].mainwad);
+      LS.Add('PWADs=' + gameinfo[LI].pwad);
+      LS.Add('extra params=' + gameinfo[LI].extracmdline);
+      LS.Add('gameengine=' + IntToStr(Ord(gameinfo[LI].gameengine)));
     end;
 
-    s.SaveToFile(defaultfile);
+    LS.SaveToFile(ADefaultfile);
 
   finally
-    s.Free;
+    LS.Free;
   end;
 end;
 

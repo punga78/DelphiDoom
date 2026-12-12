@@ -12,28 +12,28 @@ interface
 uses
   classes;
 
-function Get2Ints(const s: string; var i1, i2: integer): boolean;
+function Get2Ints(const AText: string; var AI1, AI2: integer): boolean;
 
-procedure I_GoToWebPage(const cmd: string);
+procedure I_GoToWebPage(const ACmd: string);
 
 procedure I_SendMail;
 
 // CPU speed in MGHz
-function GetCPUSpeed(const DelayTime: integer = 500): Double;
+function GetCPUSpeed(const ADelayTime: integer = 500): Double;
 
 function I_WinsockEnabled: Boolean;
 
-procedure I_GetNetComputeList(List: TStrings);
+procedure I_GetNetComputeList(AList: TStrings);
 
-procedure I_GetNetComputeListWithOutLocal(List: TStrings);
+procedure I_GetNetComputeListWithOutLocal(AList: TStrings);
 
-function I_GetComputerName(const name: string): string;
+function I_GetComputerName(const AName: string): string;
 
-function I_IsCDRomDrive(const drive: char = #0): boolean;
+function I_IsCDRomDrive(const ADrive: char = #0): boolean;
 
-procedure splitstring(const inp: string; var out1, out2: string; const splitter: string = ' ');
+procedure splitstring(const AInp: string; var AOut1, AOut2: string; const ASplitter: string = ' ');
 
-function firstword(const inp: string; const splitter: string = ' '): string;
+function firstword(const AInp: string; const ASplitter: string = ' '): string;
 
 function I_GetNumCPUs: integer;
 
@@ -43,7 +43,7 @@ function I_ScreenHeight: integer;
 
 function I_SetDPIAwareness: boolean;
 
-function I_GetWindowDPI(const h: THandle): integer;
+function I_GetWindowDPI(const AH: THandle): integer;
 
 implementation
 
@@ -53,25 +53,25 @@ uses
   sysutils,
   dialogs;
 
-function Get2Ints(const s: string; var i1, i2: integer): boolean;
+function Get2Ints(const AText: string; var AI1, AI2: integer): boolean;
 var
-  p: integer;
-  s1, s2: string;
+  LP: integer;
+  LS1, LS2: string;
 begin
-  p := Pos('x', s);
-  if p <= 0 then
+  LP := Pos('x', AText);
+  if LP <= 0 then
   begin
     result := false;
     exit;
   end;
 
-  s1 := Copy(s, 1, p - 1);
-  s2 := Copy(s, p + 1, length(s) - p);
+  LS1 := Copy(AText, 1, LP - 1);
+  LS2 := Copy(AText, LP + 1, length(AText) - LP);
 
-  i1 := StrToIntDef(s1, -1);
-  i2 := StrToIntDef(s2, -1);
+  AI1 := StrToIntDef(LS1, -1);
+  AI2 := StrToIntDef(LS2, -1);
 
-  result := (i1 > 0) and (i2 > 0);
+  result := (AI1 > 0) and (AI2 > 0);
 
 end;
 
@@ -84,15 +84,15 @@ type
 // Dynamically get ShellExecute function to avoid malicius detection of
 // some antivirus programs
 //
-procedure I_GoToWebPage(const cmd: string);
+procedure I_GoToWebPage(const ACmd: string);
 var
-  shellexecutefunc: shellexecute_t;
-  inst: THandle;
+  LShellexecutefunc: shellexecute_t;
+  LInst: THandle;
 begin
-  inst := LoadLibrary('shell32');
-  shellexecutefunc := GetProcAddress(inst, 'ShellExecuteW');
-  shellexecutefunc(0, 'open', PChar(cmd), nil, nil, SW_SHOWNORMAL);
-  FreeLibrary(inst);
+  LInst := LoadLibrary('shell32');
+  LShellexecutefunc := GetProcAddress(LInst, 'ShellExecuteW');
+  LShellexecutefunc(0, 'open', PChar(ACmd), nil, nil, SW_SHOWNORMAL);
+  FreeLibrary(LInst);
 end;
 
 resourceString
@@ -104,42 +104,42 @@ resourceString
 
 procedure I_SendMail;
 var
-  shellexecutefunc: shellexecute_t;
-  inst: THandle;
+  LShellexecutefunc: shellexecute_t;
+  LInst: THandle;
 begin
-  inst := LoadLibrary('shell32');
-  shellexecutefunc := GetProcAddress(inst, 'ShellExecuteW');
-  shellexecutefunc(0, 'open',
+  LInst := LoadLibrary('shell32');
+  LShellexecutefunc := GetProcAddress(LInst, 'ShellExecuteW');
+  LShellexecutefunc(0, 'open',
         PChar(Format(rsFmtMail, [rsMailTo, rsJimmyValavanis, rsProvider, rsSubject, 'DelphiDoom Launcher'])),
           nil, nil, SW_SHOWNORMAL);
-  FreeLibrary(inst);
+  FreeLibrary(LInst);
 end;
 
 // No inline asm (issue #41): the nominal clock (MHz) comes from the registry, at 32 and at
 // 64 bit alike. The old 32 bit code measured it with RDTSC around a Sleep(DelayTime).
-function GetCPUSpeed(const DelayTime: integer = 500): Double;
+function GetCPUSpeed(const ADelayTime: integer = 500): Double;
 var
-  Key: HKEY;
-  Value: DWORD;
-  ValueSize: DWORD;
+  LKey: HKEY;
+  LValue: DWORD;
+  LValueSize: DWORD;
 begin
   Result := 0.0;
   if RegOpenKeyEx(HKEY_LOCAL_MACHINE, 'HARDWARE\DESCRIPTION\System\CentralProcessor\0',
-    0, KEY_READ, Key) = ERROR_SUCCESS then
+    0, KEY_READ, LKey) = ERROR_SUCCESS then
   begin
-    ValueSize := SizeOf(Value);
-    if RegQueryValueEx(Key, '~MHz', nil, nil, @Value, @ValueSize) = ERROR_SUCCESS then
-      Result := Value;
-    RegCloseKey(Key);
+    LValueSize := SizeOf(LValue);
+    if RegQueryValueEx(LKey, '~MHz', nil, nil, @LValue, @LValueSize) = ERROR_SUCCESS then
+      Result := LValue;
+    RegCloseKey(LKey);
   end;
 end;
 
 function I_WinsockEnabled: Boolean;
 var
-  wsaData: TWSAData;
+  LWsaData: TWSAData;
 begin
   Result := True;
-  case WSAStartup($0101, wsaData) of
+  case WSAStartup($0101, LWsaData) of
     WSAEINVAL,
     WSASYSNOTREADY,
     WSAVERNOTSUPPORTED:
@@ -153,76 +153,76 @@ type
   PNetResourceArray = ^TNetResourceArray;
   TNetResourceArray = array[0..100] of TNetResource;
 
-function CreateNetResourceList(ResourceType: DWord;
-                              NetResource: PNetResource;
-                              out Entries: DWord;
-                              out List: PNetResourceArray): Boolean;
+function CreateNetResourceList(AResourceType: DWord;
+                              ANetResource: PNetResource;
+                              out AEntries: DWord;
+                              out AList: PNetResourceArray): Boolean;
 var
-  EnumHandle: THandle;
-  BufSize: DWord;
-  Res: DWord;
+  LEnumHandle: THandle;
+  LBufSize: DWord;
+  LRes: DWord;
 begin
   Result := False;
-  List := Nil;
-  Entries := 0;
+  AList := Nil;
+  AEntries := 0;
   if WNetOpenEnum(RESOURCE_GLOBALNET,
-                  ResourceType,
+                  AResourceType,
                   0,
-                  NetResource,
-                  EnumHandle) = NO_ERROR then
+                  ANetResource,
+                  LEnumHandle) = NO_ERROR then
   begin
     try
-      BufSize := $4000;  // 16 kByte
-      GetMem(List, BufSize);
+      LBufSize := $4000;  // 16 kByte
+      GetMem(AList, LBufSize);
       try
         repeat
-          Entries := DWord(-1);
-          FillChar(List^, BufSize, 0);
-          Res := WNetEnumResource(EnumHandle, Entries, List, BufSize);
-          if Res = ERROR_MORE_DATA then
+          AEntries := DWord(-1);
+          FillChar(AList^, LBufSize, 0);
+          LRes := WNetEnumResource(LEnumHandle, AEntries, AList, LBufSize);
+          if LRes = ERROR_MORE_DATA then
           begin
-            ReAllocMem(List, BufSize);
+            ReAllocMem(AList, LBufSize);
           end;
-        until Res <> ERROR_MORE_DATA;
-        Result := Res = NO_ERROR;
+        until LRes <> ERROR_MORE_DATA;
+        Result := LRes = NO_ERROR;
         if not Result then
         begin
-          FreeMem(List);
-          List := Nil;
-          Entries := 0;
+          FreeMem(AList);
+          AList := Nil;
+          AEntries := 0;
         end;
       except
-        FreeMem(List);
+        FreeMem(AList);
         raise;
       end;
     finally
-      WNetCloseEnum(EnumHandle);
+      WNetCloseEnum(LEnumHandle);
     end;
   end;
 end;
 
-procedure ScanNetworkResources(ResourceType, DisplayType: DWord; List: TStrings);
-  procedure ScanLevel(NetResource: PNetResource);
+procedure ScanNetworkResources(AResourceType, ADisplayType: DWord; AList: TStrings);
+  procedure ScanLevel(ANetResource: PNetResource);
   var
-    Entries: DWord;
-    NetResourceList: PNetResourceArray;
-    i: Integer;
+    LEntries: DWord;
+    LNetResourceList: PNetResourceArray;
+    LI: Integer;
   begin
-    if CreateNetResourceList(ResourceType, NetResource, Entries, NetResourceList) then
+    if CreateNetResourceList(AResourceType, ANetResource, LEntries, LNetResourceList) then
     try
-      for i := 0 to Integer(Entries) - 1 do
+      for LI := 0 to Integer(LEntries) - 1 do
       begin
-        if (DisplayType = RESOURCEDISPLAYTYPE_GENERIC) or
-          (NetResourceList[i].dwDisplayType = DisplayType) then
+        if (ADisplayType = RESOURCEDISPLAYTYPE_GENERIC) or
+          (LNetResourceList[LI].dwDisplayType = ADisplayType) then
         begin
-          List.AddObject(NetResourceList[i].lpRemoteName,
-                        Pointer(NetResourceList[i].dwDisplayType));
+          AList.AddObject(LNetResourceList[LI].lpRemoteName,
+                        Pointer(LNetResourceList[LI].dwDisplayType));
         end;
-        if (NetResourceList[i].dwUsage and RESOURCEUSAGE_CONTAINER) <> 0 then
-          ScanLevel(@NetResourceList[i]);
+        if (LNetResourceList[LI].dwUsage and RESOURCEUSAGE_CONTAINER) <> 0 then
+          ScanLevel(@LNetResourceList[LI]);
       end;
     finally
-      FreeMem(NetResourceList);
+      FreeMem(LNetResourceList);
     end;
   end;
 begin
@@ -230,113 +230,113 @@ begin
     ScanLevel(nil);
 end;
 
-procedure I_GetNetComputeList(List: TStrings);
+procedure I_GetNetComputeList(AList: TStrings);
 begin
-  List.Clear;
-  ScanNetworkResources(RESOURCETYPE_DISK, RESOURCEDISPLAYTYPE_SERVER, List);
+  AList.Clear;
+  ScanNetworkResources(RESOURCETYPE_DISK, RESOURCEDISPLAYTYPE_SERVER, AList);
 end;
 
-function I_GetComputerName(const name: string): string;
+function I_GetComputerName(const AName: string): string;
 begin
-  if Pos('\\', name) = 1 then
-    result := Copy(name, 3, Length(name) - 2)
+  if Pos('\\', AName) = 1 then
+    result := Copy(AName, 3, Length(AName) - 2)
   else
-    result := name;
+    result := AName;
 end;
 
-procedure I_GetNetComputeListWithOutLocal(List: TStrings);
+procedure I_GetNetComputeListWithOutLocal(AList: TStrings);
 var
-  buff: array[0..1023] of AnsiChar;
-  wsaData: TWSAData;
-  local: string;
-  i: integer;
-  stmp: string;
+  LBuff: array[0..1023] of AnsiChar;
+  LWsaData: TWSAData;
+  LLocal: string;
+  LI: integer;
+  LStmp: string;
 begin
-  I_GetNetComputeList(List);
-  case WSAStartup($0101, wsaData) of
+  I_GetNetComputeList(AList);
+  case WSAStartup($0101, LWsaData) of
     WSAEINVAL,
     WSASYSNOTREADY,
     WSAVERNOTSUPPORTED: exit;
 
   else
     begin
-      GetHostName(buff, 1024);
-      local := string(PAnsiChar(@buff[0]));
+      GetHostName(LBuff, 1024);
+      LLocal := string(PAnsiChar(@LBuff[0]));
       WSACleanup;
     end;
   end;
 
-  local := UpperCase(local);
-  local := I_GetComputerName(local);
-  for i := List.Count - 1 downto 0 do
+  LLocal := UpperCase(LLocal);
+  LLocal := I_GetComputerName(LLocal);
+  for LI := AList.Count - 1 downto 0 do
   begin
-    stmp := UpperCase(List.Strings[i]);
-    stmp := I_GetComputerName(stmp);
-    if stmp = local then
-      List.Delete(i);
+    LStmp := UpperCase(AList.Strings[LI]);
+    LStmp := I_GetComputerName(LStmp);
+    if LStmp = LLocal then
+      AList.Delete(LI);
   end;
 
 end;
 
-function I_IsCDRomDrive(const drive: char = #0): boolean;
+function I_IsCDRomDrive(const ADrive: char = #0): boolean;
 var
-  drv: array[0..3] of char;
-  prm: string;
-  i: integer;
+  LDrv: array[0..3] of char;
+  LPrm: string;
+  LI: integer;
 begin
-  if drive = #0 then
+  if ADrive = #0 then
   begin
-    prm := ParamStr(0);
-    if length(prm) > 4 then
+    LPrm := ParamStr(0);
+    if length(LPrm) > 4 then
     begin
-      for i := 0 to 2 do
-        drv[i] := prm[i + 1];
-      drv[3] := #0;
-      result := GetDriveType(drv) = DRIVE_CDROM;
+      for LI := 0 to 2 do
+        LDrv[LI] := LPrm[LI + 1];
+      LDrv[3] := #0;
+      result := GetDriveType(LDrv) = DRIVE_CDROM;
     end
     else
       result := GetDriveType(nil) = DRIVE_CDROM
   end
   else
   begin
-    drv[0] := drive;
-    drv[1] := ':';
-    drv[2] := '\';
-    drv[3] := #0;
-    result := GetDriveType(drv) = DRIVE_CDROM;
+    LDrv[0] := ADrive;
+    LDrv[1] := ':';
+    LDrv[2] := '\';
+    LDrv[3] := #0;
+    result := GetDriveType(LDrv) = DRIVE_CDROM;
   end;
 end;
 
-procedure splitstring(const inp: string; var out1, out2: string; const splitter: string = ' ');
+procedure splitstring(const AInp: string; var AOut1, AOut2: string; const ASplitter: string = ' ');
 var
-  p: integer;
+  LP: integer;
 begin
-  p := Pos(splitter, inp);
-  if p = 0 then
+  LP := Pos(ASplitter, AInp);
+  if LP = 0 then
   begin
-    out1 := inp;
-    out2 := '';
+    AOut1 := AInp;
+    AOut2 := '';
   end
   else
   begin
-    out1 := Trim(Copy(inp, 1, p - 1));
-    out2 := Trim(Copy(inp, p + 1, Length(inp) - p));
+    AOut1 := Trim(Copy(AInp, 1, LP - 1));
+    AOut2 := Trim(Copy(AInp, LP + 1, Length(AInp) - LP));
   end;
 end;
 
-function firstword(const inp: string; const splitter: string = ' '): string;
+function firstword(const AInp: string; const ASplitter: string = ' '): string;
 var
-  tmp: string;
+  LTmp: string;
 begin
-  splitstring(inp, result, tmp, splitter);
+  splitstring(AInp, result, LTmp, ASplitter);
 end;
 
 function I_GetNumCPUs: integer;
 var
-  info: TSystemInfo;
+  LInfo: TSystemInfo;
 begin
-  GetSystemInfo(info);
-  result := info.dwNumberOfProcessors;
+  GetSystemInfo(LInfo);
+  result := LInfo.dwNumberOfProcessors;
 end;
 
 function I_ScreenWidth: integer;
@@ -355,46 +355,46 @@ type
 
 function I_SetDPIAwareness: boolean;
 var
-  dpifunc: dpiproc_t;
-  dpifunc2: dpiproc2_t;
-  dllinst: THandle;
+  LDpifunc: dpiproc_t;
+  LDpifunc2: dpiproc2_t;
+  LDllinst: THandle;
 begin
   result := false;
 
-  dllinst := LoadLibrary('Shcore.dll');
-  if dllinst <> 0 then
+  LDllinst := LoadLibrary('Shcore.dll');
+  if LDllinst <> 0 then
   begin
-    dpifunc2 := GetProcAddress(dllinst, 'SetProcessDpiAwareness');
-    if assigned(dpifunc2) then
+    LDpifunc2 := GetProcAddress(LDllinst, 'SetProcessDpiAwareness');
+    if assigned(LDpifunc2) then
     begin
-      result := dpifunc2(2) = S_OK;
+      result := LDpifunc2(2) = S_OK;
       if not result then
-        result := dpifunc2(1) = S_OK;
+        result := LDpifunc2(1) = S_OK;
     end;
-    FreeLibrary(dllinst);
+    FreeLibrary(LDllinst);
     exit;
   end;
 
-  dllinst := LoadLibrary('user32');
-  dpifunc := GetProcAddress(dllinst, 'SetProcessDPIAware');
-  if assigned(dpifunc) then
-    result := dpifunc;
-  FreeLibrary(dllinst);
+  LDllinst := LoadLibrary('user32');
+  LDpifunc := GetProcAddress(LDllinst, 'SetProcessDPIAware');
+  if assigned(LDpifunc) then
+    result := LDpifunc;
+  FreeLibrary(LDllinst);
 end;
 
-function I_GetWindowDPI(const h: THandle): integer;
+function I_GetWindowDPI(const AH: THandle): integer;
 var
-  dpifunc2: dpiproc2_t;
-  dllinst: THandle;
+  LDpifunc2: dpiproc2_t;
+  LDllinst: THandle;
 begin
-  dllinst := LoadLibrary(user32);
-  dpifunc2 := GetProcAddress(dllinst, 'GetDpiForWindow');
-  if assigned(dpifunc2) then
-    result := dpifunc2(h)
+  LDllinst := LoadLibrary(user32);
+  LDpifunc2 := GetProcAddress(LDllinst, 'GetDpiForWindow');
+  if assigned(LDpifunc2) then
+    result := LDpifunc2(AH)
   else
     result := 96;
 
-  FreeLibrary(dllinst);
+  FreeLibrary(LDllinst);
 end;
 
 var

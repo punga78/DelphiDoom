@@ -40,40 +40,40 @@ type
     { Public declarations }
   end;
 
-function GamePropertiesDialog(gi: Pgameinfo_t): boolean;
+function GamePropertiesDialog(AGi: Pgameinfo_t): boolean;
 
 implementation
 
 {$R *.dfm}
 
-function GamePropertiesDialog(gi: Pgameinfo_t): boolean;
+function GamePropertiesDialog(AGi: Pgameinfo_t): boolean;
 var
-  frm: TGamePropertiesForm;
+  LFrm: TGamePropertiesForm;
 begin
   result := false;
-  frm := TGamePropertiesForm.Create(nil);
+  LFrm := TGamePropertiesForm.Create(nil);
   try
-    frm.DescriptionEdit.Text := gi.description;
-    frm.MainWADEdit.Text := gi.mainwad;
-    frm.PWADEdit.Text := gi.pwad;
-    frm.AdditionalParamsEdit.Text := gi.extracmdline;
-    if Ord(gi.gameengine) < frm.GameEngineComboBox.Items.Count then
-      frm.GameEngineComboBox.ItemIndex := Ord(gi.gameengine)
+    LFrm.DescriptionEdit.Text := AGi.description;
+    LFrm.MainWADEdit.Text := AGi.mainwad;
+    LFrm.PWADEdit.Text := AGi.pwad;
+    LFrm.AdditionalParamsEdit.Text := AGi.extracmdline;
+    if Ord(AGi.gameengine) < LFrm.GameEngineComboBox.Items.Count then
+      LFrm.GameEngineComboBox.ItemIndex := Ord(AGi.gameengine)
     else
-      frm.GameEngineComboBox.ItemIndex := 0;
-    frm.ShowModal;
-    if frm.ModalResult = mrOK then
+      LFrm.GameEngineComboBox.ItemIndex := 0;
+    LFrm.ShowModal;
+    if LFrm.ModalResult = mrOK then
     begin
       result := true;
-      gi.description := frm.DescriptionEdit.Text;
-      gi.mainwad := frm.MainWADEdit.Text;
-      gi.pwad := frm.PWADEdit.Text;
-      gi.extracmdline := frm.AdditionalParamsEdit.Text;
-      gi.gameengine := gameengine_t(frm.GameEngineComboBox.ItemIndex);
+      AGi.description := LFrm.DescriptionEdit.Text;
+      AGi.mainwad := LFrm.MainWADEdit.Text;
+      AGi.pwad := LFrm.PWADEdit.Text;
+      AGi.extracmdline := LFrm.AdditionalParamsEdit.Text;
+      AGi.gameengine := gameengine_t(LFrm.GameEngineComboBox.ItemIndex);
 
     end;
   finally
-    frm.Free;
+    LFrm.Free;
   end;
 end;
 
@@ -85,8 +85,8 @@ end;
 
 procedure TGamePropertiesForm.SelectPWADsButtonClick(Sender: TObject);
 var
-  i: integer;
-  s: string;
+  LI: integer;
+  LS: string;
 begin
   if OpenPWADDialog.Execute then
   begin
@@ -94,10 +94,10 @@ begin
       PWADEdit.Text := OpenPWADDialog.FileName
     else
     begin
-      s := '';
-      for i := 0 to OpenPWADDialog.Files.Count - 1 do
-        s := '"' + OpenPWADDialog.Files.Strings[i] + '" ';
-      PWADEdit.Text := Trim(s);
+      LS := '';
+      for LI := 0 to OpenPWADDialog.Files.Count - 1 do
+        LS := '"' + OpenPWADDialog.Files.Strings[LI] + '" ';
+      PWADEdit.Text := Trim(LS);
     end;
   end;
 end;

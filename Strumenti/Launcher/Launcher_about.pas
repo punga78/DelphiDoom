@@ -37,46 +37,46 @@ begin
   Close;
 end;
 
-function I_VersionBuilt(fname: string = ''): string;
+function I_VersionBuilt(AFileName: string = ''): string;
 var
-  vsize: LongWord;
-  zero: LongWord;
-  buffer: PByteArray;
-  res: pointer;
-  len: LongWord;
-  i: integer;
+  LVsize: LongWord;
+  LZero: LongWord;
+  LBuffer: PByteArray;
+  LRes: pointer;
+  LLen: LongWord;
+  LI: integer;
 begin
-  if fname = '' then
-    fname := ParamStr(0);
-  vsize := GetFileVersionInfoSize(PChar(fname), zero);
-  if vsize = 0 then
+  if AFileName = '' then
+    AFileName := ParamStr(0);
+  LVsize := GetFileVersionInfoSize(PChar(AFileName), LZero);
+  if LVsize = 0 then
   begin
     result := '';
     exit;
   end;
 
-  GetMem(buffer, vsize + 1);
-  GetFileVersionInfo(PChar(fname), 0, vsize, buffer);
-  VerQueryValue(buffer, '\StringFileInfo\040904E4\FileVersion', res, len);
+  GetMem(LBuffer, LVsize + 1);
+  GetFileVersionInfo(PChar(AFileName), 0, LVsize, LBuffer);
+  VerQueryValue(LBuffer, '\StringFileInfo\040904E4\FileVersion', LRes, LLen);
   result := '';
-  for i := 0 to len - 1 do
+  for LI := 0 to LLen - 1 do
   begin
-    if PChar(res)^ = #0 then
+    if PChar(LRes)^ = #0 then
       break;
-    result := result + PChar(res)^;
-    res := PChar(res) + 1; // one character (2 bytes), and no pointer cut to 32 bit
+    result := result + PChar(LRes)^;
+    LRes := PChar(LRes) + 1; // one character (2 bytes), and no pointer cut to 32 bit
   end;
-  FreeMem(pointer(buffer), vsize + 1);
+  FreeMem(pointer(LBuffer), LVsize + 1);
 end;
 
 procedure TAboutForm.FormCreate(Sender: TObject);
 var
-  vb: string;
+  LVb: string;
 begin
-  vb := I_VersionBuilt;
-  if vb = '' then
-    vb := '1.9';
-  Label1.Caption := 'DelphiDoom Launcher version ' + vb;
+  LVb := I_VersionBuilt;
+  if LVb = '' then
+    LVb := '1.9';
+  Label1.Caption := 'DelphiDoom Launcher version ' + LVb;
 end;
 
 end.
