@@ -20,6 +20,8 @@
 {******************************************************************************}
 unit DelphiDoom.D3Game.PhysicsParametric;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -58,23 +60,36 @@ type
     function TestIfAtRest: Boolean;
     procedure Rest;
   public
+    /// <summary>A body at rest at the origin</summary>
     /// <param name="AMins">the bounds of the body relative to its origin (the clip model's)</param>
     /// <param name="AClip">the game's clip, nil for none (the bounds are then given)</param>
     /// <param name="ASelf">the entity the physics belongs to</param>
     constructor Create(const AHost: TD3PhysicsHost; const AMins, AMaxs: TIdVec3; const AClip: TD3Clip = nil;
       const ASelf: TObject = nil);
     destructor Destroy; override;
+    /// <summary>The axis of the body</summary>
     function GetAxis: TIdMat3;
+    /// <summary>Moves the body to an axis</summary>
     procedure SetAxis(const AAxis: TIdMat3);
+    /// <summary>Takes the clip model of the body</summary>
     procedure SetClipModel(const AModel: TD3ClipModel);
+    /// <summary>The clip model of the body</summary>
     function GetClipModel: TD3ClipModel;
+    /// <summary>1 with a clip model, 0 without</summary>
     function GetNumClipModels: Integer;
+    /// <summary>The contents of the clip model</summary>
     procedure SetContents(const AContents: Integer);
+    /// <summary>The contents of the clip model</summary>
     function GetContents: Integer;
+    /// <summary>Takes the clip model out of the collision tests</summary>
     procedure DisableClip;
+    /// <summary>Puts the clip model back in the collision tests</summary>
     procedure EnableClip;
+    /// <summary>Takes the clip model out of the clip sectors</summary>
     procedure UnlinkClip;
+    /// <summary>Links the clip model at the current position</summary>
     procedure LinkClip;
+    /// <summary>The contents met where the body is</summary>
     function ClipContents(const AModel: TD3ClipModel): Integer;
     /// <summary>idPhysics_Parametric::Activate</summary>
     procedure Activate;
@@ -83,13 +98,17 @@ type
     /// <summary>idPhysics_Parametric::SetLinearInterpolation</summary>
     procedure SetLinearInterpolation(const ATime, AAccelTime, ADecelTime, ADuration: Integer;
       const AStartPos, AEndPos: TIdVec3);
+    /// <summary>The ID_EXTRAPOLATION_ type of the position</summary>
     function GetLinearExtrapolationType: Integer;
+    /// <summary>idPhysics_Parametric::GetLinearVelocity: that of the linear extrapolation now, in local space</summary>
+    function GetLinearVelocity: TIdVec3;
     /// <summary>idPhysics_Parametric::SetAngularExtrapolation</summary>
     procedure SetAngularExtrapolation(const AType, ATime, ADuration: Integer; const ABase, ASpeed,
       ABaseSpeed: TIdAngles);
     /// <summary>idPhysics_Parametric::SetAngularInterpolation</summary>
     procedure SetAngularInterpolation(const ATime, AAccelTime, ADecelTime, ADuration: Integer;
       const AStartAng, AEndAng: TIdAngles);
+    /// <summary>The ID_EXTRAPOLATION_ type of the angles</summary>
     function GetAngularExtrapolationType: Integer;
     /// <summary>idPhysics_Parametric::GetLocalAngles</summary>
     function GetLocalAngles: TIdAngles;
@@ -97,19 +116,31 @@ type
     function GetAngles: TIdAngles;
     /// <summary>idPhysics_Parametric::SetPusher: a pusher's angles are those of its axis (nothing is ever pushed here)</summary>
     procedure SetPusher;
+    /// <summary>Binds the body to a master, or unbinds it</summary>
     procedure SetMaster(const AHasMaster, AOrientated: Boolean);
+    /// <summary>True: this is a parametric physics</summary>
     function IsParametric: Boolean;
     /// <summary>idPhysics_Parametric::GetLocalOrigin</summary>
     function GetLocalOrigin: TIdVec3;
+    /// <summary>The world position</summary>
     function GetOrigin: TIdVec3;
+    /// <summary>Moves the body to a position, in the space of the master if it has one</summary>
     procedure SetOrigin(const AOrigin: TIdVec3);
+    /// <summary>The lower corner of the bounds in the world</summary>
     function GetAbsBoundsMin: TIdVec3;
+    /// <summary>The upper corner of the bounds in the world</summary>
     function GetAbsBoundsMax: TIdVec3;
+    /// <summary>idPhysics_Parametric::Evaluate: moves the body to the time; True if it moved</summary>
     function Evaluate(const ATimeStepMSec, AEndTimeMSec: Integer): Boolean;
+    /// <summary>idPhysics_Parametric::UpdateTime: shifts the curves to the time</summary>
     procedure UpdateTime(const AEndTimeMSec: Integer);
+    /// <summary>The time of the last change or evaluation</summary>
     function GetTime: Integer;
+    /// <summary>When the movement ends, 0 for never</summary>
     function GetLinearEndTime: Integer;
+    /// <summary>When the rotation ends, 0 for never</summary>
     function GetAngularEndTime: Integer;
+    /// <summary>Whether the body rests</summary>
     function IsAtRest: Boolean;
     /// <summary>idPhysics_Parametric::GetRestStartTime</summary>
     function GetRestStartTime: Integer;
@@ -216,6 +247,11 @@ end;
 function TD3PhysicsParametric.GetLinearExtrapolationType: Integer;
 begin
   Result := FLinearExtrapolation.GetExtrapolationType;
+end;
+
+function TD3PhysicsParametric.GetLinearVelocity: TIdVec3;
+begin
+  Result := FLinearExtrapolation.GetCurrentSpeed(FHost.GetTime());
 end;
 
 procedure TD3PhysicsParametric.SetAngularExtrapolation(const AType, ATime, ADuration: Integer; const ABase, ASpeed,

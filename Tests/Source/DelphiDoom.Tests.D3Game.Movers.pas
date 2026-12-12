@@ -8,10 +8,12 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.Movers;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
-  DUnitX.TestFramework, DelphiDoom.Tests.D3Game.WorldRig;
+  DUnitX.TestFramework, DelphiDoom.D3Game.Mover, DelphiDoom.Tests.D3Game.WorldRig;
 
 type
   [TestFixture]
@@ -23,6 +25,7 @@ type
     procedure AreNear(const AExpected, AActual: Single); overload;
     procedure AreNear(const AExpected, AActual: Single; const AMessage: string); overload;
     procedure AreNear(const AExpected, AActual, ATolerance: Single); overload;
+    function MovingMover: TD3Mover;
   public
     [Setup]
     procedure Setup;
@@ -56,13 +59,29 @@ type
     procedure UnMoverConAccelerazioneEDecelerazioneDovrebbeFareTreFasi;
     [Test]
     procedure UnMoverDovrebbeFermarsiConStopMoving;
+    [Test]
+    procedure AccelToDovrebbeAumentareLaVelocitaEPoiFinireNellaVecchiaDestinazione;
+    [Test]
+    procedure DecelToDovrebbeRidurreLaVelocita;
+    [Test]
+    procedure AccelToEDecelToNonDovrebberoCambiareUnaVelocitaGiaOltre;
+    [Test]
+    procedure AccelToEDecelToSuUnMoverFermoDovrebberoEssereUnErrore;
+    [Test]
+    procedure BobDovrebbeOscillareSenzaFineEntroLAmpiezza;
+    [Test]
+    procedure SwayDovrebbeOscillareGliAngoliEntroLAmpiezza;
+    [Test]
+    procedure SwayConProfonditaNullaNonDovrebbeMuovere;
+    [Test]
+    procedure SwayConVelocitaNullaDovrebbeEssereUnErrore;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door, DelphiDoom.D3Game.Mover,
+  System.SysUtils, System.Math, DelphiDoom.MathCore.Float.Extrapolate, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.DoomScript.Types, DelphiDoom.D3Game.Types,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.MoverBinary, DelphiDoom.D3Game.Door,
   DelphiDoom.D3Game.PhysicsTime;
 
 const
@@ -74,6 +93,33 @@ begin
   Result := Default(TDoomScriptEventArgs);
   Result[0].Kind := DS_EVENT_VECTOR;
   Result[0].VectorValue := TIdVec3.Create(AX, AY, AZ);
+end;
+
+function FloatPair(const AFirst, ASecond: Single): TDoomScriptEventArgs;
+begin
+  Result := Default(TDoomScriptEventArgs);
+  Result[0].Kind := DS_EVENT_FLOAT;
+  Result[0].FloatValue := AFirst;
+  Result[1].Kind := DS_EVENT_FLOAT;
+  Result[1].FloatValue := ASecond;
+end;
+
+function OscillationArgs(const ASpeed, APhase: Single; const ADepth: TIdVec3): TDoomScriptEventArgs;
+begin
+  Result := FloatPair(ASpeed, APhase);
+  Result[2].Kind := DS_EVENT_VECTOR;
+  Result[2].VectorValue := ADepth;
+end;
+
+// 100 units up at 100 units a second: one linear stage of 1008 ms
+function TTestD3GameMovers.MovingMover: TD3Mover;
+var
+  LArgs: TDoomScriptEventArgs;
+begin
+  Result := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1', 'move_time', '1', 'origin', '0 0 0']));
+  LArgs := VectorArg(0, 0, 100);
+  Result.ProcessEvent(FRig.EntityEvents.MoveToPos, LArgs);
+  FRig.RunUntil(200);
 end;
 
 procedure TTestD3GameMovers.Setup;
@@ -328,6 +374,135 @@ begin
   FRig.RunUntil(3000);
   Assert.IsTrue(OriginZ('m1') < 100, 'si e fermato prima');
   Assert.IsTrue(OriginZ('m1') > 0);
+end;
+
+procedure TTestD3GameMovers.AccelToDovrebbeAumentareLaVelocitaEPoiFinireNellaVecchiaDestinazione;
+var
+  LMover: TD3Mover;
+  LBefore: Single;
+begin
+  LMover := MovingMover;
+  LBefore := LMover.PhysicsObj.GetLinearVelocity.Z;
+  Assert.IsTrue(LBefore > 90, 'in moto');
+  LMover.ProcessEvent(FRig.EntityEvents.MoveAccelerateTo, FloatPair(200, 0.5));
+  Assert.AreEqual(Ord(mvAcceleration), Ord(LMover.Move.Stage));
+  Assert.AreEqual(512, LMover.Move.Acceleration, '500 ms arrotondati ai fotogrammi');
+  AreNear(LBefore, LMover.PhysicsObj.GetLinearVelocity.Z, 0.01);
+  FRig.RunUntil(456);
+  Assert.IsTrue(LMover.PhysicsObj.GetLinearVelocity.Z > LBefore + 20, 'accelera');
+  // as the original: the stage runs again with the old direction, then the move snaps to the old destination
+  FRig.RunUntil(3000);
+  AreNear(100, OriginZ('m1'), 0.01);
+  Assert.IsFalse(LMover.IsActive);
+end;
+
+procedure TTestD3GameMovers.DecelToDovrebbeRidurreLaVelocita;
+var
+  LMover: TD3Mover;
+  LBefore: Single;
+begin
+  LMover := MovingMover;
+  LBefore := LMover.PhysicsObj.GetLinearVelocity.Z;
+  LMover.ProcessEvent(FRig.EntityEvents.MoveDecelerateTo, FloatPair(20, 0.5));
+  Assert.AreEqual(Ord(mvDeceleration), Ord(LMover.Move.Stage));
+  Assert.AreEqual(512, LMover.Move.Deceleration);
+  AreNear(LBefore, LMover.PhysicsObj.GetLinearVelocity.Z, 0.01);
+  FRig.RunUntil(456);
+  Assert.IsTrue(LMover.PhysicsObj.GetLinearVelocity.Z < LBefore - 20, 'rallenta');
+  Assert.IsTrue(LMover.PhysicsObj.GetLinearVelocity.Z > 20 - 0.01);
+end;
+
+procedure TTestD3GameMovers.AccelToEDecelToNonDovrebberoCambiareUnaVelocitaGiaOltre;
+var
+  LMover: TD3Mover;
+begin
+  LMover := MovingMover;
+  LMover.ProcessEvent(FRig.EntityEvents.MoveAccelerateTo, FloatPair(50, 0.5));
+  Assert.AreEqual(Ord(mvFinished), Ord(LMover.Move.Stage), 'gia piu veloce');
+  LMover.ProcessEvent(FRig.EntityEvents.MoveDecelerateTo, FloatPair(500, 0.5));
+  Assert.AreEqual(Ord(mvFinished), Ord(LMover.Move.Stage), 'gia piu lento');
+end;
+
+procedure TTestD3GameMovers.AccelToEDecelToSuUnMoverFermoDovrebberoEssereUnErrore;
+var
+  LMover: TD3Mover;
+begin
+  LMover := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1']));
+  // the fake world records the error
+  LMover.ProcessEvent(FRig.EntityEvents.MoveAccelerateTo, FloatPair(100, 1));
+  Assert.IsTrue(FRig.World.Trace.Text.Contains('Event_MoveAccelerateTo: not moving'), FRig.World.Trace.Text);
+  LMover.ProcessEvent(FRig.EntityEvents.MoveDecelerateTo, FloatPair(10, 1));
+  Assert.IsTrue(FRig.World.Trace.Text.Contains('Event_MoveDecelerateTo: not moving'), FRig.World.Trace.Text);
+  Assert.AreEqual(ID_EXTRAPOLATION_NONE, LMover.PhysicsObj.GetLinearExtrapolationType);
+end;
+
+procedure TTestD3GameMovers.BobDovrebbeOscillareSenzaFineEntroLAmpiezza;
+var
+  LMover: TD3Mover;
+  LHighest: Single;
+  LStep: Integer;
+begin
+  LMover := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1', 'origin', '0 0 0']));
+  // half period 1 s (speed * 500 ms): the swing is (2 * 8) * 1 s * sqrt( 1/2 )
+  LMover.ProcessEvent(FRig.EntityEvents.Bob, OscillationArgs(2, 0, TIdVec3.Create(0, 0, 8)));
+  Assert.AreEqual(ID_EXTRAPOLATION_DECELSINE or ID_EXTRAPOLATION_NOSTOP,
+    LMover.PhysicsObj.GetLinearExtrapolationType);
+  LHighest := 0;
+  for LStep := 1 to 40 do
+  begin
+    FRig.RunUntil(LStep * 100);
+    Assert.IsTrue(Abs(OriginZ('m1')) <= 11.32, 'entro l''ampiezza');
+    LHighest := Max(LHighest, OriginZ('m1'));
+  end;
+  Assert.IsTrue(LHighest > 11, 'arriva in cima');
+  Assert.IsTrue(LMover.IsActive, 'non si ferma');
+  Assert.AreEqual(0, FRig.Threads.MoveDone.Count);
+end;
+
+procedure TTestD3GameMovers.SwayDovrebbeOscillareGliAngoliEntroLAmpiezza;
+var
+  LMover: TD3Mover;
+  LLowest: Single;
+  LYaw: Single;
+  LStep: Integer;
+begin
+  LMover := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1']));
+  // duration = |depth| / speed = 1 s; angular speed = depth / sqrt( 1/2 ), so the yaw reaches 10
+  LMover.ProcessEvent(FRig.EntityEvents.Sway, OscillationArgs(10, 0, TIdVec3.Create(0, 10, 0)));
+  Assert.AreEqual(ID_EXTRAPOLATION_DECELSINE or ID_EXTRAPOLATION_NOSTOP,
+    LMover.PhysicsObj.GetAngularExtrapolationType);
+  LLowest := 360;
+  for LStep := 1 to 20 do
+  begin
+    FRig.RunUntil(LStep * 100);
+    LYaw := LMover.PhysicsObj.GetLocalAngles.Yaw;
+    // the angles are kept in [0, 360)
+    Assert.IsTrue((LYaw <= 10.01) or (LYaw >= 349.99), 'entro l''ampiezza');
+    if LYaw <= 10.01 then
+      LLowest := Min(LLowest, Abs(LYaw - 10));
+  end;
+  Assert.IsTrue(LLowest < 0.2, 'arriva all''estremo');
+  Assert.IsTrue(LMover.IsActive);
+end;
+
+procedure TTestD3GameMovers.SwayConProfonditaNullaNonDovrebbeMuovere;
+var
+  LMover: TD3Mover;
+begin
+  LMover := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1']));
+  LMover.ProcessEvent(FRig.EntityEvents.Sway, OscillationArgs(10, 0, TIdVec3.Create(0, 0, 0)));
+  FRig.RunUntil(500);
+  AreNear(0, LMover.PhysicsObj.GetLocalAngles.Yaw);
+end;
+
+procedure TTestD3GameMovers.SwayConVelocitaNullaDovrebbeEssereUnErrore;
+var
+  LMover: TD3Mover;
+begin
+  LMover := TD3Mover(FRig.Spawn(['classname', 'func_mover', 'name', 'm1']));
+  LMover.ProcessEvent(FRig.EntityEvents.Sway, OscillationArgs(0, 0, TIdVec3.Create(0, 10, 0)));
+  Assert.IsTrue(FRig.World.Trace.Text.Contains('Event_Sway: the speed cannot be 0'), FRig.World.Trace.Text);
+  Assert.AreEqual(ID_EXTRAPOLATION_NONE, LMover.PhysicsObj.GetAngularExtrapolationType);
 end;
 
 initialization

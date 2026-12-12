@@ -267,6 +267,20 @@ Licenza: le unit `Mover.*` derivano da `Mover.cpp` (GPL v3 o successiva con gli 
 - **Non portati**: `CheckDormant` (PVS: pensano sempre), `Save`/`Restore`, snapshot, `activatedBy` del rotater (serve solo al salvataggio), suoni.
 - **Test**: `Tests.D3Game.MoverPeriodic` (7, nel progetto `Tests.D3Host`); nessuna parita' col C++.
 
+### Ondata 27: `accelTo`, `decelTo`, `bob` e `sway` di `idMover`
+
+| C++ | Pascal |
+|---|---|
+| `Event_MoveAccelerateTo`, `Event_MoveDecelerateTo`, `Event_Bob`, `Event_Sway` | `TD3Mover` (`EventMoveAccelerateTo`, `EventMoveDecelerateTo`, `EventBob`, `EventSway`) |
+| `idPhysics_Parametric::GetLinearVelocity` | `TD3PhysicsParametric.GetLinearVelocity` |
+
+- I nomi degli eventi negli script sono `accelTo` e `decelTo`. Le quattro definizioni sono **in coda** a `TD3EntityEvents` (nessun golden usa i numeri degli eventi).
+- **Difetto del C++ conservato**: `accelTo`/`decelTo` non aggiornano `move.dir` ne' `dest_position`; a fine rampa `<reachedpos>` rifa' la fase con la direzione vecchia (e velocita' di base zero) e alla fine successiva `DoneMoving` riporta il mover sulla vecchia destinazione.
+- `bob` e `sway` hanno `EXTRAPOLATION_NOSTOP`: nessun `<reachedpos>`/`<reachedang>`, il corpo non va mai a riposo, `waitFor` non ritorna.
+- `sway` con velocita' 0: nel C++ solo un `assert` (tempi non numerici); qui e' `gameLocal.Error`. Con ampiezza nulla la velocita' angolare (NaN nel C++, mai letta) e' zero.
+- Restano senza effetto `openPortal`/`closePortal` (serve il renderer), `accelSound`/`decelSound`/`moveSound` (nel C++ i corpi sono commentati), gli eventi delle spline e `teamblocked`/`partblocked` (`idPush`).
+- **Test**: 8 in `Tests.D3Game.Movers` (nel progetto `Tests.D3Game`), attesi ricavati a mano; nessuna parita' col C++ (il harness del mondo non e' stato esteso).
+
 ## Decisioni
 
 - **Niente globali**: `gameLocal`, `common`, `declManager`, `program`, `idEvent` e i cvar sono interfacce nel record `TD3GameServices`; il sistema delle classi (`TD3ClassSystem`) e' un oggetto, non i membri statici di `idClass`. Gli eventi sono quelli di `TDoomScriptEventRegistry` (la stessa numerazione di `idEventDef`, gia' in parita'): il sistema delle classi definisce `<immediateremove>` e `remove` nel registro che riceve e dichiara `idClass` con i suoi due gestori.
