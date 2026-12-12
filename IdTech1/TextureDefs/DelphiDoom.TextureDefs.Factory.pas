@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.TextureDefs.Factory;
 
+{$I DelphiDoom.TextureDefs.inc}
+
 interface
 
 uses
@@ -17,9 +19,15 @@ type
   /// <summary>The only place that knows the classes behind the contracts of the texture definitions</summary>
   TTextureDefsFactory = class
   public
+    /// <summary>The reader of PNAMES</summary>
     class function CreatePatchNamesReader: ITextureDefsPatchNamesReader; static;
+    /// <summary>The reader of TEXTURE1..3 with the layout of the game</summary>
     class function CreateTextureLumpReader(AFormat: TTextureDefsFormat): ITextureDefsTextureLumpReader; static;
+    /// <summary>The reader of TEXTURE0 with the layout of the game</summary>
     class function CreatePk3Reader(AFormat: TTextureDefsFormat): ITextureDefsPk3Reader; static;
+    /// <summary>PNAMES0 and TEXTURE0 with the layout of the game</summary>
+    class function CreatePk3Writer(AFormat: TTextureDefsFormat): ITextureDefsPk3Writer; static;
+    /// <summary>The parser of FLATINFO</summary>
     /// <param name="ALog">May be nil</param>
     class function CreateFlatInfoParser(const ALog: ILog): ITextureDefsFlatInfoParser; static;
     /// <summary>PNAMES, TEXTURE1..3 and TEXTURE0 with the layout of the game</summary>
@@ -32,7 +40,7 @@ implementation
 uses
   DelphiDoom.TextureDefs.PatchNamesReader, DelphiDoom.TextureDefs.TextureLumpReader,
   DelphiDoom.TextureDefs.Pk3Reader, DelphiDoom.TextureDefs.FlatInfoParser,
-  DelphiDoom.TextureDefs.Loader;
+  DelphiDoom.TextureDefs.Loader, DelphiDoom.TextureDefs.Pk3Writer;
 
 { TTextureDefsFactory }
 
@@ -50,6 +58,11 @@ end;
 class function TTextureDefsFactory.CreatePk3Reader(AFormat: TTextureDefsFormat): ITextureDefsPk3Reader;
 begin
   Result := TTextureDefsPk3Reader.Create(AFormat);
+end;
+
+class function TTextureDefsFactory.CreatePk3Writer(AFormat: TTextureDefsFormat): ITextureDefsPk3Writer;
+begin
+  Result := TTextureDefsPk3Writer.Create(AFormat);
 end;
 
 class function TTextureDefsFactory.CreateFlatInfoParser(const ALog: ILog): ITextureDefsFlatInfoParser;
