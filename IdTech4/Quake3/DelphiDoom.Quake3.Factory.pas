@@ -18,7 +18,8 @@ interface
 uses
   System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf,
-  DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf, DelphiDoom.Platform.Clipboard.Intf;
+  DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
+  DelphiDoom.Platform.Clipboard.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -308,7 +309,8 @@ begin
     // "exec" reads from the game folder, which the "set" lines below still have to say
     LExecFiles := TQ3DeferredFiles.Create;
     LExecFilesIntf := LExecFiles;
-    LServer.Parts.Console := TQ3Console.Create(LOutput, LExecFilesIntf, LUnhandled, TQ3ConsoleInfoWriter.Create);
+    LServer.Parts.Console := TQ3Console.Create(LOutput, LExecFilesIntf, LUnhandled,
+      TQ3ConsoleInfoWriter.Create);
     LServer.Parts.Console.Init;
     TQ3BotCvars.Register(LServer.Parts.Console.CVars);
 
