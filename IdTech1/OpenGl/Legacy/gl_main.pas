@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_main;
+
+{$I Doom32.inc}
 
 interface
 
@@ -39,20 +39,20 @@ uses
   Windows,
   d_delphi,
   DelphiDoom.Engine.Console.Intf,
-  DelphiDoom.Input.Intf,
-  DelphiDoom.Video.Intf
+  DelphiDoom.Video.Intf,
+  DelphiDoom.Video.WindowMessages.Intf
 {$IFNDEF HEXEN},
   DelphiDoom.Engine.Endoom.Intf
 {$ENDIF};
 
 //==============================================================================
 //
-// GL_ConfigureInput
-// The poller of the input: the window tells it when it gains or loses the focus.
-// The composition root calls it
+// GL_ConfigureWindowMessages
+// What the window does with its messages. The composition root calls it; without
+// it GL_InitGraphics stops with I_Error
 //
 //==============================================================================
-procedure GL_ConfigureInput(const APoller: IInputPoller);
+procedure GL_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
 
 //==============================================================================
 //
@@ -88,14 +88,14 @@ procedure GL_InitGraphics;
 // GL_ChangeFullScreen
 //
 //==============================================================================
-procedure GL_ChangeFullScreen(const full: boolean);
+procedure GL_ChangeFullScreen(const AFull: boolean);
 
 //==============================================================================
 //
 // GL_SetDisplayMode
 //
 //==============================================================================
-function GL_SetDisplayMode(const newwidth, newheight: integer; const force: boolean = false): boolean;
+function GL_SetDisplayMode(const ANewWidth, ANewHeight: integer; const AForce: boolean = false): boolean;
 
 //==============================================================================
 //
@@ -117,7 +117,7 @@ procedure I_ShutDownGraphics;
 // Takes full 8 bit values.
 //
 //==============================================================================
-procedure I_SetPalette(const palette: PByteArray);
+procedure I_SetPalette(const APalette: PByteArray);
 
 //==============================================================================
 //
@@ -138,14 +138,14 @@ procedure I_StartUpdate;
 // I_ReadScreen32
 //
 //==============================================================================
-procedure I_ReadScreen32(dest: pointer);
+procedure I_ReadScreen32(ADest: pointer);
 
 //==============================================================================
 //
 // I_ReverseScreen
 //
 //==============================================================================
-procedure I_ReverseScreen(const p: PLongWordArray);
+procedure I_ReverseScreen(const APixels: PLongWordArray);
 
 //==============================================================================
 //
@@ -195,7 +195,6 @@ procedure GL_ConfigureConsole(const AConsole: IEngineConsole);
 implementation
 
 uses
-  Messages,
   am_map,
   c_con,
   doomdef,
@@ -252,15 +251,15 @@ end;
 //==============================================================================
 function GL_Console: IEngineConsole;
 begin
-  if gl_console_ref = nil then
+  if not Assigned(gl_console_ref) then
     I_Error('GL_ConfigureConsole() was not called: the console is missing');
   result := gl_console_ref;
 end;
 
 
 var
-  // given by the composition root (GL_ConfigureInput, GL_ConfigureDisplayModes, GL_ConfigureEndoom)
-  gl_input: IInputPoller = nil;
+  // given by the composition root (GL_ConfigureWindowMessages, GL_ConfigureDisplayModes, GL_ConfigureEndoom)
+  gl_windowmessages: IVideoWindowMessages = nil;
   gl_displaymodes: IDisplayModeCatalog = nil;
 {$IFNDEF HEXEN}
   gl_endoom: IEngineEndoomScreen = nil;
@@ -268,12 +267,12 @@ var
 
 //==============================================================================
 //
-// GL_ConfigureInput
+// GL_ConfigureWindowMessages
 //
 //==============================================================================
-procedure GL_ConfigureInput(const APoller: IInputPoller);
+procedure GL_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
 begin
-  gl_input := APoller;
+  gl_windowmessages := AMessages;
 end;
 
 //==============================================================================
@@ -312,14 +311,15 @@ var
 //==============================================================================
 procedure I_RestoreWindowPos;
 var
-  dw, dh: integer;
+  LDeltaWidth, LDeltaHeight: integer;
 begin
   if not fullscreen then
   begin
     SetWindowLong(hMainWnd, GWL_STYLE, Longint(WINDOW_STYLE_W));
     SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH, SCREENHEIGHT, SWP_SHOWWINDOW);
-    I_GetWindowClientOffset(dw, dh);
-    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + dw, SCREENHEIGHT + dh, SWP_SHOWWINDOW);
+    I_GetWindowClientOffset(LDeltaWidth, LDeltaHeight);
+    SetWindowPos(hMainWnd, HWND_TOP, windowxpos, windowypos, SCREENWIDTH + LDeltaWidth,
+      SCREENHEIGHT + LDeltaHeight, SWP_SHOWWINDOW);
   end
   else
   begin
@@ -335,7 +335,7 @@ end;
 //==============================================================================
 procedure I_EnableAltTab;
 var
-  old: Boolean;
+  LOld: Boolean;
 begin
   if s_alttab_disabled then
   begin
@@ -347,7 +347,7 @@ begin
         UnregisterHotKey(0, 0)
     end
     else
-      SystemParametersInfo(SPI_SCREENSAVERRUNNING, 0, @old, 0);
+      SystemParametersInfo(SPI_SCREENSAVERRUNNING, 0, @LOld, 0);
 
     s_alttab_disabled := false;
   end;
@@ -368,7 +368,7 @@ var
 //==============================================================================
 function GL_Initialized: boolean;
 begin
-  result := (gl_context <> nil) and gl_context.Initialized;
+  result := Assigned(gl_context) and gl_context.Initialized;
 end;
 
 //==============================================================================
@@ -393,12 +393,12 @@ var
 procedure I_ShutDownGraphics;
 begin
   gld_ShutDownTextures;
-  if gl_frameender <> nil then
+  if Assigned(gl_frameender) then
     gl_frameender.ReleaseTextures;
-  if gl_context <> nil then
+  if Assigned(gl_context) then
     gl_context.Close;
   I_EnableAltTab;
-  if gl_displaymodes <> nil then
+  if Assigned(gl_displaymodes) then
     gl_displaymodes.Clear;
   memfree(oscreen, allocscreensize);
 end;
@@ -446,12 +446,12 @@ var
 //==============================================================================
 procedure I_FinishUpdate;
 var
-  wipestart: integer;
-  nowtime: integer;
-  tics: integer;
-  done: boolean;
+  LWipeStart: integer;
+  LNowTime: integer;
+  LTics: integer;
+  LDone: boolean;
 begin
-  if (hMainWnd = 0) or (screens[SCN_FG] = nil) or (screen32 = nil) then
+  if (hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(screen32) then
     exit;
 
   if intval(fullscreen) <> oldfullscreen then
@@ -485,27 +485,27 @@ begin
 {$ENDIF}
 
   wipedisplay := true;
-  wipestart := I_GetTime - 1;
+  LWipeStart := I_GetTime - 1;
 
   firstinterpolation := true;
 
   repeat
     repeat
-      nowtime := I_GetTime;
-      tics := nowtime - wipestart;
+      LNowTime := I_GetTime;
+      LTics := LNowTime - LWipeStart;
       I_WaitVBL(1);
-    until tics <> 0;
-    wipestart := nowtime;
-    done :=
+    until LTics <> 0;
+    LWipeStart := LNowTime;
+    LDone :=
 {$IFDEF STRIFE}TFadeRoutines.fade_Ticker
 {$ELSE}wipe_Ticker
-{$ENDIF}(tics);
+{$ENDIF}(LTics);
     MT_ZeroMemory(screen32, V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG) * 4);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
     GL_Console.Draw;         // Console draw on top of wipes and menus
     gl_frameender.FinishWipe;
     THudRoutines.HU_DoFPSStuff;
-  until done;
+  until LDone;
 {$IFDEF STRIFE}
   TFadeRoutines.fade_ClearMemory;
 {$ELSE}
@@ -522,70 +522,30 @@ end;
 // I_SetPalette
 //
 //==============================================================================
-procedure I_SetPalette(const palette: PByteArray);
+procedure I_SetPalette(const APalette: PByteArray);
 begin
-  I_VideoServices.Palette.Convert(System.PByte(palette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
+  I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]),
+    System.PCardinal(@curpal[0]));
 end;
 
 const
   ERROR_OFFSET = 20;
+  SMissingWindowMessages = 'GL_ConfigureWindowMessages() was not called: the window messages are missing';
 
 //==============================================================================
 //
 // WindowProc
 //
 //==============================================================================
-function WindowProc(hWnd: HWND; Msg: UINT; wParam: WPARAM;
-  lParam: LPARAM): LRESULT; stdcall; export;
+function WindowProc(AWindow: HWND; AMessage: UINT; AWParam: WPARAM;
+  ALParam: LPARAM): LRESULT; stdcall; export;
 begin
-  if not I_GameFinished then
-  begin
-    case Msg of
-      WM_SETCURSOR:
-        begin
-          SetCursor(0);
-        end;
-      WM_SYSCOMMAND:
-        begin
-          if (wParam = SC_SCREENSAVE) or (wParam = SC_MINIMIZE) then
-          begin
-            result := 0;
-            exit;
-          end;
-          if fullscreen and (wParam = SC_TASKLIST) then
-          begin
-            result := 0;
-            exit;
-          end;
-        end;
-      WM_SIZE:
-        begin
-//          glResizeWnd;
-          result := 0;
-          exit;
-        end;
-      WM_ACTIVATE:
-        begin
-          InBackground := (LOWORD(wparam) = WA_INACTIVE) or (HIWORD(wparam) <> 0);
-          if gl_input <> nil then
-            gl_input.Synchronize(not InBackground);
-        end;
-      WM_CLOSE:
-        begin
-          result := 0; // Preserve closing window by pressing Alt + F4
-          exit;
-        end;
-      WM_DESTROY:
-        begin
-          result := 0;
-          ShowWindow(hWnd, SW_HIDE);
-          I_Destroy(0);
-          exit;
-        end;
-    end;
-  end;
+  // no handler only after the finalization of the units: the window behaves like any other
+  if Assigned(gl_windowmessages) then
+    if gl_windowmessages.Handle(AWindow, AMessage, AWParam, fullscreen, Result) then
+      Exit;
 
-  result := DefWindowProc(hWnd, Msg, WParam, LParam);
+  Result := DefWindowProc(AWindow, AMessage, AWParam, ALParam);
 end;
 
 //==============================================================================
@@ -600,15 +560,17 @@ procedure GL_InitGraphics;
 begin
   printf('GL_InitGraphics: Initializing OpenGL.'#13#10);
 
-  if gl_displaymodes = nil then
+  if not Assigned(gl_windowmessages) then
+    I_Error(SMissingWindowMessages);
+  if not Assigned(gl_displaymodes) then
     I_Error('GL_ConfigureDisplayModes() was not called: the display modes are missing');
   gl_displaymodes.Refresh(MAXWIDTH, MAXHEIGHT);
 
-  if gl_context = nil then
+  if not Assigned(gl_context) then
     gl_context := TEngineGlContext.Create;
   gl_context.Open(TFNWndProc(@WindowProc));
 
-  if gl_frameender = nil then
+  if not Assigned(gl_frameender) then
     gl_frameender := TEngineGlFrameEnder.Create(GL_Console
 {$IFNDEF HEXEN}, gl_endoom
 {$ENDIF});
@@ -638,10 +600,10 @@ end;
 // GL_ChangeFullScreen
 //
 //==============================================================================
-procedure GL_ChangeFullScreen(const full: boolean);
+procedure GL_ChangeFullScreen(const AFull: boolean);
 begin
   I_RestoreWindowPos;
-  gl_context.ApplyFullScreen(full);
+  gl_context.ApplyFullScreen(AFull);
   I_RestoreWindowPos;
 end;
 
@@ -650,30 +612,30 @@ end;
 // GL_SetDisplayMode
 //
 //==============================================================================
-function GL_SetDisplayMode(const newwidth, newheight: integer; const force: boolean = false): boolean;
+function GL_SetDisplayMode(const ANewWidth, ANewHeight: integer; const AForce: boolean = false): boolean;
 var
-  nwidth, nheight: integer;
-  limits: TGlDisplayModeLimits;
+  LWidth, LHeight: integer;
+  LLimits: TGlDisplayModeLimits;
 begin
   result := false;
 
-  if not force then
-    if (SCREENWIDTH = newwidth) and (SCREENHEIGHT = newheight) then
+  if not AForce then
+    if (SCREENWIDTH = ANewWidth) and (SCREENHEIGHT = ANewHeight) then
       exit;
 
-  limits.MinWidth := MINWIDTH;
-  limits.MaxWidth := MAXWIDTH;
-  limits.MinHeight := MINHEIGHT;
-  limits.MaxHeight := MAXHEIGHT;
-  TGlDisplayModeClamp.Clamp(newwidth, newheight, limits, nwidth, nheight);
+  LLimits.MinWidth := MINWIDTH;
+  LLimits.MaxWidth := MAXWIDTH;
+  LLimits.MinHeight := MINHEIGHT;
+  LLimits.MaxHeight := MAXHEIGHT;
+  TGlDisplayModeClamp.Clamp(ANewWidth, ANewHeight, LLimits, LWidth, LHeight);
 
-  if force or (SCREENWIDTH <> nwidth) or (SCREENHEIGHT <> nheight) then
+  if AForce or (SCREENWIDTH <> LWidth) or (SCREENHEIGHT <> LHeight) then
   begin
     MT_WaitTasks;           // Wait for running tasks to stop
     AM_Stop;                // Stop the automap
 
-    SCREENWIDTH := nwidth;
-    SCREENHEIGHT := nheight;
+    SCREENWIDTH := LWidth;
+    SCREENHEIGHT := LHeight;
 
     V_ReInit;
     gl_frameender.DeleteOverlayTexture;
@@ -712,9 +674,9 @@ end;
 // I_ReadScreen32
 //
 //==============================================================================
-procedure I_ReadScreen32(dest: pointer);
+procedure I_ReadScreen32(ADest: pointer);
 begin
-  glReadPixels(0, 0, SCREENWIDTH, SCREENHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, dest);
+  glReadPixels(0, 0, SCREENWIDTH, SCREENHEIGHT, GL_BGRA, GL_UNSIGNED_BYTE, ADest);
 end;
 
 //==============================================================================
@@ -722,21 +684,21 @@ end;
 // I_ReverseScreen
 //
 //==============================================================================
-procedure I_ReverseScreen(const p: PLongWordArray);
+procedure I_ReverseScreen(const APixels: PLongWordArray);
 var
-  src, dest: PLongWordArray;
-  buf: LongWord;
-  i, j: integer;
+  LSource, LTarget: PLongWordArray;
+  LPixel: LongWord;
+  LRow, LColumn: integer;
 begin
-  for i := 0 to SCREENHEIGHT div 2 do
+  for LRow := 0 to SCREENHEIGHT div 2 do
   begin
-    src := @p[i * SCREENWIDTH];
-    dest := @p[(SCREENHEIGHT - i - 1) * SCREENWIDTH];
-    for j := 0 to SCREENWIDTH - 1 do
+    LSource := @APixels[LRow * SCREENWIDTH];
+    LTarget := @APixels[(SCREENHEIGHT - LRow - 1) * SCREENWIDTH];
+    for LColumn := 0 to SCREENWIDTH - 1 do
     begin
-      buf := dest[j];
-      dest[j] := src[j];
-      src[j] := buf;
+      LPixel := LTarget[LColumn];
+      LTarget[LColumn] := LSource[LColumn];
+      LSource[LColumn] := LPixel;
     end;
   end;
 end;
