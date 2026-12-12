@@ -1235,6 +1235,8 @@ begin
 end;
 
 procedure ComposeImaging(const ARandom: IGameRandom);
+var
+  LPatchBuilder: IImagingColorPatchBuilder;
 begin
 {$IFNDEF STRIFE}
   // Strife fades (f_fade) instead of melting
@@ -1250,8 +1252,11 @@ begin
 {$ENDIF}
   TRendererMain.R_ConfigureMenuThumbnail(TImagingFactory.CreateThumbnailBuilder(
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
-  W_ConfigureSpritePatches(TImagingFactory.CreateColorPatchBuilder(
-    TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
+  // one writer of patches for the sprites that are images and the textures of the PK3
+  LPatchBuilder := TImagingFactory.CreateColorPatchBuilder(
+    TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher));
+  W_ConfigureSpritePatches(LPatchBuilder);
+  R_ConfigurePK3Patches(LPatchBuilder);
 end;
 
 procedure ComposeRenderer(const ALog: ILog);

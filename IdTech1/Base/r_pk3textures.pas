@@ -28,13 +28,14 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_pk3textures;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  DelphiDoom.Imaging.Intf,
   DelphiDoom.Pak.Intf,
   DelphiDoom.Renderer.Intf,
   DelphiDoom.Engine.Texture.Intf;
@@ -49,6 +50,14 @@ uses
 procedure R_ConfigurePK3Textures(const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem;
   const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog;
   const AHash: IRendererPk3TextHash);
+
+//==============================================================================
+//
+// R_ConfigurePK3Patches
+// The writer of the patches of the textures, given by the composition root
+//
+//==============================================================================
+procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
 
 //==============================================================================
 //
@@ -69,6 +78,7 @@ uses
   mt_utils,
   r_data,
   r_defs,
+  DelphiDoom.Imaging.Types,
   DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Renderer.Types,
   v_video,
@@ -77,13 +87,12 @@ uses
   w_wad;
 
 var
-  t_names: TDStringList;
-  f_names: TDStringList;
   pk3_texturefiles: IEngineTextureFiles = nil;
   pk3_pakfiles: IPakFileSystem = nil;
   pk3_selector: IRendererPk3NameSelector = nil;
   pk3_catalog: IRendererPk3Catalog = nil;
   pk3_hash: IRendererPk3TextHash = nil;
+  pk3_patchbuilder: IImagingColorPatchBuilder = nil;
 
 //==============================================================================
 //
@@ -101,173 +110,93 @@ begin
   pk3_hash := AHash;
 end;
 
-type
-  patchheader_t = packed record
-    width: smallint; // bounding box size
-    height: smallint;
-    leftoffset: smallint; // pixels to the left of origin
-    topoffset: smallint;  // pixels below the origin
-  end;
+//==============================================================================
+//
+// R_ConfigurePK3Patches
+//
+//==============================================================================
+procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
+begin
+  pk3_patchbuilder := ABuilder;
+end;
 
 //==============================================================================
 //
 // R_TextureAsPatch
+// The patch is written by IImagingColorPatchBuilder (Framework\Imaging), the one of
+// the sprites of w_sprite.pas: this function only gathers the colors of the texture
+// and the default palette. The caller frees APatch with memfree
 //
 //==============================================================================
-procedure R_TextureAsPatch(const tex: PTexture; var p: pointer; var size: integer);
+function R_TextureAsPatch(const ATexture: PTexture; var APatch: pointer; var ASize: integer): boolean;
 var
-  m, fs: TDMemoryStream;
-  patch: patchheader_t;
-  column: column_t;
-  columnofs: TDNumberList;
-  columndata: TDByteList;
-  x, y: integer;
-  c: LongWord;
-  i: integer;
-  col: PLongWordArray;
-  w, h: integer;
-  lastdelta: integer;
-
-  procedure flashcolumnend;
-  begin
-    column.topdelta := 255;
-    column.length := 0;
-    m.Write(column, SizeOf(column_t));
-  end;
-
-  procedure flashcolumndata;
-  var
-    bb: byte;
-    realdelta: integer;
-    restdelta: integer;
-  begin
-    if columndata.Count > 0 then
-    begin
-      realdelta := y - columndata.Count;
-      if realdelta >= 254 then
-      begin
-        if lastdelta < 254 then
-        begin
-          restdelta := realdelta - 254;
-          column.topdelta := 254;
-          column.length := 0;
-          m.Write(column, SizeOf(column_t));
-          bb := 0;
-          m.Write(bb, SizeOf(bb));
-          m.Write(bb, SizeOf(bb));
-        end
-        else
-          restdelta := realdelta - lastdelta;
-        while restdelta >= 255 do
-        begin
-          restdelta := restdelta - 254;
-          column.topdelta := 254;
-          column.length := 0;
-          m.Write(column, SizeOf(column_t));
-          bb := 0;
-          m.Write(bb, SizeOf(bb));
-          m.Write(bb, SizeOf(bb));
-        end;
-        column.topdelta := restdelta;
-      end
-      else
-        column.topdelta := y - columndata.Count;
-      lastdelta := realdelta;
-      column.length := columndata.Count;
-      m.Write(column, SizeOf(column_t));
-      bb := 0;
-      m.Write(bb, SizeOf(bb));
-      m.Write(columndata.List^, columndata.Count);
-      m.Write(bb, SizeOf(bb));
-      columndata.FastClear;
-    end;
-  end;
-
+  LColors: TImagingPixels;
+  LPalette: TImagingPixels;
+  LBytes: TArray<Byte>;
+  LColumn: PLongWordArray;
+  LWidth, LHeight: integer;
+  LX, LY: integer;
 begin
-  tex.SetDefaultAlphaChannel;
+  ATexture.SetDefaultAlphaChannel;
 
-  m := TDMemoryStream.Create;
-  fs := TDMemoryStream.Create;
-  columnofs := TDNumberList.Create;
-  columndata := TDByteList.Create;
-  try
-    w := tex.GetWidth;
-    h := tex.GetHeight;
-    patch.width := w;
-    patch.height := h;
-    patch.leftoffset := tex.LeftOffset;
-    patch.topoffset := tex.TopOffset;
-    fs.Write(patch, SizeOf(patchheader_t));
-
-    col := malloc(h * SizeOf(LongWord));
-    for x := 0 to w - 1 do
-    begin
-      columnofs.Add(m.Position + SizeOf(patchheader_t) + w * SizeOf(integer));
-      columndata.FastClear;
-      tex.GetColumn32(x, h, col);
-      lastdelta := -1;
-      for y := 0 to h - 1 do
-      begin
-        c := col[y];
-        if c and $FFFFFF = 0 then
-        begin
-          flashcolumndata;
-          continue;
-        end;
-        if columndata.Count = 128 then
-          flashcolumndata;
-        columndata.Add(V_FindAproxColorIndex(default_palette, c))
-      end;
-      flashcolumndata;
-      flashcolumnend;
-    end;
-    memfree(pointer(col), h * SizeOf(LongWord));
-
-    for i := 0 to columnofs.Count - 1 do
-    begin
-      x := columnofs.Numbers[i];
-      fs.Write(x, SizeOf(integer));
-    end;
-
-    size := fs.Size + m.Size;
-    p := malloc(size);
-
-    memcpy(p, fs.Memory, fs.Size);
-    memcpy(Pointer(NativeUInt(p) + NativeUInt(fs.Size)), m.Memory, m.Size);
-  finally
-    m.Free;
-    columnofs.Free;
-    columndata.Free;
-    fs.Free;
+  LWidth := ATexture.GetWidth;
+  LHeight := ATexture.GetHeight;
+  SetLength(LColors, LWidth * LHeight);
+  LColumn := malloc(LHeight * SizeOf(LongWord));
+  for LX := 0 to LWidth - 1 do
+  begin
+    ATexture.GetColumn32(LX, LHeight, LColumn);
+    for LY := 0 to LHeight - 1 do
+      LColors[LY * LWidth + LX] := LColumn[LY];
   end;
+  memfree(pointer(LColumn), LHeight * SizeOf(LongWord));
+
+  SetLength(LPalette, IMAGING_PALETTE_SIZE);
+  memcpy(@LPalette[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+
+  try
+    LBytes := pk3_patchbuilder.Build(LColors, LWidth, LHeight, ATexture.LeftOffset, ATexture.TopOffset,
+      LPalette, IMAGING_SPRITE_POST_LENGTH);
+  except
+    on E: EImagingException do
+    begin
+      I_Warning('R_TextureAsPatch(): %s'#13#10, [E.Message]);
+      Exit(False);
+    end;
+  end;
+
+  ASize := Length(LBytes);
+  APatch := malloc(ASize);
+  memcpy(APatch, @LBytes[0], ASize);
+  Result := True;
 end;
 
 type
-  copyflat_t = record
-    src: PLongWordArray;
-    dest: PByteArray;
-    size: integer;
+  TCopyFlatParameters = record
+    Source: PLongWordArray;
+    Destination: PByteArray;
+    Size: integer;
   end;
-  Pcopyflat_t = ^copyflat_t;
+  PCopyFlatParameters = ^TCopyFlatParameters;
 
 //==============================================================================
 //
 // R_CopyFlat_thr
 //
 //==============================================================================
-function R_CopyFlat_thr(it: iterator_p): integer; stdcall;
+function R_CopyFlat_thr(AIterator: iterator_p): integer; stdcall;
 var
-  parms: Pcopyflat_t;
-  i: integer;
+  LParameters: PCopyFlatParameters;
+  LIndex: integer;
 begin
-  parms := it.data;
-  i := it.idx;
-  while i < parms.size do
+  LParameters := AIterator.data;
+  LIndex := AIterator.idx;
+  while LIndex < LParameters.Size do
   begin
-    parms.dest[i] := V_FindAproxColorIndex(default_palette, parms.src[i]);
-    Inc(i, it.numidxs);
+    LParameters.Destination[LIndex] := V_FindAproxColorIndex(default_palette, LParameters.Source[LIndex]);
+    Inc(LIndex, AIterator.numidxs);
   end;
-  result := 0;
+  Result := 0;
 end;
 
 //==============================================================================
@@ -275,91 +204,91 @@ end;
 // R_TextureAsFlat
 //
 //==============================================================================
-function R_TextureAsFlat(const tex: PTexture; var p: pointer; var size: integer): boolean;
+function R_TextureAsFlat(const ATexture: PTexture; var AFlat: pointer; var ASize: integer): boolean;
 var
-  w, h: integer;
-  sz: integer;
-  cache: PLongWordPArray;
-  i: integer;
-  parms: copyflat_t;
+  LWidth, LHeight: integer;
+  LSide: integer;
+  LCache: PLongWordPArray;
+  LIndex: integer;
+  LParameters: TCopyFlatParameters;
 begin
   Result := False;
 
-  w := tex.GetWidth;
-  h := tex.GetHeight;
+  LWidth := ATexture.GetWidth;
+  LHeight := ATexture.GetHeight;
 
-  if (w = 0) or (h = 0) then
+  if (LWidth = 0) or (LHeight = 0) then
     Exit;
 
-  if (w mod h <> 0) and (h mod w <> 0) then
+  if (LWidth mod LHeight <> 0) and (LHeight mod LWidth <> 0) then
     Exit;
 
   Result := True;
 
-  tex.ConvertTo32bit;
-  tex.RemoveTransparency;
+  ATexture.ConvertTo32bit;
+  ATexture.RemoveTransparency;
 
-  if w > h then
+  if LWidth > LHeight then
   begin
-    sz := w;
-    cache := malloc(h * SizeOf(PLongWordArray));
-    for i := 0 to h - 1 do
+    LSide := LWidth;
+    LCache := malloc(LHeight * SizeOf(PLongWordArray));
+    for LIndex := 0 to LHeight - 1 do
     begin
-      cache[i] := malloc(w * SizeOf(LongWord));
-      tex.GetRow32(i, w, cache[i]);
+      LCache[LIndex] := malloc(LWidth * SizeOf(LongWord));
+      ATexture.GetRow32(LIndex, LWidth, LCache[LIndex]);
     end;
-    tex.SetHeight(w);
-    for i := 0 to w - 1 do
-      tex.SetRow32(i, cache[i mod h]);
-    for i := 0 to h - 1 do
-      memfree(Pointer(cache[i]), w * SizeOf(LongWord));
-    memfree(Pointer(cache), h * SizeOf(PLongWordArray));
+    ATexture.SetHeight(LWidth);
+    for LIndex := 0 to LWidth - 1 do
+      ATexture.SetRow32(LIndex, LCache[LIndex mod LHeight]);
+    for LIndex := 0 to LHeight - 1 do
+      memfree(Pointer(LCache[LIndex]), LWidth * SizeOf(LongWord));
+    memfree(Pointer(LCache), LHeight * SizeOf(PLongWordArray));
   end
-  else if h > w then
+  else if LHeight > LWidth then
   begin
-    sz := h;
-    cache := malloc(w * SizeOf(PLongWordArray));
-    for i := 0 to w - 1 do
+    LSide := LHeight;
+    LCache := malloc(LWidth * SizeOf(PLongWordArray));
+    for LIndex := 0 to LWidth - 1 do
     begin
-      cache[i] := malloc(h * SizeOf(LongWord));
-      tex.GetColumn32(i, h, cache[i]);
+      LCache[LIndex] := malloc(LHeight * SizeOf(LongWord));
+      ATexture.GetColumn32(LIndex, LHeight, LCache[LIndex]);
     end;
-    tex.SetWidth(h);
-    for i := 0 to h - 1 do
-      tex.SetColumn32(i, cache[i mod w]);
-    for i := 0 to w - 1 do
-      memfree(Pointer(cache[i]), h * SizeOf(LongWord));
-    memfree(Pointer(cache), w * SizeOf(PLongWordArray));
+    ATexture.SetWidth(LHeight);
+    for LIndex := 0 to LHeight - 1 do
+      ATexture.SetColumn32(LIndex, LCache[LIndex mod LWidth]);
+    for LIndex := 0 to LWidth - 1 do
+      memfree(Pointer(LCache[LIndex]), LHeight * SizeOf(LongWord));
+    memfree(Pointer(LCache), LWidth * SizeOf(PLongWordArray));
   end
   else
-    sz := h;
+    LSide := LHeight;
 
-  if (sz <> 64) and (sz <> 128) and (sz <> 256) and (sz <> 512) and
-    (sz <> 1024) and (sz <> 2048) and (sz <> 4096) then
+  if (LSide <> 64) and (LSide <> 128) and (LSide <> 256) and (LSide <> 512) and
+    (LSide <> 1024) and (LSide <> 2048) and (LSide <> 4096) then
   begin
-    if sz < 64 then
-      sz := 64
-    else if sz < 128 then
-      sz := 128
-    else if sz < 256 then
-      sz := 256
-    else if sz < 512 then
-      sz := 512
-    else if sz < 1024 then
-      sz := 1024
-    else if sz < 2048 then
-      sz := 2048
+    if LSide < 64 then
+      LSide := 64
+    else if LSide < 128 then
+      LSide := 128
+    else if LSide < 256 then
+      LSide := 256
+    else if LSide < 512 then
+      LSide := 512
+    else if LSide < 1024 then
+      LSide := 1024
+    else if LSide < 2048 then
+      LSide := 2048
     else
-      sz := 4096;
-    tex.ScaleTo(sz, sz);
+      LSide := 4096;
+    ATexture.ScaleTo(LSide, LSide);
   end;
 
-  size := sz * sz;
-  p := malloc(size);
-  parms.src := tex.GetImage;
-  parms.dest := p;
-  parms.size := size;
-  MT_Iterate(@R_CopyFlat_thr, @parms);
+  ASize := LSide * LSide;
+  AFlat := malloc(ASize);
+  LParameters.Source := ATexture.GetImage;
+  LParameters.Destination := AFlat;
+  LParameters.Size := ASize;
+  MT_Iterate(@R_CopyFlat_thr, @LParameters);
 end;
 
 //==============================================================================
@@ -369,88 +298,93 @@ end;
 //==============================================================================
 function R_InitPK3Textures: boolean;
 var
-  wad1: TWADWriter;
-  wad1filename: string;
-  wad2: TWADWriter;
-  wad2filename: string;
-  reader: TWadReader;
-  t_ok, f_ok: Boolean;
-  entrynames: TArray<string>;
-  selected: TRendererPk3Names;
-  i: integer;
-  p: pointer;
-  size: integer;
-  c8: char8_t;
-  mp, mt: TDMemoryStream;
-  tex: maptexture_t;
-  psize: integer;
-  t: PTexture;
+  LPatchWad: TWADWriter;
+  LPatchFileName: string;
+  LFlatWad: TWADWriter;
+  LFlatFileName: string;
+  LReader: TWadReader;
+  LPatchesCached, LFlatsCached: Boolean;
+  LTextureNames: TDStringList;
+  LFlatNames: TDStringList;
+  LEntryNames: TArray<string>;
+  LSelected: TRendererPk3Names;
+  LIndex: integer;
+  LData: pointer;
+  LSize: integer;
+  LName8: char8_t;
+  LPatchNames, LTextureList: TDMemoryStream;
+  LMapTexture: maptexture_t;
+  LPatchCount: integer;
+  LTexture: PTexture;
 begin
   Result := False;
 
   if not usepk3textures then
     Exit;
 
-  if (pk3_selector = nil) or (pk3_hash = nil) or (pk3_catalog = nil) then
-    I_Error('R_InitPK3Textures(): R_ConfigurePK3Textures() was not called');
+  if not Assigned(pk3_selector) or not Assigned(pk3_hash) or not Assigned(pk3_catalog) or
+    not Assigned(pk3_patchbuilder) then
+    I_Error('R_InitPK3Textures(): R_ConfigurePK3Textures() and R_ConfigurePK3Patches() were not called');
 
   // The names (already sorted) are chosen by TRendererPk3NameSelector
-  SetLength(entrynames, pk3_pakfiles.EntryCount);
-  for i := 0 to pk3_pakfiles.EntryCount - 1 do
-    entrynames[i] := pk3_pakfiles.EntryName(i);
-  selected := pk3_selector.Select(entrynames, pk3_catalog);
+  SetLength(LEntryNames, pk3_pakfiles.EntryCount);
+  for LIndex := 0 to pk3_pakfiles.EntryCount - 1 do
+    LEntryNames[LIndex] := pk3_pakfiles.EntryName(LIndex);
+  LSelected := pk3_selector.Select(LEntryNames, pk3_catalog);
 
-  t_names := TDStringList.Create;
-  f_names := TDStringList.Create;
-  for i := 0 to High(selected.Textures) do
-    t_names.Add(selected.Textures[i]);
-  for i := 0 to High(selected.Flats) do
-    f_names.Add(selected.Flats[i]);
+  LTextureNames := TDStringList.Create;
+  LFlatNames := TDStringList.Create;
+  for LIndex := 0 to High(LSelected.Textures) do
+    LTextureNames.Add(LSelected.Textures[LIndex]);
+  for LIndex := 0 to High(LSelected.Flats) do
+    LFlatNames.Add(LSelected.Flats[LIndex]);
 
-  if f_names.Count > 0 then
+  if LFlatNames.Count > 0 then
   begin
-    wad1filename := M_SaveFileName('DATA\');
-    MkDir(wad1filename);
-    wad1filename := wad1filename + 'WADS\';
-    MkDir(wad1filename);
-    wad1filename := wad1filename + 'pk3tex_' + uitoa(pk3_pakfiles.GlobalHash) + '_' + itoa(pk3_hash.Compute(t_names.Text)) + '.wad';
+    LPatchFileName := M_SaveFileName('DATA\');
+    MkDir(LPatchFileName);
+    LPatchFileName := LPatchFileName + 'WADS\';
+    MkDir(LPatchFileName);
+    LPatchFileName := LPatchFileName + 'pk3tex_' + uitoa(pk3_pakfiles.GlobalHash) + '_' +
+      itoa(pk3_hash.Compute(LTextureNames.Text)) + '.wad';
     // Check if the texture cache exists
     // (a PK3 with only flats has no texture WAD)
-    t_ok := t_names.Count = 0;
-    if (not t_ok) and fexists(wad1filename) then
+    LPatchesCached := LTextureNames.Count = 0;
+    if (not LPatchesCached) and fexists(LPatchFileName) then
     begin
-      reader := TWadReader.Create;
-      reader.OpenWadFile(wad1filename);
-      if reader.NumEntries > 4 then
-        if reader.EntryName(0) = 'P_START' then
-          t_ok := True;
-      reader.Free;
+      LReader := TWadReader.Create;
+      LReader.OpenWadFile(LPatchFileName);
+      if LReader.NumEntries > 4 then
+        if LReader.EntryName(0) = 'P_START' then
+          LPatchesCached := True;
+      LReader.Free;
     end;
 
-    wad2filename := M_SaveFileName('DATA\');
-    MkDir(wad2filename);
-    wad2filename := wad2filename + 'WADS\';
-    MkDir(wad2filename);
-    wad2filename := wad2filename + 'pk3flat_' + uitoa(pk3_pakfiles.GlobalHash) + '_' + itoa(pk3_hash.Compute(f_names.Text)) + '.wad';
+    LFlatFileName := M_SaveFileName('DATA\');
+    MkDir(LFlatFileName);
+    LFlatFileName := LFlatFileName + 'WADS\';
+    MkDir(LFlatFileName);
+    LFlatFileName := LFlatFileName + 'pk3flat_' + uitoa(pk3_pakfiles.GlobalHash) + '_' +
+      itoa(pk3_hash.Compute(LFlatNames.Text)) + '.wad';
     // Check if the flat cache exists
-    f_ok := False;
-    if fexists(wad2filename) then
+    LFlatsCached := False;
+    if fexists(LFlatFileName) then
     begin
-      reader := TWadReader.Create;
-      reader.OpenWadFile(wad2filename);
-      if reader.NumEntries > 2 then
-        if reader.EntryName(0) = 'F_START' then
-          f_ok := True;
-      reader.Free;
+      LReader := TWadReader.Create;
+      LReader.OpenWadFile(LFlatFileName);
+      if LReader.NumEntries > 2 then
+        if LReader.EntryName(0) = 'F_START' then
+          LFlatsCached := True;
+      LReader.Free;
     end;
 
-    if t_ok and f_ok then
+    if LPatchesCached and LFlatsCached then
     begin
-      if t_names.Count > 0 then
-        TWadRoutines.W_RuntimeLoad(wad1filename, F_ORIGIN_WAD);
-      TWadRoutines.W_RuntimeLoad(wad2filename, F_ORIGIN_WAD);
+      if LTextureNames.Count > 0 then
+        TWadRoutines.W_RuntimeLoad(LPatchFileName, F_ORIGIN_WAD);
+      TWadRoutines.W_RuntimeLoad(LFlatFileName, F_ORIGIN_WAD);
       // the caller reads TEXTURE0 only if there is a texture WAD
-      Result := t_names.Count > 0;
+      Result := LTextureNames.Count > 0;
     end
     else
     begin
@@ -458,100 +392,100 @@ begin
       printf('---------------------------------------------------------------------'#13#10);
       printf('  This procedure is performed only once and it will not be repeated at next run'#13#10);
       printf('---------------------------------------------------------------------'#13#10);
-      wad1 := TWadWriter.Create;
-      wad2 := TWadWriter.Create;
+      LPatchWad := TWadWriter.Create;
+      LFlatWad := TWadWriter.Create;
 
-      mp := TDMemoryStream.Create;  // PNAMES0
-      mt := TDMemoryStream.Create;  // TEXTURE0
+      LPatchNames := TDMemoryStream.Create;  // PNAMES0
+      LTextureList := TDMemoryStream.Create;  // TEXTURE0
 
-      psize := 0; // Will be set after
+      LPatchCount := 0; // Will be set after
 
       // PNAMES header
-      mp.Write(psize, SizeOf(integer));
+      LPatchNames.Write(LPatchCount, SizeOf(integer));
 
       // TEXTURE1 header
-      mt.Write(psize, SizeOf(integer));
+      LTextureList.Write(LPatchCount, SizeOf(integer));
 
-      wad1.AddSeparator('P_START');
-      wad2.AddSeparator('F_START');
-      for i := 0 to f_names.Count - 1 do
+      LPatchWad.AddSeparator('P_START');
+      LFlatWad.AddSeparator('F_START');
+      for LIndex := 0 to LFlatNames.Count - 1 do
       begin
-        t := pk3_texturefiles.LoadTexture(f_names.Strings[i]);
-        if t <> nil then
+        LTexture := pk3_texturefiles.LoadTexture(LFlatNames.Strings[LIndex]);
+        if Assigned(LTexture) then
         begin
-          if t_names.IndexOf(f_names.Strings[i]) >= 0 then
+          if (LTextureNames.IndexOf(LFlatNames.Strings[LIndex]) >= 0) and
+            R_TextureAsPatch(LTexture, LData, LSize) then
           begin
-            R_TextureAsPatch(t, p, size);
-            wad1.AddData(f_names.Strings[i], p, size);
-            memfree(p, size);
+            LPatchWad.AddData(LFlatNames.Strings[LIndex], LData, LSize);
+            memfree(LData, LSize);
 
             // Save PNAMES0 entry
-            // i indexes f_names (t_names is a subset of it): t_names.Strings[i] was
-            // the wrong name, or out of range
-            c8 := TWadRoutines.stringtochar8(f_names.Strings[i]);
-            mp.Write(c8, 8);
+            // LIndex indexes the flat names (the texture names are a subset of them):
+            // the texture name of the same index was the wrong one, or out of range
+            LName8 := TWadRoutines.stringtochar8(LFlatNames.Strings[LIndex]);
+            LPatchNames.Write(LName8, 8);
 
             // Save TEXTURE0 entry
-            ZeroMemory(@tex, SizeOf(maptexture_t));
-            tex.name := c8;
-            tex.width := t.GetWidth;
-            tex.height := t.GetHeight;
-            tex.patchcount := 1;
-            tex.patches[0].patch := psize;
-            mt.Write(tex, SizeOf(maptexture_t));
+            ZeroMemory(@LMapTexture, SizeOf(maptexture_t));
+            LMapTexture.name := LName8;
+            LMapTexture.width := LTexture.GetWidth;
+            LMapTexture.height := LTexture.GetHeight;
+            LMapTexture.patchcount := 1;
+            LMapTexture.patches[0].patch := LPatchCount;
+            LTextureList.Write(LMapTexture, SizeOf(maptexture_t));
 
-            Inc(psize);
+            Inc(LPatchCount);
           end;
 
-          if R_TextureAsFlat(t, p, size) then
+          if R_TextureAsFlat(LTexture, LData, LSize) then
           begin
-            wad2.AddData(f_names.Strings[i], p, size);
-            memfree(p, size);
+            LFlatWad.AddData(LFlatNames.Strings[LIndex], LData, LSize);
+            memfree(LData, LSize);
           end;
 
-          Dispose(t, Destroy);
+          Dispose(LTexture, Destroy);
         end;
       end;
-      wad1.AddSeparator('P_END');
-      wad2.AddSeparator('F_END');
+      LPatchWad.AddSeparator('P_END');
+      LFlatWad.AddSeparator('F_END');
 
-      if psize > 0 then
+      if LPatchCount > 0 then
       begin
-        mp.Seek(0, sFromBeginning);
-        mp.Write(psize, SizeOf(integer));
-        wad1.AddData('PNAMES0', mp.Memory, mp.Size); // Unused
-        mp.Free;
+        LPatchNames.Seek(0, sFromBeginning);
+        LPatchNames.Write(LPatchCount, SizeOf(integer));
+        LPatchWad.AddData('PNAMES0', LPatchNames.Memory, LPatchNames.Size); // Unused
+        LPatchNames.Free;
 
-        mt.Seek(0, sFromBeginning);
-        mt.Write(psize, SizeOf(integer));
-        wad1.AddData('TEXTURE0', mt.Memory, mt.Size);
-        mt.Free;
+        LTextureList.Seek(0, sFromBeginning);
+        LTextureList.Write(LPatchCount, SizeOf(integer));
+        LPatchWad.AddData('TEXTURE0', LTextureList.Memory, LTextureList.Size);
+        LTextureList.Free;
 
-        wad1.SaveToFile(wad1filename);
+        LPatchWad.SaveToFile(LPatchFileName);
 
-        TWadRoutines.W_RuntimeLoad(wad1filename, F_ORIGIN_WAD);
+        TWadRoutines.W_RuntimeLoad(LPatchFileName, F_ORIGIN_WAD);
         Result := True;
       end
       else
       begin
-        mp.Free;
-        mt.Free;
+        LPatchNames.Free;
+        LTextureList.Free;
       end;
 
-      if wad2.NumEntries > 2 then
+      if LFlatWad.NumEntries > 2 then
       begin
-        wad2.SaveToFile(wad2filename);
+        LFlatWad.SaveToFile(LFlatFileName);
 
-        TWadRoutines.W_RuntimeLoad(wad2filename, F_ORIGIN_WAD);
+        TWadRoutines.W_RuntimeLoad(LFlatFileName, F_ORIGIN_WAD);
       end;
 
-      wad1.Free;
-      wad2.Free;
+      LPatchWad.Free;
+      LFlatWad.Free;
     end;
   end;
 
-  t_names.Free;
-  f_names.Free;
+  LTextureNames.Free;
+  LFlatNames.Free;
 end;
 
 end.
