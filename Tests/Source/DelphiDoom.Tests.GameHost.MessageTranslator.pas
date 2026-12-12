@@ -7,6 +7,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.Tests.GameHost.MessageTranslator;
+{$I DelphiDoom.Tests.inc}
 
 interface
 
@@ -125,6 +126,7 @@ begin
   Assert.IsTrue(FSink[0].Modifiers = [hmShift]);
   Assert.AreEqual(Cardinal(Ord('Q')), FKeyboard.AskedKey);
   Assert.AreEqual(Cardinal($10), FKeyboard.AskedScanCode);
+  Assert.AreEqual($10, FSink[0].ScanCode);
 end;
 
 procedure TTestGameHostMessageTranslator.UnTastoRilasciatoNonDovrebbeChiedereIlCarattere;

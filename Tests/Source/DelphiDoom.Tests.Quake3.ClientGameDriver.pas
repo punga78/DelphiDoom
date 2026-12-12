@@ -14,7 +14,8 @@ interface
 uses
   DUnitX.TestFramework, System.SysUtils, System.Classes, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf,
-  DelphiDoom.Quake3.ClientGameDriver, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf;
+  DelphiDoom.Quake3.ClientGameDriver, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf,
+  DelphiDoom.Quake3.Console.Intf;
 
 type
   /// <summary>A client game that only writes down what it is asked</summary>
@@ -56,6 +57,18 @@ type
     function Totals: TQ3RenderTotals;
   end;
 
+  /// <summary>An overlay that only writes down that it was drawn</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeConsoleOverlay = class(TInterfacedObject, IQ3ConsoleOverlay)
+  strict private
+    FCalls: TStrings;
+  public
+    /// <summary>The lines are not owned</summary>
+    constructor Create(const ACalls: TStrings);
+    /// <inheritdoc/>
+    procedure Draw;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -86,6 +99,8 @@ type
     procedure IlDisegnoDovrebbeStareDentroUnFrameDelRenderer;
     [Test]
     procedure UnDisegnoCheFallisceDovrebbeAnnullareIlFrame;
+    [Test]
+    procedure LaConsoleDovrebbeEssereDisegnataSopraCgameNelloStessoFrame;
   end;
 
 implementation
@@ -158,6 +173,19 @@ end;
 function TQ3FakeRenderFrames.Totals: TQ3RenderTotals;
 begin
   Result := Default(TQ3RenderTotals);
+end;
+
+{ TQ3FakeConsoleOverlay }
+
+constructor TQ3FakeConsoleOverlay.Create(const ACalls: TStrings);
+begin
+  inherited Create;
+  FCalls := ACalls;
+end;
+
+procedure TQ3FakeConsoleOverlay.Draw;
+begin
+  FCalls.Add('console');
 end;
 
 { TTestQ3ClientGameDriver }
@@ -271,6 +299,18 @@ begin
       FDriver.Update(5);
     end, EAbort);
   Assert.AreEqual('start 4,begin,draw,abort', Calls);
+end;
+
+procedure TTestQ3ClientGameDriver.LaConsoleDovrebbeEssereDisegnataSopraCgameNelloStessoFrame;
+begin
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls),
+    TQ3FakeRenderFrames.Create(FCalls), TQ3FakeConsoleOverlay.Create(FCalls));
+  GiveGamestate;
+  FDriver.Update(4);
+  GiveSnapshot(5);
+  FDriver.Update(5);
+  Assert.AreEqual('start 4,begin,draw,console,end 5', Calls);
 end;
 
 initialization

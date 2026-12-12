@@ -66,7 +66,8 @@ uses
   DelphiDoom.Decl.Q3Shader.Calc.FloatMask, DelphiDoom.Q3Render.Backend.Gl,
   DelphiDoom.Q3Render.Backend.Gl.DispatchSink, DelphiDoom.Q3Render.Backend.Gl.CountingSink,
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
-  DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Scene.Types;
+  DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Quake3.Console.Intf,
+  DelphiDoom.Quake3.Console.Input, DelphiDoom.Quake3.Console.Drawer, DelphiDoom.Quake3.Console.HostCanvas;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -74,7 +75,7 @@ resourcestring
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
   SControls = 'Quake3Server: W A S D move, mouse look, Space jump, C crouch, Ctrl or left button fire, ' +
-    'Shift walk, 1-9 0 or wheel weapon, Esc quit';
+    'Shift walk, 1-9 0 or wheel weapon, key below Esc console (/kill, /say text; Enter runs, Esc closes), Esc quit';
 
 const
   // the protocol that the server and the client of this process speak (Quake III 1.32)
@@ -158,6 +159,7 @@ var
   LSink: IQ3GlSink;
   LTextures: IQ3TextureStore;
   LOverBrightBits: Integer;
+  LOverlay: IQ3ConsoleOverlay;
 begin
   // R_SetColorMappings: no overbright in a window; without a screen the full screen of the goldens
   LOverBrightBits := Q3_DEFAULT_OVERBRIGHT_BITS;
@@ -219,8 +221,13 @@ begin
       Result := TQvmFactory.CreateMachine('cgame', LData, AHost, LLimits);
     end;
   AServer.Parts.ClientGame := TQ3ClientGame.Create(LSettings);
+  LOverlay := nil;
+  if Assigned(AServer.Parts.ConsoleLine) then
+    LOverlay := TQ3ConsoleDrawer.Create(AServer.Parts.ConsoleLine,
+      TQ3ConsoleHostCanvas.Create(AServer.Parts.CgameRendererIntf,
+      AServer.Parts.CgameRendererIntf as IQ3Render2DColor), MillisecondsOf(AServer.Parts.Clock));
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
-    AServer.Parts.CgameFrames);
+    AServer.Parts.CgameFrames, LOverlay);
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
@@ -240,6 +247,7 @@ var
   LInputState: TQ3InputState;
   LEvents: IGameHostEventSink;
   LCommandSource: IQ3UserCmdSource;
+  LConsoleInput: TQ3ConsoleInput;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
     raise EQ3ProgramException.Create(SNoScreen);
@@ -344,12 +352,19 @@ begin
         LInputState := TQ3InputState.Create;
         LServer.Parts.Input := LInputState;
         LEvents := LInputState;
-        // the bound commands are of cgame: they go to the console of the client
+        // the bound commands are of cgame: they go to the console of the client, whose line stands before them all
         if Assigned(LServer.Parts.ClientConsole) then
+        begin
           LEvents := TGameHostEventFanOut.Create([LEvents,
             TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer)]);
+          LConsoleInput := TQ3ConsoleInput.Create(LEvents, LServer.Parts.ClientConsole.Buffer, LOutput,
+            PhaseOf(LServer));
+          LServer.Parts.ConsoleLine := LConsoleInput;
+          LEvents := LConsoleInput;
+        end;
         LServer.Parts.Screen := AScreenOpener(LEvents);
-        LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Screen.GetMouseLook);
+        LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Screen.GetMouseLook,
+          LServer.Parts.ConsoleLine);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
           LServer.Parts.Screen.GetContext.Describe]) + #10));
         LOutput.Print(AnsiString(SControls + #10));

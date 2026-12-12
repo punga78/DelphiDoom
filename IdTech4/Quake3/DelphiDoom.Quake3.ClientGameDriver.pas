@@ -15,7 +15,8 @@ unit DelphiDoom.Quake3.ClientGameDriver;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Render.Intf;
+  System.SysUtils, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Render.Intf,
+  DelphiDoom.Quake3.Console.Intf;
 
 type
   /// <summary>
@@ -27,18 +28,21 @@ type
     FState: TQ3ClientState;
     FGame: IQ3ClientGame;
     FFrames: IQ3RenderFrames;
+    FOverlay: IQ3ConsoleOverlay;
     FGamestate: Integer;
     FLastSnapshot: Integer;
     FStarts: Integer;
     FDraws: Integer;
     procedure DrawFrame;
+    procedure DrawPicture;
   public
     /// <summary>
     ///   The state is not owned: it must live as long as the driver. With AFrames every drawing of cgame is a frame
-    ///   of the renderer (SCR_UpdateScreen); a drawing that raises aborts its frame
+    ///   of the renderer (SCR_UpdateScreen); a drawing that raises aborts its frame. AOverlay (the console) is drawn
+    ///   over the picture of cgame, inside the frame
     /// </summary>
     constructor Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
-      const AFrames: IQ3RenderFrames = nil);
+      const AFrames: IQ3RenderFrames = nil; const AOverlay: IQ3ConsoleOverlay = nil);
     /// <summary>AServerMessageNumber is the number of the last message of the server that was read</summary>
     procedure Update(AServerMessageNumber: Integer);
     /// <summary>How many times cgame was started</summary>
@@ -52,7 +56,7 @@ implementation
 { TQ3ClientGameDriver }
 
 constructor TQ3ClientGameDriver.Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
-  const AFrames: IQ3RenderFrames);
+  const AFrames: IQ3RenderFrames; const AOverlay: IQ3ConsoleOverlay);
 begin
   inherited Create;
   if not Assigned(AState) then
@@ -62,19 +66,28 @@ begin
   FState := AState;
   FGame := AGame;
   FFrames := AFrames;
+  FOverlay := AOverlay;
   FLastSnapshot := -1;
+end;
+
+// SCR_DrawScreenField: cgame, then the console over it
+procedure TQ3ClientGameDriver.DrawPicture;
+begin
+  FGame.Draw;
+  if Assigned(FOverlay) then
+    FOverlay.Draw;
 end;
 
 procedure TQ3ClientGameDriver.DrawFrame;
 begin
   if not Assigned(FFrames) then
   begin
-    FGame.Draw;
+    DrawPicture;
     Exit;
   end;
   FFrames.BeginFrame;
   try
-    FGame.Draw;
+    DrawPicture;
     FFrames.EndFrame(IntToStr(FLastSnapshot));
   except
     // the error of the drawing is the one to report: no half frame is drawn on top of it

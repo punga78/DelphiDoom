@@ -155,7 +155,7 @@ Con `-glwindow` il comando utente viene dalla finestra (`cl_input.c` al minimo, 
 
 ## 17. Cambio arma e inoltro dei comandi (2026-12-12)
 
-La console del client di `-cgame` finisce come `Cmd_ExecuteString`: `CL_GameCommand` (`CG_CONSOLE_COMMAND`), poi `CL_ForwardCommandToServer` (comando affidabile, `GAME_CLIENT_COMMAND` sul server); `cmd` e' `CL_ForwardToServer_f`. Con `-glwindow` i tasti 1..9 e 0 sono `weapon N` e la rotella `weapprev`/`weapnext` (`default.cfg` di OpenArena). **Provato solo con la compilazione**; test con finti da eseguire e prova a mano M1. Restano: `bind` configurabili, riga di console, chat, menu, `CG_KEY_EVENT`/`CG_MOUSE_EVENT`.
+La console del client di `-cgame` finisce come `Cmd_ExecuteString`: `CL_GameCommand` (`CG_CONSOLE_COMMAND`), poi `CL_ForwardCommandToServer` (comando affidabile, `GAME_CLIENT_COMMAND` sul server); `cmd` e' `CL_ForwardToServer_f`. Con `-glwindow` i tasti 1..9 e 0 sono `weapon N` e la rotella `weapprev`/`weapnext` (`default.cfg` di OpenArena). **Provato solo con la compilazione**; test con finti da eseguire e prova a mano M1. Restano: `bind` configurabili, riga di console, chat, menu, `CG_KEY_EVENT`/`CG_MOUSE_EVENT`. La riga di console e' stata aggiunta il 2026-12-12 (`TQ3ConsoleInput`, `TQ3ConsoleDrawer`).
 
 ## 14. R1 nel programma (2026-12-11)
 

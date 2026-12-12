@@ -392,7 +392,14 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - i tasti 1..9 e 0 (0 = arma 10) scelgono l'arma posseduta, quelle che non si hanno non fanno nulla; l'arma nella vista e nell'HUD cambia;
   - la rotella **avanti** (lontano da se') va all'arma precedente, **indietro** alla successiva, un'arma per scatto; il guanto (arma 1) e le armi senza munizioni si saltano, come in Quake III;
   - dopo il cambio lo sparo usa l'arma scelta;
-  - sulla console non compaiono `Unknown command` per `weapon`, `weapnext`, `weapprev` a gioco avviato. L'inoltro al server (`say`, `kill`, `team`, `cmd`) **non si prova a mano**: non c'e' ancora una console in cui scrivere; lo coprono i test.
+  - sulla console non compaiono `Unknown command` per `weapon`, `weapnext`, `weapprev` a gioco avviato. L'inoltro al server si prova con la console (prova sotto).
+- [ ] **Console del client** (stessa esecuzione, senza `-frames`; tastiera italiana compresa):
+  - il tasto **sotto Esc** (`\` sulla tastiera italiana, `` ` `` su quella US) apre la console sulla meta' alta (sfondo, linea rossa, `]` e cursore lampeggiante) e lo richiude; il carattere del tasto non compare nella riga; tenerlo premuto non la fa lampeggiare;
+  - scrivere: lettere, maiuscole, spazi, `@ # [ ]` con AltGr, lettere accentate; Backspace, Canc, frecce, Home, Fine; una riga piu' lunga dello schermo scorre e il cursore resta visibile;
+  - a console aperta W A S D, mouse, sparo, numeri e rotella **non fanno nulla** (un tasto gia' premuto all'apertura continua finche' non lo si lascia, come in Quake III); chiudendola la vista non fa un salto;
+  - **`/kill`** + Invio: il giocatore muore (rinasce con Ctrl a console chiusa); **`/say ciao`** e la riga **`ciao`** senza barra mandano la chat: nel terminale da cui si e' lanciato compare il messaggio del giocatore (la finestra mostra solo la riga che si scrive, non il testo stampato); attenzione: `kill` senza barra e' **chat**, non il comando;
+  - `/team s`, `/team f`, `/give all` (rifiutato: senza `sv_cheats`, messaggio nel terminale), `/weapon 2`; un comando inventato (`/pippo`) va al server;
+  - **Esc** a console aperta la chiude **senza uscire** dal programma, anche tenuto un secondo; un secondo Esc esce.
 
 ---
 

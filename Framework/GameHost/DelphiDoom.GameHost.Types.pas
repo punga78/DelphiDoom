@@ -8,6 +8,7 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.GameHost.Types;
+{$I DelphiDoom.GameHost.inc}
 
 interface
 
@@ -53,6 +54,8 @@ type
     Kind: TGameHostEventKind;
     /// <summary>hekKeyDown and hekKeyUp: the virtual key code of Windows</summary>
     VirtualKey: Integer;
+    /// <summary>hekKeyDown and hekKeyUp: the scan code of the key, the same place on every keyboard layout</summary>
+    ScanCode: Integer;
     /// <summary>hekKeyDown: what the key types with the current layout and shift state (32 or more), 0 if nothing</summary>
     Character: Cardinal;
     Modifiers: TGameHostModifiers;
@@ -70,6 +73,7 @@ type
     Focused: Boolean;
     /// <summary>hekActive: the window is minimized</summary>
     Minimized: Boolean;
+    /// <summary>An event of that kind with everything else empty</summary>
     class function Make(AKind: TGameHostEventKind): TGameHostEvent; static;
   end;
 

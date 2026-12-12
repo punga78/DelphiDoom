@@ -47,11 +47,18 @@ Solo con `-glwindow` (tasti fissi, cvar ai valori predefiniti: `cl_run 1`, `sens
 | 1..9, 0 | arma 1..9, arma 10 (`weapon N`) |
 | rotella avanti / indietro | arma precedente / successiva (`weapprev`, `weapnext`) |
 | Invio | usa l'oggetto tenuto |
-| Esc | esce |
+| tasto sotto Esc (`\` sulla tastiera italiana, `` ` `` su quella US) | apre e chiude la console |
+| Esc | chiude la console; a console chiusa esce |
 
 La finestra attiva tiene il cursore (nascosto, chiuso nell'immagine); Alt+Tab lo libera. Si legge un comando per frame del server (`sv_fps`, 20 al secondo).
 
 I tasti delle armi sono quelli del `default.cfg` del gioco: il testo del bind va nel buffer della console del client all'arrivo dell'evento (anche con la ripetizione del tasto tenuto, come in `CL_KeyEvent`) e il buffer gira subito dopo i messaggi della finestra. `weapon`, `weapnext` e `weapprev` sono comandi di `cgame` (`CG_CONSOLE_COMMAND`); l'arma scelta torna nel comando utente con `CG_SETUSERCMDVALUE`.
+
+### La console
+
+Come `Console_Key` e i `Field_*` di `cl_keys.c`: il tasto si riconosce dallo **scan code** (0x29, quello di `win_wndproc.c`), non dal carattere, quindi vale su ogni tastiera. Aprire o chiudere svuota la riga. Si scrive con Backspace, Canc, frecce, Home e Fine (solo inserimento, 255 caratteri). **Invio** stampa `]<riga>` e la esegue: con `\` o `/` davanti e' un comando della console del client (quelli di `cgame`, poi il server: `/kill`, `/say ciao`, `/team s`); senza, in partita e' **chat** (`cmd say <riga>`), fuori partita un comando. La console resta aperta. A console aperta tasti, tasti del mouse e rotella non arrivano al gioco (i rilasci si'), il mouse non muove e il comando utente porta `BUTTON_TALK`.
+
+Si disegna solo la meta' alta con sfondo (`console`), linea rossa e riga di input con i caratteri `gfx/2d/bigchars`, sopra il fotogramma di `cgame`. **Restano fuori**: il testo stampato dentro la finestra (va sul terminale) e le righe di notifica, storico, completamento, scorrimento, incolla, sovrascrittura, colori `^x` nella riga, animazione di discesa e scritta di versione. Differenze dal C: Esc chiude la console (nel 1.32 apre il menu); il carattere del tasto della console non entra mai nella riga; il cursore del mouse resta catturato (Alt+Tab lo libera); `cgame` non vede `KEYCATCH_CONSOLE`; il conteggio `stretch pics` del riepilogo comprende i caratteri della console. La console si disegna solo quando `cgame` disegna uno snapshot nuovo: durante il caricamento, o se gli snapshot si fermano, non si vede e non si aggiorna.
 
 ## Cosa fa
 
@@ -79,6 +86,9 @@ I tasti delle armi sono quelli del `default.cfg` del gioco: il testo del bind va
 | `CL_CreateCmd`, `CL_AdjustAngles`, `CL_CmdButtons`, `CL_KeyMove`, `CL_MouseMove` (`cl_input.c`) | `TQ3UserCmdBuilder` |
 | `CL_KeyEvent` (bind senza `+`), rotella di `MainWndProc` | `TQ3KeyBindings` |
 | `CL_GameCommand` | `TQ3ClientGame.ConsoleCommand` |
+| `CL_KeyEvent` (tasto della console), `CL_CharEvent`, `Console_Key` | `TQ3ConsoleInput` |
+| `field_t`, `Field_CharEvent`, `Field_KeyDownEvent`, `Field_VariableSizeDraw` | `TQ3ConsoleField` |
+| `Con_DrawSolidConsole`, `Con_DrawInput`, `SCR_DrawSmallChar` | `TQ3ConsoleDrawer` sopra `TQ3ConsoleHostCanvas` |
 | `CL_ForwardCommandToServer`, `CL_ForwardToServer_f` | `TQ3CommandForwarder` |
 | `IN_Win32Mouse` (`win_input.c`) | `TQ3CursorMouseLook` |
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |
@@ -88,7 +98,7 @@ I tasti delle armi sono quelli del `default.cfg` del gioco: il testo del bind va
 ## Differenze dal C e cose non fatte
 
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
-- **Input al minimo**: tasti fissi (niente `bind` ne' cvar del client), niente console, chat o joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc esce invece di aprire il menu.
+- **Input al minimo**: tasti fissi (niente `bind` ne' cvar del client), niente joystick ne' riga di chat a parte (`messagemode`; la console c'e', vedi "La console"); gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
 - **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`, `exec` di file `.cfg`** (la console non ha il file system collegato), master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
