@@ -8,6 +8,7 @@
 {  GNU General Public License, version 2 or later.                             }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.SourceHandles;
 
 interface
@@ -32,6 +33,7 @@ type
       FGlobalDefines: TQ3GlobalDefines;
       FNow: TQ3NowProvider;
   public
+    /// <summary>An empty table of sources that share the loader, the log, the global defines and the clock</summary>
     constructor Create(const ALoader: IQ3ScriptLoader; const ALog: IQ3ScriptLog;
       const AGlobalDefines: TQ3GlobalDefines; const ANow: TQ3NowProvider = nil);
     destructor Destroy; override;
@@ -88,20 +90,20 @@ var
   LSource: TQ3Source;
 begin
   Result := 1;
-  while (Result < MAX_SOURCEFILES) and (FSources[Result] <> nil) do
+  while (Result < MAX_SOURCEFILES) and Assigned(FSources[Result]) do
     Inc(Result);
   if Result >= MAX_SOURCEFILES then
     Exit(0);
   FLoader.SetBaseFolder('');
   LSource := TQ3Source.LoadFile(AFileName, FLoader, FLog, FGlobalDefines, FNow);
-  if LSource = nil then
+  if not Assigned(LSource) then
     Exit(0);
   FSources[Result] := LSource;
 end;
 
 function TQ3SourceHandles.Release(const AHandle: Integer): Boolean;
 begin
-  if (AHandle < 1) or (AHandle >= MAX_SOURCEFILES) or (FSources[AHandle] = nil) then
+  if (AHandle < 1) or (AHandle >= MAX_SOURCEFILES) or (not Assigned(FSources[AHandle])) then
     Exit(False);
   FreeAndNil(FSources[AHandle]);
   Result := True;
@@ -112,7 +114,7 @@ var
   LToken: TQ3Token;
 begin
   AToken := Default(TQ3PcToken);
-  if (AHandle < 1) or (AHandle >= MAX_SOURCEFILES) or (FSources[AHandle] = nil) then
+  if (AHandle < 1) or (AHandle >= MAX_SOURCEFILES) or (not Assigned(FSources[AHandle])) then
     Exit(False);
   LToken := Default(TQ3Token);
   Result := FSources[AHandle].ReadToken(LToken);
@@ -130,10 +132,10 @@ function TQ3SourceHandles.SourceFileAndLine(const AHandle: Integer; out AFileNam
 begin
   AFileName := '';
   ALine := 0;
-  if (AHandle < 1) or (AHandle >= MAX_SOURCEFILES) or (FSources[AHandle] = nil) then
+  if (AHandle < 1) or (AHandle >= MAX_SOURCEFILES) or (not Assigned(FSources[AHandle])) then
     Exit(False);
   AFileName := FSources[AHandle].FileName;
-  if FSources[AHandle].CurrentScript <> nil then
+  if Assigned(FSources[AHandle].CurrentScript) then
     ALine := FSources[AHandle].CurrentScript.Line;
   Result := True;
 end;
@@ -143,7 +145,7 @@ var
   LDefine: TQ3Define;
 begin
   LDefine := TQ3Source.DefineFromString(AText, FLoader, FLog, FNow);
-  if LDefine = nil then
+  if not Assigned(LDefine) then
     Exit(False);
   FGlobalDefines.Add(LDefine);
   Result := True;
@@ -164,7 +166,7 @@ var
   LIndex: Integer;
 begin
   for LIndex := 1 to MAX_SOURCEFILES - 1 do
-    if (FSources[LIndex] <> nil) and (FLog <> nil) then
+    if Assigned(FSources[LIndex]) and Assigned(FLog) then
       FLog.Print(Q3_PRT_ERROR, 'file ' + FSources[LIndex].CurrentScript.FileName +
         ' still open in precompiler'#10);
 end;

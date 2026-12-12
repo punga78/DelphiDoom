@@ -9,6 +9,7 @@
 {  version 2 or later.                                                         }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.Expression;
 
 {$Q-}
@@ -119,162 +120,162 @@ class function TQ3ExpressionEvaluator.Evaluate(const AHash: TQ3DefineHash; const
   const AInteger: Boolean; const AOnError: TQ3ExpressionError; out AIntValue: Integer;
   out AFloatValue: Double): Boolean;
 var
-  Operators: array[0..MAX_OPERATORS - 1] of TOperatorEntry;
-  Values: array[0..MAX_VALUES - 1] of TValueEntry;
-  NumOperators: Integer;
-  NumValues: Integer;
-  FirstOperator: Integer;
-  LastOperator: Integer;
-  FirstValue: Integer;
-  LastValue: Integer;
-  T: TQ3TokenNode;
-  Brace: Boolean;
-  Parentheses: Integer;
-  Error: Boolean;
-  LastWasValue: Boolean;
-  NegativeValue: Boolean;
-  QuestMarkIntValue: Integer;
-  QuestMarkFloatValue: Double;
-  GotQuestMarkValue: Boolean;
-  O: Integer;
-  V: Integer;
-  V1: Integer;
-  V2: Integer;
-  Cur: Integer;
+  LOperators: array[0..MAX_OPERATORS - 1] of TOperatorEntry;
+  LValues: array[0..MAX_VALUES - 1] of TValueEntry;
+  LNumOperators: Integer;
+  LNumValues: Integer;
+  LFirstOperator: Integer;
+  LLastOperator: Integer;
+  LFirstValue: Integer;
+  LLastValue: Integer;
+  LNode: TQ3TokenNode;
+  LBrace: Boolean;
+  LParentheses: Integer;
+  LError: Boolean;
+  LLastWasValue: Boolean;
+  LNegativeValue: Boolean;
+  LQuestMarkIntValue: Integer;
+  LQuestMarkFloatValue: Double;
+  LGotQuestMarkValue: Boolean;
+  LOperatorIndex: Integer;
+  LValueIndex: Integer;
+  LFirstIndex: Integer;
+  LSecondIndex: Integer;
+  LCurrent: Integer;
 
   procedure Fail(const AMessage: AnsiString);
   begin
     AOnError(AMessage);
-    Error := True;
+    LError := True;
   end;
 
   // AllocValue and the links of a new value at the end of the list
   function NewValue(const AInt: Integer; const AFloat: Double): Boolean;
   begin
-    if NumValues >= MAX_VALUES then
+    if LNumValues >= MAX_VALUES then
     begin
       Fail('out of value space'#10);
       Exit(False);
     end;
-    Cur := NumValues;
-    Inc(NumValues);
-    Values[Cur].IntValue := AInt;
-    Values[Cur].FloatValue := AFloat;
-    Values[Cur].Parentheses := Parentheses;
-    Values[Cur].Next := -1;
-    Values[Cur].Prev := LastValue;
-    if LastValue <> -1 then
-      Values[LastValue].Next := Cur
+    LCurrent := LNumValues;
+    Inc(LNumValues);
+    LValues[LCurrent].IntValue := AInt;
+    LValues[LCurrent].FloatValue := AFloat;
+    LValues[LCurrent].Parentheses := LParentheses;
+    LValues[LCurrent].Next := -1;
+    LValues[LCurrent].Prev := LLastValue;
+    if LLastValue <> -1 then
+      LValues[LLastValue].Next := LCurrent
     else
-      FirstValue := Cur;
-    LastValue := Cur;
+      LFirstValue := LCurrent;
+    LLastValue := LCurrent;
     Result := True;
   end;
 
   procedure HandleName;
   begin
-    if LastWasValue or NegativeValue then
+    if LLastWasValue or LNegativeValue then
     begin
       Fail('syntax error in #if/#elif');
       Exit;
     end;
-    if T.Token.Text <> 'defined' then
+    if LNode.Token.Text <> 'defined' then
     begin
-      Fail('undefined name ' + T.Token.Text + ' in #if/#elif');
+      Fail('undefined name ' + LNode.Token.Text + ' in #if/#elif');
       Exit;
     end;
-    T := T.Next;
-    if (T <> nil) and (T.Token.Text = '(') then
+    LNode := LNode.Next;
+    if Assigned(LNode) and (LNode.Token.Text = '(') then
     begin
-      Brace := True;
-      T := T.Next;
+      LBrace := True;
+      LNode := LNode.Next;
     end;
-    if (T = nil) or (T.Token.TokenType <> TT_NAME) then
+    if (not Assigned(LNode)) or (LNode.Token.TokenType <> TT_NAME) then
     begin
       Fail('defined without name in #if/#elif');
       Exit;
     end;
-    if AHash.Find(T.Token.Text) <> nil then
+    if Assigned(AHash.Find(LNode.Token.Text)) then
     begin
       if not NewValue(1, 1) then
         Exit;
     end
     else if not NewValue(0, 0) then
       Exit;
-    if Brace then
+    if LBrace then
     begin
-      T := T.Next;
-      if (T = nil) or (T.Token.Text <> ')') then
+      LNode := LNode.Next;
+      if (not Assigned(LNode)) or (LNode.Token.Text <> ')') then
       begin
         Fail('defined without ) in #if/#elif');
         Exit;
       end;
     end;
-    Brace := False;
+    LBrace := False;
     // defined() creates a value
-    LastWasValue := True;
+    LLastWasValue := True;
   end;
 
   procedure HandleNumber;
   begin
-    if LastWasValue then
+    if LLastWasValue then
     begin
       Fail('syntax error in #if/#elif');
       Exit;
     end;
-    if NegativeValue then
+    if LNegativeValue then
     begin
-      if not NewValue(-Integer(T.Token.IntValue), -T.Token.FloatValue.ToDouble) then
+      if not NewValue(-Integer(LNode.Token.IntValue), -LNode.Token.FloatValue.ToDouble) then
         Exit;
     end
-    else if not NewValue(Integer(T.Token.IntValue), T.Token.FloatValue.ToDouble) then
+    else if not NewValue(Integer(LNode.Token.IntValue), LNode.Token.FloatValue.ToDouble) then
       Exit;
     // last token was a value
-    LastWasValue := True;
-    NegativeValue := False;
+    LLastWasValue := True;
+    LNegativeValue := False;
   end;
 
   procedure AddOperator(const AOperator: Integer);
   begin
-    if NumOperators >= MAX_OPERATORS then
+    if LNumOperators >= MAX_OPERATORS then
     begin
       Fail('out of operator space'#10);
       Exit;
     end;
-    O := NumOperators;
-    Inc(NumOperators);
-    Operators[O].Operator := AOperator;
-    Operators[O].Priority := OperatorPriority(AOperator);
-    Operators[O].Parentheses := Parentheses;
-    Operators[O].Next := -1;
-    Operators[O].Prev := LastOperator;
-    if LastOperator <> -1 then
-      Operators[LastOperator].Next := O
+    LOperatorIndex := LNumOperators;
+    Inc(LNumOperators);
+    LOperators[LOperatorIndex].Operator := AOperator;
+    LOperators[LOperatorIndex].Priority := OperatorPriority(AOperator);
+    LOperators[LOperatorIndex].Parentheses := LParentheses;
+    LOperators[LOperatorIndex].Next := -1;
+    LOperators[LOperatorIndex].Prev := LLastOperator;
+    if LLastOperator <> -1 then
+      LOperators[LLastOperator].Next := LOperatorIndex
     else
-      FirstOperator := O;
-    LastOperator := O;
-    LastWasValue := False;
+      LFirstOperator := LOperatorIndex;
+    LLastOperator := LOperatorIndex;
+    LLastWasValue := False;
   end;
 
   procedure HandlePunctuation;
   var
     LSubtype: Integer;
   begin
-    if NegativeValue then
+    if LNegativeValue then
     begin
       Fail('misplaced minus sign in #if/#elif');
       Exit;
     end;
-    LSubtype := T.Token.Subtype;
+    LSubtype := LNode.Token.Subtype;
     if LSubtype = P_PARENTHESESOPEN then
     begin
-      Inc(Parentheses);
+      Inc(LParentheses);
       Exit;
     end
     else if LSubtype = P_PARENTHESESCLOSE then
     begin
-      Dec(Parentheses);
-      if Parentheses < 0 then
+      Dec(LParentheses);
+      if LParentheses < 0 then
         Fail('too many ) in #if/#elsif');
       Exit;
     end;
@@ -283,246 +284,261 @@ var
       if (LSubtype = P_BIN_NOT) or (LSubtype = P_MOD) or (LSubtype = P_RSHIFT) or (LSubtype = P_LSHIFT) or
         (LSubtype = P_BIN_AND) or (LSubtype = P_BIN_OR) or (LSubtype = P_BIN_XOR) then
       begin
-        Fail('illigal operator ' + T.Token.Text + ' on floating point operands'#10);
+        Fail('illigal operator ' + LNode.Token.Text + ' on floating point operands'#10);
         Exit;
       end;
     case LSubtype of
       P_LOGIC_NOT, P_BIN_NOT:
-        if LastWasValue then
+        if LLastWasValue then
           Fail('! or ~ after value in #if/#elif');
       P_INC, P_DEC:
         AOnError('++ or -- used in #if/#elif');
       P_SUB:
-        if not LastWasValue then
-          NegativeValue := True;
+        if not LLastWasValue then
+          LNegativeValue := True;
       P_MUL, P_DIV, P_MOD, P_ADD, P_LOGIC_AND, P_LOGIC_OR, P_LOGIC_GEQ, P_LOGIC_LEQ, P_LOGIC_EQ, P_LOGIC_UNEQ,
         P_LOGIC_GREATER, P_LOGIC_LESS, P_RSHIFT, P_LSHIFT, P_BIN_AND, P_BIN_OR, P_BIN_XOR, P_COLON,
         P_QUESTIONMARK:
-        if not LastWasValue then
-          Fail('operator ' + T.Token.Text + ' after operator in #if/#elif');
+        if not LLastWasValue then
+          Fail('operator ' + LNode.Token.Text + ' after operator in #if/#elif');
     else
-      Fail('invalid operator ' + T.Token.Text + ' in #if/#elif');
+      Fail('invalid operator ' + LNode.Token.Text + ' in #if/#elif');
     end;
-    if (not Error) and (not NegativeValue) then
+    if (not LError) and (not LNegativeValue) then
       AddOperator(LSubtype);
   end;
 
 begin
-  NumOperators := 0;
-  NumValues := 0;
-  FirstOperator := -1;
-  LastOperator := -1;
-  FirstValue := -1;
-  LastValue := -1;
-  Brace := False;
-  Parentheses := 0;
-  Error := False;
-  LastWasValue := False;
-  NegativeValue := False;
+  LNumOperators := 0;
+  LNumValues := 0;
+  LFirstOperator := -1;
+  LLastOperator := -1;
+  LFirstValue := -1;
+  LLastValue := -1;
+  LBrace := False;
+  LParentheses := 0;
+  LError := False;
+  LLastWasValue := False;
+  LNegativeValue := False;
   AIntValue := 0;
   AFloatValue := 0;
-  T := ATokens;
-  while T <> nil do
+  LNode := ATokens;
+  while Assigned(LNode) do
   begin
-    case T.Token.TokenType of
+    case LNode.Token.TokenType of
       TT_NAME: HandleName;
       TT_NUMBER: HandleNumber;
       TT_PUNCTUATION: HandlePunctuation;
     else
-      Fail('unknown ' + T.Token.Text + ' in #if/#elif');
+      Fail('unknown ' + LNode.Token.Text + ' in #if/#elif');
     end;
-    if Error then
+    if LError then
       Break;
-    T := T.Next;
+    LNode := LNode.Next;
   end;
-  if not Error then
+  if not LError then
   begin
-    if not LastWasValue then
+    if not LLastWasValue then
       Fail('trailing operator in #if/#elif')
-    else if Parentheses <> 0 then
+    else if LParentheses <> 0 then
       Fail('too many ( in #if/#elif');
   end;
-  GotQuestMarkValue := False;
-  QuestMarkIntValue := 0;
-  QuestMarkFloatValue := 0;
+  LGotQuestMarkValue := False;
+  LQuestMarkIntValue := 0;
+  LQuestMarkFloatValue := 0;
   // while there are operators
-  while (not Error) and (FirstOperator <> -1) do
+  while (not LError) and (LFirstOperator <> -1) do
   begin
-    V := FirstValue;
-    O := FirstOperator;
-    while Operators[O].Next <> -1 do
+    LValueIndex := LFirstValue;
+    LOperatorIndex := LFirstOperator;
+    while LOperators[LOperatorIndex].Next <> -1 do
     begin
       // if the current operator is nested deeper in parentheses than the next operator
-      if Operators[O].Parentheses > Operators[Operators[O].Next].Parentheses then
+      if LOperators[LOperatorIndex].Parentheses > LOperators[LOperators[LOperatorIndex].Next].Parentheses then
         Break;
       // nested equally deep: the priority of the current operator is equal or higher
-      if Operators[O].Parentheses = Operators[Operators[O].Next].Parentheses then
-        if Operators[O].Priority >= Operators[Operators[O].Next].Priority then
+      if LOperators[LOperatorIndex].Parentheses = LOperators[LOperators[LOperatorIndex].Next].Parentheses then
+        if LOperators[LOperatorIndex].Priority >= LOperators[LOperators[LOperatorIndex].Next].Priority then
           Break;
       // if the arity of the operator isn't equal to 1
-      if (Operators[O].Operator <> P_LOGIC_NOT) and (Operators[O].Operator <> P_BIN_NOT) then
-        V := Values[V].Next;
+      if (LOperators[LOperatorIndex].Operator <> P_LOGIC_NOT) and
+        (LOperators[LOperatorIndex].Operator <> P_BIN_NOT) then
+        LValueIndex := LValues[LValueIndex].Next;
       // if there's no value or no next value
-      if V = -1 then
+      if LValueIndex = -1 then
       begin
         Fail('mising values in #if/#elif');
         Break;
       end;
-      O := Operators[O].Next;
+      LOperatorIndex := LOperators[LOperatorIndex].Next;
     end;
-    if Error then
+    if LError then
       Break;
-    V1 := V;
-    V2 := Values[V].Next;
-    if (V2 = -1) and (Operators[O].Operator <> P_LOGIC_NOT) and (Operators[O].Operator <> P_BIN_NOT) and
-      (Operators[O].Operator <> P_QUESTIONMARK) then
+    LFirstIndex := LValueIndex;
+    LSecondIndex := LValues[LValueIndex].Next;
+    if (LSecondIndex = -1) and
+      (LOperators[LOperatorIndex].Operator <> P_LOGIC_NOT) and (LOperators[LOperatorIndex].Operator <> P_BIN_NOT) and
+      (LOperators[LOperatorIndex].Operator <> P_QUESTIONMARK) then
     begin
       Fail('mising values in #if/#elif');
       Break;
     end;
-    case Operators[O].Operator of
+    case LOperators[LOperatorIndex].Operator of
       P_LOGIC_NOT:
         begin
-          Values[V1].IntValue := BoolToInt(Values[V1].IntValue = 0);
-          Values[V1].FloatValue := BoolToFloat(Values[V1].FloatValue = 0);
+          LValues[LFirstIndex].IntValue := BoolToInt(LValues[LFirstIndex].IntValue = 0);
+          LValues[LFirstIndex].FloatValue := BoolToFloat(LValues[LFirstIndex].FloatValue = 0);
         end;
       P_BIN_NOT:
-        Values[V1].IntValue := not Values[V1].IntValue;
+        LValues[LFirstIndex].IntValue := not LValues[LFirstIndex].IntValue;
       P_MUL:
         begin
-          Values[V1].IntValue := Values[V1].IntValue * Values[V2].IntValue;
-          Values[V1].FloatValue := Values[V1].FloatValue * Values[V2].FloatValue;
+          LValues[LFirstIndex].IntValue := LValues[LFirstIndex].IntValue * LValues[LSecondIndex].IntValue;
+          LValues[LFirstIndex].FloatValue := LValues[LFirstIndex].FloatValue * LValues[LSecondIndex].FloatValue;
         end;
       P_DIV:
-        if (Values[V2].IntValue = 0) or (Values[V2].FloatValue = 0) then
+        if (LValues[LSecondIndex].IntValue = 0) or (LValues[LSecondIndex].FloatValue = 0) then
           Fail('divide by zero in #if/#elif'#10)
         else
         begin
-          Values[V1].IntValue := Integer(Int64(Values[V1].IntValue) div Int64(Values[V2].IntValue));
-          Values[V1].FloatValue := Values[V1].FloatValue / Values[V2].FloatValue;
+          LValues[LFirstIndex].IntValue :=
+            Integer(Int64(LValues[LFirstIndex].IntValue) div Int64(LValues[LSecondIndex].IntValue));
+          LValues[LFirstIndex].FloatValue := LValues[LFirstIndex].FloatValue / LValues[LSecondIndex].FloatValue;
         end;
       P_MOD:
-        if Values[V2].IntValue = 0 then
+        if LValues[LSecondIndex].IntValue = 0 then
           Fail('divide by zero in #if/#elif'#10)
         else
-          Values[V1].IntValue := Integer(Int64(Values[V1].IntValue) mod Int64(Values[V2].IntValue));
+          LValues[LFirstIndex].IntValue :=
+            Integer(Int64(LValues[LFirstIndex].IntValue) mod Int64(LValues[LSecondIndex].IntValue));
       P_ADD:
         begin
-          Values[V1].IntValue := Values[V1].IntValue + Values[V2].IntValue;
-          Values[V1].FloatValue := Values[V1].FloatValue + Values[V2].FloatValue;
+          LValues[LFirstIndex].IntValue := LValues[LFirstIndex].IntValue + LValues[LSecondIndex].IntValue;
+          LValues[LFirstIndex].FloatValue := LValues[LFirstIndex].FloatValue + LValues[LSecondIndex].FloatValue;
         end;
       P_SUB:
         begin
-          Values[V1].IntValue := Values[V1].IntValue - Values[V2].IntValue;
-          Values[V1].FloatValue := Values[V1].FloatValue - Values[V2].FloatValue;
+          LValues[LFirstIndex].IntValue := LValues[LFirstIndex].IntValue - LValues[LSecondIndex].IntValue;
+          LValues[LFirstIndex].FloatValue := LValues[LFirstIndex].FloatValue - LValues[LSecondIndex].FloatValue;
         end;
       P_LOGIC_AND:
         begin
-          Values[V1].IntValue := BoolToInt((Values[V1].IntValue <> 0) and (Values[V2].IntValue <> 0));
-          Values[V1].FloatValue := BoolToFloat((Values[V1].FloatValue <> 0) and (Values[V2].FloatValue <> 0));
+          LValues[LFirstIndex].IntValue :=
+            BoolToInt((LValues[LFirstIndex].IntValue <> 0) and (LValues[LSecondIndex].IntValue <> 0));
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat((LValues[LFirstIndex].FloatValue <> 0) and (LValues[LSecondIndex].FloatValue <> 0));
         end;
       P_LOGIC_OR:
         begin
-          Values[V1].IntValue := BoolToInt((Values[V1].IntValue <> 0) or (Values[V2].IntValue <> 0));
-          Values[V1].FloatValue := BoolToFloat((Values[V1].FloatValue <> 0) or (Values[V2].FloatValue <> 0));
+          LValues[LFirstIndex].IntValue :=
+            BoolToInt((LValues[LFirstIndex].IntValue <> 0) or (LValues[LSecondIndex].IntValue <> 0));
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat((LValues[LFirstIndex].FloatValue <> 0) or (LValues[LSecondIndex].FloatValue <> 0));
         end;
       P_LOGIC_GEQ:
         begin
-          Values[V1].IntValue := BoolToInt(Values[V1].IntValue >= Values[V2].IntValue);
-          Values[V1].FloatValue := BoolToFloat(Values[V1].FloatValue >= Values[V2].FloatValue);
+          LValues[LFirstIndex].IntValue := BoolToInt(LValues[LFirstIndex].IntValue >= LValues[LSecondIndex].IntValue);
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat(LValues[LFirstIndex].FloatValue >= LValues[LSecondIndex].FloatValue);
         end;
       P_LOGIC_LEQ:
         begin
-          Values[V1].IntValue := BoolToInt(Values[V1].IntValue <= Values[V2].IntValue);
-          Values[V1].FloatValue := BoolToFloat(Values[V1].FloatValue <= Values[V2].FloatValue);
+          LValues[LFirstIndex].IntValue := BoolToInt(LValues[LFirstIndex].IntValue <= LValues[LSecondIndex].IntValue);
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat(LValues[LFirstIndex].FloatValue <= LValues[LSecondIndex].FloatValue);
         end;
       P_LOGIC_EQ:
         begin
-          Values[V1].IntValue := BoolToInt(Values[V1].IntValue = Values[V2].IntValue);
-          Values[V1].FloatValue := BoolToFloat(Values[V1].FloatValue = Values[V2].FloatValue);
+          LValues[LFirstIndex].IntValue := BoolToInt(LValues[LFirstIndex].IntValue = LValues[LSecondIndex].IntValue);
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat(LValues[LFirstIndex].FloatValue = LValues[LSecondIndex].FloatValue);
         end;
       P_LOGIC_UNEQ:
         begin
-          Values[V1].IntValue := BoolToInt(Values[V1].IntValue <> Values[V2].IntValue);
-          Values[V1].FloatValue := BoolToFloat(Values[V1].FloatValue <> Values[V2].FloatValue);
+          LValues[LFirstIndex].IntValue := BoolToInt(LValues[LFirstIndex].IntValue <> LValues[LSecondIndex].IntValue);
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat(LValues[LFirstIndex].FloatValue <> LValues[LSecondIndex].FloatValue);
         end;
       P_LOGIC_GREATER:
         begin
-          Values[V1].IntValue := BoolToInt(Values[V1].IntValue > Values[V2].IntValue);
-          Values[V1].FloatValue := BoolToFloat(Values[V1].FloatValue > Values[V2].FloatValue);
+          LValues[LFirstIndex].IntValue := BoolToInt(LValues[LFirstIndex].IntValue > LValues[LSecondIndex].IntValue);
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat(LValues[LFirstIndex].FloatValue > LValues[LSecondIndex].FloatValue);
         end;
       P_LOGIC_LESS:
         begin
-          Values[V1].IntValue := BoolToInt(Values[V1].IntValue < Values[V2].IntValue);
-          Values[V1].FloatValue := BoolToFloat(Values[V1].FloatValue < Values[V2].FloatValue);
+          LValues[LFirstIndex].IntValue := BoolToInt(LValues[LFirstIndex].IntValue < LValues[LSecondIndex].IntValue);
+          LValues[LFirstIndex].FloatValue :=
+            BoolToFloat(LValues[LFirstIndex].FloatValue < LValues[LSecondIndex].FloatValue);
         end;
       P_RSHIFT:
-        Values[V1].IntValue := ShiftRightSigned(Values[V1].IntValue, Values[V2].IntValue);
+        LValues[LFirstIndex].IntValue :=
+          ShiftRightSigned(LValues[LFirstIndex].IntValue, LValues[LSecondIndex].IntValue);
       P_LSHIFT:
-        Values[V1].IntValue := Values[V1].IntValue shl (Values[V2].IntValue and 31);
+        LValues[LFirstIndex].IntValue := LValues[LFirstIndex].IntValue shl (LValues[LSecondIndex].IntValue and 31);
       P_BIN_AND:
-        Values[V1].IntValue := Values[V1].IntValue and Values[V2].IntValue;
+        LValues[LFirstIndex].IntValue := LValues[LFirstIndex].IntValue and LValues[LSecondIndex].IntValue;
       P_BIN_OR:
-        Values[V1].IntValue := Values[V1].IntValue or Values[V2].IntValue;
+        LValues[LFirstIndex].IntValue := LValues[LFirstIndex].IntValue or LValues[LSecondIndex].IntValue;
       P_BIN_XOR:
-        Values[V1].IntValue := Values[V1].IntValue xor Values[V2].IntValue;
+        LValues[LFirstIndex].IntValue := LValues[LFirstIndex].IntValue xor LValues[LSecondIndex].IntValue;
       P_COLON:
-        if not GotQuestMarkValue then
+        if not LGotQuestMarkValue then
           Fail(': without ? in #if/#elif')
         else
         begin
           if AInteger then
           begin
-            if QuestMarkIntValue = 0 then
-              Values[V1].IntValue := Values[V2].IntValue;
+            if LQuestMarkIntValue = 0 then
+              LValues[LFirstIndex].IntValue := LValues[LSecondIndex].IntValue;
           end
-          else if QuestMarkFloatValue = 0 then
-            Values[V1].FloatValue := Values[V2].FloatValue;
-          GotQuestMarkValue := False;
+          else if LQuestMarkFloatValue = 0 then
+            LValues[LFirstIndex].FloatValue := LValues[LSecondIndex].FloatValue;
+          LGotQuestMarkValue := False;
         end;
       P_QUESTIONMARK:
-        if GotQuestMarkValue then
+        if LGotQuestMarkValue then
           Fail('? after ? in #if/#elif')
         else
         begin
-          QuestMarkIntValue := Values[V1].IntValue;
-          QuestMarkFloatValue := Values[V1].FloatValue;
-          GotQuestMarkValue := True;
+          LQuestMarkIntValue := LValues[LFirstIndex].IntValue;
+          LQuestMarkFloatValue := LValues[LFirstIndex].FloatValue;
+          LGotQuestMarkValue := True;
         end;
     end;
-    if Error then
+    if LError then
       Break;
     // if not an operator with arity 1
-    if (Operators[O].Operator <> P_LOGIC_NOT) and (Operators[O].Operator <> P_BIN_NOT) then
+    if (LOperators[LOperatorIndex].Operator <> P_LOGIC_NOT) and (LOperators[LOperatorIndex].Operator <> P_BIN_NOT) then
     begin
       // remove the second value if not question mark operator
-      if Operators[O].Operator <> P_QUESTIONMARK then
-        V := Values[V].Next;
-      if Values[V].Prev <> -1 then
-        Values[Values[V].Prev].Next := Values[V].Next
+      if LOperators[LOperatorIndex].Operator <> P_QUESTIONMARK then
+        LValueIndex := LValues[LValueIndex].Next;
+      if LValues[LValueIndex].Prev <> -1 then
+        LValues[LValues[LValueIndex].Prev].Next := LValues[LValueIndex].Next
       else
-        FirstValue := Values[V].Next;
-      if Values[V].Next <> -1 then
-        Values[Values[V].Next].Prev := Values[V].Prev
+        LFirstValue := LValues[LValueIndex].Next;
+      if LValues[LValueIndex].Next <> -1 then
+        LValues[LValues[LValueIndex].Next].Prev := LValues[LValueIndex].Prev
       else
-        LastValue := Values[V].Prev;
+        LLastValue := LValues[LValueIndex].Prev;
     end;
     // remove the operator
-    if Operators[O].Prev <> -1 then
-      Operators[Operators[O].Prev].Next := Operators[O].Next
+    if LOperators[LOperatorIndex].Prev <> -1 then
+      LOperators[LOperators[LOperatorIndex].Prev].Next := LOperators[LOperatorIndex].Next
     else
-      FirstOperator := Operators[O].Next;
-    if Operators[O].Next <> -1 then
-      Operators[Operators[O].Next].Prev := Operators[O].Prev
+      LFirstOperator := LOperators[LOperatorIndex].Next;
+    if LOperators[LOperatorIndex].Next <> -1 then
+      LOperators[LOperators[LOperatorIndex].Next].Prev := LOperators[LOperatorIndex].Prev
     else
-      LastOperator := Operators[O].Prev;
+      LLastOperator := LOperators[LOperatorIndex].Prev;
   end;
-  if FirstValue <> -1 then
+  if LFirstValue <> -1 then
   begin
-    AIntValue := Values[FirstValue].IntValue;
-    AFloatValue := Values[FirstValue].FloatValue;
+    AIntValue := LValues[LFirstValue].IntValue;
+    AFloatValue := LValues[LFirstValue].FloatValue;
   end;
-  if not Error then
+  if not LError then
     Exit(True);
   AIntValue := 0;
   AFloatValue := 0;

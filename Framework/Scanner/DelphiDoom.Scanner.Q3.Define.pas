@@ -9,6 +9,7 @@
 {  Public License, version 2 or later.                                         }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.Define;
 
 interface
@@ -68,7 +69,7 @@ var
 begin
   Result := 0;
   LNode := Parms;
-  while LNode <> nil do
+  while Assigned(LNode) do
   begin
     if LNode.Token.Text = AName then
       Exit;

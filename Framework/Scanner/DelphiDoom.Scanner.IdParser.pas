@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.IdParser;
 
 {$Q-}
@@ -141,33 +142,55 @@ type
     function LoadFile(const AFileName: AnsiString; const AIsOsPath: Boolean = False): Boolean;
     /// <summary>Loads a source from memory</summary>
     function LoadMemory(const AText: AnsiString; const ALength: Integer; const AName: AnsiString): Boolean; overload;
+    /// <summary>Loads a source from memory, all of the text</summary>
     function LoadMemory(const AText: AnsiString; const AName: AnsiString): Boolean; overload;
     /// <summary>Frees the source; the defines stay when <c>AKeepDefines</c></summary>
     procedure FreeSource(const AKeepDefines: Boolean = False);
+    /// <summary>True if a source is loaded</summary>
     function IsLoaded: Boolean;
+    /// <summary>Reads the next token after preprocessing; false at the end of the source or on error</summary>
     function ReadToken(var AToken: TIdToken): Boolean;
+    /// <summary>Reads a token that must be <c>AText</c>; reports an error otherwise</summary>
     function ExpectTokenString(const AText: AnsiString): Boolean;
+    /// <summary>Reads a token that must have the type and subtype; reports an error otherwise</summary>
     function ExpectTokenType(const AType, ASubType: Integer; var AToken: TIdToken): Boolean;
+    /// <summary>Reads a token that must be there; reports an error at the end of the source</summary>
     function ExpectAnyToken(var AToken: TIdToken): Boolean;
+    /// <summary>Reads the next token only if it is <c>AText</c></summary>
     function CheckTokenString(const AText: AnsiString): Boolean;
+    /// <summary>Reads the next token only if it has the type and subtype</summary>
     function CheckTokenType(const AType, ASubType: Integer; var AToken: TIdToken): Boolean;
+    /// <summary>True if the next token is <c>AText</c>; the token is not consumed</summary>
     function PeekTokenString(const AText: AnsiString): Boolean;
+    /// <summary>True if the next token has the type and subtype; the token is not consumed</summary>
     function PeekTokenType(const AType, ASubType: Integer; var AToken: TIdToken): Boolean;
+    /// <summary>Skips tokens up to and including <c>AText</c></summary>
     function SkipUntilString(const AText: AnsiString): Boolean;
+    /// <summary>Skips the tokens left on the current line</summary>
     function SkipRestOfLine: Boolean;
+    /// <summary>Skips a section in braces, nested ones included</summary>
     function SkipBracedSection(const AParseFirstBrace: Boolean = True): Boolean;
     /// <summary>Parses a braced section into a string (CR LF between lines); the same text is the result</summary>
     function ParseBracedSection(var AOutput: AnsiString; ATabs: Integer = -1): AnsiString;
     /// <summary>Parses a braced section keeping its layout; it reads the current script only (no preprocessing)</summary>
     function ParseBracedSectionExact(var AOutput: AnsiString; const ATabs: Integer = -1): AnsiString;
+    /// <summary>The tokens left on the current line, joined by spaces</summary>
     function ParseRestOfLine(var AOutput: AnsiString): AnsiString;
+    /// <summary>Gives a token back: the next read returns it</summary>
     procedure UnreadToken(const AToken: TIdToken);
+    /// <summary>Reads the next token only if it is on the current line</summary>
     function ReadTokenOnLine(var AToken: TIdToken): Boolean;
+    /// <summary>Reads an integer, with its sign</summary>
     function ParseInt: Integer;
+    /// <summary>Reads a number and gives true if it is not zero</summary>
     function ParseBool: Boolean;
+    /// <summary>Reads a number, with its sign</summary>
     function ParseFloat: Single;
+    /// <summary>Reads a vector of <c>AX</c> numbers in parentheses</summary>
     function Parse1DMatrix(const AX: Integer; var AMatrix: array of Single; const AOffset: Integer = 0): Boolean;
+    /// <summary>Reads a matrix of <c>AY</c> vectors in parentheses</summary>
     function Parse2DMatrix(const AY, AX: Integer; var AMatrix: array of Single; const AOffset: Integer = 0): Boolean;
+    /// <summary>Reads <c>AZ</c> matrices in parentheses</summary>
     function Parse3DMatrix(const AZ, AY, AX: Integer; var AMatrix: array of Single; const AOffset: Integer = 0): Boolean;
     /// <summary>The white space before the last token; its length is the result</summary>
     function GetLastWhiteSpace(var AWhiteSpace: AnsiString): Integer;
@@ -190,15 +213,25 @@ type
     procedure SetIncludePath(const APath: AnsiString);
     /// <summary>Sets the punctuation set; an empty list is the default set</summary>
     procedure SetPunctuations(const APunctuations: TIdPunctuationList);
+    /// <summary>The text of a punctuation of the current set</summary>
     function GetPunctuationFromId(const AId: Integer): AnsiString;
+    /// <summary>The id of a punctuation of the current set</summary>
     function GetPunctuationId(const AText: AnsiString): Integer;
+    /// <summary>Sets the LEXFL_* flags of the parser and of its scripts</summary>
     procedure SetFlags(const AFlags: Integer);
+    /// <summary>Reports an error at the current position</summary>
     procedure Error(const AText: string);
+    /// <summary>Reports a warning at the current position</summary>
     procedure Warning(const AText: string);
+    /// <summary>The LEXFL_* flags</summary>
     property Flags: Integer read GetFlags write SetFlags;
+    /// <summary>The name of the current script</summary>
     property FileName: AnsiString read GetFileName;
+    /// <summary>The time of the current script file</summary>
     property FileTime: Int64 read GetFileTime;
+    /// <summary>The current line of the current script</summary>
     property LineNum: Integer read GetLineNum;
+    /// <summary>The position in the current script</summary>
     property FileOffset: Integer read GetFileOffset;
     /// <summary>idParser::SetBaseFolder (a static in the original), given to the lexers this parser makes</summary>
     property BaseFolder: AnsiString read FBaseFolder write FBaseFolder;
@@ -212,6 +245,12 @@ uses
   DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.IdLib.Text.Strings, DelphiDoom.IdLib.Text.Str;
 
 const
+  SAddDefineNotLoaded = 'idParser::AddDefine: no source loaded';
+  SNoGlobalDefines = 'idParser::AddGlobalDefine: no list of global defines';
+  SAddBuiltinDefinesNotLoaded = 'idParser::AddBuiltinDefines: no source loaded';
+  SReadSourceTokenNotLoaded = 'idParser::ReadSourceToken: not loaded';
+  SLoadFileAlreadyLoaded = 'idParser::loadFile: another source already loaded';
+  SLoadMemoryAlreadyLoaded = 'idParser::loadMemory: another source already loaded';
   PATH_SEPARATOR: AnsiChar = '\';
   MONTH_NAMES: array[1..12] of string = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct',
     'Nov', 'Dec');
@@ -364,7 +403,7 @@ var
   LIndex: Integer;
 begin
   Result := nil;
-  if FDefineHash = nil then
+  if not Assigned(FDefineHash) then
     Exit;
   LBucket := FDefineHash[NameHash(AName)];
   for LIndex := LBucket.Count - 1 downto 0 do
@@ -374,7 +413,7 @@ end;
 
 function TIdParser.IsDefined(const AName: AnsiString): Boolean;
 begin
-  Result := FindHashedDefine(AName) <> nil;
+  Result := Assigned(FindHashedDefine(AName));
 end;
 
 function TIdParser.CopyFirstDefine: TIdParserDefine;
@@ -423,10 +462,10 @@ function TIdParser.AddDefine(const AText: AnsiString): Boolean;
 var
   LDefine: TIdParserDefine;
 begin
-  if FDefineHash = nil then
-    raise EIdLibFatalException.Create('idParser::AddDefine: no source loaded');
+  if not Assigned(FDefineHash) then
+    raise EIdLibFatalException.Create(SAddDefineNotLoaded);
   LDefine := DefineFromString(AText);
-  if LDefine = nil then
+  if not Assigned(LDefine) then
     Exit(False);
   AddDefineToHash(LDefine);
   Result := True;
@@ -437,9 +476,9 @@ var
   LDefine: TIdParserDefine;
 begin
   if not Assigned(FGlobalDefines) then
-    raise EIdLibFatalException.Create('idParser::AddGlobalDefine: no list of global defines');
+    raise EIdLibFatalException.Create(SNoGlobalDefines);
   LDefine := DefineFromString(AText);
-  if LDefine = nil then
+  if not Assigned(LDefine) then
     Exit(False);
   FGlobalDefines.Push(LDefine);
   Result := True;
@@ -453,8 +492,8 @@ var
   LIndex: Integer;
   LDefine: TIdParserDefine;
 begin
-  if FDefineHash = nil then
-    raise EIdLibFatalException.Create('idParser::AddBuiltinDefines: no source loaded');
+  if not Assigned(FDefineHash) then
+    raise EIdLibFatalException.Create(SAddBuiltinDefinesNotLoaded);
   for LIndex := 0 to 4 do
   begin
     LDefine := TIdParserDefine.Create(BUILTIN_NAMES[LIndex]);
@@ -529,7 +568,7 @@ var
   LSkip: Boolean;
 begin
   if FScripts.Count = 0 then
-    raise EIdLibFatalException.Create('idParser::ReadSourceToken: not loaded');
+    raise EIdLibFatalException.Create(SReadSourceTokenNotLoaded);
   LChangedScript := 0;
   // if there's no token already available
   while FTokens.Count = 0 do
@@ -667,7 +706,7 @@ begin
       else if LToken.TokenType = TT_NAME then
       begin
         LNewDefine := FindHashedDefine(LToken.Text);
-        if LNewDefine <> nil then
+        if Assigned(LNewDefine) then
         begin
           if not ExpandDefineIntoSource(LToken, LNewDefine) then
             Exit(False);
@@ -990,7 +1029,7 @@ begin
     Error('#include without file name');
     Exit(False);
   end;
-  if LScript = nil then
+  if not Assigned(LScript) then
   begin
     Error(Format('file ''%s'' not found', [string(LPath.Text)]));
     Exit(False);
@@ -1050,7 +1089,7 @@ begin
   end;
   // check if the define already exists
   LDefine := FindHashedDefine(LToken.Text);
-  if LDefine <> nil then
+  if Assigned(LDefine) then
   begin
     if (LDefine.Flags and DEFINE_FIXED) <> 0 then
     begin
@@ -1156,7 +1195,7 @@ begin
     Error(Format('expected name after #ifdef, found ''%s''', [string(LToken.Text)]));
     Exit(False);
   end;
-  LSkip := (AKind = INDENT_IFDEF) = (FindHashedDefine(LToken.Text) = nil);
+  LSkip := (AKind = INDENT_IFDEF) = (not Assigned(FindHashedDefine(LToken.Text)));
   PushIndent(AKind, LSkip);
   Result := True;
 end;
@@ -1240,7 +1279,7 @@ begin
         begin
           // then it must be a define
           LDefine := FindHashedDefine(LToken.Text);
-          if LDefine = nil then
+          if not Assigned(LDefine) then
           begin
             Error(Format('can''t Evaluate ''%s'', not defined', [string(LToken.Text)]));
             Exit(False);
@@ -1311,7 +1350,7 @@ begin
         begin
           // then it must be a define
           LDefine := FindHashedDefine(LToken.Text);
-          if LDefine = nil then
+          if not Assigned(LDefine) then
           begin
             Warning(Format('can''t Evaluate ''%s'', not defined', [string(LToken.Text)]));
             Exit(False);
@@ -1648,7 +1687,7 @@ begin
     begin
       // check if the name is a define macro
       LDefine := FindHashedDefine(AToken.Text);
-      if LDefine <> nil then
+      if Assigned(LDefine) then
       begin
         // expand the defined macro
         if not ExpandDefineIntoSource(AToken, LDefine) then
@@ -2204,7 +2243,7 @@ var
   LScript: TIdLexer;
 begin
   if FLoaded then
-    raise EIdLibFatalException.Create('idParser::loadFile: another source already loaded');
+    raise EIdLibFatalException.Create(SLoadFileAlreadyLoaded);
   LScript := NewLexer;
   if not LScript.LoadFile(AFileName, AIsOsPath) then
   begin
@@ -2220,7 +2259,7 @@ begin
   FIndents.Clear;
   FSkip := 0;
   FLoaded := True;
-  if FDefineHash = nil then
+  if not Assigned(FDefineHash) then
   begin
     CreateDefineTable;
     AddGlobalDefinesToSource;
@@ -2233,7 +2272,7 @@ var
   LScript: TIdLexer;
 begin
   if FLoaded then
-    raise EIdLibFatalException.Create('idParser::loadMemory: another source already loaded');
+    raise EIdLibFatalException.Create(SLoadMemoryAlreadyLoaded);
   LScript := NewLexer;
   if not LScript.LoadMemory(AText, ALength, AName) then
   begin
@@ -2248,7 +2287,7 @@ begin
   FIndents.Clear;
   FSkip := 0;
   FLoaded := True;
-  if FDefineHash = nil then
+  if not Assigned(FDefineHash) then
   begin
     CreateDefineTable;
     AddGlobalDefinesToSource;

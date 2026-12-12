@@ -8,6 +8,7 @@
 {  GNU General Public License, version 2 or later.                             }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Scanner.Q3.ScriptLoader;
 
 interface
@@ -31,9 +32,13 @@ type
       FLog: IQ3ScriptLog;
       FBaseFolder: AnsiString;
   public
+    /// <summary>A loader that reads through <c>AFiles</c> and reports to <c>ALog</c></summary>
     constructor Create(const AFiles: IQ3ScriptFiles; const ALog: IQ3ScriptLog);
+    /// <summary>LoadScriptFile: the script of a file of the base folder, nil if it cannot be read</summary>
     function LoadFile(const AFileName: AnsiString): TQ3Script;
+    /// <summary>LoadScriptMemory: a script over a text in memory</summary>
     function LoadMemory(const AText: TBytes; const AName: AnsiString): TQ3Script;
+    /// <summary>PS_SetBaseFolder: the folder the file names are relative to</summary>
     procedure SetBaseFolder(const APath: AnsiString);
   end;
 
@@ -71,7 +76,7 @@ begin
     LPath := AFileName;
   // Com_sprintf into a pathname of MAX_QPATH characters
   LPath := Copy(LPath, 1, MaxQuakePath - 1);
-  if (FFiles = nil) or not FFiles.TryRead(LPath, LData) then
+  if (not Assigned(FFiles)) or not FFiles.TryRead(LPath, LData) then
     Exit(nil);
   SetLength(LText, Length(LData));
   if Length(LData) > 0 then
