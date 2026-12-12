@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idMover                                   }
 {                                                                              }
@@ -6,8 +6,8 @@
 {  of func_mover), reduced to the linear movement scripts ask for: moveTo,     }
 {  moveToPos, move, speed, time, accelTime, decelTime, accelTo, decelTo,       }
 {  stopMoving, isMoving, the rotations, bob, sway and the wait for the end of  }
-{  the move (waitFor). Splines, sounds, portals, gui targets and pushing are   }
-{  not ported.                                                                 }
+{  the move (waitFor). Splines, portals, gui targets and pushing are not       }
+{  ported; the sounds are state only (no audio).                               }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -103,6 +103,7 @@ type
     procedure EventSetDecelTime(const ATime: Single);
     procedure EventIsMoving;
     function VectorForDir(const AAngle: Single): TIdVec3;
+    procedure UpdateStageSound(const AStage: TD3MoveStage);
   protected
     /// <summary>idMover::DoneMoving: the body stops at the destination and the thread that waits is told</summary>
     procedure DoneMoving; virtual;
@@ -378,6 +379,7 @@ begin
   if Assigned(LThreads) and (FRotateThread <> 0) then
     LThreads.ObjectMoveDone(FRotateThread, EntityNumber);
   FRotateThread := 0;
+  StopSound(D3_SND_CHANNEL_BODY);
 end;
 
 procedure TD3Mover.EventUpdateRotation;
@@ -387,6 +389,7 @@ var
 begin
   LAngles := FPhysicsObj.GetLocalAngles;
   LZero.Zero;
+  UpdateStageSound(FRot.Stage);
   case FRot.Stage of
     mvAcceleration:
       begin
@@ -576,6 +579,28 @@ begin
   if Assigned(LThreads) and (FMoveThread <> 0) then
     LThreads.ObjectMoveDone(FMoveThread, EntityNumber);
   FMoveThread := 0;
+  StopSound(D3_SND_CHANNEL_BODY);
+end;
+
+// idMover::UpdateMoveSound and UpdateRotationSound, which have the same body
+procedure TD3Mover.UpdateStageSound(const AStage: TD3MoveStage);
+begin
+  case AStage of
+    mvAcceleration:
+      begin
+        EmitSound('snd_accel', D3_SND_CHANNEL_BODY2);
+        EmitSound('snd_move', D3_SND_CHANNEL_BODY);
+      end;
+    mvLinear:
+      EmitSound('snd_move', D3_SND_CHANNEL_BODY);
+    mvDeceleration:
+      begin
+        StopSound(D3_SND_CHANNEL_BODY);
+        EmitSound('snd_decel', D3_SND_CHANNEL_BODY2);
+      end;
+    mvFinished:
+      StopSound(D3_SND_CHANNEL_BODY);
+  end;
 end;
 
 procedure TD3Mover.EventUpdateMove;
@@ -585,6 +610,7 @@ var
 begin
   LOrg := FPhysicsObj.GetLocalOrigin;
   LZero.Zero;
+  UpdateStageSound(FMove.Stage);
   case FMove.Stage of
     mvAcceleration:
       begin
@@ -791,6 +817,8 @@ begin
   FMove.MoveTime := 0;
   FMove.Deceleration := 0;
 
+  EmitSound('snd_accel', D3_SND_CHANNEL_BODY2);
+  EmitSound('snd_move', D3_SND_CHANNEL_BODY);
   FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_ACCELLINEAR, Game.GetTime, FMove.Acceleration, LOrg,
     LDir * (ASpeed - LVelocity), LDir * LVelocity);
 end;
@@ -822,6 +850,8 @@ begin
   FMove.MoveTime := 0;
   FMove.Deceleration := LDt;
 
+  EmitSound('snd_decel', D3_SND_CHANNEL_BODY2);
+  EmitSound('snd_move', D3_SND_CHANNEL_BODY);
   FPhysicsObj.SetLinearExtrapolation(ID_EXTRAPOLATION_DECELLINEAR, Game.GetTime, FMove.Deceleration, LOrg,
     LDir * (LVelocity - ASpeed), LDir * ASpeed);
 end;

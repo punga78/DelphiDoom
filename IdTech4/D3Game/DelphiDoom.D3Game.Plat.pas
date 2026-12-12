@@ -3,7 +3,7 @@
 {  DelphiDoom: Doom 3 game library - idPlat                                    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idPlat, the class of }
-{  func_plat). Save, Restore and the sounds are not ported.                    }
+{  func_plat). Save and Restore are not ported.                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }

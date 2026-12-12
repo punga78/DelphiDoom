@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the events of the entity classes          }
 {                                                                              }
@@ -41,7 +41,7 @@ type
     // idTrigger
     Enable, Disable, TriggerAction, Timer,
     // idMover, idMover_Binary, idDoor
-    ReachedPos, ReachedAng, ReturnToPos1, MatchTeam, StartOpen, SpawnDoorTrigger, DoorOpen, DoorClose, DoorLock,
+    ReachedPos, ReachedAng, ReturnToPos1, MatchTeam, StartOpen, SpawnDoorTrigger, SpawnSoundTrigger, PostSpawn, DoorOpen, DoorClose, DoorLock,
     DoorIsOpen, DoorIsLocked, StopMoving, Speed, Time, AccelTime, DecelTime, MoveTo, MoveToPos, Move,
     IsMoving, SetCallback,
     // idEntity (binding) and idMover (rotation)
@@ -125,6 +125,9 @@ begin
   StartSound := AEvents.Define('startSound', 'sdd', 'f');
   StopSound := AEvents.Define('stopSound', 'dd');
   FadeSound := AEvents.Define('fadeSound', 'dff');
+  // last, so that the numbers of the events above stay
+  SpawnSoundTrigger := AEvents.Define('<spawnSoundTrigger>');
+  PostSpawn := AEvents.Define('<postspawn>');
 end;
 
 end.

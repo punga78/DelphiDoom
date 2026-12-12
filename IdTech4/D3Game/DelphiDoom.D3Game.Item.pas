@@ -4,7 +4,7 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Item.h, Item.cpp (idItem: Spawn, Think,  }
 {  GetAttributes, GiveToPlayer, Pickup and the events). The highlight shell,   }
-{  the sounds, the fx, the multiplayer rules, the snapshots, Save and Restore  }
+{  the fx, the multiplayer rules, the snapshots, Save and Restore              }
 {  and the subclasses of idItem are not ported.                                }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -337,6 +337,9 @@ begin
   if not GiveToPlayer(APlayer) then
     Exit(False);
 
+  // play pickup sound
+  EmitSound('snd_acquire', D3_SND_CHANNEL_ITEM);
+
   // trigger our targets
   ActivateTargets(APlayer);
 
@@ -436,6 +439,7 @@ begin
   Show;
   GetPhysics.SetContents(CONTENTS_TRIGGER);
   SetOrigin(FOrgOrigin);
+  EmitSound('snd_respawn', D3_SND_CHANNEL_ITEM);
   // don't double respawn
   CancelEvent(FRespawnEvent);
 end;

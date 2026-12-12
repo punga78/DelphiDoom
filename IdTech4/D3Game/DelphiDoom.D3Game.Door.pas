@@ -1,9 +1,9 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idDoor                                    }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idDoor, the class of }
-{  func_door). The trigger clip models (touch to open), sounds, area portals,  }
+{  func_door). The sounds are state only (no audio). Area portals,             }
 {  the AAS area state, the team hide and the companion doors are not ported:   }
 {  a door opens by <c>activate</c>, <c>open</c> or a trigger that targets it.  }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
@@ -18,6 +18,8 @@
 {                                                                              }
 {******************************************************************************}
 unit DelphiDoom.D3Game.Door;
+
+{$I DelphiDoom.D3Game.inc}
 
 interface
 
@@ -44,6 +46,11 @@ type
     FRemoveItem: Integer;
     FTrigger: TD3ClipModel;
     FNormalAxisIndex: Integer;
+    FSoundTrigger: TD3ClipModel;
+    FNextSoundTriggerTime: Integer;
+    procedure EventSpawnSoundTrigger;
+    function CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
+    function HasLockedSound: Boolean;
     procedure CalcTriggerBounds(const ASize: Single; out ABounds: TGeoBounds);
     procedure EventTouch(const AOther: TD3Entity);
     procedure Use(const AOther, AActivator: TD3Entity);
@@ -57,6 +64,7 @@ type
     destructor Destroy; override;
     /// <summary>idDoor::Spawn</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>The <c>EVENT</c> lines of idDoor</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>idDoor::Open</summary>
     procedure Open;
@@ -64,12 +72,16 @@ type
     procedure Close;
     /// <summary>idDoor::Lock: every door of the team gets the lock; a lock closes the door</summary>
     procedure Lock(const AValue: Integer);
+    /// <summary>idDoor::IsLocked: the <c>locked</c> key</summary>
     function IsLocked: Integer;
     /// <summary>idDoor::IsOpen: anything but resting at pos1</summary>
     function IsOpen: Boolean;
+    /// <summary>idDoor::IsNoTouch: the <c>no_touch</c> flag of the spawn</summary>
     function IsNoTouch: Boolean;
     /// <summary>The clip model of the trigger of the door (<c>Event_SpawnDoorTrigger</c>), nil before it exists or without a clip</summary>
     property Trigger: TD3ClipModel read FTrigger;
+    /// <summary>The trigger of the sound of a locked door (<c>snd_locked</c>), nil before it exists or without a clip</summary>
+    property SoundTrigger: TD3ClipModel read FSoundTrigger;
     /// <summary>The axis the trigger was expanded along (the thinnest of the team's bounds)</summary>
     property NormalAxisIndex: Integer read FNormalAxisIndex;
   end;
@@ -78,7 +90,15 @@ implementation
 
 uses
   DelphiDoom.Scanner.IdDict, DelphiDoom.MathCore.Float.Angles, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Mat3, DelphiDoom.Geometry.TraceModel,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert;
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipConvert,
+  DelphiDoom.D3Game.Player, DelphiDoom.Decl.Sound.Types;
+
+const
+  // the ids of the clip models of the two triggers of a door
+  DOOR_TRIGGER_ID = 255;
+  SOUND_TRIGGER_ID = 254;
+  // a locked door sounds again after this time
+  LOCKED_SOUND_DELAY = 10000;
 
 function IntArg(const AValue: Integer): TDoomScriptEventArg;
 begin
@@ -160,9 +180,13 @@ begin
   if LSelf.MoveMaster = LSelf then
   begin
     if LSelf.FNoTouch or (LSelf.Health <> 0) then
+    begin
       // non touch/shoot doors
       LSelf.PostEventMS(LSelf.Game.GetEvents.MatchTeam, 0, [IntArg(Ord(LSelf.MoverState)),
-        IntArg(LSelf.Game.GetTime)])
+        IntArg(LSelf.Game.GetTime)]);
+      if (LSelf.IsLocked <> 0) and LSelf.HasLockedSound then
+        LSelf.PostEventMS(LSelf.Game.GetEvents.SpawnSoundTrigger, 0);
+    end
     else
       // spawn trigger
       LSelf.PostEventMS(LSelf.Game.GetEvents.SpawnDoorTrigger, 0);
@@ -176,12 +200,16 @@ begin
   if LSelf.SpawnArgs.GetBool('continuous') then
     LSelf.PostEventSec(LSelf.Game.GetEvents.Activate, LSelf.SpawnArgs.GetFloat('delay'), [EntityArg(LSelf)]);
 
+  // sounds have a habit of stuttering when portals close, so make them unoccluded
+  LSelf.AddSoundFlags(SSF_NO_OCCLUSION);
+
   LSelf.Enabled := True;
 end;
 
 destructor TD3Door.Destroy;
 begin
   // the trigger clip model unlinks itself
+  FSoundTrigger.Free;
   FTrigger.Free;
   inherited Destroy;
 end;
@@ -207,6 +235,11 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Door(ATarget).EventSpawnDoorTrigger;
+    end);
+  AType.AddEvent(AEvents.SpawnSoundTrigger,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Door(ATarget).EventSpawnSoundTrigger;
     end);
   AType.AddEvent(AEvents.DoorOpen,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
@@ -256,13 +289,25 @@ end;
 procedure TD3Door.Lock(const AValue: Integer);
 var
   LOther: TD3MoverBinary;
+  LDoor: TD3Door;
 begin
   // lock all the doors on the team
   LOther := MoveMaster;
   while Assigned(LOther) do
   begin
     if LOther is TD3Door then
-      TD3Door(LOther).SpawnArgs.SetInt('locked', AValue);
+    begin
+      LDoor := TD3Door(LOther);
+      if LOther = MoveMaster then
+      begin
+        // in this case the sound trigger never got spawned
+        if (not Assigned(LDoor.FSoundTrigger)) and LDoor.HasLockedSound then
+          LDoor.PostEventMS(Game.GetEvents.SpawnSoundTrigger, 0);
+        if (AValue = 0) and (LDoor.SpawnArgs.GetInt('locked') <> 0) then
+          LDoor.EmitSound('snd_unlocked', D3_SND_CHANNEL_ANY);
+      end;
+      LDoor.SpawnArgs.SetInt('locked', AValue);
+    end;
     LOther := LOther.ActivateChain;
   end;
   if AValue <> 0 then
@@ -341,8 +386,48 @@ begin
   begin
     if not IsNoTouch and (IsLocked = 0) and (MoverState <> ms1To2) then
       Use(Self, AOther);
+  end
+  else if Assigned(FSoundTrigger) and (TouchTrace.C.Id = FSoundTrigger.Id) then
+  begin
+    if (AOther is TD3Player) and (IsLocked <> 0) and (Game.GetTime > FNextSoundTriggerTime) then
+    begin
+      EmitSound('snd_locked', D3_SND_CHANNEL_ANY);
+      FNextSoundTriggerTime := Game.GetTime + LOCKED_SOUND_DELAY;
+    end;
   end;
-  // the sound trigger (a locked door's sound) is not ported
+end;
+
+function TD3Door.HasLockedSound: Boolean;
+begin
+  Result := Length(SpawnArgs.GetString('snd_locked')) > 0;
+end;
+
+function TD3Door.CreateTriggerClip(const ABounds: TGeoBounds; const AId: Integer): TD3ClipModel;
+var
+  LTraceModel: TTraceModel;
+  LClip: TD3Clip;
+begin
+  LClip := Game.GetClip;
+  LTraceModel := TTraceModel.CreateBox(ABounds);
+  try
+    Result := TD3ClipModel.Create(LClip.Manager, LTraceModel);
+  finally
+    LTraceModel.Free;
+  end;
+  LClip.Link(Result, Self, AId, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin), TGeoMat3.Identity);
+  Result.Contents := CONTENTS_TRIGGER;
+end;
+
+procedure TD3Door.EventSpawnSoundTrigger;
+var
+  LBounds: TGeoBounds;
+begin
+  if Assigned(FSoundTrigger) then
+    Exit;
+  // with no clip there is nothing to touch, but the bounds still set the doors of the team shootable
+  CalcTriggerBounds(FTriggerSize * 0.5, LBounds);
+  if Assigned(Game.GetClip) then
+    FSoundTrigger := CreateTriggerClip(LBounds, SOUND_TRIGGER_ID);
 end;
 
 procedure TD3Door.Use(const AOther, AActivator: TD3Entity);
@@ -411,8 +496,6 @@ var
   LOther: TD3MoverBinary;
   LToggle: Boolean;
   LBounds: TGeoBounds;
-  LTraceModel: TTraceModel;
-  LClip: TD3Clip;
 begin
   if Assigned(FTrigger) then
     // already have a trigger, so don't spawn a new one.
@@ -445,26 +528,13 @@ begin
     Exit;
   end;
 
-  // the sound trigger of a locked door with snd_locked (Event_SpawnSoundTrigger) is not ported: no sound
+  if (IsLocked <> 0) and HasLockedSound then
+    PostEventMS(Game.GetEvents.SpawnSoundTrigger, 0);
 
-  LClip := Game.GetClip;
-  if Assigned(LClip) then
-  begin
-    CalcTriggerBounds(FTriggerSize, LBounds);
-
-    // create a trigger clip model
-    LTraceModel := TTraceModel.CreateBox(LBounds);
-    try
-      FTrigger := TD3ClipModel.Create(LClip.Manager, LTraceModel);
-    finally
-      LTraceModel.Free;
-    end;
-    LClip.Link(FTrigger, Self, 255, TD3ClipConvert.ToGeo(GetPhysics.GetOrigin), TGeoMat3.Identity);
-    FTrigger.Contents := CONTENTS_TRIGGER;
-  end
-  else
-    // with no clip there is nothing to touch, but the bounds still set the doors of the team shootable
-    CalcTriggerBounds(FTriggerSize, LBounds);
+  // with no clip there is nothing to touch, but the bounds still set the doors of the team shootable
+  CalcTriggerBounds(FTriggerSize, LBounds);
+  if Assigned(Game.GetClip) then
+    FTrigger := CreateTriggerClip(LBounds, DOOR_TRIGGER_ID);
 
   MatchActivateTeam(MoverState, Game.GetTime);
 end;

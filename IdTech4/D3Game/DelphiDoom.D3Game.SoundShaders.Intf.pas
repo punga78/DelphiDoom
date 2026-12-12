@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - what the game asks of a sound shader      }
 {                                                                              }
@@ -19,6 +19,8 @@ type
     Flags: Integer;
     /// <summary>A shader with no sample starts nothing</summary>
     HasSounds: Boolean;
+    /// <summary>The name of the <c>altSound</c> shader; empty if there is none</summary>
+    AltShader: AnsiString;
   end;
 
   /// <summary><c>declManager->FindSound</c> as far as the game without audio needs it</summary>

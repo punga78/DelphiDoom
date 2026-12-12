@@ -86,10 +86,12 @@ uses
 const
   SDefaultScriptName = 'script/doom_main.script';
   SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
-  SSoundShaders = 'rig_loop { looping sound/loop.wav }'#10 + 'rig_shot { sound/shot.wav }'#10;
+  SSoundShaders = 'rig_loop { looping sound/loop.wav }'#10 + 'rig_shot { sound/shot.wav }'#10 +
+    'rig_hum { looping altSound rig_loop sound/hum.wav }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
     'entityDef func_door { "spawnclass" "idDoor" }'#10 +
     'entityDef func_static { "spawnclass" "idStaticEntity" }'#10 +
+    'entityDef func_mover { "spawnclass" "idMover" }'#10 +
     'entityDef func_emitter { "spawnclass" "idFuncEmitter" }'#10 +
     'entityDef func_splat { "spawnclass" "idFuncSplat" }'#10 +
     'entityDef trigger_once { "spawnclass" "idTrigger_Multi" }'#10 +

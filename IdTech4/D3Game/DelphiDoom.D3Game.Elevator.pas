@@ -1,10 +1,10 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - idElevator                                }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idElevator). The gui }
 {  commands and states (HandleSingleGuiCommand, SetGuiStates, statusGui,       }
-{  InitGuiTargets), the sounds, the companion doors, the damage of a blocked   }
+{  InitGuiTargets), the companion doors, the damage of a blocked               }
 {  part, Save and Restore are not ported.                                      }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }

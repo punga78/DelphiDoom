@@ -4,8 +4,8 @@
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Light.h, Light.cpp (idLight: Spawn,      }
 {  SetLightLevel, GetColor, SetColor, SetShader, SetLightParm(s), SetRadius,   }
-{  On, Off, Fade, Killed, BecomeBroken, Think and the events). The render and   }
-{  sound handles, Present, the broken model, the damage def of the multiplayer }
+{  On, Off, Fade, Killed, BecomeBroken, Think and the events). The render       }
+{  handles, Present, the broken model, the damage def of the multiplayer       }
 {  server, Save, Restore and the snapshots are not ported.                     }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
@@ -47,6 +47,9 @@ type
     FFadeTo: TIdVec4;
     FFadeStart: Integer;
     FFadeEnd: Integer;
+    FSoundWasPlaying: Boolean;
+    procedure EventSetSoundHandles;
+    procedure StartBrokenSound;
     procedure SpawnLight;
     procedure SpawnBreakable;
     procedure SetLightLevel;
@@ -117,7 +120,7 @@ implementation
 
 uses
   System.SysUtils, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef,
-  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types;
+  DelphiDoom.Collision.Types, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.SoundShaders.Intf;
 
 const
   D3_LIGHT_CLASS_NAME = 'idLight';
@@ -147,6 +150,11 @@ begin
     end, TD3Light.SpawnClass);
   DeclareSwitchEvents(LType, AEvents, ARegistry);
   DeclareParmEvents(LType, ARegistry);
+  LType.AddEvent(AEvents.PostSpawn,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Light(ATarget).EventSetSoundHandles;
+    end);
 end;
 
 class procedure TD3Light.DeclareSwitchEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents;
@@ -280,6 +288,52 @@ begin
   // if we have a health make light breakable
   if SpawnArgs.GetInt('health', '0') <> 0 then
     SpawnBreakable;
+
+  if Assigned(Game) then
+    PostEventMS(Game.GetEvents.PostSpawn, 0);
+end;
+
+// idLight::Event_SetSoundHandles: the lights it targets use its sound, so they lose theirs
+procedure TD3Light.EventSetSoundHandles;
+var
+  LIndex: Integer;
+  LTarget: TD3Entity;
+begin
+  if not Assigned(SoundEmitter) then
+    Exit;
+  for LIndex := 0 to NumTargets - 1 do
+  begin
+    LTarget := GetTarget(LIndex);
+    if LTarget is TD3Light then
+      LTarget.FreeSoundEmitter;
+  end;
+end;
+
+procedure TD3Light.StartBrokenSound;
+var
+  LName: AnsiString;
+  LInfo: TD3SoundShaderInfo;
+  LShaders: ID3SoundShaders;
+begin
+  LName := SpawnArgs.GetString('snd_broken');
+  if (Length(RefSound.Shader) = 0) and (Length(LName) = 0) then
+    Exit;
+  StopSound(D3_SND_CHANNEL_ANY);
+  if Length(RefSound.Shader) > 0 then
+  begin
+    LShaders := nil;
+    if Assigned(Game) then
+      LShaders := Game.GetSoundShaders;
+    LName := '';
+    if Assigned(LShaders) then
+    begin
+      LInfo := LShaders.FindShader(RefSound.Shader);
+      LName := LInfo.AltShader;
+    end;
+  end;
+  // straight on the emitter, with no diversity: nothing is drawn (the original dereferences a missing emitter)
+  if (Length(LName) > 0) and Assigned(SoundEmitter) then
+    StartOnEmitter(LName, D3_SND_CHANNEL_ANY, 0);
 end;
 
 procedure TD3Light.SpawnBreakable;
@@ -337,16 +391,29 @@ begin
 end;
 
 procedure TD3Light.SwitchOn;
+var
+  LLength: Integer;
 begin
   FCurrentLevel := FLevels;
   // offset the start time of the shader to sync it to the game time
   FRenderLight.ShaderParms[D3_SHADERPARM_TIMEOFFSET] := NegativeSeconds;
+  if (FSoundWasPlaying or RefSound.WaitForTrigger) and (Length(RefSound.Shader) > 0) then
+  begin
+    StartSoundShader(RefSound.Shader, D3_SND_CHANNEL_ANY, 0, LLength);
+    FSoundWasPlaying := False;
+  end;
   SetLightLevel;
 end;
 
 procedure TD3Light.SwitchOff;
 begin
   FCurrentLevel := 0;
+  // kill any sound it was making
+  if Assigned(SoundEmitter) and SoundEmitter.CurrentlyPlaying then
+  begin
+    StopSound(D3_SND_CHANNEL_ANY);
+    FSoundWasPlaying := True;
+  end;
   SetLightLevel;
 end;
 
@@ -402,6 +469,8 @@ begin
   // set the state parm
   SetShaderParm(D3_SHADERPARM_MODE, 1);
   FRenderLight.ShaderParms[D3_SHADERPARM_MODE] := 1;
+
+  StartBrokenSound;
 
   LMaterial := SpawnArgs.GetString('mtr_broken');
   if LMaterial <> '' then

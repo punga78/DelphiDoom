@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Doom 3 game library - the sound shaders of the declarations     }
 {                                                                              }
@@ -44,13 +44,17 @@ end;
 function TD3DeclSoundShaders.FindShader(const AName: AnsiString): TD3SoundShaderInfo;
 var
   LSound: IDeclSound;
+  LAlternate: IDecl;
 begin
   Result.Flags := 0;
   Result.HasSounds := True;
+  Result.AltShader := '';
   if Supports(FFinder.FindType(DECL_SOUND, AName), IDeclSound, LSound) then
   begin
     Result.Flags := LSound.GetParms.SoundShaderFlags;
     Result.HasSounds := LSound.GetNumSounds > 0;
+    if Supports(LSound.GetAltSound, IDecl, LAlternate) then
+      Result.AltShader := LAlternate.GetName;
   end;
 end;
 

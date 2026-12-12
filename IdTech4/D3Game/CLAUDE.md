@@ -366,8 +366,17 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 
 - **Ogni avvio senza `s_diversity` estrae `gameLocal.random.RandomFloat`** (parte della sequenza del gioco), anche allo spawn di qualunque entita' con `s_shader`.
 - **Scostamento dichiarato**: senza campioni la durata non e' nota; un suono in loop (shader o `s_looping`) suona finche' lo si ferma, uno non in loop e' finito appena partito (nel C++ finisce dopo la sua durata) e `startSoundShader` restituisce 0.
-- **Non portati**: origine e volume dell'emettitore, `SetSound`, `UpdateChangeableSpawnArgs`, `Save`/`Restore`; i suoni di porte, mover, oggetti e luci (che nel C++ estraggono altri numeri).
+- **Non portati**: origine e volume dell'emettitore, `SetSound`, `UpdateChangeableSpawnArgs`, `Save`/`Restore` (i suoni di porte, mover, oggetti e luci: ondata 35).
 - Licenza: `Sound`, `SoundEmitter`, `RefSound` e `SysGameEvents` derivano da `Sound.cpp`, `snd_emitter.cpp`, `Entity.cpp` e `Script_Thread.cpp` (GPL v3 o successiva con gli Additional Terms); `SoundShaders.Intf`, `DeclSoundShaders` e i test sono GPL v2 o successiva.
 - Test (progetto `Tests.D3Host`): `D3Game.Sound`, `D3Game.SoundEmitter`, `D3Game.SysGameEvents`; nessuna parita' col C++.
 
 **Ondata 34**: `TD3FuncEmitter` (`idFuncEmitter`) e `TD3FuncSplat` (`idFuncSplat`), le sottoclassi di `idStaticEntity`: stato dei parametri `PARTICLE_STOPTIME` e `TIMEOFFSET` (`start_off`, `cycleTrigger`); lo splat sceglie dopo `splatDelay` un materiale `mtr_splat*` per ciascuno degli `splatCount` (`ID3EntityGame.RandomPrefix`, una estrazione per materiale) senza proiettare la decalcomania. Lo `Spawn` di `idStaticEntity` gira prima: un emitter con un modello `.prt` **estrae `RandomInt( 32767 )` allo spawn**, quindi nelle mappe con molti `func_emitter` la sequenza casuale cambia rispetto a prima (come nel C++). Si dichiarano con `Declare` (composition root e rig delle mappe). Test `D3Game.FuncEmitter` e `D3Game.FuncSplat` (progetto `Tests.D3Host`); nessuna parita' col C++.
+
+**Ondata 35**: i suoni di porte, mover, oggetti e luci, senza audio (stessa regola di `idSound`: ogni avvio senza `s_diversity` estrae un numero del gioco, quindi le sequenze casuali delle mappe cambiano come nel C++). `TD3Entity` ha `EmitSound`, `AddSoundFlags`, `StartOnEmitter` (senza estrazione) e `FreeSoundEmitter`.
+
+- `idMover_Binary`: `snd_open`/`snd_close` in `SetMoverState` e `snd_opened` all'arrivo in pos2, solo il master della squadra. `idDoor`: `SSF_NO_OCCLUSION`, `snd_unlocked`, `snd_locked` con il suo trigger (clip id 254, `<spawnSoundTrigger>`, al massimo ogni 10 s).
+- `idMover`: `snd_accel`/`snd_move`/`snd_decel` per stadio (moto e rotazione), in `accelTo`/`decelTo`; il canale del corpo si ferma alla fine.
+- `idLight`: `Off` ferma il suono che sta suonando e `On` lo riavvia (o avvia quello `s_waitfortrigger`); luce rotta con `altSound`/`snd_broken` senza estrazione; `<postspawn>` toglie l'emettitore alle luci bersaglio. `idItem`: `snd_acquire` e `snd_respawn`.
+- **Scostamenti**: un suono non in loop e' finito appena partito, quindi una luce spenta subito dopo l'avvio non lo riavvia (nel C++ lo farebbe, con una estrazione in piu'); una luce rotta senza emettitore non suona (il C++ dereferenzia nil); `gameLocal.isNewFrame` e' sempre vero.
+- **Golden**: nessuna riga cambia (argomento statico: il harness del mondo non fa suonare nulla e nessuno scenario ha chiavi `snd_*` o `s_shader`); per i suoni non c'e' oracolo C++.
+- Test `D3Game.EntitySounds` (progetto `Tests.D3Host`), attesi ricavati a mano.
