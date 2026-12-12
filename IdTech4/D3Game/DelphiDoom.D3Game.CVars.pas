@@ -26,7 +26,8 @@ interface
 
 uses
   DelphiDoom.Console.CVar.Intf, DelphiDoom.Console.CVar.Variable, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf, DelphiDoom.D3Game.NightmareCVar.Intf;
+  DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf, DelphiDoom.D3Game.NightmareCVar.Intf,
+  DelphiDoom.D3Game.GravityCVar.Intf;
 
 type
   /// <summary>
@@ -35,7 +36,7 @@ type
   ///   multiplayer one is not a cvar: it is given at creation.
   /// </summary>
   TD3GameCVars = class(TInterfacedObject, ID3GameSettings, ID3WorldCVars, ID3ScriptCVars, ID3SkillCVar,
-    ID3NightmareCVar)
+    ID3NightmareCVar, ID3GravityCVar)
   strict private
     // keeps the system, and with it the variables, alive
     FSystem: ICVarSystem;
@@ -60,6 +61,8 @@ type
     function GetCinematicEnabled: Boolean;
     /// <summary>g_gravity</summary>
     procedure SetGravity(const AValue: Single);
+    /// <summary>g_gravity</summary>
+    function GetGravity: Single;
     /// <summary>pm_stamina</summary>
     procedure SetStamina(const AValue: Single);
     /// <summary>g_debugScript</summary>
@@ -118,6 +121,11 @@ end;
 function TD3GameCVars.GetCinematicEnabled: Boolean;
 begin
   Result := FCinematic.GetBool;
+end;
+
+function TD3GameCVars.GetGravity: Single;
+begin
+  Result := FGravity.GetFloat;
 end;
 
 procedure TD3GameCVars.SetGravity(const AValue: Single);

@@ -1,0 +1,104 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - idMover_Periodic                          }
+{                                                                              }
+{  Port of Doom 3 (id Software): game\Mover.h, Mover.cpp (idMover_Periodic).   }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
+{                                                                              }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.Mover.Periodic;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.PhysicsParametric;
+
+type
+  /// <summary>
+  ///   idMover_Periodic: the base of the movers that repeat a motion (rotaters, bobbers, pendulums, risers). It is
+  ///   not solid with <c>solid 0</c> and damages what blocks it. The dormancy of the original (PVS) is not ported: it
+  ///   always thinks while its physics runs.
+  /// </summary>
+  TD3MoverPeriodic = class(TD3Entity)
+  strict private
+    FCrushDamage: Single;
+    FPhysicsObj: TD3PhysicsParametric;
+    procedure SpawnPeriodic;
+    procedure EventPartBlocked(const ABlockingEntity: TD3Entity);
+  protected
+    /// <summary>
+    ///   The physics object of the subclasses, with a copy of the current clip model at the current position, a pusher
+    ///   without <c>nopush</c>. The subclass sets its curves and then calls <c>SetPhysics( PhysicsObj )</c>.
+    /// </summary>
+    procedure CreatePeriodicPhysics;
+    property PhysicsObj: TD3PhysicsParametric read FPhysicsObj;
+  public
+    /// <summary>idMover_Periodic::Spawn</summary>
+    class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>The <c>EVENT</c> lines: the two blocked events (nothing posts them, idPush is not ported)</summary>
+    class procedure DeclareEvents(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry); static;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef;
+
+const
+  D3_CRUSH_DAMAGE_DEF: AnsiString = 'damage_moverCrush';
+
+class procedure TD3MoverPeriodic.SpawnClass(const AInstance: TD3Class);
+begin
+  TD3MoverPeriodic(AInstance).SpawnPeriodic;
+end;
+
+class procedure TD3MoverPeriodic.DeclareEvents(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry);
+begin
+  AType.AddEvent(ARegistry.Define('<teamblocked>', 'ee'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      // empty in the original
+    end);
+  AType.AddEvent(ARegistry.Define('<partblocked>', 'e'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3MoverPeriodic(ATarget).EventPartBlocked(TD3MoverPeriodic(ATarget).EntityFromArg(AArgs[0]));
+    end);
+end;
+
+procedure TD3MoverPeriodic.SpawnPeriodic;
+begin
+  SpawnArgs.GetFloat('damage', '0', FCrushDamage);
+  if not SpawnArgs.GetBool('solid', '1') then
+    GetPhysics.SetContents(0);
+end;
+
+procedure TD3MoverPeriodic.CreatePeriodicPhysics;
+begin
+  FPhysicsObj := TD3PhysicsParametric.CreateMoverPhysics(CreatePhysicsHost, GetPhysics,
+    GetPhysics.GetAbsBoundsMin - GetPhysics.GetOrigin, GetPhysics.GetAbsBoundsMax - GetPhysics.GetOrigin,
+    Game.GetClip, Self);
+  FPhysicsObj.SetOrigin(GetPhysics.GetOrigin);
+  FPhysicsObj.SetAxis(GetPhysics.GetAxis);
+  if not SpawnArgs.GetBool('nopush') then
+    FPhysicsObj.SetPusher;
+end;
+
+procedure TD3MoverPeriodic.EventPartBlocked(const ABlockingEntity: TD3Entity);
+begin
+  if (FCrushDamage > 0) and Assigned(ABlockingEntity) then
+    ABlockingEntity.Damage(D3_CRUSH_DAMAGE_DEF, FCrushDamage);
+end;
+
+end.
