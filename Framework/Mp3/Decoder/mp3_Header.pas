@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: Header.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -50,6 +48,8 @@
 {$DEFINE SEEK_STOP}
 
 unit mp3_Header;
+
+{$I Mp3Codegen.inc}
 
 interface
 uses
@@ -94,44 +94,111 @@ type
     function GetPadding: Boolean;
 
   public
+    /// <summary>
+    ///   MPEG version
+    /// </summary>
     property Version: TVersion read FVersion;
+    /// <summary>
+    ///   Layer
+    /// </summary>
     property Layer: Cardinal read FLayer;
+    /// <summary>
+    ///   Index in the table of the bit rates
+    /// </summary>
     property BitrateIndex: Cardinal read FBitrateIndex;
+    /// <summary>
+    ///   Sample frequency
+    /// </summary>
     property SampleFrequency: TSampleFrequency read FSampleFrequency;
+    /// <summary>
+    ///   Sample frequency in Hz
+    /// </summary>
     property Frequency: Cardinal read GetFrequency;
+    /// <summary>
+    ///   Channel mode
+    /// </summary>
     property Mode: TMode read FMode;
+    /// <summary>
+    ///   True if the frame carries a checksum
+    /// </summary>
     property Checksums: Boolean read GetChecksums;
+    /// <summary>
+    ///   Copyright bit
+    /// </summary>
     property Copyright: Boolean read FCopyright;
+    /// <summary>
+    ///   Original bit
+    /// </summary>
     property Original: Boolean read FOriginal;
+    /// <summary>
+    ///   True if the computed checksum matches the one of the stream
+    /// </summary>
     property ChecksumOK: Boolean read GetChecksumOK;
-    // compares computed checksum with stream checksum
+    /// <summary>
+    ///   True if the frame is padded
+    /// </summary>
     property Padding: Boolean read GetPadding;
+    /// <summary>
+    ///   Number of slots of the frame
+    /// </summary>
     property Slots: Cardinal read FNumSlots;
+    /// <summary>
+    ///   Mode extension bits
+    /// </summary>
     property ModeExtension: Cardinal read FModeExtension;
+    /// <summary>
+    ///   Number of subbands of the current frame
+    /// </summary>
     property NumberOfSubbands: Cardinal read FNumberOfSubbands;
-    // returns the number of subbands in the current frame
+    /// <summary>
+    ///   Layer II joint stereo only: number of subbands which are in stereo mode,
+    ///   the subbands above that limit are in intensity stereo mode
+    /// </summary>
     property IntensityStereoBound: Cardinal read FIntensityStereoBound;
-    // (Layer II joint stereo only)
-    // returns the number of subbands which are in stereo mode,
-    // subbands above that limit are in intensity stereo mode
 
+    /// <summary>
+    ///   Creates an empty header
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
 
-    function ReadHeader(Stream: TBitStream; var CRC: TCRC16): Boolean;
-    // read a 32-bit header from the bitstream
+    /// <summary>
+    ///   Reads a 32 bit header from the bit stream
+    /// </summary>
+    function ReadHeader(AStream: TBitStream; var ACRC: TCRC16): Boolean;
 
+    /// <summary>
+    ///   Bit rate in bits per second
+    /// </summary>
     function Bitrate: Cardinal;
 
+    /// <summary>
+    ///   Computes the size in bytes of the frame, header excluded
+    /// </summary>
     function CalculateFrameSize: Cardinal;
 
     // Scrolling stuff
-    function StreamSeek(Stream: TBitStream; SeekPos: Cardinal): Boolean;
-    function MaxNumberOfFrames(Stream: TBitStream): Integer;
-    function MinNumberOfFrames(Stream: TBitStream): Integer;
+    /// <summary>
+    ///   Seeks the stream to the frame ASeekPos (used to scroll)
+    /// </summary>
+    function StreamSeek(AStream: TBitStream; ASeekPos: Cardinal): Boolean;
+    /// <summary>
+    ///   Highest number of frames the stream can hold
+    /// </summary>
+    function MaxNumberOfFrames(AStream: TBitStream): Integer;
+    /// <summary>
+    ///   Lowest number of frames the stream can hold
+    /// </summary>
+    function MinNumberOfFrames(AStream: TBitStream): Integer;
 
+    /// <summary>
+    ///   Milliseconds per frame, for time display
+    /// </summary>
     function MSPerFrame: Single;  // milliseconds per frame, for time display
-    function TotalMS(Stream: TBitStream): Single;
+    /// <summary>
+    ///   Total duration of the stream in milliseconds
+    /// </summary>
+    function TotalMS(AStream: TBitStream): Single;
   end;
 
 implementation
@@ -166,7 +233,7 @@ end;
 //==============================================================================
 function THeader.CalculateFrameSize: Cardinal;
 var
-  Val1, Val2: Cardinal;
+  LVal1, LVal2: Cardinal;
 begin
   if (FLayer = 1) then
   begin
@@ -195,30 +262,30 @@ begin
       if FVersion = MPEG1 then
       begin
         if FMode = SingleChannel then
-          Val1 := 17
+          LVal1 := 17
         else
-          Val1 := 32;
+          LVal1 := 32;
 
         if FProtectionBit <> 0 then
-          Val2 := 0
+          LVal2 := 0
         else
-          Val2 := 2;
+          LVal2 := 2;
 
-        FNumSlots := FFramesize - Val1 - Val2 - 4;  // header size
+        FNumSlots := FFramesize - LVal1 - LVal2 - 4;  // header size
       end
       else
       begin  // MPEG-2 LSF
         if FMode = SingleChannel then
-          Val1 := 9
+          LVal1 := 9
         else
-          Val1 := 17;
+          LVal1 := 17;
 
         if FProtectionBit <> 0 then
-          Val2 := 0
+          LVal2 := 0
         else
-          Val2 := 2;
+          LVal2 := 2;
 
-        FNumSlots := FFramesize - Val1 - Val2 - 4;  // header size
+        FNumSlots := FFramesize - LVal1 - LVal2 - 4;  // header size
       end;
     end
     else
@@ -251,7 +318,7 @@ end;
 //==============================================================================
 destructor THeader.Destroy;
 begin
-  if FOffset <> nil then
+  if Assigned(FOffset) then
     FreeMem(FOffset);
 
   inherited;
@@ -303,9 +370,9 @@ end;
 // Returns the maximum number of frames in the stream
 //
 //==============================================================================
-function THeader.MaxNumberOfFrames(Stream: TBitStream): Integer;
+function THeader.MaxNumberOfFrames(AStream: TBitStream): Integer;
 begin
-  result := Stream.FileSize div (FFrameSize + 4 - FPaddingBit);
+  result := AStream.FileSize div (FFrameSize + 4 - FPaddingBit);
 end;
 
 //==============================================================================
@@ -314,9 +381,9 @@ end;
 // Returns the minimum number of frames in the stream
 //
 //==============================================================================
-function THeader.MinNumberOfFrames(Stream: TBitStream): Integer;
+function THeader.MinNumberOfFrames(AStream: TBitStream): Integer;
 begin
-  result := Stream.FileSize div (FFrameSize + 5 - FPaddingBit);
+  result := AStream.FileSize div (FFrameSize + 5 - FPaddingBit);
 end;
 
 const
@@ -340,67 +407,67 @@ end;
 // THeader.ReadHeader
 //
 //==============================================================================
-function THeader.ReadHeader(Stream: TBitStream; var CRC: TCRC16): Boolean;
+function THeader.ReadHeader(AStream: TBitStream; var ACRC: TCRC16): Boolean;
 var
-  HeaderString, ChannelBitrate: Cardinal;
-  max, cf, lf, i: Integer;
+  LHeaderString, LChannelBitrate: Cardinal;
+  LMax, LCf, LLf, LI: Integer;
 begin
   result := false;
   if not FInitialSync then
   begin
-    if not Stream.GetHeader(@HeaderString, INITIAL_SYNC) then
+    if not AStream.GetHeader(@LHeaderString, INITIAL_SYNC) then
       exit;
 
-    FVersion := TVersion((HeaderString shr 19) and 1);
-    FSampleFrequency := TSampleFrequency((HeaderString shr 10) and 3);
+    FVersion := TVersion((LHeaderString shr 19) and 1);
+    FSampleFrequency := TSampleFrequency((LHeaderString shr 10) and 3);
     if (FSampleFrequency = Unknown) then
     begin
       // report error - not supported header
       exit;
     end;
 
-    Stream.SetSyncWord(HeaderString and $FFF80CC0);
+    AStream.SetSyncWord(LHeaderString and $FFF80CC0);
 
     FInitialSync := true;
   end
   else
   begin
-    if not Stream.GetHeader(@HeaderString, STRICT_SYNC) then
+    if not AStream.GetHeader(@LHeaderString, STRICT_SYNC) then
     begin
       exit;
     end;
   end;
 
-  FLayer := 4 - (HeaderString shr 17) and 3;
-  FProtectionBit := (HeaderString shr 16) and 1;
-  FBitrateIndex := (HeaderString shr 12) and $F;
-  FPaddingBit := (HeaderString shr 9) and 1;
-  FMode := TMode((HeaderString shr 6) and 3);
-  FModeExtension := (HeaderString shr 4) and 3;
+  FLayer := 4 - (LHeaderString shr 17) and 3;
+  FProtectionBit := (LHeaderString shr 16) and 1;
+  FBitrateIndex := (LHeaderString shr 12) and $F;
+  FPaddingBit := (LHeaderString shr 9) and 1;
+  FMode := TMode((LHeaderString shr 6) and 3);
+  FModeExtension := (LHeaderString shr 4) and 3;
 
   if FMode = JointStereo then
     FIntensityStereoBound := (FModeExtension shl 2) + 4
   else
     FIntensityStereoBound := 0;  // should never be used
 
-  FCopyright := ((HeaderString shr 3) and 1 <> 0);
-  FOriginal := ((HeaderString shr 2) and 1 <> 0);
+  FCopyright := ((LHeaderString shr 3) and 1 <> 0);
+  FOriginal := ((LHeaderString shr 2) and 1 <> 0);
 
   // calculate number of subbands:
   if FLayer = 1 then
     FNumberOfSubbands := 32
   else
   begin
-    ChannelBitrate := FBitrateIndex;
+    LChannelBitrate := FBitrateIndex;
 
     // calculate bitrate per channel:
     if FMode <> SingleChannel then
-      if ChannelBitrate = 4 then
-        ChannelBitrate := 1
+      if LChannelBitrate = 4 then
+        LChannelBitrate := 1
       else
-        dec(ChannelBitrate, 4);
+        dec(LChannelBitrate, 4);
 
-    if (ChannelBitrate = 1) or (ChannelBitrate = 2) then
+    if (LChannelBitrate = 1) or (LChannelBitrate = 2) then
     begin
       if FSampleFrequency = ThirtyTwo then
         FNumberOfSubbands := 12
@@ -409,7 +476,7 @@ begin
     end
     else
     begin
-      if (FSampleFrequency = FourtyEight) or ((ChannelBitrate >= 3) and (ChannelBitrate <= 5)) then
+      if (FSampleFrequency = FourtyEight) or ((LChannelBitrate >= 3) and (LChannelBitrate <= 5)) then
         FNumberOfSubbands := 27
       else
         FNumberOfSubbands := 30;
@@ -423,7 +490,7 @@ begin
   CalculateFrameSize;
 
   // read framedata:
-  if not Stream.ReadFrame(FFrameSize) then
+  if not AStream.ReadFrame(FFrameSize) then
   begin
     exit;
   end;
@@ -431,32 +498,32 @@ begin
   if FProtectionBit = 0 then
   begin
     // frame contains a crc checksum
-    FChecksum := Stream.GetBits(16);
-    if FCRC = nil then
+    FChecksum := AStream.GetBits(16);
+    if not Assigned(FCRC) then
       FCRC := TCRC16.Create;
 
-    FCRC.AddBits(HeaderString, 16);
-    CRC := FCRC;
+    FCRC.AddBits(LHeaderString, 16);
+    ACRC := FCRC;
   end
   else
-    CRC := nil;
+    ACRC := nil;
 
 {$IFDEF SEEK_STOP}
   if FSampleFrequency = FourtyFourPointOne then
   begin
-    if FOffset = nil then
+    if not Assigned(FOffset) then
     begin
-      max := MaxNumberOfFrames(Stream);
-      GetMem(FOffset, Max * sizeof(Cardinal));
+      LMax := MaxNumberOfFrames(AStream);
+      GetMem(FOffset, LMax * sizeof(Cardinal));
 
-      for i := 0 to max - 1 do
-        FOffset[i] := 0;
+      for LI := 0 to LMax - 1 do
+        FOffset[LI] := 0;
     end;
 
-    cf := Stream.CurrentFrame;
-    lf := Stream.LastFrame;
-    if (cf > 0) and (cf = lf) then
-      FOffset[cf] := FOffset[cf - 1] + FPaddingBit
+    LCf := AStream.CurrentFrame;
+    LLf := AStream.LastFrame;
+    if (LCf > 0) and (LCf = LLf) then
+      FOffset[LCf] := FOffset[LCf - 1] + FPaddingBit
     else
       FOffset[0] := FPaddingBit;
   end;
@@ -471,13 +538,13 @@ end;
 // Stream searching routines
 //
 //==============================================================================
-function THeader.StreamSeek(Stream: TBitStream;
-  SeekPos: Cardinal): Boolean;
+function THeader.StreamSeek(AStream: TBitStream;
+  ASeekPos: Cardinal): Boolean;
 begin
   if FSampleFrequency = FourtyFourPointOne then
-    result := Stream.SeekPad(SeekPos, FFrameSize - FPaddingBit, TObject(Self), FOffset)
+    result := AStream.SeekPad(ASeekPos, FFrameSize - FPaddingBit, TObject(Self), FOffset)
   else
-    result := Stream.Seek(SeekPos, FFrameSize);
+    result := AStream.Seek(ASeekPos, FFrameSize);
 end;
 
 //==============================================================================
@@ -485,9 +552,9 @@ end;
 // THeader.TotalMS
 //
 //==============================================================================
-function THeader.TotalMS(Stream: TBitStream): Single;
+function THeader.TotalMS(AStream: TBitStream): Single;
 begin
-  result := MaxNumberOfFrames(Stream) * MSPerFrame;
+  result := MaxNumberOfFrames(AStream) * MSPerFrame;
 end;
 
 end.

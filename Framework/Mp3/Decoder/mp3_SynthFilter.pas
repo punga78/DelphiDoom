@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: SynthFilter.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -49,6 +47,8 @@
  *)
 unit mp3_SynthFilter;
 
+{$I Mp3Codegen.inc}
+
 interface
 
 uses
@@ -68,22 +68,31 @@ type
     FChannel: Cardinal;
     FScaleFactor: Single;
     procedure ComputeNewV;
-    procedure ComputePCMSample(Buffer: TOBuffer);
+    procedure ComputePCMSample(ABuffer: TOBuffer);
 
     // Clips the pcm sample so it will fit in 16 bits
-    function Clip(Sample: Single): SmallInt;
+    function Clip(ASample: Single): SmallInt;
 
   public
-    // the scalefactor scales the calculated float pcm samples to short values
-    // (raw pcm samples are in [-1.0, 1.0], if no violations occur)
-    constructor Create(ChannelNumber: Cardinal; ScaleFactor: Single = 32768.0);
+    /// <summary>
+    ///   Creates the filter of one channel; AScaleFactor scales the float samples to 16 bit values
+    ///   (raw samples are in [-1.0, 1.0] if no violation occurs)
+    /// </summary>
+    constructor Create(AChannelNumber: Cardinal; AScaleFactor: Single = 32768.0);
 
-    procedure InputSample(Sample: Single; SubBandNumber: Cardinal);
+    /// <summary>
+    ///   Stores one subband sample
+    /// </summary>
+    procedure InputSample(ASample: Single; ASubBandNumber: Cardinal);
 
-    // calculate 32 PCM samples and put the into the Obuffer-object
-    procedure CalculatePCMSamples(Buffer: TOBuffer);
+    /// <summary>
+    ///   Computes 32 PCM samples and puts them into the output buffer
+    /// </summary>
+    procedure CalculatePCMSamples(ABuffer: TOBuffer);
 
-    // reset the synthesis filter
+    /// <summary>
+    ///   Resets the synthesis filter
+    /// </summary>
     procedure Reset;
   end;
 
@@ -238,10 +247,10 @@ const
 // TSynthesisFilter.CalculatePCMSamples
 //
 //==============================================================================
-procedure TSynthesisFilter.CalculatePCMSamples(Buffer: TOBuffer);
+procedure TSynthesisFilter.CalculatePCMSamples(ABuffer: TOBuffer);
 begin
   ComputeNewV;
-  ComputePCMSample(Buffer);
+  ComputePCMSample(ABuffer);
 
   FActualWritePos := (FActualWritePos + 1) and $f;
   if (FActualV = @FV1) then
@@ -257,17 +266,17 @@ end;
 // TSynthesisFilter.Clip
 //
 //==============================================================================
-function TSynthesisFilter.Clip(Sample: Single): SmallInt;
+function TSynthesisFilter.Clip(ASample: Single): SmallInt;
 var
-  Samp: Integer;
+  LSamp: Integer;
 begin
-  Samp := Round(Sample);
-  if Samp > 32767 then
+  LSamp := Round(ASample);
+  if LSamp > 32767 then
     result := 32767
-  else if Samp < -32768 then
+  else if LSamp < -32768 then
     result := -32768
   else
-    result := Samp;
+    result := LSamp;
 end;
 
 //==============================================================================
@@ -277,307 +286,307 @@ end;
 //==============================================================================
 procedure TSynthesisFilter.ComputeNewV;
 var
-  new_v: array[0..31] of Single;  // new V[0-15] and V[33-48] of Figure 3-A.2 in ISO DIS 11172-3
-  p: array[0..15] of Single;
-  pp: array[0..15] of Single;
-  x1, x2: PSingleArray;
-  tmp1, tmp2: Single;
+  LNewV: array[0..31] of Single;  // new V[0-15] and V[33-48] of Figure 3-A.2 in ISO DIS 11172-3
+  LP: array[0..15] of Single;
+  LPp: array[0..15] of Single;
+  LX1, LX2: PSingleArray;
+  LTmp1, LTmp2: Single;
 begin
   // compute new values via a fast cosine transform:
-  x1 := @FSamples;
+  LX1 := @FSamples;
 
-  p[0] := x1[0] + x1[31];
-  p[1] := x1[1] + x1[30];
-  p[2] := x1[2] + x1[29];
-  p[3] := x1[3] + x1[28];
-  p[4] := x1[4] + x1[27];
-  p[5] := x1[5] + x1[26];
-  p[6] := x1[6] + x1[25];
-  p[7] := x1[7] + x1[24];
-  p[8] := x1[8] + x1[23];
-  p[9] := x1[9] + x1[22];
-  p[10] := x1[10] + x1[21];
-  p[11] := x1[11] + x1[20];
-  p[12] := x1[12] + x1[19];
-  p[13] := x1[13] + x1[18];
-  p[14] := x1[14] + x1[17];
-  p[15] := x1[15] + x1[16];
+  LP[0] := LX1[0] + LX1[31];
+  LP[1] := LX1[1] + LX1[30];
+  LP[2] := LX1[2] + LX1[29];
+  LP[3] := LX1[3] + LX1[28];
+  LP[4] := LX1[4] + LX1[27];
+  LP[5] := LX1[5] + LX1[26];
+  LP[6] := LX1[6] + LX1[25];
+  LP[7] := LX1[7] + LX1[24];
+  LP[8] := LX1[8] + LX1[23];
+  LP[9] := LX1[9] + LX1[22];
+  LP[10] := LX1[10] + LX1[21];
+  LP[11] := LX1[11] + LX1[20];
+  LP[12] := LX1[12] + LX1[19];
+  LP[13] := LX1[13] + LX1[18];
+  LP[14] := LX1[14] + LX1[17];
+  LP[15] := LX1[15] + LX1[16];
 
-  pp[0] := p[0] + p[15];
-  pp[1] := p[1] + p[14];
-  pp[2] := p[2] + p[13];
-  pp[3] := p[3] + p[12];
-  pp[4] := p[4] + p[11];
-  pp[5] := p[5] + p[10];
-  pp[6] := p[6] + p[9];
-  pp[7] := p[7] + p[8];
-  pp[8] := (p[0] - p[15]) * cos1_32;
-  pp[9] := (p[1] - p[14]) * cos3_32;
-  pp[10] := (p[2] - p[13]) * cos5_32;
-  pp[11] := (p[3] - p[12]) * cos7_32;
-  pp[12] := (p[4] - p[11]) * cos9_32;
-  pp[13] := (p[5] - p[10]) * cos11_32;
-  pp[14] := (p[6] - p[9]) * cos13_32;
-  pp[15] := (p[7] - p[8]) * cos15_32;
+  LPp[0] := LP[0] + LP[15];
+  LPp[1] := LP[1] + LP[14];
+  LPp[2] := LP[2] + LP[13];
+  LPp[3] := LP[3] + LP[12];
+  LPp[4] := LP[4] + LP[11];
+  LPp[5] := LP[5] + LP[10];
+  LPp[6] := LP[6] + LP[9];
+  LPp[7] := LP[7] + LP[8];
+  LPp[8] := (LP[0] - LP[15]) * cos1_32;
+  LPp[9] := (LP[1] - LP[14]) * cos3_32;
+  LPp[10] := (LP[2] - LP[13]) * cos5_32;
+  LPp[11] := (LP[3] - LP[12]) * cos7_32;
+  LPp[12] := (LP[4] - LP[11]) * cos9_32;
+  LPp[13] := (LP[5] - LP[10]) * cos11_32;
+  LPp[14] := (LP[6] - LP[9]) * cos13_32;
+  LPp[15] := (LP[7] - LP[8]) * cos15_32;
 
-  p[0] := pp[0] + pp[7];
-  p[1] := pp[1] + pp[6];
-  p[2] := pp[2] + pp[5];
-  p[3] := pp[3] + pp[4];
-  p[4] := (pp[0] - pp[7]) * cos1_16;
-  p[5] := (pp[1] - pp[6]) * cos3_16;
-  p[6] := (pp[2] - pp[5]) * cos5_16;
-  p[7] := (pp[3] - pp[4]) * cos7_16;
-  p[8] := pp[8] + pp[15];
-  p[9] := pp[9] + pp[14];
-  p[10] := pp[10] + pp[13];
-  p[11] := pp[11] + pp[12];
-  p[12] := (pp[8] - pp[15]) * cos1_16;
-  p[13] := (pp[9] - pp[14]) * cos3_16;
-  p[14] := (pp[10] - pp[13]) * cos5_16;
-  p[15] := (pp[11] - pp[12]) * cos7_16;
+  LP[0] := LPp[0] + LPp[7];
+  LP[1] := LPp[1] + LPp[6];
+  LP[2] := LPp[2] + LPp[5];
+  LP[3] := LPp[3] + LPp[4];
+  LP[4] := (LPp[0] - LPp[7]) * cos1_16;
+  LP[5] := (LPp[1] - LPp[6]) * cos3_16;
+  LP[6] := (LPp[2] - LPp[5]) * cos5_16;
+  LP[7] := (LPp[3] - LPp[4]) * cos7_16;
+  LP[8] := LPp[8] + LPp[15];
+  LP[9] := LPp[9] + LPp[14];
+  LP[10] := LPp[10] + LPp[13];
+  LP[11] := LPp[11] + LPp[12];
+  LP[12] := (LPp[8] - LPp[15]) * cos1_16;
+  LP[13] := (LPp[9] - LPp[14]) * cos3_16;
+  LP[14] := (LPp[10] - LPp[13]) * cos5_16;
+  LP[15] := (LPp[11] - LPp[12]) * cos7_16;
 
-  pp[0] := p[0] + p[3];
-  pp[1] := p[1] + p[2];
-  pp[2] := (p[0] - p[3]) * cos1_8;
-  pp[3] := (p[1] - p[2]) * cos3_8;
-  pp[4] := p[4] + p[7];
-  pp[5] := p[5] + p[6];
-  pp[6] := (p[4] - p[7]) * cos1_8;
-  pp[7] := (p[5] - p[6]) * cos3_8;
-  pp[8] := p[8] + p[11];
-  pp[9] := p[9] + p[10];
-  pp[10] := (p[8] - p[11]) * cos1_8;
-  pp[11] := (p[9] - p[10]) * cos3_8;
-  pp[12] := p[12] + p[15];
-  pp[13] := p[13] + p[14];
-  pp[14] := (p[12] - p[15]) * cos1_8;
-  pp[15] := (p[13] - p[14]) * cos3_8;
+  LPp[0] := LP[0] + LP[3];
+  LPp[1] := LP[1] + LP[2];
+  LPp[2] := (LP[0] - LP[3]) * cos1_8;
+  LPp[3] := (LP[1] - LP[2]) * cos3_8;
+  LPp[4] := LP[4] + LP[7];
+  LPp[5] := LP[5] + LP[6];
+  LPp[6] := (LP[4] - LP[7]) * cos1_8;
+  LPp[7] := (LP[5] - LP[6]) * cos3_8;
+  LPp[8] := LP[8] + LP[11];
+  LPp[9] := LP[9] + LP[10];
+  LPp[10] := (LP[8] - LP[11]) * cos1_8;
+  LPp[11] := (LP[9] - LP[10]) * cos3_8;
+  LPp[12] := LP[12] + LP[15];
+  LPp[13] := LP[13] + LP[14];
+  LPp[14] := (LP[12] - LP[15]) * cos1_8;
+  LPp[15] := (LP[13] - LP[14]) * cos3_8;
 
-  p[0] := pp[0] + pp[1];
-  p[1] := (pp[0] - pp[1]) * cos1_4;
-  p[2] := pp[2] + pp[3];
-  p[3] := (pp[2] - pp[3]) * cos1_4;
-  p[4] := pp[4] + pp[5];
-  p[5] := (pp[4] - pp[5]) * cos1_4;
-  p[6] := pp[6] + pp[7];
-  p[7] := (pp[6] - pp[7]) * cos1_4;
-  p[8] := pp[8] + pp[9];
-  p[9] := (pp[8] - pp[9]) * cos1_4;
-  p[10] := pp[10] + pp[11];
-  p[11] := (pp[10] - pp[11]) * cos1_4;
-  p[12] := pp[12] + pp[13];
-  p[13] := (pp[12] - pp[13]) * cos1_4;
-  p[14] := pp[14] + pp[15];
-  p[15] := (pp[14] - pp[15]) * cos1_4;
+  LP[0] := LPp[0] + LPp[1];
+  LP[1] := (LPp[0] - LPp[1]) * cos1_4;
+  LP[2] := LPp[2] + LPp[3];
+  LP[3] := (LPp[2] - LPp[3]) * cos1_4;
+  LP[4] := LPp[4] + LPp[5];
+  LP[5] := (LPp[4] - LPp[5]) * cos1_4;
+  LP[6] := LPp[6] + LPp[7];
+  LP[7] := (LPp[6] - LPp[7]) * cos1_4;
+  LP[8] := LPp[8] + LPp[9];
+  LP[9] := (LPp[8] - LPp[9]) * cos1_4;
+  LP[10] := LPp[10] + LPp[11];
+  LP[11] := (LPp[10] - LPp[11]) * cos1_4;
+  LP[12] := LPp[12] + LPp[13];
+  LP[13] := (LPp[12] - LPp[13]) * cos1_4;
+  LP[14] := LPp[14] + LPp[15];
+  LP[15] := (LPp[14] - LPp[15]) * cos1_4;
 
-  new_v[12] := p[7];
-  new_v[4] := new_v[12] + p[5];
-  new_v[36-17] := -new_v[4] - p[6];
-  new_v[44-17] := -p[6] - p[7] - p[4];
-  new_v[14] := p[15];
-  new_v[10] := new_v[14] + p[11];
-  new_v[6] := new_v[10] + p[13];
-  new_v[2] := p[15] + p[13] + p[9];
-  new_v[34-17] := -new_v[2] - p[14];
-  tmp1 := -p[14] - p[15] - p[10] - p[11];
-  new_v[38-17] := tmp1 - p[13];
-  new_v[46-17] := -p[14] - p[15] - p[12] - p[8];
-  new_v[42-17] := tmp1 - p[12];
-  new_v[48-17] := -p[0];
-  new_v[0] := p[1];
-  new_v[8] := p[3];
-  new_v[40-17] := -new_v[8] - p[2];
+  LNewV[12] := LP[7];
+  LNewV[4] := LNewV[12] + LP[5];
+  LNewV[36-17] := -LNewV[4] - LP[6];
+  LNewV[44-17] := -LP[6] - LP[7] - LP[4];
+  LNewV[14] := LP[15];
+  LNewV[10] := LNewV[14] + LP[11];
+  LNewV[6] := LNewV[10] + LP[13];
+  LNewV[2] := LP[15] + LP[13] + LP[9];
+  LNewV[34-17] := -LNewV[2] - LP[14];
+  LTmp1 := -LP[14] - LP[15] - LP[10] - LP[11];
+  LNewV[38-17] := LTmp1 - LP[13];
+  LNewV[46-17] := -LP[14] - LP[15] - LP[12] - LP[8];
+  LNewV[42-17] := LTmp1 - LP[12];
+  LNewV[48-17] := -LP[0];
+  LNewV[0] := LP[1];
+  LNewV[8] := LP[3];
+  LNewV[40-17] := -LNewV[8] - LP[2];
 
-  p[0] := (x1[0] - x1[31]) * cos1_64;
-  p[1] := (x1[1] - x1[30]) * cos3_64;
-  p[2] := (x1[2] - x1[29]) * cos5_64;
-  p[3] := (x1[3] - x1[28]) * cos7_64;
-  p[4] := (x1[4] - x1[27]) * cos9_64;
-  p[5] := (x1[5] - x1[26]) * cos11_64;
-  p[6] := (x1[6] - x1[25]) * cos13_64;
-  p[7] := (x1[7] - x1[24]) * cos15_64;
-  p[8] := (x1[8] - x1[23]) * cos17_64;
-  p[9] := (x1[9] - x1[22]) * cos19_64;
-  p[10] := (x1[10] - x1[21]) * cos21_64;
-  p[11] := (x1[11] - x1[20]) * cos23_64;
-  p[12] := (x1[12] - x1[19]) * cos25_64;
-  p[13] := (x1[13] - x1[18]) * cos27_64;
-  p[14] := (x1[14] - x1[17]) * cos29_64;
-  p[15] := (x1[15] - x1[16]) * cos31_64;
+  LP[0] := (LX1[0] - LX1[31]) * cos1_64;
+  LP[1] := (LX1[1] - LX1[30]) * cos3_64;
+  LP[2] := (LX1[2] - LX1[29]) * cos5_64;
+  LP[3] := (LX1[3] - LX1[28]) * cos7_64;
+  LP[4] := (LX1[4] - LX1[27]) * cos9_64;
+  LP[5] := (LX1[5] - LX1[26]) * cos11_64;
+  LP[6] := (LX1[6] - LX1[25]) * cos13_64;
+  LP[7] := (LX1[7] - LX1[24]) * cos15_64;
+  LP[8] := (LX1[8] - LX1[23]) * cos17_64;
+  LP[9] := (LX1[9] - LX1[22]) * cos19_64;
+  LP[10] := (LX1[10] - LX1[21]) * cos21_64;
+  LP[11] := (LX1[11] - LX1[20]) * cos23_64;
+  LP[12] := (LX1[12] - LX1[19]) * cos25_64;
+  LP[13] := (LX1[13] - LX1[18]) * cos27_64;
+  LP[14] := (LX1[14] - LX1[17]) * cos29_64;
+  LP[15] := (LX1[15] - LX1[16]) * cos31_64;
 
-  pp[0] := p[0] + p[15];
-  pp[1] := p[1] + p[14];
-  pp[2] := p[2] + p[13];
-  pp[3] := p[3] + p[12];
-  pp[4] := p[4] + p[11];
-  pp[5] := p[5] + p[10];
-  pp[6] := p[6] + p[9];
-  pp[7] := p[7] + p[8];
-  pp[8] := (p[0] - p[15]) * cos1_32;
-  pp[9] := (p[1] - p[14]) * cos3_32;
-  pp[10] := (p[2] - p[13]) * cos5_32;
-  pp[11] := (p[3] - p[12]) * cos7_32;
-  pp[12] := (p[4] - p[11]) * cos9_32;
-  pp[13] := (p[5] - p[10]) * cos11_32;
-  pp[14] := (p[6] - p[9]) * cos13_32;
-  pp[15] := (p[7] - p[8]) * cos15_32;
+  LPp[0] := LP[0] + LP[15];
+  LPp[1] := LP[1] + LP[14];
+  LPp[2] := LP[2] + LP[13];
+  LPp[3] := LP[3] + LP[12];
+  LPp[4] := LP[4] + LP[11];
+  LPp[5] := LP[5] + LP[10];
+  LPp[6] := LP[6] + LP[9];
+  LPp[7] := LP[7] + LP[8];
+  LPp[8] := (LP[0] - LP[15]) * cos1_32;
+  LPp[9] := (LP[1] - LP[14]) * cos3_32;
+  LPp[10] := (LP[2] - LP[13]) * cos5_32;
+  LPp[11] := (LP[3] - LP[12]) * cos7_32;
+  LPp[12] := (LP[4] - LP[11]) * cos9_32;
+  LPp[13] := (LP[5] - LP[10]) * cos11_32;
+  LPp[14] := (LP[6] - LP[9]) * cos13_32;
+  LPp[15] := (LP[7] - LP[8]) * cos15_32;
 
-  p[0] := pp[0] + pp[7];
-  p[1] := pp[1] + pp[6];
-  p[2] := pp[2] + pp[5];
-  p[3] := pp[3] + pp[4];
-  p[4] := (pp[0] - pp[7]) * cos1_16;
-  p[5] := (pp[1] - pp[6]) * cos3_16;
-  p[6] := (pp[2] - pp[5]) * cos5_16;
-  p[7] := (pp[3] - pp[4]) * cos7_16;
-  p[8] := pp[8] + pp[15];
-  p[9] := pp[9] + pp[14];
-  p[10] := pp[10] + pp[13];
-  p[11] := pp[11] + pp[12];
-  p[12] := (pp[8] - pp[15]) * cos1_16;
-  p[13] := (pp[9] - pp[14]) * cos3_16;
-  p[14] := (pp[10] - pp[13]) * cos5_16;
-  p[15] := (pp[11] - pp[12]) * cos7_16;
+  LP[0] := LPp[0] + LPp[7];
+  LP[1] := LPp[1] + LPp[6];
+  LP[2] := LPp[2] + LPp[5];
+  LP[3] := LPp[3] + LPp[4];
+  LP[4] := (LPp[0] - LPp[7]) * cos1_16;
+  LP[5] := (LPp[1] - LPp[6]) * cos3_16;
+  LP[6] := (LPp[2] - LPp[5]) * cos5_16;
+  LP[7] := (LPp[3] - LPp[4]) * cos7_16;
+  LP[8] := LPp[8] + LPp[15];
+  LP[9] := LPp[9] + LPp[14];
+  LP[10] := LPp[10] + LPp[13];
+  LP[11] := LPp[11] + LPp[12];
+  LP[12] := (LPp[8] - LPp[15]) * cos1_16;
+  LP[13] := (LPp[9] - LPp[14]) * cos3_16;
+  LP[14] := (LPp[10] - LPp[13]) * cos5_16;
+  LP[15] := (LPp[11] - LPp[12]) * cos7_16;
 
-  pp[0] := p[0] + p[3];
-  pp[1] := p[1] + p[2];
-  pp[2] := (p[0] - p[3]) * cos1_8;
-  pp[3] := (p[1] - p[2]) * cos3_8;
-  pp[4] := p[4] + p[7];
-  pp[5] := p[5] + p[6];
-  pp[6] := (p[4] - p[7]) * cos1_8;
-  pp[7] := (p[5] - p[6]) * cos3_8;
-  pp[8] := p[8] + p[11];
-  pp[9] := p[9] + p[10];
-  pp[10] := (p[8] - p[11]) * cos1_8;
-  pp[11] := (p[9] - p[10]) * cos3_8;
-  pp[12] := p[12] + p[15];
-  pp[13] := p[13] + p[14];
-  pp[14] := (p[12] - p[15]) * cos1_8;
-  pp[15] := (p[13] - p[14]) * cos3_8;
+  LPp[0] := LP[0] + LP[3];
+  LPp[1] := LP[1] + LP[2];
+  LPp[2] := (LP[0] - LP[3]) * cos1_8;
+  LPp[3] := (LP[1] - LP[2]) * cos3_8;
+  LPp[4] := LP[4] + LP[7];
+  LPp[5] := LP[5] + LP[6];
+  LPp[6] := (LP[4] - LP[7]) * cos1_8;
+  LPp[7] := (LP[5] - LP[6]) * cos3_8;
+  LPp[8] := LP[8] + LP[11];
+  LPp[9] := LP[9] + LP[10];
+  LPp[10] := (LP[8] - LP[11]) * cos1_8;
+  LPp[11] := (LP[9] - LP[10]) * cos3_8;
+  LPp[12] := LP[12] + LP[15];
+  LPp[13] := LP[13] + LP[14];
+  LPp[14] := (LP[12] - LP[15]) * cos1_8;
+  LPp[15] := (LP[13] - LP[14]) * cos3_8;
 
-  p[0] := pp[0] + pp[1];
-  p[1] := (pp[0] - pp[1]) * cos1_4;
-  p[2] := pp[2] + pp[3];
-  p[3] := (pp[2] - pp[3]) * cos1_4;
-  p[4] := pp[4] + pp[5];
-  p[5] := (pp[4] - pp[5]) * cos1_4;
-  p[6] := pp[6] + pp[7];
-  p[7] := (pp[6] - pp[7]) * cos1_4;
-  p[8] := pp[8] + pp[9];
-  p[9] := (pp[8] - pp[9]) * cos1_4;
-  p[10] := pp[10] + pp[11];
-  p[11] := (pp[10] - pp[11]) * cos1_4;
-  p[12] := pp[12] + pp[13];
-  p[13] := (pp[12] - pp[13]) * cos1_4;
-  p[14] := pp[14] + pp[15];
-  p[15] := (pp[14] - pp[15]) * cos1_4;
+  LP[0] := LPp[0] + LPp[1];
+  LP[1] := (LPp[0] - LPp[1]) * cos1_4;
+  LP[2] := LPp[2] + LPp[3];
+  LP[3] := (LPp[2] - LPp[3]) * cos1_4;
+  LP[4] := LPp[4] + LPp[5];
+  LP[5] := (LPp[4] - LPp[5]) * cos1_4;
+  LP[6] := LPp[6] + LPp[7];
+  LP[7] := (LPp[6] - LPp[7]) * cos1_4;
+  LP[8] := LPp[8] + LPp[9];
+  LP[9] := (LPp[8] - LPp[9]) * cos1_4;
+  LP[10] := LPp[10] + LPp[11];
+  LP[11] := (LPp[10] - LPp[11]) * cos1_4;
+  LP[12] := LPp[12] + LPp[13];
+  LP[13] := (LPp[12] - LPp[13]) * cos1_4;
+  LP[14] := LPp[14] + LPp[15];
+  LP[15] := (LPp[14] - LPp[15]) * cos1_4;
 
-  new_v[15] := p[15];
-  new_v[13] := new_v[15] + p[7];
-  new_v[11] := new_v[13] + p[11];
-  new_v[5] := new_v[11] + p[5] + p[13];
-  new_v[9] := p[15] + p[11] + p[3];
-  new_v[7] := new_v[9] + p[13];
-  tmp1 := p[13] + p[15] + p[9];
-  new_v[1] := tmp1 + p[1];
-  new_v[33-17] := -new_v[1]- p[14];
-  new_v[3] := tmp1 + p[5] + p[7];
-  new_v[35-17] := -new_v[3] - p[6] - p[14];
+  LNewV[15] := LP[15];
+  LNewV[13] := LNewV[15] + LP[7];
+  LNewV[11] := LNewV[13] + LP[11];
+  LNewV[5] := LNewV[11] + LP[5] + LP[13];
+  LNewV[9] := LP[15] + LP[11] + LP[3];
+  LNewV[7] := LNewV[9] + LP[13];
+  LTmp1 := LP[13] + LP[15] + LP[9];
+  LNewV[1] := LTmp1 + LP[1];
+  LNewV[33-17] := -LNewV[1]- LP[14];
+  LNewV[3] := LTmp1 + LP[5] + LP[7];
+  LNewV[35-17] := -LNewV[3] - LP[6] - LP[14];
 
-  tmp1 := -p[10] - p[11] - p[14] - p[15];
-  new_v[39-17] := tmp1 - p[13] - p[2] - p[3];
-  new_v[37-17] := tmp1 - p[13] - p[5] - p[6] - p[7];
-  new_v[41-17] := tmp1 - p[12] - p[2] - p[3];
-  tmp2 := p[4] + p[6] + p[7];
-  new_v[43-17] := tmp1 - p[12] - tmp2;
-  tmp1 := -p[8] - p[12] - p[14] - p[15];
-  new_v[47-17] := tmp1 - p[0];
-  new_v[45-17] := tmp1 - tmp2;
+  LTmp1 := -LP[10] - LP[11] - LP[14] - LP[15];
+  LNewV[39-17] := LTmp1 - LP[13] - LP[2] - LP[3];
+  LNewV[37-17] := LTmp1 - LP[13] - LP[5] - LP[6] - LP[7];
+  LNewV[41-17] := LTmp1 - LP[12] - LP[2] - LP[3];
+  LTmp2 := LP[4] + LP[6] + LP[7];
+  LNewV[43-17] := LTmp1 - LP[12] - LTmp2;
+  LTmp1 := -LP[8] - LP[12] - LP[14] - LP[15];
+  LNewV[47-17] := LTmp1 - LP[0];
+  LNewV[45-17] := LTmp1 - LTmp2;
 
   // insert V[0-15] (== new_v[0-15]) into actual v:
-  x1 := @new_v;
-  x2 := @FActualV[FActualWritePos];
-  x2[0] := x1[0];
-  x2[16] := x1[1];
-  x2[32] := x1[2];
-  x2[48] := x1[3];
-  x2[64] := x1[4];
-  x2[80] := x1[5];
-  x2[96] := x1[6];
-  x2[112] := x1[7];
-  x2[128] := x1[8];
-  x2[144] := x1[9];
-  x2[160] := x1[10];
-  x2[176] := x1[11];
-  x2[192] := x1[12];
-  x2[208] := x1[13];
-  x2[224] := x1[14];
-  x2[240] := x1[15];
+  LX1 := @LNewV;
+  LX2 := @FActualV[FActualWritePos];
+  LX2[0] := LX1[0];
+  LX2[16] := LX1[1];
+  LX2[32] := LX1[2];
+  LX2[48] := LX1[3];
+  LX2[64] := LX1[4];
+  LX2[80] := LX1[5];
+  LX2[96] := LX1[6];
+  LX2[112] := LX1[7];
+  LX2[128] := LX1[8];
+  LX2[144] := LX1[9];
+  LX2[160] := LX1[10];
+  LX2[176] := LX1[11];
+  LX2[192] := LX1[12];
+  LX2[208] := LX1[13];
+  LX2[224] := LX1[14];
+  LX2[240] := LX1[15];
 
   // V[16] is always 0.0:
-  x2[256] := 0.0;
+  LX2[256] := 0.0;
 
   // insert V[17-31] (== -new_v[15-1]) into actual v:
-  x2[272] := -x1[15];
-  x2[288] := -x1[14];
-  x2[304] := -x1[13];
-  x2[320] := -x1[12];
-  x2[336] := -x1[11];
-  x2[352] := -x1[10];
-  x2[368] := -x1[9];
-  x2[384] := -x1[8];
-  x2[400] := -x1[7];
-  x2[416] := -x1[6];
-  x2[432] := -x1[5];
-  x2[448] := -x1[4];
-  x2[464] := -x1[3];
-  x2[480] := -x1[2];
-  x2[496] := -x1[1];
+  LX2[272] := -LX1[15];
+  LX2[288] := -LX1[14];
+  LX2[304] := -LX1[13];
+  LX2[320] := -LX1[12];
+  LX2[336] := -LX1[11];
+  LX2[352] := -LX1[10];
+  LX2[368] := -LX1[9];
+  LX2[384] := -LX1[8];
+  LX2[400] := -LX1[7];
+  LX2[416] := -LX1[6];
+  LX2[432] := -LX1[5];
+  LX2[448] := -LX1[4];
+  LX2[464] := -LX1[3];
+  LX2[480] := -LX1[2];
+  LX2[496] := -LX1[1];
 
   // insert V[32] (== -new_v[0]) into other v:
   if (FActualV = @FV1) then
-    x2 := @FV2[FActualWritePos]
+    LX2 := @FV2[FActualWritePos]
   else
-    x2 := @FV1[FActualWritePos];
+    LX2 := @FV1[FActualWritePos];
 
-  x2[0] := -x1[0];
+  LX2[0] := -LX1[0];
 
   // insert V[33-48] (== new_v[16-31]) into other v:
-  x2[16] := x1[16];
-  x2[32] := x1[17];
-  x2[48] := x1[18];
-  x2[64] := x1[19];
-  x2[80] := x1[20];
-  x2[96] := x1[21];
-  x2[112] := x1[22];
-  x2[128] := x1[23];
-  x2[144] := x1[24];
-  x2[160] := x1[25];
-  x2[176] := x1[26];
-  x2[192] := x1[27];
-  x2[208] := x1[28];
-  x2[224] := x1[29];
-  x2[240] := x1[30];
-  x2[256] := x1[31];
+  LX2[16] := LX1[16];
+  LX2[32] := LX1[17];
+  LX2[48] := LX1[18];
+  LX2[64] := LX1[19];
+  LX2[80] := LX1[20];
+  LX2[96] := LX1[21];
+  LX2[112] := LX1[22];
+  LX2[128] := LX1[23];
+  LX2[144] := LX1[24];
+  LX2[160] := LX1[25];
+  LX2[176] := LX1[26];
+  LX2[192] := LX1[27];
+  LX2[208] := LX1[28];
+  LX2[224] := LX1[29];
+  LX2[240] := LX1[30];
+  LX2[256] := LX1[31];
 
   // insert V[49-63] (==new_v[30-16]) into other v:
-  x2[272] := x1[30];
-  x2[288] := x1[29];
-  x2[304] := x1[28];
-  x2[320] := x1[27];
-  x2[336] := x1[26];
-  x2[352] := x1[25];
-  x2[368] := x1[24];
-  x2[384] := x1[23];
-  x2[400] := x1[22];
-  x2[416] := x1[21];
-  x2[432] := x1[20];
-  x2[448] := x1[19];
-  x2[464] := x1[18];
-  x2[480] := x1[17];
-  x2[496] := x1[16];
+  LX2[272] := LX1[30];
+  LX2[288] := LX1[29];
+  LX2[304] := LX1[28];
+  LX2[320] := LX1[27];
+  LX2[336] := LX1[26];
+  LX2[352] := LX1[25];
+  LX2[368] := LX1[24];
+  LX2[384] := LX1[23];
+  LX2[400] := LX1[22];
+  LX2[416] := LX1[21];
+  LX2[432] := LX1[20];
+  LX2[448] := LX1[19];
+  LX2[464] := LX1[18];
+  LX2[480] := LX1[17];
+  LX2[496] := LX1[16];
 end;
 
 //==============================================================================
@@ -585,492 +594,492 @@ end;
 // TSynthesisFilter.ComputePCMSample
 //
 //==============================================================================
-procedure TSynthesisFilter.ComputePCMSample(Buffer: TOBuffer);
-var vp: PSingleArray;
-    dp: PSingleArray;
-    pcm_sample: Single;
+procedure TSynthesisFilter.ComputePCMSample(ABuffer: TOBuffer);
+var LVp: PSingleArray;
+    LDp: PSingleArray;
+    LPcmSample: Single;
 begin
-  vp := FActualV;
+  LVp := FActualV;
 
   // switch depending on the value for actual_write_pos
   case FActualWritePos of
     0:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[0] * dp[0]) +
-                (vp[15] * dp[1]) +
-                (vp[14] * dp[2]) +
-                (vp[13] * dp[3]) +
-                (vp[12] * dp[4]) +
-                (vp[11] * dp[5]) +
-                (vp[10] * dp[6]) +
-                (vp[9] * dp[7]) +
-                (vp[8] * dp[8]) +
-                (vp[7] * dp[9]) +
-                (vp[6] * dp[10]) +
-                (vp[5] * dp[11]) +
-                (vp[4] * dp[12]) +
-                (vp[3] * dp[13]) +
-                (vp[2] * dp[14]) +
-                (vp[1] * dp[15])
+        LPcmSample := (((LVp[0] * LDp[0]) +
+                (LVp[15] * LDp[1]) +
+                (LVp[14] * LDp[2]) +
+                (LVp[13] * LDp[3]) +
+                (LVp[12] * LDp[4]) +
+                (LVp[11] * LDp[5]) +
+                (LVp[10] * LDp[6]) +
+                (LVp[9] * LDp[7]) +
+                (LVp[8] * LDp[8]) +
+                (LVp[7] * LDp[9]) +
+                (LVp[6] * LDp[10]) +
+                (LVp[5] * LDp[11]) +
+                (LVp[4] * LDp[12]) +
+                (LVp[3] * LDp[13]) +
+                (LVp[2] * LDp[14]) +
+                (LVp[1] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     1:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[1] * dp[0]) +
-                (vp[0] * dp[1]) +
-                (vp[15] * dp[2]) +
-                (vp[14] * dp[3]) +
-                (vp[13] * dp[4]) +
-                (vp[12] * dp[5]) +
-                (vp[11] * dp[6]) +
-                (vp[10] * dp[7]) +
-                (vp[9] * dp[8]) +
-                (vp[8] * dp[9]) +
-                (vp[7] * dp[10]) +
-                (vp[6] * dp[11]) +
-                (vp[5] * dp[12]) +
-                (vp[4] * dp[13]) +
-                (vp[3] * dp[14]) +
-                (vp[2] * dp[15])
+        LPcmSample := (((LVp[1] * LDp[0]) +
+                (LVp[0] * LDp[1]) +
+                (LVp[15] * LDp[2]) +
+                (LVp[14] * LDp[3]) +
+                (LVp[13] * LDp[4]) +
+                (LVp[12] * LDp[5]) +
+                (LVp[11] * LDp[6]) +
+                (LVp[10] * LDp[7]) +
+                (LVp[9] * LDp[8]) +
+                (LVp[8] * LDp[9]) +
+                (LVp[7] * LDp[10]) +
+                (LVp[6] * LDp[11]) +
+                (LVp[5] * LDp[12]) +
+                (LVp[4] * LDp[13]) +
+                (LVp[3] * LDp[14]) +
+                (LVp[2] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     2:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[2] * dp[0]) +
-                (vp[1] * dp[1]) +
-                (vp[0] * dp[2]) +
-                (vp[15] * dp[3]) +
-                (vp[14] * dp[4]) +
-                (vp[13] * dp[5]) +
-                (vp[12] * dp[6]) +
-                (vp[11] * dp[7]) +
-                (vp[10] * dp[8]) +
-                (vp[9] * dp[9]) +
-                (vp[8] * dp[10]) +
-                (vp[7] * dp[11]) +
-                (vp[6] * dp[12]) +
-                (vp[5] * dp[13]) +
-                (vp[4] * dp[14]) +
-                (vp[3] * dp[15])
+        LPcmSample := (((LVp[2] * LDp[0]) +
+                (LVp[1] * LDp[1]) +
+                (LVp[0] * LDp[2]) +
+                (LVp[15] * LDp[3]) +
+                (LVp[14] * LDp[4]) +
+                (LVp[13] * LDp[5]) +
+                (LVp[12] * LDp[6]) +
+                (LVp[11] * LDp[7]) +
+                (LVp[10] * LDp[8]) +
+                (LVp[9] * LDp[9]) +
+                (LVp[8] * LDp[10]) +
+                (LVp[7] * LDp[11]) +
+                (LVp[6] * LDp[12]) +
+                (LVp[5] * LDp[13]) +
+                (LVp[4] * LDp[14]) +
+                (LVp[3] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     3:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[3] * dp[0]) +
-                (vp[2] * dp[1]) +
-                (vp[1] * dp[2]) +
-                (vp[0] * dp[3]) +
-                (vp[15] * dp[4]) +
-                (vp[14] * dp[5]) +
-                (vp[13] * dp[6]) +
-                (vp[12] * dp[7]) +
-                (vp[11] * dp[8]) +
-                (vp[10] * dp[9]) +
-                (vp[9] * dp[10]) +
-                (vp[8] * dp[11]) +
-                (vp[7] * dp[12]) +
-                (vp[6] * dp[13]) +
-                (vp[5] * dp[14]) +
-                (vp[4] * dp[15])
+        LPcmSample := (((LVp[3] * LDp[0]) +
+                (LVp[2] * LDp[1]) +
+                (LVp[1] * LDp[2]) +
+                (LVp[0] * LDp[3]) +
+                (LVp[15] * LDp[4]) +
+                (LVp[14] * LDp[5]) +
+                (LVp[13] * LDp[6]) +
+                (LVp[12] * LDp[7]) +
+                (LVp[11] * LDp[8]) +
+                (LVp[10] * LDp[9]) +
+                (LVp[9] * LDp[10]) +
+                (LVp[8] * LDp[11]) +
+                (LVp[7] * LDp[12]) +
+                (LVp[6] * LDp[13]) +
+                (LVp[5] * LDp[14]) +
+                (LVp[4] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     4:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[4] * dp[0]) +
-                (vp[3] * dp[1]) +
-                (vp[2] * dp[2]) +
-                (vp[1] * dp[3]) +
-                (vp[0] * dp[4]) +
-                (vp[15] * dp[5]) +
-                (vp[14] * dp[6]) +
-                (vp[13] * dp[7]) +
-                (vp[12] * dp[8]) +
-                (vp[11] * dp[9]) +
-                (vp[10] * dp[10]) +
-                (vp[9] * dp[11]) +
-                (vp[8] * dp[12]) +
-                (vp[7] * dp[13]) +
-                (vp[6] * dp[14]) +
-                (vp[5] * dp[15])
+        LPcmSample := (((LVp[4] * LDp[0]) +
+                (LVp[3] * LDp[1]) +
+                (LVp[2] * LDp[2]) +
+                (LVp[1] * LDp[3]) +
+                (LVp[0] * LDp[4]) +
+                (LVp[15] * LDp[5]) +
+                (LVp[14] * LDp[6]) +
+                (LVp[13] * LDp[7]) +
+                (LVp[12] * LDp[8]) +
+                (LVp[11] * LDp[9]) +
+                (LVp[10] * LDp[10]) +
+                (LVp[9] * LDp[11]) +
+                (LVp[8] * LDp[12]) +
+                (LVp[7] * LDp[13]) +
+                (LVp[6] * LDp[14]) +
+                (LVp[5] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     5:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[5] * dp[0]) +
-                (vp[4] * dp[1]) +
-                (vp[3] * dp[2]) +
-                (vp[2] * dp[3]) +
-                (vp[1] * dp[4]) +
-                (vp[0] * dp[5]) +
-                (vp[15] * dp[6]) +
-                (vp[14] * dp[7]) +
-                (vp[13] * dp[8]) +
-                (vp[12] * dp[9]) +
-                (vp[11] * dp[10]) +
-                (vp[10] * dp[11]) +
-                (vp[9] * dp[12]) +
-                (vp[8] * dp[13]) +
-                (vp[7] * dp[14]) +
-                (vp[6] * dp[15])
+        LPcmSample := (((LVp[5] * LDp[0]) +
+                (LVp[4] * LDp[1]) +
+                (LVp[3] * LDp[2]) +
+                (LVp[2] * LDp[3]) +
+                (LVp[1] * LDp[4]) +
+                (LVp[0] * LDp[5]) +
+                (LVp[15] * LDp[6]) +
+                (LVp[14] * LDp[7]) +
+                (LVp[13] * LDp[8]) +
+                (LVp[12] * LDp[9]) +
+                (LVp[11] * LDp[10]) +
+                (LVp[10] * LDp[11]) +
+                (LVp[9] * LDp[12]) +
+                (LVp[8] * LDp[13]) +
+                (LVp[7] * LDp[14]) +
+                (LVp[6] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     6:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[6] * dp[0]) +
-                (vp[5] * dp[1]) +
-                (vp[4] * dp[2]) +
-                (vp[3] * dp[3]) +
-                (vp[2] * dp[4]) +
-                (vp[1] * dp[5]) +
-                (vp[0] * dp[6]) +
-                (vp[15] * dp[7]) +
-                (vp[14] * dp[8]) +
-                (vp[13] * dp[9]) +
-                (vp[12] * dp[10]) +
-                (vp[11] * dp[11]) +
-                (vp[10] * dp[12]) +
-                (vp[9] * dp[13]) +
-                (vp[8] * dp[14]) +
-                (vp[7] * dp[15])
+        LPcmSample := (((LVp[6] * LDp[0]) +
+                (LVp[5] * LDp[1]) +
+                (LVp[4] * LDp[2]) +
+                (LVp[3] * LDp[3]) +
+                (LVp[2] * LDp[4]) +
+                (LVp[1] * LDp[5]) +
+                (LVp[0] * LDp[6]) +
+                (LVp[15] * LDp[7]) +
+                (LVp[14] * LDp[8]) +
+                (LVp[13] * LDp[9]) +
+                (LVp[12] * LDp[10]) +
+                (LVp[11] * LDp[11]) +
+                (LVp[10] * LDp[12]) +
+                (LVp[9] * LDp[13]) +
+                (LVp[8] * LDp[14]) +
+                (LVp[7] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     7:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[7] * dp[0]) +
-                (vp[6] * dp[1]) +
-                (vp[5] * dp[2]) +
-                (vp[4] * dp[3]) +
-                (vp[3] * dp[4]) +
-                (vp[2] * dp[5]) +
-                (vp[1] * dp[6]) +
-                (vp[0] * dp[7]) +
-                (vp[15] * dp[8]) +
-                (vp[14] * dp[9]) +
-                (vp[13] * dp[10]) +
-                (vp[12] * dp[11]) +
-                (vp[11] * dp[12]) +
-                (vp[10] * dp[13]) +
-                (vp[9] * dp[14]) +
-                (vp[8] * dp[15])
+        LPcmSample := (((LVp[7] * LDp[0]) +
+                (LVp[6] * LDp[1]) +
+                (LVp[5] * LDp[2]) +
+                (LVp[4] * LDp[3]) +
+                (LVp[3] * LDp[4]) +
+                (LVp[2] * LDp[5]) +
+                (LVp[1] * LDp[6]) +
+                (LVp[0] * LDp[7]) +
+                (LVp[15] * LDp[8]) +
+                (LVp[14] * LDp[9]) +
+                (LVp[13] * LDp[10]) +
+                (LVp[12] * LDp[11]) +
+                (LVp[11] * LDp[12]) +
+                (LVp[10] * LDp[13]) +
+                (LVp[9] * LDp[14]) +
+                (LVp[8] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     8:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[8] * dp[0]) +
-                (vp[7] * dp[1]) +
-                (vp[6] * dp[2]) +
-                (vp[5] * dp[3]) +
-                (vp[4] * dp[4]) +
-                (vp[3] * dp[5]) +
-                (vp[2] * dp[6]) +
-                (vp[1] * dp[7]) +
-                (vp[0] * dp[8]) +
-                (vp[15] * dp[9]) +
-                (vp[14] * dp[10]) +
-                (vp[13] * dp[11]) +
-                (vp[12] * dp[12]) +
-                (vp[11] * dp[13]) +
-                (vp[10] * dp[14]) +
-                (vp[9] * dp[15])
+        LPcmSample := (((LVp[8] * LDp[0]) +
+                (LVp[7] * LDp[1]) +
+                (LVp[6] * LDp[2]) +
+                (LVp[5] * LDp[3]) +
+                (LVp[4] * LDp[4]) +
+                (LVp[3] * LDp[5]) +
+                (LVp[2] * LDp[6]) +
+                (LVp[1] * LDp[7]) +
+                (LVp[0] * LDp[8]) +
+                (LVp[15] * LDp[9]) +
+                (LVp[14] * LDp[10]) +
+                (LVp[13] * LDp[11]) +
+                (LVp[12] * LDp[12]) +
+                (LVp[11] * LDp[13]) +
+                (LVp[10] * LDp[14]) +
+                (LVp[9] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     9:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[9] * dp[0]) +
-                (vp[8] * dp[1]) +
-                (vp[7] * dp[2]) +
-                (vp[6] * dp[3]) +
-                (vp[5] * dp[4]) +
-                (vp[4] * dp[5]) +
-                (vp[3] * dp[6]) +
-                (vp[2] * dp[7]) +
-                (vp[1] * dp[8]) +
-                (vp[0] * dp[9]) +
-                (vp[15] * dp[10]) +
-                (vp[14] * dp[11]) +
-                (vp[13] * dp[12]) +
-                (vp[12] * dp[13]) +
-                (vp[11] * dp[14]) +
-                (vp[10] * dp[15])
+        LPcmSample := (((LVp[9] * LDp[0]) +
+                (LVp[8] * LDp[1]) +
+                (LVp[7] * LDp[2]) +
+                (LVp[6] * LDp[3]) +
+                (LVp[5] * LDp[4]) +
+                (LVp[4] * LDp[5]) +
+                (LVp[3] * LDp[6]) +
+                (LVp[2] * LDp[7]) +
+                (LVp[1] * LDp[8]) +
+                (LVp[0] * LDp[9]) +
+                (LVp[15] * LDp[10]) +
+                (LVp[14] * LDp[11]) +
+                (LVp[13] * LDp[12]) +
+                (LVp[12] * LDp[13]) +
+                (LVp[11] * LDp[14]) +
+                (LVp[10] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     10:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[10] * dp[0]) +
-                (vp[9] * dp[1]) +
-                (vp[8] * dp[2]) +
-                (vp[7] * dp[3]) +
-                (vp[6] * dp[4]) +
-                (vp[5] * dp[5]) +
-                (vp[4] * dp[6]) +
-                (vp[3] * dp[7]) +
-                (vp[2] * dp[8]) +
-                (vp[1] * dp[9]) +
-                (vp[0] * dp[10]) +
-                (vp[15] * dp[11]) +
-                (vp[14] * dp[12]) +
-                (vp[13] * dp[13]) +
-                (vp[12] * dp[14]) +
-                (vp[11] * dp[15])
+        LPcmSample := (((LVp[10] * LDp[0]) +
+                (LVp[9] * LDp[1]) +
+                (LVp[8] * LDp[2]) +
+                (LVp[7] * LDp[3]) +
+                (LVp[6] * LDp[4]) +
+                (LVp[5] * LDp[5]) +
+                (LVp[4] * LDp[6]) +
+                (LVp[3] * LDp[7]) +
+                (LVp[2] * LDp[8]) +
+                (LVp[1] * LDp[9]) +
+                (LVp[0] * LDp[10]) +
+                (LVp[15] * LDp[11]) +
+                (LVp[14] * LDp[12]) +
+                (LVp[13] * LDp[13]) +
+                (LVp[12] * LDp[14]) +
+                (LVp[11] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     11:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[11] * dp[0]) +
-                (vp[10] * dp[1]) +
-                (vp[9] * dp[2]) +
-                (vp[8] * dp[3]) +
-                (vp[7] * dp[4]) +
-                (vp[6] * dp[5]) +
-                (vp[5] * dp[6]) +
-                (vp[4] * dp[7]) +
-                (vp[3] * dp[8]) +
-                (vp[2] * dp[9]) +
-                (vp[1] * dp[10]) +
-                (vp[0] * dp[11]) +
-                (vp[15] * dp[12]) +
-                (vp[14] * dp[13]) +
-                (vp[13] * dp[14]) +
-                (vp[12] * dp[15])
+        LPcmSample := (((LVp[11] * LDp[0]) +
+                (LVp[10] * LDp[1]) +
+                (LVp[9] * LDp[2]) +
+                (LVp[8] * LDp[3]) +
+                (LVp[7] * LDp[4]) +
+                (LVp[6] * LDp[5]) +
+                (LVp[5] * LDp[6]) +
+                (LVp[4] * LDp[7]) +
+                (LVp[3] * LDp[8]) +
+                (LVp[2] * LDp[9]) +
+                (LVp[1] * LDp[10]) +
+                (LVp[0] * LDp[11]) +
+                (LVp[15] * LDp[12]) +
+                (LVp[14] * LDp[13]) +
+                (LVp[13] * LDp[14]) +
+                (LVp[12] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     12:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[12] * dp[0]) +
-                (vp[11] * dp[1]) +
-                (vp[10] * dp[2]) +
-                (vp[9] * dp[3]) +
-                (vp[8] * dp[4]) +
-                (vp[7] * dp[5]) +
-                (vp[6] * dp[6]) +
-                (vp[5] * dp[7]) +
-                (vp[4] * dp[8]) +
-                (vp[3] * dp[9]) +
-                (vp[2] * dp[10]) +
-                (vp[1] * dp[11]) +
-                (vp[0] * dp[12]) +
-                (vp[15] * dp[13]) +
-                (vp[14] * dp[14]) +
-                (vp[13] * dp[15])
+        LPcmSample := (((LVp[12] * LDp[0]) +
+                (LVp[11] * LDp[1]) +
+                (LVp[10] * LDp[2]) +
+                (LVp[9] * LDp[3]) +
+                (LVp[8] * LDp[4]) +
+                (LVp[7] * LDp[5]) +
+                (LVp[6] * LDp[6]) +
+                (LVp[5] * LDp[7]) +
+                (LVp[4] * LDp[8]) +
+                (LVp[3] * LDp[9]) +
+                (LVp[2] * LDp[10]) +
+                (LVp[1] * LDp[11]) +
+                (LVp[0] * LDp[12]) +
+                (LVp[15] * LDp[13]) +
+                (LVp[14] * LDp[14]) +
+                (LVp[13] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     13:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[13] * dp[0]) +
-                (vp[12] * dp[1]) +
-                (vp[11] * dp[2]) +
-                (vp[10] * dp[3]) +
-                (vp[9] * dp[4]) +
-                (vp[8] * dp[5]) +
-                (vp[7] * dp[6]) +
-                (vp[6] * dp[7]) +
-                (vp[5] * dp[8]) +
-                (vp[4] * dp[9]) +
-                (vp[3] * dp[10]) +
-                (vp[2] * dp[11]) +
-                (vp[1] * dp[12]) +
-                (vp[0] * dp[13]) +
-                (vp[15] * dp[14]) +
-                (vp[14] * dp[15])
+        LPcmSample := (((LVp[13] * LDp[0]) +
+                (LVp[12] * LDp[1]) +
+                (LVp[11] * LDp[2]) +
+                (LVp[10] * LDp[3]) +
+                (LVp[9] * LDp[4]) +
+                (LVp[8] * LDp[5]) +
+                (LVp[7] * LDp[6]) +
+                (LVp[6] * LDp[7]) +
+                (LVp[5] * LDp[8]) +
+                (LVp[4] * LDp[9]) +
+                (LVp[3] * LDp[10]) +
+                (LVp[2] * LDp[11]) +
+                (LVp[1] * LDp[12]) +
+                (LVp[0] * LDp[13]) +
+                (LVp[15] * LDp[14]) +
+                (LVp[14] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     14:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[14] * dp[0]) +
-                (vp[13] * dp[1]) +
-                (vp[12] * dp[2]) +
-                (vp[11] * dp[3]) +
-                (vp[10] * dp[4]) +
-                (vp[9] * dp[5]) +
-                (vp[8] * dp[6]) +
-                (vp[7] * dp[7]) +
-                (vp[6] * dp[8]) +
-                (vp[5] * dp[9]) +
-                (vp[4] * dp[10]) +
-                (vp[3] * dp[11]) +
-                (vp[2] * dp[12]) +
-                (vp[1] * dp[13]) +
-                (vp[0] * dp[14]) +
-                (vp[15] * dp[15])
+        LPcmSample := (((LVp[14] * LDp[0]) +
+                (LVp[13] * LDp[1]) +
+                (LVp[12] * LDp[2]) +
+                (LVp[11] * LDp[3]) +
+                (LVp[10] * LDp[4]) +
+                (LVp[9] * LDp[5]) +
+                (LVp[8] * LDp[6]) +
+                (LVp[7] * LDp[7]) +
+                (LVp[6] * LDp[8]) +
+                (LVp[5] * LDp[9]) +
+                (LVp[4] * LDp[10]) +
+                (LVp[3] * LDp[11]) +
+                (LVp[2] * LDp[12]) +
+                (LVp[1] * LDp[13]) +
+                (LVp[0] * LDp[14]) +
+                (LVp[15] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
 
     15:
     begin
       // fat chance of having this loop unroll
-      dp := @d;
-      while (NativeUInt(dp) < NativeUInt(@d) + (32 * 16 * 4)) do
+      LDp := @d;
+      while (NativeUInt(LDp) < NativeUInt(@d) + (32 * 16 * 4)) do
       begin
-        pcm_sample := (((vp[15] * dp[0]) +
-                (vp[14] * dp[1]) +
-                (vp[13] * dp[2]) +
-                (vp[12] * dp[3]) +
-                (vp[11] * dp[4]) +
-                (vp[10] * dp[5]) +
-                (vp[9] * dp[6]) +
-                (vp[8] * dp[7]) +
-                (vp[7] * dp[8]) +
-                (vp[6] * dp[9]) +
-                (vp[5] * dp[10]) +
-                (vp[4] * dp[11]) +
-                (vp[3] * dp[12]) +
-                (vp[2] * dp[13]) +
-                (vp[1] * dp[14]) +
-                (vp[0] * dp[15])
+        LPcmSample := (((LVp[15] * LDp[0]) +
+                (LVp[14] * LDp[1]) +
+                (LVp[13] * LDp[2]) +
+                (LVp[12] * LDp[3]) +
+                (LVp[11] * LDp[4]) +
+                (LVp[10] * LDp[5]) +
+                (LVp[9] * LDp[6]) +
+                (LVp[8] * LDp[7]) +
+                (LVp[7] * LDp[8]) +
+                (LVp[6] * LDp[9]) +
+                (LVp[5] * LDp[10]) +
+                (LVp[4] * LDp[11]) +
+                (LVp[3] * LDp[12]) +
+                (LVp[2] * LDp[13]) +
+                (LVp[1] * LDp[14]) +
+                (LVp[0] * LDp[15])
                 ) * FScaleFactor);
 
-        Buffer.Append(FChannel, Clip(pcm_sample));
-        inc(PByte(dp), 16*4);
-        inc(PByte(vp), 16*4);
+        ABuffer.Append(FChannel, Clip(LPcmSample));
+        inc(PByte(LDp), 16*4);
+        inc(PByte(LVp), 16*4);
       end;
     end;
   end;
@@ -1081,13 +1090,13 @@ end;
 // TSynthesisFilter.Create
 //
 //==============================================================================
-constructor TSynthesisFilter.Create(ChannelNumber: Cardinal;
-  ScaleFactor: Single);
+constructor TSynthesisFilter.Create(AChannelNumber: Cardinal;
+  AScaleFactor: Single);
 begin
   Reset;
 
-  FChannel := ChannelNumber;
-  FScalefactor := ScaleFactor;
+  FChannel := AChannelNumber;
+  FScalefactor := AScaleFactor;
 end;
 
 //==============================================================================
@@ -1095,10 +1104,10 @@ end;
 // TSynthesisFilter.InputSample
 //
 //==============================================================================
-procedure TSynthesisFilter.InputSample(Sample: Single;
-  SubBandNumber: Cardinal);
+procedure TSynthesisFilter.InputSample(ASample: Single;
+  ASubBandNumber: Cardinal);
 begin
-  FSamples[subbandnumber] := sample;
+  FSamples[ASubBandNumber] := ASample;
 end;
 
 //==============================================================================

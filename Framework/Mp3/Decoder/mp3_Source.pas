@@ -27,12 +27,33 @@ type
   protected
     FIOResult: Integer;
   public
+    /// <summary>
+    ///   Creates the source with no pending I/O error
+    /// </summary>
     constructor Create;
-    function Read(var Buffer; Count: Longint): Longint; virtual; abstract;
-    function Write(const Buffer; Count: Longint): Longint; virtual; abstract;
-    function Seek(Offset: Longint; Origin: Word): Longint; virtual; abstract;
+    /// <summary>
+    ///   Reads up to ACount bytes; returns the number of bytes read
+    /// </summary>
+    function Read(var ABuffer; ACount: Longint): Longint; virtual; abstract;
+    /// <summary>
+    ///   Writes ACount bytes; returns the number of bytes written
+    /// </summary>
+    function Write(const ABuffer; ACount: Longint): Longint; virtual; abstract;
+    /// <summary>
+    ///   Moves the read position, as TStream.Seek does
+    /// </summary>
+    function Seek(AOffset: Longint; AOrigin: Word): Longint; virtual; abstract;
+    /// <summary>
+    ///   Size in bytes of the source
+    /// </summary>
     function Size: Longint; virtual; abstract;
+    /// <summary>
+    ///   Current read position
+    /// </summary>
     function Position: Integer; virtual; abstract;
+    /// <summary>
+    ///   Returns the last I/O error and clears it
+    /// </summary>
     function IOResult: Integer;
   end;
 

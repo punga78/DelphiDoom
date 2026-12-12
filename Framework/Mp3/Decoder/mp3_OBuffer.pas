@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: OBuffer.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -50,6 +48,8 @@
 {$DEFINE SEEK_STOP}
 unit mp3_OBuffer;
 
+{$I Mp3Codegen.inc}
+
 interface
 
 const
@@ -60,18 +60,25 @@ type
   // Abstract base class for audio output classes:
   TOBuffer = class
   public
-    // this function takes a 16 Bit PCM sample
-    procedure Append(Channel: Cardinal; Value: SmallInt); virtual; abstract;
+    /// <summary>
+    ///   Takes a 16 bit PCM sample
+    /// </summary>
+    procedure Append(AChannel: Cardinal; AValue: SmallInt); virtual; abstract;
 
-    // this function should write the samples to the filedescriptor
-    // or directly to the audio hardware
+    /// <summary>
+    ///   Writes the samples to the file or to the audio hardware
+    /// </summary>
     procedure WriteBuffer; virtual; abstract;
 
 {$IFDEF SEEK_STOP}
-    // Clears all data in the buffer (for seeking)
+    /// <summary>
+    ///   Clears all the data in the buffer (for seeking)
+    /// </summary>
     procedure ClearBuffer; virtual; abstract;
 
-    // Notify the buffer that the user has stopped the stream
+    /// <summary>
+    ///   Notifies the buffer that the user has stopped the stream
+    /// </summary>
     procedure SetStopFlag; virtual; abstract;
 {$ENDIF}
   end;
@@ -88,6 +95,9 @@ implementation
 uses
   System.SysUtils;
 
+const
+  SOutputDeviceFailure = 'TOBuffer_Wave(): Output device failure';
+
 //==============================================================================
 //
 // TOBuffer_Wave_Failure
@@ -95,7 +105,7 @@ uses
 //==============================================================================
 procedure TOBuffer_Wave_Failure;
 begin
-  raise Exception.Create('TOBuffer_Wave(): Output device failure');
+  raise Exception.Create(SOutputDeviceFailure);
 end;
 
 end.

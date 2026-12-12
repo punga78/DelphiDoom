@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: InvMDT.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -49,6 +47,8 @@
  *)
 unit mp3_InvMDT;
 
+{$I Mp3Codegen.inc}
+
 interface
 uses
   mp3_Shared;
@@ -58,7 +58,7 @@ uses
 // InvMDCT
 //
 //==============================================================================
-procedure InvMDCT(input: PSingleArray; output: PSingleArray; block_type: Integer);
+procedure InvMDCT(AInput: PSingleArray; AOutput: PSingleArray; ABlock_type: Integer);
 
 implementation
 
@@ -129,159 +129,159 @@ const
 // InvMDCT
 //
 //==============================================================================
-procedure InvMDCT(input: PSingleArray; output: PSingleArray; block_type: Integer);
-var tmp: array[0..17] of Single;
-    win_bt: PSingleArray;
-    i, p: integer;
-    six_i: Integer;
-    pp1, pp2, sum, save: Single;
-    tmp0, tmp1, tmp2, tmp3, tmp4, tmp0_, tmp1_, tmp2_, tmp3_: Single;
-    tmp0o, tmp1o, tmp2o, tmp3o, tmp4o, tmp0_o, tmp1_o, tmp2_o, tmp3_o: Single;
-    i0, i0p12, i6_, e, o: Single;
+procedure InvMDCT(AInput: PSingleArray; AOutput: PSingleArray; ABlock_type: Integer);
+var LTmp: array[0..17] of Single;
+    LWin_bt: PSingleArray;
+    LI, LP: integer;
+    LSix_i: Integer;
+    LPp1, LPp2, LSum, LSave: Single;
+    LTmp0, LTmp1, LTmp2, LTmp3, LTmp4, LTmp0_, LTmp1_, LTmp2_, LTmp3_: Single;
+    LTmp0o, LTmp1o, LTmp2o, LTmp3o, LTmp4o, LTmp0_o, LTmp1_o, LTmp2_o, LTmp3_o: Single;
+    LI0, LI0p12, LI6_, LEven, LOdd: Single;
 begin
-  if (block_type = 2) then
+  if (ABlock_type = 2) then
   begin
-    p := 0;
-    while (p < 36) do
+    LP := 0;
+    while (LP < 36) do
     begin
-      output[p]   := 0.0;
-      output[p+1] := 0.0;
-      output[p+2] := 0.0;
-      output[p+3] := 0.0;
-      output[p+4] := 0.0;
-      output[p+5] := 0.0;
-      output[p+6] := 0.0;
-      output[p+7] := 0.0;
-      output[p+8] := 0.0;
-      inc(p, 9);
+      AOutput[LP]   := 0.0;
+      AOutput[LP+1] := 0.0;
+      AOutput[LP+2] := 0.0;
+      AOutput[LP+3] := 0.0;
+      AOutput[LP+4] := 0.0;
+      AOutput[LP+5] := 0.0;
+      AOutput[LP+6] := 0.0;
+      AOutput[LP+7] := 0.0;
+      AOutput[LP+8] := 0.0;
+      inc(LP, 9);
     end;
 
-    six_i := 0;
-    for i := 0 to 2 do
+    LSix_i := 0;
+    for LI := 0 to 2 do
     begin
       // 12 point IMDCT
       // Begin 12 point IDCT
       // Input aliasing for 12 pt IDCT
-      input[15+i] := input[15+i] + input[12+i];
-      input[12+i] := input[12+i] + input[9+i];
-      input[9+i]  := input[9+i]  + input[6+i];
-      input[6+i]  := input[6+i]  + input[3+i];
-      input[3+i]  := input[3+i]  + input[0+i];
+      AInput[15+LI] := AInput[15+LI] + AInput[12+LI];
+      AInput[12+LI] := AInput[12+LI] + AInput[9+LI];
+      AInput[9+LI]  := AInput[9+LI]  + AInput[6+LI];
+      AInput[6+LI]  := AInput[6+LI]  + AInput[3+LI];
+      AInput[3+LI]  := AInput[3+LI]  + AInput[0+LI];
 
       // Input aliasing on odd indices (for 6 point IDCT)
-      input[15+i] := input[15+i] + input[9+i];
-      input[9+i]  := input[9+i]  + input[3+i];
+      AInput[15+LI] := AInput[15+LI] + AInput[9+LI];
+      AInput[9+LI]  := AInput[9+LI]  + AInput[3+LI];
 
       // 3 point IDCT on even indices
-      pp2 := input[12+i] * 0.500000000;
-      pp1 := input[ 6+i] * 0.866025403;
-      sum := input[0+i] + pp2;
-      tmp[1] := input[0+i] - input[12+i];
-      tmp[0] := sum + pp1;
-      tmp[2] := sum - pp1;
+      LPp2 := AInput[12+LI] * 0.500000000;
+      LPp1 := AInput[ 6+LI] * 0.866025403;
+      LSum := AInput[0+LI] + LPp2;
+      LTmp[1] := AInput[0+LI] - AInput[12+LI];
+      LTmp[0] := LSum + LPp1;
+      LTmp[2] := LSum - LPp1;
       // End 3 point IDCT on even indices
 
       // 3 point IDCT on odd indices (for 6 point IDCT)
-      pp2 := input[15+i] * 0.500000000;
-      pp1 := input[ 9+i] * 0.866025403;
-      sum := input[ 3+i] + pp2;
-      tmp[4] := input[3+i] - input[15+i];
-      tmp[5] := sum + pp1;
-      tmp[3] := sum - pp1;
+      LPp2 := AInput[15+LI] * 0.500000000;
+      LPp1 := AInput[ 9+LI] * 0.866025403;
+      LSum := AInput[ 3+LI] + LPp2;
+      LTmp[4] := AInput[3+LI] - AInput[15+LI];
+      LTmp[5] := LSum + LPp1;
+      LTmp[3] := LSum - LPp1;
       // End 3 point IDCT on odd indices
 
       // Twiddle factors on odd indices (for 6 point IDCT)
-      tmp[3] := tmp[3] * 1.931851653;
-      tmp[4] := tmp[4] * 0.707106781;
-      tmp[5] := tmp[5] * 0.517638090;
+      LTmp[3] := LTmp[3] * 1.931851653;
+      LTmp[4] := LTmp[4] * 0.707106781;
+      LTmp[5] := LTmp[5] * 0.517638090;
 
       // Output butterflies on 2 3 point IDCT's (for 6 point IDCT)
-      save := tmp[0];
-      tmp[0] := tmp[0] + tmp[5];
-      tmp[5] := save - tmp[5];
-      save := tmp[1];
-      tmp[1] := tmp[1] + tmp[4];
-      tmp[4] := save - tmp[4];
-      save := tmp[2];
-      tmp[2] := tmp[2] + tmp[3];
-      tmp[3] := save - tmp[3];
+      LSave := LTmp[0];
+      LTmp[0] := LTmp[0] + LTmp[5];
+      LTmp[5] := LSave - LTmp[5];
+      LSave := LTmp[1];
+      LTmp[1] := LTmp[1] + LTmp[4];
+      LTmp[4] := LSave - LTmp[4];
+      LSave := LTmp[2];
+      LTmp[2] := LTmp[2] + LTmp[3];
+      LTmp[3] := LSave - LTmp[3];
       // End 6 point IDCT
 
       // Twiddle factors on indices (for 12 point IDCT)
-      tmp[0] := tmp[0] * 0.504314480;
-      tmp[1] := tmp[1] * 0.541196100;
-      tmp[2] := tmp[2] * 0.630236207;
-      tmp[3] := tmp[3] * 0.821339815;
-      tmp[4] := tmp[4] * 1.306562965;
-      tmp[5] := tmp[5] * 3.830648788;
+      LTmp[0] := LTmp[0] * 0.504314480;
+      LTmp[1] := LTmp[1] * 0.541196100;
+      LTmp[2] := LTmp[2] * 0.630236207;
+      LTmp[3] := LTmp[3] * 0.821339815;
+      LTmp[4] := LTmp[4] * 1.306562965;
+      LTmp[5] := LTmp[5] * 3.830648788;
       // End 12 point IDCT
 
       // Shift to 12 point modified IDCT, multiply by window type 2
-      tmp[8]  := -tmp[0] * 0.793353340;
-      tmp[9]  := -tmp[0] * 0.608761429;
-      tmp[7]  := -tmp[1] * 0.923879532;
-      tmp[10] := -tmp[1] * 0.382683432;
-      tmp[6]  := -tmp[2] * 0.991444861;
-      tmp[11] := -tmp[2] * 0.130526192;
+      LTmp[8]  := -LTmp[0] * 0.793353340;
+      LTmp[9]  := -LTmp[0] * 0.608761429;
+      LTmp[7]  := -LTmp[1] * 0.923879532;
+      LTmp[10] := -LTmp[1] * 0.382683432;
+      LTmp[6]  := -LTmp[2] * 0.991444861;
+      LTmp[11] := -LTmp[2] * 0.130526192;
 
-      tmp[0]  :=  tmp[3];
-      tmp[1]  :=  tmp[4] * 0.382683432;
-      tmp[2]  :=  tmp[5] * 0.608761429;
+      LTmp[0]  :=  LTmp[3];
+      LTmp[1]  :=  LTmp[4] * 0.382683432;
+      LTmp[2]  :=  LTmp[5] * 0.608761429;
 
-      tmp[3]  := -tmp[5] * 0.793353340;
-      tmp[4]  := -tmp[4] * 0.923879532;
-      tmp[5]  := -tmp[0] * 0.991444861;
+      LTmp[3]  := -LTmp[5] * 0.793353340;
+      LTmp[4]  := -LTmp[4] * 0.923879532;
+      LTmp[5]  := -LTmp[0] * 0.991444861;
 
-      tmp[0]  :=  tmp[0] * 0.130526192;
+      LTmp[0]  :=  LTmp[0] * 0.130526192;
 
-      output[six_i + 6]  := output[six_i + 6]  + tmp[0];
-      output[six_i + 7]  := output[six_i + 7]  + tmp[1];
-      output[six_i + 8]  := output[six_i + 8]  + tmp[2];
-      output[six_i + 9]  := output[six_i + 9]  + tmp[3];
-      output[six_i + 10] := output[six_i + 10] + tmp[4];
-      output[six_i + 11] := output[six_i + 11] + tmp[5];
-      output[six_i + 12] := output[six_i + 12] + tmp[6];
-      output[six_i + 13] := output[six_i + 13] + tmp[7];
-      output[six_i + 14] := output[six_i + 14] + tmp[8];
-      output[six_i + 15] := output[six_i + 15] + tmp[9];
-      output[six_i + 16] := output[six_i + 16] + tmp[10];
-      output[six_i + 17] := output[six_i + 17] + tmp[11];
+      AOutput[LSix_i + 6]  := AOutput[LSix_i + 6]  + LTmp[0];
+      AOutput[LSix_i + 7]  := AOutput[LSix_i + 7]  + LTmp[1];
+      AOutput[LSix_i + 8]  := AOutput[LSix_i + 8]  + LTmp[2];
+      AOutput[LSix_i + 9]  := AOutput[LSix_i + 9]  + LTmp[3];
+      AOutput[LSix_i + 10] := AOutput[LSix_i + 10] + LTmp[4];
+      AOutput[LSix_i + 11] := AOutput[LSix_i + 11] + LTmp[5];
+      AOutput[LSix_i + 12] := AOutput[LSix_i + 12] + LTmp[6];
+      AOutput[LSix_i + 13] := AOutput[LSix_i + 13] + LTmp[7];
+      AOutput[LSix_i + 14] := AOutput[LSix_i + 14] + LTmp[8];
+      AOutput[LSix_i + 15] := AOutput[LSix_i + 15] + LTmp[9];
+      AOutput[LSix_i + 16] := AOutput[LSix_i + 16] + LTmp[10];
+      AOutput[LSix_i + 17] := AOutput[LSix_i + 17] + LTmp[11];
 
-      inc(six_i, 6);
+      inc(LSix_i, 6);
     end;
   end
   else
   begin
     // 36 point IDCT
     // input aliasing for 36 point IDCT
-    input[17] := input[17] + input[16];
-    input[16] := input[16] + input[15];
-    input[15] := input[15] + input[14];
-    input[14] := input[14] + input[13];
-    input[13] := input[13] + input[12];
-    input[12] := input[12] + input[11];
-    input[11] := input[11] + input[10];
-    input[10] := input[10] + input[9];
-    input[9]  := input[9]  + input[8];
-    input[8]  := input[8]  + input[7];
-    input[7]  := input[7]  + input[6];
-    input[6]  := input[6]  + input[5];
-    input[5]  := input[5]  + input[4];
-    input[4]  := input[4]  + input[3];
-    input[3]  := input[3]  + input[2];
-    input[2]  := input[2]  + input[1];
-    input[1]  := input[1]  + input[0];
+    AInput[17] := AInput[17] + AInput[16];
+    AInput[16] := AInput[16] + AInput[15];
+    AInput[15] := AInput[15] + AInput[14];
+    AInput[14] := AInput[14] + AInput[13];
+    AInput[13] := AInput[13] + AInput[12];
+    AInput[12] := AInput[12] + AInput[11];
+    AInput[11] := AInput[11] + AInput[10];
+    AInput[10] := AInput[10] + AInput[9];
+    AInput[9]  := AInput[9]  + AInput[8];
+    AInput[8]  := AInput[8]  + AInput[7];
+    AInput[7]  := AInput[7]  + AInput[6];
+    AInput[6]  := AInput[6]  + AInput[5];
+    AInput[5]  := AInput[5]  + AInput[4];
+    AInput[4]  := AInput[4]  + AInput[3];
+    AInput[3]  := AInput[3]  + AInput[2];
+    AInput[2]  := AInput[2]  + AInput[1];
+    AInput[1]  := AInput[1]  + AInput[0];
     // 18 point IDCT for odd indices
 
     // input aliasing for 18 point IDCT
-    input[17] := input[17] + input[15];
-    input[15] := input[15] + input[13];
-    input[13] := input[13] + input[11];
-    input[11] := input[11] + input[9];
-    input[9]  := input[9]  + input[7];
-    input[7]  := input[7]  + input[5];
-    input[5]  := input[5]  + input[3];
-    input[3]  := input[3]  + input[1];
+    AInput[17] := AInput[17] + AInput[15];
+    AInput[15] := AInput[15] + AInput[13];
+    AInput[13] := AInput[13] + AInput[11];
+    AInput[11] := AInput[11] + AInput[9];
+    AInput[9]  := AInput[9]  + AInput[7];
+    AInput[7]  := AInput[7]  + AInput[5];
+    AInput[5]  := AInput[5]  + AInput[3];
+    AInput[3]  := AInput[3]  + AInput[1];
 
 // Fast 9 Point Inverse Discrete Cosine Transform
 //
@@ -296,41 +296,41 @@ begin
 
     // 9 point IDCT on even indices
     // 5 points on odd indices (not realy an IDCT)
-    i0 := input[0] + input[0];
-    i0p12 := i0 + input[12];
+    LI0 := AInput[0] + AInput[0];
+    LI0p12 := LI0 + AInput[12];
 
-    tmp0 := i0p12 + input[4] * 1.8793852415718  + input[8] * 1.532088886238 + input[16] * 0.34729635533386;
-    tmp1 := i0    + input[4]                    - input[8] - input[12] - input[12] - input[16];
-    tmp2 := i0p12 - input[4] * 0.34729635533386 - input[8] * 1.8793852415718  + input[16] * 1.532088886238;
-    tmp3 := i0p12 - input[4] * 1.532088886238   + input[8] * 0.34729635533386 - input[16] * 1.8793852415718;
-    tmp4 := input[0] - input[4]                 + input[8] - input[12]          + input[16];
+    LTmp0 := LI0p12 + AInput[4] * 1.8793852415718  + AInput[8] * 1.532088886238 + AInput[16] * 0.34729635533386;
+    LTmp1 := LI0    + AInput[4]                    - AInput[8] - AInput[12] - AInput[12] - AInput[16];
+    LTmp2 := LI0p12 - AInput[4] * 0.34729635533386 - AInput[8] * 1.8793852415718  + AInput[16] * 1.532088886238;
+    LTmp3 := LI0p12 - AInput[4] * 1.532088886238   + AInput[8] * 0.34729635533386 - AInput[16] * 1.8793852415718;
+    LTmp4 := AInput[0] - AInput[4]                 + AInput[8] - AInput[12]          + AInput[16];
 
     // 4 points on even indices
-    i6_ := input[6] * 1.732050808;    // Sqrt[3]
+    LI6_ := AInput[6] * 1.732050808;    // Sqrt[3]
 
-    tmp0_ := input[2] * 1.9696155060244  + i6_ + input[10] * 1.2855752193731  + input[14] * 0.68404028665134;
-    tmp1_ := (input[2]                        - input[10]                   - input[14]) * 1.732050808;
-    tmp2_ := input[2] * 1.2855752193731  - i6_ - input[10] * 0.68404028665134 + input[14] * 1.9696155060244;
-    tmp3_ := input[2] * 0.68404028665134 - i6_ + input[10] * 1.9696155060244  - input[14] * 1.2855752193731;
+    LTmp0_ := AInput[2] * 1.9696155060244  + LI6_ + AInput[10] * 1.2855752193731  + AInput[14] * 0.68404028665134;
+    LTmp1_ := (AInput[2]                        - AInput[10]                   - AInput[14]) * 1.732050808;
+    LTmp2_ := AInput[2] * 1.2855752193731  - LI6_ - AInput[10] * 0.68404028665134 + AInput[14] * 1.9696155060244;
+    LTmp3_ := AInput[2] * 0.68404028665134 - LI6_ + AInput[10] * 1.9696155060244  - AInput[14] * 1.2855752193731;
 
     // 9 point IDCT on odd indices
     // 5 points on odd indices (not realy an IDCT)
-    i0 := input[0+1] + input[0+1];
-    i0p12 := i0 + input[12+1];
+    LI0 := AInput[0+1] + AInput[0+1];
+    LI0p12 := LI0 + AInput[12+1];
 
-    tmp0o := i0p12   + input[4+1] * 1.8793852415718  + input[8+1]*1.532088886238 + input[16+1] * 0.34729635533386;
-    tmp1o := i0      + input[4+1]                   - input[8+1] - input[12+1] - input[12+1] - input[16+1];
-    tmp2o := i0p12   - input[4+1] * 0.34729635533386 - input[8+1] * 1.8793852415718 + input[16+1] * 1.532088886238;
-    tmp3o := i0p12   - input[4+1] * 1.532088886238   + input[8+1] * 0.34729635533386 - input[16+1] * 1.8793852415718;
-    tmp4o := (input[0+1] - input[4+1] + input[8+1] - input[12+1] + input[16+1]) * 0.707106781;  // Twiddled
+    LTmp0o := LI0p12   + AInput[4+1] * 1.8793852415718  + AInput[8+1]*1.532088886238 + AInput[16+1] * 0.34729635533386;
+    LTmp1o := LI0      + AInput[4+1]                   - AInput[8+1] - AInput[12+1] - AInput[12+1] - AInput[16+1];
+    LTmp2o := LI0p12   - AInput[4+1] * 0.34729635533386 - AInput[8+1] * 1.8793852415718 + AInput[16+1] * 1.532088886238;
+    LTmp3o := LI0p12   - AInput[4+1] * 1.532088886238   + AInput[8+1] * 0.34729635533386 - AInput[16+1] * 1.8793852415718;
+    LTmp4o := (AInput[0+1] - AInput[4+1] + AInput[8+1] - AInput[12+1] + AInput[16+1]) * 0.707106781;  // Twiddled
 
     // 4 points on even indices
-    i6_ := input[6+1] * 1.732050808;  // Sqrt[3]
+    LI6_ := AInput[6+1] * 1.732050808;  // Sqrt[3]
 
-    tmp0_o := input[2+1] * 1.9696155060244 + i6_ + input[10+1] * 1.2855752193731  + input[14+1] * 0.68404028665134;
-    tmp1_o := (input[2+1]                        - input[10+1]                   - input[14+1]) * 1.732050808;
-    tmp2_o := input[2+1] * 1.2855752193731 - i6_ - input[10+1] * 0.68404028665134 + input[14+1] * 1.9696155060244;
-    tmp3_o := input[2+1] * 0.68404028665134 - i6_ + input[10+1] * 1.9696155060244  - input[14+1] * 1.2855752193731;
+    LTmp0_o := AInput[2+1] * 1.9696155060244 + LI6_ + AInput[10+1] * 1.2855752193731  + AInput[14+1] * 0.68404028665134;
+    LTmp1_o := (AInput[2+1]                        - AInput[10+1]                   - AInput[14+1]) * 1.732050808;
+    LTmp2_o := AInput[2+1] * 1.2855752193731 - LI6_ - AInput[10+1] * 0.68404028665134 + AInput[14+1] * 1.9696155060244;
+    LTmp3_o := AInput[2+1] * 0.68404028665134 - LI6_ + AInput[10+1] * 1.9696155060244  - AInput[14+1] * 1.2855752193731;
 
     // Twiddle factors on odd indices
     // and
@@ -338,84 +338,84 @@ begin
     // and
     // twiddle factors for 36 point IDCT
 
-    e := tmp0 + tmp0_;
-    o := (tmp0o + tmp0_o) * 0.501909918;
-    tmp[0] := e + o;
-    tmp[17] := e - o;
-    e := tmp1 + tmp1_;
-    o := (tmp1o + tmp1_o) * 0.517638090;
-    tmp[1] := e + o;
-    tmp[16] := e - o;
-    e := tmp2 + tmp2_;
-    o := (tmp2o + tmp2_o) * 0.551688959;
-    tmp[2] := e + o;
-    tmp[15] := e - o;
-    e := tmp3 + tmp3_;
-    o := (tmp3o + tmp3_o) * 0.610387294;
-    tmp[3] := e + o;
-    tmp[14] := e - o;
-    tmp[4] := tmp4 + tmp4o;
-    tmp[13] := tmp4 - tmp4o;
-    e := tmp3 - tmp3_;
-    o := (tmp3o - tmp3_o) * 0.871723397;
-    tmp[5] := e + o;
-    tmp[12] := e - o;
-    e := tmp2 - tmp2_;
-    o := (tmp2o - tmp2_o) * 1.183100792;
-    tmp[6] := e + o;
-    tmp[11] := e - o;
-    e := tmp1 - tmp1_;
-    o := (tmp1o - tmp1_o) * 1.931851653;
-    tmp[7] := e + o;
-    tmp[10] := e - o;
-    e := tmp0 - tmp0_;
-    o := (tmp0o - tmp0_o) * 5.736856623;
-    tmp[8] := e + o;
-    tmp[9] := e - o;
+    LEven := LTmp0 + LTmp0_;
+    LOdd := (LTmp0o + LTmp0_o) * 0.501909918;
+    LTmp[0] := LEven + LOdd;
+    LTmp[17] := LEven - LOdd;
+    LEven := LTmp1 + LTmp1_;
+    LOdd := (LTmp1o + LTmp1_o) * 0.517638090;
+    LTmp[1] := LEven + LOdd;
+    LTmp[16] := LEven - LOdd;
+    LEven := LTmp2 + LTmp2_;
+    LOdd := (LTmp2o + LTmp2_o) * 0.551688959;
+    LTmp[2] := LEven + LOdd;
+    LTmp[15] := LEven - LOdd;
+    LEven := LTmp3 + LTmp3_;
+    LOdd := (LTmp3o + LTmp3_o) * 0.610387294;
+    LTmp[3] := LEven + LOdd;
+    LTmp[14] := LEven - LOdd;
+    LTmp[4] := LTmp4 + LTmp4o;
+    LTmp[13] := LTmp4 - LTmp4o;
+    LEven := LTmp3 - LTmp3_;
+    LOdd := (LTmp3o - LTmp3_o) * 0.871723397;
+    LTmp[5] := LEven + LOdd;
+    LTmp[12] := LEven - LOdd;
+    LEven := LTmp2 - LTmp2_;
+    LOdd := (LTmp2o - LTmp2_o) * 1.183100792;
+    LTmp[6] := LEven + LOdd;
+    LTmp[11] := LEven - LOdd;
+    LEven := LTmp1 - LTmp1_;
+    LOdd := (LTmp1o - LTmp1_o) * 1.931851653;
+    LTmp[7] := LEven + LOdd;
+    LTmp[10] := LEven - LOdd;
+    LEven := LTmp0 - LTmp0_;
+    LOdd := (LTmp0o - LTmp0_o) * 5.736856623;
+    LTmp[8] := LEven + LOdd;
+    LTmp[9] := LEven - LOdd;
 
     // end 36 point IDCT */
 
     // shift to modified IDCT
-    win_bt := @win[block_type];
+    LWin_bt := @win[ABlock_type];
 
-    output[0]  := -tmp[9]  * win_bt[0];
-    output[1]  := -tmp[10] * win_bt[1];
-    output[2]  := -tmp[11] * win_bt[2];
-    output[3]  := -tmp[12] * win_bt[3];
-    output[4]  := -tmp[13] * win_bt[4];
-    output[5]  := -tmp[14] * win_bt[5];
-    output[6]  := -tmp[15] * win_bt[6];
-    output[7]  := -tmp[16] * win_bt[7];
-    output[8]  := -tmp[17] * win_bt[8];
+    AOutput[0]  := -LTmp[9]  * LWin_bt[0];
+    AOutput[1]  := -LTmp[10] * LWin_bt[1];
+    AOutput[2]  := -LTmp[11] * LWin_bt[2];
+    AOutput[3]  := -LTmp[12] * LWin_bt[3];
+    AOutput[4]  := -LTmp[13] * LWin_bt[4];
+    AOutput[5]  := -LTmp[14] * LWin_bt[5];
+    AOutput[6]  := -LTmp[15] * LWin_bt[6];
+    AOutput[7]  := -LTmp[16] * LWin_bt[7];
+    AOutput[8]  := -LTmp[17] * LWin_bt[8];
 
-    output[9]  :=  tmp[17] * win_bt[9];
-    output[10] :=  tmp[16] * win_bt[10];
-    output[11] :=  tmp[15] * win_bt[11];
-    output[12] :=  tmp[14] * win_bt[12];
-    output[13] :=  tmp[13] * win_bt[13];
-    output[14] :=  tmp[12] * win_bt[14];
-    output[15] :=  tmp[11] * win_bt[15];
-    output[16] :=  tmp[10] * win_bt[16];
-    output[17] :=  tmp[9]  * win_bt[17];
-    output[18] :=  tmp[8]  * win_bt[18];
-    output[19] :=  tmp[7]  * win_bt[19];
-    output[20] :=  tmp[6]  * win_bt[20];
-    output[21] :=  tmp[5]  * win_bt[21];
-    output[22] :=  tmp[4]  * win_bt[22];
-    output[23] :=  tmp[3]  * win_bt[23];
-    output[24] :=  tmp[2]  * win_bt[24];
-    output[25] :=  tmp[1]  * win_bt[25];
-    output[26] :=  tmp[0]  * win_bt[26];
+    AOutput[9]  :=  LTmp[17] * LWin_bt[9];
+    AOutput[10] :=  LTmp[16] * LWin_bt[10];
+    AOutput[11] :=  LTmp[15] * LWin_bt[11];
+    AOutput[12] :=  LTmp[14] * LWin_bt[12];
+    AOutput[13] :=  LTmp[13] * LWin_bt[13];
+    AOutput[14] :=  LTmp[12] * LWin_bt[14];
+    AOutput[15] :=  LTmp[11] * LWin_bt[15];
+    AOutput[16] :=  LTmp[10] * LWin_bt[16];
+    AOutput[17] :=  LTmp[9]  * LWin_bt[17];
+    AOutput[18] :=  LTmp[8]  * LWin_bt[18];
+    AOutput[19] :=  LTmp[7]  * LWin_bt[19];
+    AOutput[20] :=  LTmp[6]  * LWin_bt[20];
+    AOutput[21] :=  LTmp[5]  * LWin_bt[21];
+    AOutput[22] :=  LTmp[4]  * LWin_bt[22];
+    AOutput[23] :=  LTmp[3]  * LWin_bt[23];
+    AOutput[24] :=  LTmp[2]  * LWin_bt[24];
+    AOutput[25] :=  LTmp[1]  * LWin_bt[25];
+    AOutput[26] :=  LTmp[0]  * LWin_bt[26];
 
-    output[27] :=  tmp[0]  * win_bt[27];
-    output[28] :=  tmp[1]  * win_bt[28];
-    output[29] :=  tmp[2]  * win_bt[29];
-    output[30] :=  tmp[3]  * win_bt[30];
-    output[31] :=  tmp[4]  * win_bt[31];
-    output[32] :=  tmp[5]  * win_bt[32];
-    output[33] :=  tmp[6]  * win_bt[33];
-    output[34] :=  tmp[7]  * win_bt[34];
-    output[35] :=  tmp[8]  * win_bt[35];
+    AOutput[27] :=  LTmp[0]  * LWin_bt[27];
+    AOutput[28] :=  LTmp[1]  * LWin_bt[28];
+    AOutput[29] :=  LTmp[2]  * LWin_bt[29];
+    AOutput[30] :=  LTmp[3]  * LWin_bt[30];
+    AOutput[31] :=  LTmp[4]  * LWin_bt[31];
+    AOutput[32] :=  LTmp[5]  * LWin_bt[32];
+    AOutput[33] :=  LTmp[6]  * LWin_bt[33];
+    AOutput[34] :=  LTmp[7]  * LWin_bt[34];
+    AOutput[35] :=  LTmp[8]  * LWin_bt[35];
   end;
 end;
 
