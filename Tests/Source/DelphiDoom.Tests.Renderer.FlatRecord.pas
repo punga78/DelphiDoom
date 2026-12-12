@@ -69,7 +69,7 @@ begin
   Assert.AreEqual(0, LFlat.Size, 'size');
   Assert.AreEqual(0, Integer(LFlat.Width), 'width');
   Assert.AreEqual(0, Integer(LFlat.Height), 'height');
-  Assert.IsTrue(LFlat.Flat32 = nil, 'flat32');
+  Assert.IsFalse(Assigned(LFlat.Flat32), 'flat32');
 end;
 
 procedure TTestRendererFlatRecord.DovrebbeAzzerareDimensioniESizeDelFlatOpenGl;
