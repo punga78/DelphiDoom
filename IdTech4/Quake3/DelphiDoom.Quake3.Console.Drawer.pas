@@ -22,7 +22,8 @@ type
   /// <summary>
   ///   The open console over the upper half of the screen of 640x480: its background, the red line under it, the
   ///   last printed lines and the line being typed with the characters of the game and the blinking cursor. With the
-  ///   console up, the notify lines at the top of the screen. No scrolling, no animation, no version text
+  ///   console up, the notify lines at the top of the screen. A view scrolled back has a row of red "^" under the
+  ///   text. No animation, no version text
   /// </summary>
   TQ3ConsoleDrawer = class(TInterfacedObject, IQ3ConsoleOverlay)
   strict private
@@ -35,6 +36,7 @@ type
     procedure DrawChar(AX, AY: Integer; AChar: Byte; AShader: Integer);
     procedure DrawCells(const ACells: TQ3ConsoleCells; AY: Integer; var AColor: Integer; AShader: Integer);
     procedure DrawText;
+    procedure DrawBackArrows(AShader: Integer);
     procedure DrawInput;
     procedure DrawNotify;
     procedure SetTextColor(AColor: Integer);
@@ -66,6 +68,10 @@ const
   // lines - 3 * SMALLCHAR_HEIGHT: the last printed line of the open console
   TEXT_Y = 192;
   COLOR_WHITE = 7;
+  COLOR_RED = 1;
+  // con.linewidth, and an arrow every ARROW_STEP columns
+  CONSOLE_COLUMNS = 78;
+  ARROW_STEP = 4;
   // g_color_table: black, red, green, yellow, blue, cyan, magenta, white
   COLOR_TABLE: array[0..COLOR_WHITE, 0..2] of Byte = (
     (0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0), (0, 0, 1), (0, 1, 1), (1, 0, 1), (1, 1, 1));
@@ -156,6 +162,20 @@ begin
   end;
 end;
 
+// the view is scrolled back: there is more below
+procedure TQ3ConsoleDrawer.DrawBackArrows(AShader: Integer);
+var
+  LColumn: Integer;
+begin
+  SetTextColor(COLOR_RED);
+  LColumn := 0;
+  while LColumn < CONSOLE_COLUMNS do
+  begin
+    DrawChar((LColumn + 1) * SMALLCHAR_WIDTH, TEXT_Y, Ord('^'), AShader);
+    Inc(LColumn, ARROW_STEP);
+  end;
+end;
+
 // from the bottom up, until the top of the screen or the start of the text
 procedure TQ3ConsoleDrawer.DrawText;
 var
@@ -163,14 +183,21 @@ var
   LCells: TQ3ConsoleCells;
   LRow: Integer;
   LColor: Integer;
+  LBottom: Integer;
 begin
   LChars := FCanvas.RegisterShader('gfx/2d/bigchars');
+  LBottom := TEXT_Y;
+  if FLines.IsScrolledBack then
+  begin
+    DrawBackArrows(LChars);
+    Dec(LBottom, SMALLCHAR_HEIGHT);
+  end;
   LColor := COLOR_WHITE;
   SetTextColor(LColor);
   LRow := 0;
-  while (TEXT_Y - LRow * SMALLCHAR_HEIGHT >= 0) and FLines.LineFromBottom(LRow, LCells) do
+  while (LBottom - LRow * SMALLCHAR_HEIGHT >= 0) and FLines.LineFromBottom(LRow, LCells) do
   begin
-    DrawCells(LCells, TEXT_Y - LRow * SMALLCHAR_HEIGHT, LColor, LChars);
+    DrawCells(LCells, LBottom - LRow * SMALLCHAR_HEIGHT, LColor, LChars);
     Inc(LRow);
   end;
 end;

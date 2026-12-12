@@ -18,6 +18,13 @@ type
   /// <summary>A line of the console: a cell has the color (0..7) in the high byte and the character in the low one</summary>
   TQ3ConsoleCells = TArray<Word>;
 
+  /// <summary>field_t: a typed line with the place of its cursor and of the first column shown</summary>
+  TQ3ConsoleFieldState = record
+    Text: AnsiString;
+    Cursor: Integer;
+    Scroll: Integer;
+  end;
+
   /// <summary>Com_Printf towards the console of the window: the text with its color codes</summary>
   // stile-ok: S05 contratti della console
   IQ3ConsoleTranscript = interface
@@ -38,10 +45,27 @@ type
   // stile-ok: S05 contratti della console
   IQ3ConsoleLines = interface(IQ3ConsoleNotify)
     ['{C6E90B25-7F14-4A8B-B3D2-18A5E0D74F6C}']
-    /// <summary>The line ARow lines above the last one written (0: the last); False when there are no more</summary>
+    /// <summary>The line ARow lines above the bottom of the view (0: the lowest); False when there are no more.
+    /// The view follows the last line written unless the player scrolled back</summary>
     function LineFromBottom(ARow: Integer; out ACells: TQ3ConsoleCells): Boolean;
     /// <summary>The notify lines not older than ADurationMilliseconds, the oldest first</summary>
     function NotifyLines(ADurationMilliseconds: Single): TArray<TQ3ConsoleCells>;
+    /// <summary>The bottom of the view is not the last line written (con.display <> con.current)</summary>
+    function IsScrolledBack: Boolean;
+  end;
+
+  /// <summary>The keys that move the view over the printed text</summary>
+  // stile-ok: S05 contratti della console
+  IQ3ConsoleScrolling = interface
+    ['{5E13C8A0-4D72-49B6-9A2F-71C0E6B8D345}']
+    /// <summary>Con_PageUp: two lines back, not past the start of the ring</summary>
+    procedure PageUp;
+    /// <summary>Con_PageDown: two lines on, not past the last one</summary>
+    procedure PageDown;
+    /// <summary>Con_Top</summary>
+    procedure ScrollTop;
+    /// <summary>Con_Bottom</summary>
+    procedure ScrollBottom;
   end;
 
   /// <summary>Whether the console of the client is down (KEYCATCH_CONSOLE)</summary>

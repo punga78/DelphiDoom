@@ -3,8 +3,9 @@
 {  DelphiDoom: Quake III program - the printed text of the client console      }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software):                 }
-{  CL_ConsolePrint, Con_Linefeed, Con_ClearNotify, Con_CheckResize and the     }
-{  lines picked by Con_DrawSolidConsole and Con_DrawNotify (cl_console.c).     }
+{  CL_ConsolePrint, Con_Linefeed, Con_ClearNotify, Con_CheckResize, Con_PageUp,}
+{  Con_PageDown, Con_Top, Con_Bottom and the lines picked by                   }
+{  Con_DrawSolidConsole and Con_DrawNotify (cl_console.c).                     }
 {  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the     }
 {  Quake III Arena source code and is therefore available under the GNU        }
 {  General Public License, version 2 or (at your option) any later version.    }
@@ -21,16 +22,19 @@ uses
 type
   /// <summary>
   ///   con.text: a ring of 420 lines of 78 cells (color in the high byte, character in the low one) with the time of
-  ///   the last 4 lines for the notify ones. A screen of 640x480 never resizes it and there is no scrolling back.
+  ///   the last 4 lines for the notify ones. A screen of 640x480 never resizes it. The view stays where the player
+  ///   scrolled it while new lines are printed, also after the console is closed and opened again.
   ///   As in the C compiled with a signed char, a character from 128 to 255 breaks a word and is always white
   /// </summary>
-  TQ3ConsoleScrollBuffer = class(TInterfacedObject, IQ3ConsoleTranscript, IQ3ConsoleNotify, IQ3ConsoleLines)
+  TQ3ConsoleScrollBuffer = class(TInterfacedObject, IQ3ConsoleTranscript, IQ3ConsoleNotify, IQ3ConsoleLines,
+    IQ3ConsoleScrolling)
   strict private
     const
       // SCREEN_WIDTH / SMALLCHAR_WIDTH - 2 and CON_TEXTSIZE / linewidth
       LINE_WIDTH = 78;
       TOTAL_LINES = 32768 div LINE_WIDTH;
       NOTIFY_LINES = 4;
+      SCROLL_LINES = 2;
       WHITE = 7;
       BLANK = (WHITE shl 8) or Ord(' ');
       SKIP_NOTIFY: AnsiString = '[skipnotify]';
@@ -39,9 +43,12 @@ type
       FCells: TArray<Word>;
       FCurrent: Integer;
       FColumn: Integer;
+      // con.display: the line at the bottom of the view
+      FDisplay: Integer;
       // cls.realtime of the line; 0: not a notify line
       FTimes: array[0..NOTIFY_LINES - 1] of Integer;
     procedure ClearLine(ALine: Integer);
+    procedure LimitBackScroll;
     function CopyLine(ALine: Integer): TQ3ConsoleCells;
     procedure Linefeed(ASkipNotify: Boolean);
     procedure PutChar(AChar: Byte; AColor: Integer; ASkipNotify: Boolean);
@@ -59,6 +66,16 @@ type
     function LineFromBottom(ARow: Integer; out ACells: TQ3ConsoleCells): Boolean;
     /// <inheritdoc/>
     function NotifyLines(ADurationMilliseconds: Single): TArray<TQ3ConsoleCells>;
+    /// <inheritdoc/>
+    function IsScrolledBack: Boolean;
+    /// <inheritdoc/>
+    procedure PageUp;
+    /// <inheritdoc/>
+    procedure PageDown;
+    /// <inheritdoc/>
+    procedure ScrollTop;
+    /// <inheritdoc/>
+    procedure ScrollBottom;
   end;
 
 implementation
@@ -78,6 +95,7 @@ begin
     FCells[LIndex] := BLANK;
   // Con_CheckResize: the first line printed is the last of the ring
   FCurrent := TOTAL_LINES - 1;
+  FDisplay := FCurrent;
 end;
 
 // Q_IsColorString
@@ -118,6 +136,9 @@ begin
   else
     FTimes[FCurrent mod NOTIFY_LINES] := FMilliseconds();
   FColumn := 0;
+  // a view scrolled back does not move
+  if FDisplay = FCurrent then
+    Inc(FDisplay);
   Inc(FCurrent);
   ClearLine(FCurrent);
 end;
@@ -205,7 +226,7 @@ var
   LLine: Integer;
 begin
   ACells := nil;
-  LLine := FCurrent;
+  LLine := FDisplay;
   // a line with nothing on it yet is not shown
   if FColumn = 0 then
     Dec(LLine);
@@ -235,6 +256,43 @@ begin
     end;
   end;
   SetLength(Result, LCount);
+end;
+
+function TQ3ConsoleScrollBuffer.IsScrolledBack: Boolean;
+begin
+  Result := FDisplay <> FCurrent;
+end;
+
+procedure TQ3ConsoleScrollBuffer.LimitBackScroll;
+begin
+  if FCurrent - FDisplay >= TOTAL_LINES then
+    FDisplay := FCurrent - TOTAL_LINES + 1;
+end;
+
+procedure TQ3ConsoleScrollBuffer.PageUp;
+begin
+  Dec(FDisplay, SCROLL_LINES);
+  LimitBackScroll;
+end;
+
+procedure TQ3ConsoleScrollBuffer.PageDown;
+begin
+  Inc(FDisplay, SCROLL_LINES);
+  if FDisplay > FCurrent then
+    FDisplay := FCurrent;
+end;
+
+// as in the C the top is the line TOTAL_LINES until the ring is full twice: only the first lines printed are seen,
+// and with nothing printed yet the view is past the last line
+procedure TQ3ConsoleScrollBuffer.ScrollTop;
+begin
+  FDisplay := TOTAL_LINES;
+  LimitBackScroll;
+end;
+
+procedure TQ3ConsoleScrollBuffer.ScrollBottom;
+begin
+  FDisplay := FCurrent;
 end;
 
 end.

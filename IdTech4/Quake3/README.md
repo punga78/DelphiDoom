@@ -58,7 +58,11 @@ I tasti delle armi sono quelli del `default.cfg` del gioco: il testo del bind va
 
 Come `Console_Key` e i `Field_*` di `cl_keys.c`: il tasto si riconosce dallo **scan code** (0x29, quello di `win_wndproc.c`), non dal carattere, quindi vale su ogni tastiera. Aprire o chiudere svuota la riga. Si scrive con Backspace, Canc, frecce, Home e Fine (solo inserimento, 255 caratteri). **Invio** stampa `]<riga>` e la esegue: con `\` o `/` davanti e' un comando della console del client (quelli di `cgame`, poi il server: `/kill`, `/say ciao`, `/team s`); senza, in partita e' **chat** (`cmd say <riga>`), fuori partita un comando. La console resta aperta. A console aperta tasti, tasti del mouse e rotella non arrivano al gioco (i rilasci si'), il mouse non muove e il comando utente porta `BUTTON_TALK`.
 
-Si disegna la meta' alta con sfondo (`console`), linea rossa, le ultime righe stampate (fino a 13) e la riga di input con i caratteri `gfx/2d/bigchars`, sopra il fotogramma di `cgame`. **Restano fuori**: storico, completamento, scorrimento (PagSu/PagGiu), incolla, sovrascrittura, colori `^x` nella riga di input, animazione di discesa e scritta di versione.
+Si disegna la meta' alta con sfondo (`console`), linea rossa, le ultime righe stampate (fino a 13) e la riga di input con i caratteri `gfx/2d/bigchars`, sopra il fotogramma di `cgame`. **Storico** (`historyEditLines`): le ultime 32 righe eseguite (un Invio a vuoto in partita no), con freccia su/giu', Ctrl+P/Ctrl+N o Maiusc+rotella; la riga torna col suo cursore e con la barra messa davanti fuori partita; resta anche chiudendo la console. Come nel C, freccia su senza storico svuota la riga, e dopo 32 righe freccia giu' oltre la piu' nuova mostra la piu' vecchia.
+
+**Scorrimento** (`Con_PageUp`/`Con_PageDown`/`Con_Top`/`Con_Bottom`): PagSu/PagGiu' e rotella di due righe, sei con Ctrl+rotella; Ctrl+Home e Ctrl+Fine agli estremi. La vista tornata indietro ha sotto il testo una riga di `^` rosse, non si muove quando si stampa altro e resta dov'e' chiudendo la console. Come nel C, Ctrl+Home finche' l'anello non si e' riempito due volte mostra solo le primissime righe.
+
+**Restano fuori**: completamento (Tab), Ctrl+L e `clear`, incolla, sovrascrittura, colori `^x` nella riga di input, animazione di discesa e scritta di versione.
 
 **Testo stampato** (`CL_ConsolePrint`, `Con_DrawSolidConsole`, `Con_DrawNotify` di `cl_console.c`): tutto quello che va sul terminale entra anche in un anello di 420 righe di 78 caratteri (a capo tra le parole, codici `^0`..`^7` come colore della cella, byte da 128 in su sempre bianchi come nel C con `char` col segno). A console chiusa le ultime 4 righe (l'ultima e' di solito quella vuota dopo l'a capo) si vedono in alto per `con_notifytime` secondi (3; cvar della console del client). Le righe in alto si azzerano quando `cgame` parte (`CL_InitCGame`) e quando la console si apre o si chiude. Chat, morti e risposte del server le stampa `cgame` con `CG_PRINT` e non le disegna altrove (la chat di squadra va anche nel riquadro di `cgame` solo con `cg_teamChatHeight` diverso da 0, come nel C; non verificato sul `cgame` di OpenArena, di cui non c'e' il sorgente). Con la finestra l'eco `broadcast:` del server e' spento (nel C c'e' solo sul dedicato): quei messaggi compaiono una volta, da `cgame`, anche sul terminale.
 
@@ -93,7 +97,8 @@ Differenze dal C: Esc chiude la console (nel 1.32 apre il menu); il carattere de
 | `CL_KeyEvent` (tasto della console), `CL_CharEvent`, `Console_Key` | `TQ3ConsoleInput` |
 | `field_t`, `Field_CharEvent`, `Field_KeyDownEvent`, `Field_VariableSizeDraw` | `TQ3ConsoleField` |
 | `Con_DrawSolidConsole`, `Con_DrawNotify`, `Con_DrawInput`, `SCR_DrawSmallChar` | `TQ3ConsoleDrawer` sopra `TQ3ConsoleHostCanvas` |
-| `CL_ConsolePrint`, `Con_Linefeed`, `Con_ClearNotify` | `TQ3ConsoleScrollBuffer` (riceve il testo da `TQ3ConsoleOutput`) |
+| `CL_ConsolePrint`, `Con_Linefeed`, `Con_ClearNotify`, `Con_PageUp`/`PageDown`/`Top`/`Bottom` | `TQ3ConsoleScrollBuffer` (riceve il testo da `TQ3ConsoleOutput`) |
+| `historyEditLines` e i tasti dello storico (`Console_Key`) | `TQ3ConsoleHistory`, `TQ3ConsoleInput` |
 | `CL_ForwardCommandToServer`, `CL_ForwardToServer_f` | `TQ3CommandForwarder` |
 | `IN_Win32Mouse` (`win_input.c`) | `TQ3CursorMouseLook` |
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame` (`IdTech4\Q3Host`), `TQ3ClientGameDriver` |

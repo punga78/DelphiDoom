@@ -36,6 +36,10 @@ type
     Notify: TArray<TQ3ConsoleCells>;
     /// <summary>The duration of the last NotifyLines</summary>
     Duration: Single;
+    /// <summary>The answer of IsScrolledBack</summary>
+    ScrolledBack: Boolean;
+    /// <inheritdoc/>
+    function IsScrolledBack: Boolean;
     /// <inheritdoc/>
     procedure ClearNotify;
     /// <inheritdoc/>
@@ -92,6 +96,8 @@ type
     procedure IlCursoreNonDovrebbeEsserciNellaMetaSpentaDelLampeggio;
     [Test]
     procedure SenzaShaderDellaConsoleDovrebbeUsareIlBianco;
+    [Test]
+    procedure TornataIndietroDovrebbeMettereLeFrecceRosseSottoIlTesto;
   end;
 
 implementation
@@ -131,6 +137,11 @@ function TQ3FakeConsoleLines.NotifyLines(ADurationMilliseconds: Single): TArray<
 begin
   Duration := ADurationMilliseconds;
   Result := Notify;
+end;
+
+function TQ3FakeConsoleLines.IsScrolledBack: Boolean;
+begin
+  Result := ScrolledBack;
 end;
 
 { TQ3FakeConsoleCanvas }
@@ -274,6 +285,23 @@ begin
   FDrawer.Draw;
   Assert.AreEqual('color 0.1 0.1 0.1 1.0', FCalls[0]);
   Assert.AreEqual('pic 0 0 640 238 0 0 0 0 2', FCalls[1]);
+end;
+
+procedure TTestQ3ConsoleDrawer.TornataIndietroDovrebbeMettereLeFrecceRosseSottoIlTesto;
+begin
+  FLine.Open := True;
+  FMilliseconds := 256;
+  FLines.ScrolledBack := True;
+  FLines.Bottom := [TQ3ConsoleCells.Create($0761)];
+  FDrawer.Draw;
+  // background and line (4 calls), 20 arrows ('^' is 94: row 5, column 14), then the text one line higher
+  Assert.AreEqual('color 1.0 0.0 0.0 1.0', FCalls[4]);
+  Assert.AreEqual('pic 8 192 8 16 0.875 0.3125 0.9375 0.375 3', FCalls[5]);
+  Assert.AreEqual('pic 616 192 8 16 0.875 0.3125 0.9375 0.375 3', FCalls[24]);
+  Assert.AreEqual('color 1.0 1.0 1.0 1.0', FCalls[25]);
+  Assert.AreEqual('pic 8 176 8 16 0.0625 0.375 0.125 0.4375 3', FCalls[26]);
+  // then the color of the input, ']' and the white at the end
+  Assert.AreEqual<Integer>(30, FCalls.Count);
 end;
 
 initialization

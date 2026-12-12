@@ -17,7 +17,7 @@ interface
 uses
   System.SysUtils, DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Console.Q3.Intf,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.Console.Intf,
-  DelphiDoom.Quake3.Console.Field;
+  DelphiDoom.Quake3.Console.Field, DelphiDoom.Quake3.Console.History;
 
 type
   /// <summary>
@@ -25,13 +25,19 @@ type
   ///   the layout) opens and closes the console and clears the line. While it is open the presses of keys and
   ///   buttons and the wheel stop here; releases, focus and quit go on, so that a key held before is let go.
   ///   Enter runs the line: "\" or "/" make it a command of the client, any other line is said to the others; Esc
-  ///   closes. Opening and closing the console clears the notify lines
+  ///   closes. Opening and closing the console clears the notify lines.
+  ///   Up and down (also Ctrl+P, Ctrl+N and Shift with the wheel) go through the lines already entered; PageUp,
+  ///   PageDown and the wheel (three pages with Ctrl) scroll the printed text, Ctrl+Home and Ctrl+End go to its ends
   /// </summary>
   TQ3ConsoleInput = class(TInterfacedObject, IGameHostEventSink, IQ3ConsoleState, IQ3ConsoleLine)
   strict private
     const
       // the scan code win_wndproc.c maps to '`': the key does not depend on the layout
       SCAN_CONSOLE = $29;
+      // the line of the console less its final zero
+      MAXIMUM_LINE = 255;
+      // Con_PageUp once, and twice more with Ctrl
+      FAST_PAGES = 3;
     type
       TKeys = set of Byte;
     var
@@ -41,23 +47,32 @@ type
       FPhase: TFunc<TQ3DummyClientPhase>;
       FField: TQ3ConsoleField;
       FNotify: IQ3ConsoleNotify;
+      FScrolling: IQ3ConsoleScrolling;
+      FHistory: TQ3ConsoleHistory;
       FOpen: Boolean;
       // keys pressed for the console and not yet let go: their repeats never reach the game
       FSwallowed: TKeys;
     procedure KeyDown(const AEvent: TGameHostEvent);
     procedure ConsoleKey(const AEvent: TGameHostEvent);
+    function HistoryKey(const AEvent: TGameHostEvent): Boolean;
+    function ScrollKey(const AEvent: TGameHostEvent): Boolean;
+    procedure Wheel(const AEvent: TGameHostEvent);
+    procedure RecallOlder;
+    procedure RecallNewer;
+    procedure Scroll(AUp: Boolean; APages: Integer);
     procedure Submit;
+    procedure Remember(const ALine: AnsiString);
     procedure SetOpen(AOpen: Boolean);
     class function IsSwallowable(AKey: Integer): Boolean; static;
   public
     /// <summary>
     ///   ANext takes what the console does not; ABuffer is the command buffer of the client, APhase says how far
-    ///   the client is, ANotify (optional) are the notify lines. EArgumentNilException if one of the others is
-    ///   missing
+    ///   the client is, ANotify (optional) are the notify lines, AScrolling (optional) is the view of the printed
+    ///   text. EArgumentNilException if one of the others is missing
     /// </summary>
     constructor Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
       const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>;
-      const ANotify: IQ3ConsoleNotify = nil);
+      const ANotify: IQ3ConsoleNotify = nil; const AScrolling: IQ3ConsoleScrolling = nil);
     destructor Destroy; override;
     /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
@@ -75,7 +90,8 @@ uses
 { TQ3ConsoleInput }
 
 constructor TQ3ConsoleInput.Create(const ANext: IGameHostEventSink; const ABuffer: IQ3CommandBuffer;
-  const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>; const ANotify: IQ3ConsoleNotify);
+  const APrint: IQ3HostConsole; const APhase: TFunc<TQ3DummyClientPhase>; const ANotify: IQ3ConsoleNotify;
+  const AScrolling: IQ3ConsoleScrolling);
 begin
   inherited Create;
   if not Assigned(ANext) then
@@ -91,12 +107,15 @@ begin
   FPrint := APrint;
   FPhase := APhase;
   FNotify := ANotify;
+  FScrolling := AScrolling;
   FField := TQ3ConsoleField.Create;
+  FHistory := TQ3ConsoleHistory.Create;
 end;
 
 destructor TQ3ConsoleInput.Destroy;
 begin
   FField.Free;
+  FHistory.Free;
   inherited Destroy;
 end;
 
@@ -132,8 +151,108 @@ begin
   if LIsCommand then
     FBuffer.AddText(Copy(LLine, 2) + #10)
   else if LLine <> '' then
-    FBuffer.AddText('cmd say ' + LLine + #10);
+    FBuffer.AddText('cmd say ' + LLine + #10)
+  else
+    // an empty line only scrolls the console: it is not kept
+    Exit;
+  Remember(LLine);
   FField.Clear;
+end;
+
+// the line as it was run: with the backslash put before it, the cursor moves on by one
+procedure TQ3ConsoleInput.Remember(const ALine: AnsiString);
+var
+  LState: TQ3ConsoleFieldState;
+begin
+  LState := FField.State;
+  Inc(LState.Cursor, Length(ALine) - Length(LState.Text));
+  LState.Text := Copy(ALine, 1, MAXIMUM_LINE);
+  FHistory.Add(LState);
+end;
+
+procedure TQ3ConsoleInput.RecallOlder;
+begin
+  FField.Restore(FHistory.Older);
+end;
+
+procedure TQ3ConsoleInput.RecallNewer;
+var
+  LState: TQ3ConsoleFieldState;
+begin
+  if FHistory.Newer(LState) then
+    FField.Restore(LState);
+end;
+
+procedure TQ3ConsoleInput.Scroll(AUp: Boolean; APages: Integer);
+var
+  LPage: Integer;
+begin
+  if not Assigned(FScrolling) then
+    Exit;
+  for LPage := 1 to APages do
+    if AUp then
+      FScrolling.PageUp
+    else
+      FScrolling.PageDown;
+end;
+
+function TQ3ConsoleInput.HistoryKey(const AEvent: TGameHostEvent): Boolean;
+var
+  LControl: Boolean;
+begin
+  // AltGr is Ctrl and Alt: it types, it does not command
+  LControl := (hmControl in AEvent.Modifiers) and not (hmAlt in AEvent.Modifiers);
+  Result := True;
+  if (AEvent.VirtualKey = VK_UP) or (LControl and (AEvent.VirtualKey = Ord('P'))) then
+    RecallOlder
+  else if (AEvent.VirtualKey = VK_DOWN) or (LControl and (AEvent.VirtualKey = Ord('N'))) then
+    RecallNewer
+  else
+    Result := False;
+end;
+
+function TQ3ConsoleInput.ScrollKey(const AEvent: TGameHostEvent): Boolean;
+var
+  LControl: Boolean;
+begin
+  LControl := hmControl in AEvent.Modifiers;
+  Result := True;
+  if AEvent.VirtualKey = VK_PRIOR then
+    Scroll(True, 1)
+  else if AEvent.VirtualKey = VK_NEXT then
+    Scroll(False, 1)
+  else if LControl and (AEvent.VirtualKey = VK_HOME) then
+  begin
+    if Assigned(FScrolling) then
+      FScrolling.ScrollTop;
+  end
+  else if LControl and (AEvent.VirtualKey = VK_END) then
+  begin
+    if Assigned(FScrolling) then
+      FScrolling.ScrollBottom;
+  end
+  else
+    Result := False;
+end;
+
+procedure TQ3ConsoleInput.Wheel(const AEvent: TGameHostEvent);
+var
+  LUp: Boolean;
+begin
+  if AEvent.WheelDelta = 0 then
+    Exit;
+  LUp := AEvent.WheelDelta > 0;
+  if hmShift in AEvent.Modifiers then
+  begin
+    if LUp then
+      RecallOlder
+    else
+      RecallNewer;
+  end
+  else if hmControl in AEvent.Modifiers then
+    Scroll(LUp, FAST_PAGES)
+  else
+    Scroll(LUp, 1);
 end;
 
 // Con_ToggleConsole_f: Con_ClearNotify
@@ -146,6 +265,8 @@ end;
 
 procedure TQ3ConsoleInput.ConsoleKey(const AEvent: TGameHostEvent);
 begin
+  if HistoryKey(AEvent) or ScrollKey(AEvent) then
+    Exit;
   case AEvent.VirtualKey of
     VK_ESCAPE:
       SetOpen(False);
@@ -210,8 +331,13 @@ begin
           Exclude(FSwallowed, Byte(AEvent.VirtualKey));
         FNext.Post(AEvent);
       end;
-    hekMouseDown, hekMouseWheel:
+    hekMouseDown:
       if not FOpen then
+        FNext.Post(AEvent);
+    hekMouseWheel:
+      if FOpen then
+        Wheel(AEvent)
+      else
         FNext.Post(AEvent);
   else
     begin
