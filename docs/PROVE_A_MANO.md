@@ -405,6 +405,11 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - a console chiusa i messaggi (morti, `X entered the game`, chat) compaiono in alto a sinistra, al massimo 3 o 4 righe, e spariscono dopo circa **3 secondi**; `/set con_notifytime 8` li tiene 8 secondi, `/set con_notifytime 0` li toglie;
   - ogni messaggio compare **una volta sola** (niente seconda riga `broadcast: print ...`); appena entrati in gioco non c'e' in alto il testo del caricamento;
   - aprire e richiudere la console toglie i messaggi in alto; le scritte al centro (frag, `You fragged ...`) restano quelle di cgame.
+- [ ] **Storico e scorrimento della console** (stessa esecuzione, senza `-frames`):
+  - scrivere `/kill`, poi `ciao`, poi `/team f` (Invio dopo ciascuna): **freccia su** le ripropone dalla piu' recente, col cursore in fondo, e sulla piu' vecchia resta; **freccia giu'** torna avanti fino alla riga vuota; lo stesso con Ctrl+P / Ctrl+N e con Maiusc+rotella (anche con la tastierina numerica senza Bloc Num); una riga richiamata si esegue con Invio; chiudendo e riaprendo la console lo storico c'e' ancora;
+  - con tante righe stampate (`/kill` piu' volte, o l'avvio): **PagSu** e la **rotella avanti** salgono di due righe, con sotto il testo una fila di `^` **rosse**; **PagGiu** e rotella indietro tornano giu' e in fondo le frecce spariscono; **Ctrl+rotella** sale di sei righe; **Ctrl+Fine** torna all'ultima riga; **Ctrl+Home** va all'inizio (atteso, come nel C: finche' non si sono stampate piu' di 420 righe si vede solo la primissima, con sopra il vuoto);
+  - tornati indietro, far arrivare un messaggio: il testo mostrato **non si muove**; chiudendo la console i messaggi in alto compaiono comunque e riaprendola la vista e' dove era; tenendo premuto PagSu si scorre di continuo;
+  - a console aperta PagSu/PagGiu **non inclinano la vista** e la rotella non cambia arma; a console chiusa tornano a farlo.
 
 ---
 

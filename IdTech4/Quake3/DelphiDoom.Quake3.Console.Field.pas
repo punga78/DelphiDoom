@@ -14,6 +14,9 @@ unit DelphiDoom.Quake3.Console.Field;
 
 interface
 
+uses
+  DelphiDoom.Quake3.Console.Intf;
+
 type
   /// <summary>
   ///   field_t: a line of 8 bit characters with a cursor, of which a window of 78 columns is shown. Always in insert
@@ -48,6 +51,10 @@ type
     procedure MoveEnd;
     /// <summary>The characters that are shown and the column of the cursor among them</summary>
     function VisibleText(out ACursorColumn: Integer): AnsiString;
+    /// <summary>The line with its cursor, to be kept in the history</summary>
+    function State: TQ3ConsoleFieldState;
+    /// <summary>A line of the history becomes the one being typed; the cursor stays inside the text</summary>
+    procedure Restore(const AState: TQ3ConsoleFieldState);
     /// <summary>The whole line</summary>
     property Text: AnsiString read FText;
   end;
@@ -64,6 +71,20 @@ begin
   FText := '';
   FCursor := 0;
   FScroll := 0;
+end;
+
+function TQ3ConsoleField.State: TQ3ConsoleFieldState;
+begin
+  Result.Text := FText;
+  Result.Cursor := FCursor;
+  Result.Scroll := FScroll;
+end;
+
+procedure TQ3ConsoleField.Restore(const AState: TQ3ConsoleFieldState);
+begin
+  FText := Copy(AState.Text, 1, MAXIMUM_LENGTH);
+  FCursor := EnsureRange(AState.Cursor, 0, Length(FText));
+  FScroll := EnsureRange(AState.Scroll, 0, FCursor);
 end;
 
 procedure TQ3ConsoleField.Insert(AChar: AnsiChar);

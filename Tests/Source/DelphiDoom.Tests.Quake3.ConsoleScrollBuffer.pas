@@ -20,7 +20,9 @@ type
   strict private
     FTranscript: IQ3ConsoleTranscript;
     FLines: IQ3ConsoleLines;
+    FScrolling: IQ3ConsoleScrolling;
     FMilliseconds: Integer;
+    procedure PrintNumbers(ACount: Integer);
     function Row(ARow: Integer): string;
     function Notify: string;
     class function TextOf(const ACells: TQ3ConsoleCells): string; static;
@@ -53,6 +55,16 @@ type
     procedure SkipnotifyDovrebbeRestareSoloNellaConsole;
     [Test]
     procedure LeRigheVecchieDovrebberoUscireDallAnello;
+    [Test]
+    procedure PagSuEPagGiuDovrebberoMuovereLaVistaDiDueRighe;
+    [Test]
+    procedure LaVistaTornataIndietroDovrebbeStareFermaMentreSiStampa;
+    [Test]
+    procedure PagSuNonDovrebbeSuperareLInizioDellAnello;
+    [Test]
+    procedure ScrollTopDovrebbeMostrareLeRighePiuVecchieEScrollBottomLeNuove;
+    [Test]
+    procedure ScrollTopConPocoTestoDovrebbeMostrareSoloLaPrimaRiga;
   end;
 
 implementation
@@ -74,6 +86,15 @@ begin
     end);
   FTranscript := LBuffer;
   FLines := LBuffer;
+  FScrolling := LBuffer;
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.PrintNumbers(ACount: Integer);
+var
+  LIndex: Integer;
+begin
+  for LIndex := 1 to ACount do
+    FTranscript.Print(AnsiString(IntToStr(LIndex) + #10));
 end;
 
 class function TTestQ3ConsoleScrollBuffer.TextOf(const ACells: TQ3ConsoleCells): string;
@@ -215,6 +236,64 @@ begin
   // 420 righe: quella in corso, vuota, e le 419 precedenti
   Assert.AreEqual('82', Row(418));
   Assert.IsFalse(FLines.LineFromBottom(419, LCells));
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.PagSuEPagGiuDovrebberoMuovereLaVistaDiDueRighe;
+begin
+  PrintNumbers(10);
+  Assert.IsFalse(FLines.IsScrolledBack);
+  FScrolling.PageUp;
+  Assert.IsTrue(FLines.IsScrolledBack);
+  Assert.AreEqual('8', Row(0));
+  FScrolling.PageDown;
+  Assert.IsFalse(FLines.IsScrolledBack);
+  Assert.AreEqual('10', Row(0));
+  // oltre il fondo non si va
+  FScrolling.PageDown;
+  Assert.IsFalse(FLines.IsScrolledBack);
+  Assert.AreEqual('10', Row(0));
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.LaVistaTornataIndietroDovrebbeStareFermaMentreSiStampa;
+begin
+  PrintNumbers(10);
+  FScrolling.PageUp;
+  FTranscript.Print('nuova'#10);
+  Assert.AreEqual('8', Row(0));
+  FScrolling.ScrollBottom;
+  Assert.AreEqual('nuova', Row(0));
+  // tornata in fondo segue di nuovo
+  FTranscript.Print('altra'#10);
+  Assert.AreEqual('altra', Row(0));
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.PagSuNonDovrebbeSuperareLInizioDellAnello;
+var
+  LIndex: Integer;
+begin
+  PrintNumbers(500);
+  for LIndex := 1 to 300 do
+    FScrolling.PageUp;
+  // con.current - con.display = 419: la riga in fondo alla vista e' la piu' vecchia rimasta, meno quella in corso
+  Assert.AreEqual('81', Row(0));
+  Assert.IsTrue(FLines.IsScrolledBack);
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.ScrollTopDovrebbeMostrareLeRighePiuVecchieEScrollBottomLeNuove;
+begin
+  PrintNumbers(500);
+  FScrolling.ScrollTop;
+  Assert.AreEqual('81', Row(0));
+  FScrolling.ScrollBottom;
+  Assert.AreEqual('500', Row(0));
+end;
+
+procedure TTestQ3ConsoleScrollBuffer.ScrollTopConPocoTestoDovrebbeMostrareSoloLaPrimaRiga;
+begin
+  PrintNumbers(10);
+  FScrolling.ScrollTop;
+  Assert.AreEqual('1', Row(0));
+  Assert.IsTrue(FLines.IsScrolledBack);
 end;
 
 initialization

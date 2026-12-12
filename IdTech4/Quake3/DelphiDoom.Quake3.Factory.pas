@@ -263,6 +263,7 @@ var
   LCommandSource: IQ3UserCmdSource;
   LConsoleInput: TQ3ConsoleInput;
   LScrollBuffer: TQ3ConsoleScrollBuffer;
+  LScrolling: IQ3ConsoleScrolling;
   LTranscript: IQ3ConsoleTranscript;
 begin
   if AOptions.GlWindow and not Assigned(AScreenOpener) then
@@ -271,10 +272,12 @@ begin
   try
     // the console of the window shows what is printed from the start
     LTranscript := nil;
+    LScrolling := nil;
     if AOptions.GlWindow and AOptions.Cgame and not AOptions.NoClient then
     begin
       LScrollBuffer := TQ3ConsoleScrollBuffer.Create(MillisecondsOf(AClock));
       LTranscript := LScrollBuffer;
+      LScrolling := LScrollBuffer;
       LServer.Parts.ConsoleText := LScrollBuffer;
     end;
     LOutput := TQ3ConsoleOutput.Create(AWriter, LTranscript);
@@ -383,7 +386,7 @@ begin
           LEvents := TGameHostEventFanOut.Create([LEvents,
             TQ3KeyBindings.Create(LServer.Parts.ClientConsole.Buffer)]);
           LConsoleInput := TQ3ConsoleInput.Create(LEvents, LServer.Parts.ClientConsole.Buffer, LOutput,
-            PhaseOf(LServer), LServer.Parts.ConsoleText);
+            PhaseOf(LServer), LServer.Parts.ConsoleText, LScrolling);
           LServer.Parts.ConsoleLine := LConsoleInput;
           LEvents := LConsoleInput;
         end;

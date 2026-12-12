@@ -40,6 +40,22 @@ type
     procedure ClearNotify;
   end;
 
+  /// <summary>The view of the printed text: it writes down what it is asked</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeConsoleScrolling = class(TInterfacedObject, IQ3ConsoleScrolling)
+  public
+    /// <summary>One letter for each call: u, d, t, b</summary>
+    Calls: string;
+    /// <inheritdoc/>
+    procedure PageUp;
+    /// <inheritdoc/>
+    procedure PageDown;
+    /// <inheritdoc/>
+    procedure ScrollTop;
+    /// <inheritdoc/>
+    procedure ScrollBottom;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -53,6 +69,11 @@ type
     FLine: IQ3ConsoleLine;
     FNotify: TQ3CountingConsoleNotify;
     FNotifyKeeper: IQ3ConsoleNotify;
+    FScrolling: TQ3FakeConsoleScrolling;
+    FScrollingKeeper: IQ3ConsoleScrolling;
+    procedure Turn(ADelta: Integer; AModifiers: TGameHostModifiers = []);
+    procedure Chord(AKey: Integer; AModifiers: TGameHostModifiers);
+    procedure Enter(const AText: string);
     procedure Send(AKind: TGameHostEventKind; AKey: Integer; AScanCode: Integer = 0; ACharacter: Cardinal = 0);
     procedure Toggle;
     procedure Press(AKey: Integer; ACharacter: Cardinal = 0);
@@ -92,6 +113,22 @@ type
     procedure InvioSuRigaVuotaNonDovrebbeEseguireNulla;
     [Test]
     procedure AprireEChiudereDovrebbeTogliereLeNotifiche;
+    [Test]
+    procedure FrecciaSuEGiuDovrebberoScorrereLoStorico;
+    [Test]
+    procedure CtrlPECtrlNELaRotellaConMaiuscDovrebberoScorrereLoStorico;
+    [Test]
+    procedure LaRigaRichiamataDovrebbeAvereLaBarraMessaDavantiEPotersiRieseguire;
+    [Test]
+    procedure UnaRigaVuotaInPartitaNonDovrebbeEntrareNelloStorico;
+    [Test]
+    procedure LoStoricoDovrebbeRestareDopoAverChiusoLaConsole;
+    [Test]
+    procedure PagSuPagGiuERotellaDovrebberoScorrereIlTesto;
+    [Test]
+    procedure CtrlHomeECtrlFineDovrebberoAndareAgliEstremi;
+    [Test]
+    procedure ChiusaPagSuNonDovrebbeScorrere;
   end;
 
 implementation
@@ -128,6 +165,28 @@ begin
   Inc(Clears);
 end;
 
+{ TQ3FakeConsoleScrolling }
+
+procedure TQ3FakeConsoleScrolling.PageUp;
+begin
+  Calls := Calls + 'u';
+end;
+
+procedure TQ3FakeConsoleScrolling.PageDown;
+begin
+  Calls := Calls + 'd';
+end;
+
+procedure TQ3FakeConsoleScrolling.ScrollTop;
+begin
+  Calls := Calls + 't';
+end;
+
+procedure TQ3FakeConsoleScrolling.ScrollBottom;
+begin
+  Calls := Calls + 'b';
+end;
+
 { TTestQ3ConsoleInput }
 
 procedure TTestQ3ConsoleInput.Setup;
@@ -143,11 +202,13 @@ begin
   LNeighbour := TQ3FakeConsoleNeighbour.Create(FEvents, FPrinted);
   FNotify := TQ3CountingConsoleNotify.Create;
   FNotifyKeeper := FNotify;
+  FScrolling := TQ3FakeConsoleScrolling.Create;
+  FScrollingKeeper := FScrolling;
   LInput := TQ3ConsoleInput.Create(LNeighbour, FConsole.Buffer, LNeighbour,
     function: TQ3DummyClientPhase
     begin
       Result := FPhase;
-    end, FNotifyKeeper);
+    end, FNotifyKeeper, FScrollingKeeper);
   FSink := LInput;
   FLine := LInput;
 end;
@@ -191,6 +252,33 @@ var
 begin
   for LChar in AText do
     Press(Ord(UpCase(LChar)), Ord(LChar));
+end;
+
+procedure TTestQ3ConsoleInput.Turn(ADelta: Integer; AModifiers: TGameHostModifiers);
+var
+  LEvent: TGameHostEvent;
+begin
+  LEvent := TGameHostEvent.Make(hekMouseWheel);
+  LEvent.WheelDelta := ADelta;
+  LEvent.Modifiers := AModifiers;
+  FSink.Post(LEvent);
+end;
+
+procedure TTestQ3ConsoleInput.Chord(AKey: Integer; AModifiers: TGameHostModifiers);
+var
+  LEvent: TGameHostEvent;
+begin
+  LEvent := TGameHostEvent.Make(hekKeyDown);
+  LEvent.VirtualKey := AKey;
+  LEvent.Modifiers := AModifiers;
+  FSink.Post(LEvent);
+  Send(hekKeyUp, AKey);
+end;
+
+procedure TTestQ3ConsoleInput.Enter(const AText: string);
+begin
+  Write(AText);
+  Press(VK_RETURN);
 end;
 
 function TTestQ3ConsoleInput.Line: string;
@@ -344,6 +432,115 @@ begin
   Assert.AreEqual<Integer>(1, FNotify.Clears);
   Press(VK_ESCAPE);
   Assert.AreEqual<Integer>(2, FNotify.Clears);
+end;
+
+procedure TTestQ3ConsoleInput.FrecciaSuEGiuDovrebberoScorrereLoStorico;
+begin
+  Toggle;
+  Enter('/uno');
+  Enter('/due');
+  Press(VK_UP);
+  Assert.AreEqual('/due', Line);
+  Press(VK_UP);
+  Assert.AreEqual('/uno', Line);
+  Press(VK_UP);
+  Assert.AreEqual('/uno', Line, 'sulla piu'' vecchia resta');
+  Press(VK_DOWN);
+  Assert.AreEqual('/due', Line);
+  Press(VK_DOWN);
+  Assert.AreEqual('', Line);
+  Write('x');
+  Press(VK_DOWN);
+  Assert.AreEqual('x', Line, 'oltre la piu'' nuova la riga non cambia');
+end;
+
+procedure TTestQ3ConsoleInput.CtrlPECtrlNELaRotellaConMaiuscDovrebberoScorrereLoStorico;
+begin
+  Toggle;
+  Enter('/uno');
+  Chord(Ord('P'), [hmControl]);
+  Assert.AreEqual('/uno', Line);
+  Chord(Ord('N'), [hmControl]);
+  Assert.AreEqual('', Line);
+  Turn(120, [hmShift]);
+  Assert.AreEqual('/uno', Line);
+  Turn(-120, [hmShift]);
+  Assert.AreEqual('', Line);
+  Assert.AreEqual('', FScrolling.Calls);
+end;
+
+procedure TTestQ3ConsoleInput.LaRigaRichiamataDovrebbeAvereLaBarraMessaDavantiEPotersiRieseguire;
+var
+  LColumn: Integer;
+begin
+  FPhase := TQ3DummyClientPhase.Loading;
+  Toggle;
+  Write('kill');
+  Press(VK_LEFT);
+  Press(VK_RETURN);
+  Press(VK_UP);
+  Assert.AreEqual('\kill', Line);
+  FLine.VisibleText(LColumn);
+  Assert.AreEqual<Integer>(4, LColumn, 'il cursore dov''era, spostato dalla barra');
+  Press(VK_RETURN);
+  Assert.AreEqual('kill'#10'kill'#10, Pending);
+end;
+
+procedure TTestQ3ConsoleInput.UnaRigaVuotaInPartitaNonDovrebbeEntrareNelloStorico;
+begin
+  Toggle;
+  Enter('ciao');
+  Press(VK_RETURN);
+  Press(VK_UP);
+  Assert.AreEqual('ciao', Line);
+end;
+
+procedure TTestQ3ConsoleInput.LoStoricoDovrebbeRestareDopoAverChiusoLaConsole;
+begin
+  Toggle;
+  Enter('/uno');
+  Toggle;
+  Toggle;
+  Press(VK_UP);
+  Assert.AreEqual('/uno', Line);
+end;
+
+procedure TTestQ3ConsoleInput.PagSuPagGiuERotellaDovrebberoScorrereIlTesto;
+begin
+  Toggle;
+  FEvents.Clear;
+  Press(VK_PRIOR);
+  Press(VK_NEXT);
+  Turn(120);
+  Turn(-120);
+  Turn(0);
+  Assert.AreEqual('udud', FScrolling.Calls);
+  FScrolling.Calls := '';
+  Turn(120, [hmControl]);
+  Turn(-120, [hmControl]);
+  Assert.AreEqual('uuuddd', FScrolling.Calls);
+  // to the game go the releases only
+  Assert.AreEqual<Integer>(2, FEvents.Count);
+end;
+
+procedure TTestQ3ConsoleInput.CtrlHomeECtrlFineDovrebberoAndareAgliEstremi;
+begin
+  Toggle;
+  Write('ab');
+  Chord(VK_HOME, [hmControl]);
+  Chord(VK_END, [hmControl]);
+  Assert.AreEqual('tb', FScrolling.Calls);
+  // the line is not touched: the cursor stays at the end
+  Write('c');
+  Assert.AreEqual('abc', Line);
+end;
+
+procedure TTestQ3ConsoleInput.ChiusaPagSuNonDovrebbeScorrere;
+begin
+  Press(VK_PRIOR);
+  Turn(120);
+  Assert.AreEqual('', FScrolling.Calls);
+  Assert.AreEqual<Integer>(3, FEvents.Count);
 end;
 
 initialization
