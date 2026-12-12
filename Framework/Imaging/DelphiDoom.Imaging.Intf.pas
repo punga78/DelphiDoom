@@ -31,7 +31,7 @@ type
   end;
 
   /// <summary>Writes again the posts of a column from the transparency marks of its pixels</summary>
-  IImagingColumnRebuilder = interface // stile-ok: S05 the contracts of the library are gathered here
+  IImagingColumnRebuilder = interface
     ['{B41D7C69-0E25-4A38-9F6B-5C18A2D7E403}']
     /// <summary>
     ///   ABlock has, from AColumnOffset, the header of the first post followed by AHeight

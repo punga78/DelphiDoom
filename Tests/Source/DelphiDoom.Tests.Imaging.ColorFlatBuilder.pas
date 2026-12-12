@@ -111,10 +111,10 @@ type
   // cheap, for the large sides: the repetition and the scale do not depend on the search
   TFlatLowByteFake = class(TInterfacedObject, IImagingColorIndex)
   strict private
-    FCalls: Integer;
+    FCalls: PInteger;
   public
+    constructor Create(ACalls: PInteger = nil);
     function Nearest(const APalette: TImagingPixels; AColor: Cardinal; ALow, AHigh: Integer): Integer;
-    property Calls: Integer read FCalls;
   end;
 
 { TFlatNearestFake }
@@ -128,10 +128,17 @@ end;
 
 { TFlatLowByteFake }
 
+constructor TFlatLowByteFake.Create(ACalls: PInteger);
+begin
+  inherited Create;
+  FCalls := ACalls;
+end;
+
 function TFlatLowByteFake.Nearest(const APalette: TImagingPixels; AColor: Cardinal; ALow,
   AHigh: Integer): Integer;
 begin
-  Inc(FCalls);
+  if Assigned(FCalls) then
+    Inc(FCalls^);
   Result := AColor and $FF;
 end;
 
@@ -342,13 +349,13 @@ end;
 
 procedure TTestImagingColorFlatBuilder.DovrebbeChiedereLaRicercaUnaVoltaPerColore;
 var
-  LFake: TFlatLowByteFake;
+  LCalls: Integer;
   LBuilder: IImagingColorFlatBuilder;
   LColors: TImagingPixels;
   LFlat: TBytes;
 begin
-  LFake := TFlatLowByteFake.Create;
-  LBuilder := TImagingColorFlatBuilder.Create(LFake);
+  LCalls := 0;
+  LBuilder := TImagingColorFlatBuilder.Create(TFlatLowByteFake.Create(@LCalls));
   SetLength(LColors, 64 * 64);
   LColors[1] := $11;
   LColors[2] := $FF000011;
@@ -357,7 +364,7 @@ begin
   Assert.IsTrue(LBuilder.Build(LColors, 64, 64, FPalette, LFlat));
 
   // black (as $010101), $11 and $22
-  Assert.AreEqual<Integer>(3, LFake.Calls);
+  Assert.AreEqual<Integer>(3, LCalls);
 end;
 
 procedure TTestImagingColorFlatBuilder.DovrebbeRifiutareUnaImmagineConMenoColoriDelleDimensioni;
