@@ -1257,6 +1257,8 @@ begin
     TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher));
   W_ConfigureSpritePatches(LPatchBuilder);
   R_ConfigurePK3Patches(LPatchBuilder);
+  R_ConfigurePK3Flats(TImagingFactory.CreateColorFlatBuilder(
+    TEngineImagingColorIndex.Create(TPaletteFactory.CreateColorMatcher)));
 end;
 
 procedure ComposeRenderer(const ALog: ILog);

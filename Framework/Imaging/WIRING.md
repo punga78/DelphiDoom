@@ -143,3 +143,16 @@ La libreria lavora su `TBytes` e `TArray<Cardinal>`, che **non possono avvolgere
 ## 8. Melt del wipe collegato (issue #185)
 
 Il "secondo passo" del paragrafo 3 e' fatto per il melt: `IImagingMeltWipe.StartOnBuffers` prende puntatori ai buffer del motore (nessuna copia per fotogramma) e `IdTech1\Base\f_wipe.pas` e' la facciata (`wipe_Configure` da `ComposeImaging`, numeri casuali da `TEngineImagingRandom`). Le righe dei paragrafi 2, 3 e 4 che lo danno come non collegato valgono per com'era prima. Dettagli: `CLAUDE.md` di questa cartella.
+
+## 9. Texture dei PK3 (issue #266)
+
+`IdTech1\Base\r_pk3textures.pas` usa la libreria per le due immagini che scrive nelle cache di `DATA\WADS`:
+
+| Vecchio codice | Classe (`TImagingFactory`) | Collegamento (`ComposeImaging`) |
+|---|---|---|
+| `R_TextureAsPatch` (colonne e post) | `CreateColorPatchBuilder` -> `IImagingColorPatchBuilder.Build` | `R_ConfigurePK3Patches` (stessa istanza di `W_ConfigureSpritePatches`) |
+| `R_TextureAsFlat`, `R_CopyFlat_thr` (quadrato, scala, palette) | `CreateColorFlatBuilder` -> `IImagingColorFlatBuilder.Build` | `R_ConfigurePK3Flats` |
+
+Restano nel motore la lettura della texture (`SetDefaultAlphaChannel`, `ConvertTo32bit`, pixel), la palette di
+default, la scrittura di `PNAMES0`/`TEXTURE0` (`maptexture_t` cambia con il gioco) e dei due WAD di cache.
+La conversione dei flat non usa piu' `MT_Iterate`: dettaglio in `CLAUDE.md` di questa cartella.

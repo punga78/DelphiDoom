@@ -1068,6 +1068,7 @@ uses
   DelphiDoom.Imaging.SaveThumbnail in '..\..\Framework\Imaging\DelphiDoom.Imaging.SaveThumbnail.pas',
   DelphiDoom.Imaging.Factory in '..\..\Framework\Imaging\DelphiDoom.Imaging.Factory.pas',
   DelphiDoom.Imaging.ColorPatchBuilder in '..\..\Framework\Imaging\DelphiDoom.Imaging.ColorPatchBuilder.pas',
+  DelphiDoom.Imaging.ColorFlatBuilder in '..\..\Framework\Imaging\DelphiDoom.Imaging.ColorFlatBuilder.pas',
   DelphiDoom.Imaging.PatchWriter in '..\..\Framework\Imaging\DelphiDoom.Imaging.PatchWriter.pas',
   DelphiDoom.Renderer.Types in '..\Renderer\DelphiDoom.Renderer.Types.pas',
   DelphiDoom.Renderer.Intf in '..\Renderer\DelphiDoom.Renderer.Intf.pas',

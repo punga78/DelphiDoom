@@ -36,6 +36,7 @@ uses
   DelphiDoom.Imaging.PatchWriter in '..\Framework\Imaging\DelphiDoom.Imaging.PatchWriter.pas',
   DelphiDoom.Imaging.Factory in '..\Framework\Imaging\DelphiDoom.Imaging.Factory.pas',
   DelphiDoom.Imaging.ColorPatchBuilder in '..\Framework\Imaging\DelphiDoom.Imaging.ColorPatchBuilder.pas',
+  DelphiDoom.Imaging.ColorFlatBuilder in '..\Framework\Imaging\DelphiDoom.Imaging.ColorFlatBuilder.pas',
   DelphiDoom.Palette.Types in '..\Framework\Palette\DelphiDoom.Palette.Types.pas',
   DelphiDoom.Palette.Intf in '..\Framework\Palette\DelphiDoom.Palette.Intf.pas',
   DelphiDoom.Imaging.Intf in '..\Framework\Imaging\DelphiDoom.Imaging.Intf.pas',

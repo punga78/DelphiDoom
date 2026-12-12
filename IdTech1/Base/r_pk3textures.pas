@@ -61,6 +61,14 @@ procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
 
 //==============================================================================
 //
+// R_ConfigurePK3Flats
+// The writer of the flats of the textures, given by the composition root
+//
+//==============================================================================
+procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
+
+//==============================================================================
+//
 // R_InitPK3Textures
 //
 //==============================================================================
@@ -75,7 +83,6 @@ uses
   d_delphi,
   i_system,
   m_argv,
-  mt_utils,
   r_data,
   r_defs,
   DelphiDoom.Imaging.Types,
@@ -93,6 +100,7 @@ var
   pk3_catalog: IRendererPk3Catalog = nil;
   pk3_hash: IRendererPk3TextHash = nil;
   pk3_patchbuilder: IImagingColorPatchBuilder = nil;
+  pk3_flatbuilder: IImagingColorFlatBuilder = nil;
 
 //==============================================================================
 //
@@ -122,6 +130,28 @@ end;
 
 //==============================================================================
 //
+// R_ConfigurePK3Flats
+//
+//==============================================================================
+procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
+begin
+  pk3_flatbuilder := ABuilder;
+end;
+
+//==============================================================================
+//
+// R_DefaultPalette
+// The 256 colors of the default palette, as the builders of Framework\Imaging ask them
+//
+//==============================================================================
+function R_DefaultPalette: TImagingPixels;
+begin
+  SetLength(Result, IMAGING_PALETTE_SIZE);
+  memcpy(@Result[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+end;
+
+//==============================================================================
+//
 // R_TextureAsPatch
 // The patch is written by IImagingColorPatchBuilder (Framework\Imaging), the one of
 // the sprites of w_sprite.pas: this function only gathers the colors of the texture
@@ -131,7 +161,6 @@ end;
 function R_TextureAsPatch(const ATexture: PTexture; var APatch: pointer; var ASize: integer): boolean;
 var
   LColors: TImagingPixels;
-  LPalette: TImagingPixels;
   LBytes: TArray<Byte>;
   LColumn: PLongWordArray;
   LWidth, LHeight: integer;
@@ -151,12 +180,9 @@ begin
   end;
   memfree(pointer(LColumn), LHeight * SizeOf(LongWord));
 
-  SetLength(LPalette, IMAGING_PALETTE_SIZE);
-  memcpy(@LPalette[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
-
   try
     LBytes := pk3_patchbuilder.Build(LColors, LWidth, LHeight, ATexture.LeftOffset, ATexture.TopOffset,
-      LPalette, IMAGING_SPRITE_POST_LENGTH);
+      R_DefaultPalette, IMAGING_SPRITE_POST_LENGTH);
   except
     on E: EImagingException do
     begin
@@ -171,124 +197,43 @@ begin
   Result := True;
 end;
 
-type
-  TCopyFlatParameters = record
-    Source: PLongWordArray;
-    Destination: PByteArray;
-    Size: integer;
-  end;
-  PCopyFlatParameters = ^TCopyFlatParameters;
-
-//==============================================================================
-//
-// R_CopyFlat_thr
-//
-//==============================================================================
-function R_CopyFlat_thr(AIterator: iterator_p): integer; stdcall;
-var
-  LParameters: PCopyFlatParameters;
-  LIndex: integer;
-begin
-  LParameters := AIterator.data;
-  LIndex := AIterator.idx;
-  while LIndex < LParameters.Size do
-  begin
-    LParameters.Destination[LIndex] := V_FindAproxColorIndex(default_palette, LParameters.Source[LIndex]);
-    Inc(LIndex, AIterator.numidxs);
-  end;
-  Result := 0;
-end;
-
 //==============================================================================
 //
 // R_TextureAsFlat
+// The flat is written by IImagingColorFlatBuilder (Framework\Imaging): this function
+// only gathers the colors of the texture and the default palette. False when the two
+// sides are not one a multiple of the other. The caller frees AFlat with memfree
 //
 //==============================================================================
 function R_TextureAsFlat(const ATexture: PTexture; var AFlat: pointer; var ASize: integer): boolean;
 var
+  LColors: TImagingPixels;
+  LBytes: TArray<Byte>;
   LWidth, LHeight: integer;
-  LSide: integer;
-  LCache: PLongWordPArray;
-  LIndex: integer;
-  LParameters: TCopyFlatParameters;
 begin
-  Result := False;
+  ATexture.ConvertTo32bit;
 
   LWidth := ATexture.GetWidth;
   LHeight := ATexture.GetHeight;
+  SetLength(LColors, LWidth * LHeight);
+  if Length(LColors) > 0 then
+    memcpy(@LColors[0], ATexture.GetImage, Length(LColors) * SizeOf(LongWord));
 
-  if (LWidth = 0) or (LHeight = 0) then
-    Exit;
-
-  if (LWidth mod LHeight <> 0) and (LHeight mod LWidth <> 0) then
-    Exit;
-
-  Result := True;
-
-  ATexture.ConvertTo32bit;
-  ATexture.RemoveTransparency;
-
-  if LWidth > LHeight then
-  begin
-    LSide := LWidth;
-    LCache := malloc(LHeight * SizeOf(PLongWordArray));
-    for LIndex := 0 to LHeight - 1 do
+  try
+    if not pk3_flatbuilder.Build(LColors, LWidth, LHeight, R_DefaultPalette, LBytes) then
+      Exit(False);
+  except
+    on E: EImagingException do
     begin
-      LCache[LIndex] := malloc(LWidth * SizeOf(LongWord));
-      ATexture.GetRow32(LIndex, LWidth, LCache[LIndex]);
+      I_Warning('R_TextureAsFlat(): %s'#13#10, [E.Message]);
+      Exit(False);
     end;
-    ATexture.SetHeight(LWidth);
-    for LIndex := 0 to LWidth - 1 do
-      ATexture.SetRow32(LIndex, LCache[LIndex mod LHeight]);
-    for LIndex := 0 to LHeight - 1 do
-      memfree(Pointer(LCache[LIndex]), LWidth * SizeOf(LongWord));
-    memfree(Pointer(LCache), LHeight * SizeOf(PLongWordArray));
-  end
-  else if LHeight > LWidth then
-  begin
-    LSide := LHeight;
-    LCache := malloc(LWidth * SizeOf(PLongWordArray));
-    for LIndex := 0 to LWidth - 1 do
-    begin
-      LCache[LIndex] := malloc(LHeight * SizeOf(LongWord));
-      ATexture.GetColumn32(LIndex, LHeight, LCache[LIndex]);
-    end;
-    ATexture.SetWidth(LHeight);
-    for LIndex := 0 to LHeight - 1 do
-      ATexture.SetColumn32(LIndex, LCache[LIndex mod LWidth]);
-    for LIndex := 0 to LWidth - 1 do
-      memfree(Pointer(LCache[LIndex]), LHeight * SizeOf(LongWord));
-    memfree(Pointer(LCache), LWidth * SizeOf(PLongWordArray));
-  end
-  else
-    LSide := LHeight;
-
-  if (LSide <> 64) and (LSide <> 128) and (LSide <> 256) and (LSide <> 512) and
-    (LSide <> 1024) and (LSide <> 2048) and (LSide <> 4096) then
-  begin
-    if LSide < 64 then
-      LSide := 64
-    else if LSide < 128 then
-      LSide := 128
-    else if LSide < 256 then
-      LSide := 256
-    else if LSide < 512 then
-      LSide := 512
-    else if LSide < 1024 then
-      LSide := 1024
-    else if LSide < 2048 then
-      LSide := 2048
-    else
-      LSide := 4096;
-    ATexture.ScaleTo(LSide, LSide);
   end;
 
-  ASize := LSide * LSide;
+  ASize := Length(LBytes);
   AFlat := malloc(ASize);
-  LParameters.Source := ATexture.GetImage;
-  LParameters.Destination := AFlat;
-  LParameters.Size := ASize;
-  MT_Iterate(@R_CopyFlat_thr, @LParameters);
+  memcpy(AFlat, @LBytes[0], ASize);
+  Result := True;
 end;
 
 //==============================================================================
@@ -323,8 +268,9 @@ begin
     Exit;
 
   if not Assigned(pk3_selector) or not Assigned(pk3_hash) or not Assigned(pk3_catalog) or
-    not Assigned(pk3_patchbuilder) then
-    I_Error('R_InitPK3Textures(): R_ConfigurePK3Textures() and R_ConfigurePK3Patches() were not called');
+    not Assigned(pk3_patchbuilder) or not Assigned(pk3_flatbuilder) then
+    I_Error('R_InitPK3Textures(): R_ConfigurePK3Textures(), R_ConfigurePK3Patches() and ' +
+      'R_ConfigurePK3Flats() were not called');
 
   // The names (already sorted) are chosen by TRendererPk3NameSelector
   SetLength(LEntryNames, pk3_pakfiles.EntryCount);
