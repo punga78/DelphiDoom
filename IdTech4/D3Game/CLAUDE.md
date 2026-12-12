@@ -311,7 +311,7 @@ Licenza: `Item` deriva da `Item.cpp` e le parti nuove di `Player` da `Player.cpp
 - Del giocatore si danno solo `health`, `stamina`, `heartRate` e `armor`: **munizioni, armi, poteri e aria non sono portati**, l'oggetto resta a terra. L'inventario tiene solo `inv_name`, senza doppioni.
 - **Non portati**: l'evidenziazione (`itemHighlightShell`, `ModelCallback`, che nell'originale e' spenta), suoni, fx di ricomparsa (l'evento c'e' e non fa nulla), regole multigiocatore, snapshot, `Save`/`Restore`, le sottoclassi (`idItemPowerup`, `idObjective`, `idPDAItem`, `idVideoCDItem`, `idMoveableItem`).
 - Che nei `.def` veri gli oggetti abbiano `spawnclass idItem` non e' verificabile senza dati.
-- **Limite da correggere (passo successivo)**: il C++ (`idPlayer::RestorePersistantInfo`) legge `health` con predefinito 100, qui il giocatore ha quello di `idEntity` (0): un giocatore fatto da `SpawnPlayer` con una `entityDef` senza `health` e' "morto", non tocca i trigger e non prende nulla. Correggerlo puo' cambiare i golden del giocatore.
+- **Salute del giocatore**: come `idPlayer::RestorePersistantInfo`, `health` assente vale 100 (in `idEntity` 0); "0" esplicito e' un giocatore morto. Il minimo di 25 di `idPlayer::Spawn` (con `g_skill` sotto 2) non e' portato. Nessun golden cambia: nessuno scrive la salute di un `idPlayer`.
 - **Test**: `Tests.D3Game.Item` (18, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
 
 ## Decisioni

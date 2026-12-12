@@ -53,7 +53,10 @@ type
     /// <summary>A player with an empty inventory; the limits are read at the spawn</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller = nil);
     destructor Destroy; override;
-    /// <summary>idPlayer::Spawn (reduced): the player takes damage and thinks every frame</summary>
+    /// <summary>
+    ///   idPlayer::Spawn (reduced): the player takes damage and thinks every frame; its <c>health</c> is 100 if the
+    ///   key is missing
+    /// </summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>
     ///   idPlayer::Think (reduced): the physics, then <c>TouchTriggers</c> for a player that is alive and is not a
@@ -127,6 +130,8 @@ var
   LPlayer: TD3Player;
 begin
   LPlayer := TD3Player(AInstance);
+  // idPlayer::RestorePersistantInfo: a player is alive unless its keys say otherwise (idEntity reads 0 by default)
+  LPlayer.ChangeHealth(LPlayer.SpawnArgs.GetInt('health', '100'));
   // idInventory::RestoreInventory of the spawn args
   LPlayer.FMaxHealth := LPlayer.SpawnArgs.GetInt('maxhealth', '100');
   LPlayer.FArmor := LPlayer.SpawnArgs.GetInt('armor', '50');
