@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: CRC.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -49,6 +47,8 @@
  *)
 unit mp3_CRC;
 
+{$I Mp3Codegen.inc}
+
 interface
 
 const
@@ -60,8 +60,17 @@ type
     FCRC: Word;
 
   public
+    /// <summary>
+    ///   Creates the CRC with its initial value
+    /// </summary>
     constructor Create;
-    procedure AddBits(BitString: Cardinal; Length: Cardinal);
+    /// <summary>
+    ///   Adds the lower ALength bits of ABitString
+    /// </summary>
+    procedure AddBits(ABitString: Cardinal; ALength: Cardinal);
+    /// <summary>
+    ///   Returns the checksum and restarts the computation
+    /// </summary>
     function Checksum: Word;
   end;
 
@@ -75,12 +84,12 @@ implementation
 // feed a bitstring to the crc calculation (0 < length <= 32)
 //
 //==============================================================================
-procedure TCRC16.AddBits(BitString, Length: Cardinal);
-var BitMask: Cardinal;
+procedure TCRC16.AddBits(ABitString, ALength: Cardinal);
+var LBitMask: Cardinal;
 begin
-  BitMask := 1 shl (Length - 1);
+  LBitMask := 1 shl (ALength - 1);
   repeat
-    if (FCRC and $8000 = 0) xor (BitString and BitMask = 0) then
+    if (FCRC and $8000 = 0) xor (ABitString and LBitMask = 0) then
     begin
       FCRC := FCRC shl 1;
       FCRC := FCRC xor POLYNOMIAL;
@@ -88,8 +97,8 @@ begin
     else
       FCRC := FCRC shl 1;
 
-    BitMask := BitMask shr 1;
-  until (BitMask = 0);
+    LBitMask := LBitMask shr 1;
+  until (LBitMask = 0);
 end;
 
 //==============================================================================

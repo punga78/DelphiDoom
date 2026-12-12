@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: BitStream.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -50,6 +48,8 @@
 {$DEFINE SEEK_STOP}
 {$DEFINE DAMN_INTEL_BYTE_ORDER}
 unit mp3_BitStream;
+
+{$I Mp3Codegen.inc}
 
 interface
 
@@ -85,35 +85,60 @@ type
     StreamHandle: Pointer;
     PlayerObj: Pointer;
 
+    /// <summary>
+    ///   Number of the current frame, -1 before the first one
+    /// </summary>
     property CurrentFrame: Integer read FCurrentFrameNumber;
+    /// <summary>
+    ///   Highest frame number read so far
+    /// </summary>
     property LastFrame: Integer read FLastFrameNumber;
 
+    /// <summary>
+    ///   Creates the bit stream over AStream, which the caller keeps and frees
+    /// </summary>
     constructor Create(AStream: TMp3Source);
     destructor Destroy; override;
 
+    /// <summary>
+    ///   Goes back to the beginning of the stream
+    /// </summary>
     function Restart: Boolean;
-    function GetHeader(HeaderString: PCardinal; SyncMode: TSyncMode): Boolean;
-    // get next 32 bits from bitstream in an unsigned int,
-    // returned value False => end of stream
-    function ReadFrame(ByteSize: Cardinal): Boolean;
-    // fill buffer with data from bitstream, returned value False => end of stream
-    function GetBits(NumberOfBits: Cardinal): Cardinal;
-    // read bits (1 <= number_of_bits <= 16) from buffer into the lower bits
-    // of an unsigned int. The LSB contains the latest read bit of the stream.
-    function GetBitsFloat(NumberOfBits: Cardinal): Single;
-    // read bits (1 <= number_of_bits <= 16) from buffer into the lower bits
-    // of a floating point. The LSB contains the latest read bit of the stream.
-    procedure SetSyncWord(SyncWord: Cardinal);
-    // Set the word we want to sync the header to, in
-    // Big-Endian byte order
+    /// <summary>
+    ///   Reads the next 32 bit frame header; False at the end of the stream
+    /// </summary>
+    function GetHeader(AHeaderString: PCardinal; ASyncMode: TSyncMode): Boolean;
+    /// <summary>
+    ///   Fills the buffer with the data of a frame; False at the end of the stream
+    /// </summary>
+    function ReadFrame(AByteSize: Cardinal): Boolean;
+    /// <summary>
+    ///   Reads ANumberOfBits (1..16) from the buffer into the lower bits of an unsigned integer;
+    ///   the LSB holds the latest bit read
+    /// </summary>
+    function GetBits(ANumberOfBits: Cardinal): Cardinal;
+    /// <summary>
+    ///   Same as GetBits, but the bits are returned as the pattern of a Single
+    /// </summary>
+    function GetBitsFloat(ANumberOfBits: Cardinal): Single;
+    /// <summary>
+    ///   Sets the word the header is synchronized to, in big-endian byte order
+    /// </summary>
+    procedure SetSyncWord(ASyncWord: Cardinal);
+    /// <summary>
+    ///   Size in bytes of the input stream
+    /// </summary>
     function FileSize: Cardinal;
-    // Returns the size, in bytes, of the input file.
 
     // Stream searching routines (Jeff Tsay)
-    function Seek(Frame: Integer; FrameSize: Integer): Boolean;
-    // Seeks to frames
-    function SeekPad(Frame: Integer; FrameSize: Integer; var Header: TObject{THeader}; Offset: PCardinalArray): Boolean;
-    // Seeks frames for 44.1 or 22.05 kHz (padded) files
+    /// <summary>
+    ///   Seeks to the frame AFrame (stream searching routines by Jeff Tsay)
+    /// </summary>
+    function Seek(AFrame: Integer; AFrameSize: Integer): Boolean;
+    /// <summary>
+    ///   Seeks to a frame of the padded 44.1 or 22.05 kHz files
+    /// </summary>
+    function SeekPad(AFrame: Integer; AFrameSize: Integer; var AHeader: TObject{THeader}; AOffset: PCardinalArray): Boolean;
   end;
 
 implementation
@@ -126,10 +151,10 @@ uses
 // SwapInt32
 //
 //==============================================================================
-function SwapInt32(Value: Cardinal): Cardinal;
+function SwapInt32(AValue: Cardinal): Cardinal;
 begin
-  result := (Value shl 24) or ((Value shl 8) and $00ff0000) or
-            ((Value shr 8) and $0000ff00) or (Value shr 24);
+  result := (AValue shl 24) or ((AValue shl 8) and $00ff0000) or
+            ((AValue shr 8) and $0000ff00) or (AValue shr 24);
 end;
 
 { TBitStream }
@@ -183,18 +208,18 @@ const
 // TBitStream.GetBits
 //
 //==============================================================================
-function TBitStream.GetBits(NumberOfBits: Cardinal): Cardinal;
+function TBitStream.GetBits(ANumberOfBits: Cardinal): Cardinal;
 var
-  ReturnValue: Cardinal;
-  Sum: Cardinal;
+  LReturnValue: Cardinal;
+  LSum: Cardinal;
 begin
-  Sum := FBitIndex + NumberOfBits;
+  LSum := FBitIndex + ANumberOfBits;
 
-  if sum <= 32 then
+  if LSum <= 32 then
   begin
     // all bits contained in *wordpointer
-    result := (FWordPointer^ shr (32 - sum)) and BitMask[NumberOfBits];
-    inc(FBitIndex, NumberOfBits);
+    result := (FWordPointer^ shr (32 - LSum)) and BitMask[ANumberOfBits];
+    inc(FBitIndex, ANumberOfBits);
     if FBitIndex = 32 then
     begin
       FBitIndex := 0;
@@ -205,18 +230,18 @@ begin
   end;
 
 {$IFDEF DAMN_INTEL_BYTE_ORDER}
-  PWord(@PByteArray(@ReturnValue)[2])^ := PWord(FWordPointer)^;
+  PWord(@PByteArray(@LReturnValue)[2])^ := PWord(FWordPointer)^;
   inc(FWordPointer);
-  PWord(@ReturnValue)^ := PWord(@PByteArray(FWordPointer)[2])^;
+  PWord(@LReturnValue)^ := PWord(@PByteArray(FWordPointer)[2])^;
 {$ELSE}
-  PWord(@ReturnValue)^ := PWord(@PByteArray(FWordPointer)[2])^;
+  PWord(@LReturnValue)^ := PWord(@PByteArray(FWordPointer)[2])^;
   inc(FWordPointer);
-  PWord(@PByteArray(@ReturnValue)[2])^ := PWord(FWordPointer)^;
+  PWord(@PByteArray(@LReturnValue)[2])^ := PWord(FWordPointer)^;
 {$ENDIF}
 
-  ReturnValue := ReturnValue shr (48 - Sum);  // returnvalue >>= 16 - (number_of_bits - (32 - bitindex))
-  result := ReturnValue and BitMask[NumberOfBits];
-  FBitIndex := Sum - 32;
+  LReturnValue := LReturnValue shr (48 - LSum);  // returnvalue >>= 16 - (number_of_bits - (32 - bitindex))
+  result := LReturnValue and BitMask[ANumberOfBits];
+  FBitIndex := LSum - 32;
 end;
 
 //==============================================================================
@@ -224,9 +249,9 @@ end;
 // TBitStream.GetBitsFloat
 //
 //==============================================================================
-function TBitStream.GetBitsFloat(NumberOfBits: Cardinal): Single;
+function TBitStream.GetBitsFloat(ANumberOfBits: Cardinal): Single;
 begin
-  PCardinal(@result)^ := GetBits(NumberOfBits);
+  PCardinal(@result)^ := GetBits(ANumberOfBits);
 end;
 
 //==============================================================================
@@ -234,37 +259,37 @@ end;
 // TBitStream.GetHeader
 //
 //==============================================================================
-function TBitStream.GetHeader(HeaderString: PCardinal;
-  SyncMode: TSyncMode): Boolean;
+function TBitStream.GetHeader(AHeaderString: PCardinal;
+  ASyncMode: TSyncMode): Boolean;
 var
-  Sync: Boolean;
-  NumRead: Integer;
+  LSync: Boolean;
+  LNumRead: Integer;
 begin
   repeat
     // Read 4 bytes from the file, placing the number of bytes actually
     // read in numread
-    NumRead := FStream.Read(HeaderString^, 4);
-    result := NumRead = 4;
+    LNumRead := FStream.Read(AHeaderString^, 4);
+    result := LNumRead = 4;
     if not result then
       exit;
 
-    if SyncMode = INITIAL_SYNC then
-      Sync := ((HeaderString^ and $0000F0FF) = $0000F0FF)
+    if ASyncMode = INITIAL_SYNC then
+      LSync := ((AHeaderString^ and $0000F0FF) = $0000F0FF)
     else
-      Sync := ((HeaderString^ and $000CF8FF) = FSyncWord) and
-              (((HeaderString^ and $C0000000) = $C0000000) = FSingleChMode);
+      LSync := ((AHeaderString^ and $000CF8FF) = FSyncWord) and
+              (((AHeaderString^ and $C0000000) = $C0000000) = FSingleChMode);
 
-    if not Sync then
+    if not LSync then
       // rewind 3 bytes in the file so we can try to sync again, if
       // successful set result to TRUE
       FStream.Seek(-3, sFromCurrent);
-  until Sync or (not result);
+  until LSync or (not result);
 
   if not result then
     exit;
 
 {$IFDEF DAMN_INTEL_BYTE_ORDER}
-  HeaderString^ := SwapInt32(HeaderString^);
+  AHeaderString^ := SwapInt32(AHeaderString^);
 {$ENDIF}
 
   inc(FCurrentFrameNumber);
@@ -282,31 +307,31 @@ end;
 // TBitStream.ReadFrame
 //
 //==============================================================================
-function TBitStream.ReadFrame(ByteSize: Cardinal): Boolean;
-var NumRead: Integer;
+function TBitStream.ReadFrame(AByteSize: Cardinal): Boolean;
+var LNumRead: Integer;
 {$IFDEF DAMN_INTEL_BYTE_ORDER}
-    WordP: PCardinal;
+    LWordP: PCardinal;
 {$ENDIF}
 begin
   // read bytesize bytes from the file, placing the number of bytes
   // actually read in numread and setting result to TRUE if
   // successful
-  NumRead := FStream.Read(FBuffer, ByteSize);
+  LNumRead := FStream.Read(FBuffer, AByteSize);
 
   FWordPointer := @FBuffer;
   FBitIndex := 0;
-  FFrameSize := ByteSize;
+  FFrameSize := AByteSize;
 
 {$IFDEF DAMN_INTEL_BYTE_ORDER}
-  WordP := @FBuffer[(ByteSize - 1) shr 2];
-  while NativeUInt(WordP) >= NativeUInt(@FBuffer) do
+  LWordP := @FBuffer[(AByteSize - 1) shr 2];
+  while NativeUInt(LWordP) >= NativeUInt(@FBuffer) do
   begin
-    WordP^ := SwapInt32(WordP^);
-    dec(WordP);
+    LWordP^ := SwapInt32(LWordP^);
+    dec(LWordP);
   end;
 {$ENDIF}
 
-  result := Cardinal(NumRead) = FFrameSize;
+  result := Cardinal(LNumRead) = FFrameSize;
 end;
 
 //==============================================================================
@@ -331,16 +356,16 @@ end;
 // TBitStream.Seek
 //
 //==============================================================================
-function TBitStream.Seek(Frame, FrameSize: Integer): Boolean;
+function TBitStream.Seek(AFrame, AFrameSize: Integer): Boolean;
 begin
-  FCurrentFrameNumber := Frame - 1;
+  FCurrentFrameNumber := AFrame - 1;
   if NonSeekable then
   begin
     result := false;
     exit;
   end;
 
-  FStream.Seek(Frame * (FrameSize + 4), sFromBeginning);
+  FStream.Seek(AFrame * (AFrameSize + 4), sFromBeginning);
   result := true;
 end;
 
@@ -349,12 +374,12 @@ end;
 // TBitStream.SeekPad
 //
 //==============================================================================
-function TBitStream.SeekPad(Frame, FrameSize: Integer;
-  var Header: TObject; Offset: PCardinalArray): Boolean;
+function TBitStream.SeekPad(AFrame, AFrameSize: Integer;
+  var AHeader: TObject; AOffset: PCardinalArray): Boolean;
 var
-  CRC: TCRC16;
-  TotalFrameSize: Integer;
-  Diff: Integer;
+  LCRC: TCRC16;
+  LTotalFrameSize: Integer;
+  LDiff: Integer;
 begin
   // base_frame_size is the frame size _without_ padding.
   if NonSeekable then
@@ -363,48 +388,48 @@ begin
     exit;
   end;
 
-  CRC := nil;
+  LCRC := nil;
 
-  TotalFrameSize := FrameSize + 4;
+  LTotalFrameSize := AFrameSize + 4;
 
-  if FLastFrameNumber < Frame then
+  if FLastFrameNumber < AFrame then
   begin
     if FLastFrameNumber >= 0 then
-      Diff := Offset[FLastFrameNumber]
+      LDiff := AOffset[FLastFrameNumber]
     else
-      Diff := 0;
+      LDiff := 0;
 
     // set the file pointer to ((last_frame_number+1) * total_frame_size)
     // bytes after the beginning of the file
-    FStream.Seek((FLastFrameNumber + 1) * TotalFrameSize + Diff, sFromBeginning);
+    FStream.Seek((FLastFrameNumber + 1) * LTotalFrameSize + LDiff, sFromBeginning);
     FCurrentFrameNumber := FLastFrameNumber;
 
     repeat
-      if not THeader(Header).ReadHeader(Self, CRC) then
+      if not THeader(AHeader).ReadHeader(Self, LCRC) then
       begin
         result := false;
         exit;
       end;
-    until (FLastFrameNumber >= Frame);
+    until (FLastFrameNumber >= AFrame);
 
     result := true;
   end
   else
   begin
-    if (Frame > 0) then
-      Diff := Offset[Frame - 1]
+    if (AFrame > 0) then
+      LDiff := AOffset[AFrame - 1]
     else
-      Diff := 0;
+      LDiff := 0;
 
     // set the file pointer to (frame * total_frame_size  + diff) bytes
     // after the beginning of the file
-    FStream.Seek(Frame * TotalFrameSize + Diff, sFrombeginning);
-    FCurrentFrameNumber := Frame - 1;
-    result := THeader(Header).ReadHeader(Self, CRC);
+    FStream.Seek(AFrame * LTotalFrameSize + LDiff, sFrombeginning);
+    FCurrentFrameNumber := AFrame - 1;
+    result := THeader(AHeader).ReadHeader(Self, LCRC);
   end;
 
-  if CRC <> nil then
-    FreeAndNil(CRC);
+  if Assigned(LCRC) then
+    FreeAndNil(LCRC);
 end;
 
 //==============================================================================
@@ -412,15 +437,15 @@ end;
 // TBitStream.SetSyncWord
 //
 //==============================================================================
-procedure TBitStream.SetSyncWord(SyncWord: Cardinal);
+procedure TBitStream.SetSyncWord(ASyncWord: Cardinal);
 begin
 {$IFDEF DAMN_INTEL_BYTE_ORDER}
-  FSyncWord := SwapInt32(Syncword and $FFFFFF3F);
+  FSyncWord := SwapInt32(ASyncWord and $FFFFFF3F);
 {$ELSE}
-  FSyncWord := SyncWord and $FFFFFF3F;
+  FSyncWord := ASyncWord and $FFFFFF3F;
 {$ENDIF}
 
-  FSingleChMode := ((SyncWord and $000000C0) = $000000C0);
+  FSingleChMode := ((ASyncWord and $000000C0) = $000000C0);
 end;
 
 end.

@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: BitReserve.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -49,6 +47,8 @@
  *)
 unit mp3_BitReserve;
 
+{$I Mp3Codegen.inc}
+
 interface
 
 const
@@ -66,17 +66,38 @@ type
     FPutMask: PCardinalArray;
 
   public
+    /// <summary>
+    ///   Number of bits read from the reservoir
+    /// </summary>
     property hsstell: Cardinal read FTotBit;
 
+    /// <summary>
+    ///   Creates an empty bit reservoir
+    /// </summary>
     constructor Create;
     destructor Destroy; override;
 
-    function hgetbits(n: Cardinal): Cardinal;
+    /// <summary>
+    ///   Reads AN bits
+    /// </summary>
+    function hgetbits(AN: Cardinal): Cardinal;
+    /// <summary>
+    ///   Reads one bit
+    /// </summary>
     function hget1bit: Cardinal;
-    procedure hputbuf(val: Cardinal);
+    /// <summary>
+    ///   Writes one byte into the reservoir
+    /// </summary>
+    procedure hputbuf(AVal: Cardinal);
 
-    procedure rewindNbits(n: Cardinal);
-    procedure rewindNbytes(n: Cardinal);
+    /// <summary>
+    ///   Steps back by AN bits
+    /// </summary>
+    procedure rewindNbits(AN: Cardinal);
+    /// <summary>
+    ///   Steps back by AN bytes
+    /// </summary>
+    procedure rewindNbytes(AN: Cardinal);
   end;
 
 implementation
@@ -89,11 +110,11 @@ implementation
 //
 //==============================================================================
 constructor TBitReserve.Create;
-var ShiftedOne, i: Cardinal;
+var LShiftedOne, LI: Cardinal;
 begin
   inherited Create;
 
-  ShiftedOne := 1;
+  LShiftedOne := 1;
   FOffset := 0;
   FTotbit := 0;
   FBufByteIdx := 0;
@@ -104,10 +125,10 @@ begin
   GetMem(FPutMask, 32 * SizeOf(Cardinal));
 
   FPutMask[0] := 0;
-  for i := 1 to 31 do
+  for LI := 1 to 31 do
   begin
-    FPutMask[i] := FPutMask[i-1] + ShiftedOne;
-    ShiftedOne := ShiftedOne shl 1;
+    FPutMask[LI] := FPutMask[LI-1] + LShiftedOne;
+    LShiftedOne := LShiftedOne shl 1;
   end;
 end;
 
@@ -131,7 +152,7 @@ end;
 //
 //==============================================================================
 function TBitReserve.hget1bit: Cardinal;
-var val: Cardinal;
+var LVal: Cardinal;
 begin
   inc(FTotbit);
 
@@ -143,9 +164,9 @@ begin
 
   // BUFSIZE = 4096 = 2^12, so
   // buf_byte_idx%BUFSIZE == buf_byte_idx & 0xfff
-  val := FBuf[FBufByteIdx and $fff] and FPutMask[FBufBitIdx];
+  LVal := FBuf[FBufByteIdx and $fff] and FPutMask[FBufBitIdx];
   dec(FBufBitIdx);
-  result := val shr FBufBitIdx;
+  result := LVal shr FBufBitIdx;
 end;
 
 //==============================================================================
@@ -154,16 +175,16 @@ end;
 // read N bits from the bit stream
 //
 //==============================================================================
-function TBitReserve.hgetbits(n: Cardinal): Cardinal;
-var val: Cardinal;
-    j, k, tmp: Cardinal;
+function TBitReserve.hgetbits(AN: Cardinal): Cardinal;
+var LVal: Cardinal;
+    LJ, LK, LTmp: Cardinal;
 begin
-  inc(FTotbit, n);
+  inc(FTotbit, AN);
 
-  val := 0;
-  j := N;
+  LVal := 0;
+  LJ := AN;
 
-  while j > 0 do
+  while LJ > 0 do
   begin
     if FBufBitIdx = 0 then
     begin
@@ -171,21 +192,21 @@ begin
       inc(FBufByteIdx);
     end;
 
-    if (j < FBufBitIdx) then
-      k := j
+    if (LJ < FBufBitIdx) then
+      LK := LJ
     else
-      k := FBufBitIdx;
+      LK := FBufBitIdx;
 
     // BUFSIZE = 4096 = 2^12, so
     // buf_byte_idx%BUFSIZE == buf_byte_idx & 0xfff
-    tmp := FBuf[FBufByteIdx and $fff] and FPutMask[FBufBitIdx];
-    dec(FBufBitIdx, k);
-    tmp := tmp shr FBufBitIdx;
-    dec(j, k);
-    val := val or (tmp shl j);
+    LTmp := FBuf[FBufByteIdx and $fff] and FPutMask[FBufBitIdx];
+    dec(FBufBitIdx, LK);
+    LTmp := LTmp shr FBufBitIdx;
+    dec(LJ, LK);
+    LVal := LVal or (LTmp shl LJ);
   end;
 
-  result := val;
+  result := LVal;
 end;
 
 //==============================================================================
@@ -194,9 +215,9 @@ end;
 // write 8 bits into the bit stream
 //
 //==============================================================================
-procedure TBitReserve.hputbuf(val: Cardinal);
+procedure TBitReserve.hputbuf(AVal: Cardinal);
 begin
-  FBuf[FOffset] := val;
+  FBuf[FOffset] := AVal;
   FOffset := (FOffset + 1) and $fff;
 end;
 
@@ -205,10 +226,10 @@ end;
 // TBitReserve.rewindNbits
 //
 //==============================================================================
-procedure TBitReserve.rewindNbits(n: Cardinal);
+procedure TBitReserve.rewindNbits(AN: Cardinal);
 begin
-  dec(FTotBit, n);
-  inc(FBufBitIdx, n);
+  dec(FTotBit, AN);
+  inc(FBufBitIdx, AN);
 
   while FBufBitIdx >= 8 do
   begin
@@ -222,10 +243,10 @@ end;
 // TBitReserve.rewindNbytes
 //
 //==============================================================================
-procedure TBitReserve.rewindNbytes(n: Cardinal);
+procedure TBitReserve.rewindNbytes(AN: Cardinal);
 begin
-  dec(FTotBit, (N shl 3));
-  dec(FBufByteIdx, N);
+  dec(FTotBit, (AN shl 3));
+  dec(FBufByteIdx, AN);
 end;
 
 end.

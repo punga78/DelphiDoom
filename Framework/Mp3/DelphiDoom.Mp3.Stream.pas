@@ -6,7 +6,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Mp3.Stream;
+unit DelphiDoom.Mp3.Stream; // stile-ok: S03 la libreria ha solo Mp3Codegen.inc, che cambierebbe le direttive della unit
 
 interface
 
@@ -55,9 +55,9 @@ type
     /// </summary>
     procedure Skip(ACount: Integer);
 
-    function Read(var Buffer; Count: Longint): Longint; override;
-    function Write(const Buffer; Count: Longint): Longint; override;
-    function Seek(Offset: Longint; Origin: Word): Longint; override;
+    function Read(var ABuffer; ACount: Longint): Longint; override;
+    function Write(const ABuffer; ACount: Longint): Longint; override;
+    function Seek(AOffset: Longint; AOrigin: Word): Longint; override;
     function Size: Longint; override;
     function Position: Integer; override;
   end;
@@ -141,41 +141,41 @@ begin
     Inc(FPosition, ACount);
 end;
 
-function TMp3FeedStream.Read(var Buffer; Count: Longint): Longint;
+function TMp3FeedStream.Read(var ABuffer; ACount: Longint): Longint;
 begin
-  Result := Count;
+  Result := ACount;
   if Result > Available then
     Result := Available;
   if Result <= 0 then
     Result := 0
   else
   begin
-    Move((System.PByte(FData) + FPosition)^, Buffer, Result);
+    Move((System.PByte(FData) + FPosition)^, ABuffer, Result);
     Inc(FPosition, Result);
   end;
 end;
 
-function TMp3FeedStream.Write(const Buffer; Count: Longint): Longint;
+function TMp3FeedStream.Write(const ABuffer; ACount: Longint): Longint;
 begin
   // The stream is fed only through Append
   Result := 0;
   FIOResult := 1;
 end;
 
-function TMp3FeedStream.Seek(Offset: Longint; Origin: Word): Longint;
+function TMp3FeedStream.Seek(AOffset: Longint; AOrigin: Word): Longint;
 var
   LTarget: Int64;
 begin
   LTarget := FPosition;
-  case Origin of
+  case AOrigin of
     sFromBeginning:
       // Offset 0 is the Restart of TBitStream: no history, nothing to rewind
-      if Offset <> 0 then
-        LTarget := Int64(Offset) - FBase;
+      if AOffset <> 0 then
+        LTarget := Int64(AOffset) - FBase;
     sFromCurrent:
-      LTarget := Int64(FPosition) + Offset;
+      LTarget := Int64(FPosition) + AOffset;
     sFromEnd:
-      LTarget := Int64(FCount) - Offset;
+      LTarget := Int64(FCount) - AOffset;
   end;
 
   if LTarget < 0 then

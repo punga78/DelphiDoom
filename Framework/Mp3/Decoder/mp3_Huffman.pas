@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Mp3Codegen.inc}
-
 (*
  *  File:     $RCSfile: Huffman.pas,v $
  *  Revision: $Revision: 1.1.1.1 $
@@ -48,6 +46,8 @@
  *  Foundation, inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  *)
 unit mp3_Huffman;
+
+{$I Mp3Codegen.inc}
 
 interface
 
@@ -95,7 +95,7 @@ var
 // HuffmanDecoder
 //
 //==============================================================================
-function HuffmanDecoder(h: PHuffCodeTab; var x, y, v, w: Integer; br: TBitReserve): Integer;
+function HuffmanDecoder(AH: PHuffCodeTab; var AX, AY, AV, AW: Integer; ABr: TBitReserve): Integer;
 
 implementation
 
@@ -449,26 +449,26 @@ const
 // discard x
 //
 //==============================================================================
-function HuffmanDecoder(h: PHuffCodeTab; var x, y, v, w: Integer; br: TBitReserve): Integer;
-var level: HuffBits;
-    point: Cardinal;
-    error: Cardinal;
+function HuffmanDecoder(AH: PHuffCodeTab; var AX, AY, AV, AW: Integer; ABr: TBitReserve): Integer;
+var LLevel: HuffBits;
+    LPoint: Cardinal;
+    LError: Cardinal;
 begin
-  point := 0;
-  error := 1;
-  level := dmask;
+  LPoint := 0;
+  LError := 1;
+  LLevel := dmask;
 
-  if h.val = nil then
+  if not Assigned(AH.val) then
   begin
     result := 2;
     exit;
   end;
 
   // table 0 needs no bits
-  if h.treelen = 0 then
+  if AH.treelen = 0 then
   begin
-    x := 0;
-    y := 0;
+    AX := 0;
+    AY := 0;
     result := 0;
     exit;
   end;
@@ -476,58 +476,58 @@ begin
   // Lookup in Huffman table.
 
   repeat
-    if h.val[point, 0] = 0 then
+    if AH.val[LPoint, 0] = 0 then
     begin  // end of tree
-      x := h.val[point, 1] shr 4;
-      y := h.val[point, 1] and $f;
+      AX := AH.val[LPoint, 1] shr 4;
+      AY := AH.val[LPoint, 1] and $f;
 
-      error := 0;
+      LError := 0;
       break;
     end;
 
-    if br.hget1bit <> 0 then
+    if ABr.hget1bit <> 0 then
     begin
-      while h.val[point, 1] >= MXOFF do
-        point := point + h.val[point, 1];
-      point := point + h.val[point, 1];
+      while AH.val[LPoint, 1] >= MXOFF do
+        LPoint := LPoint + AH.val[LPoint, 1];
+      LPoint := LPoint + AH.val[LPoint, 1];
     end
     else
     begin
-      while h.val[point, 0] >= MXOFF do
-        point := point + h.val[point, 0];
-      point := point + h.val[point, 0];
+      while AH.val[LPoint, 0] >= MXOFF do
+        LPoint := LPoint + AH.val[LPoint, 0];
+      LPoint := LPoint + AH.val[LPoint, 0];
     end;
 
-    level := level shr 1;
-  until not ((level <> 0) or (point < PHuffCodeTab(@ht).treelen));
+    LLevel := LLevel shr 1;
+  until not ((LLevel <> 0) or (LPoint < PHuffCodeTab(@ht).treelen));
 
   // Process sign encodings for quadruples tables.
-  if (h.tablename[0] = '3') and (
-     (h.tablename[1] = '2') or (h.tablename[1] = '3')) then
+  if (AH.tablename[0] = '3') and (
+     (AH.tablename[1] = '2') or (AH.tablename[1] = '3')) then
   begin
-    v := (y shr 3) and 1;
-    w := (y shr 2) and 1;
-    x := (y shr 1) and 1;
-    y := y and 1;
+    AV := (AY shr 3) and 1;
+    AW := (AY shr 2) and 1;
+    AX := (AY shr 1) and 1;
+    AY := AY and 1;
 
     // v, w, x and y are reversed in the bitstream.
     // switch them around to make test bistream work.
 
-    if v <> 0 then
-      if br.hget1bit <> 0 then
-        v := -v;
+    if AV <> 0 then
+      if ABr.hget1bit <> 0 then
+        AV := -AV;
 
-    if w <> 0 then
-      if br.hget1bit <> 0 then
-        w := -w;
+    if AW <> 0 then
+      if ABr.hget1bit <> 0 then
+        AW := -AW;
 
-    if x <> 0 then
-      if br.hget1bit <> 0 then
-        x := -x;
+    if AX <> 0 then
+      if ABr.hget1bit <> 0 then
+        AX := -AX;
 
-    if y <> 0 then
-      if br.hget1bit <> 0 then
-        y := -y;
+    if AY <> 0 then
+      if ABr.hget1bit <> 0 then
+        AY := -AY;
   end
   else
   begin
@@ -536,24 +536,24 @@ begin
     // x and y are reversed in the test bitstream.
     // Reverse x and y here to make test bitstream work.
 
-    if h.linbits <> 0 then
-      if Integer(h.xlen-1) = x then
-        x := x + Integer(br.hgetbits(h.linbits));
+    if AH.linbits <> 0 then
+      if Integer(AH.xlen-1) = AX then
+        AX := AX + Integer(ABr.hgetbits(AH.linbits));
 
-    if x <> 0 then
-      if br.hget1bit <> 0 then
-        x := -x;
+    if AX <> 0 then
+      if ABr.hget1bit <> 0 then
+        AX := -AX;
 
-    if h.linbits <> 0 then
-      if Integer(h.ylen - 1) = y then
-        y := y + Integer(br.hgetbits(h.linbits));
+    if AH.linbits <> 0 then
+      if Integer(AH.ylen - 1) = AY then
+        AY := AY + Integer(ABr.hgetbits(AH.linbits));
 
-    if y <> 0 then
-      if br.hget1bit <> 0 then
-        y := -y;
+    if AY <> 0 then
+      if ABr.hget1bit <> 0 then
+        AY := -AY;
   end;
 
-  result := error;
+  result := LError;
 end;
 
 //==============================================================================
@@ -561,19 +561,19 @@ end;
 // SetHuffTable
 //
 //==============================================================================
-procedure SetHuffTable(ht: PHuffCodeTab; Name: PAnsiChar; xlen, ylen, linbits, linmax, ref: Integer;
-                       table: PHuffBits; hlen: PAnsiChar; val: PPHTArray; treelen: Cardinal);
+procedure SetHuffTable(AHt: PHuffCodeTab; AName: PAnsiChar; AXlen, AYlen, ALinbits, ALinmax, ARef: Integer;
+                       ATable: PHuffBits; AHlen: PAnsiChar; AVal: PPHTArray; ATreelen: Cardinal);
 begin
-  AnsiStrings.StrLCopy(ht.TableName, Name, sizeof(ht.TableName));
-  ht.xlen := xlen;
-  ht.ylen := ylen;
-  ht.linbits := linbits;
-  ht.linmax := linmax;
-  ht.ref := ref;
-  ht.table := table;
-  ht.hlen := hlen;
-  ht.val := val;
-  ht.treelen := treelen;
+  AnsiStrings.StrLCopy(AHt.TableName, AName, sizeof(AHt.TableName));
+  AHt.xlen := AXlen;
+  AHt.ylen := AYlen;
+  AHt.linbits := ALinbits;
+  AHt.linmax := ALinmax;
+  AHt.ref := ARef;
+  AHt.table := ATable;
+  AHt.hlen := AHlen;
+  AHt.val := AVal;
+  AHt.treelen := ATreelen;
 end;
 
 begin

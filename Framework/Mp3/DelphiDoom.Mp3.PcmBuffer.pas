@@ -6,7 +6,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Mp3.PcmBuffer;
+unit DelphiDoom.Mp3.PcmBuffer; // stile-ok: S03 la libreria ha solo Mp3Codegen.inc, che cambierebbe le direttive della unit
 
 interface
 
@@ -28,6 +28,9 @@ type
     FComplete: Boolean;
     function GetByteCount: Integer;
   public
+    /// <summary>
+    ///   Creates the buffer for the given number of channels
+    /// </summary>
     /// <param name="AChannels">1 (mono) or 2 (stereo)</param>
     constructor Create(AChannels: Integer);
 
@@ -41,7 +44,7 @@ type
     /// </summary>
     function Data: PSmallInt;
 
-    procedure Append(Channel: Cardinal; Value: SmallInt); override;
+    procedure Append(AChannel: Cardinal; AValue: SmallInt); override;
 
     /// <summary>
     ///   Called by the layer III decoder when the frame is complete
@@ -50,12 +53,18 @@ type
     procedure ClearBuffer; override;
     procedure SetStopFlag; override;
 
+    /// <summary>
+    ///   Number of channels of the output
+    /// </summary>
     property Channels: Integer read FChannels;
 
     /// <summary>
     ///   Samples collected, all channels together
     /// </summary>
     property Count: Integer read FCount;
+    /// <summary>
+    ///   Size in bytes of the samples collected
+    /// </summary>
     property ByteCount: Integer read GetByteCount;
 
     /// <summary>
@@ -69,6 +78,10 @@ implementation
 
 uses
   System.SysUtils;
+
+const
+  SChannelNotInOutput = 'Channel %d is not in the output';
+  SPcmBufferOverflow = 'PCM buffer overflow';
 
 { TMp3PcmBuffer }
 
@@ -101,15 +114,15 @@ begin
   Result := FCount * SizeOf(SmallInt);
 end;
 
-procedure TMp3PcmBuffer.Append(Channel: Cardinal; Value: SmallInt);
+procedure TMp3PcmBuffer.Append(AChannel: Cardinal; AValue: SmallInt);
 begin
-  if Integer(Channel) >= FChannels then
-    raise ERangeError.CreateFmt('Channel %d is not in the output', [Channel]);
-  if FNextIndex[Channel] >= Length(FSamples) then
-    raise ERangeError.Create('PCM buffer overflow');
+  if Integer(AChannel) >= FChannels then
+    raise ERangeError.CreateFmt(SChannelNotInOutput, [AChannel]);
+  if FNextIndex[AChannel] >= Length(FSamples) then
+    raise ERangeError.Create(SPcmBufferOverflow);
 
-  FSamples[FNextIndex[Channel]] := Value;
-  Inc(FNextIndex[Channel], FChannels);
+  FSamples[FNextIndex[AChannel]] := AValue;
+  Inc(FNextIndex[AChannel], FChannels);
   Inc(FCount);
 end;
 
