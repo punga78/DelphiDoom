@@ -308,11 +308,26 @@ Licenza: `Item` deriva da `Item.cpp` e le parti nuove di `Player` da `Player.cpp
 - Come nel C++, `Think` **non** chiama `idEntity::Think` (nessuna fisica): solo rotazione e oscillazione.
 - **Senza renderer** `renderEntity.bounds` di `dropToFloor` sono i limiti del clip model dello spawn (presi prima di `triggersize`); senza forma si traccia un punto.
 - `triggersize` su un oggetto senza clip model: il C++ modifica quello di default del clip, qui l'oggetto ne ha uno suo.
-- Del giocatore si danno solo `health`, `stamina`, `heartRate` e `armor`: **munizioni, armi, poteri e aria non sono portati**, l'oggetto resta a terra. L'inventario tiene solo `inv_name`, senza doppioni.
+- Del giocatore si danno `health`, `stamina`, `heartRate`, `armor` e, dall'ondata 30, munizioni e armi: **poteri e aria non sono portati**, l'oggetto resta a terra. L'inventario degli oggetti portati tiene solo `inv_name`, senza doppioni.
 - **Non portati**: l'evidenziazione (`itemHighlightShell`, `ModelCallback`, che nell'originale e' spenta), suoni, fx di ricomparsa (l'evento c'e' e non fa nulla), regole multigiocatore, snapshot, `Save`/`Restore`, le sottoclassi (`idItemPowerup`, `idObjective`, `idPDAItem`, `idVideoCDItem`, `idMoveableItem`).
 - Che nei `.def` veri gli oggetti abbiano `spawnclass idItem` non e' verificabile senza dati.
-- **Limite da correggere (passo successivo)**: il C++ (`idPlayer::RestorePersistantInfo`) legge `health` con predefinito 100, qui il giocatore ha quello di `idEntity` (0): un giocatore fatto da `SpawnPlayer` con una `entityDef` senza `health` e' "morto", non tocca i trigger e non prende nulla. Correggerlo puo' cambiare i golden del giocatore.
+- **Salute del giocatore**: come `idPlayer::RestorePersistantInfo`, `health` assente vale 100 (in `idEntity` 0); "0" esplicito e' un giocatore morto. Il minimo di 25 di `idPlayer::Spawn` (con `g_skill` sotto 2) non e' portato. Nessun golden cambia: nessuno scrive la salute di un `idPlayer`.
 - **Test**: `Tests.D3Game.Item` (18, nel progetto `Tests.D3Host`), compilati e non eseguiti; nessuna parita' col C++.
+
+### Ondata 30: munizioni e armi nell'inventario
+
+| C++ | Pascal |
+|---|---|
+| `idInventory::Give` (`ammo_`, `inclip_`, `weapon`), `WeaponIndexForAmmoClass`, `MaxAmmoForAmmoClass`, `idWeapon::GetAmmoNumForName` | `TD3Inventory` (`Inventory`; `TD3Player.Inventory`), a cui `TD3Player.Give` passa quelle statistiche |
+
+Licenza: `Inventory` deriva da `Player.cpp` e `Weapon.cpp` (GPL v3 o successiva con gli Additional Terms).
+
+- I tipi di munizioni vengono dall'entityDef `ammo_types` (manca, tipo sconosciuto o fuori da 0..15: `gameLocal.Error`); il limite e' `max_ammo_*` del giocatore e **senza la chiave non si prende nulla**.
+- **Difetto del C++ conservato**: un nome di arma vuoto (valore vuoto o virgola finale) vale il primo `def_weaponN` mancante. I nomi delle armi si confrontano distinguendo le maiuscole, il prefisso `inclip_` anche.
+- Il C++ ha sempre un `gameLocal.world` per `no_Weapons`; qui senza worldspawn non si vieta nulla.
+- `GiveInventoryItem` non tocca munizioni e armi, come nel C++ (arrivano da `GiveItem`).
+- **Non portati**: la parte di munizioni e armi di `RestoreInventory` allo spawn (il corredo iniziale: chiavi `weapon`, `weapon_nightmare`, `ammo_*`, `weapon_bits`), i nomi mostrati dal HUD (`ammo_names`), `idWeapon`, cambio d'arma, `UseAmmo`, `Drop`.
+- **Test**: `Tests.D3Game.Inventory` (12, nel progetto `Tests.D3Game`) e uno in piu' in `Tests.D3Game.Item`; nessuna parita' col C++.
 
 ## Decisioni
 

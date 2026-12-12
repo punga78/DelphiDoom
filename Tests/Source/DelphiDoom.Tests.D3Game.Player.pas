@@ -9,6 +9,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.D3Game.Player;
 
+{$I DelphiDoom.D3Game.inc}
+
 interface
 
 uses
@@ -39,6 +41,10 @@ type
     procedure UnOggettoDiInventarioDovrebbeSoddisfareIlRequisito;
     [Test]
     procedure UnOggettoConRemoveItemDovrebbeUscireDallInventario;
+    [Test]
+    procedure SenzaChiaveHealthDovrebbeAvereCentoDiSalute;
+    [Test]
+    procedure ConHealthZeroDovrebbeEssereMorto;
   end;
 
 implementation
@@ -106,7 +112,8 @@ procedure TTestD3GamePlayer.IlGiocatoreLocaleDovrebbeEssereLEntitaZero;
 var
   LPlayer: TD3Entity;
 begin
-  Assert.IsTrue(FRig.Game.GetLocalPlayer = nil);
+  LPlayer := FRig.Game.GetLocalPlayer;
+  Assert.IsFalse(Assigned(LPlayer));
   FRig.Spawn(['classname', 'info_player_start', 'name', 'start1']);
   LPlayer := FRig.Game.SpawnPlayer(0);
   Assert.IsTrue(FRig.Game.GetLocalPlayer = LPlayer);
@@ -146,6 +153,25 @@ begin
   TD3Player(LPlayer).GiveInventoryItem('key1');
   Assert.IsTrue(LPlayer.RequirementMet(LPlayer, 'key1', 1));
   Assert.IsFalse(LPlayer.FindInventoryItem('key1'));
+end;
+
+procedure TTestD3GamePlayer.SenzaChiaveHealthDovrebbeAvereCentoDiSalute;
+var
+  LPlayer: TD3Entity;
+begin
+  FRig.World.AddDef('player_nohealth', ['spawnclass', 'idPlayer']);
+  LPlayer := FRig.Spawn(['classname', 'player_nohealth', 'name', 'p1']);
+  Assert.AreEqual(100, LPlayer.Health);
+end;
+
+procedure TTestD3GamePlayer.ConHealthZeroDovrebbeEssereMorto;
+var
+  LPlayer: TD3Entity;
+begin
+  FRig.World.AddDef('player_nohealth', ['spawnclass', 'idPlayer']);
+  LPlayer := FRig.Spawn(['classname', 'player_nohealth', 'name', 'p1', 'health', '0']);
+  Assert.AreEqual(0, LPlayer.Health);
+  Assert.IsFalse(TD3Player(LPlayer).Give('health', '25'));
 end;
 
 initialization
