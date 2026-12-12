@@ -61,7 +61,8 @@ uses
   DelphiDoom.Tests.Palette.ColorRegionLumps in 'Source\DelphiDoom.Tests.Palette.ColorRegionLumps.pas',
   DelphiDoom.Tests.Palette.GamePalettes in 'Source\DelphiDoom.Tests.Palette.GamePalettes.pas',
   DelphiDoom.Tests.Palette.NearestColor in 'Source\DelphiDoom.Tests.Palette.NearestColor.pas',
-  DelphiDoom.Tests.Palette.ScreenPalette in 'Source\DelphiDoom.Tests.Palette.ScreenPalette.pas';
+  DelphiDoom.Tests.Palette.ScreenPalette in 'Source\DelphiDoom.Tests.Palette.ScreenPalette.pas',
+  DelphiDoom.Tests.Palette.CustomColormapLight in 'Source\DelphiDoom.Tests.Palette.CustomColormapLight.pas';
 
 var
   Runner: ITestRunner;
