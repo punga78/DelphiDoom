@@ -64,6 +64,7 @@ uses
   DelphiDoom.Tests.Font.Scenarios in 'Source\DelphiDoom.Tests.Font.Scenarios.pas',
   DelphiDoom.Tests.Imaging.PatchWriter in 'Source\DelphiDoom.Tests.Imaging.PatchWriter.pas',
   DelphiDoom.Tests.Imaging.ColorPatchBuilder in 'Source\DelphiDoom.Tests.Imaging.ColorPatchBuilder.pas',
+  DelphiDoom.Tests.Imaging.Pk3TexturePatch in 'Source\DelphiDoom.Tests.Imaging.Pk3TexturePatch.pas',
   DelphiDoom.IdLib.Core.Exceptions in '..\Framework\IdLib\Core\DelphiDoom.IdLib.Core.Exceptions.pas',
   DelphiDoom.IdLib.Core.Intf in '..\Framework\IdLib\Core\DelphiDoom.IdLib.Core.Intf.pas',
   DelphiDoom.IdLib.Text.Strings in '..\Framework\IdLib\Text\DelphiDoom.IdLib.Text.Strings.pas',
