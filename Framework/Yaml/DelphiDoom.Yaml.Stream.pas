@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.Stream;
 
 interface
@@ -42,6 +43,7 @@ type
     class function DecodeInput(const AInput: TBytes; AStart: Integer; ACharSet: TCharSet): TBytes; static;
     function GetPeekRaw: Byte;
   public
+    /// <summary>Decodes the whole input to UTF-8</summary>
     constructor Create(const AInput: TBytes);
     /// <summary>The next char without taking it (eof at the end)</summary>
     function Peek: Byte;
@@ -49,6 +51,7 @@ type
     function Get: Byte; overload;
     /// <summary>Takes ACount chars</summary>
     function Get(ACount: Integer): TYamlText; overload;
+    /// <summary>Takes ACount chars and drops them</summary>
     procedure Eat(ACount: Integer = 1);
     /// <summary>operator bool: the input is good or the next char is not eof</summary>
     function IsOpen: Boolean;
@@ -56,10 +59,15 @@ type
     function ReadAheadTo(AIndex: Integer): Boolean;
     /// <summary>Unchecked access to the read ahead chars (after ReadAheadTo)</summary>
     function CharAt(AIndex: Integer): Byte;
+    /// <summary>Sets the column of the mark back to 0</summary>
     procedure ResetColumn;
+    /// <summary>The line, column and position of the next char</summary>
     property Mark: TYamlMark read FMark;
+    /// <summary>The absolute position of the next char</summary>
     function Pos: Integer;
+    /// <summary>The line of the next char, from 0</summary>
     function Line: Integer;
+    /// <summary>The column of the next char, from 0</summary>
     function Column: Integer;
   end;
 
@@ -190,7 +198,7 @@ var
   LBytes: array[0..3] of Byte;
   LBigEnd: Integer;
   LCh, LChLow: Cardinal;
-  I: Integer;
+  LIndex: Integer;
 begin
   Result := nil;
   LLength := 0;
@@ -257,18 +265,18 @@ begin
     end
     else
     begin
-      for I := 0 to 3 do
-        LBytes[I] := NextByte;
+      for LIndex := 0 to 3 do
+        LBytes[LIndex] := NextByte;
       if LEnded then
         Break;
       LCh := 0;
-      for I := 0 to 3 do
+      for LIndex := 0 to 3 do
       begin
         LCh := LCh shl 8;
         if ACharSet = csUtf32be then
-          LCh := LCh or LBytes[I]
+          LCh := LCh or LBytes[LIndex]
         else
-          LCh := LCh or LBytes[3 - I];
+          LCh := LCh or LBytes[3 - LIndex];
       end;
       QueueCodepoint(Result, LLength, LCh);
     end;
@@ -396,22 +404,22 @@ end;
 
 function TYamlStream.Get(ACount: Integer): TYamlText;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   Result := '';
   if ACount > 0 then
   begin
     SetLength(Result, ACount);
-    for I := 1 to ACount do
-      Result[I] := AnsiChar(Get);
+    for LIndex := 1 to ACount do
+      Result[LIndex] := AnsiChar(Get);
   end;
 end;
 
 procedure TYamlStream.Eat(ACount: Integer);
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  for I := 1 to ACount do
+  for LIndex := 1 to ACount do
     Get;
 end;
 

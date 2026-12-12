@@ -5,6 +5,7 @@
 {  (scanner.cpp, scantoken.cpp and simplekey.cpp)                              }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.Scanner;
 
 interface
@@ -380,7 +381,7 @@ end;
 
 procedure TYamlScanner.ScanToNextToken;
 var
-  N: Integer;
+  LMatchLength: Integer;
 begin
   while True do
   begin
@@ -402,8 +403,8 @@ begin
     if not TYamlExp.Break.Matches(FInput) then
       Break;
     // otherwise, let's eat the line break and keep going
-    N := TYamlExp.Break.Match(FInput);
-    FInput.Eat(N);
+    LMatchLength := TYamlExp.Break.Match(FInput);
+    FInput.Eat(LMatchLength);
     // oh yeah, and let's get rid of that simple key
     InvalidateSimpleKey;
     // new line - we may be able to accept a simple key now
@@ -984,7 +985,7 @@ var
   LScalar: TYamlText;
   LMark: TYamlMark;
   LIndicator, LChar: Byte;
-  N, I: Integer;
+  LChompLength, LIndex: Integer;
   LToken: TYamlToken;
 begin
   LParams := TYamlScanScalarParams.Default;
@@ -999,8 +1000,8 @@ begin
     LParams.Fold := foDontFold;
   // eat chomping/indentation indicators
   LParams.Chomp := chClip;
-  N := TYamlExp.Chomp.Match(FInput);
-  for I := 0 to N - 1 do
+  LChompLength := TYamlExp.Chomp.Match(FInput);
+  for LIndex := 0 to LChompLength - 1 do
   begin
     LChar := FInput.Get;
     if LChar = Ord('+') then

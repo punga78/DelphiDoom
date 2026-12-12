@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.SingleDocParser;
 
 interface
@@ -50,7 +51,9 @@ type
   public
     /// <summary>The scanner and the directives are not owned</summary>
     constructor Create(AScanner: TYamlScanner; ADirectives: TYamlDirectives);
+    /// <summary>Destroys the parser; the scanner and the directives stay</summary>
     destructor Destroy; override;
+    /// <summary>Reads one document and sends its events to the handler</summary>
     procedure HandleDocument(const AHandler: IYamlEventHandler);
   end;
 
@@ -471,16 +474,16 @@ end;
 
 function TYamlSingleDocParser.RegisterAnchor(const AName: TYamlText): TYamlAnchor;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   if AName = '' then
     Exit(YAML_NULL_ANCHOR);
   Inc(FCurAnchor);
   Result := FCurAnchor;
-  for I := 0 to FAnchorNames.Count - 1 do
-    if FAnchorNames[I] = AName then
+  for LIndex := 0 to FAnchorNames.Count - 1 do
+    if FAnchorNames[LIndex] = AName then
     begin
-      FAnchorIds[I] := Result;
+      FAnchorIds[LIndex] := Result;
       Exit;
     end;
   FAnchorNames.Add(AName);
@@ -489,11 +492,11 @@ end;
 
 function TYamlSingleDocParser.LookupAnchor(const AMark: TYamlMark; const AName: TYamlText): TYamlAnchor;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  for I := 0 to FAnchorNames.Count - 1 do
-    if FAnchorNames[I] = AName then
-      Exit(FAnchorIds[I]);
+  for LIndex := 0 to FAnchorNames.Count - 1 do
+    if FAnchorNames[LIndex] = AName then
+      Exit(FAnchorIds[LIndex]);
   raise EYamlParserException.Create(AMark, SYamlUnknownAnchor);
 end;
 

@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.ScanScalar;
 
 interface
@@ -42,8 +43,9 @@ type
   end;
 
   /// <summary>ScanScalar(): reads the text of plain, quoted and block scalars</summary>
-  TYamlScalarScanner = class
+  TYamlScalarScanner = class // stile-ok: S05 the parameters belong to the scanner
   public
+    /// <summary>Reads a scalar from the stream according to the parameters, which are updated while reading</summary>
     class function Scan(AStream: TYamlStream; var AParams: TYamlScanScalarParams): TYamlText; static;
   end;
 
@@ -72,20 +74,20 @@ end;
 // find_last_not_of: the 0 based index or -1 (npos)
 function FindLastNotOf(const AText: TYamlText; const AChars: TYamlText): Integer;
 var
-  I, J: Integer;
+  LIndex, LCharIndex: Integer;
   LFound: Boolean;
 begin
-  for I := Length(AText) downto 1 do
+  for LIndex := Length(AText) downto 1 do
   begin
     LFound := False;
-    for J := 1 to Length(AChars) do
-      if AChars[J] = AText[I] then
+    for LCharIndex := 1 to Length(AChars) do
+      if AChars[LCharIndex] = AText[LIndex] then
       begin
         LFound := True;
         Break;
       end;
     if not LFound then
-      Exit(I - 1);
+      Exit(LIndex - 1);
   end;
   Result := -1;
 end;
@@ -107,7 +109,7 @@ var
   LEscapedNewline: Boolean;
   LNextEmptyLine, LNextMoreIndented: Boolean;
   LChar: Byte;
-  N: Integer;
+  LMatchLength: Integer;
   LPos: Integer;
 begin
   LFoundNonEmptyLine := False;
@@ -170,11 +172,11 @@ begin
     end;
     if (AParams.OnDocIndicator = saBreak) and (AStream.Column = 0) and TYamlExp.DocIndicator.Matches(AStream) then
       Break;
-    N := AParams.EndExpression.Match(AStream);
-    if N >= 0 then
+    LMatchLength := AParams.EndExpression.Match(AStream);
+    if LMatchLength >= 0 then
     begin
       if AParams.EatEnd then
-        AStream.Eat(N);
+        AStream.Eat(LMatchLength);
       Break;
     end;
 
@@ -184,8 +186,8 @@ begin
       SetLength(LScalar, LLastNonWhitespaceChar);
 
     // eat newline
-    N := TYamlExp.Break.Match(AStream);
-    AStream.Eat(N);
+    LMatchLength := TYamlExp.Break.Match(AStream);
+    AStream.Eat(LMatchLength);
 
     // eat leading indentation (only for block scalars with detectIndent: do it whenever the column is small)
     while (AStream.Peek = Ord(' ')) and

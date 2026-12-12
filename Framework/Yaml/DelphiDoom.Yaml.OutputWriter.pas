@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.OutputWriter;
 
 interface
@@ -23,18 +24,25 @@ type
     FComment: Boolean;
     procedure UpdatePos(AChar: Byte);
   public
+    /// <summary>Writes a text and updates the position</summary>
     procedure Write(const AText: TYamlText); overload;
+    /// <summary>Writes one byte and updates the position</summary>
     procedure Write(AChar: Byte); overload;
     /// <summary>The "indentation" of the emitter: ACount spaces</summary>
     procedure WriteSpaces(ACount: Integer);
     /// <summary>IndentTo: spaces until the column is ACol (nothing if it is already there or past)</summary>
     procedure IndentTo(ACol: Integer);
+    /// <summary>Marks the current line as ending with a comment</summary>
     procedure SetComment;
     /// <summary>Everything written</summary>
     function Text: TYamlText;
+    /// <summary>The current row, from 0</summary>
     property Row: Integer read FRow;
+    /// <summary>The current column, from 0</summary>
     property Col: Integer read FCol;
+    /// <summary>The number of bytes written</summary>
     property Pos: Integer read FPos;
+    /// <summary>True if the current line ends with a comment</summary>
     property Comment: Boolean read FComment;
   end;
 
@@ -54,15 +62,15 @@ end;
 
 procedure TYamlOutputWriter.Write(const AText: TYamlText);
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   if Length(AText) = 0 then
     Exit;
   if FPos + Length(AText) > Length(FBuffer) then
     SetLength(FBuffer, (FPos + Length(AText)) * 2);
   Move(AText[1], FBuffer[FPos], Length(AText));
-  for I := 1 to Length(AText) do
-    UpdatePos(Byte(AText[I]));
+  for LIndex := 1 to Length(AText) do
+    UpdatePos(Byte(AText[LIndex]));
 end;
 
 procedure TYamlOutputWriter.Write(AChar: Byte);
@@ -75,9 +83,9 @@ end;
 
 procedure TYamlOutputWriter.WriteSpaces(ACount: Integer);
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  for I := 1 to ACount do
+  for LIndex := 1 to ACount do
     Write(32);
 end;
 

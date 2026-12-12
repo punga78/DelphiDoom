@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.EmitterUtils;
 
 interface
@@ -36,19 +37,31 @@ type
       AEscaping: TYamlStringEscaping); static;
     class function WriteAliasName(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean; static;
   public
+    /// <summary>Builds the expressions of the chars that a plain scalar cannot hold</summary>
     class constructor CreateClass;
+    /// <summary>The format really used: the requested one if the text allows it, double quoted otherwise</summary>
     class function ComputeStringFormat(const AText: TYamlText; AFormat: TYamlManip; AFlowType: TYamlFlowType;
       AEscapeNonAscii: Boolean): TYamlStringFormat; static;
+    /// <summary>Writes the text in single quotes; false if the format cannot hold it</summary>
     class function WriteSingleQuotedString(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean; static;
+    /// <summary>Writes the text in double quotes with the escapes asked for</summary>
     class function WriteDoubleQuotedString(AOut: TYamlOutputWriter; const AText: TYamlText;
       AEscaping: TYamlStringEscaping): Boolean; static;
+    /// <summary>Writes the text as a literal block scalar with the given indentation</summary>
     class function WriteLiteralString(AOut: TYamlOutputWriter; const AText: TYamlText; AIndent: Integer): Boolean; static;
+    /// <summary>Writes one char, quoted or escaped when needed</summary>
     class function WriteChar(AOut: TYamlOutputWriter; AChar: Byte; AEscaping: TYamlStringEscaping): Boolean; static;
+    /// <summary>Writes a comment; the following lines start at the same column</summary>
     class function WriteComment(AOut: TYamlOutputWriter; const AText: TYamlText; APostCommentIndent: Integer): Boolean; static;
+    /// <summary>Writes an alias (*name); false if the name has a char that is not allowed</summary>
     class function WriteAlias(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean; static;
+    /// <summary>Writes an anchor (&amp;name); false if the name has a char that is not allowed</summary>
     class function WriteAnchor(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean; static;
+    /// <summary>Writes a tag, verbatim or shorthand; false if a char is not allowed</summary>
     class function WriteTag(AOut: TYamlOutputWriter; const AText: TYamlText; AVerbatim: Boolean): Boolean; static;
+    /// <summary>Writes a tag as handle prefix and suffix; false if one of them has a char that is not allowed</summary>
     class function WriteTagWithPrefix(AOut: TYamlOutputWriter; const APrefix, ATag: TYamlText): Boolean; static;
+    /// <summary>Writes the bytes as a double quoted base64 scalar</summary>
     class function WriteBinary(AOut: TYamlOutputWriter; const AData: TBytes): Boolean; static;
   end;
 
@@ -216,7 +229,7 @@ end;
 class function TYamlEmitterUtils.ComputeStringFormat(const AText: TYamlText; AFormat: TYamlManip;
   AFlowType: TYamlFlowType; AEscapeNonAscii: Boolean): TYamlStringFormat;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   case AFormat of
     ymAuto:
@@ -227,8 +240,8 @@ begin
     ymSingleQuoted:
       begin
         // IsValidSingleQuotedScalar
-        for I := 1 to Length(AText) do
-          if (AEscapeNonAscii and (Byte(AText[I]) >= $80)) or (AText[I] = #10) then
+        for LIndex := 1 to Length(AText) do
+          if (AEscapeNonAscii and (Byte(AText[LIndex]) >= $80)) or (AText[LIndex] = #10) then
             Exit(sfDoubleQuoted);
         Exit(sfSingleQuoted);
       end;
@@ -239,8 +252,8 @@ begin
         // IsValidLiteralScalar
         if AFlowType = ftFlow then
           Exit(sfDoubleQuoted);
-        for I := 1 to Length(AText) do
-          if AEscapeNonAscii and (Byte(AText[I]) >= $80) then
+        for LIndex := 1 to Length(AText) do
+          if AEscapeNonAscii and (Byte(AText[LIndex]) >= $80) then
             Exit(sfDoubleQuoted);
         Exit(sfLiteral);
       end;
@@ -250,11 +263,11 @@ end;
 
 class function TYamlEmitterUtils.WriteSingleQuotedString(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean;
 var
-  I, LCodePoint: Integer;
+  LIndex, LCodePoint: Integer;
 begin
   AOut.Write('''');
-  I := 1;
-  while NextCodePoint(AText, I, LCodePoint) do
+  LIndex := 1;
+  while NextCodePoint(AText, LIndex, LCodePoint) do
   begin
     if LCodePoint = 10 then
       Exit(False); // we can't handle a new line and the attendant indentation
@@ -309,11 +322,11 @@ end;
 class function TYamlEmitterUtils.WriteDoubleQuotedString(AOut: TYamlOutputWriter; const AText: TYamlText;
   AEscaping: TYamlStringEscaping): Boolean;
 var
-  I, LCodePoint: Integer;
+  LIndex, LCodePoint: Integer;
 begin
   AOut.Write('"');
-  I := 1;
-  while NextCodePoint(AText, I, LCodePoint) do
+  LIndex := 1;
+  while NextCodePoint(AText, LIndex, LCodePoint) do
   begin
     case LCodePoint of
       Ord('"'): AOut.Write('\"');
@@ -343,11 +356,11 @@ end;
 class function TYamlEmitterUtils.WriteLiteralString(AOut: TYamlOutputWriter; const AText: TYamlText;
   AIndent: Integer): Boolean;
 var
-  I, LCodePoint: Integer;
+  LIndex, LCodePoint: Integer;
 begin
   AOut.Write('|'#10);
-  I := 1;
-  while NextCodePoint(AText, I, LCodePoint) do
+  LIndex := 1;
+  while NextCodePoint(AText, LIndex, LCodePoint) do
   begin
     if LCodePoint = 10 then
       AOut.Write(#10)
@@ -404,14 +417,14 @@ end;
 class function TYamlEmitterUtils.WriteComment(AOut: TYamlOutputWriter; const AText: TYamlText;
   APostCommentIndent: Integer): Boolean;
 var
-  LCurIndent, I, LCodePoint: Integer;
+  LCurIndent, LIndex, LCodePoint: Integer;
 begin
   LCurIndent := AOut.Col;
   AOut.Write('#');
   AOut.WriteSpaces(APostCommentIndent);
   AOut.SetComment;
-  I := 1;
-  while NextCodePoint(AText, I, LCodePoint) do
+  LIndex := 1;
+  while NextCodePoint(AText, LIndex, LCodePoint) do
   begin
     if LCodePoint = 10 then
     begin
@@ -429,10 +442,10 @@ end;
 
 class function TYamlEmitterUtils.WriteAliasName(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean;
 var
-  I, LCodePoint: Integer;
+  LIndex, LCodePoint: Integer;
 begin
-  I := 1;
-  while NextCodePoint(AText, I, LCodePoint) do
+  LIndex := 1;
+  while NextCodePoint(AText, LIndex, LCodePoint) do
   begin
     if not IsAnchorChar(LCodePoint) then
       Exit(False);
@@ -458,7 +471,7 @@ class function TYamlEmitterUtils.WriteTag(AOut: TYamlOutputWriter; const AText: 
 var
   LBuffer: TYamlCharSource;
   LValid: TYamlRegEx;
-  N: Integer;
+  LMatchLength: Integer;
 begin
   if AVerbatim then
     AOut.Write('!<')
@@ -471,15 +484,15 @@ begin
     LValid := TYamlExp.Tag;
   while LBuffer.IsValid do
   begin
-    N := LValid.Match(LBuffer);
-    if N <= 0 then
+    LMatchLength := LValid.Match(LBuffer);
+    if LMatchLength <= 0 then
       Exit(False);
-    Dec(N);
-    while N >= 0 do
+    Dec(LMatchLength);
+    while LMatchLength >= 0 do
     begin
       AOut.Write(LBuffer.At(0));
       LBuffer.Advance;
-      Dec(N);
+      Dec(LMatchLength);
     end;
   end;
   if AVerbatim then
@@ -490,36 +503,36 @@ end;
 class function TYamlEmitterUtils.WriteTagWithPrefix(AOut: TYamlOutputWriter; const APrefix, ATag: TYamlText): Boolean;
 var
   LBuffer: TYamlCharSource;
-  N: Integer;
+  LMatchLength: Integer;
 begin
   AOut.Write('!');
   LBuffer := TYamlCharSource.FromText(APrefix);
   while LBuffer.IsValid do
   begin
-    N := TYamlExp.URI.Match(LBuffer);
-    if N <= 0 then
+    LMatchLength := TYamlExp.URI.Match(LBuffer);
+    if LMatchLength <= 0 then
       Exit(False);
-    Dec(N);
-    while N >= 0 do
+    Dec(LMatchLength);
+    while LMatchLength >= 0 do
     begin
       AOut.Write(LBuffer.At(0));
       LBuffer.Advance;
-      Dec(N);
+      Dec(LMatchLength);
     end;
   end;
   AOut.Write('!');
   LBuffer := TYamlCharSource.FromText(ATag);
   while LBuffer.IsValid do
   begin
-    N := TYamlExp.Tag.Match(LBuffer);
-    if N <= 0 then
+    LMatchLength := TYamlExp.Tag.Match(LBuffer);
+    if LMatchLength <= 0 then
       Exit(False);
-    Dec(N);
-    while N >= 0 do
+    Dec(LMatchLength);
+    while LMatchLength >= 0 do
     begin
       AOut.Write(LBuffer.At(0));
       LBuffer.Advance;
-      Dec(N);
+      Dec(LMatchLength);
     end;
   end;
   Result := True;

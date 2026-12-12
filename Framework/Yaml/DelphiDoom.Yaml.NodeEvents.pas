@@ -4,6 +4,7 @@
 {  Port of yaml-cpp 0.7.0 (MIT, Jesse Beder): see Framework\Yaml\README.md     }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.Yaml.NodeEvents;
 
 interface
@@ -32,8 +33,10 @@ type
     procedure EmitNode(ANode: TYamlDetailNode; const AHandler: IYamlEventHandler);
     function IsAliased(ANode: TYamlDetailNode): Boolean;
   public
+    /// <summary>Prepares the walk of a node: finds the nodes reached more than once</summary>
     constructor Create(const ANode: IYamlNode);
     destructor Destroy; override;
+    /// <summary>Sends the events of one document with this node to the handler</summary>
     procedure Emit(const AHandler: IYamlEventHandler);
   end;
 
@@ -62,7 +65,7 @@ end;
 
 procedure TYamlNodeEvents.Setup(ANode: TYamlDetailNode);
 var
-  LCount, I: Integer;
+  LCount, LIndex: Integer;
   LPair: TYamlNodePair;
 begin
   if not FRefCount.TryGetValue(ANode.Ref, LCount) then
@@ -73,14 +76,14 @@ begin
     Exit;
   if ANode.NodeType = ntSequence then
   begin
-    for I := 0 to ANode.SequenceCount - 1 do
-      Setup(ANode.SequenceAt(I));
+    for LIndex := 0 to ANode.SequenceCount - 1 do
+      Setup(ANode.SequenceAt(LIndex));
   end
   else if ANode.NodeType = ntMap then
   begin
-    for I := 0 to ANode.MapCount - 1 do
+    for LIndex := 0 to ANode.MapCount - 1 do
     begin
-      LPair := ANode.MapPairAt(I);
+      LPair := ANode.MapPairAt(LIndex);
       if LPair.Key.IsDefined and LPair.Value.IsDefined then
       begin
         Setup(LPair.Key);
@@ -110,7 +113,7 @@ end;
 procedure TYamlNodeEvents.EmitNode(ANode: TYamlDetailNode; const AHandler: IYamlEventHandler);
 var
   LAnchor: TYamlAnchor;
-  I: Integer;
+  LIndex: Integer;
   LPair: TYamlNodePair;
 begin
   LAnchor := YAML_NULL_ANCHOR;
@@ -134,16 +137,16 @@ begin
     ntSequence:
       begin
         AHandler.OnSequenceStart(TYamlMark.Zero, ANode.Tag, LAnchor, ANode.Style);
-        for I := 0 to ANode.SequenceCount - 1 do
-          EmitNode(ANode.SequenceAt(I), AHandler);
+        for LIndex := 0 to ANode.SequenceCount - 1 do
+          EmitNode(ANode.SequenceAt(LIndex), AHandler);
         AHandler.OnSequenceEnd;
       end;
     ntMap:
       begin
         AHandler.OnMapStart(TYamlMark.Zero, ANode.Tag, LAnchor, ANode.Style);
-        for I := 0 to ANode.MapCount - 1 do
+        for LIndex := 0 to ANode.MapCount - 1 do
         begin
-          LPair := ANode.MapPairAt(I);
+          LPair := ANode.MapPairAt(LIndex);
           if LPair.Key.IsDefined and LPair.Value.IsDefined then
           begin
             EmitNode(LPair.Key, AHandler);
