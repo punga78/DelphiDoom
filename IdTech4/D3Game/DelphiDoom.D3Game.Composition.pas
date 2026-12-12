@@ -36,8 +36,8 @@ type
   ///   the clip, the classes of the entities, the game and the map runner, with the production adapters over the four
   ///   services of the engine it receives (files, log, declarations, cvars). One object serves one map after another.
   ///   <para>The declaration manager must be as <c>idDeclManagerLocal::Init</c> leaves it (standard types and the
-  ///   folders of materials, skins and sounds); the folders of the game are registered here. Free this object before
-  ///   the declarations and the cvar system are shut down: the destructor unloads the map.</para>
+  ///   folders of materials, skins and sounds); the types and folders of the game are registered here. Free this object
+  ///   before the declarations and the cvar system are shut down: the destructor unloads the map.</para>
   /// </summary>
   TD3GameComposition = class
   strict private
@@ -58,7 +58,7 @@ type
     FRunner: ID3GameRunner;
     FCommands: ID3SessionCommandSource;
     FLoader: ID3MapLoader;
-    procedure RegisterDeclFolders(const ARegistry: IDeclRegistry);
+    procedure RegisterDecls(const ARegistry: IDeclRegistry);
     procedure BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
       const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
     procedure DeclareClasses;
@@ -86,7 +86,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Decl.Types, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
+  DelphiDoom.Decl.Types, DelphiDoom.Decl.Base, DelphiDoom.MapFile.Factory, DelphiDoom.MapFile.Proc.Factory,
   DelphiDoom.Collision.Factory, DelphiDoom.DoomScript.Factory, DelphiDoom.D3Game.ClassBase,
   DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.ScriptCVars.Intf, DelphiDoom.D3Game.SkillCVar.Intf,
   DelphiDoom.D3Game.NightmareCVar.Intf,
@@ -97,7 +97,8 @@ uses
   DelphiDoom.D3Game.EventCatalog, DelphiDoom.D3Game.SysWorldEvents, DelphiDoom.D3Game.StaticEntity,
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes,
-  DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light;
+  DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
+  DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -111,7 +112,7 @@ var
   LPrinter: ID3GamePrinter;
 begin
   inherited Create;
-  RegisterDeclFolders(AManager.GetRegistry);
+  RegisterDecls(AManager.GetRegistry);
   LPrinter := TD3GameLogPrinter.Create(ALog);
 
   // the manager of the collision asks the catalog for _tracemodel at once
@@ -152,9 +153,20 @@ begin
   inherited Destroy;
 end;
 
-procedure TD3GameComposition.RegisterDeclFolders(const ARegistry: IDeclRegistry);
+procedure TD3GameComposition.RegisterDecls(const ARegistry: IDeclRegistry);
 begin
-  // idGameLocal::Init; the model and export types (md5) are not ported
+  // idGameLocal::Init: the types before the folders, the folders are read at once. idDeclModelDef (md5 and anims) is
+  // not ported: a model keeps its text only; the export declarations are skipped by the reader of the files
+  ARegistry.RegisterDeclType('model', DECL_MODELDEF,
+    function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
+  ARegistry.RegisterDeclType('export', DECL_MODELEXPORT,
+    function: IDecl
+    begin
+      Result := TDecl.Create;
+    end);
   ARegistry.RegisterDeclFolder('def', '.def', DECL_ENTITYDEF);
   ARegistry.RegisterDeclFolder('fx', '.fx', DECL_FX);
   ARegistry.RegisterDeclFolder('particles', '.prt', DECL_PARTICLE);
@@ -230,6 +242,8 @@ begin
   TD3Elevator.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Item.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
+  TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
+  TD3LocationEntity.Declare(FClasses, FGame);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

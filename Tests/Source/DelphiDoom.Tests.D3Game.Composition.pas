@@ -16,7 +16,8 @@ interface
 
 uses
   System.SysUtils, DUnitX.TestFramework, DelphiDoom.IdLib.Core.Intf, DelphiDoom.Decl.Intf,
-  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.Tests.IdLib.Fakes;
+  DelphiDoom.Console.IdTech4.Factory, DelphiDoom.D3Game.Composition, DelphiDoom.Decl.Source.Memory,
+  DelphiDoom.Tests.IdLib.Fakes;
 
 type
   [TestFixture]
@@ -30,6 +31,7 @@ type
     FManager: IDeclManager;
     FConsole: TIdTech4Console;
     FComposition: TD3GameComposition;
+    FSource: TDeclMemorySource;
     procedure Compose;
     procedure Frames(const ACount: Integer);
   public
@@ -51,12 +53,14 @@ type
     procedure DovrebbeDareErroreSeLoScriptPredefinitoNonCompila;
     [Test]
     procedure DovrebbeCompilareGliEventiDelleClassiNonPortate;
+    [Test]
+    procedure DovrebbeLeggereLeDichiarazioniModelEdExport;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Decl.Source.Memory, DelphiDoom.Decl.Factory, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.Decl.Types, DelphiDoom.Decl.Factory, DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData, DelphiDoom.Tests.D3Game.EventCatalog;
 
 const
@@ -65,7 +69,6 @@ const
 
 procedure TTestD3GameComposition.Setup;
 var
-  LSource: TDeclMemorySource;
   LSourceRef: IInterface;
 begin
   FFiles := TIdLibMemoryFileSystem.Create;
@@ -78,12 +81,12 @@ begin
   FFiles.SetFile('maps/b.script', TD3MapRig.DoorScript('B'));
   FLog := TIdLibLogRecorder.Create;
   FLogRef := FLog;
-  LSource := TDeclMemorySource.Create;
-  LSourceRef := LSource;
-  LSource.Add('def/maps.def', TD3SyntheticData.DECLS);
-  LSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
+  FSource := TDeclMemorySource.Create;
+  LSourceRef := FSource;
+  FSource.Add('def/maps.def', TD3SyntheticData.DECLS);
+  FSource.Add('materials/test.mtr', TD3SyntheticData.MATERIALS);
   // as idDeclManagerLocal::Init leaves it: the types and the folders of the materials, not the ones of the game
-  FManager := TDeclFactory.CreateStandardManager(LSource, FLogRef, True);
+  FManager := TDeclFactory.CreateStandardManager(FSource, FLogRef, True);
   FConsole := TIdTech4Console.Create(FLogRef);
   FConsole.Init;
 end;
@@ -186,6 +189,33 @@ begin
   Frames(3);
   Assert.IsTrue(FLog.Entries.Text.Contains('sys.setcvar is not available'), FLog.Entries.Text);
   Assert.IsTrue(FLog.Entries.Text.Contains('end of main'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameComposition.DovrebbeLeggereLeDichiarazioniModelEdExport;
+begin
+  // synthetic text with the shapes of the def files of the game: blocks inside the blocks, a comment before a decl
+  FSource.Add('def/models.def',
+    '/* header */'#10 +
+    'export exporter {'#10 +
+    '  options -keep origin'#10 +
+    '  anim walk.mb'#10 +
+    '}'#10 +
+    'model shape {'#10 +
+    '  mesh models/shape.md5mesh'#10 +
+    '  channel torso ( *Waist )'#10 +
+    '  anim idle models/idle.md5anim {'#10 +
+    '    frame 1 sound_voice chirp'#10 +
+    '  }'#10 +
+    '}'#10 +
+    'entityDef after_models {'#10 +
+    '  "model" "shape"'#10 +
+    '}'#10);
+  Compose;
+  Assert.IsFalse(FLog.Entries.Text.Contains('Expecting'), FLog.Entries.Text);
+  Assert.IsFalse(FLog.Entries.Text.Contains('Missing decl name'), FLog.Entries.Text);
+  Assert.IsNotNull(FManager.FindDeclWithoutParsing(DECL_MODELDEF, 'shape', False), 'model');
+  Assert.IsNotNull(FManager.FindDeclWithoutParsing(DECL_ENTITYDEF, 'after_models', False), 'entityDef');
+  Assert.IsNull(FManager.FindDeclWithoutParsing(DECL_MODELEXPORT, 'exporter', False), 'export');
 end;
 
 end.
