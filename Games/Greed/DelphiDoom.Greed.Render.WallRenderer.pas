@@ -11,7 +11,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Render.WallRenderer;
+unit DelphiDoom.Greed.Render.WallRenderer;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 {$Q-}
 {$R-}
@@ -34,6 +34,7 @@ type
     procedure ScalePost;
     procedure SetFixedColormap;
   public
+    /// <summary>Draws with the state of the renderer, that is not owned</summary>
     constructor Create(AState: TGreedRenderState);
     /// <summary>DrawWall: the wall of the current side from the column AX1 to AX2</summary>
     procedure DrawWall(AX1, AX2: Integer);
@@ -103,7 +104,7 @@ end;
 
 procedure TGreedWallRenderer.DrawWall(AX1, AX2: Integer);
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LBaseAngle, LDistance, LPointZ, LAngleCos, LTextureAdjust, LCeiling, LFloor, LTop, LBottom, LScale: Integer;
   LTopY, LBottomY, LFracAdjust, LAngle, LTexture, LX: Integer;
   LWall: PGreedRenderWall;
@@ -111,84 +112,84 @@ var
   LKind: TGreedSpanKind;
   LHeightPost: Integer;
 begin
-  S := FState;
-  if (S.WallType >= 0) and (S.WallType < Length(S.WallTranslation)) then
-    S.WallType := S.WallTranslation[S.WallType];
-  LWall := S.WallAt(S.WallType);
-  if LWall = nil then
+  LState := FState;
+  if (LState.WallType >= 0) and (LState.WallType < Length(LState.WallTranslation)) then
+    LState.WallType := LState.WallTranslation[LState.WallType];
+  LWall := LState.WallAt(LState.WallType);
+  if not Assigned(LWall) then
     Exit;
-  LBaseAngle := S.ViewFineAngle;
-  LTransparent := S.WallFlags and GREED_WALL_TRANSPARENT;
-  LFloor := S.FloorHeight[S.MapSpot];
-  LCeiling := S.CeilingHeight[S.MapSpot];
-  LFlagsBoth := S.MapFlags[S.MapSpot] and (GREED_FL_CEILING + GREED_FL_FLOOR);
-  case S.Side of
+  LBaseAngle := LState.ViewFineAngle;
+  LTransparent := LState.WallFlags and GREED_WALL_TRANSPARENT;
+  LFloor := LState.FloorHeight[LState.MapSpot];
+  LCeiling := LState.CeilingHeight[LState.MapSpot];
+  LFlagsBoth := LState.MapFlags[LState.MapSpot] and (GREED_FL_CEILING + GREED_FL_FLOOR);
+  case LState.Side of
     0: // south facing wall
       begin
-        LDistance := S.ViewY - (S.TileY * GREED_FRACTILEUNIT);
-        LTextureAdjust := S.ViewX;
+        LDistance := LState.ViewY - (LState.TileY * GREED_FRACTILEUNIT);
+        LTextureAdjust := LState.ViewX;
         LBaseAngle := LBaseAngle + GREED_TAN_ANGLES * 2;
         if LTransparent <> 0 then
-          S.NorthMap[S.MapSpot] := GREED_TRANS_COLOR
+          LState.NorthMap[LState.MapSpot] := GREED_TRANS_COLOR
         else
-          S.NorthMap[S.MapSpot] := GREED_WALL_COLOR;
+          LState.NorthMap[LState.MapSpot] := GREED_WALL_COLOR;
         if LFlagsBoth <> 0 then
         begin
-          if S.FloorHeight[S.MapSpot + 1] < LFloor then
-            LFloor := S.FloorHeight[S.MapSpot + 1];
-          if S.CeilingHeight[S.MapSpot + 1] > LCeiling then
-            LCeiling := S.CeilingHeight[S.MapSpot + 1];
+          if LState.FloorHeight[LState.MapSpot + 1] < LFloor then
+            LFloor := LState.FloorHeight[LState.MapSpot + 1];
+          if LState.CeilingHeight[LState.MapSpot + 1] > LCeiling then
+            LCeiling := LState.CeilingHeight[LState.MapSpot + 1];
         end;
       end;
     1: // west facing wall
       begin
-        LDistance := ((S.TileX + 1) * GREED_FRACTILEUNIT) - S.ViewX;
-        LTextureAdjust := S.ViewY;
+        LDistance := ((LState.TileX + 1) * GREED_FRACTILEUNIT) - LState.ViewX;
+        LTextureAdjust := LState.ViewY;
         LBaseAngle := LBaseAngle + GREED_TAN_ANGLES;
         if LTransparent <> 0 then
-          S.WestMap[S.MapSpot + 1] := GREED_TRANS_COLOR
+          LState.WestMap[LState.MapSpot + 1] := GREED_TRANS_COLOR
         else
-          S.WestMap[S.MapSpot + 1] := GREED_WALL_COLOR;
+          LState.WestMap[LState.MapSpot + 1] := GREED_WALL_COLOR;
         if LFlagsBoth <> 0 then
         begin
-          if S.FloorHeight[S.MapSpot + GREED_MAP_SIZE + 1] < LFloor then
-            LFloor := S.FloorHeight[S.MapSpot + GREED_MAP_SIZE + 1];
-          if S.CeilingHeight[S.MapSpot + GREED_MAP_SIZE + 1] > LCeiling then
-            LCeiling := S.CeilingHeight[S.MapSpot + GREED_MAP_SIZE + 1];
+          if LState.FloorHeight[LState.MapSpot + GREED_MAP_SIZE + 1] < LFloor then
+            LFloor := LState.FloorHeight[LState.MapSpot + GREED_MAP_SIZE + 1];
+          if LState.CeilingHeight[LState.MapSpot + GREED_MAP_SIZE + 1] > LCeiling then
+            LCeiling := LState.CeilingHeight[LState.MapSpot + GREED_MAP_SIZE + 1];
         end;
       end;
     2: // north facing wall
       begin
-        LDistance := ((S.TileY + 1) * GREED_FRACTILEUNIT) - S.ViewY;
-        LTextureAdjust := -S.ViewX;
+        LDistance := ((LState.TileY + 1) * GREED_FRACTILEUNIT) - LState.ViewY;
+        LTextureAdjust := -LState.ViewX;
         LBaseAngle := LBaseAngle + GREED_TAN_ANGLES * 2;
         if LTransparent <> 0 then
-          S.NorthMap[S.MapSpot + GREED_MAP_SIZE] := GREED_TRANS_COLOR
+          LState.NorthMap[LState.MapSpot + GREED_MAP_SIZE] := GREED_TRANS_COLOR
         else
-          S.NorthMap[S.MapSpot + GREED_MAP_SIZE] := GREED_WALL_COLOR;
+          LState.NorthMap[LState.MapSpot + GREED_MAP_SIZE] := GREED_WALL_COLOR;
         if LFlagsBoth <> 0 then
         begin
-          if S.FloorHeight[S.MapSpot + GREED_MAP_SIZE + 1] < LFloor then
-            LFloor := S.FloorHeight[S.MapSpot + GREED_MAP_SIZE + 1];
-          if S.CeilingHeight[S.MapSpot + GREED_MAP_SIZE + 1] > LCeiling then
-            LCeiling := S.CeilingHeight[S.MapSpot + GREED_MAP_SIZE + 1];
+          if LState.FloorHeight[LState.MapSpot + GREED_MAP_SIZE + 1] < LFloor then
+            LFloor := LState.FloorHeight[LState.MapSpot + GREED_MAP_SIZE + 1];
+          if LState.CeilingHeight[LState.MapSpot + GREED_MAP_SIZE + 1] > LCeiling then
+            LCeiling := LState.CeilingHeight[LState.MapSpot + GREED_MAP_SIZE + 1];
         end;
       end;
     3: // east facing wall
       begin
-        LDistance := S.ViewX - (S.TileX * GREED_FRACTILEUNIT);
-        LTextureAdjust := -S.ViewY;
+        LDistance := LState.ViewX - (LState.TileX * GREED_FRACTILEUNIT);
+        LTextureAdjust := -LState.ViewY;
         LBaseAngle := LBaseAngle + GREED_TAN_ANGLES;
         if LTransparent <> 0 then
-          S.WestMap[S.MapSpot] := GREED_TRANS_COLOR
+          LState.WestMap[LState.MapSpot] := GREED_TRANS_COLOR
         else
-          S.WestMap[S.MapSpot] := GREED_WALL_COLOR;
+          LState.WestMap[LState.MapSpot] := GREED_WALL_COLOR;
         if LFlagsBoth <> 0 then
         begin
-          if S.FloorHeight[S.MapSpot + GREED_MAP_SIZE] < LFloor then
-            LFloor := S.FloorHeight[S.MapSpot + GREED_MAP_SIZE];
-          if S.CeilingHeight[S.MapSpot + GREED_MAP_SIZE] > LCeiling then
-            LCeiling := S.CeilingHeight[S.MapSpot + GREED_MAP_SIZE];
+          if LState.FloorHeight[LState.MapSpot + GREED_MAP_SIZE] < LFloor then
+            LFloor := LState.FloorHeight[LState.MapSpot + GREED_MAP_SIZE];
+          if LState.CeilingHeight[LState.MapSpot + GREED_MAP_SIZE] > LCeiling then
+            LCeiling := LState.CeilingHeight[LState.MapSpot + GREED_MAP_SIZE];
         end;
       end;
   else
@@ -196,102 +197,102 @@ begin
   end;
 
   // the floor and ceiling height is the max of the points
-  LCeiling := (LCeiling * GREED_FRACUNIT) - S.ViewZ;
-  LFloor := -((LFloor * GREED_FRACUNIT) - S.ViewZ); // distance below the view
+  LCeiling := (LCeiling * GREED_FRACUNIT) - LState.ViewZ;
+  LFloor := -((LFloor * GREED_FRACUNIT) - LState.ViewZ); // distance below the view
   LHeightPost := LWall^.Height;
-  S.SpLoopValue := PSmallInt(LWall^.Data)^ * 4 * GREED_FRACUNIT - 1;
+  LState.SpLoopValue := PSmallInt(LWall^.Data)^ * 4 * GREED_FRACUNIT - 1;
 
   // special effects
-  if (S.WallShadow >= 1) and (S.WallShadow <= 4) then
+  if (LState.WallShadow >= 1) and (LState.WallShadow <= 4) then
     SetFixedColormap
-  else if (S.WallShadow >= 5) and (S.WallShadow <= 8) then
+  else if (LState.WallShadow >= 5) and (LState.WallShadow <= 8) then
   begin
-    if S.WallCycle = S.WallShadow - 5 then
-      S.SpColormap := S.ColorMaps
+    if LState.WallCycle = LState.WallShadow - 5 then
+      LState.SpColormap := LState.ColorMaps
     else
-      S.SpColormap := S.LightColormap(S.MapLight);
+      LState.SpColormap := LState.LightColormap(LState.MapLight);
   end;
 
-  LRotateLeft := S.WallFlags and GREED_WALL_LEFT;
-  LRotateRight := S.WallFlags and GREED_WALL_RIGHT;
-  LRotateUp := S.WallFlags and GREED_WALL_UP;
-  LRotateDown := S.WallFlags and GREED_WALL_DOWN;
-  LInvisible := S.WallFlags and GREED_WALL_DAMAGE;
+  LRotateLeft := LState.WallFlags and GREED_WALL_LEFT;
+  LRotateRight := LState.WallFlags and GREED_WALL_RIGHT;
+  LRotateUp := LState.WallFlags and GREED_WALL_UP;
+  LRotateDown := LState.WallFlags and GREED_WALL_DOWN;
+  LInvisible := LState.WallFlags and GREED_WALL_DAMAGE;
 
   // step through the individual posts
   for LX := AX1 to AX2 do
   begin
     // first do the z clipping
-    LAngle := LBaseAngle + S.PixelAngle^[LX];
+    LAngle := LBaseAngle + LState.PixelAngle^[LX];
     LAngle := LAngle and (GREED_TAN_ANGLES * 2 - 1);
-    LAngleCos := S.Cosines^[(LAngle - GREED_TAN_ANGLES) and (GREED_TAN_ANGLES * 4 - 1)];
+    LAngleCos := LState.Cosines^[(LAngle - GREED_TAN_ANGLES) and (GREED_TAN_ANGLES * 4 - 1)];
     LPointZ := FM.Divide(LDistance, LAngleCos);
-    LPointZ := FM.Mul(LPointZ, S.PixelCosine^[LX]);
+    LPointZ := FM.Mul(LPointZ, LState.PixelCosine^[LX]);
     if LPointZ > GREED_MAX_Z then
       Exit;
     if LPointZ < GREED_MIN_Z then
       Continue;
 
     // wall special effects
-    if S.WallShadow = 0 then
-      S.SpColormap := S.LightColormap((LPointZ div GREED_FRACUNIT) + S.MapLight)
-    else if S.WallShadow = 9 then
-      S.SpColormap := S.LightColormap((LPointZ div GREED_FRACUNIT) + S.MapLight + S.WallFlicker4);
+    if LState.WallShadow = 0 then
+      LState.SpColormap := LState.LightColormap((LPointZ div GREED_FRACUNIT) + LState.MapLight)
+    else if LState.WallShadow = 9 then
+      LState.SpColormap := LState.LightColormap((LPointZ div GREED_FRACUNIT) + LState.MapLight + LState.WallFlicker4);
 
     // calculate the texture post along the wall that was hit
-    LTexture := (LTextureAdjust + FM.Mul(LDistance, S.Tangents^[LAngle])) div GREED_FRACUNIT;
+    LTexture := (LTextureAdjust + FM.Mul(LDistance, LState.Tangents^[LAngle])) div GREED_FRACUNIT;
     if LRotateRight <> 0 then
-      LTexture := LTexture - S.WallRotate
+      LTexture := LTexture - LState.WallRotate
     else if LRotateLeft <> 0 then
-      LTexture := LTexture + S.WallRotate
+      LTexture := LTexture + LState.WallRotate
     else if (LX = AX1) and (LX <> 0) then
       LTexture := 0; // fix the incorrect looping problem
     LTexture := LTexture and 63;
 
-    S.SpSource := LWall^.Posts[LTexture];
+    LState.SpSource := LWall^.Posts[LTexture];
     if LTransparent = 0 then
-      S.WallZ[LX] := LPointZ;
+      LState.WallZ[LX] := LPointZ;
 
     // calculate the size and scale of the post
-    S.SpFracStep := FM.Mul(LPointZ, S.IScale);
-    LScale := S.SpFracStep;
+    LState.SpFracStep := FM.Mul(LPointZ, LState.IScale);
+    LScale := LState.SpFracStep;
     if LScale < 1000 then
       Continue;
 
     LTop := FM.Divide(LCeiling, LScale) + GREED_FRACUNIT;
-    LTopY := S.CenterY - (LTop div GREED_FRACUNIT);
+    LTopY := LState.CenterY - (LTop div GREED_FRACUNIT);
     LFracAdjust := LTop and (GREED_FRACUNIT - 1);
-    S.SpFrac := FM.Mul(LFracAdjust, S.SpFracStep);
+    LState.SpFrac := FM.Mul(LFracAdjust, LState.SpFracStep);
 
     if LRotateDown <> 0 then
-      S.SpFrac := S.SpFrac + GREED_FRACUNIT * (63 - S.WallRotate)
+      LState.SpFrac := LState.SpFrac + GREED_FRACUNIT * (63 - LState.WallRotate)
     else if LRotateUp <> 0 then
-      S.SpFrac := S.SpFrac + GREED_FRACUNIT * S.WallRotate;
+      LState.SpFrac := LState.SpFrac + GREED_FRACUNIT * LState.WallRotate;
 
-    if LTopY < S.ScrollMin then
+    if LTopY < LState.ScrollMin then
     begin
-      S.SpFrac := S.SpFrac + (S.ScrollMin - LTopY) * LScale;
-      while S.SpFrac > S.SpLoopValue do
-        S.SpFrac := S.SpFrac - S.SpLoopValue - 1;
-      LTopY := S.ScrollMin;
+      LState.SpFrac := LState.SpFrac + (LState.ScrollMin - LTopY) * LScale;
+      while LState.SpFrac > LState.SpLoopValue do
+        LState.SpFrac := LState.SpFrac - LState.SpLoopValue - 1;
+      LTopY := LState.ScrollMin;
     end;
     LBottom := FM.Divide(LFloor, LScale) + GREED_FRACUNIT * 2;
-    if LBottom >= (S.CenterY + S.ScrollMin) * GREED_FRACUNIT then
-      LBottomY := S.ScrollMax - 1
+    if LBottom >= (LState.CenterY + LState.ScrollMin) * GREED_FRACUNIT then
+      LBottomY := LState.ScrollMax - 1
     else
-      LBottomY := S.CenterY + (LBottom div GREED_FRACUNIT);
-    if (LBottomY < S.ScrollMin) or (LTopY >= S.ScrollMax) or (LTopY = LBottomY) then
+      LBottomY := LState.CenterY + (LBottom div GREED_FRACUNIT);
+    if (LBottomY < LState.ScrollMin) or (LTopY >= LState.ScrollMax) or (LTopY = LBottomY) then
       Continue;
 
-    S.SpCount := LBottomY - LTopY + 1;
-    S.SpDest := (LBottomY - S.ScrollMin) * S.WindowWidth + LX;
+    LState.SpCount := LBottomY - LTopY + 1;
+    LState.SpDest := (LBottomY - LState.ScrollMin) * LState.WindowWidth + LX;
     if LTransparent <> 0 then
     begin
       if LInvisible <> 0 then
         LKind := gskInvisibleWall
       else
         LKind := gskTransparentWall;
-      S.PostWallSpan(LPointZ, LX, LKind, S.SpSource, S.SpFrac, S.SpFracStep, LHeightPost);
+      LState.PostWallSpan(LPointZ, LX, LKind, LState.SpSource, LState.SpFrac, LState.SpFracStep, LHeightPost);
     end
     else
       ScalePost;
@@ -300,7 +301,7 @@ end;
 
 procedure TGreedWallRenderer.DrawSteps(AX1, AX2: Integer);
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LBaseAngle, LDistance, LPointZ, LAngleCos, LTextureAdjust, LCeiling1, LCeiling2, LFloor1, LFloor2: Integer;
   LTop, LBottom, LScale, LCClip1, LTopY, LBottomY, LFracAdjust, LAngle, LTexture, LTexture2, LX, LTileMap: Integer;
   LWall1, LWall2: PGreedRenderWall;
@@ -309,7 +310,7 @@ var
   LFloor, LCeiling: Boolean;
   LContinueCeiling: Boolean;
 begin
-  S := FState;
+  LState := FState;
   LFloor := False;
   LCeiling := False;
   LDistance := 0;
@@ -332,37 +333,37 @@ begin
   LRotateUp2 := 0;
   LRotateDown2 := 0;
 
-  if S.MapFlags[S.MapSpot] and GREED_FL_FLOOR = 0 then
+  if LState.MapFlags[LState.MapSpot] and GREED_FL_FLOOR = 0 then
   begin
-    LBaseAngle := S.ViewFineAngle;
-    case S.Side of
+    LBaseAngle := LState.ViewFineAngle;
+    case LState.Side of
       0:
         begin
-          LDistance := S.ViewY - (S.TileY * GREED_FRACTILEUNIT);
-          LTextureAdjust := S.ViewX;
+          LDistance := LState.ViewY - (LState.TileY * GREED_FRACTILEUNIT);
+          LTextureAdjust := LState.ViewX;
           LBaseAngle := LBaseAngle + GREED_TAN_ANGLES * 2;
-          LTileMap := S.MapSpot - GREED_MAP_SIZE;
+          LTileMap := LState.MapSpot - GREED_MAP_SIZE;
         end;
       1:
         begin
-          LDistance := ((S.TileX + 1) * GREED_FRACTILEUNIT) - S.ViewX;
-          LTextureAdjust := S.ViewY;
+          LDistance := ((LState.TileX + 1) * GREED_FRACTILEUNIT) - LState.ViewX;
+          LTextureAdjust := LState.ViewY;
           LBaseAngle := LBaseAngle + GREED_TAN_ANGLES;
-          LTileMap := S.MapSpot + 1;
+          LTileMap := LState.MapSpot + 1;
         end;
       2:
         begin
-          LDistance := ((S.TileY + 1) * GREED_FRACTILEUNIT) - S.ViewY;
-          LTextureAdjust := -S.ViewX;
+          LDistance := ((LState.TileY + 1) * GREED_FRACTILEUNIT) - LState.ViewY;
+          LTextureAdjust := -LState.ViewX;
           LBaseAngle := LBaseAngle + GREED_TAN_ANGLES * 2;
-          LTileMap := S.MapSpot + GREED_MAP_SIZE;
+          LTileMap := LState.MapSpot + GREED_MAP_SIZE;
         end;
       3:
         begin
-          LDistance := S.ViewX - (S.TileX * GREED_FRACTILEUNIT);
-          LTextureAdjust := -S.ViewY;
+          LDistance := LState.ViewX - (LState.TileX * GREED_FRACTILEUNIT);
+          LTextureAdjust := -LState.ViewY;
           LBaseAngle := LBaseAngle + GREED_TAN_ANGLES;
-          LTileMap := S.MapSpot - 1;
+          LTileMap := LState.MapSpot - 1;
         end;
     else
       Exit;
@@ -370,33 +371,33 @@ begin
     // the north neighbor of a tile of the first row is before the map (the original reads what is there)
     if LTileMap < 0 then
       LTileMap := 0;
-    LCeiling1 := S.FloorHeight[LTileMap];
-    LFloor1 := S.FloorHeight[S.MapSpot];
+    LCeiling1 := LState.FloorHeight[LTileMap];
+    LFloor1 := LState.FloorHeight[LState.MapSpot];
     if LCeiling1 > LFloor1 then
     begin
-      if LCeiling1 >= S.CeilingHeight[S.MapSpot] then
-        S.WallType := 1; // clip beyond this tile
-      LType1 := S.FloorDef[LTileMap];
-      if (LType1 >= 0) and (LType1 < Length(S.WallTranslation)) then
-        LType1 := S.WallTranslation[LType1]; // global animation
-      LWall1 := S.WallAt(LType1);
-      if LWall1 <> nil then
+      if LCeiling1 >= LState.CeilingHeight[LState.MapSpot] then
+        LState.WallType := 1; // clip beyond this tile
+      LType1 := LState.FloorDef[LTileMap];
+      if (LType1 >= 0) and (LType1 < Length(LState.WallTranslation)) then
+        LType1 := LState.WallTranslation[LType1]; // global animation
+      LWall1 := LState.WallAt(LType1);
+      if Assigned(LWall1) then
       begin
         LFloor := True;
-        LRotateRight1 := S.FloorDefFlags[LTileMap] and GREED_WALL_RIGHT;
-        LRotateLeft1 := S.FloorDefFlags[LTileMap] and GREED_WALL_LEFT;
-        LRotateUp1 := S.FloorDefFlags[LTileMap] and GREED_WALL_UP;
-        LRotateDown1 := S.FloorDefFlags[LTileMap] and GREED_WALL_DOWN;
+        LRotateRight1 := LState.FloorDefFlags[LTileMap] and GREED_WALL_RIGHT;
+        LRotateLeft1 := LState.FloorDefFlags[LTileMap] and GREED_WALL_LEFT;
+        LRotateUp1 := LState.FloorDefFlags[LTileMap] and GREED_WALL_UP;
+        LRotateDown1 := LState.FloorDefFlags[LTileMap] and GREED_WALL_DOWN;
         LCClip1 := LCeiling1;
-        LCeiling1 := (LCeiling1 * GREED_FRACUNIT) - S.ViewZ;
-        LFloor1 := -((LFloor1 * GREED_FRACUNIT) - S.ViewZ); // distance below the view
+        LCeiling1 := (LCeiling1 * GREED_FRACUNIT) - LState.ViewZ;
+        LFloor1 := -((LFloor1 * GREED_FRACUNIT) - LState.ViewZ); // distance below the view
       end;
     end;
   end;
 
   // the ceiling step
   LContinueCeiling := True;
-  if S.MapFlags[S.MapSpot] and GREED_FL_CEILING <> 0 then
+  if LState.MapFlags[LState.MapSpot] and GREED_FL_CEILING <> 0 then
   begin
     if not LFloor then
       Exit;
@@ -404,18 +405,18 @@ begin
   end;
   if LContinueCeiling then
   begin
-    case S.Side of
-      0: LTileMap := S.MapSpot - GREED_MAP_SIZE;
-      1: LTileMap := S.MapSpot + 1;
-      2: LTileMap := S.MapSpot + GREED_MAP_SIZE;
-      3: LTileMap := S.MapSpot - 1;
+    case LState.Side of
+      0: LTileMap := LState.MapSpot - GREED_MAP_SIZE;
+      1: LTileMap := LState.MapSpot + 1;
+      2: LTileMap := LState.MapSpot + GREED_MAP_SIZE;
+      3: LTileMap := LState.MapSpot - 1;
     else
       Exit;
     end;
     if LTileMap < 0 then
       LTileMap := 0;
-    LFloor2 := S.CeilingHeight[LTileMap];
-    LCeiling2 := S.CeilingHeight[S.MapSpot];
+    LFloor2 := LState.CeilingHeight[LTileMap];
+    LCeiling2 := LState.CeilingHeight[LState.MapSpot];
     if LCeiling2 <= LFloor2 then
     begin
       if not LFloor then
@@ -423,23 +424,23 @@ begin
     end
     else
     begin
-      if LFloor2 <= S.FloorHeight[S.MapSpot] then
-        S.WallType := 1; // clip beyond this tile
+      if LFloor2 <= LState.FloorHeight[LState.MapSpot] then
+        LState.WallType := 1; // clip beyond this tile
       if LFloor and (LCClip1 >= LFloor2) then
-        S.WallType := 1;
-      LType2 := S.CeilingDef[LTileMap];
-      if (LType2 >= 0) and (LType2 < Length(S.WallTranslation)) then
-        LType2 := S.WallTranslation[LType2]; // global animation
-      LWall2 := S.WallAt(LType2);
-      if LWall2 <> nil then
+        LState.WallType := 1;
+      LType2 := LState.CeilingDef[LTileMap];
+      if (LType2 >= 0) and (LType2 < Length(LState.WallTranslation)) then
+        LType2 := LState.WallTranslation[LType2]; // global animation
+      LWall2 := LState.WallAt(LType2);
+      if Assigned(LWall2) then
       begin
         LCeiling := True;
-        LCeiling2 := (LCeiling2 * GREED_FRACUNIT) - S.ViewZ;
-        LFloor2 := -((LFloor2 * GREED_FRACUNIT) - S.ViewZ); // distance below the view
-        LRotateLeft2 := S.CeilingDefFlags[LTileMap] and GREED_WALL_LEFT;
-        LRotateRight2 := S.CeilingDefFlags[LTileMap] and GREED_WALL_RIGHT;
-        LRotateUp2 := S.CeilingDefFlags[LTileMap] and GREED_WALL_UP;
-        LRotateDown2 := S.CeilingDefFlags[LTileMap] and GREED_WALL_DOWN;
+        LCeiling2 := (LCeiling2 * GREED_FRACUNIT) - LState.ViewZ;
+        LFloor2 := -((LFloor2 * GREED_FRACUNIT) - LState.ViewZ); // distance below the view
+        LRotateLeft2 := LState.CeilingDefFlags[LTileMap] and GREED_WALL_LEFT;
+        LRotateRight2 := LState.CeilingDefFlags[LTileMap] and GREED_WALL_RIGHT;
+        LRotateUp2 := LState.CeilingDefFlags[LTileMap] and GREED_WALL_UP;
+        LRotateDown2 := LState.CeilingDefFlags[LTileMap] and GREED_WALL_DOWN;
       end
       else if not LFloor then
         Exit;
@@ -452,73 +453,74 @@ begin
   for LX := AX1 to AX2 do
   begin
     // first do the z clipping
-    LAngle := LBaseAngle + S.PixelAngle^[LX];
+    LAngle := LBaseAngle + LState.PixelAngle^[LX];
     LAngle := LAngle and (GREED_TAN_ANGLES * 2 - 1);
-    LAngleCos := S.Cosines^[(LAngle - GREED_TAN_ANGLES) and (GREED_TAN_ANGLES * 4 - 1)];
+    LAngleCos := LState.Cosines^[(LAngle - GREED_TAN_ANGLES) and (GREED_TAN_ANGLES * 4 - 1)];
     LPointZ := FM.Divide(LDistance, LAngleCos);
-    LPointZ := FM.Mul(LPointZ, S.PixelCosine^[LX]);
+    LPointZ := FM.Mul(LPointZ, LState.PixelCosine^[LX]);
     if (LPointZ > GREED_MAX_Z) or (LPointZ < GREED_MIN_Z) then
       Continue;
 
     // wall special effects
-    if S.WallShadow = 0 then
-      S.SpColormap := S.LightColormap((LPointZ div GREED_FRACUNIT) + S.MapLight)
-    else if (S.WallShadow >= 5) and (S.WallShadow <= 8) then
+    if LState.WallShadow = 0 then
+      LState.SpColormap := LState.LightColormap((LPointZ div GREED_FRACUNIT) + LState.MapLight)
+    else if (LState.WallShadow >= 5) and (LState.WallShadow <= 8) then
     begin
-      if S.WallCycle = S.WallShadow - 5 then
-        S.SpColormap := S.ColorMaps
+      if LState.WallCycle = LState.WallShadow - 5 then
+        LState.SpColormap := LState.ColorMaps
       else
-        S.SpColormap := S.LightColormap((LPointZ div GREED_FRACUNIT) + S.MapLight);
+        LState.SpColormap := LState.LightColormap((LPointZ div GREED_FRACUNIT) + LState.MapLight);
     end
-    else if S.WallShadow = 9 then
-      S.SpColormap := S.LightColormap((LPointZ div GREED_FRACUNIT) + S.MapLight + S.WallFlicker4);
+    else if LState.WallShadow = 9 then
+      LState.SpColormap := LState.LightColormap((LPointZ div GREED_FRACUNIT) + LState.MapLight + LState.WallFlicker4);
 
-    LTexture := (LTextureAdjust + FM.Mul(LDistance, S.Tangents^[LAngle])) div GREED_FRACUNIT;
+    LTexture := (LTextureAdjust + FM.Mul(LDistance, LState.Tangents^[LAngle])) div GREED_FRACUNIT;
 
-    LScale := FM.Mul(LPointZ, S.IScale);
+    LScale := FM.Mul(LPointZ, LState.IScale);
     if LScale < 1000 then
       Continue;
-    S.SpFracStep := LScale;
+    LState.SpFracStep := LScale;
 
     if LFloor then
     begin
       LTexture2 := LTexture;
       if LRotateRight1 <> 0 then
-        LTexture2 := LTexture2 - S.WallRotate
+        LTexture2 := LTexture2 - LState.WallRotate
       else if LRotateLeft1 <> 0 then
-        LTexture2 := LTexture2 + S.WallRotate
+        LTexture2 := LTexture2 + LState.WallRotate
       else if (LX = AX1) and (LX <> 0) then
         LTexture2 := 0; // fix the incorrect looping problem
       LTexture2 := LTexture2 and 63;
-      S.SpSource := LWall1^.Posts[LTexture2];
+      LState.SpSource := LWall1^.Posts[LTexture2];
       LTop := FM.Divide(LCeiling1, LScale);
-      LTopY := S.CenterY - (LTop div GREED_FRACUNIT);
+      LTopY := LState.CenterY - (LTop div GREED_FRACUNIT);
       LFracAdjust := LTop and (GREED_FRACUNIT - 1);
-      S.SpFrac := FM.Mul(LFracAdjust, S.SpFracStep);
+      LState.SpFrac := FM.Mul(LFracAdjust, LState.SpFracStep);
 
-      if LTopY < S.ScrollMin then
+      if LTopY < LState.ScrollMin then
       begin
-        S.SpFrac := S.SpFrac + (S.ScrollMin - LTopY) * LScale;
-        S.SpLoopValue := PSmallInt(LWall1^.Data)^ * 4 * GREED_FRACUNIT - 1;
-        while S.SpFrac > S.SpLoopValue do
-          S.SpFrac := S.SpFrac - S.SpLoopValue - 1;
-        LTopY := S.ScrollMin;
+        LState.SpFrac := LState.SpFrac + (LState.ScrollMin - LTopY) * LScale;
+        LState.SpLoopValue := PSmallInt(LWall1^.Data)^ * 4 * GREED_FRACUNIT - 1;
+        while LState.SpFrac > LState.SpLoopValue do
+          LState.SpFrac := LState.SpFrac - LState.SpLoopValue - 1;
+        LTopY := LState.ScrollMin;
       end;
       if LRotateDown1 <> 0 then
-        S.SpFrac := S.SpFrac + GREED_FRACUNIT * (63 - S.WallRotate)
+        LState.SpFrac := LState.SpFrac + GREED_FRACUNIT * (63 - LState.WallRotate)
       else if LRotateUp1 <> 0 then
-        S.SpFrac := S.SpFrac + GREED_FRACUNIT * S.WallRotate;
+        LState.SpFrac := LState.SpFrac + GREED_FRACUNIT * LState.WallRotate;
 
       LBottom := FM.Divide(LFloor1, LScale) + GREED_FRACUNIT;
-      if LBottom >= ((S.CenterY + S.ScrollMin) * GREED_FRACUNIT) then
-        LBottomY := S.ScrollMax - 1
+      if LBottom >= ((LState.CenterY + LState.ScrollMin) * GREED_FRACUNIT) then
+        LBottomY := LState.ScrollMax - 1
       else
-        LBottomY := S.CenterY + (LBottom div GREED_FRACUNIT);
-      if not ((LBottomY < S.ScrollMin) or (LTopY >= S.ScrollMax)) then
+        LBottomY := LState.CenterY + (LBottom div GREED_FRACUNIT);
+      if not ((LBottomY < LState.ScrollMin) or (LTopY >= LState.ScrollMax)) then
       begin
-        S.SpCount := LBottomY - LTopY + 1;
-        S.SpDest := (LBottomY - S.ScrollMin) * S.WindowWidth + LX;
-        S.PostWallSpan(LPointZ, LX, gskStep, S.SpSource, S.SpFrac, S.SpFracStep, PSmallInt(LWall1^.Data)^ * 4);
+        LState.SpCount := LBottomY - LTopY + 1;
+        LState.SpDest := (LBottomY - LState.ScrollMin) * LState.WindowWidth + LX;
+        LState.PostWallSpan(LPointZ, LX, gskStep, LState.SpSource, LState.SpFrac, LState.SpFracStep,
+          PSmallInt(LWall1^.Data)^ * 4);
       end;
     end;
 
@@ -526,55 +528,56 @@ begin
     begin
       LTexture2 := LTexture;
       if LRotateRight2 <> 0 then
-        LTexture2 := LTexture2 - S.WallRotate
+        LTexture2 := LTexture2 - LState.WallRotate
       else if LRotateLeft2 <> 0 then
-        LTexture2 := LTexture2 + S.WallRotate
+        LTexture2 := LTexture2 + LState.WallRotate
       else if (LX = AX1) and (LX <> 0) then
         LTexture2 := 0; // fix the incorrect looping problem
       LTexture2 := LTexture2 and 63;
-      S.SpSource := LWall2^.Posts[LTexture2];
+      LState.SpSource := LWall2^.Posts[LTexture2];
       LTop := FM.Divide(LCeiling2, LScale) + GREED_FRACUNIT;
-      LTopY := S.CenterY - (LTop div GREED_FRACUNIT);
+      LTopY := LState.CenterY - (LTop div GREED_FRACUNIT);
       LFracAdjust := LTop and (GREED_FRACUNIT - 1);
-      S.SpFrac := FM.Mul(LFracAdjust, S.SpFracStep);
+      LState.SpFrac := FM.Mul(LFracAdjust, LState.SpFracStep);
 
-      if LTopY < S.ScrollMin then
+      if LTopY < LState.ScrollMin then
       begin
-        S.SpFrac := S.SpFrac + (S.ScrollMin - LTopY) * LScale;
-        S.SpLoopValue := PSmallInt(LWall2^.Data)^ * 4 * GREED_FRACUNIT - 1;
-        while S.SpFrac > S.SpLoopValue do
-          S.SpFrac := S.SpFrac - S.SpLoopValue - 1;
-        LTopY := S.ScrollMin;
+        LState.SpFrac := LState.SpFrac + (LState.ScrollMin - LTopY) * LScale;
+        LState.SpLoopValue := PSmallInt(LWall2^.Data)^ * 4 * GREED_FRACUNIT - 1;
+        while LState.SpFrac > LState.SpLoopValue do
+          LState.SpFrac := LState.SpFrac - LState.SpLoopValue - 1;
+        LTopY := LState.ScrollMin;
       end;
       if LRotateDown2 <> 0 then
-        S.SpFrac := S.SpFrac + GREED_FRACUNIT * (63 - S.WallRotate)
+        LState.SpFrac := LState.SpFrac + GREED_FRACUNIT * (63 - LState.WallRotate)
       else if LRotateUp2 <> 0 then
-        S.SpFrac := S.SpFrac + GREED_FRACUNIT * S.WallRotate;
+        LState.SpFrac := LState.SpFrac + GREED_FRACUNIT * LState.WallRotate;
 
       LBottom := FM.Divide(LFloor2, LScale) + GREED_FRACUNIT;
-      if LBottom >= ((S.CenterY + S.ScrollMin) * GREED_FRACUNIT) then
-        LBottomY := S.ScrollMax - 1
+      if LBottom >= ((LState.CenterY + LState.ScrollMin) * GREED_FRACUNIT) then
+        LBottomY := LState.ScrollMax - 1
       else
-        LBottomY := S.CenterY + (LBottom div GREED_FRACUNIT);
-      if (LBottomY < S.ScrollMin) or (LTopY >= S.ScrollMax) then
+        LBottomY := LState.CenterY + (LBottom div GREED_FRACUNIT);
+      if (LBottomY < LState.ScrollMin) or (LTopY >= LState.ScrollMax) then
         Continue;
-      S.SpCount := LBottomY - LTopY + 1;
-      S.SpDest := (LBottomY - S.ScrollMin) * S.WindowWidth + LX;
-      S.PostWallSpan(LPointZ, LX, gskStep, S.SpSource, S.SpFrac, S.SpFracStep, PSmallInt(LWall2^.Data)^ * 4);
+      LState.SpCount := LBottomY - LTopY + 1;
+      LState.SpDest := (LBottomY - LState.ScrollMin) * LState.WindowWidth + LX;
+      LState.PostWallSpan(LPointZ, LX, gskStep, LState.SpSource, LState.SpFrac, LState.SpFracStep,
+        PSmallInt(LWall2^.Data)^ * 4);
     end;
   end;
 
   if LFloor then
   begin
-    if S.WallType <> 0 then
+    if LState.WallType <> 0 then
       LColor := GREED_WALL_COLOR
     else
       LColor := GREED_STEP_COLOR;
-    case S.Side of
-      0: S.NorthMap[S.MapSpot] := LColor;
-      1: S.WestMap[S.MapSpot + 1] := LColor;
-      2: S.NorthMap[S.MapSpot + GREED_MAP_SIZE] := LColor;
-      3: S.WestMap[S.MapSpot] := LColor;
+    case LState.Side of
+      0: LState.NorthMap[LState.MapSpot] := LColor;
+      1: LState.WestMap[LState.MapSpot + 1] := LColor;
+      2: LState.NorthMap[LState.MapSpot + GREED_MAP_SIZE] := LColor;
+      3: LState.WestMap[LState.MapSpot] := LColor;
     end;
   end;
 end;

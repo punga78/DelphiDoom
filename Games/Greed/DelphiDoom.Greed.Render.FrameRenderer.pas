@@ -11,7 +11,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Render.FrameRenderer;
+unit DelphiDoom.Greed.Render.FrameRenderer;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 {$Q-}
 {$R-}
@@ -55,6 +55,7 @@ type
     procedure RenderScene(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; AX, AY, AZ: TGreedFixed;
       AAngle, AScrollMin: Integer; AUpdateTime: Boolean; var AFrame: TGreedFrame);
   public
+    /// <summary>Makes the parts of the renderer; none of the arguments is owned</summary>
     constructor Create(const AAssets: IGreedRenderAssets; ASprites: TGreedLinkedPool<TGreedSprite>;
       const AClock: IGreedRenderClock; const ARandom: IGreedRandom);
     destructor Destroy; override;
@@ -83,7 +84,9 @@ type
     property ActionHook: IGreedRenderActionHook read FActionHook write FActionHook;
     /// <summary>What the game changes between pictures: the lights added by the sprites, the animation tables</summary>
     property State: TGreedRenderState read FState;
+    /// <summary>The floors and the ceilings, for their options</summary>
     property Planes: TGreedPlaneRenderer read FPlanes;
+    /// <summary>The positions of the sprites between two tics</summary>
     property Interpolator: TGreedSpriteInterpolator read FInterpolator;
   end;
 
@@ -133,225 +136,226 @@ end;
 
 procedure TGreedFrameRenderer.CopyLevel(const AWorld: IGreedWorld);
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
 begin
-  S := FState;
-  AWorld.CopyPlane(gpNorthWall, @S.NorthWall[0]);
-  AWorld.CopyPlane(gpNorthFlags, @S.NorthFlags[0]);
-  AWorld.CopyPlane(gpWestWall, @S.WestWall[0]);
-  AWorld.CopyPlane(gpWestFlags, @S.WestFlags[0]);
-  AWorld.CopyPlane(gpFloorPic, @S.FloorPic[0]);
-  AWorld.CopyPlane(gpCeilingPic, @S.CeilingPic[0]);
-  AWorld.CopyPlane(gpCeilingFlags, @S.CeilingFlags[0]);
-  AWorld.CopyPlane(gpFloorHeight, @S.FloorHeight[0]);
-  AWorld.CopyPlane(gpCeilingHeight, @S.CeilingHeight[0]);
-  AWorld.CopyPlane(gpFloorDef, @S.FloorDef[0]);
-  AWorld.CopyPlane(gpFloorDefFlags, @S.FloorDefFlags[0]);
-  AWorld.CopyPlane(gpCeilingDef, @S.CeilingDef[0]);
-  AWorld.CopyPlane(gpCeilingDefFlags, @S.CeilingDefFlags[0]);
-  AWorld.CopyPlane(gpMapLights, @S.MapLights[0]);
-  AWorld.CopyPlane(gpMapEffects, @S.MapEffects[0]);
-  AWorld.CopyMapFlags(@S.MapFlags[0]);
+  LState := FState;
+  AWorld.CopyPlane(gpNorthWall, @LState.NorthWall[0]);
+  AWorld.CopyPlane(gpNorthFlags, @LState.NorthFlags[0]);
+  AWorld.CopyPlane(gpWestWall, @LState.WestWall[0]);
+  AWorld.CopyPlane(gpWestFlags, @LState.WestFlags[0]);
+  AWorld.CopyPlane(gpFloorPic, @LState.FloorPic[0]);
+  AWorld.CopyPlane(gpCeilingPic, @LState.CeilingPic[0]);
+  AWorld.CopyPlane(gpCeilingFlags, @LState.CeilingFlags[0]);
+  AWorld.CopyPlane(gpFloorHeight, @LState.FloorHeight[0]);
+  AWorld.CopyPlane(gpCeilingHeight, @LState.CeilingHeight[0]);
+  AWorld.CopyPlane(gpFloorDef, @LState.FloorDef[0]);
+  AWorld.CopyPlane(gpFloorDefFlags, @LState.FloorDefFlags[0]);
+  AWorld.CopyPlane(gpCeilingDef, @LState.CeilingDef[0]);
+  AWorld.CopyPlane(gpCeilingDefFlags, @LState.CeilingDefFlags[0]);
+  AWorld.CopyPlane(gpMapLights, @LState.MapLights[0]);
+  AWorld.CopyPlane(gpMapEffects, @LState.MapEffects[0]);
+  AWorld.CopyMapFlags(@LState.MapFlags[0]);
 end;
 
 // Returns the vertex for a given coordinate: tx, tz are the transformed coordinates, and px, the heights are valid if
 // tz >= MINZ. A corner is used by up to four tiles and is calculated once for the same heights
 function TGreedFrameRenderer.TransformVertex(ATileX, ATileY: Integer): PGreedRenderVertex;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LTTRX, LTTRY: Integer;
   LScale: Double;
   LMapSpot2, LFloor, LCeiling: Integer;
 begin
-  S := FState;
+  LState := FState;
   LMapSpot2 := ATileY * GREED_MAP_SIZE + ATileX;
-  if S.MapSpot <> LMapSpot2 then
+  if LState.MapSpot <> LMapSpot2 then
   begin
-    if S.MapFlags[S.MapSpot] and GREED_FL_FLOOR <> 0 then
-      LFloor := (S.FloorHeight[LMapSpot2] * GREED_FRACUNIT) - S.ViewZ
+    if LState.MapFlags[LState.MapSpot] and GREED_FL_FLOOR <> 0 then
+      LFloor := (LState.FloorHeight[LMapSpot2] * GREED_FRACUNIT) - LState.ViewZ
     else
-      LFloor := (S.FloorHeight[S.MapSpot] * GREED_FRACUNIT) - S.ViewZ;
-    if S.MapFlags[S.MapSpot] and GREED_FL_CEILING <> 0 then
-      LCeiling := (S.CeilingHeight[LMapSpot2] * GREED_FRACUNIT) - S.ViewZ
+      LFloor := (LState.FloorHeight[LState.MapSpot] * GREED_FRACUNIT) - LState.ViewZ;
+    if LState.MapFlags[LState.MapSpot] and GREED_FL_CEILING <> 0 then
+      LCeiling := (LState.CeilingHeight[LMapSpot2] * GREED_FRACUNIT) - LState.ViewZ
     else
-      LCeiling := (S.CeilingHeight[S.MapSpot] * GREED_FRACUNIT) - S.ViewZ;
+      LCeiling := (LState.CeilingHeight[LState.MapSpot] * GREED_FRACUNIT) - LState.ViewZ;
   end
   else
   begin
-    LFloor := (S.FloorHeight[LMapSpot2] * GREED_FRACUNIT) - S.ViewZ;
-    LCeiling := (S.CeilingHeight[LMapSpot2] * GREED_FRACUNIT) - S.ViewZ;
+    LFloor := (LState.FloorHeight[LMapSpot2] * GREED_FRACUNIT) - LState.ViewZ;
+    LCeiling := (LState.CeilingHeight[LMapSpot2] * GREED_FRACUNIT) - LState.ViewZ;
   end;
-  if (S.FrameValid[LMapSpot2] = S.FrameOn) and (S.FrameFl[LMapSpot2] = LFloor) and (S.FrameCh[LMapSpot2] = LCeiling) then
-    Exit(S.CornerVertex[LMapSpot2]);
-  if S.VertexCount >= GREED_MAX_VIS_VERTEXES then
-    S.VertexCount := GREED_MAX_VIS_VERTEXES - 1; // the original writes past the list
-  Result := @S.VertexList[S.VertexCount];
-  Inc(S.VertexCount);
+  if (LState.FrameValid[LMapSpot2] = LState.FrameOn) and (LState.FrameFl[LMapSpot2] = LFloor) and
+    (LState.FrameCh[LMapSpot2] = LCeiling) then
+    Exit(LState.CornerVertex[LMapSpot2]);
+  if LState.VertexCount >= GREED_MAX_VIS_VERTEXES then
+    LState.VertexCount := GREED_MAX_VIS_VERTEXES - 1; // the original writes past the list
+  Result := @LState.VertexList[LState.VertexCount];
+  Inc(LState.VertexCount);
   // the pixels of a corner behind the view are not set (the record keeps what the last frame left in it, as in the original)
   Result^.FloorHeight := LFloor;
   Result^.CeilingHeight := LCeiling;
-  LTTRX := (FM.ShiftLeft(ATileX, GREED_FRACBITS + 6)) - S.ViewX;
-  LTTRY := (FM.ShiftLeft(ATileY, GREED_FRACBITS + 6)) - S.ViewY;
-  Result^.TX := FM.Mul(LTTRX, S.ViewSin) + FM.Mul(LTTRY, S.ViewCos);
-  Result^.TZ := FM.Mul(LTTRX, S.ViewCos) - FM.Mul(LTTRY, S.ViewSin);
+  LTTRX := (FM.ShiftLeft(ATileX, GREED_FRACBITS + 6)) - LState.ViewX;
+  LTTRY := (FM.ShiftLeft(ATileY, GREED_FRACBITS + 6)) - LState.ViewY;
+  Result^.TX := FM.Mul(LTTRX, LState.ViewSin) + FM.Mul(LTTRY, LState.ViewCos);
+  Result^.TZ := FM.Mul(LTTRX, LState.ViewCos) - FM.Mul(LTTRY, LState.ViewSin);
   if Result^.TZ >= GREED_MIN_Z then
   begin
-    LScale := S.FScale / Result^.TZ;
-    Result^.PX := S.CenterX + GreedRint((Result^.TX / GREED_FRACUNIT) * LScale);
-    Result^.FloorY := S.CenterY - GreedRint((Result^.FloorHeight / GREED_FRACUNIT) * LScale);
-    Result^.CeilingY := S.CenterY - GreedRint((Result^.CeilingHeight / GREED_FRACUNIT) * LScale);
+    LScale := LState.FScale / Result^.TZ;
+    Result^.PX := LState.CenterX + GreedRint((Result^.TX / GREED_FRACUNIT) * LScale);
+    Result^.FloorY := LState.CenterY - GreedRint((Result^.FloorHeight / GREED_FRACUNIT) * LScale);
+    Result^.CeilingY := LState.CenterY - GreedRint((Result^.CeilingHeight / GREED_FRACUNIT) * LScale);
   end;
-  S.FrameValid[LMapSpot2] := S.FrameOn;
-  S.CornerVertex[LMapSpot2] := Result;
-  S.FrameFl[LMapSpot2] := LFloor;
-  S.FrameCh[LMapSpot2] := LCeiling;
+  LState.FrameValid[LMapSpot2] := LState.FrameOn;
+  LState.CornerVertex[LMapSpot2] := Result;
+  LState.FrameFl[LMapSpot2] := LFloor;
+  LState.FrameCh[LMapSpot2] := LCeiling;
 end;
 
 // Sets p1.px and p2.px correctly for Z values below MINZ; false if the entire edge is too close or too far
 function TGreedFrameRenderer.ClipEdge: Boolean;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LLeftFrac, LRightFrac, LClipZ, LDX, LDZ: Integer;
 begin
-  S := FState;
+  LState := FState;
   LLeftFrac := 0;
-  if (S.P1^.TZ > GREED_MAX_Z) and (S.P2^.TZ > GREED_MAX_Z) then
+  if (LState.P1^.TZ > GREED_MAX_Z) and (LState.P2^.TZ > GREED_MAX_Z) then
     Exit(False); // entire face is too far away
-  if (S.P1^.TZ <= 0) and (S.P2^.TZ <= 0) then
+  if (LState.P1^.TZ <= 0) and (LState.P2^.TZ <= 0) then
     Exit(False); // totally behind the projection plane
-  if (S.P1^.TZ < GREED_MIN_Z) or (S.P2^.TZ < GREED_MIN_Z) then
+  if (LState.P1^.TZ < GREED_MIN_Z) or (LState.P2^.TZ < GREED_MIN_Z) then
   begin
-    LDX := S.P2^.TX - S.P1^.TX;
-    LDZ := S.P2^.TZ - S.P1^.TZ;
-    if S.P1^.TZ < GREED_MIN_Z then
+    LDX := LState.P2^.TX - LState.P1^.TX;
+    LDZ := LState.P2^.TZ - LState.P1^.TZ;
+    if LState.P1^.TZ < GREED_MIN_Z then
     begin
       if Abs(LDX + LDZ) < 1024 then
         Exit(False);
-      LLeftFrac := FM.Divide(-S.P1^.TX - S.P1^.TZ, LDX + LDZ);
+      LLeftFrac := FM.Divide(-LState.P1^.TX - LState.P1^.TZ, LDX + LDZ);
     end;
-    if S.P2^.TZ < GREED_MIN_Z then
+    if LState.P2^.TZ < GREED_MIN_Z then
     begin
       if Abs(LDZ - LDX) < 1024 then
         Exit(False);
-      LRightFrac := FM.Divide(S.P1^.TX - S.P1^.TZ, LDZ - LDX);
-      if (S.P1^.TZ < GREED_MIN_Z) and (LRightFrac < LLeftFrac) then
+      LRightFrac := FM.Divide(LState.P1^.TX - LState.P1^.TZ, LDZ - LDX);
+      if (LState.P1^.TZ < GREED_MIN_Z) and (LRightFrac < LLeftFrac) then
         Exit(False); // back face
-      LClipZ := S.P1^.TZ + FM.Mul(LDZ, LRightFrac);
+      LClipZ := LState.P1^.TZ + FM.Mul(LDZ, LRightFrac);
       if LClipZ < 0 then
         Exit(False);
-      S.P2^.PX := S.WindowWidth;
+      LState.P2^.PX := LState.WindowWidth;
     end;
-    if S.P1^.TZ < GREED_MIN_Z then
+    if LState.P1^.TZ < GREED_MIN_Z then
     begin
-      LClipZ := S.P1^.TZ + FM.Mul(LDZ, LLeftFrac);
+      LClipZ := LState.P1^.TZ + FM.Mul(LDZ, LLeftFrac);
       if LClipZ < 0 then
         Exit(False);
-      S.P1^.PX := 0;
+      LState.P1^.PX := 0;
     end;
   end;
-  Result := S.P1^.PX <> S.P2^.PX;
+  Result := LState.P1^.PX <> LState.P2^.PX;
 end;
 
 procedure TGreedFrameRenderer.RenderTileWalls(AEntry: PGreedRenderEntry);
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LXL, LXH, LTX, LTY, LX1, LX2: Integer;
 begin
-  S := FState;
-  S.TileX := AEntry^.TileX;
-  S.TileY := AEntry^.TileY;
-  S.XClipL := AEntry^.XMin;
-  S.XClipH := AEntry^.XMax;
-  S.MapSpot := S.TileY * GREED_MAP_SIZE + S.TileX;
-  S.MapLight := (S.MapLights[S.MapSpot] * 8) + S.RealLight[S.MapSpot];
-  S.WallShadow := S.MapEffects[S.MapSpot];
+  LState := FState;
+  LState.TileX := AEntry^.TileX;
+  LState.TileY := AEntry^.TileY;
+  LState.XClipL := AEntry^.XMin;
+  LState.XClipH := AEntry^.XMax;
+  LState.MapSpot := LState.TileY * GREED_MAP_SIZE + LState.TileX;
+  LState.MapLight := (LState.MapLights[LState.MapSpot] * 8) + LState.RealLight[LState.MapSpot];
+  LState.WallShadow := LState.MapEffects[LState.MapSpot];
   // validate or transform the four corner vertexes
-  S.Vertex[0] := TransformVertex(S.TileX, S.TileY);
-  S.Vertex[1] := TransformVertex(S.TileX + 1, S.TileY);
-  S.Vertex[2] := TransformVertex(S.TileX + 1, S.TileY + 1);
-  S.Vertex[3] := TransformVertex(S.TileX, S.TileY + 1);
+  LState.Vertex[0] := TransformVertex(LState.TileX, LState.TileY);
+  LState.Vertex[1] := TransformVertex(LState.TileX + 1, LState.TileY);
+  LState.Vertex[2] := TransformVertex(LState.TileX + 1, LState.TileY + 1);
+  LState.Vertex[3] := TransformVertex(LState.TileX, LState.TileY + 1);
   // handle a door if present
-  if S.MapFlags[S.MapSpot] and GREED_FL_DOOR <> 0 then
+  if LState.MapFlags[LState.MapSpot] and GREED_FL_DOOR <> 0 then
   begin
-    S.DoorTile := True;
+    LState.DoorTile := True;
     FContent.RenderDoor;
   end
   else
-    S.DoorTile := False;
+    LState.DoorTile := False;
   // draw or flow through the walls
-  S.Side := -1;
-  while S.Side < 3 do
+  LState.Side := -1;
+  while LState.Side < 3 do
   begin
-    Inc(S.Side);
-    S.P1 := S.Vertex[S.Side];
-    S.P2 := S.Vertex[(S.Side + 1) and 3];
+    Inc(LState.Side);
+    LState.P1 := LState.Vertex[LState.Side];
+    LState.P2 := LState.Vertex[(LState.Side + 1) and 3];
     if not ClipEdge then
       Continue;
-    if S.P1^.PX >= S.P2^.PX then
+    if LState.P1^.PX >= LState.P2^.PX then
       Continue;
-    case S.Side of
+    case LState.Side of
       0: // north
         begin
-          S.WallType := S.NorthWall[S.MapSpot];
-          S.WallFlags := S.NorthFlags[S.MapSpot];
+          LState.WallType := LState.NorthWall[LState.MapSpot];
+          LState.WallFlags := LState.NorthFlags[LState.MapSpot];
         end;
       1: // east
         begin
-          S.WallType := S.WestWall[S.MapSpot + 1];
-          S.WallFlags := S.WestFlags[S.MapSpot + 1];
+          LState.WallType := LState.WestWall[LState.MapSpot + 1];
+          LState.WallFlags := LState.WestFlags[LState.MapSpot + 1];
         end;
       2: // south
         begin
-          S.WallType := S.NorthWall[S.MapSpot + GREED_MAP_SIZE];
-          S.WallFlags := S.NorthFlags[S.MapSpot + GREED_MAP_SIZE];
+          LState.WallType := LState.NorthWall[LState.MapSpot + GREED_MAP_SIZE];
+          LState.WallFlags := LState.NorthFlags[LState.MapSpot + GREED_MAP_SIZE];
         end;
       3: // west
         begin
-          S.WallType := S.WestWall[S.MapSpot];
-          S.WallFlags := S.WestFlags[S.MapSpot];
+          LState.WallType := LState.WestWall[LState.MapSpot];
+          LState.WallFlags := LState.WestFlags[LState.MapSpot];
         end;
     end;
-    if S.P1^.PX < S.XClipL then
-      LX1 := S.XClipL
+    if LState.P1^.PX < LState.XClipL then
+      LX1 := LState.XClipL
     else
-      LX1 := S.P1^.PX;
-    if S.P2^.PX - 1 > S.XClipH then
-      LX2 := S.XClipH
+      LX1 := LState.P1^.PX;
+    if LState.P2^.PX - 1 > LState.XClipH then
+      LX2 := LState.XClipH
     else
-      LX2 := S.P2^.PX - 1;
+      LX2 := LState.P2^.PX - 1;
     if LX1 <= LX2 then
     begin // totally clipped off side
-      if S.WallType <> 0 then
+      if LState.WallType <> 0 then
         FWalls.DrawWall(LX1, LX2);
       FWalls.DrawSteps(LX1, LX2);
     end;
-    if (S.WallType = 0) or (S.WallFlags and GREED_WALL_TRANSPARENT <> 0) then
+    if (LState.WallType = 0) or (LState.WallFlags and GREED_WALL_TRANSPARENT <> 0) then
     begin
       // restrict outward flow by the door, if present, and by the clipping window
-      LXL := S.P1^.PX;
-      LXH := S.P2^.PX - 1;
-      if LXL < S.XClipL then
-        LXL := S.XClipL;
-      if LXH > S.XClipH then
-        LXH := S.XClipH;
+      LXL := LState.P1^.PX;
+      LXH := LState.P2^.PX - 1;
+      if LXL < LState.XClipL then
+        LXL := LState.XClipL;
+      if LXH > LState.XClipH then
+        LXH := LState.XClipH;
       // flow into the adjacent tile if there is at least a one pixel
       if LXH >= LXL then
       begin
-        LTX := S.TileX + ADJACENT_X[S.Side];
-        LTY := S.TileY + ADJACENT_Y[S.Side];
+        LTX := LState.TileX + ADJACENT_X[LState.Side];
+        LTY := LState.TileY + ADJACENT_Y[LState.Side];
         if (LTX < 0) or (LTX >= GREED_MAP_SIZE - 1) or (LTY < 0) or (LTY >= GREED_MAP_SIZE - 1) then
           Continue;
-        if S.EntryNext >= GREED_MAX_ENTRIES then
+        if LState.EntryNext >= GREED_MAX_ENTRIES then
           Continue; // the original writes past the list
-        S.Entries[S.EntryNext].TileX := LTX;
-        S.Entries[S.EntryNext].TileY := LTY;
-        S.Entries[S.EntryNext].XMin := LXL;
-        S.Entries[S.EntryNext].XMax := LXH;
-        S.Entries[S.EntryNext].MapSpot := (LTY * 64) + LTX;
-        Inc(S.EntryCounter);
-        S.Entries[S.EntryNext].Counter := S.EntryCounter;
-        S.EntryCount[S.Entries[S.EntryNext].MapSpot] := S.EntryCounter;
-        Inc(S.EntryNext);
+        LState.Entries[LState.EntryNext].TileX := LTX;
+        LState.Entries[LState.EntryNext].TileY := LTY;
+        LState.Entries[LState.EntryNext].XMin := LXL;
+        LState.Entries[LState.EntryNext].XMax := LXH;
+        LState.Entries[LState.EntryNext].MapSpot := (LTY * 64) + LTX;
+        Inc(LState.EntryCounter);
+        LState.Entries[LState.EntryNext].Counter := LState.EntryCounter;
+        LState.EntryCount[LState.Entries[LState.EntryNext].MapSpot] := LState.EntryCounter;
+        Inc(LState.EntryNext);
       end;
     end;
   end;
@@ -359,72 +363,72 @@ end;
 
 procedure TGreedFrameRenderer.SetupFrame;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LIndex: Integer;
 begin
-  S := FState;
+  LState := FState;
   // clears the wallz array, so posts that fade out into the distance won't block sprites
-  for LIndex := 0 to S.WindowWidth - 1 do
-    S.WallZ[LIndex] := GREED_MAX_Z + 1;
+  for LIndex := 0 to LState.WindowWidth - 1 do
+    LState.WallZ[LIndex] := GREED_MAX_Z + 1;
 
   // reset span counters
-  S.NumSpans := 0;
-  S.TransparentPosts := 0;
-  Inc(S.FrameOn);
-  S.VertexCount := 0;
+  LState.NumSpans := 0;
+  LState.TransparentPosts := 0;
+  Inc(LState.FrameOn);
+  LState.VertexCount := 0;
 
   // special effects
-  if FContent.RenderTime > S.FxTimeCount then
+  if FContent.RenderTime > LState.FxTimeCount then
   begin
-    Inc(S.WallGlowIndex);
-    if S.WallGlowIndex = 32 then
-      S.WallGlowIndex := 0;
-    if S.WallGlowIndex < 16 then
-      S.WallGlow := S.WallGlowIndex * 2
+    Inc(LState.WallGlowIndex);
+    if LState.WallGlowIndex = 32 then
+      LState.WallGlowIndex := 0;
+    if LState.WallGlowIndex < 16 then
+      LState.WallGlow := LState.WallGlowIndex * 2
     else
-      S.WallGlow := (32 - S.WallGlowIndex) * 2;
-    if S.WallRotate = 63 then
-      S.WallRotate := 0
+      LState.WallGlow := (32 - LState.WallGlowIndex) * 2;
+    if LState.WallRotate = 63 then
+      LState.WallRotate := 0
     else
-      Inc(S.WallRotate);
-    S.WallFlicker1 := FRandom.Next and 63;
-    S.WallFlicker2 := FRandom.Next and 63;
-    S.WallFlicker3 := FRandom.Next and 63;
-    if S.FrameOn and 1 <> 0 then
-      S.WallFlicker4 := (FRandom.Next mod 63) - 32;
-    Inc(S.WallCycle);
-    S.WallCycle := S.WallCycle and 3;
-    S.FxTimeCount := FClock.GetTimeCount + 5;
+      Inc(LState.WallRotate);
+    LState.WallFlicker1 := FRandom.Next and 63;
+    LState.WallFlicker2 := FRandom.Next and 63;
+    LState.WallFlicker3 := FRandom.Next and 63;
+    if LState.FrameOn and 1 <> 0 then
+      LState.WallFlicker4 := (FRandom.Next mod 63) - 32;
+    Inc(LState.WallCycle);
+    LState.WallCycle := LState.WallCycle and 3;
+    LState.FxTimeCount := FClock.GetTimeCount + 5;
   end;
 
-  S.ViewTileX := S.ViewX div GREED_FRACTILEUNIT;
-  S.ViewTileY := S.ViewY div GREED_FRACTILEUNIT;
-  S.ViewFineAngle := S.ViewAngle * GREED_FINE_UNIT;
-  S.ViewCos := TGreedTrigTables.Cosine(S.ViewAngle);
-  S.ViewSin := TGreedTrigTables.Sine(S.ViewAngle);
-  S.XScale := FM.Divide(S.ViewSin, S.FScale);
-  S.YScale := FM.Divide(S.ViewCos, S.FScale);
+  LState.ViewTileX := LState.ViewX div GREED_FRACTILEUNIT;
+  LState.ViewTileY := LState.ViewY div GREED_FRACTILEUNIT;
+  LState.ViewFineAngle := LState.ViewAngle * GREED_FINE_UNIT;
+  LState.ViewCos := TGreedTrigTables.Cosine(LState.ViewAngle);
+  LState.ViewSin := TGreedTrigTables.Sine(LState.ViewAngle);
+  LState.XScale := FM.Divide(LState.ViewSin, LState.FScale);
+  LState.YScale := FM.Divide(LState.ViewCos, LState.FScale);
 end;
 
 procedure TGreedFrameRenderer.FlowView;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LProcess, LNext: Integer;
   LEntry: PGreedRenderEntry;
 begin
-  S := FState;
-  S.Entries[0].TileX := S.ViewTileX;
-  S.Entries[0].TileY := S.ViewTileY;
-  S.Entries[0].MapSpot := (S.ViewTileY * 64) + S.ViewTileX;
-  S.Entries[0].XMin := 0;
-  S.Entries[0].XMax := S.WindowWidth - 1;
-  S.EntryNext := 1;
-  FillChar(S.EntryCount, SizeOf(S.EntryCount), 0);
-  S.EntryCounter := 1;
+  LState := FState;
+  LState.Entries[0].TileX := LState.ViewTileX;
+  LState.Entries[0].TileY := LState.ViewTileY;
+  LState.Entries[0].MapSpot := (LState.ViewTileY * 64) + LState.ViewTileX;
+  LState.Entries[0].XMin := 0;
+  LState.Entries[0].XMax := LState.WindowWidth - 1;
+  LState.EntryNext := 1;
+  FillChar(LState.EntryCount, SizeOf(LState.EntryCount), 0);
+  LState.EntryCounter := 1;
   LProcess := 0;
-  while LProcess < S.EntryNext do
+  while LProcess < LState.EntryNext do
   begin
-    LEntry := @S.Entries[LProcess];
+    LEntry := @LState.Entries[LProcess];
     if LEntry^.MapSpot = -1 then // entry has been merged
     begin
       Inc(LProcess);
@@ -432,29 +436,29 @@ begin
     end;
 
     // check for mergeable entries
-    if S.EntryCount[LEntry^.MapSpot] > LEntry^.Counter then // mergeable tile
+    if LState.EntryCount[LEntry^.MapSpot] > LEntry^.Counter then // mergeable tile
     begin
       LNext := LProcess + 1;
-      while LNext < S.EntryNext do // scan for mergeable entries
+      while LNext < LState.EntryNext do // scan for mergeable entries
       begin
-        if S.Entries[LNext].MapSpot = LEntry^.MapSpot then
+        if LState.Entries[LNext].MapSpot = LEntry^.MapSpot then
         begin
-          if S.Entries[LNext].XMin = LEntry^.XMax + 1 then
-            LEntry^.XMax := S.Entries[LNext].XMax
-          else if S.Entries[LNext].XMax = LEntry^.XMin - 1 then
-            LEntry^.XMin := S.Entries[LNext].XMin;
+          if LState.Entries[LNext].XMin = LEntry^.XMax + 1 then
+            LEntry^.XMax := LState.Entries[LNext].XMax
+          else if LState.Entries[LNext].XMax = LEntry^.XMin - 1 then
+            LEntry^.XMin := LState.Entries[LNext].XMin;
           // a bad combination is an error in the original; here the entry is left alone
-          S.EntryCount[S.Entries[LNext].MapSpot] := 0;
-          S.Entries[LNext].MapSpot := -1;
+          LState.EntryCount[LState.Entries[LNext].MapSpot] := 0;
+          LState.Entries[LNext].MapSpot := -1;
         end;
         Inc(LNext);
       end;
     end;
 
     // check for a duplicate entry
-    if S.EntryMap[LEntry^.MapSpot] <> S.FrameOn then
+    if LState.EntryMap[LEntry^.MapSpot] <> LState.FrameOn then
     begin
-      S.EntryMap[LEntry^.MapSpot] := S.FrameOn;
+      LState.EntryMap[LEntry^.MapSpot] := LState.FrameOn;
       RenderTileWalls(LEntry);
       FPlanes.RenderTileEnds;
     end;
@@ -489,30 +493,30 @@ end;
 procedure TGreedFrameRenderer.RenderScene(const AWorld: IGreedWorld; var APlayer: TGreedPlayerRecord; AX, AY,
   AZ: TGreedFixed; AAngle, AScrollMin: Integer; AUpdateTime: Boolean; var AFrame: TGreedFrame);
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
 begin
   if not Assigned(AWorld) then
     raise EArgumentNilException.Create('AWorld');
   if Length(AFrame.Pixels) < AFrame.Width * AFrame.Height then
     raise EGreedRenderException.CreateFmt(SGreedRenderSize, [AFrame.Width, AFrame.Height, GREED_RENDER_MAX_WIDTH,
       GREED_RENDER_MAX_HEIGHT]);
-  S := FState;
-  S.ScrollMin := AScrollMin;
-  S.Configure(AFrame.Width, AFrame.Height);
-  S.Buffer := PByte(AFrame.Pixels);
-  S.BufferSize := AFrame.Width * AFrame.Height;
-  FillChar(S.Buffer^, S.WindowWidth * S.WindowHeight, 0);
+  LState := FState;
+  LState.ScrollMin := AScrollMin;
+  LState.Configure(AFrame.Width, AFrame.Height);
+  LState.Buffer := PByte(AFrame.Pixels);
+  LState.BufferSize := AFrame.Width * AFrame.Height;
+  FillChar(LState.Buffer^, LState.WindowWidth * LState.WindowHeight, 0);
   CopyLevel(AWorld);
-  S.NorthMap := @APlayer.NorthMap[0];
-  S.WestMap := @APlayer.WestMap[0];
+  LState.NorthMap := @APlayer.NorthMap[0];
+  LState.WestMap := @APlayer.WestMap[0];
   FContent.World := AWorld;
   // rtimecount is set by UpdateView, not by RearView: the camera draws with the time of the last view of the player
   if AUpdateTime then
     FContent.RenderTime := FClock.GetTimeCount;
-  S.ViewX := AX;
-  S.ViewY := AY;
-  S.ViewZ := AZ;
-  S.ViewAngle := AAngle and GREED_ANGLES;
+  LState.ViewX := AX;
+  LState.ViewY := AY;
+  LState.ViewZ := AZ;
+  LState.ViewAngle := AAngle and GREED_ANGLES;
   CheckActionFlag;
   SetupFrame;
   if Assigned(FActionHook) then
@@ -522,14 +526,14 @@ begin
     CopyLevel(AWorld);
   end;
   // the tile of the player has to be inside the map
-  if S.ViewTileX < 0 then
-    S.ViewTileX := 0
-  else if S.ViewTileX > GREED_MAP_SIZE - 1 then
-    S.ViewTileX := GREED_MAP_SIZE - 1;
-  if S.ViewTileY < 0 then
-    S.ViewTileY := 0
-  else if S.ViewTileY > GREED_MAP_SIZE - 1 then
-    S.ViewTileY := GREED_MAP_SIZE - 1;
+  if LState.ViewTileX < 0 then
+    LState.ViewTileX := 0
+  else if LState.ViewTileX > GREED_MAP_SIZE - 1 then
+    LState.ViewTileX := GREED_MAP_SIZE - 1;
+  if LState.ViewTileY < 0 then
+    LState.ViewTileY := 0
+  else if LState.ViewTileY > GREED_MAP_SIZE - 1 then
+    LState.ViewTileY := GREED_MAP_SIZE - 1;
   FlowView;
   if Assigned(FActionHook) then
   begin

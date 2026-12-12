@@ -12,7 +12,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Application;
+unit DelphiDoom.Greed.Application;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 interface
 
@@ -64,6 +64,7 @@ type
     ///   an episode, the movies) are not shown: nobody is there to press it
     /// </summary>
     PlayingBack: Boolean;
+    /// <summary>The options of a normal run: the clock is followed, difficulty 2, everything else off</summary>
     class function Standard: TGreedApplicationOptions; static;
   end;
 
@@ -85,7 +86,7 @@ type
   ///   Differences from the original: a window that is closed ends the program from any phase; a movie that is not
   ///   found is skipped
   /// </summary>
-  TGreedApplication = class(TSingletonImplementation, IGreedScreens)
+  TGreedApplication = class(TSingletonImplementation, IGreedScreens)  // stile-ok: S05 record delle sole opzioni
   strict private
     FGame: TGreedGame;
     FScreens: TGreedScreens;
@@ -143,21 +144,35 @@ type
     /// <summary>The state of the program as "name=value" lines: the mode, the clocks, the screens and the menu</summary>
     procedure Describe(ALines: TStrings);
     // IGreedScreens
+    /// <inheritdoc />
     function ShowMenu: Boolean;
+    /// <inheritdoc />
     procedure ShowHelp;
+    /// <inheritdoc />
     procedure ShowPause;
+    /// <inheritdoc />
     function ConfirmQuit: Boolean;
+    /// <inheritdoc />
     procedure MissionBriefing(AMap: Integer);
+    /// <inheritdoc />
     procedure EndGame(AEpisode: Integer);
+    /// <inheritdoc />
     procedure PlayFli(AMovie: Integer);
+    /// <inheritdoc />
     procedure StartWait;
+    /// <inheritdoc />
     procedure UpdateWait;
+    /// <inheritdoc />
     procedure EndWait;
+    /// <inheritdoc />
     procedure FadeOutLevel;
+    /// <inheritdoc />
     procedure ReleaseScreen;
+    /// <summary>What the program is doing now</summary>
     property Mode: TGreedApplicationMode read FMode;
     /// <summary>The tics and the pictures of every phase together</summary>
     property Tics: Integer read FTics;
+    /// <summary>The pictures given to the window, of every phase together</summary>
     property Frames: Integer read FFrames;
     /// <summary>The last picture of the game (the frame)</summary>
     property GameFrame: TGreedFrame read FFrame;
@@ -539,21 +554,21 @@ procedure TGreedApplication.MissionBriefing(AMap: Integer);
 var
   LStats: TGreedBriefingStats;
   LIndex: Integer;
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
   if FOptions.NoBriefing or FOptions.PlayingBack then
     Exit;
-  S := FGame.State;
+  LState := FGame.State;
   LStats := Default(TGreedBriefingStats);
-  LStats.PrimariesTaken := S.Player.Primaries[0] + S.Player.Primaries[1];
-  LStats.PrimariesTotal := S.PCount[0] + S.PCount[1];
+  LStats.PrimariesTaken := LState.Player.Primaries[0] + LState.Player.Primaries[1];
+  LStats.PrimariesTotal := LState.PCount[0] + LState.PCount[1];
   for LIndex := 0 to 6 do
   begin
-    Inc(LStats.SecondariesTaken, S.Player.Secondaries[LIndex]);
-    Inc(LStats.SecondariesTotal, S.SCount[LIndex]);
+    Inc(LStats.SecondariesTaken, LState.Player.Secondaries[LIndex]);
+    Inc(LStats.SecondariesTotal, LState.SCount[LIndex]);
   end;
-  LStats.Score := S.Player.Score;
-  LStats.BodyCount := S.Player.BodyCount;
+  LStats.Score := LState.Player.Score;
+  LStats.BodyCount := LState.Player.BodyCount;
   FScreens.Briefing.Start(AMap, LStats);
   RunModal(gamBriefing, True,
     procedure

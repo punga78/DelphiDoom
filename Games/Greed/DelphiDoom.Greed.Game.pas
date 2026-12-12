@@ -12,7 +12,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Game;
+unit DelphiDoom.Greed.Game;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 // the tics and the positions are 32 bit numbers that wrap as in the original
 {$Q-}
@@ -71,7 +71,7 @@ type
   ///   Difference: the original runs the timer in a thread, held while a view is drawn; here the program calls Tic
   ///   between two Frame
   /// </summary>
-  TGreedGame = class
+  TGreedGame = class  // stile-ok: S05 il record e' il solo dato che la partita riceve per la vista
   strict private
     FParts: TGreedGameParts;
     FLogicHost: IInterface;
@@ -162,6 +162,7 @@ type
     procedure Frame(var AFrame: TGreedFrame);
     /// <summary>SaveGame(n) and LoadGame(n) of utils.pas</summary>
     procedure SaveGame(ANumber: Integer);
+    /// <summary>LoadGame(n) of utils.pas: loads the saved game of that number; False on failure</summary>
     function LoadGame(ANumber: Integer): Boolean;
     /// <summary>
     ///   The game becomes a net game (netmode of the original, set by the parameter "-net" before anything is
@@ -180,9 +181,11 @@ type
     property NetHost: IGreedNetHost read GetNetHost;
     /// <summary>The globals of the original: the player, the clocks, the flags</summary>
     property State: TGreedGameState read GetState;
+    /// <summary>The world of the current map</summary>
     property World: IGreedWorld read GetWorld;
     /// <summary>The parts, for who needs more than the game says (tests, tools)</summary>
     property Parts: TGreedGameParts read FParts;
+    /// <summary>The objects that the player carries</summary>
     property Inventory: TGreedInventory read GetInventory;
     /// <summary>Where the player is, for the sound effects</summary>
     property Listener: IGreedListener read FListener;
@@ -235,6 +238,7 @@ type
     property StartPending: Boolean read FStartPending;
     /// <summary>weaponx and weapony of the last view, in the 320 x 200 view</summary>
     property WeaponX: Integer read FWeaponX;
+    /// <summary>weapony of the last view, in the 320 x 200 view</summary>
     property WeaponY: Integer read FWeaponY;
   end;
 
@@ -343,45 +347,53 @@ end;
 
 procedure TGreedGame.CreateParts;
 var
-  P: TGreedGameParts;
+  LParts: TGreedGameParts;
   LSound: IGreedGameSound;
   LHealth: IGreedPlayerHealth;
   LKiller: IGreedSpriteKiller;
 begin
-  P := FParts;
+  LParts := FParts;
   LSound := FLogicHost as IGreedGameSound;
   LHealth := FLogicHost as IGreedPlayerHealth;
   LKiller := FLogicHost as IGreedSpriteKiller;
-  P.Spawner := TGreedSpawner.Create(P.State, P.Archive, P.Random, LSound, FRenderHost as IGreedSpritePictures);
-  P.SpawnerIntf := P.Spawner;
-  P.Events := TGreedEvents.Create(P.State, P.Archive, P.SpawnerIntf, LSound, FViewHost as IGreedEventHost);
-  P.EventsIntf := P.Events;
-  P.PlayerRules := TGreedPlayerRules.Create(FLogicHost as IGreedPlayerContext, FLogicHost as IGreedPlayerFeedback);
-  P.Movement := TGreedPlayerMovement.Create(P.World, FLogicHost as IGreedMovementHost);
-  P.Movement.DoorSoundSink := FLogicHost as IGreedDoorSoundSink;
-  P.Death := TGreedSpriteDeath.Create(P.Sprites, FLogicHost as IGreedDeathHost);
-  P.SpriteLogic := TGreedSpriteLogic.Create(P.State, P.SpawnerIntf, P.Random, LSound, LHealth, LKiller,
+  LParts.Spawner := TGreedSpawner.Create(LParts.State, LParts.Archive, LParts.Random, LSound,
+    FRenderHost as IGreedSpritePictures);
+  LParts.SpawnerIntf := LParts.Spawner;
+  LParts.Events := TGreedEvents.Create(LParts.State, LParts.Archive, LParts.SpawnerIntf, LSound,
+    FViewHost as IGreedEventHost);
+  LParts.EventsIntf := LParts.Events;
+  LParts.PlayerRules := TGreedPlayerRules.Create(FLogicHost as IGreedPlayerContext, FLogicHost as IGreedPlayerFeedback);
+  LParts.Movement := TGreedPlayerMovement.Create(LParts.World, FLogicHost as IGreedMovementHost);
+  LParts.Movement.DoorSoundSink := FLogicHost as IGreedDoorSoundSink;
+  LParts.Death := TGreedSpriteDeath.Create(LParts.Sprites, FLogicHost as IGreedDeathHost);
+  LParts.SpriteLogic := TGreedSpriteLogic.Create(LParts.State, LParts.SpawnerIntf, LParts.Random, LSound, LHealth,
+    LKiller,
     FLogicHost as IGreedSpriteHost);
   // reallight: the sprites light the tiles that the renderer draws
-  if Assigned(P.Renderer.TileLights) then
-    P.SpriteLogic.RealLight := P.Renderer.TileLights;
-  P.ElevatorRules := TGreedElevatorRules.Create(P.World, P.Elevators, FLogicHost as IGreedElevatorHost);
-  P.DoorRules := TGreedDoorRules.Create(P.World, FLogicHost as IGreedDoorHost);
-  P.WeaponPictures := TGreedWeaponPictures.Create(P.State, P.Archive);
-  P.WeaponView := P.WeaponPictures;
-  P.Weapons := TGreedPlayerWeapons.Create(P.State, P.SpawnerIntf, LSound, P.WeaponView);
-  P.WeaponsIntf := P.Weapons;
-  P.Control := TGreedPlayerControl.Create(P.State, P.Movement, P.Controls, FLogicHost as IGreedPlayerControlHost,
-    P.WeaponsIntf);
-  P.Inventory := TGreedInventory.Create(P.State, P.SpawnerIntf, LSound, LHealth, P.Messages);
-  P.Items := TGreedItemRules.Create(P.State, P.SpawnerIntf, LSound, P.EventsIntf, P.Messages, LHealth, P.Random,
-    P.Clock, FViewHost as IGreedItemHost);
-  P.Switches := TGreedSwitchRules.Create(P.State, LSound, P.EventsIntf, FLogicHost as IGreedSwitchHost);
-  P.Level := TGreedLevelRules.Create(P.State, P.SpawnerIntf, LSound, P.Messages, P.Random, P.Clock,
+  if Assigned(LParts.Renderer.TileLights) then
+    LParts.SpriteLogic.RealLight := LParts.Renderer.TileLights;
+  LParts.ElevatorRules := TGreedElevatorRules.Create(LParts.World, LParts.Elevators, FLogicHost as IGreedElevatorHost);
+  LParts.DoorRules := TGreedDoorRules.Create(LParts.World, FLogicHost as IGreedDoorHost);
+  LParts.WeaponPictures := TGreedWeaponPictures.Create(LParts.State, LParts.Archive);
+  LParts.WeaponView := LParts.WeaponPictures;
+  LParts.Weapons := TGreedPlayerWeapons.Create(LParts.State, LParts.SpawnerIntf, LSound, LParts.WeaponView);
+  LParts.WeaponsIntf := LParts.Weapons;
+  LParts.Control := TGreedPlayerControl.Create(LParts.State, LParts.Movement, LParts.Controls,
+    FLogicHost as IGreedPlayerControlHost,
+    LParts.WeaponsIntf);
+  LParts.Inventory := TGreedInventory.Create(LParts.State, LParts.SpawnerIntf, LSound, LHealth, LParts.Messages);
+  LParts.Items := TGreedItemRules.Create(LParts.State, LParts.SpawnerIntf, LSound, LParts.EventsIntf, LParts.Messages,
+    LHealth, LParts.Random,
+    LParts.Clock, FViewHost as IGreedItemHost);
+  LParts.Switches := TGreedSwitchRules.Create(LParts.State, LSound, LParts.EventsIntf, FLogicHost as IGreedSwitchHost);
+  LParts.Level := TGreedLevelRules.Create(LParts.State, LParts.SpawnerIntf, LSound, LParts.Messages, LParts.Random,
+    LParts.Clock,
     FLogicHost as IGreedTicParts, FViewHost as IGreedLevelHost);
-  P.Cheats := TGreedCheatCodes.Create(P.State, P.Messages, LHealth, LKiller, FViewHost as IGreedCheatHost);
-  P.Session := TGreedMapSession.Create(P.State, P.Archive, FMapLoader, P.Events, P.EventsIntf, P.SpawnerIntf,
-    P.Random, FSaveGames, P.WeaponView, FViewHost as IGreedMapSessionHost);
+  LParts.Cheats := TGreedCheatCodes.Create(LParts.State, LParts.Messages, LHealth, LKiller,
+    FViewHost as IGreedCheatHost);
+  LParts.Session := TGreedMapSession.Create(LParts.State, LParts.Archive, FMapLoader, LParts.Events,
+    LParts.EventsIntf, LParts.SpawnerIntf,
+    LParts.Random, FSaveGames, LParts.WeaponView, FViewHost as IGreedMapSessionHost);
 end;
 
 destructor TGreedGame.Destroy;
@@ -570,46 +582,46 @@ end;
 
 procedure TGreedGame.InitData;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  S.QuitGame := False;
-  S.MapMode := 0;
-  S.HeatMode := False;
-  S.MotionMode := False;
-  S.TurnRate := 0;
-  S.MoveRate := 0;
-  S.FallRate := 0;
-  S.StrafRate := 0;
-  S.MapZoom := 8;
-  S.SecretBuf := '';
+  LState := FParts.State;
+  LState.QuitGame := False;
+  LState.MapMode := 0;
+  LState.HeatMode := False;
+  LState.MotionMode := False;
+  LState.TurnRate := 0;
+  LState.MoveRate := 0;
+  LState.FallRate := 0;
+  LState.StrafRate := 0;
+  LState.MapZoom := 8;
+  LState.SecretBuf := '';
   FParts.Weapons.InitProbe;
   FParts.View.ResetDisplay;
 end;
 
 procedure TGreedGame.NewGame(AMap, ACharacter, ADifficulty: Integer);
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
+  LState := FParts.State;
   // newplayer
-  S.GameLoaded := True;
-  TGreedPlayerRules.NewPlayer(S.Player, AMap, ACharacter, ADifficulty, S.LevelScore,
+  LState.GameLoaded := True;
+  TGreedPlayerRules.NewPlayer(LState.Player, AMap, ACharacter, ADifficulty, LState.LevelScore,
     GREED_GAME_START_WINDOW_HEIGHT);
   FParts.Session.ResetEngine;
-  (FViewHost as IGreedLevelHost).NewMap(S.Player.Map, 1);
-  S.TimeCount := 0;
-  S.KeyboardDelay := 0;
-  FParts.WeaponView.LoadWeapon(S.Player.Weapons[0]);
+  (FViewHost as IGreedLevelHost).NewMap(LState.Player.Map, 1);
+  LState.TimeCount := 0;
+  LState.KeyboardDelay := 0;
+  FParts.WeaponView.LoadWeapon(LState.Player.Weapons[0]);
   // maingame
   StartPlay;
   // PlayLoop
-  S.TimeCount := 0;
+  LState.TimeCount := 0;
   // the map after the last one of the edition is not a map: newmap shows the end of the episode and loads
   // nothing. The original gets there only from EndLevel, which ends the game; a game that starts there is over
   // (the original would go on in an empty world, where CheckBonusItem never finds a tile)
   if AMap = LastMap then
-    S.QuitGame := True;
+    LState.QuitGame := True;
 end;
 
 procedure TGreedGame.StartPlay;
@@ -621,13 +633,13 @@ end;
 
 procedure TGreedGame.Tic;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  if S.QuitGame then
+  LState := FParts.State;
+  if LState.QuitGame then
     Exit;
-  Inc(S.TimeCount);
-  if (S.TimeCount and 1 <> 0) and Assigned(FSampler) then
+  Inc(LState.TimeCount);
+  if (LState.TimeCount and 1 <> 0) and Assigned(FSampler) then
     FSampler.ReadControls;
   FParts.Control.PlayerCommand;
 end;
@@ -646,62 +658,62 @@ end;
 
 procedure TGreedGame.ServeToggles;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  if S.ToggleAutoRun then
+  LState := FParts.State;
+  if LState.ToggleAutoRun then
   begin
-    S.AutoRun := not S.AutoRun;
-    if S.AutoRun then
+    LState.AutoRun := not LState.AutoRun;
+    if LState.AutoRun then
       FParts.Messages.WriteMessage('Auto-Run On')
     else
       FParts.Messages.WriteMessage('Auto-Run Off');
-    S.ToggleAutoRun := False;
+    LState.ToggleAutoRun := False;
   end;
-  if S.ToggleAutoTarget then
+  if LState.ToggleAutoTarget then
   begin
-    S.AutoTarget := not S.AutoTarget;
-    if S.AutoTarget then
+    LState.AutoTarget := not LState.AutoTarget;
+    if LState.AutoTarget then
       FParts.Messages.WriteMessage('Auto-Target On')
     else
       FParts.Messages.WriteMessage('Auto-Target Off');
-    S.ToggleAutoTarget := False;
+    LState.ToggleAutoTarget := False;
   end;
 end;
 
 procedure TGreedGame.ServeInventory;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  if S.GoIRight then
+  LState := FParts.State;
+  if LState.GoIRight then
   begin
     FParts.Inventory.Right;
-    S.GoIRight := False;
+    LState.GoIRight := False;
   end;
-  if S.GoILeft then
+  if LState.GoILeft then
   begin
     FParts.Inventory.Left;
-    S.GoILeft := False;
+    LState.GoILeft := False;
   end;
-  if S.UseItem then
+  if LState.UseItem then
   begin
     FParts.Inventory.Use;
-    S.UseItem := False;
+    LState.UseItem := False;
   end;
 end;
 
 procedure TGreedGame.AnimateWalls;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
   LStep, LIndex, LPicture, LFlat: Integer;
 begin
-  S := FParts.State;
-  if S.TimeCount < S.WallAnimationTime then
+  LState := FParts.State;
+  if LState.TimeCount < LState.WallAnimationTime then
     Exit;
-  Inc(S.WallAnimCount);
+  Inc(LState.WallAnimCount);
   // the three pictures of each animation turn: 0 the next one, 1 the one before, 2 its own
-  case S.WallAnimCount mod 3 of
+  case LState.WallAnimCount mod 3 of
     0: LStep := 1;
     1: LStep := 2;
   else
@@ -714,149 +726,151 @@ begin
       FParts.Renderer.SetFlatTranslation(LFlat + LIndex, LFlat + LPicture);
     FParts.Renderer.SetWallTranslation(ANIMATED_WALL + LIndex, ANIMATED_WALL + LPicture);
   end;
-  S.WallAnimationTime := S.TimeCount + WALL_ANIMATION_TICS;
-  if (FParts.World.GetValue(gpFloorFlags, S.Player.MapSpot) and FLOOR_DAMAGE <> 0) and
-    (S.Player.Z = TGreedTerrain.FloorZ(FParts.World, S.Player.X, S.Player.Y) + S.Player.Height) then
-    FParts.PlayerRules.Hurt(S.Player, DAMAGE_FLOOR_HURT);
+  LState.WallAnimationTime := LState.TimeCount + WALL_ANIMATION_TICS;
+  if (FParts.World.GetValue(gpFloorFlags, LState.Player.MapSpot) and FLOOR_DAMAGE <> 0) and
+    (LState.Player.Z = TGreedTerrain.FloorZ(FParts.World, LState.Player.X, LState.Player.Y) + LState.Player.Height) then
+    FParts.PlayerRules.Hurt(LState.Player, DAMAGE_FLOOR_HURT);
 end;
 
 procedure TGreedGame.ServeDisplayToggles;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  if S.ToggleHeatMode then
+  LState := FParts.State;
+  if LState.ToggleHeatMode then
   begin
-    if S.HeatMode then
-      S.HeatMode := False
+    if LState.HeatMode then
+      LState.HeatMode := False
     else
     begin
-      S.HeatMode := True;
-      if S.MapMode = 2 then
-        S.MapMode := 1;
+      LState.HeatMode := True;
+      if LState.MapMode = 2 then
+        LState.MapMode := 1;
     end;
-    S.ToggleHeatMode := False;
+    LState.ToggleHeatMode := False;
   end;
-  if S.ToggleMotionMode then
+  if LState.ToggleMotionMode then
   begin
-    if S.MotionMode then
-      S.MotionMode := False
+    if LState.MotionMode then
+      LState.MotionMode := False
     else
     begin
-      S.MotionMode := True;
-      if S.MapMode = 2 then
-        S.MapMode := 1;
+      LState.MotionMode := True;
+      if LState.MapMode = 2 then
+        LState.MapMode := 1;
     end;
-    S.ToggleMotionMode := False;
+    LState.ToggleMotionMode := False;
   end;
-  if S.ToggleMapMode then
+  if LState.ToggleMapMode then
   begin
-    case S.MapMode of
+    case LState.MapMode of
       0:
-        S.MapMode := 1;
+        LState.MapMode := 1;
       1:
-        if S.HeatMode or S.MotionMode then
-          S.MapMode := 0
+        if LState.HeatMode or LState.MotionMode then
+          LState.MapMode := 0
         else
-          S.MapMode := 2;
+          LState.MapMode := 2;
       2:
-        S.MapMode := 0;
+        LState.MapMode := 0;
     end;
-    S.ToggleMapMode := False;
+    LState.ToggleMapMode := False;
   end;
-  if S.ToggleGoalItem then
+  if LState.ToggleGoalItem then
     FParts.Level.NewGoalItem;
 end;
 
 procedure TGreedGame.RearView;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
+  LState := FParts.State;
   if Length(FRearFrame.Pixels) = 0 then
     FRearFrame := TGreedFrame.Make(GREED_REAR_VIEW_SIZE, GREED_REAR_VIEW_SIZE);
   // a whole view of the renderer: its four RF_CheckActionFlag run the level and the shot of the player, the walls
   // it sees are marked in the map of the player, its animations go on
-  if (S.EnemyViewMode <> 0) and (S.GoalItem > 0) then
+  if (LState.EnemyViewMode <> 0) and (LState.GoalItem > 0) then
     // playerdata[goalitem - 1] of net.pas: the place of another player, which is all zero out of a net game
-    FParts.Renderer.RenderCamera(FParts.World, S.Player, FEnemyView.X, FEnemyView.Y, FEnemyView.Z, FEnemyView.Angle,
+    FParts.Renderer.RenderCamera(FParts.World, LState.Player, FEnemyView.X, FEnemyView.Y, FEnemyView.Z,
+      FEnemyView.Angle,
       FRearFrame)
   else
-    FParts.Renderer.RenderCamera(FParts.World, S.Player, S.Player.X, S.Player.Y, S.Player.Z,
-      S.Player.Angle + GREED_WEST, FRearFrame);
+    FParts.Renderer.RenderCamera(FParts.World, LState.Player, LState.Player.X, LState.Player.Y, LState.Player.Z,
+      LState.Player.Angle + GREED_WEST, FRearFrame);
   // rearbuf: the picture stays until the next one
   FRearBuffer := Copy(FRearFrame.Pixels, 0, GREED_REAR_VIEW_SIZE * GREED_REAR_VIEW_SIZE);
 end;
 
 procedure TGreedGame.ServeRearView;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  if S.ToggleRearView then
+  LState := FParts.State;
+  if LState.ToggleRearView then
   begin
-    S.RearViewOn := not S.RearViewOn;
-    S.ToggleRearView := False;
-    S.RearViewDelay := S.TimeCount;
+    LState.RearViewOn := not LState.RearViewOn;
+    LState.ToggleRearView := False;
+    LState.RearViewDelay := LState.TimeCount;
   end;
-  if S.RearViewOn and (S.TimeCount >= S.RearViewDelay) then
+  if LState.RearViewOn and (LState.TimeCount >= LState.RearViewDelay) then
   begin
-    S.RearViewTime := S.TimeCount + 2 * TIC_RATE;
+    LState.RearViewTime := LState.TimeCount + 2 * TIC_RATE;
     RearView;
-    S.RearViewDelay := S.TimeCount + FCameraDelay;
+    LState.RearViewDelay := LState.TimeCount + FCameraDelay;
     if FCameraDelay = TIC_RATE then
-      S.RearViewOn := False;
+      LState.RearViewOn := False;
   end;
 end;
 
 procedure TGreedGame.UpdateView(var AFrame: TGreedFrame);
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
   LOverlay: TGreedViewOverlay;
   LHeadBob: Integer;
 begin
-  S := FParts.State;
-  FParts.Weapons.WeaponBobView := S.WeapBob;
+  LState := FParts.State;
+  FParts.Weapons.WeaponBobView := LState.WeapBob;
   LOverlay := Default(TGreedViewOverlay);
-  LOverlay.TimeCount := S.TimeCount;
-  if S.HeadBobOn then
-    LHeadBob := TGreedGameTables.HeadMove[S.HeadBob]
+  LOverlay.TimeCount := LState.TimeCount;
+  if LState.HeadBobOn then
+    LHeadBob := TGreedGameTables.HeadMove[LState.HeadBob]
   else
     LHeadBob := 0;
   // the renderer calls CheckActionFlag four times: a TimeUpdate each, and the shot of the player
-  FParts.Renderer.RenderView(FParts.World, S.Player, S.Player.X, S.Player.Y, S.Player.Z + LHeadBob, S.Player.Angle,
+  FParts.Renderer.RenderView(FParts.World, LState.Player, LState.Player.X, LState.Player.Y,
+    LState.Player.Z + LHeadBob, LState.Player.Angle,
     AFrame);
   FParts.Level.TimeUpdate;
   // the holo picture and the box of the rear view are drawn here by the original: the view draws them with the
   // rest of the overlay, the clock does not move in between
-  LOverlay.RearViewVisible := (S.TimeCount < S.RearViewTime) and (Length(FRearBuffer) > 0);
+  LOverlay.RearViewVisible := (LState.TimeCount < LState.RearViewTime) and (Length(FRearBuffer) > 0);
   LOverlay.RearView := FRearBuffer;
   FParts.Level.TimeUpdate;
-  LOverlay.WeaponVisible := S.Player.Angst <> 0;
+  LOverlay.WeaponVisible := LState.Player.Angst <> 0;
   LOverlay.WeaponLump := -1;
   if LOverlay.WeaponVisible then
   begin
     FParts.Weapons.UpdateWeaponView(True, GREED_GAME_VIEW_WIDTH, GREED_GAME_VIEW_HEIGHT, FWeaponX, FWeaponY);
-    LOverlay.WeaponLump := FParts.WeaponPictures.PictureLump(S.WeapMode);
+    LOverlay.WeaponLump := FParts.WeaponPictures.PictureLump(LState.WeapMode);
     LOverlay.WeaponX := FWeaponX;
     LOverlay.WeaponY := FWeaponY;
-    LOverlay.WeaponMode := S.WeapMode;
+    LOverlay.WeaponMode := LState.WeapMode;
   end;
   FParts.Level.TimeUpdate;
-  LOverlay.MapMode := S.MapMode;
-  LOverlay.HeatMode := S.HeatMode;
-  LOverlay.MotionMode := S.MotionMode;
+  LOverlay.MapMode := LState.MapMode;
+  LOverlay.HeatMode := LState.HeatMode;
+  LOverlay.MotionMode := LState.MotionMode;
   // displayinventory of the status bar
   // displayinventory of the status bar chooses an item when none is chosen or the chosen one is finished
   if FStatusBar and ((FParts.Inventory.Cursor = GREED_INVENTORY_NONE) or
-    (S.Player.Inventory[FParts.Inventory.Cursor] = 0)) then
+    (LState.Player.Inventory[FParts.Inventory.Cursor] = 0)) then
     FParts.Inventory.Right;
   FParts.View.DrawOverlay(AFrame, LOverlay);
   // the line that the player typed for the others (netmsgstatus 2: the enter key)
   if FParts.Control.NetMsgStatus = 2 then
   begin
-    if S.NetMode then
-      S.Net.SendMessage(AnsiString(FParts.Control.NetMessage));
+    if LState.NetMode then
+      LState.Net.SendMessage(AnsiString(FParts.Control.NetMessage));
     FParts.Control.NetMsgStatus := 0;
   end;
   FParts.Level.TimeUpdate;
@@ -864,40 +878,40 @@ end;
 
 procedure TGreedGame.SelectNewSong;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  Inc(S.SongNum);
-  S.SongNum := S.SongNum mod SONG_COUNT;
-  (FViewHost as IGreedMapSessionHost).SelectSong(S.SongNum);
-  S.NewSong := False;
+  LState := FParts.State;
+  Inc(LState.SongNum);
+  LState.SongNum := LState.SongNum mod SONG_COUNT;
+  (FViewHost as IGreedMapSessionHost).SelectSong(LState.SongNum);
+  LState.NewSong := False;
 end;
 
 procedure TGreedGame.RunMenu;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  S.Player.TimeCount := S.TimeCount;
+  LState := FParts.State;
+  LState.Player.TimeCount := LState.TimeCount;
   if FParts.View.ShowMenu then
-    S.QuitGame := True;
+    LState.QuitGame := True;
   // the clock of a net game does not stop for a menu
-  if not S.NetMode then
-    S.TimeCount := S.Player.TimeCount;
-  S.ActivateMenu := False;
-  S.KeyboardDelay := S.TimeCount + GREED_KBDELAY;
+  if not LState.NetMode then
+    LState.TimeCount := LState.Player.TimeCount;
+  LState.ActivateMenu := False;
+  LState.KeyboardDelay := LState.TimeCount + GREED_KBDELAY;
 end;
 
 procedure TGreedGame.RunHelp;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  S.Player.TimeCount := S.TimeCount;
+  LState := FParts.State;
+  LState.Player.TimeCount := LState.TimeCount;
   FParts.View.ShowHelp;
-  S.ActivateHelp := False;
-  S.TimeCount := S.Player.TimeCount;
-  S.KeyboardDelay := S.TimeCount + GREED_KBDELAY;
+  LState.ActivateHelp := False;
+  LState.TimeCount := LState.Player.TimeCount;
+  LState.KeyboardDelay := LState.TimeCount + GREED_KBDELAY;
 end;
 
 procedure TGreedGame.RunBrief;
@@ -908,34 +922,34 @@ end;
 
 procedure TGreedGame.RunQuickExit;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  S.QuickExit := False;
+  LState := FParts.State;
+  LState.QuickExit := False;
   if FParts.View.ConfirmQuit then
-    S.QuitGame := True;
-  S.KeyboardDelay := S.TimeCount + GREED_KBDELAY;
+    LState.QuitGame := True;
+  LState.KeyboardDelay := LState.TimeCount + GREED_KBDELAY;
 end;
 
 procedure TGreedGame.RunPause;
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
-  if S.Paused then
+  LState := FParts.State;
+  if LState.Paused then
   begin
-    S.GamePause := True;
-    if S.NetMode then
-      S.Net.Pause;
+    LState.GamePause := True;
+    if LState.NetMode then
+      LState.Net.Pause;
   end;
-  S.Player.TimeCount := S.TimeCount;
+  LState.Player.TimeCount := LState.TimeCount;
   FParts.View.ShowPause;
-  S.TimeCount := S.Player.TimeCount;
-  if S.Paused and S.NetMode then
-    S.Net.UnPause;
-  S.Paused := False;
-  S.GamePause := False;
-  S.KeyboardDelay := S.TimeCount + GREED_KBDELAY;
+  LState.TimeCount := LState.Player.TimeCount;
+  if LState.Paused and LState.NetMode then
+    LState.Net.UnPause;
+  LState.Paused := False;
+  LState.GamePause := False;
+  LState.KeyboardDelay := LState.TimeCount + GREED_KBDELAY;
 end;
 
 procedure TGreedGame.Frame(var AFrame: TGreedFrame);
@@ -952,100 +966,102 @@ end;
 
 procedure TGreedGame.PlayTurn(var AFrame: TGreedFrame);
 var
-  S: TGreedGameState;
+  LState: TGreedGameState;
 begin
-  S := FParts.State;
+  LState := FParts.State;
   // a film was played (the player died in it): nothing moves until the player asks to start again
-  if S.FliPlayed <> 0 then
+  if LState.FliPlayed <> 0 then
   begin
-    if S.DeadRestart then
+    if LState.DeadRestart then
       FParts.Level.StartOver(2);
     Exit;
   end;
   ServeToggles;
   ServeInventory;
-  if S.CheckTrigger then
+  if LState.CheckTrigger then
   begin
-    S.CheckTrigger := False;
-    FParts.Switches.CheckHere(True, S.Player.X, S.Player.Y, S.Player.Angle);
-    if S.FliPlayed <> 0 then
+    LState.CheckTrigger := False;
+    FParts.Switches.CheckHere(True, LState.Player.X, LState.Player.Y, LState.Player.Angle);
+    if LState.FliPlayed <> 0 then
       Exit;
   end;
-  if S.WarpJammer then
+  if LState.WarpJammer then
     FParts.Level.JamWarps;
-  if S.FallDamage <> 0 then
+  if LState.FallDamage <> 0 then
   begin
     // just makes a grunt sound
-    FParts.Effects.Start(GREED_SN_HIT0 + S.Player.CharType, 15, S.Player.X, S.Player.Y);
-    if S.NetMode then
-      S.Net.SoundEffect(GREED_SN_HIT0 + S.Player.CharType, 15, S.Player.X, S.Player.Y);
-    S.FallDamage := 0;
+    FParts.Effects.Start(GREED_SN_HIT0 + LState.Player.CharType, 15, LState.Player.X, LState.Player.Y);
+    if LState.NetMode then
+      LState.Net.SoundEffect(GREED_SN_HIT0 + LState.Player.CharType, 15, LState.Player.X, LState.Player.Y);
+    LState.FallDamage := 0;
   end;
   // a net game has no exit: the level never ends
-  if (S.Player.LevelScore = 0) and (not S.ExitExists) and (not S.NetMode) and
-    (((S.Primaries[0] <> -1) and (S.Player.Primaries[0] = S.PCount[0])) or (S.Primaries[0] = -1)) and
-    (((S.Primaries[2] <> -1) and (S.Player.Primaries[1] = S.PCount[1])) or (S.Primaries[2] = -1)) then
+  if (LState.Player.LevelScore = 0) and (not LState.ExitExists) and (not LState.NetMode) and
+    (((LState.Primaries[0] <> -1) and (LState.Player.Primaries[0] = LState.PCount[0])) or
+      (LState.Primaries[0] = -1)) and
+    (((LState.Primaries[2] <> -1) and (LState.Player.Primaries[1] = LState.PCount[1])) or
+      (LState.Primaries[2] = -1)) then
     FParts.Level.PrepareNexus;
-  if S.ExitLevel then
+  if LState.ExitLevel then
   begin
     FParts.Level.EndLevel;
-    if S.Player.Map >= LastMap then
+    if LState.Player.Map >= LastMap then
     begin
-      S.QuitGame := True;
+      LState.QuitGame := True;
       Exit;
     end;
   end;
-  if S.TimeCount > S.SpecialEffectTime then
+  if LState.TimeCount > LState.SpecialEffectTime then
   begin
-    S.SpecialEffect := 0;
-    S.SpecialEffectTime := SPECIAL_EFFECT_NEVER;
+    LState.SpecialEffect := 0;
+    LState.SpecialEffectTime := SPECIAL_EFFECT_NEVER;
   end;
   if FParts.Inventory.FireGrenade then
     FParts.Inventory.ThrowGrenade;
-  if S.Warping <> 0 then
+  if LState.Warping <> 0 then
     FParts.Level.WarpAnim;
   // check special code flag
   FParts.Cheats.SpecialCode;
   // update sprite movement
   FParts.Level.TimeUpdate;
   AnimateWalls;
-  FParts.Items.CheckWarps(S.Player.X, S.Player.Y);
-  if S.FliPlayed <> 0 then
+  FParts.Items.CheckWarps(LState.Player.X, LState.Player.Y);
+  if LState.FliPlayed <> 0 then
     Exit;
-  FParts.DoorRules.Check(S.Player.X, S.Player.Y);
-  if S.DeadRestart then
+  FParts.DoorRules.Check(LState.Player.X, LState.Player.Y);
+  if LState.DeadRestart then
     FParts.Level.StartOver(2);
   if FParts.Control.ResizeScreen then
   begin
     FParts.View.ChangeViewSize(FParts.Control.BiggerScreen);
     FParts.Control.ResizeScreen := False;
   end;
-  if S.ScrollView <> 0 then
+  if LState.ScrollView <> 0 then
     FParts.Control.ChangeScroll;
   FParts.Level.TimeUpdate;
   ServeDisplayToggles;
   ServeRearView;
   UpdateView(AFrame);
-  if S.NewSong then
+  if LState.NewSong then
     SelectNewSong;
-  if S.ActivateMenu then
+  if LState.ActivateMenu then
     RunMenu;
-  if S.ActivateHelp then
+  if LState.ActivateHelp then
     RunHelp;
-  if S.ActivateBrief then
+  if LState.ActivateBrief then
     RunBrief;
   FParts.Level.TimeUpdate;
-  if S.QuickExit then
+  if LState.QuickExit then
     RunQuickExit;
-  if S.NetMode then
-    S.Net.GetData;
+  if LState.NetMode then
+    LState.Net.GetData;
   // netpaused: another player of the net game paused
-  if S.Paused or (S.NetMode and S.Net.Paused) then
+  if LState.Paused or (LState.NetMode and LState.Net.Paused) then
     RunPause;
-  Inc(S.Frames);
+  Inc(LState.Frames);
   FParts.Level.TimeUpdate;
   // update lights if necessary
-  if S.ChangeLight <> 0 then
+  if LState.ChangeLight <> 0 then
     FParts.Control.NewLights;
   // update weapon to be displayed
   FParts.WeaponsIntf.AdvanceWeaponMode;

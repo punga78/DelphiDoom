@@ -10,7 +10,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Render.SpanSorter;
+unit DelphiDoom.Greed.Render.SpanSorter;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 {$Q-}
 {$R-}
@@ -38,6 +38,7 @@ type
     class procedure QuickSort(AData: PTags; ACount: Cardinal); static;
     class procedure InsertionSort(AData: PTags; ACount: Cardinal); static;
   public
+    /// <summary>Sorts the first ACount tags in the order of drawing of the original</summary>
     class procedure Sort(var ATags: TArray<TGreedSpanTag>; ACount: Integer); static;
   end;
 
@@ -66,11 +67,11 @@ var
   LTemp: TGreedSpanTag;
   LBegin, LMid, LStop: PGreedSpanTag;
 
-  procedure Swap(const A, B: PGreedSpanTag);
+  procedure Swap(const AFirst, ASecond: PGreedSpanTag);
   begin
-    LTemp := A^;
-    A^ := B^;
-    B^ := LTemp;
+    LTemp := AFirst^;
+    AFirst^ := ASecond^;
+    ASecond^ := LTemp;
   end;
 
 begin

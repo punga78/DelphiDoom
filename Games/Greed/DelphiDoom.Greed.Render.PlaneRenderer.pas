@@ -10,7 +10,7 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-unit DelphiDoom.Greed.Render.PlaneRenderer;
+unit DelphiDoom.Greed.Render.PlaneRenderer;  // stile-ok: S03 le unit di Greed non hanno un include di progetto
 
 {$Q-}
 {$R-}
@@ -65,6 +65,7 @@ type
     procedure DrawCeiling(AFlags: Integer);
     procedure AddSpanRow(APoint, AX1, AX2, AYH: Integer);
   public
+    /// <summary>Draws with the state of the renderer, that is not owned</summary>
     constructor Create(AState: TGreedRenderState);
     /// <summary>RenderTileEnds: the floor and the ceiling of the current tile</summary>
     procedure RenderTileEnds;
@@ -138,7 +139,7 @@ var
   LSpan: PGreedSpan;
 begin
   LSpan := FState.NewSpan(Cardinal(APoint), AX1);
-  if LSpan = nil then
+  if not Assigned(LSpan) then
     Exit;
   LSpan^.Kind := FSpanKind;
   LSpan^.Picture := FMrPicture;
@@ -236,9 +237,9 @@ const
 var
   LStopY, LDeltaX, LDeltaY, LOldX, LCount, LLeftVertex, LRightVertex, LGuard: Integer;
   LLeftFrac, LRightFrac, LLeftStep, LRightStep: Int64;
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
 begin
-  S := FState;
+  LState := FState;
   LLeftFrac := 0;
   LRightFrac := 0;
   LLeftStep := 0;
@@ -251,7 +252,7 @@ begin
   // ride down the left and right edges
   FMrY := FVertexY[LRightVertex];
   LLeftVertex := LRightVertex;
-  if FMrY >= S.ScrollMax then
+  if FMrY >= LState.ScrollMax then
     Exit; // totally off bottom
 
   LCount := 0;
@@ -309,30 +310,30 @@ begin
     else
       LStopY := FVertexY[LLeftVertex];
     // draw a trapezoid
-    if LStopY <= S.ScrollMin then
+    if LStopY <= LState.ScrollMin then
     begin
       LLeftFrac := LLeftFrac + LLeftStep * (LStopY - FMrY);
       LRightFrac := LRightFrac + LRightStep * (LStopY - FMrY);
       FMrY := LStopY;
       Continue;
     end;
-    if FMrY < S.ScrollMin then
+    if FMrY < LState.ScrollMin then
     begin
-      LLeftFrac := LLeftFrac + LLeftStep * (S.ScrollMin - FMrY);
-      LRightFrac := LRightFrac + LRightStep * (S.ScrollMin - FMrY);
-      FMrY := S.ScrollMin;
+      LLeftFrac := LLeftFrac + LLeftStep * (LState.ScrollMin - FMrY);
+      LRightFrac := LRightFrac + LRightStep * (LState.ScrollMin - FMrY);
+      FMrY := LState.ScrollMin;
     end;
-    if LStopY > S.ScrollMax then
-      LStopY := S.ScrollMax;
+    if LStopY > LState.ScrollMax then
+      LStopY := LState.ScrollMax;
     while FMrY < LStopY do
     begin
       FMrX1 := LLeftFrac div GREED_FRACUNIT;
       FMrX2 := LRightFrac div GREED_FRACUNIT;
-      if FMrX1 < S.XClipL then
-        FMrX1 := S.XClipL;
-      if FMrX2 > S.XClipH then
-        FMrX2 := S.XClipH;
-      if (FMrX1 < S.XClipH) and (FMrX2 > FMrX1) then
+      if FMrX1 < LState.XClipL then
+        FMrX1 := LState.XClipL;
+      if FMrX2 > LState.XClipH then
+        FMrX2 := LState.XClipH;
+      if (FMrX1 < LState.XClipH) and (FMrX2 > FMrX1) then
       begin
         if AFlat then
           FlatSpan
@@ -344,7 +345,7 @@ begin
       Inc(FMrY);
     end;
     Inc(LCount);
-  until (LRightVertex = LLeftVertex) or (FMrY = S.ScrollMax) or (LCount >= INFINITE_LOOP);
+  until (LRightVertex = LLeftVertex) or (FMrY = LState.ScrollMax) or (LCount >= INFINITE_LOOP);
 end;
 
 // Calculates the plane equation of the corners 0, 1 and 2 (planeD is actually -planeD)
@@ -420,36 +421,36 @@ end;
 // the lighting effect of the floor of the tile: a color table of the effect, or none
 procedure TGreedPlaneRenderer.FloorShadow;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
 begin
-  S := FState;
-  FMrShadow := S.MapEffects[S.MapSpot];
+  LState := FState;
+  FMrShadow := LState.MapEffects[LState.MapSpot];
   FMrColormap := nil;
   case FMrShadow of
     1:
       begin
-        FMrColormap := @S.ColorMaps[S.WallGlow * 256];
+        FMrColormap := @LState.ColorMaps[LState.WallGlow * 256];
         FMrShadow := -1;
       end;
     2:
       begin
-        FMrColormap := @S.ColorMaps[S.WallFlicker1 * 256];
+        FMrColormap := @LState.ColorMaps[LState.WallFlicker1 * 256];
         FMrShadow := -1;
       end;
     3:
       begin
-        FMrColormap := @S.ColorMaps[S.WallFlicker2 * 256];
+        FMrColormap := @LState.ColorMaps[LState.WallFlicker2 * 256];
         FMrShadow := -1;
       end;
     4:
       begin
-        FMrColormap := @S.ColorMaps[S.WallFlicker3 * 256];
+        FMrColormap := @LState.ColorMaps[LState.WallFlicker3 * 256];
         FMrShadow := -1;
       end;
     5..8:
-      if S.WallCycle = FMrShadow - 5 then
+      if LState.WallCycle = FMrShadow - 5 then
       begin
-        FMrColormap := S.ColorMaps;
+        FMrColormap := LState.ColorMaps;
         FMrShadow := -1;
       end
       else
@@ -580,7 +581,7 @@ begin
   if (LFlatPic >= 0) and (LFlatPic < Length(FState.FlatTranslation)) then
     LFlatPic := FState.FlatTranslation[LFlatPic];
   FMrPicture := FState.FlatAt(LFlatPic);
-  if FMrPicture = nil then
+  if not Assigned(FMrPicture) then
     Exit;
   FCeilingBit := True;
   LPolyType := (AFlags and GREED_FL_CEILING) shr GREED_FLS_CEILING;
@@ -688,20 +689,20 @@ end;
 // draw floor and ceiling for the tile
 procedure TGreedPlaneRenderer.RenderTileEnds;
 var
-  S: TGreedRenderState;
+  LState: TGreedRenderState;
   LFlags, LFlatPic: Integer;
 begin
-  S := FState;
-  Inc(S.XClipH);
-  LFlags := S.MapFlags[S.MapSpot];
+  LState := FState;
+  Inc(LState.XClipH);
+  LFlags := LState.MapFlags[LState.MapSpot];
   // draw the floor
-  LFlatPic := S.FloorPic[S.MapSpot];
+  LFlatPic := LState.FloorPic[LState.MapSpot];
   FloorShadow;
-  FMrLight := S.MapLight;
-  if (LFlatPic >= 0) and (LFlatPic < Length(S.FlatTranslation)) then
-    LFlatPic := S.FlatTranslation[LFlatPic];
-  FMrPicture := S.FlatAt(LFlatPic);
-  if FMrPicture <> nil then
+  FMrLight := LState.MapLight;
+  if (LFlatPic >= 0) and (LFlatPic < Length(LState.FlatTranslation)) then
+    LFlatPic := LState.FlatTranslation[LFlatPic];
+  FMrPicture := LState.FlatAt(LFlatPic);
+  if Assigned(FMrPicture) then
     DrawFloor(LFlags);
   // draw the ceiling (the shadow and the light of the floor are the ones of the ceiling)
   DrawCeiling(LFlags);
