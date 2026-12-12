@@ -245,10 +245,10 @@ Licenza: `Plat` deriva da `Mover.cpp` (GPL v3 o successiva con gli Additional Te
 
 - La classe **non e' in `TD3WorldClasses`** (numerazione dei tipi dei golden): la dichiarano `TD3GameComposition` e il rig delle mappe con `TD3Plat.Declare`. `<teamblocked>` e `<partblocked>` sono definiti li', non in `TD3EntityEvents`; senza `idPush` non li posta nessuno.
 - L'altezza di default e i limiti del trigger vengono dai limiti **del clip model** (senza l'epsilon delle dimensioni assolute, al contrario di `idDoor`).
-- Nel C++ e nel port: `damage` e' il moltiplicatore della def `damage_moverCrush`; il `Think` rilinka il trigger con id 0 (non 255) se la piattaforma e' legata a un padre (il confronto di `Event_Touch` segue l'id del clip model).
+- Nel C++ e nel port: `damage` e' passato come scala della def `damage_moverCrush` (che `idEntity::Damage` ignora); il `Think` rilinka il trigger con id 0 (non 255) se la piattaforma e' legata a un padre (il confronto di `Event_Touch` segue l'id del clip model).
 - Che nei `.def` veri `func_plat` abbia `spawnclass idPlat` non e' verificabile senza dati.
 - **Non portati**: `Save`/`Restore`, suoni.
-- **Test**: `Tests.D3Game.Plat` (10, nel progetto `Tests.D3Host`); nessuna parita' col C++.
+- **Test**: `Tests.D3Game.Plat` (11, nel progetto `Tests.D3Host`); nessuna parita' col C++.
 
 ### Ondata 26: i mover periodici (`idRotater`, `idBobber`, `idPendulum`, `idRiser`)
 

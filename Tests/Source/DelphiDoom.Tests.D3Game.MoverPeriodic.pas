@@ -174,4 +174,7 @@ begin
   Assert.IsTrue(Mover.IsHidden);
 end;
 
+initialization
+  TDUnitX.RegisterTestFixture(TTestD3GameMoverPeriodic);
+
 end.

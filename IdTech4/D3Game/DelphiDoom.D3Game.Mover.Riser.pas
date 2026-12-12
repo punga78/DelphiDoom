@@ -25,9 +25,8 @@ uses
 
 type
   /// <summary>
-  ///   idRiser: at <c>activate</c> it shows itself and rises for <c>time</c> seconds at <c>height</c> units a
-  ///   second (the
-  ///   original gives <c>height</c> as the speed). With the <c>hide</c> key, a visible one is hidden instead.
+  ///   idRiser: at <c>activate</c> it shows itself and rises for <c>time</c> seconds at <c>height</c> units a second
+  ///   (the original gives <c>height</c> as the speed). With the <c>hide</c> key, a visible one is hidden instead.
   /// </summary>
   TD3Riser = class(TD3MoverPeriodic)
   strict private

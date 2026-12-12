@@ -62,6 +62,9 @@ type
     /// <summary><c>&lt;teamblocked&gt;</c> reverses the motion</summary>
     [Test]
     procedure DovrebbeInvertireIlMotoSeLaSquadraEBloccata;
+    /// <summary><c>&lt;partblocked&gt;</c> damages what blocks a plat with <c>damage</c></summary>
+    [Test]
+    procedure DovrebbeDanneggiareCioCheLaBlocca;
   end;
 
 implementation
@@ -209,5 +212,22 @@ begin
   Assert.IsTrue(Plat.ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('<teamblocked>'), LBlocked));
   Assert.IsTrue(Plat.MoverState = ms2To1);
 end;
+
+procedure TTestD3GamePlat.DovrebbeDanneggiareCioCheLaBlocca;
+var
+  LPlayer: TD3Entity;
+  LBlocked: TDoomScriptEventArgs;
+begin
+  Load(PlatText(WIDE_SIZE, '"damage" "2"'#10) + PlayerText('100', '0 -300 76'));
+  LPlayer := FRig.Game.FindEntity('p1');
+  LBlocked := Default(TDoomScriptEventArgs);
+  LBlocked[0] := TD3Entity.EntityArg(LPlayer);
+  Assert.IsTrue(Plat.ProcessEvent(FRig.Scripts.Machine.Events.FindEvent('<partblocked>'), LBlocked));
+  // the points are those of damage_moverCrush: idEntity ignores the scale
+  Assert.AreEqual(90, LPlayer.Health);
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TTestD3GamePlat);
 
 end.
