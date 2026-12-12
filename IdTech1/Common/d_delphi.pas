@@ -1420,7 +1420,12 @@ function isdigit(const c: char): boolean;
 // readablestring
 //
 //==============================================================================
-function readablestring(const s: string): string;
+
+/// <summary>
+///   A name made only of capital letters and digits from 8 bit data (a digest): the letters
+///   and the digits stay, in capitals, every other byte is written as two hexadecimal digits.
+/// </summary>
+function readablestring(const AText: AnsiString): string;
 
 //==============================================================================
 // CharPos
@@ -6696,19 +6701,23 @@ end;
 // readablestring
 //
 //==============================================================================
-function readablestring(const s: string): string;
+function readablestring(const AText: AnsiString): string;
+const
+  HEX_DIGITS = '0123456789ABCDEF';
 var
-  i: integer;
-  h: string;
+  LIndex: Integer;
+  LChar: AnsiChar;
 begin
   result := '';
-  h := '0123456789ABCDEF';
-  for i := 1 to Length(s) do
+  for LIndex := 1 to Length(AText) do
   begin
-    if CharPos(toupper(s[i]), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') > 0 then
-      result := result + toupper(s[i])
+    // byte by byte: a Unicode conversion turns some bytes of a digest into characters above 255
+    LChar := toupper(AText[LIndex]);
+    if CharInSet(LChar, ['A'..'Z', '0'..'9']) then
+      result := result + Char(LChar)
     else
-      result := result + h[Ord(s[i]) div 16 + 1] + h[Ord(s[i]) mod 16 + 1];
+      result := result + HEX_DIGITS[Ord(AText[LIndex]) div 16 + 1] +
+        HEX_DIGITS[Ord(AText[LIndex]) mod 16 + 1];
   end;
 end;
 

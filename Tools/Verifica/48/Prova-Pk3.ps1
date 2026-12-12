@@ -10,6 +10,11 @@
   Uso (dalla radice del worktree o del repository, DOPO una build dei giochi):
     powershell -NoProfile -ExecutionPolicy Bypass -File Tools\Verifica\48\Prova-Pk3.ps1
       [-Games Doom,Heretic,Hexen,Strife] [-Gl] [-Seconds 25] [-SkipCache] [-BinDir <cartella bin>]
+      [-Platform Win32|Win64] [-Config Release|Debug] [-DataDir <cartella dei dati>]
+
+  Gli eseguibili sono in <BinDir>\<Piattaforma>\<Configurazione>\<Gioco>; i dati (WAD, .swd, .ini,
+  DATA) in <DataDir>\<Gioco> (predefinito <BinDir>), passati al motore con -data: non si copia nulla.
+  Da un worktree senza dati: -DataDir <repository principale>\bin.
 
   Esce con il numero di controlli falliti. Scrive il riepilogo anche in logs\prova-pk3-48.txt.
 #>
@@ -18,12 +23,18 @@ param(
   [switch]$Gl,
   [int]$Seconds = 25,
   [switch]$SkipCache,
-  [string]$BinDir = ''
+  [string]$BinDir = '',
+  [ValidateSet('Win32', 'Win64')][string]$Platform = 'Win32',
+  [ValidateSet('Release', 'Debug')][string]$Config = 'Release',
+  [string]$DataDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 if ($BinDir -eq '') { $BinDir = Join-Path $root 'bin' }
+if ($DataDir -eq '') { $DataDir = $BinDir }
+$BinDir = (Resolve-Path -LiteralPath $BinDir).Path
+$DataDir = (Resolve-Path -LiteralPath $DataDir).Path
 $runner = Join-Path $root 'Tools\Esegui-gioco.ps1'
 $pk3 = Join-Path $root 'Tests\Data\Pk3\zpktest.pk3'
 $hires = Join-Path $root 'Tests\Data\Pk3\zpkhires.wad'
@@ -70,8 +81,10 @@ function Test-Lumps([string]$Run, [string]$Label, [string]$Pattern, [string]$Dir
 function Invoke-One([string]$Game, [bool]$GlBuild) {
   $e = $table[$Game]
   $exeBase = $e.Exe; if ($GlBuild) { $exeBase = $e.Gl }
-  $dir = Join-Path $BinDir $Game
-  $exe = Join-Path $dir ($exeBase + '.exe')
+  # l'eseguibile sta nella cartella della build, i dati del gioco in $dir (issue #230)
+  $exeDir = Join-Path $BinDir (Join-Path $Platform (Join-Path $Config $Game))
+  $exe = Join-Path $exeDir ($exeBase + '.exe')
+  $dir = Join-Path $DataDir $Game
   $label = $exeBase
   if (-not (Test-Path -LiteralPath $exe)) { Add-Result $label 'eseguibile presente' $false $exe; return }
   if (-not (Test-Path -LiteralPath (Join-Path $dir $e.Wad))) { Add-Result $label 'IWAD presente' $false (Join-Path $dir $e.Wad); return }
@@ -95,14 +108,14 @@ function Invoke-One([string]$Game, [bool]$GlBuild) {
       Get-ChildItem -Path (Join-Path $dir $pattern) -ErrorAction SilentlyContinue | Remove-Item -Force
     }
 
-    $gameArgs = "-iwad $($e.Wad) -file `"$pk3`" `"$hires`" $($e.Warp) -devparm -nomusic -nosound"
+    $gameArgs = "-data `"$dir`" -iwad $($e.Wad) -file `"$pk3`" `"$hires`" $($e.Warp) -devparm -nomusic -nosound"
     $passes = @('1')
     if (-not $SkipCache) { $passes += '2' }
     $firstTexTime = $null
     foreach ($pass in $passes) {
       $run = "$label#$pass"
       $start = Get-Date
-      $line = & powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Exe $exe -Arguments $gameArgs -WorkDir $dir -Seconds $Seconds
+      $line = & powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Exe $exe -Arguments $gameArgs -WorkDir $exeDir -Seconds $Seconds
       Write-Output "  $run : $line"
       Add-Result $run 'il gioco resta vivo' ("$line" -match 'alive=True') "$line"
       Add-Result $run 'nessun crash.txt' ("$line" -match 'crash=False') "$line"

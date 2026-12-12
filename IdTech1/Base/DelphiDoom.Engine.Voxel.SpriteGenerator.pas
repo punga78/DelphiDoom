@@ -12,9 +12,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.Voxel.SpriteGenerator;
+
+{$I Doom32.inc}
 
 interface
 
@@ -49,6 +49,7 @@ type
     function CollectNames: IVoxelSpriteNames;
     function BuildWadFile(const ANames: IVoxelSpriteNames; const AGenerate: Boolean): string;
   public
+    /// <summary>Keeps the services of the generation; all of them are required</summary>
     /// <param name="ANewNames">An empty list of names for each call of Generate</param>
     /// <param name="AGenerateOption">The option r_generatespritesfromvoxels, read at each call</param>
     /// <param name="APakFiles">The PAK file system whose files are looked at</param>
@@ -60,6 +61,7 @@ type
       const AGenerateOption: TFunc<Boolean>; const APakFiles: IPakFileSystem;
       const ASaveFileNames: ISaveFileNames; const ALumps: IEngineLumps;
       const ATempFiles: ITempFiles);
+    /// <summary>Writes the WAD of the new voxel sprites, loads it and declares it temporary</summary>
     procedure Generate;
   end;
 
@@ -170,7 +172,7 @@ begin
       // a name without a known extension is a KVX, as it has always been
       if AGenerate then
         LModel := FLoader.Load(ANames.Entry(LIndex));
-      if LModel <> nil then
+      if Assigned(LModel) then
       begin
         LPatch := FPatches.Build(FCubes.Build(LModel, cfSprite));
         LWad.AddData(ANames.SpriteName(LIndex), @LPatch[0], Length(LPatch));
@@ -187,9 +189,9 @@ begin
       MkDir(Result);
       Result := Result + 'TMP\';
       MkDir(Result);
-      // the name of the old code: readablestring of the raw digest seen as a string
+      // the name of the old code: readablestring of the bytes of the raw digest
       Result := Result + 'voxelsprite_' +
-        readablestring(string(TSha1.ToRawString(TSha1.Calculate(LMemory.memory^, LMemory.Size)))) + '.wad';
+        readablestring(TSha1.ToRawString(TSha1.Calculate(LMemory.memory^, LMemory.Size))) + '.wad';
     finally
       LMemory.Free;
     end;
