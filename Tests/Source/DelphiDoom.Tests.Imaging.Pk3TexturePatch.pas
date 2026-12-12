@@ -24,9 +24,11 @@ uses
 
 type
   /// <summary>
-  ///   The old R_TextureAsPatch of r_pk3textures.pas is copied in this unit (with a picture in place of the
+  ///   The old R_TextureAsPatch of r_pk3textures.pas, rewritten in this unit (with a picture in place of the
   ///   texture): TImagingColorPatchBuilder, which r_pk3textures now asks, must write the same bytes, because
-  ///   they end in the cache DATA\WADS\pk3tex_*.wad
+  ///   they end in the cache DATA\WADS\pk3tex_*.wad. It differed from the old
+  ///   W_TextureAsPatch only in how the result was allocated: the literal copy of that one is the proof in
+  ///   DelphiDoom.Tests.Imaging.ColorPatchBuilder
   /// </summary>
   [TestFixture]
   [Category('imaging')]
@@ -115,7 +117,7 @@ begin
   Result := OldNearest(APalette, AColor, ALow, AHigh);
 end;
 
-// R_TextureAsPatch of r_pk3textures.pas before issue #266: the same statements, with the picture colors (rows
+// R_TextureAsPatch of r_pk3textures.pas before issue #266, rewritten: the same steps, with the picture colors (rows
 // of AWidth) in place of the texture, a TList<Byte> in place of TDByteList and a byte array in place of malloc.
 // The variable of the for of the rows is read after the loop by FlashColumnData, as the original does.
 function OldTextureAsPatch(const AColors: TImagingPixels; AWidth, AHeight, ALeftOffset, ATopOffset: Integer;
