@@ -119,7 +119,7 @@ type
     /// </summary>
     class function Mul64(const ALeft, ARight: Int64): Int64; static;
     /// <summary>
-    ///   Double(Extended(A) / Extended(B)) as the 32 bit FPU computes it: the quotient is rounded to 64
+    ///   Double(Extended(ADividend) / Extended(ADivisor)) as the 32 bit FPU computes it: the quotient is rounded to 64
     ///   bits of mantissa and then to 53. The 64 bit compiler has no Extended and rounds once, which gives a
     ///   number one bit away once in a thousand: here the double rounding is done on purpose, so the golden
     ///   files made with the 32 bit code hold at 64 bit too
@@ -184,7 +184,7 @@ begin
     Inc(Result);
 end;
 
-// The product of A and B divided by 65536 with the roundings of the x87 (see TFixedMath.Mul64)
+// The product of ALeft and ARight divided by 65536 with the roundings of the x87 (see TFixedMath.Mul64)
 function WideMul64(const ALeft, ARight: Int64): Int64;
 var
   LAbsA, LAbsB: UInt64;

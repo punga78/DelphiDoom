@@ -66,7 +66,7 @@ type
       AScale, ADivisor: Integer): Integer;
       static;
 
-    /// <summary>ALeft + ARight stored in a Double: rounded to 64 bits and then to 53, as "fadd, fstp qword" do</summary>
+    /// <summary>ALeft + ARight stored in a Double: rounded to 64 bits and then to 53, as "fadd, fstp qword"</summary>
     class function Add(const ALeft, ARight: Double): Double; static; inline;
     /// <summary>
     ///   True when Trunc(AValue) is certainly the Trunc of the FPU for the same expression: AValue is the
