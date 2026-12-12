@@ -97,7 +97,8 @@ uses
   DelphiDoom.D3Game.EventCatalog, DelphiDoom.D3Game.SysWorldEvents, DelphiDoom.D3Game.StaticEntity,
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes,
-  DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light;
+  DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
+  DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -241,6 +242,8 @@ begin
   TD3Elevator.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Item.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
+  TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
+  TD3LocationEntity.Declare(FClasses, FGame);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;
