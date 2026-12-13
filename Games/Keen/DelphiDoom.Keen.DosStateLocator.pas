@@ -43,6 +43,9 @@ type
   ///   image is not the program that wrote the game
   /// </summary>
   TKeenDosStateLocator = class
+    strict private
+      class function ReadWord(const AImage: TBytes; APosition: Integer): Integer; static; inline;
+      class function ReadLong(const AImage: TBytes; APosition: Integer): Int64; static; inline;
   public
     /// <summary>
     ///   EKeenDataException if the image is not the one of a program that has these states (the successors do not
@@ -59,12 +62,12 @@ uses
 const
   SNotTheProgram = 'Keen: the memory image is not the program that has these states (%s)';
 
-function ReadWord(const AImage: TBytes; APosition: Integer): Integer; inline;
+class function TKeenDosStateLocator.ReadWord(const AImage: TBytes; APosition: Integer): Integer;
 begin
   Result := AImage[APosition] or (AImage[APosition + 1] shl 8);
 end;
 
-function ReadLong(const AImage: TBytes; APosition: Integer): Int64; inline;
+class function TKeenDosStateLocator.ReadLong(const AImage: TBytes; APosition: Integer): Int64;
 begin
   Result := Int64(ReadWord(AImage, APosition)) or (Int64(ReadWord(AImage, APosition + 2)) shl 16);
 end;

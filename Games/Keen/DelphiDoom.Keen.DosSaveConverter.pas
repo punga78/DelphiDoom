@@ -43,6 +43,8 @@ type
   ///   whether an actor needs to react (it does)
   /// </summary>
   TKeenDosSaveConverter = class
+    strict private
+      class function ReadWord(const ABytes: TBytes; APosition: Integer): Integer; static; inline;
   public
     /// <summary>
     ///   EKeenDataException if the file is not a saved game of the DOS program (the signature, the length, the
@@ -71,7 +73,7 @@ const
   HEADER_SIZE = 40;
   GAMESTATE_SIZE = 60;
 
-function ReadWord(const ABytes: TBytes; APosition: Integer): Integer; inline;
+class function TKeenDosSaveConverter.ReadWord(const ABytes: TBytes; APosition: Integer): Integer;
 begin
   Result := ABytes[APosition] or (ABytes[APosition + 1] shl 8);
 end;
