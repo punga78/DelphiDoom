@@ -25,11 +25,15 @@ type
     class var FloorPic: integer;
   end;
 
-function P_SectorJumpOverhead(const s: Psector_t; const p: pointer = nil): integer;
+  TMapBaseRoutines = class sealed
+  public
+    /// <summary>The overhead that a jumping player needs: none in the sectors of the tests</summary>
+    class function P_SectorJumpOverhead(const ASector: Psector_t; const APlayer: pointer = nil): integer; static;
+  end;
 
 implementation
 
-function P_SectorJumpOverhead(const s: Psector_t; const p: pointer = nil): integer;
+class function TMapBaseRoutines.P_SectorJumpOverhead(const ASector: Psector_t; const APlayer: pointer = nil): integer;
 begin
   // the sectors of the tests have no jump overhead
   result := 0;
