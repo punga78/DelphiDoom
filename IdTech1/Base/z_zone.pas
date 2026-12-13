@@ -33,9 +33,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit z_zone;
+
+{$I Doom32.inc}
 
 interface
 
@@ -86,42 +86,42 @@ procedure Z_ShutDown;
 // Z_Malloc
 //
 //==============================================================================
-function Z_Malloc(size: integer; tag: integer; user: pointer): pointer;
+function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
 
 //==============================================================================
 //
 // Z_Malloc2
 //
 //==============================================================================
-function Z_Malloc2(size: integer; tag: integer; user: pointer): pointer;
+function Z_Malloc2(ASize: integer; ATag: integer; AUser: pointer): pointer;
 
 //==============================================================================
 //
 // Z_Realloc
 //
 //==============================================================================
-function Z_Realloc(ptr: pointer; size: integer; tag: integer; user: pointer): pointer;
+function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;
 
 //==============================================================================
 //
 // Z_Free
 //
 //==============================================================================
-procedure Z_Free(ptr: pointer);
+procedure Z_Free(APointer: pointer);
 
 //==============================================================================
 //
 // Z_Size
 //
 //==============================================================================
-function Z_Size(ptr: pointer): integer;
+function Z_Size(APointer: pointer): integer;
 
 //==============================================================================
 //
 // Z_FreeTags
 //
 //==============================================================================
-function Z_FreeTags(lowtag: integer; hightag: integer): boolean;
+function Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
 
 //==============================================================================
 //
@@ -129,28 +129,28 @@ function Z_FreeTags(lowtag: integer; hightag: integer): boolean;
 // A table of user pointers has been moved: the blocks follow it.
 //
 //==============================================================================
-procedure Z_MoveUsers(oldstart: pointer; bytecount: integer; newstart: pointer);
+procedure Z_MoveUsers(AOldStart: pointer; AByteCount: integer; ANewStart: pointer);
 
 //==============================================================================
 //
 // Z_DumpHeap
 //
 //==============================================================================
-procedure Z_DumpHeap(lowtag: integer; hightag: integer);
+procedure Z_DumpHeap(ALowTag: integer; AHighTag: integer);
 
 //==============================================================================
 //
 // Z_FileDumpHeapf
 //
 //==============================================================================
-procedure Z_FileDumpHeapf(var f: file);
+procedure Z_FileDumpHeapf(var AFile: file);
 
 //==============================================================================
 //
 // Z_FileDumpHeap
 //
 //==============================================================================
-procedure Z_FileDumpHeap(const filename: string);
+procedure Z_FileDumpHeap(const AFileName: string);
 
 //==============================================================================
 //
@@ -171,7 +171,69 @@ procedure Z_CheckHeap;
 // Z_ChangeTag
 //
 //==============================================================================
-procedure Z_ChangeTag(ptr: pointer; tag: integer);
+procedure Z_ChangeTag(APointer: pointer; ATag: integer);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TZoneRoutines = class sealed
+  strict private
+    class procedure Z_NotConfigured; static;
+    class procedure Z_CmdZoneMem; static;
+    class procedure Z_CmdMem; static;
+    class procedure Z_CmdZoneMemDump(const AParm1, AParm2: string); static;
+
+  public
+    /// <summary>Gives the allocator (composition root)</summary>
+    class procedure Z_ConfigureZone(const AAllocator: IZoneAllocator); static;
+
+    /// <summary>Registers the console commands of the zone</summary>
+    class procedure Z_Init; static;
+
+    /// <summary>Releases the allocator</summary>
+    class procedure Z_ShutDown; static;
+
+    /// <summary>Allocates a block with a purge tag</summary>
+    class function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer; static;
+
+    /// <summary>The same as Z_Malloc</summary>
+    class function Z_Malloc2(ASize: integer; ATag: integer; AUser: pointer): pointer; static;
+
+    /// <summary>Changes the size of a block</summary>
+    class function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer; static;
+
+    /// <summary>Frees a block</summary>
+    class procedure Z_Free(APointer: pointer); static;
+
+    /// <summary>Size of a block</summary>
+    class function Z_Size(APointer: pointer): integer; static;
+
+    /// <summary>Frees the blocks with a tag in the range</summary>
+    class function Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean; static;
+
+    /// <summary>A table of user pointers has been moved: the blocks follow it</summary>
+    class procedure Z_MoveUsers(AOldStart: pointer; AByteCount: integer; ANewStart: pointer); static;
+
+    /// <summary>Prints the blocks with a tag in the range</summary>
+    class procedure Z_DumpHeap(ALowTag: integer; AHighTag: integer); static;
+
+    /// <summary>Writes all the blocks to an open file</summary>
+    class procedure Z_FileDumpHeapf(var AFile: file); static;
+
+    /// <summary>Writes all the blocks to a new file</summary>
+    class procedure Z_FileDumpHeap(const AFileName: string); static;
+
+    /// <summary>Checks the owners of the blocks</summary>
+    class procedure Z_CheckMemory; static;
+
+    /// <summary>Checks the heap</summary>
+    class procedure Z_CheckHeap; static;
+
+    /// <summary>Changes the purge tag of a block</summary>
+    class procedure Z_ChangeTag(APointer: pointer; ATag: integer); static;
+  end;
 
 implementation
 
@@ -183,12 +245,92 @@ var
   // given by the composition root (Z_ConfigureZone)
   zone_allocator: IZoneAllocator = nil;
 
+procedure Z_ConfigureZone(const AAllocator: IZoneAllocator);
+begin
+  TZoneRoutines.Z_ConfigureZone(AAllocator);
+end;
+
+procedure Z_Init;
+begin
+  TZoneRoutines.Z_Init;
+end;
+
+procedure Z_ShutDown;
+begin
+  TZoneRoutines.Z_ShutDown;
+end;
+
+function Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
+begin
+  Result := TZoneRoutines.Z_Malloc(ASize, ATag, AUser);
+end;
+
+function Z_Malloc2(ASize: integer; ATag: integer; AUser: pointer): pointer;
+begin
+  Result := TZoneRoutines.Z_Malloc2(ASize, ATag, AUser);
+end;
+
+function Z_Realloc(APointer: pointer; ASize: integer; ATag: integer; AUser: pointer): pointer;
+begin
+  Result := TZoneRoutines.Z_Realloc(APointer, ASize, ATag, AUser);
+end;
+
+procedure Z_Free(APointer: pointer);
+begin
+  TZoneRoutines.Z_Free(APointer);
+end;
+
+function Z_Size(APointer: pointer): integer;
+begin
+  Result := TZoneRoutines.Z_Size(APointer);
+end;
+
+function Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
+begin
+  Result := TZoneRoutines.Z_FreeTags(ALowTag, AHighTag);
+end;
+
+procedure Z_MoveUsers(AOldStart: pointer; AByteCount: integer; ANewStart: pointer);
+begin
+  TZoneRoutines.Z_MoveUsers(AOldStart, AByteCount, ANewStart);
+end;
+
+procedure Z_DumpHeap(ALowTag: integer; AHighTag: integer);
+begin
+  TZoneRoutines.Z_DumpHeap(ALowTag, AHighTag);
+end;
+
+procedure Z_FileDumpHeapf(var AFile: file);
+begin
+  TZoneRoutines.Z_FileDumpHeapf(AFile);
+end;
+
+procedure Z_FileDumpHeap(const AFileName: string);
+begin
+  TZoneRoutines.Z_FileDumpHeap(AFileName);
+end;
+
+procedure Z_CheckMemory;
+begin
+  TZoneRoutines.Z_CheckMemory;
+end;
+
+procedure Z_CheckHeap;
+begin
+  TZoneRoutines.Z_CheckHeap;
+end;
+
+procedure Z_ChangeTag(APointer: pointer; ATag: integer);
+begin
+  TZoneRoutines.Z_ChangeTag(APointer, ATag);
+end;
+
 //==============================================================================
 //
 // Z_NotConfigured
 //
 //==============================================================================
-procedure Z_NotConfigured;
+class procedure TZoneRoutines.Z_NotConfigured;
 begin
   I_Error('Z_ConfigureZone(): the zone allocator was not given');
 end;
@@ -198,7 +340,7 @@ end;
 // Z_ConfigureZone
 //
 //==============================================================================
-procedure Z_ConfigureZone(const AAllocator: IZoneAllocator);
+class procedure TZoneRoutines.Z_ConfigureZone(const AAllocator: IZoneAllocator);
 begin
   zone_allocator := AAllocator;
 end;
@@ -208,17 +350,18 @@ end;
 // Z_CmdZoneMem
 //
 //==============================================================================
-procedure Z_CmdZoneMem;
+class procedure TZoneRoutines.Z_CmdZoneMem;
 var
-  stat: TZoneStatistics;
+  LStatistics: TZoneStatistics;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
-  stat := zone_allocator.Statistics;
-  printf('%6d      blocks allocated in the zone.'#13#10, [stat.BlockCount]);
-  printf('%6d KB memory taken by the zone, headers included.'#13#10, [stat.TotalBytes div 1024]);
-  printf('%6d KB zone memory used for static memory allocation.'#13#10, [(stat.TotalBytes - stat.PurgableBytes) div 1024]);
-  printf('%6d KB zone memory used for cache.'#13#10, [stat.PurgableBytes div 1024]);
+  LStatistics := zone_allocator.Statistics;
+  printf('%6d      blocks allocated in the zone.'#13#10, [LStatistics.BlockCount]);
+  printf('%6d KB memory taken by the zone, headers included.'#13#10, [LStatistics.TotalBytes div 1024]);
+  printf('%6d KB zone memory used for static memory allocation.'#13#10,
+    [(LStatistics.TotalBytes - LStatistics.PurgableBytes) div 1024]);
+  printf('%6d KB zone memory used for cache.'#13#10, [LStatistics.PurgableBytes div 1024]);
 end;
 
 //==============================================================================
@@ -226,13 +369,13 @@ end;
 // Z_CmdMem
 //
 //==============================================================================
-procedure Z_CmdMem;
+class procedure TZoneRoutines.Z_CmdMem;
 var
-  imgsize: integer;
+  LImageSize: integer;
 begin
-  imgsize := I_GetExeImageSize;
-  printf('%6d KB total memory in use.'#13#10, [(memoryusage + imgsize) div 1024]);
-  printf('%6d KB program image size.'#13#10, [imgsize div 1024]);
+  LImageSize := I_GetExeImageSize;
+  printf('%6d KB total memory in use.'#13#10, [(memoryusage + LImageSize) div 1024]);
+  printf('%6d KB program image size.'#13#10, [LImageSize div 1024]);
 {$IFNDEF FPC}
   printf('%6d KB program memory allocation.'#13#10, [GetAllocMemSize div 1024]);
 {$ENDIF}
@@ -246,22 +389,22 @@ end;
 // Z_CmdZoneMemDump
 //
 //==============================================================================
-procedure Z_CmdZoneMemDump(const parm1, parm2: string);
+class procedure TZoneRoutines.Z_CmdZoneMemDump(const AParm1, AParm2: string);
 var
-  lowtag: integer;
-  hightag: integer;
+  LLowTag: integer;
+  LHighTag: integer;
 begin
-  if parm1 <> '' then
+  if AParm1 <> '' then
   begin
-    lowtag := atoi(parm1);
-    if parm2 = '' then
-      hightag := lowtag
+    LLowTag := atoi(AParm1);
+    if AParm2 = '' then
+      LHighTag := LLowTag
     else
-      hightag := atoi(parm2);
-    if hightag < lowtag then
-      Z_DumpHeap(hightag, lowtag)
+      LHighTag := atoi(AParm2);
+    if LHighTag < LLowTag then
+      Z_DumpHeap(LHighTag, LLowTag)
     else
-      Z_DumpHeap(lowtag, hightag);
+      Z_DumpHeap(LLowTag, LHighTag);
   end
   else
     Z_DumpHeap(PU_LOTAG, PU_HITAG);
@@ -272,15 +415,15 @@ end;
 // Z_Init
 //
 //==============================================================================
-procedure Z_Init;
+class procedure TZoneRoutines.Z_Init;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
 
-  C_AddCmd('mem', @Z_CmdMem);
-  C_AddCmd('zonemem', @Z_CmdZoneMem);
-  C_AddCmd('zonedump', @Z_CmdZoneMemDump);
-  C_AddCmd('zonefiledump', @Z_FileDumpHeap);
+  C_AddCmd('mem', @TZoneRoutines.Z_CmdMem);
+  C_AddCmd('zonemem', @TZoneRoutines.Z_CmdZoneMem);
+  C_AddCmd('zonedump', @TZoneRoutines.Z_CmdZoneMemDump);
+  C_AddCmd('zonefiledump', @TZoneRoutines.Z_FileDumpHeap);
 end;
 
 //==============================================================================
@@ -288,7 +431,7 @@ end;
 // Z_ShutDown
 //
 //==============================================================================
-procedure Z_ShutDown;
+class procedure TZoneRoutines.Z_ShutDown;
 begin
   zone_allocator := nil;
 end;
@@ -298,12 +441,12 @@ end;
 // Z_Free
 //
 //==============================================================================
-procedure Z_Free(ptr: pointer);
+class procedure TZoneRoutines.Z_Free(APointer: pointer);
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
   try
-    zone_allocator.FreeBlock(ptr);
+    zone_allocator.FreeBlock(APointer);
   except
     on E: EZoneException do
       I_Error('Z_Free(): %s', [E.Message]);
@@ -315,16 +458,16 @@ end;
 // Z_Size
 //
 //==============================================================================
-function Z_Size(ptr: pointer): integer;
+class function TZoneRoutines.Z_Size(APointer: pointer): integer;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
   try
-    result := zone_allocator.BlockSize(ptr);
+    Result := zone_allocator.BlockSize(APointer);
   except
     on E: EZoneException do
     begin
-      result := 0;
+      Result := 0;
       I_Error('Z_Size(): %s', [E.Message]);
     end;
   end;
@@ -336,11 +479,11 @@ end;
 // You can pass a NULL user if the tag is < PU_PURGELEVEL.
 //
 //==============================================================================
-function Z_Malloc(size: integer; tag: integer; user: pointer): pointer;
+class function TZoneRoutines.Z_Malloc(ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
-  result := zone_allocator.Allocate(size, tag, System.PPointer(user));
+  Result := zone_allocator.Allocate(ASize, ATag, System.PPointer(AUser));
 end;
 
 //==============================================================================
@@ -348,11 +491,11 @@ end;
 // Z_Malloc2
 //
 //==============================================================================
-function Z_Malloc2(size: integer; tag: integer; user: pointer): pointer;
+class function TZoneRoutines.Z_Malloc2(ASize: integer; ATag: integer; AUser: pointer): pointer;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
-  result := zone_allocator.Allocate(size, tag, System.PPointer(user));
+  Result := zone_allocator.Allocate(ASize, ATag, System.PPointer(AUser));
 end;
 
 //==============================================================================
@@ -360,16 +503,17 @@ end;
 // Z_Realloc
 //
 //==============================================================================
-function Z_Realloc(ptr: pointer; size: integer; tag: integer; user: pointer): pointer;
+class function TZoneRoutines.Z_Realloc(APointer: pointer; ASize: integer; ATag: integer;
+  AUser: pointer): pointer;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
   try
-    result := zone_allocator.Reallocate(ptr, size, tag, System.PPointer(user));
+    Result := zone_allocator.Reallocate(APointer, ASize, ATag, System.PPointer(AUser));
   except
     on E: EZoneException do
     begin
-      result := nil;
+      Result := nil;
       I_Error('Z_Realloc(): %s', [E.Message]);
     end;
   end;
@@ -380,12 +524,12 @@ end;
 // Z_FreeTags
 //
 //==============================================================================
-function Z_FreeTags(lowtag: integer; hightag: integer): boolean;
+class function TZoneRoutines.Z_FreeTags(ALowTag: integer; AHighTag: integer): boolean;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
-  zone_allocator.FreeTags(lowtag, hightag);
-  result := True;
+  zone_allocator.FreeTags(ALowTag, AHighTag);
+  Result := True;
 end;
 
 //==============================================================================
@@ -393,11 +537,11 @@ end;
 // Z_MoveUsers
 //
 //==============================================================================
-procedure Z_MoveUsers(oldstart: pointer; bytecount: integer; newstart: pointer);
+class procedure TZoneRoutines.Z_MoveUsers(AOldStart: pointer; AByteCount: integer; ANewStart: pointer);
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
-  zone_allocator.MoveUsers(oldstart, bytecount, newstart);
+  zone_allocator.MoveUsers(AOldStart, AByteCount, ANewStart);
 end;
 
 //==============================================================================
@@ -405,16 +549,16 @@ end;
 // Z_DumpHeap
 //
 //==============================================================================
-procedure Z_DumpHeap(lowtag: integer; hightag: integer);
+class procedure TZoneRoutines.Z_DumpHeap(ALowTag: integer; AHighTag: integer);
 var
-  lines: TArray<string>;
-  i: integer;
+  LLines: TArray<string>;
+  LIndex: integer;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
-  lines := zone_allocator.Describe(lowtag, hightag);
-  for i := 0 to Length(lines) - 1 do
-    printf('%s'#13#10, [lines[i]]);
+  LLines := zone_allocator.Describe(ALowTag, AHighTag);
+  for LIndex := 0 to Length(LLines) - 1 do
+    printf('%s'#13#10, [LLines[LIndex]]);
 end;
 
 //==============================================================================
@@ -422,16 +566,16 @@ end;
 // Z_FileDumpHeapf
 //
 //==============================================================================
-procedure Z_FileDumpHeapf(var f: file);
+class procedure TZoneRoutines.Z_FileDumpHeapf(var AFile: file);
 var
-  lines: TArray<string>;
-  i: integer;
+  LLines: TArray<string>;
+  LIndex: integer;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
-  lines := zone_allocator.Describe(Low(integer), High(integer));
-  for i := 0 to Length(lines) - 1 do
-    fprintf(f, '%s'#13#10, [lines[i]]);
+  LLines := zone_allocator.Describe(Low(integer), High(integer));
+  for LIndex := 0 to Length(LLines) - 1 do
+    fprintf(AFile, '%s'#13#10, [LLines[LIndex]]);
 end;
 
 //==============================================================================
@@ -439,23 +583,23 @@ end;
 // Z_FileDumpHeap
 //
 //==============================================================================
-procedure Z_FileDumpHeap(const filename: string);
+class procedure TZoneRoutines.Z_FileDumpHeap(const AFileName: string);
 var
-  f: file;
+  LFile: file;
 begin
-  if filename = '' then
+  if AFileName = '' then
   begin
     printf('Please specify the filename to dump the Zone Heap'#13#10);
-    exit;
+    Exit;
   end;
 
-  if fopen(f, filename, fCreate) then
+  if fopen(LFile, AFileName, fCreate) then
   begin
-    Z_FileDumpHeapf(f);
-    close(f);
+    Z_FileDumpHeapf(LFile);
+    close(LFile);
   end
   else
-    I_Warning('Z_FileDumpHeap(): Can not create output file: %s'#13#10, [filename]);
+    I_Warning('Z_FileDumpHeap(): Can not create output file: %s'#13#10, [AFileName]);
 end;
 
 //==============================================================================
@@ -463,9 +607,9 @@ end;
 // Z_CheckMemory
 //
 //==============================================================================
-procedure Z_CheckMemory;
+class procedure TZoneRoutines.Z_CheckMemory;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
   try
     zone_allocator.CheckUsers;
@@ -480,9 +624,9 @@ end;
 // Z_CheckHeap
 //
 //==============================================================================
-procedure Z_CheckHeap;
+class procedure TZoneRoutines.Z_CheckHeap;
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
   try
     zone_allocator.CheckHeap;
@@ -497,12 +641,12 @@ end;
 // Z_ChangeTag
 //
 //==============================================================================
-procedure Z_ChangeTag(ptr: pointer; tag: integer);
+class procedure TZoneRoutines.Z_ChangeTag(APointer: pointer; ATag: integer);
 begin
-  if zone_allocator = nil then
+  if not Assigned(zone_allocator) then
     Z_NotConfigured;
   try
-    zone_allocator.ChangeTag(ptr, tag);
+    zone_allocator.ChangeTag(APointer, ATag);
   except
     on E: EZoneException do
       I_Error('Z_ChangeTag(): %s', [E.Message]);
