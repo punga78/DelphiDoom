@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_playertrace;
+
+{$I Doom32.inc}
 
 interface
 
@@ -66,33 +66,23 @@ var
 const
   PLAYERFOLLOWDISTANCE = 256 * FRACUNIT;
 
-//==============================================================================
-//
-// P_PlayerHistoryNotify
-//
-//==============================================================================
-procedure P_PlayerHistoryNotify(const p: Pplayer_t);
-
-//==============================================================================
-//
-// P_ClearPlayerHistory
-//
-//==============================================================================
-procedure P_ClearPlayerHistory(const p: Pplayer_t);
-
-//==============================================================================
-//
-// P_FollowPlayer
-//
-//==============================================================================
-function P_FollowPlayer(const mo: Pmobj_t; const p: Pplayer_t): boolean;
-
-//==============================================================================
-//
-// P_GetPlayerTraceAtPos
-//
-//==============================================================================
-function P_GetPlayerTraceAtPos(const p: Pplayer_t; const at: Integer): Pplayertrace_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TPlayerTraceRoutines = class sealed
+  public
+    /// <summary>Records the position of the player in its trace</summary>
+    class procedure P_PlayerHistoryNotify(const AP: Pplayer_t); static;
+    /// <summary>Empties the trace of the player</summary>
+    class procedure P_ClearPlayerHistory(const AP: Pplayer_t); static;
+    /// <summary>Moves a friend along the trace of the player; true when it follows</summary>
+    class function P_FollowPlayer(const AMo: Pmobj_t; const AP: Pplayer_t): boolean; static;
+    /// <summary>The entry of the trace of the player at that position</summary>
+    class function P_GetPlayerTraceAtPos(const AP: Pplayer_t; const AAt: Integer): Pplayertrace_t; static;
+  end;
 
 implementation
 
@@ -111,47 +101,47 @@ uses
 // P_PlayerHistoryNotify
 //
 //==============================================================================
-procedure P_PlayerHistoryNotify(const p: Pplayer_t);
+class procedure TPlayerTraceRoutines.P_PlayerHistoryNotify(const AP: Pplayer_t);
 var
-  pid: integer;
-  history: Pplayertracehistory_t;
-  nrover: integer;
-  dist: fixed_t;
-  pmo: Pmobj_t;
-  item: Pplayertrace_t;
+  LPid: integer;
+  LHistory: Pplayertracehistory_t;
+  LNrover: integer;
+  LDist: fixed_t;
+  LPmo: Pmobj_t;
+  LItem: Pplayertrace_t;
 begin
-  pid := TCommonFriendActions.PlayerToId(p);
-  if (pid < 0) or not TGameSession.PlayerInGame[pid] then
+  LPid := TCommonFriendActions.PlayerToId(AP);
+  if (LPid < 0) or not TGameSession.PlayerInGame[LPid] then
     exit;
 
-  history := @playerhistory[pid];
+  LHistory := @playerhistory[LPid];
 
-  pmo := p.mo;
-  if history.numitems = 0 then
-    nrover := 0
+  LPmo := AP.mo;
+  if LHistory.numitems = 0 then
+    LNrover := 0
   else
   begin
-    item := @history.data[history.rover];
-    dist := TMapUtilRoutines.P_AproxDistance(pmo.x - item.x, pmo.y - item.y);
-    if dist < HISTORYIGNOREDISTANCE div 2 then
+    LItem := @LHistory.data[LHistory.rover];
+    LDist := TMapUtilRoutines.P_AproxDistance(LPmo.x - LItem.x, LPmo.y - LItem.y);
+    if LDist < HISTORYIGNOREDISTANCE div 2 then
       exit;
-    if dist < HISTORYIGNOREDISTANCE then
-      if TSightRoutines.P_CheckSightXYZ(item.x, item.y, item.z, pmo) then
+    if LDist < HISTORYIGNOREDISTANCE then
+      if TSightRoutines.P_CheckSightXYZ(LItem.x, LItem.y, LItem.z, LPmo) then
         exit;
-    nrover := history.rover + 1;
-    if nrover >= NUMPLAYERTRACEHISTORY then
-      nrover := nrover - NUMPLAYERTRACEHISTORY;
+    LNrover := LHistory.rover + 1;
+    if LNrover >= NUMPLAYERTRACEHISTORY then
+      LNrover := LNrover - NUMPLAYERTRACEHISTORY;
   end;
 
-  item := @history.data[nrover];
-  item.x := pmo.x;
-  item.y := pmo.y;
-  item.z := pmo.z;
-  item.angle := pmo.angle;
-  item.leveltime := TTickState.LevelTime;
-  history.rover := nrover;
-  if history.numitems < NUMPLAYERTRACEHISTORY then
-    inc(history.numitems);
+  LItem := @LHistory.data[LNrover];
+  LItem.x := LPmo.x;
+  LItem.y := LPmo.y;
+  LItem.z := LPmo.z;
+  LItem.angle := LPmo.angle;
+  LItem.leveltime := TTickState.LevelTime;
+  LHistory.rover := LNrover;
+  if LHistory.numitems < NUMPLAYERTRACEHISTORY then
+    inc(LHistory.numitems);
 end;
 
 //==============================================================================
@@ -159,17 +149,17 @@ end;
 // P_ClearPlayerHistory
 //
 //==============================================================================
-procedure P_ClearPlayerHistory(const p: Pplayer_t);
+class procedure TPlayerTraceRoutines.P_ClearPlayerHistory(const AP: Pplayer_t);
 var
-  pid: integer;
-  history: Pplayertracehistory_t;
+  LPid: integer;
+  LHistory: Pplayertracehistory_t;
 begin
-  pid := TCommonFriendActions.PlayerToId(p);
-  if (pid < 0) or not TGameSession.PlayerInGame[pid] then
+  LPid := TCommonFriendActions.PlayerToId(AP);
+  if (LPid < 0) or not TGameSession.PlayerInGame[LPid] then
     exit;
 
-  history := @playerhistory[pid];
-  ZeroMemory(history, SizeOf(playertracehistory_t));
+  LHistory := @playerhistory[LPid];
+  ZeroMemory(LHistory, SizeOf(playertracehistory_t));
 end;
 
 //==============================================================================
@@ -177,155 +167,155 @@ end;
 // P_FollowPlayer
 //
 //==============================================================================
-function P_FollowPlayer(const mo: Pmobj_t; const p: Pplayer_t): boolean;
+class function TPlayerTraceRoutines.P_FollowPlayer(const AMo: Pmobj_t; const AP: Pplayer_t): boolean;
 var
-  pid: integer;
-  history: Pplayertracehistory_t;
-  i: integer;
-  hpos: integer;
-  item: Pplayertrace_t;
-  tmp: playertrace_t;
-  bestitem: Pplayertrace_t;
-  bestitem2: Pplayertrace_t;
-  bestitem3: Pplayertrace_t;
-  bestleveltime: fixed_t;
-  bestleveltime2: fixed_t;
-  dist: fixed_t;
-  distfromplayer: fixed_t;
-  tracefromplayer: fixed_t;
-  tics: integer;
-  ang: angle_t;
-  speed: integer;
-  newx, newy, newz: fixed_t;
-  seeplayer: boolean;
+  LPid: integer;
+  LHistory: Pplayertracehistory_t;
+  LI: integer;
+  LHpos: integer;
+  LItem: Pplayertrace_t;
+  LTmp: playertrace_t;
+  LBestitem: Pplayertrace_t;
+  LBestitem2: Pplayertrace_t;
+  LBestitem3: Pplayertrace_t;
+  LBestleveltime: fixed_t;
+  LBestleveltime2: fixed_t;
+  LDist: fixed_t;
+  LDistfromplayer: fixed_t;
+  LTracefromplayer: fixed_t;
+  LTics: integer;
+  LAng: angle_t;
+  LSpeed: integer;
+  LNewx, LNewy, LNewz: fixed_t;
+  LSeeplayer: boolean;
 
   procedure _follow_item;
   begin
-    mo.target := p.mo;
-    ang := TRendererMain.R_PointToAngle2(mo.x, mo.y, item.x, item.y);
-    mo.angle := ang;
-    speed := mo.info.speed;
-    if speed > FRACUNIT then
-      speed := speed div FRACUNIT;
-    mo.momx := speed * finecosine[ang shr ANGLETOFINESHIFT];
-    mo.momy := speed * finesine[ang shr ANGLETOFINESHIFT];
-    dist := TMapUtilRoutines.P_AproxDistance(item.x - mo.x, item.y - mo.y);
-    tics := (dist - PLAYERFOLLOWDISTANCE) div (speed * FRACUNIT);
-    if tics < TICRATE div 5 then
-      tics := TICRATE div 5;
-    mo.playerfollowtime := TTickState.LevelTime + tics;
-    mo.tracefollowtimestamp := item.leveltime;
-    mo.flags4_ex := mo.flags4_ex or MF4_EX_TRACEDEFINED;
-    mo.tracex := item.x;
-    mo.tracey := item.y;
-    mo.tracez := item.z;
+    AMo.target := AP.mo;
+    LAng := TRendererMain.R_PointToAngle2(AMo.x, AMo.y, LItem.x, LItem.y);
+    AMo.angle := LAng;
+    LSpeed := AMo.info.speed;
+    if LSpeed > FRACUNIT then
+      LSpeed := LSpeed div FRACUNIT;
+    AMo.momx := LSpeed * finecosine[LAng shr ANGLETOFINESHIFT];
+    AMo.momy := LSpeed * finesine[LAng shr ANGLETOFINESHIFT];
+    LDist := TMapUtilRoutines.P_AproxDistance(LItem.x - AMo.x, LItem.y - AMo.y);
+    LTics := (LDist - PLAYERFOLLOWDISTANCE) div (LSpeed * FRACUNIT);
+    if LTics < TICRATE div 5 then
+      LTics := TICRATE div 5;
+    AMo.playerfollowtime := TTickState.LevelTime + LTics;
+    AMo.tracefollowtimestamp := LItem.leveltime;
+    AMo.flags4_ex := AMo.flags4_ex or MF4_EX_TRACEDEFINED;
+    AMo.tracex := LItem.x;
+    AMo.tracey := LItem.y;
+    AMo.tracez := LItem.z;
   end;
 
 begin
   result := false;
-  if p = nil then
+  if not Assigned(AP) then
     exit;
 
-  seeplayer := TSightRoutines.P_CheckSight(mo, p.mo);
-  if seeplayer then
-    if mo.target <> nil then
-      if mo.target <> p.mo then
+  LSeeplayer := TSightRoutines.P_CheckSight(AMo, AP.mo);
+  if LSeeplayer then
+    if Assigned(AMo.target) then
+      if AMo.target <> AP.mo then
         exit;
 
-  distfromplayer := TMapUtilRoutines.P_AproxDistance(mo.x - p.mo.x, mo.y - p.mo.y);
-  if distfromplayer < PLAYERFOLLOWDISTANCE then
-    if seeplayer then
+  LDistfromplayer := TMapUtilRoutines.P_AproxDistance(AMo.x - AP.mo.x, AMo.y - AP.mo.y);
+  if LDistfromplayer < PLAYERFOLLOWDISTANCE then
+    if LSeeplayer then
       exit;
 
-  pid := TCommonFriendActions.PlayerToId(p);
-  if (pid < 0) or not TGameSession.PlayerInGame[pid] then
+  LPid := TCommonFriendActions.PlayerToId(AP);
+  if (LPid < 0) or not TGameSession.PlayerInGame[LPid] then
     exit;
 
-  if mo.flags4_ex and MF4_EX_TRACEDEFINED <> 0 then
+  if AMo.flags4_ex and MF4_EX_TRACEDEFINED <> 0 then
   begin
-    dist := TMapUtilRoutines.P_AproxDistance(mo.tracex - mo.x, mo.tracey - mo.y);
-    if (dist > HISTORYIGNOREDISTANCE) and TSightRoutines.P_CheckSightXYZ(mo.tracex, mo.tracey, mo.tracez, mo) then
+    LDist := TMapUtilRoutines.P_AproxDistance(AMo.tracex - AMo.x, AMo.tracey - AMo.y);
+    if (LDist > HISTORYIGNOREDISTANCE) and TSightRoutines.P_CheckSightXYZ(AMo.tracex, AMo.tracey, AMo.tracez, AMo) then
     begin
-      tmp.x := mo.tracex;
-      tmp.y := mo.tracey;
-      tmp.z := mo.tracez;
-      tmp.leveltime := mo.tracefollowtimestamp;
-      item := @tmp;
+      LTmp.x := AMo.tracex;
+      LTmp.y := AMo.tracey;
+      LTmp.z := AMo.tracez;
+      LTmp.leveltime := AMo.tracefollowtimestamp;
+      LItem := @LTmp;
       _follow_item;
       result := true;
       exit;
     end;
   end;
 
-  history := @playerhistory[pid];
-  bestitem := nil;
-  bestitem2 := nil;
-  bestitem3 := nil;
-  bestleveltime := -1;
-  bestleveltime2 := -1;
-  for i := history.rover downto history.rover - history.numitems + 1 do
+  LHistory := @playerhistory[LPid];
+  LBestitem := nil;
+  LBestitem2 := nil;
+  LBestitem3 := nil;
+  LBestleveltime := -1;
+  LBestleveltime2 := -1;
+  for LI := LHistory.rover downto LHistory.rover - LHistory.numitems + 1 do
   begin
-    if i < 0 then
-      hpos := NUMPLAYERTRACEHISTORY + i
+    if LI < 0 then
+      LHpos := NUMPLAYERTRACEHISTORY + LI
     else
-      hpos := i;
-    item := @history.data[hpos];
-    if item.leveltime > mo.tracefollowtimestamp then
+      LHpos := LI;
+    LItem := @LHistory.data[LHpos];
+    if LItem.leveltime > AMo.tracefollowtimestamp then
     begin
-      if TSightRoutines.P_CheckSightXYZ(item.x, item.y, item.z, mo) then
+      if TSightRoutines.P_CheckSightXYZ(LItem.x, LItem.y, LItem.z, AMo) then
       begin
-        if item.leveltime > bestleveltime then
+        if LItem.leveltime > LBestleveltime then
         begin
-          bestleveltime := item.leveltime;
-          bestitem := item;
+          LBestleveltime := LItem.leveltime;
+          LBestitem := LItem;
         end;
-        tracefromplayer := TMapUtilRoutines.P_AproxDistance(item.x - p.mo.x, item.y - p.mo.y);
-        if tracefromplayer < distfromplayer then
+        LTracefromplayer := TMapUtilRoutines.P_AproxDistance(LItem.x - AP.mo.x, LItem.y - AP.mo.y);
+        if LTracefromplayer < LDistfromplayer then
         begin
-          bestitem3 := item;
-          distfromplayer := tracefromplayer;
+          LBestitem3 := LItem;
+          LDistfromplayer := LTracefromplayer;
         end;
       end
       else if N_Random < 32 then
       begin
-        TMapUtilRoutines.P_LineTrace(mo.x, mo.y, mo.z, item.x, item.y, item.z, newx, newy, newz);
-        if (newx = item.x) and (newy = item.y) then
+        TMapUtilRoutines.P_LineTrace(AMo.x, AMo.y, AMo.z, LItem.x, LItem.y, LItem.z, LNewx, LNewy, LNewz);
+        if (LNewx = LItem.x) and (LNewy = LItem.y) then
         begin
-          if item.leveltime > bestleveltime2 then
+          if LItem.leveltime > LBestleveltime2 then
           begin
-            bestleveltime2 := item.leveltime;
-            bestitem2 := item;
+            LBestleveltime2 := LItem.leveltime;
+            LBestitem2 := LItem;
           end;
-          tracefromplayer := TMapUtilRoutines.P_AproxDistance(item.x - p.mo.x, item.y - p.mo.y);
-          if tracefromplayer < distfromplayer then
+          LTracefromplayer := TMapUtilRoutines.P_AproxDistance(LItem.x - AP.mo.x, LItem.y - AP.mo.y);
+          if LTracefromplayer < LDistfromplayer then
           begin
-            bestitem3 := item;
-            distfromplayer := tracefromplayer;
+            LBestitem3 := LItem;
+            LDistfromplayer := LTracefromplayer;
           end;
         end;
       end;
     end;
   end;
 
-  if bestitem <> nil then
+  if Assigned(LBestitem) then
   begin
-    item := bestitem;
+    LItem := LBestitem;
     _follow_item;
     result := true;
     exit;
   end;
 
-  if bestitem2 <> nil then
+  if Assigned(LBestitem2) then
   begin
-    item := bestitem2;
+    LItem := LBestitem2;
     _follow_item;
     result := true;
     exit;
   end;
 
-  if bestitem3 <> nil then
+  if Assigned(LBestitem3) then
   begin
-    item := bestitem3;
+    LItem := LBestitem3;
     _follow_item;
     result := true;
     exit;
@@ -337,38 +327,38 @@ end;
 // P_GetPlayerTraceAtPos
 //
 //==============================================================================
-function P_GetPlayerTraceAtPos(const p: Pplayer_t; const at: Integer): Pplayertrace_t;
+class function TPlayerTraceRoutines.P_GetPlayerTraceAtPos(const AP: Pplayer_t; const AAt: Integer): Pplayertrace_t;
 var
-  pid: integer;
-  history: Pplayertracehistory_t;
-  rover: integer;
+  LPid: integer;
+  LHistory: Pplayertracehistory_t;
+  LRover: integer;
 begin
-  pid := TCommonFriendActions.PlayerToId(p);
-  if (pid < 0) or not TGameSession.PlayerInGame[pid] then
+  LPid := TCommonFriendActions.PlayerToId(AP);
+  if (LPid < 0) or not TGameSession.PlayerInGame[LPid] then
   begin
     result := nil;
     exit;
   end;
 
-  history := @playerhistory[pid];
-  if history.numitems = 0 then
+  LHistory := @playerhistory[LPid];
+  if LHistory.numitems = 0 then
   begin
     result := nil;
     exit;
   end;
 
-  if at >= history.numitems then
-    rover := history.numitems - 1
+  if AAt >= LHistory.numitems then
+    LRover := LHistory.numitems - 1
   else
-    rover := at;
+    LRover := AAt;
 
-  rover := history.rover - rover;
-  if rover >= NUMPLAYERTRACEHISTORY then
-    rover := rover - NUMPLAYERTRACEHISTORY
-  else if rover < 0 then
-    rover := rover + NUMPLAYERTRACEHISTORY;
+  LRover := LHistory.rover - LRover;
+  if LRover >= NUMPLAYERTRACEHISTORY then
+    LRover := LRover - NUMPLAYERTRACEHISTORY
+  else if LRover < 0 then
+    LRover := LRover + NUMPLAYERTRACEHISTORY;
 
-  result := @history.data[rover];
+  result := @LHistory.data[LRover];
 end;
 
 end.

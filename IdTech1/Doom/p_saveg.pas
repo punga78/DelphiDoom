@@ -539,7 +539,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -574,7 +574,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -602,7 +602,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -627,7 +627,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -649,7 +649,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -664,7 +664,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 

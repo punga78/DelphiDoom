@@ -598,7 +598,7 @@ begin
         TGameSession.Players[LI].nextfire := 0;
       end;
       incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t206)));
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
     end
     else if savegameversion >= VERSION204 then
     begin
@@ -623,7 +623,7 @@ begin
         TGameSession.Players[LI].nextfire := 0;
       end;
       incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t205)));
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
     end
     else if savegameversion = VERSION203 then
     begin
@@ -648,7 +648,7 @@ begin
         TGameSession.Players[LI].nextfire := 0;
       end;
       incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t203)));
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
     end
     else if savegameversion = VERSION122 then
     begin
@@ -678,7 +678,7 @@ begin
         TGameSession.Players[LI].nextfire := 0;
       end;
       incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t122)));
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
     end
     else if savegameversion <= VERSION121 then
     begin
@@ -708,7 +708,7 @@ begin
         TGameSession.Players[LI].nextfire := 0;
       end;
       incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t121)));
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
     end
     else
       I_Error('P_UnArchivePlayers(): Unsupported saved game version: %d', [savegameversion]);

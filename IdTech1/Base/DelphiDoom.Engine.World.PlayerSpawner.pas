@@ -139,7 +139,7 @@ begin
   p.plinetarget := nil;
   p.pcrosstic := TTickState.LevelTime;
   // JVAL: 20211224 - Clear player history
-  P_ClearPlayerHistory(p);
+  TPlayerTraceRoutines.P_ClearPlayerHistory(p);
   p.nextfire := 0;
 
   // JVAL: 20220123 - Gravity & Health from UDMF

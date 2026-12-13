@@ -506,7 +506,7 @@ begin
     AP.nextoof := 0;
 
     // version 207
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.oldcrouch := 0;
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
@@ -534,7 +534,7 @@ begin
     AP.nextoof := 0;
 
     // version 207
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.oldcrouch := 0;
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
@@ -559,7 +559,7 @@ begin
     AP.nextoof := 0;
 
     // version 207
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.oldcrouch := 0;
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
@@ -580,7 +580,7 @@ begin
     AP.nextoof := 0;
 
     // version 207
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.oldcrouch := 0;
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
@@ -595,7 +595,7 @@ begin
     P_GetRecordPrefix(pointer(save_p), TypeInfo(player_t), pointer(AP), TypeInfo(player_t206));
 
     // version 207
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.oldcrouch := 0;
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;

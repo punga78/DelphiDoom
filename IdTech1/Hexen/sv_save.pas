@@ -1246,7 +1246,7 @@ begin
       TGameSession.Players[LI].lookdir16 := TGameSession.Players[LI].lookdir * 16; // JVAL Smooth Look Up/Down
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
       incp(saveptr, P_RecordDiskSize(TypeInfo(player_t141)));
     end
     else if LOADVERSION <= VERSION142 then
@@ -1260,7 +1260,7 @@ begin
       TGameSession.Players[LI].lookdir16 := TGameSession.Players[LI].lookdir * 16; // JVAL Smooth Look Up/Down
       Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
       TGameSession.Players[LI].cmd.lookupdown16 := (TGameSession.Players[LI].cmd.lookfly and 15) * 256;
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
       incp(saveptr, P_RecordDiskSize(TypeInfo(player_t142)));
     end
     else if LOADVERSION <= VERSION205 then
@@ -1271,14 +1271,14 @@ begin
         TGameSession.Players[LI].quakeintensity := FRACUNIT
       else
         TGameSession.Players[LI].quakeintensity := 0;
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
       incp(saveptr, P_RecordDiskSize(TypeInfo(player_t205)));
     end
     else if LOADVERSION <= VERSION206 then
     begin
       ZeroMemory(@TGameSession.Players[LI], SizeOf(player_t));
       P_UnpackRecordPrefix(TypeInfo(player_t), saveptr, @TGameSession.Players[LI], TypeInfo(player_t206));
-      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+      TPlayerTraceRoutines.P_ClearPlayerHistory(@TGameSession.Players[LI]);
       incp(saveptr, P_RecordDiskSize(TypeInfo(player_t206)));
     end
     else
