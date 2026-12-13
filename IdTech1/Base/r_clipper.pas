@@ -132,10 +132,23 @@ uses
 {$IFDEF USEGENERICS}
     Generics.Collections, Generics.Defaults,
 {$ENDIF}
-  Math;
+  Math
+{$IFNDEF CPUX86}
+  , DelphiDoom.Renderer.ClipperX87
+{$ENDIF}
+  ;
 
 const
   def_arc_tolerance = 0.25;
+
+// Used by the inline methods of TClipper (E2441: they cannot use symbols of the implementation section)
+const
+  Horizontal: Double = -3.4e+38;
+
+  Unassigned: Integer = -1;
+  Skip: Integer = -2; //flag for the edge that closes an open path
+  Tolerance: double = 1.0E-15;
+  Two_Pi: double = 2 * PI;
 
 type
 {$IFDEF use_int32}
@@ -198,9 +211,9 @@ type
     FChilds  : TArrayOfPolyNode;
     FJoinType: TJoinType; //used by ClipperOffset only
     FEndType : TEndType;  //used by ClipperOffset only
-    function  GetChild(Index: Integer): TPolyNode;
+    function  GetChild(AIndex: Integer): TPolyNode;
     function  IsHoleNode: boolean;
-    procedure AddChild(PolyNode: TPolyNode);
+    procedure AddChild(APolyNode: TPolyNode);
     function  GetNextSiblingUp: TPolyNode;
   public
     function  GetNext: TPolyNode;
@@ -335,34 +348,36 @@ type
     FUse64BitRange    : Boolean;      //see LoRange and HiRange consts notes below
     FHasOpenPaths     : Boolean;
     procedure DisposeLocalMinimaList;
-    procedure DisposePolyPts(PP: POutPt);
-    function ProcessBound(E: PEdge; NextIsForward: Boolean): PEdge;
+    procedure DisposePolyPts(APP: POutPt);
+    function ProcessBound(AE: PEdge; ANextIsForward: Boolean): PEdge;
   protected
     FLocMinList       : TLocMinList;
     FCurrentLocMinIdx : Integer;
     FPreserveCollinear : Boolean;
     FActiveEdges      : PEdge;        //active Edge list
     procedure Reset; virtual;
-    procedure InsertScanbeam(const Y: cInt);
-    function PopScanbeam(out Y: cInt): Boolean;
+    procedure InsertScanbeam(const AY: cInt);
+    function PopScanbeam(out AY: cInt): Boolean;
     function LocalMinimaPending: Boolean;
-    function PopLocalMinima(Y: cInt;
-      out LocalMinima: PLocalMinimum): Boolean;
+    function PopLocalMinima(AY: cInt;
+      out ALocalMinima: PLocalMinimum): Boolean;
     procedure DisposeScanbeamList;
     function CreateOutRec: POutRec;
-    procedure DisposeOutRec(Index: Integer);
+    procedure DisposeOutRec(AIndex: Integer);
     procedure DisposeAllOutRecs;
-    procedure SwapPositionsInAEL(E1, E2: PEdge);
-    procedure DeleteFromAEL(E: PEdge);
-    procedure UpdateEdgeIntoAEL(var E: PEdge);
+    procedure SwapPositionsInAEL(AE1, AE2: PEdge);
+    procedure DeleteFromAEL(AE: PEdge);
+    procedure UpdateEdgeIntoAEL(var AE: PEdge);
     property HasOpenPaths: Boolean read FHasOpenPaths;
   public
     constructor Create; virtual;
     destructor Destroy; override;
     procedure Clear; virtual;
 
-    function AddPath(const Path: TPath; PolyType: TPolyType; Closed: Boolean): Boolean; virtual;
-    function AddPaths(const Paths: TPaths; PolyType: TPolyType; Closed: Boolean): Boolean;
+    /// <summary>Adds a path of the given type; False if it has too few vertexes to be clipped</summary>
+    function AddPath(const APath: TPath; APolyType: TPolyType; AClosed: Boolean): Boolean; virtual;
+    /// <summary>Adds several paths; True if at least one of them was accepted</summary>
+    function AddPaths(const APaths: TPaths; APolyType: TPolyType; AClosed: Boolean): Boolean;
     //PreserveCollinear: Prevents removal of 'inner' vertices when three or
     //more vertices are collinear in solution polygons.
     property PreserveCollinear: Boolean
@@ -370,6 +385,19 @@ type
   end;
 
   TClipper = class(TClipperBase)
+  private type
+{$IFNDEF use_int32}
+    //nb: TInt128.Lo is typed Int64 instead of UInt64 to provide Delphi 7
+    //compatability. However while UInt64 isn't a recognised type in
+    //Delphi 7, it can still be used in typecasts.
+    TInt128 = record
+      Hi   : Int64;
+      Lo   : Int64;
+    end;
+{$ENDIF}
+
+    TNodeType = (ntAny, ntOpen, ntClosed);
+
   private
     FJoinList         : TJoinList;
     FGhostJoinList    : TJoinList;
@@ -386,67 +414,73 @@ type
 {$IFDEF use_xyz}
     FZFillCallback    : TZFillCallback;
 {$ENDIF}
-    procedure InsertMaxima(const X: cInt);
+    procedure InsertMaxima(const AX: cInt);
     procedure DisposeMaximaList;
-    procedure SetWindingCount(Edge: PEdge);
-    function IsEvenOddFillType(Edge: PEdge): Boolean;
-    function IsEvenOddAltFillType(Edge: PEdge): Boolean;
-    procedure AddEdgeToSEL(Edge: PEdge);
-    function PopEdgeFromSEL(out E: PEdge): Boolean;
+    procedure SetWindingCount(AEdge: PEdge);
+    function IsEvenOddFillType(AEdge: PEdge): Boolean;
+    function IsEvenOddAltFillType(AEdge: PEdge): Boolean;
+    procedure AddEdgeToSEL(AEdge: PEdge);
+    function PopEdgeFromSEL(out AE: PEdge): Boolean;
     procedure CopyAELToSEL;
-    procedure InsertLocalMinimaIntoAEL(const BotY: cInt);
-    procedure SwapPositionsInSEL(E1, E2: PEdge);
-    procedure ProcessHorizontal(HorzEdge: PEdge);
+    procedure InsertLocalMinimaIntoAEL(const ABotY: cInt);
+    procedure SwapPositionsInSEL(AE1, AE2: PEdge);
+    procedure ProcessHorizontal(AHorzEdge: PEdge);
     procedure ProcessHorizontals;
-    function ProcessIntersections(const TopY: cInt): Boolean;
-    procedure BuildIntersectList(const TopY: cInt);
+    function ProcessIntersections(const ATopY: cInt): Boolean;
+    procedure BuildIntersectList(const ATopY: cInt);
     procedure ProcessIntersectList;
-    procedure IntersectEdges(E1,E2: PEdge; Pt: TIntPoint);
-    procedure DoMaxima(E: PEdge);
+    // stile-ok: S10 const would change the code of the library
+    procedure IntersectEdges(AE1,AE2: PEdge; APt: TIntPoint);
+    procedure DoMaxima(AE: PEdge);
     function FixupIntersectionOrder: Boolean;
-    procedure ProcessEdgesAtTopOfScanbeam(const TopY: cInt);
-    function IsContributing(Edge: PEdge): Boolean;
-    function GetLastOutPt(E: PEdge): POutPt;
-    procedure AddLocalMaxPoly(E1, E2: PEdge; const Pt: TIntPoint);
-    function AddLocalMinPoly(E1, E2: PEdge; const Pt: TIntPoint): POutPt;
-    function AddOutPt(E: PEdge; const Pt: TIntPoint): POutPt;
-    function GetOutRec(Idx: integer): POutRec;
-    procedure AppendPolygon(E1, E2: PEdge);
+    procedure ProcessEdgesAtTopOfScanbeam(const ATopY: cInt);
+    function IsContributing(AEdge: PEdge): Boolean;
+    function GetLastOutPt(AE: PEdge): POutPt;
+    procedure AddLocalMaxPoly(AE1, AE2: PEdge; const APt: TIntPoint);
+    function AddLocalMinPoly(AE1, AE2: PEdge; const APt: TIntPoint): POutPt;
+    function AddOutPt(AE: PEdge; const APt: TIntPoint): POutPt;
+    function GetOutRec(AIdx: integer): POutRec;
+    procedure AppendPolygon(AE1, AE2: PEdge);
     procedure DisposeIntersectNodes;
     function BuildResult: TPaths;
-    function BuildResult2(PolyTree: TPolyTree): Boolean;
-    procedure FixupOutPolygon(OutRec: POutRec);
-    procedure FixupOutPolyline(OutRec: POutRec);
-    procedure SetHoleState(E: PEdge; OutRec: POutRec);
-    procedure AddJoin(Op1, Op2: POutPt; const OffPt: TIntPoint);
+    function BuildResult2(APolyTree: TPolyTree): Boolean;
+    procedure FixupOutPolygon(AOutRec: POutRec);
+    procedure FixupOutPolyline(AOutRec: POutRec);
+    procedure SetHoleState(AE: PEdge; AOutRec: POutRec);
+    procedure AddJoin(AOp1, AOp2: POutPt; const AOffPt: TIntPoint);
     procedure ClearJoins;
-    procedure AddGhostJoin(OutPt: POutPt; const OffPt: TIntPoint);
+    procedure AddGhostJoin(AOutPt: POutPt; const AOffPt: TIntPoint);
     procedure ClearGhostJoins;
-    function JoinPoints(Jr: PJoin; OutRec1, OutRec2: POutRec): Boolean;
-    procedure FixupFirstLefts1(OldOutRec, NewOutRec: POutRec);
-    procedure FixupFirstLefts2(InnerOutRec, OuterOutRec: POutRec);
-    procedure FixupFirstLefts3(OldOutRec, NewOutRec: POutRec);
+    function JoinPoints(AJr: PJoin; AOutRec1, AOutRec2: POutRec): Boolean;
+    procedure FixupFirstLefts1(AOldOutRec, ANewOutRec: POutRec);
+    procedure FixupFirstLefts2(AInnerOutRec, AOuterOutRec: POutRec);
+    procedure FixupFirstLefts3(AOldOutRec, ANewOutRec: POutRec);
     procedure DoSimplePolygons;
     procedure JoinCommonEdges;
-    procedure FixHoleLinkage(OutRec: POutRec);
+    procedure FixHoleLinkage(AOutRec: POutRec);
   protected
     function ExecuteInternal: Boolean; virtual;
   public
-    function Execute(clipType: TClipType;
-      out solution: TPaths;
-      FillType: TPolyFillType = pftEvenOdd): Boolean; overload;
-    function Execute(clipType: TClipType;
-      out solution: TPaths;
-      subjFillType: TPolyFillType;
-      clipFillType: TPolyFillType): Boolean; overload;
-    function Execute(clipType: TClipType;
-      out PolyTree: TPolyTree;
-      FillType: TPolyFillType = pftEvenOdd): Boolean; overload;
-    function Execute(clipType: TClipType;
-      out PolyTree: TPolyTree;
-      subjFillType: TPolyFillType;
-      clipFillType: TPolyFillType): Boolean; overload;
-    constructor Create(InitOptions: TInitOptions = []); reintroduce; overload;
+    /// <summary>Clips the paths with the same fill rule for subject and clip and gives the paths of the solution</summary>
+    function Execute(AClipType: TClipType;
+      out ASolution: TPaths;
+      AFillType: TPolyFillType = pftEvenOdd): Boolean; overload;
+    /// <summary>Clips the paths with a fill rule each for subject and clip and gives the paths of the solution</summary>
+    function Execute(AClipType: TClipType;
+      out ASolution: TPaths;
+      ASubjFillType: TPolyFillType;
+      AClipFillType: TPolyFillType): Boolean; overload;
+    /// <summary>Clips the paths with the same fill rule for subject and clip and gives the tree of the solution</summary>
+    function Execute(AClipType: TClipType;
+      out APolyTree: TPolyTree;
+      AFillType: TPolyFillType = pftEvenOdd): Boolean; overload;
+    /// <summary>Clips the paths with a fill rule each for subject and clip and gives the tree of the solution</summary>
+    function Execute(AClipType: TClipType;
+      out APolyTree: TPolyTree;
+      ASubjFillType: TPolyFillType;
+      AClipFillType: TPolyFillType): Boolean; overload;
+    /// <summary>Creates a clipper with the given options</summary>
+    constructor Create(AInitOptions: TInitOptions = []); reintroduce; overload;
     destructor Destroy; override;
     //ReverseSolution: reverses the default orientation
     property ReverseSolution: Boolean read FReverseOutput write FReverseOutput;
@@ -455,6 +489,233 @@ type
 {$IFDEF use_xyz}
     property ZFillFunction: TZFillCallback read FZFillCallback write FZFillCallback;
 {$ENDIF}
+  public
+{$IFDEF use_xyz}
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const AX, AY: Int64; AZ: Int64 = 0): TIntPoint; overload; static;
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const AX, AY: Double; AZ: Double = 0): TIntPoint; overload; static;
+{$ENDIF}
+{$IFNDEF use_xyz}
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const AX, AY: cInt): TIntPoint; overload; static;
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const AX, AY: Double): TIntPoint; overload; static;
+{$ENDIF}
+    /// <summary>DoublePoint of the Clipper library: see the body</summary>
+    class function DoublePoint(const AX, AY: Double): TDoublePoint; overload; static;
+    /// <summary>DoublePoint of the Clipper library: see the body</summary>
+    class function DoublePoint(const AIp: TIntPoint): TDoublePoint; overload; static;
+    /// <summary>Area of the Clipper library: see the body</summary>
+    class function Area(const APts: TPath): Double; overload; static;
+    /// <summary>Orientation of the Clipper library: see the body</summary>
+    class function Orientation(const APts: TPath): Boolean; static;
+    /// <summary>ReversePath of the Clipper library: see the body</summary>
+    class function ReversePath(const APts: TPath): TPath; static;
+    /// <summary>ReversePaths of the Clipper library: see the body</summary>
+    class function ReversePaths(const APts: TPaths): TPaths; static;
+    /// <summary>GetBounds of the Clipper library: see the body</summary>
+    class function GetBounds(const APolys: TPaths): TIntRect; static;
+    /// <summary>PointInPolygon of the Clipper library: see the body</summary>
+    class function PointInPolygon (const APt: TIntPoint; const APoly: TPath): Integer; overload; static;
+    /// <summary>SimplifyPolygon of the Clipper library: see the body</summary>
+    class function SimplifyPolygon(const APoly: TPath; AFillType: TPolyFillType = pftEvenOdd): TPaths; static;
+    /// <summary>SimplifyPolygons of the Clipper library: see the body</summary>
+    class function SimplifyPolygons(const APolys: TPaths; AFillType: TPolyFillType = pftEvenOdd): TPaths; static;
+    /// <summary>CleanPolygon of the Clipper library: see the body</summary>
+    class function CleanPolygon(const APoly: TPath; ADistance: double = 1.415): TPath; static;
+    /// <summary>CleanPolygons of the Clipper library: see the body</summary>
+    class function CleanPolygons(const APolys: TPaths; ADistance: double = 1.415): TPaths; static;
+    /// <summary>MinkowskiSum of the Clipper library: see the body</summary>
+    class function MinkowskiSum(const APattern, APath: TPath; APathIsClosed: Boolean): TPaths; overload; static;
+    /// <summary>MinkowskiSum of the Clipper library: see the body</summary>
+    class function MinkowskiSum(const APattern: TPath; const APaths: TPaths;
+      APathFillType: TPolyFillType; APathIsClosed: Boolean): TPaths; overload; static;
+    /// <summary>MinkowskiDiff of the Clipper library: see the body</summary>
+    class function MinkowskiDiff(const APoly1, APoly2: TPath): TPaths; static;
+    /// <summary>PolyTreeToPaths of the Clipper library: see the body</summary>
+    class function PolyTreeToPaths(APolyTree: TPolyTree): TPaths; static;
+    /// <summary>ClosedPathsFromPolyTree of the Clipper library: see the body</summary>
+    class function ClosedPathsFromPolyTree(APolyTree: TPolyTree): TPaths; static;
+    /// <summary>OpenPathsFromPolyTree of the Clipper library: see the body</summary>
+    class function OpenPathsFromPolyTree(APolyTree: TPolyTree): TPaths; static;
+  protected
+    // of the library and never called: protected, a private one would raise H2219
+{$IFNDEF use_int32}
+    class function Int128IsNegative(const AInt: TInt128): Boolean; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function Int128IsPositive(const AInt: TInt128): Boolean; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function Int128Add(const AInt1, AInt2: TInt128): TInt128; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    // stile-ok: S10 the parameters are modified in the body
+    class function Int128Div(ADividend, ADivisor: TInt128{; out Remainder: TInt128}): TInt128; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    // stile-ok: S10 const would change the code of the library
+    class function Int128AsDouble(AVal: TInt128): Double; static;
+{$ENDIF}
+    class function NextIsHorz(AEdge: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function NextIsHorzAt(AEdge: PEdge; AY: cInt): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure SwapPoints(var APt1, APt2: TIntPoint); static;
+    class function IsMinima(AE: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+  private
+    // issue #266: the free routines of the unit. Not strict: TClipperBase, TClipperOffset and TPolyNode call them
+{$IFNDEF use_int32}
+{$IFNDEF UInt64Support}
+    class function CompareUInt64(const AI, AJ: Int64): Integer; static;
+{$ENDIF}
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function UInt64LT(const AI, AJ: Int64): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function UInt64GT(const AI, AJ: Int64): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure Int128Negate(var AVal: TInt128); static;
+    class function Int128(const AVal: Int64): TInt128; static;
+    class function Int128Equal(const AInt1, AInt2: TInt128): Boolean; static;
+    class function Int128LessThan(const AInt1, AInt2: TInt128): Boolean; static;
+    class function Int128Sub(const AInt1, AInt2: TInt128): TInt128; static;
+    class function Int128Mul(AInt1, AInt2: Int64): TInt128; static;
+{$ENDIF}
+    class function PointCount(APts: POutPt): Integer; static;
+    class function PointsEqual(const AP1, AP2: TIntPoint): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function Area(AOp: POutPt): Double; overload; static;
+    class function Area(AOutRec: POutRec): Double; overload; static;
+    class function PointInPolygon (const APt: TIntPoint; AOps: POutPt): Integer; overload; static;
+    class function Poly2ContainsPoly1(AOutPt1, AOutPt2: POutPt): Boolean; static;
+    class function SlopesEqual(AE1, AE2: PEdge;
+      AUseFullInt64Range: Boolean): Boolean; overload; static;
+    class function SlopesEqual(const APt1, APt2, APt3: TIntPoint;
+      AUseFullInt64Range: Boolean): Boolean; overload; static;
+    class function SlopesEqual(const AL1a, AL1b, AL2a, AL2b: TIntPoint;
+      AUseFullInt64Range: Boolean): Boolean; overload; static;
+    class function GetDx(const APt1, APt2: TIntPoint): Double; static;
+    class procedure SetDx(AE: PEdge); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function IsHorizontal(AE: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure Swap(var AVal1, AVal2: cInt); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure SwapSides(AEdge1, AEdge2: PEdge); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure SwapPolyIndexes(AEdge1, AEdge2: PEdge); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function TopX(AEdge: PEdge; const ACurrentY: cInt): cInt; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+{$IFDEF use_xyz}
+    class Procedure SetZ(var APt: TIntPoint; AE1, AE2: PEdge; AZFillFunc: TZFillCallback); static;
+{$ENDIF}
+    class procedure IntersectPointEx(AEdge1, AEdge2: PEdge; out AIp: TIntPoint); static;
+    class procedure ReversePolyPtLinks(APP: POutPt); static;
+    class function Pt2IsBetweenPt1AndPt3(const APt1, APt2, APt3: TIntPoint): Boolean; static;
+    class function GetOverlap(const AA1, AA2, AB1, AB2: cInt; out ALeft, ARight: cInt): Boolean; static;
+    class procedure UpdateOutPtIdxs(AOutRec: POutRec); static;
+    class procedure RangeTest(const APt: TIntPoint; var AUse64BitRange: Boolean); static;
+    class procedure ReverseHorizontal(AE: PEdge); static;
+    class procedure InitEdge(AE, ANext, APrev: PEdge;
+      const APt: TIntPoint); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure InitEdge2(AE: PEdge; APolyType: TPolyType); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function RemoveEdge(AE: PEdge): PEdge; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function FindNextLocMin(AE: PEdge): PEdge; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function GetUnitNormal(const APt1, APt2: TIntPoint): TDoublePoint; static;
+{$IFNDEF USEGENERICS}
+    class function LocMinListSort(AItem1, AItem2: Pointer): Integer; static;
+{$ENDIF}
+    class function HorzSegmentsOverlap(ASeg1a, ASeg1b, ASeg2a, ASeg2b: cInt): Boolean; static;
+    class function E2InsertsBeforeE1(AE1, AE2: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function FirstParamIsBottomPt(ABtmPt1, ABtmPt2: POutPt): Boolean; static;
+    class function GetBottomPt(APP: POutPt): POutPt; static;
+    class function GetLowermostRec(AOutRec1, AOutRec2: POutRec): POutRec; static;
+    class function OutRec1RightOfOutRec2(AOutRec1, AOutRec2: POutRec): Boolean; static;
+    class function IsMaxima(AE: PEdge; const AY: cInt): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function IsIntermediate(AE: PEdge; const AY: cInt): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function GetMaximaPair(AE: PEdge): PEdge; static;
+    class function GetMaximaPairEx(AE: PEdge): PEdge; static;
+    class function GetNextInAEL(AE: PEdge; ADirection: TDirection): PEdge; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure GetHorzDirection(AHorzEdge: PEdge; out ADir: TDirection;
+      out ALeft, ARight: cInt); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function EdgesAdjacent(AInode: PIntersectNode): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function IntersectListSort(ANode1, ANode2: Pointer): Integer; static;
+    class function DupOutPt(AOutPt: POutPt; AInsertAfter: Boolean = True): POutPt; static;
+    class function JoinHorz(AOp1, AOp1b, AOp2, AOp2b: POutPt;
+      const APt: TIntPoint; ADiscardLeft: Boolean): Boolean; static;
+    class function ParseFirstLeft(AFirstLeft: POutRec): POutRec; static;
+    class function DistanceSqrd(const APt1, APt2: TIntPoint): Double; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function DistanceFromLineSqrd(const APt, ALn1, ALn2: TIntPoint): double; static;
+    class function SlopesNearCollinear(const APt1, APt2, APt3: TIntPoint;
+      ADistSqrd: Double): Boolean; static;
+    class function PointsAreClose(const APt1, APt2: TIntPoint;
+      ADistSqrd: Double): Boolean; static;
+    class function Minkowski(const ABase, APath: TPath;
+      AIsSum: Boolean; AIsClosed: Boolean): TPaths; static;
+    class function TranslatePath(const APath: TPath; const ADelta: TIntPoint): TPath; static;
+    class procedure AddPolyNodeToPaths(APolyNode: TPolyNode;
+      ANodeType: TNodeType; var APaths: TPaths); static;
   end;
 
   TClipperOffset = class
@@ -473,182 +734,32 @@ type
     FMiterLimit: Double;
     FArcTolerance: Double;
 
-    procedure AddPoint(const Pt: TIntPoint);
-    procedure DoSquare(J, K: Integer);
-    procedure DoMiter(J, K: Integer; R: Double);
-    procedure DoRound(J, K: Integer);
-    procedure OffsetPoint(J: Integer;
-      var K: Integer; JoinType: TJoinType);
+    procedure AddPoint(const APt: TIntPoint);
+    procedure DoSquare(AJ, AK: Integer);
+    procedure DoMiter(AJ, AK: Integer; AR: Double);
+    procedure DoRound(AJ, AK: Integer);
+    procedure OffsetPoint(AJ: Integer;
+      var AK: Integer; AJoinType: TJoinType);
 
     procedure FixOrientations;
-    procedure DoOffset(Delta: Double);
+    procedure DoOffset(ADelta: Double);
   public
-    constructor Create(MiterLimit: Double = 2; ArcTolerance: Double = def_arc_tolerance);
+    /// <summary>Creates an offsetter with the given miter limit and arc tolerance</summary>
+    constructor Create(AMiterLimit: Double = 2; AArcTolerance: Double = def_arc_tolerance);
     destructor Destroy; override;
-    procedure AddPath(const Path: TPath; JoinType: TJoinType; EndType: TEndType);
-    procedure AddPaths(const Paths: TPaths; JoinType: TJoinType; EndType: TEndType);
+    /// <summary>Adds a path to offset</summary>
+    procedure AddPath(const APath: TPath; AJoinType: TJoinType; AEndType: TEndType);
+    /// <summary>Adds several paths to offset</summary>
+    procedure AddPaths(const APaths: TPaths; AJoinType: TJoinType; AEndType: TEndType);
     procedure Clear;
-    procedure Execute(out solution: TPaths; Delta: Double); overload;
-    procedure Execute(out solution: TPolyTree; Delta: Double); overload;
+    /// <summary>Offsets the paths by ADelta and gives the paths of the solution</summary>
+    procedure Execute(out ASolution: TPaths; ADelta: Double); overload;
+    /// <summary>Offsets the paths by ADelta and gives the tree of the solution</summary>
+    procedure Execute(out ASolution: TPolyTree; ADelta: Double); overload;
     property MiterLimit: double read FMiterLimit write FMiterLimit;
     property ArcTolerance: double read FArcTolerance write FArcTolerance;
 
   end;
-
-//==============================================================================
-//
-// Orientation
-//
-//==============================================================================
-function Orientation(const Pts: TPath): Boolean; overload;
-
-//==============================================================================
-//
-// Area
-//
-//==============================================================================
-function Area(const Pts: TPath): Double; overload;
-
-//==============================================================================
-//
-// PointInPolygon 
-//
-//==============================================================================
-function PointInPolygon (const pt: TIntPoint; const poly: TPath): Integer; overload;
-
-//==============================================================================
-//
-// GetBounds
-//
-//==============================================================================
-function GetBounds(const polys: TPaths): TIntRect;
-
-{$IFDEF use_xyz}
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: Int64; Z: Int64 = 0): TIntPoint; overload;
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: Double; Z: Double = 0): TIntPoint; overload;
-{$ELSE}
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: cInt): TIntPoint; overload;
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: Double): TIntPoint; overload;
-{$ENDIF}
-
-//==============================================================================
-//
-// DoublePoint
-//
-//==============================================================================
-function DoublePoint(const X, Y: Double): TDoublePoint; overload;
-
-//==============================================================================
-//
-// DoublePoint
-//
-//==============================================================================
-function DoublePoint(const Ip: TIntPoint): TDoublePoint; overload;
-
-//==============================================================================
-//
-// ReversePath
-//
-//==============================================================================
-function ReversePath(const Pts: TPath): TPath;
-
-//==============================================================================
-//
-// ReversePaths
-//
-//==============================================================================
-function ReversePaths(const Pts: TPaths): TPaths;
-
-//SimplifyPolygon converts a self-intersecting polygon into a simple polygon.
-//
-//==============================================================================
-function SimplifyPolygon(const Poly: TPath; FillType: TPolyFillType = pftEvenOdd): TPaths;
-
-//==============================================================================
-//
-// SimplifyPolygons
-//
-//==============================================================================
-function SimplifyPolygons(const Polys: TPaths; FillType: TPolyFillType = pftEvenOdd): TPaths;
-
-//CleanPolygon removes adjacent vertices closer than the specified distance.
-//
-//==============================================================================
-function CleanPolygon(const Poly: TPath; Distance: double = 1.415): TPath;
-
-//==============================================================================
-//
-// CleanPolygons
-//
-//==============================================================================
-function CleanPolygons(const Polys: TPaths; Distance: double = 1.415): TPaths;
-
-//==============================================================================
-//
-// MinkowskiSum
-//
-//==============================================================================
-function MinkowskiSum(const Pattern, Path: TPath; PathIsClosed: Boolean): TPaths; overload;
-
-//==============================================================================
-//
-// MinkowskiSum
-//
-//==============================================================================
-function MinkowskiSum(const Pattern: TPath; const Paths: TPaths;
-  PathFillType: TPolyFillType; PathIsClosed: Boolean): TPaths; overload;
-
-//==============================================================================
-//
-// MinkowskiDiff
-//
-//==============================================================================
-function MinkowskiDiff(const Poly1, Poly2: TPath): TPaths;
-
-//==============================================================================
-//
-// PolyTreeToPaths
-//
-//==============================================================================
-function PolyTreeToPaths(PolyTree: TPolyTree): TPaths;
-
-//==============================================================================
-//
-// ClosedPathsFromPolyTree
-//
-//==============================================================================
-function ClosedPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
-
-//==============================================================================
-//
-// OpenPathsFromPolyTree
-//
-//==============================================================================
-function OpenPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
 
 const
   //The SlopesEqual function places the most limits on coordinate values
@@ -665,23 +776,10 @@ const
 
 implementation
 
-{$IFNDEF CPUX86}
-uses
-  DelphiDoom.Renderer.ClipperX87;
-{$ENDIF}
-
 //NOTE: The Clipper library has been developed with software that uses an
 //inverted Y axis display. Therefore 'above' and 'below' in the code's comments
 //will reflect this. For example: given coord A (0,20) and coord B (0,10),
 //A.Y would be considered BELOW B.Y to correctly understand the comments.
-
-const
-  Horizontal: Double = -3.4e+38;
-
-  Unassigned: Integer = -1;
-  Skip: Integer = -2; //flag for the edge that closes an open path
-  Tolerance: double = 1.0E-15;
-  Two_Pi: double = 2 * PI;
 
 resourcestring
   rsDoMaxima = 'DoMaxima error';
@@ -703,11 +801,12 @@ resourcestring
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TPolyNode.GetChild(Index: Integer): TPolyNode;
+function TPolyNode.GetChild(AIndex: Integer): TPolyNode;
 begin
-  if (Index < 0) or (Index >= FCount) then
-    raise Exception.Create('TPolyNode range error: ' + inttostr(Index));
-  Result := FChilds[Index];
+  if (AIndex < 0) or (AIndex >= FCount) then
+    // stile-ok: S18 literal message of the library
+    raise Exception.Create('TPolyNode range error: ' + inttostr(AIndex));
+  Result := FChilds[AIndex];
 end;
 
 //==============================================================================
@@ -716,16 +815,16 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TPolyNode.AddChild(PolyNode: TPolyNode);
+procedure TPolyNode.AddChild(APolyNode: TPolyNode);
 begin
   if FCount = FBuffLen then
   begin
     Inc(FBuffLen, 16);
     SetLength(FChilds, FBuffLen);
   end;
-  PolyNode.FParent := self;
-  PolyNode.FIndex := FCount;
-  FChilds[FCount] := PolyNode;
+  APolyNode.FParent := self;
+  APolyNode.FIndex := FCount;
+  FChilds[FCount] := APolyNode;
   Inc(FCount);
 end;
 
@@ -737,14 +836,14 @@ end;
 //==============================================================================
 function TPolyNode.IsHoleNode: boolean;
 var
-  Node: TPolyNode;
+  LNode: TPolyNode;
 begin
   Result := True;
-  Node := FParent;
-  while Assigned(Node) do
+  LNode := FParent;
+  while Assigned(LNode) do
   begin
     Result := not Result;
-    Node := Node.FParent;
+    LNode := LNode.FParent;
   end;
 end;
 
@@ -800,10 +899,10 @@ end;
 //==============================================================================
 procedure TPolyTree.Clear;
 var
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to high(FAllNodes) do
-    FAllNodes[I].Free;
+  for LI := 0 to high(FAllNodes) do
+    FAllNodes[LI].Free;
   FAllNodes := nil;
   FBuffLen := 16;
   SetLength(FChilds, FBuffLen);
@@ -852,15 +951,15 @@ end;
 // CompareUInt64
 //
 //==============================================================================
-function CompareUInt64(const i, j: Int64): Integer;
+class function TClipper.CompareUInt64(const AI, AJ: Int64): Integer;
 begin
-  if Int64Rec(i).Hi < Int64Rec(j).Hi then
+  if Int64Rec(AI).Hi < Int64Rec(AJ).Hi then
     Result := -1
-  else if Int64Rec(i).Hi > Int64Rec(j).Hi then
+  else if Int64Rec(AI).Hi > Int64Rec(AJ).Hi then
     Result := 1
-  else if Int64Rec(i).Lo < Int64Rec(j).Lo then
+  else if Int64Rec(AI).Lo < Int64Rec(AJ).Lo then
     Result := -1
-  else if Int64Rec(i).Lo > Int64Rec(j).Lo then
+  else if Int64Rec(AI).Lo > Int64Rec(AJ).Lo then
     Result := 1
   else
     Result := 0;
@@ -872,14 +971,12 @@ end;
 // UInt64LT
 //
 //==============================================================================
-function UInt64LT(const i, j: Int64): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.UInt64LT(const AI, AJ: Int64): Boolean;
 begin
 {$IFDEF UInt64Support}
-  Result := UInt64(i) < UInt64(j);
+  Result := UInt64(AI) < UInt64(AJ);
 {$ELSE}
-  Result := CompareUInt64(i, j) = -1;
+  Result := CompareUInt64(AI, AJ) = -1;
 {$ENDIF}
 end;
 
@@ -888,14 +985,12 @@ end;
 // UInt64GT
 //
 //==============================================================================
-function UInt64GT(const i, j: Int64): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.UInt64GT(const AI, AJ: Int64): Boolean;
 begin
 {$IFDEF UInt64Support}
-  Result := UInt64(i) > UInt64(j);
+  Result := UInt64(AI) > UInt64(AJ);
 {$ELSE}
-  Result := CompareUInt64(i, j) = 1;
+  Result := CompareUInt64(AI, AJ) = 1;
 {$ENDIF}
 end;
 {$OVERFLOWCHECKS ON}
@@ -907,16 +1002,6 @@ end;
 const
   Mask32Bits = $FFFFFFFF;
 
-type
-
-  //nb: TInt128.Lo is typed Int64 instead of UInt64 to provide Delphi 7
-  //compatability. However while UInt64 isn't a recognised type in
-  //Delphi 7, it can still be used in typecasts.
-  TInt128 = record
-    Hi   : Int64;
-    Lo   : Int64;
-  end;
-
 {$OVERFLOWCHECKS OFF}
 
 //==============================================================================
@@ -924,16 +1009,16 @@ type
 // Int128Negate
 //
 //==============================================================================
-procedure Int128Negate(var Val: TInt128);
+class procedure TClipper.Int128Negate(var AVal: TInt128);
 begin
-  if Val.Lo = 0 then
+  if AVal.Lo = 0 then
   begin
-    Val.Hi := -Val.Hi;
+    AVal.Hi := -AVal.Hi;
   end
   else
   begin
-    Val.Lo := -Val.Lo;
-    Val.Hi := not Val.Hi;
+    AVal.Lo := -AVal.Lo;
+    AVal.Hi := not AVal.Hi;
   end;
 end;
 
@@ -943,10 +1028,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128(const val: Int64): TInt128; overload;
+class function TClipper.Int128(const AVal: Int64): TInt128;
 begin
-  Result.Lo := val;
-  if val < 0 then
+  Result.Lo := AVal;
+  if AVal < 0 then
     Result.Hi := -1
   else
     Result.Hi := 0;
@@ -958,9 +1043,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Equal(const Int1, Int2: TInt128): Boolean;
+class function TClipper.Int128Equal(const AInt1, AInt2: TInt128): Boolean;
 begin
-  Result := (Int1.Lo = Int2.Lo) and (Int1.Hi = Int2.Hi);
+  Result := (AInt1.Lo = AInt2.Lo) and (AInt1.Hi = AInt2.Hi);
 end;
 
 //==============================================================================
@@ -969,12 +1054,12 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128LessThan(const Int1, Int2: TInt128): Boolean;
+class function TClipper.Int128LessThan(const AInt1, AInt2: TInt128): Boolean;
 begin
-  if (Int1.Hi <> Int2.Hi) then
-    Result := Int1.Hi < Int2.Hi
+  if (AInt1.Hi <> AInt2.Hi) then
+    Result := AInt1.Hi < AInt2.Hi
   else
-    Result := UInt64LT(Int1.Lo, Int2.Lo);
+    Result := UInt64LT(AInt1.Lo, AInt2.Lo);
 end;
 
 //==============================================================================
@@ -983,9 +1068,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128IsNegative(const Int: TInt128): Boolean;
+class function TClipper.Int128IsNegative(const AInt: TInt128): Boolean;
 begin
-  Result := Int.Hi < 0;
+  Result := AInt.Hi < 0;
 end;
 
 //==============================================================================
@@ -994,9 +1079,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128IsPositive(const Int: TInt128): Boolean;
+class function TClipper.Int128IsPositive(const AInt: TInt128): Boolean;
 begin
-  Result := (Int.Hi > 0) or ((Int.Hi = 0) and (Int.Lo <> 0));
+  Result := (AInt.Hi > 0) or ((AInt.Hi = 0) and (AInt.Lo <> 0));
 end;
 
 //==============================================================================
@@ -1005,11 +1090,11 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Add(const Int1, Int2: TInt128): TInt128;
+class function TClipper.Int128Add(const AInt1, AInt2: TInt128): TInt128;
 begin
-  Result.Lo := Int1.Lo + Int2.Lo;
-  Result.Hi := Int1.Hi + Int2.Hi;
-  if UInt64LT(Result.Lo, Int1.Lo) then
+  Result.Lo := AInt1.Lo + AInt2.Lo;
+  Result.Hi := AInt1.Hi + AInt2.Hi;
+  if UInt64LT(Result.Lo, AInt1.Lo) then
     Inc(Result.Hi);
 end;
 
@@ -1019,11 +1104,11 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Sub(const Int1, Int2: TInt128): TInt128;
+class function TClipper.Int128Sub(const AInt1, AInt2: TInt128): TInt128;
 begin
-  Result.Hi := Int1.Hi - Int2.Hi;
-  Result.Lo := Int1.Lo - Int2.Lo;
-  if UInt64GT(Result.Lo, Int1.Lo) then
+  Result.Hi := AInt1.Hi - AInt2.Hi;
+  Result.Lo := AInt1.Lo - AInt2.Lo;
+  if UInt64GT(Result.Lo, AInt1.Lo) then
     Dec(Result.Hi);
 end;
 
@@ -1033,39 +1118,39 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Mul(Int1, Int2: Int64): TInt128;
+class function TClipper.Int128Mul(AInt1, AInt2: Int64): TInt128;
 var
-  A, B, C: Int64;
-  Int1Hi, Int1Lo, Int2Hi, Int2Lo: Int64;
-  Negate: Boolean;
+  LA, LB, LC: Int64;
+  LInt1Hi, LInt1Lo, LInt2Hi, LInt2Lo: Int64;
+  LNegate: Boolean;
 begin
   //save the Result's sign before clearing both sign bits ...
-  Negate := (Int1 < 0) <> (Int2 < 0);
-  if Int1 < 0 then
-    Int1 := -Int1;
-  if Int2 < 0 then
-    Int2 := -Int2;
+  LNegate := (AInt1 < 0) <> (AInt2 < 0);
+  if AInt1 < 0 then
+    AInt1 := -AInt1;
+  if AInt2 < 0 then
+    AInt2 := -AInt2;
 
-  Int1Hi := Int1 shr 32;
-  Int1Lo := Int1 and Mask32Bits;
-  Int2Hi := Int2 shr 32;
-  Int2Lo := Int2 and Mask32Bits;
+  LInt1Hi := AInt1 shr 32;
+  LInt1Lo := AInt1 and Mask32Bits;
+  LInt2Hi := AInt2 shr 32;
+  LInt2Lo := AInt2 and Mask32Bits;
 
-  A := Int1Hi * Int2Hi;
-  B := Int1Lo * Int2Lo;
+  LA := LInt1Hi * LInt2Hi;
+  LB := LInt1Lo * LInt2Lo;
   //because the high (sign) bits in both int1Hi & int2Hi have been zeroed,
   //there's no risk of 64 bit overflow in the following assignment
   //(ie: $7FFFFFFF*$FFFFFFFF + $7FFFFFFF*$FFFFFFFF < 64bits)
-  C := Int1Hi * Int2Lo + Int2Hi * Int1Lo;
+  LC := LInt1Hi * LInt2Lo + LInt2Hi * LInt1Lo;
   //Result = A shl 64 + C shl 32 + B ...
-  Result.Hi := A + (C shr 32);
-  A := C shl 32;
+  Result.Hi := LA + (LC shr 32);
+  LA := LC shl 32;
 
-  Result.Lo := A + B;
-  if UInt64LT(Result.Lo, A) then
+  Result.Lo := LA + LB;
+  if UInt64LT(Result.Lo, LA) then
     Inc(Result.Hi);
 
-  if Negate then
+  if LNegate then
     Int128Negate(Result);
 end;
 
@@ -1075,82 +1160,84 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Div(Dividend, Divisor: TInt128{; out Remainder: TInt128}): TInt128;
+// stile-ok: S10 the parameters are modified in the body
+class function TClipper.Int128Div(ADividend, ADivisor: TInt128{; out Remainder: TInt128}): TInt128;
 var
-  Cntr: TInt128;
-  Negate: Boolean;
+  LCntr: TInt128;
+  LNegate: Boolean;
 begin
-  if (Divisor.Lo = 0) and (Divisor.Hi = 0) then
+  if (ADivisor.Lo = 0) and (ADivisor.Hi = 0) then
+    // stile-ok: S18 literal message of the library
     raise Exception.create('int128Div error: divide by zero');
 
-  Negate := (Divisor.Hi < 0) <> (Dividend.Hi < 0);
-  if Dividend.Hi < 0 then
-    Int128Negate(Dividend);
-  if Divisor.Hi < 0 then
-    Int128Negate(Divisor);
+  LNegate := (ADivisor.Hi < 0) <> (ADividend.Hi < 0);
+  if ADividend.Hi < 0 then
+    Int128Negate(ADividend);
+  if ADivisor.Hi < 0 then
+    Int128Negate(ADivisor);
 
-  if Int128LessThan(Divisor, Dividend) then
+  if Int128LessThan(ADivisor, ADividend) then
   begin
     Result.Hi := 0;
     Result.Lo := 0;
-    Cntr.Lo := 1;
-    Cntr.Hi := 0;
+    LCntr.Lo := 1;
+    LCntr.Hi := 0;
     //while (Dividend >= Divisor) do
-    while not Int128LessThan(Dividend, Divisor) do
+    while not Int128LessThan(ADividend, ADivisor) do
     begin
       //divisor := divisor shl 1;
-      Divisor.Hi := Divisor.Hi shl 1;
-      if Divisor.Lo < 0 then Inc(Divisor.Hi);
-      Divisor.Lo := Divisor.Lo shl 1;
+      ADivisor.Hi := ADivisor.Hi shl 1;
+      if ADivisor.Lo < 0 then Inc(ADivisor.Hi);
+      ADivisor.Lo := ADivisor.Lo shl 1;
 
       //Cntr := Cntr shl 1;
-      Cntr.Hi := Cntr.Hi shl 1;
-      if Cntr.Lo < 0 then Inc(Cntr.Hi);
-      Cntr.Lo := Cntr.Lo shl 1;
+      LCntr.Hi := LCntr.Hi shl 1;
+      if LCntr.Lo < 0 then Inc(LCntr.Hi);
+      LCntr.Lo := LCntr.Lo shl 1;
     end;
     //Divisor := Divisor shr 1;
-    Divisor.Lo := Divisor.Lo shr 1;
-    if Divisor.Hi and $1 = $1 then
-      Int64Rec(Divisor.Lo).Hi := Cardinal(Int64Rec(Divisor.Lo).Hi) or $80000000;
-    Divisor.Hi := Divisor.Hi shr 1;
+    ADivisor.Lo := ADivisor.Lo shr 1;
+    if ADivisor.Hi and $1 = $1 then
+      Int64Rec(ADivisor.Lo).Hi := Cardinal(Int64Rec(ADivisor.Lo).Hi) or $80000000;
+    ADivisor.Hi := ADivisor.Hi shr 1;
 
     //Cntr := Cntr shr 1;
-    Cntr.Lo := Cntr.Lo shr 1;
-    if Cntr.Hi and $1 = $1 then
-      Int64Rec(Cntr.Lo).Hi := Cardinal(Int64Rec(Cntr.Lo).Hi) or $80000000;
-    Cntr.Hi := Cntr.Hi shr 1;
+    LCntr.Lo := LCntr.Lo shr 1;
+    if LCntr.Hi and $1 = $1 then
+      Int64Rec(LCntr.Lo).Hi := Cardinal(Int64Rec(LCntr.Lo).Hi) or $80000000;
+    LCntr.Hi := LCntr.Hi shr 1;
 
     //while (Cntr > 0) do
-    while not ((Cntr.Hi = 0) and (Cntr.Lo = 0)) do
+    while not ((LCntr.Hi = 0) and (LCntr.Lo = 0)) do
     begin
       //if ( Dividend >= Divisor) then
-      if not Int128LessThan(Dividend, Divisor) then
+      if not Int128LessThan(ADividend, ADivisor) then
       begin
         //Dividend := Dividend - Divisor;
-        Dividend := Int128Sub(Dividend, Divisor);
+        ADividend := Int128Sub(ADividend, ADivisor);
 
         //Result := Result or Cntr;
-        Result.Hi := Result.Hi or Cntr.Hi;
-        Result.Lo := Result.Lo or Cntr.Lo;
+        Result.Hi := Result.Hi or LCntr.Hi;
+        Result.Lo := Result.Lo or LCntr.Lo;
       end;
       //Divisor := Divisor shr 1;
-      Divisor.Lo := Divisor.Lo shr 1;
-      if Divisor.Hi and $1 = $1 then
-        Int64Rec(Divisor.Lo).Hi := Cardinal(Int64Rec(Divisor.Lo).Hi) or $80000000;
-      Divisor.Hi := Divisor.Hi shr 1;
+      ADivisor.Lo := ADivisor.Lo shr 1;
+      if ADivisor.Hi and $1 = $1 then
+        Int64Rec(ADivisor.Lo).Hi := Cardinal(Int64Rec(ADivisor.Lo).Hi) or $80000000;
+      ADivisor.Hi := ADivisor.Hi shr 1;
 
       //Cntr := Cntr shr 1;
-      Cntr.Lo := Cntr.Lo shr 1;
-      if Cntr.Hi and $1 = $1 then
-        Int64Rec(Cntr.Lo).Hi := Cardinal(Int64Rec(Cntr.Lo).Hi) or $80000000;
-      Cntr.Hi := Cntr.Hi shr 1;
+      LCntr.Lo := LCntr.Lo shr 1;
+      if LCntr.Hi and $1 = $1 then
+        Int64Rec(LCntr.Lo).Hi := Cardinal(Int64Rec(LCntr.Lo).Hi) or $80000000;
+      LCntr.Hi := LCntr.Hi shr 1;
     end;
-    if Negate then Int128Negate(Result);
+    if LNegate then Int128Negate(Result);
     //Remainder := Dividend;
   end
-  else if (Divisor.Hi = Dividend.Hi) and (Divisor.Lo = Dividend.Lo) then
+  else if (ADivisor.Hi = ADividend.Hi) and (ADivisor.Lo = ADividend.Lo) then
   begin
-    if Negate then
+    if LNegate then
       Result := Int128(-1)
     else
       Result := Int128(1);
@@ -1167,22 +1254,23 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128AsDouble(val: TInt128): Double;
+// stile-ok: S10 const would change the code of the library
+class function TClipper.Int128AsDouble(AVal: TInt128): Double;
 const
   shift64: Double = 18446744073709551616.0;
 var
-  lo: Int64;
+  LLo: Int64;
 begin
-  if (val.Hi < 0) then
+  if (AVal.Hi < 0) then
   begin
-    lo := -val.Lo;
-    if lo = 0 then
-      Result := val.Hi * shift64
+    LLo := -AVal.Lo;
+    if LLo = 0 then
+      Result := AVal.Hi * shift64
     else
-      Result := -(not val.Hi * shift64 + UInt64(lo));
+      Result := -(not AVal.Hi * shift64 + UInt64(LLo));
   end
   else
-    Result := val.Hi * shift64 + UInt64(val.Lo);
+    Result := AVal.Hi * shift64 + UInt64(AVal.Lo);
 end;
 //------------------------------------------------------------------------------
 
@@ -1198,18 +1286,18 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointCount(Pts: POutPt): Integer;
+class function TClipper.PointCount(APts: POutPt): Integer;
 var
-  P: POutPt;
+  LP: POutPt;
 begin
   Result := 0;
-  if not Assigned(Pts) then
+  if not Assigned(APts) then
     Exit;
-  P := Pts;
+  LP := APts;
   repeat
     Inc(Result);
-    P := P.Next;
-  until P = Pts;
+    LP := LP.Next;
+  until LP = APts;
 end;
 
 //==============================================================================
@@ -1218,11 +1306,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointsEqual(const P1, P2: TIntPoint): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.PointsEqual(const AP1, AP2: TIntPoint): Boolean;
 begin
-  Result := (P1.X = P2.X) and (P1.Y = P2.Y);
+  Result := (AP1.X = AP2.X) and (AP1.Y = AP2.Y);
 end;
 //------------------------------------------------------------------------------
 
@@ -1233,11 +1319,11 @@ end;
 // IntPoint
 //
 //==============================================================================
-function IntPoint(const X, Y: Int64; Z: Int64 = 0): TIntPoint;
+class function TClipper.IntPoint(const AX, AY: Int64; AZ: Int64): TIntPoint;
 begin
-  Result.X := X;
-  Result.Y := Y;
-  Result.Z := Z;
+  Result.X := AX;
+  Result.Y := AY;
+  Result.Z := AZ;
 end;
 
 //==============================================================================
@@ -1246,11 +1332,11 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IntPoint(const X, Y: Double; Z: Double = 0): TIntPoint;
+class function TClipper.IntPoint(const AX, AY: Double; AZ: Double): TIntPoint;
 begin
-  Result.X := Round(X);
-  Result.Y := Round(Y);
-  Result.Z := Round(Z);
+  Result.X := Round(AX);
+  Result.Y := Round(AY);
+  Result.Z := Round(AZ);
 end;
 //------------------------------------------------------------------------------
 
@@ -1261,10 +1347,10 @@ end;
 // IntPoint
 //
 //==============================================================================
-function IntPoint(const X, Y: cInt): TIntPoint;
+class function TClipper.IntPoint(const AX, AY: cInt): TIntPoint;
 begin
-  Result.X := X;
-  Result.Y := Y;
+  Result.X := AX;
+  Result.Y := AY;
 end;
 
 //==============================================================================
@@ -1273,10 +1359,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IntPoint(const X, Y: Double): TIntPoint;
+class function TClipper.IntPoint(const AX, AY: Double): TIntPoint;
 begin
-  Result.X := Round(X);
-  Result.Y := Round(Y);
+  Result.X := Round(AX);
+  Result.Y := Round(AY);
 end;
 
 {$ENDIF}
@@ -1287,10 +1373,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DoublePoint(const X, Y: Double): TDoublePoint;
+class function TClipper.DoublePoint(const AX, AY: Double): TDoublePoint;
 begin
-  Result.X := X;
-  Result.Y := Y;
+  Result.X := AX;
+  Result.Y := AY;
 end;
 
 //==============================================================================
@@ -1299,10 +1385,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DoublePoint(const Ip: TIntPoint): TDoublePoint;
+class function TClipper.DoublePoint(const AIp: TIntPoint): TDoublePoint;
 begin
-  Result.X := Ip.X;
-  Result.Y := Ip.Y;
+  Result.X := AIp.X;
+  Result.Y := AIp.Y;
 end;
 
 //==============================================================================
@@ -1311,21 +1397,21 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Area(const Pts: TPath): Double;
+class function TClipper.Area(const APts: TPath): Double;
 var
-  I, J, Cnt: Integer;
-  D: Double;
+  LI, LJ, LCnt: Integer;
+  LD: Double;
 begin
   Result := 0.0;
-  Cnt := Length(Pts);
-  if Cnt < 3 then
+  LCnt := Length(APts);
+  if LCnt < 3 then
     Exit;
-  J := cnt - 1;
-  for I := 0 to Cnt - 1 do
+  LJ := LCnt - 1;
+  for LI := 0 to LCnt - 1 do
   begin
-    D := (Pts[j].X + Pts[i].X);
-    Result := Result + D * (Pts[j].Y - Pts[i].Y);
-    J := I;
+    LD := (APts[LJ].X + APts[LI].X);
+    Result := Result + LD * (APts[LJ].Y - APts[LI].Y);
+    LJ := LI;
   end;
   Result := -Result * 0.5;
 end;
@@ -1336,19 +1422,19 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Area(Op: POutPt): Double; overload;
+class function TClipper.Area(AOp: POutPt): Double;
 var
-  op2: POutPt;
-  d2: Double;
+  LOp2: POutPt;
+  LD2: Double;
 begin
   Result := 0;
-  op2 := op;
-  if Assigned(op2) then
+  LOp2 := AOp;
+  if Assigned(LOp2) then
     repeat
-      d2 := op2.Prev.Pt.X + op2.Pt.X;
-      Result := Result + d2 * (op2.Prev.Pt.Y - op2.Pt.Y);
-      op2 := op2.Next;
-    until op2 = op;
+      LD2 := LOp2.Prev.Pt.X + LOp2.Pt.X;
+      Result := Result + LD2 * (LOp2.Prev.Pt.Y - LOp2.Pt.Y);
+      LOp2 := LOp2.Next;
+    until LOp2 = AOp;
   Result := Result * 0.5;
 end;
 
@@ -1358,9 +1444,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Area(OutRec: POutRec): Double; overload;
+class function TClipper.Area(AOutRec: POutRec): Double;
 begin
-  Result := Area(OutRec.Pts);
+  Result := Area(AOutRec.Pts);
 end;
 
 //==============================================================================
@@ -1369,9 +1455,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Orientation(const Pts: TPath): Boolean;
+class function TClipper.Orientation(const APts: TPath): Boolean;
 begin
-  Result := Area(Pts) >= 0;
+  Result := Area(APts) >= 0;
 end;
 
 //==============================================================================
@@ -1380,14 +1466,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ReversePath(const Pts: TPath): TPath;
+class function TClipper.ReversePath(const APts: TPath): TPath;
 var
-  I, HighI: Integer;
+  LI, LHighI: Integer;
 begin
-  HighI := high(Pts);
-  SetLength(Result, HighI + 1);
-  for I := 0 to HighI do
-    Result[I] := Pts[HighI - I];
+  LHighI := high(APts);
+  SetLength(Result, LHighI + 1);
+  for LI := 0 to LHighI do
+    Result[LI] := APts[LHighI - LI];
 end;
 
 //==============================================================================
@@ -1396,18 +1482,18 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ReversePaths(const Pts: TPaths): TPaths;
+class function TClipper.ReversePaths(const APts: TPaths): TPaths;
 var
-  I, J, highJ: Integer;
+  LI, LJ, LHighJ: Integer;
 begin
-  I := length(Pts);
-  SetLength(Result, I);
-  for I := 0 to I - 1 do
+  LI := length(APts);
+  SetLength(Result, LI);
+  for LI := 0 to LI - 1 do
   begin
-    highJ := high(Pts[I]);
-    SetLength(Result[I], highJ + 1);
-    for J := 0 to highJ do
-      Result[I][J] := Pts[I][highJ - J];
+    LHighJ := high(APts[LI]);
+    SetLength(Result[LI], LHighJ + 1);
+    for LJ := 0 to LHighJ do
+      Result[LI][LJ] := APts[LI][LHighJ - LJ];
   end;
 end;
 
@@ -1417,14 +1503,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetBounds(const polys: TPaths): TIntRect;
+class function TClipper.GetBounds(const APolys: TPaths): TIntRect;
 var
-  I,J,Len: Integer;
+  LI,LJ,LLen: Integer;
 begin
-  Len := Length(polys);
-  I := 0;
-  while (I < Len) and (Length(polys[I]) = 0) do inc(I);
-  if (I = Len) then
+  LLen := Length(APolys);
+  LI := 0;
+  while (LI < LLen) and (Length(APolys[LI]) = 0) do inc(LI);
+  if (LI = LLen) then
   begin
     with Result do
     begin
@@ -1435,21 +1521,21 @@ begin
     end;
     Exit;
   end;
-  Result.Left := polys[I][0].X;
+  Result.Left := APolys[LI][0].X;
   Result.Right := Result.Left;
-  Result.Top := polys[I][0].Y;
+  Result.Top := APolys[LI][0].Y;
   Result.Bottom := Result.Top;
-  for I := I to Len - 1 do
-    for J := 0 to High(polys[I]) do
+  for LI := LI to LLen - 1 do
+    for LJ := 0 to High(APolys[LI]) do
     begin
-      if polys[I][J].X < Result.Left then
-        Result.Left := polys[I][J].X
-      else if polys[I][J].X > Result.Right then
-        Result.Right := polys[I][J].X;
-      if polys[I][J].Y < Result.Top then
-        Result.Top := polys[I][J].Y
-      else if polys[I][J].Y > Result.Bottom then
-        Result.Bottom := polys[I][J].Y;
+      if APolys[LI][LJ].X < Result.Left then
+        Result.Left := APolys[LI][LJ].X
+      else if APolys[LI][LJ].X > Result.Right then
+        Result.Right := APolys[LI][LJ].X;
+      if APolys[LI][LJ].Y < Result.Top then
+        Result.Top := APolys[LI][LJ].Y
+      else if APolys[LI][LJ].Y > Result.Bottom then
+        Result.Bottom := APolys[LI][LJ].Y;
     end;
 end;
 
@@ -1459,73 +1545,73 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointInPolygon (const pt: TIntPoint; const poly: TPath): Integer;
+class function TClipper.PointInPolygon (const APt: TIntPoint; const APoly: TPath): Integer;
 var
-  i, cnt: Integer;
-  d, d2, d3: double; //use cInt ???
-  ip, ipNext: TIntPoint;
+  LI, LCnt: Integer;
+  LD, LD2, LD3: double; //use cInt ???
+  LIp, LIpNext: TIntPoint;
 begin
   //returns 0 if False, +1 if True, -1 if pt ON polygon boundary
   //http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.88.5498&rep=rep1&type=pdf
   //nb: if poly bounds are known, test them first before calling this function.
   Result := 0;
-  cnt := Length(poly);
-  if cnt < 3 then
+  LCnt := Length(APoly);
+  if LCnt < 3 then
     Exit;
-  ip := poly[0];
-  for i := 1 to cnt do
+  LIp := APoly[0];
+  for LI := 1 to LCnt do
   begin
-    if i < cnt then ipNext := poly[i]
-    else ipNext := poly[0];
+    if LI < LCnt then LIpNext := APoly[LI]
+    else LIpNext := APoly[0];
 
-    if (ipNext.Y = pt.Y) then
+    if (LIpNext.Y = APt.Y) then
     begin
-      if (ipNext.X = pt.X) or ((ip.Y = pt.Y) and
-        ((ipNext.X > pt.X) = (ip.X < pt.X))) then
+      if (LIpNext.X = APt.X) or ((LIp.Y = APt.Y) and
+        ((LIpNext.X > APt.X) = (LIp.X < APt.X))) then
       begin
         Result := -1;
         Exit;
       end;
     end;
 
-    if ((ip.Y < pt.Y) <> (ipNext.Y < pt.Y)) then
+    if ((LIp.Y < APt.Y) <> (LIpNext.Y < APt.Y)) then
     begin
-      if (ip.X >= pt.X) then
+      if (LIp.X >= APt.X) then
       begin
-        if (ipNext.X > pt.X) then
+        if (LIpNext.X > APt.X) then
           Result := 1 - Result
         else
         begin
-          d2 := (ip.X - pt.X);
-          d3 := (ipNext.X - pt.X);
-          d := d2 * (ipNext.Y - pt.Y) - d3 * (ip.Y - pt.Y);
-          if (d = 0) then
+          LD2 := (LIp.X - APt.X);
+          LD3 := (LIpNext.X - APt.X);
+          LD := LD2 * (LIpNext.Y - APt.Y) - LD3 * (LIp.Y - APt.Y);
+          if (LD = 0) then
           begin
             Result := -1;
             Exit;
           end;
-          if ((d > 0) = (ipNext.Y > ip.Y)) then
+          if ((LD > 0) = (LIpNext.Y > LIp.Y)) then
             Result := 1 - Result;
         end;
       end
       else
       begin
-        if ipNext.X > pt.X then
+        if LIpNext.X > APt.X then
         begin
-          d2 := (ip.X - pt.X);
-          d3 := (ipNext.X - pt.X);
-          d := d2 * (ipNext.Y - pt.Y) - d3 * (ip.Y - pt.Y);
-          if d = 0 then
+          LD2 := (LIp.X - APt.X);
+          LD3 := (LIpNext.X - APt.X);
+          LD := LD2 * (LIpNext.Y - APt.Y) - LD3 * (LIp.Y - APt.Y);
+          if LD = 0 then
           begin
             Result := -1;
             Exit;
           end;
-          if (d > 0) = (ipNext.Y > ip.Y) then
+          if (LD > 0) = (LIpNext.Y > LIp.Y) then
             Result := 1 - Result;
         end;
       end;
     end;
-    ip := ipNext;
+    LIp := LIpNext;
   end;
 end;
 
@@ -1537,69 +1623,69 @@ end;
 //http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.88.5498&rep=rep1&type=pdf
 //
 //==============================================================================
-function PointInPolygon (const pt: TIntPoint; ops: POutPt): Integer; overload;
+class function TClipper.PointInPolygon (const APt: TIntPoint; AOps: POutPt): Integer;
 var
-  d, d2, d3: double; //nb: double not cInt avoids potential overflow errors
-  opStart: POutPt;
-  pt1, ptN: TIntPoint;
+  LD, LD2, LD3: double; //nb: double not cInt avoids potential overflow errors
+  LOpStart: POutPt;
+  LPt1, LPtN: TIntPoint;
 begin
   //returns 0 if False, +1 if True, -1 if pt ON polygon boundary
   Result := 0;
-  opStart := ops;
-  pt1.X := ops.Pt.X; pt1.Y := ops.Pt.Y;
+  LOpStart := AOps;
+  LPt1.X := AOps.Pt.X; LPt1.Y := AOps.Pt.Y;
   repeat
-    ops := ops.Next;
-    ptN.X := ops.Pt.X; ptN.Y := ops.Pt.Y;
+    AOps := AOps.Next;
+    LPtN.X := AOps.Pt.X; LPtN.Y := AOps.Pt.Y;
 
-    if (ptN.Y = pt.Y) then
+    if (LPtN.Y = APt.Y) then
     begin
-      if (ptN.X = pt.X) or ((pt1.Y = pt.Y) and
-        ((ptN.X > pt.X) = (pt1.X < pt.X))) then
+      if (LPtN.X = APt.X) or ((LPt1.Y = APt.Y) and
+        ((LPtN.X > APt.X) = (LPt1.X < APt.X))) then
       begin
         Result := -1;
         Exit;
       end;
     end;
 
-    if (pt1.Y < pt.Y) <> (ptN.Y < pt.Y) then
+    if (LPt1.Y < APt.Y) <> (LPtN.Y < APt.Y) then
     begin
-      if pt1.X >= pt.X then
+      if LPt1.X >= APt.X then
       begin
-        if ptN.X > pt.X then
+        if LPtN.X > APt.X then
           Result := 1 - Result
         else
         begin
-          d2 := (pt1.X - pt.X);
-          d3 := (ptN.X - pt.X);
-          d := d2 * (ptN.Y - pt.Y) - d3 * (pt1.Y - pt.Y);
-          if (d = 0) then
+          LD2 := (LPt1.X - APt.X);
+          LD3 := (LPtN.X - APt.X);
+          LD := LD2 * (LPtN.Y - APt.Y) - LD3 * (LPt1.Y - APt.Y);
+          if (LD = 0) then
           begin
             Result := -1;
             Exit;
           end;
-          if (d > 0) = (ptN.Y > pt1.Y) then
+          if (LD > 0) = (LPtN.Y > LPt1.Y) then
             Result := 1 - Result;
         end;
       end
       else
       begin
-        if (ptN.X > pt.X) then
+        if (LPtN.X > APt.X) then
         begin
-          d2 := (pt1.X - pt.X);
-          d3 := (ptN.X - pt.X);
-          d := d2 * (ptN.Y - pt.Y) - d3 * (pt1.Y - pt.Y);
-          if (d = 0) then
+          LD2 := (LPt1.X - APt.X);
+          LD3 := (LPtN.X - APt.X);
+          LD := LD2 * (LPtN.Y - APt.Y) - LD3 * (LPt1.Y - APt.Y);
+          if (LD = 0) then
           begin
             Result := -1;
             Exit;
           end;
-          if ((d > 0) = (ptN.Y > pt1.Y)) then
+          if ((LD > 0) = (LPtN.Y > LPt1.Y)) then
             Result := 1 - Result;
         end;
       end;
     end;
-    pt1 := ptN;
-  until ops = opStart;
+    LPt1 := LPtN;
+  until AOps = LOpStart;
 end;
 
 //==============================================================================
@@ -1608,22 +1694,22 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function Poly2ContainsPoly1(OutPt1, OutPt2: POutPt): Boolean;
+class function TClipper.Poly2ContainsPoly1(AOutPt1, AOutPt2: POutPt): Boolean;
 var
-  res: integer;
-  op: POutPt;
+  LRes: integer;
+  LOp: POutPt;
 begin
-  op := OutPt1;
+  LOp := AOutPt1;
   repeat
     //nb: PointInPolygon returns 0 if False, +1 if True, -1 if pt on polygon
-    res := PointInPolygon(op.Pt, OutPt2);
-    if (res >= 0) then
+    LRes := PointInPolygon(LOp.Pt, AOutPt2);
+    if (LRes >= 0) then
     begin
-      Result := res > 0;
+      Result := LRes > 0;
       Exit;
     end;
-    op := op.Next;
-  until op = OutPt1;
+    LOp := LOp.Next;
+  until LOp = AOutPt1;
   Result := True; //all points on line => Result = True
 end;
 
@@ -1633,17 +1719,17 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesEqual(E1, E2: PEdge;
-  UseFullInt64Range: Boolean): Boolean; overload;
+class function TClipper.SlopesEqual(AE1, AE2: PEdge;
+  AUseFullInt64Range: Boolean): Boolean;
 begin
 {$IFNDEF use_int32}
-  if UseFullInt64Range then
-    Result := Int128Equal(Int128Mul(E1.Top.Y - E1.Bot.Y, E2.Top.X - E2.Bot.X),
-      Int128Mul(E1.Top.X - E1.Bot.X, E2.Top.Y - E2.Bot.Y))
+  if AUseFullInt64Range then
+    Result := Int128Equal(Int128Mul(AE1.Top.Y - AE1.Bot.Y, AE2.Top.X - AE2.Bot.X),
+      Int128Mul(AE1.Top.X - AE1.Bot.X, AE2.Top.Y - AE2.Bot.Y))
   else
 {$ENDIF}
-    Result := (E1.Top.Y - E1.Bot.Y) * (E2.Top.X - E2.Bot.X) =
-      (E1.Top.X - E1.Bot.X) * (E2.Top.Y - E2.Bot.Y);
+    Result := (AE1.Top.Y - AE1.Bot.Y) * (AE2.Top.X - AE2.Bot.X) =
+      (AE1.Top.X - AE1.Bot.X) * (AE2.Top.Y - AE2.Bot.Y);
 end;
 
 //==============================================================================
@@ -1652,16 +1738,16 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesEqual(const Pt1, Pt2, Pt3: TIntPoint;
-  UseFullInt64Range: Boolean): Boolean; overload;
+class function TClipper.SlopesEqual(const APt1, APt2, APt3: TIntPoint;
+  AUseFullInt64Range: Boolean): Boolean;
 begin
 {$IFNDEF use_int32}
-  if UseFullInt64Range then
+  if AUseFullInt64Range then
     Result := Int128Equal(
-      Int128Mul(Pt1.Y - Pt2.Y, Pt2.X - Pt3.X), Int128Mul(Pt1.X - Pt2.X, Pt2.Y - Pt3.Y))
+      Int128Mul(APt1.Y - APt2.Y, APt2.X - APt3.X), Int128Mul(APt1.X - APt2.X, APt2.Y - APt3.Y))
   else
 {$ENDIF}
-    Result := (Pt1.Y - Pt2.Y) *(Pt2.X - Pt3.X) = (Pt1.X - Pt2.X) * (Pt2.Y - Pt3.Y);
+    Result := (APt1.Y - APt2.Y) *(APt2.X - APt3.X) = (APt1.X - APt2.X) * (APt2.Y - APt3.Y);
 end;
 
 //==============================================================================
@@ -1670,17 +1756,17 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesEqual(const L1a, L1b, L2a, L2b: TIntPoint;
-  UseFullInt64Range: Boolean): Boolean; overload;
+class function TClipper.SlopesEqual(const AL1a, AL1b, AL2a, AL2b: TIntPoint;
+  AUseFullInt64Range: Boolean): Boolean;
 begin
 {$IFNDEF use_int32}
-  if UseFullInt64Range then
+  if AUseFullInt64Range then
     Result := Int128Equal(
-      Int128Mul(L1a.Y - L1b.Y, L2a.X - L2b.X), Int128Mul(L2a.Y - L2b.Y, L1a.X - L1b.X))
+      Int128Mul(AL1a.Y - AL1b.Y, AL2a.X - AL2b.X), Int128Mul(AL2a.Y - AL2b.Y, AL1a.X - AL1b.X))
   else
 {$ENDIF}
   //dy1 * dx2 = dy2 * dx1
-  Result := (L1a.Y - L1b.Y) * (L2a.X - L2b.X) = (L2a.Y - L2b.Y) * (L1a.X - L1b.X);
+  Result := (AL1a.Y - AL1b.Y) * (AL2a.X - AL2b.X) = (AL2a.Y - AL2b.Y) * (AL1a.X - AL1b.X);
 end;
 
 (*****************************************************************************
@@ -1695,12 +1781,12 @@ end;
 // GetDx
 //
 //==============================================================================
-function GetDx(const Pt1, Pt2: TIntPoint): Double;
+class function TClipper.GetDx(const APt1, APt2: TIntPoint): Double;
 begin
-  if (Pt1.Y = Pt2.Y) then
+  if (APt1.Y = APt2.Y) then
     Result := Horizontal
   else
-    Result := (Pt2.X - Pt1.X) / (Pt2.Y - Pt1.Y);
+    Result := (APt2.X - APt1.X) / (APt2.Y - APt1.Y);
 end;
 
 //==============================================================================
@@ -1709,21 +1795,19 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SetDx(E: PEdge);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.SetDx(AE: PEdge);
 var
-  dy: cInt;
+  LDy: cInt;
 begin
-  dy := (E.Top.Y - E.Bot.Y);
-  if dy = 0 then
-    E.Dx := Horizontal
+  LDy := (AE.Top.Y - AE.Bot.Y);
+  if LDy = 0 then
+    AE.Dx := Horizontal
   else
 {$IFDEF CPUX86}
-    E.Dx := (E.Top.X - E.Bot.X) / dy;
+    AE.Dx := (AE.Top.X - AE.Bot.X) / LDy;
 {$ELSE}
     // issue #40: the quotient has the 64 bits of mantissa of the 32 bit FPU before it is stored in a Double
-    E.Dx := TRendererClipperX87.InverseSlope(E.Top.X - E.Bot.X, dy);
+    AE.Dx := TRendererClipperX87.InverseSlope(AE.Top.X - AE.Bot.X, LDy);
 {$ENDIF}
 end;
 
@@ -1733,11 +1817,9 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function IsHorizontal(E: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsHorizontal(AE: PEdge): Boolean;
 begin
-  Result := E.Dx = Horizontal;
+  Result := AE.Dx = Horizontal;
 end;
 
 //==============================================================================
@@ -1746,15 +1828,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure Swap(var val1, val2: cInt);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.Swap(var AVal1, AVal2: cInt);
 var
-  tmp: cInt;
+  LTmp: cInt;
 begin
-  tmp := val1;
-  val1 := val2;
-  val2 := tmp;
+  LTmp := AVal1;
+  AVal1 := AVal2;
+  AVal2 := LTmp;
 end;
 
 //==============================================================================
@@ -1763,15 +1843,13 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SwapSides(Edge1, Edge2: PEdge);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.SwapSides(AEdge1, AEdge2: PEdge);
 var
-  Side: TEdgeSide;
+  LSide: TEdgeSide;
 begin
-  Side := Edge1.Side;
-  Edge1.Side := Edge2.Side;
-  Edge2.Side := Side;
+  LSide := AEdge1.Side;
+  AEdge1.Side := AEdge2.Side;
+  AEdge2.Side := LSide;
 end;
 
 //==============================================================================
@@ -1780,15 +1858,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SwapPolyIndexes(Edge1, Edge2: PEdge);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.SwapPolyIndexes(AEdge1, AEdge2: PEdge);
 var
-  OutIdx: Integer;
+  LOutIdx: Integer;
 begin
-  OutIdx := Edge1.OutIdx;
-  Edge1.OutIdx := Edge2.OutIdx;
-  Edge2.OutIdx := OutIdx;
+  LOutIdx := AEdge1.OutIdx;
+  AEdge1.OutIdx := AEdge2.OutIdx;
+  AEdge2.OutIdx := LOutIdx;
 end;
 
 //==============================================================================
@@ -1797,11 +1873,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function NextIsHorz(Edge: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.NextIsHorz(AEdge: PEdge): Boolean;
 begin
-  Result := assigned(Edge.NextInLML) and (Edge.NextInLML.Dx = Horizontal);
+  Result := assigned(AEdge.NextInLML) and (AEdge.NextInLML.Dx = Horizontal);
 end;
 
 //==============================================================================
@@ -1810,14 +1884,12 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function NextIsHorzAt(Edge: PEdge; Y: cInt): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.NextIsHorzAt(AEdge: PEdge; AY: cInt): Boolean;
 begin
   Result :=
-    (Edge.Top.Y = Y) and
-    Assigned(Edge.NextInLML) and
-   (Edge.NextInLML.Dx = Horizontal);
+    (AEdge.Top.Y = AY) and
+    Assigned(AEdge.NextInLML) and
+   (AEdge.NextInLML.Dx = Horizontal);
 end;
 
 //==============================================================================
@@ -1826,38 +1898,36 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TopX(Edge: PEdge; const currentY: cInt): cInt;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.TopX(AEdge: PEdge; const ACurrentY: cInt): cInt;
 begin
-  if currentY = Edge.Top.Y then
-    Result := Edge.Top.X
-  else if Edge.Top.X = Edge.Bot.X then
-    Result := Edge.Bot.X
+  if ACurrentY = AEdge.Top.Y then
+    Result := AEdge.Top.X
+  else if AEdge.Top.X = AEdge.Bot.X then
+    Result := AEdge.Bot.X
   else
 {$IFDEF CPUX86}
-    Result := Edge.Bot.X + Round(Edge.Dx * (currentY - Edge.Bot.Y));
+    Result := AEdge.Bot.X + Round(AEdge.Dx * (ACurrentY - AEdge.Bot.Y));
 {$ELSE}
-    Result := Edge.Bot.X + TRendererClipperX87.RoundOffset(Edge.Dx, currentY - Edge.Bot.Y);
+    Result := AEdge.Bot.X + TRendererClipperX87.RoundOffset(AEdge.Dx, ACurrentY - AEdge.Bot.Y);
 {$ENDIF}
 end;
 //------------------------------------------------------------------------------
 
 {$IFDEF use_xyz}
-Procedure SetZ(var Pt: TIntPoint; E1, E2: PEdge; ZFillFunc: TZFillCallback);
+class Procedure TClipper.SetZ(var APt: TIntPoint; AE1, AE2: PEdge; AZFillFunc: TZFillCallback);
 begin
-  if (Pt.Z <> 0) or not assigned(ZFillFunc) then
+  if (APt.Z <> 0) or not assigned(AZFillFunc) then
     Exit
-  else if PointsEqual(Pt, E1.Bot) then
-    Pt.Z := E1.Bot.Z
-  else if PointsEqual(Pt, E2.Bot) then
-    Pt.Z := E2.Bot.Z
-  else if PointsEqual(Pt, E1.Top) then
-    Pt.Z := E1.Top.Z
-  else if PointsEqual(Pt, E2.Top) then
-    Pt.Z := E2.Top.Z
+  else if PointsEqual(APt, AE1.Bot) then
+    APt.Z := AE1.Bot.Z
+  else if PointsEqual(APt, AE2.Bot) then
+    APt.Z := AE2.Bot.Z
+  else if PointsEqual(APt, AE1.Top) then
+    APt.Z := AE1.Top.Z
+  else if PointsEqual(APt, AE2.Top) then
+    APt.Z := AE2.Top.Z
   else
-    ZFillFunc(E1.Bot, E1.Top, E2.Bot, E2.Top, Pt);
+    AZFillFunc(AE1.Bot, AE1.Top, AE2.Bot, AE2.Top, APt);
 end;
 //------------------------------------------------------------------------------
 {$ENDIF}
@@ -1867,74 +1937,74 @@ end;
 // IntersectPointEx
 //
 //==============================================================================
-procedure IntersectPointEx(Edge1, Edge2: PEdge; out ip: TIntPoint);
+class procedure TClipper.IntersectPointEx(AEdge1, AEdge2: PEdge; out AIp: TIntPoint);
 var
-  B1,B2,M: Double;
+  LB1,LB2,LM: Double;
 begin
 {$IFDEF use_xyz}
-  ip.Z := 0;
+  AIp.Z := 0;
 {$ENDIF}
-  if (edge1.Dx = edge2.Dx) then
+  if (AEdge1.Dx = AEdge2.Dx) then
   begin
-    ip.Y := edge1.Curr.Y;
-    ip.X := TopX(edge1, ip.Y);
+    AIp.Y := AEdge1.Curr.Y;
+    AIp.X := TopX(AEdge1, AIp.Y);
     Exit;
   end;
 
-  if Edge1.Dx = 0 then
+  if AEdge1.Dx = 0 then
   begin
-    ip.X := Edge1.Bot.X;
-    if Edge2.Dx = Horizontal then
-      ip.Y := Edge2.Bot.Y
+    AIp.X := AEdge1.Bot.X;
+    if AEdge2.Dx = Horizontal then
+      AIp.Y := AEdge2.Bot.Y
     else
     begin
 {$IFDEF CPUX86}
-      with Edge2^ do
-        B2 := Bot.Y - (Bot.X / Dx);
-      ip.Y := round(ip.X / Edge2.Dx + B2);
+      with AEdge2^ do
+        LB2 := Bot.Y - (Bot.X / Dx);
+      AIp.Y := round(AIp.X / AEdge2.Dx + LB2);
 {$ELSE}
-      B2 := TRendererClipperX87.VerticalIntercept(Edge2.Bot.X, Edge2.Bot.Y, Edge2.Dx);
-      ip.Y := TRendererClipperX87.RoundAtX(ip.X, Edge2.Dx, B2);
+      LB2 := TRendererClipperX87.VerticalIntercept(AEdge2.Bot.X, AEdge2.Bot.Y, AEdge2.Dx);
+      AIp.Y := TRendererClipperX87.RoundAtX(AIp.X, AEdge2.Dx, LB2);
 {$ENDIF}
     end;
   end
-  else if Edge2.Dx = 0 then
+  else if AEdge2.Dx = 0 then
   begin
-    ip.X := Edge2.Bot.X;
-    if Edge1.Dx = Horizontal then
-      ip.Y := Edge1.Bot.Y
+    AIp.X := AEdge2.Bot.X;
+    if AEdge1.Dx = Horizontal then
+      AIp.Y := AEdge1.Bot.Y
     else
     begin
 {$IFDEF CPUX86}
-      with Edge1^ do
-        B1 := Bot.Y - (Bot.X / Dx);
-      ip.Y := round(ip.X/Edge1.Dx + B1);
+      with AEdge1^ do
+        LB1 := Bot.Y - (Bot.X / Dx);
+      AIp.Y := round(AIp.X/AEdge1.Dx + LB1);
 {$ELSE}
-      B1 := TRendererClipperX87.VerticalIntercept(Edge1.Bot.X, Edge1.Bot.Y, Edge1.Dx);
-      ip.Y := TRendererClipperX87.RoundAtX(ip.X, Edge1.Dx, B1);
+      LB1 := TRendererClipperX87.VerticalIntercept(AEdge1.Bot.X, AEdge1.Bot.Y, AEdge1.Dx);
+      AIp.Y := TRendererClipperX87.RoundAtX(AIp.X, AEdge1.Dx, LB1);
 {$ENDIF}
     end;
   end
   else
   begin
 {$IFDEF CPUX86}
-    with Edge1^ do B1 := Bot.X - Bot.Y * Dx;
-    with Edge2^ do B2 := Bot.X - Bot.Y * Dx;
-    M := (B2-B1) / (Edge1.Dx - Edge2.Dx);
-    ip.Y := round(M);
-    if Abs(Edge1.Dx) < Abs(Edge2.Dx) then
-      ip.X := round(Edge1.Dx * M + B1)
+    with AEdge1^ do LB1 := Bot.X - Bot.Y * Dx;
+    with AEdge2^ do LB2 := Bot.X - Bot.Y * Dx;
+    LM := (LB2-LB1) / (AEdge1.Dx - AEdge2.Dx);
+    AIp.Y := round(LM);
+    if Abs(AEdge1.Dx) < Abs(AEdge2.Dx) then
+      AIp.X := round(AEdge1.Dx * LM + LB1)
     else
-      ip.X := round(Edge2.Dx * M + B2);
+      AIp.X := round(AEdge2.Dx * LM + LB2);
 {$ELSE}
-    B1 := TRendererClipperX87.Intercept(Edge1.Bot.X, Edge1.Bot.Y, Edge1.Dx);
-    B2 := TRendererClipperX87.Intercept(Edge2.Bot.X, Edge2.Bot.Y, Edge2.Dx);
-    M := TRendererClipperX87.CrossingY(B1, B2, Edge1.Dx, Edge2.Dx);
-    ip.Y := round(M);
-    if Abs(Edge1.Dx) < Abs(Edge2.Dx) then
-      ip.X := TRendererClipperX87.RoundAtY(Edge1.Dx, M, B1)
+    LB1 := TRendererClipperX87.Intercept(AEdge1.Bot.X, AEdge1.Bot.Y, AEdge1.Dx);
+    LB2 := TRendererClipperX87.Intercept(AEdge2.Bot.X, AEdge2.Bot.Y, AEdge2.Dx);
+    LM := TRendererClipperX87.CrossingY(LB1, LB2, AEdge1.Dx, AEdge2.Dx);
+    AIp.Y := round(LM);
+    if Abs(AEdge1.Dx) < Abs(AEdge2.Dx) then
+      AIp.X := TRendererClipperX87.RoundAtY(AEdge1.Dx, LM, LB1)
     else
-      ip.X := TRendererClipperX87.RoundAtY(Edge2.Dx, M, B2);
+      AIp.X := TRendererClipperX87.RoundAtY(AEdge2.Dx, LM, LB2);
 {$ENDIF}
   end;
 
@@ -1944,25 +2014,25 @@ begin
   //indicating intersections when there really aren't any. Also, floating point
   //imprecision can incorrectly place an intersect point beyond/above an Edge.
   //Therfore, further adjustment to IP is warranted ...
-  if (ip.Y < Edge1.Top.Y) or (ip.Y < Edge2.Top.Y) then
+  if (AIp.Y < AEdge1.Top.Y) or (AIp.Y < AEdge2.Top.Y) then
   begin
     //Find the lower top of the two edges and compare X's at this Y.
     //If Edge1's X is greater than Edge2's X then it's fair to assume an
     //intersection really has occurred...
-    if (Edge1.Top.Y > Edge2.Top.Y) then
-      ip.Y := edge1.Top.Y else
-      ip.Y := edge2.Top.Y;
-    if Abs(Edge1.Dx) < Abs(Edge2.Dx) then
-      ip.X := TopX(Edge1, ip.Y) else
-      ip.X := TopX(Edge2, ip.Y);
+    if (AEdge1.Top.Y > AEdge2.Top.Y) then
+      AIp.Y := AEdge1.Top.Y else
+      AIp.Y := AEdge2.Top.Y;
+    if Abs(AEdge1.Dx) < Abs(AEdge2.Dx) then
+      AIp.X := TopX(AEdge1, AIp.Y) else
+      AIp.X := TopX(AEdge2, AIp.Y);
   end;
   //finally, don't allow 'ip' to be BELOW curr.Y (ie bottom of scanbeam) ...
-  if (ip.Y > Edge1.Curr.Y) then
+  if (AIp.Y > AEdge1.Curr.Y) then
   begin
-    ip.Y := Edge1.Curr.Y;
-    if (abs(Edge1.Dx) > abs(Edge2.Dx)) then //ie use more vertical edge
-      ip.X := TopX(Edge2, ip.Y) else
-      ip.X := TopX(Edge1, ip.Y);
+    AIp.Y := AEdge1.Curr.Y;
+    if (abs(AEdge1.Dx) > abs(AEdge2.Dx)) then //ie use more vertical edge
+      AIp.X := TopX(AEdge2, AIp.Y) else
+      AIp.X := TopX(AEdge1, AIp.Y);
   end;
 end;
 
@@ -1972,19 +2042,19 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure ReversePolyPtLinks(PP: POutPt);
+class procedure TClipper.ReversePolyPtLinks(APP: POutPt);
 var
-  Pp1,Pp2: POutPt;
+  LPp1,LPp2: POutPt;
 begin
-  if not Assigned(PP) then
+  if not Assigned(APP) then
     Exit;
-  Pp1 := PP;
+  LPp1 := APP;
   repeat
-    Pp2:= Pp1.Next;
-    Pp1.Next := Pp1.Prev;
-    Pp1.Prev := Pp2;
-    Pp1 := Pp2;
-  until Pp1 = PP;
+    LPp2:= LPp1.Next;
+    LPp1.Next := LPp1.Prev;
+    LPp1.Prev := LPp2;
+    LPp1 := LPp2;
+  until LPp1 = APP;
 end;
 
 //==============================================================================
@@ -1993,15 +2063,15 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Pt2IsBetweenPt1AndPt3(const Pt1, Pt2, Pt3: TIntPoint): Boolean;
+class function TClipper.Pt2IsBetweenPt1AndPt3(const APt1, APt2, APt3: TIntPoint): Boolean;
 begin
   //nb: assumes collinearity.
-  if PointsEqual(Pt1, Pt3) or PointsEqual(Pt1, Pt2) or PointsEqual(Pt3, Pt2) then
+  if PointsEqual(APt1, APt3) or PointsEqual(APt1, APt2) or PointsEqual(APt3, APt2) then
     Result := False
-  else if (Pt1.X <> Pt3.X) then
-    Result := (Pt2.X > Pt1.X) = (Pt2.X < Pt3.X)
+  else if (APt1.X <> APt3.X) then
+    Result := (APt2.X > APt1.X) = (APt2.X < APt3.X)
   else
-    Result := (Pt2.Y > Pt1.Y) = (Pt2.Y < Pt3.Y);
+    Result := (APt2.Y > APt1.Y) = (APt2.Y < APt3.Y);
 end;
 
 //==============================================================================
@@ -2010,35 +2080,35 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetOverlap(const A1, A2, B1, B2: cInt; out Left, Right: cInt): Boolean;
+class function TClipper.GetOverlap(const AA1, AA2, AB1, AB2: cInt; out ALeft, ARight: cInt): Boolean;
 begin
-  if (A1 < A2) then
+  if (AA1 < AA2) then
   begin
-    if (B1 < B2) then
+    if (AB1 < AB2) then
     begin
-      Left := Max(A1, B1);
-      Right := Min(A2, B2);
+      ALeft := Max(AA1, AB1);
+      ARight := Min(AA2, AB2);
     end
     else
     begin
-      Left := Max(A1, B2);
-      Right := Min(A2, B1);
+      ALeft := Max(AA1, AB2);
+      ARight := Min(AA2, AB1);
     end;
   end
   else
   begin
-    if (B1 < B2) then
+    if (AB1 < AB2) then
     begin
-      Left := Max(A2, B1);
-      Right := Min(A1, B2);
+      ALeft := Max(AA2, AB1);
+      ARight := Min(AA1, AB2);
     end
     else
     begin
-      Left := Max(A2, B2);
-      Right := Min(A1, B1);
+      ALeft := Max(AA2, AB2);
+      ARight := Min(AA1, AB1);
     end
   end;
-  Result := Left < Right;
+  Result := ALeft < ARight;
 end;
 
 //==============================================================================
@@ -2047,15 +2117,15 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure UpdateOutPtIdxs(OutRec: POutRec);
+class procedure TClipper.UpdateOutPtIdxs(AOutRec: POutRec);
 var
-  op: POutPt;
+  LOp: POutPt;
 begin
-  op := OutRec.Pts;
+  LOp := AOutRec.Pts;
   repeat
-    op.Idx := OutRec.Idx;
-    op := op.Prev;
-  until op = OutRec.Pts;
+    LOp.Idx := AOutRec.Idx;
+    LOp := LOp.Prev;
+  until LOp = AOutRec.Pts;
 end;
 
 //==============================================================================
@@ -2064,19 +2134,19 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure RangeTest(const Pt: TIntPoint; var Use64BitRange: Boolean);
+class procedure TClipper.RangeTest(const APt: TIntPoint; var AUse64BitRange: Boolean);
 begin
-  if Use64BitRange then
+  if AUse64BitRange then
   begin
-    if (Pt.X > HiRange) or (Pt.Y > HiRange) or
-      (-Pt.X > HiRange) or (-Pt.Y > HiRange) then
+    if (APt.X > HiRange) or (APt.Y > HiRange) or
+      (-APt.X > HiRange) or (-APt.Y > HiRange) then
         raise exception.Create(rsInvalidInt);
   end
-  else if (Pt.X > LoRange) or (Pt.Y > LoRange) or
-    (-Pt.X > LoRange) or (-Pt.Y > LoRange) then
+  else if (APt.X > LoRange) or (APt.Y > LoRange) or
+    (-APt.X > LoRange) or (-APt.Y > LoRange) then
   begin
-    Use64BitRange := True;
-    RangeTest(Pt, Use64BitRange);
+    AUse64BitRange := True;
+    RangeTest(APt, AUse64BitRange);
   end;
 end;
 
@@ -2086,14 +2156,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure ReverseHorizontal(E: PEdge);
+class procedure TClipper.ReverseHorizontal(AE: PEdge);
 begin
   //swap horizontal edges' top and bottom x's so they follow the natural
   //progression of the bounds - ie so their xbots will align with the
   //adjoining lower Edge. [Helpful in the ProcessHorizontal() method.]
-  Swap(E.Top.X, E.Bot.X);
+  Swap(AE.Top.X, AE.Bot.X);
 {$IFDEF use_xyz}
-  Swap(E.Top.Z, E.Bot.Z);
+  Swap(AE.Top.Z, AE.Bot.Z);
 {$ENDIF}
 end;
 
@@ -2103,15 +2173,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure InitEdge(E, Next, Prev: PEdge;
-  const Pt: TIntPoint);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.InitEdge(AE, ANext, APrev: PEdge;
+  const APt: TIntPoint);
 begin
-  E.Curr := Pt;
-  E.Next := Next;
-  E.Prev := Prev;
-  E.OutIdx := Unassigned;
+  AE.Curr := APt;
+  AE.Next := ANext;
+  AE.Prev := APrev;
+  AE.OutIdx := Unassigned;
 end;
 
 //==============================================================================
@@ -2120,22 +2188,20 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure InitEdge2(E: PEdge; PolyType: TPolyType);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.InitEdge2(AE: PEdge; APolyType: TPolyType);
 begin
-  if E.Curr.Y >= E.Next.Curr.Y then
+  if AE.Curr.Y >= AE.Next.Curr.Y then
   begin
-    E.Bot := E.Curr;
-    E.Top := E.Next.Curr;
+    AE.Bot := AE.Curr;
+    AE.Top := AE.Next.Curr;
   end
   else
   begin
-    E.Top := E.Curr;
-    E.Bot := E.Next.Curr;
+    AE.Top := AE.Curr;
+    AE.Bot := AE.Next.Curr;
   end;
-  SetDx(E);
-  E.PolyType := PolyType;
+  SetDx(AE);
+  AE.PolyType := APolyType;
 end;
 
 //==============================================================================
@@ -2144,15 +2210,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function RemoveEdge(E: PEdge): PEdge;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.RemoveEdge(AE: PEdge): PEdge;
 begin
   //removes E from double_linked_list (but without disposing from memory)
-  E.Prev.Next := E.Next;
-  E.Next.Prev := E.Prev;
-  Result := E.Next;
-  E.Prev := nil; //flag as removed (see ClipperBase.Clear)
+  AE.Prev.Next := AE.Next;
+  AE.Next.Prev := AE.Prev;
+  Result := AE.Next;
+  AE.Prev := nil; //flag as removed (see ClipperBase.Clear)
 end;
 
 //==============================================================================
@@ -2161,32 +2225,30 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function FindNextLocMin(E: PEdge): PEdge;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.FindNextLocMin(AE: PEdge): PEdge;
 var
-  E2: PEdge;
+  LE2: PEdge;
 begin
   while True do
   begin
-    while not PointsEqual(E.Bot, E.Prev.Bot) or PointsEqual(E.Curr, E.Top) do
-      E := E.Next;
-    if (E.Dx <> Horizontal) and (E.Prev.Dx <> Horizontal) then
+    while not PointsEqual(AE.Bot, AE.Prev.Bot) or PointsEqual(AE.Curr, AE.Top) do
+      AE := AE.Next;
+    if (AE.Dx <> Horizontal) and (AE.Prev.Dx <> Horizontal) then
       Break;
-    while (E.Prev.Dx = Horizontal) do
-      E := E.Prev;
-    E2 := E; //E2 == first horizontal
-    while (E.Dx = Horizontal) do
-      E := E.Next;
-    if (E.Top.Y = E.Prev.Bot.Y) then
+    while (AE.Prev.Dx = Horizontal) do
+      AE := AE.Prev;
+    LE2 := AE; //E2 == first horizontal
+    while (AE.Dx = Horizontal) do
+      AE := AE.Next;
+    if (AE.Top.Y = AE.Prev.Bot.Y) then
       Continue; //ie just an intermediate horz.
     //E == first edge past horizontals
-    if E2.Prev.Bot.X < E.Bot.X then
-      E := E2;
+    if LE2.Prev.Bot.X < AE.Bot.X then
+      AE := LE2;
     //E is first horizontal when CW and first past horizontals when CCW
     break;
   end;
-  Result := E;
+  Result := AE;
 end;
 
 //==============================================================================
@@ -2195,24 +2257,24 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetUnitNormal(const Pt1, Pt2: TIntPoint): TDoublePoint;
+class function TClipper.GetUnitNormal(const APt1, APt2: TIntPoint): TDoublePoint;
 var
-  Dx, Dy, F: Single;
+  LDx, LDy, LF: Single;
 begin
-  if (Pt2.X = Pt1.X) and (Pt2.Y = Pt1.Y) then
+  if (APt2.X = APt1.X) and (APt2.Y = APt1.Y) then
   begin
     Result.X := 0;
     Result.Y := 0;
     Exit;
   end;
 
-  Dx := (Pt2.X - Pt1.X);
-  Dy := (Pt2.Y - Pt1.Y);
-  F := 1 / Hypot(Dx, Dy);
-  Dx := Dx * F;
-  Dy := Dy * F;
-  Result.X := Dy;
-  Result.Y := -Dx
+  LDx := (APt2.X - APt1.X);
+  LDy := (APt2.Y - APt1.Y);
+  LF := 1 / Hypot(LDx, LDy);
+  LDx := LDx * LF;
+  LDy := LDy * LF;
+  Result.X := LDy;
+  Result.Y := -LDx
 end;
 
 //==============================================================================
@@ -2255,75 +2317,75 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipperBase.ProcessBound(E: PEdge; NextIsForward: Boolean): PEdge;
+function TClipperBase.ProcessBound(AE: PEdge; ANextIsForward: Boolean): PEdge;
 var
-  EStart, Horz: PEdge;
-  locMin: PLocalMinimum;
+  LEStart, LHorz: PEdge;
+  LLocMin: PLocalMinimum;
 begin
-  Result := E;
-  if (E.OutIdx = Skip) then
+  Result := AE;
+  if (AE.OutIdx = Skip) then
   begin
     //check if there are edges beyond the skip edge in the bound and if so
     //create another LocMin and calling ProcessBound once more ...
-    if NextIsForward then
+    if ANextIsForward then
     begin
-      while (E.Top.Y = E.Next.Bot.Y) do
-        E := E.Next;
+      while (AE.Top.Y = AE.Next.Bot.Y) do
+        AE := AE.Next;
       //don't include top horizontals here ...
-      while (E <> Result) and (E.Dx = Horizontal) do
-        E := E.Prev;
+      while (AE <> Result) and (AE.Dx = Horizontal) do
+        AE := AE.Prev;
     end
     else
     begin
-      while (E.Top.Y = E.Prev.Bot.Y) do
-        E := E.Prev;
-      while (E <> Result) and (E.Dx = Horizontal) do
-        E := E.Next;
+      while (AE.Top.Y = AE.Prev.Bot.Y) do
+        AE := AE.Prev;
+      while (AE <> Result) and (AE.Dx = Horizontal) do
+        AE := AE.Next;
     end;
-    if E = Result then
+    if AE = Result then
     begin
-      if NextIsForward then
-        Result := E.Next
+      if ANextIsForward then
+        Result := AE.Next
       else
-        Result := E.Prev;
+        Result := AE.Prev;
     end
     else
     begin
-      if NextIsForward then
-        E := Result.Next
+      if ANextIsForward then
+        AE := Result.Next
       else
-        E := Result.Prev;
-      new(locMin);
-      locMin.Y := E.Bot.Y;
-      locMin.LeftBound := nil;
-      locMin.RightBound := E;
-      E.WindDelta := 0;
-      Result := ProcessBound(E, NextIsForward);
-      FLocMinList.Add(locMin);
+        AE := Result.Prev;
+      new(LLocMin);
+      LLocMin.Y := AE.Bot.Y;
+      LLocMin.LeftBound := nil;
+      LLocMin.RightBound := AE;
+      AE.WindDelta := 0;
+      Result := ProcessBound(AE, ANextIsForward);
+      FLocMinList.Add(LLocMin);
     end;
     Exit;
   end;
 
-  if (E.Dx = Horizontal) then
+  if (AE.Dx = Horizontal) then
   begin
     //We need to be careful with open paths because this may not be a
     //True local minima (ie E may be following a skip edge).
     //Also, consecutive horz. edges may start heading left before going right.
-    if NextIsForward then
-      EStart := E.Prev
+    if ANextIsForward then
+      LEStart := AE.Prev
     else
-      EStart := E.Next;
-    if (EStart.Dx = Horizontal) then //ie an adjoining horizontal skip edge
+      LEStart := AE.Next;
+    if (LEStart.Dx = Horizontal) then //ie an adjoining horizontal skip edge
     begin
-      if (EStart.Bot.X <> E.Bot.X) and (EStart.Top.X <> E.Bot.X) then
-        ReverseHorizontal(E);
+      if (LEStart.Bot.X <> AE.Bot.X) and (LEStart.Top.X <> AE.Bot.X) then
+        TClipper.ReverseHorizontal(AE);
     end
-    else if (EStart.Bot.X <> E.Bot.X) then
-      ReverseHorizontal(E);
+    else if (LEStart.Bot.X <> AE.Bot.X) then
+      TClipper.ReverseHorizontal(AE);
   end;
 
-  EStart := E;
-  if NextIsForward then
+  LEStart := AE;
+  if ANextIsForward then
   begin
     while (Result.Top.Y = Result.Next.Bot.Y) and (Result.Next.OutIdx <> Skip) do
       Result := Result.Next;
@@ -2332,22 +2394,22 @@ begin
       //nb: at the top of a bound, horizontals are added to the bound
       //only when the preceding edge attaches to the horizontal's left vertex
       //unless a Skip edge is encountered when that becomes the top divide
-      Horz := Result;
-      while (Horz.Prev.Dx = Horizontal) do
-        Horz := Horz.Prev;
-      if (Horz.Prev.Top.X > Result.Next.Top.X) then
-        Result := Horz.Prev;
+      LHorz := Result;
+      while (LHorz.Prev.Dx = Horizontal) do
+        LHorz := LHorz.Prev;
+      if (LHorz.Prev.Top.X > Result.Next.Top.X) then
+        Result := LHorz.Prev;
     end;
-    while (E <> Result) do
+    while (AE <> Result) do
     begin
-      e.NextInLML := e.Next;
-      if (E.Dx = Horizontal) and (e <> EStart) and
-        (E.Bot.X <> E.Prev.Top.X) then
-        ReverseHorizontal(E);
-      E := E.Next;
+      AE.NextInLML := AE.Next;
+      if (AE.Dx = Horizontal) and (AE <> LEStart) and
+        (AE.Bot.X <> AE.Prev.Top.X) then
+        TClipper.ReverseHorizontal(AE);
+      AE := AE.Next;
     end;
-    if (e <> EStart) and (E.Dx = Horizontal) and (E.Bot.X <> E.Prev.Top.X) then
-      ReverseHorizontal(E);
+    if (AE <> LEStart) and (AE.Dx = Horizontal) and (AE.Bot.X <> AE.Prev.Top.X) then
+      TClipper.ReverseHorizontal(AE);
     Result := Result.Next; //move to the edge just beyond current bound
   end
   else
@@ -2356,22 +2418,22 @@ begin
       Result := Result.Prev;
     if (Result.Dx = Horizontal) and (Result.Prev.OutIdx <> Skip) then
     begin
-      Horz := Result;
-      while (Horz.Next.Dx = Horizontal) do Horz := Horz.Next;
-      if (Horz.Next.Top.X = Result.Prev.Top.X) or
-        (Horz.Next.Top.X > Result.Prev.Top.X) then
-          Result := Horz.Next;
+      LHorz := Result;
+      while (LHorz.Next.Dx = Horizontal) do LHorz := LHorz.Next;
+      if (LHorz.Next.Top.X = Result.Prev.Top.X) or
+        (LHorz.Next.Top.X > Result.Prev.Top.X) then
+          Result := LHorz.Next;
     end;
-    while E <> Result do
+    while AE <> Result do
     begin
-      e.NextInLML := e.Prev;
-      if (e.Dx = Horizontal) and (e <> EStart) and
-        (E.Bot.X <> E.Next.Top.X) then
-        ReverseHorizontal(E);
-      E := E.Prev;
+      AE.NextInLML := AE.Prev;
+      if (AE.Dx = Horizontal) and (AE <> LEStart) and
+        (AE.Bot.X <> AE.Next.Top.X) then
+        TClipper.ReverseHorizontal(AE);
+      AE := AE.Prev;
     end;
-    if (e <> EStart) and (E.Dx = Horizontal) and (E.Bot.X <> E.Next.Top.X) then
-      ReverseHorizontal(E);
+    if (AE <> LEStart) and (AE.Dx = Horizontal) and (AE.Bot.X <> AE.Next.Top.X) then
+      TClipper.ReverseHorizontal(AE);
     Result := Result.Prev; //move to the edge just beyond current bound
   end;
 end;
@@ -2382,203 +2444,203 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipperBase.AddPath(const Path: TPath;
-  PolyType: TPolyType; Closed: Boolean): Boolean;
+function TClipperBase.AddPath(const APath: TPath;
+  APolyType: TPolyType; AClosed: Boolean): Boolean;
 var
-  I, HighI: Integer;
-  Edges: PEdgeArray;
-  E, E2, EMin, EStart, ELoopStop: PEdge;
-  IsFlat, leftBoundIsForward: Boolean;
-  locMin: PLocalMinimum;
+  LI, LHighI: Integer;
+  LEdges: PEdgeArray;
+  LE, LE2, LEMin, LEStart, LELoopStop: PEdge;
+  LIsFlat, LLeftBoundIsForward: Boolean;
+  LLocMin: PLocalMinimum;
 begin
 {$IFDEF use_lines}
-  if not Closed and (polyType = ptClip) then
+  if not AClosed and (APolyType = ptClip) then
     raise exception.Create(rsOpenPath);
 {$ELSE}
-  if not Closed then
+  if not AClosed then
     raise exception.Create(rsOpenPath2);
 {$ENDIF}
 
   Result := False;
-  IsFlat := True;
+  LIsFlat := True;
 
   //1. Basic (first) edge initialization ...
-  HighI := High(Path);
-  if Closed then
-    while (HighI > 0) and PointsEqual(Path[HighI],Path[0]) do
-      Dec(HighI);
-  while (HighI > 0) and PointsEqual(Path[HighI],Path[HighI - 1]) do
-    Dec(HighI);
-  if (Closed and (HighI < 2)) or (not Closed and (HighI < 1)) then
+  LHighI := High(APath);
+  if AClosed then
+    while (LHighI > 0) and TClipper.PointsEqual(APath[LHighI],APath[0]) do
+      Dec(LHighI);
+  while (LHighI > 0) and TClipper.PointsEqual(APath[LHighI],APath[LHighI - 1]) do
+    Dec(LHighI);
+  if (AClosed and (LHighI < 2)) or (not AClosed and (LHighI < 1)) then
     Exit;
 
-  GetMem(Edges, SizeOf(TEdge) * (HighI + 1));
+  GetMem(LEdges, SizeOf(TEdge) * (LHighI + 1));
   try
-    FillChar(Edges^, sizeof(TEdge) * (HighI + 1), 0);
-    Edges[1].Curr := Path[1];
-    RangeTest(Path[0], FUse64BitRange);
-    RangeTest(Path[HighI], FUse64BitRange);
-    InitEdge(@Edges[0], @Edges[1], @Edges[HighI], Path[0]);
-    InitEdge(@Edges[HighI], @Edges[0], @Edges[HighI - 1], Path[HighI]);
-    for I := HighI - 1 downto 1 do
+    FillChar(LEdges^, sizeof(TEdge) * (LHighI + 1), 0);
+    LEdges[1].Curr := APath[1];
+    TClipper.RangeTest(APath[0], FUse64BitRange);
+    TClipper.RangeTest(APath[LHighI], FUse64BitRange);
+    TClipper.InitEdge(@LEdges[0], @LEdges[1], @LEdges[LHighI], APath[0]);
+    TClipper.InitEdge(@LEdges[LHighI], @LEdges[0], @LEdges[LHighI - 1], APath[LHighI]);
+    for LI := LHighI - 1 downto 1 do
     begin
-      RangeTest(Path[I], FUse64BitRange);
-      InitEdge(@Edges[I], @Edges[I + 1], @Edges[I - 1], Path[I]);
+      TClipper.RangeTest(APath[LI], FUse64BitRange);
+      TClipper.InitEdge(@LEdges[LI], @LEdges[LI + 1], @LEdges[LI - 1], APath[LI]);
     end;
   except
-    FreeMem(Edges);
+    FreeMem(LEdges);
     raise; //Range test fails
   end;
-  EStart := @Edges[0];
+  LEStart := @LEdges[0];
 
   //2. Remove duplicate vertices, and (when closed) collinear edges ...
-  E := EStart;
-  ELoopStop := EStart;
-  while (E <> E.Next) do //ie in case loop reduces to a single vertex
+  LE := LEStart;
+  LELoopStop := LEStart;
+  while (LE <> LE.Next) do //ie in case loop reduces to a single vertex
   begin
     //allow matching start and end points when not Closed ...
-    if PointsEqual(E.Curr, E.Next.Curr) and
-      (Closed or (E.Next <> EStart)) then
+    if TClipper.PointsEqual(LE.Curr, LE.Next.Curr) and
+      (AClosed or (LE.Next <> LEStart)) then
     begin
-      if E = EStart then EStart := E.Next;
-      E := RemoveEdge(E);
-      ELoopStop := E;
+      if LE = LEStart then LEStart := LE.Next;
+      LE := TClipper.RemoveEdge(LE);
+      LELoopStop := LE;
       Continue;
     end;
-    if (E.Prev = E.Next) then
+    if (LE.Prev = LE.Next) then
       Break //only two vertices
-    else if Closed and
-      SlopesEqual(E.Prev.Curr, E.Curr, E.Next.Curr, FUse64BitRange) and
+    else if AClosed and
+      TClipper.SlopesEqual(LE.Prev.Curr, LE.Curr, LE.Next.Curr, FUse64BitRange) and
       (not FPreserveCollinear or
-      not Pt2IsBetweenPt1AndPt3(E.Prev.Curr, E.Curr, E.Next.Curr)) then
+      not TClipper.Pt2IsBetweenPt1AndPt3(LE.Prev.Curr, LE.Curr, LE.Next.Curr)) then
     begin
       //Collinear edges are allowed for open paths but in closed paths
       //the default is to merge adjacent collinear edges into a single edge.
       //However, if the PreserveCollinear property is enabled, only overlapping
       //collinear edges (ie spikes) will be removed from closed paths.
-      if E = EStart then
-        EStart := E.Next;
-      E := RemoveEdge(E);
-      E := E.Prev;
-      ELoopStop := E;
+      if LE = LEStart then
+        LEStart := LE.Next;
+      LE := TClipper.RemoveEdge(LE);
+      LE := LE.Prev;
+      LELoopStop := LE;
       Continue;
     end;
-    E := E.Next;
+    LE := LE.Next;
     //todo - manage open paths which start and end at same point
-    if E = eLoopStop then
+    if LE = LELoopStop then
       Break;
-    if E = ELoopStop then
+    if LE = LELoopStop then
       Break;
   end;
 
-  if (not Closed and (E = E.Next)) or (Closed and (E.Prev = E.Next)) then
+  if (not AClosed and (LE = LE.Next)) or (AClosed and (LE.Prev = LE.Next)) then
   begin
-    FreeMem(Edges);
+    FreeMem(LEdges);
     Exit;
   end;
 
-  if not Closed then
+  if not AClosed then
   begin
     FHasOpenPaths := True;
-    EStart.Prev.OutIdx := Skip;
+    LEStart.Prev.OutIdx := Skip;
   end;
 
   //3. Do second stage of edge initialization ...
-  E := EStart;
+  LE := LEStart;
   repeat
-    InitEdge2(E, polyType);
-    E := E.Next;
-    if IsFlat and (E.Curr.Y <> EStart.Curr.Y) then
-      IsFlat := False;
-  until E = EStart;
+    TClipper.InitEdge2(LE, APolyType);
+    LE := LE.Next;
+    if LIsFlat and (LE.Curr.Y <> LEStart.Curr.Y) then
+      LIsFlat := False;
+  until LE = LEStart;
   //4. Finally, add edge bounds to LocalMinima list ...
 
   //Totally flat paths must be handled differently when adding them
   //to LocalMinima list to avoid endless loops etc ...
-  if (IsFlat) then
+  if (LIsFlat) then
   begin
-    if Closed then
+    if AClosed then
     begin
-      FreeMem(Edges);
+      FreeMem(LEdges);
       Exit;
     end;
-    new(locMin);
-    locMin.Y := E.Bot.Y;
-    locMin.LeftBound := nil;
-    locMin.RightBound := E;
-    locMin.RightBound.Side := esRight;
-    locMin.RightBound.WindDelta := 0;
+    new(LLocMin);
+    LLocMin.Y := LE.Bot.Y;
+    LLocMin.LeftBound := nil;
+    LLocMin.RightBound := LE;
+    LLocMin.RightBound.Side := esRight;
+    LLocMin.RightBound.WindDelta := 0;
     while True do
     begin
-      if E.Bot.X <> E.Prev.Top.X then ReverseHorizontal(E);
-      if E.Next.OutIdx = Skip then
+      if LE.Bot.X <> LE.Prev.Top.X then TClipper.ReverseHorizontal(LE);
+      if LE.Next.OutIdx = Skip then
         Break;
-      E.NextInLML := E.Next;
-      E := E.Next;
+      LE.NextInLML := LE.Next;
+      LE := LE.Next;
     end;
-    FLocMinList.Add(locMin);
+    FLocMinList.Add(LLocMin);
     Result := True;
-    FEdgeList.Add(Edges);
+    FEdgeList.Add(LEdges);
     Exit;
   end;
 
   Result := True;
-  FEdgeList.Add(Edges);
-  EMin := nil;
+  FEdgeList.Add(LEdges);
+  LEMin := nil;
 
   //workaround to avoid an endless loop in the while loop below when
   //open paths have matching start and end points ...
-  if PointsEqual(E.Prev.Bot, E.Prev.Top) then E := E.Next;
+  if TClipper.PointsEqual(LE.Prev.Bot, LE.Prev.Top) then LE := LE.Next;
 
   while True do
   begin
-    E := FindNextLocMin(E);
-    if (E = EMin) then
+    LE := TClipper.FindNextLocMin(LE);
+    if (LE = LEMin) then
       Break
-    else if (EMin = nil) then
-      EMin := E;
+    else if not Assigned(LEMin) then
+      LEMin := LE;
 
     //E and E.Prev now share a local minima (left aligned if horizontal).
     //Compare their slopes to find which starts which bound ...
-    new(locMin);
-    locMin.Y := E.Bot.Y;
-    if E.Dx < E.Prev.Dx then
+    new(LLocMin);
+    LLocMin.Y := LE.Bot.Y;
+    if LE.Dx < LE.Prev.Dx then
     begin
-      locMin.LeftBound := E.Prev;
-      locMin.RightBound := E; //can be horz when CW
-      leftBoundIsForward := False; //Q.nextInLML = Q.prev
+      LLocMin.LeftBound := LE.Prev;
+      LLocMin.RightBound := LE; //can be horz when CW
+      LLeftBoundIsForward := False; //Q.nextInLML = Q.prev
     end
     else
     begin
-      locMin.LeftBound := E;
-      locMin.RightBound := E.Prev; //can be horz when CCW
-      leftBoundIsForward := True; //Q.nextInLML = Q.next
+      LLocMin.LeftBound := LE;
+      LLocMin.RightBound := LE.Prev; //can be horz when CCW
+      LLeftBoundIsForward := True; //Q.nextInLML = Q.next
     end;
 
-    if not Closed then
-      locMin.LeftBound.WindDelta := 0
-    else if locMin.LeftBound.Next = locMin.RightBound then
-      locMin.LeftBound.WindDelta := -1
+    if not AClosed then
+      LLocMin.LeftBound.WindDelta := 0
+    else if LLocMin.LeftBound.Next = LLocMin.RightBound then
+      LLocMin.LeftBound.WindDelta := -1
     else
-      locMin.LeftBound.WindDelta := 1;
-    locMin.RightBound.WindDelta := -locMin.LeftBound.WindDelta;
+      LLocMin.LeftBound.WindDelta := 1;
+    LLocMin.RightBound.WindDelta := -LLocMin.LeftBound.WindDelta;
 
-    E := ProcessBound(locMin.LeftBound, leftBoundIsForward);
-    if E.OutIdx = Skip then
-      E := ProcessBound(E, leftBoundIsForward);
+    LE := ProcessBound(LLocMin.LeftBound, LLeftBoundIsForward);
+    if LE.OutIdx = Skip then
+      LE := ProcessBound(LE, LLeftBoundIsForward);
 
-    E2 := ProcessBound(locMin.RightBound, not leftBoundIsForward);
-    if E2.OutIdx = Skip then
-      E2 := ProcessBound(E2, not leftBoundIsForward);
+    LE2 := ProcessBound(LLocMin.RightBound, not LLeftBoundIsForward);
+    if LE2.OutIdx = Skip then
+      LE2 := ProcessBound(LE2, not LLeftBoundIsForward);
 
-    if (locMin.LeftBound.OutIdx = Skip) then
-      locMin.LeftBound := nil
-    else if (locMin.RightBound.OutIdx = Skip) then
-      locMin.RightBound := nil;
-    FLocMinList.Add(locMin);
+    if (LLocMin.LeftBound.OutIdx = Skip) then
+      LLocMin.LeftBound := nil
+    else if (LLocMin.RightBound.OutIdx = Skip) then
+      LLocMin.RightBound := nil;
+    FLocMinList.Add(LLocMin);
 
-    if not leftBoundIsForward then
-      E := E2;
+    if not LLeftBoundIsForward then
+      LE := LE2;
   end;
 end;
 
@@ -2588,14 +2650,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipperBase.AddPaths(const Paths: TPaths;
-  PolyType: TPolyType; Closed: Boolean): Boolean;
+function TClipperBase.AddPaths(const APaths: TPaths;
+  APolyType: TPolyType; AClosed: Boolean): Boolean;
 var
-  I: Integer;
+  LI: Integer;
 begin
   Result := False;
-  for I := 0 to high(Paths) do
-    if AddPath(Paths[I], PolyType, Closed) then
+  for LI := 0 to high(APaths) do
+    if AddPath(APaths[LI], APolyType, AClosed) then
       Result := True;
 end;
 
@@ -2607,12 +2669,12 @@ end;
 //==============================================================================
 procedure TClipperBase.Clear;
 var
-  I: Integer;
+  LI: Integer;
 begin
   DisposeLocalMinimaList;
   //dispose of Edges ...
-  for I := 0 to FEdgeList.Count - 1 do
-    FreeMem(PEdgeArray(fEdgeList[I]));
+  for LI := 0 to FEdgeList.Count - 1 do
+    FreeMem(PEdgeArray(fEdgeList[LI]));
   FEdgeList.Clear;
 
   FUse64BitRange := False;
@@ -2625,35 +2687,35 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperBase.InsertScanbeam(const Y: cInt);
+procedure TClipperBase.InsertScanbeam(const AY: cInt);
 var
-  newSb, sb: PScanbeam;
+  LNewSb, LSb: PScanbeam;
 begin
   //single-linked list: sorted descending, ignoring dups.
-  new(newSb);
-  newSb.Y := Y;
+  new(LNewSb);
+  LNewSb.Y := AY;
   if not Assigned(fScanbeam) then
   begin
-    FScanbeam := newSb;
-    newSb.Next := nil;
+    FScanbeam := LNewSb;
+    LNewSb.Next := nil;
   end
-  else if Y > FScanbeam.Y then
+  else if AY > FScanbeam.Y then
   begin
-    newSb.Next := FScanbeam;
-    FScanbeam := newSb;
+    LNewSb.Next := FScanbeam;
+    FScanbeam := LNewSb;
   end
   else
   begin
-    sb := FScanbeam;
-    while Assigned(sb.Next) and (Y <= sb.Next.Y) do
-      sb := sb.Next;
-    if Y <> sb.Y then
+    LSb := FScanbeam;
+    while Assigned(LSb.Next) and (AY <= LSb.Next.Y) do
+      LSb := LSb.Next;
+    if AY <> LSb.Y then
     begin
-      newSb.Next := sb.Next;
-      sb.Next := newSb;
+      LNewSb.Next := LSb.Next;
+      LSb.Next := LNewSb;
     end
     else
-      dispose(newSb);
+      dispose(LNewSb);
   end;
 end;
 
@@ -2663,17 +2725,17 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipperBase.PopScanbeam(out Y: cInt): Boolean;
+function TClipperBase.PopScanbeam(out AY: cInt): Boolean;
 var
-  Sb: PScanbeam;
+  LSb: PScanbeam;
 begin
   Result := assigned(FScanbeam);
   if not Result then
     Exit;
-  Y := FScanbeam.Y;
-  Sb := FScanbeam;
+  AY := FScanbeam.Y;
+  LSb := FScanbeam;
   FScanbeam := FScanbeam.Next;
-  dispose(Sb);
+  dispose(LSb);
 end;
 
 //==============================================================================
@@ -2693,14 +2755,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipperBase.PopLocalMinima(Y: cInt;
-  out LocalMinima: PLocalMinimum): Boolean;
+function TClipperBase.PopLocalMinima(AY: cInt;
+  out ALocalMinima: PLocalMinimum): Boolean;
 begin
   Result := False;
   if FCurrentLocMinIdx = FLocMinList.Count then
     Exit;
-  LocalMinima := PLocalMinimum(FLocMinList[FCurrentLocMinIdx]);
-  if LocalMinima.Y = Y then
+  ALocalMinima := PLocalMinimum(FLocMinList[FCurrentLocMinIdx]);
+  if ALocalMinima.Y = AY then
   begin
     Inc(FCurrentLocMinIdx);
     Result := True;
@@ -2715,13 +2777,13 @@ end;
 //==============================================================================
 procedure TClipperBase.DisposeScanbeamList;
 var
-  SB: PScanbeam;
+  LSB: PScanbeam;
 begin
   while Assigned(fScanbeam) do
   begin
-    SB := FScanbeam.Next;
+    LSB := FScanbeam.Next;
     Dispose(fScanbeam);
-    FScanbeam := SB;
+    FScanbeam := LSB;
   end;
 end;
 //------------------------------------------------------------------------------
@@ -2733,14 +2795,14 @@ end;
 // LocMinListSort
 //
 //==============================================================================
-function LocMinListSort(item1, item2: Pointer): Integer;
+class function TClipper.LocMinListSort(AItem1, AItem2: Pointer): Integer;
 var
-  y: cInt;
+  LY: cInt;
 begin
-  y := PLocalMinimum(item2).Y - PLocalMinimum(item1).Y;
-  if y < 0 then
+  LY := PLocalMinimum(AItem2).Y - PLocalMinimum(AItem1).Y;
+  if LY < 0 then
     Result := -1
-  else if y > 0 then
+  else if LY > 0 then
     Result := 1
   else
     Result := 0;
@@ -2755,8 +2817,8 @@ end;
 //==============================================================================
 procedure TClipperBase.Reset;
 var
-  i: Integer;
-  Lm: PLocalMinimum;
+  LI: Integer;
+  LLm: PLocalMinimum;
 begin
   //Reset() allows various clipping operations to be executed
   //multiple times on the same polygon sets.
@@ -2776,21 +2838,21 @@ begin
       end
     ));
 {$ELSE}
-  FLocMinList.Sort(LocMinListSort);
+  FLocMinList.Sort(TClipper.LocMinListSort);
 {$ENDIF}
-  for i := 0 to FLocMinList.Count - 1 do
+  for LI := 0 to FLocMinList.Count - 1 do
   begin
-    Lm := PLocalMinimum(FLocMinList[i]);
-    InsertScanbeam(Lm.Y);
+    LLm := PLocalMinimum(FLocMinList[LI]);
+    InsertScanbeam(LLm.Y);
     //resets just the two (L & R) edges attached to each Local Minima ...
-    if assigned(Lm.LeftBound) then
-      with Lm.LeftBound^ do
+    if assigned(LLm.LeftBound) then
+      with LLm.LeftBound^ do
       begin
         Curr := Bot;
         OutIdx := Unassigned;
       end;
-    if assigned(Lm.RightBound) then
-      with Lm.RightBound^ do
+    if assigned(LLm.RightBound) then
+      with LLm.RightBound^ do
       begin
         Curr := Bot;
         OutIdx := Unassigned;
@@ -2806,16 +2868,16 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperBase.DisposePolyPts(PP: POutPt);
+procedure TClipperBase.DisposePolyPts(APP: POutPt);
 var
-  TmpPp: POutPt;
+  LTmpPp: POutPt;
 begin
-  PP.Prev.Next := nil;
-  while Assigned(PP) do
+  APP.Prev.Next := nil;
+  while Assigned(APP) do
   begin
-    TmpPp := PP;
-    PP := PP.Next;
-    dispose(TmpPp);
+    LTmpPp := APP;
+    APP := APP.Next;
+    dispose(LTmpPp);
   end;
 end;
 
@@ -2827,10 +2889,10 @@ end;
 //==============================================================================
 procedure TClipperBase.DisposeLocalMinimaList;
 var
-  i: Integer;
+  LI: Integer;
 begin
-  for i := 0 to FLocMinList.Count - 1 do
-    Dispose(PLocalMinimum(FLocMinList[i]));
+  for LI := 0 to FLocMinList.Count - 1 do
+    Dispose(PLocalMinimum(FLocMinList[LI]));
   FLocMinList.Clear;
   FCurrentLocMinIdx := 0;
 end;
@@ -2859,14 +2921,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperBase.DisposeOutRec(Index: Integer);
+procedure TClipperBase.DisposeOutRec(AIndex: Integer);
 var
-  OutRec: POutRec;
+  LOutRec: POutRec;
 begin
-  OutRec := FPolyOutList[Index];
-  if Assigned(OutRec.Pts) then DisposePolyPts(OutRec.Pts);
-  Dispose(OutRec);
-  FPolyOutList[Index] := nil;
+  LOutRec := FPolyOutList[AIndex];
+  if Assigned(LOutRec.Pts) then DisposePolyPts(LOutRec.Pts);
+  Dispose(LOutRec);
+  FPolyOutList[AIndex] := nil;
 end;
 
 //==============================================================================
@@ -2877,9 +2939,9 @@ end;
 //==============================================================================
 procedure TClipperBase.DisposeAllOutRecs;
 var
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to FPolyOutList.Count - 1 do DisposeOutRec(I);
+  for LI := 0 to FPolyOutList.Count - 1 do DisposeOutRec(LI);
   FPolyOutList.Clear;
 end;
 
@@ -2889,33 +2951,33 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperBase.UpdateEdgeIntoAEL(var E: PEdge);
+procedure TClipperBase.UpdateEdgeIntoAEL(var AE: PEdge);
 var
-  AelPrev, AelNext: PEdge;
+  LAelPrev, LAelNext: PEdge;
 begin
   //return True when AddOutPt() call needed too
-  if not Assigned(E.NextInLML) then
+  if not Assigned(AE.NextInLML) then
     raise exception.Create(rsUpdateEdgeIntoAEL);
 
-  E.NextInLML.OutIdx := E.OutIdx;
+  AE.NextInLML.OutIdx := AE.OutIdx;
 
-  AelPrev := E.PrevInAEL;
-  AelNext := E.NextInAEL;
-  if Assigned(AelPrev) then
-    AelPrev.NextInAEL := E.NextInLML else
-    FActiveEdges := E.NextInLML;
-  if Assigned(AelNext) then
-    AelNext.PrevInAEL := E.NextInLML;
-  E.NextInLML.Side := E.Side;
-  E.NextInLML.WindDelta := E.WindDelta;
-  E.NextInLML.WindCnt := E.WindCnt;
-  E.NextInLML.WindCnt2 := E.WindCnt2;
-  E := E.NextInLML; ////
-  E.Curr := E.Bot;
-  E.PrevInAEL := AelPrev;
-  E.NextInAEL := AelNext;
-  if E.Dx <> Horizontal then
-    InsertScanbeam(E.Top.Y);
+  LAelPrev := AE.PrevInAEL;
+  LAelNext := AE.NextInAEL;
+  if Assigned(LAelPrev) then
+    LAelPrev.NextInAEL := AE.NextInLML else
+    FActiveEdges := AE.NextInLML;
+  if Assigned(LAelNext) then
+    LAelNext.PrevInAEL := AE.NextInLML;
+  AE.NextInLML.Side := AE.Side;
+  AE.NextInLML.WindDelta := AE.WindDelta;
+  AE.NextInLML.WindCnt := AE.WindCnt;
+  AE.NextInLML.WindCnt2 := AE.WindCnt2;
+  AE := AE.NextInLML; ////
+  AE.Curr := AE.Bot;
+  AE.PrevInAEL := LAelPrev;
+  AE.NextInAEL := LAelNext;
+  if AE.Dx <> Horizontal then
+    InsertScanbeam(AE.Top.Y);
 end;
 
 //==============================================================================
@@ -2924,61 +2986,61 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperBase.SwapPositionsInAEL(E1, E2: PEdge);
+procedure TClipperBase.SwapPositionsInAEL(AE1, AE2: PEdge);
 var
-  Prev,Next: PEdge;
+  LPrev,LNext: PEdge;
 begin
   //check that one or other edge hasn't already been removed from AEL ...
-  if (E1.NextInAEL = E1.PrevInAEL) or (E2.NextInAEL = E2.PrevInAEL) then
+  if (AE1.NextInAEL = AE1.PrevInAEL) or (AE2.NextInAEL = AE2.PrevInAEL) then
     Exit;
 
-  if E1.NextInAEL = E2 then
+  if AE1.NextInAEL = AE2 then
   begin
-    Next := E2.NextInAEL;
-    if Assigned(Next) then
-      Next.PrevInAEL := E1;
-    Prev := E1.PrevInAEL;
-    if Assigned(Prev) then
-      Prev.NextInAEL := E2;
-    E2.PrevInAEL := Prev;
-    E2.NextInAEL := E1;
-    E1.PrevInAEL := E2;
-    E1.NextInAEL := Next;
+    LNext := AE2.NextInAEL;
+    if Assigned(LNext) then
+      LNext.PrevInAEL := AE1;
+    LPrev := AE1.PrevInAEL;
+    if Assigned(LPrev) then
+      LPrev.NextInAEL := AE2;
+    AE2.PrevInAEL := LPrev;
+    AE2.NextInAEL := AE1;
+    AE1.PrevInAEL := AE2;
+    AE1.NextInAEL := LNext;
   end
-  else if E2.NextInAEL = E1 then
+  else if AE2.NextInAEL = AE1 then
   begin
-    Next := E1.NextInAEL;
-    if Assigned(Next) then
-      Next.PrevInAEL := E2;
-    Prev := E2.PrevInAEL;
-    if Assigned(Prev) then
-      Prev.NextInAEL := E1;
-    E1.PrevInAEL := Prev;
-    E1.NextInAEL := E2;
-    E2.PrevInAEL := E1;
-    E2.NextInAEL := Next;
+    LNext := AE1.NextInAEL;
+    if Assigned(LNext) then
+      LNext.PrevInAEL := AE2;
+    LPrev := AE2.PrevInAEL;
+    if Assigned(LPrev) then
+      LPrev.NextInAEL := AE1;
+    AE1.PrevInAEL := LPrev;
+    AE1.NextInAEL := AE2;
+    AE2.PrevInAEL := AE1;
+    AE2.NextInAEL := LNext;
   end
   else
   begin
-    Next := E1.NextInAEL;
-    Prev := E1.PrevInAEL;
-    E1.NextInAEL := E2.NextInAEL;
-    if Assigned(E1.NextInAEL) then
-      E1.NextInAEL.PrevInAEL := E1;
-    E1.PrevInAEL := E2.PrevInAEL;
-    if Assigned(E1.PrevInAEL) then
-      E1.PrevInAEL.NextInAEL := E1;
-    E2.NextInAEL := Next;
-    if Assigned(E2.NextInAEL) then
-      E2.NextInAEL.PrevInAEL := E2;
-    E2.PrevInAEL := Prev;
-    if Assigned(E2.PrevInAEL) then
-      E2.PrevInAEL.NextInAEL := E2;
+    LNext := AE1.NextInAEL;
+    LPrev := AE1.PrevInAEL;
+    AE1.NextInAEL := AE2.NextInAEL;
+    if Assigned(AE1.NextInAEL) then
+      AE1.NextInAEL.PrevInAEL := AE1;
+    AE1.PrevInAEL := AE2.PrevInAEL;
+    if Assigned(AE1.PrevInAEL) then
+      AE1.PrevInAEL.NextInAEL := AE1;
+    AE2.NextInAEL := LNext;
+    if Assigned(AE2.NextInAEL) then
+      AE2.NextInAEL.PrevInAEL := AE2;
+    AE2.PrevInAEL := LPrev;
+    if Assigned(AE2.PrevInAEL) then
+      AE2.PrevInAEL.NextInAEL := AE2;
   end;
-  if not Assigned(E1.PrevInAEL) then
-    FActiveEdges := E1
-  else if not Assigned(E2.PrevInAEL) then
-    FActiveEdges := E2;
+  if not Assigned(AE1.PrevInAEL) then
+    FActiveEdges := AE1
+  else if not Assigned(AE2.PrevInAEL) then
+    FActiveEdges := AE2;
 end;
 
 //==============================================================================
@@ -2987,23 +3049,23 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperBase.DeleteFromAEL(E: PEdge);
+procedure TClipperBase.DeleteFromAEL(AE: PEdge);
 var
-  AelPrev, AelNext: PEdge;
+  LAelPrev, LAelNext: PEdge;
 begin
-  AelPrev := E.PrevInAEL;
-  AelNext := E.NextInAEL;
-  if not Assigned(AelPrev) and not Assigned(AelNext) and
-    (E <> FActiveEdges) then
+  LAelPrev := AE.PrevInAEL;
+  LAelNext := AE.NextInAEL;
+  if not Assigned(LAelPrev) and not Assigned(LAelNext) and
+    (AE <> FActiveEdges) then
       Exit; //already deleted
-  if Assigned(AelPrev) then
-    AelPrev.NextInAEL := AelNext
+  if Assigned(LAelPrev) then
+    LAelPrev.NextInAEL := LAelNext
   else
-    FActiveEdges := AelNext;
-  if Assigned(AelNext) then
-    AelNext.PrevInAEL := AelPrev;
-  E.NextInAEL := nil;
-  E.PrevInAEL := nil;
+    FActiveEdges := LAelNext;
+  if Assigned(LAelNext) then
+    LAelNext.PrevInAEL := LAelPrev;
+  AE.NextInAEL := nil;
+  AE.PrevInAEL := nil;
 end;
 
 //==============================================================================
@@ -3014,17 +3076,17 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-constructor TClipper.Create(InitOptions: TInitOptions = []);
+constructor TClipper.Create(AInitOptions: TInitOptions = []);
 begin
   inherited Create;
   FJoinList := TJoinList.Create;
   FGhostJoinList := TJoinList.Create;
   FIntersectList := TIntersecList.Create;
-  if ioReverseSolution in InitOptions then
+  if ioReverseSolution in AInitOptions then
     FReverseOutput := True;
-  if ioStrictlySimple in InitOptions then
+  if ioStrictlySimple in AInitOptions then
     FStrictSimple := True;
-  if ioPreserveCollinear in InitOptions then
+  if ioPreserveCollinear in AInitOptions then
     FPreserveCollinear := True;
 end;
 
@@ -3048,11 +3110,11 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.Execute(clipType: TClipType;
-  out solution: TPaths;
-  FillType: TPolyFillType = pftEvenOdd): Boolean;
+function TClipper.Execute(AClipType: TClipType;
+  out ASolution: TPaths;
+  AFillType: TPolyFillType = pftEvenOdd): Boolean;
 begin
-  Result := Execute(clipType, solution, FillType, FillType);
+  Result := Execute(AClipType, ASolution, AFillType, AFillType);
 end;
 
 //==============================================================================
@@ -3061,12 +3123,12 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.Execute(clipType: TClipType;
-  out solution: TPaths;
-  subjFillType: TPolyFillType; clipFillType: TPolyFillType): Boolean;
+function TClipper.Execute(AClipType: TClipType;
+  out ASolution: TPaths;
+  ASubjFillType: TPolyFillType; AClipFillType: TPolyFillType): Boolean;
 begin
   Result := False;
-  solution := nil;
+  ASolution := nil;
   if FExecuteLocked then
     Exit;
   //nb: Open paths can only be returned via the PolyTree structure ...
@@ -3075,15 +3137,15 @@ begin
   try
     try
       FExecuteLocked := True;
-      FSubjFillType := subjFillType;
-      FClipFillType := clipFillType;
-      FClipType := clipType;
+      FSubjFillType := ASubjFillType;
+      FClipFillType := AClipFillType;
+      FClipType := AClipType;
       FUsingPolyTree := False;
       Result := ExecuteInternal;
       if Result then
-        solution := BuildResult;
+        ASolution := BuildResult;
     except
-      solution := nil;
+      ASolution := nil;
       Result := False;
     end;
   finally
@@ -3098,11 +3160,11 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.Execute(clipType: TClipType;
-  out PolyTree: TPolyTree;
-  FillType: TPolyFillType = pftEvenOdd): Boolean;
+function TClipper.Execute(AClipType: TClipType;
+  out APolyTree: TPolyTree;
+  AFillType: TPolyFillType = pftEvenOdd): Boolean;
 begin
-  Result := Execute(clipType, PolyTree, FillType, FillType);
+  Result := Execute(AClipType, APolyTree, AFillType, AFillType);
 end;
 
 //==============================================================================
@@ -3111,22 +3173,22 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.Execute(clipType: TClipType;
-  out PolyTree: TPolyTree;
-  subjFillType: TPolyFillType;
-  clipFillType: TPolyFillType): Boolean;
+function TClipper.Execute(AClipType: TClipType;
+  out APolyTree: TPolyTree;
+  ASubjFillType: TPolyFillType;
+  AClipFillType: TPolyFillType): Boolean;
 begin
   Result := False;
-  if FExecuteLocked or not Assigned(PolyTree) then
+  if FExecuteLocked or not Assigned(APolyTree) then
     Exit;
   try
     try
       FExecuteLocked := True;
-      FSubjFillType := subjFillType;
-      FClipFillType := clipFillType;
-      FClipType := clipType;
+      FSubjFillType := ASubjFillType;
+      FClipFillType := AClipFillType;
+      FClipType := AClipType;
       FUsingPolyTree := True;
-      Result := ExecuteInternal and BuildResult2(PolyTree);
+      Result := ExecuteInternal and BuildResult2(APolyTree);
     except
       Result := False;
     end;
@@ -3142,21 +3204,21 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.FixHoleLinkage(OutRec: POutRec);
+procedure TClipper.FixHoleLinkage(AOutRec: POutRec);
 var
-  orfl: POutRec;
+  LOrfl: POutRec;
 begin
   //skip if it's an outermost polygon or if FirstLeft
   //already points to the outer/owner polygon ...
-  if not Assigned(OutRec.FirstLeft) or
-    ((OutRec.IsHole <> OutRec.FirstLeft.IsHole) and
-      Assigned(OutRec.FirstLeft.Pts)) then
+  if not Assigned(AOutRec.FirstLeft) or
+    ((AOutRec.IsHole <> AOutRec.FirstLeft.IsHole) and
+      Assigned(AOutRec.FirstLeft.Pts)) then
         Exit;
-  orfl := OutRec.FirstLeft;
-  while Assigned(orfl) and
-    ((orfl.IsHole = OutRec.IsHole) or not Assigned(orfl.Pts)) do
-      orfl := orfl.FirstLeft;
-  OutRec.FirstLeft := orfl;
+  LOrfl := AOutRec.FirstLeft;
+  while Assigned(LOrfl) and
+    ((LOrfl.IsHole = AOutRec.IsHole) or not Assigned(LOrfl.Pts)) do
+      LOrfl := LOrfl.FirstLeft;
+  AOutRec.FirstLeft := LOrfl;
 end;
 
 //==============================================================================
@@ -3167,49 +3229,49 @@ end;
 //==============================================================================
 function TClipper.ExecuteInternal: Boolean;
 var
-  I: Integer;
-  OutRec: POutRec;
-  BotY, TopY: cInt;
+  LI: Integer;
+  LOutRec: POutRec;
+  LBotY, LTopY: cInt;
 begin
   try
     Reset;
     FSortedEdges := nil;
     Result := False;
-    if not PopScanbeam(BotY) then
+    if not PopScanbeam(LBotY) then
       Exit;
-    InsertLocalMinimaIntoAEL(BotY);
-    while PopScanbeam(TopY) or LocalMinimaPending do
+    InsertLocalMinimaIntoAEL(LBotY);
+    while PopScanbeam(LTopY) or LocalMinimaPending do
     begin
       ProcessHorizontals;
       ClearGhostJoins;
-      if not ProcessIntersections(TopY) then
+      if not ProcessIntersections(LTopY) then
         Exit;
-      ProcessEdgesAtTopOfScanbeam(TopY);
-      BotY := TopY;
-      InsertLocalMinimaIntoAEL(BotY);
+      ProcessEdgesAtTopOfScanbeam(LTopY);
+      LBotY := LTopY;
+      InsertLocalMinimaIntoAEL(LBotY);
     end;
 
     //fix orientations ...
-    for I := 0 to FPolyOutList.Count - 1 do
+    for LI := 0 to FPolyOutList.Count - 1 do
     begin
-      OutRec := FPolyOutList[I];
-      if Assigned(OutRec.Pts) and not OutRec.IsOpen and
-        ((OutRec.IsHole xor FReverseOutput) = (Area(OutRec) > 0)) then
-          ReversePolyPtLinks(OutRec.Pts);
+      LOutRec := FPolyOutList[LI];
+      if Assigned(LOutRec.Pts) and not LOutRec.IsOpen and
+        ((LOutRec.IsHole xor FReverseOutput) = (Area(LOutRec) > 0)) then
+          ReversePolyPtLinks(LOutRec.Pts);
     end;
 
     if FJoinList.count > 0 then JoinCommonEdges;
 
     //unfortunately FixupOutPolygon() must be done after JoinCommonEdges ...
-    for I := 0 to FPolyOutList.Count - 1 do
+    for LI := 0 to FPolyOutList.Count - 1 do
     begin
-      OutRec := FPolyOutList[I];
-      if not Assigned(OutRec.Pts) then
+      LOutRec := FPolyOutList[LI];
+      if not Assigned(LOutRec.Pts) then
         Continue;
-      if OutRec.IsOpen then
-        FixupOutPolyline(OutRec)
+      if LOutRec.IsOpen then
+        FixupOutPolyline(LOutRec)
       else
-        FixupOutPolygon(OutRec);
+        FixupOutPolygon(LOutRec);
     end;
 
     if FStrictSimple then DoSimplePolygons;
@@ -3226,40 +3288,40 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.InsertMaxima(const X: cInt);
+procedure TClipper.InsertMaxima(const AX: cInt);
 var
-  newMax, m: PMaxima;
+  LNewMax, LM: PMaxima;
 begin
   //double-linked list: sorted ascending, ignoring dups.
-  new(newMax);
-  newMax.X := X;
+  new(LNewMax);
+  LNewMax.X := AX;
   if not Assigned(FMaxima) then
   begin
-    FMaxima := newMax;
-    newMax.Next := nil;
-    newMax.Prev := nil;
+    FMaxima := LNewMax;
+    LNewMax.Next := nil;
+    LNewMax.Prev := nil;
   end
-  else if X < FMaxima.X then
+  else if AX < FMaxima.X then
   begin
-    newMax.Next := FMaxima;
-    newMax.Prev := nil;
-    FMaxima.Prev := newMax;
-    FMaxima := newMax;
+    LNewMax.Next := FMaxima;
+    LNewMax.Prev := nil;
+    FMaxima.Prev := LNewMax;
+    FMaxima := LNewMax;
   end
   else
   begin
-    m := FMaxima;
-    while Assigned(m.Next) and (X >= m.Next.X) do m := m.Next;
-    if X <> m.X then
+    LM := FMaxima;
+    while Assigned(LM.Next) and (AX >= LM.Next.X) do LM := LM.Next;
+    if AX <> LM.X then
     begin
       //insert m1 between m2 and m2.Next ...
-      newMax.Next := m.Next;
-      newMax.Prev := m;
-      if assigned(m.Next) then m.Next.Prev := newMax;
-      m.Next := newMax;
+      LNewMax.Next := LM.Next;
+      LNewMax.Prev := LM;
+      if assigned(LM.Next) then LM.Next.Prev := LNewMax;
+      LM.Next := LNewMax;
     end
     else
-      Dispose(newMax);
+      Dispose(LNewMax);
   end;
 end;
 
@@ -3271,13 +3333,13 @@ end;
 //==============================================================================
 procedure TClipper.DisposeMaximaList;
 var
-  m: PMaxima;
+  LM: PMaxima;
 begin
   while Assigned(FMaxima) do
   begin
-    m := FMaxima.Next;
+    LM := FMaxima.Next;
     Dispose(FMaxima);
-    FMaxima := m;
+    FMaxima := LM;
   end;
 end;
 
@@ -3287,128 +3349,128 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.SetWindingCount(Edge: PEdge);
+procedure TClipper.SetWindingCount(AEdge: PEdge);
 var
-  E, E2: PEdge;
-  Inside: Boolean;
-  pft: TPolyFillType;
+  LE, LE2: PEdge;
+  LInside: Boolean;
+  LPft: TPolyFillType;
 begin
-  E := Edge.PrevInAEL;
+  LE := AEdge.PrevInAEL;
   //find the Edge of the same PolyType that immediately preceeds 'Edge' in AEL
-  while Assigned(E) and ((E.PolyType <> Edge.PolyType) or (E.WindDelta = 0)) do
-    E := E.PrevInAEL;
-  if not Assigned(E) then
+  while Assigned(LE) and ((LE.PolyType <> AEdge.PolyType) or (LE.WindDelta = 0)) do
+    LE := LE.PrevInAEL;
+  if not Assigned(LE) then
   begin
-    if Edge.WindDelta = 0 then
+    if AEdge.WindDelta = 0 then
     begin
-      if edge.PolyType = ptSubject then
-        pft := FSubjFillType
+      if AEdge.PolyType = ptSubject then
+        LPft := FSubjFillType
       else
-        pft :=  FClipFillType;
-      if pft = pftNegative then
-        Edge.WindCnt := -1 else
-        Edge.WindCnt := 1;
+        LPft :=  FClipFillType;
+      if LPft = pftNegative then
+        AEdge.WindCnt := -1 else
+        AEdge.WindCnt := 1;
     end
     else
-      Edge.WindCnt := Edge.WindDelta;
-    Edge.WindCnt2 := 0;
-    E := FActiveEdges; //ie get ready to calc WindCnt2
+      AEdge.WindCnt := AEdge.WindDelta;
+    AEdge.WindCnt2 := 0;
+    LE := FActiveEdges; //ie get ready to calc WindCnt2
   end
-  else if (Edge.WindDelta = 0) and (FClipType <> ctUnion) then
+  else if (AEdge.WindDelta = 0) and (FClipType <> ctUnion) then
   begin
-    Edge.WindCnt := 1;
-    Edge.WindCnt2 := E.WindCnt2;
-    E := E.NextInAEL; //ie get ready to calc WindCnt2
+    AEdge.WindCnt := 1;
+    AEdge.WindCnt2 := LE.WindCnt2;
+    LE := LE.NextInAEL; //ie get ready to calc WindCnt2
   end
-  else if IsEvenOddFillType(Edge) then
+  else if IsEvenOddFillType(AEdge) then
   begin
     //even-odd filling ...
-    if Edge.WindDelta = 0 then  //if edge is part of a line
+    if AEdge.WindDelta = 0 then  //if edge is part of a line
     begin
       //are we inside a subj polygon ...
-      Inside := True;
-      E2 := E.PrevInAEL;
-      while assigned(E2) do
+      LInside := True;
+      LE2 := LE.PrevInAEL;
+      while assigned(LE2) do
       begin
-        if (E2.PolyType = E.PolyType) and (E2.WindDelta <> 0) then
-          Inside := not Inside;
-        E2 := E2.PrevInAEL;
+        if (LE2.PolyType = LE.PolyType) and (LE2.WindDelta <> 0) then
+          LInside := not LInside;
+        LE2 := LE2.PrevInAEL;
       end;
-      if Inside then
-        Edge.WindCnt := 0
+      if LInside then
+        AEdge.WindCnt := 0
       else
-        Edge.WindCnt := 1;
+        AEdge.WindCnt := 1;
     end
     else //else a polygon
     begin
-      Edge.WindCnt := Edge.WindDelta;
+      AEdge.WindCnt := AEdge.WindDelta;
     end;
-    Edge.WindCnt2 := E.WindCnt2;
-    E := E.NextInAEL; //ie get ready to calc WindCnt2
+    AEdge.WindCnt2 := LE.WindCnt2;
+    LE := LE.NextInAEL; //ie get ready to calc WindCnt2
   end
   else
   begin
     //NonZero, Positive, or Negative filling ...
-    if (E.WindCnt * E.WindDelta < 0) then
+    if (LE.WindCnt * LE.WindDelta < 0) then
     begin
       //prev edge is 'decreasing' WindCount (WC) toward zero
       //so we're outside the previous polygon ...
-      if Abs(E.WindCnt) > 1 then
+      if Abs(LE.WindCnt) > 1 then
       begin
         //outside prev poly but still inside another.
         //when reversing direction of prev poly use the same WC
-        if (E.WindDelta * Edge.WindDelta < 0) then
-          Edge.WindCnt := E.WindCnt
+        if (LE.WindDelta * AEdge.WindDelta < 0) then
+          AEdge.WindCnt := LE.WindCnt
         //otherwise continue to 'decrease' WC ...
-        else Edge.WindCnt := E.WindCnt + Edge.WindDelta;
+        else AEdge.WindCnt := LE.WindCnt + AEdge.WindDelta;
       end
       else
         //now outside all polys of same polytype so set own WC ...
-        if Edge.WindDelta = 0 then Edge.WindCnt := 1
-        else Edge.WindCnt := Edge.WindDelta;
+        if AEdge.WindDelta = 0 then AEdge.WindCnt := 1
+        else AEdge.WindCnt := AEdge.WindDelta;
     end
     else
     begin
       //prev edge is 'increasing' WindCount (WC) away from zero
       //so we're inside the previous polygon ...
-      if Edge.WindDelta = 0 then
+      if AEdge.WindDelta = 0 then
       begin
-        if (E.WindCnt < 0) then
-          Edge.WindCnt := E.WindCnt - 1
+        if (LE.WindCnt < 0) then
+          AEdge.WindCnt := LE.WindCnt - 1
         else
-          Edge.WindCnt := E.WindCnt + 1;
+          AEdge.WindCnt := LE.WindCnt + 1;
       end
       //if wind direction is reversing prev then use same WC
-      else if (E.WindDelta * Edge.WindDelta < 0) then
-        Edge.WindCnt := E.WindCnt
+      else if (LE.WindDelta * AEdge.WindDelta < 0) then
+        AEdge.WindCnt := LE.WindCnt
       //otherwise add to WC ...
-      else Edge.WindCnt := E.WindCnt + Edge.WindDelta;
+      else AEdge.WindCnt := LE.WindCnt + AEdge.WindDelta;
     end;
-    Edge.WindCnt2 := E.WindCnt2;
-    E := E.NextInAEL; //ie get ready to calc WindCnt2
+    AEdge.WindCnt2 := LE.WindCnt2;
+    LE := LE.NextInAEL; //ie get ready to calc WindCnt2
   end;
 
   //update WindCnt2 ...
-  if IsEvenOddAltFillType(Edge) then
+  if IsEvenOddAltFillType(AEdge) then
   begin
     //even-odd filling ...
-    while E <> Edge do
+    while LE <> AEdge do
     begin
-      if E.WindDelta = 0 then //do nothing (ie ignore lines)
-      else if Edge.WindCnt2 = 0 then
-        Edge.WindCnt2 := 1
+      if LE.WindDelta = 0 then //do nothing (ie ignore lines)
+      else if AEdge.WindCnt2 = 0 then
+        AEdge.WindCnt2 := 1
       else
-        Edge.WindCnt2 := 0;
-      E := E.NextInAEL;
+        AEdge.WindCnt2 := 0;
+      LE := LE.NextInAEL;
     end;
   end
   else
   begin
     //NonZero, Positive, or Negative filling ...
-    while E <> Edge do
+    while LE <> AEdge do
     begin
-      Inc(Edge.WindCnt2, E.WindDelta);
-      E := E.NextInAEL;
+      Inc(AEdge.WindCnt2, LE.WindDelta);
+      LE := LE.NextInAEL;
     end;
   end;
 end;
@@ -3419,9 +3481,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.IsEvenOddFillType(Edge: PEdge): Boolean;
+function TClipper.IsEvenOddFillType(AEdge: PEdge): Boolean;
 begin
-  if Edge.PolyType = ptSubject then
+  if AEdge.PolyType = ptSubject then
     Result := FSubjFillType = pftEvenOdd
   else
     Result := FClipFillType = pftEvenOdd;
@@ -3433,9 +3495,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.IsEvenOddAltFillType(Edge: PEdge): Boolean;
+function TClipper.IsEvenOddAltFillType(AEdge: PEdge): Boolean;
 begin
-  if Edge.PolyType = ptSubject then
+  if AEdge.PolyType = ptSubject then
     Result := FClipFillType = pftEvenOdd
   else
     Result := FSubjFillType = pftEvenOdd;
@@ -3447,86 +3509,86 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.IsContributing(Edge: PEdge): Boolean;
+function TClipper.IsContributing(AEdge: PEdge): Boolean;
 var
-  Pft, Pft2: TPolyFillType;
+  LPft, LPft2: TPolyFillType;
 begin
-  if Edge.PolyType = ptSubject then
+  if AEdge.PolyType = ptSubject then
   begin
-    Pft := FSubjFillType;
-    Pft2 := FClipFillType;
+    LPft := FSubjFillType;
+    LPft2 := FClipFillType;
   end
   else
   begin
-    Pft := FClipFillType;
-    Pft2 := FSubjFillType
+    LPft := FClipFillType;
+    LPft2 := FSubjFillType
   end;
 
-  case Pft of
+  case LPft of
     pftEvenOdd:
-      Result := (Edge.WindDelta <> 0) or (Edge.WindCnt = 1);
+      Result := (AEdge.WindDelta <> 0) or (AEdge.WindCnt = 1);
     pftNonZero:
-      Result := abs(Edge.WindCnt) = 1;
+      Result := abs(AEdge.WindCnt) = 1;
     pftPositive:
-      Result := (Edge.WindCnt = 1);
+      Result := (AEdge.WindCnt = 1);
   else
-    Result := (Edge.WindCnt = -1);
+    Result := (AEdge.WindCnt = -1);
   end;
   if not Result then
     Exit;
 
   case FClipType of
     ctIntersection:
-      case Pft2 of
+      case LPft2 of
         pftEvenOdd,
         pftNonZero:
-          Result := (Edge.WindCnt2 <> 0);
+          Result := (AEdge.WindCnt2 <> 0);
         pftPositive:
-          Result := (Edge.WindCnt2 > 0);
+          Result := (AEdge.WindCnt2 > 0);
         pftNegative:
-          Result := (Edge.WindCnt2 < 0);
+          Result := (AEdge.WindCnt2 < 0);
       end;
     ctUnion:
-      case Pft2 of
+      case LPft2 of
         pftEvenOdd,
         pftNonZero:
-          Result := (Edge.WindCnt2 = 0);
+          Result := (AEdge.WindCnt2 = 0);
         pftPositive:
-          Result := (Edge.WindCnt2 <= 0);
+          Result := (AEdge.WindCnt2 <= 0);
         pftNegative:
-          Result := (Edge.WindCnt2 >= 0);
+          Result := (AEdge.WindCnt2 >= 0);
       end;
     ctDifference:
-      if Edge.PolyType = ptSubject then
-        case Pft2 of
+      if AEdge.PolyType = ptSubject then
+        case LPft2 of
           pftEvenOdd,
           pftNonZero:
-            Result := (Edge.WindCnt2 = 0);
+            Result := (AEdge.WindCnt2 = 0);
           pftPositive:
-            Result := (Edge.WindCnt2 <= 0);
+            Result := (AEdge.WindCnt2 <= 0);
           pftNegative:
-            Result := (Edge.WindCnt2 >= 0);
+            Result := (AEdge.WindCnt2 >= 0);
         end
       else
-        case Pft2 of
+        case LPft2 of
           pftEvenOdd,
           pftNonZero:
-            Result := (Edge.WindCnt2 <> 0);
+            Result := (AEdge.WindCnt2 <> 0);
           pftPositive:
-            Result := (Edge.WindCnt2 > 0);
+            Result := (AEdge.WindCnt2 > 0);
           pftNegative:
-            Result := (Edge.WindCnt2 < 0);
+            Result := (AEdge.WindCnt2 < 0);
         end;
       ctXor:
-        if Edge.WindDelta = 0 then //XOr always contributing unless open
-          case Pft2 of
+        if AEdge.WindDelta = 0 then //XOr always contributing unless open
+          case LPft2 of
             pftEvenOdd,
             pftNonZero:
-              Result := (Edge.WindCnt2 = 0);
+              Result := (AEdge.WindCnt2 = 0);
             pftPositive:
-              Result := (Edge.WindCnt2 <= 0);
+              Result := (AEdge.WindCnt2 <= 0);
             pftNegative:
-              Result := (Edge.WindCnt2 >= 0);
+              Result := (AEdge.WindCnt2 >= 0);
           end;
   end;
 end;
@@ -3537,49 +3599,49 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.AddLocalMinPoly(E1, E2: PEdge; const Pt: TIntPoint): POutPt;
+function TClipper.AddLocalMinPoly(AE1, AE2: PEdge; const APt: TIntPoint): POutPt;
 var
-  E, prevE: PEdge;
-  OutPt: POutPt;
-  X1, X2: cInt;
+  LE, LPrevE: PEdge;
+  LOutPt: POutPt;
+  LX1, LX2: cInt;
 begin
-  if (E2.Dx = Horizontal) or (E1.Dx > E2.Dx) then
+  if (AE2.Dx = Horizontal) or (AE1.Dx > AE2.Dx) then
   begin
-    Result := AddOutPt(E1, Pt);
-    E2.OutIdx := E1.OutIdx;
-    E1.Side := esLeft;
-    E2.Side := esRight;
-    E := E1;
-    if E.PrevInAEL = E2 then
-      prevE := E2.PrevInAEL
+    Result := AddOutPt(AE1, APt);
+    AE2.OutIdx := AE1.OutIdx;
+    AE1.Side := esLeft;
+    AE2.Side := esRight;
+    LE := AE1;
+    if LE.PrevInAEL = AE2 then
+      LPrevE := AE2.PrevInAEL
     else
-      prevE := E.PrevInAEL;
+      LPrevE := LE.PrevInAEL;
   end
   else
   begin
-    Result := AddOutPt(E2, Pt);
-    E1.OutIdx := E2.OutIdx;
-    E1.Side := esRight;
-    E2.Side := esLeft;
+    Result := AddOutPt(AE2, APt);
+    AE1.OutIdx := AE2.OutIdx;
+    AE1.Side := esRight;
+    AE2.Side := esLeft;
 
-    E := E2;
-    if E.PrevInAEL = E1 then
-      prevE := E1.PrevInAEL
+    LE := AE2;
+    if LE.PrevInAEL = AE1 then
+      LPrevE := AE1.PrevInAEL
     else
-      prevE := E.PrevInAEL;
+      LPrevE := LE.PrevInAEL;
   end;
 
-  if Assigned(prevE) and (prevE.OutIdx >= 0) and
-    (prevE.Top.Y < Pt.Y) and (E.Top.Y < Pt.Y) then
+  if Assigned(LPrevE) and (LPrevE.OutIdx >= 0) and
+    (LPrevE.Top.Y < APt.Y) and (LE.Top.Y < APt.Y) then
   begin
-    X1 := TopX(prevE, Pt.Y);
-    X2 := TopX(E, Pt.Y);
-    if (X1 = X2) and
-      SlopesEqual(IntPoint(X1, Pt.Y), prevE.Top, IntPoint(X2, Pt.Y), E.Top,
-        FUse64BitRange) and (E.WindDelta <> 0) and (prevE.WindDelta <> 0) then
+    LX1 := TopX(LPrevE, APt.Y);
+    LX2 := TopX(LE, APt.Y);
+    if (LX1 = LX2) and
+      SlopesEqual(IntPoint(LX1, APt.Y), LPrevE.Top, IntPoint(LX2, APt.Y), LE.Top,
+        FUse64BitRange) and (LE.WindDelta <> 0) and (LPrevE.WindDelta <> 0) then
     begin
-      OutPt := AddOutPt(prevE, Pt);
-      AddJoin(Result, OutPt, E.Top);
+      LOutPt := AddOutPt(LPrevE, APt);
+      AddJoin(Result, LOutPt, LE.Top);
     end;
   end;
 end;
@@ -3590,20 +3652,20 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.AddLocalMaxPoly(E1, E2: PEdge; const Pt: TIntPoint);
+procedure TClipper.AddLocalMaxPoly(AE1, AE2: PEdge; const APt: TIntPoint);
 begin
-  AddOutPt(E1, Pt);
-  if E2.WindDelta = 0 then
-    AddOutPt(E2, Pt);
-  if E1.OutIdx = E2.OutIdx then
+  AddOutPt(AE1, APt);
+  if AE2.WindDelta = 0 then
+    AddOutPt(AE2, APt);
+  if AE1.OutIdx = AE2.OutIdx then
   begin
-    E1.OutIdx := Unassigned;
-    E2.OutIdx := Unassigned;
+    AE1.OutIdx := Unassigned;
+    AE2.OutIdx := Unassigned;
   end
-  else if E1.OutIdx < E2.OutIdx then
-    AppendPolygon(E1, E2)
+  else if AE1.OutIdx < AE2.OutIdx then
+    AppendPolygon(AE1, AE2)
   else
-    AppendPolygon(E2, E1);
+    AppendPolygon(AE2, AE1);
   end;
 
 //==============================================================================
@@ -3612,23 +3674,23 @@ begin
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.AddEdgeToSEL(Edge: PEdge);
+procedure TClipper.AddEdgeToSEL(AEdge: PEdge);
 begin
   //SEL pointers in PEdge are use to build transient lists of horizontal edges.
   //However, since we don't need to worry about processing order, all additions
   //are made to the front of the list ...
   if not Assigned(FSortedEdges) then
   begin
-    FSortedEdges := Edge;
-    Edge.PrevInSEL := nil;
-    Edge.NextInSEL := nil;
+    FSortedEdges := AEdge;
+    AEdge.PrevInSEL := nil;
+    AEdge.NextInSEL := nil;
   end
   else
   begin
-    Edge.NextInSEL := FSortedEdges;
-    Edge.PrevInSEL := nil;
-    FSortedEdges.PrevInSEL := Edge;
-    FSortedEdges := Edge;
+    AEdge.NextInSEL := FSortedEdges;
+    AEdge.PrevInSEL := nil;
+    FSortedEdges.PrevInSEL := AEdge;
+    FSortedEdges := AEdge;
   end;
 end;
 
@@ -3638,18 +3700,18 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.PopEdgeFromSEL(out E: PEdge): Boolean;
+function TClipper.PopEdgeFromSEL(out AE: PEdge): Boolean;
 begin
   //Pop edge from front of SEL (ie SEL is a FILO list)
-  E := FSortedEdges;
-  Result := Assigned(E);
+  AE := FSortedEdges;
+  Result := Assigned(AE);
   if not Result then
     Exit;
-  FSortedEdges := E.NextInSEL;
+  FSortedEdges := AE.NextInSEL;
   if Assigned(FSortedEdges) then
     FSortedEdges.PrevInSEL := nil;
-  E.NextInSEL := nil;
-  E.PrevInSEL := nil;
+  AE.NextInSEL := nil;
+  AE.PrevInSEL := nil;
 end;
 
 //==============================================================================
@@ -3660,15 +3722,15 @@ end;
 //==============================================================================
 procedure TClipper.CopyAELToSEL;
 var
-  E: PEdge;
+  LE: PEdge;
 begin
-  E := FActiveEdges;
-  FSortedEdges := E;
-  while Assigned(E) do
+  LE := FActiveEdges;
+  FSortedEdges := LE;
+  while Assigned(LE) do
   begin
-    E.PrevInSEL := E.PrevInAEL;
-    E.NextInSEL := E.NextInAEL;
-    E := E.NextInAEL;
+    LE.PrevInSEL := LE.PrevInAEL;
+    LE.NextInSEL := LE.NextInAEL;
+    LE := LE.NextInAEL;
   end;
 end;
 
@@ -3678,49 +3740,49 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.AddOutPt(E: PEdge; const Pt: TIntPoint): POutPt;
+function TClipper.AddOutPt(AE: PEdge; const APt: TIntPoint): POutPt;
 var
-  OutRec: POutRec;
-  PrevOp, Op: POutPt;
-  ToFront: Boolean;
+  LOutRec: POutRec;
+  LPrevOp, LOp: POutPt;
+  LToFront: Boolean;
 begin
-  if E.OutIdx < 0 then
+  if AE.OutIdx < 0 then
   begin
-    OutRec := CreateOutRec;
-    OutRec.IsOpen := (E.WindDelta = 0);
+    LOutRec := CreateOutRec;
+    LOutRec.IsOpen := (AE.WindDelta = 0);
     new(Result);
-    OutRec.Pts := Result;
-    Result.Pt := Pt;
+    LOutRec.Pts := Result;
+    Result.Pt := APt;
     Result.Next := Result;
     Result.Prev := Result;
-    Result.Idx := OutRec.Idx;
-    if not OutRec.IsOpen then
-      SetHoleState(E, OutRec);
-    E.OutIdx := OutRec.Idx;
+    Result.Idx := LOutRec.Idx;
+    if not LOutRec.IsOpen then
+      SetHoleState(AE, LOutRec);
+    AE.OutIdx := LOutRec.Idx;
   end
   else
   begin
-    ToFront := E.Side = esLeft;
-    OutRec := FPolyOutList[E.OutIdx];
+    LToFront := AE.Side = esLeft;
+    LOutRec := FPolyOutList[AE.OutIdx];
     //OutRec.Pts is the 'left-most' point & OutRec.Pts.Prev is the 'right-most'
-    Op := OutRec.Pts;
-    if ToFront then
-      PrevOp := Op
+    LOp := LOutRec.Pts;
+    if LToFront then
+      LPrevOp := LOp
     else
-      PrevOp := Op.Prev;
-    if PointsEqual(Pt, PrevOp.Pt) then
+      LPrevOp := LOp.Prev;
+    if PointsEqual(APt, LPrevOp.Pt) then
     begin
-      Result := PrevOp;
+      Result := LPrevOp;
       Exit;
     end;
     new(Result);
-    Result.Pt := Pt;
-    Result.Idx := OutRec.Idx;
-    Result.Next := Op;
-    Result.Prev := Op.Prev;
-    Op.Prev.Next := Result;
-    Op.Prev := Result;
-    if ToFront then OutRec.Pts := Result;
+    Result.Pt := APt;
+    Result.Idx := LOutRec.Idx;
+    Result.Next := LOp;
+    Result.Prev := LOp.Prev;
+    LOp.Prev.Next := Result;
+    LOp.Prev := Result;
+    if LToFront then LOutRec.Pts := Result;
   end;
 end;
 
@@ -3730,15 +3792,15 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.AddJoin(Op1, Op2: POutPt; const OffPt: TIntPoint);
+procedure TClipper.AddJoin(AOp1, AOp2: POutPt; const AOffPt: TIntPoint);
 var
-  Jr: PJoin;
+  LJr: PJoin;
 begin
-  new(Jr);
-  Jr.OutPt1 := Op1;
-  Jr.OutPt2 := Op2;
-  Jr.OffPt := OffPt;
-  FJoinList.add(Jr);
+  new(LJr);
+  LJr.OutPt1 := AOp1;
+  LJr.OutPt2 := AOp2;
+  LJr.OffPt := AOffPt;
+  FJoinList.add(LJr);
 end;
 
 //==============================================================================
@@ -3749,10 +3811,10 @@ end;
 //==============================================================================
 procedure TClipper.ClearJoins;
 var
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to FJoinList.count - 1 do
-    Dispose(PJoin(fJoinList[I]));
+  for LI := 0 to FJoinList.count - 1 do
+    Dispose(PJoin(fJoinList[LI]));
   FJoinList.Clear;
 end;
 
@@ -3762,17 +3824,17 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.AddGhostJoin(OutPt: POutPt; const OffPt: TIntPoint);
+procedure TClipper.AddGhostJoin(AOutPt: POutPt; const AOffPt: TIntPoint);
 var
-  Jr: PJoin;
+  LJr: PJoin;
 begin
   //Ghost joins are used to find horizontal edges at the top of one scanbeam
   //that coincide with horizontal edges at the bottom of the next. Ghost joins
   //are converted to real joins when match ups occur.
-  new(Jr);
-  Jr.OutPt1 := OutPt;
-  Jr.OffPt := OffPt;
-  FGhostJoinList.Add(Jr);
+  new(LJr);
+  LJr.OutPt1 := AOutPt;
+  LJr.OffPt := AOffPt;
+  FGhostJoinList.Add(LJr);
 end;
 
 //==============================================================================
@@ -3783,10 +3845,10 @@ end;
 //==============================================================================
 procedure TClipper.ClearGhostJoins;
 var
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to FGhostJoinList.Count - 1 do
-    Dispose(PJoin(FGhostJoinList[I]));
+  for LI := 0 to FGhostJoinList.Count - 1 do
+    Dispose(PJoin(FGhostJoinList[LI]));
   FGhostJoinList.Clear;
 end;
 
@@ -3796,13 +3858,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SwapPoints(var Pt1, Pt2: TIntPoint);
+class procedure TClipper.SwapPoints(var APt1, APt2: TIntPoint);
 var
-  Tmp: TIntPoint;
+  LTmp: TIntPoint;
 begin
-  Tmp := Pt1;
-  Pt1 := Pt2;
-  Pt2 := Tmp;
+  LTmp := APt1;
+  APt1 := APt2;
+  APt2 := LTmp;
 end;
 
 //==============================================================================
@@ -3811,13 +3873,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function HorzSegmentsOverlap(seg1a, seg1b, seg2a, seg2b: cInt): Boolean;
+class function TClipper.HorzSegmentsOverlap(ASeg1a, ASeg1b, ASeg2a, ASeg2b: cInt): Boolean;
 begin
-  if seg1a > seg1b then
-    Swap(seg1a, seg1b);
-  if seg2a > seg2b then
-    Swap(seg2a, seg2b);
-  Result := (seg1a < seg2b) and (seg2a < seg1b);
+  if ASeg1a > ASeg1b then
+    Swap(ASeg1a, ASeg1b);
+  if ASeg2a > ASeg2b then
+    Swap(ASeg2a, ASeg2b);
+  Result := (ASeg1a < ASeg2b) and (ASeg2a < ASeg1b);
 end;
 
 //==============================================================================
@@ -3826,20 +3888,18 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function E2InsertsBeforeE1(E1, E2: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.E2InsertsBeforeE1(AE1, AE2: PEdge): Boolean;
 begin
-  if E2.Curr.X = E1.Curr.X then
+  if AE2.Curr.X = AE1.Curr.X then
   begin
     //nb: E1.Top.Y == E2.Bot.Y only occurs when an earlier Rb is horizontal
-    if E2.Top.Y > E1.Top.Y then
-      Result := E2.Top.X < TopX(E1, E2.Top.Y)
+    if AE2.Top.Y > AE1.Top.Y then
+      Result := AE2.Top.X < TopX(AE1, AE2.Top.Y)
     else
-      Result := E1.Top.X > TopX(E2, E1.Top.Y);
+      Result := AE1.Top.X > TopX(AE2, AE1.Top.Y);
   end
   else
-    Result := E2.Curr.X < E1.Curr.X;
+    Result := AE2.Curr.X < AE1.Curr.X;
 end;
 
 //==============================================================================
@@ -3848,141 +3908,141 @@ end;
 //----------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.InsertLocalMinimaIntoAEL(const BotY: cInt);
+procedure TClipper.InsertLocalMinimaIntoAEL(const ABotY: cInt);
 
-  procedure InsertEdgeIntoAEL(Edge, StartEdge: PEdge);
+  procedure InsertEdgeIntoAEL(AEdge, AStartEdge: PEdge);
   begin
     if not Assigned(FActiveEdges) then
     begin
-      Edge.PrevInAEL := nil;
-      Edge.NextInAEL := nil;
-      FActiveEdges := Edge;
+      AEdge.PrevInAEL := nil;
+      AEdge.NextInAEL := nil;
+      FActiveEdges := AEdge;
     end
-    else if not Assigned(StartEdge) and
-      E2InsertsBeforeE1(FActiveEdges, Edge) then
+    else if not Assigned(AStartEdge) and
+      E2InsertsBeforeE1(FActiveEdges, AEdge) then
     begin
-      Edge.PrevInAEL := nil;
-      Edge.NextInAEL := FActiveEdges;
-      FActiveEdges.PrevInAEL := Edge;
-      FActiveEdges := Edge;
+      AEdge.PrevInAEL := nil;
+      AEdge.NextInAEL := FActiveEdges;
+      FActiveEdges.PrevInAEL := AEdge;
+      FActiveEdges := AEdge;
     end
     else
     begin
-      if not Assigned(StartEdge) then
-        StartEdge := FActiveEdges;
-      while Assigned(StartEdge.NextInAEL) and
-        not E2InsertsBeforeE1(StartEdge.NextInAEL, Edge) do
-          StartEdge := StartEdge.NextInAEL;
-      Edge.NextInAEL := StartEdge.NextInAEL;
-      if Assigned(StartEdge.NextInAEL) then
-        StartEdge.NextInAEL.PrevInAEL := Edge;
-      Edge.PrevInAEL := StartEdge;
-      StartEdge.NextInAEL := Edge;
+      if not Assigned(AStartEdge) then
+        AStartEdge := FActiveEdges;
+      while Assigned(AStartEdge.NextInAEL) and
+        not E2InsertsBeforeE1(AStartEdge.NextInAEL, AEdge) do
+          AStartEdge := AStartEdge.NextInAEL;
+      AEdge.NextInAEL := AStartEdge.NextInAEL;
+      if Assigned(AStartEdge.NextInAEL) then
+        AStartEdge.NextInAEL.PrevInAEL := AEdge;
+      AEdge.PrevInAEL := AStartEdge;
+      AStartEdge.NextInAEL := AEdge;
     end;
   end;
   //----------------------------------------------------------------------
 
 var
-  I: Integer;
-  E: PEdge;
-  Lb, Rb: PEdge;
-  Jr: PJoin;
-  Op1, Op2: POutPt;
-  LocMin: PLocalMinimum;
+  LI: Integer;
+  LE: PEdge;
+  LLb, LRb: PEdge;
+  LJr: PJoin;
+  LOp1, LOp2: POutPt;
+  LLocMin: PLocalMinimum;
 begin
   //Add any local minima at BotY ...
-  while PopLocalMinima(BotY, LocMin) do
+  while PopLocalMinima(ABotY, LLocMin) do
   begin
-    Lb := LocMin.LeftBound;
-    Rb := LocMin.RightBound;
-    Op1 := nil;
-    if not assigned(Lb) then
+    LLb := LLocMin.LeftBound;
+    LRb := LLocMin.RightBound;
+    LOp1 := nil;
+    if not assigned(LLb) then
     begin
-      InsertEdgeIntoAEL(Rb, nil);
-      SetWindingCount(Rb);
-      if IsContributing(Rb) then
-        Op1 := AddOutPt(Rb, Rb.Bot);
+      InsertEdgeIntoAEL(LRb, nil);
+      SetWindingCount(LRb);
+      if IsContributing(LRb) then
+        LOp1 := AddOutPt(LRb, LRb.Bot);
     end
-    else if not assigned(Rb) then
+    else if not assigned(LRb) then
     begin
-      InsertEdgeIntoAEL(Lb, nil);
-      SetWindingCount(Lb);
-      if IsContributing(Lb) then
-        Op1 := AddOutPt(Lb, Lb.Bot);
-      InsertScanbeam(Lb.Top.Y);
+      InsertEdgeIntoAEL(LLb, nil);
+      SetWindingCount(LLb);
+      if IsContributing(LLb) then
+        LOp1 := AddOutPt(LLb, LLb.Bot);
+      InsertScanbeam(LLb.Top.Y);
     end
     else
     begin
-      InsertEdgeIntoAEL(Lb, nil);
-      InsertEdgeIntoAEL(Rb, Lb);
-      SetWindingCount(Lb);
-      Rb.WindCnt := Lb.WindCnt;
-      Rb.WindCnt2 := Lb.WindCnt2;
-      if IsContributing(Lb) then
-        Op1 := AddLocalMinPoly(Lb, Rb, Lb.Bot);
-      InsertScanbeam(Lb.Top.Y);
+      InsertEdgeIntoAEL(LLb, nil);
+      InsertEdgeIntoAEL(LRb, LLb);
+      SetWindingCount(LLb);
+      LRb.WindCnt := LLb.WindCnt;
+      LRb.WindCnt2 := LLb.WindCnt2;
+      if IsContributing(LLb) then
+        LOp1 := AddLocalMinPoly(LLb, LRb, LLb.Bot);
+      InsertScanbeam(LLb.Top.Y);
     end;
 
-    if Assigned(Rb) then
+    if Assigned(LRb) then
     begin
-      if (Rb.Dx = Horizontal) then
+      if (LRb.Dx = Horizontal) then
       begin
-        AddEdgeToSEL(Rb);
-        if assigned(Rb.NextInLML) then
-          InsertScanbeam(Rb.NextInLML.Top.Y);
+        AddEdgeToSEL(LRb);
+        if assigned(LRb.NextInLML) then
+          InsertScanbeam(LRb.NextInLML.Top.Y);
       end
       else
-        InsertScanbeam(Rb.Top.Y);
+        InsertScanbeam(LRb.Top.Y);
     end;
 
-    if not assigned(Lb) or not assigned(Rb) then
+    if not assigned(LLb) or not assigned(LRb) then
       Continue;
 
     //if output polygons share an Edge with rb, they'll need joining later ...
-    if assigned(Op1) and (Rb.Dx = Horizontal) and
-      (FGhostJoinList.Count > 0) and (Rb.WindDelta <> 0) then
+    if assigned(LOp1) and (LRb.Dx = Horizontal) and
+      (FGhostJoinList.Count > 0) and (LRb.WindDelta <> 0) then
     begin
-      for I := 0 to FGhostJoinList.Count - 1 do
+      for LI := 0 to FGhostJoinList.Count - 1 do
       begin
         //if the horizontal Rb and a 'ghost' horizontal overlap, then convert
         //the 'ghost' join to a real join ready for later ...
-        Jr := PJoin(FGhostJoinList[I]);
-        if HorzSegmentsOverlap(Jr.OutPt1.Pt.X, Jr.OffPt.X,
-          Rb.Bot.X, Rb.Top.X) then
-            AddJoin(Jr.OutPt1, Op1, Jr.OffPt);
+        LJr := PJoin(FGhostJoinList[LI]);
+        if HorzSegmentsOverlap(LJr.OutPt1.Pt.X, LJr.OffPt.X,
+          LRb.Bot.X, LRb.Top.X) then
+            AddJoin(LJr.OutPt1, LOp1, LJr.OffPt);
       end;
     end;
 
-    if (Lb.OutIdx >= 0) and assigned(Lb.PrevInAEL) and
-      (Lb.PrevInAEL.Curr.X = Lb.Bot.X) and
-      (Lb.PrevInAEL.OutIdx >= 0) and
-      SlopesEqual(Lb.PrevInAEL.Curr, Lb.PrevInAEL.Top,
-      Lb.Curr, Lb.Top, FUse64BitRange) and
-      (Lb.WindDelta <> 0) and (Lb.PrevInAEL.WindDelta <> 0) then
+    if (LLb.OutIdx >= 0) and assigned(LLb.PrevInAEL) and
+      (LLb.PrevInAEL.Curr.X = LLb.Bot.X) and
+      (LLb.PrevInAEL.OutIdx >= 0) and
+      SlopesEqual(LLb.PrevInAEL.Curr, LLb.PrevInAEL.Top,
+      LLb.Curr, LLb.Top, FUse64BitRange) and
+      (LLb.WindDelta <> 0) and (LLb.PrevInAEL.WindDelta <> 0) then
     begin
-      Op2 := AddOutPt(Lb.PrevInAEL, Lb.Bot);
-      AddJoin(Op1, Op2, Lb.Top);
+      LOp2 := AddOutPt(LLb.PrevInAEL, LLb.Bot);
+      AddJoin(LOp1, LOp2, LLb.Top);
     end;
 
-    if (Lb.NextInAEL <> Rb) then
+    if (LLb.NextInAEL <> LRb) then
     begin
-      if (Rb.OutIdx >= 0) and (Rb.PrevInAEL.OutIdx >= 0) and
-        SlopesEqual(Rb.PrevInAEL.Curr, Rb.PrevInAEL.Top,
-        Rb.Curr, Rb.Top, FUse64BitRange) and
-        (Rb.WindDelta <> 0) and (Rb.PrevInAEL.WindDelta <> 0) then
+      if (LRb.OutIdx >= 0) and (LRb.PrevInAEL.OutIdx >= 0) and
+        SlopesEqual(LRb.PrevInAEL.Curr, LRb.PrevInAEL.Top,
+        LRb.Curr, LRb.Top, FUse64BitRange) and
+        (LRb.WindDelta <> 0) and (LRb.PrevInAEL.WindDelta <> 0) then
       begin
-        Op2 := AddOutPt(Rb.PrevInAEL, Rb.Bot);
-        AddJoin(Op1, Op2, Rb.Top);
+        LOp2 := AddOutPt(LRb.PrevInAEL, LRb.Bot);
+        AddJoin(LOp1, LOp2, LRb.Top);
       end;
 
-      E := Lb.NextInAEL;
-      if Assigned(E) then
-        while (E <> Rb) do
+      LE := LLb.NextInAEL;
+      if Assigned(LE) then
+        while (LE <> LRb) do
         begin
           //nb: For calculating winding counts etc, IntersectEdges() assumes
           //that param1 will be to the right of param2 ABOVE the intersection ...
-          IntersectEdges(Rb, E, Lb.Curr);
-          E := E.NextInAEL;
+          IntersectEdges(LRb, LE, LLb.Curr);
+          LE := LE.NextInAEL;
         end;
     end;
   end;
@@ -3994,67 +4054,68 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.IntersectEdges(E1,E2: PEdge; Pt: TIntPoint);
+// stile-ok: S10 the parameter is modified in the body
+procedure TClipper.IntersectEdges(AE1,AE2: PEdge; APt: TIntPoint);
 var
-  E1Contributing, E2contributing: Boolean;
-  E1FillType, E2FillType, E1FillType2, E2FillType2: TPolyFillType;
-  E1Wc, E2Wc, E1Wc2, E2Wc2: Integer;
+  LE1Contributing, LE2contributing: Boolean;
+  LE1FillType, LE2FillType, LE1FillType2, LE2FillType2: TPolyFillType;
+  LE1Wc, LE2Wc, LE1Wc2, LE2Wc2: Integer;
 begin
   {IntersectEdges}
   //E1 will be to the left of E2 BELOW the intersection. Therefore E1 is before
   //E2 in AEL except when E1 is being inserted at the intersection point ...
 
-  E1Contributing := (E1.OutIdx >= 0);
-  E2contributing := (E2.OutIdx >= 0);
+  LE1Contributing := (AE1.OutIdx >= 0);
+  LE2contributing := (AE2.OutIdx >= 0);
 
 {$IFDEF use_xyz}
-        SetZ(Pt, E1, E2, FZFillCallback);
+        SetZ(APt, AE1, AE2, FZFillCallback);
 {$ENDIF}
 
 {$IFDEF use_lines}
   //if either edge is on an OPEN path ...
-  if (E1.WindDelta = 0) or (E2.WindDelta = 0) then
+  if (AE1.WindDelta = 0) or (AE2.WindDelta = 0) then
   begin
     //ignore subject-subject open path intersections ...
-    if (E1.WindDelta = 0) and (E2.WindDelta = 0) then
+    if (AE1.WindDelta = 0) and (AE2.WindDelta = 0) then
       Exit
     //if intersecting a subj line with a subj poly ...
-    else if (E1.PolyType = E2.PolyType) and
-      (E1.WindDelta <> E2.WindDelta) and (FClipType = ctUnion) then
+    else if (AE1.PolyType = AE2.PolyType) and
+      (AE1.WindDelta <> AE2.WindDelta) and (FClipType = ctUnion) then
     begin
-      if (E1.WindDelta = 0) then
+      if (AE1.WindDelta = 0) then
       begin
-        if (E2Contributing) then
+        if (LE2contributing) then
         begin
-          AddOutPt(E1, pt);
-          if (E1Contributing) then E1.OutIdx := Unassigned;
+          AddOutPt(AE1, APt);
+          if (LE1Contributing) then AE1.OutIdx := Unassigned;
         end;
       end
       else
       begin
-        if (E1Contributing) then
+        if (LE1Contributing) then
         begin
-          AddOutPt(E2, pt);
-          if (E2Contributing) then E2.OutIdx := Unassigned;
+          AddOutPt(AE2, APt);
+          if (LE2contributing) then AE2.OutIdx := Unassigned;
         end;
       end;
     end
-    else if (E1.PolyType <> E2.PolyType) then
+    else if (AE1.PolyType <> AE2.PolyType) then
     begin
       //toggle subj open path OutIdx on/off when Abs(clip.WndCnt) = 1 ...
-      if (E1.WindDelta = 0) and (Abs(E2.WindCnt) = 1) and
-       ((FClipType <> ctUnion) or (E2.WindCnt2 = 0)) then
+      if (AE1.WindDelta = 0) and (Abs(AE2.WindCnt) = 1) and
+       ((FClipType <> ctUnion) or (AE2.WindCnt2 = 0)) then
       begin
-        AddOutPt(E1, Pt);
-        if E1Contributing then
-          E1.OutIdx := Unassigned;
+        AddOutPt(AE1, APt);
+        if LE1Contributing then
+          AE1.OutIdx := Unassigned;
       end
-      else if (E2.WindDelta = 0) and (Abs(E1.WindCnt) = 1) and
-       ((FClipType <> ctUnion) or (E1.WindCnt2 = 0)) then
+      else if (AE2.WindDelta = 0) and (Abs(AE1.WindCnt) = 1) and
+       ((FClipType <> ctUnion) or (AE1.WindCnt2 = 0)) then
       begin
-        AddOutPt(E2, Pt);
-        if E2Contributing then
-          E2.OutIdx := Unassigned;
+        AddOutPt(AE2, APt);
+        if LE2contributing then
+          AE2.OutIdx := Unassigned;
       end
     end;
     Exit;
@@ -4063,150 +4124,150 @@ begin
 
   //update winding counts...
   //assumes that E1 will be to the right of E2 ABOVE the intersection
-  if E1.PolyType = E2.PolyType then
+  if AE1.PolyType = AE2.PolyType then
   begin
-    if IsEvenOddFillType(E1) then
+    if IsEvenOddFillType(AE1) then
     begin
-      E1Wc := E1.WindCnt;
-      E1.WindCnt := E2.WindCnt;
-      E2.WindCnt := E1Wc;
+      LE1Wc := AE1.WindCnt;
+      AE1.WindCnt := AE2.WindCnt;
+      AE2.WindCnt := LE1Wc;
     end
     else
     begin
-      if E1.WindCnt + E2.WindDelta = 0 then
-        E1.WindCnt := -E1.WindCnt
+      if AE1.WindCnt + AE2.WindDelta = 0 then
+        AE1.WindCnt := -AE1.WindCnt
       else
-        Inc(E1.WindCnt, E2.WindDelta);
-      if E2.WindCnt - E1.WindDelta = 0 then
-        E2.WindCnt := -E2.WindCnt
+        Inc(AE1.WindCnt, AE2.WindDelta);
+      if AE2.WindCnt - AE1.WindDelta = 0 then
+        AE2.WindCnt := -AE2.WindCnt
       else
-        Dec(E2.WindCnt, E1.WindDelta);
+        Dec(AE2.WindCnt, AE1.WindDelta);
     end;
   end
   else
   begin
-    if not IsEvenOddFillType(E2) then
-      Inc(E1.WindCnt2, E2.WindDelta)
-    else if E1.WindCnt2 = 0 then
-      E1.WindCnt2 := 1
+    if not IsEvenOddFillType(AE2) then
+      Inc(AE1.WindCnt2, AE2.WindDelta)
+    else if AE1.WindCnt2 = 0 then
+      AE1.WindCnt2 := 1
     else
-      E1.WindCnt2 := 0;
+      AE1.WindCnt2 := 0;
 
-    if not IsEvenOddFillType(E1) then
-      Dec(E2.WindCnt2, E1.WindDelta)
-    else if E2.WindCnt2 = 0 then
-      E2.WindCnt2 := 1
+    if not IsEvenOddFillType(AE1) then
+      Dec(AE2.WindCnt2, AE1.WindDelta)
+    else if AE2.WindCnt2 = 0 then
+      AE2.WindCnt2 := 1
     else
-      E2.WindCnt2 := 0;
+      AE2.WindCnt2 := 0;
   end;
 
-  if E1.PolyType = ptSubject then
+  if AE1.PolyType = ptSubject then
   begin
-    E1FillType := FSubjFillType;
-    E1FillType2 := FClipFillType;
+    LE1FillType := FSubjFillType;
+    LE1FillType2 := FClipFillType;
   end
   else
   begin
-    E1FillType := FClipFillType;
-    E1FillType2 := FSubjFillType;
+    LE1FillType := FClipFillType;
+    LE1FillType2 := FSubjFillType;
   end;
-  if E2.PolyType = ptSubject then
+  if AE2.PolyType = ptSubject then
   begin
-    E2FillType := FSubjFillType;
-    E2FillType2 := FClipFillType;
+    LE2FillType := FSubjFillType;
+    LE2FillType2 := FClipFillType;
   end
   else
   begin
-    E2FillType := FClipFillType;
-    E2FillType2 := FSubjFillType;
+    LE2FillType := FClipFillType;
+    LE2FillType2 := FSubjFillType;
   end;
 
-  case E1FillType of
-    pftPositive: E1Wc := E1.WindCnt;
-    pftNegative: E1Wc := -E1.WindCnt;
-    else E1Wc := abs(E1.WindCnt);
+  case LE1FillType of
+    pftPositive: LE1Wc := AE1.WindCnt;
+    pftNegative: LE1Wc := -AE1.WindCnt;
+    else LE1Wc := abs(AE1.WindCnt);
   end;
-  case E2FillType of
-    pftPositive: E2Wc := E2.WindCnt;
-    pftNegative: E2Wc := -E2.WindCnt;
-    else E2Wc := abs(E2.WindCnt);
+  case LE2FillType of
+    pftPositive: LE2Wc := AE2.WindCnt;
+    pftNegative: LE2Wc := -AE2.WindCnt;
+    else LE2Wc := abs(AE2.WindCnt);
   end;
 
-  if E1Contributing and E2contributing then
+  if LE1Contributing and LE2contributing then
   begin
-    if not (E1Wc in [0,1]) or not (E2Wc in [0,1]) or
-      ((E1.PolyType <> E2.PolyType) and (fClipType <> ctXor)) then
+    if not (LE1Wc in [0,1]) or not (LE2Wc in [0,1]) or
+      ((AE1.PolyType <> AE2.PolyType) and (fClipType <> ctXor)) then
     begin
-      AddLocalMaxPoly(E1, E2, Pt);
+      AddLocalMaxPoly(AE1, AE2, APt);
     end
     else
     begin
-      AddOutPt(E1, Pt);
-      AddOutPt(E2, Pt);
-      SwapSides(E1, E2);
-      SwapPolyIndexes(E1, E2);
+      AddOutPt(AE1, APt);
+      AddOutPt(AE2, APt);
+      SwapSides(AE1, AE2);
+      SwapPolyIndexes(AE1, AE2);
     end;
   end
-  else if E1Contributing then
+  else if LE1Contributing then
   begin
-    if (E2Wc = 0) or (E2Wc = 1) then
+    if (LE2Wc = 0) or (LE2Wc = 1) then
     begin
-      AddOutPt(E1, Pt);
-      SwapSides(E1, E2);
-      SwapPolyIndexes(E1, E2);
+      AddOutPt(AE1, APt);
+      SwapSides(AE1, AE2);
+      SwapPolyIndexes(AE1, AE2);
     end;
   end
-  else if E2contributing then
+  else if LE2contributing then
   begin
-    if (E1Wc = 0) or (E1Wc = 1) then
+    if (LE1Wc = 0) or (LE1Wc = 1) then
     begin
-      AddOutPt(E2, Pt);
-      SwapSides(E1, E2);
-      SwapPolyIndexes(E1, E2);
+      AddOutPt(AE2, APt);
+      SwapSides(AE1, AE2);
+      SwapPolyIndexes(AE1, AE2);
     end;
   end
-  else if ((E1Wc = 0) or (E1Wc = 1)) and ((E2Wc = 0) or (E2Wc = 1)) then
+  else if ((LE1Wc = 0) or (LE1Wc = 1)) and ((LE2Wc = 0) or (LE2Wc = 1)) then
   begin
     //neither Edge is currently contributing ...
 
-    case E1FillType2 of
+    case LE1FillType2 of
       pftPositive:
-        E1Wc2 := E1.WindCnt2;
+        LE1Wc2 := AE1.WindCnt2;
       pftNegative :
-        E1Wc2 := -E1.WindCnt2;
+        LE1Wc2 := -AE1.WindCnt2;
       else
-        E1Wc2 := abs(E1.WindCnt2);
+        LE1Wc2 := abs(AE1.WindCnt2);
     end;
-    case E2FillType2 of
+    case LE2FillType2 of
       pftPositive:
-        E2Wc2 := E2.WindCnt2;
+        LE2Wc2 := AE2.WindCnt2;
       pftNegative :
-        E2Wc2 := -E2.WindCnt2;
+        LE2Wc2 := -AE2.WindCnt2;
       else
-        E2Wc2 := abs(E2.WindCnt2);
+        LE2Wc2 := abs(AE2.WindCnt2);
     end;
 
-    if (E1.PolyType <> E2.PolyType) then
+    if (AE1.PolyType <> AE2.PolyType) then
     begin
-      AddLocalMinPoly(E1, E2, Pt);
+      AddLocalMinPoly(AE1, AE2, APt);
     end
-    else if (E1Wc = 1) and (E2Wc = 1) then
+    else if (LE1Wc = 1) and (LE2Wc = 1) then
       case FClipType of
         ctIntersection:
-          if (E1Wc2 > 0) and (E2Wc2 > 0) then
-            AddLocalMinPoly(E1, E2, Pt);
+          if (LE1Wc2 > 0) and (LE2Wc2 > 0) then
+            AddLocalMinPoly(AE1, AE2, APt);
         ctUnion:
-          if (E1Wc2 <= 0) and (E2Wc2 <= 0) then
-            AddLocalMinPoly(E1, E2, Pt);
+          if (LE1Wc2 <= 0) and (LE2Wc2 <= 0) then
+            AddLocalMinPoly(AE1, AE2, APt);
         ctDifference:
-          if ((E1.PolyType = ptClip) and (E1Wc2 > 0) and (E2Wc2 > 0)) or
-            ((E1.PolyType = ptSubject) and (E1Wc2 <= 0) and (E2Wc2 <= 0)) then
-              AddLocalMinPoly(E1, E2, Pt);
+          if ((AE1.PolyType = ptClip) and (LE1Wc2 > 0) and (LE2Wc2 > 0)) or
+            ((AE1.PolyType = ptSubject) and (LE1Wc2 <= 0) and (LE2Wc2 <= 0)) then
+              AddLocalMinPoly(AE1, AE2, APt);
         ctXor:
-          AddLocalMinPoly(E1, E2, Pt);
+          AddLocalMinPoly(AE1, AE2, APt);
       end
     else
-      swapsides(E1,E2);
+      swapsides(AE1,AE2);
   end;
 end;
 
@@ -4216,39 +4277,39 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function FirstParamIsBottomPt(btmPt1, btmPt2: POutPt): Boolean;
+class function TClipper.FirstParamIsBottomPt(ABtmPt1, ABtmPt2: POutPt): Boolean;
 var
-  Dx1n, Dx1p, Dx2n, Dx2p: Double;
-  P: POutPt;
+  LDx1n, LDx1p, LDx2n, LDx2p: Double;
+  LP: POutPt;
 begin
   //Precondition: bottom-points share the same vertex.
   //Use inverse slopes of adjacent edges (ie dx/dy) to determine the outer
   //polygon and hence the 'real' bottompoint.
   //nb: Slope is vertical when dx == 0. If the greater abs(dx) of param1
   //is greater than or equal both abs(dx) in param2 then param1 is outer.
-  P := btmPt1.Prev;
-  while PointsEqual(P.Pt, btmPt1.Pt) and (P <> btmPt1) do
-    P := P.Prev;
-  Dx1p := abs(GetDx(btmPt1.Pt, P.Pt));
-  P := btmPt1.Next;
-  while PointsEqual(P.Pt, btmPt1.Pt) and (P <> btmPt1) do
-    P := P.Next;
-  Dx1n := abs(GetDx(btmPt1.Pt, P.Pt));
+  LP := ABtmPt1.Prev;
+  while PointsEqual(LP.Pt, ABtmPt1.Pt) and (LP <> ABtmPt1) do
+    LP := LP.Prev;
+  LDx1p := abs(GetDx(ABtmPt1.Pt, LP.Pt));
+  LP := ABtmPt1.Next;
+  while PointsEqual(LP.Pt, ABtmPt1.Pt) and (LP <> ABtmPt1) do
+    LP := LP.Next;
+  LDx1n := abs(GetDx(ABtmPt1.Pt, LP.Pt));
 
-  P := btmPt2.Prev;
-  while PointsEqual(P.Pt, btmPt2.Pt) and (P <> btmPt2) do
-    P := P.Prev;
-  Dx2p := abs(GetDx(btmPt2.Pt, P.Pt));
-  P := btmPt2.Next;
-  while PointsEqual(P.Pt, btmPt2.Pt) and (P <> btmPt2)
-    do P := P.Next;
-  Dx2n := abs(GetDx(btmPt2.Pt, P.Pt));
-  if (Max(Dx1p, Dx1n) = Max(Dx2p, Dx2n)) and
-    (Min(Dx1p, Dx1n) = Min(Dx2p, Dx2n)) then
-      Result := Area(btmPt1) > 0 //if otherwise identical use orientation
+  LP := ABtmPt2.Prev;
+  while PointsEqual(LP.Pt, ABtmPt2.Pt) and (LP <> ABtmPt2) do
+    LP := LP.Prev;
+  LDx2p := abs(GetDx(ABtmPt2.Pt, LP.Pt));
+  LP := ABtmPt2.Next;
+  while PointsEqual(LP.Pt, ABtmPt2.Pt) and (LP <> ABtmPt2)
+    do LP := LP.Next;
+  LDx2n := abs(GetDx(ABtmPt2.Pt, LP.Pt));
+  if (Max(LDx1p, LDx1n) = Max(LDx2p, LDx2n)) and
+    (Min(LDx1p, LDx1n) = Min(LDx2p, LDx2n)) then
+      Result := Area(ABtmPt1) > 0 //if otherwise identical use orientation
   else
-    Result := ((Dx1p >= Dx2p) and (Dx1p >= Dx2n)) or
-      ((Dx1n >= Dx2p) and (Dx1n >= Dx2n));
+    Result := ((LDx1p >= LDx2p) and (LDx1p >= LDx2n)) or
+      ((LDx1n >= LDx2p) and (LDx1n >= LDx2n));
 end;
 
 //==============================================================================
@@ -4257,44 +4318,44 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetBottomPt(PP: POutPt): POutPt;
+class function TClipper.GetBottomPt(APP: POutPt): POutPt;
 var
-  P, Dups: POutPt;
+  LP, LDups: POutPt;
 begin
-  Dups := nil;
-  P := PP.Next;
-  while P <> PP do
+  LDups := nil;
+  LP := APP.Next;
+  while LP <> APP do
   begin
-    if P.Pt.Y > PP.Pt.Y then
+    if LP.Pt.Y > APP.Pt.Y then
     begin
-      PP := P;
-      Dups := nil;
+      APP := LP;
+      LDups := nil;
     end
-    else if (P.Pt.Y = PP.Pt.Y) and (P.Pt.X <= PP.Pt.X) then
+    else if (LP.Pt.Y = APP.Pt.Y) and (LP.Pt.X <= APP.Pt.X) then
     begin
-      if (P.Pt.X < PP.Pt.X) then
+      if (LP.Pt.X < APP.Pt.X) then
       begin
-        Dups := nil;
-        PP := P;
+        LDups := nil;
+        APP := LP;
       end
       else
       begin
-        if (P.Next <> PP) and (P.Prev <> PP) then Dups := P;
+        if (LP.Next <> APP) and (LP.Prev <> APP) then LDups := LP;
       end;
     end;
-    P := P.Next;
+    LP := LP.Next;
   end;
-  if Assigned(Dups) then
+  if Assigned(LDups) then
   begin
     //there appears to be at least 2 vertices at bottom-most point so ...
-    while Dups <> P do
+    while LDups <> LP do
     begin
-      if not FirstParamIsBottomPt(P, Dups) then PP := Dups;
-      Dups := Dups.Next;
-      while not PointsEqual(Dups.Pt, PP.Pt) do Dups := Dups.Next;
+      if not FirstParamIsBottomPt(LP, LDups) then APP := LDups;
+      LDups := LDups.Next;
+      while not PointsEqual(LDups.Pt, APP.Pt) do LDups := LDups.Next;
     end;
   end;
-  Result := PP;
+  Result := APP;
 end;
 
 //==============================================================================
@@ -4303,35 +4364,35 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.SetHoleState(E: PEdge; OutRec: POutRec);
+procedure TClipper.SetHoleState(AE: PEdge; AOutRec: POutRec);
 var
-  E2, eTmp: PEdge;
+  LE2, LETmp: PEdge;
 begin
   //E.FirstLeft is the parent/container OutRec of E if any, and is the first
   //unpaired OutRec to the left in AEL. (Paired OutRecs will either be a
   //sibling of E or a sibling of one of its 'parents'.)
-  eTmp := nil;
-  E2 := E.PrevInAEL;
-  while Assigned(E2) do
+  LETmp := nil;
+  LE2 := AE.PrevInAEL;
+  while Assigned(LE2) do
   begin
-    if (E2.OutIdx >= 0) and (E2.WindDelta <> 0) then
+    if (LE2.OutIdx >= 0) and (LE2.WindDelta <> 0) then
     begin
-      if not assigned(eTmp) then
-        eTmp := E2
-      else if (eTmp.OutIdx = E2.OutIdx) then
-        eTmp := nil; //paired
+      if not assigned(LETmp) then
+        LETmp := LE2
+      else if (LETmp.OutIdx = LE2.OutIdx) then
+        LETmp := nil; //paired
     end;
-    E2 := E2.PrevInAEL;
+    LE2 := LE2.PrevInAEL;
   end;
-  if assigned(eTmp) then
+  if assigned(LETmp) then
   begin
-    OutRec.FirstLeft := POutRec(fPolyOutList[eTmp.OutIdx]);
-    OutRec.IsHole := not OutRec.FirstLeft.IsHole;
+    AOutRec.FirstLeft := POutRec(fPolyOutList[LETmp.OutIdx]);
+    AOutRec.IsHole := not AOutRec.FirstLeft.IsHole;
   end
   else
   begin
-    OutRec.FirstLeft := nil;
-    OutRec.IsHole := False;
+    AOutRec.FirstLeft := nil;
+    AOutRec.IsHole := False;
   end;
 end;
 
@@ -4341,32 +4402,32 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetLowermostRec(OutRec1, OutRec2: POutRec): POutRec;
+class function TClipper.GetLowermostRec(AOutRec1, AOutRec2: POutRec): POutRec;
 var
-  OutPt1, OutPt2: POutPt;
+  LOutPt1, LOutPt2: POutPt;
 begin
-  if not assigned(OutRec1.BottomPt) then
-    OutRec1.BottomPt := GetBottomPt(OutRec1.Pts);
-  if not assigned(OutRec2.BottomPt) then
-    OutRec2.BottomPt := GetBottomPt(OutRec2.Pts);
-  OutPt1 := OutRec1.BottomPt;
-  OutPt2 := OutRec2.BottomPt;
-  if (OutPt1.Pt.Y > OutPt2.Pt.Y) then
-    Result := OutRec1
-  else if (OutPt1.Pt.Y < OutPt2.Pt.Y) then
-    Result := OutRec2
-  else if (OutPt1.Pt.X < OutPt2.Pt.X) then
-    Result := OutRec1
-  else if (OutPt1.Pt.X > OutPt2.Pt.X) then
-    Result := OutRec2
-  else if (OutPt1.Next = OutPt1) then
-    Result := OutRec2
-  else if (OutPt2.Next = OutPt2) then
-    Result := OutRec1
-  else if FirstParamIsBottomPt(OutPt1, OutPt2) then
-    Result := OutRec1
+  if not assigned(AOutRec1.BottomPt) then
+    AOutRec1.BottomPt := GetBottomPt(AOutRec1.Pts);
+  if not assigned(AOutRec2.BottomPt) then
+    AOutRec2.BottomPt := GetBottomPt(AOutRec2.Pts);
+  LOutPt1 := AOutRec1.BottomPt;
+  LOutPt2 := AOutRec2.BottomPt;
+  if (LOutPt1.Pt.Y > LOutPt2.Pt.Y) then
+    Result := AOutRec1
+  else if (LOutPt1.Pt.Y < LOutPt2.Pt.Y) then
+    Result := AOutRec2
+  else if (LOutPt1.Pt.X < LOutPt2.Pt.X) then
+    Result := AOutRec1
+  else if (LOutPt1.Pt.X > LOutPt2.Pt.X) then
+    Result := AOutRec2
+  else if (LOutPt1.Next = LOutPt1) then
+    Result := AOutRec2
+  else if (LOutPt2.Next = LOutPt2) then
+    Result := AOutRec1
+  else if FirstParamIsBottomPt(LOutPt1, LOutPt2) then
+    Result := AOutRec1
   else
-    Result := OutRec2;
+    Result := AOutRec2;
 end;
 
 //==============================================================================
@@ -4375,14 +4436,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function OutRec1RightOfOutRec2(OutRec1, OutRec2: POutRec): Boolean;
+class function TClipper.OutRec1RightOfOutRec2(AOutRec1, AOutRec2: POutRec): Boolean;
 begin
   Result := True;
   repeat
-    OutRec1 := OutRec1.FirstLeft;
-    if OutRec1 = OutRec2 then
+    AOutRec1 := AOutRec1.FirstLeft;
+    if AOutRec1 = AOutRec2 then
       Exit;
-  until not Assigned(OutRec1);
+  until not Assigned(AOutRec1);
   Result := False;
 end;
 
@@ -4392,9 +4453,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.GetOutRec(Idx: integer): POutRec;
+function TClipper.GetOutRec(AIdx: integer): POutRec;
 begin
-  Result := FPolyOutList[Idx];
+  Result := FPolyOutList[AIdx];
   while Result <> FPolyOutList[Result.Idx] do
     Result := FPolyOutList[Result.Idx];
 end;
@@ -4405,108 +4466,108 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.AppendPolygon(E1, E2: PEdge);
+procedure TClipper.AppendPolygon(AE1, AE2: PEdge);
 var
-  HoleStateRec, OutRec1, OutRec2: POutRec;
-  P1_lft, P1_rt, P2_lft, P2_rt: POutPt;
-  OKIdx, ObsoleteIdx: Integer;
-  E: PEdge;
+  LHoleStateRec, LOutRec1, LOutRec2: POutRec;
+  LP1_lft, LP1_rt, LP2_lft, LP2_rt: POutPt;
+  LOKIdx, LObsoleteIdx: Integer;
+  LE: PEdge;
 begin
-  OutRec1 := FPolyOutList[E1.OutIdx];
-  OutRec2 := FPolyOutList[E2.OutIdx];
+  LOutRec1 := FPolyOutList[AE1.OutIdx];
+  LOutRec2 := FPolyOutList[AE2.OutIdx];
 
   //First work out which polygon fragment has the correct hole state.
   //Since we're working from the bottom upward and left to right, the left most
   //and lowermost polygon is outermost and must have the correct hole state ...
-  if OutRec1RightOfOutRec2(OutRec1, OutRec2) then
-    HoleStateRec := OutRec2
-  else if OutRec1RightOfOutRec2(OutRec2, OutRec1) then
-    HoleStateRec := OutRec1
+  if OutRec1RightOfOutRec2(LOutRec1, LOutRec2) then
+    LHoleStateRec := LOutRec2
+  else if OutRec1RightOfOutRec2(LOutRec2, LOutRec1) then
+    LHoleStateRec := LOutRec1
   else
-    HoleStateRec := GetLowermostRec(OutRec1, OutRec2);
+    LHoleStateRec := GetLowermostRec(LOutRec1, LOutRec2);
 
   //get the start and ends of both output polygons and
   //join E2 poly onto E1 poly and delete pointers to E2 ...
 
-  P1_lft := OutRec1.Pts;
-  P2_lft := OutRec2.Pts;
-  P1_rt := P1_lft.Prev;
-  P2_rt := P2_lft.Prev;
+  LP1_lft := LOutRec1.Pts;
+  LP2_lft := LOutRec2.Pts;
+  LP1_rt := LP1_lft.Prev;
+  LP2_rt := LP2_lft.Prev;
 
-  if E1.Side = esLeft then
+  if AE1.Side = esLeft then
   begin
-    if E2.Side = esLeft then
+    if AE2.Side = esLeft then
     begin
       //z y x a b c
-      ReversePolyPtLinks(P2_lft);
-      P2_lft.Next := P1_lft;
-      P1_lft.Prev := P2_lft;
-      P1_rt.Next := P2_rt;
-      P2_rt.Prev := P1_rt;
-      OutRec1.Pts := P2_rt;
+      ReversePolyPtLinks(LP2_lft);
+      LP2_lft.Next := LP1_lft;
+      LP1_lft.Prev := LP2_lft;
+      LP1_rt.Next := LP2_rt;
+      LP2_rt.Prev := LP1_rt;
+      LOutRec1.Pts := LP2_rt;
     end
     else
     begin
       //x y z a b c
-      P2_rt.Next := P1_lft;
-      P1_lft.Prev := P2_rt;
-      P2_lft.Prev := P1_rt;
-      P1_rt.Next := P2_lft;
-      OutRec1.Pts := P2_lft;
+      LP2_rt.Next := LP1_lft;
+      LP1_lft.Prev := LP2_rt;
+      LP2_lft.Prev := LP1_rt;
+      LP1_rt.Next := LP2_lft;
+      LOutRec1.Pts := LP2_lft;
     end;
   end
   else
   begin
-    if E2.Side = esRight then
+    if AE2.Side = esRight then
     begin
       //a b c z y x
-      ReversePolyPtLinks(P2_lft);
-      P1_rt.Next := P2_rt;
-      P2_rt.Prev := P1_rt;
-      P2_lft.Next := P1_lft;
-      P1_lft.Prev := P2_lft;
+      ReversePolyPtLinks(LP2_lft);
+      LP1_rt.Next := LP2_rt;
+      LP2_rt.Prev := LP1_rt;
+      LP2_lft.Next := LP1_lft;
+      LP1_lft.Prev := LP2_lft;
     end
     else
     begin
       //a b c x y z
-      P1_rt.Next := P2_lft;
-      P2_lft.Prev := P1_rt;
-      P1_lft.Prev := P2_rt;
-      P2_rt.Next := P1_lft;
+      LP1_rt.Next := LP2_lft;
+      LP2_lft.Prev := LP1_rt;
+      LP1_lft.Prev := LP2_rt;
+      LP2_rt.Next := LP1_lft;
     end;
   end;
 
-  OutRec1.BottomPt := nil;
-  if HoleStateRec = OutRec2 then
+  LOutRec1.BottomPt := nil;
+  if LHoleStateRec = LOutRec2 then
   begin
-    if OutRec2.FirstLeft <> OutRec1 then
-      OutRec1.FirstLeft := OutRec2.FirstLeft;
-    OutRec1.IsHole := OutRec2.IsHole;
+    if LOutRec2.FirstLeft <> LOutRec1 then
+      LOutRec1.FirstLeft := LOutRec2.FirstLeft;
+    LOutRec1.IsHole := LOutRec2.IsHole;
   end;
 
-  OutRec2.Pts := nil;
-  OutRec2.BottomPt := nil;
-  OutRec2.FirstLeft := OutRec1;
+  LOutRec2.Pts := nil;
+  LOutRec2.BottomPt := nil;
+  LOutRec2.FirstLeft := LOutRec1;
 
-  OKIdx := OutRec1.Idx;
-  ObsoleteIdx := OutRec2.Idx;
+  LOKIdx := LOutRec1.Idx;
+  LObsoleteIdx := LOutRec2.Idx;
 
-  E1.OutIdx := Unassigned; //safe because we only get here via AddLocalMaxPoly
-  E2.OutIdx := Unassigned;
+  AE1.OutIdx := Unassigned; //safe because we only get here via AddLocalMaxPoly
+  AE2.OutIdx := Unassigned;
 
-  E := FActiveEdges;
-  while Assigned(E) do
+  LE := FActiveEdges;
+  while Assigned(LE) do
   begin
-    if E.OutIdx = ObsoleteIdx then
+    if LE.OutIdx = LObsoleteIdx then
     begin
-      E.OutIdx := OKIdx;
-      E.Side := E1.Side;
+      LE.OutIdx := LOKIdx;
+      LE.Side := AE1.Side;
       Break;
     end;
-    E := E.NextInAEL;
+    LE := LE.NextInAEL;
   end;
 
-  OutRec2.Idx := OutRec1.Idx;
+  LOutRec2.Idx := LOutRec1.Idx;
 end;
 
 //==============================================================================
@@ -4515,15 +4576,15 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.GetLastOutPt(E: PEdge): POutPt;
+function TClipper.GetLastOutPt(AE: PEdge): POutPt;
 var
-  OutRec: POutRec;
+  LOutRec: POutRec;
 begin
-  OutRec := FPolyOutList[E.OutIdx];
-  if E.Side = esLeft then
-    Result := OutRec.Pts
+  LOutRec := FPolyOutList[AE.OutIdx];
+  if AE.Side = esLeft then
+    Result := LOutRec.Pts
   else
-    Result := OutRec.Pts.Prev;
+    Result := LOutRec.Pts.Prev;
 end;
 
 //==============================================================================
@@ -4534,10 +4595,10 @@ end;
 //==============================================================================
 procedure TClipper.ProcessHorizontals;
 var
-  E: PEdge;
+  LE: PEdge;
 begin
-  while PopEdgeFromSEL(E) do
-    ProcessHorizontal(E);
+  while PopEdgeFromSEL(LE) do
+    ProcessHorizontal(LE);
 end;
 
 //==============================================================================
@@ -4546,11 +4607,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IsMinima(E: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsMinima(AE: PEdge): Boolean;
 begin
-  Result := Assigned(E) and (E.Prev.NextInLML <> E) and (E.Next.NextInLML <> E);
+  Result := Assigned(AE) and (AE.Prev.NextInLML <> AE) and (AE.Next.NextInLML <> AE);
 end;
 
 //==============================================================================
@@ -4559,11 +4618,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IsMaxima(E: PEdge; const Y: cInt): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsMaxima(AE: PEdge; const AY: cInt): Boolean;
 begin
-  Result := Assigned(E) and (E.Top.Y = Y) and not Assigned(E.NextInLML);
+  Result := Assigned(AE) and (AE.Top.Y = AY) and not Assigned(AE.NextInLML);
 end;
 
 //==============================================================================
@@ -4572,11 +4629,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IsIntermediate(E: PEdge; const Y: cInt): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsIntermediate(AE: PEdge; const AY: cInt): Boolean;
 begin
-  Result := (E.Top.Y = Y) and Assigned(E.NextInLML);
+  Result := (AE.Top.Y = AY) and Assigned(AE.NextInLML);
 end;
 
 //==============================================================================
@@ -4585,12 +4640,12 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetMaximaPair(E: PEdge): PEdge;
+class function TClipper.GetMaximaPair(AE: PEdge): PEdge;
 begin
-  if PointsEqual(E.Next.Top, E.Top) and not assigned(E.Next.NextInLML) then
-    Result := E.Next
-  else if PointsEqual(E.Prev.Top, E.Top) and not assigned(E.Prev.NextInLML) then
-    Result := E.Prev
+  if PointsEqual(AE.Next.Top, AE.Top) and not assigned(AE.Next.NextInLML) then
+    Result := AE.Next
+  else if PointsEqual(AE.Prev.Top, AE.Top) and not assigned(AE.Prev.NextInLML) then
+    Result := AE.Prev
   else
     Result := nil;
 end;
@@ -4601,10 +4656,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetMaximaPairEx(E: PEdge): PEdge;
+class function TClipper.GetMaximaPairEx(AE: PEdge): PEdge;
 begin
   //as above but returns nil if MaxPair isn't in AEL (unless it's horizontal)
-  Result := GetMaximaPair(E);
+  Result := GetMaximaPair(AE);
   if not assigned(Result) or (Result.OutIdx = Skip) or
     ((Result.NextInAEL = Result.PrevInAEL) and not IsHorizontal(Result)) then
       Result := nil;
@@ -4616,57 +4671,57 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.SwapPositionsInSEL(E1, E2: PEdge);
+procedure TClipper.SwapPositionsInSEL(AE1, AE2: PEdge);
 var
-  Prev,Next: PEdge;
+  LPrev,LNext: PEdge;
 begin
-  if E1.NextInSEL = E2 then
+  if AE1.NextInSEL = AE2 then
   begin
-    Next := E2.NextInSEL;
-    if Assigned(Next) then
-      Next.PrevInSEL := E1;
-    Prev := E1.PrevInSEL;
-    if Assigned(Prev) then
-      Prev.NextInSEL := E2;
-    E2.PrevInSEL := Prev;
-    E2.NextInSEL := E1;
-    E1.PrevInSEL := E2;
-    E1.NextInSEL := Next;
+    LNext := AE2.NextInSEL;
+    if Assigned(LNext) then
+      LNext.PrevInSEL := AE1;
+    LPrev := AE1.PrevInSEL;
+    if Assigned(LPrev) then
+      LPrev.NextInSEL := AE2;
+    AE2.PrevInSEL := LPrev;
+    AE2.NextInSEL := AE1;
+    AE1.PrevInSEL := AE2;
+    AE1.NextInSEL := LNext;
   end
-  else if E2.NextInSEL = E1 then
+  else if AE2.NextInSEL = AE1 then
   begin
-    Next := E1.NextInSEL;
-    if Assigned(Next) then
-      Next.PrevInSEL := E2;
-    Prev := E2.PrevInSEL;
-    if Assigned(Prev) then
-      Prev.NextInSEL := E1;
-    E1.PrevInSEL := Prev;
-    E1.NextInSEL := E2;
-    E2.PrevInSEL := E1;
-    E2.NextInSEL := Next;
+    LNext := AE1.NextInSEL;
+    if Assigned(LNext) then
+      LNext.PrevInSEL := AE2;
+    LPrev := AE2.PrevInSEL;
+    if Assigned(LPrev) then
+      LPrev.NextInSEL := AE1;
+    AE1.PrevInSEL := LPrev;
+    AE1.NextInSEL := AE2;
+    AE2.PrevInSEL := AE1;
+    AE2.NextInSEL := LNext;
   end
   else
   begin
-    Next := E1.NextInSEL;
-    Prev := E1.PrevInSEL;
-    E1.NextInSEL := E2.NextInSEL;
-    if Assigned(E1.NextInSEL) then
-      E1.NextInSEL.PrevInSEL := E1;
-    E1.PrevInSEL := E2.PrevInSEL;
-    if Assigned(E1.PrevInSEL) then
-      E1.PrevInSEL.NextInSEL := E1;
-    E2.NextInSEL := Next;
-    if Assigned(E2.NextInSEL) then
-      E2.NextInSEL.PrevInSEL := E2;
-    E2.PrevInSEL := Prev;
-    if Assigned(E2.PrevInSEL) then
-      E2.PrevInSEL.NextInSEL := E2;
+    LNext := AE1.NextInSEL;
+    LPrev := AE1.PrevInSEL;
+    AE1.NextInSEL := AE2.NextInSEL;
+    if Assigned(AE1.NextInSEL) then
+      AE1.NextInSEL.PrevInSEL := AE1;
+    AE1.PrevInSEL := AE2.PrevInSEL;
+    if Assigned(AE1.PrevInSEL) then
+      AE1.PrevInSEL.NextInSEL := AE1;
+    AE2.NextInSEL := LNext;
+    if Assigned(AE2.NextInSEL) then
+      AE2.NextInSEL.PrevInSEL := AE2;
+    AE2.PrevInSEL := LPrev;
+    if Assigned(AE2.PrevInSEL) then
+      AE2.PrevInSEL.NextInSEL := AE2;
   end;
-  if not Assigned(E1.PrevInSEL) then
-    FSortedEdges := E1
-  else if not Assigned(E2.PrevInSEL) then
-    FSortedEdges := E2;
+  if not Assigned(AE1.PrevInSEL) then
+    FSortedEdges := AE1
+  else if not Assigned(AE2.PrevInSEL) then
+    FSortedEdges := AE2;
 end;
 
 //==============================================================================
@@ -4675,14 +4730,12 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetNextInAEL(E: PEdge; Direction: TDirection): PEdge;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.GetNextInAEL(AE: PEdge; ADirection: TDirection): PEdge;
 begin
-  if Direction = dLeftToRight then
-    Result := E.NextInAEL
+  if ADirection = dLeftToRight then
+    Result := AE.NextInAEL
   else
-    Result := E.PrevInAEL;
+    Result := AE.PrevInAEL;
 end;
 
 //==============================================================================
@@ -4691,22 +4744,20 @@ end;
 //------------------------------------------------------------------------
 //
 //==============================================================================
-procedure GetHorzDirection(HorzEdge: PEdge; out Dir: TDirection;
-  out Left, Right: cInt);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.GetHorzDirection(AHorzEdge: PEdge; out ADir: TDirection;
+  out ALeft, ARight: cInt);
 begin
-  if HorzEdge.Bot.X < HorzEdge.Top.X then
+  if AHorzEdge.Bot.X < AHorzEdge.Top.X then
   begin
-    Left := HorzEdge.Bot.X;
-    Right := HorzEdge.Top.X;
-    Dir := dLeftToRight;
+    ALeft := AHorzEdge.Bot.X;
+    ARight := AHorzEdge.Top.X;
+    ADir := dLeftToRight;
   end
   else
   begin
-    Left := HorzEdge.Top.X;
-    Right := HorzEdge.Bot.X;
-    Dir := dRightToLeft;
+    ALeft := AHorzEdge.Top.X;
+    ARight := AHorzEdge.Bot.X;
+    ADir := dRightToLeft;
   end;
 end;
 
@@ -4716,15 +4767,15 @@ end;
 //------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.ProcessHorizontal(HorzEdge: PEdge);
+procedure TClipper.ProcessHorizontal(AHorzEdge: PEdge);
 var
-  E, eNext, eNextHorz, ePrev, eMaxPair, eLastHorz: PEdge;
-  HorzLeft, HorzRight: cInt;
-  Direction: TDirection;
-  Pt: TIntPoint;
-  Op1, Op2: POutPt;
-  IsLastHorz, IsOpen: Boolean;
-  currMax: PMaxima;
+  LE, LENext, LENextHorz, LEPrev, LEMaxPair, LELastHorz: PEdge;
+  LHorzLeft, LHorzRight: cInt;
+  LDirection: TDirection;
+  LPt: TIntPoint;
+  LOp1, LOp2: POutPt;
+  LIsLastHorz, LIsOpen: Boolean;
+  LCurrMax: PMaxima;
 begin
 (*******************************************************************************
 * Notes: Horizontal edges (HEs) at scanline intersections (ie at the top or    *
@@ -4746,192 +4797,192 @@ begin
 *        /                 \      /          \   /                             *
 *******************************************************************************)
 
-  GetHorzDirection(HorzEdge, Direction, HorzLeft, HorzRight);
-  IsOpen := (HorzEdge.WindDelta = 0);
+  GetHorzDirection(AHorzEdge, LDirection, LHorzLeft, LHorzRight);
+  LIsOpen := (AHorzEdge.WindDelta = 0);
 
-  eLastHorz := HorzEdge;
-  while Assigned(eLastHorz.NextInLML) and
-    (eLastHorz.NextInLML.Dx = Horizontal) do
-      eLastHorz := eLastHorz.NextInLML;
-  if Assigned(eLastHorz.NextInLML) then
-    eMaxPair := nil
+  LELastHorz := AHorzEdge;
+  while Assigned(LELastHorz.NextInLML) and
+    (LELastHorz.NextInLML.Dx = Horizontal) do
+      LELastHorz := LELastHorz.NextInLML;
+  if Assigned(LELastHorz.NextInLML) then
+    LEMaxPair := nil
   else
-    eMaxPair := GetMaximaPair(eLastHorz);
+    LEMaxPair := GetMaximaPair(LELastHorz);
 
-  Op1 := nil;
-  currMax := FMaxima;
+  LOp1 := nil;
+  LCurrMax := FMaxima;
   //nb: FMaxima will only be assigned when the Simplify property is set True.
 
-  if assigned(currMax) then
+  if assigned(LCurrMax) then
   begin
     //get the first useful Maxima ...
-    if (Direction = dLeftToRight) then
+    if (LDirection = dLeftToRight) then
     begin
-      while Assigned(currMax) and (currMax.X <= HorzEdge.Bot.X) do
-        currMax := currMax.Next;
-      if Assigned(currMax) and (currMax.X >= eLastHorz.Top.X) then
-        currMax := nil;
+      while Assigned(LCurrMax) and (LCurrMax.X <= AHorzEdge.Bot.X) do
+        LCurrMax := LCurrMax.Next;
+      if Assigned(LCurrMax) and (LCurrMax.X >= LELastHorz.Top.X) then
+        LCurrMax := nil;
     end
     else
     begin
-      while Assigned(currMax.Next) and (currMax.Next.X < HorzEdge.Bot.X) do
-        currMax := currMax.Next;
-      if (currMax.X <= eLastHorz.Top.X) then currMax := nil;
+      while Assigned(LCurrMax.Next) and (LCurrMax.Next.X < AHorzEdge.Bot.X) do
+        LCurrMax := LCurrMax.Next;
+      if (LCurrMax.X <= LELastHorz.Top.X) then LCurrMax := nil;
     end;
   end;
 
   while True do //loops through consec. horizontal edges
   begin
-    IsLastHorz := (HorzEdge = eLastHorz);
-    E := GetNextInAEL(HorzEdge, Direction);
-    while Assigned(E) do
+    LIsLastHorz := (AHorzEdge = LELastHorz);
+    LE := GetNextInAEL(AHorzEdge, LDirection);
+    while Assigned(LE) do
     begin
 
       //this code block inserts extra coords into horizontal edges (in output
       //polygons) whereever maxima touch these horizontal edges. This helps
       //'simplifying' polygons (ie if the Simplify property is set).
-      if assigned(currMax) then
+      if assigned(LCurrMax) then
       begin
-        if (Direction = dLeftToRight) then
+        if (LDirection = dLeftToRight) then
         begin
-          while assigned(currMax) and (currMax.X < E.Curr.X) do
+          while assigned(LCurrMax) and (LCurrMax.X < LE.Curr.X) do
           begin
-            if (HorzEdge.OutIdx >= 0) and not IsOpen then
-              AddOutPt(HorzEdge, IntPoint(currMax.X, HorzEdge.Bot.Y));
-            currMax := currMax.Next;
+            if (AHorzEdge.OutIdx >= 0) and not LIsOpen then
+              AddOutPt(AHorzEdge, IntPoint(LCurrMax.X, AHorzEdge.Bot.Y));
+            LCurrMax := LCurrMax.Next;
           end;
         end
         else
         begin
-          while assigned(currMax) and (currMax.X > E.Curr.X) do
+          while assigned(LCurrMax) and (LCurrMax.X > LE.Curr.X) do
           begin
-            if (HorzEdge.OutIdx >= 0) and not IsOpen then
-              AddOutPt(HorzEdge, IntPoint(currMax.X, HorzEdge.Bot.Y));
-            currMax := currMax.Prev;
+            if (AHorzEdge.OutIdx >= 0) and not LIsOpen then
+              AddOutPt(AHorzEdge, IntPoint(LCurrMax.X, AHorzEdge.Bot.Y));
+            LCurrMax := LCurrMax.Prev;
           end;
         end;
       end;
 
-      if ((Direction = dLeftToRight) and (E.Curr.X > HorzRight)) or
-        ((Direction = dRightToLeft) and (E.Curr.X < HorzLeft)) then
+      if ((LDirection = dLeftToRight) and (LE.Curr.X > LHorzRight)) or
+        ((LDirection = dRightToLeft) and (LE.Curr.X < LHorzLeft)) then
           Break;
 
       //also break if we've got to the end of an intermediate horizontal edge
       //nb: Smaller Dx's are to the right of larger Dx's ABOVE the horizontal.
-      if (E.Curr.X = HorzEdge.Top.X) and
-        Assigned(HorzEdge.NextInLML) and (E.Dx < HorzEdge.NextInLML.Dx) then
+      if (LE.Curr.X = AHorzEdge.Top.X) and
+        Assigned(AHorzEdge.NextInLML) and (LE.Dx < AHorzEdge.NextInLML.Dx) then
           Break;
 
-      if (HorzEdge.OutIdx >= 0) and not IsOpen then //may be done multiple times
+      if (AHorzEdge.OutIdx >= 0) and not LIsOpen then //may be done multiple times
       begin
-        Op1 := AddOutPt(HorzEdge, E.Curr);
-        eNextHorz := FSortedEdges;
-        while Assigned(eNextHorz) do
+        LOp1 := AddOutPt(AHorzEdge, LE.Curr);
+        LENextHorz := FSortedEdges;
+        while Assigned(LENextHorz) do
         begin
-          if (eNextHorz.OutIdx >= 0) and
-            HorzSegmentsOverlap(HorzEdge.Bot.X,
-            HorzEdge.Top.X, eNextHorz.Bot.X, eNextHorz.Top.X) then
+          if (LENextHorz.OutIdx >= 0) and
+            HorzSegmentsOverlap(AHorzEdge.Bot.X,
+            AHorzEdge.Top.X, LENextHorz.Bot.X, LENextHorz.Top.X) then
           begin
-            Op2 := GetLastOutPt(eNextHorz);
-            AddJoin(Op2, Op1, eNextHorz.Top);
+            LOp2 := GetLastOutPt(LENextHorz);
+            AddJoin(LOp2, LOp1, LENextHorz.Top);
           end;
-          eNextHorz := eNextHorz.NextInSEL;
+          LENextHorz := LENextHorz.NextInSEL;
         end;
-        AddGhostJoin(Op1, HorzEdge.Bot);
+        AddGhostJoin(LOp1, AHorzEdge.Bot);
       end;
 
       //OK, so far we're still in range of the horizontal Edge  but make sure
       //we're at the last of consec. horizontals when matching with eMaxPair
-      if (E = eMaxPair) and IsLastHorz then
+      if (LE = LEMaxPair) and LIsLastHorz then
       begin
-        if HorzEdge.OutIdx >= 0 then
-          AddLocalMaxPoly(HorzEdge, eMaxPair, HorzEdge.Top);
-        deleteFromAEL(HorzEdge);
-        deleteFromAEL(eMaxPair);
+        if AHorzEdge.OutIdx >= 0 then
+          AddLocalMaxPoly(AHorzEdge, LEMaxPair, AHorzEdge.Top);
+        deleteFromAEL(AHorzEdge);
+        deleteFromAEL(LEMaxPair);
         Exit;
       end;
 
-      if (Direction = dLeftToRight) then
+      if (LDirection = dLeftToRight) then
       begin
-        Pt := IntPoint(E.Curr.X, HorzEdge.Curr.Y);
-        IntersectEdges(HorzEdge, E, Pt);
+        LPt := IntPoint(LE.Curr.X, AHorzEdge.Curr.Y);
+        IntersectEdges(AHorzEdge, LE, LPt);
       end
       else
       begin
-        Pt := IntPoint(E.Curr.X, HorzEdge.Curr.Y);
-        IntersectEdges(E, HorzEdge, Pt);
+        LPt := IntPoint(LE.Curr.X, AHorzEdge.Curr.Y);
+        IntersectEdges(LE, AHorzEdge, LPt);
       end;
-      eNext := GetNextInAEL(E, Direction);
-      SwapPositionsInAEL(HorzEdge, E);
-      E := eNext;
+      LENext := GetNextInAEL(LE, LDirection);
+      SwapPositionsInAEL(AHorzEdge, LE);
+      LE := LENext;
     end;
 
     //Break out of loop if HorzEdge.NextInLML is not also horizontal ...
-    if not Assigned(HorzEdge.NextInLML) or
-      (HorzEdge.NextInLML.Dx <> Horizontal) then
+    if not Assigned(AHorzEdge.NextInLML) or
+      (AHorzEdge.NextInLML.Dx <> Horizontal) then
       Break;
 
-    UpdateEdgeIntoAEL(HorzEdge);
-    if (HorzEdge.OutIdx >= 0) then
-      AddOutPt(HorzEdge, HorzEdge.Bot);
-    GetHorzDirection(HorzEdge, Direction, HorzLeft, HorzRight);
+    UpdateEdgeIntoAEL(AHorzEdge);
+    if (AHorzEdge.OutIdx >= 0) then
+      AddOutPt(AHorzEdge, AHorzEdge.Bot);
+    GetHorzDirection(AHorzEdge, LDirection, LHorzLeft, LHorzRight);
   end;
 
-  if (HorzEdge.OutIdx >= 0) and not Assigned(Op1) then
+  if (AHorzEdge.OutIdx >= 0) and not Assigned(LOp1) then
   begin
-    Op1 := GetLastOutPt(HorzEdge);
-    eNextHorz := FSortedEdges;
-    while Assigned(eNextHorz) do
+    LOp1 := GetLastOutPt(AHorzEdge);
+    LENextHorz := FSortedEdges;
+    while Assigned(LENextHorz) do
     begin
-      if (eNextHorz.OutIdx >= 0) and
-        HorzSegmentsOverlap(HorzEdge.Bot.X,
-        HorzEdge.Top.X, eNextHorz.Bot.X, eNextHorz.Top.X) then
+      if (LENextHorz.OutIdx >= 0) and
+        HorzSegmentsOverlap(AHorzEdge.Bot.X,
+        AHorzEdge.Top.X, LENextHorz.Bot.X, LENextHorz.Top.X) then
       begin
-        Op2 := GetLastOutPt(eNextHorz);
-        AddJoin(Op2, Op1, eNextHorz.Top);
+        LOp2 := GetLastOutPt(LENextHorz);
+        AddJoin(LOp2, LOp1, LENextHorz.Top);
       end;
-      eNextHorz := eNextHorz.NextInSEL;
+      LENextHorz := LENextHorz.NextInSEL;
     end;
-    AddGhostJoin(Op1, HorzEdge.Top);
+    AddGhostJoin(LOp1, AHorzEdge.Top);
   end;
 
-  if Assigned(HorzEdge.NextInLML) then
+  if Assigned(AHorzEdge.NextInLML) then
   begin
-    if (HorzEdge.OutIdx >= 0) then
+    if (AHorzEdge.OutIdx >= 0) then
     begin
-      Op1 := AddOutPt(HorzEdge, HorzEdge.Top);
+      LOp1 := AddOutPt(AHorzEdge, AHorzEdge.Top);
 
-      UpdateEdgeIntoAEL(HorzEdge);
-      if (HorzEdge.WindDelta = 0) then
+      UpdateEdgeIntoAEL(AHorzEdge);
+      if (AHorzEdge.WindDelta = 0) then
         Exit;
       //nb: HorzEdge is no longer horizontal here
-      ePrev := HorzEdge.PrevInAEL;
-      eNext := HorzEdge.NextInAEL;
-      if Assigned(ePrev) and (ePrev.Curr.X = HorzEdge.Bot.X) and
-        (ePrev.Curr.Y = HorzEdge.Bot.Y) and (ePrev.WindDelta <> 0) and
-        (ePrev.OutIdx >= 0) and (ePrev.Curr.Y > ePrev.Top.Y) and
-        SlopesEqual(HorzEdge, ePrev, FUse64BitRange) then
+      LEPrev := AHorzEdge.PrevInAEL;
+      LENext := AHorzEdge.NextInAEL;
+      if Assigned(LEPrev) and (LEPrev.Curr.X = AHorzEdge.Bot.X) and
+        (LEPrev.Curr.Y = AHorzEdge.Bot.Y) and (LEPrev.WindDelta <> 0) and
+        (LEPrev.OutIdx >= 0) and (LEPrev.Curr.Y > LEPrev.Top.Y) and
+        SlopesEqual(AHorzEdge, LEPrev, FUse64BitRange) then
       begin
-        Op2 := AddOutPt(ePrev, HorzEdge.Bot);
-        AddJoin(Op1, Op2, HorzEdge.Top);
+        LOp2 := AddOutPt(LEPrev, AHorzEdge.Bot);
+        AddJoin(LOp1, LOp2, AHorzEdge.Top);
       end
-      else if Assigned(eNext) and (eNext.Curr.X = HorzEdge.Bot.X) and
-        (eNext.Curr.Y = HorzEdge.Bot.Y) and (eNext.WindDelta <> 0) and
-          (eNext.OutIdx >= 0) and (eNext.Curr.Y > eNext.Top.Y) and
-        SlopesEqual(HorzEdge, eNext, FUse64BitRange) then
+      else if Assigned(LENext) and (LENext.Curr.X = AHorzEdge.Bot.X) and
+        (LENext.Curr.Y = AHorzEdge.Bot.Y) and (LENext.WindDelta <> 0) and
+          (LENext.OutIdx >= 0) and (LENext.Curr.Y > LENext.Top.Y) and
+        SlopesEqual(AHorzEdge, LENext, FUse64BitRange) then
       begin
-        Op2 := AddOutPt(eNext, HorzEdge.Bot);
-        AddJoin(Op1, Op2, HorzEdge.Top);
+        LOp2 := AddOutPt(LENext, AHorzEdge.Bot);
+        AddJoin(LOp1, LOp2, AHorzEdge.Top);
       end;
     end
     else
-      UpdateEdgeIntoAEL(HorzEdge);
+      UpdateEdgeIntoAEL(AHorzEdge);
   end
   else
   begin
-    if (HorzEdge.OutIdx >= 0) then
-      AddOutPt(HorzEdge, HorzEdge.Top);
-    DeleteFromAEL(HorzEdge);
+    if (AHorzEdge.OutIdx >= 0) then
+      AddOutPt(AHorzEdge, AHorzEdge.Top);
+    DeleteFromAEL(AHorzEdge);
   end;
 end;
 
@@ -4941,11 +4992,11 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.ProcessIntersections(const TopY: cInt): Boolean;
+function TClipper.ProcessIntersections(const ATopY: cInt): Boolean;
 begin
   Result := True;
   try
-    BuildIntersectList(TopY);
+    BuildIntersectList(ATopY);
     if (FIntersectList.Count = 0) then
       Exit
     else if FixupIntersectionOrder then
@@ -4966,10 +5017,10 @@ end;
 //==============================================================================
 procedure TClipper.DisposeIntersectNodes;
 var
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to FIntersectList.Count - 1 do
-    Dispose(PIntersectNode(FIntersectList[I]));
+  for LI := 0 to FIntersectList.Count - 1 do
+    Dispose(PIntersectNode(FIntersectList[LI]));
   FIntersectList.Clear;
 end;
 
@@ -4979,56 +5030,56 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.BuildIntersectList(const TopY: cInt);
+procedure TClipper.BuildIntersectList(const ATopY: cInt);
 var
-  E, eNext: PEdge;
-  Pt: TIntPoint;
-  IsModified: Boolean;
-  NewNode: PIntersectNode;
+  LE, LENext: PEdge;
+  LPt: TIntPoint;
+  LIsModified: Boolean;
+  LNewNode: PIntersectNode;
 begin
   if not Assigned(fActiveEdges) then
     Exit;
 
   //prepare for sorting ...
-  E := FActiveEdges;
-  FSortedEdges := E;
-  while Assigned(E) do
+  LE := FActiveEdges;
+  FSortedEdges := LE;
+  while Assigned(LE) do
   begin
-    E.PrevInSEL := E.PrevInAEL;
-    E.NextInSEL := E.NextInAEL;
-    E.Curr.X := TopX(E, TopY);
-    E := E.NextInAEL;
+    LE.PrevInSEL := LE.PrevInAEL;
+    LE.NextInSEL := LE.NextInAEL;
+    LE.Curr.X := TopX(LE, ATopY);
+    LE := LE.NextInAEL;
   end;
 
   //bubblesort (because adjacent swaps are required) ...
   repeat
-    IsModified := False;
-    E := FSortedEdges;
-    while Assigned(E.NextInSEL) do
+    LIsModified := False;
+    LE := FSortedEdges;
+    while Assigned(LE.NextInSEL) do
     begin
-      eNext := E.NextInSEL;
-      if (E.Curr.X > eNext.Curr.X) then
+      LENext := LE.NextInSEL;
+      if (LE.Curr.X > LENext.Curr.X) then
       begin
-        IntersectPointEx(E, eNext, Pt);
-        if Pt.Y < TopY then
-          Pt := IntPoint(TopX(E, TopY), TopY);
-        new(NewNode);
-        NewNode.Edge1 := E;
-        NewNode.Edge2 := eNext;
-        NewNode.Pt := Pt;
-        FIntersectList.Add(NewNode);
+        IntersectPointEx(LE, LENext, LPt);
+        if LPt.Y < ATopY then
+          LPt := IntPoint(TopX(LE, ATopY), ATopY);
+        new(LNewNode);
+        LNewNode.Edge1 := LE;
+        LNewNode.Edge2 := LENext;
+        LNewNode.Pt := LPt;
+        FIntersectList.Add(LNewNode);
 
-        SwapPositionsInSEL(E, eNext);
-        IsModified := True;
+        SwapPositionsInSEL(LE, LENext);
+        LIsModified := True;
       end
       else
-        E := eNext;
+        LE := LENext;
     end;
-    if Assigned(E.PrevInSEL) then
-      E.PrevInSEL.NextInSEL := nil
+    if Assigned(LE.PrevInSEL) then
+      LE.PrevInSEL.NextInSEL := nil
     else
       Break;
-  until not IsModified;
+  until not LIsModified;
 end;
 
 //==============================================================================
@@ -5039,16 +5090,16 @@ end;
 //==============================================================================
 procedure TClipper.ProcessIntersectList;
 var
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to FIntersectList.Count - 1 do
+  for LI := 0 to FIntersectList.Count - 1 do
   begin
-    with PIntersectNode(FIntersectList[I])^ do
+    with PIntersectNode(FIntersectList[LI])^ do
     begin
       IntersectEdges(Edge1, Edge2, Pt);
       SwapPositionsInAEL(Edge1, Edge2);
     end;
-    dispose(PIntersectNode(FIntersectList[I]));
+    dispose(PIntersectNode(FIntersectList[LI]));
   end;
   FIntersectList.Clear;
 end;
@@ -5059,56 +5110,56 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.DoMaxima(E: PEdge);
+procedure TClipper.DoMaxima(AE: PEdge);
 var
-  ENext, EMaxPair: PEdge;
+  LENext, LEMaxPair: PEdge;
 begin
-  EMaxPair := GetMaximaPairEx(E);
-  if not assigned(EMaxPair) then
+  LEMaxPair := GetMaximaPairEx(AE);
+  if not assigned(LEMaxPair) then
   begin
-    if E.OutIdx >= 0 then
-      AddOutPt(E, E.Top);
-    DeleteFromAEL(E);
+    if AE.OutIdx >= 0 then
+      AddOutPt(AE, AE.Top);
+    DeleteFromAEL(AE);
     Exit;
   end;
 
-  ENext := E.NextInAEL;
+  LENext := AE.NextInAEL;
   //rarely, with overlapping collinear edges (in open paths) ENext can be nil
-  while Assigned(ENext) and (ENext <> EMaxPair) do
+  while Assigned(LENext) and (LENext <> LEMaxPair) do
   begin
-    IntersectEdges(E, ENext, E.Top);
-    SwapPositionsInAEL(E, ENext);
-    ENext := E.NextInAEL;
+    IntersectEdges(AE, LENext, AE.Top);
+    SwapPositionsInAEL(AE, LENext);
+    LENext := AE.NextInAEL;
   end;
 
-  if (E.OutIdx = Unassigned) and (EMaxPair.OutIdx = Unassigned) then
+  if (AE.OutIdx = Unassigned) and (LEMaxPair.OutIdx = Unassigned) then
   begin
-    DeleteFromAEL(E);
-    DeleteFromAEL(EMaxPair);
+    DeleteFromAEL(AE);
+    DeleteFromAEL(LEMaxPair);
   end
-  else if (E.OutIdx >= 0) and (EMaxPair.OutIdx >= 0) then
+  else if (AE.OutIdx >= 0) and (LEMaxPair.OutIdx >= 0) then
   begin
-    if E.OutIdx >= 0 then
-      AddLocalMaxPoly(E, EMaxPair, E.Top);
-    deleteFromAEL(E);
-    deleteFromAEL(eMaxPair);
+    if AE.OutIdx >= 0 then
+      AddLocalMaxPoly(AE, LEMaxPair, AE.Top);
+    deleteFromAEL(AE);
+    deleteFromAEL(LEMaxPair);
   end
 {$IFDEF use_lines}
-  else if E.WindDelta = 0 then
+  else if AE.WindDelta = 0 then
   begin
-    if (E.OutIdx >= 0) then
+    if (AE.OutIdx >= 0) then
     begin
-      AddOutPt(E, E.Top);
-      E.OutIdx := Unassigned;
+      AddOutPt(AE, AE.Top);
+      AE.OutIdx := Unassigned;
     end;
-    DeleteFromAEL(E);
+    DeleteFromAEL(AE);
 
-    if (EMaxPair.OutIdx >= 0) then
+    if (LEMaxPair.OutIdx >= 0) then
     begin
-      AddOutPt(EMaxPair, E.Top);
-      EMaxPair.OutIdx := Unassigned;
+      AddOutPt(LEMaxPair, AE.Top);
+      LEMaxPair.OutIdx := Unassigned;
     end;
-    DeleteFromAEL(EMaxPair);
+    DeleteFromAEL(LEMaxPair);
   end
 {$ENDIF}
   else
@@ -5121,12 +5172,12 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.ProcessEdgesAtTopOfScanbeam(const TopY: cInt);
+procedure TClipper.ProcessEdgesAtTopOfScanbeam(const ATopY: cInt);
 var
-  E, EMaxPair, ePrev, eNext: PEdge;
-  Op, Op2: POutPt;
-  IsMaximaEdge: Boolean;
-  Pt: TIntPoint;
+  LE, LEMaxPair, LEPrev, LENext: PEdge;
+  LOp, LOp2: POutPt;
+  LIsMaximaEdge: Boolean;
+  LPt: TIntPoint;
 begin
 (*******************************************************************************
 * Notes: Processing edges at scanline intersections (ie at the top or bottom   *
@@ -5149,66 +5200,66 @@ begin
 *    / | \                 /                   /       \        \              *
 *******************************************************************************)
 
-  E := FActiveEdges;
-  while Assigned(E) do
+  LE := FActiveEdges;
+  while Assigned(LE) do
   begin
     //1. process maxima, treating them as if they're 'bent' horizontal edges,
     //   but exclude maxima with Horizontal edges. nb: E can't be a Horizontal.
-    IsMaximaEdge := IsMaxima(E, TopY);
-    if IsMaximaEdge then
+    LIsMaximaEdge := IsMaxima(LE, ATopY);
+    if LIsMaximaEdge then
     begin
-      EMaxPair := GetMaximaPairEx(E);
-      IsMaximaEdge := not assigned(EMaxPair) or (EMaxPair.Dx <> Horizontal);
+      LEMaxPair := GetMaximaPairEx(LE);
+      LIsMaximaEdge := not assigned(LEMaxPair) or (LEMaxPair.Dx <> Horizontal);
     end;
 
-    if IsMaximaEdge then
+    if LIsMaximaEdge then
     begin
       if FStrictSimple then
-        InsertMaxima(E.Top.X);
+        InsertMaxima(LE.Top.X);
       //'E' might be removed from AEL, as may any following edges so ...
-      ePrev := E.PrevInAEL;
-      DoMaxima(E);
-      if not Assigned(ePrev) then
-        E := FActiveEdges
+      LEPrev := LE.PrevInAEL;
+      DoMaxima(LE);
+      if not Assigned(LEPrev) then
+        LE := FActiveEdges
       else
-        E := ePrev.NextInAEL;
+        LE := LEPrev.NextInAEL;
     end
     else
     begin
       //2. promote horizontal edges, otherwise update Curr.X and Curr.Y ...
-      if IsIntermediate(E, TopY) and (E.NextInLML.Dx = Horizontal) then
+      if IsIntermediate(LE, ATopY) and (LE.NextInLML.Dx = Horizontal) then
       begin
-        UpdateEdgeIntoAEL(E);
-        if E.OutIdx >= 0 then
-          AddOutPt(E, E.Bot);
-        AddEdgeToSEL(E);
+        UpdateEdgeIntoAEL(LE);
+        if LE.OutIdx >= 0 then
+          AddOutPt(LE, LE.Bot);
+        AddEdgeToSEL(LE);
       end
       else
       begin
-        E.Curr.X := TopX(E, TopY);
-        E.Curr.Y := TopY;
+        LE.Curr.X := TopX(LE, ATopY);
+        LE.Curr.Y := ATopY;
       end;
 
       //When StrictlySimple and 'e' is being touched by another edge, then
       //make sure both edges have a vertex here ...
       if FStrictSimple then
       begin
-        ePrev := E.PrevInAEL;
-        if (E.OutIdx >= 0) and (E.WindDelta <> 0) and
-          Assigned(ePrev) and (ePrev.Curr.X = E.Curr.X) and
-          (ePrev.OutIdx >= 0) and (ePrev.WindDelta <> 0) then
+        LEPrev := LE.PrevInAEL;
+        if (LE.OutIdx >= 0) and (LE.WindDelta <> 0) and
+          Assigned(LEPrev) and (LEPrev.Curr.X = LE.Curr.X) and
+          (LEPrev.OutIdx >= 0) and (LEPrev.WindDelta <> 0) then
         begin
-          Pt := E.Curr;
+          LPt := LE.Curr;
 {$IFDEF use_xyz}
-          SetZ(Pt, ePrev, E, FZFillCallback);
+          SetZ(LPt, LEPrev, LE, FZFillCallback);
 {$ENDIF}
-          Op := AddOutPt(ePrev, Pt);
-          Op2 := AddOutPt(E, Pt);
-          AddJoin(Op, Op2, Pt); //strictly-simple (type-3) 'join'
+          LOp := AddOutPt(LEPrev, LPt);
+          LOp2 := AddOutPt(LE, LPt);
+          AddJoin(LOp, LOp2, LPt); //strictly-simple (type-3) 'join'
         end;
       end;
 
-      E := E.NextInAEL;
+      LE := LE.NextInAEL;
     end;
   end;
 
@@ -5217,39 +5268,39 @@ begin
   if FStrictSimple then DisposeMaximaList;
 
   //4. Promote intermediate vertices ...
-  E := FActiveEdges;
-  while Assigned(E) do
+  LE := FActiveEdges;
+  while Assigned(LE) do
   begin
-    if IsIntermediate(E, TopY) then
+    if IsIntermediate(LE, ATopY) then
     begin
-      if (E.OutIdx >= 0) then
-        Op := AddOutPt(E, E.Top) else
-        Op := nil;
-      UpdateEdgeIntoAEL(E);
+      if (LE.OutIdx >= 0) then
+        LOp := AddOutPt(LE, LE.Top) else
+        LOp := nil;
+      UpdateEdgeIntoAEL(LE);
 
       //if output polygons share an Edge, they'll need joining later ...
-      ePrev := E.PrevInAEL;
-      eNext := E.NextInAEL;
-      if Assigned(ePrev) and (ePrev.Curr.X = E.Bot.X) and
-        (ePrev.Curr.Y = E.Bot.Y) and assigned(Op) and
-        (ePrev.OutIdx >= 0) and (ePrev.Curr.Y > ePrev.Top.Y) and
-        SlopesEqual(E.Curr, E.Top, ePrev.Curr, ePrev.Top, FUse64BitRange) and
-        (E.WindDelta <> 0) and (ePrev.WindDelta <> 0) then
+      LEPrev := LE.PrevInAEL;
+      LENext := LE.NextInAEL;
+      if Assigned(LEPrev) and (LEPrev.Curr.X = LE.Bot.X) and
+        (LEPrev.Curr.Y = LE.Bot.Y) and assigned(LOp) and
+        (LEPrev.OutIdx >= 0) and (LEPrev.Curr.Y > LEPrev.Top.Y) and
+        SlopesEqual(LE.Curr, LE.Top, LEPrev.Curr, LEPrev.Top, FUse64BitRange) and
+        (LE.WindDelta <> 0) and (LEPrev.WindDelta <> 0) then
       begin
-        Op2 := AddOutPt(ePrev, E.Bot);
-        AddJoin(Op, Op2, E.Top);
+        LOp2 := AddOutPt(LEPrev, LE.Bot);
+        AddJoin(LOp, LOp2, LE.Top);
       end
-      else if Assigned(eNext) and (eNext.Curr.X = E.Bot.X) and
-        (eNext.Curr.Y = E.Bot.Y) and assigned(Op) and
-          (eNext.OutIdx >= 0) and (eNext.Curr.Y > eNext.Top.Y) and
-        SlopesEqual(E.Curr, E.Top, eNext.Curr, eNext.Top, FUse64BitRange) and
-        (E.WindDelta <> 0) and (eNext.WindDelta <> 0) then
+      else if Assigned(LENext) and (LENext.Curr.X = LE.Bot.X) and
+        (LENext.Curr.Y = LE.Bot.Y) and assigned(LOp) and
+          (LENext.OutIdx >= 0) and (LENext.Curr.Y > LENext.Top.Y) and
+        SlopesEqual(LE.Curr, LE.Top, LENext.Curr, LENext.Top, FUse64BitRange) and
+        (LE.WindDelta <> 0) and (LENext.WindDelta <> 0) then
       begin
-        Op2 := AddOutPt(eNext, E.Bot);
-        AddJoin(Op, Op2, E.Top);
+        LOp2 := AddOutPt(LENext, LE.Bot);
+        AddJoin(LOp, LOp2, LE.Top);
       end;
     end;
-    E := E.NextInAEL;
+    LE := LE.NextInAEL;
   end;
 end;
 
@@ -5261,30 +5312,30 @@ end;
 //==============================================================================
 function TClipper.BuildResult: TPaths;
 var
-  I, J, K, Cnt: Integer;
-  OutRec: POutRec;
-  Op: POutPt;
+  LI, LJ, LK, LCnt: Integer;
+  LOutRec: POutRec;
+  LOp: POutPt;
 begin
-  J := 0;
+  LJ := 0;
   SetLength(Result, FPolyOutList.Count);
-  for I := 0 to FPolyOutList.Count - 1 do
-    if Assigned(fPolyOutList[I]) then
+  for LI := 0 to FPolyOutList.Count - 1 do
+    if Assigned(fPolyOutList[LI]) then
     begin
-      OutRec := FPolyOutList[I];
-      if not assigned(OutRec.Pts) then Continue;
+      LOutRec := FPolyOutList[LI];
+      if not assigned(LOutRec.Pts) then Continue;
 
-      Op := OutRec.Pts.Prev;
-      Cnt := PointCount(Op);
-      if (Cnt < 2) then Continue;
-      SetLength(Result[J], Cnt);
-      for K := 0 to Cnt - 1 do
+      LOp := LOutRec.Pts.Prev;
+      LCnt := PointCount(LOp);
+      if (LCnt < 2) then Continue;
+      SetLength(Result[LJ], LCnt);
+      for LK := 0 to LCnt - 1 do
       begin
-        Result[J][K] := Op.Pt;
-        Op := Op.Prev;
+        Result[LJ][LK] := LOp.Pt;
+        LOp := LOp.Prev;
       end;
-      Inc(J);
+      Inc(LJ);
     end;
-  SetLength(Result, J);
+  SetLength(Result, LJ);
 end;
 
 //==============================================================================
@@ -5293,63 +5344,63 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.BuildResult2(PolyTree: TPolyTree): Boolean;
+function TClipper.BuildResult2(APolyTree: TPolyTree): Boolean;
 var
-  I, J, Cnt, CntAll: Integer;
-  Op: POutPt;
-  OutRec: POutRec;
-  PolyNode: TPolyNode;
+  LI, LJ, LCnt, LCntAll: Integer;
+  LOp: POutPt;
+  LOutRec: POutRec;
+  LPolyNode: TPolyNode;
 begin
   try
-    PolyTree.Clear;
-    SetLength(PolyTree.FAllNodes, FPolyOutList.Count);
+    APolyTree.Clear;
+    SetLength(APolyTree.FAllNodes, FPolyOutList.Count);
 
     //add PolyTree ...
-    CntAll := 0;
-    for I := 0 to FPolyOutList.Count - 1 do
+    LCntAll := 0;
+    for LI := 0 to FPolyOutList.Count - 1 do
     begin
-      OutRec := fPolyOutList[I];
-      Cnt := PointCount(OutRec.Pts);
-      if (OutRec.IsOpen and (cnt < 2)) or
-        (not outRec.IsOpen and (cnt < 3)) then
+      LOutRec := fPolyOutList[LI];
+      LCnt := PointCount(LOutRec.Pts);
+      if (LOutRec.IsOpen and (LCnt < 2)) or
+        (not LOutRec.IsOpen and (LCnt < 3)) then
         Continue;
 
-      FixHoleLinkage(OutRec);
+      FixHoleLinkage(LOutRec);
 
-      PolyNode := TPolyNode.Create;
-      PolyTree.FAllNodes[CntAll] := PolyNode;
-      OutRec.PolyNode := PolyNode;
-      Inc(CntAll);
-      SetLength(PolyNode.FPath, Cnt);
-      Op := OutRec.Pts.Prev;
-      for J := 0 to Cnt - 1 do
+      LPolyNode := TPolyNode.Create;
+      APolyTree.FAllNodes[LCntAll] := LPolyNode;
+      LOutRec.PolyNode := LPolyNode;
+      Inc(LCntAll);
+      SetLength(LPolyNode.FPath, LCnt);
+      LOp := LOutRec.Pts.Prev;
+      for LJ := 0 to LCnt - 1 do
       begin
-        PolyNode.FPath[J] := Op.Pt;
-        Op := Op.Prev;
+        LPolyNode.FPath[LJ] := LOp.Pt;
+        LOp := LOp.Prev;
       end;
     end;
 
     //fix Poly links ...
-    SetLength(PolyTree.FAllNodes, CntAll);
-    SetLength(PolyTree.FChilds, CntAll);
-    for I := 0 to FPolyOutList.Count - 1 do
+    SetLength(APolyTree.FAllNodes, LCntAll);
+    SetLength(APolyTree.FChilds, LCntAll);
+    for LI := 0 to FPolyOutList.Count - 1 do
     begin
-      OutRec := fPolyOutList[I];
-      if Assigned(OutRec.PolyNode) then
+      LOutRec := fPolyOutList[LI];
+      if Assigned(LOutRec.PolyNode) then
       begin
-        if OutRec.IsOpen then
+        if LOutRec.IsOpen then
         begin
-          OutRec.PolyNode.FIsOpen := True;
-          PolyTree.AddChild(OutRec.PolyNode);
+          LOutRec.PolyNode.FIsOpen := True;
+          APolyTree.AddChild(LOutRec.PolyNode);
         end
-        else if Assigned(OutRec.FirstLeft) and
-          assigned(OutRec.FirstLeft.PolyNode) then
-          OutRec.FirstLeft.PolyNode.AddChild(OutRec.PolyNode)
+        else if Assigned(LOutRec.FirstLeft) and
+          assigned(LOutRec.FirstLeft.PolyNode) then
+          LOutRec.FirstLeft.PolyNode.AddChild(LOutRec.PolyNode)
         else
-          PolyTree.AddChild(OutRec.PolyNode);
+          APolyTree.AddChild(LOutRec.PolyNode);
       end;
     end;
-    SetLength(PolyTree.FChilds, PolyTree.FCount);
+    SetLength(APolyTree.FChilds, APolyTree.FCount);
     Result := True;
   except
     Result := False;
@@ -5362,33 +5413,33 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.FixupOutPolyline(OutRec: POutRec);
+procedure TClipper.FixupOutPolyline(AOutRec: POutRec);
 var
-  PP, LastPP, TmpPP: POutPt;
+  LPP, LLastPP, LTmpPP: POutPt;
 begin
   //remove duplicate points ...
-  PP := OutRec.Pts;
-  LastPP := PP.Prev;
-  while (PP <> LastPP) do
+  LPP := AOutRec.Pts;
+  LLastPP := LPP.Prev;
+  while (LPP <> LLastPP) do
   begin
-    PP := PP.Next;
+    LPP := LPP.Next;
     //strip duplicate points ...
-    if PointsEqual(PP.Pt, PP.Prev.Pt) then
+    if PointsEqual(LPP.Pt, LPP.Prev.Pt) then
     begin
-      if PP = LastPP then
-        LastPP := PP.Prev;
-      TmpPP := PP.Prev;
-      TmpPP.Next := PP.Next;
-      PP.Next.Prev := TmpPP;
-      dispose(PP);
-      PP := TmpPP;
+      if LPP = LLastPP then
+        LLastPP := LPP.Prev;
+      LTmpPP := LPP.Prev;
+      LTmpPP.Next := LPP.Next;
+      LPP.Next.Prev := LTmpPP;
+      dispose(LPP);
+      LPP := LTmpPP;
     end;
   end;
 
-  if (PP = PP.Prev) then
+  if (LPP = LPP.Prev) then
   begin
-    Dispose(PP);
-    OutRec.Pts := nil;
+    Dispose(LPP);
+    AOutRec.Pts := nil;
     Exit;
   end;
 
@@ -5400,47 +5451,47 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.FixupOutPolygon(OutRec: POutRec);
+procedure TClipper.FixupOutPolygon(AOutRec: POutRec);
 var
-  PP, Tmp, LastOK: POutPt;
-  PreserveCol: Boolean;
+  LPP, LTmp, LLastOK: POutPt;
+  LPreserveCol: Boolean;
 begin
   //remove duplicate points and collinear edges
-  LastOK := nil;
-  OutRec.BottomPt := nil; //flag as stale
-  PP := OutRec.Pts;
-  PreserveCol := FPreserveCollinear or FStrictSimple;
+  LLastOK := nil;
+  AOutRec.BottomPt := nil; //flag as stale
+  LPP := AOutRec.Pts;
+  LPreserveCol := FPreserveCollinear or FStrictSimple;
   while True do
   begin
-    if (PP = PP.Prev) or (PP.Next = PP.Prev) then
+    if (LPP = LPP.Prev) or (LPP.Next = LPP.Prev) then
     begin
-      DisposePolyPts(PP);
-      OutRec.Pts := nil;
+      DisposePolyPts(LPP);
+      AOutRec.Pts := nil;
       Exit;
     end;
 
     //test for duplicate points and collinear edges ...
-    if PointsEqual(PP.Pt, PP.Next.Pt) or PointsEqual(PP.Pt, PP.Prev.Pt) or
-      (SlopesEqual(PP.Prev.Pt, PP.Pt, PP.Next.Pt, FUse64BitRange) and
-      (not PreserveCol or
-      not Pt2IsBetweenPt1AndPt3(PP.Prev.Pt, PP.Pt, PP.Next.Pt))) then
+    if PointsEqual(LPP.Pt, LPP.Next.Pt) or PointsEqual(LPP.Pt, LPP.Prev.Pt) or
+      (SlopesEqual(LPP.Prev.Pt, LPP.Pt, LPP.Next.Pt, FUse64BitRange) and
+      (not LPreserveCol or
+      not Pt2IsBetweenPt1AndPt3(LPP.Prev.Pt, LPP.Pt, LPP.Next.Pt))) then
     begin
       //OK, we need to delete a point ...
-      LastOK := nil;
-      Tmp := PP;
-      PP.Prev.Next := PP.Next;
-      PP.Next.Prev := PP.Prev;
-      PP := PP.Prev;
-      dispose(Tmp);
+      LLastOK := nil;
+      LTmp := LPP;
+      LPP.Prev.Next := LPP.Next;
+      LPP.Next.Prev := LPP.Prev;
+      LPP := LPP.Prev;
+      dispose(LTmp);
     end
-    else if PP = LastOK then Break
+    else if LPP = LLastOK then Break
     else
     begin
-      if not Assigned(LastOK) then LastOK := PP;
-      PP := PP.Next;
+      if not Assigned(LLastOK) then LLastOK := LPP;
+      LPP := LPP.Next;
     end;
   end;
-  OutRec.Pts := PP;
+  AOutRec.Pts := LPP;
 end;
 
 //==============================================================================
@@ -5449,12 +5500,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function EdgesAdjacent(Inode: PIntersectNode): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.EdgesAdjacent(AInode: PIntersectNode): Boolean;
 begin
-  Result := (Inode.Edge1.NextInSEL = Inode.Edge2) or
-    (Inode.Edge1.PrevInSEL = Inode.Edge2);
+  Result := (AInode.Edge1.NextInSEL = AInode.Edge2) or
+    (AInode.Edge1.PrevInSEL = AInode.Edge2);
 end;
 
 //==============================================================================
@@ -5463,14 +5512,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IntersectListSort(Node1, Node2: Pointer): Integer;
+class function TClipper.IntersectListSort(ANode1, ANode2: Pointer): Integer;
 var
-  i: cInt;
+  LI: cInt;
 begin
-  i := PIntersectNode(Node2).Pt.Y - PIntersectNode(Node1).Pt.Y;
-  if i < 0 then
+  LI := PIntersectNode(ANode2).Pt.Y - PIntersectNode(ANode1).Pt.Y;
+  if LI < 0 then
     Result := -1
-  else if i > 0 then
+  else if LI > 0 then
     Result := 1
   else
     Result := 0;
@@ -5484,15 +5533,15 @@ end;
 //==============================================================================
 function TClipper.FixupIntersectionOrder: Boolean;
 var
-  I, J, Cnt: Integer;
-  Node: PIntersectNode;
+  LI, LJ, LCnt: Integer;
+  LNode: PIntersectNode;
 begin
   //pre-condition: intersections are sorted bottom-most first.
   //Now it's crucial that intersections are made only between adjacent edges,
   //and to ensure this the order of intersections may need adjusting ...
   Result := True;
-  Cnt := FIntersectList.Count;
-  if Cnt < 2 then
+  LCnt := FIntersectList.Count;
+  if LCnt < 2 then
     Exit;
 
   CopyAELToSEL;
@@ -5500,12 +5549,12 @@ begin
   FIntersectList.Sort(TComparer<PIntersectNode>.Construct(
     function (const Node1, Node2: PIntersectNode): integer
     var
-      i: cInt;
+      LI: cInt;
     begin
-      i := PIntersectNode(Node2).Pt.Y - PIntersectNode(Node1).Pt.Y;
-      if i < 0 then
+      LI := PIntersectNode(Node2).Pt.Y - PIntersectNode(Node1).Pt.Y;
+      if LI < 0 then
         Result := -1
-      else if i > 0 then
+      else if LI > 0 then
         Result := 1
       else
         Result := 0;
@@ -5514,23 +5563,23 @@ begin
 {$ELSE}
   FIntersectList.Sort(IntersectListSort);
 {$ENDIF}
-  for I := 0 to Cnt - 1 do
+  for LI := 0 to LCnt - 1 do
   begin
-    if not EdgesAdjacent(FIntersectList[I]) then
+    if not EdgesAdjacent(FIntersectList[LI]) then
     begin
-      J := I + 1;
-      while (J < Cnt) and not EdgesAdjacent(FIntersectList[J]) do inc(J);
-      if J = Cnt then
+      LJ := LI + 1;
+      while (LJ < LCnt) and not EdgesAdjacent(FIntersectList[LJ]) do inc(LJ);
+      if LJ = LCnt then
       begin
         Result := False;
         Exit; //error!!
       end;
       //Swap IntersectNodes ...
-      Node := FIntersectList[I];
-      FIntersectList[I] := FIntersectList[J];
-      FIntersectList[J] := Node;
+      LNode := FIntersectList[LI];
+      FIntersectList[LI] := FIntersectList[LJ];
+      FIntersectList[LJ] := LNode;
     end;
-    with PIntersectNode(FIntersectList[I])^ do
+    with PIntersectNode(FIntersectList[LI])^ do
       SwapPositionsInSEL(Edge1, Edge2);
   end;
 end;
@@ -5541,24 +5590,24 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DupOutPt(OutPt: POutPt; InsertAfter: Boolean = True): POutPt;
+class function TClipper.DupOutPt(AOutPt: POutPt; AInsertAfter: Boolean = True): POutPt;
 begin
   new(Result);
-  Result.Pt := OutPt.Pt;
-  Result.Idx := OutPt.Idx;
-  if InsertAfter then
+  Result.Pt := AOutPt.Pt;
+  Result.Idx := AOutPt.Idx;
+  if AInsertAfter then
   begin
-    Result.Next := OutPt.Next;
-    Result.Prev := OutPt;
-    OutPt.Next.Prev := Result;
-    OutPt.Next := Result;
+    Result.Next := AOutPt.Next;
+    Result.Prev := AOutPt;
+    AOutPt.Next.Prev := Result;
+    AOutPt.Next := Result;
   end
   else
   begin
-    Result.Prev := OutPt.Prev;
-    Result.Next := OutPt;
-    OutPt.Prev.Next := Result;
-    OutPt.Prev := Result;
+    Result.Prev := AOutPt.Prev;
+    Result.Next := AOutPt;
+    AOutPt.Prev.Next := Result;
+    AOutPt.Prev := Result;
   end;
 end;
 
@@ -5568,22 +5617,22 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function JoinHorz(Op1, Op1b, Op2, Op2b: POutPt;
-  const Pt: TIntPoint; DiscardLeft: Boolean): Boolean;
+class function TClipper.JoinHorz(AOp1, AOp1b, AOp2, AOp2b: POutPt;
+  const APt: TIntPoint; ADiscardLeft: Boolean): Boolean;
 var
-  Dir1, Dir2: TDirection;
+  LDir1, LDir2: TDirection;
 begin
-  if Op1.Pt.X > Op1b.Pt.X then
-    Dir1 := dRightToLeft
+  if AOp1.Pt.X > AOp1b.Pt.X then
+    LDir1 := dRightToLeft
   else
-    Dir1 := dLeftToRight;
+    LDir1 := dLeftToRight;
 
-  if Op2.Pt.X > Op2b.Pt.X then
-    Dir2 := dRightToLeft
+  if AOp2.Pt.X > AOp2b.Pt.X then
+    LDir2 := dRightToLeft
   else
-    Dir2 := dLeftToRight;
+    LDir2 := dLeftToRight;
 
-  Result := Dir1 <> Dir2;
+  Result := LDir1 <> LDir2;
   if not Result then
     Exit;
 
@@ -5592,81 +5641,81 @@ begin
   //To facilitate this while inserting Op1b & Op2b when DiscardLeft == True,
   //make sure we're either AT or RIGHT OF Pt before adding Op1b, otherwise
   //make sure we're AT or LEFT OF Pt. (Likewise with Op2b.)
-  if Dir1 = dLeftToRight then
+  if LDir1 = dLeftToRight then
   begin
-    while (Op1.Next.Pt.X <= Pt.X) and
-      (Op1.Next.Pt.X >= Op1.Pt.X) and (Op1.Next.Pt.Y = Pt.Y) do
-      Op1 := Op1.Next;
-    if DiscardLeft and (Op1.Pt.X <> Pt.X) then
-      Op1 := Op1.Next;
-    Op1b := DupOutPt(Op1, not DiscardLeft);
-    if not PointsEqual(Op1b.Pt, Pt) then
+    while (AOp1.Next.Pt.X <= APt.X) and
+      (AOp1.Next.Pt.X >= AOp1.Pt.X) and (AOp1.Next.Pt.Y = APt.Y) do
+      AOp1 := AOp1.Next;
+    if ADiscardLeft and (AOp1.Pt.X <> APt.X) then
+      AOp1 := AOp1.Next;
+    AOp1b := DupOutPt(AOp1, not ADiscardLeft);
+    if not PointsEqual(AOp1b.Pt, APt) then
     begin
-      Op1 := Op1b;
-      Op1.Pt := Pt;
-      Op1b := DupOutPt(Op1, not DiscardLeft);
+      AOp1 := AOp1b;
+      AOp1.Pt := APt;
+      AOp1b := DupOutPt(AOp1, not ADiscardLeft);
     end;
   end
   else
   begin
-    while (Op1.Next.Pt.X >= Pt.X) and
-      (Op1.Next.Pt.X <= Op1.Pt.X) and (Op1.Next.Pt.Y = Pt.Y) do
-      Op1 := Op1.Next;
-    if not DiscardLeft and (Op1.Pt.X <> Pt.X) then
-      Op1 := Op1.Next;
-    Op1b := DupOutPt(Op1, DiscardLeft);
-    if not PointsEqual(Op1b.Pt, Pt) then
+    while (AOp1.Next.Pt.X >= APt.X) and
+      (AOp1.Next.Pt.X <= AOp1.Pt.X) and (AOp1.Next.Pt.Y = APt.Y) do
+      AOp1 := AOp1.Next;
+    if not ADiscardLeft and (AOp1.Pt.X <> APt.X) then
+      AOp1 := AOp1.Next;
+    AOp1b := DupOutPt(AOp1, ADiscardLeft);
+    if not PointsEqual(AOp1b.Pt, APt) then
     begin
-      Op1 := Op1b;
-      Op1.Pt := Pt;
-      Op1b := DupOutPt(Op1, DiscardLeft);
+      AOp1 := AOp1b;
+      AOp1.Pt := APt;
+      AOp1b := DupOutPt(AOp1, ADiscardLeft);
     end;
   end;
 
-  if Dir2 = dLeftToRight then
+  if LDir2 = dLeftToRight then
   begin
-    while (Op2.Next.Pt.X <= Pt.X) and
-      (Op2.Next.Pt.X >= Op2.Pt.X) and (Op2.Next.Pt.Y = Pt.Y) do
-        Op2 := Op2.Next;
-    if DiscardLeft and (Op2.Pt.X <> Pt.X) then
-      Op2 := Op2.Next;
-    Op2b := DupOutPt(Op2, not DiscardLeft);
-    if not PointsEqual(Op2b.Pt, Pt) then
+    while (AOp2.Next.Pt.X <= APt.X) and
+      (AOp2.Next.Pt.X >= AOp2.Pt.X) and (AOp2.Next.Pt.Y = APt.Y) do
+        AOp2 := AOp2.Next;
+    if ADiscardLeft and (AOp2.Pt.X <> APt.X) then
+      AOp2 := AOp2.Next;
+    AOp2b := DupOutPt(AOp2, not ADiscardLeft);
+    if not PointsEqual(AOp2b.Pt, APt) then
     begin
-      Op2 := Op2b;
-      Op2.Pt := Pt;
-      Op2b := DupOutPt(Op2, not DiscardLeft);
+      AOp2 := AOp2b;
+      AOp2.Pt := APt;
+      AOp2b := DupOutPt(AOp2, not ADiscardLeft);
     end;
   end
   else
   begin
-    while (Op2.Next.Pt.X >= Pt.X) and
-      (Op2.Next.Pt.X <= Op2.Pt.X) and (Op2.Next.Pt.Y = Pt.Y) do
-      Op2 := Op2.Next;
-    if not DiscardLeft and (Op2.Pt.X <> Pt.X) then
-      Op2 := Op2.Next;
-    Op2b := DupOutPt(Op2, DiscardLeft);
-    if not PointsEqual(Op2b.Pt, Pt) then
+    while (AOp2.Next.Pt.X >= APt.X) and
+      (AOp2.Next.Pt.X <= AOp2.Pt.X) and (AOp2.Next.Pt.Y = APt.Y) do
+      AOp2 := AOp2.Next;
+    if not ADiscardLeft and (AOp2.Pt.X <> APt.X) then
+      AOp2 := AOp2.Next;
+    AOp2b := DupOutPt(AOp2, ADiscardLeft);
+    if not PointsEqual(AOp2b.Pt, APt) then
     begin
-      Op2 := Op2b;
-      Op2.Pt := Pt;
-      Op2b := DupOutPt(Op2, DiscardLeft);
+      AOp2 := AOp2b;
+      AOp2.Pt := APt;
+      AOp2b := DupOutPt(AOp2, ADiscardLeft);
     end;
   end;
 
-  if (Dir1 = dLeftToRight) = DiscardLeft then
+  if (LDir1 = dLeftToRight) = ADiscardLeft then
   begin
-    Op1.Prev := Op2;
-    Op2.Next := Op1;
-    Op1b.Next := Op2b;
-    Op2b.Prev := Op1b;
+    AOp1.Prev := AOp2;
+    AOp2.Next := AOp1;
+    AOp1b.Next := AOp2b;
+    AOp2b.Prev := AOp1b;
   end
   else
   begin
-    Op1.Next := Op2;
-    Op2.Prev := Op1;
-    Op1b.Prev := Op2b;
-    Op2b.Next := Op1b;
+    AOp1.Next := AOp2;
+    AOp2.Prev := AOp1;
+    AOp1b.Prev := AOp2b;
+    AOp2b.Next := AOp1b;
   end;
 end;
 
@@ -5676,17 +5725,17 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TClipper.JoinPoints(Jr: PJoin; OutRec1, OutRec2: POutRec): Boolean;
+function TClipper.JoinPoints(AJr: PJoin; AOutRec1, AOutRec2: POutRec): Boolean;
 var
-  Op1, Op1b, Op2, Op2b: POutPt;
-  Pt: TIntPoint;
-  Reverse1, Reverse2, DiscardLeftSide: Boolean;
-  IsHorizontal: Boolean;
-  Left, Right: cInt;
+  LOp1, LOp1b, LOp2, LOp2b: POutPt;
+  LPt: TIntPoint;
+  LReverse1, LReverse2, LDiscardLeftSide: Boolean;
+  LIsHorizontal: Boolean;
+  LLeft, LRight: cInt;
 begin
   Result := False;
-  Op1 := Jr.OutPt1;
-  Op2 := Jr.OutPt2;
+  LOp1 := AJr.OutPt1;
+  LOp2 := AJr.OutPt2;
 
   //There are 3 kinds of joins for output polygons ...
   //1. Horizontal joins where Join.OutPt1 & Join.OutPt2 are vertices anywhere
@@ -5695,158 +5744,158 @@ begin
   //location at the bottom of the overlapping segment (& Join.OffPt is above).
   //3. StrictlySimple joins where edges touch but are not collinear and where
   //Join.OutPt1, Join.OutPt2 & Join.OffPt all share the same point.
-  IsHorizontal := (Jr.OutPt1.Pt.Y = Jr.OffPt.Y);
+  LIsHorizontal := (AJr.OutPt1.Pt.Y = AJr.OffPt.Y);
 
-  if IsHorizontal and
-     PointsEqual(Jr.OffPt, Jr.OutPt1.Pt) and
-     PointsEqual(Jr.OffPt, Jr.OutPt2.Pt) then
+  if LIsHorizontal and
+     PointsEqual(AJr.OffPt, AJr.OutPt1.Pt) and
+     PointsEqual(AJr.OffPt, AJr.OutPt2.Pt) then
   begin
     //Strictly Simple join ...
-    if OutRec1 <> OutRec2 then
+    if AOutRec1 <> AOutRec2 then
       Exit;
 
-    Op1b := Jr.OutPt1.Next;
-    while (Op1b <> Op1) and PointsEqual(Op1b.Pt, Jr.OffPt) do
-      Op1b := Op1b.Next;
-    Reverse1 := (Op1b.Pt.Y > Jr.OffPt.Y);
-    Op2b := Jr.OutPt2.Next;
-    while (Op2b <> Op2) and PointsEqual(Op2b.Pt, Jr.OffPt) do
-      Op2b := Op2b.Next;
-    Reverse2 := (Op2b.Pt.Y > Jr.OffPt.Y);
-    if Reverse1 = Reverse2 then
+    LOp1b := AJr.OutPt1.Next;
+    while (LOp1b <> LOp1) and PointsEqual(LOp1b.Pt, AJr.OffPt) do
+      LOp1b := LOp1b.Next;
+    LReverse1 := (LOp1b.Pt.Y > AJr.OffPt.Y);
+    LOp2b := AJr.OutPt2.Next;
+    while (LOp2b <> LOp2) and PointsEqual(LOp2b.Pt, AJr.OffPt) do
+      LOp2b := LOp2b.Next;
+    LReverse2 := (LOp2b.Pt.Y > AJr.OffPt.Y);
+    if LReverse1 = LReverse2 then
       Exit;
 
-    if Reverse1 then
+    if LReverse1 then
     begin
-      Op1b := DupOutPt(Op1, False);
-      Op2b := DupOutPt(Op2, True);
-      Op1.Prev := Op2;
-      Op2.Next := Op1;
-      Op1b.Next := Op2b;
-      Op2b.Prev := Op1b;
-      Jr.OutPt1 := Op1;
-      Jr.OutPt2 := Op1b;
+      LOp1b := DupOutPt(LOp1, False);
+      LOp2b := DupOutPt(LOp2, True);
+      LOp1.Prev := LOp2;
+      LOp2.Next := LOp1;
+      LOp1b.Next := LOp2b;
+      LOp2b.Prev := LOp1b;
+      AJr.OutPt1 := LOp1;
+      AJr.OutPt2 := LOp1b;
       Result := True;
     end
     else
     begin
-      Op1b := DupOutPt(Op1, True);
-      Op2b := DupOutPt(Op2, False);
-      Op1.Next := Op2;
-      Op2.Prev := Op1;
-      Op1b.Prev := Op2b;
-      Op2b.Next := Op1b;
-      Jr.OutPt1 := Op1;
-      Jr.OutPt2 := Op1b;
+      LOp1b := DupOutPt(LOp1, True);
+      LOp2b := DupOutPt(LOp2, False);
+      LOp1.Next := LOp2;
+      LOp2.Prev := LOp1;
+      LOp1b.Prev := LOp2b;
+      LOp2b.Next := LOp1b;
+      AJr.OutPt1 := LOp1;
+      AJr.OutPt2 := LOp1b;
       Result := True;
     end;
   end
-  else if IsHorizontal then
+  else if LIsHorizontal then
   begin
-    op1b := op1;
-    while (op1.Prev.Pt.Y = op1.Pt.Y) and (op1.Prev <> Op1b) and (op1.Prev <> op2) do
-      op1 := op1.Prev;
-    while (op1b.Next.Pt.Y = op1b.Pt.Y) and (op1b.Next <> Op1) and (op1b.Next <> op2) do
-      op1b := op1b.Next;
-    if (op1b.Next = Op1) or (op1b.Next = op2) then
+    LOp1b := LOp1;
+    while (LOp1.Prev.Pt.Y = LOp1.Pt.Y) and (LOp1.Prev <> LOp1b) and (LOp1.Prev <> LOp2) do
+      LOp1 := LOp1.Prev;
+    while (LOp1b.Next.Pt.Y = LOp1b.Pt.Y) and (LOp1b.Next <> LOp1) and (LOp1b.Next <> LOp2) do
+      LOp1b := LOp1b.Next;
+    if (LOp1b.Next = LOp1) or (LOp1b.Next = LOp2) then
       Exit; //a flat 'polygon'
 
-    op2b := op2;
-    while (op2.Prev.Pt.Y = op2.Pt.Y) and (op2.Prev <> Op2b) and (op2.Prev <> op1b) do
-      op2 := op2.Prev;
-    while (op2b.Next.Pt.Y = op2b.Pt.Y) and (op2b.Next <> Op2) and (op2b.Next <> op1) do
-      op2b := op2b.Next;
-    if (op2b.Next = Op2) or (op2b.Next = op1) then
+    LOp2b := LOp2;
+    while (LOp2.Prev.Pt.Y = LOp2.Pt.Y) and (LOp2.Prev <> LOp2b) and (LOp2.Prev <> LOp1b) do
+      LOp2 := LOp2.Prev;
+    while (LOp2b.Next.Pt.Y = LOp2b.Pt.Y) and (LOp2b.Next <> LOp2) and (LOp2b.Next <> LOp1) do
+      LOp2b := LOp2b.Next;
+    if (LOp2b.Next = LOp2) or (LOp2b.Next = LOp1) then
       Exit; //a flat 'polygon'
 
     //Op1 --> Op1b & Op2 --> Op2b are the extremites of the horizontal edges
-    if not GetOverlap(Op1.Pt.X, Op1b.Pt.X, Op2.Pt.X, Op2b.Pt.X, Left, Right) then
+    if not GetOverlap(LOp1.Pt.X, LOp1b.Pt.X, LOp2.Pt.X, LOp2b.Pt.X, LLeft, LRight) then
       Exit;
 
     //DiscardLeftSide: when joining overlapping edges, a spike will be created
     //which needs to be cleaned up. However, we don't want Op1 or Op2 caught up
     //on the discard side as either may still be needed for other joins ...
-    if (Op1.Pt.X >= Left) and (Op1.Pt.X <= Right) then
+    if (LOp1.Pt.X >= LLeft) and (LOp1.Pt.X <= LRight) then
     begin
-      Pt := Op1.Pt; DiscardLeftSide := Op1.Pt.X > Op1b.Pt.X;
+      LPt := LOp1.Pt; LDiscardLeftSide := LOp1.Pt.X > LOp1b.Pt.X;
     end
-    else if (Op2.Pt.X >= Left) and (Op2.Pt.X <= Right) then
+    else if (LOp2.Pt.X >= LLeft) and (LOp2.Pt.X <= LRight) then
     begin
-      Pt := Op2.Pt; DiscardLeftSide := Op2.Pt.X > Op2b.Pt.X;
+      LPt := LOp2.Pt; LDiscardLeftSide := LOp2.Pt.X > LOp2b.Pt.X;
     end
-    else if (Op1b.Pt.X >= Left) and (Op1b.Pt.X <= Right) then
+    else if (LOp1b.Pt.X >= LLeft) and (LOp1b.Pt.X <= LRight) then
     begin
-      Pt := Op1b.Pt; DiscardLeftSide := Op1b.Pt.X > Op1.Pt.X;
+      LPt := LOp1b.Pt; LDiscardLeftSide := LOp1b.Pt.X > LOp1.Pt.X;
     end
     else
     begin
-      Pt := Op2b.Pt; DiscardLeftSide := Op2b.Pt.X > Op2.Pt.X;
+      LPt := LOp2b.Pt; LDiscardLeftSide := LOp2b.Pt.X > LOp2.Pt.X;
     end;
 
-    Result := JoinHorz(Op1, Op1b, Op2, Op2b, Pt, DiscardLeftSide);
+    Result := JoinHorz(LOp1, LOp1b, LOp2, LOp2b, LPt, LDiscardLeftSide);
     if not Result then
       Exit;
-    Jr.OutPt1 := Op1;
-    Jr.OutPt2 := Op2;
+    AJr.OutPt1 := LOp1;
+    AJr.OutPt2 := LOp2;
   end
   else
   begin
     //make sure the polygons are correctly oriented ...
-    Op1b := Op1.Next;
-    while PointsEqual(Op1b.Pt, Op1.Pt) and (Op1b <> Op1) do
-      Op1b := Op1b.Next;
-    Reverse1 := (Op1b.Pt.Y > Op1.Pt.Y) or
-      not SlopesEqual(Op1.Pt, Op1b.Pt, Jr.OffPt, FUse64BitRange);
-    if Reverse1 then
+    LOp1b := LOp1.Next;
+    while PointsEqual(LOp1b.Pt, LOp1.Pt) and (LOp1b <> LOp1) do
+      LOp1b := LOp1b.Next;
+    LReverse1 := (LOp1b.Pt.Y > LOp1.Pt.Y) or
+      not SlopesEqual(LOp1.Pt, LOp1b.Pt, AJr.OffPt, FUse64BitRange);
+    if LReverse1 then
     begin
-      Op1b := Op1.Prev;
-      while PointsEqual(Op1b.Pt, Op1.Pt) and (Op1b <> Op1) do
-        Op1b := Op1b.Prev;
-      if (Op1b.Pt.Y > Op1.Pt.Y) or
-        not SlopesEqual(Op1.Pt, Op1b.Pt, Jr.OffPt, FUse64BitRange) then
+      LOp1b := LOp1.Prev;
+      while PointsEqual(LOp1b.Pt, LOp1.Pt) and (LOp1b <> LOp1) do
+        LOp1b := LOp1b.Prev;
+      if (LOp1b.Pt.Y > LOp1.Pt.Y) or
+        not SlopesEqual(LOp1.Pt, LOp1b.Pt, AJr.OffPt, FUse64BitRange) then
         Exit;
     end;
-    Op2b := Op2.Next;
-    while PointsEqual(Op2b.Pt, Op2.Pt) and (Op2b <> Op2) do
-      Op2b := Op2b.Next;
-    Reverse2 := (Op2b.Pt.Y > Op2.Pt.Y) or
-      not SlopesEqual(Op2.Pt, Op2b.Pt, Jr.OffPt, FUse64BitRange);
-    if Reverse2 then
+    LOp2b := LOp2.Next;
+    while PointsEqual(LOp2b.Pt, LOp2.Pt) and (LOp2b <> LOp2) do
+      LOp2b := LOp2b.Next;
+    LReverse2 := (LOp2b.Pt.Y > LOp2.Pt.Y) or
+      not SlopesEqual(LOp2.Pt, LOp2b.Pt, AJr.OffPt, FUse64BitRange);
+    if LReverse2 then
     begin
-      Op2b := Op2.Prev;
-      while PointsEqual(Op2b.Pt, Op2.Pt) and (Op2b <> Op2) do
-        Op2b := Op2b.Prev;
-      if (Op2b.Pt.Y > Op2.Pt.Y) or
-        not SlopesEqual(Op2.Pt, Op2b.Pt, Jr.OffPt, FUse64BitRange) then
+      LOp2b := LOp2.Prev;
+      while PointsEqual(LOp2b.Pt, LOp2.Pt) and (LOp2b <> LOp2) do
+        LOp2b := LOp2b.Prev;
+      if (LOp2b.Pt.Y > LOp2.Pt.Y) or
+        not SlopesEqual(LOp2.Pt, LOp2b.Pt, AJr.OffPt, FUse64BitRange) then
         Exit;
     end;
 
-    if (Op1b = Op1) or (Op2b = Op2) or (Op1b = Op2b) or
-      ((OutRec1 = OutRec2) and (Reverse1 = Reverse2)) then
+    if (LOp1b = LOp1) or (LOp2b = LOp2) or (LOp1b = LOp2b) or
+      ((AOutRec1 = AOutRec2) and (LReverse1 = LReverse2)) then
       Exit;
 
-    if Reverse1 then
+    if LReverse1 then
     begin
-      Op1b := DupOutPt(Op1, False);
-      Op2b := DupOutPt(Op2, True);
-      Op1.Prev := Op2;
-      Op2.Next := Op1;
-      Op1b.Next := Op2b;
-      Op2b.Prev := Op1b;
-      Jr.OutPt1 := Op1;
-      Jr.OutPt2 := Op1b;
+      LOp1b := DupOutPt(LOp1, False);
+      LOp2b := DupOutPt(LOp2, True);
+      LOp1.Prev := LOp2;
+      LOp2.Next := LOp1;
+      LOp1b.Next := LOp2b;
+      LOp2b.Prev := LOp1b;
+      AJr.OutPt1 := LOp1;
+      AJr.OutPt2 := LOp1b;
       Result := True;
     end
     else
     begin
-      Op1b := DupOutPt(Op1, True);
-      Op2b := DupOutPt(Op2, False);
-      Op1.Next := Op2;
-      Op2.Prev := Op1;
-      Op1b.Prev := Op2b;
-      Op2b.Next := Op1b;
-      Jr.OutPt1 := Op1;
-      Jr.OutPt2 := Op1b;
+      LOp1b := DupOutPt(LOp1, True);
+      LOp2b := DupOutPt(LOp2, False);
+      LOp1.Next := LOp2;
+      LOp2.Prev := LOp1;
+      LOp1b.Prev := LOp2b;
+      LOp2b.Next := LOp1b;
+      AJr.OutPt1 := LOp1;
+      AJr.OutPt2 := LOp1b;
       Result := True;
     end;
   end;
@@ -5858,11 +5907,11 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ParseFirstLeft(FirstLeft: POutRec): POutRec;
+class function TClipper.ParseFirstLeft(AFirstLeft: POutRec): POutRec;
 begin
-  while Assigned(FirstLeft) and not Assigned(FirstLeft.Pts) do
-    FirstLeft := FirstLeft.FirstLeft;
-  Result := FirstLeft;
+  while Assigned(AFirstLeft) and not Assigned(AFirstLeft.Pts) do
+    AFirstLeft := AFirstLeft.FirstLeft;
+  Result := AFirstLeft;
 end;
 
 //==============================================================================
@@ -5871,21 +5920,21 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.FixupFirstLefts1(OldOutRec, NewOutRec: POutRec);
+procedure TClipper.FixupFirstLefts1(AOldOutRec, ANewOutRec: POutRec);
 var
-  I: Integer;
-  outRec: POutRec;
-  firstLeft: POutRec;
+  LI: Integer;
+  LOutRec: POutRec;
+  LFirstLeft: POutRec;
 begin
   //tests if NewOutRec contains the polygon before reassigning FirstLeft
-  for I := 0 to FPolyOutList.Count - 1 do
+  for LI := 0 to FPolyOutList.Count - 1 do
   begin
-    outRec := fPolyOutList[I];
-    firstLeft := ParseFirstLeft(outRec.FirstLeft);
-    if Assigned(outRec.Pts) and (firstLeft = OldOutRec) then
+    LOutRec := fPolyOutList[LI];
+    LFirstLeft := ParseFirstLeft(LOutRec.FirstLeft);
+    if Assigned(LOutRec.Pts) and (LFirstLeft = AOldOutRec) then
     begin
-      if Poly2ContainsPoly1(outRec.Pts, NewOutRec.Pts) then
-        outRec.FirstLeft := NewOutRec;
+      if Poly2ContainsPoly1(LOutRec.Pts, ANewOutRec.Pts) then
+        LOutRec.FirstLeft := ANewOutRec;
     end;
   end;
 end;
@@ -5896,35 +5945,35 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.FixupFirstLefts2(InnerOutRec, OuterOutRec: POutRec);
+procedure TClipper.FixupFirstLefts2(AInnerOutRec, AOuterOutRec: POutRec);
 var
-  I: Integer;
-  orfl, orec: POutRec;
-  firstLeft: POutRec;
+  LI: Integer;
+  LOrfl, LOrec: POutRec;
+  LFirstLeft: POutRec;
 begin
   //A polygon has split into two such that one is now the inner of the other.
   //It's possible that these polygons now wrap around other polygons, so check
   //every polygon that's also contained by OuterOutRec's FirstLeft container
   //(including nil) to see if they've become inner to the new inner polygon ...
-  orfl := OuterOutRec.FirstLeft;
-  for I := 0 to FPolyOutList.Count - 1 do
+  LOrfl := AOuterOutRec.FirstLeft;
+  for LI := 0 to FPolyOutList.Count - 1 do
   begin
-    orec := POutRec(fPolyOutList[I]);
-    if not Assigned(orec.Pts) or
-      (orec = OuterOutRec) or (orec = InnerOutRec) then
+    LOrec := POutRec(fPolyOutList[LI]);
+    if not Assigned(LOrec.Pts) or
+      (LOrec = AOuterOutRec) or (LOrec = AInnerOutRec) then
       Continue;
 
-    firstLeft := ParseFirstLeft(orec.FirstLeft);
-    if (firstLeft <> orfl) and (firstLeft <> InnerOutRec) and
-      (firstLeft <> OuterOutRec) then
+    LFirstLeft := ParseFirstLeft(LOrec.FirstLeft);
+    if (LFirstLeft <> LOrfl) and (LFirstLeft <> AInnerOutRec) and
+      (LFirstLeft <> AOuterOutRec) then
       Continue;
 
-    if Poly2ContainsPoly1(orec.Pts, InnerOutRec.Pts) then
-      orec.FirstLeft := InnerOutRec
-    else if Poly2ContainsPoly1(orec.Pts, OuterOutRec.Pts) then
-      orec.FirstLeft := OuterOutRec
-    else if (orec.FirstLeft = InnerOutRec) or (orec.FirstLeft = OuterOutRec) then
-      orec.FirstLeft := orfl;
+    if Poly2ContainsPoly1(LOrec.Pts, AInnerOutRec.Pts) then
+      LOrec.FirstLeft := AInnerOutRec
+    else if Poly2ContainsPoly1(LOrec.Pts, AOuterOutRec.Pts) then
+      LOrec.FirstLeft := AOuterOutRec
+    else if (LOrec.FirstLeft = AInnerOutRec) or (LOrec.FirstLeft = AOuterOutRec) then
+      LOrec.FirstLeft := LOrfl;
   end;
 end;
 
@@ -5934,19 +5983,19 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipper.FixupFirstLefts3(OldOutRec, NewOutRec: POutRec);
+procedure TClipper.FixupFirstLefts3(AOldOutRec, ANewOutRec: POutRec);
 var
-  I: Integer;
-  outRec: POutRec;
-  firstLeft: POutRec;
+  LI: Integer;
+  LOutRec: POutRec;
+  LFirstLeft: POutRec;
 begin
   //same as FixupFirstLefts1 but doesn't call Poly2ContainsPoly1()
-  for I := 0 to FPolyOutList.Count - 1 do
+  for LI := 0 to FPolyOutList.Count - 1 do
   begin
-    outRec := fPolyOutList[I];
-    firstLeft := ParseFirstLeft(outRec.FirstLeft);
-    if Assigned(outRec.Pts) and (firstLeft = OldOutRec) then
-       outRec.FirstLeft := NewOutRec;
+    LOutRec := fPolyOutList[LI];
+    LFirstLeft := ParseFirstLeft(LOutRec.FirstLeft);
+    if Assigned(LOutRec.Pts) and (LFirstLeft = AOldOutRec) then
+       LOutRec.FirstLeft := ANewOutRec;
   end;
 end;
 
@@ -5958,84 +6007,84 @@ end;
 //==============================================================================
 procedure TClipper.JoinCommonEdges;
 var
-  I: Integer;
-  Jr: PJoin;
-  OutRec1, OutRec2, HoleStateRec: POutRec;
+  LI: Integer;
+  LJr: PJoin;
+  LOutRec1, LOutRec2, LHoleStateRec: POutRec;
 begin
-  for I := 0 to FJoinList.count - 1 do
+  for LI := 0 to FJoinList.count - 1 do
   begin
-    Jr := FJoinList[I];
+    LJr := FJoinList[LI];
 
-    OutRec1 := GetOutRec(Jr.OutPt1.Idx);
-    OutRec2 := GetOutRec(Jr.OutPt2.Idx);
+    LOutRec1 := GetOutRec(LJr.OutPt1.Idx);
+    LOutRec2 := GetOutRec(LJr.OutPt2.Idx);
 
-    if not Assigned(OutRec1.Pts) or not Assigned(OutRec2.Pts) then
+    if not Assigned(LOutRec1.Pts) or not Assigned(LOutRec2.Pts) then
       Continue;
 
-    if OutRec1.IsOpen or OutRec2.IsOpen then
+    if LOutRec1.IsOpen or LOutRec2.IsOpen then
       Continue;
 
     //get the polygon fragment with the correct hole state (FirstLeft)
     //before calling JoinPoints() ...
-    if OutRec1 = OutRec2 then
-      HoleStateRec := OutRec1
-    else if OutRec1RightOfOutRec2(OutRec1, OutRec2) then
-      HoleStateRec := OutRec2
-    else if OutRec1RightOfOutRec2(OutRec2, OutRec1) then
-      HoleStateRec := OutRec1
+    if LOutRec1 = LOutRec2 then
+      LHoleStateRec := LOutRec1
+    else if OutRec1RightOfOutRec2(LOutRec1, LOutRec2) then
+      LHoleStateRec := LOutRec2
+    else if OutRec1RightOfOutRec2(LOutRec2, LOutRec1) then
+      LHoleStateRec := LOutRec1
     else
-      HoleStateRec := GetLowermostRec(OutRec1, OutRec2);
+      LHoleStateRec := GetLowermostRec(LOutRec1, LOutRec2);
 
-    if not JoinPoints(Jr, OutRec1, OutRec2) then
+    if not JoinPoints(LJr, LOutRec1, LOutRec2) then
       Continue;
 
-    if OutRec1 = OutRec2 then
+    if LOutRec1 = LOutRec2 then
     begin
       //instead of joining two polygons, we've just created a new one by
       //splitting one polygon into two.
-      OutRec1.Pts := Jr.OutPt1;
-      OutRec1.BottomPt := nil;
-      OutRec2 := CreateOutRec;
-      OutRec2.Pts := Jr.OutPt2;
+      LOutRec1.Pts := LJr.OutPt1;
+      LOutRec1.BottomPt := nil;
+      LOutRec2 := CreateOutRec;
+      LOutRec2.Pts := LJr.OutPt2;
 
       //update all OutRec2.Pts idx's ...
-      UpdateOutPtIdxs(OutRec2);
+      UpdateOutPtIdxs(LOutRec2);
 
       //sort out the hole states of both polygon ...
-      if Poly2ContainsPoly1(OutRec2.Pts, OutRec1.Pts) then
+      if Poly2ContainsPoly1(LOutRec2.Pts, LOutRec1.Pts) then
       begin
         //OutRec1 contains OutRec2 ...
-        OutRec2.IsHole := not OutRec1.IsHole;
-        OutRec2.FirstLeft := OutRec1;
+        LOutRec2.IsHole := not LOutRec1.IsHole;
+        LOutRec2.FirstLeft := LOutRec1;
 
         if FUsingPolyTree then
-          FixupFirstLefts2(OutRec2, OutRec1);
+          FixupFirstLefts2(LOutRec2, LOutRec1);
 
-        if (OutRec2.IsHole xor FReverseOutput) = (Area(OutRec2) > 0) then
-          ReversePolyPtLinks(OutRec2.Pts);
+        if (LOutRec2.IsHole xor FReverseOutput) = (Area(LOutRec2) > 0) then
+          ReversePolyPtLinks(LOutRec2.Pts);
       end
-      else if Poly2ContainsPoly1(OutRec1.Pts, OutRec2.Pts) then
+      else if Poly2ContainsPoly1(LOutRec1.Pts, LOutRec2.Pts) then
       begin
         //OutRec2 contains OutRec1 ...
-        OutRec2.IsHole := OutRec1.IsHole;
-        OutRec1.IsHole := not OutRec2.IsHole;
-        OutRec2.FirstLeft := OutRec1.FirstLeft;
-        OutRec1.FirstLeft := OutRec2;
+        LOutRec2.IsHole := LOutRec1.IsHole;
+        LOutRec1.IsHole := not LOutRec2.IsHole;
+        LOutRec2.FirstLeft := LOutRec1.FirstLeft;
+        LOutRec1.FirstLeft := LOutRec2;
         if FUsingPolyTree then
-          FixupFirstLefts2(OutRec1, OutRec2);
+          FixupFirstLefts2(LOutRec1, LOutRec2);
 
-        if (OutRec1.IsHole xor FReverseOutput) = (Area(OutRec1) > 0) then
-          ReversePolyPtLinks(OutRec1.Pts);
+        if (LOutRec1.IsHole xor FReverseOutput) = (Area(LOutRec1) > 0) then
+          ReversePolyPtLinks(LOutRec1.Pts);
       end
       else
       begin
         //the 2 polygons are completely separate ...
-        OutRec2.IsHole := OutRec1.IsHole;
-        OutRec2.FirstLeft := OutRec1.FirstLeft;
+        LOutRec2.IsHole := LOutRec1.IsHole;
+        LOutRec2.FirstLeft := LOutRec1.FirstLeft;
 
         //fixup FirstLeft pointers that may need reassigning to OutRec2
         if FUsingPolyTree then
-          FixupFirstLefts1(OutRec1, OutRec2);
+          FixupFirstLefts1(LOutRec1, LOutRec2);
       end;
     end
     else
@@ -6043,17 +6092,17 @@ begin
       //joined 2 polygons together ...
 
       //delete the obsolete pointer ...
-      OutRec2.Pts := nil;
-      OutRec2.BottomPt := nil;
-      OutRec2.Idx := OutRec1.Idx;
+      LOutRec2.Pts := nil;
+      LOutRec2.BottomPt := nil;
+      LOutRec2.Idx := LOutRec1.Idx;
 
-      OutRec1.IsHole := HoleStateRec.IsHole;
-      if HoleStateRec = OutRec2 then
-        OutRec1.FirstLeft := OutRec2.FirstLeft;
-      OutRec2.FirstLeft := OutRec1;
+      LOutRec1.IsHole := LHoleStateRec.IsHole;
+      if LHoleStateRec = LOutRec2 then
+        LOutRec1.FirstLeft := LOutRec2.FirstLeft;
+      LOutRec2.FirstLeft := LOutRec1;
 
       if FUsingPolyTree then
-        FixupFirstLefts3(OutRec2, OutRec1);
+        FixupFirstLefts3(LOutRec2, LOutRec1);
     end;
   end;
 end;
@@ -6066,70 +6115,70 @@ end;
 //==============================================================================
 procedure TClipper.DoSimplePolygons;
 var
-  I: Integer;
-  OutRec1, OutRec2: POutRec;
-  Op, Op2, Op3, Op4: POutPt;
+  LI: Integer;
+  LOutRec1, LOutRec2: POutRec;
+  LOp, LOp2, LOp3, LOp4: POutPt;
 begin
-  I := 0;
-  while I < FPolyOutList.Count do
+  LI := 0;
+  while LI < FPolyOutList.Count do
   begin
-    OutRec1 := POutRec(fPolyOutList[I]);
-    inc(I);
-    Op := OutRec1.Pts;
-    if not assigned(Op) or OutRec1.IsOpen then
+    LOutRec1 := POutRec(fPolyOutList[LI]);
+    inc(LI);
+    LOp := LOutRec1.Pts;
+    if not assigned(LOp) or LOutRec1.IsOpen then
       Continue;
     repeat //for each Pt in Path until duplicate found do ...
-      Op2 := Op.Next;
-      while (Op2 <> OutRec1.Pts) do
+      LOp2 := LOp.Next;
+      while (LOp2 <> LOutRec1.Pts) do
       begin
-        if (PointsEqual(Op.Pt, Op2.Pt) and (Op2.Next <> Op) and (Op2.Prev <> Op)) then
+        if (PointsEqual(LOp.Pt, LOp2.Pt) and (LOp2.Next <> LOp) and (LOp2.Prev <> LOp)) then
         begin
           //split the polygon into two ...
-          Op3 := Op.Prev;
-          Op4 := Op2.Prev;
-          Op.Prev := Op4;
-          Op4.Next := Op;
-          Op2.Prev := Op3;
-          Op3.Next := Op2;
+          LOp3 := LOp.Prev;
+          LOp4 := LOp2.Prev;
+          LOp.Prev := LOp4;
+          LOp4.Next := LOp;
+          LOp2.Prev := LOp3;
+          LOp3.Next := LOp2;
 
-          OutRec1.Pts := Op;
+          LOutRec1.Pts := LOp;
 
-          OutRec2 := CreateOutRec;
-          OutRec2.Pts := Op2;
-          UpdateOutPtIdxs(OutRec2);
-          if Poly2ContainsPoly1(OutRec2.Pts, OutRec1.Pts) then
+          LOutRec2 := CreateOutRec;
+          LOutRec2.Pts := LOp2;
+          UpdateOutPtIdxs(LOutRec2);
+          if Poly2ContainsPoly1(LOutRec2.Pts, LOutRec1.Pts) then
           begin
             //OutRec2 is contained by OutRec1 ...
-            OutRec2.IsHole := not OutRec1.IsHole;
-            OutRec2.FirstLeft := OutRec1;
+            LOutRec2.IsHole := not LOutRec1.IsHole;
+            LOutRec2.FirstLeft := LOutRec1;
             if FUsingPolyTree then
-              FixupFirstLefts2(OutRec2, OutRec1);
+              FixupFirstLefts2(LOutRec2, LOutRec1);
           end
           else
-          if Poly2ContainsPoly1(OutRec1.Pts, OutRec2.Pts) then
+          if Poly2ContainsPoly1(LOutRec1.Pts, LOutRec2.Pts) then
           begin
             //OutRec1 is contained by OutRec2 ...
-            OutRec2.IsHole := OutRec1.IsHole;
-            OutRec1.IsHole := not OutRec2.IsHole;
-            OutRec2.FirstLeft := OutRec1.FirstLeft;
-            OutRec1.FirstLeft := OutRec2;
+            LOutRec2.IsHole := LOutRec1.IsHole;
+            LOutRec1.IsHole := not LOutRec2.IsHole;
+            LOutRec2.FirstLeft := LOutRec1.FirstLeft;
+            LOutRec1.FirstLeft := LOutRec2;
             if FUsingPolyTree then
-              FixupFirstLefts2(OutRec1, OutRec2);
+              FixupFirstLefts2(LOutRec1, LOutRec2);
           end
           else
           begin
             //the 2 polygons are separate ...
-            OutRec2.IsHole := OutRec1.IsHole;
-            OutRec2.FirstLeft := OutRec1.FirstLeft;
+            LOutRec2.IsHole := LOutRec1.IsHole;
+            LOutRec2.FirstLeft := LOutRec1.FirstLeft;
             if FUsingPolyTree then
-              FixupFirstLefts1(OutRec1, OutRec2);
+              FixupFirstLefts1(LOutRec1, LOutRec2);
           end;
-          Op2 := Op; //ie get ready for the next iteration
+          LOp2 := LOp; //ie get ready for the next iteration
         end;
-        Op2 := Op2.Next;
+        LOp2 := LOp2.Next;
       end;
-      Op := Op.Next;
-    until (Op = OutRec1.Pts);
+      LOp := LOp.Next;
+    until (LOp = LOutRec1.Pts);
   end;
 end;
 
@@ -6138,14 +6187,14 @@ end;
 //------------------------------------------------------------------------------
 
 constructor TClipperOffset.Create(
-  MiterLimit: Double = 2;
-  ArcTolerance: Double = def_arc_tolerance);
+  AMiterLimit: Double = 2;
+  AArcTolerance: Double = def_arc_tolerance);
 begin
   inherited Create;
   FPolyNodes := TPolyNode.Create;
   FLowest.X := -1;
-  FMiterLimit := MiterLimit;
-  FArcTolerance := ArcTolerance;
+  FMiterLimit := AMiterLimit;
+  FArcTolerance := AArcTolerance;
 end;
 
 //==============================================================================
@@ -6169,13 +6218,13 @@ end;
 //==============================================================================
 procedure TClipperOffset.Clear;
 var
-  I: Integer;
-  PolyNode: TPolyNode;
+  LI: Integer;
+  LPolyNode: TPolyNode;
 begin
-  for I := 0 to FPolyNodes.ChildCount - 1 do
+  for LI := 0 to FPolyNodes.ChildCount - 1 do
   begin
-    PolyNode := FPolyNodes.Childs[I];
-    PolyNode.Free;
+    LPolyNode := FPolyNodes.Childs[LI];
+    LPolyNode.Free;
   end;
   FPolyNodes.FCount := 0;
   FPolyNodes.FBuffLen := 16;
@@ -6189,62 +6238,62 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.AddPath(const Path: TPath; JoinType: TJoinType;
-  EndType: TEndType);
+procedure TClipperOffset.AddPath(const APath: TPath; AJoinType: TJoinType;
+  AEndType: TEndType);
 var
-  I, J, K, HighI: Integer;
-  NewNode: TPolyNode;
-  ip: TIntPoint;
+  LI, LJ, LK, LHighI: Integer;
+  LNewNode: TPolyNode;
+  LIp: TIntPoint;
 begin
-  HighI := High(Path);
-  if HighI < 0 then
+  LHighI := High(APath);
+  if LHighI < 0 then
     Exit;
 
-  NewNode := TPolyNode.Create;
-  NewNode.FJoinType := JoinType;
-  NewNode.FEndType := EndType;
+  LNewNode := TPolyNode.Create;
+  LNewNode.FJoinType := AJoinType;
+  LNewNode.FEndType := AEndType;
 
   //strip duplicate points from path and also get index to the lowest point ...
-  if EndType in [etClosedLine, etClosedPolygon] then
-    while (HighI > 0) and PointsEqual(Path[0], Path[HighI]) do
-      dec(HighI);
-  SetLength(NewNode.FPath, HighI + 1);
-  NewNode.FPath[0] := Path[0];
-  J := 0; K := 0;
-  for I := 1 to HighI do
-    if not PointsEqual(NewNode.FPath[J], Path[I]) then
+  if AEndType in [etClosedLine, etClosedPolygon] then
+    while (LHighI > 0) and TClipper.PointsEqual(APath[0], APath[LHighI]) do
+      dec(LHighI);
+  SetLength(LNewNode.FPath, LHighI + 1);
+  LNewNode.FPath[0] := APath[0];
+  LJ := 0; LK := 0;
+  for LI := 1 to LHighI do
+    if not TClipper.PointsEqual(LNewNode.FPath[LJ], APath[LI]) then
     begin
-      inc(J);
-      NewNode.FPath[J] := Path[I];
-      if (NewNode.FPath[K].Y < Path[I].Y) or
-        ((NewNode.FPath[K].Y = Path[I].Y) and
-        (NewNode.FPath[K].X > Path[I].X)) then
-          K := J;
+      inc(LJ);
+      LNewNode.FPath[LJ] := APath[LI];
+      if (LNewNode.FPath[LK].Y < APath[LI].Y) or
+        ((LNewNode.FPath[LK].Y = APath[LI].Y) and
+        (LNewNode.FPath[LK].X > APath[LI].X)) then
+          LK := LJ;
     end;
-  Inc(J);
-  if J < HighI + 1 then
-    SetLength(NewNode.FPath, J);
-  if (EndType = etClosedPolygon) and (J < 3) then
+  Inc(LJ);
+  if LJ < LHighI + 1 then
+    SetLength(LNewNode.FPath, LJ);
+  if (AEndType = etClosedPolygon) and (LJ < 3) then
   begin
-    NewNode.free;
+    LNewNode.free;
     Exit;
   end;
-  FPolyNodes.AddChild(NewNode);
+  FPolyNodes.AddChild(LNewNode);
 
-  if EndType <> etClosedPolygon then
+  if AEndType <> etClosedPolygon then
     Exit;
   //if this path's lowest pt is lower than all the others then update FLowest
   if (FLowest.X < 0) then
   begin
-    FLowest := IntPoint(FPolyNodes.ChildCount - 1, K);
+    FLowest := TClipper.IntPoint(FPolyNodes.ChildCount - 1, LK);
   end
   else
   begin
-    ip := FPolyNodes.Childs[FLowest.X].FPath[FLowest.Y];
-    if (NewNode.FPath[K].Y > ip.Y) or
-      ((NewNode.FPath[K].Y = ip.Y) and
-      (NewNode.FPath[K].X < ip.X)) then
-        FLowest := IntPoint(FPolyNodes.ChildCount - 1, K);
+    LIp := FPolyNodes.Childs[FLowest.X].FPath[FLowest.Y];
+    if (LNewNode.FPath[LK].Y > LIp.Y) or
+      ((LNewNode.FPath[LK].Y = LIp.Y) and
+      (LNewNode.FPath[LK].X < LIp.X)) then
+        FLowest := TClipper.IntPoint(FPolyNodes.ChildCount - 1, LK);
   end;
 end;
 
@@ -6254,13 +6303,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.AddPaths(const Paths: TPaths;
-  JoinType: TJoinType; EndType: TEndType);
+procedure TClipperOffset.AddPaths(const APaths: TPaths;
+  AJoinType: TJoinType; AEndType: TEndType);
 var
-  I: Integer;
+  LI: Integer;
 begin
-  for I := 0 to High(Paths) do
-    AddPath(Paths[I], JoinType, EndType);
+  for LI := 0 to High(APaths) do
+    AddPath(APaths[LI], AJoinType, AEndType);
 end;
 
 //==============================================================================
@@ -6271,26 +6320,26 @@ end;
 //==============================================================================
 procedure TClipperOffset.FixOrientations;
 var
-  I: Integer;
+  LI: Integer;
 begin
   //fixup orientations of all closed paths if the orientation of the
   //closed path with the lowermost vertex is wrong ...
   if (FLowest.X >= 0) and
-    not Orientation(FPolyNodes.Childs[FLowest.X].FPath) then
+    not TClipper.Orientation(FPolyNodes.Childs[FLowest.X].FPath) then
   begin
-    for I := 0 to FPolyNodes.ChildCount - 1 do
-      if FPolyNodes.Childs[I].FEndType = etClosedPolygon then
-        FPolyNodes.Childs[I].FPath := ReversePath(FPolyNodes.Childs[I].FPath)
-      else if (FPolyNodes.Childs[I].FEndType = etClosedLine) and
-        Orientation(FPolyNodes.Childs[I].FPath) then
-          FPolyNodes.Childs[I].FPath := ReversePath(FPolyNodes.Childs[I].FPath);
+    for LI := 0 to FPolyNodes.ChildCount - 1 do
+      if FPolyNodes.Childs[LI].FEndType = etClosedPolygon then
+        FPolyNodes.Childs[LI].FPath := TClipper.ReversePath(FPolyNodes.Childs[LI].FPath)
+      else if (FPolyNodes.Childs[LI].FEndType = etClosedLine) and
+        TClipper.Orientation(FPolyNodes.Childs[LI].FPath) then
+          FPolyNodes.Childs[LI].FPath := TClipper.ReversePath(FPolyNodes.Childs[LI].FPath);
   end
   else
   begin
-    for I := 0 to FPolyNodes.ChildCount - 1 do
-      if (FPolyNodes.Childs[I].FEndType = etClosedLine) and
-        not Orientation(FPolyNodes.Childs[I].FPath) then
-          FPolyNodes.Childs[I].FPath := ReversePath(FPolyNodes.Childs[I].FPath);
+    for LI := 0 to FPolyNodes.ChildCount - 1 do
+      if (FPolyNodes.Childs[LI].FEndType = etClosedLine) and
+        not TClipper.Orientation(FPolyNodes.Childs[LI].FPath) then
+          FPolyNodes.Childs[LI].FPath := TClipper.ReversePath(FPolyNodes.Childs[LI].FPath);
   end;
 end;
 
@@ -6300,29 +6349,29 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.DoOffset(Delta: Double);
+procedure TClipperOffset.DoOffset(ADelta: Double);
 var
-  I, J, K, Len, solCount: Integer;
-  X, X2, Y, Steps, AbsDelta: Double;
-  Node: TPolyNode;
-  N: TDoublePoint;
+  LI, LJ, LK, LLen, LSolCount: Integer;
+  LX, LX2, LY, LSteps, LAbsDelta: Double;
+  LNode: TPolyNode;
+  LN: TDoublePoint;
 begin
   FSolution := nil;
-  FDelta := Delta;
-  AbsDelta := Abs(Delta);
+  FDelta := ADelta;
+  LAbsDelta := Abs(ADelta);
 
   //if Zero offset, just copy any CLOSED polygons to FSolution and return ...
-  if AbsDelta < Tolerance then
+  if LAbsDelta < Tolerance then
   begin
-    solCount := 0;
+    LSolCount := 0;
     SetLength(FSolution, FPolyNodes.ChildCount);
-    for I := 0 to FPolyNodes.ChildCount - 1 do
-      if FPolyNodes.Childs[I].FEndType = etClosedPolygon then
+    for LI := 0 to FPolyNodes.ChildCount - 1 do
+      if FPolyNodes.Childs[LI].FEndType = etClosedPolygon then
       begin
-        FSolution[solCount] := FPolyNodes.Childs[I].FPath;
-        inc(solCount);
+        FSolution[LSolCount] := FPolyNodes.Childs[LI].FPath;
+        inc(LSolCount);
       end;
-    SetLength(FSolution, solCount);
+    SetLength(FSolution, LSolCount);
     Exit;
   end;
 
@@ -6333,189 +6382,189 @@ begin
     FMiterLim := 0.5;
 
   if (FArcTolerance <= 0) then
-    Y := def_arc_tolerance
-  else if FArcTolerance > AbsDelta * def_arc_tolerance then
-    Y := AbsDelta * def_arc_tolerance
+    LY := def_arc_tolerance
+  else if FArcTolerance > LAbsDelta * def_arc_tolerance then
+    LY := LAbsDelta * def_arc_tolerance
   else
-    Y := FArcTolerance;
+    LY := FArcTolerance;
 
   //see offset_triginometry2.svg in the documentation folder ...
-  Steps := PI / ArcCos(1 - Y / AbsDelta);  //steps per 360 degrees
-  if (Steps > AbsDelta * Pi) then
-    Steps := AbsDelta * Pi;                //ie excessive precision check
+  LSteps := PI / ArcCos(1 - LY / LAbsDelta);  //steps per 360 degrees
+  if (LSteps > LAbsDelta * Pi) then
+    LSteps := LAbsDelta * Pi;                //ie excessive precision check
 
-  Math.SinCos(Two_Pi / Steps, FSin, FCos); //sin & cos per step
-  if Delta < 0 then
+  Math.SinCos(Two_Pi / LSteps, FSin, FCos); //sin & cos per step
+  if ADelta < 0 then
     FSin := -FSin;
-  FStepsPerRad := Steps / Two_Pi;
+  FStepsPerRad := LSteps / Two_Pi;
 
   SetLength(FSolution, FPolyNodes.ChildCount * 2);
-  solCount := 0;
-  for I := 0 to FPolyNodes.ChildCount - 1 do
+  LSolCount := 0;
+  for LI := 0 to FPolyNodes.ChildCount - 1 do
   begin
-    Node := FPolyNodes.Childs[I];
-    FInP := Node.FPath;
-    Len := length(FInP);
+    LNode := FPolyNodes.Childs[LI];
+    FInP := LNode.FPath;
+    LLen := length(FInP);
 
-    if (Len = 0) or
-      ((Delta <= 0) and ((Len < 3) or (Node.FEndType <> etClosedPolygon))) then
+    if (LLen = 0) or
+      ((ADelta <= 0) and ((LLen < 3) or (LNode.FEndType <> etClosedPolygon))) then
         Continue;
 
     FOutPos := 0;
     FOutP := nil;
 
     //if a single vertex then build circle or a square ...
-    if Len = 1 then
+    if LLen = 1 then
     begin
-      if Node.FJoinType = jtRound then
+      if LNode.FJoinType = jtRound then
       begin
-        X := 1;
-        Y := 0;
-        for J := 1 to Round(Steps) do
+        LX := 1;
+        LY := 0;
+        for LJ := 1 to Round(LSteps) do
         begin
-          AddPoint(IntPoint(
-            Round(FInP[0].X + X * FDelta),
-            Round(FInP[0].Y + Y * FDelta)));
-          X2 := X;
-          X := X * FCos - FSin * Y;
-          Y := X2 * FSin + Y * FCos;
+          AddPoint(TClipper.IntPoint(
+            Round(FInP[0].X + LX * FDelta),
+            Round(FInP[0].Y + LY * FDelta)));
+          LX2 := LX;
+          LX := LX * FCos - FSin * LY;
+          LY := LX2 * FSin + LY * FCos;
         end
       end
       else
       begin
-        X := -1;
-        Y := -1;
-        for J := 1 to 4 do
+        LX := -1;
+        LY := -1;
+        for LJ := 1 to 4 do
         begin
-          AddPoint(IntPoint( Round(FInP[0].X + X * FDelta),
-            Round(FInP[0].Y + Y * FDelta)));
-          if X < 0 then
-            X := 1
-          else if Y < 0 then
-            Y := 1
+          AddPoint(TClipper.IntPoint( Round(FInP[0].X + LX * FDelta),
+            Round(FInP[0].Y + LY * FDelta)));
+          if LX < 0 then
+            LX := 1
+          else if LY < 0 then
+            LY := 1
           else
-            X := -1;
+            LX := -1;
         end;
       end;
       SetLength(FOutP, FOutPos);
-      FSolution[solCount] := FOutP;
-      Inc(solCount);
+      FSolution[LSolCount] := FOutP;
+      Inc(LSolCount);
       Continue;
     end;
 
     //build Normals ...
-    SetLength(FNorms, Len);
-    for J := 0 to Len - 2 do
-      FNorms[J] := GetUnitNormal(FInP[J], FInP[J + 1]);
-    if not (Node.FEndType in [etClosedLine, etClosedPolygon]) then
-      FNorms[Len - 1] := FNorms[Len - 2]
+    SetLength(FNorms, LLen);
+    for LJ := 0 to LLen - 2 do
+      FNorms[LJ] := TClipper.GetUnitNormal(FInP[LJ], FInP[LJ + 1]);
+    if not (LNode.FEndType in [etClosedLine, etClosedPolygon]) then
+      FNorms[LLen - 1] := FNorms[LLen - 2]
     else
-      FNorms[Len - 1] := GetUnitNormal(FInP[Len - 1], FInP[0]);
+      FNorms[LLen - 1] := TClipper.GetUnitNormal(FInP[LLen - 1], FInP[0]);
 
-    if Node.FEndType = etClosedPolygon then
+    if LNode.FEndType = etClosedPolygon then
     begin
-      K := Len - 1;
-      for J := 0 to Len- 1 do
-        OffsetPoint(J, K, Node.FJoinType);
+      LK := LLen - 1;
+      for LJ := 0 to LLen- 1 do
+        OffsetPoint(LJ, LK, LNode.FJoinType);
       SetLength(FOutP, FOutPos);
-      FSolution[solCount] := FOutP;
-      Inc(solCount);
+      FSolution[LSolCount] := FOutP;
+      Inc(LSolCount);
     end
-    else if (Node.FEndType = etClosedLine) then
+    else if (LNode.FEndType = etClosedLine) then
     begin
-      K := Len - 1;
-      for J := 0 to Len- 1 do
-        OffsetPoint(J, K, Node.FJoinType);
+      LK := LLen - 1;
+      for LJ := 0 to LLen- 1 do
+        OffsetPoint(LJ, LK, LNode.FJoinType);
       SetLength(FOutP, FOutPos);
-      FSolution[solCount] := FOutP;
-      Inc(solCount);
+      FSolution[LSolCount] := FOutP;
+      Inc(LSolCount);
 
       FOutPos := 0;
       FOutP := nil;
 
       //re-build Normals ...
-      N := FNorms[Len - 1];
-      for J := Len - 1 downto 1 do
+      LN := FNorms[LLen - 1];
+      for LJ := LLen - 1 downto 1 do
       begin
-        FNorms[J].X := -FNorms[J - 1].X;
-        FNorms[J].Y := -FNorms[J - 1].Y;
+        FNorms[LJ].X := -FNorms[LJ - 1].X;
+        FNorms[LJ].Y := -FNorms[LJ - 1].Y;
       end;
-      FNorms[0].X := -N.X;
-      FNorms[0].Y := -N.Y;
+      FNorms[0].X := -LN.X;
+      FNorms[0].Y := -LN.Y;
 
-      K := 0;
-      for J := Len - 1 downto 0 do
-        OffsetPoint(J, K, Node.FJoinType);
+      LK := 0;
+      for LJ := LLen - 1 downto 0 do
+        OffsetPoint(LJ, LK, LNode.FJoinType);
       SetLength(FOutP, FOutPos);
 
-      FSolution[solCount] := FOutP;
-      Inc(solCount);
+      FSolution[LSolCount] := FOutP;
+      Inc(LSolCount);
     end
     else
     begin
       //offset the polyline going forward ...
-      K := 0;
-      for J := 1 to Len - 2 do
-        OffsetPoint(J, K, Node.FJoinType);
+      LK := 0;
+      for LJ := 1 to LLen - 2 do
+        OffsetPoint(LJ, LK, LNode.FJoinType);
 
       //handle the end (butt, round or square) ...
-      if Node.FEndType = etOpenButt then
+      if LNode.FEndType = etOpenButt then
       begin
-        J := Len - 1;
-        AddPoint(IntPoint(round(FInP[J].X + FNorms[J].X * FDelta),
-          round(FInP[J].Y + FNorms[J].Y * FDelta)));
-        AddPoint(IntPoint(round(FInP[J].X - FNorms[J].X * FDelta),
-          round(FInP[J].Y - FNorms[J].Y * FDelta)));
+        LJ := LLen - 1;
+        AddPoint(TClipper.IntPoint(round(FInP[LJ].X + FNorms[LJ].X * FDelta),
+          round(FInP[LJ].Y + FNorms[LJ].Y * FDelta)));
+        AddPoint(TClipper.IntPoint(round(FInP[LJ].X - FNorms[LJ].X * FDelta),
+          round(FInP[LJ].Y - FNorms[LJ].Y * FDelta)));
       end
       else
       begin
-        J := Len - 1;
-        K := Len - 2;
-        FNorms[J].X := -FNorms[J].X;
-        FNorms[J].Y := -FNorms[J].Y;
+        LJ := LLen - 1;
+        LK := LLen - 2;
+        FNorms[LJ].X := -FNorms[LJ].X;
+        FNorms[LJ].Y := -FNorms[LJ].Y;
         FSinA := 0;
-        if Node.FEndType = etOpenSquare then
-          DoSquare(J, K)
+        if LNode.FEndType = etOpenSquare then
+          DoSquare(LJ, LK)
         else
-          DoRound(J, K);
+          DoRound(LJ, LK);
       end;
 
       //re-build Normals ...
-      for J := Len - 1 downto 1 do
+      for LJ := LLen - 1 downto 1 do
       begin
-        FNorms[J].X := -FNorms[J - 1].X;
-        FNorms[J].Y := -FNorms[J - 1].Y;
+        FNorms[LJ].X := -FNorms[LJ - 1].X;
+        FNorms[LJ].Y := -FNorms[LJ - 1].Y;
       end;
       FNorms[0].X := -FNorms[1].X;
       FNorms[0].Y := -FNorms[1].Y;
 
       //offset the polyline going backward ...
-      K := Len - 1;
-      for J := Len - 2 downto 1 do
-        OffsetPoint(J, K, Node.FJoinType);
+      LK := LLen - 1;
+      for LJ := LLen - 2 downto 1 do
+        OffsetPoint(LJ, LK, LNode.FJoinType);
 
       //finally handle the start (butt, round or square) ...
-      if Node.FEndType = etOpenButt then
+      if LNode.FEndType = etOpenButt then
       begin
-        AddPoint(IntPoint(round(FInP[0].X - FNorms[0].X * FDelta),
+        AddPoint(TClipper.IntPoint(round(FInP[0].X - FNorms[0].X * FDelta),
           Round(FInP[0].Y - FNorms[0].Y * FDelta)));
-        AddPoint(IntPoint(round(FInP[0].X + FNorms[0].X * FDelta),
+        AddPoint(TClipper.IntPoint(round(FInP[0].X + FNorms[0].X * FDelta),
           Round(FInP[0].Y + FNorms[0].Y * FDelta)));
       end
       else
       begin
         FSinA := 0;
-        if Node.FEndType = etOpenSquare then
+        if LNode.FEndType = etOpenSquare then
           DoSquare(0, 1)
         else
           DoRound(0, 1);
       end;
       SetLength(FOutP, FOutPos);
-      FSolution[solCount] := FOutP;
-      Inc(solCount);
+      FSolution[LSolCount] := FOutP;
+      Inc(LSolCount);
     end;
   end;
-  SetLength(FSolution, solCount);
+  SetLength(FSolution, LSolCount);
 end;
 
 //==============================================================================
@@ -6524,39 +6573,39 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.Execute(out solution: TPaths; Delta: Double);
+procedure TClipperOffset.Execute(out ASolution: TPaths; ADelta: Double);
 var
-  I, Len: Integer;
-  Outer: TPath;
-  Bounds: TIntRect;
+  LI, LLen: Integer;
+  LOuter: TPath;
+  LBounds: TIntRect;
 begin
   FixOrientations;
-  DoOffset(Delta);
+  DoOffset(ADelta);
   //now clean up 'corners' ...
   with TClipper.Create do
   try
     AddPaths(FSolution, ptSubject, True);
-    if Delta > 0 then
+    if ADelta > 0 then
     begin
-      Execute(ctUnion, solution, pftPositive, pftPositive);
+      Execute(ctUnion, ASolution, pftPositive, pftPositive);
     end
     else
     begin
-      Bounds := GetBounds(FSolution);
-      SetLength(Outer, 4);
-      Outer[0] := IntPoint(Bounds.left - 10, Bounds.bottom + 10);
-      Outer[1] := IntPoint(Bounds.right + 10, Bounds.bottom + 10);
-      Outer[2] := IntPoint(Bounds.right + 10, Bounds.top - 10);
-      Outer[3] := IntPoint(Bounds.left - 10, Bounds.top - 10);
-      AddPath(Outer, ptSubject, True);
+      LBounds := TClipper.GetBounds(FSolution);
+      SetLength(LOuter, 4);
+      LOuter[0] := TClipper.IntPoint(LBounds.left - 10, LBounds.bottom + 10);
+      LOuter[1] := TClipper.IntPoint(LBounds.right + 10, LBounds.bottom + 10);
+      LOuter[2] := TClipper.IntPoint(LBounds.right + 10, LBounds.top - 10);
+      LOuter[3] := TClipper.IntPoint(LBounds.left - 10, LBounds.top - 10);
+      AddPath(LOuter, ptSubject, True);
       ReverseSolution := True;
-      Execute(ctUnion, solution, pftNegative, pftNegative);
+      Execute(ctUnion, ASolution, pftNegative, pftNegative);
       //delete the outer rectangle ...
-      Len := length(solution);
-      for I := 1 to Len - 1 do
-        solution[I - 1] := solution[I];
-      if Len > 0 then
-        SetLength(solution, Len - 1);
+      LLen := length(ASolution);
+      for LI := 1 to LLen - 1 do
+        ASolution[LI - 1] := ASolution[LI];
+      if LLen > 0 then
+        SetLength(ASolution, LLen - 1);
     end;
   finally
     free;
@@ -6569,51 +6618,51 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.Execute(out solution: TPolyTree; Delta: Double);
+procedure TClipperOffset.Execute(out ASolution: TPolyTree; ADelta: Double);
 var
-  I: Integer;
-  Outer: TPath;
-  Bounds: TIntRect;
-  OuterNode: TPolyNode;
+  LI: Integer;
+  LOuter: TPath;
+  LBounds: TIntRect;
+  LOuterNode: TPolyNode;
 begin
-  if not assigned(solution) then
+  if not assigned(ASolution) then
     raise exception.Create(rsClipperOffset);
-  solution.Clear;
+  ASolution.Clear;
 
   FixOrientations;
-  DoOffset(Delta);
+  DoOffset(ADelta);
 
   //now clean up 'corners' ...
   with TClipper.Create do
   try
     AddPaths(FSolution, ptSubject, True);
-    if Delta > 0 then
+    if ADelta > 0 then
     begin
-      Execute(ctUnion, solution, pftPositive, pftPositive);
+      Execute(ctUnion, ASolution, pftPositive, pftPositive);
     end
     else
     begin
-      Bounds := GetBounds(FSolution);
-      SetLength(Outer, 4);
-      Outer[0] := IntPoint(Bounds.left - 10, Bounds.bottom + 10);
-      Outer[1] := IntPoint(Bounds.right + 10, Bounds.bottom + 10);
-      Outer[2] := IntPoint(Bounds.right + 10, Bounds.top - 10);
-      Outer[3] := IntPoint(Bounds.left - 10, Bounds.top - 10);
-      AddPath(Outer, ptSubject, True);
+      LBounds := TClipper.GetBounds(FSolution);
+      SetLength(LOuter, 4);
+      LOuter[0] := TClipper.IntPoint(LBounds.left - 10, LBounds.bottom + 10);
+      LOuter[1] := TClipper.IntPoint(LBounds.right + 10, LBounds.bottom + 10);
+      LOuter[2] := TClipper.IntPoint(LBounds.right + 10, LBounds.top - 10);
+      LOuter[3] := TClipper.IntPoint(LBounds.left - 10, LBounds.top - 10);
+      AddPath(LOuter, ptSubject, True);
       ReverseSolution := True;
-      Execute(ctUnion, solution, pftNegative, pftNegative);
+      Execute(ctUnion, ASolution, pftNegative, pftNegative);
       //remove the outer PolyNode rectangle ...
-      if (solution.ChildCount = 1) and (solution.Childs[0].ChildCount > 0) then
+      if (ASolution.ChildCount = 1) and (ASolution.Childs[0].ChildCount > 0) then
       begin
-        OuterNode := solution.Childs[0];
-        SetLength(solution.FChilds, OuterNode.ChildCount);
-        solution.FChilds[0] := OuterNode.Childs[0];
-        solution.FChilds[0].FParent := solution;
-        for I := 1 to OuterNode.ChildCount - 1 do
-          solution.AddChild(OuterNode.Childs[I]);
+        LOuterNode := ASolution.Childs[0];
+        SetLength(ASolution.FChilds, LOuterNode.ChildCount);
+        ASolution.FChilds[0] := LOuterNode.Childs[0];
+        ASolution.FChilds[0].FParent := ASolution;
+        for LI := 1 to LOuterNode.ChildCount - 1 do
+          ASolution.AddChild(LOuterNode.Childs[LI]);
       end
       else
-        solution.Clear;
+        ASolution.Clear;
     end;
   finally
     Free;
@@ -6626,13 +6675,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.AddPoint(const Pt: TIntPoint);
+procedure TClipperOffset.AddPoint(const APt: TIntPoint);
 const
   BuffLength = 32;
 begin
   if FOutPos = Length(FOutP) then
     SetLength(FOutP, FOutPos + BuffLength);
-  FOutP[FOutPos] := Pt;
+  FOutP[FOutPos] := APt;
   Inc(FOutPos);
 end;
 
@@ -6642,19 +6691,19 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.DoSquare(J, K: Integer);
+procedure TClipperOffset.DoSquare(AJ, AK: Integer);
 var
-  A, Dx: Double;
+  LA, LDx: Double;
 begin
   //see offset_triginometry.svg in the documentation folder ...
-  A := ArcTan2(FSinA, FNorms[K].X * FNorms[J].X + FNorms[K].Y * FNorms[J].Y);
-  Dx := tan(A / 4);
-  AddPoint(IntPoint(
-    round(FInP[J].X + FDelta * (FNorms[K].X - FNorms[K].Y *Dx)),
-    round(FInP[J].Y + FDelta * (FNorms[K].Y + FNorms[K].X *Dx))));
-  AddPoint(IntPoint(
-    round(FInP[J].X + FDelta * (FNorms[J].X + FNorms[J].Y * Dx)),
-    round(FInP[J].Y + FDelta * (FNorms[J].Y - FNorms[J].X * Dx))));
+  LA := ArcTan2(FSinA, FNorms[AK].X * FNorms[AJ].X + FNorms[AK].Y * FNorms[AJ].Y);
+  LDx := tan(LA / 4);
+  AddPoint(TClipper.IntPoint(
+    round(FInP[AJ].X + FDelta * (FNorms[AK].X - FNorms[AK].Y *LDx)),
+    round(FInP[AJ].Y + FDelta * (FNorms[AK].Y + FNorms[AK].X *LDx))));
+  AddPoint(TClipper.IntPoint(
+    round(FInP[AJ].X + FDelta * (FNorms[AJ].X + FNorms[AJ].Y * LDx)),
+    round(FInP[AJ].Y + FDelta * (FNorms[AJ].Y - FNorms[AJ].X * LDx))));
 end;
 
 //==============================================================================
@@ -6663,13 +6712,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.DoMiter(J, K: Integer; R: Double);
+procedure TClipperOffset.DoMiter(AJ, AK: Integer; AR: Double);
 var
-  Q: Double;
+  LQ: Double;
 begin
-  Q := FDelta / R;
-  AddPoint(IntPoint(round(FInP[J].X + (FNorms[K].X + FNorms[J].X) * Q),
-    round(FInP[J].Y + (FNorms[K].Y + FNorms[J].Y) * Q)));
+  LQ := FDelta / AR;
+  AddPoint(TClipper.IntPoint(round(FInP[AJ].X + (FNorms[AK].X + FNorms[AJ].X) * LQ),
+    round(FInP[AJ].Y + (FNorms[AK].Y + FNorms[AJ].Y) * LQ)));
 end;
 
 //==============================================================================
@@ -6678,28 +6727,28 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.DoRound(J, K: Integer);
+procedure TClipperOffset.DoRound(AJ, AK: Integer);
 var
-  I, Steps: Integer;
-  A, X, X2, Y: Double;
+  LI, LSteps: Integer;
+  LA, LX, LX2, LY: Double;
 begin
-  A := ArcTan2(FSinA, FNorms[K].X * FNorms[J].X + FNorms[K].Y * FNorms[J].Y);
-  Steps := Max(Round(FStepsPerRad * Abs(A)), 1);
+  LA := ArcTan2(FSinA, FNorms[AK].X * FNorms[AJ].X + FNorms[AK].Y * FNorms[AJ].Y);
+  LSteps := Max(Round(FStepsPerRad * Abs(LA)), 1);
 
-  X := FNorms[K].X;
-  Y := FNorms[K].Y;
-  for I := 1 to Steps do
+  LX := FNorms[AK].X;
+  LY := FNorms[AK].Y;
+  for LI := 1 to LSteps do
   begin
-    AddPoint(IntPoint(
-      round(FInP[J].X + X * FDelta),
-      round(FInP[J].Y + Y * FDelta)));
-    X2 := X;
-    X := X * FCos - FSin * Y;
-    Y := X2 * FSin + Y * FCos;
+    AddPoint(TClipper.IntPoint(
+      round(FInP[AJ].X + LX * FDelta),
+      round(FInP[AJ].Y + LY * FDelta)));
+    LX2 := LX;
+    LX := LX * FCos - FSin * LY;
+    LY := LX2 * FSin + LY * FCos;
   end;
-  AddPoint(IntPoint(
-    round(FInP[J].X + FNorms[J].X * FDelta),
-    round(FInP[J].Y + FNorms[J].Y * FDelta)));
+  AddPoint(TClipper.IntPoint(
+    round(FInP[AJ].X + FNorms[AJ].X * FDelta),
+    round(FInP[AJ].Y + FNorms[AJ].Y * FDelta)));
 end;
 
 //==============================================================================
@@ -6708,24 +6757,24 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure TClipperOffset.OffsetPoint(J: Integer;
-  var K: Integer; JoinType: TJoinType);
+procedure TClipperOffset.OffsetPoint(AJ: Integer;
+  var AK: Integer; AJoinType: TJoinType);
 var
-  R, cosA: Double;
+  LR, LCosA: Double;
 begin
   //cross product ...
-  FSinA := (FNorms[K].X * FNorms[J].Y - FNorms[J].X * FNorms[K].Y);
+  FSinA := (FNorms[AK].X * FNorms[AJ].Y - FNorms[AJ].X * FNorms[AK].Y);
   if (Abs(FSinA * FDelta) < 1.0) then
   begin
     //very nearly collinear edges can occasionally cause tiny self-intersections
     //due to rounding so offset with a single vertex here. (nb: The two offset
     //vertices that would otherwise have been used would be < 1 unit apart.)
     //dot product ...
-    cosA := (FNorms[K].X * FNorms[J].X + FNorms[J].Y * FNorms[K].Y );
-    if (cosA > 0) then // angle => 0 deg.
+    LCosA := (FNorms[AK].X * FNorms[AJ].X + FNorms[AJ].Y * FNorms[AK].Y );
+    if (LCosA > 0) then // angle => 0 deg.
     begin
-      AddPoint(IntPoint(round(FInP[J].X + FNorms[K].X * FDelta),
-        round(FInP[J].Y + FNorms[K].Y * FDelta)));
+      AddPoint(TClipper.IntPoint(round(FInP[AJ].X + FNorms[AK].X * FDelta),
+        round(FInP[AJ].Y + FNorms[AK].Y * FDelta)));
       Exit;
     end
     //else angle => 180 deg.
@@ -6737,26 +6786,26 @@ begin
 
   if FSinA * FDelta < 0 then
   begin
-    AddPoint(IntPoint(round(FInP[J].X + FNorms[K].X * FDelta),
-      round(FInP[J].Y + FNorms[K].Y * FDelta)));
-    AddPoint(FInP[J]);
-    AddPoint(IntPoint(round(FInP[J].X + FNorms[J].X * FDelta),
-      round(FInP[J].Y + FNorms[J].Y * FDelta)));
+    AddPoint(TClipper.IntPoint(round(FInP[AJ].X + FNorms[AK].X * FDelta),
+      round(FInP[AJ].Y + FNorms[AK].Y * FDelta)));
+    AddPoint(FInP[AJ]);
+    AddPoint(TClipper.IntPoint(round(FInP[AJ].X + FNorms[AJ].X * FDelta),
+      round(FInP[AJ].Y + FNorms[AJ].Y * FDelta)));
   end
   else
-    case JoinType of
+    case AJoinType of
       jtMiter:
       begin
-        R := 1 + (FNorms[J].X * FNorms[K].X + FNorms[J].Y * FNorms[K].Y);
-        if (R >= FMiterLim) then
-          DoMiter(J, K, R)
+        LR := 1 + (FNorms[AJ].X * FNorms[AK].X + FNorms[AJ].Y * FNorms[AK].Y);
+        if (LR >= FMiterLim) then
+          DoMiter(AJ, AK, LR)
         else
-          DoSquare(J, K);
+          DoSquare(AJ, AK);
       end;
-      jtSquare: DoSquare(J, K);
-      jtRound: DoRound(J, K);
+      jtSquare: DoSquare(AJ, AK);
+      jtRound: DoRound(AJ, AK);
     end;
-  K := J;
+  AK := AJ;
 end;
 
 //==============================================================================
@@ -6765,13 +6814,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function SimplifyPolygon(const Poly: TPath; FillType: TPolyFillType = pftEvenOdd): TPaths;
+class function TClipper.SimplifyPolygon(const APoly: TPath; AFillType: TPolyFillType): TPaths;
 begin
   with TClipper.Create do
   try
     StrictlySimple := True;
-    AddPath(Poly, ptSubject, True);
-    Execute(ctUnion, Result, FillType, FillType);
+    AddPath(APoly, ptSubject, True);
+    Execute(ctUnion, Result, AFillType, AFillType);
   finally
     free;
   end;
@@ -6783,13 +6832,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function SimplifyPolygons(const Polys: TPaths; FillType: TPolyFillType = pftEvenOdd): TPaths;
+class function TClipper.SimplifyPolygons(const APolys: TPaths; AFillType: TPolyFillType): TPaths;
 begin
   with TClipper.Create do
   try
     StrictlySimple := True;
-    AddPaths(Polys, ptSubject, True);
-    Execute(ctUnion, Result, FillType, FillType);
+    AddPaths(APolys, ptSubject, True);
+    Execute(ctUnion, Result, AFillType, AFillType);
   finally
     free;
   end;
@@ -6801,15 +6850,13 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DistanceSqrd(const Pt1, Pt2: TIntPoint): Double;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.DistanceSqrd(const APt1, APt2: TIntPoint): Double;
 var
-  dx, dy: Double;
+  LDx, LDy: Double;
 begin
-  dx := (Pt1.X - Pt2.X);
-  dy := (Pt1.Y - Pt2.Y);
-  Result := (dx*dx + dy*dy);
+  LDx := (APt1.X - APt2.X);
+  LDy := (APt1.Y - APt2.Y);
+  Result := (LDx*LDx + LDy*LDy);
 end;
 
 //==============================================================================
@@ -6818,9 +6865,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DistanceFromLineSqrd(const pt, ln1, ln2: TIntPoint): double;
+class function TClipper.DistanceFromLineSqrd(const APt, ALn1, ALn2: TIntPoint): double;
 var
-  A, B, C: double;
+  LA, LB, LC: double;
 begin
   //The equation of a line in general form (Ax + By + C = 0)
   //given 2 points (x¹,y¹) & (x²,y²) is ...
@@ -6828,11 +6875,11 @@ begin
   //A = (y¹ - y²); B = (x² - x¹); C = (y² - y¹)x¹ - (x² - x¹)y¹
   //perpendicular distance of point (x³,y³) = (Ax³ + By³ + C)/Sqrt(A² + B²)
   //see http://en.wikipedia.org/wiki/Perpendicular_distance
-  A := ln1.Y - ln2.Y;
-  B := ln2.X - ln1.X;
-  C := A * ln1.X  + B * ln1.Y;
-  C := A * pt.X + B * pt.Y - C;
-  Result := (C * C) / (A * A + B * B);
+  LA := ALn1.Y - ALn2.Y;
+  LB := ALn2.X - ALn1.X;
+  LC := LA * ALn1.X  + LB * ALn1.Y;
+  LC := LA * APt.X + LB * APt.Y - LC;
+  Result := (LC * LC) / (LA * LA + LB * LB);
 end;
 
 //==============================================================================
@@ -6841,29 +6888,29 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesNearCollinear(const Pt1, Pt2, Pt3: TIntPoint;
-  DistSqrd: Double): Boolean;
+class function TClipper.SlopesNearCollinear(const APt1, APt2, APt3: TIntPoint;
+  ADistSqrd: Double): Boolean;
 begin
   //this function is more accurate when the point that's geometrically
   //between the other 2 points is the one that's tested for distance.
   //ie makes it more likely to pick up 'spikes' ...
-  if Abs(Pt1.X - Pt2.X) > Abs(Pt1.Y - Pt2.Y) then
+  if Abs(APt1.X - APt2.X) > Abs(APt1.Y - APt2.Y) then
   begin
-    if (Pt1.X > Pt2.X) = (Pt1.X < Pt3.X) then
-      Result := DistanceFromLineSqrd(Pt1, Pt2, Pt3) < DistSqrd
-    else if (Pt2.X > Pt1.X) = (Pt2.X < Pt3.X) then
-      Result := DistanceFromLineSqrd(Pt2, Pt1, Pt3) < DistSqrd
+    if (APt1.X > APt2.X) = (APt1.X < APt3.X) then
+      Result := DistanceFromLineSqrd(APt1, APt2, APt3) < ADistSqrd
+    else if (APt2.X > APt1.X) = (APt2.X < APt3.X) then
+      Result := DistanceFromLineSqrd(APt2, APt1, APt3) < ADistSqrd
     else
-      Result := DistanceFromLineSqrd(Pt3, Pt1, Pt2) < DistSqrd;
+      Result := DistanceFromLineSqrd(APt3, APt1, APt2) < ADistSqrd;
   end
   else
   begin
-    if (Pt1.Y > Pt2.Y) = (Pt1.Y < Pt3.Y) then
-      Result := DistanceFromLineSqrd(Pt1, Pt2, Pt3) < DistSqrd
-    else if (Pt2.Y > Pt1.Y) = (Pt2.Y < Pt3.Y) then
-      Result := DistanceFromLineSqrd(Pt2, Pt1, Pt3) < DistSqrd
+    if (APt1.Y > APt2.Y) = (APt1.Y < APt3.Y) then
+      Result := DistanceFromLineSqrd(APt1, APt2, APt3) < ADistSqrd
+    else if (APt2.Y > APt1.Y) = (APt2.Y < APt3.Y) then
+      Result := DistanceFromLineSqrd(APt2, APt1, APt3) < ADistSqrd
     else
-      Result := DistanceFromLineSqrd(Pt3, Pt1, Pt2) < DistSqrd;
+      Result := DistanceFromLineSqrd(APt3, APt1, APt2) < ADistSqrd;
   end;
 end;
 
@@ -6873,10 +6920,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointsAreClose(const Pt1, Pt2: TIntPoint;
-  DistSqrd: Double): Boolean;
+class function TClipper.PointsAreClose(const APt1, APt2: TIntPoint;
+  ADistSqrd: Double): Boolean;
 begin
-  Result := DistanceSqrd(Pt1, Pt2) <= DistSqrd;
+  Result := DistanceSqrd(APt1, APt2) <= ADistSqrd;
 end;
 
 //==============================================================================
@@ -6885,18 +6932,18 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function CleanPolygon(const Poly: TPath; Distance: Double = 1.415): TPath;
+class function TClipper.CleanPolygon(const APoly: TPath; ADistance: Double): TPath;
 var
-  I, Len: Integer;
-  DistSqrd: double;
-  OutPts: array of TOutPt;
-  op: POutPt;
+  LI, LLen: Integer;
+  LDistSqrd: double;
+  LOutPts: array of TOutPt;
+  LOp: POutPt;
 
-  function ExcludeOp(op: POutPt): POutPt;
+  function ExcludeOp(AOp: POutPt): POutPt;
   begin
-    Result := op.Prev;
-    Result.Next := op.Next;
-    op.Next.Prev := Result;
+    Result := AOp.Prev;
+    Result.Next := AOp.Next;
+    AOp.Next.Prev := Result;
     Result.Idx := 0;
   end;
 
@@ -6905,54 +6952,54 @@ begin
   //will be stripped. Default ~= sqrt(2) so when adjacent
   //vertices have both x & y coords within 1 unit, then
   //the second vertex will be stripped.
-  DistSqrd := Round(Distance * Distance);
+  LDistSqrd := Round(ADistance * ADistance);
   Result := nil;
-  Len := Length(Poly);
-  if Len = 0 then
+  LLen := Length(APoly);
+  if LLen = 0 then
     Exit;
 
-  SetLength(OutPts, Len);
-  for I := 0 to Len - 1 do
+  SetLength(LOutPts, LLen);
+  for LI := 0 to LLen - 1 do
   begin
-    OutPts[I].Pt := Poly[I];
-    OutPts[I].Next := @OutPts[(I + 1) mod Len];
-    OutPts[I].Next.Prev := @OutPts[I];
-    OutPts[I].Idx := 0;
+    LOutPts[LI].Pt := APoly[LI];
+    LOutPts[LI].Next := @LOutPts[(LI + 1) mod LLen];
+    LOutPts[LI].Next.Prev := @LOutPts[LI];
+    LOutPts[LI].Idx := 0;
   end;
 
-  op := @OutPts[0];
-  while (op.Idx = 0) and (op.Next <> op.Prev) do
+  LOp := @LOutPts[0];
+  while (LOp.Idx = 0) and (LOp.Next <> LOp.Prev) do
   begin
-    if PointsAreClose(op.Pt, op.Prev.Pt, DistSqrd) then
+    if PointsAreClose(LOp.Pt, LOp.Prev.Pt, LDistSqrd) then
     begin
-      op := ExcludeOp(op);
-      Dec(Len);
+      LOp := ExcludeOp(LOp);
+      Dec(LLen);
     end
-    else if PointsAreClose(op.Prev.Pt, op.Next.Pt, DistSqrd) then
+    else if PointsAreClose(LOp.Prev.Pt, LOp.Next.Pt, LDistSqrd) then
     begin
-      ExcludeOp(op.Next);
-      op := ExcludeOp(op);
-      Dec(Len, 2);
+      ExcludeOp(LOp.Next);
+      LOp := ExcludeOp(LOp);
+      Dec(LLen, 2);
     end
-    else if SlopesNearCollinear(op.Prev.Pt, op.Pt, op.Next.Pt, DistSqrd) then
+    else if SlopesNearCollinear(LOp.Prev.Pt, LOp.Pt, LOp.Next.Pt, LDistSqrd) then
     begin
-      op := ExcludeOp(op);
-      Dec(Len);
+      LOp := ExcludeOp(LOp);
+      Dec(LLen);
     end
     else
     begin
-      op.Idx := 1;
-      op := op.Next;
+      LOp.Idx := 1;
+      LOp := LOp.Next;
     end;
   end;
 
-  if Len < 3 then
-    Len := 0;
-  SetLength(Result, Len);
-  for I := 0 to Len - 1 do
+  if LLen < 3 then
+    LLen := 0;
+  SetLength(Result, LLen);
+  for LI := 0 to LLen - 1 do
   begin
-    Result[I] := op.Pt;
-    op := op.Next;
+    Result[LI] := LOp.Pt;
+    LOp := LOp.Next;
   end;
 end;
 
@@ -6962,14 +7009,14 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function CleanPolygons(const Polys: TPaths; Distance: double = 1.415): TPaths;
+class function TClipper.CleanPolygons(const APolys: TPaths; ADistance: double): TPaths;
 var
-  I, Len: Integer;
+  LI, LLen: Integer;
 begin
-  Len := Length(Polys);
-  SetLength(Result, Len);
-  for I := 0 to Len - 1 do
-    Result[I] := CleanPolygon(Polys[I], Distance);
+  LLen := Length(APolys);
+  SetLength(Result, LLen);
+  for LI := 0 to LLen - 1 do
+    Result[LI] := CleanPolygon(APolys[LI], ADistance);
 end;
 
 //==============================================================================
@@ -6978,54 +7025,54 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Minkowski(const Base, Path: TPath;
-  IsSum: Boolean; IsClosed: Boolean): TPaths;
+class function TClipper.Minkowski(const ABase, APath: TPath;
+  AIsSum: Boolean; AIsClosed: Boolean): TPaths;
 var
-  i, j, delta, baseLen, pathLen: integer;
-  quad: TPath;
-  tmp: TPaths;
+  LI, LJ, LDelta, LBaseLen, LPathLen: integer;
+  LQuad: TPath;
+  LTmp: TPaths;
 begin
-  if IsClosed then
-    delta := 1
+  if AIsClosed then
+    LDelta := 1
   else
-    delta := 0;
+    LDelta := 0;
 
-  baseLen := Length(Base);
-  pathLen := Length(Path);
-  setLength(tmp, pathLen);
-  if IsSum then
-    for i := 0 to pathLen - 1 do
+  LBaseLen := Length(ABase);
+  LPathLen := Length(APath);
+  setLength(LTmp, LPathLen);
+  if AIsSum then
+    for LI := 0 to LPathLen - 1 do
     begin
-      setLength(tmp[i], baseLen);
-      for j := 0 to baseLen - 1 do
+      setLength(LTmp[LI], LBaseLen);
+      for LJ := 0 to LBaseLen - 1 do
       begin
-        tmp[i][j].X := Path[i].X + Base[j].X;
-        tmp[i][j].Y := Path[i].Y + Base[j].Y;
+        LTmp[LI][LJ].X := APath[LI].X + ABase[LJ].X;
+        LTmp[LI][LJ].Y := APath[LI].Y + ABase[LJ].Y;
       end;
     end
   else
-    for i := 0 to pathLen - 1 do
+    for LI := 0 to LPathLen - 1 do
     begin
-      setLength(tmp[i], baseLen);
-      for j := 0 to baseLen - 1 do
+      setLength(LTmp[LI], LBaseLen);
+      for LJ := 0 to LBaseLen - 1 do
       begin
-        tmp[i][j].X := Path[i].X - Base[j].X;
-        tmp[i][j].Y := Path[i].Y - Base[j].Y;
+        LTmp[LI][LJ].X := APath[LI].X - ABase[LJ].X;
+        LTmp[LI][LJ].Y := APath[LI].Y - ABase[LJ].Y;
       end;
     end;
 
-  SetLength(quad, 4);
-  SetLength(Result, (pathLen + delta) * (baseLen + 1));
-  for i := 0 to pathLen - 2 + delta do
+  SetLength(LQuad, 4);
+  SetLength(Result, (LPathLen + LDelta) * (LBaseLen + 1));
+  for LI := 0 to LPathLen - 2 + LDelta do
   begin
-    for j := 0 to baseLen - 1 do
+    for LJ := 0 to LBaseLen - 1 do
     begin
-      quad[0] := tmp[i mod pathLen][j mod baseLen];
-      quad[1] := tmp[(i + 1) mod pathLen][j mod baseLen];
-      quad[2] := tmp[(i + 1) mod pathLen][(j + 1) mod baseLen];
-      quad[3] := tmp[i mod pathLen][(j + 1) mod baseLen];
-      if not Orientation(quad) then quad := ReversePath(quad);
-      Result[i * baseLen + j] := copy(quad, 0, 4);
+      LQuad[0] := LTmp[LI mod LPathLen][LJ mod LBaseLen];
+      LQuad[1] := LTmp[(LI + 1) mod LPathLen][LJ mod LBaseLen];
+      LQuad[2] := LTmp[(LI + 1) mod LPathLen][(LJ + 1) mod LBaseLen];
+      LQuad[3] := LTmp[LI mod LPathLen][(LJ + 1) mod LBaseLen];
+      if not Orientation(LQuad) then LQuad := ReversePath(LQuad);
+      Result[LI * LBaseLen + LJ] := copy(LQuad, 0, 4);
     end;
   end;
 end;
@@ -7036,16 +7083,16 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TranslatePath(const Path: TPath; const Delta: TIntPoint): TPath;
+class function TClipper.TranslatePath(const APath: TPath; const ADelta: TIntPoint): TPath;
 var
-  i, len: Integer;
+  LI, LLen: Integer;
 begin
-  len := Length(Path);
-  SetLength(Result, len);
-  for i := 0 to High(Path) do
+  LLen := Length(APath);
+  SetLength(Result, LLen);
+  for LI := 0 to High(APath) do
   begin
-    Result[i].X := Path[i].X + Delta.X;
-    Result[i].Y := Path[i].Y + Delta.Y;
+    Result[LI].X := APath[LI].X + ADelta.X;
+    Result[LI].Y := APath[LI].Y + ADelta.Y;
   end;
 end;
 
@@ -7055,9 +7102,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function MinkowskiSum(const Pattern, Path: TPath; PathIsClosed: Boolean): TPaths;
+class function TClipper.MinkowskiSum(const APattern, APath: TPath; APathIsClosed: Boolean): TPaths;
 begin
-  Result := Minkowski(Pattern, Path, True, PathIsClosed);
+  Result := Minkowski(APattern, APath, True, APathIsClosed);
   with TClipper.Create() do
   try
     AddPaths(Result, ptSubject, True);
@@ -7073,30 +7120,30 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function MinkowskiSum(const Pattern: TPath; const Paths: TPaths;
-  PathFillType: TPolyFillType; PathIsClosed: Boolean): TPaths;
+class function TClipper.MinkowskiSum(const APattern: TPath; const APaths: TPaths;
+  APathFillType: TPolyFillType; APathIsClosed: Boolean): TPaths;
 var
-  I, Cnt: Integer;
-  Paths2: TPaths;
-  Path: TPath;
+  LI, LCnt: Integer;
+  LPaths2: TPaths;
+  LPath: TPath;
 begin
   Result := nil;
-  if Length(Pattern) = 0 then
+  if Length(APattern) = 0 then
     Exit;
-  Cnt := Length(Paths);
+  LCnt := Length(APaths);
   with TClipper.Create() do
   try
-    for I := 0 to Cnt - 1 do
+    for LI := 0 to LCnt - 1 do
     begin
-      Paths2 := Minkowski(Pattern, Paths[I], True, PathIsClosed);
-      AddPaths(Paths2, ptSubject, True);
-      if PathIsClosed then
+      LPaths2 := Minkowski(APattern, APaths[LI], True, APathIsClosed);
+      AddPaths(LPaths2, ptSubject, True);
+      if APathIsClosed then
       begin
-        Path := TranslatePath(Paths[I], Pattern[0]);
-        AddPath(Path, ptClip, True);
+        LPath := TranslatePath(APaths[LI], APattern[0]);
+        AddPath(LPath, ptClip, True);
       end;
     end;
-    Execute(ctUnion, Result, PathFillType, PathFillType);
+    Execute(ctUnion, Result, APathFillType, APathFillType);
   finally
     Free;
   end;
@@ -7108,9 +7155,9 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function MinkowskiDiff(const Poly1, Poly2: TPath): TPaths;
+class function TClipper.MinkowskiDiff(const APoly1, APoly2: TPath): TPaths;
 begin
-  Result := Minkowski(Poly1, Poly2, False, True);
+  Result := Minkowski(APoly1, APoly2, False, True);
   with TClipper.Create() do
   try
     AddPaths(Result, ptSubject, True);
@@ -7121,34 +7168,31 @@ begin
 end;
 //------------------------------------------------------------------------------
 
-type
-  TNodeType = (ntAny, ntOpen, ntClosed);
-
 //==============================================================================
 //
 // AddPolyNodeToPaths
 //
 //==============================================================================
-procedure AddPolyNodeToPaths(PolyNode: TPolyNode;
-  NodeType: TNodeType; var Paths: TPaths);
+class procedure TClipper.AddPolyNodeToPaths(APolyNode: TPolyNode;
+  ANodeType: TNodeType; var APaths: TPaths);
 var
-  I: Integer;
-  Match: Boolean;
+  LI: Integer;
+  LMatch: Boolean;
 begin
-  case NodeType of
-    ntAny: Match := True;
-    ntClosed: Match := not PolyNode.IsOpen;
+  case ANodeType of
+    ntAny: LMatch := True;
+    ntClosed: LMatch := not APolyNode.IsOpen;
     else Exit;
   end;
 
-  if (Length(PolyNode.Contour) > 0) and Match then
+  if (Length(APolyNode.Contour) > 0) and LMatch then
   begin
-    I := Length(Paths);
-    SetLength(Paths, I + 1);
-    Paths[I] := PolyNode.Contour;
+    LI := Length(APaths);
+    SetLength(APaths, LI + 1);
+    APaths[LI] := APolyNode.Contour;
   end;
-  for I := 0 to PolyNode.ChildCount - 1 do
-    AddPolyNodeToPaths(PolyNode.Childs[I], NodeType, Paths);
+  for LI := 0 to APolyNode.ChildCount - 1 do
+    AddPolyNodeToPaths(APolyNode.Childs[LI], ANodeType, APaths);
 end;
 
 //==============================================================================
@@ -7157,10 +7201,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PolyTreeToPaths(PolyTree: TPolyTree): TPaths;
+class function TClipper.PolyTreeToPaths(APolyTree: TPolyTree): TPaths;
 begin
   Result := nil;
-  AddPolyNodeToPaths(PolyTree, ntAny, Result);
+  AddPolyNodeToPaths(APolyTree, ntAny, Result);
 end;
 
 //==============================================================================
@@ -7169,10 +7213,10 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ClosedPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
+class function TClipper.ClosedPathsFromPolyTree(APolyTree: TPolyTree): TPaths;
 begin
   Result := nil;
-  AddPolyNodeToPaths(PolyTree, ntClosed, Result);
+  AddPolyNodeToPaths(APolyTree, ntClosed, Result);
 end;
 
 //==============================================================================
@@ -7181,18 +7225,18 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function OpenPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
+class function TClipper.OpenPathsFromPolyTree(APolyTree: TPolyTree): TPaths;
 var
-  I, J: Integer;
+  LI, LJ: Integer;
 begin
   Result := nil;
   //Open polys are top level only, so ...
-  for I := 0 to PolyTree.ChildCount - 1 do
-    if PolyTree.Childs[I].IsOpen then
+  for LI := 0 to APolyTree.ChildCount - 1 do
+    if APolyTree.Childs[LI].IsOpen then
     begin
-      J := Length(Result);
-      SetLength(Result, J + 1);
-      Result[J] := PolyTree.Childs[I].Contour;
+      LJ := Length(Result);
+      SetLength(Result, LJ + 1);
+      Result[LJ] := APolyTree.Childs[LI].Contour;
     end;
 end;
 
