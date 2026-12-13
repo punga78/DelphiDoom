@@ -42,7 +42,8 @@ uses
   DelphiDoom.Tests.TextureDefs.FlatInfoParser in 'Source\DelphiDoom.Tests.TextureDefs.FlatInfoParser.pas',
   DelphiDoom.Tests.TextureDefs.Loader in 'Source\DelphiDoom.Tests.TextureDefs.Loader.pas',
   DelphiDoom.Tests.TextureDefs.Factory in 'Source\DelphiDoom.Tests.TextureDefs.Factory.pas',
-  DelphiDoom.Tests.TextureDefs.Parity in 'Source\DelphiDoom.Tests.TextureDefs.Parity.pas';
+  DelphiDoom.Tests.TextureDefs.Parity in 'Source\DelphiDoom.Tests.TextureDefs.Parity.pas',
+  DelphiDoom.Tests.TextureDefs.OldStrife in 'Source\DelphiDoom.Tests.TextureDefs.OldStrife.pas';
 
 var
   Runner: ITestRunner;

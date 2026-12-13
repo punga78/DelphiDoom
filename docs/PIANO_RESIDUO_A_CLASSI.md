@@ -16,7 +16,7 @@ Riferimenti: [INVENTARIO_NON_MIGRATO.md](INVENTARIO_NON_MIGRATO.md) par. 0bis, [
 `P_SetupLevel`, `R_Init`, `Z_Malloc` e simili sono chiamate da molte unit. Proposta:
 
 1. **Area fredda**: il corpo va nel metodo; il nome storico **resta come delega di 1-3 righe** nella stessa unit. L'agente tocca solo le unit della sua area, quindi le aree fredde sono **disgiunte per costruzione**, e callback presi per indirizzo e omonimi risolti dalla `uses` continuano a funzionare.
-2. **Area calda**: niente delega (una chiamata in piu'); i chiamanti si qualificano sul posto. **Da provare nell'ondata 0**: una delega `inline` su una routine calda, verificata con `Prova-Costo.ps1`. Se vale 0 byte, anche le calde possono usare le deleghe e lavorare in parallelo.
+2. **Area calda**: niente delega (una chiamata in piu'); i chiamanti si qualificano sul posto. **Provato nell'ondata 0** (par. 4.2): una delega `inline` **non** vale 0 byte, quindi le calde non usano deleghe e le ondate 4 e 5 vanno in serie.
 3. **Chiusura** (seriale, con script): la delega si toglie, qualificando i chiamanti, se i file chiamanti sono **al massimo 5**; altrimenti **resta per sempre**, elencata in `docs\FACCIATE.md`. Il conto "migrata" e' quello del par. 0bis (una routine che delega e' migrata).
 
 ### 0.2 Facciate volute (non si convertono)
@@ -119,7 +119,7 @@ La **prova primaria** e' meccanica e non dipende dalla copertura: stesso testo (
 | F10 | golden 8/32, golden dell'automap (`Tests\Data\Parity\Automap`, da estendere: D8) | dettagli video oltre 2 e 3, risoluzioni diverse da 640x480 |
 | F11 | golden Hexen/Strife | **dialoghi di Strife**, poliobj, ACS avviati da linee |
 | F12, F13, A | golden di stato e fotogrammi, `Prova-Costo` | 3D floor, UDMF, poliobj; `P_DamageMobj` e affini senza DUnitX |
-| R1 | golden fotogrammi; E14 con la build dei quattro giochi | PK3 (`Prova-Pk3.ps1`), colormap personalizzate, `R_InitTexturesOld`, fili |
+| R1 | golden fotogrammi; E14 con la build dei quattro giochi | PK3 (`Prova-Pk3.ps1`), colormap personalizzate, `TEXTURE1` del teaser di Strife (solo DUnitX), fili |
 | R2, R3 | golden fotogrammi, `Prova-Costo`, misura a coppie | **varianti di dettaglio alto** (colonne a colori, lightmap) non esercitate da 640x480 `detaillevel` 2/3 |
 | C1 | golden di stato, DUnitX a 32 e 64 bit, misura a coppie (A8) | - |
 | S, P | suite DUnitX delle librerie, build | programmi interattivi |
@@ -153,7 +153,7 @@ La misura a coppie finale e i documenti chiudono l'ondata 11.
 
 **A1** (con F12): `Engine.World.PlayerArtifacts`, `PlayerExtras`, `SpecialRespawn`, `MinotaurSlam`. **A2** (con F13): `Engine.Door.Thinker`, `Ceiling.Thinker`, `Plat.Thinker`, `Floor.Thinker`, `Engine.World.SectorSearch`, `FrictionPushers`, `SilentTeleport`, `Engine.Generalized.Rules`. `Engine.Script.Overlay.Commands` va con F02.
 
-**Stima: l'ondata 0 piu' 11** (6 di aree, 1 di deleghe, 4 di globali). Se la sonda del par. 0.1 non da' 0 byte, le ondate 4 e 5 vanno in serie: contare 2 in piu' (0 + 13). Senza i globali (decisione 4) sono 0 + 7.
+**Stima: l'ondata 0 piu' 13** (6 di aree, 1 di deleghe, 4 di globali, 2 perche' le ondate 4 e 5 vanno in serie: la sonda del par. 4.2 non ha dato 0 byte). Senza i globali (decisione 4) sono 0 + 7.
 
 Protocollo di ogni agente: converte solo le sue unit; script di conversione con la modalita' "delega" (ondata 0); build; prova meccanica; un commit per unit, cosi' un'unit che non passa si annulla da sola. L'integratore esegue suite, corpus e golden dopo i merge.
 
@@ -164,7 +164,7 @@ Protocollo di ogni agente: converte solo le sue unit; script di conversione con 
 3. **Script**: `Converti-InClasse.ps1`/`Converti-Renderer.ps1` con la modalita' "delega" e uno per togliere le deleghe (`Qualifica-Incrociate.ps1` lavora dentro una sola unit).
 4. **Golden mancanti**: stato e fotogrammi per `Radix32` e `Speed32` (oggi solo copioni); automap (D8); un confronto vecchio/nuovo con `detaillevel` alti (`-ExtraIni`, con `-RefExe`); una raccolta di patch DEH e uno script che chiami un campione largo delle funzioni di F02.
 5. **C17, harness con i nomi vecchi**: `Tools\Verifica\149\light_parity.pas`, `154\plat_parity.pas`, `harness\harness_save_{Doom,Hexen,Strife}.inc`, `scripthost\HarnessScriptHost.pas` (e le patch `hook-*`). Riallinearli e compilarli, oppure cancellare quelli dei passi gia' chiusi se l'utente preferisce. Vanno **ripassati dopo le ondate dei globali**, che li rompono di nuovo.
-6. **`R_InitTexturesOld`** (Strife): gira solo con il `TEXTURE1` del teaser (riconosciuto per CRC), che non c'e'. Proposta: nessun WAD; portare il lettore nel metodo di `r_data` e provarlo con un DUnitX che confronta, su `PNAMES`/`TEXTURE1` sintetici, con la copia letterale del testo di oggi (schema gia' usato per `TTextureDefsPk3Writer`). Se l'utente ha il WAD del teaser, vale un golden in piu'.
+6. **`R_InitTexturesOld`** (Strife; **fatto**, par. 4.3): girava solo con il `TEXTURE1` del teaser (riconosciuto per CRC), che non c'e'. Proposta: nessun WAD; portare il lettore nel metodo di `r_data` e provarlo con un DUnitX che confronta, su `PNAMES`/`TEXTURE1` sintetici, con la copia letterale del testo di oggi (schema gia' usato per `TTextureDefsPk3Writer`). Se l'utente ha il WAD del teaser, vale un golden in piu'.
 7. **Eseguibili di riferimento** (Win32 e Win64, `.map` compresi) dell'albero di partenza, rifatti a ogni ondata.
 
 ### 4.1 `asm` (A8, A9): un passo per sito
@@ -178,6 +178,36 @@ Si toglie il ramo `{$IFDEF CPUX86}` e resta il Pascal che c'e' gia' (a Win64 e' 
 | `r_mmx` | 6 | 5, con R2 |
 | `r_softlights` (`ASM_CalcFactor`, gia' metodo di `TRendererSoftLightsLocal`) | 1 | 5, con R2 |
 | `d_delphi` | 22 | 6, con F09 |
+
+### 4.2 Esito delle sonde (2026-12-13, `Doom32` Win32 Release, `build clean`, base `ae80cfab4`)
+
+**Rumore di `Prova-Costo`**: due build dello stesso albero danno 0 routine di dimensione diversa e **circa 15 routine con 8-9 byte diversi** (`TList<>.Extract`, decoder audio, `R_TextureAsFlat`...). Sotto questa soglia una differenza di byte non dice nulla; la dimensione invece e' stabile.
+
+**Delega** (punto 1): `P_CheckPosition`, `P_TryMove` e `P_AimLineAttack` (`p_map`, chiamate dirette da molte unit, con parametri e risultato) passate in `TMapMoveRoutines` con `Converti-Renderer.ps1 -Delega`. `TMapRoutines` esisteva gia' (regole per gioco): **il nome della classe va controllato**, lo script ora si ferma da solo.
+
+| Variante | Dimensioni cambiate | Chiamate ancora alla delega | Avvisi H2443/H2445 |
+|---|---|---|---|
+| delega semplice | 0 routine su 30689 | tutte quelle di fuori (una chiamata e un `ret` in piu'; delega di 8 byte, 20 con un parametro sullo stack) | - |
+| delega `inline` | 3 chiamanti di `p_map` +4 byte (`P_CheckMissileSpawn`, `P_RaiseActor`, `TPlayerThinker.Think`); in piu' `TActorDefFlagReader.TryAdd` +4, non spiegata | **restano** in 16 routine di 8 unit (`EnemyRules`, `MobjRules`, `PlayerMissileSpawner`, `PspriteRules`, `Respawner`, `p_bouncing`, `p_extra`, `po_man`) | **0: l'espansione salta in silenzio** |
+
+L'`inline` salta nelle unit compilate prima che il corpo della delega sia visibile (le `uses` di `implementation` circolari). Criterio "0 byte" = dimensioni dei chiamanti uguali, byte diversi solo negli spostamenti delle `call`, **e nessuna chiamata rimasta alla delega**: non e' soddisfatto. **Forma delle aree calde: niente delega, chiamanti qualificati sul posto.** Non si usa nemmeno per le routine raggiunte da un puntatore a procedura (`colfunc` e simili): il puntatore cadrebbe sulla delega, una chiamata vera per colonna che `inline` non toglie.
+
+**Nomi** (punto 2): parametri e locali di `P_PointOnLineSide` e `P_BoxOnLineSide` (`p_maputl`, gia' a classi) rinominati in `A*`/`L*`: **0 routine di dimensione diversa, tutte le routine di `p_maputl` identiche byte per byte**, stesso peso dell'eseguibile (13 routine di altre unit con byte diversi, entro il rumore). La decisione 6 si applica: conversione, poi rinomina, con la parita' provata dai byte.
+
+**Script** (punto 3, pronti): `Tools\Verifica\247\Converti-Renderer.ps1 -Delega [-Inline]` (conversione delle unit fredde) e `Togli-Deleghe.ps1` (ondata 7, soglia 5 file, omonimi lasciati stare); `Prova-Delega.ps1` li prova sui file di `Tests\Data\Delega` (confronto del testo e compilazione). `-Inline` resta spento: vedi la tabella. La forma a una sola classe per unit con le routine `strict private` non la fa lo script (le solo-implementazione restano nella seconda classe di `-Mode Impl`).
+
+`Prova-Costo.ps1`: con la delega il metodo e il nome storico coincidevano dopo aver tolto la classe; ora la delega compare a parte (`DELEGA`).
+
+### 4.3 Golden mancanti (punti 4 e 6)
+
+- **Radix32 e SpeedHaste32**: voci in `Corpus.psd1` (`r_e1m1`, `r_menu`, `r_briefing`, `s_e1m1`, `s_e1m2`; copioni eseguiti con `-autoscript`, senza demo) e due righe in `Parity-Common.ps1`. **Golden non ancora registrati**: si registrano con eseguibili dell'albero di partenza. `Speed32` e' il programma da console (nessun fotogramma): non e' nel corpus. `e1m1_save`/`e1m1_load` restano fuori (la seconda dipende dal salvataggio della prima).
+- **Non fatti**: estensione del golden dell'automap (D8), la raccolta di patch DEH e lo script campione di F02. Il dettaglio alto si prova senza golden con `Confronta-Golden.ps1 -ExtraIni 'detaillevel=5' -RefExe`.
+- **`R_InitTexturesOld`** (fatto): cancellata, il lettore e' quello di `IdTech1\TextureDefs` (`Tests.TextureDefs.OldStrife`, copia adattata del vecchio codice di lettura). **Nessuna prova a runtime**: `STRIFE0.WAD` ha un `TEXTURE1` di 8348 byte, il ramo del teaser ne chiede 11564.
+- Radix e Speed nel corpus sono **solo su richiesta** (`-Game Radix,Speed`).
+
+### 4.4 Harness di C17: non compilano, non riallineati
+
+Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `149\light_parity.pas` (`Pstrobe_t`, `Pglow_t`...), `154\plat_parity.pas` (`Pplat_t`, `plattype_e`), `harness\harness_sweep.pas` e `harness_exit.pas` (`players`, `gameaction`, `P_UseSpecialLine`...), `scripthost\HarnessScriptHost.pas` (`thinkercap`, `players`). Gli `harness_save_*.inc` dipendono da `harness_sweep`. Delle patch `hook-*` di 149, 152, 153, 154, `harness`, `harness151` e `scripthost` **nessuna si applica** (percorsi di prima dello spostamento delle cartelle); si applica solo `opengl\hook-gl.patch` (non compilata). Riallineare vuol dire riscrivere le patch di confronti vecchio/nuovo di passi chiusi, il cui lato vecchio e' un commit di prima: **proposta, da decidere con l'utente: cancellarli** (restano nella storia di git).
 
 ## 5. Decisioni (prese dall'utente il 2026-12-13)
 

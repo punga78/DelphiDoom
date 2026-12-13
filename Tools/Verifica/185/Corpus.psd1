@@ -4,6 +4,9 @@
   #   Auto = una demo registrata dal motore con il pilota automatico (Registra-Demo.ps1):
   #          Warp (argomenti di -warp), Skill, Seed e Tics del pilota (-autodemo), Extra (altre opzioni);
   #          il file sta in Tests\Data\Parity\<Gioco>\<Nome>.lmp (solo ticcmd: nessun dato del gioco)
+  #   Script = un copione Tests\Data\Parity\<Gioco>\<Script>.script eseguito con -autoscript (Args: il resto della
+  #          riga di comando); senza Iwad il gioco trova i suoi dati. Le voci nuove vanno in fondo: il nome corto
+  #          delle demo e' la posizione nell'elenco
   Entries = @(
     # ---- Doom ------------------------------------------------------------------------------------------------
     @{ Game = 'Doom'; Name = 'd1_demo1'; Iwad = 'DOOM1.WAD'; Demo = 'demo1' }
@@ -53,5 +56,12 @@
     @{ Game = 'Strife'; Name = 'a_s_map32c'; Iwad = 'STRIFE0.WAD'; Auto = @{ Warp = '32'; Skill = 2; Seed = 85; Tics = 3000 } }
     @{ Game = 'Strife'; Name = 'a_s_map33b'; Iwad = 'STRIFE0.WAD'; Auto = @{ Warp = '33'; Skill = 1; Seed = 86; Tics = 3000 } }
     @{ Game = 'Strife'; Name = 'a_s_map34'; Iwad = 'STRIFE0.WAD'; Auto = @{ Warp = '34'; Skill = 1; Seed = 76; Tics = 3000 } }
+    # ---- Radix (issue #266): copioni di Tests\Data\Parity\Radix, senza demo --------------------------------------
+    @{ Game = 'Radix'; Name = 'r_e1m1'; Script = 'e1m1'; Args = '-warp 1 1 -skill 2' }
+    @{ Game = 'Radix'; Name = 'r_menu'; Script = 'menu'; Args = '-warp 1 1 -skill 2' }
+    @{ Game = 'Radix'; Name = 'r_briefing'; Script = 'briefing'; Args = '-warp 1 1 -skill 2 -briefing' }
+    # ---- SpeedHaste32 (issue #266): la gara guidata dal copione --------------------------------------------------
+    @{ Game = 'Speed'; Name = 's_e1m1'; Script = 'e1m1'; Args = '-warp 1 1' }
+    @{ Game = 'Speed'; Name = 's_e1m2'; Script = 'e1m2'; Args = '-warp 1 2' }
   )
 }

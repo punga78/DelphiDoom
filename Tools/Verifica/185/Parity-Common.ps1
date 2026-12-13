@@ -19,6 +19,11 @@ $script:ParityGames = [ordered]@{
   Heretic = @{ Folder = 'Heretic'; Exe = 'Heretic32.exe'; Swd = 'Heretic32.swd'; Ini = 'Heretic32.ini' }
   Hexen  = @{ Folder = 'Hexen';  Exe = 'Hexen32.exe';  Swd = 'Hexen32.swd';  Ini = 'Hexen32.ini' }
   Strife = @{ Folder = 'Strife'; Exe = 'Strife32.exe'; Swd = 'Strife32.swd'; Ini = 'Strife32.ini' }
+  # Radix e SpeedHaste32 (issue #266): i dati non sono WAD (Files li copia nella cartella di lavoro) e le esecuzioni
+  # scrivono file che cambiano lo schermo della volta dopo (classifiche, nome del pilota): Volatile li cancella prima.
+  # OptIn: solo se nominati in -Game (gli script senza -Game restano sui quattro giochi)
+  Radix  = @{ Folder = 'Radix';  Exe = 'Radix32.exe';  Swd = 'Radix32.swd';  Ini = 'Doom32.ini'; OptIn = $true; Files = @('RADIX.DAT'); Volatile = @('DelphiRadix.sco', 'DelphiRadix.pilot', 'GAMESAV0.dsg', 'GAMESAV0.dsg.radix') }
+  Speed  = @{ Folder = 'Speed';  Exe = 'SpeedHaste32.exe'; Swd = 'Speed32.swd'; Ini = 'Doom32.ini'; OptIn = $true; Files = @('SPEEDH.JCL'); Volatile = @('DATA\SPEED.REC') }
 }
 
 function Get-ParityRoot { $script:ParityRoot }
@@ -72,6 +77,7 @@ function Get-ParityCorpus {
   foreach ($entry in $all.Entries) { $index++; $entry.Short = ('pd{0:d3}' -f $index) }
   $list = @($all.Entries | Where-Object { $_.Name -like $Name })
   if ($Game.Count -gt 0) { $list = @($list | Where-Object { $Game -contains $_.Game }) }
+  else { $list = @($list | Where-Object { -not $script:ParityGames[$_.Game].OptIn }) }
   $list
 }
 
@@ -130,6 +136,11 @@ function Initialize-ParityRunDir {
     $target = Join-Path $dir $file.Name
     if (-not (Test-Path $target) -or ((Get-Item $target).Length -ne $file.Length)) { Copy-Item $file.FullName $target -Force }
   }
+  foreach ($name in @($info.Files | Where-Object { $_ })) {
+    $file = Get-Item (Join-Path $source $name)
+    $target = Join-Path $dir $name
+    if (-not (Test-Path $target) -or ((Get-Item $target).Length -ne $file.Length)) { Copy-Item $file.FullName $target -Force }
+  }
   $header = (Get-Content (Join-Path $source $info.Ini) -TotalCount 1)
   foreach ($mode in 8, 32) {
     [IO.File]::WriteAllText((Join-Path $dir "p$mode.ini"), (New-ParityConfigText $header $mode $ExtraIni) + "`r`n")
@@ -180,8 +191,17 @@ function Invoke-ParityEntry {
   )
   # a macchina carica una demo puo' superare il limite: DD_PARITY_TIMEOUT (secondi) lo alza
   if ($env:DD_PARITY_TIMEOUT) { $TimeoutSeconds = [int]$env:DD_PARITY_TIMEOUT }
+  foreach ($name in @($script:ParityGames[$Entry.Game].Volatile | Where-Object { $_ })) {
+    Remove-Item (Join-Path $RunDir $name) -ErrorAction SilentlyContinue
+  }
   $demo = $Entry.Demo
-  if ($Entry.ContainsKey('Auto')) {
+  if ($Entry.ContainsKey('Script')) {
+    # un copione (-autoscript) non ha demo: il gioco parte dalla riga di comando della voce e si chiude alla fine
+    $script = $Entry.Short + '.script'
+    Copy-Item (Join-Path $script:ParityRoot ("Tests\Data\Parity\{0}\{1}.script" -f $Entry.Game, $Entry.Script)) (Join-Path $RunDir $script) -Force
+    $play = "$($Entry.Args) -autoscript $script"
+  }
+  elseif ($Entry.ContainsKey('Auto')) {
     $demo = $Entry.Short
     # la demo del shareware di Hexen rifiuta file esterni: -devparm lascia passare l'errore ("D_DoomMain(): You cannot
     # use external files with the shareware version"); non cambia lo stato del gioco
@@ -197,7 +217,9 @@ function Invoke-ParityEntry {
   $fixedState = Join-Path $RunDir 'ps.txt'
   $fixedFrame = Join-Path $RunDir 'pf.txt'
   Remove-Item $fixedState, $fixedFrame -ErrorAction SilentlyContinue
-  $arguments = "-iwad $($Entry.Iwad) -config p$Mode.ini -dontsavedefaults -nomusic -nosound -noblit -timedemo $demo " +
+  if (-not $Entry.ContainsKey('Script')) { $play = "-timedemo $demo" }
+  $iwad = if ($Entry.Iwad) { "-iwad $($Entry.Iwad) " } else { '' }
+  $arguments = "$($iwad)-config p$Mode.ini -dontsavedefaults -nomusic -nosound -noblit $play " +
     "-statehash ps.txt -framehash pf.txt $Extra"
   $run = Invoke-ParityGame -Exe (Join-Path $RunDir $ExeName) -Arguments $arguments -WorkDir $RunDir -TimeoutSeconds $TimeoutSeconds
   if (Test-Path $fixedState) { Move-Item $fixedState $StateFile -Force }

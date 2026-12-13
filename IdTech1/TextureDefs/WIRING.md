@@ -54,7 +54,7 @@ Riga da aggiungere in `Tools\build.bat`, alla fine della lista `TESTS`: ` Tests\
 Il modello è **separato dalla sua applicazione**: la libreria dà il modello, il motore costruisce gli array globali.
 
 1. **Lettura.** Le ~80 righe che leggono PNAMES, TEXTURE1/2/3 e il `maptexture_t` di ogni texture diventano
-   `LSet := TextureDefsLoader.Load(False)`. `R_InitTexturesOld` (già dentro un `{$IFDEF}`) si cancella.
+   `LSet := TextureDefsLoader.Load(False)`. `R_InitTexturesOld` è cancellata (#266): per il `TEXTURE1` del teaser di Strife `R_InitTextures` riceve un secondo loader, `CreateLoader(sorgente, Standard, Strife)`.
 2. **PNAMES -> lump.** Per ogni `LSet.PatchNames[k]` il motore calcola `patchlookup[k]` come prima
    (`W_CheckNumForName(nome, TYPE_PATCH or TYPE_SPRITE)`, poi senza tipo; avvisi `I_DevWarning`/`I_Warning`; per Strife
    solo se `teaser = 0`; negli altri giochi `NULLA0` come ripiego). La libreria non lo fa perché dipende dai lump e

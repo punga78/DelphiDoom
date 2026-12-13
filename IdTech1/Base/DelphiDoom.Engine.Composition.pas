@@ -1078,13 +1078,18 @@ procedure ComposeTextureDefs(const ALog: ILog; const APakFiles: IPakFileSystem;
   const ALumps: IEngineLumps);
 var
   LFormat: TTextureDefsFormat;
+  LSource: ITextureDefsLumpSource;
 begin
+  LSource := TEngineTextureLumpSource.Create(ALumps);
 {$IFDEF STRIFE}
   LFormat := TTextureDefsFormat.Strife;
+  // the TEXTURE1 of the teaser has the layout of Doom; TEXTURE0 is the one of R_InitPK3Textures
+  R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat),
+    TTextureDefsFactory.CreateLoader(LSource, TTextureDefsFormat.Standard, LFormat));
 {$ELSE}
   LFormat := TTextureDefsFormat.Standard;
+  R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(LSource, LFormat));
 {$ENDIF}
-  R_ConfigureTextureDefs(TTextureDefsFactory.CreateLoader(TEngineTextureLumpSource.Create(ALumps), LFormat));
   R_ConfigurePK3Lumps(TTextureDefsFactory.CreatePk3Writer(LFormat));
   R_ConfigureFlatInfo(TTextureDefsFactory.CreateFlatInfoParser(ALog), TEngineFlatCatalog.Create, APakFiles);
 end;
