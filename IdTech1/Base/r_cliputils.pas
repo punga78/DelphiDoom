@@ -50,9 +50,9 @@ type
   TClipperUtils = class sealed
   public
     /// <summary>Clipper point of a map vertex</summary>
-    class function R_MakeClipperPoint(v: Pvertex_t): TIntPoint; overload; static;
+    class function R_MakeClipperPoint(AVertex: Pvertex_t): TIntPoint; overload; static;
     /// <summary>Clipper point of a map position</summary>
-    class function R_MakeClipperPoint(const x1, y1: fixed_t): TIntPoint; overload; static;
+    class function R_MakeClipperPoint(const AX, AY: fixed_t): TIntPoint; overload; static;
   end;
 
 const
@@ -68,10 +68,10 @@ uses
 // R_MakeClipperPoint
 //
 //==============================================================================
-class function TClipperUtils.R_MakeClipperPoint(v: Pvertex_t): TIntPoint;
+class function TClipperUtils.R_MakeClipperPoint(AVertex: Pvertex_t): TIntPoint;
 begin
-  result.X := (v.x - viewx) div POINTUNIT;
-  result.Y := (v.y - viewy) div POINTUNIT;
+  result.X := (AVertex.x - viewx) div POINTUNIT;
+  result.Y := (AVertex.y - viewy) div POINTUNIT;
 end;
 
 //==============================================================================
@@ -79,10 +79,10 @@ end;
 // R_MakeClipperPoint
 //
 //==============================================================================
-class function TClipperUtils.R_MakeClipperPoint(const x1, y1: fixed_t): TIntPoint;
+class function TClipperUtils.R_MakeClipperPoint(const AX, AY: fixed_t): TIntPoint;
 begin
-  result.X := (x1  - viewx) div POINTUNIT;
-  result.Y := (y1  - viewy) div POINTUNIT;
+  result.X := (AX  - viewx) div POINTUNIT;
+  result.Y := (AY  - viewy) div POINTUNIT;
 end;
 
 end.
