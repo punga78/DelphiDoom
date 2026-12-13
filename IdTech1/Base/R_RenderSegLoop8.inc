@@ -195,7 +195,7 @@ begin
 {$IFDEF FLOORS3DVIS}
       if pds.midvis <> nil then
       begin
-        R_SubtractRange(yh, yl, NativeInt(segloopcolormap1),
+        TRendererRanges.R_SubtractRange(yh, yl, NativeInt(segloopcolormap1),
                         pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(segloopcolormap2),
                         @r, totalclip);
 
@@ -304,7 +304,7 @@ begin
     {$IFDEF FLOORS3DVIS}
           if pds.midvis <> nil then
           begin
-            R_SubtractRange(mid, yl, NativeInt(segloopcolormap1),
+            TRendererRanges.R_SubtractRange(mid, yl, NativeInt(segloopcolormap1),
                             pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(segloopcolormap2),
                             @r, totalclip);
 
@@ -450,7 +450,7 @@ begin
     {$IFDEF FLOORS3DVIS}
           if pds.midvis <> nil then
           begin
-            R_SubtractRange(yh, mid, NativeInt(segloopcolormap1),
+            TRendererRanges.R_SubtractRange(yh, mid, NativeInt(segloopcolormap1),
                             pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], NativeInt(segloopcolormap2),
                             @r, totalclip);
 

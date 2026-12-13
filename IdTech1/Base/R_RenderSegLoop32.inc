@@ -244,7 +244,7 @@ begin
 {$IFDEF FLOORS3DVIS}
       if pds.midvis <> nil then
       begin
-        R_SubtractRange(yh, yl, seglooplightlevel1,
+        TRendererRanges.R_SubtractRange(yh, yl, seglooplightlevel1,
                         pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], seglooplightlevel2,
                         @r, totalclip);
 
@@ -352,7 +352,7 @@ begin
     {$IFDEF FLOORS3DVIS}
           if pds.midvis <> nil then
           begin
-            R_SubtractRange(mid, yl, seglooplightlevel1,
+            TRendererRanges.R_SubtractRange(mid, yl, seglooplightlevel1,
                             pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], seglooplightlevel2,
                             @r, totalclip);
 
@@ -498,7 +498,7 @@ begin
     {$IFDEF FLOORS3DVIS}
           if pds.midvis <> nil then
           begin
-            R_SubtractRange(yh, mid, seglooplightlevel1,
+            TRendererRanges.R_SubtractRange(yh, mid, seglooplightlevel1,
                             pds.midvis.realbottom[rwx], pds.midvis.realtop[rwx], seglooplightlevel2,
                             @r, totalclip);
 
