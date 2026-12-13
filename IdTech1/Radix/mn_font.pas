@@ -1,3 +1,4 @@
+//------------------------------------------------------------------------------
 //
 //  RAD: Recreation of the game "Radix - beyond the void"
 //       powered by the DelphiDoom engine
@@ -28,9 +29,9 @@
 //  Site: https://sourceforge.net/projects/rad-x/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit mn_font;
+
+{$I Doom32.inc}
 
 interface
 
@@ -38,7 +39,7 @@ uses
   r_defs;
 
 type
-  menupos_t = record
+  menupos_t = record  // stile-ok: S06 historic name of the record
     x, y: integer;
   end;
 
@@ -47,119 +48,179 @@ type
 // M_SmallStringWidth
 //
 //==============================================================================
-function M_SmallStringWidth(const str: string): integer;
+function M_SmallStringWidth(const AStr: string): integer;
 
 //==============================================================================
 //
 // M_SmallStringWidthNarrow
 //
 //==============================================================================
-function M_SmallStringWidthNarrow(const str: string): integer;
+function M_SmallStringWidthNarrow(const AStr: string): integer;
 
 //==============================================================================
 //
 // M_SmallStringHeight
 //
 //==============================================================================
-function M_SmallStringHeight(const str: string): integer;
+function M_SmallStringHeight(const AStr: string): integer;
 
 //==============================================================================
 //
 // M_WriteSmallText
 //
 //==============================================================================
-function M_WriteSmallText(x, y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteSmallText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteSmallTextNarrow
 //
 //==============================================================================
-function M_WriteSmallTextNarrow(x, y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteSmallTextNarrow(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteSmallTextCenter
 //
 //==============================================================================
-function M_WriteSmallTextCenter(y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteSmallTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteSmallWhiteText
 //
 //==============================================================================
-function M_WriteSmallWhiteText(x, y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteSmallWhiteText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteSmallWhiteTextCenter
 //
 //==============================================================================
-function M_WriteSmallWhiteTextCenter(y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteSmallWhiteTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_BigStringWidth
 //
 //==============================================================================
-function M_BigStringWidth(const str: string; const font_array: Ppatch_tPArray): integer;
+function M_BigStringWidth(const AStr: string; const AFont_array: Ppatch_tPArray): integer;
 
 //==============================================================================
 //
 // M_WriteBigText
 //
 //==============================================================================
-function M_WriteBigText(x, y: integer; const font_array: Ppatch_tPArray; const str: string; const scn: integer): menupos_t;
+function M_WriteBigText(AX, AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteBigTextCenter
 //
 //==============================================================================
-function M_WriteBigTextCenter(y: integer; const font_array: Ppatch_tPArray; const str: string; const scn: integer): menupos_t;
+function M_WriteBigTextCenter(AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteBigTextRed
 //
 //==============================================================================
-function M_WriteBigTextRed(x, y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteBigTextRed(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteBigTextRedCenter
 //
 //==============================================================================
-function M_WriteBigTextRedCenter(y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteBigTextRedCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteBigTextGray
 //
 //==============================================================================
-function M_WriteBigTextGray(x, y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteBigTextGray(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteBigTextGrayCenter
 //
 //==============================================================================
-function M_WriteBigTextGrayCenter(y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteBigTextGrayCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteBigTextOrange
 //
 //==============================================================================
-function M_WriteBigTextOrange(x, y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteBigTextOrange(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 
 //==============================================================================
 //
 // M_WriteBigTextOrangeCenter
 //
 //==============================================================================
-function M_WriteBigTextOrangeCenter(y: integer; const str: string; const scn: integer): menupos_t;
+function M_WriteBigTextOrangeCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
+  TRadixMenuFontRoutines = class sealed
+  public
+    /// <summary>Find string width from hu_font chars</summary>
+    class function M_SmallStringWidth(const AStr: string): integer; static;
+
+    /// <summary>Width of a string in the narrow small font</summary>
+    class function M_SmallStringWidthNarrow(const AStr: string): integer; static;
+
+    /// <summary>Find string height from hu_font chars</summary>
+    class function M_SmallStringHeight(const AStr: string): integer; static;
+
+    /// <summary>Write a string using the hu_font</summary>
+    class function M_WriteSmallText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a string in the narrow small font</summary>
+    class function M_WriteSmallTextNarrow(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a centred string in the small font</summary>
+    class function M_WriteSmallTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a string in the white small font</summary>
+    class function M_WriteSmallWhiteText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a centred string in the white small font</summary>
+    class function M_WriteSmallWhiteTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Write a string using the big_fontX</summary>
+    class function M_BigStringWidth(const AStr: string; const AFont_array: Ppatch_tPArray): integer; static;
+
+    /// <summary>Writes a string in the big font</summary>
+    class function M_WriteBigText(AX, AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a centred string in the big font</summary>
+    class function M_WriteBigTextCenter(AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a string in the red big font</summary>
+    class function M_WriteBigTextRed(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a centred string in the red big font</summary>
+    class function M_WriteBigTextRedCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a string in the gray big font</summary>
+    class function M_WriteBigTextGray(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a centred string in the gray big font</summary>
+    class function M_WriteBigTextGrayCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a string in the orange big font</summary>
+    class function M_WriteBigTextOrange(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+
+    /// <summary>Writes a centred string in the orange big font</summary>
+    class function M_WriteBigTextOrangeCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t; static;
+  end;
 
 implementation
 
@@ -171,25 +232,112 @@ uses
   w_wad,
   z_zone;
 
+function M_SmallStringWidth(const AStr: string): integer;
+begin
+  Result := TRadixMenuFontRoutines.M_SmallStringWidth(AStr);
+end;
+
+function M_SmallStringWidthNarrow(const AStr: string): integer;
+begin
+  Result := TRadixMenuFontRoutines.M_SmallStringWidthNarrow(AStr);
+end;
+
+function M_SmallStringHeight(const AStr: string): integer;
+begin
+  Result := TRadixMenuFontRoutines.M_SmallStringHeight(AStr);
+end;
+
+function M_WriteSmallText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteSmallText(AX, AY, AStr, AScn);
+end;
+
+function M_WriteSmallTextNarrow(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteSmallTextNarrow(AX, AY, AStr, AScn);
+end;
+
+function M_WriteSmallTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteSmallTextCenter(AY, AStr, AScn);
+end;
+
+function M_WriteSmallWhiteText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteSmallWhiteText(AX, AY, AStr, AScn);
+end;
+
+function M_WriteSmallWhiteTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(AY, AStr, AScn);
+end;
+
+function M_BigStringWidth(const AStr: string; const AFont_array: Ppatch_tPArray): integer;
+begin
+  Result := TRadixMenuFontRoutines.M_BigStringWidth(AStr, AFont_array);
+end;
+
+function M_WriteBigText(
+  AX, AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigText(AX, AY, AFont_array, AStr, AScn);
+end;
+
+function M_WriteBigTextCenter(
+  AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigTextCenter(AY, AFont_array, AStr, AScn);
+end;
+
+function M_WriteBigTextRed(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigTextRed(AX, AY, AStr, AScn);
+end;
+
+function M_WriteBigTextRedCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigTextRedCenter(AY, AStr, AScn);
+end;
+
+function M_WriteBigTextGray(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigTextGray(AX, AY, AStr, AScn);
+end;
+
+function M_WriteBigTextGrayCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigTextGrayCenter(AY, AStr, AScn);
+end;
+
+function M_WriteBigTextOrange(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigTextOrange(AX, AY, AStr, AScn);
+end;
+
+function M_WriteBigTextOrangeCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
+begin
+  Result := TRadixMenuFontRoutines.M_WriteBigTextOrangeCenter(AY, AStr, AScn);
+end;
+
 //==============================================================================
 // M_SmallStringWidth
 //
 // Find string width from hu_font chars
 //
 //==============================================================================
-function M_SmallStringWidth(const str: string): integer;
+class function TRadixMenuFontRoutines.M_SmallStringWidth(const AStr: string): integer;
 var
-  i: integer;
-  c: integer;
+  LIndex: integer;
+  LC: integer;
 begin
   result := 0;
-  for i := 1 to Length(str) do
+  for LIndex := 1 to Length(AStr) do
   begin
-    c := Ord(toupper(str[i])) - Ord(HU_FONTSTART);
-    if (c < 0) or (c >= HU_FONTSIZE) then
+    LC := Ord(toupper(AStr[LIndex])) - Ord(HU_FONTSTART);
+    if (LC < 0) or (LC >= HU_FONTSIZE) then
       result := result + 4
     else
-      result := result + hu_font[c].width;
+      result := result + hu_font[LC].width;
   end;
 end;
 
@@ -198,19 +346,19 @@ end;
 // M_SmallStringWidthNarrow
 //
 //==============================================================================
-function M_SmallStringWidthNarrow(const str: string): integer;
+class function TRadixMenuFontRoutines.M_SmallStringWidthNarrow(const AStr: string): integer;
 var
-  i: integer;
-  c: integer;
+  LIndex: integer;
+  LC: integer;
 begin
   result := 0;
-  for i := 1 to Length(str) do
+  for LIndex := 1 to Length(AStr) do
   begin
-    c := Ord(toupper(str[i])) - Ord(HU_FONTSTART);
-    if (c < 0) or (c >= HU_FONTSIZE) then
+    LC := Ord(toupper(AStr[LIndex])) - Ord(HU_FONTSTART);
+    if (LC < 0) or (LC >= HU_FONTSIZE) then
       result := result + 3
     else
-      result := result + hu_font[c].width;
+      result := result + hu_font[LC].width;
   end;
 end;
 
@@ -220,17 +368,17 @@ end;
 // Find string height from hu_font chars
 //
 //==============================================================================
-function M_SmallStringHeight(const str: string): integer;
+class function TRadixMenuFontRoutines.M_SmallStringHeight(const AStr: string): integer;
 var
-  i: integer;
-  height: integer;
+  LIndex: integer;
+  LHeight: integer;
 begin
-  height := hu_font[0].height;
+  LHeight := hu_font[0].height;
 
-  result := height;
-  for i := 1 to Length(str) do
-    if str[i] = #13 then
-      result := result + height;
+  result := LHeight;
+  for LIndex := 1 to Length(AStr) do
+    if AStr[LIndex] = #13 then
+      result := result + LHeight;
 end;
 
 //==============================================================================
@@ -239,66 +387,66 @@ end;
 // Write a string using the hu_font
 //
 //==============================================================================
-function M_WriteSmallText(x, y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteSmallText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 var
-  w: integer;
-  ch: integer;
-  c: integer;
-  cx: integer;
-  cy: integer;
-  len: integer;
+  LW: integer;
+  LCh: integer;
+  LC: integer;
+  LCx: integer;
+  LCy: integer;
+  LLen: integer;
 begin
-  len := Length(str);
-  if len = 0 then
+  LLen := Length(AStr);
+  if LLen = 0 then
   begin
-    result.x := x;
-    result.y := y;
+    result.x := AX;
+    result.y := AY;
     exit;
   end;
 
-  ch := 1;
-  cx := x;
-  cy := y;
+  LCh := 1;
+  LCx := AX;
+  LCy := AY;
 
   while true do
   begin
-    if ch > len then
+    if LCh > LLen then
       break;
 
-    c := Ord(str[ch]);
-    inc(ch);
+    LC := Ord(AStr[LCh]);
+    inc(LCh);
 
-    if c = 0 then
+    if LC = 0 then
       break;
 
-    if c = 10 then
+    if LC = 10 then
     begin
-      cx := x;
+      LCx := AX;
       continue;
     end;
 
-    if c = 13 then
+    if LC = 13 then
     begin
-      cy := cy + 12;
+      LCy := LCy + 12;
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
-    if (c < 0) or (c >= HU_FONTSIZE) then
+    LC := Ord(toupper(Chr(LC))) - Ord(HU_FONTSTART);
+    if (LC < 0) or (LC >= HU_FONTSIZE) then
     begin
-      cx := cx + 4;
+      LCx := LCx + 4;
       continue;
     end;
 
-    w := hu_font[c].width;
-    if (cx + w) > 320 then
+    LW := hu_font[LC].width;
+    if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(cx, cy, scn, hu_font[c], false);
-    cx := cx + w;
+    V_DrawPatch(LCx, LCy, AScn, hu_font[LC], false);
+    LCx := LCx + LW;
   end;
 
-  result.x := cx;
-  result.y := cy;
+  result.x := LCx;
+  result.y := LCy;
 end;
 
 //==============================================================================
@@ -306,66 +454,66 @@ end;
 // M_WriteSmallTextNarrow
 //
 //==============================================================================
-function M_WriteSmallTextNarrow(x, y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteSmallTextNarrow(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 var
-  w: integer;
-  ch: integer;
-  c: integer;
-  cx: integer;
-  cy: integer;
-  len: integer;
+  LW: integer;
+  LCh: integer;
+  LC: integer;
+  LCx: integer;
+  LCy: integer;
+  LLen: integer;
 begin
-  len := Length(str);
-  if len = 0 then
+  LLen := Length(AStr);
+  if LLen = 0 then
   begin
-    result.x := x;
-    result.y := y;
+    result.x := AX;
+    result.y := AY;
     exit;
   end;
 
-  ch := 1;
-  cx := x;
-  cy := y;
+  LCh := 1;
+  LCx := AX;
+  LCy := AY;
 
   while true do
   begin
-    if ch > len then
+    if LCh > LLen then
       break;
 
-    c := Ord(str[ch]);
-    inc(ch);
+    LC := Ord(AStr[LCh]);
+    inc(LCh);
 
-    if c = 0 then
+    if LC = 0 then
       break;
 
-    if c = 10 then
+    if LC = 10 then
     begin
-      cx := x;
+      LCx := AX;
       continue;
     end;
 
-    if c = 13 then
+    if LC = 13 then
     begin
-      cy := cy + 10;
+      LCy := LCy + 10;
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
-    if (c < 0) or (c >= HU_FONTSIZE) then
+    LC := Ord(toupper(Chr(LC))) - Ord(HU_FONTSTART);
+    if (LC < 0) or (LC >= HU_FONTSIZE) then
     begin
-      cx := cx + 3;
+      LCx := LCx + 3;
       continue;
     end;
 
-    w := hu_font[c].width;
-    if (cx + w) > 320 then
+    LW := hu_font[LC].width;
+    if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(cx, cy, scn, hu_font[c], false);
-    cx := cx + w;
+    V_DrawPatch(LCx, LCy, AScn, hu_font[LC], false);
+    LCx := LCx + LW;
   end;
 
-  result.x := cx;
-  result.y := cy;
+  result.x := LCx;
+  result.y := LCy;
 end;
 
 //==============================================================================
@@ -373,21 +521,21 @@ end;
 // M_WriteSmallTextCenter
 //
 //==============================================================================
-function M_WriteSmallTextCenter(y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteSmallTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 var
-  i, x, w: integer;
-  lst: TDStringList;
+  LIndex, LX, LW: integer;
+  LLst: TDStringList;
 begin
-  lst := TDStringList.Create;
-  lst.Text := str;
-  for i := 0 to lst.Count - 1 do
+  LLst := TDStringList.Create;
+  LLst.Text := AStr;
+  for LIndex := 0 to LLst.Count - 1 do
   begin
-    w := M_SmallStringWidth(lst.Strings[i]);
-    x := (320 - w) div 2;
-    M_WriteSmallText(x, y, lst.Strings[i], scn);
-    y := y + 14;
+    LW := M_SmallStringWidth(LLst.Strings[LIndex]);
+    LX := (320 - LW) div 2;
+    M_WriteSmallText(LX, AY, LLst.Strings[LIndex], AScn);
+    AY := AY + 14;
   end;
-  lst.Free;
+  LLst.Free;
 end;
 
 //==============================================================================
@@ -395,71 +543,71 @@ end;
 // M_WriteSmallWhiteText
 //
 //==============================================================================
-function M_WriteSmallWhiteText(x, y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteSmallWhiteText(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 var
-  w: integer;
-  ch: integer;
-  c: integer;
-  cx: integer;
-  cy: integer;
-  len: integer;
-  oldtranslation: PByteArray;
+  LW: integer;
+  LCh: integer;
+  LC: integer;
+  LCx: integer;
+  LCy: integer;
+  LLen: integer;
+  LOldtranslation: PByteArray;
 begin
-  len := Length(str);
-  if len = 0 then
+  LLen := Length(AStr);
+  if LLen = 0 then
   begin
-    result.x := x;
-    result.y := y;
+    result.x := AX;
+    result.y := AY;
     exit;
   end;
 
-  ch := 1;
-  cx := x;
-  cy := y;
+  LCh := 1;
+  LCx := AX;
+  LCy := AY;
 
-  oldtranslation := v_translation;
+  LOldtranslation := v_translation;
   v_translation := TWadRoutines.W_CacheLumpName('TRN_MENU', PU_STATIC);
   while true do
   begin
-    if ch > len then
+    if LCh > LLen then
       break;
 
-    c := Ord(str[ch]);
-    inc(ch);
+    LC := Ord(AStr[LCh]);
+    inc(LCh);
 
-    if c = 0 then
+    if LC = 0 then
       break;
 
-    if c = 10 then
+    if LC = 10 then
     begin
-      cx := x;
+      LCx := AX;
       continue;
     end;
 
-    if c = 13 then
+    if LC = 13 then
     begin
-      cy := cy + 12;
+      LCy := LCy + 12;
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(HU_FONTSTART);
-    if (c < 0) or (c >= HU_FONTSIZE) then
+    LC := Ord(toupper(Chr(LC))) - Ord(HU_FONTSTART);
+    if (LC < 0) or (LC >= HU_FONTSIZE) then
     begin
-      cx := cx + 4;
+      LCx := LCx + 4;
       continue;
     end;
 
-    w := hu_font[c].width;
-    if (cx + w) > 320 then
+    LW := hu_font[LC].width;
+    if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(cx, cy, scn, hu_font[c], false);
-    cx := cx + w;
+    V_DrawPatch(LCx, LCy, AScn, hu_font[LC], false);
+    LCx := LCx + LW;
   end;
   Z_ChangeTag(v_translation, PU_CACHE);
-  v_translation := oldtranslation;
+  v_translation := LOldtranslation;
 
-  result.x := cx;
-  result.y := cy;
+  result.x := LCx;
+  result.y := LCy;
 end;
 
 //==============================================================================
@@ -467,21 +615,21 @@ end;
 // M_WriteSmallWhiteTextCenter
 //
 //==============================================================================
-function M_WriteSmallWhiteTextCenter(y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteSmallWhiteTextCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 var
-  i, x, w: integer;
-  lst: TDStringList;
+  LIndex, LX, LW: integer;
+  LLst: TDStringList;
 begin
-  lst := TDStringList.Create;
-  lst.Text := str;
-  for i := 0 to lst.Count - 1 do
+  LLst := TDStringList.Create;
+  LLst.Text := AStr;
+  for LIndex := 0 to LLst.Count - 1 do
   begin
-    w := M_SmallStringWidth(lst.Strings[i]);
-    x := (320 - w) div 2;
-    M_WriteSmallWhiteText(x, y, lst.Strings[i], scn);
-    y := y + 14;
+    LW := M_SmallStringWidth(LLst.Strings[LIndex]);
+    LX := (320 - LW) div 2;
+    M_WriteSmallWhiteText(LX, AY, LLst.Strings[LIndex], AScn);
+    AY := AY + 14;
   end;
-  lst.Free;
+  LLst.Free;
 end;
 
 //==============================================================================
@@ -490,19 +638,19 @@ end;
 // Write a string using the big_fontX
 //
 //==============================================================================
-function M_BigStringWidth(const str: string; const font_array: Ppatch_tPArray): integer;
+class function TRadixMenuFontRoutines.M_BigStringWidth(const AStr: string; const AFont_array: Ppatch_tPArray): integer;
 var
-  i: integer;
-  c: integer;
+  LIndex: integer;
+  LC: integer;
 begin
   result := 0;
-  for i := 1 to Length(str) do
+  for LIndex := 1 to Length(AStr) do
   begin
-    c := Ord(toupper(str[i])) - Ord(BIG_FONTSTART);
-    if (c < 0) or (c >= BIG_FONTSIZE) then
+    LC := Ord(toupper(AStr[LIndex])) - Ord(BIG_FONTSTART);
+    if (LC < 0) or (LC >= BIG_FONTSIZE) then
       result := result + 4
     else
-      result := result + font_array[c].width;
+      result := result + AFont_array[LC].width;
   end;
 end;
 
@@ -511,66 +659,66 @@ end;
 // M_WriteBigText
 //
 //==============================================================================
-function M_WriteBigText(x, y: integer; const font_array: Ppatch_tPArray; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigText(AX, AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t;
 var
-  w: integer;
-  ch: integer;
-  c: integer;
-  cx: integer;
-  cy: integer;
-  len: integer;
+  LW: integer;
+  LCh: integer;
+  LC: integer;
+  LCx: integer;
+  LCy: integer;
+  LLen: integer;
 begin
-  len := Length(str);
-  if len = 0 then
+  LLen := Length(AStr);
+  if LLen = 0 then
   begin
-    result.x := x;
-    result.y := y;
+    result.x := AX;
+    result.y := AY;
     exit;
   end;
 
-  ch := 1;
-  cx := x;
-  cy := y;
+  LCh := 1;
+  LCx := AX;
+  LCy := AY;
 
   while true do
   begin
-    if ch > len then
+    if LCh > LLen then
       break;
 
-    c := Ord(str[ch]);
-    inc(ch);
+    LC := Ord(AStr[LCh]);
+    inc(LCh);
 
-    if c = 0 then
+    if LC = 0 then
       break;
 
-    if c = 10 then
+    if LC = 10 then
     begin
-      cx := x;
+      LCx := AX;
       continue;
     end;
 
-    if c = 13 then
+    if LC = 13 then
     begin
-      cy := cy + 14;
+      LCy := LCy + 14;
       continue;
     end;
 
-    c := Ord(toupper(Chr(c))) - Ord(BIG_FONTSTART);
-    if (c < 0) or (c >= BIG_FONTSIZE) then
+    LC := Ord(toupper(Chr(LC))) - Ord(BIG_FONTSTART);
+    if (LC < 0) or (LC >= BIG_FONTSIZE) then
     begin
-      cx := cx + 4;
+      LCx := LCx + 4;
       continue;
     end;
 
-    w := font_array[c].width;
-    if (cx + w) > 320 then
+    LW := AFont_array[LC].width;
+    if (LCx + LW) > 320 then
       break;
-    V_DrawPatch(cx, cy, scn, font_array[c], false);
-    cx := cx + w;
+    V_DrawPatch(LCx, LCy, AScn, AFont_array[LC], false);
+    LCx := LCx + LW;
   end;
 
-  result.x := cx;
-  result.y := cy;
+  result.x := LCx;
+  result.y := LCy;
 end;
 
 //==============================================================================
@@ -578,21 +726,21 @@ end;
 // M_WriteBigTextCenter
 //
 //==============================================================================
-function M_WriteBigTextCenter(y: integer; const font_array: Ppatch_tPArray; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigTextCenter(AY: integer; const AFont_array: Ppatch_tPArray; const AStr: string; const AScn: integer): menupos_t;
 var
-  i, x, w: integer;
-  lst: TDStringList;
+  LIndex, LX, LW: integer;
+  LLst: TDStringList;
 begin
-  lst := TDStringList.Create;
-  lst.Text := str;
-  for i := 0 to lst.Count - 1 do
+  LLst := TDStringList.Create;
+  LLst.Text := AStr;
+  for LIndex := 0 to LLst.Count - 1 do
   begin
-    w := M_BigStringWidth(lst.Strings[i], font_array);
-    x := (320 - w) div 2;
-    M_WriteBigText(x, y, font_array, lst.Strings[i], scn);
-    y := y + 14;
+    LW := M_BigStringWidth(LLst.Strings[LIndex], AFont_array);
+    LX := (320 - LW) div 2;
+    M_WriteBigText(LX, AY, AFont_array, LLst.Strings[LIndex], AScn);
+    AY := AY + 14;
   end;
-  lst.Free;
+  LLst.Free;
 end;
 
 //==============================================================================
@@ -600,9 +748,9 @@ end;
 // M_WriteBigTextRed
 //
 //==============================================================================
-function M_WriteBigTextRed(x, y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigTextRed(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigText(x, y, @big_fontA, str, scn);
+  result := M_WriteBigText(AX, AY, @big_fontA, AStr, AScn);
 end;
 
 //==============================================================================
@@ -610,9 +758,9 @@ end;
 // M_WriteBigTextRedCenter
 //
 //==============================================================================
-function M_WriteBigTextRedCenter(y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigTextRedCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigTextCenter(y, @big_fontA, str, scn);
+  result := M_WriteBigTextCenter(AY, @big_fontA, AStr, AScn);
 end;
 
 //==============================================================================
@@ -620,9 +768,9 @@ end;
 // M_WriteBigTextGray
 //
 //==============================================================================
-function M_WriteBigTextGray(x, y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigTextGray(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigText(x, y, @big_fontB, str, scn);
+  result := M_WriteBigText(AX, AY, @big_fontB, AStr, AScn);
 end;
 
 //==============================================================================
@@ -630,9 +778,9 @@ end;
 // M_WriteBigTextGrayCenter
 //
 //==============================================================================
-function M_WriteBigTextGrayCenter(y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigTextGrayCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigTextCenter(y, @big_fontB, str, scn);
+  result := M_WriteBigTextCenter(AY, @big_fontB, AStr, AScn);
 end;
 
 //==============================================================================
@@ -640,9 +788,9 @@ end;
 // M_WriteBigTextOrange
 //
 //==============================================================================
-function M_WriteBigTextOrange(x, y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigTextOrange(AX, AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigText(x, y, @big_fontC, str, scn);
+  result := M_WriteBigText(AX, AY, @big_fontC, AStr, AScn);
 end;
 
 //==============================================================================
@@ -650,9 +798,9 @@ end;
 // M_WriteBigTextOrangeCenter
 //
 //==============================================================================
-function M_WriteBigTextOrangeCenter(y: integer; const str: string; const scn: integer): menupos_t;
+class function TRadixMenuFontRoutines.M_WriteBigTextOrangeCenter(AY: integer; const AStr: string; const AScn: integer): menupos_t;
 begin
-  result := M_WriteBigTextCenter(y, @big_fontC, str, scn);
+  result := M_WriteBigTextCenter(AY, @big_fontC, AStr, AScn);
 end;
 
 end.
