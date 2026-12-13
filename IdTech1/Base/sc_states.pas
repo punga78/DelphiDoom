@@ -29,11 +29,11 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 // JVAL: Needed for model definition
 
 unit sc_states;
+
+{$I Doom32.inc}
 
 interface
 
@@ -76,14 +76,14 @@ procedure SC_DefaultStatedefLump;
 // P_GetStateFromName
 //
 //==============================================================================
-function P_GetStateFromName(const actor: Pmobj_t; const s1: string): integer;
+function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
 
 //==============================================================================
 //
 // P_GetStateFromNameWithOffsetCheck
 //
 //==============================================================================
-function P_GetStateFromNameWithOffsetCheck(const actor: Pmobj_t; const s1: string): integer;
+function P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AStateName: string): integer;
 
 //==============================================================================
 //
@@ -91,6 +91,44 @@ function P_GetStateFromNameWithOffsetCheck(const actor: Pmobj_t; const s1: strin
 //
 //==============================================================================
 procedure SC_FillStateNames;
+
+type
+  /// <summary>
+  ///   The names of the states, as static methods
+  ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
+  /// </summary>
+  TStateNamesRoutines = class sealed
+  strict private
+    /// <summary>
+    ///   The configured resolver of the state names; I_Error without configuration
+    /// </summary>
+    class function StateNamesResolver: IEngineStateNames; static;
+  public
+    /// <summary>
+    ///   Gives the resolver of the state names (ComposeEngine)
+    /// </summary>
+    class procedure SC_ConfigureStateNames(const AResolver: IEngineStateNames); static;
+    /// <summary>
+    ///   Reads the STATEDEF lump; without it, the names of the built in states are used
+    /// </summary>
+    class procedure SC_ParseStatedefLump; static;
+    /// <summary>
+    ///   Adds the names of the built in states, once
+    /// </summary>
+    class procedure SC_DefaultStatedefLump; static;
+    /// <summary>
+    ///   The number of the state with the given name, seen from the actor
+    /// </summary>
+    class function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer; static;
+    /// <summary>
+    ///   Like P_GetStateFromName, but the name may carry an offset
+    /// </summary>
+    class function P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AStateName: string): integer; static;
+    /// <summary>
+    ///   Gives the name S_<number> to the states that have none
+    /// </summary>
+    class procedure SC_FillStateNames; static;
+  end;
 
 implementation
 
@@ -112,12 +150,42 @@ var
   // given by ComposeEngine (SC_ConfigureStateNames)
   statenames_service: IEngineStateNames = nil;
 
+procedure SC_ConfigureStateNames(const AResolver: IEngineStateNames);
+begin
+  TStateNamesRoutines.SC_ConfigureStateNames(AResolver);
+end;
+
+procedure SC_ParseStatedefLump;
+begin
+  TStateNamesRoutines.SC_ParseStatedefLump;
+end;
+
+procedure SC_DefaultStatedefLump;
+begin
+  TStateNamesRoutines.SC_DefaultStatedefLump;
+end;
+
+function P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
+begin
+  Result := TStateNamesRoutines.P_GetStateFromName(AActor, AStateName);
+end;
+
+function P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AStateName: string): integer;
+begin
+  Result := TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(AActor, AStateName);
+end;
+
+procedure SC_FillStateNames;
+begin
+  TStateNamesRoutines.SC_FillStateNames;
+end;
+
 //==============================================================================
 //
 // SC_ConfigureStateNames
 //
 //==============================================================================
-procedure SC_ConfigureStateNames(const AResolver: IEngineStateNames);
+class procedure TStateNamesRoutines.SC_ConfigureStateNames(const AResolver: IEngineStateNames);
 begin
   statenames_service := AResolver;
 end;
@@ -127,9 +195,9 @@ end;
 // StateNamesResolver
 //
 //==============================================================================
-function StateNamesResolver: IEngineStateNames;
+class function TStateNamesRoutines.StateNamesResolver: IEngineStateNames;
 begin
-  if statenames_service = nil then
+  if not Assigned(statenames_service) then
     I_Error('P_GetStateFromName(): the names of the states are not configured (ComposeEngine was not called)');
   result := statenames_service;
 end;
@@ -139,16 +207,16 @@ end;
 // SC_DefaultStatedefLump
 //
 //==============================================================================
-procedure SC_DefaultStatedefLump;
+class procedure TStateNamesRoutines.SC_DefaultStatedefLump;
 var
-  st: statenum_t;
+  LState: statenum_t;
 begin
-  if statenames = nil then
+  if not Assigned(statenames) then
     statenames := TTokenList.Create;
   if not default_states_added then
   begin
-    for st := statenum_t(0) to statenum_t(Ord(DO_NUMSTATES) - 1) do
-      statenames.Add(strupper(GetENumName(TypeInfo(statenum_t), Ord(st))));
+    for LState := statenum_t(0) to statenum_t(Ord(DO_NUMSTATES) - 1) do
+      statenames.Add(strupper(GetENumName(TypeInfo(statenum_t), Ord(LState))));
     default_states_added := true;
   end;
 end;
@@ -158,48 +226,48 @@ end;
 // SC_ParseStatedefLump
 //
 //==============================================================================
-procedure SC_ParseStatedefLump;
+class procedure TStateNamesRoutines.SC_ParseStatedefLump;
 var
-  i: integer;
-  sc: TScriptScanner;
-  found: boolean;
-  x: integer;
+  LIndex: integer;
+  LScanner: TScriptScanner;
+  LFound: boolean;
+  LStateIndex: integer;
 
-  procedure _newstatealias(const id: integer; const alias: string);
+  procedure _newstatealias(const AStateId: integer; const AAlias: string);
   var
-    tid: integer;
+    LTokenId: integer;
   begin
-    if statenames.Count > id then
+    if statenames.Count > AStateId then
     begin
-      if strupper(statenames.Strings[id]) = strupper(alias) then
+      if strupper(statenames.Strings[AStateId]) = strupper(AAlias) then
         exit;
-      tid := statenames.IndexOfToken(alias);
-      if tid = id then
+      LTokenId := statenames.IndexOfToken(AAlias);
+      if LTokenId = AStateId then
         exit;
     end;
-    statenames.Add(alias);
+    statenames.Add(AAlias);
   end;
 
 begin
-  found := false;
-  for i := 0 to TWadRoutines.W_NumLumps - 1 do
-    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(i)) = STATEDEFLUMPNAME then
+  LFound := false;
+  for LIndex := 0 to TWadRoutines.W_NumLumps - 1 do
+    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)) = STATEDEFLUMPNAME then
     begin
-      found := true;
-      sc := TScriptScanner.Create(TWadRoutines.W_TextLumpNum(i), TEngineScannerLog.Create);
-      x := 0;
-      while sc.GetString do
+      LFound := true;
+      LScanner := TScriptScanner.Create(TWadRoutines.W_TextLumpNum(LIndex), TEngineScannerLog.Create);
+      LStateIndex := 0;
+      while LScanner.GetString do
       begin
-        _newstatealias(x, strupper(sc.AsString));
-        inc(x);
+        _newstatealias(LStateIndex, strupper(LScanner.AsString));
+        inc(LStateIndex);
       end;
 //        statenames.Add(strupper(sc.AsString));
-      sc.Free;
+      LScanner.Free;
       break;
     end;
 
   // JVAL: Patch for stand alone script compiler
-  if not found then
+  if not LFound then
     SC_DefaultStatedefLump;
 end;
 
@@ -208,9 +276,9 @@ end;
 // P_GetStateFromName
 //
 //==============================================================================
-function P_GetStateFromName(const actor: Pmobj_t; const s1: string): integer;
+class function TStateNamesRoutines.P_GetStateFromName(const AActor: Pmobj_t; const AStateName: string): integer;
 begin
-  result := StateNamesResolver.StateFromName(actor, s1);
+  result := StateNamesResolver.StateFromName(AActor, AStateName);
 end;
 
 //==============================================================================
@@ -218,9 +286,9 @@ end;
 // P_GetStateFromNameWithOffsetCheck
 //
 //==============================================================================
-function P_GetStateFromNameWithOffsetCheck(const actor: Pmobj_t; const s1: string): integer;
+class function TStateNamesRoutines.P_GetStateFromNameWithOffsetCheck(const AActor: Pmobj_t; const AStateName: string): integer;
 begin
-  result := StateNamesResolver.StateFromNameWithOffset(actor, s1);
+  result := StateNamesResolver.StateFromNameWithOffset(AActor, AStateName);
 end;
 
 //==============================================================================
@@ -228,11 +296,10 @@ end;
 // SC_FillStateNames
 //
 //==============================================================================
-procedure SC_FillStateNames;
+class procedure TStateNamesRoutines.SC_FillStateNames;
 begin
   while statenames.Count < numstates do
     statenames.Add('S_' + itoa(statenames.Count));
 end;
 
 end.
-
