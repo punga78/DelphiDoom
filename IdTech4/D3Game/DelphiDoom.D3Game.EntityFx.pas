@@ -1,0 +1,375 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - idEntityFx (func_fx)                      }
+{                                                                              }
+{  Port of Doom 3 (id Software): game\Fx.h, Fx.cpp (idEntityFx).               }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
+{                                                                              }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.EntityFx;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.Decl.Fx.Types, DelphiDoom.Decl.Fx.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Intf,
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Local;
+
+type
+  /// <summary>
+  ///   idEntityFx (<c>func_fx</c>): plays the actions of an effect declaration. What is seen is not there (lights,
+  ///   models, particles, decals, view shake, radius push, projectiles of <c>launch</c>), what the game can tell is:
+  ///   the times, the sounds and every random number, at the same points as the original.
+  /// </summary>
+  TD3EntityFx = class(TD3Entity)
+  strict private
+    type
+      /// <summary>idFXLocalAction: the state of one action while the effect plays</summary>
+      TActionState = record
+        Delay: Single;
+        Start: Integer;
+        SoundStarted: Boolean;
+        DecalDropped: Boolean;
+      end;
+  strict private
+    FDecls: ID3FxDecls;
+    FEffect: IDeclFx;
+    FActions: TArray<TActionState>;
+    FStarted: Integer;
+    FNextTriggerTime: Integer;
+    class function RandomDelay(const AAction: TFxAction; const ARandom: Single): Single; static;
+    procedure SpawnFx;
+    procedure Setup(const AName: AnsiString);
+    procedure Start;
+    procedure Stop;
+    procedure CleanUp;
+    function Duration: Integer;
+    function ChooseDelay(const AAction: TFxAction): Single;
+    procedure Run(const ATime: Integer);
+    procedure RunAction(const AIndex, ATime: Integer);
+    procedure PerformAction(const AAction: TFxAction; const AIndex: Integer);
+    procedure EventTrigger(const AActivator: TD3Entity);
+    procedure EventClearFx;
+  public
+    /// <summary>An effect over the declarations</summary>
+    constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
+      const ADecls: ID3FxDecls);
+    /// <summary>idEntityFx::Spawn (the spawn of idEntity runs first)</summary>
+    class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>The <c>EVENT</c> lines: <c>activate</c> and <c>_killfx</c></summary>
+    class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
+    /// <summary>
+    ///   Declares <c>idEntityFx</c> (superclass <c>idEntity</c>) with its events. It is not in <c>TD3WorldClasses</c>,
+    ///   so that the numbers of the types of the golden files stay: call it before <c>TD3ClassSystem.Init</c>.
+    /// </summary>
+    class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
+      const AGame: TD3GameLocal; const ADecls: ID3FxDecls); static;
+    /// <summary>idEntityFx::Think: the actions, then the physics (it does not run idEntity::Think)</summary>
+    procedure Think; override;
+    /// <summary>The time the effect started; -1 when it is not set up, 0 when it is set up and not started</summary>
+    property Started: Integer read FStarted;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, System.AnsiStrings, DelphiDoom.Scanner.IdDict, DelphiDoom.DoomScript.Types,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
+
+const
+  SEntityFxClass = 'idEntityFx';
+  SFxKey = 'fx';
+  SRestartKey = 'restart';
+  SActionDelayKey = 'fxActionDelay';
+  D3_FX_REMOVE_SECONDS = 0.1;
+  D3_FX_MILLISECONDS = 1000;
+  D3_SEC2MS = 1000;
+
+constructor TD3EntityFx.Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
+  const ADecls: ID3FxDecls);
+begin
+  inherited Create(AWorld, AEventCanceller);
+  FDecls := ADecls;
+  FStarted := -1;
+  FNextTriggerTime := -1;
+end;
+
+class procedure TD3EntityFx.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
+  const AGame: TD3GameLocal; const ADecls: ID3FxDecls);
+var
+  LGame: TD3GameLocal;
+  LDecls: ID3FxDecls;
+begin
+  LGame := AGame;
+  LDecls := ADecls;
+  DeclareEvents(AClasses.Declare(SEntityFxClass, D3_ENTITY_CLASS_NAME,
+    function: TD3Class
+    begin
+      Result := TD3EntityFx.Create(LGame, LGame, LDecls);
+    end, TD3EntityFx.SpawnClass), AEvents);
+end;
+
+class procedure TD3EntityFx.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
+begin
+  AType.AddEvent(AEvents.Activate,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3EntityFx(ATarget).EventTrigger(TD3EntityFx(ATarget).EntityFromArg(AArgs[0]));
+    end);
+  AType.AddEvent(AEvents.KillFx,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3EntityFx(ATarget).EventClearFx;
+    end);
+end;
+
+class procedure TD3EntityFx.SpawnClass(const AInstance: TD3Class);
+begin
+  TD3EntityFx(AInstance).SpawnFx;
+end;
+
+procedure TD3EntityFx.SpawnFx;
+begin
+  FNextTriggerTime := 0;
+  FEffect := nil;
+  if SpawnArgs.GetBool('triggered') then
+    Exit;
+  Setup(SpawnArgs.GetString(SFxKey));
+  if SpawnArgs.GetBool('test') or SpawnArgs.GetBool('start') or (SpawnArgs.GetFloat(SRestartKey) <> 0) then
+    PostEventMS(Game.GetEvents.Activate, 0, [EntityArg(Self)]);
+end;
+
+class function TD3EntityFx.RandomDelay(const AAction: TFxAction; const ARandom: Single): Single;
+begin
+  // the original evaluates in extended precision and stores a float
+  Result := Double(AAction.Random1) + Double(ARandom) * (Double(AAction.Random2) - Double(AAction.Random1));
+end;
+
+function TD3EntityFx.ChooseDelay(const AAction: TFxAction): Single;
+begin
+  if (AAction.Random1 <> 0) or (AAction.Random2 <> 0) then
+    Result := RandomDelay(AAction, Game.RandomFloat)
+  else
+    Result := AAction.Delay;
+end;
+
+procedure TD3EntityFx.Setup(const AName: AnsiString);
+var
+  LIndex: Integer;
+begin
+  if FStarted >= 0 then
+    Exit;
+  FStarted := 0;
+  FEffect := FDecls.FindFx(AName);
+  if not Assigned(FEffect) then
+    Exit;
+  if Length(FActions) < FEffect.GetNumEvents then
+    SetLength(FActions, FEffect.GetNumEvents);
+  for LIndex := 0 to FEffect.GetNumEvents - 1 do
+  begin
+    FActions[LIndex].Delay := ChooseDelay(FEffect.GetEvent(LIndex));
+    FActions[LIndex].Start := -1;
+    FActions[LIndex].DecalDropped := False;
+  end;
+end;
+
+procedure TD3EntityFx.Start;
+var
+  LIndex: Integer;
+begin
+  if not Assigned(FEffect) then
+    Exit;
+  FStarted := Game.GetTime;
+  for LIndex := 0 to FEffect.GetNumEvents - 1 do
+  begin
+    FActions[LIndex].Start := FStarted;
+    FActions[LIndex].SoundStarted := False;
+    FActions[LIndex].DecalDropped := False;
+  end;
+end;
+
+procedure TD3EntityFx.CleanUp;
+var
+  LIndex: Integer;
+begin
+  if not Assigned(FEffect) then
+    Exit;
+  for LIndex := 0 to FEffect.GetNumEvents - 1 do
+    FActions[LIndex].Start := -1;
+end;
+
+procedure TD3EntityFx.Stop;
+begin
+  CleanUp;
+  FStarted := -1;
+end;
+
+function TD3EntityFx.Duration: Integer;
+var
+  LIndex, LEnd: Integer;
+  LAction: TFxAction;
+begin
+  Result := 0;
+  if not Assigned(FEffect) then
+    Exit;
+  for LIndex := 0 to FEffect.GetNumEvents - 1 do
+  begin
+    LAction := FEffect.GetEvent(LIndex);
+    LEnd := Trunc((Double(LAction.Delay) + Double(LAction.Duration)) * D3_FX_MILLISECONDS);
+    if LEnd > Result then
+      Result := LEnd;
+  end;
+end;
+
+procedure TD3EntityFx.Think;
+begin
+  if (ThinkFlags and D3_TH_THINK) <> 0 then
+    Run(Game.GetTime);
+  RunPhysics;
+end;
+
+procedure TD3EntityFx.Run(const ATime: Integer);
+var
+  LIndex: Integer;
+begin
+  if not Assigned(FEffect) then
+    Exit;
+  for LIndex := 0 to FEffect.GetNumEvents - 1 do
+    RunAction(LIndex, ATime);
+end;
+
+procedure TD3EntityFx.RunAction(const AIndex, ATime: Integer);
+var
+  LAction: TFxAction;
+  LStart, LActualStart, LOther, LUse: Integer;
+  LDelay: Single;
+  LPercent: Single;
+  LDone: Boolean;
+begin
+  LStart := FActions[AIndex].Start;
+  if LStart = -1 then
+    Exit;
+  // see if it is delayed
+  LDelay := FActions[AIndex].Delay;
+  if (LDelay <> 0) and (ATime < LStart + Double(LDelay) * D3_FX_MILLISECONDS) then
+    Exit;
+
+  LAction := FEffect.GetEvent(AIndex);
+  LActualStart := LStart;
+  if LDelay <> 0 then
+    LActualStart := LStart + Trunc(Double(LDelay) * D3_FX_MILLISECONDS);
+  // a duration of zero divides by zero in the original: infinite (done) after the start, not a number at it
+  if LAction.Duration = 0 then
+    LDone := ATime > LActualStart
+  else
+  begin
+    LPercent := (ATime - LActualStart) / (D3_FX_MILLISECONDS * Double(LAction.Duration));
+    LDone := LPercent >= 1.0;
+  end;
+  if LDone then
+  begin
+    FActions[AIndex].Start := -1;
+    if LAction.Restart <> 0 then
+    begin
+      FActions[AIndex].Delay := ChooseDelay(LAction);
+      FActions[AIndex].Start := ATime;
+    end;
+    Exit;
+  end;
+
+  if Length(LAction.Fire) > 0 then
+    for LOther := 0 to FEffect.GetNumEvents - 1 do
+      if System.AnsiStrings.SameText(FEffect.GetEvent(LOther).Name, LAction.Fire) then
+        FActions[LOther].Delay := 0;
+
+  if LAction.Sibling = -1 then
+    LUse := AIndex
+  else
+    LUse := LAction.Sibling;
+  PerformAction(LAction, LUse);
+end;
+
+procedure TD3EntityFx.PerformAction(const AAction: TFxAction; const AIndex: Integer);
+var
+  LLength: Integer;
+begin
+  case AAction.ActionType of
+    FX_SOUND:
+      if not FActions[AIndex].SoundStarted then
+      begin
+        FActions[AIndex].SoundStarted := True;
+        StartSoundShader(AAction.Data, D3_SND_CHANNEL_ANY, 0, LLength);
+      end;
+    FX_DECAL:
+      if not FActions[AIndex].DecalDropped then
+      begin
+        FActions[AIndex].DecalDropped := True;
+        // idGameLocal::ProjectDecal with no angle turns the decal by a random one (g_decals is on)
+        Game.RandomFloat;
+      end;
+  end;
+end;
+
+procedure TD3EntityFx.EventTrigger(const AActivator: TD3Entity);
+var
+  LName: AnsiString;
+  LDelay: Single;
+  LMilliseconds: Single;
+begin
+  if Game.GetTime < FNextTriggerTime then
+    Exit;
+  if SpawnArgs.GetString(SFxKey, '', LName) then
+  begin
+    Setup(LName);
+    Start;
+    PostEventMS(Game.GetEvents.KillFx, Duration);
+    BecomeActive(D3_TH_THINK);
+  end;
+  LDelay := SpawnArgs.GetFloat(SActionDelayKey);
+  if LDelay <> 0 then
+  begin
+    // SEC2MS: idMath::FtoiFast rounds to the nearest
+    LMilliseconds := LDelay * D3_SEC2MS;
+    FNextTriggerTime := Game.GetTime + Round(LMilliseconds);
+  end
+  else
+    // prevent multiple triggers on the same frame
+    FNextTriggerTime := Game.GetTime + 1;
+  PostEventSec(Game.GetEvents.FxAction, LDelay, [EntityArg(AActivator)]);
+end;
+
+procedure TD3EntityFx.EventClearFx;
+var
+  LRest: Single;
+begin
+  Stop;
+  CleanUp;
+  BecomeInactive(D3_TH_THINK);
+  if SpawnArgs.GetBool('test') then
+  begin
+    PostEventMS(Game.GetEvents.Activate, 0, [EntityArg(Self)]);
+    Exit;
+  end;
+  if (SpawnArgs.GetFloat(SRestartKey) = 0) and SpawnArgs.GetBool('triggered') then
+    Exit;
+  LRest := SpawnArgs.GetFloat(SRestartKey, '0');
+  if LRest = 0 then
+    PostEventSec(Game.GetEvents.Remove, D3_FX_REMOVE_SECONDS)
+  else
+  begin
+    LRest := LRest * Game.RandomFloat;
+    PostEventSec(Game.GetEvents.Activate, LRest, [EntityArg(Self)]);
+  end;
+end;
+
+end.

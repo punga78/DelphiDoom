@@ -84,6 +84,7 @@ uses
   DelphiDoom.D3Game.Plat, DelphiDoom.D3Game.Elevator, DelphiDoom.D3Game.Item,
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
   DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
+  DelphiDoom.D3Game.EntityFx, DelphiDoom.D3Game.DeclFxDecls,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
@@ -95,6 +96,8 @@ const
   SDefaultScript = 'void doom_main() { sys.println( "default function ran" ); }'#10;
   SSoundShaders = 'rig_loop { looping sound/loop.wav }'#10 + 'rig_shot { sound/shot.wav }'#10 +
     'rig_hum { looping altSound rig_loop sound/hum.wav }'#10;
+  SEffects = 'fx rig_random { { random 0.1, 0.2 duration 1 decal textures/a } }'#10 +
+    'fx rig_shot_fx { { delay 0.5 duration 1 sound rig_shot } }'#10;
   SDecls = 'entityDef worldspawn { "spawnclass" "idWorldspawn" }'#10 +
     'entityDef func_door { "spawnclass" "idDoor" }'#10 +
     'entityDef func_static { "spawnclass" "idStaticEntity" }'#10 +
@@ -139,6 +142,7 @@ const
     'entityDef item_remover { "spawnclass" "idItemRemover" }'#10 +
     'entityDef info_locationseparator { "spawnclass" "idLocationSeparatorEntity" }'#10 +
     'entityDef func_splinemover { "spawnclass" "idSplinePath" }'#10 +
+    'entityDef func_fx { "spawnclass" "idEntityFx" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
@@ -190,8 +194,10 @@ begin
   LSourceRef := LSource;
   LSource.Add('def/maps.def', SDecls);
   LSource.Add('sound/rig.sndshd', SSoundShaders);
+  LSource.Add('fx/rig.fx', SEffects);
   FManager := TDeclFactory.CreateStandardManager(LSource, LLog, True);
   FManager.GetRegistry.RegisterDeclFolder('def', '.def', DECL_ENTITYDEF);
+  FManager.GetRegistry.RegisterDeclFolder('fx', '.fx', DECL_FX);
 
   FCatalog := CreateDoom3Catalog;
   FCollision := TCollisionFactory.CreateManager(FCatalog, nil);
@@ -242,6 +248,7 @@ begin
   TD3LocationEntity.Declare(FClasses, FGame);
   TD3LocationSeparator.Declare(FClasses, FGame);
   TD3SplinePath.Declare(FClasses, FGame);
+  TD3EntityFx.Declare(FClasses, FEvents, FGame, TD3DeclFxDecls.Create(FManager));
   TD3Sound.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;

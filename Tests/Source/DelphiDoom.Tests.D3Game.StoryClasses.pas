@@ -149,6 +149,7 @@ begin
   Activate('t1');
   Activate('t2');
   Assert.AreEqual('uno', string(FPlayer.Journal.TipText));
+  FRig.Frames(FRAMES_OF_THREE_SECONDS);
   WalkAway;
   FRig.Frames(FRAMES_OF_SIX_SECONDS);
   Assert.AreEqual('due', string(FPlayer.Journal.TipText));

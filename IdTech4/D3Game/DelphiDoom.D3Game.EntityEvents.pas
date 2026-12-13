@@ -54,7 +54,9 @@ type
     // idEntity (sound)
     CacheSoundShader, StartSoundShader, StartSound, StopSound, FadeSound,
     // idPlayer (the tip window), idTarget_Tip and the objectives
-    HideTip, TipOff, GetPlayerPos, HideObjective, CamShot: TDoomScriptEventDef;
+    HideTip, TipOff, GetPlayerPos, HideObjective, CamShot,
+    // idEntityFx
+    KillFx, FxAction: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -135,6 +137,8 @@ begin
   GetPlayerPos := AEvents.Define('<getplayerpos>');
   HideObjective := AEvents.Define('<hideobjective>', 'e');
   CamShot := AEvents.Define('<camshot>');
+  KillFx := AEvents.Define('_killfx');
+  FxAction := AEvents.Define('_fxAction', 'e');
 end;
 
 end.
