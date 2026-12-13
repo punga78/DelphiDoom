@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Mat2;
 
 {$Q-}
@@ -29,35 +30,63 @@ type
   TIdMat2 = record
     Rows: array[0..1] of TIdVec2;
   public
+    /// <summary>A matrix from its rows</summary>
     class function Create(const AX, AY: TIdVec2): TIdMat2; overload; static;
+    /// <summary>A matrix from its elements, row by row</summary>
     class function Create(const AXX, AXY, AYX, AYY: Single): TIdMat2; overload; static;
+    /// <summary>The identity matrix</summary>
     class function Identity: TIdMat2; static;
-    class operator Negative(const A: TIdMat2): TIdMat2;
-    class operator Add(const A, B: TIdMat2): TIdMat2;
-    class operator Subtract(const A, B: TIdMat2): TIdMat2;
-    class operator Multiply(const A, B: TIdMat2): TIdMat2;
-    class operator Multiply(const A: TIdMat2; const B: Single): TIdMat2;
-    class operator Multiply(const A: Single; const B: TIdMat2): TIdMat2;
-    class operator Multiply(const A: TIdMat2; const B: TIdVec2): TIdVec2;
-    class operator Multiply(const A: TIdVec2; const B: TIdMat2): TIdVec2;
-    class operator Equal(const A, B: TIdMat2): Boolean;
-    class operator NotEqual(const A, B: TIdMat2): Boolean;
-    function Compare(const A: TIdMat2; const AEpsilon: Single): Boolean;
+    /// <summary>The value with every component negated</summary>
+    class operator Negative(const AValue: TIdMat2): TIdMat2;
+    /// <summary>The sum ALeft + ARight, component by component</summary>
+    class operator Add(const ALeft, ARight: TIdMat2): TIdMat2;
+    /// <summary>The difference ALeft - ARight, component by component</summary>
+    class operator Subtract(const ALeft, ARight: TIdMat2): TIdMat2;
+    /// <summary>The matrix product ALeft * ARight</summary>
+    class operator Multiply(const ALeft, ARight: TIdMat2): TIdMat2;
+    /// <summary>ALeft scaled by ARight</summary>
+    class operator Multiply(const ALeft: TIdMat2; const ARight: Single): TIdMat2;
+    /// <summary>ARight scaled by ALeft</summary>
+    class operator Multiply(const ALeft: Single; const ARight: TIdMat2): TIdMat2;
+    /// <summary>The matrix ALeft applied to the vector ARight</summary>
+    class operator Multiply(const ALeft: TIdMat2; const ARight: TIdVec2): TIdVec2;
+    /// <summary>Same as ARight * ALeft</summary>
+    class operator Multiply(const ALeft: TIdVec2; const ARight: TIdMat2): TIdVec2;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdMat2): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdMat2): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdMat2; const AEpsilon: Single): Boolean;
+    /// <summary>Sets every component to zero</summary>
     procedure Zero;
+    /// <summary>Makes this the identity matrix</summary>
     procedure SetIdentity;
+    /// <summary>True if the matrix is the identity within AEpsilon</summary>
     function IsIdentity(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is symmetric within AEpsilon</summary>
     function IsSymmetric(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is diagonal within AEpsilon</summary>
     function IsDiagonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>The sum of the elements of the main diagonal</summary>
     function Trace: Single;
+    /// <summary>The determinant of the matrix</summary>
     function Determinant: Single;
+    /// <summary>The transposed matrix</summary>
     function Transpose: TIdMat2;
+    /// <summary>Transposes the matrix in place</summary>
     procedure TransposeSelf;
+    /// <summary>The inverse matrix</summary>
     function Inverse: TIdMat2;
     /// <summary>Inverts in place; false (and no change) if the determinant is almost zero</summary>
     function InverseSelf: Boolean;
+    /// <summary>The inverse computed with the faster algorithm</summary>
     function InverseFast: TIdMat2;
+    /// <summary>Inverts in place with the faster algorithm; false if the matrix cannot be inverted</summary>
     function InverseFastSelf: Boolean;
+    /// <summary>The number of Single components of the value</summary>
     function GetDimension: Integer;
+    /// <summary>The components as text, with APrecision decimals</summary>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 
@@ -85,66 +114,67 @@ begin
   Result := Create(1.0, 0.0, 0.0, 1.0);
 end;
 
-class operator TIdMat2.Negative(const A: TIdMat2): TIdMat2;
+class operator TIdMat2.Negative(const AValue: TIdMat2): TIdMat2;
 begin
-  Result := Create(-A.Rows[0].X, -A.Rows[0].Y, -A.Rows[1].X, -A.Rows[1].Y);
+  Result := Create(-AValue.Rows[0].X, -AValue.Rows[0].Y, -AValue.Rows[1].X, -AValue.Rows[1].Y);
 end;
 
-class operator TIdMat2.Add(const A, B: TIdMat2): TIdMat2;
+class operator TIdMat2.Add(const ALeft, ARight: TIdMat2): TIdMat2;
 begin
-  Result := Create(A.Rows[0].X + B.Rows[0].X, A.Rows[0].Y + B.Rows[0].Y,
-    A.Rows[1].X + B.Rows[1].X, A.Rows[1].Y + B.Rows[1].Y);
+  Result := Create(ALeft.Rows[0].X + ARight.Rows[0].X, ALeft.Rows[0].Y + ARight.Rows[0].Y,
+    ALeft.Rows[1].X + ARight.Rows[1].X, ALeft.Rows[1].Y + ARight.Rows[1].Y);
 end;
 
-class operator TIdMat2.Subtract(const A, B: TIdMat2): TIdMat2;
+class operator TIdMat2.Subtract(const ALeft, ARight: TIdMat2): TIdMat2;
 begin
-  Result := Create(A.Rows[0].X - B.Rows[0].X, A.Rows[0].Y - B.Rows[0].Y,
-    A.Rows[1].X - B.Rows[1].X, A.Rows[1].Y - B.Rows[1].Y);
+  Result := Create(ALeft.Rows[0].X - ARight.Rows[0].X, ALeft.Rows[0].Y - ARight.Rows[0].Y,
+    ALeft.Rows[1].X - ARight.Rows[1].X, ALeft.Rows[1].Y - ARight.Rows[1].Y);
 end;
 
-class operator TIdMat2.Multiply(const A, B: TIdMat2): TIdMat2;
+class operator TIdMat2.Multiply(const ALeft, ARight: TIdMat2): TIdMat2;
 begin
   Result := Create(
-    A.Rows[0].X * B.Rows[0].X + A.Rows[0].Y * B.Rows[1].X,
-    A.Rows[0].X * B.Rows[0].Y + A.Rows[0].Y * B.Rows[1].Y,
-    A.Rows[1].X * B.Rows[0].X + A.Rows[1].Y * B.Rows[1].X,
-    A.Rows[1].X * B.Rows[0].Y + A.Rows[1].Y * B.Rows[1].Y);
+    ALeft.Rows[0].X * ARight.Rows[0].X + ALeft.Rows[0].Y * ARight.Rows[1].X,
+    ALeft.Rows[0].X * ARight.Rows[0].Y + ALeft.Rows[0].Y * ARight.Rows[1].Y,
+    ALeft.Rows[1].X * ARight.Rows[0].X + ALeft.Rows[1].Y * ARight.Rows[1].X,
+    ALeft.Rows[1].X * ARight.Rows[0].Y + ALeft.Rows[1].Y * ARight.Rows[1].Y);
 end;
 
-class operator TIdMat2.Multiply(const A: TIdMat2; const B: Single): TIdMat2;
+class operator TIdMat2.Multiply(const ALeft: TIdMat2; const ARight: Single): TIdMat2;
 begin
-  Result := Create(A.Rows[0].X * B, A.Rows[0].Y * B, A.Rows[1].X * B, A.Rows[1].Y * B);
+  Result := Create(ALeft.Rows[0].X * ARight, ALeft.Rows[0].Y * ARight, ALeft.Rows[1].X * ARight,
+    ALeft.Rows[1].Y * ARight);
 end;
 
-class operator TIdMat2.Multiply(const A: Single; const B: TIdMat2): TIdMat2;
+class operator TIdMat2.Multiply(const ALeft: Single; const ARight: TIdMat2): TIdMat2;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdMat2.Multiply(const A: TIdMat2; const B: TIdVec2): TIdVec2;
+class operator TIdMat2.Multiply(const ALeft: TIdMat2; const ARight: TIdVec2): TIdVec2;
 begin
-  Result.X := A.Rows[0].X * B.X + A.Rows[0].Y * B.Y;
-  Result.Y := A.Rows[1].X * B.X + A.Rows[1].Y * B.Y;
+  Result.X := ALeft.Rows[0].X * ARight.X + ALeft.Rows[0].Y * ARight.Y;
+  Result.Y := ALeft.Rows[1].X * ARight.X + ALeft.Rows[1].Y * ARight.Y;
 end;
 
-class operator TIdMat2.Multiply(const A: TIdVec2; const B: TIdMat2): TIdVec2;
+class operator TIdMat2.Multiply(const ALeft: TIdVec2; const ARight: TIdMat2): TIdVec2;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdMat2.Equal(const A, B: TIdMat2): Boolean;
+class operator TIdMat2.Equal(const ALeft, ARight: TIdMat2): Boolean;
 begin
-  Result := (A.Rows[0] = B.Rows[0]) and (A.Rows[1] = B.Rows[1]);
+  Result := (ALeft.Rows[0] = ARight.Rows[0]) and (ALeft.Rows[1] = ARight.Rows[1]);
 end;
 
-class operator TIdMat2.NotEqual(const A, B: TIdMat2): Boolean;
+class operator TIdMat2.NotEqual(const ALeft, ARight: TIdMat2): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdMat2.Compare(const A: TIdMat2; const AEpsilon: Single): Boolean;
+function TIdMat2.Compare(const AOther: TIdMat2; const AEpsilon: Single): Boolean;
 begin
-  Result := Rows[0].Compare(A.Rows[0], AEpsilon) and Rows[1].Compare(A.Rows[1], AEpsilon);
+  Result := Rows[0].Compare(AOther.Rows[0], AEpsilon) and Rows[1].Compare(AOther.Rows[1], AEpsilon);
 end;
 
 procedure TIdMat2.Zero;

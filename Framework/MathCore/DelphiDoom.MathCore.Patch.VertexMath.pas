@@ -1,4 +1,4 @@
-{******************************************************************************}
+﻿{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: MathCore - patches of Quake III Arena: vertex and vector math   }
 {                                                                              }
@@ -11,6 +11,7 @@
 {  version.                                                                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Patch.VertexMath;
 
 {$Q-}
@@ -31,67 +32,67 @@ type
   TPatchVertexMath = class
   public
     /// <summary>LerpDrawVert: the middle of two vertices (colour channels halved as integers)</summary>
-    class function Lerp(const A, B: TPatchVertex): TPatchVertex; static;
+    class function Lerp(const ALeft, ARight: TPatchVertex): TPatchVertex; static;
     /// <summary>DotProduct</summary>
-    class function Dot(const A, B: TIdVec3): Single; static;
+    class function Dot(const ALeft, ARight: TIdVec3): Single; static;
     /// <summary>VectorLengthSquared</summary>
-    class function LengthSquared(const A: TIdVec3): Single; static;
+    class function LengthSquared(const AVector: TIdVec3): Single; static;
     /// <summary>VectorLength</summary>
-    class function Length(const A: TIdVec3): Single; static;
+    class function Length(const AVector: TIdVec3): Single; static;
     /// <summary>CrossProduct</summary>
-    class function Cross(const A, B: TIdVec3): TIdVec3; static;
+    class function Cross(const ALeft, ARight: TIdVec3): TIdVec3; static;
     /// <summary>VectorNormalize: in place, returns the length (a vector of length 0 is left as is)</summary>
     class function Normalize(var AVector: TIdVec3): Single; static;
-    /// <summary>VectorNormalize2: AOut is the normalized V (the zero vector for length 0)</summary>
+    /// <summary>VectorNormalize2: AOut is the normalized AVector (the zero vector for length 0)</summary>
     class function Normalize2(const AVector: TIdVec3; var AOut: TIdVec3): Single; static;
-    /// <summary>(A + B * 2 + C) * 0.25, the point of the curve at the middle of three controls</summary>
-    class function QuadraticMidpoint(const A, B, C: Single): Single; static;
+    /// <summary>(AStart + AControl * 2 + AEnd) * 0.25, the point of the curve at the middle of three controls</summary>
+    class function QuadraticMidpoint(const AStart, AControl, AEnd: Single): Single; static;
     /// <summary>The square root of a Single as sqrt() of C gives it, rounded to Single</summary>
     class function SqrtSingle(const AValue: Single): Single; static;
   end;
 
 implementation
 
-class function TPatchVertexMath.Lerp(const A, B: TPatchVertex): TPatchVertex;
+class function TPatchVertexMath.Lerp(const ALeft, ARight: TPatchVertex): TPatchVertex;
 var
   LSum: Single;
   LIndex: Integer;
 begin
-  LSum := A.Position.X + B.Position.X;
+  LSum := ALeft.Position.X + ARight.Position.X;
   Result.Position.X := 0.5 * LSum;
-  LSum := A.Position.Y + B.Position.Y;
+  LSum := ALeft.Position.Y + ARight.Position.Y;
   Result.Position.Y := 0.5 * LSum;
-  LSum := A.Position.Z + B.Position.Z;
+  LSum := ALeft.Position.Z + ARight.Position.Z;
   Result.Position.Z := 0.5 * LSum;
-  LSum := A.TexCoord.X + B.TexCoord.X;
+  LSum := ALeft.TexCoord.X + ARight.TexCoord.X;
   Result.TexCoord.X := 0.5 * LSum;
-  LSum := A.TexCoord.Y + B.TexCoord.Y;
+  LSum := ALeft.TexCoord.Y + ARight.TexCoord.Y;
   Result.TexCoord.Y := 0.5 * LSum;
-  LSum := A.Lightmap.X + B.Lightmap.X;
+  LSum := ALeft.Lightmap.X + ARight.Lightmap.X;
   Result.Lightmap.X := 0.5 * LSum;
-  LSum := A.Lightmap.Y + B.Lightmap.Y;
+  LSum := ALeft.Lightmap.Y + ARight.Lightmap.Y;
   Result.Lightmap.Y := 0.5 * LSum;
   // The original leaves the normal of the result as it was (a fresh local: here zero)
   Result.Normal.Zero;
   for LIndex := 0 to 3 do
-    Result.Color[LIndex] := Byte((Integer(A.Color[LIndex]) + Integer(B.Color[LIndex])) shr 1);
+    Result.Color[LIndex] := Byte((Integer(ALeft.Color[LIndex]) + Integer(ARight.Color[LIndex])) shr 1);
 end;
 
-class function TPatchVertexMath.Dot(const A, B: TIdVec3): Single;
+class function TPatchVertexMath.Dot(const ALeft, ARight: TIdVec3): Single;
 var
   LX, LY, LZ: Single;
 begin
-  LX := A.X * B.X;
-  LY := A.Y * B.Y;
-  LZ := A.Z * B.Z;
+  LX := ALeft.X * ARight.X;
+  LY := ALeft.Y * ARight.Y;
+  LZ := ALeft.Z * ARight.Z;
   LX := LX + LY;
   LX := LX + LZ;
   Result := LX;
 end;
 
-class function TPatchVertexMath.LengthSquared(const A: TIdVec3): Single;
+class function TPatchVertexMath.LengthSquared(const AVector: TIdVec3): Single;
 begin
-  Result := Dot(A, A);
+  Result := Dot(AVector, AVector);
 end;
 
 class function TPatchVertexMath.SqrtSingle(const AValue: Single): Single;
@@ -102,23 +103,23 @@ begin
   Result := Single(System.Sqrt(LValue));
 end;
 
-class function TPatchVertexMath.Length(const A: TIdVec3): Single;
+class function TPatchVertexMath.Length(const AVector: TIdVec3): Single;
 begin
-  Result := SqrtSingle(LengthSquared(A));
+  Result := SqrtSingle(LengthSquared(AVector));
 end;
 
-class function TPatchVertexMath.Cross(const A, B: TIdVec3): TIdVec3;
+class function TPatchVertexMath.Cross(const ALeft, ARight: TIdVec3): TIdVec3;
 var
   LFirst, LSecond: Single;
 begin
-  LFirst := A.Y * B.Z;
-  LSecond := A.Z * B.Y;
+  LFirst := ALeft.Y * ARight.Z;
+  LSecond := ALeft.Z * ARight.Y;
   Result.X := LFirst - LSecond;
-  LFirst := A.Z * B.X;
-  LSecond := A.X * B.Z;
+  LFirst := ALeft.Z * ARight.X;
+  LSecond := ALeft.X * ARight.Z;
   Result.Y := LFirst - LSecond;
-  LFirst := A.X * B.Y;
-  LSecond := A.Y * B.X;
+  LFirst := ALeft.X * ARight.Y;
+  LSecond := ALeft.Y * ARight.X;
   Result.Z := LFirst - LSecond;
 end;
 
@@ -154,13 +155,13 @@ begin
     AOut.Zero;
 end;
 
-class function TPatchVertexMath.QuadraticMidpoint(const A, B, C: Single): Single;
+class function TPatchVertexMath.QuadraticMidpoint(const AStart, AControl, AEnd: Single): Single;
 var
   LTwice, LSum: Single;
 begin
-  LTwice := B * 2;
-  LSum := A + LTwice;
-  LSum := LSum + C;
+  LTwice := AControl * 2;
+  LSum := AStart + LTwice;
+  LSum := LSum + AEnd;
   Result := LSum * 0.25;
 end;
 

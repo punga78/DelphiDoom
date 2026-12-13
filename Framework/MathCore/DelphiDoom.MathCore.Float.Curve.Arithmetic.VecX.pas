@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Curve.Arithmetic.VecX;
 
 {$Q-}
@@ -41,13 +42,20 @@ type
   /// </summary>
   TIdCurveVecXArithmetic = class(TInterfacedObject, IIdCurveArithmetic<TIdVecXValue>)
   public
-    function Add(const A, B: TIdVecXValue): TIdVecXValue;
-    function Subtract(const A, B: TIdVecXValue): TIdVecXValue;
-    function Multiply(const A: TIdVecXValue; const AFactor: Single): TIdVecXValue;
-    function Divide(const A: TIdVecXValue; const ADivisor: Single): TIdVecXValue;
-    function GetDimension(const A: TIdVecXValue): Integer;
-    function GetComponent(const A: TIdVecXValue; const AIndex: Integer): Single;
-    procedure SetComponent(var A: TIdVecXValue; const AIndex: Integer; const AComponent: Single);
+    /// <summary>The sum ALeft + ARight</summary>
+    function Add(const ALeft, ARight: TIdVecXValue): TIdVecXValue;
+    /// <summary>The difference ALeft - ARight</summary>
+    function Subtract(const ALeft, ARight: TIdVecXValue): TIdVecXValue;
+    /// <summary>AValue scaled by AFactor</summary>
+    function Multiply(const AValue: TIdVecXValue; const AFactor: Single): TIdVecXValue;
+    /// <summary>AValue multiplied by the reciprocal of ADivisor</summary>
+    function Divide(const AValue: TIdVecXValue; const ADivisor: Single): TIdVecXValue;
+    /// <summary>The number of components of AValue</summary>
+    function GetDimension(const AValue: TIdVecXValue): Integer;
+    /// <summary>The component AIndex of AValue</summary>
+    function GetComponent(const AValue: TIdVecXValue; const AIndex: Integer): Single;
+    /// <summary>Sets the component AIndex of AValue to AComponent</summary>
+    procedure SetComponent(var AValue: TIdVecXValue; const AIndex: Integer; const AComponent: Single);
   end;
 
 implementation
@@ -60,79 +68,79 @@ const
 
 { TIdCurveVecXArithmetic }
 
-function TIdCurveVecXArithmetic.Add(const A, B: TIdVecXValue): TIdVecXValue;
+function TIdCurveVecXArithmetic.Add(const ALeft, ARight: TIdVecXValue): TIdVecXValue;
 var
   LIndex: Integer;
 begin
-  if Length(A) = 0 then
-    Exit(Copy(B));
-  if Length(B) = 0 then
-    Exit(Copy(A));
-  if Length(A) <> Length(B) then
+  if Length(ALeft) = 0 then
+    Exit(Copy(ARight));
+  if Length(ARight) = 0 then
+    Exit(Copy(ALeft));
+  if Length(ALeft) <> Length(ARight) then
     raise EArgumentException.Create(SSizeMismatch);
-  SetLength(Result, Length(A));
-  for LIndex := 0 to High(A) do
+  SetLength(Result, Length(ALeft));
+  for LIndex := 0 to High(ALeft) do
   begin
-    Result[LIndex] := A[LIndex] + B[LIndex];
+    Result[LIndex] := ALeft[LIndex] + ARight[LIndex];
   end;
 end;
 
-function TIdCurveVecXArithmetic.Subtract(const A, B: TIdVecXValue): TIdVecXValue;
+function TIdCurveVecXArithmetic.Subtract(const ALeft, ARight: TIdVecXValue): TIdVecXValue;
 var
   LIndex: Integer;
 begin
-  if Length(B) = 0 then
-    Exit(Copy(A));
-  if (Length(A) = 0) then
-    Exit(Multiply(B, -1.0));
-  if Length(A) <> Length(B) then
+  if Length(ARight) = 0 then
+    Exit(Copy(ALeft));
+  if (Length(ALeft) = 0) then
+    Exit(Multiply(ARight, -1.0));
+  if Length(ALeft) <> Length(ARight) then
     raise EArgumentException.Create(SSizeMismatch);
-  SetLength(Result, Length(A));
-  for LIndex := 0 to High(A) do
+  SetLength(Result, Length(ALeft));
+  for LIndex := 0 to High(ALeft) do
   begin
-    Result[LIndex] := A[LIndex] - B[LIndex];
+    Result[LIndex] := ALeft[LIndex] - ARight[LIndex];
   end;
 end;
 
-function TIdCurveVecXArithmetic.Multiply(const A: TIdVecXValue; const AFactor: Single): TIdVecXValue;
+function TIdCurveVecXArithmetic.Multiply(const AValue: TIdVecXValue; const AFactor: Single): TIdVecXValue;
 var
   LIndex: Integer;
 begin
-  SetLength(Result, Length(A));
-  for LIndex := 0 to High(A) do
+  SetLength(Result, Length(AValue));
+  for LIndex := 0 to High(AValue) do
   begin
-    Result[LIndex] := A[LIndex] * AFactor;
+    Result[LIndex] := AValue[LIndex] * AFactor;
   end;
 end;
 
-function TIdCurveVecXArithmetic.Divide(const A: TIdVecXValue; const ADivisor: Single): TIdVecXValue;
+function TIdCurveVecXArithmetic.Divide(const AValue: TIdVecXValue; const ADivisor: Single): TIdVecXValue;
 var
   LIndex: Integer;
   LInverse: Single;
 begin
   // idVecX::operator/( float ) multiplies by the reciprocal
   LInverse := 1.0 / ADivisor;
-  SetLength(Result, Length(A));
-  for LIndex := 0 to High(A) do
+  SetLength(Result, Length(AValue));
+  for LIndex := 0 to High(AValue) do
   begin
-    Result[LIndex] := A[LIndex] * LInverse;
+    Result[LIndex] := AValue[LIndex] * LInverse;
   end;
 end;
 
-function TIdCurveVecXArithmetic.GetDimension(const A: TIdVecXValue): Integer;
+function TIdCurveVecXArithmetic.GetDimension(const AValue: TIdVecXValue): Integer;
 begin
-  Result := Length(A);
+  Result := Length(AValue);
 end;
 
-function TIdCurveVecXArithmetic.GetComponent(const A: TIdVecXValue; const AIndex: Integer): Single;
+function TIdCurveVecXArithmetic.GetComponent(const AValue: TIdVecXValue; const AIndex: Integer): Single;
 begin
-  Result := A[AIndex];
+  Result := AValue[AIndex];
 end;
 
-procedure TIdCurveVecXArithmetic.SetComponent(var A: TIdVecXValue; const AIndex: Integer;
+procedure TIdCurveVecXArithmetic.SetComponent(var AValue: TIdVecXValue; const AIndex: Integer;
   const AComponent: Single);
 begin
-  A[AIndex] := AComponent;
+  AValue[AIndex] := AComponent;
 end;
 
 end.

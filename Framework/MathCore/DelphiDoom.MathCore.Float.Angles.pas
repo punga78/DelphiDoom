@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Angles;
 
 {$Q-}
@@ -38,33 +39,47 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
+    /// <summary>The angles from pitch, yaw and roll in degrees</summary>
     class function Create(const APitch, AYaw, ARoll: Single): TIdAngles; static;
     /// <summary>idAngles( const idVec3 &amp; ): the three components of the vector</summary>
     class function FromVec3(const AVector: TIdVec3): TIdAngles; static;
+    /// <summary>Sets pitch, yaw and roll</summary>
     procedure SetValues(const APitch, AYaw, ARoll: Single);
+    /// <summary>Sets every component to zero</summary>
     procedure Zero;
     /// <summary>Component 0 (pitch), 1 (yaw) or 2 (roll)</summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
     /// <summary>Negates the angles; in general this is not the inverse rotation</summary>
-    class operator Negative(const A: TIdAngles): TIdAngles;
-    class operator Add(const A, B: TIdAngles): TIdAngles;
-    class operator Subtract(const A, B: TIdAngles): TIdAngles;
-    class operator Multiply(const A: TIdAngles; const B: Single): TIdAngles;
-    class operator Multiply(const A: Single; const B: TIdAngles): TIdAngles;
+    class operator Negative(const AValue: TIdAngles): TIdAngles;
+    /// <summary>The sum ALeft + ARight, component by component</summary>
+    class operator Add(const ALeft, ARight: TIdAngles): TIdAngles;
+    /// <summary>The difference ALeft - ARight, component by component</summary>
+    class operator Subtract(const ALeft, ARight: TIdAngles): TIdAngles;
+    /// <summary>ALeft scaled by ARight</summary>
+    class operator Multiply(const ALeft: TIdAngles; const ARight: Single): TIdAngles;
+    /// <summary>ARight scaled by ALeft</summary>
+    class operator Multiply(const ALeft: Single; const ARight: TIdAngles): TIdAngles;
     /// <summary>Multiplies by the reciprocal, as the original (not a division per component)</summary>
-    class operator Divide(const A: TIdAngles; const B: Single): TIdAngles;
-    class operator Equal(const A, B: TIdAngles): Boolean;
-    class operator NotEqual(const A, B: TIdAngles): Boolean;
-    function Compare(const A: TIdAngles; const AEpsilon: Single): Boolean;
+    class operator Divide(const ALeft: TIdAngles; const ARight: Single): TIdAngles;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdAngles): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdAngles): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdAngles; const AEpsilon: Single): Boolean;
     /// <summary>Normalises to [0, 360)</summary>
     procedure Normalize360;
     /// <summary>Normalises to (-180, 180]</summary>
     procedure Normalize180;
+    /// <summary>Limits each angle to the range AMin to AMax</summary>
     procedure Clamp(const AMin, AMax: TIdAngles);
+    /// <summary>The number of Single components of the value</summary>
     function GetDimension: Integer;
     /// <summary>The forward, right and up vectors (idAngles::ToVectors)</summary>
     procedure ToVectors(out AForward, ARight, AUp: TIdVec3);
+    /// <summary>The unit vector pointing forward with these angles</summary>
     function ToForward: TIdVec3;
+    /// <summary>The components as text, with APrecision decimals</summary>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 
@@ -113,69 +128,69 @@ begin
   PSingle(PByte(@Pitch) + AIndex * SizeOf(Single))^ := AValue;
 end;
 
-class operator TIdAngles.Negative(const A: TIdAngles): TIdAngles;
+class operator TIdAngles.Negative(const AValue: TIdAngles): TIdAngles;
 begin
-  Result.Pitch := -A.Pitch;
-  Result.Yaw := -A.Yaw;
-  Result.Roll := -A.Roll;
+  Result.Pitch := -AValue.Pitch;
+  Result.Yaw := -AValue.Yaw;
+  Result.Roll := -AValue.Roll;
 end;
 
-class operator TIdAngles.Add(const A, B: TIdAngles): TIdAngles;
+class operator TIdAngles.Add(const ALeft, ARight: TIdAngles): TIdAngles;
 begin
-  Result.Pitch := A.Pitch + B.Pitch;
-  Result.Yaw := A.Yaw + B.Yaw;
-  Result.Roll := A.Roll + B.Roll;
+  Result.Pitch := ALeft.Pitch + ARight.Pitch;
+  Result.Yaw := ALeft.Yaw + ARight.Yaw;
+  Result.Roll := ALeft.Roll + ARight.Roll;
 end;
 
-class operator TIdAngles.Subtract(const A, B: TIdAngles): TIdAngles;
+class operator TIdAngles.Subtract(const ALeft, ARight: TIdAngles): TIdAngles;
 begin
-  Result.Pitch := A.Pitch - B.Pitch;
-  Result.Yaw := A.Yaw - B.Yaw;
-  Result.Roll := A.Roll - B.Roll;
+  Result.Pitch := ALeft.Pitch - ARight.Pitch;
+  Result.Yaw := ALeft.Yaw - ARight.Yaw;
+  Result.Roll := ALeft.Roll - ARight.Roll;
 end;
 
-class operator TIdAngles.Multiply(const A: TIdAngles; const B: Single): TIdAngles;
+class operator TIdAngles.Multiply(const ALeft: TIdAngles; const ARight: Single): TIdAngles;
 begin
-  Result.Pitch := A.Pitch * B;
-  Result.Yaw := A.Yaw * B;
-  Result.Roll := A.Roll * B;
+  Result.Pitch := ALeft.Pitch * ARight;
+  Result.Yaw := ALeft.Yaw * ARight;
+  Result.Roll := ALeft.Roll * ARight;
 end;
 
-class operator TIdAngles.Multiply(const A: Single; const B: TIdAngles): TIdAngles;
+class operator TIdAngles.Multiply(const ALeft: Single; const ARight: TIdAngles): TIdAngles;
 begin
-  Result.Pitch := A * B.Pitch;
-  Result.Yaw := A * B.Yaw;
-  Result.Roll := A * B.Roll;
+  Result.Pitch := ALeft * ARight.Pitch;
+  Result.Yaw := ALeft * ARight.Yaw;
+  Result.Roll := ALeft * ARight.Roll;
 end;
 
-class operator TIdAngles.Divide(const A: TIdAngles; const B: Single): TIdAngles;
+class operator TIdAngles.Divide(const ALeft: TIdAngles; const ARight: Single): TIdAngles;
 var
   LInverse: Single;
 begin
-  LInverse := 1.0 / B;
-  Result.Pitch := A.Pitch * LInverse;
-  Result.Yaw := A.Yaw * LInverse;
-  Result.Roll := A.Roll * LInverse;
+  LInverse := 1.0 / ARight;
+  Result.Pitch := ALeft.Pitch * LInverse;
+  Result.Yaw := ALeft.Yaw * LInverse;
+  Result.Roll := ALeft.Roll * LInverse;
 end;
 
-class operator TIdAngles.Equal(const A, B: TIdAngles): Boolean;
+class operator TIdAngles.Equal(const ALeft, ARight: TIdAngles): Boolean;
 begin
-  Result := (A.Pitch = B.Pitch) and (A.Yaw = B.Yaw) and (A.Roll = B.Roll);
+  Result := (ALeft.Pitch = ARight.Pitch) and (ALeft.Yaw = ARight.Yaw) and (ALeft.Roll = ARight.Roll);
 end;
 
-class operator TIdAngles.NotEqual(const A, B: TIdAngles): Boolean;
+class operator TIdAngles.NotEqual(const ALeft, ARight: TIdAngles): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdAngles.Compare(const A: TIdAngles; const AEpsilon: Single): Boolean;
+function TIdAngles.Compare(const AOther: TIdAngles; const AEpsilon: Single): Boolean;
 begin
   Result := False;
-  if TIdMath.Fabs(Pitch - A.Pitch) > AEpsilon then
+  if TIdMath.Fabs(Pitch - AOther.Pitch) > AEpsilon then
     Exit;
-  if TIdMath.Fabs(Yaw - A.Yaw) > AEpsilon then
+  if TIdMath.Fabs(Yaw - AOther.Yaw) > AEpsilon then
     Exit;
-  if TIdMath.Fabs(Roll - A.Roll) > AEpsilon then
+  if TIdMath.Fabs(Roll - AOther.Roll) > AEpsilon then
     Exit;
   Result := True;
 end;

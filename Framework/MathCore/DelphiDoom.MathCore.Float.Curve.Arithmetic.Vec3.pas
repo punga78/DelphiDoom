@@ -15,6 +15,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Curve.Arithmetic.Vec3;
 
 {$Q-}
@@ -29,53 +30,60 @@ type
   /// <summary>The arithmetic of a curve of 3D vectors (<c>idCurve&lt;idVec3&gt;</c>)</summary>
   TIdCurveVec3Arithmetic = class(TInterfacedObject, IIdCurveArithmetic<TIdVec3>)
   public
-    function Add(const A, B: TIdVec3): TIdVec3;
-    function Subtract(const A, B: TIdVec3): TIdVec3;
-    function Multiply(const A: TIdVec3; const AFactor: Single): TIdVec3;
-    function Divide(const A: TIdVec3; const ADivisor: Single): TIdVec3;
-    function GetDimension(const A: TIdVec3): Integer;
-    function GetComponent(const A: TIdVec3; const AIndex: Integer): Single;
-    procedure SetComponent(var A: TIdVec3; const AIndex: Integer; const AComponent: Single);
+    /// <summary>The sum ALeft + ARight</summary>
+    function Add(const ALeft, ARight: TIdVec3): TIdVec3;
+    /// <summary>The difference ALeft - ARight</summary>
+    function Subtract(const ALeft, ARight: TIdVec3): TIdVec3;
+    /// <summary>AValue scaled by AFactor</summary>
+    function Multiply(const AValue: TIdVec3; const AFactor: Single): TIdVec3;
+    /// <summary>AValue multiplied by the reciprocal of ADivisor</summary>
+    function Divide(const AValue: TIdVec3; const ADivisor: Single): TIdVec3;
+    /// <summary>The number of components of AValue</summary>
+    function GetDimension(const AValue: TIdVec3): Integer;
+    /// <summary>The component AIndex of AValue</summary>
+    function GetComponent(const AValue: TIdVec3; const AIndex: Integer): Single;
+    /// <summary>Sets the component AIndex of AValue to AComponent</summary>
+    procedure SetComponent(var AValue: TIdVec3; const AIndex: Integer; const AComponent: Single);
   end;
 
 implementation
 
 { TIdCurveVec3Arithmetic }
 
-function TIdCurveVec3Arithmetic.Add(const A, B: TIdVec3): TIdVec3;
+function TIdCurveVec3Arithmetic.Add(const ALeft, ARight: TIdVec3): TIdVec3;
 begin
-  Result := A + B;
+  Result := ALeft + ARight;
 end;
 
-function TIdCurveVec3Arithmetic.Subtract(const A, B: TIdVec3): TIdVec3;
+function TIdCurveVec3Arithmetic.Subtract(const ALeft, ARight: TIdVec3): TIdVec3;
 begin
-  Result := A - B;
+  Result := ALeft - ARight;
 end;
 
-function TIdCurveVec3Arithmetic.Multiply(const A: TIdVec3; const AFactor: Single): TIdVec3;
+function TIdCurveVec3Arithmetic.Multiply(const AValue: TIdVec3; const AFactor: Single): TIdVec3;
 begin
-  Result := AFactor * A;
+  Result := AFactor * AValue;
 end;
 
-function TIdCurveVec3Arithmetic.Divide(const A: TIdVec3; const ADivisor: Single): TIdVec3;
+function TIdCurveVec3Arithmetic.Divide(const AValue: TIdVec3; const ADivisor: Single): TIdVec3;
 begin
-  Result := A / ADivisor;
+  Result := AValue / ADivisor;
 end;
 
-function TIdCurveVec3Arithmetic.GetDimension(const A: TIdVec3): Integer;
+function TIdCurveVec3Arithmetic.GetDimension(const AValue: TIdVec3): Integer;
 begin
   Result := 3;
 end;
 
-function TIdCurveVec3Arithmetic.GetComponent(const A: TIdVec3; const AIndex: Integer): Single;
+function TIdCurveVec3Arithmetic.GetComponent(const AValue: TIdVec3; const AIndex: Integer): Single;
 begin
-  Result := A[AIndex];
+  Result := AValue[AIndex];
 end;
 
-procedure TIdCurveVec3Arithmetic.SetComponent(var A: TIdVec3; const AIndex: Integer;
+procedure TIdCurveVec3Arithmetic.SetComponent(var AValue: TIdVec3; const AIndex: Integer;
   const AComponent: Single);
 begin
-  A[AIndex] := AComponent;
+  AValue[AIndex] := AComponent;
 end;
 
 end.

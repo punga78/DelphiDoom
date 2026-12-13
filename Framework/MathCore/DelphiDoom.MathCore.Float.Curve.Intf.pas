@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Curve.Intf;
 
 {$Q-}
@@ -31,20 +32,20 @@ type
   ///   their arguments.
   /// </summary>
   IIdCurveArithmetic<T> = interface
-    /// <summary>A + B</summary>
-    function Add(const A, B: T): T;
-    /// <summary>A - B</summary>
-    function Subtract(const A, B: T): T;
-    /// <summary>AFactor * A</summary>
-    function Multiply(const A: T; const AFactor: Single): T;
-    /// <summary>A / ADivisor</summary>
-    function Divide(const A: T; const ADivisor: Single): T;
+    /// <summary>ALeft + ARight</summary>
+    function Add(const ALeft, ARight: T): T;
+    /// <summary>ALeft - ARight</summary>
+    function Subtract(const ALeft, ARight: T): T;
+    /// <summary>AFactor * AValue</summary>
+    function Multiply(const AValue: T; const AFactor: Single): T;
+    /// <summary>AValue / ADivisor</summary>
+    function Divide(const AValue: T; const ADivisor: Single): T;
     /// <summary>The number of components of a value (GetDimension)</summary>
-    function GetDimension(const A: T): Integer;
-    /// <summary>A[AIndex]</summary>
-    function GetComponent(const A: T; const AIndex: Integer): Single;
-    /// <summary>A[AIndex] = AComponent</summary>
-    procedure SetComponent(var A: T; const AIndex: Integer; const AComponent: Single);
+    function GetDimension(const AValue: T): Integer;
+    /// <summary>AValue[AIndex]</summary>
+    function GetComponent(const AValue: T; const AIndex: Integer): Single;
+    /// <summary>AValue[AIndex] = AComponent</summary>
+    procedure SetComponent(var AValue: T; const AIndex: Integer; const AComponent: Single);
   end;
 
 implementation

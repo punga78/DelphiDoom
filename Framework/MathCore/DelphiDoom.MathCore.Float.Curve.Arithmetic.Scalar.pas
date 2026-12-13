@@ -15,6 +15,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Curve.Arithmetic.Scalar;
 
 {$Q-}
@@ -33,13 +34,20 @@ type
   /// </summary>
   TIdCurveScalarArithmetic = class(TInterfacedObject, IIdCurveArithmetic<Single>)
   public
-    function Add(const A, B: Single): Single;
-    function Subtract(const A, B: Single): Single;
-    function Multiply(const A: Single; const AFactor: Single): Single;
-    function Divide(const A: Single; const ADivisor: Single): Single;
-    function GetDimension(const A: Single): Integer;
-    function GetComponent(const A: Single; const AIndex: Integer): Single;
-    procedure SetComponent(var A: Single; const AIndex: Integer; const AComponent: Single);
+    /// <summary>The sum ALeft + ARight</summary>
+    function Add(const ALeft, ARight: Single): Single;
+    /// <summary>The difference ALeft - ARight</summary>
+    function Subtract(const ALeft, ARight: Single): Single;
+    /// <summary>AValue scaled by AFactor</summary>
+    function Multiply(const AValue: Single; const AFactor: Single): Single;
+    /// <summary>AValue divided by ADivisor</summary>
+    function Divide(const AValue: Single; const ADivisor: Single): Single;
+    /// <summary>The number of components of AValue</summary>
+    function GetDimension(const AValue: Single): Integer;
+    /// <summary>The component AIndex of AValue</summary>
+    function GetComponent(const AValue: Single; const AIndex: Integer): Single;
+    /// <summary>Sets the component AIndex of AValue to AComponent</summary>
+    procedure SetComponent(var AValue: Single; const AIndex: Integer; const AComponent: Single);
   end;
 
 implementation
@@ -49,44 +57,44 @@ uses
 
 { TIdCurveScalarArithmetic }
 
-function TIdCurveScalarArithmetic.Add(const A, B: Single): Single;
+function TIdCurveScalarArithmetic.Add(const ALeft, ARight: Single): Single;
 begin
-  Result := A + B;
+  Result := ALeft + ARight;
 end;
 
-function TIdCurveScalarArithmetic.Subtract(const A, B: Single): Single;
+function TIdCurveScalarArithmetic.Subtract(const ALeft, ARight: Single): Single;
 begin
-  Result := A - B;
+  Result := ALeft - ARight;
 end;
 
-function TIdCurveScalarArithmetic.Multiply(const A: Single; const AFactor: Single): Single;
+function TIdCurveScalarArithmetic.Multiply(const AValue: Single; const AFactor: Single): Single;
 begin
-  Result := AFactor * A;
+  Result := AFactor * AValue;
 end;
 
-function TIdCurveScalarArithmetic.Divide(const A: Single; const ADivisor: Single): Single;
+function TIdCurveScalarArithmetic.Divide(const AValue: Single; const ADivisor: Single): Single;
 begin
-  Result := A / ADivisor;
+  Result := AValue / ADivisor;
 end;
 
-function TIdCurveScalarArithmetic.GetDimension(const A: Single): Integer;
+function TIdCurveScalarArithmetic.GetDimension(const AValue: Single): Integer;
 begin
   Result := 1;
 end;
 
-function TIdCurveScalarArithmetic.GetComponent(const A: Single; const AIndex: Integer): Single;
+function TIdCurveScalarArithmetic.GetComponent(const AValue: Single; const AIndex: Integer): Single;
 begin
   if AIndex <> 0 then
     raise EIdCurveException.CreateFmt(SIdCurveComponentRange, [AIndex]);
-  Result := A;
+  Result := AValue;
 end;
 
-procedure TIdCurveScalarArithmetic.SetComponent(var A: Single; const AIndex: Integer;
+procedure TIdCurveScalarArithmetic.SetComponent(var AValue: Single; const AIndex: Integer;
   const AComponent: Single);
 begin
   if AIndex <> 0 then
     raise EIdCurveException.CreateFmt(SIdCurveComponentRange, [AIndex]);
-  A := AComponent;
+  AValue := AComponent;
 end;
 
 end.

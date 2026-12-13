@@ -18,6 +18,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Curve.Arithmetic.Angles;
 
 {$Q-}
@@ -32,53 +33,60 @@ type
   /// <summary>The arithmetic of a curve of Euler angles (<c>idExtrapolate&lt;idAngles&gt;</c>)</summary>
   TIdCurveAnglesArithmetic = class(TInterfacedObject, IIdCurveArithmetic<TIdAngles>)
   public
-    function Add(const A, B: TIdAngles): TIdAngles;
-    function Subtract(const A, B: TIdAngles): TIdAngles;
-    function Multiply(const A: TIdAngles; const AFactor: Single): TIdAngles;
-    function Divide(const A: TIdAngles; const ADivisor: Single): TIdAngles;
-    function GetDimension(const A: TIdAngles): Integer;
-    function GetComponent(const A: TIdAngles; const AIndex: Integer): Single;
-    procedure SetComponent(var A: TIdAngles; const AIndex: Integer; const AComponent: Single);
+    /// <summary>The sum ALeft + ARight</summary>
+    function Add(const ALeft, ARight: TIdAngles): TIdAngles;
+    /// <summary>The difference ALeft - ARight</summary>
+    function Subtract(const ALeft, ARight: TIdAngles): TIdAngles;
+    /// <summary>AValue scaled by AFactor</summary>
+    function Multiply(const AValue: TIdAngles; const AFactor: Single): TIdAngles;
+    /// <summary>AValue multiplied by the reciprocal of ADivisor</summary>
+    function Divide(const AValue: TIdAngles; const ADivisor: Single): TIdAngles;
+    /// <summary>The number of components of AValue</summary>
+    function GetDimension(const AValue: TIdAngles): Integer;
+    /// <summary>The component AIndex of AValue</summary>
+    function GetComponent(const AValue: TIdAngles; const AIndex: Integer): Single;
+    /// <summary>Sets the component AIndex of AValue to AComponent</summary>
+    procedure SetComponent(var AValue: TIdAngles; const AIndex: Integer; const AComponent: Single);
   end;
 
 implementation
 
 { TIdCurveAnglesArithmetic }
 
-function TIdCurveAnglesArithmetic.Add(const A, B: TIdAngles): TIdAngles;
+function TIdCurveAnglesArithmetic.Add(const ALeft, ARight: TIdAngles): TIdAngles;
 begin
-  Result := A + B;
+  Result := ALeft + ARight;
 end;
 
-function TIdCurveAnglesArithmetic.Subtract(const A, B: TIdAngles): TIdAngles;
+function TIdCurveAnglesArithmetic.Subtract(const ALeft, ARight: TIdAngles): TIdAngles;
 begin
-  Result := A - B;
+  Result := ALeft - ARight;
 end;
 
-function TIdCurveAnglesArithmetic.Multiply(const A: TIdAngles; const AFactor: Single): TIdAngles;
+function TIdCurveAnglesArithmetic.Multiply(const AValue: TIdAngles; const AFactor: Single): TIdAngles;
 begin
-  Result := AFactor * A;
+  Result := AFactor * AValue;
 end;
 
-function TIdCurveAnglesArithmetic.Divide(const A: TIdAngles; const ADivisor: Single): TIdAngles;
+function TIdCurveAnglesArithmetic.Divide(const AValue: TIdAngles; const ADivisor: Single): TIdAngles;
 begin
-  Result := A / ADivisor;
+  Result := AValue / ADivisor;
 end;
 
-function TIdCurveAnglesArithmetic.GetDimension(const A: TIdAngles): Integer;
+function TIdCurveAnglesArithmetic.GetDimension(const AValue: TIdAngles): Integer;
 begin
   Result := 3;
 end;
 
-function TIdCurveAnglesArithmetic.GetComponent(const A: TIdAngles; const AIndex: Integer): Single;
+function TIdCurveAnglesArithmetic.GetComponent(const AValue: TIdAngles; const AIndex: Integer): Single;
 begin
-  Result := A[AIndex];
+  Result := AValue[AIndex];
 end;
 
-procedure TIdCurveAnglesArithmetic.SetComponent(var A: TIdAngles; const AIndex: Integer;
+procedure TIdCurveAnglesArithmetic.SetComponent(var AValue: TIdAngles; const AIndex: Integer;
   const AComponent: Single);
 begin
-  A[AIndex] := AComponent;
+  AValue[AIndex] := AComponent;
 end;
 
 end.

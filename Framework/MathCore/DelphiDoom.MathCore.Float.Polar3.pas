@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Polar3;
 
 {$Q-}
@@ -34,10 +35,15 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
+    /// <summary>Polar coordinates from radius, theta and phi (angles in radians)</summary>
     class function Create(const ARadius, ATheta, APhi: Single): TIdPolar3; static;
+    /// <summary>Sets radius, theta and phi</summary>
     procedure SetValues(const ARadius, ATheta, APhi: Single);
+    /// <summary>Radius, theta and phi by index, from 0 to 2</summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
-    class operator Negative(const A: TIdPolar3): TIdPolar3;
+    /// <summary>The radius with both angles negated</summary>
+    class operator Negative(const AValue: TIdPolar3): TIdPolar3;
+    /// <summary>The same point in cartesian coordinates</summary>
     function ToVec3: TIdVec3;
   end;
 
@@ -70,9 +76,9 @@ begin
   PSingle(PByte(@Radius) + AIndex * SizeOf(Single))^ := AValue;
 end;
 
-class operator TIdPolar3.Negative(const A: TIdPolar3): TIdPolar3;
+class operator TIdPolar3.Negative(const AValue: TIdPolar3): TIdPolar3;
 begin
-  Result := Create(A.Radius, -A.Theta, -A.Phi);
+  Result := Create(AValue.Radius, -AValue.Theta, -AValue.Phi);
 end;
 
 function TIdPolar3.ToVec3: TIdVec3;
