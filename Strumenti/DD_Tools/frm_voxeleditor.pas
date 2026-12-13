@@ -123,6 +123,7 @@ type
     procedure FormClosed(ASender: TObject; var AAction: TCloseAction);
     procedure FormWheel(ASender: TObject; AShift: TShiftState; AWheelDelta: Integer; AMousePos: TPoint;
       var AHandled: Boolean);
+    class function RGB(ARed, AGreen, ABlue: Integer): TColor; static;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -162,7 +163,7 @@ const
   VK_ADD = $6B;
   VK_SUBTRACT = $6D;
 
-function RGB(ARed, AGreen, ABlue: Integer): TColor;
+class function TVoxelEditorForm.RGB(ARed, AGreen, ABlue: Integer): TColor;
 begin
   Result := TColor(ARed or (AGreen shl 8) or (ABlue shl 16));
 end;
