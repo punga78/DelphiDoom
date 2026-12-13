@@ -60,6 +60,8 @@ type
     Input: IQ3KeyInput;
     /// <summary>With -glwindow: the buttons the bindings press; its commands are on the console of the client</summary>
     Buttons: IQ3ButtonState;
+    /// <summary>With -glwindow: the "centerview" command; it is on the console of the client</summary>
+    CenterView: IQ3ViewCentering;
     /// <summary>With -glwindow: the console of the window and the line typed in it</summary>
     ConsoleLine: IQ3ConsoleLine;
     /// <summary>With -glwindow: the chat line; its commands are on the console of the client</summary>
@@ -144,6 +146,7 @@ begin
   // the console held the methods of these two
   Parts.BindCommands.Free;
   Parts.Buttons := nil;
+  Parts.CenterView := nil;
   Parts.ServerNetworkIntf := nil;
   Parts.ServerNetwork := nil;
   Parts.Wire.Free;

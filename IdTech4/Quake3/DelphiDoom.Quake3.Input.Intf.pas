@@ -75,6 +75,53 @@ type
     procedure Read(out ADeltaX, ADeltaY: Integer);
   end;
 
+  /// <summary>The cvars of CL_Init that make the user command, as read for one command</summary>
+  // stile-ok: S05 contratti dell'input
+  TQ3MoveSettings = record
+    /// <summary>cl_run</summary>
+    Run: Integer;
+    /// <summary>cl_freelook</summary>
+    FreeLook: Integer;
+    /// <summary>m_filter</summary>
+    MouseFilter: Boolean;
+    /// <summary>sensitivity</summary>
+    Sensitivity: Single;
+    /// <summary>cl_mouseAccel</summary>
+    MouseAccel: Single;
+    /// <summary>m_pitch</summary>
+    MousePitch: Single;
+    /// <summary>m_yaw</summary>
+    MouseYaw: Single;
+    /// <summary>m_forward</summary>
+    MouseForward: Single;
+    /// <summary>m_side</summary>
+    MouseSide: Single;
+    /// <summary>cl_yawspeed</summary>
+    YawSpeed: Single;
+    /// <summary>cl_pitchspeed</summary>
+    PitchSpeed: Single;
+    /// <summary>cl_anglespeedkey</summary>
+    AngleSpeedKey: Single;
+    /// <summary>The values the cvars are born with</summary>
+    class function Defaults: TQ3MoveSettings; static;
+  end;
+
+  /// <summary>Where the command maker reads how to move</summary>
+  // stile-ok: S05 contratti dell'input
+  IQ3MoveSettings = interface
+    ['{7B52E0D4-1C9A-4F38-B6E7-20A4D95C8F13}']
+    /// <summary>The settings as they are now</summary>
+    function Current: TQ3MoveSettings;
+  end;
+
+  /// <summary>A "centerview" that waits for the next command</summary>
+  // stile-ok: S05 contratti dell'input
+  IQ3ViewCentering = interface
+    ['{E3A9C71F-5D20-4B84-9A3E-C68F1B0D5274}']
+    /// <summary>True once after the view was asked to be centred</summary>
+    function TakeRequest: Boolean;
+  end;
+
   /// <summary>Makes the user commands of the client (CL_CreateCmd)</summary>
   // stile-ok: S05 contratti dell'input
   IQ3UserCmdSource = interface
@@ -84,5 +131,22 @@ type
   end;
 
 implementation
+
+{ TQ3MoveSettings }
+
+class function TQ3MoveSettings.Defaults: TQ3MoveSettings;
+begin
+  Result := Default(TQ3MoveSettings);
+  Result.Run := 1;
+  Result.FreeLook := 1;
+  Result.Sensitivity := 5;
+  Result.MousePitch := 0.022;
+  Result.MouseYaw := 0.022;
+  Result.MouseForward := 0.25;
+  Result.MouseSide := 0.25;
+  Result.YawSpeed := 140;
+  Result.PitchSpeed := 140;
+  Result.AngleSpeedKey := 1.5;
+end;
 
 end.

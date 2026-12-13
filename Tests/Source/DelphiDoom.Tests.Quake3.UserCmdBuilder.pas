@@ -13,7 +13,7 @@ interface
 
 uses
   DUnitX.TestFramework, DelphiDoom.Net.Q3.Types, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.Input.Intf,
-  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Tests.Quake3.InputRig;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Tests.Quake3.InputRig;
 
 type
   /// <summary>A mouse that moved what it was told, once</summary>
@@ -47,6 +47,18 @@ type
     function IsOpen: Boolean;
   end;
 
+  /// <summary>The cvars of the movement as a test wants them</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeMoveSettings = class(TInterfacedObject, IQ3MoveSettings)
+  public
+    /// <summary>The answer of Current</summary>
+    Values: TQ3MoveSettings;
+    /// <summary>Starts from the values the cvars are born with</summary>
+    constructor Create;
+    /// <inheritdoc/>
+    function Current: TQ3MoveSettings;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 la fixture e il suo finto
@@ -56,6 +68,10 @@ type
     FMouse: TQ3FakeMouseLook;
     FConsole: TQ3FakeConsoleState;
     FChat: TQ3FakeChatState;
+    FSettings: TQ3FakeMoveSettings;
+    FSettingsKeeper: IQ3MoveSettings;
+    FCenter: TQ3CenterViewCommand;
+    FCenterKeeper: IQ3ViewCentering;
     FSource: IQ3UserCmdSource;
     FContext: TQ3CommandContext;
     procedure Down(AKey: Integer);
@@ -104,6 +120,26 @@ type
     procedure ConLaConsoleApertaIlMouseDovrebbeEssereLettoEScartato;
     [Test]
     procedure ConLaChatApertaDovrebbeDareIlPulsanteDellaChatEGirareColMouse;
+    [Test]
+    procedure SenzaClRunIlTastoDellaVelocitaDovrebbeCorrere;
+    [Test]
+    procedure SensitivityDovrebbeScalareIlMouse;
+    [Test]
+    procedure MPitchNegativoDovrebbeInvertireIlMouse;
+    [Test]
+    procedure SenzaFreelookIlMouseInAvantiDovrebbeMuovere;
+    [Test]
+    procedure ConMLookIlMouseDovrebbeInclinareLaVistaSenzaFreelook;
+    [Test]
+    procedure LasciareMLookSenzaFreelookDovrebbeCentrareLaVista;
+    [Test]
+    procedure MFilterDovrebbeMediareDueLetture;
+    [Test]
+    procedure LAccelerazioneDovrebbeDipendereDallaVelocitaDelMouse;
+    [Test]
+    procedure ClYawSpeedDovrebbeCambiareLeFrecce;
+    [Test]
+    procedure CenterViewDovrebbeAnnullareIlDeltaDelloSnapshotUnaVolta;
   end;
 
 implementation
@@ -114,6 +150,17 @@ uses
 const
   ANGLE_PITCH = 0;
   ANGLE_YAW = 1;
+
+constructor TQ3FakeMoveSettings.Create;
+begin
+  inherited Create;
+  Values := TQ3MoveSettings.Defaults;
+end;
+
+function TQ3FakeMoveSettings.Current: TQ3MoveSettings;
+begin
+  Result := Values;
+end;
 
 function TQ3FakeChatState.IsActive: Boolean;
 begin
@@ -141,7 +188,11 @@ begin
   FMouse := TQ3FakeMouseLook.Create;
   FConsole := TQ3FakeConsoleState.Create;
   FChat := TQ3FakeChatState.Create;
-  FSource := TQ3UserCmdBuilder.Create(FRig.State, FRig.Buttons, FMouse, FConsole, FChat);
+  FSettings := TQ3FakeMoveSettings.Create;
+  FSettingsKeeper := FSettings;
+  FCenter := TQ3CenterViewCommand.Create;
+  FCenterKeeper := FCenter;
+  FSource := TQ3UserCmdBuilder.Create(FRig.State, FRig.Buttons, FMouse, FConsole, FChat, FSettings, FCenter);
   FContext := Default(TQ3CommandContext);
   FContext.ServerTime := 1000;
   FContext.Milliseconds := 50;
@@ -153,6 +204,8 @@ end;
 procedure TTestQ3UserCmdBuilder.TearDown;
 begin
   FSource := nil;
+  FSettingsKeeper := nil;
+  FCenterKeeper := nil;
   FRig.Free;
 end;
 
@@ -347,6 +400,112 @@ begin
   LCommand := Command;
   Assert.AreEqual(2, LCommand.Buttons);
   Assert.AreNotEqual<Integer>(0, LCommand.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.SenzaClRunIlTastoDellaVelocitaDovrebbeCorrere;
+var
+  LCommand: TQ3UserCmd;
+begin
+  FSettings.Values.Run := 0;
+  Down(Ord('W'));
+  LCommand := Command;
+  Assert.AreEqual<Integer>(64, LCommand.ForwardMove);
+  Assert.AreEqual<Integer>(16 or 2048, LCommand.Buttons);
+  Down(VK_SHIFT);
+  LCommand := Command;
+  Assert.AreEqual<Integer>(127, LCommand.ForwardMove);
+  Assert.AreEqual<Integer>(2048, LCommand.Buttons);
+end;
+
+procedure TTestQ3UserCmdBuilder.SensitivityDovrebbeScalareIlMouse;
+begin
+  // 10 * 10 * 0.022 = 2.2 degrees to the right
+  FSettings.Values.Sensitivity := 10;
+  FMouse.X := 10;
+  CheckAngle(Trunc(-2.2 * 65536 / 360) and $FFFF, Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.MPitchNegativoDovrebbeInvertireIlMouse;
+begin
+  FSettings.Values.MousePitch := -0.022;
+  FMouse.Y := 100;
+  CheckAngle(Trunc(-11.0 * 65536 / 360) and $FFFF, Command.Angles[ANGLE_PITCH]);
+end;
+
+procedure TTestQ3UserCmdBuilder.SenzaFreelookIlMouseInAvantiDovrebbeMuovere;
+var
+  LCommand: TQ3UserCmd;
+begin
+  // forwardmove = -0.25 * 20 * 5; the yaw turns all the same
+  FSettings.Values.FreeLook := 0;
+  FMouse.X := 100;
+  FMouse.Y := 20;
+  LCommand := Command;
+  Assert.AreEqual<Integer>(-25, LCommand.ForwardMove);
+  Assert.AreEqual<Integer>(0, LCommand.Angles[ANGLE_PITCH]);
+  CheckAngle(Trunc(-11.0 * 65536 / 360) and $FFFF, LCommand.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.ConMLookIlMouseDovrebbeInclinareLaVistaSenzaFreelook;
+var
+  LCommand: TQ3UserCmd;
+begin
+  FSettings.Values.FreeLook := 0;
+  FRig.Command('bind x +mlook');
+  Down(Ord('X'));
+  FMouse.Y := 100;
+  LCommand := Command;
+  CheckAngle(Trunc(11.0 * 65536 / 360), LCommand.Angles[ANGLE_PITCH]);
+  Assert.AreEqual<Integer>(0, LCommand.ForwardMove);
+end;
+
+procedure TTestQ3UserCmdBuilder.LasciareMLookSenzaFreelookDovrebbeCentrareLaVista;
+begin
+  FSettings.Values.FreeLook := 0;
+  FContext.DeltaPitch := 1000;
+  FRig.Command('bind x +mlook');
+  Down(Ord('X'));
+  FMouse.Y := 100;
+  Command;
+  Up(Ord('X'));
+  Assert.AreEqual<Integer>(64536, Command.Angles[ANGLE_PITCH]);
+end;
+
+procedure TTestQ3UserCmdBuilder.MFilterDovrebbeMediareDueLetture;
+begin
+  // 100 counts: 50 in the frame they come, 50 in the next one
+  FSettings.Values.MouseFilter := True;
+  FMouse.X := 100;
+  CheckAngle(Trunc(-5.5 * 65536 / 360) and $FFFF, Command.Angles[ANGLE_YAW]);
+  CheckAngle(Trunc(-11.0 * 65536 / 360) and $FFFF, Command.Angles[ANGLE_YAW]);
+  CheckAngle(Trunc(-11.0 * 65536 / 360) and $FFFF, Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.LAccelerazioneDovrebbeDipendereDallaVelocitaDelMouse;
+begin
+  // 100 counts in 50 ms: rate 2, sensitivity 5 + 2 * 1, 700 * 0.022 = 15.4 degrees
+  FSettings.Values.MouseAccel := 1;
+  FMouse.X := 100;
+  CheckAngle(Trunc(-15.4 * 65536 / 360) and $FFFF, Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.ClYawSpeedDovrebbeCambiareLeFrecce;
+begin
+  FSettings.Values.YawSpeed := 280;
+  Down(VK_LEFT);
+  CheckAngle(Trunc(14.0 * 65536 / 360), Command.Angles[ANGLE_YAW]);
+end;
+
+procedure TTestQ3UserCmdBuilder.CenterViewDovrebbeAnnullareIlDeltaDelloSnapshotUnaVolta;
+begin
+  // IN_CenterView: -SHORT2ANGLE(1000), which goes back into the command as 65536 - 1000
+  FContext.DeltaPitch := 1000;
+  FMouse.Y := 100;
+  Command;
+  FCenter.CenterView;
+  Assert.AreEqual<Integer>(64536, Command.Angles[ANGLE_PITCH]);
+  FMouse.Y := 100;
+  CheckAngle(Trunc((11.0 - 1000 * 360 / 65536) * 65536 / 360), Command.Angles[ANGLE_PITCH]);
 end;
 
 initialization
