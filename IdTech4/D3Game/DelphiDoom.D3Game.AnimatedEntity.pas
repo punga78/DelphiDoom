@@ -66,6 +66,8 @@ type
     procedure SetModel(const AModelName: AnsiString); override;
     /// <summary>idAnimatedEntity::Think: physics, animation, presentation</summary>
     procedure Think; override;
+    /// <inheritdoc/>
+    function HasSkeleton: Boolean; override;
     /// <summary>The <c>EVENT</c> lines of the joints</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const ADefinitions: TDoomScriptEventRegistry); static;
     /// <summary>The animator of the entity</summary>
@@ -185,6 +187,11 @@ begin
   FAnimator.GetBounds(Game.GetTime, FModelBounds);
   UpdateVisuals;
   FAnimator.ClearForceUpdate;
+end;
+
+function TD3AnimatedEntity.HasSkeleton: Boolean;
+begin
+  Result := True;
 end;
 
 procedure TD3AnimatedEntity.Think;

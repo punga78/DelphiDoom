@@ -197,15 +197,11 @@ end;
 procedure TD3Animated.PostAnimDone(const AIndex: Integer);
 var
   LLength: Integer;
-  LArgs: TDoomScriptEventArgs;
 begin
   LLength := Animator.CurrentAnim(ANIMCHANNEL_ALL)^.PlayLength;
   if LLength < 0 then
     Exit;
-  LArgs := Default(TDoomScriptEventArgs);
-  LArgs[0].Kind := 'd';
-  LArgs[0].IntValue := AIndex;
-  PostEventMS(Animation.FindEvent(SAnimDoneEvent), LLength, LArgs);
+  PostEventMS(Animation.FindEvent(SAnimDoneEvent), LLength, [TDoomScriptConvert.IntArg(AIndex)]);
 end;
 
 procedure TD3Animated.StartCycle(const ACycle, AIndex: Integer);

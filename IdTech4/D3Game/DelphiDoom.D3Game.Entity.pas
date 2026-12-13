@@ -381,6 +381,8 @@ type
       const ARemoveItem: Integer): Boolean;
     /// <summary><c>IsType( idPlayer::Type )</c>: false; <c>TD3Player</c> says true</summary>
     function IsPlayer: Boolean; virtual;
+    /// <summary>idEntity::GetAnimator answers something: the entity has the joints of a skeletal model</summary>
+    function HasSkeleton: Boolean; virtual;
     /// <summary>idPlayer::FindInventoryItem: the item with that name is in the inventory (an entity has none)</summary>
     function FindInventoryItem(const AName: AnsiString): Boolean; virtual;
     /// <summary>idPlayer::RemoveInventoryItem</summary>
@@ -1633,10 +1635,17 @@ begin
   LOrientated := FSpawnArgs.GetBool('bindOrientated', '1');
   if not Assigned(LParent) then
     Exit;
-  // bind to a joint of the skeletal model of the parent: none has a skeleton here
+  // bind to a joint of the skeletal model of the parent
   if FSpawnArgs.GetString('bindToJoint', '', LJoint) and (Length(LJoint) > 0) then
-    FWorld.Error(AnsiString(Format('Cannot bind to joint ''%s'' on ''%s''.  Entity does not support skeletal models.',
-      [string(LJoint), string(FName)])))
+  begin
+    if not LParent.HasSkeleton then
+      FWorld.Error(AnsiString(Format('Cannot bind to joint ''%s'' on ''%s''.  Entity does not support skeletal models.',
+        [string(LJoint), string(FName)])));
+    // idEntity::BindToJoint is not ported: the entity follows the parent and not its joint
+    FGame.Warning(AnsiString(Format('Binding to joint ''%s'' is not available: ''%s'' is bound to its parent',
+      [string(LJoint), string(FName)])));
+    Bind(LParent, LOrientated);
+  end
   // bind to a body of the physics object of the parent
   else if FSpawnArgs.GetInt('bindToBody', '0', LBodyId) then
     BindToBody(LParent, LBodyId, LOrientated)
@@ -1776,6 +1785,11 @@ begin
 end;
 
 function TD3Entity.IsPlayer: Boolean;
+begin
+  Result := False;
+end;
+
+function TD3Entity.HasSkeleton: Boolean;
 begin
   Result := False;
 end;
