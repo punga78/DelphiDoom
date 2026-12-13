@@ -45,6 +45,7 @@ type
     function LoadDatSet(const AName: string; AWidth, AHeight: Integer): TXcomSurfaceSet;
     function LoadScreen(const AName: string): TXcomSurface;
     procedure ReadPalettes;
+    class procedure ModifyUnitInfoBackground(ASurface: TXcomSurface); static;
   public
     /// <param name="AFiles">The files of the mod (UFOGRAPH, UNITS, TERRAIN, GEODATA)</param>
     /// <param name="ARules">The rules, for the extra sprites and the tints of the transparency tables</param>
@@ -183,7 +184,7 @@ begin
 end;
 
 // Mod::modResources: the battlescape info screen gets its rows nine pixels apart
-procedure ModifyUnitInfoBackground(ASurface: TXcomSurface);
+class procedure TXcomBattleGraphics.ModifyUnitInfoBackground(ASurface: TXcomSurface);
 var
   LX, LY: Integer;
 begin
