@@ -1205,7 +1205,7 @@ begin
       begin
         // haleyjd 09/16/10: [STRIFE] using forcefields hurts
         TInteractionRoutines.P_DamageMobj(thing, nil, nil, 16);
-        P_Thrust(thing.player, thing.angle + ANG180, 125 * FRACUNIT div 16);
+        TPlayerThinkRoutines.P_Thrust(thing.player, thing.angle + ANG180, 125 * FRACUNIT div 16);
       end;
 
     151, // villsa [STRIFE] BlzOpenDoor Gold key

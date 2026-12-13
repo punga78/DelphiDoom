@@ -950,42 +950,42 @@ begin
 
     201, 202, 203: // Scroll_North_xxx
       begin
-        P_Thrust(player, ANG90, pushTab[sector.special - 201]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG90, pushTab[sector.special - 201]);
       end;
 
     204, 205, 206: // Scroll_East_xxx
       begin
-        P_Thrust(player, 0, pushTab[sector.special - 204]);
+        TPlayerThinkRoutines.P_Thrust(player, 0, pushTab[sector.special - 204]);
       end;
 
     207, 208, 209: // Scroll_South_xxx
       begin
-        P_Thrust(player, ANG270, pushTab[sector.special - 207]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG270, pushTab[sector.special - 207]);
       end;
 
     210, 211, 212: // Scroll_West_xxx
       begin
-        P_Thrust(player, ANG180, pushTab[sector.special - 210]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG180, pushTab[sector.special - 210]);
       end;
 
     213, 214, 215: // Scroll_NorthWest_xxx
       begin
-        P_Thrust(player, ANG90 + ANG45, pushTab[sector.special - 213]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG90 + ANG45, pushTab[sector.special - 213]);
       end;
 
     216, 217, 218: // Scroll_NorthEast_xxx
       begin
-        P_Thrust(player, ANG45, pushTab[sector.special - 216]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG45, pushTab[sector.special - 216]);
       end;
 
     219, 220, 221: // Scroll_SouthEast_xxx
       begin
-        P_Thrust(player, ANG270 + ANG45, pushTab[sector.special - 219]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG270 + ANG45, pushTab[sector.special - 219]);
       end;
 
     222, 223, 224: // Scroll_SouthWest_xxx
       begin
-        P_Thrust(player, ANG180 + ANG45, pushTab[sector.special - 222]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG180 + ANG45, pushTab[sector.special - 222]);
       end;
 
     40, 41, 42, 43, 44, 45,

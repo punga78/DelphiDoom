@@ -596,7 +596,7 @@ begin
   // haleyjd 20110205: air control thrust should be 256, not cmd.forwardmove
   if not onground and (player.cheats and CF_LOWGRAVITY = 0) and (cmd.forwardmove <> 0) then
   begin
-    P_Thrust(player, player.mo.angle, 256);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, 256);
   end
   else
   begin
@@ -609,12 +609,12 @@ begin
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.forwardmove <> 0) and
        (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
-      P_Thrust(player, player.mo.angle, cmd.forwardmove * movefactor);
+      TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * movefactor);
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.sidemove <> 0) and
        (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
-      P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
+      TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
   end;
 
   // JVAL: Adjust speed while flying

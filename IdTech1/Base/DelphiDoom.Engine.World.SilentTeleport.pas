@@ -171,7 +171,7 @@ begin
               player.deltaviewheight := 0;
 
               // Set player's view according to the newly set parameters
-              P_CalcHeight(player);
+              TPlayerThinkRoutines.P_CalcHeight(player);
 
               // Reset the delta to have the same dynamics as before
               player.deltaviewheight := deltaviewheight;
@@ -302,7 +302,7 @@ begin
         player.deltaviewheight := 0;
 
         // Set player's view according to the newly set parameters
-        P_CalcHeight(player);
+        TPlayerThinkRoutines.P_CalcHeight(player);
 
         // Reset the delta to have the same dynamics as before
         player.deltaviewheight := deltaviewheight;

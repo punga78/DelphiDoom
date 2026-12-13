@@ -607,7 +607,7 @@ begin
   // killough 3/27/98: prevent recoil in no-clipping mode
   if player.mo.flags and MF_NOCLIP = 0 then
     if player.mo.flags4_ex and MF4_EX_RECOIL <> 0 then
-      P_Thrust(player, ANG180 + player.mo.angle,
+      TPlayerThinkRoutines.P_Thrust(player, ANG180 + player.mo.angle,
                2048 * recoil_values[Ord(player.readyweapon)]);  // phares
 end;
 

@@ -349,7 +349,7 @@ begin
 
   for i := 0 to MAXPLAYERS - 1 do
     if TGameSession.PlayerInGame[i] then
-      P_PlayerThink(@TGameSession.Players[i]);
+      TPlayerThinkRoutines.P_PlayerThink(@TGameSession.Players[i]);
 
 {$IFDEF HEXEN}
   if TimerGame <> 0 then

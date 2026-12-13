@@ -602,11 +602,11 @@ begin
 
   if (cmd.forwardmove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle, cmd.forwardmove * mfactor);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * mfactor);
 
   if (cmd.sidemove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * mfactor);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * mfactor);
 
   // JVAL: Adjust speed while flying, bye-bye compatibility :(
   if onair and (player.mo.z > player.mo.floorz) then

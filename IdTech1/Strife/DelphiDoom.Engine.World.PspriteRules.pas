@@ -591,7 +591,7 @@ begin
   player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] :=
     player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] - 30;
   P_SpawnPlayerMissile(player.mo, Ord(MT_TORPEDO));
-  P_Thrust(player, player.mo.angle + ANG180, 512000);
+  TPlayerThinkRoutines.P_Thrust(player, player.mo.angle + ANG180, 512000);
 end;
 
 //==============================================================================
@@ -830,7 +830,7 @@ begin
       thrust := (damage * (FRACUNIT div 8) * 100) div player.mo.mass
     else
       thrust := (damage * (FRACUNIT div 8) * 100) div 500;
-    P_Thrust(player, player.mo.angle + ANG180, thrust);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle + ANG180, thrust);
   end;
 
   // restore armor

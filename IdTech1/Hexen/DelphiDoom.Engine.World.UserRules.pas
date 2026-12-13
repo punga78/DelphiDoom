@@ -279,7 +279,7 @@ begin
 
   player.lookdir16 := player.lookdir * 16;
 
-  P_SlopesCalcHeight(player); // JVAL: Slopes
+  TPlayerThinkRoutines.P_SlopesCalcHeight(player); // JVAL: Slopes
 
   if (player.attacker <> nil) and (player.attacker <> player.mo) then
   begin
@@ -571,7 +571,7 @@ begin
 
   if player.playerstate = PST_DEAD then
   begin
-    P_DeathThink(player);
+    TPlayerThinkRoutines.P_DeathThink(player);
     exit;
   end;
 
@@ -591,7 +591,7 @@ begin
   end
   else
   begin
-    P_MovePlayer(player);
+    TPlayerThinkRoutines.P_MovePlayer(player);
     pmo := player.mo;
     if (player.powers[Ord(pw_speed)] > 0) and
        (TTickState.LevelTime and 1 = 0) and
@@ -630,7 +630,7 @@ begin
     end;
   end;
 
-  P_SlopesCalcHeight(player); // JVAL: Slopes
+  TPlayerThinkRoutines.P_SlopesCalcHeight(player); // JVAL: Slopes
 
   // JVAL: 3d Floors
   sec := Psubsector_t(player.mo.subsector).sector;
@@ -1706,11 +1706,11 @@ begin
 
   if (cmd.forwardmove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle, cmd.forwardmove * 2048);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * 2048);
 
   if (cmd.sidemove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * 2048);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * 2048);
 
   // JVAL: Adjust speed while flying, bye-bye compatibility :(
   if onair and (player.mo.z > player.mo.floorz) then

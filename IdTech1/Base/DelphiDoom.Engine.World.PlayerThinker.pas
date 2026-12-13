@@ -116,7 +116,7 @@ begin
 
   if player.playerstate = PST_DEAD then
   begin
-    P_DeathThink(player);
+    TPlayerThinkRoutines.P_DeathThink(player);
     exit;
   end;
 
@@ -131,9 +131,9 @@ begin
   if player.mo.reactiontime <> 0 then
     player.mo.reactiontime := player.mo.reactiontime - 1
   else
-    P_MovePlayer(player);
+    TPlayerThinkRoutines.P_MovePlayer(player);
 
-  P_SlopesCalcHeight(player); // JVAL: Slopes
+  TPlayerThinkRoutines.P_SlopesCalcHeight(player); // JVAL: Slopes
 
   // JVAL: 3d Floors
   sec := Psubsector_t(player.mo.subsector).sector;

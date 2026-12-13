@@ -2151,7 +2151,7 @@ begin
         force := (tagval mod 10) * 4096;
         angle := (tagval div 10) * $20000000;
 
-        P_Thrust(player, angle, force);
+        TPlayerThinkRoutines.P_Thrust(player, angle, force);
       end;
   end;
 
