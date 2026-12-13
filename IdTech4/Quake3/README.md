@@ -164,6 +164,7 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 
 ## Differenze dal C e cose non fatte
 
+- **Luminosita'**: il C riscrive in `r_gamma` e `r_intensity` i valori limitati (0.5..3, almeno 1); qui il limite agisce solo sui texel e la cvar resta come e' stata scritta (`r_intensity` e' `CVAR_LATCH` nel C, qui si legge comunque solo all'avvio).
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
 - **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.

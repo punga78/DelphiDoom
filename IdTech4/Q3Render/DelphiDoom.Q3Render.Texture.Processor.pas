@@ -186,9 +186,10 @@ begin
       LTable[LValue] := LStep
     else
     begin
+      // i/255.0f and 1.0f/g are floats in the C, pow works in double
       LBase := LStep / High(Byte);
       LExponent := 1 / LGamma;
-      LTable[LValue] := Min(High(Byte), Trunc(High(Byte) * Power(LBase, LExponent) + 0.5));
+      LTable[LValue] := Min(High(Byte), Trunc(High(Byte) * Power(Double(LBase), Double(LExponent)) + 0.5));
     end;
   end;
   LResult := AImage;
