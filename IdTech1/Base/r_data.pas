@@ -400,8 +400,10 @@ type
     class function R_RendererProfile: TRendererProfile; static;
   private
     class function R_NameHash: IStringHashTable; static;
+{$IFNDEF OPENGL}
     class procedure R_GenerateCompositeInto(const ATextureNumber: integer; ABlock: PByteArray); static;
     class procedure R_GenerateComposite(const ATextureNumber: integer); static;
+{$ENDIF}
     class procedure R_GenerateLookup(const ATextureNumber: integer); static;
     class procedure R_InitTextures(const ALoader: ITextureDefsLoader); static;
     class function R_FlatTerrainType(const AFlatname: string): integer; static;
@@ -712,6 +714,8 @@ begin
   composite_rebuilder := ARebuilder;
 end;
 
+{$IFNDEF OPENGL}
+
 //==============================================================================
 //
 // Graphics.
@@ -838,6 +842,7 @@ begin
   //  it is purgable from zone memory.
   Z_ChangeTag(LBlock, PU_CACHE);
 end;
+{$ENDIF}
 
 //==============================================================================
 //
