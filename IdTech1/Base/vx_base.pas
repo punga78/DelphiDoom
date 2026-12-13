@@ -50,6 +50,7 @@ const
   VX_FLG_CLIPPED = 1;
 
 type
+  // stile-ok: S06 historic engine type name
   voxelmanageritem_t = record
     name: string[64];
     offset:
@@ -71,12 +72,14 @@ type
   voxelmanageritem_tArray = array[0..$FFF] of voxelmanageritem_t;
   Pvoxelmanageritem_tArray = ^voxelmanageritem_tArray;
 
+  // stile-ok: S05,S06 historic engine type name
   voxelmanager_t = record
     size: integer;
     items: Pvoxelmanageritem_tArray;
   end;
 
 type
+  // stile-ok: S05,S06 historic engine type name
   voxelstate_t = record
     voxelidx: integer;  // index to voxelmanager item
     frame: integer;
@@ -121,7 +124,7 @@ procedure VX_ConfigureVoxels(const AParser: IVoxelDefinitionParser; const ASink:
 // The index of the voxel with this name, -1 if it is not there
 //
 //==============================================================================
-function VX_FindVoxel(const name: string): integer;
+function VX_FindVoxel(const AName: string): integer;
 
 //==============================================================================
 //
@@ -130,24 +133,54 @@ function VX_FindVoxel(const name: string): integer;
 // answer is its index
 //
 //==============================================================================
-function VX_AddVoxel(const item: voxelmanageritem_t): integer;
+function VX_AddVoxel(const AItem: voxelmanageritem_t): integer;
 
 //==============================================================================
 //
 // VX_AddVoxelState
 //
 //==============================================================================
-procedure VX_AddVoxelState(const item: voxelstate_t);
+procedure VX_AddVoxelState(const AItem: voxelstate_t);
 
 //==============================================================================
 //
 // VX_CheckVoxelSprite
 //
 //==============================================================================
-procedure VX_CheckVoxelSprite(const sprname: string; const voxelsrc: string);
+procedure VX_CheckVoxelSprite(const ASprname: string; const AVoxelsrc: string);
 
 var
   voxelspritenames: TDStringList;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
+  TVoxelRoutines = class sealed
+  strict private
+    class procedure SC_DoParseVoxelDefinition(const AInText: string); static;
+    class procedure SC_ParseVoxelDefinition(const AInText: string); static;
+    class procedure SC_ParseVoxelDefinitions; static;
+    class procedure Cmd_VoxelMapping; static;
+  public
+    /// <summary>Empties the voxel manager and reads the VOXELDEF lumps and PK3 entries.</summary>
+    class procedure VX_InitVoxels; static;
+    /// <summary>Frees the models, the sprite names and the arrays of the voxel manager.</summary>
+    class procedure VX_VoxelsDone; static;
+    /// <summary>Gives the VOXELDEF parser, its sink and the script preprocessor (composition root).</summary>
+    class procedure VX_ConfigureVoxels(const AParser: IVoxelDefinitionParser; const ASink: IVoxelDefinitionSink;
+      const APreprocessor: IScriptTextPreprocessor); static;
+    /// <summary>The index of the voxel with this name, -1 if it is not there.</summary>
+    class function VX_FindVoxel(const AName: string): integer; static;
+    /// <summary>Adds an item with its model and returns its index.</summary>
+    class function VX_AddVoxel(const AItem: voxelmanageritem_t): integer; static;
+    /// <summary>Links a voxel to a state; a negative state is ignored.</summary>
+    class procedure VX_AddVoxelState(const AItem: voxelstate_t); static;
+    /// <summary>Records the sprite frames drawn by a voxel (first one parsed wins).</summary>
+    class procedure VX_CheckVoxelSprite(const ASprname: string; const AVoxelsrc: string); static;
+  end;
 
 implementation
 
@@ -167,19 +200,61 @@ var
   vx_definitionsink: IVoxelDefinitionSink = nil;
   vx_preprocessor: IScriptTextPreprocessor = nil;
 
+const
+  SPRITEFRAMECHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]';
+
+const
+  VOXELDEFLUMPNAME = 'VOXELDEF';
+
+procedure VX_InitVoxels;
+begin
+  TVoxelRoutines.VX_InitVoxels;
+end;
+
+procedure VX_VoxelsDone;
+begin
+  TVoxelRoutines.VX_VoxelsDone;
+end;
+
+procedure VX_ConfigureVoxels(
+  const AParser: IVoxelDefinitionParser; const ASink: IVoxelDefinitionSink; const APreprocessor: IScriptTextPreprocessor);
+begin
+  TVoxelRoutines.VX_ConfigureVoxels(AParser, ASink, APreprocessor);
+end;
+
+function VX_FindVoxel(const AName: string): integer;
+begin
+  Result := TVoxelRoutines.VX_FindVoxel(AName);
+end;
+
+function VX_AddVoxel(const AItem: voxelmanageritem_t): integer;
+begin
+  Result := TVoxelRoutines.VX_AddVoxel(AItem);
+end;
+
+procedure VX_AddVoxelState(const AItem: voxelstate_t);
+begin
+  TVoxelRoutines.VX_AddVoxelState(AItem);
+end;
+
+procedure VX_CheckVoxelSprite(const ASprname: string; const AVoxelsrc: string);
+begin
+  TVoxelRoutines.VX_CheckVoxelSprite(ASprname, AVoxelsrc);
+end;
+
 //==============================================================================
 //
 // VX_FindVoxel
 //
 //==============================================================================
-function VX_FindVoxel(const name: string): integer;
+class function TVoxelRoutines.VX_FindVoxel(const AName: string): integer;
 var
-  check: string[64];
+  LCheck: string[64];
 begin
   // the names are kept as string[64]: the comparison is the one of the old VX_AddVoxel
-  check := ShortString(name);
+  LCheck := ShortString(AName);
   for result := 0 to voxelmanager.size - 1 do
-    if voxelmanager.items[result].name = check then
+    if voxelmanager.items[result].name = LCheck then
       exit;
   result := -1;
 end;
@@ -189,21 +264,21 @@ end;
 // VX_AddVoxel
 //
 //==============================================================================
-function VX_AddVoxel(const item: voxelmanageritem_t): integer;
+class function TVoxelRoutines.VX_AddVoxel(const AItem: voxelmanageritem_t): integer;
 var
-  voxelinf: Pvoxelmanageritem_t;
+  LVoxelInfo: Pvoxelmanageritem_t;
 begin
   realloc(pointer(voxelmanager.items), voxelmanager.size * SizeOf(voxelmanageritem_t), (1 + voxelmanager.size) * SizeOf(voxelmanageritem_t));
   result := voxelmanager.size;
-  voxelinf := @voxelmanager.items[result];
-  voxelinf.name := item.name;
-  voxelinf.offset := item.offset;
-  voxelinf.scale := item.scale;
-  voxelinf.angleoffset := item.angleoffset;
-  voxelinf.droppedspin := item.droppedspin;
-  voxelinf.placedspin := item.placedspin;
-  voxelinf.flags := item.flags;
-  voxelinf.voxel := item.voxel;
+  LVoxelInfo := @voxelmanager.items[result];
+  LVoxelInfo.name := AItem.name;
+  LVoxelInfo.offset := AItem.offset;
+  LVoxelInfo.scale := AItem.scale;
+  LVoxelInfo.angleoffset := AItem.angleoffset;
+  LVoxelInfo.droppedspin := AItem.droppedspin;
+  LVoxelInfo.placedspin := AItem.placedspin;
+  LVoxelInfo.flags := AItem.flags;
+  LVoxelInfo.voxel := AItem.voxel;
 
   inc(voxelmanager.size);
 end;
@@ -213,21 +288,18 @@ end;
 // VX_AddVoxelState
 //
 //==============================================================================
-procedure VX_AddVoxelState(const item: voxelstate_t);
+class procedure TVoxelRoutines.VX_AddVoxelState(const AItem: voxelstate_t);
 begin
-  if item.state < 0 then
+  if AItem.state < 0 then
     exit;
 
   realloc(pointer(voxelstates), numvoxelstates * SizeOf(voxelstate_t), (1 + numvoxelstates) * SizeOf(voxelstate_t));
-  voxelstates[numvoxelstates] := item;
-  if states[item.state].voxels = nil then
-    states[item.state].voxels := TDNumberList.Create;
-  states[item.state].voxels.Add(numvoxelstates);
+  voxelstates[numvoxelstates] := AItem;
+  if not Assigned(states[AItem.state].voxels) then
+    states[AItem.state].voxels := TDNumberList.Create;
+  states[AItem.state].voxels.Add(numvoxelstates);
   inc(numvoxelstates);
 end;
-
-const
-  SPRITEFRAMECHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]';
 
 //==============================================================================
 //
@@ -237,34 +309,31 @@ const
 //    Only one voxel (first parsed) per sprite though
 //
 //==============================================================================
-procedure VX_CheckVoxelSprite(const sprname: string; const voxelsrc: string);
+class procedure TVoxelRoutines.VX_CheckVoxelSprite(const ASprname: string; const AVoxelsrc: string);
 var
-  s1, s2, check: string;
-  i: integer;
+  LBaseName, LExtension, LCheck: string;
+  LI: integer;
 begin
-  splitstring_ch(fname(sprname), s1, s2, '.');
-  check := strupper(s1);
-  if Length(check) = 4 then
+  splitstring_ch(fname(ASprname), LBaseName, LExtension, '.');
+  LCheck := strupper(LBaseName);
+  if Length(LCheck) = 4 then
   begin
-    for i := 1 to Length(SPRITEFRAMECHARS) do
-      if voxelspritenames.IndexOfName(check + SPRITEFRAMECHARS[i]) < 0 then
-        voxelspritenames.Add(check + SPRITEFRAMECHARS[i] + '0' + '=' + strupper(voxelsrc));
+    for LI := 1 to Length(SPRITEFRAMECHARS) do
+      if voxelspritenames.IndexOfName(LCheck + SPRITEFRAMECHARS[LI]) < 0 then
+        voxelspritenames.Add(LCheck + SPRITEFRAMECHARS[LI] + '0' + '=' + strupper(AVoxelsrc));
   end
-  else if Length(check) = 5 then
+  else if Length(LCheck) = 5 then
   begin
-    if voxelspritenames.IndexOfName(check) < 0 then
-      voxelspritenames.Add(check + '0' + '=' + strupper(voxelsrc));
+    if voxelspritenames.IndexOfName(LCheck) < 0 then
+      voxelspritenames.Add(LCheck + '0' + '=' + strupper(AVoxelsrc));
   end
-  else if Length(check) = 6 then
+  else if Length(LCheck) = 6 then
   begin
-    if check[6] = '0' then
-      if voxelspritenames.IndexOfName(check) < 0 then
-        voxelspritenames.Add(check + '=' + strupper(voxelsrc));
+    if LCheck[6] = '0' then
+      if voxelspritenames.IndexOfName(LCheck) < 0 then
+        voxelspritenames.Add(LCheck + '=' + strupper(AVoxelsrc));
   end;
 end;
-
-const
-  VOXELDEFLUMPNAME = 'VOXELDEF';
 
 //==============================================================================
 // SC_DoParseVoxelDefinition
@@ -273,32 +342,32 @@ const
 // JVAL: Parse VOXELDEF LUMP
 //
 //==============================================================================
-procedure SC_DoParseVoxelDefinition(const in_text: string);
+class procedure TVoxelRoutines.SC_DoParseVoxelDefinition(const AInText: string);
 var
-  slist: TDStringList;
-  i: integer;
+  LLines: TDStringList;
+  LI: integer;
 begin
   if devparm then
   begin
     printf('--------'#13#10);
     printf('SC_ParseVoxelDefinition(): Parsing %s lump:'#13#10, [VOXELDEFLUMPNAME]);
 
-    slist := TDStringList.Create;
+    LLines := TDStringList.Create;
     try
-      slist.Text := in_text;
-      for i := 0 to slist.Count - 1 do
-        printf('%s: %s'#13#10, [IntToStrZFill(6, i + 1), slist[i]]);
+      LLines.Text := AInText;
+      for LI := 0 to LLines.Count - 1 do
+        printf('%s: %s'#13#10, [IntToStrZFill(6, LI + 1), LLines[LI]]);
     finally
-      slist.Free;
+      LLines.Free;
     end;
 
     printf('--------'#13#10);
   end;
 
-  if (vx_definitionparser = nil) or (vx_definitionsink = nil) then
+  if not Assigned(vx_definitionparser) or not Assigned(vx_definitionsink) then
     I_Error('SC_ParseVoxelDefinition(): The VOXELDEF parser is not configured');
 
-  vx_definitionparser.Parse(in_text, vx_definitionsink);
+  vx_definitionparser.Parse(AInText, vx_definitionsink);
 end;
 
 //==============================================================================
@@ -306,7 +375,7 @@ end;
 // VX_ConfigureVoxels
 //
 //==============================================================================
-procedure VX_ConfigureVoxels(const AParser: IVoxelDefinitionParser; const ASink: IVoxelDefinitionSink;
+class procedure TVoxelRoutines.VX_ConfigureVoxels(const AParser: IVoxelDefinitionParser; const ASink: IVoxelDefinitionSink;
   const APreprocessor: IScriptTextPreprocessor);
 begin
   vx_definitionparser := AParser;
@@ -319,11 +388,11 @@ end;
 // SC_ParseVoxelDefinition
 //
 //==============================================================================
-procedure SC_ParseVoxelDefinition(const in_text: string);
+class procedure TVoxelRoutines.SC_ParseVoxelDefinition(const AInText: string);
 begin
-  if vx_preprocessor = nil then
+  if not Assigned(vx_preprocessor) then
     I_Error('SC_ParseVoxelDefinition(): the preprocessor of VOXELDEF is not configured (ComposeEngine was not called)');
-  SC_DoParseVoxelDefinition(vx_preprocessor.Preprocess(in_text, false));
+  SC_DoParseVoxelDefinition(vx_preprocessor.Preprocess(AInText, false));
 end;
 
 //==============================================================================
@@ -332,31 +401,31 @@ end;
 // JVAL: Parse all VOXELDEF lumps
 //
 //==============================================================================
-procedure SC_ParseVoxelDefinitions;
+class procedure TVoxelRoutines.SC_ParseVoxelDefinitions;
 var
-  i: integer;
+  LI: integer;
 {$IFNDEF OPENGL}
-  j: integer;
-  radius: integer;
+  LJ: integer;
+  LRadius: integer;
 {$ENDIF}
 begin
 // Retrive voxeldef lumps
-  for i := 0 to TWadRoutines.W_NumLumps - 1 do
-    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(i)) = VOXELDEFLUMPNAME then
-      SC_ParseVoxelDefinition(TWadRoutines.W_TextLumpNum(i));
+  for LI := 0 to TWadRoutines.W_NumLumps - 1 do
+    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LI)) = VOXELDEFLUMPNAME then
+      SC_ParseVoxelDefinition(TWadRoutines.W_TextLumpNum(LI));
 
   TPakRoutines.PAK_StringIterator(VOXELDEFLUMPNAME, SC_ParseVoxelDefinition);
   TPakRoutines.PAK_StringIterator(VOXELDEFLUMPNAME + '.txt', SC_ParseVoxelDefinition);
 
 {$IFNDEF OPENGL}
-  for i := 0 to numstates - 1 do
+  for LI := 0 to numstates - 1 do
   begin
-    radius := 0;
-    if states[i].voxels <> nil then
-      for j := 0 to states[i].voxels.Count - 1 do
-        if voxelmanager.items[voxelstates[states[i].voxels.Numbers[j]].voxelidx].voxel.radius > radius then
-          radius := voxelmanager.items[voxelstates[states[i].voxels.Numbers[j]].voxelidx].voxel.radius;
-    states[i].voxelradius := 2 * radius;
+    LRadius := 0;
+    if Assigned(states[LI].voxels) then
+      for LJ := 0 to states[LI].voxels.Count - 1 do
+        if voxelmanager.items[voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius > LRadius then
+          LRadius := voxelmanager.items[voxelstates[states[LI].voxels.Numbers[LJ]].voxelidx].voxel.radius;
+    states[LI].voxelradius := 2 * LRadius;
   end;
 {$ENDIF}
 end;
@@ -366,22 +435,22 @@ end;
 // Cmd_VoxelMapping
 //
 //==============================================================================
-procedure Cmd_VoxelMapping;
+class procedure TVoxelRoutines.Cmd_VoxelMapping;
 var
-  i: integer;
-  mapped: boolean;
+  LI: integer;
+  LMapped: boolean;
 begin
-  for i := 0 to nummobjtypes - 1 do
+  for LI := 0 to nummobjtypes - 1 do
   begin
-    mapped := false;
-    if mobjinfo[i].spawnstate > 0 then
-      if states[mobjinfo[i].spawnstate].voxels <> nil then
-        if states[mobjinfo[i].spawnstate].voxels.Count > 0 then
-          mapped := True;
-    if mapped then
-      printf('%s -> voxel mapped'#13#10, [mobjinfo[i].name])
+    LMapped := false;
+    if mobjinfo[LI].spawnstate > 0 then
+      if Assigned(states[mobjinfo[LI].spawnstate].voxels) then
+        if states[mobjinfo[LI].spawnstate].voxels.Count > 0 then
+          LMapped := True;
+    if LMapped then
+      printf('%s -> voxel mapped'#13#10, [mobjinfo[LI].name])
     else
-      printf('%s -> voxel unmapped'#13#10, [mobjinfo[i].name]);
+      printf('%s -> voxel unmapped'#13#10, [mobjinfo[LI].name]);
   end;
 end;
 
@@ -390,7 +459,7 @@ end;
 // VX_InitVoxels
 //
 //==============================================================================
-procedure VX_InitVoxels;
+class procedure TVoxelRoutines.VX_InitVoxels;
 begin
   voxelmanager.size := 0;
   voxelmanager.items := nil;
@@ -398,8 +467,8 @@ begin
   voxelstates := nil;
   voxelspritenames := TDStringList.Create;
   printf('SC_ParseVoxelDefinitions: Parsing VOXELDEF lumps.'#13#10);
-  SC_ParseVoxelDefinitions;
-  C_AddCmd('voxelmapping', @Cmd_VoxelMapping);
+  TVoxelRoutines.SC_ParseVoxelDefinitions;
+  C_AddCmd('voxelmapping', @TVoxelRoutines.Cmd_VoxelMapping);
 end;
 
 //==============================================================================
@@ -407,16 +476,16 @@ end;
 // VX_VoxelsDone
 //
 //==============================================================================
-procedure VX_VoxelsDone;
+class procedure TVoxelRoutines.VX_VoxelsDone;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to voxelmanager.size - 1 do
+  for LI := 0 to voxelmanager.size - 1 do
   begin
-    if voxelmanager.items[i].voxel <> nil then
+    if Assigned(voxelmanager.items[LI].voxel) then
     begin
-      voxelmanager.items[i].voxel.Free;
-      voxelmanager.items[i].voxel := nil;
+      voxelmanager.items[LI].voxel.Free;
+      voxelmanager.items[LI].voxel := nil;
     end;
   end;
 
