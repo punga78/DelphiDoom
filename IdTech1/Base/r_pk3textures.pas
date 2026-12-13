@@ -39,7 +39,9 @@ uses
   DelphiDoom.Pak.Intf,
   DelphiDoom.Renderer.Intf,
   DelphiDoom.TextureDefs.Intf,
-  DelphiDoom.Engine.Texture.Intf;
+  DelphiDoom.Engine.Texture.Intf,
+  DelphiDoom.Engine.Texture.Item,
+  DelphiDoom.Imaging.Types;
 
 //==============================================================================
 //
@@ -86,6 +88,31 @@ function R_InitPK3Textures: boolean;
 var
   usepk3textures: boolean = false;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererPk3Textures = class sealed
+  public
+    /// <summary>Takes the PK3 catalog services of the composition root</summary>
+    class procedure R_ConfigurePK3Textures(const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem;
+      const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog;
+      const AHash: IRendererPk3TextHash); static;
+    /// <summary>Takes the builder of the patches of the PK3 textures</summary>
+    class procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder); static;
+    /// <summary>Takes the builder of the flats of the PK3 textures</summary>
+    class procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder); static;
+    /// <summary>Takes the writer of the PK3 texture lumps</summary>
+    class procedure R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer); static;
+    /// <summary>Adds the textures of the PK3 files, false when there are none</summary>
+    class function R_InitPK3Textures: boolean; static;
+  private // not strict: the unit reaches them outside the class too
+    class function R_DefaultPalette: TImagingPixels; static;
+    class function R_TextureAsPatch(const ATexture: PTexture; var APatch: pointer; var ASize: integer): boolean; static;
+    class function R_TextureAsFlat(const ATexture: PTexture; var AFlat: pointer; var ASize: integer): boolean; static;
+  end;
+
 implementation
 
 uses
@@ -94,9 +121,7 @@ uses
   m_argv,
   r_data,
   r_defs,
-  DelphiDoom.Imaging.Types,
   DelphiDoom.TextureDefs.Types,
-  DelphiDoom.Engine.Texture.Item,
   DelphiDoom.Renderer.Types,
   v_video,
   w_wadreader,
@@ -113,12 +138,38 @@ var
   pk3_flatbuilder: IImagingColorFlatBuilder = nil;
   pk3_lumpwriter: ITextureDefsPk3Writer = nil;
 
+procedure R_ConfigurePK3Textures(
+  const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem; const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog; const AHash: IRendererPk3TextHash);
+begin
+  TRendererPk3Textures.R_ConfigurePK3Textures(AFiles, APakFiles, ASelector, ACatalog, AHash);
+end;
+
+procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
+begin
+  TRendererPk3Textures.R_ConfigurePK3Patches(ABuilder);
+end;
+
+procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
+begin
+  TRendererPk3Textures.R_ConfigurePK3Flats(ABuilder);
+end;
+
+procedure R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
+begin
+  TRendererPk3Textures.R_ConfigurePK3Lumps(AWriter);
+end;
+
+function R_InitPK3Textures: boolean;
+begin
+  Result := TRendererPk3Textures.R_InitPK3Textures;
+end;
+
 //==============================================================================
 //
 // R_ConfigurePK3Textures
 //
 //==============================================================================
-procedure R_ConfigurePK3Textures(const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem;
+class procedure TRendererPk3Textures.R_ConfigurePK3Textures(const AFiles: IEngineTextureFiles; const APakFiles: IPakFileSystem;
   const ASelector: IRendererPk3NameSelector; const ACatalog: IRendererPk3Catalog;
   const AHash: IRendererPk3TextHash);
 begin
@@ -134,7 +185,7 @@ end;
 // R_ConfigurePK3Patches
 //
 //==============================================================================
-procedure R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
+class procedure TRendererPk3Textures.R_ConfigurePK3Patches(const ABuilder: IImagingColorPatchBuilder);
 begin
   pk3_patchbuilder := ABuilder;
 end;
@@ -144,7 +195,7 @@ end;
 // R_ConfigurePK3Flats
 //
 //==============================================================================
-procedure R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
+class procedure TRendererPk3Textures.R_ConfigurePK3Flats(const ABuilder: IImagingColorFlatBuilder);
 begin
   pk3_flatbuilder := ABuilder;
 end;
@@ -154,7 +205,7 @@ end;
 // R_ConfigurePK3Lumps
 //
 //==============================================================================
-procedure R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
+class procedure TRendererPk3Textures.R_ConfigurePK3Lumps(const AWriter: ITextureDefsPk3Writer);
 begin
   pk3_lumpwriter := AWriter;
 end;
@@ -165,7 +216,7 @@ end;
 // The 256 colors of the default palette, as the builders of Framework\Imaging ask them
 //
 //==============================================================================
-function R_DefaultPalette: TImagingPixels;
+class function TRendererPk3Textures.R_DefaultPalette: TImagingPixels;
 begin
   SetLength(Result, IMAGING_PALETTE_SIZE);
   memcpy(@Result[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
@@ -179,7 +230,7 @@ end;
 // and the default palette. The caller frees APatch with memfree
 //
 //==============================================================================
-function R_TextureAsPatch(const ATexture: PTexture; var APatch: pointer; var ASize: integer): boolean;
+class function TRendererPk3Textures.R_TextureAsPatch(const ATexture: PTexture; var APatch: pointer; var ASize: integer): boolean;
 var
   LColors: TImagingPixels;
   LBytes: TArray<Byte>;
@@ -226,7 +277,7 @@ end;
 // sides are not one a multiple of the other. The caller frees AFlat with memfree
 //
 //==============================================================================
-function R_TextureAsFlat(const ATexture: PTexture; var AFlat: pointer; var ASize: integer): boolean;
+class function TRendererPk3Textures.R_TextureAsFlat(const ATexture: PTexture; var AFlat: pointer; var ASize: integer): boolean;
 var
   LColors: TImagingPixels;
   LBytes: TArray<Byte>;
@@ -262,7 +313,7 @@ end;
 // R_InitPK3Textures
 //
 //==============================================================================
-function R_InitPK3Textures: boolean;
+class function TRendererPk3Textures.R_InitPK3Textures: boolean;
 var
   LPatchWad: TWADWriter;
   LPatchFileName: string;
