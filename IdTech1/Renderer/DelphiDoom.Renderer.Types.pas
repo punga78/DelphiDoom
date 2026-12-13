@@ -189,6 +189,10 @@ type
     CustomColormapsOnSides: Boolean;
     /// <summary>The columns of the light levels of the high detail count in the way of Doom (the others use a different division)</summary>
     DoomLightLevelColumns: Boolean;
+    /// <summary>A composite texture skips the patches that are not patch or sprite lumps (Doom)</summary>
+    CompositeSkipsNonPatches: Boolean;
+    /// <summary>A flat is first searched among the lumps marked as floor, not between F_START and F_END (Strife)</summary>
+    FlatsByFloorMarker: Boolean;
   end;
   /// <summary>A sprite to sort: the number that orders it (its scale) and the sprite itself</summary>
   TRendererSortItem = record

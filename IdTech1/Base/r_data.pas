@@ -396,8 +396,9 @@ type
 {$ELSEIF DEFINED(STRIFE)}
 {$ELSE}
 {$ENDIF}
-  private
+    /// <summary>The rules of the renderer for the game, given by R_ConfigurePrecache</summary>
     class function R_RendererProfile: TRendererProfile; static;
+  private
     class function R_NameHash: IStringHashTable; static;
     class procedure R_GenerateCompositeInto(const ATextureNumber: integer; ABlock: PByteArray); static;
     class procedure R_GenerateComposite(const ATextureNumber: integer); static;
@@ -765,14 +766,13 @@ begin
     // Composite the columns together.
     for LIndex := 0 to LTexture.patchcount - 1 do
     begin
-{$IFDEF DOOM}
-      // the same patches that R_GenerateLookup counted: it ignores what is not a patch
-      if (LPatch.patch < 0) or (TWadRoutines.W_LumpFlags(LPatch.patch) and (TYPE_PATCH or TYPE_SPRITE) = 0) then
+      // in Doom the same patches that R_GenerateLookup counted: it ignores what is not a patch
+      if renderer_profile.CompositeSkipsNonPatches and
+        ((LPatch.patch < 0) or (TWadRoutines.W_LumpFlags(LPatch.patch) and (TYPE_PATCH or TYPE_SPRITE) = 0)) then
       begin
         inc(LPatch);
         Continue;
       end;
-{$ENDIF}
       LRealpatch := TWadRoutines.W_CacheLumpNum(LPatch.patch, PU_STATIC);
       LLumpSize := TWadRoutines.W_LumpLength(LPatch.patch);
       SetLength(LPatchbytes, LLumpSize);
@@ -1720,11 +1720,10 @@ class function TRendererData.R_FlatNumForName(const AName: string): integer;
 var
   LIndex: integer;
 begin
-{$IFDEF STRIFE}
-  LIndex := TWadRoutines.W_CheckNumForName(AName, TYPE_FLOOR);
-{$ELSE}
-  LIndex := TWadRoutines.W_CheckNumForName2(AName, firstflat, lastflat);
-{$ENDIF}
+  if R_RendererProfile.FlatsByFloorMarker then
+    LIndex := TWadRoutines.W_CheckNumForName(AName, TYPE_FLOOR)
+  else
+    LIndex := TWadRoutines.W_CheckNumForName2(AName, firstflat, lastflat);
   if LIndex > -1 then
     result := LIndex - firstflat
   else

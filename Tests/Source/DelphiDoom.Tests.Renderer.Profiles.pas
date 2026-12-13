@@ -59,6 +59,10 @@ begin
   Assert.AreEqual(0, TRendererProfiles.ForGame(TRendererGame.Strife).MissingTexture);
   Assert.IsTrue(TRendererProfiles.ForGame(TRendererGame.Doom).DoomLightLevelColumns);
   Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Strife).DoomLightLevelColumns);
+  Assert.IsTrue(TRendererProfiles.ForGame(TRendererGame.Doom).CompositeSkipsNonPatches);
+  Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Heretic).CompositeSkipsNonPatches);
+  Assert.IsTrue(TRendererProfiles.ForGame(TRendererGame.Strife).FlatsByFloorMarker);
+  Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Doom).FlatsByFloorMarker);
 end;
 
 procedure TTestRendererProfiles.DovrebbeRiconoscereINomiDeiGiochi;

@@ -1922,11 +1922,8 @@ begin
 
   if setdetail >= DL_NORMAL then
   begin
-{$IFDEF DOOM}
-    highlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH, True);
-{$ELSE}
-    highlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH, False);
-{$ENDIF}
+    highlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH,
+      TRendererData.R_RendererProfile.DoomLightLevelColumns);
     for i := 0 to LIGHTLEVELS - 1 do
       for j := 0 to HLL_MAXLIGHTSCALE - 1 do
         scalelightlevels[i][j] := highlightscale[i * HLL_MAXLIGHTSCALE + j];
