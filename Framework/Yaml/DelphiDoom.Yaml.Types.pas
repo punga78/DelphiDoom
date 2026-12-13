@@ -107,6 +107,7 @@ type
   strict private
     FMark: TYamlMark;
     FMsg: TYamlText;
+    class function BuildWhat(const AMark: TYamlMark; const AMsg: TYamlText): string; static;
   public
     constructor Create(const AMark: TYamlMark; const AMsg: TYamlText);
     /// <summary>Where (Exception::mark; the null mark when there is no position)</summary>
@@ -214,7 +215,7 @@ begin
     Move(LBytes[0], Result[1], Length(LBytes));
 end;
 
-function BuildWhat(const AMark: TYamlMark; const AMsg: TYamlText): string;
+class function EYamlException.BuildWhat(const AMark: TYamlMark; const AMsg: TYamlText): string;
 begin
   if AMark.IsNull then
     Exit(YamlTextToString(AMsg));

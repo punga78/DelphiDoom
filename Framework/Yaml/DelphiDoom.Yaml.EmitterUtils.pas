@@ -32,10 +32,12 @@ type
     class function NextCodePoint(const AText: TYamlText; var AIndex: Integer; out ACodePoint: Integer): Boolean; static;
     class procedure WriteCodePoint(AOut: TYamlOutputWriter; ACodePoint: Integer); static;
     class function IsAnchorChar(ACh: Integer): Boolean; static;
-    class function IsValidPlainScalar(const AText: TYamlText; AFlowType: TYamlFlowType; AAllowOnlyAscii: Boolean): Boolean; static;
+    class function IsValidPlainScalar(const AText: TYamlText; AFlowType: TYamlFlowType;
+      AAllowOnlyAscii: Boolean): Boolean; static;
     class procedure WriteDoubleQuoteEscapeSequence(AOut: TYamlOutputWriter; ACodePoint: Integer;
       AEscaping: TYamlStringEscaping); static;
     class function WriteAliasName(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean; static;
+    class function Sar(AValue: Integer; ACount: Integer): Integer; static;
   public
     /// <summary>Builds the expressions of the chars that a plain scalar cannot hold</summary>
     class constructor CreateClass;
@@ -48,11 +50,13 @@ type
     class function WriteDoubleQuotedString(AOut: TYamlOutputWriter; const AText: TYamlText;
       AEscaping: TYamlStringEscaping): Boolean; static;
     /// <summary>Writes the text as a literal block scalar with the given indentation</summary>
-    class function WriteLiteralString(AOut: TYamlOutputWriter; const AText: TYamlText; AIndent: Integer): Boolean; static;
+    class function WriteLiteralString(AOut: TYamlOutputWriter; const AText: TYamlText; AIndent: Integer): Boolean;
+      static;
     /// <summary>Writes one char, quoted or escaped when needed</summary>
     class function WriteChar(AOut: TYamlOutputWriter; AChar: Byte; AEscaping: TYamlStringEscaping): Boolean; static;
     /// <summary>Writes a comment; the following lines start at the same column</summary>
-    class function WriteComment(AOut: TYamlOutputWriter; const AText: TYamlText; APostCommentIndent: Integer): Boolean; static;
+    class function WriteComment(AOut: TYamlOutputWriter; const AText: TYamlText;
+      APostCommentIndent: Integer): Boolean; static;
     /// <summary>Writes an alias (*name); false if the name has a char that is not allowed</summary>
     class function WriteAlias(AOut: TYamlOutputWriter; const AText: TYamlText): Boolean; static;
     /// <summary>Writes an anchor (&amp;name); false if the name has a char that is not allowed</summary>
@@ -71,7 +75,7 @@ const
   ReplacementCharacter = $FFFD;
 
 // Arithmetic shift right (the shift of a signed int in C)
-function Sar(AValue: Integer; ACount: Integer): Integer;
+class function TYamlEmitterUtils.Sar(AValue: Integer; ACount: Integer): Integer;
 begin
   if AValue >= 0 then
     Result := AValue shr ACount
