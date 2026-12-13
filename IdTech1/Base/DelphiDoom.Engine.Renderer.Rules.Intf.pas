@@ -33,7 +33,7 @@ type
     /// <summary>ATeaser for the old TEXTURE1 of the Strife teaser, ADefault otherwise</summary>
     function SelectTextureLoader(const ADefault, ATeaser: ITextureDefsLoader): ITextureDefsLoader;
     /// <summary>The lump of the fog table</summary>
-    function FogMapLump: Integer;
+    function FindFogMapLump: Integer;
     /// <summary>The number of the COLORMAP lump, when it has been found</summary>
     procedure ColormapLoaded(const ALump: Integer);
     /// <summary>Copies the COLORMAP of ALength bytes in the zone memory and makes it the current one</summary>

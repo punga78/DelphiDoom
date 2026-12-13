@@ -23,7 +23,7 @@ type
     class procedure CmdUseClassicFuzzEffect(const AParm: string = ''); static;
   public
     /// <summary>FOGMAP, kept in fogmaplump</summary>
-    function FogMapLump: Integer; override;
+    function FindFogMapLump: Integer; override;
     /// <summary>Kept in colormaplump</summary>
     procedure ColormapLoaded(const ALump: Integer); override;
     /// <summary>The animated flats</summary>
@@ -84,7 +84,7 @@ begin
   CmdUseClassicFuzzEffect;
 end;
 
-function THexenRendererRules.FogMapLump: Integer;
+function THexenRendererRules.FindFogMapLump: Integer;
 begin
   fogmaplump := TWadRoutines.W_GetNumForName('FOGMAP');
   Result := fogmaplump;

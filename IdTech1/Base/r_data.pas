@@ -1577,7 +1577,7 @@ begin
   LRules.BuildInverseColormap(colormap_preparer, LColormapbytes, LColors);
 
   // JVAL: Mars fog sectors
-  LLump := LRules.FogMapLump;
+  LLump := LRules.FindFogMapLump;
   LLength := TWadRoutines.W_LumpLength(LLump);
   fog_colormaps := Z_Malloc(LLength, PU_STATIC, nil);
   fog_colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);

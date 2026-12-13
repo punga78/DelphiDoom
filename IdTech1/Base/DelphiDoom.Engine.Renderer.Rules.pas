@@ -32,7 +32,7 @@ type
     /// <summary>ADefault</summary>
     function SelectTextureLoader(const ADefault, ATeaser: ITextureDefsLoader): ITextureDefsLoader; virtual;
     /// <summary>FOGMAP</summary>
-    function FogMapLump: Integer; virtual;
+    function FindFogMapLump: Integer; virtual;
     /// <summary>Nothing</summary>
     procedure ColormapLoaded(const ALump: Integer); virtual;
     /// <summary>See IRendererGameRules</summary>
@@ -95,7 +95,7 @@ begin
   Result := ADefault;
 end;
 
-function TRendererBaseRules.FogMapLump: Integer;
+function TRendererBaseRules.FindFogMapLump: Integer;
 begin
   Result := TWadRoutines.W_GetNumForName('FOGMAP');
 end;
