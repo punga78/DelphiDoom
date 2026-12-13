@@ -61,7 +61,6 @@ var
   LTriple: array[0..2] of Single;
 begin
   Result := Default(TD3CameraAnimData);
-  LToken := nil;
   LLexer := TIdLexer.Create(LEXFL_ALLOWPATHNAMES or LEXFL_NOSTRINGESCAPECHARS or LEXFL_NOSTRINGCONCAT);
   try
     LLexer.LoadMemory(AText, AName);
@@ -115,7 +114,6 @@ begin
     end;
     LLexer.ExpectTokenString('}');
   finally
-    LToken.Free;
     LLexer.Free;
   end;
 end;

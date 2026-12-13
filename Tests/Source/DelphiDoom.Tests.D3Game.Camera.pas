@@ -65,8 +65,9 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Text.Types, DelphiDoom.D3Game.Camera.AnimParser,
-  DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.ViewFov;
+  System.SysUtils, DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.D3Game.Camera.AnimParser,
+  DelphiDoom.D3Game.Camera.Types, DelphiDoom.D3Game.ViewFov,
+  DelphiDoom.D3Game.SysGameEvents;
 
 const
   SMapName = 'c';
@@ -196,9 +197,9 @@ begin
     EntityText('func_static', 'look', '"origin" "0 50 100"'#10));
   Activate('view');
   FRig.Frames(1);
-  Assert.AreEqual(1.0, Double(FPlayer.RenderView.Axis[0].Y), TOLERANCE, 'avanti verso il bersaglio');
-  Assert.AreEqual(-1.0, Double(FPlayer.RenderView.Axis[1].X), TOLERANCE);
-  Assert.AreEqual(1.0, Double(FPlayer.RenderView.Axis[2].Z), TOLERANCE);
+  Assert.AreEqual(1.0, Double(FPlayer.RenderView.Axis.Rows[0].Y), TOLERANCE, 'avanti verso il bersaglio');
+  Assert.AreEqual(-1.0, Double(FPlayer.RenderView.Axis.Rows[1].X), TOLERANCE);
+  Assert.AreEqual(1.0, Double(FPlayer.RenderView.Axis.Rows[2].Z), TOLERANCE);
 end;
 
 procedure TTestD3GameCamera.DovrebbeInterpolareEFinireLAnimazione;
@@ -293,6 +294,7 @@ end;
 
 procedure TTestD3GameCamera.DovrebbeObbedireASetCameraEFirstPerson;
 begin
+  TD3SysGameEvents.Declare(FRig.Scripts.Machine, FRig.Game);
   Load(EntityText('func_cameraview', 'view', ''), 'void main() {'#10'  sys.setCamera( $view );'#10 +
     '  sys.wait( 0.1 );'#10'  sys.firstPerson();'#10'}'#10);
   FRig.Frames(2);

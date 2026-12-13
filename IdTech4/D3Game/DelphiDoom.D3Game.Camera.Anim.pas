@@ -21,7 +21,7 @@ unit DelphiDoom.D3Game.Camera.Anim;
 interface
 
 uses
-  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.EventDef,
+  DelphiDoom.IdLib.Math.Vec3, DelphiDoom.IdLib.Core.Intf, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.EventRegistry,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Entity,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.Camera.Types;
 
