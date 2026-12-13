@@ -1130,7 +1130,7 @@ begin
   if target.health <= 0 then
   begin
     TInterLocalRoutines.P_KillMobj(source, target);
-    P_Obituary(target, inflictor, source);
+    TObituaryRoutines.P_Obituary(target, inflictor, source);
     exit;
   end;
 

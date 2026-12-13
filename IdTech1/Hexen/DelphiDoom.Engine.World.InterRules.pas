@@ -2186,7 +2186,7 @@ begin
       target.health := -5000;
     end;
     TInterLocalRoutines.P_KillMobj(source, target);
-    P_Obituary(target, inflictor, source);
+    TObituaryRoutines.P_Obituary(target, inflictor, source);
     exit;
   end;
   if (P_Random < target.painchance) and
@@ -2369,7 +2369,7 @@ begin
         target.flags2 := target.flags2 or MF2_ICEDAMAGE;
     end;
     TInterLocalRoutines.P_KillMobj(source, target);
-    P_Obituary(target, inflictor, source);
+    TObituaryRoutines.P_Obituary(target, inflictor, source);
     exit;
   end;
   if (TTickState.LevelTime and 63 = 0) and playPainSound then

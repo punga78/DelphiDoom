@@ -24,24 +24,29 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_obituaries;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   p_mobj_h;
 
-//==============================================================================
-//
-// P_Obituary
-//
-//==============================================================================
-procedure P_Obituary(const victim, inflictor, attacker: Pmobj_t);
-
 var
   show_obituaries: boolean = false;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TObituaryRoutines = class sealed
+  public
+    /// <summary>Prints the obituary of the victim</summary>
+    class procedure P_Obituary(const AVictim, AInflictor, AAttacker: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -59,89 +64,89 @@ uses
 // P_Obituary
 //
 //==============================================================================
-procedure P_Obituary(const victim, inflictor, attacker: Pmobj_t);
+class procedure TObituaryRoutines.P_Obituary(const AVictim, AInflictor, AAttacker: Pmobj_t);
 var
-  pv, pif, pa: Pplayer_t;
-  messagefmt: string;
-  vname, aname: string;
-  lst: TDStringList;
-  lump: integer;
-  i: integer;
-  s1, s2: string;
-  check: string;
+  LPv, LPif, LPa: Pplayer_t;
+  LMessagefmt: string;
+  LVname, LAname: string;
+  LLst: TDStringList;
+  LLump: integer;
+  LI: integer;
+  LS1, LS2: string;
+  LCheck: string;
 begin
   if not show_obituaries then
     exit;
 
-  if victim = nil then  // Sanity check
+  if not Assigned(AVictim) then  // Sanity check
     exit;
 
-  if attacker = nil then
+  if not Assigned(AAttacker) then
     exit;
 
-  pv := victim.player;
-  if pv = nil then // No obituaries for non players
+  LPv := AVictim.player;
+  if not Assigned(LPv) then // No obituaries for non players
     exit;
 
-  if pv.mo <> victim then // No obituaries for voodoo dolls
+  if LPv.mo <> AVictim then // No obituaries for voodoo dolls
     exit;
 
-  if inflictor <> nil then
+  if Assigned(AInflictor) then
   begin
-    pif := inflictor.player;
-    if pif <> nil then
-      if pif.mo <> inflictor then // Treat voodoo dolls as unknown deaths
+    LPif := AInflictor.player;
+    if Assigned(LPif) then
+      if LPif.mo <> AInflictor then // Treat voodoo dolls as unknown deaths
         exit;
   end;
 
-  messagefmt := '';
+  LMessagefmt := '';
 
-  if (inflictor = attacker) or (attacker.info.hitobituary = '') then
-    messagefmt := attacker.info.obituary
+  if (AInflictor = AAttacker) or (AAttacker.info.hitobituary = '') then
+    LMessagefmt := AAttacker.info.obituary
   else
-    messagefmt := string(attacker.info.hitobituary);
+    LMessagefmt := string(AAttacker.info.hitobituary);
 
-  if messagefmt = '' then
+  if LMessagefmt = '' then
     exit;
 
-  if Pos1('$OB_', strupper(messagefmt)) then
+  if Pos1('$OB_', strupper(LMessagefmt)) then
   begin
-    lst := TDStringList.Create;
+    LLst := TDStringList.Create;
     try
-      lump := TWadRoutines.W_CheckNumForName('OBITUARY');
-      if lump >= 0 then
+      LLump := TWadRoutines.W_CheckNumForName('OBITUARY');
+      if LLump >= 0 then
       begin
-        lst.Text := strupper(TWadRoutines.W_TextLumpNum(lump));
-        check := strtrim(strupper(Copy(messagefmt, 2, Length(messagefmt) - 1)));
-        for i := 0 to lst.Count - 1 do
+        LLst.Text := strupper(TWadRoutines.W_TextLumpNum(LLump));
+        LCheck := strtrim(strupper(Copy(LMessagefmt, 2, Length(LMessagefmt) - 1)));
+        for LI := 0 to LLst.Count - 1 do
         begin
-          splitstring_ch(lst.Strings[i], s1, s2, '=');
-          trimproc(s1);
-          if s1 = check then
+          splitstring_ch(LLst.Strings[LI], LS1, LS2, '=');
+          trimproc(LS1);
+          if LS1 = LCheck then
           begin
-            messagefmt := s2;
+            LMessagefmt := LS2;
             break;
           end;
         end;
       end;
     finally
-      lst.Free
+      LLst.Free
     end;
   end;
 
-  vname := 'Player ' + itoa(TCommonFriendActions.PlayerToId(pv));
+  LVname := 'Player ' + itoa(TCommonFriendActions.PlayerToId(LPv));
 
-  pa := attacker.player;
-  if pa <> nil then
-    aname := 'Player ' + itoa(TCommonFriendActions.PlayerToId(pa))
+  LPa := AAttacker.player;
+  if Assigned(LPa) then
+    LAname := 'Player ' + itoa(TCommonFriendActions.PlayerToId(LPa))
   else
-    aname := string(attacker.info.name);
+    LAname := string(AAttacker.info.name);
 
   // the placeholders and the pronouns: TObituaryFormatter of IdTech1\Obituary, without state
-  messagefmt := TObituaryFormatter.ComposeMessage(messagefmt, vname, aname,
-    TObituaryGender(victim.info.gender), TObituaryGender(attacker.info.gender));
+  LMessagefmt := TObituaryFormatter.ComposeMessage(LMessagefmt, LVname, LAname,
+    TObituaryGender(AVictim.info.gender), TObituaryGender(AAttacker.info.gender));
 
-  pv._message := ShortString(messagefmt);
+  LPv._message := ShortString(LMessagefmt);
 end;
 
 end.
