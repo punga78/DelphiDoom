@@ -16,6 +16,8 @@ type
   ///   D_WadsAutoLoad and D_PaksAutoload read them
   /// </summary>
   TCommandLineFileList = class
+    strict private
+      class function TrimControl(const AText: string): string; static;
   public
     /// <summary>
     ///   Splits a list into its names: at each step the text is trimmed (characters up to ' ')
@@ -28,7 +30,7 @@ type
 
 implementation
 
-function TrimControl(const AText: string): string;
+class function TCommandLineFileList.TrimControl(const AText: string): string;
 var
   LStart: Integer;
   LEnd: Integer;
