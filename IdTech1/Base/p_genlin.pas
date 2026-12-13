@@ -1040,14 +1040,14 @@ manual_stair:
         if (Igno = 0) and (tsec.floorpic <> texture) then
           continue;
 
-        if GenStairsStepBeforeLockout then // jff 6/19/98 prevent double stepsize
+        if TGeneralizedRoutines.GenStairsStepBeforeLockout then // jff 6/19/98 prevent double stepsize
           height := height + floor.direction * stairsize;
 
         //jff 2/26/98 special lockout condition for retriggering
         if TSectorSearchRoutines.P_SectorActive(floor_special, tsec) or (tsec.stairlock <> 0) then
           continue;
 
-        if not GenStairsStepBeforeLockout then // jff 6/19/98 increase height AFTER continue
+        if not TGeneralizedRoutines.GenStairsStepBeforeLockout then // jff 6/19/98 increase height AFTER continue
           height := height + floor.direction * stairsize;
 
         // jff 2/26/98
@@ -1297,7 +1297,7 @@ manual_locked:
     end;
 
     // the opening sound of the game (killough 4/15/98 in Doom)
-    GenDoorStartOpenSound(door.sector, door.speed);
+    TGeneralizedRoutines.GenDoorStartOpenSound(door.sector, door.speed);
 
     if manual then
       exit;
@@ -1426,7 +1426,7 @@ manual_door:
         begin
           door.topheight := sec.ceilingheight;
           door.direction := -1;
-          GenDoorStartCloseSound(door.sector);
+          TGeneralizedRoutines.GenDoorStartCloseSound(door.sector);
           if Sped >= Ord(SpeedFast) then
             door._type := DoorKindFromNeutral(TDoorKind.GenBlazeCdO)
           else
@@ -1437,7 +1437,7 @@ manual_door:
         begin
           door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
           door.direction := -1;
-          GenDoorStartCloseSound(door.sector);
+          TGeneralizedRoutines.GenDoorStartCloseSound(door.sector);
           if Sped >= Ord(SpeedFast) then
             door._type := DoorKindFromNeutral(TDoorKind.GenBlazeClose)
           else
