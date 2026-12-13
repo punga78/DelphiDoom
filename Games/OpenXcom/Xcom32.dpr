@@ -130,11 +130,46 @@ type
     SaveOptions: Boolean;
   end;
 
-/// <summary>
-/// The program has no console of its own (no black window behind the game): a line goes to the standard output when
-/// there is one (redirected, or the console of the parent), otherwise nowhere.
-/// </summary>
-procedure Say(const AText: string; AError: Boolean = False);
+type
+  /// <summary>
+  ///   The routines of the program: the arguments and the game, shot and export modes
+  /// </summary>
+  TXcom32Program = class sealed
+  strict private
+    /// <summary>
+    /// Without -data and -game, looks next to the executable: the data folder is the one that has common\ and
+    /// standard\ (the executable folder or its data\ subfolder), the game folder is TFTD\, UFO\ or the executable
+    /// folder itself when it has GEODATA\.
+    /// </summary>
+    class procedure ApplyDefaultFolders(const AProgramFile: string; var ASettings: TXcomGameSettings); static;
+    /// <summary>Says what the mixer played</summary>
+    class procedure PrintAudio(const AMeter: IXcomMixerMeter; const AOutput: IGameHostPcmOutput); static;
+  public
+    /// <summary>
+    /// The program has no console of its own (no black window behind the game): a line goes to the standard output when
+    /// there is one (redirected, or the console of the parent), otherwise nowhere.
+    /// </summary>
+    class procedure Say(const AText: string; AError: Boolean = False); static;
+    /// <summary>
+    /// Adds the error to xcom_errors.log of the user folder (issue 187), besides the message box. Called inside the
+    /// except block, where the address of the exception and the callers are still known. Never raises.
+    /// </summary>
+    class procedure LogError(AException: Exception; const AStates: TArray<string>; const AUserFolder, AVersion: string); static;
+    /// <summary>Says the command line of the program</summary>
+    class procedure ShowUsage; static;
+    /// <summary>The arguments of the program, without its name</summary>
+    class function ArgumentsOf(const ACommandLine: ICommandLine): TArray<string>; static;
+    /// <summary>Reads the arguments of the game; False when one is unknown or a folder is missing</summary>
+    class function ParseArguments(const ACommandLine: ICommandLine; out AArguments: TArguments): Boolean; static;
+    /// <summary>The game in a window</summary>
+    class procedure RunWindow(const AArguments: TArguments); static;
+    /// <summary>The run without a window: a script and screenshots</summary>
+    class procedure RunShot(const AArguments: TArguments); static;
+    /// <summary>The export mode: a data file of the game as a PNG, no window and no game</summary>
+    class procedure RunExport(const AProgramFile: string; const AArguments: TXcomExportArguments); static;
+  end;
+
+class procedure TXcom32Program.Say(const AText: string; AError: Boolean);
 var
   LHandle: THandle;
   LBytes: TBytes;
@@ -163,11 +198,7 @@ var
   /// <summary>The error that reached the main loop is already in xcom_errors.log (written where the game was alive)</summary>
   GErrorLogged: Boolean = False;
 
-/// <summary>
-/// Adds the error to xcom_errors.log of the user folder (issue 187), besides the message box. Called inside the
-/// except block, where the address of the exception and the callers are still known. Never raises.
-/// </summary>
-procedure LogError(E: Exception; const AStates: TArray<string>; const AUserFolder, AVersion: string);
+class procedure TXcom32Program.LogError(AException: Exception; const AStates: TArray<string>; const AUserFolder, AVersion: string);
 var
   LEntry: TXcomErrorEntry;
   LLog: TXcomErrorLog;
@@ -176,12 +207,12 @@ begin
   if AUserFolder = '' then
     Exit;
   try
-    LEntry.ExceptionClass := E.ClassName;
-    LEntry.ExceptionMessage := E.Message;
+    LEntry.ExceptionClass := AException.ClassName;
+    LEntry.ExceptionMessage := AException.Message;
     LEntry.MapAddress := '';
-    if ExceptAddr <> nil then
+    if ExceptAddr <> nil then // stile-ok: S14 ExceptAddr is a function, Assigned needs a variable
       LEntry.MapAddress := IntToHex(NativeUInt(ExceptAddr) - NativeUInt(HInstance) + $400000, 8);
-    LEntry.CallStack := TXcomStackScan.MapAddresses(E);
+    LEntry.CallStack := TXcomStackScan.MapAddresses(AException);
     LEntry.States := AStates;
     LEntry.Version := AVersion;
     ForceDirectories(AUserFolder);
@@ -203,7 +234,7 @@ begin
   end;
 end;
 
-procedure ShowUsage;
+class procedure TXcom32Program.ShowUsage;
 begin
   Say('Xcom32 [-data <common+standard folder>] [-game <game folder>] [-user <folder>] [-mod xcom2]      (the game)');
   Say('  without -data and -game: common + standard and TFTD (or UFO) next to the executable');
@@ -223,8 +254,7 @@ begin
     end);
 end;
 
-/// <summary>The arguments of the program, without its name</summary>
-function ArgumentsOf(const ACommandLine: ICommandLine): TArray<string>;
+class function TXcom32Program.ArgumentsOf(const ACommandLine: ICommandLine): TArray<string>;
 var
   LIndex: Integer;
 begin
@@ -233,12 +263,7 @@ begin
     Result[LIndex - 1] := ACommandLine[LIndex];
 end;
 
-/// <summary>
-/// Without -data and -game, looks next to the executable: the data folder is the one that has common\ and
-/// standard\ (the executable folder or its data\ subfolder), the game folder is TFTD\, UFO\ or the executable
-/// folder itself when it has GEODATA\.
-/// </summary>
-procedure ApplyDefaultFolders(const AProgramFile: string; var ASettings: TXcomGameSettings);
+class procedure TXcom32Program.ApplyDefaultFolders(const AProgramFile: string; var ASettings: TXcomGameSettings);
 var
   LBase: string;
 
@@ -278,7 +303,7 @@ begin
   end;
 end;
 
-function ParseArguments(const ACommandLine: ICommandLine; out AArguments: TArguments): Boolean;
+class function TXcom32Program.ParseArguments(const ACommandLine: ICommandLine; out AArguments: TArguments): Boolean;
 var
   LCursor: ICommandLineCursor;
   LName: string;
@@ -359,7 +384,7 @@ begin
   Result := (AArguments.Settings.DataFolder <> '') and (AArguments.Settings.GameFolder <> '');
 end;
 
-procedure PrintAudio(const AMeter: IXcomMixerMeter; const AOutput: IGameHostPcmOutput);
+class procedure TXcom32Program.PrintAudio(const AMeter: IXcomMixerMeter; const AOutput: IGameHostPcmOutput);
 var
   LStatistics: TXcomMixerStatistics;
 begin
@@ -369,7 +394,7 @@ begin
     AOutput.CompletedBuffers]));
 end;
 
-procedure RunWindow(const AArguments: TArguments);
+class procedure TXcom32Program.RunWindow(const AArguments: TArguments);
 var
   LEvents: TXcomQueueEventSource;
   LEventsRef: IXcomEventSource;
@@ -454,7 +479,7 @@ begin
     end;
     // Options::save at the end of Game::run: also the size of a window that was resized
     LGame.SaveOptions;
-    if AArguments.AudioStatistics and (LMeter <> nil) then
+    if AArguments.AudioStatistics and (Assigned(LMeter)) then
       PrintAudio(LMeter, LOutput);
   finally
     LGame.Free;
@@ -466,7 +491,7 @@ begin
   end;
 end;
 
-procedure RunShot(const AArguments: TArguments);
+class procedure TXcom32Program.RunShot(const AArguments: TArguments);
 var
   LClock: TManualClock;
   LClockRef: IClock;
@@ -518,7 +543,7 @@ begin
       begin
         LActive := 0;
         LStarted := 0;
-        if LMeter <> nil then
+        if Assigned(LMeter) then
         begin
           LActive := LMeter.ActiveChannels;
           LStarted := LMeter.Statistics.SoundsStarted;
@@ -556,7 +581,7 @@ begin
       LGame.SaveOptions;
     if Assigned(LSounds) then
     begin
-      if LMeter <> nil then
+      if Assigned(LMeter) then
       begin
         LStatistics := LMeter.Statistics;
         LSounds.Add(Format('mixer: %d bytes rendered, rms %.1f, peak %d, sounds started %d',
@@ -580,8 +605,7 @@ begin
   end;
 end;
 
-/// <summary>The export mode: a data file of the game as a PNG, no window and no game</summary>
-procedure RunExport(const AProgramFile: string; const AArguments: TXcomExportArguments);
+class procedure TXcom32Program.RunExport(const AProgramFile: string; const AArguments: TXcomExportArguments);
 var
   LTool: TXcomExportTool;
 begin
@@ -610,21 +634,21 @@ begin
     // the arguments as they were written: -version is drawn in the menu, -script names states and files
     LCommandLine := TProgramCommandLineFactory.CreateProcessCommandLine;
     // -pck, -dat, -scr or -map choose the export; there -data is a folder of the game (TXcomExportArguments)
-    LExport := TXcomExportArguments.IsExport(ArgumentsOf(LCommandLine));
+    LExport := TXcomExportArguments.IsExport(TXcom32Program.ArgumentsOf(LCommandLine));
     if LExport then
     begin
-      if TXcomExportArguments.TryParse(ArgumentsOf(LCommandLine), LExportArguments) then
-        RunExport(LCommandLine[0], LExportArguments)
+      if TXcomExportArguments.TryParse(TXcom32Program.ArgumentsOf(LCommandLine), LExportArguments) then
+        TXcom32Program.RunExport(LCommandLine[0], LExportArguments)
       else
       begin
-        ShowUsage;
+        TXcom32Program.ShowUsage;
         System.ExitCode := 2;
       end;
       Exit;
     end;
-    if not ParseArguments(LCommandLine, LArguments) then
+    if not TXcom32Program.ParseArguments(LCommandLine, LArguments) then
     begin
-      ShowUsage;
+      TXcom32Program.ShowUsage;
       System.ExitCode := 2;
       Exit;
     end;
@@ -632,7 +656,7 @@ begin
     LArguments.Settings.Log := TXcomDelegateLog.Create(
       procedure(const ALine: string)
       begin
-        Say(ALine);
+        TXcom32Program.Say(ALine);
       end);
     if LArguments.OptionsLog then
       LArguments.Settings.OptionsLog := TXcomDelegateLog.Create(
@@ -644,28 +668,28 @@ begin
         end);
     if LArguments.FontGridFolder <> '' then
     begin
-      Say(Format('fontgrid: %d pictures and Font.dat written in %s\Language', [
+      TXcom32Program.Say(Format('fontgrid: %d pictures and Font.dat written in %s\Language', [
         TXcomGameComposition.GenerateFontGrids(LArguments.Settings, LArguments.FontGridFolder),
         LArguments.FontGridFolder]));
       Exit;
     end;
     if (LArguments.ShotFile <> '') or (LArguments.Script <> '') then
-      RunShot(LArguments)
+      TXcom32Program.RunShot(LArguments)
     else
-      RunWindow(LArguments);
+      TXcom32Program.RunWindow(LArguments);
   except
     on E: Exception do
     begin
-      Say(E.ClassName + ': ' + E.Message, True);
+      TXcom32Program.Say(E.ClassName + ': ' + E.Message, True);
       // the address in the terms of the .map of the executable (the image can be relocated)
-      if ExceptAddr <> nil then
-        Say('map address: ' + IntToHex(NativeUInt(ExceptAddr) - NativeUInt(HInstance) + $400000, 8), True);
+      if ExceptAddr <> nil then // stile-ok: S14 ExceptAddr is a function, Assigned needs a variable
+        TXcom32Program.Say('map address: ' + IntToHex(NativeUInt(ExceptAddr) - NativeUInt(HInstance) + $400000, 8), True);
       // the callers, nearest first (return addresses found on the stack when the exception was raised)
       if TXcomStackScan.MapAddresses(E) <> '' then
-        Say('stack: ' + TXcomStackScan.MapAddresses(E), True);
+        TXcom32Program.Say('stack: ' + TXcomStackScan.MapAddresses(E), True);
       // every error of the program is also in xcom_errors.log (the one of the game loop is there already)
       if not LExport and not GErrorLogged then
-        LogError(E, nil, LArguments.Settings.UserFolder, LArguments.Settings.VersionText);
+        TXcom32Program.LogError(E, nil, LArguments.Settings.UserFolder, LArguments.Settings.VersionText);
       // in the window mode nobody reads the standard error: the player must see why the game closed
       if not LExport and (LArguments.ShotFile = '') and (LArguments.Script = '') then
         MessageBox(0, PChar(E.ClassName + ': ' + E.Message), 'OpenXcom', MB_OK or MB_ICONERROR);
