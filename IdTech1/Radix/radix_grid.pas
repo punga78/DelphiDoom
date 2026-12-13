@@ -12,13 +12,14 @@
 {                                                                              }
 {******************************************************************************}
 
-{$I Doom32.inc}
-
 unit radix_grid;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  r_defs,
   p_mobj_h,
   DelphiDoom.Radix.Level.Types,
   DelphiDoom.Radix.LevelLogic.Types,
@@ -34,7 +35,7 @@ var
 // The grid of the level that is being loaded (RGRID and RMAPGRID read)
 //
 //==============================================================================
-procedure RX_InitRadixGrid(const grid: TRadixTriggerGridData; const mappoints: TArray<TRadixLevelMapPoint>);
+procedure RX_InitRadixGrid(const AGrid: TRadixTriggerGridData; const AMappoints: TArray<TRadixLevelMapPoint>);
 
 //==============================================================================
 //
@@ -42,7 +43,7 @@ procedure RX_InitRadixGrid(const grid: TRadixTriggerGridData; const mappoints: T
 // The cells of the grid that a craft is in during this tic
 //
 //==============================================================================
-function RX_PosInGrid(const mo: Pmobj_t): TRadixGridPositions;
+function RX_PosInGrid(const AMo: Pmobj_t): TRadixGridPositions;
 
 //==============================================================================
 //
@@ -50,7 +51,27 @@ function RX_PosInGrid(const mo: Pmobj_t): TRadixGridPositions;
 // Returns the upper-left corner of the grid rect in map coordinates
 //
 //==============================================================================
-function RX_GridToMap(const grid_id: integer; var x, y: integer): boolean;
+function RX_GridToMap(const AGrid_id: integer; var AX, AY: integer): boolean;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixGridRoutines = class sealed
+  strict private
+    class function RX_SectorPosition(const ASec: Psector_t): TRadixSectorPosition; static;
+
+  public
+    /// <summary>The grid of the level that is being loaded (RGRID and RMAPGRID read)</summary>
+    class procedure RX_InitRadixGrid(const AGrid: TRadixTriggerGridData; const AMappoints: TArray<TRadixLevelMapPoint>); static;
+
+    /// <summary>The cells of the grid that a craft is in during this tic</summary>
+    class function RX_PosInGrid(const AMo: Pmobj_t): TRadixGridPositions; static;
+
+    /// <summary>Returns the upper-left corner of the grid rect in map coordinates</summary>
+    class function RX_GridToMap(const AGrid_id: integer; var AX, AY: integer): boolean; static;
+  end;
 
 implementation
 
@@ -58,19 +79,33 @@ uses
   SysUtils,
   d_delphi,
   m_fixed,
-  r_defs,
   r_main,
   radix_map_extra;
+
+procedure RX_InitRadixGrid(const AGrid: TRadixTriggerGridData; const AMappoints: TArray<TRadixLevelMapPoint>);
+begin
+  TRadixGridRoutines.RX_InitRadixGrid(AGrid, AMappoints);
+end;
+
+function RX_PosInGrid(const AMo: Pmobj_t): TRadixGridPositions;
+begin
+  Result := TRadixGridRoutines.RX_PosInGrid(AMo);
+end;
+
+function RX_GridToMap(const AGrid_id: integer; var AX, AY: integer): boolean;
+begin
+  Result := TRadixGridRoutines.RX_GridToMap(AGrid_id, AX, AY);
+end;
 
 //==============================================================================
 //
 // RX_InitRadixGrid
 //
 //==============================================================================
-procedure RX_InitRadixGrid(const grid: TRadixTriggerGridData; const mappoints: TArray<TRadixLevelMapPoint>);
+class procedure TRadixGridRoutines.RX_InitRadixGrid(const AGrid: TRadixTriggerGridData; const AMappoints: TArray<TRadixLevelMapPoint>);
 begin
   FreeAndNil(radixgrid);
-  radixgrid := TRadixTriggerGrid.Create(grid, mappoints);
+  radixgrid := TRadixTriggerGrid.Create(AGrid, AMappoints);
 end;
 
 //==============================================================================
@@ -79,17 +114,17 @@ end;
 // How the coordinates of RADIX.DAT became the ones of the sector
 //
 //==============================================================================
-function RX_SectorPosition(const sec: Psector_t): TRadixSectorPosition;
+class function TRadixGridRoutines.RX_SectorPosition(const ASec: Psector_t): TRadixSectorPosition;
 var
-  id: integer;
+  LId: integer;
 begin
-  id := RX_SectorIndex(sec);
-  if (id >= 0) and (id < Length(radixsectorinfo)) then
+  LId := RX_SectorIndex(ASec);
+  if (LId >= 0) and (LId < Length(radixsectorinfo)) then
   begin
-    result.XMul := radixsectorinfo[id].XMul;
-    result.XAdd := radixsectorinfo[id].XAdd;
-    result.YMul := radixsectorinfo[id].YMul;
-    result.YAdd := radixsectorinfo[id].YAdd;
+    result.XMul := radixsectorinfo[LId].XMul;
+    result.XAdd := radixsectorinfo[LId].XAdd;
+    result.YMul := radixsectorinfo[LId].YMul;
+    result.YAdd := radixsectorinfo[LId].YAdd;
   end
   else
   begin
@@ -105,32 +140,32 @@ end;
 // RX_PosInGrid
 //
 //==============================================================================
-function RX_PosInGrid(const mo: Pmobj_t): TRadixGridPositions;
+class function TRadixGridRoutines.RX_PosInGrid(const AMo: Pmobj_t): TRadixGridPositions;
 var
-  samples: TRadixMovementSamples;
-  sec: Psector_t;
-  i: integer;
+  LSamples: TRadixMovementSamples;
+  LSec: Psector_t;
+  LIndex: integer;
 begin
   result := TRadixGridPositions.Empty;
-  if (radixgrid = nil) or not radixgrid.HasGrid or (mo = nil) then
+  if (not Assigned(radixgrid)) or not radixgrid.HasGrid or (not Assigned(AMo)) then
     exit;
 
-  if not TRadixTriggerGrid.IsMoving(mo.momx, mo.momy) then
+  if not TRadixTriggerGrid.IsMoving(AMo.momx, AMo.momy) then
   begin
-    sec := TRendererMain.R_PointInSubSector(mo.x, mo.y).sector;
-    result.Add(radixgrid.CellAt(RX_SectorPosition(sec), mo.x div FRACUNIT, mo.y div FRACUNIT));
+    LSec := TRendererMain.R_PointInSubSector(AMo.x, AMo.y).sector;
+    result.Add(radixgrid.CellAt(RX_SectorPosition(LSec), AMo.x div FRACUNIT, AMo.y div FRACUNIT));
     exit;
   end;
 
   // 3 steps between the mo movement
-  samples := TRadixTriggerGrid.MovementSamples(mo.x, mo.y, mo.momx, mo.momy);
-  for i := 0 to RADIX_MAX_GRID_POSITIONS - 1 do
+  LSamples := TRadixTriggerGrid.MovementSamples(AMo.x, AMo.y, AMo.momx, AMo.momy);
+  for LIndex := 0 to RADIX_MAX_GRID_POSITIONS - 1 do
   begin
-    if i = RADIX_MAX_GRID_POSITIONS - 1 then
-      sec := Psubsector_t(mo.subsector).sector // Current mo Position
+    if LIndex = RADIX_MAX_GRID_POSITIONS - 1 then
+      LSec := Psubsector_t(AMo.subsector).sector // Current mo Position
     else
-      sec := TRendererMain.R_PointInSubSector(samples[i].X * FRACUNIT, samples[i].Y * FRACUNIT).sector;
-    result.Add(radixgrid.CellAt(RX_SectorPosition(sec), samples[i].X, samples[i].Y));
+      LSec := TRendererMain.R_PointInSubSector(LSamples[LIndex].X * FRACUNIT, LSamples[LIndex].Y * FRACUNIT).sector;
+    result.Add(radixgrid.CellAt(RX_SectorPosition(LSec), LSamples[LIndex].X, LSamples[LIndex].Y));
   end;
 end;
 
@@ -139,14 +174,14 @@ end;
 // RX_GridToMap
 //
 //==============================================================================
-function RX_GridToMap(const grid_id: integer; var x, y: integer): boolean;
+class function TRadixGridRoutines.RX_GridToMap(const AGrid_id: integer; var AX, AY: integer): boolean;
 begin
-  if radixgrid = nil then
+  if not Assigned(radixgrid) then
   begin
     result := false;
     exit;
   end;
-  result := radixgrid.TryCellToMap(grid_id, x, y);
+  result := radixgrid.TryCellToMap(AGrid_id, AX, AY);
 end;
 
 initialization

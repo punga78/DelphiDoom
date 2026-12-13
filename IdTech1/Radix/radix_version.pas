@@ -9,9 +9,9 @@
 {  TRadixEditions of IdTech1\Radix, the file is the one the engine translated  }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit radix_version;
+
+{$I Doom32.inc}
 
 interface
 
@@ -53,6 +53,32 @@ function RX_GameMode: GameMode_t;
 //==============================================================================
 function RX_VersionString: string;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixVersionRoutines = class sealed
+  public
+    /// <summary>
+    ///   Gives the unit who knows which RADIX.DAT was translated. The composition root
+    ///   calls it; without it the functions below are an I_Error
+    /// </summary>
+    class procedure RX_ConfigureVersion(const AEdition: IEngineRadixEdition); static;
+
+    /// <summary>The release of the RADIX.DAT that was loaded (radixversion of Rad-X)</summary>
+    class function RX_RadixVersion: TRadixEdition; static;
+
+    /// <summary>
+    ///   shareware or registered; indetermined for a file that the table does not have
+    ///   (RX_GameModeFromCrc32 of Rad-X)
+    /// </summary>
+    class function RX_GameMode: GameMode_t; static;
+
+    /// <summary>Name of the edition of the data in use</summary>
+    class function RX_VersionString: string; static;
+  end;
+
 implementation
 
 uses
@@ -61,12 +87,32 @@ uses
 var
   radix_edition: IEngineRadixEdition = nil;
 
+procedure RX_ConfigureVersion(const AEdition: IEngineRadixEdition);
+begin
+  TRadixVersionRoutines.RX_ConfigureVersion(AEdition);
+end;
+
+function RX_RadixVersion: TRadixEdition;
+begin
+  Result := TRadixVersionRoutines.RX_RadixVersion;
+end;
+
+function RX_GameMode: GameMode_t;
+begin
+  Result := TRadixVersionRoutines.RX_GameMode;
+end;
+
+function RX_VersionString: string;
+begin
+  Result := TRadixVersionRoutines.RX_VersionString;
+end;
+
 //==============================================================================
 //
 // RX_ConfigureVersion
 //
 //==============================================================================
-procedure RX_ConfigureVersion(const AEdition: IEngineRadixEdition);
+class procedure TRadixVersionRoutines.RX_ConfigureVersion(const AEdition: IEngineRadixEdition);
 begin
   radix_edition := AEdition;
 end;
@@ -76,7 +122,7 @@ end;
 // RX_RadixVersion
 //
 //==============================================================================
-function RX_RadixVersion: TRadixEdition;
+class function TRadixVersionRoutines.RX_RadixVersion: TRadixEdition;
 begin
   if not Assigned(radix_edition) then
     I_Error('RX_RadixVersion(): RX_ConfigureVersion was not called');
@@ -88,14 +134,14 @@ end;
 // RX_GameMode
 //
 //==============================================================================
-function RX_GameMode: GameMode_t;
+class function TRadixVersionRoutines.RX_GameMode: GameMode_t;
 var
-  edition: TRadixEdition;
+  LEdition: TRadixEdition;
 begin
-  edition := RX_RadixVersion;
-  if not TRadixEditions.IsKnown(edition) then
+  LEdition := RX_RadixVersion;
+  if not TRadixEditions.IsKnown(LEdition) then
     result := indetermined
-  else if TRadixEditions.IsRegistered(edition) then
+  else if TRadixEditions.IsRegistered(LEdition) then
     result := registered
   else
     result := shareware;
@@ -106,7 +152,7 @@ end;
 // RX_VersionString
 //
 //==============================================================================
-function RX_VersionString: string;
+class function TRadixVersionRoutines.RX_VersionString: string;
 begin
   result := TRadixEditions.Title(RX_RadixVersion);
 end;

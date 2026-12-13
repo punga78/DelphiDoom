@@ -31,9 +31,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_finale;
+
+{$I Doom32.inc}
 
 interface
 
@@ -58,6 +58,38 @@ procedure RX_Finale_Ticker;
 //==============================================================================
 procedure RX_Finale_Drawer;
 
+type
+  starinfo_t = record  // stile-ok: S06 historic name of the record
+    x, y, z: integer;
+    velocity: integer;
+    color: byte;
+  end;
+  Pstarinfo_t = ^starinfo_t;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
+  TRadixFinaleRoutines = class sealed
+  strict private
+    class function RX_StarRandom(const ARange: integer): integer; static;
+    class procedure RX_NewStar(const AIndex: integer; const APstar: Pstarinfo_t); static;
+    class procedure RX_StarAnimationTicker; static;
+    class procedure RX_StarAnimationDrawer; static;
+
+  public
+    /// <summary>Starts the finale of an episode</summary>
+    class procedure RX_Finale_Start; static;
+
+    /// <summary>One tic of the finale</summary>
+    class procedure RX_Finale_Ticker; static;
+
+    /// <summary>Draws the finale</summary>
+    class procedure RX_Finale_Drawer; static;
+  end;
+
 implementation
 
 uses
@@ -77,14 +109,6 @@ const
   NUMSTARS = 200;
   NUMSTARCOLORS = 32;
 
-type
-  starinfo_t = record
-    x, y, z: integer;
-    velocity: integer;
-    color: byte;
-  end;
-  Pstarinfo_t = ^starinfo_t;
-
 var
   finalecount: integer;
   finaletext: string;
@@ -93,17 +117,32 @@ var
   starcolors: array[0..NUMSTARCOLORS - 1] of byte;
   starseed: LongWord = 20200502;
 
+procedure RX_Finale_Start;
+begin
+  TRadixFinaleRoutines.RX_Finale_Start;
+end;
+
+procedure RX_Finale_Ticker;
+begin
+  TRadixFinaleRoutines.RX_Finale_Ticker;
+end;
+
+procedure RX_Finale_Drawer;
+begin
+  TRadixFinaleRoutines.RX_Finale_Drawer;
+end;
+
 //==============================================================================
 //
 // RX_StarRandom
 // 0..range - 1
 //
 //==============================================================================
-function RX_StarRandom(const range: integer): integer;
+class function TRadixFinaleRoutines.RX_StarRandom(const ARange: integer): integer;
 begin
   {$Q-}{$R-}
   starseed := starseed * 1664525 + 1013904223;
-  result := integer((starseed shr 8) mod LongWord(range));
+  result := integer((starseed shr 8) mod LongWord(ARange));
 end;
 
 //==============================================================================
@@ -111,17 +150,17 @@ end;
 // RX_Finale_Start
 //
 //==============================================================================
-procedure RX_Finale_Start;
+class procedure TRadixFinaleRoutines.RX_Finale_Start;
 var
-  lumpname: string;
-  lump: integer;
+  LLumpname: string;
+  LLump: integer;
 begin
   TSoundRoutines.S_ChangeMusic(Ord(mus_intro), true);
 
-  sprintf(lumpname, 'EndEpisode%dText', [TGameSession.GameEpisode]);
-  lump := TWadRoutines.W_CheckNumForName(lumpname);
-  if lump >= 0 then
-    finaletext := TWadRoutines.W_TextLumpNum(lump)
+  sprintf(LLumpname, 'EndEpisode%dText', [TGameSession.GameEpisode]);
+  LLump := TWadRoutines.W_CheckNumForName(LLumpname);
+  if LLump >= 0 then
+    finaletext := TWadRoutines.W_TextLumpNum(LLump)
   else
     finaletext := 'The End';
   finalecount := 0;
@@ -133,52 +172,52 @@ end;
 // A star is born on the border of the screen
 //
 //==============================================================================
-procedure RX_NewStar(const i: integer; const pstar: Pstarinfo_t);
+class procedure TRadixFinaleRoutines.RX_NewStar(const AIndex: integer; const APstar: Pstarinfo_t);
 begin
-  case i mod 8 of
+  case AIndex mod 8 of
     0:
       begin
-        pstar.x := -RX_StarRandom(160);
-        pstar.y := -100;
+        APstar.x := -RX_StarRandom(160);
+        APstar.y := -100;
       end;
     1:
       begin
-        pstar.x := RX_StarRandom(160);
-        pstar.y := -100;
+        APstar.x := RX_StarRandom(160);
+        APstar.y := -100;
       end;
     2:
       begin
-        pstar.x := 160;
-        pstar.y := -RX_StarRandom(100);
+        APstar.x := 160;
+        APstar.y := -RX_StarRandom(100);
       end;
     3:
       begin
-        pstar.x := 160;
-        pstar.y := RX_StarRandom(100);
+        APstar.x := 160;
+        APstar.y := RX_StarRandom(100);
       end;
     4:
       begin
-        pstar.x := RX_StarRandom(160);
-        pstar.y := 100;
+        APstar.x := RX_StarRandom(160);
+        APstar.y := 100;
       end;
     5:
       begin
-        pstar.x := -RX_StarRandom(160);
-        pstar.y := 100;
+        APstar.x := -RX_StarRandom(160);
+        APstar.y := 100;
       end;
     6:
       begin
-        pstar.x := -160;
-        pstar.y := RX_StarRandom(100);
+        APstar.x := -160;
+        APstar.y := RX_StarRandom(100);
       end;
   else
     begin
-      pstar.x := -160;
-      pstar.y := -RX_StarRandom(100);
+      APstar.x := -160;
+      APstar.y := -RX_StarRandom(100);
     end;
   end;
-  pstar.velocity := STARS_MAX_VELOCITY + RX_StarRandom(STARS_MAX_VELOCITY);
-  pstar.color := RX_StarRandom(NUMSTARCOLORS div 8);
+  APstar.velocity := STARS_MAX_VELOCITY + RX_StarRandom(STARS_MAX_VELOCITY);
+  APstar.color := RX_StarRandom(NUMSTARCOLORS div 8);
 end;
 
 //==============================================================================
@@ -186,33 +225,33 @@ end;
 // RX_StarAnimationTicker
 //
 //==============================================================================
-procedure RX_StarAnimationTicker;
+class procedure TRadixFinaleRoutines.RX_StarAnimationTicker;
 var
-  i: integer;
-  pstar: Pstarinfo_t;
+  LIndex: integer;
+  LPstar: Pstarinfo_t;
 begin
   if not starsinitialized then
   begin
-    for i := 0 to NUMSTARCOLORS - 1 do
-      starcolors[i] := V_FindAproxColorIndex(@videopal, (i * 6) shl 16 + (i * 6) shl 8 + (i * 6), 1, 252);
-    for i := 0 to NUMSTARS - 1 do
+    for LIndex := 0 to NUMSTARCOLORS - 1 do
+      starcolors[LIndex] := V_FindAproxColorIndex(@videopal, (LIndex * 6) shl 16 + (LIndex * 6) shl 8 + (LIndex * 6), 1, 252);
+    for LIndex := 0 to NUMSTARS - 1 do
     begin
-      pstar := @starinfo[i];
-      RX_NewStar(i, pstar);
-      pstar.z := RX_StarRandom(STARS_MAX_Z) + 1;
+      LPstar := @starinfo[LIndex];
+      RX_NewStar(LIndex, LPstar);
+      LPstar.z := RX_StarRandom(STARS_MAX_Z) + 1;
     end;
     starsinitialized := true;
   end;
 
   // JVAL: 20200502 - Animate flight simulation
-  for i := 0 to NUMSTARS - 1 do
+  for LIndex := 0 to NUMSTARS - 1 do
   begin
-    pstar := @starinfo[i];
-    pstar.z := pstar.z - pstar.velocity;
-    if pstar.z <= 0 then
+    LPstar := @starinfo[LIndex];
+    LPstar.z := LPstar.z - LPstar.velocity;
+    if LPstar.z <= 0 then
     begin
-      RX_NewStar(i, pstar);
-      pstar.z := STARS_MAX_Z;
+      RX_NewStar(LIndex, LPstar);
+      LPstar.z := STARS_MAX_Z;
     end;
   end;
 end;
@@ -222,7 +261,7 @@ end;
 // RX_Finale_Ticker
 //
 //==============================================================================
-procedure RX_Finale_Ticker;
+class procedure TRadixFinaleRoutines.RX_Finale_Ticker;
 begin
   inc(finalecount);
   RX_StarAnimationTicker;
@@ -233,28 +272,28 @@ end;
 // RX_StarAnimationDrawer
 //
 //==============================================================================
-procedure RX_StarAnimationDrawer;
+class procedure TRadixFinaleRoutines.RX_StarAnimationDrawer;
 var
-  i: integer;
-  pstar: Pstarinfo_t;
-  z: integer;
-  screenx, screeny: integer;
+  LIndex: integer;
+  LPstar: Pstarinfo_t;
+  LZ: integer;
+  LScreenx, LScreeny: integer;
 begin
   if not starsinitialized then
     RX_StarAnimationTicker;
 
   ZeroMemory(screens[SCN_TMP], 320 * 200);
-  for i := 0 to NUMSTARS - 1 do
+  for LIndex := 0 to NUMSTARS - 1 do
   begin
-    pstar := @starinfo[i];
-    z := pstar.z;
-    if z <= 0 then
-      z := 1;
-    screenx := 160 + round(pstar.x * (1 - z / STARS_MAX_Z));
-    screeny := 100 + round(pstar.y * (1 - z / STARS_MAX_Z));
-    if IsIntegerInRange(screenx, 0, 319) and IsIntegerInRange(screeny, 0, 199) then
-      screens[SCN_TMP][screeny * 320 + screenx] :=
-        starcolors[GetIntegerInRange(round(pstar.color + (1 - sqrt(z / STARS_MAX_Z)) * NUMSTARCOLORS),
+    LPstar := @starinfo[LIndex];
+    LZ := LPstar.z;
+    if LZ <= 0 then
+      LZ := 1;
+    LScreenx := 160 + round(LPstar.x * (1 - LZ / STARS_MAX_Z));
+    LScreeny := 100 + round(LPstar.y * (1 - LZ / STARS_MAX_Z));
+    if IsIntegerInRange(LScreenx, 0, 319) and IsIntegerInRange(LScreeny, 0, 199) then
+      screens[SCN_TMP][LScreeny * 320 + LScreenx] :=
+        starcolors[GetIntegerInRange(round(LPstar.color + (1 - sqrt(LZ / STARS_MAX_Z)) * NUMSTARCOLORS),
           0, NUMSTARCOLORS - 1)];
   end;
 end;
@@ -264,66 +303,66 @@ end;
 // RX_Finale_Drawer
 //
 //==============================================================================
-procedure RX_Finale_Drawer;
+class procedure TRadixFinaleRoutines.RX_Finale_Drawer;
 var
-  w: integer;
-  count: integer;
-  c: char;
-  c1: integer;
-  i: integer;
-  len: integer;
-  cx: integer;
-  cy: integer;
-  commahack: boolean;
+  LW: integer;
+  LCount: integer;
+  LC: char;
+  LC1: integer;
+  LIndex: integer;
+  LLen: integer;
+  LCx: integer;
+  LCy: integer;
+  LCommahack: boolean;
 begin
   RX_StarAnimationDrawer;
 
   // draw some of the text onto the screen
-  cx := 4;
-  cy := 4;
-  len := Length(finaletext);
-  count := (finalecount - 10) div TEXTSPEED;
-  if count < 0 then
-    count := 0
-  else if count > len then
-    count := len;
-  for i := 1 to count do
+  LCx := 4;
+  LCy := 4;
+  LLen := Length(finaletext);
+  LCount := (finalecount - 10) div TEXTSPEED;
+  if LCount < 0 then
+    LCount := 0
+  else if LCount > LLen then
+    LCount := LLen;
+  for LIndex := 1 to LCount do
   begin
-    c := finaletext[i];
-    if c = #13 then
+    LC := finaletext[LIndex];
+    if LC = #13 then
       continue;
-    if c = #10 then
+    if LC = #10 then
     begin
-      cx := 3;
-      cy := cy + 8;
+      LCx := 3;
+      LCy := LCy + 8;
       continue;
     end;
 
-    if c = Chr($27) then
+    if LC = Chr($27) then
     begin
       // the font has no apostrophe: a comma, higher
-      c1 := Ord(',') - Ord(HU_FONTSTART);
-      commahack := true;
+      LC1 := Ord(',') - Ord(HU_FONTSTART);
+      LCommahack := true;
     end
     else
     begin
-      commahack := false;
-      c1 := Ord(toupper(c)) - Ord(HU_FONTSTART);
-      if (c1 < 0) or (c1 >= HU_FONTSIZE) then
+      LCommahack := false;
+      LC1 := Ord(toupper(LC)) - Ord(HU_FONTSTART);
+      if (LC1 < 0) or (LC1 >= HU_FONTSIZE) then
       begin
-        cx := cx + 3;
+        LCx := LCx + 3;
         continue;
       end;
     end;
 
-    w := hu_font[c1].width;
-    if cx + w > 320 then
+    LW := hu_font[LC1].width;
+    if LCx + LW > 320 then
       continue;
-    if commahack then
-      V_DrawPatch(cx, cy - 4, SCN_TMP, hu_font[c1], false)
+    if LCommahack then
+      V_DrawPatch(LCx, LCy - 4, SCN_TMP, hu_font[LC1], false)
     else
-      V_DrawPatch(cx, cy, SCN_TMP, hu_font[c1], false);
-    cx := cx + w;
+      V_DrawPatch(LCx, LCy, SCN_TMP, hu_font[LC1], false);
+    LCx := LCx + LW;
   end;
 
   V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);

@@ -30,9 +30,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_intermission;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,7 +45,7 @@ uses
 // Setup for an intermission screen.
 //
 //==============================================================================
-procedure RX_Intermission_Start(wbstartstruct: Pwbstartstruct_t);
+procedure RX_Intermission_Start(AWbstartstruct: Pwbstartstruct_t);
 
 //==============================================================================
 // RX_Intermission_Ticker
@@ -63,6 +63,29 @@ procedure RX_Intermission_Ticker;
 //
 //==============================================================================
 procedure RX_Intermission_Drawer;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixIntermissionRoutines = class sealed
+  strict private
+    class procedure RX_CheckForInput; static;
+
+  public
+    /// <summary>Setup for an intermission screen.</summary>
+    class procedure RX_Intermission_Start(AWbstartstruct: Pwbstartstruct_t); static;
+
+    /// <summary>Called by main loop</summary>
+    class procedure RX_Intermission_Ticker; static;
+
+    /// <summary>
+    ///   Called by main loop,
+    ///   draws the intermission directly into the screen buffer.
+    /// </summary>
+    class procedure RX_Intermission_Drawer; static;
+  end;
 
 implementation
 
@@ -93,29 +116,44 @@ var
   // the place in the top ten that the pilot would take flying the whole episode as this level
   in_skillplace: integer;
 
+procedure RX_Intermission_Start(AWbstartstruct: Pwbstartstruct_t);
+begin
+  TRadixIntermissionRoutines.RX_Intermission_Start(AWbstartstruct);
+end;
+
+procedure RX_Intermission_Ticker;
+begin
+  TRadixIntermissionRoutines.RX_Intermission_Ticker;
+end;
+
+procedure RX_Intermission_Drawer;
+begin
+  TRadixIntermissionRoutines.RX_Intermission_Drawer;
+end;
+
 //==============================================================================
 //
 // RX_Intermission_Start
 //
 //==============================================================================
-procedure RX_Intermission_Start(wbstartstruct: Pwbstartstruct_t);
+class procedure TRadixIntermissionRoutines.RX_Intermission_Start(AWbstartstruct: Pwbstartstruct_t);
 var
-  pl: ^wbplayerstruct_t;
+  LPl: ^wbplayerstruct_t;
 begin
-  in_struct := wbstartstruct;
+  in_struct := AWbstartstruct;
   in_tic := 0;
   // the level that the end of this one named (G_DoWorldDone goes to wminfo.next + 1)
   if radixnamedlevel > 0 then
     in_struct.next := radixnamedlevel - 1;
-  pl := @in_struct.plyr[TGameSession.ConsolePlayer];
+  LPl := @in_struct.plyr[TGameSession.ConsolePlayer];
 
   in_input.HasSecondaryObjective := levelhassecondaryobjective;
   in_input.SecondaryObjectiveDone := radixlevelplayers[TGameSession.ConsolePlayer].secondaryobjective;
-  in_input.Kills := pl.skills;
+  in_input.Kills := LPl.skills;
   in_input.MaxKills := in_struct.maxkills;
-  in_input.Secrets := pl.ssecret;
+  in_input.Secrets := LPl.ssecret;
   in_input.MaxSecrets := in_struct.maxsecret;
-  in_input.Tics := pl.stime;
+  in_input.Tics := LPl.stime;
   in_input.ParTics := in_struct.partime;
   in_input.WallHitTics := radixwallhits[TGameSession.ConsolePlayer];
   in_score := TRadixDebriefing.Score(in_input);
@@ -132,18 +170,18 @@ end;
 // RX_CheckForInput
 //
 //==============================================================================
-procedure RX_CheckForInput;
+class procedure TRadixIntermissionRoutines.RX_CheckForInput;
 var
-  i: integer;
-  player: Pplayer_t;
+  LIndex: integer;
+  LPlayer: Pplayer_t;
 begin
   // check for button presses to skip delays
-  for i := 0 to MAXPLAYERS - 1 do
+  for LIndex := 0 to MAXPLAYERS - 1 do
   begin
-    player := @TGameSession.Players[i];
+    LPlayer := @TGameSession.Players[LIndex];
 
-    if TGameSession.PlayerInGame[i] then
-      if (player.cmd.buttons and BT_ATTACK <> 0) or (player.cmd.buttons and BT_USE <> 0) then
+    if TGameSession.PlayerInGame[LIndex] then
+      if (LPlayer.cmd.buttons and BT_ATTACK <> 0) or (LPlayer.cmd.buttons and BT_USE <> 0) then
         G_WorldDone;
   end;
 end;
@@ -153,7 +191,7 @@ end;
 // RX_Intermission_Ticker
 //
 //==============================================================================
-procedure RX_Intermission_Ticker;
+class procedure TRadixIntermissionRoutines.RX_Intermission_Ticker;
 begin
   if RB_Active then
   begin
@@ -177,9 +215,9 @@ end;
 // RX_Intermission_Drawer
 //
 //==============================================================================
-procedure RX_Intermission_Drawer;
+class procedure TRadixIntermissionRoutines.RX_Intermission_Drawer;
 var
-  backscreen: string;
+  LBackscreen: string;
 begin
   if RB_Active then
   begin
@@ -187,12 +225,12 @@ begin
     exit;
   end;
 
-  if in_struct = nil then
+  if not Assigned(in_struct) then
     exit;
 
-  sprintf(backscreen, 'DebriefScreen%d', [TGameSession.GameEpisode]);
-  if TWadRoutines.W_CheckNumForName(backscreen) >= 0 then
-    V_DrawPatchFullScreenTMP320x200(backscreen);
+  sprintf(LBackscreen, 'DebriefScreen%d', [TGameSession.GameEpisode]);
+  if TWadRoutines.W_CheckNumForName(LBackscreen) >= 0 then
+    V_DrawPatchFullScreenTMP320x200(LBackscreen);
 
   M_WriteSmallTextCenter(30, 'MISSION ' + itoa(in_struct.last + 1) + ' COMPLETED', SCN_TMP);
 

@@ -28,9 +28,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_statelog;
+
+{$I Doom32.inc}
 
 interface
 
@@ -53,7 +53,27 @@ procedure RX_StateLogTick;
 // Another group of words at the end of every line (the logic of the level)
 //
 //==============================================================================
-procedure RX_StateLogAddSource(const source: radixstatelogsource_t);
+procedure RX_StateLogAddSource(const ASource: radixstatelogsource_t);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixStateLogRoutines = class sealed
+  strict private
+    class procedure RX_StateLogOpen; static;
+
+  public
+    /// <summary>
+    ///   To call once at every tic of a level, after the thinkers of Radix. Nothing
+    ///   without the option -radixstate
+    /// </summary>
+    class procedure RX_StateLogTick; static;
+
+    /// <summary>Another group of words at the end of every line (the logic of the level)</summary>
+    class procedure RX_StateLogAddSource(const ASource: radixstatelogsource_t); static;
+  end;
 
 implementation
 
@@ -86,16 +106,26 @@ var
   statelog_sources: array[0..MAXSOURCES - 1] of radixstatelogsource_t;
   statelog_numsources: integer = 0;
 
+procedure RX_StateLogTick;
+begin
+  TRadixStateLogRoutines.RX_StateLogTick;
+end;
+
+procedure RX_StateLogAddSource(const ASource: radixstatelogsource_t);
+begin
+  TRadixStateLogRoutines.RX_StateLogAddSource(ASource);
+end;
+
 //==============================================================================
 //
 // RX_StateLogAddSource
 //
 //==============================================================================
-procedure RX_StateLogAddSource(const source: radixstatelogsource_t);
+class procedure TRadixStateLogRoutines.RX_StateLogAddSource(const ASource: radixstatelogsource_t);
 begin
   if statelog_numsources < MAXSOURCES then
   begin
-    statelog_sources[statelog_numsources] := source;
+    statelog_sources[statelog_numsources] := ASource;
     inc(statelog_numsources);
   end;
 end;
@@ -105,21 +135,21 @@ end;
 // RX_StateLogOpen
 //
 //==============================================================================
-procedure RX_StateLogOpen;
+class procedure TRadixStateLogRoutines.RX_StateLogOpen;
 var
-  p: integer;
+  LP: integer;
 begin
   statelog_checked := true;
-  p := M_CheckParm(ENDLEVEL_OPTION);
-  if (p > 0) and (p < myargc - 2) then
+  LP := M_CheckParm(ENDLEVEL_OPTION);
+  if (LP > 0) and (LP < myargc - 2) then
   begin
-    endlevel_tic := StrToIntDef(myargv[p + 1], 0);
-    endlevel_next := StrToIntDef(myargv[p + 2], 0);
+    endlevel_tic := StrToIntDef(myargv[LP + 1], 0);
+    endlevel_next := StrToIntDef(myargv[LP + 2], 0);
   end;
-  p := M_CheckParm(STATELOG_OPTION);
-  if (p <= 0) or (p >= myargc - 1) then
+  LP := M_CheckParm(STATELOG_OPTION);
+  if (LP <= 0) or (LP >= myargc - 1) then
     exit;
-  AssignFile(statelog_file, myargv[p + 1]);
+  AssignFile(statelog_file, myargv[LP + 1]);
   {$I-}
   Rewrite(statelog_file);
   {$I+}
@@ -131,12 +161,12 @@ end;
 // RX_StateLogTick
 //
 //==============================================================================
-procedure RX_StateLogTick;
+class procedure TRadixStateLogRoutines.RX_StateLogTick;
 var
-  p: Pplayer_t;
-  rp: Pradixplayer_t;
-  s: string;
-  i: integer;
+  LP: Pplayer_t;
+  LRp: Pradixplayer_t;
+  LS: string;
+  LIndex: integer;
 begin
   if not statelog_checked then
     RX_StateLogOpen;
@@ -145,24 +175,24 @@ begin
   if not statelog_open then
     exit;
 
-  p := @TGameSession.Players[TGameSession.ConsolePlayer];
-  if p.mo = nil then
+  LP := @TGameSession.Players[TGameSession.ConsolePlayer];
+  if not Assigned(LP.mo) then
     exit;
-  rp := RX_PlayerState(p);
-  s := Format('map=%d health=%d armor=%d energy=%d reserve=%d bombs=%d burner=%d cannons=%d spreader=%d ' +
+  LRp := RX_PlayerState(LP);
+  LS := Format('map=%d health=%d armor=%d energy=%d reserve=%d bombs=%d burner=%d cannons=%d spreader=%d ' +
     'powers=%d,%d,%d,%d,%d kills=%d',
-    [TGameSession.GameMap, p.health, p.armorpoints, rp.energy, rp.energy_reserve, rp.plasmabombs, Ord(rp.afterburner),
-     rp.neutroncannonlevel, rp.neutronspreaderlevel,
+    [TGameSession.GameMap, LP.health, LP.armorpoints, LRp.energy, LRp.energy_reserve, LRp.plasmabombs, Ord(LRp.afterburner),
+     LRp.neutroncannonlevel, LRp.neutronspreaderlevel,
      // the powers count their tics down: only whether they are on
-     Ord(rp.radixpowers[0] > 0), Ord(rp.radixpowers[1] > 0), Ord(rp.radixpowers[2] > 0),
-     Ord(rp.radixpowers[3] > 0), Ord(rp.radixpowers[4] > 0),
-     p.killcount]);
-  for i := 0 to statelog_numsources - 1 do
-    s := s + ' ' + statelog_sources[i]();
-  if s = statelog_last then
+     Ord(LRp.radixpowers[0] > 0), Ord(LRp.radixpowers[1] > 0), Ord(LRp.radixpowers[2] > 0),
+     Ord(LRp.radixpowers[3] > 0), Ord(LRp.radixpowers[4] > 0),
+     LP.killcount]);
+  for LIndex := 0 to statelog_numsources - 1 do
+    LS := LS + ' ' + statelog_sources[LIndex]();
+  if LS = statelog_last then
     exit;
-  statelog_last := s;
-  writeln(statelog_file, Format('tic=%d x=%d y=%d %s', [TTickState.LevelTime, p.mo.x div FRACUNIT, p.mo.y div FRACUNIT, s]));
+  statelog_last := LS;
+  writeln(statelog_file, Format('tic=%d x=%d y=%d %s', [TTickState.LevelTime, LP.mo.x div FRACUNIT, LP.mo.y div FRACUNIT, LS]));
   // a game that is closed from outside must leave what it wrote so far
   Flush(statelog_file);
 end;

@@ -32,13 +32,15 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_weapons;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  DelphiDoom.Radix.Weapon.Rules,
+  m_fixed,
   d_player,
   p_mobj_h,
   p_pspr_h;
@@ -48,105 +50,105 @@ uses
 // A_RaiseRadixWeapon
 //
 //==============================================================================
-procedure A_RaiseRadixWeapon(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_RaiseRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_LowerRadixWeapon
 //
 //==============================================================================
-procedure A_LowerRadixWeapon(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_LowerRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixPlasma
 //
 //==============================================================================
-procedure A_FireRadixPlasma(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixPlasma(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixStandardEPC
 //
 //==============================================================================
-procedure A_FireRadixStandardEPC(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixStandardEPC(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixEnhancedEPC
 //
 //==============================================================================
-procedure A_FireRadixEnhancedEPC(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixEnhancedEPC(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixSuperEPC1
 //
 //==============================================================================
-procedure A_FireRadixSuperEPC1(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixSuperEPC1(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixSuperEPC2
 //
 //==============================================================================
-procedure A_FireRadixSuperEPC2(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixSuperEPC2(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixPlasmaSpread
 //
 //==============================================================================
-procedure A_FireRadixPlasmaSpread(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixPlasmaSpread(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixSeekingMissiles
 //
 //==============================================================================
-procedure A_FireRadixSeekingMissiles(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixSeekingMissiles(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixNuke
 //
 //==============================================================================
-procedure A_FireRadixNuke(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixNuke(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireRadixPhaseTorpedo
 //
 //==============================================================================
-procedure A_FireRadixPhaseTorpedo(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixPhaseTorpedo(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_PhaseTorpedoSplit
 //
 //==============================================================================
-procedure A_PhaseTorpedoSplit(actor: Pmobj_t);
+procedure A_PhaseTorpedoSplit(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_FireRadixGravityWave
 //
 //==============================================================================
-procedure A_FireRadixGravityWave(player: Pplayer_t; psp: Ppspdef_t);
+procedure A_FireRadixGravityWave(APlayer: Pplayer_t; APsp: Ppspdef_t);
 
 //==============================================================================
 //
 // A_FireALDS
 //
 //==============================================================================
-procedure A_FireALDS(const player: Pplayer_t);
+procedure A_FireALDS(const APlayer: Pplayer_t);
 
 //==============================================================================
 //
 // RX_FirePlasmaBomb
 //
 //==============================================================================
-procedure RX_FirePlasmaBomb(const player: Pplayer_t);
+procedure RX_FirePlasmaBomb(const APlayer: Pplayer_t);
 
 //==============================================================================
 //
@@ -155,13 +157,88 @@ procedure RX_FirePlasmaBomb(const player: Pplayer_t);
 // crosshair, the ALDS, the flash of the plasma bomb (RX_PlayerThink of Rad-X)
 //
 //==============================================================================
-procedure RX_PilotWeaponsTick(const p: Pplayer_t);
+procedure RX_PilotWeaponsTick(const AP: Pplayer_t);
 
 var
   // gameplay options of Rad-X (g_gameplay.pas)
   g_vanillalevel1neutroncannon: boolean = false;
   g_vanillalevel1plasmaspreader: boolean = false;
   g_fastweaponrefire: boolean = false;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixWeaponsRoutines = class sealed
+  strict private
+    class function RX_Sign(const AX: integer): integer; static;
+    class function RX_CheckNextRefire(const AP: Pplayer_t): boolean; static;
+    class procedure RX_BringUpWeapon(const APlayer: Pplayer_t); static;
+    class function RX_CheckAmmo(const APlayer: Pplayer_t): boolean; static;
+    class procedure RX_SpawnRadixPlayerMissile(ASource: Pmobj_t; A_type: integer); static;
+    class procedure RX_SpawnPlayerMissileOffsZ(ASource: Pmobj_t; A_type: integer; const ADoffs, ADz: fixed_t); static;
+    class procedure RX_WeaponFlash(const APlayer: Pplayer_t); static;
+    class procedure RX_FireVolley(const APlayer: Pplayer_t; const AVolley: TRadixVolley; const AFlag: LongWord;
+      const AId_standard, AId_left, AId_right: integer); static;
+    class procedure RX_EPCFire(const APlayer: Pplayer_t; const ATbl: TRadixEpcTable); static;
+    class procedure RX_FireAlternating(const APlayer: Pplayer_t; const AId: integer; const AFlag: LongWord; const AZ: fixed_t); static;
+    class procedure RX_SplitTorpedo(const AActor: Pmobj_t; const ASide: integer); static;
+    class function PIT_Plasmabomb(AThing: Pmobj_t): boolean; static;
+    class procedure RX_PlasmaBombAttack(const AP: Pplayer_t); static;
+
+  public
+    /// <summary>Weapon state action: raises the weapon of the craft</summary>
+    class procedure A_RaiseRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: lowers the weapon of the craft</summary>
+    class procedure A_LowerRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the plasma</summary>
+    class procedure A_FireRadixPlasma(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the standard EPC</summary>
+    class procedure A_FireRadixStandardEPC(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the enhanced EPC</summary>
+    class procedure A_FireRadixEnhancedEPC(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: first shot of the super EPC</summary>
+    class procedure A_FireRadixSuperEPC1(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: second shot of the super EPC</summary>
+    class procedure A_FireRadixSuperEPC2(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the plasma spreader</summary>
+    class procedure A_FireRadixPlasmaSpread(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the seeking missiles</summary>
+    class procedure A_FireRadixSeekingMissiles(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the nuke</summary>
+    class procedure A_FireRadixNuke(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the phase torpedo</summary>
+    class procedure A_FireRadixPhaseTorpedo(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>State action: splits the phase torpedo</summary>
+    class procedure A_PhaseTorpedoSplit(AActor: Pmobj_t); static;
+
+    /// <summary>Weapon state action: fires the gravity wave</summary>
+    class procedure A_FireRadixGravityWave(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+
+    /// <summary>Weapon state action: fires the ALDS</summary>
+    class procedure A_FireALDS(const APlayer: Pplayer_t); static;
+
+    /// <summary>Drops a plasma bomb from the craft of the player</summary>
+    class procedure RX_FirePlasmaBomb(const APlayer: Pplayer_t); static;
+
+    /// <summary>
+    ///   A tic of the weapons of a craft that is alive: the target under the
+    ///   crosshair, the ALDS, the flash of the plasma bomb (RX_PlayerThink of Rad-X)
+    /// </summary>
+    class procedure RX_PilotWeaponsTick(const AP: Pplayer_t); static;
+  end;
 
 implementation
 
@@ -177,7 +254,6 @@ uses
   info_h,
   info_common,
   m_rnd,
-  m_fixed,
   tables,
   p_tick,
   p_pspr,
@@ -193,8 +269,7 @@ uses
   p_params,
   p_3dfloors,
   radix_playerstate,
-  radix_codepointers,
-  DelphiDoom.Radix.Weapon.Rules;
+  radix_codepointers;
 
 const
   // the phase torpedo that has already split (MF3_EX_NOPHASETORPEDOSPLIT of Rad-X: the mobj_t of
@@ -204,16 +279,96 @@ const
   // WEAPONBOTTOM of p_pspr (exported by p_pspr since step 2f-3; here a local copy of its value): a weapon that comes up starts from here
   WEAPONBOTTOM = (32 + 96) * FRACUNIT;
 
+procedure A_RaiseRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_RaiseRadixWeapon(APlayer, APsp);
+end;
+
+procedure A_LowerRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_LowerRadixWeapon(APlayer, APsp);
+end;
+
+procedure A_FireRadixPlasma(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixPlasma(APlayer, APsp);
+end;
+
+procedure A_FireRadixStandardEPC(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixStandardEPC(APlayer, APsp);
+end;
+
+procedure A_FireRadixEnhancedEPC(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixEnhancedEPC(APlayer, APsp);
+end;
+
+procedure A_FireRadixSuperEPC1(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixSuperEPC1(APlayer, APsp);
+end;
+
+procedure A_FireRadixSuperEPC2(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixSuperEPC2(APlayer, APsp);
+end;
+
+procedure A_FireRadixPlasmaSpread(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixPlasmaSpread(APlayer, APsp);
+end;
+
+procedure A_FireRadixSeekingMissiles(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixSeekingMissiles(APlayer, APsp);
+end;
+
+procedure A_FireRadixNuke(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixNuke(APlayer, APsp);
+end;
+
+procedure A_FireRadixPhaseTorpedo(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixPhaseTorpedo(APlayer, APsp);
+end;
+
+procedure A_PhaseTorpedoSplit(AActor: Pmobj_t);
+begin
+  TRadixWeaponsRoutines.A_PhaseTorpedoSplit(AActor);
+end;
+
+procedure A_FireRadixGravityWave(APlayer: Pplayer_t; APsp: Ppspdef_t);
+begin
+  TRadixWeaponsRoutines.A_FireRadixGravityWave(APlayer, APsp);
+end;
+
+procedure A_FireALDS(const APlayer: Pplayer_t);
+begin
+  TRadixWeaponsRoutines.A_FireALDS(APlayer);
+end;
+
+procedure RX_FirePlasmaBomb(const APlayer: Pplayer_t);
+begin
+  TRadixWeaponsRoutines.RX_FirePlasmaBomb(APlayer);
+end;
+
+procedure RX_PilotWeaponsTick(const AP: Pplayer_t);
+begin
+  TRadixWeaponsRoutines.RX_PilotWeaponsTick(AP);
+end;
+
 //==============================================================================
 //
 // RX_Sign
 //
 //==============================================================================
-function RX_Sign(const x: integer): integer;
+class function TRadixWeaponsRoutines.RX_Sign(const AX: integer): integer;
 begin
-  if x < 0 then
+  if AX < 0 then
     result := -1
-  else if x > 0 then
+  else if AX > 0 then
     result := 1
   else
     result := 0;
@@ -225,27 +380,27 @@ end;
 // JVAL: 20200401 - Check if weapon can refire
 //
 //==============================================================================
-function RX_CheckNextRefire(const p: Pplayer_t): boolean;
+class function TRadixWeaponsRoutines.RX_CheckNextRefire(const AP: Pplayer_t): boolean;
 var
-  rp: Pradixplayer_t;
-  w: integer;
+  LRp: Pradixplayer_t;
+  LW: integer;
 begin
-  rp := RX_PlayerState(p);
-  w := Ord(p.readyweapon);
-  if (w < 0) or (w >= NUMRADIXWEAPONS) then
+  LRp := RX_PlayerState(AP);
+  LW := Ord(AP.readyweapon);
+  if (LW < 0) or (LW >= NUMRADIXWEAPONS) then
   begin
     result := false;
     exit;
   end;
 
-  if not TRadixWeaponRules.CanRefire(TTickState.LevelTime, rp.lastfire[w],
-    TRadixWeaponRules.RefireTics(w, g_fastweaponrefire)) then
+  if not TRadixWeaponRules.CanRefire(TTickState.LevelTime, LRp.lastfire[LW],
+    TRadixWeaponRules.RefireTics(LW, g_fastweaponrefire)) then
   begin
     result := false;
     exit;
   end;
 
-  rp.lastfire[w] := TTickState.LevelTime;
+  LRp.lastfire[LW] := TTickState.LevelTime;
   result := true;
 end;
 
@@ -256,19 +411,19 @@ end;
 // of the chainsaw for the slot of the enhanced EPC)
 //
 //==============================================================================
-procedure RX_BringUpWeapon(const player: Pplayer_t);
+class procedure TRadixWeaponsRoutines.RX_BringUpWeapon(const APlayer: Pplayer_t);
 var
-  newstate: statenum_t;
+  LNewstate: statenum_t;
 begin
-  if player.pendingweapon = wp_nochange then
-    player.pendingweapon := player.readyweapon;
+  if APlayer.pendingweapon = wp_nochange then
+    APlayer.pendingweapon := APlayer.readyweapon;
 
-  newstate := statenum_t(weaponinfo[Ord(player.pendingweapon)].upstate);
+  LNewstate := statenum_t(weaponinfo[Ord(APlayer.pendingweapon)].upstate);
 
-  player.pendingweapon := wp_nochange;
-  player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
+  APlayer.pendingweapon := wp_nochange;
+  APlayer.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
 
 //==============================================================================
@@ -278,42 +433,42 @@ end;
 // true if the weapon can fire, if not selects the next weapon to use.
 //
 //==============================================================================
-function RX_CheckAmmo(const player: Pplayer_t): boolean;
+class function TRadixWeaponsRoutines.RX_CheckAmmo(const APlayer: Pplayer_t): boolean;
 var
-  rp: Pradixplayer_t;
-  ammotype: integer;
-  ammo: integer;
-  owned: array[0..NUMRADIXWEAPONS - 1] of boolean;
-  ammos: array[0..Ord(NUMAMMO) - 1] of integer;
-  i: integer;
+  LRp: Pradixplayer_t;
+  LAmmotype: integer;
+  LAmmo: integer;
+  LOwned: array[0..NUMRADIXWEAPONS - 1] of boolean;
+  LAmmos: array[0..Ord(NUMAMMO) - 1] of integer;
+  LIndex: integer;
 begin
-  rp := RX_PlayerState(player);
+  LRp := RX_PlayerState(APlayer);
 
-  ammotype := Ord(weaponinfo[Ord(player.readyweapon)].ammo);
-  if (ammotype < 0) or (ammotype >= Ord(NUMAMMO)) then
+  LAmmotype := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  if (LAmmotype < 0) or (LAmmotype >= Ord(NUMAMMO)) then
   begin
-    ammotype := TRadixWeaponRules.NO_AMMO;
-    ammo := 0;
+    LAmmotype := TRadixWeaponRules.NO_AMMO;
+    LAmmo := 0;
   end
   else
-    ammo := player.ammo[ammotype];
+    LAmmo := APlayer.ammo[LAmmotype];
 
-  if TRadixWeaponRules.CanFire(Ord(player.readyweapon), ammotype, ammo, rp.energy, GRAVITYWAVEENERGY) then
+  if TRadixWeaponRules.CanFire(Ord(APlayer.readyweapon), LAmmotype, LAmmo, LRp.energy, GRAVITYWAVEENERGY) then
   begin
     result := true;
     exit;
   end;
 
   // Out of ammo, pick a weapon to change to.
-  for i := 0 to NUMRADIXWEAPONS - 1 do
-    owned[i] := player.weaponowned[i] <> 0;
-  for i := 0 to Ord(NUMAMMO) - 1 do
-    ammos[i] := player.ammo[i];
-  player.pendingweapon := weapontype_t(
-    TRadixWeaponRules.NextWeapon(owned, ammos, rp.neutroncannonlevel, gamemode = shareware));
+  for LIndex := 0 to NUMRADIXWEAPONS - 1 do
+    LOwned[LIndex] := APlayer.weaponowned[LIndex] <> 0;
+  for LIndex := 0 to Ord(NUMAMMO) - 1 do
+    LAmmos[LIndex] := APlayer.ammo[LIndex];
+  APlayer.pendingweapon := weapontype_t(
+    TRadixWeaponRules.NextWeapon(LOwned, LAmmos, LRp.neutroncannonlevel, gamemode = shareware));
 
   // Now set appropriate weapon overlay.
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
+  P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].downstate));
 
   result := false;
 end;
@@ -323,15 +478,15 @@ end;
 // A_RaiseRadixWeapon
 //
 //==============================================================================
-procedure A_RaiseRadixWeapon(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_RaiseRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  newstate: statenum_t;
+  LNewstate: statenum_t;
 begin
   // The weapon has been raised all the way,
   //  so change to the ready state.
-  newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].readystate);
+  LNewstate := statenum_t(weaponinfo[Ord(APlayer.readyweapon)].readystate);
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
 
 //==============================================================================
@@ -339,27 +494,27 @@ end;
 // A_LowerRadixWeapon
 //
 //==============================================================================
-procedure A_LowerRadixWeapon(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_LowerRadixWeapon(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
   // Player is dead.
-  if player.playerstate = PST_DEAD then
+  if APlayer.playerstate = PST_DEAD then
     // don't bring weapon back up
     exit;
 
   // The old weapon has been lowered off the screen,
   // so change the weapon and start raising it
-  if player.health = 0 then
+  if APlayer.health = 0 then
   begin
     // Player is dead, so keep the weapon off screen.
-    P_SetPsprite(player, Ord(ps_weapon), S_NULL);
+    P_SetPsprite(APlayer, Ord(ps_weapon), S_NULL);
     exit;
   end;
 
   // Rad-X copied the pending weapon also when there was none
-  if player.pendingweapon <> wp_nochange then
-    player.readyweapon := player.pendingweapon;
+  if APlayer.pendingweapon <> wp_nochange then
+    APlayer.readyweapon := APlayer.pendingweapon;
 
-  RX_BringUpWeapon(player);
+  RX_BringUpWeapon(APlayer);
 end;
 
 //==============================================================================
@@ -369,49 +524,49 @@ end;
 // source, not from the height of the gun of the marine
 //
 //==============================================================================
-procedure RX_SpawnRadixPlayerMissile(source: Pmobj_t; _type: integer);
+class procedure TRadixWeaponsRoutines.RX_SpawnRadixPlayerMissile(ASource: Pmobj_t; A_type: integer);
 var
-  th: Pmobj_t;
-  an: angle_t;
-  slope: fixed_t;
-  speed: fixed_t;
+  LTh: Pmobj_t;
+  LAn: angle_t;
+  LSlope: fixed_t;
+  LSpeed: fixed_t;
 begin
   // see which target is to be aimed at
-  an := source.angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  LAn := ASource.angle;
+  LSlope := P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
-  if TMapAim.LineTarget = nil then
+  if not Assigned(TMapAim.LineTarget) then
   begin
-    an := an + $4000000;
-    slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    LAn := LAn + $4000000;
+    LSlope := P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
-    if TMapAim.LineTarget = nil then
+    if not Assigned(TMapAim.LineTarget) then
     begin
-      an := an - $8000000;
-      slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+      LAn := LAn - $8000000;
+      LSlope := P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
-      if TMapAim.LineTarget = nil then
+      if not Assigned(TMapAim.LineTarget) then
       begin
-        an := source.angle;
-        slope := (Pplayer_t(source.player).lookdir16 * (FRACUNIT div 16)) div 173;
+        LAn := ASource.angle;
+        LSlope := (Pplayer_t(ASource.player).lookdir16 * (FRACUNIT div 16)) div 173;
       end;
 
     end;
   end;
 
-  th := P_SpawnMobj(source.x, source.y, source.z, _type);
+  LTh := P_SpawnMobj(ASource.x, ASource.y, ASource.z, A_type);
 
-  A_SeeSound(th, th);
+  A_SeeSound(LTh, LTh);
 
-  th.target := source;
-  th.angle := an;
-  an := an shr ANGLETOFINESHIFT;
-  speed := th.info.speed;
-  th.momx := FixedMul(speed, finecosine[an]);
-  th.momy := FixedMul(speed, finesine[an]);
-  th.momz := FixedMul(speed, slope);
+  LTh.target := ASource;
+  LTh.angle := LAn;
+  LAn := LAn shr ANGLETOFINESHIFT;
+  LSpeed := LTh.info.speed;
+  LTh.momx := FixedMul(LSpeed, finecosine[LAn]);
+  LTh.momy := FixedMul(LSpeed, finesine[LAn]);
+  LTh.momz := FixedMul(LSpeed, LSlope);
 
-  P_CheckMissileSpawn(th);
+  P_CheckMissileSpawn(LTh);
 end;
 
 //==============================================================================
@@ -421,69 +576,69 @@ end;
 // to the side of the craft and dz above it, not beyond a wall
 //
 //==============================================================================
-procedure RX_SpawnPlayerMissileOffsZ(source: Pmobj_t; _type: integer; const doffs, dz: fixed_t);
+class procedure TRadixWeaponsRoutines.RX_SpawnPlayerMissileOffsZ(ASource: Pmobj_t; A_type: integer; const ADoffs, ADz: fixed_t);
 var
-  oldx, oldy, oldz: fixed_t;
-  spawnx, spawny, spawnz: fixed_t;
-  newx, newy, newz: fixed_t;
-  dx, dy: fixed_t;
-  offs: fixed_t;
-  offsx, offsy: fixed_t;
-  stepx, stepy: fixed_t;
-  sfloor, sceiling: fixed_t;
-  ang: angle_t;
-  sec: Psector_t;
+  LOldx, LOldy, LOldz: fixed_t;
+  LSpawnx, LSpawny, LSpawnz: fixed_t;
+  LNewx, LNewy, LNewz: fixed_t;
+  LDx, LDy: fixed_t;
+  LOffs: fixed_t;
+  LOffsx, LOffsy: fixed_t;
+  LStepx, LStepy: fixed_t;
+  LSfloor, LSceiling: fixed_t;
+  LAng: angle_t;
+  LSec: Psector_t;
 begin
-  if _type < 0 then
+  if A_type < 0 then
     exit; // the definitions of the actors do not have this missile
 
-  oldx := source.x;
-  oldy := source.y;
-  oldz := source.z;
+  LOldx := ASource.x;
+  LOldy := ASource.y;
+  LOldz := ASource.z;
 
-  ang := (source.angle - ANG90) shr ANGLETOFINESHIFT;
+  LAng := (ASource.angle - ANG90) shr ANGLETOFINESHIFT;
 
-  offs := doffs + RX_Sign(doffs) * mobjinfo[_type].radius;
-  dx := FixedMul(offs, finecosine[ang]);
-  dy := FixedMul(offs, finesine[ang]);
+  LOffs := ADoffs + RX_Sign(ADoffs) * mobjinfo[A_type].radius;
+  LDx := FixedMul(LOffs, finecosine[LAng]);
+  LDy := FixedMul(LOffs, finesine[LAng]);
 
   // A little forward
-  stepx := FixedMul(source.radius div 2, finecosine[source.angle shr ANGLETOFINESHIFT]);
-  stepy := FixedMul(source.radius div 2, finesine[source.angle shr ANGLETOFINESHIFT]);
+  LStepx := FixedMul(ASource.radius div 2, finecosine[ASource.angle shr ANGLETOFINESHIFT]);
+  LStepy := FixedMul(ASource.radius div 2, finesine[ASource.angle shr ANGLETOFINESHIFT]);
 
-  spawnx := source.x + dx + stepx;
-  spawny := source.y + dy + stepy;
-  spawnz := source.z + dz;
+  LSpawnx := ASource.x + LDx + LStepx;
+  LSpawny := ASource.y + LDy + LStepy;
+  LSpawnz := ASource.z + ADz;
 
-  TMapUtilRoutines.P_LineTrace(oldx, oldy, oldz, spawnx, spawny, spawnz, newx, newy, newz);
+  TMapUtilRoutines.P_LineTrace(LOldx, LOldy, LOldz, LSpawnx, LSpawny, LSpawnz, LNewx, LNewy, LNewz);
 
   // JVAL: 20200502 - Limit z spawn height of missile
-  if abs(oldz - newz) > TRadixWeaponRules.MAX_WEAPON_Z_OFFSET then
-    newz := oldz + RX_Sign(newz - oldz) * TRadixWeaponRules.MAX_WEAPON_Z_OFFSET;
+  if abs(LOldz - LNewz) > TRadixWeaponRules.MAX_WEAPON_Z_OFFSET then
+    LNewz := LOldz + RX_Sign(LNewz - LOldz) * TRadixWeaponRules.MAX_WEAPON_Z_OFFSET;
 
-  offsx := FixedMul(RX_Sign(doffs) * mobjinfo[_type].radius, finecosine[ang]);
-  offsy := FixedMul(RX_Sign(doffs) * mobjinfo[_type].radius, finesine[ang]);
+  LOffsx := FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finecosine[LAng]);
+  LOffsy := FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finesine[LAng]);
 
-  source.x := newx - offsx;
-  source.y := newy - offsy;
+  ASource.x := LNewx - LOffsx;
+  ASource.y := LNewy - LOffsy;
 
-  sec := TRendererMain.R_PointInSubsector(source.x, source.y).sector;
+  LSec := TRendererMain.R_PointInSubsector(ASource.x, ASource.y).sector;
 
-  sfloor := T3dFloorRoutines.P_3dFloorHeight(sec, source.x, source.y, newz);
-  sceiling := T3dFloorRoutines.P_3dCeilingHeight(sec, source.x, source.y, newz);
+  LSfloor := T3dFloorRoutines.P_3dFloorHeight(LSec, ASource.x, ASource.y, LNewz);
+  LSceiling := T3dFloorRoutines.P_3dCeilingHeight(LSec, ASource.x, ASource.y, LNewz);
 
-  if newz - mobjinfo[_type].height < sfloor then
-    newz := newz + mobjinfo[_type].height;
+  if LNewz - mobjinfo[A_type].height < LSfloor then
+    LNewz := LNewz + mobjinfo[A_type].height;
 
-  if newz + mobjinfo[_type].height > sceiling then
-    newz := newz - mobjinfo[_type].height;
+  if LNewz + mobjinfo[A_type].height > LSceiling then
+    LNewz := LNewz - mobjinfo[A_type].height;
 
-  source.z := newz;
-  RX_SpawnRadixPlayerMissile(source, _type);
+  ASource.z := LNewz;
+  RX_SpawnRadixPlayerMissile(ASource, A_type);
 
-  source.x := oldx;
-  source.y := oldy;
-  source.z := oldz;
+  ASource.x := LOldx;
+  ASource.y := LOldy;
+  ASource.z := LOldz;
 end;
 
 //==============================================================================
@@ -491,10 +646,10 @@ end;
 // RX_WeaponFlash
 //
 //==============================================================================
-procedure RX_WeaponFlash(const player: Pplayer_t);
+class procedure TRadixWeaponsRoutines.RX_WeaponFlash(const APlayer: Pplayer_t);
 begin
-  P_SetPsprite(player,
-    Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + (P_Random and 1)));
+  P_SetPsprite(APlayer,
+    Ord(ps_flash), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].flashstate + (P_Random and 1)));
 end;
 
 //==============================================================================
@@ -504,44 +659,44 @@ end;
 // the missiles and keeps the left/right flag of the weapon
 //
 //==============================================================================
-procedure RX_FireVolley(const player: Pplayer_t; const volley: TRadixVolley; const flag: LongWord;
-  const id_standard, id_left, id_right: integer);
+class procedure TRadixWeaponsRoutines.RX_FireVolley(const APlayer: Pplayer_t; const AVolley: TRadixVolley; const AFlag: LongWord;
+  const AId_standard, AId_left, AId_right: integer);
 var
-  rp: Pradixplayer_t;
-  energy: TRadixWeaponEnergy;
-  i: integer;
-  id: integer;
+  LRp: Pradixplayer_t;
+  LEnergy: TRadixWeaponEnergy;
+  LIndex: integer;
+  LId: integer;
 begin
-  rp := RX_PlayerState(player);
+  LRp := RX_PlayerState(APlayer);
 
-  if volley.Drain > 0 then
+  if AVolley.Drain > 0 then
   begin
-    energy.Energy := rp.energy;
-    energy.Reserve := rp.energy_reserve;
-    energy.Countdown := rp.plasmaenergycountdown;
-    energy.FireTics := rp.energyweaponfiretics;
-    TRadixWeaponRules.DrainPlasmaEnergy(energy, volley.Drain);
-    rp.energy := energy.Energy;
-    rp.energy_reserve := energy.Reserve;
-    rp.plasmaenergycountdown := energy.Countdown;
-    rp.energyweaponfiretics := energy.FireTics;
+    LEnergy.Energy := LRp.energy;
+    LEnergy.Reserve := LRp.energy_reserve;
+    LEnergy.Countdown := LRp.plasmaenergycountdown;
+    LEnergy.FireTics := LRp.energyweaponfiretics;
+    TRadixWeaponRules.DrainPlasmaEnergy(LEnergy, AVolley.Drain);
+    LRp.energy := LEnergy.Energy;
+    LRp.energy_reserve := LEnergy.Reserve;
+    LRp.plasmaenergycountdown := LEnergy.Countdown;
+    LRp.energyweaponfiretics := LEnergy.FireTics;
   end;
 
-  for i := 0 to volley.Count - 1 do
+  for LIndex := 0 to AVolley.Count - 1 do
   begin
-    case volley.Shots[i].Kind of
-      TRadixShotKind.SpreadLeft: id := id_left;
-      TRadixShotKind.SpreadRight: id := id_right;
+    case AVolley.Shots[LIndex].Kind of
+      TRadixShotKind.SpreadLeft: LId := AId_left;
+      TRadixShotKind.SpreadRight: LId := AId_right;
     else
-      id := id_standard;
+      LId := AId_standard;
     end;
-    RX_SpawnPlayerMissileOffsZ(player.mo, id, volley.Shots[i].Offset, volley.Shots[i].Z);
+    RX_SpawnPlayerMissileOffsZ(APlayer.mo, LId, AVolley.Shots[LIndex].Offset, AVolley.Shots[LIndex].Z);
   end;
 
-  if volley.Alternate then
-    rp.weaponflags := rp.weaponflags or flag
+  if AVolley.Alternate then
+    LRp.weaponflags := LRp.weaponflags or AFlag
   else
-    rp.weaponflags := rp.weaponflags and not flag;
+    LRp.weaponflags := LRp.weaponflags and not AFlag;
 end;
 
 //
@@ -555,29 +710,29 @@ var
 // A_FireRadixPlasma
 //
 //==============================================================================
-procedure A_FireRadixPlasma(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixPlasma(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  rp: Pradixplayer_t;
-  volley: TRadixVolley;
+  LRp: Pradixplayer_t;
+  LVolley: TRadixVolley;
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  rp := RX_PlayerState(player);
+  LRp := RX_PlayerState(APlayer);
 
   // JVAL: 20200412 -> Do not fire if low on energy
-  if not TRadixWeaponRules.HasPlasmaEnergy(rp.energy) then
+  if not TRadixWeaponRules.HasPlasmaEnergy(LRp.energy) then
     exit;
 
-  RX_WeaponFlash(player);
+  RX_WeaponFlash(APlayer);
 
   if radixplasma_id < 0 then
     radixplasma_id := Info_GetMobjNumForName('MT_RADIXPLASMA');
 
-  volley := TRadixWeaponRules.NeutronVolley(rp.neutroncannonlevel, rp.energy,
-    rp.weaponflags and PWF_NEURONCANNON <> 0,
+  LVolley := TRadixWeaponRules.NeutronVolley(LRp.neutroncannonlevel, LRp.energy,
+    LRp.weaponflags and PWF_NEURONCANNON <> 0,
     g_vanillalevel1neutroncannon and not TGameSession.DemoPlayback and not TGameSession.DemoRecording);
-  RX_FireVolley(player, volley, PWF_NEURONCANNON, radixplasma_id, radixplasma_id, radixplasma_id);
+  RX_FireVolley(APlayer, LVolley, PWF_NEURONCANNON, radixplasma_id, radixplasma_id, radixplasma_id);
 end;
 
 //
@@ -591,50 +746,50 @@ var
 // RX_EPCFire
 //
 //==============================================================================
-procedure RX_EPCFire(const player: Pplayer_t; const tbl: TRadixEpcTable);
+class procedure TRadixWeaponsRoutines.RX_EPCFire(const APlayer: Pplayer_t; const ATbl: TRadixEpcTable);
 var
-  ammoid: integer;
-  i, actualammo: integer;
-  accuracy: integer;
-  r1, r2: integer;
-  doffs, dz: fixed_t;
-  shot: TRadixShot;
+  LAmmoid: integer;
+  LIndex, LActualammo: integer;
+  LAccuracy: integer;
+  LR1, LR2: integer;
+  LDoffs, LDz: fixed_t;
+  LShot: TRadixShot;
 begin
-  ammoid := Ord(weaponinfo[Ord(player.readyweapon)].ammo);
-  if (ammoid < 0) or (ammoid >= Ord(NUMAMMO)) then
+  LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
     exit; // GAMEDEF gave no ammo to the weapon
 
   // Find the actual ammo
-  actualammo := TRadixWeaponRules.EpcShells(player.ammo[ammoid], TRadixWeaponRules.EpcSize(tbl));
-  player.ammo[ammoid] := player.ammo[ammoid] - actualammo;
+  LActualammo := TRadixWeaponRules.EpcShells(APlayer.ammo[LAmmoid], TRadixWeaponRules.EpcSize(ATbl));
+  APlayer.ammo[LAmmoid] := APlayer.ammo[LAmmoid] - LActualammo;
 
-  RX_WeaponFlash(player);
+  RX_WeaponFlash(APlayer);
 
   if radixepcshell_id < 0 then
     radixepcshell_id := Info_GetMobjNumForName('MT_RADIXEPCSHELL');
 
-  accuracy := TRadixWeaponRules.EpcAccuracy(tbl);
-  for i := 0 to actualammo - 1 do
+  LAccuracy := TRadixWeaponRules.EpcAccuracy(ATbl);
+  for LIndex := 0 to LActualammo - 1 do
   begin
     // accuracy -> lower values, better accuracy
-    if accuracy = 0 then
+    if LAccuracy = 0 then
     begin
-      doffs := 0;
-      dz := 0;
+      LDoffs := 0;
+      LDz := 0;
     end
     else
     begin
       // one random number for each statement: the order must be the same at 32 and at 64 bit
-      r1 := P_Random mod accuracy;
-      r2 := P_Random mod accuracy;
-      doffs := r1 * FRACUNIT - r2 * FRACUNIT;
-      r1 := P_Random mod accuracy;
-      r2 := P_Random mod accuracy;
-      dz := r1 * FRACUNIT - r2 * FRACUNIT;
+      LR1 := P_Random mod LAccuracy;
+      LR2 := P_Random mod LAccuracy;
+      LDoffs := LR1 * FRACUNIT - LR2 * FRACUNIT;
+      LR1 := P_Random mod LAccuracy;
+      LR2 := P_Random mod LAccuracy;
+      LDz := LR1 * FRACUNIT - LR2 * FRACUNIT;
     end;
 
-    shot := TRadixWeaponRules.EpcShot(tbl, i);
-    RX_SpawnPlayerMissileOffsZ(player.mo, radixepcshell_id, shot.Offset + doffs, shot.Z + dz);
+    LShot := TRadixWeaponRules.EpcShot(ATbl, LIndex);
+    RX_SpawnPlayerMissileOffsZ(APlayer.mo, radixepcshell_id, LShot.Offset + LDoffs, LShot.Z + LDz);
   end;
 end;
 
@@ -643,12 +798,12 @@ end;
 // A_FireRadixStandardEPC
 //
 //==============================================================================
-procedure A_FireRadixStandardEPC(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixStandardEPC(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  RX_EPCFire(player, TRadixEpcTable.Standard);
+  RX_EPCFire(APlayer, TRadixEpcTable.Standard);
 end;
 
 //==============================================================================
@@ -656,12 +811,12 @@ end;
 // A_FireRadixEnhancedEPC
 //
 //==============================================================================
-procedure A_FireRadixEnhancedEPC(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixEnhancedEPC(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  RX_EPCFire(player, TRadixEpcTable.Enhanced);
+  RX_EPCFire(APlayer, TRadixEpcTable.Enhanced);
 end;
 
 //==============================================================================
@@ -669,12 +824,12 @@ end;
 // A_FireRadixSuperEPC1
 //
 //==============================================================================
-procedure A_FireRadixSuperEPC1(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixSuperEPC1(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  RX_EPCFire(player, TRadixEpcTable.Super1);
+  RX_EPCFire(APlayer, TRadixEpcTable.Super1);
 end;
 
 //==============================================================================
@@ -682,12 +837,12 @@ end;
 // A_FireRadixSuperEPC2
 //
 //==============================================================================
-procedure A_FireRadixSuperEPC2(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixSuperEPC2(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  RX_EPCFire(player, TRadixEpcTable.Super2);
+  RX_EPCFire(APlayer, TRadixEpcTable.Super2);
 end;
 
 //
@@ -702,21 +857,21 @@ var
 // A_FireRadixPlasmaSpread
 //
 //==============================================================================
-procedure A_FireRadixPlasmaSpread(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixPlasmaSpread(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  rp: Pradixplayer_t;
-  volley: TRadixVolley;
+  LRp: Pradixplayer_t;
+  LVolley: TRadixVolley;
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  rp := RX_PlayerState(player);
+  LRp := RX_PlayerState(APlayer);
 
   // JVAL: 20200412 -> Do not fire if low on energy
-  if not TRadixWeaponRules.HasPlasmaEnergy(rp.energy) then
+  if not TRadixWeaponRules.HasPlasmaEnergy(LRp.energy) then
     exit;
 
-  RX_WeaponFlash(player);
+  RX_WeaponFlash(APlayer);
 
   if radixplasmaspreadleft_id < 0 then
     radixplasmaspreadleft_id := Info_GetMobjNumForName('MT_RADIXPLASMASPREADLEFT');
@@ -724,10 +879,10 @@ begin
   if radixplasmaspreadright_id < 0 then
     radixplasmaspreadright_id := Info_GetMobjNumForName('MT_RADIXPLASMASPREADRIGHT');
 
-  volley := TRadixWeaponRules.SpreaderVolley(rp.neutronspreaderlevel, rp.energy,
-    rp.weaponflags and PWF_NEURONSPREADER <> 0,
+  LVolley := TRadixWeaponRules.SpreaderVolley(LRp.neutronspreaderlevel, LRp.energy,
+    LRp.weaponflags and PWF_NEURONSPREADER <> 0,
     g_vanillalevel1plasmaspreader and not TGameSession.DemoPlayback and not TGameSession.DemoRecording);
-  RX_FireVolley(player, volley, PWF_NEURONSPREADER, radixplasmaspreadleft_id,
+  RX_FireVolley(APlayer, LVolley, PWF_NEURONSPREADER, radixplasmaspreadleft_id,
     radixplasmaspreadleft_id, radixplasmaspreadright_id);
 end;
 
@@ -742,41 +897,41 @@ var
 // A_FireRadixSeekingMissiles
 //
 //==============================================================================
-procedure A_FireRadixSeekingMissiles(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixSeekingMissiles(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  ammoid: integer;
+  LAmmoid: integer;
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
   // less than two missiles: change weapon (P_CheckAmmo of Rad-X did it before the attack state)
-  if not RX_CheckAmmo(player) then
+  if not RX_CheckAmmo(APlayer) then
     exit;
 
-  RX_WeaponFlash(player);
+  RX_WeaponFlash(APlayer);
 
   if radixseekingmissile_id < 0 then
     radixseekingmissile_id := Info_GetMobjNumForName('MT_RADIXSEEKINGMISSILE');
 
-  ammoid := Ord(weaponinfo[Ord(player.readyweapon)].ammo);
-  if (ammoid < 0) or (ammoid >= Ord(NUMAMMO)) then
+  LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
     exit;
 
-  if player.ammo[ammoid] <= 0 then
+  if APlayer.ammo[LAmmoid] <= 0 then
     exit;
-  dec(player.ammo[ammoid]);
+  dec(APlayer.ammo[LAmmoid]);
 
   RX_SpawnPlayerMissileOffsZ(
-    player.mo, radixseekingmissile_id,
+    APlayer.mo, radixseekingmissile_id,
       -32 * FRACUNIT, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET
   );
 
-  if player.ammo[ammoid] <= 0 then
+  if APlayer.ammo[LAmmoid] <= 0 then
     exit;
-  dec(player.ammo[ammoid]);
+  dec(APlayer.ammo[LAmmoid]);
 
   RX_SpawnPlayerMissileOffsZ(
-    player.mo, radixseekingmissile_id,
+    APlayer.mo, radixseekingmissile_id,
       32 * FRACUNIT, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET
   );
 end;
@@ -788,29 +943,29 @@ end;
 // right of the craft (the nuke and the phase torpedo)
 //
 //==============================================================================
-procedure RX_FireAlternating(const player: Pplayer_t; const id: integer; const flag: LongWord; const z: fixed_t);
+class procedure TRadixWeaponsRoutines.RX_FireAlternating(const APlayer: Pplayer_t; const AId: integer; const AFlag: LongWord; const AZ: fixed_t);
 var
-  rp: Pradixplayer_t;
-  ammoid: integer;
+  LRp: Pradixplayer_t;
+  LAmmoid: integer;
 begin
-  ammoid := Ord(weaponinfo[Ord(player.readyweapon)].ammo);
-  if (ammoid < 0) or (ammoid >= Ord(NUMAMMO)) then
+  LAmmoid := Ord(weaponinfo[Ord(APlayer.readyweapon)].ammo);
+  if (LAmmoid < 0) or (LAmmoid >= Ord(NUMAMMO)) then
     exit;
 
-  if player.ammo[ammoid] <= 0 then
+  if APlayer.ammo[LAmmoid] <= 0 then
     exit;
-  dec(player.ammo[ammoid]);
+  dec(APlayer.ammo[LAmmoid]);
 
-  rp := RX_PlayerState(player);
-  if rp.weaponflags and flag <> 0 then
+  LRp := RX_PlayerState(APlayer);
+  if LRp.weaponflags and AFlag <> 0 then
   begin
-    RX_SpawnPlayerMissileOffsZ(player.mo, id, -32 * FRACUNIT, z);
-    rp.weaponflags := rp.weaponflags and not flag;
+    RX_SpawnPlayerMissileOffsZ(APlayer.mo, AId, -32 * FRACUNIT, AZ);
+    LRp.weaponflags := LRp.weaponflags and not AFlag;
   end
   else
   begin
-    RX_SpawnPlayerMissileOffsZ(player.mo, id, 32 * FRACUNIT, z);
-    rp.weaponflags := rp.weaponflags or flag;
+    RX_SpawnPlayerMissileOffsZ(APlayer.mo, AId, 32 * FRACUNIT, AZ);
+    LRp.weaponflags := LRp.weaponflags or AFlag;
   end;
 end;
 
@@ -825,17 +980,17 @@ var
 // A_FireRadixNuke
 //
 //==============================================================================
-procedure A_FireRadixNuke(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixNuke(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  RX_WeaponFlash(player);
+  RX_WeaponFlash(APlayer);
 
   if radixnuke_id < 0 then
     radixnuke_id := Info_GetMobjNumForName('MT_RADIXNUKE');
 
-  RX_FireAlternating(player, radixnuke_id, PWF_NUKE, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
+  RX_FireAlternating(APlayer, radixnuke_id, PWF_NUKE, -8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
 end;
 
 //
@@ -849,17 +1004,17 @@ var
 // A_FireRadixPhaseTorpedo
 //
 //==============================================================================
-procedure A_FireRadixPhaseTorpedo(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixPhaseTorpedo(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if not RX_CheckNextRefire(player) then
+  if not RX_CheckNextRefire(APlayer) then
     exit;
 
-  RX_WeaponFlash(player);
+  RX_WeaponFlash(APlayer);
 
   if radixphasetorpedo_id < 0 then
     radixphasetorpedo_id := Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
 
-  RX_FireAlternating(player, radixphasetorpedo_id, PWF_PHASETORPEDO,
+  RX_FireAlternating(APlayer, radixphasetorpedo_id, PWF_PHASETORPEDO,
     8 * FRACUNIT + TRadixWeaponRules.WEAPON_Z_OFFSET);
 end;
 
@@ -869,29 +1024,29 @@ end;
 // One of the two torpedoes that leave a phase torpedo, side is -1 (left) or 1
 //
 //==============================================================================
-procedure RX_SplitTorpedo(const actor: Pmobj_t; const side: integer);
+class procedure TRadixWeaponsRoutines.RX_SplitTorpedo(const AActor: Pmobj_t; const ASide: integer);
 var
-  mo: Pmobj_t;
-  mv: fixed_t;
-  ang: angle_t;
+  LMo: Pmobj_t;
+  LMv: fixed_t;
+  LAng: angle_t;
 begin
-  mo := P_SpawnMobj(actor.x + actor.momx, actor.y + actor.momy, actor.z + actor.momz, radixphasetorpedo_id);
-  mo.flags3_ex := actor.flags3_ex;
-  P_SetMobjCustomParam(mo, S_PARAM_NOTORPEDOSPLIT, 1);
-  mo.target := actor.target;
-  mo.tracer := actor.tracer;
-  mo.momx := actor.momx;
-  mo.momy := actor.momy;
-  mo.momz := actor.momz;
+  LMo := P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, radixphasetorpedo_id);
+  LMo.flags3_ex := AActor.flags3_ex;
+  P_SetMobjCustomParam(LMo, S_PARAM_NOTORPEDOSPLIT, 1);
+  LMo.target := AActor.target;
+  LMo.tracer := AActor.tracer;
+  LMo.momx := AActor.momx;
+  LMo.momy := AActor.momy;
+  LMo.momz := AActor.momz;
 
-  mv := (4 + (P_Random and 1)) * FRACUNIT div 4;
-  if side < 0 then
-    ang := (actor.angle - ANG90 - ANG5) shr ANGLETOFINESHIFT
+  LMv := (4 + (P_Random and 1)) * FRACUNIT div 4;
+  if ASide < 0 then
+    LAng := (AActor.angle - ANG90 - ANG5) shr ANGLETOFINESHIFT
   else
-    ang := (actor.angle + ANG90 + ANG5) shr ANGLETOFINESHIFT;
-  mo.momx := mo.momx + FixedMul(mv, finecosine[ang]);
-  mo.momy := mo.momy + FixedMul(mv, finesine[ang]);
-  mo.momz := mo.momz - (4 + (P_Random and 1)) * FRACUNIT div 16;
+    LAng := (AActor.angle + ANG90 + ANG5) shr ANGLETOFINESHIFT;
+  LMo.momx := LMo.momx + FixedMul(LMv, finecosine[LAng]);
+  LMo.momy := LMo.momy + FixedMul(LMv, finesine[LAng]);
+  LMo.momz := LMo.momz - (4 + (P_Random and 1)) * FRACUNIT div 16;
 end;
 
 //==============================================================================
@@ -899,22 +1054,22 @@ end;
 // A_PhaseTorpedoSplit
 //
 //==============================================================================
-procedure A_PhaseTorpedoSplit(actor: Pmobj_t);
+class procedure TRadixWeaponsRoutines.A_PhaseTorpedoSplit(AActor: Pmobj_t);
 begin
-  if P_GetMobjCustomParamValue(actor, S_PARAM_NOTORPEDOSPLIT) <> 0 then
+  if P_GetMobjCustomParamValue(AActor, S_PARAM_NOTORPEDOSPLIT) <> 0 then
     exit;
 
-  P_SetMobjCustomParam(actor, S_PARAM_NOTORPEDOSPLIT, 1);
+  P_SetMobjCustomParam(AActor, S_PARAM_NOTORPEDOSPLIT, 1);
 
   if radixphasetorpedo_id < 0 then
     radixphasetorpedo_id := Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
   if radixphasetorpedo_id < 0 then
     exit;
 
-  RX_SplitTorpedo(actor, -1);
-  RX_SplitTorpedo(actor, 1);
+  RX_SplitTorpedo(AActor, -1);
+  RX_SplitTorpedo(AActor, 1);
 
-  actor.momz := actor.momz + (4 + (P_Random and 1)) * FRACUNIT div 16;
+  AActor.momz := AActor.momz + (4 + (P_Random and 1)) * FRACUNIT div 16;
 end;
 
 //
@@ -928,41 +1083,41 @@ var
 // A_FireRadixGravityWave
 //
 //==============================================================================
-procedure A_FireRadixGravityWave(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TRadixWeaponsRoutines.A_FireRadixGravityWave(APlayer: Pplayer_t; APsp: Ppspdef_t);
 var
-  rp: Pradixplayer_t;
-  owned: array[0..NUMRADIXWEAPONS - 1] of boolean;
-  i: integer;
-  w: integer;
+  LRp: Pradixplayer_t;
+  LOwned: array[0..NUMRADIXWEAPONS - 1] of boolean;
+  LIndex: integer;
+  LW: integer;
 begin
-  rp := RX_PlayerState(player);
+  LRp := RX_PlayerState(APlayer);
 
   // not enough energy: change weapon (P_CheckAmmo of Rad-X did it before the attack state)
-  if rp.gravitywave > 0 then
-    if not RX_CheckAmmo(player) then
+  if LRp.gravitywave > 0 then
+    if not RX_CheckAmmo(APlayer) then
       exit;
 
-  if RX_CheckNextRefire(player) then
+  if RX_CheckNextRefire(APlayer) then
   begin
 
-    if (rp.gravitywave > 0) and (rp.energy >= GRAVITYWAVEENERGY) then
+    if (LRp.gravitywave > 0) and (LRp.energy >= GRAVITYWAVEENERGY) then
     begin
       if radixgravitywave_id < 0 then
         radixgravitywave_id := Info_GetMobjNumForName('MT_RADIXGRAVITYWAVE');
 
-      dec(rp.gravitywave);
-      rp.energy := rp.energy - GRAVITYWAVEENERGY;
-      RX_SpawnPlayerMissileOffsZ(player.mo, radixgravitywave_id, 0, 0 + TRadixWeaponRules.WEAPON_Z_OFFSET);
+      dec(LRp.gravitywave);
+      LRp.energy := LRp.energy - GRAVITYWAVEENERGY;
+      RX_SpawnPlayerMissileOffsZ(APlayer.mo, radixgravitywave_id, 0, 0 + TRadixWeaponRules.WEAPON_Z_OFFSET);
     end;
   end;
 
-  if rp.gravitywave = 0 then
+  if LRp.gravitywave = 0 then
   begin
-    for i := 0 to NUMRADIXWEAPONS - 1 do
-      owned[i] := player.weaponowned[i] <> 0;
-    w := TRadixWeaponRules.WeaponAfterGravityWave(owned);
-    if w >= 0 then
-      player.pendingweapon := weapontype_t(w);
+    for LIndex := 0 to NUMRADIXWEAPONS - 1 do
+      LOwned[LIndex] := APlayer.weaponowned[LIndex] <> 0;
+    LW := TRadixWeaponRules.WeaponAfterGravityWave(LOwned);
+    if LW >= 0 then
+      APlayer.pendingweapon := weapontype_t(LW);
   end;
 end;
 
@@ -977,15 +1132,15 @@ var
 // A_FireALDS
 //
 //==============================================================================
-procedure A_FireALDS(const player: Pplayer_t);
+class procedure TRadixWeaponsRoutines.A_FireALDS(const APlayer: Pplayer_t);
 begin
   if radixaldslaser_id < 0 then
     radixaldslaser_id := Info_GetMobjNumForName('MT_ALDSLASER');
 
-  if player.extralight = 0 then
-    player.extralight := 1;
+  if APlayer.extralight = 0 then
+    APlayer.extralight := 1;
 
-  RX_SpawnPlayerMissileOffsZ(player.mo, radixaldslaser_id, 0, TRadixWeaponRules.WEAPON_Z_OFFSET);
+  RX_SpawnPlayerMissileOffsZ(APlayer.mo, radixaldslaser_id, 0, TRadixWeaponRules.WEAPON_Z_OFFSET);
 end;
 
 //
@@ -999,24 +1154,24 @@ var
 // PIT_Plasmabomb
 //
 //==============================================================================
-function PIT_Plasmabomb(thing: Pmobj_t): boolean;
+class function TRadixWeaponsRoutines.PIT_Plasmabomb(AThing: Pmobj_t): boolean;
 var
-  dist: fixed_t;
+  LDist: fixed_t;
 begin
   result := true;
 
-  if thing.player <> nil then
+  if Assigned(AThing.player) then
     exit;
 
-  dist := TMapUtilRoutines.P_AproxDistance(thing.x - pbplayer.mo.x, thing.y - pbplayer.mo.y);
+  LDist := TMapUtilRoutines.P_AproxDistance(AThing.x - pbplayer.mo.x, AThing.y - pbplayer.mo.y);
 
-  if dist >= TRadixWeaponRules.PLASMA_BOMB_RADIUS then
+  if LDist >= TRadixWeaponRules.PLASMA_BOMB_RADIUS then
     exit; // out of range
 
-  if TSightRoutines.P_CheckSight(thing, pbplayer.mo) then
+  if TSightRoutines.P_CheckSight(AThing, pbplayer.mo) then
   begin
     // must be in direct path
-    P_DamageMobj(thing, pbplayer.mo, pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
+    P_DamageMobj(AThing, pbplayer.mo, pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
   end;
 end;
 
@@ -1025,26 +1180,26 @@ end;
 // RX_PlasmaBombAttack
 //
 //==============================================================================
-procedure RX_PlasmaBombAttack(const p: Pplayer_t);
+class procedure TRadixWeaponsRoutines.RX_PlasmaBombAttack(const AP: Pplayer_t);
 var
-  x: integer;
-  y: integer;
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  dist: fixed_t;
+  LX: integer;
+  LY: integer;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LDist: fixed_t;
 begin
-  dist := TRadixWeaponRules.PLASMA_BOMB_RADIUS;
-  yh := MapBlockIntY(int64(p.mo.y) + int64(dist) - int64(bmaporgy));
-  yl := MapBlockIntY(int64(p.mo.y) - int64(dist) - int64(bmaporgy));
-  xh := MapBlockIntX(int64(p.mo.x) + int64(dist) - int64(bmaporgx));
-  xl := MapBlockIntX(int64(p.mo.x) - int64(dist) - int64(bmaporgx));
-  pbplayer := p;
+  LDist := TRadixWeaponRules.PLASMA_BOMB_RADIUS;
+  LYh := MapBlockIntY(int64(AP.mo.y) + int64(LDist) - int64(bmaporgy));
+  LYl := MapBlockIntY(int64(AP.mo.y) - int64(LDist) - int64(bmaporgy));
+  LXh := MapBlockIntX(int64(AP.mo.x) + int64(LDist) - int64(bmaporgx));
+  LXl := MapBlockIntX(int64(AP.mo.x) - int64(LDist) - int64(bmaporgx));
+  pbplayer := AP;
 
-  for y := yl to yh do
-    for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_Plasmabomb);
+  for LY := LYl to LYh do
+    for LX := LXl to LXh do
+      TMapUtilRoutines.P_BlockThingsIterator(LX, LY, PIT_Plasmabomb);
 end;
 
 //==============================================================================
@@ -1052,21 +1207,21 @@ end;
 // RX_FirePlasmaBomb
 //
 //==============================================================================
-procedure RX_FirePlasmaBomb(const player: Pplayer_t);
+class procedure TRadixWeaponsRoutines.RX_FirePlasmaBomb(const APlayer: Pplayer_t);
 var
-  rp: Pradixplayer_t;
+  LRp: Pradixplayer_t;
 begin
-  rp := RX_PlayerState(player);
+  LRp := RX_PlayerState(APlayer);
 
-  if not TRadixWeaponRules.CanFirePlasmaBomb(rp.plasmabombs, rp.plasmabombcount) then
+  if not TRadixWeaponRules.CanFirePlasmaBomb(LRp.plasmabombs, LRp.plasmabombcount) then
     exit;
 
-  rp.plasmabombcount := TRadixWeaponRules.PLASMA_BOMB_TICS;
+  LRp.plasmabombcount := TRadixWeaponRules.PLASMA_BOMB_TICS;
 
-  RX_PlasmaBombAttack(player);
-  RX_AmbientSound(player.mo.x, player.mo.y, 'radix/SndPlasmaBomb');
+  RX_PlasmaBombAttack(APlayer);
+  RX_AmbientSound(APlayer.mo.x, APlayer.mo.y, 'radix/SndPlasmaBomb');
 
-  dec(rp.plasmabombs);
+  dec(LRp.plasmabombs);
 end;
 
 //==============================================================================
@@ -1074,43 +1229,43 @@ end;
 // RX_PilotWeaponsTick
 //
 //==============================================================================
-procedure RX_PilotWeaponsTick(const p: Pplayer_t);
+class procedure TRadixWeaponsRoutines.RX_PilotWeaponsTick(const AP: Pplayer_t);
 var
-  rp: Pradixplayer_t;
-  i: integer;
+  LRp: Pradixplayer_t;
+  LIndex: integer;
 begin
-  rp := RX_PlayerState(p);
+  LRp := RX_PlayerState(AP);
 
   // a new level starts its time again (Rad-X cleared lastfire when the player was spawned)
-  for i := 0 to NUMRADIXWEAPONS - 1 do
-    if rp.lastfire[i] > TTickState.LevelTime then
-      rp.lastfire[i] := 0;
+  for LIndex := 0 to NUMRADIXWEAPONS - 1 do
+    if LRp.lastfire[LIndex] > TTickState.LevelTime then
+      LRp.lastfire[LIndex] := 0;
 
   // JVAL: 20200504 - Plasma bomb count down
-  if rp.plasmabombcount > 0 then
-    dec(rp.plasmabombcount);
+  if LRp.plasmabombcount > 0 then
+    dec(LRp.plasmabombcount);
 
   // JVAL: 20200507 - Slide to floors/ceilings
-  if rp.floorslidetics > 0 then
-    dec(rp.floorslidetics);
+  if LRp.floorslidetics > 0 then
+    dec(LRp.floorslidetics);
 
   // JVAL: 20200501 - Retrieve TMapAim.LineTarget
-  P_AimLineAttack(p.mo, p.mo.angle, 16 * 64 * FRACUNIT);
-  if (rp.plinetarget = nil) and (TMapAim.LineTarget <> nil) then
-    rp.pcrosstic := TTickState.LevelTime;
-  rp.plinetarget := TMapAim.LineTarget;
+  P_AimLineAttack(AP.mo, AP.mo.angle, 16 * 64 * FRACUNIT);
+  if (not Assigned(LRp.plinetarget)) and (Assigned(TMapAim.LineTarget)) then
+    LRp.pcrosstic := TTickState.LevelTime;
+  LRp.plinetarget := TMapAim.LineTarget;
 
   // JVAL: 20200503 - ALDS
-  if (rp.radixpowers[Ord(rpu_alds)] > 0) and (TTickState.LevelTime and $3 = 0) then
+  if (LRp.radixpowers[Ord(rpu_alds)] > 0) and (TTickState.LevelTime and $3 = 0) then
   begin
-    if TMapAim.LineTarget = nil then
+    if not Assigned(TMapAim.LineTarget) then
     begin
-      P_AimLineAttack(p.mo, p.mo.angle + $4000000, 16 * 64 * FRACUNIT);
-      if TMapAim.LineTarget = nil then
-        P_AimLineAttack(p.mo, p.mo.angle - $4000000, 16 * 64 * FRACUNIT);
+      P_AimLineAttack(AP.mo, AP.mo.angle + $4000000, 16 * 64 * FRACUNIT);
+      if not Assigned(TMapAim.LineTarget) then
+        P_AimLineAttack(AP.mo, AP.mo.angle - $4000000, 16 * 64 * FRACUNIT);
     end;
-    if TMapAim.LineTarget <> nil then
-      A_FireALDS(p);
+    if Assigned(TMapAim.LineTarget) then
+      A_FireALDS(AP);
   end;
 end;
 

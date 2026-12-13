@@ -31,9 +31,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_controls;
+
+{$I Doom32.inc}
 
 interface
 
@@ -56,7 +56,21 @@ var
 // afterburner and of the plasma bomb in the ticcmd of the console player
 //
 //==============================================================================
-procedure RX_TiccmdKeys(cmd: Pticcmd_t);
+procedure RX_TiccmdKeys(ACmd: Pticcmd_t);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixControlsRoutines = class sealed
+  public
+    /// <summary>
+    ///   The extension of G_BuildTiccmd (G_ConfigureTiccmdExtension): the keys of the
+    ///   afterburner and of the plasma bomb in the ticcmd of the console player
+    /// </summary>
+    class procedure RX_TiccmdKeys(ACmd: Pticcmd_t); static;
+  end;
 
 implementation
 
@@ -68,25 +82,30 @@ uses
   DelphiDoom.Engine.Configuration.Table,
   DelphiDoom.Radix.Control.Rules;
 
+procedure RX_TiccmdKeys(ACmd: Pticcmd_t);
+begin
+  TRadixControlsRoutines.RX_TiccmdKeys(ACmd);
+end;
+
 //==============================================================================
 //
 // RX_TiccmdKeys
 //
 //==============================================================================
-procedure RX_TiccmdKeys(cmd: Pticcmd_t);
+class procedure TRadixControlsRoutines.RX_TiccmdKeys(ACmd: Pticcmd_t);
 var
-  key: integer;
+  LKey: integer;
 begin
-  key := key_afterburner;
-  if (key >= 0) and (key < NUMKEYS) then
-    if TRadixControlRules.AfterburnerOn(gamekeydown[key], radixplayers[TGameSession.ConsolePlayer].energy,
-         cmd.forwardmove, cmd.sidemove) then
-      cmd.jump_crouch := cmd.jump_crouch or RXCMD_AFTERBURNER;
+  LKey := key_afterburner;
+  if (LKey >= 0) and (LKey < NUMKEYS) then
+    if TRadixControlRules.AfterburnerOn(gamekeydown[LKey], radixplayers[TGameSession.ConsolePlayer].energy,
+         ACmd.forwardmove, ACmd.sidemove) then
+      ACmd.jump_crouch := ACmd.jump_crouch or RXCMD_AFTERBURNER;
 
-  key := key_plasmabomb;
-  if (key >= 0) and (key < NUMKEYS) then
-    if gamekeydown[key] then
-      cmd.jump_crouch := cmd.jump_crouch or RXCMD_PLASMABOMB;
+  LKey := key_plasmabomb;
+  if (LKey >= 0) and (LKey < NUMKEYS) then
+    if gamekeydown[LKey] then
+      ACmd.jump_crouch := ACmd.jump_crouch or RXCMD_PLASMABOMB;
 end;
 
 initialization

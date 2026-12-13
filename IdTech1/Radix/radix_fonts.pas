@@ -10,9 +10,9 @@
 {  (DOSFA/DOSFB, BIGFA/BIGFB/BIGFC, DOSSA/DOSSB)                               }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
-
 unit radix_fonts;
+
+{$I Doom32.inc}
 
 interface
 
@@ -53,7 +53,7 @@ var
 // that the font does not have
 //
 //==============================================================================
-function RX_FontLumpNum(const prefix: string; const ch: integer): integer;
+function RX_FontLumpNum(const APrefix: string; const ACh: integer): integer;
 
 //==============================================================================
 //
@@ -62,7 +62,7 @@ function RX_FontLumpNum(const prefix: string; const ch: integer): integer;
 // do not have a picture that the engine of Doom draws
 //
 //==============================================================================
-function RX_LumpNumOrEmpty(const name: string): integer;
+function RX_LumpNumOrEmpty(const AName: string): integer;
 
 //==============================================================================
 //
@@ -71,6 +71,32 @@ function RX_LumpNumOrEmpty(const name: string): integer;
 //
 //==============================================================================
 procedure RX_InitFonts;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixFontsRoutines = class sealed
+  strict private
+    class procedure RX_LoadFont(const APrefix: string; const AFont: Pradixfont_t); static;
+
+  public
+    /// <summary>
+    ///   The lump of a character of a font; the empty sprite (TNT1A0) for a character
+    ///   that the font does not have
+    /// </summary>
+    class function RX_FontLumpNum(const APrefix: string; const ACh: integer): integer; static;
+
+    /// <summary>
+    ///   The lump with the name, or the empty sprite (TNT1A0) when the data of Radix
+    ///   do not have a picture that the engine of Doom draws
+    /// </summary>
+    class function RX_LumpNumOrEmpty(const AName: string): integer; static;
+
+    /// <summary>Loads the seven fonts. HU_Init calls it after the small font (FNTAnnn)</summary>
+    class procedure RX_InitFonts; static;
+  end;
 
 implementation
 
@@ -82,14 +108,29 @@ uses
 const
   S_NOCHARLUMP = 'TNT1A0';
 
+function RX_FontLumpNum(const APrefix: string; const ACh: integer): integer;
+begin
+  Result := TRadixFontsRoutines.RX_FontLumpNum(APrefix, ACh);
+end;
+
+function RX_LumpNumOrEmpty(const AName: string): integer;
+begin
+  Result := TRadixFontsRoutines.RX_LumpNumOrEmpty(AName);
+end;
+
+procedure RX_InitFonts;
+begin
+  TRadixFontsRoutines.RX_InitFonts;
+end;
+
 //==============================================================================
 //
 // RX_FontLumpNum
 //
 //==============================================================================
-function RX_FontLumpNum(const prefix: string; const ch: integer): integer;
+class function TRadixFontsRoutines.RX_FontLumpNum(const APrefix: string; const ACh: integer): integer;
 begin
-  result := RX_LumpNumOrEmpty(prefix + IntToStrZfill(3, ch));
+  result := RX_LumpNumOrEmpty(APrefix + IntToStrZfill(3, ACh));
 end;
 
 //==============================================================================
@@ -97,9 +138,9 @@ end;
 // RX_LumpNumOrEmpty
 //
 //==============================================================================
-function RX_LumpNumOrEmpty(const name: string): integer;
+class function TRadixFontsRoutines.RX_LumpNumOrEmpty(const AName: string): integer;
 begin
-  result := TWadRoutines.W_CheckNumForName(name);
+  result := TWadRoutines.W_CheckNumForName(AName);
   if result < 0 then
     result := TWadRoutines.W_GetNumForName(S_NOCHARLUMP);
 end;
@@ -109,12 +150,12 @@ end;
 // RX_LoadFont
 //
 //==============================================================================
-procedure RX_LoadFont(const prefix: string; const font: Pradixfont_t);
+class procedure TRadixFontsRoutines.RX_LoadFont(const APrefix: string; const AFont: Pradixfont_t);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  for i := 0 to DOS_FONTSIZE - 1 do
-    font[i] := TWadRoutines.W_CacheLumpNum(RX_FontLumpNum(prefix, Ord(DOS_FONTSTART) + i), PU_STATIC);
+  for LIndex := 0 to DOS_FONTSIZE - 1 do
+    AFont[LIndex] := TWadRoutines.W_CacheLumpNum(RX_FontLumpNum(APrefix, Ord(DOS_FONTSTART) + LIndex), PU_STATIC);
 end;
 
 //==============================================================================
@@ -122,7 +163,7 @@ end;
 // RX_InitFonts
 //
 //==============================================================================
-procedure RX_InitFonts;
+class procedure TRadixFontsRoutines.RX_InitFonts;
 begin
   RX_LoadFont('DOSFA', @dos_fontA);
   RX_LoadFont('DOSFB', @dos_fontB);

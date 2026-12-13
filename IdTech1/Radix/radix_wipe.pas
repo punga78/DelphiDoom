@@ -29,14 +29,15 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_wipe;
+
+{$I Doom32.inc}
 
 interface
 
 uses
-  d_delphi;
+  d_delphi,
+  m_fixed;
 
 //==============================================================================
 //
@@ -44,13 +45,26 @@ uses
 // wipe_custom_t of f_wipe
 //
 //==============================================================================
-function RX_WipeFade(const scr_start, scr_end, dest: PLongWordArray; const count, ticks: integer;
-  const first: boolean): boolean;
+function RX_WipeFade(const AScr_start, AScr_end, ADest: PLongWordArray; const ACount, ATicks: integer;
+  const AFirst: boolean): boolean;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixWipeRoutines = class sealed
+  strict private
+    class function RX_FadeChannel(const AC: integer; const AFactor: fixed_t): LongWord; static;
+    class function RX_FadeColor(const AC: LongWord; const AFactor: fixed_t): LongWord; static;
+
+  public
+    /// <summary>wipe_custom_t of f_wipe</summary>
+    class function RX_WipeFade(const AScr_start, AScr_end, ADest: PLongWordArray; const ACount, ATicks: integer;
+      const AFirst: boolean): boolean; static;
+  end;
 
 implementation
-
-uses
-  m_fixed;
 
 const
   FADESPEED = 2048;
@@ -59,15 +73,21 @@ const
 var
   fadefactor: fixed_t = 0;
 
+function RX_WipeFade(
+  const AScr_start, AScr_end, ADest: PLongWordArray; const ACount, ATicks: integer; const AFirst: boolean): boolean;
+begin
+  Result := TRadixWipeRoutines.RX_WipeFade(AScr_start, AScr_end, ADest, ACount, ATicks, AFirst);
+end;
+
 //==============================================================================
 //
 // RX_FadeChannel
 // A channel of a color on its way to the gray (factor 0: the color, FRACUNIT: the gray)
 //
 //==============================================================================
-function RX_FadeChannel(const c: integer; const factor: fixed_t): LongWord; inline;
+class function TRadixWipeRoutines.RX_FadeChannel(const AC: integer; const AFactor: fixed_t): LongWord;
 begin
-  result := LongWord(c + (FADECOLOR - c) * factor div FRACUNIT) and $FF;
+  result := LongWord(AC + (FADECOLOR - AC) * AFactor div FRACUNIT) and $FF;
 end;
 
 //==============================================================================
@@ -75,11 +95,11 @@ end;
 // RX_FadeColor
 //
 //==============================================================================
-function RX_FadeColor(const c: LongWord; const factor: fixed_t): LongWord; inline;
+class function TRadixWipeRoutines.RX_FadeColor(const AC: LongWord; const AFactor: fixed_t): LongWord;
 begin
-  result := RX_FadeChannel(c and $FF, factor) or
-    (RX_FadeChannel((c shr 8) and $FF, factor) shl 8) or
-    (RX_FadeChannel((c shr 16) and $FF, factor) shl 16);
+  result := RX_FadeChannel(AC and $FF, AFactor) or
+    (RX_FadeChannel((AC shr 8) and $FF, AFactor) shl 8) or
+    (RX_FadeChannel((AC shr 16) and $FF, AFactor) shl 16);
 end;
 
 //==============================================================================
@@ -87,32 +107,32 @@ end;
 // RX_WipeFade
 //
 //==============================================================================
-function RX_WipeFade(const scr_start, scr_end, dest: PLongWordArray; const count, ticks: integer;
-  const first: boolean): boolean;
+class function TRadixWipeRoutines.RX_WipeFade(const AScr_start, AScr_end, ADest: PLongWordArray; const ACount, ATicks: integer;
+  const AFirst: boolean): boolean;
 var
-  i: integer;
-  ffade: fixed_t;
+  LIndex: integer;
+  LFfade: fixed_t;
 begin
-  if first then
+  if AFirst then
     fadefactor := FRACUNIT;
 
-  fadefactor := fadefactor - ticks * FADESPEED;
+  fadefactor := fadefactor - ATicks * FADESPEED;
   if fadefactor < 0 then
     fadefactor := 0;
 
   if fadefactor > FRACUNIT div 2 then
   begin
     // the first half: the old screen goes to the gray
-    ffade := (FRACUNIT - fadefactor) * 2;
-    for i := 0 to count - 1 do
-      dest[i] := RX_FadeColor(scr_start[i], ffade);
+    LFfade := (FRACUNIT - fadefactor) * 2;
+    for LIndex := 0 to ACount - 1 do
+      ADest[LIndex] := RX_FadeColor(AScr_start[LIndex], LFfade);
   end
   else
   begin
     // the second half: the new screen comes out of the gray
-    ffade := fadefactor * 2;
-    for i := 0 to count - 1 do
-      dest[i] := RX_FadeColor(scr_end[i], ffade);
+    LFfade := fadefactor * 2;
+    for LIndex := 0 to ACount - 1 do
+      ADest[LIndex] := RX_FadeColor(AScr_end[LIndex], LFfade);
   end;
 
   result := fadefactor = 0;

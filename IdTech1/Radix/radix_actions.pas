@@ -25,13 +25,17 @@
 {                                                                              }
 {******************************************************************************}
 
-{$I Doom32.inc}
-
 unit radix_actions;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  tables,
+  m_fixed,
+  r_defs,
+  d_delphi,
   radix_logic;
 
 //==============================================================================
@@ -40,19 +44,104 @@ uses
 // Runs an action for one tic, by its kind (action_type)
 //
 //==============================================================================
-procedure RX_RunAction(const action: Pradixaction_t);
+procedure RX_RunAction(const AAction: Pradixaction_t);
+
+type
+  radixmissilewall_t = packed record  // stile-ok: S06 historic name of the record
+    wall_number: smallint;
+    //RTL
+    initialized: boolean;
+    mobjid: LongWord;
+    linelength: integer;
+    baseangle: angle_t;
+    nextticfire: integer;
+    destheight: fixed_t;  // only the floor and the ceiling walls (24, 25)
+  end;
+  radixmissilewall_p = ^radixmissilewall_t;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
+  TRadixActionsRoutines = class sealed
+  strict private
+    class function RA_ValidSector(const ASecid: integer): boolean; static;
+    class function RA_LineSides(const ALineid: integer; out AS1, AS2: Pside_t): boolean; static;
+    class function RA_WallTexture(const ABitmap: integer): integer; static;
+    class function RA_FlatTexture(const ABitmap: integer): integer; static;
+    class procedure RA_Sound(const AX, AY: fixed_t; const ARadix_snd: integer); static;
+    class function RA_SoundRepeat(const ARadix_snd: integer): integer; static;
+    class function RA_RandomInRange(const AL, AH: integer): integer; static;
+    class function RA_PlayerBlocksSurface(const ASec: Psector_t; const AFl, ACl: fixed_t): boolean; static;
+    class function RA_RadixThingAlive(const AIds: PIntegerArray; const ANumids: integer): boolean; static;
+    class procedure RA_ScrollingWall(const AAction: Pradixaction_t); static;
+    class procedure RA_MovingSurface(const AAction: Pradixaction_t); static;
+    class procedure RA_SwitchWallBitmap(const AAction: Pradixaction_t); static;
+    class procedure RA_SwitchSecBitmap(const AAction: Pradixaction_t); static;
+    class procedure RA_ToggleWallBitmap(const AAction: Pradixaction_t); static;
+    class procedure RA_ToggleSecBitmap(const AAction: Pradixaction_t); static;
+    class procedure RA_CircleBitmap(const AAction: Pradixaction_t); static;
+    class procedure RA_LightFlicker(const AAction: Pradixaction_t); static;
+    class procedure RA_LightsOff(const AAction: Pradixaction_t); static;
+    class procedure RA_LightsOn(const AAction: Pradixaction_t); static;
+    class procedure RA_LightOscilate(const AAction: Pradixaction_t); static;
+    class procedure RA_PlaneTeleport(const AAction: Pradixaction_t); static;
+    class procedure RA_PlaneTranspo(const AAction: Pradixaction_t); static;
+    class procedure RA_NewMovingSurface(const AAction: Pradixaction_t); static;
+    class procedure RA_PlaySound(const AAction: Pradixaction_t); static;
+    class procedure RA_RandLightsFlicker(const AAction: Pradixaction_t); static;
+    class procedure RA_EndOfLevel(const AAction: Pradixaction_t); static;
+    class procedure RA_SpriteTriggerActivate(const AAction: Pradixaction_t); static;
+    class procedure RA_SectorBasedGravity(const AAction: Pradixaction_t); static;
+    class procedure RA_DeactivateTrigger(const AAction: Pradixaction_t); static;
+    class procedure RA_ActivateTrigger(const AAction: Pradixaction_t); static;
+    class procedure RA_SwapDeadWallTexture(var ATexture: smallint); static;
+    class procedure RA_InitMissileWall(const AParms: radixmissilewall_p; const ALi: Pline_t); static;
+    class procedure RA_FireWallMissile(const AParms: radixmissilewall_p; const ALi: Pline_t;
+      const AZ1, AZ2: fixed_t; const AZlen: integer; const ASeeker: boolean); static;
+    class procedure RA_DoCompleteMissileWall(const AAction: Pradixaction_t; const ASeeker: boolean); static;
+    class procedure RA_CompleteMissileWall(const AAction: Pradixaction_t); static;
+    class procedure RA_SeekCompleteMissileWall(const AAction: Pradixaction_t); static;
+    class procedure RA_FloorMissileWall(const AAction: Pradixaction_t); static;
+    class procedure RA_CeilingMissileWall(const AAction: Pradixaction_t); static;
+    class procedure RA_ScannerJam(const AAction: Pradixaction_t); static;
+    class procedure RA_MessageSound(const AMsgid: integer; var ANextsoundtime: integer); static;
+    class procedure RA_PrintMessage(const AAction: Pradixaction_t); static;
+    class procedure RA_BigSpriteTrig(const AAction: Pradixaction_t); static;
+    class procedure RA_SpawnExplosions(const AX1, AY1, AZ1: fixed_t; const ARadious_one_third: integer;
+      const ACnt: integer; out AX, AY, AZ: fixed_t); static;
+    class procedure RA_MassiveExplosion(const AAction: Pradixaction_t); static;
+    class procedure RA_WallDeadCheck(const AAction: Pradixaction_t); static;
+    class procedure RA_SecondaryObjective(const AAction: Pradixaction_t); static;
+    class procedure RA_LightMovement(const AAction: Pradixaction_t); static;
+    class procedure RA_MultLightOscilate(const AAction: Pradixaction_t); static;
+    class procedure RA_MultRandLightsFlicker(const AAction: Pradixaction_t); static;
+    class procedure RA_KillRatio(const AAction: Pradixaction_t); static;
+    class procedure RA_HurtPlayerExplosion(const AAction: Pradixaction_t); static;
+    class procedure RA_SwitchShadeType(const AAction: Pradixaction_t); static;
+    class procedure RA_SixLightMovement(const AAction: Pradixaction_t); static;
+    class procedure RA_SurfacePowerUp(const AAction: Pradixaction_t); static;
+    class procedure RA_SecretSprite(const AAction: Pradixaction_t); static;
+    class procedure RA_BossEyeHandler(const AAction: Pradixaction_t); static;
+    class procedure RA_VertExplosion(const AAction: Pradixaction_t); static;
+    class procedure RA_ChangeFloorOffsets(const AAction: Pradixaction_t); static;
+    class procedure RA_MassiveLightMovement(const AAction: Pradixaction_t); static;
+
+  public
+    /// <summary>Runs an action for one tic, by its kind (action_type)</summary>
+    class procedure RX_RunAction(const AAction: Pradixaction_t); static;
+  end;
 
 implementation
 
 uses
-  d_delphi,
   doomdef,
   d_player,
   d_think,
   g_game,
   m_rnd,
-  m_fixed,
-  tables,
   p_inter,
   p_map,
   p_mobj_h,
@@ -64,7 +153,6 @@ uses
   info_common,
   r_data,
   r_main,
-  r_defs,
   s_sound,
   w_wad,
   radix_codepointers,
@@ -89,14 +177,19 @@ const
   TELEPORTZOOM = 15 * FRACUNIT;
   PLAYERMAXSHIELD = 200;
 
+procedure RX_RunAction(const AAction: Pradixaction_t);
+begin
+  TRadixActionsRoutines.RX_RunAction(AAction);
+end;
+
 //==============================================================================
 //
 // RA_ValidSector
 //
 //==============================================================================
-function RA_ValidSector(const secid: integer): boolean;
+class function TRadixActionsRoutines.RA_ValidSector(const ASecid: integer): boolean;
 begin
-  result := (secid >= 0) and (secid < numsectors);
+  result := (ASecid >= 0) and (ASecid < numsectors);
 end;
 
 //==============================================================================
@@ -106,20 +199,20 @@ end;
 // wall that the level does not have
 //
 //==============================================================================
-function RA_LineSides(const lineid: integer; out s1, s2: Pside_t): boolean;
+class function TRadixActionsRoutines.RA_LineSides(const ALineid: integer; out AS1, AS2: Pside_t): boolean;
 var
-  li: Pline_t;
+  LLi: Pline_t;
 begin
-  s1 := nil;
-  s2 := nil;
-  result := RX_ValidLine(lineid);
+  AS1 := nil;
+  AS2 := nil;
+  result := RX_ValidLine(ALineid);
   if not result then
     exit;
-  li := @lines[lineid];
-  if li.sidenum[0] >= 0 then
-    s1 := @sides[li.sidenum[0]];
-  if li.sidenum[1] >= 0 then
-    s2 := @sides[li.sidenum[1]];
+  LLi := @lines[ALineid];
+  if LLi.sidenum[0] >= 0 then
+    AS1 := @sides[LLi.sidenum[0]];
+  if LLi.sidenum[1] >= 0 then
+    AS2 := @sides[LLi.sidenum[1]];
 end;
 
 //==============================================================================
@@ -128,9 +221,9 @@ end;
 // The texture of a wall bitmap of RADIX.DAT; -1 when it is not there
 //
 //==============================================================================
-function RA_WallTexture(const bitmap: integer): integer;
+class function TRadixActionsRoutines.RA_WallTexture(const ABitmap: integer): integer;
 begin
-  result := R_CheckTextureNumForName(RX_WALL_PREFIX + IntToStrZfill(4, bitmap + 1));
+  result := R_CheckTextureNumForName(RX_WALL_PREFIX + IntToStrZfill(4, ABitmap + 1));
 end;
 
 //==============================================================================
@@ -139,15 +232,15 @@ end;
 // The flat of a bitmap of RADIX.DAT; -1 when it is not there
 //
 //==============================================================================
-function RA_FlatTexture(const bitmap: integer): integer;
+class function TRadixActionsRoutines.RA_FlatTexture(const ABitmap: integer): integer;
 var
-  name: string;
+  LName: string;
 begin
-  name := RX_FLAT_PREFIX + IntToStrZfill(4, bitmap + 1);
-  if TWadRoutines.W_CheckNumForName(name) < 0 then
+  LName := RX_FLAT_PREFIX + IntToStrZfill(4, ABitmap + 1);
+  if TWadRoutines.W_CheckNumForName(LName) < 0 then
     result := -1
   else
-    result := R_FlatNumForName(name);
+    result := R_FlatNumForName(LName);
 end;
 
 //==============================================================================
@@ -156,13 +249,13 @@ end;
 // A sound of RADIX.DAT at a place of the map
 //
 //==============================================================================
-procedure RA_Sound(const x, y: fixed_t; const radix_snd: integer);
+class procedure TRadixActionsRoutines.RA_Sound(const AX, AY: fixed_t; const ARadix_snd: integer);
 var
-  name: string;
+  LName: string;
 begin
-  name := RX_SoundName(radix_snd);
-  if name <> '' then
-    RX_AmbientSound(x, y, name);
+  LName := RX_SoundName(ARadix_snd);
+  if LName <> '' then
+    RX_AmbientSound(AX, AY, LName);
 end;
 
 //==============================================================================
@@ -171,9 +264,9 @@ end;
 // The tics before a sound that repeats is played again
 //
 //==============================================================================
-function RA_SoundRepeat(const radix_snd: integer): integer;
+class function TRadixActionsRoutines.RA_SoundRepeat(const ARadix_snd: integer): integer;
 begin
-  result := RX_SoundDuration(radix_snd);
+  result := RX_SoundDuration(ARadix_snd);
   if result < 0 then
     result := TRadixActionRules.UNKNOWN_SOUND_REPEAT; // JVAL: 10 seconds to replay sound
 end;
@@ -184,9 +277,9 @@ end;
 // P_RandomInRange of Rad-X
 //
 //==============================================================================
-function RA_RandomInRange(const l, h: integer): integer;
+class function TRadixActionsRoutines.RA_RandomInRange(const AL, AH: integer): integer;
 begin
-  result := l + round((h - l) / 255 * P_Random);
+  result := AL + round((AH - AL) / 255 * P_Random);
 end;
 
 //==============================================================================
@@ -195,23 +288,23 @@ end;
 // True when a craft is in the sector and would not fit between fl and cl
 //
 //==============================================================================
-function RA_PlayerBlocksSurface(const sec: Psector_t; const fl, cl: fixed_t): boolean;
+class function TRadixActionsRoutines.RA_PlayerBlocksSurface(const ASec: Psector_t; const AFl, ACl: fixed_t): boolean;
 var
-  i: integer;
-  mo: Pmobj_t;
+  LIndex: integer;
+  LMo: Pmobj_t;
 begin
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] then
     begin
-      mo := TGameSession.Players[i].mo;
-      if mo = nil then
+      LMo := TGameSession.Players[LIndex].mo;
+      if not Assigned(LMo) then
         continue;
-      if cl - fl <= mo.height then
-        if (Psubsector_t(mo.subsector).sector = sec) or
-           (TRendererMain.R_PointInSubsector(mo.x - mo.radius, mo.y - mo.radius).sector = sec) or
-           (TRendererMain.R_PointInSubsector(mo.x + mo.radius, mo.y - mo.radius).sector = sec) or
-           (TRendererMain.R_PointInSubsector(mo.x + mo.radius, mo.y + mo.radius).sector = sec) or
-           (TRendererMain.R_PointInSubsector(mo.x - mo.radius, mo.y + mo.radius).sector = sec) then
+      if ACl - AFl <= LMo.height then
+        if (Psubsector_t(LMo.subsector).sector = ASec) or
+           (TRendererMain.R_PointInSubsector(LMo.x - LMo.radius, LMo.y - LMo.radius).sector = ASec) or
+           (TRendererMain.R_PointInSubsector(LMo.x + LMo.radius, LMo.y - LMo.radius).sector = ASec) or
+           (TRendererMain.R_PointInSubsector(LMo.x + LMo.radius, LMo.y + LMo.radius).sector = ASec) or
+           (TRendererMain.R_PointInSubsector(LMo.x - LMo.radius, LMo.y + LMo.radius).sector = ASec) then
         begin
           result := true;
           exit;
@@ -227,45 +320,45 @@ end;
 // (a negative number names none) is still alive
 //
 //==============================================================================
-function RA_RadixThingAlive(const ids: PIntegerArray; const numids: integer): boolean;
+class function TRadixActionsRoutines.RA_RadixThingAlive(const AIds: PIntegerArray; const ANumids: integer): boolean;
 var
-  think: Pthinker_t;
-  mo: Pmobj_t;
-  i: integer;
-  any: boolean;
+  LThink: Pthinker_t;
+  LMo: Pmobj_t;
+  LIndex: integer;
+  LAny: boolean;
 begin
   result := false;
 
-  any := false;
-  for i := 0 to numids - 1 do
-    if ids[i] >= 0 then
-      any := true;
-  if not any then
+  LAny := false;
+  for LIndex := 0 to ANumids - 1 do
+    if AIds[LIndex] >= 0 then
+      LAny := true;
+  if not LAny then
     exit;
 
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @LThink._function.acp1 = @P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if (mo.tid <> TRadixThingSpawnRules.NO_THING_ID) and (mo.player = nil) then
-        if (mo.flags and MF_SHOOTABLE <> 0) and (mo.health > 0) then
-          for i := 0 to numids - 1 do
-            if (ids[i] >= 0) and (TRadixThingSpawnRules.ThingId(ids[i]) = mo.tid) then
+      LMo := Pmobj_t(LThink);
+      if (LMo.tid <> TRadixThingSpawnRules.NO_THING_ID) and (not Assigned(LMo.player)) then
+        if (LMo.flags and MF_SHOOTABLE <> 0) and (LMo.health > 0) then
+          for LIndex := 0 to ANumids - 1 do
+            if (AIds[LIndex] >= 0) and (TRadixThingSpawnRules.ThingId(AIds[LIndex]) = LMo.tid) then
             begin
               result := true;
               exit;
             end;
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 0
 type
-  radixscrollingwall_t = packed record
+  radixscrollingwall_t = packed record  // stile-ok: S06 historic name of the record
     wall_number: smallint;
     direction: byte; // Only 0 (right) in radix.dat - Extended to left, up & down
     speed: byte;
@@ -277,31 +370,31 @@ type
 // RA_ScrollingWall
 //
 //==============================================================================
-procedure RA_ScrollingWall(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_ScrollingWall(const AAction: Pradixaction_t);
 var
-  parms: radixscrollingwall_p;
-  s1, s2: Pside_t;
-  dx: fixed_t;
+  LParms: radixscrollingwall_p;
+  LS1, LS2: Pside_t;
+  LDx: fixed_t;
 begin
-  parms := radixscrollingwall_p(@action.params);
+  LParms := radixscrollingwall_p(@AAction.params);
 
-  dx := parms.speed * FRACUNIT;
-  if dx = 0 then
+  LDx := LParms.speed * FRACUNIT;
+  if LDx = 0 then
     exit; // No scroll
 
-  if not RA_LineSides(parms.wall_number, s1, s2) then
+  if not RA_LineSides(LParms.wall_number, LS1, LS2) then
     exit;
 
   // JVAL: 20200307 - Set interpolate flag
-  radixwallinfo[parms.wall_number].Flags := radixwallinfo[parms.wall_number].Flags or RWF_FORCEINTERPOLATE;
+  radixwallinfo[LParms.wall_number].Flags := radixwallinfo[LParms.wall_number].Flags or RWF_FORCEINTERPOLATE;
 
-  case parms.direction of
+  case LParms.direction of
     0:  // Only 0 in radix.dat v2 remix (right)
       begin
-        if s1 <> nil then
-          s1.textureoffset := s1.textureoffset - dx;
-        if s2 <> nil then
-          s2.textureoffset := s2.textureoffset - dx;
+        if Assigned(LS1) then
+          LS1.textureoffset := LS1.textureoffset - LDx;
+        if Assigned(LS2) then
+          LS2.textureoffset := LS2.textureoffset - LDx;
       end;
     // JVAL: 20200307 - Let's extend the direction field
     //   1 -> scroll left
@@ -309,24 +402,24 @@ begin
     //   3 -> scroll down
     1, 255:  // left
       begin
-        if s1 <> nil then
-          s1.textureoffset := s1.textureoffset + dx;
-        if s2 <> nil then
-          s2.textureoffset := s2.textureoffset + dx;
+        if Assigned(LS1) then
+          LS1.textureoffset := LS1.textureoffset + LDx;
+        if Assigned(LS2) then
+          LS2.textureoffset := LS2.textureoffset + LDx;
       end;
     2:  // up
       begin
-        if s1 <> nil then
-          s1.rowoffset := s1.rowoffset + dx;
-        if s2 <> nil then
-          s2.rowoffset := s2.rowoffset + dx;
+        if Assigned(LS1) then
+          LS1.rowoffset := LS1.rowoffset + LDx;
+        if Assigned(LS2) then
+          LS2.rowoffset := LS2.rowoffset + LDx;
       end;
     3:  // down
       begin
-        if s1 <> nil then
-          s1.rowoffset := s1.rowoffset - dx;
-        if s2 <> nil then
-          s2.rowoffset := s2.rowoffset - dx;
+        if Assigned(LS1) then
+          LS1.rowoffset := LS1.rowoffset - LDx;
+        if Assigned(LS2) then
+          LS2.rowoffset := LS2.rowoffset - LDx;
       end;
   end;
 end;
@@ -337,7 +430,7 @@ const
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 1
 type
-  radixmovingsurface_t = packed record
+  radixmovingsurface_t = packed record  // stile-ok: S06 historic name of the record
     surface: smallint;
     max_height: smallint;
     min_height: smallint;
@@ -354,89 +447,89 @@ type
 // RA_MovingSurface
 //
 //==============================================================================
-procedure RA_MovingSurface(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_MovingSurface(const AAction: Pradixaction_t);
 var
-  parms: radixmovingsurface_p;
-  sec: Psector_t;
-  dest_height: fixed_t;
-  step: fixed_t;
-  finished: boolean;
+  LParms: radixmovingsurface_p;
+  LSec: Psector_t;
+  LDest_height: fixed_t;
+  LStep: fixed_t;
+  LFinished: boolean;
 begin
-  parms := radixmovingsurface_p(@action.params);
+  LParms := radixmovingsurface_p(@AAction.params);
 
-  if parms.max_delay > 0 then
+  if LParms.max_delay > 0 then
   begin
-    dec(parms.max_delay);
+    dec(LParms.max_delay);
     exit;
   end;
 
-  if not RA_ValidSector(parms.surface) then
+  if not RA_ValidSector(LParms.surface) then
     exit;
-  sec := @sectors[parms.surface];
+  LSec := @sectors[LParms.surface];
 
-  if parms.direction = 1 then // Up
+  if LParms.direction = 1 then // Up
   begin
-    dest_height := parms.max_height * FRACUNIT;
-    step := TRadixActionRules.SurfaceStep(parms.speed, false) * FRACUNIT;
+    LDest_height := LParms.max_height * FRACUNIT;
+    LStep := TRadixActionRules.SurfaceStep(LParms.speed, false) * FRACUNIT;
   end
-  else if parms.direction = $FF then // Down
+  else if LParms.direction = $FF then // Down
   begin
-    dest_height := parms.min_height * FRACUNIT;
-    step := -TRadixActionRules.SurfaceStep(parms.speed, false) * FRACUNIT;
+    LDest_height := LParms.min_height * FRACUNIT;
+    LStep := -TRadixActionRules.SurfaceStep(LParms.speed, false) * FRACUNIT;
   end
   else
     exit; // ouch
 
   // JVAL: 20200403 - Avoid interpolation for fast moving sectors
-  if parms.speed > MOVINGSURFACETHRESHHOLD - 2 then
-    sec.renderflags := sec.renderflags or SRF_NO_INTERPOLATE;
+  if LParms.speed > MOVINGSURFACETHRESHHOLD - 2 then
+    LSec.renderflags := LSec.renderflags or SRF_NO_INTERPOLATE;
 
-  case parms.surface_type of
+  case LParms.surface_type of
     1: // floor
       begin
-        if step > 0 then
-          if RA_PlayerBlocksSurface(sec, sec.floorheight + step, sec.ceilingheight) then
+        if LStep > 0 then
+          if RA_PlayerBlocksSurface(LSec, LSec.floorheight + LStep, LSec.ceilingheight) then
             exit;
 
-        sec.floorheight := sec.floorheight + step;
+        LSec.floorheight := LSec.floorheight + LStep;
 
-        if parms.direction = 1 then // Up
-          finished := sec.floorheight >= dest_height
+        if LParms.direction = 1 then // Up
+          LFinished := LSec.floorheight >= LDest_height
         else // if parms.direction = -1 then // Down
-          finished := sec.floorheight <= dest_height;
-        if finished then
+          LFinished := LSec.floorheight <= LDest_height;
+        if LFinished then
         begin
-          sec.floorheight := dest_height;
-          action.suspend := 1;  // JVAL: 20200306 - Disable action
+          LSec.floorheight := LDest_height;
+          AAction.suspend := 1;  // JVAL: 20200306 - Disable action
         end;
       end;
     0: // ceiling
       begin
-        if step < 0 then
-          if RA_PlayerBlocksSurface(sec, sec.floorheight, sec.ceilingheight + step) then
+        if LStep < 0 then
+          if RA_PlayerBlocksSurface(LSec, LSec.floorheight, LSec.ceilingheight + LStep) then
             exit;
 
-        sec.ceilingheight := sec.ceilingheight + step;
+        LSec.ceilingheight := LSec.ceilingheight + LStep;
 
-        if parms.direction = 1 then // Up
-          finished := sec.ceilingheight >= dest_height
+        if LParms.direction = 1 then // Up
+          LFinished := LSec.ceilingheight >= LDest_height
         else // if parms.direction = -1 then // Down
-          finished := sec.ceilingheight <= dest_height;
-        if finished then
+          LFinished := LSec.ceilingheight <= LDest_height;
+        if LFinished then
         begin
-          sec.ceilingheight := dest_height;
-          action.suspend := 1;  // JVAL: 202003 - Disable action
+          LSec.ceilingheight := LDest_height;
+          AAction.suspend := 1;  // JVAL: 202003 - Disable action
         end;
       end;
   end;
 
-  P_ChangeSector(sec, true);  // JVAL: 20200313
+  P_ChangeSector(LSec, true);  // JVAL: 20200313
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 2
 type
-  radixswitchwallbitmap_t = packed record
+  radixswitchwallbitmap_t = packed record  // stile-ok: S06 historic name of the record
     element_number: smallint;
     switch_bitmap: smallint;
     do_floor: smallint;
@@ -448,55 +541,55 @@ type
 // RA_SwitchWallBitmap
 //
 //==============================================================================
-procedure RA_SwitchWallBitmap(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SwitchWallBitmap(const AAction: Pradixaction_t);
 var
-  parms: radixswitchwallbitmap_p;
-  s1, s2: Pside_t;
-  texid: integer;
+  LParms: radixswitchwallbitmap_p;
+  LS1, LS2: Pside_t;
+  LTexid: integer;
 begin
-  parms := radixswitchwallbitmap_p(@action.params);
+  LParms := radixswitchwallbitmap_p(@AAction.params);
 
-  action.suspend := 1;
+  AAction.suspend := 1;
 
-  if not RA_LineSides(parms.element_number, s1, s2) then
+  if not RA_LineSides(LParms.element_number, LS1, LS2) then
     exit;
 
-  texid := RA_WallTexture(parms.switch_bitmap);
-  if texid < 0 then
+  LTexid := RA_WallTexture(LParms.switch_bitmap);
+  if LTexid < 0 then
     exit;
 
-  if parms.do_floor = 0 then  // Ceiling or mid
+  if LParms.do_floor = 0 then  // Ceiling or mid
   begin
-    if s1 <> nil then
+    if Assigned(LS1) then
     begin
-      if s1.toptexture <> 0 then
-        s1.toptexture := texid;
-      if s1.midtexture <> 0 then
-        s1.midtexture := texid;
+      if LS1.toptexture <> 0 then
+        LS1.toptexture := LTexid;
+      if LS1.midtexture <> 0 then
+        LS1.midtexture := LTexid;
     end;
-    if s2 <> nil then
+    if Assigned(LS2) then
     begin
-      if s2.toptexture <> 0 then
-        s2.toptexture := texid;
-      if s2.midtexture <> 0 then
-        s2.midtexture := texid;
+      if LS2.toptexture <> 0 then
+        LS2.toptexture := LTexid;
+      if LS2.midtexture <> 0 then
+        LS2.midtexture := LTexid;
     end;
   end
-  else if parms.do_floor = 256 then  // Floor or mid
+  else if LParms.do_floor = 256 then  // Floor or mid
   begin
-    if s1 <> nil then
+    if Assigned(LS1) then
     begin
-      if s1.bottomtexture <> 0 then
-        s1.bottomtexture := texid;
-      if s1.midtexture <> 0 then
-        s1.midtexture := texid;
+      if LS1.bottomtexture <> 0 then
+        LS1.bottomtexture := LTexid;
+      if LS1.midtexture <> 0 then
+        LS1.midtexture := LTexid;
     end;
-    if s2 <> nil then
+    if Assigned(LS2) then
     begin
-      if s2.bottomtexture <> 0 then
-        s2.bottomtexture := texid;
-      if s2.midtexture <> 0 then
-        s2.midtexture := texid;
+      if LS2.bottomtexture <> 0 then
+        LS2.bottomtexture := LTexid;
+      if LS2.midtexture <> 0 then
+        LS2.midtexture := LTexid;
     end;
   end;
 end;
@@ -504,7 +597,7 @@ end;
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 3
 type
-  radixswitchsecbitmap_t = packed record
+  radixswitchsecbitmap_t = packed record  // stile-ok: S06 historic name of the record
     element_number: smallint; // sector id
     switch_bitmap: smallint;
     do_floor: smallint;
@@ -516,32 +609,32 @@ type
 // RA_SwitchSecBitmap
 //
 //==============================================================================
-procedure RA_SwitchSecBitmap(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SwitchSecBitmap(const AAction: Pradixaction_t);
 var
-  parms: radixswitchsecbitmap_p;
-  texid: integer;
+  LParms: radixswitchsecbitmap_p;
+  LTexid: integer;
 begin
-  parms := radixswitchsecbitmap_p(@action.params);
+  LParms := radixswitchsecbitmap_p(@AAction.params);
 
-  action.suspend := 1; // Disable action
+  AAction.suspend := 1; // Disable action
 
-  if not RA_ValidSector(parms.element_number) then
+  if not RA_ValidSector(LParms.element_number) then
     exit;
 
-  texid := RA_FlatTexture(parms.switch_bitmap);
-  if texid < 0 then
+  LTexid := RA_FlatTexture(LParms.switch_bitmap);
+  if LTexid < 0 then
     exit;
 
-  if parms.do_floor = 257 then  // floor texture
-    sectors[parms.element_number].floorpic := texid
+  if LParms.do_floor = 257 then  // floor texture
+    sectors[LParms.element_number].floorpic := LTexid
   else
-    sectors[parms.element_number].ceilingpic := texid;
+    sectors[LParms.element_number].ceilingpic := LTexid;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 4 - Not presend in radix.dat
 type
-  radixtogglewallbitmap_t = packed record
+  radixtogglewallbitmap_t = packed record  // stile-ok: S06 historic name of the record
     element_number: smallint;
     switch_bitmap: smallint;
     do_floor: smallint;
@@ -561,100 +654,100 @@ type
 // RA_ToggleWallBitmap
 //
 //==============================================================================
-procedure RA_ToggleWallBitmap(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_ToggleWallBitmap(const AAction: Pradixaction_t);
 var
-  parms: radixtogglewallbitmap_p;
-  s1, s2: Pside_t;
-  texid_top1: integer;
-  texid_mid1: integer;
-  texid_bot1: integer;
-  texid_top2: integer;
-  texid_mid2: integer;
-  texid_bot2: integer;
+  LParms: radixtogglewallbitmap_p;
+  LS1, LS2: Pside_t;
+  LTexid_top1: integer;
+  LTexid_mid1: integer;
+  LTexid_bot1: integer;
+  LTexid_top2: integer;
+  LTexid_mid2: integer;
+  LTexid_bot2: integer;
 begin
-  parms := radixtogglewallbitmap_p(@action.params);
+  LParms := radixtogglewallbitmap_p(@AAction.params);
 
-  action.suspend := 1;
+  AAction.suspend := 1;
 
-  if not RA_LineSides(parms.element_number, s1, s2) then
+  if not RA_LineSides(LParms.element_number, LS1, LS2) then
     exit;
 
-  if parms.initialize_flag <> ACTION_INITIALIZED then
+  if LParms.initialize_flag <> ACTION_INITIALIZED then
   begin
-    parms.new_switch_bitmap_top1 := TWadRoutines.stringtochar8(RX_WALL_PREFIX + IntToStrZfill(4, parms.switch_bitmap + 1));
-    parms.new_switch_bitmap_bot1 := parms.new_switch_bitmap_top1;
-    parms.new_switch_bitmap_mid1 := parms.new_switch_bitmap_top1;
-    parms.new_switch_bitmap_top2 := parms.new_switch_bitmap_top1;
-    parms.new_switch_bitmap_bot2 := parms.new_switch_bitmap_top1;
-    parms.new_switch_bitmap_mid2 := parms.new_switch_bitmap_top1;
-    parms.initialize_flag := ACTION_INITIALIZED;
+    LParms.new_switch_bitmap_top1 := TWadRoutines.stringtochar8(RX_WALL_PREFIX + IntToStrZfill(4, LParms.switch_bitmap + 1));
+    LParms.new_switch_bitmap_bot1 := LParms.new_switch_bitmap_top1;
+    LParms.new_switch_bitmap_mid1 := LParms.new_switch_bitmap_top1;
+    LParms.new_switch_bitmap_top2 := LParms.new_switch_bitmap_top1;
+    LParms.new_switch_bitmap_bot2 := LParms.new_switch_bitmap_top1;
+    LParms.new_switch_bitmap_mid2 := LParms.new_switch_bitmap_top1;
+    LParms.initialize_flag := ACTION_INITIALIZED;
   end;
 
-  texid_top1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(parms.new_switch_bitmap_top1));
-  texid_mid1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(parms.new_switch_bitmap_mid1));
-  texid_bot1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(parms.new_switch_bitmap_bot1));
-  texid_top2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(parms.new_switch_bitmap_top2));
-  texid_mid2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(parms.new_switch_bitmap_mid2));
-  texid_bot2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(parms.new_switch_bitmap_bot2));
+  LTexid_top1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_top1));
+  LTexid_mid1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_mid1));
+  LTexid_bot1 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_bot1));
+  LTexid_top2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_top2));
+  LTexid_mid2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_mid2));
+  LTexid_bot2 := R_SafeTextureNumForName(TWadRoutines.char8tostring(LParms.new_switch_bitmap_bot2));
 
-  if s1 <> nil then
+  if Assigned(LS1) then
   begin
-    parms.new_switch_bitmap_top1 := R_NameForSideTexture(s1.toptexture);
-    parms.new_switch_bitmap_bot1 := R_NameForSideTexture(s1.bottomtexture);
-    parms.new_switch_bitmap_mid1 := R_NameForSideTexture(s1.midtexture);
+    LParms.new_switch_bitmap_top1 := R_NameForSideTexture(LS1.toptexture);
+    LParms.new_switch_bitmap_bot1 := R_NameForSideTexture(LS1.bottomtexture);
+    LParms.new_switch_bitmap_mid1 := R_NameForSideTexture(LS1.midtexture);
   end
   else
   begin
-    parms.new_switch_bitmap_top1 := TWadRoutines.stringtochar8('-');
-    parms.new_switch_bitmap_bot1 := TWadRoutines.stringtochar8('-');
-    parms.new_switch_bitmap_mid1 := TWadRoutines.stringtochar8('-');
+    LParms.new_switch_bitmap_top1 := TWadRoutines.stringtochar8('-');
+    LParms.new_switch_bitmap_bot1 := TWadRoutines.stringtochar8('-');
+    LParms.new_switch_bitmap_mid1 := TWadRoutines.stringtochar8('-');
   end;
 
-  if s2 <> nil then
+  if Assigned(LS2) then
   begin
-    parms.new_switch_bitmap_top2 := R_NameForSideTexture(s2.toptexture);
-    parms.new_switch_bitmap_bot2 := R_NameForSideTexture(s2.bottomtexture);
-    parms.new_switch_bitmap_mid2 := R_NameForSideTexture(s2.midtexture);
+    LParms.new_switch_bitmap_top2 := R_NameForSideTexture(LS2.toptexture);
+    LParms.new_switch_bitmap_bot2 := R_NameForSideTexture(LS2.bottomtexture);
+    LParms.new_switch_bitmap_mid2 := R_NameForSideTexture(LS2.midtexture);
   end
   else
   begin
-    parms.new_switch_bitmap_top2 := TWadRoutines.stringtochar8('-');
-    parms.new_switch_bitmap_bot2 := TWadRoutines.stringtochar8('-');
-    parms.new_switch_bitmap_mid2 := TWadRoutines.stringtochar8('-');
+    LParms.new_switch_bitmap_top2 := TWadRoutines.stringtochar8('-');
+    LParms.new_switch_bitmap_bot2 := TWadRoutines.stringtochar8('-');
+    LParms.new_switch_bitmap_mid2 := TWadRoutines.stringtochar8('-');
   end;
 
-  if parms.do_floor = 0 then  // Ceiling or mid
+  if LParms.do_floor = 0 then  // Ceiling or mid
   begin
-    if s1 <> nil then
+    if Assigned(LS1) then
     begin
-      if s1.toptexture <> 0 then
-        s1.toptexture := texid_top1;
-      if s1.midtexture <> 0 then
-        s1.midtexture := texid_mid1;
+      if LS1.toptexture <> 0 then
+        LS1.toptexture := LTexid_top1;
+      if LS1.midtexture <> 0 then
+        LS1.midtexture := LTexid_mid1;
     end;
-    if s2 <> nil then
+    if Assigned(LS2) then
     begin
-      if s2.toptexture <> 0 then
-        s2.toptexture := texid_top2;
-      if s2.midtexture <> 0 then
-        s2.midtexture := texid_mid2;
+      if LS2.toptexture <> 0 then
+        LS2.toptexture := LTexid_top2;
+      if LS2.midtexture <> 0 then
+        LS2.midtexture := LTexid_mid2;
     end;
   end
-  else if parms.do_floor = 256 then  // Floor or mid
+  else if LParms.do_floor = 256 then  // Floor or mid
   begin
-    if s1 <> nil then
+    if Assigned(LS1) then
     begin
-      if s1.bottomtexture <> 0 then
-        s1.bottomtexture := texid_bot1;
-      if s1.midtexture <> 0 then
-        s1.midtexture := texid_mid1;
+      if LS1.bottomtexture <> 0 then
+        LS1.bottomtexture := LTexid_bot1;
+      if LS1.midtexture <> 0 then
+        LS1.midtexture := LTexid_mid1;
     end;
-    if s2 <> nil then
+    if Assigned(LS2) then
     begin
-      if s2.bottomtexture <> 0 then
-        s2.bottomtexture := texid_bot2;
-      if s2.midtexture <> 0 then
-        s2.midtexture := texid_mid2;
+      if LS2.bottomtexture <> 0 then
+        LS2.bottomtexture := LTexid_bot2;
+      if LS2.midtexture <> 0 then
+        LS2.midtexture := LTexid_mid2;
     end;
   end;
 end;
@@ -662,7 +755,7 @@ end;
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 5 - Not presend in radix.dat
 type
-  radixtongglesecbitmap_t = packed record
+  radixtongglesecbitmap_t = packed record  // stile-ok: S06 historic name of the record
     element_number: smallint; // sector id
     switch_bitmap: smallint;
     do_floor: smallint;
@@ -677,44 +770,44 @@ type
 // RA_ToggleSecBitmap
 //
 //==============================================================================
-procedure RA_ToggleSecBitmap(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_ToggleSecBitmap(const AAction: Pradixaction_t);
 var
-  parms: radixtongglesecbitmap_p;
-  texid: integer;
+  LParms: radixtongglesecbitmap_p;
+  LTexid: integer;
 begin
-  parms := radixtongglesecbitmap_p(@action.params);
+  LParms := radixtongglesecbitmap_p(@AAction.params);
 
-  action.suspend := 1; // Disable action
+  AAction.suspend := 1; // Disable action
 
-  if not RA_ValidSector(parms.element_number) then
+  if not RA_ValidSector(LParms.element_number) then
     exit;
 
-  if parms.initialize_flag <> ACTION_INITIALIZED then
+  if LParms.initialize_flag <> ACTION_INITIALIZED then
   begin
-    parms.new_switch_bitmap := RA_FlatTexture(parms.switch_bitmap);
-    parms.initialize_flag := ACTION_INITIALIZED;
+    LParms.new_switch_bitmap := RA_FlatTexture(LParms.switch_bitmap);
+    LParms.initialize_flag := ACTION_INITIALIZED;
   end;
 
-  texid := parms.new_switch_bitmap;
-  if texid < 0 then
+  LTexid := LParms.new_switch_bitmap;
+  if LTexid < 0 then
     exit;
 
-  if parms.do_floor = 257 then  // floor texture
+  if LParms.do_floor = 257 then  // floor texture
   begin
-    parms.new_switch_bitmap := sectors[parms.element_number].floorpic;
-    sectors[parms.element_number].floorpic := texid;
+    LParms.new_switch_bitmap := sectors[LParms.element_number].floorpic;
+    sectors[LParms.element_number].floorpic := LTexid;
   end
   else
   begin
-    parms.new_switch_bitmap := sectors[parms.element_number].ceilingpic;
-    sectors[parms.element_number].ceilingpic := texid;
+    LParms.new_switch_bitmap := sectors[LParms.element_number].ceilingpic;
+    sectors[LParms.element_number].ceilingpic := LTexid;
   end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 6
 type
-  radixcirclebitmap_t = packed record
+  radixcirclebitmap_t = packed record  // stile-ok: S06 historic name of the record
     max_delay: integer;
     bitmap_1: smallint;
     bitmap_2: smallint;
@@ -736,61 +829,61 @@ type
 // RA_CircleBitmap
 //
 //==============================================================================
-procedure RA_CircleBitmap(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_CircleBitmap(const AAction: Pradixaction_t);
 var
-  parms: radixcirclebitmap_p;
-  flat: integer;
-  texture: integer;
+  LParms: radixcirclebitmap_p;
+  LFlat: integer;
+  LTexture: integer;
 begin
-  parms := radixcirclebitmap_p(@action.params);
+  LParms := radixcirclebitmap_p(@AAction.params);
 
-  if parms.max_delay <= 0 then
+  if LParms.max_delay <= 0 then
     exit;
 
-  if not parms.calced then
+  if not LParms.calced then
   begin
-    parms.flat_1 := RA_FlatTexture(parms.bitmap_1);
-    parms.flat_2 := RA_FlatTexture(parms.bitmap_2);
-    parms.flat_3 := RA_FlatTexture(parms.bitmap_3);
-    parms.texture_1 := RA_WallTexture(parms.bitmap_1);
-    parms.texture_2 := RA_WallTexture(parms.bitmap_2);
-    parms.texture_3 := RA_WallTexture(parms.bitmap_3);
-    parms.calced := true;
-    parms.tick := 0;
+    LParms.flat_1 := RA_FlatTexture(LParms.bitmap_1);
+    LParms.flat_2 := RA_FlatTexture(LParms.bitmap_2);
+    LParms.flat_3 := RA_FlatTexture(LParms.bitmap_3);
+    LParms.texture_1 := RA_WallTexture(LParms.bitmap_1);
+    LParms.texture_2 := RA_WallTexture(LParms.bitmap_2);
+    LParms.texture_3 := RA_WallTexture(LParms.bitmap_3);
+    LParms.calced := true;
+    LParms.tick := 0;
   end;
 
-  if parms.tick = 0 then
-    parms.tick := 3 * parms.max_delay;
+  if LParms.tick = 0 then
+    LParms.tick := 3 * LParms.max_delay;
 
-  dec(parms.tick);
-  case parms.tick div parms.max_delay of
+  dec(LParms.tick);
+  case LParms.tick div LParms.max_delay of
     0:
       begin
-        flat := parms.flat_1;
-        texture := parms.texture_1;
+        LFlat := LParms.flat_1;
+        LTexture := LParms.texture_1;
       end;
     1:
       begin
-        flat := parms.flat_2;
-        texture := parms.texture_2;
+        LFlat := LParms.flat_2;
+        LTexture := LParms.texture_2;
       end;
   else
     begin
-      flat := parms.flat_3;
-      texture := parms.texture_3;
+      LFlat := LParms.flat_3;
+      LTexture := LParms.texture_3;
     end;
   end;
 
-  if (parms.flat_1 >= 0) and (flat >= 0) then
-    flats[parms.flat_1].translation := flat;
-  if (parms.texture_1 >= 0) and (texture >= 0) then
-    texturetranslation[parms.texture_1] := texture;
+  if (LParms.flat_1 >= 0) and (LFlat >= 0) then
+    flats[LParms.flat_1].translation := LFlat;
+  if (LParms.texture_1 >= 0) and (LTexture >= 0) then
+    texturetranslation[LParms.texture_1] := LTexture;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 7
 type
-  radixlightflicker_t = packed record
+  radixlightflicker_t = packed record  // stile-ok: S06 historic name of the record
     off_delay: smallint;
     on_delay: integer;
     off_light_level: smallint;  // 0-63
@@ -807,36 +900,36 @@ type
 // RA_LightFlicker
 //
 //==============================================================================
-procedure RA_LightFlicker(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_LightFlicker(const AAction: Pradixaction_t);
 var
-  parms: radixlightflicker_p;
+  LParms: radixlightflicker_p;
 begin
-  parms := radixlightflicker_p(@action.params);
+  LParms := radixlightflicker_p(@AAction.params);
 
-  if parms.countdown > 0 then
+  if LParms.countdown > 0 then
   begin
-    dec(parms.countdown);
+    dec(LParms.countdown);
     exit;
   end;
 
-  if parms.oncountdown then
+  if LParms.oncountdown then
   begin
-    RX_SetSectorLight(parms.sector, parms.on_light_level);
-    parms.countdown := parms.on_delay;
+    RX_SetSectorLight(LParms.sector, LParms.on_light_level);
+    LParms.countdown := LParms.on_delay;
   end
   else
   begin
-    RX_SetSectorLight(parms.sector, parms.off_light_level);
-    parms.countdown := parms.off_delay;
+    RX_SetSectorLight(LParms.sector, LParms.off_light_level);
+    LParms.countdown := LParms.off_delay;
   end;
 
-  parms.oncountdown := not parms.oncountdown;
+  LParms.oncountdown := not LParms.oncountdown;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 8
 type
-  radixlightsoff_t = packed record
+  radixlightsoff_t = packed record  // stile-ok: S06 historic name of the record
     foo1, foo2, foo3: smallint;
     off_light_level: integer; // 0-63
     sector: smallint;
@@ -848,21 +941,21 @@ type
 // RA_LightsOff
 //
 //==============================================================================
-procedure RA_LightsOff(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_LightsOff(const AAction: Pradixaction_t);
 var
-  parms: radixlightsoff_p;
+  LParms: radixlightsoff_p;
 begin
-  parms := radixlightsoff_p(@action.params);
+  LParms := radixlightsoff_p(@AAction.params);
 
-  RX_SetSectorLight(parms.sector, parms.off_light_level);
+  RX_SetSectorLight(LParms.sector, LParms.off_light_level);
 
-  action.suspend := 1; // Disable action
+  AAction.suspend := 1; // Disable action
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 9
 type
-  radixlightson_t = packed record
+  radixlightson_t = packed record  // stile-ok: S06 historic name of the record
     foo1, foo2, foo3, foo4: smallint; // Always 0 inside radix.dat
     on_light_level: smallint; // 0-63
     sector: smallint;
@@ -874,21 +967,21 @@ type
 // RA_LightsOn
 //
 //==============================================================================
-procedure RA_LightsOn(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_LightsOn(const AAction: Pradixaction_t);
 var
-  parms: radixlightson_p;
+  LParms: radixlightson_p;
 begin
-  parms := radixlightson_p(@action.params);
+  LParms := radixlightson_p(@AAction.params);
 
-  RX_SetSectorLight(parms.sector, parms.on_light_level);
+  RX_SetSectorLight(LParms.sector, LParms.on_light_level);
 
-  action.suspend := 1; // Disable action
+  AAction.suspend := 1; // Disable action
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 10
 type
-  radixlightoscilate_t = packed record
+  radixlightoscilate_t = packed record  // stile-ok: S06 historic name of the record
     max_light: smallint; // JVAL: Values > 63 in radix.dat (fog ?)
     min_light: smallint; // JVAL: Values > 63 in radix.dat (fog ?)
     direction: smallint;
@@ -904,27 +997,27 @@ type
 // RA_LightOscilate
 //
 //==============================================================================
-procedure RA_LightOscilate(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_LightOscilate(const AAction: Pradixaction_t);
 var
-  parms: radixlightoscilate_p;
-  rising: boolean;
+  LParms: radixlightoscilate_p;
+  LRising: boolean;
 begin
-  parms := radixlightoscilate_p(@action.params);
+  LParms := radixlightoscilate_p(@AAction.params);
 
-  rising := parms.direction = 0;
-  parms.curlevel := TRadixActionRules.Oscillate(parms.curlevel, parms.min_light, parms.max_light, rising);
-  if rising then
-    parms.direction := 0
+  LRising := LParms.direction = 0;
+  LParms.curlevel := TRadixActionRules.Oscillate(LParms.curlevel, LParms.min_light, LParms.max_light, LRising);
+  if LRising then
+    LParms.direction := 0
   else
-    parms.direction := 1;
+    LParms.direction := 1;
 
-  RX_SetSectorLight(parms.sector, parms.curlevel);
+  RX_SetSectorLight(LParms.sector, LParms.curlevel);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 11
 type
-  radixplaneteleport_t = packed record
+  radixplaneteleport_t = packed record  // stile-ok: S06 historic name of the record
     new_angle: smallint; // 0-256
     new_x: integer;
     new_y: integer;
@@ -943,86 +1036,86 @@ type
 // Missing from Rad-X: new_speed and new_height_angle were not used there either
 //
 //==============================================================================
-procedure RA_PlaneTeleport(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_PlaneTeleport(const AAction: Pradixaction_t);
 var
-  parms: radixplaneteleport_p;
-  p: Pplayer_t;
-  x, y: fixed_t;
-  s, c: fixed_t;
-  momx, momy: fixed_t;
-  angle: angle_t;
-  deltaviewheight: integer;
+  LParms: radixplaneteleport_p;
+  LP: Pplayer_t;
+  LX, LY: fixed_t;
+  LS, LC: fixed_t;
+  LMomx, LMomy: fixed_t;
+  LAngle: angle_t;
+  LDeltaviewheight: integer;
 begin
-  parms := radixplaneteleport_p(@action.params);
+  LParms := radixplaneteleport_p(@AAction.params);
 
-  if parms.delay > 0 then
+  if LParms.delay > 0 then
   begin
-    dec(parms.delay);
+    dec(LParms.delay);
     exit;
   end;
 
-  p := @TGameSession.Players[radixplayer];
-  if p.mo = nil then
+  LP := @TGameSession.Players[radixplayer];
+  if not Assigned(LP.mo) then
     exit;
 
-  x := RX_RadixX2Doom(parms.new_x, parms.new_y) * FRACUNIT;
-  y := RX_RadixY2Doom(parms.new_x, parms.new_y) * FRACUNIT;
+  LX := RX_RadixX2Doom(LParms.new_x, LParms.new_y) * FRACUNIT;
+  LY := RX_RadixY2Doom(LParms.new_x, LParms.new_y) * FRACUNIT;
 
   // Momentum of thing crossing teleporter linedef
-  momx := p.mo.momx;
-  momy := p.mo.momy;
+  LMomx := LP.mo.momx;
+  LMomy := LP.mo.momy;
 
   // JVAL: 20200504 - Disappear teleport fog
-  RX_SpawnTeleportForceField(p.mo);
+  RX_SpawnTeleportForceField(LP.mo);
 
-  if not P_TeleportMove(p.mo, x, y) then
+  if not P_TeleportMove(LP.mo, LX, LY) then
     exit;
 
-  angle := LongWord(parms.new_angle) * (ANGLE_MAX div 256);
+  LAngle := LongWord(LParms.new_angle) * (ANGLE_MAX div 256);
 
   // Sine, cosine of angle adjustment
-  s := finesine[angle shr ANGLETOFINESHIFT];
-  c := finecosine[angle shr ANGLETOFINESHIFT];
+  LS := finesine[LAngle shr ANGLETOFINESHIFT];
+  LC := finecosine[LAngle shr ANGLETOFINESHIFT];
 
-  if parms.change_height <> 0 then
-    p.mo.z := parms.new_height * FRACUNIT;
+  if LParms.change_height <> 0 then
+    LP.mo.z := LParms.new_height * FRACUNIT;
 
-  if p.mo.z < p.mo.floorz then
-    p.mo.z := p.mo.floorz
-  else if p.mo.z > p.mo.ceilingz - p.mo.height then
-    p.mo.z := p.mo.ceilingz - p.mo.height;
+  if LP.mo.z < LP.mo.floorz then
+    LP.mo.z := LP.mo.floorz
+  else if LP.mo.z > LP.mo.ceilingz - LP.mo.height then
+    LP.mo.z := LP.mo.ceilingz - LP.mo.height;
 
-  p.mo.angle := angle;
+  LP.mo.angle := LAngle;
 
   // Rotate thing's momentum to come out of exit just like it entered
-  p.mo.momx := FixedMul(momx, c) - FixedMul(momy, s);
-  p.mo.momy := FixedMul(momy, c) + FixedMul(momx, s);
+  LP.mo.momx := FixedMul(LMomx, LC) - FixedMul(LMomy, LS);
+  LP.mo.momy := FixedMul(LMomy, LC) + FixedMul(LMomx, LS);
 
   // Save the current deltaviewheight, used in stepping
-  deltaviewheight := p.deltaviewheight;
+  LDeltaviewheight := LP.deltaviewheight;
 
   // Clear deltaviewheight, since we don't want any changes
-  p.deltaviewheight := 0;
+  LP.deltaviewheight := 0;
 
   // Set player's view according to the newly set parameters
-  P_CalcHeight(p);
+  P_CalcHeight(LP);
 
   // Reset the delta to have the same dynamics as before
-  p.deltaviewheight := deltaviewheight;
+  LP.deltaviewheight := LDeltaviewheight;
 
-  p.mo.reactiontime := 18;
-  p.teleporttics := TELEPORTZOOM;
+  LP.mo.reactiontime := 18;
+  LP.teleporttics := TELEPORTZOOM;
 
   // JVAL: 20200504 - Reappear teleport fog
-  RX_SpawnTeleportForceField(p.mo);
+  RX_SpawnTeleportForceField(LP.mo);
 
-  action.suspend := 1;
+  AAction.suspend := 1;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 12 (forcefield)
 type
-  radixplanetranspo_t = packed record
+  radixplanetranspo_t = packed record  // stile-ok: S06 historic name of the record
     target_x: integer;
     target_y: integer;
     target_height: smallint; // can be negative ?
@@ -1042,43 +1135,43 @@ type
 // is not stopped (its thrust is replaced every tic by the one of the transporter)
 //
 //==============================================================================
-procedure RA_PlaneTranspo(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_PlaneTranspo(const AAction: Pradixaction_t);
 var
-  parms: radixplanetranspo_p;
-  p: Pplayer_t;
-  lp: Pradixlevelplayer_t;
+  LParms: radixplanetranspo_p;
+  LPlayer: Pplayer_t;
+  LLp: Pradixlevelplayer_t;
 begin
-  parms := radixplanetranspo_p(@action.params);
+  LParms := radixplanetranspo_p(@AAction.params);
 
-  action.suspend := 1;
+  AAction.suspend := 1;
 
-  p := @TGameSession.Players[radixplayer];
-  lp := @radixlevelplayers[radixplayer];
-  if p.mo = nil then
+  LPlayer := @TGameSession.Players[radixplayer];
+  LLp := @radixlevelplayers[radixplayer];
+  if not Assigned(LPlayer.mo) then
     exit;
 
-  if lp.planetranspo_tics > 0 then
+  if LLp.planetranspo_tics > 0 then
     exit; // Already transported
 
-  if parms.tick_count <= 0 then
+  if LParms.tick_count <= 0 then
     exit;
 
-  lp.planetranspo_start_x := p.mo.x;
-  lp.planetranspo_start_y := p.mo.y;
-  lp.planetranspo_start_z := p.mo.z;
-  lp.planetranspo_start_a := p.mo.angle;
-  lp.planetranspo_target_x := RX_RadixX2Doom(parms.target_x, parms.target_y) * FRACUNIT;
-  lp.planetranspo_target_y := RX_RadixY2Doom(parms.target_x, parms.target_y) * FRACUNIT;
-  lp.planetranspo_target_z := parms.target_height * FRACUNIT;
-  lp.planetranspo_target_a := LongWord(parms.line_angle) * (ANGLE_MAX div 256);
-  lp.planetranspo_start_tics := parms.tick_count;
-  lp.planetranspo_tics := parms.tick_count;
+  LLp.planetranspo_start_x := LPlayer.mo.x;
+  LLp.planetranspo_start_y := LPlayer.mo.y;
+  LLp.planetranspo_start_z := LPlayer.mo.z;
+  LLp.planetranspo_start_a := LPlayer.mo.angle;
+  LLp.planetranspo_target_x := RX_RadixX2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
+  LLp.planetranspo_target_y := RX_RadixY2Doom(LParms.target_x, LParms.target_y) * FRACUNIT;
+  LLp.planetranspo_target_z := LParms.target_height * FRACUNIT;
+  LLp.planetranspo_target_a := LongWord(LParms.line_angle) * (ANGLE_MAX div 256);
+  LLp.planetranspo_start_tics := LParms.tick_count;
+  LLp.planetranspo_tics := LParms.tick_count;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 13
 type
-  radixnewmovingsurface_t = packed record
+  radixnewmovingsurface_t = packed record  // stile-ok: S06 historic name of the record
     surface: smallint;
     max_height: smallint;
     min_height: smallint;
@@ -1107,14 +1200,14 @@ type
 // RA_NewMovingSurface
 //
 //==============================================================================
-procedure RA_NewMovingSurface(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_NewMovingSurface(const AAction: Pradixaction_t);
 var
-  parms: radixnewmovingsurface_p;
-  sec: Psector_t;
-  dest_height: fixed_t;
-  step: fixed_t;
-  finished: boolean;
-  changed_direction: boolean;
+  LParms: radixnewmovingsurface_p;
+  LSec: Psector_t;
+  LDest_height: fixed_t;
+  LStep: fixed_t;
+  LFinished: boolean;
+  LChanged_direction: boolean;
 
   // After finishing checks if need to change direction
   procedure finishcheck;
@@ -1122,153 +1215,153 @@ var
     // JVAL: 20200405
     //  If "direction" is Up (1) and "stop position" is Min (2)
     //  We continue changing movement down
-    if (parms.direction = 1) and (parms.stop_position = 2) then
+    if (LParms.direction = 1) and (LParms.stop_position = 2) then
     begin
-      changed_direction := true;
-      parms.direction := $FF;
-      parms.stop_position := 1;
+      LChanged_direction := true;
+      LParms.direction := $FF;
+      LParms.stop_position := 1;
     end
     // JVAL: 20200405
     //  If "direction" is Down ($FF) and "stop position" is Max (1)
     //  We continue changing movement up
-    else if (parms.direction = $FF) and (parms.stop_position = 1) then
+    else if (LParms.direction = $FF) and (LParms.stop_position = 1) then
     begin
-      changed_direction := true;
-      parms.direction := 1;
-      parms.stop_position := 2;
+      LChanged_direction := true;
+      LParms.direction := 1;
+      LParms.stop_position := 2;
     end;
   end;
 
 begin
-  parms := radixnewmovingsurface_p(@action.params);
+  LParms := radixnewmovingsurface_p(@AAction.params);
 
-  if not parms.delay_saved then
+  if not LParms.delay_saved then
   begin
-    parms.save_delay := parms.max_delay;
-    parms.delay_saved := true;
+    LParms.save_delay := LParms.max_delay;
+    LParms.delay_saved := true;
   end;
 
-  if parms.max_delay > 0 then
+  if LParms.max_delay > 0 then
   begin
-    dec(parms.max_delay);
+    dec(LParms.max_delay);
     exit;
   end;
 
-  if not RA_ValidSector(parms.surface) then
+  if not RA_ValidSector(LParms.surface) then
   begin
-    action.suspend := 1;
+    AAction.suspend := 1;
     exit;
   end;
-  sec := @sectors[parms.surface];
+  LSec := @sectors[LParms.surface];
 
-  if not parms.sound_initialized then
+  if not LParms.sound_initialized then
   begin
-    RA_Sound(sec.soundorg.x, sec.soundorg.y, parms.start_sound);
-    parms.sound_initialized := true;
+    RA_Sound(LSec.soundorg.x, LSec.soundorg.y, LParms.start_sound);
+    LParms.sound_initialized := true;
   end;
 
-  if not parms.dir_initialized then
+  if not LParms.dir_initialized then
   begin
-    parms.initial_direction := parms.direction;
-    parms.dir_initialized := true;
+    LParms.initial_direction := LParms.direction;
+    LParms.dir_initialized := true;
   end;
 
-  if parms.direction = 1 then // Up
+  if LParms.direction = 1 then // Up
   begin
-    dest_height := parms.max_height * FRACUNIT;
-    step := TRadixActionRules.SurfaceStep(parms.speed, true) * FRACUNIT;
+    LDest_height := LParms.max_height * FRACUNIT;
+    LStep := TRadixActionRules.SurfaceStep(LParms.speed, true) * FRACUNIT;
   end
-  else if (parms.direction = $FF) or ((parms.direction = 0) and (parms.stop_position = 2)) then // Down
+  else if (LParms.direction = $FF) or ((LParms.direction = 0) and (LParms.stop_position = 2)) then // Down
   begin
-    dest_height := parms.min_height * FRACUNIT;
-    step := -TRadixActionRules.SurfaceStep(parms.speed, true) * FRACUNIT;
+    LDest_height := LParms.min_height * FRACUNIT;
+    LStep := -TRadixActionRules.SurfaceStep(LParms.speed, true) * FRACUNIT;
   end
-  else if parms.direction = 0 then
+  else if LParms.direction = 0 then
   begin
-    if parms.surface_type = 1 then // floor
+    if LParms.surface_type = 1 then // floor
     begin
-      parms.direction := $FF; // Down
-      parms.stop_position := 1;
+      LParms.direction := $FF; // Down
+      LParms.stop_position := 1;
     end
     else
     begin
-      parms.direction := 1; // Up
-      parms.stop_position := 2;
+      LParms.direction := 1; // Up
+      LParms.stop_position := 2;
     end;
     exit; // ouch
   end
   else
     exit;
 
-  changed_direction := false;
+  LChanged_direction := false;
 
   // JVAL: 20200403 - Avoid interpolation for fast moving sectors
-  if parms.speed > MOVINGSURFACETHRESHHOLD div 2 then
-    sec.renderflags := sec.renderflags or SRF_NO_INTERPOLATE;
+  if LParms.speed > MOVINGSURFACETHRESHHOLD div 2 then
+    LSec.renderflags := LSec.renderflags or SRF_NO_INTERPOLATE;
 
-  finished := false;
-  case parms.surface_type of
+  LFinished := false;
+  case LParms.surface_type of
     1: // floor
       begin
-        if step > 0 then
-          if RA_PlayerBlocksSurface(sec, sec.floorheight + step, sec.ceilingheight) then
+        if LStep > 0 then
+          if RA_PlayerBlocksSurface(LSec, LSec.floorheight + LStep, LSec.ceilingheight) then
             exit;
 
-        sec.floorheight := sec.floorheight + step;
+        LSec.floorheight := LSec.floorheight + LStep;
 
-        if parms.direction = 1 then // Up
-          finished := sec.floorheight >= dest_height
+        if LParms.direction = 1 then // Up
+          LFinished := LSec.floorheight >= LDest_height
         else // if parms.direction = -1 then // Down
-          finished := sec.floorheight <= dest_height;
-        if finished then
+          LFinished := LSec.floorheight <= LDest_height;
+        if LFinished then
         begin
-          sec.floorheight := dest_height;
+          LSec.floorheight := LDest_height;
           finishcheck;
         end;
       end;
     0: // ceiling
       begin
-        if step < 0 then
-          if RA_PlayerBlocksSurface(sec, sec.floorheight, sec.ceilingheight + step) then
+        if LStep < 0 then
+          if RA_PlayerBlocksSurface(LSec, LSec.floorheight, LSec.ceilingheight + LStep) then
             exit;
 
-        sec.ceilingheight := sec.ceilingheight + step;
+        LSec.ceilingheight := LSec.ceilingheight + LStep;
 
-        if parms.direction = 1 then // Up
-          finished := sec.ceilingheight >= dest_height
+        if LParms.direction = 1 then // Up
+          LFinished := LSec.ceilingheight >= LDest_height
         else // if parms.direction = -1 then // Down
-          finished := sec.ceilingheight <= dest_height;
-        if finished then
+          LFinished := LSec.ceilingheight <= LDest_height;
+        if LFinished then
         begin
-          sec.ceilingheight := dest_height;
+          LSec.ceilingheight := LDest_height;
           finishcheck;
         end;
       end;
   end;
 
-  P_ChangeSector(sec, true);  // JVAL: 20200313
+  P_ChangeSector(LSec, true);  // JVAL: 20200313
 
-  if not finished then
+  if not LFinished then
     exit;
 
-  RA_Sound(sec.soundorg.x, sec.soundorg.y, parms.stop_sound);
-  parms.sound_initialized := false;
+  RA_Sound(LSec.soundorg.x, LSec.soundorg.y, LParms.stop_sound);
+  LParms.sound_initialized := false;
 
-  if not changed_direction then
-    action.suspend := 1  // JVAL: 202003 - Disable action
-  else if (parms.initial_direction = parms.direction) and (parms.stop_position in [1, 2]) then
-    action.suspend := 1;
+  if not LChanged_direction then
+    AAction.suspend := 1  // JVAL: 202003 - Disable action
+  else if (LParms.initial_direction = LParms.direction) and (LParms.stop_position in [1, 2]) then
+    AAction.suspend := 1;
 
-  parms.max_delay := parms.save_delay;  // JVAL: 20200405 - Restore old delay
+  LParms.max_delay := LParms.save_delay;  // JVAL: 20200405 - Restore old delay
 
-  if parms.activate_trig <> 0 then
-    RX_ActivateAndRunTrigger(parms.trigger_number);
+  if LParms.activate_trig <> 0 then
+    RX_ActivateAndRunTrigger(LParms.trigger_number);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 14
 type
-  radixplaysound_t = packed record
+  radixplaysound_t = packed record  // stile-ok: S06 historic name of the record
     sound_number: smallint; // Values 17 - 31
     repeating: smallint;
     x_pos: integer;
@@ -1286,37 +1379,37 @@ type
 // RA_PlaySound
 //
 //==============================================================================
-procedure RA_PlaySound(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_PlaySound(const AAction: Pradixaction_t);
 var
-  parms: radixplaysound_p;
+  LParms: radixplaysound_p;
 begin
-  parms := radixplaysound_p(@action.params);
+  LParms := radixplaysound_p(@AAction.params);
 
-  if parms.countdown > 0 then
+  if LParms.countdown > 0 then
   begin
-    dec(parms.countdown);
+    dec(LParms.countdown);
     exit;
   end;
 
-  if not parms.calced then
+  if not LParms.calced then
   begin
-    parms.doom_x := RX_RadixX2Doom(parms.x_pos, parms.y_pos) * FRACUNIT;
-    parms.doom_y := RX_RadixY2Doom(parms.x_pos, parms.y_pos) * FRACUNIT;
-    parms.calced := true;
+    LParms.doom_x := RX_RadixX2Doom(LParms.x_pos, LParms.y_pos) * FRACUNIT;
+    LParms.doom_y := RX_RadixY2Doom(LParms.x_pos, LParms.y_pos) * FRACUNIT;
+    LParms.calced := true;
   end;
 
-  RA_Sound(parms.doom_x, parms.doom_y, parms.sound_number);
+  RA_Sound(LParms.doom_x, LParms.doom_y, LParms.sound_number);
 
-  if parms.repeating = 0 then
-    action.suspend := 1
+  if LParms.repeating = 0 then
+    AAction.suspend := 1
   else
-    parms.countdown := RA_SoundRepeat(parms.sound_number); // JVAL: 20200312 - Restart sound after it finishes
+    LParms.countdown := RA_SoundRepeat(LParms.sound_number); // JVAL: 20200312 - Restart sound after it finishes
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 15
 type
-  radixrandlightsflicker_t = packed record
+  radixrandlightsflicker_t = packed record  // stile-ok: S06 historic name of the record
     off_countdown: smallint;  // RTL
     on_countdown: smallint;   // RTL
     off_min_delay: smallint;
@@ -1335,40 +1428,40 @@ type
 // RA_RandLightsFlicker
 //
 //==============================================================================
-procedure RA_RandLightsFlicker(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_RandLightsFlicker(const AAction: Pradixaction_t);
 var
-  parms: radixrandlightsflicker_p;
+  LParms: radixrandlightsflicker_p;
 begin
-  parms := radixrandlightsflicker_p(@action.params);
+  LParms := radixrandlightsflicker_p(@AAction.params);
 
-  if parms.on_off = 0 then
+  if LParms.on_off = 0 then
   begin
-    if parms.off_countdown <= 0 then
+    if LParms.off_countdown <= 0 then
     begin
-      RX_SetSectorLight(parms.sector, parms.on_light_level);
-      parms.on_countdown := RA_RandomInRange(parms.on_min_delay, parms.on_max_delay);
-      parms.on_off := 1;
+      RX_SetSectorLight(LParms.sector, LParms.on_light_level);
+      LParms.on_countdown := RA_RandomInRange(LParms.on_min_delay, LParms.on_max_delay);
+      LParms.on_off := 1;
     end
     else
-      dec(parms.off_countdown);
+      dec(LParms.off_countdown);
   end
   else
   begin
-    if parms.on_countdown <= 0 then
+    if LParms.on_countdown <= 0 then
     begin
-      RX_SetSectorLight(parms.sector, parms.off_light_level);
-      parms.off_countdown := RA_RandomInRange(parms.off_min_delay, parms.off_max_delay);
-      parms.on_off := 0;
+      RX_SetSectorLight(LParms.sector, LParms.off_light_level);
+      LParms.off_countdown := RA_RandomInRange(LParms.off_min_delay, LParms.off_max_delay);
+      LParms.on_off := 0;
     end
     else
-      dec(parms.on_countdown);
+      dec(LParms.on_countdown);
   end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 16
 type
-  radixendoflevel_t = packed record
+  radixendoflevel_t = packed record  // stile-ok: S06 historic name of the record
     // return_value = -1 -> End of episode
     // return_value = 9 -> End level, go to secret level (E?M9)
     // return_value = 0 -> End level, go to next level
@@ -1386,37 +1479,37 @@ type
 // RA_EndOfLevel
 //
 //==============================================================================
-procedure RA_EndOfLevel(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_EndOfLevel(const AAction: Pradixaction_t);
 var
-  parms: radixendoflevel_p;
-  mo: Pmobj_t;
+  LParms: radixendoflevel_p;
+  LMo: Pmobj_t;
 begin
-  parms := radixendoflevel_p(@action.params);
+  LParms := radixendoflevel_p(@AAction.params);
 
-  if not parms.initialized then
+  if not LParms.initialized then
   begin
-    parms.tics := RX_SoundDuration(TRadixMessages.SOUND_END_OF_LEVEL) + 1;
-    mo := TGameSession.Players[radixplayer].mo;
-    if mo <> nil then
-      RA_Sound(mo.x, mo.y, TRadixMessages.SOUND_END_OF_LEVEL);
-    parms.initialized := true;
+    LParms.tics := RX_SoundDuration(TRadixMessages.SOUND_END_OF_LEVEL) + 1;
+    LMo := TGameSession.Players[radixplayer].mo;
+    if Assigned(LMo) then
+      RA_Sound(LMo.x, LMo.y, TRadixMessages.SOUND_END_OF_LEVEL);
+    LParms.initialized := true;
     exit;
   end;
 
-  if parms.tics > 0 then
+  if LParms.tics > 0 then
   begin
-    dec(parms.tics);
+    dec(LParms.tics);
     exit;
   end;
 
-  action.suspend := 1; // the level ends once
-  RX_ExitLevel(parms.return_value);
+  AAction.suspend := 1; // the level ends once
+  RX_ExitLevel(LParms.return_value);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 17
 type
-  radixspritetriggeractivate_t = packed record
+  radixspritetriggeractivate_t = packed record  // stile-ok: S06 historic name of the record
     trigger_number: integer;
     the_sprites: packed array[0..4] of integer; // JVAL: 20200310 - sprite in editor
   end;
@@ -1427,24 +1520,24 @@ type
 // RA_SpriteTriggerActivate
 //
 //==============================================================================
-procedure RA_SpriteTriggerActivate(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SpriteTriggerActivate(const AAction: Pradixaction_t);
 var
-  parms: radixspritetriggeractivate_p;
+  LParms: radixspritetriggeractivate_p;
 begin
-  parms := radixspritetriggeractivate_p(@action.params);
+  LParms := radixspritetriggeractivate_p(@AAction.params);
 
-  if RA_RadixThingAlive(@parms.the_sprites, 5) then
+  if RA_RadixThingAlive(@LParms.the_sprites, 5) then
     exit;
 
-  RX_ActivateAndRunTrigger(parms.trigger_number);
+  RX_ActivateAndRunTrigger(LParms.trigger_number);
 
-  action.suspend := 1;  // JVAL: 20200411 - Disable action
+  AAction.suspend := 1;  // JVAL: 20200411 - Disable action
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 18
 type
-  radixsectorbasedgravity_t = packed record
+  radixsectorbasedgravity_t = packed record  // stile-ok: S06 historic name of the record
     direction: smallint; // 1/-1 inside radix.dat
     strength: smallint; // from 0 to 3 inside radix.dat
     sector_id: smallint;
@@ -1463,45 +1556,45 @@ type
 // RA_SectorBasedGravity
 //
 //==============================================================================
-procedure RA_SectorBasedGravity(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SectorBasedGravity(const AAction: Pradixaction_t);
 var
-  parms: radixsectorbasedgravity_p;
-  i: integer;
-  mo: Pmobj_t;
+  LParms: radixsectorbasedgravity_p;
+  LIndex: integer;
+  LMo: Pmobj_t;
 begin
-  parms := radixsectorbasedgravity_p(@action.params);
+  LParms := radixsectorbasedgravity_p(@AAction.params);
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] then
     begin
-      mo := TGameSession.Players[i].mo;
-      if mo <> nil then
-        if RX_SectorIndex(Psubsector_t(mo.subsector).sector) = parms.sector_id then
-          mo.momz := TRadixActionRules.GravityMomentum(mo.momz, parms.direction, parms.strength);
+      LMo := TGameSession.Players[LIndex].mo;
+      if Assigned(LMo) then
+        if RX_SectorIndex(Psubsector_t(LMo.subsector).sector) = LParms.sector_id then
+          LMo.momz := TRadixActionRules.GravityMomentum(LMo.momz, LParms.direction, LParms.strength);
     end;
 
-  if not parms.sndcalced then
+  if not LParms.sndcalced then
   begin
-    parms.doom_x := RX_RadixX2Doom(parms.approx_x, parms.approx_y) * FRACUNIT;
-    parms.doom_y := RX_RadixY2Doom(parms.approx_x, parms.approx_y) * FRACUNIT;
-    parms.sndcalced := true;
+    LParms.doom_x := RX_RadixX2Doom(LParms.approx_x, LParms.approx_y) * FRACUNIT;
+    LParms.doom_y := RX_RadixY2Doom(LParms.approx_x, LParms.approx_y) * FRACUNIT;
+    LParms.sndcalced := true;
   end;
 
-  if parms.sndcountdown > 0 then
+  if LParms.sndcountdown > 0 then
   begin
-    dec(parms.sndcountdown);
+    dec(LParms.sndcountdown);
     exit;
   end;
 
-  RA_Sound(parms.doom_x, parms.doom_y, TRadixMessages.SOUND_GRAVITY_WELL);
+  RA_Sound(LParms.doom_x, LParms.doom_y, TRadixMessages.SOUND_GRAVITY_WELL);
 
-  parms.sndcountdown := RA_SoundRepeat(TRadixMessages.SOUND_GRAVITY_WELL); // JVAL: 20200415 - Restart sound after it finishes
+  LParms.sndcountdown := RA_SoundRepeat(TRadixMessages.SOUND_GRAVITY_WELL); // JVAL: 20200415 - Restart sound after it finishes
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 19
 type
-  radixdeactivatetrigger_t = packed record
+  radixdeactivatetrigger_t = packed record  // stile-ok: S06 historic name of the record
     trigger: byte;
   end;
   radixdeactivatetrigger_p = ^radixdeactivatetrigger_t;
@@ -1511,21 +1604,21 @@ type
 // RA_DeactivateTrigger
 //
 //==============================================================================
-procedure RA_DeactivateTrigger(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_DeactivateTrigger(const AAction: Pradixaction_t);
 var
-  parms: radixdeactivatetrigger_p;
+  LParms: radixdeactivatetrigger_p;
 begin
-  parms := radixdeactivatetrigger_p(@action.params);
+  LParms := radixdeactivatetrigger_p(@AAction.params);
 
-  radixlogic.DeactivateTrigger(parms.trigger);
+  radixlogic.DeactivateTrigger(LParms.trigger);
 
-  action.suspend := 1;  // JVAL: 202003 - Disable action
+  AAction.suspend := 1;  // JVAL: 202003 - Disable action
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 20
 type
-  radixactivatetrigger_t = packed record
+  radixactivatetrigger_t = packed record  // stile-ok: S06 historic name of the record
     trigger: byte;
   end;
   radixactivatetrigger_p = ^radixactivatetrigger_t;
@@ -1535,15 +1628,15 @@ type
 // RA_ActivateTrigger
 //
 //==============================================================================
-procedure RA_ActivateTrigger(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_ActivateTrigger(const AAction: Pradixaction_t);
 var
-  parms: radixactivatetrigger_p;
+  LParms: radixactivatetrigger_p;
 begin
-  parms := radixactivatetrigger_p(@action.params);
+  LParms := radixactivatetrigger_p(@AAction.params);
 
-  radixlogic.ActivateTrigger(parms.trigger);
+  radixlogic.ActivateTrigger(LParms.trigger);
 
-  action.suspend := 1;  // JVAL: 202003 - Disable action
+  AAction.suspend := 1;  // JVAL: 202003 - Disable action
 end;
 
 const
@@ -1551,19 +1644,6 @@ const
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite types = 21, 24, 25, 30: the walls that fire missiles
-type
-  radixmissilewall_t = packed record
-    wall_number: smallint;
-    //RTL
-    initialized: boolean;
-    mobjid: LongWord;
-    linelength: integer;
-    baseangle: angle_t;
-    nextticfire: integer;
-    destheight: fixed_t;  // only the floor and the ceiling walls (24, 25)
-  end;
-  radixmissilewall_p = ^radixmissilewall_t;
-
 var
   wallmissile_id: integer = -1;
   radixenemymissile_id: integer = -1;
@@ -1574,14 +1654,14 @@ var
 // RA_SwapDeadWallTexture
 //
 //==============================================================================
-procedure RA_SwapDeadWallTexture(var texture: smallint);
+class procedure TRadixActionsRoutines.RA_SwapDeadWallTexture(var ATexture: smallint);
 var
-  alive, dead: integer;
+  LAlive, LDead: integer;
 begin
-  alive := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_MISSILEWALL_BITMAP);
-  dead := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_DEADMISSILEWALL_BITMAP);
-  if (alive >= 0) and (dead >= 0) and (texture = alive) then
-    texture := dead;
+  LAlive := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_MISSILEWALL_BITMAP);
+  LDead := R_CheckTextureNumForName(RX_WALL_PREFIX + RX_DEADMISSILEWALL_BITMAP);
+  if (LAlive >= 0) and (LDead >= 0) and (ATexture = LAlive) then
+    ATexture := LDead;
 end;
 
 //==============================================================================
@@ -1590,28 +1670,28 @@ end;
 // The target of the missiles of a wall: an object in the middle of it
 //
 //==============================================================================
-procedure RA_InitMissileWall(const parms: radixmissilewall_p; const li: Pline_t);
+class procedure TRadixActionsRoutines.RA_InitMissileWall(const AParms: radixmissilewall_p; const ALi: Pline_t);
 var
-  target: Pmobj_t;
+  LTarget: Pmobj_t;
 begin
   if wallmissile_id < 0 then
     wallmissile_id := Info_GetMobjNumForName('MT_MISSILEWALL');
-  parms.mobjid := 0;
+  AParms.mobjid := 0;
   if wallmissile_id >= 0 then
   begin
-    target :=
+    LTarget :=
       P_SpawnMobj(
-        li.v1.x div 2 + li.v2.x div 2,
-        li.v1.y div 2 + li.v2.y div 2,
-        li.frontsector.ceilingheight div 2 + li.frontsector.floorheight div 2,
+        ALi.v1.x div 2 + ALi.v2.x div 2,
+        ALi.v1.y div 2 + ALi.v2.y div 2,
+        ALi.frontsector.ceilingheight div 2 + ALi.frontsector.floorheight div 2,
         wallmissile_id
       );
-    parms.mobjid := target.key;
+    AParms.mobjid := LTarget.key;
   end;
-  parms.linelength := round(RX_LineLengthf(li));
-  parms.baseangle := TRendererMain.R_PointToAngle2(li.v1.x, li.v1.y, li.v2.x, li.v2.y) - ANG90;
-  parms.nextticfire := -1;
-  parms.initialized := true;
+  AParms.linelength := round(RX_LineLengthf(ALi));
+  AParms.baseangle := TRendererMain.R_PointToAngle2(ALi.v1.x, ALi.v1.y, ALi.v2.x, ALi.v2.y) - ANG90;
+  AParms.nextticfire := -1;
+  AParms.initialized := true;
 end;
 
 //==============================================================================
@@ -1621,70 +1701,70 @@ end;
 // (zlen: the height in pieces of 64 units)
 //
 //==============================================================================
-procedure RA_FireWallMissile(const parms: radixmissilewall_p; const li: Pline_t;
-  const z1, z2: fixed_t; const zlen: integer; const seeker: boolean);
+class procedure TRadixActionsRoutines.RA_FireWallMissile(const AParms: radixmissilewall_p; const ALi: Pline_t;
+  const AZ1, AZ2: fixed_t; const AZlen: integer; const ASeeker: boolean);
 var
-  x, y, z: integer;
-  xlen: integer;
-  xpos, zpos: integer;
-  an: angle_t;
-  c, s: fixed_t;
-  mo: Pmobj_t;
-  missile_id: integer;
+  LX, LY, LZ: integer;
+  LXlen: integer;
+  LXpos, LZpos: integer;
+  LAn: angle_t;
+  LC, LS: fixed_t;
+  LMo: Pmobj_t;
+  LMissile_id: integer;
 begin
-  if seeker then
+  if ASeeker then
   begin
     if radixenemyseekermissile_id < 0 then
       radixenemyseekermissile_id := Info_GetMobjNumForName('MT_ENEMYSEEKERMISSILE');
-    missile_id := radixenemyseekermissile_id;
+    LMissile_id := radixenemyseekermissile_id;
   end
   else
   begin
     if radixenemymissile_id < 0 then
       radixenemymissile_id := Info_GetMobjNumForName('MT_ENEMYMISSILE');
-    missile_id := radixenemymissile_id;
+    LMissile_id := radixenemymissile_id;
   end;
-  if missile_id < 0 then
+  if LMissile_id < 0 then
     exit; // the actors of Radix are not loaded
 
-  xlen := (parms.linelength + 64) div 128;
+  LXlen := (AParms.linelength + 64) div 128;
 
-  if xlen = 0 then
+  if LXlen = 0 then
   begin
-    x := li.v1.x div 2 + li.v2.x div 2;
-    y := li.v1.y div 2 + li.v2.y div 2;
+    LX := ALi.v1.x div 2 + ALi.v2.x div 2;
+    LY := ALi.v1.y div 2 + ALi.v2.y div 2;
   end
   else
   begin
-    xpos := Sys_Random mod xlen;
-    x := round((li.v1.x div xlen) * (xpos + 0.5) + (li.v2.x div xlen) * (xlen - xpos - 0.5));
-    y := round((li.v1.y div xlen) * (xpos + 0.5) + (li.v2.y div xlen) * (xlen - xpos - 0.5));
+    LXpos := Sys_Random mod LXlen;
+    LX := round((ALi.v1.x div LXlen) * (LXpos + 0.5) + (ALi.v2.x div LXlen) * (LXlen - LXpos - 0.5));
+    LY := round((ALi.v1.y div LXlen) * (LXpos + 0.5) + (ALi.v2.y div LXlen) * (LXlen - LXpos - 0.5));
   end;
 
-  if zlen = 0 then
-    z := z1 div 2 + z2 div 2
+  if AZlen = 0 then
+    LZ := AZ1 div 2 + AZ2 div 2
   else
   begin
-    zpos := Sys_Random mod zlen;
-    z := round((z1 div zlen) * (zpos + 0.5) + (z2 div zlen) * (zlen - zpos - 0.5));
+    LZpos := Sys_Random mod AZlen;
+    LZ := round((AZ1 div AZlen) * (LZpos + 0.5) + (AZ2 div AZlen) * (AZlen - LZpos - 0.5));
   end;
 
-  an := parms.baseangle + _SHLW(P_Random - P_Random, 21);
-  c := finecosine[an shr ANGLETOFINESHIFT];
-  s := finesine[an shr ANGLETOFINESHIFT];
-  x := x + WALLMISSILEOFFSET * c;
-  y := y + WALLMISSILEOFFSET * s;
+  LAn := AParms.baseangle + _SHLW(P_Random - P_Random, 21);
+  LC := finecosine[LAn shr ANGLETOFINESHIFT];
+  LS := finesine[LAn shr ANGLETOFINESHIFT];
+  LX := LX + WALLMISSILEOFFSET * LC;
+  LY := LY + WALLMISSILEOFFSET * LS;
 
-  mo := P_SpawnMobj(x, y, z, missile_id);
-  if mo = nil then
+  LMo := P_SpawnMobj(LX, LY, LZ, LMissile_id);
+  if not Assigned(LMo) then
     exit;
 
-  mo.angle := an;
-  if parms.mobjid <> 0 then
-    mo.target := P_FindMobjFromKey(parms.mobjid);
-  mo.momx := FixedMul(mo.info.speed, c);
-  mo.momy := FixedMul(mo.info.speed, s);
-  P_CheckMissileSpawn(mo);
+  LMo.angle := LAn;
+  if AParms.mobjid <> 0 then
+    LMo.target := P_FindMobjFromKey(AParms.mobjid);
+  LMo.momx := FixedMul(LMo.info.speed, LC);
+  LMo.momy := FixedMul(LMo.info.speed, LS);
+  P_CheckMissileSpawn(LMo);
 end;
 
 //==============================================================================
@@ -1693,37 +1773,37 @@ end;
 // A one sided wall that fires from its whole height (types 21 and 30)
 //
 //==============================================================================
-procedure RA_DoCompleteMissileWall(const action: Pradixaction_t; const seeker: boolean);
+class procedure TRadixActionsRoutines.RA_DoCompleteMissileWall(const AAction: Pradixaction_t; const ASeeker: boolean);
 var
-  parms: radixmissilewall_p;
-  li: Pline_t;
-  zlen: integer;
+  LParms: radixmissilewall_p;
+  LLi: Pline_t;
+  LZlen: integer;
 begin
-  parms := radixmissilewall_p(@action.params);
+  LParms := radixmissilewall_p(@AAction.params);
 
-  if not RX_ValidLine(parms.wall_number) then
+  if not RX_ValidLine(LParms.wall_number) then
     exit;
 
-  li := @lines[parms.wall_number];
-  if (li.backsector <> nil) or (li.frontsector = nil) or (li.sidenum[0] < 0) then
+  LLi := @lines[LParms.wall_number];
+  if (Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) then
     exit;
 
-  if RX_LineHitPoints(parms.wall_number) <= 0 then  // Died
+  if RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
-    RA_SwapDeadWallTexture(sides[li.sidenum[0]].midtexture);
-    action.suspend := 1;
+    RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].midtexture);
+    AAction.suspend := 1;
     exit;
   end;
 
-  if not parms.initialized then
-    RA_InitMissileWall(parms, li);
+  if not LParms.initialized then
+    RA_InitMissileWall(LParms, LLi);
 
-  if TTickState.LevelTime < parms.nextticfire then
+  if TTickState.LevelTime < LParms.nextticfire then
     exit;
-  parms.nextticfire := TTickState.LevelTime + TICRATE;
+  LParms.nextticfire := TTickState.LevelTime + TICRATE;
 
-  zlen := (li.frontsector.ceilingheight div FRACUNIT - li.frontsector.floorheight div FRACUNIT + 32) div 64;
-  RA_FireWallMissile(parms, li, li.frontsector.ceilingheight, li.frontsector.floorheight, zlen, seeker);
+  LZlen := (LLi.frontsector.ceilingheight div FRACUNIT - LLi.frontsector.floorheight div FRACUNIT + 32) div 64;
+  RA_FireWallMissile(LParms, LLi, LLi.frontsector.ceilingheight, LLi.frontsector.floorheight, LZlen, ASeeker);
 end;
 
 //==============================================================================
@@ -1732,9 +1812,9 @@ end;
 // Sprite type = 21
 //
 //==============================================================================
-procedure RA_CompleteMissileWall(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_CompleteMissileWall(const AAction: Pradixaction_t);
 begin
-  RA_DoCompleteMissileWall(action, false);
+  RA_DoCompleteMissileWall(AAction, false);
 end;
 
 //==============================================================================
@@ -1743,9 +1823,9 @@ end;
 // Sprite type = 30
 //
 //==============================================================================
-procedure RA_SeekCompleteMissileWall(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SeekCompleteMissileWall(const AAction: Pradixaction_t);
 begin
-  RA_DoCompleteMissileWall(action, true);
+  RA_DoCompleteMissileWall(AAction, true);
 end;
 
 //==============================================================================
@@ -1754,55 +1834,55 @@ end;
 // Sprite type = 24
 //
 //==============================================================================
-procedure RA_FloorMissileWall(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_FloorMissileWall(const AAction: Pradixaction_t);
 var
-  parms: radixmissilewall_p;
-  li: Pline_t;
-  zlen: integer;
+  LParms: radixmissilewall_p;
+  LLi: Pline_t;
+  LZlen: integer;
 begin
-  parms := radixmissilewall_p(@action.params);
+  LParms := radixmissilewall_p(@AAction.params);
 
-  if not RX_ValidLine(parms.wall_number) then
+  if not RX_ValidLine(LParms.wall_number) then
     exit;
 
-  li := @lines[parms.wall_number];
-  if (li.backsector = nil) or (li.frontsector = nil) or (li.sidenum[0] < 0) or (li.sidenum[1] < 0) then
+  LLi := @lines[LParms.wall_number];
+  if (not Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) or (LLi.sidenum[1] < 0) then
     exit;
 
-  if RX_LineHitPoints(parms.wall_number) <= 0 then  // Died
+  if RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
-    RA_SwapDeadWallTexture(sides[li.sidenum[0]].bottomtexture);
-    RA_SwapDeadWallTexture(sides[li.sidenum[1]].bottomtexture);
-    action.suspend := 1;
+    RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].bottomtexture);
+    RA_SwapDeadWallTexture(sides[LLi.sidenum[1]].bottomtexture);
+    AAction.suspend := 1;
     exit;
   end;
 
-  if not parms.initialized then
+  if not LParms.initialized then
   begin
-    RA_InitMissileWall(parms, li);
-    parms.destheight := li.backsector.ceilingheight;
+    RA_InitMissileWall(LParms, LLi);
+    LParms.destheight := LLi.backsector.ceilingheight;
   end;
 
   // JVAL: 20200413 - Raise backsector's floor
-  if li.backsector.floorheight < parms.destheight then
+  if LLi.backsector.floorheight < LParms.destheight then
   begin
-    li.backsector.floorheight := li.backsector.floorheight + 2 * FRACUNIT;
-    if li.backsector.floorheight > parms.destheight then
-      li.backsector.floorheight := parms.destheight;
+    LLi.backsector.floorheight := LLi.backsector.floorheight + 2 * FRACUNIT;
+    if LLi.backsector.floorheight > LParms.destheight then
+      LLi.backsector.floorheight := LParms.destheight;
   end;
 
-  if TTickState.LevelTime < parms.nextticfire then
+  if TTickState.LevelTime < LParms.nextticfire then
     exit;
-  parms.nextticfire := TTickState.LevelTime + TICRATE;
+  LParms.nextticfire := TTickState.LevelTime + TICRATE;
 
-  if li.frontsector.floorheight > li.backsector.floorheight then
-    zlen := (li.frontsector.floorheight div FRACUNIT - li.backsector.floorheight div FRACUNIT + 32) div 64  // back side
+  if LLi.frontsector.floorheight > LLi.backsector.floorheight then
+    LZlen := (LLi.frontsector.floorheight div FRACUNIT - LLi.backsector.floorheight div FRACUNIT + 32) div 64  // back side
   else
-    zlen := (li.backsector.floorheight div FRACUNIT - li.frontsector.floorheight div FRACUNIT + 32) div 64; // front side
-  if zlen = 0 then
+    LZlen := (LLi.backsector.floorheight div FRACUNIT - LLi.frontsector.floorheight div FRACUNIT + 32) div 64; // front side
+  if LZlen = 0 then
     exit;
 
-  RA_FireWallMissile(parms, li, li.frontsector.floorheight, li.backsector.floorheight, zlen, false);
+  RA_FireWallMissile(LParms, LLi, LLi.frontsector.floorheight, LLi.backsector.floorheight, LZlen, false);
 end;
 
 //==============================================================================
@@ -1811,61 +1891,61 @@ end;
 // Sprite type = 25
 //
 //==============================================================================
-procedure RA_CeilingMissileWall(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_CeilingMissileWall(const AAction: Pradixaction_t);
 var
-  parms: radixmissilewall_p;
-  li: Pline_t;
-  zlen: integer;
+  LParms: radixmissilewall_p;
+  LLi: Pline_t;
+  LZlen: integer;
 begin
-  parms := radixmissilewall_p(@action.params);
+  LParms := radixmissilewall_p(@AAction.params);
 
-  if not RX_ValidLine(parms.wall_number) then
+  if not RX_ValidLine(LParms.wall_number) then
     exit;
 
-  li := @lines[parms.wall_number];
-  if (li.backsector = nil) or (li.frontsector = nil) or (li.sidenum[0] < 0) or (li.sidenum[1] < 0) then
+  LLi := @lines[LParms.wall_number];
+  if (not Assigned(LLi.backsector)) or (not Assigned(LLi.frontsector)) or (LLi.sidenum[0] < 0) or (LLi.sidenum[1] < 0) then
     exit;
 
-  if RX_LineHitPoints(parms.wall_number) <= 0 then  // Died
+  if RX_LineHitPoints(LParms.wall_number) <= 0 then  // Died
   begin
-    RA_SwapDeadWallTexture(sides[li.sidenum[0]].toptexture);
-    RA_SwapDeadWallTexture(sides[li.sidenum[1]].toptexture);
-    action.suspend := 1;
+    RA_SwapDeadWallTexture(sides[LLi.sidenum[0]].toptexture);
+    RA_SwapDeadWallTexture(sides[LLi.sidenum[1]].toptexture);
+    AAction.suspend := 1;
     exit;
   end;
 
-  if not parms.initialized then
+  if not LParms.initialized then
   begin
-    RA_InitMissileWall(parms, li);
-    parms.destheight := li.backsector.floorheight;
+    RA_InitMissileWall(LParms, LLi);
+    LParms.destheight := LLi.backsector.floorheight;
   end;
 
   // JVAL: 20200414 - Lower backsector's ceiling
-  if li.backsector.ceilingheight > parms.destheight then
+  if LLi.backsector.ceilingheight > LParms.destheight then
   begin
-    li.backsector.ceilingheight := li.backsector.ceilingheight - 2 * FRACUNIT;
-    if li.backsector.ceilingheight < parms.destheight then
-      li.backsector.ceilingheight := parms.destheight;
+    LLi.backsector.ceilingheight := LLi.backsector.ceilingheight - 2 * FRACUNIT;
+    if LLi.backsector.ceilingheight < LParms.destheight then
+      LLi.backsector.ceilingheight := LParms.destheight;
   end;
 
-  if TTickState.LevelTime < parms.nextticfire then
+  if TTickState.LevelTime < LParms.nextticfire then
     exit;
-  parms.nextticfire := TTickState.LevelTime + TICRATE;
+  LParms.nextticfire := TTickState.LevelTime + TICRATE;
 
-  if li.frontsector.ceilingheight > li.backsector.ceilingheight then
-    zlen := (li.frontsector.ceilingheight div FRACUNIT - li.backsector.ceilingheight div FRACUNIT + 32) div 64  // front side
+  if LLi.frontsector.ceilingheight > LLi.backsector.ceilingheight then
+    LZlen := (LLi.frontsector.ceilingheight div FRACUNIT - LLi.backsector.ceilingheight div FRACUNIT + 32) div 64  // front side
   else
-    zlen := (li.backsector.ceilingheight div FRACUNIT - li.frontsector.ceilingheight div FRACUNIT + 32) div 64; // back side
-  if zlen = 0 then
+    LZlen := (LLi.backsector.ceilingheight div FRACUNIT - LLi.frontsector.ceilingheight div FRACUNIT + 32) div 64; // back side
+  if LZlen = 0 then
     exit;
 
-  RA_FireWallMissile(parms, li, li.frontsector.ceilingheight, li.backsector.ceilingheight, zlen, false);
+  RA_FireWallMissile(LParms, LLi, LLi.frontsector.ceilingheight, LLi.backsector.ceilingheight, LZlen, false);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 22
 type
-  radixscannerjam_t = packed record
+  radixscannerjam_t = packed record  // stile-ok: S06 historic name of the record
     on_off: smallint; // 1-> jam radar, 0-> enable radar
   end;
   radixscannerjam_p = ^radixscannerjam_t;
@@ -1875,13 +1955,13 @@ type
 // RA_ScannerJam
 //
 //==============================================================================
-procedure RA_ScannerJam(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_ScannerJam(const AAction: Pradixaction_t);
 var
-  parms: radixscannerjam_p;
+  LParms: radixscannerjam_p;
 begin
-  parms := radixscannerjam_p(@action.params);
+  LParms := radixscannerjam_p(@AAction.params);
 
-  RX_PlayerState(@TGameSession.Players[radixplayer]).scannerjam := parms.on_off = 1;
+  RX_PlayerState(@TGameSession.Players[radixplayer]).scannerjam := LParms.on_off = 1;
 end;
 
 //==============================================================================
@@ -1890,28 +1970,28 @@ end;
 // The voice of a message, not before the one of the last time has finished
 //
 //==============================================================================
-procedure RA_MessageSound(const msgid: integer; var nextsoundtime: integer);
+class procedure TRadixActionsRoutines.RA_MessageSound(const AMsgid: integer; var ANextsoundtime: integer);
 var
-  snd: integer;
-  name: string;
+  LSnd: integer;
+  LName: string;
 begin
-  if TTickState.LevelTime < nextsoundtime then
+  if TTickState.LevelTime < ANextsoundtime then
     exit;
 
-  snd := TRadixMessages.Get(msgid).Sound;
-  if snd >= 0 then
+  LSnd := TRadixMessages.Get(AMsgid).Sound;
+  if LSnd >= 0 then
   begin
-    name := RX_SoundName(snd);
-    if (name <> '') and (TGameSession.Players[radixplayer].mo <> nil) then
-      TSoundRoutines.S_StartSound(RX_PilotMessageOrigin(radixplayer, @TGameSession.Players[radixplayer]), name);
+    LName := RX_SoundName(LSnd);
+    if (LName <> '') and (Assigned(TGameSession.Players[radixplayer].mo)) then
+      TSoundRoutines.S_StartSound(RX_PilotMessageOrigin(radixplayer, @TGameSession.Players[radixplayer]), LName);
   end;
-  nextsoundtime := TTickState.LevelTime + RX_SoundDuration(snd) + 1;
+  ANextsoundtime := TTickState.LevelTime + RX_SoundDuration(LSnd) + 1;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type 23
 type
-  radixprintmessage_t = packed record
+  radixprintmessage_t = packed record  // stile-ok: S06 historic name of the record
     message_id: integer; // id's 0-12
     // RTL
     nextsoundtime: integer;
@@ -1925,34 +2005,34 @@ type
 // RA_PrintMessage
 //
 //==============================================================================
-procedure RA_PrintMessage(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_PrintMessage(const AAction: Pradixaction_t);
 var
-  parms: radixprintmessage_p;
+  LParms: radixprintmessage_p;
 begin
-  parms := radixprintmessage_p(@action.params);
+  LParms := radixprintmessage_p(@AAction.params);
 
-  if not parms.initialized then
+  if not LParms.initialized then
   begin
-    parms.nextsoundtime := -1;
-    parms.initialized := true;
-    parms.playcount := 0;
+    LParms.nextsoundtime := -1;
+    LParms.initialized := true;
+    LParms.playcount := 0;
   end;
 
-  if TRadixMessages.IsMessage(parms.message_id) then
-    if not TRadixMessages.Get(parms.message_id).AutoDisable or (parms.playcount = 0) then  // Avoid repeating some messages
-      if RX_PlayerMessage(@TGameSession.Players[radixplayer], parms.message_id) then
+  if TRadixMessages.IsMessage(LParms.message_id) then
+    if not TRadixMessages.Get(LParms.message_id).AutoDisable or (LParms.playcount = 0) then  // Avoid repeating some messages
+      if RX_PlayerMessage(@TGameSession.Players[radixplayer], LParms.message_id) then
       begin
-        inc(parms.playcount);
-        RA_MessageSound(parms.message_id, parms.nextsoundtime);
+        inc(LParms.playcount);
+        RA_MessageSound(LParms.message_id, LParms.nextsoundtime);
       end;
 
-  action.suspend := 1;  // JVAL: 20200306 - Disable action
+  AAction.suspend := 1;  // JVAL: 20200306 - Disable action
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 26
 type
-  radixbigspritetrig_t = packed record
+  radixbigspritetrig_t = packed record  // stile-ok: S06 historic name of the record
     trigger_number: integer;
     the_sprites: packed array[0..19] of integer; // Negative do not count
   end;
@@ -1963,18 +2043,18 @@ type
 // RA_BigSpriteTrig
 //
 //==============================================================================
-procedure RA_BigSpriteTrig(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_BigSpriteTrig(const AAction: Pradixaction_t);
 var
-  parms: radixbigspritetrig_p;
+  LParms: radixbigspritetrig_p;
 begin
-  parms := radixbigspritetrig_p(@action.params);
+  LParms := radixbigspritetrig_p(@AAction.params);
 
-  if RA_RadixThingAlive(@parms.the_sprites, 20) then
+  if RA_RadixThingAlive(@LParms.the_sprites, 20) then
     exit;
 
-  RX_ActivateAndRunTrigger(parms.trigger_number);
+  RX_ActivateAndRunTrigger(LParms.trigger_number);
 
-  action.suspend := 1; // JVAL: 20200315 - Disable action
+  AAction.suspend := 1; // JVAL: 20200315 - Disable action
 end;
 
 //==============================================================================
@@ -1984,31 +2064,31 @@ end;
 // radious_one_third on each axis; the last one is returned in x, y, z
 //
 //==============================================================================
-procedure RA_SpawnExplosions(const x1, y1, z1: fixed_t; const radious_one_third: integer;
-  const cnt: integer; out x, y, z: fixed_t);
+class procedure TRadixActionsRoutines.RA_SpawnExplosions(const AX1, AY1, AZ1: fixed_t; const ARadious_one_third: integer;
+  const ACnt: integer; out AX, AY, AZ: fixed_t);
 var
-  i: integer;
-  rnd: integer;
+  LIndex: integer;
+  LRnd: integer;
 begin
-  x := x1;
-  y := y1;
-  z := z1;
-  for i := 0 to cnt - 1 do
+  AX := AX1;
+  AY := AY1;
+  AZ := AZ1;
+  for LIndex := 0 to ACnt - 1 do
   begin
-    rnd := P_Random - P_Random;
-    x := x1 + (2 * rnd * radious_one_third) * (FRACUNIT div 256);
-    rnd := P_Random - P_Random;
-    y := y1 + (2 * rnd * radious_one_third) * (FRACUNIT div 256);
-    rnd := P_Random - P_Random;
-    z := z1 + (2 * rnd * radious_one_third) * (FRACUNIT div 256);
-    RX_SpawnRadixBigExplosion(x, y, z);
+    LRnd := P_Random - P_Random;
+    AX := AX1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
+    LRnd := P_Random - P_Random;
+    AY := AY1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
+    LRnd := P_Random - P_Random;
+    AZ := AZ1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
+    RX_SpawnRadixBigExplosion(AX, AY, AZ);
   end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type 27
 type
-  radixmassiveexplosion_t = packed record
+  radixmassiveexplosion_t = packed record  // stile-ok: S06 historic name of the record
     number_of_explosions: integer;
     x_coord: integer;
     y_coord: integer;
@@ -2028,41 +2108,41 @@ type
 // RA_MassiveExplosion
 //
 //==============================================================================
-procedure RA_MassiveExplosion(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_MassiveExplosion(const AAction: Pradixaction_t);
 var
-  parms: radixmassiveexplosion_p;
-  x, y, z: fixed_t;
-  x1, y1, z1: fixed_t;
+  LParms: radixmassiveexplosion_p;
+  LX, LY, LZ: fixed_t;
+  LX1, LY1, LZ1: fixed_t;
 begin
-  parms := radixmassiveexplosion_p(@action.params);
+  LParms := radixmassiveexplosion_p(@AAction.params);
 
-  if parms.number_of_explosions <= 0 then
+  if LParms.number_of_explosions <= 0 then
   begin
-    action.suspend := 1;
+    AAction.suspend := 1;
     exit;
   end;
 
-  if parms.delay_cnt <= 0 then
+  if LParms.delay_cnt <= 0 then
   begin
-    x1 := RX_RadixX2Doom(parms.x_coord, parms.y_coord) * FRACUNIT;
-    y1 := RX_RadixY2Doom(parms.x_coord, parms.y_coord) * FRACUNIT;
-    z1 := parms.height * FRACUNIT;
-    RA_SpawnExplosions(x1, y1, z1, parms.radious_one_third, parms.number_of_bitmaps_per, x, y, z);
-    if parms.number_of_explosions and 1 <> 0 then // JVAL: 20200506 - Do not bottleneck sound system
-      RX_AmbientSound(x1, y1, 'radix/SndExplode');
-    parms.x_coord := parms.x_coord + parms.delta_x;
-    parms.y_coord := parms.y_coord + parms.delta_y;
-    parms.delay_cnt := parms.delay_length;
-    dec(parms.number_of_explosions);
+    LX1 := RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LY1 := RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LZ1 := LParms.height * FRACUNIT;
+    RA_SpawnExplosions(LX1, LY1, LZ1, LParms.radious_one_third, LParms.number_of_bitmaps_per, LX, LY, LZ);
+    if LParms.number_of_explosions and 1 <> 0 then // JVAL: 20200506 - Do not bottleneck sound system
+      RX_AmbientSound(LX1, LY1, 'radix/SndExplode');
+    LParms.x_coord := LParms.x_coord + LParms.delta_x;
+    LParms.y_coord := LParms.y_coord + LParms.delta_y;
+    LParms.delay_cnt := LParms.delay_length;
+    dec(LParms.number_of_explosions);
   end
   else
-    dec(parms.delay_cnt);
+    dec(LParms.delay_cnt);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 28
 type
-  radixwalldeadcheck_t = packed record
+  radixwalldeadcheck_t = packed record  // stile-ok: S06 historic name of the record
     trigger: integer;
     the_walls: packed array[0..4] of integer; // Wall values can be negative
   end;
@@ -2073,30 +2153,30 @@ type
 // RA_WallDeadCheck
 //
 //==============================================================================
-procedure RA_WallDeadCheck(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_WallDeadCheck(const AAction: Pradixaction_t);
 var
-  parms: radixwalldeadcheck_p;
-  i: integer;
-  w: integer;
+  LParms: radixwalldeadcheck_p;
+  LIndex: integer;
+  LW: integer;
 begin
-  parms := radixwalldeadcheck_p(@action.params);
+  LParms := radixwalldeadcheck_p(@AAction.params);
 
-  for i := 0 to 4 do
+  for LIndex := 0 to 4 do
   begin
-    w := parms.the_walls[i];
-    if w >= 0 then
-      if RX_LineHitPoints(w) > 0 then
+    LW := LParms.the_walls[LIndex];
+    if LW >= 0 then
+      if RX_LineHitPoints(LW) > 0 then
         exit;
   end;
 
-  RX_ActivateAndRunTrigger(parms.trigger);
-  action.suspend := 1;
+  RX_ActivateAndRunTrigger(LParms.trigger);
+  AAction.suspend := 1;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 29
 type
-  radixsecondaryobjective_t = packed record
+  radixsecondaryobjective_t = packed record  // stile-ok: S06 historic name of the record
     return_value: integer;
     foo1, foo2: smallint; // the rest of the parameters of RADIX.DAT (257, 0)
     // RTL
@@ -2110,29 +2190,29 @@ type
 // RA_SecondaryObjective
 //
 //==============================================================================
-procedure RA_SecondaryObjective(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SecondaryObjective(const AAction: Pradixaction_t);
 var
-  parms: radixsecondaryobjective_p;
+  LParms: radixsecondaryobjective_p;
 begin
-  parms := radixsecondaryobjective_p(@action.params);
+  LParms := radixsecondaryobjective_p(@AAction.params);
 
-  if not parms.initialized then
+  if not LParms.initialized then
   begin
-    parms.nextsoundtime := -1;
-    parms.initialized := true;
+    LParms.nextsoundtime := -1;
+    LParms.initialized := true;
   end;
 
   radixlevelplayers[radixplayer].secondaryobjective := true;
   if RX_PlayerMessage(@TGameSession.Players[radixplayer], TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED) then
-    RA_MessageSound(TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED, parms.nextsoundtime);
+    RA_MessageSound(TRadixMessages.SECONDARY_OBJECTIVE_COMPLETED, LParms.nextsoundtime);
 
-  action.suspend := 1; // Disable action;
+  AAction.suspend := 1; // Disable action;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type 31
 type
-  radixspritelightmovement_t = packed record
+  radixspritelightmovement_t = packed record  // stile-ok: S06 historic name of the record
     on_level: smallint;   // light level from 0 to 63
     off_level: smallint;  // light level from 0 to 63
     delay: smallint;
@@ -2148,37 +2228,37 @@ type
 // The light goes from one of the four sectors to the next
 //
 //==============================================================================
-procedure RA_LightMovement(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_LightMovement(const AAction: Pradixaction_t);
 var
-  parms: radixspritelightmovement_p;
-  i: integer;
-  lit: integer;
+  LParms: radixspritelightmovement_p;
+  LIndex: integer;
+  LLit: integer;
 begin
-  parms := radixspritelightmovement_p(@action.params);
+  LParms := radixspritelightmovement_p(@AAction.params);
 
-  if parms.delay <= 0 then
+  if LParms.delay <= 0 then
     exit;
 
-  if parms.tick = 0 then
-    parms.tick := 4 * parms.delay;
+  if LParms.tick = 0 then
+    LParms.tick := 4 * LParms.delay;
 
-  dec(parms.tick);
+  dec(LParms.tick);
 
-  lit := parms.tick div parms.delay;
-  for i := 0 to 3 do
-    if parms.the_sectors[i] >= 0 then
+  LLit := LParms.tick div LParms.delay;
+  for LIndex := 0 to 3 do
+    if LParms.the_sectors[LIndex] >= 0 then
     begin
-      if i = lit then
-        RX_SetSectorLight(parms.the_sectors[i], parms.on_level)
+      if LIndex = LLit then
+        RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.on_level)
       else
-        RX_SetSectorLight(parms.the_sectors[i], parms.off_level);
+        RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.off_level);
     end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 32
 type
-  radixmultlightoscilate_t = packed record
+  radixmultlightoscilate_t = packed record  // stile-ok: S06 historic name of the record
     max_light: smallint; // light level from 0 to 63, grater values mask to sector color ?
     min_light: smallint; // light level from 0 to 63
     direction: smallint;
@@ -2194,36 +2274,36 @@ type
 // RA_MultLightOscilate
 //
 //==============================================================================
-procedure RA_MultLightOscilate(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_MultLightOscilate(const AAction: Pradixaction_t);
 var
-  parms: radixmultlightoscilate_p;
-  i: integer;
-  rising: boolean;
+  LParms: radixmultlightoscilate_p;
+  LIndex: integer;
+  LRising: boolean;
 begin
-  parms := radixmultlightoscilate_p(@action.params);
+  LParms := radixmultlightoscilate_p(@AAction.params);
 
-  rising := parms.direction = 0;
-  parms.curlevel := TRadixActionRules.Oscillate(parms.curlevel, parms.min_light, parms.max_light, rising);
-  if rising then
-    parms.direction := 0
+  LRising := LParms.direction = 0;
+  LParms.curlevel := TRadixActionRules.Oscillate(LParms.curlevel, LParms.min_light, LParms.max_light, LRising);
+  if LRising then
+    LParms.direction := 0
   else
-    parms.direction := 1;
+    LParms.direction := 1;
 
-  for i := 0 to 29 do
-    if parms.the_sectors[i] >= 0 then
-      RX_SetSectorLight(parms.the_sectors[i], parms.curlevel);
+  for LIndex := 0 to 29 do
+    if LParms.the_sectors[LIndex] >= 0 then
+      RX_SetSectorLight(LParms.the_sectors[LIndex], LParms.curlevel);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 33
 type
-  radixmultrandlightsinfo_t = packed record
+  radixmultrandlightsinfo_t = packed record  // stile-ok: S06 historic name of the record
     off_light_level: smallint; // Range is 0-63
     on_light_level: smallint; // Range is 0-63
     sector: smallint; // Sector value can be negative (-1)
   end;
 
-  radixmultrandlightsflicker_t = packed record
+  radixmultrandlightsflicker_t = packed record  // stile-ok: S06 historic name of the record
     foo: LongWord;
     off_min_delay: smallint;
     off_max_delay: smallint;
@@ -2242,45 +2322,45 @@ type
 // RA_MultRandLightsFlicker
 //
 //==============================================================================
-procedure RA_MultRandLightsFlicker(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_MultRandLightsFlicker(const AAction: Pradixaction_t);
 var
-  parms: radixmultrandlightsflicker_p;
-  i: integer;
+  LParms: radixmultrandlightsflicker_p;
+  LIndex: integer;
 begin
-  parms := radixmultrandlightsflicker_p(@action.params);
+  LParms := radixmultrandlightsflicker_p(@AAction.params);
 
-  if parms.on_off = 0 then
+  if LParms.on_off = 0 then
   begin
-    if parms.off_countdown <= 0 then
+    if LParms.off_countdown <= 0 then
     begin
-      for i := 0 to 4 do
-        if parms.info[i].sector >= 0 then
-          RX_SetSectorLight(parms.info[i].sector, parms.info[i].on_light_level);
-      parms.on_countdown := RA_RandomInRange(parms.on_min_delay, parms.on_max_delay);
-      parms.on_off := 1;
+      for LIndex := 0 to 4 do
+        if LParms.info[LIndex].sector >= 0 then
+          RX_SetSectorLight(LParms.info[LIndex].sector, LParms.info[LIndex].on_light_level);
+      LParms.on_countdown := RA_RandomInRange(LParms.on_min_delay, LParms.on_max_delay);
+      LParms.on_off := 1;
     end
     else
-      dec(parms.off_countdown);
+      dec(LParms.off_countdown);
   end
   else
   begin
-    if parms.on_countdown <= 0 then
+    if LParms.on_countdown <= 0 then
     begin
-      for i := 0 to 4 do
-        if parms.info[i].sector >= 0 then
-          RX_SetSectorLight(parms.info[i].sector, parms.info[i].off_light_level);
-      parms.off_countdown := RA_RandomInRange(parms.off_min_delay, parms.off_max_delay);
-      parms.on_off := 0;
+      for LIndex := 0 to 4 do
+        if LParms.info[LIndex].sector >= 0 then
+          RX_SetSectorLight(LParms.info[LIndex].sector, LParms.info[LIndex].off_light_level);
+      LParms.off_countdown := RA_RandomInRange(LParms.off_min_delay, LParms.off_max_delay);
+      LParms.on_off := 0;
     end
     else
-      dec(parms.on_countdown);
+      dec(LParms.on_countdown);
   end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 34
 type
-  radixkillratio_t = packed record
+  radixkillratio_t = packed record  // stile-ok: S06 historic name of the record
     trigger_number: integer;
     percentage: smallint;
   end;
@@ -2291,50 +2371,50 @@ type
 // RA_KillRatio
 //
 //==============================================================================
-procedure RA_KillRatio(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_KillRatio(const AAction: Pradixaction_t);
 var
-  parms: radixkillratio_p;
-  runtrigger: boolean;
-  mo: Pmobj_t;
-  think: Pthinker_t;
-  living: integer;
+  LParms: radixkillratio_p;
+  LRuntrigger: boolean;
+  LMo: Pmobj_t;
+  LThink: Pthinker_t;
+  LLiving: integer;
 begin
-  parms := radixkillratio_p(@action.params);
+  LParms := radixkillratio_p(@AAction.params);
 
-  runtrigger := TRadixActionRules.KillRatioReached(totalradixkills, TTickRoutines.P_World.Totals.Kills,
-    TGameSession.Players[radixplayer].killcount, parms.percentage);
+  LRuntrigger := TRadixActionRules.KillRatioReached(totalradixkills, TTickRoutines.P_World.Totals.Kills,
+    TGameSession.Players[radixplayer].killcount, LParms.percentage);
 
-  if not runtrigger and (TTickState.LevelTime and 31 = 0) then
+  if not LRuntrigger and (TTickState.LevelTime and 31 = 0) then
   begin
     // JVAL: 20200429 - To compensate for dead enemies that the player didn't kill (count living radix map enemies)
-    living := 0;
-    think := TTickState.ThinkerCap.next;
-    while think <> @TTickState.ThinkerCap do
+    LLiving := 0;
+    LThink := TTickState.ThinkerCap.next;
+    while LThink <> @TTickState.ThinkerCap do
     begin
-      if @think._function.acp1 = @P_MobjThinker then
+      if @LThink._function.acp1 = @P_MobjThinker then
       begin
-        mo := Pmobj_t(think);
-        if (mo.flags and MF_COUNTKILL <> 0) and (mo.health > 0) and (mo.player = nil) then
-          if mo.tid <> TRadixThingSpawnRules.NO_THING_ID then
-            inc(living);
+        LMo := Pmobj_t(LThink);
+        if (LMo.flags and MF_COUNTKILL <> 0) and (LMo.health > 0) and (not Assigned(LMo.player)) then
+          if LMo.tid <> TRadixThingSpawnRules.NO_THING_ID then
+            inc(LLiving);
       end;
-      think := think.next;
+      LThink := LThink.next;
     end;
-    runtrigger := TRadixActionRules.KillRatioReachedByLiving(totalradixkills, living, TTickRoutines.P_World.Totals.Kills,
-      parms.percentage);
+    LRuntrigger := TRadixActionRules.KillRatioReachedByLiving(totalradixkills, LLiving, TTickRoutines.P_World.Totals.Kills,
+      LParms.percentage);
   end;
 
-  if runtrigger then
+  if LRuntrigger then
   begin
-    RX_ActivateAndRunTrigger(parms.trigger_number);
-    action.suspend := 1; // JVAL: 20200414 - Disable action
+    RX_ActivateAndRunTrigger(LParms.trigger_number);
+    AAction.suspend := 1; // JVAL: 20200414 - Disable action
   end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 35
 type
-  radixhurtplayerexplosion_t = packed record
+  radixhurtplayerexplosion_t = packed record  // stile-ok: S06 historic name of the record
     hit_points_at_center: integer;
     number_of_explosions: integer;
     x_coord: integer;
@@ -2354,68 +2434,68 @@ type
 // RA_HurtPlayerExplosion
 //
 //==============================================================================
-procedure RA_HurtPlayerExplosion(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_HurtPlayerExplosion(const AAction: Pradixaction_t);
 var
-  parms: radixhurtplayerexplosion_p;
-  x, y, z: fixed_t;
-  x1, y1, z1: fixed_t;
-  mo: Pmobj_t;
-  i: integer;
-  dist, maxdist: fixed_t;
-  damage: integer;
-  max_radius: integer;
+  LParms: radixhurtplayerexplosion_p;
+  LX, LY, LZ: fixed_t;
+  LX1, LY1, LZ1: fixed_t;
+  LMo: Pmobj_t;
+  LIndex: integer;
+  LDist, LMaxdist: fixed_t;
+  LDamage: integer;
+  LMax_radius: integer;
 begin
-  parms := radixhurtplayerexplosion_p(@action.params);
+  LParms := radixhurtplayerexplosion_p(@AAction.params);
 
-  if parms.number_of_explosions <= 0 then
+  if LParms.number_of_explosions <= 0 then
   begin
-    action.suspend := 1;
+    AAction.suspend := 1;
     exit;
   end;
 
-  if parms.delay_cnt <= 0 then
+  if LParms.delay_cnt <= 0 then
   begin
-    x1 := RX_RadixX2Doom(parms.x_coord, parms.y_coord) * FRACUNIT;
-    y1 := RX_RadixY2Doom(parms.x_coord, parms.y_coord) * FRACUNIT;
-    z1 := parms.height * FRACUNIT;
-    RA_SpawnExplosions(x1, y1, z1, parms.radious_one_third, 1, x, y, z);
-    parms.x_coord := parms.x_coord + parms.delta_x;
-    parms.y_coord := parms.y_coord + parms.delta_y;
-    parms.delay_cnt := parms.delay_length;
-    dec(parms.number_of_explosions);
+    LX1 := RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LY1 := RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LZ1 := LParms.height * FRACUNIT;
+    RA_SpawnExplosions(LX1, LY1, LZ1, LParms.radious_one_third, 1, LX, LY, LZ);
+    LParms.x_coord := LParms.x_coord + LParms.delta_x;
+    LParms.y_coord := LParms.y_coord + LParms.delta_y;
+    LParms.delay_cnt := LParms.delay_length;
+    dec(LParms.number_of_explosions);
 
-    max_radius := parms.radious_one_third * 3;
-    for i := 0 to MAXPLAYERS - 1 do
-      if TGameSession.PlayerInGame[i] then
+    LMax_radius := LParms.radious_one_third * 3;
+    for LIndex := 0 to MAXPLAYERS - 1 do
+      if TGameSession.PlayerInGame[LIndex] then
       begin
-        mo := TGameSession.Players[i].mo;
-        if mo <> nil then
+        LMo := TGameSession.Players[LIndex].mo;
+        if Assigned(LMo) then
         begin
-          maxdist := 0;
-          dist := abs(x - mo.x);
-          if dist > maxdist then
-            maxdist := dist;
-          dist := abs(y - mo.y);
-          if dist > maxdist then
-            maxdist := dist;
-          dist := abs(z - mo.z);
-          if dist > maxdist then
-            maxdist := dist;
-          damage := TRadixActionRules.ExplosionDamage(parms.hit_points_at_center, PLAYERSPAWNSHIELD,
-            max_radius, maxdist div FRACUNIT);
-          if damage > 0 then
-            P_DamageMobj(mo, nil, nil, damage);
+          LMaxdist := 0;
+          LDist := abs(LX - LMo.x);
+          if LDist > LMaxdist then
+            LMaxdist := LDist;
+          LDist := abs(LY - LMo.y);
+          if LDist > LMaxdist then
+            LMaxdist := LDist;
+          LDist := abs(LZ - LMo.z);
+          if LDist > LMaxdist then
+            LMaxdist := LDist;
+          LDamage := TRadixActionRules.ExplosionDamage(LParms.hit_points_at_center, PLAYERSPAWNSHIELD,
+            LMax_radius, LMaxdist div FRACUNIT);
+          if LDamage > 0 then
+            P_DamageMobj(LMo, nil, nil, LDamage);
         end;
       end;
   end
   else
-    dec(parms.delay_cnt);
+    dec(LParms.delay_cnt);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 36
 type
-  radixswitchshadetype_t = packed record
+  radixswitchshadetype_t = packed record  // stile-ok: S06 historic name of the record
     sector_id: smallint;
     new_light_level: smallint; // Can be > 63, first 6 bits (0-63) is lightlevel, bits 7 & 8 are shade type?
   end;
@@ -2426,21 +2506,21 @@ type
 // RA_SwitchShadeType
 //
 //==============================================================================
-procedure RA_SwitchShadeType(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SwitchShadeType(const AAction: Pradixaction_t);
 var
-  parms: radixswitchshadetype_p;
+  LParms: radixswitchshadetype_p;
 begin
-  parms := radixswitchshadetype_p(@action.params);
+  LParms := radixswitchshadetype_p(@AAction.params);
 
-  RX_SetSectorLight(parms.sector_id, parms.new_light_level);
+  RX_SetSectorLight(LParms.sector_id, LParms.new_light_level);
 
-  action.suspend := 1;
+  AAction.suspend := 1;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 37
 type
-  radix6lightmovement_t = packed record
+  radix6lightmovement_t = packed record  // stile-ok: S06 historic name of the record
     on_level: smallint; // 0-63
     off_level: smallint;  // 0-63
     delay: smallint; // 1-20 in radix.dat v2
@@ -2458,41 +2538,41 @@ type
 // As in Rad-X the delay of RADIX.DAT is not used: the light moves every tic
 //
 //==============================================================================
-procedure RA_SixLightMovement(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SixLightMovement(const AAction: Pradixaction_t);
 var
-  parms: radix6lightmovement_p;
-  i: integer;
-  secid: integer;
+  LParms: radix6lightmovement_p;
+  LIndex: integer;
+  LSecid: integer;
 begin
-  parms := radix6lightmovement_p(@action.params);
+  LParms := radix6lightmovement_p(@AAction.params);
 
-  if not parms.initialized then
+  if not LParms.initialized then
   begin
-    parms.currid := -1;
-    parms.initialized := true;
+    LParms.currid := -1;
+    LParms.initialized := true;
   end;
 
-  if parms.countdown > 0 then
+  if LParms.countdown > 0 then
   begin
-    dec(parms.countdown);
+    dec(LParms.countdown);
     exit;
   end;
 
-  inc(parms.currid);
-  if (parms.currid < 0) or (parms.currid >= 12) then
-    parms.currid := 0
-  else if parms.the_sectors[parms.currid] = -1 then
-    parms.currid := 0;
+  inc(LParms.currid);
+  if (LParms.currid < 0) or (LParms.currid >= 12) then
+    LParms.currid := 0
+  else if LParms.the_sectors[LParms.currid] = -1 then
+    LParms.currid := 0;
 
-  for i := 0 to 11 do
+  for LIndex := 0 to 11 do
   begin
-    secid := parms.the_sectors[i];
-    if secid >= 0 then
+    LSecid := LParms.the_sectors[LIndex];
+    if LSecid >= 0 then
     begin
-      if i = parms.currid then
-        RX_SetSectorLight(secid, parms.on_level)
+      if LIndex = LParms.currid then
+        RX_SetSectorLight(LSecid, LParms.on_level)
       else
-        RX_SetSectorLight(secid, parms.off_level);
+        RX_SetSectorLight(LSecid, LParms.off_level);
     end;
   end;
 end;
@@ -2500,7 +2580,7 @@ end;
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 38
 type
-  radixsurfacepowerup_t = packed record
+  radixsurfacepowerup_t = packed record  // stile-ok: S06 historic name of the record
     sector_id: smallint;
     armour_inc: smallint;
     shield_inc: smallint;
@@ -2515,42 +2595,42 @@ type
 // shield of the craft is the health of the player of Doom and of its body
 //
 //==============================================================================
-procedure RA_SurfacePowerUp(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SurfacePowerUp(const AAction: Pradixaction_t);
 var
-  parms: radixsurfacepowerup_p;
-  i: integer;
-  p: Pplayer_t;
-  rp: Pradixplayer_t;
-  limits: TRadixPilotLimits;
+  LParms: radixsurfacepowerup_p;
+  LIndex: integer;
+  LP: Pplayer_t;
+  LRp: Pradixplayer_t;
+  LLimits: TRadixPilotLimits;
 begin
-  parms := radixsurfacepowerup_p(@action.params);
+  LParms := radixsurfacepowerup_p(@AAction.params);
 
   if TTickState.LevelTime and 7 <> 0 then
     exit;
 
-  limits := TRadixPilotLimits.Default;
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] and (TGameSession.Players[i].mo <> nil) then
+  LLimits := TRadixPilotLimits.Default;
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] and (Assigned(TGameSession.Players[LIndex].mo)) then
     begin
-      p := @TGameSession.Players[i];
-      if p.playerstate <> PST_LIVE then
+      LP := @TGameSession.Players[LIndex];
+      if LP.playerstate <> PST_LIVE then
         continue;
-      if RX_SectorIndex(Psubsector_t(p.mo.subsector).sector) <> parms.sector_id then
+      if RX_SectorIndex(Psubsector_t(LP.mo.subsector).sector) <> LParms.sector_id then
         continue;
-      rp := RX_PlayerState(p);
-      p.armorpoints := GetIntegerInRange(p.armorpoints + parms.armour_inc, 0, limits.MaxArmor);
-      p.health := GetIntegerInRange(p.health + parms.shield_inc, 0, PLAYERMAXSHIELD);
-      if p.health < 1 then
-        p.health := 1; // the surface does not kill: the old code left a craft with no shield alive
-      p.mo.health := p.health;
-      rp.energy := GetIntegerInRange(rp.energy + parms.energy_inc, 0, limits.MaxEnergy);
+      LRp := RX_PlayerState(LP);
+      LP.armorpoints := GetIntegerInRange(LP.armorpoints + LParms.armour_inc, 0, LLimits.MaxArmor);
+      LP.health := GetIntegerInRange(LP.health + LParms.shield_inc, 0, PLAYERMAXSHIELD);
+      if LP.health < 1 then
+        LP.health := 1; // the surface does not kill: the old code left a craft with no shield alive
+      LP.mo.health := LP.health;
+      LRp.energy := GetIntegerInRange(LRp.energy + LParms.energy_inc, 0, LLimits.MaxEnergy);
     end;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type 39
 type
-  radixsecretsprite_t = packed record
+  radixsecretsprite_t = packed record  // stile-ok: S06 historic name of the record
     the_sectors: packed array[0..14] of smallint; // Sector value can be -1
   end;
   radixsecretsprite_p = ^radixsecretsprite_t;
@@ -2560,26 +2640,26 @@ type
 // RA_SecretSprite
 //
 //==============================================================================
-procedure RA_SecretSprite(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_SecretSprite(const AAction: Pradixaction_t);
 var
-  parms: radixsecretsprite_p;
-  i: integer;
-  secid: integer;
+  LParms: radixsecretsprite_p;
+  LIndex: integer;
+  LSecid: integer;
 begin
-  parms := radixsecretsprite_p(@action.params);
+  LParms := radixsecretsprite_p(@AAction.params);
 
-  for i := 0 to 14 do
+  for LIndex := 0 to 14 do
   begin
-    secid := parms.the_sectors[i];
-    if RA_ValidSector(secid) then
-      if sectors[secid].special and SECRET_MASK = 0 then
+    LSecid := LParms.the_sectors[LIndex];
+    if RA_ValidSector(LSecid) then
+      if sectors[LSecid].special and SECRET_MASK = 0 then
       begin
-        sectors[secid].special := sectors[secid].special or SECRET_MASK; // JVAL: 20200311 -> Use BOOM generalized type
+        sectors[LSecid].special := sectors[LSecid].special or SECRET_MASK; // JVAL: 20200311 -> Use BOOM generalized type
         TTickRoutines.P_World.Totals.CountSecret;
       end;
   end;
 
-  action.suspend := 1;
+  AAction.suspend := 1;
 end;
 
 //==============================================================================
@@ -2588,14 +2668,14 @@ end;
 // Sprite type 40: nothing in Rad-X either (the wall of the eye of the boss)
 //
 //==============================================================================
-procedure RA_BossEyeHandler(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_BossEyeHandler(const AAction: Pradixaction_t);
 begin
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 41
 type
-  radixvertexplosion_t = packed record
+  radixvertexplosion_t = packed record  // stile-ok: S06 historic name of the record
     number_of_explosions: integer;
     x_coord: integer;
     y_coord: integer;
@@ -2616,42 +2696,42 @@ type
 // RA_VertExplosion
 //
 //==============================================================================
-procedure RA_VertExplosion(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_VertExplosion(const AAction: Pradixaction_t);
 var
-  parms: radixvertexplosion_p;
-  x, y, z: fixed_t;
-  x1, y1, z1: fixed_t;
+  LParms: radixvertexplosion_p;
+  LX, LY, LZ: fixed_t;
+  LX1, LY1, LZ1: fixed_t;
 begin
-  parms := radixvertexplosion_p(@action.params);
+  LParms := radixvertexplosion_p(@AAction.params);
 
-  if parms.number_of_explosions <= 0 then
+  if LParms.number_of_explosions <= 0 then
   begin
-    action.suspend := 1;
+    AAction.suspend := 1;
     exit;
   end;
 
-  if parms.delay_cnt <= 0 then
+  if LParms.delay_cnt <= 0 then
   begin
-    x1 := RX_RadixX2Doom(parms.x_coord, parms.y_coord) * FRACUNIT;
-    y1 := RX_RadixY2Doom(parms.x_coord, parms.y_coord) * FRACUNIT;
-    z1 := parms.height * FRACUNIT;
-    RA_SpawnExplosions(x1, y1, z1, parms.radious_one_third, parms.number_of_bitmaps_per, x, y, z);
-    if parms.number_of_explosions and 1 <> 0 then // JVAL: 20200506 - Do not bottleneck sound system
-      RX_AmbientSound(x1, y1, 'radix/SndExplode');
-    parms.x_coord := parms.x_coord + parms.delta_x;
-    parms.y_coord := parms.y_coord + parms.delta_y;
-    parms.height := parms.height + parms.delta_height;
-    parms.delay_cnt := parms.delay_length;
-    dec(parms.number_of_explosions);
+    LX1 := RX_RadixX2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LY1 := RX_RadixY2Doom(LParms.x_coord, LParms.y_coord) * FRACUNIT;
+    LZ1 := LParms.height * FRACUNIT;
+    RA_SpawnExplosions(LX1, LY1, LZ1, LParms.radious_one_third, LParms.number_of_bitmaps_per, LX, LY, LZ);
+    if LParms.number_of_explosions and 1 <> 0 then // JVAL: 20200506 - Do not bottleneck sound system
+      RX_AmbientSound(LX1, LY1, 'radix/SndExplode');
+    LParms.x_coord := LParms.x_coord + LParms.delta_x;
+    LParms.y_coord := LParms.y_coord + LParms.delta_y;
+    LParms.height := LParms.height + LParms.delta_height;
+    LParms.delay_cnt := LParms.delay_length;
+    dec(LParms.number_of_explosions);
   end
   else
-    dec(parms.delay_cnt);
+    dec(LParms.delay_cnt);
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 42
 type
-  radixchangeflooroffsets_t = packed record
+  radixchangeflooroffsets_t = packed record  // stile-ok: S06 historic name of the record
     sector: smallint;
     x_offs: smallint;
     y_offs: smallint;
@@ -2663,19 +2743,19 @@ type
 // RA_ChangeFloorOffsets
 //
 //==============================================================================
-procedure RA_ChangeFloorOffsets(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_ChangeFloorOffsets(const AAction: Pradixaction_t);
 var
-  parms: radixchangeflooroffsets_p;
-  sec: Psector_t;
+  LParms: radixchangeflooroffsets_p;
+  LSec: Psector_t;
 begin
-  parms := radixchangeflooroffsets_p(@action.params);
+  LParms := radixchangeflooroffsets_p(@AAction.params);
 
-  if not RA_ValidSector(parms.sector) then
+  if not RA_ValidSector(LParms.sector) then
     exit;
 
-  sec := @sectors[parms.sector];
-  sec.floor_xoffs := sec.floor_xoffs + parms.x_offs * FRACUNIT;
-  sec.floor_yoffs := sec.floor_yoffs + parms.y_offs * FRACUNIT;
+  LSec := @sectors[LParms.sector];
+  LSec.floor_xoffs := LSec.floor_xoffs + LParms.x_offs * FRACUNIT;
+  LSec.floor_yoffs := LSec.floor_yoffs + LParms.y_offs * FRACUNIT;
 end;
 
 const
@@ -2684,7 +2764,7 @@ const
 ////////////////////////////////////////////////////////////////////////////////
 // Sprite type = 43
 type
-  radixmassivelightmovement_t = packed record
+  radixmassivelightmovement_t = packed record  // stile-ok: S06 historic name of the record
     on_light_level: smallint;
     off_light_level: smallint;
     speed: smallint;
@@ -2700,36 +2780,36 @@ type
 // RA_MassiveLightMovement
 //
 //==============================================================================
-procedure RA_MassiveLightMovement(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RA_MassiveLightMovement(const AAction: Pradixaction_t);
 var
-  parms: radixmassivelightmovement_p;
-  i: integer;
-  secid: integer;
+  LParms: radixmassivelightmovement_p;
+  LIndex: integer;
+  LSecid: integer;
 begin
-  parms := radixmassivelightmovement_p(@action.params);
+  LParms := radixmassivelightmovement_p(@AAction.params);
 
-  if parms.countdown <= 0 then
-    parms.countdown := parms.speed;
+  if LParms.countdown <= 0 then
+    LParms.countdown := LParms.speed;
 
-  dec(parms.countdown);
-  if parms.countdown <= 0 then
+  dec(LParms.countdown);
+  if LParms.countdown <= 0 then
   begin
-    for i := 0 to MASSIVELIGHTSECTORS - 1 do
+    for LIndex := 0 to MASSIVELIGHTSECTORS - 1 do
     begin
-      secid := parms.the_sectors[i];
-      if secid >= 0 then
+      LSecid := LParms.the_sectors[LIndex];
+      if LSecid >= 0 then
       begin
-        if i = parms.currsectoridx then
-          RX_SetSectorLight(secid, parms.on_light_level)
+        if LIndex = LParms.currsectoridx then
+          RX_SetSectorLight(LSecid, LParms.on_light_level)
         else
-          RX_SetSectorLight(secid, parms.off_light_level);
+          RX_SetSectorLight(LSecid, LParms.off_light_level);
       end;
     end;
-    inc(parms.currsectoridx);
-    if (parms.currsectoridx < 0) or (parms.currsectoridx >= MASSIVELIGHTSECTORS) then
-      parms.currsectoridx := 0
-    else if parms.the_sectors[parms.currsectoridx] < 0 then
-      parms.currsectoridx := 0;
+    inc(LParms.currsectoridx);
+    if (LParms.currsectoridx < 0) or (LParms.currsectoridx >= MASSIVELIGHTSECTORS) then
+      LParms.currsectoridx := 0
+    else if LParms.the_sectors[LParms.currsectoridx] < 0 then
+      LParms.currsectoridx := 0;
   end;
 end;
 
@@ -2738,53 +2818,53 @@ end;
 // RX_RunAction
 //
 //==============================================================================
-procedure RX_RunAction(const action: Pradixaction_t);
+class procedure TRadixActionsRoutines.RX_RunAction(const AAction: Pradixaction_t);
 begin
-  case action.ActionType of
-    RADIX_ACTION_SCROLLING_WALL: RA_ScrollingWall(action);
-    RADIX_ACTION_MOVING_SURFACE: RA_MovingSurface(action);
-    RADIX_ACTION_SWITCH_WALL_BITMAP: RA_SwitchWallBitmap(action);
-    RADIX_ACTION_SWITCH_SECTOR_BITMAP: RA_SwitchSecBitmap(action);
-    RADIX_ACTION_TOGGLE_WALL_BITMAP: RA_ToggleWallBitmap(action);
-    RADIX_ACTION_TOGGLE_SECTOR_BITMAP: RA_ToggleSecBitmap(action);
-    RADIX_ACTION_CIRCLE_BITMAP: RA_CircleBitmap(action);
-    RADIX_ACTION_LIGHT_FLICKER: RA_LightFlicker(action);
-    RADIX_ACTION_LIGHTS_OFF: RA_LightsOff(action);
-    RADIX_ACTION_LIGHTS_ON: RA_LightsOn(action);
-    RADIX_ACTION_LIGHT_OSCILLATE: RA_LightOscilate(action);
-    RADIX_ACTION_PLANE_TELEPORT: RA_PlaneTeleport(action);
-    RADIX_ACTION_PLANE_TRANSPO: RA_PlaneTranspo(action);
-    RADIX_ACTION_NEW_MOVING_SURFACE: RA_NewMovingSurface(action);
-    RADIX_ACTION_PLAY_SOUND: RA_PlaySound(action);
-    RADIX_ACTION_RANDOM_LIGHTS_FLICKER: RA_RandLightsFlicker(action);
-    RADIX_ACTION_END_OF_LEVEL: RA_EndOfLevel(action);
-    RADIX_ACTION_SPRITE_TRIGGER_ACTIVATE: RA_SpriteTriggerActivate(action);
-    RADIX_ACTION_SECTOR_BASED_GRAVITY: RA_SectorBasedGravity(action);
-    RADIX_ACTION_DEACTIVATE_TRIGGER: RA_DeactivateTrigger(action);
-    RADIX_ACTION_ACTIVATE_TRIGGER: RA_ActivateTrigger(action);
-    RADIX_ACTION_COMPLETE_MISSILE_WALL: RA_CompleteMissileWall(action);
-    RADIX_ACTION_SCANNER_JAM: RA_ScannerJam(action);
-    RADIX_ACTION_PRINT_MESSAGE: RA_PrintMessage(action);
-    RADIX_ACTION_FLOOR_MISSILE_WALL: RA_FloorMissileWall(action);
-    RADIX_ACTION_CEILING_MISSILE_WALL: RA_CeilingMissileWall(action);
-    RADIX_ACTION_BIG_SPRITE_TRIGGER: RA_BigSpriteTrig(action);
-    RADIX_ACTION_MASSIVE_EXPLOSION: RA_MassiveExplosion(action);
-    RADIX_ACTION_WALL_DEAD_CHECK: RA_WallDeadCheck(action);
-    RADIX_ACTION_SECONDARY_OBJECTIVE: RA_SecondaryObjective(action);
-    RADIX_ACTION_SEEK_COMPLETE_MISSILE_WALL: RA_SeekCompleteMissileWall(action);
-    RADIX_ACTION_LIGHT_MOVEMENT: RA_LightMovement(action);
-    RADIX_ACTION_MULTIPLE_LIGHT_OSCILLATE: RA_MultLightOscilate(action);
-    RADIX_ACTION_MULTIPLE_RANDOM_LIGHTS_FLICKER: RA_MultRandLightsFlicker(action);
-    RADIX_ACTION_KILL_RATIO: RA_KillRatio(action);
-    RADIX_ACTION_HURT_PLAYER_EXPLOSION: RA_HurtPlayerExplosion(action);
-    RADIX_ACTION_SWITCH_SHADE_TYPE: RA_SwitchShadeType(action);
-    RADIX_ACTION_SIX_LIGHT_MOVEMENT: RA_SixLightMovement(action);
-    RADIX_ACTION_SURFACE_POWER_UP: RA_SurfacePowerUp(action);
-    RADIX_ACTION_SECRET_SPRITE: RA_SecretSprite(action);
-    RADIX_ACTION_BOSS_EYE_HANDLER: RA_BossEyeHandler(action);
-    RADIX_ACTION_VERTICAL_EXPLOSION: RA_VertExplosion(action);
-    RADIX_ACTION_CHANGE_FLOOR_OFFSETS: RA_ChangeFloorOffsets(action);
-    RADIX_ACTION_MASSIVE_LIGHT_MOVEMENT: RA_MassiveLightMovement(action);
+  case AAction.ActionType of
+    RADIX_ACTION_SCROLLING_WALL: RA_ScrollingWall(AAction);
+    RADIX_ACTION_MOVING_SURFACE: RA_MovingSurface(AAction);
+    RADIX_ACTION_SWITCH_WALL_BITMAP: RA_SwitchWallBitmap(AAction);
+    RADIX_ACTION_SWITCH_SECTOR_BITMAP: RA_SwitchSecBitmap(AAction);
+    RADIX_ACTION_TOGGLE_WALL_BITMAP: RA_ToggleWallBitmap(AAction);
+    RADIX_ACTION_TOGGLE_SECTOR_BITMAP: RA_ToggleSecBitmap(AAction);
+    RADIX_ACTION_CIRCLE_BITMAP: RA_CircleBitmap(AAction);
+    RADIX_ACTION_LIGHT_FLICKER: RA_LightFlicker(AAction);
+    RADIX_ACTION_LIGHTS_OFF: RA_LightsOff(AAction);
+    RADIX_ACTION_LIGHTS_ON: RA_LightsOn(AAction);
+    RADIX_ACTION_LIGHT_OSCILLATE: RA_LightOscilate(AAction);
+    RADIX_ACTION_PLANE_TELEPORT: RA_PlaneTeleport(AAction);
+    RADIX_ACTION_PLANE_TRANSPO: RA_PlaneTranspo(AAction);
+    RADIX_ACTION_NEW_MOVING_SURFACE: RA_NewMovingSurface(AAction);
+    RADIX_ACTION_PLAY_SOUND: RA_PlaySound(AAction);
+    RADIX_ACTION_RANDOM_LIGHTS_FLICKER: RA_RandLightsFlicker(AAction);
+    RADIX_ACTION_END_OF_LEVEL: RA_EndOfLevel(AAction);
+    RADIX_ACTION_SPRITE_TRIGGER_ACTIVATE: RA_SpriteTriggerActivate(AAction);
+    RADIX_ACTION_SECTOR_BASED_GRAVITY: RA_SectorBasedGravity(AAction);
+    RADIX_ACTION_DEACTIVATE_TRIGGER: RA_DeactivateTrigger(AAction);
+    RADIX_ACTION_ACTIVATE_TRIGGER: RA_ActivateTrigger(AAction);
+    RADIX_ACTION_COMPLETE_MISSILE_WALL: RA_CompleteMissileWall(AAction);
+    RADIX_ACTION_SCANNER_JAM: RA_ScannerJam(AAction);
+    RADIX_ACTION_PRINT_MESSAGE: RA_PrintMessage(AAction);
+    RADIX_ACTION_FLOOR_MISSILE_WALL: RA_FloorMissileWall(AAction);
+    RADIX_ACTION_CEILING_MISSILE_WALL: RA_CeilingMissileWall(AAction);
+    RADIX_ACTION_BIG_SPRITE_TRIGGER: RA_BigSpriteTrig(AAction);
+    RADIX_ACTION_MASSIVE_EXPLOSION: RA_MassiveExplosion(AAction);
+    RADIX_ACTION_WALL_DEAD_CHECK: RA_WallDeadCheck(AAction);
+    RADIX_ACTION_SECONDARY_OBJECTIVE: RA_SecondaryObjective(AAction);
+    RADIX_ACTION_SEEK_COMPLETE_MISSILE_WALL: RA_SeekCompleteMissileWall(AAction);
+    RADIX_ACTION_LIGHT_MOVEMENT: RA_LightMovement(AAction);
+    RADIX_ACTION_MULTIPLE_LIGHT_OSCILLATE: RA_MultLightOscilate(AAction);
+    RADIX_ACTION_MULTIPLE_RANDOM_LIGHTS_FLICKER: RA_MultRandLightsFlicker(AAction);
+    RADIX_ACTION_KILL_RATIO: RA_KillRatio(AAction);
+    RADIX_ACTION_HURT_PLAYER_EXPLOSION: RA_HurtPlayerExplosion(AAction);
+    RADIX_ACTION_SWITCH_SHADE_TYPE: RA_SwitchShadeType(AAction);
+    RADIX_ACTION_SIX_LIGHT_MOVEMENT: RA_SixLightMovement(AAction);
+    RADIX_ACTION_SURFACE_POWER_UP: RA_SurfacePowerUp(AAction);
+    RADIX_ACTION_SECRET_SPRITE: RA_SecretSprite(AAction);
+    RADIX_ACTION_BOSS_EYE_HANDLER: RA_BossEyeHandler(AAction);
+    RADIX_ACTION_VERTICAL_EXPLOSION: RA_VertExplosion(AAction);
+    RADIX_ACTION_CHANGE_FLOOR_OFFSETS: RA_ChangeFloorOffsets(AAction);
+    RADIX_ACTION_MASSIVE_LIGHT_MOVEMENT: RA_MassiveLightMovement(AAction);
   end;
 end;
 

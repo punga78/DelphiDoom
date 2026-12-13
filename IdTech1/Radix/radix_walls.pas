@@ -19,9 +19,9 @@
 {                                                                              }
 {******************************************************************************}
 
-{$I Doom32.inc}
-
 unit radix_walls;
+
+{$I Doom32.inc}
 
 interface
 
@@ -34,7 +34,7 @@ uses
 // RX_ValidLine
 //
 //==============================================================================
-function RX_ValidLine(const lineid: integer): boolean;
+function RX_ValidLine(const ALineid: integer): boolean;
 
 //==============================================================================
 //
@@ -42,14 +42,14 @@ function RX_ValidLine(const lineid: integer): boolean;
 // What is left of a wall; 0 for a line that the level does not have
 //
 //==============================================================================
-function RX_LineHitPoints(const lineid: integer): integer;
+function RX_LineHitPoints(const ALineid: integer): integer;
 
 //==============================================================================
 //
 // RX_ShootableLine
 //
 //==============================================================================
-function RX_ShootableLine(const lineid: integer): boolean;
+function RX_ShootableLine(const ALineid: integer): boolean;
 
 //==============================================================================
 //
@@ -58,7 +58,7 @@ function RX_ShootableLine(const lineid: integer): boolean;
 // trigger and explodes
 //
 //==============================================================================
-procedure RX_DamageLine(const lineid: integer; const damage: integer);
+procedure RX_DamageLine(const ALineid: integer; const ADamage: integer);
 
 //==============================================================================
 //
@@ -68,7 +68,7 @@ procedure RX_DamageLine(const lineid: integer; const damage: integer);
 // (TMapCheck.CeilingLine: the walls of Radix are closed sectors); nil for any other
 //
 //==============================================================================
-function RX_MissileTargetLine(const mo: Pmobj_t): Pline_t;
+function RX_MissileTargetLine(const AMo: Pmobj_t): Pline_t;
 
 //==============================================================================
 //
@@ -78,7 +78,50 @@ function RX_MissileTargetLine(const mo: Pmobj_t): Pline_t;
 // times 1..3 (P_ExplodeMissile of Rad-X)
 //
 //==============================================================================
-procedure RX_MissileHitsLine(const mo: Pmobj_t; const line: Pline_t);
+procedure RX_MissileHitsLine(const AMo: Pmobj_t; const ALine: Pline_t);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixWallsRoutines = class sealed
+  strict private
+    class procedure RX_ExplosionParade(const AX1, AX2, AY1, AY2, AZ1, AZ2: integer; const ASide: integer;
+      const AFracdensity: integer; const AFlags: LongWord); static;
+    class procedure RX_LineExplosion(const AL: Pline_t; const AFlags: LongWord); static;
+    class function PIT_RadixTargetLine(ALd: Pline_t): boolean; static;
+
+  public
+    /// <summary>True when the line number is a line of the level</summary>
+    class function RX_ValidLine(const ALineid: integer): boolean; static;
+
+    /// <summary>What is left of a wall; 0 for a line that the level does not have</summary>
+    class function RX_LineHitPoints(const ALineid: integer): integer; static;
+
+    /// <summary>True when the line can be damaged by shots</summary>
+    class function RX_ShootableLine(const ALineid: integer): boolean; static;
+
+    /// <summary>
+    ///   A wall that can be shot loses hit points; when none is left it runs its
+    ///   trigger and explodes
+    /// </summary>
+    class procedure RX_DamageLine(const ALineid: integer; const ADamage: integer); static;
+
+    /// <summary>
+    ///   The line that has stopped a missile, when it is a wall that can be shot: a
+    ///   one sided line (TMapCheck.BounceLine) or a two sided one that closes the opening
+    ///   (TMapCheck.CeilingLine: the walls of Radix are closed sectors); nil for any other
+    /// </summary>
+    class function RX_MissileTargetLine(const AMo: Pmobj_t): Pline_t; static;
+
+    /// <summary>
+    ///   A missile has exploded against a line (TMapCheck.BounceLine of P_XYMovement): when the
+    ///   kind of the missile can damage walls the line takes the damage of the missile
+    ///   times 1..3 (P_ExplodeMissile of Rad-X)
+    /// </summary>
+    class procedure RX_MissileHitsLine(const AMo: Pmobj_t; const ALine: Pline_t); static;
+  end;
 
 implementation
 
@@ -111,14 +154,44 @@ const
   LEF_DELAY = 0;
   LEF_NODELAY = 1;
 
+function RX_ValidLine(const ALineid: integer): boolean;
+begin
+  Result := TRadixWallsRoutines.RX_ValidLine(ALineid);
+end;
+
+function RX_LineHitPoints(const ALineid: integer): integer;
+begin
+  Result := TRadixWallsRoutines.RX_LineHitPoints(ALineid);
+end;
+
+function RX_ShootableLine(const ALineid: integer): boolean;
+begin
+  Result := TRadixWallsRoutines.RX_ShootableLine(ALineid);
+end;
+
+procedure RX_DamageLine(const ALineid: integer; const ADamage: integer);
+begin
+  TRadixWallsRoutines.RX_DamageLine(ALineid, ADamage);
+end;
+
+function RX_MissileTargetLine(const AMo: Pmobj_t): Pline_t;
+begin
+  Result := TRadixWallsRoutines.RX_MissileTargetLine(AMo);
+end;
+
+procedure RX_MissileHitsLine(const AMo: Pmobj_t; const ALine: Pline_t);
+begin
+  TRadixWallsRoutines.RX_MissileHitsLine(AMo, ALine);
+end;
+
 //==============================================================================
 //
 // RX_ValidLine
 //
 //==============================================================================
-function RX_ValidLine(const lineid: integer): boolean;
+class function TRadixWallsRoutines.RX_ValidLine(const ALineid: integer): boolean;
 begin
-  result := (lineid >= 0) and (lineid < numlines) and (lineid < Length(radixwallinfo));
+  result := (ALineid >= 0) and (ALineid < numlines) and (ALineid < Length(radixwallinfo));
 end;
 
 //==============================================================================
@@ -126,10 +199,10 @@ end;
 // RX_LineHitPoints
 //
 //==============================================================================
-function RX_LineHitPoints(const lineid: integer): integer;
+class function TRadixWallsRoutines.RX_LineHitPoints(const ALineid: integer): integer;
 begin
-  if RX_ValidLine(lineid) then
-    result := radixwallinfo[lineid].HitPoints
+  if RX_ValidLine(ALineid) then
+    result := radixwallinfo[ALineid].HitPoints
   else
     result := 0;
 end;
@@ -139,14 +212,14 @@ end;
 // RX_ShootableLine
 //
 //==============================================================================
-function RX_ShootableLine(const lineid: integer): boolean;
+class function TRadixWallsRoutines.RX_ShootableLine(const ALineid: integer): boolean;
 begin
   result := false;
-  if not RX_ValidLine(lineid) then
+  if not RX_ValidLine(ALineid) then
     exit;
-  if radixwallinfo[lineid].Flags and (RWF_ACTIVATETRIGGER or RWF_MISSILEWALL) = 0 then
+  if radixwallinfo[ALineid].Flags and (RWF_ACTIVATETRIGGER or RWF_MISSILEWALL) = 0 then
     exit;
-  result := radixwallinfo[lineid].HitPoints > 0;
+  result := radixwallinfo[ALineid].HitPoints > 0;
 end;
 
 //==============================================================================
@@ -154,56 +227,56 @@ end;
 // RX_ExplosionParade
 //
 //==============================================================================
-procedure RX_ExplosionParade(const x1, x2, y1, y2, z1, z2: integer; const side: integer;
-  const fracdensity: integer; const flags: LongWord);
+class procedure TRadixWallsRoutines.RX_ExplosionParade(const AX1, AX2, AY1, AY2, AZ1, AZ2: integer; const ASide: integer;
+  const AFracdensity: integer; const AFlags: LongWord);
 var
-  i: integer;
-  area, cnt: integer;
-  mo: Pmobj_t;
-  x, y, z: integer;
-  dx, dy, dz: integer;
-  angle: angle_t;
-  c, s: fixed_t;
+  LIndex: integer;
+  LArea, LCnt: integer;
+  LMo: Pmobj_t;
+  LX, LY, LZ: integer;
+  LDx, LDy, LDz: integer;
+  LAngle: angle_t;
+  LC, LS: fixed_t;
 begin
-  dx := x2 div FRACUNIT - x1 div FRACUNIT;
-  dy := y2 div FRACUNIT - y1 div FRACUNIT;
-  dz := z2 div FRACUNIT - z1 div FRACUNIT;
+  LDx := AX2 div FRACUNIT - AX1 div FRACUNIT;
+  LDy := AY2 div FRACUNIT - AY1 div FRACUNIT;
+  LDz := AZ2 div FRACUNIT - AZ1 div FRACUNIT;
 
   // Every 64x64 px area 1 explosion when fracdensity = FRACUNIT
-  area := (TMapUtilRoutines.P_AproxDistance(x2 - x1, y2 - y1) div FRACUNIT * dz) div (64 * 64);
-  cnt := (area * fracdensity) div FRACUNIT;
-  if cnt <= 0 then
-    cnt := 1;  // At least one explosion
+  LArea := (TMapUtilRoutines.P_AproxDistance(AX2 - AX1, AY2 - AY1) div FRACUNIT * LDz) div (64 * 64);
+  LCnt := (LArea * AFracdensity) div FRACUNIT;
+  if LCnt <= 0 then
+    LCnt := 1;  // At least one explosion
 
-  for i := 0 to cnt - 1 do
+  for LIndex := 0 to LCnt - 1 do
   begin
-    x := x1 + dx * Sys_Random * 256;
-    y := y1 + dy * Sys_Random * 256;
-    z := z1 + dz * Sys_Random * 256;
-    if side = 0 then
-      angle := TRendererMain.R_PointToAngle2(x1, y1, x2, y2) - ANG90
+    LX := AX1 + LDx * Sys_Random * 256;
+    LY := AY1 + LDy * Sys_Random * 256;
+    LZ := AZ1 + LDz * Sys_Random * 256;
+    if ASide = 0 then
+      LAngle := TRendererMain.R_PointToAngle2(AX1, AY1, AX2, AY2) - ANG90
     else
-      angle := TRendererMain.R_PointToAngle2(x1, y1, x2, y2) + ANG90;
-    angle := angle shr ANGLETOFINESHIFT;
-    c := finecosine[angle];
-    s := finesine[angle];
-    x := x + WALLEXPLOSIONOFFSET * c;
-    y := y + WALLEXPLOSIONOFFSET * s;
-    mo := RX_SpawnRadixBigExplosion(x, y, z);
-    if mo = nil then
+      LAngle := TRendererMain.R_PointToAngle2(AX1, AY1, AX2, AY2) + ANG90;
+    LAngle := LAngle shr ANGLETOFINESHIFT;
+    LC := finecosine[LAngle];
+    LS := finesine[LAngle];
+    LX := LX + WALLEXPLOSIONOFFSET * LC;
+    LY := LY + WALLEXPLOSIONOFFSET * LS;
+    LMo := RX_SpawnRadixBigExplosion(LX, LY, LZ);
+    if not Assigned(LMo) then
       break;  // the actors of Radix are not loaded
-    if flags and LEF_NODELAY <> 0 then
+    if AFlags and LEF_NODELAY <> 0 then
     begin
-      if mo.tics > 0 then
-        mo.tics := P_Random mod mo.tics;
-      if mo.tics <= 0 then
-        mo.tics := 1;
+      if LMo.tics > 0 then
+        LMo.tics := P_Random mod LMo.tics;
+      if LMo.tics <= 0 then
+        LMo.tics := 1;
     end
     else
-      mo.tics := mo.tics + (P_Random and 63); // Some delay
+      LMo.tics := LMo.tics + (P_Random and 63); // Some delay
   end;
 
-  RX_AmbientSound(x1 div 2 + x2 div 2, y1 div 2 + y2 div 2, 'radix/SndExplode');
+  RX_AmbientSound(AX1 div 2 + AX2 div 2, AY1 div 2 + AY2 div 2, 'radix/SndExplode');
 end;
 
 //==============================================================================
@@ -211,35 +284,35 @@ end;
 // RX_LineExplosion
 //
 //==============================================================================
-procedure RX_LineExplosion(const l: Pline_t; const flags: LongWord);
+class procedure TRadixWallsRoutines.RX_LineExplosion(const AL: Pline_t; const AFlags: LongWord);
 var
-  x1, x2, y1, y2: integer;
-  front, back: Psector_t;
+  LX1, LX2, LY1, LY2: integer;
+  LFront, LBack: Psector_t;
 begin
-  x1 := l.v1.x;
-  y1 := l.v1.y;
-  x2 := l.v2.x;
-  y2 := l.v2.y;
+  LX1 := AL.v1.x;
+  LY1 := AL.v1.y;
+  LX2 := AL.v2.x;
+  LY2 := AL.v2.y;
 
-  front := l.frontsector;
-  back := l.backsector;
-  if front = nil then
+  LFront := AL.frontsector;
+  LBack := AL.backsector;
+  if not Assigned(LFront) then
     exit;
 
-  if back = nil then
+  if not Assigned(LBack) then
   begin
-    RX_ExplosionParade(x1, x2, y1, y2, front.floorheight, front.ceilingheight, 0, 2 * FRACUNIT, flags);
+    RX_ExplosionParade(LX1, LX2, LY1, LY2, LFront.floorheight, LFront.ceilingheight, 0, 2 * FRACUNIT, AFlags);
     exit;
   end;
 
-  if front.ceilingheight < back.ceilingheight then
-    RX_ExplosionParade(x1, x2, y1, y2, front.ceilingheight, back.ceilingheight, 1, 2 * FRACUNIT, flags);
-  if front.ceilingheight > back.ceilingheight then
-    RX_ExplosionParade(x1, x2, y1, y2, back.ceilingheight, front.ceilingheight, 0, 2 * FRACUNIT, flags);
-  if front.floorheight < back.floorheight then
-    RX_ExplosionParade(x1, x2, y1, y2, front.floorheight, back.floorheight, 0, 2 * FRACUNIT, flags);
-  if front.floorheight > back.floorheight then
-    RX_ExplosionParade(x1, x2, y1, y2, back.floorheight, front.floorheight, 1, 2 * FRACUNIT, flags);
+  if LFront.ceilingheight < LBack.ceilingheight then
+    RX_ExplosionParade(LX1, LX2, LY1, LY2, LFront.ceilingheight, LBack.ceilingheight, 1, 2 * FRACUNIT, AFlags);
+  if LFront.ceilingheight > LBack.ceilingheight then
+    RX_ExplosionParade(LX1, LX2, LY1, LY2, LBack.ceilingheight, LFront.ceilingheight, 0, 2 * FRACUNIT, AFlags);
+  if LFront.floorheight < LBack.floorheight then
+    RX_ExplosionParade(LX1, LX2, LY1, LY2, LFront.floorheight, LBack.floorheight, 0, 2 * FRACUNIT, AFlags);
+  if LFront.floorheight > LBack.floorheight then
+    RX_ExplosionParade(LX1, LX2, LY1, LY2, LBack.floorheight, LFront.floorheight, 1, 2 * FRACUNIT, AFlags);
 end;
 
 //==============================================================================
@@ -247,31 +320,31 @@ end;
 // RX_DamageLine
 //
 //==============================================================================
-procedure RX_DamageLine(const lineid: integer; const damage: integer);
+class procedure TRadixWallsRoutines.RX_DamageLine(const ALineid: integer; const ADamage: integer);
 var
-  flags: integer;
+  LFlags: integer;
 begin
-  if not RX_ValidLine(lineid) then
+  if not RX_ValidLine(ALineid) then
     exit;
 
-  flags := radixwallinfo[lineid].Flags;
-  if flags and (RWF_ACTIVATETRIGGER or RWF_MISSILEWALL) = 0 then
+  LFlags := radixwallinfo[ALineid].Flags;
+  if LFlags and (RWF_ACTIVATETRIGGER or RWF_MISSILEWALL) = 0 then
     exit;
 
-  radixwallinfo[lineid].HitPoints := radixwallinfo[lineid].HitPoints -
-    TRadixActionRules.WallDamage(damage, P_Random);
+  radixwallinfo[ALineid].HitPoints := radixwallinfo[ALineid].HitPoints -
+    TRadixActionRules.WallDamage(ADamage, P_Random);
 
-  if radixwallinfo[lineid].HitPoints <= 0 then
+  if radixwallinfo[ALineid].HitPoints <= 0 then
   begin
-    if flags and RWF_ACTIVATETRIGGER <> 0 then
+    if LFlags and RWF_ACTIVATETRIGGER <> 0 then
     begin
-      flags := flags and not RWF_ACTIVATETRIGGER;
-      RX_ActivateAndRunTrigger(radixwallinfo[lineid].Trigger);
+      LFlags := LFlags and not RWF_ACTIVATETRIGGER;
+      RX_ActivateAndRunTrigger(radixwallinfo[ALineid].Trigger);
     end;
 
-    RX_LineExplosion(@lines[lineid], LEF_DELAY);
+    RX_LineExplosion(@lines[ALineid], LEF_DELAY);
 
-    radixwallinfo[lineid].Flags := flags and not (RWF_MISSILEWALL or RWF_SHOOTABLE);
+    radixwallinfo[ALineid].Flags := LFlags and not (RWF_MISSILEWALL or RWF_SHOOTABLE);
   end;
 end;
 
@@ -287,30 +360,30 @@ var
 // (the panel under the opening of a two sided line is how Radix makes a target)
 //
 //==============================================================================
-function PIT_RadixTargetLine(ld: Pline_t): boolean;
+class function TRadixWallsRoutines.PIT_RadixTargetLine(ALd: Pline_t): boolean;
 begin
   result := true;
-  if (TMapCheck.BBox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
-     (TMapCheck.BBox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
-     (TMapCheck.BBox[BOX_TOP] <= ld.bbox[BOX_BOTTOM]) or
-     (TMapCheck.BBox[BOX_BOTTOM] >= ld.bbox[BOX_TOP]) then
+  if (TMapCheck.BBox[BOX_RIGHT] <= ALd.bbox[BOX_LEFT]) or
+     (TMapCheck.BBox[BOX_LEFT] >= ALd.bbox[BOX_RIGHT]) or
+     (TMapCheck.BBox[BOX_TOP] <= ALd.bbox[BOX_BOTTOM]) or
+     (TMapCheck.BBox[BOX_BOTTOM] >= ALd.bbox[BOX_TOP]) then
     exit;
 
-  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ld) <> -1 then
+  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ALd) <> -1 then
     exit;
 
-  if not RX_ShootableLine(pDiff(ld, @lines[0], SizeOf(line_t))) then
+  if not RX_ShootableLine(pDiff(ALd, @lines[0], SizeOf(line_t))) then
     exit;
 
-  if (ld.backsector <> nil) and (ld.frontsector <> nil) then
+  if (Assigned(ALd.backsector)) and (Assigned(ALd.frontsector)) then
   begin
     if not TRadixContactRules.LineStopsMissile(true, targetmissile.z, targetmissile.height,
-      ld.frontsector.floorheight, ld.backsector.floorheight,
-      ld.frontsector.ceilingheight, ld.backsector.ceilingheight) then
+      ALd.frontsector.floorheight, ALd.backsector.floorheight,
+      ALd.frontsector.ceilingheight, ALd.backsector.ceilingheight) then
       exit; // the missile is in the opening
   end;
 
-  targetline := ld;
+  targetline := ALd;
   result := false;
 end;
 
@@ -323,32 +396,32 @@ end;
 // missile that was stopped
 //
 //==============================================================================
-function RX_MissileTargetLine(const mo: Pmobj_t): Pline_t;
+class function TRadixWallsRoutines.RX_MissileTargetLine(const AMo: Pmobj_t): Pline_t;
 var
-  xl, xh, yl, yh: integer;
-  bx, by: integer;
+  LXl, LXh, LYl, LYh: integer;
+  LBx, LBy: integer;
 begin
-  targetmissile := mo;
+  targetmissile := AMo;
   targetline := nil;
   if internalblockmapformat then
   begin
-    xl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
-    xh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
-    yl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
-    yh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
+    LXl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
+    LXh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
+    LYl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
+    LYh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
   end
   else
   begin
-    xl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
-    xh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
-    yl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
-    yh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
+    LXl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
+    LXh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
+    LYl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
+    LYh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
   end;
 
   inc(validcount);
-  for bx := xl to xh do
-    for by := yl to yh do
-      if not TMapUtilRoutines.P_BlockLinesIterator(bx, by, PIT_RadixTargetLine) then
+  for LBx := LXl to LXh do
+    for LBy := LYl to LYh do
+      if not TMapUtilRoutines.P_BlockLinesIterator(LBx, LBy, PIT_RadixTargetLine) then
       begin
         result := targetline;
         exit;
@@ -361,15 +434,15 @@ end;
 // RX_MissileHitsLine
 //
 //==============================================================================
-procedure RX_MissileHitsLine(const mo: Pmobj_t; const line: Pline_t);
+class procedure TRadixWallsRoutines.RX_MissileHitsLine(const AMo: Pmobj_t; const ALine: Pline_t);
 var
-  rnd: integer;
+  LRnd: integer;
 begin
-  if not RX_ActorCanDamageWalls(mo._type) then
+  if not RX_ActorCanDamageWalls(AMo._type) then
     exit;
 
-  rnd := (P_Random mod 3) + 1;
-  RX_DamageLine(pDiff(line, @lines[0], SizeOf(line_t)), RX_ThingDamage(mo) * rnd);
+  LRnd := (P_Random mod 3) + 1;
+  RX_DamageLine(pDiff(ALine, @lines[0], SizeOf(line_t)), RX_ThingDamage(AMo) * LRnd);
 end;
 
 end.

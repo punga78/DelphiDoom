@@ -32,13 +32,14 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_score;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  System.SysUtils,
   DelphiDoom.Radix.Debriefing,
   DelphiDoom.Radix.Score.Table;
 
@@ -99,13 +100,49 @@ procedure RX_ClearLevelScores;
 // is good enough: the place taken, or TRadixScoreTable.NO_POSITION
 //
 //==============================================================================
-function RX_StoreLevelScore(const score: TRadixDebriefingScore; const epi, map, skill: integer;
-  const update: boolean): integer;
+function RX_StoreLevelScore(const AScore: TRadixDebriefingScore; const AEpi, AMap, ASkill: integer;
+  const AUpdate: boolean): integer;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixScoreRoutines = class sealed
+  strict private
+    class procedure RX_WriteFile(const AFname: string; const ABytes: TBytes); static;
+
+  public
+    /// <summary>
+    ///   The table and the name of the pilot from their files (nothing if they are
+    ///   not there)
+    /// </summary>
+    class procedure RX_LoadScoreTable; static;
+
+    /// <summary>Writes the table of the best ten to its file</summary>
+    class procedure RX_SaveScoreTable; static;
+
+    /// <summary>Writes the name of the pilot to its file</summary>
+    class procedure RX_SavePilotName; static;
+
+    /// <summary>The table of the game (made empty at the first call)</summary>
+    class function RX_ScoreTable: TRadixScoreTable; static;
+
+    /// <summary>A new game: the pilot has flown no level yet</summary>
+    class procedure RX_ClearLevelScores; static;
+
+    /// <summary>
+    ///   The marks of the level that has just ended. With update the pilot is put in
+    ///   the table (and the table is saved) if the sum of the levels of the episode
+    ///   is good enough: the place taken, or TRadixScoreTable.NO_POSITION
+    /// </summary>
+    class function RX_StoreLevelScore(const AScore: TRadixDebriefingScore; const AEpi, AMap, ASkill: integer;
+      const AUpdate: boolean): integer; static;
+  end;
 
 implementation
 
 uses
-  System.SysUtils,
   System.Classes,
   System.IOUtils,
   d_delphi,
@@ -123,14 +160,45 @@ var
   scoretable: TRadixScoreTable = nil;
   levelscores: array[1..MAXEPISODES, 1..TRadixScoreTable.LEVELS_PER_EPISODE] of integer;
 
+procedure RX_LoadScoreTable;
+begin
+  TRadixScoreRoutines.RX_LoadScoreTable;
+end;
+
+procedure RX_SaveScoreTable;
+begin
+  TRadixScoreRoutines.RX_SaveScoreTable;
+end;
+
+procedure RX_SavePilotName;
+begin
+  TRadixScoreRoutines.RX_SavePilotName;
+end;
+
+function RX_ScoreTable: TRadixScoreTable;
+begin
+  Result := TRadixScoreRoutines.RX_ScoreTable;
+end;
+
+procedure RX_ClearLevelScores;
+begin
+  TRadixScoreRoutines.RX_ClearLevelScores;
+end;
+
+function RX_StoreLevelScore(
+  const AScore: TRadixDebriefingScore; const AEpi, AMap, ASkill: integer; const AUpdate: boolean): integer;
+begin
+  Result := TRadixScoreRoutines.RX_StoreLevelScore(AScore, AEpi, AMap, ASkill, AUpdate);
+end;
+
 //==============================================================================
 //
 // RX_ScoreTable
 //
 //==============================================================================
-function RX_ScoreTable: TRadixScoreTable;
+class function TRadixScoreRoutines.RX_ScoreTable: TRadixScoreTable;
 begin
-  if scoretable = nil then
+  if not Assigned(scoretable) then
     scoretable := TRadixScoreTable.Create;
   result := scoretable;
 end;
@@ -140,40 +208,40 @@ end;
 // RX_LoadScoreTable
 //
 //==============================================================================
-procedure RX_LoadScoreTable;
+class procedure TRadixScoreRoutines.RX_LoadScoreTable;
 var
-  fname: string;
-  bad: integer;
-  name: TBytes;
+  LFname: string;
+  LBad: integer;
+  LName: TBytes;
 begin
   RX_ScoreTable.Clear;
-  fname := M_SaveFileName(APPNAME + SCOREFILEEXT);
-  if fexists(fname) then
+  LFname := M_SaveFileName(APPNAME + SCOREFILEEXT);
+  if fexists(LFname) then
     try
-      bad := RX_ScoreTable.Decode(System.IOUtils.TFile.ReadAllBytes(fname));
-      if bad > 0 then
-        I_Warning('RX_LoadScoreTable(): %d scores of file %s failed validation and were deleted'#13#10, [bad, fname]);
+      LBad := RX_ScoreTable.Decode(System.IOUtils.TFile.ReadAllBytes(LFname));
+      if LBad > 0 then
+        I_Warning('RX_LoadScoreTable(): %d scores of file %s failed validation and were deleted'#13#10, [LBad, LFname]);
     except
       on e: ERadixException do
-        I_Warning('RX_LoadScoreTable(): Invalid score table file %s (%s)'#13#10, [fname, e.Message]);
+        I_Warning('RX_LoadScoreTable(): Invalid score table file %s (%s)'#13#10, [LFname, e.Message]);
       on e: EInOutError do
-        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [fname, e.Message]);
+        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [LFname, e.Message]);
       on e: EFOpenError do
-        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [fname, e.Message]);
+        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [LFname, e.Message]);
     end;
 
-  fname := M_SaveFileName(APPNAME + PILOTFILEEXT);
-  if fexists(fname) then
+  LFname := M_SaveFileName(APPNAME + PILOTFILEEXT);
+  if fexists(LFname) then
     try
-      name := System.IOUtils.TFile.ReadAllBytes(fname);
-      if Length(name) > PILOTNAMESIZE then
-        SetLength(name, PILOTNAMESIZE);
-      SetString(pilotname, PAnsiChar(name), Length(name));
+      LName := System.IOUtils.TFile.ReadAllBytes(LFname);
+      if Length(LName) > PILOTNAMESIZE then
+        SetLength(LName, PILOTNAMESIZE);
+      SetString(pilotname, PAnsiChar(LName), Length(LName));
     except
       on e: EInOutError do
-        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [fname, e.Message]);
+        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [LFname, e.Message]);
       on e: EFOpenError do
-        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [fname, e.Message]);
+        I_Warning('RX_LoadScoreTable(): Could not read file %s (%s)'#13#10, [LFname, e.Message]);
     end;
 end;
 
@@ -182,15 +250,15 @@ end;
 // RX_WriteFile
 //
 //==============================================================================
-procedure RX_WriteFile(const fname: string; const bytes: TBytes);
+class procedure TRadixScoreRoutines.RX_WriteFile(const AFname: string; const ABytes: TBytes);
 begin
   try
-    System.IOUtils.TFile.WriteAllBytes(fname, bytes);
+    System.IOUtils.TFile.WriteAllBytes(AFname, ABytes);
   except
     on e: EInOutError do
-      I_Warning('RX_SaveScoreTable(): Could not write file %s (%s)'#13#10, [fname, e.Message]);
+      I_Warning('RX_SaveScoreTable(): Could not write file %s (%s)'#13#10, [AFname, e.Message]);
     on e: EFCreateError do
-      I_Warning('RX_SaveScoreTable(): Could not write file %s (%s)'#13#10, [fname, e.Message]);
+      I_Warning('RX_SaveScoreTable(): Could not write file %s (%s)'#13#10, [AFname, e.Message]);
   end;
 end;
 
@@ -199,7 +267,7 @@ end;
 // RX_SaveScoreTable
 //
 //==============================================================================
-procedure RX_SaveScoreTable;
+class procedure TRadixScoreRoutines.RX_SaveScoreTable;
 begin
   RX_WriteFile(M_SaveFileName(APPNAME + SCOREFILEEXT), RX_ScoreTable.Encode);
 end;
@@ -209,7 +277,7 @@ end;
 // RX_SavePilotName
 //
 //==============================================================================
-procedure RX_SavePilotName;
+class procedure TRadixScoreRoutines.RX_SavePilotName;
 begin
   RX_WriteFile(M_SaveFileName(APPNAME + PILOTFILEEXT), BytesOf(pilotname));
 end;
@@ -219,7 +287,7 @@ end;
 // RX_ClearLevelScores
 //
 //==============================================================================
-procedure RX_ClearLevelScores;
+class procedure TRadixScoreRoutines.RX_ClearLevelScores;
 begin
   ZeroMemory(@levelscores, SizeOf(levelscores));
 end;
@@ -229,26 +297,26 @@ end;
 // RX_StoreLevelScore
 //
 //==============================================================================
-function RX_StoreLevelScore(const score: TRadixDebriefingScore; const epi, map, skill: integer;
-  const update: boolean): integer;
+class function TRadixScoreRoutines.RX_StoreLevelScore(const AScore: TRadixDebriefingScore; const AEpi, AMap, ASkill: integer;
+  const AUpdate: boolean): integer;
 var
-  total: integer;
-  i: integer;
+  LTotal: integer;
+  LIndex: integer;
 begin
   result := TRadixScoreTable.NO_POSITION;
-  if not IsIntegerInRange(epi, 1, MAXEPISODES) or
-     not IsIntegerInRange(map, 1, TRadixScoreTable.LEVELS_PER_EPISODE) then
+  if not IsIntegerInRange(AEpi, 1, MAXEPISODES) or
+     not IsIntegerInRange(AMap, 1, TRadixScoreTable.LEVELS_PER_EPISODE) then
     exit;
 
-  levelscores[epi, map] := TRadixScoreTable.LevelScore(score);
-  if not update then
+  levelscores[AEpi, AMap] := TRadixScoreTable.LevelScore(AScore);
+  if not AUpdate then
     exit;
 
-  total := 0;
-  for i := 1 to TRadixScoreTable.LEVELS_PER_EPISODE do
-    total := total + levelscores[epi, i];
+  LTotal := 0;
+  for LIndex := 1 to TRadixScoreTable.LEVELS_PER_EPISODE do
+    LTotal := LTotal + levelscores[AEpi, LIndex];
 
-  result := RX_ScoreTable.Add(pilotname, epi, map, skill, total);
+  result := RX_ScoreTable.Add(pilotname, AEpi, AMap, ASkill, LTotal);
   if result <> TRadixScoreTable.NO_POSITION then
   begin
     printf('RX_UpdateScoreTable(): Player "%s", achieved %s position in score table.'#13#10,

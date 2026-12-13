@@ -36,13 +36,15 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_menu;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  mn_screenshot,
+  d_delphi,
   m_menu;
 
 //==============================================================================
@@ -61,15 +63,60 @@ var
   radix_cfg_bigbarrelexplosion: integer = 0;
   radix_cfg_showbriefingscreen: integer = 1;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixMenuRoutines = class sealed
+  strict private
+    class procedure RX_MenuHorzLine(const AX1, AX2, AY: integer; const AColor: byte); static;
+    class procedure RX_MenuVertLine(const AX, AY1, AY2: integer; const AColor: byte); static;
+    class procedure RX_MenuFrame3d(const AX1, AY1, AX2, AY2: integer; const AColor1, AColor2, AColor3: byte); static;
+    class procedure RX_MenuHeadBar(const AY: integer); static;
+    class procedure RX_MenuDrawHeadLine(const AY: integer; const AStr: string); static;
+    class procedure RX_MenuDrawSubHeadLine(const AY: integer; const AStr: string); static;
+    class procedure RX_MenuDrawPicture(const AX, AY: integer; const AName: string); static;
+    class function RX_MenuPatch(const AX, AY: integer; const AName: string): boolean; static;
+    class function RX_MenuIsPictureMenu(const AMenu: Pmenu_t): boolean; static;
+    class function RX_MenuItem(const AMenu: Pmenu_t; const AIdx, AX, AY: integer; const ASelected: boolean): boolean; static;
+    class function RX_MenuCursor(const AMenu: Pmenu_t; const AIdx: integer): boolean; static;
+    class function RX_MenuThermo(const AX, AY, AThermWidth, AThermDot, ANumdots: integer): boolean; static;
+    class function RX_MenuSaveLoadBorder(const AX, AY: integer): boolean; static;
+    class procedure RX_MenuDrawScreenShot(const AScreenshot: Pmenuscreenbuffer_t); static;
+    class function RX_MenuLoadSave(const AInfo: menuloadsave_t): boolean; static;
+    class procedure RX_MenuKeyboardMode(const AMode: integer); static;
+    class function RX_MenuBindingText(const AText: string): string; static;
+    class function RX_MenuPilotNameDone(AChoice: integer): pointer; static;
+    class function RX_MenuNewGame(AChoice: integer): pointer; static;
+    class procedure RX_MenuDrawPilotName; static;
+    class function RX_MenuResponder(const ACh: integer): boolean; static;
+    class function RX_MenuTopTen(AChoice: integer): pointer; static;
+    class function RX_MenuTopTenExit(AChoice: integer): pointer; static;
+    class procedure RX_MenuDrawTopTen; static;
+    class function RX_MenuGameplay(AChoice: integer): pointer; static;
+    class procedure RX_MenuDrawGameplay; static;
+    class procedure RX_MenuApplyGameplay; static;
+    class function RX_MenuToggleGameplay(AChoice: integer): pointer; static;
+    class procedure RX_MenuSetItem(const APmi: Pmenuitem_t; const AName: string; const ARoutine: PmessageRoutine;
+      const APb: PBoolean; const AKey: char); static;
+    class procedure RX_MenuSetDef(const ADef: Pmenu_t; const ANumitems: integer; const APrev: Pmenu_t;
+      const AItems: Pmenuitem_tArray; const ADrawproc: PProcedure; const AX, AY, AItemheight: integer;
+      const ATexturebk: boolean); static;
+    class procedure RX_MenuInit(const AMenus: menuset_t); static;
+
+  public
+    /// <summary>What ComposeRadix gives to M_ConfigureExtension</summary>
+    class function RX_MenuExtension: menuextension_t; static;
+  end;
+
 implementation
 
 uses
-  d_delphi,
   doomdef,
   g_game,
   hu_stuff,
   mn_font,
-  mn_screenshot,
   r_defs,
   v_data,
   v_video,
@@ -101,14 +148,14 @@ const
 type
   titlekind_t = (tk_head, tk_subhead);
 
-  menutitle_t = record
+  menutitle_t = record  // stile-ok: S06 historic name of the record
     patch: string;
     kind: titlekind_t;
     y: integer;
     text: string;
   end;
 
-  menuword_t = record
+  menuword_t = record  // stile-ok: S06 historic name of the record
     patch: string;
     text: string;
   end;
@@ -186,19 +233,24 @@ var
   // the name before the edit
   pilotOldString: AnsiString;
 
+function RX_MenuExtension: menuextension_t;
+begin
+  Result := TRadixMenuRoutines.RX_MenuExtension;
+end;
+
 //==============================================================================
 //
 // RX_MenuHorzLine
 //
 //==============================================================================
-procedure RX_MenuHorzLine(const x1, x2, y: integer; const color: byte);
+class procedure TRadixMenuRoutines.RX_MenuHorzLine(const AX1, AX2, AY: integer; const AColor: byte);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  if (y < 0) or (y > 199) then
+  if (AY < 0) or (AY > 199) then
     exit;
-  for i := y * 320 + x1 to y * 320 + x2 do
-    screens[SCN_TMP][i] := color;
+  for LIndex := AY * 320 + AX1 to AY * 320 + AX2 do
+    screens[SCN_TMP][LIndex] := AColor;
 end;
 
 //==============================================================================
@@ -206,13 +258,13 @@ end;
 // RX_MenuVertLine
 //
 //==============================================================================
-procedure RX_MenuVertLine(const x, y1, y2: integer; const color: byte);
+class procedure TRadixMenuRoutines.RX_MenuVertLine(const AX, AY1, AY2: integer; const AColor: byte);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  for i := y1 to y2 do
-    if (i >= 0) and (i <= 199) then
-      screens[SCN_TMP][i * 320 + x] := color;
+  for LIndex := AY1 to AY2 do
+    if (LIndex >= 0) and (LIndex <= 199) then
+      screens[SCN_TMP][LIndex * 320 + AX] := AColor;
 end;
 
 //==============================================================================
@@ -220,16 +272,16 @@ end;
 // RX_MenuFrame3d
 //
 //==============================================================================
-procedure RX_MenuFrame3d(const x1, y1, x2, y2: integer; const color1, color2, color3: byte);
+class procedure TRadixMenuRoutines.RX_MenuFrame3d(const AX1, AY1, AX2, AY2: integer; const AColor1, AColor2, AColor3: byte);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  RX_MenuHorzLine(x1, x2, y1, color1);
-  RX_MenuHorzLine(x1, x2, y2, color2);
-  RX_MenuVertLine(x1, y1, y2, color2);
-  RX_MenuVertLine(x2, y1, y2, color1);
-  for i := y1 + 1 to y2 - 1 do
-    RX_MenuHorzLine(x1 + 1, x2 - 1, i, color3);
+  RX_MenuHorzLine(AX1, AX2, AY1, AColor1);
+  RX_MenuHorzLine(AX1, AX2, AY2, AColor2);
+  RX_MenuVertLine(AX1, AY1, AY2, AColor2);
+  RX_MenuVertLine(AX2, AY1, AY2, AColor1);
+  for LIndex := AY1 + 1 to AY2 - 1 do
+    RX_MenuHorzLine(AX1 + 1, AX2 - 1, LIndex, AColor3);
 end;
 
 //==============================================================================
@@ -237,14 +289,14 @@ end;
 // RX_MenuHeadBar
 //
 //==============================================================================
-procedure RX_MenuHeadBar(const y: integer);
+class procedure TRadixMenuRoutines.RX_MenuHeadBar(const AY: integer);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  RX_MenuHorzLine(0, 319, y, 64);
-  RX_MenuHorzLine(0, 319, y + 15, 80);
-  for i := y + 1 to y + 14 do
-    RX_MenuHorzLine(0, 319, i, 63);
+  RX_MenuHorzLine(0, 319, AY, 64);
+  RX_MenuHorzLine(0, 319, AY + 15, 80);
+  for LIndex := AY + 1 to AY + 14 do
+    RX_MenuHorzLine(0, 319, LIndex, 63);
 end;
 
 //==============================================================================
@@ -252,10 +304,10 @@ end;
 // RX_MenuDrawHeadLine
 //
 //==============================================================================
-procedure RX_MenuDrawHeadLine(const y: integer; const str: string);
+class procedure TRadixMenuRoutines.RX_MenuDrawHeadLine(const AY: integer; const AStr: string);
 begin
-  RX_MenuHeadBar(y);
-  M_WriteBigTextRedCenter(y, str, SCN_TMP);
+  RX_MenuHeadBar(AY);
+  M_WriteBigTextRedCenter(AY, AStr, SCN_TMP);
 end;
 
 //==============================================================================
@@ -263,10 +315,10 @@ end;
 // RX_MenuDrawSubHeadLine
 //
 //==============================================================================
-procedure RX_MenuDrawSubHeadLine(const y: integer; const str: string);
+class procedure TRadixMenuRoutines.RX_MenuDrawSubHeadLine(const AY: integer; const AStr: string);
 begin
-  RX_MenuHeadBar(y);
-  M_WriteBigTextGray(25, y, str, SCN_TMP);
+  RX_MenuHeadBar(AY);
+  M_WriteBigTextGray(25, AY, AStr, SCN_TMP);
 end;
 
 //==============================================================================
@@ -275,13 +327,13 @@ end;
 // A picture of RADIX.DAT, if the data have it (the 1.0 has not all of them)
 //
 //==============================================================================
-procedure RX_MenuDrawPicture(const x, y: integer; const name: string);
+class procedure TRadixMenuRoutines.RX_MenuDrawPicture(const AX, AY: integer; const AName: string);
 var
-  lump: integer;
+  LLump: integer;
 begin
-  lump := TWadRoutines.W_CheckNumForName(name);
-  if lump >= 0 then
-    V_DrawPatch(x, y, SCN_TMP, lump, false);
+  LLump := TWadRoutines.W_CheckNumForName(AName);
+  if LLump >= 0 then
+    V_DrawPatch(AX, AY, SCN_TMP, LLump, false);
 end;
 
 //==============================================================================
@@ -290,30 +342,30 @@ end;
 // menuextension_t.patch
 //
 //==============================================================================
-function RX_MenuPatch(const x, y: integer; const name: string): boolean;
+class function TRadixMenuRoutines.RX_MenuPatch(const AX, AY: integer; const AName: string): boolean;
 var
-  i: integer;
-  p: Ppatch_t;
+  LIndex: integer;
+  LP: Ppatch_t;
 begin
   result := true;
 
-  for i := 0 to NUMMENUTITLES - 1 do
-    if menutitles[i].patch = name then
+  for LIndex := 0 to NUMMENUTITLES - 1 do
+    if menutitles[LIndex].patch = AName then
     begin
-      if menutitles[i].kind = tk_head then
-        RX_MenuDrawHeadLine(menutitles[i].y, menutitles[i].text)
+      if menutitles[LIndex].kind = tk_head then
+        RX_MenuDrawHeadLine(menutitles[LIndex].y, menutitles[LIndex].text)
       else
-        RX_MenuDrawSubHeadLine(menutitles[i].y, menutitles[i].text);
+        RX_MenuDrawSubHeadLine(menutitles[LIndex].y, menutitles[LIndex].text);
       exit;
     end;
 
-  if name = 'M_DOOM' then
+  if AName = 'M_DOOM' then
   begin
-    p := TWadRoutines.W_CacheLumpName('M_RADIX', PU_STATIC);
-    V_DrawPatch((320 - p.width) div 2, 6, SCN_TMP, p, false);
-    Z_ChangeTag(p, PU_CACHE);
+    LP := TWadRoutines.W_CacheLumpName('M_RADIX', PU_STATIC);
+    V_DrawPatch((320 - LP.width) div 2, 6, SCN_TMP, LP, false);
+    Z_ChangeTag(LP, PU_CACHE);
   end
-  else if name = 'M_NEWG' then
+  else if AName = 'M_NEWG' then
   begin
     RX_MenuDrawPicture(0, 0, 'SelectSkill');
     case TMenuRoutines.M_ItemOn of
@@ -323,9 +375,9 @@ begin
       3: RX_MenuDrawPicture(52, 150, 'SkillButton4');
     end;
   end
-  else if name = 'M_SKILL' then
+  else if AName = 'M_SKILL' then
     // the picture of the skills has its own title
-  else if name = 'M_EPISOD' then
+  else if AName = 'M_EPISOD' then
   begin
     RX_MenuDrawPicture(0, 0, 'SelectEpisode');
     case TMenuRoutines.M_ItemOn of
@@ -334,10 +386,10 @@ begin
       2: RX_MenuDrawPicture(37, 142, 'EpisodeButton3');
     end;
   end
-  else if name = 'M_MSGOFF' then
-    M_WriteBigTextRed(x + 30, y, 'Off', SCN_TMP)
-  else if name = 'M_MSGON' then
-    M_WriteBigTextRed(x + 30, y, 'On', SCN_TMP)
+  else if AName = 'M_MSGOFF' then
+    M_WriteBigTextRed(AX + 30, AY, 'Off', SCN_TMP)
+  else if AName = 'M_MSGON' then
+    M_WriteBigTextRed(AX + 30, AY, 'On', SCN_TMP)
   else
     result := false;
 end;
@@ -349,10 +401,10 @@ end;
 // items nor a cursor
 //
 //==============================================================================
-function RX_MenuIsPictureMenu(const menu: Pmenu_t): boolean;
+class function TRadixMenuRoutines.RX_MenuIsPictureMenu(const AMenu: Pmenu_t): boolean;
 begin
-  result := (menu = rxmenus.newgame) or (menu = rxmenus.episode) or (menu = @PilotNameDef) or
-    (menu = @TopTenDef) or (menu = rxmenus.load) or (menu = rxmenus.save);
+  result := (AMenu = rxmenus.newgame) or (AMenu = rxmenus.episode) or (AMenu = @PilotNameDef) or
+    (AMenu = @TopTenDef) or (AMenu = rxmenus.load) or (AMenu = rxmenus.save);
 end;
 
 //==============================================================================
@@ -362,41 +414,41 @@ end;
 // cursor; a custom episode (UMAPINFO) gives its text
 //
 //==============================================================================
-function RX_MenuItem(const menu: Pmenu_t; const idx, x, y: integer; const selected: boolean): boolean;
+class function TRadixMenuRoutines.RX_MenuItem(const AMenu: Pmenu_t; const AIdx, AX, AY: integer; const ASelected: boolean): boolean;
 var
-  i: integer;
-  str: string;
+  LIndex: integer;
+  LStr: string;
 begin
   result := true;
-  if RX_MenuIsPictureMenu(menu) then
+  if RX_MenuIsPictureMenu(AMenu) then
     exit;
 
-  str := menu.menuitems[idx].name;
-  for i := 0 to NUMMENUWORDS - 1 do
-    if menuwords[i].patch = str then
+  LStr := AMenu.menuitems[AIdx].name;
+  for LIndex := 0 to NUMMENUWORDS - 1 do
+    if menuwords[LIndex].patch = LStr then
     begin
-      str := menuwords[i].text;
+      LStr := menuwords[LIndex].text;
       break;
     end;
-  if str = 'M_MUSVOL' then
-    str := 'Music Volume';
-  if menu.menuitems[idx].alttext <> '' then
-    str := string(menu.menuitems[idx].alttext);
+  if LStr = 'M_MUSVOL' then
+    LStr := 'Music Volume';
+  if AMenu.menuitems[AIdx].alttext <> '' then
+    LStr := string(AMenu.menuitems[AIdx].alttext);
 
-  if menu = rxmenus.main then
+  if AMenu = rxmenus.main then
   begin
     // the main menu of Rad-X: the items in the middle of the screen
-    if selected then
-      M_WriteBigTextOrangeCenter(y, str, SCN_TMP)
+    if ASelected then
+      M_WriteBigTextOrangeCenter(AY, LStr, SCN_TMP)
     else
-      M_WriteBigTextGrayCenter(y, str, SCN_TMP);
+      M_WriteBigTextGrayCenter(AY, LStr, SCN_TMP);
   end
-  else if menu.itemheight <= SMALLLINEHEIGHT then
-    TMenuRoutines.M_WriteWhiteText(x, y, str)
-  else if selected then
-    M_WriteBigTextOrange(x, y, str, SCN_TMP)
+  else if AMenu.itemheight <= SMALLLINEHEIGHT then
+    TMenuRoutines.M_WriteWhiteText(AX, AY, LStr)
+  else if ASelected then
+    M_WriteBigTextOrange(AX, AY, LStr, SCN_TMP)
   else
-    M_WriteBigTextGray(x, y, str, SCN_TMP);
+    M_WriteBigTextGray(AX, AY, LStr, SCN_TMP);
 end;
 
 //==============================================================================
@@ -406,9 +458,9 @@ end;
 // orange; the small menus keep the arrow of the engine
 //
 //==============================================================================
-function RX_MenuCursor(const menu: Pmenu_t; const idx: integer): boolean;
+class function TRadixMenuRoutines.RX_MenuCursor(const AMenu: Pmenu_t; const AIdx: integer): boolean;
 begin
-  result := (menu.itemheight > SMALLLINEHEIGHT) or RX_MenuIsPictureMenu(menu);
+  result := (AMenu.itemheight > SMALLLINEHEIGHT) or RX_MenuIsPictureMenu(AMenu);
 end;
 
 //==============================================================================
@@ -417,27 +469,27 @@ end;
 // menuextension_t.thermo
 //
 //==============================================================================
-function RX_MenuThermo(const x, y, thermWidth, thermDot, numdots: integer): boolean;
+class function TRadixMenuRoutines.RX_MenuThermo(const AX, AY, AThermWidth, AThermDot, ANumdots: integer): boolean;
 var
-  i: integer;
-  p: integer;
-  dots: integer;
+  LIndex: integer;
+  LP: integer;
+  LDots: integer;
 begin
-  RX_MenuFrame3d(x, y, x + thermWidth * 8 + 2, y + 10, 64, 80, 72);
+  RX_MenuFrame3d(AX, AY, AX + AThermWidth * 8 + 2, AY + 10, 64, 80, 72);
 
-  dots := numdots;
-  if dots <= 1 then
-    dots := thermWidth;
-  if dots < 2 then
-    dots := 2;
-  p := Round(thermDot / (dots - 1) * thermWidth * 8 + 1);
-  for i := 1 to thermWidth * 8 do
-    if not odd(i) then
+  LDots := ANumdots;
+  if LDots <= 1 then
+    LDots := AThermWidth;
+  if LDots < 2 then
+    LDots := 2;
+  LP := Round(AThermDot / (LDots - 1) * AThermWidth * 8 + 1);
+  for LIndex := 1 to AThermWidth * 8 do
+    if not odd(LIndex) then
     begin
-      if i < p then
-        RX_MenuVertLine(x + i, y + 2, y + 8, 136)
+      if LIndex < LP then
+        RX_MenuVertLine(AX + LIndex, AY + 2, AY + 8, 136)
       else
-        RX_MenuVertLine(x + i, y + 2, y + 8, 251);
+        RX_MenuVertLine(AX + LIndex, AY + 2, AY + 8, 251);
     end;
   result := true;
 end;
@@ -448,9 +500,9 @@ end;
 // menuextension_t.saveloadborder
 //
 //==============================================================================
-function RX_MenuSaveLoadBorder(const x, y: integer): boolean;
+class function TRadixMenuRoutines.RX_MenuSaveLoadBorder(const AX, AY: integer): boolean;
 begin
-  RX_MenuFrame3d(x - 6, y - 3, x + 24 * 8 + 6, y + 10, 64, 80, 72);
+  RX_MenuFrame3d(AX - 6, AY - 3, AX + 24 * 8 + 6, AY + 10, 64, 80, 72);
   result := true;
 end;
 
@@ -462,28 +514,28 @@ end;
 // saved games: it goes in the middle
 //
 //==============================================================================
-procedure RX_MenuDrawScreenShot(const screenshot: Pmenuscreenbuffer_t);
+class procedure TRadixMenuRoutines.RX_MenuDrawScreenShot(const AScreenshot: Pmenuscreenbuffer_t);
 const
   SHOT_X = 196 + (94 - MN_SCREENSHOTWIDTH) div 2;
   SHOT_Y = 14 + (72 - MN_SCREENSHOTHEIGHT) div 2;
 var
-  x, y, spos: integer;
-  b: byte;
+  LX, LY, LSpos: integer;
+  LB: byte;
 begin
-  if screenshot = nil then
+  if not Assigned(AScreenshot) then
     exit;
-  if not TImagingSaveThumbnailFormat.IsValid(screenshot^) then
+  if not TImagingSaveThumbnailFormat.IsValid(AScreenshot^) then
     exit;
 
-  for y := 0 to MN_SCREENSHOTHEIGHT - 1 do
+  for LY := 0 to MN_SCREENSHOTHEIGHT - 1 do
   begin
-    spos := (y + SHOT_Y) * 320 + SHOT_X;
-    for x := 0 to MN_SCREENSHOTWIDTH - 1 do
+    LSpos := (LY + SHOT_Y) * 320 + SHOT_X;
+    for LX := 0 to MN_SCREENSHOTWIDTH - 1 do
     begin
-      b := screenshot.Data[y * MN_SCREENSHOTWIDTH + x];
-      if b <> 0 then
-        screens[SCN_TMP][spos] := b;
-      inc(spos);
+      LB := AScreenshot.Data[LY * MN_SCREENSHOTWIDTH + LX];
+      if LB <> 0 then
+        screens[SCN_TMP][LSpos] := LB;
+      inc(LSpos);
     end;
   end;
 end;
@@ -494,42 +546,42 @@ end;
 // menuextension_t.loadsave: the screens of Rad-X on the picture SaveLoadScreen
 //
 //==============================================================================
-function RX_MenuLoadSave(const info: menuloadsave_t): boolean;
+class function TRadixMenuRoutines.RX_MenuLoadSave(const AInfo: menuloadsave_t): boolean;
 var
-  i: integer;
-  menu: Pmenu_t;
-  desc: string;
+  LIndex: integer;
+  LMenu: Pmenu_t;
+  LDesc: string;
 begin
-  if info.saving then
-    menu := rxmenus.save
+  if AInfo.saving then
+    LMenu := rxmenus.save
   else
-    menu := rxmenus.load;
+    LMenu := rxmenus.load;
 
   RX_MenuDrawPicture(0, 0, 'SaveLoadScreen');
-  if info.saving then
+  if AInfo.saving then
     M_WriteSmallText(270, 96, 'SAVE', SCN_TMP)
   else
     M_WriteSmallText(270, 96, 'LOAD', SCN_TMP);
 
-  for i := 0 to info.numslots - 1 do
+  for LIndex := 0 to AInfo.numslots - 1 do
   begin
-    desc := info.descriptions[i];
-    if info.itemon = i then
+    LDesc := AInfo.descriptions[LIndex];
+    if AInfo.itemon = LIndex then
     begin
-      RX_MenuDrawPicture(menu.x + ARROWXOFFS, menu.y + i * menu.itemheight + ARROWYOFFS, 'RightArrow');
-      RX_MenuDrawPicture(menu.x + (1 + SAVESTRINGSIZE) * 5 + ARROWXOFFS, menu.y + i * menu.itemheight + ARROWYOFFS,
+      RX_MenuDrawPicture(LMenu.x + ARROWXOFFS, LMenu.y + LIndex * LMenu.itemheight + ARROWYOFFS, 'RightArrow');
+      RX_MenuDrawPicture(LMenu.x + (1 + SAVESTRINGSIZE) * 5 + ARROWXOFFS, LMenu.y + LIndex * LMenu.itemheight + ARROWYOFFS,
         'LeftArrow');
     end;
-    M_WriteSmallText(menu.x, menu.y + menu.itemheight * i, desc, SCN_TMP);
+    M_WriteSmallText(LMenu.x, LMenu.y + LMenu.itemheight * LIndex, LDesc, SCN_TMP);
   end;
 
-  if info.entering then
-    if (info.slot >= 0) and (info.slot < info.numslots) then
+  if AInfo.entering then
+    if (AInfo.slot >= 0) and (AInfo.slot < AInfo.numslots) then
       if (TGameSession.GameTic div 18) mod 2 = 0 then
-        M_WriteSmallText(menu.x + M_SmallStringWidth(info.descriptions[info.slot]),
-          menu.y + menu.itemheight * info.slot, '_', SCN_TMP);
+        M_WriteSmallText(LMenu.x + M_SmallStringWidth(AInfo.descriptions[AInfo.slot]),
+          LMenu.y + LMenu.itemheight * AInfo.slot, '_', SCN_TMP);
 
-  RX_MenuDrawScreenShot(info.screenshot);
+  RX_MenuDrawScreenShot(AInfo.screenshot);
   result := true;
 end;
 
@@ -539,9 +591,9 @@ end;
 // menuextension_t.keyboardmode: the three presets give the same keys of Radix
 //
 //==============================================================================
-procedure RX_MenuKeyboardMode(const mode: integer);
+class procedure TRadixMenuRoutines.RX_MenuKeyboardMode(const AMode: integer);
 begin
-  if mode in [0, 1, 2] then
+  if AMode in [0, 1, 2] then
   begin
     key_afterburner := 47;
     key_plasmabomb := Ord('b');
@@ -554,11 +606,11 @@ end;
 // menuextension_t.bindingtext
 //
 //==============================================================================
-function RX_MenuBindingText(const text: string): string;
+class function TRadixMenuRoutines.RX_MenuBindingText(const AText: string): string;
 begin
-  if text = 'Jump' then
+  if AText = 'Jump' then
     result := 'Fly up'
-  else if text = 'Crouch' then
+  else if AText = 'Crouch' then
     result := 'Fly down'
   else
     result := '';
@@ -570,7 +622,7 @@ end;
 // The name is typed: the menu goes on as "New Game" of the engine does
 //
 //==============================================================================
-function RX_MenuPilotNameDone(choice: integer): pointer;
+class function TRadixMenuRoutines.RX_MenuPilotNameDone(AChoice: integer): pointer;
 begin
   result := nil;
   pilotStringEnter := false;
@@ -587,14 +639,14 @@ end;
 // "New Game": first the name of the pilot
 //
 //==============================================================================
-function RX_MenuNewGame(choice: integer): pointer;
+class function TRadixMenuRoutines.RX_MenuNewGame(AChoice: integer): pointer;
 begin
   result := nil;
   if TGameSession.NetGame and not TGameSession.DemoPlayback then
   begin
     // the engine tells why a new game cannot start
     if Assigned(rxnewgameroutine) then
-      rxnewgameroutine(choice);
+      rxnewgameroutine(AChoice);
     exit;
   end;
 
@@ -608,23 +660,23 @@ end;
 // RX_MenuDrawPilotName
 //
 //==============================================================================
-procedure RX_MenuDrawPilotName;
+class procedure TRadixMenuRoutines.RX_MenuDrawPilotName;
 const
   XPILOT = 12;
   YPILOT = 22;
 var
-  name: string;
+  LName: string;
 begin
   RX_MenuDrawPicture(0, 0, 'SelectEpisode');
   RX_MenuDrawPicture(PilotNameDef.x, PilotNameDef.y, 'PlayerNameBox');
 
-  name := string(pilotname);
-  M_WriteSmallText(PilotNameDef.x + XPILOT, PilotNameDef.y + YPILOT, name, SCN_TMP);
+  LName := string(pilotname);
+  M_WriteSmallText(PilotNameDef.x + XPILOT, PilotNameDef.y + YPILOT, LName, SCN_TMP);
 
   if pilotStringEnter then
-    if Length(name) < PILOTNAMESIZE then
+    if Length(LName) < PILOTNAMESIZE then
       if (TGameSession.GameTic div 18) mod 2 = 0 then
-        M_WriteSmallText(PilotNameDef.x + XPILOT + M_SmallStringWidth(name), PilotNameDef.y + YPILOT, '_', SCN_TMP);
+        M_WriteSmallText(PilotNameDef.x + XPILOT + M_SmallStringWidth(LName), PilotNameDef.y + YPILOT, '_', SCN_TMP);
 end;
 
 //==============================================================================
@@ -633,9 +685,9 @@ end;
 // menuextension_t.responder: the keys while the name of the pilot is typed
 //
 //==============================================================================
-function RX_MenuResponder(const ch: integer): boolean;
+class function TRadixMenuRoutines.RX_MenuResponder(const ACh: integer): boolean;
 var
-  c: integer;
+  LC: integer;
 begin
   result := false;
   if not pilotStringEnter then
@@ -648,7 +700,7 @@ begin
   end;
 
   result := true;
-  case ch of
+  case ACh of
     KEY_BACKSPACE:
       if Length(pilotname) > 0 then
         SetLength(pilotname, Length(pilotname) - 1);
@@ -661,10 +713,10 @@ begin
       RX_MenuPilotNameDone(0);
   else
     begin
-      c := Ord(toupper(Chr(ch and $FF)));
-      if (c = 32) or ((c - Ord(HU_FONTSTART) >= 0) and (c - Ord(HU_FONTSTART) < HU_FONTSIZE)) then
-        if (c >= 32) and (c <= 127) and (Length(pilotname) < PILOTNAMESIZE - 1) then
-          pilotname := pilotname + AnsiChar(c and $FF);
+      LC := Ord(toupper(Chr(ACh and $FF)));
+      if (LC = 32) or ((LC - Ord(HU_FONTSTART) >= 0) and (LC - Ord(HU_FONTSTART) < HU_FONTSIZE)) then
+        if (LC >= 32) and (LC <= 127) and (Length(pilotname) < PILOTNAMESIZE - 1) then
+          pilotname := pilotname + AnsiChar(LC and $FF);
     end;
   end;
 end;
@@ -675,7 +727,7 @@ end;
 // "Top Ten" of the main menu
 //
 //==============================================================================
-function RX_MenuTopTen(choice: integer): pointer;
+class function TRadixMenuRoutines.RX_MenuTopTen(AChoice: integer): pointer;
 begin
   result := nil;
   TMenuRoutines.M_SetupNextMenu(@TopTenDef);
@@ -686,7 +738,7 @@ end;
 // RX_MenuTopTenExit
 //
 //==============================================================================
-function RX_MenuTopTenExit(choice: integer): pointer;
+class function TRadixMenuRoutines.RX_MenuTopTenExit(AChoice: integer): pointer;
 begin
   result := nil;
   TMenuRoutines.M_SetupNextMenu(rxmenus.main);
@@ -697,7 +749,7 @@ end;
 // RX_MenuDrawTopTen
 //
 //==============================================================================
-procedure RX_MenuDrawTopTen;
+class procedure TRadixMenuRoutines.RX_MenuDrawTopTen;
 const
   AA_START = 18;
   NAME_START = 26;
@@ -709,9 +761,9 @@ const
   Y_START = 50;
   Y_SPACING = 12;
 var
-  i, y: integer;
-  score: TRadixScoreEntry;
-  s: string;
+  LIndex, LY: integer;
+  LScore: TRadixScoreEntry;
+  LS: string;
 begin
   RX_MenuDrawPicture(0, 0, 'TopTenScreen');
 
@@ -721,39 +773,39 @@ begin
   M_WriteSmallWhiteText(SKILL_START, Y_TITLE, 'Skill', SCN_TMP);
   M_WriteSmallWhiteText(SCORE_START, Y_TITLE, 'Score', SCN_TMP);
 
-  for i := 0 to RADIX_SCORE_COUNT - 1 do
-    if RX_ScoreTable.IsUsed(i) then
+  for LIndex := 0 to RADIX_SCORE_COUNT - 1 do
+    if RX_ScoreTable.IsUsed(LIndex) then
     begin
-      score := RX_ScoreTable[i];
-      y := Y_START + i * Y_SPACING;
+      LScore := RX_ScoreTable[LIndex];
+      LY := Y_START + LIndex * Y_SPACING;
 
-      s := itoa(i + 1);
-      M_WriteSmallWhiteText(AA_START - M_SmallStringWidth(s), y, s, SCN_TMP);
+      LS := itoa(LIndex + 1);
+      M_WriteSmallWhiteText(AA_START - M_SmallStringWidth(LS), LY, LS, SCN_TMP);
 
-      M_WriteSmallText(NAME_START, y, string(score.Name), SCN_TMP);
+      M_WriteSmallText(NAME_START, LY, string(LScore.Name), SCN_TMP);
 
-      case score.Episode of
-        1: s := 'THETA 2';
-        2: s := 'VEGEANCE';
-        3: s := 'THE VOID';
+      case LScore.Episode of
+        1: LS := 'THETA 2';
+        2: LS := 'VEGEANCE';
+        3: LS := 'THE VOID';
       else
-        s := itoa(score.Episode);
+        LS := itoa(LScore.Episode);
       end;
-      M_WriteSmallText(EPIDODE_START, y, s, SCN_TMP);
+      M_WriteSmallText(EPIDODE_START, LY, LS, SCN_TMP);
 
-      M_WriteSmallText(MAP_START, y, itoa(score.Map), SCN_TMP);
+      M_WriteSmallText(MAP_START, LY, itoa(LScore.Map), SCN_TMP);
 
-      case score.Skill of
-        0: s := 'Easiest';
-        1: s := 'Easy';
-        2: s := 'Normal';
-        3: s := 'Hard';
+      case LScore.Skill of
+        0: LS := 'Easiest';
+        1: LS := 'Easy';
+        2: LS := 'Normal';
+        3: LS := 'Hard';
       else
-        s := itoa(score.Skill);
+        LS := itoa(LScore.Skill);
       end;
-      M_WriteSmallText(SKILL_START, y, s, SCN_TMP);
+      M_WriteSmallText(SKILL_START, LY, LS, SCN_TMP);
 
-      M_WriteSmallText(SCORE_START, y, itoa(score.Rating), SCN_TMP);
+      M_WriteSmallText(SCORE_START, LY, itoa(LScore.Rating), SCN_TMP);
     end;
 end;
 
@@ -763,7 +815,7 @@ end;
 // "Gameplay" of the options menu
 //
 //==============================================================================
-function RX_MenuGameplay(choice: integer): pointer;
+class function TRadixMenuRoutines.RX_MenuGameplay(AChoice: integer): pointer;
 begin
   result := nil;
   TMenuRoutines.M_SetupNextMenu(@GameplayDef);
@@ -774,7 +826,7 @@ end;
 // RX_MenuDrawGameplay
 //
 //==============================================================================
-procedure RX_MenuDrawGameplay;
+class procedure TRadixMenuRoutines.RX_MenuDrawGameplay;
 begin
   RX_MenuDrawHeadLine(15, 'Options');
   RX_MenuDrawSubHeadLine(40, 'Gameplay');
@@ -786,7 +838,7 @@ end;
 // The numbers of the configuration file to the switches of the game
 //
 //==============================================================================
-procedure RX_MenuApplyGameplay;
+class procedure TRadixMenuRoutines.RX_MenuApplyGameplay;
 begin
   g_vanillalevel1neutroncannon := radix_cfg_vanillal1neutroncannon <> 0;
   g_vanillalevel1plasmaspreader := radix_cfg_vanillal1plasmaspreader <> 0;
@@ -801,17 +853,17 @@ end;
 // One routine for the items of the gameplay menu: each one has its switch
 //
 //==============================================================================
-function RX_MenuToggleGameplay(choice: integer): pointer;
+class function TRadixMenuRoutines.RX_MenuToggleGameplay(AChoice: integer): pointer;
 var
-  pb: PBoolean;
+  LPb: PBoolean;
 begin
   result := nil;
-  if (choice < 0) or (choice >= GameplayDef.numitems) then
+  if (AChoice < 0) or (AChoice >= GameplayDef.numitems) then
     exit;
-  pb := GameplayMenu[choice].pBoolVal;
-  if pb = nil then
+  LPb := GameplayMenu[AChoice].pBoolVal;
+  if not Assigned(LPb) then
     exit;
-  pb^ := not pb^;
+  LPb^ := not LPb^;
   radix_cfg_vanillal1neutroncannon := Ord(g_vanillalevel1neutroncannon);
   radix_cfg_vanillal1plasmaspreader := Ord(g_vanillalevel1plasmaspreader);
   radix_cfg_fastweaponrefire := Ord(g_fastweaponrefire);
@@ -824,16 +876,16 @@ end;
 // RX_MenuSetItem
 //
 //==============================================================================
-procedure RX_MenuSetItem(const pmi: Pmenuitem_t; const name: string; const routine: PmessageRoutine;
-  const pb: PBoolean; const key: char);
+class procedure TRadixMenuRoutines.RX_MenuSetItem(const APmi: Pmenuitem_t; const AName: string; const ARoutine: PmessageRoutine;
+  const APb: PBoolean; const AKey: char);
 begin
-  pmi.status := 1;
-  pmi.name := name;
-  pmi.cmd := '';
-  pmi.routine := routine;
-  pmi.pBoolVal := pb;
-  pmi.alphaKey := key;
-  pmi.alttext := '';
+  APmi.status := 1;
+  APmi.name := AName;
+  APmi.cmd := '';
+  APmi.routine := ARoutine;
+  APmi.pBoolVal := APb;
+  APmi.alphaKey := AKey;
+  APmi.alttext := '';
 end;
 
 //==============================================================================
@@ -841,22 +893,22 @@ end;
 // RX_MenuSetDef
 //
 //==============================================================================
-procedure RX_MenuSetDef(const def: Pmenu_t; const numitems: integer; const prev: Pmenu_t;
-  const items: Pmenuitem_tArray; const drawproc: PProcedure; const x, y, itemheight: integer;
-  const texturebk: boolean);
+class procedure TRadixMenuRoutines.RX_MenuSetDef(const ADef: Pmenu_t; const ANumitems: integer; const APrev: Pmenu_t;
+  const AItems: Pmenuitem_tArray; const ADrawproc: PProcedure; const AX, AY, AItemheight: integer;
+  const ATexturebk: boolean);
 begin
-  def.numitems := numitems;
-  def.prevMenu := prev;
-  def.leftMenu := nil;
-  def.rightMenu := nil;
-  def.menuitems := items;
-  def.drawproc := drawproc;
-  def.x := x;
-  def.y := y;
-  def.lastOn := 0;
-  def.itemheight := itemheight;
-  def.texturebk := texturebk;
-  def.runonselect := false;
+  ADef.numitems := ANumitems;
+  ADef.prevMenu := APrev;
+  ADef.leftMenu := nil;
+  ADef.rightMenu := nil;
+  ADef.menuitems := AItems;
+  ADef.drawproc := ADrawproc;
+  ADef.x := AX;
+  ADef.y := AY;
+  ADef.lastOn := 0;
+  ADef.itemheight := AItemheight;
+  ADef.texturebk := ATexturebk;
+  ADef.runonselect := false;
 end;
 
 //==============================================================================
@@ -865,63 +917,63 @@ end;
 // menuextension_t.init: the menus of the engine are made, Radix changes them
 //
 //==============================================================================
-procedure RX_MenuInit(const menus: menuset_t);
+class procedure TRadixMenuRoutines.RX_MenuInit(const AMenus: menuset_t);
 var
-  i, n: integer;
+  LIndex, LN: integer;
 begin
-  rxmenus := menus;
+  rxmenus := AMenus;
 
   RX_LoadScoreTable;
   RX_MenuApplyGameplay;
 
   // the picture of the skills has four buttons
-  if menus.newgame.numitems > 4 then
-    menus.newgame.numitems := 4;
-  if menus.newgame.lastOn > 3 then
-    menus.newgame.lastOn := 3;
+  if AMenus.newgame.numitems > 4 then
+    AMenus.newgame.numitems := 4;
+  if AMenus.newgame.lastOn > 3 then
+    AMenus.newgame.lastOn := 3;
 
   // the main menu: the items of the engine and "Top Ten" before the last one (quit); "New Game"
   // asks the name of the pilot first
-  n := menus.main.numitems;
-  if n > MAXMAINITEMS - 1 then
-    n := MAXMAINITEMS - 1;
-  for i := 0 to n - 2 do
-    rxmainmenu[i] := menus.main.menuitems[i];
-  RX_MenuSetItem(@rxmainmenu[n - 1], 'Top Ten', @RX_MenuTopTen, nil, 't');
-  rxmainmenu[n] := menus.main.menuitems[n - 1];
+  LN := AMenus.main.numitems;
+  if LN > MAXMAINITEMS - 1 then
+    LN := MAXMAINITEMS - 1;
+  for LIndex := 0 to LN - 2 do
+    rxmainmenu[LIndex] := AMenus.main.menuitems[LIndex];
+  RX_MenuSetItem(@rxmainmenu[LN - 1], 'Top Ten', @RX_MenuTopTen, nil, 't');
+  rxmainmenu[LN] := AMenus.main.menuitems[LN - 1];
   rxnewgameroutine := rxmainmenu[0].routine;
   rxmainmenu[0].routine := @RX_MenuNewGame;
-  menus.main.menuitems := Pmenuitem_tArray(@rxmainmenu);
-  menus.main.numitems := n + 1;
-  menus.main.y := DEF_MENU_ITEMS_START_Y;
-  menus.main.itemheight := MAINLINEHEIGHT;
+  AMenus.main.menuitems := Pmenuitem_tArray(@rxmainmenu);
+  AMenus.main.numitems := LN + 1;
+  AMenus.main.y := DEF_MENU_ITEMS_START_Y;
+  AMenus.main.itemheight := MAINLINEHEIGHT;
 
   // the options menu: one more item, "Gameplay"
-  n := menus.options.numitems;
-  if n > MAXOPTIONSITEMS - 1 then
-    n := MAXOPTIONSITEMS - 1;
-  for i := 0 to n - 1 do
-    rxoptionsmenu[i] := menus.options.menuitems[i];
-  RX_MenuSetItem(@rxoptionsmenu[n], 'Gameplay', @RX_MenuGameplay, nil, 'p');
-  menus.options.menuitems := Pmenuitem_tArray(@rxoptionsmenu);
-  menus.options.numitems := n + 1;
+  LN := AMenus.options.numitems;
+  if LN > MAXOPTIONSITEMS - 1 then
+    LN := MAXOPTIONSITEMS - 1;
+  for LIndex := 0 to LN - 1 do
+    rxoptionsmenu[LIndex] := AMenus.options.menuitems[LIndex];
+  RX_MenuSetItem(@rxoptionsmenu[LN], 'Gameplay', @RX_MenuGameplay, nil, 'p');
+  AMenus.options.menuitems := Pmenuitem_tArray(@rxoptionsmenu);
+  AMenus.options.numitems := LN + 1;
   // seven items of 16 lines: higher, clear of the cockpit
-  menus.options.y := OPTIONS_START_Y;
+  AMenus.options.y := OPTIONS_START_Y;
 
   // the load and save screens of Rad-X
-  menus.load.x := 26;
-  menus.load.y := 10;
-  menus.load.itemheight := SAVELOADLINEHEIGHT;
-  menus.save.x := 26;
-  menus.save.y := 10;
-  menus.save.itemheight := SAVELOADLINEHEIGHT;
+  AMenus.load.x := 26;
+  AMenus.load.y := 10;
+  AMenus.load.itemheight := SAVELOADLINEHEIGHT;
+  AMenus.save.x := 26;
+  AMenus.save.y := 10;
+  AMenus.save.itemheight := SAVELOADLINEHEIGHT;
 
   RX_MenuSetItem(@PilotNameMenu[0], 'Pilot name', @RX_MenuPilotNameDone, nil, 'p');
-  RX_MenuSetDef(@PilotNameDef, 1, menus.main, Pmenuitem_tArray(@PilotNameMenu), @RX_MenuDrawPilotName,
+  RX_MenuSetDef(@PilotNameDef, 1, AMenus.main, Pmenuitem_tArray(@PilotNameMenu), @RX_MenuDrawPilotName,
     108, 80, 16, false);
 
   RX_MenuSetItem(@TopTenMenu[0], 'Top Ten', @RX_MenuTopTenExit, nil, 't');
-  RX_MenuSetDef(@TopTenDef, 1, menus.main, Pmenuitem_tArray(@TopTenMenu), @RX_MenuDrawTopTen,
+  RX_MenuSetDef(@TopTenDef, 1, AMenus.main, Pmenuitem_tArray(@TopTenMenu), @RX_MenuDrawTopTen,
     DEF_MENU_ITEMS_START_X, DEF_MENU_ITEMS_START_Y, 16, true);
 
   RX_MenuSetItem(@GameplayMenu[0], '!Neutron cannon L1 vanilla fire', @RX_MenuToggleGameplay,
@@ -932,7 +984,7 @@ begin
   RX_MenuSetItem(@GameplayMenu[3], '!Big barrel death explosion', @RX_MenuToggleGameplay,
     @g_bigbarrelexplosion, 'b');
   RX_MenuSetItem(@GameplayMenu[4], '!Show briefing screen', @RX_MenuToggleGameplay, @showbriefingscreen, 's');
-  RX_MenuSetDef(@GameplayDef, 5, menus.options, Pmenuitem_tArray(@GameplayMenu), @RX_MenuDrawGameplay,
+  RX_MenuSetDef(@GameplayDef, 5, AMenus.options, Pmenuitem_tArray(@GameplayMenu), @RX_MenuDrawGameplay,
     DEF_MENU_ITEMS_START_X, 68, SMALLLINEHEIGHT, true);
 end;
 
@@ -941,7 +993,7 @@ end;
 // RX_MenuExtension
 //
 //==============================================================================
-function RX_MenuExtension: menuextension_t;
+class function TRadixMenuRoutines.RX_MenuExtension: menuextension_t;
 begin
   ZeroMemory(@result, SizeOf(menuextension_t));
   result.patch := @RX_MenuPatch;

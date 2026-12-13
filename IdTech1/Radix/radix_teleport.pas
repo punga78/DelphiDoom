@@ -10,9 +10,9 @@
 {                                                                              }
 {******************************************************************************}
 
-{$I Doom32.inc}
-
 unit radix_teleport;
+
+{$I Doom32.inc}
 
 interface
 
@@ -26,7 +26,21 @@ uses
 // Nothing without the actor MT_TELEPORTFORCEFIELD
 //
 //==============================================================================
-procedure RX_SpawnTeleportForceField(const mo: Pmobj_t);
+procedure RX_SpawnTeleportForceField(const AMo: Pmobj_t);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixTeleportRoutines = class sealed
+  public
+    /// <summary>
+    ///   The cloud of sparks around a craft that an action of the level teleports.
+    ///   Nothing without the actor MT_TELEPORTFORCEFIELD
+    /// </summary>
+    class procedure RX_SpawnTeleportForceField(const AMo: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -45,44 +59,49 @@ const
 var
   radixteleportforcefield_id: integer = -1;
 
+procedure RX_SpawnTeleportForceField(const AMo: Pmobj_t);
+begin
+  TRadixTeleportRoutines.RX_SpawnTeleportForceField(AMo);
+end;
+
 //==============================================================================
 //
 // RX_SpawnTeleportForceField
 //
 //==============================================================================
-procedure RX_SpawnTeleportForceField(const mo: Pmobj_t);
+class procedure TRadixTeleportRoutines.RX_SpawnTeleportForceField(const AMo: Pmobj_t);
 var
-  i: integer;
-  tt: Pmobj_t;
-  an: angle_t;
-  dist: integer;
-  rnd: integer;
+  LIndex: integer;
+  LTt: Pmobj_t;
+  LAn: angle_t;
+  LDist: integer;
+  LRnd: integer;
 begin
   if radixteleportforcefield_id < 0 then
     radixteleportforcefield_id := Info_GetMobjNumForName('MT_TELEPORTFORCEFIELD');
 
   if radixteleportforcefield_id >= 0 then
-    for i := 0 to TELEPORTDENSITY - 1 do
+    for LIndex := 0 to TELEPORTDENSITY - 1 do
     begin
       // one random number for each statement: the order must not depend on the compiler
-      an := Sys_Random * (FINEANGLES div 256);
-      dist := 32 + P_Random and 63;
-      rnd := P_Random;
-      tt := P_SpawnMobj(mo.x + dist * finecosine[an],
-                        mo.y + dist * finesine[an],
-                        mo.z + (rnd - 128) * FRACUNIT, radixteleportforcefield_id);
-      rnd := Sys_Random;
-      tt.momx := finecosine[an] * (256 + rnd) div 256;
-      rnd := Sys_Random;
-      tt.momy := finesine[an] * (256 + rnd) div 256;
-      rnd := P_Random;
-      if rnd < 128 then
-        tt.momz := mo.momz - Sys_Random * 1024
+      LAn := Sys_Random * (FINEANGLES div 256);
+      LDist := 32 + P_Random and 63;
+      LRnd := P_Random;
+      LTt := P_SpawnMobj(AMo.x + LDist * finecosine[LAn],
+                        AMo.y + LDist * finesine[LAn],
+                        AMo.z + (LRnd - 128) * FRACUNIT, radixteleportforcefield_id);
+      LRnd := Sys_Random;
+      LTt.momx := finecosine[LAn] * (256 + LRnd) div 256;
+      LRnd := Sys_Random;
+      LTt.momy := finesine[LAn] * (256 + LRnd) div 256;
+      LRnd := P_Random;
+      if LRnd < 128 then
+        LTt.momz := AMo.momz - Sys_Random * 1024
       else
-        tt.momz := mo.momz + Sys_Random * 1024;
+        LTt.momz := AMo.momz + Sys_Random * 1024;
     end;
 
-  RX_AmbientSound(mo.x, mo.y, 'radix/SndTelePort');
+  RX_AmbientSound(AMo.x, AMo.y, 'radix/SndTelePort');
 end;
 
 end.
