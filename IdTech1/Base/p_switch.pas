@@ -45,14 +45,24 @@ uses
 var
   buttonlist: array[0..MAXBUTTONS - 1] of button_t;
 
-//==============================================================================
-//
-// P_StartButton
-//
-// Start a button counting down till it turns off.
-//
-//==============================================================================
-procedure P_StartButton(line: Pline_t; w: bwhere_e; texture: integer; time: integer);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TButtonRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_StartButton
+    //
+    // Start a button counting down till it turns off.
+    //
+    //==============================================================================
+    class procedure P_StartButton(line: Pline_t; w: bwhere_e; texture: integer; time: integer); static;
+  end;
+
 
 implementation
 
@@ -65,7 +75,7 @@ uses
 // P_StartButton
 //
 //==============================================================================
-procedure P_StartButton(line: Pline_t; w: bwhere_e; texture: integer; time: integer);
+class procedure TButtonRoutines.P_StartButton(line: Pline_t; w: bwhere_e; texture: integer; time: integer);
 var
   i: integer;
 begin

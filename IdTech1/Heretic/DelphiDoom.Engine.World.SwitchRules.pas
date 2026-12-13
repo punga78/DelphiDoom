@@ -180,7 +180,7 @@ begin
       sides[line.sidenum[0]].toptexture := switchlist[i xor 1];
 
       if useAgain then
-        P_StartButton(line, top, switchlist[i], BUTTONTIME);
+        TButtonRoutines.P_StartButton(line, top, switchlist[i], BUTTONTIME);
 
       exit;
     end
@@ -192,7 +192,7 @@ begin
         sides[line.sidenum[0]].midtexture := switchlist[i xor 1];
 
         if useAgain then
-          P_StartButton(line, middle, switchlist[i], BUTTONTIME);
+          TButtonRoutines.P_StartButton(line, middle, switchlist[i], BUTTONTIME);
 
         exit;
       end
@@ -204,7 +204,7 @@ begin
           sides[line.sidenum[0]].bottomtexture := switchlist[i xor 1];
 
           if useAgain then
-            P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
+            TButtonRoutines.P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
 
           exit;
         end;

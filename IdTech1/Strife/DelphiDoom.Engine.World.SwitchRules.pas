@@ -414,7 +414,7 @@ begin
       sides[line.sidenum[0]].toptexture := switchlist[i xor 1];
 
       if useAgain then
-        P_StartButton(line, top, switchlist[i], BUTTONTIME);
+        TButtonRoutines.P_StartButton(line, top, switchlist[i], BUTTONTIME);
 
       if breakglass then
         TSwitchLocalRoutines.P_SpawnBrokenGlass(line);
@@ -442,7 +442,7 @@ begin
         end;
 
         if useAgain then
-          P_StartButton(line, middle, switchlist[i], BUTTONTIME);
+          TButtonRoutines.P_StartButton(line, middle, switchlist[i], BUTTONTIME);
 
         // villsa [STRIFE]: Mines Transmitter hack
         if sound = Ord(sfx_firxpl) then
@@ -479,7 +479,7 @@ begin
           sides[line.sidenum[0]].bottomtexture := switchlist[i xor 1];
 
           if useAgain then
-            P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
+            TButtonRoutines.P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
 
           if breakglass then
             TSwitchLocalRoutines.P_SpawnBrokenGlass(line);
