@@ -16,10 +16,10 @@ uses
 
 type
   /// <summary>
-  ///   Parity of R_BatchColorAdd32_MMX and R_BatchColorShade_AMD of TRendererMmx (in the 32 bit build the
-  ///   MMX and 3DNow assembler) with TPixelBatch, on every length and misalignment. The 3DNow
+  ///   Parity of R_BatchColorAdd32_MMX and R_BatchColorShade_AMD of TRendererMmx (Pascal since issue
+  ///   #266, the MMX and 3DNow assembler before) with TPixelBatch, on every length and misalignment. The 3DNow
   ///   instruction (pavgusb) does not exist on the processors of today (AMD took it away with
-  ///   Zen): then the assembler is not run and the Pascal function is checked against the formula
+  ///   Zen): then R_BatchColorShade_AMD returns False and the Pascal function is checked against the formula
   ///   of the instruction.
   /// </summary>
   [TestFixture]
