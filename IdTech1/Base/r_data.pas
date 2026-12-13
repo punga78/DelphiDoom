@@ -758,14 +758,14 @@ begin
 
   if LLump > 0 then
   begin
-    result := R_GetFixedColumn(PByteArray(NativeInt(TWadRoutines.W_CacheLumpNum(LLump, PU_LEVEL)) + LOffset), ATexture, AColumn, false);
+    result := TRendererFixedColumns.R_GetFixedColumn(PByteArray(NativeInt(TWadRoutines.W_CacheLumpNum(LLump, PU_LEVEL)) + LOffset), ATexture, AColumn, false);
     exit;
   end;
 
   if not Assigned(texturecomposite[ATexture]) then
     R_GenerateComposite(ATexture);
 
-  result := R_GetFixedColumn(PByteArray(NativeInt(texturecomposite[ATexture]) + LOffset), ATexture, AColumn, true);
+  result := TRendererFixedColumns.R_GetFixedColumn(PByteArray(NativeInt(texturecomposite[ATexture]) + LOffset), ATexture, AColumn, true);
 end;
 {$ENDIF}
 

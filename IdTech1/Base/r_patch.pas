@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_patch;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,13 +54,6 @@ procedure R_InitFixedColumn;
 
 //==============================================================================
 //
-// R_GetFixedColumn
-//
-//==============================================================================
-function R_GetFixedColumn(const src: PByteArray; const tex, col: integer; const multipatch: boolean): PByteArray;
-
-//==============================================================================
-//
 // R_EnableFixedColumn
 //
 //==============================================================================
@@ -72,6 +65,32 @@ procedure R_EnableFixedColumn;
 //
 //==============================================================================
 procedure R_DisableFixedColumn;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererFixedColumns = class sealed
+  public
+    /// <summary>Takes the column fixer of the composition root</summary>
+    class procedure R_ConfigureFixedColumn(const ABuilder: IImagingFixedColumnBuilder); static;
+    /// <summary>Creates the hash of the fixed columns</summary>
+    class procedure R_InitFixedColumn; static;
+    //==============================================================================
+    //
+    // R_GetFixedColumn
+    //
+    //==============================================================================
+    /// <summary>Column of a texture with the transparent holes repaired</summary>
+    class function R_GetFixedColumn(const ASrc: PByteArray; const ATex, ACol: integer; const AMultipatch: boolean): PByteArray; static;
+    /// <summary>Turns the column repair on</summary>
+    class procedure R_EnableFixedColumn; static;
+    /// <summary>Turns the column repair off</summary>
+    class procedure R_DisableFixedColumn; static;
+  private // not strict: the unit reaches them outside the class too
+    class function R_GetFixedColumnHash(const ATex, ACol: integer): LongWord; static;
+  end;
 
 implementation
 
@@ -87,7 +106,7 @@ const
 
 type
   Pfixedcolumnitem_t = ^fixedcolumnitem_t;
-  fixedcolumnitem_t = record
+  fixedcolumnitem_t = record // stile-ok: S06 nome storico
     tex, column: integer;
     size: integer;
     data: PByteArray;
@@ -99,12 +118,32 @@ var
   fix_col_enabled: boolean = true;
   fixed_builder: IImagingFixedColumnBuilder = nil;
 
+procedure R_ConfigureFixedColumn(const ABuilder: IImagingFixedColumnBuilder);
+begin
+  TRendererFixedColumns.R_ConfigureFixedColumn(ABuilder);
+end;
+
+procedure R_InitFixedColumn;
+begin
+  TRendererFixedColumns.R_InitFixedColumn;
+end;
+
+procedure R_EnableFixedColumn;
+begin
+  TRendererFixedColumns.R_EnableFixedColumn;
+end;
+
+procedure R_DisableFixedColumn;
+begin
+  TRendererFixedColumns.R_DisableFixedColumn;
+end;
+
 //==============================================================================
 //
 // R_ConfigureFixedColumn
 //
 //==============================================================================
-procedure R_ConfigureFixedColumn(const ABuilder: IImagingFixedColumnBuilder);
+class procedure TRendererFixedColumns.R_ConfigureFixedColumn(const ABuilder: IImagingFixedColumnBuilder);
 begin
   fixed_builder := ABuilder;
 end;
@@ -114,7 +153,7 @@ end;
 // R_InitFixedColumn
 //
 //==============================================================================
-procedure R_InitFixedColumn;
+class procedure TRendererFixedColumns.R_InitFixedColumn;
 begin
   ZeroMemory(@fixedcolumns, SizeOf(fixedcolumns));
 end;
@@ -125,12 +164,12 @@ end;
 // JVAL: Cantor pairing function (https://en.wikipedia.org/wiki/Pairing_function#Cantor_pairing_function)
 //
 //==============================================================================
-function R_GetFixedColumnHash(const tex, col: integer): LongWord;
+class function TRendererFixedColumns.R_GetFixedColumnHash(const ATex, ACol: integer): LongWord;
 var
-  l: LongWord;
+  LL: LongWord;
 begin
-  l := LongWord(tex + 1) + LongWord(col);
-  result := ((l * (l + 1)) div 2) and FIXEDCOLUMNMASK;
+  LL := LongWord(ATex + 1) + LongWord(ACol);
+  result := ((LL * (LL + 1)) div 2) and FIXEDCOLUMNMASK;
 end;
 
 //==============================================================================
@@ -138,127 +177,127 @@ end;
 // R_GetFixedColumn
 //
 //==============================================================================
-function R_GetFixedColumn(const src: PByteArray; const tex, col: integer; const multipatch: boolean): PByteArray;
+class function TRendererFixedColumns.R_GetFixedColumn(const ASrc: PByteArray; const ATex, ACol: integer; const AMultipatch: boolean): PByteArray;
 var
-  hash: LongWord;
-  h1, h2: integer;
-  item: Pfixedcolumnitem_t;
+  LHash: LongWord;
+  LH1, LH2: integer;
+  LItem: Pfixedcolumnitem_t;
 
   procedure _generatedata128;
   var
-    source, repeated: TArray<Byte>;
+    LSource, LRepeated: TArray<Byte>;
   begin
-    SetLength(source, h1);
-    memcpy(@source[0], src, h1);
+    SetLength(LSource, LH1);
+    memcpy(@LSource[0], ASrc, LH1);
     try
-      repeated := fixed_builder.Repeat128(source, 0, h1);
+      LRepeated := fixed_builder.Repeat128(LSource, 0, LH1);
     except
       on E: EImagingException do
-        I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, tex, col]);
+        I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, ATex, ACol]);
     end;
-    item.data := Z_Malloc(h2, PU_LEVEL, nil);
-    memcpy(item.data, @repeated[0], h2);
+    LItem.data := Z_Malloc(LH2, PU_LEVEL, nil);
+    memcpy(LItem.data, @LRepeated[0], LH2);
   end;
 
   procedure _generatedataTL;
   var
-    posts: PByteArray;
-    size: integer;
-    column, fixed: TArray<Byte>;
+    LPosts: PByteArray;
+    LSize: integer;
+    LColumn, LFixed: TArray<Byte>;
   begin
     // the posts end with 255 and each one takes its length plus 4 bytes
-    posts := PByteArray(NativeInt(src) - 3);
-    size := 0;
-    while posts[size] <> $FF do
-      size := size + posts[size + 1] + 4;
-    inc(size);
-    SetLength(column, size);
-    memcpy(@column[0], posts, size);
+    LPosts := PByteArray(NativeInt(ASrc) - 3);
+    LSize := 0;
+    while LPosts[LSize] <> $FF do
+      LSize := LSize + LPosts[LSize + 1] + 4;
+    inc(LSize);
+    SetLength(LColumn, LSize);
+    memcpy(@LColumn[0], LPosts, LSize);
     try
-      fixed := fixed_builder.FromPosts(column, 0, h2);
+      LFixed := fixed_builder.FromPosts(LColumn, 0, LH2);
     except
       on E: EImagingException do
-        I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, tex, col]);
+        I_Error('R_GetFixedColumn(): %s (texture %d, column %d)', [E.Message, ATex, ACol]);
     end;
-    item.data := Z_Malloc(h2, PU_LEVEL, nil);
-    if h2 > 0 then
-      memcpy(item.data, @fixed[0], h2);
+    LItem.data := Z_Malloc(LH2, PU_LEVEL, nil);
+    if LH2 > 0 then
+      memcpy(LItem.data, @LFixed[0], LH2);
   end;
 
 begin
   if not fix_col_enabled then
   begin
-    result := src;
+    result := ASrc;
     exit;
   end;
 
-  h1 := textures[tex].height;
-  if h1 = 128 then
+  LH1 := textures[ATex].height;
+  if LH1 = 128 then
   begin
-    result := src;
+    result := ASrc;
     exit;
   end;
 
-  if h1 in [2, 4, 8, 16, 32, 64] then
+  if LH1 in [2, 4, 8, 16, 32, 64] then
   begin
-    h2 := 128;
-    hash := R_GetFixedColumnHash(tex, col);
-    item := fixedcolumns[hash];
-    while item <> nil do
+    LH2 := 128;
+    LHash := R_GetFixedColumnHash(ATex, ACol);
+    LItem := fixedcolumns[LHash];
+    while Assigned(LItem) do
     begin
-      if (item.tex = tex) and (item.column = col) and (item.size = h2) then
+      if (LItem.tex = ATex) and (LItem.column = ACol) and (LItem.size = LH2) then
       begin
-        if item.data = nil then
+        if not Assigned(LItem.data) then
           _generatedata128;
-        result := item.data;
+        result := LItem.data;
         exit;
       end;
-      item := item.next;
+      LItem := LItem.next;
     end;
 
-    item := Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
-    item.tex := tex;
-    item.column := col;
-    item.size := h2;
+    LItem := Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
+    LItem.tex := ATex;
+    LItem.column := ACol;
+    LItem.size := LH2;
 
     _generatedata128;
 
-    item.next := fixedcolumns[hash];
-    fixedcolumns[hash] := item;
+    LItem.next := fixedcolumns[LHash];
+    fixedcolumns[LHash] := LItem;
 
-    result := item.data;
+    result := LItem.data;
   end
-  else if not multipatch then
+  else if not AMultipatch then
   begin
-    h2 := h1;
-    hash := R_GetFixedColumnHash(tex, col);
-    item := fixedcolumns[hash];
-    while item <> nil do
+    LH2 := LH1;
+    LHash := R_GetFixedColumnHash(ATex, ACol);
+    LItem := fixedcolumns[LHash];
+    while Assigned(LItem) do
     begin
-      if (item.tex = tex) and (item.column = col) and (item.size = h2) then
+      if (LItem.tex = ATex) and (LItem.column = ACol) and (LItem.size = LH2) then
       begin
-        if item.data = nil then
+        if not Assigned(LItem.data) then
           _generatedataTL;
-        result := item.data;
+        result := LItem.data;
         exit;
       end;
-      item := item.next;
+      LItem := LItem.next;
     end;
 
-    item := Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
-    item.tex := tex;
-    item.column := col;
-    item.size := h2;
+    LItem := Z_Malloc(SizeOf(fixedcolumnitem_t), PU_LEVEL, nil);
+    LItem.tex := ATex;
+    LItem.column := ACol;
+    LItem.size := LH2;
 
     _generatedataTL;
 
-    item.next := fixedcolumns[hash];
-    fixedcolumns[hash] := item;
+    LItem.next := fixedcolumns[LHash];
+    fixedcolumns[LHash] := LItem;
 
-    result := item.data;
+    result := LItem.data;
   end
   else
-    result := src;
+    result := ASrc;
 end;
 
 //==============================================================================
@@ -266,7 +305,7 @@ end;
 // R_EnableFixedColumn
 //
 //==============================================================================
-procedure R_EnableFixedColumn;
+class procedure TRendererFixedColumns.R_EnableFixedColumn;
 begin
   fix_col_enabled := true;
 end;
@@ -276,7 +315,7 @@ end;
 // R_DisableFixedColumn
 //
 //==============================================================================
-procedure R_DisableFixedColumn;
+class procedure TRendererFixedColumns.R_DisableFixedColumn;
 begin
   fix_col_enabled := false;
 end;
