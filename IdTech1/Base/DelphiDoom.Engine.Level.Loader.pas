@@ -351,7 +351,7 @@ begin
   TEasyAngleRoutines.P_AdjustEasyAngle;
 
   // JVAL: 20220222 - Easy wind
-  P_AdjustEasyWind;
+  TEasyWindRoutines.P_AdjustEasyWind;
 
   FRules.AfterThings;
   TPolyobjRoutines.PO_Init(AMapLump + Ord(ML_THINGS)); // Initialize the polyobjs

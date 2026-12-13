@@ -40,12 +40,22 @@ const
   MT_WIND_20 = 1163;
   MT_WIND_25 = 1164;
 
-//==============================================================================
-//
-// P_AdjustEasyWind
-//
-//==============================================================================
-procedure P_AdjustEasyWind;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TEasyWindRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_AdjustEasyWind
+    //
+    //==============================================================================
+    class procedure P_AdjustEasyWind; static;
+  end;
+
 
 implementation
 
@@ -62,7 +72,7 @@ uses
 // P_AdjustEasyWind
 //
 //==============================================================================
-procedure P_AdjustEasyWind;
+class procedure TEasyWindRoutines.P_AdjustEasyWind;
 const
   EASYWINDTAB: array[0..4] of integer = (2048 * 5, 2048 * 10, 2048 * 15, 2048 * 20, 2048 * 25);
 var
