@@ -21,6 +21,8 @@ type
   ///   characters
   /// </summary>
   TWadBuilder = class(TInterfacedObject, IWadBuilder)
+    strict private
+      class function Align(AValue: Integer): Integer; static;
   private
     type
       TBuilderLump = record
@@ -62,7 +64,7 @@ const
   SBadLumpIndex = 'Lump %d does not exist (there are %d)';
   DATA_ALIGNMENT = 4;
 
-function Align(AValue: Integer): Integer;
+class function TWadBuilder.Align(AValue: Integer): Integer;
 begin
   Result := (AValue + DATA_ALIGNMENT - 1) and not (DATA_ALIGNMENT - 1);
 end;
