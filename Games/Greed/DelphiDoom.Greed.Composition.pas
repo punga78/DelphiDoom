@@ -15,7 +15,10 @@ unit DelphiDoom.Greed.Composition;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf;
+  System.SysUtils, System.Classes, DelphiDoom.Greed.Types, DelphiDoom.Greed.Intf,
+  DelphiDoom.Clock.Intf, DelphiDoom.Greed.Frame.Intf, DelphiDoom.Greed.CommandState, DelphiDoom.Greed.Game,
+  DelphiDoom.Greed.Mouse.Intf, DelphiDoom.Input.Intf, DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.Win.Window,
+  DelphiDoom.Greed.Net.Intf;
 
 type
   /// <summary>What Greed32 -play was asked on the command line</summary>
@@ -98,13 +101,25 @@ type
       const ADataFolder: string; const AOptions: TGreedPlayOptions; ALoadedAsDemo: Boolean): Integer; static;
     class function PlayOn(const AArchive: IGreedArchive; const AFolders: array of string;
       const AOptions: TGreedPlayOptions; ADemo: Boolean): Integer; static;
+    class function NearestIndex(const APalette: TBytes; ARed, AGreen, ABlue: Integer): Byte; static;
+    class procedure AddAutoPlay(AScript: TStrings; AMaxTics, ASeed: Integer); static;
+    class function CreateScriptMouse(AScript: TStrings; out AScriptMouse: IGreedScriptMouse): IGreedMouse; static;
+    class function CreateWindowMouse(AWindow: TGameHostWinWindow; const AButtons: IGameHostMouseState;
+      out ADevice: IMouseDevice): IGreedMouse; static;
+    class function CreateJoystickControls(const AKeys: IGreedCommandSource;
+      AWindow: TGameHostWinWindow): IGreedCommandSource; static;
+    class function AttachNet(AGame: TGreedGame; const AOptions: TGreedPlayOptions): IGreedNetStart; static;
+    class function WaitNetStart(AGame: TGreedGame; const AStart: IGreedNetStart; const AClock: IClock;
+      const AInput: IGreedInput): Boolean; static;
+    class procedure DumpNet(AGame: TGreedGame; ALines: TStrings); static;
   public
     /// <summary>The name of the data file of the game</summary>
     const DataFileName = 'GREED.BLO';
     /// <summary>The archive GREED.BLO of the first folder that has it; EGreedNotFoundException if none</summary>
     class function OpenArchive(const AFolders: array of string): IGreedArchive; static;
     /// <summary>What saves maps and lumps as PNG files; the maps of the demos are looked for in AFolders</summary>
-    class function CreateExporter(const AArchive: IGreedArchive; const AFolders: array of string): IGreedPngExporter; static;
+    class function CreateExporter(const AArchive: IGreedArchive; const AFolders: array of string): IGreedPngExporter;
+      static;
     /// <summary>What says the kind of a lump</summary>
     class function CreateClassifier(const AArchive: IGreedArchive): IGreedLumpClassifier; static;
     /// <summary>
@@ -128,34 +143,30 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, DelphiDoom.Greed.Factory, DelphiDoom.Greed.PngEncoder,
-  DelphiDoom.Greed.PngExporter, DelphiDoom.Png.Provider, DelphiDoom.Png.IndexedEncoder,
-  DelphiDoom.Platform.Factory, DelphiDoom.Clock.Factory, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock,
-  DelphiDoom.Logging.Factory, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Actor.Types,
-  DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Palette, DelphiDoom.Greed.Frame.Intf,
-  DelphiDoom.Greed.Random, DelphiDoom.Greed.Render.Types, DelphiDoom.Greed.TopDownRenderer,
-  DelphiDoom.Greed.SpriteLogic.Intf, DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.Save.Intf,
-  DelphiDoom.Greed.SaveFolder, DelphiDoom.Greed.SaveGames, DelphiDoom.Greed.Sound.Intf,
-  DelphiDoom.Greed.SoundEffects, DelphiDoom.Greed.SoundVolumes, DelphiDoom.Greed.Music, DelphiDoom.Greed.PcmMixer,
-  DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.CommandState, DelphiDoom.Greed.GameView.Intf,
+  System.IOUtils, DelphiDoom.Greed.Factory, DelphiDoom.Greed.PngEncoder, DelphiDoom.Greed.PngExporter,
+  DelphiDoom.Png.Provider, DelphiDoom.Png.IndexedEncoder, DelphiDoom.Platform.Factory, DelphiDoom.Clock.Factory,
+  DelphiDoom.Clock.ManualClock, DelphiDoom.Logging.Factory, DelphiDoom.Greed.SaveTypes, DelphiDoom.Greed.Actor.Types,
+  DelphiDoom.Greed.LinkedPool, DelphiDoom.Greed.World.Intf, DelphiDoom.Greed.Palette, DelphiDoom.Greed.Random,
+  DelphiDoom.Greed.Render.Types, DelphiDoom.Greed.TopDownRenderer, DelphiDoom.Greed.SpriteLogic.Intf,
+  DelphiDoom.Greed.Level.Intf, DelphiDoom.Greed.Save.Intf, DelphiDoom.Greed.SaveFolder, DelphiDoom.Greed.SaveGames,
+  DelphiDoom.Greed.Sound.Intf, DelphiDoom.Greed.SoundEffects, DelphiDoom.Greed.SoundVolumes, DelphiDoom.Greed.Music,
+  DelphiDoom.Greed.PcmMixer, DelphiDoom.Greed.PlayerControl.Intf, DelphiDoom.Greed.GameView.Intf,
   DelphiDoom.Greed.GameRenderer.Intf, DelphiDoom.Greed.GameRendererFactory, DelphiDoom.Greed.Game.Intf,
-  DelphiDoom.Greed.Game, DelphiDoom.Greed.GameLoop, DelphiDoom.Greed.HostWindow, DelphiDoom.Greed.HostControls,
-  DelphiDoom.Greed.KeyBindings,
-  DelphiDoom.Greed.ScriptControls, DelphiDoom.Greed.PlainView, DelphiDoom.Greed.HudView, DelphiDoom.Greed.Hud.Intf, DelphiDoom.Greed.GameDump,
-  DelphiDoom.Greed.HostAudio, DelphiDoom.Greed.TrackerSongDecoder, DelphiDoom.Greed.DemoArchive,
-  DelphiDoom.Greed.Settings, DelphiDoom.Greed.Settings.Intf, DelphiDoom.Greed.SettingsStore,
-  DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.ApplicationScript, DelphiDoom.Greed.Application,
-  DelphiDoom.Greed.Screens, DelphiDoom.Greed.ScreenView, DelphiDoom.Greed.MenuHost, DelphiDoom.Greed.IntroHost,
-  DelphiDoom.Greed.EpisodeHost, DelphiDoom.Greed.HostKeyboard, DelphiDoom.Greed.Menu.Intf, DelphiDoom.Greed.Intro,
-  DelphiDoom.Greed.Demo.Types, DelphiDoom.Greed.Demo.Intf, DelphiDoom.Greed.Demo.Reader, DelphiDoom.Greed.Demo.Writer,
-  DelphiDoom.Greed.Demo.Recorder, DelphiDoom.Greed.Demo.Player,
-  DelphiDoom.Greed.Mouse.Intf, DelphiDoom.Greed.Mouse, DelphiDoom.Greed.MouseControls, DelphiDoom.Greed.MouseSettings,
-  DelphiDoom.Greed.ScriptMouse, DelphiDoom.Greed.ScriptMouseLine, DelphiDoom.Greed.JoystickControls,
-  DelphiDoom.Greed.HostMouse, DelphiDoom.Input.Intf, DelphiDoom.Input.Factory,
-  DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.MouseState, DelphiDoom.GameHost.EventFanOut,
-  DelphiDoom.GameHost.KeyState, DelphiDoom.GameHost.Win.Window, DelphiDoom.GameHost.Factory,
-  DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Transport.Intf, DelphiDoom.Net.NodeListParser, DelphiDoom.Net.WinsockTransport,
-  DelphiDoom.Greed.Net.Types, DelphiDoom.Greed.Net.Intf, DelphiDoom.Greed.Net.Factory;
+  DelphiDoom.Greed.GameLoop, DelphiDoom.Greed.HostWindow, DelphiDoom.Greed.HostControls, DelphiDoom.Greed.KeyBindings,
+  DelphiDoom.Greed.ScriptControls, DelphiDoom.Greed.PlainView, DelphiDoom.Greed.HudView, DelphiDoom.Greed.Hud.Intf,
+  DelphiDoom.Greed.GameDump, DelphiDoom.Greed.HostAudio, DelphiDoom.Greed.TrackerSongDecoder,
+  DelphiDoom.Greed.DemoArchive, DelphiDoom.Greed.Settings, DelphiDoom.Greed.Settings.Intf,
+  DelphiDoom.Greed.SettingsStore, DelphiDoom.Greed.Application.Intf, DelphiDoom.Greed.ApplicationScript,
+  DelphiDoom.Greed.Application, DelphiDoom.Greed.Screens, DelphiDoom.Greed.ScreenView, DelphiDoom.Greed.MenuHost,
+  DelphiDoom.Greed.IntroHost, DelphiDoom.Greed.EpisodeHost, DelphiDoom.Greed.HostKeyboard, DelphiDoom.Greed.Menu.Intf,
+  DelphiDoom.Greed.Intro, DelphiDoom.Greed.Demo.Types, DelphiDoom.Greed.Demo.Intf, DelphiDoom.Greed.Demo.Reader,
+  DelphiDoom.Greed.Demo.Writer, DelphiDoom.Greed.Demo.Recorder, DelphiDoom.Greed.Demo.Player, DelphiDoom.Greed.Mouse,
+  DelphiDoom.Greed.MouseControls, DelphiDoom.Greed.MouseSettings, DelphiDoom.Greed.ScriptMouse,
+  DelphiDoom.Greed.ScriptMouseLine, DelphiDoom.Greed.JoystickControls, DelphiDoom.Greed.HostMouse,
+  DelphiDoom.Input.Factory, DelphiDoom.GameHost.MouseState, DelphiDoom.GameHost.EventFanOut,
+  DelphiDoom.GameHost.KeyState, DelphiDoom.GameHost.Factory, DelphiDoom.Net.Transport.Types,
+  DelphiDoom.Net.Transport.Intf, DelphiDoom.Net.NodeListParser, DelphiDoom.Net.WinsockTransport,
+  DelphiDoom.Greed.Net.Types, DelphiDoom.Greed.Net.Factory;
 
 const
   SNetPeerCount = 'Greed32: a net game of %d players needs %d -netpeer, there are %d';
@@ -541,7 +552,7 @@ begin
 end;
 
 // The index of the palette whose color is the closest to the one asked for (the distance of the squares of the channels)
-function NearestIndex(const APalette: TBytes; ARed, AGreen, ABlue: Integer): Byte;
+class function TGreedComposition.NearestIndex(const APalette: TBytes; ARed, AGreen, ABlue: Integer): Byte;
 var
   LIndex, LDistance, LBest: Integer;
 begin
@@ -562,7 +573,7 @@ end;
 // The commands of -autoplay as a script: the player walks forward and now and then runs, turns (left or right for
 // a while), steps aside, shoots in bursts and uses what is in front of it. The lengths come from a linear
 // congruential generator of the seed, so the same seed gives the same game
-procedure AddAutoPlay(AScript: TStrings; AMaxTics, ASeed: Integer);
+class procedure TGreedComposition.AddAutoPlay(AScript: TStrings; AMaxTics, ASeed: Integer);
 const
   DEFAULT_TICS = 70 * 60 * 10;
   COMMANDS: array[0..6] of string = ('north', 'shift', 'east', 'west', 'fire', 'slideleft', 'slideright');
@@ -600,7 +611,7 @@ begin
   end;
 end;
 // the mouse of a script: the device that its lines move, read by the mouse of the game; nil without such lines
-function CreateScriptMouse(AScript: TStrings; out AScriptMouse: IGreedScriptMouse): IGreedMouse;
+class function TGreedComposition.CreateScriptMouse(AScript: TStrings; out AScriptMouse: IGreedScriptMouse): IGreedMouse;
 var
   LDevice: TGreedScriptMouse;
   LDeviceIntf: IMouseDevice;
@@ -616,7 +627,7 @@ begin
 end;
 
 // the mouse of the system in the window of the game; ADevice is to be shut down before the window goes
-function CreateWindowMouse(AWindow: TGameHostWinWindow; const AButtons: IGameHostMouseState;
+class function TGreedComposition.CreateWindowMouse(AWindow: TGameHostWinWindow; const AButtons: IGameHostMouseState;
   out ADevice: IMouseDevice): IGreedMouse;
 var
   LHost: TGreedHostMouse;
@@ -629,7 +640,8 @@ begin
 end;
 
 // SC.joystick: the first joystick of the system added to the keys (an extension, see TGreedJoystickControls)
-function CreateJoystickControls(const AKeys: IGreedCommandSource; AWindow: TGameHostWinWindow): IGreedCommandSource;
+class function TGreedComposition.CreateJoystickControls(const AKeys: IGreedCommandSource;
+  AWindow: TGameHostWinWindow): IGreedCommandSource;
 begin
   Result := TGreedJoystickControls.Create(AKeys, TInputFactory.CreateWindowsJoystick(
     function: THandle
@@ -640,7 +652,7 @@ end;
 
 // "-net": the UDP transport of IdTech1\Net to the other computers and the session of the game on it. The driver of
 // the DOS game is not there to say who plays: the command line does (-net <player> <players>)
-function AttachNet(AGame: TGreedGame; const AOptions: TGreedPlayOptions): IGreedNetStart;
+class function TGreedComposition.AttachNet(AGame: TGreedGame; const AOptions: TGreedPlayOptions): IGreedNetStart;
 var
   LPort, LColon: Integer;
   LPeer: string;
@@ -671,7 +683,7 @@ end;
 
 // NetWaitStart: the clock of the game follows the real one (70 tics a second) while the players look for each
 // other. False if the window was closed before the start
-function WaitNetStart(AGame: TGreedGame; const AStart: IGreedNetStart; const AClock: IClock;
+class function TGreedComposition.WaitNetStart(AGame: TGreedGame; const AStart: IGreedNetStart; const AClock: IClock;
   const AInput: IGreedInput): Boolean;
 var
   LBase: Integer;
@@ -689,7 +701,7 @@ begin
 end;
 
 // What a computer knows of the others at the end of a net game, for -dump
-procedure DumpNet(AGame: TGreedGame; ALines: TStrings);
+class procedure TGreedComposition.DumpNet(AGame: TGreedGame; ALines: TStrings);
 var
   LPlayer: Integer;
   LNet: IGreedNetLink;

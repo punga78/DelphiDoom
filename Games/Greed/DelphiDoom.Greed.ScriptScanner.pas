@@ -50,6 +50,7 @@ type
     function GetUpperToken: string;
     function ReachedEnd: Boolean;
     procedure ReadWord;
+    class function IsSeparator(AByte: Byte): Boolean; static; inline;
   public
     /// <summary>AText is the text as the scanner reads it (see NormalizeLines)</summary>
     constructor Create(const AText: TBytes);
@@ -89,7 +90,7 @@ const
   ASCII_QUOTE = Ord('"');
   ASCII_SLASH = Ord('/');
 
-function IsSeparator(AByte: Byte): Boolean; inline;
+class function TGreedScriptScanner.IsSeparator(AByte: Byte): Boolean;
 begin
   Result := (AByte = Ord('{')) or (AByte = Ord('}')) or (AByte = Ord('(')) or (AByte = Ord(')')) or
     (AByte = Ord(','));
