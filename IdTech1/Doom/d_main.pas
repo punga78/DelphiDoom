@@ -111,6 +111,11 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMainRoutines = class sealed
+{$IFDEF OPENGL}
+  strict private
+    /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
+    class procedure D_DisplayHU; static;
+{$ENDIF}
   public
     //==============================================================================
     //
@@ -912,30 +917,24 @@ var
 // D_Display
 //
 //==============================================================================
+{$IFNDEF OPENGL}
 class procedure TMainRoutines.D_Display;
-
-{$IFDEF OPENGL}
-
-//==============================================================================
-//
-// D_DisplayHU
-//
-//==============================================================================
-procedure D_DisplayHU;
+{$ELSE}
+class procedure TMainRoutines.D_DisplayHU;
 {$ENDIF}
 var
-  y: integer;
-  redrawsbar: boolean;
-  redrawbkscn: boolean;
-  palette: PByteArray;
-  drawhu: boolean;
-  nowtime: integer;
+  LY: integer;
+  LRedrawsbar: boolean;
+  LRedrawbkscn: boolean;
+  LPalette: PByteArray;
+  LDrawhu: boolean;
+  LNowtime: integer;
 {$IFNDEF OPENGL}
-  tics: integer;
-  wipe: boolean;
-  wipestart: integer;
-  done: boolean;
-  oldvideomode: videomode_t;
+  LTics: integer;
+  LWipe: boolean;
+  LWipestart: integer;
+  LDone: boolean;
+  LOldvideomode: videomode_t;
 {$ENDIF}
 begin
   if TGameSession.GameState = GS_ENDOOM then
@@ -954,9 +953,9 @@ begin
   if nodrawers then
     exit; // for comparative timing / profiling
 
-  redrawsbar := false;
-  redrawbkscn := false;
-  drawhu := false;
+  LRedrawsbar := false;
+  LRedrawbkscn := false;
+  LDrawhu := false;
 
   // change the view size if needed
   if setsizeneeded then
@@ -977,11 +976,11 @@ begin
   // save the current screen if about to wipe
   if Ord(TGameSession.GameState) <> wipegamestate then
   begin
-    wipe := true;
+    LWipe := true;
     wipe_StartScreen;
   end
   else
-    wipe := false;
+    LWipe := false;
 {$ENDIF}
 
   if (TGameSession.GameState = GS_LEVEL) and (TGameSession.GameTic <> 0) then
@@ -996,16 +995,16 @@ begin
           if amstate = am_only then
             AM_Drawer;
           if
-{$IFNDEF OPENGL}wipe or
+{$IFNDEF OPENGL}LWipe or
 {$ENDIF}((viewheight <> SCREENHEIGHT) and viewfullscreen) then
-            redrawsbar := true;
+            LRedrawsbar := true;
           if inhelpscreensstate and not inhelpscreens then
-            redrawsbar := true; // just put away the help screen
+            LRedrawsbar := true; // just put away the help screen
           viewfullscreen := viewheight = SCREENHEIGHT;
           if viewfullscreen then
-            TStatusBarRoutines.ST_Drawer(stdo_no, redrawsbar)
+            TStatusBarRoutines.ST_Drawer(stdo_no, LRedrawsbar)
           else
-            TStatusBarRoutines.ST_Drawer(stdo_full, redrawsbar);
+            TStatusBarRoutines.ST_Drawer(stdo_full, LRedrawsbar);
         end;
       end;
     GS_INTERMISSION:
@@ -1028,19 +1027,19 @@ begin
     end;
 {$ENDIF}
     if TGameSession.GameTic <> 0 then
-      drawhu := true;
+      LDrawhu := true;
   end
   else if Ord(TGameSession.GameState) <> TGameSession.OldGameState then
   begin
   // clean up border stuff
-    palette := V_ReadPalette(PU_STATIC);
+    LPalette := V_ReadPalette(PU_STATIC);
 {$IFDEF OPENGL}
-    I_SetPalette(palette);
-    V_SetPalette(palette);
+    I_SetPalette(LPalette);
+    V_SetPalette(LPalette);
 {$ELSE}
-    IV_SetPalette(palette);
+    IV_SetPalette(LPalette);
 {$ENDIF}
-    Z_ChangeTag(palette, PU_CACHE);
+    Z_ChangeTag(LPalette, PU_CACHE);
   end;
 
   // see if the border needs to be initially drawn
@@ -1063,12 +1062,12 @@ begin
         if borderdrawcount > 0 then
         begin
           TRendererDraw.R_DrawViewBorder; // erase old menu stuff
-          redrawbkscn := true;
+          LRedrawbkscn := true;
           dec(borderdrawcount);
         end;
       end
       else if TRendererMain.R_FullStOn and (TGameSession.GameTic <> 0) then
-        TStatusBarRoutines.ST_Drawer(stdo_small, redrawsbar);
+        TStatusBarRoutines.ST_Drawer(stdo_small, LRedrawsbar);
     end;
     // the display of a game without the status bar of Doom goes over view, automap and border
     if TGameSession.GameTic <> 0 then
@@ -1087,25 +1086,25 @@ begin
   if TGameSession.Paused then
   begin
     if amstate = am_only then
-      y := 4
+      LY := 4
     else
-      y := (viewwindowy * 200) div SCREENHEIGHT + 4;
-    V_DrawPatch((320 - 68) div 2, y, SCN_FG,
+      LY := (viewwindowy * 200) div SCREENHEIGHT + 4;
+    V_DrawPatch((320 - 68) div 2, LY, SCN_FG,
       'M_PAUSE', true);
   end;
 
-  if drawhu then
+  if LDrawhu then
     THudRoutines.HU_Drawer;
 
-  nowtime := I_GetTime;
+  LNowtime := I_GetTime;
 
   if isdiskbusy then
   begin
-    diskbusyend := nowtime + 4; // Display busy disk for a little...
+    diskbusyend := LNowtime + 4; // Display busy disk for a little...
     isdiskbusy := false;
   end;
 
-  if diskbusyend > nowtime then
+  if diskbusyend > LNowtime then
   begin
     // JVAL: Overlay Drawer before menus
     OVR_Drawer;
@@ -1119,12 +1118,12 @@ begin
     // Draw disk busy patch
     TRendererDraw.R_DrawDiskBusy; // Draw disk busy on top of console
   end
-  else if (diskbusyend <= nowtime) and (diskbusyend <> -1) then
+  else if (diskbusyend <= LNowtime) and (diskbusyend <> -1) then
   begin
-    if not redrawbkscn then
+    if not LRedrawbkscn then
     begin
       TRendererDraw.R_DrawViewBorder;
-      if drawhu then
+      if LDrawhu then
         THudRoutines.HU_Drawer;
     end;
 
@@ -1151,7 +1150,7 @@ begin
 
 {$IFNDEF OPENGL}
   // normal update
-  if not wipe then
+  if not LWipe then
   begin
     TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer
     exit;
@@ -1161,27 +1160,29 @@ begin
   wipe_EndScreen;
 
   wipedisplay := true;
-  wipestart := I_GetTime - 1;
+  LWipestart := I_GetTime - 1;
 
-  oldvideomode := videomode;
+  LOldvideomode := videomode;
   videomode := vm32bit;
   repeat
     repeat
-      nowtime := I_GetTime;
-      tics := nowtime - wipestart;
-    until tics <> 0;
-    wipestart := nowtime;
-    done := wipe_Ticker(tics);
+      LNowtime := I_GetTime;
+      LTics := LNowtime - LWipestart;
+    until LTics <> 0;
+    LWipestart := LNowtime;
+    LDone := wipe_Ticker(LTics);
     TMenuRoutines.M_Drawer;         // Menu is drawn even on top of wipes
     TMainLocalRoutines.D_Console.Draw;         // Console draw on top of wipes and menus
     TMainLocalRoutines.D_FinishUpdate;   // page flip or blit buffer
     THudRoutines.HU_DoFPSStuff;
-  until done;
-  videomode := oldvideomode;
+  until LDone;
+  videomode := LOldvideomode;
   wipedisplay := false;
 {$ENDIF}
 end;
 {$IFDEF OPENGL}
+
+class procedure TMainRoutines.D_Display;
 begin
   I_StartUpdate;
   THudRoutines.HU_DoFPSStuff;

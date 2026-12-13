@@ -32,6 +32,7 @@ unit ddc_base;
 interface
 
 uses
+  Windows,
   Classes,
   DelphiDoom.ScriptHost.Compiled;
 
@@ -39,62 +40,75 @@ const
   /// <summary>The version of the compiled scripts that the DLLs of the compilers write</summary>
   DDCVERSION = SCRIPT_COMPILED_VERSION;
 
-//==============================================================================
-//
-// dll_loadlibrary
-//
-//==============================================================================
-procedure dll_loadlibrary(const AGame: string);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface
+  /// </summary>
+  TDdcLibraryRoutines = class sealed
+  strict private
+    class function localLoadLibrary(ALibraryFileName: PChar): HMODULE; stdcall; static;
+    class function localFreeLibrary(var AModule: HMODULE): BOOL; stdcall; static;
+  public
+    /// <summary>Loads the compiler DLL of a game and keeps its handle.</summary>
+    class procedure dll_loadlibrary(const AGame: string); static;
+    /// <summary>Frees the compiler DLL held by the unit.</summary>
+    class procedure dll_freelibrary; static;
+    /// <summary>Compiles a script with the DLL of the game; the messages of the compiler come back.</summary>
+    class function dll_compile(const AGame: string; const ACode: string; var APCode: string; var AMessages: string): Boolean; static;
+    /// <summary>The units of the compiler with the declarations of each one (caller frees).</summary>
+    class function dll_getuntisfuncdeclarations(const AGame: string): TStringList; static;
+    /// <summary>The lines of a text export of the compiler DLL (caller frees).</summary>
+    class function dll_getpcharfunc(const AGame: string; const AFunctionPrefix: string): TStringList; static;
+    /// <summary>The disassembly of the compiled code.</summary>
+    class function dll_getdisassembly(const AGame: string; const APCode: string): string; static;
+  end;
 
-//==============================================================================
-//
-// dll_freelibrary
-//
-//==============================================================================
-procedure dll_freelibrary;
-
-//==============================================================================
-//
-// dll_compile
-//
-//==============================================================================
-function dll_compile(const AGame: string; const ACode: string; var APCode: string; var AMessages: string): Boolean;
-
-//==============================================================================
-//
-// dll_getuntisfuncdeclarations
-//
-//==============================================================================
-function dll_getuntisfuncdeclarations(const AGame: string): TStringList;
-
-//==============================================================================
-//
-// dll_getpcharfunc
-//
-//==============================================================================
-function dll_getpcharfunc(const AGame: string; const AFunctionPrefix: string): TStringList;
-
-//==============================================================================
-//
-// dll_getdisassembly
-//
-//==============================================================================
-function dll_getdisassembly(const AGame: string; const APCode: string): string;
 implementation
 
 uses
-  Windows,
   SysUtils;
 
 var
   inst: THandle = 0;
 
+type
+  dllcompilefunc_t =
+    function (
+      const _inp: PChar; const _inpsize: Integer;
+      var _out: PChar; var _outsize: Integer;
+      var _msgs: PChar; var _msgssize: Integer): Boolean; stdcall;
+
+type
+  dll_getavailableunits_t =
+    procedure (
+      var _out: PChar; var _outsize: Integer); stdcall;
+
+  dll_getunitfunctions_t =
+    procedure (
+      const _inp: PChar; const _inpsize: Integer;
+      var _out: PChar; var _outsize: Integer); stdcall;
+
+const
+  MAXALLOCSIZE = $100000; // 1 MB :)
+
+type
+  dll_getpchar_t =
+    procedure (
+      var _out: PChar; var _outsize: Integer); stdcall;
+
+type
+  dll_getdisassembly_t =
+    procedure (
+      const _inp: PChar; const _inpsize: Integer;
+      var _out: PChar; var _outsize: Integer); stdcall;
+
 //==============================================================================
 //
 // dll_loadlibrary
 //
 //==============================================================================
-procedure dll_loadlibrary(const AGame: string);
+class procedure TDdcLibraryRoutines.dll_loadlibrary(const AGame: string);
 var
   LLibraryName: string;
 begin
@@ -107,7 +121,7 @@ end;
 // dll_freelibrary
 //
 //==============================================================================
-procedure dll_freelibrary;
+class procedure TDdcLibraryRoutines.dll_freelibrary;
 begin
   if inst <> 0 then
   begin
@@ -124,7 +138,7 @@ var
 // localLoadLibrary
 //
 //==============================================================================
-function localLoadLibrary(ALibraryFileName: PChar): HMODULE; stdcall;
+class function TDdcLibraryRoutines.localLoadLibrary(ALibraryFileName: PChar): HMODULE; stdcall;
 begin
   if inst = 0 then
   begin
@@ -141,7 +155,7 @@ end;
 // localFreeLibrary
 //
 //==============================================================================
-function localFreeLibrary(var AModule: HMODULE): BOOL; stdcall;
+class function TDdcLibraryRoutines.localFreeLibrary(var AModule: HMODULE): BOOL; stdcall;
 begin
   if localload then
   begin
@@ -153,19 +167,12 @@ begin
     Result := False;
 end;
 
-type
-  dllcompilefunc_t =
-    function (
-      const _inp: PChar; const _inpsize: Integer;
-      var _out: PChar; var _outsize: Integer;
-      var _msgs: PChar; var _msgssize: Integer): Boolean; stdcall;
-
 //==============================================================================
 //
 // dll_compile
 //
 //==============================================================================
-function dll_compile(const AGame: string; const ACode: string; var APCode: string; var AMessages: string): Boolean;
+class function TDdcLibraryRoutines.dll_compile(const AGame: string; const ACode: string; var APCode: string; var AMessages: string): Boolean;
 var
   LCompile: dllcompilefunc_t;
   LLibraryName: string;
@@ -188,7 +195,7 @@ begin
   LCompile := GetProcAddress(inst, PChar(LFunctionName));
   if not Assigned(LCompile) then
   begin
-    localFreeLibrary(inst);
+    TDdcLibraryRoutines.localFreeLibrary(inst);
     AMessages := 'ERROR: ' + LFunctionName + '() could not be loaded. (incorrect version?)';
     Result := False;
     Exit;
@@ -238,25 +245,12 @@ end;
 
 // Returns a TStringList with the unit names
 // The Object list of each unit string is a TStrinList with the unit declarations
-type
-  dll_getavailableunits_t =
-    procedure (
-      var _out: PChar; var _outsize: Integer); stdcall;
-
-  dll_getunitfunctions_t =
-    procedure (
-      const _inp: PChar; const _inpsize: Integer;
-      var _out: PChar; var _outsize: Integer); stdcall;
-
-const
-  MAXALLOCSIZE = $100000; // 1 MB :)
-
 //==============================================================================
 //
 // dll_getuntisfuncdeclarations
 //
 //==============================================================================
-function dll_getuntisfuncdeclarations(const AGame: string): TStringList;
+class function TDdcLibraryRoutines.dll_getuntisfuncdeclarations(const AGame: string): TStringList;
 var
   LGetUnits: dll_getavailableunits_t;
   LGetUnitFunctions: dll_getunitfunctions_t;
@@ -272,7 +266,7 @@ var
   LFunctions: TStringList;
 begin
   LLibraryName := 'ddc_' + AGame + '.dll';
-  LInstance := localLoadLibrary(PChar(LLibraryName));
+  LInstance := TDdcLibraryRoutines.localLoadLibrary(PChar(LLibraryName));
   if LInstance = 0 then
   begin
     Result := nil;
@@ -283,7 +277,7 @@ begin
   LGetUnits := GetProcAddress(LInstance, PChar(LFunctionName));
   if not Assigned(LGetUnits) then
   begin
-    localFreeLibrary(LInstance);
+    TDdcLibraryRoutines.localFreeLibrary(LInstance);
     Result := nil;
     Exit;
   end;
@@ -292,7 +286,7 @@ begin
   LGetUnitFunctions := GetProcAddress(LInstance, PChar(LFunctionName));
   if not Assigned(LGetUnitFunctions) then
   begin
-    localFreeLibrary(LInstance);
+    TDdcLibraryRoutines.localFreeLibrary(LInstance);
     Result := nil;
     Exit;
   end;
@@ -332,20 +326,15 @@ begin
   FreeMem(LUnitNames, MAXALLOCSIZE);
   FreeMem(LDeclarations, MAXALLOCSIZE);
 
-  localFreeLibrary(LInstance);
+  TDdcLibraryRoutines.localFreeLibrary(LInstance);
 end;
-
-type
-  dll_getpchar_t =
-    procedure (
-      var _out: PChar; var _outsize: Integer); stdcall;
 
 //==============================================================================
 //
 // dll_getpcharfunc
 //
 //==============================================================================
-function dll_getpcharfunc(const AGame: string; const AFunctionPrefix: string): TStringList;
+class function TDdcLibraryRoutines.dll_getpcharfunc(const AGame: string; const AFunctionPrefix: string): TStringList;
 var
   LFunction: dll_getpchar_t;
   LInstance: THandle;
@@ -357,7 +346,7 @@ var
   LIndex: integer;
 begin
   LLibraryName := 'ddc_' + AGame + '.dll';
-  LInstance := localLoadLibrary(PChar(LLibraryName));
+  LInstance := TDdcLibraryRoutines.localLoadLibrary(PChar(LLibraryName));
   if LInstance = 0 then
   begin
     Result := nil;
@@ -368,7 +357,7 @@ begin
   LFunction := GetProcAddress(LInstance, PChar(LFunctionName));
   if not Assigned(LFunction) then
   begin
-    localFreeLibrary(LInstance);
+    TDdcLibraryRoutines.localFreeLibrary(LInstance);
     Result := nil;
     Exit;
   end;
@@ -389,21 +378,15 @@ begin
   Result.Text := LText;
 
   FreeMem(LBuffer, MAXALLOCSIZE);
-  localFreeLibrary(LInstance);
+  TDdcLibraryRoutines.localFreeLibrary(LInstance);
 end;
-
-type
-  dll_getdisassembly_t =
-    procedure (
-      const _inp: PChar; const _inpsize: Integer;
-      var _out: PChar; var _outsize: Integer); stdcall;
 
 //==============================================================================
 //
 // dll_getdisassembly
 //
 //==============================================================================
-function dll_getdisassembly(const AGame: string; const APCode: string): string;
+class function TDdcLibraryRoutines.dll_getdisassembly(const AGame: string; const APCode: string): string;
 var
   LFunction: dll_getdisassembly_t;
   LInstance: THandle;
@@ -418,7 +401,7 @@ begin
   Result := '';
 
   LLibraryName := 'ddc_' + AGame + '.dll';
-  LInstance := localLoadLibrary(PChar(LLibraryName));
+  LInstance := TDdcLibraryRoutines.localLoadLibrary(PChar(LLibraryName));
   if LInstance = 0 then
   begin
     Exit;
@@ -428,7 +411,7 @@ begin
   LFunction := GetProcAddress(LInstance, PChar(LFunctionName));
   if not Assigned(LFunction) then
   begin
-    localFreeLibrary(LInstance);
+    TDdcLibraryRoutines.localFreeLibrary(LInstance);
     Exit;
   end;
 
@@ -449,8 +432,7 @@ begin
 
   FreeMem(LBuffer, MAXALLOCSIZE);
   FreeMem(LInput, LInputLength);
-  localFreeLibrary(LInstance);
+  TDdcLibraryRoutines.localFreeLibrary(LInstance);
 end;
-
 
 end.

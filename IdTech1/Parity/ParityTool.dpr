@@ -28,13 +28,33 @@ const
     'ParityTool unpack <log.gz> <log>     unpacks a log'#13#10 +
     'ParityTool count <log>               number of lines of a log (comments left out)';
 
-function IsPacked(const AFileName: string): Boolean;
+type
+  /// <summary>
+  ///   The commands of the tool
+  /// </summary>
+  TParityToolProgram = class sealed
+  strict private
+    /// <summary>True when the file name ends with .gz</summary>
+    class function IsPacked(const AFileName: string): Boolean; static;
+    /// <summary>The bytes of a file; a .gz file is unpacked</summary>
+    class function ReadBytes(const AFileName: string): TBytes; static;
+    /// <summary>The lines of a log (.gz unpacked), split at the line feeds</summary>
+    class function ReadLines(const AFileName: string): TArray<string>; static;
+    /// <summary>Packs a file with gzip</summary>
+    class procedure Pack(const AInput, AOutput: string); static;
+    /// <summary>Unpacks a gzip file</summary>
+    class procedure Unpack(const AInput, AOutput: string); static;
+  public
+    /// <summary>Runs the command of the command line and returns the exit code</summary>
+    class function Run: Integer; static;
+  end;
+
+class function TParityToolProgram.IsPacked(const AFileName: string): Boolean;
 begin
   Result := SameText(ExtractFileExt(AFileName), '.gz');
 end;
 
-/// <summary>The bytes of a file; a .gz file is unpacked</summary>
-function ReadBytes(const AFileName: string): TBytes;
+class function TParityToolProgram.ReadBytes(const AFileName: string): TBytes;
 var
   LFile: TFileStream;
   LUnpacked: TZDecompressionStream;
@@ -68,7 +88,7 @@ begin
   end;
 end;
 
-function ReadLines(const AFileName: string): TArray<string>;
+class function TParityToolProgram.ReadLines(const AFileName: string): TArray<string>;
 var
   LBytes: TBytes;
   LText: string;
@@ -81,7 +101,7 @@ begin
     SetLength(Result, Length(Result) - 1);
 end;
 
-procedure Pack(const AInput, AOutput: string);
+class procedure TParityToolProgram.Pack(const AInput, AOutput: string);
 var
   LBytes: TBytes;
   LFile: TFileStream;
@@ -102,7 +122,7 @@ begin
   end;
 end;
 
-procedure Unpack(const AInput, AOutput: string);
+class procedure TParityToolProgram.Unpack(const AInput, AOutput: string);
 var
   LBytes: TBytes;
   LFile: TFileStream;
@@ -117,7 +137,7 @@ begin
   end;
 end;
 
-function Run: Integer;
+class function TParityToolProgram.Run: Integer;
 var
   LDifference: TParityDifference;
   LLines: TArray<string>;
@@ -163,7 +183,7 @@ end;
 
 begin
   try
-    ExitCode := Run;
+    ExitCode := TParityToolProgram.Run;
   except
     on E: Exception do
     begin

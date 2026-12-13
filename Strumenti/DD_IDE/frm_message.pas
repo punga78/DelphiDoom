@@ -29,14 +29,9 @@ type
     { Private declarations }
   public
     { Public declarations }
+    /// <summary>Shows a text of up to six lines in the message window</summary>
+    class procedure IDEMessage(const AText: string); static;
   end;
-
-//==============================================================================
-//
-// IDEMessage
-//
-//==============================================================================
-procedure IDEMessage(const AX: string);
 
 implementation
 
@@ -57,28 +52,28 @@ end;
 // IDEMessage
 //
 //==============================================================================
-procedure IDEMessage(const AX: string);
+class procedure TfrmMessage.IDEMessage(const AText: string);
 var
-  LS: TStringList;
-  LF: TfrmMessage;
+  LLines: TStringList;
+  LForm: TfrmMessage;
 begin
-  LS := TStringList.Create;
-  LS.Text := AX;
-  while LS.Count < 6 do
-    LS.Add('');
-  LF := TfrmMessage.Create(nil);
+  LLines := TStringList.Create;
+  LLines.Text := AText;
+  while LLines.Count < 6 do
+    LLines.Add('');
+  LForm := TfrmMessage.Create(nil);
   try
-    LF.Label1.Caption := LS.Strings[0];
-    LF.Label2.Caption := LS.Strings[1];
-    LF.Label3.Caption := LS.Strings[2];
-    LF.Label4.Caption := LS.Strings[3];
-    LF.Label5.Caption := LS.Strings[4];
-    LF.Label6.Caption := LS.Strings[5];
-    LF.ShowModal;
+    LForm.Label1.Caption := LLines.Strings[0];
+    LForm.Label2.Caption := LLines.Strings[1];
+    LForm.Label3.Caption := LLines.Strings[2];
+    LForm.Label4.Caption := LLines.Strings[3];
+    LForm.Label5.Caption := LLines.Strings[4];
+    LForm.Label6.Caption := LLines.Strings[5];
+    LForm.ShowModal;
   finally
-    LF.Free;
+    LForm.Free;
   end;
-  LS.Free;
+  LLines.Free;
 end;
 
 end.

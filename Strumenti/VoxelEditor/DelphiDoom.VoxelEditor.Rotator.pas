@@ -21,6 +21,12 @@ type
   ///   vxe_export). The sums of colors are meant to wrap (the unit has range and overflow checks off)
   /// </summary>
   TVoxelEditorRotator = class sealed
+  strict private
+    /// Round(AMid + (AX - AMid) * AFirst - (AZ - AMid) * ASecond) when ASubtract, with a plus before the last term
+    /// otherwise. The old code evaluated it in the 64 bits of mantissa of the 32 bit FPU: on a half (the rotations by
+    /// multiples of 90 degrees land on them) the intermediates decide whether it goes up or down. At 64 bit, where
+    /// Extended is a Double, the cells that are near a half are computed again in software with the same roundings
+    class function RotatedCell(const AMid: Double; AX, AZ: Integer; const AFirst, ASecond: Double; ASubtract: Boolean): Integer; static;
   public
     /// <summary>
     ///   Each cell takes the cell that the rotation by ATheta (radians) brings to it; a cell that comes from
@@ -39,11 +45,7 @@ implementation
 uses
   System.SysUtils, System.Math, DelphiDoom.MathCore.SoftExtended;
 
-// Round(AMid + (AX - AMid) * AFirst - (AZ - AMid) * ASecond) when ASubtract, with a plus before the last term
-// otherwise. The old code evaluated it in the 64 bits of mantissa of the 32 bit FPU: on a half (the rotations by
-// multiples of 90 degrees land on them) the intermediates decide whether it goes up or down. At 64 bit, where
-// Extended is a Double, the cells that are near a half are computed again in software with the same roundings
-function RotatedCell(const AMid: Double; AX, AZ: Integer; const AFirst, ASecond: Double; ASubtract: Boolean): Integer;
+class function TVoxelEditorRotator.RotatedCell(const AMid: Double; AX, AZ: Integer; const AFirst, ASecond: Double; ASubtract: Boolean): Integer;
 {$IF SizeOf(Extended) > SizeOf(Double)}
 begin
   if ASubtract then

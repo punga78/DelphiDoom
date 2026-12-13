@@ -22,6 +22,9 @@ type
   ///   gave the same result
   /// </summary>
   TVoxelEditorOperations = class sealed
+  strict private
+    /// <summary>The value limited to a byte</summary>
+    class function ClampByte(AValue: Integer): Integer; static; inline;
   public
     /// <summary>A voxel that has a voxel on each of its six sides, inside the cube, is emptied (the outer cells never are)</summary>
     class procedure RemoveNonVisible(const AModel: TVoxelEditorModel); static;
@@ -64,7 +67,7 @@ uses
   System.SysUtils, System.Math, System.Generics.Collections,
   DelphiDoom.VoxelEditor.Palettes;
 
-function ClampByte(AValue: Integer): Integer; inline;
+class function TVoxelEditorOperations.ClampByte(AValue: Integer): Integer;
 begin
   if AValue < 0 then
     Result := 0

@@ -12,12 +12,13 @@ interface
 const
   IDEVERSION = '1.0';
 
-//==============================================================================
-//
-// I_VersionBuilt
-//
-//==============================================================================
-function I_VersionBuilt(const AFileName: string = ''): string;
+type
+  /// <summary>The version of the files of the editor</summary>
+  TIdeVersionRoutines = class sealed
+  public
+    /// <summary>The FileVersion of a file (of the program when the name is empty), '' when it has none</summary>
+    class function I_VersionBuilt(const AFileName: string = ''): string; static;
+  end;
 
 implementation
 
@@ -30,7 +31,7 @@ uses
 // I_VersionBuilt
 //
 //==============================================================================
-function I_VersionBuilt(const AFileName: string = ''): string;
+class function TIdeVersionRoutines.I_VersionBuilt(const AFileName: string): string;
 var
   LFileName: string;
   LVsize: LongWord;

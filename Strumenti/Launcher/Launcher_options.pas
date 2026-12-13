@@ -45,9 +45,9 @@ type
     { Private declarations }
   public
     { Public declarations }
+    /// <summary>The window of the options; true when the user confirmed</summary>
+    class function OptionsFormDlg: boolean; static;
   end;
-
-function OptionsFormDlg: boolean;
 
 implementation
 
@@ -58,7 +58,7 @@ uses
   Launcher_defs,
   Launcher_gameproperties;
 
-function OptionsFormDlg: boolean;
+class function TOptionsForm.OptionsFormDlg: boolean;
 var
   LFrm: TOptionsForm;
   LI: integer;
@@ -130,7 +130,7 @@ begin
     LIdx := ListView1.Selected.Index;
     if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
     begin
-      if GamePropertiesDialog(@gameinfo[LIdx]) then
+      if TGamePropertiesForm.GamePropertiesDialog(@gameinfo[LIdx]) then
       begin
         ListView1.Items[LIdx].Caption := gameinfo[LIdx].description;
         ListView1.Items[LIdx].ImageIndex := Ord(gameinfo[LIdx].gameengine);

@@ -61,22 +61,22 @@ function TDdcIdeLibrary.Compile(const AGame, ASource: string; out APCode, AMessa
 begin
   APCode := '';
   AMessages := '';
-  Result := dll_compile(TIdeGames.CompilerGame(AGame), ASource, APCode, AMessages);
+  Result := TDdcLibraryRoutines.dll_compile(TIdeGames.CompilerGame(AGame), ASource, APCode, AMessages);
 end;
 
 function TDdcIdeLibrary.Disassemble(const AGame, APCode: string): string;
 begin
-  Result := dll_getdisassembly(TIdeGames.CompilerGame(AGame), APCode);
+  Result := TDdcLibraryRoutines.dll_getdisassembly(TIdeGames.CompilerGame(AGame), APCode);
 end;
 
 procedure TDdcIdeLibrary.Open(const AGame: string);
 begin
-  dll_loadlibrary(TIdeGames.CompilerGame(AGame));
+  TDdcLibraryRoutines.dll_loadlibrary(TIdeGames.CompilerGame(AGame));
 end;
 
 procedure TDdcIdeLibrary.Close;
 begin
-  dll_freelibrary;
+  TDdcLibraryRoutines.dll_freelibrary;
 end;
 
 function TDdcIdeLibrary.TryGetLines(const AData: TIdeLibraryData; const AGame: string;
@@ -84,7 +84,7 @@ function TDdcIdeLibrary.TryGetLines(const AData: TIdeLibraryData; const AGame: s
 var
   LList: TStringList;
 begin
-  LList := dll_getpcharfunc(TIdeGames.CompilerGame(AGame), EXPORT_PREFIXES[AData]);
+  LList := TDdcLibraryRoutines.dll_getpcharfunc(TIdeGames.CompilerGame(AGame), EXPORT_PREFIXES[AData]);
   Result := Assigned(LList);
   if not Result then
   begin
@@ -105,7 +105,7 @@ var
   LIndex: Integer;
   LDeclarations: TStringList;
 begin
-  LUnits := dll_getuntisfuncdeclarations(TIdeGames.CompilerGame(AGame));
+  LUnits := TDdcLibraryRoutines.dll_getuntisfuncdeclarations(TIdeGames.CompilerGame(AGame));
   Result := Assigned(LUnits);
   if not Result then
   begin

@@ -11,12 +11,21 @@ unit cmdline_compiler;
 
 interface
 
-//==============================================================================
-//
-// CmdLineCompiler
-//
-//==============================================================================
-procedure CmdLineCompiler;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface
+  /// </summary>
+  TDdcCommandLineRoutines = class sealed
+  strict private
+    class function CheckParam(const AParameter: string): Integer; static;
+    class procedure ShowHelp; static;
+    class procedure PressAnyKeyToContinue; static;
+    class procedure CmdLineCompilerMain; static;
+  public
+    /// <summary>Runs the command line compiler: reads the arguments, compiles and waits if asked.</summary>
+    class procedure CmdLineCompiler; static;
+  end;
 
 implementation
 
@@ -34,7 +43,7 @@ const
 // CheckParam
 //
 //==============================================================================
-function CheckParam(const AParameter: string): Integer;
+class function TDdcCommandLineRoutines.CheckParam(const AParameter: string): Integer;
 var
   LIndex: integer;
   LUpper: string;
@@ -57,7 +66,7 @@ var
 // ShowHelp
 //
 //==============================================================================
-procedure ShowHelp;
+class procedure TDdcCommandLineRoutines.ShowHelp;
 begin
   Writeln;
   Writeln('Usage:');
@@ -83,7 +92,7 @@ end;
 // PressAnyKeyToContinue
 //
 //==============================================================================
-procedure PressAnyKeyToContinue;
+class procedure TDdcCommandLineRoutines.PressAnyKeyToContinue;
 var
   LKey: byte;
 begin
@@ -101,7 +110,7 @@ end;
 // CmdLineCompilerMain
 //
 //==============================================================================
-procedure CmdLineCompilerMain;
+class procedure TDdcCommandLineRoutines.CmdLineCompilerMain;
 var
   LVersion: string;
   LInputName: string;
@@ -199,7 +208,7 @@ begin
 
   LPCode := '';
   LMessages := '';
-  LCompiled := dll_compile(LGame, LCode, LPCode, LMessages);
+  LCompiled := TDdcLibraryRoutines.dll_compile(LGame, LCode, LPCode, LMessages);
   Writeln(LMessages);
 
   if LCompiled then
@@ -236,11 +245,11 @@ end;
 // CmdLineCompiler
 //
 //==============================================================================
-procedure CmdLineCompiler;
+class procedure TDdcCommandLineRoutines.CmdLineCompiler;
 begin
-  CmdLineCompilerMain;
-  if forcewait or (CheckParam('-wait') > 0) then
-    PressAnyKeyToContinue;
+  TDdcCommandLineRoutines.CmdLineCompilerMain;
+  if forcewait or (TDdcCommandLineRoutines.CheckParam('-wait') > 0) then
+    TDdcCommandLineRoutines.PressAnyKeyToContinue;
 end;
 
 end.

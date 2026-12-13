@@ -12,26 +12,10 @@ interface
 uses
   classes;
 
-procedure GetWadMapNames(const AWadfile: string; AList: TStringList);
-
-procedure GetWadDemoNames(const AWadfile: string; AList: TStringList);
-
-function GetMapNameInfo(const AMapname: string; var AEpisode, AMap: integer): boolean;
-
-function IsIWAD(const AFileName: string): boolean;
-
-function IsPWAD(const AFileName: string): boolean;
-
-function IsPak(const AFileName: string): boolean;
-
-implementation
-
-uses
-  SysUtils;
-
 type
   char8_t = array[0..7] of char;
 
+  // stile-ok: S06 layout of a lump of a WAD, historic name
   filelump_t = packed record
     filepos: integer;
     size: integer;
@@ -41,7 +25,52 @@ type
   Tfilelump_tArray = packed array[0..$FFFF] of filelump_t;
   Pfilelump_tArray = ^Tfilelump_tArray;
 
-function LumpName(const ALump: filelump_t): string;
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface
+  /// </summary>
+  // stile-ok: S05 the record of the lumps is only for the class of this unit
+  TLauncherWadRoutines = class sealed
+  strict private
+    class function LumpName(const ALump: filelump_t): string; static;
+  public
+    /// <summary>The names of the maps of a WAD, sorted.</summary>
+    class procedure GetWadMapNames(const AWadfile: string; AList: TStringList); static;
+    /// <summary>The names of the demos of a WAD, sorted.</summary>
+    class procedure GetWadDemoNames(const AWadfile: string; AList: TStringList); static;
+    /// <summary>Episode and map of a map name (ExMy or MAPxx).</summary>
+    class function GetMapNameInfo(const AMapname: string; var AEpisode, AMap: integer): boolean; static;
+    /// <summary>True when the file is an IWAD.</summary>
+    class function IsIWAD(const AFileName: string): boolean; static;
+    /// <summary>True when the file is a PWAD.</summary>
+    class function IsPWAD(const AFileName: string): boolean; static;
+    /// <summary>True when the file is a PAK, WAD2, WAD3 or ZIP.</summary>
+    class function IsPak(const AFileName: string): boolean; static;
+  end;
+
+implementation
+
+uses
+  SysUtils;
+
+const
+  IWAD = integer(Ord('I') or
+                (Ord('W') shl 8) or
+                (Ord('A') shl 16) or
+                (Ord('D') shl 24));
+
+  PWAD = integer(Ord('P') or
+                (Ord('W') shl 8) or
+                (Ord('A') shl 16) or
+                (Ord('D') shl 24));
+
+const
+  Pakid: Longint = $4B434150;   // 'PACK' In Hex!
+  WAD2id: LongInt = $32444157;  // 'WAD2' in Hex!
+  WAD3id: LongInt = $33444157;  // 'WAD3' in Hex!
+  ZIPFILESIGNATURE = $04034b50;
+
+class function TLauncherWadRoutines.LumpName(const ALump: filelump_t): string;
 var
   LI: integer;
 begin
@@ -59,7 +88,7 @@ begin
   end;
 end;
 
-procedure GetWadMapNames(const AWadfile: string; AList: TStringList);
+class procedure TLauncherWadRoutines.GetWadMapNames(const AWadfile: string; AList: TStringList);
 var
   LI: integer;
   LF: TFileStream;
@@ -89,7 +118,7 @@ begin
 
     for LI := 0 to LNumlumps - 1 do
     begin
-      LStmp := LumpName(LLumps[LI]);
+      LStmp := TLauncherWadRoutines.LumpName(LLumps[LI]);
       if Length(LStmp) = 4 then
       begin
         if (LStmp[1] = 'E') and (LStmp[3] = 'M') then
@@ -115,7 +144,7 @@ begin
   AList.Sort;
 end;
 
-procedure GetWadDemoNames(const AWadfile: string; AList: TStringList);
+class procedure TLauncherWadRoutines.GetWadDemoNames(const AWadfile: string; AList: TStringList);
 var
   LI: integer;
   LF: TFileStream;
@@ -146,7 +175,7 @@ begin
 
     for LI := 0 to LNumlumps - 1 do
     begin
-      LStmp := LumpName(LLumps[LI]);
+      LStmp := TLauncherWadRoutines.LumpName(LLumps[LI]);
       if Length(LStmp) = 5 then
       begin
         if (LStmp[1] = 'D') and (LStmp[2] = 'E') and
@@ -164,7 +193,7 @@ begin
   AList.Sort;
 end;
 
-function GetMapNameInfo(const AMapname: string; var AEpisode, AMap: integer): boolean;
+class function TLauncherWadRoutines.GetMapNameInfo(const AMapname: string; var AEpisode, AMap: integer): boolean;
 var
   LStmp, LStmp2: string;
 begin
@@ -197,18 +226,7 @@ begin
   end;
 end;
 
-const
-  IWAD = integer(Ord('I') or
-                (Ord('W') shl 8) or
-                (Ord('A') shl 16) or
-                (Ord('D') shl 24));
-
-  PWAD = integer(Ord('P') or
-                (Ord('W') shl 8) or
-                (Ord('A') shl 16) or
-                (Ord('D') shl 24));
-
-function IsIWAD(const AFileName: string): boolean;
+class function TLauncherWadRoutines.IsIWAD(const AFileName: string): boolean;
 var
   LF: TFileStream;
   LId: integer;
@@ -224,7 +242,7 @@ begin
   end;
 end;
 
-function IsPWAD(const AFileName: string): boolean;
+class function TLauncherWadRoutines.IsPWAD(const AFileName: string): boolean;
 var
   LF: TFileStream;
   LId: integer;
@@ -240,13 +258,7 @@ begin
   end;
 end;
 
-const
-  Pakid: Longint = $4B434150;   // 'PACK' In Hex!
-  WAD2id: LongInt = $32444157;  // 'WAD2' in Hex!
-  WAD3id: LongInt = $33444157;  // 'WAD3' in Hex!
-  ZIPFILESIGNATURE = $04034b50;
-
-function IsPak(const AFileName: string): boolean;
+class function TLauncherWadRoutines.IsPak(const AFileName: string): boolean;
 var
   LF: TFileStream;
   LId: integer;

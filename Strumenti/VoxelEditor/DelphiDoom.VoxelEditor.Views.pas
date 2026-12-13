@@ -21,6 +21,9 @@ type
   ///   pointers of the old code into the cube are indexes of its cells here
   /// </summary>
   TVoxelEditorViews = class sealed
+  strict private
+    /// <summary>The value limited to the size of the model</summary>
+    class function Clamp(AValue, ASize: Integer): Integer; static; inline;
   public
     /// <summary>The picture of a view: the color of the first voxel that each ray meets (0 if none)</summary>
     class function GetView(const AModel: TVoxelEditorModel; AView: TVoxelEditorView): TVoxelEditorImage; static;
@@ -44,7 +47,7 @@ implementation
 uses
   System.Math;
 
-function Clamp(AValue, ASize: Integer): Integer; inline;
+class function TVoxelEditorViews.Clamp(AValue, ASize: Integer): Integer;
 begin
   if AValue < 0 then
     Result := 0

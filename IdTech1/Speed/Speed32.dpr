@@ -31,7 +31,19 @@ uses
   DelphiDoom.Speed.RaceSimulation in 'DelphiDoom.Speed.RaceSimulation.pas',
   DelphiDoom.Speed.Composition in 'DelphiDoom.Speed.Composition.pas';
 
-procedure ShowUsage;
+type
+  /// <summary>
+  ///   The routines of the program
+  /// </summary>
+  TSpeed32Program = class sealed
+  public
+    /// <summary>Writes the command line of the program</summary>
+    class procedure ShowUsage; static;
+    /// <summary>The JCL file of -jcl, or the first default one that exists</summary>
+    class function FindJcl(const AArgument: string): string; static;
+  end;
+
+class procedure TSpeed32Program.ShowUsage;
 begin
   Writeln('Speed32 [-jcl <file or folder>] [-list] [-level <1..8>] [-laps <n>] [-cars <n>] [-tics <n>]');
   Writeln('  -jcl    SPEEDH.JCL, or the folder that has it (default the current folder, then bin\Speed)');
@@ -42,7 +54,7 @@ begin
   Writeln('  -tics   the longest race in tics, 35 tics are one second (default 20000)');
 end;
 
-function FindJcl(const AArgument: string): string;
+class function TSpeed32Program.FindJcl(const AArgument: string): string;
 var
   LCandidates: TArray<string>;
   LCandidate: string;
@@ -98,11 +110,11 @@ begin
         LOptions.MaxTics := StrToInt(LCursor.Value)
       else
       begin
-        ShowUsage;
+        TSpeed32Program.ShowUsage;
         Halt(1);
       end;
     end;
-    LJcl := FindJcl(LJcl);
+    LJcl := TSpeed32Program.FindJcl(LJcl);
     Writeln('Translating ', LJcl, ' ...');
     LLog := TSpeedComposition.CreateConsoleLog;
     LWad := TSpeedComposition.TranslateGame(LJcl, LLog, LPakEntries);

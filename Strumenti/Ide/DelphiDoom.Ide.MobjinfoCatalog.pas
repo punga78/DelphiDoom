@@ -29,6 +29,8 @@ type
     FActors: TStringList;
     FTables: TIdeStateTables;
     procedure ClearActors;
+    /// <summary>The order of a field of an actor</summary>
+    class function FieldRank(const ALowerLine: string): Integer; static;
   public
     constructor Create;
     destructor Destroy; override;
@@ -51,7 +53,7 @@ uses
   DelphiDoom.Ide.Text,
   DelphiDoom.Ide.FieldFormatter;
 
-function FieldRank(const ALowerLine: string): Integer;
+class function TIdeMobjinfoCatalog.FieldRank(const ALowerLine: string): Integer;
 begin
   if Pos('inheritsfrom', ALowerLine) = 1 then
     Result := 10

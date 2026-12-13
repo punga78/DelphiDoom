@@ -24,6 +24,8 @@ type
   strict private
     FClasses: TStringList;
     procedure ClearClasses;
+    /// <summary>The order of a declaration line inside a class</summary>
+    class function DeclarationRank(const ALowerLine: string): Integer; static;
   public
     constructor Create;
     destructor Destroy; override;
@@ -42,7 +44,7 @@ uses
   System.Generics.Defaults,
   DelphiDoom.Ide.Types;
 
-function DeclarationRank(const ALowerLine: string): Integer;
+class function TIdeClassCatalog.DeclarationRank(const ALowerLine: string): Integer;
 begin
   if Pos('inherit', ALowerLine) = 1 then
     Result := 1
