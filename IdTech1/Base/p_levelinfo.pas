@@ -45,19 +45,28 @@ type
     next: Plevelinfo_t;
   end;
 
-//==============================================================================
-//
-// P_GetLevelInfo
-//
-//==============================================================================
-function P_GetLevelInfo(const levelname: string): Plevelinfo_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TLevelInfoRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_GetLevelInfo
+    //
+    //==============================================================================
+    class function P_GetLevelInfo(const levelname: string): Plevelinfo_t; static;
+    //==============================================================================
+    //
+    // P_LevelInfoChangeMusic
+    //
+    //==============================================================================
+    class procedure P_LevelInfoChangeMusic; static;
+  end;
 
-//==============================================================================
-//
-// P_LevelInfoChangeMusic
-//
-//==============================================================================
-procedure P_LevelInfoChangeMusic;
 
 implementation
 
@@ -77,7 +86,7 @@ var
 // P_GetLevelInfo
 //
 //==============================================================================
-function P_GetLevelInfo(const levelname: string): Plevelinfo_t;
+class function TLevelInfoRoutines.P_GetLevelInfo(const levelname: string): Plevelinfo_t;
 var
   check: string;
 begin
@@ -104,7 +113,7 @@ end;
 // P_LevelInfoChangeMusic
 //
 //==============================================================================
-procedure P_LevelInfoChangeMusic;
+class procedure TLevelInfoRoutines.P_LevelInfoChangeMusic;
 var
   linfo: Plevelinfo_t;
   levelname: string;

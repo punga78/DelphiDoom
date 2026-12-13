@@ -2583,7 +2583,7 @@ begin
   if setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
 
-  P_LevelInfoChangeMusic;
+  TLevelInfoRoutines.P_LevelInfoChangeMusic;
 
   // draw the pattern into the back screen
 {$IFNDEF OPENGL}
@@ -2876,7 +2876,7 @@ begin
   end;
   TNewGameLimits.Heretic(LMapMissing, LEdition, AEpisode, AMap);
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(AEpisode, AMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(P_GetMapName(AEpisode, AMap));
   LLevelinf.musname := TWadRoutines.stringtochar8('');
   LLevelinf.skyflat := TWadRoutines.stringtochar8('');
 

@@ -176,7 +176,7 @@ begin
       if LMusnumber > 0 then
       begin
         TSoundRoutines.S_ChangeMusic(LMusnumber, true);
-        LLevelinfo := P_GetLevelInfo(LLevelname);
+        LLevelinfo := TLevelInfoRoutines.P_GetLevelInfo(LLevelname);
         LLevelinfo.musname := TWadRoutines.stringtochar8(strupper(S_music[LMusnumber].name));
       end;
     end;

@@ -1992,7 +1992,7 @@ begin
     SV_UpdateRebornSlot;
   end;
   TStatusBarRoutines.SB_SetClassData;
-  P_LevelInfoChangeMusic;
+  TLevelInfoRoutines.P_LevelInfoChangeMusic;
   borderneedsrefresh := true;
 end;
 
@@ -2159,7 +2159,7 @@ begin
 
   TNewGameLimits.Hexen(AMap);
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(AMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(P_GetMapName(AMap));
   LLevelinf.musname := TWadRoutines.stringtochar8('');
   LLevelinf.skyflat := TWadRoutines.stringtochar8('');
 
