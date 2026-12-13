@@ -37,6 +37,23 @@ Uso e codici di uscita: [README.md](README.md). Il composition root del **gioco*
 - **Comando del gioco alla sessione**: il programma stampa `TD3Session.GameCommand`; esce con 0 solo se la sessione e'
   ferma per un comando che ferma (`died`, `disconnect`). La mappa successiva mancante e' un errore del gioco.
 
+## Visualizzatore (`-viewmap`, unit `DelphiDoom.Doom3.View.*`)
+
+Non avvia il motore: file system di `Framework\Wad`, manager delle dichiarazioni, lettori di `IdTech4\MapFile`.
+
+| Unit | Ruolo |
+|---|---|
+| `Application`, `Loop`, `CommandLine`, `LevelFiles` | programma, fotogrammi, argomenti, `.proc` e `.map` |
+| `SceneBuilder`, `Scene`, `Batch`, `MapEntities`, `Placement` | superfici per materiale, modelli al posto della loro entita' |
+| `MaterialPicker`, `ImageProgram`, `ImageLoader`, `ImageSource`, `FlatColor` | immagine di un materiale o colore |
+| `Camera`, `KeyMap`, `MouseLook` | telecamera libera |
+| `Screen.Intf`, `Cursor.Intf` | contratti verso la finestra |
+| `Gl.Screen`, `Gl.Context`, `Gl.Renderer`, `WindowsCursor` | finestra di `GameHost`, contesto WGL, disegno |
+
+- `Gl.Screen` la nomina **solo `Doom3.dpr`**: i test non linkano OpenGL e non aprono finestre.
+- `Gl.Context` ha un `class constructor` che rimette le maschere delle eccezioni in virgola mobile: senza, il solo
+  linkare `dglOpenGL` le spegnerebbe anche per `-headless`.
+
 ## Cosa non c'e' e cosa con i dati veri probabilmente non va
 
 - Mai provato con un `pak000.pk4`. Le dichiarazioni `scriptEvent` di tutti gli eventi del gioco sono ora nel

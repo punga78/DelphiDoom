@@ -1,7 +1,8 @@
 # Doom3 (senza renderer)
 
 Programma console che avvia il motore di Doom 3 portato (issue #255), carica una mappa, fa girare N fotogrammi del
-gioco e stampa un riepilogo. Non ha finestra, renderer, suono, rete ne' input: c'e' solo il modo `-headless`.
+gioco e stampa un riepilogo (`-headless`): senza finestra, suono, rete ne' input. C'e' anche `-viewmap`, un
+visualizzatore della geometria di una mappa (sotto).
 
 ```
 Tools\build.bat doom3 Release both
@@ -36,6 +37,33 @@ game time: <ms> ms
 entities: <entita' nella tabella>
 warnings: <avvisi distinti>
 ```
+
+## Visualizzatore della mappa (`-viewmap`)
+
+Apre una finestra OpenGL e disegna la geometria fissa del file `.proc` con la sola immagine di base di ogni
+materiale. **Non e' il renderer di Doom 3**: niente luci, ombre, animazioni, entita' mobili o modelli `.ase`/`.lwo`.
+Non avvia il gioco: legge solo `maps/<nome>.proc`, `maps/<nome>.map` (entita') e le dichiarazioni dei materiali.
+
+```
+bin\Win32\Release\Tools\Doom3.exe -viewmap +set fs_basepath "<cartella di Doom 3>" +map game/mars_city1
+```
+
+| Comando | Effetto |
+|---|---|
+| mouse | guarda |
+| `W` `A` `S` `D` | avanti (dove si guarda), sinistra, indietro, destra |
+| `Spazio` / `C` | su / giu' |
+| `Maiusc` | veloce |
+| `Esc` o chiusura della finestra | esce (codice 0) |
+
+- Si parte dagli occhi di `info_player_start` (senza: dal centro del livello).
+- Immagine di un materiale: stadio diffuso, altrimenti il primo stadio semplice, altrimenti `qer_editorimage`.
+  File TGA, altrimenti `dds/<nome>.dds`; lato massimo 512. Senza immagine: un colore fisso per materiale, con
+  un'ombreggiatura dalle normali. I materiali senza immagine sono elencati sull'uscita.
+- I materiali senza stadi (`nodraw`) e il portal sky non si disegnano.
+- I modelli del `.proc` che non sono aree vanno dove sta la loro entita' (`model`/`name`, `origin`,
+  `rotation`/`angle`).
+- Le facce si disegnano dai due lati: da fuori dal livello si vedono i muri esterni.
 
 ## Licenza
 

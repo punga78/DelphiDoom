@@ -3,6 +3,7 @@
 {  DelphiDoom: Doom 3 without renderer: loads a map and runs its frames        }
 {                                                                              }
 {  Doom3 -headless [-frames N] +set fs_basepath <folder> +map <name>           }
+{  Doom3 -viewmap +set fs_basepath <folder> +map <name>                       }
 {                                                                              }
 {  The program links units derived from the Doom 3 GPL source code, so it is   }
 {  available under the GNU General Public License, version 3 or (at your       }
@@ -22,7 +23,12 @@ uses
   DelphiDoom.Wad.Fs.Disk,
   DelphiDoom.Wad.Fs.DiskWriter,
   DelphiDoom.Doom3.Types in 'DelphiDoom.Doom3.Types.pas',
-  DelphiDoom.Doom3.Application in 'DelphiDoom.Doom3.Application.pas';
+  DelphiDoom.Doom3.Application in 'DelphiDoom.Doom3.Application.pas',
+  DelphiDoom.Doom3.View.CommandLine in 'DelphiDoom.Doom3.View.CommandLine.pas',
+  DelphiDoom.Doom3.View.Screen.Intf in 'DelphiDoom.Doom3.View.Screen.Intf.pas',
+  DelphiDoom.Doom3.View.Application in 'DelphiDoom.Doom3.View.Application.pas',
+  // the window and OpenGL are named here only
+  DelphiDoom.Doom3.View.Gl.Screen in 'DelphiDoom.Doom3.View.Gl.Screen.pas';
 
 var
   LArguments: TArray<string>;
@@ -49,7 +55,14 @@ begin
     LEnvironment.BasePath := ExcludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
     // what the engine writes (config.spec) stays apart from the data of the game
     LEnvironment.SavePath := ExtractFilePath(ParamStr(0)) + 'doom3save';
-    ExitCode := TD3HeadlessApplication.Run(LArguments, LEnvironment);
+    if TD3ViewCommandLine.IsRequested(LArguments) then
+      ExitCode := TD3ViewApplication.Run(LArguments, LEnvironment,
+        function(const ATitle: string; const AWidth, AHeight: Integer): ID3ViewScreen
+        begin
+          Result := TD3ViewGlScreen.Create(ATitle, AWidth, AHeight);
+        end)
+    else
+      ExitCode := TD3HeadlessApplication.Run(LArguments, LEnvironment);
   except
     on E: Exception do
     begin
