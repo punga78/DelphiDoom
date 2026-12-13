@@ -6,8 +6,9 @@
 {                                                                              }
 {******************************************************************************}
 // Stands in for the real p_secnodes in DelphiDoom.Tests.Rules only: the list head and the creation call that p_maputl names (the real unit keeps the sector lists of the things).
-{$I Doom32.inc}
 unit p_secnodes;
+
+{$I Doom32.inc}
 
 interface
 

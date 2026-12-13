@@ -6,8 +6,9 @@
 {                                                                              }
 {******************************************************************************}
 // Stands in for the real p_map in DelphiDoom.Tests.Rules only: the scratch variables of the movement check that p_maputl reads (the real unit is the movement code).
-{$I Doom32.inc}
 unit p_map;
+
+{$I Doom32.inc}
 
 interface
 
@@ -25,6 +26,7 @@ type
     class var FloorPic: integer;
   end;
 
+  // stile-ok: S05 shim of the real unit, which declares both
   TMapBaseRoutines = class sealed
   public
     /// <summary>The overhead that a jumping player needs: none in the sectors of the tests</summary>
