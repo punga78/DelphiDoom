@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Sndfile.Intf, DelphiDoom.Sound.Samples,
-  DelphiDoom.Sound.Format;
+  DelphiDoom.Sound.Format, DelphiDoom.Sound.ByteReader;
 
 type
   /// <summary>
@@ -22,6 +22,10 @@ type
   ///   header is walked in order, without looking at the sizes of the blocks
   /// </summary>
   TMat5Format = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function ReadDouble(var AReader: TSoundByteReader): Double; static;
+      class function ReadArrayHead(var AReader: TSoundByteReader; out ARows, ACols: Integer): Boolean; static;
+      class function ReadName(var AReader: TSoundByteReader): Boolean; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -29,7 +33,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.Convert;
+  DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.Convert;
 
 const
   TEXT_LENGTH = 124;
@@ -49,7 +53,7 @@ const
   MAT5_TYPE_COMP_USHORT = $00020004;
   MAT5_TYPE_COMP_UINT = $00040006;
 
-function ReadDouble(var AReader: TSoundByteReader): Double;
+class function TMat5Format.ReadDouble(var AReader: TSoundByteReader): Double;
 var
   LFirst, LSecond: Cardinal;
   LBits: Int64;
@@ -67,7 +71,7 @@ end;
 ///   The head of an array: its tag, the flags, the dimensions and its name.
 ///   False (and an error) when it is not what libsndfile expects
 /// </summary>
-function ReadArrayHead(var AReader: TSoundByteReader; out ARows, ACols: Integer): Boolean;
+class function TMat5Format.ReadArrayHead(var AReader: TSoundByteReader; out ARows, ACols: Integer): Boolean;
 var
   LType: Cardinal;
 begin
@@ -92,7 +96,7 @@ begin
 end;
 
 /// <summary>The name of an array: a block of its own, or packed in four bytes</summary>
-function ReadName(var AReader: TSoundByteReader): Boolean;
+class function TMat5Format.ReadName(var AReader: TSoundByteReader): Boolean;
 var
   LType, LSize: Cardinal;
 begin

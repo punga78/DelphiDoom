@@ -20,6 +20,9 @@ type
   ///   one instance can serve several threads
   /// </summary>
   TSoundEngine = class(TInterfacedObject, ISndfile)
+    strict private
+      class function HasId3Tag(const AData: TBytes): Boolean; static;
+      class function IsEmbeddable(AFormat: Integer): Boolean; static;
   private
     FFormats: TArray<ISoundFormat>;
   public
@@ -42,14 +45,14 @@ uses
 const
   MAX_SOURCE_SIZE = Cardinal(High(Integer));
 
-function HasId3Tag(const AData: TBytes): Boolean;
+class function TSoundEngine.HasId3Tag(const AData: TBytes): Boolean;
 begin
   // The marker libsndfile looks for is "ID3" and the version 3 (4 bytes), with 12 bytes to read
   Result := (Length(AData) >= 12) and (AData[0] = Ord('I')) and (AData[1] = Ord('D')) and
     (AData[2] = Ord('3')) and (AData[3] = 3);
 end;
 
-function IsEmbeddable(AFormat: Integer): Boolean;
+class function TSoundEngine.IsEmbeddable(AFormat: Integer): Boolean;
 begin
   // libsndfile lets WAV, AIFF and AU follow a tag too, but this build fails to open them
   Result := (AFormat and SNDFILE_FORMAT_TYPEMASK) = SNDFILE_FORMAT_FLAC;

@@ -20,6 +20,12 @@ type
   ///   'fmt ' chunk says, and the arithmetic is done on 16 bit values
   /// </summary>
   TMsAdpcmDecoder = class
+    strict private
+      class function ShiftRight8(AValue: Integer): Integer; static;
+      class function PredictorOf(AValue: Byte): Integer; static;
+      class function Word16(const ABlock: TBytes; AIndex: Integer): SmallInt; static;
+      class procedure DecodeBlock(const ABlock: TBytes; AChannels, ABlockSize,
+        ASamplesPerBlock: Integer; var ASamples: TArray<SmallInt>); static;
   public
     /// <summary>
     ///   Decodes the whole blocks that fit in ADataLength bytes from
@@ -41,12 +47,12 @@ const
   COEFF_2: array[0..COEFF_COUNT - 1] of Integer = (0, -256, 0, 64, 0, -208, -232);
 
 /// <summary>Shift right keeping the sign, whatever the compiler does with shr</summary>
-function ShiftRight8(AValue: Integer): Integer;
+class function TMsAdpcmDecoder.ShiftRight8(AValue: Integer): Integer;
 begin
   Result := (AValue - (AValue and $FF)) div 256;
 end;
 
-function PredictorOf(AValue: Byte): Integer;
+class function TMsAdpcmDecoder.PredictorOf(AValue: Byte): Integer;
 begin
   // A value out of range counts as the first predictor
   if AValue >= COEFF_COUNT then
@@ -55,12 +61,12 @@ begin
     Result := AValue;
 end;
 
-function Word16(const ABlock: TBytes; AIndex: Integer): SmallInt;
+class function TMsAdpcmDecoder.Word16(const ABlock: TBytes; AIndex: Integer): SmallInt;
 begin
   Result := SmallInt(ABlock[AIndex] or (ABlock[AIndex + 1] shl 8));
 end;
 
-procedure DecodeBlock(const ABlock: TBytes; AChannels, ABlockSize,
+class procedure TMsAdpcmDecoder.DecodeBlock(const ABlock: TBytes; AChannels, ABlockSize,
   ASamplesPerBlock: Integer; var ASamples: TArray<SmallInt>);
 var
   LPredictor: array[0..1] of Integer;

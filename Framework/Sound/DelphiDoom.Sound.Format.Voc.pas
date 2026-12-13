@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Sndfile.Intf, DelphiDoom.Sound.Samples,
-  DelphiDoom.Sound.Format;
+  DelphiDoom.Sound.Format, DelphiDoom.Sound.ByteReader;
 
 type
   /// <summary>
@@ -22,6 +22,8 @@ type
   ///   blocks of sound is refused
   /// </summary>
   TVocFormat = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function ReadUInt24(var AReader: TSoundByteReader): Cardinal; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -29,7 +31,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader;
+  DelphiDoom.Sound.PcmReader;
 
 const
   VOC_SOUND_DATA = 1;
@@ -45,7 +47,7 @@ const
   VOC_SIGNATURE_SIZE = 20;
   VOC_SIGNATURE_END = $1A;
 
-function ReadUInt24(var AReader: TSoundByteReader): Cardinal;
+class function TVocFormat.ReadUInt24(var AReader: TSoundByteReader): Cardinal;
 var
   LLow, LMiddle, LHigh: Cardinal;
 begin

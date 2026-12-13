@@ -31,6 +31,10 @@ type
   ///   frame, and a frame whose CRC does not match comes out as silence
   /// </summary>
   TFlacDecoder = class
+    strict private
+      class function Crc8Of(const ABytes: array of Byte; ACount: Integer): Byte; static;
+      class function ShiftRightOne(AValue: Integer): Integer; static;
+      class function ShiftRight64(AValue: Int64; ABy: Integer): Int64; static;
   private
     type
       TFrameResult = (Frame, Resync, EndOfData);
@@ -70,6 +74,8 @@ type
     function ReadSubframe(AChannel, ABitsPerSample: Integer; out AResult: TFrameResult): Boolean;
     function ReadResidual(APredictorOrder, APartitionOrder: Integer; AExtended: Boolean): Boolean;
     function FindSync: Boolean;
+    // private e non strict private: la chiama la sezione initialization
+    class procedure InitCrcTables; static;
   public
     constructor Create(const AData: TBytes);
     /// <summary>
@@ -90,7 +96,7 @@ var
   Crc8Table: array[0..255] of Byte;
   Crc16Table: array[0..255] of Word;
 
-procedure InitCrcTables;
+class procedure TFlacDecoder.InitCrcTables;
 var
   LIndex, LBit: Integer;
   LCrc8: Byte;
@@ -116,7 +122,7 @@ begin
   end;
 end;
 
-function Crc8Of(const ABytes: array of Byte; ACount: Integer): Byte;
+class function TFlacDecoder.Crc8Of(const ABytes: array of Byte; ACount: Integer): Byte;
 var
   LIndex: Integer;
 begin
@@ -126,13 +132,13 @@ begin
 end;
 
 /// <summary>Arithmetic shift right by one of a 32 bit number</summary>
-function ShiftRightOne(AValue: Integer): Integer;
+class function TFlacDecoder.ShiftRightOne(AValue: Integer): Integer;
 begin
   Result := (AValue - (AValue and 1)) div 2;
 end;
 
 /// <summary>Arithmetic shift right of a 64 bit number (shr does not keep the sign)</summary>
-function ShiftRight64(AValue: Int64; ABy: Integer): Int64;
+class function TFlacDecoder.ShiftRight64(AValue: Int64; ABy: Integer): Int64;
 begin
   if ABy = 0 then
     Exit(AValue);
@@ -981,6 +987,6 @@ begin
 end;
 
 initialization
-  InitCrcTables;
+  TFlacDecoder.InitCrcTables;
 
 end.

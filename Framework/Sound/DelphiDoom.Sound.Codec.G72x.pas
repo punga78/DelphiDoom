@@ -23,6 +23,11 @@ type
   ///   to the next
   /// </summary>
   TG72xDecoder = class
+    strict private
+      class function S16(AValue: Integer): SmallInt; static;
+      class function Sar(AValue, ABy: Integer): Integer; static;
+      class function Quan(AValue: Integer; const ATable: array of Integer): Integer; static;
+      class function FMult(AN, ASrn: Integer): Integer; static;
   private
     FYl: Integer;
     FYu: SmallInt;
@@ -82,13 +87,13 @@ const
     $200, $200, $200, $200, 0, 0, 0, 0, 0);
 
 /// <summary>The low 16 bits of a number, as a C short</summary>
-function S16(AValue: Integer): SmallInt;
+class function TG72xDecoder.S16(AValue: Integer): SmallInt;
 begin
   Result := SmallInt(AValue and $FFFF);
 end;
 
 /// <summary>Arithmetic shift right (Delphi's shr does not keep the sign)</summary>
-function Sar(AValue, ABy: Integer): Integer;
+class function TG72xDecoder.Sar(AValue, ABy: Integer): Integer;
 begin
   if ABy <= 0 then
     Exit(AValue shl (-ABy));
@@ -101,7 +106,7 @@ begin
   Result := (AValue - (AValue and ((1 shl ABy) - 1))) div (1 shl ABy);
 end;
 
-function Quan(AValue: Integer; const ATable: array of Integer): Integer;
+class function TG72xDecoder.Quan(AValue: Integer; const ATable: array of Integer): Integer;
 begin
   Result := 0;
   while (Result < Length(ATable)) and (AValue >= ATable[Result]) do
@@ -109,7 +114,7 @@ begin
 end;
 
 /// <summary>Product of a 14 bit number and a "floating point" one (4 bit exponent, 6 bit mantissa)</summary>
-function FMult(AN, ASrn: Integer): Integer;
+class function TG72xDecoder.FMult(AN, ASrn: Integer): Integer;
 var
   LAnMag, LAnExp, LAnMant, LWanExp, LWanMant, LResult: Integer;
 begin

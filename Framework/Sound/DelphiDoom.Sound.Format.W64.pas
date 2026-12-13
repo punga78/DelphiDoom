@@ -12,9 +12,12 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Sndfile.Intf, DelphiDoom.Sound.Samples,
-  DelphiDoom.Sound.Format;
+  DelphiDoom.Sound.Format, DelphiDoom.Sound.ByteReader;
 
 type
+  /// <summary>A chunk name of Wave64</summary>
+  TGuid16 = array[0..15] of Byte;
+
   /// <summary>
   ///   Wave64 files: like WAV, with 16 byte GUIDs for chunk names and 64 bit
   ///   sizes, chunks aligned to 8 bytes. PCM, float, mu-law and A-law. The
@@ -22,6 +25,10 @@ type
   ///   skips the wrong number of bytes after the chunks it does not use)
   /// </summary>
   TW64Format = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function HashOf(const AGuid: TGuid16): Integer; static;
+      class function ReadHash(var AReader: TSoundByteReader): Integer; static;
+      class function ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -29,8 +36,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader,
-  DelphiDoom.Sound.WavLike.Fmt, DelphiDoom.Sound.Codec.MsAdpcm,
+  DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.WavLike.Fmt, DelphiDoom.Sound.Codec.MsAdpcm,
   DelphiDoom.Sound.Codec.ImaAdpcm, DelphiDoom.Sound.Codec.Gsm610, DelphiDoom.Sound.CodecSamples;
 
 const
@@ -41,9 +47,6 @@ const
 
   MAX_CHANNELS = 1024;
   CHUNK_HEADER_SIZE = 24;
-
-type
-  TGuid16 = array[0..15] of Byte;
 
 const
   GUID_RIFF: TGuid16 = (Ord('r'), Ord('i'), Ord('f'), Ord('f'), $2E, $91, $CF, $11,
@@ -75,7 +78,7 @@ const
 ///   The "hash" libsndfile compares the GUIDs by. Not injective, and the
 ///   comparison is only as good as it is: kept so the same files are accepted
 /// </summary>
-function HashOf(const AGuid: TGuid16): Integer;
+class function TW64Format.HashOf(const AGuid: TGuid16): Integer;
 var
   LIndex: Integer;
 begin
@@ -84,7 +87,7 @@ begin
     Result := Result xor (Integer(AGuid[LIndex]) shl LIndex);
 end;
 
-function ReadHash(var AReader: TSoundByteReader): Integer;
+class function TW64Format.ReadHash(var AReader: TSoundByteReader): Integer;
 var
   LGuid: TGuid16;
   LIndex: Integer;
@@ -94,7 +97,7 @@ begin
   Result := HashOf(LGuid);
 end;
 
-function ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64;
+class function TW64Format.ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64;
 var
   LLow, LHigh: Cardinal;
 begin

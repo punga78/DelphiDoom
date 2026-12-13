@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Sndfile.Intf, DelphiDoom.Sound.Samples,
-  DelphiDoom.Sound.Format;
+  DelphiDoom.Sound.Format, DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader;
 
 type
   /// <summary>
@@ -24,6 +24,26 @@ type
   ///   not know as the next chunk)
   /// </summary>
   TAiffFormat = class(TInterfacedObject, ISoundFormat)
+    strict private
+      type
+        TAiffComm = record
+          Size: Cardinal;
+          Channels: SmallInt;
+          Frames: Cardinal;
+          SampleSize: SmallInt;
+          SampleRate: array[0..9] of Byte;
+          Encoding: Cardinal;
+        end;
+    strict private
+      class function SwapBytes(AValue: Cardinal): Cardinal; static;
+      class function TenByteFloatToInt(const ABytes: array of Byte): Integer; static;
+      class function CodecOfBitWidth(ABits: Integer): Integer; static;
+      class function BytesOfBitWidth(ABits: Integer): Integer; static;
+      class procedure ReadComm(var AReader: TSoundByteReader; var AComm: TAiffComm); static;
+      class function ResolveComm(var AComm: TAiffComm; out ALayout: TSoundPcmLayout;
+        out ABigEndian: Boolean): Integer; static;
+      class function DecodeDwvw(const ASource: TBytes; const ALayout: TSoundPcmLayout;
+        ADataOffset, ADataLength: Int64; ACommFrames: Cardinal; out ASamples: TSoundSamples): Integer; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -31,9 +51,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader,
-  DelphiDoom.Sound.Codec.Gsm610, DelphiDoom.Sound.Codec.ImaAdpcm,
-  DelphiDoom.Sound.Codec.Dwvw, DelphiDoom.Sound.CodecSamples;
+  DelphiDoom.Sound.Codec.Gsm610, DelphiDoom.Sound.Codec.ImaAdpcm, DelphiDoom.Sound.Codec.Dwvw,
+  DelphiDoom.Sound.CodecSamples;
 
 const
   HAVE_FORM = $01;
@@ -54,16 +73,6 @@ const
   SIZEOF_PEAK_HEADER = 8;
   SIZEOF_PEAK_CHANNEL = 8;
 
-type
-  TAiffComm = record
-    Size: Cardinal;
-    Channels: SmallInt;
-    Frames: Cardinal;
-    SampleSize: SmallInt;
-    SampleRate: array[0..9] of Byte;
-    Encoding: Cardinal;
-  end;
-
 var
   MARKER_FORM, MARKER_AIFF, MARKER_AIFC, MARKER_COMM, MARKER_SSND, MARKER_MARK,
   MARKER_INST, MARKER_APPL, MARKER_CHAN, MARKER_PEAK, MARKER_BASC,
@@ -74,14 +83,14 @@ var
   MARKER_ULAW_UPPER, MARKER_ALAW_LOWER, MARKER_ALAW_UPPER, MARKER_DWVW,
   MARKER_GSM, MARKER_IMA4: Cardinal;
 
-function SwapBytes(AValue: Cardinal): Cardinal;
+class function TAiffFormat.SwapBytes(AValue: Cardinal): Cardinal;
 begin
   Result := (AValue shr 24) or ((AValue shr 8) and $FF00) or
     ((AValue shl 8) and $FF0000) or (AValue shl 24);
 end;
 
 /// <summary>The 80 bit float of the COMM chunk, kept to what fits an integer</summary>
-function TenByteFloatToInt(const ABytes: array of Byte): Integer;
+class function TAiffFormat.TenByteFloatToInt(const ABytes: array of Byte): Integer;
 begin
   if (ABytes[0] and $80) <> 0 then
     Exit(0);
@@ -96,7 +105,7 @@ begin
   Result := Result shr (29 - ABytes[1]);
 end;
 
-function CodecOfBitWidth(ABits: Integer): Integer;
+class function TAiffFormat.CodecOfBitWidth(ABits: Integer): Integer;
 begin
   Result := 0;
   if (ABits < 8) or (ABits > 32) then
@@ -109,12 +118,12 @@ begin
   end;
 end;
 
-function BytesOfBitWidth(ABits: Integer): Integer;
+class function TAiffFormat.BytesOfBitWidth(ABits: Integer): Integer;
 begin
   Result := (ABits + 7) div 8;
 end;
 
-procedure ReadComm(var AReader: TSoundByteReader; var AComm: TAiffComm);
+class procedure TAiffFormat.ReadComm(var AReader: TSoundByteReader; var AComm: TAiffComm);
 var
   LIndex: Integer;
 begin
@@ -146,7 +155,7 @@ end;
 /// <summary>
 ///   What the COMM chunk makes of the samples: codec, byte order and width
 /// </summary>
-function ResolveComm(var AComm: TAiffComm; out ALayout: TSoundPcmLayout;
+class function TAiffFormat.ResolveComm(var AComm: TAiffComm; out ALayout: TSoundPcmLayout;
   out ABigEndian: Boolean): Integer;
 var
   LCodec, LEndianFlag, LByteWidth: Integer;
@@ -255,7 +264,7 @@ end;
 ///   DWVW. The 12 bit one opens, but libsndfile has no function to read it:
 ///   the sound is there and nothing can be read from it
 /// </summary>
-function DecodeDwvw(const ASource: TBytes; const ALayout: TSoundPcmLayout;
+class function TAiffFormat.DecodeDwvw(const ASource: TBytes; const ALayout: TSoundPcmLayout;
   ADataOffset, ADataLength: Int64; ACommFrames: Cardinal; out ASamples: TSoundSamples): Integer;
 var
   LInfo: TSoundFileInfo;
