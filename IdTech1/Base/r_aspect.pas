@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_aspect;
+
+{$I Doom32.inc}
 
 interface
 
@@ -50,13 +50,6 @@ procedure R_InitAspect;
 
 //==============================================================================
 //
-// R_GetRelativeAspect
-//
-//==============================================================================
-function R_GetRelativeAspect: double;
-
-//==============================================================================
-//
 // R_ForcedAspect
 //
 //==============================================================================
@@ -66,6 +59,32 @@ var
   widescreensupport: Boolean = true;
   excludewidescreenplayersprites: Boolean = true;
   forcedaspectstr: string = '0.00';
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererAspect = class sealed
+  public
+    /// <summary>Takes the source of the display modes of the composition root</summary>
+    class procedure R_ConfigureAspect(const AMonitor: IRendererMonitorAspect); static;
+    /// <summary>Registers the console commands of the aspect and reads the monitor</summary>
+    class procedure R_InitAspect; static;
+    //==============================================================================
+    //
+    // R_GetRelativeAspect
+    //
+    //==============================================================================
+    /// <summary>Aspect of the view relative to 4/3</summary>
+    class function R_GetRelativeAspect: double; static;
+    /// <summary>The aspect ratio forced by the settings, or zero</summary>
+    class function R_ForcedAspect: Double; static;
+  private // not strict: the unit reaches them outside the class too
+    class procedure R_CmdWideScreen(const AParm: string); static;
+    class procedure R_CmdExcludeWideScreenPlayerSprites(const AParm: string); static;
+    class procedure R_CmdForcedAspect(const AParm: string); static;
+  end;
 
 implementation
 
@@ -86,12 +105,27 @@ var
   relative_aspect: Double = 1.0;
   monitor_aspect: IRendererMonitorAspect = nil;
 
+procedure R_ConfigureAspect(const AMonitor: IRendererMonitorAspect);
+begin
+  TRendererAspect.R_ConfigureAspect(AMonitor);
+end;
+
+procedure R_InitAspect;
+begin
+  TRendererAspect.R_InitAspect;
+end;
+
+function R_ForcedAspect: Double;
+begin
+  Result := TRendererAspect.R_ForcedAspect;
+end;
+
 //==============================================================================
 //
 // R_ConfigureAspect
 //
 //==============================================================================
-procedure R_ConfigureAspect(const AMonitor: IRendererMonitorAspect);
+class procedure TRendererAspect.R_ConfigureAspect(const AMonitor: IRendererMonitorAspect);
 begin
   monitor_aspect := AMonitor;
 end;
@@ -101,20 +135,20 @@ end;
 // R_CmdWideScreen
 //
 //==============================================================================
-procedure R_CmdWideScreen(const parm: string);
+class procedure TRendererAspect.R_CmdWideScreen(const AParm: string);
 var
-  neww: boolean;
+  LNeww: boolean;
 begin
-  if parm = '' then
+  if AParm = '' then
   begin
     printf('Current setting: widescreensupport = %s.'#13#10, [truefalseStrings[widescreensupport]]);
     exit;
   end;
 
-  neww := TConsoleNumbers.EvaluateBoolean(parm, widescreensupport);
-  if neww <> widescreensupport then
+  LNeww := TConsoleNumbers.EvaluateBoolean(AParm, widescreensupport);
+  if LNeww <> widescreensupport then
   begin
-    widescreensupport := neww;
+    widescreensupport := LNeww;
     setsizeneeded := true;
   end;
 
@@ -126,20 +160,20 @@ end;
 // R_CmdExcludeWideScreenPlayerSprites
 //
 //==============================================================================
-procedure R_CmdExcludeWideScreenPlayerSprites(const parm: string);
+class procedure TRendererAspect.R_CmdExcludeWideScreenPlayerSprites(const AParm: string);
 var
-  neww: boolean;
+  LNeww: boolean;
 begin
-  if parm = '' then
+  if AParm = '' then
   begin
     printf('Current setting: excludewidescreenplayersprites = %s.'#13#10, [truefalseStrings[excludewidescreenplayersprites]]);
     exit;
   end;
 
-  neww := TConsoleNumbers.EvaluateBoolean(parm, excludewidescreenplayersprites);
-  if neww <> excludewidescreenplayersprites then
+  LNeww := TConsoleNumbers.EvaluateBoolean(AParm, excludewidescreenplayersprites);
+  if LNeww <> excludewidescreenplayersprites then
   begin
-    excludewidescreenplayersprites := neww;
+    excludewidescreenplayersprites := LNeww;
     setsizeneeded := true;
   end;
 
@@ -151,21 +185,21 @@ end;
 // R_ForcedAspect
 //
 //==============================================================================
-function R_ForcedAspect: Double;
+class function TRendererAspect.R_ForcedAspect: Double;
 var
-  ar, par: string;
-  nar, npar: float;
+  LAr, LPar: string;
+  LNar, LNpar: float;
 begin
-  splitstring(forcedaspectstr, ar, par, [':', '/']);
-  if par <> '' then
+  splitstring(forcedaspectstr, LAr, LPar, [':', '/']);
+  if LPar <> '' then
   begin
-    nar := atof(strtrim(ar));
-    npar := atof(strtrim(par));
-    if npar > 0 then
+    LNar := atof(strtrim(LAr));
+    LNpar := atof(strtrim(LPar));
+    if LNpar > 0 then
 {$IFDEF CPUX86}
-      result := nar / npar
+      result := LNar / LNpar
 {$ELSE}
-      result := TX87Double.Divide(nar, npar)
+      result := TX87Double.Divide(LNar, LNpar)
 {$ENDIF}
     else
       result := 0.0;
@@ -183,15 +217,15 @@ end;
 // R_CmdForcedAspect
 //
 //==============================================================================
-procedure R_CmdForcedAspect(const parm: string);
+class procedure TRendererAspect.R_CmdForcedAspect(const AParm: string);
 begin
-  if parm = '' then
+  if AParm = '' then
   begin
     printf('Current setting: forcedaspect = %s.'#13#10, [forcedaspectstr]);
     exit;
   end;
 
-  forcedaspectstr := parm;
+  forcedaspectstr := AParm;
   setsizeneeded := true;
 
   R_CmdForcedAspect('');
@@ -202,26 +236,26 @@ end;
 // R_InitAspect
 //
 //==============================================================================
-procedure R_InitAspect;
+class procedure TRendererAspect.R_InitAspect;
 var
-  monitor: TRendererMonitorSize;
-  maxwidth, maxheight: integer;
+  LMonitor: TRendererMonitorSize;
+  LMaxwidth, LMaxheight: integer;
 begin
-  if monitor_aspect = nil then
+  if not Assigned(monitor_aspect) then
     I_Error('R_InitAspect(): R_ConfigureAspect() was not called');
 
   // The biggest mode of the monitor is chosen by TRendererMonitorAspect
-  monitor := monitor_aspect.Measure;
-  maxwidth := monitor.Width;
-  maxheight := monitor.Height;
+  LMonitor := monitor_aspect.Measure;
+  LMaxwidth := LMonitor.Width;
+  LMaxheight := LMonitor.Height;
 
-  if maxheight > 0 then
+  if LMaxheight > 0 then
   begin
 {$IFDEF CPUX86}
-    relative_aspect := maxwidth / maxheight / (4 / 3);
+    relative_aspect := LMaxwidth / LMaxheight / (4 / 3);
 {$ELSE}
     // the same number as the 32 bit FPU (issue #40): every size of the view comes from it
-    relative_aspect := TRendererX87.MonitorAspect(maxwidth, maxheight);
+    relative_aspect := TRendererX87.MonitorAspect(LMaxwidth, LMaxheight);
 {$ENDIF}
     if relative_aspect < 1.0 then
       relative_aspect := 1.0
@@ -238,20 +272,20 @@ end;
 // R_GetRelativeAspect
 //
 //==============================================================================
-function R_GetRelativeAspect: double;
+class function TRendererAspect.R_GetRelativeAspect: double;
 var
-  asp: Double;
+  LAsp: Double;
 begin
   if widescreensupport then
   begin
-    asp := R_ForcedAspect;
-    if asp < 1.0 then
+    LAsp := R_ForcedAspect;
+    if LAsp < 1.0 then
       result := relative_aspect
     else
 {$IFDEF CPUX86}
-      result := asp / (4 / 3);
+      result := LAsp / (4 / 3);
 {$ELSE}
-      result := TRendererX87.AspectOverFourThirds(asp);
+      result := TRendererX87.AspectOverFourThirds(LAsp);
 {$ENDIF}
     if result < 1.0 then
       result := 1.0
