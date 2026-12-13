@@ -17,7 +17,8 @@ interface
 uses
   System.SysUtils,
   DelphiDoom.Logging.Intf,
-  DelphiDoom.Midi.Types;
+  DelphiDoom.Midi.Types,
+  DelphiDoom.M2m.Types;
 
 type
   /// <summary>
@@ -34,6 +35,10 @@ type
   ///   divided by zero)
   /// </remarks>
   TMidiSequenceLoader = class
+    strict private
+      class function ChannelStatus(AType: TMidiEventType; AChannel: Integer): Byte; static;
+      class procedure FillEvent(const ASource: TMidiEvent; ATime: Cardinal; const ALog: ILog;
+        out ATarget: TMidiSequenceEvent); static;
   public
     /// <summary>
     ///   False, with a warning to ALog (that may be nil), if the bytes are not a file that can be
@@ -52,7 +57,6 @@ implementation
 
 uses
   DelphiDoom.M2m.Intf,
-  DelphiDoom.M2m.Types,
   DelphiDoom.M2m.MidiFile,
   DelphiDoom.M2m.MidiReader,
   DelphiDoom.M2m.TrackMerger;
@@ -65,7 +69,7 @@ const
   SNotReadable = 'MIDI: the file cannot be read (%s)';
   SBadTempo = 'MIDI: a tempo event that is not valid is skipped';
 
-function ChannelStatus(AType: TMidiEventType; AChannel: Integer): Byte;
+class function TMidiSequenceLoader.ChannelStatus(AType: TMidiEventType; AChannel: Integer): Byte;
 begin
   case AType of
     metNoteOff: Result := $80;
@@ -81,7 +85,7 @@ begin
   Result := Result or Byte(AChannel and $0F);
 end;
 
-procedure FillEvent(const ASource: TMidiEvent; ATime: Cardinal; const ALog: ILog;
+class procedure TMidiSequenceLoader.FillEvent(const ASource: TMidiEvent; ATime: Cardinal; const ALog: ILog;
   out ATarget: TMidiSequenceEvent);
 begin
   ATarget := Default(TMidiSequenceEvent);
