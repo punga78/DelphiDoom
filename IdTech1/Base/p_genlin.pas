@@ -277,54 +277,58 @@ type
     AllKeys
   );
 
-//==============================================================================
-//
-// EV_DoGenFloor
-//
-//==============================================================================
-function EV_DoGenFloor(line: Pline_t): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TGenLineRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // EV_DoGenFloor
+    //
+    //==============================================================================
+    class function EV_DoGenFloor(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_DoGenCeiling
+    //
+    //==============================================================================
+    class function EV_DoGenCeiling(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_DoGenDoor
+    //
+    //==============================================================================
+    class function EV_DoGenDoor(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_DoGenLockedDoor
+    //
+    //==============================================================================
+    class function EV_DoGenLockedDoor(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_DoGenLift
+    //
+    //==============================================================================
+    class function EV_DoGenLift(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_DoGenStairs
+    //
+    //==============================================================================
+    class function EV_DoGenStairs(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_DoGenCrusher
+    //
+    //==============================================================================
+    class function EV_DoGenCrusher(line: Pline_t): integer; static;
+  end;
 
-//==============================================================================
-//
-// EV_DoGenCeiling
-//
-//==============================================================================
-function EV_DoGenCeiling(line: Pline_t): integer;
-
-//==============================================================================
-//
-// EV_DoGenDoor
-//
-//==============================================================================
-function EV_DoGenDoor(line: Pline_t): integer;
-
-//==============================================================================
-//
-// EV_DoGenLockedDoor
-//
-//==============================================================================
-function EV_DoGenLockedDoor(line: Pline_t): integer;
-
-//==============================================================================
-//
-// EV_DoGenLift
-//
-//==============================================================================
-function EV_DoGenLift(line: Pline_t): integer;
-
-//==============================================================================
-//
-// EV_DoGenStairs
-//
-//==============================================================================
-function EV_DoGenStairs(line: Pline_t): integer;
-
-//==============================================================================
-//
-// EV_DoGenCrusher
-//
-//==============================================================================
-function EV_DoGenCrusher(line: Pline_t): integer;
 
 implementation
 
@@ -366,7 +370,7 @@ uses
 // floor movers using bit fields in the line special type.
 //
 //==============================================================================
-function EV_DoGenFloor(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenFloor(line: Pline_t): integer;
 var
   secnum: integer;
   manual: boolean;
@@ -562,7 +566,7 @@ end;
 // floor movers using bit fields in the line special type.
 //
 //==============================================================================
-function EV_DoGenCeiling(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenCeiling(line: Pline_t): integer;
 var
   secnum: integer;
   manual: boolean;
@@ -764,7 +768,7 @@ end;
 // Returns true if a thinker is created
 //
 //==============================================================================
-function EV_DoGenLift(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenLift(line: Pline_t): integer;
 var
   secnum: integer;
   manual: boolean;
@@ -907,7 +911,7 @@ end;
 // Returns true if a thinker is created
 //
 //==============================================================================
-function EV_DoGenStairs(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenStairs(line: Pline_t): integer;
 var
   secnum: integer;
   osecnum: integer; //jff 3/4/98 preserve loop index
@@ -1095,7 +1099,7 @@ end;
 // Returns true if a thinker created
 //
 //==============================================================================
-function EV_DoGenCrusher(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenCrusher(line: Pline_t): integer;
 var
   secnum: integer;
   manual: boolean;
@@ -1191,7 +1195,7 @@ end;
 // Returns true if a thinker created
 //
 //==============================================================================
-function EV_DoGenLockedDoor(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenLockedDoor(line: Pline_t): integer;
 var
   secnum: integer;
   sec: Psector_t;
@@ -1310,7 +1314,7 @@ end;
 // Returns true if a thinker created
 //
 //==============================================================================
-function EV_DoGenDoor(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenDoor(line: Pline_t): integer;
 var
   secnum: integer;
   sec: Psector_t;

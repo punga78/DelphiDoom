@@ -729,7 +729,7 @@ begin
           exit;     // FloorModel is 'Allow Monsters' if FloorChange is 0
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenFloor;
+      linefunc := @TGenLineRoutines.EV_DoGenFloor;
     end
     else if word(line.special) >= CGENCEILINGBASE then
     begin
@@ -738,7 +738,7 @@ begin
           exit;     // CeilingModel is 'Allow Monsters' if CeilingChange is 0
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenCeiling;
+      linefunc := @TGenLineRoutines.EV_DoGenCeiling;
     end
     else if word(line.special) >= CGENDOORBASE then
     begin
@@ -751,7 +751,7 @@ begin
       end;
       if line.tag = 0 then //3/2/98 move outside the monster check
         exit;
-      linefunc := @EV_DoGenDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenDoor;
     end
     else if word(line.special) >= CGENLOCKEDBASE then
     begin
@@ -764,7 +764,7 @@ begin
       end
       else
         exit;
-      linefunc := @EV_DoGenLockedDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
     end
     else if word(line.special) >= CGENLIFTBASE then
     begin
@@ -773,7 +773,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenLift;
+      linefunc := @TGenLineRoutines.EV_DoGenLift;
     end
     else if word(line.special) >= CGENSTAIRSBASE then
     begin
@@ -782,7 +782,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenStairs;
+      linefunc := @TGenLineRoutines.EV_DoGenStairs;
     end
     else if (G_PlayingEngineVersion > VERSION207) and (word(line.special) >= CGENCRUSHERBASE) then
     begin
@@ -793,7 +793,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenCrusher;
+      linefunc := @TGenLineRoutines.EV_DoGenCrusher;
     end;
 
     if Assigned(linefunc) then // if it was a valid generalized type
@@ -1729,7 +1729,7 @@ begin
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
 
-      linefunc := @EV_DoGenFloor;
+      linefunc := @TGenLineRoutines.EV_DoGenFloor;
     end
     else if word(line.special) >= CGENCEILINGBASE then
     begin
@@ -1738,7 +1738,7 @@ begin
           exit;   // CeilingModel is 'Allow Monsters' if CeilingChange is 0
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenCeiling;
+      linefunc := @TGenLineRoutines.EV_DoGenCeiling;
     end
     else if word(line.special) >= CGENDOORBASE then
     begin
@@ -1751,7 +1751,7 @@ begin
       end;
       if line.tag = 0 then //jff 3/2/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenDoor;
     end
     else if word(line.special) >= CGENLOCKEDBASE then
     begin
@@ -1767,14 +1767,14 @@ begin
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
 
-      linefunc := @EV_DoGenLockedDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
     end
     else if word(line.special) >= CGENLIFTBASE then
     begin
       if thing.player = nil then
         if line.special and LiftMonster = 0 then
           exit; // monsters disallowed
-      linefunc := @EV_DoGenLift;
+      linefunc := @TGenLineRoutines.EV_DoGenLift;
     end
     else if word(line.special) >= CGENSTAIRSBASE then
     begin
@@ -1783,7 +1783,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenStairs;
+      linefunc := @TGenLineRoutines.EV_DoGenStairs;
     end
     else if word(line.special) >= CGENCRUSHERBASE then
     begin
@@ -1792,7 +1792,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenCrusher;
+      linefunc := @TGenLineRoutines.EV_DoGenCrusher;
     end;
 
     if Assigned(linefunc) then

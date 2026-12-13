@@ -615,7 +615,7 @@ begin
         result := false;
         exit;
       end;
-      linefunc := @EV_DoGenFloor;
+      linefunc := @TGenLineRoutines.EV_DoGenFloor;
     end
     else if word(line.special) >= CGENCEILINGBASE then
     begin
@@ -630,7 +630,7 @@ begin
         result := false;
         exit;
       end;
-      linefunc := @EV_DoGenCeiling;
+      linefunc := @TGenLineRoutines.EV_DoGenCeiling;
     end
     else if word(line.special) >= CGENDOORBASE then
     begin
@@ -652,7 +652,7 @@ begin
         result := false;
         exit;
       end;
-      linefunc := @EV_DoGenDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenDoor;
     end
     else if word(line.special) >= CGENLOCKEDBASE then
     begin
@@ -671,7 +671,7 @@ begin
         result := false;
         exit;
       end;
-      linefunc := @EV_DoGenLockedDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
     end
     else if word(line.special) >= CGENLIFTBASE then
     begin
@@ -686,7 +686,7 @@ begin
         result := false;
         exit;
       end;
-      linefunc := @EV_DoGenLift;
+      linefunc := @TGenLineRoutines.EV_DoGenLift;
     end
     else if word(line.special) >= CGENSTAIRSBASE then
     begin
@@ -701,7 +701,7 @@ begin
         result := false;
         exit;
       end;
-      linefunc := @EV_DoGenStairs;
+      linefunc := @TGenLineRoutines.EV_DoGenStairs;
     end
     else if word(line.special) >= CGENCRUSHERBASE then
     begin
@@ -716,7 +716,7 @@ begin
         result := false;
         exit;
       end;
-      linefunc := @EV_DoGenCrusher;
+      linefunc := @TGenLineRoutines.EV_DoGenCrusher;
     end;
 
     if Assigned(linefunc) then
