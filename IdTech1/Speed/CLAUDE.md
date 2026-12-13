@@ -4,6 +4,8 @@
 
 **Issue #179 (seconda parte).** `Speed32` legge gli argomenti con `ICommandLineCursor` di `Framework\CommandLine` (prima un ciclo su `ParamStr`); `-list` e la corsa (`-level 1 -laps 1 -cars 4 -tics 6000`) danno lo stesso testo byte per byte di prima; suite 147. `TSpeedBitmap` non e' diventato `TIndexedImage`: Speed non scrive PNG e non ha `Framework\Png` nel percorso.
 
+**Issue #266, F05 (2026-12-13).** Le routine delle otto unit `speed_*` sono metodi statici di una classe `sealed` per unit (`TSpeedRaceRoutines`, `TSpeedMenuRoutines`, `TSpeedIntermissionRoutines`, `TSpeedHudRoutines`, `TSpeedTextRoutines`, `TSpeedSaveGameRoutines`, `TSpeedStateLogRoutines`, `TSpeedControlsRoutines`); i nomi storici `SH_*` dell'interfaccia restano come deleghe di una riga. Le globali delle unit non sono state spostate (ondate dei globali del piano). Formato dei salvataggi e di `-speedstate` invariati nel testo; non provati a runtime.
+
 ## Censimento delle unit del fork (issue #168, S5) e piano
 
 Confronto per nome di file tra `Reference\Speed` (`IdTech1\Speed\`, `IdTech1\Base\`, `IdTech1\Common\`, `OPENGL\`, `SCRIPT\`, `TEXLIB\`) e il repository. Il fork e' una 2.05, il repository una 2.07 a classi: il testo delle unit comuni differisce quasi ovunque per la data, quindi "uguale al motore" qui vuol dire **senza identificatori del gioco** (`speed_*`, `SH_*`, `i3d`, `jcl`, `carid`, `enginespeed`, `lapscompleted`), non uguale byte per byte.
