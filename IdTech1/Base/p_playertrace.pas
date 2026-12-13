@@ -41,7 +41,7 @@ uses
   tables;
 
 type
-  playertrace_t = record
+  playertrace_t = record  // stile-ok: S06 historic name of the record
     x, y, z: fixed_t;
     angle: angle_t;
     leveltime: integer;
@@ -53,7 +53,7 @@ const
   HISTORYIGNOREDISTANCE = 64 * FRACUNIT;
 
 type
-  playertracehistory_t = record
+  playertracehistory_t = record  // stile-ok: S05, S06 historic record of the unit
     numitems: integer;
     rover: integer;
     data: array[0..NUMPLAYERTRACEHISTORY - 1] of playertrace_t;
@@ -71,7 +71,7 @@ type
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
   ///   virtual call and no interface, the callers name the class
   /// </summary>
-  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
   TPlayerTraceRoutines = class sealed
   public
     /// <summary>Records the position of the player in its trace</summary>

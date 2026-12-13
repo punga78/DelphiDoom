@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PlayerArtifacts;
+
+{$I Doom32.inc}
 
 // The inventory routines Heretic and Hexen have in common (issue #185, step 2f-1):
 // the rest of the artifacts (P_UseArtifact, P_PlayerUseArtifact, P_ArtiTele) is of each

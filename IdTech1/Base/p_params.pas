@@ -35,7 +35,7 @@ interface
 
 type
   Pmobjcustomparam_t = ^mobjcustomparam_t;
-  mobjcustomparam_t = record
+  mobjcustomparam_t = record  // stile-ok: S06 historic name of the record
     name: string[64];
     value: integer;
     next: Pmobjcustomparam_t;

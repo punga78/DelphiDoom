@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.SpecialRespawn;
+
+{$I Doom32.inc}
 
 // The pickups of Heretic and Hexen hide for a while and come back (issue #185,
 // step 2f-2b): the state actions of the hidden thing. They were in p_inter, the

@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.MinotaurSlam;
+
+{$I Doom32.inc}
 
 // The thrust and the damage of a charging Maulotaur (issue #185, step 2f-2b). They
 // were in p_inter, the same in Heretic and Hexen but for the dice of the damage

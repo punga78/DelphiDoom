@@ -361,7 +361,7 @@ var
 
   procedure _DoNewChaseDir;
   var
-    tdir: dirtype_t;
+    LTdir: dirtype_t;
   begin
     if LDeltax > 10 * FRACUNIT then
       LD[1] := DI_EAST
@@ -394,9 +394,9 @@ var
     // try other directions
     if (P_Random > 200) or (abs(LDeltay) > abs(LDeltax)) then
     begin
-      tdir := LD[1];
+      LTdir := LD[1];
       LD[1] := LD[2];
-      LD[2] := tdir;
+      LD[2] := LTdir;
     end;
 
     if LD[1] = LTurnaround then
@@ -430,11 +430,11 @@ var
     // randomly determine direction of search
     if P_Random and 1 <> 0 then
     begin
-      for tdir := DI_EAST to DI_SOUTHEAST do
+      for LTdir := DI_EAST to DI_SOUTHEAST do
       begin
-        if tdir <> LTurnaround then
+        if LTdir <> LTurnaround then
         begin
-          AActor.movedir := Ord(tdir);
+          AActor.movedir := Ord(LTdir);
           if P_TryWalk(AActor) then
             exit;
         end;
@@ -442,11 +442,11 @@ var
     end
     else
     begin
-      for tdir := DI_SOUTHEAST downto DI_EAST do
+      for LTdir := DI_SOUTHEAST downto DI_EAST do
       begin
-        if tdir <> LTurnaround then
+        if LTdir <> LTurnaround then
         begin
-          AActor.movedir := Ord(tdir);
+          AActor.movedir := Ord(LTdir);
           if P_TryWalk(AActor) then
             exit;
         end;
