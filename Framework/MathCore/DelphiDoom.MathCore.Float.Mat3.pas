@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Mat3;
 
 {$Q-}
@@ -40,52 +41,90 @@ type
   TIdMat3 = record
     Rows: array[0..2] of TIdVec3;
   public
+    /// <summary>A matrix from its rows</summary>
     class function Create(const AX, AY, AZ: TIdVec3): TIdMat3; overload; static;
+    /// <summary>A matrix from its elements, row by row</summary>
     class function Create(const AXX, AXY, AXZ, AYX, AYY, AYZ, AZX, AZY, AZZ: Single): TIdMat3;
       overload; static;
+    /// <summary>The identity matrix</summary>
     class function Identity: TIdMat3; static;
     /// <summary>The matrix of the cross product with the vector (SkewSymmetric)</summary>
     class function SkewSymmetric(const ASource: TIdVec3): TIdMat3; static;
-    class operator Negative(const A: TIdMat3): TIdMat3;
-    class operator Add(const A, B: TIdMat3): TIdMat3;
-    class operator Subtract(const A, B: TIdMat3): TIdMat3;
-    class operator Multiply(const A, B: TIdMat3): TIdMat3;
-    class operator Multiply(const A: TIdMat3; const B: TIdVec3): TIdVec3;
-    class operator Multiply(const A: TIdVec3; const B: TIdMat3): TIdVec3;
-    class operator Multiply(const A: TIdMat3; const B: Single): TIdMat3;
-    class operator Multiply(const A: Single; const B: TIdMat3): TIdMat3;
-    class operator Equal(const A, B: TIdMat3): Boolean;
-    class operator NotEqual(const A, B: TIdMat3): Boolean;
-    function Compare(const A: TIdMat3; const AEpsilon: Single): Boolean;
+    /// <summary>The value with every component negated</summary>
+    class operator Negative(const AValue: TIdMat3): TIdMat3;
+    /// <summary>The sum ALeft + ARight, component by component</summary>
+    class operator Add(const ALeft, ARight: TIdMat3): TIdMat3;
+    /// <summary>The difference ALeft - ARight, component by component</summary>
+    class operator Subtract(const ALeft, ARight: TIdMat3): TIdMat3;
+    /// <summary>The matrix product ALeft * ARight</summary>
+    class operator Multiply(const ALeft, ARight: TIdMat3): TIdMat3;
+    /// <summary>The matrix ALeft applied to the vector ARight</summary>
+    class operator Multiply(const ALeft: TIdMat3; const ARight: TIdVec3): TIdVec3;
+    /// <summary>Same as ARight * ALeft</summary>
+    class operator Multiply(const ALeft: TIdVec3; const ARight: TIdMat3): TIdVec3;
+    /// <summary>ALeft scaled by ARight</summary>
+    class operator Multiply(const ALeft: TIdMat3; const ARight: Single): TIdMat3;
+    /// <summary>ARight scaled by ALeft</summary>
+    class operator Multiply(const ALeft: Single; const ARight: TIdMat3): TIdMat3;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdMat3): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdMat3): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdMat3; const AEpsilon: Single): Boolean;
+    /// <summary>Sets every component to zero</summary>
     procedure Zero;
+    /// <summary>Makes this the identity matrix</summary>
     procedure SetIdentity;
+    /// <summary>True if the matrix is the identity within AEpsilon</summary>
     function IsIdentity(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is symmetric within AEpsilon</summary>
     function IsSymmetric(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is diagonal within AEpsilon</summary>
     function IsDiagonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>True when the matrix is not exactly the identity</summary>
     function IsRotated: Boolean;
+    /// <summary>ADestination holds the dot products of ASource with the rows</summary>
     procedure ProjectVector(const ASource: TIdVec3; out ADestination: TIdVec3);
+    /// <summary>ADestination is the linear combination of the rows weighted by ASource</summary>
     procedure UnprojectVector(const ASource: TIdVec3; out ADestination: TIdVec3);
+    /// <summary>Snaps degenerate rows to the axes; true if a row was changed</summary>
     function FixDegeneracies: Boolean;
+    /// <summary>Sets denormal elements to zero; true if something changed</summary>
     function FixDenormals: Boolean;
+    /// <summary>The sum of the elements of the main diagonal</summary>
     function Trace: Single;
+    /// <summary>The determinant of the matrix</summary>
     function Determinant: Single;
+    /// <summary>A copy of the matrix with orthonormal rows</summary>
     function OrthoNormalize: TIdMat3;
+    /// <summary>Makes the rows orthonormal in place</summary>
     procedure OrthoNormalizeSelf;
+    /// <summary>The transposed matrix</summary>
     function Transpose: TIdMat3;
+    /// <summary>Transposes the matrix in place</summary>
     procedure TransposeSelf;
+    /// <summary>The inverse matrix</summary>
     function Inverse: TIdMat3;
     /// <summary>Inverts in place; false (and no change) if the determinant is almost zero</summary>
     function InverseSelf: Boolean;
+    /// <summary>The inverse computed with the faster algorithm</summary>
     function InverseFast: TIdMat3;
+    /// <summary>Inverts in place with the faster algorithm; false if the matrix cannot be inverted</summary>
     function InverseFastSelf: Boolean;
-    /// <summary>this transposed times B</summary>
-    function TransposeMultiply(const B: TIdMat3): TIdMat3;
+    /// <summary>this transposed times AOther</summary>
+    function TransposeMultiply(const AOther: TIdMat3): TIdMat3;
+    /// <summary>The inertia tensor of a body of mass AMass after its center of mass is moved by ATranslation</summary>
     function InertiaTranslate(const AMass: Single; const ACenterOfMass, ATranslation: TIdVec3): TIdMat3;
+    /// <summary>InertiaTranslate applied to this tensor</summary>
     procedure InertiaTranslateSelf(const AMass: Single; const ACenterOfMass, ATranslation: TIdVec3);
+    /// <summary>The inertia tensor after the rotation ARotation</summary>
     function InertiaRotate(const ARotation: TIdMat3): TIdMat3;
+    /// <summary>InertiaRotate applied to this tensor</summary>
     procedure InertiaRotateSelf(const ARotation: TIdMat3);
+    /// <summary>The number of Single components of the value</summary>
     function GetDimension: Integer;
+    /// <summary>The components as text, with APrecision decimals</summary>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 
@@ -120,31 +159,31 @@ begin
   Result := Create(0.0, -ASource.Z, ASource.Y, ASource.Z, 0.0, -ASource.X, -ASource.Y, ASource.X, 0.0);
 end;
 
-class operator TIdMat3.Negative(const A: TIdMat3): TIdMat3;
+class operator TIdMat3.Negative(const AValue: TIdMat3): TIdMat3;
 begin
   Result := Create(
-    -A.Rows[0].X, -A.Rows[0].Y, -A.Rows[0].Z,
-    -A.Rows[1].X, -A.Rows[1].Y, -A.Rows[1].Z,
-    -A.Rows[2].X, -A.Rows[2].Y, -A.Rows[2].Z);
+    -AValue.Rows[0].X, -AValue.Rows[0].Y, -AValue.Rows[0].Z,
+    -AValue.Rows[1].X, -AValue.Rows[1].Y, -AValue.Rows[1].Z,
+    -AValue.Rows[2].X, -AValue.Rows[2].Y, -AValue.Rows[2].Z);
 end;
 
-class operator TIdMat3.Add(const A, B: TIdMat3): TIdMat3;
+class operator TIdMat3.Add(const ALeft, ARight: TIdMat3): TIdMat3;
 begin
   Result := Create(
-    A.Rows[0].X + B.Rows[0].X, A.Rows[0].Y + B.Rows[0].Y, A.Rows[0].Z + B.Rows[0].Z,
-    A.Rows[1].X + B.Rows[1].X, A.Rows[1].Y + B.Rows[1].Y, A.Rows[1].Z + B.Rows[1].Z,
-    A.Rows[2].X + B.Rows[2].X, A.Rows[2].Y + B.Rows[2].Y, A.Rows[2].Z + B.Rows[2].Z);
+    ALeft.Rows[0].X + ARight.Rows[0].X, ALeft.Rows[0].Y + ARight.Rows[0].Y, ALeft.Rows[0].Z + ARight.Rows[0].Z,
+    ALeft.Rows[1].X + ARight.Rows[1].X, ALeft.Rows[1].Y + ARight.Rows[1].Y, ALeft.Rows[1].Z + ARight.Rows[1].Z,
+    ALeft.Rows[2].X + ARight.Rows[2].X, ALeft.Rows[2].Y + ARight.Rows[2].Y, ALeft.Rows[2].Z + ARight.Rows[2].Z);
 end;
 
-class operator TIdMat3.Subtract(const A, B: TIdMat3): TIdMat3;
+class operator TIdMat3.Subtract(const ALeft, ARight: TIdMat3): TIdMat3;
 begin
   Result := Create(
-    A.Rows[0].X - B.Rows[0].X, A.Rows[0].Y - B.Rows[0].Y, A.Rows[0].Z - B.Rows[0].Z,
-    A.Rows[1].X - B.Rows[1].X, A.Rows[1].Y - B.Rows[1].Y, A.Rows[1].Z - B.Rows[1].Z,
-    A.Rows[2].X - B.Rows[2].X, A.Rows[2].Y - B.Rows[2].Y, A.Rows[2].Z - B.Rows[2].Z);
+    ALeft.Rows[0].X - ARight.Rows[0].X, ALeft.Rows[0].Y - ARight.Rows[0].Y, ALeft.Rows[0].Z - ARight.Rows[0].Z,
+    ALeft.Rows[1].X - ARight.Rows[1].X, ALeft.Rows[1].Y - ARight.Rows[1].Y, ALeft.Rows[1].Z - ARight.Rows[1].Z,
+    ALeft.Rows[2].X - ARight.Rows[2].X, ALeft.Rows[2].Y - ARight.Rows[2].Y, ALeft.Rows[2].Z - ARight.Rows[2].Z);
 end;
 
-class operator TIdMat3.Multiply(const A, B: TIdMat3): TIdMat3;
+class operator TIdMat3.Multiply(const ALeft, ARight: TIdMat3): TIdMat3;
 var
   LRow, LColumn: Integer;
   LDestination: TIdMat3;
@@ -152,51 +191,51 @@ begin
   for LRow := 0 to 2 do
     for LColumn := 0 to 2 do
       LDestination.Rows[LRow][LColumn] :=
-        A.Rows[LRow].X * B.Rows[0][LColumn] +
-        A.Rows[LRow].Y * B.Rows[1][LColumn] +
-        A.Rows[LRow].Z * B.Rows[2][LColumn];
+        ALeft.Rows[LRow].X * ARight.Rows[0][LColumn] +
+        ALeft.Rows[LRow].Y * ARight.Rows[1][LColumn] +
+        ALeft.Rows[LRow].Z * ARight.Rows[2][LColumn];
   Result := LDestination;
 end;
 
-class operator TIdMat3.Multiply(const A: TIdMat3; const B: TIdVec3): TIdVec3;
+class operator TIdMat3.Multiply(const ALeft: TIdMat3; const ARight: TIdVec3): TIdVec3;
 begin
-  Result.X := A.Rows[0].X * B.X + A.Rows[1].X * B.Y + A.Rows[2].X * B.Z;
-  Result.Y := A.Rows[0].Y * B.X + A.Rows[1].Y * B.Y + A.Rows[2].Y * B.Z;
-  Result.Z := A.Rows[0].Z * B.X + A.Rows[1].Z * B.Y + A.Rows[2].Z * B.Z;
+  Result.X := ALeft.Rows[0].X * ARight.X + ALeft.Rows[1].X * ARight.Y + ALeft.Rows[2].X * ARight.Z;
+  Result.Y := ALeft.Rows[0].Y * ARight.X + ALeft.Rows[1].Y * ARight.Y + ALeft.Rows[2].Y * ARight.Z;
+  Result.Z := ALeft.Rows[0].Z * ARight.X + ALeft.Rows[1].Z * ARight.Y + ALeft.Rows[2].Z * ARight.Z;
 end;
 
-class operator TIdMat3.Multiply(const A: TIdVec3; const B: TIdMat3): TIdVec3;
+class operator TIdMat3.Multiply(const ALeft: TIdVec3; const ARight: TIdMat3): TIdVec3;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdMat3.Multiply(const A: TIdMat3; const B: Single): TIdMat3;
+class operator TIdMat3.Multiply(const ALeft: TIdMat3; const ARight: Single): TIdMat3;
 begin
   Result := Create(
-    A.Rows[0].X * B, A.Rows[0].Y * B, A.Rows[0].Z * B,
-    A.Rows[1].X * B, A.Rows[1].Y * B, A.Rows[1].Z * B,
-    A.Rows[2].X * B, A.Rows[2].Y * B, A.Rows[2].Z * B);
+    ALeft.Rows[0].X * ARight, ALeft.Rows[0].Y * ARight, ALeft.Rows[0].Z * ARight,
+    ALeft.Rows[1].X * ARight, ALeft.Rows[1].Y * ARight, ALeft.Rows[1].Z * ARight,
+    ALeft.Rows[2].X * ARight, ALeft.Rows[2].Y * ARight, ALeft.Rows[2].Z * ARight);
 end;
 
-class operator TIdMat3.Multiply(const A: Single; const B: TIdMat3): TIdMat3;
+class operator TIdMat3.Multiply(const ALeft: Single; const ARight: TIdMat3): TIdMat3;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdMat3.Equal(const A, B: TIdMat3): Boolean;
+class operator TIdMat3.Equal(const ALeft, ARight: TIdMat3): Boolean;
 begin
-  Result := (A.Rows[0] = B.Rows[0]) and (A.Rows[1] = B.Rows[1]) and (A.Rows[2] = B.Rows[2]);
+  Result := (ALeft.Rows[0] = ARight.Rows[0]) and (ALeft.Rows[1] = ARight.Rows[1]) and (ALeft.Rows[2] = ARight.Rows[2]);
 end;
 
-class operator TIdMat3.NotEqual(const A, B: TIdMat3): Boolean;
+class operator TIdMat3.NotEqual(const ALeft, ARight: TIdMat3): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdMat3.Compare(const A: TIdMat3; const AEpsilon: Single): Boolean;
+function TIdMat3.Compare(const AOther: TIdMat3; const AEpsilon: Single): Boolean;
 begin
-  Result := Rows[0].Compare(A.Rows[0], AEpsilon) and Rows[1].Compare(A.Rows[1], AEpsilon) and
-    Rows[2].Compare(A.Rows[2], AEpsilon);
+  Result := Rows[0].Compare(AOther.Rows[0], AEpsilon) and Rows[1].Compare(AOther.Rows[1], AEpsilon) and
+    Rows[2].Compare(AOther.Rows[2], AEpsilon);
 end;
 
 procedure TIdMat3.Zero;
@@ -377,18 +416,18 @@ begin
   Result := InverseSelf;
 end;
 
-function TIdMat3.TransposeMultiply(const B: TIdMat3): TIdMat3;
+function TIdMat3.TransposeMultiply(const AOther: TIdMat3): TIdMat3;
 begin
   Result := Create(
-    Rows[0].X * B.Rows[0].X + Rows[1].X * B.Rows[1].X + Rows[2].X * B.Rows[2].X,
-    Rows[0].X * B.Rows[0].Y + Rows[1].X * B.Rows[1].Y + Rows[2].X * B.Rows[2].Y,
-    Rows[0].X * B.Rows[0].Z + Rows[1].X * B.Rows[1].Z + Rows[2].X * B.Rows[2].Z,
-    Rows[0].Y * B.Rows[0].X + Rows[1].Y * B.Rows[1].X + Rows[2].Y * B.Rows[2].X,
-    Rows[0].Y * B.Rows[0].Y + Rows[1].Y * B.Rows[1].Y + Rows[2].Y * B.Rows[2].Y,
-    Rows[0].Y * B.Rows[0].Z + Rows[1].Y * B.Rows[1].Z + Rows[2].Y * B.Rows[2].Z,
-    Rows[0].Z * B.Rows[0].X + Rows[1].Z * B.Rows[1].X + Rows[2].Z * B.Rows[2].X,
-    Rows[0].Z * B.Rows[0].Y + Rows[1].Z * B.Rows[1].Y + Rows[2].Z * B.Rows[2].Y,
-    Rows[0].Z * B.Rows[0].Z + Rows[1].Z * B.Rows[1].Z + Rows[2].Z * B.Rows[2].Z);
+    Rows[0].X * AOther.Rows[0].X + Rows[1].X * AOther.Rows[1].X + Rows[2].X * AOther.Rows[2].X,
+    Rows[0].X * AOther.Rows[0].Y + Rows[1].X * AOther.Rows[1].Y + Rows[2].X * AOther.Rows[2].Y,
+    Rows[0].X * AOther.Rows[0].Z + Rows[1].X * AOther.Rows[1].Z + Rows[2].X * AOther.Rows[2].Z,
+    Rows[0].Y * AOther.Rows[0].X + Rows[1].Y * AOther.Rows[1].X + Rows[2].Y * AOther.Rows[2].X,
+    Rows[0].Y * AOther.Rows[0].Y + Rows[1].Y * AOther.Rows[1].Y + Rows[2].Y * AOther.Rows[2].Y,
+    Rows[0].Y * AOther.Rows[0].Z + Rows[1].Y * AOther.Rows[1].Z + Rows[2].Y * AOther.Rows[2].Z,
+    Rows[0].Z * AOther.Rows[0].X + Rows[1].Z * AOther.Rows[1].X + Rows[2].Z * AOther.Rows[2].X,
+    Rows[0].Z * AOther.Rows[0].Y + Rows[1].Z * AOther.Rows[1].Y + Rows[2].Z * AOther.Rows[2].Y,
+    Rows[0].Z * AOther.Rows[0].Z + Rows[1].Z * AOther.Rows[1].Z + Rows[2].Z * AOther.Rows[2].Z);
 end;
 
 function TIdMat3.InertiaTranslate(const AMass: Single; const ACenterOfMass, ATranslation: TIdVec3): TIdMat3;

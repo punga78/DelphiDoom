@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.CQuat;
 
 {$Q-}
@@ -37,13 +38,21 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
+    /// <summary>A compressed quaternion from its three stored components</summary>
     class function Create(const AX, AY, AZ: Single): TIdCQuat; static;
+    /// <summary>Sets the components</summary>
     procedure SetValues(const AX, AY, AZ: Single);
+    /// <summary>The component number AIndex, starting from zero</summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
-    class operator Equal(const A, B: TIdCQuat): Boolean;
-    class operator NotEqual(const A, B: TIdCQuat): Boolean;
-    function Compare(const A: TIdCQuat; const AEpsilon: Single): Boolean;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdCQuat): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdCQuat): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdCQuat; const AEpsilon: Single): Boolean;
+    /// <summary>The number of Single components of the value</summary>
     function GetDimension: Integer;
+    /// <summary>The quaternion, with w computed from the other three components</summary>
     function ToQuat: TIdQuat;
   end;
 
@@ -75,28 +84,28 @@ begin
   PSingle(PByte(@X) + AIndex * SizeOf(Single))^ := AValue;
 end;
 
-class operator TIdCQuat.Equal(const A, B: TIdCQuat): Boolean;
+class operator TIdCQuat.Equal(const ALeft, ARight: TIdCQuat): Boolean;
 begin
-  Result := (A.X = B.X) and (A.Y = B.Y) and (A.Z = B.Z);
+  Result := (ALeft.X = ARight.X) and (ALeft.Y = ARight.Y) and (ALeft.Z = ARight.Z);
 end;
 
-class operator TIdCQuat.NotEqual(const A, B: TIdCQuat): Boolean;
+class operator TIdCQuat.NotEqual(const ALeft, ARight: TIdCQuat): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdCQuat.Compare(const A: TIdCQuat; const AEpsilon: Single): Boolean;
+function TIdCQuat.Compare(const AOther: TIdCQuat; const AEpsilon: Single): Boolean;
 var
   LDelta: Single;
 begin
   Result := False;
-  LDelta := X - A.X;
+  LDelta := X - AOther.X;
   if System.Abs(LDelta) > AEpsilon then
     Exit;
-  LDelta := Y - A.Y;
+  LDelta := Y - AOther.Y;
   if System.Abs(LDelta) > AEpsilon then
     Exit;
-  LDelta := Z - A.Z;
+  LDelta := Z - AOther.Z;
   if System.Abs(LDelta) > AEpsilon then
     Exit;
   Result := True;

@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Mat6;
 
 {$Q-}
@@ -32,37 +33,64 @@ type
   TIdMat6 = record
     Rows: array[0..5] of TIdVec6;
   public
-    class function Create(const A0, A1, A2, A3, A4, A5: TIdVec6): TIdMat6; overload; static;
+    /// <summary>A matrix from its rows</summary>
+    class function Create(const AValue0, AValue1, AValue2, AValue3, AValue4,
+      AValue5: TIdVec6): TIdMat6; overload; static;
     /// <summary>The four 3x3 blocks (top left, top right, bottom left, bottom right)</summary>
     class function Create(const AM0, AM1, AM2, AM3: TIdMat3): TIdMat6; overload; static;
+    /// <summary>The identity matrix</summary>
     class function Identity: TIdMat6; static;
-    class operator Add(const A, B: TIdMat6): TIdMat6;
-    class operator Subtract(const A, B: TIdMat6): TIdMat6;
-    class operator Multiply(const A, B: TIdMat6): TIdMat6;
-    class operator Multiply(const A: TIdMat6; const B: Single): TIdMat6;
-    class operator Multiply(const A: Single; const B: TIdMat6): TIdMat6;
-    class operator Multiply(const A: TIdMat6; const B: TIdVec6): TIdVec6;
-    class operator Multiply(const A: TIdVec6; const B: TIdMat6): TIdVec6;
-    class operator Equal(const A, B: TIdMat6): Boolean;
-    class operator NotEqual(const A, B: TIdMat6): Boolean;
-    function Compare(const A: TIdMat6; const AEpsilon: Single): Boolean;
+    /// <summary>The sum ALeft + ARight, component by component</summary>
+    class operator Add(const ALeft, ARight: TIdMat6): TIdMat6;
+    /// <summary>The difference ALeft - ARight, component by component</summary>
+    class operator Subtract(const ALeft, ARight: TIdMat6): TIdMat6;
+    /// <summary>The matrix product ALeft * ARight</summary>
+    class operator Multiply(const ALeft, ARight: TIdMat6): TIdMat6;
+    /// <summary>ALeft scaled by ARight</summary>
+    class operator Multiply(const ALeft: TIdMat6; const ARight: Single): TIdMat6;
+    /// <summary>ARight scaled by ALeft</summary>
+    class operator Multiply(const ALeft: Single; const ARight: TIdMat6): TIdMat6;
+    /// <summary>The matrix ALeft applied to the vector ARight</summary>
+    class operator Multiply(const ALeft: TIdMat6; const ARight: TIdVec6): TIdVec6;
+    /// <summary>Same as ARight * ALeft</summary>
+    class operator Multiply(const ALeft: TIdVec6; const ARight: TIdMat6): TIdVec6;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdMat6): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdMat6): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdMat6; const AEpsilon: Single): Boolean;
+    /// <summary>Sets every component to zero</summary>
     procedure Zero;
+    /// <summary>Makes this the identity matrix</summary>
     procedure SetIdentity;
+    /// <summary>True if the matrix is the identity within AEpsilon</summary>
     function IsIdentity(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is symmetric within AEpsilon</summary>
     function IsSymmetric(const AEpsilon: Single = MAT_EPSILON): Boolean;
+    /// <summary>True if the matrix is diagonal within AEpsilon</summary>
     function IsDiagonal(const AEpsilon: Single = MAT_EPSILON): Boolean;
     /// <summary>Block n (0..3) as a 3x3 matrix</summary>
     function SubMat3(const AIndex: Integer): TIdMat3;
+    /// <summary>The sum of the elements of the main diagonal</summary>
     function Trace: Single;
+    /// <summary>The determinant of the matrix</summary>
     function Determinant: Single;
+    /// <summary>The transposed matrix</summary>
     function Transpose: TIdMat6;
+    /// <summary>Transposes the matrix in place</summary>
     procedure TransposeSelf;
+    /// <summary>The inverse matrix</summary>
     function Inverse: TIdMat6;
     /// <summary>Inverts in place; false (and no change) if the determinant is almost zero</summary>
     function InverseSelf: Boolean;
+    /// <summary>The inverse computed with the faster algorithm</summary>
     function InverseFast: TIdMat6;
+    /// <summary>Inverts in place with the faster algorithm; false if the matrix cannot be inverted</summary>
     function InverseFastSelf: Boolean;
+    /// <summary>The number of Single components of the value</summary>
     function GetDimension: Integer;
+    /// <summary>The components as text, with APrecision decimals</summary>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 
@@ -77,14 +105,14 @@ type
 
 { TIdMat6 }
 
-class function TIdMat6.Create(const A0, A1, A2, A3, A4, A5: TIdVec6): TIdMat6;
+class function TIdMat6.Create(const AValue0, AValue1, AValue2, AValue3, AValue4, AValue5: TIdVec6): TIdMat6;
 begin
-  Result.Rows[0] := A0;
-  Result.Rows[1] := A1;
-  Result.Rows[2] := A2;
-  Result.Rows[3] := A3;
-  Result.Rows[4] := A4;
-  Result.Rows[5] := A5;
+  Result.Rows[0] := AValue0;
+  Result.Rows[1] := AValue1;
+  Result.Rows[2] := AValue2;
+  Result.Rows[3] := AValue3;
+  Result.Rows[4] := AValue4;
+  Result.Rows[5] := AValue5;
 end;
 
 class function TIdMat6.Create(const AM0, AM1, AM2, AM3: TIdMat3): TIdMat6;
@@ -111,34 +139,34 @@ begin
   end;
 end;
 
-class operator TIdMat6.Add(const A, B: TIdMat6): TIdMat6;
+class operator TIdMat6.Add(const ALeft, ARight: TIdMat6): TIdMat6;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 35 do
   begin
-    PFlat(@Result.Rows[0])^[LIndex] := PFlat(@A.Rows[0])^[LIndex] + PFlat(@B.Rows[0])^[LIndex];
+    PFlat(@Result.Rows[0])^[LIndex] := PFlat(@ALeft.Rows[0])^[LIndex] + PFlat(@ARight.Rows[0])^[LIndex];
   end;
 end;
 
-class operator TIdMat6.Subtract(const A, B: TIdMat6): TIdMat6;
+class operator TIdMat6.Subtract(const ALeft, ARight: TIdMat6): TIdMat6;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 35 do
   begin
-    PFlat(@Result.Rows[0])^[LIndex] := PFlat(@A.Rows[0])^[LIndex] - PFlat(@B.Rows[0])^[LIndex];
+    PFlat(@Result.Rows[0])^[LIndex] := PFlat(@ALeft.Rows[0])^[LIndex] - PFlat(@ARight.Rows[0])^[LIndex];
   end;
 end;
 
-class operator TIdMat6.Multiply(const A, B: TIdMat6): TIdMat6;
+class operator TIdMat6.Multiply(const ALeft, ARight: TIdMat6): TIdMat6;
 var
   LRow, LColumn, LK: Integer;
   LFirst, LSecond, LDestination: PFlat;
   LSum: Single;
 begin
-  LFirst := PFlat(@A.Rows[0]);
-  LSecond := PFlat(@B.Rows[0]);
+  LFirst := PFlat(@ALeft.Rows[0]);
+  LSecond := PFlat(@ARight.Rows[0]);
   LDestination := PFlat(@Result.Rows[0]);
   for LRow := 0 to 5 do
   begin
@@ -154,50 +182,50 @@ begin
   end;
 end;
 
-class operator TIdMat6.Multiply(const A: TIdMat6; const B: Single): TIdMat6;
+class operator TIdMat6.Multiply(const ALeft: TIdMat6; const ARight: Single): TIdMat6;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 35 do
   begin
-    PFlat(@Result.Rows[0])^[LIndex] := PFlat(@A.Rows[0])^[LIndex] * B;
+    PFlat(@Result.Rows[0])^[LIndex] := PFlat(@ALeft.Rows[0])^[LIndex] * ARight;
   end;
 end;
 
-class operator TIdMat6.Multiply(const A: Single; const B: TIdMat6): TIdMat6;
+class operator TIdMat6.Multiply(const ALeft: Single; const ARight: TIdMat6): TIdMat6;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdMat6.Multiply(const A: TIdMat6; const B: TIdVec6): TIdVec6;
+class operator TIdMat6.Multiply(const ALeft: TIdMat6; const ARight: TIdVec6): TIdVec6;
 var
   LRow, LColumn: Integer;
   LSum: Single;
 begin
   for LRow := 0 to 5 do
   begin
-    LSum := A.Rows[LRow][0] * B[0];
+    LSum := ALeft.Rows[LRow][0] * ARight[0];
     for LColumn := 1 to 5 do
     begin
-      LSum := LSum + A.Rows[LRow][LColumn] * B[LColumn];
+      LSum := LSum + ALeft.Rows[LRow][LColumn] * ARight[LColumn];
     end;
     Result[LRow] := LSum;
   end;
 end;
 
-class operator TIdMat6.Multiply(const A: TIdVec6; const B: TIdMat6): TIdVec6;
+class operator TIdMat6.Multiply(const ALeft: TIdVec6; const ARight: TIdMat6): TIdVec6;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdMat6.Equal(const A, B: TIdMat6): Boolean;
+class operator TIdMat6.Equal(const ALeft, ARight: TIdMat6): Boolean;
 var
   LIndex: Integer;
 begin
   Result := True;
   for LIndex := 0 to 35 do
   begin
-    if PFlat(@A.Rows[0])^[LIndex] <> PFlat(@B.Rows[0])^[LIndex] then
+    if PFlat(@ALeft.Rows[0])^[LIndex] <> PFlat(@ARight.Rows[0])^[LIndex] then
     begin
       Result := False;
       Break;
@@ -205,19 +233,19 @@ begin
   end;
 end;
 
-class operator TIdMat6.NotEqual(const A, B: TIdMat6): Boolean;
+class operator TIdMat6.NotEqual(const ALeft, ARight: TIdMat6): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdMat6.Compare(const A: TIdMat6; const AEpsilon: Single): Boolean;
+function TIdMat6.Compare(const AOther: TIdMat6; const AEpsilon: Single): Boolean;
 var
   LIndex: Integer;
 begin
   Result := True;
   for LIndex := 0 to 35 do
   begin
-    if TIdMath.Fabs(PFlat(@Rows[0])^[LIndex] - PFlat(@A.Rows[0])^[LIndex]) > AEpsilon then
+    if TIdMath.Fabs(PFlat(@Rows[0])^[LIndex] - PFlat(@AOther.Rows[0])^[LIndex]) > AEpsilon then
     begin
       Result := False;
       Break;

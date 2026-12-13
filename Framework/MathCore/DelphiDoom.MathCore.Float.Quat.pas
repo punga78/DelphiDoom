@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Quat;
 
 {$Q-}
@@ -27,7 +28,7 @@ uses
 type
   /// <summary>
   ///   A quaternion (idQuat): x, y, z, w as Single, 16 bytes. The product of two quaternions is
-  ///   the Hamilton product (this * A); a quaternion times a vector rotates the vector. The
+  ///   the Hamilton product (this * ARight); a quaternion times a vector rotates the vector. The
   ///   conversions to angles, matrix and rotation are in <c>TIdRotationConversions</c>.
   /// </summary>
   TIdQuat = record
@@ -39,26 +40,41 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
+    /// <summary>A quaternion from its components</summary>
     class function Create(const AX, AY, AZ, AW: Single): TIdQuat; static;
+    /// <summary>Sets the components</summary>
     procedure SetValues(const AX, AY, AZ, AW: Single);
+    /// <summary>The component number AIndex, starting from zero</summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
-    class operator Negative(const A: TIdQuat): TIdQuat;
-    class operator Add(const A, B: TIdQuat): TIdQuat;
-    class operator Subtract(const A, B: TIdQuat): TIdQuat;
-    class operator Multiply(const A, B: TIdQuat): TIdQuat;
+    /// <summary>The value with every component negated</summary>
+    class operator Negative(const AValue: TIdQuat): TIdQuat;
+    /// <summary>The sum ALeft + ARight, component by component</summary>
+    class operator Add(const ALeft, ARight: TIdQuat): TIdQuat;
+    /// <summary>The difference ALeft - ARight, component by component</summary>
+    class operator Subtract(const ALeft, ARight: TIdQuat): TIdQuat;
+    /// <summary>The quaternion product of ALeft and ARight, in the order of idQuat</summary>
+    class operator Multiply(const ALeft, ARight: TIdQuat): TIdQuat;
     /// <summary>Rotates the vector (idQuat::operator*( idVec3 ), the inverse-sandwich form)</summary>
-    class operator Multiply(const A: TIdQuat; const B: TIdVec3): TIdVec3;
-    class operator Multiply(const A: TIdQuat; const B: Single): TIdQuat;
-    class operator Multiply(const A: Single; const B: TIdQuat): TIdQuat;
-    class operator Equal(const A, B: TIdQuat): Boolean;
-    class operator NotEqual(const A, B: TIdQuat): Boolean;
-    function Compare(const A: TIdQuat; const AEpsilon: Single): Boolean;
+    class operator Multiply(const ALeft: TIdQuat; const ARight: TIdVec3): TIdVec3;
+    /// <summary>ALeft scaled by ARight</summary>
+    class operator Multiply(const ALeft: TIdQuat; const ARight: Single): TIdQuat;
+    /// <summary>ARight scaled by ALeft</summary>
+    class operator Multiply(const ALeft: Single; const ARight: TIdQuat): TIdQuat;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdQuat): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdQuat): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdQuat; const AEpsilon: Single): Boolean;
+    /// <summary>The inverse rotation</summary>
     function Inverse: TIdQuat;
+    /// <summary>The Euclidean length</summary>
     function Length: Single;
     /// <summary>Normalises in place; a zero quaternion is left as it is</summary>
     procedure Normalize;
     /// <summary>The w that makes the quaternion unit length, from x, y and z</summary>
     function CalcW: Single;
+    /// <summary>The number of Single components of the value</summary>
     function GetDimension: Integer;
     /// <summary>idQuat::ToCQuat, as the three components: x, y, z negated when w is negative</summary>
     procedure ToCompressed(out AX, AY, AZ: Single);
@@ -66,6 +82,7 @@ type
     function ToAngularVelocity: TIdVec3;
     /// <summary>Spherical linear interpolation (idQuat::Slerp), the polynomial functions of idMath</summary>
     procedure Slerp(const AFrom, ATo: TIdQuat; const AT: Single);
+    /// <summary>The components as text, with APrecision decimals</summary>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 
@@ -102,96 +119,97 @@ begin
   PSingle(PByte(@X) + AIndex * SizeOf(Single))^ := AValue;
 end;
 
-class operator TIdQuat.Negative(const A: TIdQuat): TIdQuat;
+class operator TIdQuat.Negative(const AValue: TIdQuat): TIdQuat;
 begin
-  Result.X := -A.X;
-  Result.Y := -A.Y;
-  Result.Z := -A.Z;
-  Result.W := -A.W;
+  Result.X := -AValue.X;
+  Result.Y := -AValue.Y;
+  Result.Z := -AValue.Z;
+  Result.W := -AValue.W;
 end;
 
-class operator TIdQuat.Add(const A, B: TIdQuat): TIdQuat;
+class operator TIdQuat.Add(const ALeft, ARight: TIdQuat): TIdQuat;
 begin
-  Result.X := A.X + B.X;
-  Result.Y := A.Y + B.Y;
-  Result.Z := A.Z + B.Z;
-  Result.W := A.W + B.W;
+  Result.X := ALeft.X + ARight.X;
+  Result.Y := ALeft.Y + ARight.Y;
+  Result.Z := ALeft.Z + ARight.Z;
+  Result.W := ALeft.W + ARight.W;
 end;
 
-class operator TIdQuat.Subtract(const A, B: TIdQuat): TIdQuat;
+class operator TIdQuat.Subtract(const ALeft, ARight: TIdQuat): TIdQuat;
 begin
-  Result.X := A.X - B.X;
-  Result.Y := A.Y - B.Y;
-  Result.Z := A.Z - B.Z;
-  Result.W := A.W - B.W;
+  Result.X := ALeft.X - ARight.X;
+  Result.Y := ALeft.Y - ARight.Y;
+  Result.Z := ALeft.Z - ARight.Z;
+  Result.W := ALeft.W - ARight.W;
 end;
 
-class operator TIdQuat.Multiply(const A, B: TIdQuat): TIdQuat;
+class operator TIdQuat.Multiply(const ALeft, ARight: TIdQuat): TIdQuat;
 var
   LX, LY, LZ, LW: Single;
 begin
   // the result may alias an operand: compute first
-  LX := A.W * B.X + A.X * B.W + A.Y * B.Z - A.Z * B.Y;
-  LY := A.W * B.Y + A.Y * B.W + A.Z * B.X - A.X * B.Z;
-  LZ := A.W * B.Z + A.Z * B.W + A.X * B.Y - A.Y * B.X;
-  LW := A.W * B.W - A.X * B.X - A.Y * B.Y - A.Z * B.Z;
+  LX := ALeft.W * ARight.X + ALeft.X * ARight.W + ALeft.Y * ARight.Z - ALeft.Z * ARight.Y;
+  LY := ALeft.W * ARight.Y + ALeft.Y * ARight.W + ALeft.Z * ARight.X - ALeft.X * ARight.Z;
+  LZ := ALeft.W * ARight.Z + ALeft.Z * ARight.W + ALeft.X * ARight.Y - ALeft.Y * ARight.X;
+  LW := ALeft.W * ARight.W - ALeft.X * ARight.X - ALeft.Y * ARight.Y - ALeft.Z * ARight.Z;
   Result.X := LX;
   Result.Y := LY;
   Result.Z := LZ;
   Result.W := LW;
 end;
 
-class operator TIdQuat.Multiply(const A: TIdQuat; const B: TIdVec3): TIdVec3;
+class operator TIdQuat.Multiply(const ALeft: TIdQuat; const ARight: TIdVec3): TIdVec3;
 var
   LXXZZ, LWWYY, LXW2, LXY2, LXZ2, LYW2, LYZ2, LZW2: Single;
 begin
-  LXXZZ := A.X * A.X - A.Z * A.Z;
-  LWWYY := A.W * A.W - A.Y * A.Y;
-  LXW2 := A.X * A.W * 2.0;
-  LXY2 := A.X * A.Y * 2.0;
-  LXZ2 := A.X * A.Z * 2.0;
-  LYW2 := A.Y * A.W * 2.0;
-  LYZ2 := A.Y * A.Z * 2.0;
-  LZW2 := A.Z * A.W * 2.0;
-  Result.X := (LXXZZ + LWWYY) * B.X + (LXY2 + LZW2) * B.Y + (LXZ2 - LYW2) * B.Z;
-  Result.Y := (LXY2 - LZW2) * B.X + (A.Y * A.Y + A.W * A.W - A.X * A.X - A.Z * A.Z) * B.Y +
-    (LYZ2 + LXW2) * B.Z;
-  Result.Z := (LXZ2 + LYW2) * B.X + (LYZ2 - LXW2) * B.Y + (LWWYY - LXXZZ) * B.Z;
+  LXXZZ := ALeft.X * ALeft.X - ALeft.Z * ALeft.Z;
+  LWWYY := ALeft.W * ALeft.W - ALeft.Y * ALeft.Y;
+  LXW2 := ALeft.X * ALeft.W * 2.0;
+  LXY2 := ALeft.X * ALeft.Y * 2.0;
+  LXZ2 := ALeft.X * ALeft.Z * 2.0;
+  LYW2 := ALeft.Y * ALeft.W * 2.0;
+  LYZ2 := ALeft.Y * ALeft.Z * 2.0;
+  LZW2 := ALeft.Z * ALeft.W * 2.0;
+  Result.X := (LXXZZ + LWWYY) * ARight.X + (LXY2 + LZW2) * ARight.Y + (LXZ2 - LYW2) * ARight.Z;
+  Result.Y := (LXY2 - LZW2) * ARight.X + (ALeft.Y * ALeft.Y + ALeft.W * ALeft.W - ALeft.X * ALeft.X -
+    ALeft.Z * ALeft.Z) * ARight.Y +
+    (LYZ2 + LXW2) * ARight.Z;
+  Result.Z := (LXZ2 + LYW2) * ARight.X + (LYZ2 - LXW2) * ARight.Y + (LWWYY - LXXZZ) * ARight.Z;
 end;
 
-class operator TIdQuat.Multiply(const A: TIdQuat; const B: Single): TIdQuat;
+class operator TIdQuat.Multiply(const ALeft: TIdQuat; const ARight: Single): TIdQuat;
 begin
-  Result.X := A.X * B;
-  Result.Y := A.Y * B;
-  Result.Z := A.Z * B;
-  Result.W := A.W * B;
+  Result.X := ALeft.X * ARight;
+  Result.Y := ALeft.Y * ARight;
+  Result.Z := ALeft.Z * ARight;
+  Result.W := ALeft.W * ARight;
 end;
 
-class operator TIdQuat.Multiply(const A: Single; const B: TIdQuat): TIdQuat;
+class operator TIdQuat.Multiply(const ALeft: Single; const ARight: TIdQuat): TIdQuat;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdQuat.Equal(const A, B: TIdQuat): Boolean;
+class operator TIdQuat.Equal(const ALeft, ARight: TIdQuat): Boolean;
 begin
-  Result := (A.X = B.X) and (A.Y = B.Y) and (A.Z = B.Z) and (A.W = B.W);
+  Result := (ALeft.X = ARight.X) and (ALeft.Y = ARight.Y) and (ALeft.Z = ARight.Z) and (ALeft.W = ARight.W);
 end;
 
-class operator TIdQuat.NotEqual(const A, B: TIdQuat): Boolean;
+class operator TIdQuat.NotEqual(const ALeft, ARight: TIdQuat): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdQuat.Compare(const A: TIdQuat; const AEpsilon: Single): Boolean;
+function TIdQuat.Compare(const AOther: TIdQuat; const AEpsilon: Single): Boolean;
 begin
   Result := False;
-  if TIdMath.Fabs(X - A.X) > AEpsilon then
+  if TIdMath.Fabs(X - AOther.X) > AEpsilon then
     Exit;
-  if TIdMath.Fabs(Y - A.Y) > AEpsilon then
+  if TIdMath.Fabs(Y - AOther.Y) > AEpsilon then
     Exit;
-  if TIdMath.Fabs(Z - A.Z) > AEpsilon then
+  if TIdMath.Fabs(Z - AOther.Z) > AEpsilon then
     Exit;
-  if TIdMath.Fabs(W - A.W) > AEpsilon then
+  if TIdMath.Fabs(W - AOther.W) > AEpsilon then
     Exit;
   Result := True;
 end;

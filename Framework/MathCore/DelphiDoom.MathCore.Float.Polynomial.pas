@@ -15,6 +15,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Polynomial;
 
 {$Q-}
@@ -48,37 +49,62 @@ type
     /// <summary>idPolynomial( int d ): degree d, coefficients not set (zero here)</summary>
     class function Create(const ADegree: Integer): TIdPolynomial; overload; static;
     /// <summary>a*x + b</summary>
-    class function Create(const A, B: Single): TIdPolynomial; overload; static;
+    class function Create(const AFactorA, AFactorB: Single): TIdPolynomial; overload; static;
     /// <summary>a*x^2 + b*x + c</summary>
-    class function Create(const A, B, C: Single): TIdPolynomial; overload; static;
-    class function Create(const A, B, C, D: Single): TIdPolynomial; overload; static;
-    class function Create(const A, B, C, D, E: Single): TIdPolynomial; overload; static;
+    class function Create(const AFactorA, AFactorB, AFactorC: Single): TIdPolynomial; overload; static;
+    /// <summary>a*x^3 + b*x^2 + c*x + d, the factors being given in this order</summary>
+    class function Create(const AFactorA, AFactorB, AFactorC, AFactorD: Single): TIdPolynomial; overload; static;
+    /// <summary>a*x^4 + b*x^3 + c*x^2 + d*x + e, the factors being given in this order</summary>
+    class function Create(const AFactorA, AFactorB, AFactorC, AFactorD,
+      AFactorE: Single): TIdPolynomial; overload; static;
     /// <summary>The coefficient of x^AIndex, 0 to degree</summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
+    /// <summary>The degree of the polynomial</summary>
     property Degree: Integer read FDegree;
-    class operator Negative(const A: TIdPolynomial): TIdPolynomial;
-    class operator Add(const A, B: TIdPolynomial): TIdPolynomial;
-    class operator Subtract(const A, B: TIdPolynomial): TIdPolynomial;
-    class operator Multiply(const A: TIdPolynomial; const B: Single): TIdPolynomial;
-    class operator Divide(const A: TIdPolynomial; const B: Single): TIdPolynomial;
-    class operator Equal(const A, B: TIdPolynomial): Boolean;
-    class operator NotEqual(const A, B: TIdPolynomial): Boolean;
-    function Compare(const A: TIdPolynomial; const AEpsilon: Single): Boolean;
+    /// <summary>The value with every component negated</summary>
+    class operator Negative(const AValue: TIdPolynomial): TIdPolynomial;
+    /// <summary>The sum ALeft + ARight of the two polynomials</summary>
+    class operator Add(const ALeft, ARight: TIdPolynomial): TIdPolynomial;
+    /// <summary>The difference ALeft - ARight of the two polynomials</summary>
+    class operator Subtract(const ALeft, ARight: TIdPolynomial): TIdPolynomial;
+    /// <summary>ALeft scaled by ARight</summary>
+    class operator Multiply(const ALeft: TIdPolynomial; const ARight: Single): TIdPolynomial;
+    /// <summary>Every coefficient of ALeft multiplied by the reciprocal of ARight</summary>
+    class operator Divide(const ALeft: TIdPolynomial; const ARight: Single): TIdPolynomial;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdPolynomial): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdPolynomial): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdPolynomial; const AEpsilon: Single): Boolean;
+    /// <summary>Sets the polynomial to the constant of degree zero, keeping its first coefficient</summary>
     procedure Zero; overload;
+    /// <summary>Sets the degree to ADegree with all the coefficients zero</summary>
     procedure Zero(const ADegree: Integer); overload;
+    /// <summary>The degree of the polynomial</summary>
     function GetDimension: Integer;
+    /// <summary>The value of the polynomial at AX</summary>
     function GetValue(const AX: Single): Single; overload;
+    /// <summary>The value of the polynomial at the complex point AX</summary>
     function GetValue(const AX: TIdComplex): TIdComplex; overload;
+    /// <summary>The first derivative</summary>
     function GetDerivative: TIdPolynomial;
+    /// <summary>The antiderivative with constant term zero</summary>
     function GetAntiDerivative: TIdPolynomial;
     /// <summary>All the roots, real and complex, sorted by the real part; returns the degree</summary>
     function GetRoots(out ARoots: TArray<TIdComplex>): Integer; overload;
     /// <summary>The real roots (ARoots needs room for the degree); returns how many</summary>
     function GetRoots(var ARoots: array of Single): Integer; overload;
-    class function GetRoots1(const A, B: Single; var ARoots: array of Single): Integer; static;
-    class function GetRoots2(A, B, C: Single; var ARoots: array of Single): Integer; static;
-    class function GetRoots3(A, B, C, D: Single; var ARoots: array of Single): Integer; static;
-    class function GetRoots4(A, B, C, D, E: Single; var ARoots: array of Single): Integer; static;
+    /// <summary>The real root of a*x + b (the factors a and b); returns 1</summary>
+    class function GetRoots1(const AFactorA, AFactorB: Single; var ARoots: array of Single): Integer; static;
+    /// <summary>The real roots of the quadratic with these factors; returns how many</summary>
+    class function GetRoots2(AFactorA, AFactorB, AFactorC: Single; var ARoots: array of Single): Integer; static;
+    /// <summary>The real roots of the cubic with these factors; returns how many</summary>
+    class function GetRoots3(AFactorA, AFactorB, AFactorC,
+      AFactorD: Single; var ARoots: array of Single): Integer; static;
+    /// <summary>The real roots of the quartic with these factors; returns how many</summary>
+    class function GetRoots4(AFactorA, AFactorB, AFactorC, AFactorD,
+      AFactorE: Single; var ARoots: array of Single): Integer; static;
   end;
 
 implementation
@@ -129,157 +155,157 @@ begin
   Result.Resize(ADegree, False);
 end;
 
-class function TIdPolynomial.Create(const A, B: Single): TIdPolynomial;
+class function TIdPolynomial.Create(const AFactorA, AFactorB: Single): TIdPolynomial;
 begin
   Result := Create(1);
-  Result.FCoefficients[0] := B;
-  Result.FCoefficients[1] := A;
+  Result.FCoefficients[0] := AFactorB;
+  Result.FCoefficients[1] := AFactorA;
 end;
 
-class function TIdPolynomial.Create(const A, B, C: Single): TIdPolynomial;
+class function TIdPolynomial.Create(const AFactorA, AFactorB, AFactorC: Single): TIdPolynomial;
 begin
   Result := Create(2);
-  Result.FCoefficients[0] := C;
-  Result.FCoefficients[1] := B;
-  Result.FCoefficients[2] := A;
+  Result.FCoefficients[0] := AFactorC;
+  Result.FCoefficients[1] := AFactorB;
+  Result.FCoefficients[2] := AFactorA;
 end;
 
-class function TIdPolynomial.Create(const A, B, C, D: Single): TIdPolynomial;
+class function TIdPolynomial.Create(const AFactorA, AFactorB, AFactorC, AFactorD: Single): TIdPolynomial;
 begin
   Result := Create(3);
-  Result.FCoefficients[0] := D;
-  Result.FCoefficients[1] := C;
-  Result.FCoefficients[2] := B;
-  Result.FCoefficients[3] := A;
+  Result.FCoefficients[0] := AFactorD;
+  Result.FCoefficients[1] := AFactorC;
+  Result.FCoefficients[2] := AFactorB;
+  Result.FCoefficients[3] := AFactorA;
 end;
 
-class function TIdPolynomial.Create(const A, B, C, D, E: Single): TIdPolynomial;
+class function TIdPolynomial.Create(const AFactorA, AFactorB, AFactorC, AFactorD, AFactorE: Single): TIdPolynomial;
 begin
   Result := Create(4);
-  Result.FCoefficients[0] := E;
-  Result.FCoefficients[1] := D;
-  Result.FCoefficients[2] := C;
-  Result.FCoefficients[3] := B;
-  Result.FCoefficients[4] := A;
+  Result.FCoefficients[0] := AFactorE;
+  Result.FCoefficients[1] := AFactorD;
+  Result.FCoefficients[2] := AFactorC;
+  Result.FCoefficients[3] := AFactorB;
+  Result.FCoefficients[4] := AFactorA;
 end;
 
-class operator TIdPolynomial.Negative(const A: TIdPolynomial): TIdPolynomial;
+class operator TIdPolynomial.Negative(const AValue: TIdPolynomial): TIdPolynomial;
 var
   LIndex: Integer;
 begin
-  Result := Create(A.FDegree);
-  for LIndex := 0 to A.FDegree do
-    Result.FCoefficients[LIndex] := -A.FCoefficients[LIndex];
+  Result := Create(AValue.FDegree);
+  for LIndex := 0 to AValue.FDegree do
+    Result.FCoefficients[LIndex] := -AValue.FCoefficients[LIndex];
 end;
 
-class operator TIdPolynomial.Add(const A, B: TIdPolynomial): TIdPolynomial;
+class operator TIdPolynomial.Add(const ALeft, ARight: TIdPolynomial): TIdPolynomial;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  if A.FDegree > B.FDegree then
+  if ALeft.FDegree > ARight.FDegree then
   begin
-    Result := Create(A.FDegree);
-    for I := 0 to B.FDegree do
-      Result.FCoefficients[I] := A.FCoefficients[I] + B.FCoefficients[I];
-    for I := B.FDegree + 1 to A.FDegree do
-      Result.FCoefficients[I] := A.FCoefficients[I];
+    Result := Create(ALeft.FDegree);
+    for LIndex := 0 to ARight.FDegree do
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex] + ARight.FCoefficients[LIndex];
+    for LIndex := ARight.FDegree + 1 to ALeft.FDegree do
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex];
   end
-  else if B.FDegree > A.FDegree then
+  else if ARight.FDegree > ALeft.FDegree then
   begin
-    Result := Create(B.FDegree);
-    for I := 0 to A.FDegree do
-      Result.FCoefficients[I] := A.FCoefficients[I] + B.FCoefficients[I];
-    for I := A.FDegree + 1 to B.FDegree do
-      Result.FCoefficients[I] := B.FCoefficients[I];
+    Result := Create(ARight.FDegree);
+    for LIndex := 0 to ALeft.FDegree do
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex] + ARight.FCoefficients[LIndex];
+    for LIndex := ALeft.FDegree + 1 to ARight.FDegree do
+      Result.FCoefficients[LIndex] := ARight.FCoefficients[LIndex];
   end
   else
   begin
-    Result := Create(A.FDegree);
+    Result := Create(ALeft.FDegree);
     // the degree drops to the highest non-zero sum
     Result.FDegree := 0;
-    for I := 0 to A.FDegree do
+    for LIndex := 0 to ALeft.FDegree do
     begin
-      Result.FCoefficients[I] := A.FCoefficients[I] + B.FCoefficients[I];
-      if Result.FCoefficients[I] <> 0.0 then
-        Result.FDegree := I;
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex] + ARight.FCoefficients[LIndex];
+      if Result.FCoefficients[LIndex] <> 0.0 then
+        Result.FDegree := LIndex;
     end;
   end;
 end;
 
-class operator TIdPolynomial.Subtract(const A, B: TIdPolynomial): TIdPolynomial;
+class operator TIdPolynomial.Subtract(const ALeft, ARight: TIdPolynomial): TIdPolynomial;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  if A.FDegree > B.FDegree then
+  if ALeft.FDegree > ARight.FDegree then
   begin
-    Result := Create(A.FDegree);
-    for I := 0 to B.FDegree do
-      Result.FCoefficients[I] := A.FCoefficients[I] - B.FCoefficients[I];
-    for I := B.FDegree + 1 to A.FDegree do
-      Result.FCoefficients[I] := A.FCoefficients[I];
+    Result := Create(ALeft.FDegree);
+    for LIndex := 0 to ARight.FDegree do
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex] - ARight.FCoefficients[LIndex];
+    for LIndex := ARight.FDegree + 1 to ALeft.FDegree do
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex];
   end
-  else if B.FDegree >= A.FDegree then
+  else if ARight.FDegree >= ALeft.FDegree then
   begin
-    Result := Create(B.FDegree);
-    for I := 0 to A.FDegree do
-      Result.FCoefficients[I] := A.FCoefficients[I] - B.FCoefficients[I];
-    for I := A.FDegree + 1 to B.FDegree do
-      Result.FCoefficients[I] := -B.FCoefficients[I];
+    Result := Create(ARight.FDegree);
+    for LIndex := 0 to ALeft.FDegree do
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex] - ARight.FCoefficients[LIndex];
+    for LIndex := ALeft.FDegree + 1 to ARight.FDegree do
+      Result.FCoefficients[LIndex] := -ARight.FCoefficients[LIndex];
   end
   else
     Result := Create(0);
 end;
 
-class operator TIdPolynomial.Multiply(const A: TIdPolynomial; const B: Single): TIdPolynomial;
+class operator TIdPolynomial.Multiply(const ALeft: TIdPolynomial; const ARight: Single): TIdPolynomial;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  if B = 0.0 then
+  if ARight = 0.0 then
     Result := Create(0)
   else
   begin
-    Result := Create(A.FDegree);
-    for I := 0 to A.FDegree do
-      Result.FCoefficients[I] := A.FCoefficients[I] * B;
+    Result := Create(ALeft.FDegree);
+    for LIndex := 0 to ALeft.FDegree do
+      Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex] * ARight;
   end;
 end;
 
-class operator TIdPolynomial.Divide(const A: TIdPolynomial; const B: Single): TIdPolynomial;
+class operator TIdPolynomial.Divide(const ALeft: TIdPolynomial; const ARight: Single): TIdPolynomial;
 var
   LInverse: Single;
-  I: Integer;
+  LIndex: Integer;
 begin
-  Result := Create(A.FDegree);
-  LInverse := 1.0 / B;
-  for I := 0 to A.FDegree do
-    Result.FCoefficients[I] := A.FCoefficients[I] * LInverse;
+  Result := Create(ALeft.FDegree);
+  LInverse := 1.0 / ARight;
+  for LIndex := 0 to ALeft.FDegree do
+    Result.FCoefficients[LIndex] := ALeft.FCoefficients[LIndex] * LInverse;
 end;
 
-class operator TIdPolynomial.Equal(const A, B: TIdPolynomial): Boolean;
+class operator TIdPolynomial.Equal(const ALeft, ARight: TIdPolynomial): Boolean;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  if A.FDegree <> B.FDegree then
+  if ALeft.FDegree <> ARight.FDegree then
     Exit(False);
-  for I := 0 to A.FDegree do
-    if A.FCoefficients[I] <> B.FCoefficients[I] then
+  for LIndex := 0 to ALeft.FDegree do
+    if ALeft.FCoefficients[LIndex] <> ARight.FCoefficients[LIndex] then
       Exit(False);
   Result := True;
 end;
 
-class operator TIdPolynomial.NotEqual(const A, B: TIdPolynomial): Boolean;
+class operator TIdPolynomial.NotEqual(const ALeft, ARight: TIdPolynomial): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdPolynomial.Compare(const A: TIdPolynomial; const AEpsilon: Single): Boolean;
+function TIdPolynomial.Compare(const AOther: TIdPolynomial; const AEpsilon: Single): Boolean;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
-  if FDegree <> A.FDegree then
+  if FDegree <> AOther.FDegree then
     Exit(False);
-  for I := 0 to FDegree do
-    if TIdMath.Fabs(FCoefficients[I] - A.FCoefficients[I]) > AEpsilon then
+  for LIndex := 0 to FDegree do
+    if TIdMath.Fabs(FCoefficients[LIndex] - AOther.FCoefficients[LIndex]) > AEpsilon then
       Exit(False);
   Result := True;
 end;
@@ -293,11 +319,11 @@ end;
 
 procedure TIdPolynomial.Zero(const ADegree: Integer);
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   Resize(ADegree, False);
-  for I := 0 to FDegree do
-    FCoefficients[I] := 0.0;
+  for LIndex := 0 to FDegree do
+    FCoefficients[LIndex] := 0.0;
 end;
 
 function TIdPolynomial.GetDimension: Integer;
@@ -308,13 +334,13 @@ end;
 function TIdPolynomial.GetValue(const AX: Single): Single;
 var
   LZ: Single;
-  I: Integer;
+  LIndex: Integer;
 begin
   Result := FCoefficients[0];
   LZ := AX;
-  for I := 1 to FDegree do
+  for LIndex := 1 to FDegree do
   begin
-    Result := Result + FCoefficients[I] * LZ;
+    Result := Result + FCoefficients[LIndex] * LZ;
     LZ := LZ * AX;
   end;
 end;
@@ -322,20 +348,20 @@ end;
 function TIdPolynomial.GetValue(const AX: TIdComplex): TIdComplex;
 var
   LZ: TIdComplex;
-  I: Integer;
+  LIndex: Integer;
 begin
   Result.SetValues(FCoefficients[0], 0.0);
   LZ := AX;
-  for I := 1 to FDegree do
+  for LIndex := 1 to FDegree do
   begin
-    Result := Result + FCoefficients[I] * LZ;
+    Result := Result + FCoefficients[LIndex] * LZ;
     LZ := LZ * AX;
   end;
 end;
 
 function TIdPolynomial.GetDerivative: TIdPolynomial;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   if FDegree = 0 then
   begin
@@ -345,13 +371,13 @@ begin
     Exit;
   end;
   Result := Create(FDegree - 1);
-  for I := 1 to FDegree do
-    Result.FCoefficients[I - 1] := I * FCoefficients[I];
+  for LIndex := 1 to FDegree do
+    Result.FCoefficients[LIndex - 1] := LIndex * FCoefficients[LIndex];
 end;
 
 function TIdPolynomial.GetAntiDerivative: TIdPolynomial;
 var
-  I: Integer;
+  LIndex: Integer;
 begin
   if FDegree = 0 then
   begin
@@ -361,8 +387,8 @@ begin
   end;
   Result := Create(FDegree + 1);
   Result.FCoefficients[0] := 0.0;
-  for I := 0 to FDegree do
-    Result.FCoefficients[I + 1] := FCoefficients[I] / (I + 1);
+  for LIndex := 0 to FDegree do
+    Result.FCoefficients[LIndex + 1] := FCoefficients[LIndex] / (LIndex + 1);
 end;
 
 class function TIdPolynomial.Laguer(const ACoefficients: array of TIdComplex; const ADegree: Integer;
@@ -370,26 +396,26 @@ class function TIdPolynomial.Laguer(const ACoefficients: array of TIdComplex; co
 const
   MAX_ITERATIONS = ITERATIONS_PER_STEP * 8;
 var
-  I, J: Integer;
+  LIteration, LPower: Integer;
   LAbsX, LAbsP, LAbsM, LError, LMaximum: Single;
   LDX, LCX, LB, LD, LF, LG, LS, LGPS, LGMS, LG2: TIdComplex;
 begin
-  for I := 1 to MAX_ITERATIONS do
+  for LIteration := 1 to MAX_ITERATIONS do
   begin
     LB := ACoefficients[ADegree];
     LError := LB.Abs;
     LD.Zero;
     LF.Zero;
     LAbsX := AX.Abs;
-    for J := ADegree - 1 downto 0 do
+    for LPower := ADegree - 1 downto 0 do
     begin
       LF := AX * LF + LD;
       LD := AX * LD + LB;
-      LB := AX * LB + ACoefficients[J];
+      LB := AX * LB + ACoefficients[LPower];
       LError := LB.Abs + LAbsX * LError;
     end;
     if LB.Abs < LError * POLY_EPSILON then
-      Exit(I);
+      Exit(LIteration);
     LG := LD / LB;
     LG2 := LG * LG;
     LS := (Single(ADegree - 1) * (Single(ADegree) * (LG2 - FLOAT_TWO * LF / LB) - LG2)).Sqrt;
@@ -409,14 +435,14 @@ begin
       LDX := Single(ADegree) / LGPS
     else
       LDX := TIdMath.Exp(TIdMath.Log(1.0 + LAbsX)) *
-        TIdComplex.Create(TIdMath.Cos(I), TIdMath.Sin(I));
+        TIdComplex.Create(TIdMath.Cos(LIteration), TIdMath.Sin(LIteration));
     LCX := AX - LDX;
     if AX = LCX then
-      Exit(I);
-    if I mod ITERATIONS_PER_STEP = 0 then
+      Exit(LIteration);
+    if LIteration mod ITERATIONS_PER_STEP = 0 then
       AX := LCX
     else
-      AX := AX - FRACTIONS[I div ITERATIONS_PER_STEP] * LDX;
+      AX := AX - FRACTIONS[LIteration div ITERATIONS_PER_STEP] * LDX;
   end;
   Result := MAX_ITERATIONS + 1;
 end;
@@ -425,44 +451,44 @@ function TIdPolynomial.GetRoots(out ARoots: TArray<TIdComplex>): Integer;
 var
   LCoefficients: array of TIdComplex;
   LX, LB, LC, LValue: TIdComplex;
-  I, J: Integer;
+  LIndex, LInner: Integer;
 begin
   SetLength(ARoots, FDegree);
   SetLength(LCoefficients, FDegree + 1);
-  for I := 0 to FDegree do
-    LCoefficients[I].SetValues(FCoefficients[I], 0.0);
-  for I := FDegree - 1 downto 0 do
+  for LIndex := 0 to FDegree do
+    LCoefficients[LIndex].SetValues(FCoefficients[LIndex], 0.0);
+  for LIndex := FDegree - 1 downto 0 do
   begin
     LX.Zero;
-    Laguer(LCoefficients, I + 1, LX);
+    Laguer(LCoefficients, LIndex + 1, LX);
     if TIdMath.Fabs(LX.I) < 2.0 * POLY_EPSILON * TIdMath.Fabs(LX.R) then
       LX.I := 0.0;
-    ARoots[I] := LX;
-    LB := LCoefficients[I + 1];
-    for J := I downto 0 do
+    ARoots[LIndex] := LX;
+    LB := LCoefficients[LIndex + 1];
+    for LInner := LIndex downto 0 do
     begin
-      LC := LCoefficients[J];
-      LCoefficients[J] := LB;
+      LC := LCoefficients[LInner];
+      LCoefficients[LInner] := LB;
       LB := LX * LB + LC;
     end;
   end;
-  for I := 0 to FDegree do
-    LCoefficients[I].SetValues(FCoefficients[I], 0.0);
-  for I := 0 to FDegree - 1 do
-    Laguer(LCoefficients, FDegree, ARoots[I]);
+  for LIndex := 0 to FDegree do
+    LCoefficients[LIndex].SetValues(FCoefficients[LIndex], 0.0);
+  for LIndex := 0 to FDegree - 1 do
+    Laguer(LCoefficients, FDegree, ARoots[LIndex]);
   // insertion sort by the real part
-  for I := 1 to FDegree - 1 do
+  for LIndex := 1 to FDegree - 1 do
   begin
-    LValue := ARoots[I];
-    J := I - 1;
-    while J >= 0 do
+    LValue := ARoots[LIndex];
+    LInner := LIndex - 1;
+    while LInner >= 0 do
     begin
-      if ARoots[J].R <= LValue.R then
+      if ARoots[LInner].R <= LValue.R then
         Break;
-      ARoots[J + 1] := ARoots[J];
-      Dec(J);
+      ARoots[LInner + 1] := ARoots[LInner];
+      Dec(LInner);
     end;
-    ARoots[J + 1] := LValue;
+    ARoots[LInner + 1] := LValue;
   end;
   Result := FDegree;
 end;
@@ -470,7 +496,7 @@ end;
 function TIdPolynomial.GetRoots(var ARoots: array of Single): Integer;
 var
   LComplexRoots: TArray<TIdComplex>;
-  I: Integer;
+  LIndex: Integer;
 begin
   case FDegree of
     0: Exit(0);
@@ -483,67 +509,68 @@ begin
   // no solution in radicals from degree five up (Abel-Ruffini): numerical roots
   GetRoots(LComplexRoots);
   Result := 0;
-  for I := 0 to FDegree - 1 do
-    if LComplexRoots[I].I = 0.0 then
+  for LIndex := 0 to FDegree - 1 do
+    if LComplexRoots[LIndex].I = 0.0 then
     begin
       // as the original, the real root keeps the index of its complex root
-      ARoots[I] := LComplexRoots[I].R;
+      ARoots[LIndex] := LComplexRoots[LIndex].R;
       Inc(Result);
     end;
 end;
 
-class function TIdPolynomial.GetRoots1(const A, B: Single; var ARoots: array of Single): Integer;
+class function TIdPolynomial.GetRoots1(const AFactorA, AFactorB: Single; var ARoots: array of Single): Integer;
 begin
-  ARoots[0] := -B / A;
+  ARoots[0] := -AFactorB / AFactorA;
   Result := 1;
 end;
 
-class function TIdPolynomial.GetRoots2(A, B, C: Single; var ARoots: array of Single): Integer;
+class function TIdPolynomial.GetRoots2(AFactorA, AFactorB, AFactorC: Single; var ARoots: array of Single): Integer;
 var
   LInverseA, LDiscriminant: Single;
 begin
-  if A <> 1.0 then
+  if AFactorA <> 1.0 then
   begin
-    LInverseA := 1.0 / A;
-    C := C * LInverseA;
-    B := B * LInverseA;
+    LInverseA := 1.0 / AFactorA;
+    AFactorC := AFactorC * LInverseA;
+    AFactorB := AFactorB * LInverseA;
   end;
-  LDiscriminant := B * B - 4.0 * C;
+  LDiscriminant := AFactorB * AFactorB - 4.0 * AFactorC;
   if LDiscriminant < 0.0 then
     Result := 0
   else if LDiscriminant > 0.0 then
   begin
     LDiscriminant := TIdMath.Sqrt(LDiscriminant);
-    ARoots[0] := 0.5 * (-B - LDiscriminant);
-    ARoots[1] := 0.5 * (-B + LDiscriminant);
+    ARoots[0] := 0.5 * (-AFactorB - LDiscriminant);
+    ARoots[1] := 0.5 * (-AFactorB + LDiscriminant);
     Result := 2;
   end
   else
   begin
-    ARoots[0] := 0.5 * -B;
+    ARoots[0] := 0.5 * -AFactorB;
     Result := 1;
   end;
 end;
 
-class function TIdPolynomial.GetRoots3(A, B, C, D: Single; var ARoots: array of Single): Integer;
+class function TIdPolynomial.GetRoots3(AFactorA, AFactorB, AFactorC,
+  AFactorD: Single; var ARoots: array of Single): Integer;
 var
-  LInverseA, F, G, LHalfG, LOffset, LDiscriminant, LDistance, LAngle, LCos, LSin, T: Single;
+  LInverseA, LF, LG, LHalfG, LOffset, LDiscriminant, LDistance, LAngle, LCos, LSin, LT: Single;
 begin
-  if A <> 1.0 then
+  if AFactorA <> 1.0 then
   begin
-    LInverseA := 1.0 / A;
-    D := D * LInverseA;
-    C := C * LInverseA;
-    B := B * LInverseA;
+    LInverseA := 1.0 / AFactorA;
+    AFactorD := AFactorD * LInverseA;
+    AFactorC := AFactorC * LInverseA;
+    AFactorB := AFactorB * LInverseA;
   end;
-  F := ONE_THIRD * (3.0 * C - B * B);
-  G := ONE_TWENTY_SEVENTH * (2.0 * B * B * B - 9.0 * C * B + 27.0 * D);
-  LHalfG := 0.5 * G;
-  LOffset := ONE_THIRD * B;
-  LDiscriminant := 0.25 * G * G + ONE_TWENTY_SEVENTH * F * F * F;
+  LF := ONE_THIRD * (3.0 * AFactorC - AFactorB * AFactorB);
+  LG := ONE_TWENTY_SEVENTH * (2.0 * AFactorB * AFactorB * AFactorB - 9.0 * AFactorC * AFactorB + 27.0 * AFactorD);
+  LHalfG := 0.5 * LG;
+  LOffset := ONE_THIRD * AFactorB;
+  LDiscriminant := 0.25 * LG * LG + ONE_TWENTY_SEVENTH * LF * LF * LF;
   if LDiscriminant < 0.0 then
   begin
-    LDistance := TIdMath.Sqrt(MINUS_ONE_THIRD * F);
+    LDistance := TIdMath.Sqrt(MINUS_ONE_THIRD * LF);
     LAngle := ONE_THIRD * TIdMath.ATan(TIdMath.Sqrt(-LDiscriminant), -LHalfG);
     LCos := TIdMath.Cos(LAngle);
     LSin := TIdMath.Sin(LAngle);
@@ -555,98 +582,100 @@ begin
   else if LDiscriminant > 0.0 then
   begin
     LDiscriminant := TIdMath.Sqrt(LDiscriminant);
-    T := -LHalfG + LDiscriminant;
-    if T >= 0.0 then
-      ARoots[0] := TIdMath.Pow(T, ONE_THIRD)
+    LT := -LHalfG + LDiscriminant;
+    if LT >= 0.0 then
+      ARoots[0] := TIdMath.Pow(LT, ONE_THIRD)
     else
-      ARoots[0] := -TIdMath.Pow(-T, ONE_THIRD);
-    T := -LHalfG - LDiscriminant;
-    if T >= 0.0 then
-      ARoots[0] := ARoots[0] + TIdMath.Pow(T, ONE_THIRD)
+      ARoots[0] := -TIdMath.Pow(-LT, ONE_THIRD);
+    LT := -LHalfG - LDiscriminant;
+    if LT >= 0.0 then
+      ARoots[0] := ARoots[0] + TIdMath.Pow(LT, ONE_THIRD)
     else
-      ARoots[0] := ARoots[0] - TIdMath.Pow(-T, ONE_THIRD);
+      ARoots[0] := ARoots[0] - TIdMath.Pow(-LT, ONE_THIRD);
     ARoots[0] := ARoots[0] - LOffset;
     Result := 1;
   end
   else
   begin
     if LHalfG >= 0.0 then
-      T := -TIdMath.Pow(LHalfG, ONE_THIRD)
+      LT := -TIdMath.Pow(LHalfG, ONE_THIRD)
     else
-      T := TIdMath.Pow(-LHalfG, ONE_THIRD);
-    ARoots[0] := 2.0 * T - LOffset;
-    ARoots[1] := -T - LOffset;
+      LT := TIdMath.Pow(-LHalfG, ONE_THIRD);
+    ARoots[0] := 2.0 * LT - LOffset;
+    ARoots[1] := -LT - LOffset;
     ARoots[2] := ARoots[1];
     Result := 3;
   end;
 end;
 
-class function TIdPolynomial.GetRoots4(A, B, C, D, E: Single; var ARoots: array of Single): Integer;
+class function TIdPolynomial.GetRoots4(AFactorA, AFactorB, AFactorC, AFactorD,
+  AFactorE: Single; var ARoots: array of Single): Integer;
 var
   LCount: Integer;
-  LInverseA, Y, LDiscriminant, R, S1, S2, T1, T2, TP, TM: Single;
+  LInverseA, LY, LDiscriminant, LR, LS1, LS2, LT1, LT2, LTP, LTM: Single;
   LRoots3: array[0..2] of Single;
 begin
-  if A <> 1.0 then
+  if AFactorA <> 1.0 then
   begin
-    LInverseA := 1.0 / A;
-    E := E * LInverseA;
-    D := D * LInverseA;
-    C := C * LInverseA;
-    B := B * LInverseA;
+    LInverseA := 1.0 / AFactorA;
+    AFactorE := AFactorE * LInverseA;
+    AFactorD := AFactorD * LInverseA;
+    AFactorC := AFactorC * LInverseA;
+    AFactorB := AFactorB * LInverseA;
   end;
   LCount := 0;
-  GetRoots3(1.0, -C, B * D - 4.0 * E, -B * B * E + 4.0 * C * E - D * D, LRoots3);
-  Y := LRoots3[0];
-  LDiscriminant := 0.25 * B * B - C + Y;
+  GetRoots3(1.0, -AFactorC, AFactorB * AFactorD - 4.0 * AFactorE, -AFactorB * AFactorB * AFactorE +
+    4.0 * AFactorC * AFactorE - AFactorD * AFactorD, LRoots3);
+  LY := LRoots3[0];
+  LDiscriminant := 0.25 * AFactorB * AFactorB - AFactorC + LY;
   if LDiscriminant < 0.0 then
     Exit(0);
   if LDiscriminant > 0.0 then
   begin
-    R := TIdMath.Sqrt(LDiscriminant);
-    T1 := 0.75 * B * B - R * R - 2.0 * C;
-    T2 := (4.0 * B * C - 8.0 * D - B * B * B) / (4.0 * R);
-    TP := T1 + T2;
-    TM := T1 - T2;
-    if TP >= 0.0 then
+    LR := TIdMath.Sqrt(LDiscriminant);
+    LT1 := 0.75 * AFactorB * AFactorB - LR * LR - 2.0 * AFactorC;
+    LT2 := (4.0 * AFactorB * AFactorC - 8.0 * AFactorD - AFactorB * AFactorB * AFactorB) / (4.0 * LR);
+    LTP := LT1 + LT2;
+    LTM := LT1 - LT2;
+    if LTP >= 0.0 then
     begin
-      S1 := TIdMath.Sqrt(TP);
-      ARoots[LCount] := -0.25 * B + 0.5 * (R + S1);
+      LS1 := TIdMath.Sqrt(LTP);
+      ARoots[LCount] := -0.25 * AFactorB + 0.5 * (LR + LS1);
       Inc(LCount);
-      ARoots[LCount] := -0.25 * B + 0.5 * (R - S1);
+      ARoots[LCount] := -0.25 * AFactorB + 0.5 * (LR - LS1);
       Inc(LCount);
     end;
-    if TM >= 0.0 then
+    if LTM >= 0.0 then
     begin
-      S2 := TIdMath.Sqrt(TM);
-      ARoots[LCount] := -0.25 * B + 0.5 * (S2 - R);
+      LS2 := TIdMath.Sqrt(LTM);
+      ARoots[LCount] := -0.25 * AFactorB + 0.5 * (LS2 - LR);
       Inc(LCount);
-      ARoots[LCount] := -0.25 * B - 0.5 * (S2 + R);
+      ARoots[LCount] := -0.25 * AFactorB - 0.5 * (LS2 + LR);
       Inc(LCount);
     end;
     Result := LCount;
   end
   else
   begin
-    T2 := Y * Y - 4.0 * E;
-    if T2 >= 0.0 then
+    LT2 := LY * LY - 4.0 * AFactorE;
+    if LT2 >= 0.0 then
     begin
-      T2 := 2.0 * TIdMath.Sqrt(T2);
-      T1 := 0.75 * B * B - 2.0 * C;
-      if T1 + T2 >= 0.0 then
+      LT2 := 2.0 * TIdMath.Sqrt(LT2);
+      LT1 := 0.75 * AFactorB * AFactorB - 2.0 * AFactorC;
+      if LT1 + LT2 >= 0.0 then
       begin
-        S1 := TIdMath.Sqrt(T1 + T2);
-        ARoots[LCount] := -0.25 * B + 0.5 * S1;
+        LS1 := TIdMath.Sqrt(LT1 + LT2);
+        ARoots[LCount] := -0.25 * AFactorB + 0.5 * LS1;
         Inc(LCount);
-        ARoots[LCount] := -0.25 * B - 0.5 * S1;
+        ARoots[LCount] := -0.25 * AFactorB - 0.5 * LS1;
         Inc(LCount);
       end;
-      if T1 - T2 >= 0.0 then
+      if LT1 - LT2 >= 0.0 then
       begin
-        S2 := TIdMath.Sqrt(T1 - T2);
-        ARoots[LCount] := -0.25 * B + 0.5 * S2;
+        LS2 := TIdMath.Sqrt(LT1 - LT2);
+        ARoots[LCount] := -0.25 * AFactorB + 0.5 * LS2;
         Inc(LCount);
-        ARoots[LCount] := -0.25 * B - 0.5 * S2;
+        ARoots[LCount] := -0.25 * AFactorB - 0.5 * LS2;
         Inc(LCount);
       end;
     end;

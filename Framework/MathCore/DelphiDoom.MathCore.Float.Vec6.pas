@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Vec6;
 
 {$Q-}
@@ -32,30 +33,49 @@ type
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
   public
-    class function Create(const A1, A2, A3, A4, A5, A6: Single): TIdVec6; static;
-    procedure SetValues(const A1, A2, A3, A4, A5, A6: Single);
+    /// <summary>A vector from its six components</summary>
+    class function Create(const AValue1, AValue2, AValue3, AValue4, AValue5, AValue6: Single): TIdVec6; static;
+    /// <summary>Sets the six components</summary>
+    procedure SetValues(const AValue1, AValue2, AValue3, AValue4, AValue5, AValue6: Single);
+    /// <summary>Sets every component to zero</summary>
     procedure Zero;
+    /// <summary>The component number AIndex, starting from zero</summary>
     property Items[const AIndex: Integer]: Single read GetItem write SetItem; default;
-    class operator Negative(const A: TIdVec6): TIdVec6;
-    class operator Add(const A, B: TIdVec6): TIdVec6;
-    class operator Subtract(const A, B: TIdVec6): TIdVec6;
+    /// <summary>The value with every component negated</summary>
+    class operator Negative(const AValue: TIdVec6): TIdVec6;
+    /// <summary>The sum ALeft + ARight, component by component</summary>
+    class operator Add(const ALeft, ARight: TIdVec6): TIdVec6;
+    /// <summary>The difference ALeft - ARight, component by component</summary>
+    class operator Subtract(const ALeft, ARight: TIdVec6): TIdVec6;
     /// <summary>The dot product</summary>
-    class operator Multiply(const A, B: TIdVec6): Single;
-    class operator Multiply(const A: TIdVec6; const B: Single): TIdVec6;
-    class operator Multiply(const A: Single; const B: TIdVec6): TIdVec6;
+    class operator Multiply(const ALeft, ARight: TIdVec6): Single;
+    /// <summary>ALeft scaled by ARight</summary>
+    class operator Multiply(const ALeft: TIdVec6; const ARight: Single): TIdVec6;
+    /// <summary>ARight scaled by ALeft</summary>
+    class operator Multiply(const ALeft: Single; const ARight: TIdVec6): TIdVec6;
     /// <summary>Multiplies by the reciprocal of the divisor, as the C++ does</summary>
-    class operator Divide(const A: TIdVec6; const B: Single): TIdVec6;
-    class operator Equal(const A, B: TIdVec6): Boolean;
-    class operator NotEqual(const A, B: TIdVec6): Boolean;
-    function Compare(const A: TIdVec6; const AEpsilon: Single): Boolean;
+    class operator Divide(const ALeft: TIdVec6; const ARight: Single): TIdVec6;
+    /// <summary>True if the two values are exactly equal</summary>
+    class operator Equal(const ALeft, ARight: TIdVec6): Boolean;
+    /// <summary>True if the two values differ</summary>
+    class operator NotEqual(const ALeft, ARight: TIdVec6): Boolean;
+    /// <summary>True if no component differs from the one of AOther by more than AEpsilon</summary>
+    function Compare(const AOther: TIdVec6; const AEpsilon: Single): Boolean;
+    /// <summary>The Euclidean length</summary>
     function Length: Single;
+    /// <summary>The squared length</summary>
     function LengthSqr: Single;
+    /// <summary>Scales to unit length and returns the previous length</summary>
     function Normalize: Single;
+    /// <summary>Like Normalize with the faster reciprocal square root; returns the length</summary>
     function NormalizeFast: Single;
+    /// <summary>The number of Single components of the value</summary>
     function GetDimension: Integer;
     /// <summary>The first (0) or second (1) three components (a copy)</summary>
     function GetSubVec3(const AIndex: Integer): TIdVec3;
+    /// <summary>Writes AValue in the three components starting at AIndex * 3</summary>
     procedure SetSubVec3(const AIndex: Integer; const AValue: TIdVec3);
+    /// <summary>The components as text, with APrecision decimals</summary>
     function ToString(const APrecision: Integer = 2): AnsiString;
   end;
 
@@ -66,19 +86,19 @@ uses
 
 { TIdVec6 }
 
-class function TIdVec6.Create(const A1, A2, A3, A4, A5, A6: Single): TIdVec6;
+class function TIdVec6.Create(const AValue1, AValue2, AValue3, AValue4, AValue5, AValue6: Single): TIdVec6;
 begin
-  Result.SetValues(A1, A2, A3, A4, A5, A6);
+  Result.SetValues(AValue1, AValue2, AValue3, AValue4, AValue5, AValue6);
 end;
 
-procedure TIdVec6.SetValues(const A1, A2, A3, A4, A5, A6: Single);
+procedure TIdVec6.SetValues(const AValue1, AValue2, AValue3, AValue4, AValue5, AValue6: Single);
 begin
-  P[0] := A1;
-  P[1] := A2;
-  P[2] := A3;
-  P[3] := A4;
-  P[4] := A5;
-  P[5] := A6;
+  P[0] := AValue1;
+  P[1] := AValue2;
+  P[2] := AValue3;
+  P[3] := AValue4;
+  P[4] := AValue5;
+  P[5] := AValue6;
 end;
 
 procedure TIdVec6.Zero;
@@ -101,73 +121,73 @@ begin
   P[AIndex] := AValue;
 end;
 
-class operator TIdVec6.Negative(const A: TIdVec6): TIdVec6;
+class operator TIdVec6.Negative(const AValue: TIdVec6): TIdVec6;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 5 do
   begin
-    Result.P[LIndex] := -A.P[LIndex];
+    Result.P[LIndex] := -AValue.P[LIndex];
   end;
 end;
 
-class operator TIdVec6.Add(const A, B: TIdVec6): TIdVec6;
+class operator TIdVec6.Add(const ALeft, ARight: TIdVec6): TIdVec6;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 5 do
   begin
-    Result.P[LIndex] := A.P[LIndex] + B.P[LIndex];
+    Result.P[LIndex] := ALeft.P[LIndex] + ARight.P[LIndex];
   end;
 end;
 
-class operator TIdVec6.Subtract(const A, B: TIdVec6): TIdVec6;
+class operator TIdVec6.Subtract(const ALeft, ARight: TIdVec6): TIdVec6;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 5 do
   begin
-    Result.P[LIndex] := A.P[LIndex] - B.P[LIndex];
+    Result.P[LIndex] := ALeft.P[LIndex] - ARight.P[LIndex];
   end;
 end;
 
-class operator TIdVec6.Multiply(const A, B: TIdVec6): Single;
+class operator TIdVec6.Multiply(const ALeft, ARight: TIdVec6): Single;
 begin
-  Result := A.P[0] * B.P[0] + A.P[1] * B.P[1] + A.P[2] * B.P[2] + A.P[3] * B.P[3] +
-    A.P[4] * B.P[4] + A.P[5] * B.P[5];
+  Result := ALeft.P[0] * ARight.P[0] + ALeft.P[1] * ARight.P[1] + ALeft.P[2] * ARight.P[2] + ALeft.P[3] * ARight.P[3] +
+    ALeft.P[4] * ARight.P[4] + ALeft.P[5] * ARight.P[5];
 end;
 
-class operator TIdVec6.Multiply(const A: TIdVec6; const B: Single): TIdVec6;
+class operator TIdVec6.Multiply(const ALeft: TIdVec6; const ARight: Single): TIdVec6;
 var
   LIndex: Integer;
 begin
   for LIndex := 0 to 5 do
   begin
-    Result.P[LIndex] := A.P[LIndex] * B;
+    Result.P[LIndex] := ALeft.P[LIndex] * ARight;
   end;
 end;
 
-class operator TIdVec6.Multiply(const A: Single; const B: TIdVec6): TIdVec6;
+class operator TIdVec6.Multiply(const ALeft: Single; const ARight: TIdVec6): TIdVec6;
 begin
-  Result := B * A;
+  Result := ARight * ALeft;
 end;
 
-class operator TIdVec6.Divide(const A: TIdVec6; const B: Single): TIdVec6;
+class operator TIdVec6.Divide(const ALeft: TIdVec6; const ARight: Single): TIdVec6;
 var
   LInverse: Single;
 begin
-  LInverse := 1.0 / B;
-  Result := A * LInverse;
+  LInverse := 1.0 / ARight;
+  Result := ALeft * LInverse;
 end;
 
-class operator TIdVec6.Equal(const A, B: TIdVec6): Boolean;
+class operator TIdVec6.Equal(const ALeft, ARight: TIdVec6): Boolean;
 var
   LIndex: Integer;
 begin
   Result := True;
   for LIndex := 0 to 5 do
   begin
-    if A.P[LIndex] <> B.P[LIndex] then
+    if ALeft.P[LIndex] <> ARight.P[LIndex] then
     begin
       Result := False;
       Break;
@@ -175,19 +195,19 @@ begin
   end;
 end;
 
-class operator TIdVec6.NotEqual(const A, B: TIdVec6): Boolean;
+class operator TIdVec6.NotEqual(const ALeft, ARight: TIdVec6): Boolean;
 begin
-  Result := not (A = B);
+  Result := not (ALeft = ARight);
 end;
 
-function TIdVec6.Compare(const A: TIdVec6; const AEpsilon: Single): Boolean;
+function TIdVec6.Compare(const AOther: TIdVec6; const AEpsilon: Single): Boolean;
 var
   LIndex: Integer;
 begin
   Result := True;
   for LIndex := 0 to 5 do
   begin
-    if TIdMath.Fabs(P[LIndex] - A.P[LIndex]) > AEpsilon then
+    if TIdMath.Fabs(P[LIndex] - AOther.P[LIndex]) > AEpsilon then
     begin
       Result := False;
       Break;
