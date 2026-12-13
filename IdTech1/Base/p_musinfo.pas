@@ -27,22 +27,15 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_musinfo;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   p_mobj_h,
   DelphiDoom.MusInfo.Intf;
-
-//==============================================================================
-//
-// A_MusicChanger
-//
-//==============================================================================
-procedure A_MusicChanger(actor: Pmobj_t);
 
 const
   S_MUSINFO_PARAM = 'MUSINFOPARAM';
@@ -58,6 +51,20 @@ const
 //
 //==============================================================================
 procedure P_ConfigureMusInfo(const ACatalog: IMusInfoCatalog);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TMusInfoRoutines = class sealed
+  strict private
+    class function P_FindMusinfoMusic(const AId: integer; const AMapname: string): integer; static;
+  public
+    /// <summary>Action: changes the music of the level (MUSINFO)</summary>
+    class procedure A_MusicChanger(AActor: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -88,11 +95,11 @@ var
 // P_FindMusinfoMusic
 //
 //==============================================================================
-function P_FindMusinfoMusic(const id: integer; const mapname: string): integer;
+class function TMusInfoRoutines.P_FindMusinfoMusic(const AId: integer; const AMapname: string): integer;
 begin
-  if musinfo_catalog = nil then
+  if not Assigned(musinfo_catalog) then
     I_Error('P_FindMusinfoMusic(): MUSINFO is not configured (ComposeEngine was not called)');
-  result := musinfo_catalog.Find(id, mapname);
+  result := musinfo_catalog.Find(AId, AMapname);
 end;
 
 //==============================================================================
@@ -100,77 +107,77 @@ end;
 // A_MusicChanger
 //
 //==============================================================================
-procedure A_MusicChanger(actor: Pmobj_t);
+class procedure TMusInfoRoutines.A_MusicChanger(AActor: Pmobj_t);
 var
-  countdown: integer;
-  oldplayeronsector: integer;
-  playeronsector: integer;
-  sec: Psector_t;
-  mo: Pmobj_t;
-  musid, musnumber: integer;
-  levelname: string;
-  levelinfo: Plevelinfo_t;
+  LCountdown: integer;
+  LOldplayeronsector: integer;
+  LPlayeronsector: integer;
+  LSec: Psector_t;
+  LMo: Pmobj_t;
+  LMusid, LMusnumber: integer;
+  LLevelname: string;
+  LLevelinfo: Plevelinfo_t;
 begin
-  countdown := TMobjParamRoutines.P_GetMobjCustomParamValue(actor, S_MC_COUNTDOWN, -1);
+  LCountdown := TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_MC_COUNTDOWN, -1);
 
-  oldplayeronsector := TMobjParamRoutines.P_GetMobjCustomParamValue(actor, S_MC_PLAYERONSECTOR, 0);
-  playeronsector := 0;
+  LOldplayeronsector := TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_MC_PLAYERONSECTOR, 0);
+  LPlayeronsector := 0;
 
-  sec := Psubsector_t(actor.subsector).sector;
-  mo := sec.thinglist;
-  while mo <> nil do
+  LSec := Psubsector_t(AActor.subsector).sector;
+  LMo := LSec.thinglist;
+  while Assigned(LMo) do
   begin
-    if mo.player <> nil then
-      if mo.player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+    if Assigned(LMo.player) then
+      if LMo.player = @TGameSession.Players[TGameSession.ConsolePlayer] then
       begin
-        playeronsector := 1;
+        LPlayeronsector := 1;
         break;
       end;
-    mo := mo.snext;
+    LMo := LMo.snext;
   end;
 
-  TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_PLAYERONSECTOR, playeronsector);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_MC_PLAYERONSECTOR, LPlayeronsector);
 
-  if playeronsector = 0 then
+  if LPlayeronsector = 0 then
   begin
-    TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, -1);
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_MC_COUNTDOWN, -1);
     exit;
   end;
 
-  if playeronsector = 1 then
-    if oldplayeronsector = 0 then
-      TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, MUSINFOTICS);
+  if LPlayeronsector = 1 then
+    if LOldplayeronsector = 0 then
+      TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_MC_COUNTDOWN, MUSINFOTICS);
 
-  if countdown < 0 then
+  if LCountdown < 0 then
     exit;
 
-  if countdown > 0 then
+  if LCountdown > 0 then
   begin
-    dec(countdown);
-    TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, countdown);
+    dec(LCountdown);
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_MC_COUNTDOWN, LCountdown);
     exit;
   end;
 
-  if countdown = 0 then
+  if LCountdown = 0 then
   begin
-    TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, -1);
-    musid := TMobjParamRoutines.P_GetMobjCustomParamValue(actor, S_MUSINFO_PARAM, -1);
-    if musid >= 0 then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_MC_COUNTDOWN, -1);
+    LMusid := TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_MUSINFO_PARAM, -1);
+    if LMusid >= 0 then
     begin
-      levelname := P_GetMapName(
+      LLevelname := P_GetMapName(
 {$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
 {$ENDIF}TGameSession.GameMap);
-      if musid = 0 then
-        musnumber := TSoundRoutines.S_DefaultMusicForMap(
+      if LMusid = 0 then
+        LMusnumber := TSoundRoutines.S_DefaultMusicForMap(
 {$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
 {$ENDIF}TGameSession.GameMap)
       else
-        musnumber := P_FindMusinfoMusic(musid, levelname);
-      if musnumber > 0 then
+        LMusnumber := P_FindMusinfoMusic(LMusid, LLevelname);
+      if LMusnumber > 0 then
       begin
-        TSoundRoutines.S_ChangeMusic(musnumber, true);
-        levelinfo := P_GetLevelInfo(levelname);
-        levelinfo.musname := TWadRoutines.stringtochar8(strupper(S_music[musnumber].name));
+        TSoundRoutines.S_ChangeMusic(LMusnumber, true);
+        LLevelinfo := P_GetLevelInfo(LLevelname);
+        LLevelinfo.musname := TWadRoutines.stringtochar8(strupper(S_music[LMusnumber].name));
       end;
     end;
   end;
