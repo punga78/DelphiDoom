@@ -28,11 +28,15 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_hud;
 
+{$I Doom32.inc}
+
 interface
+
+uses
+  p_mobj_h,
+  r_defs;
 
 //==============================================================================
 //
@@ -54,6 +58,46 @@ var
   radix_drawcrosshair: boolean = true;
   radix_drawkeybar: boolean = true;
 
+type
+  speedindicatorcolumn_t = packed array[0..6] of byte;
+  Pspeedindicatorcolumn_t = ^speedindicatorcolumn_t;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixHudRoutines = class sealed
+  strict private
+    class function RX_HudPatch(const AName: string): Ppatch_t; static;
+    class procedure RX_HudPutPixel(const AX, AY: integer; const AColor: byte); static;
+    class procedure RX_HudDrawPatchStencil(AX, AY: integer; const APatch: Ppatch_t); static;
+    class procedure RX_HudDrawTime(const AX, AY: integer); static;
+    class procedure RX_HudDrawSpeedIndicator(const AX, AY: integer; const AColumn: Pspeedindicatorcolumn_t; const AUp: boolean); static;
+    class function PIT_AddRadarThing(AThing: Pmobj_t): boolean; static;
+    class procedure RX_HudReplaceColor(const AX1, AY1, AX2, AY2: integer; const AOldcolor, ANewcolor: byte); static;
+    class procedure RX_DrawRadar(const AX, AY: integer; const ARange: integer); static;
+    class procedure RX_HudDrawBar(const AX, AY: integer; const ABar: Ppatch_t; const APct: integer); static;
+    class procedure RX_HudDrawPowerUpIcons; static;
+    class procedure RX_HudDrawPlasmaBall; static;
+    class procedure RX_HudDrawRestartMessage; static;
+    class procedure RX_HudDrawCrossHair(const AWithstatusbar: boolean); static;
+    class procedure RX_HudDrawKeys(const AX, AY: integer; const AKbar: Ppatch_t); static;
+    class function RX_HudReadyWeapon: integer; static;
+    class procedure RX_HudDrawKills(const AX1, AX2, AY: integer); static;
+    class procedure RX_HudDrawWeaponLevel(const AX, AY: integer); static;
+    class procedure RX_HudDrawerStatusbar; static;
+    class procedure RX_HudDrawerCockpit(const AFull: boolean); static;
+    class procedure RX_HudDrawerSmall; static;
+
+  public
+    /// <summary>Loads the pictures. Idempotent: the first drawing calls it</summary>
+    class procedure RX_InitRadixHud; static;
+
+    /// <summary>Draws the display of the craft of the console player over the view</summary>
+    class procedure RX_HudDrawer; static;
+  end;
+
 implementation
 
 uses
@@ -69,10 +113,8 @@ uses
   tables,
   p_local,
   p_maputl,
-  p_mobj_h,
   p_setup,
   p_tick,
-  r_defs,
   r_main,
   v_data,
   v_video,
@@ -91,10 +133,7 @@ const
   S_PRESS_SPACE_RESTART = 'PRESS SPACE'#13#10'TO RESTART LEVEL';
 
 type
-  speedindicatorcolumn_t = packed array[0..6] of byte;
-  Pspeedindicatorcolumn_t = ^speedindicatorcolumn_t;
-
-  radarlist_t = record
+  radarlist_t = record  // stile-ok: S06 historic name of the record
     count: integer;
     things: array[0..MAXRADARTHINGS - 1] of Pmobj_t;
   end;
@@ -133,15 +172,25 @@ var
   hud_yellow: byte;
   hud_lightblue: byte;
 
+procedure RX_InitRadixHud;
+begin
+  TRadixHudRoutines.RX_InitRadixHud;
+end;
+
+procedure RX_HudDrawer;
+begin
+  TRadixHudRoutines.RX_HudDrawer;
+end;
+
 //==============================================================================
 //
 // RX_HudPatch
 // A picture of RADIX.DAT by its long name (the aliases of RADIXINF find the lump)
 //
 //==============================================================================
-function RX_HudPatch(const name: string): Ppatch_t;
+class function TRadixHudRoutines.RX_HudPatch(const AName: string): Ppatch_t;
 begin
-  result := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
+  result := TWadRoutines.W_CacheLumpName(AName, PU_STATIC);
 end;
 
 //==============================================================================
@@ -149,43 +198,43 @@ end;
 // RX_InitRadixHud
 //
 //==============================================================================
-procedure RX_InitRadixHud;
+class procedure TRadixHudRoutines.RX_InitRadixHud;
 var
-  i: integer;
-  playpal: PByteArray;
-  cpal: array[0..255] of LongWord;
+  LIndex: integer;
+  LPlaypal: PByteArray;
+  LCpal: array[0..255] of LongWord;
 begin
   if hud_initialized then
     exit;
   hud_initialized := true;
 
-  playpal := TWadRoutines.W_CacheLumpName('PLAYPAL', PU_STATIC);
-  for i := 0 to 255 do
-    cpal[i] := (LongWord(playpal[i * 3]) shl 16) or (LongWord(playpal[i * 3 + 1]) shl 8) or playpal[i * 3 + 2];
-  Z_ChangeTag(playpal, PU_CACHE);
-  hud_black := V_FindAproxColorIndex(@cpal, $0, 1, 255);
-  hud_blue := V_FindAproxColorIndex(@cpal, $80, 1, 255);
-  hud_yellow := V_FindAproxColorIndex(@cpal, $FFFF00, 1, 255);
-  hud_lightblue := V_FindAproxColorIndex(@cpal, $FF, 1, 255);
-  for i := 0 to 6 do
-    cockpitspeed[i] := hud_black;
+  LPlaypal := TWadRoutines.W_CacheLumpName('PLAYPAL', PU_STATIC);
+  for LIndex := 0 to 255 do
+    LCpal[LIndex] := (LongWord(LPlaypal[LIndex * 3]) shl 16) or (LongWord(LPlaypal[LIndex * 3 + 1]) shl 8) or LPlaypal[LIndex * 3 + 2];
+  Z_ChangeTag(LPlaypal, PU_CACHE);
+  hud_black := V_FindAproxColorIndex(@LCpal, $0, 1, 255);
+  hud_blue := V_FindAproxColorIndex(@LCpal, $80, 1, 255);
+  hud_yellow := V_FindAproxColorIndex(@LCpal, $FFFF00, 1, 255);
+  hud_lightblue := V_FindAproxColorIndex(@LCpal, $FF, 1, 255);
+  for LIndex := 0 to 6 do
+    cockpitspeed[LIndex] := hud_black;
 
   cockpit := RX_HudPatch('COCKPIT');
   statusbarimage := RX_HudPatch('StatusBarImage');
-  for i := 0 to 6 do
+  for LIndex := 0 to 6 do
   begin
-    weaponimages[i] := RX_HudPatch('Weapon' + itoa(i + 1) + 'Image');
-    WeaponNumOn[i] := RX_HudPatch('WeaponNumOn' + itoa(i + 1));
-    WeaponNumOff[i] := RX_HudPatch('WeaponNumOff' + itoa(i + 1));
-    WeaponNumUse[i] := RX_HudPatch('WeaponNumUse' + itoa(i + 1));
+    weaponimages[LIndex] := RX_HudPatch('Weapon' + itoa(LIndex + 1) + 'Image');
+    WeaponNumOn[LIndex] := RX_HudPatch('WeaponNumOn' + itoa(LIndex + 1));
+    WeaponNumOff[LIndex] := RX_HudPatch('WeaponNumOff' + itoa(LIndex + 1));
+    WeaponNumUse[LIndex] := RX_HudPatch('WeaponNumUse' + itoa(LIndex + 1));
   end;
   weaponimages[7] := RX_HudPatch('EnhancedEPCWeaponPicture');
   weaponimages[8] := RX_HudPatch('SuperEPCWeaponPicture');
-  for i := 7 to 8 do
+  for LIndex := 7 to 8 do
   begin
-    WeaponNumOn[i] := WeaponNumOn[1];
-    WeaponNumOff[i] := WeaponNumOff[1];
-    WeaponNumUse[i] := WeaponNumUse[1];
+    WeaponNumOn[LIndex] := WeaponNumOn[1];
+    WeaponNumOff[LIndex] := WeaponNumOff[1];
+    WeaponNumUse[LIndex] := WeaponNumUse[1];
   end;
   treatimages[true] := RX_HudPatch('ThreatOnMap');
   treatimages[false] := RX_HudPatch('ThreatOffMap');
@@ -196,16 +245,16 @@ begin
   statammo[1] := RX_HudPatch('StatAmmo4');
   statammo[2] := RX_HudPatch('StatAmmo2');
   statammo[3] := RX_HudPatch('StatAmmo3');
-  for i := 0 to 4 do
-    PowerUpIcons[i] := RX_HudPatch('PowerUpIcon[' + itoa(i + 1) + ']');
+  for LIndex := 0 to 4 do
+    PowerUpIcons[LIndex] := RX_HudPatch('PowerUpIcon[' + itoa(LIndex + 1) + ']');
   PlasmaIcon := RX_HudPatch('PlasmaIcon');
   crosshairs[0] := RX_HudPatch('CrossHair');
-  for i := 1 to 6 do
-    crosshairs[i] := RX_HudPatch('CrossLock' + itoa(i));
+  for LIndex := 1 to 6 do
+    crosshairs[LIndex] := RX_HudPatch('CrossLock' + itoa(LIndex));
   ckeybar := RX_HudPatch('CKEYBAR');
   skeybar := RX_HudPatch('SKEYBAR');
-  for i := 0 to Ord(NUMCARDS) - 1 do
-    stkeys[i] := RX_HudPatch('STKEYS' + itoa(i));
+  for LIndex := 0 to Ord(NUMCARDS) - 1 do
+    stkeys[LIndex] := RX_HudPatch('STKEYS' + itoa(LIndex));
 end;
 
 //==============================================================================
@@ -213,10 +262,10 @@ end;
 // RX_HudPutPixel
 //
 //==============================================================================
-procedure RX_HudPutPixel(const x, y: integer; const color: byte);
+class procedure TRadixHudRoutines.RX_HudPutPixel(const AX, AY: integer; const AColor: byte);
 begin
-  if (x >= 0) and (x < HUD_WIDTH) and (y >= 0) and (y < HUD_HEIGHT) then
-    screens[SCN_HUD][y * HUD_WIDTH + x] := color;
+  if (AX >= 0) and (AX < HUD_WIDTH) and (AY >= 0) and (AY < HUD_HEIGHT) then
+    screens[SCN_HUD][AY * HUD_WIDTH + AX] := AColor;
 end;
 
 //==============================================================================
@@ -226,40 +275,40 @@ end;
 // Rad-X with the stencil 0: the empty pixels of the HUD screen stay empty)
 //
 //==============================================================================
-procedure RX_HudDrawPatchStencil(x, y: integer; const patch: Ppatch_t);
+class procedure TRadixHudRoutines.RX_HudDrawPatchStencil(AX, AY: integer; const APatch: Ppatch_t);
 var
-  col: integer;
-  column: Pcolumn_t;
-  source: PByte;
-  count: integer;
-  yy: integer;
-  dest: PByte;
+  LCol: integer;
+  LColumn: Pcolumn_t;
+  LSource: PByte;
+  LCount: integer;
+  LYy: integer;
+  LDest: PByte;
 begin
-  y := y - patch.topoffset;
-  x := x - patch.leftoffset;
-  for col := 0 to patch.width - 1 do
+  AY := AY - APatch.topoffset;
+  AX := AX - APatch.leftoffset;
+  for LCol := 0 to APatch.width - 1 do
   begin
-    if (x + col < 0) or (x + col >= HUD_WIDTH) then
+    if (AX + LCol < 0) or (AX + LCol >= HUD_WIDTH) then
       continue;
-    column := Pcolumn_t(NativeUInt(patch) + NativeUInt(patch.columnofs[col]));
-    while column.topdelta <> $ff do
+    LColumn := Pcolumn_t(NativeUInt(APatch) + NativeUInt(APatch.columnofs[LCol]));
+    while LColumn.topdelta <> $ff do
     begin
-      source := PByte(NativeUInt(column) + 3);
-      yy := y + column.topdelta;
-      count := column.length;
-      while count > 0 do
+      LSource := PByte(NativeUInt(LColumn) + 3);
+      LYy := AY + LColumn.topdelta;
+      LCount := LColumn.length;
+      while LCount > 0 do
       begin
-        if (yy >= 0) and (yy < HUD_HEIGHT) then
+        if (LYy >= 0) and (LYy < HUD_HEIGHT) then
         begin
-          dest := @screens[SCN_HUD][yy * HUD_WIDTH + x + col];
-          if dest^ <> 0 then
-            dest^ := source^;
+          LDest := @screens[SCN_HUD][LYy * HUD_WIDTH + AX + LCol];
+          if LDest^ <> 0 then
+            LDest^ := LSource^;
         end;
-        inc(source);
-        inc(yy);
-        dec(count);
+        inc(LSource);
+        inc(LYy);
+        dec(LCount);
       end;
-      column := Pcolumn_t(NativeUInt(column) + NativeUInt(column.length) + 4);
+      LColumn := Pcolumn_t(NativeUInt(LColumn) + NativeUInt(LColumn.length) + 4);
     end;
   end;
 end;
@@ -269,17 +318,17 @@ end;
 // RX_HudDrawTime
 //
 //==============================================================================
-procedure RX_HudDrawTime(const x, y: integer);
+class procedure TRadixHudRoutines.RX_HudDrawTime(const AX, AY: integer);
 var
-  clock: TRadixHudClock;
+  LClock: TRadixHudClock;
 begin
-  clock := TRadixHudGauges.Clock(TTickState.LevelTime);
-  if clock.Overflow then
-    M_WriteSmallText(x, y, 'SUCKS', SCN_HUD) // JVAL 20200316 - SUCKS easter egg
+  LClock := TRadixHudGauges.Clock(TTickState.LevelTime);
+  if LClock.Overflow then
+    M_WriteSmallText(AX, AY, 'SUCKS', SCN_HUD) // JVAL 20200316 - SUCKS easter egg
   else
   begin
-    M_WriteSmallText(x, y, IntToStrZfill(2, clock.Minutes) + ':', SCN_HUD);
-    M_WriteSmallText(x + 14, y, IntToStrZfill(2, clock.Seconds), SCN_HUD);
+    M_WriteSmallText(AX, AY, IntToStrZfill(2, LClock.Minutes) + ':', SCN_HUD);
+    M_WriteSmallText(AX + 14, AY, IntToStrZfill(2, LClock.Seconds), SCN_HUD);
   end;
 end;
 
@@ -288,21 +337,21 @@ end;
 // RX_HudDrawSpeedIndicator
 //
 //==============================================================================
-procedure RX_HudDrawSpeedIndicator(const x, y: integer; const column: Pspeedindicatorcolumn_t; const up: boolean);
+class procedure TRadixHudRoutines.RX_HudDrawSpeedIndicator(const AX, AY: integer; const AColumn: Pspeedindicatorcolumn_t; const AUp: boolean);
 var
-  bars: TRadixSpeedBars;
-  i, j: integer;
-  xpos: integer;
+  LBars: TRadixSpeedBars;
+  LIndex, LSecondIndex: integer;
+  LXpos: integer;
 begin
-  if hud_player.mo = nil then
+  if not Assigned(hud_player.mo) then
     exit;
-  bars := TRadixHudGauges.SpeedBars(hud_player.mo.momx, hud_player.mo.momy, hud_player.mo.momz, up);
-  xpos := x;
-  for i := 0 to bars.Count - 1 do
+  LBars := TRadixHudGauges.SpeedBars(hud_player.mo.momx, hud_player.mo.momy, hud_player.mo.momz, AUp);
+  LXpos := AX;
+  for LIndex := 0 to LBars.Count - 1 do
   begin
-    for j := 0 to 6 do
-      RX_HudPutPixel(xpos, y + j, column[j]);
-    xpos := xpos + bars.Step;
+    for LSecondIndex := 0 to 6 do
+      RX_HudPutPixel(LXpos, AY + LSecondIndex, AColumn[LSecondIndex]);
+    LXpos := LXpos + LBars.Step;
   end;
 end;
 
@@ -311,23 +360,23 @@ end;
 // PIT_AddRadarThing
 //
 //==============================================================================
-function PIT_AddRadarThing(thing: Pmobj_t): boolean;
+class function TRadixHudRoutines.PIT_AddRadarThing(AThing: Pmobj_t): boolean;
 begin
-  if thing.health > 0 then
+  if AThing.health > 0 then
   begin
-    if thing.flags2_ex and MF2_EX_FRIEND <> 0 then
+    if AThing.flags2_ex and MF2_EX_FRIEND <> 0 then
     begin
       if radar_friendlist.count < MAXRADARTHINGS then
       begin
-        radar_friendlist.things[radar_friendlist.count] := thing;
+        radar_friendlist.things[radar_friendlist.count] := AThing;
         inc(radar_friendlist.count);
       end;
     end
-    else if thing.flags and MF_COUNTKILL <> 0 then
+    else if AThing.flags and MF_COUNTKILL <> 0 then
     begin
       if radar_list.count < MAXRADARTHINGS then
       begin
-        radar_list.things[radar_list.count] := thing;
+        radar_list.things[radar_list.count] := AThing;
         inc(radar_list.count);
       end;
     end;
@@ -340,19 +389,19 @@ end;
 // RX_HudReplaceColor
 //
 //==============================================================================
-procedure RX_HudReplaceColor(const x1, y1, x2, y2: integer; const oldcolor, newcolor: byte);
+class procedure TRadixHudRoutines.RX_HudReplaceColor(const AX1, AY1, AX2, AY2: integer; const AOldcolor, ANewcolor: byte);
 var
-  i, j: integer;
-  pb: PByte;
+  LIndex, LSecondIndex: integer;
+  LPb: PByte;
 begin
-  for j := y1 to y2 do
-    if (j >= 0) and (j < HUD_HEIGHT) then
-      for i := x1 to x2 do
-        if (i >= 0) and (i < HUD_WIDTH) then
+  for LSecondIndex := AY1 to AY2 do
+    if (LSecondIndex >= 0) and (LSecondIndex < HUD_HEIGHT) then
+      for LIndex := AX1 to AX2 do
+        if (LIndex >= 0) and (LIndex < HUD_WIDTH) then
         begin
-          pb := @screens[SCN_HUD][j * HUD_WIDTH + i];
-          if pb^ = oldcolor then
-            pb^ := newcolor;
+          LPb := @screens[SCN_HUD][LSecondIndex * HUD_WIDTH + LIndex];
+          if LPb^ = AOldcolor then
+            LPb^ := ANewcolor;
         end;
 end;
 
@@ -361,61 +410,61 @@ end;
 // RX_DrawRadar
 //
 //==============================================================================
-procedure RX_DrawRadar(const x, y: integer; const range: integer);
+class procedure TRadixHudRoutines.RX_DrawRadar(const AX, AY: integer; const ARange: integer);
 var
-  r: int64;
-  xl, xh, yl, yh: integer;
-  bx, by: integer;
-  newcolor: byte;
-  an: angle_t;
-  asin, acos: fixed_t;
-  mo: Pmobj_t;
+  LR: int64;
+  LXl, LXh, LYl, LYh: integer;
+  LBx, LBy: integer;
+  LNewcolor: byte;
+  LAn: angle_t;
+  LAsin, LAcos: fixed_t;
+  LMo: Pmobj_t;
 
-  procedure _draw_list(const lst: radarlist_t; const color: byte);
+  procedure _draw_list(const ALst: radarlist_t; const AColor: byte);
   var
-    i: integer;
-    dx, dy: integer;
+    LIndex: integer;
+    LDx, LDy: integer;
   begin
-    for i := 0 to lst.count - 1 do
-      if TRadixHudGauges.RadarOffset(mo.x, mo.y, lst.things[i].x, lst.things[i].y, asin, acos, range, dx, dy) then
-        RX_HudPutPixel(x + dx, y + dy, color);
+    for LIndex := 0 to ALst.count - 1 do
+      if TRadixHudGauges.RadarOffset(LMo.x, LMo.y, ALst.things[LIndex].x, ALst.things[LIndex].y, LAsin, LAcos, ARange, LDx, LDy) then
+        RX_HudPutPixel(AX + LDx, AY + LDy, AColor);
   end;
 
 begin
-  mo := hud_player.mo;
-  if mo = nil then
+  LMo := hud_player.mo;
+  if not Assigned(LMo) then
     exit;
 
   if TRadixHudGauges.RadarJammed(hud_player.playerstate = PST_DEAD, hud_radix.scannerjam, TTickState.LevelTime) then
   begin
-    RX_HudReplaceColor(x - range - 1, y - range, x + range + 1, y + range,
+    RX_HudReplaceColor(AX - ARange - 1, AY - ARange, AX + ARange + 1, AY + ARange,
       TRadixHudGauges.RADAR_BASE_COLOR, TRadixHudGauges.RADAR_JAMMED_COLOR);
     exit;
   end;
 
   // JVAL: 20200424 - Radar glow effect
-  newcolor := TRadixHudGauges.RadarGlowColor(TTickState.LevelTime);
-  if newcolor <> TRadixHudGauges.RADAR_BASE_COLOR then
-    RX_HudReplaceColor(x - range - 1, y - range, x + range + 1, y + range,
-      TRadixHudGauges.RADAR_BASE_COLOR, newcolor);
+  LNewcolor := TRadixHudGauges.RadarGlowColor(TTickState.LevelTime);
+  if LNewcolor <> TRadixHudGauges.RADAR_BASE_COLOR then
+    RX_HudReplaceColor(AX - ARange - 1, AY - ARange, AX + ARange + 1, AY + ARange,
+      TRadixHudGauges.RADAR_BASE_COLOR, LNewcolor);
 
-  r := range * 128 * FRACUNIT;
-  xl := MapBlockIntX(int64(mo.x) - r - int64(bmaporgx));
-  xh := MapBlockIntX(int64(mo.x) + r - int64(bmaporgx));
-  yl := MapBlockIntY(int64(mo.y) - r - int64(bmaporgy));
-  yh := MapBlockIntY(int64(mo.y) + r - int64(bmaporgy));
+  LR := ARange * 128 * FRACUNIT;
+  LXl := MapBlockIntX(int64(LMo.x) - LR - int64(bmaporgx));
+  LXh := MapBlockIntX(int64(LMo.x) + LR - int64(bmaporgx));
+  LYl := MapBlockIntY(int64(LMo.y) - LR - int64(bmaporgy));
+  LYh := MapBlockIntY(int64(LMo.y) + LR - int64(bmaporgy));
 
   radar_list.count := 0;
   radar_friendlist.count := 0;
-  for bx := xl to xh do
-    for by := yl to yh do
-      TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_AddRadarThing);
+  for LBx := LXl to LXh do
+    for LBy := LYl to LYh do
+      TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, PIT_AddRadarThing);
 
-  RX_HudPutPixel(x, y, hud_blue);
+  RX_HudPutPixel(AX, AY, hud_blue);
 
-  an := (ANG90 - mo.angle) div FRACUNIT;
-  asin := fixedsine[an];
-  acos := fixedcosine[an];
+  LAn := (ANG90 - LMo.angle) div FRACUNIT;
+  LAsin := fixedsine[LAn];
+  LAcos := fixedcosine[LAn];
   _draw_list(radar_friendlist, hud_lightblue);
   _draw_list(radar_list, hud_yellow);
 end;
@@ -425,23 +474,23 @@ end;
 // RX_HudDrawBar
 //
 //==============================================================================
-procedure RX_HudDrawBar(const x, y: integer; const bar: Ppatch_t; const pct: integer);
+class procedure TRadixHudRoutines.RX_HudDrawBar(const AX, AY: integer; const ABar: Ppatch_t; const APct: integer);
 var
-  i, j: integer;
-  fill: integer;
-  b: byte;
+  LIndex, LSecondIndex: integer;
+  LFill: integer;
+  LB: byte;
 begin
-  fill := TRadixHudGauges.BarFill(bar.width, pct);
-  if fill = 0 then
+  LFill := TRadixHudGauges.BarFill(ABar.width, APct);
+  if LFill = 0 then
     exit;
 
-  b := screens[SCN_HUD][HUD_WIDTH * y + x]; // JVAL: 20200316 - Keep background color
-  V_DrawPatch(x, y, SCN_HUD, bar, false);
+  LB := screens[SCN_HUD][HUD_WIDTH * AY + AX]; // JVAL: 20200316 - Keep background color
+  V_DrawPatch(AX, AY, SCN_HUD, ABar, false);
 
   // Fill with background color:
-  for j := y to y + bar.height - 1 do
-    for i := fill to bar.width - 1 do
-      RX_HudPutPixel(x + i, j, b);
+  for LSecondIndex := AY to AY + ABar.height - 1 do
+    for LIndex := LFill to ABar.width - 1 do
+      RX_HudPutPixel(AX + LIndex, LSecondIndex, LB);
 end;
 
 //==============================================================================
@@ -449,7 +498,7 @@ end;
 // RX_HudDrawPowerUpIcons
 //
 //==============================================================================
-procedure RX_HudDrawPowerUpIcons;
+class procedure TRadixHudRoutines.RX_HudDrawPowerUpIcons;
 begin
   // Rapid shield icon
   if TRadixHudGauges.PowerUpVisible(hud_radix.radixpowers[Ord(rpu_rapidshield)]) then
@@ -477,7 +526,7 @@ end;
 // RX_HudDrawPlasmaBall
 //
 //==============================================================================
-procedure RX_HudDrawPlasmaBall;
+class procedure TRadixHudRoutines.RX_HudDrawPlasmaBall;
 begin
   V_DrawPatch(282, 0, SCN_HUD, PlasmaIcon, false);
   M_WriteSmallText(305, 4, IntToStrZfill(2, hud_radix.plasmabombs), SCN_HUD);
@@ -488,7 +537,7 @@ end;
 // RX_HudDrawRestartMessage
 //
 //==============================================================================
-procedure RX_HudDrawRestartMessage;
+class procedure TRadixHudRoutines.RX_HudDrawRestartMessage;
 begin
   if hud_player.playerstate = PST_DEAD then
     M_WriteSmallTextCenter(76, S_PRESS_SPACE_RESTART, SCN_HUD);
@@ -499,9 +548,9 @@ end;
 // RX_HudDrawCrossHair
 //
 //==============================================================================
-procedure RX_HudDrawCrossHair(const withstatusbar: boolean);
+class procedure TRadixHudRoutines.RX_HudDrawCrossHair(const AWithstatusbar: boolean);
 var
-  p: Ppatch_t;
+  LP: Ppatch_t;
 begin
   if not radix_drawcrosshair then
     exit;
@@ -512,11 +561,11 @@ begin
   if hud_player.playerstate = PST_DEAD then
     exit;
 
-  p := crosshairs[TRadixHudGauges.CrossHairIndex(hud_radix.plinetarget <> nil, TTickState.LevelTime, hud_radix.pcrosstic)];
-  if withstatusbar then
-    V_DrawPatch(160 - p.width div 2, 100 - (STATUSBAR_HEIGHT + p.height) div 2, SCN_HUD, p, false)
+  LP := crosshairs[TRadixHudGauges.CrossHairIndex(Assigned(hud_radix.plinetarget), TTickState.LevelTime, hud_radix.pcrosstic)];
+  if AWithstatusbar then
+    V_DrawPatch(160 - LP.width div 2, 100 - (STATUSBAR_HEIGHT + LP.height) div 2, SCN_HUD, LP, false)
   else
-    V_DrawPatch(160 - p.width div 2, 100 - p.height div 2, SCN_HUD, p, false);
+    V_DrawPatch(160 - LP.width div 2, 100 - LP.height div 2, SCN_HUD, LP, false);
 end;
 
 //==============================================================================
@@ -524,17 +573,17 @@ end;
 // RX_HudDrawKeys
 //
 //==============================================================================
-procedure RX_HudDrawKeys(const x, y: integer; const kbar: Ppatch_t);
+class procedure TRadixHudRoutines.RX_HudDrawKeys(const AX, AY: integer; const AKbar: Ppatch_t);
 var
-  i: integer;
+  LIndex: integer;
 begin
   if not radix_drawkeybar then
     exit;
 
-  V_DrawPatch(x, y, SCN_HUD, kbar, false);
-  for i := 0 to Ord(NUMCARDS) - 1 do
-    if hud_player.cards[i] then
-      V_DrawPatch(x + i * 8 + 2, y + 2, SCN_HUD, stkeys[i], false);
+  V_DrawPatch(AX, AY, SCN_HUD, AKbar, false);
+  for LIndex := 0 to Ord(NUMCARDS) - 1 do
+    if hud_player.cards[LIndex] then
+      V_DrawPatch(AX + LIndex * 8 + 2, AY + 2, SCN_HUD, stkeys[LIndex], false);
 end;
 
 //==============================================================================
@@ -542,7 +591,7 @@ end;
 // RX_HudReadyWeapon
 //
 //==============================================================================
-function RX_HudReadyWeapon: integer;
+class function TRadixHudRoutines.RX_HudReadyWeapon: integer;
 begin
   result := Ord(hud_player.readyweapon);
   if (result < 0) or (result > 8) then
@@ -554,10 +603,10 @@ end;
 // RX_HudDrawKills
 //
 //==============================================================================
-procedure RX_HudDrawKills(const x1, x2, y: integer);
+class procedure TRadixHudRoutines.RX_HudDrawKills(const AX1, AX2, AY: integer);
 begin
-  M_WriteSmallText(x1, y, IntToStrZfill(3, GetIntegerInRange(hud_player.killcount, 0, 999)), SCN_HUD);
-  M_WriteSmallText(x2, y, IntToStrZfill(3, GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
+  M_WriteSmallText(AX1, AY, IntToStrZfill(3, GetIntegerInRange(hud_player.killcount, 0, 999)), SCN_HUD);
+  M_WriteSmallText(AX2, AY, IntToStrZfill(3, GetIntegerInRange(TTickRoutines.P_World.Totals.Kills, 0, 999)), SCN_HUD);
 end;
 
 //==============================================================================
@@ -566,18 +615,18 @@ end;
 // The level of the neutron cannons or of the spreader beside the ready weapon
 //
 //==============================================================================
-procedure RX_HudDrawWeaponLevel(const x, y: integer);
+class procedure TRadixHudRoutines.RX_HudDrawWeaponLevel(const AX, AY: integer);
 var
-  level: integer;
+  LLevel: integer;
 begin
   if RX_HudReadyWeapon = Ord(rwp_neutroncannons) then
-    level := hud_radix.neutroncannonlevel
+    LLevel := hud_radix.neutroncannonlevel
   else if RX_HudReadyWeapon = Ord(rwp_plasmaspreader) then
-    level := hud_radix.neutronspreaderlevel
+    LLevel := hud_radix.neutronspreaderlevel
   else
     exit;
-  level := GetIntegerInRange(level, 0, MAXNEUTRONCANNONLEVEL - 1);
-  V_DrawPatch(x, y, SCN_HUD, WeaponNumUse[neutronfirelevel[level]], false);
+  LLevel := GetIntegerInRange(LLevel, 0, MAXNEUTRONCANNONLEVEL - 1);
+  V_DrawPatch(AX, AY, SCN_HUD, WeaponNumUse[neutronfirelevel[LLevel]], false);
 end;
 
 //==============================================================================
@@ -585,12 +634,12 @@ end;
 // RX_HudDrawerStatusbar
 //
 //==============================================================================
-procedure RX_HudDrawerStatusbar;
+class procedure TRadixHudRoutines.RX_HudDrawerStatusbar;
 const
   SB_Y = 200 - STATUSBAR_HEIGHT;
 var
-  p: Ppatch_t;
-  i: integer;
+  LP: Ppatch_t;
+  LIndex: integer;
 begin
   // Draw statusbar
   V_DrawPatch(0, SB_Y, SCN_HUD, statusbarimage, false);
@@ -600,17 +649,17 @@ begin
   RX_HudDrawWeaponLevel(60, SB_Y + 4);
 
   // Draw weapon indicators
-  for i := 0 to 8 do
+  for LIndex := 0 to 8 do
   begin
-    if Ord(hud_player.readyweapon) = i then
-      p := WeaponNumUse[i]
-    else if i > 6 then
+    if Ord(hud_player.readyweapon) = LIndex then
+      LP := WeaponNumUse[LIndex]
+    else if LIndex > 6 then
       continue
-    else if hud_player.weaponowned[i] <> 0 then
-      p := WeaponNumOn[i]
+    else if hud_player.weaponowned[LIndex] <> 0 then
+      LP := WeaponNumOn[LIndex]
     else
-      p := WeaponNumOff[i];
-    V_DrawPatch(6 + weaponxlatpos[i] * 8, SB_Y + 31, SCN_HUD, p, false);
+      LP := WeaponNumOff[LIndex];
+    V_DrawPatch(6 + weaponxlatpos[LIndex] * 8, SB_Y + 31, SCN_HUD, LP, false);
   end;
 
   // Draw kills
@@ -670,14 +719,14 @@ end;
 // RX_HudDrawerCockpit
 //
 //==============================================================================
-procedure RX_HudDrawerCockpit(const full: boolean);
+class procedure TRadixHudRoutines.RX_HudDrawerCockpit(const AFull: boolean);
 var
-  p: Ppatch_t;
-  i: integer;
+  LP: Ppatch_t;
+  LIndex: integer;
 begin
   // Draw cockpit
   V_DrawPatch(0, 0, SCN_HUD, cockpit, false);
-  if not full then
+  if not AFull then
     ZeroMemory(screens[SCN_HUD], HUD_WIDTH * COCKPIT_UP_PART);
 
   // Draw ready weapon
@@ -685,22 +734,22 @@ begin
   RX_HudDrawWeaponLevel(78, 142);
 
   // Draw weapon indicators
-  for i := 0 to 8 do
+  for LIndex := 0 to 8 do
   begin
-    if Ord(hud_player.readyweapon) = i then
-      p := WeaponNumUse[i]
-    else if (i <= 6) and (hud_player.weaponowned[i] <> 0) then
-      p := WeaponNumOn[i]
+    if Ord(hud_player.readyweapon) = LIndex then
+      LP := WeaponNumUse[LIndex]
+    else if (LIndex <= 6) and (hud_player.weaponowned[LIndex] <> 0) then
+      LP := WeaponNumOn[LIndex]
     else
       continue; // Already in cockpit patch
-    RX_HudDrawPatchStencil(26 + weaponxlatpos[i] * 8, 162, p);
+    RX_HudDrawPatchStencil(26 + weaponxlatpos[LIndex] * 8, 162, LP);
   end;
 
   // Draw kills
   RX_HudDrawKills(145, 168, 141);
 
   // Draw threat indicator
-  if full then
+  if AFull then
     V_DrawPatch(147, 23, SCN_HUD, treatimages[TRadixHudGauges.ThreatLit(hud_radix.threat, TTickState.LevelTime)], false);
 
   // Draw armor, shield and energy bars
@@ -754,7 +803,7 @@ end;
 // RX_HudDrawerSmall
 //
 //==============================================================================
-procedure RX_HudDrawerSmall;
+class procedure TRadixHudRoutines.RX_HudDrawerSmall;
 begin
   // Draw armor, shield and energy bars
   RX_HudDrawBar(2, 200 - 21, ArmourBar, hud_player.armorpoints);
@@ -779,15 +828,15 @@ end;
 // RX_HudDrawer
 //
 //==============================================================================
-procedure RX_HudDrawer;
+class procedure TRadixHudRoutines.RX_HudDrawer;
 var
-  mode: TRadixHudMode;
+  LMode: TRadixHudMode;
 begin
   hud_player := @TGameSession.Players[TGameSession.ConsolePlayer];
   hud_radix := RX_PlayerState(hud_player);
 
-  mode := TRadixHudGauges.Mode(screenblocks, amstate = am_only, hud_player.playerstate = PST_DEAD);
-  if mode = rhmNone then
+  LMode := TRadixHudGauges.Mode(screenblocks, amstate = am_only, hud_player.playerstate = PST_DEAD);
+  if LMode = rhmNone then
     exit;
 
   RX_InitRadixHud;
@@ -795,7 +844,7 @@ begin
   // SCN_HUD is the temporary screen of the engine (others draw on it between two frames): the
   // display is drawn again at every frame, not only at the first one of an interpolation
   ZeroMemory(screens[SCN_HUD], HUD_WIDTH * HUD_HEIGHT);
-  case mode of
+  case LMode of
     rhmRestartOnly: RX_HudDrawRestartMessage;
     rhmCockpit: RX_HudDrawerCockpit(true);
     rhmHalfCockpit: RX_HudDrawerCockpit(false);
