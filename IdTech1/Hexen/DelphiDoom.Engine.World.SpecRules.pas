@@ -356,7 +356,7 @@ begin
       if TUserRoutines.P_UseArtifact(player, arti) then
       begin
         // A puzzle item was found for the line
-        P_PlayerRemoveArtifact(player, i);
+        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(player, i);
         if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           if Ord(arti) < arti_firstpuzzitem then

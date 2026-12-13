@@ -1467,7 +1467,7 @@ begin
        ((TGameSession.GameSkill = sk_baby) or (TGameSession.DeathMatch <> 0)) and
        (player.chickenTics = 0) then
      // Try to use some inventory health
-      P_AutoUseHealth(player, damage - player.health + 1);
+      TPlayerArtifactRoutines.P_AutoUseHealth(player, damage - player.health + 1);
 
     player.health := player.health - damage;  // mirror mobj health here for Dave
     if player.health < 0 then

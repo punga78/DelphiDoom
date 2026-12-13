@@ -272,7 +272,7 @@ begin
     begin // Found match - try to use
       if P_UseArtifact(player, arti) then
       begin // Artifact was used - remove it from inventory
-        P_PlayerRemoveArtifact(player, i);
+        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(player, i);
         if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           TSoundRoutines.S_StartSound(nil, Ord(sfx_artiuse));
@@ -280,7 +280,7 @@ begin
         end
       end
       else // Unable to use artifact, advance pointer
-        P_PlayerNextArtifact(player);
+        TPlayerArtifactRoutines.P_PlayerNextArtifact(player);
       break;
     end;
   end;
@@ -466,7 +466,7 @@ begin
     exit;
   end;
 
-  playerNum := P_GetPlayerNum(player);
+  playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
   if playerNum <> 0 then // Set color translation
     mo.flags := mo.flags or (playerNum shl MF_TRANSSHIFT);
 
@@ -734,7 +734,7 @@ begin
   if cmd.arti <> 0 then
   begin // Use an artifact
     if cmd.arti = $ff then
-      P_PlayerNextArtifact(player)
+      TPlayerArtifactRoutines.P_PlayerNextArtifact(player)
     else
       TUserRoutines.P_PlayerUseArtifact(player, artitype_t(cmd.arti));
   end;

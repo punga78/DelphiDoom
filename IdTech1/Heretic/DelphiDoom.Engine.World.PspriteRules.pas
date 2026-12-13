@@ -1424,7 +1424,7 @@ begin
   // even if it exploded immediately.
 
   if TGameSession.NetGame then // Multi-player game
-    MissileMobj.special2 := P_GetPlayerNum(player)
+    MissileMobj.special2 := TPlayerArtifactRoutines.P_GetPlayerNum(player)
   else // Always use red missiles in single player games
     MissileMobj.special2 := 2;
 

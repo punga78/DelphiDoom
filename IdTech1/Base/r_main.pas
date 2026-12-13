@@ -2387,7 +2387,7 @@ begin
   viewy := player.mo.y;
 {$IFDEF HEXEN}
 
-  if (localQuakeHappening[P_GetPlayerNum(player)] <> 0) and not TGameSession.Paused then
+  if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(player)] <> 0) and not TGameSession.Paused then
   begin
     intensity := localQuakeHappening[displayplayer];
     viewx := viewx + ((P_RandomFromSeed(TGameSession.GameTic) mod (intensity * 4)) - intensity * 2) * FRACUNIT;

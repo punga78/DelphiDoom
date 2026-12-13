@@ -117,14 +117,14 @@ end;
 
 procedure TTestRulesPlayerArtifacts.DovrebbeDareIlNumeroDelGiocatore;
 begin
-  Assert.AreEqual(0, P_GetPlayerNum(@TGameSession.Players[0]));
-  Assert.AreEqual(2, P_GetPlayerNum(@TGameSession.Players[2]));
-  Assert.AreEqual(MAXPLAYERS - 1, P_GetPlayerNum(@TGameSession.Players[MAXPLAYERS - 1]));
+  Assert.AreEqual(0, TPlayerArtifactRoutines.P_GetPlayerNum(@TGameSession.Players[0]));
+  Assert.AreEqual(2, TPlayerArtifactRoutines.P_GetPlayerNum(@TGameSession.Players[2]));
+  Assert.AreEqual(MAXPLAYERS - 1, TPlayerArtifactRoutines.P_GetPlayerNum(@TGameSession.Players[MAXPLAYERS - 1]));
 end;
 
 procedure TTestRulesPlayerArtifacts.DovrebbeDareZeroPerUnGiocatoreSconosciuto;
 begin
-  Assert.AreEqual(0, P_GetPlayerNum(@FPlayer));
+  Assert.AreEqual(0, TPlayerArtifactRoutines.P_GetPlayerNum(@FPlayer));
 end;
 
 procedure TTestRulesPlayerArtifacts.DovrebbeSpostareIlCursoreIndietroPerIlGiocatoreDellaConsole;
@@ -133,7 +133,7 @@ begin
   TGameSession.Players[0].inventory[2]._type := 5;
   inv_ptr := 3;
   curpos := 3;
-  P_PlayerNextArtifact(@TGameSession.Players[0]);
+  TPlayerArtifactRoutines.P_PlayerNextArtifact(@TGameSession.Players[0]);
   Assert.AreEqual(2, inv_ptr);
   Assert.AreEqual(2, curpos);
   Assert.AreEqual<Integer>(5, Ord(TGameSession.Players[0].readyArtifact));
@@ -145,7 +145,7 @@ begin
   TGameSession.Players[0].inventory[3]._type := 7;
   inv_ptr := 0;
   curpos := 0;
-  P_PlayerNextArtifact(@TGameSession.Players[0]);
+  TPlayerArtifactRoutines.P_PlayerNextArtifact(@TGameSession.Players[0]);
   Assert.AreEqual(3, inv_ptr);
   Assert.AreEqual(3, curpos);
   Assert.AreEqual<Integer>(7, Ord(TGameSession.Players[0].readyArtifact));
@@ -157,7 +157,7 @@ begin
   TGameSession.Players[0].inventorySlotNum := 9;
   inv_ptr := 0;
   curpos := 0;
-  P_PlayerNextArtifact(@TGameSession.Players[0]);
+  TPlayerArtifactRoutines.P_PlayerNextArtifact(@TGameSession.Players[0]);
   Assert.AreEqual(8, inv_ptr);
   Assert.AreEqual(6, curpos);
 end;
@@ -168,7 +168,7 @@ begin
   FPlayer.readyArtifact := artitype_t(1);
   inv_ptr := 3;
   curpos := 3;
-  P_PlayerNextArtifact(@FPlayer);
+  TPlayerArtifactRoutines.P_PlayerNextArtifact(@FPlayer);
   Assert.AreEqual(3, inv_ptr);
   Assert.AreEqual(3, curpos);
   Assert.AreEqual<Integer>(1, Ord(FPlayer.readyArtifact));
@@ -177,7 +177,7 @@ end;
 procedure TTestRulesPlayerArtifacts.DovrebbeTogliereUnaSolaCopiaSenzaCompattare;
 begin
   FillInventory([1, 2, 3], [1, 2, 1]);
-  P_PlayerRemoveArtifact(@FPlayer, 1);
+  TPlayerArtifactRoutines.P_PlayerRemoveArtifact(@FPlayer, 1);
   Assert.AreEqual(1, FPlayer.inventory[1].count);
   Assert.AreEqual(3, FPlayer.artifactCount);
   Assert.AreEqual(3, FPlayer.inventorySlotNum);
@@ -187,7 +187,7 @@ end;
 procedure TTestRulesPlayerArtifacts.DovrebbeCompattareLaListaAllUltimaCopia;
 begin
   FillInventory([1, 2, 3], [1, 1, 1]);
-  P_PlayerRemoveArtifact(@FPlayer, 1);
+  TPlayerArtifactRoutines.P_PlayerRemoveArtifact(@FPlayer, 1);
   Assert.AreEqual(2, FPlayer.inventorySlotNum);
   Assert.AreEqual(2, FPlayer.artifactCount);
   Assert.AreEqual(1, SlotType(0));
@@ -199,7 +199,7 @@ procedure TTestRulesPlayerArtifacts.DovrebbeAzzerareLaSceltaDelGiocatoreCheNonEL
 begin
   FillInventory([1, 2, 3], [1, 1, 1]);
   FPlayer.readyArtifact := artitype_t(2);
-  P_PlayerRemoveArtifact(@FPlayer, 1);
+  TPlayerArtifactRoutines.P_PlayerRemoveArtifact(@FPlayer, 1);
   Assert.AreEqual<Integer>(Ord(arti_none), Ord(FPlayer.readyArtifact));
 end;
 
@@ -218,7 +218,7 @@ begin
   LConsole.artifactCount := 3;
   inv_ptr := 1;
   curpos := 1;
-  P_PlayerRemoveArtifact(LConsole, 1);
+  TPlayerArtifactRoutines.P_PlayerRemoveArtifact(LConsole, 1);
   // the cursor goes back by one and shows the artifact that is now in that position
   Assert.AreEqual(0, inv_ptr);
   Assert.AreEqual(0, curpos);
@@ -238,7 +238,7 @@ begin
   LConsole.artifactCount := 2;
   inv_ptr := 0;
   curpos := 0;
-  P_PlayerRemoveArtifact(LConsole, 0);
+  TPlayerArtifactRoutines.P_PlayerRemoveArtifact(LConsole, 0);
   Assert.AreEqual(0, inv_ptr);
   Assert.AreEqual(0, curpos);
   Assert.AreEqual<Integer>(2, Ord(LConsole.readyArtifact));
@@ -250,7 +250,7 @@ begin
   TGameSession.GameSkill := sk_baby;
   FPlayer.health := 10;
   FillInventory([Ord(arti_health)], [2]);
-  P_AutoUseHealth(@FPlayer, 30);
+  TPlayerArtifactRoutines.P_AutoUseHealth(@FPlayer, 30);
   Assert.AreEqual(60, FPlayer.health);
   Assert.AreEqual(0, FPlayer.inventorySlotNum);
   Assert.AreEqual(0, FPlayer.artifactCount);
@@ -260,7 +260,7 @@ procedure TTestRulesPlayerArtifacts.DovrebbeUsareLeUrneSeBastanoPerLaSaluteRichi
 begin
   FPlayer.health := 10;
   FillInventory([Ord(arti_superhealth)], [2]);
-  P_AutoUseHealth(@FPlayer, 30);
+  TPlayerArtifactRoutines.P_AutoUseHealth(@FPlayer, 30);
   Assert.AreEqual(110, FPlayer.health);
   Assert.AreEqual(1, FPlayer.inventory[0].count);
   Assert.AreEqual(1, FPlayer.artifactCount);
@@ -270,7 +270,7 @@ procedure TTestRulesPlayerArtifacts.DovrebbeNonUsareLeFialeSeNonESkillBaby;
 begin
   FPlayer.health := 10;
   FillInventory([Ord(arti_health)], [4]);
-  P_AutoUseHealth(@FPlayer, 30);
+  TPlayerArtifactRoutines.P_AutoUseHealth(@FPlayer, 30);
   Assert.AreEqual(10, FPlayer.health);
   Assert.AreEqual(4, FPlayer.inventory[0].count);
 end;
@@ -280,7 +280,7 @@ begin
   TGameSession.GameSkill := sk_baby;
   FPlayer.health := 10;
   FillInventory([Ord(arti_health)], [1]);
-  P_AutoUseHealth(@FPlayer, 80);
+  TPlayerArtifactRoutines.P_AutoUseHealth(@FPlayer, 80);
   Assert.AreEqual(10, FPlayer.health);
   Assert.AreEqual(1, FPlayer.inventory[0].count);
 end;
@@ -289,7 +289,7 @@ procedure TTestRulesPlayerArtifacts.DovrebbeAllinearLaSaluteDelMostroAQuellaDelG
 begin
   FPlayer.health := 33;
   FMobj.health := 1;
-  P_AutoUseHealth(@FPlayer, 30);
+  TPlayerArtifactRoutines.P_AutoUseHealth(@FPlayer, 30);
   Assert.AreEqual(33, FMobj.health);
 end;
 
@@ -298,7 +298,7 @@ procedure TTestRulesPlayerArtifacts.DovrebbeIgnorareUnoSlotVuoto;
 begin
   FillInventory([1, 0], [1, 0]);
   FPlayer.artifactCount := 1;
-  P_PlayerRemoveArtifact(@FPlayer, 1);
+  TPlayerArtifactRoutines.P_PlayerRemoveArtifact(@FPlayer, 1);
   Assert.AreEqual(1, FPlayer.artifactCount);
   Assert.AreEqual(2, FPlayer.inventorySlotNum);
 end;
@@ -306,7 +306,7 @@ end;
 procedure TTestRulesPlayerArtifacts.DovrebbePulireLoSlotLiberatoDallaCompattazione;
 begin
   FillInventory([1, 2, 3], [1, 1, 1]);
-  P_PlayerRemoveArtifact(@FPlayer, 0);
+  TPlayerArtifactRoutines.P_PlayerRemoveArtifact(@FPlayer, 0);
   Assert.AreEqual(2, FPlayer.inventorySlotNum);
   Assert.AreEqual(0, SlotType(2));
   Assert.AreEqual(0, FPlayer.inventory[2].count);

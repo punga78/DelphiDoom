@@ -428,7 +428,7 @@ begin
   oldBeast := pmo._type;
   P_SetMobjState(pmo, S_FREETARGMOBJ);
 
-  playerNum := P_GetPlayerNum(player);
+  playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
 
   case PlayerClass[playerNum] of
 
@@ -602,7 +602,7 @@ begin
       if speedMo <> nil then
       begin
         speedMo.angle := pmo.angle;
-        playerNum := P_GetPlayerNum(player);
+        playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
         if player._class = PCLASS_FIGHTER then
         begin
           // The first type should be blue, and the
@@ -1339,7 +1339,7 @@ begin
     begin // Found match - try to use
       if P_UseArtifact(player, arti) then
       begin // Artifact was used - remove it from inventory
-        P_PlayerRemoveArtifact(player, i);
+        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(player, i);
         if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           if Ord(arti) < arti_firstpuzzitem then
@@ -1351,7 +1351,7 @@ begin
       end
       else if Ord(arti) < arti_firstpuzzitem then
       begin // Unable to use artifact, advance pointer
-        P_PlayerNextArtifact(player);
+        TPlayerArtifactRoutines.P_PlayerNextArtifact(player);
       end;
 
       exit;

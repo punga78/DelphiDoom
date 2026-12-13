@@ -326,7 +326,7 @@ begin
     result := p_maxmorphhealth
   else
   begin
-    case PlayerClass[P_GetPlayerNum(player)] of
+    case PlayerClass[TPlayerArtifactRoutines.P_GetPlayerNum(player)] of
       PCLASS_FIGHTER: result := mobjinfo[Ord(MT_PLAYER_FIGHTER)].spawnhealth;
       PCLASS_CLERIC:  result := mobjinfo[Ord(MT_PLAYER_CLERIC)].spawnhealth;
       PCLASS_MAGE:    result := mobjinfo[Ord(MT_PLAYER_MAGE)].spawnhealth;
@@ -2121,7 +2121,7 @@ begin
     end;
     if (damage >= player.health) and ((TGameSession.GameSkill = sk_baby) or (TGameSession.DeathMatch <> 0)) and (player.morphTics = 0) then
     begin // Try to use some inventory health
-      P_AutoUseHealth(player, damage - player.health + 1);
+      TPlayerArtifactRoutines.P_AutoUseHealth(player, damage - player.health + 1);
     end;
     player.health := player.health - damage; // mirror mobj health here for Dave
     if player.health < 0 then
@@ -2343,7 +2343,7 @@ begin
   if (damage >= player.health) and
      ((TGameSession.GameSkill = sk_baby) or (TGameSession.DeathMatch <> 0)) and
      (player.morphTics = 0) then // Try to use some inventory health
-    P_AutoUseHealth(player, damage - player.health + 1);
+    TPlayerArtifactRoutines.P_AutoUseHealth(player, damage - player.health + 1);
 
   player.health := player.health - damage; // mirror mobj health here for Dave
   if player.health < 0 then
