@@ -25,9 +25,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_acs;
+{$I Doom32.inc}
 
 
 
@@ -45,7 +44,7 @@ uses
 type
   /// The thinker of a script that runs. The part after the thinker is a TAcsScript of the
   /// library (same layout: it is saved as it is); the machine works on it
-  acs_t = record
+  acs_t = record // stile-ok: S05, S06 record storico del motore
     thinker: thinker_t;
     activator: Pmobj_t;
     line: Pline_t;
@@ -65,51 +64,51 @@ type
 // P_PolyobjFinished
 //
 //==============================================================================
-procedure P_PolyobjFinished(po: integer);
+procedure P_PolyobjFinished(APolyObject: integer);
 
 //==============================================================================
 //
 // P_TagFinished
 //
 //==============================================================================
-procedure P_TagFinished(tag: integer);
+procedure P_TagFinished(ATag: integer);
 
 //==============================================================================
 //
 // P_StartACS
 //
 //==============================================================================
-function P_StartACS(number: integer; map: integer; args: PByteArray;
-  activator: Pmobj_t; line: Pline_t; side: integer): boolean;
+function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray;
+  AActivator: Pmobj_t; ALine: Pline_t; ASide: integer): boolean;
 
 //==============================================================================
 //
 // P_SuspendACS
 //
 //==============================================================================
-function P_SuspendACS(number: integer; map: integer): boolean;
+function P_SuspendACS(ANumber: integer; AMap: integer): boolean;
 
 //==============================================================================
 //
 // P_TerminateACS
 //
 //==============================================================================
-function P_TerminateACS(number: integer; map: integer): boolean;
+function P_TerminateACS(ANumber: integer; AMap: integer): boolean;
 
 //==============================================================================
 //
 // P_StartLockedACS
 //
 //==============================================================================
-function P_StartLockedACS(line: Pline_t; args: PByteArray; mo: Pmobj_t;
-  side: integer): boolean;
+function P_StartLockedACS(ALine: Pline_t; AArgs: PByteArray; AMobj: Pmobj_t;
+  ASide: integer): boolean;
 
 //==============================================================================
 //
 // P_LoadACScripts
 //
 //==============================================================================
-procedure P_LoadACScripts(const lump: integer);
+procedure P_LoadACScripts(const ALump: integer);
 
 var
   // where the object code of the map is: the saved scripts keep their position as an offset from here
@@ -128,7 +127,7 @@ function P_ACSMachine: IAcsMachine;
 // TH_InterpretACS
 //
 //==============================================================================
-procedure TH_InterpretACS(script: Pacs_t);
+procedure TH_InterpretACS(AScript: Pacs_t);
 
 //==============================================================================
 //
@@ -166,6 +165,52 @@ procedure P_ACSShutDown;
 //
 //==============================================================================
 procedure P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine);
+
+type
+  /// <summary>
+  ///   The ACS scripts of the maps as static methods with the names of the old free routines (issue #266): no virtual call
+  ///   and no interface. The old names stay in the interface as delegates, whose address identifies the thinker of a script
+  /// </summary>
+  TAcsScriptRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  strict private
+    /// <summary>The machine given by the composition root</summary>
+    class function ACS_Machine: IAcsMachine; static;
+    /// <summary>True when the part of acs_t after the thinker is laid out as TAcsScript</summary>
+    class function ACS_LayoutIsValid: boolean; static;
+    /// <summary>Compiles the text of a script lump into object code</summary>
+    class function P_CompileACSScript(const ALump: integer; out ASize: integer): pointer; static;
+  public
+    /// <summary>The virtual machine of the scripts: the saved games read and write its state</summary>
+    class function P_ACSMachine: IAcsMachine; static;
+    /// <summary>Gives the unit the compiler and the machine of the scripts</summary>
+    class procedure P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine); static;
+    /// <summary>Runs one tic of a script</summary>
+    class procedure TH_InterpretACS(AScript: Pacs_t); static;
+    /// <summary>Loads the scripts of the map</summary>
+    class procedure P_LoadACScripts(const ALump: integer); static;
+    /// <summary>Starts a script</summary>
+    class function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray;
+      AActivator: Pmobj_t; ALine: Pline_t; ASide: integer): boolean; static;
+    /// <summary>Runs the scripts deferred to the current map</summary>
+    class procedure P_CheckACSStore; static;
+    /// <summary>Starts a script if the player has the key</summary>
+    class function P_StartLockedACS(ALine: Pline_t; AArgs: PByteArray; AMobj: Pmobj_t;
+      ASide: integer): boolean; static;
+    /// <summary>Terminates a script</summary>
+    class function P_TerminateACS(ANumber: integer; AMap: integer): boolean; static;
+    /// <summary>Suspends a script</summary>
+    class function P_SuspendACS(ANumber: integer; AMap: integer): boolean; static;
+    /// <summary>Clears the state of the scripts for a new game</summary>
+    class procedure P_ACSInitNewGame; static;
+    /// <summary>Wakes the scripts that wait for a tag</summary>
+    class procedure P_TagFinished(ATag: integer); static;
+    /// <summary>Wakes the scripts that wait for a polyobject</summary>
+    class procedure P_PolyobjFinished(APolyObject: integer); static;
+    /// <summary>Unloads the scripts at startup</summary>
+    class procedure P_ACSInit; static;
+    /// <summary>Unloads the scripts at shutdown</summary>
+    class procedure P_ACSShutDown; static;
+  end;
 
 implementation
 
@@ -220,11 +265,11 @@ var
 // ACS_Machine
 //
 //==============================================================================
-function ACS_Machine: IAcsMachine;
+class function TAcsScriptRoutines.ACS_Machine: IAcsMachine;
 begin
-  if acs_vm = nil then
+  if not Assigned(acs_vm) then
     I_Error('P_ACS: the ACS machine was not configured');
-  result := acs_vm;
+  Result := acs_vm;
 end;
 
 //==============================================================================
@@ -232,9 +277,9 @@ end;
 // P_ACSMachine
 //
 //==============================================================================
-function P_ACSMachine: IAcsMachine;
+class function TAcsScriptRoutines.P_ACSMachine: IAcsMachine;
 begin
-  result := ACS_Machine;
+  Result := ACS_Machine;
 end;
 
 //==============================================================================
@@ -244,23 +289,23 @@ end;
 // as the TAcsScript of the library
 //
 //==============================================================================
-function ACS_LayoutIsValid: boolean;
+class function TAcsScriptRoutines.ACS_LayoutIsValid: boolean;
 var
-  base: NativeUInt;
+  LBase: NativeUInt;
 begin
-  base := SizeOf(thinker_t);
-  result :=
-    (NativeUInt(@Pacs_t(nil).activator) = base) and
-    (SizeOf(acs_t) = base + SizeOf(TAcsScript)) and
-    (NativeUInt(@Pacs_t(nil).line) = base + NativeUInt(@PAcsScript(nil).Line)) and
-    (NativeUInt(@Pacs_t(nil).side) = base + NativeUInt(@PAcsScript(nil).Side)) and
-    (NativeUInt(@Pacs_t(nil).number) = base + NativeUInt(@PAcsScript(nil).Number)) and
-    (NativeUInt(@Pacs_t(nil).infoIndex) = base + NativeUInt(@PAcsScript(nil).InfoIndex)) and
-    (NativeUInt(@Pacs_t(nil).delayCount) = base + NativeUInt(@PAcsScript(nil).DelayCount)) and
-    (NativeUInt(@Pacs_t(nil).stack) = base + NativeUInt(@PAcsScript(nil).Stack)) and
-    (NativeUInt(@Pacs_t(nil).stackPtr) = base + NativeUInt(@PAcsScript(nil).StackPtr)) and
-    (NativeUInt(@Pacs_t(nil).vars) = base + NativeUInt(@PAcsScript(nil).Vars)) and
-    (NativeUInt(@Pacs_t(nil).ip) = base + NativeUInt(@PAcsScript(nil).Ip));
+  LBase := SizeOf(thinker_t);
+  Result :=
+    (NativeUInt(@Pacs_t(nil).activator) = LBase) and
+    (SizeOf(acs_t) = LBase + SizeOf(TAcsScript)) and
+    (NativeUInt(@Pacs_t(nil).line) = LBase + NativeUInt(@PAcsScript(nil).Line)) and
+    (NativeUInt(@Pacs_t(nil).side) = LBase + NativeUInt(@PAcsScript(nil).Side)) and
+    (NativeUInt(@Pacs_t(nil).number) = LBase + NativeUInt(@PAcsScript(nil).Number)) and
+    (NativeUInt(@Pacs_t(nil).infoIndex) = LBase + NativeUInt(@PAcsScript(nil).InfoIndex)) and
+    (NativeUInt(@Pacs_t(nil).delayCount) = LBase + NativeUInt(@PAcsScript(nil).DelayCount)) and
+    (NativeUInt(@Pacs_t(nil).stack) = LBase + NativeUInt(@PAcsScript(nil).Stack)) and
+    (NativeUInt(@Pacs_t(nil).stackPtr) = LBase + NativeUInt(@PAcsScript(nil).StackPtr)) and
+    (NativeUInt(@Pacs_t(nil).vars) = LBase + NativeUInt(@PAcsScript(nil).Vars)) and
+    (NativeUInt(@Pacs_t(nil).ip) = LBase + NativeUInt(@PAcsScript(nil).Ip));
 end;
 
 //==============================================================================
@@ -268,7 +313,7 @@ end;
 // P_ConfigureAcs
 //
 //==============================================================================
-procedure P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine);
+class procedure TAcsScriptRoutines.P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine);
 begin
   if not ACS_LayoutIsValid then
     I_Error('P_ConfigureAcs(): acs_t does not have the layout of TAcsScript');
@@ -281,9 +326,9 @@ end;
 // TH_InterpretACS
 //
 //==============================================================================
-procedure TH_InterpretACS(script: Pacs_t);
+class procedure TAcsScriptRoutines.TH_InterpretACS(AScript: Pacs_t);
 begin
-  ACS_Machine.Execute(PAcsScript(System.PByte(script) + SizeOf(thinker_t)));
+  ACS_Machine.Execute(PAcsScript(System.PByte(AScript) + SizeOf(thinker_t)));
 end;
 
 //==============================================================================
@@ -293,31 +338,31 @@ end;
 // error, as it was with the old compiler
 //
 //==============================================================================
-function P_CompileACSScript(const lump: integer; out size: integer): pointer;
+class function TAcsScriptRoutines.P_CompileACSScript(const ALump: integer; out ASize: integer): pointer;
 var
-  src: string;
-  source: System.TArray<Byte>;
-  obj: System.TArray<Byte>;
-  i: integer;
+  LText: string;
+  LSource: System.TArray<Byte>;
+  LCode: System.TArray<Byte>;
+  LIndex: integer;
 begin
-  if acs_compiler = nil then
+  if not Assigned(acs_compiler) then
     I_Error('P_CompileACSScript(): the ACS compiler was not configured');
 
-  src := TWadRoutines.W_TextLumpNum(lump);
-  SetLength(source, Length(src));
-  for i := 1 to Length(src) do
-    source[i - 1] := Byte(Ord(src[i]));
+  LText := TWadRoutines.W_TextLumpNum(ALump);
+  SetLength(LSource, Length(LText));
+  for LIndex := 1 to Length(LText) do
+    LSource[LIndex - 1] := Byte(Ord(LText[LIndex]));
 
   try
-    obj := acs_compiler.Compile(itoa(lump) + '.acs', source);
+    LCode := acs_compiler.Compile(itoa(ALump) + '.acs', LSource);
   except
     on E: EAcsCompileException do
       I_Error('%s', [E.Message]);
   end;
 
-  size := Length(obj);
-  Result := Z_Malloc(Length(obj), PU_LEVEL, nil);
-  Move(obj[0], Result^, Length(obj));
+  ASize := Length(LCode);
+  Result := Z_Malloc(Length(LCode), PU_LEVEL, nil);
+  Move(LCode[0], Result^, Length(LCode));
 end;
 
 //==============================================================================
@@ -325,42 +370,42 @@ end;
 // P_LoadACScripts
 //
 //==============================================================================
-procedure P_LoadACScripts(const lump: integer);
+class procedure TAcsScriptRoutines.P_LoadACScripts(const ALump: integer);
 var
-  header: PInteger;
-  size: integer;
-  needscompile: boolean;
+  LHeader: PInteger;
+  LSize: integer;
+  LNeedsCompile: boolean;
 begin
   ActionCodeBase := nil;
 
-  if lump >= TWadRoutines.W_NumLumps then
+  if ALump >= TWadRoutines.W_NumLumps then
   begin
     ACS_Machine.Unload;
     exit;
   end;
 
-  size := TWadRoutines.W_LumpLength(lump);
-  needscompile := size < SizeOf(integer);
-  header := TWadRoutines.W_CacheLumpNum(lump, PU_LEVEL);
-  if not needscompile then
-    needscompile := header^ <> ACS_MAGIC;
+  LSize := TWadRoutines.W_LumpLength(ALump);
+  LNeedsCompile := LSize < SizeOf(integer);
+  LHeader := TWadRoutines.W_CacheLumpNum(ALump, PU_LEVEL);
+  if not LNeedsCompile then
+    LNeedsCompile := LHeader^ <> ACS_MAGIC;
 
-  if needscompile then
+  if LNeedsCompile then
   begin
-    if acc_isscriptlump(lump) then
-      header := P_CompileACSScript(lump, size)
-    else if acc_isscriptlump(lump + 1) then
-      header := P_CompileACSScript(lump + 1, size);
+    if acc_isscriptlump(ALump) then
+      LHeader := P_CompileACSScript(ALump, LSize)
+    else if acc_isscriptlump(ALump + 1) then
+      LHeader := P_CompileACSScript(ALump + 1, LSize);
   end;
 
   // not an object code (the lump is some other lump of the map): no scripts
-  if (header = nil) or (size < SizeOf(integer) * 3) or (header^ <> ACS_MAGIC) then
+  if (not Assigned(LHeader)) or (LSize < SizeOf(integer) * 3) or (LHeader^ <> ACS_MAGIC) then
   begin
     ACS_Machine.Unload;
     exit;
   end;
 
-  ACS_Machine.Load(System.PByte(header), size);
+  ACS_Machine.Load(System.PByte(LHeader), LSize);
   ActionCodeBase := PByteArray(ACS_Machine.CodeBase);
 end;
 
@@ -369,21 +414,21 @@ end;
 // P_StartACS
 //
 //==============================================================================
-function P_StartACS(number: integer; map: integer; args: PByteArray;
-  activator: Pmobj_t; line: Pline_t; side: integer): boolean;
+class function TAcsScriptRoutines.P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray;
+  AActivator: Pmobj_t; ALine: Pline_t; ASide: integer): boolean;
 var
-  arguments: TAcsArguments;
+  LArguments: TAcsArguments;
 begin
-  FillChar(arguments, SizeOf(arguments), 0);
-  if args <> nil then
-    PInteger(@arguments)^ := PInteger(args)^;
+  FillChar(LArguments, SizeOf(LArguments), 0);
+  if Assigned(AArgs) then
+    PInteger(@LArguments)^ := PInteger(AArgs)^;
   try
-    result := ACS_Machine.StartScript(number, map, arguments, activator, line, side);
+    Result := ACS_Machine.StartScript(ANumber, AMap, LArguments, AActivator, ALine, ASide);
   except
     on E: EAcsMachineException do
     begin
       I_Error('P_StartACS(): %s', [E.Message]);
-      result := false;
+      Result := false;
     end;
   end;
 end;
@@ -396,7 +441,7 @@ end;
 // map.
 //
 //==============================================================================
-procedure P_CheckACSStore;
+class procedure TAcsScriptRoutines.P_CheckACSStore;
 begin
   ACS_Machine.CheckStore;
 end;
@@ -406,67 +451,67 @@ end;
 // P_StartLockedACS
 //
 //==============================================================================
-function P_StartLockedACS(line: Pline_t; args: PByteArray; mo: Pmobj_t;
-  side: integer): boolean;
+class function TAcsScriptRoutines.P_StartLockedACS(ALine: Pline_t; AArgs: PByteArray; AMobj: Pmobj_t;
+  ASide: integer): boolean;
 var
-  i: integer;
-  lock: integer;
-  newArgs: array[0..4] of byte;
-  LockedBuffer: string;
+  LIndex: integer;
+  LLock: integer;
+  LNewArgs: array[0..4] of byte;
+  LLockedBuffer: string;
 begin
-  if mo.player = nil then
+  if not Assigned(AMobj.player) then
   begin
-    result := false;
+    Result := false;
     exit;
   end;
 
-  lock := args[4];
-  if lock <> 0 then
+  LLock := AArgs[4];
+  if LLock <> 0 then
   begin
 {$IFDEF DOOM_OR_STRIFE}
-    if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) or not Pplayer_t(mo.player).cards[lock - 1] then
+    if not IsIntegerInRange(LLock, 1, Ord(NUMCARDS)) or not Pplayer_t(AMobj.player).cards[LLock - 1] then
 {$ENDIF}
 {$IFDEF HERETIC}
-    if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(mo.player).keys[lock - 1] then
+    if not IsIntegerInRange(LLock, 1, Ord(NUMKEYCARDS)) or not Pplayer_t(AMobj.player).keys[LLock - 1] then
 {$ENDIF}
 {$IFDEF HEXEN}
-    if Pplayer_t(mo.player).keys and _SHL(1, lock - 1) = 0 then
+    if Pplayer_t(AMobj.player).keys and _SHL(1, LLock - 1) = 0 then
 {$ENDIF}
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if not IsIntegerInRange(lock, 1, Ord(NUMCARDS)) then
-        LockedBuffer := 'YOU NEED A KEY'
+      if not IsIntegerInRange(LLock, 1, Ord(NUMCARDS)) then
+        LLockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
 {$IFDEF HERETIC}
-      if not IsIntegerInRange(lock, 1, Ord(NUMKEYCARDS)) then
-        LockedBuffer := 'YOU NEED A KEY'
+      if not IsIntegerInRange(LLock, 1, Ord(NUMKEYCARDS)) then
+        LLockedBuffer := 'YOU NEED A KEY'
       else
 {$ENDIF}
-      sprintf(LockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[lock - 1]]);
+      sprintf(LLockedBuffer, 'YOU NEED THE %s', [TextKeyMessages[LLock - 1]]);
 {$IFDEF HEXEN}
-      TInterRoutines.P_SetMessage(mo.player, LockedBuffer, true);
+      TInterRoutines.P_SetMessage(AMobj.player, LLockedBuffer, true);
 {$ELSE}
-      Pplayer_t(mo.player)._message := LockedBuffer;
+      Pplayer_t(AMobj.player)._message := LLockedBuffer;
 {$ENDIF}
 {$IFDEF DOOM_OR_STRIFE}
-      TSoundRoutines.S_StartSound(mo, Ord(sfx_oof));
+      TSoundRoutines.S_StartSound(AMobj, Ord(sfx_oof));
 {$ENDIF}
 {$IFDEF HERETIC}
-      TSoundRoutines.S_StartSound(mo, Ord(sfx_plroof));
+      TSoundRoutines.S_StartSound(AMobj, Ord(sfx_plroof));
 {$ENDIF}
 {$IFDEF HEXEN}
-      TSoundRoutines.S_StartSound(mo, Ord(SFX_DOOR_LOCKED));
+      TSoundRoutines.S_StartSound(AMobj, Ord(SFX_DOOR_LOCKED));
 {$ENDIF}
-      result := false;
+      Result := false;
       exit;
     end;
   end;
-  for i := 0 to 3 do
-    newArgs[i] := args[i];
+  for LIndex := 0 to 3 do
+    LNewArgs[LIndex] := AArgs[LIndex];
 
-  newArgs[4] := 0;
-  result := P_StartACS(newArgs[0], newArgs[1], @newArgs[2], mo, line, side);
+  LNewArgs[4] := 0;
+  Result := P_StartACS(LNewArgs[0], LNewArgs[1], @LNewArgs[2], AMobj, ALine, ASide);
 end;
 
 
@@ -475,9 +520,9 @@ end;
 // P_TerminateACS
 //
 //==============================================================================
-function P_TerminateACS(number: integer; map: integer): boolean;
+class function TAcsScriptRoutines.P_TerminateACS(ANumber: integer; AMap: integer): boolean;
 begin
-  result := ACS_Machine.TerminateScript(number);
+  Result := ACS_Machine.TerminateScript(ANumber);
 end;
 
 //==============================================================================
@@ -485,9 +530,9 @@ end;
 // P_SuspendACS
 //
 //==============================================================================
-function P_SuspendACS(number: integer; map: integer): boolean;
+class function TAcsScriptRoutines.P_SuspendACS(ANumber: integer; AMap: integer): boolean;
 begin
-  result := ACS_Machine.SuspendScript(number);
+  Result := ACS_Machine.SuspendScript(ANumber);
 end;
 
 //==============================================================================
@@ -496,7 +541,7 @@ end;
 // P_Init
 //
 //==============================================================================
-procedure P_ACSInitNewGame;
+class procedure TAcsScriptRoutines.P_ACSInitNewGame;
 begin
   ACS_Machine.InitNewGame;
 end;
@@ -506,9 +551,9 @@ end;
 // P_TagFinished
 //
 //==============================================================================
-procedure P_TagFinished(tag: integer);
+class procedure TAcsScriptRoutines.P_TagFinished(ATag: integer);
 begin
-  ACS_Machine.TagFinished(tag);
+  ACS_Machine.TagFinished(ATag);
 end;
 
 //==============================================================================
@@ -516,9 +561,9 @@ end;
 // P_PolyobjFinished
 //
 //==============================================================================
-procedure P_PolyobjFinished(po: integer);
+class procedure TAcsScriptRoutines.P_PolyobjFinished(APolyObject: integer);
 begin
-  ACS_Machine.PolyobjectFinished(po);
+  ACS_Machine.PolyobjectFinished(APolyObject);
 end;
 
 //==============================================================================
@@ -526,7 +571,7 @@ end;
 // P_ACSInit
 //
 //==============================================================================
-procedure P_ACSInit;
+class procedure TAcsScriptRoutines.P_ACSInit;
 begin
   ACS_Machine.Unload;
 end;
@@ -536,10 +581,81 @@ end;
 // P_ACSShutDown
 //
 //==============================================================================
+class procedure TAcsScriptRoutines.P_ACSShutDown;
+begin
+  if Assigned(acs_vm) then
+    acs_vm.Unload;
+end;
+
+function P_ACSMachine: IAcsMachine;
+begin
+  Result := TAcsScriptRoutines.P_ACSMachine;
+end;
+
+procedure P_ConfigureAcs(const ACompiler: IAcsCompiler; const AMachine: IAcsMachine);
+begin
+  TAcsScriptRoutines.P_ConfigureAcs(ACompiler, AMachine);
+end;
+
+procedure TH_InterpretACS(AScript: Pacs_t);
+begin
+  TAcsScriptRoutines.TH_InterpretACS(AScript);
+end;
+
+procedure P_LoadACScripts(const ALump: integer);
+begin
+  TAcsScriptRoutines.P_LoadACScripts(ALump);
+end;
+
+function P_StartACS(ANumber: integer; AMap: integer; AArgs: PByteArray; AActivator: Pmobj_t; ALine: Pline_t;
+  ASide: integer): boolean;
+begin
+  Result := TAcsScriptRoutines.P_StartACS(ANumber, AMap, AArgs, AActivator, ALine, ASide);
+end;
+
+procedure P_CheckACSStore;
+begin
+  TAcsScriptRoutines.P_CheckACSStore;
+end;
+
+function P_StartLockedACS(ALine: Pline_t; AArgs: PByteArray; AMobj: Pmobj_t; ASide: integer): boolean;
+begin
+  Result := TAcsScriptRoutines.P_StartLockedACS(ALine, AArgs, AMobj, ASide);
+end;
+
+function P_TerminateACS(ANumber: integer; AMap: integer): boolean;
+begin
+  Result := TAcsScriptRoutines.P_TerminateACS(ANumber, AMap);
+end;
+
+function P_SuspendACS(ANumber: integer; AMap: integer): boolean;
+begin
+  Result := TAcsScriptRoutines.P_SuspendACS(ANumber, AMap);
+end;
+
+procedure P_ACSInitNewGame;
+begin
+  TAcsScriptRoutines.P_ACSInitNewGame;
+end;
+
+procedure P_TagFinished(ATag: integer);
+begin
+  TAcsScriptRoutines.P_TagFinished(ATag);
+end;
+
+procedure P_PolyobjFinished(APolyObject: integer);
+begin
+  TAcsScriptRoutines.P_PolyobjFinished(APolyObject);
+end;
+
+procedure P_ACSInit;
+begin
+  TAcsScriptRoutines.P_ACSInit;
+end;
+
 procedure P_ACSShutDown;
 begin
-  if acs_vm <> nil then
-    acs_vm.Unload;
+  TAcsScriptRoutines.P_ACSShutDown;
 end;
 
 end.
