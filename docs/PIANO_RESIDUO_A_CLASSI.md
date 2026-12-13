@@ -119,7 +119,7 @@ La **prova primaria** e' meccanica e non dipende dalla copertura: stesso testo (
 | F10 | golden 8/32, golden dell'automap (`Tests\Data\Parity\Automap`, da estendere: D8) | dettagli video oltre 2 e 3, risoluzioni diverse da 640x480 |
 | F11 | golden Hexen/Strife | **dialoghi di Strife**, poliobj, ACS avviati da linee |
 | F12, F13, A | golden di stato e fotogrammi, `Prova-Costo` | 3D floor, UDMF, poliobj; `P_DamageMobj` e affini senza DUnitX |
-| R1 | golden fotogrammi; E14 con la build dei quattro giochi | PK3 (`Prova-Pk3.ps1`), colormap personalizzate, `R_InitTexturesOld`, fili |
+| R1 | golden fotogrammi; E14 con la build dei quattro giochi | PK3 (`Prova-Pk3.ps1`), colormap personalizzate, `TEXTURE1` del teaser di Strife (solo DUnitX), fili |
 | R2, R3 | golden fotogrammi, `Prova-Costo`, misura a coppie | **varianti di dettaglio alto** (colonne a colori, lightmap) non esercitate da 640x480 `detaillevel` 2/3 |
 | C1 | golden di stato, DUnitX a 32 e 64 bit, misura a coppie (A8) | - |
 | S, P | suite DUnitX delle librerie, build | programmi interattivi |
@@ -164,7 +164,7 @@ Protocollo di ogni agente: converte solo le sue unit; script di conversione con 
 3. **Script**: `Converti-InClasse.ps1`/`Converti-Renderer.ps1` con la modalita' "delega" e uno per togliere le deleghe (`Qualifica-Incrociate.ps1` lavora dentro una sola unit).
 4. **Golden mancanti**: stato e fotogrammi per `Radix32` e `Speed32` (oggi solo copioni); automap (D8); un confronto vecchio/nuovo con `detaillevel` alti (`-ExtraIni`, con `-RefExe`); una raccolta di patch DEH e uno script che chiami un campione largo delle funzioni di F02.
 5. **C17, harness con i nomi vecchi**: `Tools\Verifica\149\light_parity.pas`, `154\plat_parity.pas`, `harness\harness_save_{Doom,Hexen,Strife}.inc`, `scripthost\HarnessScriptHost.pas` (e le patch `hook-*`). Riallinearli e compilarli, oppure cancellare quelli dei passi gia' chiusi se l'utente preferisce. Vanno **ripassati dopo le ondate dei globali**, che li rompono di nuovo.
-6. **`R_InitTexturesOld`** (Strife): gira solo con il `TEXTURE1` del teaser (riconosciuto per CRC), che non c'e'. Proposta: nessun WAD; portare il lettore nel metodo di `r_data` e provarlo con un DUnitX che confronta, su `PNAMES`/`TEXTURE1` sintetici, con la copia letterale del testo di oggi (schema gia' usato per `TTextureDefsPk3Writer`). Se l'utente ha il WAD del teaser, vale un golden in piu'.
+6. **`R_InitTexturesOld`** (Strife; **fatto**, par. 4.3): girava solo con il `TEXTURE1` del teaser (riconosciuto per CRC), che non c'e'. Proposta: nessun WAD; portare il lettore nel metodo di `r_data` e provarlo con un DUnitX che confronta, su `PNAMES`/`TEXTURE1` sintetici, con la copia letterale del testo di oggi (schema gia' usato per `TTextureDefsPk3Writer`). Se l'utente ha il WAD del teaser, vale un golden in piu'.
 7. **Eseguibili di riferimento** (Win32 e Win64, `.map` compresi) dell'albero di partenza, rifatti a ogni ondata.
 
 ### 4.2 Esito delle sonde (2026-12-13, `Doom32` Win32 Release, `build clean`, base `ae80cfab4`)
@@ -190,7 +190,8 @@ L'`inline` salta nelle unit compilate prima che il corpo della delega sia visibi
 
 - **Radix32 e SpeedHaste32**: voci in `Corpus.psd1` (`r_e1m1`, `r_menu`, `r_briefing`, `s_e1m1`, `s_e1m2`; copioni eseguiti con `-autoscript`, senza demo) e due righe in `Parity-Common.ps1`. **Golden non ancora registrati**: si registrano con eseguibili dell'albero di partenza. `Speed32` e' il programma da console (nessun fotogramma): non e' nel corpus. `e1m1_save`/`e1m1_load` restano fuori (la seconda dipende dal salvataggio della prima).
 - **Non fatti**: estensione del golden dell'automap (D8), la raccolta di patch DEH e lo script campione di F02. Il dettaglio alto si prova senza golden con `Confronta-Golden.ps1 -ExtraIni 'detaillevel=5' -RefExe`.
-- **`R_InitTexturesOld`** (fatto): cancellata, il lettore e' quello di `IdTech1\TextureDefs` (`Tests.TextureDefs.OldStrife`).
+- **`R_InitTexturesOld`** (fatto): cancellata, il lettore e' quello di `IdTech1\TextureDefs` (`Tests.TextureDefs.OldStrife`, copia adattata del vecchio codice di lettura). **Nessuna prova a runtime**: `STRIFE0.WAD` ha un `TEXTURE1` di 8348 byte, il ramo del teaser ne chiede 11564.
+- Radix e Speed nel corpus sono **solo su richiesta** (`-Game Radix,Speed`).
 
 ### 4.4 Harness di C17: non compilano, non riallineati
 

@@ -126,6 +126,8 @@ foreach ($dir in $CallerDirs) {
   if (-not (Test-Path $folder)) { continue }
   foreach ($file in (Get-ChildItem $folder -Recurse -Include *.pas, *.inc, *.dpr -File)) {
     if ($units.ContainsKey($file.FullName) -or $others.ContainsKey($file.FullName)) { continue }
+    # i dati di prova sono .pas finti con i testi attesi: non sono chiamanti (salvo quando sono la radice stessa)
+    if ($file.FullName.Substring($Root.Length) -match '(?i)^\\?Tests\\Data\\') { continue }
     $src = Read-Source $file.FullName
     if ($src.Text -notmatch $probe) { continue }
     $others[$file.FullName] = @{ Source = $src; Mask = (Get-Mask $src.Text); Include = ($file.Extension -eq '.inc') }

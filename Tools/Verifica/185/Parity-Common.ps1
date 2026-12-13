@@ -20,9 +20,10 @@ $script:ParityGames = [ordered]@{
   Hexen  = @{ Folder = 'Hexen';  Exe = 'Hexen32.exe';  Swd = 'Hexen32.swd';  Ini = 'Hexen32.ini' }
   Strife = @{ Folder = 'Strife'; Exe = 'Strife32.exe'; Swd = 'Strife32.swd'; Ini = 'Strife32.ini' }
   # Radix e SpeedHaste32 (issue #266): i dati non sono WAD (Files li copia nella cartella di lavoro) e le esecuzioni
-  # scrivono file che cambiano lo schermo della volta dopo (classifiche, nome del pilota): Volatile li cancella prima
-  Radix  = @{ Folder = 'Radix';  Exe = 'Radix32.exe';  Swd = 'Radix32.swd';  Ini = 'Doom32.ini'; Files = @('RADIX.DAT'); Volatile = @('DelphiRadix.sco', 'DelphiRadix.pilot', 'GAMESAV0.dsg', 'GAMESAV0.dsg.radix') }
-  Speed  = @{ Folder = 'Speed';  Exe = 'SpeedHaste32.exe'; Swd = 'Speed32.swd'; Ini = 'Doom32.ini'; Files = @('SPEEDH.JCL'); Volatile = @('DATA\SPEED.REC') }
+  # scrivono file che cambiano lo schermo della volta dopo (classifiche, nome del pilota): Volatile li cancella prima.
+  # OptIn: solo se nominati in -Game (gli script senza -Game restano sui quattro giochi)
+  Radix  = @{ Folder = 'Radix';  Exe = 'Radix32.exe';  Swd = 'Radix32.swd';  Ini = 'Doom32.ini'; OptIn = $true; Files = @('RADIX.DAT'); Volatile = @('DelphiRadix.sco', 'DelphiRadix.pilot', 'GAMESAV0.dsg', 'GAMESAV0.dsg.radix') }
+  Speed  = @{ Folder = 'Speed';  Exe = 'SpeedHaste32.exe'; Swd = 'Speed32.swd'; Ini = 'Doom32.ini'; OptIn = $true; Files = @('SPEEDH.JCL'); Volatile = @('DATA\SPEED.REC') }
 }
 
 function Get-ParityRoot { $script:ParityRoot }
@@ -76,6 +77,7 @@ function Get-ParityCorpus {
   foreach ($entry in $all.Entries) { $index++; $entry.Short = ('pd{0:d3}' -f $index) }
   $list = @($all.Entries | Where-Object { $_.Name -like $Name })
   if ($Game.Count -gt 0) { $list = @($list | Where-Object { $Game -contains $_.Game }) }
+  else { $list = @($list | Where-Object { -not $script:ParityGames[$_.Game].OptIn }) }
   $list
 }
 

@@ -212,7 +212,9 @@ $path = Join-Path $Root $Unit
 foreach ($dir in @('IdTech1', 'Framework', 'Games', 'IdTech4', 'Strumenti')) {
   $folder = Join-Path $Root $dir
   if (-not (Test-Path $folder)) { continue }
-  $clash = Get-ChildItem $folder -Recurse -Include *.pas -File | Select-String -Pattern "^\s*$Class\s*=\s*class\b" -List | Select-Object -First 1
+  # le copie per gioco della unit (stesso nome di file) hanno apposta la stessa classe (docs, piano del residuo par. 0)
+  $clash = Get-ChildItem $folder -Recurse -Include *.pas -File |
+    Where-Object { $_.Name -ne (Split-Path $Unit -Leaf) } | Select-String -Pattern "^\s*$Class\s*=\s*class\b" -List | Select-Object -First 1
   if ($clash) { throw "La classe $Class esiste gia' in $($clash.Path): scegliere un altro nome" }
 }
 $src = Read-Source $path

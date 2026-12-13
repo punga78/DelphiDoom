@@ -20,7 +20,8 @@ type
   /// <summary>
   ///   R_InitTexturesOld is gone: the engine reads the lumps of the teaser with a loader that has
   ///   the layout of Doom for TEXTURE1..3 and the one of Strife for TEXTURE0. These tests compare
-  ///   that loader with a copy of the reading code of the old routine, on synthetic lumps
+  ///   that loader with the reading code of the old routine, adapted to the test (lumps as TBytes, the
+  ///   W_* calls replaced by the fake, a guard on TEXTURE2/3 when they are missing), on synthetic lumps
   /// </summary>
   [TestFixture]
   [Category('texturedefs')]
@@ -287,7 +288,7 @@ begin
   end;
 end;
 
-// The reading code of R_InitTexturesOld, with the lumps taken from the fake and the text written
+// The reading code of R_InitTexturesOld (adapted copy), with the lumps taken from the fake and the text written
 // where the old code filled textures[]
 function TTestTextureDefsOldStrife.DumpOld(AIncludePk3: Boolean): string;
 var

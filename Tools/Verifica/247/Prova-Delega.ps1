@@ -76,6 +76,22 @@ try {
     if (-not ($report -match [regex]::Escape($line))) { Write-Host "MANCA nel resoconto: $line" -ForegroundColor Red; $script:failures++ }
   }
 
+  # le copie per gioco prendono la stessa classe; la stessa classe in una unit di un altro nome e' un errore
+  $root2 = Join-Path $work 'copie'
+  foreach ($game in 'Uno', 'Due') {
+    New-Item -ItemType Directory -Force (Join-Path $root2 "IdTech1\$game") | Out-Null
+    Copy-Item (Join-Path $data 'SintDelega.pas') (Join-Path $root2 "IdTech1\$game")
+  }
+  foreach ($game in 'Uno', 'Due') {
+    try { & $convert -Unit "IdTech1\$game\SintDelega.pas" -Mode Interface -Class TSintRoutines -Delega -Root $root2 | Out-Null }
+    catch { Write-Host "La copia di $game e' rifiutata: $_" -ForegroundColor Red; $script:failures++ }
+  }
+  Copy-Item (Join-Path $data 'SintDelega.pas') (Join-Path $root2 'IdTech1\Uno\SintAltra.pas')
+  $rejected = $false
+  try { & $convert -Unit 'IdTech1\Uno\SintAltra.pas' -Mode Interface -Class TSintRoutines -Delega -Root $root2 | Out-Null }
+  catch { $rejected = $true }
+  if (-not $rejected) { Write-Host 'La classe doppia in un''altra unit non e'' rifiutata' -ForegroundColor Red; $script:failures++ }
+
   $dir = Copy-Input 'inline'
   & $convert -Unit SintDelega.pas -Mode Interface -Class TSintRoutines -Delega -Inline -Root $dir | Out-Null
   Test-Build $dir 'inline'
