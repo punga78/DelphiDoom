@@ -15,7 +15,7 @@ unit DelphiDoom.Racing.SaveGameCodec;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Intf, DelphiDoom.Racing.RaceController, DelphiDoom.Racing.Types;
+  System.SysUtils, System.Classes, DelphiDoom.MathCore.Intf, DelphiDoom.Racing.RaceController, DelphiDoom.Racing.Types;
 
 type
   /// <summary>
@@ -72,7 +72,7 @@ type
 implementation
 
 uses
-  System.Classes, DelphiDoom.Racing.Intf;
+  DelphiDoom.Racing.Intf;
 
 const
   MAGIC: array[0..7] of AnsiChar = ('R', 'A', 'C', 'I', 'N', 'G', 'S', 'V');
