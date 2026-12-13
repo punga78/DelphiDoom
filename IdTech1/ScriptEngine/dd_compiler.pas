@@ -28,8 +28,13 @@
 //------------------------------------------------------------------------------
 
 unit dd_compiler;
+{$I Doom32.inc}
 
 interface
+
+uses
+  ps_compiler,
+  ps_defs;
 
 // Starts the engine tables the compiler reads. It must run after ComposeEngine (the
 // console, the scanner and the Dehacked parser need their services), so the library
@@ -48,9 +53,9 @@ function dd_compile_hexen(
 {$IFDEF STRIFE}
 function dd_compile_strife(
 {$ENDIF}
-  const _inp: PChar; const _inpsize: Integer;
-  var _out: PChar; var _outsize: Integer;
-  var _msgs: PChar; var _msgssize: Integer): Boolean; stdcall;
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer;
+  var AMessages: PChar; var AMessagesSize: Integer): Boolean; stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getavailableunits_doom(
@@ -64,7 +69,7 @@ procedure dd_getavailableunits_hexen(
 {$IFDEF STRIFE}
 procedure dd_getavailableunits_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getunitfunctions_doom(
@@ -78,8 +83,8 @@ procedure dd_getunitfunctions_hexen(
 {$IFDEF STRIFE}
 procedure dd_getunitfunctions_strife(
 {$ENDIF}
-  const _inp: PChar; const _inpsize: Integer;
-  var _out: PChar; var _outsize: Integer); stdcall;
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getconstants_doom(
@@ -93,7 +98,7 @@ procedure dd_getconstants_hexen(
 {$IFDEF STRIFE}
 procedure dd_getconstants_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getvariables_doom(
@@ -107,7 +112,7 @@ procedure dd_getvariables_hexen(
 {$IFDEF STRIFE}
 procedure dd_getvariables_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_gettypes_doom(
@@ -121,7 +126,7 @@ procedure dd_gettypes_hexen(
 {$IFDEF STRIFE}
 procedure dd_gettypes_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getclasses_doom(
@@ -135,7 +140,7 @@ procedure dd_getclasses_hexen(
 {$IFDEF STRIFE}
 procedure dd_getclasses_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getdisassembly_doom(
@@ -149,8 +154,8 @@ procedure dd_getdisassembly_hexen(
 {$IFDEF STRIFE}
 procedure dd_getdisassembly_strife(
 {$ENDIF}
-  const _inp: PChar; const _inpsize: Integer;
-  var _out: PChar; var _outsize: Integer); stdcall;
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getevents_doom(
@@ -164,7 +169,7 @@ procedure dd_getevents_hexen(
 {$IFDEF STRIFE}
 procedure dd_getevents_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getactordeffunctions_doom(
@@ -178,7 +183,7 @@ procedure dd_getactordeffunctions_hexen(
 {$IFDEF STRIFE}
 procedure dd_getactordeffunctions_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getmobjinfocsv_doom(
@@ -192,7 +197,7 @@ procedure dd_getmobjinfocsv_hexen(
 {$IFDEF STRIFE}
 procedure dd_getmobjinfocsv_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getstatescsv_doom(
@@ -206,7 +211,7 @@ procedure dd_getstatescsv_hexen(
 {$IFDEF STRIFE}
 procedure dd_getstatescsv_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getspritescsv_doom(
@@ -220,7 +225,7 @@ procedure dd_getspritescsv_hexen(
 {$IFDEF STRIFE}
 procedure dd_getspritescsv_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 
 {$IFDEF DOOM}
 procedure dd_getactordef_doom(
@@ -234,7 +239,74 @@ procedure dd_getactordef_hexen(
 {$IFDEF STRIFE}
 procedure dd_getactordef_strife(
 {$ENDIF}
-  var m: integer; var _out: PChar; var _outsize: Integer); stdcall;
+  var AIndex: integer; var AOutput: PChar; var AOutputSize: Integer); stdcall;
+
+type
+  /// <summary>
+  ///   The functions of the DLL ddc_<game>, as static methods (issue #266). The exported names, one per game, stay in the
+  ///   interface as one line delegates with the calling convention that ddc and DD_IDE expect
+  /// </summary>
+  TScriptCompilerRoutines = class sealed
+  strict private
+    class function DD_Compile(const AInput: string; var AOutput: string; var AMessages: string): boolean; static;
+    class procedure DD_CopyStringToPChar(const AText: string; var AOutput: PChar; var AOutputSize: Integer); static;
+    class procedure DD_CopyPCharToString(const AInput: PChar; const AInputSize: Integer; var AText: string); static;
+    class function IfRVariantStringValue(const AValue: PIfRVariant): string; static;
+    class function IfBaseTypeToString(const ABaseType: byte): string; static;
+    class function PS_ScriptOnUsesEx(ASender: TPSPascalCompiler; const AName: TbtString): Boolean; static;
+    class function PS_ScriptOnUsesExClasses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean; static;
+  private
+    class procedure DD_ShutDownDoomEngine; static;
+  public
+    /// <summary>Starts the engine tables that the compiler reads (after ComposeEngine)</summary>
+    class procedure DD_InitDoomEngine; static;
+    /// <summary>Compiles a script</summary>
+    class function dd_compileBuffers(
+      const AInput: PChar; const AInputSize: Integer;
+      var AOutput: PChar; var AOutputSize: Integer;
+      var AMessages: PChar; var AMessagesSize: Integer): Boolean; stdcall; static;
+    /// <summary>The names of the units of the scripts</summary>
+    class procedure dd_getavailableunits(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The declarations of a unit</summary>
+    class procedure dd_getunitfunctions(
+      const AInput: PChar; const AInputSize: Integer;
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The constants that scripts see</summary>
+    class procedure dd_getconstants(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The variables that scripts see</summary>
+    class procedure dd_getvariables(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The types that scripts see</summary>
+    class procedure dd_gettypes(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The classes that scripts see</summary>
+    class procedure dd_getclasses(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The text of a compiled script</summary>
+    class procedure dd_getdisassembly(
+      const AInput: PChar; const AInputSize: Integer;
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The events and their templates</summary>
+    class procedure dd_getevents(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The declarations of the actions of the states</summary>
+    class procedure dd_getactordeffunctions(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The mobj types as CSV</summary>
+    class procedure dd_getmobjinfocsv(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The states as CSV</summary>
+    class procedure dd_getstatescsv(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The sprites as CSV</summary>
+    class procedure dd_getspritescsv(
+      var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+    /// <summary>The ACTORDEF text of a mobj type</summary>
+    class procedure dd_getactordef(
+      var AIndex: integer; var AOutput: PChar; var AOutputSize: Integer); stdcall; static;
+  end;
 
 implementation
 
@@ -254,17 +326,15 @@ uses
   DelphiDoom.ScriptHost.Compiler,
   ps_main,
   DelphiDoom.ScriptHost.Intf,
-  ps_compiler,
   uPSDisassembly,
-  ps_utils,
-  ps_defs;
+  ps_utils;
 
 //==============================================================================
 //
 // DD_InitDoomEngine
 //
 //==============================================================================
-procedure DD_InitDoomEngine;
+class procedure TScriptCompilerRoutines.DD_InitDoomEngine;
 begin
   FormatSettings.ThousandSeparator := #0;
   FormatSettings.DecimalSeparator := '.';
@@ -278,12 +348,17 @@ begin
   SC_ParseStatedefLump;
 end;
 
+procedure DD_InitDoomEngine;
+begin
+  TScriptCompilerRoutines.DD_InitDoomEngine;
+end;
+
 //==============================================================================
 //
-// DD_ShutDownDoomEngine
+// TScriptCompilerRoutines.DD_ShutDownDoomEngine
 //
 //==============================================================================
-procedure DD_ShutDownDoomEngine;
+class procedure TScriptCompilerRoutines.DD_ShutDownDoomEngine;
 begin
   statenames.Free;
   SC_ShutDownConsts;
@@ -294,36 +369,65 @@ end;
 
 //==============================================================================
 //
-// DD_Compile
+// TScriptCompilerRoutines.DD_Compile
 //
 //==============================================================================
-function DD_Compile(const _inp: string; var _out: string; var _msgs: string): boolean;
+class function TScriptCompilerRoutines.DD_Compile(
+  const AInput: string; var AOutput: string; var AMessages: string): boolean;
 var
-  c: TDoomCompiler;
-  i: integer;
-  apcode: TbtString;
+  LCompiler: TDoomCompiler;
+  LIndex: integer;
+  LCode: TbtString;
 begin
   try
-    c := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
     try
-      c.OnExportCheck := ScriptOnExportCheck;
-      Result := c.CompileDoomScript(TbtString(_inp), apcode);
+      LCompiler.OnExportCheck := ScriptOnExportCheck;
+      Result := LCompiler.CompileDoomScript(TbtString(AInput), LCode);
       // bytecode is binary: map every byte to the character with the same code
-      SetLength(_out, Length(apcode));
-      for i := 1 to Length(apcode) do
-        _out[i] := Char(Ord(apcode[i]));
-      _msgs := '';
+      SetLength(AOutput, Length(LCode));
+      for LIndex := 1 to Length(LCode) do
+        AOutput[LIndex] := Char(Ord(LCode[LIndex]));
+      AMessages := '';
 
-      for i := 0 to c.MsgCount - 1 do
+      for LIndex := 0 to LCompiler.MsgCount - 1 do
       begin
-        _msgs := _msgs + ' Pos: ' + IntToStrZFill(6, c.Msg[i].Pos) +
-                         ' Compiler: ' + string(c.Msg[i].MessageToString) + #13#10;
+        AMessages := AMessages + ' Pos: ' + IntToStrZFill(6, LCompiler.Msg[LIndex].Pos) +
+                         ' Compiler: ' + string(LCompiler.Msg[LIndex].MessageToString) + #13#10;
       end;
     finally
-      c.Free;
+      LCompiler.Free;
     end;
   finally
   end;
+end;
+
+class function TScriptCompilerRoutines.dd_compileBuffers(
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer;
+  var AMessages: PChar; var AMessagesSize: Integer): Boolean; stdcall;
+var
+  LInput: string;
+  LOutput: string;
+  LMessages: string;
+  LIndex: integer;
+  LOutputLength: integer;
+  LMessagesLength: integer;
+begin
+  SetLength(LInput, AInputSize);
+  for LIndex := 0 to AInputSize - 1 do
+    LInput[LIndex + 1] := AInput[LIndex];
+  LOutput := '';
+  LMessages := '';
+  Result := DD_Compile(LInput, LOutput, LMessages);
+  LOutputLength := Length(LOutput);
+  for LIndex := 0 to MinI(LOutputLength, AOutputSize) - 1 do
+    AOutput[LIndex] := LOutput[LIndex + 1];
+  AOutputSize := LOutputLength;
+  LMessagesLength := Length(LMessages);
+  for LIndex := 0 to MinI(LMessagesLength, AMessagesSize) - 1 do
+    AMessages[LIndex] := LMessages[LIndex + 1];
+  AMessagesSize := LMessagesLength;
 end;
 
 {$IFDEF DOOM}
@@ -338,68 +442,66 @@ function dd_compile_hexen(
 {$IFDEF STRIFE}
 function dd_compile_strife(
 {$ENDIF}
-  const _inp: PChar; const _inpsize: Integer;
-  var _out: PChar; var _outsize: Integer;
-  var _msgs: PChar; var _msgssize: Integer): Boolean; stdcall;
-var
-  _linp: string;
-  _lout: string;
-  _lmsgs: string;
-  i: integer;
-  _loutsize: integer;
-  _lmsgssize: integer;
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer;
+  var AMessages: PChar; var AMessagesSize: Integer): Boolean; stdcall;
 begin
-  SetLength(_linp, _inpsize);
-  for i := 0 to _inpsize - 1 do
-    _linp[i + 1] := _inp[i];
-  _lout := '';
-  _lmsgs := '';
-  Result := DD_Compile(_linp, _lout, _lmsgs);
-  _loutsize := Length(_lout);
-  for i := 0 to MinI(_loutsize, _outsize) - 1 do
-    _out[i] := _lout[i + 1];
-  _outsize := _loutsize;
-  _lmsgssize := Length(_lmsgs);
-  for i := 0 to MinI(_lmsgssize, _msgssize) - 1 do
-    _msgs[i] := _lmsgs[i + 1];
-  _msgssize := _lmsgssize;
+  Result := TScriptCompilerRoutines.dd_compileBuffers(AInput, AInputSize, AOutput, AOutputSize, AMessages, AMessagesSize);
 end;
 
 //==============================================================================
 //
-// DD_CopyStringToPChar
+// TScriptCompilerRoutines.DD_CopyStringToPChar
 //
 //==============================================================================
-procedure DD_CopyStringToPChar(const inps: string; var _out: PChar; var _outsize: Integer);
+class procedure TScriptCompilerRoutines.DD_CopyStringToPChar(
+  const AText: string; var AOutput: PChar; var AOutputSize: Integer);
 var
-  i: integer;
-  maxsize: integer;
-  reallen: integer;
-  copylen: integer;
+  LIndex: integer;
+  LMaxSize: integer;
+  LLength: integer;
+  LCopyLength: integer;
 begin
-  maxsize := _outsize;
-  reallen := Length(inps);
-  _outsize := reallen;
-  if reallen > maxsize then
-    copylen := maxsize
+  LMaxSize := AOutputSize;
+  LLength := Length(AText);
+  AOutputSize := LLength;
+  if LLength > LMaxSize then
+    LCopyLength := LMaxSize
   else
-    copylen := reallen;
-  for i := 1 to copylen do
-    _out[i - 1] := inps[i];
+    LCopyLength := LLength;
+  for LIndex := 1 to LCopyLength do
+    AOutput[LIndex - 1] := AText[LIndex];
 end;
 
 //==============================================================================
 //
-// DD_CopyPCharToString
+// TScriptCompilerRoutines.DD_CopyPCharToString
 //
 //==============================================================================
-procedure DD_CopyPCharToString(const _inp: PChar; const _inpsize: Integer; var outstr: string);
+class procedure TScriptCompilerRoutines.DD_CopyPCharToString(
+  const AInput: PChar; const AInputSize: Integer; var AText: string);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  SetLength(outstr, _inpsize);
-  for i := 0 to _inpsize - 1 do
-    outstr[i + 1] := _inp[i];
+  SetLength(AText, AInputSize);
+  for LIndex := 0 to AInputSize - 1 do
+    AText[LIndex + 1] := AInput[LIndex];
+end;
+
+class procedure TScriptCompilerRoutines.dd_getavailableunits(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+var
+  LUnitList: string;
+  LName: string;
+begin
+  try
+    // the names of the units, one for each line, as the old sorted list gave them
+    LUnitList := '';
+    for LName in PS_ScriptRegistry.UnitNames do
+      LUnitList := LUnitList + LName + #13#10;
+    DD_CopyStringToPChar(LUnitList, AOutput, AOutputSize);
+  finally
+  end;
 end;
 
 {$IFDEF DOOM}
@@ -414,17 +516,23 @@ procedure dd_getavailableunits_hexen(
 {$IFDEF STRIFE}
 procedure dd_getavailableunits_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getavailableunits(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getunitfunctions(
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  unitnames: string;
-  LName: string;
+  LUnitName: string;
+  LDeclarations: string;
 begin
   try
-    // the names of the units, one for each line, as the old sorted list gave them
-    unitnames := '';
-    for LName in PS_ScriptRegistry.UnitNames do
-      unitnames := unitnames + LName + #13#10;
-    DD_CopyStringToPChar(unitnames, _out, _outsize);
+    DD_CopyPCharToString(AInput, AInputSize, LUnitName);
+    // empty for an unknown unit (the case of the name does not matter)
+    LDeclarations := PS_ScriptRegistry.Declarations(LUnitName);
+    DD_CopyStringToPChar(LDeclarations, AOutput, AOutputSize);
   finally
   end;
 end;
@@ -441,93 +549,84 @@ procedure dd_getunitfunctions_hexen(
 {$IFDEF STRIFE}
 procedure dd_getunitfunctions_strife(
 {$ENDIF}
-  const _inp: PChar; const _inpsize: Integer;
-  var _out: PChar; var _outsize: Integer); stdcall;
-var
-  unitname: string;
-  funcdecls: string;
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 begin
-  try
-    DD_CopyPCharToString(_inp, _inpsize, unitname);
-    // empty for an unknown unit (the case of the name does not matter)
-    funcdecls := PS_ScriptRegistry.Declarations(unitname);
-    DD_CopyStringToPChar(funcdecls, _out, _outsize);
-  finally
-  end;
+  TScriptCompilerRoutines.dd_getunitfunctions(AInput, AInputSize, AOutput, AOutputSize);
 end;
 
 //==============================================================================
 //
-// IfRVariantStringValue
+// TScriptCompilerRoutines.IfRVariantStringValue
 //
 //==============================================================================
-function IfRVariantStringValue(const p: PIfRVariant): string;
+class function TScriptCompilerRoutines.IfRVariantStringValue(const AValue: PIfRVariant): string;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  if p = nil then
+  if not Assigned(AValue) then
   begin
     Result := 'nil';
     Exit;
   end;
 
-  case p.FType.BaseType of
+  case AValue.FType.BaseType of
     btType:
-      Result := string(p^.ttype.OriginalName);
+      Result := string(AValue^.ttype.OriginalName);
 {$IFNDEF PS_NOWIDESTRING}
     btWideString:
-      Result := TbtWideString(p^.twidestring);
+      Result := TbtWideString(AValue^.twidestring);
     btUnicodeString:
-      Result := TbtUnicodeString(p^.twidestring);
+      Result := TbtUnicodeString(AValue^.twidestring);
     btWideChar:
-      Result := p^.twidechar;
+      Result := AValue^.twidechar;
 {$ENDIF}
     btSingle:
-      Result := string(FloatToStr(p^.tsingle));
+      Result := string(FloatToStr(AValue^.tsingle));
     btDouble:
-      Result := string(FloatToStr(p^.tdouble));
+      Result := string(FloatToStr(AValue^.tdouble));
     btExtended:
-      Result := string(FloatToStr(p^.textended));
+      Result := string(FloatToStr(AValue^.textended));
     btCurrency:
-      Result := string(FloatToStr(p^.tcurrency));
+      Result := string(FloatToStr(AValue^.tcurrency));
     btChar:
-      Result := '#' + IntToHex(Ord(p^.tchar) , 2);
+      Result := '#' + IntToHex(Ord(AValue^.tchar) , 2);
     btSet:
       begin
         Result := '[';
-        for i := 1 to Length(TbtString(p^.tstring)) do
-          if i = Length(TbtString(p^.tstring)) then
-            Result := Result + ' ' + IntToHex(Ord(TbtString(p^.tstring)[i]), 2)
+        for LIndex := 1 to Length(TbtString(AValue^.tstring)) do
+          if LIndex = Length(TbtString(AValue^.tstring)) then
+            Result := Result + ' ' + IntToHex(Ord(TbtString(AValue^.tstring)[LIndex]), 2)
           else
-            Result := Result + ' ' + IntToHex(Ord(TbtString(p^.tstring)[i]), 2) + ',';
+            Result := Result + ' ' + IntToHex(Ord(TbtString(AValue^.tstring)[LIndex]), 2) + ',';
         Result := Result + ']';
       end;
     btString:
       begin
-        Result := string(TbtString(p^.tstring));
+        Result := string(TbtString(AValue^.tstring));
       end;
     btEnum:
       begin
-        Result := string(IntToStr(p^.tu32));
+        Result := string(IntToStr(AValue^.tu32));
       end;
     btS8:
-      Result := string(IntToStr(p^.ts8));
+      Result := string(IntToStr(AValue^.ts8));
     btU8:
-      Result := string(IntToStr(p^.tu8));
+      Result := string(IntToStr(AValue^.tu8));
     btS16:
-      Result := string(IntToStr(p^.ts16));
+      Result := string(IntToStr(AValue^.ts16));
     btU16:
-      Result := string(IntToStr(p^.tu16));
+      Result := string(IntToStr(AValue^.tu16));
     btS32:
-      Result := string(IntToStr(p^.ts32));
+      Result := string(IntToStr(AValue^.ts32));
     btU32:
-      Result := string(IntToStr(p^.tu32));
+      Result := string(IntToStr(AValue^.tu32));
 {$IFNDEF PS_NOINT64}
     bts64:
-      Result := SysUtils.IntToStr(p^.ts64);
+      Result := SysUtils.IntToStr(AValue^.ts64);
 {$ENDIF}
     btProcPtr:
-      Result := IntToHex(p^.tu32, 8);
+      Result := IntToHex(AValue^.tu32, 8);
   else
     Result := '';
   end;
@@ -535,12 +634,12 @@ end;
 
 //==============================================================================
 //
-// IfBaseTypeToString
+// TScriptCompilerRoutines.IfBaseTypeToString
 //
 //==============================================================================
-function IfBaseTypeToString(const b: byte): string;
+class function TScriptCompilerRoutines.IfBaseTypeToString(const ABaseType: byte): string;
 begin
-  case b of
+  case ABaseType of
     btType:
       Result := 'TypeDef';
 {$IFNDEF PS_NOWIDESTRING}
@@ -623,109 +722,129 @@ var
 
 //==============================================================================
 //
-// PS_ScriptOnUsesEx
+// TScriptCompilerRoutines.PS_ScriptOnUsesEx
 //
 //==============================================================================
-function PS_ScriptOnUsesEx(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+class function TScriptCompilerRoutines.PS_ScriptOnUsesEx(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 var
-  i: integer;
-  fconst: TPSConstant;
-  fvar: TPSVar;
-  ftyp: TPSType;
-  basetyp: string;
+  LIndex: integer;
+  LConstant: TPSConstant;
+  LVariable: TPSVar;
+  LType: TPSType;
+  LBaseType: string;
 begin
-  Result := PS_ScriptOnUses(Sender, Name);
+  Result := PS_ScriptOnUses(ASender, AName);
   cconsts := '';
   cvars := '';
   ctypes := '';
-  for i := 0 to Sender.GetConstCount - 1 do
+  for LIndex := 0 to ASender.GetConstCount - 1 do
   begin
-    fconst := Sender.GetConst(i);
-    cconsts := cconsts + string(fconst.OrgName) + '=' + IfRVariantStringValue(fconst.Value) + #13#10;
+    LConstant := ASender.GetConst(LIndex);
+    cconsts := cconsts + string(LConstant.OrgName) + '=' + IfRVariantStringValue(LConstant.Value) + #13#10;
   end;
-  for i := 0 to Sender.GetVarCount - 1 do
+  for LIndex := 0 to ASender.GetVarCount - 1 do
   begin
-    fvar := Sender.GetVar(i);
-    cvars := cvars + string(fvar.OrgName) + '=' + string(fvar.aType.OriginalName) + #13#10;
+    LVariable := ASender.GetVar(LIndex);
+    cvars := cvars + string(LVariable.OrgName) + '=' + string(LVariable.aType.OriginalName) + #13#10;
   end;
-  for i := 0 to Sender.GetTypeCount - 1 do
+  for LIndex := 0 to ASender.GetTypeCount - 1 do
   begin
-    ftyp := Sender.GetType(i);
-    if ftyp <> nil then
+    LType := ASender.GetType(LIndex);
+    if Assigned(LType) then
     begin
-      if ftyp.BaseType = btTypeCopy then
-        basetyp := IfBaseTypeToString(TPSTypeLink(ftyp).LinkTypeNo.BaseType)
+      if LType.BaseType = btTypeCopy then
+        LBaseType := IfBaseTypeToString(TPSTypeLink(LType).LinkTypeNo.BaseType)
       else
-      basetyp := IfBaseTypeToString(ftyp.BaseType);
-      if basetyp = '' then
-        basetyp := 'type #' + string(IntToStr(ftyp.BaseType));
-      ctypes := ctypes + string(ftyp.OriginalName) + '=' + basetyp + #13#10;
+      LBaseType := IfBaseTypeToString(LType.BaseType);
+      if LBaseType = '' then
+        LBaseType := 'type #' + string(IntToStr(LType.BaseType));
+      ctypes := ctypes + string(LType.OriginalName) + '=' + LBaseType + #13#10;
     end;
   end;
 end;
 
 //==============================================================================
 //
-// PS_ScriptOnUsesExClasses
+// TScriptCompilerRoutines.PS_ScriptOnUsesExClasses
 //
 //==============================================================================
-function PS_ScriptOnUsesExClasses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+class function TScriptCompilerRoutines.PS_ScriptOnUsesExClasses(
+  ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 var
-  i, j: integer;
-  fclass: TPSCompileTimeClass;
-  ficlass: TPSCompileTimeClass;
-  tmp: string;
-  decl: string;
-  c: TPSDelphiClassItem;
-  s1, sx, s2, s3: string;
+  LClassIndex, LMember: integer;
+  LClass: TPSCompileTimeClass;
+  LParent: TPSCompileTimeClass;
+  LText: string;
+  LDeclaration: string;
+  LItem: TPSDelphiClassItem;
+  LHead, LTail, LKind, LParameter: string;
 begin
-  Result := PS_ScriptOnUses(Sender, Name);
+  Result := PS_ScriptOnUses(ASender, AName);
   cclasses := '';
-  for i := 0 to Sender.Classes.Count - 1 do
+  for LClassIndex := 0 to ASender.Classes.Count - 1 do
   begin
-    fclass := Sender.Classes[i];
-    ficlass := fclass.ClassInheritsFrom;
-    if ficlass <> nil then
-      cclasses := cclasses + string(fclass.RTLClassName) + '=Inherits from ' + string(ficlass.RTLClassName) + ';'
+    LClass := ASender.Classes[LClassIndex];
+    LParent := LClass.ClassInheritsFrom;
+    if Assigned(LParent) then
+      cclasses := cclasses + string(LClass.RTLClassName) + '=Inherits from ' + string(LParent.RTLClassName) + ';'
     else
-      cclasses := cclasses + string(fclass.RTLClassName) + '=Inherits from TObject;';
-    while fclass <> nil do
+      cclasses := cclasses + string(LClass.RTLClassName) + '=Inherits from TObject;';
+    while Assigned(LClass) do
     begin
-      for j := fclass.Count - 1 downto 0 do
+      for LMember := LClass.Count - 1 downto 0 do
       begin
-        c := fclass.Items[j];
-        if c <> nil then
+        LItem := LClass.Items[LMember];
+        if Assigned(LItem) then
         begin
-          if c is TPSDelphiClassItemProperty then
+          if LItem is TPSDelphiClassItemProperty then
           begin
-            tmp := 'property ';
-            decl := Trim(string(c.RTLDeclaration));
-            decl := StringReplace(decl, '  ', ' ', [rfReplaceAll]);
-            splitstring(decl, s1, sx, ' ');
-            splitstring(sx, s2, s3, ' ');
-            s3 := Trim(s3);
-            if s3 <> '' then
-              decl := s1 + '[' + s3 + ']: ' + s2
+            LText := 'property ';
+            LDeclaration := Trim(string(LItem.RTLDeclaration));
+            LDeclaration := StringReplace(LDeclaration, '  ', ' ', [rfReplaceAll]);
+            splitstring(LDeclaration, LHead, LTail, ' ');
+            splitstring(LTail, LKind, LParameter, ' ');
+            LParameter := Trim(LParameter);
+            if LParameter <> '' then
+              LDeclaration := LHead + '[' + LParameter + ']: ' + LKind
             else
-              decl := s1 + ': ' + s2;
+              LDeclaration := LHead + ': ' + LKind;
           end
           else
           begin
-            tmp := '';
-            decl := Trim(string(c.RTLDeclaration));
+            LText := '';
+            LDeclaration := Trim(string(LItem.RTLDeclaration));
           end;
-          tmp := tmp + decl;
-          if Length(tmp) > 0 then
+          LText := LText + LDeclaration;
+          if Length(LText) > 0 then
           begin
-            if tmp[Length(tmp)] <> ';' then
-              tmp := tmp + ';';
-            cclasses := cclasses + '|' + tmp;
+            if LText[Length(LText)] <> ';' then
+              LText := LText + ';';
+            cclasses := cclasses + '|' + LText;
           end;
         end;
       end;
-      fclass := fclass.ClassInheritsFrom;
+      LClass := LClass.ClassInheritsFrom;
     end;
     cclasses := cclasses + #13#10;
+  end;
+end;
+
+class procedure TScriptCompilerRoutines.dd_getconstants(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+var
+  LCode: TbtString;
+  LCompiler: TDoomCompiler;
+begin
+  try
+    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler.OnUses := PS_ScriptOnUsesEx;
+    try
+      if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
+        DD_CopyStringToPChar(cconsts, AOutput, AOutputSize);
+    finally
+      LCompiler.Free;
+    end;
+  finally
   end;
 end;
 
@@ -741,19 +860,25 @@ procedure dd_getconstants_hexen(
 {$IFDEF STRIFE}
 procedure dd_getconstants_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getconstants(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getvariables(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  pcode: TbtString;
-  c: TDoomCompiler;
+  LCode: TbtString;
+  LCompiler: TDoomCompiler;
 begin
   try
-    c := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
-    c.OnUses := PS_ScriptOnUsesEx;
+    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
-      if c.CompileDoomScript(STUB_SCRIPT_ALL, pcode) then
-        DD_CopyStringToPChar(cconsts, _out, _outsize);
+      if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
+        DD_CopyStringToPChar(cvars, AOutput, AOutputSize);
     finally
-      c.Free;
+      LCompiler.Free;
     end;
   finally
   end;
@@ -771,19 +896,25 @@ procedure dd_getvariables_hexen(
 {$IFDEF STRIFE}
 procedure dd_getvariables_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getvariables(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_gettypes(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  pcode: TbtString;
-  c: TDoomCompiler;
+  LCode: TbtString;
+  LCompiler: TDoomCompiler;
 begin
   try
-    c := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
-    c.OnUses := PS_ScriptOnUsesEx;
+    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler.OnUses := PS_ScriptOnUsesEx;
     try
-      if c.CompileDoomScript(STUB_SCRIPT_ALL, pcode) then
-        DD_CopyStringToPChar(cvars, _out, _outsize);
+      if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
+        DD_CopyStringToPChar(ctypes, AOutput, AOutputSize);
     finally
-      c.Free;
+      LCompiler.Free;
     end;
   finally
   end;
@@ -801,19 +932,25 @@ procedure dd_gettypes_hexen(
 {$IFDEF STRIFE}
 procedure dd_gettypes_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_gettypes(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getclasses(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  pcode: TbtString;
-  c: TDoomCompiler;
+  LCode: TbtString;
+  LCompiler: TDoomCompiler;
 begin
   try
-    c := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
-    c.OnUses := PS_ScriptOnUsesEx;
+    LCompiler := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
+    LCompiler.OnUses := PS_ScriptOnUsesExClasses;
     try
-      if c.CompileDoomScript(STUB_SCRIPT_ALL, pcode) then
-        DD_CopyStringToPChar(ctypes, _out, _outsize);
+      if LCompiler.CompileDoomScript(STUB_SCRIPT_ALL, LCode) then
+        DD_CopyStringToPChar(cclasses, AOutput, AOutputSize);
     finally
-      c.Free;
+      LCompiler.Free;
     end;
   finally
   end;
@@ -831,20 +968,30 @@ procedure dd_getclasses_hexen(
 {$IFDEF STRIFE}
 procedure dd_getclasses_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getclasses(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getdisassembly(
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  pcode: TbtString;
-  c: TDoomCompiler;
+  LCode: string;
+  LIndex: integer;
+  LDisassembly: string;
 begin
   try
-    c := TDoomCompiler.CreateDoomCompiler(PS_HostServices);
-    c.OnUses := PS_ScriptOnUsesExClasses;
-    try
-      if c.CompileDoomScript(STUB_SCRIPT_ALL, pcode) then
-        DD_CopyStringToPChar(cclasses, _out, _outsize);
-    finally
-      c.Free;
+    SetLength(LCode, AInputSize);
+    for LIndex := 0 to AInputSize - 1 do
+      LCode[LIndex + 1] := AInput[LIndex];
+    // the conversion of the code to 8 bit goes through the system code page, as it always did
+    if not IFPS3DataToText(TbtString(LCode), LDisassembly) then
+    begin
+      AOutputSize := 0;
+      Exit;
     end;
+    DD_CopyStringToPChar(LDisassembly, AOutput, AOutputSize);
   finally
   end;
 end;
@@ -861,26 +1008,23 @@ procedure dd_getdisassembly_hexen(
 {$IFDEF STRIFE}
 procedure dd_getdisassembly_strife(
 {$ENDIF}
-  const _inp: PChar; const _inpsize: Integer;
-  var _out: PChar; var _outsize: Integer); stdcall;
-var
-  pcode: string;
-  i: integer;
-  disasm: string;
+  const AInput: PChar; const AInputSize: Integer;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 begin
-  try
-    SetLength(pcode, _inpsize);
-    for i := 0 to _inpsize - 1 do
-      pcode[i + 1] := _inp[i];
-    // the conversion of the code to 8 bit goes through the system code page, as it always did
-    if not IFPS3DataToText(TbtString(pcode), disasm) then
-    begin
-      _outsize := 0;
-      Exit;
-    end;
-    DD_CopyStringToPChar(disasm, _out, _outsize);
-  finally
-  end;
+  TScriptCompilerRoutines.dd_getdisassembly(AInput, AInputSize, AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getevents(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+var
+  LEvents: string;
+  LIndex: integer;
+begin
+  LEvents := '';
+  for LIndex := Low(SCRIPT_EVENT_SIGNATURES) to High(SCRIPT_EVENT_SIGNATURES) do
+    LEvents := LEvents + string(SCRIPT_EVENT_SIGNATURES[LIndex].Name) + '|' +
+      string(SCRIPT_EVENT_SIGNATURES[LIndex].Template) + #13#10;
+  DD_CopyStringToPChar(LEvents, AOutput, AOutputSize);
 end;
 
 {$IFDEF DOOM}
@@ -895,16 +1039,24 @@ procedure dd_getevents_hexen(
 {$IFDEF STRIFE}
 procedure dd_getevents_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
-var
-  estr: string;
-  i: integer;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 begin
-  estr := '';
-  for i := Low(SCRIPT_EVENT_SIGNATURES) to High(SCRIPT_EVENT_SIGNATURES) do
-    estr := estr + string(SCRIPT_EVENT_SIGNATURES[i].Name) + '|' +
-      string(SCRIPT_EVENT_SIGNATURES[i].Template) + #13#10;
-  DD_CopyStringToPChar(estr, _out, _outsize);
+  TScriptCompilerRoutines.dd_getevents(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getactordeffunctions(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+var
+  LFunctions: string;
+  LIndex: integer;
+begin
+  try
+    LFunctions := '';
+    for LIndex := 0 to DEH_ActionCount - 1 do
+      LFunctions := LFunctions + DEH_ActionDeclaration(LIndex) + #13#10;
+    DD_CopyStringToPChar(LFunctions, AOutput, AOutputSize);
+  finally
+  end;
 end;
 
 {$IFDEF DOOM}
@@ -919,16 +1071,22 @@ procedure dd_getactordeffunctions_hexen(
 {$IFDEF STRIFE}
 procedure dd_getactordeffunctions_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getactordeffunctions(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getmobjinfocsv(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  afstr: string;
-  i: integer;
+  LText: string;
+  LList: TDStringList;
 begin
   try
-    afstr := '';
-    for i := 0 to DEH_ActionCount - 1 do
-      afstr := afstr + DEH_ActionDeclaration(i) + #13#10;
-    DD_CopyStringToPChar(afstr, _out, _outsize);
+    LList := DEH_MobjInfoCSV;
+    LText := LList.Text;
+    LList.Free;
+    DD_CopyStringToPChar(LText, AOutput, AOutputSize);
   finally
   end;
 end;
@@ -945,16 +1103,22 @@ procedure dd_getmobjinfocsv_hexen(
 {$IFDEF STRIFE}
 procedure dd_getmobjinfocsv_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getmobjinfocsv(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getstatescsv(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  csvstr: string;
-  lst: TDStringList;
+  LText: string;
+  LList: TDStringList;
 begin
   try
-    lst := DEH_MobjInfoCSV;
-    csvstr := lst.Text;
-    lst.Free;
-    DD_CopyStringToPChar(csvstr, _out, _outsize);
+    LList := DEH_StatesCSV;
+    LText := LList.Text;
+    LList.Free;
+    DD_CopyStringToPChar(LText, AOutput, AOutputSize);
   finally
   end;
 end;
@@ -971,16 +1135,22 @@ procedure dd_getstatescsv_hexen(
 {$IFDEF STRIFE}
 procedure dd_getstatescsv_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getstatescsv(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getspritescsv(
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  csvstr: string;
-  lst: TDStringList;
+  LText: string;
+  LList: TDStringList;
 begin
   try
-    lst := DEH_StatesCSV;
-    csvstr := lst.Text;
-    lst.Free;
-    DD_CopyStringToPChar(csvstr, _out, _outsize);
+    LList := DEH_SpritesCSV;
+    LText := LList.Text;
+    LList.Free;
+    DD_CopyStringToPChar(LText, AOutput, AOutputSize);
   finally
   end;
 end;
@@ -997,16 +1167,24 @@ procedure dd_getspritescsv_hexen(
 {$IFDEF STRIFE}
 procedure dd_getspritescsv_strife(
 {$ENDIF}
-  var _out: PChar; var _outsize: Integer); stdcall;
+  var AOutput: PChar; var AOutputSize: Integer); stdcall;
+begin
+  TScriptCompilerRoutines.dd_getspritescsv(AOutput, AOutputSize);
+end;
+
+class procedure TScriptCompilerRoutines.dd_getactordef(
+  var AIndex: integer; var AOutput: PChar; var AOutputSize: Integer); stdcall;
 var
-  csvstr: string;
-  lst: TDStringList;
+  LDeclaration: string;
 begin
   try
-    lst := DEH_SpritesCSV;
-    csvstr := lst.Text;
-    lst.Free;
-    DD_CopyStringToPChar(csvstr, _out, _outsize);
+    if IsIntegerInRange(AIndex, 0, Ord(DO_NUMMOBJTYPES) - 1) then
+    begin
+      LDeclaration := DEH_ActorDeclaration(AIndex);
+      DD_CopyStringToPChar(LDeclaration, AOutput, AOutputSize);
+    end
+    else
+      AOutputSize := 0;
   finally
   end;
 end;
@@ -1023,27 +1201,16 @@ procedure dd_getactordef_hexen(
 {$IFDEF STRIFE}
 procedure dd_getactordef_strife(
 {$ENDIF}
-  var m: integer; var _out: PChar; var _outsize: Integer); stdcall;
-var
-  actorstr: string;
+  var AIndex: integer; var AOutput: PChar; var AOutputSize: Integer); stdcall;
 begin
-  try
-    if IsIntegerInRange(m, 0, Ord(DO_NUMMOBJTYPES) - 1) then
-    begin
-      actorstr := DEH_ActorDeclaration(m);
-      DD_CopyStringToPChar(actorstr, _out, _outsize);
-    end
-    else
-      _outsize := 0;
-  finally
-  end;
+  TScriptCompilerRoutines.dd_getactordef(AIndex, AOutput, AOutputSize);
 end;
 
 initialization
   // DD_InitDoomEngine is called by the library project after ComposeEngine
 
 finalization
-  DD_ShutDownDoomEngine;
+  TScriptCompilerRoutines.DD_ShutDownDoomEngine;
 
 end.
 
