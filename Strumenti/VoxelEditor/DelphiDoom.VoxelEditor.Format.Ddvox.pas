@@ -11,7 +11,7 @@ unit DelphiDoom.VoxelEditor.Format.Ddvox;
 interface
 
 uses
-  System.SysUtils,
+  System.SysUtils, System.Generics.Collections,
   DelphiDoom.VoxelEditor.Model;
 
 type
@@ -21,6 +21,11 @@ type
   ///   (DoSaveVoxel and DoLoadVoxel of the main window of DD_VOXEL)
   /// </summary>
   TVoxelEditorDdvoxFormat = class sealed
+  strict private
+    /// <summary>The number of a word</summary>
+    class function ParseNumber(const AWord: string): Cardinal; static;
+    /// <summary>The words of a text (the caller frees the list)</summary>
+    class function Split(const AText: string): TList<string>; static;
   public
     /// <summary>The text of the file, one byte for each character, lines ended by CR LF</summary>
     class function Write(const AModel: TVoxelEditorModel): TBytes; static;
@@ -35,7 +40,7 @@ type
 implementation
 
 uses
-  System.Classes, System.Generics.Collections,
+  System.Classes,
   DelphiDoom.VoxelEditor.Types;
 
 resourcestring
@@ -43,7 +48,7 @@ resourcestring
   SDdvoxNoSize = 'the size of the voxel is missing';
   SDdvoxTooMuch = 'a row of the voxel is longer than its size';
 
-function ParseNumber(const AWord: string): Cardinal;
+class function TVoxelEditorDdvoxFormat.ParseNumber(const AWord: string): Cardinal;
 var
   LValue: Int64;
 begin
@@ -57,7 +62,7 @@ begin
   Result := Cardinal(LValue);
 end;
 
-function Split(const AText: string): TList<string>;
+class function TVoxelEditorDdvoxFormat.Split(const AText: string): TList<string>;
 var
   LIndex, LStart: Integer;
 begin
