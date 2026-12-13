@@ -53,11 +53,6 @@ const
 // are an I_Error
 //
 //==============================================================================
-const
-  SStateOfAnotherLevel = 'the state is of the level %d of the episode %d, the saved game of %d of %d';
-  SStateSizes = 'the state has %d players and %d walls, the level %d and %d';
-  SStateWithoutLogic = 'the state has actions and triggers, the level has none';
-
 procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
 
 //==============================================================================
@@ -165,6 +160,11 @@ uses
 
 var
   radix_random: IGameRandom = nil;
+
+const
+  SStateOfAnotherLevel = 'the state is of the level %d of the episode %d, the saved game of %d of %d';
+  SStateSizes = 'the state has %d players and %d walls, the level %d and %d';
+  SStateWithoutLogic = 'the state has actions and triggers, the level has none';
 
 procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
 begin
