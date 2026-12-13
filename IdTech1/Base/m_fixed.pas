@@ -209,197 +209,108 @@ type
 implementation
 
 uses
-  doomtype
-{$IFNDEF CPUX86}
-  , DelphiDoom.MathCore.FixedMath
-{$ENDIF}
-  ;
+  doomtype,
+  DelphiDoom.MathCore.FixedMath;
 
 //==============================================================================
 //
 // FixedMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMul(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.Mul(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl3
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulShl3(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-  shl eax, 3
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulShl3(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulShl3(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl4
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulShl4(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-  shl eax, 4
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulShl4(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulShl4(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl5
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulShl5(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-  shl eax, 5
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulShl5(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulShl5(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl8
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulShl8(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-  shl eax, 8
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulShl8(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulShl8(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl10
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulShl10(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-  shl eax, 10
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulShl10(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulShl10(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl14
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulShl14(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-  shl eax, 14
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulShl14(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulShl14(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulDiv8
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 19
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulDiv8(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulDiv16
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 20
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulDiv16(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulDiv256
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 24
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulDiv256(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -421,77 +332,40 @@ end;
 // FixedMul88
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMul88(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  sar ALeft, 8
-  sar ARight, 8
-  imul ARight
-  shrd eax, edx, 16
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMul88(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.Mul88(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMul8
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedMul8(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  sar ALeft, 8
-  imul ARight
-  shrd eax, edx, 16
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedMul8(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.Mul8(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedIntMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedIntMul(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  sar ARight, FRACBITS
-  imul ARight
-  shrd eax, edx, 16
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedIntMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.MulByInteger(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // IntFixedMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.IntFixedMul(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  sar eax, FRACBITS
-  imul ARight
-  shrd eax, edx, 16
-end;
-{$ELSE}
 class function TEngineFixedRoutines.IntFixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.IntegerMul(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -516,63 +390,20 @@ end;
 // FixedDivLW
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: LongWord): LongWord; assembler;
-asm
-  push ebx
-  mov ebx, eax
-  shr ebx, $0e
-  cmp edx, ebx
-  jbe @@retmax
-  mov ebx, edx
-  cmp ebx, 0
-  jne @@loop1
-@@retmax:
-  mov eax, MAXINT
-  jmp @@exit
-@@loop1:
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-@@exit:
-  pop ebx
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: LongWord): LongWord;
 begin
   result := TFixedMath.DivideUnsigned(ADividend, ADivisor);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedDiv_fast
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t; assembler;
-asm
-  mov ebx, ADivisor
-  cmp ebx, 0
-  jne @@loop1
-  mov eax, MAXINT
-  jmp @@exit
-@@loop1:
-  mov ebx, ADivisor
-  mov eax, ADividend
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-@@exit:
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t;
 begin
   result := TFixedMath.DivideFast(ADividend, ADivisor);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -617,38 +448,20 @@ end;
 // FixedDiv2
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t;  register; assembler;
-asm
-  mov ebx, ADivisor
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t; register;
 begin
   result := TFixedMath.DivideRaw(ADividend, ADivisor);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedInt
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer; assembler;
-asm
-  sar eax, FRACBITS
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer;
 begin
   result := TFixedMath.ToInteger(AValue);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -715,19 +528,10 @@ end;
 // FixedInt_FixedMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineFixedRoutines.FixedInt_FixedMul(const ALeft, ARight: fixed_t): fixed_t; assembler;
-asm
-  imul ARight
-  shrd eax, edx, 16
-  sar eax, FRACBITS
-end;
-{$ELSE}
 class function TEngineFixedRoutines.FixedInt_FixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
   result := TFixedMath.IntegerOfMul(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
