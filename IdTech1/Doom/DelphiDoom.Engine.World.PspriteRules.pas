@@ -360,7 +360,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
 end;
 
 //==============================================================================
@@ -435,7 +435,7 @@ begin
   end;
 
   // Now set appropriate weapon overlay.
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -497,7 +497,7 @@ begin
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     if weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_SILENT = 0 then
       P_NoiseAlert(player.mo, player.mo);
   end;
@@ -533,7 +533,7 @@ begin
     // change weapon
     //  (pending weapon should allready be validated)
     newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].downstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
 
@@ -569,7 +569,7 @@ begin
 {
 #if 0
     if (player->ammo[am_shell]<2)
-  P_SetPsprite (player, ps_weapon, S_DSNR1);
+  TPspriteRoutines.P_SetPsprite (player, ps_weapon, S_DSNR1);
 #endif
 }
 end;
@@ -601,7 +601,7 @@ var
 //==============================================================================
 class procedure TWeaponLocalActions.A_FireSomething(player: Pplayer_t; adder: integer);
 begin
-  P_SetPsprite(player, Ord(ps_flash),
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash),
     statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + adder));
 
   // killough 3/27/98: prevent recoil in no-clipping mode
@@ -754,7 +754,7 @@ begin
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
   TWeaponLocalActions.A_FireSomething(player, P_Random and 1);
 
-  P_SetPsprite(player,
+  TPspriteRoutines.P_SetPsprite(player,
     Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + (P_Random and 1)));
 
   P_SpawnPlayerMissile(player.mo, Ord(MT_PLASMA));

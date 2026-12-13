@@ -2465,7 +2465,7 @@ end;
 class procedure TDoomMonsterActions.A_CloseShotgun2(player: Pplayer_t; psp: Ppspdef_t);
 begin
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_dbcls));
-  A_ReFire(player, psp);
+  TPspriteRoutines.A_ReFire(player, psp);
 end;
 
 const

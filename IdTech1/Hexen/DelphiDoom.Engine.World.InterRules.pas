@@ -308,7 +308,7 @@ begin
     player.mana[Ord(mana)] := MAX_MANA;
 
   if(player._class = PCLASS_FIGHTER) and (player.readyweapon = WP_SECOND) and (mana = MANA_1) and (prevmana <= 0) then
-    P_SetPsprite(player, Ord(ps_weapon), S_FAXEREADY_G);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_FAXEREADY_G);
 
   result := true;
 end;
@@ -1613,7 +1613,7 @@ begin
       pl.attackery := pl.attacker.y;
     end;
 
-    P_DropWeapon(target.player);
+    TPspriteRoutines.P_DropWeapon(target.player);
 
     if (pl = @TGameSession.Players[TGameSession.ConsolePlayer]) and (amstate = am_only) then
     begin

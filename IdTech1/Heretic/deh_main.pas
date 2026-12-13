@@ -355,9 +355,9 @@ begin
   DEH_AddAction(@THereticMonsterActions.A_InitKeyGizmo, 'A_InitKeyGizmo()'); // 60
   DEH_AddAction(@THereticWeaponActions.A_InitPhoenixPL2, 'A_InitPhoenixPL2()'); // 61
   DEH_AddAction(@THereticMonsterActions.A_KnightAttack, 'A_KnightAttack()'); // 62
-  DEH_AddAction(@A_Light0, 'A_Light0()'); // 63
+  DEH_AddAction(@TPspriteRoutines.A_Light0, 'A_Light0()'); // 63
   DEH_AddAction(@THereticMonsterActions.A_Look, 'A_Look()'); // 64
-  DEH_AddAction(@A_Lower, 'A_Lower()'); // 65
+  DEH_AddAction(@TPspriteRoutines.A_Lower, 'A_Lower()'); // 65
   DEH_AddAction(@THereticWeaponActions.A_MaceBallImpact, 'A_MaceBallImpact()'); // 66
   DEH_AddAction(@THereticWeaponActions.A_MaceBallImpact2, 'A_MaceBallImpact2()'); // 67
   DEH_AddAction(@THereticWeaponActions.A_MacePL1Check, 'A_MacePL1Check()'); // 68
@@ -377,8 +377,8 @@ begin
   DEH_AddAction(@THereticWeaponActions.A_PhoenixPuff, 'A_PhoenixPuff()'); // 82
   DEH_AddAction(@THereticMonsterActions.A_PodPain, 'A_PodPain()'); // 83
   DEH_AddAction(@THereticWeaponActions.A_RainImpact, 'A_RainImpact()'); // 84
-  DEH_AddAction(@A_Raise, 'A_Raise()'); // 85
-  DEH_AddAction(@A_ReFire, 'A_ReFire()'); // 86
+  DEH_AddAction(@TPspriteRoutines.A_Raise, 'A_Raise()'); // 85
+  DEH_AddAction(@TPspriteRoutines.A_ReFire, 'A_ReFire()'); // 86
   DEH_AddAction(@THereticMonsterActions.A_RemovePod, 'A_RemovePod()'); // 87
   DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreArtifact, 'A_RestoreArtifact()'); // 88
   DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 89

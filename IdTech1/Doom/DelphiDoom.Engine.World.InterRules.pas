@@ -907,7 +907,7 @@ begin
       Pplayer_t(target.player).attackery := Pplayer_t(target.player).attacker.y;
     end;
 
-    P_DropWeapon(target.player);
+    TPspriteRoutines.P_DropWeapon(target.player);
 
     if (target.player = @TGameSession.Players[TGameSession.ConsolePlayer]) and (amstate = am_only) then
     begin

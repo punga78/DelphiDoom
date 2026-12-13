@@ -423,7 +423,7 @@ begin
   APlayer.pendingweapon := wp_nochange;
   APlayer.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
 
 //==============================================================================
@@ -468,7 +468,7 @@ begin
     TRadixWeaponRules.NextWeapon(LOwned, LAmmos, LRp.neutroncannonlevel, gamemode = shareware));
 
   // Now set appropriate weapon overlay.
-  P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].downstate));
 
   result := false;
 end;
@@ -486,7 +486,7 @@ begin
   //  so change to the ready state.
   LNewstate := statenum_t(weaponinfo[Ord(APlayer.readyweapon)].readystate);
 
-  P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
 
 //==============================================================================
@@ -506,7 +506,7 @@ begin
   if APlayer.health = 0 then
   begin
     // Player is dead, so keep the weapon off screen.
-    P_SetPsprite(APlayer, Ord(ps_weapon), S_NULL);
+    TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), S_NULL);
     exit;
   end;
 
@@ -648,7 +648,7 @@ end;
 //==============================================================================
 class procedure TRadixWeaponsRoutines.RX_WeaponFlash(const APlayer: Pplayer_t);
 begin
-  P_SetPsprite(APlayer,
+  TPspriteRoutines.P_SetPsprite(APlayer,
     Ord(ps_flash), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].flashstate + (P_Random and 1)));
 end;
 

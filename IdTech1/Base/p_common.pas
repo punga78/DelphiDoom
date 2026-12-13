@@ -8334,7 +8334,7 @@ begin
   if (psp <> nil) and (id >= 0) then
   begin
     if N_Random < psp.state.misc2 then
-      P_SetPSprite(player, pdiff(psp, @player.psprites[0], SizeOf(pspdef_t)), statenum_t(psp.state.misc1));
+      TPspriteRoutines.P_SetPSprite(player, pdiff(psp, @player.psprites[0], SizeOf(pspdef_t)), statenum_t(psp.state.misc1));
     exit;
   end;
 
@@ -12188,7 +12188,7 @@ var
   position: integer;
 begin
   position := pdiff(psp, @player.psprites[0], SizeOf(pspdef_t));
-  P_SetPsprite(player, position, stnum);
+  TPspriteRoutines.P_SetPsprite(player, position, stnum);
 end;
 
 //==============================================================================
@@ -12439,7 +12439,7 @@ begin
     P_SetMobjState(player.mo, statenum_t(pstate));
   end;
 
-  P_SetPsprite(player, Ord(ps_flash), statenum_t(psp.state.params.IntVal[0]));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(psp.state.params.IntVal[0]));
 end;
 
 //==============================================================================

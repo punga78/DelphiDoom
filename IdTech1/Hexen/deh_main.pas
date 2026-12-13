@@ -406,13 +406,13 @@ begin
   DEH_AddAction(@THexenActions.A_LeafCheck, 'A_LeafCheck()'); // 110
   DEH_AddAction(@THexenActions.A_LeafSpawn, 'A_LeafSpawn()'); // 111
   DEH_AddAction(@THexenActions.A_LeafThrust, 'A_LeafThrust()'); // 112
-  DEH_AddAction(@A_Light0, 'A_Light0()'); // 113
+  DEH_AddAction(@TPspriteRoutines.A_Light0, 'A_Light0()'); // 113
   DEH_AddAction(@THexenWeaponActions.A_LightningClip, 'A_LightningClip()'); // 114
   DEH_AddAction(@THexenWeaponActions.A_LightningReady, 'A_LightningReady()'); // 115
   DEH_AddAction(@THexenWeaponActions.A_LightningRemove, 'A_LightningRemove()'); // 116
   DEH_AddAction(@THexenWeaponActions.A_LightningZap, 'A_LightningZap()'); // 117
   DEH_AddAction(@THexenMonsterActions.A_Look, 'A_Look()'); // 118
-  DEH_AddAction(@A_Lower, 'A_Lower()'); // 119
+  DEH_AddAction(@TPspriteRoutines.A_Lower, 'A_Lower()'); // 119
   DEH_AddAction(@THexenMonsterActions.A_MageAttack, 'A_MageAttack()'); // 120
   DEH_AddAction(@THexenMonsterActions.A_MinotaurAtk1, 'A_MinotaurAtk1()'); // 121
   DEH_AddAction(@THexenMonsterActions.A_MinotaurAtk2, 'A_MinotaurAtk2()'); // 122
@@ -448,8 +448,8 @@ begin
   DEH_AddAction(@THexenActions.A_PotteryExplode, 'A_PotteryExplode()'); // 152
   DEH_AddAction(@THexenActions.A_Quake, 'A_Quake()'); // 153
   DEH_AddAction(@THexenMonsterActions.A_QueueCorpse, 'A_QueueCorpse()'); // 154
-  DEH_AddAction(@A_Raise, 'A_Raise()'); // 155
-  DEH_AddAction(@A_ReFire, 'A_ReFire()'); // 156
+  DEH_AddAction(@TPspriteRoutines.A_Raise, 'A_Raise()'); // 155
+  DEH_AddAction(@TPspriteRoutines.A_ReFire, 'A_ReFire()'); // 156
   DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreArtifact, 'A_RestoreArtifact()'); // 157
   DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 158
   DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing2, 'A_RestoreSpecialThing2()'); // 159

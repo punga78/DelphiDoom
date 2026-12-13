@@ -606,7 +606,7 @@ begin
   player.pendingweapon := WP_NOCHANGE;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
 end;
 
 //---------------------------------------------------------------------------
@@ -664,7 +664,7 @@ begin
     end;
   until player.pendingweapon <> WP_NOCHANGE;
 
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].downstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].downstate));
   result := false;
 end;
 
@@ -707,7 +707,7 @@ begin
       attackState := statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].atkstate);
   end;
 
-  P_SetPsprite(player, Ord(ps_weapon), attackState);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), attackState);
   P_NoiseAlert(player.mo, player.mo);
 end;
 
@@ -723,7 +723,7 @@ begin
   player.pendingweapon := WP_NOCHANGE;
   player.psprites[Ord(ps_weapon)].sy := WEAPONTOP;
   player.readyweapon := WP_FIRST;  // Snout is the first weapon
-  P_SetPsprite(player, Ord(ps_weapon), S_SNOUTREADY);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_SNOUTREADY);
 end;
 
 //---------------------------------------------------------------------------
@@ -738,7 +738,7 @@ begin
   player.pendingweapon := WP_NOCHANGE;
   player.readyweapon := weapon;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(WeaponInfo[Ord(weapon), Ord(player._class)].upstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(WeaponInfo[Ord(weapon), Ord(player._class)].upstate));
 end;
 
 //---------------------------------------------------------------------------
@@ -764,7 +764,7 @@ begin
   // died.
   if (player.pendingweapon <> WP_NOCHANGE) or (player.health = 0) then
   begin
-    P_SetPsprite(player, Ord(ps_weapon),
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon),
       statenum_t(WeaponInfo[Ord(player.readyweapon), Ord(player._class)].downstate));
     exit;
   end;
@@ -1447,7 +1447,7 @@ var
     if pmo.special1 = 3 then
     begin
       pmo.special1 := 0;
-      P_SetPsprite(player, Ord(ps_weapon), S_PUNCHATK2_1);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_PUNCHATK2_1);
       TSoundRoutines.S_StartSound(pmo, Ord(SFX_FIGHTER_GRUNT));
     end;
   end;
@@ -1546,7 +1546,7 @@ var
     begin
       player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
       if player.mana[Ord(MANA_1)] <= 0 then
-        P_SetPsprite(player, Ord(ps_weapon), S_FAXEATK_5);
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_FAXEATK_5);
     end;
   end;
 
@@ -1690,7 +1690,7 @@ begin
           newlife := 100;
         pmo.health := newLife;
         player.health := newLife;
-        P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFATK2_1);
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFATK2_1);
       end;
       player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
       break;
@@ -1708,7 +1708,7 @@ begin
           newLife := 100;
         pmo.health := newLife;
         player.health := newLife;
-        P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFATK2_1);
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFATK2_1);
       end;
       player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
       break;
@@ -1759,7 +1759,7 @@ begin
     dec(player.mo.special1);
   if player.mo.special1 = 0 then
   begin
-    P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFBLINK1);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFBLINK1);
     player.mo.special1 := _SHR2(P_Random + 50);
   end;
 end;

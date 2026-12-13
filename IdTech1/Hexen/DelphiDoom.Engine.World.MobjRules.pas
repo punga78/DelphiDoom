@@ -1130,7 +1130,7 @@ begin
   end;
 
   // setup gun psprite
-  P_SetupPsprites(p);
+  TPspriteRoutines.P_SetupPsprites(p);
 
   // give all cards in death match mode
   if TGameSession.DeathMatch <> 0 then

@@ -821,21 +821,21 @@ begin
     dec(player.powers[Ord(pw_targeter)]);
     if player.powers[Ord(pw_targeter)] = 1 then
     begin
-      P_SetPsprite(player, Ord(ps_targcenter), S_NULL);
-      P_SetPsprite(player, Ord(ps_targleft),   S_NULL);
-      P_SetPsprite(player, Ord(ps_targright),  S_NULL);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_targcenter), S_NULL);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),   S_NULL);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright),  S_NULL);
     end
     else if player.powers[Ord(pw_targeter)] - 1 < 5 * TICRATE then
     begin
       if player.powers[Ord(pw_targeter)] and 32 <> 0 then
       begin
-        P_SetPsprite(player, Ord(ps_targright), S_NULL);
-        P_SetPsprite(player, Ord(ps_targleft),  S_TRGT_01);   // 11
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright), S_NULL);
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),  S_TRGT_01);   // 11
       end
       else if player.powers[Ord(pw_targeter)] and 16 <> 0 then // haleyjd 20110205: missing else
       begin
-        P_SetPsprite(player, Ord(ps_targright), S_TRGT_02);  // 12
-        P_SetPsprite(player, Ord(ps_targleft),  S_NULL);
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright), S_TRGT_02);  // 12
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),  S_NULL);
       end;
     end;
   end;

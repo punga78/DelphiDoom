@@ -169,7 +169,7 @@ begin
   TUserGameRules.BeforePsprites(player);
 
   // cycle psprites
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(player);
 
   // Counters, time dependend power ups.
 

@@ -507,7 +507,7 @@ begin
     exit;
   end;
 
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(player);
 
   // fall to the ground
   if player.viewheight > 6 * FRACUNIT then

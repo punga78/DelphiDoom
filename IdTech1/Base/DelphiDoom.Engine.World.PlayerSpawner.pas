@@ -169,7 +169,7 @@ begin
   end;
 
   // setup gun psprite
-  P_SetupPsprites(p);
+  TPspriteRoutines.P_SetupPsprites(p);
 
   TMobjGameRules.FinishPlayerSpawn(p, plnum);
 end;

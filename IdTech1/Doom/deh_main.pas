@@ -291,12 +291,12 @@ begin
 
   DEH_AddNullAction;
 
-  DEH_AddAction(@A_Light0, 'A_Light0()'); // 1
+  DEH_AddAction(@TPspriteRoutines.A_Light0, 'A_Light0()'); // 1
   DEH_AddAction(@TDoomWeaponActions.A_WeaponReady, 'A_WeaponReady()'); // 2
-  DEH_AddAction(@A_Lower, 'A_Lower()'); // 3
-  DEH_AddAction(@A_Raise, 'A_Raise()'); // 4
+  DEH_AddAction(@TPspriteRoutines.A_Lower, 'A_Lower()'); // 3
+  DEH_AddAction(@TPspriteRoutines.A_Raise, 'A_Raise()'); // 4
   DEH_AddAction(@TDoomWeaponActions.A_Punch, 'A_Punch()'); // 5
-  DEH_AddAction(@A_ReFire, 'A_ReFire()'); // 6
+  DEH_AddAction(@TPspriteRoutines.A_ReFire, 'A_ReFire()'); // 6
   DEH_AddAction(@TDoomWeaponActions.A_FirePistol, 'A_FirePistol()'); // 7
   DEH_AddAction(@TDoomWeaponActions.A_Light1, 'A_Light1()'); // 8
   DEH_AddAction(@TDoomWeaponActions.A_FireShotgun, 'A_FireShotgun()'); // 9

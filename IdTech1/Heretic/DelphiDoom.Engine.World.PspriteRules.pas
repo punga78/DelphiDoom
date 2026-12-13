@@ -605,7 +605,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
 end;
 
 //==============================================================================
@@ -677,9 +677,9 @@ begin
   until player.pendingweapon <> wp_nochange;
 
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate))
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate))
   else
-    P_SetPsprite(player, Ord(ps_weapon),  statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate));
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon),  statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -705,7 +705,7 @@ begin
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     P_NoiseAlert(player.mo, player.mo);
     if (player.readyweapon = wp_gauntlets) and (player.refire = 0) then
      // Play the sound for the initial gauntlet attack
@@ -748,7 +748,7 @@ begin
       newstate := statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate)
     else
       newstate := statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
 
@@ -784,7 +784,7 @@ end;
 class procedure THereticWeaponActions.A_BeakRaise(player: Pplayer_t; psp: Ppspdef_t);
 begin
   psp.sy := WEAPONTOP;
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(player.readyweapon)].readystate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(player.readyweapon)].readystate));
 end;
 
 //****************************************************************************
@@ -1652,7 +1652,7 @@ begin
   dec(player.flamecount);
   if player.flamecount = 0 then
   begin // Out of flame
-    P_SetPsprite(player, Ord(ps_weapon), S_PHOENIXATK2_4);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_PHOENIXATK2_4);
     player.refire := 0;
     exit;
   end;
@@ -1819,9 +1819,9 @@ begin
     player.attackdown := true;
     P_SetMobjState(player.mo, S_CHICPLAY_ATK1);
     if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-      P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK2_1)
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK2_1)
     else
-      P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK1_1);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK1_1);
 
     P_NoiseAlert(player.mo, player.mo);
   end
@@ -1845,7 +1845,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.readyweapon := wp_beak;
   player.psprites[Ord(ps_weapon)].sy := WEAPONTOP;
-  P_SetPsprite(player, Ord(ps_weapon), S_BEAKREADY);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_BEAKREADY);
 end;
 
 //---------------------------------------------------------------------------
@@ -1863,7 +1863,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.readyweapon := weapon;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(weapon)].upstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(weapon)].upstate));
 end;
 
 //==============================================================================

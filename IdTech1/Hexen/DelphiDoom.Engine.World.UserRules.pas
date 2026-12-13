@@ -232,7 +232,7 @@ var
   lookDelta: integer;
   palette: PByteArray;
 begin
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(player);
 
   onground := player.mo.z <= player.mo.floorz;
 
@@ -742,7 +742,7 @@ begin
     end;
   end;
   // Cycle psprites
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(player);
 
   // Other Counters
   if player.powers[Ord(pw_invulnerability)] > 0 then

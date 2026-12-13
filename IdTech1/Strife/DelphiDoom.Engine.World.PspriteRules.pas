@@ -286,15 +286,15 @@ begin
 
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
 
   // villsa [STRIFE] set various flash states
   if player.pendingweapon = wp_elecbow then
-    P_SetPsprite(player, Ord(ps_flash), S_XBOW_10) // 31
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), S_XBOW_10) // 31
   else if (player.pendingweapon = wp_sigil) and (player.sigiltype <> 0) then
-    P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype)) // 117
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype)) // 117
   else
-    P_SetPsprite(player, Ord(ps_flash), S_NULL);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), S_NULL);
 
   player.pendingweapon := wp_nochange;
 
@@ -371,7 +371,7 @@ begin
     player.pendingweapon := wp_fist;
 
   // Now set appropriate weapon overlay.
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -394,7 +394,7 @@ begin
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     // villsa [STRIFE] exclude these weapons from causing noise
     if (Ord(player.readyweapon) > Ord(wp_elecbow)) and (player.readyweapon <> wp_poisonbow) then
       P_NoiseAlert(player.mo, player.mo);
@@ -433,7 +433,7 @@ begin
     // change weapon
     //  (pending weapon should allready be validated)
     newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].downstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
 
@@ -470,7 +470,7 @@ begin
 
   // villsa [STRIFE] set animating sprite for crossbow
   if player.readyweapon = wp_elecbow then
-    P_SetPsprite(player, Ord(player.readyweapon), S_XBOW_10);
+    TPspriteRoutines.P_SetPsprite(player, Ord(player.readyweapon), S_XBOW_10);
 end;
 
 //==============================================================================
@@ -481,7 +481,7 @@ end;
 class procedure TStrifeWeaponActions.A_GunFlash(player: Pplayer_t; psp: Ppspdef_t);
 begin
   P_SetMobjState(player.mo, S_PLAY_06);
-  P_SetPsprite(player, Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate));
 end;
 
 //
@@ -625,7 +625,7 @@ begin
   // set flash frame
   st1 := @states[(NativeInt(pspr.state) - NativeInt(@states[0])) div SizeOf(state_t) + weaponinfo[Ord(player.readyweapon)].flashstate];
   st2 := @states[weaponinfo[Ord(player.readyweapon)].atkstate];
-  P_SetPsprite(player, Ord(ps_flash), statenum_t((NativeInt(st1) - NativeInt(st2)) div SizeOf(state_t)));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t((NativeInt(st1) - NativeInt(st2)) div SizeOf(state_t)));
 
   player.mo.z := player.mo.z + 32 * FRACUNIT; // ugh
   mo := TMobjRoutines.P_SpawnMortar(player.mo, _type);
@@ -931,9 +931,9 @@ end;
 class procedure TStrifeWeaponActions.A_GunFlashThinker(player: Pplayer_t; pspr: Ppspdef_t);
 begin
   if (player.readyweapon = wp_sigil) and (player.sigiltype <> 0) then
-    P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype))
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype))
   else
-    P_SetPsprite(player, Ord(ps_flash), S_NULL);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), S_NULL);
 end;
 
 //==============================================================================

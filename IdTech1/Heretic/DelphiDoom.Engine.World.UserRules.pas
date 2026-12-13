@@ -355,9 +355,9 @@ begin
           end;
 
           if player.readyweapon = wp_staff then
-            P_SetPsprite(player, ps_weapon, S_STAFFREADY2_1)
+            TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_STAFFREADY2_1)
           else if player.readyweapon = wp_gauntlets then
-            P_SetPsprite(player, ps_weapon, S_GAUNTLETREADY2_1);
+            TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_GAUNTLETREADY2_1);
         end;
       end;
     arti_torch:
@@ -844,7 +844,7 @@ begin
          (player.psprites[ps_weapon].state <> @states[Ord(S_PHOENIXREADY)]) and
          (player.psprites[ps_weapon].state <> @states[Ord(S_PHOENIXUP)])) then
       begin
-        P_SetPsprite(player, ps_weapon, S_PHOENIXREADY);
+        TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_PHOENIXREADY);
         player.ammo[Ord(am_phoenixrod)] := player.ammo[Ord(am_phoenixrod)] - USE_PHRD_AMMO_2;
         player.refire := 0;
       end

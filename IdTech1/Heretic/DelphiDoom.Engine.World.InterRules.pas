@@ -1184,7 +1184,7 @@ begin
       Pplayer_t(target.player).attackerx := Pplayer_t(target.player).attacker.x;
       Pplayer_t(target.player).attackery := Pplayer_t(target.player).attacker.y;
     end;
-    P_DropWeapon(target.player);
+    TPspriteRoutines.P_DropWeapon(target.player);
     if target.flags2 and MF2_FIREDAMAGE <> 0 then
     begin // Player flame death
       P_SetMobjState(target, S_PLAY_FDTH1);

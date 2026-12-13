@@ -460,9 +460,9 @@ begin
   if power = Ord(pw_targeter) then
   begin
     player.powers[power] := TARGTICS;
-    P_SetPsprite(player, Ord(ps_targcenter), S_TRGT_00); // 10
-    P_SetPsprite(player, Ord(ps_targleft),   S_TRGT_01); // 11
-    P_SetPsprite(player, Ord(ps_targright),  S_TRGT_02); // 12
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_targcenter), S_TRGT_00); // 10
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),   S_TRGT_01); // 11
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright),  S_TRGT_02); // 12
 
     player.psprites[Ord(ps_targcenter)].sx := (160 * FRACUNIT);
     player.psprites[Ord(ps_targleft)  ].sy := (100 * FRACUNIT);
@@ -985,7 +985,7 @@ begin
       p.attackery := p.attacker.y;
     end;
 
-    P_DropWeapon(p);
+    TPspriteRoutines.P_DropWeapon(p);
 
     if (p = @TGameSession.Players[TGameSession.ConsolePlayer]) and (amstate = am_only) then
     begin
@@ -1406,8 +1406,8 @@ begin
         tp.cheats := tp.cheats or CF_ONFIRE;
         tp.powers[Ord(pw_communicator)] := 0;
         tp.readyweapon := wp_fist;
-        P_SetPsprite(tp, Ord(ps_weapon), S_WAVE_00); // 02
-        P_SetPsprite(tp, Ord(ps_flash), S_NULL);
+        TPspriteRoutines.P_SetPsprite(tp, Ord(ps_weapon), S_WAVE_00); // 02
+        TPspriteRoutines.P_SetPsprite(tp, Ord(ps_flash), S_NULL);
       end;
 
       P_SetMobjState(target, S_BURN_00);  // 349
