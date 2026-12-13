@@ -400,7 +400,7 @@ begin
   begin
     if lfactor >= 0 then
     begin
-      R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);
+      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF FOG}
       {$UNDEF MASKEDCOLUMN}
@@ -422,7 +422,7 @@ begin
     ldest := 0;
     if lfactor >= 0 then
     begin
-      R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);
+      TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF FOG}
       {$UNDEF MASKEDCOLUMN}
@@ -492,7 +492,7 @@ begin
   lfactor := dc_lightlevel;
   if lfactor >= 0 then
   begin
-    R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF FOG}
     {$UNDEF MASKEDCOLUMN}
@@ -559,7 +559,7 @@ begin
   begin
     if lfactor >= 0 then
     begin
-      R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF MASKEDCOLUMN}
       {$DEFINE FOG}
@@ -581,7 +581,7 @@ begin
     ldest := 0;
     if lfactor >= 0 then
     begin
-      R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
       {$UNDEF INVERSECOLORMAPS}
       {$UNDEF MASKEDCOLUMN}
       {$DEFINE FOG}
@@ -651,7 +651,7 @@ begin
   lfactor := dc_lightlevel;
   if lfactor >= 0 then
   begin
-    R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+    TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
     {$UNDEF INVERSECOLORMAPS}
     {$UNDEF MASKEDCOLUMN}
     {$DEFINE FOG}

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_range;
+
+{$I Doom32.inc}
 
 interface
 
@@ -37,7 +37,7 @@ type
 //
 // midsiderange_t // JVAL 3d Floors
 //
-  midsiderange_t = record
+  midsiderange_t = record // stile-ok: S06 nome storico
     count: integer;
     floorheight: array[0..1] of integer;
     ceilingheight: array[0..1] of integer;
@@ -46,14 +46,23 @@ type
   end;
   Pmidsiderange_t = ^midsiderange_t;
 
-//==============================================================================
-//
-// R_SubtractRange
-//
-//==============================================================================
-procedure R_SubtractRange(const floorheight1, ceilingheight1: integer; const lightlevel1: NativeInt;
-                          const floorheight2, ceilingheight2: integer; const lightlevel2: NativeInt;
-                          const r: Pmidsiderange_t; var totalclip: boolean);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererRanges = class sealed // stile-ok: S05 record storici della unit
+  public
+    //==============================================================================
+    //
+    // R_SubtractRange
+    //
+    //==============================================================================
+    /// <summary>Subtracts the second floor and ceiling range from the first, leaving up to two ranges</summary>
+    class procedure R_SubtractRange(const AFloorheight1, ACeilingheight1: integer; const ALightlevel1: NativeInt;
+                              const AFloorheight2, ACeilingheight2: integer; const ALightlevel2: NativeInt;
+                              const AR: Pmidsiderange_t; var ATotalclip: boolean); static;
+  end;
 
 implementation
 
@@ -68,31 +77,31 @@ uses
 // Note floor is greater from ceiling :)
 //
 //==============================================================================
-procedure R_SubtractRange(const floorheight1, ceilingheight1: integer; const lightlevel1: NativeInt;
-                          const floorheight2, ceilingheight2: integer; const lightlevel2: NativeInt;
-                          const r: Pmidsiderange_t; var totalclip: boolean);
+class procedure TRendererRanges.R_SubtractRange(const AFloorheight1, ACeilingheight1: integer; const ALightlevel1: NativeInt;
+                          const AFloorheight2, ACeilingheight2: integer; const ALightlevel2: NativeInt;
+                          const AR: Pmidsiderange_t; var ATotalclip: boolean);
 begin
-  r.floorheight[0] := MinI(ceilingheight2, floorheight1);
-  r.ceilingheight[0] := ceilingheight1;
-  r.lightlevel[0] := lightlevel1;
-  r.fog[0] := dc_fog; // JVAL: Mars fog sectors
-  if ceilingheight2 > floorheight2 then
+  AR.floorheight[0] := MinI(ACeilingheight2, AFloorheight1);
+  AR.ceilingheight[0] := ACeilingheight1;
+  AR.lightlevel[0] := ALightlevel1;
+  AR.fog[0] := dc_fog; // JVAL: Mars fog sectors
+  if ACeilingheight2 > AFloorheight2 then
   begin
-    r.floorheight[1] := 0;
-    r.ceilingheight[1] := 1;
-    r.lightlevel[1] := lightlevel1;
-    r.fog[1] := dc_fog; // JVAL: Mars fog sectors
-    totalclip := true;
+    AR.floorheight[1] := 0;
+    AR.ceilingheight[1] := 1;
+    AR.lightlevel[1] := ALightlevel1;
+    AR.fog[1] := dc_fog; // JVAL: Mars fog sectors
+    ATotalclip := true;
   end
   else
   begin
-    r.floorheight[1] := floorheight1;
-    r.ceilingheight[1] := MaxI(ceilingheight1, floorheight2);
-    r.lightlevel[1] := lightlevel2;
-    r.fog[1] := dc_fog2;  // JVAL: Mars fog sectors
-    totalclip := r.ceilingheight[1] > r.floorheight[1];
+    AR.floorheight[1] := AFloorheight1;
+    AR.ceilingheight[1] := MaxI(ACeilingheight1, AFloorheight2);
+    AR.lightlevel[1] := ALightlevel2;
+    AR.fog[1] := dc_fog2;  // JVAL: Mars fog sectors
+    ATotalclip := AR.ceilingheight[1] > AR.floorheight[1];
   end;
-  r.count := 2;
+  AR.count := 2;
 end;
 
 end.

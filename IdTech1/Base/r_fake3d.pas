@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_fake3d;
+
+{$I Doom32.inc}
 
 // JVAL: Fake 3D Emulation
 
@@ -55,7 +55,7 @@ procedure R_ConfigureFake3D(const AAngles: IRendererFake3DAngles);
 // R_Set3DLookup
 //
 //==============================================================================
-procedure R_Set3DLookup(p: Pplayer_t);
+procedure R_Set3DLookup(AP: Pplayer_t);
 
 //==============================================================================
 //
@@ -90,14 +90,14 @@ procedure R_InitFake3D;
 // R_Fake3DAspectCorrection
 //
 //==============================================================================
-function R_Fake3DAspectCorrection(const p: Pplayer_t): Double;
+function R_Fake3DAspectCorrection(const AP: Pplayer_t): Double;
 
 //==============================================================================
 //
 // R_Fake3DAdjustPlanes
 //
 //==============================================================================
-procedure R_Fake3DAdjustPlanes(const p: Pplayer_t);
+procedure R_Fake3DAdjustPlanes(const AP: Pplayer_t);
 
 var
   fake3dspanpresent: PBooleanArray = nil;
@@ -105,6 +105,38 @@ var
 var
   fake3dtopclip: smallint = 0;
   fake3dbottomclip: smallint = 0;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererFake3D = class sealed
+  public
+    /// <summary>Takes the builder of the fake 3D tables</summary>
+    class procedure R_ConfigureFake3D(const AAngles: IRendererFake3DAngles); static;
+    /// <summary>Starts the computation of the fake 3D lookup tables</summary>
+    class procedure R_Set3DLookup(AP: Pplayer_t); static;
+    /// <summary>Waits for the fake 3D lookup tables</summary>
+    class procedure R_Wait3DLookup; static;
+    /// <summary>Applies the fake 3D transform to the frame</summary>
+    class procedure R_Execute3DTransform; static;
+    /// <summary>Frees the worker threads of the fake 3D</summary>
+    class procedure R_ShutDownFake3D; static;
+    /// <summary>Creates the worker threads of the fake 3D</summary>
+    class procedure R_InitFake3D; static;
+    /// <summary>Correction of the aspect for the look angle</summary>
+    class function R_Fake3DAspectCorrection(const AP: Pplayer_t): Double; static;
+    /// <summary>Adjusts the planes of the sector for the fake 3D view</summary>
+    class procedure R_Fake3DAdjustPlanes(const AP: Pplayer_t); static;
+  private // not strict: the unit reaches them outside the class too
+    class procedure R_ComputeFake3DTables(const AL: integer); static;
+    class function do_Set3DLookup(AP: Pplayer_t): Integer; stdcall; static;
+    class procedure R_Execute3DTransform8(const AStart, AStop: integer; ABuffer: PByteArray); static;
+    class procedure R_Execute3DTransform32(const AStart, AStop: integer; ABuffer: PLongWordArray); static;
+    class function R_Thr_Execute3DTransform8(AP: pointer): integer; stdcall; static;
+    class function R_Thr_Execute3DTransform32(AP: pointer): integer; stdcall; static;
+  end;
 
 implementation
 
@@ -130,7 +162,7 @@ const
   MAX_3DINFOBUFFERSIZE = 16 * MAXLOOKDIR;
 
 type
-  f3dinfo_t = record
+  f3dinfo_t = record // stile-ok: S06 nome storico
     ylookup: PIntegerArray;  // Row translation
     yPresent: PBooleanArray; // Must draw y spans?
     left: PIntegerArray;     // Left limit
@@ -153,233 +185,273 @@ var
 var
   fake3d_angles: IRendererFake3DAngles = nil;
 
+procedure R_ConfigureFake3D(const AAngles: IRendererFake3DAngles);
+begin
+  TRendererFake3D.R_ConfigureFake3D(AAngles);
+end;
+
+procedure R_Set3DLookup(AP: Pplayer_t);
+begin
+  TRendererFake3D.R_Set3DLookup(AP);
+end;
+
+procedure R_Wait3DLookup;
+begin
+  TRendererFake3D.R_Wait3DLookup;
+end;
+
+procedure R_Execute3DTransform;
+begin
+  TRendererFake3D.R_Execute3DTransform;
+end;
+
+procedure R_ShutDownFake3D;
+begin
+  TRendererFake3D.R_ShutDownFake3D;
+end;
+
+procedure R_InitFake3D;
+begin
+  TRendererFake3D.R_InitFake3D;
+end;
+
+function R_Fake3DAspectCorrection(const AP: Pplayer_t): Double;
+begin
+  Result := TRendererFake3D.R_Fake3DAspectCorrection(AP);
+end;
+
+procedure R_Fake3DAdjustPlanes(const AP: Pplayer_t);
+begin
+  TRendererFake3D.R_Fake3DAdjustPlanes(AP);
+end;
+
 //==============================================================================
 //
 // R_ComputeFake3DTables
 //
 //==============================================================================
-procedure R_ComputeFake3DTables(const l: integer);
+class procedure TRendererFake3D.R_ComputeFake3DTables(const AL: integer);
 var
-  f3d: Pf3dinfo_t;
-  i: integer;
+  LF3d: Pf3dinfo_t;
+  LI: integer;
 {$IFDEF CPUX86}
-  j: integer;
-  buffer: array[0..MAXHEIGHT - 1] of double;
-  buffer2: array[0..MAXHEIGHT - 1] of double;
-  c1: Double;
-  c1frac: Double;
-  invc2: Double;
-  r: double;
-  leftstep: double;
-  rightstep: double;
-  correction: Double;
+  LJ: integer;
+  LBuffer: array[0..MAXHEIGHT - 1] of double;
+  LBuffer2: array[0..MAXHEIGHT - 1] of double;
+  LC1: Double;
+  LC1frac: Double;
+  LInvc2: Double;
+  LR: double;
+  LLeftstep: double;
+  LRightstep: double;
+  LCorrection: Double;
 {$ENDIF}
-  c, c2: Double;
-  ymin, ymax: integer;
-  df: integer;
-  viewheightdiff: integer;
-  viewheightrest: integer;
-  frac: fixed_t;
-  left, right: integer;
-  err: integer;
+  LC, LC2: Double;
+  LYmin, LYmax: integer;
+  LDf: integer;
+  LViewheightdiff: integer;
+  LViewheightrest: integer;
+  LFrac: fixed_t;
+  LLeft, LRight: integer;
+  LErr: integer;
 begin
-  if l = 0 then
+  if AL = 0 then
     exit;
 
-  if f3dinfobuffer[l] = nil then
+  if not Assigned(f3dinfobuffer[AL]) then
   begin
-    f3dinfobuffer[l] := Z_Malloc(SizeOf(f3dinfo_t), PU_STATIC, nil);
-    f3dinfobuffer[l].ylookup := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[l].yPresent := Z_Malloc(SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
-    f3dinfobuffer[l].left := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[l].right := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[l].fracstep := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
-    f3dinfobuffer[l].xclip := Z_Malloc(SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
+    f3dinfobuffer[AL] := Z_Malloc(SizeOf(f3dinfo_t), PU_STATIC, nil);
+    f3dinfobuffer[AL].ylookup := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    f3dinfobuffer[AL].yPresent := Z_Malloc(SCREENHEIGHT * SizeOf(boolean), PU_STATIC, nil);
+    f3dinfobuffer[AL].left := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    f3dinfobuffer[AL].right := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    f3dinfobuffer[AL].fracstep := Z_Malloc(SCREENHEIGHT * SizeOf(integer), PU_STATIC, nil);
+    f3dinfobuffer[AL].xclip := Z_Malloc(SCREENWIDTH * SizeOf(smallint), PU_STATIC, nil);
   end;
 
-  f3d := f3dinfobuffer[l];
+  LF3d := f3dinfobuffer[AL];
 
-  c := FAKE3D_ANGLE_COSINES[l];
+  LC := FAKE3D_ANGLE_COSINES[AL];
 
 {$IFDEF CPUX86}
-  c1 := 2 * (c - 1);
-  c2 := 2 - c;
-  invc2 := 1 / c2;
-  c1frac := c1 / viewheight;
-  buffer[0] := 0;
-  for i := 1 to viewheight - 1 do
-    buffer[i] := buffer[i - 1] + i * c1frac;
+  LC1 := 2 * (LC - 1);
+  LC2 := 2 - LC;
+  LInvc2 := 1 / LC2;
+  LC1frac := LC1 / viewheight;
+  LBuffer[0] := 0;
+  for LI := 1 to viewheight - 1 do
+    LBuffer[LI] := LBuffer[LI - 1] + LI * LC1frac;
 
-  for i := 0 to viewheight - 1 do
-    buffer2[i] := buffer[i] + i * c2;
+  for LI := 0 to viewheight - 1 do
+    LBuffer2[LI] := LBuffer[LI] + LI * LC2;
 
-  r := Sqrt(3);
-  if l >= 0 then
-    for i := 0 to viewheight - 1 do
-      f3d.ylookup[i] := Round(invc2 * (i + r * (buffer2[i] - i) ));
+  LR := Sqrt(3);
+  if AL >= 0 then
+    for LI := 0 to viewheight - 1 do
+      LF3d.ylookup[LI] := Round(LInvc2 * (LI + LR * (LBuffer2[LI] - LI) ));
 
-  if l < 0 then
-    for i := 0 to viewheight - 1 do
-      f3d.ylookup[i] := Round(invc2 * (i - r * (buffer2[i] - i) ));
+  if AL < 0 then
+    for LI := 0 to viewheight - 1 do
+      LF3d.ylookup[LI] := Round(LInvc2 * (LI - LR * (LBuffer2[LI] - LI) ));
 {$ELSE}
   // issue #40: the tables of the 32 bit FPU (64 bits of mantissa, a Double stored where the old code stores one)
-  c2 := TRendererFake3DTables.Aspect(c);
-  TRendererFake3DTables.RowLookup(l, c, viewheight, PFake3DInteger(f3d.ylookup));
+  LC2 := TRendererFake3DTables.Aspect(LC);
+  TRendererFake3DTables.RowLookup(AL, LC, viewheight, PFake3DInteger(LF3d.ylookup));
 {$ENDIF}
 
-  if l < 0 then
+  if AL < 0 then
   begin
-    df := viewheight - f3d.ylookup[viewheight - 1] + 1;
-    for i := 0 to viewheight - 1 do
-      f3d.ylookup[i] := f3d.ylookup[i] + df;
+    LDf := viewheight - LF3d.ylookup[viewheight - 1] + 1;
+    for LI := 0 to viewheight - 1 do
+      LF3d.ylookup[LI] := LF3d.ylookup[LI] + LDf;
   end;
 
-  ymin := viewheight;
-  ymax := -2;
-  for i := 0 to viewheight - 1 do
+  LYmin := viewheight;
+  LYmax := -2;
+  for LI := 0 to viewheight - 1 do
   begin
-    if f3d.ylookup[i] < 0 then
-      f3d.ylookup[i] := 0
-    else if f3d.ylookup[i] >= viewheight then
-      f3d.ylookup[i] := viewheight - 1;
-    if f3d.ylookup[i] < ymin then
-      ymin := f3d.ylookup[i];
-    if f3d.ylookup[i] > ymax then
-      ymax := f3d.ylookup[i];
+    if LF3d.ylookup[LI] < 0 then
+      LF3d.ylookup[LI] := 0
+    else if LF3d.ylookup[LI] >= viewheight then
+      LF3d.ylookup[LI] := viewheight - 1;
+    if LF3d.ylookup[LI] < LYmin then
+      LYmin := LF3d.ylookup[LI];
+    if LF3d.ylookup[LI] > LYmax then
+      LYmax := LF3d.ylookup[LI];
   end;
-  ymax := ymax + 1;
-  if ymax >= viewheight then
-    ymax := viewheight - 1;
-  viewheightdiff := f3d.ylookup[viewheight - 1] - f3d.ylookup[0] + 1;
-  if viewheightdiff >= viewheight then
-    viewheightdiff := viewheight - 1;
-  viewheightrest := viewheight - viewheightdiff;
+  LYmax := LYmax + 1;
+  if LYmax >= viewheight then
+    LYmax := viewheight - 1;
+  LViewheightdiff := LF3d.ylookup[viewheight - 1] - LF3d.ylookup[0] + 1;
+  if LViewheightdiff >= viewheight then
+    LViewheightdiff := viewheight - 1;
+  LViewheightrest := viewheight - LViewheightdiff;
 
   // JVAL
   // Create yPresent table, determine if we must draw a span at y position
-  for i := 0 to viewheight - 1 do
-    f3d.yPresent[i] := false;
+  for LI := 0 to viewheight - 1 do
+    LF3d.yPresent[LI] := false;
   // Only spans present at ylookup needed
-  for i := 0 to viewheight - 1 do
-    f3d.yPresent[f3d.ylookup[i]] := true;
+  for LI := 0 to viewheight - 1 do
+    LF3d.yPresent[LF3d.ylookup[LI]] := true;
 
-  f3d.aspect := c2;
+  LF3d.aspect := LC2;
 
-  err := viewwidth div 32 + 1;
-  if l >= 0 then
+  LErr := viewwidth div 32 + 1;
+  if AL >= 0 then
   begin
 {$IFDEF CPUX86}
-    f3d.lefttop := 0;
-    f3d.righttop := viewwidth - 1;
-    r := viewwidth / f3d.aspect;
-    f3d.leftbottom := Round(viewwidth - r);
-    f3d.rightbottom := viewwidth - f3d.leftbottom - 1;
-    leftstep := f3d.leftbottom - f3d.lefttop;
-    rightstep := f3d.rightbottom - f3d.righttop;
-    r := FRACUNIT / viewwidth;
-    for i := 0 to viewheightdiff do
+    LF3d.lefttop := 0;
+    LF3d.righttop := viewwidth - 1;
+    LR := viewwidth / LF3d.aspect;
+    LF3d.leftbottom := Round(viewwidth - LR);
+    LF3d.rightbottom := viewwidth - LF3d.leftbottom - 1;
+    LLeftstep := LF3d.leftbottom - LF3d.lefttop;
+    LRightstep := LF3d.rightbottom - LF3d.righttop;
+    LR := FRACUNIT / viewwidth;
+    for LI := 0 to LViewheightdiff do
     begin
-      correction := l / MAX_3DINFOBUFFERSIZE * Sin(i / (viewheight + viewheightrest)) * viewheight / 10;
-      f3d.left[i] := Round(f3d.lefttop + leftstep * i / viewheightdiff - correction);
-      if f3d.left[i] < 0 then
-        f3d.left[i] := 0;
-      f3d.right[i] := Round(f3d.righttop + rightstep * i / viewheightdiff + correction);
-      if f3d.right[i] >= viewwidth then
-        f3d.right[i] := viewwidth - 1;
-      f3d.fracstep[i] := Round((f3d.right[i] - f3d.left[i]) * r);
+      LCorrection := AL / MAX_3DINFOBUFFERSIZE * Sin(LI / (viewheight + LViewheightrest)) * viewheight / 10;
+      LF3d.left[LI] := Round(LF3d.lefttop + LLeftstep * LI / LViewheightdiff - LCorrection);
+      if LF3d.left[LI] < 0 then
+        LF3d.left[LI] := 0;
+      LF3d.right[LI] := Round(LF3d.righttop + LRightstep * LI / LViewheightdiff + LCorrection);
+      if LF3d.right[LI] >= viewwidth then
+        LF3d.right[LI] := viewwidth - 1;
+      LF3d.fracstep[LI] := Round((LF3d.right[LI] - LF3d.left[LI]) * LR);
     end;
 {$ELSE}
-    TRendererFake3DTables.RowEdges(l, MAX_3DINFOBUFFERSIZE, f3d.aspect, viewwidth, viewheight, viewheightdiff,
-      viewheightrest, f3d.lefttop, f3d.righttop, f3d.leftbottom, f3d.rightbottom, PFake3DInteger(f3d.left),
-      PFake3DInteger(f3d.right), PFake3DInteger(f3d.fracstep));
+    TRendererFake3DTables.RowEdges(AL, MAX_3DINFOBUFFERSIZE, LF3d.aspect, viewwidth, viewheight, LViewheightdiff,
+      LViewheightrest, LF3d.lefttop, LF3d.righttop, LF3d.leftbottom, LF3d.rightbottom, PFake3DInteger(LF3d.left),
+      PFake3DInteger(LF3d.right), PFake3DInteger(LF3d.fracstep));
 {$ENDIF}
-    left :=f3d.left[viewheightdiff - 1];
-    right := f3d.right[viewheightdiff - 1];
-    frac := f3d.fracstep[viewheightdiff - 1];
-    for i := viewheightdiff to viewheight - 1 do
+    LLeft :=LF3d.left[LViewheightdiff - 1];
+    LRight := LF3d.right[LViewheightdiff - 1];
+    LFrac := LF3d.fracstep[LViewheightdiff - 1];
+    for LI := LViewheightdiff to viewheight - 1 do
     begin
-      f3d.left[i] := left;
-      f3d.right[i] := right;
-      f3d.fracstep[i] := frac;
+      LF3d.left[LI] := LLeft;
+      LF3d.right[LI] := LRight;
+      LF3d.fracstep[LI] := LFrac;
     end;
     // JVAL
     // Adjust floorclip
-    for i := 0 to viewwidth - 1 do
-      f3d.xclip[i] := ymax;
+    for LI := 0 to viewwidth - 1 do
+      LF3d.xclip[LI] := LYmax;
 
-    for i := ymin + 1 to viewheight - 1 do
-      f3d.xclip[f3d.left[i]] := i + err;
-    for i := ymin + 1 to viewheight - 1 do
-      f3d.xclip[f3d.right[i]] := i + err;
-    for i := 0 to viewwidth - 1 do
-      if f3d.xclip[i] > ymax then
-        f3d.xclip[i] := ymax
-      else if f3d.xclip[i] < -1 then
-        f3d.xclip[i] := -1;
-    f3d.topclip := -1;
-    f3d.bottomclip := ymax + 1;
-    if f3d.bottomclip > viewheight then
-      f3d.bottomclip := viewheight;
+    for LI := LYmin + 1 to viewheight - 1 do
+      LF3d.xclip[LF3d.left[LI]] := LI + LErr;
+    for LI := LYmin + 1 to viewheight - 1 do
+      LF3d.xclip[LF3d.right[LI]] := LI + LErr;
+    for LI := 0 to viewwidth - 1 do
+      if LF3d.xclip[LI] > LYmax then
+        LF3d.xclip[LI] := LYmax
+      else if LF3d.xclip[LI] < -1 then
+        LF3d.xclip[LI] := -1;
+    LF3d.topclip := -1;
+    LF3d.bottomclip := LYmax + 1;
+    if LF3d.bottomclip > viewheight then
+      LF3d.bottomclip := viewheight;
   end
   else
   begin
 {$IFDEF CPUX86}
-    r := viewwidth / f3d.aspect;
-    f3d.lefttop := Round(viewwidth - r);
-    f3d.righttop := viewwidth - f3d.lefttop - 1;
-    f3d.leftbottom := 0;
-    f3d.rightbottom := viewwidth - 1;
-    leftstep := f3d.leftbottom - f3d.lefttop;
-    rightstep := f3d.rightbottom - f3d.righttop;
-    r := FRACUNIT / viewwidth;
-    for i := 0 to viewheightdiff - 1 do
+    LR := viewwidth / LF3d.aspect;
+    LF3d.lefttop := Round(viewwidth - LR);
+    LF3d.righttop := viewwidth - LF3d.lefttop - 1;
+    LF3d.leftbottom := 0;
+    LF3d.rightbottom := viewwidth - 1;
+    LLeftstep := LF3d.leftbottom - LF3d.lefttop;
+    LRightstep := LF3d.rightbottom - LF3d.righttop;
+    LR := FRACUNIT / viewwidth;
+    for LI := 0 to LViewheightdiff - 1 do
     begin
-      j := i + viewheightrest;
-      f3d.left[j] := Round(f3d.lefttop + leftstep * i /  viewheightdiff);
-      if f3d.left[j] < 0 then
-        f3d.left[j] := 0;
-      f3d.right[j] := Round(f3d.righttop + rightstep * i / viewheightdiff);
-      if f3d.right[j] >= viewwidth then
-        f3d.right[j] := viewwidth - 1;
-      f3d.fracstep[j] := Round((f3d.right[j] - f3d.left[j]) * r);
+      LJ := LI + LViewheightrest;
+      LF3d.left[LJ] := Round(LF3d.lefttop + LLeftstep * LI /  LViewheightdiff);
+      if LF3d.left[LJ] < 0 then
+        LF3d.left[LJ] := 0;
+      LF3d.right[LJ] := Round(LF3d.righttop + LRightstep * LI / LViewheightdiff);
+      if LF3d.right[LJ] >= viewwidth then
+        LF3d.right[LJ] := viewwidth - 1;
+      LF3d.fracstep[LJ] := Round((LF3d.right[LJ] - LF3d.left[LJ]) * LR);
     end;
 {$ELSE}
-    TRendererFake3DTables.RowEdges(l, MAX_3DINFOBUFFERSIZE, f3d.aspect, viewwidth, viewheight, viewheightdiff,
-      viewheightrest, f3d.lefttop, f3d.righttop, f3d.leftbottom, f3d.rightbottom, PFake3DInteger(f3d.left),
-      PFake3DInteger(f3d.right), PFake3DInteger(f3d.fracstep));
+    TRendererFake3DTables.RowEdges(AL, MAX_3DINFOBUFFERSIZE, LF3d.aspect, viewwidth, viewheight, LViewheightdiff,
+      LViewheightrest, LF3d.lefttop, LF3d.righttop, LF3d.leftbottom, LF3d.rightbottom, PFake3DInteger(LF3d.left),
+      PFake3DInteger(LF3d.right), PFake3DInteger(LF3d.fracstep));
 {$ENDIF}
-    left :=f3d.left[viewheightrest];
-    right := f3d.right[viewheightrest];
-    frac := f3d.fracstep[viewheightrest];
-    for i := 0 to viewheightrest - 1 do
+    LLeft :=LF3d.left[LViewheightrest];
+    LRight := LF3d.right[LViewheightrest];
+    LFrac := LF3d.fracstep[LViewheightrest];
+    for LI := 0 to LViewheightrest - 1 do
     begin
-      f3d.left[i] := left;
-      f3d.right[i] := right;
-      f3d.fracstep[i] := frac;
+      LF3d.left[LI] := LLeft;
+      LF3d.right[LI] := LRight;
+      LF3d.fracstep[LI] := LFrac;
     end;
     // JVAL
     // Adjust ceilingclip
-    for i := 0 to viewwidth - 1 do
-      f3d.xclip[i] := ymin - 1;
-    for i := viewheight - 1 downto ymin + 1 do
+    for LI := 0 to viewwidth - 1 do
+      LF3d.xclip[LI] := LYmin - 1;
+    for LI := viewheight - 1 downto LYmin + 1 do
     // f3d.left[i] -> smaller i, bigger value
-      f3d.xclip[f3d.left[i]] := i - err;
-    for i := ymin + 1 to viewheight - 1 do
+      LF3d.xclip[LF3d.left[LI]] := LI - LErr;
+    for LI := LYmin + 1 to viewheight - 1 do
     // f3d.right[i] -> bigger i, bigger value
-      f3d.xclip[f3d.right[i]] := i - err;
-    for i := 0 to viewwidth - 1 do
-      if f3d.xclip[i] > viewheight then
-        f3d.xclip[i] := viewheight
-      else if f3d.xclip[i] <= ymin then
-        f3d.xclip[i] := ymin - 1;
+      LF3d.xclip[LF3d.right[LI]] := LI - LErr;
+    for LI := 0 to viewwidth - 1 do
+      if LF3d.xclip[LI] > viewheight then
+        LF3d.xclip[LI] := viewheight
+      else if LF3d.xclip[LI] <= LYmin then
+        LF3d.xclip[LI] := LYmin - 1;
 
-    f3d.topclip := ymin - 2;
-    if f3d.topclip < -1 then
-      f3d.topclip := -1;
-    f3d.bottomclip := viewheight;
+    LF3d.topclip := LYmin - 2;
+    if LF3d.topclip < -1 then
+      LF3d.topclip := -1;
+    LF3d.bottomclip := viewheight;
   end;
 
-  f3d.computed := true;
+  LF3d.computed := true;
 end;
 
 //==============================================================================
@@ -387,11 +459,11 @@ end;
 // R_Fake3DAdjustPlanes
 //
 //==============================================================================
-procedure R_Fake3DAdjustPlanes(const p: Pplayer_t);
+class procedure TRendererFake3D.R_Fake3DAdjustPlanes(const AP: Pplayer_t);
 var
-  i: integer;
-  f3d: Pf3dinfo_t;
-  l: integer;
+  LI: integer;
+  LF3d: Pf3dinfo_t;
+  LL: integer;
 begin
   if not usefake3d or not zaxisshift then
   begin
@@ -400,38 +472,38 @@ begin
     Exit;
   end;
 
-  l := p.lookdir16;
-  if l = 0 then
+  LL := AP.lookdir16;
+  if LL = 0 then
   begin
     fake3dtopclip := -1;
     fake3dbottomclip := viewheight;
     Exit;
   end;
 
-  if f3dinfobuffer[l] = nil then
-    R_ComputeFake3DTables(l)
-  else if not f3dinfobuffer[l].computed then
-    R_ComputeFake3DTables(l);
+  if not Assigned(f3dinfobuffer[LL]) then
+    R_ComputeFake3DTables(LL)
+  else if not f3dinfobuffer[LL].computed then
+    R_ComputeFake3DTables(LL);
 
-  f3d := f3dinfobuffer[l];
-  if l > 0 then
+  LF3d := f3dinfobuffer[LL];
+  if LL > 0 then
   begin
-    for i := 0 to viewwidth - 1 do
-      floorclip[i] := f3d.xclip[i];
+    for LI := 0 to viewwidth - 1 do
+      floorclip[LI] := LF3d.xclip[LI];
 {$IFDEF DEBUG}
     R_CheckClipTable(@floorclip, 0, viewwidth - 1)
 {$ENDIF}
   end
   else
   begin
-    for i := 0 to viewwidth - 1 do
-      ceilingclip[i] := f3d.xclip[i];
+    for LI := 0 to viewwidth - 1 do
+      ceilingclip[LI] := LF3d.xclip[LI];
 {$IFDEF DEBUG}
     R_CheckClipTable(@ceilingclip, 0, viewwidth - 1)
 {$ENDIF}
   end;
-  fake3dtopclip := f3d.topclip;
-  fake3dbottomclip := f3d.bottomclip;
+  fake3dtopclip := LF3d.topclip;
+  fake3dbottomclip := LF3d.bottomclip;
 end;
 
 var
@@ -454,7 +526,7 @@ var
 // do_Set3DLookup
 //
 //==============================================================================
-function do_Set3DLookup(p: Pplayer_t): Integer; stdcall;
+class function TRendererFake3D.do_Set3DLookup(AP: Pplayer_t): Integer; stdcall;
 begin
   R_ComputeFake3DTables(fake3dlookdir);
 
@@ -466,29 +538,29 @@ end;
 // R_Set3DLookup
 //
 //==============================================================================
-procedure R_Set3DLookup(p: Pplayer_t);
+class procedure TRendererFake3D.R_Set3DLookup(AP: Pplayer_t);
 var
-  i: integer;
+  LI: integer;
 begin
-  if (oldfake3dlookdir = p.lookdir16) and
+  if (oldfake3dlookdir = AP.lookdir16) and
      (oldviewwidth = viewwidth) and
      (oldviewheight = viewheight) then
      exit;
 
   if (oldviewwidth <> viewwidth) or
      (oldviewheight <> viewheight) then
-    for i := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
-      if f3dinfobuffer[i] <> nil then
-        f3dinfobuffer[i].computed := false;
+    for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
+      if Assigned(f3dinfobuffer[LI]) then
+        f3dinfobuffer[LI].computed := false;
 
-  oldfake3dlookdir := p.lookdir16;
+  oldfake3dlookdir := AP.lookdir16;
   oldviewwidth := viewwidth;
   oldviewheight := viewheight;
   fake3dlookdir := oldfake3dlookdir;
 
   fake3dspanpresent := nil;
 //  if fake3dlookdir <> 0 then
-    if f3dinfobuffer[fake3dlookdir] <> nil then
+    if Assigned(f3dinfobuffer[fake3dlookdir]) then
       if f3dinfobuffer[fake3dlookdir].computed then
       begin
         fake3dspanpresent := f3dinfobuffer[fake3dlookdir].yPresent;
@@ -500,9 +572,9 @@ begin
       exit;}
 
   if usemultithread then
-    setup3dworker.Activate(p)
+    setup3dworker.Activate(AP)
   else
-    do_Set3DLookup(p);
+    do_Set3DLookup(AP);
 end;
 
 //==============================================================================
@@ -510,7 +582,7 @@ end;
 // R_Wait3DLookup
 //
 //==============================================================================
-procedure R_Wait3DLookup;
+class procedure TRendererFake3D.R_Wait3DLookup;
 begin
   setup3dworker.Wait;
 end;
@@ -522,65 +594,65 @@ end;
 // Execute 3D Transform in 8 bit mode
 //
 //==============================================================================
-procedure R_Execute3DTransform8(const start, stop: integer; buffer: PByteArray);
+class procedure TRendererFake3D.R_Execute3DTransform8(const AStart, AStop: integer; ABuffer: PByteArray);
 var
-  f3d: Pf3dinfo_t;
-  idx: Integer;
-  dest: PByte;
-  limit: PByte;
-  limit2: PByte;
-  src: PByte;
-  frac, fracstep: fixed_t;
-  range: integer;
-  fb: fourbytes_t;
-  top: integer;
-  bottom: integer;
-  top2: integer;
-  i: integer;
-  f3d_ylookup: PIntegerArray;
-  y: integer;
+  LF3d: Pf3dinfo_t;
+  LIdx: Integer;
+  LDest: PByte;
+  LLimit: PByte;
+  LLimit2: PByte;
+  LSrc: PByte;
+  LFrac, LFracstep: fixed_t;
+  LRange: integer;
+  LFb: fourbytes_t;
+  LTop: integer;
+  LBottom: integer;
+  LTop2: integer;
+  LI: integer;
+  LF3d_ylookup: PIntegerArray;
+  LY: integer;
 begin
-  f3d := f3dinfobuffer[fake3dlookdir];
-  range := stop - start + 1;
+  LF3d := f3dinfobuffer[fake3dlookdir];
+  LRange := AStop - AStart + 1;
 
-  f3d_ylookup := f3d.ylookup;
-  i := 0;
-  while f3d_ylookup[i] > i do
+  LF3d_ylookup := LF3d.ylookup;
+  LI := 0;
+  while LF3d_ylookup[LI] > LI do
   begin
     {$I R_Fake3DLoop8.inc}
-    if i = viewheight - 1 then
+    if LI = viewheight - 1 then
       exit;
-    inc(i);
+    inc(LI);
   end;
-  top := i;
+  LTop := LI;
 
-  i := viewheight - 1;
-  while f3d_ylookup[i] < i do
+  LI := viewheight - 1;
+  while LF3d_ylookup[LI] < LI do
   begin
     {$I R_Fake3DLoop8.inc}
-    if i = top then
+    if LI = LTop then
       exit;
-    dec(i);
+    dec(LI);
   end;
-  bottom := i;
+  LBottom := LI;
 
-  if top <= bottom then
+  if LTop <= LBottom then
   begin
 
-    top2 := top;
-    while f3d_ylookup[top2] <= top2 do
+    LTop2 := LTop;
+    while LF3d_ylookup[LTop2] <= LTop2 do
     begin
-      if top2 = bottom then
+      if LTop2 = LBottom then
         break;
-      inc(top2);
+      inc(LTop2);
     end;
 
-    for i := top2 downto top do
+    for LI := LTop2 downto LTop do
     begin
       {$I R_Fake3DLoop8.inc}
     end;
 
-    for i := top2 + 1 to bottom do
+    for LI := LTop2 + 1 to LBottom do
     begin
       {$I R_Fake3DLoop8.inc}
     end;
@@ -595,66 +667,66 @@ end;
 // Execute 3D Transform in 32 bit mode
 //
 //==============================================================================
-procedure R_Execute3DTransform32(const start, stop: integer; buffer: PLongWordArray);
+class procedure TRendererFake3D.R_Execute3DTransform32(const AStart, AStop: integer; ABuffer: PLongWordArray);
 var
-  f3d: Pf3dinfo_t;
-  idx: Integer;
-  dest: PLongWord;
-  limit: PLongWord;
-  limit2: PLongWord;
-  src: PLongWord;
-  frac, fracstep: fixed_t;
-  range: integer;
-  bsize: Integer;
-  top: integer;
-  bottom: integer;
-  top2: integer;
-  i: integer;
-  f3d_ylookup: PIntegerArray;
-  y: integer;
+  LF3d: Pf3dinfo_t;
+  LIdx: Integer;
+  LDest: PLongWord;
+  LLimit: PLongWord;
+  LLimit2: PLongWord;
+  LSrc: PLongWord;
+  LFrac, LFracstep: fixed_t;
+  LRange: integer;
+  LBsize: Integer;
+  LTop: integer;
+  LBottom: integer;
+  LTop2: integer;
+  LI: integer;
+  LF3d_ylookup: PIntegerArray;
+  LY: integer;
 begin
-  f3d := f3dinfobuffer[fake3dlookdir];
-  range := stop - start + 1;
-  bsize := range * SizeOf(LongWord);
+  LF3d := f3dinfobuffer[fake3dlookdir];
+  LRange := AStop - AStart + 1;
+  LBsize := LRange * SizeOf(LongWord);
 
-  f3d_ylookup := f3d.ylookup;
-  i := 0;
-  while f3d_ylookup[i] > i do
+  LF3d_ylookup := LF3d.ylookup;
+  LI := 0;
+  while LF3d_ylookup[LI] > LI do
   begin
     {$I R_Fake3DLoop32.inc}
-    if i = viewheight - 1 then
+    if LI = viewheight - 1 then
       exit;
-    inc(i);
+    inc(LI);
   end;
-  top := i;
+  LTop := LI;
 
-  i := viewheight - 1;
-  while f3d_ylookup[i] < i do
+  LI := viewheight - 1;
+  while LF3d_ylookup[LI] < LI do
   begin
     {$I R_Fake3DLoop32.inc}
-    if i = top then
+    if LI = LTop then
       exit;
-    dec(i);
+    dec(LI);
   end;
-  bottom := i;
+  LBottom := LI;
 
-  if top <= bottom then
+  if LTop <= LBottom then
   begin
 
-    top2 := top;
-    while f3d_ylookup[top2] <= top2 do
+    LTop2 := LTop;
+    while LF3d_ylookup[LTop2] <= LTop2 do
     begin
-      if top2 = bottom then
+      if LTop2 = LBottom then
         break;
-      inc(top2);
+      inc(LTop2);
     end;
 
-    for i := top2 downto top do
+    for LI := LTop2 downto LTop do
     begin
       {$I R_Fake3DLoop32.inc}
     end;
 
-    for i := top2 + 1 to bottom do
+    for LI := LTop2 + 1 to LBottom do
     begin
       {$I R_Fake3DLoop32.inc}
     end;
@@ -662,7 +734,7 @@ begin
 end;
 
 type
-  exec3dtransparms_t = record
+  exec3dtransparms_t = record // stile-ok: S06 nome storico
     start, stop: integer;
     buffer: pointer;
   end;
@@ -675,9 +747,9 @@ type
 // Execute 3D Transform in 8 bit mode thread function
 //
 //==============================================================================
-function R_Thr_Execute3DTransform8(p: pointer): integer; stdcall;
+class function TRendererFake3D.R_Thr_Execute3DTransform8(AP: pointer): integer; stdcall;
 begin
-  R_Execute3DTransform8(Pexec3dtransparms_t(p).start, Pexec3dtransparms_t(p).stop, PByteArray(Pexec3dtransparms_t(p).buffer));
+  R_Execute3DTransform8(Pexec3dtransparms_t(AP).start, Pexec3dtransparms_t(AP).stop, PByteArray(Pexec3dtransparms_t(AP).buffer));
   result := 0;
 end;
 
@@ -688,9 +760,9 @@ end;
 // Execute 3D Transform in 32 bit mode thread function
 //
 //==============================================================================
-function R_Thr_Execute3DTransform32(p: pointer): integer; stdcall;
+class function TRendererFake3D.R_Thr_Execute3DTransform32(AP: pointer): integer; stdcall;
 begin
-  R_Execute3DTransform32(Pexec3dtransparms_t(p).start, Pexec3dtransparms_t(p).stop, PLongWordArray(Pexec3dtransparms_t(p).buffer));
+  R_Execute3DTransform32(Pexec3dtransparms_t(AP).start, Pexec3dtransparms_t(AP).stop, PLongWordArray(Pexec3dtransparms_t(AP).buffer));
   result := 0;
 end;
 
@@ -711,9 +783,9 @@ var
 // R_Execute3DTransform
 //
 //==============================================================================
-procedure R_Execute3DTransform;
+class procedure TRendererFake3D.R_Execute3DTransform;
 var
-  parms1: exec3dtransparms_t;
+  LParms1: exec3dtransparms_t;
 begin
   // If we don't use fake 3d return
   if not usefake3d then
@@ -727,9 +799,9 @@ begin
   if fake3dlookdir = 0 then
     exit;
 
-  parms1.start := 0;
-  parms1.stop := (viewwidth div 2) and not 3;
-  parms1.buffer := @buffer1;
+  LParms1.start := 0;
+  LParms1.stop := (viewwidth div 2) and not 3;
+  LParms1.buffer := @buffer1;
   // If we use multithreading
   if usemultithread then
   begin
@@ -738,16 +810,16 @@ begin
     // JVAL
     // Activate the thread to process the half screen (left part of screen)
     // The other half is processed by application thread (right part of screen)
-      threadworker32.Activate(@parms1);
-      R_Execute3DTransform32(parms1.stop + 1, viewwidth - 1, @buffer2);
+      threadworker32.Activate(@LParms1);
+      R_Execute3DTransform32(LParms1.stop + 1, viewwidth - 1, @buffer2);
       threadworker32.Wait;
     end
     else
     begin
     // JVAL
     // As above
-      threadworker8.Activate(@parms1);
-      R_Execute3DTransform8(parms1.stop + 1, viewwidth - 1, PByteArray(@buffer2));
+      threadworker8.Activate(@LParms1);
+      R_Execute3DTransform8(LParms1.stop + 1, viewwidth - 1, PByteArray(@buffer2));
       threadworker8.Wait;
     end;
 
@@ -757,13 +829,13 @@ begin
   // JVAL: The simple stuff
     if videomode = vm32bit then
     begin
-      R_Execute3DTransform32(parms1.start, parms1.stop, @buffer1);
-      R_Execute3DTransform32(parms1.stop + 1, viewwidth - 1, @buffer2);
+      R_Execute3DTransform32(LParms1.start, LParms1.stop, @buffer1);
+      R_Execute3DTransform32(LParms1.stop + 1, viewwidth - 1, @buffer2);
     end
     else
     begin
-      R_Execute3DTransform8(parms1.start, parms1.stop, PByteArray(@buffer1));
-      R_Execute3DTransform8(parms1.stop + 1, viewwidth - 1, PByteArray(@buffer2));
+      R_Execute3DTransform8(LParms1.start, LParms1.stop, PByteArray(@buffer1));
+      R_Execute3DTransform8(LParms1.stop + 1, viewwidth - 1, PByteArray(@buffer2));
     end;
   end;
 
@@ -775,7 +847,7 @@ end;
 // The table of the angles of the fake 3D view, given by the composition root
 //
 //==============================================================================
-procedure R_ConfigureFake3D(const AAngles: IRendererFake3DAngles);
+class procedure TRendererFake3D.R_ConfigureFake3D(const AAngles: IRendererFake3DAngles);
 begin
   fake3d_angles := AAngles;
 end;
@@ -785,19 +857,19 @@ end;
 // R_InitFake3D
 //
 //==============================================================================
-procedure R_InitFake3D;
+class procedure TRendererFake3D.R_InitFake3D;
 var
-  i: integer;
-  cosines: TArray<Double>;
+  LI: integer;
+  LCosines: TArray<Double>;
 begin
-  if fake3d_angles = nil then
+  if not Assigned(fake3d_angles) then
     I_Error('R_InitFake3D(): R_ConfigureFake3D() was not called');
   // The table is made by TRendererFake3DAngles
-  cosines := fake3d_angles.Cosines(MIN_3DINFOBUFFERSIZE, MAX_3DINFOBUFFERSIZE);
-  for i := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
-    FAKE3D_ANGLE_COSINES[i] := cosines[i - MIN_3DINFOBUFFERSIZE];
-  for i := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
-    f3dinfobuffer[i] := nil;
+  LCosines := fake3d_angles.Cosines(MIN_3DINFOBUFFERSIZE, MAX_3DINFOBUFFERSIZE);
+  for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
+    FAKE3D_ANGLE_COSINES[LI] := LCosines[LI - MIN_3DINFOBUFFERSIZE];
+  for LI := MIN_3DINFOBUFFERSIZE to MAX_3DINFOBUFFERSIZE do
+    f3dinfobuffer[LI] := nil;
   threadworker8 := TDThread.Create(@R_Thr_Execute3DTransform8);
   threadworker32 := TDThread.Create(@R_Thr_Execute3DTransform32);
   setup3dworker := TDThread.Create(@do_Set3DLookup);
@@ -808,7 +880,7 @@ end;
 // R_ShutDownFake3D
 //
 //==============================================================================
-procedure R_ShutDownFake3D;
+class procedure TRendererFake3D.R_ShutDownFake3D;
 begin
   threadworker8.Free;
   threadworker32.Free;
@@ -820,17 +892,17 @@ end;
 // R_Fake3DAspectCorrection
 //
 //==============================================================================
-function R_Fake3DAspectCorrection(const p: Pplayer_t): Double;
+class function TRendererFake3D.R_Fake3DAspectCorrection(const AP: Pplayer_t): Double;
 begin
-  if p = nil then
+  if not Assigned(AP) then
   begin
     result := 1.0;
     exit;
   end;
 
-  if zaxisshift and usefake3d and (p.lookdir16 <> 0) then
+  if zaxisshift and usefake3d and (AP.lookdir16 <> 0) then
   begin
-    result := 2.0 - FAKE3D_ANGLE_COSINES[p.lookdir16]
+    result := 2.0 - FAKE3D_ANGLE_COSINES[AP.lookdir16]
 {    if f3dinfobuffer[p.lookdir16] = nil then
        R_ComputeFake3DTables(p.lookdir16)
     else if not f3dinfobuffer[p.lookdir16].computed then
@@ -842,4 +914,3 @@ begin
 end;
 
 end.
-

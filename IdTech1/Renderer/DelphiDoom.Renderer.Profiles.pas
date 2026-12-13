@@ -62,6 +62,8 @@ begin
   else
     Result.MissingTexture := 0;
   Result.DoomLightLevelColumns := AGame = TRendererGame.Doom;
+  Result.CompositeSkipsNonPatches := AGame = TRendererGame.Doom;
+  Result.FlatsByFloorMarker := AGame = TRendererGame.Strife;
 end;
 
 class function TRendererProfiles.NameOf(AGame: TRendererGame): string;

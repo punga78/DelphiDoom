@@ -1415,7 +1415,7 @@ begin
       begin
         while col <> nil do
         begin
-          if R_PointToScreenBuffer(a_x[0], a_y[0], t_z + col.fixedoffset, left, top) then
+          if TRendererProjections.R_PointToScreenBuffer(a_x[0], a_y[0], t_z + col.fixedoffset, left, top) then
             if top > mceilingclip[left] then
               if top < mfloorclip[left] then
               begin

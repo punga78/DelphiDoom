@@ -94,7 +94,7 @@ begin
   lfactor := ds_lightlevel;
   if lfactor >= 0 then // Use hi detail lightlevel
   begin
-    R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
+    TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);
     {$DEFINE RIPPLE}
     {$I R_DrawSpanNormalFog.inc}
   end

@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_lights;
+
+{$I Doom32.inc}
 
 interface
 
@@ -37,7 +37,7 @@ const
   LIGHTBOOSTSIZE = 256;
 
 type
-  lpost_t = record
+  lpost_t = record // stile-ok: S06 nome storico
     topdelta: integer;
     length: integer;   // length data bytes follows
   end;
@@ -72,7 +72,22 @@ procedure R_ShutDownLightBoost;
 // R_CmdLightBoostFactor
 //
 //==============================================================================
-procedure R_CmdLightBoostFactor(const parm1: string = '');
+procedure R_CmdLightBoostFactor(const AParm1: string = '');
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererLights = class sealed // stile-ok: S05 record storici della unit
+  public
+    /// <summary>Allocates the light boost tables</summary>
+    class procedure R_InitLightBoost; static;
+    /// <summary>Frees the light boost tables</summary>
+    class procedure R_ShutDownLightBoost; static;
+    /// <summary>Console command of the light boost factor</summary>
+    class procedure R_CmdLightBoostFactor(const AParm1: string = ''); static;
+  end;
 
 implementation
 
@@ -81,43 +96,58 @@ uses
   gl_lights;
 {$ENDIF}
 
+procedure R_InitLightBoost;
+begin
+  TRendererLights.R_InitLightBoost;
+end;
+
+procedure R_ShutDownLightBoost;
+begin
+  TRendererLights.R_ShutDownLightBoost;
+end;
+
+procedure R_CmdLightBoostFactor(const AParm1: string);
+begin
+  TRendererLights.R_CmdLightBoostFactor(AParm1);
+end;
+
 //==============================================================================
 //
 // R_InitLightBoost
 //
 //==============================================================================
-procedure R_InitLightBoost;
+class procedure TRendererLights.R_InitLightBoost;
 var
-  i, j: integer;
-  dist: double;
-  c: LongWord;
+  LI, LJ: integer;
+  LDist: double;
+  LC: LongWord;
 begin
-  if lightboost = nil then
+  if not Assigned(lightboost) then
     lightboost := PLongWordArray(malloc(LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord)));
-  for i := 0 to LIGHTBOOSTSIZE - 1 do
+  for LI := 0 to LIGHTBOOSTSIZE - 1 do
   begin
-    lighboostlookup[i].topdelta := MAXINT;
-    lighboostlookup[i].length := 0;
-    for j := 0 to LIGHTBOOSTSIZE - 1 do
+    lighboostlookup[LI].topdelta := MAXINT;
+    lighboostlookup[LI].length := 0;
+    for LJ := 0 to LIGHTBOOSTSIZE - 1 do
     begin
-      dist := sqrt(sqr(i - (LIGHTBOOSTSIZE shr 1)) + sqr(j - (LIGHTBOOSTSIZE shr 1)));
-      if dist <= (LIGHTBOOSTSIZE shr 1) then
+      LDist := sqrt(sqr(LI - (LIGHTBOOSTSIZE shr 1)) + sqr(LJ - (LIGHTBOOSTSIZE shr 1)));
+      if LDist <= (LIGHTBOOSTSIZE shr 1) then
       begin
-        inc(lighboostlookup[i].length);
-        c := round(dist * 2);
-        if c > 255 then
-          c := 0
+        inc(lighboostlookup[LI].length);
+        LC := round(LDist * 2);
+        if LC > 255 then
+          LC := 0
         else
-          c := 255 - c;
-        lightboost[i * LIGHTBOOSTSIZE + j] := $10000 + c *
+          LC := 255 - LC;
+        lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000 + LC *
 {$IFDEF OPENGL}GL_LIGHTBOOSTFACTOR
 {$ELSE}lightboostfactor
 {$ENDIF};
-        if j < lighboostlookup[i].topdelta then
-          lighboostlookup[i].topdelta := j;
+        if LJ < lighboostlookup[LI].topdelta then
+          lighboostlookup[LI].topdelta := LJ;
       end
       else
-        lightboost[i * LIGHTBOOSTSIZE + j] := $10000;
+        lightboost[LI * LIGHTBOOSTSIZE + LJ] := $10000;
     end;
   end;
 end;
@@ -127,9 +157,9 @@ end;
 // R_ShutDownLightBoost
 //
 //==============================================================================
-procedure R_ShutDownLightBoost;
+class procedure TRendererLights.R_ShutDownLightBoost;
 begin
-  if lightboost <> nil then
+  if Assigned(lightboost) then
     memfree(pointer(lightboost), LIGHTBOOSTSIZE * LIGHTBOOSTSIZE * SizeOf(LongWord));
 end;
 
@@ -138,22 +168,22 @@ end;
 // R_CmdLightBoostFactor
 //
 //==============================================================================
-procedure R_CmdLightBoostFactor(const parm1: string = '');
+class procedure TRendererLights.R_CmdLightBoostFactor(const AParm1: string = '');
 var
-  newfactor: LongWord;
+  LNewfactor: LongWord;
 begin
-  if parm1 = '' then
+  if AParm1 = '' then
   begin
     printf('Current setting: lightboostfactor = %d'#13#10, [lightboostfactor]);
     exit;
   end;
 
-  newfactor := atoi(parm1, lightboostfactor);
-  if newfactor <> lightboostfactor then
+  LNewfactor := atoi(AParm1, lightboostfactor);
+  if LNewfactor <> lightboostfactor then
   begin
-    if (newfactor >= LFACTORMIN) and (newfactor <= LFACTORMAX) then
+    if (LNewfactor >= LFACTORMIN) and (LNewfactor <= LFACTORMAX) then
     begin
-      lightboostfactor := newfactor;
+      lightboostfactor := LNewfactor;
       R_InitLightBoost;
     end
     else

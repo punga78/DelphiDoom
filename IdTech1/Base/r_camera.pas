@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_camera;
+
+{$I Doom32.inc}
 
 interface
 
@@ -50,7 +50,7 @@ procedure R_AdjustChaseCamera;
 // R_AdjustTeleportZoom
 //
 //==============================================================================
-procedure R_AdjustTeleportZoom(const player: Pplayer_t);
+procedure R_AdjustTeleportZoom(const APlayer: Pplayer_t);
 
 var
   chasecamera: boolean;
@@ -62,6 +62,19 @@ const
   CHASECAMERA_XY_MAX = 128;
   CHASECAMERA_Z_MIN = -8;
   CHASECAMERA_Z_MAX = 64;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererCameras = class sealed
+  public
+    /// <summary>Moves the view behind the player for the chase camera</summary>
+    class procedure R_AdjustChaseCamera; static;
+    /// <summary>Applies the field of view zoom of a teleport</summary>
+    class procedure R_AdjustTeleportZoom(const APlayer: Pplayer_t); static;
+  end;
 
 implementation
 
@@ -83,6 +96,16 @@ uses
 const
   CAMERARADIOUS = 8 * FRACUNIT;
 
+procedure R_AdjustChaseCamera;
+begin
+  TRendererCameras.R_AdjustChaseCamera;
+end;
+
+procedure R_AdjustTeleportZoom(const APlayer: Pplayer_t);
+begin
+  TRendererCameras.R_AdjustTeleportZoom(APlayer);
+end;
+
 //==============================================================================
 // R_AdjustChaseCamera
 //
@@ -92,69 +115,69 @@ const
 //       A bit clumsy but works OK
 //
 //==============================================================================
-procedure R_AdjustChaseCamera;
+class procedure TRendererCameras.R_AdjustChaseCamera;
 var
-  c_an: angle_t;
-  cx, cy, cz: fixed_t;
-  dx, dy: fixed_t;
-  loops: integer;
-  sec: Psector_t;
-  sec2: Psector_t;
-  ceilz, floorz: fixed_t;
+  LC_an: angle_t;
+  LCx, LCy, LCz: fixed_t;
+  LDx, LDy: fixed_t;
+  LLoops: integer;
+  LSec: Psector_t;
+  LSec2: Psector_t;
+  LCeilz, LFloorz: fixed_t;
 begin
   if chasecamera then
   begin
-    c_an := (viewangle + ANG180) shr FRACBITS;
-    dx := chasecamera_viewxy * fixedcosine[c_an];
-    dy := chasecamera_viewxy * fixedsine[c_an];
+    LC_an := (viewangle + ANG180) shr FRACBITS;
+    LDx := chasecamera_viewxy * fixedcosine[LC_an];
+    LDy := chasecamera_viewxy * fixedsine[LC_an];
 
-    loops := 0;
+    LLoops := 0;
     repeat
-      cx := viewx + dx;
-      cy := viewy + dy;
+      LCx := viewx + LDx;
+      LCy := viewy + LDy;
 
-      sec := TRendererMain.R_PointInSubSector(cx, cy).sector;
-      cz := viewz + chasecamera_viewz * FRACUNIT; // JVAL: Slopes
-      ceilz := T3dFloorRoutines.P_3dCeilingHeight(sec, cx, cy, cz) +
-               P_SectorJumpOverhead(sec
+      LSec := TRendererMain.R_PointInSubSector(LCx, LCy).sector;
+      LCz := viewz + chasecamera_viewz * FRACUNIT; // JVAL: Slopes
+      LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec, LCx, LCy, LCz) +
+               P_SectorJumpOverhead(LSec
 {$IFDEF HERETIC_OR_HEXEN}, viewplayer
 {$ENDIF}) - 1 - CAMERARADIOUS; // JVAL: 3d floors
-      if cz > ceilz then
-        cz := ceilz
+      if LCz > LCeilz then
+        LCz := LCeilz
       else
       begin
-        floorz := T3dFloorRoutines.P_3dFloorHeight(sec, cx, cy, cz) + CAMERARADIOUS; // JVAL: Slopes
-        if cz < floorz then
-          cz := floorz
+        LFloorz := T3dFloorRoutines.P_3dFloorHeight(LSec, LCx, LCy, LCz) + CAMERARADIOUS; // JVAL: Slopes
+        if LCz < LFloorz then
+          LCz := LFloorz
       end;
 
-      if {(sec.renderflags and SRF_SLOPED <> 0) or} TSightRoutines.P_CheckCameraSight(cx, cy, cz, viewplayer.mo) then // JVAL: Slopes
-        if not T3dFloorRoutines.P_PtInSolidFloor2(cx, cy, cz, CAMERARADIOUS) then  // JVAL: 3d Floors
+      if {(sec.renderflags and SRF_SLOPED <> 0) or} TSightRoutines.P_CheckCameraSight(LCx, LCy, LCz, viewplayer.mo) then // JVAL: Slopes
+        if not T3dFloorRoutines.P_PtInSolidFloor2(LCx, LCy, LCz, CAMERARADIOUS) then  // JVAL: 3d Floors
           break;
 
-      dx := dx * 31 div 32;
-      dy := dy * 31 div 32;
-      inc(loops);
-    until loops > 64;
+      LDx := LDx * 31 div 32;
+      LDy := LDy * 31 div 32;
+      inc(LLoops);
+    until LLoops > 64;
 {$IFNDEF OPENGL}
-    if loops > 1 then
+    if LLoops > 1 then
       TRendererDraw.R_PlayerViewBlanc(aprox_black);
 {$ENDIF}
-    viewx := cx;
-    viewy := cy;
+    viewx := LCx;
+    viewy := LCy;
 
-    sec2 := TRendererMain.R_PointInSubsector(viewx, viewy).sector;
-    floorz := T3dFloorRoutines.P_3dFloorHeight(sec2, viewx, viewy, cz);  // JVAL: Slopes
-    if cz < floorz then
-      cz := floorz + CAMERARADIOUS; // JVAL: Slopes
-    ceilz := T3dFloorRoutines.P_3dCeilingHeight(sec2, viewx, viewy, cz) +
-             P_SectorJumpOverhead(sec2
+    LSec2 := TRendererMain.R_PointInSubsector(viewx, viewy).sector;
+    LFloorz := T3dFloorRoutines.P_3dFloorHeight(LSec2, viewx, viewy, LCz);  // JVAL: Slopes
+    if LCz < LFloorz then
+      LCz := LFloorz + CAMERARADIOUS; // JVAL: Slopes
+    LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec2, viewx, viewy, LCz) +
+             P_SectorJumpOverhead(LSec2
 {$IFDEF HERETIC_OR_HEXEN}, viewplayer
 {$ENDIF});  // JVAL: Slopes
-    if cz > ceilz then
-      cz := ceilz - CAMERARADIOUS;  // JVAL: Slopes
+    if LCz > LCeilz then
+      LCz := LCeilz - CAMERARADIOUS;  // JVAL: Slopes
 
-    viewz := cz;
+    viewz := LCz;
   end;
 
 end;
@@ -164,33 +187,33 @@ end;
 // R_AdjustTeleportZoom
 //
 //==============================================================================
-procedure R_AdjustTeleportZoom(const player: Pplayer_t);
+class procedure TRendererCameras.R_AdjustTeleportZoom(const APlayer: Pplayer_t);
 var
-  mo: Pmobj_t;
-  an: angle_t;
+  LMo: Pmobj_t;
+  LAn: angle_t;
 {$IFDEF CPUX86}
-  distf: float;
+  LDistf: float;
 {$ENDIF}
-  dist: fixed_t;
+  LDist: fixed_t;
 begin
-  if player.teleporttics <= 0 then
+  if APlayer.teleporttics <= 0 then
     exit;
 
-  mo := player.mo;
-  if mo = nil then
+  LMo := APlayer.mo;
+  if not Assigned(LMo) then
     exit;
 
-  an := mo.angle div FRACUNIT;
+  LAn := LMo.angle div FRACUNIT;
 
 {$IFDEF CPUX86}
-  distf := Sqr(player.teleporttics / FRACUNIT) / (TELEPORTZOOM / FRACUNIT);
-  dist := Round(distf * FRACUNIT);
+  LDistf := Sqr(APlayer.teleporttics / FRACUNIT) / (TELEPORTZOOM / FRACUNIT);
+  LDist := Round(LDistf * FRACUNIT);
 {$ELSE}
   // issue #40: distf is a Single stored after a quotient computed in 64 bits of mantissa
-  dist := TRendererX87.TeleportDistance(player.teleporttics, TELEPORTZOOM);
+  LDist := TRendererX87.TeleportDistance(APlayer.teleporttics, TELEPORTZOOM);
 {$ENDIF}
-  viewx := viewx - FixedMul(dist, fixedcosine[an]);
-  viewy := viewy - FixedMul(dist, fixedsine[an]);
+  viewx := viewx - FixedMul(LDist, fixedcosine[LAn]);
+  viewy := viewy - FixedMul(LDist, fixedsine[LAn]);
 end;
 
 end.

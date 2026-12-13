@@ -1832,15 +1832,15 @@ begin
 
 // JVAL: Widescreen support
 {$IFDEF CPUX86}
-  monitor_relative_aspect := R_GetRelativeAspect
+  monitor_relative_aspect := TRendererAspect.R_GetRelativeAspect
 {$IFNDEF OPENGL} * R_Fake3DAspectCorrection(viewplayer)
 {$ENDIF};
   projection := Round(centerx / monitor_relative_aspect * FRACUNIT);
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
   monitor_relative_aspect :=
-{$IFDEF OPENGL}R_GetRelativeAspect
-{$ELSE}TX87Double.Multiply(R_GetRelativeAspect, R_Fake3DAspectCorrection(viewplayer))
+{$IFDEF OPENGL}TRendererAspect.R_GetRelativeAspect
+{$ELSE}TX87Double.Multiply(TRendererAspect.R_GetRelativeAspect, R_Fake3DAspectCorrection(viewplayer))
 {$ENDIF};
   projection := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT);
 {$ENDIF}
@@ -1875,9 +1875,9 @@ begin
     pspritescalep := Round((centerx * FRACUNIT) / 160)
   else
 {$IFDEF CPUX86}
-    pspritescalep := Round((centerx / R_GetRelativeAspect * FRACUNIT) / 160);
+    pspritescalep := Round((centerx / TRendererAspect.R_GetRelativeAspect * FRACUNIT) / 160);
 {$ELSE}
-    pspritescalep := TX87Double.RoundScaledQuotient(centerx, R_GetRelativeAspect, FRACUNIT, 160);
+    pspritescalep := TX87Double.RoundScaledQuotient(centerx, TRendererAspect.R_GetRelativeAspect, FRACUNIT, 160);
 {$ENDIF}
   pspriteiscalep := FixedDiv(FRACUNIT, pspritescalep);
 
@@ -1922,11 +1922,8 @@ begin
 
   if setdetail >= DL_NORMAL then
   begin
-{$IFDEF DOOM}
-    highlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH, True);
-{$ELSE}
-    highlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH, False);
-{$ENDIF}
+    highlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH,
+      TRendererData.R_RendererProfile.DoomLightLevelColumns);
     for i := 0 to LIGHTLEVELS - 1 do
       for j := 0 to HLL_MAXLIGHTSCALE - 1 do
         scalelightlevels[i][j] := highlightscale[i * HLL_MAXLIGHTSCALE + j];

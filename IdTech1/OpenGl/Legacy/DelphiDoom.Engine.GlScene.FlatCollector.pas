@@ -188,7 +188,7 @@ begin
 
   // get the texture. flattranslation is maintained by doom and
   // contains the number of the current animation frame
-  LFlat.gltexture := gld_RegisterFlat(R_GetLumpForFlat(APic), true, APic);
+  LFlat.gltexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(APic), true, APic);
   if LFlat.gltexture = nil then
     Exit;
   LFlat.light := LightLevel(LSector.lightlevel + (extralight shl 5));
@@ -253,7 +253,7 @@ begin
 
   // get the texture. flattranslation is maintained by doom and
   // contains the number of the current animation frame
-  LFlat.gltexture := gld_RegisterFlat(R_GetLumpForFlat(APic), true, APic);
+  LFlat.gltexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(APic), true, APic);
   if LFlat.gltexture = nil then
     Exit;
   LFlat.light := LightLevel(ALight + (extralight shl 5));
@@ -313,7 +313,7 @@ begin
       Exit;
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame
-    LFlat.gltexture := gld_RegisterFlat(R_GetLumpForFlat(LSector.ceilingpic), true, LSector.ceilingpic);
+    LFlat.gltexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(LSector.ceilingpic), true, LSector.ceilingpic);
     if LFlat.gltexture = nil then
       Exit;
     LFlat.light := LightLevel(
@@ -358,7 +358,7 @@ begin
       Exit;
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame
-    LFlat.gltexture := gld_RegisterFlat(R_GetLumpForFlat(LSector.floorpic), true, LSector.floorpic);
+    LFlat.gltexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(LSector.floorpic), true, LSector.floorpic);
     if LFlat.gltexture = nil then
       Exit;
 

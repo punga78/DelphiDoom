@@ -762,7 +762,7 @@ begin
       seg.v1.amvalidcount := amvalidcount;
       seg.v2.amvalidcount := amvalidcount;
       lst[2] := seg;
-      lump := R_GetLumpForFlat(ssector.sector.floorpic);
+      lump := TRendererData.R_GetLumpForFlat(ssector.sector.floorpic);
       for j := 2 to ssector.numlines - 1 do
       begin
         Inc(seg);
@@ -840,7 +840,7 @@ begin
         lst[0] := seg;
         Inc(seg);
         lst[2] := seg;
-        lump := R_GetLumpForFlat(ssector.sector.floorpic);
+        lump := TRendererData.R_GetLumpForFlat(ssector.sector.floorpic);
         for j := 2 to ssector.numlines - 1 do
         begin
           Inc(seg);
@@ -900,7 +900,7 @@ begin
   begin
     // Precache floor textures
     for i := 0 to numsectors - 1 do
-      TWadRoutines.W_CacheLumpNum(R_GetLumpForFlat(sectors[i].floorpic), PU_LEVEL);
+      TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(sectors[i].floorpic), PU_LEVEL);
 
     numdssthreads := I_GetNumCPUs;
     if numdssthreads > MAXDSSTHREADS then

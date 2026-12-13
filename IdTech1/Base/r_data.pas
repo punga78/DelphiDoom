@@ -57,32 +57,9 @@ uses
 {$ENDIF}
 
 {$IFNDEF OPENGL}
-
-//==============================================================================
-// R_GetDSs
-//
-// Retrieve ds_sources
-//
-//==============================================================================
-procedure R_GetDSs(const AFlat: integer);
 {$ENDIF}
 
-//==============================================================================
-//
-// R_GetLumpForFlat
-//
-//==============================================================================
-function R_GetLumpForFlat(const AFlat: integer): integer;
-
 {$IFNDEF OPENGL}
-
-//==============================================================================
-// R_GetDCs
-//
-// Retrieve dc_sources
-//
-//==============================================================================
-procedure R_GetDCs(const ATexture: integer; const AColumn: integer);
 {$ENDIF}
 
 //==============================================================================
@@ -338,6 +315,107 @@ type
     /// <summary>The column AColumn (wrapped on the width) of the texture ATexture, ready to draw</summary>
     class function R_GetColumn(const ATexture: integer; AColumn: integer): PByteArray; static;
 {$ENDIF}
+{$IFNDEF OPENGL}
+    //==============================================================================
+    // R_GetDSs
+    //
+    // Retrieve ds_sources
+    //
+    //==============================================================================
+    /// <summary>Sets the span source of a flat</summary>
+    class procedure R_GetDSs(const AFlat: integer); static;
+{$ENDIF}
+    //==============================================================================
+    //
+    // R_GetLumpForFlat
+    //
+    //==============================================================================
+    /// <summary>Lump of the current frame of a flat</summary>
+    class function R_GetLumpForFlat(const AFlat: integer): integer; static;
+{$IFNDEF OPENGL}
+    //==============================================================================
+    // R_GetDCs
+    //
+    // Retrieve dc_sources
+    //
+    //==============================================================================
+    /// <summary>Sets the column source of a texture column</summary>
+    class procedure R_GetDCs(const ATexture: integer; const AColumn: integer); static;
+{$ENDIF}
+    /// <summary>Loads the textures, the flats, the sprites and the colormaps</summary>
+    class procedure R_InitData; static;
+    /// <summary>Takes the loaders of the texture definitions</summary>
+    class procedure R_ConfigureTextureDefs(const ALoader: ITextureDefsLoader; const ATeaserLoader: ITextureDefsLoader = nil); static;
+    /// <summary>Takes the FLATINFO parser, the flat catalog and the PAK file system</summary>
+    class procedure R_ConfigureFlatInfo(const AParser: ITextureDefsFlatInfoParser; const ACatalog: ITextureDefsFlatCatalog;
+      const APakFiles: IPakFileSystem); static;
+    /// <summary>Takes the colour matcher, the colormap preparer and the default palette</summary>
+    class procedure R_ConfigureColormaps(const AMatcher: IColorMatcher; const APreparer: IColormapPreparer;
+      const APalette: IEngineDefaultPalette); static;
+    /// <summary>Takes the painter and the rebuilder of the texture columns</summary>
+    class procedure R_ConfigureComposite(const APainter: IImagingColumnPainter;
+      const ARebuilder: IImagingColumnRebuilder); static;
+    /// <summary>Takes the maker of the sprites of the voxels without a patch</summary>
+    class procedure R_ConfigureVoxelSprites(const ASprites: IEngineVoxelSprites); static;
+    /// <summary>Takes the hash table of the names of flats and textures</summary>
+    class procedure R_ConfigureNameHash(const ATable: IStringHashTable); static;
+    /// <summary>Takes the builder of the column tables of the textures</summary>
+    class procedure R_ConfigureTextureLookup(const ALookup: IRendererTextureLookup); static;
+    /// <summary>Takes the finder of the flat and sprite ranges and the sprite table builder</summary>
+    class procedure R_ConfigureLumpRanges(const ARanges: IRendererLumpRanges;
+      const ASpriteTable: IRendererSpriteTableBuilder); static;
+    /// <summary>Takes the precache planner and the profile of the game</summary>
+    class procedure R_ConfigurePrecache(const APlanner: IRendererPrecachePlanner;
+      const AProfile: TRendererProfile); static;
+    /// <summary>Frees the memory allocated outside the zone</summary>
+    class procedure R_FreeMemory; static;
+    /// <summary>Loads in advance the graphics used by the level</summary>
+    class procedure R_PrecacheLevel; static;
+    /// <summary>Number of the flat named AName</summary>
+    class function R_FlatNumForName(const AName: string): integer; static;
+    /// <summary>As R_FlatNumForName without stopping on a missing flat</summary>
+    class function R_SafeFlatNumForName(const AName: string): integer; static;
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+    /// <summary>Number of the flat of a lump outside the flat markers</summary>
+    class function R_NewFlatNumForLump(const ALump: integer): integer; static;
+{$ENDIF}
+    /// <summary>Number of the texture named AName, -1 when missing</summary>
+    class function R_CheckTextureNumForName(const AName: string): integer; static;
+    /// <summary>As R_CheckTextureNumForName returning the missing texture of the game</summary>
+    class function R_SafeTextureNumForName(const AName: string): integer; static;
+    /// <summary>Name of the texture of a side from its number</summary>
+    class function R_NameForSideTexture(const ASide: SmallInt): char8_t; static;
+    /// <summary>As R_CheckTextureNumForName stopping with an error when missing</summary>
+    class function R_TextureNumForName(const AName: string): integer; static;
+    /// <summary>Resets the data that change with the level</summary>
+    class procedure R_SetupLevel; static;
+{$IF DEFINED(HERETIC)}
+{$ELSEIF DEFINED(HEXEN)}
+    /// <summary>Replaces the colormap of the level with the lump ALumpName</summary>
+    class procedure R_ChangeColormap(const ALumpName: string); static;
+{$ELSEIF DEFINED(STRIFE)}
+{$ELSE}
+{$ENDIF}
+    /// <summary>The rules of the renderer for the game, given by R_ConfigurePrecache</summary>
+    class function R_RendererProfile: TRendererProfile; static;
+  private
+    class function R_NameHash: IStringHashTable; static;
+{$IFNDEF OPENGL}
+    class procedure R_GenerateCompositeInto(const ATextureNumber: integer; ABlock: PByteArray); static;
+    class procedure R_GenerateComposite(const ATextureNumber: integer); static;
+{$ENDIF}
+    class procedure R_GenerateLookup(const ATextureNumber: integer); static;
+    class procedure R_InitTextures(const ALoader: ITextureDefsLoader); static;
+    class function R_FlatTerrainType(const AFlatname: string): integer; static;
+    class procedure R_RetrieveFlatInfo(const AText: string); static;
+    class procedure R_ParseFlatInfoLumps; static;
+    class procedure R_InitFlats; static;
+    class procedure R_InitSpriteLumps; static;
+    class procedure R_SafeFreeMemory; static;
+    class procedure R_InitColormaps; static;
+    class function R_AppendFlat(const ALump: integer): integer; static;
+    class function R_FindOrAppendFlat(const AName: string; const ALump: integer): integer; static;
+    class function R_FindTextureNum(const AName: string): TRendererTextureName; static;
   end;
 
 implementation
@@ -419,13 +497,128 @@ var
   // old global hash of m_hash): every answer is checked against flats[] or textures[]
   name_hash: IStringHashTable = nil;
 
+procedure R_InitData;
+begin
+  TRendererData.R_InitData;
+end;
+
+procedure R_ConfigureTextureDefs(const ALoader: ITextureDefsLoader; const ATeaserLoader: ITextureDefsLoader);
+begin
+  TRendererData.R_ConfigureTextureDefs(ALoader, ATeaserLoader);
+end;
+
+procedure R_ConfigureFlatInfo(
+  const AParser: ITextureDefsFlatInfoParser; const ACatalog: ITextureDefsFlatCatalog; const APakFiles: IPakFileSystem);
+begin
+  TRendererData.R_ConfigureFlatInfo(AParser, ACatalog, APakFiles);
+end;
+
+procedure R_ConfigureColormaps(
+  const AMatcher: IColorMatcher; const APreparer: IColormapPreparer; const APalette: IEngineDefaultPalette);
+begin
+  TRendererData.R_ConfigureColormaps(AMatcher, APreparer, APalette);
+end;
+
+procedure R_ConfigureComposite(const APainter: IImagingColumnPainter; const ARebuilder: IImagingColumnRebuilder);
+begin
+  TRendererData.R_ConfigureComposite(APainter, ARebuilder);
+end;
+
+procedure R_ConfigureVoxelSprites(const ASprites: IEngineVoxelSprites);
+begin
+  TRendererData.R_ConfigureVoxelSprites(ASprites);
+end;
+
+procedure R_ConfigureNameHash(const ATable: IStringHashTable);
+begin
+  TRendererData.R_ConfigureNameHash(ATable);
+end;
+
+procedure R_ConfigureTextureLookup(const ALookup: IRendererTextureLookup);
+begin
+  TRendererData.R_ConfigureTextureLookup(ALookup);
+end;
+
+procedure R_ConfigureLumpRanges(const ARanges: IRendererLumpRanges; const ASpriteTable: IRendererSpriteTableBuilder);
+begin
+  TRendererData.R_ConfigureLumpRanges(ARanges, ASpriteTable);
+end;
+
+procedure R_ConfigurePrecache(const APlanner: IRendererPrecachePlanner; const AProfile: TRendererProfile);
+begin
+  TRendererData.R_ConfigurePrecache(APlanner, AProfile);
+end;
+
+procedure R_FreeMemory;
+begin
+  TRendererData.R_FreeMemory;
+end;
+
+procedure R_PrecacheLevel;
+begin
+  TRendererData.R_PrecacheLevel;
+end;
+
+function R_FlatNumForName(const AName: string): integer;
+begin
+  Result := TRendererData.R_FlatNumForName(AName);
+end;
+
+function R_SafeFlatNumForName(const AName: string): integer;
+begin
+  Result := TRendererData.R_SafeFlatNumForName(AName);
+end;
+
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+function R_NewFlatNumForLump(const ALump: integer): integer;
+begin
+  Result := TRendererData.R_NewFlatNumForLump(ALump);
+end;
+
+{$ENDIF}
+function R_CheckTextureNumForName(const AName: string): integer;
+begin
+  Result := TRendererData.R_CheckTextureNumForName(AName);
+end;
+
+function R_SafeTextureNumForName(const AName: string): integer;
+begin
+  Result := TRendererData.R_SafeTextureNumForName(AName);
+end;
+
+function R_NameForSideTexture(const ASide: SmallInt): char8_t;
+begin
+  Result := TRendererData.R_NameForSideTexture(ASide);
+end;
+
+function R_TextureNumForName(const AName: string): integer;
+begin
+  Result := TRendererData.R_TextureNumForName(AName);
+end;
+
+procedure R_SetupLevel;
+begin
+  TRendererData.R_SetupLevel;
+end;
+
+{$IF DEFINED(HERETIC)}
+{$ELSEIF DEFINED(HEXEN)}
+procedure R_ChangeColormap(const ALumpName: string);
+begin
+  TRendererData.R_ChangeColormap(ALumpName);
+end;
+
+{$ELSEIF DEFINED(STRIFE)}
+{$ELSE}
+{$ENDIF}
+
 //==============================================================================
 //
 // R_ConfigureNameHash
 // The hash table of the names of Framework\MathCore, given by the composition root
 //
 //==============================================================================
-procedure R_ConfigureNameHash(const ATable: IStringHashTable);
+class procedure TRendererData.R_ConfigureNameHash(const ATable: IStringHashTable);
 begin
   name_hash := ATable;
 end;
@@ -436,7 +629,7 @@ end;
 // The builder of the column tables of IdTech1\Renderer, given by the composition root
 //
 //==============================================================================
-procedure R_ConfigureTextureLookup(const ALookup: IRendererTextureLookup);
+class procedure TRendererData.R_ConfigureTextureLookup(const ALookup: IRendererTextureLookup);
 begin
   texture_lookup := ALookup;
 end;
@@ -448,7 +641,7 @@ end;
 // sprite headers, given by the composition root
 //
 //==============================================================================
-procedure R_ConfigureLumpRanges(const ARanges: IRendererLumpRanges;
+class procedure TRendererData.R_ConfigureLumpRanges(const ARanges: IRendererLumpRanges;
   const ASpriteTable: IRendererSpriteTableBuilder);
 begin
   lump_ranges := ARanges;
@@ -461,7 +654,7 @@ end;
 // The planner of what a level uses and the rules of the game, given by the composition root
 //
 //==============================================================================
-procedure R_ConfigurePrecache(const APlanner: IRendererPrecachePlanner;
+class procedure TRendererData.R_ConfigurePrecache(const APlanner: IRendererPrecachePlanner;
   const AProfile: TRendererProfile);
 begin
   precache_planner := APlanner;
@@ -473,7 +666,7 @@ end;
 // R_RendererProfile
 //
 //==============================================================================
-function R_RendererProfile: TRendererProfile;
+class function TRendererData.R_RendererProfile: TRendererProfile;
 begin
   if not Assigned(precache_planner) then
     I_Error('R_RendererProfile(): R_ConfigurePrecache() was not called');
@@ -485,7 +678,7 @@ end;
 // R_NameHash
 //
 //==============================================================================
-function R_NameHash: IStringHashTable;
+class function TRendererData.R_NameHash: IStringHashTable;
 begin
   if not Assigned(name_hash) then
     I_Error('R_NameHash(): R_ConfigureNameHash() was not called');
@@ -499,7 +692,7 @@ end;
 // composition root
 //
 //==============================================================================
-procedure R_ConfigureColormaps(const AMatcher: IColorMatcher; const APreparer: IColormapPreparer;
+class procedure TRendererData.R_ConfigureColormaps(const AMatcher: IColorMatcher; const APreparer: IColormapPreparer;
   const APalette: IEngineDefaultPalette);
 begin
   color_matcher := AMatcher;
@@ -514,12 +707,14 @@ end;
 // composition root
 //
 //==============================================================================
-procedure R_ConfigureComposite(const APainter: IImagingColumnPainter;
+class procedure TRendererData.R_ConfigureComposite(const APainter: IImagingColumnPainter;
   const ARebuilder: IImagingColumnRebuilder);
 begin
   composite_painter := APainter;
   composite_rebuilder := ARebuilder;
 end;
+
+{$IFNDEF OPENGL}
 
 //==============================================================================
 //
@@ -537,7 +732,7 @@ end;
 //  ones are rebuilt from the transparency marks by the rebuilder
 //
 //==============================================================================
-procedure R_GenerateCompositeInto(const ATextureNumber: integer; ABlock: PByteArray);
+class procedure TRendererData.R_GenerateCompositeInto(const ATextureNumber: integer; ABlock: PByteArray);
 var
   LTexture: Ptexture_t;
   LPatch: Ptexpatch_t;
@@ -554,9 +749,12 @@ var
   LComposite: TArray<Byte>;
   LPatchbytes: TArray<Byte>;
   LMarks: TArray<Byte>;
+  LSkipNonPatches: Boolean;
 begin
   if (not Assigned(composite_painter)) or (not Assigned(composite_rebuilder)) then
     I_Error('R_GenerateComposite(): the composite builders are not configured (ComposeEngine was not called)');
+
+  LSkipNonPatches := R_RendererProfile.CompositeSkipsNonPatches;
 
   LTexture := textures[ATextureNumber];
   LTextureWidth := LTexture.width;
@@ -575,14 +773,13 @@ begin
     // Composite the columns together.
     for LIndex := 0 to LTexture.patchcount - 1 do
     begin
-{$IFDEF DOOM}
-      // the same patches that R_GenerateLookup counted: it ignores what is not a patch
-      if (LPatch.patch < 0) or (TWadRoutines.W_LumpFlags(LPatch.patch) and (TYPE_PATCH or TYPE_SPRITE) = 0) then
+      // in Doom the same patches that R_GenerateLookup counted: it ignores what is not a patch
+      if LSkipNonPatches and
+        ((LPatch.patch < 0) or (TWadRoutines.W_LumpFlags(LPatch.patch) and (TYPE_PATCH or TYPE_SPRITE) = 0)) then
       begin
         inc(LPatch);
         Continue;
       end;
-{$ENDIF}
       LRealpatch := TWadRoutines.W_CacheLumpNum(LPatch.patch, PU_STATIC);
       LLumpSize := TWadRoutines.W_LumpLength(LPatch.patch);
       SetLength(LPatchbytes, LLumpSize);
@@ -633,7 +830,7 @@ end;
 //  and each column is cached.
 //
 //==============================================================================
-procedure R_GenerateComposite(const ATextureNumber: integer);
+class procedure TRendererData.R_GenerateComposite(const ATextureNumber: integer);
 var
   LBlock: PByteArray;
 begin
@@ -645,13 +842,14 @@ begin
   //  it is purgable from zone memory.
   Z_ChangeTag(LBlock, PU_CACHE);
 end;
+{$ENDIF}
 
 //==============================================================================
 //
 // R_GenerateLookup
 //
 //==============================================================================
-procedure R_GenerateLookup(const ATextureNumber: integer);
+class procedure TRendererData.R_GenerateLookup(const ATextureNumber: integer);
 var
   LTexture: Ptexture_t;
   LPatch: Ptexpatch_t;
@@ -758,14 +956,14 @@ begin
 
   if LLump > 0 then
   begin
-    result := R_GetFixedColumn(PByteArray(NativeInt(TWadRoutines.W_CacheLumpNum(LLump, PU_LEVEL)) + LOffset), ATexture, AColumn, false);
+    result := TRendererFixedColumns.R_GetFixedColumn(PByteArray(NativeInt(TWadRoutines.W_CacheLumpNum(LLump, PU_LEVEL)) + LOffset), ATexture, AColumn, false);
     exit;
   end;
 
   if not Assigned(texturecomposite[ATexture]) then
     R_GenerateComposite(ATexture);
 
-  result := R_GetFixedColumn(PByteArray(NativeInt(texturecomposite[ATexture]) + LOffset), ATexture, AColumn, true);
+  result := TRendererFixedColumns.R_GetFixedColumn(PByteArray(NativeInt(texturecomposite[ATexture]) + LOffset), ATexture, AColumn, true);
 end;
 {$ENDIF}
 
@@ -776,7 +974,7 @@ end;
 // R_GetDSs
 //
 //==============================================================================
-procedure R_GetDSs(const AFlat: integer);
+class procedure TRendererData.R_GetDSs(const AFlat: integer);
 var
   LLump: integer;
 begin
@@ -797,7 +995,7 @@ end;
 // R_GetLumpForFlat
 //
 //==============================================================================
-function R_GetLumpForFlat(const AFlat: integer): integer;
+class function TRendererData.R_GetLumpForFlat(const AFlat: integer): integer;
 begin
   result := flats[flats[AFlat].translation].lump;
 end;
@@ -809,7 +1007,7 @@ end;
 // R_GetDCs
 //
 //==============================================================================
-procedure R_GetDCs(const ATexture: integer; const AColumn: integer);
+class procedure TRendererData.R_GetDCs(const ATexture: integer; const AColumn: integer);
 begin
   if videomode = vm8bit then
     dc_source := TRendererData.R_GetColumn(ATexture, AColumn)
@@ -827,7 +1025,7 @@ end;
 //  Strife teaser
 //
 //==============================================================================
-procedure R_InitTextures(const ALoader: ITextureDefsLoader);
+class procedure TRendererData.R_InitTextures(const ALoader: ITextureDefsLoader);
 var
   LTexture: Ptexture_t;
   LPatch: Ptexpatch_t;
@@ -1026,7 +1224,7 @@ end;
 // R_ConfigureTextureDefs
 //
 //==============================================================================
-procedure R_ConfigureTextureDefs(const ALoader: ITextureDefsLoader; const ATeaserLoader: ITextureDefsLoader);
+class procedure TRendererData.R_ConfigureTextureDefs(const ALoader: ITextureDefsLoader; const ATeaserLoader: ITextureDefsLoader);
 begin
   texturedefs_loader := ALoader;
   texturedefs_teaserloader := ATeaserLoader;
@@ -1068,7 +1266,7 @@ const
 // JVAL: 9 December 2007, Added terrain types
 //
 //==============================================================================
-function R_FlatTerrainType(const AFlatname: string): integer;
+class function TRendererData.R_FlatTerrainType(const AFlatname: string): integer;
 begin
   result := TERRAIN_FLOORS[TTerrainTables.KindForName(TERRAIN_GAME, strupper(AFlatname))];
 end;
@@ -1078,7 +1276,7 @@ end;
 // R_ConfigureVoxelSprites
 //
 //==============================================================================
-procedure R_ConfigureVoxelSprites(const ASprites: IEngineVoxelSprites);
+class procedure TRendererData.R_ConfigureVoxelSprites(const ASprites: IEngineVoxelSprites);
 begin
   voxel_sprites := ASprites;
 end;
@@ -1090,7 +1288,7 @@ end;
 // the engine, given by the composition root
 //
 //==============================================================================
-procedure R_ConfigureFlatInfo(const AParser: ITextureDefsFlatInfoParser; const ACatalog: ITextureDefsFlatCatalog;
+class procedure TRendererData.R_ConfigureFlatInfo(const AParser: ITextureDefsFlatInfoParser; const ACatalog: ITextureDefsFlatCatalog;
   const APakFiles: IPakFileSystem);
 begin
   flatinfo_parser := AParser;
@@ -1109,7 +1307,7 @@ var
 // R_RetrieveFlatInfo
 //
 //==============================================================================
-procedure R_RetrieveFlatInfo(const AText: string);
+class procedure TRendererData.R_RetrieveFlatInfo(const AText: string);
 begin
   if fl_text = '' then
     fl_text := AText
@@ -1124,7 +1322,7 @@ end;
 // (it was in r_flatinfo.pas)
 //
 //==============================================================================
-procedure R_ParseFlatInfoLumps;
+class procedure TRendererData.R_ParseFlatInfoLumps;
 var
   LIndex: integer;
   LSizes: TArray<TTextureDefsFlatSize>;
@@ -1154,7 +1352,7 @@ end;
 // R_InitFlats
 //
 //==============================================================================
-procedure R_InitFlats;
+class procedure TRendererData.R_InitFlats;
 var
   LIndex: integer;
   LFlat: Pflat_t;
@@ -1173,11 +1371,7 @@ begin
   numflats := lastflat - firstflat + 1;
 
   // Create translation table for global animation.
-{$IFDEF STRIFE}
-  flats := malloc(numflats * SizeOf(pointer));
-{$ELSE}
   flats := mallocz(numflats * SizeOf(pointer));
-{$ENDIF}
 
   for LIndex := 0 to numflats - 1 do
   begin
@@ -1201,7 +1395,7 @@ end;
 //  just for having the header info ready during rendering.
 //
 //==============================================================================
-procedure R_InitSpriteLumps;
+class procedure TRendererData.R_InitSpriteLumps;
 var
   LIndex: integer;
   LRange: TRendererLumpRange;
@@ -1246,7 +1440,7 @@ end;
 // JVAL: Free memory allocated without using zone
 //
 //==============================================================================
-procedure R_SafeFreeMemory;
+class procedure TRendererData.R_SafeFreeMemory;
 var
   LIndex: integer;
 begin
@@ -1290,7 +1484,7 @@ end;
 // R_FreeMemory
 //
 //==============================================================================
-procedure R_FreeMemory;
+class procedure TRendererData.R_FreeMemory;
 var
   LIndex: integer;
 begin
@@ -1338,7 +1532,7 @@ end;
 // R_InitColormaps
 //
 //==============================================================================
-procedure R_InitColormaps;
+class procedure TRendererData.R_InitColormaps;
 var
   LLump: integer;
   LLength: integer;
@@ -1421,7 +1615,7 @@ end;
 // R_ChangeColormap
 //
 //==============================================================================
-procedure R_ChangeColormap(const ALumpName: string);
+class procedure TRendererData.R_ChangeColormap(const ALumpName: string);
 var
   LLump: integer;
   LLength: integer;
@@ -1456,7 +1650,7 @@ end;
 // Must be called after W_Init.
 //
 //==============================================================================
-procedure R_InitData;
+class procedure TRendererData.R_InitData;
 begin
   TRendererHires.R_InitHiRes;
 {$IFDEF STRIFE}
@@ -1484,7 +1678,7 @@ end;
 // The fields that are not written here are zero: size 0 means no FLATINFO size
 //
 //==============================================================================
-function R_AppendFlat(const ALump: integer): integer;
+class function TRendererData.R_AppendFlat(const ALump: integer): integer;
 begin
   result := numflats;
   realloc(pointer(flats), numflats * SizeOf(pointer), (numflats + 1) * SizeOf(pointer));
@@ -1506,7 +1700,7 @@ end;
 // it: the search of IdTech1\Renderer on flats[], the hash of the names stays here
 //
 //==============================================================================
-function R_FindOrAppendFlat(const AName: string; const ALump: integer): integer;
+class function TRendererData.R_FindOrAppendFlat(const AName: string; const ALump: integer): integer;
 var
   LText: string;
 begin
@@ -1526,15 +1720,14 @@ end;
 // Retrieval, get a flat number for a flat name.
 //
 //==============================================================================
-function R_FlatNumForName(const AName: string): integer;
+class function TRendererData.R_FlatNumForName(const AName: string): integer;
 var
   LIndex: integer;
 begin
-{$IFDEF STRIFE}
-  LIndex := TWadRoutines.W_CheckNumForName(AName, TYPE_FLOOR);
-{$ELSE}
-  LIndex := TWadRoutines.W_CheckNumForName2(AName, firstflat, lastflat);
-{$ENDIF}
+  if R_RendererProfile.FlatsByFloorMarker then
+    LIndex := TWadRoutines.W_CheckNumForName(AName, TYPE_FLOOR)
+  else
+    LIndex := TWadRoutines.W_CheckNumForName2(AName, firstflat, lastflat);
   if LIndex > -1 then
     result := LIndex - firstflat
   else
@@ -1556,7 +1749,7 @@ end;
 // R_SafeFlatNumForName
 //
 //==============================================================================
-function R_SafeFlatNumForName(const AName: string): integer;
+class function TRendererData.R_SafeFlatNumForName(const AName: string): integer;
 var
   LIndex: integer;
 begin
@@ -1582,7 +1775,7 @@ end;
 // R_NewFlatNumForLump
 //
 //==============================================================================
-function R_NewFlatNumForLump(const ALump: integer): integer;
+class function TRendererData.R_NewFlatNumForLump(const ALump: integer): integer;
 begin
   if (ALump >= firstflat) and (ALump <= lastflat) then
     result := ALump - firstflat
@@ -1603,7 +1796,7 @@ end;
 // The search of IdTech1\Renderer on textures[]; the hash of the names stays here
 //
 //==============================================================================
-function R_FindTextureNum(const AName: string): TRendererTextureName;
+class function TRendererData.R_FindTextureNum(const AName: string): TRendererTextureName;
 begin
   // the name is the first field of texture_t: the library reads it through textures[]
   Result := TRendererTextureNameSearch.Find(AName, PRendererTextureNameList(textures), numtextures, R_NameHash);
@@ -1618,7 +1811,7 @@ end;
 // Filter out NoTexture indicator.
 //
 //==============================================================================
-function R_CheckTextureNumForName(const AName: string): integer;
+class function TRendererData.R_CheckTextureNumForName(const AName: string): integer;
 var
   LName: TRendererTextureName;
 begin
@@ -1635,7 +1828,7 @@ end;
 // R_SafeTextureNumForName
 //
 //==============================================================================
-function R_SafeTextureNumForName(const AName: string): integer;
+class function TRendererData.R_SafeTextureNumForName(const AName: string): integer;
 var
   LName: TRendererTextureName;
 begin
@@ -1672,7 +1865,7 @@ end;
 //  aborts with error message.
 //
 //==============================================================================
-function R_TextureNumForName(const AName: string): integer;
+class function TRendererData.R_TextureNumForName(const AName: string): integer;
 begin
   result := R_CheckTextureNumForName(AName);
 
@@ -1685,7 +1878,7 @@ end;
 // R_NameForSideTexture
 //
 //==============================================================================
-function R_NameForSideTexture(const ASide: SmallInt): char8_t;
+class function TRendererData.R_NameForSideTexture(const ASide: SmallInt): char8_t;
 begin
   ZeroMemory(@result, SizeOf(Result));
   Result[0] := '-';
@@ -1716,7 +1909,7 @@ end;
 // Preloads all relevant graphics for the level.
 //
 //==============================================================================
-procedure R_PrecacheLevel;
+class procedure TRendererData.R_PrecacheLevel;
 var
   LPlan: TRendererPrecachePlan;
   LPlaninput: TRendererPrecacheInput;
@@ -1893,7 +2086,7 @@ end;
 // R_SetupLevel
 //
 //==============================================================================
-procedure R_SetupLevel;
+class procedure TRendererData.R_SetupLevel;
 begin
   maxvisplane := -1;
 {$IFNDEF OPENGL}
@@ -1906,4 +2099,3 @@ begin
 end;
 
 end.
-

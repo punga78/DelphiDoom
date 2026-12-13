@@ -27,13 +27,14 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_things_sortvissprites;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  r_defs,
   DelphiDoom.Renderer.Intf;
 
 //==============================================================================
@@ -64,7 +65,6 @@ procedure R_InitSpriteSort;
 //==============================================================================
 procedure R_ShutDownSpriteSort;
 
-
 //==============================================================================
 //
 // R_ConfigureSpriteSort
@@ -73,13 +73,33 @@ procedure R_ShutDownSpriteSort;
 //==============================================================================
 procedure R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy);
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererSpriteSort = class sealed
+  public
+    /// <summary>Sorts the sprites of the frame by scale</summary>
+    class procedure R_SortVisSprites; static;
+    /// <summary>As R_SortVisSprites with the worker threads</summary>
+    class procedure R_SortVisSpritesMT; static;
+    /// <summary>Creates the worker threads of the sprite sort</summary>
+    class procedure R_InitSpriteSort; static;
+    /// <summary>Frees the worker threads of the sprite sort</summary>
+    class procedure R_ShutDownSpriteSort; static;
+    /// <summary>Takes the sorting strategy of the sprites</summary>
+    class procedure R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy); static;
+  private // not strict: the unit reaches them outside the class too
+    class function getvissortscale(const AVis: Pvissprite_t): integer; static;
+  end;
+
 implementation
 
 uses
   d_delphi,
   i_system,
   p_mobj_h,
-  r_defs,
   r_things,
   DelphiDoom.Renderer.Types;
 
@@ -88,12 +108,37 @@ var
   // the sprites with their keys, for the sorters (it grows, it is not allocated for a frame)
   sort_items: TArray<TRendererSortItem>;
 
+procedure R_SortVisSprites;
+begin
+  TRendererSpriteSort.R_SortVisSprites;
+end;
+
+procedure R_SortVisSpritesMT;
+begin
+  TRendererSpriteSort.R_SortVisSpritesMT;
+end;
+
+procedure R_InitSpriteSort;
+begin
+  TRendererSpriteSort.R_InitSpriteSort;
+end;
+
+procedure R_ShutDownSpriteSort;
+begin
+  TRendererSpriteSort.R_ShutDownSpriteSort;
+end;
+
+procedure R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy);
+begin
+  TRendererSpriteSort.R_ConfigureSpriteSort(APolicy);
+end;
+
 //==============================================================================
 //
 // R_ConfigureSpriteSort
 //
 //==============================================================================
-procedure R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy);
+class procedure TRendererSpriteSort.R_ConfigureSpriteSort(const APolicy: IRendererSpriteSortPolicy);
 begin
   sort_policy := APolicy;
 end;
@@ -104,13 +149,13 @@ end;
 // R_SortVisSprites
 //
 //==============================================================================
-function getvissortscale(const vis: Pvissprite_t): integer;
+class function TRendererSpriteSort.getvissortscale(const AVis: Pvissprite_t): integer;
 begin
-  result := vis.scale;
+  result := AVis.scale;
 {$IFDEF HEXEN}
-  if vis.mo.flags2 and MF2_DROPPED <> 0 then
+  if AVis.mo.flags2 and MF2_DROPPED <> 0 then
 {$ELSE}
-  if vis.mobjflags and MF_DROPPED <> 0 then
+  if AVis.mobjflags and MF_DROPPED <> 0 then
 {$ENDIF}
     inc(result);
 end;
@@ -120,39 +165,39 @@ end;
 // R_SortVisSprites
 //
 //==============================================================================
-procedure R_SortVisSprites;
+class procedure TRendererSpriteSort.R_SortVisSprites;
 var
-  i: integer;
-  sorter: IRendererSpriteSorter;
+  LI: integer;
+  LSorter: IRendererSpriteSorter;
 begin
   if vissprite_p < 2 then
     exit;
 
-  if sort_policy = nil then
+  if not Assigned(sort_policy) then
     I_Error('R_SortVisSprites(): R_ConfigureSpriteSort() was not called');
 
   // The order is made by the sorter that fits the number of sprites (IdTech1\Renderer): here
   //  the sprites go in with their keys and come back in order.
-  sorter := sort_policy.Select(vissprite_p);
+  LSorter := sort_policy.Select(vissprite_p);
   if Length(sort_items) < vissprite_p then
     SetLength(sort_items, vissprite_p + 128);
-  if sorter.UsesDroppedAdjustment then
-    for i := 0 to vissprite_p - 1 do
+  if LSorter.UsesDroppedAdjustment then
+    for LI := 0 to vissprite_p - 1 do
     begin
-      sort_items[i].Key := getvissortscale(vissprites[i]);
-      sort_items[i].Item := vissprites[i];
+      sort_items[LI].Key := getvissortscale(vissprites[LI]);
+      sort_items[LI].Item := vissprites[LI];
     end
   else
-    for i := 0 to vissprite_p - 1 do
+    for LI := 0 to vissprite_p - 1 do
     begin
-      sort_items[i].Key := vissprites[i].scale;
-      sort_items[i].Item := vissprites[i];
+      sort_items[LI].Key := vissprites[LI].scale;
+      sort_items[LI].Item := vissprites[LI];
     end;
 
-  sorter.Sort(@sort_items[0], vissprite_p);
+  LSorter.Sort(@sort_items[0], vissprite_p);
 
-  for i := 0 to vissprite_p - 1 do
-    vissprites[i] := Pvissprite_t(sort_items[i].Item);
+  for LI := 0 to vissprite_p - 1 do
+    vissprites[LI] := Pvissprite_t(sort_items[LI].Item);
 end;
 
 //
@@ -165,12 +210,12 @@ end;
 // R_SortVisSpritesMT
 //
 //==============================================================================
-procedure R_SortVisSpritesMT;
+class procedure TRendererSpriteSort.R_SortVisSpritesMT;
 begin
   // Allocating temp space before activating the thread.
   // This is to speed up FastMM memory manager, since we don't have to
   // set the 'ismultithread' flag to true.
-  if sort_policy = nil then
+  if not Assigned(sort_policy) then
     I_Error('R_SortVisSpritesMT(): R_ConfigureSpriteSort() was not called');
   sort_policy.Reserve(vissprite_p);
   if Length(sort_items) < vissprite_p then
@@ -182,9 +227,9 @@ end;
 // R_InitSpriteSort
 //
 //==============================================================================
-procedure R_InitSpriteSort;
+class procedure TRendererSpriteSort.R_InitSpriteSort;
 begin
-  if sort_policy <> nil then
+  if Assigned(sort_policy) then
     sort_policy.Release;
   sort_items := nil;
 end;
@@ -194,9 +239,9 @@ end;
 // R_ShutDownSpriteSort
 //
 //==============================================================================
-procedure R_ShutDownSpriteSort;
+class procedure TRendererSpriteSort.R_ShutDownSpriteSort;
 begin
-  if sort_policy <> nil then
+  if Assigned(sort_policy) then
     sort_policy.Release;
   sort_items := nil;
 end;

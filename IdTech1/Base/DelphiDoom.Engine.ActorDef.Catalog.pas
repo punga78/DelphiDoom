@@ -137,7 +137,7 @@ end;
 
 function TEngineActorDefCatalog.RenderStyleToken(const AName: string): string;
 begin
-  Result := renderstyle_tokens[Ord(R_GetRenderstyleForName(AName))];
+  Result := renderstyle_tokens[Ord(TRendererRenderStyles.R_GetRenderstyleForName(AName))];
 end;
 
 function TEngineActorDefCatalog.GenderName(const AName: string): string;

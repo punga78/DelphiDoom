@@ -112,10 +112,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep2 := w.dc_iscale;
@@ -130,10 +130,10 @@ begin
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep3 := w.dc_iscale;
@@ -148,10 +148,10 @@ begin
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep4 := w.dc_iscale;
@@ -166,10 +166,10 @@ begin
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep5 := w.dc_iscale;
@@ -184,10 +184,10 @@ begin
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep6 := w.dc_iscale;
@@ -202,10 +202,10 @@ begin
   if lfactor6 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep7 := w.dc_iscale;
@@ -220,10 +220,10 @@ begin
   if lfactor7 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep8 := w.dc_iscale;
@@ -238,10 +238,10 @@ begin
   if lfactor8 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor8, bf_r8, bf_g8, bf_b8)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor8, bf_r8, bf_g8, bf_b8)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor8, bf_r8, bf_g8, bf_b8, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor8, bf_r8, bf_g8, bf_b8, w.dc_fog);  // JVAL: Mars fog sectors
 
   swidth := SCREENWIDTH32PITCH - (MAXBATCHWALLS - 1) * SizeOf(LongWord);
 
@@ -409,10 +409,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep2 := w.dc_iscale;
@@ -427,10 +427,10 @@ begin
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep3 := w.dc_iscale;
@@ -445,10 +445,10 @@ begin
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep4 := w.dc_iscale;
@@ -463,10 +463,10 @@ begin
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep5 := w.dc_iscale;
@@ -481,10 +481,10 @@ begin
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep6 := w.dc_iscale;
@@ -499,10 +499,10 @@ begin
   if lfactor6 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep7 := w.dc_iscale;
@@ -517,10 +517,10 @@ begin
   if lfactor7 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor7, bf_r7, bf_g7, bf_b7, w.dc_fog);  // JVAL: Mars fog sectors
 
   swidth := SCREENWIDTH32PITCH - 6 * SizeOf(LongWord);
 
@@ -685,10 +685,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep2 := w.dc_iscale;
@@ -703,10 +703,10 @@ begin
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep3 := w.dc_iscale;
@@ -721,10 +721,10 @@ begin
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep4 := w.dc_iscale;
@@ -739,10 +739,10 @@ begin
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep5 := w.dc_iscale;
@@ -757,10 +757,10 @@ begin
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep6 := w.dc_iscale;
@@ -775,10 +775,10 @@ begin
   if lfactor6 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor6, bf_r6, bf_g6, bf_b6, w.dc_fog);  // JVAL: Mars fog sectors
 
   swidth := SCREENWIDTH32PITCH - 5 * SizeOf(LongWord);
 
@@ -941,10 +941,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep2 := w.dc_iscale;
@@ -959,10 +959,10 @@ begin
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep3 := w.dc_iscale;
@@ -977,10 +977,10 @@ begin
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep4 := w.dc_iscale;
@@ -995,10 +995,10 @@ begin
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep5 := w.dc_iscale;
@@ -1013,10 +1013,10 @@ begin
   if lfactor5 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor5, bf_r5, bf_g5, bf_b5, w.dc_fog);  // JVAL: Mars fog sectors
 
   swidth := SCREENWIDTH32PITCH - 4 * SizeOf(LongWord);
 
@@ -1177,10 +1177,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep2 := w.dc_iscale;
@@ -1195,10 +1195,10 @@ begin
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep3 := w.dc_iscale;
@@ -1213,10 +1213,10 @@ begin
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep4 := w.dc_iscale;
@@ -1231,10 +1231,10 @@ begin
   if lfactor4 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor4, bf_r4, bf_g4, bf_b4, w.dc_fog);  // JVAL: Mars fog sectors
 
   swidth := SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
 
@@ -1400,10 +1400,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep2 := w.dc_iscale;
@@ -1418,10 +1418,10 @@ begin
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep3 := w.dc_iscale;
@@ -1436,10 +1436,10 @@ begin
   if lfactor3 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor3, bf_r3, bf_g3, bf_b3, w.dc_fog);  // JVAL: Mars fog sectors
 
   swidth := SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
 
@@ -1592,10 +1592,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors
   inc(w);
 
   fracstep2 := w.dc_iscale;
@@ -1610,10 +1610,10 @@ begin
   if lfactor2 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors);
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor2, bf_r2, bf_g2, bf_b2, w.dc_fog);  // JVAL: Mars fog sectors);
 
   swidth := SCREENWIDTH32PITCH - SizeOf(LongWord);
 
@@ -1737,10 +1737,10 @@ begin
   if lfactor1 >= 0 then
   {$IFDEF HEXEN}
     if LevelUseFog then
-      R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
+      TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1)
     else
   {$ENDIF}
-    R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors);
+    TRendererPrecalc.R_GetPrecalc32Tables(lfactor1, bf_r1, bf_g1, bf_b1, w.dc_fog);  // JVAL: Mars fog sectors);
 
   swidth := SCREENWIDTH32PITCH;
 

@@ -1,66 +1,66 @@
-      y := f3d_ylookup[i];
-      idx := viewwindowx + (y + viewwindowy) * SCREENWIDTH + start;
-      src := @screens[SCN_FG][idx];
-      memcpy(buffer, src, range);
-      idx := viewwindowx + (i + viewwindowy) * SCREENWIDTH + start;
-      dest := @screens[SCN_FG][idx];
-      fracstep := f3d.fracstep[y];
-      frac := f3d.left[y] * FRACUNIT + start * (fracstep - FRACUNIT);
-      if frac < 0 then
-        frac := 0;
-      limit := @PByteArray(dest)[range];
-      limit2 := PByte(NativeInt(limit) - 16);
+      LY := LF3d_ylookup[LI];
+      LIdx := viewwindowx + (LY + viewwindowy) * SCREENWIDTH + AStart;
+      LSrc := @screens[SCN_FG][LIdx];
+      memcpy(ABuffer, LSrc, LRange);
+      LIdx := viewwindowx + (LI + viewwindowy) * SCREENWIDTH + AStart;
+      LDest := @screens[SCN_FG][LIdx];
+      LFracstep := LF3d.fracstep[LY];
+      LFrac := LF3d.left[LY] * FRACUNIT + AStart * (LFracstep - FRACUNIT);
+      if LFrac < 0 then
+        LFrac := 0;
+      LLimit := @PByteArray(LDest)[LRange];
+      LLimit2 := PByte(NativeInt(LLimit) - 16);
 
-      while NativeInt(dest) < NativeInt(limit2) do
+      while NativeInt(LDest) < NativeInt(LLimit2) do
       begin
-        fb.byte1 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte2 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte3 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte4 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        PLongWord(dest)^ := PLongWord(@fb)^;
-        Inc(dest, 4);
+        LFb.byte1 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte2 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte3 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte4 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        Inc(LDest, 4);
 
-        fb.byte1 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte2 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte3 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte4 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        PLongWord(dest)^ := PLongWord(@fb)^;
-        Inc(dest, 4);
+        LFb.byte1 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte2 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte3 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte4 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        Inc(LDest, 4);
 
-        fb.byte1 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte2 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte3 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte4 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        PLongWord(dest)^ := PLongWord(@fb)^;
-        Inc(dest, 4);
+        LFb.byte1 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte2 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte3 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte4 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        Inc(LDest, 4);
 
-        fb.byte1 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte2 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte3 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        fb.byte4 := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        PLongWord(dest)^ := PLongWord(@fb)^;
-        Inc(dest, 4);
+        LFb.byte1 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte2 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte3 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        LFb.byte4 := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        PLongWord(LDest)^ := PLongWord(@LFb)^;
+        Inc(LDest, 4);
       end;
 
-      while NativeInt(dest) < NativeInt(limit) do
+      while NativeInt(LDest) < NativeInt(LLimit) do
       begin
-        dest^ := buffer[frac div FRACUNIT];
-        frac := frac + fracstep;
-        Inc(dest);
+        LDest^ := ABuffer[LFrac div FRACUNIT];
+        LFrac := LFrac + LFracstep;
+        Inc(LDest);
       end;
