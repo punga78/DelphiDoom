@@ -213,13 +213,13 @@ end;
 
 procedure NewAdded(ANode: PThinkerNode);
 begin
-  if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
+  if @ANode.Think = @P_MobjThinker then
     LogMobjAdded(Pmobj_t(ANode));
 end;
 
 procedure NewRemoved(ANode: PThinkerNode);
 begin
-  if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
+  if @ANode.Think = @P_MobjThinker then
     LogMobjRemoved(Pmobj_t(ANode));
 end;
 
@@ -232,7 +232,7 @@ function NewRunsWhenFrozen(ANode: PThinkerNode): Boolean;
 begin
   Inc(FilterCalls);
   Result := False;
-  if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
+  if @ANode.Think = @P_MobjThinker then
     if (Pmobj_t(ANode).player <> nil) or (Pmobj_t(ANode).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
       Result := True;
 end;
@@ -279,15 +279,15 @@ begin
     TTestNodeKind.Plain:
       Result.Mobj.thinker._function.acp1 := SectorThink;
     TTestNodeKind.MapObject:
-      @Result.Mobj.thinker._function.acp1 := @TMobjBaseRoutines.P_MobjThinker;
+      @Result.Mobj.thinker._function.acp1 := @P_MobjThinker;
     TTestNodeKind.PlayerObject:
       begin
-        @Result.Mobj.thinker._function.acp1 := @TMobjBaseRoutines.P_MobjThinker;
+        @Result.Mobj.thinker._function.acp1 := @P_MobjThinker;
         Result.Mobj.player := Result;
       end;
     TTestNodeKind.UnfrozenObject:
       begin
-        @Result.Mobj.thinker._function.acp1 := @TMobjBaseRoutines.P_MobjThinker;
+        @Result.Mobj.thinker._function.acp1 := @P_MobjThinker;
         Result.Mobj.flags3_ex := MF3_EX_NOTIMEFREEZE or 1;
       end;
   end;
