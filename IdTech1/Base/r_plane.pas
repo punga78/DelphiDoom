@@ -1597,7 +1597,7 @@ begin
             dc_texturemod := 0;
             dc_mod := 0;
             dc_x := x;
-            R_GetDCs(SkyTexture, angle);
+            TRendererData.R_GetDCs(SkyTexture, angle);
             if videomode = vm32bit then
 {$ELSE}
             angle := (viewangle + xtoviewangle[x]) div ANGLETOSKYUNIT;
@@ -1635,7 +1635,7 @@ begin
             end;
             dc_x := x;
 {$IF DEFINED(HERETIC)}
-            R_GetDCs(skytexture, angle);
+            TRendererData.R_GetDCs(skytexture, angle);
             // Sky is allways drawn full bright,
             //  i.e. colormaps[0] is used.
             //  Because of this hack, sky is not affected
@@ -1643,7 +1643,7 @@ begin
             // JVAL
             //  call skycolfunc(), not colfunc(), does not use colormaps!
 {$ELSEIF DEFINED(HEXEN)}
-            R_GetDCs(Sky2Texture, angle);
+            TRendererData.R_GetDCs(Sky2Texture, angle);
 
             if videomode = vm32bit then
             begin
@@ -1669,7 +1669,7 @@ begin
             end;
 
 {$ELSEIF DEFINED(STRIFE)}
-            R_GetDCs(skytexture, angle);
+            TRendererData.R_GetDCs(skytexture, angle);
             // Sky is always drawn full bright,
             //  i.e. colormaps[0] is used.
             //  Because of this hack, sky is not affected
@@ -1677,7 +1677,7 @@ begin
             // JVAL
             //  call skycolfunc(), not colfunc(), does not use colormaps!
 {$ELSE}
-            R_GetDCs(skytexture1, angle);
+            TRendererData.R_GetDCs(skytexture1, angle);
             // Sky is always drawn full bright,
             //  i.e. colormaps[0] is used.
             //  Because of this hack, sky is not affected
@@ -1728,7 +1728,7 @@ begin
             dc_mod := dc_texturemod;
           end;
           dc_x := x;
-          R_GetDCs(skytex, angle);
+          TRendererData.R_GetDCs(skytex, angle);
           // Sky is always drawn full bright,
           //  i.e. colormaps[0] is used.
           //  Because of this hack, sky is not affected
@@ -1745,7 +1745,7 @@ begin
   end;
 
   // regular flat
-  R_GetDSs(pl.picnum);
+  TRendererData.R_GetDSs(pl.picnum);
 {$IFDEF HEXEN}
   // JVAL SOS
   R_CalcPlaneOffsets(pl);

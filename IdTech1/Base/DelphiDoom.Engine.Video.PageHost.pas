@@ -182,7 +182,7 @@ function TEngineVideoPageHost.ShrinkFlat(const AName: string; const ASize: Integ
 var
   LFlat: Pointer;
 begin
-  LFlat := TWadRoutines.W_CacheLumpNum(R_GetLumpForFlat(R_FlatNumForName(AName)), PU_STATIC);
+  LFlat := TWadRoutines.W_CacheLumpNum(TRendererData.R_GetLumpForFlat(R_FlatNumForName(AName)), PU_STATIC);
   Result := V_ShrinkFlatTo64x64(LFlat, ASize, ADest);
   Z_ChangeTag(LFlat, PU_CACHE);
 end;

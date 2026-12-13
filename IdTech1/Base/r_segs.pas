@@ -371,7 +371,7 @@ begin
   backsector := curline.backsector;
   texnum := texturetranslation[curline.sidedef.midtexture];
 
-  R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
+  TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
   use32bittexture := (videomode = vm32bit) and (integer(textures[texnum].texture32) > $1);
   if use32bittexture then
   begin
@@ -576,7 +576,7 @@ begin
       begin
         dc_mod := 0;
         dc_texturemod := maskedtexturecol[dc_x] and (DC_HIRESFACTOR - 1);
-        R_GetDCs(texnum, texturecolumn);
+        TRendererData.R_GetDCs(texnum, texturecolumn);
         TRendererThings.R_DrawMaskedColumn2(mc2height, spryscale);
       end
       else

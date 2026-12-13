@@ -254,7 +254,7 @@ begin
     cachemiss := true;
   end;
   pds := ds32cache[hash];
-  lump := R_GetLumpForFlat(flat);
+  lump := TRendererData.R_GetLumpForFlat(flat);
   if cachemiss or (pds.lump <> lump) then
   begin
     // JVAL

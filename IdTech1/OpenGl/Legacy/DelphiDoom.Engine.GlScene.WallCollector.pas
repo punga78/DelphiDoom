@@ -686,7 +686,7 @@ begin
         begin
           LWall.ytop := LCeilingHeight / MAP_SCALE + SMALL_DELTA;
           LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
-          LTexture := gld_RegisterFlat(R_GetLumpForFlat(ASeg.backsector.ceilingpic), true, ASeg.backsector.ceilingpic);
+          LTexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.ceilingpic), true, ASeg.backsector.ceilingpic);
           if LTexture <> nil then
           begin
             LWall.flag := GLDWF_TOPFLUD;
@@ -792,7 +792,7 @@ bottomtexture:
         LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
         if LWall.ytop <= FCameraZ then
         begin
-          LTexture := gld_RegisterFlat(R_GetLumpForFlat(ASeg.backsector.floorpic), true, ASeg.backsector.floorpic);
+          LTexture := gld_RegisterFlat(TRendererData.R_GetLumpForFlat(ASeg.backsector.floorpic), true, ASeg.backsector.floorpic);
           if LTexture <> nil then
           begin
             LWall.flag := GLDWF_BOTFLUD;

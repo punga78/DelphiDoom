@@ -928,7 +928,7 @@ begin
     end;
   end;
 
-  R_GetDSs(pl.picnum);
+  TRendererData.R_GetDSs(pl.picnum);
 
   light := _SHR(pl.lightlevel, LIGHTSEGSHIFT) + extralight;
 

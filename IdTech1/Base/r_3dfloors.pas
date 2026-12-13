@@ -302,7 +302,7 @@ begin
   curline := ds.curline;
   texnum := texturetranslation[midside.midtexture];
 
-  R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
+  TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
   lightnum := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
 
@@ -466,7 +466,7 @@ begin
         begin
           dc_mod := 0;
           dc_texturemod := maskedtexturecol[dc_x] and (DC_HIRESFACTOR - 1);
-          R_GetDCs(texnum, texturecolumn);
+          TRendererData.R_GetDCs(texnum, texturecolumn);
         end
         else
         begin
@@ -530,7 +530,7 @@ begin
   curline := ds.curline;
   texnum := texturetranslation[midside.midtexture];
 
-  R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
+  TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
   lightnum[0] := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
   lightnum[1] := _SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
@@ -737,7 +737,7 @@ begin
       begin
         dc_mod := 0;
         dc_texturemod := maskedtexturecol[dc_x] and (DC_HIRESFACTOR - 1);
-        R_GetDCs(texnum, texturecolumn);
+        TRendererData.R_GetDCs(texnum, texturecolumn);
       end
       else
       begin
@@ -858,7 +858,7 @@ begin
   curline := ds.curline;
   texnum := texturetranslation[midside.midtexture];
 
-  R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
+  TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
   lightnum := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
 
@@ -960,7 +960,7 @@ begin
         begin
           dc_mod := 0;
           dc_texturemod := maskedtexturecol[dc_x] and (DC_HIRESFACTOR - 1);
-          R_GetDCs(texnum, texturecolumn);
+          TRendererData.R_GetDCs(texnum, texturecolumn);
         end
         else
         begin
@@ -1012,7 +1012,7 @@ begin
   curline := ds.curline;
   texnum := texturetranslation[midside.midtexture];
 
-  R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
+  TRendererData.R_GetDCs(texnum, 0); // JVAL Also precache external texture if not loaded
 
   lightnum[0] := _SHR(Integer(ds.midsiderange.lightlevel[0]), LIGHTSEGSHIFT) + extralight;
   lightnum[1] := _SHR(Integer(ds.midsiderange.lightlevel[1]), LIGHTSEGSHIFT) + extralight;
@@ -1136,7 +1136,7 @@ begin
       begin
         dc_mod := 0;
         dc_texturemod := maskedtexturecol[dc_x] and (DC_HIRESFACTOR - 1);
-        R_GetDCs(texnum, texturecolumn);
+        TRendererData.R_GetDCs(texnum, texturecolumn);
       end
       else
       begin
