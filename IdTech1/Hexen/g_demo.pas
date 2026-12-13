@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit g_demo;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,28 +54,28 @@ procedure G_DoPlayDemo;
 // G_ReadDemoTiccmd
 //
 //==============================================================================
-procedure G_ReadDemoTiccmd(cmd: Pticcmd_t);
+procedure G_ReadDemoTiccmd(ACommand: Pticcmd_t);
 
 //==============================================================================
 //
 // G_WriteDemoTiccmd
 //
 //==============================================================================
-procedure G_WriteDemoTiccmd(cmd: Pticcmd_t);
+procedure G_WriteDemoTiccmd(ACommand: Pticcmd_t);
 
 //==============================================================================
 //
 // G_DeferedPlayDemo
 //
 //==============================================================================
-function G_DeferedPlayDemo(const name: string): boolean;
+function G_DeferedPlayDemo(const AName: string): boolean;
 
 //==============================================================================
 //
 // G_CmdPlayDemo
 //
 //==============================================================================
-procedure G_CmdPlayDemo(const name: string);
+procedure G_CmdPlayDemo(const AName: string);
 
 { Only called by startup code. }
 
@@ -84,7 +84,7 @@ procedure G_CmdPlayDemo(const name: string);
 // G_RecordDemo
 //
 //==============================================================================
-procedure G_RecordDemo(const name: string);
+procedure G_RecordDemo(const AName: string);
 
 //==============================================================================
 //
@@ -98,7 +98,7 @@ procedure G_BeginRecording;
 // G_TimeDemo
 //
 //==============================================================================
-procedure G_TimeDemo(const name: string);
+procedure G_TimeDemo(const AName: string);
 
 //==============================================================================
 //
@@ -117,6 +117,45 @@ var
 //
 //==============================================================================
 procedure G_ConfigureFiles(const AFiles: IEngineFiles);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TGameDemoRoutines = class sealed
+  strict private
+    /// <summary>The files given by the composition root; I_Error when they are missing</summary>
+    class function G_Files: IEngineFiles; static;
+    /// <summary>Enlarges the buffer of the demo being recorded</summary>
+    class procedure G_IncreaseDemoBuffer; static;
+    /// <summary>Loads the demo from a file, false when there is no such file</summary>
+    class function G_DoPlayExternalDemo(const AName: string): boolean; static;
+  public
+    /// <summary>Ends the playback of a demo and restores the compatibility mode</summary>
+    class procedure G_FinishedDemoPlayback; static;
+    /// <summary>Starts the playback of the demo requested for the next tic</summary>
+    class procedure G_DoPlayDemo; static;
+    /// <summary>Reads the next command of the demo being played</summary>
+    class procedure G_ReadDemoTiccmd(ACommand: Pticcmd_t); static;
+    /// <summary>Appends a command to the demo being recorded</summary>
+    class procedure G_WriteDemoTiccmd(ACommand: Pticcmd_t); static;
+    /// <summary>Requests the playback of a demo, false when it is not found</summary>
+    class function G_DeferedPlayDemo(const AName: string): boolean; static;
+    /// <summary>Console command that plays a demo</summary>
+    class procedure G_CmdPlayDemo(const AName: string); static;
+    /// <summary>Prepares the recording of a demo</summary>
+    class procedure G_RecordDemo(const AName: string); static;
+    /// <summary>Writes the header of the demo and starts the recording</summary>
+    class procedure G_BeginRecording; static;
+    /// <summary>Plays a demo as fast as possible to time it</summary>
+    class procedure G_TimeDemo(const AName: string); static;
+    /// <summary>Closes a demo after a death or a level end; true when the demo loop goes on</summary>
+    class function G_CheckDemoStatus: boolean; static;
+    /// <summary>Gives the files (composition root)</summary>
+    class procedure G_ConfigureFiles(const AFiles: IEngineFiles); static;
+  end;
+
 
 implementation
 
@@ -143,12 +182,67 @@ var
   // given by the composition root
   g_files_ref: IEngineFiles = nil;
 
+procedure G_FinishedDemoPlayback;
+begin
+  TGameDemoRoutines.G_FinishedDemoPlayback;
+end;
+
+procedure G_DoPlayDemo;
+begin
+  TGameDemoRoutines.G_DoPlayDemo;
+end;
+
+procedure G_ReadDemoTiccmd(ACommand: Pticcmd_t);
+begin
+  TGameDemoRoutines.G_ReadDemoTiccmd(ACommand);
+end;
+
+procedure G_WriteDemoTiccmd(ACommand: Pticcmd_t);
+begin
+  TGameDemoRoutines.G_WriteDemoTiccmd(ACommand);
+end;
+
+function G_DeferedPlayDemo(const AName: string): boolean;
+begin
+  Result := TGameDemoRoutines.G_DeferedPlayDemo(AName);
+end;
+
+procedure G_CmdPlayDemo(const AName: string);
+begin
+  TGameDemoRoutines.G_CmdPlayDemo(AName);
+end;
+
+procedure G_RecordDemo(const AName: string);
+begin
+  TGameDemoRoutines.G_RecordDemo(AName);
+end;
+
+procedure G_BeginRecording;
+begin
+  TGameDemoRoutines.G_BeginRecording;
+end;
+
+procedure G_TimeDemo(const AName: string);
+begin
+  TGameDemoRoutines.G_TimeDemo(AName);
+end;
+
+function G_CheckDemoStatus: boolean;
+begin
+  Result := TGameDemoRoutines.G_CheckDemoStatus;
+end;
+
+procedure G_ConfigureFiles(const AFiles: IEngineFiles);
+begin
+  TGameDemoRoutines.G_ConfigureFiles(AFiles);
+end;
+
 //==============================================================================
 //
 // G_ConfigureFiles
 //
 //==============================================================================
-procedure G_ConfigureFiles(const AFiles: IEngineFiles);
+class procedure TGameDemoRoutines.G_ConfigureFiles(const AFiles: IEngineFiles);
 begin
   g_files_ref := AFiles;
 end;
@@ -158,9 +252,9 @@ end;
 // G_Files
 //
 //==============================================================================
-function G_Files: IEngineFiles;
+class function TGameDemoRoutines.G_Files: IEngineFiles;
 begin
-  if g_files_ref = nil then
+  if not Assigned(g_files_ref) then
     I_Error('G_ConfigureFiles() was not called: the files are missing');
   result := g_files_ref;
 end;
@@ -168,9 +262,6 @@ end;
 //
 // DEMO PLAYBACK
 //
-const
-  DEMOMARKER = $80;
-
 var
   compatibility_done: boolean;
 
@@ -180,12 +271,15 @@ var
   demo_p: PByteArray;
   demoend: PByte;
 
+const
+  DEMOMARKER = $80;
+
 //==============================================================================
 //
 // G_FinishedDemoPlayback
 //
 //==============================================================================
-procedure G_FinishedDemoPlayback;
+class procedure TGameDemoRoutines.G_FinishedDemoPlayback;
 begin
   TGameSession.DemoPlayback := false;
   // Restore old compatibility mode
@@ -207,16 +301,16 @@ end;
 // G_CheckDemoStatus
 //
 //==============================================================================
-function G_CheckDemoStatus: boolean;
+class function TGameDemoRoutines.G_CheckDemoStatus: boolean;
 var
-  endtime: integer;
+  LEndtime: integer;
 begin
   if TGameSession.TimingDemo then
   begin
-    endtime := I_GetTime;
+    LEndtime := I_GetTime;
     // The result goes to the log and the program ends like after a single demo: with I_Error it was a
     // message box that waited for a click while the worker threads kept running (#147)
-    printf('G_CheckDemoStatus(): timed %d gametics in %d realtics'#13#10, [TGameSession.GameTic, endtime - starttime]);
+    printf('G_CheckDemoStatus(): timed %d gametics in %d realtics'#13#10, [TGameSession.GameTic, LEndtime - starttime]);
     TGameSession.TimingDemo := false;
     TGameSession.SingleDemo := true;
   end;
@@ -239,7 +333,7 @@ begin
     demo_p[0] := DEMOMARKER;
     demo_p := @demo_p[1];
 
-    G_Files.WriteFile(demoname, demobuffer, pDiff(demo_p, demobuffer, SizeOf(byte)));
+    TGameDemoRoutines.G_Files.WriteFile(demoname, demobuffer, pDiff(demo_p, demobuffer, SizeOf(byte)));
     Z_Free(demobuffer);
     TGameSession.DemoRecording := false;
     I_Error('G_CheckDemoStatus(): Demo %s recorded', [demoname]);
@@ -253,7 +347,7 @@ end;
 // G_ReadDemoTiccmd
 //
 //==============================================================================
-procedure G_ReadDemoTiccmd(cmd: Pticcmd_t);
+class procedure TGameDemoRoutines.G_ReadDemoTiccmd(ACommand: Pticcmd_t);
 var
   LPosition: System.PByte;
   LCommand: TDemoCommand;
@@ -269,16 +363,16 @@ begin
   TDemoCommandCodec.Read(LPosition, dlHeretic, demoversion, false, LCommand);
   demo_p := PByteArray(LPosition);
 
-  cmd.forwardmove := LCommand.ForwardMove;
-  cmd.sidemove := LCommand.SideMove;
-  cmd.angleturn := LCommand.AngleTurn;
-  cmd.buttons := LCommand.Buttons;
-  cmd.lookfly := LCommand.LookFly;
-  cmd.arti := LCommand.Arti;
-  cmd.lookleftright := LCommand.LookLeftRight;
-  cmd.jump_crouch := LCommand.JumpCrouch;
-  cmd.lookupdown16 := LCommand.LookUpDown16; // JVAL Smooth Look Up/Down
-  cmd.lookupdown := LCommand.LookUpDown; // JVAL unused :)
+  ACommand.forwardmove := LCommand.ForwardMove;
+  ACommand.sidemove := LCommand.SideMove;
+  ACommand.angleturn := LCommand.AngleTurn;
+  ACommand.buttons := LCommand.Buttons;
+  ACommand.lookfly := LCommand.LookFly;
+  ACommand.arti := LCommand.Arti;
+  ACommand.lookleftright := LCommand.LookLeftRight;
+  ACommand.jump_crouch := LCommand.JumpCrouch;
+  ACommand.lookupdown16 := LCommand.LookUpDown16; // JVAL Smooth Look Up/Down
+  ACommand.lookupdown := LCommand.LookUpDown; // JVAL unused :)
 end;
 
 //==============================================================================
@@ -289,37 +383,37 @@ end;
 // Increase the size of the demo buffer to allow unlimited demos
 //
 //==============================================================================
-procedure G_IncreaseDemoBuffer;
+class procedure TGameDemoRoutines.G_IncreaseDemoBuffer;
 var
-  current_length: integer;
-  new_demobuffer: PByteArray;
-  new_demop: PByteArray;
-  new_length: integer;
+  LCurrent_length: integer;
+  LNew_demobuffer: PByteArray;
+  LNew_demop: PByteArray;
+  LNew_length: integer;
 begin
   // Find the current size
 
-  current_length := NativeInt(demoend) - NativeInt(demobuffer);
+  LCurrent_length := NativeInt(demoend) - NativeInt(demobuffer);
 
   // Generate a new buffer twice the size
-  new_length := current_length + $80000;
+  LNew_length := LCurrent_length + $80000;
 
-  new_demobuffer := Z_Malloc2(new_length, PU_STATIC, nil);
-  if new_demobuffer = nil then
-    G_CheckDemoStatus;
+  LNew_demobuffer := Z_Malloc2(LNew_length, PU_STATIC, nil);
+  if not Assigned(LNew_demobuffer) then
+    TGameDemoRoutines.G_CheckDemoStatus;
 
-  new_demop := @new_demobuffer[NativeInt(demo_p) - NativeInt(demobuffer)];
+  LNew_demop := @LNew_demobuffer[NativeInt(demo_p) - NativeInt(demobuffer)];
 
   // Copy over the old data
 
-  memcpy(new_demobuffer, demobuffer, current_length);
+  memcpy(LNew_demobuffer, demobuffer, LCurrent_length);
 
   // Free the old buffer and point the demo pointers at the new buffer.
 
   Z_Free(demobuffer);
 
-  demobuffer := new_demobuffer;
-  demo_p := new_demop;
-  demoend := @demobuffer[new_length];
+  demobuffer := LNew_demobuffer;
+  demo_p := LNew_demop;
+  demoend := @demobuffer[LNew_length];
 end;
 
 //==============================================================================
@@ -327,7 +421,7 @@ end;
 // G_WriteDemoTiccmd
 //
 //==============================================================================
-procedure G_WriteDemoTiccmd(cmd: Pticcmd_t);
+class procedure TGameDemoRoutines.G_WriteDemoTiccmd(ACommand: Pticcmd_t);
 var
   LCommand: TDemoCommand;
 begin
@@ -335,21 +429,21 @@ begin
     G_CheckDemoStatus;
 
   LCommand := Default(TDemoCommand);
-  LCommand.ForwardMove := cmd.forwardmove;
-  LCommand.SideMove := cmd.sidemove;
-  LCommand.AngleTurn := cmd.angleturn;
-  LCommand.Buttons := cmd.buttons;
-  LCommand.LookFly := cmd.lookfly;
-  LCommand.Arti := cmd.arti;
-  LCommand.LookLeftRight := cmd.lookleftright;
-  LCommand.JumpCrouch := cmd.jump_crouch;
-  LCommand.LookUpDown16 := cmd.lookupdown16; // JVAL Smooth Look Up/Down
+  LCommand.ForwardMove := ACommand.forwardmove;
+  LCommand.SideMove := ACommand.sidemove;
+  LCommand.AngleTurn := ACommand.angleturn;
+  LCommand.Buttons := ACommand.buttons;
+  LCommand.LookFly := ACommand.lookfly;
+  LCommand.Arti := ACommand.arti;
+  LCommand.LookLeftRight := ACommand.lookleftright;
+  LCommand.JumpCrouch := ACommand.jump_crouch;
+  LCommand.LookUpDown16 := ACommand.lookupdown16; // JVAL Smooth Look Up/Down
   TDemoCommandCodec.Write(System.PByte(demo_p), dlHeretic, LCommand);
 
   if NativeInt(demo_p) >= NativeInt(demoend) - 2 * SizeOf(ticcmd_t) then
-    G_IncreaseDemoBuffer;
+    TGameDemoRoutines.G_IncreaseDemoBuffer;
 
-  G_ReadDemoTiccmd(cmd);  // make SURE it is exactly the same
+  G_ReadDemoTiccmd(ACommand);  // make SURE it is exactly the same
 end;
 
 //==============================================================================
@@ -357,29 +451,29 @@ end;
 // G_RecordDemo
 //
 //==============================================================================
-procedure G_RecordDemo(const name: string);
+class procedure TGameDemoRoutines.G_RecordDemo(const AName: string);
 var
-  i: integer;
-  maxsize: integer;
+  LIndex: integer;
+  LMaxsize: integer;
 begin
   TGameSession.UserGame := false;
-  demoname := name;
+  demoname := AName;
   if CharPos('.', demoname) = 0 then
     demoname := demoname + '.lmp';
 
-  i := M_CheckParm ('-maxdemo');
-  if (i <> 0) and (i < myargc - 1) then
-    maxsize := atoi(myargv[i + 1]) * 1024
+  LIndex := M_CheckParm ('-maxdemo');
+  if (LIndex <> 0) and (LIndex < myargc - 1) then
+    LMaxsize := atoi(myargv[LIndex + 1]) * 1024
   else
-    maxsize := SAVEGAMESIZE;
+    LMaxsize := SAVEGAMESIZE;
 
   repeat
-    demobuffer := Z_Malloc2(maxsize, PU_STATIC, nil);
-    if demobuffer = nil then
-      maxsize := maxsize * 3 div 4;
-  until demobuffer <> nil;
+    demobuffer := Z_Malloc2(LMaxsize, PU_STATIC, nil);
+    if not Assigned(demobuffer) then
+      LMaxsize := LMaxsize * 3 div 4;
+  until Assigned(demobuffer);
 
-  demoend := @demobuffer[maxsize];
+  demoend := @demobuffer[LMaxsize];
 
   TGameSession.DemoRecording := true;
   Info_Init(true); // JVAL: Start thinkers
@@ -391,9 +485,9 @@ end;
 // G_BeginRecording
 //
 //==============================================================================
-procedure G_BeginRecording;
+class procedure TGameDemoRoutines.G_BeginRecording;
 var
-  i: integer;
+  LIndex: integer;
   LPosition: System.PByte;
   LHeader: TDemoHeader;
 begin
@@ -413,8 +507,8 @@ begin
   LHeader.SpawnRandomMonsters := spawnrandommonsters;
   LHeader.Seed := M_GetSystemRandomSeed;
   LHeader.ConsolePlayer := TGameSession.ConsolePlayer;
-  for i := 0 to MAXPLAYERS - 1 do
-    LHeader.PlayersInGame[i] := TGameSession.PlayerInGame[i];
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    LHeader.PlayersInGame[LIndex] := TGameSession.PlayerInGame[LIndex];
 
   LPosition := System.PByte(demo_p);
   TDemoHeaderCodec.Write(LPosition, TDemoProfiles.Hexen(MAXPLAYERS), LHeader);
@@ -433,18 +527,18 @@ var
 // G_DoPlayExternalDemo
 //
 //==============================================================================
-function G_DoPlayExternalDemo(const name: string): boolean;
+class function TGameDemoRoutines.G_DoPlayExternalDemo(const AName: string): boolean;
 var
-  dmname: string;
+  LDmname: string;
 begin
-  dmname := name;
-  if not fexists(dmname) then
+  LDmname := AName;
+  if not fexists(LDmname) then
     if M_CheckParmCDROM then
-      dmname := CD_WORKDIR + dmname;
-  if fexists(dmname) then
+      LDmname := CD_WORKDIR + LDmname;
+  if fexists(LDmname) then
   begin
     externaldemo := true;
-    defdemoname := dmname;
+    defdemoname := LDmname;
     TGameSession.GameAction := ga_playdemo;
     printf('Playing demo %s'#13#10, [defdemoname]);
     result := true;
@@ -458,27 +552,27 @@ end;
 // G_DeferedPlayDemo
 //
 //==============================================================================
-function G_DeferedPlayDemo(const name: string): boolean;
+class function TGameDemoRoutines.G_DeferedPlayDemo(const AName: string): boolean;
 var
-  dmname: string;
-  dmname2: string;
-  defdemoname8: char8_t;
-  i: integer;
-  pdot: integer;
+  LDmname: string;
+  LDmname2: string;
+  LDefdemoname8: char8_t;
+  LIndex: integer;
+  LPdot: integer;
 begin
-  dmname := name;
-  for i := 0 to 9 do
-    if itoa(i) = name then
+  LDmname := AName;
+  for LIndex := 0 to 9 do
+    if itoa(LIndex) = AName then
     begin
-      sprintf(dmname, 'demo%d', [i]);
+      sprintf(LDmname, 'demo%d', [LIndex]);
       break;
     end;
 
-  pdot := CharPos('.', dmname);
-  if ((Length(dmname) <= 8) and (pdot = 0)) or ((pdot < 9) and (pdot <> 0)) then
+  LPdot := CharPos('.', LDmname);
+  if ((Length(LDmname) <= 8) and (LPdot = 0)) or ((LPdot < 9) and (LPdot <> 0)) then
   begin
-    TWadRoutines.ExtractFileBase8(dmname, defdemoname8);
-    defdemoname := TWadRoutines.char8tostring(defdemoname8);
+    TWadRoutines.ExtractFileBase8(LDmname, LDefdemoname8);
+    defdemoname := TWadRoutines.char8tostring(LDefdemoname8);
     if TWadRoutines.W_CheckNumForName(defdemoname) >= 0 then
     begin
       externaldemo := false;
@@ -491,19 +585,19 @@ begin
 
   // JVAL
   // Playdemo command also looks for a filename in current or CD_WORK directory
-  dmname2 := dmname;
-  if pdot = 0 then
-    dmname := dmname + '.lmp';
-  if G_DoPlayExternalDemo(dmname) then
+  LDmname2 := LDmname;
+  if LPdot = 0 then
+    LDmname := LDmname + '.lmp';
+  if TGameDemoRoutines.G_DoPlayExternalDemo(LDmname) then
   begin
     result := true;
     exit;
   end;
 
-  if pdot = 0 then
+  if LPdot = 0 then
   begin
-    dmname := dmname2 + '.dem';
-    if G_DoPlayExternalDemo(dmname) then
+    LDmname := LDmname2 + '.dem';
+    if TGameDemoRoutines.G_DoPlayExternalDemo(LDmname) then
     begin
       result := true;
       exit;
@@ -519,9 +613,9 @@ end;
 // G_CmdPlayDemo
 //
 //==============================================================================
-procedure G_CmdPlayDemo(const name: string);
+class procedure TGameDemoRoutines.G_CmdPlayDemo(const AName: string);
 begin
-  if G_DeferedPlayDemo(name) then
+  if G_DeferedPlayDemo(AName) then
     C_ExecuteCmd('closeconsole', '1');
 end;
 
@@ -530,29 +624,29 @@ end;
 // G_DoPlayDemo
 //
 //==============================================================================
-procedure G_DoPlayDemo;
+class procedure TGameDemoRoutines.G_DoPlayDemo;
 var
-  skill: skill_t;
-  i, episode, map: integer;
-  lump: integer;
-  len: integer;
-  oldspawnrandommonsters: boolean;
+  LSkill: skill_t;
+  LIndex, LEpisode, LMap: integer;
+  LLump: integer;
+  LLen: integer;
+  LOldspawnrandommonsters: boolean;
   LProfile: TDemoHeaderProfile;
   LPosition: System.PByte;
   LHeader: TDemoHeader;
 begin
   TGameSession.GameAction := ga_nothing;
   if externaldemo then
-    len := G_Files.ReadFile(defdemoname, pointer(demobuffer))
+    LLen := TGameDemoRoutines.G_Files.ReadFile(defdemoname, pointer(demobuffer))
   else
   begin
-    lump := TWadRoutines.W_GetNumForName(defdemoname);
-    demobuffer := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    len := TWadRoutines.W_LumpLength(lump);
+    LLump := TWadRoutines.W_GetNumForName(defdemoname);
+    demobuffer := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+    LLen := TWadRoutines.W_LumpLength(LLump);
   end;
 
   demo_p := demobuffer;
-  demoend := @demo_p[len];
+  demoend := @demo_p[LLen];
 
   LProfile := TDemoProfiles.Hexen(MAXPLAYERS);
   LPosition := System.PByte(demo_p);
@@ -574,9 +668,9 @@ begin
   TDemoHeaderCodec.Read(LPosition, LProfile, false, LHeader);
   demo_p := PByteArray(LPosition);
 
-  skill := skill_t(LHeader.Skill);
-  episode := LHeader.Episode;
-  map := LHeader.Map;
+  LSkill := skill_t(LHeader.Skill);
+  LEpisode := LHeader.Episode;
+  LMap := LHeader.Map;
   TGameSession.DeathMatch := LHeader.Deathmatch;
   TGameSession.RespawnParm := LHeader.Respawn;
   TGameSession.FastParm := LHeader.Fast;
@@ -585,7 +679,7 @@ begin
   TGameSession.OldCompatibilityMode := TGameSession.CompatibilityMode;
   TGameSession.CompatibilityMode := LHeader.Compatibility;
 
-  oldspawnrandommonsters := spawnrandommonsters;
+  LOldspawnrandommonsters := spawnrandommonsters;
   spawnrandommonsters := LHeader.SpawnRandomMonsters;
 
   if LHeader.HasSeed then
@@ -595,8 +689,8 @@ begin
 
   TGameSession.ConsolePlayer := LHeader.ConsolePlayer;
 
-  for i := 0 to MAXPLAYERS - 1 do
-    TGameSession.PlayerInGame[i] := LHeader.PlayersInGame[i];
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    TGameSession.PlayerInGame[LIndex] := LHeader.PlayersInGame[LIndex];
 
   if TGameSession.PlayerInGame[1] then
   begin
@@ -607,9 +701,9 @@ begin
   TGameSession.PreparingDemoPlayback := true;
   // don't spend a lot of time in loadlevel if not singledemo
   TGameSession.Precache := TGameSession.SingleDemo; // JVAL original code: precache := false
-  G_InitNew(skill, episode, map);
+  G_InitNew(LSkill, LEpisode, LMap);
   TGameSession.PreparingDemoPlayback := false;
-  spawnrandommonsters := oldspawnrandommonsters;  // Back to default
+  spawnrandommonsters := LOldspawnrandommonsters;  // Back to default
   TGameSession.Precache := true;
   TGameSession.UserGame := false;
   TGameSession.DemoPlayback := true;
@@ -624,12 +718,12 @@ end;
 // G_TimeDemo
 //
 //==============================================================================
-procedure G_TimeDemo(const name: string);
+class procedure TGameDemoRoutines.G_TimeDemo(const AName: string);
 begin
   TGameSession.TimingDemo := true;
   singletics := true;
 
-  defdemoname := name;
+  defdemoname := AName;
   TGameSession.GameAction := ga_playdemo;
 end;
 
