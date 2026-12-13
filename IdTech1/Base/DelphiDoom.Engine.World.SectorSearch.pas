@@ -173,14 +173,14 @@ begin
   i := 0;
   while i < sec.linecount - 1 do
   begin
-    other := getNextSector(sec.lines[i], sec);
+    other := TSpecBaseRoutines.getNextSector(sec.lines[i], sec);
     if (other <> nil) and (other.floorheight < currentheight) then
     begin
       result := other.floorheight;
       inc(i);
       while i < sec.linecount do
       begin
-        other := getNextSector(sec.lines[i], sec);
+        other := TSpecBaseRoutines.getNextSector(sec.lines[i], sec);
         if other <> nil then
           if (other.floorheight > result) and (other.floorheight < currentheight) then
             result := other.floorheight;
@@ -215,14 +215,14 @@ begin
   i := 0;
   while i < sec.linecount - 1 do
   begin
-    other := getNextSector(sec.lines[i], sec);
+    other := TSpecBaseRoutines.getNextSector(sec.lines[i], sec);
     if (other <> nil) and (other.ceilingheight < currentheight) then
     begin
       result := other.ceilingheight;
       inc(i);
       while i < sec.linecount do
       begin
-        other := getNextSector(sec.lines[i], sec);
+        other := TSpecBaseRoutines.getNextSector(sec.lines[i], sec);
         if other <> nil then
           if (other.ceilingheight > result) and (other.ceilingheight < currentheight) then
             result := other.ceilingheight;
@@ -257,14 +257,14 @@ begin
   i := 0;
   while i < sec.linecount - 1 do
   begin
-    other := getNextSector(sec.lines[i], sec);
+    other := TSpecBaseRoutines.getNextSector(sec.lines[i], sec);
     if (other <> nil) and (other.ceilingheight > currentheight) then
     begin
       result := other.ceilingheight;
       inc(i);
       while i < sec.linecount do
       begin
-        other := getNextSector(sec.lines[i], sec);
+        other := TSpecBaseRoutines.getNextSector(sec.lines[i], sec);
         if other <> nil then
           if (other.ceilingheight < result) and (other.ceilingheight > currentheight) then
             result := other.ceilingheight;
@@ -303,13 +303,13 @@ begin
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
   for i := 0 to sec.linecount - 1 do
-    if twoSidedS(sec, i) then
+    if TSpecBaseRoutines.twoSidedS(sec, i) then
     begin
-      side := getSide(secnum, i, 0);
+      side := TSpecBaseRoutines.getSide(secnum, i, 0);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.bottomtexture] < result then
           result := textureheight[side.bottomtexture];
-      side := getSide(secnum, i, 1);
+      side := TSpecBaseRoutines.getSide(secnum, i, 1);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.bottomtexture] < result then
           result := textureheight[side.bottomtexture];
@@ -343,13 +343,13 @@ begin
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
   for i := 0 to sec.linecount - 1 do
-    if twoSidedS(sec, i) then
+    if TSpecBaseRoutines.twoSidedS(sec, i) then
     begin
-      side := getSide(secnum, i, 0);
+      side := TSpecBaseRoutines.getSide(secnum, i, 0);
       if side.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.toptexture] < result then
           result := textureheight[side.toptexture];
-      side := getSide(secnum, i, 1);
+      side := TSpecBaseRoutines.getSide(secnum, i, 1);
       if side.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.toptexture] < result then
           result := textureheight[side.toptexture];
@@ -396,9 +396,9 @@ begin
   i := 0;
   while i < _getLcount(result) do
   begin
-    if twoSided(secnum, i) then
+    if TSpecBaseRoutines.twoSided(secnum, i) then
     begin
-      if pDiff(getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
+      if pDiff(TSpecBaseRoutines.getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
         result := getSector(secnum, i, 1)
       else
         result := getSector(secnum, i, 0);
@@ -452,9 +452,9 @@ begin
   i := 0;
   while i < _getLcount(result) do
   begin
-    if twoSided(secnum, i) then
+    if TSpecBaseRoutines.twoSided(secnum, i) then
     begin
-      if pDiff(getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
+      if pDiff(TSpecBaseRoutines.getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
         result := getSector(secnum, i, 1)
       else
         result := getSector(secnum, i, 0);

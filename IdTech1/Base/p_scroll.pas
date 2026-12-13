@@ -318,14 +318,14 @@ begin
       250:   // scroll effect ceiling
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
             TScrollRoutinesLocal.P_AddScroller(sc_ceiling, -dx, dy, control, s, accel);
         end;
 
       251:   // scroll effect floor
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
             TScrollRoutinesLocal.P_AddScroller(sc_floor, -dx, dy, control, s, accel);
         end;
 
@@ -334,19 +334,19 @@ begin
           dx := TScrollSpawner.CarrySpeed(dx);
           dy := TScrollSpawner.CarrySpeed(dy);
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
             TScrollRoutinesLocal.P_AddScroller(sc_carry, dx, dy, control, s, accel);
         end;
 
       253:   // scroll and carry objects on floor
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
             TScrollRoutinesLocal.P_AddScroller(sc_floor, -dx, dy, control, s, accel);
           dx := TScrollSpawner.CarrySpeed(dx);
           dy := TScrollSpawner.CarrySpeed(dy);
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
             TScrollRoutinesLocal.P_AddScroller(sc_carry, dx, dy, control, s, accel);
         end;
 

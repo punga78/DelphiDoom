@@ -232,7 +232,7 @@ begin
       else
         movefactor := ((friction - $DB34) * $A) div $80;
       s := -1;
-      while P_FindSectorFromLineTag2(l, s) >= 0 do
+      while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
         Add_Friction(friction, movefactor, s);
     end;
     inc(l);
@@ -591,19 +591,19 @@ begin
       224: // wind
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
             Add_Pusher(p_wind, l.dx, l.dy, nil, s);
         end;
       225: // current
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
             Add_Pusher(p_current, l.dx, l.dy, nil, s);
         end;
       226: // push/pull
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
           begin
             thing := P_GetPushThing(s);
             if thing <> nil then // No MT_P* means no effect

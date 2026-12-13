@@ -137,7 +137,7 @@ begin
   while (secnum >= 0) or initial do
   begin
     initial := false;
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       break;
 

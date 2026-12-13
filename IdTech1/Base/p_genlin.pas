@@ -410,7 +410,7 @@ begin
 
   secnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -457,18 +457,18 @@ manual_floor:
     // set the destination height
     case Targ of
       Ord(FtoHnF):
-        floor.floordestheight := P_FindHighestFloorSurrounding(sec);
+        floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
       Ord(FtoLnF):
-        floor.floordestheight := P_FindLowestFloorSurrounding(sec);
+        floor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
       Ord(FtoNnF):
         begin
           if Dirn <> 0 then
-            floor.floordestheight := P_FindNextHighestFloor(sec, sec.floorheight)
+            floor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight)
           else
             floor.floordestheight := P_FindNextLowestFloor(sec, sec.floorheight);
         end;
       Ord(FtoLnC):
-        floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
+        floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
       Ord(FtoC):
         floor.floordestheight := sec.ceilingheight;
       Ord(FbyST):
@@ -607,7 +607,7 @@ begin
 
   secnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -656,9 +656,9 @@ manual_ceiling:
     targheight := sec.ceilingheight;
     case Targ of
       Ord(CtoHnC):
-        targheight := P_FindHighestCeilingSurrounding(sec);
+        targheight := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(sec);
       Ord(CtoLnC):
-        targheight := P_FindLowestCeilingSurrounding(sec);
+        targheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
       Ord(CtoNnC):
         begin
           if Dirn <> 0 then
@@ -667,7 +667,7 @@ manual_ceiling:
             targheight := P_FindNextLowestCeiling(sec,sec.ceilingheight);
         end;
       Ord(CtoHnF):
-        targheight := P_FindHighestFloorSurrounding(sec);
+        targheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
       Ord(CtoF):
         targheight := sec.floorheight;
       Ord(CbyST):
@@ -807,7 +807,7 @@ begin
   end;
 
   // if not manual do all sectors tagged the same as the line
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -840,7 +840,7 @@ manual_lift:
     case Targ of
       Ord(F2LnF):
         begin
-          plat.low := P_FindLowestFloorSurrounding(sec);
+          plat.low := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
           if plat.low > sec.floorheight then
             plat.low := sec.floorheight;
         end;
@@ -848,17 +848,17 @@ manual_lift:
           plat.low := P_FindNextLowestFloor(sec, sec.floorheight);
       Ord(F2LnC):
         begin
-          plat.low := P_FindLowestCeilingSurrounding(sec);
+          plat.low := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
           if plat.low > sec.floorheight then
             plat.low := sec.floorheight;
         end;
       Ord(LnF2HnF):
         begin
           plat._type := genPerpetual;
-          plat.low := P_FindLowestFloorSurrounding(sec);
+          plat.low := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
           if plat.low > sec.floorheight then
             plat.low := sec.floorheight;
-          plat.high := P_FindHighestFloorSurrounding(sec);
+          plat.high := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
           if plat.high < sec.floorheight then
             plat.high := sec.floorheight;
           plat.status := plat_e(N_Random and 1);
@@ -956,7 +956,7 @@ begin
 
   secnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -1133,7 +1133,7 @@ begin
 
   secnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -1230,7 +1230,7 @@ begin
   result := 0;
 
   // if not manual do all sectors tagged the same as the line
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -1253,7 +1253,7 @@ manual_locked:
     door.sector := sec;
     door.topwait := VDOORWAIT;
     door.line := line;
-    door.topheight := P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
+    door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
     door.direction := 1;
 
     // setup speed of door motion
@@ -1349,7 +1349,7 @@ begin
   secnum := -1;
 
   // if not manual do all sectors tagged the same as the line
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -1397,7 +1397,7 @@ manual_door:
       Ord(OdCDoor):
         begin
           door.direction := 1;
-          door.topheight := P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
+          door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
           if door.topheight <> sec.ceilingheight then
             TSoundRoutines.S_StartSound(@door.sector.soundorg, Ord(sfx_bdopn));
           if Sped >= Ord(SpeedFast) then
@@ -1409,7 +1409,7 @@ manual_door:
       Ord(ODoor):
         begin
           door.direction := 1;
-          door.topheight := P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
+          door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
           if door.topheight <> sec.ceilingheight then
             TSoundRoutines.S_StartSound(@door.sector.soundorg, Ord(sfx_bdopn));
           if Sped >= Ord(SpeedFast) then
@@ -1431,7 +1431,7 @@ manual_door:
 
       Ord(CDoor):
         begin
-          door.topheight := P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
+          door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
           door.direction := -1;
           GenDoorStartCloseSound(door.sector);
           if Sped >= Ord(SpeedFast) then

@@ -177,7 +177,7 @@ begin
   secnum := -1;
   result := 0;
   repeat
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       exit;
 
@@ -202,21 +202,21 @@ begin
           floor.direction := -1;
           floor.sector := sec;
           floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
         end;
       lowerFloorToLowest:
         begin
           floor.direction := -1;
           floor.sector := sec;
           floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestFloorSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
         end;
       turboLower:
         begin
           floor.direction := -1;
           floor.sector := sec;
           floor.speed := FLOORSPEED * 4;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
           if floor.floordestheight <> sec.floorheight then
             floor.floordestheight := floor.floordestheight + 8 * FRACUNIT;
         end;
@@ -228,7 +228,7 @@ begin
           floor.direction := 1;
           floor.sector := sec;
           floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
           if floor.floordestheight > sec.ceilingheight then
             floor.floordestheight := sec.ceilingheight;
           if floortype = raiseFloorCrush then // if floor.crush then
@@ -239,7 +239,7 @@ begin
           floor.direction := 1;
           floor.sector := sec;
           floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindNextHighestFloor(sec, sec.floorheight);
+          floor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight);
         end;
       raiseFloor24:
         begin
@@ -265,13 +265,13 @@ begin
           floor.speed := FLOORSPEED;
           for i := 0 to sec.linecount - 1 do
           begin
-            if twoSided(secnum, i) then
+            if TSpecBaseRoutines.twoSided(secnum, i) then
             begin
-              side := getSide(secnum, i, 0);
+              side := TSpecBaseRoutines.getSide(secnum, i, 0);
               if side.bottomtexture >= 0 then
                 if textureheight[side.bottomtexture] < minsize then
                   minsize := textureheight[side.bottomtexture];
-              side := getSide(secnum, i, 1);
+              side := TSpecBaseRoutines.getSide(secnum, i, 1);
               if side.bottomtexture >= 0 then
                 if textureheight[side.bottomtexture] < minsize then
                   minsize := textureheight[side.bottomtexture];
@@ -284,13 +284,13 @@ begin
           floor.direction := -1;
           floor.sector := sec;
           floor.speed := FLOORSPEED;
-          floor.floordestheight := P_FindLowestFloorSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
           floor.texture := sec.floorpic;
           for i := 0 to sec.linecount - 1 do
           begin
-            if twoSided(secnum, i) then
+            if TSpecBaseRoutines.twoSided(secnum, i) then
             begin
-              side := getSide(secnum, i, 0);
+              side := TSpecBaseRoutines.getSide(secnum, i, 0);
               if pDiff(side.sector, @sectors[0], SizeOf(side.sector^)) = secnum then
               begin
                 sec := TSpecRoutines.getSector(secnum, i, 1);
@@ -341,7 +341,7 @@ begin
   result := 0;
 
   repeat
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       exit;
 

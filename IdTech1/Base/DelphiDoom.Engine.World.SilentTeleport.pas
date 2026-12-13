@@ -112,7 +112,7 @@ begin
   end;
 
   i := -1;
-  while P_FindSectorFromLineTag2(line, i) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, i) >= 0 do
   begin
     th := TTickState.ThinkerCap.next;
     while th <> @TTickState.ThinkerCap do

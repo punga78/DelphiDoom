@@ -283,7 +283,7 @@ begin
         end;
       CLEV_RAISETOHIGHEST:
         begin
-          ceiling.topheight := P_FindHighestCeilingSurrounding(sec);
+          ceiling.topheight := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(sec);
           ceiling.direction := 1;
         end;
       CLEV_LOWERBYVALUE:
@@ -298,12 +298,12 @@ begin
         end;
       CLEV_LOWERTOMAXFLOOR:
         begin
-          ceiling.bottomheight := P_FindHighestFloorSurrounding(sec);
+          ceiling.bottomheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
           ceiling.direction := -1;
         end;
       CLEV_LOWERTOLOWEST:
         begin
-          ceiling.bottomheight := P_FindLowestCeilingSurrounding(sec);
+          ceiling.bottomheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
           ceiling.direction := -1;
         end;
       CLEV_RAISEBYVALUE:
@@ -374,7 +374,7 @@ begin
         end;
       CLEV_RAISETOHIGHESTFLOOR:
         begin
-          ceiling.topheight := P_FindHighestFloorSurrounding(sec);
+          ceiling.topheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
           ceiling.direction := 1;
         end;
       else

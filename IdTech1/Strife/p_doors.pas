@@ -492,7 +492,7 @@ begin
   while (secnum >= 0) or initial do
   begin
     initial := false;
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       break;
 
@@ -538,7 +538,7 @@ begin
   while (secnum >= 0) or initial do
   begin
     initial := false;
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       break;
 
@@ -1228,7 +1228,7 @@ begin
   result := 0;
 
   secnum := -1;
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
     if sec.ceilingdata <> nil then
@@ -1341,7 +1341,7 @@ begin
     TFloorRoutines.T_MovePlane(
             door.frontsector,
             128 * FRACUNIT,
-            P_FindLowestCeilingSurrounding(door.frontsector),
+            TSpecBaseRoutines.P_FindLowestCeilingSurrounding(door.frontsector),
             false,
             1,
             1);

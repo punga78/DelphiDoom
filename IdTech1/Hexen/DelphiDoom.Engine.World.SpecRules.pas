@@ -1160,21 +1160,21 @@ begin
       251:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: Ladder
       254:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_LADDER;
         end;
       // JVAL: ripple effect to tagged sectors floor/Ceiling
       255:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             if lines[i].arg2 <> 0 then
               sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_FLOOR;

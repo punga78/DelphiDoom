@@ -279,7 +279,7 @@ begin
 {$ENDIF}
     begin
       start := -1;
-      sid := P_FindSectorFromLineTag2(line, start);
+      sid := TSpecBaseRoutines.P_FindSectorFromLineTag2(line, start);
       if sid < 0 then
         exit;
       refsec := @sectors[sid];

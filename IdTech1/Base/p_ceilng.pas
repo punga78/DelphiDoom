@@ -244,7 +244,7 @@ begin
   while (secnum >= 0) or initial do
   begin
     initial := false;
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       break;
 
@@ -270,11 +270,11 @@ begin
     spawn.Speed := ceiling.speed;
     case TCeilingMachine.Configure(kind, sec.floorheight, sec.ceilingheight, profile, spawn) of
       TCeilingNeighbor.TopHighestCeiling:
-        spawn.TopHeight := P_FindHighestCeilingSurrounding(sec);
+        spawn.TopHeight := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(sec);
       TCeilingNeighbor.BottomLowestCeiling:
-        spawn.BottomHeight := P_FindLowestCeilingSurrounding(sec);
+        spawn.BottomHeight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
       TCeilingNeighbor.BottomHighestFloor:
-        spawn.BottomHeight := P_FindHighestFloorSurrounding(sec);
+        spawn.BottomHeight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
     end;
     ceiling.crush := spawn.Crush;
     ceiling.topheight := spawn.TopHeight;

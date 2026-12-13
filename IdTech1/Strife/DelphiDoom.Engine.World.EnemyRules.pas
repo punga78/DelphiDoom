@@ -3212,7 +3212,7 @@ var
 begin
   sector := Psubsector_t(actor.subsector).sector;
   sector.lightlevel := 0;
-  sector.floorheight := P_FindLowestFloorSurrounding(sector);
+  sector.floorheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sector);
 
   // spawn rubble
   for i := 0 to 7 do

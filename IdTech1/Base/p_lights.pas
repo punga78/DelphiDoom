@@ -288,7 +288,7 @@ begin
   result := 0;
   secnum := -1;
   repeat
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
 
     if secnum >= 0 then
     begin

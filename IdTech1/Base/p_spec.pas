@@ -57,97 +57,97 @@ uses
 const
   MAX_ADJOINING_SECTORS = 64; // JVAL was = 20
 
-//==============================================================================
-// UTILITIES
-//
-// getSide()
-// Will return a side_t*
-//  given the number of the current sector,
-//  the line number, and the side (0/1) that you want.
-//
-//==============================================================================
-function getSide(currentSector: integer; line: integer; side: integer): Pside_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSpecBaseRoutines = class sealed
+  public
+    //==============================================================================
+    // UTILITIES
+    //
+    // getSide()
+    // Will return a side_t*
+    //  given the number of the current sector,
+    //  the line number, and the side (0/1) that you want.
+    //
+    //==============================================================================
+    class function getSide(currentSector: integer; line: integer; side: integer): Pside_t; static;
+    //==============================================================================
+    //
+    // twoSided()
+    // Given the sector number and the line number,
+    //  it will tell you whether the line is two-sided or not.
+    //
+    //==============================================================================
+    class function twoSided(sector: integer; line: integer): boolean; static;
+    //==============================================================================
+    //
+    // twoSidedS
+    //
+    //==============================================================================
+    class function twoSidedS(sector: Psector_t; line: integer): boolean; static;
+    //==============================================================================
+    //
+    // getNextSector()
+    // Return sector_t * of sector next to current.
+    // NULL if not two-sided line
+    //
+    //==============================================================================
+    class function getNextSector(line: Pline_t; sec: Psector_t): Psector_t; static;
+    //==============================================================================
+    //
+    // P_FindLowestFloorSurrounding()
+    // FIND LOWEST FLOOR HEIGHT IN SURROUNDING SECTORS
+    //
+    //==============================================================================
+    class function P_FindLowestFloorSurrounding(sec: Psector_t): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindHighestFloorSurrounding()
+    // FIND HIGHEST FLOOR HEIGHT IN SURROUNDING SECTORS
+    //
+    //==============================================================================
+    class function P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindNextHighestFloor
+    // FIND NEXT HIGHEST FLOOR IN SURROUNDING SECTORS
+    //
+    //==============================================================================
+    class function P_FindNextHighestFloor(sec: Psector_t; currentheight: integer): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindLowestCeilingSurrounding()
+    // FIND LOWEST CEILING IN THE SURROUNDING SECTORS
+    //
+    //==============================================================================
+    class function P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindHighestCeilingSurrounding()
+    // FIND HIGHEST CEILING IN THE SURROUNDING SECTORS
+    //
+    //==============================================================================
+    class function P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindSectorFromLineTag
+    //
+    // RETURN NEXT SECTOR # THAT LINE TAG REFERS TO
+    //
+    //==============================================================================
+    class function P_FindSectorFromLineTag(line: Pline_t; start: integer): integer; static;
+    //==============================================================================
+    //
+    // P_FindSectorFromLineTag2
+    //
+    //==============================================================================
+    class function P_FindSectorFromLineTag2(line: Pline_t; var start: integer): integer; static;
+  end;
 
-//==============================================================================
-//
-// twoSided()
-// Given the sector number and the line number,
-//  it will tell you whether the line is two-sided or not.
-//
-//==============================================================================
-function twoSided(sector: integer; line: integer): boolean;
-
-//==============================================================================
-//
-// twoSidedS
-//
-//==============================================================================
-function twoSidedS(sector: Psector_t; line: integer): boolean;
-
-//==============================================================================
-//
-// getNextSector()
-// Return sector_t * of sector next to current.
-// NULL if not two-sided line
-//
-//==============================================================================
-function getNextSector(line: Pline_t; sec: Psector_t): Psector_t;
-
-//==============================================================================
-//
-// P_FindLowestFloorSurrounding()
-// FIND LOWEST FLOOR HEIGHT IN SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindLowestFloorSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindHighestFloorSurrounding()
-// FIND HIGHEST FLOOR HEIGHT IN SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindNextHighestFloor
-// FIND NEXT HIGHEST FLOOR IN SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindNextHighestFloor(sec: Psector_t; currentheight: integer): fixed_t;
-
-//==============================================================================
-//
-// P_FindLowestCeilingSurrounding()
-// FIND LOWEST CEILING IN THE SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindHighestCeilingSurrounding()
-// FIND HIGHEST CEILING IN THE SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindSectorFromLineTag
-//
-// RETURN NEXT SECTOR # THAT LINE TAG REFERS TO
-//
-//==============================================================================
-function P_FindSectorFromLineTag(line: Pline_t; start: integer): integer;
-
-//==============================================================================
-//
-// P_FindSectorFromLineTag2
-//
-//==============================================================================
-function P_FindSectorFromLineTag2(line: Pline_t; var start: integer): integer;
 
 implementation
 
@@ -163,7 +163,7 @@ uses
 // getSide
 //
 //==============================================================================
-function getSide(currentSector: integer; line: integer; side: integer): Pside_t;
+class function TSpecBaseRoutines.getSide(currentSector: integer; line: integer; side: integer): Pside_t;
 begin
   result := @sides[(sectors[currentSector].lines[line]).sidenum[side]];
 end;
@@ -173,7 +173,7 @@ end;
 // twoSided
 //
 //==============================================================================
-function twoSided(sector: integer; line: integer): boolean;
+class function TSpecBaseRoutines.twoSided(sector: integer; line: integer): boolean;
 begin
   if TSpecGameRules.TwoSidedByFlag then
     result := sectors[sector].lines[line].flags and ML_TWOSIDED <> 0
@@ -186,7 +186,7 @@ end;
 // twoSidedS
 //
 //==============================================================================
-function twoSidedS(sector: Psector_t; line: integer): boolean;
+class function TSpecBaseRoutines.twoSidedS(sector: Psector_t; line: integer): boolean;
 begin
   result := sector.lines[line].sidenum[1] <> -1;
 end;
@@ -196,7 +196,7 @@ end;
 // getNextSector
 //
 //==============================================================================
-function getNextSector(line: Pline_t; sec: Psector_t): Psector_t;
+class function TSpecBaseRoutines.getNextSector(line: Pline_t; sec: Psector_t): Psector_t;
 var
   oldcompatibility: boolean;
 begin
@@ -227,7 +227,7 @@ end;
 // P_FindLowestFloorSurrounding
 //
 //==============================================================================
-function P_FindLowestFloorSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec: Psector_t): fixed_t;
 var
   i: integer;
   check: Pline_t;
@@ -251,7 +251,7 @@ end;
 // P_FindHighestFloorSurrounding
 //
 //==============================================================================
-function P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t;
 var
   i: integer;
   check: Pline_t;
@@ -275,7 +275,7 @@ end;
 // P_FindNextHighestFloor
 //
 //==============================================================================
-function P_FindNextHighestFloor(sec: Psector_t; currentheight: integer): fixed_t;
+class function TSpecBaseRoutines.P_FindNextHighestFloor(sec: Psector_t; currentheight: integer): fixed_t;
 var
   i: integer;
   h: integer;
@@ -331,7 +331,7 @@ end;
 // P_FindLowestCeilingSurrounding
 //
 //==============================================================================
-function P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t;
 var
   i: integer;
   check: Pline_t;
@@ -355,7 +355,7 @@ end;
 // P_FindHighestCeilingSurrounding
 //
 //==============================================================================
-function P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t;
 var
   i: integer;
   check: Pline_t;
@@ -379,7 +379,7 @@ end;
 // P_FindSectorFromLineTag
 //
 //==============================================================================
-function P_FindSectorFromLineTag(line: Pline_t; start: integer): integer;
+class function TSpecBaseRoutines.P_FindSectorFromLineTag(line: Pline_t; start: integer): integer;
 var
   i: integer;
   tag: integer;
@@ -400,7 +400,7 @@ end;
 // P_FindSectorFromLineTag2
 //
 //==============================================================================
-function P_FindSectorFromLineTag2(line: Pline_t; var start: integer): integer;
+class function TSpecBaseRoutines.P_FindSectorFromLineTag2(line: Pline_t; var start: integer): integer;
 var
   i: integer;
   tag: integer;

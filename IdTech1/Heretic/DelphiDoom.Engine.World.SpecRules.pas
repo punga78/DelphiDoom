@@ -381,13 +381,13 @@ begin
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
   for i := 0 to sec.linecount - 1 do
-    if twoSided(secnum, i) then
+    if TSpecBaseRoutines.twoSided(secnum, i) then
     begin
-      side := getSide(secnum, i, 0);
+      side := TSpecBaseRoutines.getSide(secnum, i, 0);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.bottomtexture] < result then
           result := textureheight[side.bottomtexture];
-      side := getSide(secnum, i, 1);
+      side := TSpecBaseRoutines.getSide(secnum, i, 1);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.bottomtexture] < result then
           result := textureheight[side.bottomtexture];
@@ -1125,18 +1125,18 @@ var
   floor: Pfloormove_t;
 begin
   result := 0;
-  secnum := P_FindSectorFromLineTag(line, -1);
+  secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, -1);
   while secnum >= 0 do
   begin
     s1 := @sectors[secnum];
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if s1.specialdata <> nil then
       continue;
 
     result := 1;
-    s2 := getNextSector(s1.lines[0], s1);
+    s2 := TSpecBaseRoutines.getNextSector(s1.lines[0], s1);
     for i := 0 to s2.linecount - 1 do
     begin
       if (s2.lines[i].flags and ML_TWOSIDED = 0) or
@@ -1337,28 +1337,28 @@ begin
       279:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_FLOOR;
         end;
       // JVAL: ripple effect to tagged sectors ceiling
       280:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_CEILING;
         end;
       // JVAL: ladder to tagged sectors (when sliding)
       282:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_LADDER;
         end;
       // JVAL: Slip while descenting a sloped sector
       283:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: 20200517 - Rotate sector floor
@@ -1366,7 +1366,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].floorangle := ang;
             sectors[s].flooranglex := lines[i].v1.x;
@@ -1378,7 +1378,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].ceilingangle := ang;
             sectors[s].ceilinganglex := lines[i].v1.x;
@@ -1509,7 +1509,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.PlatNextSector(line: Pline_t; var secnum: integer): boolean;
 begin
-  secnum := P_FindSectorFromLineTag(line, secnum);
+  secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
   result := secnum >= 0;
 end;
 

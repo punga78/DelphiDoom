@@ -381,7 +381,7 @@ begin
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].midsec := sec;
             sectors[s].midline := i;

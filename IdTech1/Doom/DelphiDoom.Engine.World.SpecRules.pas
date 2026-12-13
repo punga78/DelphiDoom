@@ -2345,7 +2345,7 @@ begin
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].heightsec := sec;
         end;
 
@@ -2355,7 +2355,7 @@ begin
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].floorlightsec := sec;
         end;
 
@@ -2365,7 +2365,7 @@ begin
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].ceilinglightsec := sec;
         end;
 
@@ -2373,35 +2373,35 @@ begin
       272:  // Same, only flipped
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].sky := i or PL_SKYFLAT;
         end;
       // JVAL: ripple effect to tagged sectors floor
       279:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_FLOOR;
         end;
       // JVAL: ripple effect to tagged sectors ceiling
       280:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_CEILING;
         end;
       // JVAL: ladder to tagged sectors (when sliding)
       282:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_LADDER;
         end;
       // JVAL: Slip while descenting a sloped sector
       283:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: 20200517 - Rotate sector floor
@@ -2409,7 +2409,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].floorangle := ang;
             sectors[s].flooranglex := lines[i].v1.x;
@@ -2421,7 +2421,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].ceilingangle := ang;
             sectors[s].ceilinganglex := lines[i].v1.x;
@@ -2431,7 +2431,7 @@ begin
       291:  // JVAL: 20200521 - Offset floor texture to vector
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].floor_xoffs := lines[i].dx;
             sectors[s].floor_yoffs := lines[i].dy;
@@ -2440,7 +2440,7 @@ begin
       292:  // JVAL: 20200521 - Offset ceiling texture to vector
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].ceiling_xoffs := lines[i].dx;
             sectors[s].ceiling_yoffs := lines[i].dy;
@@ -2572,7 +2572,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.PlatNextSector(line: Pline_t; var secnum: integer): boolean;
 begin
-  result := P_FindSectorFromLineTag2(line, secnum) >= 0;
+  result := TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0;
 end;
 
 //==============================================================================

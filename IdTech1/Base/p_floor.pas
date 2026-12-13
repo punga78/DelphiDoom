@@ -328,7 +328,7 @@ begin
   kind := FloorKindOf(floortype);
   profile := FloorProfile;
   repeat
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       exit;
 
@@ -363,13 +363,13 @@ begin
         minsize := TFloorMachine.TextureStartSize(modern);
         for i := 0 to sec.linecount - 1 do
         begin
-          if twoSided(secnum, i) then
+          if TSpecBaseRoutines.twoSided(secnum, i) then
           begin
-            side := getSide(secnum, i, 0);
+            side := TSpecBaseRoutines.getSide(secnum, i, 0);
             if side.bottomtexture >= 0 then
               if textureheight[side.bottomtexture] < minsize then
                 minsize := textureheight[side.bottomtexture];
-            side := getSide(secnum, i, 1);
+            side := TSpecBaseRoutines.getSide(secnum, i, 1);
             if side.bottomtexture >= 0 then
               if textureheight[side.bottomtexture] < minsize then
                 minsize := textureheight[side.bottomtexture];
@@ -382,15 +382,15 @@ begin
       begin
         case plan.Target of
           TFloorTarget.HighestFloor:
-            neighbor := P_FindHighestFloorSurrounding(sec);
+            neighbor := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
           TFloorTarget.LowestFloor:
-            neighbor := P_FindLowestFloorSurrounding(sec);
+            neighbor := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
           TFloorTarget.NextLowestFloor:
             neighbor := P_FindNextLowestFloor(sec, sec.floorheight);
           TFloorTarget.NextHighestFloor:
-            neighbor := P_FindNextHighestFloor(sec, sec.floorheight);
+            neighbor := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight);
           TFloorTarget.LowestCeiling:
-            neighbor := P_FindLowestCeilingSurrounding(sec);
+            neighbor := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
         else
           neighbor := 0;
         end;
@@ -455,7 +455,7 @@ begin
   result := 0;
   secnum := -1;
   // change all sectors with the same tag as the linedef
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -508,7 +508,7 @@ begin
   result := 0;
 
   repeat
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       exit;
 
@@ -617,7 +617,7 @@ begin
   secnum := -1;
   result := 0;
   // do function on all sectors with same tag as linedef
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     s1 := @sectors[secnum];                // s1 is pillar's sector
 
@@ -625,7 +625,7 @@ begin
     if P_SectorActive(floor_special, s1) then //jff 2/22/98
       continue;
 
-    s2 := getNextSector(s1.lines[0], s1); // s2 is pool's sector
+    s2 := TSpecBaseRoutines.getNextSector(s1.lines[0], s1); // s2 is pool's sector
     if s2 = nil then                      // note lowest numbered line around
       continue;                           // pillar must be two-sided
 
@@ -695,17 +695,17 @@ begin
   end;
 
   result := 0;
-  secnum := P_FindSectorFromLineTag(line, -1);
+  secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, -1);
   while secnum >= 0 do
   begin
     s1 := @sectors[secnum];
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if P_SectorActive(floor_special, s1) then
       continue;
 
-    s2 := getNextSector(s1.lines[0], s1); // s2 is pool's sector
+    s2 := TSpecBaseRoutines.getNextSector(s1.lines[0], s1); // s2 is pool's sector
     if s2 = nil then
      continue;
 
@@ -767,7 +767,7 @@ begin
   result := 0;
   secnum := -1;
   // act on all sectors with the same tag as the triggering linedef
-  while P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
   begin
     sec := @sectors[secnum];
 
@@ -802,7 +802,7 @@ begin
           elevator.direction := 1;
           elevator.sector := sec;
           elevator.speed := ELEVATORSPEED;
-          elevator.floordestheight := P_FindNextHighestFloor(sec,sec.floorheight);
+          elevator.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(sec,sec.floorheight);
           elevator.ceilingdestheight := elevator.floordestheight + sec.ceilingheight - sec.floorheight;
         end;
 

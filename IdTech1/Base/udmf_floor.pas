@@ -316,25 +316,25 @@ begin
         begin
           floor.direction := -1;
           floor.sector := sec;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
         end;
       FLEV_LOWERFLOORTOLOWEST:
         begin
           floor.direction := -1;
           floor.sector := sec;
-          floor.floordestheight := P_FindLowestFloorSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
         end;
       FLEV_LOWERFLOORTOHIGHEST:
         begin
           floor.direction := -1;
           floor.sector := sec;
-          floor.floordestheight := P_FindHighestFloorSurrounding(sec) + args[2] * FRACUNIT - 128 * FRACUNIT;
+          floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec) + args[2] * FRACUNIT - 128 * FRACUNIT;
         end;
       FLEV_LOWERFLOORTOLOWESTCEILING:
         begin
           floor.direction := -1;
           floor.sector := sec;
-          floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
         end;
       FLEV_LOWERFLOORBYVALUE:
         begin
@@ -361,7 +361,7 @@ begin
           floor.crush := args[2] <> 0; // arg[2] := crushing value
           floor.direction := 1;
           floor.sector := sec;
-          floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
           if floor.floordestheight > sec.ceilingheight then
             floor.floordestheight := sec.ceilingheight;
           floor.floordestheight := sec.ceilingheight - 8 * FRACUNIT;
@@ -370,7 +370,7 @@ begin
         begin
           floor.direction := 1;
           floor.sector := sec;
-          floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
           if floor.floordestheight > sec.ceilingheight then
             floor.floordestheight := sec.ceilingheight;
         end;
@@ -378,7 +378,7 @@ begin
         begin
           floor.direction := 1;
           floor.sector := sec;
-          floor.floordestheight := P_FindNextHighestFloor(sec, sec.floorheight);
+          floor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight);
         end;
       FLEV_RAISEFLOORBYVALUE:
         begin
@@ -398,7 +398,7 @@ begin
           floor.crush := args[2] <> 0; // arg[2] := crushing value
           floor.direction := 1;
           floor.sector := sec;
-          floor.floordestheight := P_FindLowestCeilingSurrounding(sec);
+          floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
           if floor.floordestheight > sec.ceilingheight then
             floor.floordestheight := sec.ceilingheight;
         end;
@@ -449,13 +449,13 @@ begin
           minsize := 32000 * FRACUNIT; // Don't overflow
           for i := 0 to sec.linecount - 1 do
           begin
-            if twoSided(secnum, i) then
+            if TSpecBaseRoutines.twoSided(secnum, i) then
             begin
-              side := getSide(secnum, i, 0);
+              side := TSpecBaseRoutines.getSide(secnum, i, 0);
               if side.bottomtexture >= 0 then
                 if textureheight[side.bottomtexture] < minsize then
                   minsize := textureheight[side.bottomtexture];
-              side := getSide(secnum, i, 1);
+              side := TSpecBaseRoutines.getSide(secnum, i, 1);
               if side.bottomtexture >= 0 then
                 if textureheight[side.bottomtexture] < minsize then
                   minsize := textureheight[side.bottomtexture];
@@ -889,12 +889,12 @@ begin
     pillar.thinker._function.acp1 := @TH_BuildPillar;
     pillar.sector := sec;
     if args[2] = 0 then
-      pillar.floordest := P_FindLowestFloorSurrounding(sec)
+      pillar.floordest := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec)
     else
       pillar.floordest := sec.floorheight - (args[2] shl FRACBITS);
 
     if args[3] = 0 then
-      pillar.ceilingdest := P_FindHighestCeilingSurrounding(sec)
+      pillar.ceilingdest := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(sec)
     else
       pillar.ceilingdest := sec.ceilingheight + (args[3] shl FRACBITS);
 
