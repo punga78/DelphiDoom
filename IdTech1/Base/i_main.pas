@@ -60,6 +60,21 @@ var
   NATIVEWIDTH: integer;
   NATIVEHEIGHT: integer;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates. The window procedure, a callback of
+  ///   Windows, stays a free routine
+  /// </summary>
+  TEntryPointRoutines = class sealed
+  public
+    /// <summary>Gives what the window does with its messages (composition root)</summary>
+    class procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages); static;
+
+    /// <summary>Creates the main window and runs the game</summary>
+    class procedure DoomMain; static;
+  end;
+
 implementation
 
 uses
@@ -80,12 +95,22 @@ var
   // given by the composition root (I_ConfigureWindowMessages)
   window_messages: IVideoWindowMessages = nil;
 
+procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
+begin
+  TEntryPointRoutines.I_ConfigureWindowMessages(AMessages);
+end;
+
+procedure DoomMain;
+begin
+  TEntryPointRoutines.DoomMain;
+end;
+
 //==============================================================================
 //
 // I_ConfigureWindowMessages
 //
 //==============================================================================
-procedure I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
+class procedure TEntryPointRoutines.I_ConfigureWindowMessages(const AMessages: IVideoWindowMessages);
 begin
   window_messages := AMessages;
 end;
@@ -111,7 +136,7 @@ end;
 // DoomMain
 //
 //==============================================================================
-procedure DoomMain;
+class procedure TEntryPointRoutines.DoomMain;
 var
   LWindowClass: TWndClass;
   LExStyle: integer;
