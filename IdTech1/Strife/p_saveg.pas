@@ -1735,7 +1735,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Friction then
+    if @LTh._function.acp1 = @TFrictionPusherRoutines.T_Friction then
     begin
       save_p[0] := Ord(tc_friction);
       save_p := @save_p[1];
@@ -1744,7 +1744,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Pusher then
+    if @LTh._function.acp1 = @TFrictionPusherRoutines.T_Pusher then
     begin
       save_p[0] := Ord(tc_pusher);
       save_p := @save_p[1];
@@ -2098,7 +2098,7 @@ begin
           TSaveGameRoutines.PADSAVEP;
           LFriction := Z_Malloc(SizeOf(friction_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(friction_t), LFriction);
-          @LFriction.thinker._function.acp1 := @T_Friction;
+          @LFriction.thinker._function.acp1 := @TFrictionPusherRoutines.T_Friction;
           TTickRoutines.P_AddThinker(@LFriction.thinker);
         end;
 
@@ -2107,8 +2107,8 @@ begin
           TSaveGameRoutines.PADSAVEP;
           LPusher := Z_Malloc(SizeOf(pusher_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(pusher_t), LPusher);
-          @LPusher.thinker._function.acp1 := @T_Pusher;
-          LPusher.source := P_GetPushThing(LPusher.affectee);
+          @LPusher.thinker._function.acp1 := @TFrictionPusherRoutines.T_Pusher;
+          LPusher.source := TFrictionPusherRoutines.P_GetPushThing(LPusher.affectee);
           TTickRoutines.P_AddThinker(@LPusher.thinker);
         end;
 

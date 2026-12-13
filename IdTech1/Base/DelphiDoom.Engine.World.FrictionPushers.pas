@@ -41,40 +41,50 @@ uses
   p_mobj_h,
   p_spec_h;
 
-//==============================================================================
-//
-// T_Friction
-//
-//==============================================================================
-procedure T_Friction(f: Pfriction_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TFrictionPusherRoutines = class sealed
+  strict private
+    class procedure Add_Friction(friction: integer; movefactor: integer; affectee: integer); static;
+    class function PIT_PushThing(thing: Pmobj_t): boolean; static;
+    class procedure Add_Pusher(_type: pushertype_e; x_mag, y_mag: integer; source: Pmobj_t; affectee: integer); static;
+  public
+    //==============================================================================
+    //
+    // T_Friction
+    //
+    //==============================================================================
+    class procedure T_Friction(f: Pfriction_t); static;
+    //==============================================================================
+    //
+    // T_Pusher
+    //
+    //==============================================================================
+    class procedure T_Pusher(p: Ppusher_t); static;
+    //==============================================================================
+    //
+    // P_SpawnFriction
+    //
+    //==============================================================================
+    class procedure P_SpawnFriction; static;
+    //==============================================================================
+    //
+    // P_SpawnPushers
+    //
+    //==============================================================================
+    class procedure P_SpawnPushers; static;
+    //==============================================================================
+    //
+    // P_GetPushThing
+    //
+    //==============================================================================
+    class function P_GetPushThing(const snum: integer): Pmobj_t; static;
+  end;
 
-//==============================================================================
-//
-// T_Pusher
-//
-//==============================================================================
-procedure T_Pusher(p: Ppusher_t);
-
-//==============================================================================
-//
-// P_SpawnFriction
-//
-//==============================================================================
-procedure P_SpawnFriction;
-
-//==============================================================================
-//
-// P_SpawnPushers
-//
-//==============================================================================
-procedure P_SpawnPushers;
-
-//==============================================================================
-//
-// P_GetPushThing
-//
-//==============================================================================
-function P_GetPushThing(const snum: integer): Pmobj_t;
 
 implementation
 
@@ -125,6 +135,10 @@ uses
 // their floors. Players satisfying this condition are given new friction
 // values that are applied by the player movement code later.
 
+const
+  PUSH_FACTOR = 7;
+
+
 //==============================================================================
 //
 // T_Friction
@@ -135,7 +149,7 @@ uses
 // the length of the controlling linedef.
 //
 //==============================================================================
-procedure T_Friction(f: Pfriction_t);
+class procedure TFrictionPusherRoutines.T_Friction(f: Pfriction_t);
 var
   sec: Psector_t;
   thing: Pmobj_t;
@@ -185,13 +199,13 @@ end;
 // Add_Friction adds a new friction thinker to the list of active thinkers.
 //
 //==============================================================================
-procedure Add_Friction(friction: integer; movefactor: integer; affectee: integer);
+class procedure TFrictionPusherRoutines.Add_Friction(friction: integer; movefactor: integer; affectee: integer);
 var
   f: Pfriction_t;
 begin
   f := Z_Malloc(SizeOf(friction_t), PU_LEVSPEC, nil);
 
-  f.thinker._function.acp1 := @T_Friction;
+  f.thinker._function.acp1 := @TFrictionPusherRoutines.T_Friction;
   f.friction := friction;
   f.movefactor := movefactor;
   f.affectee := affectee;
@@ -205,7 +219,7 @@ end;
 // Initialize the sectors where friction is increased or decreased
 //
 //==============================================================================
-procedure P_SpawnFriction;
+class procedure TFrictionPusherRoutines.P_SpawnFriction;
 var
   l, le: Pline_t;
   s: integer;
@@ -233,7 +247,7 @@ begin
         movefactor := ((friction - $DB34) * $A) div $80;
       s := -1;
       while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
-        Add_Friction(friction, movefactor, s);
+        TFrictionPusherRoutines.Add_Friction(friction, movefactor, s);
     end;
     inc(l);
   end;
@@ -288,9 +302,6 @@ end;
 // at run-time, the effect will not occur. The controlling sector for
 // types 1 & 2 is the sector containing the MT_PUSH/MT_PULL Thing.
 
-const
-  PUSH_FACTOR = 7;
-
 // tmpusher belongs to the point source (MT_PUSH/MT_PULL).
 //
 var
@@ -302,7 +313,7 @@ var
 // The object's x and y momentum values are changed.
 //
 //==============================================================================
-function PIT_PushThing(thing: Pmobj_t): boolean;
+class function TFrictionPusherRoutines.PIT_PushThing(thing: Pmobj_t): boolean;
 var
   pushangle: angle_t;
   dist: integer;
@@ -348,7 +359,7 @@ end;
 // the effect.
 //
 //==============================================================================
-procedure T_Pusher(p: Ppusher_t);
+class procedure TFrictionPusherRoutines.T_Pusher(p: Ppusher_t);
 var
   sec: Psector_t;
   thing: Pmobj_t;
@@ -417,7 +428,7 @@ begin
       by := yl;
       while by <= yh do
       begin
-        TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_PushThing);
+        TMapUtilRoutines.P_BlockThingsIterator(bx, by, TFrictionPusherRoutines.PIT_PushThing);
         inc(by);
       end;
       inc(bx);
@@ -519,13 +530,13 @@ end;
 // Add a push thinker to the thinker list
 //
 //==============================================================================
-procedure Add_Pusher(_type: pushertype_e; x_mag, y_mag: integer; source: Pmobj_t; affectee: integer);
+class procedure TFrictionPusherRoutines.Add_Pusher(_type: pushertype_e; x_mag, y_mag: integer; source: Pmobj_t; affectee: integer);
 var
   p: Ppusher_t;
 begin
   p := Z_Malloc(SizeOf(pusher_t), PU_LEVSPEC, nil);
 
-  p.thinker._function.acp1 := @T_Pusher;
+  p.thinker._function.acp1 := @TFrictionPusherRoutines.T_Pusher;
   p.source := source;
   p._type := _type;
   p.x_mag := x_mag div FRACUNIT;
@@ -547,7 +558,7 @@ end;
 // nil otherwise.
 //
 //==============================================================================
-function P_GetPushThing(const snum: integer): Pmobj_t;
+class function TFrictionPusherRoutines.P_GetPushThing(const snum: integer): Pmobj_t;
 var
   thing: Pmobj_t;
   sec: Psector_t;
@@ -577,7 +588,7 @@ end;
 // Initialize the sectors where pushers are present
 //
 //==============================================================================
-procedure P_SpawnPushers;
+class procedure TFrictionPusherRoutines.P_SpawnPushers;
 var
   l, le: Pline_t;
   s: integer;
@@ -592,13 +603,13 @@ begin
         begin
           s := -1;
           while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
-            Add_Pusher(p_wind, l.dx, l.dy, nil, s);
+            TFrictionPusherRoutines.Add_Pusher(p_wind, l.dx, l.dy, nil, s);
         end;
       225: // current
         begin
           s := -1;
           while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
-            Add_Pusher(p_current, l.dx, l.dy, nil, s);
+            TFrictionPusherRoutines.Add_Pusher(p_current, l.dx, l.dy, nil, s);
         end;
       226: // push/pull
         begin
@@ -607,7 +618,7 @@ begin
           begin
             thing := P_GetPushThing(s);
             if thing <> nil then // No MT_P* means no effect
-              Add_Pusher(p_push, l.dx, l.dy, thing, s);
+              TFrictionPusherRoutines.Add_Pusher(p_push, l.dx, l.dy, thing, s);
           end;
         end;
     end;

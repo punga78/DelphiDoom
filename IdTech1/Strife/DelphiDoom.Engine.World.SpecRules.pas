@@ -2476,9 +2476,9 @@ begin
 
   TScrollRoutines.P_SpawnScrollers;
 
-  P_SpawnFriction;  // phares 3/12/98: New friction model using linedefs
+  TFrictionPusherRoutines.P_SpawnFriction;  // phares 3/12/98: New friction model using linedefs
 
-  P_SpawnPushers;   // phares 3/20/98: New pusher model using linedefs
+  TFrictionPusherRoutines.P_SpawnPushers;   // phares 3/20/98: New pusher model using linedefs
 
   for i := 0 to numlines - 1 do
     case lines[i].special of
