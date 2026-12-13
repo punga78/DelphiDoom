@@ -36,6 +36,10 @@ type
     /// <inheritdoc/>
     function ConsoleCommand: Boolean;
     /// <inheritdoc/>
+    function CrosshairPlayer: Integer;
+    /// <inheritdoc/>
+    function LastAttacker: Integer;
+    /// <inheritdoc/>
     function IsRunning: Boolean;
   end;
 
@@ -154,6 +158,16 @@ function TQ3FakeClientGame.ConsoleCommand: Boolean;
 begin
   FCalls.Add('command');
   Result := False;
+end;
+
+function TQ3FakeClientGame.CrosshairPlayer: Integer;
+begin
+  Result := -1;
+end;
+
+function TQ3FakeClientGame.LastAttacker: Integer;
+begin
+  Result := -1;
 end;
 
 function TQ3FakeClientGame.IsRunning: Boolean;

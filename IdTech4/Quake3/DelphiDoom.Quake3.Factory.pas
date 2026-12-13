@@ -44,6 +44,8 @@ type
     class function NotifySecondsOf(const ACVars: IQ3CVarSystem): TFunc<Single>; static;
     class function PhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>; static;
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
+    class function CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
+    class function LastAttackerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
   end;
 
 implementation
@@ -132,6 +134,29 @@ begin
     end;
 end;
 
+// cgame is made after the chat line: it is looked for when the command runs
+class function TQuake3Factory.CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>;
+begin
+  Result :=
+    function: Integer
+    begin
+      Result := -1;
+      if Assigned(AServer.Parts.ClientGame) then
+        Result := AServer.Parts.ClientGame.CrosshairPlayer;
+    end;
+end;
+
+class function TQuake3Factory.LastAttackerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>;
+begin
+  Result :=
+    function: Integer
+    begin
+      Result := -1;
+      if Assigned(AServer.Parts.ClientGame) then
+        Result := AServer.Parts.ClientGame.LastAttacker;
+    end;
+end;
+
 // a client that runs cgame has cvars and commands of its own, as a client in another process: the commands cgame
 // registers (addbot, say ...) must not hide the ones of the server
 class procedure TQuake3Factory.AddClientConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
@@ -209,7 +234,9 @@ begin
   begin
     LContext := AServer.Parts.Screen.GetContext;
     LSink := TQ3GlCountingSink.Create(TQ3GlDispatchSink.Create(LContext.GetApi), AServer.Parts.CgameGlCalls);
-    LTextures := TQ3RenderFactory.CreateTextureStore(LContext.GetApi, LFiles, LLog);
+    LTextures := TQ3RenderFactory.CreateTextureStore(LContext.GetApi, LFiles, LLog,
+      AServer.Parts.ClientConsole.CVars.VariableValue('r_gamma'),
+      AServer.Parts.ClientConsole.CVars.VariableValue('r_intensity'));
   end;
   AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRenderingHostRenderer(LRecorder,
     AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink, LTextures,
@@ -434,12 +461,15 @@ begin
           LEvents := LConsoleInput;
           // CL_KeyEvent: Esc closes the chat line before the console, which takes the other keys first
           LChatInput := TQ3ChatInput.Create(LEvents, LServer.Parts.ClientKeys, LServer.Parts.ConsoleLine,
-            PhaseOf(LServer), ReliableCommandOf(LServer), AClipboard);
+            PhaseOf(LServer), ReliableCommandOf(LServer), AClipboard, CrosshairPlayerOf(LServer),
+            LastAttackerOf(LServer));
           LServer.Parts.ChatLine := LChatInput;
           LEvents := LChatInput;
           // Con_Init
           LServer.Parts.ClientConsole.Commands.AddCommand('messagemode', LChatInput.MessageMode);
           LServer.Parts.ClientConsole.Commands.AddCommand('messagemode2', LChatInput.MessageModeTeam);
+          LServer.Parts.ClientConsole.Commands.AddCommand('messagemode3', LChatInput.MessageModeCrosshair);
+          LServer.Parts.ClientConsole.Commands.AddCommand('messagemode4', LChatInput.MessageModeAttacker);
         end;
         LServer.Parts.Screen := AScreenOpener(LEvents);
         // CL_InitInput: "centerview"
@@ -466,6 +496,9 @@ begin
           if TQ3CommandLine.IsSetCommand(LLine) then
             LServer.Parts.ClientConsole.Commands.ExecuteString(LLine);
         LMask := nil;
+        // R_Register: the brightness of the textures, read once when the renderer is made
+        LServer.Parts.ClientConsole.CVars.Get('r_gamma', '1', Q3_CVAR_ARCHIVE);
+        LServer.Parts.ClientConsole.CVars.Get('r_intensity', '1', 0);
         // Com_WriteConfiguration: only what changes from here on is written, in fs_homepath
         LServer.Parts.Config := TQ3ConfigWriter.Create(LServer.Parts.ClientConsole.CVars, LServer.Parts.ClientKeys,
           TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings),

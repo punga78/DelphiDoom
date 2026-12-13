@@ -65,6 +65,8 @@ type
     procedure Q3ConfigDovrebbeEssereRieseguitoPrimaDiAutoexec;
     [Test]
     procedure ConSafeQ3ConfigNonDovrebbeEssereEseguito;
+    [Test]
+    procedure LaConsoleDelClientDovrebbeAvereIComandiDellaChatAUnGiocatore;
   end;
 
 implementation
@@ -297,6 +299,19 @@ begin
   Press(VK_ESCAPE, 1, 27);
   Assert.IsFalse(FServer.Parts.ChatLine.IsActive);
   Assert.IsFalse(FServer.Parts.Input.IsQuitRequested, 'Esc ha chiuso solo la chat');
+end;
+
+procedure TTestQ3GlWindow.LaConsoleDelClientDovrebbeAvereIComandiDellaChatAUnGiocatore;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  Assert.AreEqual('1', string(FServer.Parts.ClientConsole.CVars.VariableString('r_gamma')));
+  FServer.Parts.ClientConsole.Commands.ExecuteString('cmdlist');
+  Assert.IsTrue(FOutput.ToString.Contains('messagemode3'), FOutput.ToString);
+  Assert.IsTrue(FOutput.ToString.Contains('messagemode4'), FOutput.ToString);
+  // cgame non e' ancora partito: nessun bersaglio e nessun errore
+  FServer.Parts.ClientConsole.Commands.ExecuteString('messagemode3');
+  FServer.Parts.ClientConsole.Commands.ExecuteString('messagemode4');
+  Assert.IsFalse(FServer.Parts.ChatLine.IsActive);
 end;
 
 procedure TTestQ3GlWindow.AllUscitaDovrebbeScrivereQ3ConfigNellaHomepath;

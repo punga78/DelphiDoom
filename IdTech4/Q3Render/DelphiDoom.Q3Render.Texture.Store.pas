@@ -43,8 +43,12 @@ type
     function Load(const AName: AnsiString; out AImage: TQ3RenderImage): Boolean;
     procedure Upload(ATextureNumber: Integer; const AData: TQ3TextureData);
   public
-    /// <summary>The context of AApi must be current; its largest texture size is read here</summary>
-    constructor Create(const AApi: IQ3GlApi; const ALoader: IQ3ImageLoader; const ALog: ILog = nil);
+    /// <summary>
+    ///   The context of AApi must be current; its largest texture size is read here. AGamma and AIntensity are
+    ///   r_gamma and r_intensity, applied to the texels of every texture made from now on
+    /// </summary>
+    constructor Create(const AApi: IQ3GlApi; const ALoader: IQ3ImageLoader; const ALog: ILog = nil;
+      AGamma: Single = 1; AIntensity: Single = 1);
     /// <inheritdoc/>
     procedure Define(ATextureNumber: Integer; const AName: AnsiString; ALightmapIndex: Integer;
       const AParams: TQ3TextureParams);
@@ -62,7 +66,8 @@ uses
 resourcestring
   SNoImage = 'WARNING: no image for the texture ''%s'', the default one is used';
 
-constructor TQ3GlTextureStore.Create(const AApi: IQ3GlApi; const ALoader: IQ3ImageLoader; const ALog: ILog);
+constructor TQ3GlTextureStore.Create(const AApi: IQ3GlApi; const ALoader: IQ3ImageLoader; const ALog: ILog;
+  AGamma, AIntensity: Single);
 begin
   inherited Create;
   if not Assigned(AApi) then
@@ -73,6 +78,8 @@ begin
   FLoader := ALoader;
   FLog := ALog;
   FSettings := TQ3TextureSettings.Defaults(AApi.MaxTextureSize);
+  FSettings.Gamma := AGamma;
+  FSettings.Intensity := AIntensity;
 end;
 
 procedure TQ3GlTextureStore.DeleteAll;

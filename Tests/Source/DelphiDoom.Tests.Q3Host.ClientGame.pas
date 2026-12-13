@@ -120,6 +120,10 @@ type
     procedure ConsoleCommandSenzaCgameDovrebbeDareFalso;
     [Test]
     procedure ConsoleCommandDovrebbeChiamareCgConsoleCommandEDareLaRisposta;
+    [Test]
+    procedure IBersagliDellaChatSenzaCgameDovrebberoEssereMenoUno;
+    [Test]
+    procedure IBersagliDellaChatDovrebberoChiederliACgame;
   end;
 
 implementation
@@ -415,6 +419,27 @@ begin
   FCalls.Clear;
   Assert.IsTrue(FGame.ConsoleCommand);
   Assert.AreEqual(IntToStr(CG_CONSOLE_COMMAND), Trim(FCalls.Text));
+end;
+
+procedure TTestQ3ClientGame.IBersagliDellaChatSenzaCgameDovrebberoEssereMenoUno;
+begin
+  FReply := 5;
+  Assert.AreEqual<Integer>(-1, FGame.CrosshairPlayer);
+  Assert.AreEqual<Integer>(-1, FGame.LastAttacker);
+  Assert.AreEqual<Integer>(0, FCalls.Count);
+end;
+
+procedure TTestQ3ClientGame.IBersagliDellaChatDovrebberoChiederliACgame;
+begin
+  GiveGamestate('\mapname\oa_dm1');
+  FReply := 5;
+  FGame.Start(1);
+  FCalls.Clear;
+  Assert.AreEqual<Integer>(5, FGame.CrosshairPlayer);
+  Assert.AreEqual<Integer>(5, FGame.LastAttacker);
+  // cgameExport_t di cg_public.h
+  Assert.AreEqual('4', FCalls[0]);
+  Assert.AreEqual('5', FCalls[1]);
 end;
 
 initialization

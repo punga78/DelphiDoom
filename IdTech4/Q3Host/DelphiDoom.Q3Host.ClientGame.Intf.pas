@@ -41,6 +41,13 @@ type
     ///   False without a cgame
     /// </summary>
     function ConsoleCommand: Boolean;
+    /// <summary>
+    ///   CG_CROSSHAIR_PLAYER: the client number of the player in the crosshair in the last second, -1 for none.
+    ///   -1 without a cgame (the C would call a machine that is not there)
+    /// </summary>
+    function CrosshairPlayer: Integer;
+    /// <summary>CG_LAST_ATTACKER: the client number of who hit the player last, -1 for none and without a cgame</summary>
+    function LastAttacker: Integer;
     /// <summary>True between a Start that worked and the Stop that follows</summary>
     function IsRunning: Boolean;
   end;

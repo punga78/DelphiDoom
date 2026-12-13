@@ -82,3 +82,7 @@ README, sezione "R2, quarto passo". **Regole**: (1) la luce di identita' non e' 
 ## Illuminazione dei modelli (2026-12-12)
 
 `Scene.EntityLighting` (`TQ3EntityLighting`, `tr_light.c`), chiamata da `TQ3Backend` al cambio di entita': README, sezione "L'illuminazione dei modelli". Regola: i campi di luce di `TQ3EntityShading` a zero rendono neri i modelli (`rgbGen lightingDiffuse`, la shader implicita delle skin). +8 test (`TTestQ3EntityLighting`), compilati a Win32 e Win64 e non eseguiti.
+
+## r_gamma e r_intensity (2026-12-13)
+
+`TQ3TextureProcessor.LightScale` e' il percorso del C senza rampa gamma: con i valori predefiniti (1) non cambia nulla, e l'immagine senza mipmap gia' alla sua misura (lightmap comprese) non si scala mai (il `goto done` di `Upload32`: non "correggerlo"). La rampa dello schermo non si tocca.
