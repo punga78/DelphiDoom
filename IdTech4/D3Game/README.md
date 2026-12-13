@@ -63,9 +63,11 @@ Dettagli, decisioni, difetti del C++ conservati e parita' (7 scenari su 1410 rig
 
 **Ondata 30**: munizioni e armi nell'inventario di `idPlayer` (`TD3Inventory`: statistiche `ammo_`, `inclip_`, `weapon`, con `ammo_types` e i limiti `max_ammo_*`), e `health` del giocatore predefinita a 100; senza `idWeapon` ne' corredo iniziale. Test con finti; nessuna parita' col C++.
 
-Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le sottoclassi di `idItem`, le animazioni, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).
+Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore intero (movimento, armi, vista), le sottoclassi di `idItem`, la figura articolata, l'IA, i salvataggi, il `RunFrame` intero (elenco con i motivi nei par. 7-10 di `docs\DOOM3_CENSIMENTO.md`).
 
 **Ondata 31**: i tipi di dichiarazione `model` ed `export` sono registrati (i `model` senza md5 ne' animazioni).
+
+**Ondata 40**: i `model` si leggono con md5mesh e md5anim e ci sono le entita' animate (`idAnimatedEntity`, `idAnimated`, `idAFEntity_Generic` senza figura articolata), senza renderer. Dettagli e cosa manca in `CLAUDE.md`.
 
 **Ondata 32**: `TD3PathCorner` (`idPathCorner`: l'evento `randomPath` sceglie a caso, con il generatore del gioco, tra i bersagli che sono angoli di percorso; `TD3PathCorner.RandomPath` serve poi a IA e mover) e `TD3LocationEntity` (`idLocationEntity`: la chiave `location`, o il nome dell'entita'). Non portati il disegno di debug e `idGameLocal::SpreadLocations` (aree del renderer). Si dichiarano con `Declare` (lo fa il composition root). Test su mappa sintetica; nessuna parita' col C++.
 

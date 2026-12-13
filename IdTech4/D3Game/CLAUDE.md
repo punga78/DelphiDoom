@@ -412,3 +412,21 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Non portati**: mostri e proiettili tolti dalla cinematica, `isDormant`, `r_znear`, silenziamento del salto, `privateCameraView`, la vista in prima persona, `UpdatePVSAreas`, `UpdateChangeableSpawnArgs`, `g_debugCinematic`/`g_showcamerainfo`, `Save`/`Restore`, `idAnimated`. Nessuno chiama `SkipCinematic` (manca l'input). `idGameLocal::RunFrame` estrae un `random.RandomInt()` all'inizio di ogni fotogramma: **non e' portato** (gia' prima di questa ondata).
 - **Parita': nessuna** (nessun harness; attesi ricavati a mano dal sorgente). Test `D3Game.Camera` (progetto `Tests.D3Host`). **Golden**: nessuna riga deve cambiare.
 - **Licenza**: le unit nuove derivano da `Camera.cpp`, `Game_local.cpp`, `Player.cpp` (GPL v3 o successiva con gli Additional Terms).
+
+**Ondata 40**: i modelli animati. `idDeclModelDef` e' collegato ad `idAnimator` di `Framework\Models`, e ci sono `idAnimatedEntity`, `idAFEntity_Base`, `idAFEntity_Gibbable`, `idAnimated` e `idAFEntity_Generic` senza la figura articolata.
+
+| C++ | Pascal |
+|---|---|
+| `idDeclModelDef` (`Parse`, `DefaultDefinition`, `FreeData`) | `TD3DeclModelDef` (`DeclModelDef`), registrata da `TD3GameComposition` come tipo `model` |
+| `renderModelManager`, `animationLib`, i lookup dei frame command, `CallFrameCommand` | `TD3Animation` (`Animation`, `ID3Animation`), `TD3ModelDefLookup`, `TD3ModelFileSource` |
+| `idAnimatedEntity` | `TD3AnimatedEntity` (+ `TD3AnimatorSink`: l'animator tiene un riferimento debole) |
+| lo `switch` di `idAnim::CallFrameCommands` | `TD3FrameCommandRunner` (`FrameCommands`) |
+| `idAFEntity_Base`, `_Gibbable`, `_Generic`, `idAnimated` | `TD3AFEntityBase`, `TD3AFEntityGibbable`, `TD3AFEntityGeneric`, `TD3Animated`, dichiarate da `TD3AnimatedClasses` (non in `WorldClasses`) |
+| `idEntity::SetModel` | `TD3Entity.SetModel` (virtuale, vuoto: chiamato allo spawn se c'e' la chiave `model`) |
+
+- **La dichiarazione si legge alla prima ricerca** (`FindType`), cioe' allo spawn della prima entita' animata che la usa: carica md5mesh e md5anim; gli avvisi di un modello rotto escono li'.
+- **Numeri casuali**: inizio casuale dei cicli, varianti `anim1`/`anim2` e suoni dei frame command estraggono da `gameLocal.random`.
+- **Ciclo di vita**: il manager delle dichiarazioni tiene `TD3Animation` (attraverso le dichiarazioni): `TD3GameComposition` la stacca con `Detach` dopo avere liberato il gioco.
+- **Non portati**: la figura articolata (`idAF`, `idPhysics_AF`: ragdoll, `PutToRest`, `init_velocity`, `keepRunningPhysics`, `setConstraintPosition`), gib e modello dello scheletro, combat model, `launchMissiles`, il trasformato del giunto del suono, skin di default, renderer; nei frame command le funzioni degli oggetti di script, `skin`, `fx`, `recordDemo`, `aviGame`. `idAFEntity_Base::LoadAF` che fallisce nel C++ e' un errore: qui senza la chiave resta un errore, con la chiave e' un avviso. La chiamata di funzione di un frame command usa un thread nuovo ogni volta (il C++ ne riusa uno: cambiano i numeri dei thread).
+- **Licenza**: tutte le unit nuove derivano da Doom 3 (GPL v3 o successiva con gli Additional Terms) salvo `Animation.Intf`, `DeclModelDef.Intf`, `ModelDefParsers.Intf`, `ModelFileSource`, `AnimatorSink` e i test (GPL v2 o successiva).
+- **Parita': nessuna** (nessun harness; attesi ricavati a mano). Test `D3Game.Animated` (progetto `Tests.D3Host`), sul cubo md5 di `Tests\Data\Models\md5`. **Golden**: le righe di `Tests\Data` non devono cambiare (classi fuori da `WorldClasses`); nella corsa di `mars_city1` cambiano entita', classi mancanti, avvisi, durata e, per i suoni dei frame command e i cicli casuali, la sequenza casuale.
