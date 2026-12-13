@@ -423,6 +423,7 @@ type
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
   ///   same unit, no virtual call and no interface
   /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
   TLauncherDefaultsRoutines = class sealed
   public
     /// <summary>Fills the list of the games with the known ones.</summary>
