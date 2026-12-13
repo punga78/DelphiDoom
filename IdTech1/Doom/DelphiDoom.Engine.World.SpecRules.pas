@@ -2331,7 +2331,7 @@ begin
   for i := 0 to MAXBUTTONS - 1 do
     ZeroMemory(@buttonlist[i], SizeOf(button_t));
 
-  P_SpawnScrollers;
+  TScrollRoutines.P_SpawnScrollers;
 
   P_SpawnFriction;  // phares 3/12/98: New friction model using linedefs
 

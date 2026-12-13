@@ -57,19 +57,28 @@ type
   end;
   Pscroll_t = ^scroll_t;
 
-//==============================================================================
-//
-// P_SpawnScrollers
-//
-//==============================================================================
-procedure P_SpawnScrollers;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TScrollRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_SpawnScrollers
+    //
+    //==============================================================================
+    class procedure P_SpawnScrollers; static;
+    //==============================================================================
+    //
+    // T_Scroll
+    //
+    //==============================================================================
+    class procedure T_Scroll(s: Pscroll_t); static;
+  end;
 
-//==============================================================================
-//
-// T_Scroll
-//
-//==============================================================================
-procedure T_Scroll(s: Pscroll_t);
 
 implementation
 
@@ -86,6 +95,19 @@ uses
   z_zone,
   DelphiDoom.Thinkers.Scroll.Step,
   DelphiDoom.Thinkers.Scroll.Spawner;
+
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods with the names of the old free routines (issue #266): a
+  ///   class of the implementation, so the uses of the interface and the order of initialization stay as they were
+  /// </summary>
+  TScrollRoutinesLocal = class sealed
+  public
+    class procedure P_AddScroller(_type: scrolltype_e; dx, dy: fixed_t; control: integer;
+      affectee: integer; accel: integer); static;
+    class procedure P_AddWallScroller(dx, dy: fixed_t; l: Pline_t;
+      control: integer; accel: integer); static;
+  end;
 
 //==============================================================================
 // T_Scroll
@@ -110,7 +132,7 @@ uses
 // killough 3/7/98
 //
 //==============================================================================
-procedure T_Scroll(s: Pscroll_t);
+class procedure TScrollRoutines.T_Scroll(s: Pscroll_t);
 var
   dx, dy: fixed_t;
   height: fixed_t;
@@ -209,13 +231,13 @@ end;
 // accel: non-zero if this is an accelerative effect
 //
 //==============================================================================
-procedure P_AddScroller(_type: scrolltype_e; dx, dy: fixed_t; control: integer;
+class procedure TScrollRoutinesLocal.P_AddScroller(_type: scrolltype_e; dx, dy: fixed_t; control: integer;
   affectee: integer; accel: integer);
 var
   s: Pscroll_t;
 begin
   s := Z_Malloc(SizeOf(scroll_t), PU_LEVSPEC, nil);
-  s.thinker._function.acp1 := @T_Scroll;
+  s.thinker._function.acp1 := @TScrollRoutines.T_Scroll;
   s._type := _type;
   s.dx := dx;
   s.dy := dy;
@@ -240,7 +262,7 @@ end;
 // killough 5/25/98: cleaned up arithmetic to avoid drift due to roundoff
 //
 //==============================================================================
-procedure P_AddWallScroller(dx, dy: fixed_t; l: Pline_t;
+class procedure TScrollRoutinesLocal.P_AddWallScroller(dx, dy: fixed_t; l: Pline_t;
   control: integer; accel: integer);
 var
   x, y: fixed_t;
@@ -255,7 +277,7 @@ end;
 // Initialize the scrollers
 //
 //==============================================================================
-procedure P_SpawnScrollers;
+class procedure TScrollRoutines.P_SpawnScrollers;
 var
   i: integer;
   l: Pline_t;
@@ -297,14 +319,14 @@ begin
         begin
           s := -1;
           while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_ceiling, -dx, dy, control, s, accel);
+            TScrollRoutinesLocal.P_AddScroller(sc_ceiling, -dx, dy, control, s, accel);
         end;
 
       251:   // scroll effect floor
         begin
           s := -1;
           while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_floor, -dx, dy, control, s, accel);
+            TScrollRoutinesLocal.P_AddScroller(sc_floor, -dx, dy, control, s, accel);
         end;
 
       252: // carry objects on floor
@@ -313,19 +335,19 @@ begin
           dy := TScrollSpawner.CarrySpeed(dy);
           s := -1;
           while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_carry, dx, dy, control, s, accel);
+            TScrollRoutinesLocal.P_AddScroller(sc_carry, dx, dy, control, s, accel);
         end;
 
       253:   // scroll and carry objects on floor
         begin
           s := -1;
           while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_floor, -dx, dy, control, s, accel);
+            TScrollRoutinesLocal.P_AddScroller(sc_floor, -dx, dy, control, s, accel);
           dx := TScrollSpawner.CarrySpeed(dx);
           dy := TScrollSpawner.CarrySpeed(dy);
           s := -1;
           while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_carry, dx, dy, control, s, accel);
+            TScrollRoutinesLocal.P_AddScroller(sc_carry, dx, dy, control, s, accel);
         end;
 
           // killough 3/1/98: scroll wall according to linedef
@@ -335,13 +357,13 @@ begin
           s := -1;
           while P_FindLineFromLineTag2(l, s) >= 0 do
             if s <> i then
-              P_AddWallScroller(dx, dy, @lines[s], control, accel);
+              TScrollRoutinesLocal.P_AddWallScroller(dx, dy, @lines[s], control, accel);
         end;
 
       255:    // killough 3/2/98: scroll according to sidedef offsets
         begin
           s := lines[i].sidenum[0];
-          P_AddScroller(sc_side, -sides[s].textureoffset,
+          TScrollRoutinesLocal.P_AddScroller(sc_side, -sides[s].textureoffset,
                         sides[s].rowoffset, -1, s, accel);
         end;
 
@@ -366,7 +388,7 @@ begin
             s := -1;
             while P_FindLineFromLineTag2(l, s) >= 0 do
               if s <> i then
-                P_AddScroller(sc_side, dx, dy, control, lines[s].sidenum[0], accel);
+                TScrollRoutinesLocal.P_AddScroller(sc_side, dx, dy, control, lines[s].sidenum[0], accel);
           end;
         end;
     end;

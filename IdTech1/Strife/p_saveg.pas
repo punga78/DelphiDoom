@@ -1726,7 +1726,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Scroll then
+    if @LTh._function.acp1 = @TScrollRoutines.T_Scroll then
     begin
       save_p[0] := Ord(tc_scroll);
       save_p := @save_p[1];
@@ -2089,7 +2089,7 @@ begin
           TSaveGameRoutines.PADSAVEP;
           LScroll := Z_Malloc(SizeOf(scroll_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(scroll_t), LScroll);
-          @LScroll.thinker._function.acp1 := @T_Scroll;
+          @LScroll.thinker._function.acp1 := @TScrollRoutines.T_Scroll;
           TTickRoutines.P_AddThinker(@LScroll.thinker);
         end;
 
