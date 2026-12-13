@@ -39,7 +39,7 @@ procedure TEngineRendererSpriteHeaders.Header(ALump: Integer; out AWidth, ALeftO
 var
   LPatch: Ppatch_t;
 begin
-  LPatch := W_CacheSpriteNum(ALump, nil, PU_STATIC);
+  LPatch := TSpriteTextureRoutines.W_CacheSpriteNum(ALump, nil, PU_STATIC);
   AWidth := LPatch.width;
   ALeftOffset := LPatch.leftoffset;
   ATopOffset := LPatch.topoffset;

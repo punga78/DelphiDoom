@@ -57,30 +57,38 @@ procedure W_ConfigureSpritePatches(const ABuilder: IImagingColorPatchBuilder);
 
 //==============================================================================
 //
-// W_InitSprites
-//
-//==============================================================================
-procedure W_InitSprites;
-
-//==============================================================================
-//
-// W_ShutDownSprites
-//
-//==============================================================================
-procedure W_ShutDownSprites;
-
-//==============================================================================
-//
-// W_CacheSpriteNum
-//
-//==============================================================================
-function W_CacheSpriteNum(const lump: integer; const ftranslation: pointer; const tag: integer): pointer;
-
-//==============================================================================
-//
 // W_CacheSpriteName
 //
 //==============================================================================
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSpriteTextureRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // W_InitSprites
+    //
+    //==============================================================================
+    class procedure W_InitSprites; static;
+    //==============================================================================
+    //
+    // W_ShutDownSprites
+    //
+    //==============================================================================
+    class procedure W_ShutDownSprites; static;
+    //==============================================================================
+    //
+    // W_CacheSpriteNum
+    //
+    //==============================================================================
+    class function W_CacheSpriteNum(const lump: integer; const ftranslation: pointer; const tag: integer): pointer; static;
+  end;
+
 
 implementation
 
@@ -97,18 +105,9 @@ uses
 var
   sprite_texturefiles: IEngineTextureFiles = nil;
 
-//==============================================================================
-//
-// W_ConfigureSpriteTextures
-//
-//==============================================================================
-procedure W_ConfigureSpriteTextures(const AFiles: IEngineTextureFiles);
-begin
-  sprite_texturefiles := AFiles;
-end;
-
 const
   MAXSPRITETRANSLATIONS = 16;
+
 
 type
   translationspriteitem_t = record
@@ -125,6 +124,7 @@ type
   translationsprite_tArray = array[0..$FFFF] of translationsprite_t;
   Ptranslationsprite_tArray = ^translationsprite_tArray;
 
+
 type
   TSpriteLumpCache = class(TObject)
   private
@@ -139,6 +139,28 @@ type
     property Items: PPointerArray read fitems;
     property Trasnlatedsprites: Ptranslationsprite_tArray read ftrasnlatedsprites;
   end;
+
+
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods with the names of the old free routines (issue #266): a
+  ///   class of the implementation, so the uses of the interface and the order of initialization stay as they were
+  /// </summary>
+  TSpriteTextureRoutinesLocal = class sealed
+  public
+    class function W_TextureAsPatch(const tex: PTexture; const tag: integer; const user: pointer): pointer; static;
+    class function W_CacheSpriteNumUntranslated(const lump: integer; const tag: integer): pointer; static;
+  end;
+
+//==============================================================================
+//
+// W_ConfigureSpriteTextures
+//
+//==============================================================================
+procedure W_ConfigureSpriteTextures(const AFiles: IEngineTextureFiles);
+begin
+  sprite_texturefiles := AFiles;
+end;
 
 //==============================================================================
 //
@@ -189,7 +211,7 @@ var
 // W_InitSprites
 //
 //==============================================================================
-procedure W_InitSprites;
+class procedure TSpriteTextureRoutines.W_InitSprites;
 begin
   spritecache := TSpriteLumpCache.Create;
   spritecache.NotifySize(TWadRoutines.W_NumLumps);
@@ -200,7 +222,7 @@ end;
 // W_ShutDownSprites
 //
 //==============================================================================
-procedure W_ShutDownSprites;
+class procedure TSpriteTextureRoutines.W_ShutDownSprites;
 begin
   spritecache.Free;
 end;
@@ -225,7 +247,7 @@ end;
 // function only gathers the colors of the texture and the default palette
 //
 //==============================================================================
-function W_TextureAsPatch(const tex: PTexture; const tag: integer; const user: pointer): pointer;
+class function TSpriteTextureRoutinesLocal.W_TextureAsPatch(const tex: PTexture; const tag: integer; const user: pointer): pointer;
 var
   colors: TImagingPixels;
   palette: TImagingPixels;
@@ -275,7 +297,7 @@ end;
 // W_CacheSpriteNumUntranslated
 //
 //==============================================================================
-function W_CacheSpriteNumUntranslated(const lump: integer; const tag: integer): pointer;
+class function TSpriteTextureRoutinesLocal.W_CacheSpriteNumUntranslated(const lump: integer; const tag: integer): pointer;
 var
   ext: string;
   strm: TAttachableMemoryStream;
@@ -339,7 +361,7 @@ end;
 // W_CacheSpriteNum
 //
 //==============================================================================
-function W_CacheSpriteNum(const lump: integer; const ftranslation: pointer; const tag: integer): pointer;
+class function TSpriteTextureRoutines.W_CacheSpriteNum(const lump: integer; const ftranslation: pointer; const tag: integer): pointer;
 var
   i: integer;
   trn: Ptranslationsprite_t;
@@ -355,7 +377,7 @@ var
 begin
   if ftranslation = nil then
   begin
-    result := W_CacheSpriteNumUntranslated(lump, tag);
+    result := TSpriteTextureRoutinesLocal.W_CacheSpriteNumUntranslated(lump, tag);
     exit;
   end;
 
@@ -393,7 +415,7 @@ begin
     end;
   end;
 
-  patch := W_CacheSpriteNumUntranslated(lump, tag);
+  patch := TSpriteTextureRoutinesLocal.W_CacheSpriteNumUntranslated(lump, tag);
   if patch = nil then
   begin
     result := nil;
