@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_midi_legacy;
+
+{$I Doom32.inc}
 
 // The facade of the legacy MIDI player (issue #185): TLegacyMidiPlayer of IdTech1\EngineSystem does the
 // work (the play list, the MCI sequencer and the notification window), ComposeEngine gives it
@@ -53,7 +53,7 @@ procedure I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer);
 // I_PlayMidi_Legacy
 //
 //==============================================================================
-procedure I_PlayMidi_Legacy(index: integer);
+procedure I_PlayMidi_Legacy(AIndex: integer);
 
 //==============================================================================
 //
@@ -67,7 +67,7 @@ procedure I_StopMidi_Legacy;
 // AddMidiFileToPlayList_Legacy
 //
 //==============================================================================
-procedure AddMidiFileToPlayList_Legacy(const MidiFile: string);
+procedure AddMidiFileToPlayList_Legacy(const AMidiFile: string);
 
 //==============================================================================
 //
@@ -109,7 +109,7 @@ procedure I_ShutDownMidi_Legacy;
 // I_SetMusicVolumeMidi_Legacy
 //
 //==============================================================================
-procedure I_SetMusicVolumeMidi_Legacy(const v: integer);
+procedure I_SetMusicVolumeMidi_Legacy(const AVolume: integer);
 
 //==============================================================================
 //
@@ -117,6 +117,50 @@ procedure I_SetMusicVolumeMidi_Legacy(const v: integer);
 //
 //==============================================================================
 procedure I_ProcessMidi_Legacy;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TLegacyMidiRoutines = class sealed
+  strict private
+    class function RequireLegacyPlayer: ILegacyMidiPlayer; static;
+
+  public
+    /// <summary>Gives the legacy MIDI player (composition root)</summary>
+    class procedure I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer); static;
+
+    /// <summary>Plays the song of the play list with the given index</summary>
+    class procedure I_PlayMidi_Legacy(AIndex: integer); static;
+
+    /// <summary>Stops the song</summary>
+    class procedure I_StopMidi_Legacy; static;
+
+    /// <summary>Adds a MIDI file to the play list</summary>
+    class procedure AddMidiFileToPlayList_Legacy(const AMidiFile: string); static;
+
+    /// <summary>Empties the play list</summary>
+    class procedure ClearMidiFilePlayList_Legacy; static;
+
+    /// <summary>Resumes the song</summary>
+    class procedure I_ResumeMidi_Legacy; static;
+
+    /// <summary>Pauses the song</summary>
+    class procedure I_PauseMidi_Legacy; static;
+
+    /// <summary>Starts the player</summary>
+    class procedure I_InitMidi_Legacy; static;
+
+    /// <summary>Stops the player</summary>
+    class procedure I_ShutDownMidi_Legacy; static;
+
+    /// <summary>Sets the volume of the music</summary>
+    class procedure I_SetMusicVolumeMidi_Legacy(const AVolume: integer); static;
+
+    /// <summary>Feeds the player; called every frame</summary>
+    class procedure I_ProcessMidi_Legacy; static;
+  end;
 
 implementation
 
@@ -127,12 +171,67 @@ var
   // given by the composition root (I_ConfigureLegacyMidi)
   legacy_player: ILegacyMidiPlayer = nil;
 
+procedure I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer);
+begin
+  TLegacyMidiRoutines.I_ConfigureLegacyMidi(APlayer);
+end;
+
+procedure I_PlayMidi_Legacy(AIndex: integer);
+begin
+  TLegacyMidiRoutines.I_PlayMidi_Legacy(AIndex);
+end;
+
+procedure I_StopMidi_Legacy;
+begin
+  TLegacyMidiRoutines.I_StopMidi_Legacy;
+end;
+
+procedure AddMidiFileToPlayList_Legacy(const AMidiFile: string);
+begin
+  TLegacyMidiRoutines.AddMidiFileToPlayList_Legacy(AMidiFile);
+end;
+
+procedure ClearMidiFilePlayList_Legacy;
+begin
+  TLegacyMidiRoutines.ClearMidiFilePlayList_Legacy;
+end;
+
+procedure I_ResumeMidi_Legacy;
+begin
+  TLegacyMidiRoutines.I_ResumeMidi_Legacy;
+end;
+
+procedure I_PauseMidi_Legacy;
+begin
+  TLegacyMidiRoutines.I_PauseMidi_Legacy;
+end;
+
+procedure I_InitMidi_Legacy;
+begin
+  TLegacyMidiRoutines.I_InitMidi_Legacy;
+end;
+
+procedure I_ShutDownMidi_Legacy;
+begin
+  TLegacyMidiRoutines.I_ShutDownMidi_Legacy;
+end;
+
+procedure I_SetMusicVolumeMidi_Legacy(const AVolume: integer);
+begin
+  TLegacyMidiRoutines.I_SetMusicVolumeMidi_Legacy(AVolume);
+end;
+
+procedure I_ProcessMidi_Legacy;
+begin
+  TLegacyMidiRoutines.I_ProcessMidi_Legacy;
+end;
+
 //==============================================================================
 //
 // I_ConfigureLegacyMidi
 //
 //==============================================================================
-procedure I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer);
+class procedure TLegacyMidiRoutines.I_ConfigureLegacyMidi(const APlayer: ILegacyMidiPlayer);
 begin
   legacy_player := APlayer;
 end;
@@ -142,11 +241,11 @@ end;
 // RequireLegacyPlayer
 //
 //==============================================================================
-function RequireLegacyPlayer: ILegacyMidiPlayer;
+class function TLegacyMidiRoutines.RequireLegacyPlayer: ILegacyMidiPlayer;
 begin
-  if legacy_player = nil then
+  if not Assigned(legacy_player) then
     I_Error('The legacy MIDI player was not configured (ComposeEngine)');
-  result := legacy_player;
+  Result := legacy_player;
 end;
 
 //==============================================================================
@@ -154,9 +253,9 @@ end;
 // AddMidiFileToPlayList_Legacy
 //
 //==============================================================================
-procedure AddMidiFileToPlayList_Legacy(const MidiFile: string);
+class procedure TLegacyMidiRoutines.AddMidiFileToPlayList_Legacy(const AMidiFile: string);
 begin
-  RequireLegacyPlayer.AddFile(MidiFile);
+  RequireLegacyPlayer.AddFile(AMidiFile);
 end;
 
 //==============================================================================
@@ -164,7 +263,7 @@ end;
 // ClearMidiFilePlayList_Legacy
 //
 //==============================================================================
-procedure ClearMidiFilePlayList_Legacy;
+class procedure TLegacyMidiRoutines.ClearMidiFilePlayList_Legacy;
 begin
   RequireLegacyPlayer.ClearPlayList;
 end;
@@ -174,9 +273,9 @@ end;
 // I_PlayMidi_Legacy
 //
 //==============================================================================
-procedure I_PlayMidi_Legacy(index: integer);
+class procedure TLegacyMidiRoutines.I_PlayMidi_Legacy(AIndex: integer);
 begin
-  RequireLegacyPlayer.Play(index);
+  RequireLegacyPlayer.Play(AIndex);
 end;
 
 //==============================================================================
@@ -184,7 +283,7 @@ end;
 // I_StopMidi_Legacy
 //
 //==============================================================================
-procedure I_StopMidi_Legacy;
+class procedure TLegacyMidiRoutines.I_StopMidi_Legacy;
 begin
   RequireLegacyPlayer.Stop;
 end;
@@ -194,7 +293,7 @@ end;
 // I_ResumeMidi_Legacy
 //
 //==============================================================================
-procedure I_ResumeMidi_Legacy;
+class procedure TLegacyMidiRoutines.I_ResumeMidi_Legacy;
 begin
   RequireLegacyPlayer.Resume;
 end;
@@ -204,7 +303,7 @@ end;
 // I_PauseMidi_Legacy
 //
 //==============================================================================
-procedure I_PauseMidi_Legacy;
+class procedure TLegacyMidiRoutines.I_PauseMidi_Legacy;
 begin
   RequireLegacyPlayer.Pause;
 end;
@@ -214,7 +313,7 @@ end;
 // I_InitMidi_Legacy
 //
 //==============================================================================
-procedure I_InitMidi_Legacy;
+class procedure TLegacyMidiRoutines.I_InitMidi_Legacy;
 begin
   RequireLegacyPlayer.Initialize;
 end;
@@ -224,7 +323,7 @@ end;
 // I_ShutDownMidi_Legacy
 //
 //==============================================================================
-procedure I_ShutDownMidi_Legacy;
+class procedure TLegacyMidiRoutines.I_ShutDownMidi_Legacy;
 begin
   RequireLegacyPlayer.ShutDown;
 end;
@@ -234,9 +333,9 @@ end;
 // I_SetMusicVolumeMidi_Legacy
 //
 //==============================================================================
-procedure I_SetMusicVolumeMidi_Legacy(const v: integer);
+class procedure TLegacyMidiRoutines.I_SetMusicVolumeMidi_Legacy(const AVolume: integer);
 begin
-  RequireLegacyPlayer.SetVolume(v);
+  RequireLegacyPlayer.SetVolume(AVolume);
 end;
 
 //==============================================================================
@@ -244,7 +343,7 @@ end;
 // I_ProcessMidi_Legacy
 //
 //==============================================================================
-procedure I_ProcessMidi_Legacy;
+class procedure TLegacyMidiRoutines.I_ProcessMidi_Legacy;
 begin
   RequireLegacyPlayer.Process;
 end;
