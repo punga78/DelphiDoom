@@ -444,7 +444,7 @@ begin
     if mo.flags and MF_NOGRAVITY <> 0 then
       grav := 0
     else
-      grav := FixedMul(P_GetSectorGravity(s), mo.gravity);
+      grav := FixedMul(TGravityRoutines.P_GetSectorGravity(s), mo.gravity);
 
     mo.floorz := TSlopeRoutines.P_FloorHeight(s, mo.x, mo.y);
     mo.ceilingz := TSlopeRoutines.P_CeilingHeight(s, mo.x, mo.y);

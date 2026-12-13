@@ -1144,23 +1144,23 @@ begin
   else if TMapGameRules.HasLowGravity(mo) then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 8) * 2
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 2
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 8;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 8;
   end
   else if mo.flags and MF_NOGRAVITY = 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -P_GetMobjGravity(mo) * 2
+      mo.momz := -TGravityRoutines.P_GetMobjGravity(mo) * 2
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo);
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo);
   end
   else if mo.flags2_ex and MF2_EX_MEDIUMGRAVITY <> 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 8) * 4
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 4
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 4;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 4;
   end;
 
   if mo.z + mo.height > mo.ceilingz then

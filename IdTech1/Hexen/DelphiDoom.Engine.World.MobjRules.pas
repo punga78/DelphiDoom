@@ -637,7 +637,7 @@ begin
     mo.z := mo.floorz;
     if mo.momz < 0 then
     begin
-      if (mo.flags2 and MF2_ICEDAMAGE <> 0) and (mo.momz < -P_GetMobjGravity(mo) * 8) then
+      if (mo.flags2 and MF2_ICEDAMAGE <> 0) and (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) then
       begin
         mo.tics := 1;
         mo.momx := 0;
@@ -648,7 +648,7 @@ begin
       if pl <> nil then
       begin
         pl.jumpTics := 7;// delay any jumping for a short time
-        if (mo.momz < -P_GetMobjGravity(mo) * 8) and (mo.flags2 and MF2_FLY = 0) then
+        if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) and (mo.flags2 and MF2_FLY = 0) then
         begin // squat down
           pl.deltaviewheight := _SHR3(mo.momz);
           // JVAL: 20211101 - Crouch
@@ -659,7 +659,7 @@ begin
             TInterRoutines.P_FallingDamage(mo.player);
             P_NoiseAlert(mo, mo);
           end
-          else if (mo.momz < -P_GetMobjGravity(mo) * 12) and (pl.morphTics = 0) then
+          else if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 12) and (pl.morphTics = 0) then
           begin
             TSoundRoutines.S_StartSound(mo, Ord(SFX_PLAYER_LAND));
 
@@ -739,23 +739,23 @@ begin
   if (mo.flags2 and MF2_LOGRAV <> 0) or (mo.flags_ex and MF_EX_LOWGRAVITY <> 0) then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 4)
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 4)
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 8;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 8;
   end
   else if mo.flags2_ex and MF2_EX_MEDIUMGRAVITY <> 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 2)
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 2)
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 4;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 4;
   end
   else if mo.flags and MF_NOGRAVITY = 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -P_GetMobjGravity(mo) * 2
+      mo.momz := -TGravityRoutines.P_GetMobjGravity(mo) * 2
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo);
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo);
   end;
 end;
 
@@ -944,7 +944,7 @@ begin
     TInterRoutines.P_FallingDamage(mo.player);
     P_NoiseAlert(mo, mo);
   end
-  else if (mo.momz < -P_GetMobjGravity(mo) * 12) and
+  else if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 12) and
           (pl.morphTics = 0) then
   begin
     TSoundRoutines.S_StartSound(mo, Ord(SFX_PLAYER_LAND));
@@ -2837,7 +2837,7 @@ begin
         pl := mobj.player;
         if pl <> nil then
         begin
-          if (mobj.momz < -P_GetMobjGravity(mobj) * 8) and (mobj.flags2 and MF2_FLY = 0) then
+          if (mobj.momz < -TGravityRoutines.P_GetMobjGravity(mobj) * 8) and (mobj.flags2 and MF2_FLY = 0) then
           begin
             TMobjRoutines.P_PlayerLandedOnThing(mobj, onmo);
           end;

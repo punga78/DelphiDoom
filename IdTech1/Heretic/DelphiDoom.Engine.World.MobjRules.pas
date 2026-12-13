@@ -488,7 +488,7 @@ begin
     mo.z := mo.floorz;
     if mo.momz < 0 then
     begin
-      if (player <> nil) and (mo.momz < - P_GetMobjGravity(mo) * 8) and (mo.flags2 and MF2_FLY = 0) then // squat down
+      if (player <> nil) and (mo.momz < - TGravityRoutines.P_GetMobjGravity(mo) * 8) and (mo.flags2 and MF2_FLY = 0) then // squat down
       begin
         player.deltaviewheight := mo.momz div 8;
         TSoundRoutines.S_StartSound(mo, Ord(sfx_plroof));
@@ -522,7 +522,7 @@ begin
 
     if mo.momz < 0 then
     begin
-      if (player <> nil) and (mo.momz < -P_GetMobjGravity(mo) * 8) then
+      if (player <> nil) and (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) then
       begin
         // Squat down.
         // Decrease viewheight for a moment
@@ -566,20 +566,20 @@ begin
   if (mo.flags2 and MF2_LOGRAV <> 0) or (mo.flags_ex and MF_EX_LOWGRAVITY <> 0) then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 8) * 2
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 2
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 8;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 8;
   end
   else if mo.flags2_ex and MF2_EX_MEDIUMGRAVITY <> 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 8) * 4
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 4
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 4;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 4;
   end
   else if mo.flags and MF_NOGRAVITY = 0 then
   begin
-    grav := P_GetMobjGravity(mo);
+    grav := TGravityRoutines.P_GetMobjGravity(mo);
     // JVAL
     // Low gravity cheat
     if player <> nil then

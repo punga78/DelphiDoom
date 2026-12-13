@@ -490,7 +490,7 @@ begin
     momomz := mo.momz;
     if mo.momz < 0 then
     begin
-      if (player <> nil) and (mo.momz < -P_GetMobjGravity(mo) * 8) then
+      if (player <> nil) and (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) then
       begin
         // Squat down.
         // Decrease viewheight for a moment
@@ -555,7 +555,7 @@ begin
   player := Pplayer_t(mo.player);
   if mo.flags and MF_NOGRAVITY = 0 then
   begin
-    grav := P_GetMobjGravity(mo);
+    grav := TGravityRoutines.P_GetMobjGravity(mo);
     // JVAL
     // Low gravity cheat
     if player <> nil then
