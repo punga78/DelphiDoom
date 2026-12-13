@@ -179,8 +179,6 @@ var
   opt_UseMouse: integer;
   opt_UseJoystick: integer;
 
-procedure MakeDefaultGameInfo;
-
 type
   ttype_t = (tString, tInteger, tBoolean, tGroup);
 
@@ -417,19 +415,31 @@ const
 
   );
 
-procedure M_LoadDefaults(const ADefaultfile: string);
-
-procedure M_SaveDefaults(const ADefaultfile: string);
-
 const
   LAUNCHERVERSION = 'DelphiDoom Launcher version 1.8';
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface
+  /// </summary>
+  TLauncherDefaultsRoutines = class sealed
+  public
+    /// <summary>Fills the list of the games with the known ones.</summary>
+    class procedure MakeDefaultGameInfo; static;
+    /// <summary>Loads the settings of the launcher from a file.</summary>
+    class procedure M_LoadDefaults(const ADefaultfile: string); static;
+    /// <summary>Saves the settings of the launcher to a file.</summary>
+    class procedure M_SaveDefaults(const ADefaultfile: string); static;
+  end;
+
 
 implementation
 
 uses
   SysUtils, Classes;
 
-procedure MakeDefaultGameInfo;
+class procedure TLauncherDefaultsRoutines.MakeDefaultGameInfo;
 var
   LI: integer;
   LIdx: integer;
@@ -537,7 +547,7 @@ begin
   gameinfo[Ord(gt_radix)].gameengine := ge_radix;
 end;
 
-procedure M_LoadDefaults(const ADefaultfile: string);
+class procedure TLauncherDefaultsRoutines.M_LoadDefaults(const ADefaultfile: string);
 var
   LI: integer;
   LJ: integer;
@@ -664,7 +674,7 @@ begin
   end;
 end;
 
-procedure M_SaveDefaults(const ADefaultfile: string);
+class procedure TLauncherDefaultsRoutines.M_SaveDefaults(const ADefaultfile: string);
 var
   LI: integer;
   LPd: Pdefault_t;

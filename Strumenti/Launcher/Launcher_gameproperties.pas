@@ -38,15 +38,15 @@ type
     { Private declarations }
   public
     { Public declarations }
+    /// <summary>Edits a game of the list; true when the user confirmed</summary>
+    class function GamePropertiesDialog(AGi: Pgameinfo_t): boolean; static;
   end;
-
-function GamePropertiesDialog(AGi: Pgameinfo_t): boolean;
 
 implementation
 
 {$R *.dfm}
 
-function GamePropertiesDialog(AGi: Pgameinfo_t): boolean;
+class function TGamePropertiesForm.GamePropertiesDialog(AGi: Pgameinfo_t): boolean;
 var
   LFrm: TGamePropertiesForm;
 begin

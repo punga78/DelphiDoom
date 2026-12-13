@@ -24,6 +24,7 @@ type
     procedure FormCreate(Sender: TObject);
   private
     { Private declarations }
+    class function I_VersionBuilt(const AFileName: string = ''): string; static;
   public
     { Public declarations }
   end;
@@ -37,7 +38,7 @@ begin
   Close;
 end;
 
-function I_VersionBuilt(const AFileName: string = ''): string;
+class function TAboutForm.I_VersionBuilt(const AFileName: string): string;
 var
   LFileName: string;
   LVsize: LongWord;

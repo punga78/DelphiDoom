@@ -191,6 +191,7 @@ type
     function EngineExecutable(const AEngine: gameengine_t): string;
     function EngineImageIndex(const AEngine: gameengine_t): integer;
     function FileThere: TLauncherFileExists;
+    class procedure SelectFromListBox(const ALb: TCheckListBox; const ASl: TStrings); static;
   public
     { Public declarations }
   end;
@@ -278,7 +279,7 @@ begin
   if FindFirst('*.wad', faAnyFile, LSr) = 0 then
   begin
     repeat
-      if IsIWAD(LSr.Name) then
+      if TLauncherWadRoutines.IsIWAD(LSr.Name) then
         if (FGameEngine = ge_strife) and (UpperCase(LSr.Name) = 'VOICES.WAD') then
         else
           IWADsComboBox.Items.Add(LSr.Name);
@@ -296,7 +297,7 @@ begin
   if FindFirst('*.wad', faAnyFile, LSr) = 0 then
   begin
     repeat
-      if IsPWAD(LSr.Name) then
+      if TLauncherWadRoutines.IsPWAD(LSr.Name) then
         PWAdsCheckListBox.Items.Add(LSr.Name);
     until FindNext(LSr) <> 0;
   end;
@@ -314,7 +315,7 @@ var
     if FindFirst(AMask, faAnyFile, LSr) = 0 then
     begin
       repeat
-        if IsPak(LSr.Name) then
+        if TLauncherWadRoutines.IsPak(LSr.Name) then
           PaksCheckListBox.Items.Add(LSr.Name);
       until FindNext(LSr) <> 0;
     end;
@@ -400,7 +401,7 @@ begin
     FBaseDir := FBaseDir + '\';
 
   defaultsfile := FBaseDir + 'Launcher.ini';
-  M_LoadDefaults(defaultsfile);
+  TLauncherDefaultsRoutines.M_LoadDefaults(defaultsfile);
   UpdateEasyStart;
 
   ScreenResolutionCombobox.Items.Clear;
@@ -656,7 +657,7 @@ begin
   end;
 
   if MapsComboBox.ItemIndex >= 0 then
-    if GetMapNameInfo(MapsComboBox.Items[MapsComboBox.ItemIndex], LEp, LMap) then
+    if TLauncherWadRoutines.GetMapNameInfo(MapsComboBox.Items[MapsComboBox.ItemIndex], LEp, LMap) then
     begin
       AddCmd('-warp');
       if LEp <> 0 then
@@ -665,7 +666,7 @@ begin
     end;
 
 // Display
-  if Get2Ints(ScreenResolutionComboBox.Text, LSwidth, LSheight) then
+  if TLauncherSystemRoutines.Get2Ints(ScreenResolutionComboBox.Text, LSwidth, LSheight) then
   begin
     AddCmd('-screenwidth');
     AddCmd(IntToStr(LSwidth));
@@ -797,7 +798,7 @@ begin
     AddCmd(IntToStr(PlayerNumRadioGroup.ItemIndex + 1));
     for LI := 0 to NETComputersCheckListBox.Items.Count - 1 do
       if NETComputersCheckListBox.Selected[LI] then
-        AddCmd(I_GetComputerName(NETComputersCheckListBox.Items.Strings[LI]));
+        AddCmd(TLauncherSystemRoutines.I_GetComputerName(NETComputersCheckListBox.Items.Strings[LI]));
   end;
 
   if PlayDemoCheckBox.Checked then
@@ -852,7 +853,7 @@ var
   LWeret: integer;
   LErrmsg: string;
 begin
-  if not I_IsCDROMDrive then
+  if not TLauncherSystemRoutines.I_IsCDROMDrive then
   begin
   {$I-}
     AssignFile(LT, 'Launcher.last.cmd');
@@ -870,13 +871,13 @@ begin
     if LWeret = 0 then
       LErrmsg := 'The system is out of memory or resources.'
     else if LWeret = ERROR_BAD_FORMAT then
-      LErrmsg := 'The ' + firstword(ACmd) + ' file is invalid (non-Win32 .EXE or error in .EXE image).'
+      LErrmsg := 'The ' + TLauncherSystemRoutines.firstword(ACmd) + ' file is invalid (non-Win32 .EXE or error in .EXE image).'
     else if LWeret = ERROR_FILE_NOT_FOUND then
-      LErrmsg := 'The ' + firstword(ACmd) + ' file was not found.'
+      LErrmsg := 'The ' + TLauncherSystemRoutines.firstword(ACmd) + ' file was not found.'
     else if LWeret = ERROR_PATH_NOT_FOUND then
       LErrmsg := 'Path not found.'
     else
-      LErrmsg := 'Can not run ' + firstword(ACmd) + '.';
+      LErrmsg := 'Can not run ' + TLauncherSystemRoutines.firstword(ACmd) + '.';
 
     ShowMessage(LErrmsg);
   end;
@@ -884,7 +885,7 @@ end;
 
 procedure TForm1.HomePageButtonClick(Sender: TObject);
 begin
-  I_GoToWebPage('http://sourceforge.net/projects/delphidoom/');
+  TLauncherSystemRoutines.I_GoToWebPage('http://sourceforge.net/projects/delphidoom/');
 end;
 
 procedure TForm1.AutodetectDetailButtonClick(Sender: TObject);
@@ -898,13 +899,13 @@ var
 begin
   Screen.Cursor := crHourglass;
   try
-    GetCPUSpeed(100);
-    LCpuspeed := GetCPUSpeed(500);
+    TLauncherSystemRoutines.GetCPUSpeed(100);
+    LCpuspeed := TLauncherSystemRoutines.GetCPUSpeed(500);
   finally
     Screen.Cursor := crDefault;
   end;
 
-  LCpusfactor := sqrt(I_GetNumCPUs);
+  LCpusfactor := sqrt(TLauncherSystemRoutines.I_GetNumCPUs);
   if LCpusfactor > 8.0 then
     LCpusfactor := 8.0;
 
@@ -990,9 +991,9 @@ begin
   end;
 
 {  if w > I_ScreenWidth then
-    w := I_ScreenWidth;
-  if h > I_ScreenHeight then
-    h := I_ScreenHeight;}
+    w := TLauncherSystemRoutines.I_ScreenWidth;
+  if h > TLauncherSystemRoutines.I_ScreenHeight then
+    h := TLauncherSystemRoutines.I_ScreenHeight;}
 
   LBest := -1;
   LMindiff := MAXINT;
@@ -1024,7 +1025,7 @@ var
   LMaxpl: integer;
   LOldidx: integer;
 begin
-  if not I_WinsockEnabled then
+  if not TLauncherSystemRoutines.I_WinsockEnabled then
   begin
     GameModeComboBox.Enabled := false;
     NETComputersCheckListBox.Enabled := false;
@@ -1132,7 +1133,7 @@ begin
 
   LS := TStringList.Create;
   try
-    GetWadMapNames(LWadname, LS);
+    TLauncherWadRoutines.GetWadMapNames(LWadname, LS);
     MapsComboBox.Items.Clear;
     MapsComboBox.Items.Add('(default)');
     MapsComboBox.Items.AddStrings(LS);
@@ -1143,7 +1144,7 @@ begin
       LDem := PlayDemoComboBox.Items.Strings[PlayDemoComboBox.ItemIndex]
     else
       LDem := '';
-    GetWadDemoNames(LWadname, LS);
+    TLauncherWadRoutines.GetWadDemoNames(LWadname, LS);
     PlayDemoComboBox.Items.Clear;
     PlayDemoComboBox.Items.AddStrings(LS);
     PlayDemoComboBox.Items.AddStrings(FPrivateDemos);
@@ -1231,7 +1232,7 @@ begin
   FClosing := true;
   FPrivateDemos.Free;
   Controls_To_Ini;
-  M_SaveDefaults(defaultsfile);
+  TLauncherDefaultsRoutines.M_SaveDefaults(defaultsfile);
   ReallocMem(FResolutions, 0);
   FNumResolutions := 0;
 end;
@@ -1276,7 +1277,7 @@ end;
 
 procedure TForm1.Contactme1Click(Sender: TObject);
 begin
-  I_SendMail;
+  TLauncherSystemRoutines.I_SendMail;
 end;
 
 procedure TForm1.About1Click(Sender: TObject);
@@ -1293,7 +1294,7 @@ end;
 
 procedure TForm1.Options1Click(Sender: TObject);
 begin
-  if OptionsFormDlg then
+  if TOptionsForm.OptionsFormDlg then
   begin
     UpdateFiles;
     UpdateEasyStart;
@@ -1330,7 +1331,7 @@ begin
   SelectGameComboBox.ItemIndex := 0;
 end;
 
-procedure SelectFromListBox(const ALb: TCheckListBox; const ASl: TStrings);
+class procedure TForm1.SelectFromListBox(const ALb: TCheckListBox; const ASl: TStrings);
 var
   LI, LJ: Integer;
 begin
@@ -1395,7 +1396,7 @@ end;
 procedure TForm1.QuickConfigureEasyStart(AIdx: integer);
 begin
   if (AIdx >= 0) and (AIdx < Ord(NUMGAMETYPES)) then
-    if GamePropertiesDialog(@gameinfo[AIdx]) then
+    if TGamePropertiesForm.GamePropertiesDialog(@gameinfo[AIdx]) then
     begin
       ListView1.Items[AIdx].Caption := gameinfo[AIdx].description;
       ListView1.Items[AIdx].ImageIndex := EngineImageIndex(gameinfo[AIdx].gameengine);
@@ -1488,7 +1489,7 @@ procedure TForm1.RetrieveNetworkComputersButtonClick(Sender: TObject);
 begin
   Screen.Cursor := crHourGlass;
   try
-    I_GetNetComputeListWithOutLocal(NETComputersCheckListBox.Items);
+    TLauncherSystemRoutines.I_GetNetComputeListWithOutLocal(NETComputersCheckListBox.Items);
     UpdateNetwork;
   finally
     Screen.Cursor := crDefault;
@@ -1504,7 +1505,7 @@ begin
     LIdx := ListView1.Selected.Index;
     if (LIdx >= 0) and (LIdx < Ord(NUMGAMETYPES)) then
     begin
-      if GamePropertiesDialog(@gameinfo[LIdx]) then
+      if TGamePropertiesForm.GamePropertiesDialog(@gameinfo[LIdx]) then
       begin
         ListView1.Items[LIdx].Caption := gameinfo[LIdx].description;
         ListView1.Items[LIdx].ImageIndex := EngineImageIndex(gameinfo[LIdx].gameengine);

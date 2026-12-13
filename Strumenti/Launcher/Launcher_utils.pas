@@ -10,50 +10,75 @@ unit Launcher_utils;
 interface
 
 uses
+  Windows,
   classes;
 
-function Get2Ints(const AText: string; var AI1, AI2: integer): boolean;
+type
+  PNetResourceArray = ^TNetResourceArray;
+  TNetResourceArray = array[0..100] of TNetResource;
 
-procedure I_GoToWebPage(const ACmd: string);
-
-procedure I_SendMail;
-
-// CPU speed in MGHz
-function GetCPUSpeed(const ADelayTime: integer = 500): Double;
-
-function I_WinsockEnabled: Boolean;
-
-procedure I_GetNetComputeList(AList: TStrings);
-
-procedure I_GetNetComputeListWithOutLocal(AList: TStrings);
-
-function I_GetComputerName(const AName: string): string;
-
-function I_IsCDRomDrive(const ADrive: char = #0): boolean;
-
-procedure splitstring(const AInp: string; var AOut1, AOut2: string; const ASplitter: string = ' ');
-
-function firstword(const AInp: string; const ASplitter: string = ' '): string;
-
-function I_GetNumCPUs: integer;
-
-function I_ScreenWidth: integer;
-
-function I_ScreenHeight: integer;
-
-function I_SetDPIAwareness: boolean;
-
-function I_GetWindowDPI(const AH: THandle): integer;
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface
+  /// </summary>
+  TLauncherSystemRoutines = class sealed
+  strict private
+    class function CreateNetResourceList(AResourceType: DWord;
+                                  ANetResource: PNetResource;
+                                  out AEntries: DWord;
+                                  out AList: PNetResourceArray): Boolean; static;
+    class procedure ScanNetworkResources(AResourceType, ADisplayType: DWord; AList: TStrings); static;
+  public
+    /// <summary>The two numbers of a text like 640x480.</summary>
+    class function Get2Ints(const AText: string; var AI1, AI2: integer): boolean; static;
+    /// <summary>Opens an address with the program of the shell.</summary>
+    class procedure I_GoToWebPage(const ACmd: string); static;
+    /// <summary>Opens a mail to the author.</summary>
+    class procedure I_SendMail; static;
+    /// <summary>The nominal clock of the processor in MHz.</summary>
+    class function GetCPUSpeed(const ADelayTime: integer = 500): Double; static;
+    /// <summary>True when Winsock starts.</summary>
+    class function I_WinsockEnabled: Boolean; static;
+    /// <summary>The computers of the network.</summary>
+    class procedure I_GetNetComputeList(AList: TStrings); static;
+    /// <summary>The computers of the network without this one.</summary>
+    class procedure I_GetNetComputeListWithOutLocal(AList: TStrings); static;
+    /// <summary>The name of a computer without the leading backslashes.</summary>
+    class function I_GetComputerName(const AName: string): string; static;
+    /// <summary>True when the drive (the one of the program by default) is a CD-ROM.</summary>
+    class function I_IsCDRomDrive(const ADrive: char = #0): boolean; static;
+    /// <summary>Splits a text at the first splitter.</summary>
+    class procedure splitstring(const AInp: string; var AOut1, AOut2: string; const ASplitter: string = ' '); static;
+    /// <summary>The first word of a text.</summary>
+    class function firstword(const AInp: string; const ASplitter: string = ' '): string; static;
+    /// <summary>The number of processors.</summary>
+    class function I_GetNumCPUs: integer; static;
+    /// <summary>The width of the screen.</summary>
+    class function I_ScreenWidth: integer; static;
+    /// <summary>The height of the screen.</summary>
+    class function I_ScreenHeight: integer; static;
+    /// <summary>Makes the program DPI aware.</summary>
+    class function I_SetDPIAwareness: boolean; static;
+    /// <summary>The DPI of a window.</summary>
+    class function I_GetWindowDPI(const AH: THandle): integer; static;
+  end;
 
 implementation
 
 uses
-  Windows,
   WinSock,
   sysutils,
   dialogs;
 
-function Get2Ints(const AText: string; var AI1, AI2: integer): boolean;
+type
+  shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
+    Directory: PChar; ShowCmd: Integer): HINST; stdcall;
+
+type
+  dpiproc_t = function: BOOL; stdcall;
+  dpiproc2_t = function(value: integer): HRESULT; stdcall;
+
+class function TLauncherSystemRoutines.Get2Ints(const AText: string; var AI1, AI2: integer): boolean;
 var
   LP: integer;
   LS1, LS2: string;
@@ -75,16 +100,12 @@ begin
 
 end;
 
-type
-  shellexecute_t = function (hWnd: HWND; Operation, FileName, Parameters,
-    Directory: PChar; ShowCmd: Integer): HINST; stdcall;
-
 //
 // JVAL
 // Dynamically get ShellExecute function to avoid malicius detection of
 // some antivirus programs
 //
-procedure I_GoToWebPage(const ACmd: string);
+class procedure TLauncherSystemRoutines.I_GoToWebPage(const ACmd: string);
 var
   LShellexecutefunc: shellexecute_t;
   LInst: THandle;
@@ -102,7 +123,7 @@ resourceString
   rsSubject = 'subject';
   rsFmtMail = '%s:%s@%s?%s=%s';
 
-procedure I_SendMail;
+class procedure TLauncherSystemRoutines.I_SendMail;
 var
   LShellexecutefunc: shellexecute_t;
   LInst: THandle;
@@ -117,7 +138,7 @@ end;
 
 // No inline asm (issue #41): the nominal clock (MHz) comes from the registry, at 32 and at
 // 64 bit alike. The old 32 bit code measured it with RDTSC around a Sleep(DelayTime).
-function GetCPUSpeed(const ADelayTime: integer = 500): Double;
+class function TLauncherSystemRoutines.GetCPUSpeed(const ADelayTime: integer = 500): Double;
 var
   LKey: HKEY;
   LValue: DWORD;
@@ -134,7 +155,7 @@ begin
   end;
 end;
 
-function I_WinsockEnabled: Boolean;
+class function TLauncherSystemRoutines.I_WinsockEnabled: Boolean;
 var
   LWsaData: TWSAData;
 begin
@@ -149,11 +170,7 @@ begin
   end;
 end;
 
-type
-  PNetResourceArray = ^TNetResourceArray;
-  TNetResourceArray = array[0..100] of TNetResource;
-
-function CreateNetResourceList(AResourceType: DWord;
+class function TLauncherSystemRoutines.CreateNetResourceList(AResourceType: DWord;
                               ANetResource: PNetResource;
                               out AEntries: DWord;
                               out AList: PNetResourceArray): Boolean;
@@ -201,7 +218,7 @@ begin
   end;
 end;
 
-procedure ScanNetworkResources(AResourceType, ADisplayType: DWord; AList: TStrings);
+class procedure TLauncherSystemRoutines.ScanNetworkResources(AResourceType, ADisplayType: DWord; AList: TStrings);
   procedure ScanLevel(ANetResource: PNetResource);
   var
     LEntries: DWord;
@@ -226,17 +243,17 @@ procedure ScanNetworkResources(AResourceType, ADisplayType: DWord; AList: TStrin
     end;
   end;
 begin
-  if I_WinsockEnabled then
+  if TLauncherSystemRoutines.I_WinsockEnabled then
     ScanLevel(nil);
 end;
 
-procedure I_GetNetComputeList(AList: TStrings);
+class procedure TLauncherSystemRoutines.I_GetNetComputeList(AList: TStrings);
 begin
   AList.Clear;
-  ScanNetworkResources(RESOURCETYPE_DISK, RESOURCEDISPLAYTYPE_SERVER, AList);
+  TLauncherSystemRoutines.ScanNetworkResources(RESOURCETYPE_DISK, RESOURCEDISPLAYTYPE_SERVER, AList);
 end;
 
-function I_GetComputerName(const AName: string): string;
+class function TLauncherSystemRoutines.I_GetComputerName(const AName: string): string;
 begin
   if Pos('\\', AName) = 1 then
     result := Copy(AName, 3, Length(AName) - 2)
@@ -244,7 +261,7 @@ begin
     result := AName;
 end;
 
-procedure I_GetNetComputeListWithOutLocal(AList: TStrings);
+class procedure TLauncherSystemRoutines.I_GetNetComputeListWithOutLocal(AList: TStrings);
 var
   LBuff: array[0..1023] of AnsiChar;
   LWsaData: TWSAData;
@@ -278,7 +295,7 @@ begin
 
 end;
 
-function I_IsCDRomDrive(const ADrive: char = #0): boolean;
+class function TLauncherSystemRoutines.I_IsCDRomDrive(const ADrive: char = #0): boolean;
 var
   LDrv: array[0..3] of char;
   LPrm: string;
@@ -307,7 +324,7 @@ begin
   end;
 end;
 
-procedure splitstring(const AInp: string; var AOut1, AOut2: string; const ASplitter: string = ' ');
+class procedure TLauncherSystemRoutines.splitstring(const AInp: string; var AOut1, AOut2: string; const ASplitter: string = ' ');
 var
   LP: integer;
 begin
@@ -324,14 +341,14 @@ begin
   end;
 end;
 
-function firstword(const AInp: string; const ASplitter: string = ' '): string;
+class function TLauncherSystemRoutines.firstword(const AInp: string; const ASplitter: string = ' '): string;
 var
   LTmp: string;
 begin
   splitstring(AInp, result, LTmp, ASplitter);
 end;
 
-function I_GetNumCPUs: integer;
+class function TLauncherSystemRoutines.I_GetNumCPUs: integer;
 var
   LInfo: TSystemInfo;
 begin
@@ -339,21 +356,17 @@ begin
   result := LInfo.dwNumberOfProcessors;
 end;
 
-function I_ScreenWidth: integer;
+class function TLauncherSystemRoutines.I_ScreenWidth: integer;
 begin
   result := GetSystemMetrics(SM_CXSCREEN);
 end;
 
-function I_ScreenHeight: integer;
+class function TLauncherSystemRoutines.I_ScreenHeight: integer;
 begin
   result := GetSystemMetrics(SM_CYSCREEN);
 end;
 
-type
-  dpiproc_t = function: BOOL; stdcall;
-  dpiproc2_t = function(value: integer): HRESULT; stdcall;
-
-function I_SetDPIAwareness: boolean;
+class function TLauncherSystemRoutines.I_SetDPIAwareness: boolean;
 var
   LDpifunc: dpiproc_t;
   LDpifunc2: dpiproc2_t;
@@ -382,7 +395,7 @@ begin
   FreeLibrary(LDllinst);
 end;
 
-function I_GetWindowDPI(const AH: THandle): integer;
+class function TLauncherSystemRoutines.I_GetWindowDPI(const AH: THandle): integer;
 var
   LDpifunc2: dpiproc2_t;
   LDllinst: THandle;

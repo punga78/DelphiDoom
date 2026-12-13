@@ -33,6 +33,9 @@ type
     COUNT = 5;
     /// <summary>No engine</summary>
     NONE = -1;
+  strict private
+    /// <summary>A dynamic copy of a constant array of names</summary>
+    class function CopyOf(const AFiles: array of string): TArray<string>; static;
   public
     /// <summary>True for the index of an engine</summary>
     class function IsEngine(AEngine: Integer): Boolean; static;
@@ -128,7 +131,7 @@ const
   STRIFE_DATA_FILES: array[0..1] of string = ('strife1.wad', 'strife0.wad');
   RADIX_DATA_FILES: array[0..0] of string = ('radix.dat');
 
-function CopyOf(const AFiles: array of string): TArray<string>;
+class function TLauncherEngines.CopyOf(const AFiles: array of string): TArray<string>;
 var
   LIndex: Integer;
 begin
