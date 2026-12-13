@@ -309,7 +309,7 @@ begin
   FUdmf.ApplySectors;
 
   Trace('P_SetupSectorAffectees');
-  P_SetupSectorAffectees;
+  TAffecteeRoutines.P_SetupSectorAffectees;
 
   if autoadjustmissingtextures then
     P_AdjustMissingTextures;

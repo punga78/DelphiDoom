@@ -30,12 +30,22 @@ unit p_affectees;
 
 interface
 
-//==============================================================================
-//
-// P_SetupSectorAffectees
-//
-//==============================================================================
-procedure P_SetupSectorAffectees;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TAffecteeRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_SetupSectorAffectees
+    //
+    //==============================================================================
+    class procedure P_SetupSectorAffectees; static;
+  end;
+
 
 implementation
 
@@ -50,7 +60,7 @@ uses
 // P_SetupSectorAffectees
 //
 //==============================================================================
-procedure P_SetupSectorAffectees;
+class procedure TAffecteeRoutines.P_SetupSectorAffectees;
 var
   l: TDStringList;
   n: TDNumberList;
