@@ -179,7 +179,9 @@ Si toglie il ramo `{$IFDEF CPUX86}` e resta il Pascal che c'e' gia' (a Win64 e' 
 | `r_softlights` (`ASM_CalcFactor`, gia' metodo di `TRendererSoftLightsLocal`) | 1 | 5, con R2 |
 | `d_delphi` | 22 | 6, con F09 |
 
-## 5. Decisioni che restano all'utente
+## 5. Decisioni (prese dall'utente il 2026-12-13)
+
+**Tutto e' tutto.** La decisione 2 e' **rifiutata**: `r_clipper` e `r_cliputils` entrano (R3, ondata 5; la unit conserva intestazione e licenza di origine). La decisione 3 e' **rifiutata**: B1, B2, C11, E15, E16 ed E17 sono **riaperte** (B1, B2, C11 con le ondate delle globali; E15-E17 in R2). Attenzione: B1, B2 e C11 sono gia' classi a indirizzo fisso, e spostare il loro stato nel mondo e' stato misurato a +55-60%, oltre il limite del 5%. Le decisioni 1 e 4-7 qui sotto sono accettate come raccomandate.
 
 1. **Facciate storiche.** Raccomando il par. 0.1: nelle fredde il nome resta come delega; in chiusura si toglie se i file chiamanti sono al massimo 5, altrimenti resta, dichiarata. Alternativa "nessuna facciata": qualificare i 608 file chiamanti in passi seriali (piu' 3-4 ondate).
 2. **`r_clipper`** (licenza BSL, codice di terzi nel sorgente, E2): non e' tra le esclusioni date. Raccomando di **lasciarlo fuori** (si confronta con l'originale). Il decoder MP3 per `docs\LICENZE.md` e' codice DelphiDoom GPL: **dentro** (in S).
