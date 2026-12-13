@@ -85,6 +85,8 @@ type
     function LifeColor(APercent: Single): TWarRgba;
     procedure RenderSelectionInfo(const AView: TWarHudView);
     procedure RenderCheatLine(const AView: TWarHudView);
+    class function UnitNameOf(AUnitType: Integer): AnsiString; static;
+    class function PortraitOf(AUnitType: Integer): Integer; static;
   public
     constructor Create(const AImui: TWarImui; const APanels: TWarMapPanels);
     /// <summary>renderStaticPanels: the frame of the interface and the two icons of the resources</summary>
@@ -178,7 +180,7 @@ begin
     Result := WAR_COLOR_YELLOW;
 end;
 
-function UnitNameOf(AUnitType: Integer): AnsiString;
+class function TWarMapHud.UnitNameOf(AUnitType: Integer): AnsiString;
 var
   LIndex: Integer;
 begin
@@ -188,7 +190,7 @@ begin
       Exit(WAR_UNIT_NAMES[LIndex].Name);
 end;
 
-function PortraitOf(AUnitType: Integer): Integer;
+class function TWarMapHud.PortraitOf(AUnitType: Integer): Integer;
 var
   LIndex: Integer;
 begin

@@ -17,7 +17,8 @@ unit DelphiDoom.War.Model.State.Cast;
 interface
 
 uses
-  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.StateMachine;
+  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.StateMachine,
+  DelphiDoom.War.Model.Context, DelphiDoom.War.Model.Stats.Types;
 
 type
   /// <summary>
@@ -33,6 +34,24 @@ type
   ///   not a dude costs nothing and does nothing; raise dead shows "not enough mana" once for every corpse it can not pay
   /// </summary>
   TWarCastState = class
+    strict private
+      class procedure GoIdle(AMachine: TWarStateMachine; ASlot: Integer); static;
+      class procedure Effect(AContext: TWarModelContext; const APosition: TWarVec2); static;
+      class function DudeTarget(AContext: TWarModelContext; ATargetId: Word): Integer; static;
+      class procedure CastHealing(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
+        const AStats: TWarSpellStats); static;
+      class procedure CastSight(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+        const AStats: TWarSpellStats); static;
+      class procedure CastInvisibility(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
+        const AStats: TWarSpellStats); static;
+      class procedure CastUnholyArmor(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
+        const AStats: TWarSpellStats); static;
+      class procedure CastRainOfFire(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+        const AStats: TWarSpellStats); static;
+      class procedure CastRaiseDead(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+        const AStats: TWarSpellStats); static;
+      class procedure CastPoisonCloud(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+        const AStats: TWarSpellStats); static;
   public
     /// <summary>wst_createCastState; nil if the storage is full</summary>
     class function CreateState(AMachine: TWarStateMachine; ASlot, ASpellType: Integer; ATargetId: Word;
@@ -46,12 +65,11 @@ type
 implementation
 
 uses
-  System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Context, DelphiDoom.War.Model.Math,
-  DelphiDoom.War.Model.ActionTable, DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry,
-  DelphiDoom.War.Model.Stats.Types, DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.Animations,
-  DelphiDoom.War.Model.Spells;
+  System.Generics.Collections, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Math, DelphiDoom.War.Model.ActionTable,
+  DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.StateStorage,
+  DelphiDoom.War.Model.Animations, DelphiDoom.War.Model.Spells;
 
-procedure GoIdle(AMachine: TWarStateMachine; ASlot: Integer);
+class procedure TWarCastState.GoIdle(AMachine: TWarStateMachine; ASlot: Integer);
 var
   LIdle: PWarStateIdle;
 begin
@@ -60,14 +78,14 @@ begin
 end;
 
 // the flash and the sound that every spell with a place has
-procedure Effect(AContext: TWarModelContext; const APosition: TWarVec2);
+class procedure TWarCastState.Effect(AContext: TWarModelContext; const APosition: TWarVec2);
 begin
   TWarAnimations.SpawnSpellEffect(AContext, APosition);
   if Assigned(AContext.SpellEvents) then
     AContext.SpellEvents.SpellCast(APosition);
 end;
 
-function DudeTarget(AContext: TWarModelContext; ATargetId: Word): Integer;
+class function TWarCastState.DudeTarget(AContext: TWarModelContext; ATargetId: Word): Integer;
 begin
   Result := AContext.Pool.FindSlot(ATargetId);
   if (Result <> 0) and not (AContext.Pool.Slots[Result]^.HasUnit and
@@ -75,7 +93,8 @@ begin
     Result := 0;
 end;
 
-procedure CastHealing(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast; const AStats: TWarSpellStats);
+class procedure TWarCastState.CastHealing(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
+  const AStats: TWarSpellStats);
 var
   LContext: TWarModelContext;
   LUnit: PWarUnitComponent;
@@ -102,7 +121,7 @@ begin
   GoIdle(AMachine, ASlot);
 end;
 
-procedure CastSight(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+class procedure TWarCastState.CastSight(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
   const AStats: TWarSpellStats);
 var
   LContext: TWarModelContext;
@@ -117,7 +136,7 @@ begin
   GoIdle(AMachine, ASlot);
 end;
 
-procedure CastInvisibility(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
+class procedure TWarCastState.CastInvisibility(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
   const AStats: TWarSpellStats);
 var
   LContext: TWarModelContext;
@@ -136,7 +155,7 @@ begin
   GoIdle(AMachine, ASlot);
 end;
 
-procedure CastUnholyArmor(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
+class procedure TWarCastState.CastUnholyArmor(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateCast;
   const AStats: TWarSpellStats);
 var
   LContext: TWarModelContext;
@@ -156,7 +175,7 @@ begin
   GoIdle(AMachine, ASlot);
 end;
 
-procedure CastRainOfFire(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+class procedure TWarCastState.CastRainOfFire(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
   const AStats: TWarSpellStats);
 var
   LContext: TWarModelContext;
@@ -168,7 +187,7 @@ begin
     GoIdle(AMachine, ASlot);
 end;
 
-procedure CastRaiseDead(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+class procedure TWarCastState.CastRaiseDead(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
   const AStats: TWarSpellStats);
 var
   LContext: TWarModelContext;
@@ -211,7 +230,7 @@ begin
   GoIdle(AMachine, ASlot);
 end;
 
-procedure CastPoisonCloud(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
+class procedure TWarCastState.CastPoisonCloud(AMachine: TWarStateMachine; ASlot: Integer; const ATargetTile: TWarVec2;
   const AStats: TWarSpellStats);
 var
   LContext: TWarModelContext;

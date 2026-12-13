@@ -17,7 +17,8 @@ unit DelphiDoom.War.Model.State.Mining;
 interface
 
 uses
-  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.StateMachine;
+  DelphiDoom.War.Model.Types, DelphiDoom.War.Model.State.Types, DelphiDoom.War.Model.StateMachine,
+  DelphiDoom.War.Model.Context;
 
 type
   /// <summary>
@@ -26,6 +27,8 @@ type
   ///   the worker comes out at once with nothing and goes idle
   /// </summary>
   TWarMiningState = class
+    strict private
+      class procedure StepOut(AContext: TWarModelContext; AEntity: PWarEntity; const ATile: TWarVec2); static;
   public
     /// <summary>wst_enterMiningState</summary>
     class procedure Enter(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateBase); static;
@@ -40,16 +43,16 @@ type
 implementation
 
 uses
-  System.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.Context, DelphiDoom.War.Model.StateStorage,
-  DelphiDoom.War.Model.UnitGeometry, DelphiDoom.War.Model.TargetGeometry, DelphiDoom.War.Model.UnitSprites,
-  DelphiDoom.War.Model.UnitClassifier, DelphiDoom.War.Model.UnitSearch, DelphiDoom.War.Model.ActionRunner,
-  DelphiDoom.War.Model.Mine, DelphiDoom.War.Model.State.GatherFactory;
+  System.Types, DelphiDoom.War.Level.Types, DelphiDoom.War.Model.StateStorage, DelphiDoom.War.Model.UnitGeometry,
+  DelphiDoom.War.Model.TargetGeometry, DelphiDoom.War.Model.UnitSprites, DelphiDoom.War.Model.UnitClassifier,
+  DelphiDoom.War.Model.UnitSearch, DelphiDoom.War.Model.ActionRunner, DelphiDoom.War.Model.Mine,
+  DelphiDoom.War.Model.State.GatherFactory;
 
 const
   UNIT_MAX_CARRY_GOLD = WAR_MODEL_MAX_CARRY;
 
 // the unit leaves the mine (or the place where the mine was) on the first free tile near the given center tile
-procedure StepOut(AContext: TWarModelContext; AEntity: PWarEntity; const ATile: TWarVec2);
+class procedure TWarMiningState.StepOut(AContext: TWarModelContext; AEntity: PWarEntity; const ATile: TWarVec2);
 var
   LSpawn: TPoint;
 begin

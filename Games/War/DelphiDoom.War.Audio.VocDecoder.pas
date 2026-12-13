@@ -22,6 +22,10 @@ type
   ///   are skipped. The data of all the sample blocks are joined; the format is the one of the last setup
   /// </summary>
   TWarVocDecoder = class
+    strict private
+      class function ReadWord(const ABytes: TBytes; AOffset: Integer): Cardinal; static; inline;
+      class function ReadThree(const ABytes: TBytes; AOffset: Integer): Cardinal; static; inline;
+      class function ReadFour(const ABytes: TBytes; AOffset: Integer): Cardinal; static; inline;
   public
     /// <summary>False where the original returns 0 (not a VOC, bad checksum, compression, truncated, no data)</summary>
     class function TryDecode(const ASource: TBytes; out ABuffer: TWarPcmBuffer): Boolean; static;
@@ -35,17 +39,17 @@ const
     Ord('C'), Ord('r'), Ord('e'), Ord('a'), Ord('t'), Ord('i'), Ord('v'), Ord('e'), 32, Ord('V'), Ord('o'),
     Ord('i'), Ord('c'), Ord('e'), 32, Ord('F'), Ord('i'), Ord('l'), Ord('e'), $1A);
 
-function ReadWord(const ABytes: TBytes; AOffset: Integer): Cardinal; inline;
+class function TWarVocDecoder.ReadWord(const ABytes: TBytes; AOffset: Integer): Cardinal;
 begin
   Result := Cardinal(ABytes[AOffset]) or (Cardinal(ABytes[AOffset + 1]) shl 8);
 end;
 
-function ReadThree(const ABytes: TBytes; AOffset: Integer): Cardinal; inline;
+class function TWarVocDecoder.ReadThree(const ABytes: TBytes; AOffset: Integer): Cardinal;
 begin
   Result := ReadWord(ABytes, AOffset) or (Cardinal(ABytes[AOffset + 2]) shl 16);
 end;
 
-function ReadFour(const ABytes: TBytes; AOffset: Integer): Cardinal; inline;
+class function TWarVocDecoder.ReadFour(const ABytes: TBytes; AOffset: Integer): Cardinal;
 begin
   Result := ReadWord(ABytes, AOffset) or (ReadWord(ABytes, AOffset + 2) shl 16);
 end;

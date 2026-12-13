@@ -31,6 +31,9 @@ type
   ///   hit either (the original reads before the array)
   /// </summary>
   TWarAttackState = class
+    strict private
+      class function TargetIsFinished(AMachine: TWarStateMachine; ASlot: Integer): Boolean; static;
+      class procedure UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateAttack); static;
   public
     /// <summary>wst_updateAttackStates</summary>
     class procedure UpdateAll(AMachine: TWarStateMachine); static;
@@ -46,13 +49,13 @@ uses
 const
   MIN_ATTACK_SOUND_INTERVAL: Single = 0.25;
 
-function TargetIsFinished(AMachine: TWarStateMachine; ASlot: Integer): Boolean;
+class function TWarAttackState.TargetIsFinished(AMachine: TWarStateMachine; ASlot: Integer): Boolean;
 begin
   Result := AMachine.IsDead(ASlot) or AMachine.IsGoingToDie(ASlot) or AMachine.IsCollapsing(ASlot) or
     AMachine.IsGoingToCollapse(ASlot);
 end;
 
-procedure UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateAttack);
+class procedure TWarAttackState.UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateAttack);
 var
   LContext: TWarModelContext;
   LEntity: PWarEntity;

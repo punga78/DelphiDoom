@@ -23,6 +23,10 @@ type
   ///   checked (any audio_format is taken as PCM)
   /// </summary>
   TWarWavDecoder = class
+    strict private
+      class function ReadWord(const ABytes: TBytes; AOffset: Int64): Cardinal; static; inline;
+      class function ReadFour(const ABytes: TBytes; AOffset: Int64): Cardinal; static; inline;
+      class function HasMarker(const ABytes: TBytes; AOffset: Integer; const AMarker: AnsiString): Boolean; static;
   public
     /// <summary>False where the original returns 0</summary>
     class function TryDecode(const ASource: TBytes; out ABuffer: TWarPcmBuffer): Boolean; static;
@@ -33,17 +37,17 @@ implementation
 const
   HEADER_SIZE = 44;
 
-function ReadWord(const ABytes: TBytes; AOffset: Int64): Cardinal; inline;
+class function TWarWavDecoder.ReadWord(const ABytes: TBytes; AOffset: Int64): Cardinal;
 begin
   Result := Cardinal(ABytes[AOffset]) or (Cardinal(ABytes[AOffset + 1]) shl 8);
 end;
 
-function ReadFour(const ABytes: TBytes; AOffset: Int64): Cardinal; inline;
+class function TWarWavDecoder.ReadFour(const ABytes: TBytes; AOffset: Int64): Cardinal;
 begin
   Result := ReadWord(ABytes, AOffset) or (ReadWord(ABytes, AOffset + 2) shl 16);
 end;
 
-function HasMarker(const ABytes: TBytes; AOffset: Integer; const AMarker: AnsiString): Boolean;
+class function TWarWavDecoder.HasMarker(const ABytes: TBytes; AOffset: Integer; const AMarker: AnsiString): Boolean;
 var
   LIndex: Integer;
 begin

@@ -35,6 +35,7 @@ type
     FCommands: TWarCommands;
     procedure CreateTerrain;
     procedure CreateUnits;
+    class procedure CheckId(const AWhat: string; AExpected, AActual: Word); static;
   public
     /// <summary>
     ///   Made by TWarModelFactory.CreateMapBinding, which builds the parts: a new world over the grid of the map, the
@@ -68,7 +69,7 @@ uses
 resourcestring
   SWarModelMapMismatch = 'The %s of the map has the id %d and the model gave it %d';
 
-procedure CheckId(const AWhat: string; AExpected, AActual: Word);
+class procedure TWarMapBinding.CheckId(const AWhat: string; AExpected, AActual: Word);
 begin
   if AExpected <> AActual then
     raise EWarException.CreateFmt(SWarModelMapMismatch, [AWhat, AExpected, AActual]);

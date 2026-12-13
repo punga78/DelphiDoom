@@ -27,6 +27,9 @@ type
   ///   it collapses gets one more collapse animation each time
   /// </summary>
   TWarAnimations = class
+    strict private
+      class function SameName(const ALeft, ARight: TWarAnimation): Boolean; static;
+      class procedure RemoveAt(AEntity: PWarEntity; AIndex: Integer); static;
   public
     /// <summary>wanim_createAnimation + wanim_addAnimationFrames + wanim_addAnimation</summary>
     class function Add(AEntity: PWarEntity; AKind: Integer; AFrameDelay: Single; ALoop: Boolean; AFrames: Integer;
@@ -72,7 +75,7 @@ const
   CLOUD_FRAME_DELAY: Single = 0.5;
 
 // the name of the original is made of the kind and, for the effects, of the position (explosion_x_y for both explosions)
-function SameName(const ALeft, ARight: TWarAnimation): Boolean;
+class function TWarAnimations.SameName(const ALeft, ARight: TWarAnimation): Boolean;
 var
   LKindA: Integer;
   LKindB: Integer;
@@ -86,7 +89,7 @@ begin
   Result := (LKindA = LKindB) and (ALeft.Position.X = ARight.Position.X) and (ALeft.Position.Y = ARight.Position.Y);
 end;
 
-procedure RemoveAt(AEntity: PWarEntity; AIndex: Integer);
+class procedure TWarAnimations.RemoveAt(AEntity: PWarEntity; AIndex: Integer);
 var
   LIndex: Integer;
 begin

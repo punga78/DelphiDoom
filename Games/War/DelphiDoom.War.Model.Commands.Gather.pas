@@ -26,6 +26,8 @@ type
   ///   for the new harvest with what it has; deliver without a town hall anywhere is EWarException (an assert there)
   /// </summary>
   TWarGatherCommands = class(TWarCommandFamily)
+    strict private
+      class function IsCarrying(const AUnit: TWarUnitComponent): Boolean; static;
   public
     /// <summary>
     ///   wcmd_executeHarvestCommand: ATargetSlot is a gold mine or a forest (anything else is EWarException, the
@@ -48,7 +50,7 @@ resourcestring
   SWarModelNoTownHall = 'The unit %d has no town hall to deliver to';
 
 // wu_isCarryingResources: a full load
-function IsCarrying(const AUnit: TWarUnitComponent): Boolean;
+class function TWarGatherCommands.IsCarrying(const AUnit: TWarUnitComponent): Boolean;
 begin
   Result := (AUnit.ResourceKind in [wrkGold, wrkWood]) and (AUnit.Amount = WAR_MODEL_MAX_CARRY);
 end;
