@@ -20,34 +20,23 @@ interface
 uses
   p_mobj_h;
 
-//==============================================================================
-//
-// P_HideSpecialThing
-//
-//==============================================================================
-procedure P_HideSpecialThing(thing: Pmobj_t);
-
-//==============================================================================
-// A_RestoreArtifact
-//
-// Actions
-//
-//==============================================================================
-procedure A_RestoreArtifact(arti: Pmobj_t);
-
-//==============================================================================
-//
-// A_RestoreSpecialThing1
-//
-//==============================================================================
-procedure A_RestoreSpecialThing1(thing: Pmobj_t);
-
-//==============================================================================
-//
-// A_RestoreSpecialThing2
-//
-//==============================================================================
-procedure A_RestoreSpecialThing2(thing: Pmobj_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSpecialRespawnRoutines = class sealed
+  public
+    /// <summary>Hides a picked up special thing until it respawns</summary>
+    class procedure P_HideSpecialThing(AThing: Pmobj_t); static;
+    /// <summary>Action: the hidden artifact comes back</summary>
+    class procedure A_RestoreArtifact(AArti: Pmobj_t); static;
+    /// <summary>Action: first step of the respawn of a special thing</summary>
+    class procedure A_RestoreSpecialThing1(AThing: Pmobj_t); static;
+    /// <summary>Action: second step of the respawn of a special thing</summary>
+    class procedure A_RestoreSpecialThing2(AThing: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -63,11 +52,11 @@ uses
 // P_HideSpecialThing
 //
 //==============================================================================
-procedure P_HideSpecialThing(thing: Pmobj_t);
+class procedure TSpecialRespawnRoutines.P_HideSpecialThing(AThing: Pmobj_t);
 begin
-  thing.flags := thing.flags and not MF_SPECIAL;
-  thing.flags2 := thing.flags2 or MF2_DONTDRAW;
-  P_SetMobjState(thing, S_HIDESPECIAL1);
+  AThing.flags := AThing.flags and not MF_SPECIAL;
+  AThing.flags2 := AThing.flags2 or MF2_DONTDRAW;
+  P_SetMobjState(AThing, S_HIDESPECIAL1);
 end;
 
 //==============================================================================
@@ -76,11 +65,11 @@ end;
 // Actions
 //
 //==============================================================================
-procedure A_RestoreArtifact(arti: Pmobj_t);
+class procedure TSpecialRespawnRoutines.A_RestoreArtifact(AArti: Pmobj_t);
 begin
-  arti.flags := arti.flags or MF_SPECIAL;
-  P_SetMobjState(arti, statenum_t(arti.info.spawnstate));
-  TSoundRoutines.S_StartSound(arti, Ord(sfx_respawn));
+  AArti.flags := AArti.flags or MF_SPECIAL;
+  P_SetMobjState(AArti, statenum_t(AArti.info.spawnstate));
+  TSoundRoutines.S_StartSound(AArti, Ord(sfx_respawn));
 end;
 
 //==============================================================================
@@ -88,11 +77,11 @@ end;
 // A_RestoreSpecialThing1
 //
 //==============================================================================
-procedure A_RestoreSpecialThing1(thing: Pmobj_t);
+class procedure TSpecialRespawnRoutines.A_RestoreSpecialThing1(AThing: Pmobj_t);
 begin
-  TInterGameRules.RepositionSpecial(thing);
-  thing.flags2 := thing.flags2 and not MF2_DONTDRAW;
-  TSoundRoutines.S_StartSound(thing, Ord(sfx_respawn));
+  TInterGameRules.RepositionSpecial(AThing);
+  AThing.flags2 := AThing.flags2 and not MF2_DONTDRAW;
+  TSoundRoutines.S_StartSound(AThing, Ord(sfx_respawn));
 end;
 
 //==============================================================================
@@ -100,10 +89,10 @@ end;
 // A_RestoreSpecialThing2
 //
 //==============================================================================
-procedure A_RestoreSpecialThing2(thing: Pmobj_t);
+class procedure TSpecialRespawnRoutines.A_RestoreSpecialThing2(AThing: Pmobj_t);
 begin
-  thing.flags := thing.flags or MF_SPECIAL;
-  P_SetMobjState(thing, statenum_t(thing.info.spawnstate));
+  AThing.flags := AThing.flags or MF_SPECIAL;
+  P_SetMobjState(AThing, statenum_t(AThing.info.spawnstate));
 end;
 
 end.

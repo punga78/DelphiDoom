@@ -1102,7 +1102,7 @@ begin
   end;
 
   if (TGameSession.DeathMatch <> 0) and respawn and (special.flags and MF_DROPPED = 0) then
-    P_HideSpecialThing(special)
+    TSpecialRespawnRoutines.P_HideSpecialThing(special)
   else
     P_RemoveMobj(special);
 

@@ -27704,11 +27704,11 @@ begin
   end;
 
   states[Ord(S_FREETARGMOBJ)].action.acp1 := @THereticMonsterActions.A_FreeTargMobj;
-  states[Ord(S_HIDESPECIAL2)].action.acp1 := @A_RestoreSpecialThing1;
-  states[Ord(S_HIDESPECIAL11)].action.acp1 := @A_RestoreSpecialThing2;
+  states[Ord(S_HIDESPECIAL2)].action.acp1 := @TSpecialRespawnRoutines.A_RestoreSpecialThing1;
+  states[Ord(S_HIDESPECIAL11)].action.acp1 := @TSpecialRespawnRoutines.A_RestoreSpecialThing2;
   states[Ord(S_DORMANTARTI11)].action.acp1 := @THereticMonsterActions.A_HideThing;
   states[Ord(S_DORMANTARTI12)].action.acp1 := @THereticMonsterActions.A_UnHideThing;
-  states[Ord(S_DORMANTARTI21)].action.acp1 := @A_RestoreArtifact;
+  states[Ord(S_DORMANTARTI21)].action.acp1 := @TSpecialRespawnRoutines.A_RestoreArtifact;
   states[Ord(S_FIREBOMB5)].action.acp1 := @TMonsterBaseActions.A_Scream;
   states[Ord(S_FIREBOMB6)].action.acp1 := @THereticMonsterActions.A_Explode;
   states[Ord(S_POD_PAIN1)].action.acp1 := @THereticMonsterActions.A_PodPain;

@@ -380,9 +380,9 @@ begin
   DEH_AddAction(@A_Raise, 'A_Raise()'); // 85
   DEH_AddAction(@A_ReFire, 'A_ReFire()'); // 86
   DEH_AddAction(@THereticMonsterActions.A_RemovePod, 'A_RemovePod()'); // 87
-  DEH_AddAction(@A_RestoreArtifact, 'A_RestoreArtifact()'); // 88
-  DEH_AddAction(@A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 89
-  DEH_AddAction(@A_RestoreSpecialThing2, 'A_RestoreSpecialThing2()'); // 90
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreArtifact, 'A_RestoreArtifact()'); // 88
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 89
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing2, 'A_RestoreSpecialThing2()'); // 90
   DEH_AddAction(@TMonsterBaseActions.A_Scream, 'A_Scream()'); // 91
   DEH_AddAction(@THereticWeaponActions.A_ShutdownPhoenixPL2, 'A_ShutdownPhoenixPL2()'); // 92
   DEH_AddAction(@THereticMonsterActions.A_SkullPop, 'A_SkullPop()'); // 93

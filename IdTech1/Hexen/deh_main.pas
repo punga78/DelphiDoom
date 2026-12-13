@@ -450,9 +450,9 @@ begin
   DEH_AddAction(@THexenMonsterActions.A_QueueCorpse, 'A_QueueCorpse()'); // 154
   DEH_AddAction(@A_Raise, 'A_Raise()'); // 155
   DEH_AddAction(@A_ReFire, 'A_ReFire()'); // 156
-  DEH_AddAction(@A_RestoreArtifact, 'A_RestoreArtifact()'); // 157
-  DEH_AddAction(@A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 158
-  DEH_AddAction(@A_RestoreSpecialThing2, 'A_RestoreSpecialThing2()'); // 159
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreArtifact, 'A_RestoreArtifact()'); // 157
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 158
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing2, 'A_RestoreSpecialThing2()'); // 159
   DEH_AddAction(@TMonsterBaseActions.A_Scream, 'A_Scream()'); // 160
   DEH_AddAction(@THexenMonsterActions.A_SerpentBirthScream, 'A_SerpentBirthScream()'); // 161
   DEH_AddAction(@THexenMonsterActions.A_SerpentChase, 'A_SerpentChase()'); // 162

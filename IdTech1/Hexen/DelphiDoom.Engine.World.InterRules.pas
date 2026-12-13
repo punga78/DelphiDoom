@@ -718,7 +718,7 @@ begin
   begin
     if (TGameSession.DeathMatch <> 0) and (weapon.flags2 and MF2_DROPPED = 0) then
     begin
-      P_HideSpecialThing(weapon);
+      TSpecialRespawnRoutines.P_HideSpecialThing(weapon);
     end
     else
     begin
@@ -814,7 +814,7 @@ begin
   begin
     if (TGameSession.DeathMatch <> 0) and (pieceMobj.flags2 and MF2_DROPPED = 0) then
     begin
-      P_HideSpecialThing(pieceMobj);
+      TSpecialRespawnRoutines.P_HideSpecialThing(pieceMobj);
     end
     else
     begin
@@ -1486,7 +1486,7 @@ begin
 
   if (TGameSession.DeathMatch <> 0) and respawn and (special.flags2 and MF2_DROPPED = 0) then
   begin
-    P_HideSpecialThing(special);
+    TSpecialRespawnRoutines.P_HideSpecialThing(special);
   end
   else
   begin
