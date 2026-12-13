@@ -82,6 +82,10 @@ type
     hlen: PAnsiChar;                     // pointer to array[xlen][ylen]
     val: PPHTArray;                  // decoder tree
     treelen: Cardinal;               // length of decoder tree
+  private
+    // private e non strict private: la chiama la sezione di avvio della unit
+    class procedure SetHuffTable(AHt: PHuffCodeTab; AName: PAnsiChar; AXlen, AYlen, ALinbits, ALinmax, ARef: Integer;
+      ATable: PHuffBits; AHlen: PAnsiChar; AVal: PPHTArray; ATreelen: Cardinal); static;
   end;
 
 var
@@ -561,7 +565,8 @@ end;
 // SetHuffTable
 //
 //==============================================================================
-procedure SetHuffTable(AHt: PHuffCodeTab; AName: PAnsiChar; AXlen, AYlen, ALinbits, ALinmax, ARef: Integer;
+class procedure THuffCodeTab.SetHuffTable(AHt: PHuffCodeTab; AName: PAnsiChar;
+  AXlen, AYlen, ALinbits, ALinmax, ARef: Integer;
                        ATable: PHuffBits; AHlen: PAnsiChar; AVal: PPHTArray; ATreelen: Cardinal);
 begin
   AnsiStrings.StrLCopy(AHt.TableName, AName, sizeof(AHt.TableName));
@@ -577,41 +582,41 @@ begin
 end;
 
 begin
-  SetHuffTable(@ht[0], '0', 0, 0, 0, 0, -1, nil, nil, @ValTab0, 0);
-  SetHuffTable(@ht[1], '1', 2, 2, 0, 0, -1, nil, nil, @ValTab1, 7);
-  SetHuffTable(@ht[2], '2', 3, 2, 0, 0, -1, nil, nil, @ValTab2, 17);
-  SetHuffTable(@ht[3], '3', 3, 3, 0, 0, -1, nil, nil, @ValTab3, 17);
-  SetHuffTable(@ht[4], '4', 0, 0, 0, 0, -1, nil, nil, @ValTab4, 0);
-  SetHuffTable(@ht[5], '5', 4, 4, 0, 0, -1, nil, nil, @ValTab5, 31);
-  SetHuffTable(@ht[6], '6', 4, 4, 0, 0, -1, nil, nil, @ValTab6, 31);
-  SetHuffTable(@ht[7], '7', 6, 6, 0, 0, -1, nil, nil, @ValTab7, 71);
-  SetHuffTable(@ht[8], '8', 6, 6, 0, 0, -1, nil, nil, @ValTab8, 71);
-  SetHuffTable(@ht[9], '9', 6, 6, 0, 0, -1, nil, nil, @ValTab9, 71);
+  THuffCodeTab.SetHuffTable(@ht[0], '0', 0, 0, 0, 0, -1, nil, nil, @ValTab0, 0);
+  THuffCodeTab.SetHuffTable(@ht[1], '1', 2, 2, 0, 0, -1, nil, nil, @ValTab1, 7);
+  THuffCodeTab.SetHuffTable(@ht[2], '2', 3, 2, 0, 0, -1, nil, nil, @ValTab2, 17);
+  THuffCodeTab.SetHuffTable(@ht[3], '3', 3, 3, 0, 0, -1, nil, nil, @ValTab3, 17);
+  THuffCodeTab.SetHuffTable(@ht[4], '4', 0, 0, 0, 0, -1, nil, nil, @ValTab4, 0);
+  THuffCodeTab.SetHuffTable(@ht[5], '5', 4, 4, 0, 0, -1, nil, nil, @ValTab5, 31);
+  THuffCodeTab.SetHuffTable(@ht[6], '6', 4, 4, 0, 0, -1, nil, nil, @ValTab6, 31);
+  THuffCodeTab.SetHuffTable(@ht[7], '7', 6, 6, 0, 0, -1, nil, nil, @ValTab7, 71);
+  THuffCodeTab.SetHuffTable(@ht[8], '8', 6, 6, 0, 0, -1, nil, nil, @ValTab8, 71);
+  THuffCodeTab.SetHuffTable(@ht[9], '9', 6, 6, 0, 0, -1, nil, nil, @ValTab9, 71);
 
-  SetHuffTable(@ht[10], '10', 8, 8, 0, 0, -1, nil, nil, @ValTab10, 127);
-  SetHuffTable(@ht[11], '11', 8, 8, 0, 0, -1, nil, nil, @ValTab11, 127);
-  SetHuffTable(@ht[12], '12', 8, 8, 0, 0, -1, nil, nil, @ValTab12, 127);
-  SetHuffTable(@ht[13], '13', 16, 16, 0, 0, -1, nil, nil, @ValTab13, 511);
-  SetHuffTable(@ht[14], '14', 0, 0, 0, 0, -1, nil, nil, @ValTab14, 0);
-  SetHuffTable(@ht[15], '15', 16, 16, 0, 0, -1, nil, nil, @ValTab15, 511);
-  SetHuffTable(@ht[16], '16', 16, 16, 1, 1, -1, nil, nil, @ValTab16, 511);
-  SetHuffTable(@ht[17], '17', 16, 16, 2, 3, 16, nil, nil, @ValTab16, 511);
-  SetHuffTable(@ht[18], '18', 16, 16, 3, 7, 16, nil, nil, @ValTab16, 511);
-  SetHuffTable(@ht[19], '19', 16, 16, 4, 15, 16, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[10], '10', 8, 8, 0, 0, -1, nil, nil, @ValTab10, 127);
+  THuffCodeTab.SetHuffTable(@ht[11], '11', 8, 8, 0, 0, -1, nil, nil, @ValTab11, 127);
+  THuffCodeTab.SetHuffTable(@ht[12], '12', 8, 8, 0, 0, -1, nil, nil, @ValTab12, 127);
+  THuffCodeTab.SetHuffTable(@ht[13], '13', 16, 16, 0, 0, -1, nil, nil, @ValTab13, 511);
+  THuffCodeTab.SetHuffTable(@ht[14], '14', 0, 0, 0, 0, -1, nil, nil, @ValTab14, 0);
+  THuffCodeTab.SetHuffTable(@ht[15], '15', 16, 16, 0, 0, -1, nil, nil, @ValTab15, 511);
+  THuffCodeTab.SetHuffTable(@ht[16], '16', 16, 16, 1, 1, -1, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[17], '17', 16, 16, 2, 3, 16, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[18], '18', 16, 16, 3, 7, 16, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[19], '19', 16, 16, 4, 15, 16, nil, nil, @ValTab16, 511);
 
-  SetHuffTable(@ht[20], '20', 16, 16, 6, 63, 16, nil, nil, @ValTab16, 511);
-  SetHuffTable(@ht[21], '21', 16, 16, 8, 255, 16, nil, nil, @ValTab16, 511);
-  SetHuffTable(@ht[22], '22', 16, 16, 10, 1023, 16, nil, nil, @ValTab16, 511);
-  SetHuffTable(@ht[23], '23', 16, 16, 13, 8191, 16, nil, nil, @ValTab16, 511);
-  SetHuffTable(@ht[24], '24', 16, 16, 4, 15, -1, nil, nil, @ValTab24, 512);
-  SetHuffTable(@ht[25], '25', 16, 16, 5, 31, 24, nil, nil, @ValTab24, 512);
-  SetHuffTable(@ht[26], '26', 16, 16, 6, 63, 24, nil, nil, @ValTab24, 512);
-  SetHuffTable(@ht[27], '27', 16, 16, 7, 127, 24, nil, nil, @ValTab24, 512);
-  SetHuffTable(@ht[28], '28', 16, 16, 8, 255, 24, nil, nil, @ValTab24, 512);
-  SetHuffTable(@ht[29], '29', 16, 16, 9, 511, 24, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[20], '20', 16, 16, 6, 63, 16, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[21], '21', 16, 16, 8, 255, 16, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[22], '22', 16, 16, 10, 1023, 16, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[23], '23', 16, 16, 13, 8191, 16, nil, nil, @ValTab16, 511);
+  THuffCodeTab.SetHuffTable(@ht[24], '24', 16, 16, 4, 15, -1, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[25], '25', 16, 16, 5, 31, 24, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[26], '26', 16, 16, 6, 63, 24, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[27], '27', 16, 16, 7, 127, 24, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[28], '28', 16, 16, 8, 255, 24, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[29], '29', 16, 16, 9, 511, 24, nil, nil, @ValTab24, 512);
 
-  SetHuffTable(@ht[30], '30', 16, 16, 11, 2047, 24, nil, nil, @ValTab24, 512);
-  SetHuffTable(@ht[31], '31', 16, 16, 13, 8191, 24, nil, nil, @ValTab24, 512);
-  SetHuffTable(@ht[32], '32', 1, 16, 0, 0, -1, nil, nil, @ValTab32, 31);
-  SetHuffTable(@ht[33], '33', 1, 16, 0, 0, -1, nil, nil, @ValTab32, 31);
+  THuffCodeTab.SetHuffTable(@ht[30], '30', 16, 16, 11, 2047, 24, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[31], '31', 16, 16, 13, 8191, 24, nil, nil, @ValTab24, 512);
+  THuffCodeTab.SetHuffTable(@ht[32], '32', 1, 16, 0, 0, -1, nil, nil, @ValTab32, 31);
+  THuffCodeTab.SetHuffTable(@ht[33], '33', 1, 16, 0, 0, -1, nil, nil, @ValTab32, 31);
 end.
