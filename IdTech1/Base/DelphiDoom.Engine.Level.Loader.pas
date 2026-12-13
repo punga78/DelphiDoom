@@ -315,7 +315,7 @@ begin
     TTextureAdjustRoutines.P_AdjustMissingTextures;
 
   Trace('P_CalcSubSectorsBridge');
-  P_CalcSubSectorsBridge;
+  TBridgeRoutines.P_CalcSubSectorsBridge;
 
   Trace('R_PrecalcPointInSubSector');
   TRendererSubsectors.R_PrecalcPointInSubSector;

@@ -33,12 +33,22 @@ unit p_bridge;
 
 interface
 
-//==============================================================================
-//
-// P_CalcSubSectorsBridge
-//
-//==============================================================================
-procedure P_CalcSubSectorsBridge;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TBridgeRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_CalcSubSectorsBridge
+    //
+    //==============================================================================
+    class procedure P_CalcSubSectorsBridge; static;
+  end;
+
 
 implementation
 
@@ -46,12 +56,22 @@ uses
   r_defs,
   p_setup;
 
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods with the names of the old free routines (issue #266): a
+  ///   class of the implementation, so the uses of the interface and the order of initialization stay as they were
+  /// </summary>
+  TBridgeRoutinesLocal = class sealed
+  public
+    class procedure P_CalcSubSectorBridge(const ss: Psubsector_t); static;
+  end;
+
 //==============================================================================
 //
 // P_CalcSubSectorBridge
 //
 //==============================================================================
-procedure P_CalcSubSectorBridge(const ss: Psubsector_t);
+class procedure TBridgeRoutinesLocal.P_CalcSubSectorBridge(const ss: Psubsector_t);
 var
   i: integer;
   numsr: integer; // Number of lines that have both sides at the same sector
@@ -77,12 +97,12 @@ end;
 // P_CalcSubSectorsBridge
 //
 //==============================================================================
-procedure P_CalcSubSectorsBridge;
+class procedure TBridgeRoutines.P_CalcSubSectorsBridge;
 var
   i: integer;
 begin
   for i := 0 to numsubsectors - 1 do
-    P_CalcSubSectorBridge(@subsectors[i]);
+    TBridgeRoutinesLocal.P_CalcSubSectorBridge(@subsectors[i]);
 end;
 
 end.
