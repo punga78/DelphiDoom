@@ -23,7 +23,7 @@ interface
 
 type
   /// <summary>idObjectiveInfo: an objective the player has</summary>
-  TD3Objective = record
+  TD3ObjectiveInfo = record
     /// <summary>The title, which is what completes it</summary>
     Title: AnsiString;
     /// <summary>The text</summary>

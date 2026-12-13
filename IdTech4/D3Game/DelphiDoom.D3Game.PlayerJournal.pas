@@ -37,7 +37,7 @@ type
     FTipText: AnsiString;
     FObjectiveVisible: Boolean;
     FPrimaryObjective: AnsiString;
-    FObjectives: TList<TD3Objective>;
+    FObjectives: TList<TD3ObjectiveInfo>;
     FPdas: TList<AnsiString>;
     FEmails: TList<AnsiString>;
     FVideos: TList<AnsiString>;
@@ -74,7 +74,7 @@ type
     /// <summary>The text of the mission objective of the PDA (<c>missionobjective</c>)</summary>
     property PrimaryObjective: AnsiString read FPrimaryObjective write FPrimaryObjective;
     /// <summary>The objectives not completed yet</summary>
-    property Objectives: TList<TD3Objective> read FObjectives;
+    property Objectives: TList<TD3ObjectiveInfo> read FObjectives;
     /// <summary>The PDAs; the player has a PDA if it is not empty</summary>
     property Pdas: TList<AnsiString> read FPdas;
     /// <summary>The emails</summary>
@@ -96,7 +96,7 @@ const
 constructor TD3PlayerJournal.Create;
 begin
   inherited Create;
-  FObjectives := TList<TD3Objective>.Create;
+  FObjectives := TList<TD3ObjectiveInfo>.Create;
   FPdas := TList<AnsiString>.Create;
   FEmails := TList<AnsiString>.Create;
   FVideos := TList<AnsiString>.Create;
@@ -157,7 +157,7 @@ end;
 
 procedure TD3PlayerJournal.GiveObjective(const ATitle, AText, AScreenshot: AnsiString);
 var
-  LObjective: TD3Objective;
+  LObjective: TD3ObjectiveInfo;
 begin
   LObjective.Title := ATitle;
   LObjective.Text := AText;

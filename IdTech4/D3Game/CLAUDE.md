@@ -402,3 +402,5 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Non portati**: luci, modelli, particelle, decalcomanie, scossa della vista, `RadiusPush`, i proiettili di `launch` (nel C++ generano un'entita'), `idEntityFx::StartFx` (quindi `<respawnFx>` degli oggetti resta vuoto), `idTeleporter`, `Save`/`Restore`, `g_skipFX`.
 - **Effetto in `mars_city1`**: la sequenza casuale si sposta per gli `func_fx` (come nel C++). **Golden**: nessuna riga deve cambiare.
 - Test `D3Game.EntityFx` (progetto `Tests.D3Host`); nessuna parita' col C++.
+
+- I tempi di `EntityFx` (ritardi, durata) si calcolano in `Double` e poi si troncano, per imitare la precisione estesa dell'x87; i mover periodici dell'ondata 26 troncano invece un `Single`. Nessuno dei due ha un oracolo C++.
