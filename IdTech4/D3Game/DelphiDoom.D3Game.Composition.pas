@@ -64,7 +64,7 @@ type
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
     procedure BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
       const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
-    procedure DeclareClasses;
+    procedure DeclareClasses(const AFiles: IIdLibFileSystem);
     procedure BuildRunner(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog; const ACollisionLog: ILog);
   public
     /// <summary>
@@ -107,7 +107,7 @@ uses
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
-  DelphiDoom.D3Game.StaticMaterialInfo;
+  DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -131,7 +131,7 @@ begin
   FCollisionModels := TD3CollisionModels.Create(FCollision, AFiles,
     TD3RenderModelCollision.Create(AFiles, FCatalog, TD3StaticMaterialInfo.Create(AManager), ALog, ACollisionLog));
   BuildGame(AFiles, LPrinter, ALog, AManager, ACVars);
-  DeclareClasses;
+  DeclareClasses(AFiles);
   // what the program has now is what a restart after a map goes back to
   FMachine.ScriptProgram.Startup(SDefaultScript);
   BuildRunner(AFiles, ALog, ACollisionLog);
@@ -235,6 +235,7 @@ begin
   LServices.WorldCVars := LWorldCVars;
   LServices.NightmareCVar := LCVars;
   LServices.SoundShaders := TD3DeclSoundShaders.Create(AManager);
+  LServices.Clock := FScriptHost;
   FFxDecls := TD3DeclFxDecls.Create(AManager);
 
   FClasses := TD3ClassSystem.Create(APrinter, FMachine.Events, FBridge);
@@ -247,7 +248,7 @@ begin
   TD3SysWorldEvents.Declare(FMachine);
 end;
 
-procedure TD3GameComposition.DeclareClasses;
+procedure TD3GameComposition.DeclareClasses(const AFiles: IIdLibFileSystem);
 var
   LGame: TD3GameLocal;
 begin
@@ -269,6 +270,7 @@ begin
   TD3SplinePath.Declare(FClasses, FGame);
   TD3EntityFx.Declare(FClasses, FEvents, FGame, FFxDecls);
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

@@ -20,7 +20,7 @@ uses
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ScriptBridge,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
   DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar,
-  DelphiDoom.D3Game.RenderModelCollision.Intf;
+  DelphiDoom.D3Game.RenderModelCollision.Intf, DelphiDoom.D3Game.ScriptClock.Intf;
 
 type
   /// <summary>
@@ -88,7 +88,7 @@ uses
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
-  DelphiDoom.D3Game.StaticMaterialInfo,
+  DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
@@ -143,6 +143,8 @@ const
     'entityDef info_locationseparator { "spawnclass" "idLocationSeparatorEntity" }'#10 +
     'entityDef func_splinemover { "spawnclass" "idSplinePath" }'#10 +
     'entityDef func_fx { "spawnclass" "idEntityFx" }'#10 +
+    'entityDef func_cameraview { "spawnclass" "idCameraView" }'#10 +
+    'entityDef func_cameraanim { "spawnclass" "idCameraAnim" }'#10 +
     'entityDef ammo_types { "ammo_bullets" "1" }'#10;
   SPlayerStart = '// entity 2'#10 +
     '{'#10 +
@@ -184,6 +186,7 @@ var
   LPrinter: ID3GamePrinter;
   LServices: TD3GameServices;
   LGame: TD3GameLocal;
+  LClock: ID3ScriptClock;
 begin
   inherited Create;
   FScripts := TDoomScriptTestRig.Create;
@@ -229,6 +232,8 @@ begin
   FNightmareRef := FNightmare;
   LServices.NightmareCVar := FNightmareRef;
   LServices.SoundShaders := TD3DeclSoundShaders.Create(FManager);
+  LClock := TD3FakeScriptClock.Create(FScripts.Host);
+  LServices.Clock := LClock;
   FClasses := TD3ClassSystem.Create(LPrinter, FScripts.Machine.Events, FBridge);
   FGame := TD3GameLocal.Create(LServices, FClasses);
   FBridge.Attach(FGame);
@@ -250,6 +255,7 @@ begin
   TD3SplinePath.Declare(FClasses, FGame);
   TD3EntityFx.Declare(FClasses, FEvents, FGame, TD3DeclFxDecls.Create(FManager));
   TD3Sound.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame);
+  TD3CameraClasses.Declare(FClasses, FEvents, FScripts.Machine.Events, FGame, LFiles);
   // idEntity is abstract: a concrete class for the point where the player starts
   LGame := FGame;
   FClasses.Declare('idPlainStart', 'idEntity',
@@ -264,7 +270,7 @@ begin
 
   FRunner := TD3MapRunner.Create(FGame, TMapFileFactory.CreateReader(LFiles, LLog),
     TD3MapCollision.Create(FCollision, FCatalog, LFiles, TProcFileFactory.CreateReader(LFiles, LLog), nil),
-    TD3MapScript.Create(FScripts.Machine), TD3FakeScriptClock.Create(FScripts.Host));
+    TD3MapScript.Create(FScripts.Machine), LClock);
   FLoader := FRunner;
   FFrames := FRunner;
 end;
