@@ -13,9 +13,9 @@
 {                                                                              }
 {******************************************************************************}
 
-{$I Doom32.inc}
-
 unit radix_forcefield;
+
+{$I Doom32.inc}
 
 interface
 
@@ -34,6 +34,23 @@ procedure RX_InitForceFields;
 //==============================================================================
 procedure RX_RunForceFields;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixForceFieldRoutines = class sealed
+  strict private
+    class procedure RX_SpawnForceFields(const AIdx: integer); static;
+
+  public
+    /// <summary>To call when the level is loaded, after the grid and the triggers</summary>
+    class procedure RX_InitForceFields; static;
+
+    /// <summary>Runs the force fields of the level for one tic</summary>
+    class procedure RX_RunForceFields; static;
+  end;
+
 implementation
 
 uses
@@ -51,7 +68,7 @@ uses
   DelphiDoom.Radix.LevelLogic.Types;
 
 type
-  forcefielditem_t = record
+  forcefielditem_t = record  // stile-ok: S06 historic name of the record
     xpos: fixed_t;
     ypos: fixed_t;
     sector: Psector_t;
@@ -66,40 +83,50 @@ var
 const
   FF_DENSITY = 1;  // How many to spawn in a 64x64x64 cube
 
+procedure RX_InitForceFields;
+begin
+  TRadixForceFieldRoutines.RX_InitForceFields;
+end;
+
+procedure RX_RunForceFields;
+begin
+  TRadixForceFieldRoutines.RX_RunForceFields;
+end;
+
 //==============================================================================
 //
 // RX_InitForceFields
 //
 //==============================================================================
-procedure RX_InitForceFields;
+class procedure TRadixForceFieldRoutines.RX_InitForceFields;
 var
-  i: integer;
-  x, y: integer;
-  trig_id: integer;
+  LIndex: integer;
+  LX, LY: integer;
+  LTrig_id: integer;
 begin
   numforcefielditems := 0;
   SetLength(forcefield, 0);
   radixforcefield_id := Info_GetMobjNumForName('MT_FORCEFIELD');
-  if (radixgrid = nil) or (radixlogic = nil) or not radixgrid.HasGrid then
+  if (not Assigned(radixgrid)) or (not Assigned(radixlogic)) or not radixgrid.HasGrid then
     exit;
 
-  x := 0;
-  y := 0;
-  for i := 0 to RADIX_GRID_SIZE - 1 do
+  LX := 0;
+  LY := 0;
+  for LIndex := 0 to RADIX_GRID_SIZE - 1 do
   begin
-    trig_id := radixgrid.TriggerAt(i);
-    if trig_id < 0 then
+    LTrig_id := radixgrid.TriggerAt(LIndex);
+    if LTrig_id < 0 then
       continue;
-    if not radixlogic.TriggerHasActionOfKind(trig_id, RADIX_ACTION_PLANE_TRANSPO) then
+    if not radixlogic.TriggerHasActionOfKind(LTrig_id, RADIX_ACTION_PLANE_TRANSPO) then
       continue;
-    if not RX_GridToMap(i, x, y) then
+    if not RX_GridToMap(LIndex, LX, LY) then
       continue;
     if numforcefielditems >= Length(forcefield) then
       SetLength(forcefield, numforcefielditems + 16);
-    forcefield[numforcefielditems].xpos := x * FRACUNIT;
-    forcefield[numforcefielditems].ypos := y * FRACUNIT;
-    forcefield[numforcefielditems].sector := TRendererMain.R_PointInSubSector(x * FRACUNIT, y * FRACUNIT).sector;
-    forcefield[numforcefielditems].trigger := trig_id;
+    forcefield[numforcefielditems].xpos := LX * FRACUNIT;
+    forcefield[numforcefielditems].ypos := LY * FRACUNIT;
+    forcefield[numforcefielditems].sector := TRendererMain.R_PointInSubSector(LX * FRACUNIT, LY * FRACUNIT).sector;
+    forcefield[numforcefielditems].trigger := LTrig_id;
     inc(numforcefielditems);
   end;
 end;
@@ -109,38 +136,38 @@ end;
 // RX_SpawnForceFields
 //
 //==============================================================================
-procedure RX_SpawnForceFields(const idx: integer);
+class procedure TRadixForceFieldRoutines.RX_SpawnForceFields(const AIdx: integer);
 var
-  item: ^forcefielditem_t;
-  th: Pmobj_t;
-  i: integer;
-  numff: integer;
-  x, y, z: fixed_t;
-  zstep: fixed_t;
-  rnd: integer;
+  LItem: ^forcefielditem_t;
+  LTh: Pmobj_t;
+  LIndex: integer;
+  LNumff: integer;
+  LX, LY, LZ: fixed_t;
+  LZstep: fixed_t;
+  LRnd: integer;
 begin
-  item := @forcefield[idx];
-  if radixlogic.IsTriggerSuspended(item.trigger) then
+  LItem := @forcefield[AIdx];
+  if radixlogic.IsTriggerSuspended(LItem.trigger) then
     exit;
 
-  zstep := (RADIX_GRID_CELL_SIZE * FRACUNIT) div FF_DENSITY;
-  numff := (item.sector.ceilingheight - item.sector.floorheight) div zstep;
-  z := item.sector.floorheight + zstep div 2;
-  for i := 0 to numff - 1 do
+  LZstep := (RADIX_GRID_CELL_SIZE * FRACUNIT) div FF_DENSITY;
+  LNumff := (LItem.sector.ceilingheight - LItem.sector.floorheight) div LZstep;
+  LZ := LItem.sector.floorheight + LZstep div 2;
+  for LIndex := 0 to LNumff - 1 do
     if Sys_Random < 128 then
     begin
       // one random number for each statement: the order must not depend on the compiler
-      rnd := Sys_Random;
-      x := item.xpos + rnd * 256 * RADIX_GRID_CELL_SIZE;
-      rnd := Sys_Random;
-      y := item.ypos - rnd * 256 * RADIX_GRID_CELL_SIZE;
-      th := P_SpawnMobj(x, y, z, radixforcefield_id);
-      rnd := Sys_Random;
+      LRnd := Sys_Random;
+      LX := LItem.xpos + LRnd * 256 * RADIX_GRID_CELL_SIZE;
+      LRnd := Sys_Random;
+      LY := LItem.ypos - LRnd * 256 * RADIX_GRID_CELL_SIZE;
+      LTh := P_SpawnMobj(LX, LY, LZ, radixforcefield_id);
+      LRnd := Sys_Random;
       if Sys_Random < 128 then
-        th.momz := -rnd * 1024
+        LTh.momz := -LRnd * 1024
       else
-        th.momz := rnd * 1024;
-      z := z + zstep;
+        LTh.momz := LRnd * 1024;
+      LZ := LZ + LZstep;
     end;
 end;
 
@@ -149,16 +176,16 @@ end;
 // RX_RunForceFields
 //
 //==============================================================================
-procedure RX_RunForceFields;
+class procedure TRadixForceFieldRoutines.RX_RunForceFields;
 var
-  i: integer;
+  LIndex: integer;
 begin
   // without the actors of Radix there is nothing to spawn
-  if (radixforcefield_id < 0) or (radixlogic = nil) then
+  if (radixforcefield_id < 0) or (not Assigned(radixlogic)) then
     exit;
 
-  for i := 0 to numforcefielditems - 1 do
-    RX_SpawnForceFields(i);
+  for LIndex := 0 to numforcefielditems - 1 do
+    RX_SpawnForceFields(LIndex);
 end;
 
 end.
