@@ -36,11 +36,14 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_briefing;
 
+{$I Doom32.inc}
+
 interface
+
+uses
+  r_defs;
 
 var
   showbriefingscreen: boolean = true;
@@ -53,7 +56,7 @@ var
 // are off, or the level has none
 //
 //==============================================================================
-procedure RB_LevelLoaded(const epi, map: integer);
+procedure RB_LevelLoaded(const AEpi, AMap: integer);
 
 //==============================================================================
 //
@@ -86,6 +89,50 @@ procedure RB_Drawer;
 //==============================================================================
 procedure RB_Exit;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixBriefingRoutines = class sealed
+  private
+    class procedure RB_PointToRadix(const APl: Pline_t; const AX, AY: integer; var ARx, ARy: integer); static;
+    class function RB_RadixYToMapX(const AX: integer): integer; static;
+    class function RB_RadixXToMapY(const AY: integer): integer; static;
+    class function RB_LineIsHidden(const APl: Pline_t; const ALineid: integer): boolean; static;
+    class function RB_SectorIsHidden(const ASec: Psector_t): boolean; static;
+    class procedure RB_FindBoundaries; static;
+    class procedure RB_DrawLine(const APl: Pline_t; const ALineid: integer; const ATwosided: boolean); static;
+    class procedure RB_CreateMap; static;
+    class procedure RB_DrawMap; static;
+    class function RB_Start(const AEpi, AMap: integer): boolean; static;
+    class procedure RB_DrawFrame(const ABx, ABy, ABw, ABh: integer); static;
+    class procedure RB_DrawPictureHalf(const AName: string); static;
+
+  public
+    /// <summary>
+    ///   To call when a level has just been loaded: starts its briefing and takes the
+    ///   game out of GS_LEVEL, unless the game is a demo or a net game, the briefings
+    ///   are off, or the level has none
+    /// </summary>
+    class procedure RB_LevelLoaded(const AEpi, AMap: integer); static;
+
+    /// <summary>True while the briefing is on the screen</summary>
+    class function RB_Active: boolean; static;
+
+    /// <summary>One tic of the briefing</summary>
+    class procedure RB_Ticker; static;
+
+    /// <summary>Draws the briefing</summary>
+    class procedure RB_Drawer; static;
+
+    /// <summary>
+    ///   Ends the briefing (a saved game that is loaded over it, or the pilot): the
+    ///   level starts
+    /// </summary>
+    class procedure RB_Exit; static;
+  end;
+
 implementation
 
 uses
@@ -103,7 +150,6 @@ uses
   mn_font,
   p_setup,
   r_data,
-  r_defs,
   v_data,
   v_video,
   w_wad,
@@ -148,29 +194,54 @@ var
   // the color of the lines between two sectors (aprox_lightblue of Rad-X)
   maplightblue: byte;
 
+procedure RB_LevelLoaded(const AEpi, AMap: integer);
+begin
+  TRadixBriefingRoutines.RB_LevelLoaded(AEpi, AMap);
+end;
+
+function RB_Active: boolean;
+begin
+  Result := TRadixBriefingRoutines.RB_Active;
+end;
+
+procedure RB_Ticker;
+begin
+  TRadixBriefingRoutines.RB_Ticker;
+end;
+
+procedure RB_Drawer;
+begin
+  TRadixBriefingRoutines.RB_Drawer;
+end;
+
+procedure RB_Exit;
+begin
+  TRadixBriefingRoutines.RB_Exit;
+end;
+
 //==============================================================================
 //
 // RB_PointToRadix
 // --- Map drawing
 //
 //==============================================================================
-procedure RB_PointToRadix(const pl: Pline_t; const x, y: integer; var rx, ry: integer);
+class procedure TRadixBriefingRoutines.RB_PointToRadix(const APl: Pline_t; const AX, AY: integer; var ARx, ARy: integer);
 var
-  sec: Psector_t;
-  secid: integer;
+  LSec: Psector_t;
+  LSecid: integer;
 begin
-  sec := pl.frontsector;
-  if sec = nil then
-    sec := pl.backsector;
-  secid := RX_SectorIndex(sec);
-  if (secid < 0) or (secid >= Length(radixsectorinfo)) then
+  LSec := APl.frontsector;
+  if not Assigned(LSec) then
+    LSec := APl.backsector;
+  LSecid := RX_SectorIndex(LSec);
+  if (LSecid < 0) or (LSecid >= Length(radixsectorinfo)) then
   begin
-    rx := x div FRACUNIT;
-    ry := y div FRACUNIT;
+    ARx := AX div FRACUNIT;
+    ARy := AY div FRACUNIT;
     exit;
   end;
-  rx := radixsectorinfo[secid].XMul * (x div FRACUNIT - radixsectorinfo[secid].XAdd);
-  ry := radixsectorinfo[secid].YMul * (y div FRACUNIT - radixsectorinfo[secid].YAdd);
+  ARx := radixsectorinfo[LSecid].XMul * (AX div FRACUNIT - radixsectorinfo[LSecid].XAdd);
+  ARy := radixsectorinfo[LSecid].YMul * (AY div FRACUNIT - radixsectorinfo[LSecid].YAdd);
 end;
 
 //==============================================================================
@@ -178,9 +249,9 @@ end;
 // RB_RadixYToMapX
 //
 //==============================================================================
-function RB_RadixYToMapX(const x: integer): integer;
+class function TRadixBriefingRoutines.RB_RadixYToMapX(const AX: integer): integer;
 begin
-  result := MAPY - Trunc((x - mapleft) / mapscale * FRACUNIT) - 1;
+  result := MAPY - Trunc((AX - mapleft) / mapscale * FRACUNIT) - 1;
 end;
 
 //==============================================================================
@@ -188,9 +259,9 @@ end;
 // RB_RadixXToMapY
 //
 //==============================================================================
-function RB_RadixXToMapY(const y: integer): integer;
+class function TRadixBriefingRoutines.RB_RadixXToMapY(const AY: integer): integer;
 begin
-  result := Trunc((y - maptop) / mapscale * FRACUNIT);
+  result := Trunc((AY - maptop) / mapscale * FRACUNIT);
 end;
 
 //==============================================================================
@@ -198,15 +269,15 @@ end;
 // RB_LineIsHidden
 //
 //==============================================================================
-function RB_LineIsHidden(const pl: Pline_t; const lineid: integer): boolean;
+class function TRadixBriefingRoutines.RB_LineIsHidden(const APl: Pline_t; const ALineid: integer): boolean;
 begin
   result := true;
-  if pl.flags and RADIX_ML_AUTOMAPIGNORE <> 0 then
+  if APl.flags and RADIX_ML_AUTOMAPIGNORE <> 0 then
     exit;
-  if lineid < Length(radixwallinfo) then
-    if radixwallinfo[lineid].Flags and RWF_LINEBRIEFINGIGNORE <> 0 then
+  if ALineid < Length(radixwallinfo) then
+    if radixwallinfo[ALineid].Flags and RWF_LINEBRIEFINGIGNORE <> 0 then
       exit;
-  if (pl.frontsector = nil) and (pl.backsector = nil) then
+  if (not Assigned(APl.frontsector)) and (not Assigned(APl.backsector)) then
     exit;
   result := false;
 end;
@@ -216,16 +287,16 @@ end;
 // RB_SectorIsHidden
 //
 //==============================================================================
-function RB_SectorIsHidden(const sec: Psector_t): boolean;
+class function TRadixBriefingRoutines.RB_SectorIsHidden(const ASec: Psector_t): boolean;
 var
-  secid: integer;
+  LSecid: integer;
 begin
   result := false;
-  if sec = nil then
+  if not Assigned(ASec) then
     exit;
-  secid := RX_SectorIndex(sec);
-  if (secid >= 0) and (secid < Length(radixsectorinfo)) then
-    result := radixsectorinfo[secid].Flags and RSF_HIDDEN <> 0;
+  LSecid := RX_SectorIndex(ASec);
+  if (LSecid >= 0) and (LSecid < Length(radixsectorinfo)) then
+    result := radixsectorinfo[LSecid].Flags and RSF_HIDDEN <> 0;
 end;
 
 //==============================================================================
@@ -233,49 +304,49 @@ end;
 // RB_FindBoundaries
 //
 //==============================================================================
-procedure RB_FindBoundaries;
+class procedure TRadixBriefingRoutines.RB_FindBoundaries;
 var
-  i, j: integer;
-  rx, ry: integer;
-  pl: Pline_t;
-  min_x, min_y, max_x, max_y: integer;
-  i64: int64;
+  LIndex, LSecondIndex: integer;
+  LRx, LRy: integer;
+  LPl: Pline_t;
+  LMin_x, LMin_y, LMax_x, LMax_y: integer;
+  LI64: int64;
 begin
-  min_x := MAXINT;
-  min_y := MAXINT;
-  max_x := -MAXINT;
-  max_y := -MAXINT;
+  LMin_x := MAXINT;
+  LMin_y := MAXINT;
+  LMax_x := -MAXINT;
+  LMax_y := -MAXINT;
 
-  for i := 0 to numlines - 1 do
+  for LIndex := 0 to numlines - 1 do
   begin
-    pl := @lines[i];
-    if not RB_LineIsHidden(pl, i) then
-      for j := 0 to 1 do
+    LPl := @lines[LIndex];
+    if not RB_LineIsHidden(LPl, LIndex) then
+      for LSecondIndex := 0 to 1 do
       begin
-        if j = 0 then
-          RB_PointToRadix(pl, pl.v1.x, pl.v1.y, rx, ry)
+        if LSecondIndex = 0 then
+          RB_PointToRadix(LPl, LPl.v1.x, LPl.v1.y, LRx, LRy)
         else
-          RB_PointToRadix(pl, pl.v2.x, pl.v2.y, rx, ry);
+          RB_PointToRadix(LPl, LPl.v2.x, LPl.v2.y, LRx, LRy);
         // "else if" as in Rad-X: a point is never the smallest and the largest at once
-        if rx < min_x then
-          min_x := rx
-        else if rx > max_x then
-          max_x := rx;
-        if ry < min_y then
-          min_y := ry
-        else if ry > max_y then
-          max_y := ry;
+        if LRx < LMin_x then
+          LMin_x := LRx
+        else if LRx > LMax_x then
+          LMax_x := LRx;
+        if LRy < LMin_y then
+          LMin_y := LRy
+        else if LRy > LMax_y then
+          LMax_y := LRy;
       end;
   end;
 
-  mapleft := min_x;
-  maptop := min_y;
-  i64 := int64(max_x) - min_x + 1;
-  mapscale := i64 * FRACUNIT div MAPY;
-  i64 := int64(max_y) - min_y + 1;
-  i64 := i64 * FRACUNIT div MAPX;
-  if mapscale < i64 then
-    mapscale := i64;
+  mapleft := LMin_x;
+  maptop := LMin_y;
+  LI64 := int64(LMax_x) - LMin_x + 1;
+  mapscale := LI64 * FRACUNIT div MAPY;
+  LI64 := int64(LMax_y) - LMin_y + 1;
+  LI64 := LI64 * FRACUNIT div MAPX;
+  if mapscale < LI64 then
+    mapscale := LI64;
   // a level without lines to show
   if mapscale <= 0 then
     mapscale := FRACUNIT;
@@ -286,95 +357,95 @@ end;
 // RB_DrawLine
 //
 //==============================================================================
-procedure RB_DrawLine(const pl: Pline_t; const lineid: integer; const twosided: boolean);
+class procedure TRadixBriefingRoutines.RB_DrawLine(const APl: Pline_t; const ALineid: integer; const ATwosided: boolean);
 var
-  x1, y1, x2, y2: integer;
-  rx, ry: integer;
-  x, y: integer;
-  dx, dy: integer;
-  sx, sy: integer;
-  ax, ay: integer;
-  d: integer;
-  color: byte;
-  sec: Psector_t;
+  LX1, LY1, LX2, LY2: integer;
+  LRx, LRy: integer;
+  LX, LY: integer;
+  LDx, LDy: integer;
+  LSx, LSy: integer;
+  LAx, LAy: integer;
+  LD: integer;
+  LColor: byte;
+  LSec: Psector_t;
 begin
-  if RB_LineIsHidden(pl, lineid) then
+  if RB_LineIsHidden(APl, ALineid) then
     exit;
 
-  sec := pl.frontsector;
-  if sec = nil then
-    sec := pl.backsector;
-  if RB_SectorIsHidden(sec) then
+  LSec := APl.frontsector;
+  if not Assigned(LSec) then
+    LSec := APl.backsector;
+  if RB_SectorIsHidden(LSec) then
     exit;
 
-  if twosided and (pl.flags and ML_TWOSIDED <> 0) then
+  if ATwosided and (APl.flags and ML_TWOSIDED <> 0) then
   begin
-    color := maplightblue;
-    if (pl.frontsector <> nil) and (pl.backsector <> nil) then
-      if RB_SectorIsHidden(pl.frontsector) or RB_SectorIsHidden(pl.backsector) then
-        color := aprox_red;
+    LColor := maplightblue;
+    if (Assigned(APl.frontsector)) and (Assigned(APl.backsector)) then
+      if RB_SectorIsHidden(APl.frontsector) or RB_SectorIsHidden(APl.backsector) then
+        LColor := aprox_red;
   end
-  else if not twosided and (pl.flags and ML_TWOSIDED = 0) then
-    color := aprox_red
+  else if not ATwosided and (APl.flags and ML_TWOSIDED = 0) then
+    LColor := aprox_red
   else
     exit;
 
-  RB_PointToRadix(pl, pl.v1.x, pl.v1.y, rx, ry);
-  x1 := RB_RadixXToMapY(ry);
-  y1 := RB_RadixYToMapX(rx);
-  RB_PointToRadix(pl, pl.v2.x, pl.v2.y, rx, ry);
-  x2 := RB_RadixXToMapY(ry);
-  y2 := RB_RadixYToMapX(rx);
+  RB_PointToRadix(APl, APl.v1.x, APl.v1.y, LRx, LRy);
+  LX1 := RB_RadixXToMapY(LRy);
+  LY1 := RB_RadixYToMapX(LRx);
+  RB_PointToRadix(APl, APl.v2.x, APl.v2.y, LRx, LRy);
+  LX2 := RB_RadixXToMapY(LRy);
+  LY2 := RB_RadixYToMapX(LRx);
 
-  dx := x2 - x1;
-  ax := 2 * abs(dx);
-  if dx < 0 then
-    sx := -1
+  LDx := LX2 - LX1;
+  LAx := 2 * abs(LDx);
+  if LDx < 0 then
+    LSx := -1
   else
-    sx := 1;
+    LSx := 1;
 
-  dy := y2 - y1;
-  ay := 2 * abs(dy);
-  if dy < 0 then
-    sy := -1
+  LDy := LY2 - LY1;
+  LAy := 2 * abs(LDy);
+  if LDy < 0 then
+    LSy := -1
   else
-    sy := 1;
+    LSy := 1;
 
-  x := x1;
-  y := y1;
+  LX := LX1;
+  LY := LY1;
 
-  if ax > ay then
+  if LAx > LAy then
   begin
-    d := ay - ax div 2;
+    LD := LAy - LAx div 2;
     while true do
     begin
-      mapscreen[ibetween(y, 0, MAPY - 1), ibetween(x, 0, MAPX - 1)] := color;
-      if x = x2 then
+      mapscreen[ibetween(LY, 0, MAPY - 1), ibetween(LX, 0, MAPX - 1)] := LColor;
+      if LX = LX2 then
         exit;
-      if d >= 0 then
+      if LD >= 0 then
       begin
-        y := y + sy;
-        d := d - ax;
+        LY := LY + LSy;
+        LD := LD - LAx;
       end;
-      x := x + sx;
-      d := d + ay;
+      LX := LX + LSx;
+      LD := LD + LAy;
     end;
   end
   else
   begin
-    d := ax - ay div 2;
+    LD := LAx - LAy div 2;
     while true do
     begin
-      mapscreen[ibetween(y, 0, MAPY - 1), ibetween(x, 0, MAPX - 1)] := color;
-      if y = y2 then
+      mapscreen[ibetween(LY, 0, MAPY - 1), ibetween(LX, 0, MAPX - 1)] := LColor;
+      if LY = LY2 then
         exit;
-      if d >= 0 then
+      if LD >= 0 then
       begin
-        x := x + sx;
-        d := d - ay;
+        LX := LX + LSx;
+        LD := LD - LAy;
       end;
-      y := y + sy;
-      d := d + ax;
+      LY := LY + LSy;
+      LD := LD + LAx;
     end;
   end;
 end;
@@ -384,9 +455,9 @@ end;
 // RB_CreateMap
 //
 //==============================================================================
-procedure RB_CreateMap;
+class procedure TRadixBriefingRoutines.RB_CreateMap;
 var
-  i: integer;
+  LIndex: integer;
 begin
   if mapcreated then
     exit;
@@ -395,10 +466,10 @@ begin
   maplightblue := V_FindAproxColorIndex(@curpal, $8080FF, 1, 255);
 
   ZeroMemory(@mapscreen, SizeOf(mapscreen));
-  for i := 0 to numlines - 1 do
-    RB_DrawLine(@lines[i], i, true);   // Two-sided lines first
-  for i := 0 to numlines - 1 do
-    RB_DrawLine(@lines[i], i, false);  // Single-sided lines
+  for LIndex := 0 to numlines - 1 do
+    RB_DrawLine(@lines[LIndex], LIndex, true);   // Two-sided lines first
+  for LIndex := 0 to numlines - 1 do
+    RB_DrawLine(@lines[LIndex], LIndex, false);  // Single-sided lines
 
   mapcreated := true;
 end;
@@ -408,25 +479,25 @@ end;
 // RB_DrawMap
 //
 //==============================================================================
-procedure RB_DrawMap;
+class procedure TRadixBriefingRoutines.RB_DrawMap;
 var
-  dest: PByteArray;
-  src: PByteArray;
-  i, drow, srow: integer;
+  LDest: PByteArray;
+  LSrc: PByteArray;
+  LIndex, LDrow, LSrow: integer;
 begin
   if not mapcreated then
     exit;
 
-  for drow := 6 to 179 do
+  for LDrow := 6 to 179 do
   begin
-    srow := RB_RadixYToMapX(briefing.MapPosition) + drow - 87;
-    if IsIntegerInRange(srow, 0, MAPY - 1) then
+    LSrow := RB_RadixYToMapX(briefing.MapPosition) + LDrow - 87;
+    if IsIntegerInRange(LSrow, 0, MAPY - 1) then
     begin
-      src := @mapscreen[srow][0];
-      dest := @screens[SCN_TMP][drow * 320 + 9];
-      for i := 0 to MAPX - 1 do
-        if src[i] <> 0 then
-          dest[i] := src[i];
+      LSrc := @mapscreen[LSrow][0];
+      LDest := @screens[SCN_TMP][LDrow * 320 + 9];
+      for LIndex := 0 to MAPX - 1 do
+        if LSrc[LIndex] <> 0 then
+          LDest[LIndex] := LSrc[LIndex];
     end;
   end;
 end;
@@ -440,50 +511,50 @@ end;
 
 procedure TBriefingMap.MarkPoint(AX, AY, ARed, AGreen, ABlue: Integer);
 var
-  x, y, i: integer;
-  r, g, b, c: byte;
+  LX, LY, LIndex: integer;
+  LR, LG, LB, LC: byte;
 begin
-  y := RB_RadixYToMapX(AX);
-  x := RB_RadixXToMapY(AY);
-  r := (ARed * 4 + 2) and $FF;
-  g := (AGreen * 4 + 2) and $FF;
-  b := (ABlue * 4 + 2) and $FF;
-  c := V_FindAproxColorIndex(@curpal, b + g shl 8 + r shl 16, 1, 255);
-  for i := -2 to 2 do
+  LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
+  LX := TRadixBriefingRoutines.RB_RadixXToMapY(AY);
+  LR := (ARed * 4 + 2) and $FF;
+  LG := (AGreen * 4 + 2) and $FF;
+  LB := (ABlue * 4 + 2) and $FF;
+  LC := V_FindAproxColorIndex(@curpal, LB + LG shl 8 + LR shl 16, 1, 255);
+  for LIndex := -2 to 2 do
   begin
-    mapscreen[ibetween(y + i, 0, MAPY - 1), ibetween(x + i, 0, MAPX - 1)] := c;
-    mapscreen[ibetween(y + i, 0, MAPY - 1), ibetween(x - i, 0, MAPX - 1)] := c;
+    mapscreen[ibetween(LY + LIndex, 0, MAPY - 1), ibetween(LX + LIndex, 0, MAPX - 1)] := LC;
+    mapscreen[ibetween(LY + LIndex, 0, MAPY - 1), ibetween(LX - LIndex, 0, MAPX - 1)] := LC;
   end;
 end;
 
 procedure TBriefingMap.Print(AX, AY: Integer; const AText: string);
 var
-  x, y, i, j, w, h: integer;
-  src: PByteArray;
-  swidth, sheight: integer;
-  mx: integer;
+  LX, LY, LIndex, LSecondIndex, LW, LH: integer;
+  LSrc: PByteArray;
+  LSwidth, LSheight: integer;
+  LMx: integer;
 begin
   // the text is written on the spare screen of the status bar and its pixels go on the map
-  swidth := V_GetScreenWidth(SCN_ST);
-  sheight := V_ScreensSize(SCN_ST) div swidth;
+  LSwidth := V_GetScreenWidth(SCN_ST);
+  LSheight := V_ScreensSize(SCN_ST) div LSwidth;
   ZeroMemory(screens[SCN_ST], V_ScreensSize(SCN_ST));
-  y := RB_RadixYToMapX(AX);
-  x := ibetween(RB_RadixXToMapY(AY), 1, MAPX - 1);
-  w := M_SmallStringWidthNarrow(AText);
-  h := M_SmallStringHeight(AText);
-  M_WriteSmallTextNarrow(x, 1, AText, SCN_ST);
-  for i := 0 to h + 1 do
+  LY := TRadixBriefingRoutines.RB_RadixYToMapX(AX);
+  LX := ibetween(TRadixBriefingRoutines.RB_RadixXToMapY(AY), 1, MAPX - 1);
+  LW := M_SmallStringWidthNarrow(AText);
+  LH := M_SmallStringHeight(AText);
+  M_WriteSmallTextNarrow(LX, 1, AText, SCN_ST);
+  for LIndex := 0 to LH + 1 do
   begin
-    if i >= sheight then
+    if LIndex >= LSheight then
       break;
-    src := @screens[SCN_ST][i * swidth + x - 1];
-    mx := x - 1;
-    for j := 0 to w + 1 do
+    LSrc := @screens[SCN_ST][LIndex * LSwidth + LX - 1];
+    LMx := LX - 1;
+    for LSecondIndex := 0 to LW + 1 do
     begin
-      if (mx >= MAPX) or (x - 1 + j >= swidth) then
+      if (LMx >= MAPX) or (LX - 1 + LSecondIndex >= LSwidth) then
         break;
-      mapscreen[ibetween(y + i, 0, MAPY - 1)][mx] := src[j];
-      inc(mx);
+      mapscreen[ibetween(LY + LIndex, 0, MAPY - 1)][LMx] := LSrc[LSecondIndex];
+      inc(LMx);
     end;
   end;
 end;
@@ -494,35 +565,35 @@ end;
 // False when the level has no briefing
 //
 //==============================================================================
-function RB_Start(const epi, map: integer): boolean;
+class function TRadixBriefingRoutines.RB_Start(const AEpi, AMap: integer): boolean;
 var
-  lumpname: string;
-  lump: integer;
-  commands: TArray<TRadixBriefingCommand>;
+  LLumpname: string;
+  LLump: integer;
+  LCommands: TArray<TRadixBriefingCommand>;
 begin
   result := false;
   FreeAndNil(briefing);
   mapcreated := false;
   briefingfiredown := true; // the key that chose the skill, or ended the debriefing, is still down
 
-  sprintf(lumpname, 'MissionBrief[%d][%d]', [epi, map]);
-  lump := TWadRoutines.W_CheckNumForName(lumpname);
-  if lump < 0 then
+  sprintf(LLumpname, 'MissionBrief[%d][%d]', [AEpi, AMap]);
+  LLump := TWadRoutines.W_CheckNumForName(LLumpname);
+  if LLump < 0 then
     exit;
 
   try
-    commands := TRadixBriefingScript.Parse(TWadRoutines.W_TextLumpNum(lump), string(pilotname));
+    LCommands := TRadixBriefingScript.Parse(TWadRoutines.W_TextLumpNum(LLump), string(pilotname));
   except
     on e: ERadixException do
     begin
-      I_Warning('RB_Start(): %s: %s'#13#10, [lumpname, e.Message]);
+      I_Warning('RB_Start(): %s: %s'#13#10, [LLumpname, e.Message]);
       exit;
     end;
   end;
-  if Length(commands) = 0 then
+  if Length(LCommands) = 0 then
     exit;
 
-  briefing := TRadixBriefingPlayer.Create(commands, TBriefingMap.Create);
+  briefing := TRadixBriefingPlayer.Create(LCommands, TBriefingMap.Create);
   result := true;
 end;
 
@@ -531,14 +602,14 @@ end;
 // RB_LevelLoaded
 //
 //==============================================================================
-procedure RB_LevelLoaded(const epi, map: integer);
+class procedure TRadixBriefingRoutines.RB_LevelLoaded(const AEpi, AMap: integer);
 begin
   briefingactive := false;
   if TGameSession.DemoPlayback or TGameSession.DemoRecording or TGameSession.NetGame or not showbriefingscreen then
     exit;
-  if (parity_hooks <> nil) and (M_CheckParm(BRIEFING_OPTION) <= 0) then
+  if (Assigned(parity_hooks)) and (M_CheckParm(BRIEFING_OPTION) <= 0) then
     exit;
-  if not RB_Start(epi, map) then
+  if not RB_Start(AEpi, AMap) then
     exit;
 
   briefingactive := true;
@@ -552,7 +623,7 @@ end;
 // RB_Active
 //
 //==============================================================================
-function RB_Active: boolean;
+class function TRadixBriefingRoutines.RB_Active: boolean;
 begin
   result := briefingactive;
 end;
@@ -562,7 +633,7 @@ end;
 // RB_Exit
 //
 //==============================================================================
-procedure RB_Exit;
+class procedure TRadixBriefingRoutines.RB_Exit;
 begin
   if not briefingactive then
     exit;
@@ -577,10 +648,10 @@ end;
 // RB_Ticker
 //
 //==============================================================================
-procedure RB_Ticker;
+class procedure TRadixBriefingRoutines.RB_Ticker;
 var
-  i: integer;
-  down, acts: boolean;
+  LIndex: integer;
+  LDown, LActs: boolean;
 begin
   if not briefingactive then
     exit;
@@ -588,22 +659,22 @@ begin
   RB_CreateMap;
 
   // fire or use: once for every press
-  down := false;
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].cmd.buttons and (BT_ATTACK or BT_USE) <> 0 then
-        down := true;
-  acts := down and not briefingfiredown;
-  briefingfiredown := down;
+  LDown := false;
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] then
+      if TGameSession.Players[LIndex].cmd.buttons and (BT_ATTACK or BT_USE) <> 0 then
+        LDown := true;
+  LActs := LDown and not briefingfiredown;
+  briefingfiredown := LDown;
 
   if briefing.Finished then
   begin
-    if acts then
+    if LActs then
       RB_Exit;
     exit;
   end;
 
-  briefing.Tick(acts);
+  briefing.Tick(LActs);
 end;
 
 //==============================================================================
@@ -611,97 +682,97 @@ end;
 // RB_DrawFrame
 //
 //==============================================================================
-procedure RB_DrawFrame(const bx, by, bw, bh: integer);
+class procedure TRadixBriefingRoutines.RB_DrawFrame(const ABx, ABy, ABw, ABh: integer);
 var
-  p: Ppatch_t;
-  x, y, pix: integer;
-  cmap: PByteArray;
+  LP: Ppatch_t;
+  LX, LY, LPix: integer;
+  LCmap: PByteArray;
 
-  function Border(const name: string): Ppatch_t;
+  function Border(const AName: string): Ppatch_t;
   var
-    lump: integer;
+    LLump: integer;
   begin
-    lump := TWadRoutines.W_CheckNumForName(name);
-    if lump < 0 then
+    LLump := TWadRoutines.W_CheckNumForName(AName);
+    if LLump < 0 then
       result := nil
     else
-      result := TWadRoutines.W_CacheLumpNum(lump, PU_CACHE);
+      result := TWadRoutines.W_CacheLumpNum(LLump, PU_CACHE);
   end;
 
 begin
-  cmap := @def_colormaps[(NUMCOLORMAPS div 2) * 256];
-  for y := by to by + bh do
-    for x := bx to bx + bw do
+  LCmap := @def_colormaps[(NUMCOLORMAPS div 2) * 256];
+  for LY := ABy to ABy + ABh do
+    for LX := ABx to ABx + ABw do
     begin
-      pix := y * 320 + x;
-      screens[SCN_TMP][pix] := cmap[screens[SCN_TMP][pix]];
+      LPix := LY * 320 + LX;
+      screens[SCN_TMP][LPix] := LCmap[screens[SCN_TMP][LPix]];
     end;
 
-  p := Border('brdr_t');
-  if p <> nil then
+  LP := Border('brdr_t');
+  if Assigned(LP) then
   begin
-    x := bx;
-    while x < bx + bw do
+    LX := ABx;
+    while LX < ABx + ABw do
     begin
-      if x + p.width > bx + bw then
-        x := bx + bw - p.width;
-      V_DrawPatch(x, by, SCN_TMP, p, false);
-      x := x + 8;
-    end;
-  end;
-
-  p := Border('brdr_b');
-  if p <> nil then
-  begin
-    x := bx;
-    while x < bx + bw do
-    begin
-      if x + p.width > bx + bw then
-        x := bx + bw - p.width;
-      V_DrawPatch(x, by + bh, SCN_TMP, p, false);
-      x := x + 8;
+      if LX + LP.width > ABx + ABw then
+        LX := ABx + ABw - LP.width;
+      V_DrawPatch(LX, ABy, SCN_TMP, LP, false);
+      LX := LX + 8;
     end;
   end;
 
-  p := Border('brdr_l');
-  if p <> nil then
+  LP := Border('brdr_b');
+  if Assigned(LP) then
   begin
-    y := by;
-    while y < by + bh do
+    LX := ABx;
+    while LX < ABx + ABw do
     begin
-      if y + p.height > by + bh then
-        y := by + bh - p.height;
-      V_DrawPatch(bx, y, SCN_TMP, p, false);
-      y := y + 8;
+      if LX + LP.width > ABx + ABw then
+        LX := ABx + ABw - LP.width;
+      V_DrawPatch(LX, ABy + ABh, SCN_TMP, LP, false);
+      LX := LX + 8;
     end;
   end;
 
-  p := Border('brdr_r');
-  if p <> nil then
+  LP := Border('brdr_l');
+  if Assigned(LP) then
   begin
-    y := by;
-    while y < by + bh do
+    LY := ABy;
+    while LY < ABy + ABh do
     begin
-      if y + p.height > by + bh then
-        y := by + bh - p.height;
-      V_DrawPatch(bx + bw, y, SCN_TMP, p, false);
-      y := y + 8;
+      if LY + LP.height > ABy + ABh then
+        LY := ABy + ABh - LP.height;
+      V_DrawPatch(ABx, LY, SCN_TMP, LP, false);
+      LY := LY + 8;
+    end;
+  end;
+
+  LP := Border('brdr_r');
+  if Assigned(LP) then
+  begin
+    LY := ABy;
+    while LY < ABy + ABh do
+    begin
+      if LY + LP.height > ABy + ABh then
+        LY := ABy + ABh - LP.height;
+      V_DrawPatch(ABx + ABw, LY, SCN_TMP, LP, false);
+      LY := LY + 8;
     end;
   end;
 
   // Draw beveled edge.
-  p := Border('brdr_tl');
-  if p <> nil then
-    V_DrawPatch(bx, by, SCN_TMP, p, false);
-  p := Border('brdr_tr');
-  if p <> nil then
-    V_DrawPatch(bx + bw, by, SCN_TMP, p, false);
-  p := Border('brdr_bl');
-  if p <> nil then
-    V_DrawPatch(bx, by + bh, SCN_TMP, p, false);
-  p := Border('brdr_br');
-  if p <> nil then
-    V_DrawPatch(bx + bw, by + bh, SCN_TMP, p, false);
+  LP := Border('brdr_tl');
+  if Assigned(LP) then
+    V_DrawPatch(ABx, ABy, SCN_TMP, LP, false);
+  LP := Border('brdr_tr');
+  if Assigned(LP) then
+    V_DrawPatch(ABx + ABw, ABy, SCN_TMP, LP, false);
+  LP := Border('brdr_bl');
+  if Assigned(LP) then
+    V_DrawPatch(ABx, ABy + ABh, SCN_TMP, LP, false);
+  LP := Border('brdr_br');
+  if Assigned(LP) then
+    V_DrawPatch(ABx + ABw, ABy + ABh, SCN_TMP, LP, false);
 end;
 
 //==============================================================================
@@ -711,49 +782,49 @@ end;
 // middle at (448, 84); the screens here are 320x200: one pixel out of four
 //
 //==============================================================================
-procedure RB_DrawPictureHalf(const name: string);
+class procedure TRadixBriefingRoutines.RB_DrawPictureHalf(const AName: string);
 const
   CENTER_X = 448;
   CENTER_Y = 84;
 var
-  lump: integer;
-  p: Ppatch_t;
-  col, x, y, top, lasttop: integer;
-  post: PByteArray;
-  i, len: integer;
+  LLump: integer;
+  LP: Ppatch_t;
+  LCol, LX, LY, LTop, LLasttop: integer;
+  LPost: PByteArray;
+  LIndex, LLen: integer;
 begin
-  lump := TWadRoutines.W_CheckNumForName(name);
-  if lump < 0 then
+  LLump := TWadRoutines.W_CheckNumForName(AName);
+  if LLump < 0 then
     exit;
-  p := TWadRoutines.W_CacheLumpNum(lump, PU_CACHE);
+  LP := TWadRoutines.W_CacheLumpNum(LLump, PU_CACHE);
 
-  col := 0;
-  while col < p.width do
+  LCol := 0;
+  while LCol < LP.width do
   begin
-    x := (CENTER_X - p.leftoffset + col) div 2;
-    if (x >= 0) and (x < 320) then
+    LX := (CENTER_X - LP.leftoffset + LCol) div 2;
+    if (LX >= 0) and (LX < 320) then
     begin
-      post := PByteArray(NativeInt(p) + p.columnofs[col]);
-      lasttop := -1;
-      while post[0] <> $FF do
+      LPost := PByteArray(NativeInt(LP) + LP.columnofs[LCol]);
+      LLasttop := -1;
+      while LPost[0] <> $FF do
       begin
         // a tall patch gives the top of a post from the one before
-        top := post[0];
-        if top <= lasttop then
-          top := lasttop + top;
-        lasttop := top;
-        len := post[1];
-        for i := 0 to len - 1 do
-          if not odd(top + i) then
+        LTop := LPost[0];
+        if LTop <= LLasttop then
+          LTop := LLasttop + LTop;
+        LLasttop := LTop;
+        LLen := LPost[1];
+        for LIndex := 0 to LLen - 1 do
+          if not odd(LTop + LIndex) then
           begin
-            y := (CENTER_Y - p.height div 2 + top + i) div 2;
-            if (y >= 0) and (y < 200) then
-              screens[SCN_TMP][y * 320 + x] := post[3 + i];
+            LY := (CENTER_Y - LP.height div 2 + LTop + LIndex) div 2;
+            if (LY >= 0) and (LY < 200) then
+              screens[SCN_TMP][LY * 320 + LX] := LPost[3 + LIndex];
           end;
-        post := @post[len + 4];
+        LPost := @LPost[LLen + 4];
       end;
     end;
-    inc(col, 2);
+    inc(LCol, 2);
   end;
 end;
 
@@ -762,7 +833,7 @@ end;
 // RB_Drawer
 //
 //==============================================================================
-procedure RB_Drawer;
+class procedure TRadixBriefingRoutines.RB_Drawer;
 begin
   if not briefingactive then
     exit;
