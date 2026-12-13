@@ -246,8 +246,8 @@ begin
   dx := x - node.x;
   dy := y - node.y;
 
-  left := FixedInt(node.dy) * FixedInt(dx);
-  right := FixedInt(dy) * FixedInt(node.dx);
+  left := TEngineFixedRoutines.FixedInt(node.dy) * TEngineFixedRoutines.FixedInt(dx);
+  right := TEngineFixedRoutines.FixedInt(dy) * TEngineFixedRoutines.FixedInt(node.dx);
 
   if right < left then
   begin
@@ -274,7 +274,7 @@ var
   num: fixed_t;
   den: fixed_t;
 begin
-  den := FixedMul8(v1.dy, v2.dx) - FixedMul8(v1.dx, v2.dy);
+  den := TEngineFixedRoutines.FixedMul8(v1.dy, v2.dx) - TEngineFixedRoutines.FixedMul8(v1.dx, v2.dy);
 
   if den = 0 then
   begin
@@ -283,10 +283,10 @@ begin
     //  I_Error ("P_InterceptVector: parallel");
   end;
 
-  num := FixedMul8(v1.x - v2.x, v1.dy) +
-         FixedMul8(v2.y - v1.y, v1.dx);
+  num := TEngineFixedRoutines.FixedMul8(v1.x - v2.x, v1.dy) +
+         TEngineFixedRoutines.FixedMul8(v2.y - v1.y, v1.dx);
 
-  result := FixedDiv(num , den);
+  result := TEngineFixedRoutines.FixedDiv(num , den);
 end;
 {$ENDIF}
 
@@ -400,14 +400,14 @@ begin
 {$IFDEF HEXEN}
   if li.frontsector.floorheight <> li.backsector.floorheight then
   begin
-    slope := FixedDiv(openbottom - sightzstart, _in.frac);
+    slope := TEngineFixedRoutines.FixedDiv(openbottom - sightzstart, _in.frac);
     if slope > bottomslope then
       bottomslope := slope;
   end;
 
   if li.frontsector.ceilingheight <> li.backsector.ceilingheight then
   begin
-    slope := FixedDiv(opentop - sightzstart, _in.frac);
+    slope := TEngineFixedRoutines.FixedDiv(opentop - sightzstart, _in.frac);
     if slope < topslope then
       topslope := slope;
   end;
@@ -753,14 +753,14 @@ begin
 
     if front_floorheight <> back_floorheight then
     begin
-      slope := FixedDiv(openbottom - los.sightzstart, frac);
+      slope := TEngineFixedRoutines.FixedDiv(openbottom - los.sightzstart, frac);
       if slope > los.bottomslope then
         los.bottomslope := slope;
     end;
 
     if front_ceilingheight <> back_ceilingheight then
     begin
-      slope := FixedDiv(opentop - los.sightzstart, frac);
+      slope := TEngineFixedRoutines.FixedDiv(opentop - los.sightzstart, frac);
       if slope < los.topslope then
         los.topslope := slope;
     end;
@@ -845,14 +845,14 @@ begin
 
     if front_floorheight <> back_floorheight then
     begin
-      slope := FixedDiv(openbottom - los.sightzstart, frac);
+      slope := TEngineFixedRoutines.FixedDiv(openbottom - los.sightzstart, frac);
       if slope > los.bottomslope then
         los.bottomslope := slope;
     end;
 
     if front_ceilingheight <> back_ceilingheight then
     begin
-      slope := FixedDiv(opentop - los.sightzstart, frac);
+      slope := TEngineFixedRoutines.FixedDiv(opentop - los.sightzstart, frac);
       if slope < los.topslope then
         los.topslope := slope;
     end;
@@ -1006,13 +1006,13 @@ begin
 
   x1 := x1 - bmaporgx;
   y1 := y1 - bmaporgy;
-  xt1 := MapBlockInt(x1);
-  yt1 := MapBlockInt(y1);
+  xt1 := TEngineMapBlockRoutines.MapBlockInt(x1);
+  yt1 := TEngineMapBlockRoutines.MapBlockInt(y1);
 
   x2 := x2 - bmaporgx;
   y2 := y2 - bmaporgy;
-  xt2 := MapBlockInt(x2);
-  yt2 := MapBlockInt(y2);
+  xt2 := TEngineMapBlockRoutines.MapBlockInt(x2);
+  yt2 := TEngineMapBlockRoutines.MapBlockInt(y2);
 
 // points should never be out of bounds, but check once instead of
 // each block
@@ -1036,14 +1036,14 @@ begin
   begin
 {$IFDEF HEXEN}
     mapxstep := 1;
-    partial := FRACUNIT - MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else if xt2 < xt1 then
   begin
     mapxstep := -1;
-    partial := MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    partial := TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else
   begin
@@ -1051,19 +1051,19 @@ begin
     partial := FRACUNIT;
     ystep := 256 * FRACUNIT;
   end;
-  yintercept := MapToFrac(y1) + FixedMul(partial, ystep);
+  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
 
   if yt2 > yt1 then
   begin
     mapystep := 1;
-    partial := FRACUNIT - MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else if yt2 < yt1 then
   begin
     mapystep := -1;
-    partial := MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    partial := TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else
   begin
@@ -1071,7 +1071,7 @@ begin
     partial := FRACUNIT;
     xstep := 256 * FRACUNIT;
   end;
-  xintercept := MapToFrac(x1) + FixedMul(partial, xstep);
+  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
 
 //
 // step through map blocks
@@ -1090,12 +1090,12 @@ begin
     if (mapx = xt2) and (mapy = yt2) then
       break;
 
-    if FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
     begin
       yintercept := yintercept + ystep;
       mapx := mapx + mapxstep;
     end
-    else if FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
     begin
       xintercept := xintercept + xstep;
       mapy := mapy + mapystep;
@@ -1220,14 +1220,14 @@ begin
 
     if front.floorheight <> back.floorheight then
     begin
-      slope := FixedDiv(openbottom - los.sightzstart, frac);
+      slope := TEngineFixedRoutines.FixedDiv(openbottom - los.sightzstart, frac);
       if slope > los.bottomslope then
         los.bottomslope := slope;
     end;
 
     if front.ceilingheight <> back.ceilingheight then
     begin
-      slope := FixedDiv(opentop - los.sightzstart, frac);
+      slope := TEngineFixedRoutines.FixedDiv(opentop - los.sightzstart, frac);
       if slope < los.topslope then
         los.topslope := slope;
     end;
@@ -1328,8 +1328,8 @@ begin
 
   x1 := _x1;
   y1 := _y1;
-  xt1 := MapBlockIntX(x1);
-  yt1 := MapBlockIntY(y1);
+  xt1 := TEngineMapBlockRoutines.MapBlockIntX(x1);
+  yt1 := TEngineMapBlockRoutines.MapBlockIntY(y1);
 
   _x2 := x2 - bmaporgx;
   _y2 := y2 - bmaporgy;
@@ -1341,8 +1341,8 @@ begin
 
   x1 := _x1;
   x2 := _x2;
-  xt2 := MapBlockIntX(x2);
-  yt2 := MapBlockIntY(y2);
+  xt2 := TEngineMapBlockRoutines.MapBlockIntX(x2);
+  yt2 := TEngineMapBlockRoutines.MapBlockIntY(y2);
 
 // points should never be out of bounds, but check once instead of
 // each block
@@ -1356,14 +1356,14 @@ begin
   if xt2 > xt1 then
   begin
     mapxstep := 1;
-    partial := FRACUNIT - MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else if xt2 < xt1 then
   begin
     mapxstep := -1;
-    partial := MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    partial := TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else
   begin
@@ -1371,19 +1371,19 @@ begin
     partial := FRACUNIT;
     ystep := 256 * FRACUNIT;
   end;
-  yintercept := MapToFrac(y1) + FixedMul(partial, ystep);
+  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
 
   if yt2 > yt1 then
   begin
     mapystep := 1;
-    partial := FRACUNIT - MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    partial := FRACUNIT - TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else if yt2 < yt1 then
   begin
     mapystep := -1;
-    partial := MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    partial := TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else
   begin
@@ -1391,7 +1391,7 @@ begin
     partial := FRACUNIT;
     xstep := 256 * FRACUNIT;
   end;
-  xintercept := MapToFrac(x1) + FixedMul(partial, xstep);
+  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
 
 //
 // step through map blocks
@@ -1410,12 +1410,12 @@ begin
     if (mapx = xt2) and (mapy = yt2) then
       break;
 
-    if FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
     begin
       yintercept := yintercept + ystep;
       mapx := mapx + mapxstep;
     end
-    else if FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
     begin
       xintercept := xintercept + xstep;
       mapy := mapy + mapystep;

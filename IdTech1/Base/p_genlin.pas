@@ -473,8 +473,8 @@ manual_floor:
         floor.floordestheight := sec.ceilingheight;
       Ord(FbyST):
         begin
-          floor.floordestheight := FixedInt(floor.sector.floorheight) +
-              floor.direction * FixedInt(P_FindShortestTextureAround(secnum));
+          floor.floordestheight := TEngineFixedRoutines.FixedInt(floor.sector.floorheight) +
+              floor.direction * TEngineFixedRoutines.FixedInt(P_FindShortestTextureAround(secnum));
           if floor.floordestheight > 32000 then  //jff 3/13/98 prevent overflow
             floor.floordestheight := 32000;    // wraparound in floor height
           if floor.floordestheight < -32000 then
@@ -672,8 +672,8 @@ manual_ceiling:
         targheight := sec.floorheight;
       Ord(CbyST):
         begin
-          targheight :=  FixedInt(ceiling.sector.ceilingheight) +
-            ceiling.direction * FixedInt(P_FindShortestUpperAround(secnum));
+          targheight :=  TEngineFixedRoutines.FixedInt(ceiling.sector.ceilingheight) +
+            ceiling.direction * TEngineFixedRoutines.FixedInt(P_FindShortestUpperAround(secnum));
           if targheight > 32000 then  //jff 3/13/98 prevent overflow
             targheight := 32000;    // wraparound in ceiling height
           if targheight < -32000 then
@@ -861,7 +861,7 @@ manual_lift:
           plat.high := P_FindHighestFloorSurrounding(sec);
           if plat.high < sec.floorheight then
             plat.high := sec.floorheight;
-          plat.status := plat_e(N_Random and 1);
+          plat.status := plat_e(TEngineRandomRoutines.N_Random and 1);
         end;
     end;
 

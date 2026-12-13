@@ -412,7 +412,7 @@ begin
     case LCommand of
       Ord(afxcmd_play):
         begin
-          AmbSfxVolume := P_Random div 4;
+          AmbSfxVolume := TEngineRandomRoutines.P_Random div 4;
           TSoundRoutines.S_StartSoundAtVolume(nil, AmbSfxPtr^, AmbSfxVolume);
           inc(AmbSfxPtr);
         end;
@@ -444,14 +444,14 @@ begin
         end;
       Ord(afxcmd_delayrand):
         begin
-          AmbSfxTics := P_Random and AmbSfxPtr^;
+          AmbSfxTics := TEngineRandomRoutines.P_Random and AmbSfxPtr^;
           inc(AmbSfxPtr);
           LDone := true;
         end;
       Ord(afxcmd_end):
         begin
-          AmbSfxTics := 6 * TICRATE + P_Random;
-          AmbSfxPtr := @LevelAmbientSfx[P_Random mod AmbSfxCount][0];
+          AmbSfxTics := 6 * TICRATE + TEngineRandomRoutines.P_Random;
+          AmbSfxPtr := @LevelAmbientSfx[TEngineRandomRoutines.P_Random mod AmbSfxCount][0];
           LDone := true;
         end;
       else

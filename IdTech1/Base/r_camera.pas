@@ -212,8 +212,8 @@ begin
   // issue #40: distf is a Single stored after a quotient computed in 64 bits of mantissa
   LDist := TRendererX87.TeleportDistance(APlayer.teleporttics, TELEPORTZOOM);
 {$ENDIF}
-  viewx := viewx - FixedMul(LDist, fixedcosine[LAn]);
-  viewy := viewy - FixedMul(LDist, fixedsine[LAn]);
+  viewx := viewx - TEngineFixedRoutines.FixedMul(LDist, fixedcosine[LAn]);
+  viewy := viewy - TEngineFixedRoutines.FixedMul(LDist, fixedsine[LAn]);
 end;
 
 end.

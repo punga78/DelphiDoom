@@ -559,10 +559,10 @@ begin
   begin
     showTotals := false;
     scale := (intertime * FRACUNIT) div TALLY_EFFECT_TICKS;
-    xDelta := FixedMul(scale, TALLY_FINAL_X_DELTA);
-    yDelta := FixedMul(scale, TALLY_FINAL_Y_DELTA);
-    xStart := TALLY_START_XPOS - FixedMul(scale, TALLY_START_XPOS - TALLY_STOP_XPOS);
-    yPos := TALLY_START_YPOS - FixedMul(scale, TALLY_START_YPOS - TALLY_STOP_YPOS);
+    xDelta := TEngineFixedRoutines.FixedMul(scale, TALLY_FINAL_X_DELTA);
+    yDelta := TEngineFixedRoutines.FixedMul(scale, TALLY_FINAL_Y_DELTA);
+    xStart := TALLY_START_XPOS - TEngineFixedRoutines.FixedMul(scale, TALLY_START_XPOS - TALLY_STOP_XPOS);
+    yPos := TALLY_START_YPOS - TEngineFixedRoutines.FixedMul(scale, TALLY_START_YPOS - TALLY_STOP_YPOS);
   end
   else
   begin
@@ -576,13 +576,13 @@ begin
     showTotals := true;
     TSoundRoutines.S_StartSound(nil, Ord(SFX_PLATFORM_STOP));
   end;
-  y := FixedInt(yPos);
+  y := TEngineFixedRoutines.FixedInt(yPos);
   for i := 0 to MAXPLAYERS - 1 do
   begin
     xPos := xStart;
     for j := 0 to MAXPLAYERS - 1 do
     begin
-      x := FixedInt(xPos);
+      x := TEngineFixedRoutines.FixedInt(xPos);
       bold := (i = TGameSession.ConsolePlayer) or (j = TGameSession.ConsolePlayer);
       if TGameSession.PlayerInGame[i] and TGameSession.PlayerInGame[j] then
       begin
@@ -616,7 +616,7 @@ begin
       IN_DrNumber(totalFrags[i], TALLY_TOTALS_X, y, 1000);
     end;
     yPos := yPos + yDelta;
-    y := FixedInt(yPos);
+    y := TEngineFixedRoutines.FixedInt(yPos);
   end;
 end;
 

@@ -180,7 +180,7 @@ begin
     for i := 0 to 767 do
     begin
       Palette[i] := 0;
-      PaletteDelta[i] := FixedDiv(pal[i] * FRACUNIT, 70 * FRACUNIT);
+      PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(pal[i] * FRACUNIT, 70 * FRACUNIT);
     end;
   end
   else
@@ -189,7 +189,7 @@ begin
     begin
       RealPalette[i] := pal[i];
       Palette[i] := RealPalette[i] * FRACUNIT;
-      PaletteDelta[i] := FixedDiv(Palette[i], -70 * FRACUNIT);
+      PaletteDelta[i] := TEngineFixedRoutines.FixedDiv(Palette[i], -70 * FRACUNIT);
     end;
   end;
   I_SetPalette(RealPalette);
@@ -254,7 +254,7 @@ begin
   for i := 0 to 767 do
   begin
     Palette[i] := Palette[i] + PaletteDelta[i];
-    RealPalette[i] := FixedInt(Palette[i]);
+    RealPalette[i] := TEngineFixedRoutines.FixedInt(Palette[i]);
   end;
   I_SetPalette(RealPalette);
 end;

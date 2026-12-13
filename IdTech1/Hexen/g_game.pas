@@ -2165,7 +2165,7 @@ begin
 
   TRendererInterpolation.R_ResetInterpolationBuffer;
 
-  M_ClearRandom;
+  TEngineRandomRoutines.M_ClearRandom;
   PS_NewWorld;
 
   TGameSession.RespawnMonsters := TSkillSpeed.RespawnMonsters(ASkill = sk_nightmare, TGameSession.RespawnParm);
@@ -2292,7 +2292,7 @@ begin
         if Assigned(LPl.mo) then
           TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, LPl.mo.x)
         else
-          TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, M_GetMenuRandomIndex);
+          TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, TEngineRandomRoutines.M_GetMenuRandomIndex);
       end;
     end;
   end;

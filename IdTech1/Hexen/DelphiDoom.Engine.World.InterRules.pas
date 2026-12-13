@@ -606,7 +606,7 @@ begin
   TSoundRoutines.S_StartSound(fog, Ord(SFX_TELEPORT));
   beast := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PIG));
   beast.special2 := moType;
-  beast.special1 := MORPHTICS + P_Random;
+  beast.special1 := MORPHTICS + TEngineRandomRoutines.P_Random;
   beast.flags := beast.flags or (oldmo.flags and MF_SHADOW);
   beast.target := oldmo.target;
   beast.angle := oldmo.angle;
@@ -1823,7 +1823,7 @@ begin
       TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
     end;
   end;
-  target.tics := target.tics - P_Random and 3;
+  target.tics := target.tics - TEngineRandomRoutines.P_Random and 3;
 
   if target.player <> nil then    // JVAL: Script Events
     PS_EventPlayerDied(pDiff(@TGameSession.Players[0], target.player, SizeOf(player_t)), source);
@@ -2042,7 +2042,7 @@ begin
           begin
             if player.poisoncount < 4 then
             begin
-              TInterRoutines.P_PoisonDamage(player, source, 15 + (P_Random and 15), false); // Don't play painsound
+              TInterRoutines.P_PoisonDamage(player, source, 15 + (TEngineRandomRoutines.P_Random and 15), false); // Don't play painsound
               TInterRoutines.P_PoisonPlayer(player, source, 50);
               TSoundRoutines.S_StartSound(target, Ord(SFX_PLAYER_POISONCOUGH));
             end;
@@ -2080,14 +2080,14 @@ begin
     if (damage < 40) and
        (damage > target.health) and
        (target.z - inflictor.z > 64 * FRACUNIT) and
-       (P_Random and 1 <> 0) then
+       (TEngineRandomRoutines.P_Random and 1 <> 0) then
     begin
       ang := ang + ANG180;
       thrust := thrust * 4;
     end;
     ang := ang shr ANGLETOFINESHIFT;
-    target.momx := target.momx + FixedMul(thrust, finecosine[ang]);
-    target.momy := target.momy + FixedMul(thrust, finesine[ang]);
+    target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
+    target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
   end;
 
   //
@@ -2109,15 +2109,15 @@ begin
         if player.armorpoints[i] <> 0 then
         begin
           player.armorpoints[i] :=
-            player.armorpoints[i] - FixedDiv(FixedMul(damage * FRACUNIT, ArmorIncrement[Ord(player._class)][i]), 300 * FRACUNIT);
+            player.armorpoints[i] - TEngineFixedRoutines.FixedDiv(TEngineFixedRoutines.FixedMul(damage * FRACUNIT, ArmorIncrement[Ord(player._class)][i]), 300 * FRACUNIT);
           if player.armorpoints[i] < 2 * FRACUNIT then
             player.armorpoints[i] := 0;
         end;
       end;
-      saved := FixedDiv(FixedMul(damage * FRACUNIT, savedPercent), 100 * FRACUNIT);
+      saved := TEngineFixedRoutines.FixedDiv(TEngineFixedRoutines.FixedMul(damage * FRACUNIT, savedPercent), 100 * FRACUNIT);
       if saved > savedPercent * 2 then
         saved := savedPercent * 2;
-      damage := damage - FixedInt(saved);
+      damage := damage - TEngineFixedRoutines.FixedInt(saved);
     end;
     if (damage >= player.health) and ((TGameSession.GameSkill = sk_baby) or (TGameSession.DeathMatch <> 0)) and (player.morphTics = 0) then
     begin // Try to use some inventory health
@@ -2189,14 +2189,14 @@ begin
     TObituaryRoutines.P_Obituary(target, inflictor, source);
     exit;
   end;
-  if (P_Random < target.painchance) and
+  if (TEngineRandomRoutines.P_Random < target.painchance) and
      (target.flags and MF_SKULLFLY = 0) then
   begin
     if (inflictor <> nil) and
        (inflictor._type >= Ord(MT_LIGHTNING_FLOOR)) and
        (inflictor._type <= Ord(MT_LIGHTNING_ZAP)) then
     begin
-      if P_Random < 96 then
+      if TEngineRandomRoutines.P_Random < 96 then
       begin
         target.flags := target.flags or MF_JUSTHIT; // fight back!
         TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
@@ -2205,7 +2205,7 @@ begin
       begin // 'electrocute' the target
         target.frame := target.frame or FF_FULLBRIGHT;
         if (target.flags and MF_COUNTKILL <> 0) and
-           (P_Random < 128) and
+           (TEngineRandomRoutines.P_Random < 128) and
            (not TSoundRoutines.S_GetSoundPlayingInfo(target, Ord(SFX_PUPPYBEAT))) then
         begin
           if (target._type = Ord(MT_CENTAUR)) or
@@ -2222,7 +2222,7 @@ begin
       if (inflictor <> nil) and (inflictor._type = Ord(MT_POISONCLOUD)) then
       begin
         if (target.flags and MF_COUNTKILL <> 0) and
-           (P_Random < 128) and
+           (TEngineRandomRoutines.P_Random < 128) and
            (not TSoundRoutines.S_GetSoundPlayingInfo(target, Ord(SFX_PUPPYBEAT))) then
         begin
           if (target._type = Ord(MT_CENTAUR)) or
@@ -2279,7 +2279,7 @@ var
   dist: integer;
 begin
   mom := abs(player.mo.momz);
-  dist := FixedMul(mom, 16 * FRACUNIT div 23);
+  dist := TEngineFixedRoutines.FixedMul(mom, 16 * FRACUNIT div 23);
 
   if mom >= 63 * FRACUNIT then
   begin // automatic death
@@ -2287,7 +2287,7 @@ begin
     exit;
   end;
 
-  damage := FixedInt(FixedMul(dist, dist) div 10) - 24;
+  damage := TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(dist, dist) div 10) - 24;
   if (player.mo.momz > -39 * FRACUNIT) and (damage > player.mo.health)  and (player.mo.health <> 1) then
   begin // No-death threshold
     damage := player.mo.health - 1;

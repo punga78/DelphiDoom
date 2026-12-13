@@ -82,8 +82,8 @@ begin
 {$ELSE}
   an := an shr ANGLETOFINESHIFT;
 {$ENDIF}
-  th.momx := FixedMul(th.info.speed, finecosine[an]);
-  th.momy := FixedMul(th.info.speed, finesine[an]);
+  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
+  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
 
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - source.x, dest.y - source.y);
   // JVAL: If forgot to set custom missile speed we use default (12 * FRACUNIT)
@@ -166,10 +166,10 @@ begin
   if dest.flags and MF_SHADOW <> 0 then
     if source.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
     begin
-      an := _SHLW(P_Random - P_Random, 20);
+      an := _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
       an := an shr ANGLETOFINESHIFT;
-      th.momx := th.momx + FixedMul(th.info.speed, finecosine[an]);
-      th.momy := th.momy + FixedMul(th.info.speed, finesine[an]);
+      th.momx := th.momx + TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
+      th.momy := th.momy + TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
     end;
 
   th.angle := TRendererMain.R_PointToAngle2(0, 0, th.momx, th.momy);

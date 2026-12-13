@@ -279,7 +279,7 @@ end;
 //==============================================================================
 class function TRadixActionsRoutines.RA_RandomInRange(const AL, AH: integer): integer;
 begin
-  result := AL + round((AH - AL) / 255 * P_Random);
+  result := AL + round((AH - AL) / 255 * TEngineRandomRoutines.P_Random);
 end;
 
 //==============================================================================
@@ -1088,8 +1088,8 @@ begin
   LP.mo.angle := LAngle;
 
   // Rotate thing's momentum to come out of exit just like it entered
-  LP.mo.momx := FixedMul(LMomx, LC) - FixedMul(LMomy, LS);
-  LP.mo.momy := FixedMul(LMomy, LC) + FixedMul(LMomx, LS);
+  LP.mo.momx := TEngineFixedRoutines.FixedMul(LMomx, LC) - TEngineFixedRoutines.FixedMul(LMomy, LS);
+  LP.mo.momy := TEngineFixedRoutines.FixedMul(LMomy, LC) + TEngineFixedRoutines.FixedMul(LMomx, LS);
 
   // Save the current deltaviewheight, used in stepping
   LDeltaviewheight := LP.deltaviewheight;
@@ -1736,7 +1736,7 @@ begin
   end
   else
   begin
-    LXpos := Sys_Random mod LXlen;
+    LXpos := TEngineRandomRoutines.Sys_Random mod LXlen;
     LX := round((ALi.v1.x div LXlen) * (LXpos + 0.5) + (ALi.v2.x div LXlen) * (LXlen - LXpos - 0.5));
     LY := round((ALi.v1.y div LXlen) * (LXpos + 0.5) + (ALi.v2.y div LXlen) * (LXlen - LXpos - 0.5));
   end;
@@ -1745,11 +1745,11 @@ begin
     LZ := AZ1 div 2 + AZ2 div 2
   else
   begin
-    LZpos := Sys_Random mod AZlen;
+    LZpos := TEngineRandomRoutines.Sys_Random mod AZlen;
     LZ := round((AZ1 div AZlen) * (LZpos + 0.5) + (AZ2 div AZlen) * (AZlen - LZpos - 0.5));
   end;
 
-  LAn := AParms.baseangle + _SHLW(P_Random - P_Random, 21);
+  LAn := AParms.baseangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
   LC := finecosine[LAn shr ANGLETOFINESHIFT];
   LS := finesine[LAn shr ANGLETOFINESHIFT];
   LX := LX + WALLMISSILEOFFSET * LC;
@@ -1762,8 +1762,8 @@ begin
   LMo.angle := LAn;
   if AParms.mobjid <> 0 then
     LMo.target := TMobjBaseRoutines.P_FindMobjFromKey(AParms.mobjid);
-  LMo.momx := FixedMul(LMo.info.speed, LC);
-  LMo.momy := FixedMul(LMo.info.speed, LS);
+  LMo.momx := TEngineFixedRoutines.FixedMul(LMo.info.speed, LC);
+  LMo.momy := TEngineFixedRoutines.FixedMul(LMo.info.speed, LS);
   TMobjBaseRoutines.P_CheckMissileSpawn(LMo);
 end;
 
@@ -2075,11 +2075,11 @@ begin
   AZ := AZ1;
   for LIndex := 0 to ACnt - 1 do
   begin
-    LRnd := P_Random - P_Random;
+    LRnd := TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random;
     AX := AX1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
-    LRnd := P_Random - P_Random;
+    LRnd := TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random;
     AY := AY1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
-    LRnd := P_Random - P_Random;
+    LRnd := TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random;
     AZ := AZ1 + (2 * LRnd * ARadious_one_third) * (FRACUNIT div 256);
     RX_SpawnRadixBigExplosion(AX, AY, AZ);
   end;

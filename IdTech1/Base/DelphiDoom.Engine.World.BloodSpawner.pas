@@ -47,14 +47,14 @@ class procedure TBloodSpawner.SpawnRed(x, y, z: fixed_t; damage: integer; const 
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(P_Random - P_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
 
   if originator.bloodcolor <> 0 then
     R_SetMobjBloodTranslation(th, originator.bloodcolor);
 
   th.momz := FRACUNIT * 2;
-  th.tics := th.tics - (P_Random and 3);
+  th.tics := th.tics - (TEngineRandomRoutines.P_Random and 3);
 
   if th.tics < 1 then
     th.tics := 1;

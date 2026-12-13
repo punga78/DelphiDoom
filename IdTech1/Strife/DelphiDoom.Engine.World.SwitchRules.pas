@@ -339,15 +339,15 @@ begin
     glass.z := glass.z + (24 * FRACUNIT);
     glass.flags := glass.flags or (MF_SHADOW or MF_MVIS);
 
-    TMobjBaseRoutines.P_SetMobjState(glass, statenum_t(P_Random mod 3 + Ord(S_SHRD_03))); // 284
+    TMobjBaseRoutines.P_SetMobjState(glass, statenum_t(TEngineRandomRoutines.P_Random mod 3 + Ord(S_SHRD_03))); // 284
 
-    an := (P_Random * 8192) div 256;
+    an := (TEngineRandomRoutines.P_Random * 8192) div 256;
 
     glass.angle := an * ANGLETOFINEUNIT;
-    glass.momx := FixedMul(finecosine[an], (P_Random and 3) * FRACUNIT);
-    glass.momy := FixedMul(finesine[an],   (P_Random and 3) * FRACUNIT);
-    glass.momz := (P_Random and 7) * FRACUNIT;
-    glass.tics := glass.tics + (P_Random + 7) and 7;
+    glass.momx := TEngineFixedRoutines.FixedMul(finecosine[an], (TEngineRandomRoutines.P_Random and 3) * FRACUNIT);
+    glass.momy := TEngineFixedRoutines.FixedMul(finesine[an],   (TEngineRandomRoutines.P_Random and 3) * FRACUNIT);
+    glass.momz := (TEngineRandomRoutines.P_Random and 7) * FRACUNIT;
+    glass.tics := glass.tics + (TEngineRandomRoutines.P_Random + 7) and 7;
   end;
 end;
 

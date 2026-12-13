@@ -229,8 +229,8 @@ begin
     end;
     exit;
   end;
-  LightningFlash := (P_Random and 7) + 8;
-  LFlashLight := 200 + (P_Random and 31);
+  LightningFlash := (TEngineRandomRoutines.P_Random and 7) + 8;
+  LFlashLight := 200 + (TEngineRandomRoutines.P_Random and 31);
   LSector := @sectors[0];
   LLight := @LightningLightLevels[0];
   LFound := false;
@@ -272,16 +272,16 @@ begin
   // Calculate the next lighting flash
   if NextLightningFlash = 0 then
   begin
-    if P_Random < 50 then
+    if TEngineRandomRoutines.P_Random < 50 then
     begin // Immediate Quick flash
-      NextLightningFlash := (P_Random and 15) + 16;
+      NextLightningFlash := (TEngineRandomRoutines.P_Random and 15) + 16;
     end
     else
     begin
-      if (P_Random < 128) and (TTickState.LevelTime and 32 = 0) then
-        NextLightningFlash := ((P_Random and 7) + 2) * TICRATE
+      if (TEngineRandomRoutines.P_Random < 128) and (TTickState.LevelTime and 32 = 0) then
+        NextLightningFlash := ((TEngineRandomRoutines.P_Random and 7) + 2) * TICRATE
       else
-        NextLightningFlash := ((P_Random and 15) + 5) * TICRATE;
+        NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE;
     end;
   end;
 end;
@@ -311,7 +311,7 @@ begin
       LAnim.tics := FrameDefs[LAnim.currentFrameDef].tics;
       if LAnim.tics > 255 then
       begin // Random tics
-        LAnim.tics := _SHR(LAnim.tics, 16) + P_Random mod _SHR(LAnim.tics and $ff00, 8);
+        LAnim.tics := _SHR(LAnim.tics, 16) + TEngineRandomRoutines.P_Random mod _SHR(LAnim.tics and $ff00, 8);
       end;
       if LAnim._type = ANIM_FLAT then
       begin
@@ -404,7 +404,7 @@ begin
   end;
 
   LightningLightLevels := Z_Malloc(LSectorCount * SizeOf(integer), PU_LEVEL, nil);
-  NextLightningFlash := ((P_Random and 15) + 5) * TICRATE; // don't flash at level start
+  NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE; // don't flash at level start
 end;
 
 //==============================================================================

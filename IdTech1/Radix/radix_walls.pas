@@ -250,9 +250,9 @@ begin
 
   for LIndex := 0 to LCnt - 1 do
   begin
-    LX := AX1 + LDx * Sys_Random * 256;
-    LY := AY1 + LDy * Sys_Random * 256;
-    LZ := AZ1 + LDz * Sys_Random * 256;
+    LX := AX1 + LDx * TEngineRandomRoutines.Sys_Random * 256;
+    LY := AY1 + LDy * TEngineRandomRoutines.Sys_Random * 256;
+    LZ := AZ1 + LDz * TEngineRandomRoutines.Sys_Random * 256;
     if ASide = 0 then
       LAngle := TRendererMain.R_PointToAngle2(AX1, AY1, AX2, AY2) - ANG90
     else
@@ -268,12 +268,12 @@ begin
     if AFlags and LEF_NODELAY <> 0 then
     begin
       if LMo.tics > 0 then
-        LMo.tics := P_Random mod LMo.tics;
+        LMo.tics := TEngineRandomRoutines.P_Random mod LMo.tics;
       if LMo.tics <= 0 then
         LMo.tics := 1;
     end
     else
-      LMo.tics := LMo.tics + (P_Random and 63); // Some delay
+      LMo.tics := LMo.tics + (TEngineRandomRoutines.P_Random and 63); // Some delay
   end;
 
   RX_AmbientSound(AX1 div 2 + AX2 div 2, AY1 div 2 + AY2 div 2, 'radix/SndExplode');
@@ -332,7 +332,7 @@ begin
     exit;
 
   radixwallinfo[ALineid].HitPoints := radixwallinfo[ALineid].HitPoints -
-    TRadixActionRules.WallDamage(ADamage, P_Random);
+    TRadixActionRules.WallDamage(ADamage, TEngineRandomRoutines.P_Random);
 
   if radixwallinfo[ALineid].HitPoints <= 0 then
   begin
@@ -405,17 +405,17 @@ begin
   targetline := nil;
   if internalblockmapformat then
   begin
-    LXl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
-    LXh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
-    LYl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
-    LYh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
   end
   else
   begin
-    LXl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
-    LXh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
-    LYl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
-    LYh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
   end;
 
   inc(validcount);
@@ -441,7 +441,7 @@ begin
   if not RX_ActorCanDamageWalls(AMo._type) then
     exit;
 
-  LRnd := (P_Random mod 3) + 1;
+  LRnd := (TEngineRandomRoutines.P_Random mod 3) + 1;
   RX_DamageLine(pDiff(ALine, @lines[0], SizeOf(line_t)), RX_ThingDamage(AMo) * LRnd);
 end;
 

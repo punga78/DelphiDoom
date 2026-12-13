@@ -2731,7 +2731,7 @@ begin
 
   propability := actor.state.params.IntVal[0];  // JVAL simple integer values are precalculated
 
-  if N_Random < propability then
+  if TEngineRandomRoutines.N_Random < propability then
   begin
     if not actor.state.params.IsComputed[1] then
     begin
@@ -3152,7 +3152,7 @@ begin
     end;
     if N.Count > 0 then
     begin
-      offset := N.Numbers[N_Random mod N.Count];
+      offset := N.Numbers[TEngineRandomRoutines.N_Random mod N.Count];
       if @states[offset] <> actor.state then
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
     end;
@@ -4722,7 +4722,7 @@ begin
     begin
       if randomlist.Count > 0 then
       begin
-        rndidx := N_Random mod randomlist.Count;
+        rndidx := TEngineRandomRoutines.N_Random mod randomlist.Count;
         TSoundRoutines.S_StartSound(actor, randomlist[rndidx]);
       end
       else
@@ -4860,7 +4860,7 @@ begin
       list.Add(actor.info.customsound3);
     if list.Count > 0 then
     begin
-      rndidx := N_Random mod list.Count;
+      rndidx := TEngineRandomRoutines.N_Random mod list.Count;
       P_RandomSound(actor, list[rndidx]);
     end;
   finally
@@ -4956,7 +4956,7 @@ begin
       end;
       sidxs.Add(sndidx);
     end;
-    sndidx := N_Random mod sidxs.Count;
+    sndidx := TEngineRandomRoutines.N_Random mod sidxs.Count;
     if sidxs[sndidx] > 0 then
       TSoundRoutines.S_StartSound(actor, sidxs[sndidx]);
   finally
@@ -4997,7 +4997,7 @@ begin
 
   propability := actor.state.params.IntVal[0];  // JVAL simple integer values are precalculated
 
-  if N_Random < propability then
+  if TEngineRandomRoutines.N_Random < propability then
   begin
     N := TDNumberList.Create;
     for i := 1 to actor.state.params.Count - 1 do
@@ -5007,7 +5007,7 @@ begin
     end;
     if N.Count > 0 then
     begin
-      offset := N.Numbers[N_Random mod N.Count];
+      offset := N.Numbers[TEngineRandomRoutines.N_Random mod N.Count];
       if @states[offset] <> actor.state then
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
     end;
@@ -5053,8 +5053,8 @@ begin
   if (actor.target <> nil) or (aimmode = 2) then
   begin
     ang := (actor.angle - ANG90) shr ANGLETOFINESHIFT;
-    x := FixedMul(spawnoffs, finecosine[ang]);
-    y := FixedMul(spawnoffs, finesine[ang]);
+    x := TEngineFixedRoutines.FixedMul(spawnoffs, finecosine[ang]);
+    y := TEngineFixedRoutines.FixedMul(spawnoffs, finesine[ang]);
     if aimmode <> 0 then
       z := spawnheight
     else
@@ -5077,9 +5077,9 @@ begin
             pitchang := pitch shr ANGLETOFINESHIFT;
             vx := finecosine[pitchang];
             vz := finesine[pitchang];
-            missile.momx := FixedMul(vx, missile.info.speed);
+            missile.momx := TEngineFixedRoutines.FixedMul(vx, missile.info.speed);
             missile.momy := 0;
-            missile.momz := FixedMul(vz, missile.info.speed);
+            missile.momz := TEngineFixedRoutines.FixedMul(vz, missile.info.speed);
           end;
         end;
       else
@@ -5108,8 +5108,8 @@ begin
 
       missile.angle := missile.angle + angle;
       ang := missile.angle shr ANGLETOFINESHIFT;
-      missile.momx := FixedMul(missilespeed, finecosine[ang]);
-      missile.momy := FixedMul(missilespeed, finesine[ang]);
+      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, finecosine[ang]);
+      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, finesine[ang]);
 
       // handle projectile shooting projectiles - track the
       // links back to a real owner
@@ -5197,7 +5197,7 @@ begin
     exit;
 
   // Random index
-  ridx := N_Random mod actor.state.params.Count;
+  ridx := TEngineRandomRoutines.N_Random mod actor.state.params.Count;
 
   if actor.state.params.IsComputed[ridx] then
     mobj_no := actor.state.params.IntVal[ridx]
@@ -5245,8 +5245,8 @@ begin
 
       missile.angle := missile.angle + angle;
       ang := missile.angle shr ANGLETOFINESHIFT;
-      missile.momx := FixedMul(missilespeed, finecosine[ang]);
-      missile.momy := FixedMul(missilespeed, finesine[ang]);
+      missile.momx := TEngineFixedRoutines.FixedMul(missilespeed, finecosine[ang]);
+      missile.momy := TEngineFixedRoutines.FixedMul(missilespeed, finesine[ang]);
 
       owner := actor;
       while (owner.flags and MF_MISSILE <> 0) and (owner.target <> nil) do
@@ -5295,8 +5295,8 @@ begin
   ang := ANG1 * actor.state.params.IntVal[3];
 
   ang := (ang + actor.angle) shr ANGLETOFINESHIFT;
-  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + FixedMul(distance, finecosine[ang]),
-                    actor.y + FixedMul(distance, finesine[ang]),
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + TEngineFixedRoutines.FixedMul(distance, finecosine[ang]),
+                    actor.y + TEngineFixedRoutines.FixedMul(distance, finesine[ang]),
                     actor.z{ - actor.floorz }+ zheight, mobj_no);
   if mo <> nil then
     mo.angle := actor.angle;
@@ -5519,7 +5519,7 @@ begin
 
   chance := actor.state.params.IntVal[9];
 
-  if (chance > 0) and (chance < N_Random) then
+  if (chance > 0) and (chance < TEngineRandomRoutines.N_Random) then
     exit;
 
   if actor.state.params.IsComputed[0] then
@@ -5559,15 +5559,15 @@ begin
   begin
     // in relative mode negative y values mean 'left' and positive ones mean 'right'
     // This is the inverse orientation of the absolute mode!
-    x := actor.x + FixedMul(xofs, finecosine[ang]) + FixedMul(yofs, finesine[ang]);
-    y := actor.y + FixedMul(xofs, finesine[ang]) - FixedMul(yofs, finecosine[ang]);
+    x := actor.x + TEngineFixedRoutines.FixedMul(xofs, finecosine[ang]) + TEngineFixedRoutines.FixedMul(yofs, finesine[ang]);
+    y := actor.y + TEngineFixedRoutines.FixedMul(xofs, finesine[ang]) - TEngineFixedRoutines.FixedMul(yofs, finecosine[ang]);
   end;
 
   if flags and SIXF_ABSOLUTEMOMENTUM = 0 then
   begin
     // Same orientation issue here!
-    newxmom := FixedMul(momx, finecosine[ang]) + FixedMul(momy, finesine[ang]);
-    momy := FixedMul(momx, finesine[ang]) - FixedMul(momy, finecosine[ang]);
+    newxmom := TEngineFixedRoutines.FixedMul(momx, finecosine[ang]) + TEngineFixedRoutines.FixedMul(momy, finesine[ang]);
+    momy := TEngineFixedRoutines.FixedMul(momx, finesine[ang]) - TEngineFixedRoutines.FixedMul(momy, finecosine[ang]);
     momx := newxmom;
   end;
 
@@ -5587,9 +5587,9 @@ begin
       end
       else
       begin
-        mo.momx := FixedMul(momx, mo.info.speed);
-        mo.momy := FixedMul(momy, mo.info.speed);
-        mo.momz := FixedMul(momz, mo.info.speed);
+        mo.momx := TEngineFixedRoutines.FixedMul(momx, mo.info.speed);
+        mo.momy := TEngineFixedRoutines.FixedMul(momy, mo.info.speed);
+        mo.momz := TEngineFixedRoutines.FixedMul(momz, mo.info.speed);
       end;
     end
     else
@@ -5632,11 +5632,11 @@ begin
 {$ELSE}actor.bob
 {$ENDIF};
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  newX := actor.x - FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
-  newY := actor.y - FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
   weaveXY := (weaveXY + 3) and 63;
-  newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
-  newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
+  newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
+  newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
   P_TryMove(actor, newX, newY);
 {$IFDEF HEXEN}actor.special2
 {$ELSE}actor.bob
@@ -5930,8 +5930,8 @@ begin
 
   ang := actor.angle shr ANGLETOFINESHIFT;
 
-  x := FixedMul(offs, finecosine[ang]);
-  y := FixedMul(offs, finesine[ang]);
+  x := TEngineFixedRoutines.FixedMul(offs, finecosine[ang]);
+  y := TEngineFixedRoutines.FixedMul(offs, finesine[ang]);
 
   actor.x := actor.x + x;
   actor.y := actor.y + y;
@@ -5972,8 +5972,8 @@ begin
   ang := actor.angle + round(actor.state.params.FloatVal[1] * ANG1);
   ang := ang shr ANGLETOFINESHIFT;
 
-  actor.momx := actor.momx + FixedMul(thrust, finecosine[ang]);
-  actor.momy := actor.momy + FixedMul(thrust, finesine[ang]);
+  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
+  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
 end;
 
 //==============================================================================
@@ -6140,16 +6140,16 @@ begin
 
   // If the actor elects to continue in its current direction, let it do
   // so unless the way is blocked. Then it must turn.
-  if N_Random < 150 then
+  if TEngineRandomRoutines.N_Random < 150 then
   begin
     if TEnemyBaseRoutines.P_TryWalk(actor) then
       exit;
   end;
 
-  turndir := 1 - 2 * (N_Random and 1);
+  turndir := 1 - 2 * (TEngineRandomRoutines.N_Random and 1);
 
   if olddir = Ord(DI_NODIR) then
-    olddir := N_Random and 7;
+    olddir := TEngineRandomRoutines.N_Random and 7;
 
   tdir := (Ord(olddir) + turndir) and 7;
   while tdir <> olddir do
@@ -6168,7 +6168,7 @@ begin
     actor.movedir := Ord(turnaround);
     if TEnemyBaseRoutines.P_TryWalk(actor) then
     begin
-      actor.movecount := N_Random and 15;
+      actor.movecount := TEngineRandomRoutines.N_Random and 15;
       exit;
     end;
   end;
@@ -6519,7 +6519,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor) then
     exit;
 
-  idx := N_Random mod actor.state.params.Count;
+  idx := TEngineRandomRoutines.N_Random mod actor.state.params.Count;
 
   if not actor.state.params.IsComputed[idx] then
   begin
@@ -6635,8 +6635,8 @@ begin
   xymom := actor.state.params.FixedVal[0];
 
   angle := (actor.angle + ANG180) shr ANGLETOFINESHIFT;
-  actor.momx := actor.momx + FixedMul(xymom, finecosine[angle]);
-  actor.momy := actor.momy + FixedMul(xymom, finesine[angle]);
+  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(xymom, finecosine[angle]);
+  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(xymom, finesine[angle]);
 end;
 
 //==============================================================================
@@ -6694,9 +6694,9 @@ begin
 
   scale := actor.state.params.FixedVal[0];
 
-  actor.momx := FixedMul(actor.momx, scale);
-  actor.momy := FixedMul(actor.momy, scale);
-  actor.momz := FixedMul(actor.momz, scale);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.momx, scale);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.momy, scale);
+  actor.momz := TEngineFixedRoutines.FixedMul(actor.momz, scale);
 end;
 
 //==============================================================================
@@ -6746,8 +6746,8 @@ begin
     cosa := finecosine[an];
     vx1 := vx;
     vy1 := vy;
-    vx := FixedMul(vx1, cosa) - FixedMul(vy1, sina);
-    vy := FixedMul(vx1, sina) + FixedMul(vy1, cosa);
+    vx := TEngineFixedRoutines.FixedMul(vx1, cosa) - TEngineFixedRoutines.FixedMul(vy1, sina);
+    vy := TEngineFixedRoutines.FixedMul(vx1, sina) + TEngineFixedRoutines.FixedMul(vy1, cosa);
   end;
 
   if flags and 2 <> 0 then
@@ -6918,7 +6918,7 @@ class function TCommonStateParamActions.P_TicsFromState(const st: Pstate_t): int
 begin
   if st.flags_ex and MF_EX_STATE_RANDOM_SELECT <> 0 then
   begin
-    if P_Random < 128 then
+    if TEngineRandomRoutines.P_Random < 128 then
       result := st.tics
     else
       result := st.tics2;
@@ -6926,9 +6926,9 @@ begin
   else if st.flags_ex and MF_EX_STATE_RANDOM_RANGE <> 0 then
   begin
     if st.tics2 > st.tics then
-      result := st.tics + P_Random mod (st.tics2 - st.tics + 1)
+      result := st.tics + TEngineRandomRoutines.P_Random mod (st.tics2 - st.tics + 1)
     else if st.tics2 < st.tics then
-      result := st.tics + P_Random mod (st.tics - st.tics2 + 1)
+      result := st.tics + TEngineRandomRoutines.P_Random mod (st.tics - st.tics2 + 1)
     else
       result := st.tics;
   end
@@ -6961,7 +6961,7 @@ begin
     exit;
 
   pct := actor.state.params.IntVal[0];
-  if pct < P_Random then
+  if pct < TEngineRandomRoutines.P_Random then
     exit;
 
   dest := nil;
@@ -7012,8 +7012,8 @@ begin
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := FixedMul(actor.info.speed, finecosine[exact]);
-  actor.momy := FixedMul(actor.info.speed, finesine[exact]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[exact]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[exact]);
 
   // change slope
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
@@ -7387,7 +7387,7 @@ begin
     exit;
 
   distance := actor.state.params.FixedVal[0];
-  distance := FixedMul64(distance, distance);
+  distance := TEngineFixedRoutines.FixedMul64(distance, distance);
   twodi := actor.state.params.BoolVal[2];
 
   for i := 0 to MAXPLAYERS - 1 do
@@ -7399,10 +7399,10 @@ begin
         if twodi then
         begin
           dz := TGameSession.Players[i].mo.z - actor.z;
-          range := FixedMul64(dx, dx) + FixedMul64(dy, dy) + FixedMul64(dz, dz);
+          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy) + TEngineFixedRoutines.FixedMul64(dz, dz);
         end
         else
-          range := FixedMul64(dx, dx) + FixedMul64(dy, dy);
+          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy);
         if distance <= range then
           exit;
       end;
@@ -7437,7 +7437,7 @@ begin
     exit;
 
   distance := actor.state.params.FixedVal[0];
-  distance := FixedMul64(distance, distance);
+  distance := TEngineFixedRoutines.FixedMul64(distance, distance);
   twodi := actor.state.params.BoolVal[2];
 
   for i := 0 to MAXPLAYERS - 1 do
@@ -7449,10 +7449,10 @@ begin
         if twodi then
         begin
           dz := TGameSession.Players[i].mo.z - actor.z;
-          range := FixedMul64(dx, dx) + FixedMul64(dy, dy) + FixedMul64(dz, dz);
+          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy) + TEngineFixedRoutines.FixedMul64(dz, dz);
         end
         else
-          range := FixedMul64(dx, dx) + FixedMul64(dy, dy);
+          range := TEngineFixedRoutines.FixedMul64(dx, dx) + TEngineFixedRoutines.FixedMul64(dy, dy);
         if distance <= range then
           exit;
       end;
@@ -7930,7 +7930,7 @@ begin
     exit;
 
   propability := actor.state.params.IntVal[0];
-  if N_Random >= propability then
+  if TEngineRandomRoutines.N_Random >= propability then
     exit;
 
   if actor.state.params.IsComputed[0] then
@@ -7955,8 +7955,8 @@ begin
   // JVAL Dropped items fall down to floor.
   mo.z := mo.z + 32 * FRACUNIT;
   mo.momz := 4 * FRACUNIT;
-  mo.momx := 64 * N_Random;
-  mo.momy := 64 * N_Random;
+  mo.momx := 64 * TEngineRandomRoutines.N_Random;
+  mo.momy := 64 * TEngineRandomRoutines.N_Random;
   mo.angle := actor.angle;
 end;
 
@@ -8333,7 +8333,7 @@ begin
   id := TCommonFriendActions.PlayerToId(player);
   if (psp <> nil) and (id >= 0) then
   begin
-    if N_Random < psp.state.misc2 then
+    if TEngineRandomRoutines.N_Random < psp.state.misc2 then
       TPspriteRoutines.P_SetPSprite(player, pdiff(psp, @player.psprites[0], SizeOf(pspdef_t)), statenum_t(psp.state.misc1));
     exit;
   end;
@@ -8343,7 +8343,7 @@ begin
   mo := obj;
   if @mo.thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
   begin
-    if N_Random < mo.state.misc2 then
+    if TEngineRandomRoutines.N_Random < mo.state.misc2 then
       TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.state.misc1));
   end;
 end;
@@ -8404,7 +8404,7 @@ begin
     exit;
 
   chance := actor.state.params.IntVal[0];
-  if chance < P_Random then
+  if chance < TEngineRandomRoutines.P_Random then
     actor.flags3_ex := actor.flags3_ex or MF3_EX_FLIPSPRITE;
 end;
 
@@ -8431,7 +8431,7 @@ begin
     exit;
 
   chance := actor.state.params.IntVal[0];
-  if chance < P_Random then
+  if chance < TEngineRandomRoutines.P_Random then
     actor.flags3_ex := actor.flags3_ex and not MF3_EX_FLIPSPRITE;
 end;
 
@@ -8451,7 +8451,7 @@ begin
   else if actor.state.params.EvaluateStrVal[0] = 'TRUE' then
     ok := True
   else
-    ok := N_Random < actor.state.params.IntVal[0];
+    ok := TEngineRandomRoutines.N_Random < actor.state.params.IntVal[0];
 
   if not ok then
     Exit;
@@ -8924,7 +8924,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   if domelee and (meleedamage > 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    damage := (P_Random mod 8 + 1) * meleedamage;
+    damage := (TEngineRandomRoutines.P_Random mod 8 + 1) * meleedamage;
     if meleesound > 0 then
       TSoundRoutines.S_StartSound(actor, meleesound);
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
@@ -9030,8 +9030,8 @@ begin
   end;
 
   exact := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := FixedMul(actor.info.speed, finecosine[exact]);
-  actor.momy := FixedMul(actor.info.speed, finesine[exact]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[exact]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[exact]);
 
   if actor.flags_ex and (MF_EX_FLOORHUGGER or MF_EX_CEILINGHUGGER) = 0 then
   begin
@@ -9070,7 +9070,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
 
   prob := actor.state.params.IntVal[0];
-  if N_Random < prob then
+  if TEngineRandomRoutines.N_Random < prob then
     exit;
 
   if (actor.target = nil) or (actor.target.health <= 0) or not TSightRoutines.P_CheckSight(actor, actor.target) then
@@ -9339,8 +9339,8 @@ begin
       begin
         if TGameSession.Players[i].quaketics < tics then
           TGameSession.Players[i].quaketics := tics;
-        frac := FixedDiv(dist, maxdist) * (FINEANGLES div 4);
-        testintensity := FixedMul(finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
+        frac := TEngineFixedRoutines.FixedDiv(dist, maxdist) * (FINEANGLES div 4);
+        testintensity := TEngineFixedRoutines.FixedMul(finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
         if TGameSession.Players[i].quakeintensity < testintensity then
           TGameSession.Players[i].quakeintensity := testintensity;
       end;
@@ -9533,17 +9533,17 @@ begin
   weaveZ := actor.WeaveIndexZ;
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
 
-  dist := FixedMul(FloatBobOffsets[weaveXY], xydist);
-  newX := actor.x - FixedMul(finecosine[angle], dist);
-  dist := FixedMul(FloatBobOffsets[weaveZ], zdist);
-  newY := actor.y - FixedMul(finesine[angle], dist);
+  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], xydist);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
+  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveZ], zdist);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], dist);
   weaveXY := (weaveXY + xyspeed) and FLOATBOBMASK;
-  dist := FixedMul(FloatBobOffsets[weaveXY], xydist);
-  newX := newX - FixedMul(finecosine[angle], dist);
-  dist := FixedMul(FloatBobOffsets[weaveZ], zdist);
-  newY := newY - FixedMul(finesine[angle], dist);
+  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], xydist);
+  newX := newX - TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
+  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveZ], zdist);
+  newY := newY - TEngineFixedRoutines.FixedMul(finesine[angle], dist);
   P_TryMove(actor, newX, newY);
-  dist := FixedMul(FloatBobOffsets[weaveXY], zdist);
+  dist := TEngineFixedRoutines.FixedMul(FloatBobOffsets[weaveXY], zdist);
   actor.z := actor.z - dist;
   weaveZ := (weaveZ + zspeed) and FLOATBOBMASK;
   actor.z := actor.z + FloatBobOffsets[weaveZ];
@@ -10205,13 +10205,13 @@ var
 begin
   if internalblockmapformat then
   begin
-    startX := MapBlockIntX(int64(mo.x) - int64(bmaporgx));
-    startY := MapBlockIntY(int64(mo.y) - int64(bmaporgy));
+    startX := TEngineMapBlockRoutines.MapBlockIntX(int64(mo.x) - int64(bmaporgx));
+    startY := TEngineMapBlockRoutines.MapBlockIntY(int64(mo.y) - int64(bmaporgy));
   end
   else
   begin
-    startX := MapBlockInt(mo.x - bmaporgx);
-    startY := MapBlockInt(mo.y - bmaporgy);
+    startX := TEngineMapBlockRoutines.MapBlockInt(mo.x - bmaporgx);
+    startY := TEngineMapBlockRoutines.MapBlockInt(mo.y - bmaporgy);
   end;
 
   if (startX >= 0) and (startX < bmapwidth) and (startY >= 0) and (startY < bmapheight) then
@@ -10568,8 +10568,8 @@ begin
   // calculate position offsets
   an := actor.angle + (angle * FRACUNIT) div 360;
   fan := an shr ANGLETOFINESHIFT;
-  dx := FixedMul(ofs_x, finecosine[fan]) - FixedMul(ofs_y, finesine[fan]);
-  dy := FixedMul(ofs_x, finesine[fan]) + FixedMul(ofs_y, finecosine[fan]);
+  dx := TEngineFixedRoutines.FixedMul(ofs_x, finecosine[fan]) - TEngineFixedRoutines.FixedMul(ofs_y, finesine[fan]);
+  dy := TEngineFixedRoutines.FixedMul(ofs_x, finesine[fan]) + TEngineFixedRoutines.FixedMul(ofs_y, finecosine[fan]);
 
   // spawn it, yo
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + dx, actor.y + dy, actor.z + ofs_z, typ);
@@ -10580,8 +10580,8 @@ begin
   mo.angle := an;
 
   // set velocity
-  mo.momx := FixedMul(vel_x, finecosine[fan]) - FixedMul(vel_y, finesine[fan]);
-  mo.momy := FixedMul(vel_x, finesine[fan]) + FixedMul(vel_y, finecosine[fan]);
+  mo.momx := TEngineFixedRoutines.FixedMul(vel_x, finecosine[fan]) - TEngineFixedRoutines.FixedMul(vel_y, finesine[fan]);
+  mo.momy := TEngineFixedRoutines.FixedMul(vel_x, finesine[fan]) + TEngineFixedRoutines.FixedMul(vel_y, finecosine[fan]);
   mo.momz := vel_z;
 end;
 
@@ -10625,17 +10625,17 @@ begin
   // adjust angle
   mo.angle := mo.angle + (angle * FRACUNIT) div 360;
   an := mo.angle shr ANGLETOFINESHIFT;
-  mo.momx := FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
 
   // adjust pitch (approximated, using Doom's ye olde
   // finetangent table; same method as monster aim)
-  mo.momz := mo.momz + FixedMul(mo.info.speed, DegToSlope(pitch));
+  mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.DegToSlope(pitch));
 
   // adjust position
   an := (actor.angle - ANG90) div ANGLETOFINEUNIT;
-  mo.x := mo.x + FixedMul(spawnofs_xy, finecosine[an]);
-  mo.y := mo.y + FixedMul(spawnofs_xy, finesine[an]);
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, finecosine[an]);
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, finesine[an]);
   mo.z := mo.z + spawnofs_z;
 
   // always set the 'tracer' field, so this pointer
@@ -10678,9 +10678,9 @@ begin
 
   for i := 0 to numbullets - 1 do
   begin
-    damage := ((N_Random mod damagemod) + 1) * damagebase;
-    angle := actor.angle + P_RandomHitscanAngle(hspread);
-    slope := aimslope + P_RandomHitscanSlope(vspread);
+    damage := ((TEngineRandomRoutines.N_Random mod damagemod) + 1) * damagebase;
+    angle := actor.angle + TEngineRandomRoutines.P_RandomHitscanAngle(hspread);
+    slope := aimslope + TEngineRandomRoutines.P_RandomHitscanSlope(vspread);
 
     P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
@@ -10738,7 +10738,7 @@ begin
   if hitsound > 0 then
     TSoundRoutines.S_StartSound(actor, hitsound);
 
-  damage := (N_Random mod damagemod + 1) * damagebase;
+  damage := (TEngineRandomRoutines.N_Random mod damagemod + 1) * damagebase;
   TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
 end;
 
@@ -10856,17 +10856,17 @@ begin
 
     if internalblockmapformat then
     begin
-      xl := MapBlockIntX(int64(healtryx) - int64(bmaporgx) - MAXRADIUS * 2);
-      xh := MapBlockIntX(int64(healtryx) - int64(bmaporgx) + MAXRADIUS * 2);
-      yl := MapBlockIntY(int64(healtryy) - int64(bmaporgy) - MAXRADIUS * 2);
-      yh := MapBlockIntY(int64(healtryy) - int64(bmaporgy) + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(healtryx) - int64(bmaporgx) - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(healtryx) - int64(bmaporgx) + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(healtryy) - int64(bmaporgy) - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(healtryy) - int64(bmaporgy) + MAXRADIUS * 2);
     end
     else
     begin
-      xl := MapBlockInt(healtryx - bmaporgx - MAXRADIUS * 2);
-      xh := MapBlockInt(healtryx - bmaporgx + MAXRADIUS * 2);
-      yl := MapBlockInt(healtryy - bmaporgy - MAXRADIUS * 2);
-      yh := MapBlockInt(healtryy - bmaporgy + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockInt(healtryx - bmaporgx - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockInt(healtryx - bmaporgx + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockInt(healtryy - bmaporgy - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockInt(healtryy - bmaporgy + MAXRADIUS * 2);
     end;
 
     healerobj := actor;
@@ -11004,8 +11004,8 @@ begin
   end;
 
   angle := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := FixedMul(speed, finecosine[angle]);
-  actor.momy := FixedMul(speed, finesine[angle]);
+  actor.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
+  actor.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
   if (actor.z + actor.height < target.z) or
      (target.z + target.height < actor.z) or
      centerseek then
@@ -11038,8 +11038,8 @@ begin
   if not TCommonStateParamActions.P_CheckStateArgs(actor.state) then
     exit;
 
-  threshold := FixedToAngle(actor.state.params.MBF21FixedVal[0]);
-  maxturnangle := FixedToAngle(actor.state.params.MBF21FixedVal[1]);
+  threshold := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[0]);
+  maxturnangle := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[1]);
 
   TCommonSpawnActions.P_SeekerMissileEx(actor, actor.tracer, threshold, maxturnangle, true);
 end;
@@ -11063,7 +11063,7 @@ begin
   if actor.tracer <> nil then
     exit;
 
-  ffov := FixedToAngle(actor.state.params.MBF21FixedVal[0]);
+  ffov := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[0]);
   dist := actor.state.params.IntVal[1];
 
   actor.tracer := P_RoughTargetSearch(actor, ffov, dist);
@@ -11130,7 +11130,7 @@ begin
   if actor.target = nil then
     exit;
 
-  ffov := FixedToAngle(actor.state.params.MBF21FixedVal[1]);
+  ffov := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[1]);
 
   // Check FOV first since it's faster
   if (ffov > 0) and not TCommonSearchActions.P_CheckFov(actor, actor.target, ffov) then
@@ -11204,7 +11204,7 @@ begin
   if actor.tracer = nil then
     exit;
 
-  ffov := FixedToAngle(actor.state.params.MBF21FixedVal[1]);
+  ffov := TEngineTableRoutines.FixedToAngle(actor.state.params.MBF21FixedVal[1]);
 
   // Check FOV first since it's faster
   if (ffov > 0) and not TCommonSearchActions.P_CheckFov(actor, actor.tracer, ffov) then
@@ -11980,17 +11980,17 @@ begin
   if angle <> 0 then
     mo.angle := mo.angle + Round(angle / 360 * FRACUNIT);
   an := mo.angle div ANGLETOFINEUNIT;
-  mo.momx := FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
 
   // adjust pitch (approximated, using Doom's ye olde
   // finetangent table; same method as autoaim)
-  mo.momz := mo.momz + FixedMul(mo.info.speed, DegToSlope(pitch));
+  mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(mo.info.speed, TEngineTableRoutines.DegToSlope(pitch));
 
   // adjust position
   an := (player.mo.angle - ANG90) div ANGLETOFINEUNIT;
-  mo.x := mo.x + FixedMul(spawnofs_xy, finecosine[an]);
-  mo.y := mo.y + FixedMul(spawnofs_xy, finesine[an]);
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(spawnofs_xy, finecosine[an]);
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(spawnofs_xy, finesine[an]);
   mo.z := mo.z + spawnofs_z;
 
   // set tracer to the player's autoaim target,
@@ -12031,9 +12031,9 @@ begin
 
   for i := 0 to numbullets - 1 do
   begin
-    damage := (N_Random mod damagemod + 1) * damagebase;
-    angle := player.mo.angle + P_RandomHitscanAngle(hspread);
-    slope := bulletslope + P_RandomHitscanSlope(vspread);
+    damage := (TEngineRandomRoutines.N_Random mod damagemod + 1) * damagebase;
+    angle := player.mo.angle + TEngineRandomRoutines.P_RandomHitscanAngle(hspread);
+    slope := bulletslope + TEngineRandomRoutines.P_RandomHitscanSlope(vspread);
 
     P_LineAttack(player.mo, angle, MISSILERANGE, slope, damage);
   end;
@@ -12074,7 +12074,7 @@ begin
       range := MELEERANGE;
   end;
 
-  damage := (N_Random mod damagemod + 1) * damagebase;
+  damage := (TEngineRandomRoutines.N_Random mod damagemod + 1) * damagebase;
 {$IFDEF DOOM_OR_STRIFE}
   if player.powers[Ord(pw_strength)] > 0 then
 {$ENDIF}
@@ -12086,8 +12086,8 @@ begin
   // slight randomization; weird vanillaism here. :P
   angle := player.mo.angle;
 
-  t := N_Random;
-  angle := angle + _SHL((t - N_Random), 18);
+  t := TEngineRandomRoutines.N_Random;
+  angle := angle + _SHL((t - TEngineRandomRoutines.N_Random), 18);
 
   // make autoaim prefer enemies
   slope := P_AimLineAttack(player.mo, angle, range, MF2_EX_FRIEND);
@@ -12208,7 +12208,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateArgs(psp.state) then
     exit;
 
-  if N_Random < psp.state.params.IntVal[1] then
+  if TEngineRandomRoutines.N_Random < psp.state.params.IntVal[1] then
     TCommonWeaponActionsLocal.P_SetPspritePtr(player, psp, statenum_t(psp.state.params.IntVal[0]));
 end;
 
@@ -12570,8 +12570,8 @@ var
 begin
   an := angle div ANGLETOFINEUNIT;
 
-  actor.momx := actor.momx + FixedMul(finecosine[an], force);
-  actor.momy := actor.momy + FixedMul(finesine[an], force);
+  actor.momx := actor.momx + TEngineFixedRoutines.FixedMul(finecosine[an], force);
+  actor.momy := actor.momy + TEngineFixedRoutines.FixedMul(finesine[an], force);
 end;
 
 end.

@@ -36,7 +36,7 @@
 
         if dfactor > 0 then
         begin
-          factor := FixedMulDiv256(source32[(LongWord(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], dfactor);
+          factor := TEngineFixedRoutines.FixedMulDiv256(source32[(LongWord(frac) shr FRACBITS) and (LIGHTTEXTURESIZE - 1)], dfactor);
 
           if factor > 0 then
           begin

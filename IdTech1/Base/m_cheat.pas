@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit m_cheat;
+
+{$I Doom32.inc}
 
 interface
 
@@ -40,6 +40,7 @@ uses
 type
   // The record keeps the keys of the cheat as the games write them; the state of the
   // recognition is a TCheatSequence of Framework\Console, created at the first key
+  // stile-ok: S06 historic name of the record, shared with the original project
   cheatseq_t = record
     sequence: AnsiString;
     p: AnsiString; // set to '' to start the recognition again
@@ -49,40 +50,36 @@ type
 
   cheatstatus_t = (cht_unknown, cht_pending, cht_acquired);
 
-//==============================================================================
-//
-// cht_CheckCheat
-//
-//==============================================================================
-function cht_CheckCheat(cht: Pcheatseq_t; key: char): cheatstatus_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface, so the compiler produces the code it produced before
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TEngineCheatRoutines = class sealed
+  public
+    /// <summary>
+    ///   Feeds a key to the recognition of a cheat
+    /// </summary>
+    class function cht_CheckCheat(ACheat: Pcheatseq_t; AKey: char): cheatstatus_t; static;
+    /// <summary>
+    ///   The parameter typed after an acquired cheat
+    /// </summary>
+    class procedure cht_GetParam(ACheat: Pcheatseq_t; var ABuffer: string); static;
+    /// <summary>
+    ///   The sequence of a cheat as the games write it
+    /// </summary>
+    class function get_cheatseq_string(const AChars: array of AnsiChar): AnsiString; overload; static;
+    /// <summary>
+    ///   The sequence of a cheat as the games write it
+    /// </summary>
+    class function get_cheatseq_string(const ASequence: AnsiString): AnsiString; overload; static;
+    /// <summary>
+    ///   The sequence of a cheat as the games write it
+    /// </summary>
+    class function get_cheatseq_string(const AValue: integer): AnsiString; overload; static;
+  end;
 
-//==============================================================================
-//
-// cht_GetParam
-//
-//==============================================================================
-procedure cht_GetParam(cht: Pcheatseq_t; var buffer: string);
-
-//==============================================================================
-//
-// get_cheatseq_string
-//
-//==============================================================================
-function get_cheatseq_string(const A: array of AnsiChar): AnsiString; overload; // JVAL
-
-//==============================================================================
-//
-// get_cheatseq_string
-//
-//==============================================================================
-function get_cheatseq_string(const A: AnsiString): AnsiString; overload; // JVAL
-
-//==============================================================================
-//
-// get_cheatseq_string
-//
-//==============================================================================
-function get_cheatseq_string(const x: integer): AnsiString; overload; // JVAL
 
 implementation
 
@@ -95,10 +92,10 @@ uses
 // get_cheatseq_string
 //
 //==============================================================================
-function get_cheatseq_string(const A: array of AnsiChar): AnsiString; // JVAL
+class function TEngineCheatRoutines.get_cheatseq_string(const AChars: array of AnsiChar): AnsiString; // JVAL
 begin
   try
-    result := TCheatSequenceReader.FromChars(A);
+    result := TCheatSequenceReader.FromChars(AChars);
   except
     on E: EConsoleException do
     begin
@@ -113,10 +110,10 @@ end;
 // get_cheatseq_string
 //
 //==============================================================================
-function get_cheatseq_string(const A: AnsiString): AnsiString;  // JVAL
+class function TEngineCheatRoutines.get_cheatseq_string(const ASequence: AnsiString): AnsiString;  // JVAL
 begin
   try
-    result := TCheatSequenceReader.FromString(A);
+    result := TCheatSequenceReader.FromString(ASequence);
   except
     on E: EConsoleException do
     begin
@@ -131,11 +128,11 @@ end;
 // get_cheatseq_string
 //
 //==============================================================================
-function get_cheatseq_string(const x: integer): AnsiString; // JVAL
+class function TEngineCheatRoutines.get_cheatseq_string(const AValue: integer): AnsiString; // JVAL
 begin
   result := '';
-  if x <> 0 then
-    I_Error('get_cheatseq_string(): invalid parameter: %d', [x]);
+  if AValue <> 0 then
+    I_Error('get_cheatseq_string(): invalid parameter: %d', [AValue]);
 end;
 
 //==============================================================================
@@ -143,15 +140,15 @@ end;
 // cht_CheckCheat
 //
 //==============================================================================
-function cht_CheckCheat(cht: Pcheatseq_t; key: char): cheatstatus_t;
+class function TEngineCheatRoutines.cht_CheckCheat(ACheat: Pcheatseq_t; AKey: char): cheatstatus_t;
 begin
-  if cht.state = nil then
-    cht.state := TCheatSequence.Create(cht.sequence)
-  else if cht.p = '' then
-    cht.state.Reset;
-  cht.p := #1; // the recognition is running
+  if not Assigned(ACheat.state) then
+    ACheat.state := TCheatSequence.Create(ACheat.sequence)
+  else if ACheat.p = '' then
+    ACheat.state.Reset;
+  ACheat.p := #1; // the recognition is running
 
-  case cht.state.Check(Ord(key)) of
+  case ACheat.state.Check(Ord(AKey)) of
     csPending: result := cht_pending;
     csAcquired: result := cht_acquired;
   else
@@ -164,12 +161,12 @@ end;
 // cht_GetParam
 //
 //==============================================================================
-procedure cht_GetParam(cht: Pcheatseq_t; var buffer: string);
+class procedure TEngineCheatRoutines.cht_GetParam(ACheat: Pcheatseq_t; var ABuffer: string);
 begin
-  if cht.state = nil then
-    buffer := ''
+  if not Assigned(ACheat.state) then
+    ABuffer := ''
   else
-    buffer := cht.state.Param;
+    ABuffer := ACheat.state.Param;
 end;
 
 end.

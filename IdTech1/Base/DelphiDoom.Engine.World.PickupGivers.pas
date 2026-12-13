@@ -102,8 +102,8 @@ begin
     result.momz := 4 * FRACUNIT;
     if G_PlayingEngineVersion >= TInterGameRules.DroppedScatterVersion then
     begin
-      result.momx := 64 * N_Random;
-      result.momy := 64 * N_Random;
+      result.momx := 64 * TEngineRandomRoutines.N_Random;
+      result.momy := 64 * TEngineRandomRoutines.N_Random;
     end;
   end;
 end;

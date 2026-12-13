@@ -368,7 +368,7 @@ begin
         dmax := dmin;
         dmin := damage;
       end;
-      damage := dmin + N_Random mod (dmax - dmin + 1);
+      damage := dmin + TEngineRandomRoutines.N_Random mod (dmax - dmin + 1);
     end;
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
@@ -430,7 +430,7 @@ begin
   spread_xy := spread_xy div 256;
   for i := 0 to numbullets - 1 do
   begin
-    rnd := N_Random;
+    rnd := TEngineRandomRoutines.N_Random;
     angle := bangle + 128 * spread_xy - rnd * spread_xy;
     P_LineAttack(actor, angle, range, slope, damageperbullet);
   end;
@@ -634,15 +634,15 @@ begin
   for i := 0 to count - 1 do
   begin
     // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-    LZ := actor.z + ((N_Random * actor.height) div 256);
-    LY := actor.y + ((N_Random - 128) shr 12);
-    LX := actor.x + ((N_Random - 128) shr 12);
+    LZ := actor.z + ((TEngineRandomRoutines.N_Random * actor.height) div 256);
+    LY := actor.y + ((TEngineRandomRoutines.N_Random - 128) shr 12);
+    LX := actor.x + ((TEngineRandomRoutines.N_Random - 128) shr 12);
     mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, mobj_no);
     if mo <> nil then
     begin
-      mo.momz := FixedMul(mult_v, ((N_Random and 7) + 5) * FRACUNIT);
-      mo.momx := FixedMul(mult_h, (N_Random - N_Random) shl (FRACBITS - 6));
-      mo.momy := FixedMul(mult_h, (N_Random - N_Random) shl (FRACBITS - 6));
+      mo.momz := TEngineFixedRoutines.FixedMul(mult_v, ((TEngineRandomRoutines.N_Random and 7) + 5) * FRACUNIT);
+      mo.momx := TEngineFixedRoutines.FixedMul(mult_h, (TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random) shl (FRACBITS - 6));
+      mo.momy := TEngineFixedRoutines.FixedMul(mult_h, (TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random) shl (FRACBITS - 6));
     end;
   end;
 end;
@@ -657,7 +657,7 @@ var
   mo: Pmobj_t;
 begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, ONFLOORZ, Ord(MT_LAVASMOKE));
-  mo.momz := FRACUNIT + (P_Random * 128);
+  mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
 end;
 
 //==============================================================================
@@ -670,7 +670,7 @@ var
   mo: Pmobj_t;
 begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, ONCEILINGZ, Ord(MT_LAVASMOKE));
-  mo.momz := -2 * FRACUNIT + (P_Random * 128);
+  mo.momz := -2 * FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
 end;
 
 //==============================================================================
@@ -693,9 +693,9 @@ begin
 
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + height, Ord(MT_LAVASMOKE));
   an := actor.angle shr ANGLETOFINESHIFT;
-  speed := (5 - (N_Random mod 3)) * FRACUNIT;
-  mo.momx := FixedMul(speed, finecosine[an]);
-  mo.momy := FixedMul(speed, finesine[an]);
+  speed := (5 - (TEngineRandomRoutines.N_Random mod 3)) * FRACUNIT;
+  mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[an]);
 end;
 
 //==============================================================================

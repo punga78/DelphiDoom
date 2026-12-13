@@ -117,7 +117,7 @@ class function TPhysicsExtension.PlayerDamage(target, inflictor: Pmobj_t; damage
 var
   LRandom: integer;
 begin
-  LRandom := P_Random;
+  LRandom := TEngineRandomRoutines.P_Random;
   result := TRadixDamageRules.CraftDamage(damage, Ord(TGameSession.GameSkill), LRandom);
 end;
 

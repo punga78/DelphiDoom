@@ -416,7 +416,7 @@ begin
   if planeheight <> cachedheight[y] then
   begin
     cachedheight[y] := planeheight;
-    cacheddistance[y] := FixedMul(planeheight, yslope[y]);
+    cacheddistance[y] := TEngineFixedRoutines.FixedMul(planeheight, yslope[y]);
     distance := cacheddistance[y];
 {$IFDEF CPUX86}
     slope := (planeheight / abs(centery - y)) * planerelativeaspect;
@@ -439,14 +439,14 @@ begin
   end;
 
 {$IF DEFINED(HERETIC)}
-  ds_xfrac :=  viewx + FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -viewy - FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  viewx + TEngineFixedRoutines.FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ELSEIF DEFINED(HEXEN)}
-  ds_xfrac :=  viewx + FixedMul(viewcos, distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -viewy - FixedMul(viewsin, distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  viewx + TEngineFixedRoutines.FixedMul(viewcos, distance) + ds_xoffset + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(viewsin, distance) + ds_yoffset + (x1 - centerx) * ds_ystep;
 {$ELSE}
-  ds_xfrac :=  viewx + xoffs + FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
-  ds_yfrac := -viewy + yoffs - FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
+  ds_xfrac :=  viewx + xoffs + TEngineFixedRoutines.FixedMul(viewcos, distance) + (x1 - centerx) * ds_xstep;
+  ds_yfrac := -viewy + yoffs - TEngineFixedRoutines.FixedMul(viewsin, distance) + (x1 - centerx) * ds_ystep;
 {$ENDIF}
 
   if fixedcolormap <> nil then
@@ -533,7 +533,7 @@ begin
     if not fake3dspanpresent[y] then
       Exit;
 
-  distance := FixedMul(planeheight, yslope[y]);
+  distance := TEngineFixedRoutines.FixedMul(planeheight, yslope[y]);
 
   if y < centery then
     dy := centery - y

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_local;
+
+{$I Doom32.inc}
 
 interface
 
@@ -155,6 +155,7 @@ const
 {$ENDIF}
 
 type
+  // stile-ok: S06 historic name of the record, shared with the original project
   divline_t = record
     x: fixed_t;
     y: fixed_t;
@@ -165,12 +166,14 @@ type
   divline_tArray = array[0..$FFFF] of divline_t;
   Pdivline_tArray = ^divline_tArray;
 
+  // stile-ok: S05, S06 historic record of the unit
   thingORline_t = record
     case integer of
       0: (thing: Pmobj_t);
       1: (line: Pline_t);
     end;
 
+  // stile-ok: S05, S06 historic record of the unit
   intercept_t = record
     frac: fixed_t; // along trace line
     isaline: boolean;
@@ -216,43 +219,40 @@ const
   FOOTCLIPSIZE = 10 * FRACUNIT;
 
 {$ENDIF}
-//==============================================================================
-//
-// MapBlockInt
-//
-//==============================================================================
-function MapBlockInt(const x: integer): integer;
 
-//==============================================================================
-//
-// MapBlockIntX
-//
-//==============================================================================
-function MapBlockIntX(const x: int64): integer;
-
-//==============================================================================
-//
-// MapBlockIntY
-//
-//==============================================================================
-function MapBlockIntY(const y: int64): integer;
-
-//==============================================================================
-//
-// MapToFrac
-//
-//==============================================================================
-function MapToFrac(const x: integer): integer;
-
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface, so the compiler produces the code it produced before
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TEngineMapBlockRoutines = class sealed
+  public
+    /// <summary>
+    ///   The block of a map coordinate (arithmetic shift)
+    /// </summary>
+    class function MapBlockInt(const ACoordinate: integer): integer; static;
+    /// <summary>
+    ///   The column of the blockmap of an x coordinate
+    /// </summary>
+    class function MapBlockIntX(const ACoordinate: int64): integer; static;
+    /// <summary>
+    ///   The row of the blockmap of a y coordinate
+    /// </summary>
+    class function MapBlockIntY(const ACoordinate: int64): integer; static;
+    /// <summary>
+    ///   A map coordinate as a fraction of a block
+    /// </summary>
+    class function MapToFrac(const ACoordinate: integer): integer; static;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-//==============================================================================
-//
-// HITDICE
-//
-//==============================================================================
-function HITDICE(a: integer): integer;
-
+    /// <summary>
+    ///   ADamage rolled with a die of eight faces
+    /// </summary>
+    class function HITDICE(ADamage: integer): integer; static;
 {$ENDIF}
+  end;
+
+
 implementation
 
 uses
@@ -270,15 +270,15 @@ uses
 //
 //==============================================================================
 {$IFDEF CPUX86}
-function MapBlockInt(const x: integer): integer; assembler;
+class function TEngineMapBlockRoutines.MapBlockInt(const ACoordinate: integer): integer; assembler;
 asm
   sar eax, MAPBLOCKSHIFT
 end;
 {$ELSE}
-function MapBlockInt(const x: integer): integer;
+class function TEngineMapBlockRoutines.MapBlockInt(const ACoordinate: integer): integer;
 begin
   // arithmetic shift: the Delphi shr is a logical one
-  result := TFixedMath.ShiftRight(x, MAPBLOCKSHIFT);
+  result := TFixedMath.ShiftRight(ACoordinate, MAPBLOCKSHIFT);
 end;
 {$ENDIF}
 
@@ -287,9 +287,9 @@ end;
 // MapBlockIntX
 //
 //==============================================================================
-function MapBlockIntX(const x: int64): integer;
+class function TEngineMapBlockRoutines.MapBlockIntX(const ACoordinate: int64): integer;
 begin
-  result := x shr MAPBLOCKSHIFT;
+  result := ACoordinate shr MAPBLOCKSHIFT;
   if result <= blockmapxneg then
     result := result and $1FF;
 end;
@@ -299,9 +299,9 @@ end;
 // MapBlockIntY
 //
 //==============================================================================
-function MapBlockIntY(const y: int64): integer;
+class function TEngineMapBlockRoutines.MapBlockIntY(const ACoordinate: int64): integer;
 begin
-  result := y shr MAPBLOCKSHIFT;
+  result := ACoordinate shr MAPBLOCKSHIFT;
   if result <= blockmapyneg then
     result := result and $1FF;
 end;
@@ -312,15 +312,15 @@ end;
 //
 //==============================================================================
 {$IFDEF CPUX86}
-function MapToFrac(const x: integer): integer; assembler;
+class function TEngineMapBlockRoutines.MapToFrac(const ACoordinate: integer): integer; assembler;
 asm
   sar eax, MAPBTOFRAC
 end;
 {$ELSE}
-function MapToFrac(const x: integer): integer;
+class function TEngineMapBlockRoutines.MapToFrac(const ACoordinate: integer): integer;
 begin
   // arithmetic shift: the Delphi shr is a logical one
-  result := TFixedMath.ShiftRight(x, MAPBTOFRAC);
+  result := TFixedMath.ShiftRight(ACoordinate, MAPBTOFRAC);
 end;
 {$ENDIF}
 
@@ -330,9 +330,9 @@ end;
 // HITDICE
 //
 //==============================================================================
-function HITDICE(a: integer): integer;
+class function TEngineMapBlockRoutines.HITDICE(ADamage: integer): integer;
 begin
-  result :=  (1 + (P_Random and 7)) * a;
+  result :=  (1 + (TEngineRandomRoutines.P_Random and 7)) * ADamage;
 end;
 
 {$ENDIF}

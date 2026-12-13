@@ -713,7 +713,7 @@ var
   var
     cht_ret: cheatstatus_t;
   begin
-    cht_ret := cht_CheckCheat(cht, key);
+    cht_ret := TEngineCheatRoutines.cht_CheckCheat(cht, key);
     result := cht_ret = cht_acquired;
     if not ateit then
       ateit := (cht_ret in [{cht_pending,} cht_acquired]) // JVAL: 20211101 - Crouch
@@ -969,7 +969,7 @@ begin
       else if check_cheat(@cheat_mus, Chr(ev.data1)) then
       begin
         plyr._message := ShortString(STSTR_MUS);
-        cht_GetParam(@cheat_mus, buf);
+        TEngineCheatRoutines.cht_GetParam(@cheat_mus, buf);
 
         musnum := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
 
@@ -1052,7 +1052,7 @@ begin
       // 'rift' change-level cheat
       else if check_cheat(@cheat_clev, Chr(ev.data1)) then
       begin
-        cht_GetParam(@cheat_clev, buf);
+        TEngineCheatRoutines.cht_GetParam(@cheat_clev, buf);
         if length(buf) >= 2 then
         begin
           plyr._message := ShortString(STSTR_WLEV);
@@ -1068,7 +1068,7 @@ begin
       end
       else if check_cheat(@cheat_scoot, Chr(ev.data1)) then
       begin
-        cht_GetParam(@cheat_scoot, buf);
+        TEngineCheatRoutines.cht_GetParam(@cheat_scoot, buf);
         if length(buf) >= 1 then
         begin
           spot := Ord(buf[1]) - Ord('0');
@@ -2007,49 +2007,49 @@ class procedure TStatusBarRoutines.ST_Init;
 begin
 ////////////////////////////////////////////////////////////////////////////////
 // Now what?
-  cheat_mus.sequence := get_cheatseq_string(cheat_mus_seq);
-  cheat_mus.p := get_cheatseq_string(0);
-  cheat_god.sequence := get_cheatseq_string(cheat_god_seq);
-  cheat_god.p := get_cheatseq_string(0);
-  cheat_ammo.sequence := get_cheatseq_string(cheat_ammo_seq);
-  cheat_ammo.p := get_cheatseq_string(0);
-  cheat_noclip.sequence := get_cheatseq_string(cheat_noclip_seq);
-  cheat_noclip.p := get_cheatseq_string(0);
-  cheat_clev.sequence := get_cheatseq_string(cheat_clev_seq);
-  cheat_clev.p := get_cheatseq_string(0);
-  cheat_mypos.sequence := get_cheatseq_string(cheat_mypos_seq);
-  cheat_mypos.p := get_cheatseq_string(0);
-  cheat_scoot.sequence := get_cheatseq_string(cheat_scoot_seq);
-  cheat_scoot.p := get_cheatseq_string(0);
-  cheat_nuke.sequence := get_cheatseq_string(cheat_nuke_seq);
-  cheat_nuke.p := get_cheatseq_string(0);
-  cheat_keys.sequence := get_cheatseq_string(cheat_keys_seq);
-  cheat_keys.p := get_cheatseq_string(0);
-  cheat_stealth.sequence := get_cheatseq_string(cheat_stealth_seq);
-  cheat_stealth.p := get_cheatseq_string(0);
-  cheat_midas.sequence := get_cheatseq_string(cheat_midas_seq);
-  cheat_midas.p := get_cheatseq_string(0);
-  cheat_lego.sequence := get_cheatseq_string(cheat_lego_seq);
-  cheat_lego.p := get_cheatseq_string(0);
-  cheat_dots.sequence := get_cheatseq_string(cheat_dots_seq);
-  cheat_dots.p := get_cheatseq_string(0);
+  cheat_mus.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mus_seq);
+  cheat_mus.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_god.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_god_seq);
+  cheat_god.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_ammo.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_ammo_seq);
+  cheat_ammo.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_noclip.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_noclip_seq);
+  cheat_noclip.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_clev.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_clev_seq);
+  cheat_clev.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_mypos.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_mypos_seq);
+  cheat_mypos.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_scoot.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_scoot_seq);
+  cheat_scoot.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_nuke.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_nuke_seq);
+  cheat_nuke.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_keys.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_keys_seq);
+  cheat_keys.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_stealth.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_stealth_seq);
+  cheat_stealth.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_midas.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_midas_seq);
+  cheat_midas.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_lego.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_lego_seq);
+  cheat_lego.p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_dots.sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_dots_seq);
+  cheat_dots.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
-  cheat_powerup[0].sequence := get_cheatseq_string(cheat_pumpupb_seq);
-  cheat_powerup[0].p := get_cheatseq_string(0);
-  cheat_powerup[1].sequence := get_cheatseq_string(cheat_pumpupi_seq);
-  cheat_powerup[1].p := get_cheatseq_string(0);
-  cheat_powerup[2].sequence := get_cheatseq_string(cheat_pumpupm_seq);
-  cheat_powerup[2].p := get_cheatseq_string(0);
-  cheat_powerup[3].sequence := get_cheatseq_string(cheat_pumpuph_seq);
-  cheat_powerup[3].p := get_cheatseq_string(0);
-  cheat_powerup[4].sequence := get_cheatseq_string(cheat_pumpupp_seq);
-  cheat_powerup[4].p := get_cheatseq_string(0);
-  cheat_powerup[5].sequence := get_cheatseq_string(cheat_pumpups_seq);
-  cheat_powerup[5].p := get_cheatseq_string(0);
-  cheat_powerup[6].sequence := get_cheatseq_string(cheat_pumpupt_seq);
-  cheat_powerup[6].p := get_cheatseq_string(0);
-  cheat_powerup[7].sequence := get_cheatseq_string(cheat_pumpup_seq);
-  cheat_powerup[7].p := get_cheatseq_string(0);
+  cheat_powerup[0].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupb_seq);
+  cheat_powerup[0].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_powerup[1].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupi_seq);
+  cheat_powerup[1].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_powerup[2].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupm_seq);
+  cheat_powerup[2].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_powerup[3].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpuph_seq);
+  cheat_powerup[3].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_powerup[4].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupp_seq);
+  cheat_powerup[4].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_powerup[5].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpups_seq);
+  cheat_powerup[5].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_powerup[6].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpupt_seq);
+  cheat_powerup[6].p := TEngineCheatRoutines.get_cheatseq_string(0);
+  cheat_powerup[7].sequence := TEngineCheatRoutines.get_cheatseq_string(cheat_pumpup_seq);
+  cheat_powerup[7].p := TEngineCheatRoutines.get_cheatseq_string(0);
 
   st_palette := 0;
 
