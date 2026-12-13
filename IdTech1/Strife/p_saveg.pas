@@ -34,15 +34,18 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_saveg;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   DelphiDoom.Engine.Platform.Intf,
-  d_delphi;
+  d_delphi,
+  d_player,
+  p_mobj_h,
+  psi_globals;
 
 //==============================================================================
 // P_ArchivePlayers
@@ -58,7 +61,7 @@ procedure P_ArchivePlayers;
 // P_UnArchivePlayers
 //
 //==============================================================================
-procedure P_UnArchivePlayers(userload: boolean);
+procedure P_UnArchivePlayers(AUserload: boolean);
 
 //==============================================================================
 //
@@ -114,7 +117,7 @@ procedure P_ArchiveMapVariables;
 // P_ArchiveWorldVariables
 //
 //==============================================================================
-procedure P_ArchiveWorldVariables(const fname: string);
+procedure P_ArchiveWorldVariables(const AFname: string);
 
 //==============================================================================
 //
@@ -128,7 +131,7 @@ procedure P_UnArchiveMapVariables;
 // P_UnArchiveWorldVariables
 //
 //==============================================================================
-procedure P_UnArchiveWorldVariables(const fname: string);
+procedure P_UnArchiveWorldVariables(const AFname: string);
 
 //==============================================================================
 //
@@ -163,7 +166,7 @@ procedure P_UnArchiveOverlay;
 // P_ArchiveScreenShot
 //
 //==============================================================================
-procedure P_ArchiveScreenShot(const fname: string);
+procedure P_ArchiveScreenShot(const AFname: string);
 
 //==============================================================================
 //
@@ -185,12 +188,65 @@ var
 //==============================================================================
 procedure P_ConfigureFiles(const AFiles: IEngineFiles);
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface. The old names stay in the interface as one line delegates.
+  /// </summary>
+  TSaveGameRoutines = class sealed
+  strict private
+    class function P_Files: IEngineFiles; static;
+    class procedure PADSAVEP; static;
+    class procedure P_UnArchiveWorld206; static;
+    class function P_UnArchiveOldPmobj(const AMobj: Pmobj_t): boolean; static;
+    class procedure P_ArchiveGlobalVariables(const AVars: TGlobalVariablesList; var ASp: PBytearray); static;
+    class procedure P_UnArchiveGlobalVariables(const AVars: TGlobalVariablesList; var ASp: PBytearray); static;
+  public
+    /// <summary>Writes the players in the game to the save buffer.</summary>
+    class procedure P_ArchivePlayers; static;
+    /// <summary>Reads the players back from the save buffer.</summary>
+    class procedure P_UnArchivePlayers(AUserload: boolean); static;
+    /// <summary>Writes the sectors, lines and sides of the map to the save buffer.</summary>
+    class procedure P_ArchiveWorld; static;
+    /// <summary>Reads the sectors, lines and sides of the map back from the save buffer.</summary>
+    class procedure P_UnArchiveWorld; static;
+    /// <summary>Writes the map objects to the save buffer.</summary>
+    class procedure P_ArchiveThinkers; static;
+    /// <summary>Removes the current thinkers and reads the saved map objects.</summary>
+    class procedure P_UnArchiveThinkers; static;
+    /// <summary>Writes the thinkers of the sector specials to the save buffer.</summary>
+    class procedure P_ArchiveSpecials; static;
+    /// <summary>Reads the thinkers of the sector specials back from the save buffer.</summary>
+    class procedure P_UnArchiveSpecials; static;
+    /// <summary>Writes the map variables to the save buffer.</summary>
+    class procedure P_ArchiveMapVariables; static;
+    /// <summary>Writes the world variables to the file of the saved game.</summary>
+    class procedure P_ArchiveWorldVariables(const AFname: string); static;
+    /// <summary>Reads the map variables back from the save buffer.</summary>
+    class procedure P_UnArchiveMapVariables; static;
+    /// <summary>Reads the world variables from the file of the saved game.</summary>
+    class procedure P_UnArchiveWorldVariables(const AFname: string); static;
+    /// <summary>Writes the state of the map script to the save buffer.</summary>
+    class procedure P_ArchivePSMapScript; static;
+    /// <summary>Reads the state of the map script back from the save buffer.</summary>
+    class procedure P_UnArchivePSMapScript; static;
+    /// <summary>Writes the script overlay to the save buffer.</summary>
+    class procedure P_ArchiveOverlay; static;
+    /// <summary>Reads the script overlay back from the save buffer.</summary>
+    class procedure P_UnArchiveOverlay; static;
+    /// <summary>Writes the picture of the saved game.</summary>
+    class procedure P_ArchiveScreenShot(const AFname: string); static;
+    /// <summary>Declares the records that a saved game keeps whole, with their layout on disk.</summary>
+    class procedure P_DeclareSaveRecords; static;
+    /// <summary>Sets the file services used by the saved games (composition root).</summary>
+    class procedure P_ConfigureFiles(const AFiles: IEngineFiles); static;
+  end;
+
 implementation
 
 uses
   doomdef,
   d_ticcmd,
-  d_player,
   d_think,
   g_game,
   m_fixed,
@@ -208,7 +264,6 @@ uses
   DelphiDoom.Serializer.Intf,
   p_serializer,
   p_setup,
-  p_mobj_h,
   p_mobj,
   p_mobjlist,
   p_tick,
@@ -228,7 +283,6 @@ uses
   p_udmf,
   po_man,
   ps_main,
-  psi_globals,
   psi_overlay,
   r_defs,
   r_data,
@@ -247,1137 +301,9 @@ var
   // given by the composition root
   p_files_ref: IEngineFiles = nil;
 
-//==============================================================================
-//
-// P_DeclareSaveRecords
-//
-// The records that a saved game keeps whole. On disk they have the layout of the
-// 32 bit program (a pointer is 4 bytes): see P_ConfigureSaveRecords. A field whose
-// type has no name and holds pointers, or comes before a pointer, is described here.
-//
-//==============================================================================
-procedure P_DeclareSaveRecords;
-var
-  recs: IDiskLayouts;
-begin
-  recs := P_SaveRecords;
-  recs.DescribeArray(TypeInfo(acs_t), 'vars', TypeInfo(integer), Length(Pacs_t(nil).vars));
-  recs.DescribeArray(TypeInfo(player_t), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
-  recs.DescribeArray(TypeInfo(player_t121), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
-  recs.DescribeArray(TypeInfo(player_t122), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
-  recs.DescribeArray(TypeInfo(player_t203), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
-  recs.DescribeArray(TypeInfo(player_t205), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
-  recs.DescribeArray(TypeInfo(player_t206), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
-  recs.DescribeArray(TypeInfo(player_t121), 'mapstate', TypeInfo(boolean), 40);
-
-  recs.Declare(TypeInfo(acs_t));
-  recs.Declare(TypeInfo(ceiling_t));
-  recs.Declare(TypeInfo(elevator_t));
-  recs.Declare(TypeInfo(fireflicker_t));
-  recs.Declare(TypeInfo(floormove_t));
-  recs.Declare(TypeInfo(floormove_t206));
-  recs.Declare(TypeInfo(floorWaggle_t));
-  recs.Declare(TypeInfo(friction_t));
-  recs.Declare(TypeInfo(glow_t));
-  recs.Declare(TypeInfo(light_t));
-  recs.Declare(TypeInfo(lightflash_t));
-  recs.Declare(TypeInfo(mobj_t120));
-  recs.Declare(TypeInfo(mobj_t121));
-  recs.Declare(TypeInfo(mobj_t204));
-  recs.Declare(TypeInfo(mobj_t205));
-  recs.Declare(TypeInfo(mobj_t206));
-  recs.Declare(TypeInfo(mobjcustomparam_t));
-  recs.Declare(TypeInfo(phase_t));
-  recs.Declare(TypeInfo(pillar_t));
-  recs.Declare(TypeInfo(plat_t));
-  recs.Declare(TypeInfo(player_t));
-  recs.Declare(TypeInfo(player_t121));
-  recs.Declare(TypeInfo(player_t122));
-  recs.Declare(TypeInfo(player_t203));
-  recs.Declare(TypeInfo(player_t205));
-  recs.Declare(TypeInfo(player_t206));
-  recs.Declare(TypeInfo(playertracehistory_t));
-  recs.Declare(TypeInfo(polydoor_t));
-  recs.Declare(TypeInfo(polyevent_t));
-  recs.Declare(TypeInfo(pusher_t));
-  recs.Declare(TypeInfo(scroll_t));
-  recs.Declare(TypeInfo(slidedoor_t));
-  recs.Declare(TypeInfo(strobe_t));
-  recs.Declare(TypeInfo(vldoor_t));
-end;
-
-//==============================================================================
-//
-// P_ConfigureFiles
-//
-//==============================================================================
-procedure P_ConfigureFiles(const AFiles: IEngineFiles);
-begin
-  p_files_ref := AFiles;
-end;
-
-//==============================================================================
-//
-// P_Files
-//
-//==============================================================================
-function P_Files: IEngineFiles;
-begin
-  if p_files_ref = nil then
-    I_Error('P_ConfigureFiles() was not called: the files are missing');
-  result := p_files_ref;
-end;
-
-
-//==============================================================================
-// PADSAVEP
-//
-// Pads save_p to a 4-byte boundary
-//  so that the load/save works on SGI&Gecko.
-//
-//==============================================================================
-procedure PADSAVEP;
-begin
-  if savegameversion < VERSION122 then
-    save_p := PByteArray(NativeInt(save_p) + ((4 - (NativeInt(save_p) and 3) and 3)));
-end;
-
-//==============================================================================
-//
-// P_ArchivePlayers
-//
-//==============================================================================
-procedure P_ArchivePlayers;
-var
-  i: integer;
-  j: integer;
-  dest: Pplayer_t;
-begin
-  for i := 0 to MAXPLAYERS - 1 do
-  begin
-    if not TGameSession.PlayerInGame[i] then
-      continue;
-
-    PADSAVEP;
-
-    dest := P_ReserveRecord(pointer(save_p), TypeInfo(player_t), @TGameSession.Players[i]);
-    for j := 0 to Ord(NUMPSPRITES) - 1 do
-      if dest.psprites[j].state <> nil then
-        dest.psprites[j].state := Pstate_t(pDiff(dest.psprites[j].state, @states[0], SizeOf(dest.psprites[j].state^)));
-    if dest.lastdialogtalker <> nil then
-      dest.lastdialogtalker := Pmobj_t(dest.lastdialogtalker.key);
-    if dest.plinetarget <> nil then
-      dest.plinetarget := Pmobj_t(dest.plinetarget.key);
-
-    // JVAL: 20211224 - Save player history
-    P_PutRecord(pointer(save_p), TypeInfo(playertracehistory_t), @playerhistory[i]);
-  end;
-
-  // the copies of the records go to their places in the buffer
-  P_CommitRecords;
-end;
-
-//==============================================================================
-//
-// P_UnArchivePlayers
-//
-//==============================================================================
-procedure P_UnArchivePlayers(userload: boolean);
-var
-  i: integer;
-  j: integer;
-begin
-  for i := 0 to MAXPLAYERS - 1 do
-  begin
-    if not TGameSession.PlayerInGame[i] then
-      continue;
-
-    PADSAVEP;
-
-    if savegameversion >= VERSION207 then
-    begin
-      if userload then
-        P_UnpackRecord(TypeInfo(player_t), save_p, @TGameSession.Players[i]);
-      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t)));
-    end
-    else if savegameversion >= VERSION206 then
-    begin
-      if userload then
-      begin
-        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[i], TypeInfo(player_t206));
-
-        // version 207
-        TGameSession.Players[i].oldcrouch := 0;
-        TGameSession.Players[i].lastongroundtime := 0;
-        TGameSession.Players[i].lastautocrouchtime := 0;
-        TGameSession.Players[i].crouchheight := 0;
-        TGameSession.Players[i].plinetarget := nil;
-        TGameSession.Players[i].pcrosstic := 0;
-        TGameSession.Players[i].nextfire := 0;
-      end;
-      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t206)));
-      P_ClearPlayerHistory(@TGameSession.Players[i]);
-    end
-    else if savegameversion >= VERSION204 then
-    begin
-      if userload then
-      begin
-        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[i], TypeInfo(player_t205));
-
-        TGameSession.Players[i].nextoof := 0;
-        TGameSession.Players[i].lastdialogtalker := nil;
-        if TGameSession.Players[i].quaketics > 0 then
-          TGameSession.Players[i].quakeintensity := FRACUNIT
-        else
-          TGameSession.Players[i].quakeintensity := 0;
-
-        // version 207
-        TGameSession.Players[i].oldcrouch := 0;
-        TGameSession.Players[i].lastongroundtime := 0;
-        TGameSession.Players[i].lastautocrouchtime := 0;
-        TGameSession.Players[i].crouchheight := 0;
-        TGameSession.Players[i].plinetarget := nil;
-        TGameSession.Players[i].pcrosstic := 0;
-        TGameSession.Players[i].nextfire := 0;
-      end;
-      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t205)));
-      P_ClearPlayerHistory(@TGameSession.Players[i]);
-    end
-    else if savegameversion = VERSION203 then
-    begin
-      if userload then
-      begin
-        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[i], TypeInfo(player_t203));
-
-        TGameSession.Players[i].nextoof := 0;
-        TGameSession.Players[i].lastdialogtalker := nil;
-        if TGameSession.Players[i].quaketics > 0 then
-          TGameSession.Players[i].quakeintensity := FRACUNIT
-        else
-          TGameSession.Players[i].quakeintensity := 0;
-
-        // version 207
-        TGameSession.Players[i].oldcrouch := 0;
-        TGameSession.Players[i].lastongroundtime := 0;
-        TGameSession.Players[i].lastautocrouchtime := 0;
-        TGameSession.Players[i].crouchheight := 0;
-        TGameSession.Players[i].plinetarget := nil;
-        TGameSession.Players[i].pcrosstic := 0;
-        TGameSession.Players[i].nextfire := 0;
-      end;
-      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t203)));
-      P_ClearPlayerHistory(@TGameSession.Players[i]);
-    end
-    else if savegameversion = VERSION122 then
-    begin
-      if userload then
-      begin
-        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[i], TypeInfo(player_t122));
-        TGameSession.Players[i].laddertics := 0;
-        TGameSession.Players[i].viewbob := TGameSession.Players[i].bob;
-        TGameSession.Players[i].slopetics := 0; // JVAL: Slopes
-        TGameSession.Players[i].oldviewz := TGameSession.Players[i].viewz;
-        TGameSession.Players[i].teleporttics := 0;
-        TGameSession.Players[i].quaketics := 0;
-        TGameSession.Players[i].lookdir16 := TGameSession.Players[i].lookdir * 16;
-        Pticcmd_t202(@TGameSession.Players[i].cmd)^ := TGameSession.Players[i].cmd202;
-        TGameSession.Players[i].cmd.lookupdown16 := TGameSession.Players[i].cmd.lookupdown * 256;
-        TGameSession.Players[i].nextoof := 0;
-        TGameSession.Players[i].lastdialogtalker := nil;
-        TGameSession.Players[i].quakeintensity := 0;
-
-        // version 207
-        TGameSession.Players[i].oldcrouch := 0;
-        TGameSession.Players[i].lastongroundtime := 0;
-        TGameSession.Players[i].lastautocrouchtime := 0;
-        TGameSession.Players[i].crouchheight := 0;
-        TGameSession.Players[i].plinetarget := nil;
-        TGameSession.Players[i].pcrosstic := 0;
-        TGameSession.Players[i].nextfire := 0;
-      end;
-      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t122)));
-      P_ClearPlayerHistory(@TGameSession.Players[i]);
-    end
-    else if savegameversion <= VERSION121 then
-    begin
-      if userload then
-      begin
-        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[i], TypeInfo(player_t121));
-        TGameSession.Players[i].laddertics := 0;
-        TGameSession.Players[i].viewbob := TGameSession.Players[i].bob;
-        TGameSession.Players[i].slopetics := 0; // JVAL: Slopes
-        TGameSession.Players[i].oldviewz := TGameSession.Players[i].viewz;
-        TGameSession.Players[i].teleporttics := 0;
-        TGameSession.Players[i].quaketics := 0;
-        TGameSession.Players[i].lookdir16 := TGameSession.Players[i].lookdir * 16;
-        Pticcmd_t202(@TGameSession.Players[i].cmd)^ := TGameSession.Players[i].cmd202;
-        TGameSession.Players[i].cmd.lookupdown16 := TGameSession.Players[i].cmd.lookupdown * 256;
-        TGameSession.Players[i].nextoof := 0;
-        TGameSession.Players[i].lastdialogtalker := nil;
-        TGameSession.Players[i].quakeintensity := 0;
-
-        // version 207
-        TGameSession.Players[i].oldcrouch := 0;
-        TGameSession.Players[i].lastongroundtime := 0;
-        TGameSession.Players[i].lastautocrouchtime := 0;
-        TGameSession.Players[i].crouchheight := 0;
-        TGameSession.Players[i].plinetarget := nil;
-        TGameSession.Players[i].pcrosstic := 0;
-        TGameSession.Players[i].nextfire := 0;
-      end;
-      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t121)));
-      P_ClearPlayerHistory(@TGameSession.Players[i]);
-    end
-    else
-      I_Error('P_UnArchivePlayers(): Unsupported saved game version: %d', [savegameversion]);
-
-    // will be set when unarc thinker
-    TGameSession.Players[i].mo := nil;
-    TGameSession.Players[i]._message := '';
-    TGameSession.Players[i].attacker := nil;
-
-    if userload then
-      for j := 0 to Ord(NUMPSPRITES) - 1 do
-        if TGameSession.Players[i].psprites[j].state <> nil then
-          TGameSession.Players[i].psprites[j].state := @states[NativeInt(TGameSession.Players[i].psprites[j].state)];
-
-    // JVAL: 202111224 - Load player history
-    if savegameversion >= VERSION207 then
-    begin
-      P_GetRecord(pointer(save_p), TypeInfo(playertracehistory_t), @playerhistory[i]);
-    end;
-  end;
-end;
-
-//==============================================================================
-//
-// P_ArchiveWorld
-//
-//==============================================================================
-procedure P_ArchiveWorld;
-var
-  i: integer;
-  j: integer;
-  sec: Psector_t;
-  li: Pline_t;
-  si: Pside_t;
-  levelinf: Plevelinfo_t;
-
-  procedure _put_char8(const c8: char8_t);
-  var
-    ii: integer;
-    b: byte;
-  begin
-    for ii := 0 to 7 do
-    begin
-      b := Ord(c8[ii]);
-      save_p[0] := b;
-      save_p := @save_p[1];
-      if b = 0 then
-        break;
-    end;
-  end;
-
-begin
-  levelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
-  _put_char8(levelinf.musname);
-  _put_char8(levelinf.skyflat);
-
-  // do sectors
-  i := 0;
-  while i < numsectors do
-  begin
-    sec := Psector_t(@sectors[i]);
-    save_p := @save_p[SectorSerializer.SaveToMem(save_p, sec, $FFFF)];
-
-    _put_char8(flats[sec.floorpic].name);
-    _put_char8(flats[sec.ceilingpic].name);
-
-    for j := 0 to sec.num_saffectees - 1 do
-    begin
-      PInteger(save_p)^ := sec.saffectees[j];
-      save_p := @save_p[4];
-    end;
-
-    inc(i);
-  end;
-
-  // do lines
-  i := 0;
-  while i < numlines do
-  begin
-    li := Pline_t(@lines[i]);
-
-    save_p := @save_p[LineSerializer.SaveToMem(save_p, li, $FFFF)];
-
-    inc(i);
-  end;
-
-  // do sides
-  i := 0;
-  while i < numsides do
-  begin
-    si := @sides[i];
-
-    save_p := @save_p[SideSerializer.SaveToMem(save_p, si, $FFFF)];
-
-    _put_char8(R_NameForSideTexture(si.toptexture));
-    _put_char8(R_NameForSideTexture(si.bottomtexture));
-    _put_char8(R_NameForSideTexture(si.midtexture));
-
-    inc(i);
-  end;
-
-  // JVAL: 20220216 - Polyobjs
-  PInteger(save_p)^ := po_NumPolyobjs;
-  save_p := @save_p[4];
-  for i := 0 to po_NumPolyobjs - 1 do
-  begin
-    PInteger(save_p)^ := polyobjs[i].tag;
-    save_p := @save_p[4];
-    PLongWord(save_p)^ := polyobjs[i].angle;
-    save_p := @save_p[4];
-    PInteger(save_p)^ := polyobjs[i].startSpot.x;
-    save_p := @save_p[4];
-    PInteger(save_p)^ := polyobjs[i].startSpot.y;
-    save_p := @save_p[4];
-  end;
-end;
-
-//==============================================================================
-//
-// P_UnArchiveWorld206
-//
-//==============================================================================
-procedure P_UnArchiveWorld206;
-var
-  i: integer;
-  j: integer;
-  sec: Psector_t;
-  li: Pline_t;
-  si: Pside_t;
-  get: PSmallIntArray;
-  levelinf: Plevelinfo_t;
-begin
-  get := PSmallIntArray(save_p);
-
-  if savegameversion >= VERSION205 then
-  begin
-    levelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
-    levelinf.musname := Pchar8_t(get)^;
-    get := @get[SizeOf(char8_t) div SizeOf(SmallInt)];
-    levelinf.skyflat := Pchar8_t(get)^;
-    get := @get[SizeOf(char8_t) div SizeOf(SmallInt)];
-  end;
-
-  // do sectors
-  i := 0;
-  while i < numsectors do
-  begin
-    sec := Psector_t(@sectors[i]);
-
-    if savegameversion <= VERSION121 then
-    begin
-      sec.floorheight := get[0] * FRACUNIT;
-      get := @get[1];
-      sec.ceilingheight := get[0] * FRACUNIT;
-      get := @get[1];
-      sec.floorpic := get[0];
-      get := @get[1];
-      sec.ceilingpic := get[0];
-      get := @get[1];
-    end
-    else
-    begin
-      sec.floorheight := PInteger(get)^;
-      get := @get[2];
-      sec.ceilingheight := PInteger(get)^;
-      get := @get[2];
-      sec.floorpic := R_FlatNumForName(Pchar8_t(get)^);
-      get := @get[SizeOf(char8_t) div SizeOf(SmallInt)];
-      sec.ceilingpic := R_FlatNumForName(Pchar8_t(get)^);
-      get := @get[SizeOf(char8_t) div SizeOf(SmallInt)];
-    end;
-
-    sec.lightlevel := get[0];
-    get := @get[1];
-    sec.special := get[0]; // needed?
-    get := @get[1];
-    sec.tag := get[0]; // needed?
-    get := @get[1];
-    sec.floordata := nil;
-    sec.ceilingdata := nil;
-    sec.lightingdata := nil;
-    sec.soundtarget := nil;
-
-    if savegameversion <= VERSION121 then
-    begin
-      sec.floor_xoffs := get[0] * FRACUNIT;
-      get := @get[1];
-      sec.floor_yoffs := get[0] * FRACUNIT;
-      get := @get[1];
-      sec.ceiling_xoffs := get[0] * FRACUNIT;
-      get := @get[1];
-      sec.ceiling_yoffs := get[0] * FRACUNIT;
-      get := @get[1];
-      sec.midsec := -1;
-      sec.midline := -1;
-    end
-    else
-    begin
-      sec.floor_xoffs := PInteger(get)^;
-      get := @get[2];
-      sec.floor_yoffs := PInteger(get)^;
-      get := @get[2];
-      sec.ceiling_xoffs := PInteger(get)^;
-      get := @get[2];
-      sec.ceiling_yoffs := PInteger(get)^;
-      get := @get[2];
-      sec.renderflags := PLongWord(get)^;
-      get := @get[2];
-      sec.flags := PLongWord(get)^;
-      get := @get[2];
-      sec.midsec := PInteger(get)^;
-      get := @get[2];
-      sec.midline := PInteger(get)^;
-      get := @get[2];
-    end;
-
-    // JVAL: sector gravity (VERSION 204)
-    if savegameversion >= VERSION204 then
-    begin
-      sec.gravity := PInteger(get)^;
-      get := @get[2];
-    end
-    else
-      sec.gravity := GRAVITY;
-
-    // JVAL: 20200221 - Texture angle
-    if savegameversion > VERSION205 then
-    begin
-      sec.floorangle := PLongWord(get)^;
-      get := @get[2];
-      sec.flooranglex := PInteger(get)^;
-      get := @get[2];
-      sec.floorangley := PInteger(get)^;
-      get := @get[2];
-      sec.ceilingangle := PLongWord(get)^;
-      get := @get[2];
-      sec.ceilinganglex := PInteger(get)^;
-      get := @get[2];
-      sec.ceilingangley := PInteger(get)^;
-      get := @get[2];
-
-      // JVAL: 20200522 - Slope values
-      sec.fa := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-      sec.fb := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-      sec.fd := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-      sec.fic := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-      sec.ca := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-      sec.cb := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-      sec.cd := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-      sec.cic := Pfloat(get)^;
-      get := @get[SizeOf(float) div 2];
-    end
-    else
-    begin
-      sec.floorangle := 0;
-      sec.flooranglex := 0;
-      sec.floorangley := 0;
-      sec.ceilingangle := 0;
-      sec.ceilinganglex := 0;
-      sec.ceilingangley := 0;
-    end;
-
-    if savegameversion >= VERSION122 then
-    begin
-      sec.num_saffectees := PInteger(get)^;
-      get := @get[2];
-      sec.saffectees := Z_Realloc(sec.saffectees, sec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
-      for j := 0 to sec.num_saffectees - 1 do
-      begin
-        sec.saffectees[j] := PInteger(get)^;
-        get := @get[2];
-      end;
-    end;
-
-
-    sec.moreids := [];
-    if IsIntegerInRange(sec.tag, 0, 255) then
-      Include(sec.moreids, sec.tag);
-    sec.seqType := 0;
-    sec.lightninglightlevel := 255;
-    sec.windthrust := 0;
-    sec.windangle := 0;
-
-    sec.touching_thinglist := nil;
-    sec.floordata := nil;
-    sec.ceilingdata := nil;
-    sec.lightingdata := nil;
-    sec.soundtarget := nil;
-    sec.specialdata := nil;
-    sec.iSectorID := i; // JVAL: 3d Floors
-    inc(i);
-  end;
-
-  // do lines
-  i := 0;
-  while i < numlines do
-  begin
-    li := Pline_t(@lines[i]);
-    li.flags := get[0];
-    get := @get[1];
-    li.special := get[0];
-    get := @get[1];
-    li.tag := get[0];
-    get := @get[1];
-    if savegameversion >= VERSION122 then
-    begin
-      li.renderflags := PLongWord(get)^;
-      get := @get[2];
-    end;
-
-    li.arg1 := 0;
-    li.arg2 := 0;
-    li.arg3 := 0;
-    li.arg4 := 0;
-    li.arg5 := 0;
-    li.activators := 0;
-    li.moreids := [];
-    if IsIntegerInRange(li.tag, 0, 255) then
-      Include(li.moreids, li.tag);
-
-    for j := 0 to 1 do
-    begin
-      if li.sidenum[j] = -1 then
-        continue;
-      si := @sides[li.sidenum[j]];
-
-      if savegameversion <= VERSION121 then
-      begin
-        si.textureoffset := get[0] * FRACUNIT;
-        get := @get[1];
-        si.rowoffset := get[0] * FRACUNIT;
-        get := @get[1];
-        si.toptexture := get[0];
-        get := @get[1];
-        si.bottomtexture := get[0];
-        get := @get[1];
-        si.midtexture := get[0];
-        get := @get[1];
-      end
-      else
-      begin
-        si.textureoffset := PInteger(get)^;
-        get := @get[2];
-        si.rowoffset := PInteger(get)^;
-        get := @get[2];
-
-        si.toptexture := R_SafeTextureNumForName(Pchar8_t(get)^);
-        if si.toptexture = 0 then
-          si.toptexture := -1 - R_CustomColorMapForName(Pchar8_t(get)^);
-        get := @get[SizeOf(char8_t) div SizeOf(SmallInt)];
-
-        si.bottomtexture := R_SafeTextureNumForName(Pchar8_t(get)^);
-        if si.bottomtexture = 0 then
-          si.bottomtexture := -1 - R_CustomColorMapForName(Pchar8_t(get)^);
-        get := @get[SizeOf(char8_t) div SizeOf(SmallInt)];
-
-        si.midtexture := R_SafeTextureNumForName(Pchar8_t(get)^);
-        if si.midtexture = 0 then
-          si.midtexture := -1 - R_CustomColorMapForName(Pchar8_t(get)^);
-        get := @get[SizeOf(char8_t) div SizeOf(SmallInt)];
-      end;
-
-      si.toptextureoffset := 0;
-      si.bottomtextureoffset := 0;
-      si.midtextureoffset := 0;
-      si.toprowoffset := 0;
-      si.bottomrowoffset := 0;
-      si.midrowoffset := 0;
-      si.flags := 0;
-
-    end;
-    inc(i);
-  end;
-  save_p := PByteArray(get);
-end;
-
-//==============================================================================
-//
-// P_UnArchiveWorld
-//
-//==============================================================================
-procedure P_UnArchiveWorld;
-var
-  i: integer;
-  j: integer;
-  sec: Psector_t;
-  li: Pline_t;
-  si: Pside_t;
-  levelinf: Plevelinfo_t;
-  deltaX: fixed_t;
-  deltaY: fixed_t;
-  tex: char8_t;
-
-  function _get_char8: char8_t;
-  var
-    ii: integer;
-    ch: AnsiChar;
-  begin
-    for ii := 0 to 7 do
-      result[ii] := #0;
-    for ii := 0 to 7 do
-    begin
-      ch := AnsiChar(save_p[0]);
-      result[ii] := ch;
-      save_p := @save_p[1];
-      if ch = #0 then
-        break;
-    end;
-  end;
-
-begin
-  if savegameversion <= VERSION206 then
-  begin
-    P_UnArchiveWorld206;
-    exit;
-  end;
-
-  levelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
-  levelinf.musname := _get_char8;
-  levelinf.skyflat := _get_char8;
-
-  // do sectors
-  i := 0;
-  while i < numsectors do
-  begin
-    sec := Psector_t(@sectors[i]);
-
-    save_p := @save_p[SectorSerializer.LoadFromMem(save_p, sec, $FFFF)];
-
-    sec.floorpic := R_FlatNumForName(string(_get_char8));
-    sec.ceilingpic := R_FlatNumForName(string(_get_char8));
-
-    sec.saffectees := Z_Realloc(sec.saffectees, sec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
-    for j := 0 to sec.num_saffectees - 1 do
-    begin
-      sec.saffectees[j] := PInteger(save_p)^;
-      save_p := @save_p[4];
-    end;
-
-    sec.touching_thinglist := nil;
-    sec.floordata := nil;
-    sec.ceilingdata := nil;
-    sec.lightingdata := nil;
-    sec.specialdata := nil;
-    sec.soundtarget := nil;
-    sec.iSectorID := i; // JVAL: 3d Floors
-
-    inc(i);
-  end;
-
-  // do lines
-  i := 0;
-  while i < numlines do
-  begin
-    li := Pline_t(@lines[i]);
-
-    save_p := @save_p[LineSerializer.LoadFromMem(save_p, li, $FFFF)];
-
-    inc(i);
-  end;
-
-  // do lines
-  i := 0;
-  while i < numsides do
-  begin
-    si := Pside_t(@sides[i]);
-
-    save_p := @save_p[SideSerializer.LoadFromMem(save_p, si, $FFFF)];
-
-    tex := _get_char8;
-    si.toptexture := R_SafeTextureNumForName(string(tex));
-    if si.toptexture = 0 then
-      si.toptexture := -1 - R_CustomColorMapForName(string(tex));
-
-    tex := _get_char8;
-    si.bottomtexture := R_SafeTextureNumForName(string(tex));
-    if si.bottomtexture = 0 then
-      si.bottomtexture := -1 - R_CustomColorMapForName(string(tex));
-
-    tex := _get_char8;
-    si.midtexture := R_SafeTextureNumForName(string(tex));
-    if si.midtexture = 0 then
-      si.midtexture := -1 - R_CustomColorMapForName(string(tex));
-
-    inc(i);
-  end;
-
-  // JVAL: 20220216 - Polyobjs
-  if PInteger(save_p)^ <> po_NumPolyobjs then
-    I_Error('P_UnArchiveWorld(): Invalid number of polyobjs (%d should be %d)', [PInteger(save_p)^, po_NumPolyobjs]);
-  save_p := @save_p[4];
-  for i := 0 to po_NumPolyobjs - 1 do
-  begin
-    if PInteger(save_p)^ <> polyobjs[i].tag then
-      I_Error('P_UnArchiveWorld(): Invalid polyobj tag');
-    save_p := @save_p[4];
-    TPolyobjRoutines.PO_RotatePolyobj(polyobjs[i].tag, PLongWord(save_p)^);
-    save_p := @save_p[4];
-    deltaX := PInteger(save_p)^ - polyobjs[i].startSpot.x;
-    save_p := @save_p[4];
-    deltaY := PInteger(save_p)^ - polyobjs[i].startSpot.y;
-    save_p := @save_p[4];
-    TPolyobjRoutines.PO_MovePolyobj(polyobjs[i].tag, deltaX, deltaY);
-    polyobjs[i].prevangle := polyobjs[i].angle; // Interpolation
-    polyobjs[i].prevx := polyobjs[i].startSpot.x;
-    polyobjs[i].prevy := polyobjs[i].startSpot.y;
-  end;
-end;
-
-//
-// Thinkers
-//
 type
   thinkerclass_t = (tc_end, tc_mobj);
 
-//==============================================================================
-//
-// P_ArchiveThinkers
-//
-//==============================================================================
-procedure P_ArchiveThinkers;
-var
-  th: Pthinker_t;
-  mobj: Pmobj_t;
-  parm: Pmobjcustomparam_t;
-begin
-  // save off the current thinkers
-  th := TTickRoutines.P_ThinkerHead.next;
-  while th <> TTickRoutines.P_ThinkerHead do
-  begin
-    if @th._function.acp1 = @P_MobjThinker then
-    begin
-      save_p[0] := Ord(tc_mobj);
-      save_p := @save_p[1];
-      PADSAVEP;
-
-      mobj := Pmobj_t(th);
-      save_p := @save_p[MobjSerializer.SaveToMem(save_p, mobj, $FFFF)];
-
-      parm := mobj.customparams;
-      while parm <> nil do
-      begin
-        P_ReserveRecord(pointer(save_p), TypeInfo(mobjcustomparam_t), parm);
-        parm := parm.next;
-      end;
-    end;
-    th := th.next;
-  end;
-
-  // add a terminating marker
-  save_p[0] := Ord(tc_end);
-  save_p := @save_p[1];
-
-  // the copies of the records go to their places in the buffer
-  P_CommitRecords;
-end;
-
-//==============================================================================
-//
-// P_UnArchiveOldPmobj
-//
-//==============================================================================
-function P_UnArchiveOldPmobj(const amobj: Pmobj_t): boolean;
-var
-  mobj206: mobj_t206;
-  mobj: Pmobj_t206;
-  m: TDMemoryStream;
-begin
-  ZeroMemory(amobj, SizeOf(mobj_t));
-  ZeroMemory(@mobj206, SizeOf(mobj_t206));
-  mobj := @mobj206;
-  if savegameversion = VERSION206 then
-  begin
-    if savegameversionhack = 0 then
-    begin
-      P_GetRecord(pointer(save_p), TypeInfo(mobj_t206), mobj);
-    end
-    else
-    begin
-      P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), mobj, TypeInfo(mobj_t205));
-
-      // version 206
-      mobj.mass := mobjinfo[Ord(mobj._type)].mass;
-      mobj.args[0] := 0;
-      mobj.args[1] := 0;
-      mobj.args[2] := 0;
-      mobj.args[3] := 0;
-      mobj.args[4] := 0;
-      mobj.special := 0;
-      mobj.master := nil;
-      mobj.WeaveIndexXY := 0;
-      mobj.WeaveIndexZ := 0;
-    end;
-
-    result := true;
-  end
-  else if savegameversion >= VERSION205 then
-  begin
-    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), mobj, TypeInfo(mobj_t205));
-
-    // version 206
-    mobj.mass := mobjinfo[Ord(mobj._type)].mass;
-    mobj.args[0] := 0;
-    mobj.args[1] := 0;
-    mobj.args[2] := 0;
-    mobj.args[3] := 0;
-    mobj.args[4] := 0;
-    mobj.special := 0;
-    mobj.master := nil;
-    mobj.WeaveIndexXY := 0;
-    mobj.WeaveIndexZ := 0;
-
-    result := true;
-  end
-  else if savegameversion >= VERSION122 then
-  begin
-    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), mobj, TypeInfo(mobj_t204));
-
-    mobj.lightvalidcount := 0;
-    mobj.scale := FRACUNIT;
-    mobj.pushfactor := FRACUNIT div 4;
-    mobj.gravity := FRACUNIT;
-    mobj.flags3_ex := 0;
-    mobj.flags4_ex := 0;
-    mobj.rendervalidcount := 0;
-
-    // version 206
-    mobj.mass := mobjinfo[Ord(mobj._type)].mass;
-    mobj.args[0] := 0;
-    mobj.args[1] := 0;
-    mobj.args[2] := 0;
-    mobj.args[3] := 0;
-    mobj.args[4] := 0;
-    mobj.special := 0;
-    mobj.master := nil;
-    mobj.WeaveIndexXY := 0;
-    mobj.WeaveIndexZ := 0;
-
-    result := true;
-  end
-  else if savegameversion = VERSION121 then
-  begin
-    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), mobj, TypeInfo(mobj_t121));
-
-    mobj.dropitem := 0;
-
-    mobj.lightvalidcount := 0;
-    mobj.scale := FRACUNIT;
-    mobj.pushfactor := FRACUNIT div 4;
-    mobj.gravity := FRACUNIT;
-    mobj.flags3_ex := 0;
-    mobj.flags4_ex := 0;
-    mobj.rendervalidcount := 0;
-
-    // version 206
-    mobj.mass := mobjinfo[Ord(mobj._type)].mass;
-    mobj.args[0] := 0;
-    mobj.args[1] := 0;
-    mobj.args[2] := 0;
-    mobj.args[3] := 0;
-    mobj.args[4] := 0;
-    mobj.special := 0;
-    mobj.master := nil;
-    mobj.WeaveIndexXY := 0;
-    mobj.WeaveIndexZ := 0;
-
-    result := true;
-  end
-  else if savegameversion = VERSION120 then
-  begin
-    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), mobj, TypeInfo(mobj_t120));
-
-    mobj.prevx := mobj.x;
-    mobj.prevy := mobj.y;
-    mobj.prevz := mobj.z;
-    mobj.nextx := mobj.x;
-    mobj.nexty := mobj.y;
-    mobj.nextz := mobj.z;
-    mobj.prevangle := mobj.angle;
-    mobj.nextangle := mobj.angle;
-    mobj.intrplcnt := 0;
-
-    mobj.dropitem := 0;
-
-    mobj.lightvalidcount := 0;
-    mobj.scale := FRACUNIT;
-    mobj.pushfactor := FRACUNIT div 4;
-    mobj.gravity := FRACUNIT;
-    mobj.flags3_ex := 0;
-    mobj.flags4_ex := 0;
-    mobj.rendervalidcount := 0;
-
-    // version 206
-    mobj.mass := mobjinfo[Ord(mobj._type)].mass;
-    mobj.args[0] := 0;
-    mobj.args[1] := 0;
-    mobj.args[2] := 0;
-    mobj.args[3] := 0;
-    mobj.args[4] := 0;
-    mobj.special := 0;
-    mobj.master := nil;
-    mobj.WeaveIndexXY := 0;
-    mobj.WeaveIndexZ := 0;
-
-    result := true;
-  end
-  else
-    result := false;
-  if result then
-  begin
-    m := TDMemoryStream.Create;
-    MobjSerializer206.SaveToStream(m, mobj, $FFFF);
-    MobjSerializer.LoadFromMem(m.Memory, amobj, m.Size);
-    m.Free;
-  end;
-end;
-
-//==============================================================================
-//
-// P_UnArchiveThinkers
-//
-//==============================================================================
-procedure P_UnArchiveThinkers;
-var
-  i: integer;
-  tclass: byte;
-  currentthinker: Pthinker_t;
-  next: Pthinker_t;
-  mobj: Pmobj_t;
-  parm: mobjcustomparam_t;
-begin
-  // remove all the current thinkers
-  currentthinker := TTickRoutines.P_ThinkerHead.next;
-  while currentthinker <> TTickRoutines.P_ThinkerHead do
-  begin
-    next := currentthinker.next;
-
-    if @currentthinker._function.acp1 = @P_MobjThinker then
-      P_RemoveMobj(Pmobj_t(currentthinker))
-    else
-      Z_Free(currentthinker);
-
-    currentthinker := next;
-  end;
-  TTickRoutines.P_InitThinkers;
-
-  // read in saved thinkers
-  while true do
-  begin
-    tclass := save_p[0];
-    save_p := @save_p[1];
-    case tclass of
-      Ord(tc_end):
-        begin
-          if savegameversion <> VERSION120 then
-          begin
-            currentthinker := TTickRoutines.P_ThinkerHead.next;
-            while currentthinker <> TTickRoutines.P_ThinkerHead do
-            begin
-              next := currentthinker.next;
-
-              if @currentthinker._function.acp1 = @P_MobjThinker then
-              begin
-                Pmobj_t(currentthinker).target := P_FindMobjFromKey(NativeInt(Pmobj_t(currentthinker).target));
-                Pmobj_t(currentthinker).tracer := P_FindMobjFromKey(NativeInt(Pmobj_t(currentthinker).tracer));
-                Pmobj_t(currentthinker).master := P_FindMobjFromKey(NativeInt(Pmobj_t(currentthinker).master));
-              end;
-
-              currentthinker := next;
-            end;
-
-            for i := 0 to MAXPLAYERS - 1 do
-              if TGameSession.PlayerInGame[i] then
-              begin
-                if TGameSession.Players[i].lastdialogtalker <> nil then
-                  TGameSession.Players[i].lastdialogtalker := P_FindMobjFromKey(NativeInt(TGameSession.Players[i].lastdialogtalker));
-                if TGameSession.Players[i].plinetarget <> nil then
-                  TGameSession.Players[i].plinetarget := P_FindMobjFromKey(NativeInt(TGameSession.Players[i].plinetarget));
-              end;
-          end;
-          exit; // end of list
-        end;
-
-      Ord(tc_mobj):
-        begin
-          PADSAVEP;
-          mobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
-
-          if savegameversion >= VERSION207 then
-            save_p := @save_p[MobjSerializer.LoadFromMem(save_p, mobj, $FFFF)]
-          else if not P_UnArchiveOldPmobj(mobj) then
-            I_Error('P_UnArchiveThinkers(): Unsupported saved game version: %d', [savegameversion]);
-
-          mobj.validcount := 0;
-          mobj.lightvalidcount := 0;
-          mobj.rendervalidcount := 0;
-
-          if mobj.key < 1 then
-            mobj.key := P_GenGlobalMobjKey;
-          P_NotifyMobjKey(mobj);
-
-          mobj.state := @states[NativeInt(mobj.state)];
-          mobj.prevstate := @states[NativeInt(mobj.prevstate)];
-          if savegameversion <= VERSION120 then
-          begin
-            mobj.target := nil;
-            mobj.tracer := nil;
-            mobj.master := nil;
-          end;
-          mobj.touching_sectorlist := nil;
-
-          if mobj.customparams <> nil then
-          begin
-            mobj.customparams := nil;
-            repeat
-              P_GetRecord(pointer(save_p), TypeInfo(mobjcustomparam_t), @parm);
-              P_SetMobjCustomParam(mobj, parm.name, parm.value);
-            until parm.next = nil;
-          end;
-
-          if mobj.player <> nil then
-          begin
-            mobj.player := @TGameSession.Players[NativeInt(mobj.player) - 1];
-
-            Pplayer_t(mobj.player).mo := mobj;
-          end;
-
-          R_InitMobjTranslation(mobj);
-          TMapUtilRoutines.P_SetThingPosition(mobj);
-          mobj.info := @mobjinfo[Ord(mobj._type)];
-          mobj.floorz := T3dFloorRoutines.P_3dFloorHeight(mobj);
-          mobj.ceilingz := T3dFloorRoutines.P_3dCeilingHeight(mobj);
-          @mobj.thinker._function.acp1 := @P_MobjThinker;
-          TTickRoutines.P_AddThinker(@mobj.thinker);
-        end;
-      else
-        I_Error('P_UnArchiveThinkers(): Unknown tclass %d in savegame', [tclass]);
-    end;
-  end;
-end;
-
-//
-// P_ArchiveSpecials
-//
 type
   specials_e = (
     tc_ceiling,
@@ -1409,6 +335,1227 @@ type
     tc_endspecials
   );
 
+procedure P_ArchivePlayers;
+begin
+  TSaveGameRoutines.P_ArchivePlayers;
+end;
+
+procedure P_UnArchivePlayers(AUserload: boolean);
+begin
+  TSaveGameRoutines.P_UnArchivePlayers(AUserload);
+end;
+
+procedure P_ArchiveWorld;
+begin
+  TSaveGameRoutines.P_ArchiveWorld;
+end;
+
+procedure P_UnArchiveWorld;
+begin
+  TSaveGameRoutines.P_UnArchiveWorld;
+end;
+
+procedure P_ArchiveThinkers;
+begin
+  TSaveGameRoutines.P_ArchiveThinkers;
+end;
+
+procedure P_UnArchiveThinkers;
+begin
+  TSaveGameRoutines.P_UnArchiveThinkers;
+end;
+
+procedure P_ArchiveSpecials;
+begin
+  TSaveGameRoutines.P_ArchiveSpecials;
+end;
+
+procedure P_UnArchiveSpecials;
+begin
+  TSaveGameRoutines.P_UnArchiveSpecials;
+end;
+
+procedure P_ArchiveMapVariables;
+begin
+  TSaveGameRoutines.P_ArchiveMapVariables;
+end;
+
+procedure P_ArchiveWorldVariables(const AFname: string);
+begin
+  TSaveGameRoutines.P_ArchiveWorldVariables(AFname);
+end;
+
+procedure P_UnArchiveMapVariables;
+begin
+  TSaveGameRoutines.P_UnArchiveMapVariables;
+end;
+
+procedure P_UnArchiveWorldVariables(const AFname: string);
+begin
+  TSaveGameRoutines.P_UnArchiveWorldVariables(AFname);
+end;
+
+procedure P_ArchivePSMapScript;
+begin
+  TSaveGameRoutines.P_ArchivePSMapScript;
+end;
+
+procedure P_UnArchivePSMapScript;
+begin
+  TSaveGameRoutines.P_UnArchivePSMapScript;
+end;
+
+procedure P_ArchiveOverlay;
+begin
+  TSaveGameRoutines.P_ArchiveOverlay;
+end;
+
+procedure P_UnArchiveOverlay;
+begin
+  TSaveGameRoutines.P_UnArchiveOverlay;
+end;
+
+procedure P_ArchiveScreenShot(const AFname: string);
+begin
+  TSaveGameRoutines.P_ArchiveScreenShot(AFname);
+end;
+
+procedure P_DeclareSaveRecords;
+begin
+  TSaveGameRoutines.P_DeclareSaveRecords;
+end;
+
+procedure P_ConfigureFiles(const AFiles: IEngineFiles);
+begin
+  TSaveGameRoutines.P_ConfigureFiles(AFiles);
+end;
+
+//==============================================================================
+//
+// P_DeclareSaveRecords
+//
+// The records that a saved game keeps whole. On disk they have the layout of the
+// 32 bit program (a pointer is 4 bytes): see P_ConfigureSaveRecords. A field whose
+// type has no name and holds pointers, or comes before a pointer, is described here.
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_DeclareSaveRecords;
+var
+  LRecs: IDiskLayouts;
+begin
+  LRecs := P_SaveRecords;
+  LRecs.DescribeArray(TypeInfo(acs_t), 'vars', TypeInfo(integer), Length(Pacs_t(nil).vars));
+  LRecs.DescribeArray(TypeInfo(player_t), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
+  LRecs.DescribeArray(TypeInfo(player_t121), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
+  LRecs.DescribeArray(TypeInfo(player_t122), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
+  LRecs.DescribeArray(TypeInfo(player_t203), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
+  LRecs.DescribeArray(TypeInfo(player_t205), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
+  LRecs.DescribeArray(TypeInfo(player_t206), 'psprites', TypeInfo(pspdef_t), Ord(NUMPSPRITES));
+  LRecs.DescribeArray(TypeInfo(player_t121), 'mapstate', TypeInfo(boolean), 40);
+
+  LRecs.Declare(TypeInfo(acs_t));
+  LRecs.Declare(TypeInfo(ceiling_t));
+  LRecs.Declare(TypeInfo(elevator_t));
+  LRecs.Declare(TypeInfo(fireflicker_t));
+  LRecs.Declare(TypeInfo(floormove_t));
+  LRecs.Declare(TypeInfo(floormove_t206));
+  LRecs.Declare(TypeInfo(floorWaggle_t));
+  LRecs.Declare(TypeInfo(friction_t));
+  LRecs.Declare(TypeInfo(glow_t));
+  LRecs.Declare(TypeInfo(light_t));
+  LRecs.Declare(TypeInfo(lightflash_t));
+  LRecs.Declare(TypeInfo(mobj_t120));
+  LRecs.Declare(TypeInfo(mobj_t121));
+  LRecs.Declare(TypeInfo(mobj_t204));
+  LRecs.Declare(TypeInfo(mobj_t205));
+  LRecs.Declare(TypeInfo(mobj_t206));
+  LRecs.Declare(TypeInfo(mobjcustomparam_t));
+  LRecs.Declare(TypeInfo(phase_t));
+  LRecs.Declare(TypeInfo(pillar_t));
+  LRecs.Declare(TypeInfo(plat_t));
+  LRecs.Declare(TypeInfo(player_t));
+  LRecs.Declare(TypeInfo(player_t121));
+  LRecs.Declare(TypeInfo(player_t122));
+  LRecs.Declare(TypeInfo(player_t203));
+  LRecs.Declare(TypeInfo(player_t205));
+  LRecs.Declare(TypeInfo(player_t206));
+  LRecs.Declare(TypeInfo(playertracehistory_t));
+  LRecs.Declare(TypeInfo(polydoor_t));
+  LRecs.Declare(TypeInfo(polyevent_t));
+  LRecs.Declare(TypeInfo(pusher_t));
+  LRecs.Declare(TypeInfo(scroll_t));
+  LRecs.Declare(TypeInfo(slidedoor_t));
+  LRecs.Declare(TypeInfo(strobe_t));
+  LRecs.Declare(TypeInfo(vldoor_t));
+end;
+
+//==============================================================================
+//
+// P_ConfigureFiles
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_ConfigureFiles(const AFiles: IEngineFiles);
+begin
+  p_files_ref := AFiles;
+end;
+
+//==============================================================================
+//
+// P_Files
+//
+//==============================================================================
+class function TSaveGameRoutines.P_Files: IEngineFiles;
+begin
+  if not Assigned(p_files_ref) then
+    I_Error('P_ConfigureFiles() was not called: the files are missing');
+  result := p_files_ref;
+end;
+
+//==============================================================================
+// PADSAVEP
+//
+// Pads save_p to a 4-byte boundary
+//  so that the load/save works on SGI&Gecko.
+//
+//==============================================================================
+class procedure TSaveGameRoutines.PADSAVEP;
+begin
+  if savegameversion < VERSION122 then
+    save_p := PByteArray(NativeInt(save_p) + ((4 - (NativeInt(save_p) and 3) and 3)));
+end;
+
+//==============================================================================
+//
+// P_ArchivePlayers
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_ArchivePlayers;
+var
+  LI: integer;
+  LJ: integer;
+  LDest: Pplayer_t;
+begin
+  for LI := 0 to MAXPLAYERS - 1 do
+  begin
+    if not TGameSession.PlayerInGame[LI] then
+      continue;
+
+    TSaveGameRoutines.PADSAVEP;
+
+    LDest := P_ReserveRecord(pointer(save_p), TypeInfo(player_t), @TGameSession.Players[LI]);
+    for LJ := 0 to Ord(NUMPSPRITES) - 1 do
+      if Assigned(LDest.psprites[LJ].state) then
+        LDest.psprites[LJ].state := Pstate_t(pDiff(LDest.psprites[LJ].state, @states[0], SizeOf(LDest.psprites[LJ].state^)));
+    if Assigned(LDest.lastdialogtalker) then
+      LDest.lastdialogtalker := Pmobj_t(LDest.lastdialogtalker.key);
+    if Assigned(LDest.plinetarget) then
+      LDest.plinetarget := Pmobj_t(LDest.plinetarget.key);
+
+    // JVAL: 20211224 - Save player history
+    P_PutRecord(pointer(save_p), TypeInfo(playertracehistory_t), @playerhistory[LI]);
+  end;
+
+  // the copies of the records go to their places in the buffer
+  P_CommitRecords;
+end;
+
+//==============================================================================
+//
+// P_UnArchivePlayers
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_UnArchivePlayers(AUserload: boolean);
+var
+  LI: integer;
+  LJ: integer;
+begin
+  for LI := 0 to MAXPLAYERS - 1 do
+  begin
+    if not TGameSession.PlayerInGame[LI] then
+      continue;
+
+    TSaveGameRoutines.PADSAVEP;
+
+    if savegameversion >= VERSION207 then
+    begin
+      if AUserload then
+        P_UnpackRecord(TypeInfo(player_t), save_p, @TGameSession.Players[LI]);
+      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t)));
+    end
+    else if savegameversion >= VERSION206 then
+    begin
+      if AUserload then
+      begin
+        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[LI], TypeInfo(player_t206));
+
+        // version 207
+        TGameSession.Players[LI].oldcrouch := 0;
+        TGameSession.Players[LI].lastongroundtime := 0;
+        TGameSession.Players[LI].lastautocrouchtime := 0;
+        TGameSession.Players[LI].crouchheight := 0;
+        TGameSession.Players[LI].plinetarget := nil;
+        TGameSession.Players[LI].pcrosstic := 0;
+        TGameSession.Players[LI].nextfire := 0;
+      end;
+      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t206)));
+      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+    end
+    else if savegameversion >= VERSION204 then
+    begin
+      if AUserload then
+      begin
+        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[LI], TypeInfo(player_t205));
+
+        TGameSession.Players[LI].nextoof := 0;
+        TGameSession.Players[LI].lastdialogtalker := nil;
+        if TGameSession.Players[LI].quaketics > 0 then
+          TGameSession.Players[LI].quakeintensity := FRACUNIT
+        else
+          TGameSession.Players[LI].quakeintensity := 0;
+
+        // version 207
+        TGameSession.Players[LI].oldcrouch := 0;
+        TGameSession.Players[LI].lastongroundtime := 0;
+        TGameSession.Players[LI].lastautocrouchtime := 0;
+        TGameSession.Players[LI].crouchheight := 0;
+        TGameSession.Players[LI].plinetarget := nil;
+        TGameSession.Players[LI].pcrosstic := 0;
+        TGameSession.Players[LI].nextfire := 0;
+      end;
+      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t205)));
+      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+    end
+    else if savegameversion = VERSION203 then
+    begin
+      if AUserload then
+      begin
+        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[LI], TypeInfo(player_t203));
+
+        TGameSession.Players[LI].nextoof := 0;
+        TGameSession.Players[LI].lastdialogtalker := nil;
+        if TGameSession.Players[LI].quaketics > 0 then
+          TGameSession.Players[LI].quakeintensity := FRACUNIT
+        else
+          TGameSession.Players[LI].quakeintensity := 0;
+
+        // version 207
+        TGameSession.Players[LI].oldcrouch := 0;
+        TGameSession.Players[LI].lastongroundtime := 0;
+        TGameSession.Players[LI].lastautocrouchtime := 0;
+        TGameSession.Players[LI].crouchheight := 0;
+        TGameSession.Players[LI].plinetarget := nil;
+        TGameSession.Players[LI].pcrosstic := 0;
+        TGameSession.Players[LI].nextfire := 0;
+      end;
+      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t203)));
+      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+    end
+    else if savegameversion = VERSION122 then
+    begin
+      if AUserload then
+      begin
+        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[LI], TypeInfo(player_t122));
+        TGameSession.Players[LI].laddertics := 0;
+        TGameSession.Players[LI].viewbob := TGameSession.Players[LI].bob;
+        TGameSession.Players[LI].slopetics := 0; // JVAL: Slopes
+        TGameSession.Players[LI].oldviewz := TGameSession.Players[LI].viewz;
+        TGameSession.Players[LI].teleporttics := 0;
+        TGameSession.Players[LI].quaketics := 0;
+        TGameSession.Players[LI].lookdir16 := TGameSession.Players[LI].lookdir * 16;
+        Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
+        TGameSession.Players[LI].cmd.lookupdown16 := TGameSession.Players[LI].cmd.lookupdown * 256;
+        TGameSession.Players[LI].nextoof := 0;
+        TGameSession.Players[LI].lastdialogtalker := nil;
+        TGameSession.Players[LI].quakeintensity := 0;
+
+        // version 207
+        TGameSession.Players[LI].oldcrouch := 0;
+        TGameSession.Players[LI].lastongroundtime := 0;
+        TGameSession.Players[LI].lastautocrouchtime := 0;
+        TGameSession.Players[LI].crouchheight := 0;
+        TGameSession.Players[LI].plinetarget := nil;
+        TGameSession.Players[LI].pcrosstic := 0;
+        TGameSession.Players[LI].nextfire := 0;
+      end;
+      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t122)));
+      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+    end
+    else if savegameversion <= VERSION121 then
+    begin
+      if AUserload then
+      begin
+        P_UnpackRecordPrefix(TypeInfo(player_t), save_p, @TGameSession.Players[LI], TypeInfo(player_t121));
+        TGameSession.Players[LI].laddertics := 0;
+        TGameSession.Players[LI].viewbob := TGameSession.Players[LI].bob;
+        TGameSession.Players[LI].slopetics := 0; // JVAL: Slopes
+        TGameSession.Players[LI].oldviewz := TGameSession.Players[LI].viewz;
+        TGameSession.Players[LI].teleporttics := 0;
+        TGameSession.Players[LI].quaketics := 0;
+        TGameSession.Players[LI].lookdir16 := TGameSession.Players[LI].lookdir * 16;
+        Pticcmd_t202(@TGameSession.Players[LI].cmd)^ := TGameSession.Players[LI].cmd202;
+        TGameSession.Players[LI].cmd.lookupdown16 := TGameSession.Players[LI].cmd.lookupdown * 256;
+        TGameSession.Players[LI].nextoof := 0;
+        TGameSession.Players[LI].lastdialogtalker := nil;
+        TGameSession.Players[LI].quakeintensity := 0;
+
+        // version 207
+        TGameSession.Players[LI].oldcrouch := 0;
+        TGameSession.Players[LI].lastongroundtime := 0;
+        TGameSession.Players[LI].lastautocrouchtime := 0;
+        TGameSession.Players[LI].crouchheight := 0;
+        TGameSession.Players[LI].plinetarget := nil;
+        TGameSession.Players[LI].pcrosstic := 0;
+        TGameSession.Players[LI].nextfire := 0;
+      end;
+      incp(pointer(save_p), P_RecordDiskSize(TypeInfo(player_t121)));
+      P_ClearPlayerHistory(@TGameSession.Players[LI]);
+    end
+    else
+      I_Error('P_UnArchivePlayers(): Unsupported saved game version: %d', [savegameversion]);
+
+    // will be set when unarc thinker
+    TGameSession.Players[LI].mo := nil;
+    TGameSession.Players[LI]._message := '';
+    TGameSession.Players[LI].attacker := nil;
+
+    if AUserload then
+      for LJ := 0 to Ord(NUMPSPRITES) - 1 do
+        if Assigned(TGameSession.Players[LI].psprites[LJ].state) then
+          TGameSession.Players[LI].psprites[LJ].state := @states[NativeInt(TGameSession.Players[LI].psprites[LJ].state)];
+
+    // JVAL: 202111224 - Load player history
+    if savegameversion >= VERSION207 then
+    begin
+      P_GetRecord(pointer(save_p), TypeInfo(playertracehistory_t), @playerhistory[LI]);
+    end;
+  end;
+end;
+
+//==============================================================================
+//
+// P_ArchiveWorld
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_ArchiveWorld;
+var
+  LI: integer;
+  LJ: integer;
+  LSec: Psector_t;
+  LLi: Pline_t;
+  LSi: Pside_t;
+  LLevelinf: Plevelinfo_t;
+
+  procedure _put_char8(const AC8: char8_t);
+  var
+    LIi: integer;
+    LB: byte;
+  begin
+    for LIi := 0 to 7 do
+    begin
+      LB := Ord(AC8[LIi]);
+      save_p[0] := LB;
+      save_p := @save_p[1];
+      if LB = 0 then
+        break;
+    end;
+  end;
+
+begin
+  LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
+  _put_char8(LLevelinf.musname);
+  _put_char8(LLevelinf.skyflat);
+
+  // do sectors
+  LI := 0;
+  while LI < numsectors do
+  begin
+    LSec := Psector_t(@sectors[LI]);
+    save_p := @save_p[SectorSerializer.SaveToMem(save_p, LSec, $FFFF)];
+
+    _put_char8(flats[LSec.floorpic].name);
+    _put_char8(flats[LSec.ceilingpic].name);
+
+    for LJ := 0 to LSec.num_saffectees - 1 do
+    begin
+      PInteger(save_p)^ := LSec.saffectees[LJ];
+      save_p := @save_p[4];
+    end;
+
+    inc(LI);
+  end;
+
+  // do lines
+  LI := 0;
+  while LI < numlines do
+  begin
+    LLi := Pline_t(@lines[LI]);
+
+    save_p := @save_p[LineSerializer.SaveToMem(save_p, LLi, $FFFF)];
+
+    inc(LI);
+  end;
+
+  // do sides
+  LI := 0;
+  while LI < numsides do
+  begin
+    LSi := @sides[LI];
+
+    save_p := @save_p[SideSerializer.SaveToMem(save_p, LSi, $FFFF)];
+
+    _put_char8(R_NameForSideTexture(LSi.toptexture));
+    _put_char8(R_NameForSideTexture(LSi.bottomtexture));
+    _put_char8(R_NameForSideTexture(LSi.midtexture));
+
+    inc(LI);
+  end;
+
+  // JVAL: 20220216 - Polyobjs
+  PInteger(save_p)^ := po_NumPolyobjs;
+  save_p := @save_p[4];
+  for LI := 0 to po_NumPolyobjs - 1 do
+  begin
+    PInteger(save_p)^ := polyobjs[LI].tag;
+    save_p := @save_p[4];
+    PLongWord(save_p)^ := polyobjs[LI].angle;
+    save_p := @save_p[4];
+    PInteger(save_p)^ := polyobjs[LI].startSpot.x;
+    save_p := @save_p[4];
+    PInteger(save_p)^ := polyobjs[LI].startSpot.y;
+    save_p := @save_p[4];
+  end;
+end;
+
+//==============================================================================
+//
+// P_UnArchiveWorld206
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_UnArchiveWorld206;
+var
+  LI: integer;
+  LJ: integer;
+  LSec: Psector_t;
+  LLi: Pline_t;
+  LSi: Pside_t;
+  LGet: PSmallIntArray;
+  LLevelinf: Plevelinfo_t;
+begin
+  LGet := PSmallIntArray(save_p);
+
+  if savegameversion >= VERSION205 then
+  begin
+    LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
+    LLevelinf.musname := Pchar8_t(LGet)^;
+    LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
+    LLevelinf.skyflat := Pchar8_t(LGet)^;
+    LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
+  end;
+
+  // do sectors
+  LI := 0;
+  while LI < numsectors do
+  begin
+    LSec := Psector_t(@sectors[LI]);
+
+    if savegameversion <= VERSION121 then
+    begin
+      LSec.floorheight := LGet[0] * FRACUNIT;
+      LGet := @LGet[1];
+      LSec.ceilingheight := LGet[0] * FRACUNIT;
+      LGet := @LGet[1];
+      LSec.floorpic := LGet[0];
+      LGet := @LGet[1];
+      LSec.ceilingpic := LGet[0];
+      LGet := @LGet[1];
+    end
+    else
+    begin
+      LSec.floorheight := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.ceilingheight := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.floorpic := R_FlatNumForName(Pchar8_t(LGet)^);
+      LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
+      LSec.ceilingpic := R_FlatNumForName(Pchar8_t(LGet)^);
+      LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
+    end;
+
+    LSec.lightlevel := LGet[0];
+    LGet := @LGet[1];
+    LSec.special := LGet[0]; // needed?
+    LGet := @LGet[1];
+    LSec.tag := LGet[0]; // needed?
+    LGet := @LGet[1];
+    LSec.floordata := nil;
+    LSec.ceilingdata := nil;
+    LSec.lightingdata := nil;
+    LSec.soundtarget := nil;
+
+    if savegameversion <= VERSION121 then
+    begin
+      LSec.floor_xoffs := LGet[0] * FRACUNIT;
+      LGet := @LGet[1];
+      LSec.floor_yoffs := LGet[0] * FRACUNIT;
+      LGet := @LGet[1];
+      LSec.ceiling_xoffs := LGet[0] * FRACUNIT;
+      LGet := @LGet[1];
+      LSec.ceiling_yoffs := LGet[0] * FRACUNIT;
+      LGet := @LGet[1];
+      LSec.midsec := -1;
+      LSec.midline := -1;
+    end
+    else
+    begin
+      LSec.floor_xoffs := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.floor_yoffs := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.ceiling_xoffs := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.ceiling_yoffs := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.renderflags := PLongWord(LGet)^;
+      LGet := @LGet[2];
+      LSec.flags := PLongWord(LGet)^;
+      LGet := @LGet[2];
+      LSec.midsec := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.midline := PInteger(LGet)^;
+      LGet := @LGet[2];
+    end;
+
+    // JVAL: sector gravity (VERSION 204)
+    if savegameversion >= VERSION204 then
+    begin
+      LSec.gravity := PInteger(LGet)^;
+      LGet := @LGet[2];
+    end
+    else
+      LSec.gravity := GRAVITY;
+
+    // JVAL: 20200221 - Texture angle
+    if savegameversion > VERSION205 then
+    begin
+      LSec.floorangle := PLongWord(LGet)^;
+      LGet := @LGet[2];
+      LSec.flooranglex := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.floorangley := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.ceilingangle := PLongWord(LGet)^;
+      LGet := @LGet[2];
+      LSec.ceilinganglex := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.ceilingangley := PInteger(LGet)^;
+      LGet := @LGet[2];
+
+      // JVAL: 20200522 - Slope values
+      LSec.fa := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+      LSec.fb := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+      LSec.fd := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+      LSec.fic := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+      LSec.ca := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+      LSec.cb := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+      LSec.cd := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+      LSec.cic := Pfloat(LGet)^;
+      LGet := @LGet[SizeOf(float) div 2];
+    end
+    else
+    begin
+      LSec.floorangle := 0;
+      LSec.flooranglex := 0;
+      LSec.floorangley := 0;
+      LSec.ceilingangle := 0;
+      LSec.ceilinganglex := 0;
+      LSec.ceilingangley := 0;
+    end;
+
+    if savegameversion >= VERSION122 then
+    begin
+      LSec.num_saffectees := PInteger(LGet)^;
+      LGet := @LGet[2];
+      LSec.saffectees := Z_Realloc(LSec.saffectees, LSec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
+      for LJ := 0 to LSec.num_saffectees - 1 do
+      begin
+        LSec.saffectees[LJ] := PInteger(LGet)^;
+        LGet := @LGet[2];
+      end;
+    end;
+
+    LSec.moreids := [];
+    if IsIntegerInRange(LSec.tag, 0, 255) then
+      Include(LSec.moreids, LSec.tag);
+    LSec.seqType := 0;
+    LSec.lightninglightlevel := 255;
+    LSec.windthrust := 0;
+    LSec.windangle := 0;
+
+    LSec.touching_thinglist := nil;
+    LSec.floordata := nil;
+    LSec.ceilingdata := nil;
+    LSec.lightingdata := nil;
+    LSec.soundtarget := nil;
+    LSec.specialdata := nil;
+    LSec.iSectorID := LI; // JVAL: 3d Floors
+    inc(LI);
+  end;
+
+  // do lines
+  LI := 0;
+  while LI < numlines do
+  begin
+    LLi := Pline_t(@lines[LI]);
+    LLi.flags := LGet[0];
+    LGet := @LGet[1];
+    LLi.special := LGet[0];
+    LGet := @LGet[1];
+    LLi.tag := LGet[0];
+    LGet := @LGet[1];
+    if savegameversion >= VERSION122 then
+    begin
+      LLi.renderflags := PLongWord(LGet)^;
+      LGet := @LGet[2];
+    end;
+
+    LLi.arg1 := 0;
+    LLi.arg2 := 0;
+    LLi.arg3 := 0;
+    LLi.arg4 := 0;
+    LLi.arg5 := 0;
+    LLi.activators := 0;
+    LLi.moreids := [];
+    if IsIntegerInRange(LLi.tag, 0, 255) then
+      Include(LLi.moreids, LLi.tag);
+
+    for LJ := 0 to 1 do
+    begin
+      if LLi.sidenum[LJ] = -1 then
+        continue;
+      LSi := @sides[LLi.sidenum[LJ]];
+
+      if savegameversion <= VERSION121 then
+      begin
+        LSi.textureoffset := LGet[0] * FRACUNIT;
+        LGet := @LGet[1];
+        LSi.rowoffset := LGet[0] * FRACUNIT;
+        LGet := @LGet[1];
+        LSi.toptexture := LGet[0];
+        LGet := @LGet[1];
+        LSi.bottomtexture := LGet[0];
+        LGet := @LGet[1];
+        LSi.midtexture := LGet[0];
+        LGet := @LGet[1];
+      end
+      else
+      begin
+        LSi.textureoffset := PInteger(LGet)^;
+        LGet := @LGet[2];
+        LSi.rowoffset := PInteger(LGet)^;
+        LGet := @LGet[2];
+
+        LSi.toptexture := R_SafeTextureNumForName(Pchar8_t(LGet)^);
+        if LSi.toptexture = 0 then
+          LSi.toptexture := -1 - R_CustomColorMapForName(Pchar8_t(LGet)^);
+        LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
+
+        LSi.bottomtexture := R_SafeTextureNumForName(Pchar8_t(LGet)^);
+        if LSi.bottomtexture = 0 then
+          LSi.bottomtexture := -1 - R_CustomColorMapForName(Pchar8_t(LGet)^);
+        LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
+
+        LSi.midtexture := R_SafeTextureNumForName(Pchar8_t(LGet)^);
+        if LSi.midtexture = 0 then
+          LSi.midtexture := -1 - R_CustomColorMapForName(Pchar8_t(LGet)^);
+        LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
+      end;
+
+      LSi.toptextureoffset := 0;
+      LSi.bottomtextureoffset := 0;
+      LSi.midtextureoffset := 0;
+      LSi.toprowoffset := 0;
+      LSi.bottomrowoffset := 0;
+      LSi.midrowoffset := 0;
+      LSi.flags := 0;
+
+    end;
+    inc(LI);
+  end;
+  save_p := PByteArray(LGet);
+end;
+
+//==============================================================================
+//
+// P_UnArchiveWorld
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_UnArchiveWorld;
+var
+  LI: integer;
+  LJ: integer;
+  LSec: Psector_t;
+  LLi: Pline_t;
+  LSi: Pside_t;
+  LLevelinf: Plevelinfo_t;
+  LDeltaX: fixed_t;
+  LDeltaY: fixed_t;
+  LTex: char8_t;
+
+  function _get_char8: char8_t;
+  var
+    LIi: integer;
+    LCh: AnsiChar;
+  begin
+    for LIi := 0 to 7 do
+      result[LIi] := #0;
+    for LIi := 0 to 7 do
+    begin
+      LCh := AnsiChar(save_p[0]);
+      result[LIi] := LCh;
+      save_p := @save_p[1];
+      if LCh = #0 then
+        break;
+    end;
+  end;
+
+begin
+  if savegameversion <= VERSION206 then
+  begin
+    TSaveGameRoutines.P_UnArchiveWorld206;
+    exit;
+  end;
+
+  LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
+  LLevelinf.musname := _get_char8;
+  LLevelinf.skyflat := _get_char8;
+
+  // do sectors
+  LI := 0;
+  while LI < numsectors do
+  begin
+    LSec := Psector_t(@sectors[LI]);
+
+    save_p := @save_p[SectorSerializer.LoadFromMem(save_p, LSec, $FFFF)];
+
+    LSec.floorpic := R_FlatNumForName(string(_get_char8));
+    LSec.ceilingpic := R_FlatNumForName(string(_get_char8));
+
+    LSec.saffectees := Z_Realloc(LSec.saffectees, LSec.num_saffectees * SizeOf(integer), PU_LEVEL, nil);
+    for LJ := 0 to LSec.num_saffectees - 1 do
+    begin
+      LSec.saffectees[LJ] := PInteger(save_p)^;
+      save_p := @save_p[4];
+    end;
+
+    LSec.touching_thinglist := nil;
+    LSec.floordata := nil;
+    LSec.ceilingdata := nil;
+    LSec.lightingdata := nil;
+    LSec.specialdata := nil;
+    LSec.soundtarget := nil;
+    LSec.iSectorID := LI; // JVAL: 3d Floors
+
+    inc(LI);
+  end;
+
+  // do lines
+  LI := 0;
+  while LI < numlines do
+  begin
+    LLi := Pline_t(@lines[LI]);
+
+    save_p := @save_p[LineSerializer.LoadFromMem(save_p, LLi, $FFFF)];
+
+    inc(LI);
+  end;
+
+  // do lines
+  LI := 0;
+  while LI < numsides do
+  begin
+    LSi := Pside_t(@sides[LI]);
+
+    save_p := @save_p[SideSerializer.LoadFromMem(save_p, LSi, $FFFF)];
+
+    LTex := _get_char8;
+    LSi.toptexture := R_SafeTextureNumForName(string(LTex));
+    if LSi.toptexture = 0 then
+      LSi.toptexture := -1 - R_CustomColorMapForName(string(LTex));
+
+    LTex := _get_char8;
+    LSi.bottomtexture := R_SafeTextureNumForName(string(LTex));
+    if LSi.bottomtexture = 0 then
+      LSi.bottomtexture := -1 - R_CustomColorMapForName(string(LTex));
+
+    LTex := _get_char8;
+    LSi.midtexture := R_SafeTextureNumForName(string(LTex));
+    if LSi.midtexture = 0 then
+      LSi.midtexture := -1 - R_CustomColorMapForName(string(LTex));
+
+    inc(LI);
+  end;
+
+  // JVAL: 20220216 - Polyobjs
+  if PInteger(save_p)^ <> po_NumPolyobjs then
+    I_Error('P_UnArchiveWorld(): Invalid number of polyobjs (%d should be %d)', [PInteger(save_p)^, po_NumPolyobjs]);
+  save_p := @save_p[4];
+  for LI := 0 to po_NumPolyobjs - 1 do
+  begin
+    if PInteger(save_p)^ <> polyobjs[LI].tag then
+      I_Error('P_UnArchiveWorld(): Invalid polyobj tag');
+    save_p := @save_p[4];
+    TPolyobjRoutines.PO_RotatePolyobj(polyobjs[LI].tag, PLongWord(save_p)^);
+    save_p := @save_p[4];
+    LDeltaX := PInteger(save_p)^ - polyobjs[LI].startSpot.x;
+    save_p := @save_p[4];
+    LDeltaY := PInteger(save_p)^ - polyobjs[LI].startSpot.y;
+    save_p := @save_p[4];
+    TPolyobjRoutines.PO_MovePolyobj(polyobjs[LI].tag, LDeltaX, LDeltaY);
+    polyobjs[LI].prevangle := polyobjs[LI].angle; // Interpolation
+    polyobjs[LI].prevx := polyobjs[LI].startSpot.x;
+    polyobjs[LI].prevy := polyobjs[LI].startSpot.y;
+  end;
+end;
+
+//
+// Thinkers
+//
+//==============================================================================
+//
+// P_ArchiveThinkers
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_ArchiveThinkers;
+var
+  LTh: Pthinker_t;
+  LMobj: Pmobj_t;
+  LParm: Pmobjcustomparam_t;
+begin
+  // save off the current thinkers
+  LTh := TTickRoutines.P_ThinkerHead.next;
+  while LTh <> TTickRoutines.P_ThinkerHead do
+  begin
+    if @LTh._function.acp1 = @P_MobjThinker then
+    begin
+      save_p[0] := Ord(tc_mobj);
+      save_p := @save_p[1];
+      TSaveGameRoutines.PADSAVEP;
+
+      LMobj := Pmobj_t(LTh);
+      save_p := @save_p[MobjSerializer.SaveToMem(save_p, LMobj, $FFFF)];
+
+      LParm := LMobj.customparams;
+      while Assigned(LParm) do
+      begin
+        P_ReserveRecord(pointer(save_p), TypeInfo(mobjcustomparam_t), LParm);
+        LParm := LParm.next;
+      end;
+    end;
+    LTh := LTh.next;
+  end;
+
+  // add a terminating marker
+  save_p[0] := Ord(tc_end);
+  save_p := @save_p[1];
+
+  // the copies of the records go to their places in the buffer
+  P_CommitRecords;
+end;
+
+//==============================================================================
+//
+// P_UnArchiveOldPmobj
+//
+//==============================================================================
+class function TSaveGameRoutines.P_UnArchiveOldPmobj(const AMobj: Pmobj_t): boolean;
+var
+  LMobj206: mobj_t206;
+  LMobj: Pmobj_t206;
+  LM: TDMemoryStream;
+begin
+  ZeroMemory(AMobj, SizeOf(mobj_t));
+  ZeroMemory(@LMobj206, SizeOf(mobj_t206));
+  LMobj := @LMobj206;
+  if savegameversion = VERSION206 then
+  begin
+    if savegameversionhack = 0 then
+    begin
+      P_GetRecord(pointer(save_p), TypeInfo(mobj_t206), LMobj);
+    end
+    else
+    begin
+      P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), LMobj, TypeInfo(mobj_t205));
+
+      // version 206
+      LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+      LMobj.args[0] := 0;
+      LMobj.args[1] := 0;
+      LMobj.args[2] := 0;
+      LMobj.args[3] := 0;
+      LMobj.args[4] := 0;
+      LMobj.special := 0;
+      LMobj.master := nil;
+      LMobj.WeaveIndexXY := 0;
+      LMobj.WeaveIndexZ := 0;
+    end;
+
+    result := true;
+  end
+  else if savegameversion >= VERSION205 then
+  begin
+    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), LMobj, TypeInfo(mobj_t205));
+
+    // version 206
+    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.args[0] := 0;
+    LMobj.args[1] := 0;
+    LMobj.args[2] := 0;
+    LMobj.args[3] := 0;
+    LMobj.args[4] := 0;
+    LMobj.special := 0;
+    LMobj.master := nil;
+    LMobj.WeaveIndexXY := 0;
+    LMobj.WeaveIndexZ := 0;
+
+    result := true;
+  end
+  else if savegameversion >= VERSION122 then
+  begin
+    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), LMobj, TypeInfo(mobj_t204));
+
+    LMobj.lightvalidcount := 0;
+    LMobj.scale := FRACUNIT;
+    LMobj.pushfactor := FRACUNIT div 4;
+    LMobj.gravity := FRACUNIT;
+    LMobj.flags3_ex := 0;
+    LMobj.flags4_ex := 0;
+    LMobj.rendervalidcount := 0;
+
+    // version 206
+    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.args[0] := 0;
+    LMobj.args[1] := 0;
+    LMobj.args[2] := 0;
+    LMobj.args[3] := 0;
+    LMobj.args[4] := 0;
+    LMobj.special := 0;
+    LMobj.master := nil;
+    LMobj.WeaveIndexXY := 0;
+    LMobj.WeaveIndexZ := 0;
+
+    result := true;
+  end
+  else if savegameversion = VERSION121 then
+  begin
+    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), LMobj, TypeInfo(mobj_t121));
+
+    LMobj.dropitem := 0;
+
+    LMobj.lightvalidcount := 0;
+    LMobj.scale := FRACUNIT;
+    LMobj.pushfactor := FRACUNIT div 4;
+    LMobj.gravity := FRACUNIT;
+    LMobj.flags3_ex := 0;
+    LMobj.flags4_ex := 0;
+    LMobj.rendervalidcount := 0;
+
+    // version 206
+    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.args[0] := 0;
+    LMobj.args[1] := 0;
+    LMobj.args[2] := 0;
+    LMobj.args[3] := 0;
+    LMobj.args[4] := 0;
+    LMobj.special := 0;
+    LMobj.master := nil;
+    LMobj.WeaveIndexXY := 0;
+    LMobj.WeaveIndexZ := 0;
+
+    result := true;
+  end
+  else if savegameversion = VERSION120 then
+  begin
+    P_GetRecordPrefix(pointer(save_p), TypeInfo(mobj_t206), LMobj, TypeInfo(mobj_t120));
+
+    LMobj.prevx := LMobj.x;
+    LMobj.prevy := LMobj.y;
+    LMobj.prevz := LMobj.z;
+    LMobj.nextx := LMobj.x;
+    LMobj.nexty := LMobj.y;
+    LMobj.nextz := LMobj.z;
+    LMobj.prevangle := LMobj.angle;
+    LMobj.nextangle := LMobj.angle;
+    LMobj.intrplcnt := 0;
+
+    LMobj.dropitem := 0;
+
+    LMobj.lightvalidcount := 0;
+    LMobj.scale := FRACUNIT;
+    LMobj.pushfactor := FRACUNIT div 4;
+    LMobj.gravity := FRACUNIT;
+    LMobj.flags3_ex := 0;
+    LMobj.flags4_ex := 0;
+    LMobj.rendervalidcount := 0;
+
+    // version 206
+    LMobj.mass := mobjinfo[Ord(LMobj._type)].mass;
+    LMobj.args[0] := 0;
+    LMobj.args[1] := 0;
+    LMobj.args[2] := 0;
+    LMobj.args[3] := 0;
+    LMobj.args[4] := 0;
+    LMobj.special := 0;
+    LMobj.master := nil;
+    LMobj.WeaveIndexXY := 0;
+    LMobj.WeaveIndexZ := 0;
+
+    result := true;
+  end
+  else
+    result := false;
+  if result then
+  begin
+    LM := TDMemoryStream.Create;
+    MobjSerializer206.SaveToStream(LM, LMobj, $FFFF);
+    MobjSerializer.LoadFromMem(LM.Memory, AMobj, LM.Size);
+    LM.Free;
+  end;
+end;
+
+//==============================================================================
+//
+// P_UnArchiveThinkers
+//
+//==============================================================================
+class procedure TSaveGameRoutines.P_UnArchiveThinkers;
+var
+  LI: integer;
+  LTclass: byte;
+  LCurrentthinker: Pthinker_t;
+  LNext: Pthinker_t;
+  LMobj: Pmobj_t;
+  LParm: mobjcustomparam_t;
+begin
+  // remove all the current thinkers
+  LCurrentthinker := TTickRoutines.P_ThinkerHead.next;
+  while LCurrentthinker <> TTickRoutines.P_ThinkerHead do
+  begin
+    LNext := LCurrentthinker.next;
+
+    if @LCurrentthinker._function.acp1 = @P_MobjThinker then
+      P_RemoveMobj(Pmobj_t(LCurrentthinker))
+    else
+      Z_Free(LCurrentthinker);
+
+    LCurrentthinker := LNext;
+  end;
+  TTickRoutines.P_InitThinkers;
+
+  // read in saved thinkers
+  while true do
+  begin
+    LTclass := save_p[0];
+    save_p := @save_p[1];
+    case LTclass of
+      Ord(tc_end):
+        begin
+          if savegameversion <> VERSION120 then
+          begin
+            LCurrentthinker := TTickRoutines.P_ThinkerHead.next;
+            while LCurrentthinker <> TTickRoutines.P_ThinkerHead do
+            begin
+              LNext := LCurrentthinker.next;
+
+              if @LCurrentthinker._function.acp1 = @P_MobjThinker then
+              begin
+                Pmobj_t(LCurrentthinker).target := P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).target));
+                Pmobj_t(LCurrentthinker).tracer := P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).tracer));
+                Pmobj_t(LCurrentthinker).master := P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).master));
+              end;
+
+              LCurrentthinker := LNext;
+            end;
+
+            for LI := 0 to MAXPLAYERS - 1 do
+              if TGameSession.PlayerInGame[LI] then
+              begin
+                if Assigned(TGameSession.Players[LI].lastdialogtalker) then
+                  TGameSession.Players[LI].lastdialogtalker := P_FindMobjFromKey(NativeInt(TGameSession.Players[LI].lastdialogtalker));
+                if Assigned(TGameSession.Players[LI].plinetarget) then
+                  TGameSession.Players[LI].plinetarget := P_FindMobjFromKey(NativeInt(TGameSession.Players[LI].plinetarget));
+              end;
+          end;
+          exit; // end of list
+        end;
+
+      Ord(tc_mobj):
+        begin
+          TSaveGameRoutines.PADSAVEP;
+          LMobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
+
+          if savegameversion >= VERSION207 then
+            save_p := @save_p[MobjSerializer.LoadFromMem(save_p, LMobj, $FFFF)]
+          else if not TSaveGameRoutines.P_UnArchiveOldPmobj(LMobj) then
+            I_Error('P_UnArchiveThinkers(): Unsupported saved game version: %d', [savegameversion]);
+
+          LMobj.validcount := 0;
+          LMobj.lightvalidcount := 0;
+          LMobj.rendervalidcount := 0;
+
+          if LMobj.key < 1 then
+            LMobj.key := P_GenGlobalMobjKey;
+          P_NotifyMobjKey(LMobj);
+
+          LMobj.state := @states[NativeInt(LMobj.state)];
+          LMobj.prevstate := @states[NativeInt(LMobj.prevstate)];
+          if savegameversion <= VERSION120 then
+          begin
+            LMobj.target := nil;
+            LMobj.tracer := nil;
+            LMobj.master := nil;
+          end;
+          LMobj.touching_sectorlist := nil;
+
+          if Assigned(LMobj.customparams) then
+          begin
+            LMobj.customparams := nil;
+            repeat
+              P_GetRecord(pointer(save_p), TypeInfo(mobjcustomparam_t), @LParm);
+              P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
+            until not Assigned(LParm.next);
+          end;
+
+          if Assigned(LMobj.player) then
+          begin
+            LMobj.player := @TGameSession.Players[NativeInt(LMobj.player) - 1];
+
+            Pplayer_t(LMobj.player).mo := LMobj;
+          end;
+
+          R_InitMobjTranslation(LMobj);
+          TMapUtilRoutines.P_SetThingPosition(LMobj);
+          LMobj.info := @mobjinfo[Ord(LMobj._type)];
+          LMobj.floorz := T3dFloorRoutines.P_3dFloorHeight(LMobj);
+          LMobj.ceilingz := T3dFloorRoutines.P_3dCeilingHeight(LMobj);
+          @LMobj.thinker._function.acp1 := @P_MobjThinker;
+          TTickRoutines.P_AddThinker(@LMobj.thinker);
+        end;
+      else
+        I_Error('P_UnArchiveThinkers(): Unknown tclass %d in savegame', [LTclass]);
+    end;
+  end;
+end;
+
+//
+// P_ArchiveSpecials
+//
 //==============================================================================
 // P_ArchiveSpecials
 //
@@ -1423,330 +1570,330 @@ type
 // T_PlatRaise, (plat_t: sector_t *), - active list
 //
 //==============================================================================
-procedure P_ArchiveSpecials;
+class procedure TSaveGameRoutines.P_ArchiveSpecials;
 var
-  th: Pthinker_t;
-  th1: Pthinker_t;
-  ceiling: Pceiling_t;
-  door: Pvldoor_t;
-  sdoor: Pslidedoor_t;
-  floor: Pfloormove_t;
-  plat: Pplat_t;
-  flash: Plightflash_t;
-  strobe: Pstrobe_t;
-  glow: Pglow_t;
-  flicker: Pfireflicker_t;
-  elevator: Pelevator_t;
-  light: Plight_t;
-  phase: Pphase_t;
-  acs: Pacs_t;
-  pillar: Ppillar_t;
-  floorwaggle: PfloorWaggle_t;
-  i: integer;
+  LTh: Pthinker_t;
+  LTh1: Pthinker_t;
+  LCeiling: Pceiling_t;
+  LDoor: Pvldoor_t;
+  LSdoor: Pslidedoor_t;
+  LFloor: Pfloormove_t;
+  LPlat: Pplat_t;
+  LFlash: Plightflash_t;
+  LStrobe: Pstrobe_t;
+  LGlow: Pglow_t;
+  LFlicker: Pfireflicker_t;
+  LElevator: Pelevator_t;
+  LLight: Plight_t;
+  LPhase: Pphase_t;
+  LAcs: Pacs_t;
+  LPillar: Ppillar_t;
+  LFloorwaggle: PfloorWaggle_t;
+  LI: integer;
 
-  function _savesector(const sec: Psector_t): Psector_t;
+  function _savesector(const ASec: Psector_t): Psector_t;
   begin
-    if sec <> nil then
-      result := Psector_t(pDiff(door.sector, sectors, SizeOf(sector_t)))
+    if Assigned(ASec) then
+      result := Psector_t(pDiff(LDoor.sector, sectors, SizeOf(sector_t)))
     else
       result := Psector_t(-1);
   end;
 
 begin
   // save off the current thinkers
-  th1 := TTickRoutines.P_ThinkerHead.next;
-  while th1 <> TTickRoutines.P_ThinkerHead do
+  LTh1 := TTickRoutines.P_ThinkerHead.next;
+  while LTh1 <> TTickRoutines.P_ThinkerHead do
   begin
-    th := th1;
-    th1 := th1.next;
-    if @th._function.acp1 = @P_MobjThinker then
+    LTh := LTh1;
+    LTh1 := LTh1.next;
+    if @LTh._function.acp1 = @P_MobjThinker then
       continue;
 
-    if not Assigned(th._function.acv) then
+    if not Assigned(LTh._function.acv) then
     begin
-      if TTickRoutines.P_World.ActiveCeilings.Contains(th) then
+      if TTickRoutines.P_World.ActiveCeilings.Contains(LTh) then
       begin
         save_p[0] := Ord(tc_ceiling);
         save_p := @save_p[1];
-        PADSAVEP;
-        ceiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), th);
-        ceiling.sector := Psector_t(pDiff(ceiling.sector, sectors, SizeOf(sector_t)));
+        TSaveGameRoutines.PADSAVEP;
+        LCeiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), LTh);
+        LCeiling.sector := Psector_t(pDiff(LCeiling.sector, sectors, SizeOf(sector_t)));
         continue;
       end;
 
       // JVAL: 20220218 - Handle hactiveceilings
-      if TTickRoutines.P_World.UdmfCeilings.Contains(th) then
+      if TTickRoutines.P_World.UdmfCeilings.Contains(LTh) then
       begin
         save_p[0] := Ord(tch_moveceiling);
         save_p := @save_p[1];
-        PADSAVEP;
-        ceiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), th);
-        ceiling.sector := _savesector(ceiling.sector);
+        TSaveGameRoutines.PADSAVEP;
+        LCeiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), LTh);
+        LCeiling.sector := _savesector(LCeiling.sector);
       end;
 
       continue;
     end;
 
-    if @th._function.acp1 = @T_MoveCeiling then
+    if @LTh._function.acp1 = @T_MoveCeiling then
     begin
       save_p[0] := Ord(tc_ceiling);
       save_p := @save_p[1];
-      PADSAVEP;
-      ceiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), th);
-      ceiling.sector := Psector_t(pDiff(ceiling.sector, sectors, SizeOf(sector_t)));
+      TSaveGameRoutines.PADSAVEP;
+      LCeiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), LTh);
+      LCeiling.sector := Psector_t(pDiff(LCeiling.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @TDoorRoutines.T_VerticalDoor then
+    if @LTh._function.acp1 = @TDoorRoutines.T_VerticalDoor then
     begin
       save_p[0] := Ord(tc_door);
       save_p := @save_p[1];
-      PADSAVEP;
-      door := P_ReserveRecord(pointer(save_p), TypeInfo(vldoor_t), th);
-      door.sector := Psector_t(pDiff(door.sector, sectors, SizeOf(sector_t)));
-      if door.line = nil then
-        door.line := Pline_t(-1)
+      TSaveGameRoutines.PADSAVEP;
+      LDoor := P_ReserveRecord(pointer(save_p), TypeInfo(vldoor_t), LTh);
+      LDoor.sector := Psector_t(pDiff(LDoor.sector, sectors, SizeOf(sector_t)));
+      if not Assigned(LDoor.line) then
+        LDoor.line := Pline_t(-1)
       else
-        door.line := Pline_t(pDiff(door.line, lines, SizeOf(line_t)));
+        LDoor.line := Pline_t(pDiff(LDoor.line, lines, SizeOf(line_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @TDoorRoutines.T_SlidingDoor then
+    if @LTh._function.acp1 = @TDoorRoutines.T_SlidingDoor then
     begin
       save_p[0] := Ord(tc_slidingdoor);
       save_p := @save_p[1];
-      PADSAVEP;
-      sdoor := P_ReserveRecord(pointer(save_p), TypeInfo(slidedoor_t), th);
-      sdoor.frontsector := Psector_t(pDiff(sdoor.frontsector, sectors, SizeOf(sector_t)));
-      if sdoor.line1 = nil then
-        sdoor.line1 := Pline_t(-1)
+      TSaveGameRoutines.PADSAVEP;
+      LSdoor := P_ReserveRecord(pointer(save_p), TypeInfo(slidedoor_t), LTh);
+      LSdoor.frontsector := Psector_t(pDiff(LSdoor.frontsector, sectors, SizeOf(sector_t)));
+      if not Assigned(LSdoor.line1) then
+        LSdoor.line1 := Pline_t(-1)
       else
-        sdoor.line1 := Pline_t(pDiff(sdoor.line1, lines, SizeOf(line_t)));
-      if sdoor.line2 = nil then
-        sdoor.line2 := Pline_t(-1)
+        LSdoor.line1 := Pline_t(pDiff(LSdoor.line1, lines, SizeOf(line_t)));
+      if not Assigned(LSdoor.line2) then
+        LSdoor.line2 := Pline_t(-1)
       else
-        sdoor.line2 := Pline_t(pDiff(sdoor.line2, lines, SizeOf(line_t)));
+        LSdoor.line2 := Pline_t(pDiff(LSdoor.line2, lines, SizeOf(line_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @TFloorRoutines.T_MoveFloor then
+    if @LTh._function.acp1 = @TFloorRoutines.T_MoveFloor then
     begin
       save_p[0] := Ord(tc_floor);
       save_p := @save_p[1];
-      PADSAVEP;
-      floor := P_ReserveRecord(pointer(save_p), TypeInfo(floormove_t), th);
-      floor.sector := Psector_t(pDiff(floor.sector, sectors, SizeOf(sector_t)));
+      TSaveGameRoutines.PADSAVEP;
+      LFloor := P_ReserveRecord(pointer(save_p), TypeInfo(floormove_t), LTh);
+      LFloor.sector := Psector_t(pDiff(LFloor.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @TPlatRoutines.T_PlatRaise then
+    if @LTh._function.acp1 = @TPlatRoutines.T_PlatRaise then
     begin
       save_p[0] := Ord(tc_plat);
       save_p := @save_p[1];
-      PADSAVEP;
-      plat := P_ReserveRecord(pointer(save_p), TypeInfo(plat_t), th);
-      plat.sector := Psector_t(pDiff(plat.sector, sectors, SizeOf(sector_t)));
+      TSaveGameRoutines.PADSAVEP;
+      LPlat := P_ReserveRecord(pointer(save_p), TypeInfo(plat_t), LTh);
+      LPlat.sector := Psector_t(pDiff(LPlat.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @T_LightFlash then
+    if @LTh._function.acp1 = @T_LightFlash then
     begin
       save_p[0] := Ord(tc_flash);
       save_p := @save_p[1];
-      PADSAVEP;
-      flash := P_ReserveRecord(pointer(save_p), TypeInfo(lightflash_t), th);
-      flash.sector := Psector_t(pDiff(flash.sector, sectors, SizeOf(sector_t)));
+      TSaveGameRoutines.PADSAVEP;
+      LFlash := P_ReserveRecord(pointer(save_p), TypeInfo(lightflash_t), LTh);
+      LFlash.sector := Psector_t(pDiff(LFlash.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @T_StrobeFlash then
+    if @LTh._function.acp1 = @T_StrobeFlash then
     begin
       save_p[0] := Ord(tc_strobe);
       save_p := @save_p[1];
-      PADSAVEP;
-      strobe := P_ReserveRecord(pointer(save_p), TypeInfo(strobe_t), th);
-      strobe.sector := Psector_t(pDiff(strobe.sector, sectors, SizeOf(sector_t)));
+      TSaveGameRoutines.PADSAVEP;
+      LStrobe := P_ReserveRecord(pointer(save_p), TypeInfo(strobe_t), LTh);
+      LStrobe.sector := Psector_t(pDiff(LStrobe.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @T_Glow then
+    if @LTh._function.acp1 = @T_Glow then
     begin
       save_p[0] := Ord(tc_glow);
       save_p := @save_p[1];
-      PADSAVEP;
-      glow := P_ReserveRecord(pointer(save_p), TypeInfo(glow_t), th);
-      glow.sector := Psector_t(pDiff(glow.sector, sectors, SizeOf(sector_t)));
+      TSaveGameRoutines.PADSAVEP;
+      LGlow := P_ReserveRecord(pointer(save_p), TypeInfo(glow_t), LTh);
+      LGlow.sector := Psector_t(pDiff(LGlow.sector, sectors, SizeOf(sector_t)));
       continue;
     end;
 
-    if @th._function.acp1 = @T_Scroll then
+    if @LTh._function.acp1 = @T_Scroll then
     begin
       save_p[0] := Ord(tc_scroll);
       save_p := @save_p[1];
-      PADSAVEP;
-      P_ReserveRecord(pointer(save_p), TypeInfo(scroll_t), th);
+      TSaveGameRoutines.PADSAVEP;
+      P_ReserveRecord(pointer(save_p), TypeInfo(scroll_t), LTh);
       continue;
     end;
 
-    if @th._function.acp1 = @T_Friction then
+    if @LTh._function.acp1 = @T_Friction then
     begin
       save_p[0] := Ord(tc_friction);
       save_p := @save_p[1];
-      PADSAVEP;
-      P_ReserveRecord(pointer(save_p), TypeInfo(friction_t), th);
+      TSaveGameRoutines.PADSAVEP;
+      P_ReserveRecord(pointer(save_p), TypeInfo(friction_t), LTh);
       continue;
     end;
 
-    if @th._function.acp1 = @T_Pusher then
+    if @LTh._function.acp1 = @T_Pusher then
     begin
       save_p[0] := Ord(tc_pusher);
       save_p := @save_p[1];
-      PADSAVEP;
-      P_ReserveRecord(pointer(save_p), TypeInfo(pusher_t), th);
+      TSaveGameRoutines.PADSAVEP;
+      P_ReserveRecord(pointer(save_p), TypeInfo(pusher_t), LTh);
       continue;
     end;
 
-    if @th._function.acp1 = @T_FireFlicker then
+    if @LTh._function.acp1 = @T_FireFlicker then
     begin
       save_p[0] := Ord(tc_fireflicker);
       save_p := @save_p[1];
-      PADSAVEP;
-      flicker := P_ReserveRecord(pointer(save_p), TypeInfo(fireflicker_t), th);
-      flicker.sector := Psector_t(flicker.sector.iSectorID);
+      TSaveGameRoutines.PADSAVEP;
+      LFlicker := P_ReserveRecord(pointer(save_p), TypeInfo(fireflicker_t), LTh);
+      LFlicker.sector := Psector_t(LFlicker.sector.iSectorID);
       continue;
     end;
 
-    if @th._function.acp1 = @TFloorRoutines.T_MoveElevator then
+    if @LTh._function.acp1 = @TFloorRoutines.T_MoveElevator then
     begin
       save_p[0] := Ord(tc_elevator);
       save_p := @save_p[1];
-      PADSAVEP;
-      elevator := P_ReserveRecord(pointer(save_p), TypeInfo(elevator_t), th);
-      elevator.sector := Psector_t(elevator.sector.iSectorID);
+      TSaveGameRoutines.PADSAVEP;
+      LElevator := P_ReserveRecord(pointer(save_p), TypeInfo(elevator_t), LTh);
+      LElevator.sector := Psector_t(LElevator.sector.iSectorID);
       continue;
     end;
 
     // JVAL: 20220218 - Handle UDMF special effects
-    if @th._function.acp1 = @TUdmfFloorRoutines.TH_MoveFloor then
+    if @LTh._function.acp1 = @TUdmfFloorRoutines.TH_MoveFloor then
     begin
       save_p[0] := Ord(tch_movefloor);
       save_p := @save_p[1];
-      PADSAVEP;
-      floor := P_ReserveRecord(pointer(save_p), TypeInfo(floormove_t), th);
-      floor.sector := _savesector(floor.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LFloor := P_ReserveRecord(pointer(save_p), TypeInfo(floormove_t), LTh);
+      LFloor.sector := _savesector(LFloor.sector);
       continue;
     end;
 
-    if @th._function.acp1 = @TUdmfPlatRoutines.TH_PlatRaise then
+    if @LTh._function.acp1 = @TUdmfPlatRoutines.TH_PlatRaise then
     begin
       save_p[0] := Ord(tch_platraise);
       save_p := @save_p[1];
-      PADSAVEP;
-      plat := P_ReserveRecord(pointer(save_p), TypeInfo(plat_t), th);
-      plat.sector := _savesector(plat.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LPlat := P_ReserveRecord(pointer(save_p), TypeInfo(plat_t), LTh);
+      LPlat.sector := _savesector(LPlat.sector);
       continue;
     end;
 
-    if @th._function.acp1 = @TUdmfCeilingRoutines.TH_MoveCeiling then
+    if @LTh._function.acp1 = @TUdmfCeilingRoutines.TH_MoveCeiling then
     begin
       save_p[0] := Ord(tch_moveceiling);
       save_p := @save_p[1];
-      PADSAVEP;
-      ceiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), th);
-      ceiling.sector := _savesector(ceiling.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LCeiling := P_ReserveRecord(pointer(save_p), TypeInfo(ceiling_t), LTh);
+      LCeiling.sector := _savesector(LCeiling.sector);
       continue;
     end;
 
-    if @th._function.acp1 = @TUdmfLightRoutines.TH_Light then
+    if @LTh._function.acp1 = @TUdmfLightRoutines.TH_Light then
     begin
       save_p[0] := Ord(tch_light);
       save_p := @save_p[1];
-      PADSAVEP;
-      light := P_ReserveRecord(pointer(save_p), TypeInfo(light_t), th);
-      light.sector := _savesector(light.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LLight := P_ReserveRecord(pointer(save_p), TypeInfo(light_t), LTh);
+      LLight.sector := _savesector(LLight.sector);
       continue;
     end;
 
-    if @th._function.acp1 = @TUdmfDoorRoutines.TH_VerticalDoor then
+    if @LTh._function.acp1 = @TUdmfDoorRoutines.TH_VerticalDoor then
     begin
       save_p[0] := Ord(tch_verticaldoor);
       save_p := @save_p[1];
-      PADSAVEP;
-      door := P_ReserveRecord(pointer(save_p), TypeInfo(vldoor_t), th);
-      door.sector := _savesector(door.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LDoor := P_ReserveRecord(pointer(save_p), TypeInfo(vldoor_t), LTh);
+      LDoor.sector := _savesector(LDoor.sector);
       continue;
     end;
 
-    if @th._function.acp1 = @TUdmfLightRoutines.TH_Phase then
+    if @LTh._function.acp1 = @TUdmfLightRoutines.TH_Phase then
     begin
       save_p[0] := Ord(tch_phase);
       save_p := @save_p[1];
-      PADSAVEP;
-      phase := P_ReserveRecord(pointer(save_p), TypeInfo(phase_t), th);
-      phase.sector := _savesector(phase.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LPhase := P_ReserveRecord(pointer(save_p), TypeInfo(phase_t), LTh);
+      LPhase.sector := _savesector(LPhase.sector);
       continue;
     end;
 
-    if @th._function.acp1 = @TH_InterpretACS then
+    if @LTh._function.acp1 = @TH_InterpretACS then
     begin
       save_p[0] := Ord(tch_interpretacs);
       save_p := @save_p[1];
-      PADSAVEP;
-      acs := P_ReserveRecord(pointer(save_p), TypeInfo(acs_t), th);
-      acs.ip := PInteger(NativeUInt(acs.ip) - NativeUInt(ActionCodeBase));
-      if acs.line <> nil then
-        acs.line := Pline_t(pDiff(acs.line, lines, SizeOf(line_t)))
+      TSaveGameRoutines.PADSAVEP;
+      LAcs := P_ReserveRecord(pointer(save_p), TypeInfo(acs_t), LTh);
+      LAcs.ip := PInteger(NativeUInt(LAcs.ip) - NativeUInt(ActionCodeBase));
+      if Assigned(LAcs.line) then
+        LAcs.line := Pline_t(pDiff(LAcs.line, lines, SizeOf(line_t)))
       else
-        acs.line := Pline_t(-1);
-      if acs.activator <> nil then
-        acs.activator := Pmobj_t(acs.activator.key);
+        LAcs.line := Pline_t(-1);
+      if Assigned(LAcs.activator) then
+        LAcs.activator := Pmobj_t(LAcs.activator.key);
       continue;
     end;
 
-    if @th._function.acp1 = @TPolyobjRoutines.TH_RotatePoly then
+    if @LTh._function.acp1 = @TPolyobjRoutines.TH_RotatePoly then
     begin
       save_p[0] := Ord(tch_rotatepoly);
       save_p := @save_p[1];
-      PADSAVEP;
-      P_ReserveRecord(pointer(save_p), TypeInfo(polyevent_t), th);
+      TSaveGameRoutines.PADSAVEP;
+      P_ReserveRecord(pointer(save_p), TypeInfo(polyevent_t), LTh);
       continue;
     end;
 
-    if @th._function.acp1 = @TUdmfFloorRoutines.TH_BuildPillar then
+    if @LTh._function.acp1 = @TUdmfFloorRoutines.TH_BuildPillar then
     begin
       save_p[0] := Ord(tch_buildpillar);
       save_p := @save_p[1];
-      PADSAVEP;
-      pillar := P_ReserveRecord(pointer(save_p), TypeInfo(pillar_t), th);
-      pillar.sector := _savesector(pillar.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LPillar := P_ReserveRecord(pointer(save_p), TypeInfo(pillar_t), LTh);
+      LPillar.sector := _savesector(LPillar.sector);
       continue;
     end;
 
-    if @th._function.acp1 = @TPolyobjRoutines.TH_MovePoly then
+    if @LTh._function.acp1 = @TPolyobjRoutines.TH_MovePoly then
     begin
       save_p[0] := Ord(tch_movepoly);
       save_p := @save_p[1];
-      PADSAVEP;
-      P_ReserveRecord(pointer(save_p), TypeInfo(polyevent_t), th);
+      TSaveGameRoutines.PADSAVEP;
+      P_ReserveRecord(pointer(save_p), TypeInfo(polyevent_t), LTh);
       continue;
     end;
 
-    if @th._function.acp1 = @TPolyobjRoutines.TH_PolyDoor then
+    if @LTh._function.acp1 = @TPolyobjRoutines.TH_PolyDoor then
     begin
       save_p[0] := Ord(tch_polydoor);
       save_p := @save_p[1];
-      PADSAVEP;
-      P_ReserveRecord(pointer(save_p), TypeInfo(polydoor_t), th);
+      TSaveGameRoutines.PADSAVEP;
+      P_ReserveRecord(pointer(save_p), TypeInfo(polydoor_t), LTh);
       continue;
     end;
 
-    if @th._function.acp1 = @TUdmfFloorRoutines.TH_FloorWaggle then
+    if @LTh._function.acp1 = @TUdmfFloorRoutines.TH_FloorWaggle then
     begin
       save_p[0] := Ord(tch_floorwaggle);
       save_p := @save_p[1];
-      PADSAVEP;
-      floorwaggle := P_ReserveRecord(pointer(save_p), TypeInfo(floorWaggle_t), th);
-      floorwaggle.sector := _savesector(floorwaggle.sector);
+      TSaveGameRoutines.PADSAVEP;
+      LFloorwaggle := P_ReserveRecord(pointer(save_p), TypeInfo(floorWaggle_t), LTh);
+      LFloorwaggle.sector := _savesector(LFloorwaggle.sector);
       continue;
     end;
 
@@ -1764,47 +1911,47 @@ end;
 // P_UnArchiveSpecials
 //
 //==============================================================================
-procedure P_UnArchiveSpecials;
+class procedure TSaveGameRoutines.P_UnArchiveSpecials;
 var
-  tclass: byte;
-  ceiling: Pceiling_t;
-  door: Pvldoor_t;
-  sdoor: Pslidedoor_t;
-  floor: Pfloormove_t;
-  floor206: Pfloormove_t206;
-  floor206rec: floormove_t206;
-  plat: Pplat_t;
-  flash: Plightflash_t;
-  strobe: Pstrobe_t;
-  glow: Pglow_t;
-  scroll: Pscroll_t;
-  friction: Pfriction_t;
-  pusher: Ppusher_t;
-  flicker: Pfireflicker_t;
-  elevator: Pelevator_t;
-  light: Plight_t;
-  phase: Pphase_t;
-  acs: Pacs_t;
-  polyevent: Ppolyevent_t;
-  pillar: Ppillar_t;
-  polydoor: Ppolydoor_t;
-  floorwaggle: PfloorWaggle_t;
+  LTclass: byte;
+  LCeiling: Pceiling_t;
+  LDoor: Pvldoor_t;
+  LSdoor: Pslidedoor_t;
+  LFloor: Pfloormove_t;
+  LFloor206: Pfloormove_t206;
+  LFloor206rec: floormove_t206;
+  LPlat: Pplat_t;
+  LFlash: Plightflash_t;
+  LStrobe: Pstrobe_t;
+  LGlow: Pglow_t;
+  LScroll: Pscroll_t;
+  LFriction: Pfriction_t;
+  LPusher: Ppusher_t;
+  LFlicker: Pfireflicker_t;
+  LElevator: Pelevator_t;
+  LLight: Plight_t;
+  LPhase: Pphase_t;
+  LAcs: Pacs_t;
+  LPolyevent: Ppolyevent_t;
+  LPillar: Ppillar_t;
+  LPolydoor: Ppolydoor_t;
+  LFloorwaggle: PfloorWaggle_t;
 
-  function _restoresector(const sec: Psector_t): Psector_t;
+  function _restoresector(const ASec: Psector_t): Psector_t;
   begin
-    if sec = Psector_t(-1) then
+    if ASec = Psector_t(-1) then
       result := nil
     else
-      result := @sectors[NativeInt(sec)];
+      result := @sectors[NativeInt(ASec)];
   end;
 
 begin
   // read in saved thinkers
   while true do
   begin
-    tclass := save_p[0];
+    LTclass := save_p[0];
     save_p := @save_p[1];
-    case tclass of
+    case LTclass of
       Ord(tc_endspecials):
         exit; // end of list
       Ord(tc_endspecials206):
@@ -1812,157 +1959,157 @@ begin
 
       Ord(tc_ceiling):
         begin
-          PADSAVEP;
-          ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(ceiling_t), ceiling);
-          ceiling.sector := @sectors[NativeInt(ceiling.sector)];
-          ceiling.sector.ceilingdata := ceiling;
+          TSaveGameRoutines.PADSAVEP;
+          LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(ceiling_t), LCeiling);
+          LCeiling.sector := @sectors[NativeInt(LCeiling.sector)];
+          LCeiling.sector.ceilingdata := LCeiling;
 
-          if Assigned(ceiling.thinker._function.acp1) then // JVAL works ???
-            @ceiling.thinker._function.acp1 := @T_MoveCeiling;
+          if Assigned(LCeiling.thinker._function.acp1) then // JVAL works ???
+            @LCeiling.thinker._function.acp1 := @T_MoveCeiling;
 
-          TTickRoutines.P_AddThinker(@ceiling.thinker);
-          P_AddActiveCeiling(ceiling);
+          TTickRoutines.P_AddThinker(@LCeiling.thinker);
+          P_AddActiveCeiling(LCeiling);
         end;
 
       Ord(tc_door):
         begin
-          PADSAVEP;
-          door := Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(vldoor_t), door);
-          door.sector := @sectors[NativeInt(door.sector)];
-          door.sector.ceilingdata := door;
-          if NativeInt(door.line) = -1 then
-            door.line := nil
+          TSaveGameRoutines.PADSAVEP;
+          LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(vldoor_t), LDoor);
+          LDoor.sector := @sectors[NativeInt(LDoor.sector)];
+          LDoor.sector.ceilingdata := LDoor;
+          if NativeInt(LDoor.line) = -1 then
+            LDoor.line := nil
           else
-            door.line := @lines[NativeInt(door.line)];
+            LDoor.line := @lines[NativeInt(LDoor.line)];
 
-          @door.thinker._function.acp1 := @TDoorRoutines.T_VerticalDoor;
-          TTickRoutines.P_AddThinker(@door.thinker);
+          @LDoor.thinker._function.acp1 := @TDoorRoutines.T_VerticalDoor;
+          TTickRoutines.P_AddThinker(@LDoor.thinker);
         end;
 
       Ord(tc_slidingdoor):
         begin
-          PADSAVEP;
-          sdoor := Z_Malloc(SizeOf(slidedoor_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(slidedoor_t), sdoor);
-          sdoor.frontsector := @sectors[NativeInt(sdoor.frontsector)];
-          sdoor.frontsector.ceilingdata := sdoor;
-          if NativeInt(sdoor.line1) = -1 then
-            sdoor.line1 := nil
+          TSaveGameRoutines.PADSAVEP;
+          LSdoor := Z_Malloc(SizeOf(slidedoor_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(slidedoor_t), LSdoor);
+          LSdoor.frontsector := @sectors[NativeInt(LSdoor.frontsector)];
+          LSdoor.frontsector.ceilingdata := LSdoor;
+          if NativeInt(LSdoor.line1) = -1 then
+            LSdoor.line1 := nil
           else
-            sdoor.line1 := @lines[NativeInt(sdoor.line1)];
-          if NativeInt(sdoor.line2) = -1 then
-            sdoor.line2 := nil
+            LSdoor.line1 := @lines[NativeInt(LSdoor.line1)];
+          if NativeInt(LSdoor.line2) = -1 then
+            LSdoor.line2 := nil
           else
-            sdoor.line2 := @lines[NativeInt(sdoor.line2)];
+            LSdoor.line2 := @lines[NativeInt(LSdoor.line2)];
 
           // it was T_VerticalDoor: a sliding door read from a saved game ran as a vertical one
-          @sdoor.thinker._function.acp1 := @TDoorRoutines.T_SlidingDoor;
-          TTickRoutines.P_AddThinker(@sdoor.thinker);
+          @LSdoor.thinker._function.acp1 := @TDoorRoutines.T_SlidingDoor;
+          TTickRoutines.P_AddThinker(@LSdoor.thinker);
         end;
 
       Ord(tc_floor):
         begin
-          PADSAVEP;
-          floor := Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
+          TSaveGameRoutines.PADSAVEP;
+          LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
           if savegameversion <= VERSION206 then // JVAL: tc_elevator = old value of tc_endspecials
           begin
-            floor206 := @floor206rec;
-            P_GetRecord(pointer(save_p), TypeInfo(floormove_t206), floor206);
-            ZeroMemory(floor, SizeOf(floormove_t));
-            floor.thinker := floor206.thinker;
-            floor._type := floor206._type;
-            floor.crush := floor206.crush;
-            floor.sector := floor206.sector;
-            floor.direction := floor206.direction;
-            floor.newspecial := floor206.newspecial;
-            floor.oldspecial := floor206.oldspecial;
-            floor.texture := floor206.texture;
-            floor.floordestheight := floor206.floordestheight;
-            floor.speed := floor206.speed;
+            LFloor206 := @LFloor206rec;
+            P_GetRecord(pointer(save_p), TypeInfo(floormove_t206), LFloor206);
+            ZeroMemory(LFloor, SizeOf(floormove_t));
+            LFloor.thinker := LFloor206.thinker;
+            LFloor._type := LFloor206._type;
+            LFloor.crush := LFloor206.crush;
+            LFloor.sector := LFloor206.sector;
+            LFloor.direction := LFloor206.direction;
+            LFloor.newspecial := LFloor206.newspecial;
+            LFloor.oldspecial := LFloor206.oldspecial;
+            LFloor.texture := LFloor206.texture;
+            LFloor.floordestheight := LFloor206.floordestheight;
+            LFloor.speed := LFloor206.speed;
           end
           else
           begin
-            P_GetRecord(pointer(save_p), TypeInfo(floormove_t), floor);
+            P_GetRecord(pointer(save_p), TypeInfo(floormove_t), LFloor);
           end;
-          floor.sector := @sectors[NativeInt(floor.sector)];
-          floor.sector.floordata := floor;
-          @floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
-          TTickRoutines.P_AddThinker(@floor.thinker);
+          LFloor.sector := @sectors[NativeInt(LFloor.sector)];
+          LFloor.sector.floordata := LFloor;
+          @LFloor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
+          TTickRoutines.P_AddThinker(@LFloor.thinker);
         end;
 
       Ord(tc_plat):
         begin
-          PADSAVEP;
-          plat := Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(plat_t), plat);
-          plat.sector := @sectors[NativeInt(plat.sector)];
-          plat.sector.floordata := plat;
+          TSaveGameRoutines.PADSAVEP;
+          LPlat := Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(plat_t), LPlat);
+          LPlat.sector := @sectors[NativeInt(LPlat.sector)];
+          LPlat.sector.floordata := LPlat;
 
-          if Assigned(plat.thinker._function.acp1) then
-            @plat.thinker._function.acp1 := @TPlatRoutines.T_PlatRaise;
+          if Assigned(LPlat.thinker._function.acp1) then
+            @LPlat.thinker._function.acp1 := @TPlatRoutines.T_PlatRaise;
 
-          TTickRoutines.P_AddThinker(@plat.thinker);
-          TPlatRoutines.P_AddActivePlat(plat);
+          TTickRoutines.P_AddThinker(@LPlat.thinker);
+          TPlatRoutines.P_AddActivePlat(LPlat);
         end;
 
       Ord(tc_flash):
         begin
-          PADSAVEP;
-          flash := Z_Malloc(Sizeof(lightflash_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(lightflash_t), flash);
-          flash.sector := @sectors[NativeInt(flash.sector)];
-          @flash.thinker._function.acp1 := @T_LightFlash;
-          TTickRoutines.P_AddThinker(@flash.thinker);
+          TSaveGameRoutines.PADSAVEP;
+          LFlash := Z_Malloc(Sizeof(lightflash_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(lightflash_t), LFlash);
+          LFlash.sector := @sectors[NativeInt(LFlash.sector)];
+          @LFlash.thinker._function.acp1 := @T_LightFlash;
+          TTickRoutines.P_AddThinker(@LFlash.thinker);
         end;
 
       Ord(tc_strobe):
         begin
-          PADSAVEP;
-          strobe := Z_Malloc(SizeOf(strobe_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(strobe_t), strobe);
-          strobe.sector := @sectors[NativeInt(strobe.sector)];
-          @strobe.thinker._function.acp1 := @T_StrobeFlash;
-          TTickRoutines.P_AddThinker(@strobe.thinker);
+          TSaveGameRoutines.PADSAVEP;
+          LStrobe := Z_Malloc(SizeOf(strobe_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(strobe_t), LStrobe);
+          LStrobe.sector := @sectors[NativeInt(LStrobe.sector)];
+          @LStrobe.thinker._function.acp1 := @T_StrobeFlash;
+          TTickRoutines.P_AddThinker(@LStrobe.thinker);
         end;
 
       Ord(tc_glow):
         begin
-          PADSAVEP;
-          glow := Z_Malloc(SizeOf(glow_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(glow_t), glow);
-          glow.sector := @sectors[NativeInt(glow.sector)];
-          @glow.thinker._function.acp1 := @T_Glow;
-          TTickRoutines.P_AddThinker(@glow.thinker);
+          TSaveGameRoutines.PADSAVEP;
+          LGlow := Z_Malloc(SizeOf(glow_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(glow_t), LGlow);
+          LGlow.sector := @sectors[NativeInt(LGlow.sector)];
+          @LGlow.thinker._function.acp1 := @T_Glow;
+          TTickRoutines.P_AddThinker(@LGlow.thinker);
         end;
 
       Ord(tc_scroll):
         begin
-          PADSAVEP;
-          scroll := Z_Malloc(SizeOf(scroll_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(scroll_t), scroll);
-          @scroll.thinker._function.acp1 := @T_Scroll;
-          TTickRoutines.P_AddThinker(@scroll.thinker);
+          TSaveGameRoutines.PADSAVEP;
+          LScroll := Z_Malloc(SizeOf(scroll_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(scroll_t), LScroll);
+          @LScroll.thinker._function.acp1 := @T_Scroll;
+          TTickRoutines.P_AddThinker(@LScroll.thinker);
         end;
 
       Ord(tc_friction):
         begin
-          PADSAVEP;
-          friction := Z_Malloc(SizeOf(friction_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(friction_t), friction);
-          @friction.thinker._function.acp1 := @T_Friction;
-          TTickRoutines.P_AddThinker(@friction.thinker);
+          TSaveGameRoutines.PADSAVEP;
+          LFriction := Z_Malloc(SizeOf(friction_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(friction_t), LFriction);
+          @LFriction.thinker._function.acp1 := @T_Friction;
+          TTickRoutines.P_AddThinker(@LFriction.thinker);
         end;
 
       Ord(tc_pusher):
         begin
-          PADSAVEP;
-          pusher := Z_Malloc(SizeOf(pusher_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(pusher_t), pusher);
-          @pusher.thinker._function.acp1 := @T_Pusher;
-          pusher.source := P_GetPushThing(pusher.affectee);
-          TTickRoutines.P_AddThinker(@pusher.thinker);
+          TSaveGameRoutines.PADSAVEP;
+          LPusher := Z_Malloc(SizeOf(pusher_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(pusher_t), LPusher);
+          @LPusher.thinker._function.acp1 := @T_Pusher;
+          LPusher.source := P_GetPushThing(LPusher.affectee);
+          TTickRoutines.P_AddThinker(@LPusher.thinker);
         end;
 
       Ord(tc_fireflicker):
@@ -1970,13 +2117,13 @@ begin
           if savegameversion <= VERSION203 then // JVAL: old version's tc_endspecials value
             exit;
 
-          PADSAVEP;
-          flicker := Z_Malloc(SizeOf(fireflicker_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(fireflicker_t), flicker);
+          TSaveGameRoutines.PADSAVEP;
+          LFlicker := Z_Malloc(SizeOf(fireflicker_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(fireflicker_t), LFlicker);
 
-          @flicker.thinker._function.acp1 := @T_FireFlicker;
-          flicker.sector := @sectors[NativeInt(flicker.sector)];
-          TTickRoutines.P_AddThinker(@flicker.thinker);
+          @LFlicker.thinker._function.acp1 := @T_FireFlicker;
+          LFlicker.sector := @sectors[NativeInt(LFlicker.sector)];
+          TTickRoutines.P_AddThinker(@LFlicker.thinker);
         end;
 
       Ord(tc_elevator):
@@ -1987,197 +2134,197 @@ begin
           if (savegameversion = VERSION206) and (savegameversionhack = 1) then // JVAL: tc_fireflicker = old value of tc_endspecials
             exit;
 
-          PADSAVEP;
-          elevator := Z_Malloc(SizeOf(elevator_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(elevator_t), elevator);
+          TSaveGameRoutines.PADSAVEP;
+          LElevator := Z_Malloc(SizeOf(elevator_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(elevator_t), LElevator);
 
-          @elevator.thinker._function.acp1 := @TFloorRoutines.T_MoveElevator;
-          elevator.sector := @sectors[NativeInt(elevator.sector)];
-          elevator.sector.floordata := elevator; //jff 2/22/98
-          elevator.sector.ceilingdata := elevator; //jff 2/22/98
-          TTickRoutines.P_AddThinker(@elevator.thinker);
+          @LElevator.thinker._function.acp1 := @TFloorRoutines.T_MoveElevator;
+          LElevator.sector := @sectors[NativeInt(LElevator.sector)];
+          LElevator.sector.floordata := LElevator; //jff 2/22/98
+          LElevator.sector.ceilingdata := LElevator; //jff 2/22/98
+          TTickRoutines.P_AddThinker(@LElevator.thinker);
         end;
 
       // JVAL: 20220218 - Handle UDMF special effects
       Ord(tch_moveceiling):
         begin
-          PADSAVEP;
-          ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(ceiling_t), ceiling);
-          ceiling.sector := _restoresector(ceiling.sector);
-          if ceiling.sector <> nil then
-            ceiling.sector.specialdata := ceiling;
+          TSaveGameRoutines.PADSAVEP;
+          LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(ceiling_t), LCeiling);
+          LCeiling.sector := _restoresector(LCeiling.sector);
+          if Assigned(LCeiling.sector) then
+            LCeiling.sector.specialdata := LCeiling;
 
-          if Assigned(ceiling.thinker._function.acp1) then
-            @ceiling.thinker._function.acp1 := @TUdmfCeilingRoutines.TH_MoveCeiling;
+          if Assigned(LCeiling.thinker._function.acp1) then
+            @LCeiling.thinker._function.acp1 := @TUdmfCeilingRoutines.TH_MoveCeiling;
 
-          TTickRoutines.P_AddThinker(@ceiling.thinker);
-          TUdmfCeilingRoutines.PH_AddActiveCeiling(ceiling);
+          TTickRoutines.P_AddThinker(@LCeiling.thinker);
+          TUdmfCeilingRoutines.PH_AddActiveCeiling(LCeiling);
         end;
 
       Ord(tch_movefloor):
         begin
-          PADSAVEP;
-          floor := Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(floormove_t), floor);
-          floor.sector := _restoresector(floor.sector);
-          if floor.sector <> nil then
-            floor.sector.specialdata := floor;
+          TSaveGameRoutines.PADSAVEP;
+          LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(floormove_t), LFloor);
+          LFloor.sector := _restoresector(LFloor.sector);
+          if Assigned(LFloor.sector) then
+            LFloor.sector.specialdata := LFloor;
 
-          if Assigned(floor.thinker._function.acp1) then
-            @floor.thinker._function.acp1 := @TUdmfFloorRoutines.TH_MoveFloor;
+          if Assigned(LFloor.thinker._function.acp1) then
+            @LFloor.thinker._function.acp1 := @TUdmfFloorRoutines.TH_MoveFloor;
 
-          TTickRoutines.P_AddThinker(@floor.thinker);
+          TTickRoutines.P_AddThinker(@LFloor.thinker);
         end;
 
       Ord(tch_platraise):
         begin
-          PADSAVEP;
-          plat := Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(plat_t), plat);
-          plat.sector := _restoresector(plat.sector);
-          if plat.sector <> nil then
-            plat.sector.specialdata := plat;
+          TSaveGameRoutines.PADSAVEP;
+          LPlat := Z_Malloc(SizeOf(plat_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(plat_t), LPlat);
+          LPlat.sector := _restoresector(LPlat.sector);
+          if Assigned(LPlat.sector) then
+            LPlat.sector.specialdata := LPlat;
 
-          if Assigned(plat.thinker._function.acp1) then
-            @plat.thinker._function.acp1 := @TUdmfPlatRoutines.TH_PlatRaise;
+          if Assigned(LPlat.thinker._function.acp1) then
+            @LPlat.thinker._function.acp1 := @TUdmfPlatRoutines.TH_PlatRaise;
 
-          TTickRoutines.P_AddThinker(@plat.thinker);
-          TUdmfPlatRoutines.PH_AddActivePlat(plat);
+          TTickRoutines.P_AddThinker(@LPlat.thinker);
+          TUdmfPlatRoutines.PH_AddActivePlat(LPlat);
         end;
 
       Ord(tch_light):
         begin
-          PADSAVEP;
-          light := Z_Malloc(SizeOf(light_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(light_t), light);
-          light.sector := _restoresector(light.sector);
+          TSaveGameRoutines.PADSAVEP;
+          LLight := Z_Malloc(SizeOf(light_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(light_t), LLight);
+          LLight.sector := _restoresector(LLight.sector);
           {if light.sector <> nil then
             light.sector.specialdata := light;}
 
-          if Assigned(light.thinker._function.acp1) then
-            @light.thinker._function.acp1 := @TUdmfLightRoutines.TH_Light;
+          if Assigned(LLight.thinker._function.acp1) then
+            @LLight.thinker._function.acp1 := @TUdmfLightRoutines.TH_Light;
 
-          TTickRoutines.P_AddThinker(@light.thinker);
+          TTickRoutines.P_AddThinker(@LLight.thinker);
         end;
 
       Ord(tch_verticaldoor):
         begin
-          PADSAVEP;
-          door := Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(vldoor_t), door);
-          door.sector := _restoresector(door.sector);
-          if door.sector <> nil then
-            door.sector.specialdata := door;
+          TSaveGameRoutines.PADSAVEP;
+          LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(vldoor_t), LDoor);
+          LDoor.sector := _restoresector(LDoor.sector);
+          if Assigned(LDoor.sector) then
+            LDoor.sector.specialdata := LDoor;
 
-          if Assigned(door.thinker._function.acp1) then
-            @door.thinker._function.acp1 := @TUdmfDoorRoutines.TH_VerticalDoor;
+          if Assigned(LDoor.thinker._function.acp1) then
+            @LDoor.thinker._function.acp1 := @TUdmfDoorRoutines.TH_VerticalDoor;
 
-          TTickRoutines.P_AddThinker(@door.thinker);
+          TTickRoutines.P_AddThinker(@LDoor.thinker);
         end;
 
       Ord(tch_phase):
         begin
-          PADSAVEP;
-          phase := Z_Malloc(SizeOf(phase_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(phase_t), phase);
-          phase.sector := _restoresector(phase.sector);
+          TSaveGameRoutines.PADSAVEP;
+          LPhase := Z_Malloc(SizeOf(phase_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(phase_t), LPhase);
+          LPhase.sector := _restoresector(LPhase.sector);
           {if phase.sector <> nil then
             phase.sector.specialdata := phase;}
 
-          if Assigned(phase.thinker._function.acp1) then
-            @phase.thinker._function.acp1 := @TUdmfLightRoutines.TH_Phase;
+          if Assigned(LPhase.thinker._function.acp1) then
+            @LPhase.thinker._function.acp1 := @TUdmfLightRoutines.TH_Phase;
 
-          TTickRoutines.P_AddThinker(@phase.thinker);
+          TTickRoutines.P_AddThinker(@LPhase.thinker);
         end;
 
       Ord(tch_interpretacs):
         begin
-          PADSAVEP;
-          acs := Z_Malloc(SizeOf(acs_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(acs_t), acs);
-          acs.ip := @ActionCodeBase[NativeInt(acs.ip)];
-          if NativeInt(acs.line) = -1 then
-            acs.line := nil
+          TSaveGameRoutines.PADSAVEP;
+          LAcs := Z_Malloc(SizeOf(acs_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(acs_t), LAcs);
+          LAcs.ip := @ActionCodeBase[NativeInt(LAcs.ip)];
+          if NativeInt(LAcs.line) = -1 then
+            LAcs.line := nil
           else
-            acs.line := @lines[NativeInt(acs.line)];
-          if acs.activator <> nil then
-            acs.activator := P_FindMobjFromKey(NativeInt(acs.activator));
+            LAcs.line := @lines[NativeInt(LAcs.line)];
+          if Assigned(LAcs.activator) then
+            LAcs.activator := P_FindMobjFromKey(NativeInt(LAcs.activator));
 
-          if Assigned(acs.thinker._function.acp1) then
-            @acs.thinker._function.acp1 := @TH_InterpretACS;
+          if Assigned(LAcs.thinker._function.acp1) then
+            @LAcs.thinker._function.acp1 := @TH_InterpretACS;
 
-          TTickRoutines.P_AddThinker(@acs.thinker);
+          TTickRoutines.P_AddThinker(@LAcs.thinker);
         end;
 
       Ord(tch_rotatepoly):
         begin
-          PADSAVEP;
-          polyevent := Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(polyevent_t), polyevent);
+          TSaveGameRoutines.PADSAVEP;
+          LPolyevent := Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(polyevent_t), LPolyevent);
 
-          if Assigned(polyevent.thinker._function.acp1) then
-            @polyevent.thinker._function.acp1 := @TPolyobjRoutines.TH_RotatePoly;
+          if Assigned(LPolyevent.thinker._function.acp1) then
+            @LPolyevent.thinker._function.acp1 := @TPolyobjRoutines.TH_RotatePoly;
 
-          TTickRoutines.P_AddThinker(@polyevent.thinker);
+          TTickRoutines.P_AddThinker(@LPolyevent.thinker);
         end;
 
       Ord(tch_buildpillar):
         begin
-          PADSAVEP;
-          pillar := Z_Malloc(SizeOf(pillar_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(pillar_t), pillar);
-          pillar.sector := _restoresector(pillar.sector);
-          if pillar.sector <> nil then
-            pillar.sector.specialdata := pillar;
+          TSaveGameRoutines.PADSAVEP;
+          LPillar := Z_Malloc(SizeOf(pillar_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(pillar_t), LPillar);
+          LPillar.sector := _restoresector(LPillar.sector);
+          if Assigned(LPillar.sector) then
+            LPillar.sector.specialdata := LPillar;
 
-          if Assigned(pillar.thinker._function.acp1) then
-            @pillar.thinker._function.acp1 := @TUdmfFloorRoutines.TH_BuildPillar;
+          if Assigned(LPillar.thinker._function.acp1) then
+            @LPillar.thinker._function.acp1 := @TUdmfFloorRoutines.TH_BuildPillar;
 
-          TTickRoutines.P_AddThinker(@pillar.thinker);
+          TTickRoutines.P_AddThinker(@LPillar.thinker);
         end;
 
       Ord(tch_movepoly):
         begin
-          PADSAVEP;
-          polyevent := Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(polyevent_t), polyevent);
+          TSaveGameRoutines.PADSAVEP;
+          LPolyevent := Z_Malloc(SizeOf(polyevent_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(polyevent_t), LPolyevent);
 
-          if Assigned(polyevent.thinker._function.acp1) then
-            @polyevent.thinker._function.acp1 := @TPolyobjRoutines.TH_MovePoly;
+          if Assigned(LPolyevent.thinker._function.acp1) then
+            @LPolyevent.thinker._function.acp1 := @TPolyobjRoutines.TH_MovePoly;
 
-          TTickRoutines.P_AddThinker(@polyevent.thinker);
+          TTickRoutines.P_AddThinker(@LPolyevent.thinker);
         end;
 
       Ord(tch_polydoor):
         begin
-          PADSAVEP;
-          polydoor := Z_Malloc(SizeOf(polydoor_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(polydoor_t), polydoor);
+          TSaveGameRoutines.PADSAVEP;
+          LPolydoor := Z_Malloc(SizeOf(polydoor_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(polydoor_t), LPolydoor);
 
-          if Assigned(polydoor.thinker._function.acp1) then
-            @polydoor.thinker._function.acp1 := @TPolyobjRoutines.TH_PolyDoor;
+          if Assigned(LPolydoor.thinker._function.acp1) then
+            @LPolydoor.thinker._function.acp1 := @TPolyobjRoutines.TH_PolyDoor;
 
-          TTickRoutines.P_AddThinker(@polydoor.thinker);
+          TTickRoutines.P_AddThinker(@LPolydoor.thinker);
         end;
 
       Ord(tch_floorwaggle):
         begin
-          PADSAVEP;
-          floorwaggle := Z_Malloc(SizeOf(floorWaggle_t), PU_LEVEL, nil);
-          P_GetRecord(pointer(save_p), TypeInfo(floorWaggle_t), floorwaggle);
-          floorwaggle.sector := _restoresector(floorwaggle.sector);
-          if floorwaggle.sector <> nil then
-            floorwaggle.sector.specialdata := floorwaggle;
+          TSaveGameRoutines.PADSAVEP;
+          LFloorwaggle := Z_Malloc(SizeOf(floorWaggle_t), PU_LEVEL, nil);
+          P_GetRecord(pointer(save_p), TypeInfo(floorWaggle_t), LFloorwaggle);
+          LFloorwaggle.sector := _restoresector(LFloorwaggle.sector);
+          if Assigned(LFloorwaggle.sector) then
+            LFloorwaggle.sector.specialdata := LFloorwaggle;
 
-          if Assigned(floorwaggle.thinker._function.acp1) then
-            @floorwaggle.thinker._function.acp1 := @TUdmfFloorRoutines.TH_FloorWaggle;
+          if Assigned(LFloorwaggle.thinker._function.acp1) then
+            @LFloorwaggle.thinker._function.acp1 := @TUdmfFloorRoutines.TH_FloorWaggle;
 
-          TTickRoutines.P_AddThinker(@floorwaggle.thinker);
+          TTickRoutines.P_AddThinker(@LFloorwaggle.thinker);
         end;
 
       else
-        I_Error('P_UnarchiveSpecials(): Unknown tclass %d in savegame', [tclass]);
+        I_Error('P_UnarchiveSpecials(): Unknown tclass %d in savegame', [LTclass]);
     end;
   end;
 end;
@@ -2187,15 +2334,15 @@ end;
 // P_ArchiveGlobalVariables
 //
 //==============================================================================
-procedure P_ArchiveGlobalVariables(const vars: TGlobalVariablesList; var sp: PBytearray);
+class procedure TSaveGameRoutines.P_ArchiveGlobalVariables(const AVars: TGlobalVariablesList; var ASp: PBytearray);
 var
-  sz: integer;
+  LSz: integer;
 begin
-  sz := vars.StructureSize;
-  PInteger(sp)^ := sz;
-  incp(pointer(sp), SizeOf(integer));
-  vars.SaveToBuffer(sp);
-  incp(pointer(sp), sz);
+  LSz := AVars.StructureSize;
+  PInteger(ASp)^ := LSz;
+  incp(pointer(ASp), SizeOf(integer));
+  AVars.SaveToBuffer(ASp);
+  incp(pointer(ASp), LSz);
 end;
 
 //==============================================================================
@@ -2203,9 +2350,9 @@ end;
 // P_ArchiveMapVariables
 //
 //==============================================================================
-procedure P_ArchiveMapVariables;
+class procedure TSaveGameRoutines.P_ArchiveMapVariables;
 begin
-  P_ArchiveGlobalVariables(mapvars, save_p);
+  TSaveGameRoutines.P_ArchiveGlobalVariables(mapvars, save_p);
 end;
 
 //==============================================================================
@@ -2213,18 +2360,18 @@ end;
 // P_ArchiveWorldVariables
 //
 //==============================================================================
-procedure P_ArchiveWorldVariables(const fname: string);
+class procedure TSaveGameRoutines.P_ArchiveWorldVariables(const AFname: string);
 var
-  len: integer;
-  pp: pointer;
-  ppt: PByteArray;
+  LLen: integer;
+  LPp: pointer;
+  LPpt: PByteArray;
 begin
-  len := worldvars.StructureSize + SizeOf(integer);
-  pp := malloc(len);
-  ppt := pp;
-  P_ArchiveGlobalVariables(worldvars, ppt);
-  P_Files.WriteFile(fname, pp, len);
-  memfree(pp, len);
+  LLen := worldvars.StructureSize + SizeOf(integer);
+  LPp := malloc(LLen);
+  LPpt := LPp;
+  TSaveGameRoutines.P_ArchiveGlobalVariables(worldvars, LPpt);
+  TSaveGameRoutines.P_Files.WriteFile(AFname, LPp, LLen);
+  memfree(LPp, LLen);
 end;
 
 //==============================================================================
@@ -2232,17 +2379,17 @@ end;
 // P_UnArchiveGlobalVariables
 //
 //==============================================================================
-procedure P_UnArchiveGlobalVariables(const vars: TGlobalVariablesList; var sp: PBytearray);
+class procedure TSaveGameRoutines.P_UnArchiveGlobalVariables(const AVars: TGlobalVariablesList; var ASp: PBytearray);
 var
-  sz: integer;
+  LSz: integer;
 begin
   if savegameversion <= VERSION121 then
     Exit;
 
-  sz := PInteger(sp)^;
-  incp(pointer(sp), SizeOf(integer));
-  vars.LoadFromBuffer(sp);
-  incp(pointer(sp), sz);
+  LSz := PInteger(ASp)^;
+  incp(pointer(ASp), SizeOf(integer));
+  AVars.LoadFromBuffer(ASp);
+  incp(pointer(ASp), LSz);
 end;
 
 //==============================================================================
@@ -2250,9 +2397,9 @@ end;
 // P_UnArchiveMapVariables
 //
 //==============================================================================
-procedure P_UnArchiveMapVariables;
+class procedure TSaveGameRoutines.P_UnArchiveMapVariables;
 begin
-  P_UnArchiveGlobalVariables(mapvars, save_p);
+  TSaveGameRoutines.P_UnArchiveGlobalVariables(mapvars, save_p);
 end;
 
 //==============================================================================
@@ -2260,20 +2407,20 @@ end;
 // P_UnArchiveWorldVariables
 //
 //==============================================================================
-procedure P_UnArchiveWorldVariables(const fname: string);
+class procedure TSaveGameRoutines.P_UnArchiveWorldVariables(const AFname: string);
 var
-  pp: pointer;
-  ppt: PByteArray;
+  LPp: pointer;
+  LPpt: PByteArray;
 begin
   if savegameversion <= VERSION121 then
     Exit;
 
-  if fexists(fname) then
+  if fexists(AFname) then
   begin
-    P_Files.ReadFile(fname, pp);
-    ppt := pp;
-    P_UnArchiveGlobalVariables(worldvars, ppt);
-    Z_Free(pp);
+    TSaveGameRoutines.P_Files.ReadFile(AFname, LPp);
+    LPpt := LPp;
+    TSaveGameRoutines.P_UnArchiveGlobalVariables(worldvars, LPpt);
+    Z_Free(LPp);
   end;
 end;
 
@@ -2282,24 +2429,24 @@ end;
 // P_ArchivePSMapScript
 //
 //==============================================================================
-procedure P_ArchivePSMapScript;
+class procedure TSaveGameRoutines.P_ArchivePSMapScript;
 var
-  fname: string;
-  sz: Integer;
+  LFname: string;
+  LSz: Integer;
 begin
-  fname := I_NewTempFile('mapscript' + itoa(Random(1000)));
-  PS_MapScriptSaveToFile(fname);
-  sz := fsize(fname);
-  PInteger(save_p)^ := sz;
+  LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
+  PS_MapScriptSaveToFile(LFname);
+  LSz := fsize(LFname);
+  PInteger(save_p)^ := LSz;
   incp(pointer(save_p), SizeOf(integer));
-  with TFile.Create(fname, fOpenReadOnly) do
+  with TFile.Create(LFname, fOpenReadOnly) do
   try
-    Read(save_p^, sz);
+    Read(save_p^, LSz);
   finally
     Free;
   end;
-  fdelete(fname);
-  incp(Pointer(save_p), sz);
+  fdelete(LFname);
+  incp(Pointer(save_p), LSz);
 end;
 
 //==============================================================================
@@ -2307,27 +2454,27 @@ end;
 // P_UnArchivePSMapScript
 //
 //==============================================================================
-procedure P_UnArchivePSMapScript;
+class procedure TSaveGameRoutines.P_UnArchivePSMapScript;
 var
-  fname: string;
-  sz: Integer;
+  LFname: string;
+  LSz: Integer;
 begin
   if savegameversion <= VERSION121 then
     Exit;
 
-  sz := PInteger(save_p)^;
+  LSz := PInteger(save_p)^;
   incp(pointer(save_p), SizeOf(integer));
 
-  fname := I_NewTempFile('mapscript' + itoa(Random(1000)));
-  with TFile.Create(fname, fCreate) do
+  LFname := I_NewTempFile('mapscript' + itoa(Random(1000)));
+  with TFile.Create(LFname, fCreate) do
   try
-    Write(save_p^, sz);
+    Write(save_p^, LSz);
   finally
     Free;
   end;
-  PS_MapScriptLoadFromFile(fname);
-  fdelete(fname);
-  incp(Pointer(save_p), sz);
+  PS_MapScriptLoadFromFile(LFname);
+  fdelete(LFname);
+  incp(Pointer(save_p), LSz);
 end;
 
 //==============================================================================
@@ -2335,7 +2482,7 @@ end;
 // P_ArchiveOverlay
 //
 //==============================================================================
-procedure P_ArchiveOverlay;
+class procedure TSaveGameRoutines.P_ArchiveOverlay;
 begin
   overlay.SaveToBuffer(Pointer(save_p));
 end;
@@ -2345,7 +2492,7 @@ end;
 // P_UnArchiveOverlay
 //
 //==============================================================================
-procedure P_UnArchiveOverlay;
+class procedure TSaveGameRoutines.P_UnArchiveOverlay;
 begin
   if savegameversion <= VERSION121 then
     Exit;
@@ -2358,9 +2505,9 @@ end;
 // P_ArchiveScreenShot
 //
 //==============================================================================
-procedure P_ArchiveScreenShot(const fname: string);
+class procedure TSaveGameRoutines.P_ArchiveScreenShot(const AFname: string);
 begin
-  P_Files.WriteFile(fname, @mn_screenshotbuffer, SizeOf(menuscreenbuffer_t));
+  TSaveGameRoutines.P_Files.WriteFile(AFname, @mn_screenshotbuffer, SizeOf(menuscreenbuffer_t));
 end;
 
 end.
