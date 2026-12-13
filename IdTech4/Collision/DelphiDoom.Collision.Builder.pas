@@ -3,6 +3,7 @@
 {  DelphiDoom: collision library - building a model from geometry              }
 {                                                                              }
 {  Port of CollisionModelForMapEntity, ConvertBrush, ConvertBrushSides,        }
+{  the geometry part of LoadRenderModel,                                       }
 {  ConvertPatch, CreatePatchPolygons, PolygonFromWinding, CreatePolygon and    }
 {  FinishModel of CollisionModel_load.cpp, Doom 3 GPL Source Code. Copyright   }
 {  (C) 1999-2011 id Software LLC, a ZeniMax Media company. Based on the Doom   }
@@ -21,10 +22,13 @@
 {******************************************************************************}
 unit DelphiDoom.Collision.Builder;
 
+{$I DelphiDoom.Collision.inc}
+
 interface
 
 uses
-  DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Winding, DelphiDoom.Geometry.Surface.Patch,
+  DelphiDoom.Geometry.Plane, DelphiDoom.Geometry.Bounds, DelphiDoom.Geometry.Winding,
+  DelphiDoom.Geometry.Surface.Patch,
   DelphiDoom.Logging.Intf, DelphiDoom.MapFile.Entity, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.Brush,
   DelphiDoom.Collision.Types, DelphiDoom.Collision.Intf, DelphiDoom.Collision.Model,
   DelphiDoom.Collision.CheckCounter, DelphiDoom.Collision.Builder.Table, DelphiDoom.Collision.Builder.Chopper;
@@ -51,6 +55,7 @@ type
       AMaterial: TCollisionMaterial; APrimitiveNum: Integer);
     procedure CreatePatchPolygons(AMesh: TGeoSurfacePatch; AMaterial: TCollisionMaterial; APrimitiveNum: Integer);
     procedure ConvertPatch(APatch: TMapPatch; const ACatalog: ICollisionMaterialCatalog; APrimitiveNum: Integer);
+    procedure ConvertRenderSurface(const ASurface: TCollisionRenderSurface; AWinding: TGeoWinding);
     procedure FinishModel;
     procedure BeginModel(const AName: string);
     procedure PrepareHash;
@@ -79,12 +84,19 @@ type
     /// </summary>
     function BuildFromEntity(AEntity: TMapEntity; const ACatalog: ICollisionMaterialCatalog;
       AModelNumber: Integer): TCollisionModel;
+    /// <summary>
+    ///   Builds the model of the triangles of a render model (idCollisionModelManagerLocal::LoadRenderModel): the
+    ///   surfaces with contents, only the collision surfaces if the model has any. <c>ABounds</c> is the box of the
+    ///   render model. A model with no usable surface is returned empty, not nil. The caller owns it
+    /// </summary>
+    function BuildFromRenderModel(const AName: string; const ABounds: TGeoBounds;
+      const ASurfaces: TArray<TCollisionRenderSurface>): TCollisionModel;
   end;
 
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3, DelphiDoom.Geometry.Bounds,
+  System.SysUtils, DelphiDoom.Geometry.Types, DelphiDoom.Geometry.Vec3,
   DelphiDoom.Geometry.DrawVert, DelphiDoom.Geometry.FloatMath, DelphiDoom.IdLib.Math.Vec2,
   DelphiDoom.MapFile.Primitive, DelphiDoom.MapFile.BrushSide, DelphiDoom.MapFile.Types,
   DelphiDoom.Collision.Model.Types, DelphiDoom.Collision.Model.Polygon,
@@ -97,6 +109,7 @@ resourcestring
   SPolygonDegenerate = 'TCollisionModelBuilder.PolygonFromWinding: model %s primitive %d is degenerate';
   SWorldMap = 'worldMap';
   SUnnamedModel = 'unnamed inline model';
+  SLoadedModel = 'loaded collision model %s';
 
 { TCollisionModelBuilder }
 
@@ -449,6 +462,81 @@ begin
     CreatePatchPolygons(LCopy, LMaterial, APrimitiveNum);
   finally
     LCopy.Free;
+  end;
+end;
+
+procedure TCollisionModelBuilder.ConvertRenderSurface(const ASurface: TCollisionRenderSurface;
+  AWinding: TGeoWinding);
+var
+  LFirst: Integer;
+  LCorner: Integer;
+  LPlane: TGeoPlane;
+begin
+  LFirst := 0;
+  while LFirst < Length(ASurface.Indexes) - 2 do
+  begin
+    AWinding.Clear;
+    // the corners of the triangle from the last to the first
+    for LCorner := 2 downto 0 do
+      AWinding.AddPoint(ASurface.Positions[ASurface.Indexes[LFirst + LCorner]]);
+    AWinding.GetPlane(LPlane);
+    PolygonFromWinding(AWinding, -LPlane, ASurface.Material, 1);
+    Inc(LFirst, 3);
+  end;
+end;
+
+function TCollisionModelBuilder.BuildFromRenderModel(const AName: string; const ABounds: TGeoBounds;
+  const ASurfaces: TArray<TCollisionRenderSurface>): TCollisionModel;
+var
+  LIndex: Integer;
+  LHasCollisionSurface: Boolean;
+  LWinding: TGeoWinding;
+  LBsp: TCollisionBspBuilder;
+begin
+  LHasCollisionSurface := False;
+  for LIndex := 0 to High(ASurfaces) do
+    if ASurfaces[LIndex].Material.CollisionSurface then
+      LHasCollisionSurface := True;
+
+  // not the world: the proc BSP tree does not prune it
+  FModelNumber := 1;
+  BeginModel(AName);
+  try
+    try
+      FModel.Node.PlaneType := -1;
+      FTable.Clear(ABounds);
+
+      LWinding := TGeoWinding.Create;
+      try
+        for LIndex := 0 to High(ASurfaces) do
+        begin
+          if (ASurfaces[LIndex].Material.Contents and CONTENTS_REMOVE_UTIL) = 0 then
+            Continue;
+          if LHasCollisionSurface and not ASurfaces[LIndex].Material.CollisionSurface then
+            Continue;
+          ConvertRenderSurface(ASurfaces[LIndex], LWinding);
+        end;
+      finally
+        LWinding.Free;
+      end;
+
+      LBsp := TCollisionBspBuilder.Create(FModel);
+      try
+        FModel.Node := LBsp.CreateAxialBSPTree(FModel.Node);
+      finally
+        LBsp.Free;
+      end;
+
+      FinishModel;
+      if Assigned(FLog) then
+        FLog.Info(Format(SLoadedModel, [AName]) + #10);
+      Result := FModel;
+    except
+      FModel.Free;
+      raise;
+    end;
+  finally
+    EndModel;
   end;
 end;
 

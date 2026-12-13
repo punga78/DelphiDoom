@@ -300,7 +300,7 @@ begin
     LLoaded := (LHandle <> 0) and LClip.Manager.TrmFromModel(LHandle, LTraceModel);
     if not LLoaded then
     begin
-      // the original stops the game here: the models it converts from the render model are not loaded
+      // the original stops the game here
       Game.Warning(AnsiString(Format(SNoCollisionModel, [string(GetName), string(LClipModelName)])));
       Exit;
     end;

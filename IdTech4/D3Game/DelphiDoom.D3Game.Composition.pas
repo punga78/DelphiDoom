@@ -103,7 +103,8 @@ uses
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
-  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels;
+  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
+  DelphiDoom.D3Game.StaticMaterialInfo;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -124,7 +125,8 @@ begin
   FCatalog := TD3MaterialCatalog.Create(AManager);
   FCollision := TCollisionFactory.CreateManager(FCatalog, ACollisionLog);
 
-  FCollisionModels := TD3CollisionModels.Create(FCollision, AFiles);
+  FCollisionModels := TD3CollisionModels.Create(FCollision, AFiles,
+    TD3RenderModelCollision.Create(AFiles, FCatalog, TD3StaticMaterialInfo.Create(AManager), ALog, ACollisionLog));
   BuildGame(AFiles, LPrinter, ALog, AManager, ACVars);
   DeclareClasses;
   // what the program has now is what a restart after a map goes back to

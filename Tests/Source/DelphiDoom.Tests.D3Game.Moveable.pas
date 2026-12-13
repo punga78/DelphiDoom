@@ -44,6 +44,9 @@ type
     /// <summary>The key <c>mass</c></summary>
     [Test]
     procedure DovrebbeUsareLaChiaveMass;
+    /// <summary>With no .cm the collision model comes from the render model</summary>
+    [Test]
+    procedure DovrebbeAvereUnCorpoDalModelloAseSenzaCm;
     /// <summary>A model with no .cm: no body, the map loads</summary>
     [Test]
     procedure NonDovrebbeAvereUnCorpoSenzaModelloDiCollisione;
@@ -63,7 +66,7 @@ implementation
 uses
   System.SysUtils, DelphiDoom.Collision.Types, DelphiDoom.Collision.Model, DelphiDoom.Collision.Builder,
   DelphiDoom.Collision.Factory, DelphiDoom.Collision.CmFile.Writer, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.Map,
-  DelphiDoom.MapFile.Factory;
+  DelphiDoom.MapFile.Factory, DelphiDoom.Tests.D3Game.AseCube;
 
 const
   SMapName = 'mv';
@@ -170,6 +173,20 @@ procedure TTestD3GameMoveable.DovrebbeUsareLaChiaveMass;
 begin
   Load(MoveableText(HIGH_ORIGIN, '"mass" "10"'#10));
   Assert.AreEqual(10.0, Double(Moveable.Body.GetMass), 0.01);
+end;
+
+procedure TTestD3GameMoveable.DovrebbeAvereUnCorpoDalModelloAseSenzaCm;
+begin
+  FRig.AddMap(SMapName, SNoScript);
+  FRig.Scripts.Files.SetFile('models/cube.ase', TD3AseCube.Text);
+  FRig.Scripts.Files.SetFile('maps/' + SMapName + '.map', TD3MapRig.MapText(False) +
+    '{'#10'"classname" "moveable_box"'#10'"name" "m1"'#10'"model" "models/cube.ase"'#10'"origin" "' + HIGH_ORIGIN +
+    '"'#10'"density" "0.5"'#10'}'#10);
+  FRig.Runner.LoadMap('maps/' + SMapName);
+  FRig.Frames(FRAMES_TO_DROP);
+  Assert.IsNotNull(Moveable.Body, FRig.Scripts.Warnings);
+  Assert.AreEqual(2048.0, Double(Moveable.Body.GetMass), 1.0);
+  Assert.AreEqual(REST_HEIGHT, Double(Moveable.GetPhysics.GetOrigin.Z), 0.3);
 end;
 
 procedure TTestD3GameMoveable.NonDovrebbeAvereUnCorpoSenzaModelloDiCollisione;

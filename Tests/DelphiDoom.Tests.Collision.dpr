@@ -92,6 +92,7 @@ uses
   DelphiDoom.Tests.Geometry.Math in 'Source\DelphiDoom.Tests.Geometry.Math.pas',
   DelphiDoom.Tests.Geometry.Winding in 'Source\DelphiDoom.Tests.Geometry.Winding.pas',
   DelphiDoom.Tests.Collision.Builder in 'Source\DelphiDoom.Tests.Collision.Builder.pas',
+  DelphiDoom.Tests.Collision.RenderModel in 'Source\DelphiDoom.Tests.Collision.RenderModel.pas',
   DelphiDoom.Tests.Collision.Translation in 'Source\DelphiDoom.Tests.Collision.Translation.pas',
   DelphiDoom.Tests.Collision.CmFile in 'Source\DelphiDoom.Tests.Collision.CmFile.pas',
   DelphiDoom.Tests.Collision.Doom3Parity in 'Source\DelphiDoom.Tests.Collision.Doom3Parity.pas',
