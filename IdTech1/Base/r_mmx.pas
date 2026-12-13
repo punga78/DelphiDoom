@@ -45,14 +45,14 @@ type
     //
     //==============================================================================
     /// <summary>Adds a colour to a run of 32 bit pixels with saturation; False if the caller must do it.</summary>
-    class function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean; static;
+    class function R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: LongWord; const ANumpixels: integer): boolean; static;
     //==============================================================================
     //
     // R_BatchColorShade_AMD
     //
     //==============================================================================
     /// <summary>Halves a run of bytes; False if the caller must do it.</summary>
-    class function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean; static;
+    class function R_BatchColorShade_AMD(const ADest0: PByte; const ANumbytes: integer): boolean; static;
   end;
 
 implementation
@@ -66,18 +66,18 @@ uses
 //
 //==============================================================================
 // The same checks and the same bytes as the old MMX code, in Pascal (DelphiDoom.MathCore.PixelBatch)
-class function TRendererMmx.R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
+class function TRendererMmx.R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: LongWord; const ANumpixels: integer): boolean;
 var
-  count: integer;
+  LCount: integer;
 begin
-  if color = 0 then
+  if AColor = 0 then
   begin
     result := true;
     exit;
   end;
 
-  count := numpixels * 4;
-  if count and 7 <> 0 then
+  LCount := ANumpixels * 4;
+  if LCount and 7 <> 0 then
   begin
     result := false;
     exit;
@@ -85,10 +85,10 @@ begin
 
   result := true;
 
-  if count = 0 then
+  if LCount = 0 then
     exit;
 
-  TPixelBatch.AddSaturated(System.PByte(dest0), color, count);
+  TPixelBatch.AddSaturated(System.PByte(ADest0), AColor, LCount);
 end;
 
 //==============================================================================
@@ -97,7 +97,7 @@ end;
 //
 //==============================================================================
 // The same bytes as the old 3DNow code, in Pascal (DelphiDoom.MathCore.PixelBatch)
-class function TRendererMmx.R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
+class function TRendererMmx.R_BatchColorShade_AMD(const ADest0: PByte; const ANumbytes: integer): boolean;
 begin
   // Issue #40: only on a processor with 3DNow. pavgusb rounds the half up, the plain code of
   // the caller rounds it down: on the same machine the two programs must shade the screen alike (a
@@ -110,10 +110,10 @@ begin
 
   result := true;
 
-  if numbytes = 0 then
+  if ANumbytes = 0 then
     exit;
 
-  TPixelBatch.HalveBytes(System.PByte(dest0), numbytes);
+  TPixelBatch.HalveBytes(System.PByte(ADest0), ANumbytes);
 end;
 
 end.

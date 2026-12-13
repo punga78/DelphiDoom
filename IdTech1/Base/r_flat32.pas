@@ -91,8 +91,8 @@ type
   TRendererFlats32 = class sealed
   strict private
     class procedure R_GrowFlatsCache32; static;
-    class function _flat_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall; static;
-    class function _flat3D_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall; static;
+    class function _flat_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall; static;
+    class function _flat3D_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall; static;
   public
     //==============================================================================
     //
@@ -177,27 +177,27 @@ end;
 //==============================================================================
 class procedure TRendererFlats32.R_StoreFlatSpan32;
 var
-  flat: Pflatrenderinfo32_t;
+  LFlat: Pflatrenderinfo32_t;
 begin
   if ds_x2 - ds_x1 < 0 then
     exit;
 
   R_GrowFlatsCache32;
-  flat := @flatcache32[flatcachesize32];
-  flat.ds_source32 := ds_source32;
-  flat.ds_lightlevel := ds_lightlevel;
-  flat.ds_y := ds_y;
-  flat.ds_x1 := ds_x1;
-  flat.ds_x2 := ds_x2;
-  flat.ds_xfrac := ds_xfrac;
-  flat.ds_yfrac := ds_yfrac;
-  flat.ds_xstep := ds_xstep;
-  flat.ds_ystep := ds_ystep;
-  flat.ds_ripple := ds_ripple;
-  flat.ds_scale := ds_scale;
-  flat.ds_size := ds_size;
-  flat.ds_fog := ds_fog;  // JVAL: Mars fog sectors
-  flat.func := spanfuncMT;
+  LFlat := @flatcache32[flatcachesize32];
+  LFlat.ds_source32 := ds_source32;
+  LFlat.ds_lightlevel := ds_lightlevel;
+  LFlat.ds_y := ds_y;
+  LFlat.ds_x1 := ds_x1;
+  LFlat.ds_x2 := ds_x2;
+  LFlat.ds_xfrac := ds_xfrac;
+  LFlat.ds_yfrac := ds_yfrac;
+  LFlat.ds_xstep := ds_xstep;
+  LFlat.ds_ystep := ds_ystep;
+  LFlat.ds_ripple := ds_ripple;
+  LFlat.ds_scale := ds_scale;
+  LFlat.ds_size := ds_size;
+  LFlat.ds_fog := ds_fog;  // JVAL: Mars fog sectors
+  LFlat.func := spanfuncMT;
   inc(flatcachesize32);
 end;
 
@@ -234,17 +234,17 @@ end;
 //==============================================================================
 class procedure TRendererFlats32.R_RenderSingleThreadFlats32;
 var
-  item1, item2: Pflatrenderinfo32_t;
+  LItem1, LItem2: Pflatrenderinfo32_t;
 begin
   if flatcachesize32 = 0 then
     exit;
 
-  item1 := @flatcache32[0];
-  item2 := @flatcache32[flatcachesize32 - 1];
-  while NativeInt(item1) <= NativeInt(item2) do
+  LItem1 := @flatcache32[0];
+  LItem2 := @flatcache32[flatcachesize32 - 1];
+  while NativeInt(LItem1) <= NativeInt(LItem2) do
   begin
-    item1.func(item1);
-    inc(item1);
+    LItem1.func(LItem1);
+    inc(LItem1);
   end;
   flatcachesize32 := 0;
 end;
@@ -260,21 +260,21 @@ var
 // _flat_thread_worker32
 //
 //==============================================================================
-class function TRendererFlats32._flat_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall;
+class function TRendererFlats32._flat_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall;
 var
-  item: Pflatrenderinfo32_t;
-  start, stop, part: integer;
-  i: integer;
+  LItem: Pflatrenderinfo32_t;
+  LStart, LStop, LPart: integer;
+  LI: integer;
 begin
-  while parms.start <= parms.stop do
+  while AParms.start <= AParms.stop do
   begin
-    item := @flatcache32[parms.start];
-    item.func(item);
-    ThreadInc(parms.start);
+    LItem := @flatcache32[AParms.start];
+    LItem.func(LItem);
+    ThreadInc(AParms.start);
   end;
 
   // No further operations in main thread
-  if parms = @R[0] then
+  if AParms = @R[0] then
   begin
     Result := 0;
     Exit;
@@ -282,21 +282,21 @@ begin
 
   while true do
   begin
-    parms := parms.next;
-    start := parms.start;
-    stop := parms.stop;
-    part := (stop - start) div 2;
-    if part > 2 then
+    AParms := AParms.next;
+    LStart := AParms.start;
+    LStop := AParms.stop;
+    LPart := (LStop - LStart) div 2;
+    if LPart > 2 then
     begin
-      ThreadSet(parms.stop, parms.stop - part);
-      start := parms.stop + 1;
-      for i := start to stop do
+      ThreadSet(AParms.stop, AParms.stop - LPart);
+      LStart := AParms.stop + 1;
+      for LI := LStart to LStop do
       begin
-        item := @flatcache32[i];
-        item.func(item);
+        LItem := @flatcache32[LI];
+        LItem.func(LItem);
       end;
     end
-    else if part < 1 then
+    else if LPart < 1 then
       Break;
   end;
 
@@ -310,9 +310,9 @@ end;
 //==============================================================================
 class procedure TRendererFlats32.R_RenderMultiThreadFlats32;
 var
-  step: float;
-  numthreads: integer;
-  i: integer;
+  LStep: float;
+  LNumthreads: integer;
+  LI: integer;
 begin
   if flatcachesize32 = 0 then
     exit;
@@ -326,28 +326,28 @@ begin
 
   if force_numflatrenderingthreads_32bit > 0 then
   begin
-    numthreads := force_numflatrenderingthreads_32bit;
-    if numthreads < 2 then
+    LNumthreads := force_numflatrenderingthreads_32bit;
+    if LNumthreads < 2 then
     begin
-      numthreads := 2;
+      LNumthreads := 2;
       force_numflatrenderingthreads_32bit := 2;
     end
-    else if numthreads > MAXFLATRENDERINGTHREADS32 then
+    else if LNumthreads > MAXFLATRENDERINGTHREADS32 then
     begin
-      numthreads := MAXFLATRENDERINGTHREADS32;
+      LNumthreads := MAXFLATRENDERINGTHREADS32;
       force_numflatrenderingthreads_32bit := MAXFLATRENDERINGTHREADS32;
     end;
   end
   else
   begin
-    numthreads := I_GetNumCPUs;
-    if numthreads < 2 then
-      numthreads := 2
-    else if numthreads > MAXFLATRENDERINGTHREADS32 then
-      numthreads := MAXFLATRENDERINGTHREADS32;
+    LNumthreads := I_GetNumCPUs;
+    if LNumthreads < 2 then
+      LNumthreads := 2
+    else if LNumthreads > MAXFLATRENDERINGTHREADS32 then
+      LNumthreads := MAXFLATRENDERINGTHREADS32;
   end;
 
-  if flatcachesize32 < numthreads then
+  if flatcachesize32 < LNumthreads then
   begin
     R[0].start := 0;
     R[0].stop := flatcachesize32 - 1;
@@ -357,19 +357,19 @@ begin
     exit;
   end;
 
-  step := flatcachesize32 / numthreads;
+  LStep := flatcachesize32 / LNumthreads;
   R[0].start := 0;
-  for i := 1 to numthreads - 1 do
-    R[i].start := Round(step * i);
-  for i := 0 to numthreads - 2 do
-    R[i].stop := R[i + 1].start - 1;
-  R[numthreads - 1].stop := flatcachesize32 - 1;
+  for LI := 1 to LNumthreads - 1 do
+    R[LI].start := Round(LStep * LI);
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].stop := R[LI + 1].start - 1;
+  R[LNumthreads - 1].stop := flatcachesize32 - 1;
 
-  for i := 0 to numthreads - 2 do
-    R[i].next := @R[i + 1];
-  R[numthreads - 1].next := @R[0];
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].next := @R[LI + 1];
+  R[LNumthreads - 1].next := @R[0];
 
-  case numthreads of
+  case LNumthreads of
    2:
     MT_Execute(
       @_flat_thread_worker32, @R[0],
@@ -560,21 +560,21 @@ end;
 // _flat3D_thread_worker32
 //
 //==============================================================================
-class function TRendererFlats32._flat3D_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall;
+class function TRendererFlats32._flat3D_thread_worker32(AParms: Pflatthreadparams32_t): integer; stdcall;
 var
-  item1, item2: Pflatrenderinfo32_t;
-  start, finish: integer;
+  LItem1, LItem2: Pflatrenderinfo32_t;
+  LStart, LFinish: integer;
 begin
-  item1 := @flatcache32[0];
-  item2 := @flatcache32[flatcachesize32 - 1];
-  start := parms.start;
-  finish := parms.stop;
-  while NativeInt(item1) <= NativeInt(item2) do
+  LItem1 := @flatcache32[0];
+  LItem2 := @flatcache32[flatcachesize32 - 1];
+  LStart := AParms.start;
+  LFinish := AParms.stop;
+  while NativeInt(LItem1) <= NativeInt(LItem2) do
   begin
-    if item1.ds_y >= start then
-      if item1.ds_y <= finish then
-        item1.func(item1);
-    inc(item1);
+    if LItem1.ds_y >= LStart then
+      if LItem1.ds_y <= LFinish then
+        LItem1.func(LItem1);
+    inc(LItem1);
   end;
 
   Result := 0;
@@ -587,37 +587,37 @@ end;
 //==============================================================================
 class procedure TRendererFlats32.R_RenderMultiThreadFFloors32;
 var
-  step: float;
-  numthreads: integer;
-  i: integer;
+  LStep: float;
+  LNumthreads: integer;
+  LI: integer;
 begin
   if flatcachesize32 = 0 then
     exit;
 
   if force_numflatrenderingthreads_32bit > 0 then
   begin
-    numthreads := force_numflatrenderingthreads_32bit;
-    if numthreads < 2 then
+    LNumthreads := force_numflatrenderingthreads_32bit;
+    if LNumthreads < 2 then
     begin
-      numthreads := 2;
+      LNumthreads := 2;
       force_numflatrenderingthreads_32bit := 2;
     end
-    else if numthreads > MAXFLATRENDERINGTHREADS32 then
+    else if LNumthreads > MAXFLATRENDERINGTHREADS32 then
     begin
-      numthreads := MAXFLATRENDERINGTHREADS32;
+      LNumthreads := MAXFLATRENDERINGTHREADS32;
       force_numflatrenderingthreads_32bit := MAXFLATRENDERINGTHREADS32;
     end;
   end
   else
   begin
-    numthreads := I_GetNumCPUs;
-    if numthreads < 2 then
-      numthreads := 2
-    else if numthreads > MAXFLATRENDERINGTHREADS32 then
-      numthreads := MAXFLATRENDERINGTHREADS32;
+    LNumthreads := I_GetNumCPUs;
+    if LNumthreads < 2 then
+      LNumthreads := 2
+    else if LNumthreads > MAXFLATRENDERINGTHREADS32 then
+      LNumthreads := MAXFLATRENDERINGTHREADS32;
   end;
 
-  if viewheight < numthreads then
+  if viewheight < LNumthreads then
   begin
     R[0].start := 0;
     R[0].stop := viewheight - 1;
@@ -627,19 +627,19 @@ begin
     exit;
   end;
 
-  step := viewheight / numthreads;
+  LStep := viewheight / LNumthreads;
   R[0].start := 0;
-  for i := 1 to numthreads - 1 do
-    R[i].start := Round(step * i);
-  for i := 0 to numthreads - 2 do
-    R[i].stop := R[i + 1].start - 1;
-  R[numthreads - 1].stop := viewheight - 1;
+  for LI := 1 to LNumthreads - 1 do
+    R[LI].start := Round(LStep * LI);
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].stop := R[LI + 1].start - 1;
+  R[LNumthreads - 1].stop := viewheight - 1;
 
-  for i := 0 to numthreads - 2 do
-    R[i].next := @R[i + 1];
-  R[numthreads - 1].next := @R[0];
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].next := @R[LI + 1];
+  R[LNumthreads - 1].next := @R[0];
 
-  case numthreads of
+  case LNumthreads of
    2:
     MT_Execute(
       @_flat3D_thread_worker32, @R[0],

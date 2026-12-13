@@ -1,14 +1,14 @@
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -47,7 +47,7 @@ var
   min_yh, max_yl: integer;
   max_yh, min_yl: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -83,7 +83,7 @@ begin
   else if max_yh >= SCREENHEIGHT then
     max_yh := SCREENHEIGHT - 1;
 
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -96,14 +96,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};
@@ -298,16 +298,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -344,7 +344,7 @@ var
   min_yh, max_yl: integer;
   max_yh, min_yl: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -380,7 +380,7 @@ begin
   else if max_yh >= SCREENHEIGHT then
     max_yh := SCREENHEIGHT - 1;
 
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -393,14 +393,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};
@@ -576,16 +576,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -620,7 +620,7 @@ var
   min_yh, max_yl: integer;
   max_yh, min_yl: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -656,7 +656,7 @@ begin
   else if max_yh >= SCREENHEIGHT then
     max_yh := SCREENHEIGHT - 1;
 
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -669,14 +669,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};
@@ -834,16 +834,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -876,7 +876,7 @@ var
   min_yh, max_yl: integer;
   max_yh, min_yl: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -912,7 +912,7 @@ begin
   else if max_yh >= SCREENHEIGHT then
     max_yh := SCREENHEIGHT - 1;
 
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -925,14 +925,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};
@@ -1072,16 +1072,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1112,7 +1112,7 @@ var
   min_yh, max_yl: integer;
   max_yh, min_yl: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -1148,7 +1148,7 @@ begin
   else if max_yh >= SCREENHEIGHT then
     max_yh := SCREENHEIGHT - 1;
 
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -1161,14 +1161,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};
@@ -1290,16 +1290,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1328,7 +1328,7 @@ var
   min_yh, max_yl: integer;
   max_yh, min_yl: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -1371,7 +1371,7 @@ begin
   else if max_yh >= SCREENHEIGHT then
     max_yh := SCREENHEIGHT - 1;
 
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -1384,14 +1384,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};
@@ -1495,16 +1495,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1530,7 +1530,7 @@ var
   min_yh, max_yl: integer;
   max_yh, min_yl: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -1563,7 +1563,7 @@ begin
   else if max_yh >= SCREENHEIGHT then
     max_yh := SCREENHEIGHT - 1;
 
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   destl := @((ylookupl[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -1576,14 +1576,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};
@@ -1669,16 +1669,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_128(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_256(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_512(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_TC(const AWalls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1699,7 +1699,7 @@ var
 
   xx: integer;
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   if w.dc_yh >= SCREENHEIGHT then
     w.dc_yh := SCREENHEIGHT - 1
   else if w.dc_yh < 0 then
@@ -1721,14 +1721,14 @@ begin
     fracstep1 := fracstep1 * (1 shl w.dc_texturefactorbits);
     frac1 := frac1 * (1 shl w.dc_texturefactorbits);
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height * (1 shl w.dc_texturefactorbits);
+    mod_height := AWalls.dc_height * (1 shl w.dc_texturefactorbits);
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}128{$ENDIF}{$IFDEF WALL32_256}256{$ENDIF}{$IFDEF WALL32_512}512{$ENDIF} * (1 shl w.dc_texturefactorbits) - 1;
     {$ENDIF}
   end
   else
     {$IFDEF WALL32_TC}
-    mod_height := walls.dc_height;
+    mod_height := AWalls.dc_height;
     and_mask := mod_height - 1;
     {$ELSE}
     and_mask := {$IFDEF WALL32_128}127{$ENDIF}{$IFDEF WALL32_256}255{$ENDIF}{$IFDEF WALL32_512}511{$ENDIF};

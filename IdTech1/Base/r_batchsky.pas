@@ -102,17 +102,17 @@ var
 //==============================================================================
 class procedure TRendererBatchSky.R_StoreSkyColumn8;
 var
-  sk: Pskyrenderinfo8_t;
+  LSk: Pskyrenderinfo8_t;
 begin
   if skies8.numskies > 0 then
     if dc_x <> skies8.skies[skies8.numskies - 1].dc_x + 1 then
       R_FlashSkyColumns8;
 
-  sk := @skies8.skies[skies8.numskies];
-  sk.dc_source := dc_source;
-  sk.dc_yh := dc_yh;
-  sk.dc_yl := dc_yl;
-  sk.dc_x := dc_x;
+  LSk := @skies8.skies[skies8.numskies];
+  LSk.dc_source := dc_source;
+  LSk.dc_yh := dc_yh;
+  LSk.dc_yl := dc_yl;
+  LSk.dc_x := dc_x;
   inc(skies8.numskies);
   if skies8.numskies = MAXBATCHWALLS then
     R_FlashSkyColumns8;
@@ -125,231 +125,231 @@ end;
 //==============================================================================
 class procedure TRendererBatchSky.R_DrawBatchSkyColumns8;
 var
-  sk: Pskyrenderinfo8_t;
-  ypos: integer;
-  dest: PByte;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  swidth: integer;
-  swidth2: integer;
-  spot: integer;
+  LSk: Pskyrenderinfo8_t;
+  LYpos: integer;
+  LDest: PByte;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LSwidth: integer;
+  LSwidth2: integer;
+  LSpot: integer;
 
-  dc_source1: PByteArray;
-  dc_source2: PByteArray;
-  dc_source3: PByteArray;
-  dc_source4: PByteArray;
-  dc_source5: PByteArray;
-  dc_source6: PByteArray;
-  dc_source7: PByteArray;
-  dc_source8: PByteArray;
+  LDc_source1: PByteArray;
+  LDc_source2: PByteArray;
+  LDc_source3: PByteArray;
+  LDc_source4: PByteArray;
+  LDc_source5: PByteArray;
+  LDc_source6: PByteArray;
+  LDc_source7: PByteArray;
+  LDc_source8: PByteArray;
 
-  i: integer;
+  LI: integer;
 
-  min_yh, max_yl: integer;
-  max_yh, min_yl: integer;
+  LMin_yh, LMax_yl: integer;
+  LMax_yh, LMin_yl: integer;
 
-  buf: fourbytes_t;
+  LBuf: fourbytes_t;
 begin
-  sk := @skies8.skies[0];
-  min_yh := sk.dc_yh;
-  max_yl := sk.dc_yl;
-  max_yh := sk.dc_yh;
-  min_yl := sk.dc_yl;
+  LSk := @skies8.skies[0];
+  LMin_yh := LSk.dc_yh;
+  LMax_yl := LSk.dc_yl;
+  LMax_yh := LSk.dc_yh;
+  LMin_yl := LSk.dc_yl;
 
-  for i := 1 to MAXBATCHWALLS - 1 do
+  for LI := 1 to MAXBATCHWALLS - 1 do
   begin
-    inc(sk);
-    if sk.dc_yh < min_yh then
-      min_yh := sk.dc_yh;
-    if sk.dc_yl > max_yl then
-      max_yl := sk.dc_yl;
-    if sk.dc_yh > max_yh then
-      max_yh := sk.dc_yh;
-    if sk.dc_yl < min_yl then
-      min_yl := sk.dc_yl;
+    inc(LSk);
+    if LSk.dc_yh < LMin_yh then
+      LMin_yh := LSk.dc_yh;
+    if LSk.dc_yl > LMax_yl then
+      LMax_yl := LSk.dc_yl;
+    if LSk.dc_yh > LMax_yh then
+      LMax_yh := LSk.dc_yh;
+    if LSk.dc_yl < LMin_yl then
+      LMin_yl := LSk.dc_yl;
   end;
 
-  if max_yl < 0 then
-    max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
-  if min_yl < 0 then
-    min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
-  if min_yh < 0 then
-    min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
-  if max_yh < 0 then
-    max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  if LMax_yl < 0 then
+    LMax_yl := 0
+  else if LMax_yl >= SCREENHEIGHT then
+    LMax_yl := SCREENHEIGHT - 1;
+  if LMin_yl < 0 then
+    LMin_yl := 0
+  else if LMin_yl >= SCREENHEIGHT then
+    LMin_yl := SCREENHEIGHT - 1;
+  if LMin_yh < 0 then
+    LMin_yh := 0
+  else if LMin_yh >= SCREENHEIGHT then
+    LMin_yh := SCREENHEIGHT - 1;
+  if LMax_yh < 0 then
+    LMax_yh := 0
+  else if LMax_yh >= SCREENHEIGHT then
+    LMax_yh := SCREENHEIGHT - 1;
 
-  sk := @skies8.skies[0];
-  dest := @((ylookup[min_yl]^)[columnofs[sk.dc_x]]);
+  LSk := @skies8.skies[0];
+  LDest := @((ylookup[LMin_yl]^)[columnofs[LSk.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (min_yl - centery) * fracstep;
-  dc_source1 := sk.dc_source;
-  inc(sk);
+  LFracstep := dc_iscale;
+  LFrac := dc_texturemid + (LMin_yl - centery) * LFracstep;
+  LDc_source1 := LSk.dc_source;
+  inc(LSk);
 
-  dc_source2 := sk.dc_source;
-  inc(sk);
+  LDc_source2 := LSk.dc_source;
+  inc(LSk);
 
-  dc_source3 := sk.dc_source;
-  inc(sk);
+  LDc_source3 := LSk.dc_source;
+  inc(LSk);
 
-  dc_source4 := sk.dc_source;
-  inc(sk);
+  LDc_source4 := LSk.dc_source;
+  inc(LSk);
 
-  dc_source5 := sk.dc_source;
-  inc(sk);
+  LDc_source5 := LSk.dc_source;
+  inc(LSk);
 
-  dc_source6 := sk.dc_source;
-  inc(sk);
+  LDc_source6 := LSk.dc_source;
+  inc(LSk);
 
-  dc_source7 := sk.dc_source;
-  inc(sk);
+  LDc_source7 := LSk.dc_source;
+  inc(LSk);
 
-  dc_source8 := sk.dc_source;
+  LDc_source8 := LSk.dc_source;
 
-  swidth := SCREENWIDTH - (MAXBATCHWALLS - 1);
-  swidth2 := SCREENWIDTH - (MAXBATCHWALLS - 4);
+  LSwidth := SCREENWIDTH - (MAXBATCHWALLS - 1);
+  LSwidth2 := SCREENWIDTH - (MAXBATCHWALLS - 4);
 
-  ypos := min_yl;
-  while ypos < max_yl do
+  LYpos := LMin_yl;
+  while LYpos < LMax_yl do
   begin
-    sk := @skies8.skies[0];
+    LSk := @skies8.skies[0];
 {$IFDEF STRIFE}
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
 {$ELSE}
-    spot := LongWord(frac) shr FRACBITS;
-    if spot > 127 then
-      spot := 127 - (spot and 127);
+    LSpot := LongWord(LFrac) shr FRACBITS;
+    if LSpot > 127 then
+      LSpot := 127 - (LSpot and 127);
 {$ENDIF}
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source1[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source1[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source2[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source2[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source3[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source3[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source4[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source4[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source5[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source5[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source6[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source6[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source7[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source7[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source8[spot];
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source8[LSpot];
 
-    inc(frac, fracstep);
-    dest := PByte(NativeInt(dest) + swidth);
-    inc(ypos);
+    inc(LFrac, LFracstep);
+    LDest := PByte(NativeInt(LDest) + LSwidth);
+    inc(LYpos);
   end;
 
-  while ypos <= min_yh do
+  while LYpos <= LMin_yh do
   begin
 {$IFDEF STRIFE}
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
 {$ELSE}
-    spot := LongWord(frac) shr FRACBITS;
-    if spot > 127 then
-      spot := 127 - (spot and 127);
+    LSpot := LongWord(LFrac) shr FRACBITS;
+    if LSpot > 127 then
+      LSpot := 127 - (LSpot and 127);
 {$ENDIF}
-    buf.byte1 := dc_source1[spot];
-    buf.byte2 := dc_source2[spot];
-    buf.byte3 := dc_source3[spot];
-    buf.byte4 := dc_source4[spot];
-    PLongWord(dest)^ := PLongWord(@buf)^;
-    inc(dest, 4);
+    LBuf.byte1 := LDc_source1[LSpot];
+    LBuf.byte2 := LDc_source2[LSpot];
+    LBuf.byte3 := LDc_source3[LSpot];
+    LBuf.byte4 := LDc_source4[LSpot];
+    PLongWord(LDest)^ := PLongWord(@LBuf)^;
+    inc(LDest, 4);
 
-    buf.byte1 := dc_source5[spot];
-    buf.byte2 := dc_source6[spot];
-    buf.byte3 := dc_source7[spot];
-    buf.byte4 := dc_source8[spot];
-    PLongWord(dest)^ := PLongWord(@buf)^;
+    LBuf.byte1 := LDc_source5[LSpot];
+    LBuf.byte2 := LDc_source6[LSpot];
+    LBuf.byte3 := LDc_source7[LSpot];
+    LBuf.byte4 := LDc_source8[LSpot];
+    PLongWord(LDest)^ := PLongWord(@LBuf)^;
 
-    dest := PByte(NativeInt(dest) + swidth2);
-    inc(frac, fracstep);
-    inc(ypos);
+    LDest := PByte(NativeInt(LDest) + LSwidth2);
+    inc(LFrac, LFracstep);
+    inc(LYpos);
 
   end;
 
-  while ypos <= max_yh do
+  while LYpos <= LMax_yh do
   begin
-    sk := @skies8.skies[0];
+    LSk := @skies8.skies[0];
 {$IFDEF STRIFE}
-    spot := (LongWord(frac) shr FRACBITS) and 127;
+    LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
 {$ELSE}
-    spot := LongWord(frac) shr FRACBITS;
-    if spot > 127 then
-      spot := 127 - (spot and 127);
+    LSpot := LongWord(LFrac) shr FRACBITS;
+    if LSpot > 127 then
+      LSpot := 127 - (LSpot and 127);
 {$ENDIF}
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source1[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source1[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source2[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source2[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source3[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source3[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source4[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source4[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source5[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source5[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source6[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source6[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source7[spot];
-    inc(dest);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source7[LSpot];
+    inc(LDest);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      dest^ := dc_source8[spot];
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDest^ := LDc_source8[LSpot];
 
-    dest := PByte(NativeInt(dest) + swidth);
-    inc(frac, fracstep);
-    inc(ypos);
+    LDest := PByte(NativeInt(LDest) + LSwidth);
+    inc(LFrac, LFracstep);
+    inc(LYpos);
   end;
 
 end;
@@ -361,12 +361,12 @@ end;
 //==============================================================================
 class procedure TRendererBatchSky.R_FlashSkyColumns8;
 var
-  i: integer;
-  sk: Pskyrenderinfo8_t;
-  old_dc_source: PByteArray;
-  old_dc_yh: integer;
-  old_dc_yl: integer;
-  old_dc_x: integer;
+  LI: integer;
+  LSk: Pskyrenderinfo8_t;
+  LOld_dc_source: PByteArray;
+  LOld_dc_yh: integer;
+  LOld_dc_yl: integer;
+  LOld_dc_x: integer;
 begin
   if skies8.numskies = 0 then
     exit;
@@ -377,24 +377,24 @@ begin
   end
   else
   begin
-    old_dc_source := dc_source;
-    old_dc_yh := dc_yh;
-    old_dc_yl := dc_yl;
-    old_dc_x := dc_x;
-    sk := @skies8.skies[0];
-    for i := 0 to skies8.numskies - 1 do
+    LOld_dc_source := dc_source;
+    LOld_dc_yh := dc_yh;
+    LOld_dc_yl := dc_yl;
+    LOld_dc_x := dc_x;
+    LSk := @skies8.skies[0];
+    for LI := 0 to skies8.numskies - 1 do
     begin
-      dc_source := sk.dc_source;
-      dc_yh := sk.dc_yh;
-      dc_yl := sk.dc_yl;
-      dc_x := sk.dc_x;
+      dc_source := LSk.dc_source;
+      dc_yh := LSk.dc_yh;
+      dc_yl := LSk.dc_yl;
+      dc_x := LSk.dc_x;
       skycolfunc;
-      inc(sk);
+      inc(LSk);
     end;
-    dc_source := old_dc_source;
-    dc_yh := old_dc_yh;
-    dc_yl := old_dc_yl;
-    dc_x := old_dc_x;
+    dc_source := LOld_dc_source;
+    dc_yh := LOld_dc_yh;
+    dc_yl := LOld_dc_yl;
+    dc_x := LOld_dc_x;
   end;
 
   skies8.numskies := 0;
@@ -423,17 +423,17 @@ var
 //==============================================================================
 class procedure TRendererBatchSky.R_StoreSkyColumn32;
 var
-  sk: Pskyrenderinfo32_t;
+  LSk: Pskyrenderinfo32_t;
 begin
   if skies32.numskies > 0 then
     if dc_x <> skies32.skies[skies32.numskies - 1].dc_x + 1 then
       R_FlashSkyColumns32;
 
-  sk := @skies32.skies[skies32.numskies];
-  sk.dc_source32 := dc_source32;
-  sk.dc_yh := dc_yh;
-  sk.dc_yl := dc_yl;
-  sk.dc_x := dc_x;
+  LSk := @skies32.skies[skies32.numskies];
+  LSk.dc_source32 := dc_source32;
+  LSk.dc_yh := dc_yh;
+  LSk.dc_yl := dc_yl;
+  LSk.dc_x := dc_x;
   inc(skies32.numskies);
   if skies32.numskies = MAXBATCHWALLS then
     R_FlashSkyColumns32;
@@ -446,244 +446,244 @@ end;
 //==============================================================================
 class procedure TRendererBatchSky.R_DrawBatchSkyColumns32;
 var
-  sk: Pskyrenderinfo32_t;
-  ypos: integer;
-  destl: PLongWord;
-  frac: fixed_t;
-  fracstep: fixed_t;
-  swidth: integer;
-  and_mask: integer;
-  spot: integer;
+  LSk: Pskyrenderinfo32_t;
+  LYpos: integer;
+  LDestl: PLongWord;
+  LFrac: fixed_t;
+  LFracstep: fixed_t;
+  LSwidth: integer;
+  LAnd_mask: integer;
+  LSpot: integer;
 
-  dc_source1: PLongWordArray;
-  dc_source2: PLongWordArray;
-  dc_source3: PLongWordArray;
-  dc_source4: PLongWordArray;
-  dc_source5: PLongWordArray;
-  dc_source6: PLongWordArray;
-  dc_source7: PLongWordArray;
-  dc_source8: PLongWordArray;
+  LDc_source1: PLongWordArray;
+  LDc_source2: PLongWordArray;
+  LDc_source3: PLongWordArray;
+  LDc_source4: PLongWordArray;
+  LDc_source5: PLongWordArray;
+  LDc_source6: PLongWordArray;
+  LDc_source7: PLongWordArray;
+  LDc_source8: PLongWordArray;
 
-  i: integer;
+  LI: integer;
 
-  min_yh, max_yl: integer;
-  max_yh, min_yl: integer;
+  LMin_yh, LMax_yl: integer;
+  LMax_yh, LMin_yl: integer;
 
 begin
-  sk := @skies32.skies[0];
-  min_yh := sk.dc_yh;
-  max_yl := sk.dc_yl;
-  max_yh := sk.dc_yh;
-  min_yl := sk.dc_yl;
+  LSk := @skies32.skies[0];
+  LMin_yh := LSk.dc_yh;
+  LMax_yl := LSk.dc_yl;
+  LMax_yh := LSk.dc_yh;
+  LMin_yl := LSk.dc_yl;
 
-  for i := 1 to MAXBATCHWALLS - 1 do
+  for LI := 1 to MAXBATCHWALLS - 1 do
   begin
-    inc(sk);
-    if sk.dc_yh < min_yh then
-      min_yh := sk.dc_yh;
-    if sk.dc_yl > max_yl then
-      max_yl := sk.dc_yl;
-    if sk.dc_yh > max_yh then
-      max_yh := sk.dc_yh;
-    if sk.dc_yl < min_yl then
-      min_yl := sk.dc_yl;
+    inc(LSk);
+    if LSk.dc_yh < LMin_yh then
+      LMin_yh := LSk.dc_yh;
+    if LSk.dc_yl > LMax_yl then
+      LMax_yl := LSk.dc_yl;
+    if LSk.dc_yh > LMax_yh then
+      LMax_yh := LSk.dc_yh;
+    if LSk.dc_yl < LMin_yl then
+      LMin_yl := LSk.dc_yl;
   end;
 
-  if max_yl < 0 then
-    max_yl := 0
-  else if max_yl >= SCREENHEIGHT then
-    max_yl := SCREENHEIGHT - 1;
-  if min_yl < 0 then
-    min_yl := 0
-  else if min_yl >= SCREENHEIGHT then
-    min_yl := SCREENHEIGHT - 1;
-  if min_yh < 0 then
-    min_yh := 0
-  else if min_yh >= SCREENHEIGHT then
-    min_yh := SCREENHEIGHT - 1;
-  if max_yh < 0 then
-    max_yh := 0
-  else if max_yh >= SCREENHEIGHT then
-    max_yh := SCREENHEIGHT - 1;
+  if LMax_yl < 0 then
+    LMax_yl := 0
+  else if LMax_yl >= SCREENHEIGHT then
+    LMax_yl := SCREENHEIGHT - 1;
+  if LMin_yl < 0 then
+    LMin_yl := 0
+  else if LMin_yl >= SCREENHEIGHT then
+    LMin_yl := SCREENHEIGHT - 1;
+  if LMin_yh < 0 then
+    LMin_yh := 0
+  else if LMin_yh >= SCREENHEIGHT then
+    LMin_yh := SCREENHEIGHT - 1;
+  if LMax_yh < 0 then
+    LMax_yh := 0
+  else if LMax_yh >= SCREENHEIGHT then
+    LMax_yh := SCREENHEIGHT - 1;
 
-  sk := @skies32.skies[0];
-  destl := @((ylookupl[min_yl]^)[columnofs[sk.dc_x]]);
+  LSk := @skies32.skies[0];
+  LDestl := @((ylookupl[LMin_yl]^)[columnofs[LSk.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (min_yl - centery) * fracstep;
+  LFracstep := dc_iscale;
+  LFrac := dc_texturemid + (LMin_yl - centery) * LFracstep;
 
-  fracstep := fracstep * (1 shl dc_texturefactorbits);
-  frac := frac * (1 shl dc_texturefactorbits);
-  and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+  LFracstep := LFracstep * (1 shl dc_texturefactorbits);
+  LFrac := LFrac * (1 shl dc_texturefactorbits);
+  LAnd_mask := 128 * (1 shl dc_texturefactorbits) - 1;
 
-  dc_source1 := sk.dc_source32;
-  inc(sk);
+  LDc_source1 := LSk.dc_source32;
+  inc(LSk);
 
-  dc_source2 := sk.dc_source32;
-  inc(sk);
+  LDc_source2 := LSk.dc_source32;
+  inc(LSk);
 
-  dc_source3 := sk.dc_source32;
-  inc(sk);
+  LDc_source3 := LSk.dc_source32;
+  inc(LSk);
 
-  dc_source4 := sk.dc_source32;
-  inc(sk);
+  LDc_source4 := LSk.dc_source32;
+  inc(LSk);
 
-  dc_source5 := sk.dc_source32;
-  inc(sk);
+  LDc_source5 := LSk.dc_source32;
+  inc(LSk);
 
-  dc_source6 := sk.dc_source32;
-  inc(sk);
+  LDc_source6 := LSk.dc_source32;
+  inc(LSk);
 
-  dc_source7 := sk.dc_source32;
-  inc(sk);
+  LDc_source7 := LSk.dc_source32;
+  inc(LSk);
 
-  dc_source8 := sk.dc_source32;
+  LDc_source8 := LSk.dc_source32;
 
-  swidth := SCREENWIDTH - (MAXBATCHWALLS - 1);
+  LSwidth := SCREENWIDTH - (MAXBATCHWALLS - 1);
 
-  ypos := min_yl;
-  while ypos < max_yl do
+  LYpos := LMin_yl;
+  while LYpos < LMax_yl do
   begin
-    sk := @skies32.skies[0];
+    LSk := @skies32.skies[0];
 {$IFDEF STRIFE}
-    spot := (LongWord(frac) shr FRACBITS) and and_mask;
+    LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
-    spot := LongWord(frac) shr FRACBITS;
-    if spot > and_mask then
-      spot := and_mask - (spot and and_mask);
+    LSpot := LongWord(LFrac) shr FRACBITS;
+    if LSpot > LAnd_mask then
+      LSpot := LAnd_mask - (LSpot and LAnd_mask);
 {$ENDIF}
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source1[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source1[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source2[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source2[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source3[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source3[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source4[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source4[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source5[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source5[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source6[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source6[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source7[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source7[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source8[spot];
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source8[LSpot];
 
-    inc(destl, swidth);
-    inc(frac, fracstep);
-    inc(ypos);
+    inc(LDestl, LSwidth);
+    inc(LFrac, LFracstep);
+    inc(LYpos);
   end;
 
-  while ypos <= min_yh do
+  while LYpos <= LMin_yh do
   begin
 {$IFDEF STRIFE}
-    spot := (LongWord(frac) shr FRACBITS) and and_mask;
+    LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
-    spot := LongWord(frac) shr FRACBITS;
-    if spot > and_mask then
-      spot := and_mask - (spot and and_mask);
+    LSpot := LongWord(LFrac) shr FRACBITS;
+    if LSpot > LAnd_mask then
+      LSpot := LAnd_mask - (LSpot and LAnd_mask);
 {$ENDIF}
-    destl^ := dc_source1[spot];
-    inc(destl);
+    LDestl^ := LDc_source1[LSpot];
+    inc(LDestl);
 
-    destl^ := dc_source2[spot];
-    inc(destl);
+    LDestl^ := LDc_source2[LSpot];
+    inc(LDestl);
 
-    destl^ := dc_source3[spot];
-    inc(destl);
+    LDestl^ := LDc_source3[LSpot];
+    inc(LDestl);
 
-    destl^ := dc_source4[spot];
-    inc(destl);
+    LDestl^ := LDc_source4[LSpot];
+    inc(LDestl);
 
-    destl^ := dc_source5[spot];
-    inc(destl);
+    LDestl^ := LDc_source5[LSpot];
+    inc(LDestl);
 
-    destl^ := dc_source6[spot];
-    inc(destl);
+    LDestl^ := LDc_source6[LSpot];
+    inc(LDestl);
 
-    destl^ := dc_source7[spot];
-    inc(destl);
+    LDestl^ := LDc_source7[LSpot];
+    inc(LDestl);
 
-    destl^ := dc_source8[spot];
+    LDestl^ := LDc_source8[LSpot];
 
-    inc(destl, swidth);
-    inc(frac, fracstep);
-    inc(ypos);
+    inc(LDestl, LSwidth);
+    inc(LFrac, LFracstep);
+    inc(LYpos);
 
   end;
 
-  while ypos <= max_yh do
+  while LYpos <= LMax_yh do
   begin
-    sk := @skies32.skies[0];
+    LSk := @skies32.skies[0];
 {$IFDEF STRIFE}
-    spot := (LongWord(frac) shr FRACBITS) and and_mask;
+    LSpot := (LongWord(LFrac) shr FRACBITS) and LAnd_mask;
 {$ELSE}
-    spot := LongWord(frac) shr FRACBITS;
-    if spot > and_mask then
-      spot := and_mask - (spot and and_mask);
+    LSpot := LongWord(LFrac) shr FRACBITS;
+    if LSpot > LAnd_mask then
+      LSpot := LAnd_mask - (LSpot and LAnd_mask);
 {$ENDIF}
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source1[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source1[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source2[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source2[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source3[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source3[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source4[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source4[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source5[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source5[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source6[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source6[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source7[spot];
-    inc(destl);
-    inc(sk);
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source7[LSpot];
+    inc(LDestl);
+    inc(LSk);
 
-    if (ypos >= sk.dc_yl) and (ypos <= sk.dc_yh) then
-      destl^ := dc_source8[spot];
+    if (LYpos >= LSk.dc_yl) and (LYpos <= LSk.dc_yh) then
+      LDestl^ := LDc_source8[LSpot];
 
-    inc(destl, swidth);
-    inc(frac, fracstep);
-    inc(ypos);
+    inc(LDestl, LSwidth);
+    inc(LFrac, LFracstep);
+    inc(LYpos);
   end;
 
 end;
@@ -695,12 +695,12 @@ end;
 //==============================================================================
 class procedure TRendererBatchSky.R_FlashSkyColumns32;
 var
-  i: integer;
-  sk: Pskyrenderinfo32_t;
-  old_dc_source32: PLongWordArray;
-  old_dc_yh: integer;
-  old_dc_yl: integer;
-  old_dc_x: integer;
+  LI: integer;
+  LSk: Pskyrenderinfo32_t;
+  LOld_dc_source32: PLongWordArray;
+  LOld_dc_yh: integer;
+  LOld_dc_yl: integer;
+  LOld_dc_x: integer;
 begin
   if skies32.numskies = 0 then
     exit;
@@ -711,24 +711,24 @@ begin
   end
   else
   begin
-    old_dc_source32 := dc_source32;
-    old_dc_yh := dc_yh;
-    old_dc_yl := dc_yl;
-    old_dc_x := dc_x;
-    sk := @skies32.skies[0];
-    for i := 0 to skies32.numskies - 1 do
+    LOld_dc_source32 := dc_source32;
+    LOld_dc_yh := dc_yh;
+    LOld_dc_yl := dc_yl;
+    LOld_dc_x := dc_x;
+    LSk := @skies32.skies[0];
+    for LI := 0 to skies32.numskies - 1 do
     begin
-      dc_source32 := sk.dc_source32;
-      dc_yh := sk.dc_yh;
-      dc_yl := sk.dc_yl;
-      dc_x := sk.dc_x;
+      dc_source32 := LSk.dc_source32;
+      dc_yh := LSk.dc_yh;
+      dc_yl := LSk.dc_yl;
+      dc_x := LSk.dc_x;
       skycolfunc;
-      inc(sk);
+      inc(LSk);
     end;
-    dc_source32 := old_dc_source32;
-    dc_yh := old_dc_yh;
-    dc_yl := old_dc_yl;
-    dc_x := old_dc_x;
+    dc_source32 := LOld_dc_source32;
+    dc_yh := LOld_dc_yh;
+    dc_yl := LOld_dc_yl;
+    dc_x := LOld_dc_x;
   end;
 
   skies32.numskies := 0;

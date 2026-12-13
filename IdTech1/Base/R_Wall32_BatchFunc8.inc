@@ -4,7 +4,7 @@
     begin
       while ypos < max_yl do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos >= w.dc_yl) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
@@ -270,7 +270,7 @@
 
       while ypos <= max_yh do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos <= w.dc_yh) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
@@ -421,7 +421,7 @@
     begin
       while ypos < max_yl do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
@@ -570,7 +570,7 @@
 
       while ypos <= max_yh do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
@@ -724,7 +724,7 @@
     begin
       while ypos < max_yl do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos >= w.dc_yl) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
@@ -1038,7 +1038,7 @@
 
       while ypos <= max_yh do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos <= w.dc_yh) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
@@ -1213,7 +1213,7 @@
     begin
       while ypos < max_yl do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
@@ -1386,7 +1386,7 @@
 
       while ypos <= max_yh do
       begin
-        w := @walls.walls[0];
+        w := @AWalls.walls[0];
         if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
         begin
           spot := (LongWord(frac1) shr FRACBITS)
