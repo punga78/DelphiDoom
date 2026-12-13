@@ -797,7 +797,7 @@ end;
 //==============================================================================
 class procedure TRadixCodePointersRoutines.A_SpawnChildEx(AActor: Pmobj_t);
 begin
-  if P_GetMobjCustomParamValue(AActor, S_PARAM_NOSPAWNCHILDREN) = 0 then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_PARAM_NOSPAWNCHILDREN) = 0 then
     TCommonSpawnActions.A_SpawnItemEx(AActor);
 end;
 
@@ -808,8 +808,8 @@ end;
 //==============================================================================
 class procedure TRadixCodePointersRoutines.A_CanSpawnChildren(AActor: Pmobj_t);
 begin
-  if P_GetMobjCustomParamValue(AActor, S_PARAM_NOSPAWNCHILDREN) <> 0 then
-    P_SetMobjCustomParam(AActor, S_PARAM_NOSPAWNCHILDREN, 0);
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_PARAM_NOSPAWNCHILDREN) <> 0 then
+    TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_NOSPAWNCHILDREN, 0);
 end;
 
 //==============================================================================
@@ -819,7 +819,7 @@ end;
 //==============================================================================
 class procedure TRadixCodePointersRoutines.A_NoCanSpawnChildren(AActor: Pmobj_t);
 begin
-  P_SetMobjCustomParam(AActor, S_PARAM_NOSPAWNCHILDREN, 1);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_NOSPAWNCHILDREN, 1);
 end;
 
 //==============================================================================
@@ -834,7 +834,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  P_SetMobjCustomParam(AActor, S_PARAM_BOUNCECNT, AActor.state.params.IntVal[0]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_BOUNCECNT, AActor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -849,7 +849,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  P_SetMobjCustomParam(AActor, S_PARAM_WALLBOUNCEFACTOR, AActor.state.params.FixedVal[0]);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_WALLBOUNCEFACTOR, AActor.state.params.FixedVal[0]);
 end;
 
 //==============================================================================
@@ -952,7 +952,7 @@ begin
     if AActor.state.params.Count > 0 then
       LSpeed := AActor.state.params.FixedVal[0];
 
-  P_SetMobjCustomParam(AActor, S_PARAM_IDLEEXPLODESPEED, LSpeed);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_IDLEEXPLODESPEED, LSpeed);
 end;
 
 //==============================================================================

@@ -491,7 +491,7 @@ begin
       LMo := Pmobj_t(LThink);
       if LMo.flags and MF_MISSILE <> 0 then
       begin
-        LIdlespeed := P_GetMobjCustomParamValue(LMo, S_PARAM_IDLEEXPLODESPEED);
+        LIdlespeed := TMobjParamRoutines.P_GetMobjCustomParamValue(LMo, S_PARAM_IDLEEXPLODESPEED);
         if LIdlespeed > 0 then
         begin
           if numidlemissiles >= Length(idlemissiles) then
@@ -512,7 +512,7 @@ begin
                 TRadixIdleAction.Explode:
                   begin
                     // Explode in very low speeds
-                    P_SetMobjCustomParam(LMo, S_PARAM_IDLEEXPLODESPEED, 0);
+                    TMobjParamRoutines.P_SetMobjCustomParam(LMo, S_PARAM_IDLEEXPLODESPEED, 0);
                     dec(numidlemissiles);
                     P_ExplodeMissile(LMo);
                   end;

@@ -1032,7 +1032,7 @@ var
 begin
   LMo := P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, radixphasetorpedo_id);
   LMo.flags3_ex := AActor.flags3_ex;
-  P_SetMobjCustomParam(LMo, S_PARAM_NOTORPEDOSPLIT, 1);
+  TMobjParamRoutines.P_SetMobjCustomParam(LMo, S_PARAM_NOTORPEDOSPLIT, 1);
   LMo.target := AActor.target;
   LMo.tracer := AActor.tracer;
   LMo.momx := AActor.momx;
@@ -1056,10 +1056,10 @@ end;
 //==============================================================================
 class procedure TRadixWeaponsRoutines.A_PhaseTorpedoSplit(AActor: Pmobj_t);
 begin
-  if P_GetMobjCustomParamValue(AActor, S_PARAM_NOTORPEDOSPLIT) <> 0 then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_PARAM_NOTORPEDOSPLIT) <> 0 then
     exit;
 
-  P_SetMobjCustomParam(AActor, S_PARAM_NOTORPEDOSPLIT, 1);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_NOTORPEDOSPLIT, 1);
 
   if radixphasetorpedo_id < 0 then
     radixphasetorpedo_id := Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');

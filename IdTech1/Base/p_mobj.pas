@@ -1084,7 +1084,7 @@ begin
     // stop any playing sound
     TSoundRoutines.S_StopSound(mobj);
 
-  P_RemoveMobjCustomParams(mobj.customparams);
+  TMobjParamRoutines.P_RemoveMobjCustomParams(mobj.customparams);
 
   // free block
   TTickRoutines.P_RemoveThinker(Pthinker_t(mobj));

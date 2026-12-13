@@ -2887,7 +2887,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
     exit;
 
-  P_SetMobjCustomParam(actor, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(actor, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -2904,11 +2904,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor, sparm);
   if parm = nil then
-    P_SetMobjCustomParam(actor, sparm, actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, parm.value + actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -2925,11 +2925,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor, sparm);
   if parm <> nil then
-    P_SetMobjCustomParam(actor, sparm, parm.value - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, parm.value - actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor, sparm, - actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -2945,7 +2945,7 @@ begin
   if actor.target = nil then
     exit;
 
-  P_SetMobjCustomParam(actor.target, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(actor.target, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -2965,11 +2965,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor.target, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.target, sparm);
   if parm = nil then
-    P_SetMobjCustomParam(actor.target, sparm, actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor.target, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, parm.value + actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -2989,11 +2989,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor.target, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.target, sparm);
   if parm <> nil then
-    P_SetMobjCustomParam(actor.target, sparm, parm.value - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, parm.value - actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor.target, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.target, sparm, - actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -3009,7 +3009,7 @@ begin
   if actor.master = nil then
     exit;
 
-  P_SetMobjCustomParam(actor.master, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(actor.master, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -3029,11 +3029,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor.master, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.master, sparm);
   if parm = nil then
-    P_SetMobjCustomParam(actor.master, sparm, actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor.master, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, parm.value + actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -3053,11 +3053,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor.master, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.master, sparm);
   if parm <> nil then
-    P_SetMobjCustomParam(actor.master, sparm, parm.value - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, parm.value - actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor.master, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.master, sparm, - actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -3073,7 +3073,7 @@ begin
   if actor.tracer = nil then
     exit;
 
-  P_SetMobjCustomParam(actor.tracer, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -3093,11 +3093,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor.tracer, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.tracer, sparm);
   if parm = nil then
-    P_SetMobjCustomParam(actor.tracer, sparm, actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor.tracer, sparm, parm.value + actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, parm.value + actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -3117,11 +3117,11 @@ begin
     exit;
 
   sparm := actor.state.params.StrVal[0];
-  parm := P_GetMobjCustomParam(actor.tracer, sparm);
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(actor.tracer, sparm);
   if parm <> nil then
-    P_SetMobjCustomParam(actor.tracer, sparm, parm.value - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, parm.value - actor.state.params.IntVal[1])
   else
-    P_SetMobjCustomParam(actor.tracer, sparm, - actor.state.params.IntVal[1])
+    TMobjParamRoutines.P_SetMobjCustomParam(actor.tracer, sparm, - actor.state.params.IntVal[1])
 end;
 
 //==============================================================================
@@ -3174,7 +3174,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3196,7 +3196,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3218,7 +3218,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3243,7 +3243,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3268,7 +3268,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3293,7 +3293,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3318,7 +3318,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3343,7 +3343,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3368,7 +3368,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3393,7 +3393,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3418,7 +3418,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3443,7 +3443,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
@@ -3828,7 +3828,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -3856,7 +3856,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -3884,7 +3884,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -3915,7 +3915,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -3946,7 +3946,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -3977,7 +3977,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.target, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4008,7 +4008,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4039,7 +4039,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4070,7 +4070,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.master, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4101,7 +4101,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) = actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4132,7 +4132,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) < actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -4163,7 +4163,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
     exit;
 
-  if P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(actor.tracer, actor.state.params.StrVal[0]) > actor.state.params.IntVal[1] then
   begin
     if not actor.state.params.IsComputed[2] then
     begin
@@ -7878,7 +7878,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
     exit;
 
-  P_SetMobjCustomParam(actor, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
+  TMobjParamRoutines.P_SetMobjCustomParam(actor, actor.state.params.StrVal[0], actor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -7899,7 +7899,7 @@ begin
     exit;
 
   sprintf(arr, '%s[%d]', [actor.state.params.StrVal[0], actor.state.params.IntVal[1]]);
-  P_SetMobjCustomParam(actor, arr, actor.state.params.IntVal[2]);
+  TMobjParamRoutines.P_SetMobjCustomParam(actor, arr, actor.state.params.IntVal[2]);
 end;
 
 //==============================================================================

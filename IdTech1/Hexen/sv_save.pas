@@ -1987,7 +1987,7 @@ begin
       repeat
         P_UnpackRecord(TypeInfo(mobjcustomparam_t), saveptr, @LParm);
         incp(saveptr, P_RecordDiskSize(TypeInfo(mobjcustomparam_t)));
-        P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
+        TMobjParamRoutines.P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
       until not Assigned(LParm.next);
     end;
 

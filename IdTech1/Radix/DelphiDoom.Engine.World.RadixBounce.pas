@@ -80,7 +80,7 @@ begin
   AState.FloorBounce := mo.flags3_ex and MF3_EX_FLOORBOUNCE <> 0;
   AState.CeilingBounce := mo.flags3_ex and MF3_EX_CEILINGBOUNCE <> 0;
   AState.WallBounce := mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0;
-  LParameter := P_GetMobjCustomParam(mo, S_PARAM_BOUNCECNT);
+  LParameter := TMobjParamRoutines.P_GetMobjCustomParam(mo, S_PARAM_BOUNCECNT);
   AState.Limited := LParameter <> nil;
   if AState.Limited then
     AState.Count := LParameter.value
@@ -100,7 +100,7 @@ begin
   if AState.WallBounce then
     mo.flags3_ex := mo.flags3_ex or MF3_EX_WALLBOUNCE;
   if AState.Limited then
-    P_SetMobjCustomParam(mo, S_PARAM_BOUNCECNT, AState.Count);
+    TMobjParamRoutines.P_SetMobjCustomParam(mo, S_PARAM_BOUNCECNT, AState.Count);
   mo.momz := AState.MomentumZ;
   mo.reactiontime := AState.ReactionTime;
 end;
@@ -195,7 +195,7 @@ begin
   begin
     // not a line: scale the momentum, then turn it on the axis that is blocked
     LBounced := True;
-    LParameter := P_GetMobjCustomParam(mo, S_PARAM_WALLBOUNCEFACTOR);
+    LParameter := TMobjParamRoutines.P_GetMobjCustomParam(mo, S_PARAM_WALLBOUNCEFACTOR);
     if LParameter <> nil then
     begin
       mo.momx := TRadixBounceRules.SlowDown(mo.momx, True, LParameter.value);

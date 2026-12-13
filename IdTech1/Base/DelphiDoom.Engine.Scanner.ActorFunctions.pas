@@ -885,7 +885,7 @@ class function TEngineActorExpressionFunctions.PF_CUSTOMPARAM(AContext: Pointer;
 var
   parm: Pmobjcustomparam_t;
 begin
-  parm := P_GetMobjCustomParam(Pmobj_t(AContext), Param(p, 0));
+  parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext), Param(p, 0));
   if parm <> nil then
     result := itoa(parm.value)
   else
@@ -903,7 +903,7 @@ var
 begin
   if Pmobj_t(AContext).target <> nil then
   begin
-    parm := P_GetMobjCustomParam(Pmobj_t(AContext).target, Param(p, 0));
+    parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).target, Param(p, 0));
     if parm <> nil then
     begin
       result := itoa(parm.value);
@@ -924,7 +924,7 @@ var
 begin
   if Pmobj_t(AContext).master <> nil then
   begin
-    parm := P_GetMobjCustomParam(Pmobj_t(AContext).master, Param(p, 0));
+    parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).master, Param(p, 0));
     if parm <> nil then
     begin
       result := itoa(parm.value);
@@ -945,7 +945,7 @@ var
 begin
   if Pmobj_t(AContext).tracer <> nil then
   begin
-    parm := P_GetMobjCustomParam(Pmobj_t(AContext).tracer, Param(p, 0));
+    parm := TMobjParamRoutines.P_GetMobjCustomParam(Pmobj_t(AContext).tracer, Param(p, 0));
     if parm <> nil then
     begin
       result := itoa(parm.value);

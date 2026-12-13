@@ -467,7 +467,7 @@ begin
   if LMobj = nil then
     Result := 0
   else
-    Result := P_GetMobjCustomParamValue(LMobj, AName);
+    Result := TMobjParamRoutines.P_GetMobjCustomParamValue(LMobj, AName);
 end;
 
 procedure TEngineScriptActors.SetCustomParam(const AKey: Cardinal; const AName: string;
@@ -477,7 +477,7 @@ var
 begin
   LMobj := MobjOfKey(AKey);
   if LMobj <> nil then
-    P_SetMobjCustomParam(LMobj, AName, AValue);
+    TMobjParamRoutines.P_SetMobjCustomParam(LMobj, AName, AValue);
 end;
 
 procedure TEngineScriptActors.SetDefaultDropItem(const AKey: Cardinal);

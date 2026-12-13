@@ -111,9 +111,9 @@ var
   levelname: string;
   levelinfo: Plevelinfo_t;
 begin
-  countdown := P_GetMobjCustomParamValue(actor, S_MC_COUNTDOWN, -1);
+  countdown := TMobjParamRoutines.P_GetMobjCustomParamValue(actor, S_MC_COUNTDOWN, -1);
 
-  oldplayeronsector := P_GetMobjCustomParamValue(actor, S_MC_PLAYERONSECTOR, 0);
+  oldplayeronsector := TMobjParamRoutines.P_GetMobjCustomParamValue(actor, S_MC_PLAYERONSECTOR, 0);
   playeronsector := 0;
 
   sec := Psubsector_t(actor.subsector).sector;
@@ -129,17 +129,17 @@ begin
     mo := mo.snext;
   end;
 
-  P_SetMobjCustomParam(actor, S_MC_PLAYERONSECTOR, playeronsector);
+  TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_PLAYERONSECTOR, playeronsector);
 
   if playeronsector = 0 then
   begin
-    P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, -1);
+    TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, -1);
     exit;
   end;
 
   if playeronsector = 1 then
     if oldplayeronsector = 0 then
-      P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, MUSINFOTICS);
+      TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, MUSINFOTICS);
 
   if countdown < 0 then
     exit;
@@ -147,14 +147,14 @@ begin
   if countdown > 0 then
   begin
     dec(countdown);
-    P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, countdown);
+    TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, countdown);
     exit;
   end;
 
   if countdown = 0 then
   begin
-    P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, -1);
-    musid := P_GetMobjCustomParamValue(actor, S_MUSINFO_PARAM, -1);
+    TMobjParamRoutines.P_SetMobjCustomParam(actor, S_MC_COUNTDOWN, -1);
+    musid := TMobjParamRoutines.P_GetMobjCustomParamValue(actor, S_MUSINFO_PARAM, -1);
     if musid >= 0 then
     begin
       levelname := P_GetMapName(

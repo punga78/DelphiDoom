@@ -1435,7 +1435,7 @@ begin
   end;
 
   if musinfoparam >= 0 then
-    P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
+    TMobjParamRoutines.P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
 
   if result.tics > 0 then
     result.tics := 1 + (P_Random mod result.tics);

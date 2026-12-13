@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_params;
+
+{$I Doom32.inc}
 
 interface
 
@@ -41,33 +41,23 @@ type
     next: Pmobjcustomparam_t;
   end;
 
-//==============================================================================
-//
-// P_RemoveMobjCustomParams
-//
-//==============================================================================
-procedure P_RemoveMobjCustomParams(const parm: Pmobjcustomparam_t);
-
-//==============================================================================
-//
-// P_SetMobjCustomParam
-//
-//==============================================================================
-function P_SetMobjCustomParam(const actor1: pointer; const name1: string; const value: integer): Pmobjcustomparam_t;
-
-//==============================================================================
-//
-// P_GetMobjCustomParam
-//
-//==============================================================================
-function P_GetMobjCustomParam(const actor1: pointer; const name1: string): Pmobjcustomparam_t;
-
-//==============================================================================
-//
-// P_GetMobjCustomParamValue
-//
-//==============================================================================
-function P_GetMobjCustomParamValue(const actor1: pointer; const name1: string; const def: integer = 0): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TMobjParamRoutines = class sealed
+  public
+    /// <summary>Frees the list of custom parameters of a mobj</summary>
+    class procedure P_RemoveMobjCustomParams(const AParm: Pmobjcustomparam_t); static;
+    /// <summary>Sets a custom parameter of a mobj, adding it when missing</summary>
+    class function P_SetMobjCustomParam(const AActor1: pointer; const AName1: string; const AValue: integer): Pmobjcustomparam_t; static;
+    /// <summary>The custom parameter of a mobj with that name, or nil</summary>
+    class function P_GetMobjCustomParam(const AActor1: pointer; const AName1: string): Pmobjcustomparam_t; static;
+    /// <summary>The value of a custom parameter of a mobj, or the default</summary>
+    class function P_GetMobjCustomParamValue(const AActor1: pointer; const AName1: string; const ADef: integer = 0): integer; static;
+  end;
 
 implementation
 
@@ -81,13 +71,13 @@ uses
 // P_RemoveMobjCustomParams
 //
 //==============================================================================
-procedure P_RemoveMobjCustomParams(const parm: Pmobjcustomparam_t);
+class procedure TMobjParamRoutines.P_RemoveMobjCustomParams(const AParm: Pmobjcustomparam_t);
 begin
-  if parm <> nil then
+  if Assigned(AParm) then
   begin
-    if parm.next <> nil then
-      P_RemoveMobjCustomParams(parm.next);
-    Z_Free(parm);
+    if Assigned(AParm.next) then
+      P_RemoveMobjCustomParams(AParm.next);
+    Z_Free(AParm);
   end;
 end;
 
@@ -96,28 +86,28 @@ end;
 // P_SetMobjCustomParam
 //
 //==============================================================================
-function P_SetMobjCustomParam(const actor1: pointer; const name1: string; const value: integer): Pmobjcustomparam_t;
+class function TMobjParamRoutines.P_SetMobjCustomParam(const AActor1: pointer; const AName1: string; const AValue: integer): Pmobjcustomparam_t;
 var
-  check: Pmobjcustomparam_t;
-  actor: Pmobj_t;
-  name: string;
+  LCheck: Pmobjcustomparam_t;
+  LActor: Pmobj_t;
+  LName: string;
 begin
-  actor := actor1;
-  name := RemoveQuotesFromString(name1);
-  check := P_GetMobjCustomParam(actor, name);
-  if check = nil then
+  LActor := AActor1;
+  LName := RemoveQuotesFromString(AName1);
+  LCheck := P_GetMobjCustomParam(LActor, LName);
+  if not Assigned(LCheck) then
   begin
-    check := actor.customparams;
-    actor.customparams := Z_Malloc(SizeOf(mobjcustomparam_t), PU_LEVEL, nil);
-    actor.customparams.name := ShortString(strupper(name));
-    actor.customparams.value := value;
-    actor.customparams.next := check;
-    result := actor.customparams;
+    LCheck := LActor.customparams;
+    LActor.customparams := Z_Malloc(SizeOf(mobjcustomparam_t), PU_LEVEL, nil);
+    LActor.customparams.name := ShortString(strupper(LName));
+    LActor.customparams.value := AValue;
+    LActor.customparams.next := LCheck;
+    result := LActor.customparams;
   end
   else
   begin
-    check.value := value;
-    result := check;
+    LCheck.value := AValue;
+    result := LCheck;
   end;
 end;
 
@@ -126,24 +116,24 @@ end;
 // P_GetMobjCustomParam
 //
 //==============================================================================
-function P_GetMobjCustomParam(const actor1: pointer; const name1: string): Pmobjcustomparam_t;
+class function TMobjParamRoutines.P_GetMobjCustomParam(const AActor1: pointer; const AName1: string): Pmobjcustomparam_t;
 var
-  check: string;
-  actor: Pmobj_t;
-  name: string;
+  LCheck: string;
+  LActor: Pmobj_t;
+  LName: string;
 begin
-  actor := actor1;
-  if actor = nil then
+  LActor := AActor1;
+  if not Assigned(LActor) then
   begin
     result := nil;
     exit;
   end;
-  name := RemoveQuotesFromString(name1);
-  check := strupper(name);
-  result := actor.customparams;
-  while result <> nil do
+  LName := RemoveQuotesFromString(AName1);
+  LCheck := strupper(LName);
+  result := LActor.customparams;
+  while Assigned(result) do
   begin
-    if result.name = check then
+    if result.name = LCheck then
       Exit;
     result := result.next;
   end;
@@ -155,24 +145,24 @@ end;
 // P_GetMobjCustomParamValue
 //
 //==============================================================================
-function P_GetMobjCustomParamValue(const actor1: pointer; const name1: string; const def: integer = 0): integer;
+class function TMobjParamRoutines.P_GetMobjCustomParamValue(const AActor1: pointer; const AName1: string; const ADef: integer = 0): integer;
 var
-  parm: Pmobjcustomparam_t;
-  actor: Pmobj_t;
-  name: string;
+  LParm: Pmobjcustomparam_t;
+  LActor: Pmobj_t;
+  LName: string;
 begin
-  actor := actor1;
-  if actor = nil then
+  LActor := AActor1;
+  if not Assigned(LActor) then
   begin
-    result := def;
+    result := ADef;
     exit;
   end;
-  name := RemoveQuotesFromString(name1);
-  parm := P_GetMobjCustomParam(actor, name);
-  if parm <> nil then
-    result := parm.value
+  LName := RemoveQuotesFromString(AName1);
+  LParm := P_GetMobjCustomParam(LActor, LName);
+  if Assigned(LParm) then
+    result := LParm.value
   else
-    result := def;
+    result := ADef;
 end;
 
 end.

@@ -1479,7 +1479,7 @@ begin
             LMobj.customparams := nil;
             repeat
               P_GetRecord(pointer(save_p), TypeInfo(mobjcustomparam_t), @LParm);
-              P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
+              TMobjParamRoutines.P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
             until not Assigned(LParm.next);
           end;
 
