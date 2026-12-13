@@ -1457,7 +1457,7 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if < 16 Above Floor
         if thing.z < thing.floorz + 16 * FRACUNIT then
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
       end;
 
     198,
@@ -1467,7 +1467,7 @@ begin
         if (P_PlayerHasItem(thing.player, MT_QUEST_GUARD_UNIFORM) = 0) or (line.special = 150) then
         begin
           // haleyjd 09/21/10: [STRIFE] WR Raise Alarm
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
         end;
       end;
 
@@ -1477,7 +1477,7 @@ begin
         // O_o - this is definitely unused. Was an entire flamethrower quest
         // cut out of the game before release?
         if Pplayer_t(thing.player).weaponowned[Ord(wp_flame)] then
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
       end;
 
     206:
@@ -1486,7 +1486,7 @@ begin
         // This *is* used, inside the Tavern in Tarnhill. Oddly there is also
         // one just randomly placed outside the entrance to the Power Station.
         if P_PlayerHasItem(thing.player, MT_INV_CHALICE) <> 0 then
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
       end;
 
     184:

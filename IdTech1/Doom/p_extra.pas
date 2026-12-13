@@ -388,7 +388,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     A_MeleeSound(actor, actor);
@@ -469,7 +469,7 @@ begin
   if range <= 0 then
     range := MISSILERANGE;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
   slope := P_AimLineAttack(actor, bangle, range);
@@ -560,7 +560,7 @@ var
   missile: Pmobj_t;
   mobj_no: integer;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -603,7 +603,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
   slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
@@ -867,7 +867,7 @@ var
   rnd: byte;
   speed: fixed_t;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   mo := P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
   if mo = nil then
     exit;
@@ -956,7 +956,7 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   damage := (P_Random mod 8 + 1) * actor.info.damage;
   TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
 end;
@@ -1053,7 +1053,7 @@ begin
       end;
     end;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TExtraLocalRoutines.P_PainShootSkull(actor, actor.angle, typ);
 end;
 
@@ -1082,7 +1082,7 @@ begin
       end;
     end;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TExtraLocalRoutines.P_PainShootSkull(actor, actor.angle + ANG45, typ);
   TExtraLocalRoutines.P_PainShootSkull(actor, actor.angle - ANG45, typ);
 end;

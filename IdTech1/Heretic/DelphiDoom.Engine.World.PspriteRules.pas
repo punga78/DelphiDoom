@@ -706,7 +706,7 @@ begin
     else
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
-    P_NoiseAlert(player.mo, player.mo);
+    TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
     if (player.readyweapon = wp_gauntlets) and (player.refire = 0) then
      // Play the sound for the initial gauntlet attack
       TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gntuse));
@@ -1823,7 +1823,7 @@ begin
     else
       TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK1_1);
 
-    P_NoiseAlert(player.mo, player.mo);
+    TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
   end
   else
   begin

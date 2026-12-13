@@ -397,7 +397,7 @@ begin
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     // villsa [STRIFE] exclude these weapons from causing noise
     if (Ord(player.readyweapon) > Ord(wp_elecbow)) and (player.readyweapon <> wp_poisonbow) then
-      P_NoiseAlert(player.mo, player.mo);
+      TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
   end;
 end;
 

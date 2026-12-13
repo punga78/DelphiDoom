@@ -1134,7 +1134,7 @@ begin
       begin
         junk.tag := 222;
         TDoorRoutines.EV_DoDoor(@junk, vld_close);
-        P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
+        TEnemyBaseRoutines.P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
 
         if TGameSession.DeathMatch <> 0 then
         begin
@@ -1184,7 +1184,7 @@ begin
 
     Ord(MT_TOKEN_ALARM):
       begin
-        P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
+        TEnemyBaseRoutines.P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
 
         if TGameSession.DeathMatch <> 0 then
         begin

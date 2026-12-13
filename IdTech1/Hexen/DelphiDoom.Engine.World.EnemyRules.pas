@@ -1295,7 +1295,7 @@ begin
 
   dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
 
-  mrange := P_MeleeRange(actor) * factor;
+  mrange := TEnemyBaseRoutines.P_MeleeRange(actor) * factor;
 
   if dist >= mrange then
   begin
@@ -1351,7 +1351,7 @@ begin
 
   dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
 
-  mrange := P_MeleeRange(actor);
+  mrange := TEnemyBaseRoutines.P_MeleeRange(actor);
 
   if (dist >= mrange * 2) or (dist < mrange) then
   begin
@@ -1615,7 +1615,7 @@ begin
   end;
 
   if not seeyou then
-    if not P_LookForTargets(actor, false) then
+    if not TEnemyBaseRoutines.P_LookForTargets(actor, false) then
       exit;
 
 // go into chase state
@@ -1652,7 +1652,7 @@ begin
   // turn towards movement direction if not there yet
   // killough 9/7/98: keep facing towards target if strafing or backing out
   if actor.strafecount > 0 then
-    A_FaceTarget(actor)
+    TEnemyBaseRoutines.A_FaceTarget(actor)
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
@@ -1668,7 +1668,7 @@ begin
      (actor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
@@ -1681,7 +1681,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if (TGameSession.GameSkill <> sk_nightmare) and not TGameSession.FastParm then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -1714,14 +1714,14 @@ begin
     (actor.threshold = 0) and
     not TSightRoutines.P_CheckSight(actor, actor.target) then
   begin
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit;  // got a new target
   end;
 
   // chase towards player
   actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 
 //
 // make active sound
@@ -2113,7 +2113,7 @@ begin
     actor.movedir := P_Random mod 8;
     FaceMovementDirection(actor);
   end;
-  if not P_Move(actor) then
+  if not TEnemyBaseRoutines.P_Move(actor) then
   begin
     // Turn
     if P_Random and 1 <> 0 then
@@ -2174,8 +2174,8 @@ begin
   end;
 
   // chase towards target
-  if not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 
   // Active sound
   if P_Random < 6 then
@@ -2229,7 +2229,7 @@ begin
     // Don't call the state function right away
     P_SetMobjStateNF(actor, S_MNTR_ATK4_1);
     actor.flags := actor.flags or MF_SKULLFLY;
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     angle := actor.angle shr ANGLETOFINESHIFT;
     actor.momx := FixedMul(MNTR_CHARGE_SPEED, finecosine[angle]);
     actor.momy := FixedMul(MNTR_CHARGE_SPEED, finesine[angle]);
@@ -2243,7 +2243,7 @@ begin
     actor.special2 := 0;
   end
   else // Swing attack
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     // Don't need to call P_SetMobjState because the current state
     // falls through to the swing attack
 end;
@@ -2841,7 +2841,7 @@ begin
 
   if (actor.target = nil) or (actor.target.flags and MF_SHOOTABLE = 0) then
   begin // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
     begin // got a new target
       exit;
     end;
@@ -2856,7 +2856,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if TGameSession.GameSkill <> sk_nightmare then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -2874,7 +2874,7 @@ begin
 // possibly choose another target
 //
   if TGameSession.NetGame and (actor.threshold = 0) and not TSightRoutines.P_CheckSight(actor, actor.target) then
-    if P_LookForTargets(actor,true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor,true) then
       exit;         // got a new target
 
 //
@@ -2884,13 +2884,13 @@ begin
   oldY := actor.y;
   oldFloor := Psubsector_t(actor.subsector).sector.floorpic;
   dec(actor.movecount);
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir (actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir (actor);
 
   if Psubsector_t(actor.subsector).sector.floorpic <> oldFloor then
   begin
     P_TryMove(actor, oldX, oldY);
-    P_NewChaseDir(actor);
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
   end;
 
 //
@@ -3027,7 +3027,7 @@ begin
 
   if (actor.target = nil) or (actor.target.flags and MF_SHOOTABLE = 0) then
   begin // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
     begin // got a new target
       exit;
     end;
@@ -3042,7 +3042,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if TGameSession.GameSkill <> sk_nightmare then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -3059,15 +3059,15 @@ begin
 // possibly choose another target
 //
   if TGameSession.NetGame and (actor.threshold = 0) and not TSightRoutines.P_CheckSight(actor, actor.target) then
-    if P_LookForTargets(actor,true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor,true) then
       exit;         // got a new target
 
 //
 // chase towards player
 //
   dec(actor.movecount);
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 end;
 
 //==============================================================================
@@ -3318,7 +3318,7 @@ end;
 //==============================================================================
 class procedure THexenMonsterActions.A_CentaurDefend(actor: Pmobj_t);
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) and (P_Random < 32) then
   begin
     TExtraRoutines.A_UnSetInvulnerable(actor);
@@ -3690,7 +3690,7 @@ begin
     end;
   end
   else
-    P_LookForTargets(actor, true);
+    TEnemyBaseRoutines.P_LookForTargets(actor, true);
 end;
 
 //==============================================================================
@@ -4355,7 +4355,7 @@ begin
 
   if (target = nil) or (actor.target.flags and MF_SHOOTABLE = 0) then
   begin  // Invalid target
-    P_LookForTargets(actor, true);
+    TEnemyBaseRoutines.P_LookForTargets(actor, true);
     exit;
   end;
 
@@ -4393,8 +4393,8 @@ begin
   if actor.special2 = 0 then
   begin
     dec(actor.movecount);
-    if (actor.movecount < 0) or not P_Move(actor) then
-      P_NewChaseDir(actor);
+    if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
   end;
 
   // Do missile attack
@@ -5346,7 +5346,7 @@ begin
 
   if (actor.target = nil) or (actor.target.flags and MF_SHOOTABLE = 0) then
   begin // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
     begin // got a new target
       exit;
     end;
@@ -5361,7 +5361,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if TGameSession.GameSkill <> sk_nightmare then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -5414,7 +5414,7 @@ begin
 // possibly choose another target
 //
   if TGameSession.NetGame and (actor.threshold = 0) and not TSightRoutines.P_CheckSight(actor, actor.target) then
-    if P_LookForTargets(actor,true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor,true) then
       exit;         // got a new target
 
 //
@@ -5423,8 +5423,8 @@ begin
   if actor.special2 = 0 then
   begin
     dec(actor.movecount);
-    if (actor.movecount < 0) or not P_Move(actor) then
-      P_NewChaseDir(actor);
+    if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
   end;
 end;
 

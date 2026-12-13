@@ -583,7 +583,7 @@ begin
 
   dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
 
-  mrange := P_MeleeRange(actor) * factor;
+  mrange := TEnemyBaseRoutines.P_MeleeRange(actor) * factor;
 
   if dist >= mrange - 20 * FRACUNIT + mo.info.radius then
   begin
@@ -889,7 +889,7 @@ begin
 
   if not seeyou then
   begin
-    if not P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
+    if not TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit;
   end;
 
@@ -963,7 +963,7 @@ begin
   // turn towards movement direction if not there yet
   // killough 9/7/98: keep facing towards target if strafing or backing out
   if actor.strafecount > 0 then
-    A_FaceTarget(actor)
+    TEnemyBaseRoutines.A_FaceTarget(actor)
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
@@ -979,7 +979,7 @@ begin
      (actor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
@@ -992,7 +992,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if (TGameSession.GameSkill <> sk_nightmare) and not TGameSession.FastParm then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -1025,14 +1025,14 @@ begin
     (actor.threshold = 0) and
     not TSightRoutines.P_CheckSight(actor, actor.target) then
   begin
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit;  // got a new target
   end;
 
   // chase towards player
   actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 
   if fast then
   begin
@@ -1117,7 +1117,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if (TGameSession.GameSkill <> sk_nightmare) and not TGameSession.FastParm then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -1169,8 +1169,8 @@ begin
 
   // chase towards player
   actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 
   // make active sound
   if (actor.info.activesound <> 0) and (P_Random < 3) then
@@ -1204,7 +1204,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   angle := actor.angle;
   slope := P_AimLineAttack(actor, angle, MISSILERANGE);
 
@@ -1231,7 +1231,7 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_shotgn));
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
   slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
 
@@ -1259,7 +1259,7 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_shotgn));
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
   slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
@@ -1277,7 +1277,7 @@ end;
 class procedure TDoomMonsterActions.A_CPosRefire(actor: Pmobj_t);
 begin
   // keep firing unless target got out of sight
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if P_Random < 40 then
     exit;
@@ -1295,7 +1295,7 @@ end;
 class procedure TDoomMonsterActions.A_SpidRefire(actor: Pmobj_t);
 begin
   // keep firing unless target got out of sight
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if P_Random < 10 then
     exit;
@@ -1315,7 +1315,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   // launch a missile
   P_SpawnMissile(actor, actor.target, Ord(MT_ARACHPLAZ));
@@ -1333,7 +1333,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     TSoundRoutines.S_StartSound(actor, Ord(sfx_claw));
@@ -1358,7 +1358,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := ((P_Random mod 10) + 1) * 4;
@@ -1378,7 +1378,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := (P_Random mod 6 + 1) * 10;
@@ -1400,7 +1400,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
 end;
 
@@ -1440,7 +1440,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   actor.z := actor.z + 16 * FRACUNIT; // so missile spawns higher
 
   mo := P_SpawnMissile(actor, actor.target, Ord(MT_TRACER));
@@ -1544,7 +1544,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TSoundRoutines.S_StartSound(actor, Ord(sfx_skeswg));
 end;
 
@@ -1560,7 +1560,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -1681,7 +1681,7 @@ begin
         // got one!
           temp := actor.target;
           actor.target := corpsehit;
-          A_FaceTarget(actor);
+          TEnemyBaseRoutines.A_FaceTarget(actor);
           actor.target := temp;
 
           if actor.info.healstate <> Ord(S_NULL) then
@@ -1802,7 +1802,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   // JVAL: Correct the Arch-Vile fire spawned at the wrong location bug
   //       https://doomwiki.org/wiki/Arch-Vile_fire_spawned_at_the_wrong_location
@@ -1830,7 +1830,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if not TSightRoutines.P_CheckSight(actor, actor.target) then
     exit;
@@ -1872,7 +1872,7 @@ const
 //==============================================================================
 class procedure TDoomMonsterActions.A_FatRaise(actor: Pmobj_t);
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TSoundRoutines.S_StartSound(actor, Ord(sfx_manatk));
 end;
 
@@ -1886,7 +1886,7 @@ var
   mo: Pmobj_t;
   an: angle_t;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   // Change direction  to ...
   actor.angle := actor.angle + FATSPREAD;
   P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
@@ -1915,7 +1915,7 @@ var
   mo: Pmobj_t;
   an: angle_t;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   // Now here choose opposite deviation.
   actor.angle := actor.angle - FATSPREAD;
   P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
@@ -1944,7 +1944,7 @@ var
   mo: Pmobj_t;
   an: angle_t;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   mo := P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
   if mo = nil then  // JVAL: Prevent savegame bug
@@ -1998,7 +1998,7 @@ begin
   actor.flags := actor.flags or MF_SKULLFLY;
 
   A_AttackSound(actor, actor);
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 {$IFDEF FPC}
   an := _SHRW(actor.angle, ANGLETOFINESHIFT);
 {$ELSE}
@@ -2094,7 +2094,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TMonsterLocalActions.A_PainShootSkull(actor, actor.angle);
 end;
 
@@ -2802,7 +2802,7 @@ begin
   else
     newmobj.flags2_ex := newmobj.flags2_ex or MF2_EX_FRIEND;
 
-  if P_LookForTargets(newmobj, true) then
+  if TEnemyBaseRoutines.P_LookForTargets(newmobj, true) then
     P_SetMobjState(newmobj, statenum_t(newmobj.info.seestate));
 
   // telefrag anything in this spot
@@ -2915,7 +2915,7 @@ begin
 
   if TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
-    if P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit; // got a new target
     if actor.state <> @states[actor.info.spawnstate] then
       P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
@@ -2926,7 +2926,7 @@ begin
      (actor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
@@ -2972,7 +2972,7 @@ begin
     (actor.threshold = 0) and
     not TSightRoutines.P_CheckSight(actor, actor.target) then
   begin
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit;  // got a new target
   end;
 

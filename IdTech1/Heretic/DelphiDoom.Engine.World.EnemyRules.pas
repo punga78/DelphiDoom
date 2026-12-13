@@ -810,7 +810,7 @@ begin
 
   dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
 
-  mrange := P_MeleeRange(actor) * factor;
+  mrange := TEnemyBaseRoutines.P_MeleeRange(actor) * factor;
 
   if dist >= mrange then
   begin
@@ -1077,7 +1077,7 @@ begin
 
   if not seeyou then
   begin
-    if not P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
+    if not TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit;
   end;
 
@@ -1116,7 +1116,7 @@ begin
   // turn towards movement direction if not there yet
   // killough 9/7/98: keep facing towards target if strafing or backing out
   if actor.strafecount > 0 then
-    A_FaceTarget(actor)
+    TEnemyBaseRoutines.A_FaceTarget(actor)
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
@@ -1132,7 +1132,7 @@ begin
      (actor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
@@ -1145,7 +1145,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if (TGameSession.GameSkill <> sk_nightmare) and not TGameSession.FastParm then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -1178,14 +1178,14 @@ begin
     (actor.threshold = 0) and
     not TSightRoutines.P_CheckSight(actor, actor.target) then
   begin
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit;  // got a new target
   end;
 
   // chase towards player
   actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 
   if fast then
   begin
@@ -1364,7 +1364,7 @@ begin
   dest := actor.target;
   actor.flags := actor.flags or MF_SKULLFLY;
   A_AttackSound1(actor);
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   an := actor.angle  shr ANGLETOFINESHIFT;
   actor.momx := FixedMul(12 * FRACUNIT, finecosine[an]);
   actor.momy := FixedMul(12 * FRACUNIT, finesine[an]);
@@ -2023,7 +2023,7 @@ begin
     // Don't call the state function right away
     P_SetMobjStateNF(actor, S_MNTR_ATK4_1);
     actor.flags := actor.flags or MF_SKULLFLY;
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     angle := actor.angle shr ANGLETOFINESHIFT;
     actor.momx := FixedMul(MNTR_CHARGE_SPEED, finecosine[angle]);
     actor.momy := FixedMul(MNTR_CHARGE_SPEED, finesine[angle]);
@@ -2037,7 +2037,7 @@ begin
     actor.special2 := 0;
   end
   else // Swing attack
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     // Don't need to call P_SetMobjState because the current state
     // falls through to the swing attack
 end;
@@ -2198,7 +2198,7 @@ begin
   if target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     TInteractionRoutines.P_DamageMobj(target, actor, actor, HITDICE(6));
@@ -2341,7 +2341,7 @@ begin
 
   A_AttackSound1(actor);
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   P_SpawnMissile(actor, actor.target, missiletype);
 end;
 
@@ -2393,7 +2393,7 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.A_WizAtk1(actor: Pmobj_t);
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   actor.flags := actor.flags and not MF_SHADOW;
 end;
 
@@ -2404,7 +2404,7 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.A_WizAtk2(actor: Pmobj_t);
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   actor.flags := actor.flags or MF_SHADOW;
 end;
 

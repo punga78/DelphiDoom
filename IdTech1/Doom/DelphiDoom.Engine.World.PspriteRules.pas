@@ -499,7 +499,7 @@ begin
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     if weaponinfo[Ord(player.readyweapon)].mbf21bits and WPF_SILENT = 0 then
-      P_NoiseAlert(player.mo, player.mo);
+      TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
   end;
 end;
 

@@ -319,7 +319,7 @@ begin
   DEH_AddAction(@THereticMonsterActions.A_DripBlood, 'A_DripBlood()'); // 24
   DEH_AddAction(@THereticMonsterActions.A_ESound, 'A_ESound()'); // 25
   DEH_AddAction(@THereticMonsterActions.A_Explode, 'A_Explode()'); // 26
-  DEH_AddAction(@A_FaceTarget, 'A_FaceTarget()'); // 27
+  DEH_AddAction(@TEnemyBaseRoutines.A_FaceTarget, 'A_FaceTarget()'); // 27
   DEH_AddAction(@THereticMonsterActions.A_Feathers, 'A_Feathers()'); // 28
   DEH_AddAction(@THereticWeaponActions.A_FireBlasterPL1, 'A_FireBlasterPL1()'); // 29
   DEH_AddAction(@THereticWeaponActions.A_FireBlasterPL2, 'A_FireBlasterPL2()'); // 30

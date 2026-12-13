@@ -1657,7 +1657,7 @@ begin
 
           MT_TOKEN_ALARM: // Alarm token - particularly from the Oracle.
             begin
-              P_NoiseAlert(APlayer.mo, APlayer.mo);
+              TEnemyBaseRoutines.P_NoiseAlert(APlayer.mo, APlayer.mo);
               TStrifeMonsterActions.A_AlertSpectreC(dialogtalker); // BUG: assumes in a dialog o_O
             end;
 
@@ -2045,7 +2045,7 @@ begin
   dialogtalkerangle := dialogtalker.angle;  // remember original angle
 
   // face talker towards player
-  A_FaceTarget(dialogtalker);
+  TEnemyBaseRoutines.A_FaceTarget(dialogtalker);
 
   // face towards NPC's direction
   // JVAL: use DelphiDoom's P_PlayerFaceMobj function, turn towards dialogtalker in half second

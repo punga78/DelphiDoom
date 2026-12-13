@@ -362,7 +362,7 @@ begin
   DEH_AddAction(@THexenActions.A_ESound, 'A_ESound()'); // 66
   DEH_AddAction(@THexenMonsterActions.A_EttinAttack, 'A_EttinAttack()'); // 67
   DEH_AddAction(@THexenMonsterActions.A_Explode, 'A_Explode()'); // 68
-  DEH_AddAction(@A_FaceTarget, 'A_FaceTarget()'); // 69
+  DEH_AddAction(@TEnemyBaseRoutines.A_FaceTarget, 'A_FaceTarget()'); // 69
   DEH_AddAction(@THexenMonsterActions.A_FastChase, 'A_FastChase()'); // 70
   DEH_AddAction(@THexenWeaponActions.A_FAxeAttack, 'A_FAxeAttack()'); // 71
   DEH_AddAction(@THexenWeaponActions.A_FHammerAttack, 'A_FHammerAttack()'); // 72

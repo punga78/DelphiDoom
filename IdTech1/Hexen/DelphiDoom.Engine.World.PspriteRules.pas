@@ -708,7 +708,7 @@ begin
   end;
 
   TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), attackState);
-  P_NoiseAlert(player.mo, player.mo);
+  TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
 end;
 
 //---------------------------------------------------------------------------

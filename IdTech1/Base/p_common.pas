@@ -6142,7 +6142,7 @@ begin
   // so unless the way is blocked. Then it must turn.
   if N_Random < 150 then
   begin
-    if P_TryWalk(actor) then
+    if TEnemyBaseRoutines.P_TryWalk(actor) then
       exit;
   end;
 
@@ -6157,7 +6157,7 @@ begin
     if tdir <> Ord(turnaround) then
     begin
       actor.movedir := tdir;
-      if P_TryWalk(actor) then
+      if TEnemyBaseRoutines.P_TryWalk(actor) then
         exit;
     end;
     tdir := (tdir + turndir) and 7;
@@ -6166,7 +6166,7 @@ begin
   if turnaround <> DI_NODIR then
   begin
     actor.movedir := Ord(turnaround);
-    if P_TryWalk(actor) then
+    if TEnemyBaseRoutines.P_TryWalk(actor) then
     begin
       actor.movecount := N_Random and 15;
       exit;
@@ -6202,7 +6202,7 @@ begin
   end;
 
   dec(actor.movecount);
-  if (actor.movecount < 0) or P_Move(actor) then
+  if (actor.movecount < 0) or TEnemyBaseRoutines.P_Move(actor) then
   begin
     TCommonMovementActionsLocal.P_RandomChaseDir(actor);
     actor.movecount := actor.movecount + 5;
@@ -8281,7 +8281,7 @@ class procedure TCommonAttackActions.A_Scratch(actor: Pmobj_t);
 begin
   if actor.target <> nil then
   begin
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     if TMonsterBaseActions.P_CheckMeleeRange(actor) then
     begin
       if actor.state.misc2 > 0 then
@@ -8478,7 +8478,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     if actor.state.params.IsComputed[1] then
@@ -8527,7 +8527,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     if actor.state.params.IsComputed[3] then
@@ -8921,7 +8921,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if domelee and (meleedamage > 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := (P_Random mod 8 + 1) * meleedamage;
@@ -9067,7 +9067,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 2) then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   prob := actor.state.params.IntVal[0];
   if N_Random < prob then
@@ -10617,7 +10617,7 @@ begin
   spawnofs_xy := actor.state.params.MBF21FixedVal[3];
   spawnofs_z := actor.state.params.MBF21FixedVal[4];
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   mo := P_SpawnMissile(actor, actor.target, typ);
   if mo = nil then
     exit;
@@ -10671,7 +10671,7 @@ begin
   damagebase := actor.state.params.IntVal[3];
   damagemod := actor.state.params.IntVal[4];
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
 
   aimslope := P_AimLineAttack(actor, actor.angle, MISSILERANGE);
@@ -10731,7 +10731,7 @@ begin
 
   range := range + actor.target.radius - 20 * FRACUNIT;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if not TCommonGameDependentActions.P_CheckCustomMeleeRange(actor, range) then
     exit;
 
@@ -10772,7 +10772,7 @@ begin
   if actor.target = nil then
     exit;
 
-  P_NoiseAlert(actor.target, actor);
+  TEnemyBaseRoutines.P_NoiseAlert(actor.target, actor);
 end;
 
 //
@@ -10883,7 +10883,7 @@ begin
           // got one!
           temp := actor.target;
           actor.target := healcorpsehit;
-          A_FaceTarget(actor);
+          TEnemyBaseRoutines.A_FaceTarget(actor);
           actor.target := temp;
 
           P_SetMobjState(actor, statenum_t(healstate));
@@ -12165,7 +12165,7 @@ begin
   if psp = nil then
     exit;
 
-  P_NoiseAlert(player.mo, player.mo);
+  TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
 end;
 
 type

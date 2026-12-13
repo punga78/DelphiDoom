@@ -1153,7 +1153,7 @@ var
 begin
   pmo := player.mo;
   TSoundRoutines.S_StartSound(pmo, Ord(SFX_ARTIFACT_BLAST));
-  P_NoiseAlert(player.mo, player.mo);
+  TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
 
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do

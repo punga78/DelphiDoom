@@ -968,7 +968,7 @@ begin
 
   dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
 
-  mrange := P_MeleeRange(actor) * factor;
+  mrange := TEnemyBaseRoutines.P_MeleeRange(actor) * factor;
 
   if dist >= mrange - 20 * FRACUNIT + mo.info.radius then
   begin
@@ -1181,7 +1181,7 @@ begin
         actor.movedir := dir;
         if P_Random and 1 <> 0 then
         begin
-          if P_TryWalk(actor) then
+          if TEnemyBaseRoutines.P_TryWalk(actor) then
             break;
         end;
       end;
@@ -1198,7 +1198,7 @@ begin
         exit;
       end;
       actor.movedir := omovedir;
-      if not P_TryWalk(actor) then
+      if not TEnemyBaseRoutines.P_TryWalk(actor) then
         actor.movedir := Ord(DI_NODIR);
       exit;
     end;
@@ -1215,7 +1215,7 @@ begin
         actor.movedir := dir;
 
         // villsa 09/06/10: un-inlined code
-        if P_TryWalk(actor) then
+        if TEnemyBaseRoutines.P_TryWalk(actor) then
           exit;
       end;
       dec(dir);
@@ -1229,7 +1229,7 @@ begin
         end;
         actor.movedir := omovedir;
         // villsa 09/06/10: un-inlined code
-        if not P_TryWalk(actor) then
+        if not TEnemyBaseRoutines.P_TryWalk(actor) then
           actor.movedir := Ord(DI_NODIR);
         exit;
       end;  // end if dir = -1)
@@ -1419,7 +1419,7 @@ begin
     // as a parameter to control allaround look behavior. Did they just run out of
     // flags, or what?
     // STRIFE-TODO: Needs serious verification.
-    if not P_LookForTargets(actor, (actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) or
+    if not TEnemyBaseRoutines.P_LookForTargets(actor, (actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) or
                                    (actor.flags and MF_GIVEQUEST <> 0)) then
       exit;
   end;
@@ -1489,7 +1489,7 @@ begin
 
   dec(actor.movecount);
   // try moving
-  if (actor.movecount < 0) or not P_Move(actor) then
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
   begin
     TMonsterLocalActions.P_NewRandomDir(actor);
     actor.movecount := actor.movecount + 5;
@@ -1520,7 +1520,7 @@ begin
        ((TGameSession.GameMap <> 3) and (TGameSession.GameMap <> 34)) then
     begin
       // STRIFE-TODO: Needs serious verification.
-      if P_LookForTargets(actor, (actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) or
+      if TEnemyBaseRoutines.P_LookForTargets(actor, (actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) or
                                  (actor.flags and MF_GIVEQUEST <> 0)) then
       begin
         P_SetMobjState(actor, statenum_t(actor.info.seestate));
@@ -1612,7 +1612,7 @@ begin
   // turn towards movement direction if not there yet
   // killough 9/7/98: keep facing towards target if strafing or backing out
   if actor.strafecount > 0 then
-    A_FaceTarget(actor)
+    TEnemyBaseRoutines.A_FaceTarget(actor)
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
@@ -1628,7 +1628,7 @@ begin
      (actor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
@@ -1641,7 +1641,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if not TGameSession.FastParm then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -1674,14 +1674,14 @@ begin
     (actor.threshold = 0) and
     not TSightRoutines.P_CheckSight(actor, actor.target) then
   begin
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit;  // got a new target
   end;
 
   // chase towards player
   actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 
   if fast then
   begin
@@ -1752,7 +1752,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 2 * (P_Random mod 5) + 2);
 end;
@@ -1780,7 +1780,7 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_reavat));
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   slope := P_AimLineAttack(actor, actor.angle, 2048 * FRACUNIT);
 
@@ -1813,7 +1813,7 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_rifle));
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   slope := P_AimLineAttack(actor, actor.angle, 2048 * FRACUNIT);
   t := P_Random;
@@ -1837,7 +1837,7 @@ class procedure TStrifeMonsterActions.A_CheckTargetVisible(actor: Pmobj_t);
 var
   target: Pmobj_t;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if P_Random >= 30 then
   begin
@@ -1973,7 +1973,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 2 * (P_Random mod 8) + 2);
 end;
@@ -2028,7 +2028,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     TSoundRoutines.S_StartSound(actor, Ord(sfx_revbld));
@@ -2055,7 +2055,7 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_pgrdat));
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
   slope := P_AimLineAttack(actor, bangle, 2048 * FRACUNIT);
 
@@ -2090,13 +2090,13 @@ begin
 
   if TMonsterLocalActions.P_CheckRobotRange(actor) then
   begin
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     actor.angle := actor.angle - (ANG90 div 8);
     TMobjRoutines.P_SpawnFacingMissile(actor, actor.target, Ord(MT_C_FLAME));
   end
   else if TMonsterLocalActions.P_CheckMissileRange(actor) then
   begin
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     actor.z := actor.z + (16 * FRACUNIT);
     TMobjRoutines.P_SpawnFacingMissile(actor, actor.target, Ord(MT_C_MISSILE));
 
@@ -2180,7 +2180,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   // if not in "robot" range, shoot grenades.
   if not TMonsterLocalActions.P_CheckRobotRange(actor) then
@@ -2207,7 +2207,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   actor.z := actor.z + MAXRADIUS;
 
@@ -2246,7 +2246,7 @@ begin
 
   actor.z := actor.z + 64 * FRACUNIT;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   an := actor.angle div ANGLETOFINEUNIT;
 
@@ -2744,7 +2744,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := 6 * (P_Random mod 10 + 1);
@@ -2917,7 +2917,7 @@ begin
 
   if actor.target <> nil then
     if actor.target.player <> nil then
-      P_NoiseAlert(actor.target, actor); // inlined in asm
+      TEnemyBaseRoutines.P_NoiseAlert(actor.target, actor); // inlined in asm
 end;
 
 //==============================================================================
@@ -2938,7 +2938,7 @@ begin
 
   if actor.target <> nil then
     if actor.target.player <> nil then
-      P_NoiseAlert(actor.target, actor); // inlined in asm
+      TEnemyBaseRoutines.P_NoiseAlert(actor.target, actor); // inlined in asm
 end;
 
 //==============================================================================
@@ -3130,7 +3130,7 @@ begin
                            FixedMul(finesine[an], dist) + entity_pos_y,
                            entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
-  A_FaceTarget(subentity);
+  TEnemyBaseRoutines.A_FaceTarget(subentity);
   TCommonMovementActions.P_ThrustMobj(subentity, subentity.angle, 5120000);
 
   // Subentity Two
@@ -3140,7 +3140,7 @@ begin
                             entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TCommonMovementActions.P_ThrustMobj(subentity, actor.angle + ANG90, 4);
-  A_FaceTarget(subentity);
+  TEnemyBaseRoutines.A_FaceTarget(subentity);
 
   // Subentity Three
   an := (actor.angle - ANG90) div ANGLETOFINEUNIT;
@@ -3149,7 +3149,7 @@ begin
                            entity_pos_z, Ord(MT_SUBENTITY));
   subentity.target := actor.target;
   TCommonMovementActions.P_ThrustMobj(subentity, actor.angle - ANG90, 4);
-  A_FaceTarget(subentity);
+  TEnemyBaseRoutines.A_FaceTarget(subentity);
 end;
 
 //==============================================================================
@@ -3362,7 +3362,7 @@ begin
   P_RadiusAttack(actor, actor.target, damage);
   if actor.target <> nil then
     if actor.target.player <> nil then
-      P_NoiseAlert(actor.target, actor);
+      TEnemyBaseRoutines.P_NoiseAlert(actor.target, actor);
 end;
 
 //==============================================================================
@@ -3423,7 +3423,7 @@ class procedure TStrifeMonsterActions.A_RaiseAlarm(actor: Pmobj_t);
 begin
   if actor.target <> nil then
     if actor.target.player <> nil then
-      P_NoiseAlert(actor.target, actor); // inlined in asm
+      TEnemyBaseRoutines.P_NoiseAlert(actor.target, actor); // inlined in asm
 end;
 
 //==============================================================================

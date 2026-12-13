@@ -657,7 +657,7 @@ begin
           if mo.momz < -23 * FRACUNIT then
           begin
             TInterRoutines.P_FallingDamage(mo.player);
-            P_NoiseAlert(mo, mo);
+            TEnemyBaseRoutines.P_NoiseAlert(mo, mo);
           end
           else if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 12) and (pl.morphTics = 0) then
           begin
@@ -942,7 +942,7 @@ begin
   if mo.momz < -23 * FRACUNIT then
   begin
     TInterRoutines.P_FallingDamage(mo.player);
-    P_NoiseAlert(mo, mo);
+    TEnemyBaseRoutines.P_NoiseAlert(mo, mo);
   end
   else if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 12) and
           (pl.morphTics = 0) then
@@ -1792,7 +1792,7 @@ begin
           mo.momz := 2 * FRACUNIT + P_Random * 256;
           mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASHBASE));
           if thing.player <> nil then
-            P_NoiseAlert(thing, thing);
+            TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
           TSoundRoutines.S_StartSound(mo, Ord(SFX_WATER_SPLASH));
         end;
         result := FLOOR_WATER;
@@ -1812,7 +1812,7 @@ begin
           mo.momz := FRACUNIT + P_Random * 128;
           mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASPLASH));
           if thing.player <> nil then
-            P_NoiseAlert(thing, thing);
+            TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
         end;
         TSoundRoutines.S_StartSound(mo, Ord(SFX_LAVA_SIZZLE));
         if (thing.player <> nil) and (TTickState.LevelTime and 31 <> 0) then
@@ -1837,7 +1837,7 @@ begin
           mo.momz := FRACUNIT + (P_Random * 256);
           mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGESPLASH));
           if thing.player <> nil then
-            P_NoiseAlert(thing, thing);
+            TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
         end;
         TSoundRoutines.S_StartSound(mo, Ord(SFX_SLUDGE_GLOOP));
         result := FLOOR_SLUDGE;
