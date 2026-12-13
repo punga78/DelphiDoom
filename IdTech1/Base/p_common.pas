@@ -5679,7 +5679,7 @@ begin
     Exit;
 
   if not actor.state.params.IsComputed[1] then
-    actor.state.params.IntVal[1] := Ord(R_GetRenderstyleForName(actor.state.params.StrVal[1]));
+    actor.state.params.IntVal[1] := Ord(TRendererRenderStyles.R_GetRenderstyleForName(actor.state.params.StrVal[1]));
 
   newstyle := actor.state.params.IntVal[1];
   if newstyle = Ord(mrs_translucent) then
@@ -8577,7 +8577,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
     exit;
 
-  actor.renderstyle := R_GetRenderstyleForName(actor.state.params.StrVal[0]);
+  actor.renderstyle := TRendererRenderStyles.R_GetRenderstyleForName(actor.state.params.StrVal[0]);
 
   if actor.state.params.Count > 1 then
     actor.alpha := GetIntegerInRange(actor.state.params.FixedVal[1], 0, FRACUNIT);

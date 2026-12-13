@@ -254,7 +254,7 @@ var
               end
               else
               begin
-                mobj_val := Ord(R_GetRenderstyleForName(token2));
+                mobj_val := Ord(TRendererRenderStyles.R_GetRenderstyleForName(token2));
                 if mobj_val >= 0 then
                   mobjinfo[mobj_no].renderstyle := mobjrenderstyle_t(mobj_val)
                 else

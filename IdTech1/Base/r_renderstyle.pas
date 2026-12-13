@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_renderstyle;
+
+{$I Doom32.inc}
 
 interface
 
@@ -35,12 +35,21 @@ type
     mrs_normal, mrs_translucent, mrs_add, mrs_subtract, NUMMOBJRENDERSTYLES
   );
 
-//==============================================================================
-//
-// R_GetRenderstyleForName
-//
-//==============================================================================
-function R_GetRenderstyleForName(const s: string): mobjrenderstyle_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererRenderStyles = class sealed
+  public
+    //==============================================================================
+    //
+    // R_GetRenderstyleForName
+    //
+    //==============================================================================
+    /// <summary>Render style named AToken, normal when the name is unknown</summary>
+    class function R_GetRenderstyleForName(const AToken: string): mobjrenderstyle_t; static;
+  end;
 
 implementation
 
@@ -53,38 +62,38 @@ uses
 // R_GetRenderstyleForName
 //
 //==============================================================================
-function R_GetRenderstyleForName(const s: string): mobjrenderstyle_t;
+class function TRendererRenderStyles.R_GetRenderstyleForName(const AToken: string): mobjrenderstyle_t;
 var
-  check: string;
-  idx: integer;
+  LCheck: string;
+  LIdx: integer;
 begin
   result := mrs_normal;
 
-  idx := atoi(s, -1);
-  if idx >= 0 then
-    if idx < Ord(NUMMOBJRENDERSTYLES) then
+  LIdx := atoi(AToken, -1);
+  if LIdx >= 0 then
+    if LIdx < Ord(NUMMOBJRENDERSTYLES) then
     begin
-      result := mobjrenderstyle_t(idx);
+      result := mobjrenderstyle_t(LIdx);
       exit;
     end;
 
-  check := strupper(s);
-  if (check = 'ADDITIVE') or (check = 'ADD') then
+  LCheck := strupper(AToken);
+  if (LCheck = 'ADDITIVE') or (LCheck = 'ADD') then
   begin
     result := mrs_add;
     exit;
   end;
 
-  if (check = 'SUB') or (check = 'SUBTRACT') or (check = 'SUBTRACTIVE') then
+  if (LCheck = 'SUB') or (LCheck = 'SUBTRACT') or (LCheck = 'SUBTRACTIVE') then
   begin
     result := mrs_subtract;
     exit;
   end;
 
-  idx := renderstyle_tokens.IndexOf(check);
-  if idx >= 0 then
+  LIdx := renderstyle_tokens.IndexOf(LCheck);
+  if LIdx >= 0 then
   begin
-    result := mobjrenderstyle_t(idx);
+    result := mobjrenderstyle_t(LIdx);
     exit;
   end;
 end;
