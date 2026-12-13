@@ -18,6 +18,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# lanciato da Git Bash, build.bat troverebbe il sort e il findstr di msys prima di quelli di Windows
+$env:PATH = "$env:SystemRoot\System32;$env:PATH"
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $build = Join-Path $root 'Tools\build.bat'
 # powershell -File passa "a,b,c" come una stringa sola
