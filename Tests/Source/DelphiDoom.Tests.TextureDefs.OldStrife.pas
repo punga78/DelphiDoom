@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.TextureDefs.OldStrife;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
