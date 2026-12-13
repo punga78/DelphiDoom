@@ -351,12 +351,16 @@ uses
 {$IF DEFINED(DOOM)}
   DelphiDoom.Engine.Level.VanillaNodes,
   DelphiDoom.Engine.Level.DoomRules,
+  DelphiDoom.Engine.Renderer.DoomRules,
 {$ELSEIF DEFINED(HERETIC)}
   DelphiDoom.Engine.Level.HereticRules,
+  DelphiDoom.Engine.Renderer.HereticRules,
 {$ELSEIF DEFINED(HEXEN)}
   DelphiDoom.Engine.Level.HexenRules,
+  DelphiDoom.Engine.Renderer.HexenRules,
 {$ELSE}
   DelphiDoom.Engine.Level.StrifeRules,
+  DelphiDoom.Engine.Renderer.StrifeRules,
 {$ENDIF}
   DelphiDoom.DynLights.Types,
   DelphiDoom.DynLights.Intf,
@@ -1279,6 +1283,15 @@ begin
   if not TRendererProfiles.TryFromName(TGameAliases.ProfileOf(_GAME, TGameProfileArea.Renderer), LGame) then
     I_Error('ComposeEngine(): the game %s has no profile of the renderer', [_GAME]);
   LProfile := TRendererProfiles.ForGame(LGame);
+{$IF DEFINED(DOOM)}
+  TRendererData.R_ConfigureGameRules(TDoomRendererRules.Create);
+{$ELSEIF DEFINED(HERETIC)}
+  TRendererData.R_ConfigureGameRules(THereticRendererRules.Create);
+{$ELSEIF DEFINED(HEXEN)}
+  TRendererData.R_ConfigureGameRules(THexenRendererRules.Create);
+{$ELSE}
+  TRendererData.R_ConfigureGameRules(TStrifeRendererRules.Create);
+{$ENDIF}
   R_ConfigurePrecache(TRendererFactory.CreatePrecachePlanner, LProfile);
   TRendererSky.R_ConfigureSky(LProfile.SkyTextureMid);
   R_ConfigureAspect(TRendererFactory.CreateMonitorAspect(

@@ -1,12 +1,12 @@
-  r1 := c3;
-  g1 := c3 shr 8;
-  b1 := c3 shr 16;
-  r2 := c4;
-  g2 := c4 shr 8;
-  b2 := c4 shr 16;
-  r := LongWord(r1 + r2 * 3) shr 2;
-  g := LongWord(g1 + g2 * 3) shr 2;
-  b := LongWord(b1 + b2 * 3) shr 2;
+  LRed1 := LSource;
+  LGreen1 := LSource shr 8;
+  LBlue1 := LSource shr 16;
+  LRed2 := LBack;
+  LGreen2 := LBack shr 8;
+  LBlue2 := LBack shr 16;
+  LRed := LongWord(LRed1 + LRed2 * 3) shr 2;
+  LGreen := LongWord(LGreen1 + LGreen2 * 3) shr 2;
+  LBlue := LongWord(LBlue1 + LBlue2 * 3) shr 2;
 
-  destl^ := r + g shl 8 + b shl 16;
+  LDest^ := LRed + LGreen shl 8 + LBlue shl 16;
 

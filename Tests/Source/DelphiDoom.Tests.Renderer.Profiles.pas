@@ -7,6 +7,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Renderer.Profiles;
 
+{$I DelphiDoom.Tests.inc}
+
 interface
 
 uses
@@ -63,6 +65,12 @@ begin
   Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Heretic).CompositeSkipsNonPatches);
   Assert.IsTrue(TRendererProfiles.ForGame(TRendererGame.Strife).FlatsByFloorMarker);
   Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Doom).FlatsByFloorMarker);
+  Assert.IsTrue(TRendererProfiles.ForGame(TRendererGame.Doom).HiResFromCorrectedPalette);
+  Assert.IsTrue(TRendererProfiles.ForGame(TRendererGame.Strife).HiResFromCorrectedPalette);
+  Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Heretic).HiResFromCorrectedPalette);
+  Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Hexen).HiResFromCorrectedPalette);
+  Assert.IsTrue(TRendererProfiles.ForGame(TRendererGame.Hexen).HasPoisonAndIcePalettes);
+  Assert.IsFalse(TRendererProfiles.ForGame(TRendererGame.Doom).HasPoisonAndIcePalettes);
 end;
 
 procedure TTestRendererProfiles.DovrebbeRiconoscereINomiDeiGiochi;

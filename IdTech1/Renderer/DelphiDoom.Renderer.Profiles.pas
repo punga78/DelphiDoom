@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Renderer.Profiles;
 
+{$I DelphiDoom.Renderer.inc}
+
 interface
 
 uses
@@ -20,6 +22,7 @@ type
   /// </summary>
   TRendererProfiles = class
   public
+    /// <summary>The values of the game AGame</summary>
     class function ForGame(AGame: TRendererGame): TRendererProfile; static;
     /// <summary>DOOM, HERETIC, HEXEN or STRIFE</summary>
     class function NameOf(AGame: TRendererGame): string; static;
@@ -64,6 +67,8 @@ begin
   Result.DoomLightLevelColumns := AGame = TRendererGame.Doom;
   Result.CompositeSkipsNonPatches := AGame = TRendererGame.Doom;
   Result.FlatsByFloorMarker := AGame = TRendererGame.Strife;
+  Result.HiResFromCorrectedPalette := AGame in [TRendererGame.Doom, TRendererGame.Strife];
+  Result.HasPoisonAndIcePalettes := AGame = TRendererGame.Hexen;
 end;
 
 class function TRendererProfiles.NameOf(AGame: TRendererGame): string;

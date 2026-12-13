@@ -30,9 +30,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_main;
+
+{$I Doom32.inc}
 
 interface
 
@@ -353,69 +353,80 @@ type
     // Utility functions.
     //
     //==============================================================================
-    class procedure R_ApplyColormap(const ofs, count: integer; const scrn: integer; const cmap: integer); static;
+    /// <summary>Maps ACount pixels of a screen with a row of the colormap</summary>
+    class procedure R_ApplyColormap(const AOfs, ACount: integer; const AScrn: integer; const ACmap: integer); static;
     //==============================================================================
     //
     // R_PointOnSide
     //
     //==============================================================================
-    class function R_PointOnSide(const x: fixed_t; const y: fixed_t; const node: Pnode_t): boolean; static;
+    /// <summary>True when the point is on the back side of the partition of the node</summary>
+    class function R_PointOnSide(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean; static;
 {$IFDEF DOOM}
     //==============================================================================
     //
     // R_PointOnSideVanilla
     //
     //==============================================================================
-    class function R_PointOnSideVanilla(const x: fixed_t; const y: fixed_t; const node: Pvanillanode_t): boolean; static;
+    /// <summary>As R_PointOnSide on the nodes of the old engine (old demos)</summary>
+    class function R_PointOnSideVanilla(const AX: fixed_t; const AY: fixed_t; const ANode: Pvanillanode_t): boolean; static;
 {$ENDIF}
     //==============================================================================
     //
     // R_PointOnSegSide
     //
     //==============================================================================
-    class function R_PointOnSegSide(x: fixed_t; y: fixed_t; line: Pseg_t): boolean; static;
+    /// <summary>True when the point is on the back side of the seg</summary>
+    class function R_PointOnSegSide(AX: fixed_t; AY: fixed_t; ALine: Pseg_t): boolean; static;
     //==============================================================================
     //
     // R_PointOnLineSide
     //
     //==============================================================================
-    class function R_PointOnLineSide(x: fixed_t; y: fixed_t; line: Pline_t): boolean; static;
+    /// <summary>True when the point is on the back side of the line</summary>
+    class function R_PointOnLineSide(AX: fixed_t; AY: fixed_t; ALine: Pline_t): boolean; static;
     //==============================================================================
     //
     // R_PointToAngle
     //
     //==============================================================================
-    class function R_PointToAngle(x: fixed_t; y: fixed_t): angle_t; static;
+    /// <summary>Angle of a point seen from the view point</summary>
+    class function R_PointToAngle(AX: fixed_t; AY: fixed_t): angle_t; static;
     //==============================================================================
     //
     // R_PointToAngleEx
     //
     //==============================================================================
-    class function R_PointToAngleEx(x: fixed_t; y: fixed_t): angle_t; static;
+    /// <summary>As R_PointToAngle, more precise</summary>
+    class function R_PointToAngleEx(AX: fixed_t; AY: fixed_t): angle_t; static;
     //==============================================================================
     //
     // R_PointToAngle2
     //
     //==============================================================================
-    class function R_PointToAngle2(const x1: fixed_t; const y1: fixed_t; const x2: fixed_t; const y2: fixed_t): angle_t; static;
+    /// <summary>Angle of the second point seen from the first</summary>
+    class function R_PointToAngle2(const AX1: fixed_t; const AY1: fixed_t; const AX2: fixed_t; const AY2: fixed_t): angle_t; static;
     //==============================================================================
     //
     // R_PointToDist
     //
     //==============================================================================
-    class function R_PointToDist(const x: fixed_t; const y: fixed_t): fixed_t; static;
+    /// <summary>Distance of a point from the view point</summary>
+    class function R_PointToDist(const AX: fixed_t; const AY: fixed_t): fixed_t; static;
     //==============================================================================
     //
     // R_PointInSubsectorClassic
     //
     //==============================================================================
-    class function R_PointInSubsectorClassic(const x: fixed_t; const y: fixed_t): Psubsector_t; static;
+    /// <summary>Subsector of a point, walking the BSP</summary>
+    class function R_PointInSubsectorClassic(const AX: fixed_t; const AY: fixed_t): Psubsector_t; static;
     //==============================================================================
     //
     // R_PointInSubsector
     //
     //==============================================================================
-    class function R_PointInSubsector(const x: fixed_t; const y: fixed_t): Psubsector_t; static;
+    /// <summary>Subsector of a point, with the precalculated grid when it answers</summary>
+    class function R_PointInSubsector(const AX: fixed_t; const AY: fixed_t): Psubsector_t; static;
     //==============================================================================
     // R_RenderPlayerView
     //
@@ -424,30 +435,35 @@ type
     // Called by G_Drawer.
     //
     //==============================================================================
-    class procedure R_RenderPlayerView(player: Pplayer_t); static;
+    /// <summary>Draws the view of a player</summary>
+    class procedure R_RenderPlayerView(APlayer: Pplayer_t); static;
     //==============================================================================
     //
     // R_ConfigureLightTables
     //
     //==============================================================================
+    /// <summary>Takes the calculator of the light tables</summary>
     class procedure R_ConfigureLightTables(const ACalculator: ILightTableCalculator); static;
     //==============================================================================
     //
     // R_ConfigureTextureMapping
     //
     //==============================================================================
+    /// <summary>Takes the builder of the column to angle tables</summary>
     class procedure R_ConfigureTextureMapping(const ABuilder: IRendererTextureMappingBuilder); static;
     //==============================================================================
     //
     // R_ConfigureViewTables
     //
     //==============================================================================
+    /// <summary>Takes the calculator of the tables of the view size</summary>
     class procedure R_ConfigureViewTables(const ATables: IRendererViewTables); static;
     //==============================================================================
     //
     // R_ConfigureMenuThumbnail
     //
     //==============================================================================
+    /// <summary>Takes the builder of the thumbnail of the savegames</summary>
     class procedure R_ConfigureMenuThumbnail(const ABuilder: IImagingThumbnailBuilder); static;
     //==============================================================================
     // R_Init
@@ -455,12 +471,14 @@ type
     // Called by startup code.
     //
     //==============================================================================
+    /// <summary>Initializes the renderer</summary>
     class procedure R_Init; static;
     //==============================================================================
     //
     // R_ShutDown
     //
     //==============================================================================
+    /// <summary>Frees what the renderer allocated</summary>
     class procedure R_ShutDown; static;
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -471,6 +489,7 @@ type
     // The composition root calls it; without it R_Init stops with I_Error
     //
     //==============================================================================
+    /// <summary>Takes the cache of the dynamic lights</summary>
     class procedure R_ConfigureDynamicLights(const ACache: IDynLightRenderCache); static;
 {$ENDIF}
     //==============================================================================
@@ -479,24 +498,28 @@ type
     // Called by M_Responder.
     //
     //==============================================================================
+    /// <summary>Marks the view size to be recalculated at the next frame</summary>
     class procedure R_SetViewSize; static;
     //==============================================================================
     //
     // R_ExecuteSetViewSize
     //
     //==============================================================================
+    /// <summary>Recalculates the view and its tables</summary>
     class procedure R_ExecuteSetViewSize; static;
     //==============================================================================
     //
     // R_SetViewAngleOffset
     //
     //==============================================================================
-    class procedure R_SetViewAngleOffset(const angle: angle_t); static;
+    /// <summary>Angle of the drone view of a net game</summary>
+    class procedure R_SetViewAngleOffset(const AAngle: angle_t); static;
     //==============================================================================
     //
     // R_FullStOn
     //
     //==============================================================================
+    /// <summary>True with the full status bar</summary>
     class function R_FullStOn: boolean; static;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     //==============================================================================
@@ -504,6 +527,7 @@ type
     // R_StOff
     //
     //==============================================================================
+    /// <summary>True with no status bar</summary>
     class function R_StOff: boolean; static;
 {$ENDIF}
     //==============================================================================
@@ -511,19 +535,22 @@ type
     // R_GetColormapLightLevel
     //
     //==============================================================================
-    class function R_GetColormapLightLevel(const cmap: PByteArray): fixed_t; static;
+    /// <summary>Light of a colormap row as a fixed point number, -1 without one</summary>
+    class function R_GetColormapLightLevel(const ACmap: PByteArray): fixed_t; static;
     //==============================================================================
     //
     // R_GetColormap32
     //
     //==============================================================================
-    class function R_GetColormap32(const cmap: PByteArray): PLongWordArray; static;
+    /// <summary>The 32 bit colours of a colormap row</summary>
+    class function R_GetColormap32(const ACmap: PByteArray): PLongWordArray; static;
 {$IFNDEF OPENGL}
     //==============================================================================
     //
     // R_SetPalette64
     //
     //==============================================================================
+    /// <summary>Uses the 64 bit palette in the low detail modes</summary>
     class procedure R_SetPalette64; static;
 {$ENDIF}
     //==============================================================================
@@ -531,6 +558,7 @@ type
     // R_Ticker
     //
     //==============================================================================
+    /// <summary>Per tic update of the renderer</summary>
     class procedure R_Ticker; static;
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -538,6 +566,7 @@ type
     // R_SetRenderingFunctions
     //
     //==============================================================================
+    /// <summary>Chooses the drawing routines for the detail level</summary>
     class procedure R_SetRenderingFunctions; static;
 {$ENDIF}
     //==============================================================================
@@ -546,6 +575,7 @@ type
     // The network, given by the composition root
     //
     //==============================================================================
+    /// <summary>Takes the network</summary>
     class procedure R_ConfigureNetGame(const ANetGame: IEngineNetGame); static;
   end;
 
@@ -571,6 +601,7 @@ uses
 {$ENDIF}
   DelphiDoom.MathCore.Types,
   DelphiDoom.Renderer.Types,
+  DelphiDoom.Engine.Renderer.Rules.Intf,
 {$IFNDEF OPENGL}
   DelphiDoom.Engine.Renderer.FunctionTable,
 {$ENDIF}
@@ -692,41 +723,35 @@ type
   TRendererMainLocal = class sealed
   public
     class function R_NetGame: IEngineNetGame; static;
-    class function R_PointOnSide32(const x: fixed_t; const y: fixed_t; const node: Pnode_t): boolean; static;
-    class function R_PointOnSide64(const x: fixed_t; const y: fixed_t; const node: Pnode_t): boolean; static;
-    class function R_PointOnSegSide32(x: fixed_t; y: fixed_t; line: Pseg_t): boolean; static;
-    class function R_PointOnSegSide64(x: fixed_t; y: fixed_t; line: Pseg_t): boolean; static;
-    class function R_PointOnLineSide32(x: fixed_t; y: fixed_t; line: Pline_t): boolean; static;
-    class function R_PointOnLineSide64(x: fixed_t; y: fixed_t; line: Pline_t): boolean; static;
-    class function R_PointToAngleEx1(x: fixed_t; y: fixed_t): angle_t; static;
+    class function R_PointOnSide32(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean; static;
+    class function R_PointOnSide64(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean; static;
+    class function R_PointOnSegSide32(AX: fixed_t; AY: fixed_t; ALine: Pseg_t): boolean; static;
+    class function R_PointOnSegSide64(AX: fixed_t; AY: fixed_t; ALine: Pseg_t): boolean; static;
+    class function R_PointOnLineSide32(AX: fixed_t; AY: fixed_t; ALine: Pline_t): boolean; static;
+    class function R_PointOnLineSide64(AX: fixed_t; AY: fixed_t; ALine: Pline_t): boolean; static;
+    class function R_PointToAngleEx1(AX: fixed_t; AY: fixed_t): angle_t; static;
     class procedure R_InitPointToAngle; static;
     class procedure R_InitTables; static;
     class procedure R_InitTextureMapping; static;
     class procedure R_MakeMenuThumbnail; static;
     class procedure R_InitLightTables; static;
-    class procedure R_CmdZAxisShift(const parm1: string = ''); static;
+    class procedure R_CmdZAxisShift(const AParm1: string = ''); static;
 {$IFNDEF OPENGL}
-    class procedure R_CmdUseFake3D(const parm1: string = ''); static;
+    class procedure R_CmdUseFake3D(const AParm1: string = ''); static;
 {$ENDIF}
-{$IF DEFINED(HEXEN)}
-    class procedure R_CmdUseClassicFuzzEffect(const parm1: string = ''); static;
-{$ELSEIF DEFINED(STRIFE)}
-{$ELSE}
-    class procedure R_CmdUse32bitfuzzeffect(const parm1: string = ''); static;
-{$ENDIF}
-    class procedure R_CmdDiher8bitTransparency(const parm1: string = ''); static;
+    class procedure R_CmdDiher8bitTransparency(const AParm1: string = ''); static;
     class procedure R_CmdScreenWidth; static;
     class procedure R_CmdScreenHeight; static;
     class procedure R_CmdClearCache; static;
     class procedure R_CmdResetCache; static;
-    class procedure R_SetupFrame(player: Pplayer_t); static;
+    class procedure R_SetupFrame(APlayer: Pplayer_t); static;
 {$IFNDEF OPENGL}
-    class procedure R_Fake3DPrepare(player: Pplayer_t); static;
+    class procedure R_Fake3DPrepare(APlayer: Pplayer_t); static;
     class procedure R_MaskedStuffMT; static;
-    class procedure R_DoRenderPlayerView8_MultiThread(player: Pplayer_t); static;
-    class procedure R_DoRenderPlayerView32_MultiThread(player: Pplayer_t); static;
+    class procedure R_DoRenderPlayerView8_MultiThread(APlayer: Pplayer_t); static;
+    class procedure R_DoRenderPlayerView32_MultiThread(APlayer: Pplayer_t); static;
 {$ENDIF}
-    class procedure R_DoRenderPlayerView_SingleThread(player: Pplayer_t); static;
+    class procedure R_DoRenderPlayerView_SingleThread(APlayer: Pplayer_t); static;
   end;
 
 //==============================================================================
@@ -746,7 +771,7 @@ end;
 //==============================================================================
 class function TRendererMainLocal.R_NetGame: IEngineNetGame;
 begin
-  if r_netgame_ref = nil then
+  if not Assigned(r_netgame_ref) then
     I_Error('R_ConfigureNetGame() was not called: the network is missing');
   result := r_netgame_ref;
 end;
@@ -761,26 +786,23 @@ var
 // R_ApplyColormap
 //
 //==============================================================================
-class procedure TRendererMain.R_ApplyColormap(const ofs, count: integer; const scrn: integer; const cmap: integer);
+class procedure TRendererMain.R_ApplyColormap(const AOfs, ACount: integer; const AScrn: integer; const ACmap: integer);
 var
-  src: PByte;
-  cnt: integer;
-  colormap: PByteArray;
+  LSrc: PByte;
+  LCnt: integer;
+  LColormap: PByteArray;
 begin
-  src := PByte(screens[scrn]);
-  inc(src, ofs);
-  cnt := count;
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  colormap := @colormaps[cmap * 256];
-{$ELSE}
-  colormap := @def_colormaps[cmap * 256];
-{$ENDIF}
+  LSrc := PByte(screens[AScrn]);
+  inc(LSrc, AOfs);
+  LCnt := ACount;
+  LColormap := TRendererData.R_GameRules.BaseColormaps;
+  LColormap := @LColormap[ACmap * 256];
 
-  while cnt > 0 do
+  while LCnt > 0 do
   begin
-    src^ := colormap[src^];
-    inc(src);
-    dec(cnt);
+    LSrc^ := LColormap[LSrc^];
+    inc(LSrc);
+    dec(LCnt);
   end;
 end;
 
@@ -793,45 +815,45 @@ end;
 // Returns side 0 (front) or 1 (back).
 //
 //==============================================================================
-class function TRendererMainLocal.R_PointOnSide32(const x: fixed_t; const y: fixed_t; const node: Pnode_t): boolean;
+class function TRendererMainLocal.R_PointOnSide32(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean;
 var
-  dx: fixed_t;
-  dy: fixed_t;
-  left: fixed_t;
-  right: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LLeft: fixed_t;
+  LRight: fixed_t;
 begin
-  if node.dx = 0 then
+  if ANode.dx = 0 then
   begin
-    if x <= node.x then
-      result := node.dy > 0
+    if AX <= ANode.x then
+      result := ANode.dy > 0
     else
-      result := node.dy < 0;
+      result := ANode.dy < 0;
     exit;
   end;
 
-  if node.dy = 0 then
+  if ANode.dy = 0 then
   begin
-    if y <= node.y then
-      result := node.dx < 0
+    if AY <= ANode.y then
+      result := ANode.dx < 0
     else
-      result := node.dx > 0;
+      result := ANode.dx > 0;
     exit;
   end;
 
-  dx := x - node.x;
-  dy := y - node.y;
+  LDx := AX - ANode.x;
+  LDy := AY - ANode.y;
 
   // Try to quickly decide by looking at sign bits.
-  if ((node.dy xor node.dx xor dx xor dy) and $80000000) <> 0 then
+  if ((ANode.dy xor ANode.dx xor LDx xor LDy) and $80000000) <> 0 then
   begin
-    result := ((node.dy xor dx) and $80000000) <> 0;
+    result := ((ANode.dy xor LDx) and $80000000) <> 0;
     exit;
   end;
 
-  left := TEngineFixedRoutines.IntFixedMul(node.dy, dx);
-  right := TEngineFixedRoutines.FixedIntMul(dy, node.dx);
+  LLeft := TEngineFixedRoutines.IntFixedMul(ANode.dy, LDx);
+  LRight := TEngineFixedRoutines.FixedIntMul(LDy, ANode.dx);
 
-  result := right >= left;
+  result := LRight >= LLeft;
 end;
 
 //==============================================================================
@@ -839,38 +861,38 @@ end;
 // R_PointOnSide64
 //
 //==============================================================================
-class function TRendererMainLocal.R_PointOnSide64(const x: fixed_t; const y: fixed_t; const node: Pnode_t): boolean;
+class function TRendererMainLocal.R_PointOnSide64(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean;
 var
-  dx64: int64;
-  dy64: int64;
-  left64: int64;
-  right64: int64;
+  LDx64: int64;
+  LDy64: int64;
+  LLeft64: int64;
+  LRight64: int64;
 begin
-  if node.dx = 0 then
+  if ANode.dx = 0 then
   begin
-    if x <= node.x then
-      result := node.dy > 0
+    if AX <= ANode.x then
+      result := ANode.dy > 0
     else
-      result := node.dy < 0;
+      result := ANode.dy < 0;
     exit;
   end;
 
-  if node.dy = 0 then
+  if ANode.dy = 0 then
   begin
-    if y <= node.y then
-      result := node.dx < 0
+    if AY <= ANode.y then
+      result := ANode.dx < 0
     else
-      result := node.dx > 0;
+      result := ANode.dx > 0;
     exit;
   end;
 
-  dx64 := int64(x) - int64(node.x);
-  dy64 := int64(y) - int64(node.y);
+  LDx64 := int64(AX) - int64(ANode.x);
+  LDy64 := int64(AY) - int64(ANode.y);
 
-  left64 := int64(node.dy div 256) * (dx64 div 256);
-  right64 := (dy64 div 256) * int64(node.dx div 256);
+  LLeft64 := int64(ANode.dy div 256) * (LDx64 div 256);
+  LRight64 := (LDy64 div 256) * int64(ANode.dx div 256);
 
-  result := right64 >= left64;
+  result := LRight64 >= LLeft64;
 end;
 
 //==============================================================================
@@ -878,116 +900,117 @@ end;
 // R_PointOnSide
 //
 //==============================================================================
-class function TRendererMain.R_PointOnSide(const x: fixed_t; const y: fixed_t; const node: Pnode_t): boolean;
+class function TRendererMain.R_PointOnSide(const AX: fixed_t; const AY: fixed_t; const ANode: Pnode_t): boolean;
 begin
   if largemap then
-    result := TRendererMainLocal.R_PointOnSide64(x, y, node)
+    result := TRendererMainLocal.R_PointOnSide64(AX, AY, ANode)
   else
-    result := TRendererMainLocal.R_PointOnSide32(x, y, node);
-{$IFDEF DOOM}
+    result := TRendererMainLocal.R_PointOnSide32(AX, AY, ANode);
 end;
+
+{$IFDEF DOOM}
 
 //==============================================================================
 //
 // R_PointOnSideVanilla
 //
 //==============================================================================
-class function TRendererMain.R_PointOnSideVanilla(const x: fixed_t; const y: fixed_t; const node: Pvanillanode_t): boolean;
+class function TRendererMain.R_PointOnSideVanilla(const AX: fixed_t; const AY: fixed_t; const ANode: Pvanillanode_t): boolean;
 var
-  dx: fixed_t;
-  dy: fixed_t;
-  left: fixed_t;
-  right: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LLeft: fixed_t;
+  LRight: fixed_t;
 begin
-  if node.dx = 0 then
+  if ANode.dx = 0 then
   begin
-    if x <= node.x then
-      result := node.dy > 0
+    if AX <= ANode.x then
+      result := ANode.dy > 0
     else
-      result := node.dy < 0;
+      result := ANode.dy < 0;
     exit;
   end;
 
-  if node.dy = 0 then
+  if ANode.dy = 0 then
   begin
-    if y <= node.y then
-      result := node.dx < 0
+    if AY <= ANode.y then
+      result := ANode.dx < 0
     else
-      result := node.dx > 0;
+      result := ANode.dx > 0;
     exit;
   end;
 
-  dx := x - node.x;
-  dy := y - node.y;
+  LDx := AX - ANode.x;
+  LDy := AY - ANode.y;
 
   // Try to quickly decide by looking at sign bits.
-  if ((node.dy xor node.dx xor dx xor dy) and $80000000) <> 0 then
+  if ((ANode.dy xor ANode.dx xor LDx xor LDy) and $80000000) <> 0 then
   begin
-    result := ((node.dy xor dx) and $80000000) <> 0;
+    result := ((ANode.dy xor LDx) and $80000000) <> 0;
     exit;
   end;
 
-  left := TEngineFixedRoutines.IntFixedMul(node.dy, dx);
-  right := TEngineFixedRoutines.FixedIntMul(dy, node.dx);
+  LLeft := TEngineFixedRoutines.IntFixedMul(ANode.dy, LDx);
+  LRight := TEngineFixedRoutines.FixedIntMul(LDy, ANode.dx);
 
-  result := right >= left;
-{$ENDIF}
+  result := LRight >= LLeft;
 end;
+{$ENDIF}
 
 //==============================================================================
 //
 // R_PointOnSegSide32
 //
 //==============================================================================
-class function TRendererMainLocal.R_PointOnSegSide32(x: fixed_t; y: fixed_t; line: Pseg_t): boolean;
+class function TRendererMainLocal.R_PointOnSegSide32(AX: fixed_t; AY: fixed_t; ALine: Pseg_t): boolean;
 var
-  lx: fixed_t;
-  ly: fixed_t;
-  ldx: fixed_t;
-  ldy: fixed_t;
-  dx: fixed_t;
-  dy: fixed_t;
-  left: fixed_t;
-  right: fixed_t;
+  LLx: fixed_t;
+  LLy: fixed_t;
+  LLdx: fixed_t;
+  LLdy: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LLeft: fixed_t;
+  LRight: fixed_t;
 begin
-  lx := line.v1.x;
-  ly := line.v1.y;
+  LLx := ALine.v1.x;
+  LLy := ALine.v1.y;
 
-  ldx := line.v2.x - lx;
-  ldy := line.v2.y - ly;
+  LLdx := ALine.v2.x - LLx;
+  LLdy := ALine.v2.y - LLy;
 
-  if ldx = 0 then
+  if LLdx = 0 then
   begin
-    if x <= lx then
-      result := ldy > 0
+    if AX <= LLx then
+      result := LLdy > 0
     else
-      result := ldy < 0;
+      result := LLdy < 0;
     exit;
   end;
 
-  if ldy = 0 then
+  if LLdy = 0 then
   begin
-    if y <= ly then
-      result := ldx < 0
+    if AY <= LLy then
+      result := LLdx < 0
     else
-      result := ldx > 0;
+      result := LLdx > 0;
     exit;
   end;
 
-  dx := x - lx;
-  dy := y - ly;
+  LDx := AX - LLx;
+  LDy := AY - LLy;
 
   // Try to quickly decide by looking at sign bits.
-  if ((ldy xor ldx xor dx xor dy) and $80000000) <> 0 then
+  if ((LLdy xor LLdx xor LDx xor LDy) and $80000000) <> 0 then
   begin
-    result := ((ldy xor dx) and $80000000) <> 0;
+    result := ((LLdy xor LDx) and $80000000) <> 0;
     exit;
   end;
 
-  left := TEngineFixedRoutines.IntFixedMul(ldy, dx);
-  right := TEngineFixedRoutines.FixedIntMul(dy, ldx);
+  LLeft := TEngineFixedRoutines.IntFixedMul(LLdy, LDx);
+  LRight := TEngineFixedRoutines.FixedIntMul(LDy, LLdx);
 
-  result := left <= right;
+  result := LLeft <= LRight;
 end;
 
 //==============================================================================
@@ -995,48 +1018,48 @@ end;
 // R_PointOnSegSide64
 //
 //==============================================================================
-class function TRendererMainLocal.R_PointOnSegSide64(x: fixed_t; y: fixed_t; line: Pseg_t): boolean;
+class function TRendererMainLocal.R_PointOnSegSide64(AX: fixed_t; AY: fixed_t; ALine: Pseg_t): boolean;
 var
-  lx: fixed_t;
-  ly: fixed_t;
-  ldx: fixed_t;
-  ldy: fixed_t;
-  dx64: int64;
-  dy64: int64;
-  left64: int64;
-  right64: int64;
+  LLx: fixed_t;
+  LLy: fixed_t;
+  LLdx: fixed_t;
+  LLdy: fixed_t;
+  LDx64: int64;
+  LDy64: int64;
+  LLeft64: int64;
+  LRight64: int64;
 begin
-  lx := line.v1.x;
-  ly := line.v1.y;
+  LLx := ALine.v1.x;
+  LLy := ALine.v1.y;
 
-  ldx := line.v2.x - lx;
-  ldy := line.v2.y - ly;
+  LLdx := ALine.v2.x - LLx;
+  LLdy := ALine.v2.y - LLy;
 
-  if ldx = 0 then
+  if LLdx = 0 then
   begin
-    if x <= lx then
-      result := ldy > 0
+    if AX <= LLx then
+      result := LLdy > 0
     else
-      result := ldy < 0;
+      result := LLdy < 0;
     exit;
   end;
 
-  if ldy = 0 then
+  if LLdy = 0 then
   begin
-    if y <= ly then
-      result := ldx < 0
+    if AY <= LLy then
+      result := LLdx < 0
     else
-      result := ldx > 0;
+      result := LLdx > 0;
     exit;
   end;
 
-  dx64 := int64(x) - int64(lx);
-  dy64 := int64(y) - int64(ly);
+  LDx64 := int64(AX) - int64(LLx);
+  LDy64 := int64(AY) - int64(LLy);
 
-  left64 := int64(ldy div 256) * (dx64 div 256);
-  right64 := (dy64 div 256) * int64(ldx div 256);
+  LLeft64 := int64(LLdy div 256) * (LDx64 div 256);
+  LRight64 := (LDy64 div 256) * int64(LLdx div 256);
 
-  result := left64 <= right64;
+  result := LLeft64 <= LRight64;
 end;
 
 //==============================================================================
@@ -1044,12 +1067,12 @@ end;
 // R_PointOnSegSide
 //
 //==============================================================================
-class function TRendererMain.R_PointOnSegSide(x: fixed_t; y: fixed_t; line: Pseg_t): boolean;
+class function TRendererMain.R_PointOnSegSide(AX: fixed_t; AY: fixed_t; ALine: Pseg_t): boolean;
 begin
   if largemap then
-    result := TRendererMainLocal.R_PointOnSegSide64(x, y, line)
+    result := TRendererMainLocal.R_PointOnSegSide64(AX, AY, ALine)
   else
-    result := TRendererMainLocal.R_PointOnSegSide32(x, y, line);
+    result := TRendererMainLocal.R_PointOnSegSide32(AX, AY, ALine);
 end;
 
 //==============================================================================
@@ -1057,48 +1080,48 @@ end;
 // R_PointOnLineSide32
 //
 //==============================================================================
-class function TRendererMainLocal.R_PointOnLineSide32(x: fixed_t; y: fixed_t; line: Pline_t): boolean;
+class function TRendererMainLocal.R_PointOnLineSide32(AX: fixed_t; AY: fixed_t; ALine: Pline_t): boolean;
 var
-  lx: fixed_t;
-  ly: fixed_t;
-  ldx: fixed_t;
-  ldy: fixed_t;
-  dx: fixed_t;
-  dy: fixed_t;
-  left: fixed_t;
-  right: fixed_t;
+  LLx: fixed_t;
+  LLy: fixed_t;
+  LLdx: fixed_t;
+  LLdy: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LLeft: fixed_t;
+  LRight: fixed_t;
 begin
-  lx := line.v1.x;
-  ly := line.v1.y;
+  LLx := ALine.v1.x;
+  LLy := ALine.v1.y;
 
-  ldx := line.v2.x - lx;
-  ldy := line.v2.y - ly;
+  LLdx := ALine.v2.x - LLx;
+  LLdy := ALine.v2.y - LLy;
 
-  if ldx = 0 then
+  if LLdx = 0 then
   begin
-    if x <= lx then
-      result := ldy > 0
+    if AX <= LLx then
+      result := LLdy > 0
     else
-      result := ldy < 0;
+      result := LLdy < 0;
     exit;
   end;
 
-  if ldy = 0 then
+  if LLdy = 0 then
   begin
-    if y <= ly then
-      result := ldx < 0
+    if AY <= LLy then
+      result := LLdx < 0
     else
-      result := ldx > 0;
+      result := LLdx > 0;
     exit;
   end;
 
-  dx := x - lx;
-  dy := y - ly;
+  LDx := AX - LLx;
+  LDy := AY - LLy;
 
-  left := TEngineFixedRoutines.IntFixedMul(ldy, dx);
-  right := TEngineFixedRoutines.FixedIntMul(dy, ldx);
+  LLeft := TEngineFixedRoutines.IntFixedMul(LLdy, LDx);
+  LRight := TEngineFixedRoutines.FixedIntMul(LDy, LLdx);
 
-  result := left <= right;
+  result := LLeft <= LRight;
 end;
 
 //==============================================================================
@@ -1106,48 +1129,48 @@ end;
 // R_PointOnLineSide64
 //
 //==============================================================================
-class function TRendererMainLocal.R_PointOnLineSide64(x: fixed_t; y: fixed_t; line: Pline_t): boolean;
+class function TRendererMainLocal.R_PointOnLineSide64(AX: fixed_t; AY: fixed_t; ALine: Pline_t): boolean;
 var
-  lx: fixed_t;
-  ly: fixed_t;
-  ldx: fixed_t;
-  ldy: fixed_t;
-  dx64: int64;
-  dy64: int64;
-  left64: int64;
-  right64: int64;
+  LLx: fixed_t;
+  LLy: fixed_t;
+  LLdx: fixed_t;
+  LLdy: fixed_t;
+  LDx64: int64;
+  LDy64: int64;
+  LLeft64: int64;
+  LRight64: int64;
 begin
-  lx := line.v1.x;
-  ly := line.v1.y;
+  LLx := ALine.v1.x;
+  LLy := ALine.v1.y;
 
-  ldx := line.v2.x - lx;
-  ldy := line.v2.y - ly;
+  LLdx := ALine.v2.x - LLx;
+  LLdy := ALine.v2.y - LLy;
 
-  if ldx = 0 then
+  if LLdx = 0 then
   begin
-    if x <= lx then
-      result := ldy > 0
+    if AX <= LLx then
+      result := LLdy > 0
     else
-      result := ldy < 0;
+      result := LLdy < 0;
     exit;
   end;
 
-  if ldy = 0 then
+  if LLdy = 0 then
   begin
-    if y <= ly then
-      result := ldx < 0
+    if AY <= LLy then
+      result := LLdx < 0
     else
-      result := ldx > 0;
+      result := LLdx > 0;
     exit;
   end;
 
-  dx64 := int64(x) - int64(lx);
-  dy64 := int64(y) - int64(ly);
+  LDx64 := int64(AX) - int64(LLx);
+  LDy64 := int64(AY) - int64(LLy);
 
-  left64 := int64(ldy div 256) * (dx64 div 256);
-  right64 := (dy64 div 256) * int64(ldx div 256);
+  LLeft64 := int64(LLdy div 256) * (LDx64 div 256);
+  LRight64 := (LDy64 div 256) * int64(LLdx div 256);
 
-  result := left64 <= right64;
+  result := LLeft64 <= LRight64;
 end;
 
 //==============================================================================
@@ -1155,12 +1178,12 @@ end;
 // R_PointOnLineSide
 //
 //==============================================================================
-class function TRendererMain.R_PointOnLineSide(x: fixed_t; y: fixed_t; line: Pline_t): boolean;
+class function TRendererMain.R_PointOnLineSide(AX: fixed_t; AY: fixed_t; ALine: Pline_t): boolean;
 begin
   if largemap then
-    result := TRendererMainLocal.R_PointOnLineSide64(x, y, line)
+    result := TRendererMainLocal.R_PointOnLineSide64(AX, AY, ALine)
   else
-    result := TRendererMainLocal.R_PointOnLineSide32(x, y, line)
+    result := TRendererMainLocal.R_PointOnLineSide32(AX, AY, ALine)
 end;
 
 //==============================================================================
@@ -1176,50 +1199,50 @@ end;
 // JVAL  -> Calculates: result := round(683565275 * (arctan2(y, x)));
 //
 //==============================================================================
-class function TRendererMain.R_PointToAngle(x: fixed_t; y: fixed_t): angle_t;
+class function TRendererMain.R_PointToAngle(AX: fixed_t; AY: fixed_t): angle_t;
 begin
-  x := x - viewx;
-  y := y - viewy;
+  AX := AX - viewx;
+  AY := AY - viewy;
 
-  if (x = 0) and (y = 0) then
+  if (AX = 0) and (AY = 0) then
   begin
     result := 0;
     exit;
   end;
 
-  if x >= 0 then
+  if AX >= 0 then
   begin
     // x >=0
-    if y >= 0 then
+    if AY >= 0 then
     begin
       // y>= 0
-      if x > y then
+      if AX > AY then
       begin
         // octant 0
-        result := tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
+        result := tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 1
-        result := ANG90 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
+        result := ANG90 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end
     else
     begin
       // y<0
-      y := -y;
-      if x > y then
+      AY := -AY;
+      if AX > AY then
       begin
         // octant 8
-        result := -tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
+        result := -tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 7
-        result := ANG270 + tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
+        result := ANG270 + tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end;
@@ -1227,37 +1250,37 @@ begin
   else
   begin
     // x<0
-    x := -x;
-    if y >= 0 then
+    AX := -AX;
+    if AY >= 0 then
     begin
       // y>= 0
-      if x > y then
+      if AX > AY then
       begin
         // octant 3
-        result := ANG180 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
+        result := ANG180 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 2
-        result := ANG90 + tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
+        result := ANG90 + tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end
     else
     begin
       // y<0
-      y := -y;
-      if x > y then
+      AY := -AY;
+      if AX > AY then
       begin
         // octant 4
-        result := ANG180 + tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
+        result := ANG180 + tantoangle[TEngineTableRoutines.SlopeDiv(AY, AX)];
         exit;
       end
       else
       begin
         // octant 5
-        result := ANG270 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
+        result := ANG270 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(AX, AY)];
         exit;
       end;
     end;
@@ -1271,47 +1294,47 @@ end;
 // R_PointToAngleEx1
 //
 //==============================================================================
-class function TRendererMainLocal.R_PointToAngleEx1(x: fixed_t; y: fixed_t): angle_t;
+class function TRendererMainLocal.R_PointToAngleEx1(AX: fixed_t; AY: fixed_t): angle_t;
 begin
-  if (x = 0) and (y = 0) then
+  if (AX = 0) and (AY = 0) then
   begin
     result := 0;
     exit;
   end;
 
-  if x >= 0 then
+  if AX >= 0 then
   begin
     // x >=0
-    if y >= 0 then
+    if AY >= 0 then
     begin
       // y>= 0
-      if x > y then
+      if AX > AY then
       begin
         // octant 0
-        result := tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
+        result := tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 1
-        result := ANG90 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
+        result := ANG90 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end
     else
     begin
       // y<0
-      y := -y;
-      if x > y then
+      AY := -AY;
+      if AX > AY then
       begin
         // octant 8
-        result := -tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
+        result := -tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 7
-        result := ANG270 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
+        result := ANG270 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end;
@@ -1319,37 +1342,37 @@ begin
   else
   begin
     // x<0
-    x := -x;
-    if y >= 0 then
+    AX := -AX;
+    if AY >= 0 then
     begin
       // y>= 0
-      if x > y then
+      if AX > AY then
       begin
         // octant 3
-        result := ANG180 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
+        result := ANG180 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 2
-        result := ANG90 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
+        result := ANG90 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end
     else
     begin
       // y<0
-      y := -y;
-      if x > y then
+      AY := -AY;
+      if AX > AY then
       begin
         // octant 4
-        result := ANG180 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
+        result := ANG180 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AY, AX)];
         exit;
       end
       else
       begin
         // octant 5
-        result := ANG270 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
+        result := ANG270 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(AX, AY)];
         exit;
       end;
     end;
@@ -1367,21 +1390,21 @@ var
 // R_PointToAngleEx
 //
 //==============================================================================
-class function TRendererMain.R_PointToAngleEx(x: fixed_t; y: fixed_t): angle_t;
+class function TRendererMain.R_PointToAngleEx(AX: fixed_t; AY: fixed_t): angle_t;
 begin
-  x := x - viewx;
-  y := y - viewy;
+  AX := AX - viewx;
+  AY := AY - viewy;
 
-  if x = pta_x then
-    if y = pta_y then
+  if AX = pta_x then
+    if AY = pta_y then
     begin
       Result := pta_ret;
       Exit;
     end;
 
-  result := TRendererMainLocal.R_PointToAngleEx1(x, y);
-  pta_x := x;
-  pta_y := y;
+  result := TRendererMainLocal.R_PointToAngleEx1(AX, AY);
+  pta_x := AX;
+  pta_y := AY;
   pta_ret := Result;
 end;
 
@@ -1390,9 +1413,9 @@ end;
 // R_PointToAngle2
 //
 //==============================================================================
-class function TRendererMain.R_PointToAngle2(const x1: fixed_t; const y1: fixed_t; const x2: fixed_t; const y2: fixed_t): angle_t;
+class function TRendererMain.R_PointToAngle2(const AX1: fixed_t; const AY1: fixed_t; const AX2: fixed_t; const AY2: fixed_t): angle_t;
 begin
-  result := R_PointToAngle(x2 - x1 + viewx, y2 - y1 + viewy);
+  result := R_PointToAngle(AX2 - AX1 + viewx, AY2 - AY1 + viewy);
 end;
 
 //==============================================================================
@@ -1400,40 +1423,40 @@ end;
 // R_PointToDist
 //
 //==============================================================================
-class function TRendererMain.R_PointToDist(const x: fixed_t; const y: fixed_t): fixed_t;
+class function TRendererMain.R_PointToDist(const AX: fixed_t; const AY: fixed_t): fixed_t;
 var
-  angle: integer;
-  dx: fixed_t;
-  dy: fixed_t;
-  temp: fixed_t;
+  LAngle: integer;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LTemp: fixed_t;
 begin
-  dx := abs(x - viewx);
-  dy := abs(y - viewy);
-  if dx = 0 then
+  LDx := abs(AX - viewx);
+  LDy := abs(AY - viewy);
+  if LDx = 0 then
   begin
-    result := dy;
+    result := LDy;
     exit;
   end;
-  if dy = 0 then
+  if LDy = 0 then
   begin
-    result := dx;
+    result := LDx;
     exit;
   end;
 
-  if dy > dx then
+  if LDy > LDx then
   begin
-    temp := dx;
-    dx := dy;
-    dy := temp;
+    LTemp := LDx;
+    LDx := LDy;
+    LDy := LTemp;
   end;
 
 {$IFDEF FPC}
-  angle := _SHRW(tantoangle[TEngineFixedRoutines.FixedDiv(dy, dx) shr DBITS], ANGLETOFINESHIFT);
+  LAngle := _SHRW(tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS], ANGLETOFINESHIFT);
 {$ELSE}
-  angle := tantoangle[TEngineFixedRoutines.FixedDiv(dy, dx) shr DBITS] shr ANGLETOFINESHIFT;
+  LAngle := tantoangle[TEngineFixedRoutines.FixedDiv(LDy, LDx) shr DBITS] shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  result := TEngineFixedRoutines.FixedDiv(dx, finecosine[angle]);
+  result := TEngineFixedRoutines.FixedDiv(LDx, finecosine[LAngle]);
 end;
 
 //==============================================================================
@@ -1527,11 +1550,11 @@ end;
 //==============================================================================
 class procedure TRendererMainLocal.R_InitTextureMapping;
 var
-  i: integer;
-  x: integer;
-  focallength: fixed_t;
-  tangents: TArray<Integer>;
-  tables: TRendererTextureMapping;
+  LIndex: integer;
+  LX: integer;
+  LFocallength: fixed_t;
+  LTangents: TArray<Integer>;
+  LTables: TRendererTextureMapping;
 begin
   // Use tangent table to generate viewangletox:
   //  viewangletox will give the next greatest x
@@ -1549,33 +1572,33 @@ begin
     // issue #40: the arc tangent, the product and the quotient have the 64 bits of mantissa of the 32 bit FPU
     fov := TRendererX87.FieldOfView(monitor_relative_aspect, FINEANGLES);
 {$ENDIF}
-  focallength := TEngineFixedRoutines.FixedDiv(centerxfrac, finetangent[FINEANGLES div 4 + fov div 2]);
+  LFocallength := TEngineFixedRoutines.FixedDiv(centerxfrac, finetangent[FINEANGLES div 4 + fov div 2]);
 
-  if focallength = oldfocallength then
+  if LFocallength = oldfocallength then
     exit;
-  oldfocallength := focallength;
+  oldfocallength := LFocallength;
 
-  if texture_mapping = nil then
+  if not Assigned(texture_mapping) then
     I_Error('R_InitTextureMapping(): R_ConfigureTextureMapping() was not called');
 
-  SetLength(tangents, FINEANGLES div 2);
-  for i := 0 to FINEANGLES div 2 - 1 do
-    tangents[i] := finetangent[i];
+  SetLength(LTangents, FINEANGLES div 2);
+  for LIndex := 0 to FINEANGLES div 2 - 1 do
+    LTangents[LIndex] := finetangent[LIndex];
 
   // The tables are built by TRendererTextureMappingBuilder; here they are copied to the
   //  arrays that the renderer reads.
   try
-    tables := texture_mapping.Build(focallength, centerxfrac, viewwidth, tangents);
+    LTables := texture_mapping.Build(LFocallength, centerxfrac, viewwidth, LTangents);
   except
     on E: ERendererException do
       I_Error('%s', [E.Message]);
   end;
 
-  for i := 0 to FINEANGLES div 2 - 1 do
-    viewangletox[i] := tables.ViewAngleToX[i];
-  for x := 0 to viewwidth do
-    xtoviewangle[x] := tables.XToViewAngle[x];
-  clipangle := tables.ClipAngle;
+  for LIndex := 0 to FINEANGLES div 2 - 1 do
+    viewangletox[LIndex] := LTables.ViewAngleToX[LIndex];
+  for LX := 0 to viewwidth do
+    xtoviewangle[LX] := LTables.XToViewAngle[LX];
+  clipangle := LTables.ClipAngle;
 end;
 
 var
@@ -1616,37 +1639,37 @@ end;
 //==============================================================================
 class procedure TRendererMainLocal.R_MakeMenuThumbnail;
 var
-  settings: TImagingThumbnailSettings;
-  buf: TArray<Byte>;
-  palette: TImagingPixels;
+  LSettings: TImagingThumbnailSettings;
+  LBuf: TArray<Byte>;
+  LPalette: TImagingPixels;
 begin
-  if menu_thumbnails = nil then
+  if not Assigned(menu_thumbnails) then
     I_Error('R_MakeMenuThumbnail(): the thumbnails are not configured (ComposeEngine was not called)');
 
 {$IFNDEF OPENGL}
   I_BlitBuffer;
 {$ENDIF}
-  SetLength(buf, SCREENWIDTH * SCREENHEIGHT * 4);
-  I_ReadScreen32(Pointer(buf));
+  SetLength(LBuf, SCREENWIDTH * SCREENHEIGHT * 4);
+  I_ReadScreen32(Pointer(LBuf));
 
-  settings.ScreenWidth := SCREENWIDTH;
-  settings.ScreenHeight := SCREENHEIGHT;
-  settings.ViewX := viewwindowx;
-  settings.ViewY := viewwindowy;
-  settings.ViewWidth := viewwidth;
-  settings.ViewHeight := viewheight;
-  settings.Width := MN_SCREENSHOTWIDTH;
-  settings.Height := MN_SCREENSHOTHEIGHT;
-  settings.BottomUp :=
+  LSettings.ScreenWidth := SCREENWIDTH;
+  LSettings.ScreenHeight := SCREENHEIGHT;
+  LSettings.ViewX := viewwindowx;
+  LSettings.ViewY := viewwindowy;
+  LSettings.ViewWidth := viewwidth;
+  LSettings.ViewHeight := viewheight;
+  LSettings.Width := MN_SCREENSHOTWIDTH;
+  LSettings.Height := MN_SCREENSHOTHEIGHT;
+  LSettings.BottomUp :=
 {$IFDEF OPENGL}True
 {$ELSE}False
 {$ENDIF};
 
-  SetLength(palette, IMAGING_PALETTE_SIZE);
-  Move(videopal, palette[0], SizeOf(videopal));
+  SetLength(LPalette, IMAGING_PALETTE_SIZE);
+  Move(videopal, LPalette[0], SizeOf(videopal));
 
   TImagingSaveThumbnailFormat.Fill(mn_screenshotbuffer,
-    menu_thumbnails.Build(settings, Pointer(buf), palette));
+    menu_thumbnails.Build(LSettings, Pointer(LBuf), LPalette));
   mn_makescreenshot := false;
 end;
 
@@ -1660,39 +1683,40 @@ end;
 
 class procedure TRendererMainLocal.R_InitLightTables;
 var
-  i: integer;
-  j: integer;
-  level: integer;
-  levelhi: integer;
-  config: TLightTableConfig;
-  zlightindex: TArray<Integer>;
-  zlighthires: TArray<Integer>;
+  LIndex: integer;
+  LColumn: integer;
+  LLevel: integer;
+  LLevelhi: integer;
+  LConfig: TLightTableConfig;
+  LZlightindex: TArray<Integer>;
+  LZlighthires: TArray<Integer>;
+  LZlighttable: Pzlight_t;
+  LBasemap: PByteArray;
 begin
-  if light_tables = nil then
+  if not Assigned(light_tables) then
     I_Error('R_InitLightTables(): the light tables are not configured (ComposeEngine was not called)');
+
+  LZlighttable := Pzlight_t(TRendererData.R_GameRules.BaseZLight);
+  LBasemap := TRendererData.R_GameRules.BaseColormaps;
 
   // Calculate the light levels to use
   //  for each level / distance combination.
-  config := TLightTableConfig.Default;
-  zlightindex := light_tables.ZLight(config);
-  zlighthires := light_tables.HiResZLight(config);
-  for i := 0 to LIGHTLEVELS - 1 do
+  LConfig := TLightTableConfig.Default;
+  LZlightindex := light_tables.ZLight(LConfig);
+  LZlighthires := light_tables.HiResZLight(LConfig);
+  for LIndex := 0 to LIGHTLEVELS - 1 do
   begin
-    for j := 0 to MAXLIGHTZ - 1 do
+    for LColumn := 0 to MAXLIGHTZ - 1 do
     begin
-      level := zlightindex[i * MAXLIGHTZ + j];
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-      zlight[i][j] := @colormaps[level * 256];
-{$ELSE}
-      def_zlight[i][j] := @def_colormaps[level * 256];
-{$ENDIF}
-      fog_zlight[i][j] := @fog_colormaps[level * 256];
+      LLevel := LZlightindex[LIndex * MAXLIGHTZ + LColumn];
+      LZlighttable[LIndex][LColumn] := @LBasemap[LLevel * 256];
+      fog_zlight[LIndex][LColumn] := @fog_colormaps[LLevel * 256];
     end;
 
-    for j := 0 to HLL_MAXLIGHTZ - 1 do
+    for LColumn := 0 to HLL_MAXLIGHTZ - 1 do
     begin
-      levelhi := zlighthires[i * HLL_MAXLIGHTZ + j];
-      zlightlevels[i][j] := levelhi;
+      LLevelhi := LZlighthires[LIndex * HLL_MAXLIGHTZ + LColumn];
+      zlightlevels[LIndex][LColumn] := LLevelhi;
     end;
   end;
 end;
@@ -1769,56 +1793,37 @@ end;
 //==============================================================================
 class procedure TRendererMain.R_ExecuteSetViewSize;
 var
-  i: integer;
-  j: integer;
-  level: integer;
-  scalelightindex: TArray<Integer>;
-  dimensions: TRendererViewDimensions;
-  fullviewheight: integer;
-  blockbase: integer;
-  blockdivisor: integer;
+  LIndex: integer;
+  LColumn: integer;
+  LLevel: integer;
+  LScalelightindex: TArray<Integer>;
+  LDimensions: TRendererViewDimensions;
+  LFullviewheight: integer;
+  LBlockbase: integer;
+  LBlockdivisor: integer;
 {$IFNDEF OPENGL}
-  slopes: TRendererSlopeTables;
-  columncosines: TArray<Integer>;
-  distscales: TArray<Integer>;
+  LSlopes: TRendererSlopeTables;
+  LColumncosines: TArray<Integer>;
+  LDistscales: TArray<Integer>;
 {$ENDIF}
-  highlightscale: TArray<Integer>;
+  LHighlightscale: TArray<Integer>;
+  LRules: IRendererGameRules;
+  LScaletable: Pscalelight_t;
+  LBasemap: PByteArray;
 begin
   setsizeneeded := false;
 
-  if view_tables = nil then
+  if not Assigned(view_tables) then
     I_Error('R_ExecuteSetViewSize(): R_ConfigureViewTables() was not called');
 
   // The status bar of each game says how high the view is: the numbers are given to
   // TRendererViewTables, that does the arithmetic
-{$IFDEF OPENGL}
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  fullviewheight := trunc(SB_Y * SCREENHEIGHT / 200);
-  blockbase := trunc(SB_Y * SCREENHEIGHT / 2000);
-{$ELSE}
-  fullviewheight := trunc(ST_Y * SCREENHEIGHT / 200);
-  blockbase := trunc(ST_Y * SCREENHEIGHT / 2000);
-{$ENDIF}
-  blockdivisor := 1;
-{$ELSE}
-{$IF DEFINED(DOOM)}
-  fullviewheight := V_PreserveY(ST_Y);
-{$ELSEIF DEFINED(STRIFE)}
-  fullviewheight := SCREENHEIGHT - V_PreserveY(ST_HEIGHT);
-{$ELSE}
-  fullviewheight := V_PreserveY(SB_Y);
-{$ENDIF}
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  blockbase := V_PreserveY(SB_Y);
-{$ELSE}
-  blockbase := V_PreserveY(ST_Y);
-{$ENDIF}
-  blockdivisor := 10;
-{$ENDIF}
-  dimensions := view_tables.Dimensions(setblocks, SCREENWIDTH, SCREENHEIGHT, fullviewheight,
-    blockbase, blockdivisor);
-  scaledviewwidth := dimensions.ScaledViewWidth;
-  viewheight := dimensions.ViewHeight;
+  LRules := TRendererData.R_GameRules;
+  LRules.ViewHeights(LFullviewheight, LBlockbase, LBlockdivisor);
+  LDimensions := view_tables.Dimensions(setblocks, SCREENWIDTH, SCREENHEIGHT, LFullviewheight,
+    LBlockbase, LBlockdivisor);
+  scaledviewwidth := LDimensions.ScaledViewWidth;
+  viewheight := LDimensions.ViewHeight;
 
   viewwidth := scaledviewwidth;
   centery := viewheight div 2;
@@ -1882,56 +1887,52 @@ begin
   pspriteiscalep := TEngineFixedRoutines.FixedDiv(FRACUNIT, pspritescalep);
 
   // thing clipping
-  for i := 0 to viewwidth - 1 do
-    screenheightarray[i] := viewheight;
+  for LIndex := 0 to viewwidth - 1 do
+    screenheightarray[LIndex] := viewheight;
 
 {$IFNDEF OPENGL}
   // planes: the tables are made by TRendererViewTables
-  slopes := view_tables.Slopes(projectiony, centeryfrac, viewheight);
-  for i := 0 to viewheight - 1 do
+  LSlopes := view_tables.Slopes(projectiony, centeryfrac, viewheight);
+  for LIndex := 0 to viewheight - 1 do
   begin
-    yslope[i] := slopes.YSlope[i]; // JVAL for correct aspect
-    slyslope[i] := slopes.LightYSlope[i]; // JVAL: 20200430 - For slope lightmap
+    yslope[LIndex] := LSlopes.YSlope[LIndex]; // JVAL for correct aspect
+    slyslope[LIndex] := LSlopes.LightYSlope[LIndex]; // JVAL: 20200430 - For slope lightmap
   end;
 
-  SetLength(columncosines, viewwidth);
-  for i := 0 to viewwidth - 1 do
-    columncosines[i] := fixedcosine[xtoviewangle[i] div FRACUNIT];
-  distscales := view_tables.DistanceScales(columncosines);
-  for i := 0 to viewwidth - 1 do
-    distscale[i] := distscales[i];
+  SetLength(LColumncosines, viewwidth);
+  for LIndex := 0 to viewwidth - 1 do
+    LColumncosines[LIndex] := fixedcosine[xtoviewangle[LIndex] div FRACUNIT];
+  LDistscales := view_tables.DistanceScales(LColumncosines);
+  for LIndex := 0 to viewwidth - 1 do
+    distscale[LIndex] := LDistscales[LIndex];
 {$ENDIF}
 
   // Calculate the light levels to use
   //  for each level / scale combination.
-  scalelightindex := light_tables.ScaleLight(TLightTableConfig.Default, viewwidth, SCREENWIDTH);
-  for i := 0 to LIGHTLEVELS - 1 do
+  LScalelightindex := light_tables.ScaleLight(TLightTableConfig.Default, viewwidth, SCREENWIDTH);
+  LScaletable := Pscalelight_t(LRules.BaseScaleLight);
+  LBasemap := LRules.BaseColormaps;
+  for LIndex := 0 to LIGHTLEVELS - 1 do
   begin
-    for j := 0 to MAXLIGHTSCALE - 1 do
+    for LColumn := 0 to MAXLIGHTSCALE - 1 do
     begin
-      level := scalelightindex[i * MAXLIGHTSCALE + j];
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-      scalelight[i][j] := @colormaps[level * 256];
-{$ELSE}
-      def_scalelight[i][j] := @def_colormaps[level * 256];
-{$ENDIF}
-      fog_scalelight[i][j] := @fog_colormaps[level * 256];
+      LLevel := LScalelightindex[LIndex * MAXLIGHTSCALE + LColumn];
+      LScaletable[LIndex][LColumn] := @LBasemap[LLevel * 256];
+      fog_scalelight[LIndex][LColumn] := @fog_colormaps[LLevel * 256];
     end;
   end;
 
 
   if setdetail >= DL_NORMAL then
   begin
-    highlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH,
+    LHighlightscale := view_tables.LightLevels(LIGHTLEVELS, HLL_MAXLIGHTSCALE, viewwidth, SCREENWIDTH,
       TRendererData.R_RendererProfile.DoomLightLevelColumns);
-    for i := 0 to LIGHTLEVELS - 1 do
-      for j := 0 to HLL_MAXLIGHTSCALE - 1 do
-        scalelightlevels[i][j] := highlightscale[i * HLL_MAXLIGHTSCALE + j];
+    for LIndex := 0 to LIGHTLEVELS - 1 do
+      for LColumn := 0 to HLL_MAXLIGHTSCALE - 1 do
+        scalelightlevels[LIndex][LColumn] := LHighlightscale[LIndex * HLL_MAXLIGHTSCALE + LColumn];
   end;
 
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  R_RecalcColormaps;
-{$ENDIF}
+  LRules.RecalcColormaps;
 end;
 
 //==============================================================================
@@ -1939,20 +1940,20 @@ end;
 // R_CmdZAxisShift
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_CmdZAxisShift(const parm1: string = '');
+class procedure TRendererMainLocal.R_CmdZAxisShift(const AParm1: string = '');
 var
-  newz: boolean;
+  LNewz: boolean;
 begin
-  if parm1 = '' then
+  if AParm1 = '' then
   begin
     printf('Current setting: zaxisshift = %s.'#13#10, [truefalseStrings[zaxisshift]]);
     exit;
   end;
 
-  newz := TConsoleNumbers.EvaluateBoolean(parm1, zaxisshift);
-  if newz <> zaxisshift then
+  LNewz := TConsoleNumbers.EvaluateBoolean(AParm1, zaxisshift);
+  if LNewz <> zaxisshift then
   begin
-    zaxisshift := newz;
+    zaxisshift := LNewz;
     setsizeneeded := true;
   end;
   R_CmdZAxisShift;
@@ -1965,80 +1966,24 @@ end;
 // R_CmdUseFake3D
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_CmdUseFake3D(const parm1: string = '');
+class procedure TRendererMainLocal.R_CmdUseFake3D(const AParm1: string = '');
 var
-  newf: boolean;
+  LNewf: boolean;
 begin
-  if parm1 = '' then
+  if AParm1 = '' then
   begin
     printf('Current setting: usefake3d = %s.'#13#10, [truefalseStrings[usefake3d]]);
     exit;
   end;
 
-  newf := TConsoleNumbers.EvaluateBoolean(parm1, usefake3d);
-  if newf <> usefake3d then
+  LNewf := TConsoleNumbers.EvaluateBoolean(AParm1, usefake3d);
+  if LNewf <> usefake3d then
   begin
-    usefake3d := newf;
+    usefake3d := LNewf;
     R_InitTextureMapping;
     setsizeneeded := true;
   end;
   R_CmdUseFake3D;
-end;
-{$ENDIF}
-{$IF DEFINED(HEXEN)}
-
-//==============================================================================
-//
-// R_CmdUseClassicFuzzEffect
-//
-//==============================================================================
-class procedure TRendererMainLocal.R_CmdUseClassicFuzzEffect(const parm1: string = '');
-var
-  newusefz: boolean;
-begin
-  if parm1 = '' then
-  begin
-    printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [truefalseStrings[useclassicfuzzeffect]]);
-    exit;
-  end;
-
-  newusefz := TConsoleNumbers.EvaluateBoolean(parm1, useclassicfuzzeffect);
-  if newusefz <> useclassicfuzzeffect then
-  begin
-    useclassicfuzzeffect := newusefz;
-{$IFNDEF OPENGL}
-    TRendererMain.R_SetRenderingFunctions;
-{$ENDIF}
-  end;
-  R_CmdUseClassicFuzzEffect;
-end;
-{$ELSEIF DEFINED(STRIFE)}
-{$ELSE}
-
-//==============================================================================
-//
-// R_CmdUse32bitfuzzeffect
-//
-//==============================================================================
-class procedure TRendererMainLocal.R_CmdUse32bitfuzzeffect(const parm1: string = '');
-var
-  newusefz: boolean;
-begin
-  if parm1 = '' then
-  begin
-    printf('Current setting: use32bitfuzzeffect = %s.'#13#10, [truefalseStrings[use32bitfuzzeffect]]);
-    exit;
-  end;
-
-  newusefz := TConsoleNumbers.EvaluateBoolean(parm1, use32bitfuzzeffect);
-  if newusefz <> use32bitfuzzeffect then
-  begin
-    use32bitfuzzeffect := newusefz;
-{$IFNDEF OPENGL}
-    TRendererMain.R_SetRenderingFunctions;
-{$ENDIF}
-  end;
-  R_CmdUse32bitfuzzeffect;
 end;
 {$ENDIF}
 
@@ -2047,20 +1992,20 @@ end;
 // R_CmdDiher8bitTransparency
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_CmdDiher8bitTransparency(const parm1: string = '');
+class procedure TRendererMainLocal.R_CmdDiher8bitTransparency(const AParm1: string = '');
 var
-  newdih: boolean;
+  LNewdih: boolean;
 begin
-  if parm1 = '' then
+  if AParm1 = '' then
   begin
     printf('Current setting: diher8bittransparency = %s.'#13#10, [truefalseStrings[diher8bittransparency]]);
     exit;
   end;
 
-  newdih := TConsoleNumbers.EvaluateBoolean(parm1, diher8bittransparency);
-  if newdih <> diher8bittransparency then
+  LNewdih := TConsoleNumbers.EvaluateBoolean(AParm1, diher8bittransparency);
+  if LNewdih <> diher8bittransparency then
   begin
-    diher8bittransparency := newdih;
+    diher8bittransparency := LNewdih;
 {$IFNDEF OPENGL}
     TRendererMain.R_SetRenderingFunctions;
 {$ENDIF}
@@ -2159,10 +2104,7 @@ begin
   R_InitAspect;
   printf('R_InitData'#13#10);
   R_InitData;
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  printf('R_InitCustomColormaps'#13#10);
-  R_InitCustomColormaps;
-{$ENDIF}
+  TRendererData.R_GameRules.InitCustomColormaps;
   printf('R_InitRippleEffects'#13#10);
   TRendererRipple.R_InitRippleEffects;
   printf('R_InitInterpolations'#13#10);
@@ -2206,7 +2148,7 @@ begin
   printf('R_InitZBuffer'#13#10); // JVAL: version 205
   TRendererZBuffer.R_InitZBuffer;
   printf('R_InitDynamicLights'#13#10);
-  if main_dynlights = nil then
+  if not Assigned(main_dynlights) then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   if main_dynlights.Load(gldefs_as_lightdef) then
     lightdeflumppresent := true;
@@ -2229,12 +2171,7 @@ begin
   C_AddCmd('extremeflatfiltering', @TRendererHires.R_CmdExtremeflatfiltering);
   C_AddCmd('32bittexturepaletteeffects, use32bittexturepaletteeffects', @TRendererHires.R_Cmd32bittexturepaletteeffects);
   C_AddCmd('useexternaltextures', @TRendererHires.R_CmdUseExternalTextures);
-{$IF DEFINED(HEXEN)}
-  C_AddCmd('useclassicfuzzeffect', @TRendererMainLocal.R_CmdUseClassicFuzzEffect);
-{$ELSEIF DEFINED(STRIFE)}
-{$ELSE}
-  C_AddCmd('use32bitfuzzeffect', @TRendererMainLocal.R_CmdUse32bitfuzzeffect);
-{$ENDIF}
+  TRendererData.R_GameRules.AddFuzzCommand;
   C_AddCmd('diher8bittransparency', @TRendererMainLocal.R_CmdDiher8bitTransparency);
   C_AddCmd('lightboostfactor', @R_CmdLightBoostFactor);
   C_AddCmd('screenwidth', @TRendererMainLocal.R_CmdScreenWidth);
@@ -2280,10 +2217,7 @@ begin
   printf(#13#10 + 'R_ShutDownFlatsCache32');
   TRendererFlats32.R_ShutDownFlatsCache32;
 {$ENDIF}
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  printf(#13#10 + 'R_ShutDownCustomColormaps');
-  R_ShutDownCustomColormaps;
-{$ENDIF}
+  TRendererData.R_GameRules.ShutDownCustomColormaps;
   printf(#13#10 + 'R_ShutDownSprites');
   TRendererThings.R_ShutDownSprites;
   printf(#13#10 + 'R_FreeMemory');
@@ -2296,7 +2230,7 @@ begin
   printf(#13#10 + 'R_ShutDownZBuffer'); // JVAL: version 205
   TRendererZBuffer.R_ShutDownZBuffer;
   printf(#13#10 + 'R_DynamicLightsDone');
-  if main_dynlights <> nil then
+  if Assigned(main_dynlights) then
     main_dynlights.Clear;
   TRendererDynLights.R_FreeDynamicLightItems;
 {$ENDIF}
@@ -2313,10 +2247,10 @@ end;
 // R_PointInSubsector
 //
 //==============================================================================
-class function TRendererMain.R_PointInSubsectorClassic(const x: fixed_t; const y: fixed_t): Psubsector_t;
+class function TRendererMain.R_PointInSubsectorClassic(const AX: fixed_t; const AY: fixed_t): Psubsector_t;
 var
-  node: Pnode_t;
-  nodenum: LongWord;
+  LNode: Pnode_t;
+  LNodenum: LongWord;
 begin
   // single subsector is a special case
   if numnodes = 0 then
@@ -2325,18 +2259,18 @@ begin
     exit;
   end;
 
-  nodenum := numnodes - 1;
+  LNodenum := numnodes - 1;
 
-  while nodenum and NF_SUBSECTOR_V5 = 0 do
+  while LNodenum and NF_SUBSECTOR_V5 = 0 do
   begin
-    node := @nodes[nodenum];
-    if R_PointOnSide(x, y, node) then
-      nodenum := node.children[1]
+    LNode := @nodes[LNodenum];
+    if R_PointOnSide(AX, AY, LNode) then
+      LNodenum := LNode.children[1]
     else
-      nodenum := node.children[0]
+      LNodenum := LNode.children[0]
   end;
 
-  result := @subsectors[nodenum and not NF_SUBSECTOR_V5]; // JVAL: glbsp
+  result := @subsectors[LNodenum and not NF_SUBSECTOR_V5]; // JVAL: glbsp
 end;
 
 //==============================================================================
@@ -2344,69 +2278,52 @@ end;
 // R_PointInSubsector
 //
 //==============================================================================
-class function TRendererMain.R_PointInSubsector(const x: fixed_t; const y: fixed_t): Psubsector_t;
+class function TRendererMain.R_PointInSubsector(const AX: fixed_t; const AY: fixed_t): Psubsector_t;
 begin
-  result := TRendererSubsectors.R_PointInSubsectorPrecalc(x, y);
-  if result = nil then
-    result := R_PointInSubSectorClassic(x, y);
+  result := TRendererSubsectors.R_PointInSubsectorPrecalc(AX, AY);
+  if not Assigned(result) then
+    result := R_PointInSubSectorClassic(AX, AY);
 end;
 
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-var
-  lastcm: integer = -2;
 
-{$ENDIF}
 //==============================================================================
 //
 // R_SetupFrame
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_SetupFrame(player: Pplayer_t);
+class procedure TRendererMainLocal.R_SetupFrame(APlayer: Pplayer_t);
 var
-  i: integer;
-{$IFDEF HEXEN}
-  intensity: integer;
-{$ENDIF}
-  cy: fixed_t;
+  LIndex: integer;
+  LCy: fixed_t;
 {$IFNDEF OPENGL}
-  dy, dy1: fixed_t;
+  LDy, LDy1: fixed_t;
 {$ENDIF}
-  sblocks: integer;
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  sec: Psector_t;
-  cm: integer;
-{$ENDIF}
-  vangle: angle_t;
+  LSblocks: integer;
+  LVangle: angle_t;
+  LRules: IRendererGameRules;
+  LBasemap: PByteArray;
 begin
-  viewplayer := player;
+  LRules := TRendererData.R_GameRules;
+  viewplayer := APlayer;
 
-  viewx := player.mo.x;
-  viewy := player.mo.y;
-{$IFDEF HEXEN}
-
-  if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(player)] <> 0) and not TGameSession.Paused then
-  begin
-    intensity := localQuakeHappening[displayplayer];
-    viewx := viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (intensity * 4)) - intensity * 2) * FRACUNIT;
-    viewy := viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (intensity * 4)) - intensity * 2) * FRACUNIT;
-  end;
-
-{$ENDIF}
-  shiftangle := player.lookdir2;
-  viewangle := player.mo.angle + shiftangle * DIR256TOANGLEUNIT + viewangleoffset;
-  extralight := player.extralight;
+  viewx := APlayer.mo.x;
+  viewy := APlayer.mo.y;
+  LRules.ApplyQuake(APlayer);
+  shiftangle := APlayer.lookdir2;
+  viewangle := APlayer.mo.angle + shiftangle * DIR256TOANGLEUNIT + viewangleoffset;
+  extralight := APlayer.extralight;
   renderlightscale := (SCREENWIDTH * LIGHTSCALEUNIT) div 320;
 
-  viewz := player.viewz;
+  viewz := APlayer.viewz;
 
   // JVAL: 20220309 - Reset R_PointToAngleEx
   pta_x := 0;
   pta_y := 0;
   pta_ret := 0;
 
-  R_AdjustTeleportZoom(player);
+  R_AdjustTeleportZoom(APlayer);
   R_AdjustChaseCamera;
-  TRendererEarthquake.R_AdjustGlobalEarthQuake(player);
+  TRendererEarthquake.R_AdjustGlobalEarthQuake(APlayer);
 
 {$IFNDEF OPENGL}
   viewsubsector := TRendererMain.R_PointInSubSector(viewx, viewy); // JVAL: 3d Floors
@@ -2417,57 +2334,54 @@ begin
   viewpitch := 0;
   absviewpitch := 0;
 {$ENDIF}
-{$IFDEF HEXEN}
-
-  skytopy := MAXLOOKDIR - player.lookdir;
-{$ENDIF}
+  LRules.SetupSkyTop(APlayer);
 //******************************
 // JVAL Enabled z axis shift
-  if zaxisshift and ((player.lookdir16 <> 0) or p_justspawned) and (viewangleoffset = 0) then
+  if zaxisshift and ((APlayer.lookdir16 <> 0) or p_justspawned) and (viewangleoffset = 0) then
   begin
-    sblocks := screenblocks;
-    if sblocks > 11 then
-      sblocks := 11;
-    cy := Round((viewheight + ((player.lookdir16 * sblocks) / 16) * SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
-    if centery <> cy then
+    LSblocks := screenblocks;
+    if LSblocks > 11 then
+      LSblocks := 11;
+    LCy := Round((viewheight + ((APlayer.lookdir16 * LSblocks) / 16) * SCREENHEIGHT / 1000) / 2);   // JVAL Smooth Look Up/Down
+    if centery <> LCy then
     begin
-      centery := cy;
+      centery := LCy;
       centeryfrac := centery * FRACUNIT;
 {$IFNDEF OPENGL}
       // Per frame while the player looks up or down: not through TRendererViewTables (it makes
       //  arrays), the same rows as there
-      dy := -centeryfrac - FRACUNIT div 2;
-      for i := 0 to viewheight - 1 do
+      LDy := -centeryfrac - FRACUNIT div 2;
+      for LIndex := 0 to viewheight - 1 do
       begin
-        dy := dy + FRACUNIT;
-        dy1 := abs(dy);
-        yslope[i] := TEngineFixedRoutines.FixedDiv(projectiony, dy1);
+        LDy := LDy + FRACUNIT;
+        LDy1 := abs(LDy);
+        yslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, LDy1);
 
         // JVAL: 20200430 - For slope lightmap
-        if dy1 < 4 * FRACUNIT then
-          slyslope[i] := TEngineFixedRoutines.FixedDiv(projectiony, 4 * FRACUNIT)
+        if LDy1 < 4 * FRACUNIT then
+          slyslope[LIndex] := TEngineFixedRoutines.FixedDiv(projectiony, 4 * FRACUNIT)
         else
-          slyslope[i] := yslope[i];
+          slyslope[LIndex] := yslope[LIndex];
       end;
 {$ENDIF}
 
     end;
 
 {$IFDEF OPENGL}
-    viewpitch := player.lookdir;
+    viewpitch := APlayer.lookdir;
     absviewpitch := abs(viewpitch);
 {$ELSE}
     if usefake3d then
-      R_Set3DLookup(player);
+      R_Set3DLookup(APlayer);
 {$ENDIF}
   end
   else
     p_justspawned := false;
 //******************************
 
-  vangle := viewangle div FRACUNIT;
-  viewsin := fixedsine[vangle];
-  viewcos := fixedcosine[vangle];
+  LVangle := viewangle div FRACUNIT;
+  viewsin := fixedsine[LVangle];
+  viewcos := fixedcosine[LVangle];
 {$IFNDEF OPENGL}
 {$IFDEF CPUX86}
   dviewsin := Sin(viewangle / $FFFFFFFF * 2 * pi);
@@ -2482,73 +2396,20 @@ begin
 {$ENDIF}
 {$ENDIF}
 
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  cm := -1;
-  if Psubsector_t(player.mo.subsector).sector.heightsec > -1 then
-  begin
-    sec := @sectors[Psubsector_t(player.mo.subsector).sector.heightsec];
-    if viewz < sec.floorheight then
-      cm := sec.bottommap
-    else if viewz > sec.ceilingheight then
-      cm := sec.topmap
-    else
-      cm := sec.midmap;
-  end;
-
-  if cm >= 0 then
-  begin
-    customcolormap := @customcolormaps[cm];
-    R_RecalcColormaps;
-    if cm <> lastcm then
-    begin
-      zlight := @customcolormap.zlight;
-      scalelight := @customcolormap.scalelight;
-      colormaps := customcolormap.colormap;
-{$IFNDEF OPENGL}
-      V_CalcColorMapPalette;
-{$ENDIF}
-      lastcm := cm;
-      recalctables32needed := true;
-    end;
-  end
-  else
-  begin
-    if cm <> lastcm then
-    begin
-      customcolormap := nil;
-      zlight := @def_zlight;
-      scalelight := @def_scalelight;
-      colormaps := def_colormaps;
-{$IFNDEF OPENGL}
-      V_CalcColorMapPalette;
-{$ENDIF}
-      lastcm := cm;
-      recalctables32needed := true;
-    end;
-  end;
-
-{$ENDIF}
-  fixedcolormapnum := player.fixedcolormap;
+  LRules.SetupSectorColormap(APlayer);
+  fixedcolormapnum := APlayer.fixedcolormap;
   if fixedcolormapnum <> 0 then
   begin
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
+    LBasemap := LRules.FixedColormapBase;
     fixedcolormap := PByteArray(
-      NativeInt(colormaps) + fixedcolormapnum * 256);
-{$ELSE}
-    if customcolormap <> nil then
-      fixedcolormap := PByteArray(
-        NativeInt(customcolormap.colormap) + fixedcolormapnum * 256)
-    else
-      fixedcolormap := PByteArray(
-        NativeInt(colormaps) + fixedcolormapnum * 256);
-{$ENDIF}
+      NativeInt(LBasemap) + fixedcolormapnum * 256);
 
 {$IFNDEF OPENGL}
     walllights := @scalelightfixed;
 {$ENDIF}
 
-    for i := 0 to MAXLIGHTSCALE - 1 do
-      scalelightfixed[i] := fixedcolormap;
+    for LIndex := 0 to MAXLIGHTSCALE - 1 do
+      scalelightfixed[LIndex] := fixedcolormap;
   end
   else
   begin
@@ -2564,9 +2425,9 @@ end;
 // R_SetViewAngleOffset
 //
 //==============================================================================
-class procedure TRendererMain.R_SetViewAngleOffset(const angle: angle_t);
+class procedure TRendererMain.R_SetViewAngleOffset(const AAngle: angle_t);
 begin
-  viewangleoffset := angle;
+  viewangleoffset := AAngle;
 end;
 
 //==============================================================================
@@ -2596,20 +2457,20 @@ end;
 // R_GetColormapLightLevel
 //
 //==============================================================================
-class function TRendererMain.R_GetColormapLightLevel(const cmap: PByteArray): fixed_t;
+class function TRendererMain.R_GetColormapLightLevel(const ACmap: PByteArray): fixed_t;
 var
-  m: integer;
+  LOffset: integer;
 begin
-  if cmap = nil then
+  if not Assigned(ACmap) then
     result := -1
   else
   begin
     // JVAL: Mars fog sectors
-    m := (NativeInt(cmap) - NativeInt(colormaps));
-    if (m >= 0) and (m <= NUMCOLORMAPS * 256) then
-      result := FRACUNIT - (NativeInt(cmap) - NativeInt(colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS
+    LOffset := (NativeInt(ACmap) - NativeInt(colormaps));
+    if (LOffset >= 0) and (LOffset <= NUMCOLORMAPS * 256) then
+      result := FRACUNIT - (NativeInt(ACmap) - NativeInt(colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS
     else
-      result := FRACUNIT - (NativeInt(cmap) - NativeInt(fog_colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS;
+      result := FRACUNIT - (NativeInt(ACmap) - NativeInt(fog_colormaps)) div 256 * FRACUNIT div NUMCOLORMAPS;
   end;
 end;
 
@@ -2618,28 +2479,28 @@ end;
 // R_GetColormap32
 //
 //==============================================================================
-class function TRendererMain.R_GetColormap32(const cmap: PByteArray): PLongWordArray;
+class function TRendererMain.R_GetColormap32(const ACmap: PByteArray): PLongWordArray;
 var
-  m: integer;
+  LOffset: integer;
 begin
 {$IFDEF DOOM}
   if fixedcolormapnum = INVERSECOLORMAP then
     result := @inversecolormap32
-  else if cmap = nil then
+  else if not Assigned(ACmap) then
 {$ELSE}
-  if cmap = nil then
+  if not Assigned(ACmap) then
 {$ENDIF}
     result := @colormaps32[6 * 256] // FuzzLight
   else
   begin
     // JVAL: Mars fog sectors
-    m := (NativeInt(cmap) - NativeInt(colormaps));
-    if (m >= 0) and (m <= NUMCOLORMAPS * 256) then
-      result := @colormaps32[m]
+    LOffset := (NativeInt(ACmap) - NativeInt(colormaps));
+    if (LOffset >= 0) and (LOffset <= NUMCOLORMAPS * 256) then
+      result := @colormaps32[LOffset]
     else
     begin
-      m := (NativeInt(cmap) - NativeInt(fog_colormaps));
-      result := @fog_colormaps32[m];
+      LOffset := (NativeInt(ACmap) - NativeInt(fog_colormaps));
+      result := @fog_colormaps32[LOffset];
     end;
   end;
 end;
@@ -2657,14 +2518,14 @@ var
 // R_Fake3DPrepare
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_Fake3DPrepare(player: Pplayer_t);
+class procedure TRendererMainLocal.R_Fake3DPrepare(APlayer: Pplayer_t);
 begin
-  if oldlookdir16 = player.lookdir16 then
+  if oldlookdir16 = APlayer.lookdir16 then
     Exit;
 
-  oldlookdir16 := player.lookdir16;
+  oldlookdir16 := APlayer.lookdir16;
 
-  viewplayer := player;
+  viewplayer := APlayer;
   TRendererMain.R_ExecuteSetViewSize;
 end;
 
@@ -2685,10 +2546,10 @@ end;
 // R_DoRenderPlayerView8_MultiThread
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(player: Pplayer_t);
+class procedure TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(APlayer: Pplayer_t);
 begin
-  R_Fake3DPrepare(player);
-  R_SetupFrame(player);
+  R_Fake3DPrepare(APlayer);
+  R_SetupFrame(APlayer);
   task_8bitlights := MT_ScheduleTask(@TRendererTrans8.R_Calc8bitTables);
   MT_ExecutePendingTask(task_8bitlights);
 
@@ -2697,7 +2558,7 @@ begin
   TRendererBsp.R_ClearDrawSegs;
   TRendererPlane.R_ClearPlanes;
   R_Wait3DLookup;
-  R_Fake3DAdjustPlanes(player);
+  R_Fake3DAdjustPlanes(APlayer);
   TRendererThings.R_ClearSprites;
 
   // Check for completed thread tasks
@@ -2766,10 +2627,10 @@ end;
 // R_DoRenderPlayerView32_MultiThread
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_DoRenderPlayerView32_MultiThread(player: Pplayer_t);
+class procedure TRendererMainLocal.R_DoRenderPlayerView32_MultiThread(APlayer: Pplayer_t);
 begin
-  R_Fake3DPrepare(player);
-  R_SetupFrame(player);
+  R_Fake3DPrepare(APlayer);
+  R_SetupFrame(APlayer);
   TRendererHires.R_CalcHiResTables_MultiThread;
 
   // Clear buffers.
@@ -2777,7 +2638,7 @@ begin
   TRendererBsp.R_ClearDrawSegs;
   TRendererPlane.R_ClearPlanes;
   R_Wait3DLookup;
-  R_Fake3DAdjustPlanes(player);
+  R_Fake3DAdjustPlanes(APlayer);
   TRendererThings.R_ClearSprites;
 
   // Check for completed thread tasks
@@ -2846,12 +2707,12 @@ end;
 // R_DoRenderPlayerView_SingleThread
 //
 //==============================================================================
-class procedure TRendererMainLocal.R_DoRenderPlayerView_SingleThread(player: Pplayer_t);
+class procedure TRendererMainLocal.R_DoRenderPlayerView_SingleThread(APlayer: Pplayer_t);
 begin
 {$IFNDEF OPENGL}
-  R_Fake3DPrepare(player);
+  R_Fake3DPrepare(APlayer);
 {$ENDIF}
-  R_SetupFrame(player);
+  R_SetupFrame(APlayer);
 
 {$IFNDEF OPENGL}
   TRendererTrans8.R_Calc8bitTables;
@@ -2865,7 +2726,7 @@ begin
 {$ENDIF}
   TRendererPlane.R_ClearPlanes;
 {$IFNDEF OPENGL}
-  R_Fake3DAdjustPlanes(player);
+  R_Fake3DAdjustPlanes(APlayer);
 {$ENDIF}
   TRendererThings.R_ClearSprites;
 
@@ -2889,7 +2750,7 @@ begin
   R_NetGame.Update;
 
 {$IFDEF OPENGL}
-  gld_DrawScene(player);
+  gld_DrawScene(APlayer);
 
   R_NetGame.Update;
 
@@ -2926,7 +2787,7 @@ end;
 // R_RenderPlayerView
 //
 //==============================================================================
-class procedure TRendererMain.R_RenderPlayerView(player: Pplayer_t);
+class procedure TRendererMain.R_RenderPlayerView(APlayer: Pplayer_t);
 begin
   // new render validcount
   Inc(rendervalidcount);
@@ -2938,13 +2799,13 @@ begin
   if usemultithread then
   begin
     if videomode = vm8bit then
-      TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(player)
+      TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(APlayer)
     else
-      TRendererMainLocal.R_DoRenderPlayerView32_MultiThread(player);
+      TRendererMainLocal.R_DoRenderPlayerView32_MultiThread(APlayer);
   end
   else
 {$ENDIF}
-    TRendererMainLocal.R_DoRenderPlayerView_SingleThread(player);
+    TRendererMainLocal.R_DoRenderPlayerView_SingleThread(APlayer);
 {$IFNDEF OPENGL}
   if zbufferactive then
     TRendererZBuffer.R_StopZBuffer;

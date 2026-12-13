@@ -1,18 +1,18 @@
-        c2 := vplj^;
+        LColor2 := LTarget^;
 
         // Color averaging
-        r2 := c2;
-        g2 := c2 shr 8;
-        b2 := c2 shr 16;
+        LRed2 := LColor2;
+        LGreen2 := LColor2 shr 8;
+        LBlue2 := LColor2 shr 16;
 
-        r := (cf2[r2] + rA) shr FRACBITS;
-        g := (cf2[g2] + gA) shr FRACBITS;
-        b := (cf2[b2] + bA) and $FF0000;
+        LRed := (LScaled[LRed2] + LRedBase) shr FRACBITS;
+        LGreen := (LScaled[LGreen2] + LGreenBase) shr FRACBITS;
+        LBlue := (LScaled[LBlue2] + LBlueBase) and $FF0000;
 
-        hrtp^ := r + g shl 8 + b;
+        LTable^ := LRed + LGreen shl 8 + LBlue;
 
-        inc(hrtp);
+        inc(LTable);
 {$IFNDEF LASTLOOP}
-        inc(vplj);
+        inc(LTarget);
 {$ENDIF}
 

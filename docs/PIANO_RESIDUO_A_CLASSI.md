@@ -243,3 +243,10 @@ Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `
 **Nota per i chiamanti**: in `IdTech1` e `Tests` i nomi di queste unit si scrivono qualificati; le omonime di altre unit (Radix, `Framework`, `Games`, copie `Old*` dei test) non sono state toccate.
 
 **Verifica sullo stato finale**: Win64 identico byte per byte a `b6f5943ca` per `Doom32`, `Heretic32`, `Hexen32`, `Strife32` e `Radix32` (conferma che ogni chiamata si lega alla stessa routine di prima); avvisi uguali per i 14 progetti di gioco compilati nella stessa cartella. **Stile**: le sei unit sono a norma (restavano i soli `S16` dell'`asm`, spariti con A8/A9); i chiamanti conservano le violazioni che avevano (righe minime durante le ondate in parallelo) e le righe lunghe (`S17`, informativa) aumentano.
+## 7. Esito del residuo di R1 e R2 (E14, diher, fuzz, `r_hires`)
+
+**Fatto** (2026-12-13): `r_diher` in `TRendererDiher`; `R_InitFuzzTable` (3 copie) in `TRendererColFzDrawers`; `r_hires` a norma con le palette nel profilo; E14 (parte fredda) con `IRendererGameRules` e una classe per gioco. Dettaglio in `IdTech1\Renderer\CLAUDE.md`.
+
+**Resta**: nei corpi la sola direttiva di `R_GetColormap32` (`inversecolormap32` di Doom: calda, lo spostamento costava un caricamento per colonna ed e' stato annullato); intorno a dichiarazioni intere, comprese `R_PointOnSideVanilla` (Doom) e `R_ChangeColormap` (Hexen).
+
+**Verifica**: build e `Prova-Costo`; golden, giochi, test e misura a coppie **non eseguiti**.
