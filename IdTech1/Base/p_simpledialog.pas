@@ -27,9 +27,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_simpledialog;
+{$I Doom32.inc}
 
 interface
 
@@ -41,7 +40,27 @@ uses
 // A_SimpleDialog
 //
 //==============================================================================
-procedure A_SimpleDialog(actor: Pmobj_t);
+procedure A_SimpleDialog(AActor: Pmobj_t);
+
+type
+  /// <summary>
+  ///   The simple dialogs of A_SimpleDialog as static methods with the names of the old free routines (issue #266): no
+  ///   virtual call and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  TSimpleDialogRoutines = class sealed
+  strict private
+    /// <summary>The text of a dialog, from a lump or from a file of the DIALOGS folder</summary>
+    class function P_SimpleDialogLoadText(const ALumpName: string): string; static;
+    /// <summary>Wraps a text to the width of the dialog</summary>
+    class function M_SimpleDialogDimMsg(AX, AY: integer; const AMessage: string): string; static;
+    /// <summary>Menu callback: shows the next dialog or closes the menu</summary>
+    class procedure M_SimpleDialogChoice(AChoice: Integer); static;
+    /// <summary>Menu callback: draws the current dialog</summary>
+    class procedure M_SimpleDialogDrawer; static;
+  public
+    /// <summary>Action function that opens the sequence of dialogs of the state parameters</summary>
+    class procedure A_SimpleDialog(AActor: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -71,40 +90,40 @@ const
 // P_SimpleDialogLoadText
 //
 //==============================================================================
-function P_SimpleDialogLoadText(const lumpname: string): string;
+class function TSimpleDialogRoutines.P_SimpleDialogLoadText(const ALumpName: string): string;
 var
-  lump: integer;
-  strm: TPakStream;
-  sl: TDStringList;
+  LLump: integer;
+  LStream: TPakStream;
+  LStrings: TDStringList;
 begin
-  if Length(lumpname) <= 8 then
+  if Length(ALumpName) <= 8 then
   begin
-    lump := TWadRoutines.W_CheckNumForName(lumpname);
-    if lump >= 0 then
+    LLump := TWadRoutines.W_CheckNumForName(ALumpName);
+    if LLump >= 0 then
     begin
-      Result := TWadRoutines.W_TextLumpNum(lump);
+      Result := TWadRoutines.W_TextLumpNum(LLump);
       Exit;
     end;
   end;
 
-  strm := TPakStream.Create(lumpname, pm_short, '', FOLDER_DIALOGS);
-  if strm.IOResult <> 0 then
+  LStream := TPakStream.Create(ALumpName, pm_short, '', FOLDER_DIALOGS);
+  if LStream.IOResult <> 0 then
   begin
-    strm.Free;
-    strm := TPakStream.Create(lumpname, pm_short, '');
-    if strm.IOResult <> 0 then
+    LStream.Free;
+    LStream := TPakStream.Create(ALumpName, pm_short, '');
+    if LStream.IOResult <> 0 then
     begin
-      strm.Free;
+      LStream.Free;
       Result := '';
       Exit;
     end;
   end;
 
-  sl := TDStringList.Create;
-  sl.LoadFromStream(strm);
-  Result := sl.Text;
-  sl.Free;
-  strm.Free;
+  LStrings := TDStringList.Create;
+  LStrings.LoadFromStream(LStream);
+  Result := LStrings.Text;
+  LStrings.Free;
+  LStream.Free;
 end;
 
 //==============================================================================
@@ -112,76 +131,76 @@ end;
 // M_SimpleDialogDimMsg
 //
 //==============================================================================
-function M_SimpleDialogDimMsg(x, y: integer; str: string): string;
+class function TSimpleDialogRoutines.M_SimpleDialogDimMsg(AX, AY: integer; const AMessage: string): string;
 var
-  maxwidth: integer;
-  i, j: integer;
-  lst, lst2: TDStringList;
-  line, s, s1, s2: string;
+  LMaxWidth: integer;
+  LIndex, LSubIndex: integer;
+  LLines, LWords: TDStringList;
+  LLine, LRow, LWord, LRest: string;
 
-  function _StringWidth(const s: string): integer;
+  function _StringWidth(const AText: string): integer;
   var
-    l: integer;
-    c: integer;
+    LCharIndex: integer;
+    LGlyph: integer;
   begin
-    result := 0;
-    for l := 1 to Length(s) do
+    Result := 0;
+    for LCharIndex := 1 to Length(AText) do
     begin
-      c := Ord(toupper(s[l])) - Ord(HU_FONTSTART);
-      if (c < 0) or (c >= HU_FONTSIZE) then
-        result := result + 4
+      LGlyph := Ord(toupper(AText[LCharIndex])) - Ord(HU_FONTSTART);
+      if (LGlyph < 0) or (LGlyph >= HU_FONTSIZE) then
+        Result := Result + 4
       else
-        result := result + hu_font[c].width;
+        Result := Result + hu_font[LGlyph].width;
     end;
   end;
 
 begin
-  maxwidth := 320 - 2 * x;
+  LMaxWidth := 320 - 2 * AX;
 
-  result := '';
+  Result := '';
 
-  if str = '' then
+  if AMessage = '' then
     exit;
 
-  lst := TDStringList.Create;
+  LLines := TDStringList.Create;
 
-  lst.Text := strupper(str);
+  LLines.Text := strupper(AMessage);
 
-  for i := 0 to lst.Count - 1 do
+  for LIndex := 0 to LLines.Count - 1 do
   begin
-    lst2 := TDStringList.Create;
-    s := lst.Strings[i];
+    LWords := TDStringList.Create;
+    LRow := LLines.Strings[LIndex];
     repeat
-      splitstring_ch(s, s1, s2);
-      lst2.Add(s1);
-      s := s2;
-    until s = '';
+      splitstring_ch(LRow, LWord, LRest);
+      LWords.Add(LWord);
+      LRow := LRest;
+    until LRow = '';
 
-    line := '';
-    for j := 0 to lst2.Count - 1 do
+    LLine := '';
+    for LSubIndex := 0 to LWords.Count - 1 do
     begin
-      if (_StringWidth(line + lst2.Strings[j]) <= maxwidth) or (line = '') then
+      if (_StringWidth(LLine + LWords.Strings[LSubIndex]) <= LMaxWidth) or (LLine = '') then
       begin
-        if line = '' then
-          line := lst2.Strings[j]
+        if LLine = '' then
+          LLine := LWords.Strings[LSubIndex]
         else
-          line := line + ' ' + lst2.Strings[j];
+          LLine := LLine + ' ' + LWords.Strings[LSubIndex];
       end
       else
       begin
-        result := result + line + #13#10;
-        line := lst2.Strings[j];
+        Result := Result + LLine + #13#10;
+        LLine := LWords.Strings[LSubIndex];
       end;
     end;
-    lst2.Free;
-    if line <> '' then
+    LWords.Free;
+    if LLine <> '' then
     begin
-      result := result + line;
+      Result := Result + LLine;
     end;
-      if i <> lst.Count - 1 then
-        result := result + #13#10;
+      if LIndex <> LLines.Count - 1 then
+        Result := Result + #13#10;
   end;
-  lst.Free;
+  LLines.Free;
 end;
 
 const
@@ -199,7 +218,7 @@ var
 // M_SimpleDialogChoice
 //
 //==============================================================================
-procedure M_SimpleDialogChoice(choice: Integer);
+class procedure TSimpleDialogRoutines.M_SimpleDialogChoice(AChoice: Integer);
 begin
   Inc(currentsimpledialog);
   if currentsimpledialog = numsimpledialogs then
@@ -213,13 +232,13 @@ end;
 // M_SimpleDialogDrawer
 //
 //==============================================================================
-procedure M_SimpleDialogDrawer;
+class procedure TSimpleDialogRoutines.M_SimpleDialogDrawer;
 var
-  str: string;
+  LMessage: string;
 begin
   V_DrawPatchTransparent(20, 10, SCN_FG, TWadRoutines.W_CacheLumpName('M_DIALOG', PU_STATIC), true);
-  str := M_SimpleDialogDimMsg(39, 17, P_SimpleDialogLoadText(simpledialoglumps[currentsimpledialog]));
-  TMenuRoutines.M_WriteText(39, 17, str);
+  LMessage := M_SimpleDialogDimMsg(39, 17, P_SimpleDialogLoadText(simpledialoglumps[currentsimpledialog]));
+  TMenuRoutines.M_WriteText(39, 17, LMessage);
 end;
 
 //==============================================================================
@@ -227,11 +246,11 @@ end;
 // A_SimpleDialog
 //
 //==============================================================================
-procedure A_SimpleDialog(actor: Pmobj_t);
+class procedure TSimpleDialogRoutines.A_SimpleDialog(AActor: Pmobj_t);
 var
-  i, cnt: integer;
-  pmi: Pmenuitem_t;
-  sndid: integer;
+  LIndex, LCount: integer;
+  LMenuItem: Pmenuitem_t;
+  LSoundId: integer;
 begin
   if menuactive or TGameSession.NetGame then
     exit;
@@ -239,55 +258,60 @@ begin
   if TGameSession.DemoPlayback or TGameSession.DemoRecording then
     exit;
 
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  cnt := actor.state.params.Count;
-  if cnt > MAXSIMPLEDIALOGMENUITEMS then
-    cnt := MAXSIMPLEDIALOGMENUITEMS;
+  LCount := AActor.state.params.Count;
+  if LCount > MAXSIMPLEDIALOGMENUITEMS then
+    LCount := MAXSIMPLEDIALOGMENUITEMS;
 
-  numsimpledialogs := cnt;
+  numsimpledialogs := LCount;
   currentsimpledialog := 0;
 
   // Generate the menu sequence
-  pmi := @simpledialogmenuitems[0];
-  for i := 0 to cnt - 1 do
+  LMenuItem := @simpledialogmenuitems[0];
+  for LIndex := 0 to LCount - 1 do
   begin
-    pmi.status := 1;
-    pmi.name := '';
-    pmi.cmd := '';
-    pmi.routine := @M_SimpleDialogChoice;
-    pmi.pBoolVal := nil;
-    pmi.alphaKey := ' ';
-    Inc(pmi);
+    LMenuItem.status := 1;
+    LMenuItem.name := '';
+    LMenuItem.cmd := '';
+    LMenuItem.routine := @M_SimpleDialogChoice;
+    LMenuItem.pBoolVal := nil;
+    LMenuItem.alphaKey := ' ';
+    Inc(LMenuItem);
 
-    simpledialoglumps[i] := actor.state.params.StrVal[i];
+    simpledialoglumps[LIndex] := AActor.state.params.StrVal[LIndex];
 
-    simpledialogmenus[i].numitems := 1;
-    simpledialogmenus[i].prevMenu := nil;
-    simpledialogmenus[i].leftMenu := nil;
-    simpledialogmenus[i].rightMenu := nil;
-    simpledialogmenus[i].menuitems := Pmenuitem_tArray(@simpledialogmenuitems[i]);
-    simpledialogmenus[i].drawproc := @M_SimpleDialogDrawer;  // draw routine
-    simpledialogmenus[i].x := 0;
-    simpledialogmenus[i].y := 0;
-    simpledialogmenus[i].lastOn := 0;
-    simpledialogmenus[i].itemheight := 10;
-    simpledialogmenus[i].runonselect := true;
+    simpledialogmenus[LIndex].numitems := 1;
+    simpledialogmenus[LIndex].prevMenu := nil;
+    simpledialogmenus[LIndex].leftMenu := nil;
+    simpledialogmenus[LIndex].rightMenu := nil;
+    simpledialogmenus[LIndex].menuitems := Pmenuitem_tArray(@simpledialogmenuitems[LIndex]);
+    simpledialogmenus[LIndex].drawproc := @M_SimpleDialogDrawer;  // draw routine
+    simpledialogmenus[LIndex].x := 0;
+    simpledialogmenus[LIndex].y := 0;
+    simpledialogmenus[LIndex].lastOn := 0;
+    simpledialogmenus[LIndex].itemheight := 10;
+    simpledialogmenus[LIndex].runonselect := true;
   end;
 
   TMenuRoutines.M_StartControlPanel;
 {$IFDEF DOOM_OR_STRIFE}
-  sndid := Ord(sfx_swtchn);
+  LSoundId := Ord(sfx_swtchn);
 {$ENDIF}
 {$IFDEF HERETIC}
-  sndid := Ord(sfx_dorcls);
+  LSoundId := Ord(sfx_dorcls);
 {$ENDIF}
 {$IFDEF HEXEN}
-  sndid := Ord(SFX_DOOR_LIGHT_CLOSE);
+  LSoundId := Ord(SFX_DOOR_LIGHT_CLOSE);
 {$ENDIF}
-  TSoundRoutines.S_StartSound(nil, sndid);
+  TSoundRoutines.S_StartSound(nil, LSoundId);
   currentMenu := @simpledialogmenus[0];
+end;
+
+procedure A_SimpleDialog(AActor: Pmobj_t);
+begin
+  TSimpleDialogRoutines.A_SimpleDialog(AActor);
 end;
 
 end.
