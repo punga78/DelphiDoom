@@ -146,7 +146,7 @@ class function TFloorRoutines.T_MovePlane(sector: Psector_t; speed: fixed_t; des
   crush: boolean; floorOrCeiling: integer; direction: integer): result_e;
 begin
   case PlaneMove(sector, speed, dest, crush, floorOrCeiling, direction,
-    FloorPlaneRules) of
+    TFloorThinkerRoutines.FloorPlaneRules) of
     TPlaneMoveResult.Crushed:
       result := crushed;
     TPlaneMoveResult.PastDest:
@@ -179,7 +179,7 @@ begin
     floor.sector.floordata := nil;
 
     // what the kind of the floor changes in its sector (TFloorMachine, IdTech1\Thinkers)
-    actions := TFloorMachine.Arrival(FloorKindOf(floor._type), floor.direction);
+    actions := TFloorMachine.Arrival(TFloorThinkerRoutines.FloorKindOf(floor._type), floor.direction);
     if actions <> [] then
     begin
       if TFloorAction.TransferSpecial in actions then
@@ -325,7 +325,7 @@ var
 begin
   secnum := -1;
   result := 0;
-  kind := FloorKindOf(floortype);
+  kind := TFloorThinkerRoutines.FloorKindOf(floortype);
   profile := FloorProfile;
   repeat
     secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
@@ -359,7 +359,7 @@ begin
 
       if plan.Target = TFloorTarget.ShortestTexture then
       begin
-        modern := FloorModernEngine;
+        modern := TFloorThinkerRoutines.FloorModernEngine;
         minsize := TFloorMachine.TextureStartSize(modern);
         for i := 0 to sec.linecount - 1 do
         begin
@@ -527,7 +527,7 @@ begin
     floor.thinker._function.acp1 := @T_MoveFloor;
     // speed, step, direction and crushing of the kind with the rules of the
     // game and of the version of the engine (TFloorMachine, IdTech1\Thinkers)
-    plan := TFloorMachine.StairPlan(StairKindOf(_type), FloorModernEngine, FloorProfile);
+    plan := TFloorMachine.StairPlan(TFloorThinkerRoutines.StairKindOf(_type), TFloorThinkerRoutines.FloorModernEngine, FloorProfile);
     speed := plan.Speed;
     stairsize := plan.StepSize;
     if plan.ClearFirstTag then
@@ -688,7 +688,7 @@ var
   i: integer;
   floor: Pfloormove_t;
 begin
-  if FloorModernEngine then
+  if TFloorThinkerRoutines.FloorModernEngine then
   begin
     result := TFloorLocalRoutines.EV_DoDonut2(line);
     exit;
