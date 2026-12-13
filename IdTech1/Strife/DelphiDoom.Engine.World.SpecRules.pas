@@ -1591,7 +1591,7 @@ begin
           207:
             begin
               // killough 2/16/98: W1 silent teleporter (normal kind)
-              if EV_SilentTeleport(line, side, thing) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
                 line.special := 0;
             end;
 
@@ -1650,14 +1650,14 @@ begin
             begin
               //jff 3/6/98 make fit within DCK's 256 linedef types
               // killough 2/16/98: W1 silent teleporter (linedef-linedef kind)
-              if EV_SilentLineTeleport(line, side, thing, false) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false) <> 0 then
                 line.special := 0;
             end;
 
           262:
             begin
               //jff 4/14/98 add silent line-line reversed
-              if EV_SilentLineTeleport(line, side, thing, true) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true) <> 0 then
                 line.special := 0;
             end;
 
@@ -1665,7 +1665,7 @@ begin
             begin
             //jff 4/14/98 add monster-only silent line-line reversed
               if thing.player = nil then
-                if EV_SilentLineTeleport(line, side, thing, true) <> 0 then
+                if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true) <> 0 then
                   line.special := 0;
             end;
 
@@ -1673,14 +1673,14 @@ begin
             begin
               //jff 4/14/98 add monster-only silent line-line
               if thing.player = nil then
-                if EV_SilentLineTeleport(line, side, thing, false) <> 0 then
+                if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false) <> 0 then
                   line.special := 0;
             end;
 
           268: //jff 4/14/98 add monster-only silent
             begin
               if thing.player = nil then
-                if EV_SilentTeleport(line, side, thing) <> 0 then
+                if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
                   line.special := 0;
             end;
 
@@ -1789,7 +1789,7 @@ begin
           208:
             begin
               // killough 2/16/98: WR silent teleporter (normal kind)
-              EV_SilentTeleport(line, side, thing);
+              TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing);
             end;
 
           212:
@@ -1849,34 +1849,34 @@ begin
             begin
               //jff 3/6/98 make fit within DCK's 256 linedef types
               // killough 2/16/98: WR silent teleporter (linedef-linedef kind)
-              EV_SilentLineTeleport(line, side, thing, false);
+              TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false);
             end;
 
           263:
             begin
               //jff 4/14/98 add silent line-line reversed
-              EV_SilentLineTeleport(line, side, thing, true);
+              TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true);
             end;
 
           265:
             begin
               //jff 4/14/98 add monster-only silent line-line reversed
               if thing.player = nil then
-                EV_SilentLineTeleport(line, side, thing, true);
+                TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true);
             end;
 
           267:
             begin
               //jff 4/14/98 add monster-only silent line-line
               if thing.player = nil then
-                EV_SilentLineTeleport(line, side, thing, false);
+                TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false);
             end;
 
           269:
             begin
               //jff 4/14/98 add monster-only silent
               if thing.player = nil then
-                EV_SilentTeleport(line, side, thing);
+                TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing);
             end;
 
             //jff 1/29/98 end of added WR linedef types

@@ -974,7 +974,7 @@ begin
             begin
               // killough 1/31/98: silent teleporter
               //jff 209 S1 SilentTeleport
-              if EV_SilentTeleport(line, side, thing) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
                 P_ChangeSwitchTexture(line, false);
             end;
 
@@ -1216,7 +1216,7 @@ begin
             begin
               // killough 1/31/98: silent teleporter
               //jff 210 SR SilentTeleport
-              if EV_SilentTeleport(line, side, thing) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 

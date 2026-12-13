@@ -43,19 +43,28 @@ uses
   p_mobj_h,
   r_defs;
 
-//==============================================================================
-//
-// EV_SilentTeleport
-//
-//==============================================================================
-function EV_SilentTeleport(line: Pline_t; side: integer; thing: Pmobj_t): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSilentTeleportRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // EV_SilentTeleport
+    //
+    //==============================================================================
+    class function EV_SilentTeleport(line: Pline_t; side: integer; thing: Pmobj_t): integer; static;
+    //==============================================================================
+    //
+    // EV_SilentLineTeleport
+    //
+    //==============================================================================
+    class function EV_SilentLineTeleport(line: Pline_t; side: integer; thing: Pmobj_t; reverse: boolean): integer; static;
+  end;
 
-//==============================================================================
-//
-// EV_SilentLineTeleport
-//
-//==============================================================================
-function EV_SilentLineTeleport(line: Pline_t; side: integer; thing: Pmobj_t; reverse: boolean): integer;
 
 implementation
 
@@ -86,7 +95,7 @@ uses
 // Primarily for rooms-over-rooms etc.
 //
 //==============================================================================
-function EV_SilentTeleport(line: Pline_t; side: integer; thing: Pmobj_t): integer;
+class function TSilentTeleportRoutines.EV_SilentTeleport(line: Pline_t; side: integer; thing: Pmobj_t): integer;
 var
   i: integer;
   m: Pmobj_t;
@@ -200,7 +209,7 @@ end;
 // EV_SilentLineTeleport
 //
 //==============================================================================
-function EV_SilentLineTeleport(line: Pline_t; side: integer; thing: Pmobj_t; reverse: boolean): integer;
+class function TSilentTeleportRoutines.EV_SilentLineTeleport(line: Pline_t; side: integer; thing: Pmobj_t; reverse: boolean): integer;
 var
   i: integer;
   l: Pline_t;
