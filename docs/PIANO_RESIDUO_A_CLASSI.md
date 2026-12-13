@@ -231,3 +231,11 @@ Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `
 - `Converti-Renderer.ps1 -CallerDirs` riscrive anche le chiamate a un omonimo dichiarato in un'altra unit (qui il `P_MobjThinker` di `Tests.Thinkers.OldList` usato da `Tests.Thinkers.List`).
 
 **Verifica** (Win32 Release, base `e0ccbbc64`, nessun programma eseguito): `Prova-Costo` su `Doom32` e `Heretic32` nessuna routine di dimensione diversa (l'unica voce e' l'informazione di tipo di `TMobjList`, +112 byte per i due metodi di classe, che sposta il codice seguente); istruzioni di nove routine per tic uguali (`Confronta-Routine.ps1`); ordine di inizializzazione invariato; avvisi uguali riga per riga sui progetti compilati.
+
+## 7. Esito del residuo di R1 e R2 (E14, diher, fuzz, `r_hires`)
+
+**Fatto** (2026-12-13): `r_diher` in `TRendererDiher`; `R_InitFuzzTable` (3 copie) in `TRendererColFzDrawers`; `r_hires` a norma con le palette nel profilo; E14 (parte fredda) con `IRendererGameRules` e una classe per gioco. Dettaglio in `IdTech1\Renderer\CLAUDE.md`.
+
+**Resta**: nei corpi la sola direttiva di `R_GetColormap32` (`inversecolormap32` di Doom: calda, lo spostamento costava un caricamento per colonna ed e' stato annullato); intorno a dichiarazioni intere, comprese `R_PointOnSideVanilla` (Doom) e `R_ChangeColormap` (Hexen).
+
+**Verifica**: build e `Prova-Costo`; golden, giochi, test e misura a coppie **non eseguiti**.
