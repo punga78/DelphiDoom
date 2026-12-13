@@ -73,6 +73,10 @@ type
     /// <inheritdoc/>
     function ConsoleCommand: Boolean;
     /// <inheritdoc/>
+    function CrosshairPlayer: Integer;
+    /// <inheritdoc/>
+    function LastAttacker: Integer;
+    /// <inheritdoc/>
     function IsRunning: Boolean;
   end;
 
@@ -178,6 +182,20 @@ end;
 function TQ3ClientGame.ConsoleCommand: Boolean;
 begin
   Result := Assigned(FMachine) and (FMachine.Call(CG_CONSOLE_COMMAND, []) <> 0);
+end;
+
+function TQ3ClientGame.CrosshairPlayer: Integer;
+begin
+  Result := -1;
+  if Assigned(FMachine) then
+    Result := FMachine.Call(CG_CROSSHAIR_PLAYER, []);
+end;
+
+function TQ3ClientGame.LastAttacker: Integer;
+begin
+  Result := -1;
+  if Assigned(FMachine) then
+    Result := FMachine.Call(CG_LAST_ATTACKER, []);
 end;
 
 function TQ3ClientGame.IsRunning: Boolean;

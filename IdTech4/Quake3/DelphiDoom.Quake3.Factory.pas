@@ -44,6 +44,8 @@ type
     class function NotifySecondsOf(const ACVars: IQ3CVarSystem): TFunc<Single>; static;
     class function PhaseOf(const AServer: TQ3DedicatedServer): TFunc<TQ3DummyClientPhase>; static;
     class function ReliableCommandOf(const AServer: TQ3DedicatedServer): TProc<AnsiString>; static;
+    class function CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
+    class function LastAttackerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>; static;
   end;
 
 implementation
@@ -129,6 +131,29 @@ begin
     procedure(AText: AnsiString)
     begin
       AServer.Parts.Dummy.State.AddReliableCommand(AText);
+    end;
+end;
+
+// cgame is made after the chat line: it is looked for when the command runs
+class function TQuake3Factory.CrosshairPlayerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>;
+begin
+  Result :=
+    function: Integer
+    begin
+      Result := -1;
+      if Assigned(AServer.Parts.ClientGame) then
+        Result := AServer.Parts.ClientGame.CrosshairPlayer;
+    end;
+end;
+
+class function TQuake3Factory.LastAttackerOf(const AServer: TQ3DedicatedServer): TFunc<Integer>;
+begin
+  Result :=
+    function: Integer
+    begin
+      Result := -1;
+      if Assigned(AServer.Parts.ClientGame) then
+        Result := AServer.Parts.ClientGame.LastAttacker;
     end;
 end;
 
@@ -434,12 +459,15 @@ begin
           LEvents := LConsoleInput;
           // CL_KeyEvent: Esc closes the chat line before the console, which takes the other keys first
           LChatInput := TQ3ChatInput.Create(LEvents, LServer.Parts.ClientKeys, LServer.Parts.ConsoleLine,
-            PhaseOf(LServer), ReliableCommandOf(LServer), AClipboard);
+            PhaseOf(LServer), ReliableCommandOf(LServer), AClipboard, CrosshairPlayerOf(LServer),
+            LastAttackerOf(LServer));
           LServer.Parts.ChatLine := LChatInput;
           LEvents := LChatInput;
           // Con_Init
           LServer.Parts.ClientConsole.Commands.AddCommand('messagemode', LChatInput.MessageMode);
           LServer.Parts.ClientConsole.Commands.AddCommand('messagemode2', LChatInput.MessageModeTeam);
+          LServer.Parts.ClientConsole.Commands.AddCommand('messagemode3', LChatInput.MessageModeCrosshair);
+          LServer.Parts.ClientConsole.Commands.AddCommand('messagemode4', LChatInput.MessageModeAttacker);
         end;
         LServer.Parts.Screen := AScreenOpener(LEvents);
         // CL_InitInput: "centerview"

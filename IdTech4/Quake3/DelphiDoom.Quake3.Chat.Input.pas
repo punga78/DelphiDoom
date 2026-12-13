@@ -3,8 +3,9 @@
 {  DelphiDoom: Quake III program - the chat line typed in the game            }
 {                                                                              }
 {  Based on the Quake III Arena GPL Source Code (id Software):                }
-{  Con_MessageMode_f, Con_MessageMode2_f (cl_console.c), Message_Key,         }
-{  CL_KeyEvent, CL_CharEvent (cl_keys.c).                                     }
+{  Con_MessageMode_f, Con_MessageMode2_f, Con_MessageMode3_f,                 }
+{  Con_MessageMode4_f (cl_console.c), Message_Key, CL_KeyEvent, CL_CharEvent  }
+{  (cl_keys.c).                                                               }
 {  Copyright (C) 1999-2005 Id Software, Inc. This unit is derived from the    }
 {  Quake III Arena source code and is therefore available under the GNU       }
 {  General Public License, version 2 or (at your option) any later version.   }
@@ -24,15 +25,18 @@ type
   /// <summary>
   ///   Stands before the console and the input of the game. While the chat line is up (KEYCATCH_MESSAGE of the
   ///   keys of the client) the presses of keys and buttons and the wheel stop here; releases, focus and quit go
-  ///   on. Enter sends the line as "say" or "say_team" (only in a game, and only if something was typed) and
-  ///   closes; Esc closes, also with the console open. An open console takes all the other keys first
+  ///   on. Enter sends the line as "say", "say_team" or "tell" to one player (only in a game, and only if something
+  ///   was typed) and closes; Esc closes, also with the console open. An open console takes all the other keys first
   /// </summary>
   TQ3ChatInput = class(TInterfacedObject, IGameHostEventSink, IQ3ChatState, IQ3ChatLine)
   strict private
     const
-      // chatField.widthInChars of messagemode and of messagemode2
+      // chatField.widthInChars of messagemode (also 3 and 4) and of messagemode2
       SAY_WIDTH = 30;
       TEAM_WIDTH = 25;
+      MAX_CLIENTS = 64;
+      // chat_playerNum of a line that is not for one player
+      NO_PLAYER = -1;
     type
       TKeys = set of Byte;
     var
@@ -44,6 +48,9 @@ type
       FClipboard: IClipboardText;
       FField: TQ3ConsoleField;
       FTeam: Boolean;
+      FPlayer: Integer;
+      FCrosshairPlayer: TFunc<Integer>;
+      FLastAttacker: TFunc<Integer>;
       // keys pressed for the chat and not yet let go: their repeats never reach the game
       FSwallowed: TKeys;
     procedure KeyDown(const AEvent: TGameHostEvent);
@@ -52,21 +59,32 @@ type
     procedure Submit;
     procedure Close;
     procedure Toggle(ATeam: Boolean);
+    procedure ToggleToPlayer(const APlayer: TFunc<Integer>);
     class function IsSwallowable(AKey: Integer): Boolean; static;
   public
     /// <summary>
     ///   ANext takes what the chat does not; AKeys holds the key catchers; AConsole says whether the console is
     ///   open; APhase says how far the client is; ASend adds a reliable command; AClipboard (optional: without it
-    ///   nothing is pasted) is what Ctrl+V reads. EArgumentNilException if one of the others is missing
+    ///   nothing is pasted) is what Ctrl+V reads; ACrosshairPlayer and ALastAttacker (optional: without them the
+    ///   two commands do nothing) give the client number of messagemode3 and messagemode4. EArgumentNilException
+    ///   if one of the required ones is missing
     /// </summary>
     constructor Create(const ANext: IGameHostEventSink; const AKeys: IQ3HostKeys; const AConsole: IQ3ConsoleState;
       const APhase: TFunc<TQ3DummyClientPhase>; const ASend: TProc<AnsiString>;
-      const AClipboard: IClipboardText = nil);
+      const AClipboard: IClipboardText = nil; const ACrosshairPlayer: TFunc<Integer> = nil;
+      const ALastAttacker: TFunc<Integer> = nil);
     destructor Destroy; override;
     /// <summary>The command "messagemode": the chat to everybody comes up, or goes away if a chat is up</summary>
     procedure MessageMode;
     /// <summary>The command "messagemode2": the same towards the team</summary>
     procedure MessageModeTeam;
+    /// <summary>
+    ///   The command "messagemode3": the chat to the player in the crosshair. With no player (or a number out of
+    ///   the clients) nothing comes up or goes away, and a line already up is for everybody or the team again
+    /// </summary>
+    procedure MessageModeCrosshair;
+    /// <summary>The command "messagemode4": the same towards who hit the player last</summary>
+    procedure MessageModeAttacker;
     /// <inheritdoc/>
     procedure Post(const AEvent: TGameHostEvent);
     /// <inheritdoc/>
@@ -86,7 +104,7 @@ uses
 
 constructor TQ3ChatInput.Create(const ANext: IGameHostEventSink; const AKeys: IQ3HostKeys;
   const AConsole: IQ3ConsoleState; const APhase: TFunc<TQ3DummyClientPhase>; const ASend: TProc<AnsiString>;
-  const AClipboard: IClipboardText);
+  const AClipboard: IClipboardText; const ACrosshairPlayer: TFunc<Integer>; const ALastAttacker: TFunc<Integer>);
 begin
   inherited Create;
   if not Assigned(ANext) then
@@ -105,6 +123,9 @@ begin
   FPhase := APhase;
   FSend := ASend;
   FClipboard := AClipboard;
+  FCrosshairPlayer := ACrosshairPlayer;
+  FLastAttacker := ALastAttacker;
+  FPlayer := NO_PLAYER;
   FField := TQ3ConsoleField.Create;
 end;
 
@@ -148,12 +169,36 @@ end;
 
 procedure TQ3ChatInput.MessageMode;
 begin
+  FPlayer := NO_PLAYER;
   Toggle(False);
 end;
 
 procedure TQ3ChatInput.MessageModeTeam;
 begin
+  FPlayer := NO_PLAYER;
   Toggle(True);
+end;
+
+// Con_MessageMode3_f: chat_playerNum is written even when the command then does nothing
+procedure TQ3ChatInput.ToggleToPlayer(const APlayer: TFunc<Integer>);
+begin
+  if not Assigned(APlayer) then
+    Exit;
+  FPlayer := APlayer();
+  if (FPlayer < 0) or (FPlayer >= MAX_CLIENTS) then
+    FPlayer := NO_PLAYER
+  else
+    Toggle(False);
+end;
+
+procedure TQ3ChatInput.MessageModeCrosshair;
+begin
+  ToggleToPlayer(FCrosshairPlayer);
+end;
+
+procedure TQ3ChatInput.MessageModeAttacker;
+begin
+  ToggleToPlayer(FLastAttacker);
 end;
 
 procedure TQ3ChatInput.Close;
@@ -165,10 +210,18 @@ end;
 procedure TQ3ChatInput.Submit;
 const
   SAY_COMMANDS: array[Boolean] of AnsiString = ('say', 'say_team');
+var
+  LCommand: AnsiString;
 begin
   // CL_AddReliableCommand, not the command buffer: the text is not parsed here
   if (FField.Text <> '') and (FPhase() = TQ3DummyClientPhase.Playing) then
-    FSend(SAY_COMMANDS[FTeam] + ' "' + FField.Text + '"' + #10);
+  begin
+    if FPlayer <> NO_PLAYER then
+      LCommand := 'tell ' + AnsiString(IntToStr(FPlayer))
+    else
+      LCommand := SAY_COMMANDS[FTeam];
+    FSend(LCommand + ' "' + FField.Text + '"' + #10);
+  end;
   Close;
 end;
 

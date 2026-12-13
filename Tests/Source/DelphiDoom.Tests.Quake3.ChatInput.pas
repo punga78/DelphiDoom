@@ -36,6 +36,8 @@ type
     FConsoleState: IQ3ConsoleState;
     FClipboard: TQ3FakeClipboardText;
     FClipboardKeeper: IClipboardText;
+    FCrosshair: Integer;
+    FAttacker: Integer;
     procedure Send(AKind: TGameHostEventKind; AKey: Integer; AScanCode: Integer = 0; ACharacter: Cardinal = 0;
       AModifiers: TGameHostModifiers = []);
     procedure Press(AKey: Integer; ACharacter: Cardinal = 0);
@@ -84,6 +86,23 @@ type
     procedure EscConLaConsoleApertaDovrebbeChiuderePrimaLaChat;
     [Test]
     procedure IlFuocoPersoNonDovrebbeChiudereLaChat;
+    [Test]
+    procedure MessageMode3DovrebbeMandareTellAChiStaNelMirino;
+    [Test]
+    procedure MessageMode4DovrebbeMandareTellAChiHaColpito;
+    [TestCase('nessuno', '-1,False')]
+    [TestCase('primo', '0,True')]
+    [TestCase('ultimo', '63,True')]
+    [TestCase('oltre', '64,False')]
+    procedure MessageMode3DovrebbeAprireSoloConUnClientValido(APlayer: Integer; AOpens: Boolean);
+    [Test]
+    procedure UnBersaglioNonValidoDovrebbeLasciareLaChatDiSquadra;
+    [Test]
+    procedure UnBersaglioNonValidoDovrebbeTogliereIlDestinatarioAllaRigaAperta;
+    [Test]
+    procedure MessageMode3ConLaChatApertaDovrebbeChiuderla;
+    [Test]
+    procedure MessageModeDopoMessageMode3DovrebbeTornareATutti;
   end;
 
 implementation
@@ -123,7 +142,15 @@ begin
     procedure(AText: AnsiString)
     begin
       FSent := FSent + string(AText);
-    end, FClipboardKeeper);
+    end, FClipboardKeeper,
+    function: Integer
+    begin
+      Result := FCrosshair;
+    end,
+    function: Integer
+    begin
+      Result := FAttacker;
+    end);
   FSink := FChat;
 end;
 
@@ -382,6 +409,80 @@ begin
   FSink.Post(LEvent);
   Assert.IsTrue(FChat.IsActive);
   Assert.AreEqual<Integer>(1, FEvents.Count);
+end;
+
+procedure TTestQ3ChatInput.MessageMode3DovrebbeMandareTellAChiStaNelMirino;
+begin
+  FCrosshair := 3;
+  FAttacker := 7;
+  FChat.MessageModeCrosshair;
+  Assert.IsTrue(FChat.IsActive);
+  // il prompt resta "say:"
+  Assert.IsFalse(FChat.IsTeam);
+  Write('ciao');
+  Press(VK_RETURN, 13);
+  Assert.AreEqual('tell 3 "ciao"'#10, FSent);
+  Assert.IsFalse(FChat.IsActive);
+end;
+
+procedure TTestQ3ChatInput.MessageMode4DovrebbeMandareTellAChiHaColpito;
+begin
+  FCrosshair := 3;
+  FAttacker := 7;
+  FChat.MessageModeAttacker;
+  Write('ahi');
+  Press(VK_RETURN, 13);
+  Assert.AreEqual('tell 7 "ahi"'#10, FSent);
+end;
+
+procedure TTestQ3ChatInput.MessageMode3DovrebbeAprireSoloConUnClientValido(APlayer: Integer; AOpens: Boolean);
+begin
+  FCrosshair := APlayer;
+  FChat.MessageModeCrosshair;
+  Assert.AreEqual(AOpens, FChat.IsActive);
+end;
+
+procedure TTestQ3ChatInput.UnBersaglioNonValidoDovrebbeLasciareLaChatDiSquadra;
+begin
+  FChat.MessageModeTeam;
+  Write('qui');
+  FCrosshair := -1;
+  FChat.MessageModeCrosshair;
+  Assert.IsTrue(FChat.IsActive);
+  Assert.IsTrue(FChat.IsTeam);
+  Assert.AreEqual('qui', Text);
+  Press(VK_RETURN, 13);
+  Assert.AreEqual('say_team "qui"'#10, FSent);
+end;
+
+procedure TTestQ3ChatInput.UnBersaglioNonValidoDovrebbeTogliereIlDestinatarioAllaRigaAperta;
+begin
+  FCrosshair := 3;
+  FChat.MessageModeCrosshair;
+  Write('a');
+  FAttacker := -1;
+  FChat.MessageModeAttacker;
+  Press(VK_RETURN, 13);
+  Assert.AreEqual('say "a"'#10, FSent);
+end;
+
+procedure TTestQ3ChatInput.MessageMode3ConLaChatApertaDovrebbeChiuderla;
+begin
+  FChat.MessageMode;
+  FCrosshair := 2;
+  FChat.MessageModeCrosshair;
+  Assert.IsFalse(FChat.IsActive);
+end;
+
+procedure TTestQ3ChatInput.MessageModeDopoMessageMode3DovrebbeTornareATutti;
+begin
+  FCrosshair := 3;
+  FChat.MessageModeCrosshair;
+  Press(VK_ESCAPE, 27);
+  FChat.MessageMode;
+  Write('b');
+  Press(VK_RETURN, 13);
+  Assert.AreEqual('say "b"'#10, FSent);
 end;
 
 initialization

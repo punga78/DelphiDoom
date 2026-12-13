@@ -125,3 +125,4 @@ Parita' sul vero C: `Com_HashKey`, `CL_WritePacket` e i quattro codificatori (`n
 |---|---|
 | `CL_InitCGame`, `CL_CGameRendering`, `CL_ShutdownCGame` | `TQ3ClientGame.Start`, `Draw`, `Stop` (`IQ3ClientGame`) |
 | `CL_GameCommand` | `TQ3ClientGame.ConsoleCommand` |
+| `VM_Call( cgvm, CG_CROSSHAIR_PLAYER )`, `CG_LAST_ATTACKER` | `TQ3ClientGame.CrosshairPlayer`, `LastAttacker` (-1 senza cgame) |

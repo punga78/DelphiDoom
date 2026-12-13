@@ -420,6 +420,7 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - scrivere `ciao` + **Invio**: la riga sparisce e il messaggio `Dummy: ciao` compare nel terminale e in alto; Invio su riga vuota chiude senza mandare nulla;
   - riaprire con T, scrivere qualcosa, **Esc**: la riga sparisce, il programma **non esce** (anche tenendo Esc un secondo); un secondo Esc esce;
   - tenendo W premuto aprire la chat con T e poi lasciare W: il giocatore si ferma;
+  - **chat a un giocatore** (serve un bersaglio: `+addbot Sarge 1`): `/bind y messagemode3` e `/bind u messagemode4`; con il bot nel mirino Y apre `say:` e Invio manda un messaggio privato al bot (`tell`); senza nessuno nel mirino da piu' di un secondo Y non fa nulla; U non fa nulla finche' nessuno ha colpito il giocatore, dopo un colpo del bot apre `say:` e il messaggio va a lui; nessun `Unknown command` per `tell`;
   - `/bind y messagemode2` in console, poi Y: compare `say_team:`; Invio manda la chat di squadra (in `g_gametype 0` qagame la tratta come chat a tutti);
   - una riga lunga (oltre 30 caratteri) scorre; Backspace, frecce, Home, Fine e Ctrl+V funzionano; `^1rosso` si disegna in rosso e il cursore resta dopo l'ultima lettera;
   - con la chat aperta il tasto sotto Esc apre la console (la riga di chat non si vede finche' la console e' aperta); Esc chiude **prima la chat**, un secondo Esc la console.
