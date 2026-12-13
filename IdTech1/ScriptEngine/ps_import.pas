@@ -89,6 +89,31 @@ procedure PS_ConfigureGameFunctions(const AGameInfo, ATextures, AKeys: IScriptFu
 //==============================================================================
 function PS_ScriptRegistry: IScriptFunctionRegistry;
 
+type
+  /// <summary>
+  ///   The registration of the scripts of the engine, as static methods with the names of the old free routines (issue
+  ///   #266): the services that the composition root gives and the functions of the units PS_GAME and PS_OVERLAY. The
+  ///   old names stay in the interface as one line delegates
+  /// </summary>
+  TScriptImportRoutines = class sealed
+  strict private
+    class procedure PS_DescribeGameFunctions(const ATable: IScriptFunctionTable); static;
+    class procedure PS_DescribeOverlayFunctions(const ATable: IScriptFunctionTable); static;
+  public
+    /// <summary>Gives the parts of PS_GAME that are classes (composition root)</summary>
+    class procedure PS_ConfigureGameFunctions(const AGameInfo, ATextures, AKeys: IScriptFunctionSection); static;
+    /// <summary>Gives what the compiler and the interpreter use (composition root) and fills the class catalog</summary>
+    class procedure PS_ConfigureHostServices(const AServices: IScriptHostServices); static;
+    /// <summary>The services of the scripts; an error if the composition root did not give them</summary>
+    class function PS_HostServices: IScriptHostServices; static;
+    /// <summary>The registry of the functions of the scripts</summary>
+    class function PS_ScriptRegistry: IScriptFunctionRegistry; static;
+    /// <summary>Adds the groups PS_GAME and PS_OVERLAY to the registry of the functions</summary>
+    class procedure PS_InitProcLists; static;
+    /// <summary>Removes the groups that PS_InitProcLists added</summary>
+    class procedure PS_ShutDownProcLists; static;
+  end;
+
 implementation
 
 uses
@@ -139,11 +164,17 @@ var
 // PS_ConfigureGameFunctions
 //
 //==============================================================================
-procedure PS_ConfigureGameFunctions(const AGameInfo, ATextures, AKeys: IScriptFunctionSection);
+class procedure TScriptImportRoutines.PS_ConfigureGameFunctions(
+  const AGameInfo, ATextures, AKeys: IScriptFunctionSection);
 begin
   ps_gameinfo_ref := AGameInfo;
   ps_textures_ref := ATextures;
   ps_keys_ref := AKeys;
+end;
+
+procedure PS_ConfigureGameFunctions(const AGameInfo, ATextures, AKeys: IScriptFunctionSection);
+begin
+  TScriptImportRoutines.PS_ConfigureGameFunctions(AGameInfo, ATextures, AKeys);
 end;
 
 //==============================================================================
@@ -151,10 +182,10 @@ end;
 // PS_ConfigureHostServices
 //
 //==============================================================================
-procedure PS_ConfigureHostServices(const AServices: IScriptHostServices);
+class procedure TScriptImportRoutines.PS_ConfigureHostServices(const AServices: IScriptHostServices);
 begin
   ps_services_ref := AServices;
-  if AServices <> nil then
+  if Assigned(AServices) then
   begin
     // the order of the registration of the compiler: the variables, then the game
     PS_DescribeGlobalClasses(AServices.Classes);
@@ -163,16 +194,26 @@ begin
   end;
 end;
 
+procedure PS_ConfigureHostServices(const AServices: IScriptHostServices);
+begin
+  TScriptImportRoutines.PS_ConfigureHostServices(AServices);
+end;
+
 //==============================================================================
 //
 // PS_HostServices
 //
 //==============================================================================
-function PS_HostServices: IScriptHostServices;
+class function TScriptImportRoutines.PS_HostServices: IScriptHostServices;
 begin
-  if ps_services_ref = nil then
+  if not Assigned(ps_services_ref) then
     I_Error('PS_ConfigureHostServices() was not called: the services of the scripts are missing');
   Result := ps_services_ref;
+end;
+
+function PS_HostServices: IScriptHostServices;
+begin
+  Result := TScriptImportRoutines.PS_HostServices;
 end;
 
 //==============================================================================
@@ -180,20 +221,25 @@ end;
 // PS_ScriptRegistry
 //
 //==============================================================================
-function PS_ScriptRegistry: IScriptFunctionRegistry;
+class function TScriptImportRoutines.PS_ScriptRegistry: IScriptFunctionRegistry;
 begin
   Result := PS_HostServices.Registry;
 end;
 
+function PS_ScriptRegistry: IScriptFunctionRegistry;
+begin
+  Result := TScriptImportRoutines.PS_ScriptRegistry;
+end;
+
 //==============================================================================
 //
-// PS_DescribeGameFunctions
+// TScriptImportRoutines.PS_DescribeGameFunctions
 // The functions of the unit PS_GAME
 //
 //==============================================================================
-procedure PS_DescribeGameFunctions(const ATable: IScriptFunctionTable);
+class procedure TScriptImportRoutines.PS_DescribeGameFunctions(const ATable: IScriptFunctionTable);
 begin
-  if (ps_gameinfo_ref = nil) or (ps_textures_ref = nil) or (ps_keys_ref = nil) then
+  if (not Assigned(ps_gameinfo_ref)) or (not Assigned(ps_textures_ref)) or (not Assigned(ps_keys_ref)) then
     I_Error('PS_ConfigureGameFunctions() was not called: the functions of the game are missing');
   // --------------------------- Actors ----------------------------------------
   PS_Actors.Describe(ATable);
@@ -318,11 +364,11 @@ end;
 
 //==============================================================================
 //
-// PS_DescribeOverlayFunctions
+// TScriptImportRoutines.PS_DescribeOverlayFunctions
 // The functions of the unit PS_OVERLAY
 //
 //==============================================================================
-procedure PS_DescribeOverlayFunctions(const ATable: IScriptFunctionTable);
+class procedure TScriptImportRoutines.PS_DescribeOverlayFunctions(const ATable: IScriptFunctionTable);
 begin
   PS_OverlayFunctions.Describe(ATable);
 end;
@@ -333,20 +379,15 @@ end;
 // SYSTEM and PS_FIXED are classes that the composition root has already put in the registry
 //
 //==============================================================================
-procedure PS_InitProcLists;
+class procedure TScriptImportRoutines.PS_InitProcLists;
 begin
   PS_ScriptRegistry.AddGroup(TScriptHostFactory.CreateCallbackGroup('PS_GAME', PS_DescribeGameFunctions));
   PS_ScriptRegistry.AddGroup(TScriptHostFactory.CreateCallbackGroup('PS_OVERLAY', PS_DescribeOverlayFunctions));
 end;
 
-//==============================================================================
-//
-// PS_ResetProcLists
-//
-//==============================================================================
-procedure PS_ResetProcLists;
+procedure PS_InitProcLists;
 begin
-  PS_ScriptRegistry.Reset;
+  TScriptImportRoutines.PS_InitProcLists;
 end;
 
 //==============================================================================
@@ -354,14 +395,19 @@ end;
 // PS_ShutDownProcLists
 //
 //==============================================================================
-procedure PS_ShutDownProcLists;
+class procedure TScriptImportRoutines.PS_ShutDownProcLists;
 begin
   // PS_GAME and PS_OVERLAY are the ones that PS_InitProcLists added
-  if ps_services_ref <> nil then
+  if Assigned(ps_services_ref) then
   begin
     ps_services_ref.Registry.RemoveGroup('PS_GAME');
     ps_services_ref.Registry.RemoveGroup('PS_OVERLAY');
   end;
+end;
+
+procedure PS_ShutDownProcLists;
+begin
+  TScriptImportRoutines.PS_ShutDownProcLists;
 end;
 
 end.
