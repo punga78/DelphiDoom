@@ -27,11 +27,14 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit speed_text;
 
+{$I Doom32.inc}
+
 interface
+
+uses
+  r_defs;
 
 const
   // the small fonts of the game, by color
@@ -47,7 +50,7 @@ const
 // How wide the text is, in pixels of the 320x200 screen
 //
 //==============================================================================
-function SH_TextWidth(const text: string): integer;
+function SH_TextWidth(const AText: string): integer;
 
 //==============================================================================
 //
@@ -56,8 +59,8 @@ function SH_TextWidth(const text: string): integer;
 // result is the x after the last character
 //
 //==============================================================================
-function SH_DrawText(const x, y: integer; const text: string; const font: integer;
-  const scrn: integer): integer;
+function SH_DrawText(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer): integer;
 
 //==============================================================================
 //
@@ -65,8 +68,8 @@ function SH_DrawText(const x, y: integer; const text: string; const font: intege
 // As SH_DrawText, with the right end of the text at x
 //
 //==============================================================================
-procedure SH_DrawTextRight(const x, y: integer; const text: string; const font: integer;
-  const scrn: integer);
+procedure SH_DrawTextRight(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer);
 
 //==============================================================================
 //
@@ -74,15 +77,37 @@ procedure SH_DrawTextRight(const x, y: integer; const text: string; const font: 
 // As SH_DrawText, with the text centered on x
 //
 //==============================================================================
-procedure SH_DrawTextCenter(const x, y: integer; const text: string; const font: integer;
-  const scrn: integer);
+procedure SH_DrawTextCenter(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
+  ///   The old names stay in the interface as one line delegates
+  /// </summary>
+  TSpeedTextRoutines = class sealed
+  strict private
+    class procedure SH_LoadGlyphs; static;
+    class function SH_Glyph(const AFont: integer; const AChar: char): Ppatch_t; static;
+  public
+    /// <summary>The width of the text in pixels of the 320x200 screen</summary>
+    class function SH_TextWidth(const AText: string): integer; static;
+    /// <summary>Writes the text from its top left corner; the result is the x after the last character</summary>
+    class function SH_DrawText(const AX, AY: integer; const AText: string; const AFont: integer;
+      const AScreen: integer): integer; static;
+    /// <summary>Writes the text with its right end at x</summary>
+    class procedure SH_DrawTextRight(const AX, AY: integer; const AText: string; const AFont: integer;
+      const AScreen: integer); static;
+    /// <summary>Writes the text centered on x</summary>
+    class procedure SH_DrawTextCenter(const AX, AY: integer; const AText: string; const AFont: integer;
+      const AScreen: integer); static;
+  end;
 
 implementation
 
 uses
   SysUtils,
   d_delphi,
-  r_defs,
   v_video,
   w_wad,
   z_zone;
@@ -99,24 +124,47 @@ var
   glyphs: array[0..FONT_COUNT - 1, FIRST_CHAR..LAST_CHAR] of Ppatch_t;
   glyphs_loaded: boolean = false;
 
+function SH_TextWidth(const AText: string): integer;
+begin
+  Result := TSpeedTextRoutines.SH_TextWidth(AText);
+end;
+
+function SH_DrawText(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer): integer;
+begin
+  Result := TSpeedTextRoutines.SH_DrawText(AX, AY, AText, AFont, AScreen);
+end;
+
+procedure SH_DrawTextRight(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer);
+begin
+  TSpeedTextRoutines.SH_DrawTextRight(AX, AY, AText, AFont, AScreen);
+end;
+
+procedure SH_DrawTextCenter(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer);
+begin
+  TSpeedTextRoutines.SH_DrawTextCenter(AX, AY, AText, AFont, AScreen);
+end;
+
 //==============================================================================
 //
 // SH_LoadGlyphs
 //
 //==============================================================================
-procedure SH_LoadGlyphs;
+class procedure TSpeedTextRoutines.SH_LoadGlyphs;
 var
-  f, c, lump: integer;
+  LFontIndex, LCode, LLump: integer;
 begin
   glyphs_loaded := true;
-  for f := 0 to FONT_COUNT - 1 do
-    for c := FIRST_CHAR to LAST_CHAR do
+  for LFontIndex := 0 to FONT_COUNT - 1 do
+    for LCode := FIRST_CHAR to LAST_CHAR do
     begin
-      lump := TWadRoutines.W_CheckNumForName(Format('SFNT%s%.3d', [FONT_LETTERS[f + 1], c]));
-      if lump >= 0 then
-        glyphs[f, c] := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC)
+      LLump := TWadRoutines.W_CheckNumForName(Format('SFNT%s%.3d', [FONT_LETTERS[LFontIndex + 1], LCode]));
+      if LLump >= 0 then
+        glyphs[LFontIndex, LCode] := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC)
       else
-        glyphs[f, c] := nil;
+        glyphs[LFontIndex, LCode] := nil;
     end;
 end;
 
@@ -125,17 +173,17 @@ end;
 // SH_Glyph
 //
 //==============================================================================
-function SH_Glyph(const font: integer; const ch: char): Ppatch_t;
+class function TSpeedTextRoutines.SH_Glyph(const AFont: integer; const AChar: char): Ppatch_t;
 var
-  c: integer;
+  LCode: integer;
 begin
   Result := nil;
   if not glyphs_loaded then
     SH_LoadGlyphs;
-  c := Ord(UpCase(ch));
-  if (c < FIRST_CHAR) or (c > LAST_CHAR) or (font < 0) or (font >= FONT_COUNT) then
+  LCode := Ord(UpCase(AChar));
+  if (LCode < FIRST_CHAR) or (LCode > LAST_CHAR) or (AFont < 0) or (AFont >= FONT_COUNT) then
     exit;
-  Result := glyphs[font, c];
+  Result := glyphs[AFont, LCode];
 end;
 
 //==============================================================================
@@ -143,19 +191,19 @@ end;
 // SH_TextWidth
 //
 //==============================================================================
-function SH_TextWidth(const text: string): integer;
+class function TSpeedTextRoutines.SH_TextWidth(const AText: string): integer;
 var
-  i: integer;
-  p: Ppatch_t;
+  LIndex: integer;
+  LPatch: Ppatch_t;
 begin
   Result := 0;
-  for i := 1 to Length(text) do
+  for LIndex := 1 to Length(AText) do
   begin
-    p := SH_Glyph(0, text[i]);
-    if p = nil then
+    LPatch := SH_Glyph(0, AText[LIndex]);
+    if not Assigned(LPatch) then
       Result := Result + SPACE_WIDTH
     else
-      Result := Result + p.width + CHAR_SPACING;
+      Result := Result + LPatch.width + CHAR_SPACING;
   end;
 end;
 
@@ -164,22 +212,22 @@ end;
 // SH_DrawText
 //
 //==============================================================================
-function SH_DrawText(const x, y: integer; const text: string; const font: integer;
-  const scrn: integer): integer;
+class function TSpeedTextRoutines.SH_DrawText(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer): integer;
 var
-  i: integer;
-  p: Ppatch_t;
+  LIndex: integer;
+  LPatch: Ppatch_t;
 begin
-  Result := x;
-  for i := 1 to Length(text) do
+  Result := AX;
+  for LIndex := 1 to Length(AText) do
   begin
-    p := SH_Glyph(font, text[i]);
-    if p = nil then
+    LPatch := SH_Glyph(AFont, AText[LIndex]);
+    if not Assigned(LPatch) then
       Result := Result + SPACE_WIDTH
     else
     begin
-      V_DrawPatch(Result, y, scrn, p, false);
-      Result := Result + p.width + CHAR_SPACING;
+      V_DrawPatch(Result, AY, AScreen, LPatch, false);
+      Result := Result + LPatch.width + CHAR_SPACING;
     end;
   end;
 end;
@@ -189,10 +237,10 @@ end;
 // SH_DrawTextRight
 //
 //==============================================================================
-procedure SH_DrawTextRight(const x, y: integer; const text: string; const font: integer;
-  const scrn: integer);
+class procedure TSpeedTextRoutines.SH_DrawTextRight(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer);
 begin
-  SH_DrawText(x - SH_TextWidth(text), y, text, font, scrn);
+  SH_DrawText(AX - SH_TextWidth(AText), AY, AText, AFont, AScreen);
 end;
 
 //==============================================================================
@@ -200,10 +248,10 @@ end;
 // SH_DrawTextCenter
 //
 //==============================================================================
-procedure SH_DrawTextCenter(const x, y: integer; const text: string; const font: integer;
-  const scrn: integer);
+class procedure TSpeedTextRoutines.SH_DrawTextCenter(const AX, AY: integer; const AText: string; const AFont: integer;
+  const AScreen: integer);
 begin
-  SH_DrawText(x - SH_TextWidth(text) div 2, y, text, font, scrn);
+  SH_DrawText(AX - SH_TextWidth(AText) div 2, AY, AText, AFont, AScreen);
 end;
 
 end.

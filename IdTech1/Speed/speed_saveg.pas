@@ -30,9 +30,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit speed_saveg;
+
+{$I Doom32.inc}
 
 interface
 
@@ -41,14 +41,14 @@ interface
 // SH_SaveGame
 //
 //==============================================================================
-procedure SH_SaveGame(const filename: string);
+procedure SH_SaveGame(const AFileName: string);
 
 //==============================================================================
 //
 // SH_LoadGame
 //
 //==============================================================================
-procedure SH_LoadGame(const filename: string);
+procedure SH_LoadGame(const AFileName: string);
 
 //==============================================================================
 //
@@ -56,9 +56,26 @@ procedure SH_LoadGame(const filename: string);
 // The steps "save" and "load" of a script of commands (-autoscript)
 //
 //==============================================================================
-procedure SH_ScriptSaveGame(slot: integer);
+procedure SH_ScriptSaveGame(ASlot: integer);
 
-procedure SH_ScriptLoadGame(slot: integer);
+procedure SH_ScriptLoadGame(ASlot: integer);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
+  ///   The old names stay in the interface as one line delegates
+  /// </summary>
+  TSpeedSaveGameRoutines = class sealed
+  public
+    /// <summary>Writes the state of the race beside the saved game</summary>
+    class procedure SH_SaveGame(const AFileName: string); static;
+    /// <summary>Reads the state of the race beside the saved game</summary>
+    class procedure SH_LoadGame(const AFileName: string); static;
+    /// <summary>The step "save" of a script of commands</summary>
+    class procedure SH_ScriptSaveGame(ASlot: integer); static;
+    /// <summary>The step "load" of a script of commands</summary>
+    class procedure SH_ScriptLoadGame(ASlot: integer); static;
+  end;
 
 implementation
 
@@ -67,29 +84,52 @@ uses
   Classes,
   g_game,
   speed_race,
+  DelphiDoom.Racing.RaceController,
   DelphiDoom.Racing.SaveGameCodec;
 
 const
   SIDE_FILE_EXTENSION = '.speed';
+
+procedure SH_SaveGame(const AFileName: string);
+begin
+  TSpeedSaveGameRoutines.SH_SaveGame(AFileName);
+end;
+
+procedure SH_LoadGame(const AFileName: string);
+begin
+  TSpeedSaveGameRoutines.SH_LoadGame(AFileName);
+end;
+
+procedure SH_ScriptSaveGame(ASlot: integer);
+begin
+  TSpeedSaveGameRoutines.SH_ScriptSaveGame(ASlot);
+end;
+
+procedure SH_ScriptLoadGame(ASlot: integer);
+begin
+  TSpeedSaveGameRoutines.SH_ScriptLoadGame(ASlot);
+end;
 
 //==============================================================================
 //
 // SH_SaveGame
 //
 //==============================================================================
-procedure SH_SaveGame(const filename: string);
+class procedure TSpeedSaveGameRoutines.SH_SaveGame(const AFileName: string);
 var
-  bytes: TBytes;
-  stream: TFileStream;
+  LRace: TRacingRaceController;
+  LBytes: TBytes;
+  LStream: TFileStream;
 begin
-  if SH_Race = nil then
+  LRace := SH_Race;
+  if not Assigned(LRace) then
     exit;
-  bytes := TRacingSaveGameCodec.Encode(SH_Race, SH_Random);
-  stream := TFileStream.Create(filename + SIDE_FILE_EXTENSION, fmCreate);
+  LBytes := TRacingSaveGameCodec.Encode(LRace, SH_Random);
+  LStream := TFileStream.Create(AFileName + SIDE_FILE_EXTENSION, fmCreate);
   try
-    stream.WriteBuffer(bytes[0], Length(bytes));
+    LStream.WriteBuffer(LBytes[0], Length(LBytes));
   finally
-    stream.Free;
+    LStream.Free;
   end;
 end;
 
@@ -98,34 +138,36 @@ end;
 // SH_LoadGame
 //
 //==============================================================================
-procedure SH_LoadGame(const filename: string);
+class procedure TSpeedSaveGameRoutines.SH_LoadGame(const AFileName: string);
 var
-  bytes: TBytes;
-  stream: TFileStream;
-  name: string;
+  LRace: TRacingRaceController;
+  LBytes: TBytes;
+  LStream: TFileStream;
+  LName: string;
 begin
-  if SH_Race = nil then
+  LRace := SH_Race;
+  if not Assigned(LRace) then
     exit;
-  name := filename + SIDE_FILE_EXTENSION;
+  LName := AFileName + SIDE_FILE_EXTENSION;
   // the objects of the saved game are the ones of the race now: the cars take them again, and the
   // thinker that the engine freed with the others goes back to the head of the list
   SH_RebindCars;
   SH_AddRaceThinker;
-  if not FileExists(name) then
+  if not FileExists(LName) then
   begin
-    SH_RaceLog('Speed Haste: the saved game has no state of the race (' + name + '): the race starts again');
+    SH_RaceLog('Speed Haste: the saved game has no state of the race (' + LName + '): the race starts again');
     exit;
   end;
-  stream := TFileStream.Create(name, fmOpenRead or fmShareDenyNone);
+  LStream := TFileStream.Create(LName, fmOpenRead or fmShareDenyNone);
   try
-    SetLength(bytes, stream.Size);
-    if Length(bytes) > 0 then
-      stream.ReadBuffer(bytes[0], Length(bytes));
+    SetLength(LBytes, LStream.Size);
+    if Length(LBytes) > 0 then
+      LStream.ReadBuffer(LBytes[0], Length(LBytes));
   finally
-    stream.Free;
+    LStream.Free;
   end;
-  if not TRacingSaveGameCodec.Decode(SH_Race, bytes, SH_Random) then
-    SH_RaceLog('Speed Haste: the state of the race in ' + name + ' is not of this level: the race starts again');
+  if not TRacingSaveGameCodec.Decode(LRace, LBytes, SH_Random) then
+    SH_RaceLog('Speed Haste: the state of the race in ' + LName + ' is not of this level: the race starts again');
 end;
 
 //==============================================================================
@@ -133,9 +175,9 @@ end;
 // SH_ScriptSaveGame
 //
 //==============================================================================
-procedure SH_ScriptSaveGame(slot: integer);
+class procedure TSpeedSaveGameRoutines.SH_ScriptSaveGame(ASlot: integer);
 begin
-  G_SaveGame(slot, 'AUTOSCRIPT');
+  G_SaveGame(ASlot, 'AUTOSCRIPT');
 end;
 
 //==============================================================================
@@ -143,9 +185,9 @@ end;
 // SH_ScriptLoadGame
 //
 //==============================================================================
-procedure SH_ScriptLoadGame(slot: integer);
+class procedure TSpeedSaveGameRoutines.SH_ScriptLoadGame(ASlot: integer);
 begin
-  G_LoadGame(IntToStr(slot));
+  G_LoadGame(IntToStr(ASlot));
 end;
 
 end.

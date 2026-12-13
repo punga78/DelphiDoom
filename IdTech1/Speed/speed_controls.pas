@@ -30,9 +30,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit speed_controls;
+
+{$I Doom32.inc}
 
 interface
 
@@ -64,7 +64,18 @@ var
 // the ticcmd of the console player
 //
 //==============================================================================
-procedure SH_TiccmdKeys(cmd: Pticcmd_t);
+procedure SH_TiccmdKeys(ACommand: Pticcmd_t);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods (issue #266): same unit, no virtual call and no interface.
+  ///   The old names stay in the interface as one line delegates
+  /// </summary>
+  TSpeedControlsRoutines = class sealed
+  public
+    /// <summary>Puts the gear keys of the console player in the ticcmd</summary>
+    class procedure SH_TiccmdKeys(ACommand: Pticcmd_t); static;
+  end;
 
 implementation
 
@@ -73,17 +84,22 @@ uses
   g_game,
   DelphiDoom.Engine.Configuration.Table;
 
+procedure SH_TiccmdKeys(ACommand: Pticcmd_t);
+begin
+  TSpeedControlsRoutines.SH_TiccmdKeys(ACommand);
+end;
+
 //==============================================================================
 //
 // SH_TiccmdKeys
 //
 //==============================================================================
-procedure SH_TiccmdKeys(cmd: Pticcmd_t);
+class procedure TSpeedControlsRoutines.SH_TiccmdKeys(ACommand: Pticcmd_t);
 begin
   if (key_gearup >= 0) and (key_gearup < NUMKEYS) and gamekeydown[key_gearup] then
-    cmd.jump_crouch := cmd.jump_crouch or SHCMD_GEARUP;
+    ACommand.jump_crouch := ACommand.jump_crouch or SHCMD_GEARUP;
   if (key_geardown >= 0) and (key_geardown < NUMKEYS) and gamekeydown[key_geardown] then
-    cmd.jump_crouch := cmd.jump_crouch or SHCMD_GEARDOWN;
+    ACommand.jump_crouch := ACommand.jump_crouch or SHCMD_GEARDOWN;
 end;
 
 initialization
