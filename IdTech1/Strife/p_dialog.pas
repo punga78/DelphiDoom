@@ -1648,7 +1648,7 @@ begin
 
           MT_TOKEN_HEALTH: // Health token - from the Front's doctor
             begin
-              if not P_GiveBody(APlayer, healthamounts[Ord(TGameSession.GameSkill)]) then
+              if not TInteractionRoutines.P_GiveBody(APlayer, healthamounts[Ord(TGameSession.GameSkill)]) then
               begin
                 Result := false;
                 exit;
@@ -1696,7 +1696,7 @@ begin
               end;
 
               APlayer.stamina := APlayer.stamina + 10;
-              P_GiveBody(APlayer, 200); // full healing
+              TInteractionRoutines.P_GiveBody(APlayer, 200); // full healing
             end;
 
           MT_TOKEN_NEW_ACCURACY: // Accuracy upgrade

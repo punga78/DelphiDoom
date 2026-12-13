@@ -6559,7 +6559,7 @@ begin
 
   if h <= 0 then
   begin
-    P_DamageMobj(mo, nil, nil, 10000);
+    TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
     exit;
   end;
 
@@ -7514,7 +7514,7 @@ begin
       end
       else if actor.flags and MF_SHOOTABLE <> 0 then
       begin
-        P_DamageMobj(actor, nil, nil, 10000);
+        TInteractionRoutines.P_DamageMobj(actor, nil, nil, 10000);
         Exit;
       end
       else
@@ -7968,7 +7968,7 @@ end;
 class procedure TCommonDamageActionsLocal.P_DoDamage(const mo: Pmobj_t; const damage: integer);
 begin
   if damage > 0 then
-    P_DamageMobj(mo, nil, nil, damage)
+    TInteractionRoutines.P_DamageMobj(mo, nil, nil, damage)
   else if damage < 0 then
     P_SetHealth(mo, mo.health - damage);
 end;
@@ -8060,7 +8060,7 @@ begin
   if actor.target = nil then
     exit;
 
-  P_DamageMobj(actor.target, actor, actor, actor.target.health);
+  TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.target.health);
 end;
 
 //==============================================================================
@@ -8074,7 +8074,7 @@ begin
   if actor.tracer = nil then
     exit;
 
-  P_DamageMobj(actor.tracer, actor, actor, actor.tracer.health);
+  TInteractionRoutines.P_DamageMobj(actor.tracer, actor, actor, actor.tracer.health);
 end;
 
 //==============================================================================
@@ -8087,7 +8087,7 @@ begin
   if actor.master = nil then
     exit;
 
-  P_DamageMobj(actor.master, actor, actor, actor.master.health);
+  TInteractionRoutines.P_DamageMobj(actor.master, actor, actor, actor.master.health);
 end;
 
 //==============================================================================
@@ -8286,7 +8286,7 @@ begin
     begin
       if actor.state.misc2 > 0 then
         TSoundRoutines.S_StartSound(actor, actor.state.misc2);
-      P_DamageMobj(actor.target, actor, actor, actor.state.misc1);
+      TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.state.misc1);
     end;
   end;
 end;
@@ -8491,7 +8491,7 @@ begin
     if sndidx > 0 then
       TSoundRoutines.S_StartSound(actor, sndidx);
     damage := actor.state.params.IntVal[0];
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end
   else
   begin
@@ -8540,7 +8540,7 @@ begin
     if sndidx > 0 then
       TSoundRoutines.S_StartSound(actor, sndidx);
     damage := actor.state.params.IntVal[2];
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end
   else
   begin
@@ -8927,7 +8927,7 @@ begin
     damage := (P_Random mod 8 + 1) * meleedamage;
     if meleesound > 0 then
       TSoundRoutines.S_StartSound(actor, meleesound);
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end
   else if domissile and (missiletype <> 0) then
     TCommonSpawnActionsLocal.P_CustomMissile(actor, missiletype, missileheight, 0, 0, 0, 0);
@@ -9455,7 +9455,7 @@ begin
     begin
       mo := Pmobj_t(think);
       if mo.master = actor then
-        P_DamageMobj(mo, actor, actor, mo.health);
+        TInteractionRoutines.P_DamageMobj(mo, actor, actor, mo.health);
     end;
     think := think.next;
   end;
@@ -9483,7 +9483,7 @@ begin
       mo := Pmobj_t(think);
       if mo <> actor then
         if mo.master = actor.master then
-          P_DamageMobj(mo, actor, actor, mo.health);
+          TInteractionRoutines.P_DamageMobj(mo, actor, actor, mo.health);
     end;
     think := think.next;
   end;
@@ -10739,7 +10739,7 @@ begin
     TSoundRoutines.S_StartSound(actor, hitsound);
 
   damage := (N_Random mod damagemod + 1) * damagebase;
-  P_DamageMobj(actor.target, actor, actor, damage);
+  TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
 end;
 
 //==============================================================================

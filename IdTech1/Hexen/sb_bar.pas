@@ -312,7 +312,7 @@ begin
 
   if CPlayer.mo.health >= 0 then
   begin
-    P_DamageMobj(CPlayer.mo, nil, CPlayer.mo, 10000);
+    TInteractionRoutines.P_DamageMobj(CPlayer.mo, nil, CPlayer.mo, 10000);
     TInterRoutines.P_SetMessage(CPlayer, TXT_CHEATIDDQD, true);
   end;
 end;

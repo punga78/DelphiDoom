@@ -506,7 +506,7 @@ end;
 class procedure TMapGameRules.BlastedHitsWall(mo: Pmobj_t);
 begin
   if mo.flags2 and MF2_BLASTED <> 0 then
-    P_DamageMobj(mo, nil, nil, _SHR(mo.mass, 5));
+    TInteractionRoutines.P_DamageMobj(mo, nil, nil, _SHR(mo.mass, 5));
 end;
 
 class function TMapGameRules.CheckLineBlocking(ld: Pline_t): boolean;
@@ -518,7 +518,7 @@ begin
       if TMapCheck.Thing.flags3_ex and MF3_EX_NOBLOCKMONST = 0 then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
         TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
         result := false;  // explicitly blocking everything
         TMapCheck.BounceLine := ld;
@@ -529,7 +529,7 @@ begin
     if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
       result := false;  // block monsters only
       TMapCheck.BounceLine := ld;
       exit;
@@ -540,7 +540,7 @@ begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
       TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
       result := false;  // explicitly blocking everything
       TMapCheck.BounceLine := ld;
@@ -551,7 +551,7 @@ begin
       if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
         result := false;  // block monsters only
         TMapCheck.BounceLine := ld;
         exit;
@@ -569,7 +569,7 @@ begin
       if TMapCheck.Thing.flags3_ex and MF3_EX_NOBLOCKMONST = 0 then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
         TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
         result := false;  // explicitly blocking everything
         TMapCheck.BounceLine := ld;
@@ -579,7 +579,7 @@ begin
     if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
       result := false;  // block monsters only
       TMapCheck.BounceLine := ld;
       exit;
@@ -590,7 +590,7 @@ begin
     if ld.flags and ML_BLOCKING <> 0 then
     begin
       if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-        P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
       TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
       result := false;  // explicitly blocking everything
       TMapCheck.BounceLine := ld;
@@ -601,7 +601,7 @@ begin
       if (TMapCheck.Thing.player = nil) and (ld.flags and ML_BLOCKMONSTERS <> 0) then
       begin
         if TMapCheck.Thing.flags2 and MF2_BLASTED <> 0 then
-          P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
+          TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, nil, nil, _SHR(TMapCheck.Thing.mass, 5));
         result := false;  // block monsters only
         TMapCheck.BounceLine := ld;
         exit;
@@ -793,7 +793,7 @@ begin
             // ghost burns out faster when attacking players/bosses
             TMapCheck.Thing.health := TMapCheck.Thing.health - 6;
           end;
-          P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+          TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
           if P_Random < 128 then
           begin
             P_SpawnMobj(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, Ord(MT_HOLY_PUFF));
@@ -815,7 +815,7 @@ begin
       exit;
     end;
     damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.damage;
-    P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
+    TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
     TMapCheck.Thing.flags := TMapCheck.Thing.flags and not MF_SKULLFLY;
     TMapCheck.Thing.momx := 0;
     TMapCheck.Thing.momy := 0;
@@ -837,9 +837,9 @@ begin
       if thing.momx + thing.momy > 3 * FRACUNIT then
       begin
         damage := (TMapCheck.Thing.mass div 100) + 1;
-        P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
+        TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
         damage := (thing.mass div 100) + 1;
-        P_DamageMobj(TMapCheck.Thing, thing, thing, _SHR2(damage));
+        TInteractionRoutines.P_DamageMobj(TMapCheck.Thing, thing, thing, _SHR2(damage));
       end;
       result := false;
       exit;
@@ -915,11 +915,11 @@ begin
           if (thing._type = Ord(MT_CENTAUR)) or
              (thing._type = Ord(MT_CENTAURLEADER)) then
           begin // Lightning does more damage to centaurs
-            P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, 9);
+            TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, 9);
           end
           else
           begin
-            P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, 3);
+            TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, 3);
           end;
 
           if not TSoundRoutines.S_GetSoundPlayingInfo(TMapCheck.Thing, Ord(SFX_MAGE_LIGHTNING_ZAP)) then
@@ -985,7 +985,7 @@ begin
             end;
         else
           begin
-            P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, 10);
+            TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, 10);
             result := true;
             exit;
           end;
@@ -1037,7 +1037,7 @@ begin
 
       A_RipSound1(TMapCheck.Thing);
 
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       P_PushByContact(thing);
 
@@ -1067,7 +1067,7 @@ begin
          (TMapCheck.Thing._type <> Ord(MT_TELOTHER_FX5)) and
          (P_Random < 192) then
         TMobjRoutines.P_BloodSplatter(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, thing);
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
     end;
 
     // don't traverse any more
@@ -1129,9 +1129,9 @@ begin
 
     if PuffType = MT_FLAMEPUFF2 then
     // Cleric FlameStrike does fire damage
-      P_DamageMobj(th, @LavaInflictor, TMapAim.ShootThing, TMapAim.Damage)
+      TInteractionRoutines.P_DamageMobj(th, @LavaInflictor, TMapAim.ShootThing, TMapAim.Damage)
     else
-      P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
+      TInteractionRoutines.P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
   end;
 
   result := false; // don't go any farther
@@ -1271,7 +1271,7 @@ begin
     exit;
   end;
 
-  P_DamageMobj(thing, tsthing, tsthing, 10001);
+  TInteractionRoutines.P_DamageMobj(thing, tsthing, tsthing, 10001);
   tsthing.args[1] := 1;  // Mark thrust thing as bloody
 
   result := true;

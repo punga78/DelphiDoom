@@ -387,7 +387,7 @@ begin
 
   if power = Ord(pw_strength) then
   begin
-    P_GiveBody(player, 100);
+    TInteractionRoutines.P_GiveBody(player, 100);
     player.powers[power] := 1;
     result := true;
     exit;
@@ -594,7 +594,7 @@ begin
   // medikits, heals
     Ord(SPR_STIM):
       begin
-        if not P_GiveBody(player, p_stimpackhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_stimpackhealth) then
           exit;
         player._message := ShortString(GOTSTIM);
       end;
@@ -602,7 +602,7 @@ begin
     Ord(SPR_MEDI):
       begin
         oldhealth := player.health;
-        if not P_GiveBody(player, p_medikithealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_medikithealth) then
           exit;
 
         // JVAL 20171210 Fix the https://doomwiki.org/wiki/Picked_up_a_medikit_that_you_REALLY_need! bug
@@ -1030,7 +1030,7 @@ begin
     target.momz := 0;
   end;
 
-  if not P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
     exit;
 
   player := target.player;

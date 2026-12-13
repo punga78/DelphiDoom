@@ -370,7 +370,7 @@ begin
       end;
       damage := dmin + N_Random mod (dmax - dmin + 1);
     end;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
 
@@ -384,9 +384,9 @@ begin
   actor.flags_ex := actor.flags_ex and not MF_EX_INVULNERABLE;  // Clear invulnerability flag
   actor.flags2_ex := actor.flags2_ex and not MF2_EX_NODAMAGE;   // Clear no damage flag
   if G_PlayingEngineVersion > VERSION121 then
-    P_DamageMobj(actor, nil, nil, 10000)
+    TInteractionRoutines.P_DamageMobj(actor, nil, nil, 10000)
   else
-    P_DamageMobj(actor, nil, nil, actor.health);
+    TInteractionRoutines.P_DamageMobj(actor, nil, nil, actor.health);
 end;
 
 //==============================================================================
@@ -535,7 +535,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     A_MeleeSound(actor, actor);
-    P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
   end
   else
   begin

@@ -320,7 +320,7 @@ begin
       end;
     arti_health:
       begin
-        if not P_GiveBody(player, 25) then
+        if not TInteractionRoutines.P_GiveBody(player, 25) then
         begin
           result := false;
           exit;
@@ -328,7 +328,7 @@ begin
       end;
     arti_superhealth:
       begin
-        if not P_GiveBody(player, 100) then
+        if not TInteractionRoutines.P_GiveBody(player, 100) then
         begin
           result := false;
           exit;
@@ -339,7 +339,7 @@ begin
         if player.chickenTics <> 0 then
         begin // Attempt to undo chicken
           if P_UndoPlayerChicken(player) = false then
-            P_DamageMobj(player.mo, nil, nil, 10000)
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000)
           else
           begin // Succeeded
             player.chickenTics := 0;

@@ -902,7 +902,7 @@ begin
   begin
     if mobj.flags and MF_SHOOTABLE <> 0 then
     begin
-      P_DamageMobj(mobj, nil, nil, 10000);
+      TInteractionRoutines.P_DamageMobj(mobj, nil, nil, 10000);
       result := true;
     end;
   end;

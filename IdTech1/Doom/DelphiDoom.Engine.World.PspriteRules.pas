@@ -933,7 +933,7 @@ begin
     for j := 0 to 14 do
       damage := damage + (P_Random and 7) + 1;
 
-    P_DamageMobj(TMapAim.LineTarget, mo.target, mo.target, damage);
+    TInteractionRoutines.P_DamageMobj(TMapAim.LineTarget, mo.target, mo.target, damage);
   end;
 end;
 

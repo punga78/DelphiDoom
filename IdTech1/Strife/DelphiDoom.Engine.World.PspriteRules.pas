@@ -587,7 +587,7 @@ end;
 class procedure TStrifeWeaponActions.A_FireMauler2(player: Pplayer_t; pspr: Ppspdef_t);
 begin
   P_SetMobjState(player.mo, S_PLAY_06);
-  P_DamageMobj(player.mo, player.mo, nil, 20);
+  TInteractionRoutines.P_DamageMobj(player.mo, player.mo, nil, 20);
   player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] :=
     player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] - 30;
   P_SpawnPlayerMissile(player.mo, Ord(MT_TORPEDO));
@@ -820,12 +820,12 @@ begin
   // toward the east, no matter what direction he is facing.
   damage := 4 * (player.sigiltype + 1);
   if G_NeedsCompatibilityMode then
-    P_DamageMobj(player.mo, player.mo, nil, damage)
+    TInteractionRoutines.P_DamageMobj(player.mo, player.mo, nil, damage)
   else
   // haleyjd 20140817: [SVE] fix sigil damage thrust to be directional
   // JVAL: Only if not compatibility mode.
   begin
-    P_DamageMobj(player.mo, nil, player.mo, damage);
+    TInteractionRoutines.P_DamageMobj(player.mo, nil, player.mo, damage);
     if player.mo.mass > 0 then
       thrust := (damage * (FRACUNIT div 8) * 100) div player.mo.mass
     else

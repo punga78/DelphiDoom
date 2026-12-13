@@ -77,7 +77,7 @@ var
   LDamage: Integer;
 begin
   LDamage := 40;
-  Assert.IsTrue(P_DamageFlagFilter(@FTarget, nil, LDamage));
+  Assert.IsTrue(TInteractionRoutines.P_DamageFlagFilter(@FTarget, nil, LDamage));
   Assert.AreEqual(40, LDamage);
 end;
 
@@ -88,7 +88,7 @@ begin
   FTarget.flags3_ex := MF3_EX_NOFREEZEDAMAGE or MF3_EX_FREEZEDAMAGERESIST or MF3_EX_NOFLAMEDAMAGE;
   FTarget.flags4_ex := MF4_EX_FLAMEDAMAGERESIST;
   LDamage := 40;
-  Assert.IsTrue(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsTrue(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
   Assert.AreEqual(40, LDamage);
 end;
 
@@ -99,7 +99,7 @@ begin
   FInflictor.flags3_ex := MF3_EX_FREEZEDAMAGE;
   FTarget.flags3_ex := MF3_EX_NOFREEZEDAMAGE;
   LDamage := 40;
-  Assert.IsFalse(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsFalse(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
 end;
 
 procedure TTestRulesInter.DovrebbeDimezzareIlDannoDaGhiaccioSeIlBersaglioResiste;
@@ -109,11 +109,11 @@ begin
   FInflictor.flags3_ex := MF3_EX_FREEZEDAMAGE;
   FTarget.flags3_ex := MF3_EX_FREEZEDAMAGERESIST;
   LDamage := 40;
-  Assert.IsTrue(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsTrue(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
   Assert.AreEqual(20, LDamage);
   // an odd damage is rounded down
   LDamage := 41;
-  Assert.IsTrue(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsTrue(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
   Assert.AreEqual(20, LDamage);
 end;
 
@@ -125,7 +125,7 @@ begin
   FTarget.flags3_ex := MF3_EX_FREEZEDAMAGERESIST;
   FTarget.flags4_ex := MF4_EX_FLAMEDAMAGERESIST;
   LDamage := 1;
-  Assert.IsTrue(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsTrue(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
   Assert.AreEqual(1, LDamage);
 end;
 
@@ -136,7 +136,7 @@ begin
   FInflictor.flags3_ex := MF3_EX_FLAMEDAMAGE;
   FTarget.flags3_ex := MF3_EX_NOFLAMEDAMAGE;
   LDamage := 40;
-  Assert.IsFalse(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsFalse(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
 end;
 
 procedure TTestRulesInter.DovrebbeDimezzareIlDannoDaFuocoSeIlBersaglioResiste;
@@ -146,7 +146,7 @@ begin
   FInflictor.flags3_ex := MF3_EX_FLAMEDAMAGE;
   FTarget.flags4_ex := MF4_EX_FLAMEDAMAGERESIST;
   LDamage := 40;
-  Assert.IsTrue(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsTrue(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
   Assert.AreEqual(20, LDamage);
 end;
 
@@ -158,17 +158,17 @@ begin
   FTarget.flags3_ex := MF3_EX_FREEZEDAMAGERESIST;
   FTarget.flags4_ex := MF4_EX_FLAMEDAMAGERESIST;
   LDamage := 40;
-  Assert.IsTrue(P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
+  Assert.IsTrue(TInteractionRoutines.P_DamageFlagFilter(@FTarget, @FInflictor, LDamage));
   Assert.AreEqual(10, LDamage);
 end;
 
 procedure TTestRulesInter.DovrebbeDareSaluteFinoAlLimiteESegnarlaSulMostro;
 begin
   FPlayer.health := 70;
-  Assert.IsTrue(P_GiveBody(@FPlayer, 10));
+  Assert.IsTrue(TInteractionRoutines.P_GiveBody(@FPlayer, 10));
   Assert.AreEqual(80, FPlayer.health);
   Assert.AreEqual(80, FPlayerMobj.health);
-  Assert.IsTrue(P_GiveBody(@FPlayer, 50));
+  Assert.IsTrue(TInteractionRoutines.P_GiveBody(@FPlayer, 50));
   Assert.AreEqual(100, FPlayer.health);
   Assert.AreEqual(100, FPlayerMobj.health);
 end;
@@ -177,7 +177,7 @@ procedure TTestRulesInter.DovrebbeNonDareSaluteSeIlGiocatoreHaGiaIlLimite;
 begin
   FPlayer.health := 100;
   FPlayerMobj.health := 7;
-  Assert.IsFalse(P_GiveBody(@FPlayer, 10));
+  Assert.IsFalse(TInteractionRoutines.P_GiveBody(@FPlayer, 10));
   Assert.AreEqual(100, FPlayer.health);
   Assert.AreEqual(7, FPlayerMobj.health);
 end;
@@ -187,7 +187,7 @@ begin
   // above the limit (a soul sphere): nothing is given and nothing is taken
   TInterGameRules.ShimMaxHealth := 100;
   FPlayer.health := 150;
-  Assert.IsFalse(P_GiveBody(@FPlayer, 10));
+  Assert.IsFalse(TInteractionRoutines.P_GiveBody(@FPlayer, 10));
   Assert.AreEqual(150, FPlayer.health);
 end;
 

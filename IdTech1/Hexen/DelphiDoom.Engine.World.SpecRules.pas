@@ -653,9 +653,9 @@ begin
     73: // Damage Mobj
       begin
         if args[0] <> 0 then
-          P_DamageMobj(mo, nil, nil, args[0])
+          TInteractionRoutines.P_DamageMobj(mo, nil, nil, args[0])
         else  // If arg1 is zero, then guarantee a kill
-          P_DamageMobj(mo, nil, nil, 10000);
+          TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
         result := true;
       end;
 
@@ -1023,7 +1023,7 @@ begin
   begin
     if TTickState.LevelTime and 31 = 0 then
     begin
-      P_DamageMobj(player.mo, @LavaInflictor, nil, 10);
+      TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 10);
       TSoundRoutines.S_StartSound(player.mo, Ord(SFX_LAVA_SIZZLE));
     end;
   end;

@@ -1272,7 +1272,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(3));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(3));
     TSoundRoutines.S_StartSound(actor, Ord(sfx_kgtat2));
     exit;
   end;
@@ -1341,7 +1341,7 @@ begin
 
   A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
 end;
 
 //==============================================================================
@@ -1390,7 +1390,7 @@ begin
   A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
     exit;
   end;
 
@@ -1501,7 +1501,7 @@ begin
     exit;
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    P_DamageMobj(actor.target, actor, actor, 1 + (P_Random and 1));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 1 + (P_Random and 1));
 
 end;
 
@@ -1592,7 +1592,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(2));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(2));
     TSoundRoutines.S_StartSound(actor, Ord(sfx_mumat2));
     exit;
   end;
@@ -1615,7 +1615,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(2));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(2));
     exit;
   end;
 
@@ -1694,7 +1694,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(8));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(8));
     exit;
   end;
 
@@ -1824,7 +1824,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(20));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(20));
     exit;
   end;
 
@@ -1987,7 +1987,7 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_stfpow));
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(4));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(4));
     if actor.target.player <> nil then // Squish the player
       Pplayer_t(actor.target.player).deltaviewheight := -16 * FRACUNIT;
   end;
@@ -2083,7 +2083,7 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_minat2));
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(5));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(5));
     exit;
   end;
   mo := P_SpawnMissile(actor, actor.target, Ord(MT_MNTRFX1));
@@ -2115,7 +2115,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(5));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(5));
     if actor.target.player <> nil then // Squish the player
       Pplayer_t(actor.target.player).deltaviewheight := -16 * FRACUNIT;
   end
@@ -2165,7 +2165,7 @@ begin
   A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    P_DamageMobj(actor.target, actor, actor, HITDICE(3))
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(3))
   else
     P_SpawnMissile(actor, actor.target, Ord(MT_BEASTBALL));
 end;
@@ -2201,7 +2201,7 @@ begin
   A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(target, actor, actor, HITDICE(6));
+    TInteractionRoutines.P_DamageMobj(target, actor, actor, HITDICE(6));
     exit;
   end;
 
@@ -2382,7 +2382,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := (P_Random mod 7) + 3;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
 
@@ -2428,7 +2428,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(4));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(4));
     exit;
   end;
 
@@ -2686,7 +2686,7 @@ begin
       if (mo.flags and MF_COUNTKILL <> 0) and (mo.health > 0) then
       begin
         mo.flags_ex := mo.flags_ex and not MF_EX_INVULNERABLE;
-        P_DamageMobj(mo, nil, nil, 10000);
+        TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
       end;
     end;
    think := think.next;

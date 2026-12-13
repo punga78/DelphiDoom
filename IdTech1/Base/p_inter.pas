@@ -35,9 +35,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_inter;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,44 +45,27 @@ uses
   d_player,
   p_mobj_h;
 
-//==============================================================================
-//
-// P_TouchSpecialThing
-//
-//==============================================================================
-procedure P_TouchSpecialThing(special: Pmobj_t; toucher: Pmobj_t);
-
-//==============================================================================
-//
-// P_DamageMobj
-// Damages both enemies and players
-//
-//==============================================================================
-procedure P_DamageMobj(target, inflictor, source: Pmobj_t; damage: integer);
-
-//==============================================================================
-//
-// P_DamageFlagFilter
-// The flags of the inflictor and of the target that stop the damage or halve it
-// (freeze and flame damage). False: the target takes no damage
-//
-//==============================================================================
-function P_DamageFlagFilter(target, inflictor: Pmobj_t; var damage: integer): boolean;
-
-//==============================================================================
-//
-// P_GiveBody
-// Returns false if the body isn't needed at all
-//
-//==============================================================================
-function P_GiveBody(player: Pplayer_t; num: integer): boolean;
-
-//==============================================================================
-//
-// P_CmdSuicide
-//
-//==============================================================================
-procedure P_CmdSuicide;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TInteractionRoutines = class sealed
+  strict private
+    class function GiveBodyUpTo(APlayer: Pplayer_t; ANum: integer; AMaxhealth: integer): boolean; static;
+  public
+    /// <summary>The player touches a special thing and may pick it up</summary>
+    class procedure P_TouchSpecialThing(ASpecial: Pmobj_t; AToucher: Pmobj_t); static;
+    /// <summary>Damages a mobj; inflictor and source may be nil</summary>
+    class procedure P_DamageMobj(ATarget, AInflictor, ASource: Pmobj_t; ADamage: integer); static;
+    /// <summary>Applies the damage type flags of the inflictor; false when the damage is discarded</summary>
+    class function P_DamageFlagFilter(ATarget, AInflictor: Pmobj_t; var ADamage: integer): boolean; static;
+    /// <summary>Gives health to the player up to the maximum; false when it is not needed</summary>
+    class function P_GiveBody(APlayer: Pplayer_t; ANum: integer): boolean; static;
+    /// <summary>Console command: the player kills itself</summary>
+    class procedure P_CmdSuicide; static;
+  end;
 
 implementation
 
@@ -103,9 +86,9 @@ uses
 // P_TouchSpecialThing
 //
 //==============================================================================
-procedure P_TouchSpecialThing(special: Pmobj_t; toucher: Pmobj_t);
+class procedure TInteractionRoutines.P_TouchSpecialThing(ASpecial: Pmobj_t; AToucher: Pmobj_t);
 begin
-  TInterGameRules.TouchSpecialThing(special, toucher);
+  TInterGameRules.TouchSpecialThing(ASpecial, AToucher);
 end;
 
 //==============================================================================
@@ -113,9 +96,9 @@ end;
 // P_DamageMobj
 //
 //==============================================================================
-procedure P_DamageMobj(target, inflictor, source: Pmobj_t; damage: integer);
+class procedure TInteractionRoutines.P_DamageMobj(ATarget, AInflictor, ASource: Pmobj_t; ADamage: integer);
 begin
-  TInterGameRules.DamageMobj(target, inflictor, source, damage);
+  TInterGameRules.DamageMobj(ATarget, AInflictor, ASource, ADamage);
 end;
 
 //==============================================================================
@@ -125,27 +108,27 @@ end;
 // (freeze and flame damage). False: the target takes no damage
 //
 //==============================================================================
-function P_DamageFlagFilter(target, inflictor: Pmobj_t; var damage: integer): boolean;
+class function TInteractionRoutines.P_DamageFlagFilter(ATarget, AInflictor: Pmobj_t; var ADamage: integer): boolean;
 begin
   result := false;
 
-  if inflictor <> nil then
+  if Assigned(AInflictor) then
   begin
-    if inflictor.flags3_ex and MF3_EX_FREEZEDAMAGE <> 0 then
+    if AInflictor.flags3_ex and MF3_EX_FREEZEDAMAGE <> 0 then
     begin
-      if target.flags3_ex and MF3_EX_NOFREEZEDAMAGE <> 0 then
+      if ATarget.flags3_ex and MF3_EX_NOFREEZEDAMAGE <> 0 then
         exit;
-      if target.flags3_ex and MF3_EX_FREEZEDAMAGERESIST <> 0 then
-        if damage > 1 then
-          damage := _SHR1(damage);
+      if ATarget.flags3_ex and MF3_EX_FREEZEDAMAGERESIST <> 0 then
+        if ADamage > 1 then
+          ADamage := _SHR1(ADamage);
     end;
-    if inflictor.flags3_ex and MF3_EX_FLAMEDAMAGE <> 0 then
+    if AInflictor.flags3_ex and MF3_EX_FLAMEDAMAGE <> 0 then
     begin
-      if target.flags3_ex and MF3_EX_NOFLAMEDAMAGE <> 0 then
+      if ATarget.flags3_ex and MF3_EX_NOFLAMEDAMAGE <> 0 then
         exit;
-      if target.flags4_ex and MF4_EX_FLAMEDAMAGERESIST <> 0 then
-        if damage > 1 then
-          damage := _SHR1(damage);
+      if ATarget.flags4_ex and MF4_EX_FLAMEDAMAGERESIST <> 0 then
+        if ADamage > 1 then
+          ADamage := _SHR1(ADamage);
     end;
   end;
 
@@ -158,18 +141,18 @@ end;
 // Gives num health points, up to maxhealth
 //
 //==============================================================================
-function GiveBodyUpTo(player: Pplayer_t; num: integer; maxhealth: integer): boolean;
+class function TInteractionRoutines.GiveBodyUpTo(APlayer: Pplayer_t; ANum: integer; AMaxhealth: integer): boolean;
 begin
-  if player.health >= maxhealth then
+  if APlayer.health >= AMaxhealth then
   begin
     result := false;
     exit;
   end;
 
-  player.health := player.health + num;
-  if player.health > maxhealth then
-    player.health := maxhealth;
-  player.mo.health := player.health;
+  APlayer.health := APlayer.health + ANum;
+  if APlayer.health > AMaxhealth then
+    APlayer.health := AMaxhealth;
+  APlayer.mo.health := APlayer.health;
 
   result := true;
 end;
@@ -180,12 +163,12 @@ end;
 // Returns false if the body isn't needed at all
 //
 //==============================================================================
-function P_GiveBody(player: Pplayer_t; num: integer): boolean;
+class function TInteractionRoutines.P_GiveBody(APlayer: Pplayer_t; ANum: integer): boolean;
 begin
   if TInterGameRules.OwnsGiveBody then
-    result := TInterGameRules.GiveBody(player, num)
+    result := TInterGameRules.GiveBody(APlayer, ANum)
   else
-    result := GiveBodyUpTo(player, num, TInterGameRules.MaxPlayerHealth(player));
+    result := GiveBodyUpTo(APlayer, ANum, TInterGameRules.MaxPlayerHealth(APlayer));
 end;
 
 //==============================================================================
@@ -193,7 +176,7 @@ end;
 // P_CmdSuicide
 //
 //==============================================================================
-procedure P_CmdSuicide;
+class procedure TInteractionRoutines.P_CmdSuicide;
 begin
   if TGameSession.DemoPlayback then
   begin
@@ -206,7 +189,7 @@ begin
     exit;
   end;
 
-  if (TGameSession.GameState = GS_LEVEL) and (TGameSession.Players[TGameSession.ConsolePlayer].mo <> nil) then
+  if (TGameSession.GameState = GS_LEVEL) and (Assigned(TGameSession.Players[TGameSession.ConsolePlayer].mo)) then
   begin
     if TGameSession.Players[TGameSession.ConsolePlayer].health > 0 then
     begin

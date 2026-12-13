@@ -183,7 +183,7 @@ begin
   FCommands.Add('suicide',
     procedure(const AParameter1, AParameter2: string)
     begin
-      P_CmdSuicide;
+      TInteractionRoutines.P_CmdSuicide;
     end);
   FCommands.Add('doadjustmissingtextures',
     procedure(const AParameter1, AParameter2: string)

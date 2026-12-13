@@ -682,7 +682,7 @@ begin
         damage := ((P_Random mod 8) + 1) * TPhysicsExtension.ThingDamage(TMapCheck.Thing)
       else
         damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.info.damage;
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
 
       TMapCheck.Thing.flags := TMapCheck.Thing.flags and not MF_SKULLFLY;
       TMapCheck.Thing.momx := 0;
@@ -803,7 +803,7 @@ begin
 
       A_RipSound1(TMapCheck.Thing);
 
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       // JVAL: Pushable things
       P_PushByContact(thing);
@@ -823,7 +823,7 @@ begin
       damage := ((P_Random mod 8) + 1) * TPhysicsExtension.ThingDamage(TMapCheck.Thing)
     else
       damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.info.damage;
-    P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+    TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
     // don't traverse any more
     result := false;
@@ -884,7 +884,7 @@ begin
   end;
 
   if TMapAim.Damage <> 0 then
-    P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
+    TInteractionRoutines.P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
 
   // don't go any farther
   result := false;

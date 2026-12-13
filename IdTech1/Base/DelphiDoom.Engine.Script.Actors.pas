@@ -317,7 +317,7 @@ begin
     acfAngle: LMobj.angle := angle_t(AValue);
     acfHealth:
       if AValue <= 0 then
-        P_DamageMobj(LMobj, nil, nil, 10000)
+        TInteractionRoutines.P_DamageMobj(LMobj, nil, nil, 10000)
       else
       begin
         LMobj.health := AValue;

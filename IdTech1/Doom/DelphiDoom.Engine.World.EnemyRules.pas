@@ -1338,7 +1338,7 @@ begin
   begin
     TSoundRoutines.S_StartSound(actor, Ord(sfx_claw));
     damage := (P_Random mod 8 + 1) * 3;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
     exit;
   end;
 
@@ -1362,7 +1362,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := ((P_Random mod 10) + 1) * 4;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
 
@@ -1382,7 +1382,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := (P_Random mod 6 + 1) * 10;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
     exit;
   end;
 
@@ -1420,7 +1420,7 @@ begin
   begin
     TSoundRoutines.S_StartSound(actor, Ord(sfx_claw));
     damage := (P_Random mod 8 + 1) * 10;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
     exit;
   end;
 
@@ -1566,7 +1566,7 @@ begin
   begin
     damage := ((P_Random mod 10) + 1) * 6;
     TSoundRoutines.S_StartSound(actor, Ord(sfx_skepch));
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
 
@@ -1836,7 +1836,7 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_barexp));
-  P_DamageMobj(actor.target, actor, actor, 20);
+  TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 20);
   actor.target.momz := 1000 * FRACUNIT div actor.target.mass;
 
 {$IFDEF FPC}
@@ -2069,7 +2069,7 @@ begin
   if not P_TryMove(newmobj, newmobj.x, newmobj.y) then
   begin
     // kill it immediately
-    P_DamageMobj(newmobj, actor, actor, 10000);
+    TInteractionRoutines.P_DamageMobj(newmobj, actor, actor, 10000);
     exit;
   end;
 
@@ -2872,7 +2872,7 @@ begin
       begin
         mo.flags_ex := mo.flags_ex and not MF_EX_INVULNERABLE;
         mo.flags := mo.flags or MF_SHOOTABLE;
-        P_DamageMobj(mo, nil, nil, 10000);
+        TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
       end;
     end;
     think := think.next;

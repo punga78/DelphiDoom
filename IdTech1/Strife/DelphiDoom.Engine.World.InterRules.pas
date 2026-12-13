@@ -497,7 +497,7 @@ begin
 
   if power = Ord(pw_strength) then
   begin
-    P_GiveBody(player, 100);
+    TInteractionRoutines.P_GiveBody(player, 100);
     player.powers[power] := 1;
     exit;
   end;
@@ -561,7 +561,7 @@ begin
      (special._type = Ord(MT_ENTITY)) or
      (special._type = Ord(MT_SUBENTITY)) then
   begin
-    P_DamageMobj(toucher, nil, nil, 5);
+    TInteractionRoutines.P_DamageMobj(toucher, nil, nil, 5);
     exit;
   end;
 
@@ -1256,7 +1256,7 @@ begin
   if target.health <= 0 then
     exit;
 
-  if not P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
     exit;
 
   player := target.player;

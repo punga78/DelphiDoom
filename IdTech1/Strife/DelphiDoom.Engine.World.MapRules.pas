@@ -727,7 +727,7 @@ begin
 
       A_RipSound1(TMapCheck.Thing);
 
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       // JVAL: Pushable things
       P_PushByContact(thing);
@@ -746,7 +746,7 @@ begin
     else
     // haleyjd 09/01/10: [STRIFE] Modified missile damage formula
       damage := ((P_Random and 3) + 1) * TMapCheck.Thing.info.damage;
-    P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+    TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
     // don't traverse any more
     result := false;
@@ -810,7 +810,7 @@ begin
   begin
     th2 := P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF3));
     th2.momz := -FRACUNIT;
-    P_DamageMobj(th, th2, TMapAim.ShootThing, TMapAim.Damage);
+    TInteractionRoutines.P_DamageMobj(th, th2, TMapAim.ShootThing, TMapAim.Damage);
     result := false;
     exit;
   end;
@@ -830,7 +830,7 @@ begin
       TMobjRoutines.P_SpawnBlood(x, y, z, TMapAim.Damage, intr.d.thing);
   end;
 
-  P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
+  TInteractionRoutines.P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
 
   // don't go any farther
   result := false;

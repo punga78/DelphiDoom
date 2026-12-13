@@ -2484,7 +2484,7 @@ begin
           LDamage := TRadixActionRules.ExplosionDamage(LParms.hit_points_at_center, PLAYERSPAWNSHIELD,
             LMax_radius, LMaxdist div FRACUNIT);
           if LDamage > 0 then
-            P_DamageMobj(LMo, nil, nil, LDamage);
+            TInteractionRoutines.P_DamageMobj(LMo, nil, nil, LDamage);
         end;
       end;
   end

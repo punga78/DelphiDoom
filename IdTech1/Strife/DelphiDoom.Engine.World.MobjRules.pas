@@ -504,7 +504,7 @@ begin
         // villsa [STRIFE] fall damage
         // haleyjd 09/18/10: Repaired calculation
         if mo.momz < -20 * FRACUNIT then
-          P_DamageMobj(mo, nil, mo, -(mo.momz div 25000));
+          TInteractionRoutines.P_DamageMobj(mo, nil, mo, -(mo.momz div 25000));
 
         // haleyjd 20110224: *Any* fall centers your view, not just
         // damaging falls (moved outside the above if).
@@ -1588,7 +1588,7 @@ begin
   // villsa [STRIFE] stonecold cheat
   if stonecold then
     if mobj.flags and MF_COUNTKILL <> 0 then
-      P_DamageMobj(mobj, mobj, mobj, 10);
+      TInteractionRoutines.P_DamageMobj(mobj, mobj, mobj, 10);
 end;
 
 class function TMobjGameRules.NeverRespawns(mobj: Pmobj_t): boolean;

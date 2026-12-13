@@ -692,7 +692,7 @@ begin
     end
     else if cmd.arti and AFLAG_SUICIDE <> 0 then
     begin
-      P_DamageMobj(player.mo, nil, nil, 10000);
+      TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000);
     end;
     if artitype_t(cmd.arti) = NUMARTIFACTS then
     begin // use one of each artifact (except puzzle artifacts)
@@ -1291,7 +1291,7 @@ begin
       PCLASS_CLERIC:      // Radius heal
         begin
           amount := 50 + (P_Random mod 50);
-          if P_GiveBody(mo.player, amount) then
+          if TInteractionRoutines.P_GiveBody(mo.player, amount) then
           begin
             result := true;
             TSoundRoutines.S_StartSound(mo, Ord(SFX_MYSTICINCANT));
@@ -1386,7 +1386,7 @@ begin
 
     arti_health:
       begin
-        if not P_GiveBody(player, p_quartzflaskhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_quartzflaskhealth) then
         begin
           result := false;
           exit;
@@ -1395,7 +1395,7 @@ begin
 
     arti_superhealth:
       begin
-        if not P_GiveBody(player, p_mysticurnhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_mysticurnhealth) then
         begin
           result := false;
           exit;

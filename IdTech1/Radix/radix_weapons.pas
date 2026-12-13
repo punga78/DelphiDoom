@@ -1171,7 +1171,7 @@ begin
   if TSightRoutines.P_CheckSight(AThing, pbplayer.mo) then
   begin
     // must be in direct path
-    P_DamageMobj(AThing, pbplayer.mo, pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
+    TInteractionRoutines.P_DamageMobj(AThing, pbplayer.mo, pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
   end;
 end;
 

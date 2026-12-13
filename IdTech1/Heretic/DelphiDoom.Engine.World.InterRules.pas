@@ -510,7 +510,7 @@ begin
       target.momz := 12 * FRACUNIT;
   end;
   if TTickState.LevelTime and 7 = 0 then
-    P_DamageMobj(target, nil, nil, 3);
+    TInteractionRoutines.P_DamageMobj(target, nil, nil, 3);
 end;
 
 //---------------------------------------------------------------------------
@@ -688,7 +688,7 @@ begin
   // armor
     Ord(SPR_PTN1): // Item_HealingPotion
       begin
-        if not P_GiveBody(player, 10) then
+        if not TInteractionRoutines.P_GiveBody(player, 10) then
           exit;
 
         TInterRoutines.P_SetMessage(player, TXT_ITEMHEALTH);
@@ -1296,7 +1296,7 @@ begin
     target.momz := 0;
   end;
 
-  if not P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
     exit;
 
   player := target.player;

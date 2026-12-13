@@ -1890,7 +1890,7 @@ begin
         // HELLSLIME DAMAGE
         if player.powers[Ord(pw_ironfeet)] = 0 then
           if TTickState.LevelTime and $1f = 0 then
-            P_DamageMobj(player.mo, nil, nil, 10);
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10);
       end;
 
      7:
@@ -1898,7 +1898,7 @@ begin
         // NUKAGE DAMAGE
         if player.powers[Ord(pw_ironfeet)] = 0 then
           if TTickState.LevelTime and $1f = 0 then
-            P_DamageMobj(player.mo, nil, nil, 5);
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
       end;
 
     16, // SUPER HELLSLIME DAMAGE
@@ -1907,7 +1907,7 @@ begin
         if (player.powers[Ord(pw_ironfeet)] = 0) or
            (P_Random < 5) then
           if TTickState.LevelTime and $1f = 0 then
-            P_DamageMobj(player.mo, nil, nil, 20);
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
       end;
 
      9:
@@ -1924,7 +1924,7 @@ begin
         player.cheats := player.cheats and not CF_GODMODE;
 
         if TTickState.LevelTime and $1f = 0 then
-          P_DamageMobj(player.mo, nil, nil, 20);
+          TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
 
         if player.health <= 10 then
           G_ExitLevel;
@@ -1944,19 +1944,19 @@ begin
         0:
           begin
             if (player.powers[Ord(pw_invulnerability)] = 0) and (player.powers[Ord(pw_ironfeet)] = 0) then
-              P_DamageMobj(player.mo, nil, nil, 10000);
+              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000);
           end;
 
         1:
           begin
-            P_DamageMobj(player.mo, nil, nil, 10000);
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000);
           end;
 
         2:
           begin
             for i := 0 to MAXPLAYERS - 1 do
               if TGameSession.PlayerInGame[i] then
-                P_DamageMobj(TGameSession.Players[i].mo, nil, nil, 10000);
+                TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, 10000);
             G_ExitLevel;
           end;
 
@@ -1964,7 +1964,7 @@ begin
           begin
             for i := 0 to MAXPLAYERS - 1 do
               if TGameSession.PlayerInGame[i] then
-                P_DamageMobj(TGameSession.Players[i].mo, nil, nil, 10000);
+                TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, 10000);
             G_SecretExitLevel;
           end;
       end
@@ -1980,14 +1980,14 @@ begin
           begin
             if player.powers[Ord(pw_ironfeet)] = 0 then
               if TTickState.LevelTime and $1f = 0 then
-                P_DamageMobj(player.mo, nil, nil, 5);
+                TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
           end;
 
         2: // 5/10 damage per 31 ticks
           begin
             if player.powers[Ord(pw_ironfeet)] = 0 then
               if TTickState.LevelTime and $1f = 0 then
-                P_DamageMobj(player.mo, nil, nil, 10);
+                TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10);
           end;
 
         3: // 10/20 damage per 31 ticks
@@ -1996,7 +1996,7 @@ begin
                (N_Random < 5) then  // take damage even with suit
             begin
               if TTickState.LevelTime and $1f = 0 then
-                P_DamageMobj(player.mo, nil, nil, 20);
+                TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
             end;
           end;
       end;
@@ -2046,7 +2046,7 @@ begin
       sec := @sectors[sec.midsec]; // JVAL: 3d Floors
 
   if sec.special and KILL_MONSTERS_MASK <> 0 then
-    P_DamageMobj(mo, nil, nil, 10000);
+    TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
 end;
 
 var

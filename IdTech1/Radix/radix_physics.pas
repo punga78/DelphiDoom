@@ -627,7 +627,7 @@ begin
   LDamage := TRadixDamageRules.TouchDamage(ATarget.flags and MF_SHOOTABLE <> 0, ATarget.health,
     RX_ActorTouchDamage(ATarget._type), false, Assigned(AToucher.player));
   if LDamage > 0 then
-    P_DamageMobj(ATarget, AToucher, AToucher.target, LDamage);
+    TInteractionRoutines.P_DamageMobj(ATarget, AToucher, AToucher.target, LDamage);
 end;
 
 //==============================================================================

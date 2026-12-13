@@ -426,7 +426,7 @@ begin
     exit;
   end;
 
-  P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, 10000);
+  TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, 10000);
 
   result := true;
 end;
@@ -811,7 +811,7 @@ begin
     if TMapGameRules.PicksUpOnContact then
     begin
       // can remove thing
-      P_TouchSpecialThing(thing, TMapCheck.Thing);
+      TInteractionRoutines.P_TouchSpecialThing(thing, TMapCheck.Thing);
     end;
     result := not solid;
   end
@@ -2541,7 +2541,7 @@ begin
   if TSightRoutines.P_CheckSight(thing, TMapBlast.Spot) then
   begin
     // must be in direct path
-    P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapGameRules.BlastDamage(thing, TMapBlast.Damage, dist));
+    TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapGameRules.BlastDamage(thing, TMapBlast.Damage, dist));
   end;
 
   result := true;
@@ -2714,14 +2714,14 @@ begin
   begin
     // must be in direct path
     if TMapBlast.Radius = 0 then
-      P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapBlast.Damage)
+      TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapBlast.Damage)
     else
     begin
       cl := FixedDiv((TMapBlast.Radius - dist) * FRACUNIT, TMapBlast.Radius * FRACUNIT);
       damage := FixedInt(FixedMul(TMapBlast.Damage * FRACUNIT, cl));
       if damage < 1 then
         damage := 1;
-      P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, damage);
     end;
   end;
 
@@ -2832,7 +2832,7 @@ begin
 
   if TMapCheck.CrushChange and (TTickState.LevelTime and 3 = 0) then
   begin
-    P_DamageMobj(thing, nil, nil, TMapGameRules.CrushDamage);
+    TInteractionRoutines.P_DamageMobj(thing, nil, nil, TMapGameRules.CrushDamage);
 
     TMapGameRules.CrushBlood(thing);
   end;

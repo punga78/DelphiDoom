@@ -627,7 +627,7 @@ begin
   if TMapCheck.Thing.flags and MF_SKULLFLY <> 0 then
   begin
     damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.info.damage;
-    P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
+    TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
 
     TMapCheck.Thing.flags := TMapCheck.Thing.flags and not MF_SKULLFLY;
     TMapCheck.Thing.momx := 0;
@@ -728,7 +728,7 @@ begin
         TSoundRoutines.S_StartSound(TMapCheck.Thing, Ord(sfx_ripslop));
 
       damage := ((P_Random and 3) + 2) * TMapCheck.Thing.damage;
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       P_PushByContact(thing);
 
@@ -749,7 +749,7 @@ begin
     begin
       if (thing.flags and MF_NOBLOOD = 0) and (P_Random < 192) then
         TMobjRoutines.P_BloodSplatter(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, thing);
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
     end;
 
     // don't traverse any more
@@ -804,7 +804,7 @@ begin
     TBloodSpawner.SpawnRed(x, y, z, TMapAim.Damage, intr.d.thing);
 
   if TMapAim.Damage <> 0 then
-    P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
+    TInteractionRoutines.P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
 
   // don't go any farther
   result := false;

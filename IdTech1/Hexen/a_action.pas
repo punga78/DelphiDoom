@@ -1162,7 +1162,7 @@ begin
       if (dist < actor.args[2]) and (victim.z <= victim.floorz) then
       begin
         if P_Random < 50 then
-          P_DamageMobj(victim, nil, nil, HITDICE(1));
+          TInteractionRoutines.P_DamageMobj(victim, nil, nil, HITDICE(1));
         // Thrust player around
         rnd := P_Random;
         an := victim.angle + ANG1 * rnd;

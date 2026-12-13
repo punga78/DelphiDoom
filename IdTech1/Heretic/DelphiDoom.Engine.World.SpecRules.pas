@@ -921,21 +921,21 @@ begin
       begin
         // Damage_LavaWimpy
         if TTickState.LevelTime and 15 = 0 then
-          P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
+          TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
       end;
 
      7:
       begin
         // Damage_Sludge
         if TTickState.LevelTime and 31 = 0 then
-          P_DamageMobj(player.mo, nil, nil, 4);
+          TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 4);
       end;
 
     16: // Damage_LavaHefty
       begin
         if TTickState.LevelTime and 15 = 0 then
         begin
-          P_DamageMobj(player.mo, @LavaInflictor, nil, 8);
+          TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 8);
           P_HitFloor(player.mo);
         end;
       end;
@@ -944,7 +944,7 @@ begin
         P_Thrust(player, 0, 2048 * 28);
         if TTickState.LevelTime and 15 = 0 then
         begin
-          P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
+          TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
           P_HitFloor(player.mo);
         end;
       end;

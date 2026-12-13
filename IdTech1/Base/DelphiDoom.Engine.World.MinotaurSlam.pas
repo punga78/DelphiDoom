@@ -57,7 +57,7 @@ begin
   LThrust := 16 * FRACUNIT + (P_Random * 1024);
   ATarget.momx := ATarget.momx + FixedMul(LThrust, finecosine[LAngle]);
   ATarget.momy := ATarget.momy + FixedMul(LThrust, finesine[LAngle]);
-  P_DamageMobj(ATarget, nil, nil, HITDICE(TInterGameRules.MinotaurSlamDice));
+  TInteractionRoutines.P_DamageMobj(ATarget, nil, nil, HITDICE(TInterGameRules.MinotaurSlamDice));
   if Assigned(ATarget.player) then
     ATarget.reactiontime := 14 + (P_Random and 7);
 end;

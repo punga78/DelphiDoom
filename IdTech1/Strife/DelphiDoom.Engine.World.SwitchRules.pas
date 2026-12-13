@@ -1204,7 +1204,7 @@ begin
     148:
       begin
         // haleyjd 09/16/10: [STRIFE] using forcefields hurts
-        P_DamageMobj(thing, nil, nil, 16);
+        TInteractionRoutines.P_DamageMobj(thing, nil, nil, 16);
         P_Thrust(thing.player, thing.angle + ANG180, 125 * FRACUNIT div 16);
       end;
 

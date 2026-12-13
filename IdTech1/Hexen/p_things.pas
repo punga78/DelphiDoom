@@ -408,7 +408,7 @@ begin
       begin
         if AMobj.health > 0 then
         begin
-          P_DamageMobj(AMobj, nil, nil, 10); // 'ring' the bell
+          TInteractionRoutines.P_DamageMobj(AMobj, nil, nil, 10); // 'ring' the bell
         end;
       end;
 
@@ -605,7 +605,7 @@ begin
   begin
     if LMobj.flags and MF_SHOOTABLE <> 0 then
     begin
-      P_DamageMobj(LMobj, nil, nil, 10000);
+      TInteractionRoutines.P_DamageMobj(LMobj, nil, nil, 10000);
       Result := true;
     end;
   end;

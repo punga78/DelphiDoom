@@ -1770,7 +1770,7 @@ begin
 
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
   begin
-    P_GiveBody(player, damage div 2);
+    TInteractionRoutines.P_GiveBody(player, damage div 2);
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gntpow));
   end
   else

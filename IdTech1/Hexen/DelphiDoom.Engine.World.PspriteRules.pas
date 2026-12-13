@@ -2309,7 +2309,7 @@ begin
     if TMapAim.LineTarget <> nil then
     begin
       pmo.flags2 := pmo.flags2 or MF2_ICEDAMAGE;
-      P_DamageMobj(TMapAim.LineTarget, pmo, pmo, damage);
+      TInteractionRoutines.P_DamageMobj(TMapAim.LineTarget, pmo, pmo, damage);
       pmo.flags2 := pmo.flags2 and not MF2_ICEDAMAGE;
       conedone := true;
       break;

@@ -1069,7 +1069,7 @@ begin
     // Items
     Ord(SPR_PTN1): // Item_HealingPotion
       begin
-        if not P_GiveBody(player, 10) then
+        if not TInteractionRoutines.P_GiveBody(player, 10) then
         begin
           exit;
         end;
@@ -1893,7 +1893,7 @@ begin
     exit;
   end;
 
-  if not P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
     exit;
 
   if target.health <= 0 then
@@ -2283,7 +2283,7 @@ begin
 
   if mom >= 63 * FRACUNIT then
   begin // automatic death
-    P_DamageMobj(player.mo, nil, nil, 10000);
+    TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000);
     exit;
   end;
 
@@ -2293,7 +2293,7 @@ begin
     damage := player.mo.health - 1;
   end;
   TSoundRoutines.S_StartSound(player.mo, Ord(SFX_PLAYER_LAND));
-  P_DamageMobj(player.mo, nil, nil, damage);
+  TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, damage);
 end;
 
 //==============================================================================

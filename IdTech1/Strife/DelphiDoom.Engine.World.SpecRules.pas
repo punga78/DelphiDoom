@@ -2110,7 +2110,7 @@ begin
         // [STRIFE] Immediate 5 damage every 31 tics
         if player.powers[Ord(pw_ironfeet)] = 0 then
           if TTickState.LevelTime and $1f = 0 then
-            P_DamageMobj(player.mo, nil, nil, 5);
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
       end;
 
      9:
@@ -2128,7 +2128,7 @@ begin
         player.cheats := player.cheats and not CF_GODMODE;
 
         if TTickState.LevelTime and $1f = 0 then
-          P_DamageMobj(player.mo, nil, nil, 20);
+          TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
 
         if player.health <= 10 then
           G_ExitLevel(0);
@@ -2137,7 +2137,7 @@ begin
     15:
       begin
         // haleyjd 08/30/10: [STRIFE] "Instant" Death sector
-        P_DamageMobj(player.mo, nil, nil, 999);
+        TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 999);
       end;
 
     18:
@@ -2166,14 +2166,14 @@ begin
         begin
           if player.powers[Ord(pw_ironfeet)] = 0 then
             if TTickState.LevelTime and $1f = 0 then
-              P_DamageMobj(player.mo, nil, nil, 5);
+              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
         end;
 
       2: // 5/10 damage per 31 ticks
         begin
           if player.powers[Ord(pw_ironfeet)] = 0 then
             if TTickState.LevelTime and $1f = 0 then
-              P_DamageMobj(player.mo, nil, nil, 10);
+              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10);
         end;
 
       3: // 10/20 damage per 31 ticks
@@ -2182,7 +2182,7 @@ begin
              (N_Random < 5) then  // take damage even with suit
           begin
             if TTickState.LevelTime and $1f = 0 then
-              P_DamageMobj(player.mo, nil, nil, 20);
+              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
           end;
         end;
     end;

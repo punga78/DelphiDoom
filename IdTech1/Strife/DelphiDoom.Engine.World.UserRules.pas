@@ -460,19 +460,19 @@ begin
 
     Ord(SPR_STMP):  // 180
       begin
-        result := P_GiveBody(player, 10);
+        result := TInteractionRoutines.P_GiveBody(player, 10);
         exit;
       end;
 
     Ord(SPR_MDKT):  // 181
       begin
-        result := P_GiveBody(player, 25);
+        result := TInteractionRoutines.P_GiveBody(player, 25);
         exit;
       end;
 
     Ord(SPR_FULL):  // 130
       begin
-        result := P_GiveBody(player, 200);
+        result := TInteractionRoutines.P_GiveBody(player, 200);
         exit;
       end;
 
@@ -870,7 +870,7 @@ begin
     dec(player.nukagecount);
     if TTickState.LevelTime and $1f = 0 then
       if player.nukagecount > 16 * TICRATE then
-        P_DamageMobj(player.mo, nil, nil, 5);
+        TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
   end;
 
   if player.damagecount > 0 then

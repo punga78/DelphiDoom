@@ -501,7 +501,7 @@ begin
       damage := FixedInt((mom - (23 * FRACUNIT)) * 6);
     end;
   end;
-  P_DamageMobj(mo, nil, nil, damage);
+  TInteractionRoutines.P_DamageMobj(mo, nil, nil, damage);
 end;
 
 //==============================================================================
@@ -694,7 +694,7 @@ begin
       else if (mo._type >= Ord(MT_POTTERY1)) and
               (mo._type <= Ord(MT_POTTERY3)) then
       begin
-        P_DamageMobj(mo, nil, nil, 25);
+        TInteractionRoutines.P_DamageMobj(mo, nil, nil, 25);
       end
       else if mo.flags and MF_COUNTKILL <> 0 then
       begin
@@ -1816,7 +1816,7 @@ begin
         end;
         TSoundRoutines.S_StartSound(mo, Ord(SFX_LAVA_SIZZLE));
         if (thing.player <> nil) and (TTickState.LevelTime and 31 <> 0) then
-          P_DamageMobj(thing, @LavaInflictor, nil, 5);
+          TInteractionRoutines.P_DamageMobj(thing, @LavaInflictor, nil, 5);
         result := FLOOR_LAVA;
         exit;
       end;
