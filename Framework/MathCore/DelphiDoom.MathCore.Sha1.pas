@@ -26,6 +26,8 @@ type
   ///   rotation). It can be fed in pieces. The digest is the standard one: 20 bytes.
   /// </summary>
   TSha1 = class
+    strict private
+      class function RotateLeft(const AValue: Cardinal; const ABits: Integer): Cardinal; static; inline;
   private
     FState: array[0..4] of Cardinal;
     FBlock: array[0..63] of Byte;
@@ -50,7 +52,7 @@ type
 
 implementation
 
-function RotateLeft(const AValue: Cardinal; const ABits: Integer): Cardinal; inline;
+class function TSha1.RotateLeft(const AValue: Cardinal; const ABits: Integer): Cardinal;
 begin
   Result := (AValue shl ABits) or (AValue shr (32 - ABits));
 end;

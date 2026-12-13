@@ -37,6 +37,10 @@ type
   ///   parameter because it caches its matrix.
   /// </summary>
   TIdBoundsRotation = class sealed
+    strict private
+      class function MinSingle(const AX, AY: Single): Single; static;
+      class function MaxSingle(const AX, AY: Single): Single; static;
+      class function RotatePoint(const APoint: TGeoVec3; var ARotation: TIdRotation): TGeoVec3; static;
   public
     /// <summary>BoundsForPointRotation: the bounds of the arc of a point, for rotations below 180 degrees</summary>
     class function ForPointRotation(const AStart: TGeoVec3; var ARotation: TIdRotation): TGeoBounds; static;
@@ -63,7 +67,7 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.Geometry.FloatMath, DelphiDoom.MathCore.Float.GeometryAdapter;
 
-function MinSingle(const AX, AY: Single): Single;
+class function TIdBoundsRotation.MinSingle(const AX, AY: Single): Single;
 begin
   if AX < AY then
     Result := AX
@@ -71,7 +75,7 @@ begin
     Result := AY;
 end;
 
-function MaxSingle(const AX, AY: Single): Single;
+class function TIdBoundsRotation.MaxSingle(const AX, AY: Single): Single;
 begin
   if AX > AY then
     Result := AX
@@ -79,7 +83,7 @@ begin
     Result := AY;
 end;
 
-function RotatePoint(const APoint: TGeoVec3; var ARotation: TIdRotation): TGeoVec3;
+class function TIdBoundsRotation.RotatePoint(const APoint: TGeoVec3; var ARotation: TIdRotation): TGeoVec3;
 begin
   Result := TIdGeometryAdapter.ToGeo(ARotation.Rotate(TIdGeometryAdapter.ToId(APoint)));
 end;

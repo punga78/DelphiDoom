@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: MathCore (floating point) - conversions between angles,         }
 {  matrix, quaternion and rotation                                             }
@@ -36,6 +36,8 @@ type
   ///   (<c>idMat3::ToQuat</c> is <c>MatToQuat</c>). Stateless.
   /// </summary>
   TIdRotationConversions = class
+    strict private
+      class function AxisAngleFromQuat(const AX, AY, AZ, AW: Single): TIdRotation; static;
   public
     class function MatToAngles(const AMatrix: TIdMat3): TIdAngles; static;
     class function MatToQuat(const AMatrix: TIdMat3): TIdQuat; static;
@@ -65,7 +67,7 @@ const
   NEXT_INDEX: array[0..2] of Integer = (1, 2, 0);
 
 // the common end of idQuat::ToRotation and idAngles::ToRotation: axis and angle from x, y, z and w
-function AxisAngleFromQuat(const AX, AY, AZ, AW: Single): TIdRotation;
+class function TIdRotationConversions.AxisAngleFromQuat(const AX, AY, AZ, AW: Single): TIdRotation;
 var
   LVector: TIdVec3;
   LAngle: Single;
