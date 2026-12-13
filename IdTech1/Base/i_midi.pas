@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_midi;
+
+{$I Doom32.inc}
 
 interface
 
@@ -55,7 +55,7 @@ const
 // I_PlayMidi
 //
 //==============================================================================
-procedure I_PlayMidi(const aMidiFile: string);
+procedure I_PlayMidi(const AMidiFile: string);
 
 //==============================================================================
 //
@@ -97,7 +97,7 @@ procedure I_ShutDownMidi;
 // I_SetMusicVolumeMidi
 //
 //==============================================================================
-procedure I_SetMusicVolumeMidi(volume: integer);
+procedure I_SetMusicVolumeMidi(AVolume: integer);
 
 //==============================================================================
 //
@@ -135,6 +135,50 @@ procedure I_ConfigureMidiOptions(const ACommandLine: ICommandLine);
 var
   snd_uselegacymidiplayer: integer = 2;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TMidiRoutines = class sealed
+  strict private
+    class function ConfiguredMidiPlayer: IEngineMidiSongPlayer; static;
+
+  public
+    /// <summary>Plays a MIDI file with the chosen player</summary>
+    class procedure I_PlayMidi(const AMidiFile: string); static;
+
+    /// <summary>Stops the song</summary>
+    class procedure I_StopMidi; static;
+
+    /// <summary>Resumes the song</summary>
+    class procedure I_ResumeMidi; static;
+
+    /// <summary>Pauses the song</summary>
+    class procedure I_PauseMidi; static;
+
+    /// <summary>Chooses the player from the command line and starts it</summary>
+    class procedure I_InitMidi; static;
+
+    /// <summary>Stops the player</summary>
+    class procedure I_ShutDownMidi; static;
+
+    /// <summary>Sets the volume of the music</summary>
+    class procedure I_SetMusicVolumeMidi(AVolume: integer); static;
+
+    /// <summary>Feeds the player; called every frame</summary>
+    class procedure I_ProcessMidi; static;
+
+    /// <summary>The midi device of -mididevice, or the midi mapper</summary>
+    class function I_SelectDefaultMidiDevice: LongWord; static;
+
+    /// <summary>Gives the player of the midi stream (composition root)</summary>
+    class procedure I_ConfigureMidi(const APlayer: IEngineMidiSongPlayer); static;
+
+    /// <summary>Gives the command line that chooses the player and the device (composition root)</summary>
+    class procedure I_ConfigureMidiOptions(const ACommandLine: ICommandLine); static;
+  end;
+
 implementation
 
 uses
@@ -152,12 +196,67 @@ var
   // given by the composition root (I_ConfigureMidiOptions)
   midi_commandline: ICommandLine = nil;
 
+procedure I_PlayMidi(const AMidiFile: string);
+begin
+  TMidiRoutines.I_PlayMidi(AMidiFile);
+end;
+
+procedure I_StopMidi;
+begin
+  TMidiRoutines.I_StopMidi;
+end;
+
+procedure I_ResumeMidi;
+begin
+  TMidiRoutines.I_ResumeMidi;
+end;
+
+procedure I_PauseMidi;
+begin
+  TMidiRoutines.I_PauseMidi;
+end;
+
+procedure I_InitMidi;
+begin
+  TMidiRoutines.I_InitMidi;
+end;
+
+procedure I_ShutDownMidi;
+begin
+  TMidiRoutines.I_ShutDownMidi;
+end;
+
+procedure I_SetMusicVolumeMidi(AVolume: integer);
+begin
+  TMidiRoutines.I_SetMusicVolumeMidi(AVolume);
+end;
+
+procedure I_ProcessMidi;
+begin
+  TMidiRoutines.I_ProcessMidi;
+end;
+
+function I_SelectDefaultMidiDevice: LongWord;
+begin
+  Result := TMidiRoutines.I_SelectDefaultMidiDevice;
+end;
+
+procedure I_ConfigureMidi(const APlayer: IEngineMidiSongPlayer);
+begin
+  TMidiRoutines.I_ConfigureMidi(APlayer);
+end;
+
+procedure I_ConfigureMidiOptions(const ACommandLine: ICommandLine);
+begin
+  TMidiRoutines.I_ConfigureMidiOptions(ACommandLine);
+end;
+
 //==============================================================================
 //
 // I_ConfigureMidiOptions
 //
 //==============================================================================
-procedure I_ConfigureMidiOptions(const ACommandLine: ICommandLine);
+class procedure TMidiRoutines.I_ConfigureMidiOptions(const ACommandLine: ICommandLine);
 begin
   midi_commandline := ACommandLine;
 end;
@@ -167,7 +266,7 @@ end;
 // I_ConfigureMidi
 //
 //==============================================================================
-procedure I_ConfigureMidi(const APlayer: IEngineMidiSongPlayer);
+class procedure TMidiRoutines.I_ConfigureMidi(const APlayer: IEngineMidiSongPlayer);
 begin
   midiplayer := APlayer;
 end;
@@ -177,11 +276,11 @@ end;
 // ConfiguredMidiPlayer
 //
 //==============================================================================
-function ConfiguredMidiPlayer: IEngineMidiSongPlayer;
+class function TMidiRoutines.ConfiguredMidiPlayer: IEngineMidiSongPlayer;
 begin
   if not Assigned(midiplayer) then
     I_Error('I_PlayMidi(): the MIDI player is not configured (ComposeEngine)');
-  result := midiplayer;
+  Result := midiplayer;
 end;
 
 //==============================================================================
@@ -189,16 +288,16 @@ end;
 // I_PlayMidi
 //
 //==============================================================================
-procedure I_PlayMidi(const aMidiFile: string);
+class procedure TMidiRoutines.I_PlayMidi(const AMidiFile: string);
 begin
   if uselegacymidiplayer then
   begin
     ClearMidiFilePlayList_Legacy;
-    AddMidiFileToPlayList_Legacy(aMidiFile);
+    AddMidiFileToPlayList_Legacy(AMidiFile);
     I_PlayMidi_Legacy(0);
   end
   else
-    ConfiguredMidiPlayer.Play(aMidiFile);
+    ConfiguredMidiPlayer.Play(AMidiFile);
 end;
 
 //==============================================================================
@@ -206,7 +305,7 @@ end;
 // I_StopMidi
 //
 //==============================================================================
-procedure I_StopMidi;
+class procedure TMidiRoutines.I_StopMidi;
 begin
   if uselegacymidiplayer then
     I_StopMidi_Legacy
@@ -222,7 +321,7 @@ end;
 // I_ResumeMidi
 //
 //==============================================================================
-procedure I_ResumeMidi;
+class procedure TMidiRoutines.I_ResumeMidi;
 begin
   if uselegacymidiplayer then
     I_ResumeMidi_Legacy
@@ -238,7 +337,7 @@ end;
 // I_PauseMidi
 //
 //==============================================================================
-procedure I_PauseMidi;
+class procedure TMidiRoutines.I_PauseMidi;
 begin
   if uselegacymidiplayer then
     I_PauseMidi_Legacy
@@ -254,9 +353,9 @@ end;
 // I_InitMidi
 //
 //==============================================================================
-procedure I_InitMidi;
+class procedure TMidiRoutines.I_InitMidi;
 begin
-  if midi_commandline <> nil then
+  if Assigned(midi_commandline) then
     snd_uselegacymidiplayer := TMidiPlayerSelection.ResolvePlayer(midi_commandline, snd_uselegacymidiplayer);
   uselegacymidiplayer := TMidiPlayerSelection.IsLegacy(snd_uselegacymidiplayer);
   if uselegacymidiplayer then
@@ -268,7 +367,7 @@ begin
   begin
     if Assigned(midiplayer) then
       midiplayer.Initialize;
-  end
+  end;
 end;
 
 //==============================================================================
@@ -276,7 +375,7 @@ end;
 // I_ShutDownMidi
 //
 //==============================================================================
-procedure I_ShutDownMidi;
+class procedure TMidiRoutines.I_ShutDownMidi;
 begin
   if uselegacymidiplayer then
     I_ShutDownMidi_Legacy
@@ -284,7 +383,7 @@ begin
   begin
     if Assigned(midiplayer) then
       midiplayer.ShutDown;
-  end
+  end;
 end;
 
 //==============================================================================
@@ -292,14 +391,14 @@ end;
 // I_SetMusicVolumeMidi
 //
 //==============================================================================
-procedure I_SetMusicVolumeMidi(volume: integer);
+class procedure TMidiRoutines.I_SetMusicVolumeMidi(AVolume: integer);
 begin
   if uselegacymidiplayer then
-    I_SetMusicVolumeMidi_Legacy(volume)
+    I_SetMusicVolumeMidi_Legacy(AVolume)
   else
   begin
     if Assigned(midiplayer) then
-      midiplayer.SetVolume(volume);
+      midiplayer.SetVolume(AVolume);
   end;
 end;
 
@@ -308,7 +407,7 @@ end;
 // I_ProcessMidi
 //
 //==============================================================================
-procedure I_ProcessMidi;
+class procedure TMidiRoutines.I_ProcessMidi;
 begin
   if uselegacymidiplayer then
     I_ProcessMidi_Legacy
@@ -324,11 +423,11 @@ end;
 // I_SelectDefaultMidiDevice
 //
 //==============================================================================
-function I_SelectDefaultMidiDevice: LongWord;
+class function TMidiRoutines.I_SelectDefaultMidiDevice: LongWord;
 begin
-  result := MIDI_MAPPER;
-  if midi_commandline <> nil then
-    result := TMidiPlayerSelection.ResolveDevice(midi_commandline, MIDI_MAPPER);
+  Result := MIDI_MAPPER;
+  if Assigned(midi_commandline) then
+    Result := TMidiPlayerSelection.ResolveDevice(midi_commandline, MIDI_MAPPER);
 end;
 
 end.
