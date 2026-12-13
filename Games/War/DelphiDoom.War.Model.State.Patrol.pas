@@ -26,6 +26,9 @@ type
   ///   (NO_DESTINATION); if when the move is over the unit is not at the last waypoint, it goes idle
   /// </summary>
   TWarPatrolState = class
+    strict private
+      class procedure PushMove(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStatePatrol); static;
+      class procedure UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStatePatrol); static;
   public
     /// <summary>wst_enterPatrolState</summary>
     class procedure Enter(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateBase); static;
@@ -42,7 +45,7 @@ uses
 const
   MOVE_EPSILON: Single = 0.5;
 
-procedure PushMove(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStatePatrol);
+class procedure TWarPatrolState.PushMove(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStatePatrol);
 var
   LMove: PWarStateMove;
 begin
@@ -50,7 +53,7 @@ begin
   AMachine.PushState(ASlot, PWarStateBase(LMove), WAR_CAUSE_COMPLETION);
 end;
 
-procedure UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStatePatrol);
+class procedure TWarPatrolState.UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStatePatrol);
 var
   LActual: TWarVec2;
   LShouldBeAt: TWarVec2;

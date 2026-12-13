@@ -44,6 +44,9 @@ type
 
   /// <summary>ScanScalar(): reads the text of plain, quoted and block scalars</summary>
   TYamlScalarScanner = class // stile-ok: S05 the parameters belong to the scanner
+    strict private
+      class function FindLastNotOf(const AText: TYamlText; const AChars: TYamlText): Integer; static;
+      class function LessThan(APos, AOther: Integer): Boolean; static;
   public
     /// <summary>Reads a scalar from the stream according to the parameters, which are updated while reading</summary>
     class function Scan(AStream: TYamlStream; var AParams: TYamlScanScalarParams): TYamlText; static;
@@ -72,7 +75,7 @@ end;
 { TYamlScalarScanner }
 
 // find_last_not_of: the 0 based index or -1 (npos)
-function FindLastNotOf(const AText: TYamlText; const AChars: TYamlText): Integer;
+class function TYamlScalarScanner.FindLastNotOf(const AText: TYamlText; const AChars: TYamlText): Integer;
 var
   LIndex, LCharIndex: Integer;
   LFound: Boolean;
@@ -93,7 +96,7 @@ begin
 end;
 
 // pos < lastEscapedChar with npos as the biggest value
-function LessThan(APos, AOther: Integer): Boolean;
+class function TYamlScalarScanner.LessThan(APos, AOther: Integer): Boolean;
 begin
   Result := (APos <> -1) and ((AOther = -1) or (APos < AOther));
 end;

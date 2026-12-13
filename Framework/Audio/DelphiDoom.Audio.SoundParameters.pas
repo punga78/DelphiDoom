@@ -45,13 +45,15 @@ type
     procedure ApplyLump(const AChunks: TSfxWaveChunks; AComplete: Boolean);
     /// <summary>The sample over the samples in AData</summary>
     function ToSample(AData: PByte): TSfxSample;
+    strict private
+      class procedure ApplyFormat(var AParameters: TSfxSoundParameters; const AFormat: TSfxFormat); static;
   end;
 
 implementation
 
 { TSfxSoundParameters }
 
-procedure ApplyFormat(var AParameters: TSfxSoundParameters; const AFormat: TSfxFormat);
+class procedure TSfxSoundParameters.ApplyFormat(var AParameters: TSfxSoundParameters; const AFormat: TSfxFormat);
 begin
   AParameters.Format.Tag := AFormat.Tag;
   AParameters.Format.SamplesPerSecond := AFormat.SamplesPerSecond;

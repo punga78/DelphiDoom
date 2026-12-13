@@ -151,6 +151,7 @@ type
     procedure StepPauseShow;
     procedure StepPauseLeave;
     function GetSaveName(ASlot: Integer): string;
+    class function IsAlphaNumeric(ACharacter: AnsiChar): Boolean; static;
   public
     /// <summary>
     ///   EArgumentNilException for a missing dependency. ADemo is DEMO of constant.pas (the help has three pages).
@@ -264,7 +265,7 @@ const
   SGreedHelpDataTooShort = 'Greed: HELP.DAT has %d bytes, it needs %d';
 
 // isalnum of g_delphi.pas as it is: of the lower case letters only the z
-function IsAlphaNumeric(ACharacter: AnsiChar): Boolean;
+class function TGreedMenu.IsAlphaNumeric(ACharacter: AnsiChar): Boolean;
 begin
   Result := ((ACharacter >= 'A') and (ACharacter <= 'Z')) or ((ACharacter >= 'z') and (ACharacter <= 'z')) or
     ((ACharacter >= '0') and (ACharacter <= '9'));

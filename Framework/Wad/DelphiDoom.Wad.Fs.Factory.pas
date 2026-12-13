@@ -17,6 +17,8 @@ uses
 type
   /// <summary>The only place of the file system of id Tech 4 that knows the concrete classes</summary>
   TGameFileSystemFactory = class
+    strict private
+      class function InspectorOf(const AFileSystem: IGameFileSystem): IGameFileSystemInspector; static;
   public
     /// <summary>The file system on the disk of the machine, not started (call Startup)</summary>
     class function CreateOnDisk(const ASettings: TGameFsSettings): IGameFileSystem; static;
@@ -26,12 +28,14 @@ type
     ///   The writing side on the disk of the machine; <c>AFileSystem</c> must be a file system made by this factory
     ///   (it gives the game folder)
     /// </summary>
-    class function CreateWriterOnDisk(const AFileSystem: IGameFileSystem; const ASettings: TGameFsSettings): IGameFileWriter; static;
+    class function CreateWriterOnDisk(const AFileSystem: IGameFileSystem;
+      const ASettings: TGameFsSettings): IGameFileWriter; static;
     /// <summary>The writing side on a disk given by the caller</summary>
     class function CreateWriterWithDisk(const ADisk: IGameDiskWriter; const AFileSystem: IGameFileSystem;
       const ASettings: TGameFsSettings): IGameFileWriter; static;
     /// <summary>ListMods on the disk of the machine (<c>AHasExpansion</c>: the expansion pak is installed)</summary>
-    class function CreateModListerOnDisk(const ASettings: TGameFsSettings; AHasExpansion: Boolean = False): IGameModLister; static;
+    class function CreateModListerOnDisk(const ASettings: TGameFsSettings;
+      AHasExpansion: Boolean = False): IGameModLister; static;
     /// <summary>ListMods on a disk given by the caller</summary>
     class function CreateModListerWithDisk(const ADisk: IGameDisk; const ASettings: TGameFsSettings;
       AHasExpansion: Boolean = False): IGameModLister; static;
@@ -48,7 +52,7 @@ uses
 const
   SNotAGameFileSystem = 'The file system was not made by TGameFileSystemFactory';
 
-function InspectorOf(const AFileSystem: IGameFileSystem): IGameFileSystemInspector;
+class function TGameFileSystemFactory.InspectorOf(const AFileSystem: IGameFileSystem): IGameFileSystemInspector;
 begin
   if not Supports(AFileSystem, IGameFileSystemInspector, Result) then
     raise EGameFsException.Create(SNotAGameFileSystem);
@@ -61,7 +65,8 @@ begin
   Result := CreateWithDisk(TGameDisk.Create, ASettings);
 end;
 
-class function TGameFileSystemFactory.CreateWithDisk(const ADisk: IGameDisk; const ASettings: TGameFsSettings): IGameFileSystem;
+class function TGameFileSystemFactory.CreateWithDisk(const ADisk: IGameDisk;
+  const ASettings: TGameFsSettings): IGameFileSystem;
 begin
   Result := TGameFileSystem.Create(ADisk, TZipPackLoader.Create(ADisk), ASettings);
 end;

@@ -51,6 +51,11 @@ type
   ///   punctuation in front, as US_CheckParm matches them
   /// </summary>
   TKeenParameters = class
+    strict private
+      class function Atoi(const AText: string): Integer; static;
+      class function IsAscii(ACharacter: Char): Boolean; static; inline;
+      class function IsAlpha(ACharacter: Char): Boolean; static; inline;
+      class function LowerAscii(ACharacter: Char): Char; static; inline;
   public
     /// <summary>
     ///   US_CheckParm: the index of the first string that AParameter starts with, ignoring the case and what is not
@@ -83,7 +88,7 @@ const
   VIDEO_PARAMETERS: array[0..0] of string = ('HIDDENCARD');
 
 // atoi of the C: blanks, a sign, the numerals; what is not a number is 0
-function Atoi(const AText: string): Integer;
+class function TKeenParameters.Atoi(const AText: string): Integer;
 var
   LIndex: Integer;
   LNegative: Boolean;
@@ -107,18 +112,18 @@ begin
     Result := -Result;
 end;
 
-function IsAscii(ACharacter: Char): Boolean; inline;
+class function TKeenParameters.IsAscii(ACharacter: Char): Boolean;
 begin
   Result := Ord(ACharacter) < 128;
 end;
 
-function IsAlpha(ACharacter: Char): Boolean; inline;
+class function TKeenParameters.IsAlpha(ACharacter: Char): Boolean;
 begin
   Result := IsAscii(ACharacter) and (((ACharacter >= 'a') and (ACharacter <= 'z')) or
     ((ACharacter >= 'A') and (ACharacter <= 'Z')));
 end;
 
-function LowerAscii(ACharacter: Char): Char; inline;
+class function TKeenParameters.LowerAscii(ACharacter: Char): Char;
 begin
   if (ACharacter >= 'A') and (ACharacter <= 'Z') then
     Result := Char(Ord(ACharacter) + 32)

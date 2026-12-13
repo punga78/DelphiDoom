@@ -29,6 +29,10 @@ type
   ///   computed, the caller picks one), 64 values and 64 operators at most
   /// </summary>
   TQ3ExpressionEvaluator = class sealed
+    strict private
+      class function ShiftRightSigned(const AValue, ACount: Integer): Integer; static;
+      class function BoolToInt(const AValue: Boolean): Integer; static; inline;
+      class function BoolToFloat(const AValue: Boolean): Double; static; inline;
   public
     /// <summary>PC_OperatorPriority</summary>
     class function OperatorPriority(const AOperator: Integer): Integer; static;
@@ -64,7 +68,7 @@ type
     Next: Integer;
   end;
 
-function ShiftRightSigned(const AValue, ACount: Integer): Integer;
+class function TQ3ExpressionEvaluator.ShiftRightSigned(const AValue, ACount: Integer): Integer;
 var
   LCount: Integer;
 begin
@@ -76,7 +80,7 @@ begin
     Result := not ((not AValue) shr LCount);
 end;
 
-function BoolToInt(const AValue: Boolean): Integer; inline;
+class function TQ3ExpressionEvaluator.BoolToInt(const AValue: Boolean): Integer;
 begin
   if AValue then
     Result := 1
@@ -84,7 +88,7 @@ begin
     Result := 0;
 end;
 
-function BoolToFloat(const AValue: Boolean): Double; inline;
+class function TQ3ExpressionEvaluator.BoolToFloat(const AValue: Boolean): Double;
 begin
   if AValue then
     Result := 1

@@ -55,6 +55,9 @@ type
       SC_Q = $10;
       // CtlPanels2: the list of the top row for each button of the left column
       PANELS2: array[0..5] of TList = (plP, plH, plD, plC, plS, plM);
+    class function CtlPanelR(ANumber: Integer): TKeenRect; static;
+    class function CtlPanel2R(AX, AY: Integer): TKeenRect; static;
+    class function CtlPanel3R(AX, AY, AWidth, AHeight: Integer): TKeenRect; static;
   strict private
     FWindows: IKeenUserWindows;
     FVideo: IKeenBufferedVideo;
@@ -158,18 +161,18 @@ const
   /// <summary>The bytes of a help text that the C copies (the texts are shorter and end with a tilde)</summary>
   HELP_TEXT_BYTES = 5600;
 
-function CtlPanelR(ANumber: Integer): TKeenRect;
+class function TKeenControlPanel.CtlPanelR(ANumber: Integer): TKeenRect;
 begin
   Result := TKeenRect.Make(CTL_PANEL_X, CTL_PANEL_Y + 32 * ANumber, CTL_PANEL_X + 40, CTL_PANEL_Y + 32 * ANumber + 32);
 end;
 
-function CtlPanel2R(AX, AY: Integer): TKeenRect;
+class function TKeenControlPanel.CtlPanel2R(AX, AY: Integer): TKeenRect;
 begin
   Result := TKeenRect.Make(CTL_PANEL2_X + AX * 8, CTL_PANEL2_Y + AY * 8, CTL_PANEL2_X + 32 + AX * 8,
     CTL_PANEL2_Y + 24 + AY * 8);
 end;
 
-function CtlPanel3R(AX, AY, AWidth, AHeight: Integer): TKeenRect;
+class function TKeenControlPanel.CtlPanel3R(AX, AY, AWidth, AHeight: Integer): TKeenRect;
 begin
   Result := TKeenRect.Make(CTL_PANEL3_X + AX * 8, CTL_PANEL3_Y + AY * 8, CTL_PANEL3_X + AWidth + AX * 8,
     CTL_PANEL3_Y + AHeight + AY * 8);

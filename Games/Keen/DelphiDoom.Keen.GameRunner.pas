@@ -12,7 +12,8 @@ unit DelphiDoom.Keen.GameRunner;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes;
+  System.SysUtils, DelphiDoom.Keen.Types, DelphiDoom.Keen.GameTypes,
+  DelphiDoom.Keen.Intf, DelphiDoom.Keen.GameFactory, DelphiDoom.Keen.SoundJournal, DelphiDoom.Keen.Composition;
 
 type
   /// <summary>How Keen32 runs the game</summary>
@@ -55,6 +56,28 @@ type
   ///   script. This unit is part of the composition root of Keen32: it knows the classes
   /// </summary>
   TKeenGameRunner = class
+    strict private
+      type
+        /// <summary>The parts of a run that the two ways of running share</summary>
+        TRun = class
+        public
+          Options: TKeenRunOptions;
+          Files: IKeenDataFiles;
+          Data: IKeenGameData;
+          Audio: TKeenAudioSet;
+          Game: TKeenGameSet;
+          Journal: TKeenSoundJournal;
+          JournalKeeper: IKeenSoundManager;
+          Joysticks: IKeenJoysticks;
+          procedure OpenData;
+          function Parts(const AClock: IKeenClock; const AInput: IKeenInput; ARandomize: Boolean): TKeenGameParts;
+          procedure Play;
+          function ReportLine: string;
+          destructor Destroy; override;
+        end;
+    strict private
+      class function RunWindow(ARun: TRun): Integer; static;
+      class function RunScript(ARun: TRun): Integer; static;
   public
     /// <summary>The exit code of the program: 0, or 3 when a script ended and the game was still waiting</summary>
     class function Run(const AOptions: TKeenRunOptions): Integer; static;
@@ -63,13 +86,13 @@ type
 implementation
 
 uses
-  System.Classes, System.IOUtils, DelphiDoom.Keen.Intf, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.Factory,
-  DelphiDoom.Keen.GameFactory, DelphiDoom.Keen.HelpFiles, DelphiDoom.Keen.UserFiles, DelphiDoom.Keen.ScreenPicture,
-  DelphiDoom.Keen.Script, DelphiDoom.Keen.ScriptedHost, DelphiDoom.Keen.SoundJournal, DelphiDoom.Keen.PngEncoder, DelphiDoom.Keen.Composition,
-  DelphiDoom.Keen.HostClock, DelphiDoom.Keen.HostEvents, DelphiDoom.Keen.LoopProfile, DelphiDoom.Keen.ScriptedDevices, DelphiDoom.GameHost.MouseState, DelphiDoom.GameHost.EventFanOut, DelphiDoom.GameHost.Events.Intf, DelphiDoom.Keen.UserTypes, DelphiDoom.Clock.Intf,
-  DelphiDoom.GameHost.Types, DelphiDoom.GameHost.Video.Intf, DelphiDoom.GameHost.Factory,
-  DelphiDoom.GameHost.Win.Window, DelphiDoom.Platform.Intf, DelphiDoom.Platform.Factory, DelphiDoom.Png.Provider,
-  DelphiDoom.Png.IndexedEncoder;
+  System.Classes, System.IOUtils, DelphiDoom.Keen.UserIntf, DelphiDoom.Keen.Factory, DelphiDoom.Keen.HelpFiles,
+  DelphiDoom.Keen.UserFiles, DelphiDoom.Keen.ScreenPicture, DelphiDoom.Keen.Script, DelphiDoom.Keen.ScriptedHost,
+  DelphiDoom.Keen.PngEncoder, DelphiDoom.Keen.HostClock, DelphiDoom.Keen.HostEvents, DelphiDoom.Keen.LoopProfile,
+  DelphiDoom.Keen.ScriptedDevices, DelphiDoom.GameHost.MouseState, DelphiDoom.GameHost.EventFanOut,
+  DelphiDoom.GameHost.Events.Intf, DelphiDoom.Keen.UserTypes, DelphiDoom.Clock.Intf, DelphiDoom.GameHost.Types,
+  DelphiDoom.GameHost.Video.Intf, DelphiDoom.GameHost.Factory, DelphiDoom.GameHost.Win.Window, DelphiDoom.Platform.Intf,
+  DelphiDoom.Platform.Factory, DelphiDoom.Png.Provider, DelphiDoom.Png.IndexedEncoder;
 
 const
   WINDOW_TITLE = 'Commander Keen in Keen Dreams';
@@ -79,25 +102,6 @@ const
   AUDIO_FRAMES_PER_TIC = 630;
   /// <summary>The speed of play is counted after the loading and the fades of the start</summary>
   STEADY_AFTER_SECONDS = 3.0;
-
-type
-  /// <summary>The parts of a run that the two ways of running share</summary>
-  TRun = class
-  public
-    Options: TKeenRunOptions;
-    Files: IKeenDataFiles;
-    Data: IKeenGameData;
-    Audio: TKeenAudioSet;
-    Game: TKeenGameSet;
-    Journal: TKeenSoundJournal;
-    JournalKeeper: IKeenSoundManager;
-    Joysticks: IKeenJoysticks;
-    procedure OpenData;
-    function Parts(const AClock: IKeenClock; const AInput: IKeenInput; ARandomize: Boolean): TKeenGameParts;
-    procedure Play;
-    function ReportLine: string;
-    destructor Destroy; override;
-  end;
 
 { TKeenRunOptions }
 
@@ -109,9 +113,9 @@ begin
   Result.StartLevel := -1;
 end;
 
-{ TRun }
+{ TKeenGameRunner.TRun }
 
-destructor TRun.Destroy;
+destructor TKeenGameRunner.TRun.Destroy;
 begin
   Game.Free;
   if Assigned(Audio.Host) then
@@ -119,7 +123,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TRun.OpenData;
+procedure TKeenGameRunner.TRun.OpenData;
 begin
   Files := TKeenFactory.CreateFolderFiles(Options.Folders);
   Data := TKeenFactory.OpenGameData(Files);
@@ -127,7 +131,8 @@ begin
     raise EKeenFileNotFoundException.Create(SNoLibrary);
 end;
 
-function TRun.Parts(const AClock: IKeenClock; const AInput: IKeenInput; ARandomize: Boolean): TKeenGameParts;
+function TKeenGameRunner.TRun.Parts(const AClock: IKeenClock; const AInput: IKeenInput;
+  ARandomize: Boolean): TKeenGameParts;
 var
   LSaveFolder: string;
 begin
@@ -154,7 +159,7 @@ begin
   Result.RandomTime := Integer(Trunc(Frac(Now) * 8640000) mod 256);
 end;
 
-procedure TRun.Play;
+procedure TKeenGameRunner.TRun.Play;
 begin
   // US_Startup and US_Setup: the configuration and the saved games
   Game.LoadConfig;
@@ -169,7 +174,7 @@ begin
   Game.DemoLoop.Run;
 end;
 
-function TRun.ReportLine: string;
+function TKeenGameRunner.TRun.ReportLine: string;
 var
   LState: PKeenGameState;
   LStatistics: TKeenAudioStatistics;
@@ -191,7 +196,7 @@ begin
      LStatistics.AudibleFrames, LStatistics.Peak, Audio.Host.CompletedBuffers, Journal.Summary]);
 end;
 
-function RunWindow(ARun: TRun): Integer;
+class function TKeenGameRunner.RunWindow(ARun: TRun): Integer;
 var
   LClock: IClock;
   LHostClock: TKeenHostClock;
@@ -324,7 +329,7 @@ begin
   end;
 end;
 
-function RunScript(ARun: TRun): Integer;
+class function TKeenGameRunner.RunScript(ARun: TRun): Integer;
 var
   LHost: TKeenScriptedHost;
   LGameClock: IKeenClock;

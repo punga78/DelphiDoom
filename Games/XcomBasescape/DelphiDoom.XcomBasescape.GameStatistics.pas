@@ -30,6 +30,9 @@ type
   ///   weapon and the best alien, the UFOs, the bases, the staff, the countries lost and the research done
   /// </summary>
   TXcomGameStatistics = class
+    strict private
+      class function Sum(const AValues: TArray<Integer>): Integer; overload; static;
+      class function Sum(const AValues: TArray<Int64>): Int64; overload; static;
   public
     /// <summary>The lines of the list (ARuleset: the ruleset of the game, for the list of the crafts)</summary>
     class function Calculate(const ASave: TXcomSavedGame; const ARuleset: TXcomRuleset): TArray<TXcomGameStatistic>;
@@ -49,7 +52,7 @@ const
   END_WIN = 1;
   END_LOSE = 2;
 
-function Sum(const AValues: TArray<Integer>): Integer; overload;
+class function TXcomGameStatistics.Sum(const AValues: TArray<Integer>): Integer;
 var
   LValue: Integer;
 begin
@@ -58,7 +61,7 @@ begin
     Inc(Result, LValue);
 end;
 
-function Sum(const AValues: TArray<Int64>): Int64; overload;
+class function TXcomGameStatistics.Sum(const AValues: TArray<Int64>): Int64;
 var
   LValue: Int64;
 begin

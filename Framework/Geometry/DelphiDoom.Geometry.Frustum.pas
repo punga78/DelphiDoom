@@ -83,6 +83,13 @@ type
       var AClipPlanes: array of Integer);
     function ClipLine(const ALocalPoints, APoints: TGeoFrustumPoints; AStartIndex, AEndIndex: Integer;
       var AStart, AEnd: TGeoVec3; var AStartClip, AEndClip: Integer): Boolean;
+    class function SignBitSet(AValue: Single): Integer; static; inline;
+    class function SignBitNotSet(AValue: Single): Integer; static; inline;
+    class function NotZero(AValue: Single): Boolean; static; inline;
+    class procedure SwapPoints(var ALeft, ARight: TGeoVec3); static; inline;
+    class function VectorToMat3(const AVector: TGeoVec3): TGeoMat3; static;
+    class procedure BoxToPoints(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3;
+      out APoints: TGeoFrustumPoints); static;
   public
     /// <summary>Origin zero, axis the identity, every distance 0 (not valid)</summary>
     class function Make: TGeoFrustum; static;
@@ -179,33 +186,33 @@ const
 
   CAP_POINT_INDEX: array[0..3, 0..1] of Integer = ((0, 3), (1, 2), (0, 1), (2, 3));
 
-function SignBitSet(AValue: Single): Integer; inline;
+class function TGeoFrustum.SignBitSet(AValue: Single): Integer;
 begin
   Result := Integer(TGeoMath.FloatSignBitSet(AValue));
 end;
 
-function SignBitNotSet(AValue: Single): Integer; inline;
+class function TGeoFrustum.SignBitNotSet(AValue: Single): Integer;
 begin
   Result := Integer(TGeoMath.FloatSignBitNotSet(AValue));
 end;
 
 // FLOATNOTZERO: the bits without the sign are not zero (so -0.0 is zero)
-function NotZero(AValue: Single): Boolean; inline;
+class function TGeoFrustum.NotZero(AValue: Single): Boolean;
 begin
   Result := (PCardinal(@AValue)^ and $7FFFFFFF) <> 0;
 end;
 
-procedure SwapPoints(var A, B: TGeoVec3); inline;
+class procedure TGeoFrustum.SwapPoints(var ALeft, ARight: TGeoVec3);
 var
   LTemp: TGeoVec3;
 begin
-  LTemp := A;
-  A := B;
-  B := LTemp;
+  LTemp := ALeft;
+  ALeft := ARight;
+  ARight := LTemp;
 end;
 
 // idVec3::ToMat3: the vector as forward axis, a perpendicular left and an up axis
-function VectorToMat3(const AVector: TGeoVec3): TGeoMat3;
+class function TGeoFrustum.VectorToMat3(const AVector: TGeoVec3): TGeoMat3;
 var
   LDist: Single;
 begin
@@ -228,7 +235,8 @@ begin
 end;
 
 // BoxToPoints of Frustum.cpp: the eight corners of a box
-procedure BoxToPoints(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3; out APoints: TGeoFrustumPoints);
+class procedure TGeoFrustum.BoxToPoints(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3;
+  out APoints: TGeoFrustumPoints);
 var
   LAxisX, LAxisY, LAxisZ: TGeoVec3;
   LTemp: array[0..3] of TGeoVec3;

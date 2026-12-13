@@ -43,6 +43,7 @@ type
     procedure Print(const AText: string);
     procedure ListByFlags(const AArgs: TIdCmdArgs; const AFlags: Integer);
     procedure CompleteConfigName(const AArgs: TIdCmdArgs; const ACallback: TCmdCompletionCallback);
+    class function PadRight(const AText: AnsiString; const AWidth: Integer): string; static;
   public
     /// <summary>
     ///   AFolderCompletion is not owned (nil: exec has no completion)
@@ -71,7 +72,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults, DelphiDoom.IdLib.Text.Str,
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers;
 
-function PadRight(const AText: AnsiString; const AWidth: Integer): string;
+class function TCmdStandardCommands.PadRight(const AText: AnsiString; const AWidth: Integer): string;
 begin
   Result := string(AText);
   if Length(Result) < AWidth then

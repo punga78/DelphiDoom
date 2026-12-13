@@ -68,6 +68,8 @@ const
 type
   // Class to extract bitstrings from files:
   TBitStream = class
+  strict private
+    class function SwapInt32(AValue: Cardinal): Cardinal; static;
   private
     FStream: TMp3Source;
 
@@ -138,7 +140,8 @@ type
     /// <summary>
     ///   Seeks to a frame of the padded 44.1 or 22.05 kHz files
     /// </summary>
-    function SeekPad(AFrame: Integer; AFrameSize: Integer; var AHeader: TObject{THeader}; AOffset: PCardinalArray): Boolean;
+    function SeekPad(AFrame: Integer; AFrameSize: Integer; var AHeader: TObject{THeader};
+      AOffset: PCardinalArray): Boolean;
   end;
 
 implementation
@@ -151,7 +154,7 @@ uses
 // SwapInt32
 //
 //==============================================================================
-function SwapInt32(AValue: Cardinal): Cardinal;
+class function TBitStream.SwapInt32(AValue: Cardinal): Cardinal;
 begin
   result := (AValue shl 24) or ((AValue shl 8) and $00ff0000) or
             ((AValue shr 8) and $0000ff00) or (AValue shr 24);

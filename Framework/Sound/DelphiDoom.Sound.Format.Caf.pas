@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Sndfile.Intf, DelphiDoom.Sound.Samples,
-  DelphiDoom.Sound.Format;
+  DelphiDoom.Sound.Format, DelphiDoom.Sound.ByteReader;
 
 type
   /// <summary>
@@ -20,6 +20,9 @@ type
   ///   double, mu-law and A-law samples. The ALAC encoding is not read yet
   /// </summary>
   TCafFormat = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function ReadInt64BigEndian(var AReader: TSoundByteReader): Int64; static;
+      class function ReadDoubleBigEndian(var AReader: TSoundByteReader): Double; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -27,7 +30,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.Convert;
+  DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.Convert;
 
 const
   SIZEOF_DESC_CHUNK = 32;
@@ -37,7 +40,7 @@ var
   MARKER_CAFF, MARKER_DESC, MARKER_PEAK, MARKER_DATA, MARKER_PAKT, MARKER_INFO,
   MARKER_LPCM, MARKER_ALAW, MARKER_ULAW, MARKER_ALAC: Cardinal;
 
-function ReadInt64BigEndian(var AReader: TSoundByteReader): Int64;
+class function TCafFormat.ReadInt64BigEndian(var AReader: TSoundByteReader): Int64;
 var
   LHigh, LLow: Cardinal;
 begin
@@ -46,7 +49,7 @@ begin
   Result := (Int64(LHigh) shl 32) or Int64(LLow);
 end;
 
-function ReadDoubleBigEndian(var AReader: TSoundByteReader): Double;
+class function TCafFormat.ReadDoubleBigEndian(var AReader: TSoundByteReader): Double;
 var
   LBits: Int64;
 begin

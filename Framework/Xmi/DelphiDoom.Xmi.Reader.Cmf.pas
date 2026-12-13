@@ -24,6 +24,9 @@ type
   ///   instruments (FM patches) are of no use to a MIDI file and are not read
   /// </remarks>
   TXmiCmfReader = class
+    strict private
+      class function ReadWord(const AData: TBytes; AOffset: Integer): Word; static;
+      class function ReadText(const AData: TBytes; AOffset: Integer): AnsiString; static;
   public
     /// <summary>
     ///   Raises EXmiDataException if the data is not a CMF file of version 1.0
@@ -54,13 +57,13 @@ const
   OFFSET_REMARKS = 18;
   OFFSET_INSTRUMENTS = 6;
 
-function ReadWord(const AData: TBytes; AOffset: Integer): Word;
+class function TXmiCmfReader.ReadWord(const AData: TBytes; AOffset: Integer): Word;
 begin
   Result := Word(AData[AOffset] or (AData[AOffset + 1] shl 8));
 end;
 
 // The zero terminated text that starts at AOffset, if it is inside the data
-function ReadText(const AData: TBytes; AOffset: Integer): AnsiString;
+class function TXmiCmfReader.ReadText(const AData: TBytes; AOffset: Integer): AnsiString;
 var
   LEnd: Integer;
 begin

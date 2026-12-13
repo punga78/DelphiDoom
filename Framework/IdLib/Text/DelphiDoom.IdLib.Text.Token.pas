@@ -28,6 +28,8 @@ type
   ///   Not ported: the <c>next</c> chain used only by idParser.
   /// </summary>
   TIdToken = record
+    strict private
+      class function FloatToUnsignedLong(const AValue: Double): Cardinal; static;
   private
     FIntValue: Cardinal;
     FFloatValue: Double;
@@ -81,7 +83,7 @@ const
 // not fit is undefined in C++; this is what the 32-bit clang (the compiler of the goldens) does: below 2^31 the
 // truncated value (a negative one as two's complement), from 2^31 to 2^32 the value, from 2^32 on zero
 // (an out of range double is an infinite float: positive infinity gives zero, negative gives $80000000)
-function FloatToUnsignedLong(const AValue: Double): Cardinal;
+class function TIdToken.FloatToUnsignedLong(const AValue: Double): Cardinal;
 var
   LFloat: Single;
   LRest: Single;

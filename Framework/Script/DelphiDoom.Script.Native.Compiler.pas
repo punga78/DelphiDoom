@@ -68,6 +68,11 @@ type
   ///   the executor can read and write it by name
   /// </remarks>
   TScriptNativeCompiler = class
+    strict private
+      class function ScriptOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean; static;
+      class function ScriptNeedFile(ASender: TPSPreProcessor; const ACallingFileName: TbtString;
+        var AFileName, AOutput: TbtString): Boolean; static;
+      class function ScriptExportGlobals(ASender: TPSPascalCompiler): Boolean; static;
   private
     FCompiler: TPSPascalCompiler;
     // Declarations by unit (upper case name); SYSTEM always exists
@@ -151,20 +156,20 @@ uses
 // The events of the compiler are plain functions, not methods: the compiler
 // reaches this object through its ID property
 
-function ScriptOnUses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+class function TScriptNativeCompiler.ScriptOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 begin
   // SYSTEM is always there, the others exist when the application declared
   // something for them
-  Result := TScriptNativeCompiler(Sender.ID).RegisterUnit(Sender, Name);
+  Result := TScriptNativeCompiler(ASender.ID).RegisterUnit(ASender, AName);
 end;
 
-function ScriptNeedFile(Sender: TPSPreProcessor; const CallingFileName: TbtString;
-  var FileName, Output: TbtString): Boolean;
+class function TScriptNativeCompiler.ScriptNeedFile(ASender: TPSPreProcessor; const ACallingFileName: TbtString;
+  var AFileName, AOutput: TbtString): Boolean;
 begin
-  Result := TScriptNativeCompiler(Sender.ID).FindInclude(FileName, Output);
+  Result := TScriptNativeCompiler(ASender.ID).FindInclude(AFileName, AOutput);
 end;
 
-function ScriptExportGlobals(Sender: TPSPascalCompiler): Boolean;
+class function TScriptNativeCompiler.ScriptExportGlobals(ASender: TPSPascalCompiler): Boolean;
 var
   LIndex: Integer;
   LVariable: TPSVar;
@@ -172,9 +177,9 @@ begin
   // The executor finds a variable by the index of its entry in the table of
   // the exported variables, which is the index of the variable only if all
   // of them are exported, in the order of declaration
-  for LIndex := 0 to Sender.GetVarCount - 1 do
+  for LIndex := 0 to ASender.GetVarCount - 1 do
   begin
-    LVariable := Sender.GetVar(LIndex);
+    LVariable := ASender.GetVar(LIndex);
     if LVariable.ExportName = '' then
       LVariable.ExportName := LVariable.Name;
   end;

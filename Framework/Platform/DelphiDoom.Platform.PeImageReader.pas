@@ -16,6 +16,8 @@ uses
 type
   /// <summary>Reads SizeOfImage from the headers of a Portable Executable</summary>
   TPeImageReader = class
+    strict private
+      class function ReadExactly(AStream: TStream; var ABuffer; ACount: Integer): Boolean; static;
   public
     /// <summary>
     ///   SizeOfImage of the optional header of a PE32 or PE32+ file; 0 if the stream is not
@@ -39,7 +41,7 @@ const
   FILE_HEADER_SIZE = 20;
   SIZE_OF_OPTIONAL_HEADER_OFFSET = 16;
 
-function ReadExactly(AStream: TStream; var ABuffer; ACount: Integer): Boolean;
+class function TPeImageReader.ReadExactly(AStream: TStream; var ABuffer; ACount: Integer): Boolean;
 begin
   Result := AStream.Read(ABuffer, ACount) = ACount;
 end;

@@ -23,6 +23,8 @@ type
   ///   fshortname, fixpathname, strtrim, the lines of TDStrings.Text) and the hash of a name
   /// </summary>
   TPakNames = class
+    strict private
+      class function LowByteUpperCase(AChar: Char): Char; static;
   public
     /// <summary>
     ///   The old MkHash: rotate left by 7 and add the character in upper case. The upper case
@@ -58,7 +60,7 @@ implementation
 uses
   DelphiDoom.Wad.Name;
 
-function LowByteUpperCase(AChar: Char): Char;
+class function TPakNames.LowByteUpperCase(AChar: Char): Char;
 begin
   if ((Ord(AChar) and $FF) >= Ord('a')) and ((Ord(AChar) and $FF) <= Ord('z')) then
     Result := Char(Ord(AChar) - 32)

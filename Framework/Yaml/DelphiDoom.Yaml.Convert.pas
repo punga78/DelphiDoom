@@ -23,12 +23,19 @@ type
   ///   texts .inf .Inf .INF (with + or -) and .nan .NaN .NAN are the special floating point values
   /// </summary>
   TYamlConvert = class
+    strict private
+      type
+        TBigNumber = TArray<Cardinal>; // base 1e9, little endian
   strict private
     class function ExtractInteger(const AText: TYamlText; ASigned: Boolean; AMaxMagnitude, AMaxNegMagnitude: UInt64;
       out ANegative: Boolean; out AMagnitude: UInt64): Boolean; static;
     class function ExtractFloat(const AText: TYamlText; out AValue: Double): Boolean; static;
     class function IsSpace(AChar: AnsiChar): Boolean; static;
     class function IsFlexibleCase(const AText: TYamlText): Boolean; static;
+    class procedure BigFromUInt64(AValue: UInt64; var ANumber: TBigNumber); static;
+    class procedure BigMulSmall(var ANumber: TBigNumber; AFactor: Cardinal); static;
+    class function BigToDecimal(const ANumber: TBigNumber): string; static;
+    class procedure ExactDigits(AValue: Double; out ADigits: string; out AExponent10: Integer); static;
   public
     /// <summary>A signed 32 bit integer; false if the text is not a number or is out of range</summary>
     class function TryInt32(const AText: TYamlText; out AValue: Integer): Boolean; static;
@@ -70,13 +77,10 @@ implementation
 
 { big numbers for the exact digits of a double }
 
-type
-  TBigNumber = TArray<Cardinal>; // base 1e9, little endian
-
 const
   BigBase = 1000000000;
 
-procedure BigFromUInt64(AValue: UInt64; var ANumber: TBigNumber);
+class procedure TYamlConvert.BigFromUInt64(AValue: UInt64; var ANumber: TBigNumber);
 begin
   SetLength(ANumber, 0);
   while AValue > 0 do
@@ -87,7 +91,7 @@ begin
   end;
 end;
 
-procedure BigMulSmall(var ANumber: TBigNumber; AFactor: Cardinal);
+class procedure TYamlConvert.BigMulSmall(var ANumber: TBigNumber; AFactor: Cardinal);
 var
   LIndex: Integer;
   LCarry, LValue: UInt64;
@@ -107,7 +111,7 @@ begin
   end;
 end;
 
-function BigToDecimal(const ANumber: TBigNumber): string;
+class function TYamlConvert.BigToDecimal(const ANumber: TBigNumber): string;
 var
   LIndex: Integer;
 begin
@@ -119,7 +123,7 @@ begin
 end;
 
 // The exact decimal digits of a finite positive double: value = D[1].D[2]D[3]... * 10^X
-procedure ExactDigits(AValue: Double; out ADigits: string; out AExponent10: Integer);
+class procedure TYamlConvert.ExactDigits(AValue: Double; out ADigits: string; out AExponent10: Integer);
 var
   LBits: UInt64;
   LFraction: UInt64;

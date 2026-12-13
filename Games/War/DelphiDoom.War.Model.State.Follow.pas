@@ -26,6 +26,8 @@ type
   ///   distance, or with the target gone, it ends (the target gone is TARGET_INVALID)
   /// </summary>
   TWarFollowState = class
+    strict private
+      class procedure UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateFollow); static;
   public
     /// <summary>wst_updateFollowStates</summary>
     class procedure UpdateAll(AMachine: TWarStateMachine); static;
@@ -37,7 +39,7 @@ uses
   DelphiDoom.War.Model.Context, DelphiDoom.War.Model.Math, DelphiDoom.War.Model.UnitGeometry,
   DelphiDoom.War.Model.TargetGeometry, DelphiDoom.War.Model.StateStorage;
 
-procedure UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateFollow);
+class procedure TWarFollowState.UpdateOne(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateFollow);
 var
   LContext: TWarModelContext;
   LEntity: PWarEntity;

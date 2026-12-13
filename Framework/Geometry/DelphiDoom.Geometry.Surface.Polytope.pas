@@ -31,6 +31,8 @@ type
   ///   the original have empty bodies and are not ported.
   /// </summary>
   TGeoSurfacePolytope = class(TGeoSurface)
+    strict private
+      class procedure SetIndexes(var AIndexes: TArray<Integer>; const AValues: array of Integer); static;
   public
     /// <summary>
     ///   Builds the polytope bounded by the planes (the normals point outwards). Differs from the
@@ -59,7 +61,7 @@ const
   POLYTOPE_VERTEX_EPSILON: Single = 0.1;
   MAX_POINTS_ON_WINDING = 64;
 
-procedure SetIndexes(var AIndexes: TArray<Integer>; const AValues: array of Integer);
+class procedure TGeoSurfacePolytope.SetIndexes(var AIndexes: TArray<Integer>; const AValues: array of Integer);
 var
   LIndex: Integer;
 begin

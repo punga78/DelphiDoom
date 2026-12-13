@@ -30,6 +30,8 @@ type
   ///   "pak", PURE_NEUTRAL for the others. The result is not cached here (the pure server does it).
   /// </summary>
   TGamePackStatus = class sealed
+    strict private
+      class function ExtensionMatches(const AName, AExtension: AnsiString): Boolean; static;
   public
     /// <summary>
     ///   One of the exclusions: a file name (lower case, '/' as separator) that does not make a pak pure. The
@@ -83,7 +85,7 @@ const
     (Kind: TExclusionKind.FullName; Name: 'guis/temp.guied'; Extension: '')
   );
 
-function ExtensionMatches(const AName, AExtension: AnsiString): Boolean;
+class function TGamePackStatus.ExtensionMatches(const AName, AExtension: AnsiString): Boolean;
 var
   LLength: Integer;
 begin

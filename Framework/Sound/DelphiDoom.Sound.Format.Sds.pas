@@ -22,6 +22,8 @@ type
   ///   zero, and a sound that is shorter than a packet has none
   /// </summary>
   TSdsFormat = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function Decode3Bytes(AValue: Cardinal): Cardinal; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -34,7 +36,7 @@ const
   AUDIO_BYTES_PER_BLOCK = 120;
 
 /// <summary>The three bytes of a number of seven bit groups, as they come (least significant first)</summary>
-function Decode3Bytes(AValue: Cardinal): Cardinal;
+class function TSdsFormat.Decode3Bytes(AValue: Cardinal): Cardinal;
 begin
   Result := (AValue and $7F) or ((AValue and $7F00) shr 1) or ((AValue and $7F0000) shr 2);
 end;

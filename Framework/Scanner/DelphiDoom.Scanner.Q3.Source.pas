@@ -99,6 +99,8 @@ type
     constructor CreateWithScript(const ALoader: IQ3ScriptLoader; const ALog: IQ3ScriptLog;
       const AGlobalDefines: TQ3GlobalDefines; const ANow: TQ3NowProvider; const AFileName: AnsiString;
       const AScript: TQ3Script);
+    class function IntText(const AValue: Integer): AnsiString; static; inline;
+    class function FirstChar(const AText: AnsiString): AnsiChar; static; inline;
   public
     destructor Destroy; override;
     /// <summary>
@@ -172,12 +174,12 @@ const
   MonthNames: array[0..11] of AnsiString = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct',
     'Nov', 'Dec');
 
-function IntText(const AValue: Integer): AnsiString; inline;
+class function TQ3Source.IntText(const AValue: Integer): AnsiString;
 begin
   Result := AnsiString(IntToStr(AValue));
 end;
 
-function FirstChar(const AText: AnsiString): AnsiChar; inline;
+class function TQ3Source.FirstChar(const AText: AnsiString): AnsiChar;
 begin
   if AText = '' then
     Result := #0

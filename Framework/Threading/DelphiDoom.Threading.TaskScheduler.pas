@@ -32,6 +32,7 @@ type
   strict private
     FPool: IWorkerPool;
     FSlots: TArray<TWorkerTaskSlot>;
+    class function TaskJob(AParameter: Pointer): Integer; stdcall; static;
   public
     /// <summary>One slot for each worker of APool. EArgumentNilException if it is nil</summary>
     constructor Create(const APool: IWorkerPool);
@@ -55,7 +56,7 @@ implementation
 uses
   System.SysUtils;
 
-function TaskJob(AParameter: Pointer): Integer; stdcall;
+class function TWorkerTaskScheduler.TaskJob(AParameter: Pointer): Integer;
 var
   LSlot: PWorkerTaskSlot;
 begin

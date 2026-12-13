@@ -18,6 +18,10 @@ interface
 uses
   System.SysUtils, DelphiDoom.Keen.Types;
 
+const
+  // in the interface: an inline method of the class raises it
+  SPackedEnds = 'Keen: the packed program ends too soon';
+
 type
   /// <summary>
   ///   The memory image of a DOS program (what is after the header of the file, with the code and the data
@@ -26,6 +30,8 @@ type
   ///   data segment are places in this image
   /// </summary>
   TKeenLzExe = class
+    strict private
+      class function Word16(const ABytes: TBytes; APosition: Integer): Integer; static; inline;
   public
     /// <summary>
     ///   EKeenDataException if the file is not an MZ program, if the packed data end too soon or if the packer is
@@ -40,10 +46,9 @@ implementation
 
 const
   SNotProgram = 'Keen: the file is not a DOS program (MZ)';
-  SPackedEnds = 'Keen: the packed program ends too soon';
   SBadPacker = 'Keen: the packed program is not an LZEXE 0.91 one';
 
-function Word16(const ABytes: TBytes; APosition: Integer): Integer; inline;
+class function TKeenLzExe.Word16(const ABytes: TBytes; APosition: Integer): Integer;
 begin
   if (APosition < 0) or (APosition + 1 >= Length(ABytes)) then
     raise EKeenDataException.Create(SPackedEnds);

@@ -29,6 +29,9 @@ type
   ///   comparisons return -1, 0 or 1, and case folding is ASCII only unless noted.
   /// </summary>
   TIdStrings = class
+    strict private
+      class function IntSign(const ADifference: Integer): Integer; static; inline;
+      class function TrimFloatText(const AText: AnsiString): AnsiString; static;
   public
     /// <summary>idStr::Length: the length up to the first #0</summary>
     class function Length(const AText: AnsiString): Integer; static;
@@ -124,7 +127,7 @@ implementation
 uses
   System.SysUtils;
 
-function IntSign(const ADifference: Integer): Integer; inline;
+class function TIdStrings.IntSign(const ADifference: Integer): Integer;
 begin
   // (INTSIGNBITNOTSET( d ) << 1 ) - 1
   if ADifference >= 0 then
@@ -363,7 +366,8 @@ begin
   Result := 0;
 end;
 
-class function TIdStrings.FindChar(const AText: AnsiString; const AChar: AnsiChar; const AStart, AEnd: Integer): Integer;
+class function TIdStrings.FindChar(const AText: AnsiString; const AChar: AnsiChar;
+  const AStart, AEnd: Integer): Integer;
 var
   LIndex, LEnd: Integer;
 begin
@@ -788,12 +792,13 @@ begin
   Result := LIndex1 >= 0;
 end;
 
-function TrimFloatText(const AText: AnsiString): AnsiString;
+class function TIdStrings.TrimFloatText(const AText: AnsiString): AnsiString;
 var
   LLength: Integer;
 begin
   Result := AText;
-  LLength := Length(Result);
+  // System: inside the class Length is TIdStrings.Length
+  LLength := System.Length(Result);
   while (LLength > 0) and (Result[LLength] = '0') do
     Dec(LLength);
   while (LLength > 0) and (Result[LLength] = '.') do

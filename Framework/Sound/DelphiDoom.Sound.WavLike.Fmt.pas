@@ -36,6 +36,9 @@ type
   ///   does: WAV, W64 and RF64 files share it
   /// </summary>
   TWavLikeFmtChunk = class
+    strict private
+      class function ReadExtensible(var AReader: TSoundByteReader; ABitWidth: Integer;
+        var ALayout: TWavLikeLayout): Integer; static;
   public
     const
       WAVE_FORMAT_PCM = $0001;
@@ -60,7 +63,7 @@ type
 
 implementation
 
-function ReadExtensible(var AReader: TSoundByteReader; ABitWidth: Integer;
+class function TWavLikeFmtChunk.ReadExtensible(var AReader: TSoundByteReader; ABitWidth: Integer;
   var ALayout: TWavLikeLayout): Integer;
 const
   // Tail of the GUID of the sub formats of Microsoft: 00000001-0000-0010-8000-00AA00389B71

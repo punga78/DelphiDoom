@@ -31,6 +31,11 @@ type
   ///   its own functions (see WIRING.md).
   /// </remarks>
   TFixedMath = class
+    strict private
+      class procedure Multiply64x64(const ALeft, ARight: UInt64; out AHigh, ALow: UInt64); static;
+      class function BitLength(AValue: UInt64): Integer; static;
+      class function ShiftRightRounded(AValue: UInt64; AShift: Integer): UInt64; static;
+      class function WideMul64(const ALeft, ARight: Int64): Int64; static;
   public
     /// <summary>Arithmetic shift to the right (the Delphi shr is logical)</summary>
     class function ShiftRight(AValue: Integer; ABits: Integer): Integer; static; inline;
@@ -141,7 +146,7 @@ uses
 {$IFEND}
 
 // The 128 bit product of two unsigned 64 bit numbers, as four 32 bit parts
-procedure Multiply64x64(const ALeft, ARight: UInt64; out AHigh, ALow: UInt64);
+class procedure TFixedMath.Multiply64x64(const ALeft, ARight: UInt64; out AHigh, ALow: UInt64);
 var
   LA0, LA1, LB0, LB1: UInt64;
   LP00, LP01, LP10, LP11: UInt64;
@@ -161,7 +166,7 @@ begin
   AHigh := LP11 + (LP01 shr 32) + (LP10 shr 32) + (LMiddle shr 32);
 end;
 
-function BitLength(AValue: UInt64): Integer;
+class function TFixedMath.BitLength(AValue: UInt64): Integer;
 begin
   Result := 0;
   while AValue <> 0 do
@@ -172,7 +177,7 @@ begin
 end;
 
 // AValue / 2^AShift rounded to the nearest, a half to the even one; AShift is 1..63
-function ShiftRightRounded(AValue: UInt64; AShift: Integer): UInt64;
+class function TFixedMath.ShiftRightRounded(AValue: UInt64; AShift: Integer): UInt64;
 var
   LRemainder: UInt64;
   LHalf: UInt64;
@@ -185,7 +190,7 @@ begin
 end;
 
 // The product of ALeft and ARight divided by 65536 with the roundings of the x87 (see TFixedMath.Mul64)
-function WideMul64(const ALeft, ARight: Int64): Int64;
+class function TFixedMath.WideMul64(const ALeft, ARight: Int64): Int64;
 var
   LAbsA, LAbsB: UInt64;
   LHigh, LLow: UInt64;

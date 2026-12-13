@@ -28,6 +28,8 @@ type
   ///   for every operation on the pixel, plain pointers, nothing is called for a pixel
   /// </summary>
   TVideoPatchPainter32 = class sealed
+    strict private
+      class function ColorMean(const AColor1, AColor2: LongWord): LongWord; static; inline;
   public
     /// <summary>
     ///   Draws AWidth columns of the patch one to one starting at ADestinationTop (the pixel of the
@@ -76,7 +78,7 @@ implementation
 
 // The mean of two colors: the same arithmetic as R_ColorMean (r_hires), which a library cannot
 // call. The red, green and blue of each are halved sums and the alpha of the result is 0
-function ColorMean(const AColor1, AColor2: LongWord): LongWord; inline;
+class function TVideoPatchPainter32.ColorMean(const AColor1, AColor2: LongWord): LongWord;
 var
   LRed1, LGreen1, LBlue1: Byte;
   LRed2, LGreen2, LBlue2: Byte;

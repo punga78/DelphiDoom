@@ -18,7 +18,7 @@ uses
   DelphiDoom.Xcom.LoggingBattleAudio, DelphiDoom.Yaml.Intf, DelphiDoom.XcomSurface.FontOverlay.Intf,
   DelphiDoom.XcomSurface.FontDetail.Intf, DelphiDoom.XcomSurface.Glyph.Types,
   DelphiDoom.XcomSurface.GlyphRasterizer.Intf, DelphiDoom.XcomEngine.FontSettingsSource.Intf,
-  DelphiDoom.XcomEngine.FontReloader.Intf;
+  DelphiDoom.XcomEngine.FontReloader.Intf, DelphiDoom.XcomBattleStates.Screens.Intf;
 
 type
   /// <summary>How the loading of the data runs</summary>
@@ -80,6 +80,14 @@ type
   ///   the clock and the events of Windows, or the ones of a screenshot)
   /// </summary>
   TXcomGameComposition = class
+    strict private
+      class function CreateFontReloader(const ASettings: TXcomGameSettings; const AChoices: IXcomFontSettingsSource;
+        const AFactory: IXcomGlyphRasterizerFactory; const AComposerSource: TXcomFrameComposerSource):
+          IXcomFontReloader; static;
+      class function ComposerSourceOf(const ASettings: TXcomGameSettings; AOptions: TXcomOptions;
+        const ADevice: IXcomVideoDevice; const ASeed: IXcomFrameComposer): TXcomFrameComposerSource; static;
+      class function CreateBattleScreens(AGame: TXcomGame; const AVersionText: string;
+        const ABattleAudio: IXcomBattleAudio): IXcomBattleScreens; static;
   public
     /// <summary>The game, with the start state on top; the caller owns it. The devices are not freed by the game</summary>
     class function CreateGame(const ASettings: TXcomGameSettings; const ADevice: IXcomVideoDevice;
@@ -138,35 +146,35 @@ type
 implementation
 
 uses
-  Winapi.Windows, System.IOUtils, System.Generics.Collections, DelphiDoom.XcomSave.Soldier, DelphiDoom.XcomMenu.CutsceneState,
-  DelphiDoom.XcomBasescape.StatisticsState,
-  DelphiDoom.XcomDebriefing.CommendationState, DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.Factory, DelphiDoom.Yaml.Types, DelphiDoom.Yaml.Factory, DelphiDoom.Png.Provider,
-  DelphiDoom.XcomEngine.Types, DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomEngine.TrueColorComposer,
-  DelphiDoom.Xcom.TrueColorOption,
+  Winapi.Windows, System.IOUtils, System.Generics.Collections, DelphiDoom.XcomSave.Soldier,
+  DelphiDoom.XcomMenu.CutsceneState, DelphiDoom.XcomBasescape.StatisticsState,
+  DelphiDoom.XcomDebriefing.CommendationState, DelphiDoom.XcomUfopaedia.Intf, DelphiDoom.XcomUfopaedia.Factory,
+  DelphiDoom.Yaml.Types, DelphiDoom.Yaml.Factory, DelphiDoom.Png.Provider, DelphiDoom.XcomEngine.Types,
+  DelphiDoom.XcomEngine.Screen, DelphiDoom.XcomEngine.TrueColorComposer, DelphiDoom.Xcom.TrueColorOption,
   DelphiDoom.XcomEngine.Language, DelphiDoom.XcomEngine.InteractiveSurface, DelphiDoom.XcomEngine.DiskFileSystem,
-  DelphiDoom.XcomEngine.ModGameLoader, DelphiDoom.XcomEngine.GameLoader.Intf, DelphiDoom.XcomEngine.GameLoadTask, DelphiDoom.XcomEngine.ThreadLoadTask,
-  DelphiDoom.XcomEngine.ImmediateLoadTask, DelphiDoom.XcomEngine.HeldLoadTask, DelphiDoom.XcomUi.Cursor,
-  DelphiDoom.XcomUi.FpsCounter, DelphiDoom.XcomMenu.StartState, DelphiDoom.XcomEngine.FileOptionsStore, DelphiDoom.XcomEngine.OptionsAuditLog, DelphiDoom.XcomEngine.OptionsAudit.Intf,
-  DelphiDoom.XcomEngine.FolderLanguageProvider, DelphiDoom.Xcom.Win.DisplayModes,
-  DelphiDoom.Xcom.Win.FolderOpener, DelphiDoom.XcomEngine.DiskSaveCatalog, DelphiDoom.XcomEngine.Music.Intf, DelphiDoom.XcomAudio.Factory,
-  DelphiDoom.XcomAudio.Types, DelphiDoom.XcomEngine.DiskModCatalog,
-DelphiDoom.XcomGeoscape.NewGameStarter, DelphiDoom.XcomGeoscape.Navigator.Intf, DelphiDoom.Xcom.GeoscapeNavigator,
-  DelphiDoom.Xcom.NewBattleNavigator,
-  DelphiDoom.XcomGeoscape.SavedGameLoader, DelphiDoom.XcomBattleStates.Launcher, DelphiDoom.XcomBattleStates.Factory,
-  DelphiDoom.XcomBattleStates.Screens.Intf, DelphiDoom.XcomBattleStates.MixerAudio,
-  DelphiDoom.XcomBattleStates.MissionLauncher, DelphiDoom.XcomMenu.PauseState, DelphiDoom.XcomMenu.MainMenuState, DelphiDoom.XcomMenu.OptionsTypes, DelphiDoom.XcomGeoscape.SavedGameSaver, DelphiDoom.XcomMenu.MenuOptionsNavigator, DelphiDoom.XcomStrategy.Simulation.Intf, DelphiDoom.XcomMod.Random,
-  DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.DefaultSettings,
-  DelphiDoom.XcomStrategy.Factory, DelphiDoom.XcomStrategy.Events.Intf, DelphiDoom.XcomGeoscape.Control.Intf,
-  DelphiDoom.XcomGeoscape.PopupEvents, DelphiDoom.XcomGeoscape.PopupSimulation, DelphiDoom.XcomStrategy.DefaultSettings,
-  DelphiDoom.XcomEngine.State, DelphiDoom.Logging.Intf, DelphiDoom.GameHost.Video.Intf,
-  DelphiDoom.GameHost.OpenGl.Factory,
+  DelphiDoom.XcomEngine.ModGameLoader, DelphiDoom.XcomEngine.GameLoader.Intf, DelphiDoom.XcomEngine.GameLoadTask,
+  DelphiDoom.XcomEngine.ThreadLoadTask, DelphiDoom.XcomEngine.ImmediateLoadTask, DelphiDoom.XcomEngine.HeldLoadTask,
+  DelphiDoom.XcomUi.Cursor, DelphiDoom.XcomUi.FpsCounter, DelphiDoom.XcomMenu.StartState,
+  DelphiDoom.XcomEngine.FileOptionsStore, DelphiDoom.XcomEngine.OptionsAuditLog,
+  DelphiDoom.XcomEngine.OptionsAudit.Intf, DelphiDoom.XcomEngine.FolderLanguageProvider,
+  DelphiDoom.Xcom.Win.DisplayModes, DelphiDoom.Xcom.Win.FolderOpener, DelphiDoom.XcomEngine.DiskSaveCatalog,
+  DelphiDoom.XcomEngine.Music.Intf, DelphiDoom.XcomAudio.Factory, DelphiDoom.XcomAudio.Types,
+  DelphiDoom.XcomEngine.DiskModCatalog, DelphiDoom.XcomGeoscape.NewGameStarter, DelphiDoom.XcomGeoscape.Navigator.Intf,
+  DelphiDoom.Xcom.GeoscapeNavigator, DelphiDoom.Xcom.NewBattleNavigator, DelphiDoom.XcomGeoscape.SavedGameLoader,
+  DelphiDoom.XcomBattleStates.Launcher, DelphiDoom.XcomBattleStates.Factory, DelphiDoom.XcomBattleStates.MixerAudio,
+  DelphiDoom.XcomBattleStates.MissionLauncher, DelphiDoom.XcomMenu.PauseState, DelphiDoom.XcomMenu.MainMenuState,
+  DelphiDoom.XcomMenu.OptionsTypes, DelphiDoom.XcomGeoscape.SavedGameSaver, DelphiDoom.XcomMenu.MenuOptionsNavigator,
+  DelphiDoom.XcomStrategy.Simulation.Intf, DelphiDoom.XcomMod.Random, DelphiDoom.XcomMod.Ruleset,
+  DelphiDoom.XcomSave.SavedGame, DelphiDoom.XcomSave.DefaultSettings, DelphiDoom.XcomStrategy.Factory,
+  DelphiDoom.XcomStrategy.Events.Intf, DelphiDoom.XcomGeoscape.Control.Intf, DelphiDoom.XcomGeoscape.PopupEvents,
+  DelphiDoom.XcomGeoscape.PopupSimulation, DelphiDoom.XcomStrategy.DefaultSettings, DelphiDoom.XcomEngine.State,
+  DelphiDoom.Logging.Intf, DelphiDoom.GameHost.Video.Intf, DelphiDoom.GameHost.OpenGl.Factory,
   DelphiDoom.Xcom.HostVideoDevice, DelphiDoom.Xcom.HostShaderLoader, DelphiDoom.Xcom.HostLog,
-  DelphiDoom.XcomEngine.FolderShaderCatalog,
-  DelphiDoom.XcomEngine.ShaderFileReader, DelphiDoom.XcomEngine.RasterFontOverlay,
-  DelphiDoom.Xcom.Win.GdiGlyphRasterizerFactory, DelphiDoom.XcomEngine.FileMap, DelphiDoom.XcomEngine.PngSurfaceLoader,
-  DelphiDoom.XcomEngine.FontRuleReader, DelphiDoom.XcomEngine.FontGridGenerator, DelphiDoom.Png.PaletteEncoder,
-  DelphiDoom.Zlib.Provider, DelphiDoom.XcomEngine.FontChoices, DelphiDoom.XcomEngine.FontReloader,
-  DelphiDoom.XcomEngine.ExtraOptionSet, DelphiDoom.XcomEngine.ExtraOptions.Intf,
+  DelphiDoom.XcomEngine.FolderShaderCatalog, DelphiDoom.XcomEngine.ShaderFileReader,
+  DelphiDoom.XcomEngine.RasterFontOverlay, DelphiDoom.Xcom.Win.GdiGlyphRasterizerFactory, DelphiDoom.XcomEngine.FileMap,
+  DelphiDoom.XcomEngine.PngSurfaceLoader, DelphiDoom.XcomEngine.FontRuleReader, DelphiDoom.XcomEngine.FontGridGenerator,
+  DelphiDoom.Png.PaletteEncoder, DelphiDoom.Zlib.Provider, DelphiDoom.XcomEngine.FontChoices,
+  DelphiDoom.XcomEngine.FontReloader, DelphiDoom.XcomEngine.ExtraOptionSet, DelphiDoom.XcomEngine.ExtraOptions.Intf,
   DelphiDoom.Xcom.Win.GdiSystemFonts, DelphiDoom.XcomEngine.SystemFonts.Intf;
 
 const
@@ -232,7 +240,8 @@ begin
     Result := TXcomRasterFontOverlay.Create(ASettings, AFactory, ALog);
 end;
 
-function CreateFontReloader(const ASettings: TXcomGameSettings; const AChoices: IXcomFontSettingsSource;
+class function TXcomGameComposition.CreateFontReloader(const ASettings: TXcomGameSettings;
+  const AChoices: IXcomFontSettingsSource;
   const AFactory: IXcomGlyphRasterizerFactory; const AComposerSource: TXcomFrameComposerSource): IXcomFontReloader;
 var
   LLog: IXcomLog;
@@ -355,7 +364,7 @@ begin
     Result := TXcomTrueColorComposer.Create(LDisplay);
 end;
 
-function ComposerSourceOf(const ASettings: TXcomGameSettings; AOptions: TXcomOptions;
+class function TXcomGameComposition.ComposerSourceOf(const ASettings: TXcomGameSettings; AOptions: TXcomOptions;
   const ADevice: IXcomVideoDevice; const ASeed: IXcomFrameComposer): TXcomFrameComposerSource;
 var
   LSettings: TXcomGameSettings;
@@ -384,7 +393,7 @@ begin
     end;
 end;
 
-function CreateBattleScreens(AGame: TXcomGame; const AVersionText: string;
+class function TXcomGameComposition.CreateBattleScreens(AGame: TXcomGame; const AVersionText: string;
   const ABattleAudio: IXcomBattleAudio): IXcomBattleScreens;
 begin
   // In a function of its own: the anonymous methods of one routine share one frame, and in CreateGame that frame

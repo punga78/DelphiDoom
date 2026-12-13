@@ -34,6 +34,23 @@ type
   ///   closer by 4 pixels for 3 seconds gives up (BLOCKED)
   /// </summary>
   TWarMoveState = class
+    strict private
+      type
+        TMovePass = procedure(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+    strict private
+      class procedure ResetProgress(AEntity: PWarEntity; AState: PWarStateMove); static;
+      class procedure ClearVelocities(AState: PWarStateMove); static;
+      class procedure CheckForAttacks(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove); static;
+      class procedure UpdatePreferredVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+        static;
+      class procedure UpdateAdjustedVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove); static;
+      class procedure UpdatePosition(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove); static;
+      class procedure UpdateProgressAndRecovery(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+        static;
+      class procedure KeepVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove); static;
+      class procedure ForgetPreferredVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+        static;
+      class procedure RunPass(AMachine: TWarStateMachine; APass: TMovePass); static;
   public
     /// <summary>
     ///   Runs a pass over the units whose active state is a move state, in the order of the slots of the states (the
@@ -73,10 +90,7 @@ const
   MOVE_EPSILON: Single = 0.5;
   SINGLE_MAX: Single = 3.402823466E+38;
 
-type
-  TMovePass = procedure(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
-
-procedure ResetProgress(AEntity: PWarEntity; AState: PWarStateMove);
+class procedure TWarMoveState.ResetProgress(AEntity: PWarEntity; AState: PWarStateMove);
 var
   LPosition: TWarVec2;
   LGoal: TWarVec2;
@@ -95,7 +109,7 @@ begin
   AState^.ProgressWaypointIndex := AState^.WaypointsIndex;
 end;
 
-procedure ClearVelocities(AState: PWarStateMove);
+class procedure TWarMoveState.ClearVelocities(AState: PWarStateMove);
 begin
   AState^.RvoPreferredVelocity.X := 0;
   AState^.RvoPreferredVelocity.Y := 0;
@@ -105,7 +119,7 @@ begin
 end;
 
 // pass 2: an enemy that attacks the unit takes the attention of a unit that looks for attacks
-procedure CheckForAttacks(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+class procedure TWarMoveState.CheckForAttacks(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
 var
   LContext: TWarModelContext;
   LEnemy: Integer;
@@ -124,7 +138,8 @@ begin
 end;
 
 // pass 3 without the flow fields: the flow field of the original is zero on a free field and the unit goes straight
-procedure UpdatePreferredVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+class procedure TWarMoveState.UpdatePreferredVelocity(AMachine: TWarStateMachine; ASlot: Integer;
+  AState: PWarStateMove);
 var
   LContext: TWarModelContext;
   LEntity: PWarEntity;
@@ -144,7 +159,7 @@ begin
 end;
 
 // pass 4
-procedure UpdateAdjustedVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+class procedure TWarMoveState.UpdateAdjustedVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
 var
   LContext: TWarModelContext;
   LEntity: PWarEntity;
@@ -157,7 +172,7 @@ begin
 end;
 
 // pass 5
-procedure UpdatePosition(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+class procedure TWarMoveState.UpdatePosition(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
 var
   LContext: TWarModelContext;
   LEntity: PWarEntity;
@@ -207,7 +222,8 @@ begin
 end;
 
 // pass 6
-procedure UpdateProgressAndRecovery(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+class procedure TWarMoveState.UpdateProgressAndRecovery(AMachine: TWarStateMachine; ASlot: Integer;
+  AState: PWarStateMove);
 var
   LContext: TWarModelContext;
   LEntity: PWarEntity;
@@ -278,18 +294,19 @@ begin
 end;
 
 // pass 7
-procedure KeepVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+class procedure TWarMoveState.KeepVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
 begin
   AState^.RvoVelocity := AState^.RvoAdjustedVelocity;
 end;
 
 // pass 1
-procedure ForgetPreferredVelocity(AMachine: TWarStateMachine; ASlot: Integer; AState: PWarStateMove);
+class procedure TWarMoveState.ForgetPreferredVelocity(AMachine: TWarStateMachine; ASlot: Integer;
+  AState: PWarStateMove);
 begin
   ClearVelocities(AState);
 end;
 
-procedure RunPass(AMachine: TWarStateMachine; APass: TMovePass);
+class procedure TWarMoveState.RunPass(AMachine: TWarStateMachine; APass: TMovePass);
 var
   LContext: TWarModelContext;
   LIndex: Integer;

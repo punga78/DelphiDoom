@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Sndfile.Intf, DelphiDoom.Sound.Samples,
-  DelphiDoom.Sound.Format;
+  DelphiDoom.Sound.Format, DelphiDoom.Sound.ByteReader;
 
 type
   /// <summary>
@@ -21,6 +21,9 @@ type
   ///   (columns): 16 or 32 bit PCM, float or double, either byte order
   /// </summary>
   TMat4Format = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function ReadFileMarker(var AReader: TSoundByteReader): Cardinal; static;
+      class function ReadDouble(var AReader: TSoundByteReader): Double; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -28,7 +31,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.Convert;
+  DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.Convert;
 
 const
   // The markers as libsndfile reads them: the four bytes with the first one lowest
@@ -49,7 +52,7 @@ const
   BIG_ENDIAN_START: array[0..11] of Byte = (0, 0, $03, $E8, 0, 0, 0, 1, 0, 0, 0, 1);
   LITTLE_ENDIAN_START: array[0..11] of Byte = (0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0);
 
-function ReadFileMarker(var AReader: TSoundByteReader): Cardinal;
+class function TMat4Format.ReadFileMarker(var AReader: TSoundByteReader): Cardinal;
 var
   LValue: Cardinal;
 begin
@@ -58,7 +61,7 @@ begin
     ((LValue shl 8) and $FF0000) or (LValue shl 24);
 end;
 
-function ReadDouble(var AReader: TSoundByteReader): Double;
+class function TMat4Format.ReadDouble(var AReader: TSoundByteReader): Double;
 var
   LFirst, LSecond: Cardinal;
   LBits: Int64;

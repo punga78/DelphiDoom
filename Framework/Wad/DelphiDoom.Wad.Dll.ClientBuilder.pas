@@ -16,6 +16,8 @@ uses
 type
   /// <summary>IWadBuilder on top of an IWadDllBuilder</summary>
   TWadDllClientBuilder = class(TInterfacedObject, IWadBuilder)
+    strict private
+      class function PointerOf(const AData: TBytes): Pointer; static;
   private
     FDll: IWadDll;
     FBuilder: IWadDllBuilder;
@@ -45,7 +47,7 @@ implementation
 uses
   DelphiDoom.Wad.Dll.ClientCheck, DelphiDoom.Wad.Dll.ClientSource;
 
-function PointerOf(const AData: TBytes): Pointer;
+class function TWadDllClientBuilder.PointerOf(const AData: TBytes): Pointer;
 begin
   if Length(AData) > 0 then
     Result := @AData[0]

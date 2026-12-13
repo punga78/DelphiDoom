@@ -21,6 +21,9 @@ type
   ///   (34 bytes per channel and block, 64 samples each)
   /// </summary>
   TImaAdpcmDecoder = class
+    strict private
+      class function ClampStep(AIndex: Integer): Integer; static;
+      class function Diff(AStep, AByteCode: Integer): Integer; static;
   public
     /// <summary>
     ///   WAV and W64. The last block, if it is cut short, is decoded too,
@@ -57,7 +60,7 @@ const
   AIFF_BLOCK_SIZE = 34;
   AIFF_SAMPLES_PER_BLOCK = 64;
 
-function ClampStep(AIndex: Integer): Integer;
+class function TImaAdpcmDecoder.ClampStep(AIndex: Integer): Integer;
 begin
   if AIndex < 0 then
     Result := 0
@@ -67,7 +70,7 @@ begin
     Result := AIndex;
 end;
 
-function Diff(AStep, AByteCode: Integer): Integer;
+class function TImaAdpcmDecoder.Diff(AStep, AByteCode: Integer): Integer;
 begin
   Result := AStep div 8;
   if (AByteCode and 1) <> 0 then

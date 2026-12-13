@@ -16,6 +16,9 @@ uses
 type
   /// <summary>How the numbers of a configuration file are read and written</summary>
   TConfigurationValues = class
+    strict private
+      class function IsDigit(AChar: Char): Boolean; static;
+      class function ParseNumber(const AText: string): Integer; static;
   public
     /// <summary>
     ///   Decimal, hexadecimal (0x10, -0x10, $10) or with # (#10); anything else gives 0. Then:
@@ -31,12 +34,12 @@ type
 
 implementation
 
-function IsDigit(AChar: Char): Boolean;
+class function TConfigurationValues.IsDigit(AChar: Char): Boolean;
 begin
   Result := (AChar >= '0') and (AChar <= '9');
 end;
 
-function ParseNumber(const AText: string): Integer;
+class function TConfigurationValues.ParseNumber(const AText: string): Integer;
 var
   LCode, LOther: Integer;
 begin

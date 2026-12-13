@@ -27,6 +27,7 @@ type
   TRoqSoundDecoder = class
   strict private
     FSquares: array[0..255] of SmallInt;
+    class procedure RequireBytes(const AData: TBytes; ANeeded: Integer); static;
   public
     constructor Create;
     /// <summary>RllDecodeMonoToMono: one sample per byte; the flags are the first sample</summary>
@@ -50,7 +51,7 @@ uses
 resourcestring
   SSoundTooShort = 'The audio chunk has %d bytes but %d are needed';
 
-procedure RequireBytes(const AData: TBytes; ANeeded: Integer);
+class procedure TRoqSoundDecoder.RequireBytes(const AData: TBytes; ANeeded: Integer);
 begin
   if Length(AData) < ANeeded then
     raise ERoqTruncatedException.CreateFmt(SSoundTooShort, [Length(AData), ANeeded]);

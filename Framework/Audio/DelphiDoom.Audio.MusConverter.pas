@@ -31,6 +31,17 @@ type
   ///   a controller number over 9 gives the controller 0 (the old code read after its table)
   /// </remarks>
   TMusConverter = class
+    strict private
+      type
+        /// <summary>The bytes of a song, zero after the end</summary>
+        TMusBytes = record
+          Data: PByte;
+          Size: Integer;
+          function At(AIndex: Integer): Byte; inline;
+        end;
+    strict private
+      class function LongAt(const ABytes: TMusBytes; AIndex: Integer): Cardinal; static;
+      class function SystemController(AControl: Byte): Byte; static;
   public
     /// <summary>The bytes start with MUS and $1A</summary>
     class function IsMus(AData: PByte; ASize: Integer): Boolean; static;
@@ -71,15 +82,7 @@ const
   SUnknownControl = 'XLateMUSControl(): Unknown control %d';
   SOverflow = 'I_MusToMidi(): Overflow';
 
-type
-  /// <summary>The bytes of a song, zero after the end</summary>
-  TMusBytes = record
-    Data: PByte;
-    Size: Integer;
-    function At(AIndex: Integer): Byte; inline;
-  end;
-
-function TMusBytes.At(AIndex: Integer): Byte;
+function TMusConverter.TMusBytes.At(AIndex: Integer): Byte;
 begin
   if (AIndex >= 0) and (AIndex < Size) then
     Result := PByte(NativeUInt(Data) + NativeUInt(AIndex))^
@@ -87,13 +90,13 @@ begin
     Result := 0;
 end;
 
-function LongAt(const ABytes: TMusBytes; AIndex: Integer): Cardinal;
+class function TMusConverter.LongAt(const ABytes: TMusBytes; AIndex: Integer): Cardinal;
 begin
   Result := ABytes.At(AIndex) or (Cardinal(ABytes.At(AIndex + 1)) shl 8) or
     (Cardinal(ABytes.At(AIndex + 2)) shl 16) or (Cardinal(ABytes.At(AIndex + 3)) shl 24);
 end;
 
-function SystemController(AControl: Byte): Byte;
+class function TMusConverter.SystemController(AControl: Byte): Byte;
 begin
   case AControl of
     10: Result := 120;

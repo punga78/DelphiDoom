@@ -19,6 +19,8 @@ type
   ///   when it is created; a lump is read when it is asked for
   /// </summary>
   TWadFileSource = class(TWadStreamSource)
+    strict private
+      class function IsWadIdentification(AIdentification: Integer): Boolean; static;
   public
     /// <summary>Raises EWadException when AStream is not a WAD or its directory is damaged</summary>
     constructor Create(const AName: string; AStream: TStream; AOwnsStream: Boolean);
@@ -37,7 +39,7 @@ const
   SNotAWad = '%s is not a WAD: it does not start with IWAD, PWAD or DWAD';
   SBadDirectory = 'The directory of %s is damaged (%d lumps at %d, the file has %d bytes)';
 
-function IsWadIdentification(AIdentification: Integer): Boolean;
+class function TWadFileSource.IsWadIdentification(AIdentification: Integer): Boolean;
 begin
   Result := (AIdentification = WAD_ID_IWAD) or (AIdentification = WAD_ID_PWAD) or
     (AIdentification = WAD_ID_DWAD);

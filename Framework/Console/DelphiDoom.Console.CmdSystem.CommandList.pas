@@ -51,6 +51,7 @@ type
   strict private
     FLog: IIdLibLog;
     FDefinitions: TObjectList<TCmdDefinition>;
+    class function SameFunction(const ALeft, ARight: TCmdFunction): Boolean; static;
   public
     /// <summary>The log is optional (nil: silent)</summary>
     constructor Create(const ALog: IIdLibLog = nil);
@@ -79,9 +80,9 @@ implementation
 uses
   DelphiDoom.IdLib.Text.Strings;
 
-function SameFunction(const A, B: TCmdFunction): Boolean;
+class function TCmdCommandList.SameFunction(const ALeft, ARight: TCmdFunction): Boolean;
 begin
-  Result := (TMethod(A).Code = TMethod(B).Code) and (TMethod(A).Data = TMethod(B).Data);
+  Result := (TMethod(ALeft).Code = TMethod(ARight).Code) and (TMethod(ALeft).Data = TMethod(ARight).Data);
 end;
 
 { TCmdDefinition }

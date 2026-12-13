@@ -27,6 +27,23 @@ uses
 type
   /// <summary>The compiler of Pascal Script with the host of the scripts: preprocessor, units, DLLs</summary>
   TDoomCompiler = class(TPSPascalCompiler)
+    strict private
+      class procedure CompTranslateLineInfo(ASender: TPSPascalCompiler; var APos, ARow, ACol: Cardinal;
+        var AName: TbtString); static;
+      class procedure callObjectOnProcessDirective (
+        ASender: TPSPreProcessor;
+        AParser: TPSPascalPreProcessorParser;
+        const AActive: Boolean;
+        const ADirectiveName, ADirectiveParam: TbtString;
+        var AContinue: Boolean); static;
+      class procedure callObjectOnProcessUnknowDirective (
+        ASender: TPSPreProcessor;
+        AParser: TPSPascalPreProcessorParser;
+        const AActive: Boolean;
+        const ADirectiveName, ADirectiveParam: TbtString;
+        var AContinue: Boolean); static;
+      class function FPPNeedFile(ASender: TPSPreProcessor; const ACallingFileName: TbtString;
+        var AFileName, AOutput: TbtString): Boolean; static;
   private
     FPP: TPSPreProcessor;
     funitnames: TStringList;
@@ -140,34 +157,35 @@ end;
 // CompTranslateLineInfo
 //
 //==============================================================================
-procedure CompTranslateLineInfo(Sender: TPSPascalCompiler; var Pos, Row, Col: Cardinal; var Name: TbtString);
+class procedure TDoomCompiler.CompTranslateLineInfo(ASender: TPSPascalCompiler; var APos, ARow, ACol: Cardinal;
+  var AName: TbtString);
 var
-  res: TPSLineInfoResults;
+  LResult: TPSLineInfoResults;
 begin
-  if TDoomCompiler(Sender).FPP.CurrentLineInfo.GetLineInfo(Name, Pos, Res) then
+  if TDoomCompiler(ASender).FPP.CurrentLineInfo.GetLineInfo(AName, APos, LResult) then
   begin
-    Pos := Res.Pos;
-    Row := Res.Row;
-    Col := Res.Col;
-    Name := Res.Name;
+    APos := LResult.Pos;
+    ARow := LResult.Row;
+    ACol := LResult.Col;
+    AName := LResult.Name;
   end;
 end;
 
-procedure callObjectOnProcessDirective (
-  Sender: TPSPreProcessor;
-  Parser: TPSPascalPreProcessorParser;
-  const Active: Boolean;
-  const DirectiveName, DirectiveParam: TbtString;
-  var Continue: Boolean);
+class procedure TDoomCompiler.callObjectOnProcessDirective (
+  ASender: TPSPreProcessor;
+  AParser: TPSPascalPreProcessorParser;
+  const AActive: Boolean;
+  const ADirectiveName, ADirectiveParam: TbtString;
+  var AContinue: Boolean);
 begin
 end;
 
-procedure callObjectOnProcessUnknowDirective (
-  Sender: TPSPreProcessor;
-  Parser: TPSPascalPreProcessorParser;
-  const Active: Boolean;
-  const DirectiveName, DirectiveParam: TbtString;
-  var Continue: Boolean);
+class procedure TDoomCompiler.callObjectOnProcessUnknowDirective (
+  ASender: TPSPreProcessor;
+  AParser: TPSPascalPreProcessorParser;
+  const AActive: Boolean;
+  const ADirectiveName, ADirectiveParam: TbtString;
+  var AContinue: Boolean);
 begin
 end;
 
@@ -176,10 +194,11 @@ end;
 // FPPNeedFile
 //
 //==============================================================================
-function FPPNeedFile(Sender: TPSPreProcessor; const callingfilename: TbtString; var FileName, Output: TbtString): Boolean;
+class function TDoomCompiler.FPPNeedFile(ASender: TPSPreProcessor; const ACallingFileName: TbtString;
+  var AFileName, AOutput: TbtString): Boolean;
 begin
-  Output := TbtString(TDoomCompiler(Sender.Id).Services.Sources.ReadText(string(FileName)));
-  Result := Output <> '';
+  AOutput := TbtString(TDoomCompiler(ASender.Id).Services.Sources.ReadText(string(AFileName)));
+  Result := AOutput <> '';
 end;
 
 //==============================================================================

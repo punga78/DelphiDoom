@@ -43,6 +43,8 @@ type
     function SizeY: Integer;
     /// <summary>GraphSubset::intersection: an empty intersection keeps the start and ends there</summary>
     class function Intersection(const AFirst, ASecond: TXcomGraphSubset): TXcomGraphSubset; static;
+    strict private
+      class procedure IntersectRange(var ABeginA, AEndA: Integer; ABeginB, AEndB: Integer); static;
   end;
 
 const
@@ -86,7 +88,7 @@ begin
   Result := EndY - BegY;
 end;
 
-procedure IntersectRange(var ABeginA, AEndA: Integer; ABeginB, AEndB: Integer);
+class procedure TXcomGraphSubset.IntersectRange(var ABeginA, AEndA: Integer; ABeginB, AEndB: Integer);
 begin
   if (ABeginA >= AEndB) or (ABeginB >= AEndA) then
     AEndA := ABeginA

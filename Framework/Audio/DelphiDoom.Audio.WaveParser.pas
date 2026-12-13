@@ -15,7 +15,14 @@ uses
   DelphiDoom.Audio.Types,
   DelphiDoom.Logging.Intf;
 
+const
+  // SizeOf(TWAVEFORMATEX) of MMSystem
+  WAVEFORMATEX_SIZE = 18;
+
 type
+  /// <summary>The fields of a WAVEFORMATEX, read from the little endian bytes</summary>
+  TWaveFormatBytes = packed array[0..WAVEFORMATEX_SIZE - 1] of Byte;
+
   /// <summary>
   ///   Finds the format and the samples of a sound effect, as the old I_CacheSFX of i_sound did:
   ///   a WAV file out of the WAD is read like a stream (a chunk it does not know is skipped two
@@ -28,6 +35,11 @@ type
   ///   the lump or kept what it had read before
   /// </remarks>
   TSfxWaveParser = class
+    strict private
+      class function WordOf(const AFormat: TWaveFormatBytes; AIndex: Integer): Word; static;
+      class function LongOf(const AFormat: TWaveFormatBytes; AIndex: Integer): Cardinal; static;
+      class function FormatOf(const AFormat: TWaveFormatBytes): TSfxFormat; static;
+      class procedure Warn(const ALog: ILog; const AText, AName: string); static;
   public
     /// <summary>
     ///   A file out of the WAD. False if the file is not good (the lump of the WAD is used):
@@ -54,9 +66,8 @@ const
   DATA_ID = $61746164;
 
   WAVE_FORMAT_PCM = 1;
-  // SizeOf(TWAVEFORMAT) and SizeOf(TWAVEFORMATEX) of MMSystem
+  // SizeOf(TWAVEFORMAT) of MMSystem
   WAVEFORMAT_SIZE = 14;
-  WAVEFORMATEX_SIZE = 18;
   // the RIFF header and a WAVEFORMATEX
   MINIMUM_SIZE = 8 + WAVEFORMATEX_SIZE;
   // the header of a DMX sound: format, rate, number of samples
@@ -75,9 +86,6 @@ const
   SLumpInvalidData = 'CacheSFX(): Sound %s has invalid data CHUNK'#13#10;
 
 type
-  /// <summary>The fields of a WAVEFORMATEX, read from the little endian bytes</summary>
-  TWaveFormatBytes = packed array[0..WAVEFORMATEX_SIZE - 1] of Byte;
-
   /// <summary>
   ///   The bytes of a file seen as the stream of the old code: a read past the end gives what
   ///   is left (nothing before the start or after the end) and leaves the rest of the target
@@ -115,17 +123,17 @@ begin
   Position := Position + AOffset;
 end;
 
-function WordOf(const AFormat: TWaveFormatBytes; AIndex: Integer): Word;
+class function TSfxWaveParser.WordOf(const AFormat: TWaveFormatBytes; AIndex: Integer): Word;
 begin
   Result := AFormat[AIndex] or (Word(AFormat[AIndex + 1]) shl 8);
 end;
 
-function LongOf(const AFormat: TWaveFormatBytes; AIndex: Integer): Cardinal;
+class function TSfxWaveParser.LongOf(const AFormat: TWaveFormatBytes; AIndex: Integer): Cardinal;
 begin
   Result := WordOf(AFormat, AIndex) or (Cardinal(WordOf(AFormat, AIndex + 2)) shl 16);
 end;
 
-function FormatOf(const AFormat: TWaveFormatBytes): TSfxFormat;
+class function TSfxWaveParser.FormatOf(const AFormat: TWaveFormatBytes): TSfxFormat;
 begin
   Result.Tag := WordOf(AFormat, 0);
   Result.Channels := WordOf(AFormat, 2);
@@ -134,7 +142,7 @@ begin
   Result.BitsPerSample := WordOf(AFormat, 14);
 end;
 
-procedure Warn(const ALog: ILog; const AText, AName: string);
+class procedure TSfxWaveParser.Warn(const ALog: ILog; const AText, AName: string);
 begin
   if Assigned(ALog) then
     ALog.Warning(Format(AText, [AName]));

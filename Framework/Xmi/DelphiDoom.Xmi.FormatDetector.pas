@@ -18,6 +18,8 @@ type
   ///   Looks at the first bytes of a song to say which format it is
   /// </summary>
   TXmiFormatDetector = class
+    strict private
+      class function StartsWith(const AData: TBytes; const ATag: array of Byte): Boolean; static;
   public
     /// <summary>
     ///   Standard MIDI, XMIDI, CMF or Sopepos; Unknown for anything else
@@ -49,7 +51,7 @@ const
   SOP_SIGNATURE: array[0..9] of Byte = ($73, $6F, $70, $65, $70, $6F, $73,
     0, 1, 0);
 
-function StartsWith(const AData: TBytes; const ATag: array of Byte): Boolean;
+class function TXmiFormatDetector.StartsWith(const AData: TBytes; const ATag: array of Byte): Boolean;
 var
   LIndex: Integer;
 begin

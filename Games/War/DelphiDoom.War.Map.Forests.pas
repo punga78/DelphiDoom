@@ -40,6 +40,7 @@ type
     FEditingForest: TWarMapForest;
     function GetCount: Integer;
     function GetForest(AIndex: Integer): TWarMapForest;
+    class function NewTree(AX, AY: Integer): TWarTree; static;
   public
     /// <summary>The grid and the fog are the ones of the map (they are not owned)</summary>
     constructor Create(const AGrid: TWarPathGrid; const AFog: TWarFogOfWar; const APainter: IWarTilePainter;
@@ -101,7 +102,7 @@ const
   AROUND_X: array[0..7] of Integer = (-1, 0, 1, 1, 1, 0, -1, -1);
   AROUND_Y: array[0..7] of Integer = (-1, -1, -1, 0, 1, 1, 1, 0);
 
-function NewTree(AX, AY: Integer): TWarTree;
+class function TWarMapForests.NewTree(AX, AY: Integer): TWarTree;
 begin
   Result := Default(TWarTree);
   Result.TileX := AX;

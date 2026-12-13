@@ -41,6 +41,10 @@ type
     FPoints: array[0..MAX_POINTS_ON_WINDING_2D + 3] of TIdVec2;
     function GetPoint(AIndex: Integer): TIdVec2;
     procedure SetPoint(AIndex: Integer; const AValue: TIdVec2);
+    class function PlaneValue(const APlane: TGeoVec3; const APoint: TIdVec2): Single; static;
+    class procedure NormalizeXY(var APlane: TGeoVec3); static;
+    class function GetAxialBevel(const APlane1, APlane2: TGeoVec3; const APoint: TIdVec2;
+      var ABevel: TGeoVec3): Boolean; static;
   public
     property NumPoints: Integer read FCount;
     property Points[AIndex: Integer]: TIdVec2 read GetPoint write SetPoint; default;
@@ -94,12 +98,12 @@ uses
 const
   EDGE_LENGTH: Single = 0.2;
 
-function PlaneValue(const APlane: TGeoVec3; const APoint: TIdVec2): Single;
+class function TGeoWinding2D.PlaneValue(const APlane: TGeoVec3; const APoint: TIdVec2): Single;
 begin
   Result := APlane.X * APoint.X + APlane.Y * APoint.Y + APlane.Z;
 end;
 
-procedure NormalizeXY(var APlane: TGeoVec3);
+class procedure TGeoWinding2D.NormalizeXY(var APlane: TGeoVec3);
 var
   LVector: TIdVec2;
 begin
@@ -111,7 +115,8 @@ begin
 end;
 
 /// <summary>GetAxialBevel of Winding2D.cpp: a 45 degree bevel plane at a corner of the polygon</summary>
-function GetAxialBevel(const APlane1, APlane2: TGeoVec3; const APoint: TIdVec2; var ABevel: TGeoVec3): Boolean;
+class function TGeoWinding2D.GetAxialBevel(const APlane1, APlane2: TGeoVec3; const APoint: TIdVec2;
+  var ABevel: TGeoVec3): Boolean;
 begin
   if (TGeoMath.FloatSignBitSet(APlane1.X) xor TGeoMath.FloatSignBitSet(APlane2.X)) <> 0 then
   begin

@@ -47,6 +47,11 @@ type
   ///   interpreter, so the bytes of an AnsiString are never converted
   /// </remarks>
   TScriptNativeExecutor = class
+    strict private
+      class procedure ScriptRunLine(ASender: TPSExec); static;
+      class procedure ScriptException(ASender: TPSExec; AExError: TPSError;
+        const AExParam: TbtString; AExObject: TObject; AProcNo, APosition: Cardinal); static;
+      class function KindOfType(AType: PIFTypeRec): Integer; static;
   private
     FExec: TPSExec;
     FHostFunctions: TList<TScriptNativeHostFunction>;
@@ -117,27 +122,27 @@ const
 // The events of the interpreter are plain procedures: it reaches this object
 // through its Id property
 
-procedure ScriptRunLine(Sender: TPSExec);
+class procedure TScriptNativeExecutor.ScriptRunLine(ASender: TPSExec);
 var
   LExecutor: TScriptNativeExecutor;
 begin
-  LExecutor := TScriptNativeExecutor(Sender.Id);
+  LExecutor := TScriptNativeExecutor(ASender.Id);
   if Assigned(LExecutor) and Assigned(LExecutor.FRunLine) then
     LExecutor.FRunLine(LExecutor.FEventData);
 end;
 
-procedure ScriptException(Sender: TPSExec; ExError: TPSError;
-  const ExParam: TbtString; ExObject: TObject; ProcNo, Position: Cardinal);
+class procedure TScriptNativeExecutor.ScriptException(ASender: TPSExec; AExError: TPSError;
+  const AExParam: TbtString; AExObject: TObject; AProcNo, APosition: Cardinal);
 var
   LExecutor: TScriptNativeExecutor;
 begin
-  LExecutor := TScriptNativeExecutor(Sender.Id);
+  LExecutor := TScriptNativeExecutor(ASender.Id);
   if Assigned(LExecutor) and Assigned(LExecutor.FExceptionHandler) then
-    LExecutor.FExceptionHandler(LExecutor.FEventData, Ord(ExError), ProcNo,
-      Position);
+    LExecutor.FExceptionHandler(LExecutor.FEventData, Ord(AExError), AProcNo,
+      APosition);
 end;
 
-function KindOfType(AType: PIFTypeRec): Integer;
+class function TScriptNativeExecutor.KindOfType(AType: PIFTypeRec): Integer;
 begin
   case AType.BaseType of
     btU8, btS8, btU16, btS16, btU32, btS32, btS64:

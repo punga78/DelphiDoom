@@ -38,6 +38,11 @@ type
     Center: TGeoVec3;
     Extents: TGeoVec3;
     Axis: TGeoMat3;
+    strict private
+      class function Min3Index(AX, AY, AZ: Single): Integer; static;
+      class function FloatNotZero(AValue: Single): Boolean; static;
+      class function BoxPlaneClip(ADenominator, ANumerator: Single; var AScale0, AScale1: Single): Boolean; static;
+      class function ProjectedBounds(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3): TGeoBounds; static;
   public
     class function Make(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3): TGeoBox; overload; static;
     /// <summary>A box of size zero at the point, axes aligned</summary>
@@ -177,7 +182,7 @@ const
     (0,0,0,0,0,0,0)
   );
 
-function Min3Index(AX, AY, AZ: Single): Integer;
+class function TGeoBox.Min3Index(AX, AY, AZ: Single): Integer;
 begin
   // template Min3Index of idlib, with strict comparisons
   if AX < AY then
@@ -194,12 +199,12 @@ begin
 end;
 
 // FLOATNOTZERO: any bit but the sign
-function FloatNotZero(AValue: Single): Boolean;
+class function TGeoBox.FloatNotZero(AValue: Single): Boolean;
 begin
   Result := (PCardinal(@AValue)^ and $7FFFFFFF) <> 0;
 end;
 
-function BoxPlaneClip(ADenominator, ANumerator: Single; var AScale0, AScale1: Single): Boolean;
+class function TGeoBox.BoxPlaneClip(ADenominator, ANumerator: Single; var AScale0, AScale1: Single): Boolean;
 begin
   if ADenominator > 0 then
   begin
@@ -222,7 +227,7 @@ begin
 end;
 
 // the bounds of the centre projected on the axes, grown by the extents
-function ProjectedBounds(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3): TGeoBounds;
+class function TGeoBox.ProjectedBounds(const ACenter, AExtents: TGeoVec3; const AAxis: TGeoMat3): TGeoBounds;
 var
   LValue: TGeoVec3;
 begin

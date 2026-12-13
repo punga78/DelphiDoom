@@ -23,6 +23,16 @@ type
   ///   the filters goes from one frame to the next
   /// </summary>
   TGsm610Decoder = class
+    strict private
+      class function ShiftRight(AValue, ABy: Integer): Integer; static;
+      class function Word16(AValue: Integer): SmallInt; static;
+      class function Saturate(AValue: Integer): Integer; static;
+      class function GsmAdd(ALeft, ARight: Integer): Integer; static;
+      class function GsmSub(ALeft, ARight: Integer): Integer; static;
+      class function MultR(ALeft, ARight: Integer): Integer; static;
+      class function ShiftRightWord(AValue: Integer; ABy: Integer): Integer; static;
+      class function GsmAsr(AValue: SmallInt; ACount: Integer): SmallInt; static;
+      class function GsmAsl(AValue: SmallInt; ACount: Integer): SmallInt; static;
   private
     FDp0: array[0..279] of SmallInt;
     FMsr: SmallInt;
@@ -76,19 +86,19 @@ const
   LAR_INVA: array[0..7] of Integer = (13107, 13107, 13107, 13107, 19223, 17476, 31454, 29708);
 
 /// <summary>Arithmetic shift right of a 32 bit value</summary>
-function ShiftRight(AValue, ABy: Integer): Integer;
+class function TGsm610Decoder.ShiftRight(AValue, ABy: Integer): Integer;
 begin
   if ABy <= 0 then
     Exit(AValue);
   Result := (AValue - (AValue and ((1 shl ABy) - 1))) div (1 shl ABy);
 end;
 
-function Word16(AValue: Integer): SmallInt;
+class function TGsm610Decoder.Word16(AValue: Integer): SmallInt;
 begin
   Result := SmallInt(AValue and $FFFF);
 end;
 
-function Saturate(AValue: Integer): Integer;
+class function TGsm610Decoder.Saturate(AValue: Integer): Integer;
 begin
   if AValue < MIN_WORD then
     Result := MIN_WORD
@@ -98,60 +108,60 @@ begin
     Result := AValue;
 end;
 
-function GsmAdd(A, B: Integer): Integer;
+class function TGsm610Decoder.GsmAdd(ALeft, ARight: Integer): Integer;
 begin
-  Result := Saturate(A + B);
+  Result := Saturate(ALeft + ARight);
 end;
 
-function GsmSub(A, B: Integer): Integer;
+class function TGsm610Decoder.GsmSub(ALeft, ARight: Integer): Integer;
 begin
-  Result := Saturate(A - B);
+  Result := Saturate(ALeft - ARight);
 end;
 
 /// <summary>GSM_MULT_R of the inlined macros: no special case for -32768 twice</summary>
-function MultR(A, B: Integer): Integer;
+class function TGsm610Decoder.MultR(ALeft, ARight: Integer): Integer;
 begin
-  Result := ShiftRight(A * B + 16384, 15);
+  Result := ShiftRight(ALeft * ARight + 16384, 15);
 end;
 
 /// <summary>SASR_W: signed shift right of a 16 bit value</summary>
-function ShiftRightWord(A: Integer; ABy: Integer): Integer;
+class function TGsm610Decoder.ShiftRightWord(AValue: Integer; ABy: Integer): Integer;
 begin
-  Result := ShiftRight(A, ABy);
+  Result := ShiftRight(AValue, ABy);
 end;
 
-function GsmAsr(A: SmallInt; N: Integer): SmallInt;
+class function TGsm610Decoder.GsmAsr(AValue: SmallInt; ACount: Integer): SmallInt;
 begin
-  if N >= 16 then
+  if ACount >= 16 then
   begin
-    if A < 0 then
+    if AValue < 0 then
       Result := -1
     else
       Result := 0;
   end
-  else if N <= -16 then
+  else if ACount <= -16 then
     Result := 0
-  else if N < 0 then
-    Result := Word16(A shl (-N))
+  else if ACount < 0 then
+    Result := Word16(AValue shl (-ACount))
   else
-    Result := SmallInt(ShiftRightWord(A, N));
+    Result := SmallInt(ShiftRightWord(AValue, ACount));
 end;
 
-function GsmAsl(A: SmallInt; N: Integer): SmallInt;
+class function TGsm610Decoder.GsmAsl(AValue: SmallInt; ACount: Integer): SmallInt;
 begin
-  if N >= 16 then
+  if ACount >= 16 then
     Result := 0
-  else if N <= -16 then
+  else if ACount <= -16 then
   begin
-    if A < 0 then
+    if AValue < 0 then
       Result := -1
     else
       Result := 0;
   end
-  else if N < 0 then
-    Result := GsmAsr(A, -N)
+  else if ACount < 0 then
+    Result := GsmAsr(AValue, -ACount)
   else
-    Result := Word16(A shl N);
+    Result := Word16(AValue shl ACount);
 end;
 
 { TGsm610Decoder }

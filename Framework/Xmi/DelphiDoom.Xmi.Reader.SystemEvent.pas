@@ -26,6 +26,19 @@ type
   ///   makes Read answer False and the event is to be dropped
   /// </remarks>
   TXmiSystemEventReader = class
+    strict private
+      class function ReadByteOrZero(AReader: TXmiByteReader): Byte; static;
+      class function ReadLength(AReader: TXmiByteReader; out ALength: UInt64;
+        out AOverflow: Boolean): Boolean; static;
+      class procedure ReadData(AReader: TXmiByteReader; ALength: UInt64;
+        var AEvent: TXmiEvent); static;
+      class procedure ReadValue(AReader: TXmiByteReader; ALength: UInt64;
+        var AEvent: TXmiEvent); static;
+      class procedure ReadFixedData(AReader: TXmiByteReader; ALength: UInt64; ASize: Integer;
+        var AEvent: TXmiEvent); static;
+      class procedure ReadText(AReader: TXmiByteReader; ALength: UInt64;
+        var AEvent: TXmiEvent); static;
+      class function ReadMeta(AReader: TXmiByteReader; var AEvent: TXmiEvent): Boolean; static;
   public
     /// <param name="AReader">Positioned after the status byte</param>
     /// <param name="AEvent">Has its Status set; receives the rest</param>
@@ -52,7 +65,7 @@ const
   TIME_SIGNATURE_SIZE = 4;
   KEY_SIGNATURE_SIZE = 2;
 
-function ReadByteOrZero(AReader: TXmiByteReader): Byte;
+class function TXmiSystemEventReader.ReadByteOrZero(AReader: TXmiByteReader): Byte;
 begin
   if AReader.AtEnd then
     Result := 0
@@ -62,7 +75,7 @@ end;
 
 // The length that follows a system exclusive or a meta event. Overflow gives
 // length zero and tells the caller not to read the data
-function ReadLength(AReader: TXmiByteReader; out ALength: UInt64;
+class function TXmiSystemEventReader.ReadLength(AReader: TXmiByteReader; out ALength: UInt64;
   out AOverflow: Boolean): Boolean;
 begin
   Result := True;
@@ -81,7 +94,7 @@ end;
 // The bytes of a system exclusive or of an unknown meta event. The last
 // byte of the track is not taken: the files that end an event there are
 // damaged, and it has always been dropped
-procedure ReadData(AReader: TXmiByteReader; ALength: UInt64;
+class procedure TXmiSystemEventReader.ReadData(AReader: TXmiByteReader; ALength: UInt64;
   var AEvent: TXmiEvent);
 var
   LIndex: UInt64;
@@ -105,7 +118,7 @@ begin
 end;
 
 // The bytes of a meta event with a number inside, most significant first
-procedure ReadValue(AReader: TXmiByteReader; ALength: UInt64;
+class procedure TXmiSystemEventReader.ReadValue(AReader: TXmiByteReader; ALength: UInt64;
   var AEvent: TXmiEvent);
 var
   LIndex: UInt64;
@@ -121,7 +134,7 @@ begin
 end;
 
 // A meta event of a fixed size: the bytes are kept, padded with zeros or cut
-procedure ReadFixedData(AReader: TXmiByteReader; ALength: UInt64; ASize: Integer;
+class procedure TXmiSystemEventReader.ReadFixedData(AReader: TXmiByteReader; ALength: UInt64; ASize: Integer;
   var AEvent: TXmiEvent);
 var
   LIndex: UInt64;
@@ -139,7 +152,7 @@ begin
   AEvent.Data := LBytes;
 end;
 
-procedure ReadText(AReader: TXmiByteReader; ALength: UInt64;
+class procedure TXmiSystemEventReader.ReadText(AReader: TXmiByteReader; ALength: UInt64;
   var AEvent: TXmiEvent);
 var
   LBytes: TBytes;
@@ -164,7 +177,7 @@ begin
 end;
 
 // A meta event; False when the data ends in the middle of it
-function ReadMeta(AReader: TXmiByteReader; var AEvent: TXmiEvent): Boolean;
+class function TXmiSystemEventReader.ReadMeta(AReader: TXmiByteReader; var AEvent: TXmiEvent): Boolean;
 var
   LLength: UInt64;
   LOverflow: Boolean;

@@ -23,6 +23,9 @@ type
   ///   it makes to damaged files
   /// </summary>
   TWavFormat = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function DecodeAdpcm(const ASource: TBytes; const ALayout: TWavLikeLayout;
+        ADataOffset, AHeaderLength, ADataEnd: Int64; out ASamples: TSoundSamples): Integer; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -50,7 +53,7 @@ var
 ///   MS and IMA ADPCM. The first measures the data by the header, the second
 ///   (like the PCM ones) up to the end of the file or of the data chunk
 /// </summary>
-function DecodeAdpcm(const ASource: TBytes; const ALayout: TWavLikeLayout;
+class function TWavFormat.DecodeAdpcm(const ASource: TBytes; const ALayout: TWavLikeLayout;
   ADataOffset, AHeaderLength, ADataEnd: Int64; out ASamples: TSoundSamples): Integer;
 var
   LData: TBytes;

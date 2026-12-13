@@ -23,6 +23,8 @@ type
   ///   An instance computes one digest; <c>Final</c> returns it and <c>Reset</c> starts again.
   /// </summary>
   TIdMd4 = class
+    strict private
+      class function RotateLeft(const AValue: Cardinal; const ACount: Integer): Cardinal; static; inline;
   private
     FState: array[0..3] of Cardinal;
     FBitCount: UInt64;
@@ -48,7 +50,7 @@ const
   ROUND_2_SHIFT: array[0..3] of Byte = (3, 5, 9, 13);
   ROUND_3_SHIFT: array[0..3] of Byte = (3, 9, 11, 15);
 
-function RotateLeft(const AValue: Cardinal; const ACount: Integer): Cardinal; inline;
+class function TIdMd4.RotateLeft(const AValue: Cardinal; const ACount: Integer): Cardinal;
 begin
   Result := (AValue shl ACount) or (AValue shr (32 - ACount));
 end;

@@ -24,6 +24,19 @@ type
   ///   is not 8 planes, a missing chunk, a body that is too short) is EXcomDataException
   /// </summary>
   TXcomLbmReader = class(TInterfacedObject, IXcomLbmReader)
+    strict private
+      type
+        TLbmCursor = record
+          Bytes: TBytes;
+          Position: Integer;
+          function Remaining: Integer;
+          function ReadByte: Byte;
+          function ReadWord: Integer;
+          function ReadCardinal: Cardinal;
+          function ReadId: AnsiString;
+        end;
+    strict private
+      class procedure DecodeRow(var ACursor: TLbmCursor; var ARow: TBytes; ACount, ACompression: Integer); static;
   public
     function Read(const ABytes: TBytes): TXcomLbmPicture;
   end;
@@ -38,25 +51,14 @@ const
   FORM_HEADER_BYTES = 12;
   BMHD_BYTES = 20;
 
-type
-  TLbmCursor = record
-    Bytes: TBytes;
-    Position: Integer;
-    function Remaining: Integer;
-    function ReadByte: Byte;
-    function ReadWord: Integer;
-    function ReadCardinal: Cardinal;
-    function ReadId: AnsiString;
-  end;
+{ TXcomLbmReader.TLbmCursor }
 
-{ TLbmCursor }
-
-function TLbmCursor.Remaining: Integer;
+function TXcomLbmReader.TLbmCursor.Remaining: Integer;
 begin
   Result := Length(Bytes) - Position;
 end;
 
-function TLbmCursor.ReadByte: Byte;
+function TXcomLbmReader.TLbmCursor.ReadByte: Byte;
 begin
   if Remaining < 1 then
     raise EXcomDataException.CreateFmt(SXcomLbmTooShort, [Position]);
@@ -64,19 +66,19 @@ begin
   Inc(Position);
 end;
 
-function TLbmCursor.ReadWord: Integer;
+function TXcomLbmReader.TLbmCursor.ReadWord: Integer;
 begin
   Result := ReadByte shl 8;
   Result := Result or ReadByte;
 end;
 
-function TLbmCursor.ReadCardinal: Cardinal;
+function TXcomLbmReader.TLbmCursor.ReadCardinal: Cardinal;
 begin
   Result := Cardinal(ReadWord) shl 16;
   Result := Result or Cardinal(ReadWord);
 end;
 
-function TLbmCursor.ReadId: AnsiString;
+function TXcomLbmReader.TLbmCursor.ReadId: AnsiString;
 var
   LIndex: Integer;
 begin
@@ -95,7 +97,7 @@ type
     Transparent: Integer;
   end;
 
-procedure DecodeRow(var ACursor: TLbmCursor; var ARow: TBytes; ACount, ACompression: Integer);
+class procedure TXcomLbmReader.DecodeRow(var ACursor: TLbmCursor; var ARow: TBytes; ACount, ACompression: Integer);
 var
   LFilled: Integer;
   LControl: Integer;

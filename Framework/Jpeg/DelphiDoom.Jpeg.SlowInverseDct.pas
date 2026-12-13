@@ -28,6 +28,8 @@ type
   ///   values that are far out of range wrap, as in the original)
   /// </remarks>
   TJpegSlowInverseDct = class(TInterfacedObject, IJpegInverseDct)
+    strict private
+      class function ArithmeticShiftRight(AValue, ACount: Integer): Integer; static; inline;
   private
     class var FRangeLimit: array[0..1023] of Byte;
     class constructor Create;
@@ -66,7 +68,7 @@ const
   ROUND_ROW_OF_DC = 1 shl (PASS1_BITS + 3 - 1);
   RANGE_MASK = 1023;
 
-function ArithmeticShiftRight(AValue, ACount: Integer): Integer; inline;
+class function TJpegSlowInverseDct.ArithmeticShiftRight(AValue, ACount: Integer): Integer;
 begin
   // The right shift of a negative number keeps the sign
   if AValue >= 0 then

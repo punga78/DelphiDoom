@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Sndfile.Intf, DelphiDoom.Sound.Samples,
-  DelphiDoom.Sound.Format;
+  DelphiDoom.Sound.Format, DelphiDoom.Sound.ByteReader;
 
 type
   /// <summary>
@@ -21,6 +21,8 @@ type
   ///   PEAK) are skipped by their size
   /// </summary>
   TRf64Format = class(TInterfacedObject, ISoundFormat)
+    strict private
+      class function ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64; static;
   public
     function Decode(const ASource: TBytes; out ASamples: TSoundSamples): Integer;
   end;
@@ -28,8 +30,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Sound.ByteReader, DelphiDoom.Sound.PcmReader,
-  DelphiDoom.Sound.WavLike.Fmt;
+  DelphiDoom.Sound.PcmReader, DelphiDoom.Sound.WavLike.Fmt;
 
 const
   HAVE_DS64 = $01;
@@ -42,7 +43,7 @@ var
   MARKER_INFO, MARKER_LIST, MARKER_PEAK, MARKER_DATA, MARKER_WVPK,
   MARKER_OGGS: Cardinal;
 
-function ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64;
+class function TRf64Format.ReadInt64LittleEndian(var AReader: TSoundByteReader): Int64;
 var
   LLow, LHigh: Cardinal;
 begin

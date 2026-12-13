@@ -29,6 +29,12 @@ type
   ///   original; a corner outside the map has height 0 (the original read what came after the array)
   /// </summary>
   TGreedTerrain = class
+    strict private
+      type
+        TCorners = record
+          H1, H2, H3, H4: TGreedFixed;
+          FractionX, FractionY: TGreedFixed;
+        end;
   strict private
     const
       TILE_SHIFT = GREED_FRACBITS + 6;
@@ -38,6 +44,10 @@ type
     class function TileOf(AValue: TGreedFixed): Integer; static; inline;
     class function ShapedFloorZ(AWorld: PGreedWorldView; ASpot: Integer; AX, AY: TGreedFixed): TGreedFixed; static;
     class function ShapedCeilingZ(AWorld: PGreedWorldView; ASpot: Integer; AX, AY: TGreedFixed): TGreedFixed; static;
+    class function Height(AWorld: PGreedWorldView; APlane: TGreedPlane; ASpot: Integer): TGreedFixed; static; inline;
+    class function CornersOf(AWorld: PGreedWorldView; APlane: TGreedPlane; ASpot: Integer;
+      AX, AY: TGreedFixed): TCorners; static;
+    class function Triangulated(var ACorners: TCorners; APolyType: Integer): TGreedFixed; static;
   public
     /// <summary>
     ///   On the memory of the world (IGreedWorld.View), for who asks for every tile of every sprite at every
@@ -60,18 +70,13 @@ uses
 const
   TILE_UNIT = 64 * GREED_FRACUNIT;
 
-type
-  TCorners = record
-    H1, H2, H3, H4: TGreedFixed;
-    FractionX, FractionY: TGreedFixed;
-  end;
-
-function Height(AWorld: PGreedWorldView; APlane: TGreedPlane; ASpot: Integer): TGreedFixed; inline;
+class function TGreedTerrain.Height(AWorld: PGreedWorldView; APlane: TGreedPlane; ASpot: Integer): TGreedFixed;
 begin
   Result := AWorld^.Value(APlane, ASpot) * GREED_FRACUNIT;
 end;
 
-function CornersOf(AWorld: PGreedWorldView; APlane: TGreedPlane; ASpot: Integer; AX, AY: TGreedFixed): TCorners;
+class function TGreedTerrain.CornersOf(AWorld: PGreedWorldView; APlane: TGreedPlane; ASpot: Integer;
+  AX, AY: TGreedFixed): TCorners;
 begin
   Result.H1 := Height(AWorld, APlane, ASpot);
   Result.H2 := Height(AWorld, APlane, ASpot + 1);
@@ -83,7 +88,7 @@ begin
 end;
 
 // the plane of the triangle that the point is in, from the three corners that are in it
-function Triangulated(var ACorners: TCorners; APolyType: Integer): TGreedFixed;
+class function TGreedTerrain.Triangulated(var ACorners: TCorners; APolyType: Integer): TGreedFixed;
 var
   LTop, LBottom: TGreedFixed;
 begin

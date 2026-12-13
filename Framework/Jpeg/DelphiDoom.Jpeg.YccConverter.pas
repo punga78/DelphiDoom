@@ -21,6 +21,8 @@ type
   ///   tables of 16 bit fixed point numbers
   /// </summary>
   TJpegYccConverter = class(TInterfacedObject, IJpegColorConverter)
+    strict private
+      class function ArithmeticShiftRight(AValue, ACount: Integer): Integer; static; inline;
   private
     class var FLimit: array[0..1023] of Byte;
     class constructor CreateLimitTable;
@@ -54,7 +56,7 @@ const
   FIX_0_71414 = 46802;
   FIX_0_34414 = 22554;
 
-function ArithmeticShiftRight(AValue, ACount: Integer): Integer; inline;
+class function TJpegYccConverter.ArithmeticShiftRight(AValue, ACount: Integer): Integer;
 begin
   // The bits that come in at the top are copies of the sign (no branch: the
   // sign of the sum of two tables is not predictable)

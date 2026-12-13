@@ -32,6 +32,9 @@ type
   ///   chunks padded to an even size), the container of XMIDI
   /// </summary>
   TXmiIff = class
+    strict private
+      class function IsGroupName(const AName: AnsiString): Boolean; static;
+      class function IsChunkName(const AName: AnsiString): Boolean; static;
   public
     /// <summary>
     ///   The chunks that follow one another from AOffset in a part of the data
@@ -62,7 +65,7 @@ const
     'CAT8', 'CAT9', 'LIST', 'LIS1', 'LIS2', 'LIS3', 'LIS4', 'LIS5', 'LIS6',
     'LIS7', 'LIS8', 'LIS9', 'PROP');
 
-function IsGroupName(const AName: AnsiString): Boolean;
+class function TXmiIff.IsGroupName(const AName: AnsiString): Boolean;
 var
   LIndex: Integer;
 begin
@@ -73,7 +76,7 @@ begin
   Result := False;
 end;
 
-function IsChunkName(const AName: AnsiString): Boolean;
+class function TXmiIff.IsChunkName(const AName: AnsiString): Boolean;
 var
   LIndex: Integer;
 begin
