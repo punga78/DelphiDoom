@@ -23,7 +23,7 @@ $script:ParityGames = [ordered]@{
   # scrivono file che cambiano lo schermo della volta dopo (classifiche, nome del pilota): Volatile li cancella prima.
   # OptIn: solo se nominati in -Game (gli script senza -Game restano sui quattro giochi)
   Radix  = @{ Folder = 'Radix';  Exe = 'Radix32.exe';  Swd = 'Radix32.swd';  Ini = 'Doom32.ini'; OptIn = $true; Files = @('RADIX.DAT'); Volatile = @('DelphiRadix.sco', 'DelphiRadix.pilot', 'GAMESAV0.dsg', 'GAMESAV0.dsg.radix') }
-  Speed  = @{ Folder = 'Speed';  Exe = 'SpeedHaste32.exe'; Swd = 'Speed32.swd'; Ini = 'Doom32.ini'; OptIn = $true; Files = @('SPEEDH.JCL'); Volatile = @('DATA\SPEED.REC') }
+  Speed  = @{ Folder = 'Speed';  Exe = 'SpeedHaste32.exe'; Swd = 'Speed32.swd'; Ini = 'Doom32.ini'; OptIn = $true; Files = @('SPEEDH.JCL'); Volatile = @('SPEED.REC') }
 }
 
 function Get-ParityRoot { $script:ParityRoot }

@@ -59,7 +59,7 @@
     # ---- Radix (issue #266): copioni di Tests\Data\Parity\Radix, senza demo --------------------------------------
     @{ Game = 'Radix'; Name = 'r_e1m1'; Script = 'e1m1'; Args = '-warp 1 1 -skill 2' }
     @{ Game = 'Radix'; Name = 'r_menu'; Script = 'menu'; Args = '-warp 1 1 -skill 2' }
-    @{ Game = 'Radix'; Name = 'r_briefing'; Script = 'briefing'; Args = '-warp 1 1 -skill 2 -briefing' }
+    @{ Game = 'Radix'; Name = 'r_briefing'; Script = 'briefing'; Args = '-warp 1 1 -skill 2 -briefing'; FramesOnly = $true }
     # ---- SpeedHaste32 (issue #266): la gara guidata dal copione --------------------------------------------------
     @{ Game = 'Speed'; Name = 's_e1m1'; Script = 'e1m1'; Args = '-warp 1 1' }
     @{ Game = 'Speed'; Name = 's_e1m2'; Script = 'e1m2'; Args = '-warp 1 2' }

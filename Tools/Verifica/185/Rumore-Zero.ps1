@@ -43,7 +43,9 @@ foreach ($gameName in $games.Keys) {
       $s = (& $tool compare $files[0][0] $files[1][0]) | Out-String
       $f = (& $tool compare $files[0][1] $files[1][1]) | Out-String
       $tics = (& $tool count $files[0][0]); $frames = (& $tool count $files[0][1])
-      if (($s -match 'EQUAL') -and ($f -match 'EQUAL') -and [int]$tics -gt 0) {
+      # un copione che non fa partire il livello non ha tic di stato: vale il confronto dei fotogrammi
+      $ran = if ($entry.FramesOnly) { [int]$frames -gt 1 } else { [int]$tics -gt 0 }
+      if (($s -match 'EQUAL') -and ($f -match 'EQUAL') -and $ran) {
         $good++
         Write-Output ("{0,-8} {1,-14} modo {2,2}: IDENTICHE ({3} tic, {4} fotogrammi)" -f $gameName, $entry.Name, $mode, $tics, $frames)
       } else {
