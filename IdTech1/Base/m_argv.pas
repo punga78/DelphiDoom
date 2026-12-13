@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit m_argv;
+
+{$I Doom32.inc}
 
 interface
 
@@ -56,7 +56,7 @@ var
 // M_CheckParm
 //
 //==============================================================================
-function M_CheckParm(const check: string): integer;
+function M_CheckParm(const ACheck: string): integer;
 
 //==============================================================================
 //
@@ -98,7 +98,7 @@ procedure M_ConfigureDataFolder(const ALocator: IDataFolderLocator);
 // M_SaveFileName
 //
 //==============================================================================
-function M_SaveFileName(const filename: string): string;
+function M_SaveFileName(const AFileName: string): string;
 
 const
 {$IFDEF DOOM}
@@ -113,6 +113,39 @@ const
 {$IFDEF STRIFE}
   CD_WORKDIR = 'c:\strife.cd\';
 {$ENDIF}
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TArgvRoutines = class sealed
+  private
+{$IFDEF DEBUG}
+    class procedure SaveQueriedParameters; static;
+{$ENDIF}
+    class procedure M_EnterDataFolder; static;
+
+  public
+    /// <summary>Position of the parameter in the command line, 0 when it is missing</summary>
+    class function M_CheckParm(const ACheck: string): integer; static;
+
+    /// <summary>True in CD-ROM mode</summary>
+    class function M_CheckParmCDROM: boolean; static;
+
+    /// <summary>Enters the folder of the data and builds the command line</summary>
+    class procedure M_InitArgv; static;
+
+    /// <summary>Gives the builder of the command line and the names of the saved files (composition root)</summary>
+    class procedure M_ConfigureArgv(const AStartup: ICommandLineStartup;
+      const ACommandLine: IQueriedCommandLine; const ASaveFileNames: ISaveFileNames); static;
+
+    /// <summary>Gives what finds the folder of the data (composition root)</summary>
+    class procedure M_ConfigureDataFolder(const ALocator: IDataFolderLocator); static;
+
+    /// <summary>Name of a saved file</summary>
+    class function M_SaveFileName(const AFileName: string): string; static;
+  end;
 
 implementation
 
@@ -132,17 +165,48 @@ var
   // what M_InitArgv built: myargv/myargc are a copy of it for the code that reads them
   commandline: ICommandLine = nil;
 
+function M_CheckParm(const ACheck: string): integer;
+begin
+  Result := TArgvRoutines.M_CheckParm(ACheck);
+end;
+
+function M_CheckParmCDROM: boolean;
+begin
+  Result := TArgvRoutines.M_CheckParmCDROM;
+end;
+
+procedure M_InitArgv;
+begin
+  TArgvRoutines.M_InitArgv;
+end;
+
+procedure M_ConfigureArgv(const AStartup: ICommandLineStartup;
+  const ACommandLine: IQueriedCommandLine; const ASaveFileNames: ISaveFileNames);
+begin
+  TArgvRoutines.M_ConfigureArgv(AStartup, ACommandLine, ASaveFileNames);
+end;
+
+procedure M_ConfigureDataFolder(const ALocator: IDataFolderLocator);
+begin
+  TArgvRoutines.M_ConfigureDataFolder(ALocator);
+end;
+
+function M_SaveFileName(const AFileName: string): string;
+begin
+  Result := TArgvRoutines.M_SaveFileName(AFileName);
+end;
+
 //==============================================================================
 //
 // M_CheckParm
 //
 //==============================================================================
-function M_CheckParm(const check: string): integer;
+class function TArgvRoutines.M_CheckParm(const ACheck: string): integer;
 begin
-  if argv_queried <> nil then
-    result := argv_queried.IndexOf(check)
+  if Assigned(argv_queried) then
+    Result := argv_queried.IndexOf(ACheck)
   else
-    result := 0;
+    Result := 0;
 end;
 
 //==============================================================================
@@ -150,11 +214,11 @@ end;
 // M_CheckParmCDROM
 //
 //==============================================================================
-function M_CheckParmCDROM: boolean;
+class function TArgvRoutines.M_CheckParmCDROM: boolean;
 begin
-  if argv_savenames = nil then
+  if not Assigned(argv_savenames) then
     I_Error('M_CheckParmCDROM(): the command line was not configured (M_ConfigureArgv)');
-  result := argv_savenames.IsCdRomMode;
+  Result := argv_savenames.IsCdRomMode;
 end;
 
 //==============================================================================
@@ -162,7 +226,7 @@ end;
 // M_ConfigureArgv
 //
 //==============================================================================
-procedure M_ConfigureArgv(const AStartup: ICommandLineStartup;
+class procedure TArgvRoutines.M_ConfigureArgv(const AStartup: ICommandLineStartup;
   const ACommandLine: IQueriedCommandLine; const ASaveFileNames: ISaveFileNames);
 begin
   argv_startup := AStartup;
@@ -175,7 +239,7 @@ end;
 // M_ConfigureDataFolder
 //
 //==============================================================================
-procedure M_ConfigureDataFolder(const ALocator: IDataFolderLocator);
+class procedure TArgvRoutines.M_ConfigureDataFolder(const ALocator: IDataFolderLocator);
 begin
   argv_datafolder := ALocator;
 end;
@@ -187,28 +251,28 @@ end;
 // that file, the ini file, DATA and the WADs are all looked for in the current folder
 //
 //==============================================================================
-procedure M_EnterDataFolder;
+class procedure TArgvRoutines.M_EnterDataFolder;
 var
-  i: integer;
-  requested: string;
+  LIndex: integer;
+  LRequested: string;
 begin
-  if argv_datafolder = nil then
+  if not Assigned(argv_datafolder) then
   begin
     ChDir(fpath(ParamStr(0)));
-    exit;
+    Exit;
   end;
 
   // the option is read from the process: the arguments are not built yet (the default file comes after the folder)
-  requested := '';
-  for i := 1 to ParamCount - 1 do
-    if SameText(ParamStr(i), '-data') then
+  LRequested := '';
+  for LIndex := 1 to ParamCount - 1 do
+    if SameText(ParamStr(LIndex), '-data') then
     begin
-      requested := ParamStr(i + 1);
-      break;
+      LRequested := ParamStr(LIndex + 1);
+      Break;
     end;
 
   try
-    ChDir(argv_datafolder.Locate(fpath(ParamStr(0)), requested));
+    ChDir(argv_datafolder.Locate(fpath(ParamStr(0)), LRequested));
   except
     on E: Exception do
       I_Error('M_InitArgv(): %s', [E.Message]);
@@ -220,12 +284,12 @@ end;
 // M_InitArgv
 //
 //==============================================================================
-procedure M_InitArgv;
+class procedure TArgvRoutines.M_InitArgv;
 var
-  i: integer;
-  cmdln: string;
+  LIndex: integer;
+  LCommandText: string;
 begin
-  if (argv_startup = nil) or (argv_queried = nil) then
+  if (not Assigned(argv_startup)) or (not Assigned(argv_queried)) then
     I_Error('M_InitArgv(): the command line was not configured (M_ConfigureArgv)');
 
   M_EnterDataFolder;
@@ -236,15 +300,15 @@ begin
 
   // myargv/myargc: the copy that the older code reads
   myargc := commandline.Count;
-  for i := 0 to myargc - 1 do
-    myargv[i] := commandline[i];
-  for i := myargc to MAXARGS do
-    myargv[i] := '';
+  for LIndex := 0 to myargc - 1 do
+    myargv[LIndex] := commandline[LIndex];
+  for LIndex := myargc to MAXARGS do
+    myargv[LIndex] := '';
 
-  cmdln := fname(myargv[0]);
-  for i := 1 to myargc - 1 do
-    cmdln := cmdln + ' ' + myargv[i];
-  printf('%s'#13#10, [cmdln]);
+  LCommandText := fname(myargv[0]);
+  for LIndex := 1 to myargc - 1 do
+    LCommandText := LCommandText + ' ' + myargv[LIndex];
+  printf('%s'#13#10, [LCommandText]);
 end;
 
 //==============================================================================
@@ -252,38 +316,38 @@ end;
 // M_SaveFileName
 //
 //==============================================================================
-function M_SaveFileName(const filename: string): string;
+class function TArgvRoutines.M_SaveFileName(const AFileName: string): string;
 begin
-  if argv_savenames = nil then
+  if not Assigned(argv_savenames) then
     I_Error('M_SaveFileName(): the command line was not configured (M_ConfigureArgv)');
-  result := argv_savenames.ResolveName(filename);
+  Result := argv_savenames.ResolveName(AFileName);
 end;
 
 {$IFDEF DEBUG}
 // the parameters that the program asked for
-procedure SaveQueriedParameters;
+class procedure TArgvRoutines.SaveQueriedParameters;
 var
-  names: TArray<string>;
-  list: TDStringList;
-  i: integer;
+  LNames: TArray<string>;
+  LList: TDStringList;
+  LIndex: integer;
 begin
-  if argv_queried = nil then
-    exit;
-  names := argv_queried.QueriedNames;
-  list := TDStringList.Create;
+  if not Assigned(argv_queried) then
+    Exit;
+  LNames := argv_queried.QueriedNames;
+  LList := TDStringList.Create;
   try
-    for i := 0 to High(names) do
-      list.Add(names[i]);
-    list.SaveToFile('cmdparams.txt');
+    for LIndex := 0 to High(LNames) do
+      LList.Add(LNames[LIndex]);
+    LList.SaveToFile('cmdparams.txt');
   finally
-    list.Free;
+    LList.Free;
   end;
 end;
 
 initialization
 
 finalization
-  SaveQueriedParameters;
+  TArgvRoutines.SaveQueriedParameters;
 {$ENDIF}
 
 end.
