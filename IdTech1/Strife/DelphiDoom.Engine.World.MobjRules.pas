@@ -1054,7 +1054,7 @@ var
 begin
   result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + (32 * FRACUNIT), _type);
 
-  A_SeeSound1(result);
+  TMobjSoundRoutines.A_SeeSound1(result);
 
   result.target := source;    // where it came from
   result.angle := source.angle; // haleyjd 09/06/10: fix0red
@@ -1238,7 +1238,7 @@ end;
 
 class procedure TMobjGameRules.ExplosionSound(mo: Pmobj_t);
 begin
-  A_DeathSound1(mo);
+  TMobjSoundRoutines.A_DeathSound1(mo);
 end;
 
 class procedure TMobjGameRules.BeforeRemove(mobj: Pmobj_t);
@@ -1326,7 +1326,7 @@ end;
 
 class procedure TMobjGameRules.MissileSeeSound(mo: Pmobj_t);
 begin
-  A_SeeSound1(mo);
+  TMobjSoundRoutines.A_SeeSound1(mo);
 end;
 
 class function TMobjGameRules.SeekerTarget(actor: Pmobj_t): Pmobj_t;

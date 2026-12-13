@@ -725,7 +725,7 @@ begin
           TMobjRoutines.P_SpawnBlood(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, damage, thing);
       end;
 
-      A_RipSound1(TMapCheck.Thing);
+      TMobjSoundRoutines.A_RipSound1(TMapCheck.Thing);
 
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 

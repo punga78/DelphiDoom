@@ -1079,7 +1079,7 @@ end;
 
 class procedure TMobjGameRules.ExplosionSound(mo: Pmobj_t);
 begin
-  A_DeathSound(mo, mo);
+  TMobjSoundRoutines.A_DeathSound(mo, mo);
 end;
 
 class procedure TMobjGameRules.BeforeRemove(mobj: Pmobj_t);
@@ -1148,7 +1148,7 @@ end;
 
 class procedure TMobjGameRules.MissileSeeSound(mo: Pmobj_t);
 begin
-  A_SeeSound(mo, mo);
+  TMobjSoundRoutines.A_SeeSound(mo, mo);
 end;
 
 class function TMobjGameRules.SeekerTarget(actor: Pmobj_t): Pmobj_t;

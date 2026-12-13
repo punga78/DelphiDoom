@@ -999,7 +999,7 @@ begin
   // check for melee attack
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound(actor, actor);
+    TMobjSoundRoutines.A_AttackSound(actor, actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -1065,7 +1065,7 @@ begin
 
   // make active sound
   if (actor.info.activesound <> 0) and (P_Random < 3) then
-    A_ActiveSound(actor, actor);
+    TMobjSoundRoutines.A_ActiveSound(actor, actor);
 end;
 
 //==============================================================================
@@ -1997,7 +1997,7 @@ begin
   dest := actor.target;
   actor.flags := actor.flags or MF_SKULLFLY;
 
-  A_AttackSound(actor, actor);
+  TMobjSoundRoutines.A_AttackSound(actor, actor);
   TEnemyBaseRoutines.A_FaceTarget(actor);
 {$IFDEF FPC}
   an := _SHRW(actor.angle, ANGLETOFINESHIFT);
@@ -2162,7 +2162,7 @@ end;
 //==============================================================================
 class procedure TDoomMonsterActions.A_Pain(actor: Pmobj_t);
 begin
-  A_PainSound1(actor);
+  TMobjSoundRoutines.A_PainSound1(actor);
 end;
 
 //==============================================================================
@@ -2944,7 +2944,7 @@ begin
   // check for melee attack
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_MeleeSound(actor, actor);
+    TMobjSoundRoutines.A_MeleeSound(actor, actor);
     if actor.state <> @states[actor.info.meleestate] then
       TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
@@ -2978,7 +2978,7 @@ begin
 
   // make active sound
   if (actor.info.activesound <> 0) and (P_Random < 3) then
-    A_ActiveSound(actor, actor);
+    TMobjSoundRoutines.A_ActiveSound(actor, actor);
 end;
 
 //==============================================================================

@@ -722,7 +722,7 @@ begin
   while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
   begin
     newMobj := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(moType));
-    A_SeeSound(newMobj, newMobj);
+    TMobjSoundRoutines.A_SeeSound(newMobj, newMobj);
     newMobj.target := mobj; // Originator
     newMobj.angle := angle;
     newMobj.momx := FixedMul(speed, finecosine[fineAngle]);

@@ -673,7 +673,7 @@ begin
     AActor.target := LTarg;
 
     if AActor.info.seesound <> 0 then
-      A_SeeSound(AActor, AActor);
+      TMobjSoundRoutines.A_SeeSound(AActor, AActor);
 
     if AActor.state.params.Count > 3 then
     begin
@@ -745,7 +745,7 @@ begin
   if LTics < 1 then
     LTics := 1;
 
-  A_SeeSound(LTh, LTh);
+  TMobjSoundRoutines.A_SeeSound(LTh, LTh);
 
   LTh.target := AActor;  // where it came from
 

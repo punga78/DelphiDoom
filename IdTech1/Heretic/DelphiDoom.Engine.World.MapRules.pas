@@ -723,7 +723,7 @@ begin
       end;
 
       if TMapCheck.Thing.info.ripsound <> 0 then
-        A_RipSound1(TMapCheck.Thing)
+        TMobjSoundRoutines.A_RipSound1(TMapCheck.Thing)
       else
         TSoundRoutines.S_StartSound(TMapCheck.Thing, Ord(sfx_ripslop));
 

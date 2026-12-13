@@ -868,7 +868,7 @@ begin
   begin
     bystander.target := puncher;
     if bystander.info.seesound <> 0 then
-      A_SeeSound1(bystander);
+      TMobjSoundRoutines.A_SeeSound1(bystander);
     TMobjBaseRoutines.P_SetMobjState(bystander, statenum_t(bystander.info.seestate));
   end;
 end;
@@ -1573,7 +1573,7 @@ begin
 
       if (actor.flags and MF_AMBUSH = 0) or TSightRoutines.P_CheckSight(actor, actor.target) then
       begin
-        A_SeeSound1(actor);
+        TMobjSoundRoutines.A_SeeSound1(actor);
         actor.threshold := 10;
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
       end;
@@ -1648,7 +1648,7 @@ begin
   // check for melee attack
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -1720,7 +1720,7 @@ begin
        (actor.info.activesound <= Ord(sfx_agrac4)) then
       TSoundRoutines.S_StartSound(actor, Ord(sfx_agrac1) + P_Random mod 4)
     else
-      A_ActiveSound1(actor);
+      TMobjSoundRoutines.A_ActiveSound1(actor);
   end;
 
   if actor.strafecount > 0 then
@@ -2824,7 +2824,7 @@ end;
 //==============================================================================
 class procedure TMonsterBaseActions.A_Scream(actor: Pmobj_t);
 begin
-  A_DeathSound1(actor);
+  TMobjSoundRoutines.A_DeathSound1(actor);
 end;
 
 //==============================================================================
@@ -2837,7 +2837,7 @@ begin
   if actor.flags and MF_NOBLOOD <> 0 then
   begin
     if actor.info.deathsound <> 0 then
-      A_DeathSound1(actor);
+      TMobjSoundRoutines.A_DeathSound1(actor);
     exit;
   end;
 
@@ -2870,7 +2870,7 @@ begin
     exit;
   end;
 
-  A_PainSound1(actor);
+  TMobjSoundRoutines.A_PainSound1(actor);
 end;
 
 //==============================================================================

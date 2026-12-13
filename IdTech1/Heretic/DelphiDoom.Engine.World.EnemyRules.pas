@@ -1081,7 +1081,7 @@ begin
       exit;
   end;
 
-  A_SeeSound1(actor);
+  TMobjSoundRoutines.A_SeeSound1(actor);
   // go into chase state
   TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
 end;
@@ -1152,7 +1152,7 @@ begin
   // check for melee attack
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -1218,7 +1218,7 @@ begin
 
   // make active sound
   if P_Random < 3 then
-    A_ActiveSound1(actor);
+    TMobjSoundRoutines.A_ActiveSound1(actor);
 end;
 
 //==============================================================================
@@ -1238,7 +1238,7 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.A_Pain(actor: Pmobj_t);
 begin
-  A_PainSound1(actor);
+  TMobjSoundRoutines.A_PainSound1(actor);
 end;
 
 //==============================================================================
@@ -1276,7 +1276,7 @@ begin
     TSoundRoutines.S_StartSound(actor, Ord(sfx_kgtat2));
     exit;
   end;
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
   // Throw axe
   if (actor._type = Ord(MT_KNIGHTGHOST)) or (P_Random < 40) then
   begin // Red axe
@@ -1339,7 +1339,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
 end;
@@ -1363,7 +1363,7 @@ begin
 
   dest := actor.target;
   actor.flags := actor.flags or MF_SKULLFLY;
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
   TEnemyBaseRoutines.A_FaceTarget(actor);
   an := actor.angle  shr ANGLETOFINESHIFT;
   actor.momx := FixedMul(12 * FRACUNIT, finecosine[an]);
@@ -1387,7 +1387,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
@@ -1588,7 +1588,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -1690,7 +1690,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -1820,7 +1820,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -2162,7 +2162,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(3))
@@ -2339,7 +2339,7 @@ begin
     exit;
   end;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   TEnemyBaseRoutines.A_FaceTarget(actor);
   TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, missiletype);
@@ -2377,7 +2377,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -2424,7 +2424,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -2455,7 +2455,7 @@ begin
     Ord(MT_MINOTAUR):
       begin
         // Make boss death sounds full volume
-        A_DeathSound(actor, nil);
+        TMobjSoundRoutines.A_DeathSound(actor, nil);
       end;
     Ord(MT_PLAYER):
       begin
@@ -2466,7 +2466,7 @@ begin
         end
         else if actor.health > -50 then
         begin // Normal death sound
-          A_DeathSound(actor, nil);
+          TMobjSoundRoutines.A_DeathSound(actor, nil);
         end
         else if actor.health > -100 then
         begin // Crazy death sound
@@ -2478,7 +2478,7 @@ begin
         end
       end;
     else if actor.info.deathsound <> 0 then
-      A_DeathSound(actor, nil);
+      TMobjSoundRoutines.A_DeathSound(actor, nil);
   end
 end;
 

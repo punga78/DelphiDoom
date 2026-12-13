@@ -456,10 +456,10 @@ begin
       Ord(MT_SORCBALL3):
         begin
           if mo.args[0] = 0 then
-            A_SeeSound(mo, mo);
+            TMobjSoundRoutines.A_SeeSound(mo, mo);
         end;
     else
-      A_SeeSound(mo, mo);
+      TMobjSoundRoutines.A_SeeSound(mo, mo);
     end;
     //S_StartSound(mo, mo.info.seesound);
   end;
@@ -788,7 +788,7 @@ begin
     begin
       // Maybe reverse momentum here for ceiling bounce
       // Currently won't happen
-      A_SeeSound(mo, mo);
+      TMobjSoundRoutines.A_SeeSound(mo, mo);
       exit;
     end;
 
@@ -1646,10 +1646,10 @@ begin
   puff := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(PuffType));
   if (TMapAim.LineTarget <> nil) and (puff.info.seesound <> 0) then
   begin // Hit thing sound
-    A_SeeSound(puff, puff);
+    TMobjSoundRoutines.A_SeeSound(puff, puff);
   end
   else
-    A_AttackSound(puff, puff);
+    TMobjSoundRoutines.A_AttackSound(puff, puff);
 
   case PuffType of
     MT_PUNCHPUFF:
@@ -1897,7 +1897,7 @@ begin
   th := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, z, _type);
   if th <> nil then
   begin
-    A_SeeSound(th, th);
+    TMobjSoundRoutines.A_SeeSound(th, th);
     th.target := source; // Originator
     an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
@@ -1969,7 +1969,7 @@ begin
     z := z - source.floorclip;
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
-  A_SeeSound(th, th);
+  TMobjSoundRoutines.A_SeeSound(th, th);
   th.target := source; // Originator
   an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
   if dest.flags and MF_SHADOW <> 0 then
@@ -2040,7 +2040,7 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, z, _type);
   if mo <> nil then
   begin
-    A_SeeSound(mo, mo);
+    TMobjSoundRoutines.A_SeeSound(mo, mo);
     mo.target := source; // Originator
     mo.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
@@ -2323,7 +2323,7 @@ begin
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   if th <> nil then
   begin
-    A_SeeSound(th, th);
+    TMobjSoundRoutines.A_SeeSound(th, th);
     th.target := source; // Originator
     an := TRendererMain.R_PointToAngle2(x, y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
@@ -2379,7 +2379,7 @@ begin
     Ord(MT_SORCFX1):
       TSoundRoutines.S_StartSound(nil, Ord(SFX_SORCERER_HEADSCREAM));
   else
-    A_DeathSound(mo, mo);
+    TMobjSoundRoutines.A_DeathSound(mo, mo);
   end;
 end;
 
@@ -2441,7 +2441,7 @@ end;
 
 class procedure TMobjGameRules.MissileSeeSound(mo: Pmobj_t);
 begin
-  A_SeeSound(mo, mo);
+  TMobjSoundRoutines.A_SeeSound(mo, mo);
 end;
 
 class function TMobjGameRules.SeekerTarget(actor: Pmobj_t): Pmobj_t;
@@ -2627,7 +2627,7 @@ begin
           angle := angle shr ANGLETOFINESHIFT;
           mo.momx := FixedMul(speed, finecosine[angle]);
           mo.momy := FixedMul(speed, finesine[angle]);
-          A_SeeSound(mo, mo);
+          TMobjSoundRoutines.A_SeeSound(mo, mo);
           begin
             result := true;
             exit;
@@ -2649,7 +2649,7 @@ begin
             begin
             end;
         else
-          A_SeeSound(mo, mo);
+          TMobjSoundRoutines.A_SeeSound(mo, mo);
         end;
         begin
           result := true;

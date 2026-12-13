@@ -1035,7 +1035,7 @@ begin
 
       damage := ((P_Random and 3) + 2) * TMapCheck.Thing.damage;
 
-      A_RipSound1(TMapCheck.Thing);
+      TMobjSoundRoutines.A_RipSound1(TMapCheck.Thing);
 
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 

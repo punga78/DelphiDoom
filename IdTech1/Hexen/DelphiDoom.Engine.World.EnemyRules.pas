@@ -1619,7 +1619,7 @@ begin
       exit;
 
 // go into chase state
-  A_SeeSound1(actor);
+  TMobjSoundRoutines.A_SeeSound1(actor);
   TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
 end;
 
@@ -1688,7 +1688,7 @@ begin
   // check for melee attack
   if (actor.info.meleestate <> 0) and P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -1730,14 +1730,14 @@ begin
   begin
     if (actor._type = Ord(MT_BISHOP)) and (P_Random < 128) then
     begin
-      A_SeeSound1(actor);
+      TMobjSoundRoutines.A_SeeSound1(actor);
     end
     else if actor._type = Ord(MT_PIG) then
     begin
       TSoundRoutines.S_StartSound(actor, Ord(SFX_PIG_ACTIVE1) + (P_Random and 1));
     end
     else
-      A_ActiveSound1(actor);
+      TMobjSoundRoutines.A_ActiveSound1(actor);
   end;
 
   if actor.strafecount > 0 then
@@ -1751,7 +1751,7 @@ end;
 //==============================================================================
 class procedure THexenMonsterActions.A_Pain(actor: Pmobj_t);
 begin
-  A_PainSound1(actor);
+  TMobjSoundRoutines.A_PainSound1(actor);
 end;
 
 //==============================================================================
@@ -2161,7 +2161,7 @@ begin
   // Melee attack
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -2179,7 +2179,7 @@ begin
 
   // Active sound
   if P_Random < 6 then
-    A_ActiveSound1(actor);
+    TMobjSoundRoutines.A_ActiveSound1(actor);
 
 end;
 
@@ -2380,7 +2380,7 @@ begin
   begin
     if p.morphTics <> 0 then
     begin
-      A_DeathSound1(actor);
+      TMobjSoundRoutines.A_DeathSound1(actor);
     end
     else
     begin
@@ -2434,7 +2434,7 @@ begin
   end
   else
   begin
-    A_DeathSound1(actor);
+    TMobjSoundRoutines.A_DeathSound1(actor);
   end;
 end;
 
@@ -2865,7 +2865,7 @@ begin
 //
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState (actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -2897,7 +2897,7 @@ begin
 // make active sound
 //
   if P_Random < 3 then
-    A_ActiveSound1(actor);
+    TMobjSoundRoutines.A_ActiveSound1(actor);
 end;
 
 //==============================================================================
@@ -3051,7 +3051,7 @@ begin
 //
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, S_SERPENT_ATK1);
     exit;
   end;
@@ -3336,7 +3336,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(4))
@@ -3704,7 +3704,7 @@ begin
   if P_Random < 240 then
     TSoundRoutines.S_StartSound(actor, Ord(SFX_DRAGON_WINGFLAP))
   else
-    A_ActiveSound1(actor)
+    TMobjSoundRoutines.A_ActiveSound1(actor)
 end;
 
 //==============================================================================
@@ -4412,7 +4412,7 @@ begin
 
   // make active sound
   if P_Random < 3 then
-    A_ActiveSound1(actor);
+    TMobjSoundRoutines.A_ActiveSound1(actor);
 end;
 
 //==============================================================================
@@ -4520,7 +4520,7 @@ begin
                     actor, actor.target,
                     Ord(MT_ICEGUY_FX));
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 end;
 
 //==============================================================================
@@ -5231,7 +5231,7 @@ end;
 class procedure THexenMonsterActions.A_SorcererBishopEntry(actor: Pmobj_t);
 begin
   TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SORCFX3_EXPLOSION));
-  A_SeeSound1(actor);
+  TMobjSoundRoutines.A_SeeSound1(actor);
 end;
 
 //==============================================================================

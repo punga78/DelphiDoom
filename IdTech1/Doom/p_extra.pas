@@ -391,7 +391,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_MeleeSound(actor, actor);
+    TMobjSoundRoutines.A_MeleeSound(actor, actor);
     if actor.state.params = nil then
       damage := actor.info.meleedamage
     else
@@ -474,7 +474,7 @@ begin
 
   slope := P_AimLineAttack(actor, bangle, range);
 
-  A_AttackSound(actor, actor);
+  TMobjSoundRoutines.A_AttackSound(actor, actor);
 
   spread_xy := spread_xy div 256;
   for i := 0 to numbullets - 1 do
@@ -564,7 +564,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_MeleeSound(actor, actor);
+    TMobjSoundRoutines.A_MeleeSound(actor, actor);
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
   end
   else
@@ -608,7 +608,7 @@ begin
 
   slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
 
-  A_AttackSound(actor, actor);
+  TMobjSoundRoutines.A_AttackSound(actor, actor);
 
 // Attack with a customizable amount of bullets (specified in damage)
   numbullets := actor.info.damage;

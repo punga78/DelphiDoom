@@ -556,7 +556,7 @@ begin
 
   LTh := TMobjBaseRoutines.P_SpawnMobj(ASource.x, ASource.y, ASource.z, A_type);
 
-  A_SeeSound(LTh, LTh);
+  TMobjSoundRoutines.A_SeeSound(LTh, LTh);
 
   LTh.target := ASource;
   LTh.angle := LAn;
