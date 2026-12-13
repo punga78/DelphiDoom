@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_video;
+
+{$I Doom32.inc}
 
 interface
 
@@ -39,6 +39,7 @@ uses
   Windows,
   d_delphi,
   DelphiDoom.Video.Intf,
+  DelphiDoom.Video.ModeChanger.Intf,
   DelphiDoom.Engine.Video.FramePresenter.Intf;
 
 //==============================================================================
@@ -75,7 +76,7 @@ procedure I_InitGraphics;
 // I_ChangeFullScreen
 //
 //==============================================================================
-procedure I_ChangeFullScreen(const newmode: integer);
+procedure I_ChangeFullScreen(const ANewmode: integer);
 
 //==============================================================================
 //
@@ -90,14 +91,14 @@ procedure I_ShutDownGraphics;
 // Takes full 8 bit values.
 //
 //==============================================================================
-procedure I_SetPalette(const palette: PByteArray);
+procedure I_SetPalette(const APalette: PByteArray);
 
 //==============================================================================
 //
 // IV_SetPalette
 //
 //==============================================================================
-procedure IV_SetPalette(const palette: PByteArray);
+procedure IV_SetPalette(const APalette: PByteArray);
 
 //==============================================================================
 //
@@ -118,7 +119,7 @@ procedure I_FinishUpdate;
 // I_ReadScreen32
 //
 //==============================================================================
-procedure I_ReadScreen32(dest: pointer);
+procedure I_ReadScreen32(ADest: pointer);
 
 //==============================================================================
 //
@@ -130,6 +131,43 @@ procedure I_SetPalette64;
 var
   fixstallhack: boolean = true;
   r_blitmultiplier: integer = 1;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TVideoOutputRoutines = class sealed
+  strict private
+    class function I_DisplayModes: IDisplayModeCatalog; static;
+    class function I_ModeChanger: IVideoModeChanger; static;
+    class procedure I_FinishUpdate8_64; static;
+    class function I_FinishUpdate8_64a(AP: pointer): integer; stdcall; static;
+  public
+    /// <summary>Receives the frame presenter and the resolution changer from the composition root</summary>
+    class procedure I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
+      const AResolution: IEngineDisplayResolution); static;
+    /// <summary>Receives the catalog of the screen modes from the composition root</summary>
+    class procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog); static;
+    /// <summary>Sets up the window, the video mode and the frame buffer</summary>
+    class procedure I_InitGraphics; static;
+    /// <summary>Switches between windowed and full screen modes</summary>
+    class procedure I_ChangeFullScreen(const ANewmode: integer); static;
+    /// <summary>Restores the desktop resolution and frees the frame buffer</summary>
+    class procedure I_ShutDownGraphics; static;
+    /// <summary>Converts the palette with the current gamma</summary>
+    class procedure I_SetPalette(const APalette: PByteArray); static;
+    /// <summary>Converts the palette and gives it to the video unit too</summary>
+    class procedure IV_SetPalette(const APalette: PByteArray); static;
+    /// <summary>Converts the 8 bit screen into the 32 bit frame</summary>
+    class procedure I_BlitBuffer; static;
+    /// <summary>Presents the frame in the window</summary>
+    class procedure I_FinishUpdate; static;
+    /// <summary>Copies the current screen as 32 bit pixels</summary>
+    class procedure I_ReadScreen32(ADest: pointer); static;
+    /// <summary>Builds the table of pixel pairs used by the 8 bit conversion</summary>
+    class procedure I_SetPalette64; static;
+  end;
 
 implementation
 
@@ -144,7 +182,6 @@ uses
   v_video,
   DelphiDoom.Video.BlitSlices,
   DelphiDoom.Video.Factory,
-  DelphiDoom.Video.ModeChanger.Intf,
   DelphiDoom.Video.ScreenLayout,
   DelphiDoom.Video.Types,
   DelphiDoom.Engine.Video.ModeHost;
@@ -156,12 +193,73 @@ var
   video_presenter: IEngineFramePresenter = nil;
   video_resolution: IEngineDisplayResolution = nil;
 
+type
+  finishupdate8param_t = record // stile-ok: S06 historic record name
+    start, finish: integer;
+  end;
+  Pfinishupdate8param_t = ^finishupdate8param_t;
+
+procedure I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter; const AResolution: IEngineDisplayResolution);
+begin
+  TVideoOutputRoutines.I_ConfigureVideoOutput(APresenter, AResolution);
+end;
+
+procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
+begin
+  TVideoOutputRoutines.I_ConfigureDisplayModes(ACatalog);
+end;
+
+procedure I_InitGraphics;
+begin
+  TVideoOutputRoutines.I_InitGraphics;
+end;
+
+procedure I_ChangeFullScreen(const ANewmode: integer);
+begin
+  TVideoOutputRoutines.I_ChangeFullScreen(ANewmode);
+end;
+
+procedure I_ShutDownGraphics;
+begin
+  TVideoOutputRoutines.I_ShutDownGraphics;
+end;
+
+procedure I_SetPalette(const APalette: PByteArray);
+begin
+  TVideoOutputRoutines.I_SetPalette(APalette);
+end;
+
+procedure IV_SetPalette(const APalette: PByteArray);
+begin
+  TVideoOutputRoutines.IV_SetPalette(APalette);
+end;
+
+procedure I_BlitBuffer;
+begin
+  TVideoOutputRoutines.I_BlitBuffer;
+end;
+
+procedure I_FinishUpdate;
+begin
+  TVideoOutputRoutines.I_FinishUpdate;
+end;
+
+procedure I_ReadScreen32(ADest: pointer);
+begin
+  TVideoOutputRoutines.I_ReadScreen32(ADest);
+end;
+
+procedure I_SetPalette64;
+begin
+  TVideoOutputRoutines.I_SetPalette64;
+end;
+
 //==============================================================================
 //
 // I_ConfigureVideoOutput
 //
 //==============================================================================
-procedure I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
+class procedure TVideoOutputRoutines.I_ConfigureVideoOutput(const APresenter: IEngineFramePresenter;
   const AResolution: IEngineDisplayResolution);
 begin
   video_presenter := APresenter;
@@ -173,7 +271,7 @@ end;
 // I_ConfigureDisplayModes
 //
 //==============================================================================
-procedure I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
+class procedure TVideoOutputRoutines.I_ConfigureDisplayModes(const ACatalog: IDisplayModeCatalog);
 begin
   video_displaymodes := ACatalog;
 end;
@@ -183,9 +281,9 @@ end;
 // I_DisplayModes
 //
 //==============================================================================
-function I_DisplayModes: IDisplayModeCatalog;
+class function TVideoOutputRoutines.I_DisplayModes: IDisplayModeCatalog;
 begin
-  if video_displaymodes = nil then
+  if not Assigned(video_displaymodes) then
     I_Error('I_ConfigureDisplayModes() was not called: the display modes are missing');
   result := video_displaymodes;
 end;
@@ -208,11 +306,11 @@ var
 // I_ModeChanger
 //
 //==============================================================================
-function I_ModeChanger: IVideoModeChanger;
+class function TVideoOutputRoutines.I_ModeChanger: IVideoModeChanger;
 begin
-  if video_modechanger = nil then
+  if not Assigned(video_modechanger) then
   begin
-    if video_resolution = nil then
+    if not Assigned(video_resolution) then
       I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
     video_modechanger := TVideoFactory.CreateModeChanger(
       TEngineVideoModeHost.Create(I_DisplayModes, video_resolution,
@@ -229,13 +327,13 @@ end;
 // I_ShutDownGraphics
 //
 //==============================================================================
-procedure I_ShutDownGraphics;
+class procedure TVideoOutputRoutines.I_ShutDownGraphics;
 begin
   // the screen goes back to the resolution of the desktop
-  if video_modechanger <> nil then
+  if Assigned(video_modechanger) then
     video_modechanger.Release;
   graphics_started := false;
-  if video_displaymodes <> nil then
+  if Assigned(video_displaymodes) then
     video_displaymodes.Clear;
   memfree(oscreen, allocscreensize);
 end;
@@ -249,21 +347,21 @@ var
 // JVAL: Create extended pallete of int64 values for fast update in 8 bid color mode
 //
 //==============================================================================
-procedure I_SetPalette64;
+class procedure TVideoOutputRoutines.I_SetPalette64;
 var
-  idx: twobytes_t;
-  pitem: twolongwords_t;
-  i, j: integer;
+  LIdx: twobytes_t;
+  LPitem: twolongwords_t;
+  LI, LJ: integer;
 begin
-  for i := 0 to 255 do
+  for LI := 0 to 255 do
   begin
-    idx.byte1 := i;
-    pitem.longword1 := curpal[i];
-    for j := 0 to 255 do
+    LIdx.byte1 := LI;
+    LPitem.longword1 := curpal[LI];
+    for LJ := 0 to 255 do
     begin
-      idx.byte2 := j;
-      pitem.longword2 := curpal[j];
-      curpal64[PWord(@idx)^] := PInt64(@pitem)^;
+      LIdx.byte2 := LJ;
+      LPitem.longword2 := curpal[LJ];
+      curpal64[PWord(@LIdx)^] := PInt64(@LPitem)^;
     end;
   end;
 end;
@@ -273,50 +371,44 @@ end;
 // I_FinishUpdate8_64
 //
 //==============================================================================
-procedure I_FinishUpdate8_64;
+class procedure TVideoOutputRoutines.I_FinishUpdate8_64;
 var
-  dest: PInt64;
-  src: PWord;
-  srcstop: PByte;
+  LDest: PInt64;
+  LSrc: PWord;
+  LSrcstop: PByte;
 begin
-  src := @(screens[SCN_FG][0]);
-  srcstop := @(screens[SCN_FG][SCREENWIDTH * SCREENHEIGHT - 1]);
+  LSrc := @(screens[SCN_FG][0]);
+  LSrcstop := @(screens[SCN_FG][SCREENWIDTH * SCREENHEIGHT - 1]);
 
-  dest := @screen[0];
-  while NativeInt(src) < NativeInt(srcstop) do
+  LDest := @screen[0];
+  while NativeInt(LSrc) < NativeInt(LSrcstop) do
   begin
-    dest^ := curpal64[src^];
-    inc(dest);
-    inc(src);
+    LDest^ := curpal64[LSrc^];
+    inc(LDest);
+    inc(LSrc);
   end;
 end;
-
-type
-  finishupdate8param_t = record
-    start, finish: integer;
-  end;
-  Pfinishupdate8param_t = ^finishupdate8param_t;
 
 //==============================================================================
 //
 // I_FinishUpdate8_64a
 //
 //==============================================================================
-function I_FinishUpdate8_64a(p: pointer): integer; stdcall;
+class function TVideoOutputRoutines.I_FinishUpdate8_64a(AP: pointer): integer; stdcall;
 var
-  dest: PInt64;
-  src: PWord;
-  srcstop: PByte;
+  LDest: PInt64;
+  LSrc: PWord;
+  LSrcstop: PByte;
 begin
-  src := @(screens[SCN_FG][Pfinishupdate8param_t(p).start]);
-  srcstop := @(screens[SCN_FG][Pfinishupdate8param_t(p).finish]);
+  LSrc := @(screens[SCN_FG][Pfinishupdate8param_t(AP).start]);
+  LSrcstop := @(screens[SCN_FG][Pfinishupdate8param_t(AP).finish]);
 
-  dest := @screen[Pfinishupdate8param_t(p).start];
-  while NativeInt(src) < NativeInt(srcstop) do
+  LDest := @screen[Pfinishupdate8param_t(AP).start];
+  while NativeInt(LSrc) < NativeInt(LSrcstop) do
   begin
-    dest^ := curpal64[src^];
-    inc(dest);
-    inc(src);
+    LDest^ := curpal64[LSrc^];
+    inc(LDest);
+    inc(LSrc);
   end;
   result := 0;
 end;
@@ -326,14 +418,14 @@ end;
 // I_BlitBuffer
 //
 //==============================================================================
-procedure I_BlitBuffer;
+class procedure TVideoOutputRoutines.I_BlitBuffer;
 var
-  p: array[0..7] of finishupdate8param_t;
-  slicecount: integer;
-  slice: TVideoBlitSlice;
-  i: integer;
+  LP: array[0..7] of finishupdate8param_t;
+  LSlicecount: integer;
+  LSlice: TVideoBlitSlice;
+  LI: integer;
 begin
-  if (hMainWnd = 0) or (screens[SCN_FG] = nil) or (screen32 = nil) then
+  if (hMainWnd = 0) or not Assigned(screens[SCN_FG]) or not Assigned(screen32) then
     exit;
 
   // In 32 bit mode the renderer draws directly in the frame: nothing to do.
@@ -343,47 +435,47 @@ begin
     if usemultithread then
     begin
       // The bounds of the slices are TVideoBlitSlices (Framework\Video); the conversion loops stay here
-      slicecount := TVideoBlitSlices.SliceCount(I_GetNumCPUs);
-      for i := 0 to slicecount - 1 do
+      LSlicecount := TVideoBlitSlices.SliceCount(I_GetNumCPUs);
+      for LI := 0 to LSlicecount - 1 do
       begin
-        slice := TVideoBlitSlices.Slice(SCREENWIDTH * SCREENHEIGHT, slicecount, i);
-        p[i].start := slice.Start;
-        p[i].finish := slice.Finish;
+        LSlice := TVideoBlitSlices.Slice(SCREENWIDTH * SCREENHEIGHT, LSlicecount, LI);
+        LP[LI].start := LSlice.Start;
+        LP[LI].finish := LSlice.Finish;
       end;
-      case slicecount of
+      case LSlicecount of
         2:
           MT_Execute(
-            @I_FinishUpdate8_64a, @p[0],
-            @I_FinishUpdate8_64a, @p[1]
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1]
           );
         3:
           MT_Execute(
-            @I_FinishUpdate8_64a, @p[0],
-            @I_FinishUpdate8_64a, @p[1],
-            @I_FinishUpdate8_64a, @p[2]
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1],
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[2]
           );
         4:
           MT_Execute(
-            @I_FinishUpdate8_64a, @p[0],
-            @I_FinishUpdate8_64a, @p[1],
-            @I_FinishUpdate8_64a, @p[2],
-            @I_FinishUpdate8_64a, @p[3]
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1],
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[2],
+            @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[3]
           );
       else
         MT_Execute(
-          @I_FinishUpdate8_64a, @p[0],
-          @I_FinishUpdate8_64a, @p[1],
-          @I_FinishUpdate8_64a, @p[2],
-          @I_FinishUpdate8_64a, @p[3],
-          @I_FinishUpdate8_64a, @p[4],
-          @I_FinishUpdate8_64a, @p[5],
-          @I_FinishUpdate8_64a, @p[6],
-          @I_FinishUpdate8_64a, @p[7]
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[0],
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[1],
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[2],
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[3],
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[4],
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[5],
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[6],
+          @TVideoOutputRoutines.I_FinishUpdate8_64a, @LP[7]
         );
       end;
     end
     else
-      I_FinishUpdate8_64;
+      TVideoOutputRoutines.I_FinishUpdate8_64;
   end;
 end;
 //==============================================================================
@@ -391,28 +483,28 @@ end;
 // I_FinishUpdate
 //
 //==============================================================================
-procedure I_FinishUpdate;
+class procedure TVideoOutputRoutines.I_FinishUpdate;
 var
-  destrect: TRect;
+  LDestrect: TRect;
 begin
   I_BlitBuffer;
 
-  if video_presenter = nil then
+  if not Assigned(video_presenter) then
     I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
 
   r_blitmultiplier := GetIntegerInRange(r_blitmultiplier, 1, 4);
 
   // the frame goes to the client area of the window, stretched when the window has another size
-  destrect.Left := 0;
-  destrect.Top := 0;
-  destrect.Right := WINDOWWIDTH;
-  destrect.Bottom := WINDOWHEIGHT;
+  LDestrect.Left := 0;
+  LDestrect.Top := 0;
+  LDestrect.Right := WINDOWWIDTH;
+  LDestrect.Bottom := WINDOWHEIGHT;
 
   // the position of the window is saved in the configuration
   if fullscreen = FULLSCREEN_OFF then
     I_GetWindowPosition(windowxpos, windowypos);
 
-  video_presenter.Present(screen32, SCREENWIDTH, SCREENHEIGHT, destrect, r_blitmultiplier);
+  video_presenter.Present(screen32, SCREENWIDTH, SCREENHEIGHT, LDestrect, r_blitmultiplier);
 end;
 
 //==============================================================================
@@ -422,9 +514,9 @@ end;
 // I_SetPalette
 //
 //==============================================================================
-procedure I_SetPalette(const palette: PByteArray);
+class procedure TVideoOutputRoutines.I_SetPalette(const APalette: PByteArray);
 begin
-  I_VideoServices.Palette.Convert(System.PByte(palette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
+  I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
   if videomode = vm8bit then
     I_SetPalette64;
 end;
@@ -434,12 +526,12 @@ end;
 // IV_SetPalette
 //
 //==============================================================================
-procedure IV_SetPalette(const palette: PByteArray);
+class procedure TVideoOutputRoutines.IV_SetPalette(const APalette: PByteArray);
 begin
-  I_VideoServices.Palette.Convert(System.PByte(palette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
+  I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
   if videomode = vm8bit then
     I_SetPalette64;
-  V_SetPalette(palette);
+  V_SetPalette(APalette);
 end;
 
 //==============================================================================
@@ -450,12 +542,12 @@ end;
 // and sets up the video mode
 //
 //==============================================================================
-procedure I_InitGraphics;
+class procedure TVideoOutputRoutines.I_InitGraphics;
 begin
   if graphics_started then
     exit;
 
-  if (video_presenter = nil) or (video_resolution = nil) then
+  if not Assigned(video_presenter) or not Assigned(video_resolution) then
     I_Error('I_ConfigureVideoOutput() was not called: the video output is missing');
 
   ShowWindow(hMainWnd, SW_SHOW);
@@ -463,10 +555,10 @@ begin
 
   printf('I_InitGraphics: Initializing the GDI display.'#13#10);
 
-  I_DisplayModes.Refresh(MAXWIDTH, MAXHEIGHT);
+  TVideoOutputRoutines.I_DisplayModes.Refresh(MAXWIDTH, MAXHEIGHT);
 
   // the window, the full screen mode and the resolution: DelphiDoom.Video.ModeChanger
-  I_ModeChanger.Initialize(fullscreen);
+  TVideoOutputRoutines.I_ModeChanger.Initialize(fullscreen);
 
   // The frame is always 32 bits: GDI converts it to the depth of the desktop
   allocscreensize := TVideoScreenLayout.FrameBufferSize(SCREENWIDTH, SCREENHEIGHT);
@@ -481,9 +573,9 @@ end;
 // I_ChangeFullScreen
 //
 //==============================================================================
-procedure I_ChangeFullScreen(const newmode: integer);
+class procedure TVideoOutputRoutines.I_ChangeFullScreen(const ANewmode: integer);
 begin
-  I_ModeChanger.ChangeFullScreen(newmode, fullscreen);
+  TVideoOutputRoutines.I_ModeChanger.ChangeFullScreen(ANewmode, fullscreen);
 end;
 
 //==============================================================================
@@ -491,25 +583,25 @@ end;
 // I_ReadScreen32
 //
 //==============================================================================
-procedure I_ReadScreen32(dest: pointer);
+class procedure TVideoOutputRoutines.I_ReadScreen32(ADest: pointer);
 var
-  i: integer;
-  destl: PLongWord;
-  src: PByte;
+  LI: integer;
+  LDestl: PLongWord;
+  LSrc: PByte;
 begin
   if videomode = vm8bit then
   begin
-    src := @(screens[SCN_FG]^);
-    destl := dest;
-    for i := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
+    LSrc := @(screens[SCN_FG]^);
+    LDestl := ADest;
+    for LI := 0 to SCREENWIDTH * SCREENHEIGHT - 1 do
     begin
-      destl^ := curpal[src^];
-      inc(destl);
-      inc(src);
+      LDestl^ := curpal[LSrc^];
+      inc(LDestl);
+      inc(LSrc);
     end;
   end
   else
-    MT_memcpy(dest, screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+    MT_memcpy(ADest, screen32, SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
 end;
 
 end.
