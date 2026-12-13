@@ -1,14 +1,14 @@
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi8_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi8_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi8_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi8_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi8_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -298,16 +298,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi7_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi7_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi7_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi7_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi7_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -576,16 +576,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi6_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi6_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi6_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi6_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi6_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -834,16 +834,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi5_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi5_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi5_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi5_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi5_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1072,16 +1072,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi4_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi4_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi4_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi4_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi4_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1290,16 +1290,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi3_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi3_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi3_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi3_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi3_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1495,16 +1495,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi2_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi2_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi2_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi2_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi2_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;
@@ -1669,16 +1669,16 @@ begin
 end;
 
 {$IFDEF WALL32_128}
-procedure R_DrawBatchColumnHi1_128(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_128(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_256}
-procedure R_DrawBatchColumnHi1_256(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_256(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_512}
-procedure R_DrawBatchColumnHi1_512(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_512(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 {$IFDEF WALL32_TC}
-procedure R_DrawBatchColumnHi1_TC(const walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWallBatch32.R_DrawBatchColumnHi1_TC(const walls: Pbatchwallrenderinfo32_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo32_t;

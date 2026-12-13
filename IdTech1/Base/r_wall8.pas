@@ -133,6 +133,49 @@ uses
   r_draw,
   r_main;
 
+type
+  /// <summary>
+  ///   The 8 bit batched wall columns (issue #266): the bodies are in R_Wall8_BatchFuncs.inc, one inclusion for each
+  ///   texture height; static methods of this unit, no virtual call and no interface
+  /// </summary>
+  TRendererWallBatch8 = class sealed
+  private
+    class procedure R_DrawBatchColumn8_TC(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn7_TC(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn6_TC(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn5_TC(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn4_TC(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn3_TC(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn2_TC(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn1_TC(const walls: Pbatchwallrenderinfo8_t); static;
+{$IFNDEF OPTIMIZE_FOR_SIZE}
+    class procedure R_DrawBatchColumn8_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn7_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn6_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn5_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn4_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn3_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn2_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn1_128(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn8_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn7_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn6_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn5_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn4_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn3_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn2_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn1_256(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn8_512(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn7_512(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn6_512(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn5_512(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn4_512(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn3_512(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn2_512(const walls: Pbatchwallrenderinfo8_t); static;
+    class procedure R_DrawBatchColumn1_512(const walls: Pbatchwallrenderinfo8_t); static;
+{$ENDIF}
+  end;
+
 {$IFNDEF OPTIMIZE_FOR_SIZE}
 
 {$DEFINE WALL8_128}
@@ -237,43 +280,43 @@ begin
   begin
     if nwalls = MAXBATCHWALLS then
     begin
-      R_DrawBatchColumn8_128(walls);
+      TRendererWallBatch8.R_DrawBatchColumn8_128(walls);
       walls.numwalls := 0;
     end
     else case nwalls of
       7:
         begin
-          R_DrawBatchColumn7_128(walls);
+          TRendererWallBatch8.R_DrawBatchColumn7_128(walls);
           walls.numwalls := 0;
         end;
       6:
         begin
-          R_DrawBatchColumn6_128(walls);
+          TRendererWallBatch8.R_DrawBatchColumn6_128(walls);
           walls.numwalls := 0;
         end;
       5:
         begin
-          R_DrawBatchColumn5_128(walls);
+          TRendererWallBatch8.R_DrawBatchColumn5_128(walls);
           walls.numwalls := 0;
         end;
       4:
         begin
-          R_DrawBatchColumn4_128(walls);
+          TRendererWallBatch8.R_DrawBatchColumn4_128(walls);
           walls.numwalls := 0;
         end;
       3:
         begin
-          R_DrawBatchColumn3_128(walls);
+          TRendererWallBatch8.R_DrawBatchColumn3_128(walls);
           walls.numwalls := 0;
         end;
       2:
         begin
-          R_DrawBatchColumn2_128(walls);
+          TRendererWallBatch8.R_DrawBatchColumn2_128(walls);
           walls.numwalls := 0;
         end;
       1:
         begin
-          R_DrawBatchColumn1_128(walls);
+          TRendererWallBatch8.R_DrawBatchColumn1_128(walls);
           walls.numwalls := 0;
         end;
     end;
@@ -282,43 +325,43 @@ begin
   begin
     if nwalls = MAXBATCHWALLS then
     begin
-      R_DrawBatchColumn8_256(walls);
+      TRendererWallBatch8.R_DrawBatchColumn8_256(walls);
       walls.numwalls := 0;
     end
     else case nwalls of
       7:
         begin
-          R_DrawBatchColumn7_256(walls);
+          TRendererWallBatch8.R_DrawBatchColumn7_256(walls);
           walls.numwalls := 0;
         end;
       6:
         begin
-          R_DrawBatchColumn6_256(walls);
+          TRendererWallBatch8.R_DrawBatchColumn6_256(walls);
           walls.numwalls := 0;
         end;
       5:
         begin
-          R_DrawBatchColumn5_256(walls);
+          TRendererWallBatch8.R_DrawBatchColumn5_256(walls);
           walls.numwalls := 0;
         end;
       4:
         begin
-          R_DrawBatchColumn4_256(walls);
+          TRendererWallBatch8.R_DrawBatchColumn4_256(walls);
           walls.numwalls := 0;
         end;
       3:
         begin
-          R_DrawBatchColumn3_256(walls);
+          TRendererWallBatch8.R_DrawBatchColumn3_256(walls);
           walls.numwalls := 0;
         end;
       2:
         begin
-          R_DrawBatchColumn2_256(walls);
+          TRendererWallBatch8.R_DrawBatchColumn2_256(walls);
           walls.numwalls := 0;
         end;
       1:
         begin
-          R_DrawBatchColumn1_256(walls);
+          TRendererWallBatch8.R_DrawBatchColumn1_256(walls);
           walls.numwalls := 0;
         end;
     end;
@@ -327,43 +370,43 @@ begin
   begin
     if nwalls = MAXBATCHWALLS then
     begin
-      R_DrawBatchColumn8_512(walls);
+      TRendererWallBatch8.R_DrawBatchColumn8_512(walls);
       walls.numwalls := 0;
     end
     else case nwalls of
       7:
         begin
-          R_DrawBatchColumn7_512(walls);
+          TRendererWallBatch8.R_DrawBatchColumn7_512(walls);
           walls.numwalls := 0;
         end;
       6:
         begin
-          R_DrawBatchColumn6_512(walls);
+          TRendererWallBatch8.R_DrawBatchColumn6_512(walls);
           walls.numwalls := 0;
         end;
       5:
         begin
-          R_DrawBatchColumn5_512(walls);
+          TRendererWallBatch8.R_DrawBatchColumn5_512(walls);
           walls.numwalls := 0;
         end;
       4:
         begin
-          R_DrawBatchColumn4_512(walls);
+          TRendererWallBatch8.R_DrawBatchColumn4_512(walls);
           walls.numwalls := 0;
         end;
       3:
         begin
-          R_DrawBatchColumn3_512(walls);
+          TRendererWallBatch8.R_DrawBatchColumn3_512(walls);
           walls.numwalls := 0;
         end;
       2:
         begin
-          R_DrawBatchColumn2_512(walls);
+          TRendererWallBatch8.R_DrawBatchColumn2_512(walls);
           walls.numwalls := 0;
         end;
       1:
         begin
-          R_DrawBatchColumn1_512(walls);
+          TRendererWallBatch8.R_DrawBatchColumn1_512(walls);
           walls.numwalls := 0;
         end;
     end;
@@ -373,43 +416,43 @@ begin
   begin
     if nwalls = MAXBATCHWALLS then
     begin
-      R_DrawBatchColumn8_TC(walls);
+      TRendererWallBatch8.R_DrawBatchColumn8_TC(walls);
       walls.numwalls := 0;
     end
     else case nwalls of
       7:
         begin
-          R_DrawBatchColumn7_TC(walls);
+          TRendererWallBatch8.R_DrawBatchColumn7_TC(walls);
           walls.numwalls := 0;
         end;
       6:
         begin
-          R_DrawBatchColumn6_TC(walls);
+          TRendererWallBatch8.R_DrawBatchColumn6_TC(walls);
           walls.numwalls := 0;
         end;
       5:
         begin
-          R_DrawBatchColumn5_TC(walls);
+          TRendererWallBatch8.R_DrawBatchColumn5_TC(walls);
           walls.numwalls := 0;
         end;
       4:
         begin
-          R_DrawBatchColumn4_TC(walls);
+          TRendererWallBatch8.R_DrawBatchColumn4_TC(walls);
           walls.numwalls := 0;
         end;
       3:
       begin
-        R_DrawBatchColumn3_TC(walls);
+        TRendererWallBatch8.R_DrawBatchColumn3_TC(walls);
         walls.numwalls := 0;
       end;
       2:
         begin
-          R_DrawBatchColumn2_TC(walls);
+          TRendererWallBatch8.R_DrawBatchColumn2_TC(walls);
           walls.numwalls := 0;
         end;
       1:
         begin
-          R_DrawBatchColumn1_TC(walls);
+          TRendererWallBatch8.R_DrawBatchColumn1_TC(walls);
           walls.numwalls := 0;
         end;
     end;
@@ -479,14 +522,14 @@ begin
     begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
       if dc_height = 128 then
-        R_DrawBatchColumn8_128(walls)
+        TRendererWallBatch8.R_DrawBatchColumn8_128(walls)
       else if dc_height = 256 then
-        R_DrawBatchColumn8_256(walls)
+        TRendererWallBatch8.R_DrawBatchColumn8_256(walls)
       else if dc_height = 512 then
-        R_DrawBatchColumn8_512(walls)
+        TRendererWallBatch8.R_DrawBatchColumn8_512(walls)
       else
 {$ENDIF}
-        R_DrawBatchColumn8_TC(walls);
+        TRendererWallBatch8.R_DrawBatchColumn8_TC(walls);
       walls.numwalls := 0;
     end
   end;

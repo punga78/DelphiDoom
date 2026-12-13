@@ -139,6 +139,49 @@ uses
   r_precalc,
   r_main;
 
+type
+  /// <summary>
+  ///   The 32 bit batched wall columns (issue #266): the bodies are in R_Wall32_BatchFuncs.inc, one inclusion for each
+  ///   texture height; static methods of this unit, no virtual call and no interface
+  /// </summary>
+  TRendererWallBatch32 = class sealed
+  private
+    class procedure R_DrawBatchColumnHi8_TC(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_TC(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_TC(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_TC(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_TC(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_TC(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_TC(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_TC(const walls: Pbatchwallrenderinfo32_t); static;
+{$IFNDEF OPTIMIZE_FOR_SIZE}
+    class procedure R_DrawBatchColumnHi8_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_128(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi8_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_256(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi8_512(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_512(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_512(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_512(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_512(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_512(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_512(const walls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_512(const walls: Pbatchwallrenderinfo32_t); static;
+{$ENDIF}
+  end;
+
 {$IFNDEF OPTIMIZE_FOR_SIZE}
 
 {$DEFINE WALL32_128}
@@ -266,14 +309,14 @@ begin
   begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
     if w_height = 128 then
-      R_DrawBatchColumnHi8_128(walls)
+      TRendererWallBatch32.R_DrawBatchColumnHi8_128(walls)
     else if w_height = 256 then
-      R_DrawBatchColumnHi8_256(walls)
+      TRendererWallBatch32.R_DrawBatchColumnHi8_256(walls)
     else if w_height = 512 then
-      R_DrawBatchColumnHi8_512(walls)
+      TRendererWallBatch32.R_DrawBatchColumnHi8_512(walls)
     else
 {$ENDIF}
-      R_DrawBatchColumnHi8_TC(walls);
+      TRendererWallBatch32.R_DrawBatchColumnHi8_TC(walls);
     walls.numwalls := 0;
   end
   else case nwalls of
@@ -281,98 +324,98 @@ begin
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
-          R_DrawBatchColumnHi7_128(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi7_128(walls)
         else if w_height = 256 then
-          R_DrawBatchColumnHi7_256(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi7_256(walls)
         else if w_height = 512 then
-          R_DrawBatchColumnHi7_512(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi7_512(walls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi7_TC(walls);
+          TRendererWallBatch32.R_DrawBatchColumnHi7_TC(walls);
         walls.numwalls := 0;
       end;
     6:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
-          R_DrawBatchColumnHi6_128(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi6_128(walls)
         else if w_height = 256 then
-          R_DrawBatchColumnHi6_256(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi6_256(walls)
         else if w_height = 512 then
-          R_DrawBatchColumnHi6_512(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi6_512(walls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi6_TC(walls);
+          TRendererWallBatch32.R_DrawBatchColumnHi6_TC(walls);
         walls.numwalls := 0;
       end;
     5:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
-          R_DrawBatchColumnHi5_128(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi5_128(walls)
         else if w_height = 256 then
-          R_DrawBatchColumnHi5_256(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi5_256(walls)
         else if w_height = 512 then
-          R_DrawBatchColumnHi5_512(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi5_512(walls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi5_TC(walls);
+          TRendererWallBatch32.R_DrawBatchColumnHi5_TC(walls);
         walls.numwalls := 0;
       end;
     4:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
-          R_DrawBatchColumnHi4_128(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi4_128(walls)
         else if w_height = 256 then
-          R_DrawBatchColumnHi4_256(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi4_256(walls)
         else if w_height = 512 then
-          R_DrawBatchColumnHi4_512(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi4_512(walls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi4_TC(walls);
+          TRendererWallBatch32.R_DrawBatchColumnHi4_TC(walls);
         walls.numwalls := 0;
       end;
     3:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
-          R_DrawBatchColumnHi3_128(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi3_128(walls)
         else if w_height = 256 then
-          R_DrawBatchColumnHi3_256(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi3_256(walls)
         else if w_height = 512 then
-          R_DrawBatchColumnHi3_512(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi3_512(walls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi3_TC(walls);
+          TRendererWallBatch32.R_DrawBatchColumnHi3_TC(walls);
         walls.numwalls := 0;
       end;
     2:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
-          R_DrawBatchColumnHi2_128(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi2_128(walls)
         else if w_height = 256 then
-          R_DrawBatchColumnHi2_256(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi2_256(walls)
         else if w_height = 512 then
-          R_DrawBatchColumnHi2_512(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi2_512(walls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi2_TC(walls);
+          TRendererWallBatch32.R_DrawBatchColumnHi2_TC(walls);
         walls.numwalls := 0;
       end;
     1:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
         if w_height = 128 then
-          R_DrawBatchColumnHi1_128(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi1_128(walls)
         else if w_height = 256 then
-          R_DrawBatchColumnHi1_256(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi1_256(walls)
         else if w_height = 512 then
-          R_DrawBatchColumnHi1_512(walls)
+          TRendererWallBatch32.R_DrawBatchColumnHi1_512(walls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi1_TC(walls);
+          TRendererWallBatch32.R_DrawBatchColumnHi1_TC(walls);
         walls.numwalls := 0;
       end;
   else  // JVAL: unreachable code
@@ -452,14 +495,14 @@ begin
     begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
       if dc_height = 128 then
-        R_DrawBatchColumnHi8_128(walls)
+        TRendererWallBatch32.R_DrawBatchColumnHi8_128(walls)
       else if dc_height = 256 then
-        R_DrawBatchColumnHi8_256(walls)
+        TRendererWallBatch32.R_DrawBatchColumnHi8_256(walls)
       else if dc_height = 512 then
-        R_DrawBatchColumnHi8_512(walls)
+        TRendererWallBatch32.R_DrawBatchColumnHi8_512(walls)
       else
 {$ENDIF}
-        R_DrawBatchColumnHi8_TC(walls);
+        TRendererWallBatch32.R_DrawBatchColumnHi8_TC(walls);
       walls.numwalls := 0;
     end
   end;
