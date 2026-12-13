@@ -65,30 +65,42 @@ I file che chiamano almeno un'area sono **608**; **335** chiamano due o piu' are
 
 Routine = nomi distinti con corpo vero + deleghe gia' presenti. C = calda, T = tiepida, F = fredda. Taglie di `CLAUDE.md` (XS..XL), lavoro di un agente. Classe: `T` + area + `Routines` per unit (nomi indicativi: controllare le collisioni).
 
-| Area | Unit (routine) | Routine (vere + deleghe) | Globali | Chiamanti | C/F | Classi | Taglia |
-|---|---|---:|---:|---:|---|---|---|
-| **F01 salvataggi** | `Hexen\sv_save` 78; `p_saveg` Strife 25, Heretic 23, Doom 23; `p_serializer` 14; `sv_*` 4x3 | 171 + 4 | 49 | 13 | F | `TSaveGameRoutines` (per gioco), `THexenSaveRoutines`, `TSaveSerializerRoutines`, `TSaveHubRoutines` | XL |
-| **F02 script** | `ScriptEngine\psi_game` 310, `psi_map` 79, `dd_compiler` 65, `psi_system` 38, `psi_globals` 35, `ps_main` 29, `psi_overlay` 18, `ps_import` 9 | 569 + 14 | 39 | 41 | F/T | `TScriptGameImports`, `TScriptMapImports`, `TScriptSystemImports`, `TScriptGlobalImports`, `TScriptOverlayImports`, `TScriptMainRoutines`, `TScriptImportRoutines`, `TScriptCompilerRoutines` | L |
-| **F03 DeHackEd e info** | `deh_base` 51, `info_common` 34, `info_export` 11, `sounds` 8, `sc_states` 7, `info_rnd` 6, `sc_consts` 4, `info` x4, `sc_params`, `sc_tokens`, `info_fnd` | 122 + 10 | 81 | 67 | F | una per unit (`TDehBaseRoutines`, `TInfoCommonRoutines`...). Le **tabelle** `info`/`sounddata` restano dati | L |
-| **F04 Radix** | 27 unit `radix_*` e `mn_font` (`actions` 60, `menu` 32, `weapons` 29, `codepointers` 26, `hud` 22...) | 296 + 30 | 165 | 17 | F/T | `TRadix<Nome>Routines` | XL |
-| **F05 Speed** | `speed_race` 19, `menu` 16, `intermission` 14, `hud` 9, `text` 6, `saveg` 4, `statelog` 3, `controls` 1 | 69 + 3 | 50 | 2 | F/T | `TSpeed<Nome>Routines` | S |
-| **F06 OpenGL legacy** | `mdl_script_functions` 50, `gl_render` 42, `gl_tex` 28, `gl_main` 21, `mdl_script_model` 18, altre 14 unit | 212 + 16 | 128 | 67 | C (scena) / F | `TGl<Nome>Routines`, `TModelScript<Nome>Routines` | L |
-| **F07 sistema e avvio** | `i_system` 46, `z_zone` 20, `mt_utils` 19, `i_startup` 13, `i_midi` 12, `i_midi_legacy` 12, `i_mikplay` 9, `m_argv` 8, `d_check` x3, altre `i_*`/`c_*` | 184 + 4 | 80 | 283 | F (`z_zone`, `mt_utils` T) | `TSystemRoutines`, `TZoneRoutines`, `TWorkerRoutines`... una per unit | L |
-| **F08 `g_game` e demo** | `g_game` Doom 64, Strife 61, Heretic 58, Hexen 41; `g_demo` 14. Comprende C4 (`G_DoCompleted`) e C13 | 185 + 53 | 428 | 110 | F (`G_Ticker`, `G_BuildTiccmd` per tic) | `TGameRoutines` (per gioco), `TGameDemoRoutines` | L |
-| **F09 `d_delphi`** | `Common\d_delphi` 109, 22 `asm` | 100 + 9 | 4 | 320 | C/F | `TDelphiRoutines` (una sola, le classi della unit restano) | XL |
-| **F10 video e automap** | `v_video` 82 (D1, D2), `am_map` 34, `i_video` 15 (D4), `f_wipe` 9, `v_displaymode` 4, `hu_lib`, `v_data` | 138 + 8 | 107 | 79 | T (per fotogramma) | `TVideoRoutines`, `TAutomapRoutines`, `TVideoOutputRoutines`, `TWipeRoutines`... | L |
-| **F11 Hexen e Strife propri** | `p_acs` 17, `p_dialog` 17, `p_mapinfo` 15, `s_sndseq` 10, `p_things` 8, `p_anim` 7, `p_simpledialog` 5, `p_ambient`, `acs`, `p_animdefs`. Comprende il test di C16 | 79 + 5 | 72 | 53 | F/T | una per unit | M |
-| **F12 oggetti e giocatore** | `p_mobj` 29, `p_enemy` 9, `p_user` 8, `p_pspr` 8, `p_inter` 6, `p_aaptr` 5, altre 12 | 74 + 17 | 16 | 129 | **C** (thinker) | una per unit (`TMobjBaseRoutines`...) | M |
-| **F13 mappa e special** | `p_map` 34, `p_sounds` 15, `p_spec` 11, `p_easyslope` 11, `p_lights` 11, `p_genlin` 7, `w_sprite` 7, `p_ceilng` 6, altre 10 | 118 + 7 | 134 | 113 | **C** (`p_map`) / F | una per unit | L |
-| **F14 flusso** | `vx_base` 11, `s_pk3sounds` 3, `D_DisplayHU` in `d_main` x4 (A31) | 18 | 2124 (menu, HUD, testi) | 5 | T/F | classi gia' presenti (`TMainRoutines`), `TVoxelRoutines` | XS |
-| **R1 renderer dati e cache** | `r_data` 41, `r_fake3d` 14 (E7), `r_pk3textures` 8, `r_aspect` 7, `r_colormaps` 7, altre 16 (E10) | 116 + 10 | 127 | 90 | F, con `R_Get*` caldi | una per unit; in `r_data` si estende `TRendererData` | L |
-| **R2 colonne e span** | `R_DrawColorColumnHi_bc.inc` 60 (in `r_colorcolumn`), `R_Wall8_BatchFuncs.inc` 32, `R_Wall32_BatchFuncs.inc` 32, `r_colorcolumn` 13, `r_trans8` 13, `r_flat32` 9, `r_flat8` 8, `r_batchsky` 6, `r_diher` 6, `r_mmx` 2, `r_col_fz` x3 | 184 | 595 | 10 | **C** (colonna, span) | classi accanto a quelle esistenti (`TRendererColorColumns`, `TRendererWallBatch8/32`...) | L |
-| **R3 clipper** | `r_clipper` 84, `r_cliputils` 1 (decisione 2) | 83 + 2 | 0 | 2 | **C** | `TClipper` | M |
-| **C1 aritmetica** | `m_fixed` 33 (A8, A9), `m_rnd` 16, `tables` 6, `p_local` 5, `m_cheat` 3, `doomtype` 2 | 45 + 20 | 8 | 124 | **C** | `TEngineFixedRoutines`, `TEngineRandomRoutines`, `TEngineTables`... | M |
-| **S strumenti** | `Xcom32.dpr` 10, Launcher circa 33, `Ddc` 13, `ParityTool` 6, `ps_dll` 5, MP3 5, `DD_IDE`/`DD_Tools`, altri `.dpr` | 91 | 112 | 5 | F | una per unit; gli export delle DLL restano | M |
-| **P aiuti privati** | 267 unit `DelphiDoom.*`, divise per cartella: `Framework`+`Games`+`Strumenti` (P1) e `IdTech1`+`IdTech4` (P2) | 577 | - | 0 | come la unit | metodi `strict private static` della classe che c'e' | 2 x M |
-| **A adattatori esportati** | `Engine.*.Thinker` (porte, soffitti, piattaforme, pavimenti), `World.SectorSearch`, `FrictionPushers`, `Player*`, `SpecialRespawn`, `Overlay.Commands` (le non volute delle 118) | circa 60 | - | - | **C** | la classe della unit | M (con F12/F13) |
+| Area | Unit (routine) | Routine (vere + deleghe) | Chiamanti | C/F | Classi | Taglia |
+|---|---|---:|---:|---|---|---|
+| **F01 salvataggi** | `Hexen\sv_save` 78; `p_saveg` Strife 25, Heretic 23, Doom 23; `p_serializer` 14; `sv_*` 4x3 | 171 + 4 | 13 | F | `TSaveGameRoutines` (per gioco), `THexenSaveRoutines`, `TSaveSerializerRoutines`, `TSaveHubRoutines` | XL |
+| **F02 script** | `ScriptEngine\psi_game` 310, `psi_map` 79, `dd_compiler` 65, `psi_system` 38, `psi_globals` 35, `ps_main` 29, `psi_overlay` 18, `ps_import` 9 | 569 + 14 | 41 | F/T | `TScriptGameImports`, `TScriptMapImports`, `TScriptSystemImports`, `TScriptGlobalImports`, `TScriptOverlayImports`, `TScriptMainRoutines`, `TScriptImportRoutines`, `TScriptCompilerRoutines` | L |
+| **F03 DeHackEd e info** | `deh_base` 51, `info_common` 34, `info_export` 11, `sounds` 8, `sc_states` 7, `info_rnd` 6, `sc_consts` 4, `info` x4, `sc_params`, `sc_tokens`, `info_fnd` | 122 + 10 | 67 | F | una per unit (`TDehBaseRoutines`, `TInfoCommonRoutines`...). Le **tabelle** `info`/`sounddata` restano dati | L |
+| **F04 Radix** | 27 unit `radix_*` e `mn_font` (`actions` 60, `menu` 32, `weapons` 29, `codepointers` 26, `hud` 22...) | 296 + 30 | 17 | F/T | `TRadix<Nome>Routines` | XL |
+| **F05 Speed** | `speed_race` 19, `menu` 16, `intermission` 14, `hud` 9, `text` 6, `saveg` 4, `statelog` 3, `controls` 1 | 69 + 3 | 2 | F/T | `TSpeed<Nome>Routines` | S |
+| **F06 OpenGL legacy** | `mdl_script_functions` 50, `gl_render` 42, `gl_tex` 28, `gl_main` 21, `mdl_script_model` 18, altre 14 unit | 212 + 16 | 67 | C (scena) / F | `TGl<Nome>Routines`, `TModelScript<Nome>Routines` | L |
+| **F07 sistema e avvio** | `i_system` 46, `z_zone` 20, `mt_utils` 19, `i_startup` 13, `i_midi` 12, `i_midi_legacy` 12, `i_mikplay` 9, `m_argv` 8, `d_check` x3, altre `i_*`/`c_*` | 184 + 4 | 283 | F (`z_zone`, `mt_utils` T) | `TSystemRoutines`, `TZoneRoutines`, `TWorkerRoutines`... una per unit | L |
+| **F08 `g_game` e demo** | `g_game` Doom 64, Strife 61, Heretic 58, Hexen 41; `g_demo` 14. Comprende C4 (`G_DoCompleted`) e C13 | 185 + 53 | 110 | F (`G_Ticker`, `G_BuildTiccmd` per tic) | `TGameRoutines` (per gioco), `TGameDemoRoutines` | L |
+| **F09 `d_delphi`** | `Common\d_delphi` 109, 22 `asm` | 100 + 9 | 320 | C/F | `TDelphiRoutines` (una sola, le classi della unit restano) | XL |
+| **F10 video e automap** | `v_video` 82 (D1, D2), `am_map` 34, `i_video` 15 (D4), `f_wipe` 9, `v_displaymode` 4, `hu_lib`, `v_data` | 138 + 8 | 79 | T (per fotogramma) | `TVideoRoutines`, `TAutomapRoutines`, `TVideoOutputRoutines`, `TWipeRoutines`... | L |
+| **F11 Hexen e Strife propri** | `p_acs` 17, `p_dialog` 17, `p_mapinfo` 15, `s_sndseq` 10, `p_things` 8, `p_anim` 7, `p_simpledialog` 5, `p_ambient`, `acs`, `p_animdefs`. Comprende il test di C16 | 79 + 5 | 53 | F/T | una per unit | M |
+| **F12 oggetti e giocatore** | `p_mobj` 29, `p_enemy` 9, `p_user` 8, `p_pspr` 8, `p_inter` 6, `p_aaptr` 5, altre 12 | 74 + 17 | 129 | **C** (thinker) | una per unit (`TMobjBaseRoutines`...) | M |
+| **F13 mappa e special** | `p_map` 34, `p_sounds` 15, `p_spec` 11, `p_easyslope` 11, `p_lights` 11, `p_genlin` 7, `w_sprite` 7, `p_ceilng` 6, altre 10 | 118 + 7 | 113 | **C** (`p_map`) / F | una per unit | L |
+| **F14 flusso** | `vx_base` 11, `s_pk3sounds` 3, `D_DisplayHU` in `d_main` x4 (A31) | 18 | 5 | T/F | classi gia' presenti (`TMainRoutines`), `TVoxelRoutines` | XS |
+| **R1 renderer dati e cache** | `r_data` 41, `r_fake3d` 14 (E7), `r_pk3textures` 8, `r_aspect` 7, `r_colormaps` 7, altre 16 (E10); E14 (70 direttive di gioco nel codice) | 116 + 10 | 90 | F, con `R_Get*` caldi | una per unit; in `r_data` si estende `TRendererData` | L |
+| **R2 colonne e span** | `R_DrawColorColumnHi_bc.inc` 60 (in `r_colorcolumn`), `R_Wall8_BatchFuncs.inc` 32, `R_Wall32_BatchFuncs.inc` 32, `r_colorcolumn` 13, `r_trans8` 13, `r_flat32` 9, `r_flat8` 8, `r_batchsky` 6, `r_diher` 6, `r_mmx` 2, `r_col_fz` x3; A9 in `r_mmx` e `r_softlights` | 184 | 10 | **C** (colonna, span) | classi accanto a quelle esistenti (`TRendererColorColumns`, `TRendererWallBatch8/32`...) | L |
+| **R3 clipper** | `r_clipper` 84, `r_cliputils` 1 (decisione 2) | 83 + 2 | 2 | **C** | `TClipper` | M |
+| **C1 aritmetica** | `m_fixed` 33 (A8, A9), `m_rnd` 16, `tables` 6, `p_local` 5, `m_cheat` 3, `doomtype` 2 | 45 + 20 | 124 | **C** | `TEngineFixedRoutines`, `TEngineRandomRoutines`, `TEngineTables`... | M |
+| **S strumenti** | `Xcom32.dpr` 10, Launcher circa 33, `Ddc` 13, `ParityTool` 6, `ps_dll` 5, MP3 5, `DD_IDE`/`DD_Tools`, altri `.dpr` | 91 | 5 | F | una per unit; gli export delle DLL restano | M |
+| **P aiuti privati** | 267 unit `DelphiDoom.*`, divise per cartella: `Framework`+`Games`+`Strumenti` (P1) e `IdTech1`+`IdTech4` (P2) | 577 | 0 | come la unit | metodi `strict private static` della classe che c'e' | 2 x M |
+| **A adattatori esportati** | `Engine.*.Thinker` (porte, soffitti, piattaforme, pavimenti), `World.SectorSearch`, `FrictionPushers`, `Player*`, `SpecialRespawn`, `Overlay.Commands` (le non volute delle 118) | circa 60 | - | **C** | la classe della unit | M (A1 con F12, A2 con F13, par. 3) |
 
+### 2.0 Variabili globali del motore, per famiglia di unit
+
+Non coincidono con le unit delle righe qui sopra: stanno in gran parte in unit senza routine libere (`r_main`, `r_segs`, menu, `hu_stuff`). Totale 4010 (`Base`, `Common`, giochi).
+
+| Famiglia | Globali | Destino proposto |
+|---|---:|---|
+| Renderer `r_*` | 721 | `class var`, ondata 8 |
+| `g_game` 419, `d_main`/`doomstat`/`doomdef` 311 | 730 | `class var`, ondata 9 |
+| HUD, barre, finali, automap 598; menu 524 (di cui circa 300 `menuitem_t`/`menu_t`) | 1122 | stato a `class var`, ondata 10; le tabelle restano dati |
+| Logica (`p_*`, `udmf_*`) 284; avvio, video, audio, wad, deh 551 | 835 | `class var`, ondata 11 |
+| Testi modificabili da DEH | 512 | dati |
+| Tabelle (`info`, `sounddata`, `tables`...) | 90 | dati |
 ### 2.1 Verifica e cosa nessun golden copre
 
 La **prova primaria** e' meccanica e non dipende dalla copertura: stesso testo (`Confronta-Codice-Classi.ps1`), dimensione e byte per routine dai `.map` (`Prova-Costo.ps1`, build `clean`). Poi build di tutti i progetti, Win32 e Win64. I golden confermano.
@@ -107,7 +119,7 @@ La **prova primaria** e' meccanica e non dipende dalla copertura: stesso testo (
 | F10 | golden 8/32, golden dell'automap (`Tests\Data\Parity\Automap`, da estendere: D8) | dettagli video oltre 2 e 3, risoluzioni diverse da 640x480 |
 | F11 | golden Hexen/Strife | **dialoghi di Strife**, poliobj, ACS avviati da linee |
 | F12, F13, A | golden di stato e fotogrammi, `Prova-Costo` | 3D floor, UDMF, poliobj; `P_DamageMobj` e affini senza DUnitX |
-| R1 | golden fotogrammi | PK3 (`Prova-Pk3.ps1`), colormap personalizzate, `R_InitTexturesOld`, fili |
+| R1 | golden fotogrammi; E14 con la build dei quattro giochi | PK3 (`Prova-Pk3.ps1`), colormap personalizzate, `R_InitTexturesOld`, fili |
 | R2, R3 | golden fotogrammi, `Prova-Costo`, misura a coppie | **varianti di dettaglio alto** (colonne a colori, lightmap) non esercitate da 640x480 `detaillevel` 2/3 |
 | C1 | golden di stato, DUnitX a 32 e 64 bit, misura a coppie (A8) | - |
 | S, P | suite DUnitX delle librerie, build | programmi interattivi |
@@ -121,37 +133,58 @@ La **prova primaria** e' meccanica e non dipende dalla copertura: stesso testo (
 
 ## 3. Ordine delle ondate
 
-Dentro un'ondata le unit toccate da agenti diversi sono **disgiunte**. `Composition`, `.dpr`, `.dproj` e `docs\FACCIATE.md` li tocca solo chi integra.
+Dentro un'ondata le unit toccate da agenti diversi sono **disgiunte**. I `.dpr` dei giochi, i `.dproj`, gli elenchi delle unit, `Composition` e `docs\FACCIATE.md` li tocca solo chi integra; fanno eccezione i `.dpr` dei programmi che hanno routine proprie (`Xcom32`, `ParityTool`, `Speed32`, `Ddc`), che sono di S.
+
+Prima le aree fredde che i golden e le suite di oggi coprono gia'; quelle senza copertura (F02, F04, F05) aspettano i prodotti dell'ondata 0.
 
 | Ondata | Agente 1 | Agente 2 | Agente 3 | Agente 4 | Perche' qui |
 |---|---|---|---|---|---|
-| **0 preparazione** | golden e sonda (un agente) | | | | senza, le altre non si provano |
-| **1 fredde** | F02 | F04 | F05 + F14 + S | P1 | isolate, pochi chiamanti |
-| **2 fredde** | F01 | F03 | F07 | F11 | |
-| **3 fredde e tiepide** | F06 | F08 | F10 | P2 | F06 dopo lo stato di #177 |
-| **4 calde, logica** | F12 + A (thinker) | F13 + A (mappa) | C1 | - | chiamanti in comune: in serie se la sonda non da' 0 byte |
-| **5 calde, renderer** | R1 | R2 | R3 | - | una misura a coppie per ondata |
+| **0 preparazione** | golden, sonda e script (un agente) | | | | senza, le altre non si provano |
+| **1 fredde coperte** | F03 | F07 | F08 | F11 | corpus: tabelle, avvio, demo, Hexen/Strife |
+| **2 fredde** | F01 | F10 | S + F14 | P1 | F01 con `Tools\Verifica\40`, F10 con i golden 8/32 |
+| **3 fredde, dipendono dall'ondata 0** | F02 | F04 | F06 | F05 + P2 | script campione di F02, golden Radix e Speed; F06 dopo lo stato di #177 |
+| **4 calde, logica** | F12 + A1 | F13 + A2 | C1 (con A8/A9) | - | chiamanti in comune: in serie se la sonda non da' 0 byte |
+| **5 calde, renderer** | R1 | R2 (con A9) | R3 | - | una misura a coppie per ondata |
 | **6 `d_delphi`** | F09 da solo | | | | 320 file chiamanti |
-| **7 chiusura** | deleghe da togliere, globali (decisione 4), misura a coppie finale, documenti | | | | seriale |
+| **7 deleghe** | deleghe da togliere (soglia del par. 0.1) | | | | seriale, con script |
+| **8-11 globali** | renderer (721) | `g_game` e `d_main`/`doomstat` (730) | HUD, menu, finali (circa 800) | logica e resto (835) | seriali, una ondata ciascuna; harness di C17 dopo |
 
-**Stima: l'ondata 0 piu' 7.** Se la sonda del par. 0.1 da' 0 byte, le ondate 4 e 5 vanno in parallelo pieno; se le calde devono qualificare in serie, contare 2 ondate in piu' (totale 0 + 9).
+La misura a coppie finale e i documenti chiudono l'ondata 11.
+
+**A1** (con F12): `Engine.World.PlayerArtifacts`, `PlayerExtras`, `SpecialRespawn`, `MinotaurSlam`. **A2** (con F13): `Engine.Door.Thinker`, `Ceiling.Thinker`, `Plat.Thinker`, `Floor.Thinker`, `Engine.World.SectorSearch`, `FrictionPushers`, `SilentTeleport`, `Engine.Generalized.Rules`. `Engine.Script.Overlay.Commands` va con F02.
+
+**Stima: l'ondata 0 piu' 11** (6 di aree, 1 di deleghe, 4 di globali). Se la sonda del par. 0.1 non da' 0 byte, le ondate 4 e 5 vanno in serie: contare 2 in piu' (0 + 13). Senza i globali (decisione 4) sono 0 + 7.
 
 Protocollo di ogni agente: converte solo le sue unit; script di conversione con la modalita' "delega" (ondata 0); build; prova meccanica; un commit per unit, cosi' un'unit che non passa si annulla da sola. L'integratore esegue suite, corpus e golden dopo i merge.
 
 ## 4. Cosa serve prima (ondata 0)
 
 1. **Sonda della delega `inline`** su una routine calda (`Prova-Costo`): decide la forma delle ondate 4-5.
-2. **Script**: `Converti-InClasse.ps1`/`Converti-Renderer.ps1` con la modalita' "delega" e uno per togliere le deleghe (`Qualifica-Incrociate.ps1` lavora dentro una sola unit).
-3. **Golden mancanti**: stato e fotogrammi per `Radix32` e `Speed32` (oggi solo copioni); automap (D8); un confronto vecchio/nuovo con `detaillevel` alti (`-ExtraIni`, con `-RefExe`); una raccolta di patch DEH e uno script che chiami un campione largo delle funzioni di F02.
-4. **`R_InitTexturesOld`** (Strife): gira solo con il `TEXTURE1` del teaser (riconosciuto per CRC), che non c'e'. Proposta: nessun WAD; portare il lettore nel metodo di `r_data` e provarlo con un DUnitX che confronta, su `PNAMES`/`TEXTURE1` sintetici, con la copia letterale del testo di oggi (schema gia' usato per `TTextureDefsPk3Writer`). Se l'utente ha il WAD del teaser, vale un golden in piu'.
-5. **Eseguibili di riferimento** (Win32 e Win64, `.map` compresi) dell'albero di partenza, rifatti a ogni ondata.
-6. **Cancello di stile**: le unit storiche medie toccate andrebbero portate a norma per intero (decisione 5).
+2. **Sonda dei nomi**: rinominare parametri e locali di una unit convertita e provare che i byte del codice restano uguali (atteso; l'RTTI puo' cambiare solo i dati). Decide la decisione 5.
+3. **Script**: `Converti-InClasse.ps1`/`Converti-Renderer.ps1` con la modalita' "delega" e uno per togliere le deleghe (`Qualifica-Incrociate.ps1` lavora dentro una sola unit).
+4. **Golden mancanti**: stato e fotogrammi per `Radix32` e `Speed32` (oggi solo copioni); automap (D8); un confronto vecchio/nuovo con `detaillevel` alti (`-ExtraIni`, con `-RefExe`); una raccolta di patch DEH e uno script che chiami un campione largo delle funzioni di F02.
+5. **C17, harness con i nomi vecchi**: `Tools\Verifica\149\light_parity.pas`, `154\plat_parity.pas`, `harness\harness_save_{Doom,Hexen,Strife}.inc`, `scripthost\HarnessScriptHost.pas` (e le patch `hook-*`). Riallinearli e compilarli, oppure cancellare quelli dei passi gia' chiusi se l'utente preferisce. Vanno **ripassati dopo le ondate dei globali**, che li rompono di nuovo.
+6. **`R_InitTexturesOld`** (Strife): gira solo con il `TEXTURE1` del teaser (riconosciuto per CRC), che non c'e'. Proposta: nessun WAD; portare il lettore nel metodo di `r_data` e provarlo con un DUnitX che confronta, su `PNAMES`/`TEXTURE1` sintetici, con la copia letterale del testo di oggi (schema gia' usato per `TTextureDefsPk3Writer`). Se l'utente ha il WAD del teaser, vale un golden in piu'.
+7. **Eseguibili di riferimento** (Win32 e Win64, `.map` compresi) dell'albero di partenza, rifatti a ogni ondata.
+
+### 4.1 `asm` (A8, A9): un passo per sito
+
+Si toglie il ramo `{$IFDEF CPUX86}` e resta il Pascal che c'e' gia' (a Win64 e' gia' quello in uso). Ogni passo e' un commit a se' con **misura a coppie**: se supera il 5% si annulla. La misura di `m_fixed` (+3,4%) non e' confermata.
+
+| Sito | Occorrenze di `asm` | Ondata |
+|---|---:|---|
+| `m_fixed` (patch `Fetta-1c-m_fixed-pascal.patch`) | 19 | 4, con C1 |
+| `p_local` | 2 | 4, con C1 |
+| `r_mmx` | 6 | 5, con R2 |
+| `r_softlights` (`ASM_CalcFactor`, gia' metodo di `TRendererSoftLightsLocal`) | 1 | 5, con R2 |
+| `d_delphi` | 22 | 6, con F09 |
 
 ## 5. Decisioni che restano all'utente
 
 1. **Facciate storiche.** Raccomando il par. 0.1: nelle fredde il nome resta come delega; in chiusura si toglie se i file chiamanti sono al massimo 5, altrimenti resta, dichiarata. Alternativa "nessuna facciata": qualificare i 608 file chiamanti in passi seriali (piu' 3-4 ondate).
 2. **`r_clipper`** (licenza BSL, codice di terzi nel sorgente, E2): non e' tra le esclusioni date. Raccomando di **lasciarlo fuori** (si confronta con l'originale). Il decoder MP3 per `docs\LICENZE.md` e' codice DelphiDoom GPL: **dentro** (in S).
-3. **Voci chiuse per costo misurato** e non riaperte (B1, B2, C11 stato nel mondo; E15, E16, E17 rami nei cicli, `.inc`, contesti di colonna) e i `{$IF}` di gioco/`OPENGL` (E14, E18): non sono "routine non a classi". Raccomando che **restino chiuse** (romperebbero la regola del 5%), E18 in #252, E19 (renderer in parallelo) e' una funzione nuova, non migrazione.
-4. **Globali.** Raccomando: quelle di **stato** diventano `class var` della classe della stessa unit, in chiusura, con script; **testi DEH, tabelle legate per indirizzo (`m_defs`, `menuitem_t`) e `info`/`sounddata` restano dati**. Vanno qualificati i lettori (fino a 551 file).
-5. **Stile.** La conversione tocca unit storiche non a norma. Raccomando: conversione **a testo invariato**, violazioni nuove zero nel codice aggiunto, il resto ai lotti della #260 (dichiarato nel commit). Portare a norma per intero ogni unit toccata raddoppia almeno il lavoro e toglie la prova "stesso testo".
-6. **Perimetro largo.** Raccomando di tenere dentro OpenGL legacy (F06, coordinata con #177/#248), gli aiuti privati delle `DelphiDoom.*` (P, meccanico) e gli strumenti (S).
+3. **Voci chiuse in precedenza e non riaperte**: B1, B2 e C11 (stato nel mondo: e' gia' in classi a indirizzo fisso, nel mondo costa +55-60%), E15 ed E17 (rami e contesto di colonna nei cicli caldi), E16 (i `.inc` generano i corpi: le routine che contengono si convertono in R2, il generatore resta). Raccomando che **restino chiuse**. E18 (`OPENGL`) resta in #252; E19 (renderer in parallelo) e' una funzione nuova.
+4. **E14 (riaperta, assegnata a R1)**: le direttive di gioco di `r_main`, `r_data`, `r_defs`, `r_sky`, `r_hires` sono 130. **70 sono nell'`implementation`** e diventano regole per gioco (forme del par. 10.4 del piano). **29 sono dentro dichiarazioni di tipo** (24 in `r_defs`: campi dei record che esistono per un solo gioco) e 31 in altre dichiarazioni dell'`interface`: non hanno una forma a classi senza cambiare il layout dei record. Raccomando di convertire le 70 e lasciare le 60 di dichiarazione.
+5. **Globali.** Raccomando: quelle di **stato** (circa 3100 su 4010: tolte 512 dei testi DEH, 90 delle tabelle, circa 300 `menuitem_t`/`menu_t`) diventano `class var` della classe della stessa unit, nelle ondate 8-11; **testi DEH, tabelle legate per indirizzo (`m_defs`, menu) e `info`/`sounddata` restano dati**. Vanno qualificati i lettori (fino a 551 file).
+6. **Stile.** La regola di `CLAUDE.md` vale: metodi delle classi nuove con parametri `A*` e locali `L*`, nomi storici pubblici conservati con `stile-ok`. Raccomando di **seguirla**: conversione, poi rinomina di parametri e locali con script (`Tools\Verifica\Correggi-Stile.ps1`, da verificare), con la parita' provata dai **byte** (`Prova-Costo`) invece che dal testo. Vale se la sonda 2 dell'ondata 0 passa; altrimenti si chiede una deroga e il resto va ai lotti della #260.
+7. **Perimetro largo.** Raccomando di tenere dentro OpenGL legacy (F06, coordinata con #177/#248), gli aiuti privati delle `DelphiDoom.*` (P, meccanico) e gli strumenti (S).
