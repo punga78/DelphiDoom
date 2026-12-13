@@ -33,9 +33,22 @@ function Read-Routines([string]$Exe, [string]$Map, [bool]$Strip) {
     if ($line -match '^\s*0001:([0-9A-F]{8})\s+(\S+)') { $rows.Add([pscustomobject]@{ A = [Convert]::ToInt64($Matches[1], 16); N = $Matches[2] }) }
   }
   $res = @{}
+  # con la delega (issue #266) il metodo e il vecchio nome ci sono tutti e due: tolta la classe avrebbero lo stesso
+  # nome. Il metodo (il corpo vero) tiene il nome, la delega prende il suffisso ~delega
+  $methods = @{}
+  if ($Strip) {
+    foreach ($row in $rows) {
+      $stripped = $row.N
+      foreach ($c in $Classes) { $stripped = $stripped.Replace('.' + $c + '.', '.') }
+      if ($stripped -cne $row.N) { $methods[$stripped] = $true }
+    }
+  }
   for ($i = 0; $i -lt $rows.Count - 1; $i++) {
     $name = $rows[$i].N
-    if ($Strip) { foreach ($c in $Classes) { $name = $name.Replace('.' + $c + '.', '.') } }
+    if ($Strip) {
+      foreach ($c in $Classes) { $name = $name.Replace('.' + $c + '.', '.') }
+      if ($name -ceq $rows[$i].N -and $methods.ContainsKey($name)) { $name = $name + '~delega' }
+    }
     $size = $rows[$i + 1].A - $rows[$i].A
     $off = $cb.Raw + $rows[$i].A
     if ($size -le 0 -or $size -gt 200000 -or $off + $size -gt $bytes.Length) { continue }
@@ -48,6 +61,7 @@ $new = Read-Routines $NewExe $NewMap $true
 $same = 0; $sizeDiff = 0; $byteDiff = 0; $missing = 0; $checked = 0
 foreach ($k in ($new.Keys | Sort-Object)) {
   if ($Only -ne '' -and $k -notmatch $Only) { continue }
+  if ($k.EndsWith('~delega')) { Write-Output ('DELEGA       {0}  {1} byte' -f $k.Substring(0, $k.Length - 7), $new[$k].Size); continue }
   if (-not $base.ContainsKey($k)) { Write-Output ('SOLO NUOVO ' + $k); $missing++; continue }
   $checked++
   $b = $base[$k]; $n = $new[$k]
