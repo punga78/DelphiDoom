@@ -14,6 +14,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.MatX.LuUpdate;
 
 {$Q-}
@@ -81,7 +82,7 @@ begin
   Assert(AW.Size >= LRows);
   SetLength(LY, AV.Size);
   SetLength(LZ, AW.Size);
-  if AIndex <> nil then
+  if Assigned(AIndex) then
   begin
     for LRowIndex := 0 to LRows - 1 do
     begin
@@ -148,7 +149,7 @@ begin
   SetLength(LZ0, AW.Size);
   SetLength(LY1, AV.Size);
   SetLength(LZ1, AW.Size);
-  if AIndex <> nil then
+  if Assigned(AIndex) then
   begin
     for LI := 0 to LRows - 1 do
     begin
@@ -263,12 +264,12 @@ begin
     AMatrix[LRows - 1, LI] := LSum / AMatrix[LI, LI];
   end;
   // add row to the permutation index
-  if AIndex <> nil then
+  if Assigned(AIndex) then
     AIndex^[LRows - 1] := LRows - 1;
   // add column to U
   for LI := 0 to LRows - 1 do
   begin
-    if AIndex <> nil then
+    if Assigned(AIndex) then
       LSum := AV[AIndex^[LI]]
     else
       LSum := AV[LI];
@@ -296,7 +297,7 @@ begin
   LV1 := nil;
   LW1 := nil;
   try
-    if AIndex <> nil then
+    if Assigned(AIndex) then
     begin
       // find the pivot row
       LP := 0;

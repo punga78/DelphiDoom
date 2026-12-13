@@ -58,7 +58,7 @@ type
     class operator Subtract(const ALeft, ARight: TIdMat3): TIdMat3;
     /// <summary>The matrix product ALeft * ARight</summary>
     class operator Multiply(const ALeft, ARight: TIdMat3): TIdMat3;
-    /// <summary>The matrix ALeft applied to the vector ARight</summary>
+    /// <summary>The transposed ALeft (idMat3 is column-major) applied to the vector ARight</summary>
     class operator Multiply(const ALeft: TIdMat3; const ARight: TIdVec3): TIdVec3;
     /// <summary>Same as ARight * ALeft</summary>
     class operator Multiply(const ALeft: TIdVec3; const ARight: TIdMat3): TIdVec3;

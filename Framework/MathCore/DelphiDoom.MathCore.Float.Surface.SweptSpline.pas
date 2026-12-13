@@ -15,6 +15,7 @@
 {  disclaimer). The repository as a whole is GPL v2 or later.                  }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 no project include: it would change the compiler directives of the unit
 unit DelphiDoom.MathCore.Float.Surface.SweptSpline;
 
 {$Q-}
@@ -166,7 +167,7 @@ var
   LBase: TGeoDrawVert;
   LPosition, LTangent0, LTangent1, LNormal: TIdVec3;
 begin
-  if (FSpline = nil) or (FSweptSpline = nil) then
+  if not Assigned(FSpline) or not Assigned(FSweptSpline) then
   begin
     inherited Clear;
     Exit;
