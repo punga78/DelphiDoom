@@ -1073,7 +1073,7 @@ begin
   pds.x2 := stop;
   rw_stopx := stop + 1;
 
-  rw_scale_dbl := R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[start]);
+  rw_scale_dbl := TRendererScales.R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[start]);
   rw_scale := Round(rw_scale_dbl);
 
   pds.scale1 := rw_scale;
@@ -1081,7 +1081,7 @@ begin
 
   if stop > start then
   begin
-    rw_scale_dbl2 := R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[stop]);
+    rw_scale_dbl2 := TRendererScales.R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[stop]);
 {$IFDEF CPUX86}
     rw_scalestep_dbl := (rw_scale_dbl2 - rw_scale_dbl) / (stop - start);
 {$ELSE}
@@ -1098,9 +1098,9 @@ begin
     pds.scalestep_dbl := 0.0;
   end;
 
-  R_ScaleFromGlobalAngle(viewangle + xtoviewangle[start], overflow);
+  TRendererScales.R_ScaleFromGlobalAngle(viewangle + xtoviewangle[start], overflow);
   if not overflow then
-    R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop], overflow);
+    TRendererScales.R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop], overflow);
   pds.use_double := overflow;
 
   TRendererSegs.R_WiggleFix(frontsector);

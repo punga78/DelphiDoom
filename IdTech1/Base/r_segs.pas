@@ -677,7 +677,7 @@ var
   sec2: Psector_t;
 begin
   // calculate scale at both ends and step
-  rw_scale_dbl := R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[start]);
+  rw_scale_dbl := TRendererScales.R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[start]);
   rw_scale := Round(rw_scale_dbl);
 
   pds.use_double := true;
@@ -686,7 +686,7 @@ begin
 
   if stop > start then
   begin
-    rw_scale_dbl2 := R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[stop]);
+    rw_scale_dbl2 := TRendererScales.R_ScaleFromGlobalAngle_DBL(viewangle + xtoviewangle[stop]);
 {$IFDEF CPUX86}
     rw_scalestep_dbl := (rw_scale_dbl2 - rw_scale_dbl) / (stop - start);
 {$ELSE}
@@ -1250,12 +1250,12 @@ begin
   // This fixes some glitches in 2s lines with midtexture (eg BOOMEDIT.WAD)
   if maskedtexture then
   begin
-    rw_scale := R_ScaleFromGlobalAngle_Fixed(viewangle + xtoviewangle[start]);
+    rw_scale := TRendererScales.R_ScaleFromGlobalAngle_Fixed(viewangle + xtoviewangle[start]);
     pds.scale1 := rw_scale;
 
     if stop > start then
     begin
-      pds.scale2 := R_ScaleFromGlobalAngle_Fixed(viewangle + xtoviewangle[stop]);
+      pds.scale2 := TRendererScales.R_ScaleFromGlobalAngle_Fixed(viewangle + xtoviewangle[stop]);
       rw_scalestep := (pds.scale2 - rw_scale) div (stop - start);
       pds.scalestep := rw_scalestep;
     end
@@ -1402,7 +1402,7 @@ begin
   end;
 
   // calculate scale at both ends and step
-  rw_scale := R_ScaleFromGlobalAngle(viewangle + xtoviewangle[start], overflow);
+  rw_scale := TRendererScales.R_ScaleFromGlobalAngle(viewangle + xtoviewangle[start], overflow);
   if overflow or (precisescalefromglobalangle and (pds.midsec <> nil) and (rw_scale > 64 * FRACUNIT)) then
   begin
     TRendererSegsLocal.R_StoreWallRange_DBL(pds, start, stop);
@@ -1413,7 +1413,7 @@ begin
 
   if stop > start then
   begin
-    pds.scale2 := R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop], overflow);
+    pds.scale2 := TRendererScales.R_ScaleFromGlobalAngle(viewangle + xtoviewangle[stop], overflow);
     if overflow or (precisescalefromglobalangle and (pds.midsec <> nil) and (pds.scale2 > 64 * FRACUNIT)) then
     begin
       TRendererSegsLocal.R_StoreWallRange_DBL(pds, start, stop);

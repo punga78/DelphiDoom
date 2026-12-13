@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_scale;
+
+{$I Doom32.inc}
 
 interface
 
@@ -34,32 +34,41 @@ uses
   m_fixed,
   tables;
 
-//==============================================================================
-//
-// R_ScaleFromGlobalAngle
-//
-//==============================================================================
-function R_ScaleFromGlobalAngle(const visangle: angle_t; out overflow: boolean): fixed_t;
-
-//==============================================================================
-//
-// R_ScaleFromGlobalAngle_Fixed
-//
-//==============================================================================
-function R_ScaleFromGlobalAngle_Fixed(const visangle: angle_t): fixed_t;
-
-//==============================================================================
-//
-// R_ScaleFromGlobalAngle_DBL
-//
-//==============================================================================
-function R_ScaleFromGlobalAngle_DBL(const visangle: angle_t): double;
-
 var
   max_rwscale: integer = 64 * FRACUNIT;
 
 var
   precisescalefromglobalangle: Boolean = true;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererScales = class sealed
+  public
+    //==============================================================================
+    //
+    // R_ScaleFromGlobalAngle
+    //
+    //==============================================================================
+    /// <summary>Texture mapping scale of the current seg at the given view angle, fixed point</summary>
+    class function R_ScaleFromGlobalAngle(const AVisangle: angle_t; out AOverflow: boolean): fixed_t; static;
+    //==============================================================================
+    //
+    // R_ScaleFromGlobalAngle_Fixed
+    //
+    //==============================================================================
+    /// <summary>As R_ScaleFromGlobalAngle without the overflow flag</summary>
+    class function R_ScaleFromGlobalAngle_Fixed(const AVisangle: angle_t): fixed_t; static;
+    //==============================================================================
+    //
+    // R_ScaleFromGlobalAngle_DBL
+    //
+    //==============================================================================
+    /// <summary>As R_ScaleFromGlobalAngle in floating point</summary>
+    class function R_ScaleFromGlobalAngle_DBL(const AVisangle: angle_t): double; static;
+  end;
 
 implementation
 
@@ -81,44 +90,44 @@ uses
 // JVAL: SOS -> Here lays a problem with rendering accuracy
 //
 //==============================================================================
-function R_ScaleFromGlobalAngle(const visangle: angle_t; out overflow: boolean): fixed_t;
+class function TRendererScales.R_ScaleFromGlobalAngle(const AVisangle: angle_t; out AOverflow: boolean): fixed_t;
 var
-  anglea: angle_t;
-  angleb: angle_t;
-  num: fixed_t;
-  den: integer;
+  LAnglea: angle_t;
+  LAngleb: angle_t;
+  LNum: fixed_t;
+  LDen: integer;
 begin
-  anglea := ANG90 + (visangle - viewangle);
-  angleb := ANG90 + (visangle - rw_normalangle);
+  LAnglea := ANG90 + (AVisangle - viewangle);
+  LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
-  num := FixedMul(projectiony, fixedsine[angleb shr FRACBITS]); // JVAL For correct aspect
-  den := FixedMul(rw_distance, fixedsine[anglea shr FRACBITS]);
+  LNum := FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16
 //        fixed point
-  if den > FixedInt(num) then
+  if LDen > FixedInt(LNum) then
   begin
-    result := FixedDiv(num, den);
+    result := FixedDiv(LNum, LDen);
     // JVAL: Change it to 256 * FRACUNIT ??  - original
     // [kb] use R_WiggleFix clamp
     if result > max_rwscale then
     begin
       result := max_rwscale;
-      overflow := precisescalefromglobalangle;
+      AOverflow := precisescalefromglobalangle;
     end
     else if result < 256 then
     begin
       result := 256;
-      overflow := precisescalefromglobalangle;
+      AOverflow := precisescalefromglobalangle;
     end
     else
-      overflow := false;
+      AOverflow := false;
   end
   else
   begin
     result := max_rwscale;
-    overflow := precisescalefromglobalangle;
+    AOverflow := precisescalefromglobalangle;
   end;
 end;
 
@@ -127,25 +136,25 @@ end;
 // R_ScaleFromGlobalAngle_Fixed
 //
 //==============================================================================
-function R_ScaleFromGlobalAngle_Fixed(const visangle: angle_t): fixed_t;
+class function TRendererScales.R_ScaleFromGlobalAngle_Fixed(const AVisangle: angle_t): fixed_t;
 var
-  anglea: angle_t;
-  angleb: angle_t;
-  num: fixed_t;
-  den: integer;
+  LAnglea: angle_t;
+  LAngleb: angle_t;
+  LNum: fixed_t;
+  LDen: integer;
 begin
-  anglea := ANG90 + (visangle - viewangle);
-  angleb := ANG90 + (visangle - rw_normalangle);
+  LAnglea := ANG90 + (AVisangle - viewangle);
+  LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
-  num := FixedMul(projectiony, fixedsine[angleb shr FRACBITS]); // JVAL For correct aspect
-  den := FixedMul(rw_distance, fixedsine[anglea shr FRACBITS]);
+  LNum := FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16
 //        fixed point
-  if den > FixedInt(num) then
+  if LDen > FixedInt(LNum) then
   begin
-    result := FixedDiv(num, den);
+    result := FixedDiv(LNum, LDen);
   // JVAL: Change it to 256 * FRACUNIT ??  - original
     if result > max_rwscale {64 * FRACUNIT} then
     begin
@@ -170,34 +179,34 @@ end;
 //  MAXSCALE = 2048 * FRACUNIT;
 //
 //==============================================================================
-function R_ScaleFromGlobalAngle_DBL(const visangle: angle_t): double;
+class function TRendererScales.R_ScaleFromGlobalAngle_DBL(const AVisangle: angle_t): double;
 var
-  anglea: angle_t;
-  angleb: angle_t;
-  num: Double;
-  den: Double;
+  LAnglea: angle_t;
+  LAngleb: angle_t;
+  LNum: Double;
+  LDen: Double;
 begin
-  anglea := ANG90 + (visangle - viewangle);
-  angleb := ANG90 + (visangle - rw_normalangle);
+  LAnglea := ANG90 + (AVisangle - viewangle);
+  LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
 {$IFNDEF CPUX86}
   // the same number as the 32 bit FPU (issue #40)
-  result := TRendererX87.ScaleFromAngles(projectiony, rw_distance, anglea, angleb, max_rwscale);
+  result := TRendererX87.ScaleFromAngles(projectiony, rw_distance, LAnglea, LAngleb, max_rwscale);
   exit;
 {$ENDIF}
-  num := projectiony * Sin(angleb * ANGLE_T_TO_RAD);
-  den := rw_distance * Sin(anglea * ANGLE_T_TO_RAD);
+  LNum := projectiony * Sin(LAngleb * ANGLE_T_TO_RAD);
+  LDen := rw_distance * Sin(LAnglea * ANGLE_T_TO_RAD);
 
-  if den = 0 then
+  if LDen = 0 then
   begin
-    if num < 0 then
+    if LNum < 0 then
       result := 256 //MINSCALE
     else
       result := max_rwscale; //MAXSCALE;
   end
   else
   begin
-    result := (num / den) * FRACUNIT;
+    result := (LNum / LDen) * FRACUNIT;
     if result < 256 {MINSCALE} then
       result := 256 {MINSCALE}
     else if result > max_rwscale {MAXSCALE} then
@@ -207,4 +216,3 @@ begin
 end;
 
 end.
-
