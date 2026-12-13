@@ -258,7 +258,7 @@ begin
     result := false;
     exit;
   end;
-  if P_IsEasySlopeItem(doomdnum) then
+  if TEasySlopeRoutines.P_IsEasySlopeItem(doomdnum) then
   begin
     result := false;
     exit;

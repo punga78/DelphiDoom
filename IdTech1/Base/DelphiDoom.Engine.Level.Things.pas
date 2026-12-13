@@ -69,17 +69,17 @@ begin
   LData := FLumps.Cache(ALump, ZONE_TAG_STATIC);
   LCount := FLumps.LengthOf(ALump) div SizeOf(mapthing_t);
 
-  P_EasySlopeInit;
+  TEasySlopeRoutines.P_EasySlopeInit;
 
   LThing := Pmapthing_t(LData);
   for LIndex := 0 to LCount - 1 do
   begin
-    if P_IsEasySlopeItem(LThing._type) then // Do spawn easy slope items
-      P_SpawnEasySlopeThing(LThing);
+    if TEasySlopeRoutines.P_IsEasySlopeItem(LThing._type) then // Do spawn easy slope items
+      TEasySlopeRoutines.P_SpawnEasySlopeThing(LThing);
     Inc(LThing);
   end;
 
-  P_EasySlopeExecute;
+  TEasySlopeRoutines.P_EasySlopeExecute;
 
   LThing := Pmapthing_t(LData);
   for LIndex := 0 to LCount - 1 do

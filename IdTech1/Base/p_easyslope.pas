@@ -47,33 +47,40 @@ const
   MT_VERTEXRAISECEILINGTOANGLE = 1156;
   MT_VERTEXLOWERCEILINGTOANGLE = 1157;
 
-//==============================================================================
-//
-// P_IsEasySlopeItem
-//
-//==============================================================================
-function P_IsEasySlopeItem(const doomdnum: integer): boolean;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TEasySlopeRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_IsEasySlopeItem
+    //
+    //==============================================================================
+    class function P_IsEasySlopeItem(const doomdnum: integer): boolean; static;
+    //==============================================================================
+    //
+    // P_EasySlopeInit
+    //
+    //==============================================================================
+    class procedure P_EasySlopeInit; static;
+    //==============================================================================
+    //
+    // P_EasySlopeExecute
+    //
+    //==============================================================================
+    class procedure P_EasySlopeExecute; static;
+    //==============================================================================
+    //
+    // P_SpawnEasySlopeThing
+    //
+    //==============================================================================
+    class function P_SpawnEasySlopeThing(mthing: Pmapthing_t): Pmobj_t; static;
+  end;
 
-//==============================================================================
-//
-// P_EasySlopeInit
-//
-//==============================================================================
-procedure P_EasySlopeInit;
-
-//==============================================================================
-//
-// P_EasySlopeExecute
-//
-//==============================================================================
-procedure P_EasySlopeExecute;
-
-//==============================================================================
-//
-// P_SpawnEasySlopeThing
-//
-//==============================================================================
-function P_SpawnEasySlopeThing(mthing: Pmapthing_t): Pmobj_t;
 
 implementation
 
@@ -87,12 +94,42 @@ uses
   p_slopes,
   r_defs;
 
+type
+  slopeitem_t = record
+    numfloorcontrols: integer;
+    floorcontrols: array[0..2] of Pmobj_t;
+    floorvertexes: array[0..2] of Pvertex_t;
+    numceilingcontrols: integer;
+    ceilingcontrols: array[0..2] of Pmobj_t;
+    ceilingvertexes: array[0..2] of Pvertex_t;
+  end;
+  Pslopeitem_t = ^slopeitem_t;
+  slopeitem_tArray = array[0..$FFF] of slopeitem_t;
+  Pslopeitem_tArray = ^slopeitem_tArray;
+
+
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods with the names of the old free routines (issue #266): a
+  ///   class of the implementation, so the uses of the interface and the order of initialization stay as they were
+  /// </summary>
+  TEasySlopeRoutinesLocal = class sealed
+  public
+    class function P_FindClosestSectorPoint(const secid: integer; const mo: Pmobj_t): Pvertex_t; static;
+    class function calcz(const secid: integer; const mo: Pmobj_t; const default: fixed_t = 0): fixed_t; static;
+    class procedure P_EasySlopeExecute3Points; static;
+    class function P_FindSectorFromVertex3(v: Pvertex_t; var start: integer): integer; static;
+    class procedure P_FillControlVertexesFloor(const sec: Psector_t; const it: Pslopeitem_t); static;
+    class procedure P_FillControlVertexesCeiling(const sec: Psector_t; const it: Pslopeitem_t); static;
+    class procedure P_EasySlopeExecuteVertex; static;
+  end;
+
 //==============================================================================
 //
 // P_IsEasySlopeItem
 //
 //==============================================================================
-function P_IsEasySlopeItem(const doomdnum: integer): boolean;
+class function TEasySlopeRoutines.P_IsEasySlopeItem(const doomdnum: integer): boolean;
 begin
   if (doomdnum = MT_RAISEFLOORTOANGLE) or (doomdnum = MT_LOWERFLOORTOANGLE) or
      (doomdnum = MT_RAISECEILINGTOANGLE) or (doomdnum = MT_LOWERCEILINGTOANGLE) or
@@ -108,25 +145,12 @@ end;
 var
   numslopeitems: integer = 0;
 
-type
-  slopeitem_t = record
-    numfloorcontrols: integer;
-    floorcontrols: array[0..2] of Pmobj_t;
-    floorvertexes: array[0..2] of Pvertex_t;
-    numceilingcontrols: integer;
-    ceilingcontrols: array[0..2] of Pmobj_t;
-    ceilingvertexes: array[0..2] of Pvertex_t;
-  end;
-  Pslopeitem_t = ^slopeitem_t;
-  slopeitem_tArray = array[0..$FFF] of slopeitem_t;
-  Pslopeitem_tArray = ^slopeitem_tArray;
-
 //==============================================================================
 //
 // P_EasySlopeInit
 //
 //==============================================================================
-procedure P_EasySlopeInit;
+class procedure TEasySlopeRoutines.P_EasySlopeInit;
 begin
   numslopeitems := 0;
 end;
@@ -136,7 +160,7 @@ end;
 // P_FindClosestSectorPoint
 //
 //==============================================================================
-function P_FindClosestSectorPoint(const secid: integer; const mo: Pmobj_t): Pvertex_t;
+class function TEasySlopeRoutinesLocal.P_FindClosestSectorPoint(const secid: integer; const mo: Pmobj_t): Pvertex_t;
 var
   dist, mindist: integer;
   i: integer;
@@ -177,7 +201,7 @@ end;
 // calcz
 //
 //==============================================================================
-function calcz(const secid: integer; const mo: Pmobj_t; const default: fixed_t = 0): fixed_t;
+class function TEasySlopeRoutinesLocal.calcz(const secid: integer; const mo: Pmobj_t; const default: fixed_t = 0): fixed_t;
 var
   sec: Psector_t;
 begin
@@ -209,7 +233,7 @@ end;
 // P_EasySlopeExecute3Points
 //
 //==============================================================================
-procedure P_EasySlopeExecute3Points;
+class procedure TEasySlopeRoutinesLocal.P_EasySlopeExecute3Points;
 var
   slopeinfo: Pslopeitem_tArray;
   th: Pthinker_t;
@@ -303,7 +327,7 @@ end;
 // P_FindSectorFromVertex3
 //
 //==============================================================================
-function P_FindSectorFromVertex3(v: Pvertex_t; var start: integer): integer;
+class function TEasySlopeRoutinesLocal.P_FindSectorFromVertex3(v: Pvertex_t; var start: integer): integer;
 var
   i, j: integer;
 begin
@@ -328,7 +352,7 @@ end;
 // P_FillControlVertexesFloor
 //
 //==============================================================================
-procedure P_FillControlVertexesFloor(const sec: Psector_t; const it: Pslopeitem_t);
+class procedure TEasySlopeRoutinesLocal.P_FillControlVertexesFloor(const sec: Psector_t; const it: Pslopeitem_t);
 var
   i: integer;
   lst: TDPointerList;
@@ -371,7 +395,7 @@ end;
 // P_FillControlVertexesCeiling
 //
 //==============================================================================
-procedure P_FillControlVertexesCeiling(const sec: Psector_t; const it: Pslopeitem_t);
+class procedure TEasySlopeRoutinesLocal.P_FillControlVertexesCeiling(const sec: Psector_t; const it: Pslopeitem_t);
 var
   i: integer;
   lst: TDPointerList;
@@ -414,7 +438,7 @@ end;
 // P_EasySlopeExecuteVertex
 //
 //==============================================================================
-procedure P_EasySlopeExecuteVertex;
+class procedure TEasySlopeRoutinesLocal.P_EasySlopeExecuteVertex;
 var
   slopeinfo: Pslopeitem_tArray;
   th: Pthinker_t;
@@ -534,10 +558,10 @@ end;
 // P_EasySlopeExecute
 //
 //==============================================================================
-procedure P_EasySlopeExecute;
+class procedure TEasySlopeRoutines.P_EasySlopeExecute;
 begin
-  P_EasySlopeExecute3Points;
-  P_EasySlopeExecuteVertex;
+  TEasySlopeRoutinesLocal.P_EasySlopeExecute3Points;
+  TEasySlopeRoutinesLocal.P_EasySlopeExecuteVertex;
 end;
 
 //==============================================================================
@@ -545,7 +569,7 @@ end;
 // P_SpawnEasySlopeThing
 //
 //==============================================================================
-function P_SpawnEasySlopeThing(mthing: Pmapthing_t): Pmobj_t;
+class function TEasySlopeRoutines.P_SpawnEasySlopeThing(mthing: Pmapthing_t): Pmobj_t;
 begin
   result := TMobjBaseRoutines.P_SpawnMapThing(mthing, nil);
   if result <> nil then
