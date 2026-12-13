@@ -32,7 +32,13 @@ type
     class function CreateFlatInfoParser(const ALog: ILog): ITextureDefsFlatInfoParser; static;
     /// <summary>PNAMES, TEXTURE1..3 and TEXTURE0 with the layout of the game</summary>
     class function CreateLoader(const ASource: ITextureDefsLumpSource;
-      AFormat: TTextureDefsFormat): ITextureDefsLoader; static;
+      AFormat: TTextureDefsFormat): ITextureDefsLoader; overload; static;
+    /// <summary>
+    ///   The same with a layout for TEXTURE1..3 and one for TEXTURE0: the Strife teaser has the
+    ///   old TEXTUREx of Doom, but TEXTURE0 is written by the engine with the layout of Strife
+    /// </summary>
+    class function CreateLoader(const ASource: ITextureDefsLumpSource;
+      ALumpFormat, APk3Format: TTextureDefsFormat): ITextureDefsLoader; overload; static;
   end;
 
 implementation
@@ -73,8 +79,14 @@ end;
 class function TTextureDefsFactory.CreateLoader(const ASource: ITextureDefsLumpSource;
   AFormat: TTextureDefsFormat): ITextureDefsLoader;
 begin
+  Result := CreateLoader(ASource, AFormat, AFormat);
+end;
+
+class function TTextureDefsFactory.CreateLoader(const ASource: ITextureDefsLumpSource;
+  ALumpFormat, APk3Format: TTextureDefsFormat): ITextureDefsLoader;
+begin
   Result := TTextureDefsLoader.Create(ASource, CreatePatchNamesReader,
-    CreateTextureLumpReader(AFormat), CreatePk3Reader(AFormat));
+    CreateTextureLumpReader(ALumpFormat), CreatePk3Reader(APk3Format));
 end;
 
 end.
