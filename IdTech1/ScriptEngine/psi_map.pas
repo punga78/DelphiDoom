@@ -27,9 +27,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit psi_map;
+{$I Doom32.inc}
 
 interface
 
@@ -49,7 +48,7 @@ procedure PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunct
 // Action 42
 //
 //==============================================================================
-function PS_Ceiling_CrushAndRaise(const tag: integer; const speed: integer; const crush: integer): boolean;
+function PS_Ceiling_CrushAndRaise(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_CrushRaiseAndStay
@@ -57,7 +56,7 @@ function PS_Ceiling_CrushAndRaise(const tag: integer; const speed: integer; cons
 // Action 45
 //
 //==============================================================================
-function PS_Ceiling_CrushRaiseAndStay(const tag: integer; const speed: integer; const crush: integer): boolean;
+function PS_Ceiling_CrushRaiseAndStay(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_CrushStop
@@ -65,7 +64,7 @@ function PS_Ceiling_CrushRaiseAndStay(const tag: integer; const speed: integer; 
 // Action 44
 //
 //==============================================================================
-function PS_Ceiling_CrushStop(const tag: integer): boolean;
+function PS_Ceiling_CrushStop(const ATag: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_LowerAndCrush
@@ -73,7 +72,7 @@ function PS_Ceiling_CrushStop(const tag: integer): boolean;
 // Action 43
 //
 //==============================================================================
-function PS_Ceiling_LowerAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
+function PS_Ceiling_LowerAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_LowerByValue
@@ -81,7 +80,7 @@ function PS_Ceiling_LowerAndCrush(const tag: integer; const speed: integer; cons
 // Action 40
 //
 //==============================================================================
-function PS_Ceiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Ceiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_LowerByValueTimes8
@@ -89,7 +88,7 @@ function PS_Ceiling_LowerByValue(const tag: integer; const speed: integer; const
 // Action 199 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Ceiling_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_LowerToFloor
@@ -97,7 +96,7 @@ function PS_Ceiling_LowerByValueTimes8(const tag: integer; const speed: integer;
 // Action 254 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_LowerToFloor(const tag: integer; const speed: integer): boolean;
+function PS_Ceiling_LowerToFloor(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_LowerToHighestFloor
@@ -105,7 +104,7 @@ function PS_Ceiling_LowerToFloor(const tag: integer; const speed: integer): bool
 // Action 192 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_LowerToHighestFloor(const tag: integer; const speed: integer): boolean;
+function PS_Ceiling_LowerToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_LowerToLowest
@@ -113,7 +112,7 @@ function PS_Ceiling_LowerToHighestFloor(const tag: integer; const speed: integer
 // Action 253 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_LowerToLowest(const tag: integer; const speed: integer): boolean;
+function PS_Ceiling_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_MoveToValueAndCrush
@@ -121,7 +120,8 @@ function PS_Ceiling_LowerToLowest(const tag: integer; const speed: integer): boo
 // Action 280 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_MoveToValueAndCrush(const tag: integer; const speed: integer; const height: integer; const crush: integer): boolean;
+function PS_Ceiling_MoveToValueAndCrush(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ACrush: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_MoveToValue
@@ -129,7 +129,8 @@ function PS_Ceiling_MoveToValueAndCrush(const tag: integer; const speed: integer
 // Action 47 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function PS_Ceiling_MoveToValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_MoveToValueTimes8
@@ -137,7 +138,8 @@ function PS_Ceiling_MoveToValue(const tag: integer; const speed: integer; const 
 // Action 69
 //
 //==============================================================================
-function PS_Ceiling_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function PS_Ceiling_MoveToValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_RaiseByValue
@@ -145,7 +147,7 @@ function PS_Ceiling_MoveToValueTimes8(const tag: integer; const speed: integer; 
 // Action 41
 //
 //==============================================================================
-function PS_Ceiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Ceiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_RaiseByValueTimes8
@@ -153,7 +155,7 @@ function PS_Ceiling_RaiseByValue(const tag: integer; const speed: integer; const
 // Action 198 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Ceiling_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Ceiling_RaiseToHighestFloor
@@ -161,7 +163,7 @@ function PS_Ceiling_RaiseByValueTimes8(const tag: integer; const speed: integer;
 // Action 266 (ZDoom)
 //
 //==============================================================================
-function PS_Ceiling_RaiseToHighestFloor(const tag: integer; const speed: integer): boolean;
+function PS_Ceiling_RaiseToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Door_Close
@@ -169,7 +171,7 @@ function PS_Ceiling_RaiseToHighestFloor(const tag: integer; const speed: integer
 // Action 10
 //
 //==============================================================================
-function PS_Door_Close(const tag: integer; const speed: integer): boolean;
+function PS_Door_Close(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Door_CloseWaitOpen
@@ -177,7 +179,7 @@ function PS_Door_Close(const tag: integer; const speed: integer): boolean;
 // Action 249 (ZDoom)
 //
 //==============================================================================
-function PS_Door_CloseWaitOpen(const tag: integer; const speed: integer; const delay: integer): boolean;
+function PS_Door_CloseWaitOpen(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 
 //==============================================================================
 // PS_Door_Open
@@ -185,7 +187,7 @@ function PS_Door_CloseWaitOpen(const tag: integer; const speed: integer; const d
 // Action 11
 //
 //==============================================================================
-function PS_Door_Open(const tag: integer; const speed: integer): boolean;
+function PS_Door_Open(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Door_Raise
@@ -193,7 +195,7 @@ function PS_Door_Open(const tag: integer; const speed: integer): boolean;
 // Action 12
 //
 //==============================================================================
-function PS_Door_Raise(const tag: integer; const speed: integer; delay: integer): boolean;
+function PS_Door_Raise(const ATag: integer; const ASpeed: integer; ADelay: integer): boolean;
 
 //==============================================================================
 // PS_FloorAndCeiling_LowerByValue
@@ -201,7 +203,7 @@ function PS_Door_Raise(const tag: integer; const speed: integer; delay: integer)
 // Action 95
 //
 //==============================================================================
-function PS_FloorAndCeiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_FloorAndCeiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_FloorAndCeiling_LowerRaise
@@ -209,7 +211,7 @@ function PS_FloorAndCeiling_LowerByValue(const tag: integer; const speed: intege
 // Action 251 (ZDoom)
 //
 //==============================================================================
-function PS_FloorAndCeiling_LowerRaise(const tag: integer; const fspeed, cspeed: integer): boolean;
+function PS_FloorAndCeiling_LowerRaise(const ATag: integer; const AFloorSpeed, ACeilingSpeed: integer): boolean;
 
 //==============================================================================
 // PS_FloorAndCeiling_RaiseByValue
@@ -217,7 +219,7 @@ function PS_FloorAndCeiling_LowerRaise(const tag: integer; const fspeed, cspeed:
 // Action 96
 //
 //==============================================================================
-function PS_FloorAndCeiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_FloorAndCeiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Floor_CrushStop
@@ -225,7 +227,7 @@ function PS_FloorAndCeiling_RaiseByValue(const tag: integer; const speed: intege
 // Action 46
 //
 //==============================================================================
-function PS_Floor_CrushStop(const tag: integer): boolean;
+function PS_Floor_CrushStop(const ATag: integer): boolean;
 
 //==============================================================================
 // PS_Floor_LowerByValue
@@ -233,7 +235,7 @@ function PS_Floor_CrushStop(const tag: integer): boolean;
 // Action 20
 //
 //==============================================================================
-function PS_Floor_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Floor_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Floor_LowerByValueTimes8
@@ -241,7 +243,7 @@ function PS_Floor_LowerByValue(const tag: integer; const speed: integer; const h
 // Action 36
 //
 //==============================================================================
-function PS_Floor_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Floor_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Floor_LowerToHighest
@@ -249,7 +251,7 @@ function PS_Floor_LowerByValueTimes8(const tag: integer; const speed: integer; c
 // Action 242 (ZDoom)
 //
 //==============================================================================
-function PS_Floor_LowerToHighest(const tag: integer; const speed: integer; const adjust: integer): boolean;
+function PS_Floor_LowerToHighest(const ATag: integer; const ASpeed: integer; const AAdjust: integer): boolean;
 
 //==============================================================================
 // PS_Floor_LowerToLowestCeiling
@@ -257,7 +259,7 @@ function PS_Floor_LowerToHighest(const tag: integer; const speed: integer; const
 // Action 258 (ZDoom)
 //
 //==============================================================================
-function PS_Floor_LowerToLowestCeiling(const tag: integer; const speed: integer): boolean;
+function PS_Floor_LowerToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Floor_LowerToLowest
@@ -265,7 +267,7 @@ function PS_Floor_LowerToLowestCeiling(const tag: integer; const speed: integer)
 // Action 21
 //
 //==============================================================================
-function PS_Floor_LowerToLowest(const tag: integer; const speed: integer): boolean;
+function PS_Floor_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Floor_LowerToNearest
@@ -273,7 +275,7 @@ function PS_Floor_LowerToLowest(const tag: integer; const speed: integer): boole
 // Action 22
 //
 //==============================================================================
-function PS_Floor_LowerToNearest(const tag: integer; const speed: integer): boolean;
+function PS_Floor_LowerToNearest(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Floor_MoveToValue
@@ -281,7 +283,8 @@ function PS_Floor_LowerToNearest(const tag: integer; const speed: integer): bool
 // Action 37 (ZDoom)
 //
 //==============================================================================
-function PS_Floor_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function PS_Floor_MoveToValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 
 //==============================================================================
 // PS_Floor_MoveToValueTimes8
@@ -289,7 +292,8 @@ function PS_Floor_MoveToValue(const tag: integer; const speed: integer; const he
 // Action 68
 //
 //==============================================================================
-function PS_Floor_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+function PS_Floor_MoveToValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseAndCrushDoom
@@ -297,7 +301,7 @@ function PS_Floor_MoveToValueTimes8(const tag: integer; const speed: integer; co
 // Action 99 (ZDoom)
 //
 //==============================================================================
-function PS_Floor_RaiseAndCrushDoom(const tag: integer; const speed: integer; const crush: integer): boolean;
+function PS_Floor_RaiseAndCrushDoom(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseAndCrush
@@ -305,7 +309,7 @@ function PS_Floor_RaiseAndCrushDoom(const tag: integer; const speed: integer; co
 // Action 28
 //
 //==============================================================================
-function PS_Floor_RaiseAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
+function PS_Floor_RaiseAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseByTexture
@@ -313,7 +317,7 @@ function PS_Floor_RaiseAndCrush(const tag: integer; const speed: integer; const 
 // Action 240 (ZDoom)
 //
 //==============================================================================
-function PS_Floor_RaiseByTexture(const tag: integer; const speed: integer): boolean;
+function PS_Floor_RaiseByTexture(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseByValue
@@ -321,7 +325,7 @@ function PS_Floor_RaiseByTexture(const tag: integer; const speed: integer): bool
 // Action 23
 //
 //==============================================================================
-function PS_Floor_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Floor_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseByValueTimes8
@@ -329,7 +333,7 @@ function PS_Floor_RaiseByValue(const tag: integer; const speed: integer; const h
 // Action 35
 //
 //==============================================================================
-function PS_Floor_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Floor_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseInstant
@@ -337,7 +341,7 @@ function PS_Floor_RaiseByValueTimes8(const tag: integer; const speed: integer; c
 // Action 67
 //
 //==============================================================================
-function PS_Floor_RaiseInstant(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Floor_RaiseInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Floor_LowerInstant
@@ -345,7 +349,7 @@ function PS_Floor_RaiseInstant(const tag: integer; const speed: integer; const h
 // Action 66
 //
 //==============================================================================
-function PS_Floor_LowerInstant(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Floor_LowerInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseToCeilingNoChange
@@ -353,7 +357,8 @@ function PS_Floor_LowerInstant(const tag: integer; const speed: integer; const h
 // Action 259 (ZDoom) without the change
 //
 //==============================================================================
-function PS_Floor_RaiseToCeilingNoChange(const tag: integer; const speed: integer; const crush: integer; const gap: integer): boolean;
+function PS_Floor_RaiseToCeilingNoChange(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer; const AGap: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseToHighest
@@ -361,7 +366,7 @@ function PS_Floor_RaiseToCeilingNoChange(const tag: integer; const speed: intege
 // Action 24
 //
 //==============================================================================
-function PS_Floor_RaiseToHighest(const tag: integer; const speed: integer): boolean;
+function PS_Floor_RaiseToHighest(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseToLowestCeiling
@@ -369,7 +374,7 @@ function PS_Floor_RaiseToHighest(const tag: integer; const speed: integer): bool
 // Action 238 (ZDoom)
 //
 //==============================================================================
-function PS_Floor_RaiseToLowestCeiling(const tag: integer; const speed: integer): boolean;
+function PS_Floor_RaiseToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Floor_RaiseToNearest
@@ -377,7 +382,7 @@ function PS_Floor_RaiseToLowestCeiling(const tag: integer; const speed: integer)
 // Action 25
 //
 //==============================================================================
-function PS_Floor_RaiseToNearest(const tag: integer; const speed: integer): boolean;
+function PS_Floor_RaiseToNearest(const ATag: integer; const ASpeed: integer): boolean;
 
 //==============================================================================
 // PS_Floor_ToCeilingInstantNoChange
@@ -385,7 +390,7 @@ function PS_Floor_RaiseToNearest(const tag: integer; const speed: integer): bool
 // Action 260 (ZDoom) without the change
 //
 //==============================================================================
-function PS_Floor_ToCeilingInstantNoChange(const tag: integer; const crush: integer; const gap: integer): boolean;
+function PS_Floor_ToCeilingInstantNoChange(const ATag: integer; const ACrush: integer; const AGap: integer): boolean;
 
 //==============================================================================
 // PS_Floor_Waggle
@@ -393,7 +398,9 @@ function PS_Floor_ToCeilingInstantNoChange(const tag: integer; const crush: inte
 // Action 138
 //
 //==============================================================================
-function PS_Floor_Waggle(const tag: integer; const amp: integer; const freq: integer; const offset: integer; const time: integer): boolean;
+function PS_Floor_Waggle(
+  const ATag: integer; const AAmplitude: integer; const AFrequency: integer; const AOffset: integer;
+  const ATime: integer): boolean;
 
 //==============================================================================
 // PS_Light_ChangeToValue
@@ -401,7 +408,7 @@ function PS_Floor_Waggle(const tag: integer; const amp: integer; const freq: int
 // Action 112
 //
 //==============================================================================
-function PS_Light_ChangeToValue(const tag: integer; const value: integer): boolean;
+function PS_Light_ChangeToValue(const ATag: integer; const AValue: integer): boolean;
 
 //==============================================================================
 // PS_Light_Fade
@@ -409,7 +416,7 @@ function PS_Light_ChangeToValue(const tag: integer; const value: integer): boole
 // Action 113
 //
 //==============================================================================
-function PS_Light_Fade(const tag: integer; const value: integer; const tics: integer): boolean;
+function PS_Light_Fade(const ATag: integer; const AValue: integer; const ATics: integer): boolean;
 
 //==============================================================================
 // PS_Light_Flicker
@@ -417,7 +424,7 @@ function PS_Light_Fade(const tag: integer; const value: integer; const tics: int
 // Action 115
 //
 //==============================================================================
-function PS_Light_Flicker(const tag: integer; const upper: integer; const lower: integer): boolean;
+function PS_Light_Flicker(const ATag: integer; const AUpper: integer; const ALower: integer): boolean;
 
 //==============================================================================
 // PS_Light_ForceLightning
@@ -433,7 +440,7 @@ function PS_Light_ForceLightning: boolean;
 // Action 109
 //
 //==============================================================================
-function PS_Light_ForceLightningTics(const tics: integer): boolean;
+function PS_Light_ForceLightningTics(const ATics: integer): boolean;
 
 //==============================================================================
 // PS_Light_Glow
@@ -441,7 +448,8 @@ function PS_Light_ForceLightningTics(const tics: integer): boolean;
 // Action 114
 //
 //==============================================================================
-function PS_Light_Glow(const tag: integer; const upper: integer; const lower: integer; const tics: integer): boolean;
+function PS_Light_Glow(
+  const ATag: integer; const AUpper: integer; const ALower: integer; const ATics: integer): boolean;
 
 //==============================================================================
 // PS_Light_LowerByValue
@@ -449,7 +457,7 @@ function PS_Light_Glow(const tag: integer; const upper: integer; const lower: in
 // Action 111
 //
 //==============================================================================
-function PS_Light_LowerByValue(const tag: integer; const value: integer): boolean;
+function PS_Light_LowerByValue(const ATag: integer; const AValue: integer): boolean;
 
 //==============================================================================
 // PS_Light_MaxNeighbor
@@ -457,7 +465,7 @@ function PS_Light_LowerByValue(const tag: integer; const value: integer): boolea
 // Action 234 (ZDoom)
 //
 //==============================================================================
-function PS_Light_MaxNeighbor(const tag: integer): boolean;
+function PS_Light_MaxNeighbor(const ATag: integer): boolean;
 
 //==============================================================================
 // PS_Light_MinNeighbor
@@ -465,7 +473,7 @@ function PS_Light_MaxNeighbor(const tag: integer): boolean;
 // Action 233 (ZDoom)
 //
 //==============================================================================
-function PS_Light_MinNeighbor(const tag: integer): boolean;
+function PS_Light_MinNeighbor(const ATag: integer): boolean;
 
 //==============================================================================
 // PS_Light_RaiseByValue
@@ -473,7 +481,7 @@ function PS_Light_MinNeighbor(const tag: integer): boolean;
 // Action 110
 //
 //==============================================================================
-function PS_Light_RaiseByValue(const tag: integer; const value: integer): boolean;
+function PS_Light_RaiseByValue(const ATag: integer; const AValue: integer): boolean;
 
 //==============================================================================
 // PS_Light_Strobe
@@ -481,7 +489,9 @@ function PS_Light_RaiseByValue(const tag: integer; const value: integer): boolea
 // Action 116
 //
 //==============================================================================
-function PS_Light_Strobe(const tag: integer; const upper: integer; const lower: integer; const utics: integer; const ltics: integer): boolean;
+function PS_Light_Strobe(
+  const ATag: integer; const AUpper: integer; const ALower: integer; const AUpperTics: integer;
+  const ALowerTics: integer): boolean;
 
 //==============================================================================
 // PS_Light_StrobeDoom
@@ -489,7 +499,7 @@ function PS_Light_Strobe(const tag: integer; const upper: integer; const lower: 
 // Action 232 (ZDoom)
 //
 //==============================================================================
-function PS_Light_StrobeDoom(const tag: integer; const utics: integer; const ltics: integer): boolean;
+function PS_Light_StrobeDoom(const ATag: integer; const AUpperTics: integer; const ALowerTics: integer): boolean;
 
 //==============================================================================
 // PS_Pillar_BuildAndCrush
@@ -497,7 +507,7 @@ function PS_Light_StrobeDoom(const tag: integer; const utics: integer; const lti
 // Action 94
 //
 //==============================================================================
-function PS_Pillar_BuildAndCrush(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Pillar_BuildAndCrush(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Pillar_Build
@@ -505,7 +515,7 @@ function PS_Pillar_BuildAndCrush(const tag: integer; const speed: integer; const
 // Action 29
 //
 //==============================================================================
-function PS_Pillar_Build(const tag: integer; const speed: integer; const height: integer): boolean;
+function PS_Pillar_Build(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Pillar_Open
@@ -513,7 +523,8 @@ function PS_Pillar_Build(const tag: integer; const speed: integer; const height:
 // Action 30
 //
 //==============================================================================
-function PS_Pillar_Open(const tag: integer; const speed: integer; const fdist: integer; const cdist: integer): boolean;
+function PS_Pillar_Open(
+  const ATag: integer; const ASpeed: integer; const AFloorDistance: integer; const ACeilingDistance: integer): boolean;
 
 //==============================================================================
 // PS_Plat_DownByValue
@@ -521,7 +532,8 @@ function PS_Pillar_Open(const tag: integer; const speed: integer; const fdist: i
 // Action 63
 //
 //==============================================================================
-function PS_Plat_DownByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
+function PS_Plat_DownByValue(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Plat_DownWaitUpStay
@@ -529,7 +541,7 @@ function PS_Plat_DownByValue(const tag: integer; const speed: integer; const del
 // Action 62
 //
 //==============================================================================
-function PS_Plat_DownWaitUpStay(const tag: integer; const speed: integer; const delay: integer): boolean;
+function PS_Plat_DownWaitUpStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 
 //==============================================================================
 // PS_Plat_DownWaitUpStayLip
@@ -537,7 +549,8 @@ function PS_Plat_DownWaitUpStay(const tag: integer; const speed: integer; const 
 // Action 206 (ZDoom)
 //
 //==============================================================================
-function PS_Plat_DownWaitUpStayLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
+function PS_Plat_DownWaitUpStayLip(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
 
 //==============================================================================
 // PS_Plat_PerpetualRaise
@@ -545,7 +558,7 @@ function PS_Plat_DownWaitUpStayLip(const tag: integer; const speed: integer; con
 // Action 60
 //
 //==============================================================================
-function PS_Plat_PerpetualRaise(const tag: integer; const speed: integer; const delay: integer): boolean;
+function PS_Plat_PerpetualRaise(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 
 //==============================================================================
 // PS_Plat_PerpetualRaiseLip
@@ -553,7 +566,8 @@ function PS_Plat_PerpetualRaise(const tag: integer; const speed: integer; const 
 // Action 207 (ZDoom)
 //
 //==============================================================================
-function PS_Plat_PerpetualRaiseLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
+function PS_Plat_PerpetualRaiseLip(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
 
 //==============================================================================
 // PS_Plat_UpByValue
@@ -561,7 +575,8 @@ function PS_Plat_PerpetualRaiseLip(const tag: integer; const speed: integer; con
 // Action 65
 //
 //==============================================================================
-function PS_Plat_UpByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
+function PS_Plat_UpByValue(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
 
 //==============================================================================
 // PS_Plat_UpNearestWaitDownStay 
@@ -569,7 +584,7 @@ function PS_Plat_UpByValue(const tag: integer; const speed: integer; const delay
 // Action 172 (ZDoom)
 //
 //==============================================================================
-function PS_Plat_UpNearestWaitDownStay (const tag: integer; const speed: integer; const delay: integer): boolean;
+function PS_Plat_UpNearestWaitDownStay (const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 
 //==============================================================================
 // PS_Plat_UpWaitDownStay
@@ -577,7 +592,7 @@ function PS_Plat_UpNearestWaitDownStay (const tag: integer; const speed: integer
 // Action 64
 //
 //==============================================================================
-function PS_Plat_UpWaitDownStay(const tag: integer; const speed: integer; const delay: integer): boolean;
+function PS_Plat_UpWaitDownStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_DoorSlide
@@ -585,7 +600,9 @@ function PS_Plat_UpWaitDownStay(const tag: integer; const speed: integer; const 
 // Action 8
 //
 //==============================================================================
-function PS_Polyobj_DoorSlide(const po: integer; const speed: integer; const angle: integer; const dist: integer; const delay: integer): boolean;
+function PS_Polyobj_DoorSlide(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer;
+  const ADelay: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_DoorSwing
@@ -593,7 +610,8 @@ function PS_Polyobj_DoorSlide(const po: integer; const speed: integer; const ang
 // Action 7
 //
 //==============================================================================
-function PS_Polyobj_DoorSwing(const po: integer; const speed: integer; const angle: integer; const delay: integer): boolean;
+function PS_Polyobj_DoorSwing(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADelay: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_Move
@@ -601,7 +619,8 @@ function PS_Polyobj_DoorSwing(const po: integer; const speed: integer; const ang
 // Action 4
 //
 //==============================================================================
-function PS_Polyobj_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function PS_Polyobj_Move(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_MoveTimes8
@@ -609,7 +628,8 @@ function PS_Polyobj_Move(const po: integer; const speed: integer; const angle: i
 // Action 6
 //
 //==============================================================================
-function PS_Polyobj_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function PS_Polyobj_MoveTimes8(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_OR_Move
@@ -617,7 +637,8 @@ function PS_Polyobj_MoveTimes8(const po: integer; const speed: integer; const an
 // Action 92
 //
 //==============================================================================
-function PS_Polyobj_OR_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function PS_Polyobj_OR_Move(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_OR_MoveTimes8
@@ -625,7 +646,8 @@ function PS_Polyobj_OR_Move(const po: integer; const speed: integer; const angle
 // Action 93
 //
 //==============================================================================
-function PS_Polyobj_OR_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+function PS_Polyobj_OR_MoveTimes8(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_OR_RotateLeft
@@ -633,7 +655,7 @@ function PS_Polyobj_OR_MoveTimes8(const po: integer; const speed: integer; const
 // Action 90
 //
 //==============================================================================
-function PS_Polyobj_OR_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
+function PS_Polyobj_OR_RotateLeft(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_OR_RotateRight
@@ -641,7 +663,7 @@ function PS_Polyobj_OR_RotateLeft(const po: integer; const speed: integer; const
 // Action 91
 //
 //==============================================================================
-function PS_Polyobj_OR_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
+function PS_Polyobj_OR_RotateRight(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_RotateLeft
@@ -649,7 +671,7 @@ function PS_Polyobj_OR_RotateRight(const po: integer; const speed: integer; cons
 // Action 2
 //
 //==============================================================================
-function PS_Polyobj_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
+function PS_Polyobj_RotateLeft(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
 
 //==============================================================================
 // PS_Polyobj_RotateRight
@@ -657,7 +679,234 @@ function PS_Polyobj_RotateLeft(const po: integer; const speed: integer; const an
 // Action 3
 //
 //==============================================================================
-function PS_Polyobj_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
+function PS_Polyobj_RotateRight(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
+
+type
+  /// <summary>
+  ///   The sector special functions of the unit PS_GAME, as static methods with the names of the old free routines
+  ///   (issue #266): each one forwards to IScriptSectorSpecialFunctions. The old names stay in the interface as one line
+  ///   delegates, because the table of PS_GAME takes their address
+  /// </summary>
+  TScriptMapImports = class sealed
+  strict private
+    class function PS_SectorSpecials: IScriptSectorSpecialFunctions; static;
+  public
+    /// <summary>Gives the sector special functions (composition root)</summary>
+    class procedure PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions); static;
+    /// <summary>Script function Ceiling_CrushAndRaise, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_CrushAndRaise(
+      const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean; static;
+    /// <summary>Script function Ceiling_CrushRaiseAndStay, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_CrushRaiseAndStay(
+      const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean; static;
+    /// <summary>Script function Ceiling_CrushStop, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_CrushStop(const ATag: integer): boolean; static;
+    /// <summary>Script function Ceiling_LowerAndCrush, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_LowerAndCrush(
+      const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean; static;
+    /// <summary>Script function Ceiling_LowerByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_LowerByValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Ceiling_LowerByValueTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_LowerByValueTimes8(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Ceiling_LowerToFloor, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_LowerToFloor(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Ceiling_LowerToHighestFloor, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_LowerToHighestFloor(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Ceiling_LowerToLowest, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Ceiling_MoveToValueAndCrush, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_MoveToValueAndCrush(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer; const ACrush: integer): boolean; static;
+    /// <summary>Script function Ceiling_MoveToValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_MoveToValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean; static;
+    /// <summary>Script function Ceiling_MoveToValueTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_MoveToValueTimes8(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean; static;
+    /// <summary>Script function Ceiling_RaiseByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_RaiseByValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Ceiling_RaiseByValueTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_RaiseByValueTimes8(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Ceiling_RaiseToHighestFloor, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Ceiling_RaiseToHighestFloor(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Door_Close, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Door_Close(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Door_CloseWaitOpen, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Door_CloseWaitOpen(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean; static;
+    /// <summary>Script function Door_Open, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Door_Open(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Door_Raise, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Door_Raise(const ATag: integer; const ASpeed: integer; ADelay: integer): boolean; static;
+    /// <summary>Script function FloorAndCeiling_LowerByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_FloorAndCeiling_LowerByValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function FloorAndCeiling_LowerRaise, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_FloorAndCeiling_LowerRaise(
+      const ATag: integer; const AFloorSpeed, ACeilingSpeed: integer): boolean; static;
+    /// <summary>Script function FloorAndCeiling_RaiseByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_FloorAndCeiling_RaiseByValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Floor_CrushStop, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_CrushStop(const ATag: integer): boolean; static;
+    /// <summary>Script function Floor_LowerByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_LowerByValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Floor_LowerByValueTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_LowerByValueTimes8(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Floor_LowerToHighest, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_LowerToHighest(
+      const ATag: integer; const ASpeed: integer; const AAdjust: integer): boolean; static;
+    /// <summary>Script function Floor_LowerToLowestCeiling, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_LowerToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Floor_LowerToLowest, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Floor_LowerToNearest, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_LowerToNearest(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Floor_MoveToValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_MoveToValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean; static;
+    /// <summary>Script function Floor_MoveToValueTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_MoveToValueTimes8(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseAndCrushDoom, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseAndCrushDoom(
+      const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseAndCrush, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseAndCrush(
+      const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseByTexture, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseByTexture(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseByValue(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseByValueTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseByValueTimes8(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseInstant, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseInstant(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Floor_LowerInstant, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_LowerInstant(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseToCeilingNoChange, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseToCeilingNoChange(
+      const ATag: integer; const ASpeed: integer; const ACrush: integer; const AGap: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseToHighest, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseToHighest(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseToLowestCeiling, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Floor_RaiseToNearest, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_RaiseToNearest(const ATag: integer; const ASpeed: integer): boolean; static;
+    /// <summary>Script function Floor_ToCeilingInstantNoChange, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_ToCeilingInstantNoChange(
+      const ATag: integer; const ACrush: integer; const AGap: integer): boolean; static;
+    /// <summary>Script function Floor_Waggle, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Floor_Waggle(
+      const ATag: integer; const AAmplitude: integer; const AFrequency: integer; const AOffset: integer;
+      const ATime: integer): boolean; static;
+    /// <summary>Script function Light_ChangeToValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_ChangeToValue(const ATag: integer; const AValue: integer): boolean; static;
+    /// <summary>Script function Light_Fade, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_Fade(const ATag: integer; const AValue: integer; const ATics: integer): boolean; static;
+    /// <summary>Script function Light_Flicker, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_Flicker(const ATag: integer; const AUpper: integer; const ALower: integer): boolean; static;
+    /// <summary>Script function Light_ForceLightning, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_ForceLightning: boolean; static;
+    /// <summary>Script function Light_ForceLightningTics, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_ForceLightningTics(const ATics: integer): boolean; static;
+    /// <summary>Script function Light_Glow, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_Glow(
+      const ATag: integer; const AUpper: integer; const ALower: integer; const ATics: integer): boolean; static;
+    /// <summary>Script function Light_LowerByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_LowerByValue(const ATag: integer; const AValue: integer): boolean; static;
+    /// <summary>Script function Light_MaxNeighbor, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_MaxNeighbor(const ATag: integer): boolean; static;
+    /// <summary>Script function Light_MinNeighbor, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_MinNeighbor(const ATag: integer): boolean; static;
+    /// <summary>Script function Light_RaiseByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_RaiseByValue(const ATag: integer; const AValue: integer): boolean; static;
+    /// <summary>Script function Light_Strobe, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_Strobe(
+      const ATag: integer; const AUpper: integer; const ALower: integer; const AUpperTics: integer;
+      const ALowerTics: integer): boolean; static;
+    /// <summary>Script function Light_StrobeDoom, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Light_StrobeDoom(
+      const ATag: integer; const AUpperTics: integer; const ALowerTics: integer): boolean; static;
+    /// <summary>Script function Pillar_BuildAndCrush, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Pillar_BuildAndCrush(
+      const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Pillar_Build, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Pillar_Build(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Pillar_Open, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Pillar_Open(
+      const ATag: integer; const ASpeed: integer; const AFloorDistance: integer; const ACeilingDistance: integer):
+      boolean; static;
+    /// <summary>Script function Plat_DownByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_DownByValue(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Plat_DownWaitUpStay, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_DownWaitUpStay(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean; static;
+    /// <summary>Script function Plat_DownWaitUpStayLip, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_DownWaitUpStayLip(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean; static;
+    /// <summary>Script function Plat_PerpetualRaise, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_PerpetualRaise(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean; static;
+    /// <summary>Script function Plat_PerpetualRaiseLip, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_PerpetualRaiseLip(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean; static;
+    /// <summary>Script function Plat_UpByValue, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_UpByValue(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean; static;
+    /// <summary>Script function Plat_UpNearestWaitDownStay, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_UpNearestWaitDownStay (
+      const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean; static;
+    /// <summary>Script function Plat_UpWaitDownStay, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Plat_UpWaitDownStay(
+      const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean; static;
+    /// <summary>Script function Polyobj_DoorSlide, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_DoorSlide(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer;
+      const ADelay: integer): boolean; static;
+    /// <summary>Script function Polyobj_DoorSwing, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_DoorSwing(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADelay: integer): boolean; static;
+    /// <summary>Script function Polyobj_Move, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_Move(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer):
+      boolean; static;
+    /// <summary>Script function Polyobj_MoveTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_MoveTimes8(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer):
+      boolean; static;
+    /// <summary>Script function Polyobj_OR_Move, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_OR_Move(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer):
+      boolean; static;
+    /// <summary>Script function Polyobj_OR_MoveTimes8, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_OR_MoveTimes8(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer):
+      boolean; static;
+    /// <summary>Script function Polyobj_OR_RotateLeft, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_OR_RotateLeft(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean; static;
+    /// <summary>Script function Polyobj_OR_RotateRight, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_OR_RotateRight(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean; static;
+    /// <summary>Script function Polyobj_RotateLeft, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_RotateLeft(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean; static;
+    /// <summary>Script function Polyobj_RotateRight, forwarded to IScriptSectorSpecialFunctions</summary>
+    class function PS_Polyobj_RotateRight(
+      const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean; static;
+  end;
 
 implementation
 
@@ -673,19 +922,24 @@ var
 // PS_ConfigureSectorSpecials
 //
 //==============================================================================
-procedure PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions);
+class procedure TScriptMapImports.PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions);
 begin
   ps_sectorspecials_ref := AFunctions;
 end;
 
-//==============================================================================
-//
-// PS_SectorSpecials
-//
-//==============================================================================
-function PS_SectorSpecials: IScriptSectorSpecialFunctions;
+procedure PS_ConfigureSectorSpecials(const AFunctions: IScriptSectorSpecialFunctions);
 begin
-  if ps_sectorspecials_ref = nil then
+  TScriptMapImports.PS_ConfigureSectorSpecials(AFunctions);
+end;
+
+//==============================================================================
+//
+// TScriptMapImports.PS_SectorSpecials
+//
+//==============================================================================
+class function TScriptMapImports.PS_SectorSpecials: IScriptSectorSpecialFunctions;
+begin
+  if not Assigned(ps_sectorspecials_ref) then
     I_Error('PS_ConfigureSectorSpecials() was not called: the specials of the sectors are missing');
   result := ps_sectorspecials_ref;
 end;
@@ -695,9 +949,15 @@ end;
 // PS_Ceiling_CrushAndRaise
 //
 //==============================================================================
-function PS_Ceiling_CrushAndRaise(const tag: integer; const speed: integer; const crush: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_CrushAndRaise(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.CrushAndRaise(tag, speed, crush);
+  result := PS_SectorSpecials.Ceilings.CrushAndRaise(ATag, ASpeed, ACrush);
+end;
+
+function PS_Ceiling_CrushAndRaise(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_CrushAndRaise(ATag, ASpeed, ACrush);
 end;
 
 //==============================================================================
@@ -705,9 +965,15 @@ end;
 // PS_Ceiling_CrushRaiseAndStay
 //
 //==============================================================================
-function PS_Ceiling_CrushRaiseAndStay(const tag: integer; const speed: integer; const crush: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_CrushRaiseAndStay(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.CrushRaiseAndStay(tag, speed, crush);
+  result := PS_SectorSpecials.Ceilings.CrushRaiseAndStay(ATag, ASpeed, ACrush);
+end;
+
+function PS_Ceiling_CrushRaiseAndStay(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_CrushRaiseAndStay(ATag, ASpeed, ACrush);
 end;
 
 //==============================================================================
@@ -715,9 +981,14 @@ end;
 // PS_Ceiling_CrushStop
 //
 //==============================================================================
-function PS_Ceiling_CrushStop(const tag: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_CrushStop(const ATag: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.CrushStop(tag);
+  result := PS_SectorSpecials.Ceilings.CrushStop(ATag);
+end;
+
+function PS_Ceiling_CrushStop(const ATag: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_CrushStop(ATag);
 end;
 
 //==============================================================================
@@ -725,9 +996,15 @@ end;
 // PS_Ceiling_LowerAndCrush
 //
 //==============================================================================
-function PS_Ceiling_LowerAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_LowerAndCrush(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.LowerAndCrush(tag, speed, crush);
+  result := PS_SectorSpecials.Ceilings.LowerAndCrush(ATag, ASpeed, ACrush);
+end;
+
+function PS_Ceiling_LowerAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_LowerAndCrush(ATag, ASpeed, ACrush);
 end;
 
 //==============================================================================
@@ -735,9 +1012,15 @@ end;
 // PS_Ceiling_LowerByValue
 //
 //==============================================================================
-function PS_Ceiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_LowerByValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.LowerByValue(tag, speed, height);
+  result := PS_SectorSpecials.Ceilings.LowerByValue(ATag, ASpeed, AHeight);
+end;
+
+function PS_Ceiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_LowerByValue(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -745,9 +1028,15 @@ end;
 // PS_Ceiling_LowerByValueTimes8
 //
 //==============================================================================
-function PS_Ceiling_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_LowerByValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.LowerByValueTimes8(tag, speed, height);
+  result := PS_SectorSpecials.Ceilings.LowerByValueTimes8(ATag, ASpeed, AHeight);
+end;
+
+function PS_Ceiling_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_LowerByValueTimes8(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -755,9 +1044,14 @@ end;
 // PS_Ceiling_LowerToFloor
 //
 //==============================================================================
-function PS_Ceiling_LowerToFloor(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_LowerToFloor(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.LowerToFloor(tag, speed);
+  result := PS_SectorSpecials.Ceilings.LowerToFloor(ATag, ASpeed);
+end;
+
+function PS_Ceiling_LowerToFloor(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_LowerToFloor(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -765,9 +1059,14 @@ end;
 // PS_Ceiling_LowerToHighestFloor
 //
 //==============================================================================
-function PS_Ceiling_LowerToHighestFloor(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_LowerToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.LowerToHighestFloor(tag, speed);
+  result := PS_SectorSpecials.Ceilings.LowerToHighestFloor(ATag, ASpeed);
+end;
+
+function PS_Ceiling_LowerToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_LowerToHighestFloor(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -775,9 +1074,14 @@ end;
 // PS_Ceiling_LowerToLowest
 //
 //==============================================================================
-function PS_Ceiling_LowerToLowest(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.LowerToLowest(tag, speed);
+  result := PS_SectorSpecials.Ceilings.LowerToLowest(ATag, ASpeed);
+end;
+
+function PS_Ceiling_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_LowerToLowest(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -785,9 +1089,16 @@ end;
 // PS_Ceiling_MoveToValueAndCrush
 //
 //==============================================================================
-function PS_Ceiling_MoveToValueAndCrush(const tag: integer; const speed: integer; const height: integer; const crush: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_MoveToValueAndCrush(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ACrush: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.MoveToValueAndCrush(tag, speed, height, crush);
+  result := PS_SectorSpecials.Ceilings.MoveToValueAndCrush(ATag, ASpeed, AHeight, ACrush);
+end;
+
+function PS_Ceiling_MoveToValueAndCrush(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ACrush: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_MoveToValueAndCrush(ATag, ASpeed, AHeight, ACrush);
 end;
 
 //==============================================================================
@@ -795,9 +1106,16 @@ end;
 // PS_Ceiling_MoveToValue
 //
 //==============================================================================
-function PS_Ceiling_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_MoveToValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.MoveToValue(tag, speed, height, neg);
+  result := PS_SectorSpecials.Ceilings.MoveToValue(ATag, ASpeed, AHeight, ANegative);
+end;
+
+function PS_Ceiling_MoveToValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_MoveToValue(ATag, ASpeed, AHeight, ANegative);
 end;
 
 //==============================================================================
@@ -805,9 +1123,16 @@ end;
 // PS_Ceiling_MoveToValueTimes8
 //
 //==============================================================================
-function PS_Ceiling_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_MoveToValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.MoveToValueTimes8(tag, speed, height, neg);
+  result := PS_SectorSpecials.Ceilings.MoveToValueTimes8(ATag, ASpeed, AHeight, ANegative);
+end;
+
+function PS_Ceiling_MoveToValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_MoveToValueTimes8(ATag, ASpeed, AHeight, ANegative);
 end;
 
 //==============================================================================
@@ -815,9 +1140,15 @@ end;
 // PS_Ceiling_RaiseByValue
 //
 //==============================================================================
-function PS_Ceiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_RaiseByValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.RaiseByValue(tag, speed, height);
+  result := PS_SectorSpecials.Ceilings.RaiseByValue(ATag, ASpeed, AHeight);
+end;
+
+function PS_Ceiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_RaiseByValue(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -825,9 +1156,15 @@ end;
 // PS_Ceiling_RaiseByValueTimes8
 //
 //==============================================================================
-function PS_Ceiling_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_RaiseByValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.RaiseByValueTimes8(tag, speed, height);
+  result := PS_SectorSpecials.Ceilings.RaiseByValueTimes8(ATag, ASpeed, AHeight);
+end;
+
+function PS_Ceiling_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_RaiseByValueTimes8(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -835,9 +1172,14 @@ end;
 // PS_Ceiling_RaiseToHighestFloor
 //
 //==============================================================================
-function PS_Ceiling_RaiseToHighestFloor(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Ceiling_RaiseToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Ceilings.RaiseToHighestFloor(tag, speed);
+  result := PS_SectorSpecials.Ceilings.RaiseToHighestFloor(ATag, ASpeed);
+end;
+
+function PS_Ceiling_RaiseToHighestFloor(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Ceiling_RaiseToHighestFloor(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -845,9 +1187,14 @@ end;
 // PS_Door_Close
 //
 //==============================================================================
-function PS_Door_Close(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Door_Close(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Doors.Close(tag, speed);
+  result := PS_SectorSpecials.Doors.Close(ATag, ASpeed);
+end;
+
+function PS_Door_Close(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Door_Close(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -855,9 +1202,15 @@ end;
 // PS_Door_CloseWaitOpen
 //
 //==============================================================================
-function PS_Door_CloseWaitOpen(const tag: integer; const speed: integer; const delay: integer): boolean;
+class function TScriptMapImports.PS_Door_CloseWaitOpen(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Doors.CloseWaitOpen(tag, speed, delay);
+  result := PS_SectorSpecials.Doors.CloseWaitOpen(ATag, ASpeed, ADelay);
+end;
+
+function PS_Door_CloseWaitOpen(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Door_CloseWaitOpen(ATag, ASpeed, ADelay);
 end;
 
 //==============================================================================
@@ -865,9 +1218,14 @@ end;
 // PS_Door_Open
 //
 //==============================================================================
-function PS_Door_Open(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Door_Open(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Doors.Open(tag, speed);
+  result := PS_SectorSpecials.Doors.Open(ATag, ASpeed);
+end;
+
+function PS_Door_Open(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Door_Open(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -875,9 +1233,14 @@ end;
 // PS_Door_Raise
 //
 //==============================================================================
-function PS_Door_Raise(const tag: integer; const speed: integer; delay: integer): boolean;
+class function TScriptMapImports.PS_Door_Raise(const ATag: integer; const ASpeed: integer; ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Doors.RaiseDoor(tag, speed, delay);
+  result := PS_SectorSpecials.Doors.RaiseDoor(ATag, ASpeed, ADelay);
+end;
+
+function PS_Door_Raise(const ATag: integer; const ASpeed: integer; ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Door_Raise(ATag, ASpeed, ADelay);
 end;
 
 //==============================================================================
@@ -885,9 +1248,15 @@ end;
 // PS_FloorAndCeiling_LowerByValue
 //
 //==============================================================================
-function PS_FloorAndCeiling_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_FloorAndCeiling_LowerByValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.FloorAndCeilingLowerByValue(tag, speed, height);
+  result := PS_SectorSpecials.Floors.FloorAndCeilingLowerByValue(ATag, ASpeed, AHeight);
+end;
+
+function PS_FloorAndCeiling_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_FloorAndCeiling_LowerByValue(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -895,9 +1264,15 @@ end;
 // PS_FloorAndCeiling_LowerRaise
 //
 //==============================================================================
-function PS_FloorAndCeiling_LowerRaise(const tag: integer; const fspeed, cspeed: integer): boolean;
+class function TScriptMapImports.PS_FloorAndCeiling_LowerRaise(
+  const ATag: integer; const AFloorSpeed, ACeilingSpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.FloorAndCeilingLowerRaise(tag, fspeed, cspeed);
+  result := PS_SectorSpecials.Floors.FloorAndCeilingLowerRaise(ATag, AFloorSpeed, ACeilingSpeed);
+end;
+
+function PS_FloorAndCeiling_LowerRaise(const ATag: integer; const AFloorSpeed, ACeilingSpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_FloorAndCeiling_LowerRaise(ATag, AFloorSpeed, ACeilingSpeed);
 end;
 
 //==============================================================================
@@ -905,9 +1280,15 @@ end;
 // PS_FloorAndCeiling_RaiseByValue
 //
 //==============================================================================
-function PS_FloorAndCeiling_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_FloorAndCeiling_RaiseByValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.FloorAndCeilingRaiseByValue(tag, speed, height);
+  result := PS_SectorSpecials.Floors.FloorAndCeilingRaiseByValue(ATag, ASpeed, AHeight);
+end;
+
+function PS_FloorAndCeiling_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_FloorAndCeiling_RaiseByValue(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -915,9 +1296,14 @@ end;
 // PS_Floor_CrushStop
 //
 //==============================================================================
-function PS_Floor_CrushStop(const tag: integer): boolean;
+class function TScriptMapImports.PS_Floor_CrushStop(const ATag: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.CrushStop(tag);
+  result := PS_SectorSpecials.Floors.CrushStop(ATag);
+end;
+
+function PS_Floor_CrushStop(const ATag: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_CrushStop(ATag);
 end;
 
 //==============================================================================
@@ -925,9 +1311,15 @@ end;
 // PS_Floor_LowerByValue
 //
 //==============================================================================
-function PS_Floor_LowerByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Floor_LowerByValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.LowerByValue(tag, speed, height);
+  result := PS_SectorSpecials.Floors.LowerByValue(ATag, ASpeed, AHeight);
+end;
+
+function PS_Floor_LowerByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_LowerByValue(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -935,9 +1327,15 @@ end;
 // PS_Floor_LowerByValueTimes8
 //
 //==============================================================================
-function PS_Floor_LowerByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Floor_LowerByValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.LowerByValueTimes8(tag, speed, height);
+  result := PS_SectorSpecials.Floors.LowerByValueTimes8(ATag, ASpeed, AHeight);
+end;
+
+function PS_Floor_LowerByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_LowerByValueTimes8(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -945,9 +1343,15 @@ end;
 // PS_Floor_LowerToHighest
 //
 //==============================================================================
-function PS_Floor_LowerToHighest(const tag: integer; const speed: integer; const adjust: integer): boolean;
+class function TScriptMapImports.PS_Floor_LowerToHighest(
+  const ATag: integer; const ASpeed: integer; const AAdjust: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.LowerToHighest(tag, speed, adjust);
+  result := PS_SectorSpecials.Floors.LowerToHighest(ATag, ASpeed, AAdjust);
+end;
+
+function PS_Floor_LowerToHighest(const ATag: integer; const ASpeed: integer; const AAdjust: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_LowerToHighest(ATag, ASpeed, AAdjust);
 end;
 
 //==============================================================================
@@ -955,9 +1359,14 @@ end;
 // PS_Floor_LowerToLowestCeiling
 //
 //==============================================================================
-function PS_Floor_LowerToLowestCeiling(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Floor_LowerToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.LowerToLowestCeiling(tag, speed);
+  result := PS_SectorSpecials.Floors.LowerToLowestCeiling(ATag, ASpeed);
+end;
+
+function PS_Floor_LowerToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_LowerToLowestCeiling(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -965,9 +1374,14 @@ end;
 // PS_Floor_LowerToLowest
 //
 //==============================================================================
-function PS_Floor_LowerToLowest(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Floor_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.LowerToLowest(tag, speed);
+  result := PS_SectorSpecials.Floors.LowerToLowest(ATag, ASpeed);
+end;
+
+function PS_Floor_LowerToLowest(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_LowerToLowest(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -975,9 +1389,14 @@ end;
 // PS_Floor_LowerToNearest
 //
 //==============================================================================
-function PS_Floor_LowerToNearest(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Floor_LowerToNearest(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.LowerToNearest(tag, speed);
+  result := PS_SectorSpecials.Floors.LowerToNearest(ATag, ASpeed);
+end;
+
+function PS_Floor_LowerToNearest(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_LowerToNearest(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -985,9 +1404,16 @@ end;
 // PS_Floor_MoveToValue
 //
 //==============================================================================
-function PS_Floor_MoveToValue(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+class function TScriptMapImports.PS_Floor_MoveToValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.MoveToValue(tag, speed, height, neg);
+  result := PS_SectorSpecials.Floors.MoveToValue(ATag, ASpeed, AHeight, ANegative);
+end;
+
+function PS_Floor_MoveToValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_MoveToValue(ATag, ASpeed, AHeight, ANegative);
 end;
 
 //==============================================================================
@@ -995,9 +1421,16 @@ end;
 // PS_Floor_MoveToValueTimes8
 //
 //==============================================================================
-function PS_Floor_MoveToValueTimes8(const tag: integer; const speed: integer; const height: integer; const neg: integer): boolean;
+class function TScriptMapImports.PS_Floor_MoveToValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.MoveToValueTimes8(tag, speed, height, neg);
+  result := PS_SectorSpecials.Floors.MoveToValueTimes8(ATag, ASpeed, AHeight, ANegative);
+end;
+
+function PS_Floor_MoveToValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer; const ANegative: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_MoveToValueTimes8(ATag, ASpeed, AHeight, ANegative);
 end;
 
 //==============================================================================
@@ -1005,9 +1438,15 @@ end;
 // PS_Floor_RaiseAndCrushDoom
 //
 //==============================================================================
-function PS_Floor_RaiseAndCrushDoom(const tag: integer; const speed: integer; const crush: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseAndCrushDoom(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseAndCrushDoom(tag, speed, crush);
+  result := PS_SectorSpecials.Floors.RaiseAndCrushDoom(ATag, ASpeed, ACrush);
+end;
+
+function PS_Floor_RaiseAndCrushDoom(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseAndCrushDoom(ATag, ASpeed, ACrush);
 end;
 
 //==============================================================================
@@ -1015,9 +1454,15 @@ end;
 // PS_Floor_RaiseAndCrush
 //
 //==============================================================================
-function PS_Floor_RaiseAndCrush(const tag: integer; const speed: integer; const crush: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseAndCrush(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseAndCrush(tag, speed, crush);
+  result := PS_SectorSpecials.Floors.RaiseAndCrush(ATag, ASpeed, ACrush);
+end;
+
+function PS_Floor_RaiseAndCrush(const ATag: integer; const ASpeed: integer; const ACrush: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseAndCrush(ATag, ASpeed, ACrush);
 end;
 
 //==============================================================================
@@ -1025,9 +1470,14 @@ end;
 // PS_Floor_RaiseByTexture
 //
 //==============================================================================
-function PS_Floor_RaiseByTexture(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseByTexture(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseByTexture(tag, speed);
+  result := PS_SectorSpecials.Floors.RaiseByTexture(ATag, ASpeed);
+end;
+
+function PS_Floor_RaiseByTexture(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseByTexture(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -1035,9 +1485,15 @@ end;
 // PS_Floor_RaiseByValue
 //
 //==============================================================================
-function PS_Floor_RaiseByValue(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseByValue(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseByValue(tag, speed, height);
+  result := PS_SectorSpecials.Floors.RaiseByValue(ATag, ASpeed, AHeight);
+end;
+
+function PS_Floor_RaiseByValue(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseByValue(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -1045,9 +1501,15 @@ end;
 // PS_Floor_RaiseByValueTimes8
 //
 //==============================================================================
-function PS_Floor_RaiseByValueTimes8(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseByValueTimes8(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseByValueTimes8(tag, speed, height);
+  result := PS_SectorSpecials.Floors.RaiseByValueTimes8(ATag, ASpeed, AHeight);
+end;
+
+function PS_Floor_RaiseByValueTimes8(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseByValueTimes8(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -1055,9 +1517,15 @@ end;
 // PS_Floor_RaiseInstant
 //
 //==============================================================================
-function PS_Floor_RaiseInstant(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseInstant(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseInstant(tag, speed, height);
+  result := PS_SectorSpecials.Floors.RaiseInstant(ATag, ASpeed, AHeight);
+end;
+
+function PS_Floor_RaiseInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseInstant(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -1065,9 +1533,15 @@ end;
 // PS_Floor_LowerInstant
 //
 //==============================================================================
-function PS_Floor_LowerInstant(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Floor_LowerInstant(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.LowerInstant(tag, speed, height);
+  result := PS_SectorSpecials.Floors.LowerInstant(ATag, ASpeed, AHeight);
+end;
+
+function PS_Floor_LowerInstant(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_LowerInstant(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -1075,9 +1549,16 @@ end;
 // PS_Floor_RaiseToCeilingNoChange
 //
 //==============================================================================
-function PS_Floor_RaiseToCeilingNoChange(const tag: integer; const speed: integer; const crush: integer; const gap: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseToCeilingNoChange(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer; const AGap: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseToCeilingNoChange(tag, speed, crush, gap);
+  result := PS_SectorSpecials.Floors.RaiseToCeilingNoChange(ATag, ASpeed, ACrush, AGap);
+end;
+
+function PS_Floor_RaiseToCeilingNoChange(
+  const ATag: integer; const ASpeed: integer; const ACrush: integer; const AGap: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseToCeilingNoChange(ATag, ASpeed, ACrush, AGap);
 end;
 
 //==============================================================================
@@ -1085,9 +1566,14 @@ end;
 // PS_Floor_RaiseToHighest
 //
 //==============================================================================
-function PS_Floor_RaiseToHighest(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseToHighest(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseToHighest(tag, speed);
+  result := PS_SectorSpecials.Floors.RaiseToHighest(ATag, ASpeed);
+end;
+
+function PS_Floor_RaiseToHighest(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseToHighest(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -1095,9 +1581,14 @@ end;
 // PS_Floor_RaiseToLowestCeiling
 //
 //==============================================================================
-function PS_Floor_RaiseToLowestCeiling(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseToLowestCeiling(tag, speed);
+  result := PS_SectorSpecials.Floors.RaiseToLowestCeiling(ATag, ASpeed);
+end;
+
+function PS_Floor_RaiseToLowestCeiling(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseToLowestCeiling(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -1105,9 +1596,14 @@ end;
 // PS_Floor_RaiseToNearest
 //
 //==============================================================================
-function PS_Floor_RaiseToNearest(const tag: integer; const speed: integer): boolean;
+class function TScriptMapImports.PS_Floor_RaiseToNearest(const ATag: integer; const ASpeed: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.RaiseToNearest(tag, speed);
+  result := PS_SectorSpecials.Floors.RaiseToNearest(ATag, ASpeed);
+end;
+
+function PS_Floor_RaiseToNearest(const ATag: integer; const ASpeed: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_RaiseToNearest(ATag, ASpeed);
 end;
 
 //==============================================================================
@@ -1115,9 +1611,15 @@ end;
 // PS_Floor_ToCeilingInstantNoChange
 //
 //==============================================================================
-function PS_Floor_ToCeilingInstantNoChange(const tag: integer; const crush: integer; const gap: integer): boolean;
+class function TScriptMapImports.PS_Floor_ToCeilingInstantNoChange(
+  const ATag: integer; const ACrush: integer; const AGap: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.ToCeilingInstantNoChange(tag, crush, gap);
+  result := PS_SectorSpecials.Floors.ToCeilingInstantNoChange(ATag, ACrush, AGap);
+end;
+
+function PS_Floor_ToCeilingInstantNoChange(const ATag: integer; const ACrush: integer; const AGap: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_ToCeilingInstantNoChange(ATag, ACrush, AGap);
 end;
 
 //==============================================================================
@@ -1125,9 +1627,18 @@ end;
 // PS_Floor_Waggle
 //
 //==============================================================================
-function PS_Floor_Waggle(const tag: integer; const amp: integer; const freq: integer; const offset: integer; const time: integer): boolean;
+class function TScriptMapImports.PS_Floor_Waggle(
+  const ATag: integer; const AAmplitude: integer; const AFrequency: integer; const AOffset: integer;
+  const ATime: integer): boolean;
 begin
-  result := PS_SectorSpecials.Floors.Waggle(tag, amp, freq, offset, time);
+  result := PS_SectorSpecials.Floors.Waggle(ATag, AAmplitude, AFrequency, AOffset, ATime);
+end;
+
+function PS_Floor_Waggle(
+  const ATag: integer; const AAmplitude: integer; const AFrequency: integer; const AOffset: integer;
+  const ATime: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Floor_Waggle(ATag, AAmplitude, AFrequency, AOffset, ATime);
 end;
 
 //==============================================================================
@@ -1135,9 +1646,14 @@ end;
 // PS_Light_ChangeToValue
 //
 //==============================================================================
-function PS_Light_ChangeToValue(const tag: integer; const value: integer): boolean;
+class function TScriptMapImports.PS_Light_ChangeToValue(const ATag: integer; const AValue: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.ChangeToValue(tag, value);
+  result := PS_SectorSpecials.Lights.ChangeToValue(ATag, AValue);
+end;
+
+function PS_Light_ChangeToValue(const ATag: integer; const AValue: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_ChangeToValue(ATag, AValue);
 end;
 
 //==============================================================================
@@ -1145,9 +1661,15 @@ end;
 // PS_Light_Fade
 //
 //==============================================================================
-function PS_Light_Fade(const tag: integer; const value: integer; const tics: integer): boolean;
+class function TScriptMapImports.PS_Light_Fade(
+  const ATag: integer; const AValue: integer; const ATics: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.Fade(tag, value, tics);
+  result := PS_SectorSpecials.Lights.Fade(ATag, AValue, ATics);
+end;
+
+function PS_Light_Fade(const ATag: integer; const AValue: integer; const ATics: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_Fade(ATag, AValue, ATics);
 end;
 
 //==============================================================================
@@ -1155,9 +1677,15 @@ end;
 // PS_Light_Flicker
 //
 //==============================================================================
-function PS_Light_Flicker(const tag: integer; const upper: integer; const lower: integer): boolean;
+class function TScriptMapImports.PS_Light_Flicker(
+  const ATag: integer; const AUpper: integer; const ALower: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.Flicker(tag, upper, lower);
+  result := PS_SectorSpecials.Lights.Flicker(ATag, AUpper, ALower);
+end;
+
+function PS_Light_Flicker(const ATag: integer; const AUpper: integer; const ALower: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_Flicker(ATag, AUpper, ALower);
 end;
 
 //==============================================================================
@@ -1165,9 +1693,14 @@ end;
 // PS_Light_ForceLightning
 //
 //==============================================================================
-function PS_Light_ForceLightning: boolean;
+class function TScriptMapImports.PS_Light_ForceLightning: boolean;
 begin
   result := PS_SectorSpecials.Lights.ForceLightning;
+end;
+
+function PS_Light_ForceLightning: boolean;
+begin
+  Result := TScriptMapImports.PS_Light_ForceLightning;
 end;
 
 //==============================================================================
@@ -1175,9 +1708,14 @@ end;
 // PS_Light_ForceLightningTics
 //
 //==============================================================================
-function PS_Light_ForceLightningTics(const tics: integer): boolean;
+class function TScriptMapImports.PS_Light_ForceLightningTics(const ATics: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.ForceLightningTics(tics);
+  result := PS_SectorSpecials.Lights.ForceLightningTics(ATics);
+end;
+
+function PS_Light_ForceLightningTics(const ATics: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_ForceLightningTics(ATics);
 end;
 
 //==============================================================================
@@ -1185,9 +1723,16 @@ end;
 // PS_Light_Glow
 //
 //==============================================================================
-function PS_Light_Glow(const tag: integer; const upper: integer; const lower: integer; const tics: integer): boolean;
+class function TScriptMapImports.PS_Light_Glow(
+  const ATag: integer; const AUpper: integer; const ALower: integer; const ATics: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.Glow(tag, upper, lower, tics);
+  result := PS_SectorSpecials.Lights.Glow(ATag, AUpper, ALower, ATics);
+end;
+
+function PS_Light_Glow(
+  const ATag: integer; const AUpper: integer; const ALower: integer; const ATics: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_Glow(ATag, AUpper, ALower, ATics);
 end;
 
 //==============================================================================
@@ -1195,9 +1740,14 @@ end;
 // PS_Light_LowerByValue
 //
 //==============================================================================
-function PS_Light_LowerByValue(const tag: integer; const value: integer): boolean;
+class function TScriptMapImports.PS_Light_LowerByValue(const ATag: integer; const AValue: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.LowerByValue(tag, value);
+  result := PS_SectorSpecials.Lights.LowerByValue(ATag, AValue);
+end;
+
+function PS_Light_LowerByValue(const ATag: integer; const AValue: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_LowerByValue(ATag, AValue);
 end;
 
 //==============================================================================
@@ -1205,9 +1755,14 @@ end;
 // PS_Light_MaxNeighbor
 //
 //==============================================================================
-function PS_Light_MaxNeighbor(const tag: integer): boolean;
+class function TScriptMapImports.PS_Light_MaxNeighbor(const ATag: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.MaxNeighbor(tag);
+  result := PS_SectorSpecials.Lights.MaxNeighbor(ATag);
+end;
+
+function PS_Light_MaxNeighbor(const ATag: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_MaxNeighbor(ATag);
 end;
 
 //==============================================================================
@@ -1215,9 +1770,14 @@ end;
 // PS_Light_MinNeighbor
 //
 //==============================================================================
-function PS_Light_MinNeighbor(const tag: integer): boolean;
+class function TScriptMapImports.PS_Light_MinNeighbor(const ATag: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.MinNeighbor(tag);
+  result := PS_SectorSpecials.Lights.MinNeighbor(ATag);
+end;
+
+function PS_Light_MinNeighbor(const ATag: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_MinNeighbor(ATag);
 end;
 
 //==============================================================================
@@ -1225,9 +1785,14 @@ end;
 // PS_Light_RaiseByValue
 //
 //==============================================================================
-function PS_Light_RaiseByValue(const tag: integer; const value: integer): boolean;
+class function TScriptMapImports.PS_Light_RaiseByValue(const ATag: integer; const AValue: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.RaiseByValue(tag, value);
+  result := PS_SectorSpecials.Lights.RaiseByValue(ATag, AValue);
+end;
+
+function PS_Light_RaiseByValue(const ATag: integer; const AValue: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_RaiseByValue(ATag, AValue);
 end;
 
 //==============================================================================
@@ -1235,9 +1800,18 @@ end;
 // PS_Light_Strobe
 //
 //==============================================================================
-function PS_Light_Strobe(const tag: integer; const upper: integer; const lower: integer; const utics: integer; const ltics: integer): boolean;
+class function TScriptMapImports.PS_Light_Strobe(
+  const ATag: integer; const AUpper: integer; const ALower: integer; const AUpperTics: integer;
+  const ALowerTics: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.Strobe(tag, upper, lower, utics, ltics);
+  result := PS_SectorSpecials.Lights.Strobe(ATag, AUpper, ALower, AUpperTics, ALowerTics);
+end;
+
+function PS_Light_Strobe(
+  const ATag: integer; const AUpper: integer; const ALower: integer; const AUpperTics: integer;
+  const ALowerTics: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_Strobe(ATag, AUpper, ALower, AUpperTics, ALowerTics);
 end;
 
 //==============================================================================
@@ -1245,9 +1819,15 @@ end;
 // PS_Light_StrobeDoom
 //
 //==============================================================================
-function PS_Light_StrobeDoom(const tag: integer; const utics: integer; const ltics: integer): boolean;
+class function TScriptMapImports.PS_Light_StrobeDoom(
+  const ATag: integer; const AUpperTics: integer; const ALowerTics: integer): boolean;
 begin
-  result := PS_SectorSpecials.Lights.StrobeDoom(tag, utics, ltics);
+  result := PS_SectorSpecials.Lights.StrobeDoom(ATag, AUpperTics, ALowerTics);
+end;
+
+function PS_Light_StrobeDoom(const ATag: integer; const AUpperTics: integer; const ALowerTics: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Light_StrobeDoom(ATag, AUpperTics, ALowerTics);
 end;
 
 //==============================================================================
@@ -1255,9 +1835,15 @@ end;
 // PS_Pillar_BuildAndCrush
 //
 //==============================================================================
-function PS_Pillar_BuildAndCrush(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Pillar_BuildAndCrush(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Pillars.BuildAndCrush(tag, speed, height);
+  result := PS_SectorSpecials.Pillars.BuildAndCrush(ATag, ASpeed, AHeight);
+end;
+
+function PS_Pillar_BuildAndCrush(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Pillar_BuildAndCrush(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -1265,9 +1851,15 @@ end;
 // PS_Pillar_Build
 //
 //==============================================================================
-function PS_Pillar_Build(const tag: integer; const speed: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Pillar_Build(
+  const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Pillars.Build(tag, speed, height);
+  result := PS_SectorSpecials.Pillars.Build(ATag, ASpeed, AHeight);
+end;
+
+function PS_Pillar_Build(const ATag: integer; const ASpeed: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Pillar_Build(ATag, ASpeed, AHeight);
 end;
 
 //==============================================================================
@@ -1275,9 +1867,16 @@ end;
 // PS_Pillar_Open
 //
 //==============================================================================
-function PS_Pillar_Open(const tag: integer; const speed: integer; const fdist: integer; const cdist: integer): boolean;
+class function TScriptMapImports.PS_Pillar_Open(
+  const ATag: integer; const ASpeed: integer; const AFloorDistance: integer; const ACeilingDistance: integer): boolean;
 begin
-  result := PS_SectorSpecials.Pillars.Open(tag, speed, fdist, cdist);
+  result := PS_SectorSpecials.Pillars.Open(ATag, ASpeed, AFloorDistance, ACeilingDistance);
+end;
+
+function PS_Pillar_Open(
+  const ATag: integer; const ASpeed: integer; const AFloorDistance: integer; const ACeilingDistance: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Pillar_Open(ATag, ASpeed, AFloorDistance, ACeilingDistance);
 end;
 
 //==============================================================================
@@ -1285,9 +1884,16 @@ end;
 // PS_Plat_DownByValue
 //
 //==============================================================================
-function PS_Plat_DownByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Plat_DownByValue(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.DownByValue(tag, speed, delay, height);
+  result := PS_SectorSpecials.Plats.DownByValue(ATag, ASpeed, ADelay, AHeight);
+end;
+
+function PS_Plat_DownByValue(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_DownByValue(ATag, ASpeed, ADelay, AHeight);
 end;
 
 //==============================================================================
@@ -1295,9 +1901,15 @@ end;
 // PS_Plat_DownWaitUpStay
 //
 //==============================================================================
-function PS_Plat_DownWaitUpStay(const tag: integer; const speed: integer; const delay: integer): boolean;
+class function TScriptMapImports.PS_Plat_DownWaitUpStay(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.DownWaitUpStay(tag, speed, delay);
+  result := PS_SectorSpecials.Plats.DownWaitUpStay(ATag, ASpeed, ADelay);
+end;
+
+function PS_Plat_DownWaitUpStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_DownWaitUpStay(ATag, ASpeed, ADelay);
 end;
 
 //==============================================================================
@@ -1305,9 +1917,16 @@ end;
 // PS_Plat_DownWaitUpStayLip
 //
 //==============================================================================
-function PS_Plat_DownWaitUpStayLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
+class function TScriptMapImports.PS_Plat_DownWaitUpStayLip(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.DownWaitUpStayLip(tag, speed, delay, lip);
+  result := PS_SectorSpecials.Plats.DownWaitUpStayLip(ATag, ASpeed, ADelay, ALip);
+end;
+
+function PS_Plat_DownWaitUpStayLip(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_DownWaitUpStayLip(ATag, ASpeed, ADelay, ALip);
 end;
 
 //==============================================================================
@@ -1315,9 +1934,15 @@ end;
 // PS_Plat_PerpetualRaise
 //
 //==============================================================================
-function PS_Plat_PerpetualRaise(const tag: integer; const speed: integer; const delay: integer): boolean;
+class function TScriptMapImports.PS_Plat_PerpetualRaise(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.PerpetualRaise(tag, speed, delay);
+  result := PS_SectorSpecials.Plats.PerpetualRaise(ATag, ASpeed, ADelay);
+end;
+
+function PS_Plat_PerpetualRaise(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_PerpetualRaise(ATag, ASpeed, ADelay);
 end;
 
 //==============================================================================
@@ -1325,9 +1950,16 @@ end;
 // PS_Plat_PerpetualRaiseLip
 //
 //==============================================================================
-function PS_Plat_PerpetualRaiseLip(const tag: integer; const speed: integer; const delay: integer; const lip: integer): boolean;
+class function TScriptMapImports.PS_Plat_PerpetualRaiseLip(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.PerpetualRaiseLip(tag, speed, delay, lip);
+  result := PS_SectorSpecials.Plats.PerpetualRaiseLip(ATag, ASpeed, ADelay, ALip);
+end;
+
+function PS_Plat_PerpetualRaiseLip(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const ALip: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_PerpetualRaiseLip(ATag, ASpeed, ADelay, ALip);
 end;
 
 //==============================================================================
@@ -1335,9 +1967,16 @@ end;
 // PS_Plat_UpByValue
 //
 //==============================================================================
-function PS_Plat_UpByValue(const tag: integer; const speed: integer; const delay: integer; const height: integer): boolean;
+class function TScriptMapImports.PS_Plat_UpByValue(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.UpByValue(tag, speed, delay, height);
+  result := PS_SectorSpecials.Plats.UpByValue(ATag, ASpeed, ADelay, AHeight);
+end;
+
+function PS_Plat_UpByValue(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer; const AHeight: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_UpByValue(ATag, ASpeed, ADelay, AHeight);
 end;
 
 //==============================================================================
@@ -1345,9 +1984,15 @@ end;
 // PS_Plat_UpNearestWaitDownStay
 //
 //==============================================================================
-function PS_Plat_UpNearestWaitDownStay (const tag: integer; const speed: integer; const delay: integer): boolean;
+class function TScriptMapImports.PS_Plat_UpNearestWaitDownStay (
+  const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.UpNearestWaitDownStay(tag, speed, delay);
+  result := PS_SectorSpecials.Plats.UpNearestWaitDownStay(ATag, ASpeed, ADelay);
+end;
+
+function PS_Plat_UpNearestWaitDownStay (const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_UpNearestWaitDownStay(ATag, ASpeed, ADelay);
 end;
 
 //==============================================================================
@@ -1355,9 +2000,15 @@ end;
 // PS_Plat_UpWaitDownStay
 //
 //==============================================================================
-function PS_Plat_UpWaitDownStay(const tag: integer; const speed: integer; const delay: integer): boolean;
+class function TScriptMapImports.PS_Plat_UpWaitDownStay(
+  const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Plats.UpWaitDownStay(tag, speed, delay);
+  result := PS_SectorSpecials.Plats.UpWaitDownStay(ATag, ASpeed, ADelay);
+end;
+
+function PS_Plat_UpWaitDownStay(const ATag: integer; const ASpeed: integer; const ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Plat_UpWaitDownStay(ATag, ASpeed, ADelay);
 end;
 
 //==============================================================================
@@ -1365,9 +2016,18 @@ end;
 // PS_Polyobj_DoorSlide
 //
 //==============================================================================
-function PS_Polyobj_DoorSlide(const po: integer; const speed: integer; const angle: integer; const dist: integer; const delay: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_DoorSlide(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer;
+  const ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.DoorSlide(po, speed, angle, dist, delay);
+  result := PS_SectorSpecials.Polyobjects.DoorSlide(APolyobject, ASpeed, AAngle, ADistance, ADelay);
+end;
+
+function PS_Polyobj_DoorSlide(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer;
+  const ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_DoorSlide(APolyobject, ASpeed, AAngle, ADistance, ADelay);
 end;
 
 //==============================================================================
@@ -1375,9 +2035,16 @@ end;
 // PS_Polyobj_DoorSwing
 //
 //==============================================================================
-function PS_Polyobj_DoorSwing(const po: integer; const speed: integer; const angle: integer; const delay: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_DoorSwing(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADelay: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.DoorSwing(po, speed, angle, delay);
+  result := PS_SectorSpecials.Polyobjects.DoorSwing(APolyobject, ASpeed, AAngle, ADelay);
+end;
+
+function PS_Polyobj_DoorSwing(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADelay: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_DoorSwing(APolyobject, ASpeed, AAngle, ADelay);
 end;
 
 //==============================================================================
@@ -1385,9 +2052,16 @@ end;
 // PS_Polyobj_Move
 //
 //==============================================================================
-function PS_Polyobj_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_Move(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.MoveBy(po, speed, angle, dist);
+  result := PS_SectorSpecials.Polyobjects.MoveBy(APolyobject, ASpeed, AAngle, ADistance);
+end;
+
+function PS_Polyobj_Move(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_Move(APolyobject, ASpeed, AAngle, ADistance);
 end;
 
 //==============================================================================
@@ -1395,9 +2069,16 @@ end;
 // PS_Polyobj_MoveTimes8
 //
 //==============================================================================
-function PS_Polyobj_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_MoveTimes8(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.MoveTimes8(po, speed, angle, dist);
+  result := PS_SectorSpecials.Polyobjects.MoveTimes8(APolyobject, ASpeed, AAngle, ADistance);
+end;
+
+function PS_Polyobj_MoveTimes8(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_MoveTimes8(APolyobject, ASpeed, AAngle, ADistance);
 end;
 
 //==============================================================================
@@ -1405,9 +2086,16 @@ end;
 // PS_Polyobj_OR_Move
 //
 //==============================================================================
-function PS_Polyobj_OR_Move(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_OR_Move(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.MoveOverride(po, speed, angle, dist);
+  result := PS_SectorSpecials.Polyobjects.MoveOverride(APolyobject, ASpeed, AAngle, ADistance);
+end;
+
+function PS_Polyobj_OR_Move(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_OR_Move(APolyobject, ASpeed, AAngle, ADistance);
 end;
 
 //==============================================================================
@@ -1415,9 +2103,16 @@ end;
 // PS_Polyobj_OR_MoveTimes8
 //
 //==============================================================================
-function PS_Polyobj_OR_MoveTimes8(const po: integer; const speed: integer; const angle: integer; const dist: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_OR_MoveTimes8(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.MoveTimes8Override(po, speed, angle, dist);
+  result := PS_SectorSpecials.Polyobjects.MoveTimes8Override(APolyobject, ASpeed, AAngle, ADistance);
+end;
+
+function PS_Polyobj_OR_MoveTimes8(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer; const ADistance: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_OR_MoveTimes8(APolyobject, ASpeed, AAngle, ADistance);
 end;
 
 //==============================================================================
@@ -1425,9 +2120,15 @@ end;
 // PS_Polyobj_OR_RotateLeft
 //
 //==============================================================================
-function PS_Polyobj_OR_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_OR_RotateLeft(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.RotateLeftOverride(po, speed, angle);
+  result := PS_SectorSpecials.Polyobjects.RotateLeftOverride(APolyobject, ASpeed, AAngle);
+end;
+
+function PS_Polyobj_OR_RotateLeft(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_OR_RotateLeft(APolyobject, ASpeed, AAngle);
 end;
 
 //==============================================================================
@@ -1435,9 +2136,15 @@ end;
 // PS_Polyobj_OR_RotateRight
 //
 //==============================================================================
-function PS_Polyobj_OR_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_OR_RotateRight(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.RotateRightOverride(po, speed, angle);
+  result := PS_SectorSpecials.Polyobjects.RotateRightOverride(APolyobject, ASpeed, AAngle);
+end;
+
+function PS_Polyobj_OR_RotateRight(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_OR_RotateRight(APolyobject, ASpeed, AAngle);
 end;
 
 //==============================================================================
@@ -1445,9 +2152,15 @@ end;
 // PS_Polyobj_RotateLeft
 //
 //==============================================================================
-function PS_Polyobj_RotateLeft(const po: integer; const speed: integer; const angle: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_RotateLeft(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.RotateLeft(po, speed, angle);
+  result := PS_SectorSpecials.Polyobjects.RotateLeft(APolyobject, ASpeed, AAngle);
+end;
+
+function PS_Polyobj_RotateLeft(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_RotateLeft(APolyobject, ASpeed, AAngle);
 end;
 
 //==============================================================================
@@ -1455,9 +2168,15 @@ end;
 // PS_Polyobj_RotateRight
 //
 //==============================================================================
-function PS_Polyobj_RotateRight(const po: integer; const speed: integer; const angle: integer): boolean;
+class function TScriptMapImports.PS_Polyobj_RotateRight(
+  const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
 begin
-  result := PS_SectorSpecials.Polyobjects.RotateRight(po, speed, angle);
+  result := PS_SectorSpecials.Polyobjects.RotateRight(APolyobject, ASpeed, AAngle);
+end;
+
+function PS_Polyobj_RotateRight(const APolyobject: integer; const ASpeed: integer; const AAngle: integer): boolean;
+begin
+  Result := TScriptMapImports.PS_Polyobj_RotateRight(APolyobject, ASpeed, AAngle);
 end;
 
 end.
