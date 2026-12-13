@@ -39,6 +39,8 @@ type
     ///   (Com_StartupVariable), so that the latched variables take the value from the start
     /// </summary>
     class function IsSetCommand(const ALine: AnsiString): Boolean; static;
+    /// <summary>True for "safe" and "cvar_restart" (Com_SafeMode): q3config.cfg is not run</summary>
+    class function IsSafeCommand(const ALine: AnsiString): Boolean; static;
     /// <summary>The usage text, one line per entry</summary>
     class function Usage: TArray<string>; static;
   end;
@@ -74,6 +76,19 @@ begin
     if SameText(AWord, '-' + LName) then
       Exit(True);
   Result := False;
+end;
+
+class function TQ3CommandLine.IsSafeCommand(const ALine: AnsiString): Boolean;
+var
+  LName: string;
+  LSpace: Integer;
+begin
+  LSpace := Pos(' ', string(ALine));
+  if LSpace = 0 then
+    LName := string(ALine)
+  else
+    LName := Copy(string(ALine), 1, LSpace - 1);
+  Result := SameText(LName, 'safe') or SameText(LName, 'cvar_restart');
 end;
 
 class function TQ3CommandLine.IsSetCommand(const ALine: AnsiString): Boolean;

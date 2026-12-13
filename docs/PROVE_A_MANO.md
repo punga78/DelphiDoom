@@ -400,6 +400,14 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - console: `/bind w` risponde `"w" = "+forward"`; `/bindlist` elenca; `/bind x +moveup` e X salta; `/unbind x` e X non fa nulla; `/bind x "weapon 1;say ciao"` fa le due cose; `/bind zz a` dice `"zz" isn't a valid key`;
   - tenendo W premuto fare Alt+Tab e tornare: il giocatore e' **fermo**; lo stesso con Tab (il punteggio sparisce);
   - creare `<openarena>\baseoa\autoexec.cfg` con `bind w +back`: riavviando, W va **indietro**; cancellarlo e W torna avanti.
+- [ ] **Sensibilita', `centerview` e `q3config.cfg`** (aggiungere al comando `-fs_homepath C:\Temp\q3home`, cartella vuota):
+  - all'avvio `couldn't exec q3config.cfg`; chiudendo senza aver cambiato nulla `C:\Temp\q3home\baseoa\q3config.cfg` **non** compare;
+  - in console `/sensitivity` risponde 5; `/set sensitivity 15` rende il mouse tre volte piu' veloce, `/set sensitivity 5` torna come prima; `/set m_pitch -0.022` inverte su e giu' (poi `0.022`); `/set cl_run 0` fa camminare e Shift correre (poi `1`);
+  - **Fine** (`centerview`) con la vista inclinata la riporta all'orizzonte; con `/set cl_freelook 0` il mouse in avanti fa avanzare invece di inclinare (poi `1`);
+  - `/bind x +moveup`, `/unbind d`, `/set sensitivity 8`, **Esc**: il file c'e', comincia con `unbindall`, ha `bind x "+moveup"`, nessun `bind d` e `seta sensitivity "8"`;
+  - riavviando lo stesso comando: `execing q3config.cfg`, X salta, D **non** fa nulla (scelta salvata), la sensibilita' e' 8; tutti gli altri tasti come nelle prove sopra;
+  - aggiungendo `+safe`: D torna a funzionare, X non salta, sensibilita' 5; cancellare il file per tornare come all'inizio;
+  - senza `-fs_homepath` il file sta in `%TEMP%\Quake3Server\baseoa\`; **nessun** `q3config.cfg` nella cartella dei dati di OpenArena.
 - [ ] **Console del client** (stessa esecuzione, senza `-frames`; tastiera italiana compresa):
   - il tasto **sotto Esc** (`\` sulla tastiera italiana, `` ` `` su quella US) apre la console sulla meta' alta (sfondo, linea rossa, `]` e cursore lampeggiante) e lo richiude; il carattere del tasto non compare nella riga; tenerlo premuto non la fa lampeggiare;
   - scrivere: lettere, maiuscole, spazi, `@ # [ ]` con AltGr, lettere accentate; Backspace, Canc, frecce, Home, Fine; una riga piu' lunga dello schermo scorre e il cursore resta visibile;

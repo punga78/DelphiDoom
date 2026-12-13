@@ -68,6 +68,9 @@ type
       FLastSnapshot: Integer;
       FEntities: Integer;
       FCommands: IQ3UserCmdSource;
+      // ps.delta_angles[PITCH] of the last snapshot and the gamestate it came with
+      FDeltaPitch: Integer;
+      FDeltaGamestate: Integer;
     procedure AddWalkCommand;
     procedure AddSourceCommand(AMilliseconds: Integer);
     procedure CountSnapshot;
@@ -103,7 +106,8 @@ type
 implementation
 
 uses
-  DelphiDoom.Net.Q3.Factory, DelphiDoom.Q3Host.Client.Types, DelphiDoom.Q3Host.ClientMessageSink,
+  DelphiDoom.Net.Q3.Factory, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.Client.Types,
+  DelphiDoom.Q3Host.ClientMessageSink,
   DelphiDoom.Net.Q3.ServerMessage.Intf, DelphiDoom.Quake3.Types;
 
 { TQ3DummyClient }
@@ -168,6 +172,9 @@ begin
   LContext.Weapon := FState.UserCmdValue;
   LContext.Sensitivity := FState.Sensitivity;
   LContext.Gamestate := FState.GamestateCount;
+  // cl.snap goes away with CL_ClearState
+  if FDeltaGamestate = LContext.Gamestate then
+    LContext.DeltaPitch := FDeltaPitch;
   FState.AddUserCommand(FCommands.CreateCommand(LContext));
 end;
 
@@ -175,6 +182,7 @@ procedure TQ3DummyClient.CountSnapshot;
 var
   LNumber, LTime: Integer;
   LSnapshot: TQ3HostSnapshot;
+  LPlayer: ^TQ3PlayerState;
 begin
   FState.CurrentSnapshotNumber(LNumber, LTime);
   if (LNumber <> FLastSnapshot) and FState.TryGetSnapshot(LNumber, LSnapshot) then
@@ -182,6 +190,9 @@ begin
     FLastSnapshot := LNumber;
     Inc(FSnapshots);
     FEntities := LSnapshot.NumEntities;
+    LPlayer := @LSnapshot.PlayerState;
+    FDeltaPitch := LPlayer.DeltaAngles[0];
+    FDeltaGamestate := FState.GamestateCount;
   end;
 end;
 

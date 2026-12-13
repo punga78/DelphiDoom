@@ -65,6 +65,8 @@ type
     Sensitivity: Single;
     /// <summary>Counts the gamestates: a new one clears the view angles</summary>
     Gamestate: Integer;
+    /// <summary>ps.delta_angles[PITCH] of the last snapshot (IN_CenterView)</summary>
+    DeltaPitch: Integer;
   end;
 
 implementation

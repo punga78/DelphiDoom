@@ -24,9 +24,9 @@ uses
 
 type
   /// <summary>
-  ///   CL_CreateCmd with the default values of the cvars (cl_run 1, sensitivity 5, m_yaw and m_pitch 0.022,
-  ///   cl_yawspeed and cl_pitchspeed 140) from the buttons the bindings press. The events of the window have no
-  ///   time, so a button let go during the frame counts as half of it (what the C does without a time)
+  ///   CL_CreateCmd from the buttons the bindings press, with the cvars of the client read at every command. The
+  ///   events of the window have no time, so a button let go during the frame counts as half of it (what the C does
+  ///   without a time). There is no joystick (CL_JoystickMove) and no cl_showmouserate
   /// </summary>
   TQ3UserCmdBuilder = class(TInterfacedObject, IQ3UserCmdSource)
   strict private
@@ -35,6 +35,13 @@ type
     FMouse: IQ3MouseLook;
     FConsole: IQ3ConsoleState;
     FChat: IQ3ChatState;
+    FSettings: IQ3MoveSettings;
+    FCentering: IQ3ViewCentering;
+    // the settings of the command being made
+    FMove: TQ3MoveSettings;
+    FPreviousX: Integer;
+    FPreviousY: Integer;
+    FMouseLookHeld: Boolean;
     FYaw: Single;
     FPitch: Single;
     FGamestate: Integer;
@@ -43,17 +50,20 @@ type
     procedure AdjustAngles(AMilliseconds: Integer);
     procedure CommandButtons(var ACommand: TQ3UserCmd);
     procedure KeyMove(var ACommand: TQ3UserCmd);
-    procedure MouseMove(var ACommand: TQ3UserCmd; ASensitivity: Single);
-    class function ClampChar(AValue: Integer): ShortInt; static;
+    procedure MouseMove(var ACommand: TQ3UserCmd; ASensitivity: Single; AMilliseconds: Integer);
+    function IsCenteringAsked: Boolean;
+    class function ClampChar(AValue: Single): ShortInt; static;
     class function AngleToShort(AAngle: Single): Integer; static;
   public
     /// <summary>
     ///   AKeys says whether any key is down, AButtons what the bindings pressed; AMouse may be nil (no mouse);
     ///   AConsole is the console of the window and AChat its chat line (nil: there is none); both make the player
-    ///   "talking", only the console stops the mouse. EArgumentNilException if AKeys or AButtons is nil
+    ///   "talking", only the console stops the mouse. ASettings are the cvars (nil: the values they are born with)
+    ///   and ACentering the "centerview" command (nil: none). EArgumentNilException if AKeys or AButtons is nil
     /// </summary>
     constructor Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState; const AMouse: IQ3MouseLook;
-      const AConsole: IQ3ConsoleState = nil; const AChat: IQ3ChatState = nil);
+      const AConsole: IQ3ConsoleState = nil; const AChat: IQ3ChatState = nil; const ASettings: IQ3MoveSettings = nil;
+      const ACentering: IQ3ViewCentering = nil);
     /// <summary>The view angles start from 0 again with every gamestate (CL_ClearState)</summary>
     function CreateCommand(const AContext: TQ3CommandContext): TQ3HostUserCmd;
   end;
@@ -74,18 +84,12 @@ const
   WALK_SPEED = 64;
   MAXIMUM_FRAME_MILLISECONDS = 200;
   MAXIMUM_PITCH_STEP = 90;
-  MOUSE_SENSITIVITY = 5;
-  MOUSE_YAW = 0.022;
-  MOUSE_PITCH = 0.022;
-  MOUSE_SIDE = 0.25;
-  MOUSE_FORWARD = 0.25;
-  TURN_SPEED = 140;
-  TURN_SPEED_KEY = 1.5;
 
 { TQ3UserCmdBuilder }
 
 constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState;
-  const AMouse: IQ3MouseLook; const AConsole: IQ3ConsoleState; const AChat: IQ3ChatState);
+  const AMouse: IQ3MouseLook; const AConsole: IQ3ConsoleState; const AChat: IQ3ChatState;
+  const ASettings: IQ3MoveSettings; const ACentering: IQ3ViewCentering);
 begin
   inherited Create;
   if not Assigned(AKeys) then
@@ -97,6 +101,8 @@ begin
   FMouse := AMouse;
   FConsole := AConsole;
   FChat := AChat;
+  FSettings := ASettings;
+  FCentering := ACentering;
 end;
 
 // cls.keyCatchers of the window: the console or the chat line
@@ -110,19 +116,28 @@ begin
   Result := Assigned(FConsole) and FConsole.IsOpen;
 end;
 
-class function TQ3UserCmdBuilder.ClampChar(AValue: Integer): ShortInt;
+// (int) and then ClampChar; clamped as a float, so that a huge cvar does not leave the integers
+class function TQ3UserCmdBuilder.ClampChar(AValue: Single): ShortInt;
 begin
-  if AValue < Low(ShortInt) then
+  if AValue <= Low(ShortInt) then
     Result := Low(ShortInt)
-  else if AValue > High(ShortInt) then
+  else if AValue >= High(ShortInt) then
     Result := High(ShortInt)
   else
-    Result := AValue;
+    Result := Trunc(AValue);
 end;
 
 class function TQ3UserCmdBuilder.AngleToShort(AAngle: Single): Integer;
+const
+  // beyond a 32 bit int the (int) of the x86 gives 0x80000000, whose low 16 bits are 0
+  INTEGER_LIMIT = 2147483648.0;
+var
+  LUnits: Double;
 begin
-  Result := Trunc(AAngle * 65536 / 360) and $FFFF;
+  LUnits := AAngle * 65536 / 360;
+  if Abs(LUnits) >= INTEGER_LIMIT then
+    Exit(0);
+  Result := Trunc(LUnits) and $FFFF;
 end;
 
 procedure TQ3UserCmdBuilder.AdjustAngles(AMilliseconds: Integer);
@@ -131,14 +146,14 @@ var
 begin
   LSpeed := 0.001 * AMilliseconds;
   if FButtons.IsActive(qbSpeed) then
-    LSpeed := LSpeed * TURN_SPEED_KEY;
+    LSpeed := LSpeed * FMove.AngleSpeedKey;
   if not FButtons.IsActive(qbStrafe) then
   begin
-    FYaw := FYaw - LSpeed * TURN_SPEED * FButtons.State(qbTurnRight);
-    FYaw := FYaw + LSpeed * TURN_SPEED * FButtons.State(qbTurnLeft);
+    FYaw := FYaw - LSpeed * FMove.YawSpeed * FButtons.State(qbTurnRight);
+    FYaw := FYaw + LSpeed * FMove.YawSpeed * FButtons.State(qbTurnLeft);
   end;
-  FPitch := FPitch - LSpeed * TURN_SPEED * FButtons.State(qbLookUp);
-  FPitch := FPitch + LSpeed * TURN_SPEED * FButtons.State(qbLookDown);
+  FPitch := FPitch - LSpeed * FMove.PitchSpeed * FButtons.State(qbLookUp);
+  FPitch := FPitch + LSpeed * FMove.PitchSpeed * FButtons.State(qbLookDown);
 end;
 
 // CL_CmdButtons
@@ -164,9 +179,10 @@ var
   LSide: Integer;
   LUp: Integer;
 begin
-  // cl_run is 1: the speed key walks
-  LSpeed := RUN_SPEED;
-  if FButtons.IsActive(qbSpeed) then
+  // in_speed.active ^ cl_run->integer: with cl_run the speed key walks, without it runs
+  if (Ord(FButtons.IsActive(qbSpeed)) xor FMove.Run) <> 0 then
+    LSpeed := RUN_SPEED
+  else
   begin
     ACommand.Buttons := ACommand.Buttons or BUTTON_WALKING;
     LSpeed := WALK_SPEED;
@@ -189,10 +205,11 @@ begin
   ACommand.UpMove := ClampChar(LUp);
 end;
 
-procedure TQ3UserCmdBuilder.MouseMove(var ACommand: TQ3UserCmd; ASensitivity: Single);
+procedure TQ3UserCmdBuilder.MouseMove(var ACommand: TQ3UserCmd; ASensitivity: Single; AMilliseconds: Integer);
 var
   LDeltaX: Integer;
   LDeltaY: Integer;
+  LRate: Single;
   LScale: Single;
   LX: Single;
   LY: Single;
@@ -202,24 +219,51 @@ begin
   FMouse.Read(LDeltaX, LDeltaY);
   // read and thrown away while the console is down, or closing it would turn by all that was moved meanwhile
   if IsConsoleOpen then
+  begin
+    FPreviousX := 0;
+    FPreviousY := 0;
     Exit;
-  // the sensitivity of cgame scales it (the field of view of a zoom); no acceleration, no smoothing
-  LScale := MOUSE_SENSITIVITY * ASensitivity;
-  LX := LDeltaX * LScale;
-  LY := LDeltaY * LScale;
+  end;
+  LX := LDeltaX;
+  LY := LDeltaY;
+  // mouse smoothing: the mean of this reading and the one before
+  if FMove.MouseFilter then
+  begin
+    LX := (LDeltaX + FPreviousX) * 0.5;
+    LY := (LDeltaY + FPreviousY) * 0.5;
+  end;
+  FPreviousX := LDeltaX;
+  FPreviousY := LDeltaY;
+  LRate := 0;
+  if AMilliseconds > 0 then
+    LRate := Sqrt(LX * LX + LY * LY) / AMilliseconds;
+  // the sensitivity of cgame scales it (the field of view of a zoom)
+  LScale := (FMove.Sensitivity + LRate * FMove.MouseAccel) * ASensitivity;
+  LX := LX * LScale;
+  LY := LY * LScale;
   if (LX = 0) and (LY = 0) then
     Exit;
-  // freelook, unless the strafe key turns the mouse into movement
+  // the strafe key turns the mouse into movement
   if FButtons.IsActive(qbStrafe) then
-  begin
-    ACommand.RightMove := ClampChar(Trunc(ACommand.RightMove + MOUSE_SIDE * LX));
-    ACommand.ForwardMove := ClampChar(Trunc(ACommand.ForwardMove - MOUSE_FORWARD * LY));
-  end
+    ACommand.RightMove := ClampChar(ACommand.RightMove + FMove.MouseSide * LX)
   else
-  begin
-    FYaw := FYaw - MOUSE_YAW * LX;
-    FPitch := FPitch + MOUSE_PITCH * LY;
-  end;
+    FYaw := FYaw - FMove.MouseYaw * LX;
+  if (FButtons.IsActive(qbMouseLook) or (FMove.FreeLook <> 0)) and not FButtons.IsActive(qbStrafe) then
+    FPitch := FPitch + FMove.MousePitch * LY
+  else
+    ACommand.ForwardMove := ClampChar(ACommand.ForwardMove - FMove.MouseForward * LY);
+end;
+
+// the "centerview" command, and IN_MLookUp: "-mlook" without freelook centres the view too
+function TQ3UserCmdBuilder.IsCenteringAsked: Boolean;
+var
+  LReleased: Boolean;
+begin
+  LReleased := (FMouseLookHeld or FButtons.WasPressed(qbMouseLook)) and not FButtons.IsActive(qbMouseLook);
+  FMouseLookHeld := FButtons.IsActive(qbMouseLook);
+  Result := Assigned(FCentering) and FCentering.TakeRequest;
+  if LReleased and (FMove.FreeLook = 0) then
+    Result := True;
 end;
 
 function TQ3UserCmdBuilder.CreateCommand(const AContext: TQ3CommandContext): TQ3HostUserCmd;
@@ -237,12 +281,19 @@ begin
   LMilliseconds := AContext.Milliseconds;
   if LMilliseconds > MAXIMUM_FRAME_MILLISECONDS then
     LMilliseconds := MAXIMUM_FRAME_MILLISECONDS;
+  if Assigned(FSettings) then
+    FMove := FSettings.Current
+  else
+    FMove := TQ3MoveSettings.Defaults;
+  // IN_CenterView runs from the command buffer, before CL_CreateCmd takes the old angles
+  if IsCenteringAsked then
+    FPitch := -(AContext.DeltaPitch * (360 / 65536));
   LOldPitch := FPitch;
   LCommand := Default(TQ3UserCmd);
   AdjustAngles(LMilliseconds);
   CommandButtons(LCommand);
   KeyMove(LCommand);
-  MouseMove(LCommand, AContext.Sensitivity);
+  MouseMove(LCommand, AContext.Sensitivity, LMilliseconds);
   // the angles must not wrap
   if FPitch - LOldPitch > MAXIMUM_PITCH_STEP then
     FPitch := LOldPitch + MAXIMUM_PITCH_STEP
