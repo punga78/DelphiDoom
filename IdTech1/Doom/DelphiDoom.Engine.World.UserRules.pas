@@ -239,7 +239,7 @@ begin
     if player.cheats and CF_LOWGRAVITY = 0 then
       if G_PlayingEngineVersion >= VERSION120 then
         if Psubsector_t(player.mo.subsector).sector.special and FRICTION_MASK <> 0 then
-          movefactor := P_GetMoveFactor(player.mo); //movefactor * 2;
+          movefactor := TPlayerExtrasRoutines.P_GetMoveFactor(player.mo); //movefactor * 2;
 
     // JVAL: 20211101 - Crouch
     if cmd_crouch > 0 then
@@ -337,7 +337,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.BeforeMove(const player: Pplayer_t);
 begin
-  P_AngleTarget(player);
+  TPlayerExtrasRoutines.P_AngleTarget(player);
 end;
 
 //==============================================================================
@@ -467,7 +467,7 @@ end;
 class procedure TUserGameRules.AtEnd(const player: Pplayer_t);
 begin
   if G_PlayingEngineVersion >= VERSION119 then
-    A_PlayerBreath(player);
+    TPlayerExtrasRoutines.A_PlayerBreath(player);
 end;
 
 end.

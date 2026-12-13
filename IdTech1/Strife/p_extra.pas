@@ -764,7 +764,7 @@ begin
   if actor.target.player = nil then
     Exit;
 
-  P_PlayerFaceMobj(actor.target.player, actor, actor.state.params.IntVal[0]);
+  TPlayerExtrasRoutines.P_PlayerFaceMobj(actor.target.player, actor, actor.state.params.IntVal[0]);
 end;
 
 //==============================================================================

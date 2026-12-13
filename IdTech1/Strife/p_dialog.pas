@@ -2049,7 +2049,7 @@ begin
 
   // face towards NPC's direction
   // JVAL: use DelphiDoom's P_PlayerFaceMobj function, turn towards dialogtalker in half second
-  P_PlayerFaceMobj(APlayer, dialogtalker, TICRATE div 2);
+  TPlayerExtrasRoutines.P_PlayerFaceMobj(APlayer, dialogtalker, TICRATE div 2);
 
   APlayer.nextfire := TTickState.LevelTime + TICRATE div 2;
 

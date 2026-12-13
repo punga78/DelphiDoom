@@ -604,7 +604,7 @@ begin
 
     if player.cheats and CF_LOWGRAVITY = 0 then
       if Psubsector_t(player.mo.subsector).sector.special and FRICTION_MASK <> 0 then
-        movefactor := P_GetMoveFactor(player.mo);
+        movefactor := TPlayerExtrasRoutines.P_GetMoveFactor(player.mo);
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.forwardmove <> 0) and
@@ -687,7 +687,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.BeforeMove(const player: Pplayer_t);
 begin
-  P_AngleTarget(player);
+  TPlayerExtrasRoutines.P_AngleTarget(player);
 end;
 
 //==============================================================================
@@ -698,7 +698,7 @@ end;
 class procedure TUserGameRules.AfterSector(const player: Pplayer_t; const cmd: Pticcmd_t);
 begin
   if not G_NeedsCompatibilityMode then
-    A_PlayerBreath(player);
+    TPlayerExtrasRoutines.A_PlayerBreath(player);
 
   // villsa [STRIFE] handle inventory input
   if cmd.buttons2 and (BT2_HEALTH or BT2_INVUSE or BT2_INVDROP) <> 0 then
