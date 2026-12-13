@@ -32,7 +32,7 @@ La riga di comando e' quella di Quake III: ogni parola che comincia per `+` apre
 
 ## Comandi della finestra
 
-Solo con `-glwindow` (cvar ai valori predefiniti: `cl_run 1`, `sensitivity 5`, `m_yaw` e `m_pitch 0.022`, `cl_yawspeed` e `cl_pitchspeed 140`). I tasti passano dai **bind** (vedi "Bind e file di configurazione"); questi sono quelli che il programma lega all'avvio:
+Solo con `-glwindow`. I tasti passano dai **bind** (vedi "Bind e file di configurazione"); questi sono quelli che il programma lega all'avvio:
 
 | Tasto | Azione |
 |---|---|
@@ -53,11 +53,13 @@ Solo con `-glwindow` (cvar ai valori predefiniti: `cl_run 1`, `sensitivity 5`, `
 
 La finestra attiva tiene il cursore (nascosto, chiuso nell'immagine); Alt+Tab lo libera. Si legge un comando per frame del server (`sv_fps`, 20 al secondo).
 
+**Cvar del mouse e della velocita'** (quelle di `CL_Init` lette da `cl_input.c`, `TQ3InputCvars`), nella console del client, lette a ogni comando: `cl_run 1` (con 0 si cammina e Shift corre), `sensitivity 5`, `cl_mouseAccel 0`, `cl_freelook 1` (con 0 il mouse in avanti muove invece di inclinare, finche' non si tiene `+mlook`, e lasciandolo la vista si centra), `m_pitch 0.022` (negativo inverte), `m_yaw 0.022`, `m_forward 0.25`, `m_side 0.25`, `m_filter 0` (media di due letture), `cl_yawspeed 140`, `cl_pitchspeed 140`, `cl_anglespeedkey 1.5`. **`centerview`** (`IN_CenterView`; Fine nel `default.cfg` di OpenArena) porta la vista a `-delta_angles` dell'ultimo snapshot.
+
 Il testo del bind va nel buffer della console del client all'arrivo dell'evento (anche con la ripetizione del tasto tenuto, come in `CL_KeyEvent`) e il buffer gira subito dopo i messaggi della finestra. `weapon`, `weapnext` e `weapprev` sono comandi di `cgame` (`CG_CONSOLE_COMMAND`); l'arma scelta torna nel comando utente con `CG_SETUSERCMDVALUE`.
 
 ### Bind e file di configurazione
 
-`bind tasto [comando]`, `unbind tasto`, `unbindall`, `bindlist` (`Key_Bind_f` e gli altri di `cl_keys.c`), nella console del client. La tabella e' una sola ed e' la stessa che `cgame` legge (`trap_Key_GetBinding`, `TQ3ClientKeys`). I nomi dei tasti sono quelli del C (`SPACE`, `CTRL`, `MOUSE1`, `MWHEELUP`, `F1`...; le lettere minuscole: `bind W` lega un tasto che non arriva mai, come nel C). Un comando `+nome` va come `+nome tasto 0` alla pressione e `-nome tasto 0` al rilascio; gli altri solo alla pressione. I comandi `+forward`, `+back`, `+moveleft`, `+moveright`, `+left`, `+right`, `+lookup`, `+lookdown`, `+moveup`, `+movedown`, `+speed`, `+strafe`, `+mlook` (non fa nulla: lo sguardo e' sempre libero), `+attack` e `+button0`..`+button14` sono quelli di `CL_InitInput`, con due tasti per pulsante; `+scores` e `+zoom` sono di `cgame`. Esc e il tasto della console non si legano. Quando la finestra perde il fuoco i tasti premuti si rilasciano (`Key_ClearStates`). Ogni bind vale solo per l'esecuzione: non si scrive `q3config.cfg`.
+`bind tasto [comando]`, `unbind tasto`, `unbindall`, `bindlist` (`Key_Bind_f` e gli altri di `cl_keys.c`), nella console del client. La tabella e' una sola ed e' la stessa che `cgame` legge (`trap_Key_GetBinding`, `TQ3ClientKeys`). I nomi dei tasti sono quelli del C (`SPACE`, `CTRL`, `MOUSE1`, `MWHEELUP`, `F1`...; le lettere minuscole: `bind W` lega un tasto che non arriva mai, come nel C). Un comando `+nome` va come `+nome tasto 0` alla pressione e `-nome tasto 0` al rilascio; gli altri solo alla pressione. I comandi `+forward`, `+back`, `+moveleft`, `+moveright`, `+left`, `+right`, `+lookup`, `+lookdown`, `+moveup`, `+movedown`, `+speed`, `+strafe`, `+mlook` (serve solo con `cl_freelook 0`), `+attack` e `+button0`..`+button14` sono quelli di `CL_InitInput`, con due tasti per pulsante; `+scores` e `+zoom` sono di `cgame`. Esc e il tasto della console non si legano. Quando la finestra perde il fuoco i tasti premuti si rilasciano (`Key_ClearStates`). Ogni bind vale solo per l'esecuzione: non si scrive `q3config.cfg`.
 
 All'avvio della finestra (`TQ3StartupConfig`), in quest'ordine:
 
@@ -68,9 +70,9 @@ All'avvio della finestra (`TQ3StartupConfig`), in quest'ordine:
 
 Tutto questo gira nella console del **client**: un `set g_gametype`, un `seta sv_*` o un `map` in `autoexec.cfg` non arrivano al server (nel C la console e' una sola); per il server si usa la riga di comando (`+set`, `+exec`).
 
-Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; `t` (`messagemode`) apre la chat (vedi "La chat"); Fine (`centerview`), F3, F11 e Pausa vanno al server, che non li conosce.
+Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; `t` (`messagemode`) apre la chat (vedi "La chat"); F3, F11 e Pausa vanno al server, che non li conosce.
 
-Differenze dal C: `q3config.cfg` e l'opzione `safe` non ci sono; un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT` (vedi "La chat"); `centerview` non c'e'.
+Differenze dal C: `q3config.cfg` e l'opzione `safe` non ci sono; un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT` (vedi "La chat"); non c'e' il joystick (`CL_JoystickMove`) ne' `cl_showmouserate`; con la console aperta il moto del mouse si butta.
 
 ### La chat
 
@@ -124,6 +126,8 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 | `CL_Connect_f`, `CL_CheckForResend`, `CL_WritePacket` | `TQ3DummyClient` sopra `TQ3ClientNetwork` |
 | `CL_KeyEvent`, `Key_ClearStates` (`cl_keys.c`) | `TQ3InputState` |
 | `CL_CreateCmd`, `CL_AdjustAngles`, `CL_CmdButtons`, `CL_KeyMove`, `CL_MouseMove` (`cl_input.c`) | `TQ3UserCmdBuilder` |
+| le cvar di input di `CL_Init` | `TQ3InputCvars` |
+| `IN_CenterView` | `TQ3CenterViewCommand` e `TQ3UserCmdBuilder` |
 | `CL_KeyEvent` (i bind), `CL_AddKeyUpCommands`, `Key_ClearStates`, rotella di `MainWndProc` | `TQ3KeyBindings` |
 | `MapKey`, `s_scantokey` | `TQ3KeyNumbers` |
 | `Key_Bind_f`, `Key_Unbind_f`, `Key_Unbindall_f`, `Key_Bindlist_f` | `TQ3BindCommands` sopra `TQ3ClientKeys` (`Q3Host`) |
@@ -151,7 +155,7 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 ## Differenze dal C e cose non fatte
 
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
-- **Input**: `bind` e i file di configurazione solo con la finestra, niente cvar del client per mouse e velocita', niente joystick; `messagemode3` e `messagemode4` (chat a chi si ha nel mirino o a chi ha colpito) non ci sono; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
+- **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; `messagemode3` e `messagemode4` (chat a chi si ha nel mirino o a chi ha colpito) non ci sono; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
 - **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`**, `q3config.cfg` e i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
