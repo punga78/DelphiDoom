@@ -52,6 +52,7 @@ type
       var AOut: TGeoDrawVert); static;
     class procedure SampleSinglePatch(const ACtrl: array of TGeoDrawVert; ABaseColumn, ABaseRow, AWidth,
       AHorizontal, AVertical: Integer; var AOutVerts: TArray<TGeoDrawVert>); static;
+    class function Square(AValue: Single): Single; static; inline;
   public
     constructor Create; overload;
     /// <summary>A patch with room for a maximum number of columns and rows</summary>
@@ -85,7 +86,7 @@ type
 const
   NEIGHBORS: array[0..7] of TNeighbor = ((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1));
 
-function Square(AValue: Single): Single; inline;
+class function TGeoSurfacePatch.Square(AValue: Single): Single;
 begin
   Result := AValue * AValue;
 end;

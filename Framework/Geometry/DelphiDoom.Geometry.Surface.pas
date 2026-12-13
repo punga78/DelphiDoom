@@ -41,6 +41,15 @@ type
   ///   the original (<c>idList</c>) are dynamic arrays whose length is the number of elements.
   /// </summary>
   TGeoSurface = class
+    strict private
+      type
+        TIntegerPair = array[0..1] of Integer;
+    strict private
+      class function SignBit(AValue: Integer): Integer; static; inline;
+      class function UpdateVertexIndex(var AIndexNum: TIntegerPair; const ARemap, ACopyIndex: TArray<Integer>;
+        AVertexNumber: Integer): Integer; static;
+      class procedure PutInteger(var ABuffer: TArray<Integer>; var ACount: Integer; AValue: Integer); static;
+      class procedure FillMinusOne(var AValues: TArray<Integer>; ACount: Integer); static;
   strict protected
     FVerts: TArray<TGeoDrawVert>;
     /// <summary>Three references to vertices for each triangle</summary>
@@ -112,21 +121,18 @@ implementation
 uses
   DelphiDoom.Geometry.Types, DelphiDoom.Geometry.FloatMath, DelphiDoom.Geometry.Pluecker;
 
-type
-  TIntegerPair = array[0..1] of Integer;
-
 const
   SIDE_FRONT = PLANESIDE_FRONT;
   SIDE_BACK = PLANESIDE_BACK;
   SIDE_ON = PLANESIDE_ON;
 
-function SignBit(AValue: Integer): Integer; inline;
+class function TGeoSurface.SignBit(AValue: Integer): Integer;
 begin
   Result := Integer(TGeoMath.IntSignBitSet(AValue));
 end;
 
 /// <summary>UpdateVertexIndex of Surface.cpp: the new number of a vertex, assigned on first use</summary>
-function UpdateVertexIndex(var AIndexNum: TIntegerPair; const ARemap, ACopyIndex: TArray<Integer>;
+class function TGeoSurface.UpdateVertexIndex(var AIndexNum: TIntegerPair; const ARemap, ACopyIndex: TArray<Integer>;
   AVertexNumber: Integer): Integer;
 var
   LSide: Integer;
@@ -139,7 +145,7 @@ begin
   Result := ARemap[AVertexNumber];
 end;
 
-procedure PutInteger(var ABuffer: TArray<Integer>; var ACount: Integer; AValue: Integer);
+class procedure TGeoSurface.PutInteger(var ABuffer: TArray<Integer>; var ACount: Integer; AValue: Integer);
 begin
   if ACount >= Length(ABuffer) then
     SetLength(ABuffer, Length(ABuffer) * 2 + 16);
@@ -147,7 +153,7 @@ begin
   Inc(ACount);
 end;
 
-procedure FillMinusOne(var AValues: TArray<Integer>; ACount: Integer);
+class procedure TGeoSurface.FillMinusOne(var AValues: TArray<Integer>; ACount: Integer);
 var
   LIndex: Integer;
 begin
