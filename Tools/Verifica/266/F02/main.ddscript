@@ -1,0 +1,679 @@
+uses all;
+
+// Issue #266, F02: campione largo delle funzioni e delle proprieta' che stanno nelle unit di IdTech1\ScriptEngine.
+// Ogni gruppo gira in un tic diverso: un errore di un gruppo non nasconde gli altri. Tutte le righe iniziano con 'PS: '.
+
+var
+  ticks: Integer;
+  actorKey: LongWord;
+  markerKey: LongWord;
+  events: Integer;
+
+procedure Say(const s: string);
+begin
+  Writeln('PS: ' + s);
+end;
+
+procedure N(const name: string; const v: Int64);
+begin
+  Say(name + '=' + IntToStr(v));
+end;
+
+procedure B(const name: string; const v: Boolean);
+begin
+  if v then
+    Say(name + '=T')
+  else
+    Say(name + '=F');
+end;
+
+procedure TestSystem;
+var
+  i1, i2: TIntegerArray;
+  l1, l2: TInt64Array;
+  w1, w2: TLongWordArray;
+  s1, s2: TSingleArray;
+  d1, d2: TDoubleArray;
+  e1, e2: TExtendedArray;
+  r: Integer;
+begin
+  Write('PS: ');
+  WriteFmt('write %d %s', [1, 'due']);
+  Writeln('');
+  OutputDebugString('debug');
+  OutputDebugStringFmt('debug %d', [2]);
+  Say(Format('format %d %s %.3f', [3, 'tre', 1.5]));
+  N('finesine', FineSine(1000));
+  N('finecosine', FineCosine(1000));
+  N('finetangent', FineTangent(1000));
+  Say(Format('tan=%.6f sin360=%.6f cos360=%.6f tan360=%.6f', [Tan(0.5), Sin360(30), Cos360(30), Tan360(30)]));
+  N('ifi', IFI(True, 4, 5));
+  Say(Format('iff=%.3f', [IFF(False, 1.25, 2.25)]));
+  Say('ifs=' + IFS(True, 'si', 'no'));
+  B('odd', Odd(7));
+  B('even', Even(7));
+  B('isprime', IsPrime(97));
+  r := RandomRange(5, 5);
+  N('randomrange', r);
+  N('p_random', P_Random);
+  B('inrange_i', IsIntegerInRange(3, 1, 5));
+  B('inrange_w', IsLongWordInRange(3, 1, 5));
+  B('inrange_s', IsSingleInRange(3, 1, 5));
+  B('inrange_f', IsFloatInRange(9, 1, 5));
+  B('inrange_d', IsDoubleInRange(3, 1, 5));
+  B('inrange_e', IsExtendedInRange(3, 1, 5));
+  SetArrayLength(i1, 1); i1[0] := 1;
+  SetArrayLength(i2, 1); i2[0] := 2;
+  i1 := MergeIntegerArrays(i1, i2);
+  N('merge_i', GetArrayLength(i1) * 100 + i1[1]);
+  SetArrayLength(l1, 1); l1[0] := 1;
+  SetArrayLength(l2, 1); l2[0] := 3;
+  l1 := MergeInt64Arrays(l1, l2);
+  N('merge_l', GetArrayLength(l1) * 100 + l1[1]);
+  SetArrayLength(w1, 1); w1[0] := 1;
+  SetArrayLength(w2, 1); w2[0] := 4;
+  w1 := MergeLongWordArrays(w1, w2);
+  N('merge_w', GetArrayLength(w1) * 100 + w1[1]);
+  SetArrayLength(s1, 1); s1[0] := 1;
+  SetArrayLength(s2, 1); s2[0] := 5;
+  s1 := MergeSingleArrays(s1, s2);
+  Say(Format('merge_s=%d %.2f', [GetArrayLength(s1), s1[1]]));
+  SetArrayLength(d1, 1); d1[0] := 1;
+  SetArrayLength(d2, 1); d2[0] := 6;
+  d1 := MergeDoubleArrays(d1, d2);
+  Say(Format('merge_d=%d %.2f', [GetArrayLength(d1), d1[1]]));
+  SetArrayLength(e1, 1); e1[0] := 1;
+  SetArrayLength(e2, 1); e2[0] := 7;
+  e1 := MergeExtendedArrays(e1, e2);
+  Say(Format('merge_e=%d %.2f', [GetArrayLength(e1), e1[1]]));
+  w1 := MergeActorArrays(w1, w2);
+  N('merge_actors', GetArrayLength(w1));
+end;
+
+procedure TestConsole;
+begin
+  N('getint', GetConsoleInt('screenblocks'));
+  B('setint', SetConsoleInt('screenblocks', 10));
+  N('getint2', GetConsoleInt('screenblocks'));
+  B('getbool', GetConsoleBool('autorunmode'));
+  B('setbool', SetConsoleBool('autorunmode', True));
+  B('getbool2', GetConsoleBool('autorunmode'));
+  Say('getstr=' + GetConsoleStr('screenblocks'));
+  B('setstr', SetConsoleStr('screenblocks', '11'));
+  Say('getstr2=' + GetConsoleStr('screenblocks'));
+  ConsoleCommand('screenblocks 10');
+end;
+
+procedure TestGlobals;
+begin
+  SetMapString('s', 'mappa');
+  SetMapInteger('i', 12);
+  SetMapFloat('f', 1.5);
+  SetWorldString('s', 'mondo');
+  SetWorldInteger('i', 34);
+  SetWorldFloat('f', 2.5);
+  Say('mapvar ' + GetMapString('s') + ' ' + IntToStr(GetMapInteger('i')) + ' ' + FloatToStr(GetMapFloat('f')));
+  Say('worldvar ' + GetWorldString('s') + ' ' + IntToStr(GetWorldInteger('i')) + ' ' + FloatToStr(GetWorldFloat('f')));
+  MapStrings['cs'] := 'classe';
+  MapIntegers['ci'] := 56;
+  MapFloats['cf'] := 3.5;
+  WorldStrings['cs'] := 'classemondo';
+  WorldIntegers['ci'] := 78;
+  WorldFloats['cf'] := 4.5;
+  Say('mapclass ' + MapStrings['cs'] + ' ' + IntToStr(MapIntegers['ci']) + ' ' + FloatToStr(MapFloats['cf']));
+  Say('worldclass ' + WorldStrings['cs'] + ' ' + IntToStr(WorldIntegers['ci']) + ' ' + FloatToStr(WorldFloats['cf']));
+  // comandi di console di psi_globals: le righe [NOME]=valore vanno in console
+  ConsoleCommand('setmapvar consolei 5');
+  ConsoleCommand('setmapvar consolef 5.5');
+  ConsoleCommand('setmapvar consoles due parole');
+  ConsoleCommand('setworldvar consolew 6');
+  ConsoleCommand('getmapvar consolei consolef consoles i s assente');
+  ConsoleCommand('getworldvar consolew i');
+  N('console_i', GetMapInteger('consolei'));
+  N('console_w', GetWorldInteger('consolew'));
+  // comando di ps_main: compila un file
+  ConsoleCommand('compilescript f02src.txt f02out.bin');
+end;
+
+procedure TestOverlayFunctions;
+begin
+  OverlayClear;
+  OverlayDrawPatch(300, 'STBAR', 0, 0);
+  OverlayDrawPatchStretched(300, 'STBAR', 10, 40, 100, 60);
+  OverlayDrawPixel(300, 255, 0, 0, 5, 5);
+  OverlayDrawRect(300, 0, 255, 0, 10, 70, 60, 90);
+  OverlayDrawLine(300, 0, 0, 255, 0, 100, 100, 130);
+  OverlayDrawText(300, 'funzione centro', 1, 160, 40);
+  OverlayDrawLeftText(300, 'funzione sinistra', 10, 50);
+  OverlayDrawRightText(300, 'funzione destra', 300, 60);
+  OverlayDrawCenterText(300, 'funzione centrata', 160, 70);
+end;
+
+procedure TestOverlayClass;
+begin
+  Overlay.DrawPatch(200, 'STBAR', 0, 20);
+  Overlay.DrawPatchStretched(200, 'STBAR', 120, 40, 200, 60);
+  Overlay.DrawPixel(200, 255, 255, 0, 8, 8);
+  Overlay.DrawRect(200, 0, 255, 255, 70, 70, 120, 90);
+  Overlay.DrawLine(200, 255, 0, 255, 100, 100, 200, 130);
+  Overlay.DrawText(200, 'classe centro', 1, 160, 80);
+  Overlay.DrawLeftText(200, 'classe sinistra', 10, 90);
+  Overlay.DrawRightText(200, 'classe destra', 300, 100);
+  Overlay.DrawCenterText(200, 'classe centrata', 160, 110);
+end;
+
+procedure TestOverlayCommands;
+begin
+  ConsoleCommand('overlaydrawtextleft 250 10 120 comando sinistra');
+  ConsoleCommand('overlaydrawtextright 250 300 130 comando destra');
+  ConsoleCommand('overlaydrawtextcenter 250 160 140 comando centro');
+  ConsoleCommand('overlaydrawpixel 250 12 12 255 128 0');
+  ConsoleCommand('overlaydrawrect 250 200 120 240 140 10 200 10');
+  ConsoleCommand('overlaydrawline 250 200 150 300 160 200 10 10');
+  ConsoleCommand('overlaydrawpatch 250 0 160 STBAR');
+  ConsoleCommand('overlaydrawpatchstretched 250 100 160 200 180 STBAR');
+end;
+
+procedure TestMap;
+var
+  x, y: Integer;
+begin
+  x := GetActorX(actorKey);
+  y := GetActorY(actorKey);
+  N('pointonlineside', P_PointOnLineSide(x, y, 3));
+  N('pointinsector', R_PointInSector(x, y));
+  N('pointinsubsector', R_PointInSubSector(x, y));
+  N('pointtoangle', R_PointToAngle(x, y));
+  N('pointtoangle2', R_PointToAngle2(0, 0, x, y));
+  N('pointtodist', R_PointToDist(x, y));
+  N('aproxdistance', P_AproxDistance(x, y));
+  N('texwidth', GetTextureWidth('STARTAN3'));
+  N('skill', GameSkill);
+  N('map', GameMap);
+end;
+
+procedure TestWorldClasses;
+var
+  i: Integer;
+begin
+  N('vertexes.count', Vertexes.Count);
+  N('sides.count', Sides.Count);
+  N('lines.count', Lines.Count);
+  N('sectors.count', Sectors.Count);
+  for i := 1 to 3 do
+  begin
+    N('vertex.id', Vertexes[i].ID);
+    N('vertex.x', Vertexes[i].X);
+    N('vertex.y', Vertexes[i].Y);
+    N('side.id', Sides[i].ID);
+    N('side.toptextureoffset', Sides[i].TopTextureOffset);
+    N('side.bottomtextureoffset', Sides[i].BottomTextureOffset);
+    N('side.midtextureoffset', Sides[i].MidTextureOffset);
+    N('side.textureoffset', Sides[i].TextureOffset);
+    N('side.rowoffset', Sides[i].RowOffset);
+    N('side.toprowoffset', Sides[i].TopRowOffset);
+    N('side.bottomrowoffset', Sides[i].BottomRowOffset);
+    N('side.midrowoffset', Sides[i].MidRowOffset);
+    Say('side.textures=' + Sides[i].TopTexture + ',' + Sides[i].BottomTexture + ',' + Sides[i].MiddleTexture);
+    N('side.sector', Sides[i].Sector.ID);
+    N('line.id', Lines[i].ID);
+    N('line.v1', Lines[i].Vertex1.ID);
+    N('line.v2', Lines[i].Vertex2.X);
+    N('line.dx', Lines[i].DX);
+    N('line.dy', Lines[i].DY);
+    N('line.special', Lines[i].Special);
+    N('line.args', Lines[i].Arg1 + Lines[i].Arg2 * 1000 + Lines[i].Arg3 * 1000000 + Lines[i].Arg4 + Lines[i].Arg5);
+    B('line.isblocking', Lines[i].IsBlocking);
+    B('line.isblockingmonsters', Lines[i].IsBlockingMonsters);
+    B('line.triggerscripts', Lines[i].TriggerScripts);
+{$IFNDEF HEXEN}
+    N('line.tag', Lines[i].Tag);
+    B('line.transparent', Lines[i].Transparent);
+{$ENDIF}
+    N('line.frontside', Lines[i].FrontSide.ID);
+    N('line.backside', Lines[i].BackSide.ID);
+    N('line.frontsector', Lines[i].FrontSector.ID);
+    N('line.backsector', Lines[i].BackSector.ID);
+    N('sector.id', Sectors[i].ID);
+    N('sector.floorheight', Sectors[i].FloorHeight);
+    N('sector.ceilingheight', Sectors[i].CeilingHeight);
+    Say('sector.pictures=' + Sectors[i].FloorPicture + ',' + Sectors[i].CeilingPicture);
+    N('sector.light', Sectors[i].LightLevel);
+    N('sector.special', Sectors[i].Special);
+    N('sector.tag', Sectors[i].Tag);
+    N('sector.numactors', Sectors[i].NumActors);
+    N('sector.actors', GetArrayLength(Sectors[i].Actors));
+    N('sector.numlines', Sectors[i].NumLines);
+    N('sector.lines', GetArrayLength(Sectors[i].Lines));
+    N('sector.flrangle', Sectors[i].FloorAngle);
+    N('sector.flranglex', Sectors[i].FloorAngleX);
+    N('sector.flrangley', Sectors[i].FloorAngleY);
+    N('sector.ceilangle', Sectors[i].CeilingAngle);
+    N('sector.ceilanglex', Sectors[i].CeilingAngleX);
+    N('sector.ceilangley', Sectors[i].CeilingAngleY);
+    B('sector.ripplefloor', Sectors[i].RippleFloor);
+    B('sector.rippleceiling', Sectors[i].RippleCeiling);
+    B('sector.interpolate', Sectors[i].Interpolate);
+    B('sector.fog', Sectors[i].Fog);
+    N('sector.gravity', Sectors[i].Gravity);
+    N('sector.windthrust', Sectors[i].WindThrust);
+    N('sector.windangle', Sectors[i].WindAngle);
+    N('sector.midsector', Sectors[i].MidSector.ID);
+    N('sector.slopesector', Sectors[i].SlopeSector.ID);
+{$IFDEF DOOM_OR_STRIFE}
+    N('sector.floorxoffset', Sectors[i].FloorXOffset);
+    N('sector.flooryoffset', Sectors[i].FloorYOffset);
+    N('sector.ceilingxoffset', Sectors[i].CeilingXOffset);
+    N('sector.ceilingyoffset', Sectors[i].CeilingYOffset);
+{$ENDIF}
+  end;
+  N('sector.invalid', Sectors[100000].ID);
+  N('line.invalid', Lines[-1].ID);
+end;
+
+procedure TestWorldWrites;
+var
+  i: Integer;
+begin
+  i := 4;
+  Sides[i].TopTextureOffset := 1;
+  Sides[i].BottomTextureOffset := 2;
+  Sides[i].MidTextureOffset := 3;
+  Sides[i].TextureOffset := 4 * 65536;
+  Sides[i].RowOffset := 5 * 65536;
+  Sides[i].TopRowOffset := 6;
+  Sides[i].BottomRowOffset := 7;
+  Sides[i].MidRowOffset := 8;
+  Sides[i].TopTexture := 'STARTAN3';
+  Sides[i].BottomTexture := 'STARTAN3';
+  Sides[i].MiddleTexture := 'STARTAN3';
+  Say('w.side=' + Sides[i].TopTexture + ',' + IntToStr(Sides[i].TextureOffset) + ',' + IntToStr(Sides[i].BottomRowOffset));
+  Lines[i].Special := 0;
+  Lines[i].Arg1 := 1;
+  Lines[i].Arg2 := 2;
+  Lines[i].Arg3 := 3;
+  Lines[i].Arg4 := 4;
+  Lines[i].Arg5 := 5;
+  Lines[i].IsBlocking := Lines[i].IsBlocking;
+  Lines[i].IsBlockingMonsters := Lines[i].IsBlockingMonsters;
+  Lines[i].TriggerScripts := True;
+{$IFNDEF HEXEN}
+  Lines[i].Tag := 7;
+  Lines[i].Transparent := True;
+  N('w.line.tag', Lines[i].Tag);
+  B('w.line.transparent', Lines[i].Transparent);
+{$ENDIF}
+  N('w.line.args', Lines[i].Arg1 + Lines[i].Arg2 + Lines[i].Arg3 + Lines[i].Arg4 + Lines[i].Arg5);
+  Sectors[i].FloorHeight := Sectors[i].FloorHeight + 65536;
+  Sectors[i].CeilingHeight := Sectors[i].CeilingHeight - 65536;
+  Sectors[i].FloorPicture := 'NUKAGE1';
+  Sectors[i].CeilingPicture := 'NUKAGE1';
+  Sectors[i].LightLevel := 123;
+  Sectors[i].Tag := 4321;
+  Sectors[i].FloorAngle := 111;
+  Sectors[i].FloorAngleX := 222;
+  Sectors[i].FloorAngleY := 333;
+  Sectors[i].CeilingAngle := 444;
+  Sectors[i].CeilingAngleX := 555;
+  Sectors[i].CeilingAngleY := 666;
+  Sectors[i].RippleFloor := True;
+  Sectors[i].RippleCeiling := True;
+  Sectors[i].Interpolate := False;
+  Sectors[i].Fog := True;
+  Sectors[i].Gravity := 32768;
+  Sectors[i].WindThrust := 10;
+  Sectors[i].WindAngle := 20;
+{$IFDEF DOOM_OR_STRIFE}
+  Sectors[i].FloorXOffset := 65536;
+  Sectors[i].FloorYOffset := 131072;
+  Sectors[i].CeilingXOffset := 196608;
+  Sectors[i].CeilingYOffset := 262144;
+{$ENDIF}
+  N('w.sector', Sectors[i].FloorHeight + Sectors[i].CeilingHeight + Sectors[i].LightLevel + Sectors[i].Tag);
+  N('w.sector.angles', Sectors[i].FloorAngle + Sectors[i].FloorAngleX + Sectors[i].FloorAngleY +
+    Sectors[i].CeilingAngle + Sectors[i].CeilingAngleX + Sectors[i].CeilingAngleY);
+  Sectors[5].MoveZ(65536);
+  Sectors[5].PlaySound('pistol');
+  Sectors[6].SetFloorSlope(0, 0, 0, 65536, 0, 0, 0, 65536, 0);
+  Sectors[6].SetCeilingSlope(0, 0, 8388608, 65536, 0, 8388608, 0, 65536, 8388608);
+  N('w.sector5', Sectors[5].FloorHeight);
+  // le linee con TriggerScripts fanno partire OnCrossLine/OnUseLine/OnShootLine nel pilota
+  for i := 0 to Lines.Count - 1 do
+    Lines[i].TriggerScripts := True;
+end;
+
+procedure TestMobjInfo;
+var
+  i, j: Integer;
+  t: array[0..3] of Integer;
+begin
+  N('mobjinfo.count', MobjInfo.Count);
+  t[0] := 0;
+  t[1] := 3;
+  t[2] := 11;
+  t[3] := -1;
+  for j := 0 to 3 do
+  begin
+    i := t[j];
+    Say('mi.strings ' + MobjInfo[i].Name + '|' + MobjInfo[i].SeeSound + '|' + MobjInfo[i].AttackSound + '|' +
+      MobjInfo[i].PainSound + '|' + MobjInfo[i].DeathSound + '|' + MobjInfo[i].ActiveSound + '|' +
+      MobjInfo[i].CustomSound1 + '|' + MobjInfo[i].CustomSound2 + '|' + MobjInfo[i].CustomSound3 + '|' +
+      MobjInfo[i].MeleeSound + '|' + MobjInfo[i].Obituary + '|' + MobjInfo[i].HitObituary + '|' + MobjInfo[i].RipSound);
+{$IFDEF STRIFE}
+    Say('mi.name2 ' + MobjInfo[i].Name2);
+{$ENDIF}
+    N('mi.InheritsFrom', MobjInfo[i].InheritsFrom);
+    N('mi.DoomEdNum', MobjInfo[i].DoomEdNum);
+    N('mi.SpawnState', MobjInfo[i].SpawnState);
+    N('mi.SpawnHealth', MobjInfo[i].SpawnHealth);
+    N('mi.SeeState', MobjInfo[i].SeeState);
+    N('mi.ReactionTime', MobjInfo[i].ReactionTime);
+    N('mi.PainState', MobjInfo[i].PainState);
+    N('mi.PainChance', MobjInfo[i].PainChance);
+    N('mi.MeleeState', MobjInfo[i].MeleeState);
+    N('mi.MissileState', MobjInfo[i].MissileState);
+    N('mi.DeathState', MobjInfo[i].DeathState);
+    N('mi.XdeathState', MobjInfo[i].XdeathState);
+    N('mi.Speed', MobjInfo[i].Speed);
+    N('mi.Radius', MobjInfo[i].Radius);
+    N('mi.Height', MobjInfo[i].Height);
+    N('mi.Mass', MobjInfo[i].Mass);
+    N('mi.Damage', MobjInfo[i].Damage);
+    B('mi.Flag', MobjInfo[i].Flag[1]);
+    B('mi.Flag70', MobjInfo[i].Flag[70]);
+    N('mi.RaiseState', MobjInfo[i].RaiseState);
+    N('mi.DropItem', MobjInfo[i].DropItem);
+    N('mi.MissileType', MobjInfo[i].MissileType);
+    N('mi.ExplosionDamage', MobjInfo[i].ExplosionDamage);
+    N('mi.ExplosionRadius', MobjInfo[i].ExplosionRadius);
+    N('mi.MeleeDamage', MobjInfo[i].MeleeDamage);
+    N('mi.RenderStyle', MobjInfo[i].RenderStyle);
+    N('mi.Alpha', MobjInfo[i].Alpha);
+    N('mi.HealState', MobjInfo[i].HealState);
+    N('mi.CrashState', MobjInfo[i].CrashState);
+    N('mi.CrushState', MobjInfo[i].CrushState);
+    N('mi.InteractState', MobjInfo[i].InteractState);
+    N('mi.MissileHeight', MobjInfo[i].MissileHeight);
+    N('mi.VSpeed', MobjInfo[i].VSpeed);
+    N('mi.MinMissileChance', MobjInfo[i].MinMissileChance);
+    N('mi.PushFactor', MobjInfo[i].PushFactor);
+    N('mi.Scale', MobjInfo[i].Scale);
+    N('mi.Gravity', MobjInfo[i].Gravity);
+    N('mi.FloatSpeed', MobjInfo[i].FloatSpeed);
+    N('mi.NormalSpeed', MobjInfo[i].NormalSpeed);
+    N('mi.FastSpeed', MobjInfo[i].FastSpeed);
+    N('mi.Gender', MobjInfo[i].Gender);
+    N('mi.MeleeRange', MobjInfo[i].MeleeRange);
+    N('mi.MaxStepHeight', MobjInfo[i].MaxStepHeight);
+    N('mi.MaxDropOffHeight', MobjInfo[i].MaxDropOffHeight);
+    N('mi.GibHealth', MobjInfo[i].GibHealth);
+    N('mi.MaxTargetRange', MobjInfo[i].MaxTargetRange);
+    N('mi.WeaveIndexXY', MobjInfo[i].WeaveIndexXY);
+    N('mi.WeaveIndexZ', MobjInfo[i].WeaveIndexZ);
+    N('mi.Friction', MobjInfo[i].Friction);
+    N('mi.SpriteDX', MobjInfo[i].SpriteDX);
+    N('mi.SpriteDY', MobjInfo[i].SpriteDY);
+    N('mi.InfightingGroup', MobjInfo[i].InfightingGroup);
+    N('mi.ProjectileGroup', MobjInfo[i].ProjectileGroup);
+    N('mi.SplashGroup', MobjInfo[i].SplashGroup);
+    N('mi.MeleeThreshold', MobjInfo[i].MeleeThreshold);
+  end;
+end;
+
+procedure DumpActor(const k: LongWord);
+begin
+  N('a.key', Actors[k].key);
+  Say('a.name=' + Actors[k].Name);
+  N('a.pos', Actors[k].X + Actors[k].Y + Actors[k].Z);
+  N('a.mom', Actors[k].MOMX + Actors[k].MOMY + Actors[k].MOMZ);
+  N('a.angle', Actors[k].Angle);
+  N('a.args', Actors[k].Arg1 + Actors[k].Arg2 + Actors[k].Arg3 + Actors[k].Arg4 + Actors[k].Arg5);
+  N('a.floorz', Actors[k].FloorZ);
+  N('a.ceilingz', Actors[k].CeilingZ);
+  N('a.health', Actors[k].Health);
+  N('a.height', Actors[k].Height);
+  N('a.mass', Actors[k].Mass);
+  N('a.speed', Actors[k].Speed);
+  N('a.state', Actors[k].State);
+  N('a.mobjtype', Actors[k].MobjType);
+  N('a.editornumber', Actors[k].EditorNumber);
+  N('a.spawnhealth', Actors[k].SpawnHealth);
+  N('a.painchance', Actors[k].PainChance);
+  N('a.friction', Actors[k].Friction);
+  N('a.gravity', Actors[k].Gravity);
+  N('a.special', Actors[k].Special);
+  N('a.player', Actors[k].Player);
+  N('a.dropitem', Actors[k].CustomDropItem);
+  N('a.sprite', Actors[k].SpriteDX + Actors[k].SpriteDY);
+  N('a.weave', Actors[k].WeaveIndexXY + Actors[k].WeaveIndexZ);
+  N('a.groups', Actors[k].InfightingGroup + Actors[k].ProjectileGroup + Actors[k].SplashGroup);
+  Say('a.strings=' + Actors[k].Translation + '|' + Actors[k].BloodColor + '|' + Actors[k].ActiveSound + '|' +
+    Actors[k].AttackSound + '|' + Actors[k].CustomSound1 + '|' + Actors[k].CustomSound2 + '|' +
+    Actors[k].CustomSound3 + '|' + Actors[k].DeathSound + '|' + Actors[k].MeleeSound + '|' + Actors[k].PainSound + '|' +
+    Actors[k].RipSound + '|' + Actors[k].SeeSound);
+  B('a.flag', Actors[k].Flag[1]);
+  N('a.custom', Actors[k].CustomParams['f02']);
+  N('a.sector', Actors[k].Sector.ID);
+  N('a.target', Actors[k].Target.key);
+  N('a.tracer', Actors[k].Tracer.key);
+  N('a.master', Actors[k].Master.key);
+end;
+
+procedure TestActorClasses;
+var
+  k: LongWord;
+  sec: Integer;
+begin
+  N('all', GetArrayLength(Actors.AllActors));
+  N('allmonsters', GetArrayLength(Actors.AllMonsters));
+  N('allmonstersalive', GetArrayLength(Actors.AllMonstersAlive));
+  N('allmonstersdead', GetArrayLength(Actors.AllMonstersDead));
+  N('allmissiles', GetArrayLength(Actors.AllMissiles));
+  sec := Actors[actorKey].Sector.ID;
+  N('allatsector', GetArrayLength(Actors.AllAtSector(sec)));
+  N('allatsectortag', GetArrayLength(Actors.AllAtSectorTag(0)));
+  N('alleditornumber', GetArrayLength(Actors.AllEditorNumber(2035)));
+  N('alltype', GetArrayLength(Actors.AllType(1)));
+  DumpActor(actorKey);
+  k := SpawnActorName(GetActorX(actorKey) + 64 * 65536, GetActorY(actorKey), GetActorZ(actorKey), 'Medikit');
+  DumpActor(k);
+  Actors[k].MOMX := 65536;
+  Actors[k].MOMY := 131072;
+  Actors[k].MOMZ := 196608;
+  Actors[k].Angle := 12345;
+  Actors[k].Arg1 := 1;
+  Actors[k].Arg2 := 2;
+  Actors[k].Arg3 := 3;
+  Actors[k].Arg4 := 4;
+  Actors[k].Arg5 := 5;
+  Actors[k].FloorZ := Actors[k].FloorZ;
+  Actors[k].CeilingZ := Actors[k].CeilingZ;
+  Actors[k].Health := 55;
+  Actors[k].Height := 32 * 65536;
+  Actors[k].Mass := 77;
+  Actors[k].Speed := 3;
+  Actors[k].PainChance := 9;
+  Actors[k].Friction := 1234;
+  Actors[k].Gravity := 32768;
+  Actors[k].Special := 0;
+  Actors[k].CustomDropItem := 2;
+  Actors[k].SpriteDX := 5;
+  Actors[k].SpriteDY := 6;
+  Actors[k].WeaveIndexXY := 7;
+  Actors[k].WeaveIndexZ := 8;
+  Actors[k].InfightingGroup := 1;
+  Actors[k].ProjectileGroup := 2;
+  Actors[k].SplashGroup := 3;
+  Actors[k].Translation := '';
+  Actors[k].BloodColor := Actors[k].BloodColor;
+  Actors[k].Flag[1] := True;
+  Actors[k].CustomParams['f02'] := 42;
+  Actors[k].Target := Actors[actorKey];
+  Actors[k].Tracer := Actors[actorKey];
+  Actors[k].Master := Actors[actorKey];
+  Actors[k].State := Actors[k].State;
+  Actors[k].X := Actors[k].X + 65536;
+  Actors[k].Y := Actors[k].Y + 65536;
+  Actors[k].Z := Actors[k].Z + 65536;
+  DumpActor(k);
+  Actors[k].SetPosition(Actors[k].X + 65536, Actors[k].Y, Actors[k].Z);
+  Actors[k].PlaySound('pistol');
+  DumpActor(k);
+  Actors[k].Remove;
+  N('all2', GetArrayLength(Actors.AllActors));
+end;
+
+procedure TestSpecials;
+var
+  i, t: Integer;
+begin
+  for i := 0 to 79 do
+    SetSectorTag(i mod GetSectorCount, 900 + i);
+  t := 900;
+  B('Ceiling_CrushAndRaise', Ceiling_CrushAndRaise(t + 0, 8, 10));
+  B('Ceiling_CrushRaiseAndStay', Ceiling_CrushRaiseAndStay(t + 1, 8, 10));
+  B('Ceiling_CrushStop', Ceiling_CrushStop(t + 0));
+  B('Ceiling_LowerAndCrush', Ceiling_LowerAndCrush(t + 2, 8, 10));
+  B('Ceiling_LowerByValue', Ceiling_LowerByValue(t + 3, 8, 16));
+  B('Ceiling_LowerByValueTimes8', Ceiling_LowerByValueTimes8(t + 4, 8, 2));
+  B('Ceiling_LowerToFloor', Ceiling_LowerToFloor(t + 5, 8));
+  B('Ceiling_LowerToHighestFloor', Ceiling_LowerToHighestFloor(t + 6, 8));
+  B('Ceiling_LowerToLowest', Ceiling_LowerToLowest(t + 7, 8));
+  B('Ceiling_MoveToValueAndCrush', Ceiling_MoveToValueAndCrush(t + 8, 8, 32, 10));
+  B('Ceiling_MoveToValue', Ceiling_MoveToValue(t + 9, 8, 32, 0));
+  B('Ceiling_MoveToValueTimes8', Ceiling_MoveToValueTimes8(t + 10, 8, 4, 0));
+  B('Ceiling_RaiseByValue', Ceiling_RaiseByValue(t + 11, 8, 16));
+  B('Ceiling_RaiseByValueTimes8', Ceiling_RaiseByValueTimes8(t + 12, 8, 2));
+  B('Ceiling_RaiseToHighestFloor', Ceiling_RaiseToHighestFloor(t + 13, 8));
+  B('Door_Close', Door_Close(t + 14, 16));
+  B('Door_CloseWaitOpen', Door_CloseWaitOpen(t + 15, 16, 35));
+  B('Door_Open', Door_Open(t + 16, 16));
+  B('Door_Raise', Door_Raise(t + 17, 16, 35));
+  B('FloorAndCeiling_LowerByValue', FloorAndCeiling_LowerByValue(t + 18, 8, 16));
+  B('FloorAndCeiling_LowerRaise', FloorAndCeiling_LowerRaise(t + 19, 8, 4));
+  B('FloorAndCeiling_RaiseByValue', FloorAndCeiling_RaiseByValue(t + 20, 8, 16));
+  B('Floor_CrushStop', Floor_CrushStop(t + 20));
+  B('Floor_LowerByValue', Floor_LowerByValue(t + 21, 8, 16));
+  B('Floor_LowerByValueTimes8', Floor_LowerByValueTimes8(t + 22, 8, 2));
+  B('Floor_LowerToHighest', Floor_LowerToHighest(t + 23, 8, 0));
+  B('Floor_LowerToLowestCeiling', Floor_LowerToLowestCeiling(t + 24, 8));
+  B('Floor_LowerToLowest', Floor_LowerToLowest(t + 25, 8));
+  B('Floor_LowerToNearest', Floor_LowerToNearest(t + 26, 8));
+  B('Floor_MoveToValue', Floor_MoveToValue(t + 27, 8, 32, 0));
+  B('Floor_MoveToValueTimes8', Floor_MoveToValueTimes8(t + 28, 8, 4, 0));
+  B('Floor_RaiseAndCrushDoom', Floor_RaiseAndCrushDoom(t + 29, 8, 10));
+  B('Floor_RaiseAndCrush', Floor_RaiseAndCrush(t + 30, 8, 10));
+  B('Floor_RaiseByTexture', Floor_RaiseByTexture(t + 31, 8));
+  B('Floor_RaiseByValue', Floor_RaiseByValue(t + 32, 8, 16));
+  B('Floor_RaiseByValueTimes8', Floor_RaiseByValueTimes8(t + 33, 8, 2));
+  B('Floor_RaiseInstant', Floor_RaiseInstant(t + 34, 0, 2));
+  B('Floor_LowerInstant', Floor_LowerInstant(t + 35, 0, 2));
+  B('Floor_RaiseToCeilingNoChange', Floor_RaiseToCeilingNoChange(t + 36, 8, 10, 8));
+  B('Floor_RaiseToHighest', Floor_RaiseToHighest(t + 37, 8));
+  B('Floor_RaiseToLowestCeiling', Floor_RaiseToLowestCeiling(t + 38, 8));
+  B('Floor_RaiseToNearest', Floor_RaiseToNearest(t + 39, 8));
+  B('Floor_ToCeilingInstantNoChange', Floor_ToCeilingInstantNoChange(t + 40, 10, 8));
+  B('Floor_Waggle', Floor_Waggle(t + 41, 16, 16, 0, 35));
+  B('Light_ChangeToValue', Light_ChangeToValue(t + 42, 200));
+  B('Light_Fade', Light_Fade(t + 43, 100, 35));
+  B('Light_Flicker', Light_Flicker(t + 44, 200, 50));
+  B('Light_ForceLightning', Light_ForceLightning);
+  B('Light_ForceLightningTics', Light_ForceLightningTics(35));
+  B('Light_Glow', Light_Glow(t + 45, 200, 50, 35));
+  B('Light_LowerByValue', Light_LowerByValue(t + 46, 40));
+  B('Light_MaxNeighbor', Light_MaxNeighbor(t + 47));
+  B('Light_MinNeighbor', Light_MinNeighbor(t + 48));
+  B('Light_RaiseByValue', Light_RaiseByValue(t + 49, 40));
+  B('Light_Strobe', Light_Strobe(t + 50, 200, 50, 10, 20));
+  B('Light_StrobeDoom', Light_StrobeDoom(t + 51, 10, 20));
+  B('Pillar_BuildAndCrush', Pillar_BuildAndCrush(t + 52, 8, 32));
+  B('Pillar_Build', Pillar_Build(t + 53, 8, 32));
+  B('Pillar_Open', Pillar_Open(t + 54, 8, 32, 32));
+  B('Plat_DownByValue', Plat_DownByValue(t + 55, 8, 35, 2));
+  B('Plat_DownWaitUpStay', Plat_DownWaitUpStay(t + 56, 8, 35));
+  B('Plat_DownWaitUpStayLip', Plat_DownWaitUpStayLip(t + 57, 8, 35, 8));
+  B('Plat_PerpetualRaise', Plat_PerpetualRaise(t + 58, 8, 35));
+  B('Plat_PerpetualRaiseLip', Plat_PerpetualRaiseLip(t + 59, 8, 35, 8));
+  B('Plat_UpByValue', Plat_UpByValue(t + 60, 8, 35, 2));
+  B('Plat_UpNearestWaitDownStay', Plat_UpNearestWaitDownStay(t + 61, 8, 35));
+  B('Plat_UpWaitDownStay', Plat_UpWaitDownStay(t + 62, 8, 35));
+end;
+
+event OnMapStart;
+begin
+  Say('MAPSTART');
+end;
+
+event OnPlayerEnter(const playerNO: integer);
+begin
+  actorKey := GetPlayerActor(playerNO);
+  N('playerenter', playerNO);
+  N('health', GetActorHealth(actorKey));
+  TActor(actorKey).Health := 190;
+  N('health2', GetActorHealth(actorKey));
+end;
+
+event OnTick(const tick: Integer);
+begin
+  ticks := ticks + 1;
+  if ticks = 3 then TestSystem;
+  if ticks = 5 then TestConsole;
+  if ticks = 7 then TestGlobals;
+  if ticks = 9 then TestOverlayFunctions;
+  if ticks = 11 then TestOverlayClass;
+  if ticks = 13 then TestOverlayCommands;
+  if ticks = 15 then TestMap;
+  if ticks = 17 then TestWorldClasses;
+  if ticks = 19 then TestMobjInfo;
+  if ticks = 21 then TestActorClasses;
+  if ticks = 23 then TestWorldWrites;
+  if ticks = 25 then
+    markerKey := SpawnActorName(GetActorX(actorKey), GetActorY(actorKey), GetActorZ(actorKey), 'F02Marker');
+  if ticks = 100 then TestSpecials;
+  if (ticks mod 100) = 0 then
+  begin
+    N('tick', tick);
+    N('events', events);
+    N('health3', GetActorHealth(actorKey));
+  end;
+end;
+
+event OnCrossLine(const actorKEY: LongWord; const lineNO: Integer; const oldside: Integer);
+begin
+  events := events + 1;
+  N('crossline', lineNO * 10 + oldside);
+end;
+
+event OnShootLine(const actorKEY: LongWord; const lineNO: Integer; const side: Integer);
+begin
+  events := events + 1;
+  N('shootline', lineNO * 10 + side);
+end;
+
+event OnUseLine(const actorKEY: LongWord; const lineNO: Integer; const side: Integer);
+begin
+  events := events + 1;
+  N('useline', lineNO * 10 + side);
+end;
+
+event OnActorDied(const actorKEY: LongWord; const killer: LongWord);
+begin
+  events := events + 1;
+  Say('died ' + GetActorName(actorKEY));
+end;
+
+event OnPlayerDied(const playerNO: integer; const killer: LongWord);
+begin
+  events := events + 1;
+  N('playerdied', playerNO);
+end;
+
+event OnTimerEverySecond(const second: Integer);
+begin
+  N('second', second);
+end;
+
+event OnTimerEveryMinute(const minute: integer);
+begin
+  N('minute', minute);
+end;

@@ -1,0 +1,6 @@
+uses all;
+
+// eseguito da A_RunScript dello stato di F02Marker: l'attore implicito e' il marcatore
+begin
+  Writeln('PS: RUNSCRIPT actor=' + IntToStr(Actors[Actor].MobjType));
+end.
