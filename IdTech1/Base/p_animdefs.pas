@@ -119,7 +119,7 @@ begin
       LAnim.tics := FrameDefs[LAnim.currentFrameDef].tics;
       if LAnim.tics > 255 then
       begin // Random tics
-        LAnim.tics := _SHR(LAnim.tics, 16) + P_Random mod _SHR(LAnim.tics and $ff00, 8);
+        LAnim.tics := _SHR(LAnim.tics, 16) + TEngineRandomRoutines.P_Random mod _SHR(LAnim.tics and $ff00, 8);
       end;
       if LAnim._type = ANIM_FLAT then
       begin

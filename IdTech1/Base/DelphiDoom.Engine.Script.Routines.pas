@@ -76,7 +76,7 @@ begin
   Result[ssrSin360] := @PS_Sin360;
   Result[ssrCos360] := @PS_Cos360;
   Result[ssrTan360] := @PS_Tan360;
-  Result[ssrP_Random] := @P_Random;
+  Result[ssrP_Random] := @TEngineRandomRoutines.P_Random;
   Result[ssrFormat] := @PS_Format;
   Result[ssrIsIntegerInRange] := @IsIntegerInRange;
   Result[ssrIsLongWordInRange] := @IsLongWordInRange;
@@ -102,15 +102,15 @@ end;
 
 class function TEngineScriptRoutines.FixedRoutines: TScriptFixedRoutines;
 begin
-  Result[sfrFixedMul] := @FixedMulEx;
-  Result[sfrFixedDiv] := @FixedDivEx;
-  Result[sfrFixedSqrt] := @FixedSqrt;
-  Result[sfrFloatToFixed] := @FloatToFixed;
-  Result[sfrDoubleToFixed] := @DoubleToFixed;
-  Result[sfrExtendedToFixed] := @ExtendedToFixed;
-  Result[sfrFixedToFloat] := @FixedToFloat;
-  Result[sfrFixedToDouble] := @FixedToDouble;
-  Result[sfrFixedToExtended] := @FixedToExtended;
+  Result[sfrFixedMul] := @TEngineFixedRoutines.FixedMulEx;
+  Result[sfrFixedDiv] := @TEngineFixedRoutines.FixedDivEx;
+  Result[sfrFixedSqrt] := @TEngineFixedRoutines.FixedSqrt;
+  Result[sfrFloatToFixed] := @TEngineFixedRoutines.FloatToFixed;
+  Result[sfrDoubleToFixed] := @TEngineFixedRoutines.DoubleToFixed;
+  Result[sfrExtendedToFixed] := @TEngineFixedRoutines.ExtendedToFixed;
+  Result[sfrFixedToFloat] := @TEngineFixedRoutines.FixedToFloat;
+  Result[sfrFixedToDouble] := @TEngineFixedRoutines.FixedToDouble;
+  Result[sfrFixedToExtended] := @TEngineFixedRoutines.FixedToExtended;
 end;
 
 end.

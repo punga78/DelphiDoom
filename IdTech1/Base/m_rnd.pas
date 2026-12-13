@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit m_rnd;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,115 +45,75 @@ uses
 //==============================================================================
 procedure M_ConfigureRandom(const ARandom: IGameRandom);
 
-//==============================================================================
-// M_Random
-//
-// Returns a number from 0 to 255,
-// from a lookup table.
-//
-//==============================================================================
-function M_Random: integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface, so the compiler produces the code it produced before
+  /// </summary>
+  TEngineRandomRoutines = class sealed
+  public
+    /// <summary>
+    ///   A number from 0 to 255 from the table of the menu
+    /// </summary>
+    class function M_Random: integer; static;
+    /// <summary>
+    ///   The next number of the generator of the game logic (demos depend on it)
+    /// </summary>
+    class function P_Random: integer; static;
+    /// <summary>
+    ///   The next number of the generator outside the compatible sequence
+    /// </summary>
+    class function N_Random: integer; static;
+    /// <summary>
+    ///   An unpredictable number
+    /// </summary>
+    class function I_Random: integer; static;
+    /// <summary>
+    ///   The next number of the system generator
+    /// </summary>
+    class function Sys_Random: integer; static;
+    /// <summary>
+    ///   The next number of the table for the given index, which advances
+    /// </summary>
+    class function C_Random(var AIndex: integer): integer; static;
+    /// <summary>
+    ///   Resets all the generators
+    /// </summary>
+    class procedure M_ClearRandom; static;
+    /// <summary>
+    ///   Pushes the index of the game generator
+    /// </summary>
+    class procedure P_SaveRandom; static;
+    /// <summary>
+    ///   Pops the index of the game generator
+    /// </summary>
+    class procedure P_RestoreRandom; static;
+    /// <summary>
+    ///   The number of the table for the given seed
+    /// </summary>
+    class function P_RandomFromSeed(const ASeed: integer): integer; static;
+    /// <summary>
+    ///   The random angle of a hitscan with the given spread
+    /// </summary>
+    class function P_RandomHitscanAngle(ASpread: fixed_t): integer; static;
+    /// <summary>
+    ///   The random slope of a hitscan with the given spread
+    /// </summary>
+    class function P_RandomHitscanSlope(ASpread: fixed_t): integer; static;
+    /// <summary>
+    ///   The index of the generator of the menu: the network checks that it is the same everywhere
+    /// </summary>
+    class function M_GetMenuRandomIndex: integer; static;
+    /// <summary>
+    ///   The seed of the random monsters: demos keep it
+    /// </summary>
+    class function M_GetSystemRandomSeed: integer; static;
+    /// <summary>
+    ///   Sets the seed of the random monsters
+    /// </summary>
+    class procedure M_SetSystemRandomSeed(const ASeed: integer); static;
+  end;
 
-//==============================================================================
-//
-// P_Random
-//
-//==============================================================================
-function P_Random: integer;
-
-//==============================================================================
-//
-// N_Random
-//
-//==============================================================================
-function N_Random: integer;
-
-//==============================================================================
-//
-// I_Random
-//
-//==============================================================================
-function I_Random: integer;
-
-//==============================================================================
-//
-// Sys_Random
-//
-//==============================================================================
-function Sys_Random: integer;
-
-//==============================================================================
-//
-// C_Random
-//
-//==============================================================================
-function C_Random(var idx: integer): integer;
-
-//==============================================================================
-//
-// M_ClearRandom
-// Call all RNGs to reset
-//
-//==============================================================================
-procedure M_ClearRandom;
-
-//==============================================================================
-//
-// P_SaveRandom
-//
-//==============================================================================
-procedure P_SaveRandom;
-
-//==============================================================================
-//
-// P_RestoreRandom
-//
-//==============================================================================
-procedure P_RestoreRandom;
-
-//==============================================================================
-//
-// P_RandomFromSeed
-//
-//==============================================================================
-function P_RandomFromSeed(const seed: integer): integer;
-
-//==============================================================================
-//
-// P_RandomHitscanAngle
-//
-//==============================================================================
-function P_RandomHitscanAngle(spread: fixed_t): integer;
-
-//==============================================================================
-//
-// P_RandomHitscanSlope
-//
-//==============================================================================
-function P_RandomHitscanSlope(spread: fixed_t): integer;
-
-//==============================================================================
-//
-// M_GetMenuRandomIndex
-// The index of the generator of the menu: the network checks that it is the same everywhere
-//
-//==============================================================================
-function M_GetMenuRandomIndex: integer;
-
-//==============================================================================
-//
-// M_GetSystemRandomSeed
-// The seed of the random monsters: demos keep it
-//
-//==============================================================================
-function M_GetSystemRandomSeed: integer;
-
-//==============================================================================
-//
-// M_SetSystemRandomSeed
-//
-//==============================================================================
-procedure M_SetSystemRandomSeed(const seed: integer);
 
 implementation
 
@@ -174,80 +134,80 @@ begin
 end;
 
 
-function M_Random: integer;
+class function TEngineRandomRoutines.M_Random: integer;
 begin
   result := game_random.NextMenu;
 end;
 
-function P_Random: integer;
+class function TEngineRandomRoutines.P_Random: integer;
 begin
   result := game_random.NextPlay;
 end;
 
-function N_Random: integer;
+class function TEngineRandomRoutines.N_Random: integer;
 begin
   result := game_random.NextNonCompatible;
 end;
 
-function I_Random: integer;
+class function TEngineRandomRoutines.I_Random: integer;
 begin
   result := game_random.NextUnpredictable;
 end;
 
-function Sys_Random: integer;
+class function TEngineRandomRoutines.Sys_Random: integer;
 begin
   result := game_random.NextSystem;
 end;
 
-function C_Random(var idx: integer): integer;
+class function TEngineRandomRoutines.C_Random(var AIndex: integer): integer;
 begin
-  result := game_random.NextWithIndex(idx);
+  result := game_random.NextWithIndex(AIndex);
 end;
 
-function P_RandomFromSeed(const seed: integer): integer;
+class function TEngineRandomRoutines.P_RandomFromSeed(const ASeed: integer): integer;
 begin
-  result := game_random.FromSeed(seed);
+  result := game_random.FromSeed(ASeed);
 end;
 
-procedure M_ClearRandom;
+class procedure TEngineRandomRoutines.M_ClearRandom;
 begin
   game_random.Clear;
 end;
 
-procedure P_SaveRandom;
+class procedure TEngineRandomRoutines.P_SaveRandom;
 begin
   game_random.SavePlayIndex;
 end;
 
-procedure P_RestoreRandom;
+class procedure TEngineRandomRoutines.P_RestoreRandom;
 begin
   if not game_random.RestorePlayIndex then
     I_DevError('P_RestoreRandom(): Stack is empty!'#13#10);
 end;
 
-function P_RandomHitscanAngle(spread: fixed_t): integer;
+class function TEngineRandomRoutines.P_RandomHitscanAngle(ASpread: fixed_t): integer;
 begin
-  result := game_random.HitscanAngle(spread);
+  result := game_random.HitscanAngle(ASpread);
 end;
 
-function P_RandomHitscanSlope(spread: fixed_t): integer;
+class function TEngineRandomRoutines.P_RandomHitscanSlope(ASpread: fixed_t): integer;
 begin
-  result := game_random.HitscanSlope(spread);
+  result := game_random.HitscanSlope(ASpread);
 end;
 
-function M_GetMenuRandomIndex: integer;
+class function TEngineRandomRoutines.M_GetMenuRandomIndex: integer;
 begin
   result := game_random.MenuIndex;
 end;
 
-function M_GetSystemRandomSeed: integer;
+class function TEngineRandomRoutines.M_GetSystemRandomSeed: integer;
 begin
   result := game_random.SystemSeed;
 end;
 
-procedure M_SetSystemRandomSeed(const seed: integer);
+class procedure TEngineRandomRoutines.M_SetSystemRandomSeed(const ASeed: integer);
 begin
-  game_random.SystemSeed := seed;
+  game_random.SystemSeed := ASeed;
 end;
 
 end.

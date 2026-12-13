@@ -461,7 +461,7 @@ begin
                   minsize := textureheight[side.bottomtexture];
             end;
           end;
-          floor.floordestheight := FixedInt(floor.sector.floorheight) + FixedInt(minsize);
+          floor.floordestheight := TEngineFixedRoutines.FixedInt(floor.sector.floorheight) + TEngineFixedRoutines.FixedInt(minsize);
           if floor.floordestheight > 32000 then
             floor.floordestheight := 32000 * FRACUNIT
           else
@@ -638,7 +638,7 @@ begin
       end;
     STAIRS_SYNC:
       begin
-        floor.speed := FixedMul(Speed, FixedDiv(height - StartHeight, StepDelta));
+        floor.speed := TEngineFixedRoutines.FixedMul(Speed, TEngineFixedRoutines.FixedDiv(height - StartHeight, StepDelta));
         floor.resetDelay := delay; //arg4
         floor.resetDelayCount := delay;
         floor.resetHeight := sec.floorheight;
@@ -830,14 +830,14 @@ begin
     else if (newHeight - sec.floorheight) > (sec.ceilingheight - newHeight) then
     begin
       pillar.floorSpeed := args[1] * (FRACUNIT div 8);
-      pillar.ceilingSpeed := FixedMul(sec.ceilingheight - newHeight,
-        FixedDiv(pillar.floorSpeed, newHeight - sec.floorheight));
+      pillar.ceilingSpeed := TEngineFixedRoutines.FixedMul(sec.ceilingheight - newHeight,
+        TEngineFixedRoutines.FixedDiv(pillar.floorSpeed, newHeight - sec.floorheight));
     end
     else
     begin
       pillar.ceilingSpeed := args[1] * (FRACUNIT div 8);
-      pillar.floorSpeed := FixedMul(newHeight - sec.floorheight,
-        FixedDiv(pillar.ceilingSpeed, sec.ceilingheight - newHeight));
+      pillar.floorSpeed := TEngineFixedRoutines.FixedMul(newHeight - sec.floorheight,
+        TEngineFixedRoutines.FixedDiv(pillar.ceilingSpeed, sec.ceilingheight - newHeight));
     end;
     pillar.floordest := newHeight;
     pillar.ceilingdest := newHeight;
@@ -903,15 +903,15 @@ begin
     begin
       pillar.floorSpeed := args[1] * (FRACUNIT div 8);
       pillar.ceilingSpeed :=
-        FixedMul(sec.ceilingheight - pillar.ceilingdest,
-          FixedDiv(pillar.floorSpeed, pillar.floordest - sec.floorheight));
+        TEngineFixedRoutines.FixedMul(sec.ceilingheight - pillar.ceilingdest,
+          TEngineFixedRoutines.FixedDiv(pillar.floorSpeed, pillar.floordest - sec.floorheight));
     end
     else
     begin
       pillar.ceilingSpeed := args[1] * (FRACUNIT div 8);
       pillar.floorSpeed :=
-        FixedMul(pillar.floordest - sec.floorheight,
-          FixedDiv(pillar.ceilingSpeed, sec.ceilingheight - pillar.ceilingdest));
+        TEngineFixedRoutines.FixedMul(pillar.floordest - sec.floorheight,
+          TEngineFixedRoutines.FixedDiv(pillar.ceilingSpeed, sec.ceilingheight - pillar.ceilingdest));
     end;
     pillar.direction := -1; // open the pillar
 {$IFDEF HEXEN}

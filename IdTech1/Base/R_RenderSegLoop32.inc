@@ -138,10 +138,10 @@ begin
       angle := (rw_centerangle + xtoviewangle[rwx]) shr ANGLETOFINESHIFT;
       {$ENDIF}
       {$IFDEF SPECIALOFFSETS}
-      tandist := FixedMul(finetangent[angle], rw_distance);
+      tandist := TEngineFixedRoutines.FixedMul(finetangent[angle], rw_distance);
       texturecolumn := rw_offset_mid - tandist;
       {$ELSE}
-      texturecolumn := rw_offset - FixedMul(finetangent[angle], rw_distance);
+      texturecolumn := rw_offset - TEngineFixedRoutines.FixedMul(finetangent[angle], rw_distance);
       {$ENDIF}
 
       dc_texturemod := (LongWord(texturecolumn) and (FRACUNIT - 1)) shr (FRACBITS - DC_HIRESBITS); // JVAL for hi resolution

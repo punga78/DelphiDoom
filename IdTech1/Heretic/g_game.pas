@@ -1992,7 +1992,7 @@ begin
         if Assigned(LPl.mo) then
           TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, LPl.mo.x)
         else
-          TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, M_GetMenuRandomIndex);
+          TGameRoutines.G_NetGame.VerifyConsistency(LIndex, LCommand.consistency, TEngineRandomRoutines.M_GetMenuRandomIndex);
       end;
     end;
   end;
@@ -2882,7 +2882,7 @@ begin
 
   TRendererInterpolation.R_ResetInterpolationBuffer;
 
-  M_ClearRandom;
+  TEngineRandomRoutines.M_ClearRandom;
   PS_NewWorld;
   P_ACSInitNewGame;
 
@@ -3096,7 +3096,7 @@ begin
   LHeader.NoMonsters := TGameSession.NoMonsters;
   LHeader.Compatibility := TGameSession.CompatibilityMode;
   LHeader.SpawnRandomMonsters := spawnrandommonsters;
-  LHeader.Seed := M_GetSystemRandomSeed;
+  LHeader.Seed := TEngineRandomRoutines.M_GetSystemRandomSeed;
   LHeader.ConsolePlayer := TGameSession.ConsolePlayer;
   for LIndex := 0 to MAXPLAYERS - 1 do
     LHeader.PlayersInGame[LIndex] := TGameSession.PlayerInGame[LIndex];
@@ -3273,7 +3273,7 @@ begin
   LOldspawnrandommonsters := spawnrandommonsters;
   spawnrandommonsters := LHeader.SpawnRandomMonsters;
   if LHeader.HasSeed then
-    M_SetSystemRandomSeed(LHeader.Seed);
+    TEngineRandomRoutines.M_SetSystemRandomSeed(LHeader.Seed);
 
   TGameSession.ConsolePlayer := LHeader.ConsolePlayer;
 

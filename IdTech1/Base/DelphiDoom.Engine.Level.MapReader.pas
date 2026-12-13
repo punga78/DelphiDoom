@@ -189,15 +189,15 @@ begin
   LSeg := @segs[0];
   for LIndex := 0 to numsegs - 1 do
   begin
-    LSeg.v1 := @vertexes[smallintwarp2(LMapSeg.v1)];
-    LSeg.v2 := @vertexes[smallintwarp2(LMapSeg.v2)];
+    LSeg.v1 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapSeg.v1)];
+    LSeg.v2 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapSeg.v2)];
 
     LSeg.angle := LMapSeg.angle * FRACUNIT;
     LSeg.offset := LMapSeg.offset * FRACUNIT;
-    LLineNumber := smallintwarp2(LMapSeg.linedef);
+    LLineNumber := TEngineSmallIntRoutines.smallintwarp2(LMapSeg.linedef);
     LLine := @lines[LLineNumber];
     LSeg.linedef := LLine;
-    LSide := smallintwarp2(LMapSeg.side);
+    LSide := TEngineSmallIntRoutines.smallintwarp2(LMapSeg.side);
     LSeg.sidedef := @sides[LLine.sidenum[LSide]];
     LSeg.frontsector := LSeg.sidedef.sector;
     if LLine.flags and ML_TWOSIDED <> 0 then
@@ -373,9 +373,9 @@ begin
     LLine.flags := LMapLine.flags;
     LLine.special := LMapLine.special;
     FRules.ReadLineArguments(LMapLine, LLine);
-    LLine.v1 := @vertexes[smallintwarp2(LMapLine.v1)];
+    LLine.v1 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapLine.v1)];
     LVertex1 := LLine.v1;
-    LLine.v2 := @vertexes[smallintwarp2(LMapLine.v2)];
+    LLine.v2 := @vertexes[TEngineSmallIntRoutines.smallintwarp2(LMapLine.v2)];
     LVertex2 := LLine.v2;
     LLine.dx := LVertex2.x - LVertex1.x;
     LLine.dy := LVertex2.y - LVertex1.y;
@@ -384,7 +384,7 @@ begin
       LLine.slopetype := ST_VERTICAL
     else if LLine.dy = 0 then
       LLine.slopetype := ST_HORIZONTAL
-    else if FixedDiv(LLine.dy, LLine.dx) > 0 then
+    else if TEngineFixedRoutines.FixedDiv(LLine.dy, LLine.dx) > 0 then
       LLine.slopetype := ST_POSITIVE
     else
       LLine.slopetype := ST_NEGATIVE;
@@ -411,8 +411,8 @@ begin
       LLine.bbox[BOX_TOP] := LVertex1.y;
     end;
 
-    LLine.sidenum[0] := smallintwarp1(LMapLine.sidenum[0]);
-    LLine.sidenum[1] := smallintwarp1(LMapLine.sidenum[1]);
+    LLine.sidenum[0] := TEngineSmallIntRoutines.smallintwarp1(LMapLine.sidenum[0]);
+    LLine.sidenum[1] := TEngineSmallIntRoutines.smallintwarp1(LMapLine.sidenum[1]);
 
     if (LLine.sidenum[0] >= 0) and (LLine.sidenum[0] < numsides) then
       LLine.frontsector := sides[LLine.sidenum[0]].sector
@@ -462,7 +462,7 @@ begin
     LSide.textureoffset := LMapSide.textureoffset * FRACUNIT;
     LSide.rowoffset := LMapSide.rowoffset * FRACUNIT;
     FRules.ReadSideTextures(LMapSide, LSide);
-    LSide.sector := @sectors[smallintwarp2(LMapSide.sector)];
+    LSide.sector := @sectors[TEngineSmallIntRoutines.smallintwarp2(LMapSide.sector)];
     Inc(LMapSide);
     Inc(LSide);
   end;
@@ -580,33 +580,33 @@ begin
 
     // adjust bounding box to map blocks
     if LInternal then
-      LBlock := MapBlockIntY(Int64(LBox[BOX_TOP]) - Int64(bmaporgy) + MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntY(Int64(LBox[BOX_TOP]) - Int64(bmaporgy) + MAXRADIUS)
     else
-      LBlock := MapBlockInt(LBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_TOP] - bmaporgy + MAXRADIUS);
     if LBlock >= bmapheight then
       LBlock := bmapheight - 1;
     LSector.blockbox[BOX_TOP] := LBlock;
 
     if LInternal then
-      LBlock := MapBlockIntY(Int64(LBox[BOX_BOTTOM]) - Int64(bmaporgy) - MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntY(Int64(LBox[BOX_BOTTOM]) - Int64(bmaporgy) - MAXRADIUS)
     else
-      LBlock := MapBlockInt(LBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
     if LBlock < 0 then
       LBlock := 0;
     LSector.blockbox[BOX_BOTTOM] := LBlock;
 
     if LInternal then
-      LBlock := MapBlockIntX(Int64(LBox[BOX_RIGHT]) - Int64(bmaporgx) + MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntX(Int64(LBox[BOX_RIGHT]) - Int64(bmaporgx) + MAXRADIUS)
     else
-      LBlock := MapBlockInt(LBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
     if LBlock >= bmapwidth then
       LBlock := bmapwidth - 1;
     LSector.blockbox[BOX_RIGHT] := LBlock;
 
     if LInternal then
-      LBlock := MapBlockIntX(Int64(LBox[BOX_LEFT]) - Int64(bmaporgx) - MAXRADIUS)
+      LBlock := TEngineMapBlockRoutines.MapBlockIntX(Int64(LBox[BOX_LEFT]) - Int64(bmaporgx) - MAXRADIUS)
     else
-      LBlock := MapBlockInt(LBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+      LBlock := TEngineMapBlockRoutines.MapBlockInt(LBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
     if LBlock < 0 then
       LBlock := 0;
     LSector.blockbox[BOX_LEFT] := LBlock;

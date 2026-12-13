@@ -927,7 +927,7 @@ begin
     TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
   else
     TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
-  target.tics := target.tics - (P_Random and 3);
+  target.tics := target.tics - (TEngineRandomRoutines.P_Random and 3);
 
   if target.tics < 1 then
     target.tics := 1;
@@ -1068,7 +1068,7 @@ begin
 
     // make fall forwards sometimes
     if (damage < 40) and (damage > target.health) and
-       (target.z - inflictor.z > 64 * FRACUNIT) and (P_Random and 1 <> 0) then
+       (target.z - inflictor.z > 64 * FRACUNIT) and (TEngineRandomRoutines.P_Random and 1 <> 0) then
     begin
       ang := ang + ANG180;
       thrust := thrust * 4;
@@ -1079,8 +1079,8 @@ begin
 {$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
 {$ENDIF}
-    target.momx := target.momx + FixedMul(thrust, finecosine[ang]);
-    target.momy := target.momy + FixedMul(thrust, finesine[ang]);
+    target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
+    target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
   end;
 
   // player specific
@@ -1134,7 +1134,7 @@ begin
     exit;
   end;
 
-  if (P_Random < target.painchance) and
+  if (TEngineRandomRoutines.P_Random < target.painchance) and
      ((target.flags and MF_SKULLFLY) = 0) then
   begin
     target.flags := target.flags or MF_JUSTHIT; // fight back!

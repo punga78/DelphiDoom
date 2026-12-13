@@ -621,7 +621,7 @@ begin
           LParm1 := LNode.sequencePtr^;
           inc(LNode.sequencePtr);
           LParm2 := LNode.sequencePtr^;
-          LNode.delayTics := LParm1 + M_Random mod (LParm2 - LParm1);
+          LNode.delayTics := LParm1 + TEngineRandomRoutines.M_Random mod (LParm2 - LParm1);
           LNode.currentSoundID := 0;
         end;
       Ord(SS_CMD_VOLUME):

@@ -899,13 +899,13 @@ begin
       dc_lightlevel := TRendererMain.R_GetColormapLightLevel(dc_colormap);
   end;
 
-  texscale := FixedMul(dc_texturemid, ds.scale1);
+  texscale := TEngineFixedRoutines.FixedMul(dc_texturemid, ds.scale1);
 
   // draw the columns
   roverscale := (mid.ceilingheight - mid.floorheight) div FRACUNIT;
   roverstep := roverscale * ds.scalestep;
   roverscale := roverscale * ds.scale1 + (x1 - ds.x1) * roverstep;
-  texstep := FixedMul(dc_texturemid, ds.scalestep);
+  texstep := TEngineFixedRoutines.FixedMul(dc_texturemid, ds.scalestep);
   texscale := texscale + (x1 - ds.x1) * texstep;
   // Thick side gets row offset from control line
   dc_texturemid := dc_texturemid + midside.rowoffset + midside.midrowoffset;
@@ -1067,8 +1067,8 @@ begin
       dc_lightlevel := TRendererMain.R_GetColormapLightLevel(dc_colormap);
   end;
 
-  texscale[0] := FixedMul(texturemid[0], ds.scale1);
-  texscale[1] := FixedMul(texturemid[1], ds.scale1);
+  texscale[0] := TEngineFixedRoutines.FixedMul(texturemid[0], ds.scale1);
+  texscale[1] := TEngineFixedRoutines.FixedMul(texturemid[1], ds.scale1);
 
   // draw the columns
   roverscale[0] := (ds.midsiderange.ceilingheight[0] - ds.midsiderange.floorheight[0]) div FRACUNIT;
@@ -1077,8 +1077,8 @@ begin
   roverstep[1] := roverscale[1] * ds.scalestep;
   roverscale[0] := roverscale[0] * ds.scale1 + (x1 - ds.x1) * roverstep[0];
   roverscale[1] := roverscale[1] * ds.scale1 + (x1 - ds.x1) * roverstep[1];
-  texstep[0] := FixedMul(texturemid[0], ds.scalestep);
-  texstep[1] := FixedMul(texturemid[1], ds.scalestep);
+  texstep[0] := TEngineFixedRoutines.FixedMul(texturemid[0], ds.scalestep);
+  texstep[1] := TEngineFixedRoutines.FixedMul(texturemid[1], ds.scalestep);
   texscale[0] := texscale[0] + (x1 - ds.x1) * texstep[0];
   texscale[1] := texscale[1] + (x1 - ds.x1) * texstep[1];
   // Thick side gets row offset from control line
@@ -1540,7 +1540,7 @@ begin
     if p1.x = p2.x then
       yfrac := 0
     else
-      yfrac := FixedDivEx(p1.y - p2.y, p1.x - p2.x);
+      yfrac := TEngineFixedRoutines.FixedDivEx(p1.y - p2.y, p1.x - p2.x);
 
     ypos := int64(p1.y) * FRACUNIT + yfrac * (x1 - p1.x);
     repeat
@@ -1625,7 +1625,7 @@ begin
     if p1.x = p2.x then
       yfrac := 0
     else
-      yfrac := FixedDivEx(p1.y - p2.y, p1.x - p2.x);
+      yfrac := TEngineFixedRoutines.FixedDivEx(p1.y - p2.y, p1.x - p2.x);
 
     ypos := int64(p1.y) * FRACUNIT + yfrac * (x1 - p1.x);
     repeat

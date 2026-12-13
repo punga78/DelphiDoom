@@ -605,13 +605,13 @@ begin
     topscreen := sprtopscreen + int64(spryscale * delta);
     bottomscreen := topscreen + int64(spryscale * column.length);
 
-    dc_yl := FixedInt64(topscreen + (FRACUNIT - 1));
+    dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
     if dc_yl >= fc_x then
       break;
     if dc_yl <= cc_x then
       dc_yl := cc_x + 1;
 
-    dc_yh := FixedInt64(bottomscreen - 1);
+    dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
     if dc_yh >= fc_x then
       dc_yh := fc_x - 1;
     if dc_yh >= baseclip then
@@ -676,11 +676,11 @@ begin
   topscreen := sprtopscreen;
   bottomscreen := topscreen + int64(spryscale * mc2h);
 
-  dc_yl := FixedInt64(topscreen + (FRACUNIT - 1));
+  dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
   if dc_yl <= cc_x then
     dc_yl := cc_x + 1;
 
-  dc_yh := FixedInt64(bottomscreen - 1);
+  dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
   if dc_yh >= fc_x then
     dc_yh := fc_x - 1;
 
@@ -739,13 +739,13 @@ begin
     topscreen := sprtopscreen + int64(spryscale * delta);
     bottomscreen := topscreen + int64(spryscale * column.length);
 
-    dc_yl := FixedInt64(topscreen + (FRACUNIT - 1));
+    dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
     if dc_yl >= fc_x then
       break;
     if dc_yl <= cc_x then
       dc_yl := cc_x + 1;
 
-    dc_yh := FixedInt64(bottomscreen - 1);
+    dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
     if dc_yh >= fc_x then
       dc_yh := fc_x - 1;
     if dc_yh >= baseclip then
@@ -861,13 +861,13 @@ begin
     topscreen := sprtopscreen + int64(spryscale * delta);
     bottomscreen := topscreen + int64(spryscale * column.length);
 
-    dc_yl := FixedInt64(topscreen + (FRACUNIT - 1));
+    dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
     if dc_yl >= fc_x then
       break;
     if dc_yl <= cc_x then
       dc_yl := cc_x + 1;
 
-    dc_yh := FixedInt64(bottomscreen - 1);
+    dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
     if dc_yh >= fc_x then
       dc_yh := fc_x - 1;
     if dc_yh >= baseclip then
@@ -937,13 +937,13 @@ begin
     topscreen := sprtopscreen + int64(spryscale * delta);
     bottomscreen := topscreen + int64(spryscale * column.length);
 
-    dc_yl := FixedInt64(topscreen + (FRACUNIT - 1));
+    dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
     if dc_yl >= fc_x then
       break;
     if dc_yl <= cc_x then
       dc_yl := cc_x + 1;
 
-    dc_yh := FixedInt64(bottomscreen - 1);
+    dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
     if dc_yh >= fc_x then
       dc_yh := fc_x - 1;
     if dc_yh >= baseclip then
@@ -1153,7 +1153,7 @@ begin
     batchspritefunc_mt := basebatchcolfunc_mt;
   end;
 
-  dc_iscale := FixedDivEx(FRACUNIT, vis.scale);
+  dc_iscale := TEngineFixedRoutines.FixedDivEx(FRACUNIT, vis.scale);
   if vis.infoscale = FRACUNIT then
     dbscale := vis.scale
   else
@@ -1168,10 +1168,10 @@ begin
   dc_texturemid := vis.texturemid;
   frac := vis.startfrac;
   spryscale := vis.scale;
-  sprtopscreen := centeryfrac - FixedMul(dc_texturemid, spryscale);
+  sprtopscreen := centeryfrac - TEngineFixedRoutines.FixedMul(dc_texturemid, spryscale);
 
   if (vis.footclip <> 0) and not playerweapon then
-    baseclip := FixedInt((sprtopscreen + FixedMul(patch.height * FRACUNIT, spryscale) - FixedMul(vis.footclip, spryscale)))
+    baseclip := TEngineFixedRoutines.FixedInt((sprtopscreen + TEngineFixedRoutines.FixedMul(patch.height * FRACUNIT, spryscale) - TEngineFixedRoutines.FixedMul(vis.footclip, spryscale)))
   else
     baseclip := viewheight - 1;
 
@@ -1277,8 +1277,8 @@ begin
   frac := vis.startfrac * LIGHTBOOSTSIZE div patch.width;
   fracstep := vis.xiscale * (LIGHTBOOSTSIZE shr 1) div patch.width;
   spryscale := vis.scale * patch.height div (LIGHTBOOSTSIZE shr 1);
-  dc_iscale := FixedDivEx(FRACUNIT, spryscale);
-  sprtopscreen := centeryfrac - FixedMul(vis.texturemid2, vis.scale);
+  dc_iscale := TEngineFixedRoutines.FixedDivEx(FRACUNIT, spryscale);
+  sprtopscreen := centeryfrac - TEngineFixedRoutines.FixedMul(vis.texturemid2, vis.scale);
 
   if fixedcolormapnum = INVERSECOLORMAP then
   // JVAL: if in invulnerability mode use white color
@@ -1342,12 +1342,12 @@ begin
         topscreen := sprtopscreen + int64(spryscale * ltopdelta);
         bottomscreen := topscreen + int64(spryscale * llength);
 
-        dc_yl := FixedInt64(topscreen + (FRACUNIT - 1));
+        dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
         dc_texturemid := (centery - dc_yl) * dc_iscale;
         if dc_yl <= mceilingclip[dc_x] then
           dc_yl := mceilingclip[dc_x] + 1;
 
-        dc_yh := FixedInt64(bottomscreen - 1);
+        dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
         if dc_yh >= mfloorclip[dc_x] then
           dc_yh := mfloorclip[dc_x] - 1;
 
@@ -1398,12 +1398,12 @@ begin
           topscreen := sprtopscreen + int64(spryscale * ltopdelta);
           bottomscreen := topscreen + int64(spryscale * llength);
 
-          dc_yl := FixedInt64(topscreen + (FRACUNIT - 1));
+          dc_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
           dc_texturemid := (centery - dc_yl) * dc_iscale;
           if dc_yl <= mceilingclip[dc_x] then
             dc_yl := mceilingclip[dc_x] + 1;
 
-          dc_yh := FixedInt64(bottomscreen - 1);
+          dc_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
           if dc_yh >= mfloorclip[dc_x] then
             dc_yh := mfloorclip[dc_x] - 1;
 
@@ -1502,8 +1502,8 @@ begin
   tr_x := thing.x - viewx;
   tr_y := thing.y - viewy;
 
-  gxt := FixedMul(tr_x, viewcos);
-  gyt := -FixedMul(tr_y, viewsin);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, viewcos);
+  gyt := -TEngineFixedRoutines.FixedMul(tr_y, viewsin);
 
   tz := gxt - gyt;
 
@@ -1532,15 +1532,15 @@ begin
 {$ENDIF} then
       exit;
 
-  xscale := FixedDiv(projection, tz);
+  xscale := TEngineFixedRoutines.FixedDiv(projection, tz);
 {$IFDEF OPENGL}
   if modelflag = 0 then
 {$ENDIF}
     if xscale <= 0 then
       exit;
 
-  gxt := -FixedMul(tr_x, viewsin);
-  gyt := FixedMul(tr_y, viewcos);
+  gxt := -TEngineFixedRoutines.FixedMul(tr_x, viewsin);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, viewcos);
   tx := -(gyt + gxt);
 
   // too far off the side?
@@ -1625,13 +1625,13 @@ begin
   end;
 
   infoscale := thing.scale;
-  soffset := FixedMul(spriteoffset[lump] + thing.spriteDX, infoscale);
+  soffset := TEngineFixedRoutines.FixedMul(spriteoffset[lump] + thing.spriteDX, infoscale);
   tx := tx - soffset;
-  x1 := FixedInt(centerxfrac + FixedMul(tx, xscale));
+  x1 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale));
 {$IFNDEF OPENGL}
   // JVAL: 20200528 - Approximate sqrt(2) with 3 div 2 ;-)
   vr3 := thing.state.voxelradius * 3;
-  vx1 := FixedInt(centerxfrac + FixedMul(tx + soffset - vr3 div 2, xscale));
+  vx1 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx + soffset - vr3 div 2, xscale));
 {$ENDIF}
 
   // off the right side?
@@ -1644,12 +1644,12 @@ begin
     if x1 > viewwidth then
       exit;
 
-  swidth := FixedMul(spritewidth[lump], infoscale);
+  swidth := TEngineFixedRoutines.FixedMul(spritewidth[lump], infoscale);
   tx := tx + swidth;
-  x2 := FixedInt(centerxfrac + FixedMul(tx, xscale)) - 1;
+  x2 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale)) - 1;
 {$IFNDEF OPENGL}
   // JVAL: 20200528 - Approximate sqrt(2) with 3 div 2 ;-)
-  vx2 := FixedInt(centerxfrac + FixedMul(tx - swidth + vr3, xscale));
+  vx2 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx - swidth + vr3, xscale));
 {$ENDIF}
 
   // off the left side
@@ -1669,7 +1669,7 @@ begin
     exit; // SOS
   sec := Psubsector_t(thing.subsector).sector;
 {$IFNDEF OPENGL}
-  scaledtop := FixedMul(spritetopoffset[lump] + thing.spriteDY, infoscale);
+  scaledtop := TEngineFixedRoutines.FixedMul(spritetopoffset[lump] + thing.spriteDY, infoscale);
   gzt := thing.z + scaledtop;
 {$IFDEF DOOM_OR_STRIFE}
   heightsec := sec.heightsec;
@@ -1711,7 +1711,7 @@ begin
   vis.mobjflags := thing.flags;
   vis.mobjflags_ex := thing.flags_ex or (thing.state.flags_ex and MF_EX_STATE_MASK); // JVAL: extended flags passed to vis
   vis.mo := thing;
-  vis.scale := FixedDiv(projectiony, tz); // JVAL For correct aspect
+  vis.scale := TEngineFixedRoutines.FixedDiv(projectiony, tz); // JVAL For correct aspect
   vis.infoscale := infoscale;
 {$IFDEF HEXEN}
   if thing.flags and MF_TRANSLATION <> 0 then
@@ -1751,7 +1751,7 @@ begin
 {$ELSE}
   vis.footclip := thing.floorclip;
 {$ENDIF}
-  vis.texturemid := FixedDiv(thing.z - viewz - vis.footclip, infoscale) + spritetopoffset[lump] + thing.spriteDY;
+  vis.texturemid := TEngineFixedRoutines.FixedDiv(thing.z - viewz - vis.footclip, infoscale) + spritetopoffset[lump] + thing.spriteDY;
   vis.texturemid2 := vis.texturemid + spritetopoffset[lump] + thing.spriteDY;
   if x1 <= 0 then
     vis.x1 := 0
@@ -1776,7 +1776,7 @@ begin
   if vis.vx2 < vis.x2 then
     vis.vx2 := vis.x2;
 
-  iscale := FixedDiv(FRACUNIT, xscale);
+  iscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, xscale);
 
   // JVAL: 3d Floors
   sprlights := spritelights;
@@ -1816,7 +1816,7 @@ begin
 
 {$IFNDEF OPENGL}
   if vis.x1 > x1 then
-    vis.startfrac := vis.startfrac + FixedDiv(vis.xiscale, infoscale) * (vis.x1 - x1);
+    vis.startfrac := vis.startfrac + TEngineFixedRoutines.FixedDiv(vis.xiscale, infoscale) * (vis.x1 - x1);
 {$ENDIF}
   vis.patch := lump;
 
@@ -2036,14 +2036,14 @@ begin
   tx := tx - spriteoffset[lump];
   if viewplayer.mo <> nil then
     tx := tx - viewplayer.mo.spriteDX;
-  x1 := FixedInt(centerxfrac + centerxshift + FixedMul(tx, pspritescalep));
+  x1 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, pspritescalep));
 
   // off the right side
   if x1 > viewwidth then
     exit;
 
   tx := tx + spritewidth[lump];
-  x2 := FixedInt(centerxfrac + centerxshift + FixedMul(tx, pspritescalep)) - 1;
+  x2 := TEngineFixedRoutines.FixedInt(centerxfrac + centerxshift + TEngineFixedRoutines.FixedMul(tx, pspritescalep)) - 1;
 
   // off the left side
   if x2 < 0 then
@@ -2602,7 +2602,7 @@ begin
     if mh > spr.gz then
     begin
       mh := mh - viewz;
-      h := centeryfrac - FixedMul(mh, spr.scale);
+      h := centeryfrac - TEngineFixedRoutines.FixedMul(mh, spr.scale);
       if h >= 0 then
       begin
         h := h div FRACUNIT;
@@ -2627,7 +2627,7 @@ begin
     mh := sectors[spr.heightsec].ceilingheight;
     if mh < spr.gzt then
     begin
-      h := centeryfrac - FixedMul(mh - viewz, spr.scale);
+      h := centeryfrac - TEngineFixedRoutines.FixedMul(mh - viewz, spr.scale);
       if h >= 0 then
       begin
         h := h div FRACUNIT;
@@ -2674,8 +2674,8 @@ begin
 
   if spr.infoscale <> FRACUNIT then
   begin
-    spr.scale := FixedMul(spr.scale, spr.infoscale);
-    spr.xiscale := FixedDiv(spr.xiscale, spr.infoscale);
+    spr.scale := TEngineFixedRoutines.FixedMul(spr.scale, spr.infoscale);
+    spr.xiscale := TEngineFixedRoutines.FixedDiv(spr.xiscale, spr.infoscale);
   end;
 
   R_DrawVisSprite(spr);
@@ -3028,17 +3028,17 @@ var
 begin
   if internalblockmapformat then
   begin
-    yh := MapBlockIntY(int64(viewy) + MAXMODELRADIUS - int64(bmaporgy));
-    yl := MapBlockIntY(int64(viewy) - MAXMODELRADIUS - int64(bmaporgy));
-    xh := MapBlockIntX(int64(viewx) + MAXMODELRADIUS - int64(bmaporgx));
-    xl := MapBlockIntX(int64(viewx) - MAXMODELRADIUS - int64(bmaporgx));
+    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) + MAXMODELRADIUS - int64(bmaporgy));
+    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) - MAXMODELRADIUS - int64(bmaporgy));
+    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) + MAXMODELRADIUS - int64(bmaporgx));
+    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) - MAXMODELRADIUS - int64(bmaporgx));
   end
   else
   begin
-    yh := MapBlockInt(viewy + MAXMODELRADIUS - bmaporgy);
-    yl := MapBlockInt(viewy - MAXMODELRADIUS - bmaporgy);
-    xh := MapBlockInt(viewx + MAXMODELRADIUS - bmaporgx);
-    xl := MapBlockInt(viewx - MAXMODELRADIUS - bmaporgx);
+    yh := TEngineMapBlockRoutines.MapBlockInt(viewy + MAXMODELRADIUS - bmaporgy);
+    yl := TEngineMapBlockRoutines.MapBlockInt(viewy - MAXMODELRADIUS - bmaporgy);
+    xh := TEngineMapBlockRoutines.MapBlockInt(viewx + MAXMODELRADIUS - bmaporgx);
+    xl := TEngineMapBlockRoutines.MapBlockInt(viewx - MAXMODELRADIUS - bmaporgx);
   end;
 
   for y := yl to yh do

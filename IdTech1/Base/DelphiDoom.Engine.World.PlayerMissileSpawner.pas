@@ -101,9 +101,9 @@ begin
   th.angle := an;
   an := an shr ANGLETOFINESHIFT;
   speed := th.info.speed;
-  th.momx := FixedMul(speed, finecosine[an]);
-  th.momy := FixedMul(speed, finesine[an]);
-  th.momz := FixedMul(speed, slope);
+  th.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[an]);
+  th.momy := TEngineFixedRoutines.FixedMul(speed, finesine[an]);
+  th.momz := TEngineFixedRoutines.FixedMul(speed, slope);
 
   if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
     result := th

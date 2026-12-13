@@ -81,10 +81,10 @@ begin
   seed2 := seed1 + 1;
   frac1 := player.quaketics mod FRACUNIT;
   frac2 := FRACUNIT - frac1;
-  rnd1a := C_Random(seed1);
-  rnd1b := C_Random(seed1);
-  rnd2a := C_Random(seed2);
-  rnd2b := C_Random(seed2);
+  rnd1a := TEngineRandomRoutines.C_Random(seed1);
+  rnd1b := TEngineRandomRoutines.C_Random(seed1);
+  rnd2a := TEngineRandomRoutines.C_Random(seed2);
+  rnd2b := TEngineRandomRoutines.C_Random(seed2);
   vx1 := viewx + (4 - (rnd1a mod 8)) * player.quakeintensity;
   vy1 := viewy + (4 - (rnd1b mod 8)) * player.quakeintensity;
   vx2 := viewx + (4 - (rnd2a mod 8)) * player.quakeintensity;

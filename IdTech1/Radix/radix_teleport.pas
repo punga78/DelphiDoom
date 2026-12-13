@@ -84,21 +84,21 @@ begin
     for LIndex := 0 to TELEPORTDENSITY - 1 do
     begin
       // one random number for each statement: the order must not depend on the compiler
-      LAn := Sys_Random * (FINEANGLES div 256);
-      LDist := 32 + P_Random and 63;
-      LRnd := P_Random;
+      LAn := TEngineRandomRoutines.Sys_Random * (FINEANGLES div 256);
+      LDist := 32 + TEngineRandomRoutines.P_Random and 63;
+      LRnd := TEngineRandomRoutines.P_Random;
       LTt := TMobjBaseRoutines.P_SpawnMobj(AMo.x + LDist * finecosine[LAn],
                         AMo.y + LDist * finesine[LAn],
                         AMo.z + (LRnd - 128) * FRACUNIT, radixteleportforcefield_id);
-      LRnd := Sys_Random;
+      LRnd := TEngineRandomRoutines.Sys_Random;
       LTt.momx := finecosine[LAn] * (256 + LRnd) div 256;
-      LRnd := Sys_Random;
+      LRnd := TEngineRandomRoutines.Sys_Random;
       LTt.momy := finesine[LAn] * (256 + LRnd) div 256;
-      LRnd := P_Random;
+      LRnd := TEngineRandomRoutines.P_Random;
       if LRnd < 128 then
-        LTt.momz := AMo.momz - Sys_Random * 1024
+        LTt.momz := AMo.momz - TEngineRandomRoutines.Sys_Random * 1024
       else
-        LTt.momz := AMo.momz + Sys_Random * 1024;
+        LTt.momz := AMo.momz + TEngineRandomRoutines.Sys_Random * 1024;
     end;
 
   RX_AmbientSound(AMo.x, AMo.y, 'radix/SndTelePort');

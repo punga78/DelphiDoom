@@ -882,7 +882,7 @@ begin
   if AActor.state.params.Count > 1 then
   begin
     LPropability := AActor.state.params.IntVal[1];
-    if N_Random < LPropability then
+    if TEngineRandomRoutines.N_Random < LPropability then
       exit;
   end;
 
@@ -1007,9 +1007,9 @@ end;
 class procedure TRadixCodePointersRoutines.RX_ShortenExplosion(const AMo: Pmobj_t);
 begin
   if AMo.tics > 0 then
-    AMo.tics := P_Random mod AMo.tics
+    AMo.tics := TEngineRandomRoutines.P_Random mod AMo.tics
   else
-    P_Random; // Rad-X always took a number here
+    TEngineRandomRoutines.P_Random; // Rad-X always took a number here
   if AMo.tics = 0 then
     AMo.tics := 1;
 end;
@@ -1062,8 +1062,8 @@ begin
       if not Assigned(LMo) then
         break;
       RX_ShortenExplosion(LMo);
-      LMo.momx := 2 * FRACUNIT - P_Random * 1024;
-      LMo.momy := 2 * FRACUNIT - P_Random * 1024;
+      LMo.momx := 2 * FRACUNIT - TEngineRandomRoutines.P_Random * 1024;
+      LMo.momy := 2 * FRACUNIT - TEngineRandomRoutines.P_Random * 1024;
     end;
     RX_AmbientSound(AActor.x, AActor.y, 'radix/SndExplode');
   end;

@@ -828,8 +828,8 @@ begin
     exit;
   end;
 
-  left := IntFixedMul(node.dy, dx);
-  right := FixedIntMul(dy, node.dx);
+  left := TEngineFixedRoutines.IntFixedMul(node.dy, dx);
+  right := TEngineFixedRoutines.FixedIntMul(dy, node.dx);
 
   result := right >= left;
 end;
@@ -927,8 +927,8 @@ begin
     exit;
   end;
 
-  left := IntFixedMul(node.dy, dx);
-  right := FixedIntMul(dy, node.dx);
+  left := TEngineFixedRoutines.IntFixedMul(node.dy, dx);
+  right := TEngineFixedRoutines.FixedIntMul(dy, node.dx);
 
   result := right >= left;
 {$ENDIF}
@@ -984,8 +984,8 @@ begin
     exit;
   end;
 
-  left := IntFixedMul(ldy, dx);
-  right := FixedIntMul(dy, ldx);
+  left := TEngineFixedRoutines.IntFixedMul(ldy, dx);
+  right := TEngineFixedRoutines.FixedIntMul(dy, ldx);
 
   result := left <= right;
 end;
@@ -1095,8 +1095,8 @@ begin
   dx := x - lx;
   dy := y - ly;
 
-  left := IntFixedMul(ldy, dx);
-  right := FixedIntMul(dy, ldx);
+  left := TEngineFixedRoutines.IntFixedMul(ldy, dx);
+  right := TEngineFixedRoutines.FixedIntMul(dy, ldx);
 
   result := left <= right;
 end;
@@ -1196,13 +1196,13 @@ begin
       if x > y then
       begin
         // octant 0
-        result := tantoangle[SlopeDiv(y, x)];
+        result := tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
         exit;
       end
       else
       begin
         // octant 1
-        result := ANG90 - 1 - tantoangle[SlopeDiv(x, y)];
+        result := ANG90 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
         exit;
       end;
     end
@@ -1213,13 +1213,13 @@ begin
       if x > y then
       begin
         // octant 8
-        result := -tantoangle[SlopeDiv(y, x)];
+        result := -tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
         exit;
       end
       else
       begin
         // octant 7
-        result := ANG270 + tantoangle[SlopeDiv(x, y)];
+        result := ANG270 + tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
         exit;
       end;
     end;
@@ -1234,13 +1234,13 @@ begin
       if x > y then
       begin
         // octant 3
-        result := ANG180 - 1 - tantoangle[SlopeDiv(y, x)];
+        result := ANG180 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
         exit;
       end
       else
       begin
         // octant 2
-        result := ANG90 + tantoangle[SlopeDiv(x, y)];
+        result := ANG90 + tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
         exit;
       end;
     end
@@ -1251,13 +1251,13 @@ begin
       if x > y then
       begin
         // octant 4
-        result := ANG180 + tantoangle[SlopeDiv(y, x)];
+        result := ANG180 + tantoangle[TEngineTableRoutines.SlopeDiv(y, x)];
         exit;
       end
       else
       begin
         // octant 5
-        result := ANG270 - 1 - tantoangle[SlopeDiv(x, y)];
+        result := ANG270 - 1 - tantoangle[TEngineTableRoutines.SlopeDiv(x, y)];
         exit;
       end;
     end;
@@ -1288,13 +1288,13 @@ begin
       if x > y then
       begin
         // octant 0
-        result := tantoangle_ex[SlopeDivEx(y, x)];
+        result := tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
         exit;
       end
       else
       begin
         // octant 1
-        result := ANG90 - 1 - tantoangle_ex[SlopeDivEx(x, y)];
+        result := ANG90 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
         exit;
       end;
     end
@@ -1305,13 +1305,13 @@ begin
       if x > y then
       begin
         // octant 8
-        result := -tantoangle_ex[SlopeDivEx(y, x)];
+        result := -tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
         exit;
       end
       else
       begin
         // octant 7
-        result := ANG270 + tantoangle_ex[SlopeDivEx(x, y)];
+        result := ANG270 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
         exit;
       end;
     end;
@@ -1326,13 +1326,13 @@ begin
       if x > y then
       begin
         // octant 3
-        result := ANG180 - 1 - tantoangle_ex[SlopeDivEx(y, x)];
+        result := ANG180 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
         exit;
       end
       else
       begin
         // octant 2
-        result := ANG90 + tantoangle_ex[SlopeDivEx(x, y)];
+        result := ANG90 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
         exit;
       end;
     end
@@ -1343,13 +1343,13 @@ begin
       if x > y then
       begin
         // octant 4
-        result := ANG180 + tantoangle_ex[SlopeDivEx(y, x)];
+        result := ANG180 + tantoangle_ex[TEngineTableRoutines.SlopeDivEx(y, x)];
         exit;
       end
       else
       begin
         // octant 5
-        result := ANG270 - 1 - tantoangle_ex[SlopeDivEx(x, y)];
+        result := ANG270 - 1 - tantoangle_ex[TEngineTableRoutines.SlopeDivEx(x, y)];
         exit;
       end;
     end;
@@ -1428,12 +1428,12 @@ begin
   end;
 
 {$IFDEF FPC}
-  angle := _SHRW(tantoangle[FixedDiv(dy, dx) shr DBITS], ANGLETOFINESHIFT);
+  angle := _SHRW(tantoangle[TEngineFixedRoutines.FixedDiv(dy, dx) shr DBITS], ANGLETOFINESHIFT);
 {$ELSE}
-  angle := tantoangle[FixedDiv(dy, dx) shr DBITS] shr ANGLETOFINESHIFT;
+  angle := tantoangle[TEngineFixedRoutines.FixedDiv(dy, dx) shr DBITS] shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  result := FixedDiv(dx, finecosine[angle]);
+  result := TEngineFixedRoutines.FixedDiv(dx, finecosine[angle]);
 end;
 
 //==============================================================================
@@ -1549,7 +1549,7 @@ begin
     // issue #40: the arc tangent, the product and the quotient have the 64 bits of mantissa of the 32 bit FPU
     fov := TRendererX87.FieldOfView(monitor_relative_aspect, FINEANGLES);
 {$ENDIF}
-  focallength := FixedDiv(centerxfrac, finetangent[FINEANGLES div 4 + fov div 2]);
+  focallength := TEngineFixedRoutines.FixedDiv(centerxfrac, finetangent[FINEANGLES div 4 + fov div 2]);
 
   if focallength = oldfocallength then
     exit;
@@ -1869,7 +1869,7 @@ begin
   pspritescale := TX87Double.RoundScaledQuotient(centerx, monitor_relative_aspect, FRACUNIT, 160);
 {$ENDIF}
   pspriteyscale := Round((((SCREENHEIGHT * viewwidth) / SCREENWIDTH) * FRACUNIT) / 200);
-  pspriteiscale := FixedDiv(FRACUNIT, pspritescale);
+  pspriteiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, pspritescale);
 
   if excludewidescreenplayersprites then
     pspritescalep := Round((centerx * FRACUNIT) / 160)
@@ -1879,7 +1879,7 @@ begin
 {$ELSE}
     pspritescalep := TX87Double.RoundScaledQuotient(centerx, TRendererAspect.R_GetRelativeAspect, FRACUNIT, 160);
 {$ENDIF}
-  pspriteiscalep := FixedDiv(FRACUNIT, pspritescalep);
+  pspriteiscalep := TEngineFixedRoutines.FixedDiv(FRACUNIT, pspritescalep);
 
   // thing clipping
   for i := 0 to viewwidth - 1 do
@@ -2387,8 +2387,8 @@ begin
   if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(player)] <> 0) and not TGameSession.Paused then
   begin
     intensity := localQuakeHappening[displayplayer];
-    viewx := viewx + ((P_RandomFromSeed(TGameSession.GameTic) mod (intensity * 4)) - intensity * 2) * FRACUNIT;
-    viewy := viewy + ((P_RandomFromSeed(TGameSession.GameTic + 1) mod (intensity * 4)) - intensity * 2) * FRACUNIT;
+    viewx := viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (intensity * 4)) - intensity * 2) * FRACUNIT;
+    viewy := viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (intensity * 4)) - intensity * 2) * FRACUNIT;
   end;
 
 {$ENDIF}
@@ -2441,11 +2441,11 @@ begin
       begin
         dy := dy + FRACUNIT;
         dy1 := abs(dy);
-        yslope[i] := FixedDiv(projectiony, dy1);
+        yslope[i] := TEngineFixedRoutines.FixedDiv(projectiony, dy1);
 
         // JVAL: 20200430 - For slope lightmap
         if dy1 < 4 * FRACUNIT then
-          slyslope[i] := FixedDiv(projectiony, 4 * FRACUNIT)
+          slyslope[i] := TEngineFixedRoutines.FixedDiv(projectiony, 4 * FRACUNIT)
         else
           slyslope[i] := yslope[i];
       end;

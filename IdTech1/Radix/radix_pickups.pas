@@ -499,10 +499,10 @@ begin
   pickuptoucher := AP.mo;
   pickupfound := nil;
   LR := AP.mo.radius + MAXRADIUS;
-  LXl := MapBlockIntX(int64(AP.mo.x) - LR - int64(bmaporgx));
-  LXh := MapBlockIntX(int64(AP.mo.x) + LR - int64(bmaporgx));
-  LYl := MapBlockIntY(int64(AP.mo.y) - LR - int64(bmaporgy));
-  LYh := MapBlockIntY(int64(AP.mo.y) + LR - int64(bmaporgy));
+  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) - LR - int64(bmaporgx));
+  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) + LR - int64(bmaporgx));
+  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) - LR - int64(bmaporgy));
+  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) + LR - int64(bmaporgy));
   for LBx := LXl to LXh do
   begin
     for LBy := LYl to LYh do

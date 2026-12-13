@@ -497,12 +497,12 @@ class procedure TInterLocalRoutines.P_TouchWhirlwind(target: Pmobj_t);
 var
   randVal: integer;
 begin
-  target.angle := target.angle + LongWord((P_Random - P_Random) * $100000);
-  target.momx := target.momx + (P_Random - P_Random) * 1024;
-  target.momy := target.momy + (P_Random - P_Random) * 1024;
+  target.angle := target.angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $100000);
+  target.momx := target.momx + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
+  target.momy := target.momy + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
   if (TTickState.LevelTime and 16 <> 0) and (target.flags2 and MF2_BOSS = 0) then
   begin
-    randVal := P_Random;
+    randVal := TEngineRandomRoutines.P_Random;
     if randVal > 160 then
       randVal := 160;
     target.momz := target.momz + randVal * 1024;
@@ -623,7 +623,7 @@ begin
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
   chicken := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICKEN));
   chicken.special2 := moType;
-  chicken.special1 := CHICKENTICS + P_Random;
+  chicken.special1 := CHICKENTICS + TEngineRandomRoutines.P_Random;
   chicken.flags := chicken.flags or ghost;
   chicken.target := target;
   chicken.angle := angle;
@@ -1210,7 +1210,7 @@ begin
     TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
   else
     TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
-  target.tics := target.tics - (P_Random and 3);
+  target.tics := target.tics - (TEngineRandomRoutines.P_Random and 3);
 
 //  if target.tics < 1 then
 //    target.tics := 1;
@@ -1348,7 +1348,7 @@ begin
         end;
       Ord(MT_PHOENIXFX2): // Flame thrower
         begin
-          if (target.player <> nil) and (P_Random < 128) then
+          if (target.player <> nil) and (TEngineRandomRoutines.P_Random < 128) then
           // Freeze player for a bit
             target.reactiontime := target.reactiontime + 4;
         end;
@@ -1359,12 +1359,12 @@ begin
         begin
           if target.flags2 and MF2_BOSS <> 0 then
           // Decrease damage for bosses
-            damage := (P_Random and 7) + 1;
+            damage := (TEngineRandomRoutines.P_Random and 7) + 1;
         end;
       Ord(MT_HORNRODFX2),
       Ord(MT_PHOENIXFX1):
         begin
-          if (target._type = Ord(MT_SORCERER2)) and (P_Random < 96) then
+          if (target._type = Ord(MT_SORCERER2)) and (TEngineRandomRoutines.P_Random < 96) then
           begin // D'Sparil teleports away
             THereticMonsterActions.P_DSparilTeleport(target);
             exit;
@@ -1375,7 +1375,7 @@ begin
         begin
           if target._type = Ord(MT_HEAD) then
           begin // Less damage to Ironlich bosses
-            damage := P_Random and 1;
+            damage := TEngineRandomRoutines.P_Random and 1;
             if damage = 0 then
               exit;
           end;
@@ -1409,7 +1409,7 @@ begin
 
     // make fall forwards sometimes
     if (damage < 40) and (damage > target.health) and
-       (target.z - inflictor.z > 64 * FRACUNIT) and ((P_Random and 1) <> 0) then
+       (target.z - inflictor.z > 64 * FRACUNIT) and ((TEngineRandomRoutines.P_Random and 1) <> 0) then
     begin
       ang := ang + ANG180;
       thrust := thrust * 4;
@@ -1425,15 +1425,15 @@ begin
        (Pplayer_t(source.player).readyweapon = wp_staff) then
     begin
       // Staff power level 2
-      target.momx := target.momx + FixedMul(10 * FRACUNIT, finecosine[ang]);
-      target.momy := target.momy + FixedMul(10 * FRACUNIT, finesine[ang]);
+      target.momx := target.momx + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, finecosine[ang]);
+      target.momy := target.momy + TEngineFixedRoutines.FixedMul(10 * FRACUNIT, finesine[ang]);
       if target.flags and MF_NOGRAVITY = 0 then
         target.momz := target.momz + 5 * FRACUNIT;
     end
     else
     begin
-      target.momx := target.momx + FixedMul(thrust, finecosine[ang]);
-      target.momy := target.momy + FixedMul(thrust, finesine[ang]);
+      target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
+      target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
     end;
   end;
 
@@ -1507,7 +1507,7 @@ begin
     exit;
   end;
 
-  if (P_Random < target.painchance) and
+  if (TEngineRandomRoutines.P_Random < target.painchance) and
      ((target.flags and MF_SKULLFLY) = 0) then
   begin
     target.flags := target.flags or MF_JUSTHIT; // fight back!

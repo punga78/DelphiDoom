@@ -57,8 +57,8 @@ end;
 
 procedure TEngineVoxelItemBuilder.Build(const ADefinition: TVoxelDefinitionItem; var AItem: voxelmanageritem_t);
 begin
-  AItem.offset := FloatToFixed(MAP_COEFF * ADefinition.Offset);
-  AItem.scale := FloatToFixed(ADefinition.Scale);
+  AItem.offset := TEngineFixedRoutines.FloatToFixed(MAP_COEFF * ADefinition.Offset);
+  AItem.scale := TEngineFixedRoutines.FloatToFixed(ADefinition.Scale);
   // the name of the model is the one the manager keeps (64 characters at most)
   AItem.voxel := TVoxelModel.Create(string(AItem.name), AItem.offset, AItem.scale, AItem.flags, FLoader, FCubes);
 end;

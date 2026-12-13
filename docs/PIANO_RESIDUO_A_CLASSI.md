@@ -231,3 +231,15 @@ Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `
 - `Converti-Renderer.ps1 -CallerDirs` riscrive anche le chiamate a un omonimo dichiarato in un'altra unit (qui il `P_MobjThinker` di `Tests.Thinkers.OldList` usato da `Tests.Thinkers.List`).
 
 **Verifica** (Win32 Release, base `e0ccbbc64`, nessun programma eseguito): `Prova-Costo` su `Doom32` e `Heretic32` nessuna routine di dimensione diversa (l'unica voce e' l'informazione di tipo di `TMobjList`, +112 byte per i due metodi di classe, che sposta il codice seguente); istruzioni di nove routine per tic uguali (`Confronta-Routine.ps1`); ordine di inizializzazione invariato; avvisi uguali riga per riga sui progetti compilati.
+
+## 7. Esito di C1 (aritmetica)
+
+**Portate** (una classe `sealed` per unit, metodi statici, nessuna delega, chiamanti qualificati sul posto, parametri `A*` e locali `L*`): `m_fixed` (`TEngineFixedRoutines`, 33), `m_rnd` (`TEngineRandomRoutines`, 15), `tables` (`TEngineTableRoutines`, 6), `p_local` (`TEngineMapBlockRoutines`, 5), `m_cheat` (`TEngineCheatRoutines`, 3 nomi), `doomtype` (`TEngineSmallIntRoutines`, 2). **Resta libera** la facciata `M_ConfigureRandom`. Nessuna routine era `inline` e nessuna lo e' diventata.
+
+**`asm` (A8, A9)**: tolto in due commit a se', dopo la conversione (si annullano da soli). A Win32 `Int64 * Integer` chiama `System.__llmul`: `FixedMul` da 8 a 32 byte, `FixedDiv2` e' ora una chiamata a `TFixedMath.DivideRaw` (un divisore zero da' `EMathCoreException` e non l'eccezione del processore; il vecchio `asm` di `FixedDiv2` e `FixedDiv_fast` sporcava `EBX`). **La misura a coppie non e' stata fatta.**
+
+**Costo** (Win32 Release contro `b6f5943ca`, nessun programma eseguito): dopo la conversione `Doom32` e `Hexen32` nessuna routine di dimensione diversa, `Heretic32` solo `TActorDefFlagReader.TryAdd` (272 -> 268, unit non toccata, oscilla come nel par. 4.2); `Doom32` e `Hexen32` Win64 identici byte per byte; ordine di inizializzazione invariato. Dopo A8 e A9 su `Doom32` cambiano le routine di `m_fixed` e `p_local`.
+
+**Nota per i chiamanti**: in `IdTech1` e `Tests` i nomi di queste unit si scrivono qualificati; le omonime di altre unit (Radix, `Framework`, `Games`, copie `Old*` dei test) non sono state toccate.
+
+**Verifica sullo stato finale**: Win64 identico byte per byte a `b6f5943ca` per `Doom32`, `Heretic32`, `Hexen32`, `Strife32` e `Radix32` (conferma che ogni chiamata si lega alla stessa routine di prima); avvisi uguali per i 14 progetti di gioco compilati nella stessa cartella. **Stile**: le sei unit sono a norma (restavano i soli `S16` dell'`asm`, spariti con A8/A9); i chiamanti conservano le violazioni che avevano (righe minime durante le ondate in parallelo) e le righe lunghe (`S17`, informativa) aumentano.

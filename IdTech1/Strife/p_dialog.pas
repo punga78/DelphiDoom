@@ -1230,7 +1230,7 @@ begin
         if Pos(LNameLocation, rndMessages[LIndex].type_name) = 1 then
         begin
           // found a match, so return a random message
-          Result := TDehMainRoutines.DEH_GetString(rndMessages[LIndex].messages[M_Random mod MAXRNDMESSAGES]);
+          Result := TDehMainRoutines.DEH_GetString(rndMessages[LIndex].messages[TEngineRandomRoutines.M_Random mod MAXRNDMESSAGES]);
           exit;
         end;
     end;
@@ -2121,7 +2121,7 @@ begin
   // set number of choices to menu
   dialogmenu.numitems := LIndex + 1;
 
-  LRandom := M_Random mod 3;
+  LRandom := TEngineRandomRoutines.M_Random mod 3;
 
   // setup dialog menu
   TMenuRoutines.M_StartControlPanel;

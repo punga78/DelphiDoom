@@ -1323,7 +1323,7 @@ begin
     tr_x := thing.x - viewx;
     tr_y := thing.y - viewy;
 
-    tz := FixedMul(tr_x, viewcos) + FixedMul(tr_y, viewsin);
+    tz := TEngineFixedRoutines.FixedMul(tr_x, viewcos) + TEngineFixedRoutines.FixedMul(tr_y, viewsin);
 
     // thing is behind view plane?
     if tz < MINZ{ - 2 * clms.range} then
@@ -1336,7 +1336,7 @@ begin
     vprojectiony := projectiony;
 
     // scale: small at large distances
-    vscale := FixedDiv(vprojection, tz);
+    vscale := TEngineFixedRoutines.FixedDiv(vprojection, tz);
     if detailLevel <= DL_LOW then
     begin
       if vscale >= FRACUNIT then
@@ -1402,10 +1402,10 @@ begin
       t_y := thing.y;
 
       // Precalc some variables
-      c_x_asin := FixedMul(c_x, asin);
-      c_x_acos := FixedMul(c_x, acos);
-      c_y_asin := FixedMul(c_y, asin);
-      c_y_acos := FixedMul(c_y, acos);
+      c_x_asin := TEngineFixedRoutines.FixedMul(c_x, asin);
+      c_x_acos := TEngineFixedRoutines.FixedMul(c_x, acos);
+      c_y_asin := TEngineFixedRoutines.FixedMul(c_y, asin);
+      c_y_acos := TEngineFixedRoutines.FixedMul(c_y, acos);
 
       a_x[0] := c_x_acos - c_y_asin + t_x;
       a_y[0] := c_x_asin + c_y_acos + t_y;
@@ -1443,15 +1443,15 @@ begin
       t_y := t_y - viewy;
 
       c_y2 := c_y + mipscale;
-      c_y_asin2 := FixedMul(c_y2, asin);
-      c_y_acos2 := FixedMul(c_y2, acos);
+      c_y_asin2 := TEngineFixedRoutines.FixedMul(c_y2, asin);
+      c_y_acos2 := TEngineFixedRoutines.FixedMul(c_y2, acos);
 
       a_x[1] := c_x_acos - c_y_asin2 + t_x;
       a_y[1] := c_x_asin + c_y_acos2 + t_y;
 
       c_x2 := c_x + mipscale;
-      c_x_asin2 := FixedMul(c_x2, asin);
-      c_x_acos2 := FixedMul(c_x2, acos);
+      c_x_asin2 := TEngineFixedRoutines.FixedMul(c_x2, asin);
+      c_x_acos2 := TEngineFixedRoutines.FixedMul(c_x2, acos);
 
       a_x[2] := c_x_acos2 - c_y_asin + t_x;
       a_y[2] := c_x_asin2 + c_y_acos + t_y;
@@ -1459,50 +1459,50 @@ begin
       a_x[3] := c_x_acos2 - c_y_asin2 + t_x;
       a_y[3] := c_x_asin2 + c_y_acos2 + t_y;
 
-      tz := FixedMul(a_x[0], viewcos) + FixedMul(a_y[0], viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[0], viewcos) + TEngineFixedRoutines.FixedMul(a_y[0], viewsin);
       if tz < MINZ then
         Continue;
-      scale := FixedDiv2(vprojection, tz);
-      tx := FixedMul(a_x[0], viewsin) - FixedMul(a_y[0], viewcos);
-      left := FixedInt_FixedMul(tx, scale);
+      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
+      tx := TEngineFixedRoutines.FixedMul(a_x[0], viewsin) - TEngineFixedRoutines.FixedMul(a_y[0], viewcos);
+      left := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       right := left;
-      scaley0 := FixedDiv2(vprojectiony, tz);
+      scaley0 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
 
-      tz := FixedMul(a_x[1], viewcos) + FixedMul(a_y[1], viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[1], viewcos) + TEngineFixedRoutines.FixedMul(a_y[1], viewsin);
       if tz < MINZ then
         Continue;
-      scale := FixedDiv2(vprojection, tz);
-      tx := FixedMul(a_x[1], viewsin) - FixedMul(a_y[1], viewcos);
-      Xup := FixedInt_FixedMul(tx, scale);
+      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
+      tx := TEngineFixedRoutines.FixedMul(a_x[1], viewsin) - TEngineFixedRoutines.FixedMul(a_y[1], viewcos);
+      Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       if left > Xup then
         left := Xup
       else if right < Xup then
         right := Xup;
-      scaley1 := FixedDiv2(vprojectiony, tz);
+      scaley1 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
 
-      tz := FixedMul(a_x[2], viewcos) + FixedMul(a_y[2], viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[2], viewcos) + TEngineFixedRoutines.FixedMul(a_y[2], viewsin);
       if tz < MINZ then
         Continue;
-      scale := FixedDiv2(vprojection, tz);
-      tx := FixedMul(a_x[2], viewsin) - FixedMul(a_y[2], viewcos);
-      Xup := FixedInt_FixedMul(tx, scale);
+      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
+      tx := TEngineFixedRoutines.FixedMul(a_x[2], viewsin) - TEngineFixedRoutines.FixedMul(a_y[2], viewcos);
+      Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       if left > Xup then
         left := Xup
       else if right < Xup then
         right := Xup;
-      scaley2 := FixedDiv2(vprojectiony, tz);
+      scaley2 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
 
-      tz := FixedMul(a_x[3], viewcos) + FixedMul(a_y[3], viewsin);
+      tz := TEngineFixedRoutines.FixedMul(a_x[3], viewcos) + TEngineFixedRoutines.FixedMul(a_y[3], viewsin);
       if tz < MINZ then
         Continue;
-      scale := FixedDiv2(vprojection, tz);
-      tx := FixedMul(a_x[3], viewsin) - FixedMul(a_y[3], viewcos);
-      Xup := FixedInt_FixedMul(tx, scale);
+      scale := TEngineFixedRoutines.FixedDiv2(vprojection, tz);
+      tx := TEngineFixedRoutines.FixedMul(a_x[3], viewsin) - TEngineFixedRoutines.FixedMul(a_y[3], viewcos);
+      Xup := TEngineFixedRoutines.FixedInt_FixedMul(tx, scale);
       if left > Xup then
         left := Xup
       else if right < Xup then
         right := Xup;
-      scaley3 := FixedDiv2(vprojectiony, tz);
+      scaley3 := TEngineFixedRoutines.FixedDiv2(vprojectiony, tz);
 
 //--------------------------------------------------------
 {      left := left + centerx;
@@ -1607,8 +1607,8 @@ begin
       // Any optimization inside here will give good fps boost
         if needsscale then
         begin
-          topz := t_z + FixedMul(col.fixedoffset, voxelinfscale);
-          bottomz := topz - FixedMul(col.fixedlength, voxelinfscale);
+          topz := t_z + TEngineFixedRoutines.FixedMul(col.fixedoffset, voxelinfscale);
+          bottomz := topz - TEngineFixedRoutines.FixedMul(col.fixedlength, voxelinfscale);
         end
         else
         begin
@@ -1623,14 +1623,14 @@ begin
         tr_bottomz := bottomz - viewz;
 
         if tr_topz > 0 then
-          top := FixedInt_FixedMul(tr_topz, scaleymax)
+          top := TEngineFixedRoutines.FixedInt_FixedMul(tr_topz, scaleymax)
         else
-          top := FixedInt_FixedMul(tr_topz, scaleymin);
+          top := TEngineFixedRoutines.FixedInt_FixedMul(tr_topz, scaleymin);
 
         if tr_bottomz > 0 then
-          bottom := FixedInt_FixedMul(tr_bottomz, scaleymin)
+          bottom := TEngineFixedRoutines.FixedInt_FixedMul(tr_bottomz, scaleymin)
         else
-          bottom := FixedInt_FixedMul(tr_bottomz, scaleymax);
+          bottom := TEngineFixedRoutines.FixedInt_FixedMul(tr_bottomz, scaleymax);
 
         top := centery - top;
         bottom := centery - bottom;
@@ -1934,7 +1934,7 @@ begin
     if mh > vis.gz then
     begin
       mh := mh - viewz;
-      h := centeryfrac - FixedMul(mh, vis.scale);
+      h := centeryfrac - TEngineFixedRoutines.FixedMul(mh, vis.scale);
       if h >= 0 then
       begin
         h := h div FRACUNIT;
@@ -1959,7 +1959,7 @@ begin
     mh := sectors[vis.heightsec].ceilingheight;
     if mh < vis.gzt then
     begin
-      h := centeryfrac - FixedMul(mh - viewz, vis.scale);
+      h := centeryfrac - TEngineFixedRoutines.FixedMul(mh - viewz, vis.scale);
       if h >= 0 then
       begin
         h := h div FRACUNIT;

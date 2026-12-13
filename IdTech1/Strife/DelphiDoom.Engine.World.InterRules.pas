@@ -966,9 +966,9 @@ begin
         end;
 
         TUserRoutines.P_RemoveInventoryItem(p, 0, amount);
-        r := P_Random;
-        loot.momx := loot.momx + ((r and 7) - (P_Random and 7)) * FRACUNIT;
-        loot.momy := loot.momy + ((P_Random and 7) + 1) * FRACUNIT;
+        r := TEngineRandomRoutines.P_Random;
+        loot.momx := loot.momx + ((r and 7) - (TEngineRandomRoutines.P_Random and 7)) * FRACUNIT;
+        loot.momy := loot.momy + ((TEngineRandomRoutines.P_Random and 7) + 1) * FRACUNIT;
         loot.flags := loot.flags or MF_DROPPED;
       end;
     end;
@@ -1205,10 +1205,10 @@ begin
       zpos := target.z + 24 * FRACUNIT;
 
     mo := TMobjBaseRoutines.P_SpawnMobj(target.x, target.y, zpos, item);
-    r := P_Random;
-    mo.momx := mo.momx + ((r and 7) - (P_Random and 7)) * FRACUNIT;
-    r := P_Random;
-    mo.momy := mo.momy + ((r and 7) - (P_Random and 7)) * FRACUNIT;
+    r := TEngineRandomRoutines.P_Random;
+    mo.momx := mo.momx + ((r and 7) - (TEngineRandomRoutines.P_Random and 7)) * FRACUNIT;
+    r := TEngineRandomRoutines.P_Random;
+    mo.momy := mo.momy + ((r and 7) - (TEngineRandomRoutines.P_Random and 7)) * FRACUNIT;
     mo.flags := mo.flags or (MF_SPECIAL or MF_DROPPED);   // special versions of items
   end;
 end;
@@ -1288,7 +1288,7 @@ begin
 
     // make fall forwards sometimes
     if (damage < 40) and (damage > target.health) and
-       (target.z - inflictor.z > 64 * FRACUNIT) and (P_Random and 1 <> 0) then
+       (target.z - inflictor.z > 64 * FRACUNIT) and (TEngineRandomRoutines.P_Random and 1 <> 0) then
     begin
       ang := ang + ANG180;
       thrust := thrust * 4;
@@ -1299,8 +1299,8 @@ begin
 {$ELSE}
     ang := ang shr ANGLETOFINESHIFT;
 {$ENDIF}
-    target.momx := target.momx + FixedMul(thrust, finecosine[ang]);
-    target.momy := target.momy + FixedMul(thrust, finesine[ang]);
+    target.momx := target.momx + TEngineFixedRoutines.FixedMul(thrust, finecosine[ang]);
+    target.momy := target.momy + TEngineFixedRoutines.FixedMul(thrust, finesine[ang]);
   end;
 
   // player specific
@@ -1429,7 +1429,7 @@ begin
   end;
 
   if damage <> 0 then
-    if P_Random < target.painchance then
+    if TEngineRandomRoutines.P_Random < target.painchance then
     begin
       target.flags := target.flags or MF_JUSTHIT; // fight back!
       TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));

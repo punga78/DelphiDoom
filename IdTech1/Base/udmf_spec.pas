@@ -415,8 +415,8 @@ begin
     end;
     exit;
   end;
-  LightningFlash := (P_Random and 7) + 8;
-  flashLight := 200 + (P_Random and 31);
+  LightningFlash := (TEngineRandomRoutines.P_Random and 7) + 8;
+  flashLight := 200 + (TEngineRandomRoutines.P_Random and 31);
   tempSec := @sectors[0];
   foundSec := false;
   for i := 0 to numsectors - 1 do
@@ -456,16 +456,16 @@ begin
   // Calculate the next lighting flash
   if NextLightningFlash = 0 then
   begin
-    if P_Random < 50 then
+    if TEngineRandomRoutines.P_Random < 50 then
     begin // Immediate Quick flash
-      NextLightningFlash := (P_Random and 15) + 16;
+      NextLightningFlash := (TEngineRandomRoutines.P_Random and 15) + 16;
     end
     else
     begin
-      if (P_Random < 128) and (TTickState.LevelTime and 32 = 0) then
-        NextLightningFlash := ((P_Random and 7) + 2) * TICRATE
+      if (TEngineRandomRoutines.P_Random < 128) and (TTickState.LevelTime and 32 = 0) then
+        NextLightningFlash := ((TEngineRandomRoutines.P_Random and 7) + 2) * TICRATE
       else
-        NextLightningFlash := ((P_Random and 15) + 5) * TICRATE;
+        NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE;
     end;
   end;
 end;
@@ -519,7 +519,7 @@ begin
     exit;
   end;
 
-  NextLightningFlash := ((P_Random and 15) + 5) * TICRATE; // don't flash at level start
+  NextLightningFlash := ((TEngineRandomRoutines.P_Random and 15) + 5) * TICRATE; // don't flash at level start
 end;
 
 //==============================================================================
@@ -629,17 +629,17 @@ begin
       begin
         if TGameSession.Players[i].quaketics < tics then
           TGameSession.Players[i].quaketics := tics;
-        frac := FixedDiv(dist, maxtdist) * (FINEANGLES div 4);
-        testintensity := FixedMul(finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
+        frac := TEngineFixedRoutines.FixedDiv(dist, maxtdist) * (FINEANGLES div 4);
+        testintensity := TEngineFixedRoutines.FixedMul(finecosine[frac shr ANGLETOFINESHIFT], intensity); // JVAL: 20200508 - Curved
         if TGameSession.Players[i].quakeintensity < testintensity then
           TGameSession.Players[i].quakeintensity := testintensity;
       end;
       if (dist < maxddist) and (pmo.z <= pmo.floorz) then
       begin
-        if P_Random < 50 then
-          TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, (1 + (P_Random and 7)));
+        if TEngineRandomRoutines.P_Random < 50 then
+          TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, (1 + (TEngineRandomRoutines.P_Random and 7)));
         // Thrust player around
-        rnd := P_Random;
+        rnd := TEngineRandomRoutines.P_Random;
         an := pmo.angle + ANG1 * rnd;
         TCommonMovementActions.P_ThrustMobj(pmo, an, intensity div 2);
       end;

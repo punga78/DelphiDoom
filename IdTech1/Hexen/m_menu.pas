@@ -3204,7 +3204,7 @@ end;
 class procedure TMenuLocalRoutines.M_ChooseClass(choice: integer);
 begin
   if choice > 2 then
-    choice := M_Random mod 3;
+    choice := TEngineRandomRoutines.M_Random mod 3;
   MenuPClass := pclass_t(choice);
 
   case MenuPClass of
