@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit sv_hexen;
+
+{$I Doom32.inc}
 
 interface
 
@@ -58,6 +58,21 @@ procedure SV_InitializeSerializers;
 //==============================================================================
 procedure SV_ShutDownSerializers;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface. The old names stay in the interface as one line delegates.
+  /// </summary>
+  TWorldSerializerRoutines = class sealed
+  strict private
+    class procedure OnLoadMobjInfoType(const AStruct: Pointer); static;
+  public
+    /// <summary>Creates the serializers of the map objects, sectors, lines and sides.</summary>
+    class procedure SV_InitializeSerializers; static;
+    /// <summary>Frees the serializers.</summary>
+    class procedure SV_ShutDownSerializers; static;
+  end;
+
 implementation
 
 uses
@@ -72,31 +87,41 @@ uses
   r_defs,
   r_renderstyle;
 
+procedure SV_InitializeSerializers;
+begin
+  TWorldSerializerRoutines.SV_InitializeSerializers;
+end;
+
+procedure SV_ShutDownSerializers;
+begin
+  TWorldSerializerRoutines.SV_ShutDownSerializers;
+end;
+
 //==============================================================================
 //
 // OnLoadMobjInfoType
 //
 //==============================================================================
-procedure OnLoadMobjInfoType(const struct: Pointer);
+class procedure TWorldSerializerRoutines.OnLoadMobjInfoType(const AStruct: Pointer);
 var
-  amobj: Pmobj_t;
-  info: Pmobjinfo_t;
+  LMobj: Pmobj_t;
+  LInfo: Pmobjinfo_t;
 begin
-  amobj := struct;
-  if not IsIntegerInRange(amobj._type, 0, nummobjtypes - 1) then
+  LMobj := AStruct;
+  if not IsIntegerInRange(LMobj._type, 0, nummobjtypes - 1) then
     exit;
 
   // Default values
-  info := @mobjinfo[amobj._type];
-  amobj.info := info;
-  amobj.painchance := info.painchance;
-  amobj.spriteDX := info.spriteDX;
-  amobj.spriteDY := info.spriteDY;
-  amobj.infighting_group := info.infighting_group;
-  amobj.projectile_group := info.projectile_group;
-  amobj.splash_group := info.splash_group;
-  amobj.bloodcolor := info.bloodcolor;
-  amobj.translationname := info.translationname;
+  LInfo := @mobjinfo[LMobj._type];
+  LMobj.info := LInfo;
+  LMobj.painchance := LInfo.painchance;
+  LMobj.spriteDX := LInfo.spriteDX;
+  LMobj.spriteDY := LInfo.spriteDY;
+  LMobj.infighting_group := LInfo.infighting_group;
+  LMobj.projectile_group := LInfo.projectile_group;
+  LMobj.splash_group := LInfo.splash_group;
+  LMobj.bloodcolor := LInfo.bloodcolor;
+  LMobj.translationname := LInfo.translationname;
 end;
 
 //==============================================================================
@@ -104,243 +129,243 @@ end;
 // SV_InitializeSerializers
 //
 //==============================================================================
-procedure SV_InitializeSerializers;
+class procedure TWorldSerializerRoutines.SV_InitializeSerializers;
 var
-  mo206: Pmobj_t206;
-  mo: Pmobj_t;
-  sec: Psector_t;
-  ln: Pline_t;
-  sd: Pside_t;
+  LMo206: Pmobj_t206;
+  LMo: Pmobj_t;
+  LSec: Psector_t;
+  LLn: Pline_t;
+  LSd: Pside_t;
 begin
   // the records that the saved games keep whole (issue #40)
   P_DeclareSaveRecords;
 
-  mo206 := nil;
+  LMo206 := nil;
   MobjSerializer206 := TSerializer.Create;
-  MobjSerializer206.AddTypedItem(@mo206.x, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.y, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.z, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.angle, st_longword, 0);
-  MobjSerializer206.AddTypedItem(@mo206.viewangle, st_longword, 0);
-  MobjSerializer206.AddTypedItem(@mo206.sprite, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.frame, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.floorz, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.ceilingz, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.floorpic, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.radius, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.height, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.momx, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.momy, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.momz, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206._type, st_integer, -1, @OnLoadMobjInfoType);
-  MobjSerializer206.AddTypedItem(@mo206.tics, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.state, st_nativeint, 0);  // State translated to id
-  MobjSerializer206.AddTypedItem(@mo206.flags, st_integer, MF_SOLID);
-  MobjSerializer206.AddTypedItem(@mo206.flags2, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.flags_ex, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.flags2_ex, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.damage, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.special1, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.special2, st_integer, 0);
-  MobjSerializer206.AddItem(@mo206.renderstyle, SizeOf(mobjrenderstyle_t));
-  MobjSerializer206.AddTypedItem(@mo206.alpha, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.bob, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.health, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.movedir, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.movecount, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.target, st_nativeint, 0);  // Target translated key
-  MobjSerializer206.AddTypedItem(@mo206.reactiontime, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.threshold, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.player, st_nativeint, 0); // Player translated to id
-  MobjSerializer206.AddTypedItem(@mo206.lastlook, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.spawnpoint.x, st_smallint, 0);
-  MobjSerializer206.AddTypedItem(@mo206.spawnpoint.y, st_smallint, 0);
-  MobjSerializer206.AddTypedItem(@mo206.spawnpoint.angle, st_smallint, 0);
-  MobjSerializer206.AddTypedItem(@mo206.spawnpoint._type, st_word, 0);
-  MobjSerializer206.AddTypedItem(@mo206.spawnpoint.options, st_smallint, 0);
-  MobjSerializer206.AddTypedItem(@mo206.tracer, st_nativeint, 0);  // Tracer translated key
-  MobjSerializer206.AddTypedItem(@mo206.fastchasetics, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.archivenum, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.tid, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.floorclip, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.friction, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.customparams, st_nativeint, 0);
-  MobjSerializer206.AddTypedItem(@mo206.key, st_longword, 0);
-  MobjSerializer206.AddTypedItem(@mo206.prevx, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.prevy, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.prevz, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.prevangle, st_longword, 0);
-  MobjSerializer206.AddTypedItem(@mo206.nextx, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.nexty, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.nextz, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.nextangle, st_longword, 0);
-  MobjSerializer206.AddTypedItem(@mo206.intrplcnt, st_longword, 0);
-  MobjSerializer206.AddTypedItem(@mo206.dropitem, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.scale, st_integer, FRACUNIT);
-  MobjSerializer206.AddTypedItem(@mo206.pushfactor, st_integer, DEFPUSHFACTOR);
-  MobjSerializer206.AddTypedItem(@mo206.gravity, st_integer, FRACUNIT);
-  MobjSerializer206.AddTypedItem(@mo206.flags3_ex, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.flags4_ex, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.mass, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.args[0], st_byte, 0);
-  MobjSerializer206.AddTypedItem(@mo206.args[1], st_byte, 0);
-  MobjSerializer206.AddTypedItem(@mo206.args[2], st_byte, 0);
-  MobjSerializer206.AddTypedItem(@mo206.args[3], st_byte, 0);
-  MobjSerializer206.AddTypedItem(@mo206.args[4], st_byte, 0);
-  MobjSerializer206.AddTypedItem(@mo206.special, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.master, st_nativeint, 0);  // Master translated key
-  MobjSerializer206.AddTypedItem(@mo206.WeaveIndexXY, st_integer, 0);
-  MobjSerializer206.AddTypedItem(@mo206.WeaveIndexZ, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.x, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.y, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.z, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.angle, st_longword, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.viewangle, st_longword, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.sprite, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.frame, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.floorz, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.ceilingz, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.floorpic, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.radius, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.height, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.momx, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.momy, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.momz, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206._type, st_integer, -1, @TWorldSerializerRoutines.OnLoadMobjInfoType);
+  MobjSerializer206.AddTypedItem(@LMo206.tics, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.state, st_nativeint, 0);  // State translated to id
+  MobjSerializer206.AddTypedItem(@LMo206.flags, st_integer, MF_SOLID);
+  MobjSerializer206.AddTypedItem(@LMo206.flags2, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.flags_ex, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.flags2_ex, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.damage, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.special1, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.special2, st_integer, 0);
+  MobjSerializer206.AddItem(@LMo206.renderstyle, SizeOf(mobjrenderstyle_t));
+  MobjSerializer206.AddTypedItem(@LMo206.alpha, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.bob, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.health, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.movedir, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.movecount, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.target, st_nativeint, 0);  // Target translated key
+  MobjSerializer206.AddTypedItem(@LMo206.reactiontime, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.threshold, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.player, st_nativeint, 0); // Player translated to id
+  MobjSerializer206.AddTypedItem(@LMo206.lastlook, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.spawnpoint.x, st_smallint, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.spawnpoint.y, st_smallint, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.spawnpoint.angle, st_smallint, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.spawnpoint._type, st_word, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.spawnpoint.options, st_smallint, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.tracer, st_nativeint, 0);  // Tracer translated key
+  MobjSerializer206.AddTypedItem(@LMo206.fastchasetics, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.archivenum, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.tid, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.floorclip, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.friction, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.customparams, st_nativeint, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.key, st_longword, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.prevx, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.prevy, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.prevz, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.prevangle, st_longword, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.nextx, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.nexty, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.nextz, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.nextangle, st_longword, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.intrplcnt, st_longword, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.dropitem, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.scale, st_integer, FRACUNIT);
+  MobjSerializer206.AddTypedItem(@LMo206.pushfactor, st_integer, DEFPUSHFACTOR);
+  MobjSerializer206.AddTypedItem(@LMo206.gravity, st_integer, FRACUNIT);
+  MobjSerializer206.AddTypedItem(@LMo206.flags3_ex, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.flags4_ex, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.mass, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.args[0], st_byte, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.args[1], st_byte, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.args[2], st_byte, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.args[3], st_byte, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.args[4], st_byte, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.special, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.master, st_nativeint, 0);  // Master translated key
+  MobjSerializer206.AddTypedItem(@LMo206.WeaveIndexXY, st_integer, 0);
+  MobjSerializer206.AddTypedItem(@LMo206.WeaveIndexZ, st_integer, 0);
 
-  mo := nil;
+  LMo := nil;
   MobjSerializer := TSerializer.Create;
-  MobjSerializer.AddTypedItem(@mo.x, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.y, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.z, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.angle, st_longword, 0);
-  MobjSerializer.AddTypedItem(@mo.viewangle, st_longword, 0);
-  MobjSerializer.AddTypedItem(@mo.sprite, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.frame, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.floorz, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.ceilingz, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.floorpic, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.radius, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.height, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.momx, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.momy, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.momz, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo._type, st_integer, -1, @OnLoadMobjInfoType);
-  MobjSerializer.AddTypedItem(@mo.tics, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.state, st_nativeint, 0);  // Hexen save system needs untranslated
-  MobjSerializer.AddTypedItem(@mo.flags, st_integer, MF_SOLID);
-  MobjSerializer.AddTypedItem(@mo.flags2, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.flags_ex, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.flags2_ex, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.damage, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.special1, st_nativeint, 0);
-  MobjSerializer.AddTypedItem(@mo.special2, st_nativeint, 0);
-  MobjSerializer.AddItem(@mo.renderstyle, SizeOf(mobjrenderstyle_t));
-  MobjSerializer.AddTypedItem(@mo.alpha, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.bob, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.health, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.movedir, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.movecount, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.target, st_nativeint, 0); // Hexen save system needs untranslated
-  MobjSerializer.AddTypedItem(@mo.reactiontime, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.threshold, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.player, st_nativeint, 0);
-  MobjSerializer.AddTypedItem(@mo.lastlook, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.spawnpoint.x, st_smallint, 0);
-  MobjSerializer.AddTypedItem(@mo.spawnpoint.y, st_smallint, 0);
-  MobjSerializer.AddTypedItem(@mo.spawnpoint.angle, st_smallint, 0);
-  MobjSerializer.AddTypedItem(@mo.spawnpoint._type, st_word, 0);
-  MobjSerializer.AddTypedItem(@mo.spawnpoint.options, st_smallint, 0);
-  MobjSerializer.AddTypedItem(@mo.tracer, st_nativeint, 0); // Hexen save system needs untranslated
-  MobjSerializer.AddTypedItem(@mo.fastchasetics, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.archivenum, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.tid, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.floorclip, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.friction, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.customparams, st_nativeint, 0);
-  MobjSerializer.AddTypedItem(@mo.key, st_longword, 0);
-  MobjSerializer.AddTypedItem(@mo.prevx, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.prevy, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.prevz, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.prevangle, st_longword, 0);
-  MobjSerializer.AddTypedItem(@mo.nextx, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.nexty, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.nextz, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.nextangle, st_longword, 0);
-  MobjSerializer.AddTypedItem(@mo.intrplcnt, st_longword, 0);
-  MobjSerializer.AddTypedItem(@mo.dropitem, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.scale, st_integer, FRACUNIT);
-  MobjSerializer.AddTypedItem(@mo.pushfactor, st_integer, DEFPUSHFACTOR);
-  MobjSerializer.AddTypedItem(@mo.gravity, st_integer, FRACUNIT);
-  MobjSerializer.AddTypedItem(@mo.flags3_ex, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.flags4_ex, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.mass, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.args[0], st_byte, 0);
-  MobjSerializer.AddTypedItem(@mo.args[1], st_byte, 0);
-  MobjSerializer.AddTypedItem(@mo.args[2], st_byte, 0);
-  MobjSerializer.AddTypedItem(@mo.args[3], st_byte, 0);
-  MobjSerializer.AddTypedItem(@mo.args[4], st_byte, 0);
-  MobjSerializer.AddTypedItem(@mo.special, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.master, st_nativeint, 0); // Hexen save system needs untranslated
-  MobjSerializer.AddTypedItem(@mo.WeaveIndexXY, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.WeaveIndexZ, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.x, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.y, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.z, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.angle, st_longword, 0);
+  MobjSerializer.AddTypedItem(@LMo.viewangle, st_longword, 0);
+  MobjSerializer.AddTypedItem(@LMo.sprite, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.frame, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.floorz, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.ceilingz, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.floorpic, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.radius, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.height, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.momx, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.momy, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.momz, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo._type, st_integer, -1, @TWorldSerializerRoutines.OnLoadMobjInfoType);
+  MobjSerializer.AddTypedItem(@LMo.tics, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.state, st_nativeint, 0);  // Hexen save system needs untranslated
+  MobjSerializer.AddTypedItem(@LMo.flags, st_integer, MF_SOLID);
+  MobjSerializer.AddTypedItem(@LMo.flags2, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.flags_ex, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.flags2_ex, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.damage, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.special1, st_nativeint, 0);
+  MobjSerializer.AddTypedItem(@LMo.special2, st_nativeint, 0);
+  MobjSerializer.AddItem(@LMo.renderstyle, SizeOf(mobjrenderstyle_t));
+  MobjSerializer.AddTypedItem(@LMo.alpha, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.bob, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.health, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.movedir, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.movecount, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.target, st_nativeint, 0); // Hexen save system needs untranslated
+  MobjSerializer.AddTypedItem(@LMo.reactiontime, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.threshold, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.player, st_nativeint, 0);
+  MobjSerializer.AddTypedItem(@LMo.lastlook, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.spawnpoint.x, st_smallint, 0);
+  MobjSerializer.AddTypedItem(@LMo.spawnpoint.y, st_smallint, 0);
+  MobjSerializer.AddTypedItem(@LMo.spawnpoint.angle, st_smallint, 0);
+  MobjSerializer.AddTypedItem(@LMo.spawnpoint._type, st_word, 0);
+  MobjSerializer.AddTypedItem(@LMo.spawnpoint.options, st_smallint, 0);
+  MobjSerializer.AddTypedItem(@LMo.tracer, st_nativeint, 0); // Hexen save system needs untranslated
+  MobjSerializer.AddTypedItem(@LMo.fastchasetics, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.archivenum, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.tid, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.floorclip, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.friction, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.customparams, st_nativeint, 0);
+  MobjSerializer.AddTypedItem(@LMo.key, st_longword, 0);
+  MobjSerializer.AddTypedItem(@LMo.prevx, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.prevy, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.prevz, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.prevangle, st_longword, 0);
+  MobjSerializer.AddTypedItem(@LMo.nextx, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.nexty, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.nextz, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.nextangle, st_longword, 0);
+  MobjSerializer.AddTypedItem(@LMo.intrplcnt, st_longword, 0);
+  MobjSerializer.AddTypedItem(@LMo.dropitem, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.scale, st_integer, FRACUNIT);
+  MobjSerializer.AddTypedItem(@LMo.pushfactor, st_integer, DEFPUSHFACTOR);
+  MobjSerializer.AddTypedItem(@LMo.gravity, st_integer, FRACUNIT);
+  MobjSerializer.AddTypedItem(@LMo.flags3_ex, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.flags4_ex, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.mass, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.args[0], st_byte, 0);
+  MobjSerializer.AddTypedItem(@LMo.args[1], st_byte, 0);
+  MobjSerializer.AddTypedItem(@LMo.args[2], st_byte, 0);
+  MobjSerializer.AddTypedItem(@LMo.args[3], st_byte, 0);
+  MobjSerializer.AddTypedItem(@LMo.args[4], st_byte, 0);
+  MobjSerializer.AddTypedItem(@LMo.special, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.master, st_nativeint, 0); // Hexen save system needs untranslated
+  MobjSerializer.AddTypedItem(@LMo.WeaveIndexXY, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.WeaveIndexZ, st_integer, 0);
   // Version 207
-  MobjSerializer.AddTypedItem(@mo.painchance, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.spriteDX, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.spriteDY, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.flags5_ex, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.flags6_ex, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.playerfollowtime, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.tracefollowtimestamp, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.tracex, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.tracey, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.tracez, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.infighting_group, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.projectile_group, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.splash_group, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.strafecount, st_integer, 0);
-  MobjSerializer.AddTypedItem(@mo.bloodcolor, st_integer, 0);
-  MobjSerializer.AddStringItem(@mo.translationname, '');
+  MobjSerializer.AddTypedItem(@LMo.painchance, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.spriteDX, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.spriteDY, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.flags5_ex, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.flags6_ex, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.playerfollowtime, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.tracefollowtimestamp, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.tracex, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.tracey, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.tracez, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.infighting_group, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.projectile_group, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.splash_group, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.strafecount, st_integer, 0);
+  MobjSerializer.AddTypedItem(@LMo.bloodcolor, st_integer, 0);
+  MobjSerializer.AddStringItem(@LMo.translationname, '');
 
-  sec := nil;
+  LSec := nil;
   SectorSerializer := TSerializer.Create;
-  SectorSerializer.AddTypedItem(@sec.floorheight, st_integer, 0);
-  SectorSerializer.AddTypedItem(@sec.ceilingheight, st_integer, 128 * FRACUNIT);
-  SectorSerializer.AddTypedItem(@sec.lightlevel, st_smallint, 160);
-  SectorSerializer.AddTypedItem(@sec.special, st_smallint, 0);
-  SectorSerializer.AddTypedItem(@sec.tag, st_smallint, 0);
-  SectorSerializer.AddTypedItem(@sec.renderflags, st_longword, 0);
-  SectorSerializer.AddTypedItem(@sec.flags, st_longword, 0);
-  SectorSerializer.AddTypedItem(@sec.midsec, st_integer, -1);
-  SectorSerializer.AddTypedItem(@sec.midline, st_integer, -1);
-  SectorSerializer.AddTypedItem(@sec.gravity, st_integer, FRACUNIT);
-  SectorSerializer.AddTypedItem(@sec.floorangle, st_longword, 0);
-  SectorSerializer.AddTypedItem(@sec.flooranglex, st_integer, 0);
-  SectorSerializer.AddTypedItem(@sec.floorangley, st_integer, 0);
-  SectorSerializer.AddTypedItem(@sec.ceilingangle, st_longword, 0);
-  SectorSerializer.AddTypedItem(@sec.ceilinganglex, st_integer, 0);
-  SectorSerializer.AddTypedItem(@sec.ceilingangley, st_integer, 0);
-  SectorSerializer.AddFloatItem(@sec.fa, 0.0);
-  SectorSerializer.AddFloatItem(@sec.fb, 0.0);
-  SectorSerializer.AddFloatItem(@sec.fd, 0.0);
-  SectorSerializer.AddFloatItem(@sec.fic, 0.0);
-  SectorSerializer.AddFloatItem(@sec.ca, 0.0);
-  SectorSerializer.AddFloatItem(@sec.cb, 0.0);
-  SectorSerializer.AddFloatItem(@sec.cd, 0.0);
-  SectorSerializer.AddFloatItem(@sec.cic, 0.0);
-  SectorSerializer.AddTypedItem(@sec.num_saffectees, st_integer, 1);
-  SectorSerializer.AddItem(@sec.moreids, SizeOf(moreids_t));
-  SectorSerializer.AddItem(@sec.seqType, SizeOf(seqtype_t));
-  SectorSerializer.AddTypedItem(@sec.windthrust, st_integer, 0);
-  SectorSerializer.AddTypedItem(@sec.windangle, st_longword, 0);
+  SectorSerializer.AddTypedItem(@LSec.floorheight, st_integer, 0);
+  SectorSerializer.AddTypedItem(@LSec.ceilingheight, st_integer, 128 * FRACUNIT);
+  SectorSerializer.AddTypedItem(@LSec.lightlevel, st_smallint, 160);
+  SectorSerializer.AddTypedItem(@LSec.special, st_smallint, 0);
+  SectorSerializer.AddTypedItem(@LSec.tag, st_smallint, 0);
+  SectorSerializer.AddTypedItem(@LSec.renderflags, st_longword, 0);
+  SectorSerializer.AddTypedItem(@LSec.flags, st_longword, 0);
+  SectorSerializer.AddTypedItem(@LSec.midsec, st_integer, -1);
+  SectorSerializer.AddTypedItem(@LSec.midline, st_integer, -1);
+  SectorSerializer.AddTypedItem(@LSec.gravity, st_integer, FRACUNIT);
+  SectorSerializer.AddTypedItem(@LSec.floorangle, st_longword, 0);
+  SectorSerializer.AddTypedItem(@LSec.flooranglex, st_integer, 0);
+  SectorSerializer.AddTypedItem(@LSec.floorangley, st_integer, 0);
+  SectorSerializer.AddTypedItem(@LSec.ceilingangle, st_longword, 0);
+  SectorSerializer.AddTypedItem(@LSec.ceilinganglex, st_integer, 0);
+  SectorSerializer.AddTypedItem(@LSec.ceilingangley, st_integer, 0);
+  SectorSerializer.AddFloatItem(@LSec.fa, 0.0);
+  SectorSerializer.AddFloatItem(@LSec.fb, 0.0);
+  SectorSerializer.AddFloatItem(@LSec.fd, 0.0);
+  SectorSerializer.AddFloatItem(@LSec.fic, 0.0);
+  SectorSerializer.AddFloatItem(@LSec.ca, 0.0);
+  SectorSerializer.AddFloatItem(@LSec.cb, 0.0);
+  SectorSerializer.AddFloatItem(@LSec.cd, 0.0);
+  SectorSerializer.AddFloatItem(@LSec.cic, 0.0);
+  SectorSerializer.AddTypedItem(@LSec.num_saffectees, st_integer, 1);
+  SectorSerializer.AddItem(@LSec.moreids, SizeOf(moreids_t));
+  SectorSerializer.AddItem(@LSec.seqType, SizeOf(seqtype_t));
+  SectorSerializer.AddTypedItem(@LSec.windthrust, st_integer, 0);
+  SectorSerializer.AddTypedItem(@LSec.windangle, st_longword, 0);
 
-  ln := nil;
+  LLn := nil;
   LineSerializer := TSerializer.Create;
-  LineSerializer.AddTypedItem(@ln.flags, st_word, 1);
-  LineSerializer.AddTypedItem(@ln.special, st_byte, 0);
-  LineSerializer.AddTypedItem(@ln.renderflags, st_longword, 0);
-  LineSerializer.AddTypedItem(@ln.arg1, st_byte, 0);
-  LineSerializer.AddTypedItem(@ln.arg2, st_byte, 0);
-  LineSerializer.AddTypedItem(@ln.arg3, st_byte, 0);
-  LineSerializer.AddTypedItem(@ln.arg4, st_byte, 0);
-  LineSerializer.AddTypedItem(@ln.arg5, st_byte, 0);
-  LineSerializer.AddItem(@ln.moreids, SizeOf(moreids_t));
+  LineSerializer.AddTypedItem(@LLn.flags, st_word, 1);
+  LineSerializer.AddTypedItem(@LLn.special, st_byte, 0);
+  LineSerializer.AddTypedItem(@LLn.renderflags, st_longword, 0);
+  LineSerializer.AddTypedItem(@LLn.arg1, st_byte, 0);
+  LineSerializer.AddTypedItem(@LLn.arg2, st_byte, 0);
+  LineSerializer.AddTypedItem(@LLn.arg3, st_byte, 0);
+  LineSerializer.AddTypedItem(@LLn.arg4, st_byte, 0);
+  LineSerializer.AddTypedItem(@LLn.arg5, st_byte, 0);
+  LineSerializer.AddItem(@LLn.moreids, SizeOf(moreids_t));
 
-  sd := nil;
+  LSd := nil;
   SideSerializer := TSerializer.Create;
-  SideSerializer.AddTypedItem(@sd.textureoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.rowoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.toptextureoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.bottomtextureoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.midtextureoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.toprowoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.bottomrowoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.midrowoffset, st_integer, 0);
-  SideSerializer.AddTypedItem(@sd.flags, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.textureoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.rowoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.toptextureoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.bottomtextureoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.midtextureoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.toprowoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.bottomrowoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.midrowoffset, st_integer, 0);
+  SideSerializer.AddTypedItem(@LSd.flags, st_integer, 0);
 end;
 
 //==============================================================================
@@ -348,7 +373,7 @@ end;
 // SV_ShutDownSerializers
 //
 //==============================================================================
-procedure SV_ShutDownSerializers;
+class procedure TWorldSerializerRoutines.SV_ShutDownSerializers;
 begin
   MobjSerializer206.Free;
   MobjSerializer.Free;

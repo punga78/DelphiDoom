@@ -27,15 +27,16 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_serializer;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   d_delphi,
-  DelphiDoom.Serializer.Intf;
+  DelphiDoom.Serializer.Intf,
+  DelphiDoom.Serializer.Types;
 
 type
   // The order is the one of TSerializerFieldKind of the library
@@ -93,7 +94,7 @@ function P_SaveRecords: IDiskLayouts;
 // typ is TypeInfo(the record). The bytes of the record in a saved game.
 //
 //==============================================================================
-function P_RecordDiskSize(const typ: pointer): integer;
+function P_RecordDiskSize(const ATyp: pointer): integer;
 
 //==============================================================================
 //
@@ -102,7 +103,7 @@ function P_RecordDiskSize(const typ: pointer): integer;
 // Writes the record rec as it lies in a saved game (P_RecordDiskSize bytes)
 //
 //==============================================================================
-procedure P_PackRecord(const typ: pointer; const rec: pointer; const disk: pointer);
+procedure P_PackRecord(const ATyp: pointer; const ARec: pointer; const ADisk: pointer);
 
 //==============================================================================
 //
@@ -112,7 +113,7 @@ procedure P_PackRecord(const typ: pointer; const rec: pointer; const disk: point
 // in memory comes back with its sign (-1 stays -1).
 //
 //==============================================================================
-procedure P_UnpackRecord(const typ: pointer; const disk: pointer; const rec: pointer);
+procedure P_UnpackRecord(const ATyp: pointer; const ADisk: pointer; const ARec: pointer);
 
 //==============================================================================
 //
@@ -121,7 +122,7 @@ procedure P_UnpackRecord(const typ: pointer; const disk: pointer; const rec: poi
 // P_PackRecord at buf, then buf moves after the record
 //
 //==============================================================================
-procedure P_PutRecord(var buf: pointer; const typ: pointer; const rec: pointer);
+procedure P_PutRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
 
 //==============================================================================
 //
@@ -130,7 +131,7 @@ procedure P_PutRecord(var buf: pointer; const typ: pointer; const rec: pointer);
 // P_UnpackRecord from buf, then buf moves after the record
 //
 //==============================================================================
-procedure P_GetRecord(var buf: pointer; const typ: pointer; const rec: pointer);
+procedure P_GetRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
 
 //==============================================================================
 //
@@ -142,7 +143,7 @@ procedure P_GetRecord(var buf: pointer; const typ: pointer; const rec: pointer);
 // copies to their places: call it before the buffer is used.
 //
 //==============================================================================
-function P_ReserveRecord(var buf: pointer; const typ: pointer; const src: pointer): pointer;
+function P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
 
 //==============================================================================
 //
@@ -161,7 +162,7 @@ procedure P_CommitRecords;
 // of the 32 bit program, but not always in the memory of the 64 bit one.
 //
 //==============================================================================
-procedure P_UnpackRecordPrefix(const typ: pointer; const disk: pointer; const rec: pointer; const oldtyp: pointer);
+procedure P_UnpackRecordPrefix(const ATyp: pointer; const ADisk: pointer; const ARec: pointer; const AOldtyp: pointer);
 
 //==============================================================================
 //
@@ -170,31 +171,69 @@ procedure P_UnpackRecordPrefix(const typ: pointer; const disk: pointer; const re
 // P_UnpackRecordPrefix from buf, then buf moves after the old record
 //
 //==============================================================================
-procedure P_GetRecordPrefix(var buf: pointer; const typ: pointer; const rec: pointer; const oldtyp: pointer);
+procedure P_GetRecordPrefix(var ABuf: pointer; const ATyp: pointer; const ARec: pointer; const AOldtyp: pointer);
 
 type
   TSerializer = class(TObject)
+  strict private
+    class function P_RecordLayout(const ATyp: pointer): IDiskLayout; static;
+    class function WrapLoadProc(const ALproc: PPointerParmProcedure): TSerializerLoadedProc; static;
   private
-    fserializer: ISerializer;
+    FSerializer: ISerializer;
   public
+    /// <summary>Creates the serializer with the configured factory.</summary>
     constructor Create; virtual;
+    /// <summary>Releases the serializer of the library.</summary>
     destructor Destroy; override;
+    /// <summary>Removes all the fields.</summary>
     procedure Clear;
-    procedure AddItem(const offs: Pointer; const size: integer; const lproc: PPointerParmProcedure = nil);
-    procedure AddStringItem(const offs: Pointer; const def: string; const lproc: PPointerParmProcedure = nil);
-    procedure AddFloatItem(const offs: Pointer; const def: float; const lproc: PPointerParmProcedure = nil);
-    procedure AddTypedItem(const offs: Pointer; const typ: serializetype_t; const def: int64; const lproc: PPointerParmProcedure = nil);
-    function SaveToMem(const mem, struct: Pointer; const maxsize: integer): integer;
-    function SaveToStream(const strm: TDStream; const struct: Pointer; const maxsize: integer): integer;
-    function LoadFromMem(const mem, struct: Pointer; const maxsize: integer): integer;
-    function LoadFromStream(const strm: TDStream; const struct: Pointer; const maxsize: integer): integer;
-    procedure ResolvePointers(const struct: Pointer);
+    /// <summary>Adds a field of raw bytes.</summary>
+    procedure AddItem(const AOffs: Pointer; const ASize: integer; const ALproc: PPointerParmProcedure = nil);
+    /// <summary>Adds a text field with its default.</summary>
+    procedure AddStringItem(const AOffs: Pointer; const ADef: string; const ALproc: PPointerParmProcedure = nil);
+    /// <summary>Adds a floating point field with its default.</summary>
+    procedure AddFloatItem(const AOffs: Pointer; const ADef: float; const ALproc: PPointerParmProcedure = nil);
+    /// <summary>Adds a field of a known kind with its default.</summary>
+    procedure AddTypedItem(const AOffs: Pointer; const ATyp: serializetype_t; const ADef: int64; const ALproc: PPointerParmProcedure = nil);
+    /// <summary>Writes the record to memory and returns the bytes written.</summary>
+    function SaveToMem(const AMem, AStruct: Pointer; const AMaxsize: integer): integer;
+    /// <summary>Writes the record to a stream and returns the bytes written.</summary>
+    function SaveToStream(const AStrm: TDStream; const AStruct: Pointer; const AMaxsize: integer): integer;
+    /// <summary>Reads the record from memory and returns the bytes read.</summary>
+    function LoadFromMem(const AMem, AStruct: Pointer; const AMaxsize: integer): integer;
+    /// <summary>Reads the record from a stream and returns the bytes read.</summary>
+    function LoadFromStream(const AStrm: TDStream; const AStruct: Pointer; const AMaxsize: integer): integer;
+    /// <summary>Turns the saved numbers of the record back into pointers.</summary>
+    procedure ResolvePointers(const AStruct: Pointer);
+    /// <summary>Sets the factory of the serializers (composition root).</summary>
+    class procedure P_ConfigureSerializer(const AFactory: ISerializerFactory); static;
+    /// <summary>Sets the layouts on disk of the records kept whole and their writer (composition root).</summary>
+    class procedure P_ConfigureSaveRecords(const ALayouts: IDiskLayouts; const AWriter: IDiskRecordWriter); static;
+    /// <summary>The layouts on disk of the records kept whole; fails if they were not configured.</summary>
+    class function P_SaveRecords: IDiskLayouts; static;
+    /// <summary>The bytes of a record in a saved game.</summary>
+    class function P_RecordDiskSize(const ATyp: pointer): integer; static;
+    /// <summary>Writes a record as it lies in a saved game.</summary>
+    class procedure P_PackRecord(const ATyp: pointer; const ARec: pointer; const ADisk: pointer); static;
+    /// <summary>Reads a record from the bytes of a saved game.</summary>
+    class procedure P_UnpackRecord(const ATyp: pointer; const ADisk: pointer; const ARec: pointer); static;
+    /// <summary>Packs a record at the buffer and moves the buffer after it.</summary>
+    class procedure P_PutRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer); static;
+    /// <summary>Unpacks a record from the buffer and moves the buffer after it.</summary>
+    class procedure P_GetRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer); static;
+    /// <summary>Gives a copy of a record to change and keeps its place in the buffer.</summary>
+    class function P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer; static;
+    /// <summary>Writes the reserved copies to their places in the buffer.</summary>
+    class procedure P_CommitRecords; static;
+    /// <summary>Reads the record of an old version over the start of the record of today.</summary>
+    class procedure P_UnpackRecordPrefix(const ATyp: pointer; const ADisk: pointer; const ARec: pointer; const AOldtyp: pointer); static;
+    /// <summary>Unpacks an old record from the buffer over the start of the new one and moves the buffer.</summary>
+    class procedure P_GetRecordPrefix(var ABuf: pointer; const ATyp: pointer; const ARec: pointer; const AOldtyp: pointer); static;
   end;
 
 implementation
 
 uses
-  DelphiDoom.Serializer.Types,
   DelphiDoom.Engine.Serializer.Stream,
   i_system;
 
@@ -219,12 +258,72 @@ const
     TSerializerFieldKind.NativeInteger
   );
 
+procedure P_ConfigureSerializer(const AFactory: ISerializerFactory);
+begin
+  TSerializer.P_ConfigureSerializer(AFactory);
+end;
+
+procedure P_ConfigureSaveRecords(const ALayouts: IDiskLayouts; const AWriter: IDiskRecordWriter);
+begin
+  TSerializer.P_ConfigureSaveRecords(ALayouts, AWriter);
+end;
+
+function P_SaveRecords: IDiskLayouts;
+begin
+  Result := TSerializer.P_SaveRecords;
+end;
+
+function P_RecordDiskSize(const ATyp: pointer): integer;
+begin
+  Result := TSerializer.P_RecordDiskSize(ATyp);
+end;
+
+procedure P_PackRecord(const ATyp: pointer; const ARec: pointer; const ADisk: pointer);
+begin
+  TSerializer.P_PackRecord(ATyp, ARec, ADisk);
+end;
+
+procedure P_UnpackRecord(const ATyp: pointer; const ADisk: pointer; const ARec: pointer);
+begin
+  TSerializer.P_UnpackRecord(ATyp, ADisk, ARec);
+end;
+
+procedure P_PutRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
+begin
+  TSerializer.P_PutRecord(ABuf, ATyp, ARec);
+end;
+
+procedure P_GetRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
+begin
+  TSerializer.P_GetRecord(ABuf, ATyp, ARec);
+end;
+
+function P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
+begin
+  Result := TSerializer.P_ReserveRecord(ABuf, ATyp, ASrc);
+end;
+
+procedure P_CommitRecords;
+begin
+  TSerializer.P_CommitRecords;
+end;
+
+procedure P_UnpackRecordPrefix(const ATyp: pointer; const ADisk: pointer; const ARec: pointer; const AOldtyp: pointer);
+begin
+  TSerializer.P_UnpackRecordPrefix(ATyp, ADisk, ARec, AOldtyp);
+end;
+
+procedure P_GetRecordPrefix(var ABuf: pointer; const ATyp: pointer; const ARec: pointer; const AOldtyp: pointer);
+begin
+  TSerializer.P_GetRecordPrefix(ABuf, ATyp, ARec, AOldtyp);
+end;
+
 //==============================================================================
 //
 // P_ConfigureSerializer
 //
 //==============================================================================
-procedure P_ConfigureSerializer(const AFactory: ISerializerFactory);
+class procedure TSerializer.P_ConfigureSerializer(const AFactory: ISerializerFactory);
 begin
   serializerfactory := AFactory;
 end;
@@ -238,7 +337,7 @@ var
 // P_ConfigureSaveRecords
 //
 //==============================================================================
-procedure P_ConfigureSaveRecords(const ALayouts: IDiskLayouts; const AWriter: IDiskRecordWriter);
+class procedure TSerializer.P_ConfigureSaveRecords(const ALayouts: IDiskLayouts; const AWriter: IDiskRecordWriter);
 begin
   saverecords := ALayouts;
   saverecordwriter := AWriter;
@@ -249,9 +348,9 @@ end;
 // P_SaveRecords
 //
 //==============================================================================
-function P_SaveRecords: IDiskLayouts;
+class function TSerializer.P_SaveRecords: IDiskLayouts;
 begin
-  if saverecords = nil then
+  if not Assigned(saverecords) then
     I_Error('P_SaveRecords(): the layouts of the saved records were not configured (P_ConfigureSaveRecords)');
   result := saverecords;
 end;
@@ -261,11 +360,11 @@ end;
 // P_RecordLayout
 //
 //==============================================================================
-function P_RecordLayout(const typ: pointer): IDiskLayout;
+class function TSerializer.P_RecordLayout(const ATyp: pointer): IDiskLayout;
 begin
   result := nil;
   try
-    result := P_SaveRecords.LayoutOf(typ);
+    result := TSerializer.P_SaveRecords.LayoutOf(ATyp);
   except
     on E: ESerializerException do
       I_Error('P_RecordLayout(): %s', [E.Message]);
@@ -277,9 +376,9 @@ end;
 // P_RecordDiskSize
 //
 //==============================================================================
-function P_RecordDiskSize(const typ: pointer): integer;
+class function TSerializer.P_RecordDiskSize(const ATyp: pointer): integer;
 begin
-  result := P_RecordLayout(typ).DiskSize;
+  result := TSerializer.P_RecordLayout(ATyp).DiskSize;
 end;
 
 //==============================================================================
@@ -287,9 +386,9 @@ end;
 // P_PackRecord
 //
 //==============================================================================
-procedure P_PackRecord(const typ: pointer; const rec: pointer; const disk: pointer);
+class procedure TSerializer.P_PackRecord(const ATyp: pointer; const ARec: pointer; const ADisk: pointer);
 begin
-  P_RecordLayout(typ).Pack(rec, disk);
+  TSerializer.P_RecordLayout(ATyp).Pack(ARec, ADisk);
 end;
 
 //==============================================================================
@@ -297,9 +396,9 @@ end;
 // P_UnpackRecord
 //
 //==============================================================================
-procedure P_UnpackRecord(const typ: pointer; const disk: pointer; const rec: pointer);
+class procedure TSerializer.P_UnpackRecord(const ATyp: pointer; const ADisk: pointer; const ARec: pointer);
 begin
-  P_RecordLayout(typ).Unpack(disk, rec);
+  TSerializer.P_RecordLayout(ATyp).Unpack(ADisk, ARec);
 end;
 
 //==============================================================================
@@ -307,13 +406,13 @@ end;
 // P_PutRecord
 //
 //==============================================================================
-procedure P_PutRecord(var buf: pointer; const typ: pointer; const rec: pointer);
+class procedure TSerializer.P_PutRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
 var
-  layout: IDiskLayout;
+  LLayout: IDiskLayout;
 begin
-  layout := P_RecordLayout(typ);
-  layout.Pack(rec, buf);
-  buf := pointer(NativeUInt(buf) + NativeUInt(layout.DiskSize));
+  LLayout := TSerializer.P_RecordLayout(ATyp);
+  LLayout.Pack(ARec, ABuf);
+  ABuf := pointer(NativeUInt(ABuf) + NativeUInt(LLayout.DiskSize));
 end;
 
 //==============================================================================
@@ -321,13 +420,13 @@ end;
 // P_GetRecord
 //
 //==============================================================================
-procedure P_GetRecord(var buf: pointer; const typ: pointer; const rec: pointer);
+class procedure TSerializer.P_GetRecord(var ABuf: pointer; const ATyp: pointer; const ARec: pointer);
 var
-  layout: IDiskLayout;
+  LLayout: IDiskLayout;
 begin
-  layout := P_RecordLayout(typ);
-  layout.Unpack(buf, rec);
-  buf := pointer(NativeUInt(buf) + NativeUInt(layout.DiskSize));
+  LLayout := TSerializer.P_RecordLayout(ATyp);
+  LLayout.Unpack(ABuf, ARec);
+  ABuf := pointer(NativeUInt(ABuf) + NativeUInt(LLayout.DiskSize));
 end;
 
 //==============================================================================
@@ -335,11 +434,11 @@ end;
 // P_ReserveRecord
 //
 //==============================================================================
-function P_ReserveRecord(var buf: pointer; const typ: pointer; const src: pointer): pointer;
+class function TSerializer.P_ReserveRecord(var ABuf: pointer; const ATyp: pointer; const ASrc: pointer): pointer;
 begin
-  if saverecordwriter = nil then
+  if not Assigned(saverecordwriter) then
     I_Error('P_ReserveRecord(): the layouts of the saved records were not configured (P_ConfigureSaveRecords)');
-  result := saverecordwriter.Reserve(P_RecordLayout(typ), src, buf);
+  result := saverecordwriter.Reserve(TSerializer.P_RecordLayout(ATyp), ASrc, ABuf);
 end;
 
 //==============================================================================
@@ -347,9 +446,9 @@ end;
 // P_CommitRecords
 //
 //==============================================================================
-procedure P_CommitRecords;
+class procedure TSerializer.P_CommitRecords;
 begin
-  if saverecordwriter <> nil then
+  if Assigned(saverecordwriter) then
     saverecordwriter.Commit;
 end;
 
@@ -358,9 +457,9 @@ end;
 // P_UnpackRecordPrefix
 //
 //==============================================================================
-procedure P_UnpackRecordPrefix(const typ: pointer; const disk: pointer; const rec: pointer; const oldtyp: pointer);
+class procedure TSerializer.P_UnpackRecordPrefix(const ATyp: pointer; const ADisk: pointer; const ARec: pointer; const AOldtyp: pointer);
 begin
-  P_RecordLayout(typ).UnpackPrefix(disk, rec, P_RecordLayout(oldtyp).DiskSize);
+  TSerializer.P_RecordLayout(ATyp).UnpackPrefix(ADisk, ARec, TSerializer.P_RecordLayout(AOldtyp).DiskSize);
 end;
 
 //==============================================================================
@@ -368,13 +467,13 @@ end;
 // P_GetRecordPrefix
 //
 //==============================================================================
-procedure P_GetRecordPrefix(var buf: pointer; const typ: pointer; const rec: pointer; const oldtyp: pointer);
+class procedure TSerializer.P_GetRecordPrefix(var ABuf: pointer; const ATyp: pointer; const ARec: pointer; const AOldtyp: pointer);
 var
-  size: integer;
+  LSize: integer;
 begin
-  size := P_RecordLayout(oldtyp).DiskSize;
-  P_RecordLayout(typ).UnpackPrefix(buf, rec, size);
-  buf := pointer(NativeUInt(buf) + NativeUInt(size));
+  LSize := TSerializer.P_RecordLayout(AOldtyp).DiskSize;
+  TSerializer.P_RecordLayout(ATyp).UnpackPrefix(ABuf, ARec, LSize);
+  ABuf := pointer(NativeUInt(ABuf) + NativeUInt(LSize));
 end;
 
 //==============================================================================
@@ -382,9 +481,9 @@ end;
 // WrapLoadProc
 //
 //==============================================================================
-function WrapLoadProc(const lproc: PPointerParmProcedure): TSerializerLoadedProc;
+class function TSerializer.WrapLoadProc(const ALproc: PPointerParmProcedure): TSerializerLoadedProc;
 begin
-  if not Assigned(lproc) then
+  if not Assigned(ALproc) then
   begin
     Result := nil;
     exit;
@@ -392,7 +491,7 @@ begin
   Result :=
     procedure(const AStruct: Pointer)
     begin
-      lproc(AStruct);
+      ALproc(AStruct);
     end;
 end;
 
@@ -405,7 +504,7 @@ constructor TSerializer.Create;
 begin
   if not Assigned(serializerfactory) then
     I_Error('TSerializer.Create(): the serializer is not configured (ComposeEngine has not run)');
-  fserializer := serializerfactory.CreateSerializer;
+  FSerializer := serializerfactory.CreateSerializer;
   inherited Create;
 end;
 
@@ -416,7 +515,7 @@ end;
 //==============================================================================
 destructor TSerializer.Destroy;
 begin
-  fserializer := nil;
+  FSerializer := nil;
   inherited;
 end;
 
@@ -427,7 +526,7 @@ end;
 //==============================================================================
 procedure TSerializer.Clear;
 begin
-  fserializer.Clear;
+  FSerializer.Clear;
 end;
 
 //==============================================================================
@@ -435,9 +534,9 @@ end;
 // TSerializer.AddItem
 //
 //==============================================================================
-procedure TSerializer.AddItem(const offs: Pointer; const size: integer; const lproc: PPointerParmProcedure = nil);
+procedure TSerializer.AddItem(const AOffs: Pointer; const ASize: integer; const ALproc: PPointerParmProcedure = nil);
 begin
-  fserializer.AddGeneric(NativeInt(offs), size, WrapLoadProc(lproc));
+  FSerializer.AddGeneric(NativeInt(AOffs), ASize, WrapLoadProc(ALproc));
 end;
 
 //==============================================================================
@@ -445,9 +544,9 @@ end;
 // TSerializer.AddStringItem
 //
 //==============================================================================
-procedure TSerializer.AddStringItem(const offs: Pointer; const def: string; const lproc: PPointerParmProcedure = nil);
+procedure TSerializer.AddStringItem(const AOffs: Pointer; const ADef: string; const ALproc: PPointerParmProcedure = nil);
 begin
-  fserializer.AddText(NativeInt(offs), AnsiString(def), WrapLoadProc(lproc));
+  FSerializer.AddText(NativeInt(AOffs), AnsiString(ADef), WrapLoadProc(ALproc));
 end;
 
 //==============================================================================
@@ -455,9 +554,9 @@ end;
 // TSerializer.AddFloatItem
 //
 //==============================================================================
-procedure TSerializer.AddFloatItem(const offs: Pointer; const def: float; const lproc: PPointerParmProcedure = nil);
+procedure TSerializer.AddFloatItem(const AOffs: Pointer; const ADef: float; const ALproc: PPointerParmProcedure = nil);
 begin
-  fserializer.AddFloat(NativeInt(offs), def, WrapLoadProc(lproc));
+  FSerializer.AddFloat(NativeInt(AOffs), ADef, WrapLoadProc(ALproc));
 end;
 
 //==============================================================================
@@ -465,9 +564,9 @@ end;
 // TSerializer.AddTypedItem
 //
 //==============================================================================
-procedure TSerializer.AddTypedItem(const offs: Pointer; const typ: serializetype_t; const def: int64; const lproc: PPointerParmProcedure = nil);
+procedure TSerializer.AddTypedItem(const AOffs: Pointer; const ATyp: serializetype_t; const ADef: int64; const ALproc: PPointerParmProcedure = nil);
 begin
-  fserializer.AddTyped(NativeInt(offs), SERIALIZERKINDS[typ], def, WrapLoadProc(lproc));
+  FSerializer.AddTyped(NativeInt(AOffs), SERIALIZERKINDS[ATyp], ADef, WrapLoadProc(ALproc));
 end;
 
 //==============================================================================
@@ -475,9 +574,9 @@ end;
 // TSerializer.SaveToMem
 //
 //==============================================================================
-function TSerializer.SaveToMem(const mem, struct: Pointer; const maxsize: integer): integer;
+function TSerializer.SaveToMem(const AMem, AStruct: Pointer; const AMaxsize: integer): integer;
 begin
-  result := fserializer.SaveToMemory(mem, struct, maxsize);
+  result := FSerializer.SaveToMemory(AMem, AStruct, AMaxsize);
 end;
 
 //==============================================================================
@@ -485,15 +584,15 @@ end;
 // TSerializer.SaveToStream
 //
 //==============================================================================
-function TSerializer.SaveToStream(const strm: TDStream; const struct: Pointer; const maxsize: integer): integer;
+function TSerializer.SaveToStream(const AStrm: TDStream; const AStruct: Pointer; const AMaxsize: integer): integer;
 var
-  adapter: TEngineSerializerStream;
+  LAdapter: TEngineSerializerStream;
 begin
-  adapter := TEngineSerializerStream.Create(strm);
+  LAdapter := TEngineSerializerStream.Create(AStrm);
   try
-    result := fserializer.SaveToStream(adapter, struct);
+    result := FSerializer.SaveToStream(LAdapter, AStruct);
   finally
-    adapter.Free;
+    LAdapter.Free;
   end;
 end;
 
@@ -502,9 +601,9 @@ end;
 // TSerializer.LoadFromMem
 //
 //==============================================================================
-function TSerializer.LoadFromMem(const mem, struct: Pointer; const maxsize: integer): integer;
+function TSerializer.LoadFromMem(const AMem, AStruct: Pointer; const AMaxsize: integer): integer;
 begin
-  result := fserializer.LoadFromMemory(mem, struct, maxsize);
+  result := FSerializer.LoadFromMemory(AMem, AStruct, AMaxsize);
 end;
 
 //==============================================================================
@@ -512,15 +611,15 @@ end;
 // TSerializer.LoadFromStream
 //
 //==============================================================================
-function TSerializer.LoadFromStream(const strm: TDStream; const struct: Pointer; const maxsize: integer): integer;
+function TSerializer.LoadFromStream(const AStrm: TDStream; const AStruct: Pointer; const AMaxsize: integer): integer;
 var
-  adapter: TEngineSerializerStream;
+  LAdapter: TEngineSerializerStream;
 begin
-  adapter := TEngineSerializerStream.Create(strm);
+  LAdapter := TEngineSerializerStream.Create(AStrm);
   try
-    result := fserializer.LoadFromStream(adapter, struct);
+    result := FSerializer.LoadFromStream(LAdapter, AStruct);
   finally
-    adapter.Free;
+    LAdapter.Free;
   end;
 end;
 
@@ -529,9 +628,9 @@ end;
 // TSerializer.ResolvePointers
 //
 //==============================================================================
-procedure TSerializer.ResolvePointers(const struct: Pointer);
+procedure TSerializer.ResolvePointers(const AStruct: Pointer);
 begin
-  fserializer.ResolvePointers(struct);
+  FSerializer.ResolvePointers(AStruct);
 end;
 
 end.
