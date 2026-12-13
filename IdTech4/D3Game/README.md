@@ -80,3 +80,5 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Classi della storia** (ondata 37): `TD3TargetClasses` (tip, email, obiettivo principale, chiamata di funzione), `TD3ItemClasses` (PDA, video, obiettivi), `TD3LocationSeparator`, `TD3SplinePath`; lo stato del PDA e dei suggerimenti e' `TD3Player.Journal`.
 
 **Effetti** (ondata 38): `TD3EntityFx` (`func_fx`) sulle dichiarazioni `fx`: tempi, suoni ed estrazioni casuali; nulla di disegnato.
+
+**Camere e cinematica** (ondata 39): `func_cameraview` e `func_cameraanim` (`TD3CameraClasses`, lettura di `.md5camera`), `setCamera`/`firstPerson` degli script, `SetCamera` e `SkipCinematic` del gioco; nulla di disegnato. Test su mappa sintetica; nessuna parita' col C++.

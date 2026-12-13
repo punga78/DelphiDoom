@@ -41,8 +41,12 @@ type
 implementation
 
 uses
-  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.SoundShaders.Intf;
+  DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.DoomScript.Thread,
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Camera, DelphiDoom.D3Game.SoundShaders.Intf;
+
+const
+  SEntityNotFound = 'Entity not found';
+  SNotACamera = 'Entity is not a camera';
 
 class procedure TD3SysGameEvents.Declare(const AMachine: TDoomScriptMachine; const AGame: TD3GameLocal);
 var
@@ -68,6 +72,24 @@ begin
       LShaders := LGame.GetSoundShaders;
       if Assigned(LShaders) then
         LShaders.FindShader(AArgs[0].StringValue);
+    end);
+  AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.SetCamera,
+    procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LEntity: TD3Entity;
+    begin
+      LEntity := LGame.GetEntityByNumber(AArgs[0].IntValue);
+      if not Assigned(LEntity) then
+        TDoomScriptThread(ATarget).Error(SEntityNotFound)
+      else if not (LEntity is TD3Camera) then
+        TDoomScriptThread(ATarget).Error(SNotACamera)
+      else
+        LGame.SetCamera(LEntity);
+    end);
+  AMachine.Context.ThreadClass.AddEvent(AMachine.SysEvents.FirstPerson,
+    procedure(const ATarget: TObject; const ADefinition: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      LGame.SetCamera(nil);
     end);
 end;
 

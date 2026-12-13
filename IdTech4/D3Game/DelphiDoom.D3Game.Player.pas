@@ -30,7 +30,8 @@ interface
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents;
+  DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents,
+  DelphiDoom.D3Game.Camera.Types;
 
 type
   /// <summary>
@@ -49,6 +50,9 @@ type
     FArmor: Integer;
     FMaxArmor: Integer;
     FStamina: Single;
+    FRenderView: TD3ViewParms;
+    FRenderViewTime: Integer;
+    FHasRenderView: Boolean;
     function GiveHealth(const AValue: AnsiString): Boolean;
     function GiveStamina(const AValue: AnsiString): Boolean;
     function GiveArmor(const AValue: AnsiString): Boolean;
@@ -67,6 +71,21 @@ type
     ///   spectator
     /// </summary>
     procedure Think; override;
+    /// <summary>idPlayer::Damage: nothing happens to the player in a cinematic</summary>
+    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    /// <summary>idPlayer::EnterCinematic (reduced): the player hides</summary>
+    procedure EnterCinematic;
+    /// <summary>idPlayer::ExitCinematic (reduced): the player shows again</summary>
+    procedure ExitCinematic;
+    /// <summary>
+    ///   idPlayer::CalculateRenderView (reduced to the view of a camera): asks the camera of the game for its view,
+    ///   which also lets an animation end. The first person view is not ported: the record stays empty.
+    /// </summary>
+    procedure CalculateRenderView;
+    /// <summary>The view was calculated at that time (<c>renderView->time</c>)</summary>
+    function HasRenderViewAt(const ATime: Integer): Boolean;
+    /// <summary>The view of the last calculation (the one of the camera; empty for the eyes of the player)</summary>
+    property RenderView: TD3ViewParms read FRenderView;
     function IsPlayer: Boolean; override;
     function FindInventoryItem(const AName: AnsiString): Boolean; override;
     procedure RemoveInventoryItem(const AName: AnsiString); override;
@@ -118,7 +137,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.DoomScript.Types,
-  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.Camera;
 
 const
   D3_MAX_STAMINA = 100;
@@ -158,13 +177,54 @@ begin
   LPlayer.FMaxArmor := LPlayer.SpawnArgs.GetInt('maxarmor', '100');
   LPlayer.TakeDamage := True;
   LPlayer.BecomeActive(D3_TH_THINK);
+  // allow thinking during cinematics
+  LPlayer.MakeCinematic;
 end;
 
 procedure TD3Player.Think;
 begin
+  if Assigned(Game) and Game.IsInCinematic and Game.IsSkippingCinematic then
+    Exit;
   inherited Think;
-  if (not FSpectating) and (Health > 0) then
+  if (not FSpectating) and (Health > 0) and (not IsHidden) then
     TouchTriggers;
+  CalculateRenderView;
+end;
+
+procedure TD3Player.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+begin
+  if Assigned(Game) and Game.IsInCinematic then
+    Exit;
+  inherited Damage(ADamageDefName, AScale);
+end;
+
+procedure TD3Player.EnterCinematic;
+begin
+  Hide;
+end;
+
+procedure TD3Player.ExitCinematic;
+begin
+  Show;
+end;
+
+procedure TD3Player.CalculateRenderView;
+var
+  LCamera: TD3Entity;
+begin
+  if not Assigned(Game) then
+    Exit;
+  FRenderView := Default(TD3ViewParms);
+  FRenderViewTime := Game.GetTime;
+  FHasRenderView := True;
+  LCamera := Game.GetCamera;
+  if Assigned(LCamera) then
+    TD3Camera(LCamera).GetViewParms(FRenderView);
+end;
+
+function TD3Player.HasRenderViewAt(const ATime: Integer): Boolean;
+begin
+  Result := FHasRenderView and (FRenderViewTime = ATime);
 end;
 
 function TD3Player.IsPlayer: Boolean;

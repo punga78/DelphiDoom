@@ -95,6 +95,18 @@ type
     procedure SetSessionCommand(const ACommand: AnsiString);
     /// <summary>Sets <c>g_nightmare</c> (nothing for a game with no cvar for it)</summary>
     procedure AllowNightmare;
+    /// <summary>idGameLocal::SetCamera: the camera of the view; nil gives it back to the player</summary>
+    procedure SetCamera(const ACamera: TD3Entity);
+    /// <summary>idGameLocal::GetCamera</summary>
+    function GetCamera: TD3Entity;
+    /// <summary>gameLocal.inCinematic</summary>
+    function IsInCinematic: Boolean;
+    /// <summary>gameLocal.skipCinematic</summary>
+    function IsSkippingCinematic: Boolean;
+    /// <summary>gameLocal.msec</summary>
+    function GetMsec: Integer;
+    /// <summary>idGameLocal::CalcFov with the aspect ratio of the game</summary>
+    procedure CalcViewFov(const ABaseFov: Single; out AFovX, AFovY: Single);
   end;
 
   /// <summary>

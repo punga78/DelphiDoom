@@ -30,7 +30,8 @@ uses
   DelphiDoom.IdLib.Containers.LinkList, DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Types,
   DelphiDoom.IdLib.Math.Random, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Clip,
-  DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf;
+  DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.D3Game.SoundShaders.Intf, DelphiDoom.D3Game.ScriptClock.Intf,
+  DelphiDoom.D3Game.Camera;
 
 type
   /// <summary>The services a game needs (every one is an interface; none is owned by the game)</summary>
@@ -66,6 +67,11 @@ type
     NightmareCVar: ID3NightmareCVar;
     /// <summary>declManager->FindSound; may be nil (the shaders then have no flags)</summary>
     SoundShaders: ID3SoundShaders;
+    /// <summary>
+    ///   The time the machine of the scripts reads: <c>RunFrame</c> sets it before each frame it runs (more than one
+    ///   while a cinematic is skipped); may be nil
+    /// </summary>
+    Clock: ID3ScriptClock;
   end;
 
   /// <summary>
@@ -105,6 +111,13 @@ type
     FSpawnCount: Integer;
     FMapSpawnCount: Integer;
     FInCinematic: Boolean;
+    FSkipCinematic: Boolean;
+    FCamera: TD3Camera;
+    FCinematicSkipTime: Integer;
+    FCinematicStopTime: Integer;
+    FCinematicMaxSkipTime: Integer;
+    FCinematicMaxSkipSeconds: Single;
+    FAspectRatio: Integer;
     FTime: Integer;
     FPreviousTime: Integer;
     FMsec: Integer;
@@ -115,6 +128,8 @@ type
     function GetSpawnId(const ANumber: Integer): Integer;
     procedure Warning(const AText: AnsiString);
     procedure Printf(const AText: AnsiString);
+    procedure RemoveForCinematic;
+    procedure RunSingleFrame;
   protected
     { ID3EntityWorld, without reference counting }
     function QueryInterface(const AIID: TGUID; out AObj): HResult; stdcall;
@@ -202,7 +217,9 @@ type
     procedure RunFrameThink;
     /// <summary>
     ///   The part of <c>idGameLocal::RunFrame</c> that this game has: <c>RunFrameThink</c> and then
-    ///   <c>idEvent::ServiceEvents()</c> (the events due at the new time: a door's <c>&lt;returntopos1&gt;</c>, a timer)
+    ///   <c>idEvent::ServiceEvents()</c> (the events due at the new time: a door's <c>&lt;returntopos1&gt;</c>, a timer).
+    ///   While a cinematic is skipped it runs frames until the cinematic ends, the session is asked something or the
+    ///   longest skip is over.
     /// </summary>
     procedure RunFrame;
     /// <summary>
@@ -257,6 +274,29 @@ type
     procedure SetSessionCommand(const ACommand: AnsiString);
     /// <summary>Sets <c>g_nightmare</c></summary>
     procedure AllowNightmare;
+    /// <summary>
+    ///   idGameLocal::SetCamera: nothing if the player is dead. A camera (an error otherwise) starts the cinematic:
+    ///   the player hides and the entities marked <c>cinematic_remove</c> go away unless the camera has
+    ///   <c>ignore_enemies</c> (the monsters and projectiles of the original are not ported); nil ends it. A camera
+    ///   with <c>disconnect</c> met while skipping asks the session to disconnect. <c>r_znear</c> is not ported.
+    /// </summary>
+    procedure SetCamera(const ACamera: TD3Entity);
+    /// <summary>idGameLocal::GetCamera: nil for the view of the player</summary>
+    function GetCamera: TD3Entity;
+    /// <summary>gameLocal.inCinematic</summary>
+    function IsInCinematic: Boolean;
+    /// <summary>gameLocal.skipCinematic</summary>
+    function IsSkippingCinematic: Boolean;
+    /// <summary>gameLocal.msec</summary>
+    function GetMsec: Integer;
+    /// <summary>idGameLocal::CalcFov with <c>AspectRatio</c>; an error if the result is not positive</summary>
+    procedure CalcViewFov(const ABaseFov: Single; out AFovX, AFovY: Single);
+    /// <summary>
+    ///   idGameLocal::SkipCinematic: the next <c>RunFrame</c> runs to the end of the cinematic (a camera with
+    ///   <c>instantSkip</c> is stopped at once, one with <c>disconnect</c> ends the game). True if frames are going to
+    ///   be skipped. The sound is not muted (there is none).
+    /// </summary>
+    function SkipCinematic: Boolean;
     /// <summary>
     ///   idGameLocal::SpawnPlayer: spawns the entity <c>player_doommarine</c> as <c>player&lt;n+1&gt;</c> in the entity
     ///   number of the client (the class must be a <c>TD3Player</c>) and puts it at the first <c>info_player_start</c>
@@ -324,6 +364,14 @@ type
     property NumEntitiesToDeactivate: Integer read FNumEntitiesToDeactivate;
     /// <summary>gameLocal.inCinematic</summary>
     property InCinematic: Boolean read FInCinematic write FInCinematic;
+    /// <summary>gameLocal.cinematicSkipTime: the player cannot skip before it</summary>
+    property CinematicSkipTime: Integer read FCinematicSkipTime;
+    /// <summary>gameLocal.cinematicStopTime: when the last cinematic ended (plus a frame)</summary>
+    property CinematicStopTime: Integer read FCinematicStopTime;
+    /// <summary>g_cinematicMaxSkipTime (600): the longest skip, in seconds</summary>
+    property CinematicMaxSkipSeconds: Single read FCinematicMaxSkipSeconds write FCinematicMaxSkipSeconds;
+    /// <summary>r_aspectRatio: 0 4:3 (the default), 1 16:9, 2 16:10</summary>
+    property AspectRatio: Integer read FAspectRatio write FAspectRatio;
     /// <summary>gameLocal.sessionCommand: empty until something of the map asks the session for something</summary>
     property SessionCommand: AnsiString read FSessionCommand;
     /// <summary>gameLocal.time</summary>
@@ -347,7 +395,7 @@ implementation
 
 uses
   DelphiDoom.IdLib.Text.Strings, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Conversions,
-  DelphiDoom.D3Game.Player;
+  DelphiDoom.D3Game.Player, DelphiDoom.D3Game.ViewFov;
 
 const
   SSpawnCountOverflow = 'idGameLocal::RegisterEntity: spawn count overflow';
@@ -366,6 +414,13 @@ const
   SProcessingEvents = '==== Processing events ===='#10;
   SMultipleEntities = 'Multiple entities named ''%s''';
   SBadEntityNumber = 'idGameLocal::RegisterEntity: bad spawn_entnum %d';
+  SNotACamera = 'Entity is not a camera';
+  SBadFov = 'idGameLocal::CalcFov: bad result';
+  SSkipTooLong = 'Exceeded maximum cinematic skip length.  Cinematic may be looping infinitely.';
+  // Game_local.h: SEC2MS( 2.0f )
+  D3_CINEMATIC_SKIP_DELAY = 2000;
+  // the default of g_cinematicMaxSkipTime
+  D3_CINEMATIC_MAX_SKIP_SECONDS = 600.0;
 
 constructor TD3GameLocal.Create(const AServices: TD3GameServices; const AClasses: TD3ClassSystem);
 begin
@@ -380,6 +435,7 @@ begin
   FActiveEntities := TIdLinkList<TD3Entity>.Create;
   FObjects := TObjectList<TD3Class>.Create(True);
   FMsec := 16;
+  FCinematicMaxSkipSeconds := D3_CINEMATIC_MAX_SKIP_SECONDS;
   // idGameLocal::Clear
   FillChar(FSpawnIds, SizeOf(FSpawnIds), $FF);
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
@@ -678,6 +734,11 @@ begin
 
   FSpawnArgs.Clear;
   FInCinematic := False;
+  FSkipCinematic := False;
+  FCamera := nil;
+  FCinematicSkipTime := 0;
+  FCinematicStopTime := 0;
+  FCinematicMaxSkipTime := 0;
   FEntityHash.Clear(1024, D3_MAX_GENTITIES);
 end;
 
@@ -732,6 +793,12 @@ procedure TD3GameLocal.UnregisterEntity(const AEntity: TD3Entity);
 begin
   if FDisposing then
     Exit;
+  // the original keeps a dangling pointer to a camera that is deleted while it is the view
+  if AEntity = FCamera then
+  begin
+    FCamera := nil;
+    FInCinematic := False;
+  end;
   if (AEntity.EntityNumber <> D3_ENTITYNUM_NONE) and (FEntities[AEntity.EntityNumber] = AEntity) then
   begin
     if Assigned(FServices.EntityObserver) then
@@ -1086,10 +1153,149 @@ begin
   end;
 end;
 
-procedure TD3GameLocal.RunFrame;
+procedure TD3GameLocal.RunSingleFrame;
 begin
+  if Assigned(FServices.Clock) then
+    FServices.Clock.SetTime(FTime + FMsec);
   RunFrameThink;
   FServices.MapSteps.ServiceEvents;
+end;
+
+procedure TD3GameLocal.RunFrame;
+begin
+  repeat
+    RunSingleFrame;
+    // a target_sessionCommand has forced a change of level
+    if FSessionCommand <> '' then
+      Break;
+    // make sure we don't loop forever when skipping a cinematic
+    if FSkipCinematic and (FTime > FCinematicMaxSkipTime) then
+    begin
+      Warning(SSkipTooLong);
+      Break;
+    end;
+  until not ((FInCinematic or (FTime < FCinematicStopTime)) and FSkipCinematic);
+  FSkipCinematic := False;
+end;
+
+procedure TD3GameLocal.RemoveForCinematic;
+var
+  LEntity: TD3Entity;
+begin
+  LEntity := FSpawnedEntities.Next;
+  while Assigned(LEntity) do
+  begin
+    // the entities that are needed for cinematics stay (there is no dormancy)
+    if (not LEntity.Cinematic) and LEntity.SpawnArgs.GetBool('cinematic_remove') and
+      Assigned(FServices.Events) then
+      LEntity.PostEventMS(FServices.Events.Remove, 0);
+    LEntity := LEntity.SpawnNode.Next;
+  end;
+end;
+
+procedure TD3GameLocal.SetCamera(const ACamera: TD3Entity);
+var
+  LPlayer: TD3Entity;
+begin
+  // the player may be gone while the game is being freed
+  if FDisposing then
+    Exit;
+  if Assigned(ACamera) and not (ACamera is TD3Camera) then
+    Error(SNotACamera);
+
+  // this should fix going into a cinematic when dead (the original dereferences a missing player)
+  LPlayer := GetLocalPlayer;
+  if Assigned(LPlayer) and (LPlayer.Health <= 0) then
+    Exit;
+
+  FCamera := TD3Camera(ACamera);
+  if Assigned(FCamera) then
+  begin
+    FInCinematic := True;
+
+    if FSkipCinematic and FCamera.SpawnArgs.GetBool('disconnect') then
+    begin
+      FCamera.SpawnArgs.SetBool('disconnect', False);
+      // the original queues the console command
+      FSessionCommand := 'disconnect';
+      FSkipCinematic := False;
+      Exit;
+    end;
+
+    if FTime > FCinematicStopTime then
+      FCinematicSkipTime := FTime + D3_CINEMATIC_SKIP_DELAY;
+
+    // hide the player model
+    if Assigned(LPlayer) then
+      TD3Player(LPlayer).EnterCinematic;
+
+    if not FCamera.SpawnArgs.GetBool('ignore_enemies') then
+      RemoveForCinematic;
+  end
+  else
+  begin
+    FInCinematic := False;
+    FCinematicStopTime := FTime + FMsec;
+
+    if Assigned(LPlayer) then
+      TD3Player(LPlayer).ExitCinematic;
+  end;
+end;
+
+function TD3GameLocal.GetCamera: TD3Entity;
+begin
+  Result := FCamera;
+end;
+
+function TD3GameLocal.IsInCinematic: Boolean;
+begin
+  Result := FInCinematic;
+end;
+
+function TD3GameLocal.IsSkippingCinematic: Boolean;
+begin
+  Result := FSkipCinematic;
+end;
+
+function TD3GameLocal.GetMsec: Integer;
+begin
+  Result := FMsec;
+end;
+
+procedure TD3GameLocal.CalcViewFov(const ABaseFov: Single; out AFovX, AFovY: Single);
+begin
+  if not TD3ViewFov.Calc(ABaseFov, FAspectRatio, AFovX, AFovY) then
+    Error(SBadFov);
+end;
+
+function TD3GameLocal.SkipCinematic: Boolean;
+var
+  LMilliseconds: Single;
+begin
+  if Assigned(FCamera) then
+  begin
+    if FCamera.SpawnArgs.GetBool('disconnect') then
+    begin
+      FCamera.SpawnArgs.SetBool('disconnect', False);
+      FSessionCommand := 'disconnect';
+      FSkipCinematic := False;
+      Exit(False);
+    end;
+    if FCamera.SpawnArgs.GetBool('instantSkip') then
+    begin
+      FCamera.Stop;
+      Exit(False);
+    end;
+  end;
+
+  if not FSkipCinematic then
+  begin
+    FSkipCinematic := True;
+    // SEC2MS: idMath::FtoiFast rounds to the nearest
+    LMilliseconds := FCinematicMaxSkipSeconds * D3_SEC2MS;
+    FCinematicMaxSkipTime := FTime + Round(LMilliseconds);
+  end;
+  Result := True;
 end;
 
 function TD3GameLocal.RemoveEntity(const ANumber: Integer): Boolean;
