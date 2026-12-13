@@ -60,6 +60,7 @@ type
     procedure DrawDrawer(const AIndex: Integer);
     procedure NotifyDrawSize(const AStart, AEnd: Integer);
     function BufferPosition(const X, Y: Integer): Integer;
+    class function OverlayUpperCase(const AText: string): string; static;
   public
     /// <summary>
     ///   The constructor that a script calls (TOverlay.Create): an overlay with no screen, whose
@@ -145,7 +146,7 @@ begin
 end;
 
 // the characters of the text that is stored: only a..z become upper case (as the old strupper)
-function OverlayUpperCase(const AText: string): string;
+class function TOverlayDrawer.OverlayUpperCase(const AText: string): string;
 var
   LIndex: Integer;
   LChar: Char;
