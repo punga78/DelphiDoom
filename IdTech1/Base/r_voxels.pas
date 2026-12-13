@@ -2013,10 +2013,10 @@ begin
       dc_lightlevel := -1
     else
       dc_lightlevel := TRendererMain.R_GetColormapLightLevel(dc_colormap);
-    putpixelfunc := @R_PutPixel32
+    putpixelfunc := @TRendererColorColumns.R_PutPixel32
   end
   else
-    putpixelfunc := @R_PutPixel8;
+    putpixelfunc := @TRendererColorColumns.R_PutPixel8;
 
   flag := false;
   if dc_colormap = nil then
@@ -2089,18 +2089,18 @@ begin
   else
   begin
     if videomode = vm32bit then
-      batchcolfunc := @R_DrawColorColumnHi
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
-      batchcolfunc := @R_DrawColorColumnMedium;
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
     flag := true;
   end;
 
   if not Assigned(batchcolfunc) then
   begin
     if videomode = vm32bit then
-      batchcolfunc := @R_DrawColorColumnHi
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
-      batchcolfunc := @R_DrawColorColumnMedium;
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
     flag := true;
   end;
 

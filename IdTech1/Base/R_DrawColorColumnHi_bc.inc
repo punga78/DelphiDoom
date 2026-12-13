@@ -1,4 +1,4 @@
-procedure R_DrawColorColumnHi_bc5(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc5(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -71,7 +71,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc6(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc6(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -148,7 +148,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc7(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc7(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -229,7 +229,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc8(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc8(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -314,7 +314,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc9(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc9(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -403,7 +403,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc10(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc10(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -496,7 +496,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc11(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc11(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -593,7 +593,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc12(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc12(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -694,7 +694,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc13(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc13(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -799,7 +799,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc14(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc14(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -908,7 +908,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc15(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc15(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1021,7 +1021,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc16(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc16(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1138,7 +1138,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc17(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc17(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1259,7 +1259,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc18(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc18(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1384,7 +1384,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc19(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc19(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1513,7 +1513,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc20(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc20(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1646,7 +1646,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc21(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc21(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1783,7 +1783,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc22(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc22(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -1924,7 +1924,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc23(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc23(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -2069,7 +2069,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc24(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc24(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -2218,7 +2218,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc25(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc25(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -2371,7 +2371,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc26(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc26(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -2528,7 +2528,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc27(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc27(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -2689,7 +2689,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc28(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc28(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -2854,7 +2854,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc29(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc29(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -3023,7 +3023,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc30(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc30(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -3196,7 +3196,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc31(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc31(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -3373,7 +3373,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc32(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc32(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -3554,7 +3554,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc33(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc33(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -3739,7 +3739,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc34(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc34(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -3928,7 +3928,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc35(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc35(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -4121,7 +4121,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc36(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc36(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -4318,7 +4318,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc37(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc37(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -4519,7 +4519,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc38(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc38(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -4724,7 +4724,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc39(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc39(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -4933,7 +4933,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc40(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc40(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -5146,7 +5146,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc41(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc41(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -5363,7 +5363,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc42(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc42(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -5584,7 +5584,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc43(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc43(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -5809,7 +5809,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc44(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc44(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -6038,7 +6038,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc45(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc45(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -6271,7 +6271,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc46(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc46(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -6508,7 +6508,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc47(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc47(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -6749,7 +6749,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc48(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc48(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -6994,7 +6994,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc49(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc49(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -7243,7 +7243,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc50(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc50(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -7496,7 +7496,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc51(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc51(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -7753,7 +7753,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc52(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc52(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -8014,7 +8014,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc53(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc53(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -8279,7 +8279,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc54(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc54(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -8548,7 +8548,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc55(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc55(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -8821,7 +8821,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc56(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc56(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -9098,7 +9098,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc57(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc57(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -9379,7 +9379,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc58(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc58(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -9664,7 +9664,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc59(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc59(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -9953,7 +9953,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc60(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc60(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -10246,7 +10246,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc61(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc61(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -10543,7 +10543,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc62(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc62(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -10844,7 +10844,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc63(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc63(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
@@ -11149,7 +11149,7 @@ begin
   end;
 end;
  
-procedure R_DrawColorColumnHi_bc64(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc64(const count: integer);
 var
   destl: PLongWord;
   ldest: LongWord;
