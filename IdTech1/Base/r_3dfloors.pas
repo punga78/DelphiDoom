@@ -1410,7 +1410,7 @@ begin
       cnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
     for j := 0 to cnt - 1 do
     begin
-      R_PointToScreenBufferEx(
+      TRendererProjections.R_PointToScreenBufferEx(
         solutionI[0][j].x * POINTUNIT + viewx,
         solutionI[0][j].y * POINTUNIT + viewy,
         h,
@@ -1579,7 +1579,7 @@ begin
       cnt := MAXSUBSECTORPOINTS - 1;  // JVAL: Do not overflow and crash
     for j := 0 to cnt - 1 do
     begin
-      R_PointToScreenBufferEx(
+      TRendererProjections.R_PointToScreenBufferEx(
         solutionI[0][j].x * POINTUNIT + viewx,
         solutionI[0][j].y * POINTUNIT + viewy,
         h,

@@ -27,28 +27,14 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_utils;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   m_fixed;
-
-//==============================================================================
-//
-// R_PointToScreenBuffer
-//
-//==============================================================================
-function R_PointToScreenBuffer(const wx, wy, wz: fixed_t; var x, y: Integer): boolean;
-
-//==============================================================================
-//
-// R_PointToScreenBufferEx
-//
-//==============================================================================
-function R_PointToScreenBufferEx(const wx, wy, wz: fixed_t; var x, y: Integer): boolean;
 
 //==============================================================================
 //
@@ -68,6 +54,29 @@ function R_PointToScreenBufferEx(const wx, wy, wz: fixed_t; var x, y: Integer): 
 //
 //==============================================================================
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererProjections = class sealed
+  public
+    //==============================================================================
+    //
+    // R_PointToScreenBuffer
+    //
+    //==============================================================================
+    /// <summary>Screen position of a point of the world, false when it is behind the view</summary>
+    class function R_PointToScreenBuffer(const AWx, AWy, AWz: fixed_t; var AX, AY: Integer): boolean; static;
+    //==============================================================================
+    //
+    // R_PointToScreenBufferEx
+    //
+    //==============================================================================
+    /// <summary>Screen position of a point of the world with the floating point projection</summary>
+    class function R_PointToScreenBufferEx(const AWx, AWy, AWz: fixed_t; var AX, AY: Integer): boolean; static;
+  end;
+
 implementation
 
 uses
@@ -83,59 +92,59 @@ uses
 // R_PointToScreenBuffer
 //
 //==============================================================================
-function R_PointToScreenBuffer(const wx, wy, wz: fixed_t; var x, y: Integer): boolean;
+class function TRendererProjections.R_PointToScreenBuffer(const AWx, AWy, AWz: fixed_t; var AX, AY: Integer): boolean;
 var
-  tr_x: fixed_t;
-  tr_y: fixed_t;
-  gxt: fixed_t;
-  gyt: fixed_t;
-  tx: fixed_t;
-  tz: fixed_t;
-  xscale: fixed_t;
+  LTr_x: fixed_t;
+  LTr_y: fixed_t;
+  LGxt: fixed_t;
+  LGyt: fixed_t;
+  LTx: fixed_t;
+  LTz: fixed_t;
+  LXscale: fixed_t;
 begin
   result := true;
-  tr_x := wx - viewx;
-  tr_y := wy - viewy;
-  gxt := FixedMul(tr_x, viewcos);
-  gyt := -FixedMul(tr_y, viewsin);
-  tz := gxt - gyt;
-  if tz < 0 then
+  LTr_x := AWx - viewx;
+  LTr_y := AWy - viewy;
+  LGxt := FixedMul(LTr_x, viewcos);
+  LGyt := -FixedMul(LTr_y, viewsin);
+  LTz := LGxt - LGyt;
+  if LTz < 0 then
   begin
     result := false;
     exit;
   end;
 
-  xscale := FixedDiv(projection, tz);
-  if xscale <= 0 then
+  LXscale := FixedDiv(projection, LTz);
+  if LXscale <= 0 then
   begin
     result := false;
     exit;
   end;
 
-  gxt := -FixedMul(tr_x, viewsin);
-  gyt := FixedMul(tr_y, viewcos);
-  tx := -(gyt + gxt);
+  LGxt := -FixedMul(LTr_x, viewsin);
+  LGyt := FixedMul(LTr_y, viewcos);
+  LTx := -(LGyt + LGxt);
 
-  x := centerx + FixedInt(FixedMul(tx, xscale));
-  if x >= viewwidth then
+  AX := centerx + FixedInt(FixedMul(LTx, LXscale));
+  if AX >= viewwidth then
   begin
     result := false;
     exit;
   end
-  else if x < 0 then
+  else if AX < 0 then
   begin
     result := false;
     exit;
   end;
 
-  xscale := FixedDiv(projectiony, tz);
-  y := centery - FixedInt(FixedMul(wz - viewz, xscale));
-  if y >= viewheight then
+  LXscale := FixedDiv(projectiony, LTz);
+  AY := centery - FixedInt(FixedMul(AWz - viewz, LXscale));
+  if AY >= viewheight then
   begin
     result := false;
     exit;
   end
-  else if y < 0 then
+  else if AY < 0 then
   begin
     result := false;
     exit;
@@ -147,63 +156,63 @@ end;
 // R_PointToScreenBufferEx
 //
 //==============================================================================
-function R_PointToScreenBufferEx(const wx, wy, wz: fixed_t; var x, y: Integer): boolean;
+class function TRendererProjections.R_PointToScreenBufferEx(const AWx, AWy, AWz: fixed_t; var AX, AY: Integer): boolean;
 var
-  x1, y1: float;
-  tr_x: float;
-  tr_y: float;
-  tr_z: float;
-  tx: float;
-  tz: float;
-  xscale: float;
-  yscale: float;
-  dcos, dsin: float;
+  LX1, LY1: float;
+  LTr_x: float;
+  LTr_y: float;
+  LTr_z: float;
+  LTx: float;
+  LTz: float;
+  LXscale: float;
+  LYscale: float;
+  LDcos, LDsin: float;
 {$IFNDEF CPUX86}
-  inside: boolean;
+  LInside: boolean;
 {$ENDIF}
 begin
 {$IFNDEF CPUX86}
   // issue #40: every intermediate value is a Single stored after an expression of the 32 bit FPU (64 bits of
   // mantissa); the old code below runs only where the class gives up (a point on the plane of the view)
-  if TRendererX87.ScreenPoint(wx - viewx, wy - viewy, wz - viewz, viewcos, viewsin, projection, projectiony,
-    centerx, centery, viewwidth, viewheight, x, y, inside) then
+  if TRendererX87.ScreenPoint(AWx - viewx, AWy - viewy, AWz - viewz, viewcos, viewsin, projection, projectiony,
+    centerx, centery, viewwidth, viewheight, AX, AY, LInside) then
   begin
-    result := inside;
-    while (abs(x) > FRACUNIT) or (abs(y) > FRACUNIT) do
+    result := LInside;
+    while (abs(AX) > FRACUNIT) or (abs(AY) > FRACUNIT) do
     begin
-      x := x div 2;
-      y := y div 2;
+      AX := AX div 2;
+      AY := AY div 2;
     end;
     exit;
   end;
 {$ENDIF}
   result := true;
-  tr_x := (wx - viewx) / FRACUNIT;
-  tr_y := (wy - viewy) / FRACUNIT;
-  tr_z := (wz - viewz) / FRACUNIT;
-  dcos := viewcos / FRACUNIT;
-  dsin := viewsin / FRACUNIT;
-  tz := tr_x * dcos + tr_y * dsin;
+  LTr_x := (AWx - viewx) / FRACUNIT;
+  LTr_y := (AWy - viewy) / FRACUNIT;
+  LTr_z := (AWz - viewz) / FRACUNIT;
+  LDcos := viewcos / FRACUNIT;
+  LDsin := viewsin / FRACUNIT;
+  LTz := LTr_x * LDcos + LTr_y * LDsin;
 
-  xscale := projection / FRACUNIT / tz;
+  LXscale := projection / FRACUNIT / LTz;
 
-  tx := tr_x * dsin - tr_y * dcos;
+  LTx := LTr_x * LDsin - LTr_y * LDcos;
 
-  x1 := centerx + tx * xscale;
+  LX1 := centerx + LTx * LXscale;
 
-  result := result and (x1 < viewwidth) and (x1 >= 0);
+  result := result and (LX1 < viewwidth) and (LX1 >= 0);
 
-  yscale := projectiony / FRACUNIT / tz;
-  y1 := centery - tr_z * yscale;
+  LYscale := projectiony / FRACUNIT / LTz;
+  LY1 := centery - LTr_z * LYscale;
 
-  result := result and (y1 < viewheight) and (y1 >= 0);
+  result := result and (LY1 < viewheight) and (LY1 >= 0);
 
-  x := trunc(x1);
-  y := trunc(y1);
-  while (abs(x) > FRACUNIT) or (abs(y) > FRACUNIT) do
+  AX := trunc(LX1);
+  AY := trunc(LY1);
+  while (abs(AX) > FRACUNIT) or (abs(AY) > FRACUNIT) do
   begin
-    x := x div 2;
-    y := y div 2;
+    AX := AX div 2;
+    AY := AY div 2;
   end;
 end;
 
