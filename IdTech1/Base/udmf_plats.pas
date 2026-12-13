@@ -106,9 +106,9 @@ class procedure TUdmfPlatRoutines.TH_PlatRaise(plat: Pplat_t);
 var
   state: TPlatState;
 begin
-  UdmfPlatLoadState(plat, state);
-  UdmfPlatMachine.Tick(plat, plat.sector, UdmfPlatKindOf(plat._type), state);
-  UdmfPlatStoreState(plat, state);
+  TPlatThinkerRoutines.UdmfPlatLoadState(plat, state);
+  UdmfPlatMachine.Tick(plat, plat.sector, TPlatThinkerRoutines.UdmfPlatKindOf(plat._type), state);
+  TPlatThinkerRoutines.UdmfPlatStoreState(plat, state);
 end;
 
 //==============================================================================
@@ -148,9 +148,9 @@ begin
     plat.sector.specialdata := plat;
     plat.thinker._function.acp1 := @TH_PlatRaise;
 
-    UdmfPlatLoadState(plat, state);
-    UdmfPlatMachine.Configure(sec, UdmfPlatKindOf(_type), args[0], args[1], args[2], args[3], state);
-    UdmfPlatStoreState(plat, state);
+    TPlatThinkerRoutines.UdmfPlatLoadState(plat, state);
+    UdmfPlatMachine.Configure(sec, TPlatThinkerRoutines.UdmfPlatKindOf(_type), args[0], args[1], args[2], args[3], state);
+    TPlatThinkerRoutines.UdmfPlatStoreState(plat, state);
 
     PH_AddActivePlat(plat);
     UdmfPlatMachine.AnnounceStart(sec);
