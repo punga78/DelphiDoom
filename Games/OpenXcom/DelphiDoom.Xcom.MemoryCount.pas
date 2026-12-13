@@ -19,6 +19,11 @@ type
   ///   what leaked. It only counts; the blocks go to the memory manager that was there
   /// </summary>
   TXcomMemoryCount = class
+    strict private
+      class function CountedGetMem(ASize: NativeInt): Pointer; static;
+      class function CountedFreeMem(APointer: Pointer): Integer; static;
+      class function CountedReallocMem(APointer: Pointer; ASize: NativeInt): Pointer; static;
+      class function CountedAllocMem(ASize: NativeInt): Pointer; static;
   public
     /// <summary>Puts the counter in front of the memory manager (once; later calls do nothing)</summary>
     class procedure Install; static;
@@ -33,25 +38,25 @@ var
   GBlocks: Integer;
   GInner: TMemoryManagerEx;
 
-function CountedGetMem(ASize: NativeInt): Pointer;
+class function TXcomMemoryCount.CountedGetMem(ASize: NativeInt): Pointer;
 begin
   Result := GInner.GetMem(ASize);
   if Assigned(Result) then
     AtomicIncrement(GBlocks);
 end;
 
-function CountedFreeMem(APointer: Pointer): Integer;
+class function TXcomMemoryCount.CountedFreeMem(APointer: Pointer): Integer;
 begin
   Result := GInner.FreeMem(APointer);
   AtomicDecrement(GBlocks);
 end;
 
-function CountedReallocMem(APointer: Pointer; ASize: NativeInt): Pointer;
+class function TXcomMemoryCount.CountedReallocMem(APointer: Pointer; ASize: NativeInt): Pointer;
 begin
   Result := GInner.ReallocMem(APointer, ASize);
 end;
 
-function CountedAllocMem(ASize: NativeInt): Pointer;
+class function TXcomMemoryCount.CountedAllocMem(ASize: NativeInt): Pointer;
 begin
   Result := GInner.AllocMem(ASize);
   if Assigned(Result) then

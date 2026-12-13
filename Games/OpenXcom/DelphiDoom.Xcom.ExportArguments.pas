@@ -28,6 +28,8 @@ type
   ///   and -game the folder of the game: -game means the same in both modes, -data does not
   /// </summary>
   TXcomExportArguments = record
+    strict private
+      class function ModeOf(const AName: string): TXcomExportMode; static;
   public
     /// <summary>The folders of the game, in the order of the command line; empty when none was given</summary>
     Folders: TArray<string>;
@@ -59,7 +61,7 @@ const
   DEFAULT_PNG_FILE = 'xcom.png';
   DEFAULT_COLUMNS = 16;
 
-function ModeOf(const AName: string): TXcomExportMode;
+class function TXcomExportArguments.ModeOf(const AName: string): TXcomExportMode;
 begin
   if AName = '-pck' then
     Result := xmPck
