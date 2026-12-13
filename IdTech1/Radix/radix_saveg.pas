@@ -32,13 +32,14 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_saveg;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  DelphiDoom.Radix.SaveGame.Types,
   DelphiDoom.MathCore.Intf;
 
 const
@@ -52,6 +53,11 @@ const
 // are an I_Error
 //
 //==============================================================================
+const
+  SStateOfAnotherLevel = 'the state is of the level %d of the episode %d, the saved game of %d of %d';
+  SStateSizes = 'the state has %d players and %d walls, the level %d and %d';
+  SStateWithoutLogic = 'the state has actions and triggers, the level has none';
+
 procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
 
 //==============================================================================
@@ -61,7 +67,7 @@ procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
 // the state of Radix beside the saved game that the engine has just written
 //
 //==============================================================================
-procedure RX_SaveGame(const filename: string);
+procedure RX_SaveGame(const AFilename: string);
 
 //==============================================================================
 //
@@ -71,7 +77,7 @@ procedure RX_SaveGame(const filename: string);
 // thinkers it does not know) and the state of the file beside the saved game
 //
 //==============================================================================
-procedure RX_LoadGame(const filename: string);
+procedure RX_LoadGame(const AFilename: string);
 
 //==============================================================================
 //
@@ -80,9 +86,54 @@ procedure RX_LoadGame(const filename: string);
 // routines of the menus of the engine for the saved game of a slot
 //
 //==============================================================================
-procedure RX_ScriptSaveGame(slot: integer);
+procedure RX_ScriptSaveGame(ASlot: integer);
 
-procedure RX_ScriptLoadGame(slot: integer);
+procedure RX_ScriptLoadGame(ASlot: integer);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixSaveGameRoutines = class sealed
+  private
+    class function RX_Random: IGameRandom; static;
+    class procedure RX_ResetCrafts; static;
+    class function RX_CollectState: TRadixSaveState; static;
+    class procedure RX_ApplyState(const AState: TRadixSaveState); static;
+    class function RX_StateLogLine: string; static;
+
+  public
+    /// <summary>
+    ///   The random numbers of the game, given by the composition root: where they
+    ///   are goes in the file and comes back from it. Without it saving and loading
+    ///   are an I_Error
+    /// </summary>
+    class procedure RX_ConfigureSaveGame(const ARandom: IGameRandom); static;
+
+    /// <summary>
+    ///   The extension of G_DoSaveGameInFile (G_ConfigureSaveGameExtension): writes
+    ///   the state of Radix beside the saved game that the engine has just written
+    /// </summary>
+    class procedure RX_SaveGame(const AFilename: string); static;
+
+    /// <summary>
+    ///   The extension of G_DoLoadGame: the engine has loaded the level again and read
+    ///   its saved game. Puts back the two thinkers of Radix (the engine frees the
+    ///   thinkers it does not know) and the state of the file beside the saved game
+    /// </summary>
+    class procedure RX_LoadGame(const AFilename: string); static;
+
+    /// <summary>
+    ///   RX_ScriptSaveGame, RX_ScriptLoadGame
+    ///   The steps "save" and "load" of a script of commands (-autoscript): the
+    ///   routines of the menus of the engine for the saved game of a slot
+    /// </summary>
+    class procedure RX_ScriptSaveGame(ASlot: integer); static;
+
+    /// <summary>Loads a saved game on request of a parity script</summary>
+    class procedure RX_ScriptLoadGame(ASlot: integer); static;
+  end;
 
 implementation
 
@@ -101,7 +152,6 @@ uses
   radix_walls,
   radix_statelog,
   DelphiDoom.Radix.Types,
-  DelphiDoom.Radix.SaveGame.Types,
   DelphiDoom.Radix.SaveGame.Codec,
   DelphiDoom.Radix.Messages;
 
@@ -116,12 +166,37 @@ uses
 var
   radix_random: IGameRandom = nil;
 
+procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
+begin
+  TRadixSaveGameRoutines.RX_ConfigureSaveGame(ARandom);
+end;
+
+procedure RX_SaveGame(const AFilename: string);
+begin
+  TRadixSaveGameRoutines.RX_SaveGame(AFilename);
+end;
+
+procedure RX_LoadGame(const AFilename: string);
+begin
+  TRadixSaveGameRoutines.RX_LoadGame(AFilename);
+end;
+
+procedure RX_ScriptSaveGame(ASlot: integer);
+begin
+  TRadixSaveGameRoutines.RX_ScriptSaveGame(ASlot);
+end;
+
+procedure RX_ScriptLoadGame(ASlot: integer);
+begin
+  TRadixSaveGameRoutines.RX_ScriptLoadGame(ASlot);
+end;
+
 //==============================================================================
 //
 // RX_ConfigureSaveGame
 //
 //==============================================================================
-procedure RX_ConfigureSaveGame(const ARandom: IGameRandom);
+class procedure TRadixSaveGameRoutines.RX_ConfigureSaveGame(const ARandom: IGameRandom);
 begin
   radix_random := ARandom;
 end;
@@ -131,9 +206,9 @@ end;
 // RX_Random
 //
 //==============================================================================
-function RX_Random: IGameRandom;
+class function TRadixSaveGameRoutines.RX_Random: IGameRandom;
 begin
-  if radix_random = nil then
+  if not Assigned(radix_random) then
     I_Error('RX_ConfigureSaveGame() was not called: the random numbers are missing');
   result := radix_random;
 end;
@@ -144,12 +219,12 @@ end;
 // Without the state of a saved game the crafts are the ones of a level that starts
 //
 //==============================================================================
-procedure RX_ResetCrafts;
+class procedure TRadixSaveGameRoutines.RX_ResetCrafts;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  for i := 0 to MAXPLAYERS - 1 do
-    RX_ResetPlayerState(@TGameSession.Players[i]);
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    RX_ResetPlayerState(@TGameSession.Players[LIndex]);
 end;
 
 //==============================================================================
@@ -157,11 +232,11 @@ end;
 // RX_CollectState
 //
 //==============================================================================
-function RX_CollectState: TRadixSaveState;
+class function TRadixSaveGameRoutines.RX_CollectState: TRadixSaveState;
 var
-  i, j: integer;
-  rp: Pradixplayer_t;
-  lp: Pradixlevelplayer_t;
+  LIndex, LSecondIndex: integer;
+  LRp: Pradixplayer_t;
+  LLp: Pradixlevelplayer_t;
 begin
   result := Default(TRadixSaveState);
   result.Episode := TGameSession.GameEpisode;
@@ -174,66 +249,66 @@ begin
 
   SetLength(result.Players, MAXPLAYERS);
   SetLength(result.LevelPlayers, MAXPLAYERS);
-  for i := 0 to MAXPLAYERS - 1 do
+  for LIndex := 0 to MAXPLAYERS - 1 do
   begin
-    rp := @radixplayers[i];
-    result.Players[i].Energy := rp.energy;
-    result.Players[i].EnergyReserve := rp.energy_reserve;
-    result.Players[i].Threat := Ord(rp.threat);
-    result.Players[i].ScannerJam := Ord(rp.scannerjam);
-    result.Players[i].PlasmaBombDown := Ord(rp.plasmabombdown);
-    result.Players[i].Afterburner := Ord(rp.afterburner);
-    result.Players[i].PlasmaEnergyCountdown := rp.plasmaenergycountdown;
-    result.Players[i].EnergyWeaponFireTics := rp.energyweaponfiretics;
-    result.Players[i].ThrustMomZ := rp.thrustmomz;
-    for j := 0 to RADIX_SAVE_POWERUPS - 1 do
-      result.Players[i].Powers[j] := rp.radixpowers[j];
-    result.Players[i].PlasmaBombs := rp.plasmabombs;
-    result.Players[i].NeutronCannonLevel := rp.neutroncannonlevel;
-    result.Players[i].NeutronSpreaderLevel := rp.neutronspreaderlevel;
-    result.Players[i].WeaponFlags := rp.weaponflags;
-    result.Players[i].LastBonusTime := rp.lastbonustime;
-    result.Players[i].GravityWave := rp.gravitywave;
-    result.Players[i].CrossTic := rp.pcrosstic;
-    for j := 0 to RADIX_SAVE_WEAPONS - 1 do
-      result.Players[i].LastFire[j] := rp.lastfire[j];
-    result.Players[i].PlasmaBombCount := rp.plasmabombcount;
-    result.Players[i].FloorSlideTics := rp.floorslidetics;
+    LRp := @radixplayers[LIndex];
+    result.Players[LIndex].Energy := LRp.energy;
+    result.Players[LIndex].EnergyReserve := LRp.energy_reserve;
+    result.Players[LIndex].Threat := Ord(LRp.threat);
+    result.Players[LIndex].ScannerJam := Ord(LRp.scannerjam);
+    result.Players[LIndex].PlasmaBombDown := Ord(LRp.plasmabombdown);
+    result.Players[LIndex].Afterburner := Ord(LRp.afterburner);
+    result.Players[LIndex].PlasmaEnergyCountdown := LRp.plasmaenergycountdown;
+    result.Players[LIndex].EnergyWeaponFireTics := LRp.energyweaponfiretics;
+    result.Players[LIndex].ThrustMomZ := LRp.thrustmomz;
+    for LSecondIndex := 0 to RADIX_SAVE_POWERUPS - 1 do
+      result.Players[LIndex].Powers[LSecondIndex] := LRp.radixpowers[LSecondIndex];
+    result.Players[LIndex].PlasmaBombs := LRp.plasmabombs;
+    result.Players[LIndex].NeutronCannonLevel := LRp.neutroncannonlevel;
+    result.Players[LIndex].NeutronSpreaderLevel := LRp.neutronspreaderlevel;
+    result.Players[LIndex].WeaponFlags := LRp.weaponflags;
+    result.Players[LIndex].LastBonusTime := LRp.lastbonustime;
+    result.Players[LIndex].GravityWave := LRp.gravitywave;
+    result.Players[LIndex].CrossTic := LRp.pcrosstic;
+    for LSecondIndex := 0 to RADIX_SAVE_WEAPONS - 1 do
+      result.Players[LIndex].LastFire[LSecondIndex] := LRp.lastfire[LSecondIndex];
+    result.Players[LIndex].PlasmaBombCount := LRp.plasmabombcount;
+    result.Players[LIndex].FloorSlideTics := LRp.floorslidetics;
 
-    lp := @radixlevelplayers[i];
-    result.LevelPlayers[i].HasBody := Ord(lp.mo <> nil);
-    result.LevelPlayers[i].SecondaryObjective := Ord(lp.secondaryobjective);
+    LLp := @radixlevelplayers[LIndex];
+    result.LevelPlayers[LIndex].HasBody := Ord(Assigned(LLp.mo));
+    result.LevelPlayers[LIndex].SecondaryObjective := Ord(LLp.secondaryobjective);
     // the seconds of the hits against the walls (the debriefing counts seconds) in the spare word
-    if radixwallhits[i] div TICRATE > High(Word) then
-      result.LevelPlayers[i].Reserved := High(Word)
-    else if radixwallhits[i] > 0 then
-      result.LevelPlayers[i].Reserved := radixwallhits[i] div TICRATE;
-    for j := 0 to RADIX_SAVE_MESSAGES - 1 do
-      result.LevelPlayers[i].MessageTime[j] := lp.messagetime[j];
-    result.LevelPlayers[i].TranspoStartX := lp.planetranspo_start_x;
-    result.LevelPlayers[i].TranspoStartY := lp.planetranspo_start_y;
-    result.LevelPlayers[i].TranspoStartZ := lp.planetranspo_start_z;
-    result.LevelPlayers[i].TranspoStartAngle := lp.planetranspo_start_a;
-    result.LevelPlayers[i].TranspoTargetX := lp.planetranspo_target_x;
-    result.LevelPlayers[i].TranspoTargetY := lp.planetranspo_target_y;
-    result.LevelPlayers[i].TranspoTargetZ := lp.planetranspo_target_z;
-    result.LevelPlayers[i].TranspoTargetAngle := lp.planetranspo_target_a;
-    result.LevelPlayers[i].TranspoStartTics := lp.planetranspo_start_tics;
-    result.LevelPlayers[i].TranspoTics := lp.planetranspo_tics;
+    if radixwallhits[LIndex] div TICRATE > High(Word) then
+      result.LevelPlayers[LIndex].Reserved := High(Word)
+    else if radixwallhits[LIndex] > 0 then
+      result.LevelPlayers[LIndex].Reserved := radixwallhits[LIndex] div TICRATE;
+    for LSecondIndex := 0 to RADIX_SAVE_MESSAGES - 1 do
+      result.LevelPlayers[LIndex].MessageTime[LSecondIndex] := LLp.messagetime[LSecondIndex];
+    result.LevelPlayers[LIndex].TranspoStartX := LLp.planetranspo_start_x;
+    result.LevelPlayers[LIndex].TranspoStartY := LLp.planetranspo_start_y;
+    result.LevelPlayers[LIndex].TranspoStartZ := LLp.planetranspo_start_z;
+    result.LevelPlayers[LIndex].TranspoStartAngle := LLp.planetranspo_start_a;
+    result.LevelPlayers[LIndex].TranspoTargetX := LLp.planetranspo_target_x;
+    result.LevelPlayers[LIndex].TranspoTargetY := LLp.planetranspo_target_y;
+    result.LevelPlayers[LIndex].TranspoTargetZ := LLp.planetranspo_target_z;
+    result.LevelPlayers[LIndex].TranspoTargetAngle := LLp.planetranspo_target_a;
+    result.LevelPlayers[LIndex].TranspoStartTics := LLp.planetranspo_start_tics;
+    result.LevelPlayers[LIndex].TranspoTics := LLp.planetranspo_tics;
   end;
 
-  if radixlogic <> nil then
+  if Assigned(radixlogic) then
     radixlogic.CopyState(result.Actions, result.Triggers, result.LastTriggers);
   // a level without logic still has a last trigger for each player in the file
   if Length(result.LastTriggers) <> MAXPLAYERS then
     SetLength(result.LastTriggers, MAXPLAYERS);
 
   SetLength(result.Walls, Length(radixwallinfo));
-  for i := 0 to Length(radixwallinfo) - 1 do
+  for LIndex := 0 to Length(radixwallinfo) - 1 do
   begin
-    result.Walls[i].Flags := radixwallinfo[i].Flags;
-    result.Walls[i].HitPoints := radixwallinfo[i].HitPoints;
-    result.Walls[i].Trigger := radixwallinfo[i].Trigger;
+    result.Walls[LIndex].Flags := radixwallinfo[LIndex].Flags;
+    result.Walls[LIndex].HitPoints := radixwallinfo[LIndex].HitPoints;
+    result.Walls[LIndex].Trigger := radixwallinfo[LIndex].Trigger;
   end;
 
   // the shots that were in flight are no more kept (the walls are damaged where a missile
@@ -247,87 +322,87 @@ end;
 // Raises ERadixException for the state of another level; nothing is changed then
 //
 //==============================================================================
-procedure RX_ApplyState(const state: TRadixSaveState);
+class procedure TRadixSaveGameRoutines.RX_ApplyState(const AState: TRadixSaveState);
 var
-  i, j: integer;
-  rp: Pradixplayer_t;
-  lp: Pradixlevelplayer_t;
+  LIndex, LSecondIndex: integer;
+  LRp: Pradixplayer_t;
+  LLp: Pradixlevelplayer_t;
 begin
-  if (state.Episode <> TGameSession.GameEpisode) or (state.Map <> TGameSession.GameMap) then
-    raise ERadixException.CreateFmt('the state is of the level %d of the episode %d, the saved game of %d of %d',
-      [state.Map, state.Episode, TGameSession.GameMap, TGameSession.GameEpisode]);
-  if (Length(state.Players) <> MAXPLAYERS) or (Length(state.Walls) <> Length(radixwallinfo)) then
-    raise ERadixException.CreateFmt('the state has %d players and %d walls, the level %d and %d',
-      [Length(state.Players), Length(state.Walls), MAXPLAYERS, Length(radixwallinfo)]);
+  if (AState.Episode <> TGameSession.GameEpisode) or (AState.Map <> TGameSession.GameMap) then
+    raise ERadixException.CreateFmt(SStateOfAnotherLevel,
+      [AState.Map, AState.Episode, TGameSession.GameMap, TGameSession.GameEpisode]);
+  if (Length(AState.Players) <> MAXPLAYERS) or (Length(AState.Walls) <> Length(radixwallinfo)) then
+    raise ERadixException.CreateFmt(SStateSizes,
+      [Length(AState.Players), Length(AState.Walls), MAXPLAYERS, Length(radixwallinfo)]);
 
   // the only part that can refuse comes first
-  if radixlogic <> nil then
-    radixlogic.RestoreState(state.Actions, state.Triggers, state.LastTriggers)
-  else if (Length(state.Actions) <> 0) or (Length(state.Triggers) <> 0) then
-    raise ERadixException.Create('the state has actions and triggers, the level has none');
+  if Assigned(radixlogic) then
+    radixlogic.RestoreState(AState.Actions, AState.Triggers, AState.LastTriggers)
+  else if (Length(AState.Actions) <> 0) or (Length(AState.Triggers) <> 0) then
+    raise ERadixException.Create(SStateWithoutLogic);
 
-  radixnamedlevel := state.NamedLevel;
+  radixnamedlevel := AState.NamedLevel;
   // the game goes on with the numbers it would have drawn
-  RX_Random.MenuIndex := state.RandomIndexes[0];
-  RX_Random.PlayIndex := state.RandomIndexes[1];
-  RX_Random.NonCompatibleIndex := state.RandomIndexes[2];
-  RX_Random.SystemIndex := state.RandomIndexes[3];
-  for i := 0 to MAXPLAYERS - 1 do
+  RX_Random.MenuIndex := AState.RandomIndexes[0];
+  RX_Random.PlayIndex := AState.RandomIndexes[1];
+  RX_Random.NonCompatibleIndex := AState.RandomIndexes[2];
+  RX_Random.SystemIndex := AState.RandomIndexes[3];
+  for LIndex := 0 to MAXPLAYERS - 1 do
   begin
-    rp := @radixplayers[i];
-    rp.energy := state.Players[i].Energy;
-    rp.energy_reserve := state.Players[i].EnergyReserve;
-    rp.threat := state.Players[i].Threat <> 0;
-    rp.scannerjam := state.Players[i].ScannerJam <> 0;
-    rp.plasmabombdown := state.Players[i].PlasmaBombDown <> 0;
-    rp.afterburner := state.Players[i].Afterburner <> 0;
-    rp.plasmaenergycountdown := state.Players[i].PlasmaEnergyCountdown;
-    rp.energyweaponfiretics := state.Players[i].EnergyWeaponFireTics;
-    rp.thrustmomz := state.Players[i].ThrustMomZ;
-    for j := 0 to RADIX_SAVE_POWERUPS - 1 do
-      rp.radixpowers[j] := state.Players[i].Powers[j];
-    rp.plasmabombs := state.Players[i].PlasmaBombs;
-    rp.neutroncannonlevel := state.Players[i].NeutronCannonLevel;
-    rp.neutronspreaderlevel := state.Players[i].NeutronSpreaderLevel;
-    rp.weaponflags := state.Players[i].WeaponFlags;
-    rp.lastbonustime := state.Players[i].LastBonusTime;
-    rp.gravitywave := state.Players[i].GravityWave;
+    LRp := @radixplayers[LIndex];
+    LRp.energy := AState.Players[LIndex].Energy;
+    LRp.energy_reserve := AState.Players[LIndex].EnergyReserve;
+    LRp.threat := AState.Players[LIndex].Threat <> 0;
+    LRp.scannerjam := AState.Players[LIndex].ScannerJam <> 0;
+    LRp.plasmabombdown := AState.Players[LIndex].PlasmaBombDown <> 0;
+    LRp.afterburner := AState.Players[LIndex].Afterburner <> 0;
+    LRp.plasmaenergycountdown := AState.Players[LIndex].PlasmaEnergyCountdown;
+    LRp.energyweaponfiretics := AState.Players[LIndex].EnergyWeaponFireTics;
+    LRp.thrustmomz := AState.Players[LIndex].ThrustMomZ;
+    for LSecondIndex := 0 to RADIX_SAVE_POWERUPS - 1 do
+      LRp.radixpowers[LSecondIndex] := AState.Players[LIndex].Powers[LSecondIndex];
+    LRp.plasmabombs := AState.Players[LIndex].PlasmaBombs;
+    LRp.neutroncannonlevel := AState.Players[LIndex].NeutronCannonLevel;
+    LRp.neutronspreaderlevel := AState.Players[LIndex].NeutronSpreaderLevel;
+    LRp.weaponflags := AState.Players[LIndex].WeaponFlags;
+    LRp.lastbonustime := AState.Players[LIndex].LastBonusTime;
+    LRp.gravitywave := AState.Players[LIndex].GravityWave;
     // the target of the crosshair is found again at the next tic
-    rp.plinetarget := nil;
-    rp.pcrosstic := state.Players[i].CrossTic;
-    for j := 0 to RADIX_SAVE_WEAPONS - 1 do
-      rp.lastfire[j] := state.Players[i].LastFire[j];
-    rp.plasmabombcount := state.Players[i].PlasmaBombCount;
-    rp.floorslidetics := state.Players[i].FloorSlideTics;
+    LRp.plinetarget := nil;
+    LRp.pcrosstic := AState.Players[LIndex].CrossTic;
+    for LSecondIndex := 0 to RADIX_SAVE_WEAPONS - 1 do
+      LRp.lastfire[LSecondIndex] := AState.Players[LIndex].LastFire[LSecondIndex];
+    LRp.plasmabombcount := AState.Players[LIndex].PlasmaBombCount;
+    LRp.floorslidetics := AState.Players[LIndex].FloorSlideTics;
 
-    lp := @radixlevelplayers[i];
+    LLp := @radixlevelplayers[LIndex];
     // the body that the engine has just loaded: with another one the logic would take the
     // pilot for one that is born again and forget its last trigger
-    if (state.LevelPlayers[i].HasBody <> 0) and TGameSession.PlayerInGame[i] then
-      lp.mo := TGameSession.Players[i].mo
+    if (AState.LevelPlayers[LIndex].HasBody <> 0) and TGameSession.PlayerInGame[LIndex] then
+      LLp.mo := TGameSession.Players[LIndex].mo
     else
-      lp.mo := nil;
-    lp.secondaryobjective := state.LevelPlayers[i].SecondaryObjective <> 0;
-    radixwallhits[i] := state.LevelPlayers[i].Reserved * TICRATE;
-    for j := 0 to RADIX_SAVE_MESSAGES - 1 do
-      lp.messagetime[j] := state.LevelPlayers[i].MessageTime[j];
-    lp.planetranspo_start_x := state.LevelPlayers[i].TranspoStartX;
-    lp.planetranspo_start_y := state.LevelPlayers[i].TranspoStartY;
-    lp.planetranspo_start_z := state.LevelPlayers[i].TranspoStartZ;
-    lp.planetranspo_start_a := state.LevelPlayers[i].TranspoStartAngle;
-    lp.planetranspo_target_x := state.LevelPlayers[i].TranspoTargetX;
-    lp.planetranspo_target_y := state.LevelPlayers[i].TranspoTargetY;
-    lp.planetranspo_target_z := state.LevelPlayers[i].TranspoTargetZ;
-    lp.planetranspo_target_a := state.LevelPlayers[i].TranspoTargetAngle;
-    lp.planetranspo_start_tics := state.LevelPlayers[i].TranspoStartTics;
-    lp.planetranspo_tics := state.LevelPlayers[i].TranspoTics;
+      LLp.mo := nil;
+    LLp.secondaryobjective := AState.LevelPlayers[LIndex].SecondaryObjective <> 0;
+    radixwallhits[LIndex] := AState.LevelPlayers[LIndex].Reserved * TICRATE;
+    for LSecondIndex := 0 to RADIX_SAVE_MESSAGES - 1 do
+      LLp.messagetime[LSecondIndex] := AState.LevelPlayers[LIndex].MessageTime[LSecondIndex];
+    LLp.planetranspo_start_x := AState.LevelPlayers[LIndex].TranspoStartX;
+    LLp.planetranspo_start_y := AState.LevelPlayers[LIndex].TranspoStartY;
+    LLp.planetranspo_start_z := AState.LevelPlayers[LIndex].TranspoStartZ;
+    LLp.planetranspo_start_a := AState.LevelPlayers[LIndex].TranspoStartAngle;
+    LLp.planetranspo_target_x := AState.LevelPlayers[LIndex].TranspoTargetX;
+    LLp.planetranspo_target_y := AState.LevelPlayers[LIndex].TranspoTargetY;
+    LLp.planetranspo_target_z := AState.LevelPlayers[LIndex].TranspoTargetZ;
+    LLp.planetranspo_target_a := AState.LevelPlayers[LIndex].TranspoTargetAngle;
+    LLp.planetranspo_start_tics := AState.LevelPlayers[LIndex].TranspoStartTics;
+    LLp.planetranspo_tics := AState.LevelPlayers[LIndex].TranspoTics;
   end;
 
-  for i := 0 to Length(radixwallinfo) - 1 do
+  for LIndex := 0 to Length(radixwallinfo) - 1 do
   begin
-    radixwallinfo[i].Flags := state.Walls[i].Flags;
-    radixwallinfo[i].HitPoints := state.Walls[i].HitPoints;
-    radixwallinfo[i].Trigger := state.Walls[i].Trigger;
+    radixwallinfo[LIndex].Flags := AState.Walls[LIndex].Flags;
+    radixwallinfo[LIndex].HitPoints := AState.Walls[LIndex].HitPoints;
+    radixwallinfo[LIndex].Trigger := AState.Walls[LIndex].Trigger;
   end;
 end;
 
@@ -336,23 +411,23 @@ end;
 // RX_SaveGame
 //
 //==============================================================================
-procedure RX_SaveGame(const filename: string);
+class procedure TRadixSaveGameRoutines.RX_SaveGame(const AFilename: string);
 var
-  data: TBytes;
-  f: TFileStream;
+  LData: TBytes;
+  LF: TFileStream;
 begin
   try
-    data := TRadixSaveGameCodec.Encode(RX_CollectState);
-    f := TFileStream.Create(filename + RADIXSAVEEXTENSION, fmCreate);
+    LData := TRadixSaveGameCodec.Encode(RX_CollectState);
+    LF := TFileStream.Create(AFilename + RADIXSAVEEXTENSION, fmCreate);
     try
-      if Length(data) > 0 then
-        f.WriteBuffer(data[0], Length(data));
+      if Length(LData) > 0 then
+        LF.WriteBuffer(LData[0], Length(LData));
     finally
-      f.Free;
+      LF.Free;
     end;
   except
     on e: Exception do
-      I_Warning('RX_SaveGame(): %s: %s'#13#10, [filename + RADIXSAVEEXTENSION, e.Message]);
+      I_Warning('RX_SaveGame(): %s: %s'#13#10, [AFilename + RADIXSAVEEXTENSION, e.Message]);
   end;
 end;
 
@@ -361,10 +436,10 @@ end;
 // RX_LoadGame
 //
 //==============================================================================
-procedure RX_LoadGame(const filename: string);
+class procedure TRadixSaveGameRoutines.RX_LoadGame(const AFilename: string);
 var
-  data: TBytes;
-  f: TFileStream;
+  LData: TBytes;
+  LF: TFileStream;
 begin
   // the engine has loaded the level again and its briefing has started: a saved game is in the level
   RB_Exit;
@@ -372,28 +447,28 @@ begin
   RX_SpawnPilotThinker;
   RX_SpawnLevelLogicThinker;
 
-  if not FileExists(filename + RADIXSAVEEXTENSION) then
+  if not FileExists(AFilename + RADIXSAVEEXTENSION) then
   begin
     I_Warning('RX_LoadGame(): %s not found: the craft and the level of Radix start again'#13#10,
-      [filename + RADIXSAVEEXTENSION]);
+      [AFilename + RADIXSAVEEXTENSION]);
     RX_ResetCrafts;
     exit;
   end;
 
   try
-    f := TFileStream.Create(filename + RADIXSAVEEXTENSION, fmOpenRead or fmShareDenyWrite);
+    LF := TFileStream.Create(AFilename + RADIXSAVEEXTENSION, fmOpenRead or fmShareDenyWrite);
     try
-      SetLength(data, f.Size);
-      if Length(data) > 0 then
-        f.ReadBuffer(data[0], Length(data));
+      SetLength(LData, LF.Size);
+      if Length(LData) > 0 then
+        LF.ReadBuffer(LData[0], Length(LData));
     finally
-      f.Free;
+      LF.Free;
     end;
-    RX_ApplyState(TRadixSaveGameCodec.Decode(data));
+    RX_ApplyState(TRadixSaveGameCodec.Decode(LData));
   except
     on e: Exception do
     begin
-      I_Warning('RX_LoadGame(): %s: %s'#13#10, [filename + RADIXSAVEEXTENSION, e.Message]);
+      I_Warning('RX_LoadGame(): %s: %s'#13#10, [AFilename + RADIXSAVEEXTENSION, e.Message]);
       RX_ResetCrafts;
     end;
   end;
@@ -404,9 +479,9 @@ end;
 // RX_ScriptSaveGame
 //
 //==============================================================================
-procedure RX_ScriptSaveGame(slot: integer);
+class procedure TRadixSaveGameRoutines.RX_ScriptSaveGame(ASlot: integer);
 begin
-  G_SaveGame(slot, 'AUTOSCRIPT');
+  G_SaveGame(ASlot, 'AUTOSCRIPT');
 end;
 
 //==============================================================================
@@ -414,9 +489,9 @@ end;
 // RX_ScriptLoadGame
 //
 //==============================================================================
-procedure RX_ScriptLoadGame(slot: integer);
+class procedure TRadixSaveGameRoutines.RX_ScriptLoadGame(ASlot: integer);
 begin
-  G_LoadGame(IntToStr(slot));
+  G_LoadGame(IntToStr(ASlot));
 end;
 
 //==============================================================================
@@ -425,30 +500,30 @@ end;
 // The fingerprints of the parts of the state, for -radixstate
 //
 //==============================================================================
-function RX_StateLogLine: string;
+class function TRadixSaveGameRoutines.RX_StateLogLine: string;
 var
-  state: TRadixSaveState;
-  prints: TRadixSaveFingerprints;
-  i: integer;
-  hp: integer;
-  suspended: integer;
+  LState: TRadixSaveState;
+  LPrints: TRadixSaveFingerprints;
+  LIndex: integer;
+  LHp: integer;
+  LSuspended: integer;
 begin
-  state := RX_CollectState;
-  prints := TRadixSaveGameCodec.Fingerprints(state);
-  hp := 0;
-  for i := 0 to Length(state.Walls) - 1 do
-    hp := hp + state.Walls[i].HitPoints;
-  suspended := 0;
-  for i := 0 to Length(state.Triggers) - 1 do
-    if state.Triggers[i].Suspended <> 0 then
-      inc(suspended);
+  LState := RX_CollectState;
+  LPrints := TRadixSaveGameCodec.Fingerprints(LState);
+  LHp := 0;
+  for LIndex := 0 to Length(LState.Walls) - 1 do
+    LHp := LHp + LState.Walls[LIndex].HitPoints;
+  LSuspended := 0;
+  for LIndex := 0 to Length(LState.Triggers) - 1 do
+    if LState.Triggers[LIndex].Suspended <> 0 then
+      inc(LSuspended);
   result := Format('lasttrigger=%d suspended=%d wallhp=%d shots=%d players=%.8x levelplayers=%.8x ' +
     'actions=%.8x triggers=%.8x walls=%.8x',
-    [state.LastTriggers[TGameSession.ConsolePlayer], suspended, hp, Length(state.Shots), prints.Players, prints.LevelPlayers,
-     prints.Actions, prints.Triggers, prints.Walls]);
+    [LState.LastTriggers[TGameSession.ConsolePlayer], LSuspended, LHp, Length(LState.Shots), LPrints.Players, LPrints.LevelPlayers,
+     LPrints.Actions, LPrints.Triggers, LPrints.Walls]);
 end;
 
 initialization
-  RX_StateLogAddSource(@RX_StateLogLine);
+  RX_StateLogAddSource(@TRadixSaveGameRoutines.RX_StateLogLine);
 
 end.
