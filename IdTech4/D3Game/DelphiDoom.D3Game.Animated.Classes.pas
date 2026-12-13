@@ -41,7 +41,7 @@ type
 implementation
 
 uses
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
   DelphiDoom.D3Game.AFEntity.Base, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.AFEntity.Generic,
   DelphiDoom.D3Game.Animated;
 
@@ -64,17 +64,18 @@ begin
     function: TD3Class
     begin
       Result := TD3AnimatedEntity.Create(LGame, LGame, LAnimation);
-    end, nil), ADefinitions);
+    end, TD3Entity.SpawnClass), ADefinitions);
+  // a class with no spawn of its own gives the one above it, which is then not run twice
   AClasses.Declare(SBaseClass, SAnimatedEntityClass,
     function: TD3Class
     begin
       Result := TD3AFEntityBase.Create(LGame, LGame, LAnimation);
-    end, nil);
+    end, TD3Entity.SpawnClass);
   AClasses.Declare(SGibbableClass, SBaseClass,
     function: TD3Class
     begin
       Result := TD3AFEntityGibbable.Create(LGame, LGame, LAnimation);
-    end, nil);
+    end, TD3Entity.SpawnClass);
   TD3AFEntityGeneric.DeclareEvents(AClasses.Declare(SGenericClass, SGibbableClass,
     function: TD3Class
     begin

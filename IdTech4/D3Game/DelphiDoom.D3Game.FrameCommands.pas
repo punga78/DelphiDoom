@@ -52,7 +52,9 @@ uses
   System.SysUtils, DelphiDoom.DoomScript.Types, DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
 
 const
-  SSoundNotFound = 'Framecommand ''sound'' on entity ''%s'', anim ''%s'', frame %d: Could not find sound ''%s''';
+  SSoundNotFound = 'Framecommand ''%s'' on entity ''%s'', anim ''%s'', frame %d: Could not find sound ''%s''';
+  SOUND_COMMANDS: array[fcSound..fcSoundChatter] of string = ('sound', 'sound_voice', 'sound_voice2', 'sound_body',
+    'sound_body2', 'sound_body3', 'sound_weapon', 'sound_item', 'sound_global', 'sound_chatter');
   STriggerNotFound =
     'Framecommand ''trigger'' on entity ''%s'', anim ''%s'', frame %d: Could not find entity ''%s''';
   // SND_CHANNEL_VOICE, _VOICE2, _BODY3, _WEAPON of Game_local.h, SSF_GLOBAL of sound.h
@@ -125,8 +127,8 @@ begin
   if not ACommand.HasText then
     AEntity.StartSoundShader(ACommand.Text, LChannel, LFlags, LLength)
   else if not AEntity.StartSound(ACommand.Text, LChannel, LFlags, LLength) then
-    AGame.Warning(AnsiString(Format(SSoundNotFound, [string(AEntity.GetName), string(AAnim.FullName), AFrame + 1,
-      string(ACommand.Text)])));
+    AGame.Warning(AnsiString(Format(SSoundNotFound, [SOUND_COMMANDS[ACommand.CommandType], string(AEntity.GetName),
+      string(AAnim.FullName), AFrame + 1, string(ACommand.Text)])));
 end;
 
 class procedure TD3FrameCommandRunner.TriggerEntity(const AEntity: TD3Entity; const AGame: ID3EntityGame;
