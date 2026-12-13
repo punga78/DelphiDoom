@@ -28,9 +28,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_playerstate;
+
+{$I Doom32.inc}
 
 interface
 
@@ -85,7 +85,7 @@ var
   GRAVITYWAVEENERGY: integer = 30;
 
 type
-  radixplayer_t = record
+  radixplayer_t = record  // stile-ok: S06 historic name of the record
     energy: integer;                // Radix energy
     energy_reserve: integer;        // Added energy when refiring
     threat: boolean;                // Player in threat
@@ -119,7 +119,7 @@ var
 // The Radix part of a player of the engine
 //
 //==============================================================================
-function RX_PlayerState(const p: Pplayer_t): Pradixplayer_t;
+function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
 
 //==============================================================================
 //
@@ -127,7 +127,22 @@ function RX_PlayerState(const p: Pplayer_t): Pradixplayer_t;
 // The Radix part of a player that is born again (G_PlayerReborn of Rad-X)
 //
 //==============================================================================
-procedure RX_ResetPlayerState(const p: Pplayer_t);
+procedure RX_ResetPlayerState(const AP: Pplayer_t);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
+  TRadixPlayerStateRoutines = class sealed
+  public
+    /// <summary>The Radix part of a player of the engine</summary>
+    class function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t; static;
+
+    /// <summary>The Radix part of a player that is born again (G_PlayerReborn of Rad-X)</summary>
+    class procedure RX_ResetPlayerState(const AP: Pplayer_t); static;
+  end;
 
 implementation
 
@@ -135,14 +150,24 @@ uses
   d_delphi,
   g_game;
 
+function RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
+begin
+  Result := TRadixPlayerStateRoutines.RX_PlayerState(AP);
+end;
+
+procedure RX_ResetPlayerState(const AP: Pplayer_t);
+begin
+  TRadixPlayerStateRoutines.RX_ResetPlayerState(AP);
+end;
+
 //==============================================================================
 //
 // RX_PlayerState
 //
 //==============================================================================
-function RX_PlayerState(const p: Pplayer_t): Pradixplayer_t;
+class function TRadixPlayerStateRoutines.RX_PlayerState(const AP: Pplayer_t): Pradixplayer_t;
 begin
-  result := @radixplayers[pDiff(p, @TGameSession.Players[0], SizeOf(player_t))];
+  result := @radixplayers[pDiff(AP, @TGameSession.Players[0], SizeOf(player_t))];
 end;
 
 //==============================================================================
@@ -150,13 +175,13 @@ end;
 // RX_ResetPlayerState
 //
 //==============================================================================
-procedure RX_ResetPlayerState(const p: Pplayer_t);
+class procedure TRadixPlayerStateRoutines.RX_ResetPlayerState(const AP: Pplayer_t);
 var
-  rp: Pradixplayer_t;
+  LRp: Pradixplayer_t;
 begin
-  rp := RX_PlayerState(p);
-  ZeroMemory(rp, SizeOf(radixplayer_t));
-  rp.energy := PLAYERSPAWNENERGY;
+  LRp := RX_PlayerState(AP);
+  ZeroMemory(LRp, SizeOf(radixplayer_t));
+  LRp.energy := PLAYERSPAWNENERGY;
 end;
 
 end.
