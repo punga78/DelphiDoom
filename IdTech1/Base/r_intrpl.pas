@@ -894,7 +894,7 @@ begin
   th := TTickState.ThinkerCap.next;
   while (th <> nil) and (th <> @TTickState.ThinkerCap) do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
 {$IFDEF DOOM}
       if Pmobj_t(th).flags4_ex and MF4_EX_JUSTAPPEARED = 0 then

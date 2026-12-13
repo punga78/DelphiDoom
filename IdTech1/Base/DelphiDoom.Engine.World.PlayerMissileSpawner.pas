@@ -93,7 +93,7 @@ begin
 
   TMobjGameRules.AdjustMissileZ(source, z);
 
-  th := P_SpawnMobj(x, y, z, _type);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
 
   TMobjGameRules.MissileSeeSound(th);
 
@@ -105,7 +105,7 @@ begin
   th.momy := FixedMul(speed, finesine[an]);
   th.momz := FixedMul(speed, slope);
 
-  if P_CheckMissileSpawn(th) then
+  if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
     result := th
   else
     result := nil;

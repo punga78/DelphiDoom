@@ -286,7 +286,7 @@ begin
     x := mo.x + FixedMul(finecosine[angle], dist);
     y := mo.y + FixedMul(finesine[angle], dist);
     z := mo.z + (10 * FRACUNIT);
-    mobjitem := P_SpawnMobj(x, y, z, _type);
+    mobjitem := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
     mobjitem.flags := mobjitem.flags or (MF_SPECIAL or MF_DROPPED);
 
     if P_CheckPosition(mobjitem, x, y) then
@@ -299,7 +299,7 @@ begin
       P_RemoveInventoryItem(player, invslot, amount);
     end
     else
-      P_RemoveMobj(mobjitem);
+      TMobjBaseRoutines.P_RemoveMobj(mobjitem);
   end;
 end;
 
@@ -347,7 +347,7 @@ begin
   x := mo.x + FixedMul(finecosine[angle], dist);
   y := mo.y + FixedMul(finesine[angle], dist);
   z := mo.z + (10 * FRACUNIT);
-  beacon := P_SpawnMobj(x, y, z, Ord(MT_BEACON));
+  beacon := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BEACON));
 
   if P_CheckPosition(beacon, x, y) then
   begin
@@ -357,12 +357,12 @@ begin
     beacon.momx := FixedMul(finecosine[angle], (5 * FRACUNIT));
     beacon.momy := FixedMul(finesine[angle], (5 * FRACUNIT));
     beacon.momz := FRACUNIT;
-    P_SetMobjState(beacon, statenum_t(beacon.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(beacon, statenum_t(beacon.info.seestate));
     result := true;
   end
   else
   begin
-    P_RemoveMobj(beacon);
+    TMobjBaseRoutines.P_RemoveMobj(beacon);
     result := false;
   end;
 end;
@@ -638,7 +638,7 @@ begin
 
   if ((cmd.forwardmove <> 0) or (cmd.sidemove <> 0)) and
      (player.mo.state = @states[Ord(S_PLAY_00)]) then
-    P_SetMobjState(player.mo, S_PLAY_01);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_01);
 end;
 
 //==============================================================================

@@ -118,7 +118,7 @@ begin
     while th <> @TTickState.ThinkerCap do
     begin
       m := Pmobj_t(th);
-      if (@th._function.acp1 = @P_MobjThinker) and
+      if (@th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker) and
          (m._type = Ord(MT_TELEPORTMAN)) and
          (pDiff(Psubsector_t(m.subsector).sector, sectors, SizeOf(sector_t)) = i) then
         begin

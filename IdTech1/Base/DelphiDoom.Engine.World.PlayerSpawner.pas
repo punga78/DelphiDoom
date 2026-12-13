@@ -101,7 +101,7 @@ begin
     if mthing.options and MTF_ONMIDSECTOR <> 0 then
       z := sectors[ss.midsec].ceilingheight;
 
-  result := P_SpawnMobj(x, y, z, Ord(MT_PLAYER), @mthing);
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER), @mthing);
 
   // set color translations for player sprites
   if mthing._type > 1 then

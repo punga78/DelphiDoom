@@ -2741,7 +2741,7 @@ begin
     else
       newstate := actor.state.params.IntVal[1];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -2785,7 +2785,7 @@ begin
     else
       newstate := actor.state.params.IntVal[1];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -2813,7 +2813,7 @@ begin
     else
       newstate := actor.state.params.IntVal[1];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -3154,7 +3154,7 @@ begin
     begin
       offset := N.Numbers[N_Random mod N.Count];
       if @states[offset] <> actor.state then
-        P_SetMobjState(actor, statenum_t(offset));
+        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
     end;
     N.Free;
   end;
@@ -3178,7 +3178,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3200,7 +3200,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3222,7 +3222,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3247,7 +3247,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3272,7 +3272,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3297,7 +3297,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3322,7 +3322,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3347,7 +3347,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3372,7 +3372,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3397,7 +3397,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3422,7 +3422,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3447,7 +3447,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3470,7 +3470,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3490,7 +3490,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3510,7 +3510,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3530,7 +3530,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3550,7 +3550,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3570,7 +3570,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3590,7 +3590,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3610,7 +3610,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3630,7 +3630,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3650,7 +3650,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3670,7 +3670,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3690,7 +3690,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3710,7 +3710,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3730,7 +3730,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3750,7 +3750,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3770,7 +3770,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3790,7 +3790,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3810,7 +3810,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[2]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -3838,7 +3838,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -3866,7 +3866,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -3894,7 +3894,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -3925,7 +3925,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -3956,7 +3956,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -3987,7 +3987,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4018,7 +4018,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4049,7 +4049,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4080,7 +4080,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4111,7 +4111,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4142,7 +4142,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4173,7 +4173,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4201,7 +4201,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4229,7 +4229,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4257,7 +4257,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4283,7 +4283,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4309,7 +4309,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4335,7 +4335,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4361,7 +4361,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4387,7 +4387,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4413,7 +4413,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4441,7 +4441,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4469,7 +4469,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4497,7 +4497,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4523,7 +4523,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4549,7 +4549,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4575,7 +4575,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4601,7 +4601,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4627,7 +4627,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -4653,7 +4653,7 @@ begin
     else
       newstate := actor.state.params.IntVal[2];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -5009,7 +5009,7 @@ begin
     begin
       offset := N.Numbers[N_Random mod N.Count];
       if @states[offset] <> actor.state then
-        P_SetMobjState(actor, statenum_t(offset));
+        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
     end;
     N.Free;
   end;
@@ -5062,11 +5062,11 @@ begin
     case aimmode of
       1:
         begin
-          missile := P_SpawnMissileXYZ(actor.x + x, actor.y + y, actor.z + z, actor, actor.target, missiletype);
+          missile := TMobjBaseRoutines.P_SpawnMissileXYZ(actor.x + x, actor.y + y, actor.z + z, actor, actor.target, missiletype);
         end;
       2:
         begin
-          missile := P_SpawnMissileAngleZ(actor, actor.z + z, missiletype, actor.angle, 0, 0);
+          missile := TMobjBaseRoutines.P_SpawnMissileAngleZ(actor, actor.z + z, missiletype, actor.angle, 0, 0);
 
           // It is not necessary to use the correct angle here.
           // The only important thing is that the horizontal momentum is correct.
@@ -5087,7 +5087,7 @@ begin
         inc(actor.x, x);
         inc(actor.y, y);
         inc(actor.z, z);
-        missile := P_SpawnMissile(actor, actor.target, missiletype);
+        missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, missiletype);
         dec(actor.x, x);
         dec(actor.y, y);
         dec(actor.z, z);
@@ -5227,7 +5227,7 @@ begin
     inc(actor.x, x);
     inc(actor.y, y);
     inc(actor.z, z);
-    missile := P_SpawnMissile(actor, actor.target, mobj_no);
+    missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
     dec(actor.x, x);
     dec(actor.y, y);
     dec(actor.z, z);
@@ -5295,7 +5295,7 @@ begin
   ang := ANG1 * actor.state.params.IntVal[3];
 
   ang := (ang + actor.angle) shr ANGLETOFINESHIFT;
-  mo := P_SpawnMobj(actor.x + FixedMul(distance, finecosine[ang]),
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + FixedMul(distance, finecosine[ang]),
                     actor.y + FixedMul(distance, finesine[ang]),
                     actor.z{ - actor.floorz }+ zheight, mobj_no);
   if mo <> nil then
@@ -5381,7 +5381,7 @@ begin
     if (flags and SIXF_NOCHECKPOSITION = 0) and not P_TestMobjLocation(mo) then
     begin
       // The monster is blocked so don't spawn it at all!
-      P_RemoveMobj(mo);
+      TMobjBaseRoutines.P_RemoveMobj(mo);
       result := false;
       exit;
     end
@@ -5571,7 +5571,7 @@ begin
     momx := newxmom;
   end;
 
-  mo := P_SpawnMobj(x, y, actor.z + zofs, mobj_no);
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, actor.z + zofs, mobj_no);
 
   if mo <> nil then
   begin
@@ -5613,7 +5613,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor) then
     exit;
 
-  P_SeekerMissile(actor, actor.state.params.IntVal[0] * ANG1, actor.state.params.IntVal[1] * ANG1);
+  TMobjBaseRoutines.P_SeekerMissile(actor, actor.state.params.IntVal[0] * ANG1, actor.state.params.IntVal[1] * ANG1);
 end;
 
 //==============================================================================
@@ -5729,7 +5729,7 @@ begin
 
   actor.alpha := actor.alpha - reduce;
   if actor.alpha <= 0 then
-    P_RemoveMobj(actor);
+    TMobjBaseRoutines.P_RemoveMobj(actor);
 end;
 
 type
@@ -5759,7 +5759,7 @@ begin
 
   actor.alpha := actor.alpha - (reduce * FRACUNIT) div 100;
   if actor.alpha <= 0 then
-    P_RemoveMobj(actor);
+    TMobjBaseRoutines.P_RemoveMobj(actor);
 end;
 
 //==============================================================================
@@ -5902,7 +5902,7 @@ begin
   if mobjinfo[mobj_no].speed < 256 then
     mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
-  missile := P_SpawnMissile(actor, actor.target, mobj_no);
+  missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
 
   if missile <> nil then
   begin
@@ -6035,7 +6035,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -6057,7 +6057,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -6529,7 +6529,7 @@ begin
   else
     newstate := actor.state.params.IntVal[idx];
 
-  P_SetMobjState(actor, statenum_t(newstate));
+  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
 end;
 
 type
@@ -7176,7 +7176,7 @@ begin
       TExtraRoutines.A_Gravity(actor); // JVAL SOS
 
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -7196,7 +7196,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -7226,7 +7226,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -7246,7 +7246,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -7278,7 +7278,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -7365,7 +7365,7 @@ begin
 
   offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[0]);
   if @states[offset] <> actor.state then
-    P_SetMobjState(actor, statenum_t(offset));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
 //==============================================================================
@@ -7415,7 +7415,7 @@ begin
 
   offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
   if @states[offset] <> actor.state then
-    P_SetMobjState(actor, statenum_t(offset));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
 //==============================================================================
@@ -7459,7 +7459,7 @@ begin
 
   offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
   if @states[offset] <> actor.state then
-    P_SetMobjState(actor, statenum_t(offset));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
 //==============================================================================
@@ -7509,7 +7509,7 @@ begin
     begin
       if actor.flags and MF_MISSILE <> 0 then
       begin
-        P_ExplodeMissile(actor);
+        TMobjBaseRoutines.P_ExplodeMissile(actor);
         Exit;
       end
       else if actor.flags and MF_SHOOTABLE <> 0 then
@@ -7525,7 +7525,7 @@ begin
       end;
     end;
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -7835,7 +7835,7 @@ begin
 
   offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
   if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
 end;
 
 //==============================================================================
@@ -7946,7 +7946,7 @@ begin
     exit;
   end;
 
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z, mobj_no);
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, mobj_no);
 {$IFDEF HEXEN}
   mo.flags2 := mo.flags2 or MF2_DROPPED; // special versions of items
 {$ELSE}
@@ -8099,13 +8099,13 @@ class function TCommonDamageActionsLocal.P_DoRemoveThing(const mo: Pmobj_t; cons
 begin
   result := true;
   if flags and RMVF_EVERYTHING <> 0 then
-    P_RemoveMobj(mo)
+    TMobjBaseRoutines.P_RemoveMobj(mo)
   else if (flags and RMVF_MISC <> 0) and not (Info_IsMonster(mo._type) and (mo.flags and MF_MISSILE <> 0)) then
-    P_RemoveMobj(mo)
+    TMobjBaseRoutines.P_RemoveMobj(mo)
   else if Info_IsMonster(mo._type) and (flags and RMVF_NOMONSTERS = 0) then
-    P_RemoveMobj(mo)
+    TMobjBaseRoutines.P_RemoveMobj(mo)
   else if (mo.flags and MF_MISSILE <> 0) and (flags and RMVF_MISSILES <> 0) then
-    P_RemoveMobj(mo)
+    TMobjBaseRoutines.P_RemoveMobj(mo)
   else
     result := false;
 end;
@@ -8218,7 +8218,7 @@ var
   cur: integer;
 begin
   cur := (NativeInt(mo.state) - NativeInt(states)) div SizeOf(state_t);
-  P_SetMobjState(mo, statenum_t(cur + offset));
+  TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(cur + offset));
 end;
 
 //==============================================================================
@@ -8256,7 +8256,7 @@ var
 begin
   if actor.state.misc1 > 0 then
   begin
-    mo := P_SpawnMobj(actor.x, actor.y, actor.state.misc2 * FRACUNIT + actor.z, actor.state.misc1 - 1);
+    mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.state.misc2 * FRACUNIT + actor.z, actor.state.misc1 - 1);
     if mo <> nil then
       TCommonGameDependentActionsLocal.P_TransferFriendliness(actor, mo);
   end;
@@ -8341,10 +8341,10 @@ begin
   // [crispy] second, apply to mobj states
   // JVAL: Check if obj is a mobj_t
   mo := obj;
-  if @mo.thinker._function.acp1 = @P_MobjThinker then
+  if @mo.thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
   begin
     if N_Random < mo.state.misc2 then
-      P_SetMobjState(mo, statenum_t(mo.state.misc1));
+      TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.state.misc1));
   end;
 end;
 
@@ -8558,7 +8558,7 @@ begin
     x := actor.x + 32 * finecosine[ang];
     y := actor.y + 32 * finesine[ang];
     z := actor.z + actor.state.params.FixedVal[1] - 32 * FRACUNIT;
-    missile := P_SpawnMissileXYZ(x, y, z, actor, actor.target, mobj_no);
+    missile := TMobjBaseRoutines.P_SpawnMissileXYZ(x, y, z, actor, actor.target, mobj_no);
     if missile <> nil then
     begin
       if missile.flags_ex and MF_EX_SEEKERMISSILE <> 0 then
@@ -8624,7 +8624,7 @@ begin
         actor.alpha := GetIntegerInRange(actor.alpha, 0, FRACUNIT);
     end;
     if (flags and FTF_REMOVE <> 0) and (actor.alpha = targ) then
-      P_RemoveMobj(actor);
+      TMobjBaseRoutines.P_RemoveMobj(actor);
   end;
 end;
 
@@ -8742,7 +8742,7 @@ begin
   TSoundRoutines.S_StartSound(thing, Ord(SFX_RESPAWN));
 {$ENDIF}
 
-  P_SetMobjState(thing, statenum_t(info.raisestate));
+  TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(info.raisestate));
 
   thing.flags := info.flags;
 {$IFDEF HERETIC_OR_HEXEN}
@@ -8811,7 +8811,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if mo.master = actor then
@@ -8848,7 +8848,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if mo <> actor then
@@ -9077,7 +9077,7 @@ begin
   begin
     offset := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[1]);
     if @states[offset] <> actor.state then
-      P_SetMobjState(actor, statenum_t(offset));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(offset));
   end;
 end;
 
@@ -9393,7 +9393,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if mo.master = actor then
@@ -9426,7 +9426,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if mo <> actor then
@@ -9451,7 +9451,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if mo.master = actor then
@@ -9478,7 +9478,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if mo <> actor then
@@ -9662,7 +9662,7 @@ begin
   P_RadiusAttackPlayer(actor, actor.target, damage, radius);
 
   if actor.z <= actor.floorz then
-    P_HitFloor(actor);
+    TMobjBaseRoutines.P_HitFloor(actor);
 end;
 
 //==============================================================================
@@ -10572,7 +10572,7 @@ begin
   dy := FixedMul(ofs_x, finesine[fan]) + FixedMul(ofs_y, finecosine[fan]);
 
   // spawn it, yo
-  mo := P_SpawnMobj(actor.x + dx, actor.y + dy, actor.z + ofs_z, typ);
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x + dx, actor.y + dy, actor.z + ofs_z, typ);
   if mo = nil then
     exit;
 
@@ -10618,7 +10618,7 @@ begin
   spawnofs_z := actor.state.params.MBF21FixedVal[4];
 
   TEnemyBaseRoutines.A_FaceTarget(actor);
-  mo := P_SpawnMissile(actor, actor.target, typ);
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, typ);
   if mo = nil then
     exit;
 
@@ -10886,12 +10886,12 @@ begin
           TEnemyBaseRoutines.A_FaceTarget(actor);
           actor.target := temp;
 
-          P_SetMobjState(actor, statenum_t(healstate));
+          TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(healstate));
           if healsound > 0 then
             TSoundRoutines.S_StartSound(healcorpsehit, healsound);
           info := healcorpsehit.info;
 
-          P_SetMobjState(healcorpsehit, statenum_t(info.raisestate));
+          TMobjBaseRoutines.P_SetMobjState(healcorpsehit, statenum_t(info.raisestate));
 
           // phares
           healcorpsehit.height := info.height; // fix Ghost bug
@@ -11107,7 +11107,7 @@ begin
     else
       newstate := actor.state.params.IntVal[0];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -11146,7 +11146,7 @@ begin
     else
       newstate := actor.state.params.IntVal[0];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -11181,7 +11181,7 @@ begin
     else
       newstate := actor.state.params.IntVal[0];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -11220,7 +11220,7 @@ begin
     else
       newstate := actor.state.params.IntVal[0];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -11256,7 +11256,7 @@ begin
     else
       newstate := actor.state.params.IntVal[0];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -11894,7 +11894,7 @@ begin
     else
       newstate := actor.state.params.IntVal[0];
 
-    P_SetMobjState(actor, statenum_t(newstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(newstate));
   end;
 end;
 
@@ -11972,7 +11972,7 @@ begin
   spawnofs_xy := psp.state.params.MBF21FixedVal[3];
   spawnofs_z := psp.state.params.MBF21FixedVal[4];
 
-  mo := P_SpawnPlayerMissile(player.mo, typ);
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, typ);
   if mo = nil then
     exit;
 
@@ -12436,7 +12436,7 @@ begin
 {$IFDEF HEXEN}
     pstate := Ord(PStateAttack[Ord(player._class)]);
 {$ENDIF}
-    P_SetMobjState(player.mo, statenum_t(pstate));
+    TMobjBaseRoutines.P_SetMobjState(player.mo, statenum_t(pstate));
   end;
 
   TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(psp.state.params.IntVal[0]));

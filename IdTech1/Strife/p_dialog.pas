@@ -1840,7 +1840,7 @@ begin
   begin
     LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
     if Ord(dialogtalkerstates.yes) <> 0 then
-      P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
+      TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
 
     LItem := LCurrentChoice.giveitem;
     if (LItem < 0) or P_GiveItemToPlayer(dialogplayer, states[mobjinfo[LItem].spawnstate].sprite, mobjtype_t(LItem)) then
@@ -1863,7 +1863,7 @@ begin
     // not successful
     LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
     if Ord(dialogtalkerstates.no) <> 0 then
-      P_SetMobjState(dialogtalker, dialogtalkerstates.no);
+      TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.no);
   end;
 
   if AChoice <> dialogmenu.numitems - 1 then
@@ -2095,7 +2095,7 @@ begin
 
   // have talker greet the player
   if dialogtalkerstates.greet <> S_NULL then
-    P_SetMobjState(dialogtalker, dialogtalkerstates.greet);
+    TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.greet);
 
   // get talker's name
   dialogname := PascalText(PAnsiChar(@currentdialog.name), SizeOf(currentdialog.name));

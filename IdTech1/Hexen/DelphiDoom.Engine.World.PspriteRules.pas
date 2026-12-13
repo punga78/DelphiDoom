@@ -692,7 +692,7 @@ begin
   if not THexenWeaponActions.P_CheckMana(player) then
     exit;
 
-  P_SetMobjState(player.mo, PStateAttack[Ord(player._class)]);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, PStateAttack[Ord(player._class)]);
   if (player._class = PCLASS_FIGHTER) and
      (player.readyweapon = WP_SECOND) and
      (player.mana[Ord(MANA_1)] > 0) then
@@ -758,7 +758,7 @@ begin
   if (NativeUInt(player.mo.state) >= NativeUInt(@states[Ord(PStateAttack[Ord(player._class)])])) and
      (NativeUInt(player.mo.state) <= NativeUInt(@states[Ord(PStateAttackEnd[Ord(player._class)])])) then
   begin
-    P_SetMobjState(player.mo, PStateNormal[Ord(player._class)]);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, PStateNormal[Ord(player._class)]);
   end;
   // Put the weapon away if the player has a pending weapon or has
   // died.
@@ -972,7 +972,7 @@ begin
     exit;
 
   player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_HAMMER_MISSILE));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_HAMMER_MISSILE));
   if mo <> nil then
     mo.special1 := 0;
 end;
@@ -1031,7 +1031,7 @@ begin
     LZ := actor.z + (P_Random - 128) * 2048;
     LY := actor.y + (P_Random - 128) * 4096;
     LX := actor.x + (P_Random - 128) * 4096;
-    P_SpawnMobj(LX, LY, LZ, Ord(MT_FSWORD_FLAME));
+    TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_FSWORD_FLAME));
   end;
 end;
 
@@ -1044,7 +1044,7 @@ class procedure THexenWeaponActions.A_MWandAttack(player: Pplayer_t; psp: Ppspde
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_MWAND_MISSILE));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_MWAND_MISSILE));
   if mo <> nil then
     mo.thinker._function.acp1 := @TMobjRoutines.P_BlasterMobjThinker;
   TSoundRoutines.S_StartSound(player.mo, Ord(SFX_MAGE_WAND_FIRE));
@@ -1118,7 +1118,7 @@ begin
   begin
     if target.health <= 0 then
     begin
-      P_ExplodeMissile(actor);
+      TMobjBaseRoutines.P_ExplodeMissile(actor);
     end
     else
     begin
@@ -1146,7 +1146,7 @@ begin
   actor.health := actor.health - 8;
   if actor.health <= 0 then
   begin
-    P_SetMobjState(actor, statenum_t(actor.info.deathstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.deathstate));
     exit;
   end;
 
@@ -1158,7 +1158,7 @@ begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
   LY := actor.y + (P_Random - 128) * actor.radius div 256;
   LX := actor.x + (P_Random - 128) * actor.radius div 256;
-  mo := P_SpawnMobj(LX, LY, actor.z + deltaZ, Ord(MT_LIGHTNING_ZAP));
+  mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, actor.z + deltaZ, Ord(MT_LIGHTNING_ZAP));
   if mo <> nil then
   begin
     mo.special2 := NativeInt(actor);
@@ -1184,8 +1184,8 @@ class procedure THexenWeaponActions.A_MLightningAttack2(actor: Pmobj_t);
 var
   fmo, cmo: Pmobj_t;
 begin
-  fmo := P_SpawnPlayerMissile(actor, Ord(MT_LIGHTNING_FLOOR));
-  cmo := P_SpawnPlayerMissile(actor, Ord(MT_LIGHTNING_CEILING));
+  fmo := TMobjBaseRoutines.P_SpawnPlayerMissile(actor, Ord(MT_LIGHTNING_FLOOR));
+  cmo := TMobjBaseRoutines.P_SpawnPlayerMissile(actor, Ord(MT_LIGHTNING_CEILING));
 
   if fmo <> nil then
   begin
@@ -1230,7 +1230,7 @@ begin
     if (NativeUInt(mo.state) >= NativeUInt(@states[mo.info.deathstate])) or
        (mo.state = @states[Ord(S_FREETARGMOBJ)]) then
     begin
-      P_ExplodeMissile(actor);
+      TMobjBaseRoutines.P_ExplodeMissile(actor);
     end
     else
     begin
@@ -1249,10 +1249,10 @@ class procedure THexenWeaponActions.A_LastZap(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_LIGHTNING_ZAP));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_LIGHTNING_ZAP));
   if mo <> nil then
   begin
-    P_SetMobjState(mo, S_LIGHTNING_ZAP_X1);
+    TMobjBaseRoutines.P_SetMobjState(mo, S_LIGHTNING_ZAP_X1);
     mo.momz := 40 * FRACUNIT;
   end;
 end;
@@ -1270,7 +1270,7 @@ begin
   if mo <> nil then
   begin
     mo.special2 := 0;
-    P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(mo);
   end;
 end;
 
@@ -1390,7 +1390,7 @@ class procedure THexenWeaponActions.A_MStaffTrack(actor: Pmobj_t);
 begin
   if (actor.special1 = 0) and (P_Random < 50) then
     actor.special1 := NativeInt(TMapUtilRoutines.P_RoughMonsterSearch(actor, 10));
-  P_SeekerMissile(actor, ANG1 * 2, ANG1 * 10);
+  TMobjBaseRoutines.P_SeekerMissile(actor, ANG1 * 2, ANG1 * 10);
 end;
 
 //==============================================================================
@@ -1781,7 +1781,7 @@ class procedure THexenWeaponActions.A_CFlameAttack(player: Pplayer_t; psp: Ppspd
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_CFLAME_MISSILE));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_CFLAME_MISSILE));
   if mo <> nil then
   begin
     mo.thinker._function.acp1 := @TMobjRoutines.P_BlasterMobjThinker;
@@ -1827,7 +1827,7 @@ begin
     begin
       an := (i * ANG45) shr ANGLETOFINESHIFT;
 
-      mo := P_SpawnMobj(BlockingMobj.x + FixedMul(dist, finecosine[an]),
+      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x + FixedMul(dist, finecosine[an]),
                         BlockingMobj.y + FixedMul(dist, finesine[an]),
                         BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
@@ -1842,7 +1842,7 @@ begin
         mo.tics := mo.tics - (P_Random and 3);
       end;
 
-      mo := P_SpawnMobj(BlockingMobj.x - FixedMul(dist, finecosine[an]),
+      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x - FixedMul(dist, finecosine[an]),
                         BlockingMobj.y - FixedMul(dist, finesine[an]),
                         BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
@@ -1857,7 +1857,7 @@ begin
         mo.tics := mo.tics - (P_Random and 3);
       end;
     end;
-    P_SetMobjState(actor, S_FLAMEPUFF2_1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_FLAMEPUFF2_1);
   end;
 end;
 
@@ -1892,7 +1892,7 @@ end;
 //==============================================================================
 class procedure THexenWeaponActions.A_CHolyAttack3(actor: Pmobj_t);
 begin
-  P_SpawnMissile(actor, actor.target, Ord(MT_HOLY_MISSILE));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_HOLY_MISSILE));
   TSoundRoutines.S_StartSound(actor, Ord(SFX_CHOLY_FIRE));
 end;
 
@@ -1913,7 +1913,7 @@ begin
   d_an := 0;
   for j := 0 to 3 do
   begin
-    mo := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_HOLY_FX));
+    mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_HOLY_FX));
     if mo = nil then
     begin
       d_an := d_an + ANG45;
@@ -1945,12 +1945,12 @@ begin
       mo.flags := mo.flags and not MF_MISSILE;
     end;
 
-    tail := P_SpawnMobj(mo.x, mo.y, mo.z, Ord(MT_HOLY_TAIL));
+    tail := TMobjBaseRoutines.P_SpawnMobj(mo.x, mo.y, mo.z, Ord(MT_HOLY_TAIL));
     tail.special2 := NativeInt(mo); // parent
     for i := 0 to 1 do
     begin
-      next := P_SpawnMobj(mo.x, mo.y, mo.z, Ord(MT_HOLY_TAIL));
-      P_SetMobjState(next, statenum_t(next.info.spawnstate + 1));
+      next := TMobjBaseRoutines.P_SpawnMobj(mo.x, mo.y, mo.z, Ord(MT_HOLY_TAIL));
+      TMobjBaseRoutines.P_SetMobjState(next, statenum_t(next.info.spawnstate + 1));
       tail.special1 := NativeInt(next);
       tail := next;
     end;
@@ -1970,7 +1970,7 @@ var
 begin
   player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   player.mana[Ord(MANA_2)] := player.mana[Ord(MANA_2)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
-  P_SpawnPlayerMissile(player.mo, Ord(MT_HOLY_MISSILE));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_HOLY_MISSILE));
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
     player.damagecount := 0;
@@ -2149,7 +2149,7 @@ begin
     actor.momx := _SHR2(actor.momx);
     actor.momy := _SHR2(actor.momy);
     actor.momz := 0;
-    P_SetMobjState(actor, statenum_t(actor.info.deathstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.deathstate));
     actor.tics := actor.tics - P_Random and 3;
     exit;
   end;
@@ -2214,7 +2214,7 @@ begin
   child := Pmobj_t(actor.special1);
   if child <> nil then
     P_CHolyTailRemove(child);
-  P_RemoveMobj(actor);
+  TMobjBaseRoutines.P_RemoveMobj(actor);
 end;
 
 //==============================================================================
@@ -2266,7 +2266,7 @@ end;
 //==============================================================================
 class procedure THexenWeaponActions.A_CHolySpawnPuff(actor: Pmobj_t);
 begin
-  P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_HOLY_MISSILE_PUFF));
+  TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_HOLY_MISSILE_PUFF));
 end;
 
 //----------------------------------------------------------------------------
@@ -2320,7 +2320,7 @@ begin
   // didn't find any creatures, so fire projectiles
   if not conedone then
   begin
-    mo := P_SpawnPlayerMissile(pmo, Ord(MT_SHARDFX1));
+    mo := TMobjBaseRoutines.P_SpawnPlayerMissile(pmo, Ord(MT_SHARDFX1));
     if mo <> nil then
     begin
       mo.special1 := SHARDSPAWN_LEFT or SHARDSPAWN_DOWN or SHARDSPAWN_UP or SHARDSPAWN_RIGHT;

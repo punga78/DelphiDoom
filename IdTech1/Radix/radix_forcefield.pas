@@ -161,7 +161,7 @@ begin
       LX := LItem.xpos + LRnd * 256 * RADIX_GRID_CELL_SIZE;
       LRnd := Sys_Random;
       LY := LItem.ypos - LRnd * 256 * RADIX_GRID_CELL_SIZE;
-      LTh := P_SpawnMobj(LX, LY, LZ, radixforcefield_id);
+      LTh := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, radixforcefield_id);
       LRnd := Sys_Random;
       if Sys_Random < 128 then
         LTh.momz := -LRnd * 1024

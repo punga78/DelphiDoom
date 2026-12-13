@@ -446,7 +446,7 @@ begin
   dec(actor.reactiontime);
   if actor.reactiontime <= 0 then
   begin
-    P_ExplodeMissile(actor);
+    TMobjBaseRoutines.P_ExplodeMissile(actor);
   end;
 end;
 
@@ -548,7 +548,7 @@ begin
       mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
     actor.z := actor.z;
-    missile := P_SpawnMissile(actor, actor.target, mobj_no);
+    missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
     actor.z := actor.z;
 
     if missile <> nil then
@@ -637,7 +637,7 @@ begin
     LZ := actor.z + ((N_Random * actor.height) div 256);
     LY := actor.y + ((N_Random - 128) shr 12);
     LX := actor.x + ((N_Random - 128) shr 12);
-    mo := P_SpawnMobj(LX, LY, LZ, mobj_no);
+    mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, mobj_no);
     if mo <> nil then
     begin
       mo.momz := FixedMul(mult_v, ((N_Random and 7) + 5) * FRACUNIT);
@@ -656,7 +656,7 @@ class procedure TExtraRoutines.A_SpawnSmokeUp(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(actor.x, actor.y, ONFLOORZ, Ord(MT_LAVASMOKE));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, ONFLOORZ, Ord(MT_LAVASMOKE));
   mo.momz := FRACUNIT + (P_Random * 128);
 end;
 
@@ -669,7 +669,7 @@ class procedure TExtraRoutines.A_SpawnSmokeDown(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(actor.x, actor.y, ONCEILINGZ, Ord(MT_LAVASMOKE));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, ONCEILINGZ, Ord(MT_LAVASMOKE));
   mo.momz := -2 * FRACUNIT + (P_Random * 128);
 end;
 
@@ -691,7 +691,7 @@ begin
   // JVAL 20180222 -> IntVal Changed to FixedVal
   height := actor.state.params.FixedVal[0];
 
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z + height, Ord(MT_LAVASMOKE));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + height, Ord(MT_LAVASMOKE));
   an := actor.angle shr ANGLETOFINESHIFT;
   speed := (5 - (N_Random mod 3)) * FRACUNIT;
   mo.momx := FixedMul(speed, finecosine[an]);
@@ -776,7 +776,7 @@ class procedure TExtraRoutines.A_SetFloorClip(actor: Pmobj_t);
 begin
   actor.flags := actor.flags or MF_FEETCLIPPED;
   if (actor.z = Psubsector_t(actor.subsector).sector.floorheight) and
-     (P_GetThingFloorType(actor) > FLOOR_SOLID) then
+     (TMobjBaseRoutines.P_GetThingFloorType(actor) > FLOOR_SOLID) then
       actor.floorclip := FOOTCLIPSIZE
     else
       actor.floorclip := 0;

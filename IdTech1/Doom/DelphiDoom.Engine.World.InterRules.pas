@@ -843,7 +843,7 @@ begin
     special.special := 0;
   end;
 
-  P_RemoveMobj(special);
+  TMobjBaseRoutines.P_RemoveMobj(special);
   player.bonuscount := player.bonuscount + BONUSADD;
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
     TSoundRoutines.S_StartSound(nil, sound);
@@ -924,9 +924,9 @@ begin
     gibhealth := -target.info.spawnhealth;
 
   if (target.health < gibhealth) and (target.info.xdeathstate <> 0) then
-    P_SetMobjState(target, statenum_t(target.info.xdeathstate))
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
   else
-    P_SetMobjState(target, statenum_t(target.info.deathstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
   target.tics := target.tics - (P_Random and 3);
 
   if target.tics < 1 then
@@ -1138,7 +1138,7 @@ begin
      ((target.flags and MF_SKULLFLY) = 0) then
   begin
     target.flags := target.flags or MF_JUSTHIT; // fight back!
-    P_SetMobjState(target, statenum_t(target.info.painstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
   end;
 
   target.reactiontime := 0; // we're awake now...
@@ -1159,7 +1159,7 @@ begin
       target.threshold := BASETHRESHOLD;
       if (target.state = @states[target.info.spawnstate]) and
          (target.info.seestate <> Ord(S_NULL)) then
-        P_SetMobjState(target, statenum_t(target.info.seestate));
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
   end;
 end;

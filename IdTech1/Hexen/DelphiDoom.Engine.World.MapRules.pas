@@ -380,7 +380,7 @@ begin
     MT_AXEPUFF_GLOW:
       TSoundRoutines.S_StartSound(t1, Ord(SFX_FIGHTER_HAMMER_MISS));
     MT_FLAMEPUFF:
-      P_SpawnPuff(x2, y2, TMapAim.ShootZ + FixedMul(slope, distance));
+      TMobjBaseRoutines.P_SpawnPuff(x2, y2, TMapAim.ShootZ + FixedMul(slope, distance));
   end;
 end;
 
@@ -696,7 +696,7 @@ begin
   if thing.flags2 and MF2_FLOORCLIP <> 0 then
   begin
     if (thing.z = Psubsector_t(thing.subsector).sector.floorheight) and
-       (P_GetThingFloorType(thing) >= FLOOR_LIQUID) then
+       (TMobjBaseRoutines.P_GetThingFloorType(thing) >= FLOOR_LIQUID) then
       thing.floorclip := FOOTCLIPSIZE
     else
       thing.floorclip := 0;
@@ -796,7 +796,7 @@ begin
           TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
           if P_Random < 128 then
           begin
-            P_SpawnMobj(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, Ord(MT_HOLY_PUFF));
+            TMobjBaseRoutines.P_SpawnMobj(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, Ord(MT_HOLY_PUFF));
             TSoundRoutines.S_StartSound(TMapCheck.Thing, Ord(SFX_SPIRIT_ATTACK));
             if (thing.flags and MF_COUNTKILL <> 0) and (P_Random < 128) and not TSoundRoutines.S_GetSoundPlayingInfo(thing, Ord(SFX_PUPPYBEAT)) then
             begin
@@ -820,7 +820,7 @@ begin
     TMapCheck.Thing.momx := 0;
     TMapCheck.Thing.momy := 0;
     TMapCheck.Thing.momz := 0;
-    P_SetMobjState(TMapCheck.Thing, statenum_t(TMapCheck.Thing.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(TMapCheck.Thing, statenum_t(TMapCheck.Thing.info.seestate));
     result := false;
     exit;
   end;
@@ -1098,7 +1098,7 @@ end;
 
 class procedure TMapGameRules.SpawnWallPuff(x, y, z: fixed_t);
 begin
-  P_SpawnPuff(x, y, z);
+  TMobjBaseRoutines.P_SpawnPuff(x, y, z);
 end;
 
 class procedure TMapGameRules.ShootSpecialLine(shootthing: Pmobj_t; li: Pline_t);
@@ -1113,7 +1113,7 @@ end;
 
 class function TMapGameRules.ShotHitsThing(intr: Pintercept_t; th: Pmobj_t; x, y, z: fixed_t): boolean;
 begin
-  P_SpawnPuff(x, y, z);
+  TMobjBaseRoutines.P_SpawnPuff(x, y, z);
 
   if TMapAim.Damage <> 0 then
   begin
@@ -1170,7 +1170,7 @@ var
   st: integer;
 begin
   if thing.flags and MF_NOBLOOD <> 0 then
-    P_RemoveMobj(thing)
+    TMobjBaseRoutines.P_RemoveMobj(thing)
   else
   begin
     st := Ord(S_GIBS1);
@@ -1196,7 +1196,7 @@ begin
 
     if thing.state <> @states[st] then
     begin
-      P_SetMobjState(thing, statenum_t(st));
+      TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(st));
       thing.height := 0;
       thing.radius := 0;
       TSoundRoutines.S_StartSound(thing, Ord(SFX_PLAYER_FALLING_SPLAT));
@@ -1221,7 +1221,7 @@ begin
      (thing.flags_ex and MF_EX_INVULNERABLE = 0) then
   begin
     // spray blood in a random direction
-    mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 
     mo.momx := _SHL(P_Random - P_Random, 12);
     mo.momy := _SHL(P_Random - P_Random, 12);

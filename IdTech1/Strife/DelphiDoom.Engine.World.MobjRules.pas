@@ -521,21 +521,21 @@ begin
 
     if mo.z - momomz > mo.floorz then
     begin // Spawn splashes, etc.
-      P_HitFloor(mo);
+      TMobjBaseRoutines.P_HitFloor(mo);
     end;
 
     mo.z := mo.floorz;
 
     if (mo.flags and MF_MISSILE <> 0) and (mo.flags and (MF_NOCLIP or MF_BOUNCE) = 0) then
     begin
-      P_ExplodeMissile(mo);
+      TMobjBaseRoutines.P_ExplodeMissile(mo);
       exit;
     end;
 
     if (mo.info.crashstate > 0) and
        (mo.flags and MF_CORPSE <> 0) then
     begin
-      P_SetMobjState(mo, statenum_t(mo.info.crashstate));
+      TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.info.crashstate));
       exit;
     end;
 
@@ -616,7 +616,7 @@ begin
 
     if (mo.flags and MF_MISSILE <> 0) and (mo.flags and (MF_NOCLIP or MF_BOUNCE) = 0) then
     begin
-      P_ExplodeMissile(mo);
+      TMobjBaseRoutines.P_ExplodeMissile(mo);
       exit;
     end;
 end;
@@ -642,7 +642,7 @@ end;
 //==============================================================================
 class function TMobjGameRules.RespawnOldFog(mobj: Pmobj_t): Pmobj_t;
 begin
-  result := P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(MT_TFOG));
+  result := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(MT_TFOG));
 end;
 
 //==============================================================================
@@ -820,7 +820,7 @@ begin
       uplayerstarts[mthing._type - 1].y := mthing.y * FRACUNIT;
     end;
     if TGameSession.DeathMatch = 0 then
-      spawned := P_SpawnPlayer(mthing, uthing)
+      spawned := TMobjBaseRoutines.P_SpawnPlayer(mthing, uthing)
     else
       spawned := nil;
     result := True;
@@ -876,12 +876,12 @@ var
 begin
   z := z + _SHL(P_Random - P_Random, 10);
 
-  th := P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF)); // [STRIFE]: new type
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF)); // [STRIFE]: new type
 
   // don't make punches spark on the wall
   // [STRIFE] Use a separate melee attack range for the player
   if TMapAim.AttackRange = PLAYERMELEERANGE then
-    P_SetMobjState(th, S_POW2_00);
+    TMobjBaseRoutines.P_SetMobjState(th, S_POW2_00);
 end;
 
 //==============================================================================
@@ -893,7 +893,7 @@ end;
 //==============================================================================
 class function TMobjRoutines.P_SpawnSparkPuff(x, y, z: fixed_t): Pmobj_t;
 begin
-  result := P_SpawnMobj(x, y, z + _SHL(P_Random - P_Random, 10), Ord(MT_SPARKPUFF));
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z + _SHL(P_Random - P_Random, 10), Ord(MT_SPARKPUFF));
 end;
 
 //==============================================================================
@@ -910,7 +910,7 @@ var
   th: Pmobj_t;
 begin
   z := z + _SHL(P_Random - P_Random, 10);
-  th := P_SpawnMobj(x, y, z, Ord(MT_BLOOD_DEATH));
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD_DEATH));
 
   if originator.bloodcolor <> 0 then
     R_SetMobjBloodTranslation(th, originator.bloodcolor);
@@ -921,11 +921,11 @@ begin
   begin
     // villsa [STRIFE] different checks for damage range
     if (damage >= 10) and (damage <= 13) then
-      P_SetMobjState(th, S_BLOD_00)
+      TMobjBaseRoutines.P_SetMobjState(th, S_BLOD_00)
     else if (damage >= 7) and (damage < 10) then
-      P_SetMobjState(th, S_BLOD_01)
+      TMobjBaseRoutines.P_SetMobjState(th, S_BLOD_01)
     else if damage < 7 then
-      P_SetMobjState(th, S_BLOD_02);
+      TMobjBaseRoutines.P_SetMobjState(th, S_BLOD_02);
   end;
 end;
 
@@ -940,7 +940,7 @@ var
 begin
   z := z + _SHL(N_Random - N_Random, 10);
 
-  th := P_SpawnMobj(x, y, z, Ord(MT_GREENBLOOD));
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_GREENBLOOD));
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (N_Random and 3);
 
@@ -950,9 +950,9 @@ begin
   if th.flags3_ex and MF3_EX_BLOODIGNOREDAMAGE = 0 then
   begin
     if (damage <= 12) and (damage >= 9) then
-      P_SetMobjState(th, S_GREENBLOOD2)
+      TMobjBaseRoutines.P_SetMobjState(th, S_GREENBLOOD2)
     else if damage < 9 then
-      P_SetMobjState(th, S_GREENBLOOD3);
+      TMobjBaseRoutines.P_SetMobjState(th, S_GREENBLOOD3);
   end;
 end;
 
@@ -967,7 +967,7 @@ var
 begin
   z := z + _SHL(N_Random - N_Random, 10);
 
-  th := P_SpawnMobj(x, y, z, Ord(MT_BLUEBLOOD));
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLUEBLOOD));
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (N_Random and 3);
 
@@ -977,9 +977,9 @@ begin
   if th.flags3_ex and MF3_EX_BLOODIGNOREDAMAGE = 0 then
   begin
     if (damage <= 12) and (damage >= 9) then
-      P_SetMobjState(th, S_BLUEBLOOD2)
+      TMobjBaseRoutines.P_SetMobjState(th, S_BLUEBLOOD2)
     else if damage < 9 then
-      P_SetMobjState(th, S_BLUEBLOOD3);
+      TMobjBaseRoutines.P_SetMobjState(th, S_BLUEBLOOD3);
   end;
 end;
 
@@ -1004,11 +1004,11 @@ end;
 class function TMobjGameRules.MissileOrigin(source: Pmobj_t; _type: integer): Pmobj_t;
 begin
   if source.info.missileheight = 0 then
-    result := P_SpawnMobj(source.x, source.y, source.z + 4 * 8 * FRACUNIT, _type)
+    result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + 4 * 8 * FRACUNIT, _type)
   else if source.info.missileheight < FRACUNIT div 2 then
-    result := P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight * FRACUNIT, _type)
+    result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight * FRACUNIT, _type)
   else
-    result := P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight, _type);
+    result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight, _type);
 end;
 
 //==============================================================================
@@ -1052,7 +1052,7 @@ var
   an: angle_t;
   dist: fixed_t;
 begin
-  result := P_SpawnMobj(source.x, source.y, source.z + (32 * FRACUNIT), _type);
+  result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + (32 * FRACUNIT), _type);
 
   A_SeeSound1(result);
 
@@ -1090,7 +1090,7 @@ begin
   end;
 
   result.momz := (target.z - source.z) div dist;
-  P_CheckMissileSpawn(result);
+  TMobjBaseRoutines.P_CheckMissileSpawn(result);
 end;
 
 //==============================================================================
@@ -1146,7 +1146,7 @@ var
 begin
   an := source.angle;
 
-  result := P_SpawnMobj(source.x, source.y, source.z, _type);
+  result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z, _type);
   result.target := source;
   result.angle := an;
   an := an div ANGLETOFINEUNIT;
@@ -1155,7 +1155,7 @@ begin
   result.momx := FixedMul(result.info.speed, finecosine[an]);
   result.momy := FixedMul(result.info.speed, finesine[an]);
 
-  P_CheckMissileSpawn(result);
+  TMobjBaseRoutines.P_CheckMissileSpawn(result);
 
   slope := P_AimLineAttack(source, source.angle, 1024 * FRACUNIT);
   result.momz := FixedMul(result.info.speed, slope);
@@ -1222,7 +1222,7 @@ end;
 class function TMobjGameRules.SetMobjStateNF(mobj: Pmobj_t; state: statenum_t): boolean;
 begin
   // Strife had no P_SetMobjStateNF: nothing calls it
-  result := P_DoSetMobjState(mobj, state, false);
+  result := TMobjBaseRoutines.P_DoSetMobjState(mobj, state, false);
 end;
 
 class function TMobjGameRules.DeathState(mo: Pmobj_t): statenum_t;
@@ -1291,7 +1291,7 @@ class procedure TMobjGameRules.SpawnItemFog(x, y, z: fixed_t; mthing: Pmapthing_
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(x, y, z, Ord(MT_IFOG), mthing);
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_IFOG), mthing);
   TSoundRoutines.S_StartSound(mo, Ord(sfx_itmbk));
 end;
 
@@ -1461,13 +1461,13 @@ begin
       // Hack to prevent missiles exploding
       // against the sky.
       // Does not handle sky floors.
-      P_RemoveMobj(mo);
+      TMobjBaseRoutines.P_RemoveMobj(mo);
       begin
         result := true;
         exit;
       end;
     end;
-    P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(mo);
   end
   else
   begin
@@ -1509,7 +1509,7 @@ begin
   // villsa [STRIFE]: different player state (haleyjd - verified 20110202)
   if (player <> nil) and
      (LongWord((pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_01)) < 4) then
-    P_SetMobjState(player.mo, S_PLAY_00);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_00);
 end;
 
 class procedure TMobjGameRules.ApplyFriction(mo: Pmobj_t; special: integer);
@@ -1556,7 +1556,7 @@ begin
   end
   else if ((mobj.z <> mobj.floorz) and (mobj.flags and MF_NOGRAVITY = 0)) or (mobj.momz <> 0) then
   begin
-    P_ZMovement(mobj);
+    TMobjBaseRoutines.P_ZMovement(mobj);
 
     if TTickRoutines.P_ThinkerIsRemoved(@mobj.thinker) then
       begin // mobj was removed
@@ -1653,7 +1653,7 @@ end;
 class procedure TMobjGameRules.FootClipOnMidOrSlope(mobj: Pmobj_t);
 begin
   if (mobj.flags and MF_FEETCLIPPED <> 0) and
-     (P_GetThingFloorType(mobj) > FLOOR_SOLID) and
+     (TMobjBaseRoutines.P_GetThingFloorType(mobj) > FLOOR_SOLID) and
      (mobj.z = mobj.floorz) then
     mobj.floorclip := FOOTCLIPSIZE
   else
@@ -1663,7 +1663,7 @@ end;
 class procedure TMobjGameRules.FootClipOnFloor(mobj: Pmobj_t; sec: Psector_t);
 begin
   if (mobj.flags and MF_FEETCLIPPED <> 0) and
-     (P_GetThingFloorType(mobj) > FLOOR_SOLID) and
+     (TMobjBaseRoutines.P_GetThingFloorType(mobj) > FLOOR_SOLID) and
      (mobj.z = sec.floorheight) then
     mobj.floorclip := FOOTCLIPSIZE
   else

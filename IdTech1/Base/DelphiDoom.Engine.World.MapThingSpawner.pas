@@ -247,7 +247,7 @@ begin
     end;
   end;
 
-  result := P_SpawnMobj(x, y, z, i, mthing);
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, i, mthing);
   result.spawnpoint := mthing^;
 
   if mthing.options and MTF_FRIEND <> 0 then

@@ -571,7 +571,7 @@ end;
 
 class procedure TMapGameRules.UpdateFloorClip(thing: Pmobj_t);
 begin
-  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (P_GetThingFloorType(thing) <> FLOOR_SOLID) then
+  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (TMobjBaseRoutines.P_GetThingFloorType(thing) <> FLOOR_SOLID) then
     thing.flags2 := thing.flags2 or MF2_FEETARECLIPPED
   else if thing.flags2 and MF2_FEETARECLIPPED <> 0 then
     thing.flags2 := thing.flags2 and not MF2_FEETARECLIPPED;
@@ -634,7 +634,7 @@ begin
     TMapCheck.Thing.momy := 0;
     TMapCheck.Thing.momz := 0;
 
-    P_SetMobjState(TMapCheck.Thing, statenum_t(TMapCheck.Thing.info.spawnstate));
+    TMobjBaseRoutines.P_SetMobjState(TMapCheck.Thing, statenum_t(TMapCheck.Thing.info.spawnstate));
 
     result := false;  // stop moving
     exit;
@@ -780,7 +780,7 @@ end;
 
 class procedure TMapGameRules.SpawnWallPuff(x, y, z: fixed_t);
 begin
-  P_SpawnPuff(x, y, z);
+  TMobjBaseRoutines.P_SpawnPuff(x, y, z);
 end;
 
 class procedure TMapGameRules.ShootSpecialLine(shootthing: Pmobj_t; li: Pline_t);
@@ -799,7 +799,7 @@ begin
   // Spawn bullet puffs or blood spots,
   // depending on target type.
   if intr.d.thing.flags and MF_NOBLOOD <> 0 then
-    P_SpawnPuff(x, y, z)
+    TMobjBaseRoutines.P_SpawnPuff(x, y, z)
   else
     TBloodSpawner.SpawnRed(x, y, z, TMapAim.Damage, intr.d.thing);
 
@@ -846,7 +846,7 @@ begin
       if thing.info.crushstate > 0 then
         if thing.state <> @states[thing.info.crushstate] then
         begin
-          P_SetMobjState(thing, statenum_t(thing.info.crushstate));
+          TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(thing.info.crushstate));
           if thing.bloodcolor <> 0 then
             R_SetMobjBloodTranslation(thing, thing.bloodcolor);
         end;
@@ -872,7 +872,7 @@ var
   mo: Pmobj_t;
 begin
   // spray blood in a random direction
-  mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
+  mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 
   mo.momx := _SHL(P_Random - P_Random, 12);
   mo.momy := _SHL(P_Random - P_Random, 12);

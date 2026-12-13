@@ -936,7 +936,7 @@ begin
         if TTickState.LevelTime and 15 = 0 then
         begin
           TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 8);
-          P_HitFloor(player.mo);
+          TMobjBaseRoutines.P_HitFloor(player.mo);
         end;
       end;
      4: // Scroll_EastLavaDamage
@@ -945,7 +945,7 @@ begin
         if TTickState.LevelTime and 15 = 0 then
         begin
           TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
-          P_HitFloor(player.mo);
+          TMobjBaseRoutines.P_HitFloor(player.mo);
         end;
       end;
 

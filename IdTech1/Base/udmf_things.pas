@@ -721,7 +721,7 @@ begin
   vspeed := args[4] * 8192;
   while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
   begin
-    newMobj := P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(moType));
+    newMobj := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(moType));
     A_SeeSound(newMobj, newMobj);
     newMobj.target := mobj; // Originator
     newMobj.angle := angle;
@@ -731,7 +731,7 @@ begin
     newMobj.flags := newMobj.flags or MF_DROPPED; // Don't respawn
     if gravity then
       TExtraRoutines.A_LowGravity(newMobj);
-    if P_CheckMissileSpawn(newMobj) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(newMobj) then
       result := true;
   end;
 end;
@@ -768,17 +768,17 @@ begin
       z := mobj.z - mobj.floorz
     else
       z := mobj.z;
-    newMobj := P_SpawnMobj(mobj.x, mobj.y, z, Ord(moType));
+    newMobj := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, z, Ord(moType));
     if not P_TestMobjLocation(newMobj) then
     begin // Didn't fit
-      P_RemoveMobj(newMobj);
+      TMobjBaseRoutines.P_RemoveMobj(newMobj);
     end
     else
     begin
       newMobj.angle := angle;
       if fog then
       begin
-        fogMobj := P_SpawnMobj(mobj.x, mobj.y, mobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
+        fogMobj := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
         TSoundRoutines.S_StartSound(fogMobj, Ord(sfx_telept));
       end;
       newMobj.flags := newMobj.flags or MF_DROPPED; // Don't respawn
@@ -882,7 +882,7 @@ begin
   while TUdmfMobjRoutines.P_FindMobjFromTID(tid, Pointer(searcher), mobj) <> nil do
   begin
     result := true;
-    P_RemoveMobj(mobj);
+    TMobjBaseRoutines.P_RemoveMobj(mobj);
   end;
 end;
 

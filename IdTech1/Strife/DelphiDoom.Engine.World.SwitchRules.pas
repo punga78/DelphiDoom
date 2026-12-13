@@ -335,11 +335,11 @@ begin
 
   for i := 0 to 6 do
   begin
-    glass := P_SpawnMobj(x2, y2, ONFLOORZ, Ord(MT_JUNK));
+    glass := TMobjBaseRoutines.P_SpawnMobj(x2, y2, ONFLOORZ, Ord(MT_JUNK));
     glass.z := glass.z + (24 * FRACUNIT);
     glass.flags := glass.flags or (MF_SHADOW or MF_MVIS);
 
-    P_SetMobjState(glass, statenum_t(P_Random mod 3 + Ord(S_SHRD_03))); // 284
+    TMobjBaseRoutines.P_SetMobjState(glass, statenum_t(P_Random mod 3 + Ord(S_SHRD_03))); // 284
 
     an := (P_Random * 8192) div 256;
 

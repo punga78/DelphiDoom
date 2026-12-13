@@ -347,9 +347,9 @@ begin
         LMomz := -FRACUNIT div 2 - LRnd * 64;
       end;
       if Sys_Random < 128 then
-        LMo := P_SpawnMobj(LX, LY, LZ, id_hitsmoke1)
+        LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, id_hitsmoke1)
       else
-        LMo := P_SpawnMobj(LX, LY, LZ, id_hitsmoke2);
+        LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, id_hitsmoke2);
       LRnd := Sys_Random;
       LDist := LRnd * 64;
       LMo.momx := AVelx + FixedMul(LDist, finecosine[LAn1 shr ANGLETOFINESHIFT]);
@@ -444,14 +444,14 @@ begin
 
     LRadixsector := RX_InRadixSector(LSec);
     LImpact := TRadixCraftImpactRules.PlaneHit(LLast.planehittics,
-      LOnfloor, P_GetThingFloorType(LPmo) = FLOOR_SOLID,
+      LOnfloor, TMobjBaseRoutines.P_GetThingFloorType(LPmo) = FLOOR_SOLID,
       LOnceiling, flats[LSec.ceilingpic].terraintype = FLOOR_SOLID,
       false, LRadixsector, LVelz);
     if LImpact.Hit then
     begin
       RX_ImpactSound(APnum, LPmo, LImpact);
       LPenalty := LPenalty + LImpact.Penalty;
-      if LOnfloor and (P_GetThingFloorType(LPmo) = FLOOR_SOLID) then
+      if LOnfloor and (TMobjBaseRoutines.P_GetThingFloorType(LPmo) = FLOOR_SOLID) then
         RX_SpawnHitSmoke(LPmo, LVelx, LVely, -1, LImpact.Smokes)
       else
         RX_SpawnHitSmoke(LPmo, LVelx, LVely, 1, LImpact.Smokes);
@@ -486,7 +486,7 @@ begin
   LThink := TTickState.ThinkerCap.next;
   while LThink <> @TTickState.ThinkerCap do
   begin
-    if @LThink._function.acp1 = @P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMo := Pmobj_t(LThink);
       if LMo.flags and MF_MISSILE <> 0 then
@@ -514,7 +514,7 @@ begin
                     // Explode in very low speeds
                     TMobjParamRoutines.P_SetMobjCustomParam(LMo, S_PARAM_IDLEEXPLODESPEED, 0);
                     dec(numidlemissiles);
-                    P_ExplodeMissile(LMo);
+                    TMobjBaseRoutines.P_ExplodeMissile(LMo);
                   end;
                 TRadixIdleAction.Accelerate:
                   begin
@@ -598,7 +598,7 @@ begin
   else
     LSmokeid := id_hitsmoke2;
   LHeightrnd := Sys_Random;
-  LMo := P_SpawnMobj(LPmo.x div 2 + ATryx div 2, LPmo.y div 2 + ATryy div 2,
+  LMo := TMobjBaseRoutines.P_SpawnMobj(LPmo.x div 2 + ATryx div 2, LPmo.y div 2 + ATryy div 2,
     LPmo.z + (LPmo.height div 256 * LHeightrnd), LSmokeid);
   LVelx := LPmo.x - LLast.x;
   LVely := LPmo.y - LLast.y;

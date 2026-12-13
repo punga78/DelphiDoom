@@ -48,7 +48,7 @@ var
   th: Pmobj_t;
 begin
   z := z + _SHL(P_Random - P_Random, 10);
-  th := P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
 
   if originator.bloodcolor <> 0 then
     R_SetMobjBloodTranslation(th, originator.bloodcolor);
@@ -62,9 +62,9 @@ begin
   if th.flags3_ex and MF3_EX_BLOODIGNOREDAMAGE = 0 then
   begin
     if (damage <= 12) and (damage >= 9) then
-      P_SetMobjState(th, S_BLOOD2)
+      TMobjBaseRoutines.P_SetMobjState(th, S_BLOOD2)
     else if damage < 9 then
-      P_SetMobjState(th, S_BLOOD3);
+      TMobjBaseRoutines.P_SetMobjState(th, S_BLOOD3);
   end;
 end;
 

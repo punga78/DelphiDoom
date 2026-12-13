@@ -426,20 +426,20 @@ begin
   oldFlags := pmo.flags;
   oldFlags2 := pmo.flags2;
   oldBeast := pmo._type;
-  P_SetMobjState(pmo, S_FREETARGMOBJ);
+  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
 
   playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
 
   case PlayerClass[playerNum] of
 
     PCLASS_FIGHTER:
-      mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_FIGHTER));
+      mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_FIGHTER));
 
     PCLASS_CLERIC:
-      mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_CLERIC));
+      mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_CLERIC));
 
     PCLASS_MAGE:
-      mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_MAGE));
+      mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_MAGE));
 
   else
     begin
@@ -450,8 +450,8 @@ begin
 
   if not P_TestMobjLocation(mo) then
   begin // Didn't fit
-    P_RemoveMobj(mo);
-    mo := P_SpawnMobj(x, y, z, oldBeast);
+    TMobjBaseRoutines.P_RemoveMobj(mo);
+    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, oldBeast);
     mo.angle := angle;
     mo.health := player.health;
     mo.special1 := Ord(weapon);
@@ -495,7 +495,7 @@ begin
   player.mo := mo;
   player._class := PlayerClass[playerNum];
   angle := angle shr ANGLETOFINESHIFT;
-  fog := P_SpawnMobj(x + 20 * finecosine[angle],
+  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle],
                      y + 20 * finesine[angle],
                      z + TELEFOGHEIGHT,
                      Ord(MT_TFOG));
@@ -598,7 +598,7 @@ begin
        (TMapUtilRoutines.P_AproxDistance(pmo.momx, pmo.momy) > 12 * FRACUNIT) then
     begin
 
-      speedMo := P_SpawnMobj(pmo.x, pmo.y, pmo.z, Ord(MT_PLAYER_SPEED));
+      speedMo := TMobjBaseRoutines.P_SpawnMobj(pmo.x, pmo.y, pmo.z, Ord(MT_PLAYER_SPEED));
       if speedMo <> nil then
       begin
         speedMo.angle := pmo.angle;
@@ -640,7 +640,7 @@ begin
     if sectors[sec.midsec].special <> 0 then
       TSpecRoutines.P_PlayerInSpecialSector(player, @sectors[sec.midsec], sectors[sec.midsec].ceilingheight);  // JVAL: 3d Floors
 
-  floorType := P_GetThingFloorType(player.mo);
+  floorType := TMobjBaseRoutines.P_GetThingFloorType(player.mo);
   if floorType <> FLOOR_SOLID then
     TSpecRoutines.P_PlayerOnSpecialFlat(player, floorType);
 
@@ -947,7 +947,7 @@ class procedure TUserLocalRoutines.P_ArtiTeleportOther(player: Pplayer_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_TELOTHER_FX1));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_TELOTHER_FX1));
   if mo <> nil then
     mo.target := player.mo;
 end;
@@ -1110,7 +1110,7 @@ begin
     x := victim.x + FixedMul(victim.radius + FRACUNIT, finecosine[ang]);
     y := victim.y + FixedMul(victim.radius + FRACUNIT, finesine[ang]);
     z := victim.z - victim.floorclip + _SHR1(victim.height);
-    mo := P_SpawnMobj(x, y, z, Ord(MT_BLASTEFFECT));
+    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLASTEFFECT));
     if mo <> nil then
     begin
       mo.momx := victim.momx;
@@ -1158,7 +1158,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 <> @P_MobjThinker then
+    if @think._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin // Not a mobj thinker
       think := think.next;
       continue;
@@ -1247,7 +1247,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 <> @P_MobjThinker then
+    if @think._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin // Not a mobj thinker
       think := think.next;
       continue;
@@ -1423,7 +1423,7 @@ begin
     arti_egg:
       begin
         mo := player.mo;
-        P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
+        TMobjBaseRoutines.P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle + (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 3));
@@ -1445,7 +1445,7 @@ begin
 
     arti_summon:
       begin
-        mo := P_SpawnPlayerMissile(player.mo, Ord(MT_SUMMON_FX));
+        mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SUMMON_FX));
         if mo <> nil then
         begin
           mo.target := player.mo;
@@ -1469,7 +1469,7 @@ begin
         angle := player.mo.angle shr ANGLETOFINESHIFT;
         if player._class = PCLASS_CLERIC then
         begin
-          mo := P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
                             player.mo.y + 24 * finesine[angle],
                             player.mo.z - player.mo.floorclip + 8 * FRACUNIT,
                             Ord(MT_POISONBAG));
@@ -1478,7 +1478,7 @@ begin
         end
         else if player._class = PCLASS_MAGE then
         begin
-          mo := P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
                             player.mo.y + 24 * finesine[angle],
                             player.mo.z - player.mo.floorclip + 8 * FRACUNIT,
                             Ord(MT_FIREBOMB));
@@ -1487,7 +1487,7 @@ begin
         end
         else // PCLASS_FIGHTER, obviously (also pig, not so obviously)
         begin
-          mo := P_SpawnMobj(player.mo.x,
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x,
                             player.mo.y,
                             player.mo.z - player.mo.floorclip + 35 * FRACUNIT,
                             Ord(MT_THROWINGBOMB));
@@ -1501,7 +1501,7 @@ begin
             mo.momy := mo.momy + _SHR1(player.mo.momy);
             mo.target := player.mo;
             mo.tics := mo.tics - P_Random and 3;
-            P_CheckMissileSpawn(mo);
+            TMobjBaseRoutines.P_CheckMissileSpawn(mo);
           end;
         end;
       end;
@@ -1613,7 +1613,7 @@ class function TUserGameRules.ThrustMove(const player: Pplayer_t; const move: fi
 begin
   if (player.powers[Ord(pw_flight)] <> 0) and (player.mo.z > player.mo.floorz) then
     result := move
-  else if P_GetThingFloorType(player.mo) = FLOOR_ICE then // Friction_Low
+  else if TMobjBaseRoutines.P_GetThingFloorType(player.mo) = FLOOR_ICE then // Friction_Low
     result := move div 4
   else
     result := move;
@@ -1734,7 +1734,7 @@ begin
   if (cmd.forwardmove <> 0) or (cmd.sidemove <> 0) then
   begin
     if player.mo.state = @states[Ord(PStateNormal[Ord(player._class)])] then
-      P_SetMobjState(player.mo, PStateRun[Ord(player._class)]);
+      TMobjBaseRoutines.P_SetMobjState(player.mo, PStateRun[Ord(player._class)]);
   end;
 end;
 

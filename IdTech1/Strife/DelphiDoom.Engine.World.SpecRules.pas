@@ -1506,7 +1506,7 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] Silent Teleport and Change Zombie
         TTeleportRoutines.EV_Teleport(line, side, thing, TF_FULLSILENCE);
-        P_SetMobjState(thing, S_AGRD_00); // 419
+        TMobjBaseRoutines.P_SetMobjState(thing, S_AGRD_00); // 419
       end;
 
     203:

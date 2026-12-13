@@ -305,7 +305,7 @@ begin
   if AActor.flags and MF_FLOAT = 0 then
   begin
     if AActor.z > AActor.floorz then
-      P_HitFloor(AActor);
+      TMobjBaseRoutines.P_HitFloor(AActor);
     AActor.z := AActor.floorz;
   end;
 

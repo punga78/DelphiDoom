@@ -132,7 +132,7 @@ begin
       while thinker <> @TTickState.ThinkerCap do
       begin
         // not a mobj
-        if @thinker._function.acp1 <> @P_MobjThinker then
+        if @thinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
         begin
           thinker := thinker.next;
           continue;

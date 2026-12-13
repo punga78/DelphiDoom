@@ -468,10 +468,10 @@ begin
   z := pmo.z;
   angle := pmo.angle;
   oldFlags2 := pmo.flags2;
-  P_SetMobjState(pmo, S_FREETARGMOBJ);
-  fog := P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
+  fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(SFX_TELEPORT));
-  beast := P_SpawnMobj(x, y, z, Ord(MT_PIGPLAYER));
+  beast := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PIGPLAYER));
   beast.special1 := Ord(player.readyweapon);
   beast.angle := angle;
   beast.player := player;
@@ -503,7 +503,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 <> @P_MobjThinker then
+    if @think._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin
       think := think.next;
       continue;
@@ -601,10 +601,10 @@ begin
   y := oldmo.y;
   z := oldmo.z;
   TMobjRoutines.P_RemoveMobjFromTIDList(actor);
-  P_SetMobjState(actor, S_FREETARGMOBJ);
-  fog := P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  TMobjBaseRoutines.P_SetMobjState(actor, S_FREETARGMOBJ);
+  fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(SFX_TELEPORT));
-  beast := P_SpawnMobj(x, y, z, Ord(MT_PIG));
+  beast := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PIG));
   beast.special2 := moType;
   beast.special1 := MORPHTICS + P_Random;
   beast.flags := beast.flags or (oldmo.flags and MF_SHADOW);
@@ -722,7 +722,7 @@ begin
     end
     else
     begin
-      P_RemoveMobj(weapon);
+      TMobjBaseRoutines.P_RemoveMobj(weapon);
     end;
   end;
 
@@ -818,7 +818,7 @@ begin
     end
     else
     begin
-      P_RemoveMobj(pieceMobj);
+      TMobjBaseRoutines.P_RemoveMobj(pieceMobj);
     end;
   end;
   player.bonuscount := player.bonuscount + BONUSADD;
@@ -988,20 +988,20 @@ begin
   begin
     if arti._type = Ord(MT_ARTIINVULNERABILITY) then
     begin
-      P_SetMobjState(arti, S_DORMANTARTI3_1);
+      TMobjBaseRoutines.P_SetMobjState(arti, S_DORMANTARTI3_1);
     end
     else if (arti._type = Ord(MT_SUMMONMAULATOR)) or (arti._type = Ord(MT_ARTIFLY)) then
     begin
-      P_SetMobjState(arti, S_DORMANTARTI2_1);
+      TMobjBaseRoutines.P_SetMobjState(arti, S_DORMANTARTI2_1);
     end
     else
     begin
-      P_SetMobjState(arti, S_DORMANTARTI1_1);
+      TMobjBaseRoutines.P_SetMobjState(arti, S_DORMANTARTI1_1);
     end;
   end
   else
   begin // Don't respawn
-    P_SetMobjState(arti, S_DEADARTI1);
+    TMobjBaseRoutines.P_SetMobjState(arti, S_DEADARTI1);
   end;
 end;
 
@@ -1033,7 +1033,7 @@ begin
       P_SetMessage(player, artifactMessages[Ord(artifactType)], true);
       if not TGameSession.NetGame or (TGameSession.DeathMatch <> 0) then
       begin // Remove puzzle items if not cooperative netplay
-        P_RemoveMobj(artifact);
+        TMobjBaseRoutines.P_RemoveMobj(artifact);
       end;
     end;
   end;
@@ -1490,7 +1490,7 @@ begin
   end
   else
   begin
-    P_RemoveMobj(special);
+    TMobjBaseRoutines.P_RemoveMobj(special);
   end;
 
   player.bonuscount := player.bonuscount + BONUSADD;
@@ -1508,7 +1508,7 @@ end;
 //==============================================================================
 class function TInterRoutines.P_SpawnDroppedMobj(x, y, z: fixed_t; _type: integer): Pmobj_t;
 begin
-  result := P_SpawnMobj(x, y, z, _type);
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   // JVAL Dropped items fall down to floor.
   if not TGameSession.CompatibilityMode then
   begin
@@ -1629,19 +1629,19 @@ begin
         PCLASS_FIGHTER:
           begin
             TSoundRoutines.S_StartSound(target, Ord(SFX_PLAYER_FIGHTER_BURN_DEATH));
-            P_SetMobjState(target, S_PLAY_F_FDTH1);
+            TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_F_FDTH1);
             exit;
           end;
         PCLASS_CLERIC:
           begin
             TSoundRoutines.S_StartSound(target, Ord(SFX_PLAYER_CLERIC_BURN_DEATH));
-            P_SetMobjState(target, S_PLAY_C_FDTH1);
+            TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_C_FDTH1);
             exit;
           end;
         PCLASS_MAGE:
           begin
             TSoundRoutines.S_StartSound(target, Ord(SFX_PLAYER_MAGE_BURN_DEATH));
-            P_SetMobjState(target, S_PLAY_M_FDTH1);
+            TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_M_FDTH1);
             exit;
           end;
       end;
@@ -1653,22 +1653,22 @@ begin
       case pl._class of
         PCLASS_FIGHTER:
           begin
-            P_SetMobjState(target, S_FPLAY_ICE);
+            TMobjBaseRoutines.P_SetMobjState(target, S_FPLAY_ICE);
             exit;
           end;
         PCLASS_CLERIC:
           begin
-            P_SetMobjState(target, S_CPLAY_ICE);
+            TMobjBaseRoutines.P_SetMobjState(target, S_CPLAY_ICE);
             exit;
           end;
         PCLASS_MAGE:
           begin
-            P_SetMobjState(target, S_MPLAY_ICE);
+            TMobjBaseRoutines.P_SetMobjState(target, S_MPLAY_ICE);
             exit;
           end;
         PCLASS_PIG:
           begin
-            P_SetMobjState(target, S_PIG_ICE);
+            TMobjBaseRoutines.P_SetMobjState(target, S_PIG_ICE);
             exit;
           end;
       end;
@@ -1685,21 +1685,21 @@ begin
         Ord(MT_FIGHTER_BOSS):
           begin
             TSoundRoutines.S_StartSound(target, Ord(SFX_PLAYER_FIGHTER_BURN_DEATH));
-            P_SetMobjState(target, S_PLAY_F_FDTH1);
+            TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_F_FDTH1);
             exit;
           end;
 
         Ord(MT_CLERIC_BOSS):
           begin
             TSoundRoutines.S_StartSound(target, Ord(SFX_PLAYER_CLERIC_BURN_DEATH));
-            P_SetMobjState(target, S_PLAY_C_FDTH1);
+            TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_C_FDTH1);
             exit;
           end;
 
         Ord(MT_MAGE_BOSS):
           begin
             TSoundRoutines.S_StartSound(target, Ord(SFX_PLAYER_MAGE_BURN_DEATH));
-            P_SetMobjState(target, S_PLAY_M_FDTH1);
+            TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_M_FDTH1);
             exit;
           end;
 
@@ -1707,7 +1707,7 @@ begin
     end
     else if target._type = Ord(MT_TREEDESTRUCTIBLE) then
     begin
-      P_SetMobjState(target, S_ZTREEDES_X1);
+      TMobjBaseRoutines.P_SetMobjState(target, S_ZTREEDES_X1);
       target.height := 24 * FRACUNIT;
       TSoundRoutines.S_StartSound(target, Ord(SFX_TREE_EXPLODE));
       exit;
@@ -1719,61 +1719,61 @@ begin
     case target._type of
       Ord(MT_BISHOP):
         begin
-          P_SetMobjState(target, S_BISHOP_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_BISHOP_ICE);
           exit;
         end;
       Ord(MT_CENTAUR),
       Ord(MT_CENTAURLEADER):
         begin
-          P_SetMobjState(target, S_CENTAUR_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_CENTAUR_ICE);
           exit;
         end;
       Ord(MT_DEMON),
       Ord(MT_DEMON2):
         begin
-          P_SetMobjState(target, S_DEMON_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_DEMON_ICE);
           exit;
         end;
       Ord(MT_SERPENT),
       Ord(MT_SERPENTLEADER):
         begin
-          P_SetMobjState(target, S_SERPENT_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_SERPENT_ICE);
           exit;
         end;
       Ord(MT_WRAITH),
       Ord(MT_WRAITHB):
         begin
-          P_SetMobjState(target, S_WRAITH_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_WRAITH_ICE);
           exit;
         end;
       Ord(MT_ETTIN):
         begin
-          P_SetMobjState(target, S_ETTIN_ICE1);
+          TMobjBaseRoutines.P_SetMobjState(target, S_ETTIN_ICE1);
           exit;
         end;
       Ord(MT_FIREDEMON):
         begin
-          P_SetMobjState(target, S_FIRED_ICE1);
+          TMobjBaseRoutines.P_SetMobjState(target, S_FIRED_ICE1);
           exit;
         end;
       Ord(MT_FIGHTER_BOSS):
         begin
-          P_SetMobjState(target, S_FIGHTER_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_FIGHTER_ICE);
           exit;
         end;
       Ord(MT_CLERIC_BOSS):
         begin
-          P_SetMobjState(target, S_CLERIC_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_CLERIC_ICE);
           exit;
         end;
       Ord(MT_MAGE_BOSS):
         begin
-          P_SetMobjState(target, S_MAGE_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_MAGE_ICE);
           exit;
         end;
       Ord(MT_PIG):
         begin
-          P_SetMobjState(target, S_PIG_ICE);
+          TMobjBaseRoutines.P_SetMobjState(target, S_PIG_ICE);
           exit;
         end;
     else
@@ -1807,7 +1807,7 @@ begin
   if (target.health < gibhealth) and
      (target.info.xdeathstate <> 0) then
   begin // Extreme death
-    P_SetMobjState(target, statenum_t(target.info.xdeathstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate));
   end
   else
   begin // Normal death
@@ -1816,11 +1816,11 @@ begin
        (target.info.xdeathstate <> 0) then
     begin
       // This is to fix the imps' staying in fall state
-      P_SetMobjState(target, statenum_t(target.info.xdeathstate));
+      TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate));
     end
     else
     begin
-      P_SetMobjState(target, statenum_t(target.info.deathstate));
+      TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
     end;
   end;
   target.tics := target.tics - P_Random and 3;
@@ -2199,7 +2199,7 @@ begin
       if P_Random < 96 then
       begin
         target.flags := target.flags or MF_JUSTHIT; // fight back!
-        P_SetMobjState(target, statenum_t(target.info.painstate));
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
       end
       else
       begin // 'electrocute' the target
@@ -2218,7 +2218,7 @@ begin
     else
     begin
       target.flags := target.flags or MF_JUSTHIT; // fight back!
-      P_SetMobjState(target, statenum_t(target.info.painstate));
+      TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
       if (inflictor <> nil) and (inflictor._type = Ord(MT_POISONCLOUD)) then
       begin
         if (target.flags and MF_COUNTKILL <> 0) and
@@ -2262,7 +2262,7 @@ begin
       target.target := source;
       target.threshold := BASETHRESHOLD;
       if (target.state = @states[target.info.spawnstate]) and (target.info.seestate <> Ord(S_NULL)) then
-        P_SetMobjState(target, statenum_t(target.info.seestate));
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
   end;
 end;
@@ -2373,7 +2373,7 @@ begin
     exit;
   end;
   if (TTickState.LevelTime and 63 = 0) and playPainSound then
-    P_SetMobjState(target, statenum_t(target.info.painstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
 end;
 
 //==============================================================================

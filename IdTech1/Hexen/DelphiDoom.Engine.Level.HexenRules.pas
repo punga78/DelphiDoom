@@ -174,11 +174,11 @@ var
   LMobj: Pmobj_t;
 begin
   // a body at the start of the player while the random start is chosen
-  LMobj := P_SpawnMobj(playerstarts[0][APlayer].x * FRACUNIT, playerstarts[0][APlayer].y * FRACUNIT, 0,
+  LMobj := TMobjBaseRoutines.P_SpawnMobj(playerstarts[0][APlayer].x * FRACUNIT, playerstarts[0][APlayer].y * FRACUNIT, 0,
     Ord(MT_PLAYER_FIGHTER));
   TGameSession.Players[APlayer].mo := LMobj;
   G_DeathMatchSpawnPlayer(APlayer);
-  P_RemoveMobj(LMobj);
+  TMobjBaseRoutines.P_RemoveMobj(LMobj);
 end;
 
 procedure THexenLevelRules.AfterDeathmatchSpawn;
@@ -248,12 +248,12 @@ end;
 procedure THexenLevelRules.SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
 begin
   if P_GameValidThing(AThing._type) then // Do spawn all other stuff.
-    P_SpawnMapThing(AThing, AExtra);
+    TMobjBaseRoutines.P_SpawnMapThing(AThing, AExtra);
 end;
 
 procedure THexenLevelRules.AfterMapThingsSpawned;
 begin
-  P_CreateTIDList;
+  TMobjBaseRoutines.P_CreateTIDList;
   THexenMonsterActions.P_InitCreatureCorpseQueue(False); // false = do NOT scan for corpses
 end;
 

@@ -369,11 +369,11 @@ begin
     TSpecRoutines.P_UpdateSpecials;
     P_AnimateSurfaces;
 {$IF DEFINED(HERETIC)}
-    P_RespawnSpecials;
+    TMobjBaseRoutines.P_RespawnSpecials;
     P_AmbientSound;
 {$ELSEIF DEFINED(HEXEN)}
 {$ELSE}
-    P_RespawnSpecials;
+    TMobjBaseRoutines.P_RespawnSpecials;
 {$ENDIF}
 
     // JVAL: Script Events

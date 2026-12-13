@@ -138,9 +138,9 @@ end;
 procedure TPlayerRespawnHost.Spawn(const AKind: TPlayerSpotKind; const AIndex: Integer);
 begin
   if AKind = pskPlayerStart then
-    P_SpawnPlayer(@playerstarts[AIndex], @uplayerstarts[AIndex])
+    TMobjBaseRoutines.P_SpawnPlayer(@playerstarts[AIndex], @uplayerstarts[AIndex])
   else
-    P_SpawnPlayer(@deathmatchstarts[AIndex], @udeathmatchstarts[AIndex]);
+    TMobjBaseRoutines.P_SpawnPlayer(@deathmatchstarts[AIndex], @udeathmatchstarts[AIndex]);
 end;
 
 procedure TPlayerRespawnHost.SetSpotType(const AKind: TPlayerSpotKind; const AIndex, AType: Integer);
@@ -218,7 +218,7 @@ procedure TPlayerRespawnHost.SpawnFog(const AX, AY, AHeight, AFineAngle: Integer
 var
   LFog: Pmobj_t;
 begin
-  LFog := P_SpawnMobj(AX + 20 * finecosine[AFineAngle], AY + 20 * finesine[AFineAngle],
+  LFog := TMobjBaseRoutines.P_SpawnMobj(AX + 20 * finecosine[AFineAngle], AY + 20 * finesine[AFineAngle],
     AHeight, Ord(MT_TFOG));
 
   if TGameSession.Players[FConsolePlayer^].viewz <> 1 then

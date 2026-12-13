@@ -1601,7 +1601,7 @@ begin
   LThinker := TTickRoutines.P_ThinkerHead.next;
   while LThinker <> TTickRoutines.P_ThinkerHead do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMobj := Pmobj_t(LThinker);
       if (Assigned(LMobj.player)) and not SavingPlayers then
@@ -1727,7 +1727,7 @@ begin
   LThinker := TTickRoutines.P_ThinkerHead.next;
   while LThinker <> TTickRoutines.P_ThinkerHead do
   begin
-    if @LThinker._function.acp1 <> @P_MobjThinker then
+    if @LThinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin // Not a mobj thinker
       LThinker := LThinker.next;
       continue;
@@ -1975,7 +1975,7 @@ begin
     else // Unreachable code
       I_Error('UnarchiveMobjs(): Unsupported saved game version: %d', [LOADVERSION]);
 
-    LMobj.thinker._function.acp1 := @P_MobjThinker;
+    LMobj.thinker._function.acp1 := @TMobjBaseRoutines.P_MobjThinker;
 
     if LMobj.key < 1 then
       LMobj.key := P_GenGlobalMobjKey;
@@ -1997,9 +1997,9 @@ begin
 
   for LI := 0 to MAXPLAYERS - 1 do
     if TGameSession.PlayerInGame[LI] then
-      TGameSession.Players[LI].plinetarget := P_FindMobjFromKey(NativeInt(TGameSession.Players[LI].plinetarget));
+      TGameSession.Players[LI].plinetarget := TMobjBaseRoutines.P_FindMobjFromKey(NativeInt(TGameSession.Players[LI].plinetarget));
 
-  P_CreateTIDList;
+  TMobjBaseRoutines.P_CreateTIDList;
   THexenMonsterActions.P_InitCreatureCorpseQueue(true); // true := scan for corpses
 end;
 
@@ -2018,7 +2018,7 @@ begin
   LThinker := TTickRoutines.P_ThinkerHead.next;
   while LThinker <> TTickRoutines.P_ThinkerHead do
   begin
-    if @LThinker._function.acp1 <> @P_MobjThinker then // JVAL Speed up, leave out P_MobjThinker
+    if @LThinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then // JVAL Speed up, leave out P_MobjThinker
     begin
       LInfo := @ThinkerInfo[0];
       while LInfo.tClass <> TC_NULL do
@@ -2292,9 +2292,9 @@ begin
   while LThinker <> TTickRoutines.P_ThinkerHead do
   begin
     LNextThinker := LThinker.next;
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      P_RemoveMobj(Pmobj_t(LThinker));
+      TMobjBaseRoutines.P_RemoveMobj(Pmobj_t(LThinker));
     end
     else
     begin
@@ -2890,7 +2890,7 @@ begin
     for LI := 0 to MAXPLAYERS - 1 do
     begin
       if TGameSession.PlayerInGame[LI] then
-        P_RemoveMobj(TGameSession.Players[LI].mo);
+        TMobjBaseRoutines.P_RemoveMobj(TGameSession.Players[LI].mo);
     end;
   end;
 
@@ -2923,17 +2923,17 @@ begin
     if TGameSession.DeathMatch <> 0 then
     begin
       memset(@TGameSession.Players[LI].frags, 0, SizeOf(TGameSession.Players[LI].frags));
-      LMobj := P_SpawnMobj(playerstarts[0, LI].x * FRACUNIT,
+      LMobj := TMobjBaseRoutines.P_SpawnMobj(playerstarts[0, LI].x * FRACUNIT,
                           playerstarts[0][LI].y * FRACUNIT,
                           0,
                           Ord(MT_PLAYER_FIGHTER));
       TGameSession.Players[LI].mo := LMobj;
       G_DeathMatchSpawnPlayer(LI);
-      P_RemoveMobj(LMobj);
+      TMobjBaseRoutines.P_RemoveMobj(LMobj);
     end
     else
     begin
-      P_SpawnPlayer(@playerstarts[APosition, LI], @uplayerstarts[APosition, LI]);
+      TMobjBaseRoutines.P_SpawnPlayer(@playerstarts[APosition, LI], @uplayerstarts[APosition, LI]);
     end;
 
     if LPlayerWasReborn and TGameSession.NetGame and (TGameSession.DeathMatch = 0) then

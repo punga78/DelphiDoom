@@ -865,7 +865,7 @@ begin
     special.special := 0;
   end;
 
-  P_RemoveMobj(special);
+  TMobjBaseRoutines.P_RemoveMobj(special);
   player.bonuscount := player.bonuscount + BONUSADD;
   player._message := ShortString(pickupmsg);
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
@@ -953,7 +953,7 @@ begin
         item := p.inventory[0]._type;
         if item = Ord(MT_MONY_1) then
         begin
-          loot := P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), Ord(MT_MONY_25));
+          loot := TMobjBaseRoutines.P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), Ord(MT_MONY_25));
 
           // [STRIFE] TODO - what the hell is it doing here?
           loot.health := -p.inventory[0].amount;
@@ -961,7 +961,7 @@ begin
         end
         else
         begin
-          loot := P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), item);
+          loot := TMobjBaseRoutines.P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), item);
           amount := 1;
         end;
 
@@ -1001,7 +1001,7 @@ begin
   if target.state <> @states[Ord(S_BURN_23)] then
   begin
     if target.health = -6666 then
-      P_SetMobjState(target, S_DISR_00)  // 373
+      TMobjBaseRoutines.P_SetMobjState(target, S_DISR_00)  // 373
     else
     begin
       gibhealth := target.info.gibhealth;
@@ -1009,9 +1009,9 @@ begin
         gibhealth := -target.info.spawnhealth;
 
       if (target.health < gibhealth) and (target.info.xdeathstate <> 0) then
-        P_SetMobjState(target, statenum_t(target.info.xdeathstate))
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
       else
-        P_SetMobjState(target, statenum_t(target.info.deathstate));
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
     end;
   end;
   if target.player <> nil then    // JVAL: Script Events
@@ -1204,7 +1204,7 @@ begin
     else
       zpos := target.z + 24 * FRACUNIT;
 
-    mo := P_SpawnMobj(target.x, target.y, zpos, item);
+    mo := TMobjBaseRoutines.P_SpawnMobj(target.x, target.y, zpos, item);
     r := P_Random;
     mo.momx := mo.momx + ((r and 7) - (P_Random and 7)) * FRACUNIT;
     r := P_Random;
@@ -1410,7 +1410,7 @@ begin
         TPspriteRoutines.P_SetPsprite(tp, Ord(ps_flash), S_NULL);
       end;
 
-      P_SetMobjState(target, S_BURN_00);  // 349
+      TMobjBaseRoutines.P_SetMobjState(target, S_BURN_00);  // 349
       TSoundRoutines.S_StartSound(target, Ord(sfx_burnme));
 
       exit;
@@ -1424,7 +1424,7 @@ begin
   // villsa [STRIFE] set crash state
   if (target.health <= 6) and (target.info.crashstate <> 0) then
   begin
-    P_SetMobjState(target, statenum_t(target.info.crashstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.crashstate));
     exit;
   end;
 
@@ -1432,7 +1432,7 @@ begin
     if P_Random < target.painchance then
     begin
       target.flags := target.flags or MF_JUSTHIT; // fight back!
-      P_SetMobjState(target, statenum_t(target.info.painstate));
+      TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
     end;
 
   target.reactiontime := 0; // we're awake now...
@@ -1457,7 +1457,7 @@ begin
         target.threshold := BASETHRESHOLD;
         if (target.state = @states[target.info.spawnstate]) and
            (target.info.seestate <> Ord(S_NULL)) then
-          P_SetMobjState(target, statenum_t(target.info.seestate));
+          TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
       end;
     end;
 

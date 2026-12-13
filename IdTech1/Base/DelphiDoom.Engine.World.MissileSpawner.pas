@@ -96,7 +96,7 @@ begin
     dist := 1;
 
   th.momz := (dest.z - source.z) div dist;
-  P_CheckMissileSpawn(th);
+  TMobjBaseRoutines.P_CheckMissileSpawn(th);
 
   result := th;
 end;
@@ -137,7 +137,7 @@ begin
   else if z <> ONFLOORZ then
     z := z - source.floorz;
 
-  th := P_SpawnMobj(x, y, z, _type);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
 
   TMobjGameRules.MissileSeeSound(th);
 
@@ -174,7 +174,7 @@ begin
 
   th.angle := TRendererMain.R_PointToAngle2(0, 0, th.momx, th.momy);
 
-  if P_CheckMissileSpawn(th) then
+  if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
     result := th
   else
     result := nil;

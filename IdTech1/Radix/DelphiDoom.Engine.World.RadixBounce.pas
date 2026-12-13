@@ -118,11 +118,11 @@ begin
   LoadState(mo, LState);
   LState.Bouncing := ABouncing;
   Result := TRadixBounceRules.FloorImpact(LState,
-    Psubsector_t(mo.subsector).sector.floorpic = skyflatnum, P_GetThingFloorType(mo) <> FLOOR_SOLID);
+    Psubsector_t(mo.subsector).sector.floorpic = skyflatnum, TMobjBaseRoutines.P_GetThingFloorType(mo) <> FLOOR_SOLID);
   ABouncing := LState.Bouncing;
   StoreState(mo, LState);
   if not Result then
-    P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(mo);
 end;
 
 class function TRadixBounceEngine.CeilingBounce(mo: Pmobj_t; var ABouncing: Boolean): Boolean;
@@ -144,7 +144,7 @@ begin
       ABouncing := True;
     end
     else
-      P_ExplodeMissile(mo);
+      TMobjBaseRoutines.P_ExplodeMissile(mo);
     Exit;
   end;
   LoadState(mo, LState);
@@ -154,7 +154,7 @@ begin
   if Result then
     StoreState(mo, LState)
   else
-    P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(mo);
 end;
 
 class function TRadixBounceEngine.WallBounce(mo: Pmobj_t; var xmove, ymove: fixed_t; var ARemoved: Boolean): Boolean;
@@ -230,14 +230,14 @@ begin
            (TMapCheck.CeilingLine.backsector.ceilingpic = skyflatnum) and
            (mo.z > TMapCheck.CeilingLine.backsector.ceilingheight) then
         begin
-          P_RemoveMobj(mo);
+          TMobjBaseRoutines.P_RemoveMobj(mo);
           ARemoved := True;
         end
         else
-          P_ExplodeMissile(mo);
+          TMobjBaseRoutines.P_ExplodeMissile(mo);
       TRadixMissileSkim.Remove:
         begin
-          P_RemoveMobj(mo);
+          TMobjBaseRoutines.P_RemoveMobj(mo);
           ARemoved := True;
         end;
       TRadixMissileSkim.Up:

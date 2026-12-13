@@ -453,7 +453,7 @@ begin
     exit;
   end;
 
-  result := P_SpawnMobj(AX, AY, ONFLOATZ, m_ambient);
+  result := TMobjBaseRoutines.P_SpawnMobj(AX, AY, ONFLOATZ, m_ambient);
   TSoundRoutines.S_StartSound(result, ASndname);
 end;
 
@@ -476,7 +476,7 @@ begin
     exit;
   end;
 
-  result := P_SpawnMobj(AX, AY, AZ, radixbigexposion_id);
+  result := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, radixbigexposion_id);
 end;
 
 //==============================================================================
@@ -529,7 +529,7 @@ begin
   if m_ambient = -1 then
     m_ambient := Info_GetMobjNumForName(STR_AMBIENTSOUND);
   if m_ambient <> -1 then
-    P_SpawnMobj(AActor.x + LDx, AActor.y + LDy, ONFLOATZ, m_ambient);
+    TMobjBaseRoutines.P_SpawnMobj(AActor.x + LDx, AActor.y + LDy, ONFLOATZ, m_ambient);
   TSoundRoutines.S_StartSound(nil, LSnd);
 end;
 
@@ -679,10 +679,10 @@ begin
     begin
       LSt := P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[3]);
       if @states[LSt] <> AActor.state then
-        P_SetMobjState(AActor, statenum_t(LSt));
+        TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(LSt));
     end
     else
-      P_SetMobjState(AActor, statenum_t(AActor.info.seestate));
+      TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.seestate));
   end;
 end;
 
@@ -733,7 +733,7 @@ begin
   if (LDz = 0) or ((LDz < 0) <> (ADirection < 0)) then
     exit;
 
-  LTh := P_SpawnMobj(LX, LY, LZ, LMobj_no);
+  LTh := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobj_no);
 
   LSpeed := LTh.info.speed;
   if LSpeed < 2048 then
@@ -762,7 +762,7 @@ begin
   else
     LTh.momz := LSpeed;
 
-  P_CheckMissileSpawn(LTh);
+  TMobjBaseRoutines.P_CheckMissileSpawn(LTh);
 end;
 
 //==============================================================================
@@ -888,7 +888,7 @@ begin
 
   LDist := AActor.state.params.FixedVal[0];
   if TMapUtilRoutines.P_AproxDistance(AActor.x - AActor.target.x, AActor.y - AActor.target.y) > LDist then
-    P_SetMobjState(AActor, statenum_t(AActor.info.spawnstate));
+    TMobjBaseRoutines.P_SetMobjState(AActor, statenum_t(AActor.info.spawnstate));
 end;
 
 //==============================================================================
@@ -933,7 +933,7 @@ begin
   if abs(LDest.z - AActor.z) > LMindist then
     exit;
 
-  P_ExplodeMissile(AActor);
+  TMobjBaseRoutines.P_ExplodeMissile(AActor);
 end;
 
 //==============================================================================

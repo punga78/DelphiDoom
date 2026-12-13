@@ -554,7 +554,7 @@ begin
     end;
   end;
 
-  LTh := P_SpawnMobj(ASource.x, ASource.y, ASource.z, A_type);
+  LTh := TMobjBaseRoutines.P_SpawnMobj(ASource.x, ASource.y, ASource.z, A_type);
 
   A_SeeSound(LTh, LTh);
 
@@ -566,7 +566,7 @@ begin
   LTh.momy := FixedMul(LSpeed, finesine[LAn]);
   LTh.momz := FixedMul(LSpeed, LSlope);
 
-  P_CheckMissileSpawn(LTh);
+  TMobjBaseRoutines.P_CheckMissileSpawn(LTh);
 end;
 
 //==============================================================================
@@ -1030,7 +1030,7 @@ var
   LMv: fixed_t;
   LAng: angle_t;
 begin
-  LMo := P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, radixphasetorpedo_id);
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, radixphasetorpedo_id);
   LMo.flags3_ex := AActor.flags3_ex;
   TMobjParamRoutines.P_SetMobjCustomParam(LMo, S_PARAM_NOTORPEDOSPLIT, 1);
   LMo.target := AActor.target;

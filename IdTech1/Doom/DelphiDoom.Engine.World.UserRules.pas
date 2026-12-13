@@ -288,7 +288,7 @@ begin
 
   if ((cmd.forwardmove <> 0) or (cmd.sidemove <> 0)) and
      (player.mo.state = @states[Ord(S_PLAY)]) then
-    P_SetMobjState(player.mo, S_PLAY_RUN1);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_RUN1);
 end;
 
 //==============================================================================

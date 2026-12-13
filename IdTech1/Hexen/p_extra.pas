@@ -356,7 +356,7 @@ begin
   dec(actor.reactiontime);
   if actor.reactiontime <= 0 then
   begin
-    P_ExplodeMissile(actor);
+    TMobjBaseRoutines.P_ExplodeMissile(actor);
     actor.flags := actor.flags and not MF_SKULLFLY;
   end;
 end;
@@ -453,7 +453,7 @@ begin
       mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
     actor.z := actor.z;
-    missile := P_SpawnMissile(actor, actor.target, mobj_no);
+    missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
     actor.z := actor.z;
 
     if missile <> nil then

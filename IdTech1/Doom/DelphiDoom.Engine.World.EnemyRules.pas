@@ -814,7 +814,7 @@ begin
   th := TTickState.ThinkerCap.next;
   while th <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo2 := Pmobj_t(th);
       if (mo2 <> mo) and (mo2._type = mo._type) and (mo2.health > 0) then
@@ -927,7 +927,7 @@ begin
     end;
   end;
 
-  P_SetMobjState(actor, statenum_t(actor.info.seestate));
+  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
 end;
 
 //==============================================================================
@@ -983,7 +983,7 @@ begin
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
-      P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
 
@@ -1000,7 +1000,7 @@ begin
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     A_AttackSound(actor, actor);
-    P_SetMobjState(actor, statenum_t(actor.info.meleestate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
 
@@ -1014,7 +1014,7 @@ begin
       nomissile := true;
     if not nomissile then
     begin
-      P_SetMobjState(actor, statenum_t(actor.info.missilestate));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
       actor.flags := actor.flags or MF_JUSTATTACKED;
       exit;
     end;
@@ -1108,7 +1108,7 @@ begin
     if TMonsterBaseActions.P_LookForPlayers(actor, True) then
       exit; // got a new target
 
-    P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
 
@@ -1127,7 +1127,7 @@ begin
     if actor.info.attacksound <> 0 then
       TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
 
-    P_SetMobjState(actor, statenum_t(actor.info.meleestate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
 
@@ -1139,7 +1139,7 @@ begin
       if not ((TGameSession.GameSkill < sk_nightmare) and not TGameSession.FastParm and (actor.movecount <> 0)) then
         if P_CheckMissileRange(actor) then
         begin
-          P_SetMobjState(actor, statenum_t(actor.info.missilestate));
+          TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
           actor.flags := actor.flags or MF_JUSTATTACKED;
           exit;
         end;
@@ -1153,7 +1153,7 @@ begin
         nomissile := True;
       if not nomissile then
       begin
-        P_SetMobjState(actor, statenum_t(actor.info.missilestate));
+        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
         actor.flags := actor.flags or MF_JUSTATTACKED;
         exit;
       end;
@@ -1284,7 +1284,7 @@ begin
 
   if (actor.target = nil) or (actor.target.health <= 0) or
      not TSightRoutines.P_CheckSight(actor, actor.target) then
-    P_SetMobjState(actor, statenum_t(actor.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
 end;
 
 //==============================================================================
@@ -1302,7 +1302,7 @@ begin
 
   if (actor.target = nil) or (actor.target.health <= 0) or
      not TSightRoutines.P_CheckSight(actor, actor.target) then
-    P_SetMobjState(actor, statenum_t(actor.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
 end;
 
 //==============================================================================
@@ -1318,7 +1318,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
 
   // launch a missile
-  P_SpawnMissile(actor, actor.target, Ord(MT_ARACHPLAZ));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_ARACHPLAZ));
 end;
 
 //==============================================================================
@@ -1343,7 +1343,7 @@ begin
   end;
 
   // launch a missile
-  P_SpawnMissile(actor, actor.target, Ord(MT_TROOPSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_TROOPSHOT));
 end;
 
 //==============================================================================
@@ -1387,7 +1387,7 @@ begin
   end;
 
   // launch a missile
-  P_SpawnMissile(actor, actor.target, Ord(MT_HEADSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_HEADSHOT));
 end;
 
 //==============================================================================
@@ -1401,7 +1401,7 @@ begin
     exit;
 
   TEnemyBaseRoutines.A_FaceTarget(actor);
-  P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
 end;
 
 //==============================================================================
@@ -1425,7 +1425,7 @@ begin
   end;
 
   // launch a missile
-  P_SpawnMissile(actor, actor.target, Ord(MT_BRUISERSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_BRUISERSHOT));
 end;
 
 //==============================================================================
@@ -1443,7 +1443,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   actor.z := actor.z + 16 * FRACUNIT; // so missile spawns higher
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_TRACER));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_TRACER));
 
   actor.z := actor.z - 16 * FRACUNIT; // back to normal
 
@@ -1475,9 +1475,9 @@ begin
     exit;
 
   // spawn a puff of smoke behind the rocket
-  P_SpawnPuff(actor.x, actor.y, actor.z);
+  TMobjBaseRoutines.P_SpawnPuff(actor.x, actor.y, actor.z);
 
-  th := P_SpawnMobj(actor.x - actor.momx,
+  th := TMobjBaseRoutines.P_SpawnMobj(actor.x - actor.momx,
                     actor.y - actor.momy,
                     actor.z, Ord(MT_SMOKE));
 
@@ -1685,14 +1685,14 @@ begin
           actor.target := temp;
 
           if actor.info.healstate <> Ord(S_NULL) then
-            P_SetMobjState(actor, statenum_t(actor.info.healstate))
+            TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.healstate))
           else
-            P_SetMobjState(actor, S_VILE_HEAL1);
+            TMobjBaseRoutines.P_SetMobjState(actor, S_VILE_HEAL1);
 
           TSoundRoutines.S_StartSound(corpsehit, Ord(sfx_slop));
           info := corpsehit.info;
 
-          P_SetMobjState(corpsehit, statenum_t(info.raisestate));
+          TMobjBaseRoutines.P_SetMobjState(corpsehit, statenum_t(info.raisestate));
 
           if G_PlayingEngineVersion >= VERSION205 then
           begin
@@ -1807,9 +1807,9 @@ begin
   // JVAL: Correct the Arch-Vile fire spawned at the wrong location bug
   //       https://doomwiki.org/wiki/Arch-Vile_fire_spawned_at_the_wrong_location
   if G_PlayingEngineVersion <= VERSION203 then
-    fog := P_SpawnMobj(actor.target.x, actor.target.x, actor.target.z, Ord(MT_FIRE))
+    fog := TMobjBaseRoutines.P_SpawnMobj(actor.target.x, actor.target.x, actor.target.z, Ord(MT_FIRE))
   else
-    fog := P_SpawnMobj(actor.target.x, actor.target.y, actor.target.z, Ord(MT_FIRE));
+    fog := TMobjBaseRoutines.P_SpawnMobj(actor.target.x, actor.target.y, actor.target.z, Ord(MT_FIRE));
 
   actor.tracer := fog;
   fog.target := actor;
@@ -1889,9 +1889,9 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   // Change direction  to ...
   actor.angle := actor.angle + FATSPREAD;
-  P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
   if mo = nil then // JVAL: Prevent savegame bug
     exit;
 
@@ -1918,9 +1918,9 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   // Now here choose opposite deviation.
   actor.angle := actor.angle - FATSPREAD;
-  P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
   if mo = nil then  // JVAL: Prevent savegame bug
     exit;
 
@@ -1946,7 +1946,7 @@ var
 begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
   if mo = nil then  // JVAL: Prevent savegame bug
     exit;
 
@@ -1959,7 +1959,7 @@ begin
   mo.momx := FixedMul(mo.info.speed, finecosine[an]);
   mo.momy := FixedMul(mo.info.speed, finesine[an]);
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
   if mo = nil then
     exit;
 
@@ -2038,7 +2038,7 @@ begin
   currentthinker := TTickState.ThinkerCap.next;
   while currentthinker <> @TTickState.ThinkerCap do
   begin
-    if (@currentthinker._function.acp1 = @P_MobjThinker) and
+    if (@currentthinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker) and
        (Pmobj_t(currentthinker)._type = Ord(MT_SKULL)) then
       inc(count);
     currentthinker := currentthinker.next;
@@ -2063,7 +2063,7 @@ begin
   y := actor.y + FixedMul(prestep, finesine[an]);
   z := actor.z + 8 * FRACUNIT;
 
-  newmobj := P_SpawnMobj(x, y, z, Ord(MT_SKULL));
+  newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_SKULL));
 
   // Check for movements.
   if not P_TryMove(newmobj, newmobj.x, newmobj.y) then
@@ -2181,7 +2181,7 @@ begin
     else
       P_RadiusAttack(thingy, thingy.target, 128);
     if thingy.z <= thingy.floorz then
-      P_HitFloor(thingy);
+      TMobjBaseRoutines.P_HitFloor(thingy);
   end
   else
   begin
@@ -2192,7 +2192,7 @@ begin
     else
     begin
       P_RadiusAttack(thingy, thingy.target, 128);
-      P_HitFloor(thingy);
+      TMobjBaseRoutines.P_HitFloor(thingy);
     end;
   end;
 end;
@@ -2247,7 +2247,7 @@ begin
     th := TTickState.ThinkerCap.next;
     while th <> @TTickState.ThinkerCap do
     begin
-      if @th._function.acp1 = @P_MobjThinker then
+      if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       begin
         mo2 := Pmobj_t(th);
         if (mo2 <> mo) and (mo2._type = mo._type) and (mo2.health > 0) then
@@ -2344,7 +2344,7 @@ begin
   th := TTickState.ThinkerCap.next;
   while th <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo2 := Pmobj_t(th);
       if (mo2 <> mo) and (mo2._type = mo._type) and (mo2.health > 0) then
@@ -2493,7 +2493,7 @@ begin
   thinker := TTickState.ThinkerCap.next;
   while Pointer(thinker) <> Pointer(@TTickState.ThinkerCap) do
   begin
-    if @thinker._function.acp1 = @P_MobjThinker then // is a mobj
+    if @thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then // is a mobj
     begin
       m := Pmobj_t(thinker);
       if m._type = Ord(MT_BOSSTARGET) then
@@ -2539,7 +2539,7 @@ begin
   thinker := TTickState.ThinkerCap.next;
   while Pointer(thinker) <> Pointer(@TTickState.ThinkerCap) do
   begin
-    if @thinker._function.acp1 = @P_MobjThinker then // is a mobj
+    if @thinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then // is a mobj
     begin
       m := Pmobj_t(thinker);
       if m._type = Ord(MT_BOSSTARGET) then
@@ -2583,10 +2583,10 @@ begin
   begin
     y := mo.y - 320 * FRACUNIT;
     z := 128 + P_Random * 2 * FRACUNIT;
-    th := P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
+    th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
     th.momz := P_Random * 512;
 
-    P_SetMobjState(th, S_BRAINEXPLODE1);
+    TMobjBaseRoutines.P_SetMobjState(th, S_BRAINEXPLODE1);
 
     th.tics := th.tics - (P_Random and 7);
     if th.tics < 1 then
@@ -2612,10 +2612,10 @@ begin
   x := mo.x + (P_Random - P_Random) * 2048;
   y := mo.y;
   z := 128 + P_Random * 2 * FRACUNIT;
-  th := P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
   th.momz := P_Random * 512;
 
-  P_SetMobjState(th, S_BRAINEXPLODE1);
+  TMobjBaseRoutines.P_SetMobjState(th, S_BRAINEXPLODE1);
 
   th.tics := th.tics - (P_Random and 7);
   if th.tics < 1 then
@@ -2660,7 +2660,7 @@ begin
   braintargeton := (braintargeton + 1) mod numbraintargets;
 
   // spawn brain missile
-  newmobj := P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));
+  newmobj := TMobjBaseRoutines.P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));
   if newmobj = nil then
     exit;
 
@@ -2708,7 +2708,7 @@ begin
   // shoot a cube at current target
   fbraintargeton := mapvars.IntVal[S_BRAINTARGETON];
   fbraintargeton := GetIntegerInRange(fbraintargeton, 0, fnumbraintargets - 1);
-  targ := P_FindMobjFromKey(mapvars.IntValArray[S_BRAINTARGETS, fbraintargeton]);
+  targ := TMobjBaseRoutines.P_FindMobjFromKey(mapvars.IntValArray[S_BRAINTARGETS, fbraintargeton]);
   if targ = nil then
   begin
     A_BrainAwake(mo);
@@ -2719,7 +2719,7 @@ begin
   mapvars.IntVal[S_BRAINTARGETON] := fbraintargeton;
 
   // spawn brain missile
-  newmobj := P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));
+  newmobj := TMobjBaseRoutines.P_SpawnMissile(mo, targ, Ord(MT_SPAWNSHOT));
   if newmobj = nil then
     exit;
 
@@ -2756,12 +2756,12 @@ begin
 
   if targ = nil then  // JVAL
   begin
-    P_RemoveMobj(mo);
+    TMobjBaseRoutines.P_RemoveMobj(mo);
     exit;
   end;
 
   // First spawn teleport fog.
-  fog := P_SpawnMobj(targ.x, targ.y, targ.z, Ord(MT_SPAWNFIRE));
+  fog := TMobjBaseRoutines.P_SpawnMobj(targ.x, targ.y, targ.z, Ord(MT_SPAWNFIRE));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
 
   // Randomly select monster to spawn.
@@ -2792,7 +2792,7 @@ begin
   else
     _type := MT_BRUISER;
 
-  newmobj := P_SpawnMobj(targ.x, targ.y, targ.z, Ord(_type));
+  newmobj := TMobjBaseRoutines.P_SpawnMobj(targ.x, targ.y, targ.z, Ord(_type));
   if newmobj = nil then
     exit;
 
@@ -2803,13 +2803,13 @@ begin
     newmobj.flags2_ex := newmobj.flags2_ex or MF2_EX_FRIEND;
 
   if TEnemyBaseRoutines.P_LookForTargets(newmobj, true) then
-    P_SetMobjState(newmobj, statenum_t(newmobj.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(newmobj, statenum_t(newmobj.info.seestate));
 
   // telefrag anything in this spot
   P_TeleportMove(newmobj, newmobj.x, newmobj.y);
 
   // remove self (i.e., cube).
-  P_RemoveMobj(mo);
+  TMobjBaseRoutines.P_RemoveMobj(mo);
 end;
 
 //==============================================================================
@@ -2865,7 +2865,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if ((mo._type = Ord(MT_SKULL)) or (mo.flags and MF_COUNTKILL <> 0)) and (mo.health > 0) then
@@ -2918,7 +2918,7 @@ begin
     if TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit; // got a new target
     if actor.state <> @states[actor.info.spawnstate] then
-      P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
+      TMobjBaseRoutines.P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
 
@@ -2930,7 +2930,7 @@ begin
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
-      P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
+      TMobjBaseRoutines.P_SetMobjStateNF(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
 
@@ -2946,7 +2946,7 @@ begin
   begin
     A_MeleeSound(actor, actor);
     if actor.state <> @states[actor.info.meleestate] then
-      P_SetMobjState(actor, statenum_t(actor.info.meleestate));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
 
@@ -2961,7 +2961,7 @@ begin
     if not nomissile then
     begin
       if actor.state <> @states[actor.info.missilestate] then
-        P_SetMobjState(actor, statenum_t(actor.info.missilestate));
+        TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
       actor.flags := actor.flags or MF_JUSTATTACKED;
       exit;
     end;

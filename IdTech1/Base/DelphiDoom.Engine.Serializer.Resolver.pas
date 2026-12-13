@@ -59,7 +59,7 @@ end;
 
 function TEngineSerializerResolver.MobjByKey(AKey: Cardinal): Pointer;
 begin
-  Result := P_FindMobjFromKey(AKey);
+  Result := TMobjBaseRoutines.P_FindMobjFromKey(AKey);
 end;
 
 function TEngineSerializerResolver.PlayerNumber(const APlayer: Pointer): Cardinal;

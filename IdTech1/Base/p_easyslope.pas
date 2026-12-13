@@ -226,7 +226,7 @@ begin
   th := TTickState.ThinkerCap.next;
   while th <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(th);
       if (mo.spawnpoint._type = MT_RAISEFLOORTOANGLE) or (mo.spawnpoint._type = MT_LOWERFLOORTOANGLE) then
@@ -433,7 +433,7 @@ begin
   th := TTickState.ThinkerCap.next;
   while th <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(th);
       if (mo.spawnpoint._type = MT_VERTEXRAISEFLOORTOANGLE) or (mo.spawnpoint._type = MT_VERTEXLOWERFLOORTOANGLE) then
@@ -547,7 +547,7 @@ end;
 //==============================================================================
 function P_SpawnEasySlopeThing(mthing: Pmapthing_t): Pmobj_t;
 begin
-  result := P_SpawnMapThing(mthing, nil);
+  result := TMobjBaseRoutines.P_SpawnMapThing(mthing, nil);
   if result <> nil then
     inc(numslopeitems);
 end;

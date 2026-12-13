@@ -124,13 +124,13 @@ end;
 
 procedure WorldThinkerAdded(ANode: PThinkerNode);
 begin
-  if @ANode.Think = @P_MobjThinker then
+  if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
     mobjlist.Add(Pmobj_t(ANode));
 end;
 
 procedure WorldThinkerRemoved(ANode: PThinkerNode);
 begin
-  if @ANode.Think = @P_MobjThinker then
+  if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
     mobjlist.Remove(Pmobj_t(ANode));
 end;
 
@@ -144,7 +144,7 @@ end;
 function WorldThinkerRunsWhenFrozen(ANode: PThinkerNode): Boolean;
 begin
   Result := False;
-  if @ANode.Think = @P_MobjThinker then
+  if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
     if (Pmobj_t(ANode).player <> nil) or (Pmobj_t(ANode).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
       Result := True;
 end;
@@ -203,7 +203,7 @@ begin
   // too many corpses: remove an old one
   LEvicted := FCorpses.Players.Add(AMobj);
   if LEvicted <> nil then
-    P_RemoveMobj(LEvicted);
+    TMobjBaseRoutines.P_RemoveMobj(LEvicted);
 end;
 
 procedure TEngineWorld.AddEnemyCorpse(AMobj: Pmobj_t);
@@ -212,7 +212,7 @@ var
 begin
   LEvicted := FCorpses.Enemies.Add(AMobj);
   if LEvicted <> nil then
-    P_RemoveMobj(LEvicted);
+    TMobjBaseRoutines.P_RemoveMobj(LEvicted);
 end;
 
 function TEngineWorld.GetPlayerCorpses: TBodyQueue;

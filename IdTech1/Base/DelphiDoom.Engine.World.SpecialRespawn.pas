@@ -56,7 +56,7 @@ class procedure TSpecialRespawnRoutines.P_HideSpecialThing(AThing: Pmobj_t);
 begin
   AThing.flags := AThing.flags and not MF_SPECIAL;
   AThing.flags2 := AThing.flags2 or MF2_DONTDRAW;
-  P_SetMobjState(AThing, S_HIDESPECIAL1);
+  TMobjBaseRoutines.P_SetMobjState(AThing, S_HIDESPECIAL1);
 end;
 
 //==============================================================================
@@ -68,7 +68,7 @@ end;
 class procedure TSpecialRespawnRoutines.A_RestoreArtifact(AArti: Pmobj_t);
 begin
   AArti.flags := AArti.flags or MF_SPECIAL;
-  P_SetMobjState(AArti, statenum_t(AArti.info.spawnstate));
+  TMobjBaseRoutines.P_SetMobjState(AArti, statenum_t(AArti.info.spawnstate));
   TSoundRoutines.S_StartSound(AArti, Ord(sfx_respawn));
 end;
 
@@ -92,7 +92,7 @@ end;
 class procedure TSpecialRespawnRoutines.A_RestoreSpecialThing2(AThing: Pmobj_t);
 begin
   AThing.flags := AThing.flags or MF_SPECIAL;
-  P_SetMobjState(AThing, statenum_t(AThing.info.spawnstate));
+  TMobjBaseRoutines.P_SetMobjState(AThing, statenum_t(AThing.info.spawnstate));
 end;
 
 end.

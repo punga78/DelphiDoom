@@ -2090,7 +2090,7 @@ begin
   th := TTickState.ThinkerCap.next;
   while (th <> nil) and (th <> @TTickState.ThinkerCap) do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       inf := Pmobj_t(th).info;
       Add1(inf.seesound);

@@ -127,7 +127,7 @@ begin
       while thinker <> @TTickState.ThinkerCap do
       begin
         // not a mobj
-        if @thinker._function.acp1 <> @P_MobjThinker then
+        if @thinker._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
         begin
           thinker := thinker.next;
           continue;
@@ -231,7 +231,7 @@ begin
     Pplayer_t(thing.player).teleporttics := TELEPORTZOOM;
 
   thing.angle := angle;
-  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (P_GetThingFloorType(thing) <> FLOOR_SOLID) then
+  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (TMobjBaseRoutines.P_GetThingFloorType(thing) <> FLOOR_SOLID) then
     thing.flags2 := thing.flags2 or MF2_FEETARECLIPPED
   else if thing.flags2 and MF2_FEETARECLIPPED <> 0 then
     thing.flags2 := thing.flags2 and not MF2_FEETARECLIPPED;

@@ -279,7 +279,7 @@ begin
   LThink := TTickState.ThinkerCap.next;
   while LThink <> @TTickState.ThinkerCap do
   begin
-    if @LThink._function.acp1 = @P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMo := Pmobj_t(LThink);
       if (LMo.flags and MF_COUNTKILL <> 0) and (LMo.health > 0) and (LMo.flags2_ex and MF2_EX_FRIEND = 0) then

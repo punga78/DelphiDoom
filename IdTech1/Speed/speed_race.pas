@@ -620,7 +620,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMobj := Pmobj_t(LThinker);
       if (LMobj.info.doomednum = 241) and (LAiCount < RACING_MAX_CARS) then
@@ -764,7 +764,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMobj := Pmobj_t(LThinker);
       if (LMobj.info.doomednum = 241) and (LAiCount < RACING_MAX_CARS - 1) then
@@ -798,7 +798,7 @@ begin
     race_controller.AddCar(LState);
     race_cars[LCount] := LMobj;
     // the picture of the car: the state after the first one, one for each car
-    P_SetMobjState(LMobj, statenum_t(LMobj.info.spawnstate + LCarId));
+    TMobjBaseRoutines.P_SetMobjState(LMobj, statenum_t(LMobj.info.spawnstate + LCarId));
     inc(LCount);
   end;
 

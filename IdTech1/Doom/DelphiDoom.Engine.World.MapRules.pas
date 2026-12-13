@@ -610,7 +610,7 @@ begin
   if thing.flags2_ex and MF2_EX_FLOORCLIP <> 0 then
   begin
     if (thing.z = Psubsector_t(thing.subsector).sector.floorheight) and
-       (P_GetThingFloorType(thing) > FLOOR_SOLID) then
+       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
       thing.floorclip := FOOTCLIPSIZE
     else
       thing.floorclip := 0;
@@ -689,7 +689,7 @@ begin
       TMapCheck.Thing.momy := 0;
       TMapCheck.Thing.momz := 0;
 
-      P_SetMobjState(TMapCheck.Thing, statenum_t(TMapCheck.Thing.info.spawnstate));
+      TMobjBaseRoutines.P_SetMobjState(TMapCheck.Thing, statenum_t(TMapCheck.Thing.info.spawnstate));
 
       result := false;  // stop moving
       exit;
@@ -858,7 +858,7 @@ end;
 
 class procedure TMapGameRules.SpawnWallPuff(x, y, z: fixed_t);
 begin
-  P_SpawnPuff(x, y, z);
+  TMobjBaseRoutines.P_SpawnPuff(x, y, z);
 end;
 
 class procedure TMapGameRules.ShootSpecialLine(shootthing: Pmobj_t; li: Pline_t);
@@ -877,7 +877,7 @@ begin
   // Spawn bullet puffs or blood spots,
   // depending on target type.
   case TMapRoutines.P_BloodType(intr.d.thing) of
-    bt_puff: P_SpawnPuff(x, y, z);
+    bt_puff: TMobjBaseRoutines.P_SpawnPuff(x, y, z);
     bt_red: TBloodSpawner.SpawnRed(x, y, z, TMapAim.Damage, intr.d.thing);
     bt_blue: TMobjRoutines.P_SpawnBlueBlood(x, y, z, TMapAim.Damage);
     bt_green: TMobjRoutines.P_SpawnGreenBlood(x, y, z, TMapAim.Damage);
@@ -951,14 +951,14 @@ begin
           end;
         end;
         if thing.state <> @states[st] then
-          P_SetMobjState(thing, statenum_t(st));
+          TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(st));
       end;
       thing.flags4_ex := thing.flags4_ex or MF4_EX_DONTGIB;
     end;
   end
   else
   begin
-    P_SetMobjState(thing, S_GIBS);
+    TMobjBaseRoutines.P_SetMobjState(thing, S_GIBS);
     if thing.bloodcolor <> 0 then
       R_SetMobjBloodTranslation(thing, thing.bloodcolor);
   end;
@@ -1003,11 +1003,11 @@ begin
   // spray blood in a random direction
   // JVAL: player with custom blood color :)
   if thing.flags2_ex and MF2_EX_BLUEBLOOD <> 0 then
-    mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, MT_BLUEBLOOD)
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, MT_BLUEBLOOD)
   else if thing.flags2_ex and MF2_EX_GREENBLOOD <> 0 then
-    mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, MT_GREENBLOOD)
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, MT_GREENBLOOD)
   else
-    mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 
   mo.momx := _SHL(P_Random - P_Random, 12);
   mo.momy := _SHL(P_Random - P_Random, 12);

@@ -202,7 +202,7 @@ begin
   if (pmo.z <= pmo.floorz) and (P_Random < 32) then
   begin // Jump and noise
     pmo.momz := pmo.momz + FRACUNIT;
-    P_SetMobjState(pmo, S_CHICPLAY_PAIN);
+    TMobjBaseRoutines.P_SetMobjState(pmo, S_CHICPLAY_PAIN);
     exit;
   end;
 
@@ -375,7 +375,7 @@ begin
           offs := 1
         else
           offs := 0;
-        mo := P_SpawnMobj(player.mo.x + 24 * finecosine[angle],
+        mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 24 * finecosine[angle],
                           player.mo.y + 24 * finesine[angle],
                           player.mo.z - 15 * FRACUNIT * offs,
                           Ord(MT_FIREBOMB));
@@ -384,7 +384,7 @@ begin
     arti_egg:
       begin
         mo := player.mo;
-        P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
+        TMobjBaseRoutines.P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle + (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 3));
@@ -448,12 +448,12 @@ begin
   weapon := weapontype_t(pmo.special1);
   oldFlags := pmo.flags;
   oldFlags2 := pmo.flags2;
-  P_SetMobjState(pmo, S_FREETARGMOBJ);
-  mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER));
+  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER));
   if not P_TestMobjLocation(mo) then
   begin // Didn't fit
-    P_RemoveMobj(mo);
-    mo := P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
+    TMobjBaseRoutines.P_RemoveMobj(mo);
+    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
     mo.angle := angle;
     mo.health := player.health;
     mo.special1 := Ord(weapon);
@@ -484,7 +484,7 @@ begin
   mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   player.mo := mo;
   angle := angle shr ANGLETOFINESHIFT;
-  fog := P_SpawnMobj(x + 20 * finecosine[angle], y + 20 * finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle], y + 20 * finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
   THereticWeaponActions.P_PostChickenWeapon(player, weapon);
   result := true;
@@ -632,12 +632,12 @@ begin
     if player.chickenTics <> 0 then
     begin
       if player.mo.state = @states[Ord(S_CHICPLAY)] then
-        P_SetMobjState(player.mo, S_CHICPLAY_RUN1);
+        TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY_RUN1);
     end
     else
     begin
       if player.mo.state = @states[Ord(S_PLAY)] then
-        P_SetMobjState(player.mo, S_PLAY_RUN1);
+        TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_RUN1);
     end;
   end;
 end;

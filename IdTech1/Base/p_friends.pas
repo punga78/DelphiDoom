@@ -261,7 +261,7 @@ begin
   LThink := TTickState.ThinkerCap.next;
   while LThink <> @TTickState.ThinkerCap do
   begin
-    if @LThink._function.acp1 <> @P_MobjThinker then
+    if @LThink._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin
       LThink := LThink.next;
       continue;

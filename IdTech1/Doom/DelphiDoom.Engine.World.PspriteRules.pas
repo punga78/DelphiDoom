@@ -492,7 +492,7 @@ var
 begin
   if P_CheckAmmo(player) then
   begin
-    P_SetMobjState(player.mo, S_PLAY_ATK1);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK1);
     if (player.refire > 0) and (weaponinfo[Ord(player.readyweapon)].holdatkstate > 0) then
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
@@ -520,7 +520,7 @@ begin
   // get out of attack state
   if (player.mo.state = @states[Ord(S_PLAY_ATK1)]) or
      (player.mo.state = @states[Ord(S_PLAY_ATK2)]) then
-    P_SetMobjState(player.mo, S_PLAY);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
 
   if (player.readyweapon = wp_chainsaw) and
      (psp.state = @states[Ord(S_SAW)]) then
@@ -618,7 +618,7 @@ end;
 //==============================================================================
 class procedure TDoomWeaponActions.A_GunFlash(player: Pplayer_t; psp: Ppspdef_t);
 begin
-  P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
   TWeaponLocalActions.A_FireSomething(player, 0);
 end;
 
@@ -730,7 +730,7 @@ end;
 class procedure TDoomWeaponActions.A_FireMissile(player: Pplayer_t; psp: Ppspdef_t);
 begin
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
-  P_SpawnPlayerMissile(player.mo, Ord(MT_ROCKET));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_ROCKET));
 end;
 
 //==============================================================================
@@ -741,7 +741,7 @@ end;
 class procedure TDoomWeaponActions.A_FireBFG(player: Pplayer_t; psp: Ppspdef_t);
 begin
   TWeaponLocalActions.P_SubtractAmmo(player, p_bfgcells);
-  P_SpawnPlayerMissile(player.mo, Ord(MT_BFG));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_BFG));
 end;
 
 //==============================================================================
@@ -757,7 +757,7 @@ begin
   TPspriteRoutines.P_SetPsprite(player,
     Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + (P_Random and 1)));
 
-  P_SpawnPlayerMissile(player.mo, Ord(MT_PLASMA));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_PLASMA));
 end;
 
 //==============================================================================
@@ -788,7 +788,7 @@ class procedure TDoomWeaponActions.A_FirePistol(player: Pplayer_t; psp: Ppspdef_
 begin
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_pistol));
 
-  P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
 
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
 
@@ -808,7 +808,7 @@ var
   i: integer;
 begin
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_shotgn));
-  P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
 
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
 
@@ -832,7 +832,7 @@ var
   damage: integer;
 begin
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_dshtgn));
-  P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
 
   TWeaponLocalActions.P_SubtractAmmo(player, 2);
 
@@ -862,7 +862,7 @@ begin
   if player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] = 0 then
     exit;
 
-  P_SetMobjState(player.mo, S_PLAY_ATK2);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
 
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
 
@@ -926,7 +926,7 @@ begin
     if TMapAim.LineTarget = nil then
       continue;
 
-    P_SpawnMobj(
+    TMobjBaseRoutines.P_SpawnMobj(
       TMapAim.LineTarget.x, TMapAim.LineTarget.y, TMapAim.LineTarget.z + _SHR(TMapAim.LineTarget.height, 2), Ord(MT_EXTRABFG));
 
     damage := 0;

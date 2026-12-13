@@ -540,7 +540,7 @@ begin
 
   if LSpecial.flags and MF_COUNTITEM <> 0 then
     AP.itemcount := AP.itemcount + 1;
-  P_RemoveMobj(LSpecial);
+  TMobjBaseRoutines.P_RemoveMobj(LSpecial);
   AP.bonuscount := AP.bonuscount + BONUSADD;
   if (AP = @TGameSession.Players[TGameSession.ConsolePlayer]) and (LInfo.PickupSound <> '') then
     TSoundRoutines.S_StartSound(nil, LInfo.PickupSound);

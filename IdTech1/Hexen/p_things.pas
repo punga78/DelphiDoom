@@ -265,7 +265,7 @@ begin
   LVerticalSpeed := AArgs[4] * 8192;
   while P_FindMobjFromTID(LTid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
   begin
-    LNewMobj := P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z, Ord(LMobjType));
+    LNewMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z, Ord(LMobjType));
     A_SeeSound(LNewMobj, LNewMobj);
     LNewMobj.target := LMobj; // Originator
     LNewMobj.angle := LAngle;
@@ -279,7 +279,7 @@ begin
       LNewMobj.flags2 := LNewMobj.flags2 or MF2_LOGRAV;
       LNewMobj.flags_ex := LNewMobj.flags_ex or MF_EX_LOWGRAVITY;
     end;
-    if P_CheckMissileSpawn(LNewMobj) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(LNewMobj) then
       Result := true;
   end;
 end;
@@ -316,17 +316,17 @@ begin
       LZ := LMobj.z - LMobj.floorz
     else
       LZ := LMobj.z;
-    LNewMobj := P_SpawnMobj(LMobj.x, LMobj.y, LZ, Ord(LMobjType));
+    LNewMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LZ, Ord(LMobjType));
     if not P_TestMobjLocation(LNewMobj) then
     begin // Didn't fit
-      P_RemoveMobj(LNewMobj);
+      TMobjBaseRoutines.P_RemoveMobj(LNewMobj);
     end
     else
     begin
       LNewMobj.angle := LAngle;
       if AFog then
       begin
-        LFogMobj := P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
+        LFogMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
         TSoundRoutines.S_StartSound(LFogMobj, Ord(SFX_TELEPORT));
       end;
       LNewMobj.flags2 := LNewMobj.flags2 or MF2_DROPPED; // Don't respawn
@@ -362,25 +362,25 @@ begin
     Ord(MT_ZTWINEDTORCH),
     Ord(MT_ZTWINEDTORCH_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZTWINEDTORCH_1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZTWINEDTORCH_1);
         TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
     Ord(MT_ZWALLTORCH),
     Ord(MT_ZWALLTORCH_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZWALLTORCH1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZWALLTORCH1);
         TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
     Ord(MT_ZGEMPEDESTAL):
       begin
-        P_SetMobjState(AMobj, S_ZGEMPEDESTAL2);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZGEMPEDESTAL2);
       end;
 
     Ord(MT_ZWINGEDSTATUENOSKULL):
       begin
-        P_SetMobjState(AMobj, S_ZWINGEDSTATUENOSKULL2);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZWINGEDSTATUENOSKULL2);
       end;
 
     Ord(MT_THRUSTFLOOR_UP),
@@ -391,16 +391,16 @@ begin
           TSoundRoutines.S_StartSound(AMobj, Ord(SFX_THRUSTSPIKE_LOWER));
           AMobj.flags2 := AMobj.flags2 and not MF2_DONTDRAW;
           if AMobj.args[1] <> 0 then
-            P_SetMobjState(AMobj, S_BTHRUSTRAISE1)
+            TMobjBaseRoutines.P_SetMobjState(AMobj, S_BTHRUSTRAISE1)
           else
-            P_SetMobjState(AMobj, S_THRUSTRAISE1);
+            TMobjBaseRoutines.P_SetMobjState(AMobj, S_THRUSTRAISE1);
         end;
       end;
 
     Ord(MT_ZFIREBULL),
     Ord(MT_ZFIREBULL_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZFIREBULL_BIRTH);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZFIREBULL_BIRTH);
         TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
@@ -415,25 +415,25 @@ begin
     Ord(MT_ZCAULDRON),
     Ord(MT_ZCAULDRON_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZCAULDRON1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZCAULDRON1);
         TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
     Ord(MT_FLAME_SMALL):
       begin
         TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
-        P_SetMobjState(AMobj, S_FLAME_SMALL1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_FLAME_SMALL1);
       end;
 
     Ord(MT_FLAME_LARGE):
       begin
         TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
-        P_SetMobjState(AMobj, S_FLAME_LARGE1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_FLAME_LARGE1);
       end;
 
     Ord(MT_BAT_SPAWNER):
       begin
-        P_SetMobjState(AMobj, S_SPAWNBATS1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_SPAWNBATS1);
       end;
 
   else
@@ -488,13 +488,13 @@ begin
     Ord(MT_ZTWINEDTORCH),
     Ord(MT_ZTWINEDTORCH_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZTWINEDTORCH_UNLIT);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZTWINEDTORCH_UNLIT);
       end;
 
     Ord(MT_ZWALLTORCH),
     Ord(MT_ZWALLTORCH_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZWALLTORCH_U);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZWALLTORCH_U);
       end;
 
     Ord(MT_THRUSTFLOOR_UP),
@@ -504,37 +504,37 @@ begin
         begin
           TSoundRoutines.S_StartSound(AMobj, Ord(SFX_THRUSTSPIKE_RAISE));
           if AMobj.args[1] <> 0 then
-            P_SetMobjState(AMobj, S_BTHRUSTLOWER)
+            TMobjBaseRoutines.P_SetMobjState(AMobj, S_BTHRUSTLOWER)
           else
-            P_SetMobjState(AMobj, S_THRUSTLOWER);
+            TMobjBaseRoutines.P_SetMobjState(AMobj, S_THRUSTLOWER);
         end;
       end;
 
     Ord(MT_ZFIREBULL),
     Ord(MT_ZFIREBULL_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZFIREBULL_DEATH);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZFIREBULL_DEATH);
       end;
 
     Ord(MT_ZCAULDRON),
     Ord(MT_ZCAULDRON_UNLIT):
       begin
-        P_SetMobjState(AMobj, S_ZCAULDRON_U);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_ZCAULDRON_U);
       end;
 
     Ord(MT_FLAME_SMALL):
       begin
-        P_SetMobjState(AMobj, S_FLAME_SDORM1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_FLAME_SDORM1);
       end;
 
     Ord(MT_FLAME_LARGE):
       begin
-        P_SetMobjState(AMobj, S_FLAME_LDORM1);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_FLAME_LDORM1);
       end;
 
     Ord(MT_BAT_SPAWNER):
       begin
-        P_SetMobjState(AMobj, S_SPAWNBATS_OFF);
+        TMobjBaseRoutines.P_SetMobjState(AMobj, S_SPAWNBATS_OFF);
       end;
 
   else
@@ -585,7 +585,7 @@ begin
       THexenActions.A_BridgeRemove(LMobj);
       exit;
     end;
-    P_RemoveMobj(LMobj);
+    TMobjBaseRoutines.P_RemoveMobj(LMobj);
   end;
 end;
 

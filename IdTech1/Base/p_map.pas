@@ -2079,7 +2079,7 @@ var
           zoffs := (li.backsector.ceilingheight - z) * P_Random div 256;
           if zoffs > dist div 2 then
             zoffs := dist div 2;
-          P_SpawnPuff(x, y, z + zoffs);
+          TMobjBaseRoutines.P_SpawnPuff(x, y, z + zoffs);
           P_RestoreRandom;
           result := false;
           exit;
@@ -2383,7 +2383,7 @@ begin
     exit;
   end;
   mobj.target := TMapUse.Thing;
-  P_SetMobjState(mobj, statenum_t(mobj.info.interactstate));
+  TMobjBaseRoutines.P_SetMobjState(mobj, statenum_t(mobj.info.interactstate));
   p := TMapUse.Thing.player;
   if p <> nil then
     if G_PlayingEngineVersion >= VERSION207 then
@@ -2814,7 +2814,7 @@ begin
   // crunch dropped items
   if TMapGameRules.IsDroppedItem(thing) then
   begin
-    P_RemoveMobj(thing);
+    TMobjBaseRoutines.P_RemoveMobj(thing);
 
     // keep checking
     result := true;
