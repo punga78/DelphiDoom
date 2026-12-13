@@ -30,7 +30,7 @@ interface
 uses
   System.SysUtils, System.Classes, DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Angles,
   DelphiDoom.Scanner.IdDict, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity,
-  DelphiDoom.D3Game.Inventory;
+  DelphiDoom.D3Game.Inventory, DelphiDoom.D3Game.PlayerJournal, DelphiDoom.D3Game.EntityEvents;
 
 type
   /// <summary>
@@ -44,6 +44,7 @@ type
     FViewAngles: TIdAngles;
     FItemNames: TStringList;
     FInventory: TD3Inventory;
+    FJournal: TD3PlayerJournal;
     FMaxHealth: Integer;
     FArmor: Integer;
     FMaxArmor: Integer;
@@ -99,6 +100,14 @@ type
     property ViewAngles: TIdAngles read FViewAngles write FViewAngles;
     /// <summary>The ammo and the weapons</summary>
     property Inventory: TD3Inventory read FInventory;
+    /// <summary>The tips, PDAs, emails, videos and objectives</summary>
+    property Journal: TD3PlayerJournal read FJournal;
+    /// <summary>idPlayer::ShowTip: nothing while a tip is up; with <c>AAutoHide</c> it goes away after 5 seconds</summary>
+    procedure ShowTip(const ATitle, AText: AnsiString; const AAutoHide: Boolean);
+    /// <summary>idPlayer::HideTip</summary>
+    procedure HideTip;
+    /// <summary>The <c>EVENT</c> lines ported: <c>hideTip</c></summary>
+    class procedure DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents); static;
     /// <summary>inventory.armor</summary>
     property Armor: Integer read FArmor;
     /// <summary>The stamina</summary>
@@ -108,10 +117,12 @@ type
 implementation
 
 uses
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.D3Game.Types;
+  DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.DoomScript.Types,
+  DelphiDoom.DoomScript.EventDef, DelphiDoom.D3Game.Types;
 
 const
   D3_MAX_STAMINA = 100;
+  D3_TIP_SECONDS = 5.0;
 
   SUnknownStat = 'Unknown stat ''%s'' added to player''s inventory' + #10;
 
@@ -120,6 +131,7 @@ begin
   inherited Create(AWorld, AEventCanceller);
   FItemNames := TStringList.Create;
   FInventory := TD3Inventory.Create(AWorld, SpawnArgs);
+  FJournal := TD3PlayerJournal.Create;
   FItemNames.CaseSensitive := False;
   FItemNames.Duplicates := dupIgnore;
   FItemNames.Sorted := True;
@@ -127,6 +139,7 @@ end;
 
 destructor TD3Player.Destroy;
 begin
+  FJournal.Free;
   FInventory.Free;
   FItemNames.Free;
   inherited Destroy;
@@ -186,6 +199,28 @@ procedure TD3Player.SpawnToPoint(const AOrigin: TIdVec3; const AAngles: TIdAngle
 begin
   SetOrigin(AOrigin);
   FViewAngles := AAngles;
+end;
+
+class procedure TD3Player.DeclareEvents(const AType: TD3TypeInfo; const AEvents: TD3EntityEvents);
+begin
+  AType.AddEvent(AEvents.HideTip,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Player(ATarget).HideTip;
+    end);
+end;
+
+procedure TD3Player.ShowTip(const ATitle, AText: AnsiString; const AAutoHide: Boolean);
+begin
+  if not FJournal.ShowTip(ATitle, AText) then
+    Exit;
+  if AAutoHide and Assigned(Game) then
+    PostEventSec(Game.GetEvents.HideTip, D3_TIP_SECONDS);
+end;
+
+procedure TD3Player.HideTip;
+begin
+  FJournal.HideTip;
 end;
 
 procedure TD3Player.GiveInventoryItem(const AName: AnsiString);

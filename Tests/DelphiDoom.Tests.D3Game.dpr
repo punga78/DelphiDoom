@@ -23,6 +23,8 @@ uses
   DelphiDoom.D3Game.ClassSystem in '..\IdTech4\D3Game\DelphiDoom.D3Game.ClassSystem.pas',
   DelphiDoom.D3Game.Entity in '..\IdTech4\D3Game\DelphiDoom.D3Game.Entity.pas',
   DelphiDoom.D3Game.Inventory in '..\IdTech4\D3Game\DelphiDoom.D3Game.Inventory.pas',
+  DelphiDoom.D3Game.PlayerJournal in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.pas',
+  DelphiDoom.D3Game.PlayerJournal.Types in '..\IdTech4\D3Game\DelphiDoom.D3Game.PlayerJournal.Types.pas',
   DelphiDoom.D3Game.Local in '..\IdTech4\D3Game\DelphiDoom.D3Game.Local.pas',
   DelphiDoom.Tests.Shared.Files in 'Source\DelphiDoom.Tests.Shared.Files.pas',
   DelphiDoom.Tests.Shared.Golden in 'Source\DelphiDoom.Tests.Shared.Golden.pas',
@@ -94,4 +96,4 @@ begin
     on E: Exception do
       System.Writeln(E.ClassName, ': ', E.Message);
   end;
-end.
+end.

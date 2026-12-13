@@ -101,6 +101,7 @@ uses
   DelphiDoom.D3Game.Mover.Periodic.Classes,
   DelphiDoom.D3Game.Target.Classes, DelphiDoom.D3Game.Light,
   DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity, DelphiDoom.D3Game.Sound,
+  DelphiDoom.D3Game.LocationSeparator, DelphiDoom.D3Game.SplinePath, DelphiDoom.D3Game.Item.Classes,
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
@@ -256,10 +257,13 @@ begin
   TD3Plat.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Elevator.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Item.Declare(FClasses, FEvents, FMachine.Events, FGame);
+  TD3ItemClasses.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3Moveable.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity, FCollisionModels);
   TD3MoverPeriodicClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FGravity);
   TD3PathCorner.Declare(FClasses, FMachine.Events, FGame);
   TD3LocationEntity.Declare(FClasses, FGame);
+  TD3LocationSeparator.Declare(FClasses, FGame);
+  TD3SplinePath.Declare(FClasses, FGame);
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts

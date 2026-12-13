@@ -390,3 +390,9 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Licenza**: `Moveable`, `PhysicsRigidBody`, `Geometry.TraceModel.Mass` e `TD3Clip.Contacts` derivano dal sorgente GPL di Doom 3 (GPL v3 o successiva con gli Additional Terms); `Physics.Impact.Intf`, `CollisionModels(.Intf)` e i test sono GPL v2 o successiva.
 
 - **Golden**: nessuno scenario di `Tests\Data` usa `idMoveable`; i golden del mondo e del clip non devono cambiare.
+
+**Ondata 37**: le classi della storia. `idTarget_Tip`, `_GiveEmail`, `_SetPrimaryObjective`, `_CallObjectFunction` (dichiarate da `TD3TargetClasses`), `idPDAItem`, `idVideoCDItem`, `idObjective`, `idItemRemover`, `idObjectiveComplete` (`TD3ItemClasses`, `Item.Classes`), `idLocationSeparatorEntity`, `idSplinePath`. Lo stato di PDA, mail, video, suggerimenti e obiettivi del giocatore e' `TD3PlayerJournal` (`TD3Player.Journal`; evento `hideTip` del giocatore).
+
+- **HUD e schermata del PDA sono considerati presenti** per lo stato (senza `hud` il C++ salterebbe gli obiettivi): non si disegna nulla. Le liste tengono l'ordine di inserimento senza doppioni e con le maiuscole distinte (`idList::AddUnique`).
+- **Scostamenti**: la mail non entra nella dichiarazione del PDA e i video delle `pda` non si copiano; nessun dizionario di lingua (il testo mancante dell'obiettivo principale e' la chiave `#str_04253`); `idObjective` non fa la foto (`<camshot>` non fa nulla); il separatore non avvisa che non tocca un portale; `idTarget_CallObjectFunction` non ha oggetti di script (avvisa solo per un bersaglio con `scriptobject`); dove il C++ dereferenzia un giocatore mancante il port esce.
+- **Parita': nessuna.** Test `D3Game.StoryClasses` (progetto `Tests.D3Host`), attesi ricavati a mano. **Golden**: nessuna riga deve cambiare (classi fuori da `WorldClasses`, eventi in coda; `idPlayer` ha un callback in piu', che nessun golden stampa).

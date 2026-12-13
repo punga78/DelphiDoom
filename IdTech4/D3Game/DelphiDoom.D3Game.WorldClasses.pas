@@ -46,11 +46,11 @@ begin
   // ABSTRACT_DECLARATION( idClass, idEntity )
   TD3Entity.DeclareEvents(AClasses.Declare('idEntity', 'idClass', nil, TD3Entity.SpawnClass, True), AEvents);
 
-  AClasses.Declare('idPlayer', 'idEntity',
+  TD3Player.DeclareEvents(AClasses.Declare('idPlayer', 'idEntity',
     function: TD3Class
     begin
       Result := TD3Player.Create(AGame, AGame);
-    end, TD3Player.SpawnClass);
+    end, TD3Player.SpawnClass), AEvents);
 
   TD3Worldspawn.DeclareEvents(AClasses.Declare('idWorldspawn', 'idEntity',
     function: TD3Class

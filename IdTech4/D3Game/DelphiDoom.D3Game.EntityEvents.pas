@@ -52,7 +52,9 @@ type
     // idMover: change of speed (accelTo, decelTo) and periodic motion (bob, sway)
     MoveAccelerateTo, MoveDecelerateTo, Bob, Sway,
     // idEntity (sound)
-    CacheSoundShader, StartSoundShader, StartSound, StopSound, FadeSound: TDoomScriptEventDef;
+    CacheSoundShader, StartSoundShader, StartSound, StopSound, FadeSound,
+    // idPlayer (the tip window), idTarget_Tip and the objectives
+    HideTip, TipOff, GetPlayerPos, HideObjective, CamShot: TDoomScriptEventDef;
     /// <summary>Defines the events in the registry (or shares the ones that are there)</summary>
     constructor Create(const AEvents: TDoomScriptEventRegistry);
   end;
@@ -128,6 +130,11 @@ begin
   // last, so that the numbers of the events above stay
   SpawnSoundTrigger := AEvents.Define('<spawnSoundTrigger>');
   PostSpawn := AEvents.Define('<postspawn>');
+  HideTip := AEvents.Define('hideTip');
+  TipOff := AEvents.Define('<TipOff>');
+  GetPlayerPos := AEvents.Define('<getplayerpos>');
+  HideObjective := AEvents.Define('<hideobjective>', 'e');
+  CamShot := AEvents.Define('<camshot>');
 end;
 
 end.
