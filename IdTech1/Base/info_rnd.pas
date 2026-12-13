@@ -24,8 +24,6 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 // Facade (issue #185, slice 1b): the classes of monsters and the choice are
 // IdTech1\Info\DelphiDoom.Info.RandomMonsters; what changes from game to game is
 // IdTech1\Base\DelphiDoom.Engine.Info.RandomRules
@@ -33,6 +31,8 @@
 // JVAL: Random items
 
 unit info_rnd;
+
+{$I Doom32.inc}
 
 interface
 
@@ -53,7 +53,7 @@ procedure Info_ConfigureRandom(const ARandom: IEngineInfoRandom);
 // Info_SelectRandomMonster
 //
 //==============================================================================
-function Info_SelectRandomMonster(_type: integer): integer;
+function Info_SelectRandomMonster(AThingType: integer): integer;
 
 //==============================================================================
 //
@@ -74,7 +74,41 @@ procedure Info_ShutDownRandom;
 // Info_IsMonster
 //
 //==============================================================================
-function Info_IsMonster(_type: integer): boolean;
+function Info_IsMonster(AThingType: integer): boolean;
+
+type
+  /// <summary>
+  ///   The random monsters, as static methods
+  ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
+  /// </summary>
+  TInfoRandomRoutines = class sealed
+  strict private
+    /// <summary>
+    ///   The configured random monsters; I_Error without configuration
+    /// </summary>
+    class function Info_Random: IEngineInfoRandom; static;
+  public
+    /// <summary>
+    ///   Gives the service of the random monsters (ComposeEngine)
+    /// </summary>
+    class procedure Info_ConfigureRandom(const ARandom: IEngineInfoRandom); static;
+    /// <summary>
+    ///   The monster that takes the place of the given thing type
+    /// </summary>
+    class function Info_SelectRandomMonster(AThingType: integer): integer; static;
+    /// <summary>
+    ///   Builds the groups of the random monsters
+    /// </summary>
+    class procedure Info_InitRandom; static;
+    /// <summary>
+    ///   Frees the groups of the random monsters, if they were configured
+    /// </summary>
+    class procedure Info_ShutDownRandom; static;
+    /// <summary>
+    ///   True if the thing type is a monster
+    /// </summary>
+    class function Info_IsMonster(AThingType: integer): boolean; static;
+  end;
 
 implementation
 
@@ -84,12 +118,37 @@ uses
 var
   random_service: IEngineInfoRandom = nil;
 
+procedure Info_ConfigureRandom(const ARandom: IEngineInfoRandom);
+begin
+  TInfoRandomRoutines.Info_ConfigureRandom(ARandom);
+end;
+
+function Info_SelectRandomMonster(AThingType: integer): integer;
+begin
+  Result := TInfoRandomRoutines.Info_SelectRandomMonster(AThingType);
+end;
+
+procedure Info_InitRandom;
+begin
+  TInfoRandomRoutines.Info_InitRandom;
+end;
+
+procedure Info_ShutDownRandom;
+begin
+  TInfoRandomRoutines.Info_ShutDownRandom;
+end;
+
+function Info_IsMonster(AThingType: integer): boolean;
+begin
+  Result := TInfoRandomRoutines.Info_IsMonster(AThingType);
+end;
+
 //==============================================================================
 //
 // Info_ConfigureRandom
 //
 //==============================================================================
-procedure Info_ConfigureRandom(const ARandom: IEngineInfoRandom);
+class procedure TInfoRandomRoutines.Info_ConfigureRandom(const ARandom: IEngineInfoRandom);
 begin
   random_service := ARandom;
 end;
@@ -99,9 +158,9 @@ end;
 // Info_Random
 //
 //==============================================================================
-function Info_Random: IEngineInfoRandom;
+class function TInfoRandomRoutines.Info_Random: IEngineInfoRandom;
 begin
-  if random_service = nil then
+  if not Assigned(random_service) then
     I_Error('Info_Random(): the random monsters are not configured (ComposeEngine was not called)');
   result := random_service;
 end;
@@ -111,9 +170,9 @@ end;
 // Info_SelectRandomMonster
 //
 //==============================================================================
-function Info_SelectRandomMonster(_type: integer): integer;
+class function TInfoRandomRoutines.Info_SelectRandomMonster(AThingType: integer): integer;
 begin
-  result := Info_Random.SelectMonster(_type);
+  result := Info_Random.SelectMonster(AThingType);
 end;
 
 //==============================================================================
@@ -121,7 +180,7 @@ end;
 // Info_InitRandom
 //
 //==============================================================================
-procedure Info_InitRandom;
+class procedure TInfoRandomRoutines.Info_InitRandom;
 begin
   Info_Random.Initialize;
 end;
@@ -131,9 +190,9 @@ end;
 // Info_ShutDownRandom
 //
 //==============================================================================
-procedure Info_ShutDownRandom;
+class procedure TInfoRandomRoutines.Info_ShutDownRandom;
 begin
-  if random_service <> nil then
+  if Assigned(random_service) then
     random_service.ShutDown;
 end;
 
@@ -142,9 +201,9 @@ end;
 // Info_IsMonster
 //
 //==============================================================================
-function Info_IsMonster(_type: integer): boolean;
+class function TInfoRandomRoutines.Info_IsMonster(AThingType: integer): boolean;
 begin
-  result := Info_Random.IsMonster(_type);
+  result := Info_Random.IsMonster(AThingType);
 end;
 
 end.
