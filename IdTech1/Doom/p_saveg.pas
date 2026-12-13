@@ -1921,8 +1921,8 @@ begin
           LMobj.rendervalidcount := 0;
 
           if LMobj.key < 1 then
-            LMobj.key := P_GenGlobalMobjKey;
-          P_NotifyMobjKey(LMobj);
+            LMobj.key := TMobjList.P_GenGlobalMobjKey;
+          TMobjList.P_NotifyMobjKey(LMobj);
 
           LMobj.state := @states[NativeInt(LMobj.state)];
           LMobj.prevstate := @states[NativeInt(LMobj.prevstate)];

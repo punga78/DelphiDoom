@@ -1978,8 +1978,8 @@ begin
     LMobj.thinker._function.acp1 := @TMobjBaseRoutines.P_MobjThinker;
 
     if LMobj.key < 1 then
-      LMobj.key := P_GenGlobalMobjKey;
-    P_NotifyMobjKey(LMobj);
+      LMobj.key := TMobjList.P_GenGlobalMobjKey;
+    TMobjList.P_NotifyMobjKey(LMobj);
 
     if Assigned(LMobj.customparams) then
     begin

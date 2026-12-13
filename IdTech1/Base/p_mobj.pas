@@ -777,7 +777,7 @@ begin
 
   ZeroMemory(LMobj, SizeOf(mobj_t));
 
-  LMobj.key := P_GenGlobalMobjKey;
+  LMobj.key := TMobjList.P_GenGlobalMobjKey;
 
   LInfo := @mobjinfo[AType];
   LMobj._type := AType;
