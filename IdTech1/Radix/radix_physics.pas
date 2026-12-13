@@ -37,13 +37,15 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_physics;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  DelphiDoom.Radix.Physics.Impact,
+  r_defs,
   d_player,
   m_fixed,
   p_mobj_h;
@@ -67,7 +69,7 @@ procedure RX_PhysicsReset;
 // To call at every tic for a living craft, after the engine has moved it
 //
 //==============================================================================
-procedure RX_PilotImpacts(const pnum: integer; const p: Pplayer_t);
+procedure RX_PilotImpacts(const APnum: integer; const AP: Pplayer_t);
 
 //==============================================================================
 //
@@ -87,7 +89,7 @@ procedure RX_IdleExplodeTick;
 // was tried is tryx, tryy
 //
 //==============================================================================
-procedure RX_PlayerHitsWall(const p: Pplayer_t; const tryx, tryy: fixed_t);
+procedure RX_PlayerHitsWall(const AP: Pplayer_t; const ATryx, ATryy: fixed_t);
 
 //==============================================================================
 //
@@ -96,7 +98,50 @@ procedure RX_PlayerHitsWall(const p: Pplayer_t; const tryx, tryy: fixed_t);
 // of the two (PIT_CheckThing of Rad-X), with the other as the inflictor
 //
 //==============================================================================
-procedure RX_ThingTouched(const thing, toucher: Pmobj_t);
+procedure RX_ThingTouched(const AThing, AToucher: Pmobj_t);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixPhysicsRoutines = class sealed
+  strict private
+    class procedure RX_ImpactSound(const APnum: integer; const APmo: Pmobj_t; const AImpact: TRadixImpact); static;
+    class procedure RX_InitSmokeIds; static;
+    class procedure RX_SpawnHitSmoke(const APmo: Pmobj_t; const AVelx, AVely: fixed_t; const ADir: integer;
+      const ANum_hit_smokes: integer); static;
+    class function RX_PlainFloor(const APmo: Pmobj_t): boolean; static;
+    class function RX_InRadixSector(const ASec: Psector_t): boolean; static;
+    class procedure RX_TouchDamageOf(const ATarget, AToucher: Pmobj_t); static;
+
+  public
+    /// <summary>A level starts</summary>
+    class procedure RX_PhysicsReset; static;
+
+    /// <summary>To call at every tic for a living craft, after the engine has moved it</summary>
+    class procedure RX_PilotImpacts(const APnum: integer; const AP: Pplayer_t); static;
+
+    /// <summary>
+    ///   To call at every tic: the missiles that A_IdleExplode has marked explode
+    ///   when they are slow enough
+    /// </summary>
+    class procedure RX_IdleExplodeTick; static;
+
+    /// <summary>
+    ///   The move of a craft was blocked by a wall and the engine has slid it along it
+    ///   (PIT_CheckLine and P_XYMovement of Rad-X: RX_PlaneHitWall): a hit for the
+    ///   score, the sound and, one time out of two, a puff of smoke. The place that
+    ///   was tried is tryx, tryy
+    /// </summary>
+    class procedure RX_PlayerHitsWall(const AP: Pplayer_t; const ATryx, ATryy: fixed_t); static;
+
+    /// <summary>
+    ///   A thing that moves (toucher) overlaps another one: the touch damage of each
+    ///   of the two (PIT_CheckThing of Rad-X), with the other as the inflictor
+    /// </summary>
+    class procedure RX_ThingTouched(const AThing, AToucher: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -117,7 +162,6 @@ uses
   p_slopes,
   p_tick,
   r_data,
-  r_defs,
   r_main,
   s_sound,
   radix_codepointers,
@@ -129,7 +173,6 @@ uses
   DelphiDoom.Radix.Level.Types,
   DelphiDoom.Radix.Physics.Contact,
   DelphiDoom.Radix.Physics.Damage,
-  DelphiDoom.Radix.Physics.Impact,
   DelphiDoom.Radix.Physics.Movement;
 
 const
@@ -140,13 +183,13 @@ const
 
 type
   // where a craft was at the end of the tic before
-  pilotimpact_t = record
+  pilotimpact_t = record  // stile-ok: S06 historic name of the record
     mo: Pmobj_t;
     x, y, z: fixed_t;
     planehittics: integer; // JVAL: 20200505 - For plane hit (sound duration)
   end;
 
-  idlemissile_t = record
+  idlemissile_t = record  // stile-ok: S06 historic name of the record
     key: LongWord;
     x, y, z: fixed_t;
   end;
@@ -164,12 +207,37 @@ var
   previdlemissiles: idlemissile_tArray;
   numprevidlemissiles: integer = 0;
 
+procedure RX_PhysicsReset;
+begin
+  TRadixPhysicsRoutines.RX_PhysicsReset;
+end;
+
+procedure RX_PilotImpacts(const APnum: integer; const AP: Pplayer_t);
+begin
+  TRadixPhysicsRoutines.RX_PilotImpacts(APnum, AP);
+end;
+
+procedure RX_IdleExplodeTick;
+begin
+  TRadixPhysicsRoutines.RX_IdleExplodeTick;
+end;
+
+procedure RX_PlayerHitsWall(const AP: Pplayer_t; const ATryx, ATryy: fixed_t);
+begin
+  TRadixPhysicsRoutines.RX_PlayerHitsWall(AP, ATryx, ATryy);
+end;
+
+procedure RX_ThingTouched(const AThing, AToucher: Pmobj_t);
+begin
+  TRadixPhysicsRoutines.RX_ThingTouched(AThing, AToucher);
+end;
+
 //==============================================================================
 //
 // RX_PhysicsReset
 //
 //==============================================================================
-procedure RX_PhysicsReset;
+class procedure TRadixPhysicsRoutines.RX_PhysicsReset;
 begin
   ZeroMemory(@pilotimpacts, SizeOf(pilotimpacts));
   ZeroMemory(@radiximpacttics, SizeOf(radiximpacttics));
@@ -184,10 +252,10 @@ end;
 // the sound of the engine of radix_pilotsound)
 //
 //==============================================================================
-procedure RX_ImpactSound(const pnum: integer; const pmo: Pmobj_t; const impact: TRadixImpact);
+class procedure TRadixPhysicsRoutines.RX_ImpactSound(const APnum: integer; const APmo: Pmobj_t; const AImpact: TRadixImpact);
 var
-  sndid: integer;
-  duration: integer;
+  LSndid: integer;
+  LDuration: integer;
 begin
   if snd_scrape_id = -2 then
   begin
@@ -195,25 +263,25 @@ begin
     snd_planehit_id := RX_PilotSoundIndex(SND_PLANEHIT);
   end;
 
-  if impact.Sound = TRadixImpactSound.PlaneHit then
-    sndid := snd_planehit_id
+  if AImpact.Sound = TRadixImpactSound.PlaneHit then
+    LSndid := snd_planehit_id
   else
-    sndid := snd_scrape_id;
+    LSndid := snd_scrape_id;
 
-  if (impact.Sound <> TRadixImpactSound.None) and (sndid >= 0) then
+  if (AImpact.Sound <> TRadixImpactSound.None) and (LSndid >= 0) then
   begin
-    impactorigins[pnum].x := pmo.x;
-    impactorigins[pnum].y := pmo.y;
-    impactorigins[pnum].z := pmo.z;
-    TSoundRoutines.S_StartSound(@impactorigins[pnum], RX_SoundName(sndid));
+    impactorigins[APnum].x := APmo.x;
+    impactorigins[APnum].y := APmo.y;
+    impactorigins[APnum].z := APmo.z;
+    TSoundRoutines.S_StartSound(@impactorigins[APnum], RX_SoundName(LSndid));
   end;
 
-  if impact.StartsSoundTimer then
+  if AImpact.StartsSoundTimer then
   begin
-    duration := RX_SoundDuration(sndid);
-    if duration <= 0 then
-      duration := UNKNOWNDURATIONTICS;
-    pilotimpacts[pnum].planehittics := duration;
+    LDuration := RX_SoundDuration(LSndid);
+    if LDuration <= 0 then
+      LDuration := UNKNOWNDURATIONTICS;
+    pilotimpacts[APnum].planehittics := LDuration;
   end;
 end;
 
@@ -222,7 +290,7 @@ end;
 // RX_InitSmokeIds
 //
 //==============================================================================
-procedure RX_InitSmokeIds;
+class procedure TRadixPhysicsRoutines.RX_InitSmokeIds;
 begin
   if id_hitsmoke1 = -2 then
   begin
@@ -238,58 +306,58 @@ end;
 // craft, on the floor (dir < 0) or under the ceiling
 //
 //==============================================================================
-procedure RX_SpawnHitSmoke(const pmo: Pmobj_t; const velx, vely: fixed_t; const dir: integer;
-  const num_hit_smokes: integer);
+class procedure TRadixPhysicsRoutines.RX_SpawnHitSmoke(const APmo: Pmobj_t; const AVelx, AVely: fixed_t; const ADir: integer;
+  const ANum_hit_smokes: integer);
 var
-  i: integer;
-  an, an1: angle_t;
-  dist: fixed_t;
-  x, y, z: fixed_t;
-  momz: fixed_t;
-  psec, sec: Psector_t;
-  mo: Pmobj_t;
-  rnd: integer;
+  LIndex: integer;
+  LAn, LAn1: angle_t;
+  LDist: fixed_t;
+  LX, LY, LZ: fixed_t;
+  LMomz: fixed_t;
+  LPsec, LSec: Psector_t;
+  LMo: Pmobj_t;
+  LRnd: integer;
 begin
   RX_InitSmokeIds;
-  if (id_hitsmoke1 < 0) or (id_hitsmoke2 < 0) or (num_hit_smokes <= 0) then
+  if (id_hitsmoke1 < 0) or (id_hitsmoke2 < 0) or (ANum_hit_smokes <= 0) then
     exit;
 
-  an := pmo.angle;
-  an1 := 0;
-  psec := Psubsector_t(pmo.subsector).sector;
-  for i := 0 to num_hit_smokes - 1 do
+  LAn := APmo.angle;
+  LAn1 := 0;
+  LPsec := Psubsector_t(APmo.subsector).sector;
+  for LIndex := 0 to ANum_hit_smokes - 1 do
   begin
     // one random number for each statement: the order must not depend on the compiler
-    rnd := Sys_Random;
-    dist := pmo.radius + rnd * 1024;
-    x := pmo.x + FixedMul(dist, finecosine[an shr ANGLETOFINESHIFT]);
-    y := pmo.y + FixedMul(dist, finesine[an shr ANGLETOFINESHIFT]);
-    sec := TRendererMain.R_PointInSubsector(x, y).sector;
-    if sec = psec then
+    LRnd := Sys_Random;
+    LDist := APmo.radius + LRnd * 1024;
+    LX := APmo.x + FixedMul(LDist, finecosine[LAn shr ANGLETOFINESHIFT]);
+    LY := APmo.y + FixedMul(LDist, finesine[LAn shr ANGLETOFINESHIFT]);
+    LSec := TRendererMain.R_PointInSubsector(LX, LY).sector;
+    if LSec = LPsec then
     begin
-      rnd := Sys_Random;
-      if dir < 0 then
+      LRnd := Sys_Random;
+      if ADir < 0 then
       begin
-        z := TSlopeRoutines.P_FloorHeight(sec, x, y) + 4 * FRACUNIT;
-        momz := FRACUNIT div 2 + rnd * 64;
+        LZ := TSlopeRoutines.P_FloorHeight(LSec, LX, LY) + 4 * FRACUNIT;
+        LMomz := FRACUNIT div 2 + LRnd * 64;
       end
       else
       begin
-        z := TSlopeRoutines.P_CeilingHeight(sec, x, y) - 4 * FRACUNIT;
-        momz := -FRACUNIT div 2 - rnd * 64;
+        LZ := TSlopeRoutines.P_CeilingHeight(LSec, LX, LY) - 4 * FRACUNIT;
+        LMomz := -FRACUNIT div 2 - LRnd * 64;
       end;
       if Sys_Random < 128 then
-        mo := P_SpawnMobj(x, y, z, id_hitsmoke1)
+        LMo := P_SpawnMobj(LX, LY, LZ, id_hitsmoke1)
       else
-        mo := P_SpawnMobj(x, y, z, id_hitsmoke2);
-      rnd := Sys_Random;
-      dist := rnd * 64;
-      mo.momx := velx + FixedMul(dist, finecosine[an1 shr ANGLETOFINESHIFT]);
-      mo.momy := vely + FixedMul(dist, finesine[an1 shr ANGLETOFINESHIFT]);
-      mo.momz := momz;
+        LMo := P_SpawnMobj(LX, LY, LZ, id_hitsmoke2);
+      LRnd := Sys_Random;
+      LDist := LRnd * 64;
+      LMo.momx := AVelx + FixedMul(LDist, finecosine[LAn1 shr ANGLETOFINESHIFT]);
+      LMo.momy := AVely + FixedMul(LDist, finesine[LAn1 shr ANGLETOFINESHIFT]);
+      LMo.momz := LMomz;
     end;
-    an1 := an1 + ANGLE_MAX div LongWord(num_hit_smokes);
-    an := an + ANGLE_MAX div LongWord(num_hit_smokes);
+    LAn1 := LAn1 + ANGLE_MAX div LongWord(ANum_hit_smokes);
+    LAn := LAn + ANGLE_MAX div LongWord(ANum_hit_smokes);
   end;
 end;
 
@@ -300,21 +368,21 @@ end;
 // one of its sector
 //
 //==============================================================================
-function RX_PlainFloor(const pmo: Pmobj_t): boolean;
+class function TRadixPhysicsRoutines.RX_PlainFloor(const APmo: Pmobj_t): boolean;
 var
-  ss: Psubsector_t;
+  LSs: Psubsector_t;
 begin
   result := false;
-  if pmo.flags2_ex and MF2_EX_NOHITFLOOR <> 0 then
+  if APmo.flags2_ex and MF2_EX_NOHITFLOOR <> 0 then
     exit;
   if G_NeedsCompatibilityMode then
     exit;
-  ss := pmo.subsector;
-  if ss.flags and SSF_BRIDGE <> 0 then
+  LSs := APmo.subsector;
+  if LSs.flags and SSF_BRIDGE <> 0 then
     exit;
-  if pmo.floorz <> ss.sector.floorheight then
+  if APmo.floorz <> LSs.sector.floorheight then
     exit;
-  result := ss.sector.heightsec = -1;
+  result := LSs.sector.heightsec = -1;
 end;
 
 //==============================================================================
@@ -324,13 +392,13 @@ end;
 // scraping there
 //
 //==============================================================================
-function RX_InRadixSector(const sec: Psector_t): boolean;
+class function TRadixPhysicsRoutines.RX_InRadixSector(const ASec: Psector_t): boolean;
 var
-  secid: integer;
+  LSecid: integer;
 begin
-  secid := RX_SectorIndex(sec);
-  result := (secid >= 0) and (secid < Length(radixsectorinfo)) and
-    (radixsectorinfo[secid].Flags and RSF_RADIXSECTOR <> 0);
+  LSecid := RX_SectorIndex(ASec);
+  result := (LSecid >= 0) and (LSecid < Length(radixsectorinfo)) and
+    (radixsectorinfo[LSecid].Flags and RSF_RADIXSECTOR <> 0);
 end;
 
 //==============================================================================
@@ -341,60 +409,60 @@ end;
 // pilots runs after the craft has moved: the numbers are the same
 //
 //==============================================================================
-procedure RX_PilotImpacts(const pnum: integer; const p: Pplayer_t);
+class procedure TRadixPhysicsRoutines.RX_PilotImpacts(const APnum: integer; const AP: Pplayer_t);
 var
-  last: ^pilotimpact_t;
-  pmo: Pmobj_t;
-  sec: Psector_t;
-  velx, vely, velz: fixed_t;
-  onfloor, onceiling: boolean;
-  radixsector: boolean;
-  impact: TRadixImpact;
-  penalty: integer;
+  LLast: ^pilotimpact_t;
+  LPmo: Pmobj_t;
+  LSec: Psector_t;
+  LVelx, LVely, LVelz: fixed_t;
+  LOnfloor, LOnceiling: boolean;
+  LRadixsector: boolean;
+  LImpact: TRadixImpact;
+  LPenalty: integer;
 begin
-  last := @pilotimpacts[pnum];
-  pmo := p.mo;
+  LLast := @pilotimpacts[APnum];
+  LPmo := AP.mo;
 
-  if last.mo <> pmo then
+  if LLast.mo <> LPmo then
   begin
     // a new body
-    last.mo := pmo;
-    last.planehittics := 0;
+    LLast.mo := LPmo;
+    LLast.planehittics := 0;
   end
   else
   begin
-    last.planehittics := TRadixCraftImpactRules.CountDown(last.planehittics);
-    velx := pmo.x - last.x;
-    vely := pmo.y - last.y;
-    velz := pmo.z - last.z;
-    onfloor := pmo.z <= pmo.floorz;
-    onceiling := pmo.z + pmo.height >= pmo.ceilingz;
-    sec := Psubsector_t(pmo.subsector).sector;
+    LLast.planehittics := TRadixCraftImpactRules.CountDown(LLast.planehittics);
+    LVelx := LPmo.x - LLast.x;
+    LVely := LPmo.y - LLast.y;
+    LVelz := LPmo.z - LLast.z;
+    LOnfloor := LPmo.z <= LPmo.floorz;
+    LOnceiling := LPmo.z + LPmo.height >= LPmo.ceilingz;
+    LSec := Psubsector_t(LPmo.subsector).sector;
 
     // JVAL: 20200428 - inc wall count to use in score
-    penalty := TRadixCraftImpactRules.LandingPenalty(last.z > pmo.floorz, onfloor, RX_PlainFloor(pmo));
+    LPenalty := TRadixCraftImpactRules.LandingPenalty(LLast.z > LPmo.floorz, LOnfloor, RX_PlainFloor(LPmo));
 
-    radixsector := RX_InRadixSector(sec);
-    impact := TRadixCraftImpactRules.PlaneHit(last.planehittics,
-      onfloor, P_GetThingFloorType(pmo) = FLOOR_SOLID,
-      onceiling, flats[sec.ceilingpic].terraintype = FLOOR_SOLID,
-      false, radixsector, velz);
-    if impact.Hit then
+    LRadixsector := RX_InRadixSector(LSec);
+    LImpact := TRadixCraftImpactRules.PlaneHit(LLast.planehittics,
+      LOnfloor, P_GetThingFloorType(LPmo) = FLOOR_SOLID,
+      LOnceiling, flats[LSec.ceilingpic].terraintype = FLOOR_SOLID,
+      false, LRadixsector, LVelz);
+    if LImpact.Hit then
     begin
-      RX_ImpactSound(pnum, pmo, impact);
-      penalty := penalty + impact.Penalty;
-      if onfloor and (P_GetThingFloorType(pmo) = FLOOR_SOLID) then
-        RX_SpawnHitSmoke(pmo, velx, vely, -1, impact.Smokes)
+      RX_ImpactSound(APnum, LPmo, LImpact);
+      LPenalty := LPenalty + LImpact.Penalty;
+      if LOnfloor and (P_GetThingFloorType(LPmo) = FLOOR_SOLID) then
+        RX_SpawnHitSmoke(LPmo, LVelx, LVely, -1, LImpact.Smokes)
       else
-        RX_SpawnHitSmoke(pmo, velx, vely, 1, impact.Smokes);
+        RX_SpawnHitSmoke(LPmo, LVelx, LVely, 1, LImpact.Smokes);
     end;
-    inc(radixwallhits[pnum], penalty);
-    inc(radiximpacttics[pnum], penalty);
+    inc(radixwallhits[APnum], LPenalty);
+    inc(radiximpacttics[APnum], LPenalty);
   end;
 
-  last.x := pmo.x;
-  last.y := pmo.y;
-  last.z := pmo.z;
+  LLast.x := LPmo.x;
+  LLast.y := LPmo.y;
+  LLast.z := LPmo.z;
 end;
 
 //==============================================================================
@@ -405,55 +473,55 @@ end;
 // alone (MF_JUSTAPPEARED of Rad-X)
 //
 //==============================================================================
-procedure RX_IdleExplodeTick;
+class procedure TRadixPhysicsRoutines.RX_IdleExplodeTick;
 var
-  think: Pthinker_t;
-  mo: Pmobj_t;
-  i: integer;
-  idlespeed: fixed_t;
-  velocity: fixed_t;
-  tmp: idlemissile_tArray;
+  LThink: Pthinker_t;
+  LMo: Pmobj_t;
+  LIndex: integer;
+  LIdlespeed: fixed_t;
+  LVelocity: fixed_t;
+  LTmp: idlemissile_tArray;
 begin
   numidlemissiles := 0;
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @LThink._function.acp1 = @P_MobjThinker then
     begin
-      mo := Pmobj_t(think);
-      if mo.flags and MF_MISSILE <> 0 then
+      LMo := Pmobj_t(LThink);
+      if LMo.flags and MF_MISSILE <> 0 then
       begin
-        idlespeed := P_GetMobjCustomParamValue(mo, S_PARAM_IDLEEXPLODESPEED);
-        if idlespeed > 0 then
+        LIdlespeed := P_GetMobjCustomParamValue(LMo, S_PARAM_IDLEEXPLODESPEED);
+        if LIdlespeed > 0 then
         begin
           if numidlemissiles >= Length(idlemissiles) then
             SetLength(idlemissiles, numidlemissiles + 64);
-          idlemissiles[numidlemissiles].key := mo.key;
-          idlemissiles[numidlemissiles].x := mo.x;
-          idlemissiles[numidlemissiles].y := mo.y;
-          idlemissiles[numidlemissiles].z := mo.z;
+          idlemissiles[numidlemissiles].key := LMo.key;
+          idlemissiles[numidlemissiles].x := LMo.x;
+          idlemissiles[numidlemissiles].y := LMo.y;
+          idlemissiles[numidlemissiles].z := LMo.z;
           inc(numidlemissiles);
 
-          for i := 0 to numprevidlemissiles - 1 do
-            if previdlemissiles[i].key = mo.key then
+          for LIndex := 0 to numprevidlemissiles - 1 do
+            if previdlemissiles[LIndex].key = LMo.key then
             begin
-              velocity := TRadixMovementRules.ApproximateDistance(
-                TRadixMovementRules.ApproximateDistance(mo.x - previdlemissiles[i].x, mo.y - previdlemissiles[i].y),
-                mo.z - previdlemissiles[i].z);
-              case TRadixMovementRules.IdleAction(velocity, idlespeed, mo.info.speed) of
+              LVelocity := TRadixMovementRules.ApproximateDistance(
+                TRadixMovementRules.ApproximateDistance(LMo.x - previdlemissiles[LIndex].x, LMo.y - previdlemissiles[LIndex].y),
+                LMo.z - previdlemissiles[LIndex].z);
+              case TRadixMovementRules.IdleAction(LVelocity, LIdlespeed, LMo.info.speed) of
                 TRadixIdleAction.Explode:
                   begin
                     // Explode in very low speeds
-                    P_SetMobjCustomParam(mo, S_PARAM_IDLEEXPLODESPEED, 0);
+                    P_SetMobjCustomParam(LMo, S_PARAM_IDLEEXPLODESPEED, 0);
                     dec(numidlemissiles);
-                    P_ExplodeMissile(mo);
+                    P_ExplodeMissile(LMo);
                   end;
                 TRadixIdleAction.Accelerate:
                   begin
                     // Accelerate in low (but not very low) speeds
-                    mo.momx := TRadixMovementRules.Accelerate(mo.momx);
-                    mo.momy := TRadixMovementRules.Accelerate(mo.momy);
-                    mo.momz := TRadixMovementRules.Accelerate(mo.momz);
+                    LMo.momx := TRadixMovementRules.Accelerate(LMo.momx);
+                    LMo.momy := TRadixMovementRules.Accelerate(LMo.momy);
+                    LMo.momz := TRadixMovementRules.Accelerate(LMo.momz);
                   end;
               end;
               break;
@@ -461,12 +529,12 @@ begin
         end;
       end;
     end;
-    think := think.next;
+    LThink := LThink.next;
   end;
 
-  tmp := previdlemissiles;
+  LTmp := previdlemissiles;
   previdlemissiles := idlemissiles;
-  idlemissiles := tmp;
+  idlemissiles := LTmp;
   numprevidlemissiles := numidlemissiles;
   numidlemissiles := 0;
 end;
@@ -480,70 +548,70 @@ end;
 // number for each statement: the order must not depend on the compiler
 //
 //==============================================================================
-procedure RX_PlayerHitsWall(const p: Pplayer_t; const tryx, tryy: fixed_t);
+class procedure TRadixPhysicsRoutines.RX_PlayerHitsWall(const AP: Pplayer_t; const ATryx, ATryy: fixed_t);
 var
-  pnum: integer;
-  pmo: Pmobj_t;
-  last: ^pilotimpact_t;
-  impact: TRadixImpact;
-  gate: integer;
-  kind: integer;
-  heightrnd: integer;
-  first, second: integer;
-  smokeid: integer;
-  velx, vely, velz: fixed_t;
-  mo: Pmobj_t;
+  LPnum: integer;
+  LPmo: Pmobj_t;
+  LLast: ^pilotimpact_t;
+  LImpact: TRadixImpact;
+  LGate: integer;
+  LKind: integer;
+  LHeightrnd: integer;
+  LFirst, LSecond: integer;
+  LSmokeid: integer;
+  LVelx, LVely, LVelz: fixed_t;
+  LMo: Pmobj_t;
 begin
-  pnum := pDiff(p, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]));
-  if (pnum < 0) or (pnum >= MAXPLAYERS) then
+  LPnum := pDiff(AP, @TGameSession.Players[0], SizeOf(TGameSession.Players[0]));
+  if (LPnum < 0) or (LPnum >= MAXPLAYERS) then
     exit;
-  pmo := p.mo;
-  if pmo = nil then
+  LPmo := AP.mo;
+  if not Assigned(LPmo) then
     exit;
 
-  last := @pilotimpacts[pnum];
-  if last.mo <> pmo then
+  LLast := @pilotimpacts[LPnum];
+  if LLast.mo <> LPmo then
   begin
     // a new body: where it is now is where it was
-    last.mo := pmo;
-    last.x := pmo.x;
-    last.y := pmo.y;
-    last.z := pmo.z;
-    last.planehittics := 0;
+    LLast.mo := LPmo;
+    LLast.x := LPmo.x;
+    LLast.y := LPmo.y;
+    LLast.z := LPmo.z;
+    LLast.planehittics := 0;
   end;
 
-  gate := Sys_Random;
-  impact := TRadixCraftImpactRules.WallHit(last.planehittics, false,
-    RX_InRadixSector(Psubsector_t(pmo.subsector).sector), gate);
-  inc(radixwallhits[pnum], impact.Penalty);
-  RX_ImpactSound(pnum, pmo, impact);
+  LGate := Sys_Random;
+  LImpact := TRadixCraftImpactRules.WallHit(LLast.planehittics, false,
+    RX_InRadixSector(Psubsector_t(LPmo.subsector).sector), LGate);
+  inc(radixwallhits[LPnum], LImpact.Penalty);
+  RX_ImpactSound(LPnum, LPmo, LImpact);
 
-  if impact.Smokes <= 0 then
+  if LImpact.Smokes <= 0 then
     exit;
   RX_InitSmokeIds;
   if (id_hitsmoke1 < 0) or (id_hitsmoke2 < 0) then
     exit;
 
-  kind := Sys_Random;
-  if kind < 128 then
-    smokeid := id_hitsmoke1
+  LKind := Sys_Random;
+  if LKind < 128 then
+    LSmokeid := id_hitsmoke1
   else
-    smokeid := id_hitsmoke2;
-  heightrnd := Sys_Random;
-  mo := P_SpawnMobj(pmo.x div 2 + tryx div 2, pmo.y div 2 + tryy div 2,
-    pmo.z + (pmo.height div 256 * heightrnd), smokeid);
-  velx := pmo.x - last.x;
-  vely := pmo.y - last.y;
-  velz := pmo.z - last.z;
-  first := Sys_Random;
-  second := Sys_Random;
-  mo.momx := velx + (first - second) * 64;
-  first := Sys_Random;
-  second := Sys_Random;
-  mo.momy := vely + (first - second) * 64;
-  first := Sys_Random;
-  second := Sys_Random;
-  mo.momz := velz + (first - second) * 64;
+    LSmokeid := id_hitsmoke2;
+  LHeightrnd := Sys_Random;
+  LMo := P_SpawnMobj(LPmo.x div 2 + ATryx div 2, LPmo.y div 2 + ATryy div 2,
+    LPmo.z + (LPmo.height div 256 * LHeightrnd), LSmokeid);
+  LVelx := LPmo.x - LLast.x;
+  LVely := LPmo.y - LLast.y;
+  LVelz := LPmo.z - LLast.z;
+  LFirst := Sys_Random;
+  LSecond := Sys_Random;
+  LMo.momx := LVelx + (LFirst - LSecond) * 64;
+  LFirst := Sys_Random;
+  LSecond := Sys_Random;
+  LMo.momy := LVely + (LFirst - LSecond) * 64;
+  LFirst := Sys_Random;
+  LSecond := Sys_Random;
+  LMo.momz := LVelz + (LFirst - LSecond) * 64;
 end;
 
 //==============================================================================
@@ -552,14 +620,14 @@ end;
 // The touch damage that a thing takes from the one that touches it
 //
 //==============================================================================
-procedure RX_TouchDamageOf(const target, toucher: Pmobj_t);
+class procedure TRadixPhysicsRoutines.RX_TouchDamageOf(const ATarget, AToucher: Pmobj_t);
 var
-  damage: integer;
+  LDamage: integer;
 begin
-  damage := TRadixDamageRules.TouchDamage(target.flags and MF_SHOOTABLE <> 0, target.health,
-    RX_ActorTouchDamage(target._type), false, toucher.player <> nil);
-  if damage > 0 then
-    P_DamageMobj(target, toucher, toucher.target, damage);
+  LDamage := TRadixDamageRules.TouchDamage(ATarget.flags and MF_SHOOTABLE <> 0, ATarget.health,
+    RX_ActorTouchDamage(ATarget._type), false, Assigned(AToucher.player));
+  if LDamage > 0 then
+    P_DamageMobj(ATarget, AToucher, AToucher.target, LDamage);
 end;
 
 //==============================================================================
@@ -567,12 +635,12 @@ end;
 // RX_ThingTouched
 //
 //==============================================================================
-procedure RX_ThingTouched(const thing, toucher: Pmobj_t);
+class procedure TRadixPhysicsRoutines.RX_ThingTouched(const AThing, AToucher: Pmobj_t);
 begin
-  RX_TouchDamageOf(thing, toucher);
+  RX_TouchDamageOf(AThing, AToucher);
   // the damage above may have killed the toucher
-  if toucher.health > 0 then
-    RX_TouchDamageOf(toucher, thing);
+  if AToucher.health > 0 then
+    RX_TouchDamageOf(AToucher, AThing);
 end;
 
 end.
