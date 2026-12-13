@@ -34,7 +34,6 @@ unit p_bouncing;
 interface
 
 uses
-  m_fixed,
   p_mobj_h,
   r_defs;
 
@@ -45,8 +44,6 @@ type
   /// </summary>
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TBouncingRoutines = class sealed
-  strict private
-    class function P_PointLineSqrDistance(const AX, AY: fixed_t; const ALine: Pline_t): integer; static;
   public
     /// <summary>Bounces a mobj off a wall</summary>
     class procedure P_WallBounceMobj(const AMo: Pmobj_t; const ALine: Pline_t); static;
@@ -55,17 +52,30 @@ type
 implementation
 
 uses
+  m_fixed,
   DelphiDoom.MathCore.Types,
   DelphiDoom.MathCore.VectorMath,
   p_map,
   r_main;
+
+type
+  /// <summary>
+  ///   The routine whose signature needs a type of the implementation uses: with it in the interface class the unit
+  ///   would be initialised in another order
+  /// </summary>
+  // stile-ok: S05 the local class of the unit
+  TBouncingLocalRoutines = class sealed
+  public
+    /// <summary>Only this unit calls it</summary>
+    class function P_PointLineSqrDistance(const AX, AY: fixed_t; const ALine: Pline_t): integer; static;
+  end;
 
 //==============================================================================
 //
 // P_PointLineSqrDistance
 //
 //==============================================================================
-class function TBouncingRoutines.P_PointLineSqrDistance(const AX, AY: fixed_t; const ALine: Pline_t): integer;
+class function TBouncingLocalRoutines.P_PointLineSqrDistance(const AX, AY: fixed_t; const ALine: Pline_t): integer;
 var
   LA, LB, LC, LD: integer;
   LDot: int64;
@@ -127,8 +137,8 @@ var
   LDist1, LDist2: integer;
   LNewx, LNewy: fixed_t;
 begin
-  LDist1 := P_PointLineSqrDistance(AMo.x, AMo.y, ALine);
-  LDist2 := P_PointLineSqrDistance(AMo.x + AMo.momx, AMo.y + AMo.momy, ALine);
+  LDist1 := TBouncingLocalRoutines.P_PointLineSqrDistance(AMo.x, AMo.y, ALine);
+  LDist2 := TBouncingLocalRoutines.P_PointLineSqrDistance(AMo.x + AMo.momx, AMo.y + AMo.momy, ALine);
   LS1 := TRendererMain.R_PointOnLineSide(AMo.x, AMo.y, ALine);
   LS2 := TRendererMain.R_PointOnLineSide(AMo.x + AMo.momx, AMo.y + AMo.momy, ALine);
   if (LS1 <> LS2) or ((LS1 = LS2) and (LDist2 < LDist1)) then

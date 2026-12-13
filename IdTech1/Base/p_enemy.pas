@@ -44,7 +44,6 @@ unit p_enemy;
 interface
 
 uses
-  r_defs,
   m_fixed,
   p_mobj_h;
 
@@ -77,7 +76,6 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TEnemyBaseRoutines = class sealed
   strict private
-    class procedure P_RecursiveSound(ASec: Psector_t; ASoundblocks: integer); static;
     class function P_MoveDefault(AActor: Pmobj_t): boolean; static;
   public
     /// <summary>Alerts the monsters that can hear the noise of the target</summary>
@@ -113,6 +111,7 @@ uses
   p_mobj,
   p_maputl,
   p_setup,
+  r_defs,
   r_main,
   DelphiDoom.Engine.World.EnemyRules;
 
@@ -138,12 +137,24 @@ const
     DI_NORTHWEST, DI_NORTHEAST, DI_SOUTHWEST, DI_SOUTHEAST
   );
 
+type
+  /// <summary>
+  ///   The routine whose signature needs a type of the implementation uses: with it in the interface class the unit
+  ///   would be initialised in another order
+  /// </summary>
+  // stile-ok: S05 the local class of the unit
+  TEnemyLocalRoutines = class sealed
+  public
+    /// <summary>Only this unit calls it</summary>
+    class procedure P_RecursiveSound(ASec: Psector_t; ASoundblocks: integer); static;
+  end;
+
 //==============================================================================
 //
 // P_RecursiveSound
 //
 //==============================================================================
-class procedure TEnemyBaseRoutines.P_RecursiveSound(ASec: Psector_t; ASoundblocks: integer);
+class procedure TEnemyLocalRoutines.P_RecursiveSound(ASec: Psector_t; ASoundblocks: integer);
 var
   LI: integer;
   LCheck: Pline_t;
@@ -196,7 +207,7 @@ class procedure TEnemyBaseRoutines.P_NoiseAlert(ATarget: Pmobj_t; AEmmiter: Pmob
 begin
   soundtarget := ATarget;
   inc(validcount);
-  P_RecursiveSound(Psubsector_t(AEmmiter.subsector).sector, 0);
+  TEnemyLocalRoutines.P_RecursiveSound(Psubsector_t(AEmmiter.subsector).sector, 0);
 end;
 
 //==============================================================================
