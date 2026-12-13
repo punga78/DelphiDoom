@@ -177,7 +177,7 @@ type
 class procedure TDoorRoutines.T_VerticalDoor(door: Pvldoor_t);
 begin
   // the state machine of the door is in IdTech1\Thinkers (DelphiDoom.Thinkers.Door.*)
-  if DoorTickClassic(door) then
+  if TDoorThinkerRoutines.DoorTickClassic(door) then
   begin
     door.sector.ceilingdata := nil;
     TTickRoutines.P_RemoveThinker(@door.thinker); // unlink and free
@@ -511,7 +511,7 @@ begin
     door.line := nil;
     TDoorLocalRoutines.P_SoundNumForDoor(door);    // villsa [STRIFE] set door sounds
     // direction, top, speed and sound of the kind: IdTech1\Thinkers
-    DoorInitTagged(door, _type, VDOORSPEED, VDOORWAIT, false);
+    TDoorThinkerRoutines.DoorInitTagged(door, _type, VDOORSPEED, VDOORWAIT, false);
   end;
 end;
 
@@ -802,7 +802,7 @@ begin
     // they weren't going to handle this unconditionally...
     // JVAL: Added special 221 from svstrife
     // (the list of the lines that reuse the door is in IdTech1\Thinkers)
-    if DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then
+    if TDoorThinkerRoutines.DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then
     begin
       case action of
         TDoorRetrigger.GoUp:
@@ -825,7 +825,7 @@ begin
 
   // kind (pretty important to have a default one), speed, top and sound of the
   // special of the line: IdTech1\Thinkers
-  if DoorInitManual(door, line.special, VDOORSPEED, VDOORWAIT, false) then
+  if TDoorThinkerRoutines.DoorInitManual(door, line.special, VDOORSPEED, VDOORWAIT, false) then
     line.special := 0;
 end;
 
@@ -849,7 +849,7 @@ begin
   door.thinker._function.acp1 := @T_VerticalDoor;
   door.sector := sec;
   door.line := nil; // remember line that triggered us
-  DoorInitCloseIn30(door);
+  TDoorThinkerRoutines.DoorInitCloseIn30(door);
 end;
 
 //==============================================================================
@@ -872,7 +872,7 @@ begin
   door.thinker._function.acp1 := @T_VerticalDoor;
   door.sector := sec;
   door.line := nil; // remember line that triggered us
-  DoorInitRaiseIn5Mins(door);
+  TDoorThinkerRoutines.DoorInitRaiseIn5Mins(door);
 end;
 
 // villsa [STRIFE] resurrected sliding doors

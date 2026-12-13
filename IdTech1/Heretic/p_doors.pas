@@ -111,7 +111,7 @@ uses
 class procedure TDoorRoutines.T_VerticalDoor(door: Pvldoor_t);
 begin
   // the state machine of the door is in IdTech1\Thinkers (DelphiDoom.Thinkers.Door.*)
-  if DoorTickClassic(door) then
+  if TDoorThinkerRoutines.DoorTickClassic(door) then
   begin
     door.sector.specialdata := nil;
     TTickRoutines.P_RemoveThinker(@door.thinker); // unlink and free
@@ -154,7 +154,7 @@ begin
     door.thinker._function.acp1 := @T_VerticalDoor;
     door.sector := sec;
     // direction, top, speed and sound of the kind: IdTech1\Thinkers
-    DoorInitTagged(door, _type, speed, VDOORWAIT, false);
+    TDoorThinkerRoutines.DoorInitTagged(door, _type, speed, VDOORWAIT, false);
   end;
 end;
 
@@ -224,7 +224,7 @@ begin
   if sec.specialdata <> nil then
   begin
     door := sec.specialdata;
-    if DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then
+    if TDoorThinkerRoutines.DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then
     begin
       case action of
         TDoorRetrigger.GoUp:
@@ -244,7 +244,7 @@ begin
   door.sector := sec;
 
   // kind, speed, top and sound of the special of the line: IdTech1\Thinkers
-  if DoorInitManual(door, line.special, VDOORSPEED, VDOORWAIT, false) then
+  if TDoorThinkerRoutines.DoorInitManual(door, line.special, VDOORSPEED, VDOORWAIT, false) then
     line.special := 0;
 end;
 
@@ -267,7 +267,7 @@ begin
 
   door.thinker._function.acp1 := @T_VerticalDoor;
   door.sector := sec;
-  DoorInitCloseIn30(door);
+  TDoorThinkerRoutines.DoorInitCloseIn30(door);
 end;
 
 //==============================================================================
@@ -289,7 +289,7 @@ begin
 
   door.thinker._function.acp1 := @T_VerticalDoor;
   door.sector := sec;
-  DoorInitRaiseIn5Mins(door);
+  TDoorThinkerRoutines.DoorInitRaiseIn5Mins(door);
 end;
 
 end.
