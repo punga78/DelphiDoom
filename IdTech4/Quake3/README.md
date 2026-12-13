@@ -59,20 +59,25 @@ Il testo del bind va nel buffer della console del client all'arrivo dell'evento 
 
 ### Bind e file di configurazione
 
-`bind tasto [comando]`, `unbind tasto`, `unbindall`, `bindlist` (`Key_Bind_f` e gli altri di `cl_keys.c`), nella console del client. La tabella e' una sola ed e' la stessa che `cgame` legge (`trap_Key_GetBinding`, `TQ3ClientKeys`). I nomi dei tasti sono quelli del C (`SPACE`, `CTRL`, `MOUSE1`, `MWHEELUP`, `F1`...; le lettere minuscole: `bind W` lega un tasto che non arriva mai, come nel C). Un comando `+nome` va come `+nome tasto 0` alla pressione e `-nome tasto 0` al rilascio; gli altri solo alla pressione. I comandi `+forward`, `+back`, `+moveleft`, `+moveright`, `+left`, `+right`, `+lookup`, `+lookdown`, `+moveup`, `+movedown`, `+speed`, `+strafe`, `+mlook` (serve solo con `cl_freelook 0`), `+attack` e `+button0`..`+button14` sono quelli di `CL_InitInput`, con due tasti per pulsante; `+scores` e `+zoom` sono di `cgame`. Esc e il tasto della console non si legano. Quando la finestra perde il fuoco i tasti premuti si rilasciano (`Key_ClearStates`). Ogni bind vale solo per l'esecuzione: non si scrive `q3config.cfg`.
+`bind tasto [comando]`, `unbind tasto`, `unbindall`, `bindlist` (`Key_Bind_f` e gli altri di `cl_keys.c`), nella console del client. La tabella e' una sola ed e' la stessa che `cgame` legge (`trap_Key_GetBinding`, `TQ3ClientKeys`). I nomi dei tasti sono quelli del C (`SPACE`, `CTRL`, `MOUSE1`, `MWHEELUP`, `F1`...; le lettere minuscole: `bind W` lega un tasto che non arriva mai, come nel C). Un comando `+nome` va come `+nome tasto 0` alla pressione e `-nome tasto 0` al rilascio; gli altri solo alla pressione. I comandi `+forward`, `+back`, `+moveleft`, `+moveright`, `+left`, `+right`, `+lookup`, `+lookdown`, `+moveup`, `+movedown`, `+speed`, `+strafe`, `+mlook` (serve solo con `cl_freelook 0`), `+attack` e `+button0`..`+button14` sono quelli di `CL_InitInput`, con due tasti per pulsante; `+scores` e `+zoom` sono di `cgame`. Esc e il tasto della console non si legano. Quando la finestra perde il fuoco i tasti premuti si rilasciano (`Key_ClearStates`). I bind e le variabili archiviate restano da un'esecuzione all'altra in `q3config.cfg` (vedi sotto).
 
 All'avvio della finestra (`TQ3StartupConfig`), in quest'ordine:
 
 1. `exec default.cfg` del gioco (quello di OpenArena comincia con `unbindall`);
 2. i bind del programma, cioe' la tabella sopra: i tasti che rispondevano prima restano uguali anche se il `default.cfg` ne dice altri o nessuno (PagSu guarda in alto e PagGiu in basso, al contrario di OpenArena);
-3. `exec autoexec.cfg`: l'utente ha l'ultima parola;
-4. di nuovo le righe `+set` della riga di comando (`Com_StartupVariable`).
+3. `exec q3config.cfg`: quello che si e' lasciato l'ultima volta (comincia con `unbindall`, quindi vale sopra i due precedenti, anche per un tasto del programma liberato con `unbind`). Nel C viene subito dopo `default.cfg`; qui i bind del programma fanno le veci dei default e stanno prima, o cancellerebbero a ogni avvio le scelte dell'utente;
+4. `exec autoexec.cfg`: l'utente ha l'ultima parola;
+5. di nuovo le righe `+set` della riga di comando (`Com_StartupVariable`).
+
+**`safe`** (o `cvar_restart`) sulla riga di comando (`+safe`, `Com_SafeMode`) salta `q3config.cfg`; vale solo con la finestra.
+
+**Scrittura** (`Com_WriteConfiguration`, `TQ3ConfigWriter`): all'inizio di ogni frame e alla fine del programma, se dall'avvio e' cambiato un bind o una variabile archiviata, `q3config.cfg` e' riscritto in **`fs_homepath\<gioco>`** (mai altrove; senza `-fs_homepath` e' `%TEMP%\Quake3Server\baseoa`): la riga di commento, `unbindall`, i `bind` per numero di tasto, le `seta` delle variabili archiviate della console del client (la piu' nuova per prima). Se non si e' cambiato nulla il file non si tocca. `writeconfig <nome>` scrive lo stesso testo in un file a scelta. Per ripartire da zero: cancellare il file o `+safe`. Le variabili della console del **server** (`sv_*`, `g_*`) non ci sono (nel C la console e' una sola), e il file della cd key non si scrive.
 
 Tutto questo gira nella console del **client**: un `set g_gametype`, un `seta sv_*` o un `map` in `autoexec.cfg` non arrivano al server (nel C la console e' una sola); per il server si usa la riga di comando (`+set`, `+exec`).
 
 Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; `t` (`messagemode`) apre la chat (vedi "La chat"); F3, F11 e Pausa vanno al server, che non li conosce.
 
-Differenze dal C: `q3config.cfg` e l'opzione `safe` non ci sono; un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT` (vedi "La chat"); non c'e' il joystick (`CL_JoystickMove`) ne' `cl_showmouserate`; con la console aperta il moto del mouse si butta.
+Differenze dal C: un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT` (vedi "La chat"); non c'e' il joystick (`CL_JoystickMove`) ne' `cl_showmouserate`; con la console aperta il moto del mouse si butta.
 
 ### La chat
 
@@ -133,6 +138,8 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 | `Key_Bind_f`, `Key_Unbind_f`, `Key_Unbindall_f`, `Key_Bindlist_f` | `TQ3BindCommands` sopra `TQ3ClientKeys` (`Q3Host`) |
 | `kbutton_t`, `IN_KeyDown`, `IN_KeyUp`, `CL_InitInput` | `TQ3KeyButton`, `TQ3ButtonSet` |
 | le righe `exec` di `Com_Init` | `TQ3StartupConfig` |
+| `Com_WriteConfiguration`, `Com_WriteConfigToFile`, `Com_WriteConfig_f`, `Key_WriteBindings` | `TQ3ConfigWriter` |
+| `Com_SafeMode` | `TQ3CommandLine.IsSafeCommand` |
 | `CL_GameCommand` | `TQ3ClientGame.ConsoleCommand` |
 | `CL_KeyEvent` (tasto della console), `CL_CharEvent`, `Console_Key` | `TQ3ConsoleInput` |
 | `field_t`, `Field_CharEvent`, `Field_KeyDownEvent`, `Field_VariableSizeDraw` | `TQ3ConsoleField` |
@@ -157,7 +164,7 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
 - **Input**: `bind`, le cvar di input e i file di configurazione solo con la finestra, niente joystick; `messagemode3` e `messagemode4` (chat a chi si ha nel mirino o a chi ha colpito) non ci sono; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
-- **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`**, `q3config.cfg` e i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
+- **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`**, i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).
 - `Sys_Sleep(1)` a ogni giro che non e' ancora un frame: il C del 1.32 gira a vuoto.
 - I campi di `TQ3DedicatedParts` sono pubblici perche' la factory li riempie uno a uno e, se qualcosa fallisce, l'oggetto libera solo quelli fatti.

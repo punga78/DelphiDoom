@@ -81,6 +81,8 @@ type
     procedure Startup;
     /// <summary>What is bound to a key, empty when nothing</summary>
     function Binding(AKey: Integer): string;
+    /// <summary>The console of the client</summary>
+    property Console: TQ3Console read FConsole;
     /// <summary>The fake around the console</summary>
     property Host: TQ3RigHost read FHost;
     /// <summary>The table of the bindings</summary>

@@ -64,7 +64,7 @@ uses
   DelphiDoom.Quake3.Calendar, DelphiDoom.Quake3.HostTime, DelphiDoom.Quake3.ServerCommands,
   DelphiDoom.Quake3.DedicatedLoop, DelphiDoom.Quake3.ConsoleLogSink,
   DelphiDoom.Quake3.Input.Intf, DelphiDoom.Quake3.Input.State, DelphiDoom.Quake3.Input.UserCmdBuilder,
-  DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand,
+  DelphiDoom.Quake3.Input.Cvars, DelphiDoom.Quake3.Input.CenterViewCommand, DelphiDoom.Quake3.Config.Writer,
   DelphiDoom.GameHost.Events.Intf, DelphiDoom.GameHost.EventFanOut, DelphiDoom.Quake3.Input.KeyBindings,
   DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Input.ButtonSet, DelphiDoom.Quake3.Input.StartupConfig,
   DelphiDoom.Quake3.CommandForwarder, DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Render.Factory, DelphiDoom.Q3Render.Intf,
@@ -279,6 +279,7 @@ var
   LEvents: IGameHostEventSink;
   LCommandSource: IQ3UserCmdSource;
   LCenterView: TQ3CenterViewCommand;
+  LSafe: Boolean;
   LConsoleInput: TQ3ConsoleInput;
   LChatInput: TQ3ChatInput;
   LScrollBuffer: TQ3ConsoleScrollBuffer;
@@ -329,10 +330,14 @@ begin
 
     // Com_StartupVariable: the set lines run before the server makes its variables
     LCount := 0;
+    LSafe := False;
     SetLength(LLines, Length(AOptions.Commands));
     for LLine in AOptions.Commands do
       if TQ3CommandLine.IsSetCommand(LLine) then
         LServer.Parts.Console.Commands.ExecuteString(LLine)
+      // Com_SafeMode: the first one is taken off the command line
+      else if AOptions.GlWindow and not LSafe and TQ3CommandLine.IsSafeCommand(LLine) then
+        LSafe := True
       else
       begin
         LLines[LCount] := LLine;
@@ -455,12 +460,18 @@ begin
       if AOptions.GlWindow then
       begin
         LMask := TQ3FloatMask.Enter;
-        TQ3StartupConfig.Run(LServer.Parts.ClientConsole.Buffer);
+        TQ3StartupConfig.Run(LServer.Parts.ClientConsole.Buffer, LSafe);
         // Com_StartupVariable again: the command line wins over the files
         for LLine in AOptions.Commands do
           if TQ3CommandLine.IsSetCommand(LLine) then
             LServer.Parts.ClientConsole.Commands.ExecuteString(LLine);
         LMask := nil;
+        // Com_WriteConfiguration: only what changes from here on is written, in fs_homepath
+        LServer.Parts.Config := TQ3ConfigWriter.Create(LServer.Parts.ClientConsole.CVars, LServer.Parts.ClientKeys,
+          TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings),
+          LServer.Parts.ClientConsole.Arguments, LOutput);
+        LServer.Parts.Config.ForgetChanges;
+        LServer.Parts.Config.Register(LServer.Parts.ClientConsole.Commands);
       end;
       if AOptions.Cgame then
         AddClientGame(LServer, LOutput, LSettings.Limits);
@@ -481,6 +492,13 @@ begin
         // SV_FrameMsec
         Result := 1000 div Max(1, LServer.Parts.Console.CVars.VariableIntegerValue('sv_fps'));
       end, AOptions.Frames);
+    // Com_Frame: "write config file if anything changed" comes first
+    if Assigned(LServer.Parts.Config) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        begin
+          LServer.Parts.Config.WriteConfiguration;
+        end);
     // the messages of the window; closing it (or Esc) ends the loop after this frame
     if Assigned(LServer.Parts.Screen) then
       LServer.Parts.Loop.AddStage(

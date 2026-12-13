@@ -57,6 +57,14 @@ type
     procedure ConLaChatApertaITastiNonDovrebberoArrivareAlGiocatore;
     [Test]
     procedure LAvvioDellaFinestraDovrebbeEseguireIFileDiConfigurazione;
+    [Test]
+    procedure AllUscitaDovrebbeScrivereQ3ConfigNellaHomepath;
+    [Test]
+    procedure SenzaCambiamentiNonDovrebbeScrivereQ3Config;
+    [Test]
+    procedure Q3ConfigDovrebbeEssereRieseguitoPrimaDiAutoexec;
+    [Test]
+    procedure ConSafeQ3ConfigNonDovrebbeEssereEseguito;
   end;
 
 implementation
@@ -113,8 +121,14 @@ var
   LOptions: TQ3ProgramOptions;
   LError: string;
   LClock: IClock;
+  LArguments: TArray<string>;
+  LIndex: Integer;
 begin
-  Assert.IsTrue(TQ3CommandLine.Parse(AArguments, LOptions, LError), LError);
+  // q3config.cfg is read and written in a folder of the test, never in the default one of the machine
+  LArguments := TArray<string>.Create('-fs_homepath', TPath.Combine(FFolder, 'home'));
+  for LIndex := 0 to High(AArguments) do
+    LArguments := LArguments + [AArguments[LIndex]];
+  Assert.IsTrue(TQ3CommandLine.Parse(LArguments, LOptions, LError), LError);
   LClock := TManualClock.Create;
   Result := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
     procedure(AText: string)
@@ -283,6 +297,54 @@ begin
   Press(VK_ESCAPE, 1, 27);
   Assert.IsFalse(FServer.Parts.ChatLine.IsActive);
   Assert.IsFalse(FServer.Parts.Input.IsQuitRequested, 'Esc ha chiuso solo la chat');
+end;
+
+procedure TTestQ3GlWindow.AllUscitaDovrebbeScrivereQ3ConfigNellaHomepath;
+var
+  LFile: string;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '1'], Opener());
+  FServer.Parts.ClientConsole.Commands.ExecuteString('bind x +moveup');
+  FServer.Run;
+  LFile := TPath.Combine(FFolder, 'home\baseoa\q3config.cfg');
+  Assert.IsTrue(TFile.Exists(LFile), FOutput.ToString);
+  Assert.IsTrue(TFile.ReadAllText(LFile).Contains('bind x "+moveup"'), TFile.ReadAllText(LFile));
+  Assert.IsTrue(TFile.ReadAllText(LFile).Contains('seta sensitivity "5"'), TFile.ReadAllText(LFile));
+  Assert.IsFalse(TFile.Exists(TPath.Combine(FFolder, 'baseoa\q3config.cfg')), 'mai nella cartella dei dati');
+end;
+
+procedure TTestQ3GlWindow.SenzaCambiamentiNonDovrebbeScrivereQ3Config;
+begin
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '1'], Opener());
+  FServer.Run;
+  Assert.IsFalse(TFile.Exists(TPath.Combine(FFolder, 'home\baseoa\q3config.cfg')), FOutput.ToString);
+end;
+
+procedure TTestQ3GlWindow.Q3ConfigDovrebbeEssereRieseguitoPrimaDiAutoexec;
+var
+  LHome: string;
+begin
+  LHome := TPath.Combine(FFolder, 'home\baseoa');
+  TDirectory.CreateDirectory(LHome);
+  TFile.WriteAllText(TPath.Combine(LHome, 'q3config.cfg'),
+    'unbindall'#10'bind w "+back"'#10'bind x "+moveup"'#10'seta sensitivity "8"'#10);
+  TFile.WriteAllText(TPath.Combine(FFolder, 'baseoa\autoexec.cfg'), 'bind x +movedown'#10);
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  Assert.AreEqual('+back', string(FServer.Parts.ClientKeys.GetBinding(Ord('w'))));
+  Assert.AreEqual('+movedown', string(FServer.Parts.ClientKeys.GetBinding(Ord('x'))));
+  Assert.AreEqual('8', string(FServer.Parts.ClientConsole.CVars.VariableString('sensitivity')));
+end;
+
+procedure TTestQ3GlWindow.ConSafeQ3ConfigNonDovrebbeEssereEseguito;
+var
+  LHome: string;
+begin
+  LHome := TPath.Combine(FFolder, 'home\baseoa');
+  TDirectory.CreateDirectory(LHome);
+  TFile.WriteAllText(TPath.Combine(LHome, 'q3config.cfg'), 'unbindall'#10'bind w "+back"'#10);
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '+safe'], Opener());
+  Assert.AreEqual('+forward', string(FServer.Parts.ClientKeys.GetBinding(Ord('w'))), FOutput.ToString);
+  Assert.AreEqual<Integer>(0, Length(FServer.Parts.StartupLines));
 end;
 
 initialization

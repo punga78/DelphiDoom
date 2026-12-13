@@ -18,7 +18,7 @@ uses
   DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf,
-  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer;
 
 type
   /// <summary>
@@ -68,6 +68,8 @@ type
     ChatLine: IQ3ChatLine;
     /// <summary>With -glwindow: the text printed in the console of the window</summary>
     ConsoleText: IQ3ConsoleLines;
+    /// <summary>With -glwindow: writes q3config.cfg; "writeconfig" is on the console of the client</summary>
+    Config: TQ3ConfigWriter;
     Commands: TQ3ServerCommands;
     Loop: TQ3DedicatedLoop;
     /// <summary>The lines of the command line that run in the buffer (the "set" lines already ran)</summary>
@@ -96,6 +98,7 @@ type
     /// </summary>
     class function MissingModelsText(const ANames: TArray<string>): string; static;
   strict private
+    procedure SaveConfiguration;
     procedure PrintSummary(AFrames, AMilliseconds, AExitCode: Integer);
     procedure PrintRendererSummary;
   end;
@@ -111,6 +114,7 @@ resourcestring
   SUnservedTrap = 'Fatal: %s';
   SVmFault = 'Fatal: the virtual machine stopped: %s';
   SFailure = 'Fatal: %s: %s';
+  SConfigNotWritten = 'Couldn''t write q3config.cfg: %s';
   SRendererTables = 'Quake3Server: renderer loaded %d images, %d models; %d shaders (%d defective)';
   SRendererWorld = ', world of %d surfaces';
   SRendererNoWorld = ', no world';
@@ -142,6 +146,8 @@ begin
   // it holds the command buffer of the console of the client and, for Tab, its arguments, commands and cvars
   Parts.ConsoleLine := nil;
   Parts.ClientKeys := nil;
+  // it reads the variables of the console of the client and writes through the file system
+  FreeAndNil(Parts.Config);
   Parts.ClientConsole.Free;
   // the console held the methods of these two
   Parts.BindCommands.Free;
@@ -215,6 +221,20 @@ begin
     Parts.Print.Print(AnsiString(LText + #10));
 end;
 
+// the changes of the last frame, which the C would have written at the next one
+procedure TQ3DedicatedServer.SaveConfiguration;
+begin
+  if not Assigned(Parts.Config) then
+    Exit;
+  try
+    Parts.Config.WriteConfiguration;
+  except
+    // a disk that fails must not hide how the loop ended
+    on E: Exception do
+      Parts.Print.Print(AnsiString(Format(SConfigNotWritten, [Trim(E.Message)]) + #10));
+  end;
+end;
+
 function TQ3DedicatedServer.Run: Integer;
 var
   LFrames, LStart: Integer;
@@ -256,6 +276,7 @@ begin
       Result := Q3_EXIT_FAILURE;
     end;
   end;
+  SaveConfiguration;
   if Assigned(Parts.Server) and Parts.Server.IsRunning then
     PrintSummary(LFrames, Parts.Clock.Milliseconds - LStart, Result);
 end;
