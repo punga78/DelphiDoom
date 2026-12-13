@@ -1,11 +1,11 @@
-      spot := (LongWord(frac) shr FRACBITS) and 127;
-      if spot <> lspot then
+      LSpot := (LongWord(LFrac) shr FRACBITS) and 127;
+      if LSpot <> LLastSpot then
       begin
-        lspot := spot;
-        c3 := dc_colormap32[dc_source[spot]];
+        LLastSpot := LSpot;
+        LSource := dc_colormap32[dc_source[LSpot]];
       end;
-      c4 := destl^;
+      LBack := LDest^;
       {$I R_ColorFuzzAverage.inc}
 
-      destl := PLongWord(NativeInt(destl) + swidth);
-      inc(frac, fracstep);
+      LDest := PLongWord(NativeInt(LDest) + LPitch);
+      inc(LFrac, LFracStep);

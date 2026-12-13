@@ -1,6 +1,6 @@
-      c3 := dc_colormap32[dc_source[(LongWord(frac) shr FRACBITS) and 127]];
-      c4 := destl^;
+      LSource := dc_colormap32[dc_source[(LongWord(LFrac) shr FRACBITS) and 127]];
+      LBack := LDest^;
       {$I R_ColorFuzzAverage.inc}
 
-      destl := PLongWord(NativeInt(destl) + swidth);
-      inc(frac, fracstep);
+      LDest := PLongWord(NativeInt(LDest) + LPitch);
+      inc(LFrac, LFracStep);

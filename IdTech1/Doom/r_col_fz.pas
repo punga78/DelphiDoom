@@ -24,18 +24,11 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_col_fz;
 
-interface
+{$I Doom32.inc}
 
-//==============================================================================
-//
-// R_InitFuzzTable
-//
-//==============================================================================
-procedure R_InitFuzzTable;
+interface
 
 //==============================================================================
 // R_DrawFuzzColumn
@@ -84,8 +77,13 @@ type
   /// </summary>
   TRendererColFzDrawers = class sealed
   public
+    /// <summary>Fills sfuzzoffset for the width of the screen</summary>
+    class procedure R_InitFuzzTable; static;
+    /// <summary>The spectre and invisibility column in 8 bit: copies the pixels above and below</summary>
     class procedure R_DrawFuzzColumn; static;
+    /// <summary>The spectre column in 32 bit: darkens the pixels above and below</summary>
     class procedure R_DrawFuzzColumn32; static;
+    /// <summary>The spectre column in the high detail 32 bit mode</summary>
     class procedure R_DrawFuzzColumnHi; static;
   end;
 
@@ -112,9 +110,9 @@ uses
 //==============================================================================
 class procedure TRendererColFzDrawers.R_DrawFuzzColumn;
 var
-  count: integer;
-  i: integer;
-  dest: PByteArray;
+  LCount: integer;
+  LIndex: integer;
+  LDest: PByteArray;
 begin
   // Adjust borders. Low...
   if dc_yl = 0 then
@@ -124,32 +122,32 @@ begin
   if dc_yh = viewheight - 1 then
     dc_yh := viewheight - 2;
 
-  count := dc_yh - dc_yl;
+  LCount := dc_yh - dc_yl;
 
   // Zero length.
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
   // Does not work with blocky mode.
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
 
   // Looks like an attempt at dithering,
   //  using the colormap #6 (of 0-31, a bit
   //  brighter than average).
-  for i := 0 to count do
+  for LIndex := 0 to LCount do
   begin
     // Lookup framebuffer, and retrieve
     //  a pixel that is either one column
     //  left or right of the current one.
     // Add index from colormap to index.
-    dest[0] := colormaps[6 * 256 + dest[sfuzzoffset[fuzzpos]]];
+    LDest[0] := colormaps[6 * 256 + LDest[sfuzzoffset[fuzzpos]]];
 
     // Clamp table lookup index.
     inc(fuzzpos);
     if fuzzpos = FUZZTABLE then
       fuzzpos := 0;
 
-    dest := @dest[SCREENWIDTH];
+    LDest := @LDest[SCREENWIDTH];
 
   end;
 end;
@@ -161,9 +159,9 @@ end;
 //==============================================================================
 class procedure TRendererColFzDrawers.R_DrawFuzzColumn32;
 var
-  count: integer;
-  i: integer;
-  destl: PLongWordArray;
+  LCount: integer;
+  LIndex: integer;
+  LDest: PLongWordArray;
 begin
   // Adjust borders. Low...
   if dc_yl = 0 then
@@ -173,32 +171,32 @@ begin
   if dc_yh = viewheight - 1 then
     dc_yh := viewheight - 2;
 
-  count := dc_yh - dc_yl;
+  LCount := dc_yh - dc_yl;
 
   // Zero length.
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
   // Does not work with blocky mode.
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
   // Looks like an attempt at dithering,
   //  using the colormap #6 (of 0-31, a bit
   //  brighter than average).
-  for i := 0 to count do
+  for LIndex := 0 to LCount do
   begin
     // Lookup framebuffer, and retrieve
     //  a pixel that is either one column
     //  left or right of the current one.
     // Add index from colormap to index.
-    destl[0] := TRendererHires.R_ColorLight(destl[sfuzzoffset[fuzzpos]], $C000);
+    LDest[0] := TRendererHires.R_ColorLight(LDest[sfuzzoffset[fuzzpos]], $C000);
 
     // Clamp table lookup index.
     inc(fuzzpos);
     if fuzzpos = FUZZTABLE then
       fuzzpos := 0;
 
-    destl := @destl[SCREENWIDTH];
+    LDest := @LDest[SCREENWIDTH];
 
   end;
 end;
@@ -210,13 +208,13 @@ end;
 //==============================================================================
 class procedure TRendererColFzDrawers.R_DrawFuzzColumnHi;
 var
-  count: integer;
-  i: integer;
-  destl: PLongWord;
-  swidth: integer;
+  LCount: integer;
+  LIndex: integer;
+  LDest: PLongWord;
+  LPitch: integer;
 
-  r1, g1, b1: byte;
-  c, r, g, b: LongWord;
+  LRed1, LGreen1, LBlue1: byte;
+  LColor, LRed, LGreen, LBlue: LongWord;
 begin
   // Adjust borders. Low...
   if dc_yl = 0 then
@@ -226,21 +224,21 @@ begin
   if dc_yh = viewheight - 1 then
     dc_yh := viewheight - 2;
 
-  count := dc_yh - dc_yl;
+  LCount := dc_yh - dc_yl;
 
   // Zero length.
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
-  swidth := SCREENWIDTH32PITCH;
-  for i := 0 to count do
+  LPitch := SCREENWIDTH32PITCH;
+  for LIndex := 0 to LCount do
   begin
-    c := destl^;
+    LColor := LDest^;
     {$I R_FuzzLight.inc}
 
-    destl := PLongWord(NativeInt(destl) + swidth);
+    LDest := PLongWord(NativeInt(LDest) + LPitch);
 
   end;
 end;
@@ -250,12 +248,12 @@ end;
 // R_InitFuzzTable
 //
 //==============================================================================
-procedure R_InitFuzzTable;
+class procedure TRendererColFzDrawers.R_InitFuzzTable;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  for i := 0 to FUZZTABLE - 1 do
-    sfuzzoffset[i] := fuzzoffset[i] * SCREENWIDTH;
+  for LIndex := 0 to FUZZTABLE - 1 do
+    sfuzzoffset[LIndex] := fuzzoffset[LIndex] * SCREENWIDTH;
 end;
 
 end.

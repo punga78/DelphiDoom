@@ -1666,7 +1666,7 @@ begin
   R_InitColormaps;
 {$IFNDEF STRIFE}
 {$IFNDEF OPENGL}
-  R_InitFuzzTable;
+  TRendererColFzDrawers.R_InitFuzzTable;
 {$ENDIF}
 {$ENDIF}
 end;

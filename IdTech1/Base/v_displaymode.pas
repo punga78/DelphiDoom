@@ -195,7 +195,7 @@ begin
   TRendererDepthBuffer.R_InitDepthBuffer;       // Initialize the depth-buffer
   R_InitFake3D;            // Initialize fake 3d
 {$IFNDEF STRIFE}
-  R_InitFuzzTable;         // Re-calculate fuzz tabble offsets
+  TRendererColFzDrawers.R_InitFuzzTable;         // Re-calculate fuzz tabble offsets
 {$ENDIF}
   TRendererThings.R_InitNegoArray;         // Re-calculate the nego-array
   overlay.ReCalcOverlayLookUp;
