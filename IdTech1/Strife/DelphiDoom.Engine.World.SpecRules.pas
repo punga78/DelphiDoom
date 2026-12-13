@@ -751,14 +751,14 @@ begin
     12:
       begin
         // Light Turn On - brightest near - [STRIFE] Verified unmodified.
-        EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(line, 0);
         line.special := 0;
       end;
 
     13:
       begin
         // Light Turn On 255 - [STRIFE] Verified unmodified.
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
         line.special := 0;
       end;
 
@@ -772,7 +772,7 @@ begin
     17:
       begin
         // Start Light Strobing - [STRIFE] Verified unmodified.
-        EV_StartLightStrobing(line);
+        TLightRoutines.EV_StartLightStrobing(line);
         line.special := 0;
       end;
 
@@ -809,7 +809,7 @@ begin
     35:
       begin
         // Lights Very Dark - [STRIFE] Verified unmodified.
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
         line.special := 0;
       end;
 
@@ -915,7 +915,7 @@ begin
     104:
       begin
         // Turn lights off in sector(tag) - [STRIFE] Verified unmodified.
-        EV_TurnTagLightsOff(line);
+        TLightRoutines.EV_TurnTagLightsOff(line);
         line.special := 0;
       end;
 
@@ -1233,19 +1233,19 @@ begin
     79:
       begin
         // Lights Very Dark - [STRIFE] Verified unmodified.
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
       end;
 
     80:
       begin
         // Light Turn On - brightest near - [STRIFE] Verified unmodified.
-        EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(line, 0);
       end;
 
     81:
       begin
         // Light Turn On 255 - [STRIFE] Verified unmodified.
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
       end;
 
     82:
@@ -1762,14 +1762,14 @@ begin
             begin
               // Start lights strobing
               // 156 WR Lights EV_StartLightStrobing
-              EV_StartLightStrobing(line);
+              TLightRoutines.EV_StartLightStrobing(line);
             end;
 
           157:
             begin
               // Lights to dimmest near
               // 157 WR Lights EV_TurnTagLightsOff
-              EV_TurnTagLightsOff(line);
+              TLightRoutines.EV_TurnTagLightsOff(line);
             end;
 
           201:
@@ -2371,32 +2371,32 @@ begin
      1:
       begin
         // FLICKERING LIGHTS
-        P_SpawnLightFlash(sector);
+        TLightRoutines.P_SpawnLightFlash(sector);
       end;
 
      2:
       begin
         // STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
       end;
 
      3:
       begin
         // STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 0);
       end;
 
      4:
       begin
         // STROBE FAST/DEATH SLIME
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
         sector.special := sector.special or (3 shl DAMAGE_SHIFT); //jff 3/14/98 put damage bits in
       end;
 
      8:
       begin
         // GLOWING LIGHT
-        P_SpawnGlowingLight(sector);
+        TLightRoutines.P_SpawnGlowingLight(sector);
       end;
 
      9:
@@ -2415,13 +2415,13 @@ begin
     12:
       begin
         // SYNC STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 1);
       end;
 
     13:
       begin
         // SYNC STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 1);
       end;
 
     14:
@@ -2433,7 +2433,7 @@ begin
     17:
       begin
         // fire flickering
-        P_SpawnFireFlicker(sector);
+        TLightRoutines.P_SpawnFireFlicker(sector);
       end;
 
     LIGHT_SEQUENCE_START:

@@ -496,14 +496,14 @@ begin
     12:
       begin
         // Light Turn On - brightest near
-        EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(line, 0);
         line.special := 0;
       end;
 
     13:
       begin
         // Light Turn On 255
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
         line.special := 0;
       end;
 
@@ -517,7 +517,7 @@ begin
     17:
       begin
         // Start Light Strobing
-        EV_StartLightStrobing(line);
+        TLightRoutines.EV_StartLightStrobing(line);
         line.special := 0;
       end;
 
@@ -553,7 +553,7 @@ begin
     35:
       begin
         // Lights Very Dark
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
         line.special := 0;
       end;
 
@@ -652,7 +652,7 @@ begin
    104:
       begin
         // Turn lights off in sector(tag)
-        EV_TurnTagLightsOff(line);
+        TLightRoutines.EV_TurnTagLightsOff(line);
         line.special := 0;
       end;
 
@@ -702,19 +702,19 @@ begin
     79:
       begin
         // Lights Very Dark
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
       end;
 
     80:
       begin
         // Light Turn On - brightest near
-        EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(line, 0);
       end;
 
     81:
       begin
         // Light Turn On 255
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
       end;
 
     82:
@@ -1227,32 +1227,32 @@ begin
      1:
       begin
         // FLICKERING LIGHTS
-        P_SpawnLightFlash(sector);
+        TLightRoutines.P_SpawnLightFlash(sector);
       end;
 
      2:
       begin
         // STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
       end;
 
      3:
       begin
         // STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 0);
       end;
 
      4:
       begin
         // STROBE FAST/DEATH SLIME
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
         sector.special := 4;
       end;
 
      8:
       begin
         // GLOWING LIGHT
-        P_SpawnGlowingLight(sector);
+        TLightRoutines.P_SpawnGlowingLight(sector);
       end;
 
      9:
@@ -1270,13 +1270,13 @@ begin
     12:
       begin
         // SYNC STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 1);
       end;
 
     13:
       begin
         // SYNC STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 1);
       end;
 
     14:
@@ -1288,7 +1288,7 @@ begin
     17:
       begin
         // fire flickering
-        P_SpawnFireFlicker(sector);
+        TLightRoutines.P_SpawnFireFlicker(sector);
       end;
 
     LIGHT_SEQUENCE_START:

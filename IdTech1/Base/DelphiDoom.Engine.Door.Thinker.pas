@@ -176,7 +176,7 @@ begin
     begin
       if (door.line.special > CGENLOCKEDBASE) and
          (door.line.special and 6 = 6) then //jff 3/9/98 all manual doors
-        EV_TurnTagLightsOff(door.line)
+        TLightRoutines.EV_TurnTagLightsOff(door.line)
       else
         case door.line.special of
           1,
@@ -189,7 +189,7 @@ begin
           34,
           117,
           118:
-            EV_TurnTagLightsOff(door.line);
+            TLightRoutines.EV_TurnTagLightsOff(door.line);
         end;
     end;
 end;
@@ -206,7 +206,7 @@ begin
     begin
       if (door.line.special > CGENLOCKEDBASE) and
          (door.line.special and 6 = 6) then //jff 3/9/98 all manual doors
-        EV_LightTurnOn(door.line, 0)
+        TLightRoutines.EV_LightTurnOn(door.line, 0)
       else
         case door.line.special of
           1,
@@ -219,7 +219,7 @@ begin
           34,
           117,
           118:
-            EV_LightTurnOn(door.line, 0);
+            TLightRoutines.EV_LightTurnOn(door.line, 0);
         end;
     end;
 end;

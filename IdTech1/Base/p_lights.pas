@@ -46,82 +46,82 @@ uses
   r_defs,
   z_zone;
 
-//==============================================================================
-//
-// P_SpawnFireFlicker
-//
-//==============================================================================
-procedure P_SpawnFireFlicker(sector: Psector_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TLightRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_SpawnFireFlicker
+    //
+    //==============================================================================
+    class procedure P_SpawnFireFlicker(sector: Psector_t); static;
+    //==============================================================================
+    //
+    // P_SpawnLightFlash
+    //
+    //==============================================================================
+    class procedure P_SpawnLightFlash(sector: Psector_t); static;
+    //==============================================================================
+    //
+    // T_StrobeFlash
+    //
+    //==============================================================================
+    class procedure T_StrobeFlash(flash: Pstrobe_t); static;
+    //==============================================================================
+    //
+    // P_SpawnStrobeFlash
+    //
+    //==============================================================================
+    class procedure P_SpawnStrobeFlash(sector: Psector_t; fastOrSlow, inSync: integer); static;
+    //==============================================================================
+    //
+    // EV_StartLightStrobing
+    //
+    //==============================================================================
+    class function EV_StartLightStrobing(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_TurnTagLightsOff
+    //
+    //==============================================================================
+    class function EV_TurnTagLightsOff(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // EV_LightTurnOn
+    //
+    //==============================================================================
+    class function EV_LightTurnOn(line: Pline_t; bright: integer): integer; static;
+    //==============================================================================
+    //
+    // T_Glow
+    //
+    //==============================================================================
+    class procedure T_Glow(g: Pglow_t); static;
+    //==============================================================================
+    //
+    // P_SpawnGlowingLight
+    //
+    //==============================================================================
+    class procedure P_SpawnGlowingLight(sector: Psector_t); static;
+    //==============================================================================
+    //
+    // T_LightFlash
+    //
+    //==============================================================================
+    class procedure T_LightFlash(flash: Plightflash_t); static;
+    //==============================================================================
+    //
+    // T_FireFlicker
+    //
+    //==============================================================================
+    class procedure T_FireFlicker(flick: Pfireflicker_t); static;
+  end;
 
-//==============================================================================
-//
-// P_SpawnLightFlash
-//
-//==============================================================================
-procedure P_SpawnLightFlash(sector: Psector_t);
-
-//==============================================================================
-//
-// T_StrobeFlash
-//
-//==============================================================================
-procedure T_StrobeFlash(flash: Pstrobe_t);
-
-//==============================================================================
-//
-// P_SpawnStrobeFlash
-//
-//==============================================================================
-procedure P_SpawnStrobeFlash(sector: Psector_t; fastOrSlow, inSync: integer);
-
-//==============================================================================
-//
-// EV_StartLightStrobing
-//
-//==============================================================================
-function EV_StartLightStrobing(line: Pline_t): integer;
-
-//==============================================================================
-//
-// EV_TurnTagLightsOff
-//
-//==============================================================================
-function EV_TurnTagLightsOff(line: Pline_t): integer;
-
-//==============================================================================
-//
-// EV_LightTurnOn
-//
-//==============================================================================
-function EV_LightTurnOn(line: Pline_t; bright: integer): integer;
-
-//==============================================================================
-//
-// T_Glow
-//
-//==============================================================================
-procedure T_Glow(g: Pglow_t);
-
-//==============================================================================
-//
-// P_SpawnGlowingLight
-//
-//==============================================================================
-procedure P_SpawnGlowingLight(sector: Psector_t);
-
-//==============================================================================
-//
-// T_LightFlash
-//
-//==============================================================================
-procedure T_LightFlash(flash: Plightflash_t);
-
-//==============================================================================
-//
-// T_FireFlicker
-//
-//==============================================================================
-procedure T_FireFlicker(flick: Pfireflicker_t);
 
 implementation
 
@@ -143,7 +143,7 @@ uses
 // T_FireFlicker
 //
 //==============================================================================
-procedure T_FireFlicker(flick: Pfireflicker_t);
+class procedure TLightRoutines.T_FireFlicker(flick: Pfireflicker_t);
 begin
   TLightFireFlicker.Tick(flick.count, flick.sector.lightlevel, flick.minlight, flick.maxlight,
     LightFlickerRules, LightRandom);
@@ -154,7 +154,7 @@ end;
 // P_SpawnFireFlicker
 //
 //==============================================================================
-procedure P_SpawnFireFlicker(sector: Psector_t);
+class procedure TLightRoutines.P_SpawnFireFlicker(sector: Psector_t);
 var
   flick: Pfireflicker_t;
   maxlight: integer;
@@ -186,7 +186,7 @@ end;
 // Do flashing lights.
 //
 //==============================================================================
-procedure T_LightFlash(flash: Plightflash_t);
+class procedure TLightRoutines.T_LightFlash(flash: Plightflash_t);
 begin
   TLightFlash.Tick(flash.count, flash.sector.lightlevel, flash.maxlight, flash.minlight,
     flash.maxtime, flash.mintime, LightRandom);
@@ -199,7 +199,7 @@ end;
 // for specials that spawn thinkers
 //
 //==============================================================================
-procedure P_SpawnLightFlash(sector: Psector_t);
+class procedure TLightRoutines.P_SpawnLightFlash(sector: Psector_t);
 var
   flash: Plightflash_t;
   maxlight: integer;
@@ -233,7 +233,7 @@ end;
 // T_StrobeFlash
 //
 //==============================================================================
-procedure T_StrobeFlash(flash: Pstrobe_t);
+class procedure TLightRoutines.T_StrobeFlash(flash: Pstrobe_t);
 begin
   TLightStrobe.Tick(flash.count, flash.sector.lightlevel, flash.minlight, flash.maxlight,
     flash.darktime, flash.brighttime);
@@ -246,7 +246,7 @@ end;
 // for specials that spawn thinkers
 //
 //==============================================================================
-procedure P_SpawnStrobeFlash(sector: Psector_t; fastOrSlow, inSync: integer);
+class procedure TLightRoutines.P_SpawnStrobeFlash(sector: Psector_t; fastOrSlow, inSync: integer);
 var
   flash: Pstrobe_t;
   maxlight: integer;
@@ -280,7 +280,7 @@ end;
 // Start strobing lights (usually from a trigger)
 //
 //==============================================================================
-function EV_StartLightStrobing(line: Pline_t): integer;
+class function TLightRoutines.EV_StartLightStrobing(line: Pline_t): integer;
 var
   secnum: integer;
   sec: Psector_t;
@@ -306,7 +306,7 @@ end;
 // TURN LINE'S TAG LIGHTS OFF
 //
 //==============================================================================
-function EV_TurnTagLightsOff(line: Pline_t): integer;
+class function TLightRoutines.EV_TurnTagLightsOff(line: Pline_t): integer;
 var
   i: integer;
   sector: Psector_t;
@@ -330,7 +330,7 @@ end;
 // TURN LINE'S TAG LIGHTS ON
 //
 //==============================================================================
-function EV_LightTurnOn(line: Pline_t; bright: integer): integer;
+class function TLightRoutines.EV_LightTurnOn(line: Pline_t; bright: integer): integer;
 var
   i: integer;
   sector: Psector_t;
@@ -358,7 +358,7 @@ end;
 // Spawn glowing light
 //
 //==============================================================================
-procedure T_Glow(g: Pglow_t);
+class procedure TLightRoutines.T_Glow(g: Pglow_t);
 begin
   TLightGlow.Tick(g.sector.lightlevel, g.minlight, g.maxlight, g.direction);
 end;
@@ -368,7 +368,7 @@ end;
 // P_SpawnGlowingLight
 //
 //==============================================================================
-procedure P_SpawnGlowingLight(sector: Psector_t);
+class procedure TLightRoutines.P_SpawnGlowingLight(sector: Psector_t);
 var
   g: Pglow_t;
   minlight: integer;

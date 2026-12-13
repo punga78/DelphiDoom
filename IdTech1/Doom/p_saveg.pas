@@ -2082,7 +2082,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_LightFlash then
+    if @LTh._function.acp1 = @TLightRoutines.T_LightFlash then
     begin
       save_p[0] := Ord(tc_flash);
       save_p := @save_p[1];
@@ -2092,7 +2092,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_StrobeFlash then
+    if @LTh._function.acp1 = @TLightRoutines.T_StrobeFlash then
     begin
       save_p[0] := Ord(tc_strobe);
       save_p := @save_p[1];
@@ -2102,7 +2102,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Glow then
+    if @LTh._function.acp1 = @TLightRoutines.T_Glow then
     begin
       save_p[0] := Ord(tc_glow);
       save_p := @save_p[1];
@@ -2139,7 +2139,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_FireFlicker then
+    if @LTh._function.acp1 = @TLightRoutines.T_FireFlicker then
     begin
       save_p[0] := Ord(tc_fireflicker);
       save_p := @save_p[1];
@@ -2485,7 +2485,7 @@ begin
           LFlash := Z_Malloc(Sizeof(lightflash_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(lightflash_t), LFlash);
           LFlash.sector := @sectors[NativeInt(LFlash.sector)];
-          @LFlash.thinker._function.acp1 := @T_LightFlash;
+          @LFlash.thinker._function.acp1 := @TLightRoutines.T_LightFlash;
           TTickRoutines.P_AddThinker(@LFlash.thinker);
         end;
 
@@ -2495,7 +2495,7 @@ begin
           LStrobe := Z_Malloc(SizeOf(strobe_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(strobe_t), LStrobe);
           LStrobe.sector := @sectors[NativeInt(LStrobe.sector)];
-          @LStrobe.thinker._function.acp1 := @T_StrobeFlash;
+          @LStrobe.thinker._function.acp1 := @TLightRoutines.T_StrobeFlash;
           TTickRoutines.P_AddThinker(@LStrobe.thinker);
         end;
 
@@ -2505,7 +2505,7 @@ begin
           LGlow := Z_Malloc(SizeOf(glow_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(glow_t), LGlow);
           LGlow.sector := @sectors[NativeInt(LGlow.sector)];
-          @LGlow.thinker._function.acp1 := @T_Glow;
+          @LGlow.thinker._function.acp1 := @TLightRoutines.T_Glow;
           TTickRoutines.P_AddThinker(@LGlow.thinker);
         end;
 
@@ -2555,7 +2555,7 @@ begin
           LFlicker := Z_Malloc(SizeOf(fireflicker_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(fireflicker_t), LFlicker);
 
-          @LFlicker.thinker._function.acp1 := @T_FireFlicker;
+          @LFlicker.thinker._function.acp1 := @TLightRoutines.T_FireFlicker;
           LFlicker.sector := @sectors[NativeInt(LFlicker.sector)];
           TTickRoutines.P_AddThinker(@LFlicker.thinker);
         end;

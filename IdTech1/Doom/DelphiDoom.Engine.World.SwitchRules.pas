@@ -783,14 +783,14 @@ begin
    138:
       begin
         // Light Turn On
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
         P_ChangeSwitchTexture(line, true);
       end;
 
    139:
       begin
         // Light Turn Off
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
         P_ChangeSwitchTexture(line, true);
       end;
   else
@@ -893,7 +893,7 @@ begin
             begin
               // Lights to brightest neighbor sector
               // 169 S1  EV_LightTurnOn(0)
-              EV_LightTurnOn(line, 0);
+              TLightRoutines.EV_LightTurnOn(line, 0);
               P_ChangeSwitchTexture(line, false);
             end;
 
@@ -901,7 +901,7 @@ begin
             begin
               // Lights to near dark
               // 170 S1  EV_LightTurnOn(35)
-              EV_LightTurnOn(line, 35);
+              TLightRoutines.EV_LightTurnOn(line, 35);
               P_ChangeSwitchTexture(line, false);
             end;
 
@@ -909,7 +909,7 @@ begin
             begin
               // Lights on full
               // 171 S1  EV_LightTurnOn(255)
-              EV_LightTurnOn(line, 255);
+              TLightRoutines.EV_LightTurnOn(line, 255);
               P_ChangeSwitchTexture(line, false);
             end;
 
@@ -917,7 +917,7 @@ begin
             begin
               // Start Lights Strobing
               // 172 S1  EV_StartLightStrobing
-              EV_StartLightStrobing(line);
+              TLightRoutines.EV_StartLightStrobing(line);
               P_ChangeSwitchTexture(line, false);
             end;
 
@@ -925,7 +925,7 @@ begin
             begin
               // Lights to Dimmest Near
               // 173 S1  EV_TurnTagLightsOff
-              EV_TurnTagLightsOff(line);
+              TLightRoutines.EV_TurnTagLightsOff(line);
               P_ChangeSwitchTexture(line, false);
             end;
 
@@ -1160,7 +1160,7 @@ begin
             begin
               // Lights to brightest neighbor sector
               // 192 SR  EV_LightTurnOn(0)
-              EV_LightTurnOn(line, 0);
+              TLightRoutines.EV_LightTurnOn(line, 0);
               P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1168,7 +1168,7 @@ begin
             begin
               // Start Lights Strobing
               // 193 SR  EV_StartLightStrobing
-              EV_StartLightStrobing(line);
+              TLightRoutines.EV_StartLightStrobing(line);
               P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1176,7 +1176,7 @@ begin
             begin
               // Lights to Dimmest Near
               // 194 SR  EV_TurnTagLightsOff
-              EV_TurnTagLightsOff(line);
+              TLightRoutines.EV_TurnTagLightsOff(line);
               P_ChangeSwitchTexture(line, true);
             end;
 
