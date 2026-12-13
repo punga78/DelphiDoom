@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit v_video;
+
+{$I Doom32.inc}
 
 interface
 
@@ -43,6 +43,7 @@ uses
 // Needed because we are refering to patches.
   r_defs,
   v_data,
+  mt_utils,
   DelphiDoom.Imaging.Intf,
   DelphiDoom.Palette.Intf,
   DelphiDoom.Engine.Texture.Intf,
@@ -53,21 +54,21 @@ uses
 // V_GetScreenWidth
 //
 //==============================================================================
-function V_GetScreenWidth(scrn: integer): integer;
+function V_GetScreenWidth(AScrn: integer): integer;
 
 //==============================================================================
 //
 // V_GetScreenHeight
 //
 //==============================================================================
-function V_GetScreenHeight(scrn: integer): integer;
+function V_GetScreenHeight(AScrn: integer): integer;
 
 //==============================================================================
 //
 // V_SetPalette
 //
 //==============================================================================
-procedure V_SetPalette(const palette: PByteArray);
+procedure V_SetPalette(const APalette: PByteArray);
 
 {$IFNDEF OPENGL}
 {$IFDEF DOOM_OR_STRIFE}
@@ -108,7 +109,7 @@ procedure V_ShutDown;
 // V_ScreensSize
 //
 //==============================================================================
-function V_ScreensSize(const scrn: integer = -1): integer;
+function V_ScreensSize(const AScrn: integer = -1): integer;
 
 //==============================================================================
 //
@@ -116,10 +117,10 @@ function V_ScreensSize(const scrn: integer = -1): integer;
 //
 //==============================================================================
 procedure V_CopyCustomScreen(
-  src: PByteArray;
-  width: integer;
-  height: integer;
-  destscrn: integer);
+  ASrc: PByteArray;
+  AWidth: integer;
+  AHeight: integer;
+  ADestscrn: integer);
 
 //==============================================================================
 //
@@ -127,15 +128,15 @@ procedure V_CopyCustomScreen(
 //
 //==============================================================================
 procedure V_CopyRect(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 
 //==============================================================================
 //
@@ -143,16 +144,16 @@ procedure V_CopyRect(
 //
 //==============================================================================
 procedure V_CopyAddRect(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean;
-  addfactor: fixed_t);
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean;
+  AAddfactor: fixed_t);
 
 //==============================================================================
 //
@@ -160,15 +161,15 @@ procedure V_CopyAddRect(
 //
 //==============================================================================
 procedure V_CopyRectTransparent(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 
 //==============================================================================
 //
@@ -176,16 +177,16 @@ procedure V_CopyRectTransparent(
 //
 //==============================================================================
 procedure V_CopyRectTransparentEx(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  destw: integer;
-  desth: integer);
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  ADestw: integer;
+  ADesth: integer);
 
 //==============================================================================
 //
@@ -193,8 +194,8 @@ procedure V_CopyRectTransparentEx(
 //
 //==============================================================================
 procedure V_CopyScreenTransparent(
-  srcscrn: integer;
-  destscrn: integer; srcoffs: integer = 0; destoffs: integer = 0; size: integer = -1);
+  ASrcscrn: integer;
+  ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1);
 
 {$IFDEF OPENGL}
 
@@ -203,8 +204,8 @@ procedure V_CopyScreenTransparent(
 // V_ShadeBackground
 //
 //==============================================================================
-procedure V_ShadeBackground(const ofs: integer = 0;
-  const count: integer = -1);
+procedure V_ShadeBackground(const AOfs: integer = 0;
+  const ACount: integer = -1);
 {$ELSE}
 
 //==============================================================================
@@ -212,8 +213,8 @@ procedure V_ShadeBackground(const ofs: integer = 0;
 // V_ShadeScreen
 //
 //==============================================================================
-procedure V_ShadeScreen(const scn: integer; const ofs: integer = 0;
-  const count: integer = -1);
+procedure V_ShadeScreen(const AScn: integer; const AOfs: integer = 0;
+  const ACount: integer = -1);
 {$ENDIF}
 
 //==============================================================================
@@ -221,43 +222,43 @@ procedure V_ShadeScreen(const scn: integer; const ofs: integer = 0;
 // V_CopyRawDataToScreen
 //
 //==============================================================================
-procedure V_CopyRawDataToScreen(scrn: integer; const lumpname: string);
+procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
 
 //==============================================================================
 //
 // V_RemoveTransparency
 //
 //==============================================================================
-procedure V_RemoveTransparency(const scn: integer; const ofs: integer;
-  const count: integer = -1);
+procedure V_RemoveTransparency(const AScn: integer; const AOfs: integer;
+  const ACount: integer = -1);
 
 //==============================================================================
 //
 // V_DrawPatch
 //
 //==============================================================================
-procedure V_DrawPatch(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean); overload;
+procedure V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean); overload;
 
 //==============================================================================
 //
 // V_DrawPatch
 //
 //==============================================================================
-procedure V_DrawPatch(x, y: integer; scrn: integer; const patchname: string; preserve: boolean); overload;
+procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const APatchname: string; APreserve: boolean); overload;
 
 //==============================================================================
 //
 // V_DrawPatch
 //
 //==============================================================================
-procedure V_DrawPatch(x, y: integer; scrn: integer; const lump: integer; preserve: boolean); overload;
+procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APreserve: boolean); overload;
 
 //==============================================================================
 //
 // V_DrawPatchTransparent
 //
 //==============================================================================
-procedure V_DrawPatchTransparent(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+procedure V_DrawPatchTransparent(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 
 {$IFNDEF OPENGL}
 
@@ -266,7 +267,7 @@ procedure V_DrawPatchTransparent(x, y: integer; scrn: integer; patch: Ppatch_t; 
 // V_DrawPatchTransparentMT
 //
 //==============================================================================
-procedure V_DrawPatchTransparentMT(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+procedure V_DrawPatchTransparentMT(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 {$ENDIF}
 
 //==============================================================================
@@ -274,63 +275,63 @@ procedure V_DrawPatchTransparentMT(x, y: integer; scrn: integer; patch: Ppatch_t
 // V_DrawPatchZoomed
 //
 //==============================================================================
-procedure V_DrawPatchZoomed(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean; fraczoom: fixed_t);
+procedure V_DrawPatchZoomed(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
 
 //==============================================================================
 //
 // V_DrawPatchFlipped
 //
 //==============================================================================
-procedure V_DrawPatchFlipped(x, y: integer; scrn: integer; patch: Ppatch_t);
+procedure V_DrawPatchFlipped(AX, AY: integer; AScrn: integer; APatch: Ppatch_t);
 
 //==============================================================================
 //
 // V_DrawPatchFullScreenTMP320x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(p: Ppatch_t); overload;
+procedure V_DrawPatchFullScreenTMP320x200(AP: Ppatch_t); overload;
 
 //==============================================================================
 //
 // V_DrawPatchFullScreenTMP320x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(const pname: string); overload;
+procedure V_DrawPatchFullScreenTMP320x200(const APname: string); overload;
 
 //==============================================================================
 //
 // V_DrawPatchFullScreenTMP320x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(const lump: integer); overload;
+procedure V_DrawPatchFullScreenTMP320x200(const ALump: integer); overload;
 
 //==============================================================================
 //
 // V_DrawPatchFullScreenTMP426x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(p: Ppatch_t); overload;
+procedure V_DrawPatchFullScreenTMP426x200(AP: Ppatch_t); overload;
 
 //==============================================================================
 //
 // V_DrawPatchFullScreenTMP426x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(const pname: string); overload;
+procedure V_DrawPatchFullScreenTMP426x200(const APname: string); overload;
 
 //==============================================================================
 //
 // V_DrawPatchFullScreenTMP426x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(const lump: integer); overload;
+procedure V_DrawPatchFullScreenTMP426x200(const ALump: integer); overload;
 
 //==============================================================================
 //
 // V_PageDrawer
 //
 //==============================================================================
-procedure V_PageDrawer(const pagename: string);
+procedure V_PageDrawer(const APagename: string);
 
 //==============================================================================
 // V_DrawBlock
@@ -357,21 +358,21 @@ procedure V_PageDrawer(const pagename: string);
 // V_PreserveX
 //
 //==============================================================================
-function V_PreserveX(const x: integer): integer; overload;
+function V_PreserveX(const AX: integer): integer; overload;
 
 //==============================================================================
 //
 // V_PreserveX
 //
 //==============================================================================
-function V_PreserveX(const SCN: integer; const x: integer): integer; overload;
+function V_PreserveX(const ASCN: integer; const AX: integer): integer; overload;
 
 //==============================================================================
 //
 // V_PreserveY
 //
 //==============================================================================
-function V_PreserveY(const y: integer): integer;
+function V_PreserveY(const AY: integer): integer;
 
 {$IFDEF OPENGL}
 
@@ -380,14 +381,14 @@ function V_PreserveY(const y: integer): integer;
 // V_PreserveGLX
 //
 //==============================================================================
-function V_PreserveGLX(const x: integer): integer;
+function V_PreserveGLX(const AX: integer): integer;
 
 //==============================================================================
 //
 // V_PreserveGLY
 //
 //==============================================================================
-function V_PreserveGLY(const y: integer): integer;
+function V_PreserveGLY(const AY: integer): integer;
 {$ENDIF}
 
 //==============================================================================
@@ -395,35 +396,35 @@ function V_PreserveGLY(const y: integer): integer;
 // V_PreserveW
 //
 //==============================================================================
-function V_PreserveW(const x: integer; const w: integer): integer; overload;
+function V_PreserveW(const AX: integer; const AW: integer): integer; overload;
 
 //==============================================================================
 //
 // V_PreserveW
 //
 //==============================================================================
-function V_PreserveW(const SCN: integer; const x: integer; const w: integer): integer; overload;
+function V_PreserveW(const ASCN: integer; const AX: integer; const AW: integer): integer; overload;
 
 //==============================================================================
 //
 // V_PreserveH
 //
 //==============================================================================
-function V_PreserveH(const y: integer; const h: integer): integer;
+function V_PreserveH(const AY: integer; const AH: integer): integer;
 
 //==============================================================================
 //
 // V_NeedsPreserve
 //
 //==============================================================================
-function V_NeedsPreserve(const destscrn, srcscrn: integer): boolean; overload;
+function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer): boolean; overload;
 
 //==============================================================================
 //
 // V_NeedsPreserve
 //
 //==============================================================================
-function V_NeedsPreserve(const destscrn, srcscrn: integer; preserve: boolean): boolean; overload;
+function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer; APreserve: boolean): boolean; overload;
 
 //==============================================================================
 //
@@ -437,7 +438,7 @@ procedure V_CalcPreserveTables;
 // V_TileScreen8
 //
 //==============================================================================
-function V_TileScreen8(const lumpname: string; const dstscn: integer): boolean;
+function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
 
 const
   GAMMASIZE = 5;
@@ -487,7 +488,7 @@ procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScree
 // The 64x64 flat of a lump of any size of flat
 //
 //==============================================================================
-function V_ShrinkFlatTo64x64(const fin: Pointer; const sz: Integer; const fout: Pointer): Boolean;
+function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean;
 
 //==============================================================================
 //
@@ -495,7 +496,8 @@ function V_ShrinkFlatTo64x64(const fin: Pointer; const sz: Integer; const fout: 
 // Scales an 8 bit buffer: FData is replaced by the new one
 //
 //==============================================================================
-procedure V_ScaleBuffer8(var FData: pointer; const FWidth, FHeight: integer; const AWidth, AHeight: integer);
+procedure V_ScaleBuffer8(var AData: pointer; const ASourceWidth, ASourceHeight: integer;
+  const AWidth, AHeight: integer);
 
 //==============================================================================
 //
@@ -528,16 +530,16 @@ var
 // V_FindAproxColorIndex
 //
 //==============================================================================
-function V_FindAproxColorIndex(const pal: PLongWordArray; const c: LongWord;
-  const start: integer = 0; const finish: integer = 255): integer;
+function V_FindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
+  const AStart: integer = 0; const AFinish: integer = 255): integer;
 
 //==============================================================================
 //
 // V_FindAproxColorIndexExcluding
 //
 //==============================================================================
-function V_FindAproxColorIndexExcluding(const pal: PLongWordArray; const c: LongWord;
-  const start: integer = 0; const finish: integer = 255; const exclude: integer = -1): integer;
+function V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: LongWord;
+  const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer;
 
 //==============================================================================
 //
@@ -563,12 +565,375 @@ var
   intermissionstretch: boolean = true;
   statusbarstretch: boolean = true;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TVideoRoutines = class sealed
+  strict private
+    class procedure V_CopyCustomScreen8(
+      AScrA: PByteArray;
+      AWidth: integer;
+      AHeight: integer;
+      ADestscrn: integer); static;
+    class procedure V_CopyCustomScreen32(
+      AScrA: PByteArray;
+      AWidth: integer;
+      AHeight: integer); static;
+    class procedure V_CopyRect8(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      APreserve: boolean); static;
+    class procedure V_CopyRect8_MT(
+      AIdx, ANumidxs: integer;
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      APreserve: boolean); static;
+    class procedure V_CopyRect32(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      APreserve: boolean); static;
+    class procedure V_CopyRect32_MT(
+      AIdx, ANumidxs: integer;
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      APreserve: boolean); static;
+    class function V_CopyRect8_thr(AP: iterator_p): integer; stdcall; static;
+    class function V_CopyRect32_thr(AP: iterator_p): integer; stdcall; static;
+    class procedure V_CopyRectTransparent8(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      APreserve: boolean); static;
+    class procedure V_CopyRectTransparent8_MT(
+      AIdx, ANumidxs: integer;
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      APreserve: boolean); static;
+    class procedure V_CopyRectTransparent32(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      APreserve: boolean); static;
+    class procedure V_CopyRectTransparent32_MT(
+      AIdx, ANumidxs: integer;
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      APreserve: boolean); static;
+    class function V_CopyRectTransparent8_thr(AIt: iterator_p): integer; stdcall; static;
+    class function V_CopyRectTransparent32_thr(AIt: iterator_p): integer; stdcall; static;
+    class procedure V_CopyRectTransparentEx8(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      ADestw: integer;
+      ADesth: integer); static;
+    class procedure V_CopyRectTransparentEx8_MT(
+      AIdx, ANumidxs: integer;
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      ADestw: integer;
+      ADesth: integer); static;
+    class procedure V_CopyRectTransparentEx32(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestw: integer;
+      ADesth: integer); static;
+    class procedure V_CopyRectTransparentEx32_MT(
+      AIdx, ANumidxs: integer;
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestw: integer;
+      ADesth: integer); static;
+    class function V_CopyRectTransparentEx8_thr(AIt: iterator_p): integer; stdcall; static;
+    class function V_CopyRectTransparentEx32_thr(AIt: iterator_p): integer; stdcall; static;
+    class procedure V_CopyScreenTransparent8(
+      ASrcscrn: integer;
+      ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1); static;
+    class procedure V_CopyScreenTransparent32(
+      ASrcscrn: integer;
+      ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1); static;
+    class procedure V_DrawPatch8(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean); static;
+    class procedure V_DrawPatch32(AX, AY: integer; APatch: Ppatch_t; APreserve: boolean); static;
+{$IFNDEF OPENGL}
+    class procedure V_DrawPatchTransparent8_Index(AIdx, ANumidxs: integer;
+      AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean); static;
+    class procedure V_DrawPatchTransparent8(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
+      static;
+    class procedure V_DrawPatchTransparent8_MT(
+      AIdx, ANumidxs: integer;
+      AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean); static;
+{$ENDIF}
+    class procedure V_DrawPatchTransparent32_Index(AIdx, ANumidxs: integer; AX, AY: integer; APatch: Ppatch_t;
+      APreserve: boolean); static;
+    class procedure V_DrawPatchTransparent32(AX, AY: integer; APatch: Ppatch_t; APreserve: boolean); static;
+{$IFNDEF OPENGL}
+    class procedure V_DrawPatchTransparent32_MT(
+      AIdx, ANumidxs: integer;
+      AX, AY: integer; APatch: Ppatch_t; APreserve: boolean); static;
+{$ENDIF}
+{$IFNDEF OPENGL}
+    class function V_DrawPatchTransparent8_thr(AP: iterator_p): integer; stdcall; static;
+    class function V_DrawPatchTransparent32_thr(AP: iterator_p): integer; stdcall; static;
+{$ENDIF}
+    class procedure V_DrawPatchZoomed8(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean;
+      AFraczoom: fixed_t); static;
+    class procedure V_DrawPatchZoomed32(AX, AY: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
+      static;
+    class procedure V_InitDefaultPalette; static;
+  public
+    /// <summary>Width of a screen buffer</summary>
+    class function V_GetScreenWidth(AScrn: integer): integer; static;
+    /// <summary>Height of a screen buffer</summary>
+    class function V_GetScreenHeight(AScrn: integer): integer; static;
+    /// <summary>Converts the palette used to draw on the 32 bit frame</summary>
+    class procedure V_SetPalette(const APalette: PByteArray); static;
+{$IFNDEF OPENGL}
+{$IFDEF DOOM_OR_STRIFE}
+    /// <summary>Converts the palette through the custom colormap</summary>
+    class procedure V_CalcColorMapPalette; static;
+{$ENDIF}
+{$ENDIF}
+    /// <summary>Allocates the screen buffers</summary>
+    class procedure V_Init; static;
+    /// <summary>Recreates the screen buffers</summary>
+    class procedure V_ReInit; static;
+    /// <summary>Frees the screen buffers</summary>
+    class procedure V_ShutDown; static;
+    /// <summary>Size in bytes of one screen buffer, or of all of them</summary>
+    class function V_ScreensSize(const AScrn: integer = -1): integer; static;
+    /// <summary>Stretches a buffer of any size over a screen</summary>
+    class procedure V_CopyCustomScreen(
+      ASrc: PByteArray;
+      AWidth: integer;
+      AHeight: integer;
+      ADestscrn: integer); static;
+    /// <summary>Copies a rectangle between screens</summary>
+    class procedure V_CopyRect(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      APreserve: boolean); static;
+    /// <summary>Copies a rectangle blending it with the destination</summary>
+    class procedure V_CopyAddRect(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      APreserve: boolean;
+      AAddfactor: fixed_t); static;
+    /// <summary>Copies a rectangle skipping the transparent pixels</summary>
+    class procedure V_CopyRectTransparent(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      APreserve: boolean); static;
+    /// <summary>Copies a rectangle to a destination of another size, skipping the transparent pixels</summary>
+    class procedure V_CopyRectTransparentEx(
+      ASrcx: integer;
+      ASrcy: integer;
+      ASrcscrn: integer;
+      AWidth: integer;
+      AHeight: integer;
+      ADestx: integer;
+      ADesty: integer;
+      ADestscrn: integer;
+      ADestw: integer;
+      ADesth: integer); static;
+    /// <summary>Copies a screen skipping the transparent pixels</summary>
+    class procedure V_CopyScreenTransparent(
+      ASrcscrn: integer;
+      ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1); static;
+{$IFDEF OPENGL}
+    /// <summary>Darkens the background</summary>
+    class procedure V_ShadeBackground(const AOfs: integer = 0;
+      const ACount: integer = -1); static;
+{$ELSE}
+    /// <summary>Darkens a screen</summary>
+    class procedure V_ShadeScreen(const AScn: integer; const AOfs: integer = 0;
+      const ACount: integer = -1); static;
+{$ENDIF}
+    /// <summary>Copies a 320x200 lump to a screen</summary>
+    class procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string); static;
+    /// <summary>Replaces the transparent index of a screen with the nearest black</summary>
+    class procedure V_RemoveTransparency(const AScn: integer; const AOfs: integer;
+      const ACount: integer = -1); static;
+    /// <summary>Draws a patch on a screen</summary>
+    class procedure V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean); overload;
+      static;
+    /// <summary>Draws a patch on a screen</summary>
+    class procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const APatchname: string; APreserve: boolean);
+      overload; static;
+    /// <summary>Draws a patch on a screen</summary>
+    class procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APreserve: boolean); overload;
+      static;
+    /// <summary>Draws a patch with transparency</summary>
+    class procedure V_DrawPatchTransparent(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
+      static;
+{$IFNDEF OPENGL}
+    /// <summary>Draws a patch with transparency using the worker threads</summary>
+    class procedure V_DrawPatchTransparentMT(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
+      static;
+{$ENDIF}
+    /// <summary>Draws a patch scaled by a factor</summary>
+    class procedure V_DrawPatchZoomed(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean;
+      AFraczoom: fixed_t); static;
+    /// <summary>Draws a patch mirrored horizontally</summary>
+    class procedure V_DrawPatchFlipped(AX, AY: integer; AScrn: integer; APatch: Ppatch_t); static;
+    /// <summary>Draws a full screen patch on the 320x200 temporary screen</summary>
+    class procedure V_DrawPatchFullScreenTMP320x200(AP: Ppatch_t); overload; static;
+    /// <summary>Draws a full screen patch on the 320x200 temporary screen</summary>
+    class procedure V_DrawPatchFullScreenTMP320x200(const APname: string); overload; static;
+    /// <summary>Draws a full screen patch on the 320x200 temporary screen</summary>
+    class procedure V_DrawPatchFullScreenTMP320x200(const ALump: integer); overload; static;
+    /// <summary>Draws a full screen patch on the 426x200 temporary screen</summary>
+    class procedure V_DrawPatchFullScreenTMP426x200(AP: Ppatch_t); overload; static;
+    /// <summary>Draws a full screen patch on the 426x200 temporary screen</summary>
+    class procedure V_DrawPatchFullScreenTMP426x200(const APname: string); overload; static;
+    /// <summary>Draws a full screen patch on the 426x200 temporary screen</summary>
+    class procedure V_DrawPatchFullScreenTMP426x200(const ALump: integer); overload; static;
+    /// <summary>Draws a full screen page</summary>
+    class procedure V_PageDrawer(const APagename: string); static;
+    /// <summary>Maps a 320x200 x coordinate to the screen</summary>
+    class function V_PreserveX(const AX: integer): integer; overload; static;
+    /// <summary>Maps a 320x200 x coordinate to the screen</summary>
+    class function V_PreserveX(const ASCN: integer; const AX: integer): integer; overload; static;
+    /// <summary>Maps a 320x200 y coordinate to the screen</summary>
+    class function V_PreserveY(const AY: integer): integer; static;
+{$IFDEF OPENGL}
+    /// <summary>Maps a screen x coordinate to the OpenGL surface</summary>
+    class function V_PreserveGLX(const AX: integer): integer; static;
+    /// <summary>Maps a screen y coordinate to the OpenGL surface</summary>
+    class function V_PreserveGLY(const AY: integer): integer; static;
+{$ENDIF}
+    /// <summary>Maps a 320x200 width to the screen</summary>
+    class function V_PreserveW(const AX: integer; const AW: integer): integer; overload; static;
+    /// <summary>Maps a 320x200 width to the screen</summary>
+    class function V_PreserveW(const ASCN: integer; const AX: integer; const AW: integer): integer; overload; static;
+    /// <summary>Maps a 320x200 height to the screen</summary>
+    class function V_PreserveH(const AY: integer; const AH: integer): integer; static;
+    /// <summary>True when the two screens have different sizes</summary>
+    class function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer): boolean; overload; static;
+    /// <summary>True when the two screens have different sizes</summary>
+    class function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer; APreserve: boolean): boolean; overload; static;
+    /// <summary>Computes the tables that map 320x200 coordinates</summary>
+    class procedure V_CalcPreserveTables; static;
+    /// <summary>Fills a screen with a flat or a patch</summary>
+    class function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean; static;
+    /// <summary>Fills gammatable from the given tables</summary>
+    class procedure V_ConfigureGamma(const ATables: IGammaTables); static;
+    /// <summary>Receives the flat shrinker from the composition root</summary>
+    class procedure V_ConfigureFlatShrink(const AShrinker: IImagingFlatShrinker); static;
+    /// <summary>Receives the external textures of the full screen pages</summary>
+    class procedure V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures); static;
+    /// <summary>Receives the page drawer and the screen filler</summary>
+    class procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen); static;
+    /// <summary>Builds the 64x64 flat of a flat lump of any size</summary>
+    class function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean; static;
+    /// <summary>Replaces an 8 bit buffer with a scaled copy</summary>
+    class procedure V_ScaleBuffer8(var AData: pointer; const ASourceWidth, ASourceHeight: integer;
+      const AWidth, AHeight: integer); static;
+    /// <summary>Initializes the external textures</summary>
+    class procedure V_InitDrawTextures; static;
+    /// <summary>Frees the external textures</summary>
+    class procedure V_ShutDownDrawTextures; static;
+    /// <summary>Index of the palette color nearest to a color</summary>
+    class function V_FindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
+      const AStart: integer = 0; const AFinish: integer = 255): integer; static;
+    /// <summary>As V_FindAproxColorIndex, skipping one index</summary>
+    class function V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: LongWord;
+      const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer; static;
+    /// <summary>Stretches a 4:3 page over a wide screen</summary>
+    class procedure V_FullScreenStretch; static;
+{$IFDEF DOOM}
+    /// <summary>Stretches the status bar over a wide screen</summary>
+    class procedure V_StatusBarStretch; static;
+{$ENDIF}
+  end;
+
 implementation
 
 uses
   i_system,
   am_map,
-  mt_utils,
   psi_overlay,
   DelphiDoom.ScriptHost.Overlay.Drawer,
   r_hires,
@@ -604,22 +969,406 @@ uses
   w_wad,
   z_zone;
 
+type
+  th_copyrect_t = record // stile-ok: S06 historic record name
+    srcx: integer;
+    srcy: integer;
+    srcscrn: integer;
+    width: integer;
+    height: integer;
+    destx: integer;
+    desty: integer;
+    destscrn: integer;
+    preserve: boolean;
+  end;
+  th_copyrect_p = ^th_copyrect_t;
+
+
+type
+  th_copyrecttransparent8_t = record // stile-ok: S06 historic record name
+    srcx: integer;
+    srcy: integer;
+    srcscrn: integer;
+    width: integer;
+    height: integer;
+    destx: integer;
+    desty: integer;
+    destscrn: integer;
+    preserve: boolean;
+  end;
+  th_copyrecttransparent8_p = ^th_copyrecttransparent8_t;
+
+  th_copyrecttransparent32_t = record // stile-ok: S06 historic record name
+    srcx: integer;
+    srcy: integer;
+    srcscrn: integer;
+    width: integer;
+    height: integer;
+    destx: integer;
+    desty: integer;
+    preserve: boolean;
+  end;
+  th_copyrecttransparent32_p = ^th_copyrecttransparent32_t;
+
+
+type
+  th_copyrecttransparentex8_t = record // stile-ok: S06 historic record name
+    srcx: integer;
+    srcy: integer;
+    srcscrn: integer;
+    width: integer;
+    height: integer;
+    destx: integer;
+    desty: integer;
+    destscrn: integer;
+    destw: integer;
+    desth: integer;
+  end;
+  th_copyrecttransparentex8_p = ^th_copyrecttransparentex8_t;
+
+  th_copyrecttransparentex32_t = record // stile-ok: S06 historic record name
+    srcx: integer;
+    srcy: integer;
+    srcscrn: integer;
+    width: integer;
+    height: integer;
+    destx: integer;
+    desty: integer;
+    destw: integer;
+    desth: integer;
+  end;
+  th_copyrecttransparentex32_p = ^th_copyrecttransparentex32_t;
+
+
+function V_GetScreenWidth(AScrn: integer): integer;
+begin
+  Result := TVideoRoutines.V_GetScreenWidth(AScrn);
+end;
+
+function V_GetScreenHeight(AScrn: integer): integer;
+begin
+  Result := TVideoRoutines.V_GetScreenHeight(AScrn);
+end;
+
+procedure V_SetPalette(const APalette: PByteArray);
+begin
+  TVideoRoutines.V_SetPalette(APalette);
+end;
+
+{$IFNDEF OPENGL}
+{$IFDEF DOOM_OR_STRIFE}
+procedure V_CalcColorMapPalette;
+begin
+  TVideoRoutines.V_CalcColorMapPalette;
+end;
+
+{$ENDIF}
+{$ENDIF}
+
+procedure V_Init;
+begin
+  TVideoRoutines.V_Init;
+end;
+
+procedure V_ReInit;
+begin
+  TVideoRoutines.V_ReInit;
+end;
+
+procedure V_ShutDown;
+begin
+  TVideoRoutines.V_ShutDown;
+end;
+
+function V_ScreensSize(const AScrn: integer): integer;
+begin
+  Result := TVideoRoutines.V_ScreensSize(AScrn);
+end;
+
+procedure V_CopyCustomScreen(ASrc: PByteArray; AWidth: integer; AHeight: integer; ADestscrn: integer);
+begin
+  TVideoRoutines.V_CopyCustomScreen(ASrc, AWidth, AHeight, ADestscrn);
+end;
+
+procedure V_CopyRect(
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
+    ADesty: integer; ADestscrn: integer; APreserve: boolean);
+begin
+  TVideoRoutines.V_CopyRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
+end;
+
+procedure V_CopyAddRect(
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
+    ADesty: integer; ADestscrn: integer; APreserve: boolean; AAddfactor: fixed_t);
+begin
+  TVideoRoutines.V_CopyAddRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve,
+    AAddfactor);
+end;
+
+procedure V_CopyRectTransparent(
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
+    ADesty: integer; ADestscrn: integer; APreserve: boolean);
+begin
+  TVideoRoutines.V_CopyRectTransparent(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
+end;
+
+procedure V_CopyRectTransparentEx(
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
+    ADesty: integer; ADestscrn: integer; ADestw: integer; ADesth: integer);
+begin
+  TVideoRoutines.V_CopyRectTransparentEx(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, ADestw,
+    ADesth);
+end;
+
+procedure V_CopyScreenTransparent(
+  ASrcscrn: integer; ADestscrn: integer; ASrcoffs: integer; ADestoffs: integer; ASize: integer);
+begin
+  TVideoRoutines.V_CopyScreenTransparent(ASrcscrn, ADestscrn, ASrcoffs, ADestoffs, ASize);
+end;
+
+{$IFDEF OPENGL}
+procedure V_ShadeBackground(const AOfs: integer; const ACount: integer);
+begin
+  TVideoRoutines.V_ShadeBackground(AOfs, ACount);
+end;
+
+{$ELSE}
+procedure V_ShadeScreen(const AScn: integer; const AOfs: integer; const ACount: integer);
+begin
+  TVideoRoutines.V_ShadeScreen(AScn, AOfs, ACount);
+end;
+
+{$ENDIF}
+
+procedure V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
+begin
+  TVideoRoutines.V_CopyRawDataToScreen(AScrn, ALumpname);
+end;
+
+procedure V_RemoveTransparency(const AScn: integer; const AOfs: integer; const ACount: integer);
+begin
+  TVideoRoutines.V_RemoveTransparency(AScn, AOfs, ACount);
+end;
+
+procedure V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
+begin
+  TVideoRoutines.V_DrawPatch(AX, AY, AScrn, APatch, APreserve);
+end;
+
+procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const APatchname: string; APreserve: boolean);
+begin
+  TVideoRoutines.V_DrawPatch(AX, AY, AScrn, APatchname, APreserve);
+end;
+
+procedure V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APreserve: boolean);
+begin
+  TVideoRoutines.V_DrawPatch(AX, AY, AScrn, ALump, APreserve);
+end;
+
+procedure V_DrawPatchTransparent(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
+begin
+  TVideoRoutines.V_DrawPatchTransparent(AX, AY, AScrn, APatch, APreserve);
+end;
+
+{$IFNDEF OPENGL}
+procedure V_DrawPatchTransparentMT(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
+begin
+  TVideoRoutines.V_DrawPatchTransparentMT(AX, AY, AScrn, APatch, APreserve);
+end;
+
+{$ENDIF}
+
+procedure V_DrawPatchZoomed(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
+begin
+  TVideoRoutines.V_DrawPatchZoomed(AX, AY, AScrn, APatch, APreserve, AFraczoom);
+end;
+
+procedure V_DrawPatchFlipped(AX, AY: integer; AScrn: integer; APatch: Ppatch_t);
+begin
+  TVideoRoutines.V_DrawPatchFlipped(AX, AY, AScrn, APatch);
+end;
+
+procedure V_DrawPatchFullScreenTMP320x200(AP: Ppatch_t);
+begin
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(AP);
+end;
+
+procedure V_DrawPatchFullScreenTMP320x200(const APname: string);
+begin
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(APname);
+end;
+
+procedure V_DrawPatchFullScreenTMP320x200(const ALump: integer);
+begin
+  TVideoRoutines.V_DrawPatchFullScreenTMP320x200(ALump);
+end;
+
+procedure V_DrawPatchFullScreenTMP426x200(AP: Ppatch_t);
+begin
+  TVideoRoutines.V_DrawPatchFullScreenTMP426x200(AP);
+end;
+
+procedure V_DrawPatchFullScreenTMP426x200(const APname: string);
+begin
+  TVideoRoutines.V_DrawPatchFullScreenTMP426x200(APname);
+end;
+
+procedure V_DrawPatchFullScreenTMP426x200(const ALump: integer);
+begin
+  TVideoRoutines.V_DrawPatchFullScreenTMP426x200(ALump);
+end;
+
+procedure V_PageDrawer(const APagename: string);
+begin
+  TVideoRoutines.V_PageDrawer(APagename);
+end;
+
+function V_PreserveX(const AX: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveX(AX);
+end;
+
+function V_PreserveX(const ASCN: integer; const AX: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveX(ASCN, AX);
+end;
+
+function V_PreserveY(const AY: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveY(AY);
+end;
+
+{$IFDEF OPENGL}
+function V_PreserveGLX(const AX: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveGLX(AX);
+end;
+
+function V_PreserveGLY(const AY: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveGLY(AY);
+end;
+
+{$ENDIF}
+
+function V_PreserveW(const AX: integer; const AW: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveW(AX, AW);
+end;
+
+function V_PreserveW(const ASCN: integer; const AX: integer; const AW: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveW(ASCN, AX, AW);
+end;
+
+function V_PreserveH(const AY: integer; const AH: integer): integer;
+begin
+  Result := TVideoRoutines.V_PreserveH(AY, AH);
+end;
+
+function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer): boolean;
+begin
+  Result := TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn);
+end;
+
+function V_NeedsPreserve(const ADestscrn, ASrcscrn: integer; APreserve: boolean): boolean;
+begin
+  Result := TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn, APreserve);
+end;
+
+procedure V_CalcPreserveTables;
+begin
+  TVideoRoutines.V_CalcPreserveTables;
+end;
+
+function V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
+begin
+  Result := TVideoRoutines.V_TileScreen8(ALumpname, ADstscn);
+end;
+
+procedure V_ConfigureGamma(const ATables: IGammaTables);
+begin
+  TVideoRoutines.V_ConfigureGamma(ATables);
+end;
+
+procedure V_ConfigureFlatShrink(const AShrinker: IImagingFlatShrinker);
+begin
+  TVideoRoutines.V_ConfigureFlatShrink(AShrinker);
+end;
+
+procedure V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
+begin
+  TVideoRoutines.V_ConfigureDrawTextures(ADrawTextures);
+end;
+
+procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
+begin
+  TVideoRoutines.V_ConfigurePages(APageDrawer, ATileScreen);
+end;
+
+function V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean;
+begin
+  Result := TVideoRoutines.V_ShrinkFlatTo64x64(AFin, ASz, AFout);
+end;
+
+procedure V_ScaleBuffer8(var AData: pointer; const ASourceWidth, ASourceHeight: integer;
+  const AWidth, AHeight: integer);
+begin
+  TVideoRoutines.V_ScaleBuffer8(AData, ASourceWidth, ASourceHeight, AWidth, AHeight);
+end;
+
+procedure V_InitDrawTextures;
+begin
+  TVideoRoutines.V_InitDrawTextures;
+end;
+
+procedure V_ShutDownDrawTextures;
+begin
+  TVideoRoutines.V_ShutDownDrawTextures;
+end;
+
+function V_FindAproxColorIndex(
+  const APal: PLongWordArray; const AC: LongWord; const AStart: integer; const AFinish: integer): integer;
+begin
+  Result := TVideoRoutines.V_FindAproxColorIndex(APal, AC, AStart, AFinish);
+end;
+
+function V_FindAproxColorIndexExcluding(
+  const APal: PLongWordArray; const AC: LongWord; const AStart: integer; const AFinish: integer;
+    const AExclude: integer): integer;
+begin
+  Result := TVideoRoutines.V_FindAproxColorIndexExcluding(APal, AC, AStart, AFinish, AExclude);
+end;
+
+procedure V_FullScreenStretch;
+begin
+  TVideoRoutines.V_FullScreenStretch;
+end;
+
+{$IFDEF DOOM}
+procedure V_StatusBarStretch;
+begin
+  TVideoRoutines.V_StatusBarStretch;
+end;
+
+{$ENDIF}
+
 //==============================================================================
 //
 // V_ConfigureGamma
 //
 //==============================================================================
-procedure V_ConfigureGamma(const ATables: IGammaTables);
+class procedure TVideoRoutines.V_ConfigureGamma(const ATables: IGammaTables);
 var
-  level: integer;
-  row: TArray<Byte>;
+  LLevel: integer;
+  LRow: TArray<Byte>;
 begin
   if ATables.LevelCount <> GAMMASIZE then
     I_Error('V_ConfigureGamma(): %d gamma levels instead of %d', [ATables.LevelCount, GAMMASIZE]);
-  for level := 0 to GAMMASIZE - 1 do
+  for LLevel := 0 to GAMMASIZE - 1 do
   begin
-    row := ATables.Table(level);
-    memcpy(@gammatable[level, 0], @row[0], 256);
+    LRow := ATables.Table(LLevel);
+    memcpy(@gammatable[LLevel, 0], @LRow[0], 256);
   end;
 end;
 
@@ -633,7 +1382,7 @@ var
 // V_ConfigurePages
 //
 //==============================================================================
-procedure V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
+class procedure TVideoRoutines.V_ConfigurePages(const APageDrawer: IVideoPageDrawer; const ATileScreen: IVideoTileScreen);
 begin
   page_drawer := APageDrawer;
   tile_screen := ATileScreen;
@@ -644,7 +1393,7 @@ end;
 // V_ConfigureDrawTextures
 //
 //==============================================================================
-procedure V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
+class procedure TVideoRoutines.V_ConfigureDrawTextures(const ADrawTextures: IEngineDrawTextures);
 begin
   draw_textures := ADrawTextures;
 end;
@@ -654,9 +1403,9 @@ end;
 // V_InitDrawTextures
 //
 //==============================================================================
-procedure V_InitDrawTextures;
+class procedure TVideoRoutines.V_InitDrawTextures;
 begin
-  if draw_textures = nil then
+  if not Assigned(draw_textures) then
     I_Error('V_InitDrawTextures(): the draw textures are not configured');
   draw_textures.Initialize;
 end;
@@ -666,9 +1415,9 @@ end;
 // V_ShutDownDrawTextures
 //
 //==============================================================================
-procedure V_ShutDownDrawTextures;
+class procedure TVideoRoutines.V_ShutDownDrawTextures;
 begin
-  if draw_textures <> nil then
+  if Assigned(draw_textures) then
     draw_textures.ShutDown;
 end;
 var
@@ -679,7 +1428,7 @@ var
 // V_ConfigureFlatShrink
 //
 //==============================================================================
-procedure V_ConfigureFlatShrink(const AShrinker: IImagingFlatShrinker);
+class procedure TVideoRoutines.V_ConfigureFlatShrink(const AShrinker: IImagingFlatShrinker);
 begin
   flat_shrinker := AShrinker;
 end;
@@ -691,23 +1440,23 @@ end;
 // of r_flatinfo.pas)
 //
 //==============================================================================
-function V_ShrinkFlatTo64x64(const fin: Pointer; const sz: Integer; const fout: Pointer): Boolean;
+class function TVideoRoutines.V_ShrinkFlatTo64x64(const AFin: Pointer; const ASz: Integer; const AFout: Pointer): Boolean;
 var
-  flat: TArray<Byte>;
-  shrunk: TArray<Byte>;
+  LFlat: TArray<Byte>;
+  LShrunk: TArray<Byte>;
 begin
   result := false;
-  if flat_shrinker = nil then
+  if not Assigned(flat_shrinker) then
     I_Error('V_ShrinkFlatTo64x64(): the images are not configured (ComposeEngine was not called)');
 
-  if sz <= 0 then
+  if ASz <= 0 then
     exit;
 
-  SetLength(flat, sz);
-  Move(fin^, flat[0], sz);
-  if flat_shrinker.Shrink(flat, shrunk) then
+  SetLength(LFlat, ASz);
+  Move(AFin^, LFlat[0], ASz);
+  if flat_shrinker.Shrink(LFlat, LShrunk) then
   begin
-    Move(shrunk[0], fout^, Length(shrunk));
+    Move(LShrunk[0], AFout^, Length(LShrunk));
     result := true;
   end;
 end;
@@ -723,10 +1472,10 @@ var
 // V_NeedsPreserve
 //
 //==============================================================================
-function V_NeedsPreserve(const destscrn, srcscrn: integer): boolean; overload;
+class function TVideoRoutines.V_NeedsPreserve(const ADestscrn, ASrcscrn: integer): boolean;
 begin
-  result := (V_GetScreenWidth(srcscrn) <> V_GetScreenWidth(destscrn)) or
-            (V_GetScreenHeight(srcscrn) <> V_GetScreenHeight(destscrn));
+  result := (V_GetScreenWidth(ASrcscrn) <> V_GetScreenWidth(ADestscrn)) or
+            (V_GetScreenHeight(ASrcscrn) <> V_GetScreenHeight(ADestscrn));
 end;
 
 //==============================================================================
@@ -734,9 +1483,9 @@ end;
 // V_NeedsPreserve
 //
 //==============================================================================
-function V_NeedsPreserve(const destscrn, srcscrn: integer; preserve: boolean): boolean; overload;
+class function TVideoRoutines.V_NeedsPreserve(const ADestscrn, ASrcscrn: integer; APreserve: boolean): boolean;
 begin
-  result := preserve and V_NeedsPreserve(destscrn, srcscrn);
+  result := APreserve and V_NeedsPreserve(ADestscrn, ASrcscrn);
 end;
 
 //==============================================================================
@@ -745,9 +1494,9 @@ end;
 // preserve x coordinates
 //
 //==============================================================================
-function V_PreserveX(const x: integer): integer;
+class function TVideoRoutines.V_PreserveX(const AX: integer): integer;
 begin
-  result := preservetables.MapX(x);
+  result := preservetables.MapX(AX);
 end;
 
 //==============================================================================
@@ -756,9 +1505,9 @@ end;
 // preserve x coordinates
 //
 //==============================================================================
-function V_PreserveX(const SCN: integer; const x: integer): integer;
+class function TVideoRoutines.V_PreserveX(const ASCN: integer; const AX: integer): integer;
 begin
-  result := preservetables.MapX(V_GetScreenWidth(SCN), x);
+  result := preservetables.MapX(V_GetScreenWidth(ASCN), AX);
 end;
 
 //==============================================================================
@@ -767,9 +1516,9 @@ end;
 // preserve y coordinates
 //
 //==============================================================================
-function V_PreserveY(const y: integer): integer;
+class function TVideoRoutines.V_PreserveY(const AY: integer): integer;
 begin
-  result := preservetables.MapY(y);
+  result := preservetables.MapY(AY);
 end;
 
 {$IFDEF OPENGL}
@@ -779,9 +1528,9 @@ end;
 // V_PreserveGLX
 //
 //==============================================================================
-function V_PreserveGLX(const x: integer): integer;
+class function TVideoRoutines.V_PreserveGLX(const AX: integer): integer;
 begin
-  result := Round(x * GLDRAWWIDTH / SCREENWIDTH);
+  result := Round(AX * GLDRAWWIDTH / SCREENWIDTH);
 end;
 
 //==============================================================================
@@ -789,9 +1538,9 @@ end;
 // V_PreserveGLY
 //
 //==============================================================================
-function V_PreserveGLY(const y: integer): integer;
+class function TVideoRoutines.V_PreserveGLY(const AY: integer): integer;
 begin
-  result := Round(y * GLDRAWHEIGHT / SCREENHEIGHT);
+  result := Round(AY * GLDRAWHEIGHT / SCREENHEIGHT);
 end;
 {$ENDIF}
 
@@ -801,9 +1550,9 @@ end;
 // preserve width coordinates
 //
 //==============================================================================
-function V_PreserveW(const x: integer; const w: integer): integer;
+class function TVideoRoutines.V_PreserveW(const AX: integer; const AW: integer): integer;
 begin
-  result := V_PreserveX(x + w) - V_PreserveX(x);
+  result := V_PreserveX(AX + AW) - V_PreserveX(AX);
 end;
 
 //==============================================================================
@@ -812,9 +1561,9 @@ end;
 // preserve width coordinates
 //
 //==============================================================================
-function V_PreserveW(const SCN: integer; const x: integer; const w: integer): integer;
+class function TVideoRoutines.V_PreserveW(const ASCN: integer; const AX: integer; const AW: integer): integer;
 begin
-  result := V_PreserveX(SCN, x + w) - V_PreserveX(SCN, x);
+  result := V_PreserveX(ASCN, AX + AW) - V_PreserveX(ASCN, AX);
 end;
 
 //==============================================================================
@@ -823,9 +1572,9 @@ end;
 // preserve height coordinates
 //
 //==============================================================================
-function V_PreserveH(const y: integer; const h: integer): integer;
+class function TVideoRoutines.V_PreserveH(const AY: integer; const AH: integer): integer;
 begin
-  result := V_PreserveY(y + h) - V_PreserveY(y);
+  result := V_PreserveY(AY + AH) - V_PreserveY(AY);
 end;
 
 //==============================================================================
@@ -833,42 +1582,42 @@ end;
 // V_CopyCustomScreen8
 //
 //==============================================================================
-procedure V_CopyCustomScreen8(
-  scrA: PByteArray;
-  width: integer;
-  height: integer;
-  destscrn: integer);
+class procedure TVideoRoutines.V_CopyCustomScreen8(
+  AScrA: PByteArray;
+  AWidth: integer;
+  AHeight: integer;
+  ADestscrn: integer);
 var
-  src: PByteArray;
-  dest: PByte;
-  destw: integer;
-  desth: integer;
-  fracxstep: fixed_t;
-  fracystep: fixed_t;
-  fracx: fixed_t;
-  fracy: fixed_t;
-  col: integer;
-  row: integer;
+  LSrc: PByteArray;
+  LDest: PByte;
+  LDestw: integer;
+  LDesth: integer;
+  LFracxstep: fixed_t;
+  LFracystep: fixed_t;
+  LFracx: fixed_t;
+  LFracy: fixed_t;
+  LCol: integer;
+  LRow: integer;
 begin
-  destw := V_GetScreenWidth(destscrn);
-  desth := V_GetScreenHeight(destscrn);
+  LDestw := TVideoRoutines.V_GetScreenWidth(ADestscrn);
+  LDesth := TVideoRoutines.V_GetScreenHeight(ADestscrn);
 
-  fracy := 0;
-  fracxstep := FRACUNIT * width div destw;
-  fracystep := FRACUNIT * height div desth;
+  LFracy := 0;
+  LFracxstep := FRACUNIT * AWidth div LDestw;
+  LFracystep := FRACUNIT * AHeight div LDesth;
 
-  for row := 0 to desth - 1 do
+  for LRow := 0 to LDesth - 1 do
   begin
-    fracx := 0;
-    dest := PByte(NativeInt(screens[destscrn]) + destw * row);
-    src := @scrA[(fracy div FRACUNIT) * width];
-    for col := 0 to destw - 1 do
+    LFracx := 0;
+    LDest := PByte(NativeInt(screens[ADestscrn]) + LDestw * LRow);
+    LSrc := @AScrA[(LFracy div FRACUNIT) * AWidth];
+    for LCol := 0 to LDestw - 1 do
     begin
-      dest^ := src[LongWord(fracx) shr FRACBITS];
-      inc(dest);
-      fracx := fracx + fracxstep;
+      LDest^ := LSrc[LongWord(LFracx) shr FRACBITS];
+      inc(LDest);
+      LFracx := LFracx + LFracxstep;
     end;
-    fracy := fracy + fracystep;
+    LFracy := LFracy + LFracystep;
   end
 end;
 
@@ -877,41 +1626,41 @@ end;
 // V_CopyCustomScreen32
 //
 //==============================================================================
-procedure V_CopyCustomScreen32(
-  scrA: PByteArray;
-  width: integer;
-  height: integer);
+class procedure TVideoRoutines.V_CopyCustomScreen32(
+  AScrA: PByteArray;
+  AWidth: integer;
+  AHeight: integer);
 var
-  src: PByteArray;
-  dest: PLongWord;
-  destw: integer;
-  desth: integer;
-  fracxstep: fixed_t;
-  fracystep: fixed_t;
-  fracx: fixed_t;
-  fracy: fixed_t;
-  col: integer;
-  row: integer;
+  LSrc: PByteArray;
+  LDest: PLongWord;
+  LDestw: integer;
+  LDesth: integer;
+  LFracxstep: fixed_t;
+  LFracystep: fixed_t;
+  LFracx: fixed_t;
+  LFracy: fixed_t;
+  LCol: integer;
+  LRow: integer;
 begin
-  destw := V_GetScreenWidth(SCN_FG);
-  desth := V_GetScreenHeight(SCN_FG);
+  LDestw := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+  LDesth := TVideoRoutines.V_GetScreenHeight(SCN_FG);
 
-  fracy := 0;
-  fracxstep := FRACUNIT * width div destw;
-  fracystep := FRACUNIT * height div desth;
+  LFracy := 0;
+  LFracxstep := FRACUNIT * AWidth div LDestw;
+  LFracystep := FRACUNIT * AHeight div LDesth;
 
-  dest := @screen32[0];
-  for row := 0 to desth - 1 do
+  LDest := @screen32[0];
+  for LRow := 0 to LDesth - 1 do
   begin
-    fracx := 0;
-    src := @scrA[(fracy div FRACUNIT) * width];
-    for col := 0 to destw - 1 do
+    LFracx := 0;
+    LSrc := @AScrA[(LFracy div FRACUNIT) * AWidth];
+    for LCol := 0 to LDestw - 1 do
     begin
-      dest^ := videopal[src[LongWord(fracx) shr FRACBITS]];
-      inc(dest);
-      fracx := fracx + fracxstep;
+      LDest^ := videopal[LSrc[LongWord(LFracx) shr FRACBITS]];
+      inc(LDest);
+      LFracx := LFracx + LFracxstep;
     end;
-    fracy := fracy + fracystep;
+    LFracy := LFracy + LFracystep;
   end
 end;
 
@@ -920,18 +1669,18 @@ end;
 // V_CopyCustomScreen
 //
 //==============================================================================
-procedure V_CopyCustomScreen(
-  src: PByteArray;
-  width: integer;
-  height: integer;
-  destscrn: integer);
+class procedure TVideoRoutines.V_CopyCustomScreen(
+  ASrc: PByteArray;
+  AWidth: integer;
+  AHeight: integer;
+  ADestscrn: integer);
 begin
   if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
-    V_CopyCustomScreen32(src, width, height)
+{$ENDIF} (ADestscrn = SCN_FG) then
+    TVideoRoutines.V_CopyCustomScreen32(ASrc, AWidth, AHeight)
   else
-    V_CopyCustomScreen8(src, width, height, destscrn)
+    TVideoRoutines.V_CopyCustomScreen8(ASrc, AWidth, AHeight, ADestscrn)
 end;
 
 //==============================================================================
@@ -939,74 +1688,74 @@ end;
 // V_CopyRect8
 //
 //==============================================================================
-procedure V_CopyRect8(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRect8(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 var
-  src: PByteArray;
-  destA: PByteArray;
-  destw: integer;
-  desth: integer;
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LSrc: PByteArray;
+  LDestA: PByteArray;
+  LDestw: integer;
+  LDesth: integer;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(destscrn);
-  if V_NeedsPreserve(destscrn, srcscrn, preserve) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
+  if TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn, APreserve) then
   begin
-    destw := V_PreserveW(srcscrn, destx, width);
+    LDestw := TVideoRoutines.V_PreserveW(ASrcscrn, ADestx, AWidth);
 
-    desth := V_PreserveH(desty, height);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
 
-    if (destw <> 0) and (desth <> 0) then
+    if (LDestw <> 0) and (LDesth <> 0) then
     begin
-      destx := V_PreserveX(srcscrn, destx);
+      ADestx := TVideoRoutines.V_PreserveX(ASrcscrn, ADestx);
 
-      desty := V_PreserveY(desty);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
       // The loops over the rows are TVideoRectCopy (Framework\Video)
-      params.Source := System.PByte(screens[srcscrn]);
-      params.Destination := screens[destscrn];
-      params.SourcePitch := swidth;
-      params.DestinationPitch := dwidth;
-      params.SourceX := srcx;
-      params.DestinationX := destx;
-      params.DestinationY := desty;
-      params.DestinationWidth := destw;
-      params.DestinationHeight := desth;
-      params.FracY := srcy * FRACUNIT;
-      params.FracYStep := FRACUNIT * height div desth;
-      params.Index := 0;
-      params.IndexCount := 1;
+      LParams.Source := System.PByte(screens[ASrcscrn]);
+      LParams.Destination := screens[ADestscrn];
+      LParams.SourcePitch := LSwidth;
+      LParams.DestinationPitch := LDwidth;
+      LParams.SourceX := ASrcx;
+      LParams.DestinationX := ADestx;
+      LParams.DestinationY := ADesty;
+      LParams.DestinationWidth := LDestw;
+      LParams.DestinationHeight := LDesth;
+      LParams.FracY := ASrcy * FRACUNIT;
+      LParams.FracYStep := FRACUNIT * AHeight div LDesth;
+      LParams.Index := 0;
+      LParams.IndexCount := 1;
 
-      if swidth = 320 then
-        if TVideoRectCopy.ExpandRows8(widthintmultiplier, params, @precal8_toword[0], @precal8_tolong[0]) then
+      if LSwidth = 320 then
+        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @precal8_toword[0], @precal8_tolong[0]) then
           Exit;
 
-      params.FracXStep := FRACUNIT * width div destw;
-      TVideoRectCopy.StretchRows8(params);
+      LParams.FracXStep := FRACUNIT * AWidth div LDestw;
+      TVideoRectCopy.StretchRows8(LParams);
     end;
   end
   else
   begin
 
-    src := PByteArray(NativeInt(screens[srcscrn]) + swidth * srcy + srcx);
-    destA := PByteArray(NativeInt(screens[destscrn]) + dwidth * desty + destx);
+    LSrc := PByteArray(NativeInt(screens[ASrcscrn]) + LSwidth * ASrcy + ASrcx);
+    LDestA := PByteArray(NativeInt(screens[ADestscrn]) + LDwidth * ADesty + ADestx);
 
-    while height > 0 do
+    while AHeight > 0 do
     begin
-      memcpy(destA, src, width);
-      src := PByteArray(NativeInt(src) + swidth);
-      destA := PByteArray(NativeInt(destA) + dwidth);
-      dec(height);
+      memcpy(LDestA, LSrc, AWidth);
+      LSrc := PByteArray(NativeInt(LSrc) + LSwidth);
+      LDestA := PByteArray(NativeInt(LDestA) + LDwidth);
+      dec(AHeight);
     end;
   end;
 end;
@@ -1016,76 +1765,76 @@ end;
 // V_CopyRect8_MT
 //
 //==============================================================================
-procedure V_CopyRect8_MT(
-  idx, numidxs: integer;
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRect8_MT(
+  AIdx, ANumidxs: integer;
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 var
-  src: PByteArray;
-  destA: PByteArray;
-  destw: integer;
-  desth: integer;
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LSrc: PByteArray;
+  LDestA: PByteArray;
+  LDestw: integer;
+  LDesth: integer;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(destscrn);
-  if V_NeedsPreserve(destscrn, srcscrn, preserve) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
+  if TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn, APreserve) then
   begin
-    destw := V_PreserveW(srcscrn, destx, width);
+    LDestw := TVideoRoutines.V_PreserveW(ASrcscrn, ADestx, AWidth);
 
-    desth := V_PreserveH(desty, height);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
 
-    if (destw <> 0) and (desth <> 0) then
+    if (LDestw <> 0) and (LDesth <> 0) then
     begin
-      destx := V_PreserveX(srcscrn, destx);
+      ADestx := TVideoRoutines.V_PreserveX(ASrcscrn, ADestx);
 
-      desty := V_PreserveY(desty);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
       // The loops over the rows are TVideoRectCopy (Framework\Video)
-      params.Source := System.PByte(screens[srcscrn]);
-      params.Destination := screens[destscrn];
-      params.SourcePitch := swidth;
-      params.DestinationPitch := dwidth;
-      params.SourceX := srcx;
-      params.DestinationX := destx;
-      params.DestinationY := desty;
-      params.DestinationWidth := destw;
-      params.DestinationHeight := desth;
-      params.FracY := srcy * FRACUNIT;
-      params.FracYStep := FRACUNIT * height div desth;
-      params.Index := idx;
-      params.IndexCount := numidxs;
+      LParams.Source := System.PByte(screens[ASrcscrn]);
+      LParams.Destination := screens[ADestscrn];
+      LParams.SourcePitch := LSwidth;
+      LParams.DestinationPitch := LDwidth;
+      LParams.SourceX := ASrcx;
+      LParams.DestinationX := ADestx;
+      LParams.DestinationY := ADesty;
+      LParams.DestinationWidth := LDestw;
+      LParams.DestinationHeight := LDesth;
+      LParams.FracY := ASrcy * FRACUNIT;
+      LParams.FracYStep := FRACUNIT * AHeight div LDesth;
+      LParams.Index := AIdx;
+      LParams.IndexCount := ANumidxs;
 
-      if swidth = 320 then
-        if TVideoRectCopy.ExpandRows8(widthintmultiplier, params, @precal8_toword[0], @precal8_tolong[0]) then
+      if LSwidth = 320 then
+        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @precal8_toword[0], @precal8_tolong[0]) then
           Exit;
 
-      params.FracXStep := FRACUNIT * width div destw;
-      TVideoRectCopy.StretchRows8(params);
+      LParams.FracXStep := FRACUNIT * AWidth div LDestw;
+      TVideoRectCopy.StretchRows8(LParams);
     end;
   end
   else
   begin
 
-    src := PByteArray(NativeInt(screens[srcscrn]) + swidth * srcy + srcx);
-    destA := PByteArray(NativeInt(screens[destscrn]) + dwidth * desty + destx);
+    LSrc := PByteArray(NativeInt(screens[ASrcscrn]) + LSwidth * ASrcy + ASrcx);
+    LDestA := PByteArray(NativeInt(screens[ADestscrn]) + LDwidth * ADesty + ADestx);
 
-    while height > 0 do
+    while AHeight > 0 do
     begin
-      if height mod numidxs = idx then
-        memcpy(destA, src, width);
-      src := PByteArray(NativeInt(src) + swidth);
-      destA := PByteArray(NativeInt(destA) + dwidth);
-      dec(height);
+      if AHeight mod ANumidxs = AIdx then
+        memcpy(LDestA, LSrc, AWidth);
+      LSrc := PByteArray(NativeInt(LSrc) + LSwidth);
+      LDestA := PByteArray(NativeInt(LDestA) + LDwidth);
+      dec(AHeight);
     end;
   end;
 end;
@@ -1095,76 +1844,76 @@ end;
 // V_CopyRect32
 //
 //==============================================================================
-procedure V_CopyRect32(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRect32(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  APreserve: boolean);
 var
-  destw: integer;
-  desth: integer;
-  fracxstep: fixed_t;
-  fracystep: fixed_t;
-  swidth: integer;
-  dwidth: integer;
-  pv: boolean;
-  params: TVideoRectCopyParams;
+  LDestw: integer;
+  LDesth: integer;
+  LFracxstep: fixed_t;
+  LFracystep: fixed_t;
+  LSwidth: integer;
+  LDwidth: integer;
+  LPv: boolean;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(SCN_FG);
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
 
-  pv := V_NeedsPreserve(SCN_FG, srcscrn, preserve);
-  if pv then
+  LPv := TVideoRoutines.V_NeedsPreserve(SCN_FG, ASrcscrn, APreserve);
+  if LPv then
   begin
-    destw := V_PreserveW(srcscrn, destx, width);
-    desth := V_PreserveH(desty, height);
+    LDestw := TVideoRoutines.V_PreserveW(ASrcscrn, ADestx, AWidth);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
   end
   else
   begin
-    destw := width;
-    desth := height;
+    LDestw := AWidth;
+    LDesth := AHeight;
   end;
 
-  if (destw <> 0) and (desth <> 0) then
+  if (LDestw <> 0) and (LDesth <> 0) then
   begin
-    if pv then
+    if LPv then
     begin
-      destx := V_PreserveX(srcscrn, destx);
-      desty := V_PreserveY(desty);
-      fracxstep := FRACUNIT * width div destw;
-      fracystep := FRACUNIT * height div desth;
+      ADestx := TVideoRoutines.V_PreserveX(ASrcscrn, ADestx);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
+      LFracxstep := FRACUNIT * AWidth div LDestw;
+      LFracystep := FRACUNIT * AHeight div LDesth;
     end
     else
     begin
-      fracxstep := FRACUNIT;
-      fracystep := FRACUNIT;
+      LFracxstep := FRACUNIT;
+      LFracystep := FRACUNIT;
     end;
 
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := @screen32[0];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := fracystep;
-    params.FracXStep := fracxstep;
-    params.Index := 0;
-    params.IndexCount := 1;
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := @screen32[0];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := LDestw;
+    LParams.DestinationHeight := LDesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := LFracystep;
+    LParams.FracXStep := LFracxstep;
+    LParams.Index := 0;
+    LParams.IndexCount := 1;
 
-    if pv and (swidth = 320) then
-      if TVideoRectCopy.ExpandRows32(widthintmultiplier, params, System.PLongWord(@videopal[0])) then
+    if LPv and (LSwidth = 320) then
+      if TVideoRectCopy.ExpandRows32(widthintmultiplier, LParams, System.PLongWord(@videopal[0])) then
         Exit;
 
-    TVideoRectCopy.StretchRows32(params, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRows32(LParams, System.PLongWord(@videopal[0]));
   end;
 end;
 
@@ -1173,115 +1922,101 @@ end;
 // V_CopyRect32_MT
 //
 //==============================================================================
-procedure V_CopyRect32_MT(
-  idx, numidxs: integer;
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRect32_MT(
+  AIdx, ANumidxs: integer;
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  APreserve: boolean);
 var
-  destw: integer;
-  desth: integer;
-  fracxstep: fixed_t;
-  fracystep: fixed_t;
-  swidth: integer;
-  dwidth: integer;
-  pv: boolean;
-  params: TVideoRectCopyParams;
+  LDestw: integer;
+  LDesth: integer;
+  LFracxstep: fixed_t;
+  LFracystep: fixed_t;
+  LSwidth: integer;
+  LDwidth: integer;
+  LPv: boolean;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(SCN_FG);
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
 
-  pv := V_NeedsPreserve(SCN_FG, srcscrn, preserve);
-  if pv then
+  LPv := TVideoRoutines.V_NeedsPreserve(SCN_FG, ASrcscrn, APreserve);
+  if LPv then
   begin
-    destw := V_PreserveW(srcscrn, destx, width);
-    desth := V_PreserveH(desty, height);
+    LDestw := TVideoRoutines.V_PreserveW(ASrcscrn, ADestx, AWidth);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
   end
   else
   begin
-    destw := width;
-    desth := height;
+    LDestw := AWidth;
+    LDesth := AHeight;
   end;
 
-  if (destw <> 0) and (desth <> 0) then
+  if (LDestw <> 0) and (LDesth <> 0) then
   begin
-    if pv then
+    if LPv then
     begin
-      destx := V_PreserveX(srcscrn, destx);
-      desty := V_PreserveY(desty);
-      fracxstep := FRACUNIT * width div destw;
-      fracystep := FRACUNIT * height div desth;
+      ADestx := TVideoRoutines.V_PreserveX(ASrcscrn, ADestx);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
+      LFracxstep := FRACUNIT * AWidth div LDestw;
+      LFracystep := FRACUNIT * AHeight div LDesth;
     end
     else
     begin
-      fracxstep := FRACUNIT;
-      fracystep := FRACUNIT;
+      LFracxstep := FRACUNIT;
+      LFracystep := FRACUNIT;
     end;
 
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := @screen32[0];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := fracystep;
-    params.FracXStep := fracxstep;
-    params.Index := idx;
-    params.IndexCount := numidxs;
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := @screen32[0];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := LDestw;
+    LParams.DestinationHeight := LDesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := LFracystep;
+    LParams.FracXStep := LFracxstep;
+    LParams.Index := AIdx;
+    LParams.IndexCount := ANumidxs;
 
-    if pv and (swidth = 320) then
-      if TVideoRectCopy.ExpandRows32(widthintmultiplier, params, System.PLongWord(@videopal[0])) then
+    if LPv and (LSwidth = 320) then
+      if TVideoRectCopy.ExpandRows32(widthintmultiplier, LParams, System.PLongWord(@videopal[0])) then
         Exit;
 
-    TVideoRectCopy.StretchRows32(params, System.PLongWord(@videopal[0]));
+    TVideoRectCopy.StretchRows32(LParams, System.PLongWord(@videopal[0]));
   end;
 end;
-
-type
-  th_copyrect_t = record
-    srcx: integer;
-    srcy: integer;
-    srcscrn: integer;
-    width: integer;
-    height: integer;
-    destx: integer;
-    desty: integer;
-    destscrn: integer;
-    preserve: boolean;
-  end;
-  th_copyrect_p = ^th_copyrect_t;
 
 //==============================================================================
 //
 // V_CopyRect8_thr
 //
 //==============================================================================
-function V_CopyRect8_thr(p: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_CopyRect8_thr(AP: iterator_p): integer; stdcall;
 var
-  crp: th_copyrect_p;
+  LCrp: th_copyrect_p;
 begin
-  crp := p.data;
+  LCrp := AP.data;
     V_CopyRect8_MT(
-      p.idx, p.numidxs,
-      crp.srcx,
-      crp.srcy,
-      crp.srcscrn,
-      crp.width,
-      crp.height,
-      crp.destx,
-      crp.desty,
-      crp.destscrn,
-      crp.preserve
+      AP.idx, AP.numidxs,
+      LCrp.srcx,
+      LCrp.srcy,
+      LCrp.srcscrn,
+      LCrp.width,
+      LCrp.height,
+      LCrp.destx,
+      LCrp.desty,
+      LCrp.destscrn,
+      LCrp.preserve
     );
   result := 0;
 end;
@@ -1291,21 +2026,21 @@ end;
 // V_CopyRect32_thr
 //
 //==============================================================================
-function V_CopyRect32_thr(p: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_CopyRect32_thr(AP: iterator_p): integer; stdcall;
 var
-  crp: th_copyrect_p;
+  LCrp: th_copyrect_p;
 begin
-  crp := p.data;
+  LCrp := AP.data;
     V_CopyRect32_MT(
-      p.idx, p.numidxs,
-      crp.srcx,
-      crp.srcy,
-      crp.srcscrn,
-      crp.width,
-      crp.height,
-      crp.destx,
-      crp.desty,
-      crp.preserve
+      AP.idx, AP.numidxs,
+      LCrp.srcx,
+      LCrp.srcy,
+      LCrp.srcscrn,
+      LCrp.width,
+      LCrp.height,
+      LCrp.destx,
+      LCrp.desty,
+      LCrp.preserve
     );
   result := 0;
 end;
@@ -1315,62 +2050,62 @@ end;
 // V_CopyRect
 //
 //==============================================================================
-procedure V_CopyRect(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRect(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 var
-  cr: th_copyrect_t;
+  LCr: th_copyrect_t;
 begin
   if usemultithread then
   begin
-    cr.srcx := srcx;
-    cr.srcy := srcy;
-    cr.srcscrn := srcscrn;
-    cr.width := width;
-    cr.height := height;
-    cr.destx := destx;
-    cr.desty := desty;
-    cr.destscrn := destscrn;
-    cr.preserve := preserve;
+    LCr.srcx := ASrcx;
+    LCr.srcy := ASrcy;
+    LCr.srcscrn := ASrcscrn;
+    LCr.width := AWidth;
+    LCr.height := AHeight;
+    LCr.destx := ADestx;
+    LCr.desty := ADesty;
+    LCr.destscrn := ADestscrn;
+    LCr.preserve := APreserve;
     if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
-      MT_Iterate(@V_CopyRect32_thr, @cr)
+{$ENDIF} (ADestscrn = SCN_FG) then
+      MT_Iterate(@TVideoRoutines.V_CopyRect32_thr, @LCr)
     else
-      MT_Iterate(@V_CopyRect8_thr, @cr);
+      MT_Iterate(@TVideoRoutines.V_CopyRect8_thr, @LCr);
   end
   else
   begin
     if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
-      V_CopyRect32(
-        srcx,
-        srcy,
-        srcscrn,
-        width,
-        height,
-        destx,
-        desty,
-        preserve)
+{$ENDIF} (ADestscrn = SCN_FG) then
+      TVideoRoutines.V_CopyRect32(
+        ASrcx,
+        ASrcy,
+        ASrcscrn,
+        AWidth,
+        AHeight,
+        ADestx,
+        ADesty,
+        APreserve)
     else
-      V_CopyRect8(
-        srcx,
-        srcy,
-        srcscrn,
-        width,
-        height,
-        destx,
-        desty,
-        destscrn,
-        preserve);
+      TVideoRoutines.V_CopyRect8(
+        ASrcx,
+        ASrcy,
+        ASrcscrn,
+        AWidth,
+        AHeight,
+        ADestx,
+        ADesty,
+        ADestscrn,
+        APreserve);
   end;
 end;
 
@@ -1379,104 +2114,104 @@ end;
 // V_CopyAddRect
 //
 //==============================================================================
-procedure V_CopyAddRect(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean;
-  addfactor: fixed_t);
+class procedure TVideoRoutines.V_CopyAddRect(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean;
+  AAddfactor: fixed_t);
 var
-  src: PByteArray;
-  dest: PLongWord;
-  destw: integer;
-  desth: integer;
-  fracxstep: fixed_t;
-  fracystep: fixed_t;
-  fracx: fixed_t;
-  fracy: fixed_t;
-  col: integer;
-  row: integer;
-  swidth: integer;
-  dwidth: integer;
+  LSrc: PByteArray;
+  LDest: PLongWord;
+  LDestw: integer;
+  LDesth: integer;
+  LFracxstep: fixed_t;
+  LFracystep: fixed_t;
+  LFracx: fixed_t;
+  LFracy: fixed_t;
+  LCol: integer;
+  LRow: integer;
+  LSwidth: integer;
+  LDwidth: integer;
 {$IFDEF OPENGL}
-  pb: PByte;
-  bfactor: byte;
+  LPb: PByte;
+  LBfactor: byte;
 {$ENDIF}
 begin
-  if addfactor <= 0 then
+  if AAddfactor <= 0 then
   begin
-    V_CopyRect(srcx, srcy, srcscrn, width, height, destx, desty, destscrn, preserve);
+    V_CopyRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
     exit;
   end;
 
-  if addfactor > FRACUNIT then
+  if AAddfactor > FRACUNIT then
     exit;
 
 {$IFDEF OPENGL}
-  bfactor := 255 - (addfactor shr 16);
+  LBfactor := 255 - (AAddfactor shr 16);
 {$ENDIF}
 
   if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
+{$ENDIF} (ADestscrn = SCN_FG) then
   begin
-    swidth := V_GetScreenWidth(srcscrn);
-    dwidth := V_GetScreenWidth(SCN_FG);
+    LSwidth := V_GetScreenWidth(ASrcscrn);
+    LDwidth := V_GetScreenWidth(SCN_FG);
 
-    if V_NeedsPreserve(SCN_FG, srcscrn, preserve) then
+    if V_NeedsPreserve(SCN_FG, ASrcscrn, APreserve) then
     begin
-      destw := V_PreserveW(destx, width);
-      desth := V_PreserveH(desty, height);
+      LDestw := V_PreserveW(ADestx, AWidth);
+      LDesth := V_PreserveH(ADesty, AHeight);
     end
     else
     begin
-      destw := width;
-      desth := height;
+      LDestw := AWidth;
+      LDesth := AHeight;
     end;
 
-    if (destw <> 0) and (desth <> 0) then
+    if (LDestw <> 0) and (LDesth <> 0) then
     begin
-      if V_NeedsPreserve(SCN_FG, srcscrn, preserve) then
+      if V_NeedsPreserve(SCN_FG, ASrcscrn, APreserve) then
       begin
-        destx := V_PreserveX(destx);
-        desty := V_PreserveY(desty);
-        fracxstep := FRACUNIT * width div destw;
-        fracystep := FRACUNIT * height div desth;
+        ADestx := V_PreserveX(ADestx);
+        ADesty := V_PreserveY(ADesty);
+        LFracxstep := FRACUNIT * AWidth div LDestw;
+        LFracystep := FRACUNIT * AHeight div LDesth;
       end
       else
       begin
-        fracxstep := FRACUNIT;
-        fracystep := FRACUNIT;
+        LFracxstep := FRACUNIT;
+        LFracystep := FRACUNIT;
       end;
 
-      fracy := srcy * FRACUNIT;
+      LFracy := ASrcy * FRACUNIT;
 
-      for row := desty to desty + desth - 1 do
+      for LRow := ADesty to ADesty + LDesth - 1 do
       begin
-        fracx := 0;
-        dest := @screen32[dwidth * row + destx];
-        src := PByteArray(NativeInt(screens[srcscrn]) + swidth * (fracy div FRACUNIT) + srcx);
-        for col := 0 to destw - 1 do
+        LFracx := 0;
+        LDest := @screen32[LDwidth * LRow + ADestx];
+        LSrc := PByteArray(NativeInt(screens[ASrcscrn]) + LSwidth * (LFracy div FRACUNIT) + ASrcx);
+        for LCol := 0 to LDestw - 1 do
         begin
-          dest^ := TRendererHires.R_ColorAverage(videopal[src[LongWord(fracx) shr FRACBITS]], dest^, addfactor);
+          LDest^ := TRendererHires.R_ColorAverage(videopal[LSrc[LongWord(LFracx) shr FRACBITS]], LDest^, AAddfactor);
 {$IFDEF OPENGL}
-          pb := PByte(NativeInt(dest) + 3);
-          pb^ := bfactor;
+          LPb := PByte(NativeInt(LDest) + 3);
+          LPb^ := LBfactor;
 {$ENDIF}
-          inc(dest);
-          fracx := fracx + fracxstep;
+          inc(LDest);
+          LFracx := LFracx + LFracxstep;
         end;
-        fracy := fracy + fracystep;
+        LFracy := LFracy + LFracystep;
       end;
     end;
   end
   else
-    V_CopyRect8(srcx, srcy, srcscrn, width, height, destx, desty, destscrn, preserve);
+    TVideoRoutines.V_CopyRect8(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
 end;
 
 //==============================================================================
@@ -1484,60 +2219,60 @@ end;
 // V_CopyRectTransparent
 //
 //==============================================================================
-procedure V_CopyRectTransparent8(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRectTransparent8(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 var
-  destw: integer;
-  desth: integer;
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LDestw: integer;
+  LDesth: integer;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(destscrn);
-  if V_NeedsPreserve(destscrn, srcscrn, preserve) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
+  if TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn, APreserve) then
   begin
-    destw := V_PreserveW(destx, width);
+    LDestw := TVideoRoutines.V_PreserveW(ADestx, AWidth);
 
-    desth := V_PreserveH(desty, height);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
 
-    if (destw <> 0) and (desth <> 0) then
+    if (LDestw <> 0) and (LDesth <> 0) then
     begin
-      destx := V_PreserveX(destx);
+      ADestx := TVideoRoutines.V_PreserveX(ADestx);
 
-      desty := V_PreserveY(desty);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
       // The loops over the rows are TVideoRectCopy (Framework\Video)
-      params.Source := System.PByte(screens[srcscrn]);
-      params.Destination := screens[destscrn];
-      params.SourcePitch := swidth;
-      params.DestinationPitch := dwidth;
-      params.SourceX := srcx;
-      params.DestinationX := destx;
-      params.DestinationY := desty;
-      params.DestinationWidth := destw;
-      params.DestinationHeight := desth;
-      params.FracY := srcy * FRACUNIT;
-      params.FracYStep := FRACUNIT * height div desth;
-      params.FracXStep := FRACUNIT * width div destw;
-      params.Index := 0;
-      params.IndexCount := 1;
-      TVideoRectCopy.StretchRowsTransparent8(params);
+      LParams.Source := System.PByte(screens[ASrcscrn]);
+      LParams.Destination := screens[ADestscrn];
+      LParams.SourcePitch := LSwidth;
+      LParams.DestinationPitch := LDwidth;
+      LParams.SourceX := ASrcx;
+      LParams.DestinationX := ADestx;
+      LParams.DestinationY := ADesty;
+      LParams.DestinationWidth := LDestw;
+      LParams.DestinationHeight := LDesth;
+      LParams.FracY := ASrcy * FRACUNIT;
+      LParams.FracYStep := FRACUNIT * AHeight div LDesth;
+      LParams.FracXStep := FRACUNIT * AWidth div LDestw;
+      LParams.Index := 0;
+      LParams.IndexCount := 1;
+      TVideoRectCopy.StretchRowsTransparent8(LParams);
     end;
   end
   else
     TVideoRectCopy.CopyRowsTransparent8(
-      System.PByte(NativeInt(screens[srcscrn]) + swidth * srcy + srcx),
-      System.PByte(NativeInt(screens[destscrn]) + dwidth * desty + destx),
-      swidth, dwidth, width, height, 0, 1);
+      System.PByte(NativeInt(screens[ASrcscrn]) + LSwidth * ASrcy + ASrcx),
+      System.PByte(NativeInt(screens[ADestscrn]) + LDwidth * ADesty + ADestx),
+      LSwidth, LDwidth, AWidth, AHeight, 0, 1);
 end;
 
 //==============================================================================
@@ -1545,61 +2280,61 @@ end;
 // V_CopyRectTransparent8_MT
 //
 //==============================================================================
-procedure V_CopyRectTransparent8_MT(
-  idx, numidxs: integer;
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRectTransparent8_MT(
+  AIdx, ANumidxs: integer;
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 var
-  destw: integer;
-  desth: integer;
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LDestw: integer;
+  LDesth: integer;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(destscrn);
-  if V_NeedsPreserve(destscrn, srcscrn, preserve) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
+  if TVideoRoutines.V_NeedsPreserve(ADestscrn, ASrcscrn, APreserve) then
   begin
-    destw := V_PreserveW(destx, width);
+    LDestw := TVideoRoutines.V_PreserveW(ADestx, AWidth);
 
-    desth := V_PreserveH(desty, height);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
 
-    if (destw <> 0) and (desth <> 0) then
+    if (LDestw <> 0) and (LDesth <> 0) then
     begin
-      destx := V_PreserveX(destx);
+      ADestx := TVideoRoutines.V_PreserveX(ADestx);
 
-      desty := V_PreserveY(desty);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
 
       // The loops over the rows are TVideoRectCopy (Framework\Video)
-      params.Source := System.PByte(screens[srcscrn]);
-      params.Destination := screens[destscrn];
-      params.SourcePitch := swidth;
-      params.DestinationPitch := dwidth;
-      params.SourceX := srcx;
-      params.DestinationX := destx;
-      params.DestinationY := desty;
-      params.DestinationWidth := destw;
-      params.DestinationHeight := desth;
-      params.FracY := srcy * FRACUNIT;
-      params.FracYStep := FRACUNIT * height div desth;
-      params.FracXStep := FRACUNIT * width div destw;
-      params.Index := idx;
-      params.IndexCount := numidxs;
-      TVideoRectCopy.StretchRowsTransparent8(params);
+      LParams.Source := System.PByte(screens[ASrcscrn]);
+      LParams.Destination := screens[ADestscrn];
+      LParams.SourcePitch := LSwidth;
+      LParams.DestinationPitch := LDwidth;
+      LParams.SourceX := ASrcx;
+      LParams.DestinationX := ADestx;
+      LParams.DestinationY := ADesty;
+      LParams.DestinationWidth := LDestw;
+      LParams.DestinationHeight := LDesth;
+      LParams.FracY := ASrcy * FRACUNIT;
+      LParams.FracYStep := FRACUNIT * AHeight div LDesth;
+      LParams.FracXStep := FRACUNIT * AWidth div LDestw;
+      LParams.Index := AIdx;
+      LParams.IndexCount := ANumidxs;
+      TVideoRectCopy.StretchRowsTransparent8(LParams);
     end;
   end
   else
     TVideoRectCopy.CopyRowsTransparent8(
-      System.PByte(NativeInt(screens[srcscrn]) + swidth * srcy + srcx),
-      System.PByte(NativeInt(screens[destscrn]) + dwidth * desty + destx),
-      swidth, dwidth, width, height, idx, numidxs);
+      System.PByte(NativeInt(screens[ASrcscrn]) + LSwidth * ASrcy + ASrcx),
+      System.PByte(NativeInt(screens[ADestscrn]) + LDwidth * ADesty + ADestx),
+      LSwidth, LDwidth, AWidth, AHeight, AIdx, ANumidxs);
 end;
 
 //==============================================================================
@@ -1607,71 +2342,71 @@ end;
 // V_CopyRectTransparent32
 //
 //==============================================================================
-procedure V_CopyRectTransparent32(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRectTransparent32(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  APreserve: boolean);
 var
-  destw: integer;
-  desth: integer;
-  fracxstep: fixed_t;
-  fracystep: fixed_t;
-  swidth: integer;
-  dwidth: integer;
-  pv: boolean;
-  params: TVideoRectCopyParams;
+  LDestw: integer;
+  LDesth: integer;
+  LFracxstep: fixed_t;
+  LFracystep: fixed_t;
+  LSwidth: integer;
+  LDwidth: integer;
+  LPv: boolean;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(SCN_FG);
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
 
-  pv := V_NeedsPreserve(SCN_FG, srcscrn, preserve);
-  if pv then
+  LPv := TVideoRoutines.V_NeedsPreserve(SCN_FG, ASrcscrn, APreserve);
+  if LPv then
   begin
-    destw := V_PreserveW(destx, width);
-    desth := V_PreserveH(desty, height);
+    LDestw := TVideoRoutines.V_PreserveW(ADestx, AWidth);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
   end
   else
   begin
-    destw := width;
-    desth := height;
+    LDestw := AWidth;
+    LDesth := AHeight;
   end;
 
-  if (destw <> 0) and (desth <> 0) then
+  if (LDestw <> 0) and (LDesth <> 0) then
   begin
-    if pv then
+    if LPv then
     begin
-      destx := V_PreserveX(destx);
-      desty := V_PreserveY(desty);
-      fracxstep := FRACUNIT * width div destw;
-      fracystep := FRACUNIT * height div desth;
+      ADestx := TVideoRoutines.V_PreserveX(ADestx);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
+      LFracxstep := FRACUNIT * AWidth div LDestw;
+      LFracystep := FRACUNIT * AHeight div LDesth;
     end
     else
     begin
-      fracxstep := FRACUNIT;
-      fracystep := FRACUNIT;
+      LFracxstep := FRACUNIT;
+      LFracystep := FRACUNIT;
     end;
 
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := @screen32[0];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := fracystep;
-    params.FracXStep := fracxstep;
-    params.Index := 0;
-    params.IndexCount := 1;
-    TVideoRectCopy.StretchRowsTransparent32(params, System.PLongWord(@videopal[0]));
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := @screen32[0];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := LDestw;
+    LParams.DestinationHeight := LDesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := LFracystep;
+    LParams.FracXStep := LFracxstep;
+    LParams.Index := 0;
+    LParams.IndexCount := 1;
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
   end;
 end;
 
@@ -1680,114 +2415,88 @@ end;
 // V_CopyRectTransparent32_MT
 //
 //==============================================================================
-procedure V_CopyRectTransparent32_MT(
-  idx, numidxs: integer;
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRectTransparent32_MT(
+  AIdx, ANumidxs: integer;
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  APreserve: boolean);
 var
-  destw: integer;
-  desth: integer;
-  fracxstep: fixed_t;
-  fracystep: fixed_t;
-  swidth: integer;
-  dwidth: integer;
-  pv: boolean;
-  params: TVideoRectCopyParams;
+  LDestw: integer;
+  LDesth: integer;
+  LFracxstep: fixed_t;
+  LFracystep: fixed_t;
+  LSwidth: integer;
+  LDwidth: integer;
+  LPv: boolean;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(SCN_FG);
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
 
-  pv := V_NeedsPreserve(SCN_FG, srcscrn, preserve);
-  if pv then
+  LPv := TVideoRoutines.V_NeedsPreserve(SCN_FG, ASrcscrn, APreserve);
+  if LPv then
   begin
-    destw := V_PreserveW(destx, width);
-    desth := V_PreserveH(desty, height);
+    LDestw := TVideoRoutines.V_PreserveW(ADestx, AWidth);
+    LDesth := TVideoRoutines.V_PreserveH(ADesty, AHeight);
   end
   else
   begin
-    destw := width;
-    desth := height;
+    LDestw := AWidth;
+    LDesth := AHeight;
   end;
 
-  if (destw <> 0) and (desth <> 0) then
+  if (LDestw <> 0) and (LDesth <> 0) then
   begin
-    if pv then
+    if LPv then
     begin
-      destx := V_PreserveX(destx);
-      desty := V_PreserveY(desty);
-      fracxstep := FRACUNIT * width div destw;
-      fracystep := FRACUNIT * height div desth;
+      ADestx := TVideoRoutines.V_PreserveX(ADestx);
+      ADesty := TVideoRoutines.V_PreserveY(ADesty);
+      LFracxstep := FRACUNIT * AWidth div LDestw;
+      LFracystep := FRACUNIT * AHeight div LDesth;
     end
     else
     begin
-      fracxstep := FRACUNIT;
-      fracystep := FRACUNIT;
+      LFracxstep := FRACUNIT;
+      LFracystep := FRACUNIT;
     end;
 
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := @screen32[0];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := fracystep;
-    params.FracXStep := fracxstep;
-    params.Index := idx;
-    params.IndexCount := numidxs;
-    TVideoRectCopy.StretchRowsTransparent32(params, System.PLongWord(@videopal[0]));
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := @screen32[0];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := LDestw;
+    LParams.DestinationHeight := LDesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := LFracystep;
+    LParams.FracXStep := LFracxstep;
+    LParams.Index := AIdx;
+    LParams.IndexCount := ANumidxs;
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
   end;
 end;
-
-type
-  th_copyrecttransparent8_t = record
-    srcx: integer;
-    srcy: integer;
-    srcscrn: integer;
-    width: integer;
-    height: integer;
-    destx: integer;
-    desty: integer;
-    destscrn: integer;
-    preserve: boolean;
-  end;
-  th_copyrecttransparent8_p = ^th_copyrecttransparent8_t;
-
-  th_copyrecttransparent32_t = record
-    srcx: integer;
-    srcy: integer;
-    srcscrn: integer;
-    width: integer;
-    height: integer;
-    destx: integer;
-    desty: integer;
-    preserve: boolean;
-  end;
-  th_copyrecttransparent32_p = ^th_copyrecttransparent32_t;
 
 //==============================================================================
 //
 // V_CopyRectTransparent8_thr
 //
 //==============================================================================
-function V_CopyRectTransparent8_thr(it: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_CopyRectTransparent8_thr(AIt: iterator_p): integer; stdcall;
 var
-  p8: th_copyrecttransparent8_p;
+  LP8: th_copyrecttransparent8_p;
 begin
-  p8 := it.data;
+  LP8 := AIt.data;
   V_CopyRectTransparent8_MT(
-    it.idx, it.numidxs,
-    p8.srcx, p8.srcy, p8.srcscrn, p8.width, p8.height, p8.destx, p8.desty, p8.destscrn, p8.preserve);
+    AIt.idx, AIt.numidxs,
+    LP8.srcx, LP8.srcy, LP8.srcscrn, LP8.width, LP8.height, LP8.destx, LP8.desty, LP8.destscrn, LP8.preserve);
   result := 0;
 end;
 
@@ -1796,14 +2505,14 @@ end;
 // V_CopyRectTransparent32_thr
 //
 //==============================================================================
-function V_CopyRectTransparent32_thr(it: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_CopyRectTransparent32_thr(AIt: iterator_p): integer; stdcall;
 var
-  p32: th_copyrecttransparent32_p;
+  LP32: th_copyrecttransparent32_p;
 begin
-  p32 := it.data;
+  LP32 := AIt.data;
   V_CopyRectTransparent32_MT(
-    it.idx, it.numidxs,
-    p32.srcx, p32.srcy, p32.srcscrn, p32.width, p32.height, p32.destx, p32.desty, p32.preserve);
+    AIt.idx, AIt.numidxs,
+    LP32.srcx, LP32.srcy, LP32.srcscrn, LP32.width, LP32.height, LP32.destx, LP32.desty, LP32.preserve);
   result := 0;
 end;
 
@@ -1812,58 +2521,58 @@ end;
 // V_CopyRectTransparent
 //
 //==============================================================================
-procedure V_CopyRectTransparent(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  preserve: boolean);
+class procedure TVideoRoutines.V_CopyRectTransparent(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  APreserve: boolean);
 var
-  r8: th_copyrecttransparent8_t;
-  r32: th_copyrecttransparent32_t;
+  LR8: th_copyrecttransparent8_t;
+  LR32: th_copyrecttransparent32_t;
 begin
   if usemultithread then
   begin
     if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
+{$ENDIF} (ADestscrn = SCN_FG) then
     begin
-      r32.srcx := srcx;
-      r32.srcy := srcy;
-      r32.srcscrn := srcscrn;
-      r32.width := width;
-      r32.height := height;
-      r32.destx := destx;
-      r32.desty := desty;
-      r32.preserve := preserve;
-      MT_Iterate(@V_CopyRectTransparent32_thr, @r32);
+      LR32.srcx := ASrcx;
+      LR32.srcy := ASrcy;
+      LR32.srcscrn := ASrcscrn;
+      LR32.width := AWidth;
+      LR32.height := AHeight;
+      LR32.destx := ADestx;
+      LR32.desty := ADesty;
+      LR32.preserve := APreserve;
+      MT_Iterate(@TVideoRoutines.V_CopyRectTransparent32_thr, @LR32);
     end
     else
     begin
-      r8.srcx := srcx;
-      r8.srcy := srcy;
-      r8.srcscrn := srcscrn;
-      r8.width := width;
-      r8.height := height;
-      r8.destx := destx;
-      r8.desty := desty;
-      r8.destscrn := destscrn;
-      r8.preserve := preserve;
-      MT_Iterate(@V_CopyRectTransparent8_thr, @r8);
+      LR8.srcx := ASrcx;
+      LR8.srcy := ASrcy;
+      LR8.srcscrn := ASrcscrn;
+      LR8.width := AWidth;
+      LR8.height := AHeight;
+      LR8.destx := ADestx;
+      LR8.desty := ADesty;
+      LR8.destscrn := ADestscrn;
+      LR8.preserve := APreserve;
+      MT_Iterate(@TVideoRoutines.V_CopyRectTransparent8_thr, @LR8);
     end;
   end
   else
   begin
     if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
-      V_CopyRectTransparent32(srcx, srcy, srcscrn, width, height, destx, desty, preserve)
+{$ENDIF} (ADestscrn = SCN_FG) then
+      TVideoRoutines.V_CopyRectTransparent32(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, APreserve)
     else
-      V_CopyRectTransparent8(srcx, srcy, srcscrn, width, height, destx, desty, destscrn, preserve);
+      TVideoRoutines.V_CopyRectTransparent8(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
   end;
 end;
 
@@ -1872,42 +2581,42 @@ end;
 // V_CopyRectTransparentEx8
 //
 //==============================================================================
-procedure V_CopyRectTransparentEx8(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  destw: integer;
-  desth: integer);
+class procedure TVideoRoutines.V_CopyRectTransparentEx8(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  ADestw: integer;
+  ADesth: integer);
 var
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(destscrn);
-  if (destw <> 0) and (desth <> 0) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
+  if (ADestw <> 0) and (ADesth <> 0) then
   begin
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := screens[destscrn];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := FRACUNIT * height div desth;
-    params.FracXStep := FRACUNIT * width div destw;
-    params.Index := 0;
-    params.IndexCount := 1;
-    TVideoRectCopy.StretchRowsTransparent8(params);
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := screens[ADestscrn];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := ADestw;
+    LParams.DestinationHeight := ADesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := FRACUNIT * AHeight div ADesth;
+    LParams.FracXStep := FRACUNIT * AWidth div ADestw;
+    LParams.Index := 0;
+    LParams.IndexCount := 1;
+    TVideoRectCopy.StretchRowsTransparent8(LParams);
   end;
 end;
 
@@ -1916,43 +2625,43 @@ end;
 // V_CopyRectTransparentEx8_MT
 //
 //==============================================================================
-procedure V_CopyRectTransparentEx8_MT(
-  idx, numidxs: integer;
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  destw: integer;
-  desth: integer);
+class procedure TVideoRoutines.V_CopyRectTransparentEx8_MT(
+  AIdx, ANumidxs: integer;
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  ADestw: integer;
+  ADesth: integer);
 var
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(destscrn);
-  if (destw <> 0) and (desth <> 0) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(ADestscrn);
+  if (ADestw <> 0) and (ADesth <> 0) then
   begin
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := screens[destscrn];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := FRACUNIT * height div desth;
-    params.FracXStep := FRACUNIT * width div destw;
-    params.Index := idx;
-    params.IndexCount := numidxs;
-    TVideoRectCopy.StretchRowsTransparent8(params);
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := screens[ADestscrn];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := ADestw;
+    LParams.DestinationHeight := ADesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := FRACUNIT * AHeight div ADesth;
+    LParams.FracXStep := FRACUNIT * AWidth div ADestw;
+    LParams.Index := AIdx;
+    LParams.IndexCount := ANumidxs;
+    TVideoRectCopy.StretchRowsTransparent8(LParams);
   end;
 end;
 
@@ -1961,41 +2670,41 @@ end;
 // V_CopyRectTransparentEx32
 //
 //==============================================================================
-procedure V_CopyRectTransparentEx32(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destw: integer;
-  desth: integer);
+class procedure TVideoRoutines.V_CopyRectTransparentEx32(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestw: integer;
+  ADesth: integer);
 var
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(SCN_FG);
-  if (destw <> 0) and (desth <> 0) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+  if (ADestw <> 0) and (ADesth <> 0) then
   begin
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := @screen32[0];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := FRACUNIT * height div desth;
-    params.FracXStep := FRACUNIT * width div destw;
-    params.Index := 0;
-    params.IndexCount := 1;
-    TVideoRectCopy.StretchRowsTransparent32(params, System.PLongWord(@videopal[0]));
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := @screen32[0];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := ADestw;
+    LParams.DestinationHeight := ADesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := FRACUNIT * AHeight div ADesth;
+    LParams.FracXStep := FRACUNIT * AWidth div ADestw;
+    LParams.Index := 0;
+    LParams.IndexCount := 1;
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
   end;
 end;
 
@@ -2004,86 +2713,58 @@ end;
 // V_CopyRectTransparentEx32_MT
 //
 //==============================================================================
-procedure V_CopyRectTransparentEx32_MT(
-  idx, numidxs: integer;
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destw: integer;
-  desth: integer);
+class procedure TVideoRoutines.V_CopyRectTransparentEx32_MT(
+  AIdx, ANumidxs: integer;
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestw: integer;
+  ADesth: integer);
 var
-  swidth: integer;
-  dwidth: integer;
-  params: TVideoRectCopyParams;
+  LSwidth: integer;
+  LDwidth: integer;
+  LParams: TVideoRectCopyParams;
 begin
-  swidth := V_GetScreenWidth(srcscrn);
-  dwidth := V_GetScreenWidth(SCN_FG);
-  if (destw <> 0) and (desth <> 0) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(ASrcscrn);
+  LDwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+  if (ADestw <> 0) and (ADesth <> 0) then
   begin
     // The loops over the rows are TVideoRectCopy (Framework\Video)
-    params.Source := System.PByte(screens[srcscrn]);
-    params.Destination := @screen32[0];
-    params.SourcePitch := swidth;
-    params.DestinationPitch := dwidth;
-    params.SourceX := srcx;
-    params.DestinationX := destx;
-    params.DestinationY := desty;
-    params.DestinationWidth := destw;
-    params.DestinationHeight := desth;
-    params.FracY := srcy * FRACUNIT;
-    params.FracYStep := FRACUNIT * height div desth;
-    params.FracXStep := FRACUNIT * width div destw;
-    params.Index := idx;
-    params.IndexCount := numidxs;
-    TVideoRectCopy.StretchRowsTransparent32(params, System.PLongWord(@videopal[0]));
+    LParams.Source := System.PByte(screens[ASrcscrn]);
+    LParams.Destination := @screen32[0];
+    LParams.SourcePitch := LSwidth;
+    LParams.DestinationPitch := LDwidth;
+    LParams.SourceX := ASrcx;
+    LParams.DestinationX := ADestx;
+    LParams.DestinationY := ADesty;
+    LParams.DestinationWidth := ADestw;
+    LParams.DestinationHeight := ADesth;
+    LParams.FracY := ASrcy * FRACUNIT;
+    LParams.FracYStep := FRACUNIT * AHeight div ADesth;
+    LParams.FracXStep := FRACUNIT * AWidth div ADestw;
+    LParams.Index := AIdx;
+    LParams.IndexCount := ANumidxs;
+    TVideoRectCopy.StretchRowsTransparent32(LParams, System.PLongWord(@videopal[0]));
   end;
 end;
-
-type
-  th_copyrecttransparentex8_t = record
-    srcx: integer;
-    srcy: integer;
-    srcscrn: integer;
-    width: integer;
-    height: integer;
-    destx: integer;
-    desty: integer;
-    destscrn: integer;
-    destw: integer;
-    desth: integer;
-  end;
-  th_copyrecttransparentex8_p = ^th_copyrecttransparentex8_t;
-
-  th_copyrecttransparentex32_t = record
-    srcx: integer;
-    srcy: integer;
-    srcscrn: integer;
-    width: integer;
-    height: integer;
-    destx: integer;
-    desty: integer;
-    destw: integer;
-    desth: integer;
-  end;
-  th_copyrecttransparentex32_p = ^th_copyrecttransparentex32_t;
 
 //==============================================================================
 //
 // V_CopyRectTransparentEx8_thr
 //
 //==============================================================================
-function V_CopyRectTransparentEx8_thr(it: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_CopyRectTransparentEx8_thr(AIt: iterator_p): integer; stdcall;
 var
-  p8: th_copyrecttransparentex8_p;
+  LP8: th_copyrecttransparentex8_p;
 begin
-  p8 := it.data;
+  LP8 := AIt.data;
   V_CopyRectTransparentEx8_MT(
-    it.idx, it.numidxs,
-    p8.srcx, p8.srcy, p8.srcscrn, p8.width, p8.height, p8.destx, p8.desty, p8.destscrn, p8.destw, p8.desth);
+    AIt.idx, AIt.numidxs,
+    LP8.srcx, LP8.srcy, LP8.srcscrn, LP8.width, LP8.height, LP8.destx, LP8.desty, LP8.destscrn, LP8.destw, LP8.desth);
   result := 0;
 end;
 
@@ -2092,14 +2773,14 @@ end;
 // V_CopyRectTransparentEx32_thr
 //
 //==============================================================================
-function V_CopyRectTransparentEx32_thr(it: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_CopyRectTransparentEx32_thr(AIt: iterator_p): integer; stdcall;
 var
-  p32: th_copyrecttransparentex32_p;
+  LP32: th_copyrecttransparentex32_p;
 begin
-  p32 := it.data;
+  LP32 := AIt.data;
   V_CopyRectTransparentEx32_MT(
-    it.idx, it.numidxs,
-    p32.srcx, p32.srcy, p32.srcscrn, p32.width, p32.height, p32.destx, p32.desty, p32.destw, p32.desth);
+    AIt.idx, AIt.numidxs,
+    LP32.srcx, LP32.srcy, LP32.srcscrn, LP32.width, LP32.height, LP32.destx, LP32.desty, LP32.destw, LP32.desth);
   result := 0;
 end;
 
@@ -2108,61 +2789,61 @@ end;
 // V_CopyRectTransparentEx
 //
 //==============================================================================
-procedure V_CopyRectTransparentEx(
-  srcx: integer;
-  srcy: integer;
-  srcscrn: integer;
-  width: integer;
-  height: integer;
-  destx: integer;
-  desty: integer;
-  destscrn: integer;
-  destw: integer;
-  desth: integer);
+class procedure TVideoRoutines.V_CopyRectTransparentEx(
+  ASrcx: integer;
+  ASrcy: integer;
+  ASrcscrn: integer;
+  AWidth: integer;
+  AHeight: integer;
+  ADestx: integer;
+  ADesty: integer;
+  ADestscrn: integer;
+  ADestw: integer;
+  ADesth: integer);
 var
-  r8: th_copyrecttransparentex8_t;
-  r32: th_copyrecttransparentex32_t;
+  LR8: th_copyrecttransparentex8_t;
+  LR32: th_copyrecttransparentex32_t;
 begin
   if usemultithread then
   begin
     if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
+{$ENDIF} (ADestscrn = SCN_FG) then
     begin
-      r32.srcx := srcx;
-      r32.srcy := srcy;
-      r32.srcscrn := srcscrn;
-      r32.width := width;
-      r32.height := height;
-      r32.destx := destx;
-      r32.desty := desty;
-      r32.destw := destw;
-      r32.desth := desth;
-      MT_Iterate(@V_CopyRectTransparentEx32_thr, @r32);
+      LR32.srcx := ASrcx;
+      LR32.srcy := ASrcy;
+      LR32.srcscrn := ASrcscrn;
+      LR32.width := AWidth;
+      LR32.height := AHeight;
+      LR32.destx := ADestx;
+      LR32.desty := ADesty;
+      LR32.destw := ADestw;
+      LR32.desth := ADesth;
+      MT_Iterate(@TVideoRoutines.V_CopyRectTransparentEx32_thr, @LR32);
     end
     else
     begin
-      r8.srcx := srcx;
-      r8.srcy := srcy;
-      r8.srcscrn := srcscrn;
-      r8.width := width;
-      r8.height := height;
-      r8.destx := destx;
-      r8.desty := desty;
-      r8.destscrn := destscrn;
-      r8.destw := destw;
-      r8.desth := desth;
-      MT_Iterate(@V_CopyRectTransparentEx8_thr, @r8);
+      LR8.srcx := ASrcx;
+      LR8.srcy := ASrcy;
+      LR8.srcscrn := ASrcscrn;
+      LR8.width := AWidth;
+      LR8.height := AHeight;
+      LR8.destx := ADestx;
+      LR8.desty := ADesty;
+      LR8.destscrn := ADestscrn;
+      LR8.destw := ADestw;
+      LR8.desth := ADesth;
+      MT_Iterate(@TVideoRoutines.V_CopyRectTransparentEx8_thr, @LR8);
     end;
   end
   else
   begin
     if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
-      V_CopyRectTransparentEx32(srcx, srcy, srcscrn, width, height, destx, desty, destw, desth)
+{$ENDIF} (ADestscrn = SCN_FG) then
+      TVideoRoutines.V_CopyRectTransparentEx32(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestw, ADesth)
     else
-      V_CopyRectTransparentEx8(srcx, srcy, srcscrn, width, height, destx, desty, destscrn, destw, desth);
+      TVideoRoutines.V_CopyRectTransparentEx8(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, ADestw, ADesth);
   end;
 end;
 
@@ -2173,18 +2854,18 @@ end;
 // V_ShadeBackground
 //
 //==============================================================================
-procedure V_ShadeBackground(const ofs: integer = 0;
-  const count: integer = -1);
+class procedure TVideoRoutines.V_ShadeBackground(const AOfs: integer = 0;
+  const ACount: integer = -1);
 var
-  src: PByte;
-  cnt: integer;
+  LSrc: PByte;
+  LCnt: integer;
 begin
-  if count = -1 then
-    cnt := V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG)
+  if ACount = -1 then
+    LCnt := V_GetScreenWidth(SCN_FG) * V_GetScreenHeight(SCN_FG)
   else
-    cnt := count;
-  src := PByte(@screen32[ofs]);
-  TVideoScreenOps.ShadeOpaque32(System.PByte(src), cnt);
+    LCnt := ACount;
+  LSrc := PByte(@screen32[AOfs]);
+  TVideoScreenOps.ShadeOpaque32(System.PByte(LSrc), LCnt);
 end;
 {$ELSE}
 
@@ -2193,47 +2874,47 @@ end;
 // V_ShadeScreen
 //
 //==============================================================================
-procedure V_ShadeScreen(const scn: integer; const ofs: integer = 0;
-  const count: integer = -1);
+class procedure TVideoRoutines.V_ShadeScreen(const AScn: integer; const AOfs: integer = 0;
+  const ACount: integer = -1);
 var
-  src: PByte;
-  cnt: integer;
-  cmap: PByteArray;
+  LSrc: PByte;
+  LCnt: integer;
+  LCmap: PByteArray;
 begin
-  if count = -1 then
-    cnt := V_GetScreenWidth(scn) * V_GetScreenHeight(scn)
+  if ACount = -1 then
+    LCnt := V_GetScreenWidth(AScn) * V_GetScreenHeight(AScn)
   else
-    cnt := count;
+    LCnt := ACount;
   if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (scn = SCN_FG) then
+{$ENDIF} (AScn = SCN_FG) then
   begin
-    cnt := cnt * 4;
-    src := PByte(@screen32[0]);
-    inc(src, ofs * 4);
+    LCnt := LCnt * 4;
+    LSrc := PByte(@screen32[0]);
+    inc(LSrc, AOfs * 4);
   end
   else
   begin
-    src := PByte(screens[scn]);
-    inc(src, ofs);
+    LSrc := PByte(screens[AScn]);
+    inc(LSrc, AOfs);
   end;
 
   if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (scn = SCN_FG) then
+{$ENDIF} (AScn = SCN_FG) then
   begin
-    if R_BatchColorShade_AMD(src, cnt) then
+    if R_BatchColorShade_AMD(LSrc, LCnt) then
       exit;
 
-    TVideoScreenOps.Shade32(System.PByte(src), cnt);
+    TVideoScreenOps.Shade32(System.PByte(LSrc), LCnt);
   end
   else
   begin
-    cmap := @
+    LCmap := @
 {$IFDEF DOOM_OR_STRIFE}def_colormaps
 {$ELSE}colormaps
 {$ENDIF}[(NUMCOLORMAPS div 2) * 256];
-    TVideoScreenOps.ShadeIndexed(System.PByte(src), System.PByte(cmap), cnt);
+    TVideoScreenOps.ShadeIndexed(System.PByte(LSrc), System.PByte(LCmap), LCnt);
   end;
 end;
 {$ENDIF}
@@ -2243,22 +2924,22 @@ end;
 // V_CopyScreenTransparent8
 //
 //==============================================================================
-procedure V_CopyScreenTransparent8(
-  srcscrn: integer;
-  destscrn: integer; srcoffs: integer = 0; destoffs: integer = 0; size: integer = -1);
+class procedure TVideoRoutines.V_CopyScreenTransparent8(
+  ASrcscrn: integer;
+  ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1);
 var
-  src: PByte;
-  dest: PByte;
-  cnt: integer;
+  LSrc: PByte;
+  LDest: PByte;
+  LCnt: integer;
 begin
-  src := PByte(NativeInt(screens[srcscrn]) +  srcoffs);
-  dest := PByte(NativeInt(screens[destscrn]) + destoffs);
+  LSrc := PByte(NativeInt(screens[ASrcscrn]) +  ASrcoffs);
+  LDest := PByte(NativeInt(screens[ADestscrn]) + ADestoffs);
 
-  if size = -1 then
-    cnt := V_GetScreenWidth(srcscrn) * V_GetScreenHeight(srcscrn)
+  if ASize = -1 then
+    LCnt := TVideoRoutines.V_GetScreenWidth(ASrcscrn) * TVideoRoutines.V_GetScreenHeight(ASrcscrn)
   else
-    cnt := size;
-  TVideoScreenOps.CopyTransparent8(System.PByte(src), System.PByte(dest), cnt);
+    LCnt := ASize;
+  TVideoScreenOps.CopyTransparent8(System.PByte(LSrc), System.PByte(LDest), LCnt);
 end;
 
 //==============================================================================
@@ -2266,22 +2947,22 @@ end;
 // V_CopyScreenTransparent32
 //
 //==============================================================================
-procedure V_CopyScreenTransparent32(
-  srcscrn: integer;
-  srcoffs: integer = 0; destoffs: integer = 0; size: integer = -1);
+class procedure TVideoRoutines.V_CopyScreenTransparent32(
+  ASrcscrn: integer;
+  ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1);
 var
-  src: PByte;
-  dest: PLongWord;
-  cnt: integer;
+  LSrc: PByte;
+  LDest: PLongWord;
+  LCnt: integer;
 begin
-  src := PByte(NativeInt(screens[srcscrn]) +  srcoffs);
-  dest := @screen32[destoffs];
+  LSrc := PByte(NativeInt(screens[ASrcscrn]) +  ASrcoffs);
+  LDest := @screen32[ADestoffs];
 
-  if size = -1 then
-    cnt := V_GetScreenWidth(srcscrn) * V_GetScreenHeight(srcscrn)
+  if ASize = -1 then
+    LCnt := TVideoRoutines.V_GetScreenWidth(ASrcscrn) * TVideoRoutines.V_GetScreenHeight(ASrcscrn)
   else
-    cnt := size;
-  TVideoScreenOps.CopyTransparent32(System.PByte(src), System.PLongWord(dest), System.PLongWord(@videopal[0]), cnt);
+    LCnt := ASize;
+  TVideoScreenOps.CopyTransparent32(System.PByte(LSrc), System.PLongWord(LDest), System.PLongWord(@videopal[0]), LCnt);
 end;
 
 //==============================================================================
@@ -2289,16 +2970,16 @@ end;
 // V_CopyScreenTransparent
 //
 //==============================================================================
-procedure V_CopyScreenTransparent(
-  srcscrn: integer;
-  destscrn: integer; srcoffs: integer = 0; destoffs: integer = 0; size: integer = -1);
+class procedure TVideoRoutines.V_CopyScreenTransparent(
+  ASrcscrn: integer;
+  ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1);
 begin
   if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (destscrn = SCN_FG) then
-    V_CopyScreenTransparent32(srcscrn, srcoffs, destoffs, size)
+{$ENDIF} (ADestscrn = SCN_FG) then
+    TVideoRoutines.V_CopyScreenTransparent32(ASrcscrn, ASrcoffs, ADestoffs, ASize)
   else
-    V_CopyScreenTransparent8(srcscrn, destscrn, srcoffs, destoffs, size);
+    TVideoRoutines.V_CopyScreenTransparent8(ASrcscrn, ADestscrn, ASrcoffs, ADestoffs, ASize);
 end;
 
 //==============================================================================
@@ -2306,32 +2987,32 @@ end;
 // V_CopyRawDataToScreen
 //
 //==============================================================================
-procedure V_CopyRawDataToScreen(scrn: integer; const lumpname: string);
+class procedure TVideoRoutines.V_CopyRawDataToScreen(AScrn: integer; const ALumpname: string);
 var
-  len: integer;
-  lump: integer;
-  lmpdata: PByteArray;
+  LLen: integer;
+  LLump: integer;
+  LLmpdata: PByteArray;
 begin
-  lump := TWadRoutines.W_GetNumForName(lumpname);
-  len := TWadRoutines.W_LumpLength(lump);
-  if len <> 320 * 200 then
+  LLump := TWadRoutines.W_GetNumForName(ALumpname);
+  LLen := TWadRoutines.W_LumpLength(LLump);
+  if LLen <> 320 * 200 then
   begin
 {$IFDEF HEXEN}
-    I_DevError('V_CopyRawDataToScreen(): Lump "%s" has invalid size: %d (does not have 320x200 size).'#13#10, [lumpname, len]);
+    I_DevError('V_CopyRawDataToScreen(): Lump "%s" has invalid size: %d (does not have 320x200 size).'#13#10, [ALumpname, LLen]);
 {$ELSE}
-    V_DrawPatchFullScreenTMP320x200(lumpname);
-    V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, scrn, true);
+    V_DrawPatchFullScreenTMP320x200(ALumpname);
+    V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, AScrn, true);
     exit;
 {$ENDIF}
   end;
 
-  lmpdata := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-  memcpy(@screens[scrn][0], lmpdata, len);
-  Z_ChangeTag(lmpdata, PU_CACHE);
+  LLmpdata := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+  memcpy(@screens[AScrn][0], LLmpdata, LLen);
+  Z_ChangeTag(LLmpdata, PU_CACHE);
 
 {$IFNDEF OPENGL}
-  if (videomode = vm32bit) and (scrn = SCN_FG) then
-    V_CopyRect32(0, 0, SCN_FG, 320, 200, 0, 0, true);
+  if (videomode = vm32bit) and (AScrn = SCN_FG) then
+    TVideoRoutines.V_CopyRect32(0, 0, SCN_FG, 320, 200, 0, 0, true);
 {$ENDIF}
 end;
 
@@ -2340,22 +3021,22 @@ end;
 // V_RemoveTransparency
 //
 //==============================================================================
-procedure V_RemoveTransparency(const scn: integer; const ofs: integer;
-  const count: integer = -1);
+class procedure TVideoRoutines.V_RemoveTransparency(const AScn: integer; const AOfs: integer;
+  const ACount: integer = -1);
 var
-  src: PByte;
-  cnt: integer;
-  approx: byte;
+  LSrc: PByte;
+  LCnt: integer;
+  LApprox: byte;
 begin
-  src := PByte(screens[scn]);
-  inc(src, ofs);
-  if count = -1 then
-    cnt := V_GetScreenWidth(scn) * V_GetScreenHeight(scn)
+  LSrc := PByte(screens[AScn]);
+  inc(LSrc, AOfs);
+  if ACount = -1 then
+    LCnt := V_GetScreenWidth(AScn) * V_GetScreenHeight(AScn)
   else
-    cnt := count;
+    LCnt := ACount;
 
-  approx := V_FindAproxColorIndex(@curpal, $0, 1);
-  TVideoScreenOps.RemoveTransparency(System.PByte(src), approx, cnt);
+  LApprox := V_FindAproxColorIndex(@curpal, $0, 1);
+  TVideoScreenOps.RemoveTransparency(System.PByte(LSrc), LApprox, LCnt);
 end;
 
 //==============================================================================
@@ -2363,9 +3044,9 @@ end;
 // V_GetScreenWidth
 //
 //==============================================================================
-function V_GetScreenWidth(scrn: integer): integer;
+class function TVideoRoutines.V_GetScreenWidth(AScrn: integer): integer;
 begin
-  result := screendimentions[scrn].width;
+  result := screendimentions[AScrn].width;
 end;
 
 //==============================================================================
@@ -2373,9 +3054,9 @@ end;
 // V_GetScreenHeight
 //
 //==============================================================================
-function V_GetScreenHeight(scrn: integer): integer;
+class function TVideoRoutines.V_GetScreenHeight(AScrn: integer): integer;
 begin
-  result := screendimentions[scrn].height;
+  result := screendimentions[AScrn].height;
 end;
 
 //==============================================================================
@@ -2383,24 +3064,24 @@ end;
 // V_DrawPatch8
 //
 //==============================================================================
-procedure V_DrawPatch8(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatch8(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 var
-  desttop: PByte;
-  pw: integer;
-  ph: integer;
-  swidth: integer;
+  LDesttop: PByte;
+  LPw: integer;
+  LPh: integer;
+  LSwidth: integer;
 begin
-  swidth := V_GetScreenWidth(scrn);
-  if not V_NeedsPreserve(scrn, SCN_320x200, preserve) then
+  LSwidth := TVideoRoutines.V_GetScreenWidth(AScrn);
+  if not TVideoRoutines.V_NeedsPreserve(AScrn, SCN_320x200, APreserve) then
   begin
-    y := y - patch.topoffset;
-    x := x - patch.leftoffset;
+    AY := AY - APatch.topoffset;
+    AX := AX - APatch.leftoffset;
 
-    desttop := PByte(NativeInt(screens[scrn]) + y * swidth + x);
+    LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
     // the walk of the posts is TVideoPatchPainter (Framework\Video)
-    TVideoPatchPainter.DrawColumns8(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), patch.width,
-      System.PByte(desttop), swidth, PVideoByteRow(v_translation), false);
+    TVideoPatchPainter.DrawColumns8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), APatch.width,
+      System.PByte(LDesttop), LSwidth, PVideoByteRow(v_translation), false);
 
   end
 ////////////////////////////////////////////////////
@@ -2409,23 +3090,23 @@ begin
   else
   begin
 
-    y := y - patch.topoffset;
-    x := x - patch.leftoffset;
+    AY := AY - APatch.topoffset;
+    AX := AX - APatch.leftoffset;
 
-    pw := V_PreserveW(x, patch.width);
-    ph := V_PreserveH(y, patch.height);
+    LPw := TVideoRoutines.V_PreserveW(AX, APatch.width);
+    LPh := TVideoRoutines.V_PreserveH(AY, APatch.height);
 
-    if (pw > 0) and (ph > 0) then
+    if (LPw > 0) and (LPh > 0) then
     begin
 
-      x := V_PreserveX(x);
-      y := V_PreserveY(y);
+      AX := TVideoRoutines.V_PreserveX(AX);
+      AY := TVideoRoutines.V_PreserveY(AY);
 
-      desttop := PByte(NativeInt(screens[scrn]) + y * swidth + x);
+      LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
-      TVideoPatchPainter.DrawColumnsStretched8(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), pw,
-        FRACUNIT * patch.width div pw, FRACUNIT * patch.height div ph, System.PByte(desttop), swidth,
-        V_GetScreenHeight(scrn), PVideoByteRow(v_translation));
+      TVideoPatchPainter.DrawColumnsStretched8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
+        FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, System.PByte(LDesttop), LSwidth,
+        TVideoRoutines.V_GetScreenHeight(AScrn), PVideoByteRow(v_translation));
     end;
   end;
 end;
@@ -2435,22 +3116,22 @@ end;
 // V_DrawPatch32
 //
 //==============================================================================
-procedure V_DrawPatch32(x, y: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatch32(AX, AY: integer; APatch: Ppatch_t; APreserve: boolean);
 var
-  pw: integer;
-  ph: integer;
-  swidth: integer;
+  LPw: integer;
+  LPh: integer;
+  LSwidth: integer;
 begin
-  swidth := V_GetScreenWidth(SCN_FG);
-  x := x - patch.leftoffset;
-  y := y - patch.topoffset;
+  LSwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+  AX := AX - APatch.leftoffset;
+  AY := AY - APatch.topoffset;
 
-  if not V_NeedsPreserve(SCN_FG, SCN_320x200, preserve) then
+  if not TVideoRoutines.V_NeedsPreserve(SCN_FG, SCN_320x200, APreserve) then
   begin
 
     // the walk of the posts is TVideoPatchPainter32 (Framework\Video)
-    TVideoPatchPainter32.DrawColumns32(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), patch.width,
-      @screen32[y * swidth + x], swidth, PVideoLongWordRow(@videopal[0]), PVideoByteRow(v_translation));
+    TVideoPatchPainter32.DrawColumns32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), APatch.width,
+      @screen32[AY * LSwidth + AX], LSwidth, PVideoLongWordRow(@videopal[0]), PVideoByteRow(v_translation));
 
   end
 ////////////////////////////////////////////////////
@@ -2459,18 +3140,18 @@ begin
   else
   begin
 
-    pw := V_PreserveW(x, patch.width);
-    ph := V_PreserveH(y, patch.height);
+    LPw := TVideoRoutines.V_PreserveW(AX, APatch.width);
+    LPh := TVideoRoutines.V_PreserveH(AY, APatch.height);
 
-    if (pw > 0) and (ph > 0) then
+    if (LPw > 0) and (LPh > 0) then
     begin
 
-      x := V_PreserveX(x);
-      y := V_PreserveY(y);
+      AX := TVideoRoutines.V_PreserveX(AX);
+      AY := TVideoRoutines.V_PreserveY(AY);
 
-      TVideoPatchPainter32.DrawColumnsStretched32(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), pw,
-        FRACUNIT * patch.width div pw, FRACUNIT * patch.height div ph, @screen32[y * swidth + x], swidth,
-{$IFDEF OPENGL}V_GetScreenHeight(SCN_FG)
+      TVideoPatchPainter32.DrawColumnsStretched32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
+        FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, @screen32[AY * LSwidth + AX], LSwidth,
+{$IFDEF OPENGL}TVideoRoutines.V_GetScreenHeight(SCN_FG)
 {$ELSE}SCREENHEIGHT
 {$ENDIF}, PVideoLongWordRow(@videopal[0]),
         PVideoByteRow(v_translation));
@@ -2483,14 +3164,14 @@ end;
 // V_DrawPatch
 //
 //==============================================================================
-procedure V_DrawPatch(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
   if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (scrn = SCN_FG) then
-    V_DrawPatch32(x, y, patch, preserve)
+{$ENDIF} (AScrn = SCN_FG) then
+    TVideoRoutines.V_DrawPatch32(AX, AY, APatch, APreserve)
   else
-    V_DrawPatch8(x, y, scrn, patch, preserve);
+    TVideoRoutines.V_DrawPatch8(AX, AY, AScrn, APatch, APreserve);
 end;
 
 //==============================================================================
@@ -2498,13 +3179,13 @@ end;
 // V_DrawPatch
 //
 //==============================================================================
-procedure V_DrawPatch(x, y: integer; scrn: integer; const patchname: string; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatch(AX, AY: integer; AScrn: integer; const APatchname: string; APreserve: boolean);
 var
-  patch: Ppatch_t;
+  LPatch: Ppatch_t;
 begin
-  patch := TWadRoutines.W_CacheLumpName(patchname, PU_STATIC);
-  V_DrawPatch(x, y, scrn, patch, preserve);
-  Z_ChangeTag(patch, PU_CACHE);
+  LPatch := TWadRoutines.W_CacheLumpName(APatchname, PU_STATIC);
+  V_DrawPatch(AX, AY, AScrn, LPatch, APreserve);
+  Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
 //==============================================================================
@@ -2512,13 +3193,13 @@ end;
 // V_DrawPatch
 //
 //==============================================================================
-procedure V_DrawPatch(x, y: integer; scrn: integer; const lump: integer; preserve: boolean); overload;
+class procedure TVideoRoutines.V_DrawPatch(AX, AY: integer; AScrn: integer; const ALump: integer; APreserve: boolean);
 var
-  patch: Ppatch_t;
+  LPatch: Ppatch_t;
 begin
-  patch := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-  V_DrawPatch(x, y, scrn, patch, preserve);
-  Z_ChangeTag(patch, PU_CACHE);
+  LPatch := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
+  V_DrawPatch(AX, AY, AScrn, LPatch, APreserve);
+  Z_ChangeTag(LPatch, PU_CACHE);
 end;
 
 //
@@ -2533,28 +3214,28 @@ end;
 //==============================================================================
 // The drawing of V_DrawPatchTransparent8 and of the _MT one: idx of numidxs is the thread (numidxs 1 draws
 // every column)
-procedure V_DrawPatchTransparent8_Index(idx, numidxs: integer;
-  x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparent8_Index(AIdx, ANumidxs: integer;
+  AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 var
-  desttop: PByte;
-  pw: integer;
-  ph: integer;
-  swidth: integer;
-  trans: Ptrans8table_t;
+  LDesttop: PByte;
+  LPw: integer;
+  LPh: integer;
+  LSwidth: integer;
+  LTrans: Ptrans8table_t;
 begin
-  trans := R_GetTransparency8table;
-  swidth := V_GetScreenWidth(scrn);
-  if not V_NeedsPreserve(scrn, SCN_320x200, preserve) then
+  LTrans := R_GetTransparency8table;
+  LSwidth := TVideoRoutines.V_GetScreenWidth(AScrn);
+  if not TVideoRoutines.V_NeedsPreserve(AScrn, SCN_320x200, APreserve) then
   begin
-    y := y - patch.topoffset;
-    x := x - patch.leftoffset;
+    AY := AY - APatch.topoffset;
+    AX := AX - APatch.leftoffset;
 
-    desttop := PByte(NativeInt(screens[scrn]) + y * swidth + x);
+    LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
     // the walk of the posts is TVideoPatchPainter (Framework\Video)
-    TVideoPatchPainter.DrawColumnsTransparent8(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]),
-      patch.width, System.PByte(desttop), swidth, PVideoByteRow(v_translation), PVideoByteRow(trans),
-      idx, numidxs);
+    TVideoPatchPainter.DrawColumnsTransparent8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]),
+      APatch.width, System.PByte(LDesttop), LSwidth, PVideoByteRow(v_translation), PVideoByteRow(LTrans),
+      AIdx, ANumidxs);
 
   end
 ////////////////////////////////////////////////////
@@ -2563,24 +3244,24 @@ begin
   else
   begin
 
-    y := y - patch.topoffset;
-    x := x - patch.leftoffset;
+    AY := AY - APatch.topoffset;
+    AX := AX - APatch.leftoffset;
 
-    pw := V_PreserveW(x, patch.width);
-    ph := V_PreserveH(y, patch.height);
+    LPw := TVideoRoutines.V_PreserveW(AX, APatch.width);
+    LPh := TVideoRoutines.V_PreserveH(AY, APatch.height);
 
-    if (pw > 0) and (ph > 0) then
+    if (LPw > 0) and (LPh > 0) then
     begin
 
-      x := V_PreserveX(x);
-      y := V_PreserveY(y);
+      AX := TVideoRoutines.V_PreserveX(AX);
+      AY := TVideoRoutines.V_PreserveY(AY);
 
-      desttop := PByte(NativeInt(screens[scrn]) + y * swidth + x);
+      LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
-      TVideoPatchPainter.DrawColumnsStretchedTransparent8(System.PByte(patch),
-        PVideoIntegerRow(@patch.columnofs[0]), pw, FRACUNIT * patch.width div pw,
-        FRACUNIT * patch.height div ph, System.PByte(desttop), swidth, V_GetScreenHeight(scrn),
-        PVideoByteRow(v_translation), PVideoByteRow(trans), idx, numidxs);
+      TVideoPatchPainter.DrawColumnsStretchedTransparent8(System.PByte(APatch),
+        PVideoIntegerRow(@APatch.columnofs[0]), LPw, FRACUNIT * APatch.width div LPw,
+        FRACUNIT * APatch.height div LPh, System.PByte(LDesttop), LSwidth, TVideoRoutines.V_GetScreenHeight(AScrn),
+        PVideoByteRow(v_translation), PVideoByteRow(LTrans), AIdx, ANumidxs);
     end;
   end;
 end;
@@ -2590,9 +3271,9 @@ end;
 // V_DrawPatchTransparent8
 //
 //==============================================================================
-procedure V_DrawPatchTransparent8(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparent8(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
-  V_DrawPatchTransparent8_Index(0, 1, x, y, scrn, patch, preserve);
+  V_DrawPatchTransparent8_Index(0, 1, AX, AY, AScrn, APatch, APreserve);
 end;
 
 //==============================================================================
@@ -2600,11 +3281,11 @@ end;
 // V_DrawPatchTransparent8_MT
 //
 //==============================================================================
-procedure V_DrawPatchTransparent8_MT(
-  idx, numidxs: integer;
-  x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparent8_MT(
+  AIdx, ANumidxs: integer;
+  AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
-  V_DrawPatchTransparent8_Index(idx, numidxs, x, y, scrn, patch, preserve);
+  V_DrawPatchTransparent8_Index(AIdx, ANumidxs, AX, AY, AScrn, APatch, APreserve);
 end;
 {$ENDIF}
 
@@ -2614,26 +3295,26 @@ end;
 //
 //==============================================================================
 // The drawing of V_DrawPatchTransparent32 and of the _MT one (software only)
-procedure V_DrawPatchTransparent32_Index(idx, numidxs: integer; x, y: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparent32_Index(AIdx, ANumidxs: integer; AX, AY: integer; APatch: Ppatch_t; APreserve: boolean);
 var
-  pw: integer;
-  ph: integer;
-  swidth: integer;
+  LPw: integer;
+  LPh: integer;
+  LSwidth: integer;
 begin
-  swidth := V_GetScreenWidth(SCN_FG);
-  x := x - patch.leftoffset;
-  y := y - patch.topoffset;
+  LSwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+  AX := AX - APatch.leftoffset;
+  AY := AY - APatch.topoffset;
 
-  if not V_NeedsPreserve(SCN_FG, SCN_320x200, preserve) then
+  if not TVideoRoutines.V_NeedsPreserve(SCN_FG, SCN_320x200, APreserve) then
   begin
 
     // the walk of the posts is TVideoPatchPainter32 (Framework\Video)
 {$IFDEF OPENGL}
-    TVideoPatchPainter32.DrawColumnsTransparentAlpha32(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]),
-      patch.width, @screen32[y * swidth + x], swidth, PVideoLongWordRow(@videopal[0]));
+    TVideoPatchPainter32.DrawColumnsTransparentAlpha32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]),
+      APatch.width, @screen32[AY * LSwidth + AX], LSwidth, PVideoLongWordRow(@videopal[0]));
 {$ELSE}
-    TVideoPatchPainter32.DrawColumnsTransparent32(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]),
-      patch.width, @screen32[y * swidth + x], swidth, PVideoLongWordRow(@videopal[0]), idx, numidxs);
+    TVideoPatchPainter32.DrawColumnsTransparent32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]),
+      APatch.width, @screen32[AY * LSwidth + AX], LSwidth, PVideoLongWordRow(@videopal[0]), AIdx, ANumidxs);
 {$ENDIF}
 
   end
@@ -2643,25 +3324,25 @@ begin
   else
   begin
 
-    pw := V_PreserveW(x, patch.width);
-    ph := V_PreserveH(y, patch.height);
+    LPw := TVideoRoutines.V_PreserveW(AX, APatch.width);
+    LPh := TVideoRoutines.V_PreserveH(AY, APatch.height);
 
-    if (pw > 0) and (ph > 0) then
+    if (LPw > 0) and (LPh > 0) then
     begin
 
-      x := V_PreserveX(x);
-      y := V_PreserveY(y);
+      AX := TVideoRoutines.V_PreserveX(AX);
+      AY := TVideoRoutines.V_PreserveY(AY);
 
 {$IFDEF OPENGL}
-      TVideoPatchPainter32.DrawColumnsStretchedTransparentAlpha32(System.PByte(patch),
-        PVideoIntegerRow(@patch.columnofs[0]), pw, FRACUNIT * patch.width div pw,
-        FRACUNIT * patch.height div ph, @screen32[y * swidth + x], swidth, V_GetScreenHeight(SCN_FG),
+      TVideoPatchPainter32.DrawColumnsStretchedTransparentAlpha32(System.PByte(APatch),
+        PVideoIntegerRow(@APatch.columnofs[0]), LPw, FRACUNIT * APatch.width div LPw,
+        FRACUNIT * APatch.height div LPh, @screen32[AY * LSwidth + AX], LSwidth, TVideoRoutines.V_GetScreenHeight(SCN_FG),
         PVideoLongWordRow(@videopal[0]));
 {$ELSE}
-      TVideoPatchPainter32.DrawColumnsStretchedTransparent32(System.PByte(patch),
-        PVideoIntegerRow(@patch.columnofs[0]), pw, FRACUNIT * patch.width div pw,
-        FRACUNIT * patch.height div ph, @screen32[y * swidth + x], swidth, SCREENHEIGHT,
-        PVideoLongWordRow(@videopal[0]), idx, numidxs);
+      TVideoPatchPainter32.DrawColumnsStretchedTransparent32(System.PByte(APatch),
+        PVideoIntegerRow(@APatch.columnofs[0]), LPw, FRACUNIT * APatch.width div LPw,
+        FRACUNIT * APatch.height div LPh, @screen32[AY * LSwidth + AX], LSwidth, SCREENHEIGHT,
+        PVideoLongWordRow(@videopal[0]), AIdx, ANumidxs);
 {$ENDIF}
     end;
   end;
@@ -2672,9 +3353,9 @@ end;
 // V_DrawPatchTransparent32
 //
 //==============================================================================
-procedure V_DrawPatchTransparent32(x, y: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparent32(AX, AY: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
-  V_DrawPatchTransparent32_Index(0, 1, x, y, patch, preserve);
+  V_DrawPatchTransparent32_Index(0, 1, AX, AY, APatch, APreserve);
 end;
 
 {$IFNDEF OPENGL}
@@ -2683,11 +3364,11 @@ end;
 // V_DrawPatchTransparent32_MT
 //
 //==============================================================================
-procedure V_DrawPatchTransparent32_MT(
-  idx, numidxs: integer;
-  x, y: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparent32_MT(
+  AIdx, ANumidxs: integer;
+  AX, AY: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
-  V_DrawPatchTransparent32_Index(idx, numidxs, x, y, patch, preserve);
+  V_DrawPatchTransparent32_Index(AIdx, ANumidxs, AX, AY, APatch, APreserve);
 end;
 {$ENDIF}
 
@@ -2696,18 +3377,18 @@ end;
 // V_DrawPatchTransparent
 //
 //==============================================================================
-procedure V_DrawPatchTransparent(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparent(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
 {$IFDEF OPENGL}
-  if scrn = SCN_FG then
-    V_DrawPatchTransparent32(x, y, patch, preserve)
+  if AScrn = SCN_FG then
+    TVideoRoutines.V_DrawPatchTransparent32(AX, AY, APatch, APreserve)
   else // JVAL unsupported :(
-    V_DrawPatch(x, y, scrn, patch, preserve);
+    V_DrawPatch(AX, AY, AScrn, APatch, APreserve);
 {$ELSE}
-  if (videomode = vm32bit) and (scrn = SCN_FG) then
-    V_DrawPatchTransparent32(x, y, patch, preserve)
+  if (videomode = vm32bit) and (AScrn = SCN_FG) then
+    TVideoRoutines.V_DrawPatchTransparent32(AX, AY, APatch, APreserve)
   else
-    V_DrawPatchTransparent8(x, y, scrn, patch, preserve);
+    TVideoRoutines.V_DrawPatchTransparent8(AX, AY, AScrn, APatch, APreserve);
 {$ENDIF}
 end;
 
@@ -2726,13 +3407,13 @@ type
 // V_DrawPatchTransparent8_thr
 //
 //==============================================================================
-function V_DrawPatchTransparent8_thr(p: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_DrawPatchTransparent8_thr(AP: iterator_p): integer; stdcall;
 var
-  param: th_drawpathctransparent_p;
+  LParam: th_drawpathctransparent_p;
 begin
-  param := p.data;
+  LParam := AP.data;
   V_DrawPatchTransparent8_MT(
-    p.idx, p.numidxs, param.x, param.y, param.scrn, param.patch, param.preserve);
+    AP.idx, AP.numidxs, LParam.x, LParam.y, LParam.scrn, LParam.patch, LParam.preserve);
   result := 0;
 end;
 
@@ -2741,13 +3422,13 @@ end;
 // V_DrawPatchTransparent32_thr
 //
 //==============================================================================
-function V_DrawPatchTransparent32_thr(p: iterator_p): integer; stdcall;
+class function TVideoRoutines.V_DrawPatchTransparent32_thr(AP: iterator_p): integer; stdcall;
 var
-  param: th_drawpathctransparent_p;
+  LParam: th_drawpathctransparent_p;
 begin
-  param := p.data;
+  LParam := AP.data;
   V_DrawPatchTransparent32_MT(
-    p.idx, p.numidxs, param.x, param.y, param.patch, param.preserve);
+    AP.idx, AP.numidxs, LParam.x, LParam.y, LParam.patch, LParam.preserve);
   result := 0;
 end;
 
@@ -2756,22 +3437,22 @@ end;
 // V_DrawPatchTransparentMT
 //
 //==============================================================================
-procedure V_DrawPatchTransparentMT(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean);
+class procedure TVideoRoutines.V_DrawPatchTransparentMT(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 var
-  parm: th_drawpathctransparent_t;
+  LParm: th_drawpathctransparent_t;
 begin
-  parm.x := x;
-  parm.y := y;
-  parm.scrn := scrn;
-  parm.patch := patch;
-  parm.preserve := preserve;
+  LParm.x := AX;
+  LParm.y := AY;
+  LParm.scrn := AScrn;
+  LParm.patch := APatch;
+  LParm.preserve := APreserve;
 
-  if (videomode = vm32bit) and (scrn = SCN_FG) then
+  if (videomode = vm32bit) and (AScrn = SCN_FG) then
     MT_Iterate(
-      @V_DrawPatchTransparent32_thr, @parm)
+      @TVideoRoutines.V_DrawPatchTransparent32_thr, @LParm)
   else
     MT_Iterate(
-      @V_DrawPatchTransparent8_thr, @parm)
+      @TVideoRoutines.V_DrawPatchTransparent8_thr, @LParm)
 end;
 {$ENDIF}
 
@@ -2781,48 +3462,48 @@ end;
 // V_DrawPatchZoomed
 //
 //==============================================================================
-procedure V_DrawPatchZoomed8(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean; fraczoom: fixed_t);
+class procedure TVideoRoutines.V_DrawPatchZoomed8(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
 var
-  desttop: PByte;
-  pw: integer;
-  ph: integer;
-  swidth: integer;
-  sheight: integer;
+  LDesttop: PByte;
+  LPw: integer;
+  LPh: integer;
+  LSwidth: integer;
+  LSheight: integer;
 begin
-  if fraczoom = FRACUNIT then
+  if AFraczoom = FRACUNIT then
   begin
-    V_DrawPatch(x, y, scrn, patch, preserve);
+    TVideoRoutines.V_DrawPatch(AX, AY, AScrn, APatch, APreserve);
     exit;
   end;
 
-  y := y - patch.topoffset;
-  x := x - patch.leftoffset;
+  AY := AY - APatch.topoffset;
+  AX := AX - APatch.leftoffset;
 
-  if V_NeedsPreserve(scrn, SCN_320x200, preserve) then
+  if TVideoRoutines.V_NeedsPreserve(AScrn, SCN_320x200, APreserve) then
   begin
-    pw := V_PreserveW(x, patch.width) * fraczoom div FRACUNIT;
-    ph := V_PreserveH(y, patch.height) * fraczoom div FRACUNIT;
-    x := V_PreserveX(x);
-    y := V_PreserveY(y);
+    LPw := TVideoRoutines.V_PreserveW(AX, APatch.width) * AFraczoom div FRACUNIT;
+    LPh := TVideoRoutines.V_PreserveH(AY, APatch.height) * AFraczoom div FRACUNIT;
+    AX := TVideoRoutines.V_PreserveX(AX);
+    AY := TVideoRoutines.V_PreserveY(AY);
   end
   else
   begin
-    pw := patch.width * fraczoom div FRACUNIT;
-    ph := patch.height * fraczoom div FRACUNIT;
+    LPw := APatch.width * AFraczoom div FRACUNIT;
+    LPh := APatch.height * AFraczoom div FRACUNIT;
   end;
 
-  if (pw > 0) and (ph > 0) then
+  if (LPw > 0) and (LPh > 0) then
   begin
 
-    swidth := V_GetScreenWidth(scrn);
-    sheight := V_GetScreenHeight(scrn);
+    LSwidth := TVideoRoutines.V_GetScreenWidth(AScrn);
+    LSheight := TVideoRoutines.V_GetScreenHeight(AScrn);
 
-    desttop := PByte(NativeInt(screens[scrn]) + y * swidth + x);
+    LDesttop := PByte(NativeInt(screens[AScrn]) + AY * LSwidth + AX);
 
     // the walk of the posts is TVideoPatchZoomer (Framework\Video)
-    TVideoPatchZoomer.DrawColumns8(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), pw,
-      FRACUNIT * patch.width div pw, FRACUNIT * patch.height div ph, System.PByte(desttop), swidth, sheight,
-      fraczoom, preserve, PVideoByteRow(v_translation));
+    TVideoPatchZoomer.DrawColumns8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
+      FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, System.PByte(LDesttop), LSwidth, LSheight,
+      AFraczoom, APreserve, PVideoByteRow(v_translation));
   end;
 
 end;
@@ -2832,47 +3513,47 @@ end;
 // V_DrawPatchZoomed32
 //
 //==============================================================================
-procedure V_DrawPatchZoomed32(x, y: integer; patch: Ppatch_t; preserve: boolean; fraczoom: fixed_t);
+class procedure TVideoRoutines.V_DrawPatchZoomed32(AX, AY: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
 var
-  desttop: PLongWordArray;
-  pw: integer;
-  ph: integer;
-  swidth: integer;
-  sheight: integer;
+  LDesttop: PLongWordArray;
+  LPw: integer;
+  LPh: integer;
+  LSwidth: integer;
+  LSheight: integer;
 begin
-  if fraczoom = FRACUNIT then
+  if AFraczoom = FRACUNIT then
   begin
-    V_DrawPatch32(x, y, patch, preserve);
+    V_DrawPatch32(AX, AY, APatch, APreserve);
     exit;
   end;
 
-  y := y - patch.topoffset;
-  x := x - patch.leftoffset;
+  AY := AY - APatch.topoffset;
+  AX := AX - APatch.leftoffset;
 
-  if V_NeedsPreserve(SCN_FG, SCN_320x200, preserve) then
+  if TVideoRoutines.V_NeedsPreserve(SCN_FG, SCN_320x200, APreserve) then
   begin
-    pw := V_PreserveW(x, patch.width) * fraczoom div FRACUNIT;
-    ph := V_PreserveH(y, patch.height) * fraczoom div FRACUNIT;
-    x := V_PreserveX(x);
-    y := V_PreserveY(y);
+    LPw := TVideoRoutines.V_PreserveW(AX, APatch.width) * AFraczoom div FRACUNIT;
+    LPh := TVideoRoutines.V_PreserveH(AY, APatch.height) * AFraczoom div FRACUNIT;
+    AX := TVideoRoutines.V_PreserveX(AX);
+    AY := TVideoRoutines.V_PreserveY(AY);
   end
   else
   begin
-    pw := patch.width * fraczoom div FRACUNIT;
-    ph := patch.height * fraczoom div FRACUNIT;
+    LPw := APatch.width * AFraczoom div FRACUNIT;
+    LPh := APatch.height * AFraczoom div FRACUNIT;
   end;
 
-  if (pw > 0) and (ph > 0) then
+  if (LPw > 0) and (LPh > 0) then
   begin
-    swidth := V_GetScreenWidth(SCN_FG);
-    sheight := V_GetScreenHeight(SCN_FG);
+    LSwidth := TVideoRoutines.V_GetScreenWidth(SCN_FG);
+    LSheight := TVideoRoutines.V_GetScreenHeight(SCN_FG);
 
-    desttop := @screen32[y * swidth + x];
+    LDesttop := @screen32[AY * LSwidth + AX];
 
     // the walk of the posts is TVideoPatchZoomer (Framework\Video); the palette is its VideoZoomPalette (videopal)
-    TVideoPatchZoomer.DrawColumns32(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), pw,
-      FRACUNIT * patch.width div pw, FRACUNIT * patch.height div ph, System.PLongWord(desttop), swidth, sheight,
-      fraczoom, preserve);
+    TVideoPatchZoomer.DrawColumns32(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LPw,
+      FRACUNIT * APatch.width div LPw, FRACUNIT * APatch.height div LPh, System.PLongWord(LDesttop), LSwidth, LSheight,
+      AFraczoom, APreserve);
   end;
 
 end;
@@ -2882,14 +3563,14 @@ end;
 // V_DrawPatchZoomed
 //
 //==============================================================================
-procedure V_DrawPatchZoomed(x, y: integer; scrn: integer; patch: Ppatch_t; preserve: boolean; fraczoom: fixed_t);
+class procedure TVideoRoutines.V_DrawPatchZoomed(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
 begin
   if
 {$IFNDEF OPENGL}(videomode = vm32bit) and
-{$ENDIF} (scrn = SCN_FG) then
-    V_DrawPatchZoomed32(x, y, patch, preserve, fraczoom)
+{$ENDIF} (AScrn = SCN_FG) then
+    TVideoRoutines.V_DrawPatchZoomed32(AX, AY, APatch, APreserve, AFraczoom)
   else
-    V_DrawPatchZoomed8(x, y, scrn, patch, preserve, fraczoom);
+    TVideoRoutines.V_DrawPatchZoomed8(AX, AY, AScrn, APatch, APreserve, AFraczoom);
 end;
 
 //==============================================================================
@@ -2899,19 +3580,19 @@ end;
 // Flips horizontally, e.g. to mirror face.
 //
 //==============================================================================
-procedure V_DrawPatchFlipped(x, y: integer; scrn: integer; patch: Ppatch_t);
+class procedure TVideoRoutines.V_DrawPatchFlipped(AX, AY: integer; AScrn: integer; APatch: Ppatch_t);
 var
-  desttop: PByte;
-  w: integer;
+  LDesttop: PByte;
+  LW: integer;
 begin
-  y := y - patch.topoffset;
-  x := x - patch.leftoffset;
+  AY := AY - APatch.topoffset;
+  AX := AX - APatch.leftoffset;
 
-  desttop := PByte(NativeInt(screens[scrn]) + y * 320 + x);
+  LDesttop := PByte(NativeInt(screens[AScrn]) + AY * 320 + AX);
 
-  w := patch.width;
+  LW := APatch.width;
 
-  TVideoPatchPainter.DrawColumns8(System.PByte(patch), PVideoIntegerRow(@patch.columnofs[0]), w, System.PByte(desttop), 320,
+  TVideoPatchPainter.DrawColumns8(System.PByte(APatch), PVideoIntegerRow(@APatch.columnofs[0]), LW, System.PByte(LDesttop), 320,
     PVideoByteRow(v_translation), true);
 end;
 
@@ -2920,18 +3601,18 @@ end;
 // V_ScaleBuffer8
 //
 //==============================================================================
-procedure V_ScaleBuffer8(var FData: pointer; const FWidth, FHeight: integer; const AWidth, AHeight: integer);
+class procedure TVideoRoutines.V_ScaleBuffer8(var AData: pointer; const ASourceWidth, ASourceHeight: integer; const AWidth, AHeight: integer);
 var
-  newimage: pointer;
+  LNewimage: pointer;
 begin
-  if (AWidth = FWidth) and (AHeight = FHeight) then
+  if (AWidth = ASourceWidth) and (AHeight = ASourceHeight) then
     exit;
 
-  newimage := malloc(AWidth * AHeight);
+  LNewimage := malloc(AWidth * AHeight);
   // The scaling loop is TVideoStretch (Framework\Video)
-  TVideoStretch.ScaleNearest8(PVideoByteRow(FData), PVideoByteRow(newimage), FWidth, FHeight, AWidth, AHeight);
-  memfree(FData, FWidth * FHeight);
-  FData := newimage;
+  TVideoStretch.ScaleNearest8(PVideoByteRow(AData), PVideoByteRow(LNewimage), ASourceWidth, ASourceHeight, AWidth, AHeight);
+  memfree(AData, ASourceWidth * ASourceHeight);
+  AData := LNewimage;
 end;
 
 //==============================================================================
@@ -2939,30 +3620,30 @@ end;
 // V_DrawPatchFullScreenTMP320x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(p: Ppatch_t);
+class procedure TVideoRoutines.V_DrawPatchFullScreenTMP320x200(AP: Ppatch_t);
 var
-  oldscreen, newscreen: PByteArray;
+  LOldscreen, LNewscreen: PByteArray;
 begin
-  if (p.width = 320) and (p.height = 200) then
+  if (AP.width = 320) and (AP.height = 200) then
   begin
-    V_DrawPatch8(0, 0, SCN_TMP, p, false);
+    TVideoRoutines.V_DrawPatch8(0, 0, SCN_TMP, AP, false);
     exit;
   end;
 
-  oldscreen := screens[SCN_TMP];
-  screendimentions[SCN_TMP].width := p.width;
-  screendimentions[SCN_TMP].height := p.height;
+  LOldscreen := screens[SCN_TMP];
+  screendimentions[SCN_TMP].width := AP.width;
+  screendimentions[SCN_TMP].height := AP.height;
 
-  newscreen := mallocz(p.width * p.height);
-  screens[SCN_TMP] := newscreen;
+  LNewscreen := mallocz(AP.width * AP.height);
+  screens[SCN_TMP] := LNewscreen;
 
-  V_DrawPatch(0, 0, SCN_TMP, p, false);
+  V_DrawPatch(0, 0, SCN_TMP, AP, false);
 
-  V_ScaleBuffer8(pointer(screens[SCN_TMP]), p.width, p.height, 320, 200);
-  memcpy(oldscreen, screens[SCN_TMP], 320 * 200);
+  V_ScaleBuffer8(pointer(screens[SCN_TMP]), AP.width, AP.height, 320, 200);
+  memcpy(LOldscreen, screens[SCN_TMP], 320 * 200);
 
-  memfree(pointer(screens[SCN_TMP]), p.width * p.height);
-  screens[SCN_TMP] := oldscreen;
+  memfree(pointer(screens[SCN_TMP]), AP.width * AP.height);
+  screens[SCN_TMP] := LOldscreen;
   screendimentions[SCN_TMP].width := 320;
   screendimentions[SCN_TMP].height := 200;
 end;
@@ -2972,13 +3653,13 @@ end;
 // V_DrawPatchFullScreenTMP320x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(const pname: string); overload;
+class procedure TVideoRoutines.V_DrawPatchFullScreenTMP320x200(const APname: string);
 var
-  p: Ppatch_t;
+  LP: Ppatch_t;
 begin
-  p := TWadRoutines.W_CacheLumpName(pname, PU_STATIC);
-  V_DrawPatchFullScreenTMP320x200(p);
-  Z_ChangeTag(p, PU_CACHE);
+  LP := TWadRoutines.W_CacheLumpName(APname, PU_STATIC);
+  V_DrawPatchFullScreenTMP320x200(LP);
+  Z_ChangeTag(LP, PU_CACHE);
 end;
 
 //==============================================================================
@@ -2986,13 +3667,13 @@ end;
 // V_DrawPatchFullScreenTMP320x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP320x200(const lump: integer); overload;
+class procedure TVideoRoutines.V_DrawPatchFullScreenTMP320x200(const ALump: integer);
 var
-  p: Ppatch_t;
+  LP: Ppatch_t;
 begin
-  p := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-  V_DrawPatchFullScreenTMP320x200(p);
-  Z_ChangeTag(p, PU_CACHE);
+  LP := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
+  V_DrawPatchFullScreenTMP320x200(LP);
+  Z_ChangeTag(LP, PU_CACHE);
 end;
 
 //==============================================================================
@@ -3000,30 +3681,30 @@ end;
 // V_DrawPatchFullScreenTMP426x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(p: Ppatch_t);
+class procedure TVideoRoutines.V_DrawPatchFullScreenTMP426x200(AP: Ppatch_t);
 var
-  oldscreen, newscreen: PByteArray;
+  LOldscreen, LNewscreen: PByteArray;
 begin
-  if (p.width = 426) and (p.height = 200) then
+  if (AP.width = 426) and (AP.height = 200) then
   begin
-    V_DrawPatch8(0, 0, SCN_TMP426, p, false);
+    TVideoRoutines.V_DrawPatch8(0, 0, SCN_TMP426, AP, false);
     exit;
   end;
 
-  oldscreen := screens[SCN_TMP426];
-  screendimentions[SCN_TMP426].width := p.width;
-  screendimentions[SCN_TMP426].height := p.height;
+  LOldscreen := screens[SCN_TMP426];
+  screendimentions[SCN_TMP426].width := AP.width;
+  screendimentions[SCN_TMP426].height := AP.height;
 
-  newscreen := mallocz(p.width * p.height);
-  screens[SCN_TMP426] := newscreen;
+  LNewscreen := mallocz(AP.width * AP.height);
+  screens[SCN_TMP426] := LNewscreen;
 
-  V_DrawPatch(0, 0, SCN_TMP426, p, false);
+  V_DrawPatch(0, 0, SCN_TMP426, AP, false);
 
-  V_ScaleBuffer8(pointer(screens[SCN_TMP426]), p.width, p.height, 426, 200);
-  memcpy(oldscreen, screens[SCN_TMP426], 426 * 200);
+  V_ScaleBuffer8(pointer(screens[SCN_TMP426]), AP.width, AP.height, 426, 200);
+  memcpy(LOldscreen, screens[SCN_TMP426], 426 * 200);
 
-  memfree(pointer(screens[SCN_TMP426]), p.width * p.height);
-  screens[SCN_TMP426] := oldscreen;
+  memfree(pointer(screens[SCN_TMP426]), AP.width * AP.height);
+  screens[SCN_TMP426] := LOldscreen;
   screendimentions[SCN_TMP426].width := 426;
   screendimentions[SCN_TMP426].height := 200;
 end;
@@ -3033,13 +3714,13 @@ end;
 // V_DrawPatchFullScreenTMP426x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(const pname: string); overload;
+class procedure TVideoRoutines.V_DrawPatchFullScreenTMP426x200(const APname: string);
 var
-  p: Ppatch_t;
+  LP: Ppatch_t;
 begin
-  p := TWadRoutines.W_CacheLumpName(pname, PU_STATIC);
-  V_DrawPatchFullScreenTMP426x200(p);
-  Z_ChangeTag(p, PU_CACHE);
+  LP := TWadRoutines.W_CacheLumpName(APname, PU_STATIC);
+  V_DrawPatchFullScreenTMP426x200(LP);
+  Z_ChangeTag(LP, PU_CACHE);
 end;
 
 //==============================================================================
@@ -3047,13 +3728,13 @@ end;
 // V_DrawPatchFullScreenTMP426x200
 //
 //==============================================================================
-procedure V_DrawPatchFullScreenTMP426x200(const lump: integer); overload;
+class procedure TVideoRoutines.V_DrawPatchFullScreenTMP426x200(const ALump: integer);
 var
-  p: Ppatch_t;
+  LP: Ppatch_t;
 begin
-  p := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-  V_DrawPatchFullScreenTMP426x200(p);
-  Z_ChangeTag(p, PU_CACHE);
+  LP := TWadRoutines.W_CacheLumpNum(ALump, PU_STATIC);
+  V_DrawPatchFullScreenTMP426x200(LP);
+  Z_ChangeTag(LP, PU_CACHE);
 end;
 
 {$IFDEF DOOM_OR_STRIFE}
@@ -3063,12 +3744,12 @@ end;
 // V_PageDrawer
 //
 //==============================================================================
-procedure V_PageDrawer(const pagename: string);
+class procedure TVideoRoutines.V_PageDrawer(const APagename: string);
 begin
-  if page_drawer = nil then
+  if not Assigned(page_drawer) then
     I_Error('V_PageDrawer(): the pages are not configured (ComposeEngine was not called)');
   // Strife stretches every page, Doom skips the patches that are already 426x200
-  page_drawer.Draw(pagename,
+  page_drawer.Draw(APagename,
 {$IFDEF DOOM}false
 {$ELSE}true
 {$ENDIF});
@@ -3080,39 +3761,39 @@ end;
 // V_PageDrawer
 //
 //==============================================================================
-procedure V_PageDrawer(const pagename: string);
+class procedure TVideoRoutines.V_PageDrawer(const APagename: string);
 {$IFDEF OPENGL}
 var
-  len: integer;
-  lump: integer;
-  lmpdata: pointer;
+  LLen: integer;
+  LLump: integer;
+  LLmpdata: pointer;
 {$ENDIF}
 begin
 {$IFDEF OPENGL}
-  if draw_textures.Draw(pagename, screen32) then
+  if draw_textures.Draw(APagename, screen32) then
   begin
     V_FullScreenStretch;
     exit;
   end;
-  lump := TWadRoutines.W_GetNumForName(pagename);
-  len := TWadRoutines.W_LumpLength(lump);
-  if len <> 320 * 200 then
-    I_DevError('V_PageDrawer(): Lump "%s" has invalid size: %d (does not have 320x200 size).'#13#10, [pagename, len]);
+  LLump := TWadRoutines.W_GetNumForName(APagename);
+  LLen := TWadRoutines.W_LumpLength(LLump);
+  if LLen <> 320 * 200 then
+    I_DevError('V_PageDrawer(): Lump "%s" has invalid size: %d (does not have 320x200 size).'#13#10, [APagename, LLen]);
 
-  lmpdata := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-  memcpy(screens[SCN_TMP], lmpdata, len);
-  Z_ChangeTag(lmpdata, PU_CACHE);
+  LLmpdata := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+  memcpy(screens[SCN_TMP], LLmpdata, LLen);
+  Z_ChangeTag(LLmpdata, PU_CACHE);
 
-  V_CopyRect32(0, 0, SCN_TMP, 320, 200, 0, 0, true);
+  TVideoRoutines.V_CopyRect32(0, 0, SCN_TMP, 320, 200, 0, 0, true);
 
 {$ELSE}
   if (videomode = vm32bit) and useexternaltextures then
-    if draw_textures.Draw(pagename, screen32) then
+    if draw_textures.Draw(APagename, screen32) then
     begin
       V_FullScreenStretch;
       exit;
     end;
-  V_CopyRawDataToScreen(SCN_TMP, pagename);
+  V_CopyRawDataToScreen(SCN_TMP, APagename);
   V_CopyRect(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 {$ENDIF}
   V_FullScreenStretch;
@@ -3124,10 +3805,10 @@ end;
 // V_CalcPreserveTables
 //
 //==============================================================================
-procedure V_CalcPreserveTables;
+class procedure TVideoRoutines.V_CalcPreserveTables;
 begin
   // The tables and the multipliers are TVideoPreserveTables (Framework\Video)
-  if preservetables = nil then
+  if not Assigned(preservetables) then
     preservetables := TVideoPreserveTables.Create;
   preservetables.Calculate(
 {$IFDEF OPENGL}V_GetScreenWidth(SCN_FG)
@@ -3147,10 +3828,10 @@ end;
 // V_SetPalette
 //
 //==============================================================================
-procedure V_SetPalette(const palette: PByteArray);
+class procedure TVideoRoutines.V_SetPalette(const APalette: PByteArray);
 begin
   // The conversion of the 256 colors is TScreenPalette (Framework\Palette)
-  TScreenPalette.Convert(System.PByte(palette), System.PByte(@gammatable[usegamma]), PCardinal(@videopal[0]),
+  TScreenPalette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), PCardinal(@videopal[0]),
     SCREEN_PALETTE_OPAQUE);
 {$IFNDEF OPENGL}
 {$IFDEF HEXEN}
@@ -3178,27 +3859,27 @@ end;
 // V_CalcColorMapPalette
 //
 //==============================================================================
-procedure V_CalcColorMapPalette;
+class procedure TVideoRoutines.V_CalcColorMapPalette;
 var
-  p: pointer;
-  palette: PByteArray;
+  LP: pointer;
+  LPalette: PByteArray;
 begin
-  if customcolormap = nil then
+  if not Assigned(customcolormap) then
   begin
     memmove(@cvideopal, @curpal, SizeOf(cvideopal));
     exit;
   end;
 
-  p := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
-  palette := PByteArray(NativeInt(p) + st_palette * 768);
+  LP := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
+  LPalette := PByteArray(NativeInt(LP) + st_palette * 768);
 
-  TScreenPalette.ConvertThroughColormap(System.PByte(palette), System.PByte(customcolormap.colormap),
+  TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(customcolormap.colormap),
     System.PByte(@gammatable[usegamma]), PCardinal(@cvideopal[0]), SCREEN_PALETTE_OPAQUE);
 
   cvideopal[0] := cvideopal[0] and $FFFFFF;
   recalctables32needed := true;
 
-  Z_ChangeTag(p, PU_CACHE);
+  Z_ChangeTag(LP, PU_CACHE);
 end;
 {$ENDIF}
 {$ENDIF}
@@ -3208,17 +3889,17 @@ end;
 // V_InitDefaultPalette
 //
 //==============================================================================
-procedure V_InitDefaultPalette;
+class procedure TVideoRoutines.V_InitDefaultPalette;
 var
-  playpal: PByteArray;
+  LPlaypal: PByteArray;
 begin
-  if default_palette <> nil then
+  if Assigned(default_palette) then
     exit;
 
   default_palette := Z_Malloc(256 * SizeOf(LongWord), PU_STATIC, nil);
 
-  playpal := V_ReadPalette(PU_STATIC);
-  TScreenPalette.Unpack(System.PByte(playpal), PCardinal(default_palette));
+  LPlaypal := V_ReadPalette(PU_STATIC);
+  TScreenPalette.Unpack(System.PByte(LPlaypal), PCardinal(default_palette));
 end;
 
 var
@@ -3229,56 +3910,56 @@ var
 // V_Init
 //
 //==============================================================================
-procedure V_Init;
+class procedure TVideoRoutines.V_Init;
 var
-  i: integer;
-  base: PByteArray;
-  st: integer;
-  pal: PByteArray;
+  LI: integer;
+  LBase: PByteArray;
+  LSt: integer;
+  LPal: PByteArray;
 {$IFDEF OPENGL}
-  glsize: TVideoGlDrawSize;
+  LGlsize: TVideoGlDrawSize;
 {$ENDIF}
 begin
   SCREENWIDTH32PITCH := SCREENWIDTH * SizeOf(LongWord);
-  pal := V_ReadPalette(PU_STATIC);
-  V_SetPalette(pal);
-  Z_ChangeTag(pal, PU_CACHE);
-  V_InitDefaultPalette;
+  LPal := V_ReadPalette(PU_STATIC);
+  V_SetPalette(LPal);
+  Z_ChangeTag(LPal, PU_CACHE);
+  TVideoRoutines.V_InitDefaultPalette;
 {$IFDEF OPENGL}
-  glsize := TVideoScreenLayout.GlDrawSize(SCREENWIDTH, SCREENHEIGHT);
-  GLDRAWWIDTH := glsize.Width;
-  GLDRAWHEIGHT := glsize.Height;
-  GLDRAWTEXWIDTH := glsize.TextureWidth;
-  GLDRAWTEXHEIGHT := glsize.TextureHeight;
+  LGlsize := TVideoScreenLayout.GlDrawSize(SCREENWIDTH, SCREENHEIGHT);
+  GLDRAWWIDTH := LGlsize.Width;
+  GLDRAWHEIGHT := LGlsize.Height;
+  GLDRAWTEXWIDTH := LGlsize.TextureWidth;
+  GLDRAWTEXHEIGHT := LGlsize.TextureHeight;
 {$ENDIF}
 {$IFDEF DOOM_OR_STRIFE}
-  for i := SCN_FG to SCN_ST do
+  for LI := SCN_FG to SCN_ST do
 {$ELSE}
-  for i := SCN_FG to SCN_TMP do
+  for LI := SCN_FG to SCN_TMP do
 {$ENDIF}
   begin
-    screendimentions[i].width := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[i].width,
+    screendimentions[LI].width := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].width,
 {$IFDEF OPENGL}GLDRAWWIDTH
 {$ELSE}SCREENWIDTH
 {$ENDIF});
-    screendimentions[i].height := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[i].height,
+    screendimentions[LI].height := TVideoScreenLayout.Resolve(FIXED_DIMENTIONS[LI].height,
 {$IFDEF OPENGL}GLDRAWHEIGHT
 {$ELSE}SCREENHEIGHT
 {$ENDIF});
   end;
   // stick these in low dos memory on PCs
   vsize := V_ScreensSize;
-  base := malloc(vsize);
+  LBase := malloc(vsize);
 
-  st := 0;
+  LSt := 0;
 {$IFDEF DOOM_OR_STRIFE}
-  for i := SCN_FG to SCN_ST do
+  for LI := SCN_FG to SCN_ST do
 {$ELSE}
-  for i := SCN_FG to SCN_TMP do
+  for LI := SCN_FG to SCN_TMP do
 {$ENDIF}
   begin
-    screens[i] := @base[st];
-    st := st + screendimentions[i].width * screendimentions[i].height;
+    screens[LI] := @LBase[LSt];
+    LSt := LSt + screendimentions[LI].width * screendimentions[LI].height;
   end;
 
   V_CalcPreserveTables;
@@ -3290,7 +3971,7 @@ end;
 // V_ReInit
 //
 //==============================================================================
-procedure V_ReInit;
+class procedure TVideoRoutines.V_ReInit;
 begin
   V_ShutDown;
   V_Init;
@@ -3301,12 +3982,12 @@ end;
 // V_ShutDown
 //
 //==============================================================================
-procedure V_ShutDown;
+class procedure TVideoRoutines.V_ShutDown;
 var
-  base: pointer;
+  LBase: pointer;
 begin
-  base := screens[SCN_FG];
-  memfree(base, vsize);
+  LBase := screens[SCN_FG];
+  memfree(LBase, vsize);
 end;
 
 //==============================================================================
@@ -3314,30 +3995,30 @@ end;
 // V_ScreensSize
 //
 //==============================================================================
-function V_ScreensSize(const scrn: integer = -1): integer;
+class function TVideoRoutines.V_ScreensSize(const AScrn: integer = -1): integer;
 var
-  i: integer;
-  il, ih: integer;
+  LI: integer;
+  LIl, LIh: integer;
 begin
-  if scrn = -1 then
+  if AScrn = -1 then
   begin
-    il := SCN_FG;
-    ih :=
+    LIl := SCN_FG;
+    LIh :=
 {$IFDEF DOOM_OR_STRIFE}SCN_ST
 {$ELSE}SCN_TMP
 {$ENDIF};
   end
   else
   begin
-    il := scrn;
-    ih := scrn;
+    LIl := AScrn;
+    LIh := AScrn;
   end;
 
   result := 0;
-  for i := il to ih do
+  for LI := LIl to LIh do
   begin
-    result := result + TVideoScreenLayout.ByteSize(FIXED_DIMENTIONS[i].width, FIXED_DIMENTIONS[i].height,
-      FIXED_DIMENTIONS[i].depth, SCREENWIDTH, SCREENHEIGHT);
+    result := result + TVideoScreenLayout.ByteSize(FIXED_DIMENTIONS[LI].width, FIXED_DIMENTIONS[LI].height,
+      FIXED_DIMENTIONS[LI].depth, SCREENWIDTH, SCREENHEIGHT);
   end;
 end;
 
@@ -3347,11 +4028,11 @@ end;
 //  Global use screen filler with patch or flat
 //
 //==============================================================================
-function V_TileScreen8(const lumpname: string; const dstscn: integer): boolean;
+class function TVideoRoutines.V_TileScreen8(const ALumpname: string; const ADstscn: integer): boolean;
 begin
-  if tile_screen = nil then
+  if not Assigned(tile_screen) then
     I_Error('V_TileScreen8(): the pages are not configured (ComposeEngine was not called)');
-  result := tile_screen.Fill(lumpname, dstscn);
+  result := tile_screen.Fill(ALumpname, ADstscn);
 end;
 
 //==============================================================================
@@ -3362,10 +4043,10 @@ end;
 //       pal items and return the nearest
 //
 //==============================================================================
-function V_FindAproxColorIndex(const pal: PLongWordArray; const c: LongWord;
-  const start: integer = 0; const finish: integer = 255): integer;
+class function TVideoRoutines.V_FindAproxColorIndex(const APal: PLongWordArray; const AC: LongWord;
+  const AStart: integer = 0; const AFinish: integer = 255): integer;
 begin
-  result := TNearestColor.Find(PCardinal(pal), c, start, finish);
+  result := TNearestColor.Find(PCardinal(APal), AC, AStart, AFinish);
 end;
 
 //==============================================================================
@@ -3373,10 +4054,10 @@ end;
 // V_FindAproxColorIndexExcluding
 //
 //==============================================================================
-function V_FindAproxColorIndexExcluding(const pal: PLongWordArray; const c: LongWord;
-  const start: integer = 0; const finish: integer = 255; const exclude: integer = -1): integer;
+class function TVideoRoutines.V_FindAproxColorIndexExcluding(const APal: PLongWordArray; const AC: LongWord;
+  const AStart: integer = 0; const AFinish: integer = 255; const AExclude: integer = -1): integer;
 begin
-  result := TNearestColor.Find(PCardinal(pal), c, start, finish, exclude);
+  result := TNearestColor.Find(PCardinal(APal), AC, AStart, AFinish, AExclude);
 end;
 
 {$IFDEF OPENGL}
@@ -3386,41 +4067,41 @@ end;
 // V_FullScreenStretch
 //
 //==============================================================================
-procedure V_FullScreenStretch;
+class procedure TVideoRoutines.V_FullScreenStretch;
 var
-  x, y: integer;
-  bufl, pl: PLongWordArray;
-  start, stop: integer;
-  pct: integer;
-  w, h: integer;
+  LX, LY: integer;
+  LBufl, LPl: PLongWordArray;
+  LStart, LStop: integer;
+  LPct: integer;
+  LW, LH: integer;
 begin
   if not intermissionstretch then
     exit;
 
-  w := V_GetScreenWidth(SCN_FG);
-  h := V_GetScreenHeight(SCN_FG);
+  LW := V_GetScreenWidth(SCN_FG);
+  LH := V_GetScreenHeight(SCN_FG);
 
-  pct := TVideoStretch.WidePercentage(w, h);
-  if (pct <= 0) or (pct >= 100) then
+  LPct := TVideoStretch.WidePercentage(LW, LH);
+  if (LPct <= 0) or (LPct >= 100) then
     exit;
 
-  start := (pct div 2) * w div 100;
-  stop := w - start;
+  LStart := (LPct div 2) * LW div 100;
+  LStop := LW - LStart;
 
-  bufl := malloc(w * SizeOf(LongWord));
+  LBufl := malloc(LW * SizeOf(LongWord));
 
-  for x := 0 to h - 1 do
+  for LX := 0 to LH - 1 do
   begin
-    pl := @screen32[x * w];
-    for y := 0 to start - 1 do
-      bufl[y] := $FF000000;
-    TVideoStretch.StretchRow32(PVideoLongWordRow(pl), PVideoLongWordRow(bufl), w, start, stop);
-    for y := stop + 1 to w - 1 do
-      bufl[y] := $FF000000;
-    memcpy(pl, bufl, w * SizeOf(LongWord));
+    LPl := @screen32[LX * LW];
+    for LY := 0 to LStart - 1 do
+      LBufl[LY] := $FF000000;
+    TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), LW, LStart, LStop);
+    for LY := LStop + 1 to LW - 1 do
+      LBufl[LY] := $FF000000;
+    memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
-  memfree(pointer(bufl), w * SizeOf(LongWord));
+  memfree(pointer(LBufl), LW * SizeOf(LongWord));
 end;
 
 {$ELSE}
@@ -3430,54 +4111,54 @@ end;
 // V_FullScreenStretch
 //
 //==============================================================================
-procedure V_FullScreenStretch;
+class procedure TVideoRoutines.V_FullScreenStretch;
 var
-  x: integer;
-  bufb, pb: PByteArray;
-  bufl, pl: PLongWordArray;
-  start, stop: integer;
-  pct: integer;
+  LX: integer;
+  LBufb, LPb: PByteArray;
+  LBufl, LPl: PLongWordArray;
+  LStart, LStop: integer;
+  LPct: integer;
 begin
   if not intermissionstretch then
     exit;
 
-  pct := TVideoStretch.WidePercentage(SCREENWIDTH, SCREENHEIGHT);
-  if (pct <= 0) or (pct >= 100) then
+  LPct := TVideoStretch.WidePercentage(SCREENWIDTH, SCREENHEIGHT);
+  if (LPct <= 0) or (LPct >= 100) then
     exit;
 
-  start := (pct div 2) * SCREENWIDTH div 100;
-  stop := SCREENWIDTH - start;
+  LStart := (LPct div 2) * SCREENWIDTH div 100;
+  LStop := SCREENWIDTH - LStart;
 
   if videomode = vm32bit then
   begin
-    bufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
 
-    for x := 0 to SCREENHEIGHT - 1 do
+    for LX := 0 to SCREENHEIGHT - 1 do
     begin
-      pl := @screen32[x * SCREENWIDTH];
-      TVideoStretch.StretchRow32(PVideoLongWordRow(pl), PVideoLongWordRow(bufl), SCREENWIDTH, start, stop);
-      memcpy(pl, bufl, SCREENWIDTH * SizeOf(LongWord));
+      LPl := @screen32[LX * SCREENWIDTH];
+      TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
+      memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
-    memfree(pointer(bufl), SCREENWIDTH * SizeOf(LongWord));
+    memfree(pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
   end
   else
   begin
-    bufb := malloc(SCREENWIDTH * SizeOf(byte));
+    LBufb := malloc(SCREENWIDTH * SizeOf(byte));
 
-    for x := 0 to start - 1 do
-      bufb[x] := aprox_black;
-    for x := stop + 1 to SCREENWIDTH - 1 do
-      bufb[x] := aprox_black;
+    for LX := 0 to LStart - 1 do
+      LBufb[LX] := aprox_black;
+    for LX := LStop + 1 to SCREENWIDTH - 1 do
+      LBufb[LX] := aprox_black;
 
-    for x := 0 to SCREENHEIGHT - 1 do
+    for LX := 0 to SCREENHEIGHT - 1 do
     begin
-      pb := @screens[SCN_FG][x * SCREENWIDTH];
-      TVideoStretch.StretchRow8(PVideoByteRow(pb), PVideoByteRow(bufb), SCREENWIDTH, start, stop);
-      memcpy(pb, bufb, SCREENWIDTH * SizeOf(byte));
+      LPb := @screens[SCN_FG][LX * SCREENWIDTH];
+      TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), SCREENWIDTH, LStart, LStop);
+      memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
-    memfree(pointer(bufb), SCREENWIDTH * SizeOf(byte));
+    memfree(pointer(LBufb), SCREENWIDTH * SizeOf(byte));
   end;
 end;
 {$ENDIF}
@@ -3491,14 +4172,14 @@ end;
 // V_StatusBarStretch
 //
 //==============================================================================
-procedure V_StatusBarStretch;
+class procedure TVideoRoutines.V_StatusBarStretch;
 var
-  x, y: integer;
-  pct: integer;
-  bufl, pl: PLongWordArray;
-  start, stop: integer;
-  l: integer;
-  w, h: integer;
+  LX, LY: integer;
+  LPct: integer;
+  LBufl, LPl: PLongWordArray;
+  LStart, LStop: integer;
+  LL: integer;
+  LW, LH: integer;
 begin
   if not statusbarstretch then
     exit;
@@ -3506,38 +4187,38 @@ begin
   if wide_stbar <> 320 then
     exit;
 
-  w := V_GetScreenWidth(SCN_FG);
-  h := V_GetScreenHeight(SCN_FG);
+  LW := V_GetScreenWidth(SCN_FG);
+  LH := V_GetScreenHeight(SCN_FG);
 
-  pct := TVideoStretch.WidePercentage(w, h);
+  LPct := TVideoStretch.WidePercentage(LW, LH);
 
-  if (pct <= 0) or (pct >= 100) or (screenblocks > 10) then
+  if (LPct <= 0) or (LPct >= 100) or (screenblocks > 10) then
   //   if not (amstate = am_only) then
        exit;
 
-  l := ((pct div 2) * 320) div 100;
-  start := l * w div 320;
-  stop := w - start;
+  LL := ((LPct div 2) * 320) div 100;
+  LStart := LL * LW div 320;
+  LStop := LW - LStart;
 
-  bufl := mallocz(w * SizeOf(LongWord));
+  LBufl := mallocz(LW * SizeOf(LongWord));
 
-  for x := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
+  for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
   begin
-    pl := @screen32[x * w];
-    for y := 0 to start - 1 do
-      bufl[y] := $FF000000;
-    TVideoStretch.StretchRow32Opaque(PVideoLongWordRow(pl), PVideoLongWordRow(bufl), w, start, stop);
-    for y := stop + 1 to w - 1 do
-      bufl[y] := $FF000000;
-    memcpy(pl, bufl, w * SizeOf(LongWord));
+    LPl := @screen32[LX * LW];
+    for LY := 0 to LStart - 1 do
+      LBufl[LY] := $FF000000;
+    TVideoStretch.StretchRow32Opaque(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), LW, LStart, LStop);
+    for LY := LStop + 1 to LW - 1 do
+      LBufl[LY] := $FF000000;
+    memcpy(LPl, LBufl, LW * SizeOf(LongWord));
   end;
 
-  memfree(Pointer(bufl), w * SizeOf(LongWord));
+  memfree(Pointer(LBufl), LW * SizeOf(LongWord));
 
   if amstate <> am_only then
   begin
-    V_CopyRect(0, 0, SCN_ST2, l, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
-    V_CopyRect(320 - l, 0, SCN_ST2, l, ST_HEIGHT, 320 - l, ST_Y, SCN_FG, true);
+    V_CopyRect(0, 0, SCN_ST2, LL, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
+    V_CopyRect(320 - LL, 0, SCN_ST2, LL, ST_HEIGHT, 320 - LL, ST_Y, SCN_FG, true);
   end;
 end;
 
@@ -3548,14 +4229,14 @@ end;
 // V_StatusBarStretch
 //
 //==============================================================================
-procedure V_StatusBarStretch;
+class procedure TVideoRoutines.V_StatusBarStretch;
 var
-  x: integer;
-  pct: integer;
-  bufb, pb: PByteArray;
-  bufl, pl: PLongWordArray;
-  start, stop: integer;
-  l: integer;
+  LX: integer;
+  LPct: integer;
+  LBufb, LPb: PByteArray;
+  LBufl, LPl: PLongWordArray;
+  LStart, LStop: integer;
+  LL: integer;
 begin
   if not statusbarstretch then
     exit;
@@ -3563,54 +4244,54 @@ begin
   if wide_stbar <> 320 then
     exit;
 
-  pct := TVideoStretch.WidePercentage(SCREENWIDTH, SCREENHEIGHT);
+  LPct := TVideoStretch.WidePercentage(SCREENWIDTH, SCREENHEIGHT);
 
-  if (pct <= 0) or (pct >= 100) or (screenblocks > 10) then
+  if (LPct <= 0) or (LPct >= 100) or (screenblocks > 10) then
   //   if not (amstate = am_only) then
        exit;
 
   TRendererDraw.R_FillBackStatusbar;
 
-  l := ((pct div 2) * 320) div 100;
-  start := l * SCREENWIDTH div 320;
-  stop := SCREENWIDTH - start;
+  LL := ((LPct div 2) * 320) div 100;
+  LStart := LL * SCREENWIDTH div 320;
+  LStop := SCREENWIDTH - LStart;
 
   if videomode = vm32bit then
   begin
-    bufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
+    LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
 
-    for x := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
+    for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
     begin
-      pl := @screen32[x * SCREENWIDTH];
-      TVideoStretch.StretchRow32(PVideoLongWordRow(pl), PVideoLongWordRow(bufl), SCREENWIDTH, start, stop);
-      memcpy(pl, bufl, SCREENWIDTH * SizeOf(LongWord));
+      LPl := @screen32[LX * SCREENWIDTH];
+      TVideoStretch.StretchRow32(PVideoLongWordRow(LPl), PVideoLongWordRow(LBufl), SCREENWIDTH, LStart, LStop);
+      memcpy(LPl, LBufl, SCREENWIDTH * SizeOf(LongWord));
     end;
 
-    memfree(Pointer(bufl), SCREENWIDTH * SizeOf(LongWord));
+    memfree(Pointer(LBufl), SCREENWIDTH * SizeOf(LongWord));
   end
   else
   begin
-    bufb := mallocz(SCREENWIDTH * SizeOf(byte));
+    LBufb := mallocz(SCREENWIDTH * SizeOf(byte));
 
-    for x := 0 to start - 1 do
-      bufb[x] := aprox_black;
-    for x := stop + 1 to SCREENWIDTH - 1 do
-      bufb[x] := aprox_black;
+    for LX := 0 to LStart - 1 do
+      LBufb[LX] := aprox_black;
+    for LX := LStop + 1 to SCREENWIDTH - 1 do
+      LBufb[LX] := aprox_black;
 
-    for x := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
+    for LX := V_PreserveY(ST_Y) to SCREENHEIGHT - 1 do
     begin
-      pb := @screens[SCN_FG][x * SCREENWIDTH];
-      TVideoStretch.StretchRow8(PVideoByteRow(pb), PVideoByteRow(bufb), SCREENWIDTH, start, stop);
-      memcpy(pb, bufb, SCREENWIDTH * SizeOf(byte));
+      LPb := @screens[SCN_FG][LX * SCREENWIDTH];
+      TVideoStretch.StretchRow8(PVideoByteRow(LPb), PVideoByteRow(LBufb), SCREENWIDTH, LStart, LStop);
+      memcpy(LPb, LBufb, SCREENWIDTH * SizeOf(byte));
     end;
 
-    memfree(Pointer(bufb), SCREENWIDTH * SizeOf(byte));
+    memfree(Pointer(LBufb), SCREENWIDTH * SizeOf(byte));
   end;
 
   if amstate <> am_only then
   begin
-    V_CopyRect(0, 0, SCN_ST2, l, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
-    V_CopyRect(320 - l, 0, SCN_ST2, l, ST_HEIGHT, 320 - l, ST_Y, SCN_FG, true);
+    V_CopyRect(0, 0, SCN_ST2, LL, ST_HEIGHT, 0, ST_Y, SCN_FG, true);
+    V_CopyRect(320 - LL, 0, SCN_ST2, LL, ST_HEIGHT, 320 - LL, ST_Y, SCN_FG, true);
   end;
 end;
 {$ENDIF}
