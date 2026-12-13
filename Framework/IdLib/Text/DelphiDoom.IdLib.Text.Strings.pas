@@ -797,7 +797,8 @@ var
   LLength: Integer;
 begin
   Result := AText;
-  LLength := Length(Result);
+  // System: inside the class Length is TIdStrings.Length
+  LLength := System.Length(Result);
   while (LLength > 0) and (Result[LLength] = '0') do
     Dec(LLength);
   while (LLength > 0) and (Result[LLength] = '.') do
