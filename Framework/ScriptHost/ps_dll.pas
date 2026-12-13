@@ -48,14 +48,14 @@ procedure PS_ConfigureDllLoader(const ALoader: IScriptDllLoader);
 // PS_PAKLoadDll
 //
 //==============================================================================
-function PS_PAKLoadDll(const dllname: string): NativeUInt;
+function PS_PAKLoadDll(const ADllName: string): NativeUInt;
 
 //==============================================================================
 //
 // PS_PAKUnLoadDll
 //
 //==============================================================================
-function PS_PAKUnLoadDll(const dllname: string): boolean;
+function PS_PAKUnLoadDll(const ADllName: string): boolean;
 
 //==============================================================================
 //
@@ -63,6 +63,25 @@ function PS_PAKUnLoadDll(const dllname: string): boolean;
 //
 //==============================================================================
 procedure PS_ShutDownDLLLoader;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TScriptDllRoutines = class sealed
+  strict private
+    class function PS_DllLoader: IScriptDllLoader; static;
+  public
+    /// <summary>Gives the loader of the DLLs (composition root).</summary>
+    class procedure PS_ConfigureDllLoader(const ALoader: IScriptDllLoader); static;
+    /// <summary>Loads a DLL of a script and returns its handle.</summary>
+    class function PS_PAKLoadDll(const ADllName: string): NativeUInt; static;
+    /// <summary>Releases a DLL loaded by PS_PAKLoadDll.</summary>
+    class function PS_PAKUnLoadDll(const ADllName: string): boolean; static;
+    /// <summary>Releases all the DLLs still loaded.</summary>
+    class procedure PS_ShutDownDLLLoader; static;
+  end;
 
 implementation
 
@@ -76,12 +95,32 @@ var
   // given by the composition root
   ps_dllloader_ref: IScriptDllLoader = nil;
 
+procedure PS_ConfigureDllLoader(const ALoader: IScriptDllLoader);
+begin
+  TScriptDllRoutines.PS_ConfigureDllLoader(ALoader);
+end;
+
+function PS_PAKLoadDll(const ADllName: string): NativeUInt;
+begin
+  Result := TScriptDllRoutines.PS_PAKLoadDll(ADllName);
+end;
+
+function PS_PAKUnLoadDll(const ADllName: string): boolean;
+begin
+  Result := TScriptDllRoutines.PS_PAKUnLoadDll(ADllName);
+end;
+
+procedure PS_ShutDownDLLLoader;
+begin
+  TScriptDllRoutines.PS_ShutDownDLLLoader;
+end;
+
 //==============================================================================
 //
 // PS_ConfigureDllLoader
 //
 //==============================================================================
-procedure PS_ConfigureDllLoader(const ALoader: IScriptDllLoader);
+class procedure TScriptDllRoutines.PS_ConfigureDllLoader(const ALoader: IScriptDllLoader);
 begin
   ps_dllloader_ref := ALoader;
 end;
@@ -91,9 +130,9 @@ end;
 // PS_DllLoader
 //
 //==============================================================================
-function PS_DllLoader: IScriptDllLoader;
+class function TScriptDllRoutines.PS_DllLoader: IScriptDllLoader;
 begin
-  if ps_dllloader_ref = nil then
+  if not Assigned(ps_dllloader_ref) then
     raise EScriptHostException.Create(SScriptDllLoaderMissing);
   result := ps_dllloader_ref;
 end;
@@ -103,9 +142,9 @@ end;
 // PS_PAKLoadDll
 //
 //==============================================================================
-function PS_PAKLoadDll(const dllname: string): NativeUInt;
+class function TScriptDllRoutines.PS_PAKLoadDll(const ADllName: string): NativeUInt;
 begin
-  Result := PS_DllLoader.Load(dllname);
+  Result := TScriptDllRoutines.PS_DllLoader.Load(ADllName);
 end;
 
 //==============================================================================
@@ -113,9 +152,9 @@ end;
 // PS_PAKUnLoadDll
 //
 //==============================================================================
-function PS_PAKUnLoadDll(const dllname: string): boolean;
+class function TScriptDllRoutines.PS_PAKUnLoadDll(const ADllName: string): boolean;
 begin
-  Result := PS_DllLoader.Unload(dllname);
+  Result := TScriptDllRoutines.PS_DllLoader.Unload(ADllName);
 end;
 
 //==============================================================================
@@ -123,9 +162,9 @@ end;
 // PS_ShutDownDLLLoader
 //
 //==============================================================================
-procedure PS_ShutDownDLLLoader;
+class procedure TScriptDllRoutines.PS_ShutDownDLLLoader;
 begin
-  PS_DllLoader.Shutdown;
+  TScriptDllRoutines.PS_DllLoader.Shutdown;
 end;
 
 end.
