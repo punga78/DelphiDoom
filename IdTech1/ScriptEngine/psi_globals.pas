@@ -27,9 +27,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit psi_globals;
+{$I Doom32.inc}
 
 interface
 
@@ -56,84 +55,84 @@ var
 // PS_GetMapStr
 //
 //==============================================================================
-function PS_GetMapStr(const x: string): string;
+function PS_GetMapStr(const AName: string): string;
 
 //==============================================================================
 //
 // PS_SetMapStr
 //
 //==============================================================================
-procedure PS_SetMapStr(const x: string; const v: string);
+procedure PS_SetMapStr(const AName: string; const AValue: string);
 
 //==============================================================================
 //
 // PS_GetMapInt
 //
 //==============================================================================
-function PS_GetMapInt(const x: string): integer;
+function PS_GetMapInt(const AName: string): integer;
 
 //==============================================================================
 //
 // PS_SetMapInt
 //
 //==============================================================================
-procedure PS_SetMapInt(const x: string; const v: integer);
+procedure PS_SetMapInt(const AName: string; const AValue: integer);
 
 //==============================================================================
 //
 // PS_GetMapFloat
 //
 //==============================================================================
-function PS_GetMapFloat(const x: string): float;
+function PS_GetMapFloat(const AName: string): float;
 
 //==============================================================================
 //
 // PS_SetMapFloat
 //
 //==============================================================================
-procedure PS_SetMapFloat(const x: string; const v: float);
+procedure PS_SetMapFloat(const AName: string; const AValue: float);
 
 //==============================================================================
 //
 // PS_GetWorldStr
 //
 //==============================================================================
-function PS_GetWorldStr(const x: string): string;
+function PS_GetWorldStr(const AName: string): string;
 
 //==============================================================================
 //
 // PS_SetWorldStr
 //
 //==============================================================================
-procedure PS_SetWorldStr(const x: string; const v: string);
+procedure PS_SetWorldStr(const AName: string; const AValue: string);
 
 //==============================================================================
 //
 // PS_GetWorldInt
 //
 //==============================================================================
-function PS_GetWorldInt(const x: string): integer;
+function PS_GetWorldInt(const AName: string): integer;
 
 //==============================================================================
 //
 // PS_SetWorldInt
 //
 //==============================================================================
-procedure PS_SetWorldInt(const x: string; const v: integer);
+procedure PS_SetWorldInt(const AName: string; const AValue: integer);
 
 //==============================================================================
 //
 // PS_GetWorldFloat
 //
 //==============================================================================
-function PS_GetWorldFloat(const x: string): float;
+function PS_GetWorldFloat(const AName: string): float;
 
 //==============================================================================
 //
 // PS_SetWorldFloat
 //
 //==============================================================================
-procedure PS_SetWorldFloat(const x: string; const v: float);
+procedure PS_SetWorldFloat(const AName: string; const AValue: float);
 
 //==============================================================================
 //
@@ -154,23 +153,29 @@ procedure PS_ShutDownGlobals;
 type
   TGlobalStrings = class(TObject)
   protected
-    flist: IScriptVariables;
-    function Get(vname: string): string; virtual;
-    procedure Put(vname: string; const value: string); virtual;
+    FList: IScriptVariables;
+    function Get(const AName: string): string; virtual;
+    procedure Put(const AName: string; const AValue: string); virtual;
   public
-    constructor Create(const alist: IScriptVariables); virtual;
+    /// <summary>Binds the accessor to the variables that it reads and writes</summary>
+    constructor Create(const AList: IScriptVariables); virtual;
   end;
 
+  // stile-ok: S05 le classi delle variabili degli script sono registrate con questi nomi e stanno in questa unit
   TMapStrings = class(TGlobalStrings)
   public
+    /// <summary>Binds the class to the variables of the map or of the world</summary>
     constructor Create; reintroduce;
-    property value[Name: string]: string read Get write Put; default;
+    /// <summary>The variable with the given name</summary>
+    property value[const Name: string]: string read Get write Put; default;
   end;
 
   TWorldStrings = class(TGlobalStrings)
   public
+    /// <summary>Binds the class to the variables of the map or of the world</summary>
     constructor Create; reintroduce;
-    property value[Name: string]: string read Get write Put; default;
+    /// <summary>The variable with the given name</summary>
+    property value[const Name: string]: string read Get write Put; default;
   end;
 
 // Script Runtime Helpers
@@ -178,23 +183,28 @@ type
 type
   TGlobalIntegers = class(TObject)
   protected
-    flist: IScriptVariables;
-    function Get(vname: string): integer; virtual;
-    procedure Put(vname: string; const value: integer); virtual;
+    FList: IScriptVariables;
+    function Get(const AName: string): integer; virtual;
+    procedure Put(const AName: string; const AValue: integer); virtual;
   public
-    constructor Create(const alist: IScriptVariables); virtual;
+    /// <summary>Binds the accessor to the variables that it reads and writes</summary>
+    constructor Create(const AList: IScriptVariables); virtual;
   end;
 
   TMapIntegers = class(TGlobalIntegers)
   public
+    /// <summary>Binds the class to the variables of the map or of the world</summary>
     constructor Create; reintroduce;
-    property value[Name: string]: integer read Get write Put; default;
+    /// <summary>The variable with the given name</summary>
+    property value[const Name: string]: integer read Get write Put; default;
   end;
 
   TWorldIntegers = class(TGlobalIntegers)
   public
+    /// <summary>Binds the class to the variables of the map or of the world</summary>
     constructor Create; reintroduce;
-    property value[Name: string]: integer read Get write Put; default;
+    /// <summary>The variable with the given name</summary>
+    property value[const Name: string]: integer read Get write Put; default;
   end;
 
 // Script Runtime Helpers
@@ -202,23 +212,28 @@ type
 type
   TGlobalFloats = class(TObject)
   protected
-    flist: IScriptVariables;
-    function Get(vname: string): float; virtual;
-    procedure Put(vname: string; const value: float); virtual;
+    FList: IScriptVariables;
+    function Get(const AName: string): float; virtual;
+    procedure Put(const AName: string; const AValue: float); virtual;
   public
-    constructor Create(const alist: IScriptVariables); virtual;
+    /// <summary>Binds the accessor to the variables that it reads and writes</summary>
+    constructor Create(const AList: IScriptVariables); virtual;
   end;
 
   TMapFloats = class(TGlobalFloats)
   public
+    /// <summary>Binds the class to the variables of the map or of the world</summary>
     constructor Create; reintroduce;
-    property value[Name: string]: float read Get write Put; default;
+    /// <summary>The variable with the given name</summary>
+    property value[const Name: string]: float read Get write Put; default;
   end;
 
   TWorldFloats = class(TGlobalFloats)
   public
+    /// <summary>Binds the class to the variables of the map or of the world</summary>
     constructor Create; reintroduce;
-    property value[Name: string]: float read Get write Put; default;
+    /// <summary>The variable with the given name</summary>
+    property value[const Name: string]: float read Get write Put; default;
   end;
 
 //==============================================================================
@@ -239,6 +254,71 @@ procedure PS_DescribeGlobalClasses(const ACatalog: IScriptClassCatalog);
 procedure PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
   const AFailure: IScriptVariablesFailure);
 
+type
+  /// <summary>
+  ///   The routines of the variables of the scripts, as static methods with the names of the old free routines (issue
+  ///   #266): the accessors of Map/World variables, the console commands and the accessors of the classes of the
+  ///   scripts. The old names stay in the interface as one line delegates
+  /// </summary>
+  TScriptGlobalImports = class sealed
+  strict private
+    class function PS_NewVariables: IScriptVariables; static;
+    class procedure CmdGetVar(const AFirst, ASecond: string; const AVariables: IScriptVariables;
+      const ADescription: string); static;
+    class procedure CmdGetWorldVar(const AFirst, ASecond: string); static;
+    class procedure CmdGetMapVar(const AFirst, ASecond: string); static;
+    class procedure CmdSetVar(const AFirst, ASecond: string; const AVariables: IScriptVariables;
+      const ADescription: string); static;
+    class procedure CmdSetWorldVar(const AFirst, ASecond: string); static;
+    class procedure CmdSetMapVar(const AFirst, ASecond: string); static;
+    class procedure TWorldFloatsvalue_W(Self: TWorldFloats; const AValue: single; const AName: string); static;
+    class procedure TWorldFloatsvalue_R(Self: TWorldFloats; var AValue: single; const AName: string); static;
+    class procedure TMapFloatsvalue_W(Self: TMapFloats; const AValue: single; const AName: string); static;
+    class procedure TMapFloatsvalue_R(Self: TMapFloats; var AValue: single; const AName: string); static;
+    class procedure TWorldIntegersvalue_W(Self: TWorldIntegers; const AValue: integer; const AName: string); static;
+    class procedure TWorldIntegersvalue_R(Self: TWorldIntegers; var AValue: integer; const AName: string); static;
+    class procedure TMapIntegersvalue_W(Self: TMapIntegers; const AValue: integer; const AName: string); static;
+    class procedure TMapIntegersvalue_R(Self: TMapIntegers; var AValue: integer; const AName: string); static;
+    class procedure TWorldStringsvalue_W(Self: TWorldStrings; const AValue: string; const AName: string); static;
+    class procedure TWorldStringsvalue_R(Self: TWorldStrings; var AValue: string; const AName: string); static;
+    class procedure TMapStringsvalue_W(Self: TMapStrings; const AValue: string; const AName: string); static;
+    class procedure TMapStringsvalue_R(Self: TMapStrings; var AValue: string; const AName: string); static;
+  public
+    /// <summary>Gives the files and the failure of the variables (composition root)</summary>
+    class procedure PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
+      const AFailure: IScriptVariablesFailure); static;
+    /// <summary>Script function GetMapStr of the variables</summary>
+    class function PS_GetMapStr(const AName: string): string; static;
+    /// <summary>Script function SetMapStr of the variables</summary>
+    class procedure PS_SetMapStr(const AName: string; const AValue: string); static;
+    /// <summary>Script function GetMapInt of the variables</summary>
+    class function PS_GetMapInt(const AName: string): integer; static;
+    /// <summary>Script function SetMapInt of the variables</summary>
+    class procedure PS_SetMapInt(const AName: string; const AValue: integer); static;
+    /// <summary>Script function GetMapFloat of the variables</summary>
+    class function PS_GetMapFloat(const AName: string): float; static;
+    /// <summary>Script function SetMapFloat of the variables</summary>
+    class procedure PS_SetMapFloat(const AName: string; const AValue: float); static;
+    /// <summary>Script function GetWorldStr of the variables</summary>
+    class function PS_GetWorldStr(const AName: string): string; static;
+    /// <summary>Script function SetWorldStr of the variables</summary>
+    class procedure PS_SetWorldStr(const AName: string; const AValue: string); static;
+    /// <summary>Script function GetWorldInt of the variables</summary>
+    class function PS_GetWorldInt(const AName: string): integer; static;
+    /// <summary>Script function SetWorldInt of the variables</summary>
+    class procedure PS_SetWorldInt(const AName: string; const AValue: integer); static;
+    /// <summary>Script function GetWorldFloat of the variables</summary>
+    class function PS_GetWorldFloat(const AName: string): float; static;
+    /// <summary>Script function SetWorldFloat of the variables</summary>
+    class procedure PS_SetWorldFloat(const AName: string; const AValue: float); static;
+    /// <summary>Creates the variables of the map and of the world and adds their console commands</summary>
+    class procedure PS_InitGlobals; static;
+    /// <summary>Releases what PS_InitGlobals created</summary>
+    class procedure PS_ShutDownGlobals; static;
+    /// <summary>The classes of the variables of the scripts (MapStrings, WorldIntegers...)</summary>
+    class procedure PS_DescribeGlobalClasses(const ACatalog: IScriptClassCatalog); static;
+  end;
+
 implementation
 
 uses
@@ -256,21 +336,27 @@ var
 // PS_ConfigureVariables
 //
 //==============================================================================
-procedure PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
+class procedure TScriptGlobalImports.PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
   const AFailure: IScriptVariablesFailure);
 begin
   ps_variables_files := AFiles;
   ps_variables_failure := AFailure;
 end;
 
-//==============================================================================
-//
-// PS_NewVariables
-//
-//==============================================================================
-function PS_NewVariables: IScriptVariables;
+procedure PS_ConfigureVariables(const AFiles: IScriptVariablesFiles;
+  const AFailure: IScriptVariablesFailure);
 begin
-  if (ps_variables_files = nil) or (ps_variables_failure = nil) then
+  TScriptGlobalImports.PS_ConfigureVariables(AFiles, AFailure);
+end;
+
+//==============================================================================
+//
+// TScriptGlobalImports.PS_NewVariables
+//
+//==============================================================================
+class function TScriptGlobalImports.PS_NewVariables: IScriptVariables;
+begin
+  if (not Assigned(ps_variables_files)) or (not Assigned(ps_variables_failure)) then
     I_Error('PS_ConfigureVariables() was not called: the variables of the scripts are missing');
   Result := TScriptHostFactory.CreateVariables(ps_variables_files, ps_variables_failure);
 end;
@@ -280,9 +366,14 @@ end;
 // PS_GetMapStr
 //
 //==============================================================================
-function PS_GetMapStr(const x: string): string;
+class function TScriptGlobalImports.PS_GetMapStr(const AName: string): string;
 begin
-  Result := mapvars.StrVal[x];
+  Result := mapvars.StrVal[AName];
+end;
+
+function PS_GetMapStr(const AName: string): string;
+begin
+  Result := TScriptGlobalImports.PS_GetMapStr(AName);
 end;
 
 //==============================================================================
@@ -290,9 +381,14 @@ end;
 // PS_SetMapStr
 //
 //==============================================================================
-procedure PS_SetMapStr(const x: string; const v: string);
+class procedure TScriptGlobalImports.PS_SetMapStr(const AName: string; const AValue: string);
 begin
-  mapvars.StrVal[x] := v;
+  mapvars.StrVal[AName] := AValue;
+end;
+
+procedure PS_SetMapStr(const AName: string; const AValue: string);
+begin
+  TScriptGlobalImports.PS_SetMapStr(AName, AValue);
 end;
 
 //==============================================================================
@@ -300,9 +396,14 @@ end;
 // PS_GetMapInt
 //
 //==============================================================================
-function PS_GetMapInt(const x: string): integer;
+class function TScriptGlobalImports.PS_GetMapInt(const AName: string): integer;
 begin
-  Result := mapvars.IntVal[x];
+  Result := mapvars.IntVal[AName];
+end;
+
+function PS_GetMapInt(const AName: string): integer;
+begin
+  Result := TScriptGlobalImports.PS_GetMapInt(AName);
 end;
 
 //==============================================================================
@@ -310,9 +411,14 @@ end;
 // PS_SetMapInt
 //
 //==============================================================================
-procedure PS_SetMapInt(const x: string; const v: integer);
+class procedure TScriptGlobalImports.PS_SetMapInt(const AName: string; const AValue: integer);
 begin
-  mapvars.IntVal[x] := v;
+  mapvars.IntVal[AName] := AValue;
+end;
+
+procedure PS_SetMapInt(const AName: string; const AValue: integer);
+begin
+  TScriptGlobalImports.PS_SetMapInt(AName, AValue);
 end;
 
 //==============================================================================
@@ -320,9 +426,14 @@ end;
 // PS_GetMapFloat
 //
 //==============================================================================
-function PS_GetMapFloat(const x: string): float;
+class function TScriptGlobalImports.PS_GetMapFloat(const AName: string): float;
 begin
-  Result := mapvars.FloatVal[x];
+  Result := mapvars.FloatVal[AName];
+end;
+
+function PS_GetMapFloat(const AName: string): float;
+begin
+  Result := TScriptGlobalImports.PS_GetMapFloat(AName);
 end;
 
 //==============================================================================
@@ -330,9 +441,14 @@ end;
 // PS_SetMapFloat
 //
 //==============================================================================
-procedure PS_SetMapFloat(const x: string; const v: float);
+class procedure TScriptGlobalImports.PS_SetMapFloat(const AName: string; const AValue: float);
 begin
-  mapvars.FloatVal[x] := v;
+  mapvars.FloatVal[AName] := AValue;
+end;
+
+procedure PS_SetMapFloat(const AName: string; const AValue: float);
+begin
+  TScriptGlobalImports.PS_SetMapFloat(AName, AValue);
 end;
 
 //==============================================================================
@@ -340,9 +456,14 @@ end;
 // PS_GetWorldStr
 //
 //==============================================================================
-function PS_GetWorldStr(const x: string): string;
+class function TScriptGlobalImports.PS_GetWorldStr(const AName: string): string;
 begin
-  Result := worldvars.StrVal[x];
+  Result := worldvars.StrVal[AName];
+end;
+
+function PS_GetWorldStr(const AName: string): string;
+begin
+  Result := TScriptGlobalImports.PS_GetWorldStr(AName);
 end;
 
 //==============================================================================
@@ -350,9 +471,14 @@ end;
 // PS_SetWorldStr
 //
 //==============================================================================
-procedure PS_SetWorldStr(const x: string; const v: string);
+class procedure TScriptGlobalImports.PS_SetWorldStr(const AName: string; const AValue: string);
 begin
-  worldvars.StrVal[x] := v;
+  worldvars.StrVal[AName] := AValue;
+end;
+
+procedure PS_SetWorldStr(const AName: string; const AValue: string);
+begin
+  TScriptGlobalImports.PS_SetWorldStr(AName, AValue);
 end;
 
 //==============================================================================
@@ -360,9 +486,14 @@ end;
 // PS_GetWorldInt
 //
 //==============================================================================
-function PS_GetWorldInt(const x: string): integer;
+class function TScriptGlobalImports.PS_GetWorldInt(const AName: string): integer;
 begin
-  Result := worldvars.IntVal[x];
+  Result := worldvars.IntVal[AName];
+end;
+
+function PS_GetWorldInt(const AName: string): integer;
+begin
+  Result := TScriptGlobalImports.PS_GetWorldInt(AName);
 end;
 
 //==============================================================================
@@ -370,9 +501,14 @@ end;
 // PS_SetWorldInt
 //
 //==============================================================================
-procedure PS_SetWorldInt(const x: string; const v: integer);
+class procedure TScriptGlobalImports.PS_SetWorldInt(const AName: string; const AValue: integer);
 begin
-  worldvars.IntVal[x] := v;
+  worldvars.IntVal[AName] := AValue;
+end;
+
+procedure PS_SetWorldInt(const AName: string; const AValue: integer);
+begin
+  TScriptGlobalImports.PS_SetWorldInt(AName, AValue);
 end;
 
 //==============================================================================
@@ -380,9 +516,14 @@ end;
 // PS_GetWorldFloat
 //
 //==============================================================================
-function PS_GetWorldFloat(const x: string): float;
+class function TScriptGlobalImports.PS_GetWorldFloat(const AName: string): float;
 begin
-  Result := worldvars.FloatVal[x];
+  Result := worldvars.FloatVal[AName];
+end;
+
+function PS_GetWorldFloat(const AName: string): float;
+begin
+  Result := TScriptGlobalImports.PS_GetWorldFloat(AName);
 end;
 
 //==============================================================================
@@ -390,127 +531,132 @@ end;
 // PS_SetWorldFloat
 //
 //==============================================================================
-procedure PS_SetWorldFloat(const x: string; const v: float);
+class procedure TScriptGlobalImports.PS_SetWorldFloat(const AName: string; const AValue: float);
 begin
-  worldvars.FloatVal[x] := v;
+  worldvars.FloatVal[AName] := AValue;
+end;
+
+procedure PS_SetWorldFloat(const AName: string; const AValue: float);
+begin
+  TScriptGlobalImports.PS_SetWorldFloat(AName, AValue);
 end;
 
 //==============================================================================
 //
-// CmdGetVar
+// TScriptGlobalImports.CmdGetVar
 //
 //==============================================================================
-procedure CmdGetVar(const s1, s2: string; const vars: IScriptVariables;
-  const desc: string);
+class procedure TScriptGlobalImports.CmdGetVar(const AFirst, ASecond: string; const AVariables: IScriptVariables;
+  const ADescription: string);
 var
-  s: string;
-  v1, v2: string;
+  LNames: string;
+  LName, LRest: string;
 begin
-  if s1 = '' then
+  if AFirst = '' then
   begin
-    printf('Please specify the names of the %s variables to display.'#13#10, [desc]);
+    printf('Please specify the names of the %s variables to display.'#13#10, [ADescription]);
     Exit;
   end;
 
-  s := UpperCase(Trim(s1 + ' ' + s2));
+  LNames := UpperCase(Trim(AFirst + ' ' + ASecond));
   repeat
-    splitstring_ch(s, v1, v2);
-    if v1 <> '' then
+    splitstring_ch(LNames, LName, LRest);
+    if LName <> '' then
     begin
-      if vars.HasString(v1) then
-        printf('[%s]=%s'#13#10, [v1, vars.StrVal[v1]])
-      else if vars.HasInteger(v1) then
-        printf('[%s]=%d'#13#10, [v1, vars.IntVal[v1]])
-      else if vars.HasFloat(v1) then
-        printf('[%s]=%2.3f'#13#10, [v1, vars.FloatVal[v1]])
+      if AVariables.HasString(LName) then
+        printf('[%s]=%s'#13#10, [LName, AVariables.StrVal[LName]])
+      else if AVariables.HasInteger(LName) then
+        printf('[%s]=%d'#13#10, [LName, AVariables.IntVal[LName]])
+      else if AVariables.HasFloat(LName) then
+        printf('[%s]=%2.3f'#13#10, [LName, AVariables.FloatVal[LName]])
       else
-        printf('[%s] - (undeclared %s variable)'#13#10, [v1, desc]);
+        printf('[%s] - (undeclared %s variable)'#13#10, [LName, ADescription]);
     end;
-    s := strtrim(v2);
-  until s = '';
+    LNames := strtrim(LRest);
+  until LNames = '';
 end;
 
 //==============================================================================
 //
-// CmdGetWorldVar
+// TScriptGlobalImports.CmdGetWorldVar
 //
 //==============================================================================
-procedure CmdGetWorldVar(const s1, s2: string);
+class procedure TScriptGlobalImports.CmdGetWorldVar(const AFirst, ASecond: string);
 begin
-  CmdGetVar(s1, s2, worldvars, 'world');
+  CmdGetVar(AFirst, ASecond, worldvars, 'world');
 end;
 
 //==============================================================================
 //
-// CmdGetMapVar
+// TScriptGlobalImports.CmdGetMapVar
 //
 //==============================================================================
-procedure CmdGetMapVar(const s1, s2: string);
+class procedure TScriptGlobalImports.CmdGetMapVar(const AFirst, ASecond: string);
 begin
-  CmdGetVar(s1, s2, mapvars, 'map');
+  CmdGetVar(AFirst, ASecond, mapvars, 'map');
 end;
 
 //==============================================================================
 //
-// CmdSetVar
+// TScriptGlobalImports.CmdSetVar
 //
 //==============================================================================
-procedure CmdSetVar(const s1, s2: string; const vars: IScriptVariables;
-  const desc: string);
+class procedure TScriptGlobalImports.CmdSetVar(const AFirst, ASecond: string; const AVariables: IScriptVariables;
+  const ADescription: string);
 begin
-  if s1 = '' then
+  if AFirst = '' then
   begin
-    printf('Please specify the names of the %s variable to set.'#13#10, [desc]);
+    printf('Please specify the names of the %s variable to set.'#13#10, [ADescription]);
     Exit;
   end;
 
-  if s2 = '' then
+  if ASecond = '' then
   begin
-    vars.StrVal[s1] := '';
+    AVariables.StrVal[AFirst] := '';
     Exit;
   end;
 
-  if CharPos(' ', s2) > 0 then
+  if CharPos(' ', ASecond) > 0 then
   begin
-    vars.StrVal[s1] := s2;
+    AVariables.StrVal[AFirst] := ASecond;
     Exit;
   end;
 
-  if vars.HasString(s1) then
-    vars.StrVal[s1] := s2
-  else if vars.HasInteger(s1) then
-    vars.IntVal[s1] := atoi(s2)
-  else if vars.HasFloat(s1) then
-    vars.FloatVal[s1] := atof(s2)
+  if AVariables.HasString(AFirst) then
+    AVariables.StrVal[AFirst] := ASecond
+  else if AVariables.HasInteger(AFirst) then
+    AVariables.IntVal[AFirst] := atoi(ASecond)
+  else if AVariables.HasFloat(AFirst) then
+    AVariables.FloatVal[AFirst] := atof(ASecond)
   else
   begin
-    if StrIsInteger(s2) then
-      vars.IntVal[s1] := atoi(s2)
-    else if StrIsFloat(s2) then
-      vars.FloatVal[s1] := atof(s2)
+    if StrIsInteger(ASecond) then
+      AVariables.IntVal[AFirst] := atoi(ASecond)
+    else if StrIsFloat(ASecond) then
+      AVariables.FloatVal[AFirst] := atof(ASecond)
     else
-      vars.StrVal[s1] := s2
+      AVariables.StrVal[AFirst] := ASecond
   end;
 end;
 
 //==============================================================================
 //
-// CmdSetWorldVar
+// TScriptGlobalImports.CmdSetWorldVar
 //
 //==============================================================================
-procedure CmdSetWorldVar(const s1, s2: string);
+class procedure TScriptGlobalImports.CmdSetWorldVar(const AFirst, ASecond: string);
 begin
-  CmdSetVar(s1, s2, worldvars, 'world');
+  CmdSetVar(AFirst, ASecond, worldvars, 'world');
 end;
 
 //==============================================================================
 //
-// CmdSetMapVar
+// TScriptGlobalImports.CmdSetMapVar
 //
 //==============================================================================
-procedure CmdSetMapVar(const s1, s2: string);
+class procedure TScriptGlobalImports.CmdSetMapVar(const AFirst, ASecond: string);
 begin
-  CmdSetVar(s1, s2, mapvars, 'map');
+  CmdSetVar(AFirst, ASecond, mapvars, 'map');
 end;
 
 var
@@ -526,7 +672,7 @@ var
 // PS_InitGlobals
 //
 //==============================================================================
-procedure PS_InitGlobals;
+class procedure TScriptGlobalImports.PS_InitGlobals;
 begin
   mapvars := PS_NewVariables;
   worldvars := PS_NewVariables;
@@ -538,10 +684,15 @@ begin
   RTL_MapVarF := TMapFloats.Create;
   RTL_WorldVarF := TWorldFloats.Create;
 
-  C_AddCmd('getworldvar', @CmdGetWorldVar);
-  C_AddCmd('getmapvar', @CmdGetMapVar);
-  C_AddCmd('setworldvar', @CmdSetWorldVar);
-  C_AddCmd('setmapvar', @CmdSetMapVar);
+  C_AddCmd('getworldvar', @TScriptGlobalImports.CmdGetWorldVar);
+  C_AddCmd('getmapvar', @TScriptGlobalImports.CmdGetMapVar);
+  C_AddCmd('setworldvar', @TScriptGlobalImports.CmdSetWorldVar);
+  C_AddCmd('setmapvar', @TScriptGlobalImports.CmdSetMapVar);
+end;
+
+procedure PS_InitGlobals;
+begin
+  TScriptGlobalImports.PS_InitGlobals;
 end;
 
 //==============================================================================
@@ -549,7 +700,7 @@ end;
 // PS_ShutDownGlobals
 //
 //==============================================================================
-procedure PS_ShutDownGlobals;
+class procedure TScriptGlobalImports.PS_ShutDownGlobals;
 begin
   RTL_MapVarS.Free;
   RTL_WorldVarS.Free;
@@ -562,6 +713,11 @@ begin
   worldvars := nil;
 end;
 
+procedure PS_ShutDownGlobals;
+begin
+  TScriptGlobalImports.PS_ShutDownGlobals;
+end;
+
 //==============================================================================
 // TGlobalStrings.Create
 //
@@ -569,9 +725,9 @@ end;
 // Global strings
 //
 //==============================================================================
-constructor TGlobalStrings.Create(const alist: IScriptVariables);
+constructor TGlobalStrings.Create(const AList: IScriptVariables);
 begin
-  fList := alist;
+  FList := AList;
   inherited Create;
 end;
 
@@ -580,9 +736,9 @@ end;
 // TGlobalStrings.Get
 //
 //==============================================================================
-function TGlobalStrings.Get(vname: string): string;
+function TGlobalStrings.Get(const AName: string): string;
 begin
-  Result := flist.GetString(vname);
+  Result := FList.GetString(AName);
 end;
 
 //==============================================================================
@@ -590,9 +746,9 @@ end;
 // TGlobalStrings.Put
 //
 //==============================================================================
-procedure TGlobalStrings.Put(vname: string; const value: string);
+procedure TGlobalStrings.Put(const AName: string; const AValue: string);
 begin
-  flist.PutString(vname, value);
+  FList.PutString(AName, AValue);
 end;
 
 //==============================================================================
@@ -622,9 +778,9 @@ end;
 // Global integers
 //
 //==============================================================================
-constructor TGlobalIntegers.Create(const alist: IScriptVariables);
+constructor TGlobalIntegers.Create(const AList: IScriptVariables);
 begin
-  fList := alist;
+  FList := AList;
   inherited Create;
 end;
 
@@ -633,9 +789,9 @@ end;
 // TGlobalIntegers.Get
 //
 //==============================================================================
-function TGlobalIntegers.Get(vname: string): integer;
+function TGlobalIntegers.Get(const AName: string): integer;
 begin
-  Result := flist.GetInteger(vname);
+  Result := FList.GetInteger(AName);
 end;
 
 //==============================================================================
@@ -643,9 +799,9 @@ end;
 // TGlobalIntegers.Put
 //
 //==============================================================================
-procedure TGlobalIntegers.Put(vname: string; const value: integer);
+procedure TGlobalIntegers.Put(const AName: string; const AValue: integer);
 begin
-  flist.PutInteger(vname, value);
+  FList.PutInteger(AName, AValue);
 end;
 
 //==============================================================================
@@ -675,9 +831,9 @@ end;
 // Global floats
 //
 //==============================================================================
-constructor TGlobalFloats.Create(const alist: IScriptVariables);
+constructor TGlobalFloats.Create(const AList: IScriptVariables);
 begin
-  fList := alist;
+  FList := AList;
   inherited Create;
 end;
 
@@ -686,9 +842,9 @@ end;
 // TGlobalFloats.Get
 //
 //==============================================================================
-function TGlobalFloats.Get(vname: string): float;
+function TGlobalFloats.Get(const AName: string): float;
 begin
-  Result := flist.GetFloat(vname);
+  Result := FList.GetFloat(AName);
 end;
 
 //==============================================================================
@@ -696,9 +852,9 @@ end;
 // TGlobalFloats.Put
 //
 //==============================================================================
-procedure TGlobalFloats.Put(vname: string; const value: float);
+procedure TGlobalFloats.Put(const AName: string; const AValue: float);
 begin
-  flist.PutFloat(vname, value);
+  FList.PutFloat(AName, AValue);
 end;
 
 //==============================================================================
@@ -725,122 +881,122 @@ end;
 
 //==============================================================================
 //
-// TWorldFloatsvalue_W
+// TScriptGlobalImports.TWorldFloatsvalue_W
 //
 //==============================================================================
-procedure TWorldFloatsvalue_W(Self: TWorldFloats; const T: single; const t1: string);
+class procedure TScriptGlobalImports.TWorldFloatsvalue_W(Self: TWorldFloats; const AValue: single; const AName: string);
 begin
-  Self.value[t1] := T;
+  Self.value[AName] := AValue;
 end;
 
 //==============================================================================
 //
-// TWorldFloatsvalue_R
+// TScriptGlobalImports.TWorldFloatsvalue_R
 //
 //==============================================================================
-procedure TWorldFloatsvalue_R(Self: TWorldFloats; var T: single; const t1: string);
+class procedure TScriptGlobalImports.TWorldFloatsvalue_R(Self: TWorldFloats; var AValue: single; const AName: string);
 begin
-  T := Self.value[t1];
+  AValue := Self.value[AName];
 end;
 
 //==============================================================================
 //
-// TMapFloatsvalue_W
+// TScriptGlobalImports.TMapFloatsvalue_W
 //
 //==============================================================================
-procedure TMapFloatsvalue_W(Self: TMapFloats; const T: single; const t1: string);
+class procedure TScriptGlobalImports.TMapFloatsvalue_W(Self: TMapFloats; const AValue: single; const AName: string);
 begin
-  Self.value[t1] := T;
+  Self.value[AName] := AValue;
 end;
 
 //==============================================================================
 //
-// TMapFloatsvalue_R
+// TScriptGlobalImports.TMapFloatsvalue_R
 //
 //==============================================================================
-procedure TMapFloatsvalue_R(Self: TMapFloats; var T: single; const t1: string);
+class procedure TScriptGlobalImports.TMapFloatsvalue_R(Self: TMapFloats; var AValue: single; const AName: string);
 begin
-  T := Self.value[t1];
+  AValue := Self.value[AName];
 end;
 
 //==============================================================================
 //
-// TWorldIntegersvalue_W
+// TScriptGlobalImports.TWorldIntegersvalue_W
 //
 //==============================================================================
-procedure TWorldIntegersvalue_W(Self: TWorldIntegers; const T: integer; const t1: string);
+class procedure TScriptGlobalImports.TWorldIntegersvalue_W(Self: TWorldIntegers; const AValue: integer; const AName: string);
 begin
-  Self.value[t1] := T;
+  Self.value[AName] := AValue;
 end;
 
 //==============================================================================
 //
-// TWorldIntegersvalue_R
+// TScriptGlobalImports.TWorldIntegersvalue_R
 //
 //==============================================================================
-procedure TWorldIntegersvalue_R(Self: TWorldIntegers; var T: integer; const t1: string);
+class procedure TScriptGlobalImports.TWorldIntegersvalue_R(Self: TWorldIntegers; var AValue: integer; const AName: string);
 begin
-  T := Self.value[t1];
+  AValue := Self.value[AName];
 end;
 
 //==============================================================================
 //
-// TMapIntegersvalue_W
+// TScriptGlobalImports.TMapIntegersvalue_W
 //
 //==============================================================================
-procedure TMapIntegersvalue_W(Self: TMapIntegers; const T: integer; const t1: string);
+class procedure TScriptGlobalImports.TMapIntegersvalue_W(Self: TMapIntegers; const AValue: integer; const AName: string);
 begin
-  Self.value[t1] := T;
+  Self.value[AName] := AValue;
 end;
 
 //==============================================================================
 //
-// TMapIntegersvalue_R
+// TScriptGlobalImports.TMapIntegersvalue_R
 //
 //==============================================================================
-procedure TMapIntegersvalue_R(Self: TMapIntegers; var T: integer; const t1: string);
+class procedure TScriptGlobalImports.TMapIntegersvalue_R(Self: TMapIntegers; var AValue: integer; const AName: string);
 begin
-  T := Self.value[t1];
+  AValue := Self.value[AName];
 end;
 
 //==============================================================================
 //
-// TWorldStringsvalue_W
+// TScriptGlobalImports.TWorldStringsvalue_W
 //
 //==============================================================================
-procedure TWorldStringsvalue_W(Self: TWorldStrings; const T: string; const t1: string);
+class procedure TScriptGlobalImports.TWorldStringsvalue_W(Self: TWorldStrings; const AValue: string; const AName: string);
 begin
-  Self.value[t1] := T;
+  Self.value[AName] := AValue;
 end;
 
 //==============================================================================
 //
-// TWorldStringsvalue_R
+// TScriptGlobalImports.TWorldStringsvalue_R
 //
 //==============================================================================
-procedure TWorldStringsvalue_R(Self: TWorldStrings; var T: string; const t1: string);
+class procedure TScriptGlobalImports.TWorldStringsvalue_R(Self: TWorldStrings; var AValue: string; const AName: string);
 begin
-  T := Self.value[t1];
+  AValue := Self.value[AName];
 end;
 
 //==============================================================================
 //
-// TMapStringsvalue_W
+// TScriptGlobalImports.TMapStringsvalue_W
 //
 //==============================================================================
-procedure TMapStringsvalue_W(Self: TMapStrings; const T: string; const t1: string);
+class procedure TScriptGlobalImports.TMapStringsvalue_W(Self: TMapStrings; const AValue: string; const AName: string);
 begin
-  Self.value[t1] := T;
+  Self.value[AName] := AValue;
 end;
 
 //==============================================================================
 //
-// TMapStringsvalue_R
+// TScriptGlobalImports.TMapStringsvalue_R
 //
 //==============================================================================
-procedure TMapStringsvalue_R(Self: TMapStrings; var T: string; const t1: string);
+class procedure TScriptGlobalImports.TMapStringsvalue_R(Self: TMapStrings; var AValue: string; const AName: string);
 begin
-  T := Self.value[t1];
+  AValue := Self.value[AName];
 end;
 
 //==============================================================================
@@ -849,13 +1005,13 @@ end;
 // The classes of the variables of the scripts (MapStrings, WorldIntegers...)
 //
 //==============================================================================
-procedure PS_DescribeGlobalClasses(const ACatalog: IScriptClassCatalog);
+class procedure TScriptGlobalImports.PS_DescribeGlobalClasses(const ACatalog: IScriptClassCatalog);
 var
   LClass: IScriptClassDescriptor;
 begin
   LClass := ACatalog.AddClass('!TMapStrings', TMapStrings);
   LClass.AddConstructor(@TMapStrings.Create);
-  LClass.AddProperty('value', 'string string', iptRW, @TMapStringsvalue_R, @TMapStringsvalue_W);
+  LClass.AddProperty('value', 'string string', iptRW, @TScriptGlobalImports.TMapStringsvalue_R, @TScriptGlobalImports.TMapStringsvalue_W);
   LClass.AddDefaultProperty('value');
   LClass.AddVariable('MapStrings',
     function: TObject
@@ -865,7 +1021,7 @@ begin
 
   LClass := ACatalog.AddClass('!TWorldStrings', TWorldStrings);
   LClass.AddConstructor(@TWorldStrings.Create);
-  LClass.AddProperty('value', 'string string', iptRW, @TWorldStringsvalue_R, @TWorldStringsvalue_W);
+  LClass.AddProperty('value', 'string string', iptRW, @TScriptGlobalImports.TWorldStringsvalue_R, @TScriptGlobalImports.TWorldStringsvalue_W);
   LClass.AddDefaultProperty('value');
   LClass.AddVariable('WorldStrings',
     function: TObject
@@ -875,7 +1031,7 @@ begin
 
   LClass := ACatalog.AddClass('!TMapIntegers', TMapIntegers);
   LClass.AddConstructor(@TMapIntegers.Create);
-  LClass.AddProperty('value', 'integer string', iptRW, @TMapIntegersvalue_R, @TMapIntegersvalue_W);
+  LClass.AddProperty('value', 'integer string', iptRW, @TScriptGlobalImports.TMapIntegersvalue_R, @TScriptGlobalImports.TMapIntegersvalue_W);
   LClass.AddDefaultProperty('value');
   LClass.AddVariable('MapIntegers',
     function: TObject
@@ -885,7 +1041,7 @@ begin
 
   LClass := ACatalog.AddClass('!TWorldIntegers', TWorldIntegers);
   LClass.AddConstructor(@TWorldIntegers.Create);
-  LClass.AddProperty('value', 'integer string', iptRW, @TWorldIntegersvalue_R, @TWorldIntegersvalue_W);
+  LClass.AddProperty('value', 'integer string', iptRW, @TScriptGlobalImports.TWorldIntegersvalue_R, @TScriptGlobalImports.TWorldIntegersvalue_W);
   LClass.AddDefaultProperty('value');
   LClass.AddVariable('WorldIntegers',
     function: TObject
@@ -895,7 +1051,7 @@ begin
 
   LClass := ACatalog.AddClass('!TMapFloats', TMapFloats);
   LClass.AddConstructor(@TMapFloats.Create);
-  LClass.AddProperty('value', 'single string', iptRW, @TMapFloatsvalue_R, @TMapFloatsvalue_W);
+  LClass.AddProperty('value', 'single string', iptRW, @TScriptGlobalImports.TMapFloatsvalue_R, @TScriptGlobalImports.TMapFloatsvalue_W);
   LClass.AddDefaultProperty('value');
   LClass.AddVariable('MapFloats',
     function: TObject
@@ -905,13 +1061,18 @@ begin
 
   LClass := ACatalog.AddClass('!TWorldFloats', TWorldFloats);
   LClass.AddConstructor(@TWorldFloats.Create);
-  LClass.AddProperty('value', 'single string', iptRW, @TWorldFloatsvalue_R, @TWorldFloatsvalue_W);
+  LClass.AddProperty('value', 'single string', iptRW, @TScriptGlobalImports.TWorldFloatsvalue_R, @TScriptGlobalImports.TWorldFloatsvalue_W);
   LClass.AddDefaultProperty('value');
   LClass.AddVariable('WorldFloats',
     function: TObject
     begin
       Result := RTL_WorldVarF;
     end);
+end;
+
+procedure PS_DescribeGlobalClasses(const ACatalog: IScriptClassCatalog);
+begin
+  TScriptGlobalImports.PS_DescribeGlobalClasses(ACatalog);
 end;
 
 end.

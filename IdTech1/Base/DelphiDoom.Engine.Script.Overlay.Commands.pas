@@ -10,13 +10,34 @@
 {  console, only while a level is played.                                      }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Script.Overlay.Commands;
+{$I Doom32.inc}
 
 interface
 
 /// <summary>Adds the commands of the overlay to the console</summary>
 procedure OVR_RegisterCommands;
+
+type
+  /// <summary>
+  ///   The console commands of the overlay, as static methods with the names of the old free routines (issue #266). The
+  ///   old name of the registration stays in the interface as a one line delegate
+  /// </summary>
+  TScriptOverlayCommands = class sealed
+  strict private
+    class procedure CmdOverlayDrawText(const AFirst, ASecond: string; const AAlign: Integer); static;
+    class procedure CmdOverlayPutPixel(const AFirst, ASecond: string); static;
+    class procedure CmdOverlayDrawTextLeft(const AFirst, ASecond: string); static;
+    class procedure CmdOverlayDrawTextRight(const AFirst, ASecond: string); static;
+    class procedure CmdOverlayDrawTextCenter(const AFirst, ASecond: string); static;
+    class procedure CmdOverlayDrawRect(const AFirst, ASecond: string); static;
+    class procedure CmdOverlayDrawLine(const AFirst, ASecond: string); static;
+    class procedure CmdOverlayDrawPatch(const AFirst, ASecond: string); static;
+    class procedure CmdOverlayDrawPatchStretched(const AFirst, ASecond: string); static;
+  public
+    /// <summary>Adds the commands of the overlay to the console</summary>
+    class procedure OVR_RegisterCommands; static;
+  end;
 
 implementation
 
@@ -32,16 +53,16 @@ uses
 
 //==============================================================================
 //
-// CmdOverlayDrawText
+// TScriptOverlayCommands.CmdOverlayDrawText
 //
 //==============================================================================
-procedure CmdOverlayDrawText(const s1, s2: string; const align: Integer);
+class procedure TScriptOverlayCommands.CmdOverlayDrawText(const AFirst, ASecond: string; const AAlign: Integer);
 var
-  ticks: Integer;
-  x, y: Integer;
-  sx, sy: string;
-  msg: string;
-  tmp1: string;
+  LTicks: Integer;
+  LX, LY: Integer;
+  LXText, LYText: string;
+  LMessage: string;
+  LRest: string;
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
@@ -49,9 +70,9 @@ begin
     Exit;
   end;
 
-  if s1 = '' then
+  if AFirst = '' then
   begin
-    case align of
+    case AAlign of
       OVR_ALIGN_LEFT:
         printf('overlaydrawtextleft [ticks] [x] [y] [message]'#13#10);
       OVR_ALIGN_RIGHT:
@@ -62,35 +83,35 @@ begin
     Exit;
   end;
 
-  ticks := atoi(s1, -1);
-  if ticks < 0 then
+  LTicks := atoi(AFirst, -1);
+  if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  splitstring_ch(s2, sx, tmp1, ' ');
-  splitstring_ch(tmp1, sy, msg, ' ');
-  x := atoi(sx, -1);
-  y := atoi(sy, -1);
+  splitstring_ch(ASecond, LXText, LRest, ' ');
+  splitstring_ch(LRest, LYText, LMessage, ' ');
+  LX := atoi(LXText, -1);
+  LY := atoi(LYText, -1);
 
-  overlay.AddText(ticks, msg, align, x, y);
+  overlay.AddText(LTicks, LMessage, AAlign, LX, LY);
 end;
 
 //==============================================================================
 //
-// CmdOverlayPutPixel
+// TScriptOverlayCommands.CmdOverlayPutPixel
 //
 //==============================================================================
-procedure CmdOverlayPutPixel(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayPutPixel(const AFirst, ASecond: string);
 var
-  ticks: Integer;
-  x, y: Integer;
-  sx, sy: string;
-  red, green, blue: byte;
-  sred, sgreen, sblue: string;
-  tmp1: string;
-  tmp2: string;
+  LTicks: Integer;
+  LX, LY: Integer;
+  LXText, LYText: string;
+  LRed, LGreen, LBlue: byte;
+  LRedText, LGreenText, LBlueText: string;
+  LRest: string;
+  LTail: string;
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
@@ -98,73 +119,73 @@ begin
     Exit;
   end;
 
-  if s1 = '' then
+  if AFirst = '' then
   begin
     printf('overlayputpixel [ticks] [x] [y] [red] [green] [blue]'#13#10);
     Exit;
   end;
 
-  ticks := atoi(s1, -1);
-  if ticks < 0 then
+  LTicks := atoi(AFirst, -1);
+  if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  splitstring_ch(s2, sx, tmp1, ' ');
-  splitstring_ch(tmp1, sy, tmp2, ' ');
-  x := atoi(sx, -1);
-  y := atoi(sy, -1);
-  splitstring_ch(tmp2, sred, tmp1, ' ');
-  splitstring_ch(tmp1, sgreen, sblue, ' ');
-  red := atoi(sred, 0);
-  green := atoi(sgreen, 0);
-  blue := atoi(sblue, 0);
+  splitstring_ch(ASecond, LXText, LRest, ' ');
+  splitstring_ch(LRest, LYText, LTail, ' ');
+  LX := atoi(LXText, -1);
+  LY := atoi(LYText, -1);
+  splitstring_ch(LTail, LRedText, LRest, ' ');
+  splitstring_ch(LRest, LGreenText, LBlueText, ' ');
+  LRed := atoi(LRedText, 0);
+  LGreen := atoi(LGreenText, 0);
+  LBlue := atoi(LBlueText, 0);
 
-  overlay.AddPixel(ticks, red, green, blue, x, y);
+  overlay.AddPixel(LTicks, LRed, LGreen, LBlue, LX, LY);
 end;
 
 //==============================================================================
 //
-// CmdOverlayDrawTextLeft
+// TScriptOverlayCommands.CmdOverlayDrawTextLeft
 //
 //==============================================================================
-procedure CmdOverlayDrawTextLeft(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayDrawTextLeft(const AFirst, ASecond: string);
 begin
-  CmdOverlayDrawText(s1, s2, OVR_ALIGN_LEFT);
+  CmdOverlayDrawText(AFirst, ASecond, OVR_ALIGN_LEFT);
 end;
 
 //==============================================================================
 //
-// CmdOverlayDrawTextRight
+// TScriptOverlayCommands.CmdOverlayDrawTextRight
 //
 //==============================================================================
-procedure CmdOverlayDrawTextRight(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayDrawTextRight(const AFirst, ASecond: string);
 begin
-  CmdOverlayDrawText(s1, s2, OVR_ALIGN_RIGHT);
+  CmdOverlayDrawText(AFirst, ASecond, OVR_ALIGN_RIGHT);
 end;
 
 //==============================================================================
 //
-// CmdOverlayDrawTextCenter
+// TScriptOverlayCommands.CmdOverlayDrawTextCenter
 //
 //==============================================================================
-procedure CmdOverlayDrawTextCenter(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayDrawTextCenter(const AFirst, ASecond: string);
 begin
-  CmdOverlayDrawText(s1, s2, OVR_ALIGN_CENTER);
+  CmdOverlayDrawText(AFirst, ASecond, OVR_ALIGN_CENTER);
 end;
 
 //==============================================================================
 //
-// CmdOverlayDrawRect
+// TScriptOverlayCommands.CmdOverlayDrawRect
 //
 //==============================================================================
-procedure CmdOverlayDrawRect(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayDrawRect(const AFirst, ASecond: string);
 var
-  ticks: Integer;
-  x1, y1, x2, y2: Integer;
-  red, green, blue: byte;
-  sc: TScriptScanner;
+  LTicks: Integer;
+  LX1, LY1, LX2, LY2: Integer;
+  LRed, LGreen, LBlue: byte;
+  LScanner: TScriptScanner;
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
@@ -172,51 +193,51 @@ begin
     Exit;
   end;
 
-  if (s1 = '') or (s2 = '') then
+  if (AFirst = '') or (ASecond = '') then
   begin
     printf('overlaydrawrect [ticks] [x1] [y1] [x2] [y2] [red] [green] [blue]'#13#10);
     Exit;
   end;
 
-  ticks := atoi(s1, -1);
-  if ticks < 0 then
+  LTicks := atoi(AFirst, -1);
+  if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  sc := TScriptScanner.Create(s2, TEngineScannerLog.Create);
+  LScanner := TScriptScanner.Create(ASecond, TEngineScannerLog.Create);
 
-  sc.MustGetInteger;
-  x1 := sc.AsInteger;
-  sc.MustGetInteger;
-  y1 := sc.AsInteger;
-  sc.MustGetInteger;
-  x2 := sc.AsInteger;
-  sc.MustGetInteger;
-  y2 := sc.AsInteger;
-  sc.MustGetInteger;
-  red := sc.AsInteger;
-  sc.MustGetInteger;
-  green := sc.AsInteger;
-  sc.MustGetInteger;
-  blue := sc.AsInteger;
-  sc.Free;
+  LScanner.MustGetInteger;
+  LX1 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LY1 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LX2 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LY2 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LRed := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LGreen := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LBlue := LScanner.AsInteger;
+  LScanner.Free;
 
-  overlay.AddRect(ticks, red, green, blue, x1, y1, x2, y2);
+  overlay.AddRect(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
 //==============================================================================
 //
-// CmdOverlayDrawLine
+// TScriptOverlayCommands.CmdOverlayDrawLine
 //
 //==============================================================================
-procedure CmdOverlayDrawLine(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayDrawLine(const AFirst, ASecond: string);
 var
-  ticks: Integer;
-  x1, y1, x2, y2: Integer;
-  red, green, blue: byte;
-  sc: TScriptScanner;
+  LTicks: Integer;
+  LX1, LY1, LX2, LY2: Integer;
+  LRed, LGreen, LBlue: byte;
+  LScanner: TScriptScanner;
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
@@ -224,51 +245,51 @@ begin
     Exit;
   end;
 
-  if (s1 = '') or (s2 = '') then
+  if (AFirst = '') or (ASecond = '') then
   begin
     printf('overlaydrawline [ticks] [x1] [y1] [x2] [y2] [red] [green] [blue]'#13#10);
     Exit;
   end;
 
-  ticks := atoi(s1, -1);
-  if ticks < 0 then
+  LTicks := atoi(AFirst, -1);
+  if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  sc := TScriptScanner.Create(s2, TEngineScannerLog.Create);
+  LScanner := TScriptScanner.Create(ASecond, TEngineScannerLog.Create);
 
-  sc.MustGetInteger;
-  x1 := sc.AsInteger;
-  sc.MustGetInteger;
-  y1 := sc.AsInteger;
-  sc.MustGetInteger;
-  x2 := sc.AsInteger;
-  sc.MustGetInteger;
-  y2 := sc.AsInteger;
-  sc.MustGetInteger;
-  red := sc.AsInteger;
-  sc.MustGetInteger;
-  green := sc.AsInteger;
-  sc.MustGetInteger;
-  blue := sc.AsInteger;
-  sc.Free;
+  LScanner.MustGetInteger;
+  LX1 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LY1 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LX2 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LY2 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LRed := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LGreen := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LBlue := LScanner.AsInteger;
+  LScanner.Free;
 
-  overlay.AddLine(ticks, red, green, blue, x1, y1, x2, y2);
+  overlay.AddLine(LTicks, LRed, LGreen, LBlue, LX1, LY1, LX2, LY2);
 end;
 
 //==============================================================================
 //
-// CmdOverlayDrawPatch
+// TScriptOverlayCommands.CmdOverlayDrawPatch
 //
 //==============================================================================
-procedure CmdOverlayDrawPatch(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayDrawPatch(const AFirst, ASecond: string);
 var
-  ticks: Integer;
-  x, y: Integer;
-  patchname: string;
-  sc: TScriptScanner;
+  LTicks: Integer;
+  LX, LY: Integer;
+  LPatchName: string;
+  LScanner: TScriptScanner;
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
@@ -276,43 +297,43 @@ begin
     Exit;
   end;
 
-  if (s1 = '') or (s2 = '') then
+  if (AFirst = '') or (ASecond = '') then
   begin
     printf('overlaydrawpatch [ticks] [x] [y] [patch]'#13#10);
     Exit;
   end;
 
-  ticks := atoi(s1, -1);
-  if ticks < 0 then
+  LTicks := atoi(AFirst, -1);
+  if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  sc := TScriptScanner.Create(s2, TEngineScannerLog.Create);
+  LScanner := TScriptScanner.Create(ASecond, TEngineScannerLog.Create);
 
-  sc.MustGetInteger;
-  x := sc.AsInteger;
-  sc.MustGetInteger;
-  y := sc.AsInteger;
-  sc.MustGetString;
-  patchname := sc.AsString;
-  sc.Free;
+  LScanner.MustGetInteger;
+  LX := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LY := LScanner.AsInteger;
+  LScanner.MustGetString;
+  LPatchName := LScanner.AsString;
+  LScanner.Free;
 
-  overlay.AddPatch(ticks, patchname, x, y);
+  overlay.AddPatch(LTicks, LPatchName, LX, LY);
 end;
 
 //==============================================================================
 //
-// CmdOverlayDrawPatchStretched
+// TScriptOverlayCommands.CmdOverlayDrawPatchStretched
 //
 //==============================================================================
-procedure CmdOverlayDrawPatchStretched(const s1, s2: string);
+class procedure TScriptOverlayCommands.CmdOverlayDrawPatchStretched(const AFirst, ASecond: string);
 var
-  ticks: Integer;
-  x1, y1, x2, y2: Integer;
-  patchname: string;
-  sc: TScriptScanner;
+  LTicks: Integer;
+  LX1, LY1, LX2, LY2: Integer;
+  LPatchName: string;
+  LScanner: TScriptScanner;
 begin
   if TGameSession.GameState <> GS_LEVEL then
   begin
@@ -320,34 +341,34 @@ begin
     Exit;
   end;
 
-  if (s1 = '') or (s2 = '') then
+  if (AFirst = '') or (ASecond = '') then
   begin
     printf('overlaydrawpatchstretched [ticks] [x1] [y1] [x2] [y2] [patch]'#13#10);
     Exit;
   end;
 
-  ticks := atoi(s1, -1);
-  if ticks < 0 then
+  LTicks := atoi(AFirst, -1);
+  if LTicks < 0 then
   begin
     printf('Ticks must be a positive number'#13#10);
     Exit;
   end;
 
-  sc := TScriptScanner.Create(s2, TEngineScannerLog.Create);
+  LScanner := TScriptScanner.Create(ASecond, TEngineScannerLog.Create);
 
-  sc.MustGetInteger;
-  x1 := sc.AsInteger;
-  sc.MustGetInteger;
-  y1 := sc.AsInteger;
-  sc.MustGetInteger;
-  x2 := sc.AsInteger;
-  sc.MustGetInteger;
-  y2 := sc.AsInteger;
-  sc.MustGetString;
-  patchname := sc.AsString;
-  sc.Free;
+  LScanner.MustGetInteger;
+  LX1 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LY1 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LX2 := LScanner.AsInteger;
+  LScanner.MustGetInteger;
+  LY2 := LScanner.AsInteger;
+  LScanner.MustGetString;
+  LPatchName := LScanner.AsString;
+  LScanner.Free;
 
-  overlay.AddPatchStretched(ticks, patchname, x1, y1, x2, y2);
+  overlay.AddPatchStretched(LTicks, LPatchName, LX1, LY1, LX2, LY2);
 end;
 
 //==============================================================================
@@ -355,16 +376,21 @@ end;
 // OVR_RegisterCommands
 //
 //==============================================================================
+class procedure TScriptOverlayCommands.OVR_RegisterCommands;
+begin
+  C_AddCmd('overlaydrawtextleft', @TScriptOverlayCommands.CmdOverlayDrawTextLeft);
+  C_AddCmd('overlaydrawtextright', @TScriptOverlayCommands.CmdOverlayDrawTextRight);
+  C_AddCmd('overlaydrawtextcenter', @TScriptOverlayCommands.CmdOverlayDrawTextCenter);
+  C_AddCmd('overlaydrawpixel, overlayputpixel', @TScriptOverlayCommands.CmdOverlayPutPixel);
+  C_AddCmd('overlaydrawrect', @TScriptOverlayCommands.CmdOverlayDrawRect);
+  C_AddCmd('overlaydrawline', @TScriptOverlayCommands.CmdOverlayDrawLine);
+  C_AddCmd('overlaydrawpatch', @TScriptOverlayCommands.CmdOverlayDrawPatch);
+  C_AddCmd('overlaydrawpatchstretched', @TScriptOverlayCommands.CmdOverlayDrawPatchStretched);
+end;
+
 procedure OVR_RegisterCommands;
 begin
-  C_AddCmd('overlaydrawtextleft', @CmdOverlayDrawTextLeft);
-  C_AddCmd('overlaydrawtextright', @CmdOverlayDrawTextRight);
-  C_AddCmd('overlaydrawtextcenter', @CmdOverlayDrawTextCenter);
-  C_AddCmd('overlaydrawpixel, overlayputpixel', @CmdOverlayPutPixel);
-  C_AddCmd('overlaydrawrect', @CmdOverlayDrawRect);
-  C_AddCmd('overlaydrawline', @CmdOverlayDrawLine);
-  C_AddCmd('overlaydrawpatch', @CmdOverlayDrawPatch);
-  C_AddCmd('overlaydrawpatchstretched', @CmdOverlayDrawPatchStretched);
+  TScriptOverlayCommands.OVR_RegisterCommands;
 end;
 
 end.

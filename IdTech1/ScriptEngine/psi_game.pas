@@ -28,9 +28,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit psi_game;
+{$I Doom32.inc}
 
 interface
 
@@ -38,6 +37,9 @@ uses
   d_delphi,
   p_mobj_h,
   p_mobjlist,
+  info_h,
+  m_fixed,
+  tables,
   psi_system,
   DelphiDoom.Engine.Script.ActorContext.Intf,
   DelphiDoom.ScriptHost.Actors.Intf,
@@ -143,7 +145,7 @@ function PS_ActorContext: IEngineScriptActorContext;
 // PS_KeyFromMobj
 //
 //==============================================================================
-function PS_KeyFromMobj(const mo: Pmobj_t): LongWord;
+function PS_KeyFromMobj(const AActor: Pmobj_t): LongWord;
 
 type
   TActorArray = array of LongWord;
@@ -155,21 +157,21 @@ type
 // PS_P_PointOnLineSide
 //
 //==============================================================================
-function PS_P_PointOnLineSide(x: Integer; y: Integer; line: integer): Integer;
+function PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer;
 
 //==============================================================================
 //
 // PS_R_PointInSector
 //
 //==============================================================================
-function PS_R_PointInSector(const x: Integer; const y: Integer): Integer;
+function PS_R_PointInSector(const AX: Integer; const AY: Integer): Integer;
 
 //==============================================================================
 //
 // PS_R_PointInSubSector
 //
 //==============================================================================
-function PS_R_PointInSubSector(const x: Integer; const y: Integer): Integer;
+function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
 
 // -------------------------- VERTEXES -----------------------------------------
 
@@ -191,7 +193,7 @@ function PS_R_PointInSubSector(const x: Integer; const y: Integer): Integer;
 // TScriptTextures, the keyboard ones TScriptKeys, the game ones TScriptGameInfo)
 //
 //==============================================================================
-function _textureidfromname(const name: string): Integer;
+function _textureidfromname(const AName: string): Integer;
 
 // ----------------------------- MOBJS -----------------------------------------
 
@@ -200,7 +202,7 @@ function _textureidfromname(const name: string): Integer;
 // PS_GetMobjInfoFlag
 //
 //==============================================================================
-function PS_GetMobjInfoFlag(const typ: Integer; const flg: integer): Boolean;
+function PS_GetMobjInfoFlag(const AMobjType: Integer; const AFlag: integer): Boolean;
 
 // ---------------------- REGISTRATION -----------------------------------------
 
@@ -322,6 +324,357 @@ type
     property Item[id: Integer]: TRTLMobjInfoItem read GetItem; default;
   end;
 
+type
+  /// <summary>
+  ///   The routines of PS_GAME in the engine, as static methods with the names of the old free routines (issue #266): the
+  ///   entries given by the composition root, the accessors of the properties of the classes of the scripts and the
+  ///   registration of those classes. The old names stay in the interface as one line delegates
+  /// </summary>
+  TScriptGameImports = class sealed
+  strict private type
+    // the word of the flags of a mobj type and the bit of the flag in it
+    TFlagResult = record
+      flags: PInteger;
+      flag: Integer;
+    end;
+  strict private
+    class procedure TRTLActorkey_R(Self: TRTLActor; var AValue: LongWord); static;
+    class procedure TRTLActorTarget_W(Self: TRTLActor; const AValue: TRTLActor); static;
+    class procedure TRTLActorTarget_R(Self: TRTLActor; var AValue: TRTLActor); static;
+    class procedure TRTLActorTracer_W(Self: TRTLActor; const AValue: TRTLActor); static;
+    class procedure TRTLActorTracer_R(Self: TRTLActor; var AValue: TRTLActor); static;
+    class procedure TRTLActorMaster_W(Self: TRTLActor; const AValue: TRTLActor); static;
+    class procedure TRTLActorMaster_R(Self: TRTLActor; var AValue: TRTLActor); static;
+    class procedure TRTLActorX_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorX_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorY_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorY_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorZ_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorZ_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorMOMX_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorMOMX_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorMOMY_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorMOMY_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorMOMZ_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorMOMZ_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorFloorZ_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorFloorZ_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorCeilingZ_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorCeilingZ_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorSpeed_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorSpeed_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorAngle_W(Self: TRTLActor; const AValue: LongWord); static;
+    class procedure TRTLActorAngle_R(Self: TRTLActor; var AValue: LongWord); static;
+    class procedure TRTLActorSector_R(Self: TRTLActor; var AValue: TRTLSector); static;
+    class procedure TRTLActorHealth_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorHealth_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorHeight_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorHeight_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorSpawnHealth_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorMass_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorMass_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorCustomParams_W(Self: TRTLActor; const AValue: Integer; const AIndex: string); static;
+    class procedure TRTLActorCustomParams_R(Self: TRTLActor; var AValue: Integer; const AIndex: string); static;
+    class procedure TRTLActorCustomDropItem_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorCustomDropItem_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorPushFactor_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorPushFactor_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorScale_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorScale_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorGravity_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorGravity_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorSpecial_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorSpecial_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorArg1_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorArg1_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorArg2_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorArg2_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorArg3_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorArg3_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorArg4_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorArg4_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorArg5_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorArg5_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorWeaveIndexXY_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorWeaveIndexXY_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorWeaveIndexZ_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorWeaveIndexZ_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorFriction_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorFriction_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorPainChance_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorPainChance_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorSpriteDX_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorSpriteDX_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorSpriteDY_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorSpriteDY_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorInfightingGroup_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorInfightingGroup_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorProjectileGroup_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorProjectileGroup_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorSplashGroup_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorSplashGroup_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorTranslation_W(Self: TRTLActor; const AValue: string); static;
+    class procedure TRTLActorTranslation_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorBloodColor_W(Self: TRTLActor; const AValue: string); static;
+    class procedure TRTLActorBloodColor_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorFlags_W(Self: TRTLActor; const AValue: Boolean; const AIndex: LongWord); static;
+    class procedure TRTLActorFlags_R(Self: TRTLActor; var AValue: Boolean; const AIndex: LongWord); static;
+    class procedure TRTLActorName_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorName2_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorPlayer_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorMobjType_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorEditorNumber_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorSeeSound_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorAttackSound_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorPainSound_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorDeathSound_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorActiveSound_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorCustomSound1_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorCustomSound2_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorCustomSound3_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorMeleeSound_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorRipSound_R(Self: TRTLActor; var AValue: string); static;
+    class procedure TRTLActorState_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLActorState_W(Self: TRTLActor; const AValue: Integer); static;
+    class procedure TRTLActorsActor_R(Self: TRTLActors; var AValue: TRTLActor; const AIndex: LongWord); static;
+    class procedure TRTLVertexX_R(Self: TRTLVertex; var AValue: Integer); static;
+    class procedure TRTLVertexY_R(Self: TRTLVertex; var AValue: Integer); static;
+    class procedure TRTLVertexID_R(Self: TRTLVertex; var AValue: Integer); static;
+    class procedure TRTLVertexesVertex_R(Self: TRTLVertexes; var AValue: TRTLVertex; const AIndex: Integer); static;
+    class procedure TRTLVertexesCount_R(Self: TRTLActor; var AValue: Integer); static;
+    class procedure TRTLSideTextureOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideTextureOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideTopTextureOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideTopTextureOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideBottomTextureOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideBottomTextureOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideMidTextureOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideMidTextureOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideRowOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideRowOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideTopRowOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideTopRowOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideBottomRowOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideBottomRowOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideMidRowOffset_W(Self: TRTLSide; const AValue: fixed_t); static;
+    class procedure TRTLSideMidRowOffset_R(Self: TRTLSide; var AValue: fixed_t); static;
+    class procedure TRTLSideTopTexture_W(Self: TRTLSide; const AValue: string); static;
+    class procedure TRTLSideTopTexture_R(Self: TRTLSide; var AValue: string); static;
+    class procedure TRTLSideBottomTexture_W(Self: TRTLSide; const AValue: string); static;
+    class procedure TRTLSideBottomTexture_R(Self: TRTLSide; var AValue: string); static;
+    class procedure TRTLSideMiddleTexture_W(Self: TRTLSide; const AValue: string); static;
+    class procedure TRTLSideMiddleTexture_R(Self: TRTLSide; var AValue: string); static;
+    class procedure TRTLSideSector_R(Self: TRTLSide; var AValue: TRTLSector); static;
+    class procedure TRTLSideID_R(Self: TRTLSide; var AValue: Integer); static;
+    class procedure TRTLSidesCount_R(Self: TRTLSides; var AValue: Integer); static;
+    class procedure TRTLSidesSides_R(Self: TRTLSides; var AValue: TRTLSide; const AIndex: Integer); static;
+    class procedure TRTLLineBackSector_R(Self: TRTLLine; var AValue: TRTLSector); static;
+    class procedure TRTLLineFrontSector_R(Self: TRTLLine; var AValue: TRTLSector); static;
+    class procedure TRTLLineBackSide_R(Self: TRTLLine; var AValue: TRTLSide); static;
+    class procedure TRTLLineFrontSide_R(Self: TRTLLine; var AValue: TRTLSide); static;
+    class procedure TRTLLineTag_W(Self: TRTLLine; const AValue: Integer); static;
+    class procedure TRTLLineTag_R(Self: TRTLLine; var AValue: Integer); static;
+    class procedure TRTLLineArg5_W(Self: TRTLLine; const AValue: byte); static;
+    class procedure TRTLLineArg5_R(Self: TRTLLine; var AValue: byte); static;
+    class procedure TRTLLineArg4_W(Self: TRTLLine; const AValue: byte); static;
+    class procedure TRTLLineArg4_R(Self: TRTLLine; var AValue: byte); static;
+    class procedure TRTLLineArg3_W(Self: TRTLLine; const AValue: byte); static;
+    class procedure TRTLLineArg3_R(Self: TRTLLine; var AValue: byte); static;
+    class procedure TRTLLineArg2_W(Self: TRTLLine; const AValue: byte); static;
+    class procedure TRTLLineArg2_R(Self: TRTLLine; var AValue: byte); static;
+    class procedure TRTLLineArg1_W(Self: TRTLLine; const AValue: byte); static;
+    class procedure TRTLLineArg1_R(Self: TRTLLine; var AValue: byte); static;
+    class procedure TRTLLineTransparent_W(Self: TRTLLine; const AValue: Boolean); static;
+    class procedure TRTLLineTransparent_R(Self: TRTLLine; var AValue: Boolean); static;
+    class procedure TRTLLineIsBlocking_W(Self: TRTLLine; const AValue: Boolean); static;
+    class procedure TRTLLineIsBlocking_R(Self: TRTLLine; var AValue: Boolean); static;
+    class procedure TRTLLineIsBlockingMonsters_W(Self: TRTLLine; const AValue: Boolean); static;
+    class procedure TRTLLineIsBlockingMonsters_R(Self: TRTLLine; var AValue: Boolean); static;
+    class procedure TRTLLineTriggerScripts_W(Self: TRTLLine; const AValue: Boolean); static;
+    class procedure TRTLLineTriggerScripts_R(Self: TRTLLine; var AValue: Boolean); static;
+    class procedure TRTLLineSpecial_W(Self: TRTLLine; const AValue: Integer); static;
+    class procedure TRTLLineSpecial_R(Self: TRTLLine; var AValue: Integer); static;
+    class procedure TRTLLineDY_R(Self: TRTLLine; var AValue: fixed_t); static;
+    class procedure TRTLLineDX_R(Self: TRTLLine; var AValue: fixed_t); static;
+    class procedure TRTLLineVertex2_R(Self: TRTLLine; var AValue: TRTLVertex); static;
+    class procedure TRTLLineVertex1_R(Self: TRTLLine; var AValue: TRTLVertex); static;
+    class procedure TRTLLineID_R(Self: TRTLLine; var AValue: Integer); static;
+    class procedure TRTLLinesCount_R(Self: TRTLLines; var AValue: Integer); static;
+    class procedure TRTLLinesLine_R(Self: TRTLLines; var AValue: TRTLLine; const AIndex: Integer); static;
+    class procedure TRTLSectorSlopeSector_R(Self: TRTLSector; var AValue: TRTLSector); static;
+    class procedure TRTLSectorMidSector_R(Self: TRTLSector; var AValue: TRTLSector); static;
+    class procedure TRTLSectorCeilingYOffset_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorCeilingYOffset_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorCeilingXOffset_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorCeilingXOffset_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorFloorYOffset_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorFloorYOffset_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorFloorXOffset_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorFloorXOffset_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorNumLines_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorLines_R(Self: TRTLSector; var AValue: TDynamicIntegerArray); static;
+    class procedure TRTLSectorNumActors_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorActors_R(Self: TRTLSector; var AValue: TActorArray); static;
+    class procedure TRTLSectorTag_W(Self: TRTLSector; const AValue: Integer); static;
+    class procedure TRTLSectorTag_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorSpecial_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorLightLevel_W(Self: TRTLSector; const AValue: Integer); static;
+    class procedure TRTLSectorLightLevel_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorCeilingPicture_W(Self: TRTLSector; const AValue: string); static;
+    class procedure TRTLSectorCeilingPicture_R(Self: TRTLSector; var AValue: string); static;
+    class procedure TRTLSectorFloorPicture_W(Self: TRTLSector; const AValue: string); static;
+    class procedure TRTLSectorFloorPicture_R(Self: TRTLSector; var AValue: string); static;
+    class procedure TRTLSectorCeilingHeight_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorCeilingHeight_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorFloorHeight_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorFloorHeight_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorFloorAngle_W(Self: TRTLSector; const AValue: LongWord); static;
+    class procedure TRTLSectorFloorAngle_R(Self: TRTLSector; var AValue: LongWord); static;
+    class procedure TRTLSectorFloorAngleX_W(Self: TRTLSector; const AValue: Integer); static;
+    class procedure TRTLSectorFloorAngleX_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorFloorAngleY_W(Self: TRTLSector; const AValue: Integer); static;
+    class procedure TRTLSectorFloorAngleY_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorCeilingAngle_W(Self: TRTLSector; const AValue: LongWord); static;
+    class procedure TRTLSectorCeilingAngle_R(Self: TRTLSector; var AValue: LongWord); static;
+    class procedure TRTLSectorCeilingAngleX_W(Self: TRTLSector; const AValue: Integer); static;
+    class procedure TRTLSectorCeilingAngleX_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorCeilingAngleY_W(Self: TRTLSector; const AValue: Integer); static;
+    class procedure TRTLSectorCeilingAngleY_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorRippleFloor_W(Self: TRTLSector; const AValue: Boolean); static;
+    class procedure TRTLSectorRippleFloor_R(Self: TRTLSector; var AValue: Boolean); static;
+    class procedure TRTLSectorRippleCeiling_W(Self: TRTLSector; const AValue: Boolean); static;
+    class procedure TRTLSectorRippleCeiling_R(Self: TRTLSector; var AValue: Boolean); static;
+    class procedure TRTLSectorInterpolate_W(Self: TRTLSector; const AValue: Boolean); static;
+    class procedure TRTLSectorInterpolate_R(Self: TRTLSector; var AValue: Boolean); static;
+    class procedure TRTLSectorFog_W(Self: TRTLSector; const AValue: Boolean); static;
+    class procedure TRTLSectorFog_R(Self: TRTLSector; var AValue: Boolean); static;
+    class procedure TRTLSectorGravity_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorGravity_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorWindThrust_W(Self: TRTLSector; const AValue: fixed_t); static;
+    class procedure TRTLSectorWindThrust_R(Self: TRTLSector; var AValue: fixed_t); static;
+    class procedure TRTLSectorWindAngle_W(Self: TRTLSector; const AValue: angle_t); static;
+    class procedure TRTLSectorWindAngle_R(Self: TRTLSector; var AValue: angle_t); static;
+    class procedure TRTLSectorID_R(Self: TRTLSector; var AValue: Integer); static;
+    class procedure TRTLSectorsCount_R(Self: TRTLSectors; var AValue: Integer); static;
+    class procedure TRTLSectorsSector_R(Self: TRTLSectors; var AValue: TRTLSector; const AIndex: Integer); static;
+    class function _info_flag_result(const AInfo: Pmobjinfo_t; const AFlag: LongWord): TFlagResult; static;
+    class procedure TRTLMobjInfoItem_R(Self: TRTLMobjInfo; var AValue: TRTLMobjInfoItem; const AIndex: integer); static;
+    class procedure TRTLMobjInfoCount_R(Self: TRTLMobjInfo; var AValue: Integer); static;
+    class procedure TRTLMobjInfoItemName_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemName2_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemInheritsFrom_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemDoomEdNum_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemSpawnState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemSpawnHealth_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemSeeState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemSeeSound_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemReactionTime_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemAttackSound_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemPainState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemPainChance_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemPainSound_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemMeleeState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMissileState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemDeathState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemXdeathState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemDeathSound_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemVSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMinMissileChance_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemPushFactor_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemScale_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemGravity_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemRadius_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemHeight_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMass_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemDamage_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemActiveSound_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemFlag_R(Self: TRTLMobjInfoItem; var AValue: Boolean; const AIndex: integer); static;
+    class procedure TRTLMobjInfoItemRaiseState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemCustomSound1_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemCustomSound2_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemCustomSound3_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemMeleeSound_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemDropItem_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMissileType_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemExplosionDamage_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemExplosionRadius_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMeleeDamage_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemRenderStyle_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemAlpha_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemHealState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemCrashState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemCrushState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemFloatSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemNormalSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemFastSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemObituary_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemHitObituary_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemGender_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMeleeRange_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMaxStepHeight_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMaxDropOffHeight_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemGibHealth_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMaxTargetRange_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemWeaveIndexXY_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemWeaveIndexZ_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemFriction_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemSpriteDX_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemSpriteDY_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemInfightingGroup_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemProjectileGroup_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemSplashGroup_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemRipSound_R(Self: TRTLMobjInfoItem; var AValue: string); static;
+    class procedure TRTLMobjInfoItemInteractState_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMissileHeight_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+    class procedure TRTLMobjInfoItemMeleeThreshold_R(Self: TRTLMobjInfoItem; var AValue: integer); static;
+  public
+    /// <summary>Gives the mobjinfo and player functions (composition root)</summary>
+    class procedure PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
+      const APlayers: IScriptPlayers); static;
+    /// <summary>The mobjinfo functions; an error if they were not given</summary>
+    class function PS_MobjInfo: IScriptMobjInfo; static;
+    /// <summary>The player functions; an error if they were not given</summary>
+    class function PS_Players: IScriptPlayers; static;
+    /// <summary>Gives the vertex, side, line and sector functions (composition root)</summary>
+    class procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
+      const ASides: IScriptSides; const ALines: IScriptLines;
+      const ASectors: IScriptSectors); static;
+    /// <summary>The sector functions; an error if they were not given</summary>
+    class function PS_Sectors: IScriptSectors; static;
+    /// <summary>The vertex functions; an error if they were not given</summary>
+    class function PS_Vertices: IScriptVertices; static;
+    /// <summary>The side functions; an error if they were not given</summary>
+    class function PS_Sides: IScriptSides; static;
+    /// <summary>The line functions; an error if they were not given</summary>
+    class function PS_Lines: IScriptLines; static;
+    /// <summary>Gives the actor functions and the implicit actor (composition root)</summary>
+    class procedure PS_ConfigureActorFunctions(const AActors: IScriptActors;
+      const AContext: IEngineScriptActorContext); static;
+    /// <summary>The actor functions; an error if they were not given</summary>
+    class function PS_Actors: IScriptActors; static;
+    /// <summary>The implicit actor of the scripts; an error if it was not given</summary>
+    class function PS_ActorContext: IEngineScriptActorContext; static;
+    /// <summary>The key of an actor, ACTOR_INVALID for no actor</summary>
+    class function PS_KeyFromMobj(const AActor: Pmobj_t): LongWord; static;
+    /// <summary>Script function P_PointOnLineSide</summary>
+    class function PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer; static;
+    /// <summary>Script function R_PointInSector</summary>
+    class function PS_R_PointInSector(const AX: Integer; const AY: Integer): Integer; static;
+    /// <summary>Script function R_PointInSubSector</summary>
+    class function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer; static;
+    /// <summary>The number of a texture by name</summary>
+    class function _textureidfromname(const AName: string): Integer; static;
+    /// <summary>A flag of a mobj type</summary>
+    class function PS_GetMobjInfoFlag(const AMobjType: Integer; const AFlag: integer): Boolean; static;
+    /// <summary>The classes of the scripts of the game for the compiler and the interpreter</summary>
+    class procedure PS_DescribeGameClasses(const ACatalog: IScriptClassCatalog); static;
+    /// <summary>Creates the objects of the script variables of the game</summary>
+    class procedure PS_InitGameImport; static;
+    /// <summary>Frees the objects of PS_InitGameImport</summary>
+    class procedure PS_ShutDownGameImport; static;
+  end;
+
 implementation
 
 uses
@@ -330,10 +683,8 @@ uses
   d_player,
   g_game,
   i_system,
-  info_h,
   info,
   m_base,
-  m_fixed,
   p_local,
   p_map,
   p_maputl,
@@ -344,7 +695,6 @@ uses
   r_defs,
   r_main,
   r_sky,
-  tables,
   w_wad,
   DelphiDoom.ScriptHost.Types;
 
@@ -364,11 +714,17 @@ var
 // PS_ConfigureMobjFunctions
 //
 //==============================================================================
-procedure PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
+class procedure TScriptGameImports.PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
   const APlayers: IScriptPlayers);
 begin
   ps_mobjinfo_ref := AMobjInfo;
   ps_players_ref := APlayers;
+end;
+
+procedure PS_ConfigureMobjFunctions(const AMobjInfo: IScriptMobjInfo;
+  const APlayers: IScriptPlayers);
+begin
+  TScriptGameImports.PS_ConfigureMobjFunctions(AMobjInfo, APlayers);
 end;
 
 //==============================================================================
@@ -376,11 +732,16 @@ end;
 // PS_MobjInfo
 //
 //==============================================================================
-function PS_MobjInfo: IScriptMobjInfo;
+class function TScriptGameImports.PS_MobjInfo: IScriptMobjInfo;
 begin
-  if ps_mobjinfo_ref = nil then
+  if not Assigned(ps_mobjinfo_ref) then
     I_Error('PS_ConfigureMobjFunctions() was not called: the mobjinfo functions are missing');
   Result := ps_mobjinfo_ref;
+end;
+
+function PS_MobjInfo: IScriptMobjInfo;
+begin
+  Result := TScriptGameImports.PS_MobjInfo;
 end;
 
 //==============================================================================
@@ -388,11 +749,16 @@ end;
 // PS_Players
 //
 //==============================================================================
-function PS_Players: IScriptPlayers;
+class function TScriptGameImports.PS_Players: IScriptPlayers;
 begin
-  if ps_players_ref = nil then
+  if not Assigned(ps_players_ref) then
     I_Error('PS_ConfigureMobjFunctions() was not called: the player functions are missing');
   Result := ps_players_ref;
+end;
+
+function PS_Players: IScriptPlayers;
+begin
+  Result := TScriptGameImports.PS_Players;
 end;
 
 //==============================================================================
@@ -400,7 +766,7 @@ end;
 // PS_ConfigureWorldFunctions
 //
 //==============================================================================
-procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
+class procedure TScriptGameImports.PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
   const ASides: IScriptSides; const ALines: IScriptLines;
   const ASectors: IScriptSectors);
 begin
@@ -410,16 +776,28 @@ begin
   ps_sectors_ref := ASectors;
 end;
 
+procedure PS_ConfigureWorldFunctions(const AVertices: IScriptVertices;
+  const ASides: IScriptSides; const ALines: IScriptLines;
+  const ASectors: IScriptSectors);
+begin
+  TScriptGameImports.PS_ConfigureWorldFunctions(AVertices, ASides, ALines, ASectors);
+end;
+
 //==============================================================================
 //
 // PS_Sectors
 //
 //==============================================================================
-function PS_Sectors: IScriptSectors;
+class function TScriptGameImports.PS_Sectors: IScriptSectors;
 begin
-  if ps_sectors_ref = nil then
+  if not Assigned(ps_sectors_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the sector functions are missing');
   Result := ps_sectors_ref;
+end;
+
+function PS_Sectors: IScriptSectors;
+begin
+  Result := TScriptGameImports.PS_Sectors;
 end;
 
 //==============================================================================
@@ -427,11 +805,16 @@ end;
 // PS_Vertices
 //
 //==============================================================================
-function PS_Vertices: IScriptVertices;
+class function TScriptGameImports.PS_Vertices: IScriptVertices;
 begin
-  if ps_vertices_ref = nil then
+  if not Assigned(ps_vertices_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the vertex functions are missing');
   Result := ps_vertices_ref;
+end;
+
+function PS_Vertices: IScriptVertices;
+begin
+  Result := TScriptGameImports.PS_Vertices;
 end;
 
 //==============================================================================
@@ -439,11 +822,16 @@ end;
 // PS_Sides
 //
 //==============================================================================
-function PS_Sides: IScriptSides;
+class function TScriptGameImports.PS_Sides: IScriptSides;
 begin
-  if ps_sides_ref = nil then
+  if not Assigned(ps_sides_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the side functions are missing');
   Result := ps_sides_ref;
+end;
+
+function PS_Sides: IScriptSides;
+begin
+  Result := TScriptGameImports.PS_Sides;
 end;
 
 //==============================================================================
@@ -451,11 +839,16 @@ end;
 // PS_Lines
 //
 //==============================================================================
-function PS_Lines: IScriptLines;
+class function TScriptGameImports.PS_Lines: IScriptLines;
 begin
-  if ps_lines_ref = nil then
+  if not Assigned(ps_lines_ref) then
     I_Error('PS_ConfigureWorldFunctions() was not called: the line functions are missing');
   Result := ps_lines_ref;
+end;
+
+function PS_Lines: IScriptLines;
+begin
+  Result := TScriptGameImports.PS_Lines;
 end;
 
 //==============================================================================
@@ -463,11 +856,17 @@ end;
 // PS_ConfigureActorFunctions
 //
 //==============================================================================
-procedure PS_ConfigureActorFunctions(const AActors: IScriptActors;
+class procedure TScriptGameImports.PS_ConfigureActorFunctions(const AActors: IScriptActors;
   const AContext: IEngineScriptActorContext);
 begin
   ps_actors_ref := AActors;
   ps_actorcontext_ref := AContext;
+end;
+
+procedure PS_ConfigureActorFunctions(const AActors: IScriptActors;
+  const AContext: IEngineScriptActorContext);
+begin
+  TScriptGameImports.PS_ConfigureActorFunctions(AActors, AContext);
 end;
 
 //==============================================================================
@@ -475,11 +874,16 @@ end;
 // PS_Actors
 //
 //==============================================================================
-function PS_Actors: IScriptActors;
+class function TScriptGameImports.PS_Actors: IScriptActors;
 begin
-  if ps_actors_ref = nil then
+  if not Assigned(ps_actors_ref) then
     I_Error('PS_ConfigureActorFunctions() was not called: the actor functions are missing');
   Result := ps_actors_ref;
+end;
+
+function PS_Actors: IScriptActors;
+begin
+  Result := TScriptGameImports.PS_Actors;
 end;
 
 //==============================================================================
@@ -487,11 +891,16 @@ end;
 // PS_ActorContext
 //
 //==============================================================================
-function PS_ActorContext: IEngineScriptActorContext;
+class function TScriptGameImports.PS_ActorContext: IEngineScriptActorContext;
 begin
-  if ps_actorcontext_ref = nil then
+  if not Assigned(ps_actorcontext_ref) then
     I_Error('PS_ConfigureActorFunctions() was not called: the actor context is missing');
   Result := ps_actorcontext_ref;
+end;
+
+function PS_ActorContext: IEngineScriptActorContext;
+begin
+  Result := TScriptGameImports.PS_ActorContext;
 end;
 
 var
@@ -509,12 +918,17 @@ var
 // PS_KeyFromMobj
 //
 //==============================================================================
-function PS_KeyFromMobj(const mo: Pmobj_t): LongWord;
+class function TScriptGameImports.PS_KeyFromMobj(const AActor: Pmobj_t): LongWord;
 begin
-  if mo = nil then
+  if not Assigned(AActor) then
     Result := ACTOR_INVALID
   else
-    Result := mo.key;
+    Result := AActor.key;
+end;
+
+function PS_KeyFromMobj(const AActor: Pmobj_t): LongWord;
+begin
+  Result := TScriptGameImports.PS_KeyFromMobj(AActor);
 end;
 
 // ------------------------ TRTLActor ------------------------------------------
@@ -657,996 +1071,997 @@ end;
 
 //==============================================================================
 //
-// TRTLActorkey_R
+// TScriptGameImports.TRTLActorkey_R
 //
 //==============================================================================
-procedure TRTLActorkey_R(Self: TRTLActor; var T: LongWord);
+class procedure TScriptGameImports.TRTLActorkey_R(Self: TRTLActor; var AValue: LongWord);
 begin
-  T := LongWord(Self);
+  AValue := LongWord(Self);
 end;
 
 //==============================================================================
 //
-// TRTLActorTarget_W
+// TScriptGameImports.TRTLActorTarget_W
 //
 //==============================================================================
-procedure TRTLActorTarget_W(Self: TRTLActor; const T: TRTLActor);
+class procedure TScriptGameImports.TRTLActorTarget_W(Self: TRTLActor; const AValue: TRTLActor);
 begin
-  PS_Actors.SetRelation(LongWord(Self), acrTarget, LongWord(T));
+  PS_Actors.SetRelation(LongWord(Self), acrTarget, LongWord(AValue));
 end;
 
 //==============================================================================
 //
-// TRTLActorTarget_R
+// TScriptGameImports.TRTLActorTarget_R
 //
 //==============================================================================
-procedure TRTLActorTarget_R(Self: TRTLActor; var T: TRTLActor);
+class procedure TScriptGameImports.TRTLActorTarget_R(Self: TRTLActor; var AValue: TRTLActor);
 begin
-  T := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrTarget));
+  AValue := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrTarget));
 end;
 
 //==============================================================================
 //
-// TRTLActorTracer_W
+// TScriptGameImports.TRTLActorTracer_W
 //
 //==============================================================================
-procedure TRTLActorTracer_W(Self: TRTLActor; const T: TRTLActor);
+class procedure TScriptGameImports.TRTLActorTracer_W(Self: TRTLActor; const AValue: TRTLActor);
 begin
-  PS_Actors.SetRelation(LongWord(Self), acrTracer, LongWord(T));
+  PS_Actors.SetRelation(LongWord(Self), acrTracer, LongWord(AValue));
 end;
 
 //==============================================================================
 //
-// TRTLActorTracer_R
+// TScriptGameImports.TRTLActorTracer_R
 //
 //==============================================================================
-procedure TRTLActorTracer_R(Self: TRTLActor; var T: TRTLActor);
+class procedure TScriptGameImports.TRTLActorTracer_R(Self: TRTLActor; var AValue: TRTLActor);
 begin
-  T := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrTracer));
+  AValue := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrTracer));
 end;
 
 //==============================================================================
 //
-// TRTLActorMaster_W
+// TScriptGameImports.TRTLActorMaster_W
 //
 //==============================================================================
-procedure TRTLActorMaster_W(Self: TRTLActor; const T: TRTLActor);
+class procedure TScriptGameImports.TRTLActorMaster_W(Self: TRTLActor; const AValue: TRTLActor);
 begin
-  PS_Actors.SetRelation(LongWord(Self), acrMaster, LongWord(T));
+  PS_Actors.SetRelation(LongWord(Self), acrMaster, LongWord(AValue));
 end;
 
 //==============================================================================
 //
-// TRTLActorMaster_R
+// TScriptGameImports.TRTLActorMaster_R
 //
 //==============================================================================
-procedure TRTLActorMaster_R(Self: TRTLActor; var T: TRTLActor);
+class procedure TScriptGameImports.TRTLActorMaster_R(Self: TRTLActor; var AValue: TRTLActor);
 begin
-  T := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrMaster));
+  AValue := TRTLActor(PS_Actors.GetRelation(LongWord(Self), acrMaster));
 end;
 
 //==============================================================================
 //
-// TRTLActorX_W
+// TScriptGameImports.TRTLActorX_W
 //
 //==============================================================================
-procedure TRTLActorX_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorX_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfX, T);
+  PS_Actors.SetNumber(LongWord(Self), acfX, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorX_R
+// TScriptGameImports.TRTLActorX_R
 //
 //==============================================================================
-procedure TRTLActorX_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorX_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfX);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfX);
 end;
 
 //==============================================================================
 //
-// TRTLActorY_W
+// TScriptGameImports.TRTLActorY_W
 //
 //==============================================================================
-procedure TRTLActorY_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfY, T);
+  PS_Actors.SetNumber(LongWord(Self), acfY, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorY_R
+// TScriptGameImports.TRTLActorY_R
 //
 //==============================================================================
-procedure TRTLActorY_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfY);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfY);
 end;
 
 //==============================================================================
 //
-// TRTLActorZ_W
+// TScriptGameImports.TRTLActorZ_W
 //
 //==============================================================================
-procedure TRTLActorZ_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfZ, T);
+  PS_Actors.SetNumber(LongWord(Self), acfZ, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorZ_R
+// TScriptGameImports.TRTLActorZ_R
 //
 //==============================================================================
-procedure TRTLActorZ_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfZ);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfZ);
 end;
 
 //==============================================================================
 //
-// TRTLActorMOMX_W
+// TScriptGameImports.TRTLActorMOMX_W
 //
 //==============================================================================
-procedure TRTLActorMOMX_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorMOMX_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMomX, T);
+  PS_Actors.SetNumber(LongWord(Self), acfMomX, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorMOMX_R
+// TScriptGameImports.TRTLActorMOMX_R
 //
 //==============================================================================
-procedure TRTLActorMOMX_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorMOMX_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfMomX);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfMomX);
 end;
 
 //==============================================================================
 //
-// TRTLActorMOMY_W
+// TScriptGameImports.TRTLActorMOMY_W
 //
 //==============================================================================
-procedure TRTLActorMOMY_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorMOMY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMomY, T);
+  PS_Actors.SetNumber(LongWord(Self), acfMomY, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorMOMY_R
+// TScriptGameImports.TRTLActorMOMY_R
 //
 //==============================================================================
-procedure TRTLActorMOMY_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorMOMY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfMomY);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfMomY);
 end;
 
 //==============================================================================
 //
-// TRTLActorMOMZ_W
+// TScriptGameImports.TRTLActorMOMZ_W
 //
 //==============================================================================
-procedure TRTLActorMOMZ_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorMOMZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMomZ, T);
+  PS_Actors.SetNumber(LongWord(Self), acfMomZ, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorMOMZ_R
+// TScriptGameImports.TRTLActorMOMZ_R
 //
 //==============================================================================
-procedure TRTLActorMOMZ_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorMOMZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfMomZ);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfMomZ);
 end;
 
 //==============================================================================
 //
-// TRTLActorFloorZ_W
+// TScriptGameImports.TRTLActorFloorZ_W
 //
 //==============================================================================
-procedure TRTLActorFloorZ_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorFloorZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfFloorZ, T);
+  PS_Actors.SetNumber(LongWord(Self), acfFloorZ, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorFloorZ_R
+// TScriptGameImports.TRTLActorFloorZ_R
 //
 //==============================================================================
-procedure TRTLActorFloorZ_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorFloorZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfFloorZ);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfFloorZ);
 end;
 
 //==============================================================================
 //
-// TRTLActorCeilingZ_W
+// TScriptGameImports.TRTLActorCeilingZ_W
 //
 //==============================================================================
-procedure TRTLActorCeilingZ_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorCeilingZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfCeilingZ, T);
+  PS_Actors.SetNumber(LongWord(Self), acfCeilingZ, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorCeilingZ_R
+// TScriptGameImports.TRTLActorCeilingZ_R
 //
 //==============================================================================
-procedure TRTLActorCeilingZ_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorCeilingZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfCeilingZ);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfCeilingZ);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpeed_W
+// TScriptGameImports.TRTLActorSpeed_W
 //
 //==============================================================================
-procedure TRTLActorSpeed_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorSpeed_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpeed, T);
+  PS_Actors.SetNumber(LongWord(Self), acfSpeed, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpeed_R
+// TScriptGameImports.TRTLActorSpeed_R
 //
 //==============================================================================
-procedure TRTLActorSpeed_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorSpeed_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfSpeed);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpeed);
 end;
 
 //==============================================================================
 //
-// TRTLActorAngle_W
+// TScriptGameImports.TRTLActorAngle_W
 //
 //==============================================================================
-procedure TRTLActorAngle_W(Self: TRTLActor; const T: LongWord);
+class procedure TScriptGameImports.TRTLActorAngle_W(Self: TRTLActor; const AValue: LongWord);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfAngle, T);
+  PS_Actors.SetNumber(LongWord(Self), acfAngle, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorAngle_R
+// TScriptGameImports.TRTLActorAngle_R
 //
 //==============================================================================
-procedure TRTLActorAngle_R(Self: TRTLActor; var T: LongWord);
+class procedure TScriptGameImports.TRTLActorAngle_R(Self: TRTLActor; var AValue: LongWord);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfAngle);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfAngle);
 end;
 
 //==============================================================================
 //
-// TRTLActorSector_R
+// TScriptGameImports.TRTLActorSector_R
 //
 //==============================================================================
-procedure TRTLActorSector_R(Self: TRTLActor; var T: TRTLSector);
+class procedure TScriptGameImports.TRTLActorSector_R(Self: TRTLActor; var AValue: TRTLSector);
 begin
-  T := rtlsectors[PS_Actors.GetNumber(LongWord(Self), acfSector)];
+  AValue := rtlsectors[PS_Actors.GetNumber(LongWord(Self), acfSector)];
 end;
 
 //==============================================================================
 //
-// TRTLActorHealth_W
+// TScriptGameImports.TRTLActorHealth_W
 //
 //==============================================================================
-procedure TRTLActorHealth_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorHealth_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfHealth, T);
+  PS_Actors.SetNumber(LongWord(Self), acfHealth, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorHealth_R
+// TScriptGameImports.TRTLActorHealth_R
 //
 //==============================================================================
-procedure TRTLActorHealth_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorHealth_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfHealth);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfHealth);
 end;
 
 //==============================================================================
 //
-// TRTLActorHeight_W
+// TScriptGameImports.TRTLActorHeight_W
 //
 //==============================================================================
-procedure TRTLActorHeight_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorHeight_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfHeight, T);
+  PS_Actors.SetNumber(LongWord(Self), acfHeight, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorHeight_R
+// TScriptGameImports.TRTLActorHeight_R
 //
 //==============================================================================
-procedure TRTLActorHeight_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorHeight_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfHeight);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfHeight);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpawnHealth_R
+// TScriptGameImports.TRTLActorSpawnHealth_R
 //
 //==============================================================================
-procedure TRTLActorSpawnHealth_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorSpawnHealth_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfSpawnHealth);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpawnHealth);
 end;
 
 //==============================================================================
 //
-// TRTLActorMass_W
+// TScriptGameImports.TRTLActorMass_W
 //
 //==============================================================================
-procedure TRTLActorMass_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorMass_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfMass, T);
+  PS_Actors.SetNumber(LongWord(Self), acfMass, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorMass_R
+// TScriptGameImports.TRTLActorMass_R
 //
 //==============================================================================
-procedure TRTLActorMass_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorMass_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfMass);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfMass);
 end;
 
 //==============================================================================
 //
-// TRTLActorCustomParams_W
+// TScriptGameImports.TRTLActorCustomParams_W
 //
 //==============================================================================
-procedure TRTLActorCustomParams_W(Self: TRTLActor; const T: Integer; const t1: string);
+class procedure TScriptGameImports.TRTLActorCustomParams_W(
+  Self: TRTLActor; const AValue: Integer; const AIndex: string);
 begin
-  PS_Actors.SetActorCustomParam(LongWord(Self), t1, T);
+  PS_Actors.SetActorCustomParam(LongWord(Self), AIndex, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorCustomParams_R
+// TScriptGameImports.TRTLActorCustomParams_R
 //
 //==============================================================================
-procedure TRTLActorCustomParams_R(Self: TRTLActor; var T: Integer; const t1: string);
+class procedure TScriptGameImports.TRTLActorCustomParams_R(Self: TRTLActor; var AValue: Integer; const AIndex: string);
 begin
-  T := PS_Actors.GetActorCustomParam(LongWord(Self), t1);
+  AValue := PS_Actors.GetActorCustomParam(LongWord(Self), AIndex);
 end;
 
 //==============================================================================
 //
-// TRTLActorCustomDropItem_W
+// TScriptGameImports.TRTLActorCustomDropItem_W
 //
 //==============================================================================
-procedure TRTLActorCustomDropItem_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorCustomDropItem_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfCustomDropItem, T);
+  PS_Actors.SetNumber(LongWord(Self), acfCustomDropItem, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorCustomDropItem_R
+// TScriptGameImports.TRTLActorCustomDropItem_R
 //
 //==============================================================================
-procedure TRTLActorCustomDropItem_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorCustomDropItem_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfCustomDropItem);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfCustomDropItem);
 end;
 
 //==============================================================================
 //
-// TRTLActorPushFactor_W
+// TScriptGameImports.TRTLActorPushFactor_W
 //
 //==============================================================================
-procedure TRTLActorPushFactor_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorPushFactor_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfPushFactor, T);
+  PS_Actors.SetNumber(LongWord(Self), acfPushFactor, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorPushFactor_R
+// TScriptGameImports.TRTLActorPushFactor_R
 //
 //==============================================================================
-procedure TRTLActorPushFactor_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorPushFactor_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfPushFactor);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfPushFactor);
 end;
 
 //==============================================================================
 //
-// TRTLActorScale_W
+// TScriptGameImports.TRTLActorScale_W
 //
 //==============================================================================
-procedure TRTLActorScale_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorScale_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfScale, T);
+  PS_Actors.SetNumber(LongWord(Self), acfScale, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorScale_R
+// TScriptGameImports.TRTLActorScale_R
 //
 //==============================================================================
-procedure TRTLActorScale_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorScale_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfScale);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfScale);
 end;
 
 //==============================================================================
 //
-// TRTLActorGravity_W
+// TScriptGameImports.TRTLActorGravity_W
 //
 //==============================================================================
-procedure TRTLActorGravity_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorGravity_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfGravity, T);
+  PS_Actors.SetNumber(LongWord(Self), acfGravity, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorGravity_R
+// TScriptGameImports.TRTLActorGravity_R
 //
 //==============================================================================
-procedure TRTLActorGravity_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorGravity_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfGravity);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfGravity);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpecial_W
+// TScriptGameImports.TRTLActorSpecial_W
 //
 //==============================================================================
-procedure TRTLActorSpecial_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorSpecial_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpecial, T);
+  PS_Actors.SetNumber(LongWord(Self), acfSpecial, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpecial_R
+// TScriptGameImports.TRTLActorSpecial_R
 //
 //==============================================================================
-procedure TRTLActorSpecial_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorSpecial_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfSpecial);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpecial);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg1_W
+// TScriptGameImports.TRTLActorArg1_W
 //
 //==============================================================================
-procedure TRTLActorArg1_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorArg1_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg1, T);
+  PS_Actors.SetNumber(LongWord(Self), acfArg1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg1_R
+// TScriptGameImports.TRTLActorArg1_R
 //
 //==============================================================================
-procedure TRTLActorArg1_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorArg1_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfArg1);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg1);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg2_W
+// TScriptGameImports.TRTLActorArg2_W
 //
 //==============================================================================
-procedure TRTLActorArg2_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorArg2_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg2, T);
+  PS_Actors.SetNumber(LongWord(Self), acfArg2, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg2_R
+// TScriptGameImports.TRTLActorArg2_R
 //
 //==============================================================================
-procedure TRTLActorArg2_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorArg2_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfArg2);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg2);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg3_W
+// TScriptGameImports.TRTLActorArg3_W
 //
 //==============================================================================
-procedure TRTLActorArg3_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorArg3_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg3, T);
+  PS_Actors.SetNumber(LongWord(Self), acfArg3, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg3_R
+// TScriptGameImports.TRTLActorArg3_R
 //
 //==============================================================================
-procedure TRTLActorArg3_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorArg3_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfArg3);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg3);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg4_W
+// TScriptGameImports.TRTLActorArg4_W
 //
 //==============================================================================
-procedure TRTLActorArg4_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorArg4_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg4, T);
+  PS_Actors.SetNumber(LongWord(Self), acfArg4, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg4_R
+// TScriptGameImports.TRTLActorArg4_R
 //
 //==============================================================================
-procedure TRTLActorArg4_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorArg4_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfArg4);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg4);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg5_W
+// TScriptGameImports.TRTLActorArg5_W
 //
 //==============================================================================
-procedure TRTLActorArg5_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorArg5_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfArg5, T);
+  PS_Actors.SetNumber(LongWord(Self), acfArg5, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorArg5_R
+// TScriptGameImports.TRTLActorArg5_R
 //
 //==============================================================================
-procedure TRTLActorArg5_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorArg5_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfArg5);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfArg5);
 end;
 
 //==============================================================================
 //
-// TRTLActorWeaveIndexXY_W
+// TScriptGameImports.TRTLActorWeaveIndexXY_W
 //
 //==============================================================================
-procedure TRTLActorWeaveIndexXY_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorWeaveIndexXY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfWeaveIndexXY, T);
+  PS_Actors.SetNumber(LongWord(Self), acfWeaveIndexXY, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorWeaveIndexXY_R
+// TScriptGameImports.TRTLActorWeaveIndexXY_R
 //
 //==============================================================================
-procedure TRTLActorWeaveIndexXY_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorWeaveIndexXY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfWeaveIndexXY);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfWeaveIndexXY);
 end;
 
 //==============================================================================
 //
-// TRTLActorWeaveIndexZ_W
+// TScriptGameImports.TRTLActorWeaveIndexZ_W
 //
 //==============================================================================
-procedure TRTLActorWeaveIndexZ_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorWeaveIndexZ_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfWeaveIndexXY, T); // the old code wrote the XY index
+  PS_Actors.SetNumber(LongWord(Self), acfWeaveIndexXY, AValue); // the old code wrote the XY index
 end;
 
 //==============================================================================
 //
-// TRTLActorWeaveIndexZ_R
+// TScriptGameImports.TRTLActorWeaveIndexZ_R
 //
 //==============================================================================
-procedure TRTLActorWeaveIndexZ_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorWeaveIndexZ_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfWeaveIndexZ);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfWeaveIndexZ);
 end;
 
 //==============================================================================
 //
-// TRTLActorFriction_W
+// TScriptGameImports.TRTLActorFriction_W
 //
 //==============================================================================
-procedure TRTLActorFriction_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorFriction_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfFriction, T);
+  PS_Actors.SetNumber(LongWord(Self), acfFriction, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorFriction_R
+// TScriptGameImports.TRTLActorFriction_R
 //
 //==============================================================================
-procedure TRTLActorFriction_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorFriction_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfFriction);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfFriction);
 end;
 
 //==============================================================================
 //
-// TRTLActorPainChance_W
+// TScriptGameImports.TRTLActorPainChance_W
 //
 //==============================================================================
-procedure TRTLActorPainChance_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorPainChance_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfPainChance, T);
+  PS_Actors.SetNumber(LongWord(Self), acfPainChance, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorPainChance_R
+// TScriptGameImports.TRTLActorPainChance_R
 //
 //==============================================================================
-procedure TRTLActorPainChance_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorPainChance_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfPainChance);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfPainChance);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpriteDX_W
+// TScriptGameImports.TRTLActorSpriteDX_W
 //
 //==============================================================================
-procedure TRTLActorSpriteDX_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorSpriteDX_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpriteDX, T);
+  PS_Actors.SetNumber(LongWord(Self), acfSpriteDX, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpriteDX_R
+// TScriptGameImports.TRTLActorSpriteDX_R
 //
 //==============================================================================
-procedure TRTLActorSpriteDX_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorSpriteDX_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfSpriteDX);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpriteDX);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpriteDY_W
+// TScriptGameImports.TRTLActorSpriteDY_W
 //
 //==============================================================================
-procedure TRTLActorSpriteDY_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorSpriteDY_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSpriteDY, T);
+  PS_Actors.SetNumber(LongWord(Self), acfSpriteDY, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorSpriteDY_R
+// TScriptGameImports.TRTLActorSpriteDY_R
 //
 //==============================================================================
-procedure TRTLActorSpriteDY_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorSpriteDY_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfSpriteDY);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfSpriteDY);
 end;
 
 //==============================================================================
 //
-// TRTLActorInfightingGroup_W
+// TScriptGameImports.TRTLActorInfightingGroup_W
 //
 //==============================================================================
-procedure TRTLActorInfightingGroup_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorInfightingGroup_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfInfightingGroup, T);
+  PS_Actors.SetNumber(LongWord(Self), acfInfightingGroup, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorInfightingGroup_R
+// TScriptGameImports.TRTLActorInfightingGroup_R
 //
 //==============================================================================
-procedure TRTLActorInfightingGroup_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorInfightingGroup_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfInfightingGroup);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfInfightingGroup);
 end;
 
 //==============================================================================
 //
-// TRTLActorProjectileGroup_W
+// TScriptGameImports.TRTLActorProjectileGroup_W
 //
 //==============================================================================
-procedure TRTLActorProjectileGroup_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorProjectileGroup_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfProjectileGroup, T);
+  PS_Actors.SetNumber(LongWord(Self), acfProjectileGroup, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorProjectileGroup_R
+// TScriptGameImports.TRTLActorProjectileGroup_R
 //
 //==============================================================================
-procedure TRTLActorProjectileGroup_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorProjectileGroup_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfProjectileGroup);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfProjectileGroup);
 end;
 
 //==============================================================================
 //
-// TRTLActorSplashGroup_W
+// TScriptGameImports.TRTLActorSplashGroup_W
 //
 //==============================================================================
-procedure TRTLActorSplashGroup_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorSplashGroup_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfSplashGroup, T);
+  PS_Actors.SetNumber(LongWord(Self), acfSplashGroup, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorSplashGroup_R
+// TScriptGameImports.TRTLActorSplashGroup_R
 //
 //==============================================================================
-procedure TRTLActorSplashGroup_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorSplashGroup_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfSplashGroup);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfSplashGroup);
 end;
 
 //==============================================================================
 //
-// TRTLActorTranslation_W
+// TScriptGameImports.TRTLActorTranslation_W
 //
 //==============================================================================
-procedure TRTLActorTranslation_W(Self: TRTLActor; const T: string);
+class procedure TScriptGameImports.TRTLActorTranslation_W(Self: TRTLActor; const AValue: string);
 begin
-  PS_Actors.SetText(LongWord(Self), actTranslation, T);
+  PS_Actors.SetText(LongWord(Self), actTranslation, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorTranslation_R
+// TScriptGameImports.TRTLActorTranslation_R
 //
 //==============================================================================
-procedure TRTLActorTranslation_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorTranslation_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actTranslation);
+  AValue := PS_Actors.GetText(LongWord(Self), actTranslation);
 end;
 
 //==============================================================================
 //
-// TRTLActorBloodColor_W
+// TScriptGameImports.TRTLActorBloodColor_W
 //
 //==============================================================================
-procedure TRTLActorBloodColor_W(Self: TRTLActor; const T: string);
+class procedure TScriptGameImports.TRTLActorBloodColor_W(Self: TRTLActor; const AValue: string);
 begin
-  PS_Actors.SetText(LongWord(Self), actBloodColor, T);
+  PS_Actors.SetText(LongWord(Self), actBloodColor, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorBloodColor_R
+// TScriptGameImports.TRTLActorBloodColor_R
 //
 //==============================================================================
-procedure TRTLActorBloodColor_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorBloodColor_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actBloodColor);
+  AValue := PS_Actors.GetText(LongWord(Self), actBloodColor);
 end;
 
 //==============================================================================
 //
-// TRTLActorFlags_W
+// TScriptGameImports.TRTLActorFlags_W
 //
 //==============================================================================
-procedure TRTLActorFlags_W(Self: TRTLActor; const T: Boolean; const t1: LongWord);
+class procedure TScriptGameImports.TRTLActorFlags_W(Self: TRTLActor; const AValue: Boolean; const AIndex: LongWord);
 begin
-  if T then
-    PS_Actors.SetActorFlag(LongWord(Self), t1)
+  if AValue then
+    PS_Actors.SetActorFlag(LongWord(Self), AIndex)
   else
-    PS_Actors.UnSetActorFlag(LongWord(Self), t1)
+    PS_Actors.UnSetActorFlag(LongWord(Self), AIndex)
 end;
 
 //==============================================================================
 //
-// TRTLActorFlags_R
+// TScriptGameImports.TRTLActorFlags_R
 //
 //==============================================================================
-procedure TRTLActorFlags_R(Self: TRTLActor; var T: Boolean; const t1: LongWord);
+class procedure TScriptGameImports.TRTLActorFlags_R(Self: TRTLActor; var AValue: Boolean; const AIndex: LongWord);
 begin
-  T := PS_Actors.CheckActorFlag(LongWord(Self), t1);
+  AValue := PS_Actors.CheckActorFlag(LongWord(Self), AIndex);
 end;
 
 //==============================================================================
 //
-// TRTLActorName_R
+// TScriptGameImports.TRTLActorName_R
 //
 //==============================================================================
-procedure TRTLActorName_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorName_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actName);
+  AValue := PS_Actors.GetText(LongWord(Self), actName);
 end;
 
 
 //==============================================================================
 //
-// TRTLActorName2_R
+// TScriptGameImports.TRTLActorName2_R
 //
 //==============================================================================
-procedure TRTLActorName2_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorName2_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actName2);
+  AValue := PS_Actors.GetText(LongWord(Self), actName2);
 end;
 
 //==============================================================================
 //
-// TRTLActorPlayer_R
+// TScriptGameImports.TRTLActorPlayer_R
 //
 //==============================================================================
-procedure TRTLActorPlayer_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorPlayer_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetActorPlayer(LongWord(Self));
+  AValue := PS_Actors.GetActorPlayer(LongWord(Self));
 end;
 
 //==============================================================================
 //
-// TRTLActorMobjType_R
+// TScriptGameImports.TRTLActorMobjType_R
 //
 //==============================================================================
-procedure TRTLActorMobjType_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorMobjType_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfMobjType);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfMobjType);
 end;
 
 //==============================================================================
 //
-// TRTLActorEditorNumber_R
+// TScriptGameImports.TRTLActorEditorNumber_R
 //
 //==============================================================================
-procedure TRTLActorEditorNumber_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorEditorNumber_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfEditorNumber);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfEditorNumber);
 end;
 
 //==============================================================================
 //
-// TRTLActorSeeSound_R
+// TScriptGameImports.TRTLActorSeeSound_R
 //
 //==============================================================================
-procedure TRTLActorSeeSound_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorSeeSound_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actSeeSound);
+  AValue := PS_Actors.GetText(LongWord(Self), actSeeSound);
 end;
 
 //==============================================================================
 //
-// TRTLActorAttackSound_R
+// TScriptGameImports.TRTLActorAttackSound_R
 //
 //==============================================================================
-procedure TRTLActorAttackSound_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorAttackSound_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actAttackSound);
+  AValue := PS_Actors.GetText(LongWord(Self), actAttackSound);
 end;
 
 //==============================================================================
 //
-// TRTLActorPainSound_R
+// TScriptGameImports.TRTLActorPainSound_R
 //
 //==============================================================================
-procedure TRTLActorPainSound_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorPainSound_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actPainSound);
+  AValue := PS_Actors.GetText(LongWord(Self), actPainSound);
 end;
 
 //==============================================================================
 //
-// TRTLActorDeathSound_R
+// TScriptGameImports.TRTLActorDeathSound_R
 //
 //==============================================================================
-procedure TRTLActorDeathSound_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorDeathSound_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actDeathSound);
+  AValue := PS_Actors.GetText(LongWord(Self), actDeathSound);
 end;
 
 //==============================================================================
 //
-// TRTLActorActiveSound_R
+// TScriptGameImports.TRTLActorActiveSound_R
 //
 //==============================================================================
-procedure TRTLActorActiveSound_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorActiveSound_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actActiveSound);
+  AValue := PS_Actors.GetText(LongWord(Self), actActiveSound);
 end;
 
 //==============================================================================
 //
-// TRTLActorCustomSound1_R
+// TScriptGameImports.TRTLActorCustomSound1_R
 //
 //==============================================================================
-procedure TRTLActorCustomSound1_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorCustomSound1_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actCustomSound1);
+  AValue := PS_Actors.GetText(LongWord(Self), actCustomSound1);
 end;
 
 //==============================================================================
 //
-// TRTLActorCustomSound2_R
+// TScriptGameImports.TRTLActorCustomSound2_R
 //
 //==============================================================================
-procedure TRTLActorCustomSound2_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorCustomSound2_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actCustomSound2);
+  AValue := PS_Actors.GetText(LongWord(Self), actCustomSound2);
 end;
 
 //==============================================================================
 //
-// TRTLActorCustomSound3_R
+// TScriptGameImports.TRTLActorCustomSound3_R
 //
 //==============================================================================
-procedure TRTLActorCustomSound3_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorCustomSound3_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actCustomSound3);
+  AValue := PS_Actors.GetText(LongWord(Self), actCustomSound3);
 end;
 
 //==============================================================================
 //
-// TRTLActorMeleeSound_R
+// TScriptGameImports.TRTLActorMeleeSound_R
 //
 //==============================================================================
-procedure TRTLActorMeleeSound_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorMeleeSound_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actMeleeSound);
+  AValue := PS_Actors.GetText(LongWord(Self), actMeleeSound);
 end;
 
 //==============================================================================
 //
-// TRTLActorRipSound_R
+// TScriptGameImports.TRTLActorRipSound_R
 //
 //==============================================================================
-procedure TRTLActorRipSound_R(Self: TRTLActor; var T: string);
+class procedure TScriptGameImports.TRTLActorRipSound_R(Self: TRTLActor; var AValue: string);
 begin
-  T := PS_Actors.GetText(LongWord(Self), actMeleeSound);
+  AValue := PS_Actors.GetText(LongWord(Self), actMeleeSound);
 end;
 
 //==============================================================================
 //
-// TRTLActorState_R
+// TScriptGameImports.TRTLActorState_R
 //
 //==============================================================================
-procedure TRTLActorState_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLActorState_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Actors.GetNumber(LongWord(Self), acfState);
+  AValue := PS_Actors.GetNumber(LongWord(Self), acfState);
 end;
 
 //==============================================================================
 //
-// TRTLActorState_W
+// TScriptGameImports.TRTLActorState_W
 //
 //==============================================================================
-procedure TRTLActorState_W(Self: TRTLActor; const T: Integer);
+class procedure TScriptGameImports.TRTLActorState_W(Self: TRTLActor; const AValue: Integer);
 begin
-  PS_Actors.SetNumber(LongWord(Self), acfState, T);
+  PS_Actors.SetNumber(LongWord(Self), acfState, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLActorsActor_R
+// TScriptGameImports.TRTLActorsActor_R
 //
 //==============================================================================
-procedure TRTLActorsActor_R(Self: TRTLActors; var T: TRTLActor; const t1: LongWord);
+class procedure TScriptGameImports.TRTLActorsActor_R(Self: TRTLActors; var AValue: TRTLActor; const AIndex: LongWord);
 begin
-  T := TRTLActor(Self.Actor[t1]);
+  AValue := TRTLActor(Self.Actor[AIndex]);
 end;
 
 // ------------------------------- MAP -----------------------------------------
@@ -1656,12 +2071,17 @@ end;
 // PS_P_PointOnLineSide
 //
 //==============================================================================
-function PS_P_PointOnLineSide(x: Integer; y: Integer; line: integer): Integer;
+class function TScriptGameImports.PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer;
 begin
-  if (line >= 0) and (line < numlines) then
-    Result := TMapUtilRoutines.P_PointOnLineSide(x, y, @lines[line])
+  if (ALine >= 0) and (ALine < numlines) then
+    Result := TMapUtilRoutines.P_PointOnLineSide(AX, AY, @lines[ALine])
   else
     Result := 0;
+end;
+
+function PS_P_PointOnLineSide(AX: Integer; AY: Integer; ALine: integer): Integer;
+begin
+  Result := TScriptGameImports.PS_P_PointOnLineSide(AX, AY, ALine);
 end;
 
 //==============================================================================
@@ -1669,9 +2089,14 @@ end;
 // PS_R_PointInSector
 //
 //==============================================================================
-function PS_R_PointInSector(const x: Integer; const y: Integer): Integer;
+class function TScriptGameImports.PS_R_PointInSector(const AX: Integer; const AY: Integer): Integer;
 begin
-  Result := TRendererMain.R_PointInSubsector(x, y).sector.iSectorID;
+  Result := TRendererMain.R_PointInSubsector(AX, AY).sector.iSectorID;
+end;
+
+function PS_R_PointInSector(const AX: Integer; const AY: Integer): Integer;
+begin
+  Result := TScriptGameImports.PS_R_PointInSector(AX, AY);
 end;
 
 //==============================================================================
@@ -1679,9 +2104,14 @@ end;
 // PS_R_PointInSubSector
 //
 //==============================================================================
-function PS_R_PointInSubSector(const x: Integer; const y: Integer): Integer;
+class function TScriptGameImports.PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
 begin
-  Result := pdiff(pointer(TRendererMain.R_PointInSubsector(x, y)), subsectors, SizeOf(subsector_t));
+  Result := pdiff(pointer(TRendererMain.R_PointInSubsector(AX, AY)), subsectors, SizeOf(subsector_t));
+end;
+
+function PS_R_PointInSubSector(const AX: Integer; const AY: Integer): Integer;
+begin
+  Result := TScriptGameImports.PS_R_PointInSubSector(AX, AY);
 end;
 
 // -------------------------- VERTEXES -----------------------------------------
@@ -1701,54 +2131,55 @@ end;
 
 //==============================================================================
 //
-// TRTLVertexX_R
+// TScriptGameImports.TRTLVertexX_R
 //
 //==============================================================================
-procedure TRTLVertexX_R(Self: TRTLVertex; var T: Integer);
+class procedure TScriptGameImports.TRTLVertexX_R(Self: TRTLVertex; var AValue: Integer);
 begin
-  T := PS_Vertices.GetVertexX(Integer(Self) - 1);
+  AValue := PS_Vertices.GetVertexX(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLVertexY_R
+// TScriptGameImports.TRTLVertexY_R
 //
 //==============================================================================
-procedure TRTLVertexY_R(Self: TRTLVertex; var T: Integer);
+class procedure TScriptGameImports.TRTLVertexY_R(Self: TRTLVertex; var AValue: Integer);
 begin
-  T := PS_Vertices.GetVertexY(Integer(Self) - 1);
+  AValue := PS_Vertices.GetVertexY(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLVertexID_R
+// TScriptGameImports.TRTLVertexID_R
 //
 //==============================================================================
-procedure TRTLVertexID_R(Self: TRTLVertex; var T: Integer);
+class procedure TScriptGameImports.TRTLVertexID_R(Self: TRTLVertex; var AValue: Integer);
 begin
-  T := Integer(Self) - 1;
-  if not PS_Vertices.IsValidVertex(T) then
-    T := VERTEX_INVALID;
+  AValue := Integer(Self) - 1;
+  if not PS_Vertices.IsValidVertex(AValue) then
+    AValue := VERTEX_INVALID;
 end;
 
 //==============================================================================
 //
-// TRTLVertexesVertex_R
+// TScriptGameImports.TRTLVertexesVertex_R
 //
 //==============================================================================
-procedure TRTLVertexesVertex_R(Self: TRTLVertexes; var T: TRTLVertex; const t1: Integer);
+class procedure TScriptGameImports.TRTLVertexesVertex_R(
+  Self: TRTLVertexes; var AValue: TRTLVertex; const AIndex: Integer);
 begin
-  T := Self[t1];
+  AValue := Self[AIndex];
 end;
 
 //==============================================================================
 //
-// TRTLVertexesCount_R
+// TScriptGameImports.TRTLVertexesCount_R
 //
 //==============================================================================
-procedure TRTLVertexesCount_R(Self: TRTLActor; var T: Integer);
+class procedure TScriptGameImports.TRTLVertexesCount_R(Self: TRTLActor; var AValue: Integer);
 begin
-  T := PS_Vertices.GetVertexCount;
+  AValue := PS_Vertices.GetVertexCount;
 end;
 
 // ----------------------------- SIDES -----------------------------------------
@@ -1758,17 +2189,22 @@ end;
 // _textureidfromname
 //
 //==============================================================================
-function _textureidfromname(const name: string): Integer;
+class function TScriptGameImports._textureidfromname(const AName: string): Integer;
 begin
-  if (name = '') or (name = '-') then
+  if (AName = '') or (AName = '-') then
   begin
     Result := 0;
     Exit;
   end;
 
-  Result := R_CheckTextureNumForName(name);
+  Result := R_CheckTextureNumForName(AName);
   if Result < 0 then
     Result := TEXTURE_INVALID;
+end;
+
+function _textureidfromname(const AName: string): Integer;
+begin
+  Result := TScriptGameImports._textureidfromname(AName);
 end;
 
 //==============================================================================
@@ -1786,265 +2222,265 @@ end;
 
 //==============================================================================
 //
-// TRTLSideTextureOffset_W
+// TScriptGameImports.TRTLSideTextureOffset_W
 //
 //==============================================================================
-procedure TRTLSideTextureOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideTextureOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofTexture, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofTexture, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideTextureOffset_R
+// TScriptGameImports.TRTLSideTextureOffset_R
 //
 //==============================================================================
-procedure TRTLSideTextureOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideTextureOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofTexture);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofTexture);
 end;
 
 //==============================================================================
 //
-// TRTLSideTopTextureOffset_W
+// TScriptGameImports.TRTLSideTopTextureOffset_W
 //
 //==============================================================================
-procedure TRTLSideTopTextureOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideTopTextureOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofTopTexture, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofTopTexture, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideTopTextureOffset_R
+// TScriptGameImports.TRTLSideTopTextureOffset_R
 //
 //==============================================================================
-procedure TRTLSideTopTextureOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideTopTextureOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofTopTexture);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofTopTexture);
 end;
 
 //==============================================================================
 //
-// TRTLSideBottomTextureOffset_W
+// TScriptGameImports.TRTLSideBottomTextureOffset_W
 //
 //==============================================================================
-procedure TRTLSideBottomTextureOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideBottomTextureOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofBottomTexture, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofBottomTexture, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideBottomTextureOffset_R
+// TScriptGameImports.TRTLSideBottomTextureOffset_R
 //
 //==============================================================================
-procedure TRTLSideBottomTextureOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideBottomTextureOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofBottomTexture);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofBottomTexture);
 end;
 
 //==============================================================================
 //
-// TRTLSideMidTextureOffset_W
+// TScriptGameImports.TRTLSideMidTextureOffset_W
 //
 //==============================================================================
-procedure TRTLSideMidTextureOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideMidTextureOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofMiddleTexture, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofMiddleTexture, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideMidTextureOffset_R
+// TScriptGameImports.TRTLSideMidTextureOffset_R
 //
 //==============================================================================
-procedure TRTLSideMidTextureOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideMidTextureOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofMiddleTexture);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofMiddleTexture);
 end;
 
 //==============================================================================
 //
-// TRTLSideRowOffset_W
+// TScriptGameImports.TRTLSideRowOffset_W
 //
 //==============================================================================
-procedure TRTLSideRowOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideRowOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofRow, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofRow, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideRowOffset_R
+// TScriptGameImports.TRTLSideRowOffset_R
 //
 //==============================================================================
-procedure TRTLSideRowOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideRowOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofRow);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofRow);
 end;
 
 //==============================================================================
 //
-// TRTLSideTopRowOffset_W
+// TScriptGameImports.TRTLSideTopRowOffset_W
 //
 //==============================================================================
-procedure TRTLSideTopRowOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideTopRowOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofTopRow, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofTopRow, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideTopRowOffset_R
+// TScriptGameImports.TRTLSideTopRowOffset_R
 //
 //==============================================================================
-procedure TRTLSideTopRowOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideTopRowOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofTopRow);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofTopRow);
 end;
 
 //==============================================================================
 //
-// TRTLSideBottomRowOffset_W
+// TScriptGameImports.TRTLSideBottomRowOffset_W
 //
 //==============================================================================
-procedure TRTLSideBottomRowOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideBottomRowOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofBottomRow, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofBottomRow, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideBottomRowOffset_R
+// TScriptGameImports.TRTLSideBottomRowOffset_R
 //
 //==============================================================================
-procedure TRTLSideBottomRowOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideBottomRowOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofBottomRow);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofBottomRow);
 end;
 
 //==============================================================================
 //
-// TRTLSideMidRowOffset_W
+// TScriptGameImports.TRTLSideMidRowOffset_W
 //
 //==============================================================================
-procedure TRTLSideMidRowOffset_W(Self: TRTLSide; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSideMidRowOffset_W(Self: TRTLSide; const AValue: fixed_t);
 begin
-  PS_Sides.SetOffset(Integer(Self) - 1, sofMidRow, T);
+  PS_Sides.SetOffset(Integer(Self) - 1, sofMidRow, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideMidRowOffset_R
+// TScriptGameImports.TRTLSideMidRowOffset_R
 //
 //==============================================================================
-procedure TRTLSideMidRowOffset_R(Self: TRTLSide; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSideMidRowOffset_R(Self: TRTLSide; var AValue: fixed_t);
 begin
-  T := PS_Sides.GetOffset(Integer(Self) - 1, sofMidRow);
+  AValue := PS_Sides.GetOffset(Integer(Self) - 1, sofMidRow);
 end;
 
 //==============================================================================
 //
-// TRTLSideTopTexture_W
+// TScriptGameImports.TRTLSideTopTexture_W
 //
 //==============================================================================
-procedure TRTLSideTopTexture_W(Self: TRTLSide; const T: string);
+class procedure TScriptGameImports.TRTLSideTopTexture_W(Self: TRTLSide; const AValue: string);
 begin
-  PS_Sides.SetTexture(Integer(Self) - 1, sspTop, T);
+  PS_Sides.SetTexture(Integer(Self) - 1, sspTop, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideTopTexture_R
+// TScriptGameImports.TRTLSideTopTexture_R
 //
 //==============================================================================
-procedure TRTLSideTopTexture_R(Self: TRTLSide; var T: string);
+class procedure TScriptGameImports.TRTLSideTopTexture_R(Self: TRTLSide; var AValue: string);
 begin
-  T := PS_Sides.GetTexture(Integer(Self) - 1, sspTop);
+  AValue := PS_Sides.GetTexture(Integer(Self) - 1, sspTop);
 end;
 
 //==============================================================================
 //
-// TRTLSideBottomTexture_W
+// TScriptGameImports.TRTLSideBottomTexture_W
 //
 //==============================================================================
-procedure TRTLSideBottomTexture_W(Self: TRTLSide; const T: string);
+class procedure TScriptGameImports.TRTLSideBottomTexture_W(Self: TRTLSide; const AValue: string);
 begin
-  PS_Sides.SetTexture(Integer(Self) - 1, sspBottom, T);
+  PS_Sides.SetTexture(Integer(Self) - 1, sspBottom, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideBottomTexture_R
+// TScriptGameImports.TRTLSideBottomTexture_R
 //
 //==============================================================================
-procedure TRTLSideBottomTexture_R(Self: TRTLSide; var T: string);
+class procedure TScriptGameImports.TRTLSideBottomTexture_R(Self: TRTLSide; var AValue: string);
 begin
-  T := PS_Sides.GetTexture(Integer(Self) - 1, sspBottom);
+  AValue := PS_Sides.GetTexture(Integer(Self) - 1, sspBottom);
 end;
 
 //==============================================================================
 //
-// TRTLSideMiddleTexture_W
+// TScriptGameImports.TRTLSideMiddleTexture_W
 //
 //==============================================================================
-procedure TRTLSideMiddleTexture_W(Self: TRTLSide; const T: string);
+class procedure TScriptGameImports.TRTLSideMiddleTexture_W(Self: TRTLSide; const AValue: string);
 begin
-  PS_Sides.SetTexture(Integer(Self) - 1, sspMiddle, T);
+  PS_Sides.SetTexture(Integer(Self) - 1, sspMiddle, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSideMiddleTexture_R
+// TScriptGameImports.TRTLSideMiddleTexture_R
 //
 //==============================================================================
-procedure TRTLSideMiddleTexture_R(Self: TRTLSide; var T: string);
+class procedure TScriptGameImports.TRTLSideMiddleTexture_R(Self: TRTLSide; var AValue: string);
 begin
-  T := PS_Sides.GetTexture(Integer(Self) - 1, sspMiddle);
+  AValue := PS_Sides.GetTexture(Integer(Self) - 1, sspMiddle);
 end;
 
 //==============================================================================
 //
-// TRTLSideSector_R
+// TScriptGameImports.TRTLSideSector_R
 //
 //==============================================================================
-procedure TRTLSideSector_R(Self: TRTLSide; var T: TRTLSector);
+class procedure TScriptGameImports.TRTLSideSector_R(Self: TRTLSide; var AValue: TRTLSector);
 begin
-  T := rtlsectors[PS_Sides.GetSideSector(Integer(Self) - 1)];
+  AValue := rtlsectors[PS_Sides.GetSideSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
 //
-// TRTLSideID_R
+// TScriptGameImports.TRTLSideID_R
 //
 //==============================================================================
-procedure TRTLSideID_R(Self: TRTLSide; var T: Integer);
+class procedure TScriptGameImports.TRTLSideID_R(Self: TRTLSide; var AValue: Integer);
 begin
-  T := Integer(Self) - 1;
-  if not PS_Sides.IsValidSide(T) then
-    T := SIDE_INVALID;
+  AValue := Integer(Self) - 1;
+  if not PS_Sides.IsValidSide(AValue) then
+    AValue := SIDE_INVALID;
 end;
 
 //==============================================================================
 //
-// TRTLSidesCount_R
+// TScriptGameImports.TRTLSidesCount_R
 //
 //==============================================================================
-procedure TRTLSidesCount_R(Self: TRTLSides; var T: Integer);
+class procedure TScriptGameImports.TRTLSidesCount_R(Self: TRTLSides; var AValue: Integer);
 begin
-  T := PS_Sides.GetSideCount;
+  AValue := PS_Sides.GetSideCount;
 end;
 
 //==============================================================================
 //
-// TRTLSidesSides_R
+// TScriptGameImports.TRTLSidesSides_R
 //
 //==============================================================================
-procedure TRTLSidesSides_R(Self: TRTLSides; var T: TRTLSide; const t1: Integer);
+class procedure TScriptGameImports.TRTLSidesSides_R(Self: TRTLSides; var AValue: TRTLSide; const AIndex: Integer);
 begin
   // When side = 0 returns null and the script makes runtime error !
-  T := Self[t1];
+  AValue := Self[AIndex];
 end;
 
 // ----------------------------- LINES -----------------------------------------
@@ -2064,337 +2500,337 @@ end;
 
 //==============================================================================
 //
-// TRTLLineBackSector_R
+// TScriptGameImports.TRTLLineBackSector_R
 //
 //==============================================================================
-procedure TRTLLineBackSector_R(Self: TRTLLine; var T: TRTLSector);
+class procedure TScriptGameImports.TRTLLineBackSector_R(Self: TRTLLine; var AValue: TRTLSector);
 begin
-  T := rtlsectors[PS_Lines.GetLineBackSector(Integer(Self) - 1)];
+  AValue := rtlsectors[PS_Lines.GetLineBackSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
 //
-// TRTLLineFrontSector_R
+// TScriptGameImports.TRTLLineFrontSector_R
 //
 //==============================================================================
-procedure TRTLLineFrontSector_R(Self: TRTLLine; var T: TRTLSector);
+class procedure TScriptGameImports.TRTLLineFrontSector_R(Self: TRTLLine; var AValue: TRTLSector);
 begin
-  T := rtlsectors[PS_Lines.GetLineFrontSector(Integer(Self) - 1)];
+  AValue := rtlsectors[PS_Lines.GetLineFrontSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
 //
-// TRTLLineBackSide_R
+// TScriptGameImports.TRTLLineBackSide_R
 //
 //==============================================================================
-procedure TRTLLineBackSide_R(Self: TRTLLine; var T: TRTLSide);
+class procedure TScriptGameImports.TRTLLineBackSide_R(Self: TRTLLine; var AValue: TRTLSide);
 begin
-  T := rtlsides[PS_Lines.GetLineBackSide(Integer(Self) - 1)];
+  AValue := rtlsides[PS_Lines.GetLineBackSide(Integer(Self) - 1)];
 end;
 
 //==============================================================================
 //
-// TRTLLineFrontSide_R
+// TScriptGameImports.TRTLLineFrontSide_R
 //
 //==============================================================================
-procedure TRTLLineFrontSide_R(Self: TRTLLine; var T: TRTLSide);
+class procedure TScriptGameImports.TRTLLineFrontSide_R(Self: TRTLLine; var AValue: TRTLSide);
 begin
-  T := rtlsides[PS_Lines.GetLineFrontSide(Integer(Self) - 1)];
-end;
-
-
-//==============================================================================
-//
-// TRTLLineTag_W
-//
-//==============================================================================
-procedure TRTLLineTag_W(Self: TRTLLine; const T: Integer);
-begin
-  PS_Lines.SetLineTag(Integer(Self) - 1, T);
-end;
-
-//==============================================================================
-//
-// TRTLLineTag_R
-//
-//==============================================================================
-procedure TRTLLineTag_R(Self: TRTLLine; var T: Integer);
-begin
-  T := PS_Lines.GetLineTag(Integer(Self) - 1);
+  AValue := rtlsides[PS_Lines.GetLineFrontSide(Integer(Self) - 1)];
 end;
 
 
 //==============================================================================
 //
-// TRTLLineArg5_W
+// TScriptGameImports.TRTLLineTag_W
 //
 //==============================================================================
-procedure TRTLLineArg5_W(Self: TRTLLine; const T: byte);
+class procedure TScriptGameImports.TRTLLineTag_W(Self: TRTLLine; const AValue: Integer);
 begin
-  PS_Lines.SetLineArgument(Integer(Self) - 1, 4, T);
+  PS_Lines.SetLineTag(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineArg5_R
+// TScriptGameImports.TRTLLineTag_R
 //
 //==============================================================================
-procedure TRTLLineArg5_R(Self: TRTLLine; var T: byte);
+class procedure TScriptGameImports.TRTLLineTag_R(Self: TRTLLine; var AValue: Integer);
 begin
-  T := PS_Lines.GetLineArgument(Integer(Self) - 1, 4);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg4_W
-//
-//==============================================================================
-procedure TRTLLineArg4_W(Self: TRTLLine; const T: byte);
-begin
-  PS_Lines.SetLineArgument(Integer(Self) - 1, 3, T);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg4_R
-//
-//==============================================================================
-procedure TRTLLineArg4_R(Self: TRTLLine; var T: byte);
-begin
-  T := PS_Lines.GetLineArgument(Integer(Self) - 1, 3);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg3_W
-//
-//==============================================================================
-procedure TRTLLineArg3_W(Self: TRTLLine; const T: byte);
-begin
-  PS_Lines.SetLineArgument(Integer(Self) - 1, 2, T);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg3_R
-//
-//==============================================================================
-procedure TRTLLineArg3_R(Self: TRTLLine; var T: byte);
-begin
-  T := PS_Lines.GetLineArgument(Integer(Self) - 1, 2);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg2_W
-//
-//==============================================================================
-procedure TRTLLineArg2_W(Self: TRTLLine; const T: byte);
-begin
-  PS_Lines.SetLineArgument(Integer(Self) - 1, 1, T);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg2_R
-//
-//==============================================================================
-procedure TRTLLineArg2_R(Self: TRTLLine; var T: byte);
-begin
-  T := PS_Lines.GetLineArgument(Integer(Self) - 1, 1);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg1_W
-//
-//==============================================================================
-procedure TRTLLineArg1_W(Self: TRTLLine; const T: byte);
-begin
-  PS_Lines.SetLineArgument(Integer(Self) - 1, 0, T);
-end;
-
-//==============================================================================
-//
-// TRTLLineArg1_R
-//
-//==============================================================================
-procedure TRTLLineArg1_R(Self: TRTLLine; var T: byte);
-begin
-  T := PS_Lines.GetLineArgument(Integer(Self) - 1, 0);
+  AValue := PS_Lines.GetLineTag(Integer(Self) - 1);
 end;
 
 
 //==============================================================================
 //
-// TRTLLineTransparent_W
+// TScriptGameImports.TRTLLineArg5_W
 //
 //==============================================================================
-procedure TRTLLineTransparent_W(Self: TRTLLine; const T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg5_W(Self: TRTLLine; const AValue: byte);
 begin
-  PS_Lines.SetLineFlag(Integer(Self) - 1, slfTransparent, T);
+  PS_Lines.SetLineArgument(Integer(Self) - 1, 4, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineTransparent_R
+// TScriptGameImports.TRTLLineArg5_R
 //
 //==============================================================================
-procedure TRTLLineTransparent_R(Self: TRTLLine; var T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg5_R(Self: TRTLLine; var AValue: byte);
 begin
-  T := PS_Lines.GetLineFlag(Integer(Self) - 1, slfTransparent);
+  AValue := PS_Lines.GetLineArgument(Integer(Self) - 1, 4);
 end;
 
 //==============================================================================
 //
-// TRTLLineIsBlocking_W
+// TScriptGameImports.TRTLLineArg4_W
 //
 //==============================================================================
-procedure TRTLLineIsBlocking_W(Self: TRTLLine; const T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg4_W(Self: TRTLLine; const AValue: byte);
 begin
-  PS_Lines.SetLineFlag(Integer(Self) - 1, slfBlocking, T);
+  PS_Lines.SetLineArgument(Integer(Self) - 1, 3, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineIsBlocking_R
+// TScriptGameImports.TRTLLineArg4_R
 //
 //==============================================================================
-procedure TRTLLineIsBlocking_R(Self: TRTLLine; var T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg4_R(Self: TRTLLine; var AValue: byte);
 begin
-  T := PS_Lines.GetLineFlag(Integer(Self) - 1, slfBlocking);
+  AValue := PS_Lines.GetLineArgument(Integer(Self) - 1, 3);
 end;
 
 //==============================================================================
 //
-// TRTLLineIsBlockingMonsters_W
+// TScriptGameImports.TRTLLineArg3_W
 //
 //==============================================================================
-procedure TRTLLineIsBlockingMonsters_W(Self: TRTLLine; const T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg3_W(Self: TRTLLine; const AValue: byte);
 begin
-  PS_Lines.SetLineFlag(Integer(Self) - 1, slfBlockMonsters, T);
+  PS_Lines.SetLineArgument(Integer(Self) - 1, 2, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineIsBlockingMonsters_R
+// TScriptGameImports.TRTLLineArg3_R
 //
 //==============================================================================
-procedure TRTLLineIsBlockingMonsters_R(Self: TRTLLine; var T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg3_R(Self: TRTLLine; var AValue: byte);
 begin
-  T := PS_Lines.GetLineFlag(Integer(Self) - 1, slfBlockMonsters);
+  AValue := PS_Lines.GetLineArgument(Integer(Self) - 1, 2);
 end;
 
 //==============================================================================
 //
-// TRTLLineTriggerScripts_W
+// TScriptGameImports.TRTLLineArg2_W
 //
 //==============================================================================
-procedure TRTLLineTriggerScripts_W(Self: TRTLLine; const T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg2_W(Self: TRTLLine; const AValue: byte);
 begin
-  PS_Lines.SetLineFlag(Integer(Self) - 1, slfTriggerScripts, T);
+  PS_Lines.SetLineArgument(Integer(Self) - 1, 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineTriggerScripts_R
+// TScriptGameImports.TRTLLineArg2_R
 //
 //==============================================================================
-procedure TRTLLineTriggerScripts_R(Self: TRTLLine; var T: Boolean);
+class procedure TScriptGameImports.TRTLLineArg2_R(Self: TRTLLine; var AValue: byte);
 begin
-  T := PS_Lines.GetLineFlag(Integer(Self) - 1, slfTriggerScripts);
+  AValue := PS_Lines.GetLineArgument(Integer(Self) - 1, 1);
 end;
 
 //==============================================================================
 //
-// TRTLLineSpecial_W
+// TScriptGameImports.TRTLLineArg1_W
 //
 //==============================================================================
-procedure TRTLLineSpecial_W(Self: TRTLLine; const T: Integer);
+class procedure TScriptGameImports.TRTLLineArg1_W(Self: TRTLLine; const AValue: byte);
 begin
-  PS_Lines.SetLineSpecial(Integer(Self) - 1, T);
+  PS_Lines.SetLineArgument(Integer(Self) - 1, 0, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineSpecial_R
+// TScriptGameImports.TRTLLineArg1_R
 //
 //==============================================================================
-procedure TRTLLineSpecial_R(Self: TRTLLine; var T: Integer);
+class procedure TScriptGameImports.TRTLLineArg1_R(Self: TRTLLine; var AValue: byte);
 begin
-  T := PS_Lines.GetLineSpecial(Integer(Self) - 1);
+  AValue := PS_Lines.GetLineArgument(Integer(Self) - 1, 0);
+end;
+
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineTransparent_W
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineTransparent_W(Self: TRTLLine; const AValue: Boolean);
+begin
+  PS_Lines.SetLineFlag(Integer(Self) - 1, slfTransparent, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineDY_R
+// TScriptGameImports.TRTLLineTransparent_R
 //
 //==============================================================================
-procedure TRTLLineDY_R(Self: TRTLLine; var T: fixed_t);
+class procedure TScriptGameImports.TRTLLineTransparent_R(Self: TRTLLine; var AValue: Boolean);
 begin
-  T := PS_Lines.GetLineDY(Integer(Self) - 1);
+  AValue := PS_Lines.GetLineFlag(Integer(Self) - 1, slfTransparent);
 end;
 
 //==============================================================================
 //
-// TRTLLineDX_R
+// TScriptGameImports.TRTLLineIsBlocking_W
 //
 //==============================================================================
-procedure TRTLLineDX_R(Self: TRTLLine; var T: fixed_t);
+class procedure TScriptGameImports.TRTLLineIsBlocking_W(Self: TRTLLine; const AValue: Boolean);
 begin
-  T := PS_Lines.GetLineDX(Integer(Self) - 1);
+  PS_Lines.SetLineFlag(Integer(Self) - 1, slfBlocking, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineVertex2_R
+// TScriptGameImports.TRTLLineIsBlocking_R
 //
 //==============================================================================
-procedure TRTLLineVertex2_R(Self: TRTLLine; var T: TRTLVertex);
+class procedure TScriptGameImports.TRTLLineIsBlocking_R(Self: TRTLLine; var AValue: Boolean);
 begin
-  T := rtlvertexes[PS_Lines.GetLineVertex2(Integer(Self) - 1)];
+  AValue := PS_Lines.GetLineFlag(Integer(Self) - 1, slfBlocking);
 end;
 
 //==============================================================================
 //
-// TRTLLineVertex1_R
+// TScriptGameImports.TRTLLineIsBlockingMonsters_W
 //
 //==============================================================================
-procedure TRTLLineVertex1_R(Self: TRTLLine; var T: TRTLVertex);
+class procedure TScriptGameImports.TRTLLineIsBlockingMonsters_W(Self: TRTLLine; const AValue: Boolean);
 begin
-  T := rtlvertexes[PS_Lines.GetLineVertex1(Integer(Self) - 1)];
+  PS_Lines.SetLineFlag(Integer(Self) - 1, slfBlockMonsters, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLineID_R
+// TScriptGameImports.TRTLLineIsBlockingMonsters_R
 //
 //==============================================================================
-procedure TRTLLineID_R(Self: TRTLLine; var T: Integer);
+class procedure TScriptGameImports.TRTLLineIsBlockingMonsters_R(Self: TRTLLine; var AValue: Boolean);
 begin
-  T := Integer(Self) - 1;
-  if not PS_Lines.IsValidLine(T) then
-    T := LINE_INVALID;
+  AValue := PS_Lines.GetLineFlag(Integer(Self) - 1, slfBlockMonsters);
 end;
 
 //==============================================================================
 //
-// TRTLLinesCount_R
+// TScriptGameImports.TRTLLineTriggerScripts_W
 //
 //==============================================================================
-procedure TRTLLinesCount_R(Self: TRTLLines; var T: Integer);
+class procedure TScriptGameImports.TRTLLineTriggerScripts_W(Self: TRTLLine; const AValue: Boolean);
 begin
-  T := PS_Lines.GetLineCount;
+  PS_Lines.SetLineFlag(Integer(Self) - 1, slfTriggerScripts, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLLinesLine_R
+// TScriptGameImports.TRTLLineTriggerScripts_R
 //
 //==============================================================================
-procedure TRTLLinesLine_R(Self: TRTLLines; var T: TRTLLine; const t1: Integer);
+class procedure TScriptGameImports.TRTLLineTriggerScripts_R(Self: TRTLLine; var AValue: Boolean);
 begin
-  T := Self[t1];
+  AValue := PS_Lines.GetLineFlag(Integer(Self) - 1, slfTriggerScripts);
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineSpecial_W
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineSpecial_W(Self: TRTLLine; const AValue: Integer);
+begin
+  PS_Lines.SetLineSpecial(Integer(Self) - 1, AValue);
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineSpecial_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineSpecial_R(Self: TRTLLine; var AValue: Integer);
+begin
+  AValue := PS_Lines.GetLineSpecial(Integer(Self) - 1);
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineDY_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineDY_R(Self: TRTLLine; var AValue: fixed_t);
+begin
+  AValue := PS_Lines.GetLineDY(Integer(Self) - 1);
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineDX_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineDX_R(Self: TRTLLine; var AValue: fixed_t);
+begin
+  AValue := PS_Lines.GetLineDX(Integer(Self) - 1);
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineVertex2_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineVertex2_R(Self: TRTLLine; var AValue: TRTLVertex);
+begin
+  AValue := rtlvertexes[PS_Lines.GetLineVertex2(Integer(Self) - 1)];
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineVertex1_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineVertex1_R(Self: TRTLLine; var AValue: TRTLVertex);
+begin
+  AValue := rtlvertexes[PS_Lines.GetLineVertex1(Integer(Self) - 1)];
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLineID_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLineID_R(Self: TRTLLine; var AValue: Integer);
+begin
+  AValue := Integer(Self) - 1;
+  if not PS_Lines.IsValidLine(AValue) then
+    AValue := LINE_INVALID;
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLinesCount_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLinesCount_R(Self: TRTLLines; var AValue: Integer);
+begin
+  AValue := PS_Lines.GetLineCount;
+end;
+
+//==============================================================================
+//
+// TScriptGameImports.TRTLLinesLine_R
+//
+//==============================================================================
+class procedure TScriptGameImports.TRTLLinesLine_R(Self: TRTLLines; var AValue: TRTLLine; const AIndex: Integer);
+begin
+  AValue := Self[AIndex];
 end;
 
 // --------------------------- SECTORS -----------------------------------------
@@ -2458,578 +2894,579 @@ end;
 
 //==============================================================================
 //
-// TRTLSectorSlopeSector_R
+// TScriptGameImports.TRTLSectorSlopeSector_R
 //
 //==============================================================================
-procedure TRTLSectorSlopeSector_R(Self: TRTLSector; var T: TRTLSector);
+class procedure TScriptGameImports.TRTLSectorSlopeSector_R(Self: TRTLSector; var AValue: TRTLSector);
 begin
-  T := rtlsectors[PS_Sectors.GetSectorSlopeSector(Integer(Self) - 1)];
+  AValue := rtlsectors[PS_Sectors.GetSectorSlopeSector(Integer(Self) - 1)];
 end;
 
 //==============================================================================
 //
-// TRTLSectorMidSector_R
+// TScriptGameImports.TRTLSectorMidSector_R
 //
 //==============================================================================
-procedure TRTLSectorMidSector_R(Self: TRTLSector; var T: TRTLSector);
+class procedure TScriptGameImports.TRTLSectorMidSector_R(Self: TRTLSector; var AValue: TRTLSector);
 begin
-  T := rtlsectors[PS_Sectors.GetSectorMidSector(Integer(Self) - 1)];
+  AValue := rtlsectors[PS_Sectors.GetSectorMidSector(Integer(Self) - 1)];
 end;
 
 
 //==============================================================================
 //
-// TRTLSectorCeilingYOffset_W
+// TScriptGameImports.TRTLSectorCeilingYOffset_W
 //
 //==============================================================================
-procedure TRTLSectorCeilingYOffset_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorCeilingYOffset_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorCeilingYOffset(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorCeilingYOffset(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingYOffset_R
+// TScriptGameImports.TRTLSectorCeilingYOffset_R
 //
 //==============================================================================
-procedure TRTLSectorCeilingYOffset_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorCeilingYOffset_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorCeilingYOffset(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorCeilingYOffset(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingXOffset_W
+// TScriptGameImports.TRTLSectorCeilingXOffset_W
 //
 //==============================================================================
-procedure TRTLSectorCeilingXOffset_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorCeilingXOffset_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorCeilingXOffset(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorCeilingXOffset(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingXOffset_R
+// TScriptGameImports.TRTLSectorCeilingXOffset_R
 //
 //==============================================================================
-procedure TRTLSectorCeilingXOffset_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorCeilingXOffset_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorCeilingXOffset(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorCeilingXOffset(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorYOffset_W
+// TScriptGameImports.TRTLSectorFloorYOffset_W
 //
 //==============================================================================
-procedure TRTLSectorFloorYOffset_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorFloorYOffset_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorFloorYOffset(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFloorYOffset(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorYOffset_R
+// TScriptGameImports.TRTLSectorFloorYOffset_R
 //
 //==============================================================================
-procedure TRTLSectorFloorYOffset_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorFloorYOffset_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorFloorYOffset(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFloorYOffset(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorXOffset_W
+// TScriptGameImports.TRTLSectorFloorXOffset_W
 //
 //==============================================================================
-procedure TRTLSectorFloorXOffset_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorFloorXOffset_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorFloorXOffset(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFloorXOffset(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorXOffset_R
+// TScriptGameImports.TRTLSectorFloorXOffset_R
 //
 //==============================================================================
-procedure TRTLSectorFloorXOffset_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorFloorXOffset_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorFloorXOffset(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFloorXOffset(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorNumLines_R
+// TScriptGameImports.TRTLSectorNumLines_R
 //
 //==============================================================================
-procedure TRTLSectorNumLines_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorNumLines_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorNumLines(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorNumLines(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorLines_R
+// TScriptGameImports.TRTLSectorLines_R
 //
 //==============================================================================
-procedure TRTLSectorLines_R(Self: TRTLSector; var T: TDynamicIntegerArray);
+class procedure TScriptGameImports.TRTLSectorLines_R(Self: TRTLSector; var AValue: TDynamicIntegerArray);
 begin
-  T := TDynamicIntegerArray(PS_Sectors.GetSectorLines(Integer(Self) - 1));
+  AValue := TDynamicIntegerArray(PS_Sectors.GetSectorLines(Integer(Self) - 1));
 end;
 
 //==============================================================================
 //
-// TRTLSectorNumActors_R
+// TScriptGameImports.TRTLSectorNumActors_R
 //
 //==============================================================================
-procedure TRTLSectorNumActors_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorNumActors_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorNumActors(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorNumActors(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorActors_R
+// TScriptGameImports.TRTLSectorActors_R
 //
 //==============================================================================
-procedure TRTLSectorActors_R(Self: TRTLSector; var T: TActorArray);
+class procedure TScriptGameImports.TRTLSectorActors_R(Self: TRTLSector; var AValue: TActorArray);
 begin
-  T := TActorArray(PS_Sectors.GetSectorActors(Integer(Self) - 1));
+  AValue := TActorArray(PS_Sectors.GetSectorActors(Integer(Self) - 1));
 end;
 
 //==============================================================================
 //
-// TRTLSectorTag_W
+// TScriptGameImports.TRTLSectorTag_W
 //
 //==============================================================================
-procedure TRTLSectorTag_W(Self: TRTLSector; const T: Integer);
+class procedure TScriptGameImports.TRTLSectorTag_W(Self: TRTLSector; const AValue: Integer);
 begin
-  PS_Sectors.SetSectorTag(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorTag(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorTag_R
+// TScriptGameImports.TRTLSectorTag_R
 //
 //==============================================================================
-procedure TRTLSectorTag_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorTag_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorTag(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorTag(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorSpecial_R
+// TScriptGameImports.TRTLSectorSpecial_R
 //
 //==============================================================================
-procedure TRTLSectorSpecial_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorSpecial_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorSpecial(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorSpecial(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorLightLevel_W
+// TScriptGameImports.TRTLSectorLightLevel_W
 //
 //==============================================================================
-procedure TRTLSectorLightLevel_W(Self: TRTLSector; const T: Integer);
+class procedure TScriptGameImports.TRTLSectorLightLevel_W(Self: TRTLSector; const AValue: Integer);
 begin
-  PS_Sectors.SetSectorLightLevel(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorLightLevel(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorLightLevel_R
+// TScriptGameImports.TRTLSectorLightLevel_R
 //
 //==============================================================================
-procedure TRTLSectorLightLevel_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorLightLevel_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorLightLevel(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorLightLevel(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingPicture_W
+// TScriptGameImports.TRTLSectorCeilingPicture_W
 //
 //==============================================================================
-procedure TRTLSectorCeilingPicture_W(Self: TRTLSector; const T: string);
+class procedure TScriptGameImports.TRTLSectorCeilingPicture_W(Self: TRTLSector; const AValue: string);
 begin
-  PS_Sectors.SetSectorCeilingPicture(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorCeilingPicture(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingPicture_R
+// TScriptGameImports.TRTLSectorCeilingPicture_R
 //
 //==============================================================================
-procedure TRTLSectorCeilingPicture_R(Self: TRTLSector; var T: string);
+class procedure TScriptGameImports.TRTLSectorCeilingPicture_R(Self: TRTLSector; var AValue: string);
 begin
-  T := PS_Sectors.GetSectorCeilingPicture(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorCeilingPicture(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorPicture_W
+// TScriptGameImports.TRTLSectorFloorPicture_W
 //
 //==============================================================================
-procedure TRTLSectorFloorPicture_W(Self: TRTLSector; const T: string);
+class procedure TScriptGameImports.TRTLSectorFloorPicture_W(Self: TRTLSector; const AValue: string);
 begin
-  PS_Sectors.SetSectorFloorPicture(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFloorPicture(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorPicture_R
+// TScriptGameImports.TRTLSectorFloorPicture_R
 //
 //==============================================================================
-procedure TRTLSectorFloorPicture_R(Self: TRTLSector; var T: string);
+class procedure TScriptGameImports.TRTLSectorFloorPicture_R(Self: TRTLSector; var AValue: string);
 begin
-  T := PS_Sectors.GetSectorFloorPicture(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFloorPicture(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingHeight_W
+// TScriptGameImports.TRTLSectorCeilingHeight_W
 //
 //==============================================================================
-procedure TRTLSectorCeilingHeight_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorCeilingHeight_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorCeilingHeight(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorCeilingHeight(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingHeight_R
+// TScriptGameImports.TRTLSectorCeilingHeight_R
 //
 //==============================================================================
-procedure TRTLSectorCeilingHeight_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorCeilingHeight_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorCeilingHeight(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorCeilingHeight(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorHeight_W
+// TScriptGameImports.TRTLSectorFloorHeight_W
 //
 //==============================================================================
-procedure TRTLSectorFloorHeight_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorFloorHeight_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorFloorHeight(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFloorHeight(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorHeight_R
+// TScriptGameImports.TRTLSectorFloorHeight_R
 //
 //==============================================================================
-procedure TRTLSectorFloorHeight_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorFloorHeight_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorFloorHeight(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFloorHeight(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorAngle_W
+// TScriptGameImports.TRTLSectorFloorAngle_W
 //
 //==============================================================================
-procedure TRTLSectorFloorAngle_W(Self: TRTLSector; const T: LongWord);
+class procedure TScriptGameImports.TRTLSectorFloorAngle_W(Self: TRTLSector; const AValue: LongWord);
 begin
-  PS_Sectors.SetSectorFloorAngle(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFloorAngle(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorAngle_R
+// TScriptGameImports.TRTLSectorFloorAngle_R
 //
 //==============================================================================
-procedure TRTLSectorFloorAngle_R(Self: TRTLSector; var T: LongWord);
+class procedure TScriptGameImports.TRTLSectorFloorAngle_R(Self: TRTLSector; var AValue: LongWord);
 begin
-  T := PS_Sectors.GetSectorFloorAngle(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFloorAngle(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorAngleX_W
+// TScriptGameImports.TRTLSectorFloorAngleX_W
 //
 //==============================================================================
-procedure TRTLSectorFloorAngleX_W(Self: TRTLSector; const T: Integer);
+class procedure TScriptGameImports.TRTLSectorFloorAngleX_W(Self: TRTLSector; const AValue: Integer);
 begin
-  PS_Sectors.SetSectorFloorAngleX(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFloorAngleX(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorAngleX_R
+// TScriptGameImports.TRTLSectorFloorAngleX_R
 //
 //==============================================================================
-procedure TRTLSectorFloorAngleX_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorFloorAngleX_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorFloorAngleX(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFloorAngleX(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorAngleY_W
+// TScriptGameImports.TRTLSectorFloorAngleY_W
 //
 //==============================================================================
-procedure TRTLSectorFloorAngleY_W(Self: TRTLSector; const T: Integer);
+class procedure TScriptGameImports.TRTLSectorFloorAngleY_W(Self: TRTLSector; const AValue: Integer);
 begin
-  PS_Sectors.SetSectorFloorAngleY(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFloorAngleY(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFloorAngleY_R
+// TScriptGameImports.TRTLSectorFloorAngleY_R
 //
 //==============================================================================
-procedure TRTLSectorFloorAngleY_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorFloorAngleY_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorFloorAngleY(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFloorAngleY(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingAngle_W
+// TScriptGameImports.TRTLSectorCeilingAngle_W
 //
 //==============================================================================
-procedure TRTLSectorCeilingAngle_W(Self: TRTLSector; const T: LongWord);
+class procedure TScriptGameImports.TRTLSectorCeilingAngle_W(Self: TRTLSector; const AValue: LongWord);
 begin
-  PS_Sectors.SetSectorCeilingAngle(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorCeilingAngle(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingAngle_R
+// TScriptGameImports.TRTLSectorCeilingAngle_R
 //
 //==============================================================================
-procedure TRTLSectorCeilingAngle_R(Self: TRTLSector; var T: LongWord);
+class procedure TScriptGameImports.TRTLSectorCeilingAngle_R(Self: TRTLSector; var AValue: LongWord);
 begin
-  T := PS_Sectors.GetSectorCeilingAngle(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorCeilingAngle(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingAngleX_W
+// TScriptGameImports.TRTLSectorCeilingAngleX_W
 //
 //==============================================================================
-procedure TRTLSectorCeilingAngleX_W(Self: TRTLSector; const T: Integer);
+class procedure TScriptGameImports.TRTLSectorCeilingAngleX_W(Self: TRTLSector; const AValue: Integer);
 begin
-  PS_Sectors.SetSectorCeilingAngleX(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorCeilingAngleX(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingAngleX_R
+// TScriptGameImports.TRTLSectorCeilingAngleX_R
 //
 //==============================================================================
-procedure TRTLSectorCeilingAngleX_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorCeilingAngleX_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorCeilingAngleX(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorCeilingAngleX(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingAngleY_W
+// TScriptGameImports.TRTLSectorCeilingAngleY_W
 //
 //==============================================================================
-procedure TRTLSectorCeilingAngleY_W(Self: TRTLSector; const T: Integer);
+class procedure TScriptGameImports.TRTLSectorCeilingAngleY_W(Self: TRTLSector; const AValue: Integer);
 begin
-  PS_Sectors.SetSectorCeilingAngleY(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorCeilingAngleY(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorCeilingAngleY_R
+// TScriptGameImports.TRTLSectorCeilingAngleY_R
 //
 //==============================================================================
-procedure TRTLSectorCeilingAngleY_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorCeilingAngleY_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := PS_Sectors.GetSectorCeilingAngleY(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorCeilingAngleY(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorRippleFloor_W
+// TScriptGameImports.TRTLSectorRippleFloor_W
 //
 //==============================================================================
-procedure TRTLSectorRippleFloor_W(Self: TRTLSector; const T: Boolean);
+class procedure TScriptGameImports.TRTLSectorRippleFloor_W(Self: TRTLSector; const AValue: Boolean);
 begin
-  PS_Sectors.SetSectorRippleFloor(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorRippleFloor(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorRippleFloor_R
+// TScriptGameImports.TRTLSectorRippleFloor_R
 //
 //==============================================================================
-procedure TRTLSectorRippleFloor_R(Self: TRTLSector; var T: Boolean);
+class procedure TScriptGameImports.TRTLSectorRippleFloor_R(Self: TRTLSector; var AValue: Boolean);
 begin
-  T := PS_Sectors.GetSectorRippleFloor(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorRippleFloor(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorRippleCeiling_W
+// TScriptGameImports.TRTLSectorRippleCeiling_W
 //
 //==============================================================================
-procedure TRTLSectorRippleCeiling_W(Self: TRTLSector; const T: Boolean);
+class procedure TScriptGameImports.TRTLSectorRippleCeiling_W(Self: TRTLSector; const AValue: Boolean);
 begin
-  PS_Sectors.SetSectorRippleCeiling(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorRippleCeiling(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorRippleCeiling_R
+// TScriptGameImports.TRTLSectorRippleCeiling_R
 //
 //==============================================================================
-procedure TRTLSectorRippleCeiling_R(Self: TRTLSector; var T: Boolean);
+class procedure TScriptGameImports.TRTLSectorRippleCeiling_R(Self: TRTLSector; var AValue: Boolean);
 begin
-  T := PS_Sectors.GetSectorRippleCeiling(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorRippleCeiling(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorInterpolate_W
+// TScriptGameImports.TRTLSectorInterpolate_W
 //
 //==============================================================================
-procedure TRTLSectorInterpolate_W(Self: TRTLSector; const T: Boolean);
+class procedure TScriptGameImports.TRTLSectorInterpolate_W(Self: TRTLSector; const AValue: Boolean);
 begin
-  PS_Sectors.SetSectorInterpolate(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorInterpolate(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorInterpolate_R
+// TScriptGameImports.TRTLSectorInterpolate_R
 //
 //==============================================================================
-procedure TRTLSectorInterpolate_R(Self: TRTLSector; var T: Boolean);
+class procedure TScriptGameImports.TRTLSectorInterpolate_R(Self: TRTLSector; var AValue: Boolean);
 begin
-  T := PS_Sectors.GetSectorInterpolate(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorInterpolate(Integer(Self) - 1);
 end;
 
 //==============================================================================
-// TRTLSectorFog_W
+// TScriptGameImports.TRTLSectorFog_W
 //
 // JVAL: Sector fog (VERSION 207)
 //
 //==============================================================================
-procedure TRTLSectorFog_W(Self: TRTLSector; const T: Boolean);
+class procedure TScriptGameImports.TRTLSectorFog_W(Self: TRTLSector; const AValue: Boolean);
 begin
-  PS_Sectors.SetSectorFog(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorFog(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorFog_R
+// TScriptGameImports.TRTLSectorFog_R
 //
 //==============================================================================
-procedure TRTLSectorFog_R(Self: TRTLSector; var T: Boolean);
+class procedure TScriptGameImports.TRTLSectorFog_R(Self: TRTLSector; var AValue: Boolean);
 begin
-  T := PS_Sectors.GetSectorFog(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorFog(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorGravity_W
+// TScriptGameImports.TRTLSectorGravity_W
 //
 // JVAL: sector gravity (VERSION 204)
 //
 //==============================================================================
-procedure TRTLSectorGravity_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorGravity_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorGravity(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorGravity(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorGravity_R
+// TScriptGameImports.TRTLSectorGravity_R
 //
 // JVAL: sector gravity (VERSION 204)
 //
 //==============================================================================
-procedure TRTLSectorGravity_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorGravity_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorGravity(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorGravity(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorWindThrust_W
+// TScriptGameImports.TRTLSectorWindThrust_W
 //
 // JVAL: 20220223 - Sector WindThrust
 //
 //==============================================================================
-procedure TRTLSectorWindThrust_W(Self: TRTLSector; const T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorWindThrust_W(Self: TRTLSector; const AValue: fixed_t);
 begin
-  PS_Sectors.SetSectorWindThrust(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorWindThrust(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorWindThrust_R
+// TScriptGameImports.TRTLSectorWindThrust_R
 //
 // JVAL: 20220223 - Sector WindThrust
 //
 //==============================================================================
-procedure TRTLSectorWindThrust_R(Self: TRTLSector; var T: fixed_t);
+class procedure TScriptGameImports.TRTLSectorWindThrust_R(Self: TRTLSector; var AValue: fixed_t);
 begin
-  T := PS_Sectors.GetSectorWindThrust(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorWindThrust(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorWindAngle_W
+// TScriptGameImports.TRTLSectorWindAngle_W
 //
 // JVAL: 20220223 - Sector WindAngle
 //
 //==============================================================================
-procedure TRTLSectorWindAngle_W(Self: TRTLSector; const T: angle_t);
+class procedure TScriptGameImports.TRTLSectorWindAngle_W(Self: TRTLSector; const AValue: angle_t);
 begin
-  PS_Sectors.SetSectorWindAngle(Integer(Self) - 1, T);
+  PS_Sectors.SetSectorWindAngle(Integer(Self) - 1, AValue);
 end;
 
 //==============================================================================
 //
-// TRTLSectorWindAngle_R
+// TScriptGameImports.TRTLSectorWindAngle_R
 //
 // JVAL: 20220223 - Sector WindAngle
 //
 //==============================================================================
-procedure TRTLSectorWindAngle_R(Self: TRTLSector; var T: angle_t);
+class procedure TScriptGameImports.TRTLSectorWindAngle_R(Self: TRTLSector; var AValue: angle_t);
 begin
-  T := PS_Sectors.GetSectorWindAngle(Integer(Self) - 1);
+  AValue := PS_Sectors.GetSectorWindAngle(Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLSectorID_R
+// TScriptGameImports.TRTLSectorID_R
 //
 //==============================================================================
-procedure TRTLSectorID_R(Self: TRTLSector; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorID_R(Self: TRTLSector; var AValue: Integer);
 begin
-  T := Integer(Self) - 1;
-  if (T < 0) or (T >= numsectors) then
-    T := SECTOR_INVALID;
+  AValue := Integer(Self) - 1;
+  if (AValue < 0) or (AValue >= numsectors) then
+    AValue := SECTOR_INVALID;
 end;
 
 //==============================================================================
 //
-// TRTLSectorsCount_R
+// TScriptGameImports.TRTLSectorsCount_R
 //
 //==============================================================================
-procedure TRTLSectorsCount_R(Self: TRTLSectors; var T: Integer);
+class procedure TScriptGameImports.TRTLSectorsCount_R(Self: TRTLSectors; var AValue: Integer);
 begin
-  T := numsectors;
+  AValue := numsectors;
 end;
 
 //==============================================================================
 //
-// TRTLSectorsSector_R
+// TScriptGameImports.TRTLSectorsSector_R
 //
 //==============================================================================
-procedure TRTLSectorsSector_R(Self: TRTLSectors; var T: TRTLSector; const t1: Integer);
+class procedure TScriptGameImports.TRTLSectorsSector_R(
+  Self: TRTLSectors; var AValue: TRTLSector; const AIndex: Integer);
 begin
-  T := Self[t1];
+  AValue := Self[AIndex];
 end;
 
 // --------------------------- PLAYERS -----------------------------------------
@@ -3037,32 +3474,26 @@ end;
 
 // ----------------------------- MOBJS -----------------------------------------
 
-type
-  TFlagResult = record
-    flags: PInteger;
-    flag: Integer;
-  end;
-
 //==============================================================================
 //==============================================================================
 //
-// _info_flag_result
+// TScriptGameImports._info_flag_result
 //
 //==============================================================================
-function _info_flag_result(const inf: Pmobjinfo_t; const flag: LongWord): TFlagResult;
+class function TScriptGameImports._info_flag_result(const AInfo: Pmobjinfo_t; const AFlag: LongWord): TFlagResult;
 begin
-  if flag < 32 then
+  if AFlag < 32 then
   begin
-    Result.flags := @inf.flags;
-    Result.flag := (1 shl flag);
+    Result.flags := @AInfo.flags;
+    Result.flag := (1 shl AFlag);
     Exit;
   end;
 
-  if flag < 64 then
+  if AFlag < 64 then
   begin
 {$IFDEF HERETIC_OR_HEXEN}
-    Result.flags := @inf.flags2;
-    Result.flag := (1 shl (flag - 32));
+    Result.flags := @AInfo.flags2;
+    Result.flag := (1 shl (AFlag - 32));
 {$ELSE}
     Result.flags := nil;
     Result.flag := 0;
@@ -3070,45 +3501,45 @@ begin
     Exit;
   end;
 
-  if flag < 96 then
+  if AFlag < 96 then
   begin
-    Result.flags := @inf.flags_ex;
-    Result.flag := (1 shl (flag - 64));
+    Result.flags := @AInfo.flags_ex;
+    Result.flag := (1 shl (AFlag - 64));
     Exit;
   end;
 
-  if flag < 128 then
+  if AFlag < 128 then
   begin
-    Result.flags := @inf.flags2_ex;
-    Result.flag := (1 shl (flag - 96));
+    Result.flags := @AInfo.flags2_ex;
+    Result.flag := (1 shl (AFlag - 96));
     Exit;
   end;
 
-  if flag < 160 then
+  if AFlag < 160 then
   begin
-    Result.flags := @inf.flags3_ex;
-    Result.flag := (1 shl (flag - 128));
+    Result.flags := @AInfo.flags3_ex;
+    Result.flag := (1 shl (AFlag - 128));
     Exit;
   end;
 
-  if flag < 192 then
+  if AFlag < 192 then
   begin
-    Result.flags := @inf.flags4_ex;
-    Result.flag := (1 shl (flag - 160));
+    Result.flags := @AInfo.flags4_ex;
+    Result.flag := (1 shl (AFlag - 160));
     Exit;
   end;
 
-  if flag < 224 then
+  if AFlag < 224 then
   begin
-    Result.flags := @inf.flags5_ex;
-    Result.flag := (1 shl (flag - 192));
+    Result.flags := @AInfo.flags5_ex;
+    Result.flag := (1 shl (AFlag - 192));
     Exit;
   end;
 
-  if flag < 256 then
+  if AFlag < 256 then
   begin
-    Result.flags := @inf.flags6_ex;
-    Result.flag := (1 shl (flag - 224));
+    Result.flags := @AInfo.flags6_ex;
+    Result.flag := (1 shl (AFlag - 224));
     Exit;
   end;
 
@@ -3121,24 +3552,29 @@ end;
 // PS_GetMobjInfoFlag
 //
 //==============================================================================
-function PS_GetMobjInfoFlag(const typ: Integer; const flg: integer): Boolean;
+class function TScriptGameImports.PS_GetMobjInfoFlag(const AMobjType: Integer; const AFlag: integer): Boolean;
 var
-  flgresult: TFlagResult;
+  LFlagResult: TFlagResult;
 begin
-  if (typ < 0) or (typ >= nummobjtypes) then
+  if (AMobjType < 0) or (AMobjType >= nummobjtypes) then
   begin
     Result := False;
     Exit;
   end;
 
-  flgresult := _info_flag_result(@mobjinfo[typ], flg);
-  if flgresult.flags = nil then
+  LFlagResult := _info_flag_result(@mobjinfo[AMobjType], AFlag);
+  if not Assigned(LFlagResult.flags) then
   begin
     Result := False;
     Exit;
   end;
 
-  Result := flgresult.flags^ and flgresult.flag <> 0;
+  Result := LFlagResult.flags^ and LFlagResult.flag <> 0;
+end;
+
+function PS_GetMobjInfoFlag(const AMobjType: Integer; const AFlag: integer): Boolean;
+begin
+  Result := TScriptGameImports.PS_GetMobjInfoFlag(AMobjType, AFlag);
 end;
 
 // --------------------- TRTLMobjInfo ------------------------------------------
@@ -3158,703 +3594,705 @@ end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItem_R
+// TScriptGameImports.TRTLMobjInfoItem_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItem_R(Self: TRTLMobjInfo; var T: TRTLMobjInfoItem; const t1: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItem_R(
+  Self: TRTLMobjInfo; var AValue: TRTLMobjInfoItem; const AIndex: integer);
 begin
-  T := Self[t1];
+  AValue := Self[AIndex];
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoCount_R
+// TScriptGameImports.TRTLMobjInfoCount_R
 //
 //==============================================================================
-procedure TRTLMobjInfoCount_R(Self: TRTLMobjInfo; var T: Integer);
+class procedure TScriptGameImports.TRTLMobjInfoCount_R(Self: TRTLMobjInfo; var AValue: Integer);
 begin
-  T := nummobjtypes;
+  AValue := nummobjtypes;
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemName_R
+// TScriptGameImports.TRTLMobjInfoItemName_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemName_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemName_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifName, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifName, Integer(Self) - 1);
 end;
 
 
 //==============================================================================
 //
-// TRTLMobjInfoItemName2_R
+// TScriptGameImports.TRTLMobjInfoItemName2_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemName2_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemName2_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifName, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifName, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemInheritsFrom_R
+// TScriptGameImports.TRTLMobjInfoItemInheritsFrom_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemInheritsFrom_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemInheritsFrom_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifInheritsFrom, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifInheritsFrom, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemDoomEdNum_R
+// TScriptGameImports.TRTLMobjInfoItemDoomEdNum_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemDoomEdNum_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemDoomEdNum_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifDoomEdNum, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifDoomEdNum, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSpawnState_R
+// TScriptGameImports.TRTLMobjInfoItemSpawnState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSpawnState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemSpawnState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifSpawnState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifSpawnState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSpawnHealth_R
+// TScriptGameImports.TRTLMobjInfoItemSpawnHealth_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSpawnHealth_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemSpawnHealth_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifSpawnHealth, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifSpawnHealth, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSeeState_R
+// TScriptGameImports.TRTLMobjInfoItemSeeState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSeeState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemSeeState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifSeeState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifSeeState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSeeSound_R
+// TScriptGameImports.TRTLMobjInfoItemSeeSound_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSeeSound_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemSeeSound_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifSeeSound, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifSeeSound, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemReactionTime_R
+// TScriptGameImports.TRTLMobjInfoItemReactionTime_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemReactionTime_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemReactionTime_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifReactionTime, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifReactionTime, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemAttackSound_R
+// TScriptGameImports.TRTLMobjInfoItemAttackSound_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemAttackSound_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemAttackSound_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifAttackSound, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifAttackSound, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemPainState_R
+// TScriptGameImports.TRTLMobjInfoItemPainState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemPainState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemPainState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifPainState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifPainState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemPainChance_R
+// TScriptGameImports.TRTLMobjInfoItemPainChance_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemPainChance_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemPainChance_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifPainChance, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifPainChance, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemPainSound_R
+// TScriptGameImports.TRTLMobjInfoItemPainSound_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemPainSound_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemPainSound_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifPainSound, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifPainSound, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMeleeState_R
+// TScriptGameImports.TRTLMobjInfoItemMeleeState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMeleeState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMeleeState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMeleeState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMeleeState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMissileState_R
+// TScriptGameImports.TRTLMobjInfoItemMissileState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMissileState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMissileState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMissileState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMissileState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemDeathState_R
+// TScriptGameImports.TRTLMobjInfoItemDeathState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemDeathState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemDeathState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifDeathState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifDeathState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemXdeathState_R
+// TScriptGameImports.TRTLMobjInfoItemXdeathState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemXdeathState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemXdeathState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifXdeathState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifXdeathState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemDeathSound_R
+// TScriptGameImports.TRTLMobjInfoItemDeathSound_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemDeathSound_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemDeathSound_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifDeathSound, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifDeathSound, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSpeed_R
+// TScriptGameImports.TRTLMobjInfoItemSpeed_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSpeed_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifSpeed, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifSpeed, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemVSpeed_R
+// TScriptGameImports.TRTLMobjInfoItemVSpeed_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemVSpeed_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemVSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifVSpeed, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifVSpeed, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMinMissileChance_R
+// TScriptGameImports.TRTLMobjInfoItemMinMissileChance_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMinMissileChance_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMinMissileChance_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMinMissileChance, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMinMissileChance, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemPushFactor_R
+// TScriptGameImports.TRTLMobjInfoItemPushFactor_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemPushFactor_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemPushFactor_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifPushFactor, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifPushFactor, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemScale_R
+// TScriptGameImports.TRTLMobjInfoItemScale_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemScale_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemScale_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifScale, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifScale, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemGravity_R
+// TScriptGameImports.TRTLMobjInfoItemGravity_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemGravity_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemGravity_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifGravity, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifGravity, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemRadius_R
+// TScriptGameImports.TRTLMobjInfoItemRadius_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemRadius_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemRadius_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifRadius, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifRadius, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemHeight_R
+// TScriptGameImports.TRTLMobjInfoItemHeight_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemHeight_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemHeight_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifHeight, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifHeight, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMass_R
+// TScriptGameImports.TRTLMobjInfoItemMass_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMass_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMass_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMass, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMass, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemDamage_R
+// TScriptGameImports.TRTLMobjInfoItemDamage_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemDamage_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemDamage_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifDamage, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifDamage, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemActiveSound_R
+// TScriptGameImports.TRTLMobjInfoItemActiveSound_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemActiveSound_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemActiveSound_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifActiveSound, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifActiveSound, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemFlag_R
+// TScriptGameImports.TRTLMobjInfoItemFlag_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemFlag_R(Self: TRTLMobjInfoItem; var T: Boolean; const t1: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemFlag_R(
+  Self: TRTLMobjInfoItem; var AValue: Boolean; const AIndex: integer);
 begin
-  T := PS_MobjInfo.GetMobjInfoFlag(Integer(Self) - 1, t1);
+  AValue := PS_MobjInfo.GetMobjInfoFlag(Integer(Self) - 1, AIndex);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemRaiseState_R
+// TScriptGameImports.TRTLMobjInfoItemRaiseState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemRaiseState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemRaiseState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifRaiseState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifRaiseState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemCustomSound1_R
+// TScriptGameImports.TRTLMobjInfoItemCustomSound1_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemCustomSound1_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemCustomSound1_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifCustomSound1, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifCustomSound1, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemCustomSound2_R
+// TScriptGameImports.TRTLMobjInfoItemCustomSound2_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemCustomSound2_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemCustomSound2_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifCustomSound2, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifCustomSound2, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemCustomSound3_R
+// TScriptGameImports.TRTLMobjInfoItemCustomSound3_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemCustomSound3_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemCustomSound3_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifCustomSound3, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifCustomSound3, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMeleeSound_R
+// TScriptGameImports.TRTLMobjInfoItemMeleeSound_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMeleeSound_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemMeleeSound_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifMeleeSound, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifMeleeSound, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemDropItem_R
+// TScriptGameImports.TRTLMobjInfoItemDropItem_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemDropItem_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemDropItem_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifDropItem, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifDropItem, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMissileType_R
+// TScriptGameImports.TRTLMobjInfoItemMissileType_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMissileType_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMissileType_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMissiletype, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMissiletype, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemExplosionDamage_R
+// TScriptGameImports.TRTLMobjInfoItemExplosionDamage_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemExplosionDamage_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemExplosionDamage_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifExplosionDamage, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifExplosionDamage, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemExplosionRadius_R
+// TScriptGameImports.TRTLMobjInfoItemExplosionRadius_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemExplosionRadius_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemExplosionRadius_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifExplosionRadius, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifExplosionRadius, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMeleeDamage_R
+// TScriptGameImports.TRTLMobjInfoItemMeleeDamage_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMeleeDamage_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMeleeDamage_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMeleeDamage, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMeleeDamage, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemRenderStyle_R
+// TScriptGameImports.TRTLMobjInfoItemRenderStyle_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemRenderStyle_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemRenderStyle_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifRenderStyle, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifRenderStyle, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemAlpha_R
+// TScriptGameImports.TRTLMobjInfoItemAlpha_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemAlpha_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemAlpha_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifAlpha, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifAlpha, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemHealState_R
+// TScriptGameImports.TRTLMobjInfoItemHealState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemHealState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemHealState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifHealState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifHealState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemCrashState_R
+// TScriptGameImports.TRTLMobjInfoItemCrashState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemCrashState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemCrashState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifCrashState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifCrashState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemCrushState_R
+// TScriptGameImports.TRTLMobjInfoItemCrushState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemCrushState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemCrushState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifCrushState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifCrushState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemFloatSpeed_R
+// TScriptGameImports.TRTLMobjInfoItemFloatSpeed_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemFloatSpeed_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemFloatSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifFloatSpeed, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifFloatSpeed, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemNormalSpeed_R
+// TScriptGameImports.TRTLMobjInfoItemNormalSpeed_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemNormalSpeed_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemNormalSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifNormalSpeed, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifNormalSpeed, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemFastSpeed_R
+// TScriptGameImports.TRTLMobjInfoItemFastSpeed_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemFastSpeed_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemFastSpeed_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifFastSpeed, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifFastSpeed, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemObituary_R
+// TScriptGameImports.TRTLMobjInfoItemObituary_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemObituary_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemObituary_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifObituary, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifObituary, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemHitObituary_R
+// TScriptGameImports.TRTLMobjInfoItemHitObituary_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemHitObituary_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemHitObituary_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifHitObituary, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifHitObituary, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemGender_R
+// TScriptGameImports.TRTLMobjInfoItemGender_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemGender_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemGender_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifGender, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifGender, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMeleeRange_R
+// TScriptGameImports.TRTLMobjInfoItemMeleeRange_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMeleeRange_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMeleeRange_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMeleeRange, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMeleeRange, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMaxStepHeight_R
+// TScriptGameImports.TRTLMobjInfoItemMaxStepHeight_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMaxStepHeight_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMaxStepHeight_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMaxStepHeight, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMaxStepHeight, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMaxDropOffHeight_R
+// TScriptGameImports.TRTLMobjInfoItemMaxDropOffHeight_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMaxDropOffHeight_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMaxDropOffHeight_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMaxDropOffHeight, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMaxDropOffHeight, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemGibHealth_R
+// TScriptGameImports.TRTLMobjInfoItemGibHealth_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemGibHealth_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemGibHealth_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifGibHealth, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifGibHealth, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMaxTargetRange_R
+// TScriptGameImports.TRTLMobjInfoItemMaxTargetRange_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMaxTargetRange_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMaxTargetRange_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMaxTargetRange, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMaxTargetRange, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemWeaveIndexXY_R
+// TScriptGameImports.TRTLMobjInfoItemWeaveIndexXY_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemWeaveIndexXY_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemWeaveIndexXY_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifWeaveIndexXY, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifWeaveIndexXY, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemWeaveIndexZ_R
+// TScriptGameImports.TRTLMobjInfoItemWeaveIndexZ_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemWeaveIndexZ_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemWeaveIndexZ_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifWeaveIndexZ, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifWeaveIndexZ, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemFriction_R
+// TScriptGameImports.TRTLMobjInfoItemFriction_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemFriction_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemFriction_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifFriction, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifFriction, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSpriteDX_R
+// TScriptGameImports.TRTLMobjInfoItemSpriteDX_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSpriteDX_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemSpriteDX_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifSpriteDX, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifSpriteDX, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSpriteDY_R
+// TScriptGameImports.TRTLMobjInfoItemSpriteDY_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSpriteDY_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemSpriteDY_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifSpriteDY, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifSpriteDY, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemInfightingGroup_R
+// TScriptGameImports.TRTLMobjInfoItemInfightingGroup_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemInfightingGroup_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemInfightingGroup_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifInfightingGroup, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifInfightingGroup, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemProjectileGroup_R
+// TScriptGameImports.TRTLMobjInfoItemProjectileGroup_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemProjectileGroup_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemProjectileGroup_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifProjectileGroup, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifProjectileGroup, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemSplashGroup_R
+// TScriptGameImports.TRTLMobjInfoItemSplashGroup_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemSplashGroup_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemSplashGroup_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifSplashGroup, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifSplashGroup, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemRipSound_R
+// TScriptGameImports.TRTLMobjInfoItemRipSound_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemRipSound_R(Self: TRTLMobjInfoItem; var T: string);
+class procedure TScriptGameImports.TRTLMobjInfoItemRipSound_R(Self: TRTLMobjInfoItem; var AValue: string);
 begin
-  T := PS_MobjInfo.GetText(mifRipSound, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetText(mifRipSound, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemInteractState_R
+// TScriptGameImports.TRTLMobjInfoItemInteractState_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemInteractState_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemInteractState_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifInteractState, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifInteractState, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMissileHeight_R
+// TScriptGameImports.TRTLMobjInfoItemMissileHeight_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMissileHeight_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMissileHeight_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMissileHeight, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMissileHeight, Integer(Self) - 1);
 end;
 
 //==============================================================================
 //
-// TRTLMobjInfoItemMeleeThreshold_R
+// TScriptGameImports.TRTLMobjInfoItemMeleeThreshold_R
 //
 //==============================================================================
-procedure TRTLMobjInfoItemMeleeThreshold_R(Self: TRTLMobjInfoItem; var T: integer);
+class procedure TScriptGameImports.TRTLMobjInfoItemMeleeThreshold_R(Self: TRTLMobjInfoItem; var AValue: integer);
 begin
-  T := PS_MobjInfo.GetNumber(mifMeleeThreshold, Integer(Self) - 1);
+  AValue := PS_MobjInfo.GetNumber(mifMeleeThreshold, Integer(Self) - 1);
 end;
 
 
@@ -3868,303 +4306,308 @@ end;
 // compiler and the interpreter
 //
 //==============================================================================
-procedure PS_DescribeGameClasses(const ACatalog: IScriptClassCatalog);
+class procedure TScriptGameImports.PS_DescribeGameClasses(const ACatalog: IScriptClassCatalog);
 var
-  cactor: IScriptClassDescriptor;
-  cactors: IScriptClassDescriptor;
-  cvertex: IScriptClassDescriptor;
-  cvertexes: IScriptClassDescriptor;
-  cside: IScriptClassDescriptor;
-  csides: IScriptClassDescriptor;
-  cline: IScriptClassDescriptor;
-  clines: IScriptClassDescriptor;
-  csector: IScriptClassDescriptor;
-  csectors: IScriptClassDescriptor;
-  cmobjinfoitem: IScriptClassDescriptor;
-  cmobjinfo: IScriptClassDescriptor;
+  LActorClass: IScriptClassDescriptor;
+  LActorsClass: IScriptClassDescriptor;
+  LVertexClass: IScriptClassDescriptor;
+  LVertexesClass: IScriptClassDescriptor;
+  LSideClass: IScriptClassDescriptor;
+  LSidesClass: IScriptClassDescriptor;
+  LLineClass: IScriptClassDescriptor;
+  LLinesClass: IScriptClassDescriptor;
+  LSectorClass: IScriptClassDescriptor;
+  LSectorsClass: IScriptClassDescriptor;
+  LMobjInfoItemClass: IScriptClassDescriptor;
+  LMobjInfoClass: IScriptClassDescriptor;
 begin
-  cactor := ACatalog.AddClass('!TActor', TRTLActor);
-  cactors := ACatalog.AddClass('!TActors', TRTLActors);
-  cvertex := ACatalog.AddClass('!TVertex', TRTLVertex);
-  cvertexes := ACatalog.AddClass('!TVertexes', TRTLVertexes);
-  cside := ACatalog.AddClass('!TSide', TRTLSide);
-  csides := ACatalog.AddClass('!TSides', TRTLSides);
-  cline := ACatalog.AddClass('!TLine', TRTLLine);
-  clines := ACatalog.AddClass('!TLines', TRTLLines);
-  csector := ACatalog.AddClass('!TSector', TRTLLine);
-  csectors := ACatalog.AddClass('!TSectors', TRTLLines);
-  cmobjinfoitem := ACatalog.AddClass('!TMobjInfoItem', TRTLMobjInfoItem);
-  cmobjinfo := ACatalog.AddClass('!TMobjInfo', TRTLMobjInfo);
+  LActorClass := ACatalog.AddClass('!TActor', TRTLActor);
+  LActorsClass := ACatalog.AddClass('!TActors', TRTLActors);
+  LVertexClass := ACatalog.AddClass('!TVertex', TRTLVertex);
+  LVertexesClass := ACatalog.AddClass('!TVertexes', TRTLVertexes);
+  LSideClass := ACatalog.AddClass('!TSide', TRTLSide);
+  LSidesClass := ACatalog.AddClass('!TSides', TRTLSides);
+  LLineClass := ACatalog.AddClass('!TLine', TRTLLine);
+  LLinesClass := ACatalog.AddClass('!TLines', TRTLLines);
+  LSectorClass := ACatalog.AddClass('!TSector', TRTLLine);
+  LSectorsClass := ACatalog.AddClass('!TSectors', TRTLLines);
+  LMobjInfoItemClass := ACatalog.AddClass('!TMobjInfoItem', TRTLMobjInfoItem);
+  LMobjInfoClass := ACatalog.AddClass('!TMobjInfo', TRTLMobjInfo);
 
-  cactor.AddProperty('key', 'LongWord', iptR, @TRTLActorkey_R, nil);
-  cactor.AddProperty('Target', '!TActor', iptRW, @TRTLActorTarget_R, @TRTLActorTarget_W);
-  cactor.AddProperty('Tracer', '!TActor', iptRW, @TRTLActorTracer_R, @TRTLActorTracer_W);
-  cactor.AddProperty('Master', '!TActor', iptRW, @TRTLActorMaster_R, @TRTLActorMaster_W);
-  cactor.AddProperty('X', 'fixed_t', iptRW, @TRTLActorX_R, @TRTLActorX_W);
-  cactor.AddProperty('Y', 'fixed_t', iptRW, @TRTLActorY_R, @TRTLActorY_W);
-  cactor.AddProperty('Z', 'fixed_t', iptRW, @TRTLActorZ_R, @TRTLActorZ_W);
-  cactor.AddProperty('MOMX', 'fixed_t', iptRW, @TRTLActorMOMX_R, @TRTLActorMOMX_W);
-  cactor.AddProperty('MOMY', 'fixed_t', iptRW, @TRTLActorMOMY_R, @TRTLActorMOMY_W);
-  cactor.AddProperty('MOMZ', 'fixed_t', iptRW, @TRTLActorMOMZ_R, @TRTLActorMOMZ_W);
-  cactor.AddProperty('FloorZ', 'fixed_t', iptRW, @TRTLActorFloorZ_R, @TRTLActorFloorZ_W);
-  cactor.AddProperty('CeilingZ', 'fixed_t', iptRW, @TRTLActorCeilingZ_R, @TRTLActorCeilingZ_W);
-  cactor.AddProperty('Speed', 'fixed_t', iptRW, @TRTLActorSpeed_R, @TRTLActorSpeed_W);
-  cactor.AddProperty('Angle', 'angle_t', iptRW, @TRTLActorAngle_R, @TRTLActorAngle_W);
-  cactor.AddProperty('Sector', '!TSector', iptR, @TRTLActorSector_R, nil);
-  cactor.AddProperty('Health', 'Integer', iptRW, @TRTLActorHealth_R, @TRTLActorHealth_W);
-  cactor.AddProperty('SpawnHealth', 'Integer', iptR, @TRTLActorSpawnHealth_R, nil);
-  cactor.AddProperty('Mass', 'Integer', iptRW, @TRTLActorMass_R, @TRTLActorMass_W);
-  cactor.AddProperty('Gravity', 'fixed_t', iptRW, @TRTLActorGravity_R, @TRTLActorGravity_W);
-  cactor.AddProperty('Special', 'Integer', iptRW, @TRTLActorSpecial_R, @TRTLActorSpecial_W);
-  cactor.AddProperty('Arg1', 'Integer', iptRW, @TRTLActorArg1_R, @TRTLActorArg1_W);
-  cactor.AddProperty('Arg2', 'Integer', iptRW, @TRTLActorArg2_R, @TRTLActorArg2_W);
-  cactor.AddProperty('Arg3', 'Integer', iptRW, @TRTLActorArg3_R, @TRTLActorArg3_W);
-  cactor.AddProperty('Arg4', 'Integer', iptRW, @TRTLActorArg4_R, @TRTLActorArg4_W);
-  cactor.AddProperty('Arg5', 'Integer', iptRW, @TRTLActorArg5_R, @TRTLActorArg5_W);
-  cactor.AddProperty('Height', 'fixed_t', iptRW, @TRTLActorHeight_R, @TRTLActorHeight_W);
-  cactor.AddProperty('WeaveIndexXY', 'Integer', iptRW, @TRTLActorWeaveIndexXY_R, @TRTLActorWeaveIndexXY_W);
-  cactor.AddProperty('WeaveIndexZ', 'Integer', iptRW, @TRTLActorWeaveIndexZ_R, @TRTLActorWeaveIndexZ_W);
-  cactor.AddProperty('Friction', 'fixed_t', iptRW, @TRTLActorFriction_R, @TRTLActorFriction_W);
-  cactor.AddProperty('PainChance', 'fixed_t', iptRW, @TRTLActorPainChance_R, @TRTLActorPainChance_W);
-  cactor.AddProperty('SpriteDX', 'fixed_t', iptRW, @TRTLActorSpriteDX_R, @TRTLActorSpriteDX_W);
-  cactor.AddProperty('SpriteDY', 'fixed_t', iptRW, @TRTLActorSpriteDY_R, @TRTLActorSpriteDY_W);
-  cactor.AddProperty('InfightingGroup', 'Integer', iptRW, @TRTLActorInfightingGroup_R, @TRTLActorInfightingGroup_W);
-  cactor.AddProperty('ProjectileGroup', 'Integer', iptRW, @TRTLActorProjectileGroup_R, @TRTLActorProjectileGroup_W);
-  cactor.AddProperty('SplashGroup', 'Integer', iptRW, @TRTLActorSplashGroup_R, @TRTLActorSplashGroup_W);
-  cactor.AddProperty('Translation', 'string', iptRW, @TRTLActorTranslation_R, @TRTLActorTranslation_W);
-  cactor.AddProperty('BloodColor', 'string', iptRW, @TRTLActorBloodColor_R, @TRTLActorBloodColor_W);
-  cactor.AddProperty('CustomDropItem', 'Integer', iptRW, @TRTLActorCustomDropItem_R, @TRTLActorCustomDropItem_W);
-  cactor.AddProperty('CustomParams', 'Integer String', iptRW, @TRTLActorCustomParams_R, @TRTLActorCustomParams_W);
-  cactor.AddProperty('Flag', 'Boolean LongWord', iptRW, @TRTLActorFlags_R, @TRTLActorFlags_W);
-  cactor.AddProperty('Name', 'String', iptR, @TRTLActorName_R, nil);
-  cactor.AddProperty('Name2', 'String', iptR, @TRTLActorName2_R, nil, [sgStrife]);
-  cactor.AddProperty('Player', 'Integer', iptR, @TRTLActorPlayer_R, nil);
-  cactor.AddProperty('MobjType', 'Integer', iptR, @TRTLActorMobjType_R, nil);
-  cactor.AddProperty('EditorNumber', 'Integer', iptR, @TRTLActorEditorNumber_R, nil);
-  cactor.AddProperty('SeeSound', 'string', iptR, @TRTLActorSeeSound_R, nil);
-  cactor.AddProperty('AttackSound', 'string', iptR, @TRTLActorAttackSound_R, nil);
-  cactor.AddProperty('PainSound', 'string', iptR, @TRTLActorPainSound_R, nil);
-  cactor.AddProperty('DeathSound', 'string', iptR, @TRTLActorDeathSound_R, nil);
-  cactor.AddProperty('ActiveSound', 'string', iptR, @TRTLActorActiveSound_R, nil);
-  cactor.AddProperty('CustomSound1', 'string', iptR, @TRTLActorCustomSound1_R, nil);
-  cactor.AddProperty('CustomSound2', 'string', iptR, @TRTLActorCustomSound2_R, nil);
-  cactor.AddProperty('CustomSound3', 'string', iptR, @TRTLActorCustomSound3_R, nil);
-  cactor.AddProperty('MeleeSound', 'string', iptR, @TRTLActorMeleeSound_R, nil);
-  cactor.AddProperty('RipSound', 'string', iptR, @TRTLActorRipSound_R, nil);
-  cactor.AddProperty('State', 'Integer', iptRW, @TRTLActorState_R, @TRTLActorState_W);
-  cactor.AddMethod('procedure PlaySound(const snd: string);', 'PlaySound', @TRTLActor.PlaySound);
-  cactor.AddMethod('procedure Remove;', 'Remove', @TRTLActor.Remove);
-  cactor.AddMethod('procedure SetPosition(const x, y, z: fixed_t)', 'SetPosition', @TRTLActor.SetPosition);
-  cactor.AddRuntimeProperty('PushFactor', @TRTLActorPushFactor_R, @TRTLActorPushFactor_W);
-  cactor.AddRuntimeProperty('Scale', @TRTLActorScale_R, @TRTLActorScale_W);
+  LActorClass.AddProperty('key', 'LongWord', iptR, @TScriptGameImports.TRTLActorkey_R, nil);
+  LActorClass.AddProperty('Target', '!TActor', iptRW, @TScriptGameImports.TRTLActorTarget_R, @TScriptGameImports.TRTLActorTarget_W);
+  LActorClass.AddProperty('Tracer', '!TActor', iptRW, @TScriptGameImports.TRTLActorTracer_R, @TScriptGameImports.TRTLActorTracer_W);
+  LActorClass.AddProperty('Master', '!TActor', iptRW, @TScriptGameImports.TRTLActorMaster_R, @TScriptGameImports.TRTLActorMaster_W);
+  LActorClass.AddProperty('X', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorX_R, @TScriptGameImports.TRTLActorX_W);
+  LActorClass.AddProperty('Y', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorY_R, @TScriptGameImports.TRTLActorY_W);
+  LActorClass.AddProperty('Z', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorZ_R, @TScriptGameImports.TRTLActorZ_W);
+  LActorClass.AddProperty('MOMX', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorMOMX_R, @TScriptGameImports.TRTLActorMOMX_W);
+  LActorClass.AddProperty('MOMY', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorMOMY_R, @TScriptGameImports.TRTLActorMOMY_W);
+  LActorClass.AddProperty('MOMZ', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorMOMZ_R, @TScriptGameImports.TRTLActorMOMZ_W);
+  LActorClass.AddProperty('FloorZ', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorFloorZ_R, @TScriptGameImports.TRTLActorFloorZ_W);
+  LActorClass.AddProperty('CeilingZ', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorCeilingZ_R, @TScriptGameImports.TRTLActorCeilingZ_W);
+  LActorClass.AddProperty('Speed', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorSpeed_R, @TScriptGameImports.TRTLActorSpeed_W);
+  LActorClass.AddProperty('Angle', 'angle_t', iptRW, @TScriptGameImports.TRTLActorAngle_R, @TScriptGameImports.TRTLActorAngle_W);
+  LActorClass.AddProperty('Sector', '!TSector', iptR, @TScriptGameImports.TRTLActorSector_R, nil);
+  LActorClass.AddProperty('Health', 'Integer', iptRW, @TScriptGameImports.TRTLActorHealth_R, @TScriptGameImports.TRTLActorHealth_W);
+  LActorClass.AddProperty('SpawnHealth', 'Integer', iptR, @TScriptGameImports.TRTLActorSpawnHealth_R, nil);
+  LActorClass.AddProperty('Mass', 'Integer', iptRW, @TScriptGameImports.TRTLActorMass_R, @TScriptGameImports.TRTLActorMass_W);
+  LActorClass.AddProperty('Gravity', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorGravity_R, @TScriptGameImports.TRTLActorGravity_W);
+  LActorClass.AddProperty('Special', 'Integer', iptRW, @TScriptGameImports.TRTLActorSpecial_R, @TScriptGameImports.TRTLActorSpecial_W);
+  LActorClass.AddProperty('Arg1', 'Integer', iptRW, @TScriptGameImports.TRTLActorArg1_R, @TScriptGameImports.TRTLActorArg1_W);
+  LActorClass.AddProperty('Arg2', 'Integer', iptRW, @TScriptGameImports.TRTLActorArg2_R, @TScriptGameImports.TRTLActorArg2_W);
+  LActorClass.AddProperty('Arg3', 'Integer', iptRW, @TScriptGameImports.TRTLActorArg3_R, @TScriptGameImports.TRTLActorArg3_W);
+  LActorClass.AddProperty('Arg4', 'Integer', iptRW, @TScriptGameImports.TRTLActorArg4_R, @TScriptGameImports.TRTLActorArg4_W);
+  LActorClass.AddProperty('Arg5', 'Integer', iptRW, @TScriptGameImports.TRTLActorArg5_R, @TScriptGameImports.TRTLActorArg5_W);
+  LActorClass.AddProperty('Height', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorHeight_R, @TScriptGameImports.TRTLActorHeight_W);
+  LActorClass.AddProperty('WeaveIndexXY', 'Integer', iptRW, @TScriptGameImports.TRTLActorWeaveIndexXY_R, @TScriptGameImports.TRTLActorWeaveIndexXY_W);
+  LActorClass.AddProperty('WeaveIndexZ', 'Integer', iptRW, @TScriptGameImports.TRTLActorWeaveIndexZ_R, @TScriptGameImports.TRTLActorWeaveIndexZ_W);
+  LActorClass.AddProperty('Friction', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorFriction_R, @TScriptGameImports.TRTLActorFriction_W);
+  LActorClass.AddProperty('PainChance', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorPainChance_R, @TScriptGameImports.TRTLActorPainChance_W);
+  LActorClass.AddProperty('SpriteDX', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorSpriteDX_R, @TScriptGameImports.TRTLActorSpriteDX_W);
+  LActorClass.AddProperty('SpriteDY', 'fixed_t', iptRW, @TScriptGameImports.TRTLActorSpriteDY_R, @TScriptGameImports.TRTLActorSpriteDY_W);
+  LActorClass.AddProperty('InfightingGroup', 'Integer', iptRW, @TScriptGameImports.TRTLActorInfightingGroup_R, @TScriptGameImports.TRTLActorInfightingGroup_W);
+  LActorClass.AddProperty('ProjectileGroup', 'Integer', iptRW, @TScriptGameImports.TRTLActorProjectileGroup_R, @TScriptGameImports.TRTLActorProjectileGroup_W);
+  LActorClass.AddProperty('SplashGroup', 'Integer', iptRW, @TScriptGameImports.TRTLActorSplashGroup_R, @TScriptGameImports.TRTLActorSplashGroup_W);
+  LActorClass.AddProperty('Translation', 'string', iptRW, @TScriptGameImports.TRTLActorTranslation_R, @TScriptGameImports.TRTLActorTranslation_W);
+  LActorClass.AddProperty('BloodColor', 'string', iptRW, @TScriptGameImports.TRTLActorBloodColor_R, @TScriptGameImports.TRTLActorBloodColor_W);
+  LActorClass.AddProperty('CustomDropItem', 'Integer', iptRW, @TScriptGameImports.TRTLActorCustomDropItem_R, @TScriptGameImports.TRTLActorCustomDropItem_W);
+  LActorClass.AddProperty('CustomParams', 'Integer String', iptRW, @TScriptGameImports.TRTLActorCustomParams_R, @TScriptGameImports.TRTLActorCustomParams_W);
+  LActorClass.AddProperty('Flag', 'Boolean LongWord', iptRW, @TScriptGameImports.TRTLActorFlags_R, @TScriptGameImports.TRTLActorFlags_W);
+  LActorClass.AddProperty('Name', 'String', iptR, @TScriptGameImports.TRTLActorName_R, nil);
+  LActorClass.AddProperty('Name2', 'String', iptR, @TScriptGameImports.TRTLActorName2_R, nil, [sgStrife]);
+  LActorClass.AddProperty('Player', 'Integer', iptR, @TScriptGameImports.TRTLActorPlayer_R, nil);
+  LActorClass.AddProperty('MobjType', 'Integer', iptR, @TScriptGameImports.TRTLActorMobjType_R, nil);
+  LActorClass.AddProperty('EditorNumber', 'Integer', iptR, @TScriptGameImports.TRTLActorEditorNumber_R, nil);
+  LActorClass.AddProperty('SeeSound', 'string', iptR, @TScriptGameImports.TRTLActorSeeSound_R, nil);
+  LActorClass.AddProperty('AttackSound', 'string', iptR, @TScriptGameImports.TRTLActorAttackSound_R, nil);
+  LActorClass.AddProperty('PainSound', 'string', iptR, @TScriptGameImports.TRTLActorPainSound_R, nil);
+  LActorClass.AddProperty('DeathSound', 'string', iptR, @TScriptGameImports.TRTLActorDeathSound_R, nil);
+  LActorClass.AddProperty('ActiveSound', 'string', iptR, @TScriptGameImports.TRTLActorActiveSound_R, nil);
+  LActorClass.AddProperty('CustomSound1', 'string', iptR, @TScriptGameImports.TRTLActorCustomSound1_R, nil);
+  LActorClass.AddProperty('CustomSound2', 'string', iptR, @TScriptGameImports.TRTLActorCustomSound2_R, nil);
+  LActorClass.AddProperty('CustomSound3', 'string', iptR, @TScriptGameImports.TRTLActorCustomSound3_R, nil);
+  LActorClass.AddProperty('MeleeSound', 'string', iptR, @TScriptGameImports.TRTLActorMeleeSound_R, nil);
+  LActorClass.AddProperty('RipSound', 'string', iptR, @TScriptGameImports.TRTLActorRipSound_R, nil);
+  LActorClass.AddProperty('State', 'Integer', iptRW, @TScriptGameImports.TRTLActorState_R, @TScriptGameImports.TRTLActorState_W);
+  LActorClass.AddMethod('procedure PlaySound(const snd: string);', 'PlaySound', @TRTLActor.PlaySound);
+  LActorClass.AddMethod('procedure Remove;', 'Remove', @TRTLActor.Remove);
+  LActorClass.AddMethod('procedure SetPosition(const x, y, z: fixed_t)', 'SetPosition', @TRTLActor.SetPosition);
+  LActorClass.AddRuntimeProperty('PushFactor', @TScriptGameImports.TRTLActorPushFactor_R, @TScriptGameImports.TRTLActorPushFactor_W);
+  LActorClass.AddRuntimeProperty('Scale', @TScriptGameImports.TRTLActorScale_R, @TScriptGameImports.TRTLActorScale_W);
 
-  cactors.AddMethod('function AllActors: TActorArray;', 'AllActors', @TRTLActors.AllActors);
-  cactors.AddMethod('function AllMonstersAlive: TActorArray;', 'AllMonstersAlive', @TRTLActors.AllMonstersAlive);
-  cactors.AddMethod('function AllMonstersDead: TActorArray;', 'AllMonstersDead', @TRTLActors.AllMonstersDead);
-  cactors.AddMethod('function AllMonsters: TActorArray;', 'AllMonsters', @TRTLActors.AllMonsters);
-  cactors.AddMethod('function AllMissiles: TActorArray;', 'AllMissiles', @TRTLActors.AllMissiles);
-  cactors.AddMethod('function AllAtSector(const sec: Integer): TActorArray;', 'AllAtSector', @TRTLActors.AllAtSector);
-  cactors.AddMethod('function AllAtSectorTag(const tag: Integer): TActorArray;', 'AllAtSectorTag', @TRTLActors.AllAtSectorTag);
-  cactors.AddMethod('function AllEditorNumber(const dn: Integer): TActorArray;', 'AllEditorNumber', @TRTLActors.AllEditorNumber);
-  cactors.AddMethod('function AllType(const typ: Integer): TActorArray;', 'AllType', @TRTLActors.AllType);
-  cactors.AddProperty('Actor', '!TActor LongWord', iptR, @TRTLActorsActor_R, nil);
-  cactors.AddDefaultProperty('Actor');
+  LActorsClass.AddMethod('function AllActors: TActorArray;', 'AllActors', @TRTLActors.AllActors);
+  LActorsClass.AddMethod('function AllMonstersAlive: TActorArray;', 'AllMonstersAlive', @TRTLActors.AllMonstersAlive);
+  LActorsClass.AddMethod('function AllMonstersDead: TActorArray;', 'AllMonstersDead', @TRTLActors.AllMonstersDead);
+  LActorsClass.AddMethod('function AllMonsters: TActorArray;', 'AllMonsters', @TRTLActors.AllMonsters);
+  LActorsClass.AddMethod('function AllMissiles: TActorArray;', 'AllMissiles', @TRTLActors.AllMissiles);
+  LActorsClass.AddMethod('function AllAtSector(const sec: Integer): TActorArray;', 'AllAtSector', @TRTLActors.AllAtSector);
+  LActorsClass.AddMethod('function AllAtSectorTag(const tag: Integer): TActorArray;', 'AllAtSectorTag', @TRTLActors.AllAtSectorTag);
+  LActorsClass.AddMethod('function AllEditorNumber(const dn: Integer): TActorArray;', 'AllEditorNumber', @TRTLActors.AllEditorNumber);
+  LActorsClass.AddMethod('function AllType(const typ: Integer): TActorArray;', 'AllType', @TRTLActors.AllType);
+  LActorsClass.AddProperty('Actor', '!TActor LongWord', iptR, @TScriptGameImports.TRTLActorsActor_R, nil);
+  LActorsClass.AddDefaultProperty('Actor');
 
-  cvertex.AddProperty('X', 'Integer', iptR, @TRTLVertexX_R, nil);
-  cvertex.AddProperty('Y', 'Integer', iptR, @TRTLVertexY_R, nil);
-  cvertex.AddProperty('ID', 'Integer', iptR, @TRTLVertexID_R, nil);
+  LVertexClass.AddProperty('X', 'Integer', iptR, @TScriptGameImports.TRTLVertexX_R, nil);
+  LVertexClass.AddProperty('Y', 'Integer', iptR, @TScriptGameImports.TRTLVertexY_R, nil);
+  LVertexClass.AddProperty('ID', 'Integer', iptR, @TScriptGameImports.TRTLVertexID_R, nil);
 
-  cvertexes.AddProperty('Vertex', '!TVertex Integer', iptR, @TRTLVertexesVertex_R, nil);
-  cvertexes.AddDefaultProperty('Vertex');
-  cvertexes.AddProperty('Count', 'Integer', iptR, @TRTLVertexesCount_R, nil);
+  LVertexesClass.AddProperty('Vertex', '!TVertex Integer', iptR, @TScriptGameImports.TRTLVertexesVertex_R, nil);
+  LVertexesClass.AddDefaultProperty('Vertex');
+  LVertexesClass.AddProperty('Count', 'Integer', iptR, @TScriptGameImports.TRTLVertexesCount_R, nil);
 
-  cside.AddProperty('TextureOffset', 'fixed_t', iptRW, @TRTLSideTextureOffset_R, @TRTLSideTextureOffset_W);
-  cside.AddProperty('TopTextureOffset', 'fixed_t', iptRW, @TRTLSideTopTextureOffset_R, @TRTLSideTopTextureOffset_W);
-  cside.AddProperty('BottomTextureOffset', 'fixed_t', iptRW, @TRTLSideBottomTextureOffset_R, @TRTLSideBottomTextureOffset_W);
-  cside.AddProperty('MidTextureOffset', 'fixed_t', iptRW, @TRTLSideMidTextureOffset_R, @TRTLSideMidTextureOffset_W);
-  cside.AddProperty('RowOffset', 'fixed_t', iptRW, @TRTLSideRowOffset_R, @TRTLSideRowOffset_W);
-  cside.AddProperty('TopRowOffset', 'fixed_t', iptRW, @TRTLSideTopRowOffset_R, @TRTLSideTopRowOffset_W);
-  cside.AddProperty('BottomRowOffset', 'fixed_t', iptRW, @TRTLSideBottomRowOffset_R, @TRTLSideBottomRowOffset_W);
-  cside.AddProperty('MidRowOffset', 'fixed_t', iptRW, @TRTLSideMidRowOffset_R, @TRTLSideMidRowOffset_W);
-  cside.AddProperty('TopTexture', 'string', iptRW, @TRTLSideTopTexture_R, @TRTLSideTopTexture_W);
-  cside.AddProperty('BottomTexture', 'string', iptRW, @TRTLSideBottomTexture_R, @TRTLSideBottomTexture_W);
-  cside.AddProperty('MiddleTexture', 'string', iptRW, @TRTLSideMiddleTexture_R, @TRTLSideMiddleTexture_W);
-  cside.AddProperty('Sector', '!TSector', iptR, @TRTLSideSector_R, nil);
-  cside.AddProperty('ID', 'Integer', iptR, @TRTLSideID_R, nil);
+  LSideClass.AddProperty('TextureOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideTextureOffset_R, @TScriptGameImports.TRTLSideTextureOffset_W);
+  LSideClass.AddProperty('TopTextureOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideTopTextureOffset_R, @TScriptGameImports.TRTLSideTopTextureOffset_W);
+  LSideClass.AddProperty('BottomTextureOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideBottomTextureOffset_R, @TScriptGameImports.TRTLSideBottomTextureOffset_W);
+  LSideClass.AddProperty('MidTextureOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideMidTextureOffset_R, @TScriptGameImports.TRTLSideMidTextureOffset_W);
+  LSideClass.AddProperty('RowOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideRowOffset_R, @TScriptGameImports.TRTLSideRowOffset_W);
+  LSideClass.AddProperty('TopRowOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideTopRowOffset_R, @TScriptGameImports.TRTLSideTopRowOffset_W);
+  LSideClass.AddProperty('BottomRowOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideBottomRowOffset_R, @TScriptGameImports.TRTLSideBottomRowOffset_W);
+  LSideClass.AddProperty('MidRowOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSideMidRowOffset_R, @TScriptGameImports.TRTLSideMidRowOffset_W);
+  LSideClass.AddProperty('TopTexture', 'string', iptRW, @TScriptGameImports.TRTLSideTopTexture_R, @TScriptGameImports.TRTLSideTopTexture_W);
+  LSideClass.AddProperty('BottomTexture', 'string', iptRW, @TScriptGameImports.TRTLSideBottomTexture_R, @TScriptGameImports.TRTLSideBottomTexture_W);
+  LSideClass.AddProperty('MiddleTexture', 'string', iptRW, @TScriptGameImports.TRTLSideMiddleTexture_R, @TScriptGameImports.TRTLSideMiddleTexture_W);
+  LSideClass.AddProperty('Sector', '!TSector', iptR, @TScriptGameImports.TRTLSideSector_R, nil);
+  LSideClass.AddProperty('ID', 'Integer', iptR, @TScriptGameImports.TRTLSideID_R, nil);
 
-  csides.AddProperty('Side', '!TSide Integer', iptR, @TRTLSidesSides_R, nil);
-  csides.AddDefaultProperty('Side');
-  csides.AddProperty('Count', 'Integer', iptR, @TRTLSidesCount_R, nil);
+  LSidesClass.AddProperty('Side', '!TSide Integer', iptR, @TScriptGameImports.TRTLSidesSides_R, nil);
+  LSidesClass.AddDefaultProperty('Side');
+  LSidesClass.AddProperty('Count', 'Integer', iptR, @TScriptGameImports.TRTLSidesCount_R, nil);
 
-  cline.AddProperty('Vertex1', '!TVertex', iptR, @TRTLLineVertex1_R, nil);
-  cline.AddProperty('Vertex2', '!TVertex', iptR, @TRTLLineVertex2_R, nil);
-  cline.AddProperty('DX', 'fixed_t', iptR, @TRTLLineDX_R, nil);
-  cline.AddProperty('DY', 'fixed_t', iptR, @TRTLLineDY_R, nil);
-  cline.AddProperty('Special', 'Integer', iptRW, @TRTLLineSpecial_R, @TRTLLineSpecial_W);
-  cline.AddProperty('Arg1', 'byte', iptRW, @TRTLLineArg1_R, @TRTLLineArg1_W);
-  cline.AddProperty('Arg2', 'byte', iptRW, @TRTLLineArg2_R, @TRTLLineArg2_W);
-  cline.AddProperty('Arg3', 'byte', iptRW, @TRTLLineArg3_R, @TRTLLineArg3_W);
-  cline.AddProperty('Arg4', 'byte', iptRW, @TRTLLineArg4_R, @TRTLLineArg4_W);
-  cline.AddProperty('Arg5', 'byte', iptRW, @TRTLLineArg5_R, @TRTLLineArg5_W);
-  cline.AddProperty('Tag', 'Integer', iptRW, @TRTLLineTag_R, @TRTLLineTag_W, [sgDoom, sgHeretic, sgStrife]);
-  cline.AddProperty('Transparent', 'Boolean', iptRW, @TRTLLineTransparent_R, @TRTLLineTransparent_W, [sgDoom, sgHeretic, sgStrife]);
-  cline.AddProperty('IsBlocking', 'Boolean', iptRW, @TRTLLineIsBlocking_R, @TRTLLineIsBlocking_W);
-  cline.AddProperty('IsBlockingMonsters', 'Boolean', iptRW, @TRTLLineIsBlockingMonsters_R, @TRTLLineIsBlockingMonsters_W);
-  cline.AddProperty('TriggerScripts', 'Boolean', iptRW, @TRTLLineTriggerScripts_R, @TRTLLineTriggerScripts_W);
-  cline.AddProperty('FrontSide', '!TSide', iptR, @TRTLLineFrontSide_R, nil);
-  cline.AddProperty('BackSide', '!TSide', iptR, @TRTLLineBackSide_R, nil);
-  cline.AddProperty('FrontSector', '!TSector', iptR, @TRTLLineFrontSector_R, nil);
-  cline.AddProperty('BackSector', '!TSector', iptR, @TRTLLineBackSector_R, nil);
-  cline.AddProperty('ID', 'Integer', iptR, @TRTLLineID_R, nil);
+  LLineClass.AddProperty('Vertex1', '!TVertex', iptR, @TScriptGameImports.TRTLLineVertex1_R, nil);
+  LLineClass.AddProperty('Vertex2', '!TVertex', iptR, @TScriptGameImports.TRTLLineVertex2_R, nil);
+  LLineClass.AddProperty('DX', 'fixed_t', iptR, @TScriptGameImports.TRTLLineDX_R, nil);
+  LLineClass.AddProperty('DY', 'fixed_t', iptR, @TScriptGameImports.TRTLLineDY_R, nil);
+  LLineClass.AddProperty('Special', 'Integer', iptRW, @TScriptGameImports.TRTLLineSpecial_R, @TScriptGameImports.TRTLLineSpecial_W);
+  LLineClass.AddProperty('Arg1', 'byte', iptRW, @TScriptGameImports.TRTLLineArg1_R, @TScriptGameImports.TRTLLineArg1_W);
+  LLineClass.AddProperty('Arg2', 'byte', iptRW, @TScriptGameImports.TRTLLineArg2_R, @TScriptGameImports.TRTLLineArg2_W);
+  LLineClass.AddProperty('Arg3', 'byte', iptRW, @TScriptGameImports.TRTLLineArg3_R, @TScriptGameImports.TRTLLineArg3_W);
+  LLineClass.AddProperty('Arg4', 'byte', iptRW, @TScriptGameImports.TRTLLineArg4_R, @TScriptGameImports.TRTLLineArg4_W);
+  LLineClass.AddProperty('Arg5', 'byte', iptRW, @TScriptGameImports.TRTLLineArg5_R, @TScriptGameImports.TRTLLineArg5_W);
+  LLineClass.AddProperty('Tag', 'Integer', iptRW, @TScriptGameImports.TRTLLineTag_R, @TScriptGameImports.TRTLLineTag_W, [sgDoom, sgHeretic, sgStrife]);
+  LLineClass.AddProperty('Transparent', 'Boolean', iptRW, @TScriptGameImports.TRTLLineTransparent_R, @TScriptGameImports.TRTLLineTransparent_W, [sgDoom, sgHeretic, sgStrife]);
+  LLineClass.AddProperty('IsBlocking', 'Boolean', iptRW, @TScriptGameImports.TRTLLineIsBlocking_R, @TScriptGameImports.TRTLLineIsBlocking_W);
+  LLineClass.AddProperty('IsBlockingMonsters', 'Boolean', iptRW, @TScriptGameImports.TRTLLineIsBlockingMonsters_R, @TScriptGameImports.TRTLLineIsBlockingMonsters_W);
+  LLineClass.AddProperty('TriggerScripts', 'Boolean', iptRW, @TScriptGameImports.TRTLLineTriggerScripts_R, @TScriptGameImports.TRTLLineTriggerScripts_W);
+  LLineClass.AddProperty('FrontSide', '!TSide', iptR, @TScriptGameImports.TRTLLineFrontSide_R, nil);
+  LLineClass.AddProperty('BackSide', '!TSide', iptR, @TScriptGameImports.TRTLLineBackSide_R, nil);
+  LLineClass.AddProperty('FrontSector', '!TSector', iptR, @TScriptGameImports.TRTLLineFrontSector_R, nil);
+  LLineClass.AddProperty('BackSector', '!TSector', iptR, @TScriptGameImports.TRTLLineBackSector_R, nil);
+  LLineClass.AddProperty('ID', 'Integer', iptR, @TScriptGameImports.TRTLLineID_R, nil);
 
-  clines.AddProperty('Line', '!TLine Integer', iptR, @TRTLLinesLine_R, nil);
-  clines.AddDefaultProperty('Line');
-  clines.AddProperty('Count', 'Integer', iptR, @TRTLLinesCount_R, nil);
+  LLinesClass.AddProperty('Line', '!TLine Integer', iptR, @TScriptGameImports.TRTLLinesLine_R, nil);
+  LLinesClass.AddDefaultProperty('Line');
+  LLinesClass.AddProperty('Count', 'Integer', iptR, @TScriptGameImports.TRTLLinesCount_R, nil);
 
-  csector.AddProperty('FloorHeight', 'fixed_t', iptRW, @TRTLSectorFloorHeight_R, @TRTLSectorFloorHeight_W);
-  csector.AddProperty('CeilingHeight', 'fixed_t', iptRW, @TRTLSectorCeilingHeight_R, @TRTLSectorCeilingHeight_W);
-  csector.AddProperty('FloorPicture', 'string', iptRW, @TRTLSectorFloorPicture_R, @TRTLSectorFloorPicture_W);
-  csector.AddProperty('CeilingPicture', 'string', iptRW, @TRTLSectorCeilingPicture_R, @TRTLSectorCeilingPicture_W);
-  csector.AddProperty('LightLevel', 'Integer', iptRW, @TRTLSectorLightLevel_R, @TRTLSectorLightLevel_W);
-  csector.AddProperty('Special', 'Integer', iptR, @TRTLSectorSpecial_R, nil);
-  csector.AddProperty('Tag', 'Integer', iptRW, @TRTLSectorTag_R, @TRTLSectorTag_W);
-  csector.AddProperty('Actors', 'TActorArray', iptR, @TRTLSectorActors_R, nil);
-  csector.AddProperty('NumActors', 'Integer', iptR, @TRTLSectorNumActors_R, nil);
-  csector.AddProperty('Lines', 'TIntegerArray', iptR, @TRTLSectorLines_R, nil);
-  csector.AddProperty('NumLines', 'Integer', iptR, @TRTLSectorNumLines_R, nil);
-  csector.AddProperty('FloorXOffset', 'fixed_t', iptRW, @TRTLSectorFloorXOffset_R, @TRTLSectorFloorXOffset_W, [sgDoom, sgStrife]);
-  csector.AddProperty('FloorYOffset', 'fixed_t', iptRW, @TRTLSectorFloorYOffset_R, @TRTLSectorFloorYOffset_W, [sgDoom, sgStrife]);
-  csector.AddProperty('CeilingXOffset', 'fixed_t', iptRW, @TRTLSectorCeilingXOffset_R, @TRTLSectorCeilingXOffset_W, [sgDoom, sgStrife]);
-  csector.AddProperty('CeilingYOffset', 'fixed_t', iptRW, @TRTLSectorCeilingYOffset_R, @TRTLSectorCeilingYOffset_W, [sgDoom, sgStrife]);
-  csector.AddProperty('MidSector', '!TSector', iptR, @TRTLSectorMidSector_R, nil);
-  csector.AddProperty('SlopeSector', '!TSector', iptR, @TRTLSectorSlopeSector_R, nil);
-  csector.AddProperty('ID', 'Integer', iptR, @TRTLSectorID_R, nil);
-  csector.AddProperty('FloorAngle', 'angle_t', iptRW, @TRTLSectorFloorAngle_R, @TRTLSectorFloorAngle_W);
-  csector.AddProperty('FloorAngleX', 'fixed_t', iptRW, @TRTLSectorFloorAngleX_R, @TRTLSectorFloorAngleX_W);
-  csector.AddProperty('FloorAngleY', 'fixed_t', iptRW, @TRTLSectorFloorAngleY_R, @TRTLSectorFloorAngleY_W);
-  csector.AddProperty('CeilingAngle', 'angle_t', iptRW, @TRTLSectorCeilingAngle_R, @TRTLSectorCeilingAngle_W);
-  csector.AddProperty('CeilingAngleX', 'fixed_t', iptRW, @TRTLSectorCeilingAngleX_R, @TRTLSectorCeilingAngleX_W);
-  csector.AddProperty('CeilingAngleY', 'fixed_t', iptRW, @TRTLSectorCeilingAngleY_R, @TRTLSectorCeilingAngleY_W);
-  csector.AddProperty('RippleFloor', 'boolean', iptRW, @TRTLSectorRippleFloor_R, @TRTLSectorRippleFloor_W);
-  csector.AddProperty('RippleCeiling', 'boolean', iptRW, @TRTLSectorRippleCeiling_R, @TRTLSectorRippleCeiling_W);
-  csector.AddProperty('Interpolate', 'boolean', iptRW, @TRTLSectorInterpolate_R, @TRTLSectorInterpolate_W);
-  csector.AddProperty('Fog', 'boolean', iptRW, @TRTLSectorFog_R, @TRTLSectorFog_W);
-  csector.AddProperty('Gravity', 'fixed_t', iptRW, @TRTLSectorGravity_R, @TRTLSectorGravity_W);
-  csector.AddProperty('WindThrust', 'fixed_t', iptRW, @TRTLSectorWindThrust_R, @TRTLSectorWindThrust_W);
-  csector.AddProperty('WindAngle', 'angle_t', iptRW, @TRTLSectorWindAngle_R, @TRTLSectorWindAngle_W);
-  csector.AddMethod('procedure PlaySound(const snd: string);', 'PlaySound', @TRTLSector.PlaySound);
-  csector.AddMethod('procedure MoveZ(const dz: fixed_t);', 'MoveZ', @TRTLSector.MoveZ);
-  csector.AddMethod('procedure SetFloorSlope(const x1, y1, z1: fixed_t; const x2, y2, z2: fixed_t; const x3, y3, z3: fixed_t);', 'SetFloorSlope', @TRTLSector.SetFloorSlope);
-  csector.AddMethod('procedure SetCeilingSlope(const x1, y1, z1: fixed_t; const x2, y2, z2: fixed_t; const x3, y3, z3: fixed_t);', 'SetCeilingSlope', @TRTLSector.SetCeilingSlope);
+  LSectorClass.AddProperty('FloorHeight', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorFloorHeight_R, @TScriptGameImports.TRTLSectorFloorHeight_W);
+  LSectorClass.AddProperty('CeilingHeight', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorCeilingHeight_R, @TScriptGameImports.TRTLSectorCeilingHeight_W);
+  LSectorClass.AddProperty('FloorPicture', 'string', iptRW, @TScriptGameImports.TRTLSectorFloorPicture_R, @TScriptGameImports.TRTLSectorFloorPicture_W);
+  LSectorClass.AddProperty('CeilingPicture', 'string', iptRW, @TScriptGameImports.TRTLSectorCeilingPicture_R, @TScriptGameImports.TRTLSectorCeilingPicture_W);
+  LSectorClass.AddProperty('LightLevel', 'Integer', iptRW, @TScriptGameImports.TRTLSectorLightLevel_R, @TScriptGameImports.TRTLSectorLightLevel_W);
+  LSectorClass.AddProperty('Special', 'Integer', iptR, @TScriptGameImports.TRTLSectorSpecial_R, nil);
+  LSectorClass.AddProperty('Tag', 'Integer', iptRW, @TScriptGameImports.TRTLSectorTag_R, @TScriptGameImports.TRTLSectorTag_W);
+  LSectorClass.AddProperty('Actors', 'TActorArray', iptR, @TScriptGameImports.TRTLSectorActors_R, nil);
+  LSectorClass.AddProperty('NumActors', 'Integer', iptR, @TScriptGameImports.TRTLSectorNumActors_R, nil);
+  LSectorClass.AddProperty('Lines', 'TIntegerArray', iptR, @TScriptGameImports.TRTLSectorLines_R, nil);
+  LSectorClass.AddProperty('NumLines', 'Integer', iptR, @TScriptGameImports.TRTLSectorNumLines_R, nil);
+  LSectorClass.AddProperty('FloorXOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorFloorXOffset_R, @TScriptGameImports.TRTLSectorFloorXOffset_W, [sgDoom, sgStrife]);
+  LSectorClass.AddProperty('FloorYOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorFloorYOffset_R, @TScriptGameImports.TRTLSectorFloorYOffset_W, [sgDoom, sgStrife]);
+  LSectorClass.AddProperty('CeilingXOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorCeilingXOffset_R, @TScriptGameImports.TRTLSectorCeilingXOffset_W, [sgDoom, sgStrife]);
+  LSectorClass.AddProperty('CeilingYOffset', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorCeilingYOffset_R, @TScriptGameImports.TRTLSectorCeilingYOffset_W, [sgDoom, sgStrife]);
+  LSectorClass.AddProperty('MidSector', '!TSector', iptR, @TScriptGameImports.TRTLSectorMidSector_R, nil);
+  LSectorClass.AddProperty('SlopeSector', '!TSector', iptR, @TScriptGameImports.TRTLSectorSlopeSector_R, nil);
+  LSectorClass.AddProperty('ID', 'Integer', iptR, @TScriptGameImports.TRTLSectorID_R, nil);
+  LSectorClass.AddProperty('FloorAngle', 'angle_t', iptRW, @TScriptGameImports.TRTLSectorFloorAngle_R, @TScriptGameImports.TRTLSectorFloorAngle_W);
+  LSectorClass.AddProperty('FloorAngleX', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorFloorAngleX_R, @TScriptGameImports.TRTLSectorFloorAngleX_W);
+  LSectorClass.AddProperty('FloorAngleY', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorFloorAngleY_R, @TScriptGameImports.TRTLSectorFloorAngleY_W);
+  LSectorClass.AddProperty('CeilingAngle', 'angle_t', iptRW, @TScriptGameImports.TRTLSectorCeilingAngle_R, @TScriptGameImports.TRTLSectorCeilingAngle_W);
+  LSectorClass.AddProperty('CeilingAngleX', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorCeilingAngleX_R, @TScriptGameImports.TRTLSectorCeilingAngleX_W);
+  LSectorClass.AddProperty('CeilingAngleY', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorCeilingAngleY_R, @TScriptGameImports.TRTLSectorCeilingAngleY_W);
+  LSectorClass.AddProperty('RippleFloor', 'boolean', iptRW, @TScriptGameImports.TRTLSectorRippleFloor_R, @TScriptGameImports.TRTLSectorRippleFloor_W);
+  LSectorClass.AddProperty('RippleCeiling', 'boolean', iptRW, @TScriptGameImports.TRTLSectorRippleCeiling_R, @TScriptGameImports.TRTLSectorRippleCeiling_W);
+  LSectorClass.AddProperty('Interpolate', 'boolean', iptRW, @TScriptGameImports.TRTLSectorInterpolate_R, @TScriptGameImports.TRTLSectorInterpolate_W);
+  LSectorClass.AddProperty('Fog', 'boolean', iptRW, @TScriptGameImports.TRTLSectorFog_R, @TScriptGameImports.TRTLSectorFog_W);
+  LSectorClass.AddProperty('Gravity', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorGravity_R, @TScriptGameImports.TRTLSectorGravity_W);
+  LSectorClass.AddProperty('WindThrust', 'fixed_t', iptRW, @TScriptGameImports.TRTLSectorWindThrust_R, @TScriptGameImports.TRTLSectorWindThrust_W);
+  LSectorClass.AddProperty('WindAngle', 'angle_t', iptRW, @TScriptGameImports.TRTLSectorWindAngle_R, @TScriptGameImports.TRTLSectorWindAngle_W);
+  LSectorClass.AddMethod('procedure PlaySound(const snd: string);', 'PlaySound', @TRTLSector.PlaySound);
+  LSectorClass.AddMethod('procedure MoveZ(const dz: fixed_t);', 'MoveZ', @TRTLSector.MoveZ);
+  LSectorClass.AddMethod('procedure SetFloorSlope(const x1, y1, z1: fixed_t; const x2, y2, z2: fixed_t; const x3, y3, z3: fixed_t);', 'SetFloorSlope', @TRTLSector.SetFloorSlope);
+  LSectorClass.AddMethod('procedure SetCeilingSlope(const x1, y1, z1: fixed_t; const x2, y2, z2: fixed_t; const x3, y3, z3: fixed_t);', 'SetCeilingSlope', @TRTLSector.SetCeilingSlope);
 
-  csectors.AddProperty('Sector', '!TSector Integer', iptR, @TRTLSectorsSector_R, nil);
-  csectors.AddDefaultProperty('Sector');
-  csectors.AddProperty('Count', 'Integer', iptR, @TRTLSectorsCount_R, nil);
+  LSectorsClass.AddProperty('Sector', '!TSector Integer', iptR, @TScriptGameImports.TRTLSectorsSector_R, nil);
+  LSectorsClass.AddDefaultProperty('Sector');
+  LSectorsClass.AddProperty('Count', 'Integer', iptR, @TScriptGameImports.TRTLSectorsCount_R, nil);
 
-  cmobjinfoitem.AddProperty('Name', 'string', iptR, @TRTLMobjInfoItemName_R, nil);
-  cmobjinfoitem.AddProperty('Name2', 'string', iptR, @TRTLMobjInfoItemName2_R, nil,
+  LMobjInfoItemClass.AddProperty('Name', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemName_R, nil);
+  LMobjInfoItemClass.AddProperty('Name2', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemName2_R, nil,
     SCRIPT_ALL_GAMES, [sgStrife]);
-  cmobjinfoitem.AddProperty('InheritsFrom', 'Integer', iptR, @TRTLMobjInfoItemInheritsFrom_R, nil);
-  cmobjinfoitem.AddProperty('DoomEdNum', 'Integer', iptR, @TRTLMobjInfoItemDoomEdNum_R, nil);
-  cmobjinfoitem.AddProperty('SpawnState', 'Integer', iptR, @TRTLMobjInfoItemSpawnState_R, nil);
-  cmobjinfoitem.AddProperty('SpawnHealth', 'Integer', iptR, @TRTLMobjInfoItemSpawnHealth_R, nil);
-  cmobjinfoitem.AddProperty('SeeState', 'Integer', iptR, @TRTLMobjInfoItemSeeState_R, nil);
-  cmobjinfoitem.AddProperty('SeeSound', 'string', iptR, @TRTLMobjInfoItemSeeSound_R, nil);
-  cmobjinfoitem.AddProperty('ReactionTime', 'Integer', iptR, @TRTLMobjInfoItemReactionTime_R, nil);
-  cmobjinfoitem.AddProperty('AttackSound', 'string', iptR, @TRTLMobjInfoItemAttackSound_R, nil);
-  cmobjinfoitem.AddProperty('PainState', 'Integer', iptR, @TRTLMobjInfoItemPainState_R, nil);
-  cmobjinfoitem.AddProperty('PainChance', 'Integer', iptR, @TRTLMobjInfoItemPainChance_R, nil);
-  cmobjinfoitem.AddProperty('PainSound', 'string', iptR, @TRTLMobjInfoItemPainSound_R, nil);
-  cmobjinfoitem.AddProperty('MeleeState', 'Integer', iptR, @TRTLMobjInfoItemMeleeState_R, nil);
-  cmobjinfoitem.AddProperty('MissileState', 'Integer', iptR, @TRTLMobjInfoItemMissileState_R, nil);
-  cmobjinfoitem.AddProperty('DeathState', 'Integer', iptR, @TRTLMobjInfoItemDeathState_R, nil);
-  cmobjinfoitem.AddProperty('XdeathState', 'Integer', iptR, @TRTLMobjInfoItemXdeathState_R, nil);
-  cmobjinfoitem.AddProperty('DeathSound', 'string', iptR, @TRTLMobjInfoItemDeathSound_R, nil);
-  cmobjinfoitem.AddProperty('Speed', 'Integer', iptR, @TRTLMobjInfoItemSpeed_R, nil);
-  cmobjinfoitem.AddProperty('Radius', 'Integer', iptR, @TRTLMobjInfoItemRadius_R, nil);
-  cmobjinfoitem.AddProperty('Height', 'Integer', iptR, @TRTLMobjInfoItemHeight_R, nil);
-  cmobjinfoitem.AddProperty('Mass', 'Integer', iptR, @TRTLMobjInfoItemMass_R, nil);
-  cmobjinfoitem.AddProperty('Damage', 'Integer', iptR, @TRTLMobjInfoItemDamage_R, nil);
-  cmobjinfoitem.AddProperty('ActiveSound', 'string', iptR, @TRTLMobjInfoItemActiveSound_R, nil);
-  cmobjinfoitem.AddProperty('Flag', 'Boolean Integer', iptR, @TRTLMobjInfoItemFlag_R, nil);
-  cmobjinfoitem.AddProperty('RaiseState', 'Integer', iptR, @TRTLMobjInfoItemRaiseState_R, nil);
-  cmobjinfoitem.AddProperty('CustomSound1', 'string', iptR, @TRTLMobjInfoItemCustomSound1_R, nil);
-  cmobjinfoitem.AddProperty('CustomSound2', 'string', iptR, @TRTLMobjInfoItemCustomSound2_R, nil);
-  cmobjinfoitem.AddProperty('CustomSound3', 'string', iptR, @TRTLMobjInfoItemCustomSound3_R, nil);
-  cmobjinfoitem.AddProperty('MeleeSound', 'string', iptR, @TRTLMobjInfoItemMeleeSound_R, nil);
-  cmobjinfoitem.AddProperty('DropItem', 'Integer', iptR, @TRTLMobjInfoItemDropItem_R, nil);
-  cmobjinfoitem.AddProperty('MissileType', 'Integer', iptR, @TRTLMobjInfoItemMissileType_R, nil);
-  cmobjinfoitem.AddProperty('ExplosionDamage', 'Integer', iptR, @TRTLMobjInfoItemExplosionDamage_R, nil);
-  cmobjinfoitem.AddProperty('ExplosionRadius', 'Integer', iptR, @TRTLMobjInfoItemExplosionRadius_R, nil);
-  cmobjinfoitem.AddProperty('MeleeDamage', 'Integer', iptR, @TRTLMobjInfoItemMeleeDamage_R, nil);
-  cmobjinfoitem.AddProperty('RenderStyle', 'Integer', iptR, @TRTLMobjInfoItemRenderStyle_R, nil);
-  cmobjinfoitem.AddProperty('Alpha', 'Integer', iptR, @TRTLMobjInfoItemAlpha_R, nil);
-  cmobjinfoitem.AddProperty('HealState', 'Integer', iptR, @TRTLMobjInfoItemHealState_R, nil);
-  cmobjinfoitem.AddProperty('CrashState', 'Integer', iptR, @TRTLMobjInfoItemCrashState_R, nil);
-  cmobjinfoitem.AddProperty('CrushState', 'Integer', iptR, @TRTLMobjInfoItemCrushState_R, nil);
-  cmobjinfoitem.AddProperty('InteractState', 'Integer', iptR, @TRTLMobjInfoItemInteractState_R, nil);
-  cmobjinfoitem.AddProperty('MissileHeight', 'Integer', iptR, @TRTLMobjInfoItemMissileHeight_R, nil);
-  cmobjinfoitem.AddProperty('VSpeed', 'Integer', iptR, @TRTLMobjInfoItemVSpeed_R, nil);
-  cmobjinfoitem.AddProperty('MinMissileChance', 'Integer', iptR, @TRTLMobjInfoItemMinMissileChance_R, nil);
-  cmobjinfoitem.AddProperty('PushFactor', 'Integer', iptR, @TRTLMobjInfoItemPushFactor_R, nil);
-  cmobjinfoitem.AddProperty('Scale', 'Integer', iptR, @TRTLMobjInfoItemScale_R, nil);
-  cmobjinfoitem.AddProperty('Gravity', 'Integer', iptR, @TRTLMobjInfoItemGravity_R, nil);
-  cmobjinfoitem.AddProperty('FloatSpeed', 'Integer', iptR, @TRTLMobjInfoItemFloatSpeed_R, nil);
-  cmobjinfoitem.AddProperty('NormalSpeed', 'Integer', iptR, @TRTLMobjInfoItemNormalSpeed_R, nil);
-  cmobjinfoitem.AddProperty('FastSpeed', 'Integer', iptR, @TRTLMobjInfoItemFastSpeed_R, nil);
-  cmobjinfoitem.AddProperty('Obituary', 'String', iptR, @TRTLMobjInfoItemObituary_R, nil);
-  cmobjinfoitem.AddProperty('HitObituary', 'String', iptR, @TRTLMobjInfoItemHitObituary_R, nil);
-  cmobjinfoitem.AddProperty('Gender', 'Integer', iptR, @TRTLMobjInfoItemGender_R, nil);
-  cmobjinfoitem.AddProperty('MeleeRange', 'Integer', iptR, @TRTLMobjInfoItemMeleeRange_R, nil);
-  cmobjinfoitem.AddProperty('MaxStepHeight', 'Integer', iptR, @TRTLMobjInfoItemMaxStepHeight_R, nil);
-  cmobjinfoitem.AddProperty('MaxDropOffHeight', 'Integer', iptR, @TRTLMobjInfoItemMaxDropOffHeight_R, nil);
-  cmobjinfoitem.AddProperty('GibHealth', 'Integer', iptR, @TRTLMobjInfoItemGibHealth_R, nil);
-  cmobjinfoitem.AddProperty('MaxTargetRange', 'Integer', iptR, @TRTLMobjInfoItemMaxTargetRange_R, nil);
-  cmobjinfoitem.AddProperty('WeaveIndexXY', 'Integer', iptR, @TRTLMobjInfoItemWeaveIndexXY_R, nil);
-  cmobjinfoitem.AddProperty('WeaveIndexZ', 'Integer', iptR, @TRTLMobjInfoItemWeaveIndexZ_R, nil);
-  cmobjinfoitem.AddProperty('Friction', 'Integer', iptR, @TRTLMobjInfoItemFriction_R, nil);
-  cmobjinfoitem.AddProperty('SpriteDX', 'Integer', iptR, @TRTLMobjInfoItemSpriteDX_R, nil);
-  cmobjinfoitem.AddProperty('SpriteDY', 'Integer', iptR, @TRTLMobjInfoItemSpriteDY_R, nil);
-  cmobjinfoitem.AddProperty('InfightingGroup', 'Integer', iptRW, @TRTLMobjInfoItemInfightingGroup_R, nil);
-  cmobjinfoitem.AddProperty('ProjectileGroup', 'Integer', iptRW, @TRTLMobjInfoItemProjectileGroup_R, nil);
-  cmobjinfoitem.AddProperty('SplashGroup', 'Integer', iptRW, @TRTLMobjInfoItemSplashGroup_R, nil);
-  cmobjinfoitem.AddProperty('RipSound', 'string', iptRW, @TRTLMobjInfoItemRipSound_R, nil);
-  cmobjinfoitem.AddProperty('MeleeThreshold', 'Integer', iptRW, @TRTLMobjInfoItemMeleeThreshold_R, nil);
+  LMobjInfoItemClass.AddProperty('InheritsFrom', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemInheritsFrom_R, nil);
+  LMobjInfoItemClass.AddProperty('DoomEdNum', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemDoomEdNum_R, nil);
+  LMobjInfoItemClass.AddProperty('SpawnState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemSpawnState_R, nil);
+  LMobjInfoItemClass.AddProperty('SpawnHealth', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemSpawnHealth_R, nil);
+  LMobjInfoItemClass.AddProperty('SeeState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemSeeState_R, nil);
+  LMobjInfoItemClass.AddProperty('SeeSound', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemSeeSound_R, nil);
+  LMobjInfoItemClass.AddProperty('ReactionTime', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemReactionTime_R, nil);
+  LMobjInfoItemClass.AddProperty('AttackSound', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemAttackSound_R, nil);
+  LMobjInfoItemClass.AddProperty('PainState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemPainState_R, nil);
+  LMobjInfoItemClass.AddProperty('PainChance', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemPainChance_R, nil);
+  LMobjInfoItemClass.AddProperty('PainSound', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemPainSound_R, nil);
+  LMobjInfoItemClass.AddProperty('MeleeState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMeleeState_R, nil);
+  LMobjInfoItemClass.AddProperty('MissileState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMissileState_R, nil);
+  LMobjInfoItemClass.AddProperty('DeathState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemDeathState_R, nil);
+  LMobjInfoItemClass.AddProperty('XdeathState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemXdeathState_R, nil);
+  LMobjInfoItemClass.AddProperty('DeathSound', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemDeathSound_R, nil);
+  LMobjInfoItemClass.AddProperty('Speed', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemSpeed_R, nil);
+  LMobjInfoItemClass.AddProperty('Radius', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemRadius_R, nil);
+  LMobjInfoItemClass.AddProperty('Height', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemHeight_R, nil);
+  LMobjInfoItemClass.AddProperty('Mass', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMass_R, nil);
+  LMobjInfoItemClass.AddProperty('Damage', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemDamage_R, nil);
+  LMobjInfoItemClass.AddProperty('ActiveSound', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemActiveSound_R, nil);
+  LMobjInfoItemClass.AddProperty('Flag', 'Boolean Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemFlag_R, nil);
+  LMobjInfoItemClass.AddProperty('RaiseState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemRaiseState_R, nil);
+  LMobjInfoItemClass.AddProperty('CustomSound1', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemCustomSound1_R, nil);
+  LMobjInfoItemClass.AddProperty('CustomSound2', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemCustomSound2_R, nil);
+  LMobjInfoItemClass.AddProperty('CustomSound3', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemCustomSound3_R, nil);
+  LMobjInfoItemClass.AddProperty('MeleeSound', 'string', iptR, @TScriptGameImports.TRTLMobjInfoItemMeleeSound_R, nil);
+  LMobjInfoItemClass.AddProperty('DropItem', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemDropItem_R, nil);
+  LMobjInfoItemClass.AddProperty('MissileType', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMissileType_R, nil);
+  LMobjInfoItemClass.AddProperty('ExplosionDamage', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemExplosionDamage_R, nil);
+  LMobjInfoItemClass.AddProperty('ExplosionRadius', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemExplosionRadius_R, nil);
+  LMobjInfoItemClass.AddProperty('MeleeDamage', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMeleeDamage_R, nil);
+  LMobjInfoItemClass.AddProperty('RenderStyle', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemRenderStyle_R, nil);
+  LMobjInfoItemClass.AddProperty('Alpha', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemAlpha_R, nil);
+  LMobjInfoItemClass.AddProperty('HealState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemHealState_R, nil);
+  LMobjInfoItemClass.AddProperty('CrashState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemCrashState_R, nil);
+  LMobjInfoItemClass.AddProperty('CrushState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemCrushState_R, nil);
+  LMobjInfoItemClass.AddProperty('InteractState', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemInteractState_R, nil);
+  LMobjInfoItemClass.AddProperty('MissileHeight', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMissileHeight_R, nil);
+  LMobjInfoItemClass.AddProperty('VSpeed', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemVSpeed_R, nil);
+  LMobjInfoItemClass.AddProperty('MinMissileChance', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMinMissileChance_R, nil);
+  LMobjInfoItemClass.AddProperty('PushFactor', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemPushFactor_R, nil);
+  LMobjInfoItemClass.AddProperty('Scale', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemScale_R, nil);
+  LMobjInfoItemClass.AddProperty('Gravity', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemGravity_R, nil);
+  LMobjInfoItemClass.AddProperty('FloatSpeed', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemFloatSpeed_R, nil);
+  LMobjInfoItemClass.AddProperty('NormalSpeed', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemNormalSpeed_R, nil);
+  LMobjInfoItemClass.AddProperty('FastSpeed', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemFastSpeed_R, nil);
+  LMobjInfoItemClass.AddProperty('Obituary', 'String', iptR, @TScriptGameImports.TRTLMobjInfoItemObituary_R, nil);
+  LMobjInfoItemClass.AddProperty('HitObituary', 'String', iptR, @TScriptGameImports.TRTLMobjInfoItemHitObituary_R, nil);
+  LMobjInfoItemClass.AddProperty('Gender', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemGender_R, nil);
+  LMobjInfoItemClass.AddProperty('MeleeRange', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMeleeRange_R, nil);
+  LMobjInfoItemClass.AddProperty('MaxStepHeight', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMaxStepHeight_R, nil);
+  LMobjInfoItemClass.AddProperty('MaxDropOffHeight', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMaxDropOffHeight_R, nil);
+  LMobjInfoItemClass.AddProperty('GibHealth', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemGibHealth_R, nil);
+  LMobjInfoItemClass.AddProperty('MaxTargetRange', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemMaxTargetRange_R, nil);
+  LMobjInfoItemClass.AddProperty('WeaveIndexXY', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemWeaveIndexXY_R, nil);
+  LMobjInfoItemClass.AddProperty('WeaveIndexZ', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemWeaveIndexZ_R, nil);
+  LMobjInfoItemClass.AddProperty('Friction', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemFriction_R, nil);
+  LMobjInfoItemClass.AddProperty('SpriteDX', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemSpriteDX_R, nil);
+  LMobjInfoItemClass.AddProperty('SpriteDY', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoItemSpriteDY_R, nil);
+  LMobjInfoItemClass.AddProperty('InfightingGroup', 'Integer', iptRW, @TScriptGameImports.TRTLMobjInfoItemInfightingGroup_R, nil);
+  LMobjInfoItemClass.AddProperty('ProjectileGroup', 'Integer', iptRW, @TScriptGameImports.TRTLMobjInfoItemProjectileGroup_R, nil);
+  LMobjInfoItemClass.AddProperty('SplashGroup', 'Integer', iptRW, @TScriptGameImports.TRTLMobjInfoItemSplashGroup_R, nil);
+  LMobjInfoItemClass.AddProperty('RipSound', 'string', iptRW, @TScriptGameImports.TRTLMobjInfoItemRipSound_R, nil);
+  LMobjInfoItemClass.AddProperty('MeleeThreshold', 'Integer', iptRW, @TScriptGameImports.TRTLMobjInfoItemMeleeThreshold_R, nil);
 
-  cmobjinfo.AddProperty('Item', '!TMobjInfoItem integer', iptR, @TRTLMobjInfoItem_R, nil);
-  cmobjinfo.AddDefaultProperty('Item');
-  cmobjinfo.AddProperty('Count', 'Integer', iptR, @TRTLMobjInfoCount_R, nil);
+  LMobjInfoClass.AddProperty('Item', '!TMobjInfoItem integer', iptR, @TScriptGameImports.TRTLMobjInfoItem_R, nil);
+  LMobjInfoClass.AddDefaultProperty('Item');
+  LMobjInfoClass.AddProperty('Count', 'Integer', iptR, @TScriptGameImports.TRTLMobjInfoCount_R, nil);
 
-  cactors.AddVariable('Actors',
+  LActorsClass.AddVariable('Actors',
     function: TObject
     begin
       Result := rtlactors;
     end);
-  cvertexes.AddVariable('Vertexes',
+  LVertexesClass.AddVariable('Vertexes',
     function: TObject
     begin
       Result := rtlvertexes;
     end);
-  csides.AddVariable('Sides',
+  LSidesClass.AddVariable('Sides',
     function: TObject
     begin
       Result := rtlsides;
     end);
-  clines.AddVariable('Lines',
+  LLinesClass.AddVariable('Lines',
     function: TObject
     begin
       Result := rtllines;
     end);
-  csectors.AddVariable('Sectors',
+  LSectorsClass.AddVariable('Sectors',
     function: TObject
     begin
       Result := rtlsectors;
     end);
-  cmobjinfo.AddVariable('MobjInfo',
+  LMobjInfoClass.AddVariable('MobjInfo',
     function: TObject
     begin
       Result := rtlmobjinfo;
     end);
+end;
+
+procedure PS_DescribeGameClasses(const ACatalog: IScriptClassCatalog);
+begin
+  TScriptGameImports.PS_DescribeGameClasses(ACatalog);
 end;
 
 //==============================================================================
@@ -4172,7 +4615,7 @@ end;
 // PS_InitGameImport
 //
 //==============================================================================
-procedure PS_InitGameImport;
+class procedure TScriptGameImports.PS_InitGameImport;
 begin
   rtlactors := TRTLActors.Create;
   rtlvertexes := TRTLVertexes.Create;
@@ -4182,12 +4625,17 @@ begin
   rtlmobjinfo := TRTLMobjInfo.Create;
 end;
 
+procedure PS_InitGameImport;
+begin
+  TScriptGameImports.PS_InitGameImport;
+end;
+
 //==============================================================================
 //
 // PS_ShutDownGameImport
 //
 //==============================================================================
-procedure PS_ShutDownGameImport;
+class procedure TScriptGameImports.PS_ShutDownGameImport;
 begin
   rtlactors.Free;
   rtlvertexes.Free;
@@ -4195,6 +4643,11 @@ begin
   rtllines.Free;
   rtlsectors.Free;
   rtlmobjinfo.Free;
+end;
+
+procedure PS_ShutDownGameImport;
+begin
+  TScriptGameImports.PS_ShutDownGameImport;
 end;
 
 end.
