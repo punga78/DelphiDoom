@@ -856,7 +856,7 @@ begin
     begin
       if changexy then
       begin
-        if not P_TryMove(mobj, mobj.x + xfrac, mobj.y + yfrac) then
+        if not TMapBaseRoutines.P_TryMove(mobj, mobj.x + xfrac, mobj.y + yfrac) then
         begin // Blocked move
           TMobjBaseRoutines.P_ExplodeMissile(mobj);
           exit;
@@ -2108,17 +2108,17 @@ var
 begin
   // see which target is to be aimed at
   an := source.angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+      slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
       if zaxisshift and (TMapAim.LineTarget = nil) then
       begin
@@ -2178,7 +2178,7 @@ begin
       MissileMobj.y := MissileMobj.y + _SHR1(MissileMobj.momy);
       MissileMobj.z := MissileMobj.z + _SHR1(MissileMobj.momz);
     end;
-    if not P_TryMove(MissileMobj, MissileMobj.x, MissileMobj.y) then
+    if not TMapBaseRoutines.P_TryMove(MissileMobj, MissileMobj.x, MissileMobj.y) then
     begin // Exploded immediately
       TMobjBaseRoutines.P_ExplodeMissile(MissileMobj);
       result := nil;
@@ -2205,15 +2205,15 @@ begin
 // see which target is to be aimed at
 //
   an := angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    slope := P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
+    slope := TMapBaseRoutines.P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      slope := P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
+      slope := TMapBaseRoutines.P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
       if zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := angle;
@@ -2265,15 +2265,15 @@ begin
 // see which target is to be aimed at
 //
   an := angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+      slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
       if zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := angle;
@@ -2579,17 +2579,17 @@ begin
     if BlockingMobj = nil then
     begin
       if not TLadderRoutines.P_LadderMove(mo) then
-        P_SlideMove(mo); // try to slide along it
+        TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
     end
     else
     begin // Slide against mobj
       //if(P_TryMove(mo, mo.x, mo.y+mo.momy))
-      if P_TryMove(mo, mo.x, ptryy) then
+      if TMapBaseRoutines.P_TryMove(mo, mo.x, ptryy) then
       begin
         mo.momx := 0;
       end
       //else if P_TryMove(mo, mo.x+mo.momx, mo.y))
-      else if P_TryMove(mo, ptryx, mo.y) then
+      else if TMapBaseRoutines.P_TryMove(mo, ptryx, mo.y) then
       begin
         mo.momy := 0;
       end
@@ -2823,7 +2823,7 @@ begin
   begin  // Handle Z momentum and gravity
     if ((mobj.player <> nil) and (G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2 and MF2_PASSMOBJ <> 0) then
     begin
-      onmo := P_CheckOnmobj(mobj);
+      onmo := TMapBaseRoutines.P_CheckOnmobj(mobj);
       if onmo = nil then
       begin
         TMobjBaseRoutines.P_ZMovement(mobj);

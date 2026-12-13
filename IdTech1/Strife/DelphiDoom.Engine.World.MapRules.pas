@@ -412,10 +412,10 @@ class procedure TMapGameRules.AfterRadiusAttack(spot: Pmobj_t; dist: fixed_t);
 begin
   // villsa [STRIFE] Send out 0 damage tracers to shatter nearby glass.
   spot.z := spot.z + 32 * FRACUNIT;
-  P_LineAttack(spot, 0,      dist, 1, 0);
-  P_LineAttack(spot, ANG90,  dist, 1, 0);
-  P_LineAttack(spot, ANG180, dist, 1, 0);
-  P_LineAttack(spot, ANG270, dist, 1, 0);
+  TMapBaseRoutines.P_LineAttack(spot, 0,      dist, 1, 0);
+  TMapBaseRoutines.P_LineAttack(spot, ANG90,  dist, 1, 0);
+  TMapBaseRoutines.P_LineAttack(spot, ANG180, dist, 1, 0);
+  TMapBaseRoutines.P_LineAttack(spot, ANG270, dist, 1, 0);
   spot.z := spot.z - 32 * FRACUNIT;
 end;
 
@@ -730,7 +730,7 @@ begin
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       // JVAL: Pushable things
-      P_PushByContact(thing);
+      TMapBaseRoutines.P_PushByContact(thing);
 
       TMapCheck.NumSpecHit := 0;
 
@@ -754,10 +754,10 @@ begin
   end;
 
   // JVAL: Pushable things
-  P_PushByContact(thing);
+  TMapBaseRoutines.P_PushByContact(thing);
 
   // check for special pickup
-  result := P_ContactPickup(thing);
+  result := TMapBaseRoutines.P_ContactPickup(thing);
 end;
 
 class function TMapGameRules.CanBePushed(thing: Pmobj_t): boolean;
@@ -1014,7 +1014,7 @@ begin
 
   for bx := xl to xh do
     for by := yl to yh do
-      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_CheckThing) then
+      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, TMapBaseRoutines.PIT_CheckThing) then
       begin
         TMapCheck.Thing.z := z;
         result := false;

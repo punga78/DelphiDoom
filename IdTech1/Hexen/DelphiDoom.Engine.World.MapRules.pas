@@ -1039,7 +1039,7 @@ begin
 
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
-      P_PushByContact(thing);
+      TMapBaseRoutines.P_PushByContact(thing);
 
       TMapCheck.NumSpecHit := 0;
 
@@ -1075,10 +1075,10 @@ begin
     exit;
   end;
 
-  P_PushByContact(thing);
+  TMapBaseRoutines.P_PushByContact(thing);
 
   // check for special pickup
-  result := P_ContactPickup(thing);
+  result := TMapBaseRoutines.P_ContactPickup(thing);
 end;
 
 class function TMapGameRules.CanBePushed(thing: Pmobj_t): boolean;

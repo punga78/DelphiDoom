@@ -355,7 +355,7 @@ begin
       begin
         n.visited := true;  // mark thing as processed
         if n.m_thing.flags and MF_NOBLOCKMAP = 0 then//jff 4/7/98 don't do these
-          PIT_ChangeSector(n.m_thing);    // process it
+          TMapBaseRoutines.PIT_ChangeSector(n.m_thing);    // process it
         break;
       end;
       n := n.m_snext;

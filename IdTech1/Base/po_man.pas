@@ -866,7 +866,7 @@ begin
   mobj.momy := mobj.momy + thrustY;
   if po.crush then
   begin
-    if not P_CheckPosition(mobj, mobj.x + thrustX, mobj.y + thrustY) then
+    if not TMapBaseRoutines.P_CheckPosition(mobj, mobj.x + thrustX, mobj.y + thrustY) then
       TInteractionRoutines.P_DamageMobj(mobj, nil, nil, 3);
   end;
 end;

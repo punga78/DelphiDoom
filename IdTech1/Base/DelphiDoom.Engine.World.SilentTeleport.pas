@@ -152,7 +152,7 @@ begin
           player := thing.player;
 
           // Attempt to teleport, aborting if blocked
-          if not P_TeleportMove(thing, m.x, m.y) then
+          if not TMapBaseRoutines.P_TeleportMove(thing, m.x, m.y) then
           begin
             result := 0;
             exit;
@@ -279,7 +279,7 @@ begin
       c := lineoutput.Cosine;
 
       // Attempt to teleport, aborting if blocked
-      if not P_TeleportMove(thing, x, y) then
+      if not TMapBaseRoutines.P_TeleportMove(thing, x, y) then
       begin
         result := 0;
         exit;

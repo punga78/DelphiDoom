@@ -840,10 +840,10 @@ begin
   damage := 3 + (P_Random and 3);
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  slope := P_AimLineAttack(player.mo, angle, mrange);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_SNOUTPUFF;
   PuffSpawned := nil;
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(SFX_PIG_ACTIVE1) + (P_Random and 1));
   if TMapAim.LineTarget <> nil then
   begin
@@ -912,10 +912,10 @@ begin
   for i := 0 to 15 do
   begin
     angle := pmo.angle + d_an;
-    slope := P_AimLineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player));
+    slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player));
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player), slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player), slope, damage);
       P_AdjustPlayerAngle(pmo);
       if (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) or (TMapAim.LineTarget.player <> nil) then
       begin
@@ -926,10 +926,10 @@ begin
       exit;
     end;
     angle := pmo.angle - d_an;
-    slope := P_AimLineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player));
+    slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player));
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player), slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player), slope, damage);
       P_AdjustPlayerAngle(pmo);
       if (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) or (TMapAim.LineTarget.player <> nil) then
       begin
@@ -945,8 +945,8 @@ begin
   // didn't find any targets in meleerange, so set to throw out a hammer
   PuffSpawned := nil;
   angle := pmo.angle;
-  slope := P_AimLineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player));
-  P_LineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player), slope, damage);
+  slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player));
+  TMapBaseRoutines.P_LineAttack(pmo, angle, TWeaponLocalActions.HAMMER_RANGE(player), slope, damage);
   if PuffSpawned <> nil then
   begin
     pmo.special1 := 0;
@@ -1371,7 +1371,7 @@ begin
   weaveXY := (weaveXY + 6) and 63;
   newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
   newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
   weaveZ := (weaveZ + 3) and 63;
   actor.z := actor.z + FloatBobOffsets[weaveZ] * 2;
@@ -1462,7 +1462,7 @@ begin
   for i := 0 to 15 do
   begin
     angle := pmo.angle + d_an;
-    slope := P_AimLineAttack(pmo, angle, 2 * mrange);
+    slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, 2 * mrange);
     if TMapAim.LineTarget <> nil then
     begin
       inc(player.mo.special1);
@@ -1472,7 +1472,7 @@ begin
         power := 6 * FRACUNIT;
         PuffType := MT_HAMMERPUFF;
       end;
-      P_LineAttack(pmo, angle, 2 * mrange, slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, 2 * mrange, slope, damage);
       if (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) or (TMapAim.LineTarget.player <> nil) then
         TCommonMovementActions.P_ThrustMobj(TMapAim.LineTarget, angle, power);
       P_AdjustPlayerAngle(pmo);
@@ -1480,7 +1480,7 @@ begin
       exit;
     end;
     angle := pmo.angle - d_an;
-    slope := P_AimLineAttack(pmo, angle, 2 * mrange);
+    slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, 2 * mrange);
     if TMapAim.LineTarget <> nil then
     begin
       inc(pmo.special1);
@@ -1490,7 +1490,7 @@ begin
         power := 6 * FRACUNIT;
         PuffType := MT_HAMMERPUFF;
       end;
-      P_LineAttack(pmo, angle, 2 * mrange, slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, 2 * mrange, slope, damage);
       if (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) or (TMapAim.LineTarget.player <> nil) then
         TCommonMovementActions.P_ThrustMobj(TMapAim.LineTarget, angle, power);
       P_AdjustPlayerAngle(pmo);
@@ -1503,8 +1503,8 @@ begin
   pmo.special1 := 0;
 
   angle := pmo.angle;
-  slope := P_AimLineAttack(pmo, angle, mrange);
-  P_LineAttack(pmo, angle, mrange, slope, damage);
+  slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, mrange);
+  TMapBaseRoutines.P_LineAttack(pmo, angle, mrange, slope, damage);
 
   punchdone;
 end;
@@ -1571,10 +1571,10 @@ begin
   for i := 0 to 15 do
   begin
     angle := pmo.angle + d_an;
-    slope := P_AimLineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player));
+    slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player));
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player), slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player), slope, damage);
       if (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) or (TMapAim.LineTarget.player <> nil) then
         TCommonMovementActions.P_ThrustMobj(TMapAim.LineTarget, angle, power);
       P_AdjustPlayerAngle(pmo);
@@ -1583,10 +1583,10 @@ begin
       exit;
     end;
     angle := pmo.angle - d_an;
-    slope := P_AimLineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player));
+    slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player));
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player), slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, TWeaponLocalActions.AXERANGE(player), slope, damage);
       if TMapAim.LineTarget.flags and MF_COUNTKILL <> 0 then
         TCommonMovementActions.P_ThrustMobj(TMapAim.LineTarget, angle, power);
       P_AdjustPlayerAngle(pmo);
@@ -1601,8 +1601,8 @@ begin
 
   angle := pmo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  slope := P_AimLineAttack(pmo, angle, mrange);
-  P_LineAttack(pmo, angle, mrange, slope, damage);
+  slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, mrange);
+  TMapBaseRoutines.P_LineAttack(pmo, angle, mrange, slope, damage);
 
   axedone;
 end;
@@ -1628,18 +1628,18 @@ begin
   for i := 0 to 15 do
   begin
     angle := player.mo.angle + d_an;
-    slope := P_AimLineAttack(player.mo, angle, 2 * mrange);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, 2 * mrange);
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(player.mo, angle, 2 * mrange, slope, damage);
+      TMapBaseRoutines.P_LineAttack(player.mo, angle, 2 * mrange, slope, damage);
       P_AdjustPlayerAngle(player.mo);
       exit;
     end;
     angle := player.mo.angle - d_an;
-    slope := P_AimLineAttack(player.mo, angle, 2 * mrange);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, 2 * mrange);
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(player.mo, angle, 2 * mrange, slope, damage);
+      TMapBaseRoutines.P_LineAttack(player.mo, angle, 2 * mrange, slope, damage);
       P_AdjustPlayerAngle(player.mo);
       exit;
     end;
@@ -1649,8 +1649,8 @@ begin
   player.mo.special1 := 0;
 
   angle := player.mo.angle;
-  slope := P_AimLineAttack(player.mo, angle, mrange);
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
 end;
 
 //==============================================================================
@@ -1677,10 +1677,10 @@ begin
   for i := 0 to 2 do
   begin
     angle := pmo.angle + d_an;
-    slope := P_AimLineAttack(pmo, angle, mrange);
+    slope := TMapBaseRoutines.P_AimLineAttack(pmo, angle, mrange);
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(pmo, angle, mrange, slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, mrange, slope, damage);
       pmo.angle := TRendererMain.R_PointToAngle2(pmo.x, pmo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
       if ((TMapAim.LineTarget.player <> nil) or (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0)) and
          (TMapAim.LineTarget.flags2 and (MF2_DORMANT + MF2_INVULNERABLE) = 0) then
@@ -1696,10 +1696,10 @@ begin
       break;
     end;
     angle := pmo.angle - d_an;
-    slope := P_AimLineAttack(player.mo, angle, mrange);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
     if TMapAim.LineTarget <> nil then
     begin
-      P_LineAttack(pmo, angle, mrange, slope, damage);
+      TMapBaseRoutines.P_LineAttack(pmo, angle, mrange, slope, damage);
       pmo.angle := TRendererMain.R_PointToAngle2(pmo.x, pmo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
       if (TMapAim.LineTarget.player <> nil) or (TMapAim.LineTarget.flags and MF_COUNTKILL <> 0) then
       begin
@@ -2129,7 +2129,7 @@ begin
   weaveXY := (weaveXY + (P_Random mod 5)) and 63;
   newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
   newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
   weaveZ := (weaveZ + (P_Random mod 5)) and 63;
   actor.z := actor.z + FloatBobOffsets[weaveZ] * 2;
@@ -2179,7 +2179,7 @@ begin
   begin
     an := TRendererMain.R_PointToAngle2(actor.x, actor.y, child.x, child.y) shr ANGLETOFINESHIFT;
     oldDistance := TMapUtilRoutines.P_AproxDistance(child.x - actor.x, child.y - actor.y);
-    if P_TryMove(child, actor.x + FixedMul(dist, finecosine[an]), actor.y + FixedMul(dist, finesine[an])) then
+    if TMapBaseRoutines.P_TryMove(child, actor.x + FixedMul(dist, finecosine[an]), actor.y + FixedMul(dist, finesine[an])) then
     begin
       newDistance := TMapUtilRoutines.P_AproxDistance(child.x - actor.x, child.y - actor.y) - FRACUNIT;
       if oldDistance < FRACUNIT then
@@ -2236,7 +2236,7 @@ begin
       exit;
     end;
 
-    if P_TryMove(actor,
+    if TMapBaseRoutines.P_TryMove(actor,
           parent.x - FixedMul(14 * FRACUNIT, finecosine[parent.angle shr ANGLETOFINESHIFT]),
           parent.y - FixedMul(14 * FRACUNIT, finesine[parent.angle shr ANGLETOFINESHIFT])) then
       actor.z := parent.z - 5 * FRACUNIT;
@@ -2305,7 +2305,7 @@ begin
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   for i := 0 to 15 do
   begin
-    P_AimLineAttack(pmo, angle, mrange);
+    TMapBaseRoutines.P_AimLineAttack(pmo, angle, mrange);
     if TMapAim.LineTarget <> nil then
     begin
       pmo.flags2 := pmo.flags2 or MF2_ICEDAMAGE;

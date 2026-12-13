@@ -450,7 +450,7 @@ begin
   oldFlags2 := pmo.flags2;
   TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER));
-  if not P_TestMobjLocation(mo) then
+  if not TMapBaseRoutines.P_TestMobjLocation(mo) then
   begin // Didn't fit
     TMobjBaseRoutines.P_RemoveMobj(mo);
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));

@@ -169,155 +169,162 @@ type
     class var YMove: fixed_t;
   end;
 
-//==============================================================================
-//
-// P_TeleportMove
-//
-//==============================================================================
-function P_TeleportMove(thing: Pmobj_t; x, y: fixed_t): boolean;
-
-//==============================================================================
-//
-// P_CheckPosition
-//
-//==============================================================================
-function P_CheckPosition(thing: Pmobj_t; x, y: fixed_t): boolean;
-
-//==============================================================================
-//
-// P_TryMove
-//
-//==============================================================================
-function P_TryMove(thing: Pmobj_t; x, y: fixed_t): boolean;
-
-//==============================================================================
-//
-// P_AimLineAttack
-//
-//==============================================================================
-function P_AimLineAttack(t1: Pmobj_t; angle: angle_t; distance: fixed_t; mask2_ex: integer = 0): fixed_t;
-
-//==============================================================================
-//
-// P_LineAttack
-//
-//==============================================================================
-procedure P_LineAttack(t1: Pmobj_t; angle: angle_t;
-  distance: fixed_t; slope: fixed_t; damage: integer);
-
-//==============================================================================
-//
-// P_UseLines
-//
-//==============================================================================
-procedure P_UseLines(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_RadiusAttack
-//
-//==============================================================================
-procedure P_RadiusAttack(spot: Pmobj_t; source: Pmobj_t; const damage: integer;
-  const distance: integer = 0; const dmsource: boolean = true);
-
-//==============================================================================
-//
-// P_RadiusAttackEx
-//
-//==============================================================================
-procedure P_RadiusAttackEx(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
-
-//==============================================================================
-//
-// P_RadiusAttackPlayer
-//
-//==============================================================================
-procedure P_RadiusAttackPlayer(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
-
-//==============================================================================
-//
-// PIT_ChangeSector
-//
-//==============================================================================
-function PIT_ChangeSector(thing: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_ChangeSector
-//
-//==============================================================================
-function P_ChangeSector(sector: Psector_t; crunch: boolean): boolean;
-
-//==============================================================================
-//
-// P_SlideMove
-//
-//==============================================================================
-procedure P_SlideMove(mo: Pmobj_t);
-
-//==============================================================================
-//
-// P_CheckOnmobj
-//
-//==============================================================================
-function P_CheckOnmobj(thing: Pmobj_t): Pmobj_t;
-
-//==============================================================================
-//
-// P_TestMobjLocation
-//
-//==============================================================================
-function P_TestMobjLocation(mobj: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_ThingsInSameZ
-//
-//==============================================================================
-function P_ThingsInSameZ(const A, B: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_ThingHeightClip
-//
-//==============================================================================
-function P_ThingHeightClip(thing: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_PushByContact
-// The moving thing pushes a thing that can be pushed (the last part of
-// PIT_CheckThing, and the ripper missiles)
-//
-//==============================================================================
-procedure P_PushByContact(thing: Pmobj_t);
-
-//==============================================================================
-//
-// P_ContactPickup
-// A special thing that is touched: picked up, or not; gives what
-// PIT_CheckThing gives (true when the thing does not block the move)
-//
-//==============================================================================
-function P_ContactPickup(thing: Pmobj_t): boolean;
-//==============================================================================
-//
-// PIT_CheckThing
-//
-//==============================================================================
-function PIT_CheckThing(thing: Pmobj_t): boolean;
-
 // (linetarget, attackrange, shootthing, shootz and la_damage are in TMapAim, and
 // floatok, spechit and ceilingline in TMapCheck)
 // If "TMapCheck.FloatOk" true, move would be ok
 // if within "TMapCheck.FloorZ - TMapCheck.CeilingZ".
 
-//==============================================================================
-//
-// P_SectorJumpOverhead
-//
-//==============================================================================
-function P_SectorJumpOverhead(const s: Psector_t; const p: Pplayer_t = nil): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TMapBaseRoutines = class sealed
+  strict private
+    class function PIT_StompThing(thing: Pmobj_t): boolean; static;
+    class function PIT_CheckLine(ld: Pline_t): boolean; static;
+    class function PIT_CheckLineTM(ld: Pline_t): boolean; static;
+    class procedure P_FakeZMovement(mo: Pmobj_t); static;
+    class function PIT_CheckOnmobjZ(thing: Pmobj_t): boolean; static;
+    class procedure P_HitSlideLine(ld: Pline_t); static;
+    class function PTR_SlideTraverse(intr: Pintercept_t): boolean; static;
+    class function PTR_AimTraverse(intr: Pintercept_t): boolean; static;
+    class function PTR_ShootTraverse(intr: Pintercept_t): boolean; static;
+    class function PTR_UseTraverse(intr: Pintercept_t): boolean; static;
+    class function PTR_UseThingTraverse(intr: Pintercept_t): boolean; static;
+    class function PIT_RadiusAttack(thing: Pmobj_t): boolean; static;
+    class function PIT_RadiusAttackPlayer(thing: Pmobj_t): boolean; static;
+    class procedure P_DoChangeSector(sector: Psector_t; crunch: boolean); static;
+  public
+    //==============================================================================
+    //
+    // P_TeleportMove
+    //
+    //==============================================================================
+    class function P_TeleportMove(thing: Pmobj_t; x, y: fixed_t): boolean; static;
+    //==============================================================================
+    //
+    // P_CheckPosition
+    //
+    //==============================================================================
+    class function P_CheckPosition(thing: Pmobj_t; x, y: fixed_t): boolean; static;
+    //==============================================================================
+    //
+    // P_TryMove
+    //
+    //==============================================================================
+    class function P_TryMove(thing: Pmobj_t; x, y: fixed_t): boolean; static;
+    //==============================================================================
+    //
+    // P_AimLineAttack
+    //
+    //==============================================================================
+    class function P_AimLineAttack(t1: Pmobj_t; angle: angle_t; distance: fixed_t; mask2_ex: integer = 0): fixed_t; static;
+    //==============================================================================
+    //
+    // P_LineAttack
+    //
+    //==============================================================================
+    class procedure P_LineAttack(t1: Pmobj_t; angle: angle_t;
+      distance: fixed_t; slope: fixed_t; damage: integer); static;
+    //==============================================================================
+    //
+    // P_UseLines
+    //
+    //==============================================================================
+    class procedure P_UseLines(player: Pplayer_t); static;
+    //==============================================================================
+    //
+    // P_RadiusAttack
+    //
+    //==============================================================================
+    class procedure P_RadiusAttack(spot: Pmobj_t; source: Pmobj_t; const damage: integer;
+      const distance: integer = 0; const dmsource: boolean = true); static;
+    //==============================================================================
+    //
+    // P_RadiusAttackEx
+    //
+    //==============================================================================
+    class procedure P_RadiusAttackEx(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer); static;
+    //==============================================================================
+    //
+    // P_RadiusAttackPlayer
+    //
+    //==============================================================================
+    class procedure P_RadiusAttackPlayer(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer); static;
+    //==============================================================================
+    //
+    // PIT_ChangeSector
+    //
+    //==============================================================================
+    class function PIT_ChangeSector(thing: Pmobj_t): boolean; static;
+    //==============================================================================
+    //
+    // P_ChangeSector
+    //
+    //==============================================================================
+    class function P_ChangeSector(sector: Psector_t; crunch: boolean): boolean; static;
+    //==============================================================================
+    //
+    // P_SlideMove
+    //
+    //==============================================================================
+    class procedure P_SlideMove(mo: Pmobj_t); static;
+    //==============================================================================
+    //
+    // P_CheckOnmobj
+    //
+    //==============================================================================
+    class function P_CheckOnmobj(thing: Pmobj_t): Pmobj_t; static;
+    //==============================================================================
+    //
+    // P_TestMobjLocation
+    //
+    //==============================================================================
+    class function P_TestMobjLocation(mobj: Pmobj_t): boolean; static;
+    //==============================================================================
+    //
+    // P_ThingsInSameZ
+    //
+    //==============================================================================
+    class function P_ThingsInSameZ(const A, B: Pmobj_t): boolean; static;
+    //==============================================================================
+    //
+    // P_ThingHeightClip
+    //
+    //==============================================================================
+    class function P_ThingHeightClip(thing: Pmobj_t): boolean; static;
+    //==============================================================================
+    //
+    // P_PushByContact
+    // The moving thing pushes a thing that can be pushed (the last part of
+    // PIT_CheckThing, and the ripper missiles)
+    //
+    //==============================================================================
+    class procedure P_PushByContact(thing: Pmobj_t); static;
+    //==============================================================================
+    //
+    // P_ContactPickup
+    // A special thing that is touched: picked up, or not; gives what
+    // PIT_CheckThing gives (true when the thing does not block the move)
+    //
+    //==============================================================================
+    class function P_ContactPickup(thing: Pmobj_t): boolean; static;
+    //==============================================================================
+    //
+    // PIT_CheckThing
+    //
+    //==============================================================================
+    class function PIT_CheckThing(thing: Pmobj_t): boolean; static;
+    //==============================================================================
+    //
+    // P_SectorJumpOverhead
+    //
+    //==============================================================================
+    class function P_SectorJumpOverhead(const s: Psector_t; const p: Pplayer_t = nil): integer; static;
+  end;
+
 
 implementation
 
@@ -357,7 +364,7 @@ uses
 // PIT_StompThing
 //
 //==============================================================================
-function PIT_StompThing(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_StompThing(thing: Pmobj_t): boolean;
 var
   blockdist: fixed_t;
 begin
@@ -436,7 +443,7 @@ end;
 // P_TeleportMove
 //
 //==============================================================================
-function P_TeleportMove(thing: Pmobj_t; x, y: fixed_t): boolean;
+class function TMapBaseRoutines.P_TeleportMove(thing: Pmobj_t; x, y: fixed_t): boolean;
 var
   xl: integer;
   xh: integer;
@@ -496,7 +503,7 @@ begin
 
   for bx := xl to xh do
     for by := yl to yh do
-      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_StompThing) then
+      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, TMapBaseRoutines.PIT_StompThing) then
       begin
         result := false;
         exit;
@@ -532,7 +539,7 @@ end;
 // Adjusts TMapCheck.FloorZ and TMapCheck.CeilingZ as lines are contacted
 //
 //==============================================================================
-function PIT_CheckLine(ld: Pline_t): boolean;
+class function TMapBaseRoutines.PIT_CheckLine(ld: Pline_t): boolean;
 begin
   if (TMapCheck.BBox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
      (TMapCheck.BBox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
@@ -620,7 +627,7 @@ end;
 // JVAL: Slopes
 //
 //==============================================================================
-function PIT_CheckLineTM(ld: Pline_t): boolean;
+class function TMapBaseRoutines.PIT_CheckLineTM(ld: Pline_t): boolean;
 begin
   if (TMapCheck.BBox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
      (TMapCheck.BBox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
@@ -717,7 +724,7 @@ end;
 // P_ThingsInSameZ
 //
 //==============================================================================
-function P_ThingsInSameZ(const A, B: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_ThingsInSameZ(const A, B: Pmobj_t): boolean;
 var
   Az1, Az2, Bz1, Bz2: fixed_t;
 
@@ -775,7 +782,7 @@ end;
 // P_PushByContact
 //
 //==============================================================================
-procedure P_PushByContact(thing: Pmobj_t);
+class procedure TMapBaseRoutines.P_PushByContact(thing: Pmobj_t);
 var
   pushfactor: fixed_t;
 begin
@@ -800,7 +807,7 @@ end;
 // P_ContactPickup
 //
 //==============================================================================
-function P_ContactPickup(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_ContactPickup(thing: Pmobj_t): boolean;
 var
   solid: boolean;
 begin
@@ -823,7 +830,7 @@ end;
 // PIT_CheckThing
 //
 //==============================================================================
-function PIT_CheckThing(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_CheckThing(thing: Pmobj_t): boolean;
 var
   blockdist: fixed_t;
 begin
@@ -959,7 +966,7 @@ end;
 //  numspeciallines
 //
 //==============================================================================
-function P_CheckPosition(thing: Pmobj_t; x, y: fixed_t): boolean;
+class function TMapBaseRoutines.P_CheckPosition(thing: Pmobj_t; x, y: fixed_t): boolean;
 var
   xl: integer;
   xh: integer;
@@ -1076,7 +1083,7 @@ begin
   begin
     for bx := xl to xh do
       for by := yl to yh do
-        if not TMapUtilRoutines.P_BlockLinesIterator(bx, by, PIT_CheckLineTM) then // JVAL: Slopes
+        if not TMapUtilRoutines.P_BlockLinesIterator(bx, by, TMapBaseRoutines.PIT_CheckLineTM) then // JVAL: Slopes
         begin
           result := false;
           exit;
@@ -1086,7 +1093,7 @@ begin
   begin
     for bx := xl to xh do
       for by := yl to yh do
-        if not TMapUtilRoutines.P_BlockLinesIterator(bx, by, PIT_CheckLine) then
+        if not TMapUtilRoutines.P_BlockLinesIterator(bx, by, TMapBaseRoutines.PIT_CheckLine) then
         begin
           result := false;
           exit;
@@ -1103,7 +1110,7 @@ end;
 //     Fake the zmovement so that we can check if a move is legal
 //
 //==============================================================================
-procedure P_FakeZMovement(mo: Pmobj_t);
+class procedure TMapBaseRoutines.P_FakeZMovement(mo: Pmobj_t);
 var
   dist: integer;
   delta: integer;
@@ -1178,7 +1185,7 @@ end;
 // PIT_CheckOnmobjZ
 //
 //==============================================================================
-function PIT_CheckOnmobjZ(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_CheckOnmobjZ(thing: Pmobj_t): boolean;
 var
   blockdist: fixed_t;
 begin
@@ -1225,7 +1232,7 @@ end;
 //     Checks if the new Z position is legal
 //
 //==============================================================================
-function P_CheckOnmobj(thing: Pmobj_t): Pmobj_t;
+class function TMapBaseRoutines.P_CheckOnmobj(thing: Pmobj_t): Pmobj_t;
 var
   xl, xh, yl, yh, bx, by: integer;
   newsec: Psector_t;
@@ -1239,7 +1246,7 @@ begin
   TMapCheck.Thing := thing;
   TMapCheck.Flags := thing.flags;
   oldmo := thing^; // save the old mobj before the fake zmovement
-  P_FakeZMovement(TMapCheck.Thing);
+  TMapBaseRoutines.P_FakeZMovement(TMapCheck.Thing);
 
   TMapCheck.X := x;
   TMapCheck.Y := y;
@@ -1293,7 +1300,7 @@ begin
 
   for bx := xl to xh do
     for by := yl to yh do
-      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_CheckOnmobjZ) then
+      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, TMapBaseRoutines.PIT_CheckOnmobjZ) then
       begin
         TMapCheck.Thing^ := oldmo;
         result := TMapCheck.OnMobj;
@@ -1311,7 +1318,7 @@ end;
 // crossing special lines unless MF_TELEPORT is set.
 //
 //==============================================================================
-function P_TryMove(thing: Pmobj_t; x, y: fixed_t): boolean;
+class function TMapBaseRoutines.P_TryMove(thing: Pmobj_t; x, y: fixed_t): boolean;
 var
   oldx: fixed_t;
   oldy: fixed_t;
@@ -1547,7 +1554,7 @@ end;
 // and false will be returned.
 //
 //==============================================================================
-function P_ThingHeightClip(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_ThingHeightClip(thing: Pmobj_t): boolean;
 var
   onfloor: boolean;
 begin
@@ -1589,7 +1596,7 @@ end;
 // so that the next move will slide along the wall.
 //
 //==============================================================================
-procedure P_HitSlideLine(ld: Pline_t);
+class procedure TMapBaseRoutines.P_HitSlideLine(ld: Pline_t);
 var
   side: integer;
   lineangle: angle_t;
@@ -1644,7 +1651,7 @@ end;
 // PTR_SlideTraverse
 //
 //==============================================================================
-function PTR_SlideTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_SlideTraverse(intr: Pintercept_t): boolean;
 var
   li: Pline_t;
   margin: integer;
@@ -1732,7 +1739,7 @@ end;
 // This is a kludgy mess.
 //
 //==============================================================================
-procedure P_SlideMove(mo: Pmobj_t);
+class procedure TMapBaseRoutines.P_SlideMove(mo: Pmobj_t);
 var
   leadx: fixed_t;
   leady: fixed_t;
@@ -1787,11 +1794,11 @@ begin
     TMapSlide.BestFrac := FRACUNIT + 1;
 
     TMapUtilRoutines.P_PathTraverse(leadx, leady, leadx + mo.momx, leady + mo.momy,
-      PT_ADDLINES, PTR_SlideTraverse);
+      PT_ADDLINES, TMapBaseRoutines.PTR_SlideTraverse);
     TMapUtilRoutines.P_PathTraverse(trailx, leady, trailx + mo.momx, leady + mo.momy,
-      PT_ADDLINES, PTR_SlideTraverse);
+      PT_ADDLINES, TMapBaseRoutines.PTR_SlideTraverse);
     TMapUtilRoutines.P_PathTraverse(leadx, traily, leadx + mo.momx, traily + mo.momy,
-      PT_ADDLINES, PTR_SlideTraverse);
+      PT_ADDLINES, TMapBaseRoutines.PTR_SlideTraverse);
 
     // move up to the wall
     if TMapSlide.BestFrac = FRACUNIT + 1 then
@@ -1828,7 +1835,7 @@ begin
     TMapSlide.XMove := FixedMul(mo.momx, TMapSlide.BestFrac);
     TMapSlide.YMove := FixedMul(mo.momy, TMapSlide.BestFrac);
 
-    P_HitSlideLine(TMapSlide.BestLine);  // clip the moves
+    TMapBaseRoutines.P_HitSlideLine(TMapSlide.BestLine);  // clip the moves
 
     mo.momx := TMapSlide.XMove;
     mo.momy := TMapSlide.YMove;
@@ -1850,7 +1857,7 @@ end;
 // Sets linetaget and TMapAim.AimSlope when a target is aimed at.
 //
 //==============================================================================
-function PTR_AimTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_AimTraverse(intr: Pintercept_t): boolean;
 var
   li: Pline_t;
   th: Pmobj_t;
@@ -1983,7 +1990,7 @@ end;
 // PTR_ShootTraverse
 //
 //==============================================================================
-function PTR_ShootTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_ShootTraverse(intr: Pintercept_t): boolean;
 var
   x: fixed_t;
   y: fixed_t;
@@ -2225,7 +2232,7 @@ end;
 // P_AimLineAttack
 //
 //==============================================================================
-function P_AimLineAttack(t1: Pmobj_t; angle: angle_t; distance: fixed_t; mask2_ex: integer = 0): fixed_t;
+class function TMapBaseRoutines.P_AimLineAttack(t1: Pmobj_t; angle: angle_t; distance: fixed_t; mask2_ex: integer = 0): fixed_t;
 var
   x2: fixed_t;
   y2: fixed_t;
@@ -2251,7 +2258,7 @@ begin
   // killough 8/2/98: prevent friends from aiming at friends
   TMapAim.AimFlagsMask2Ex := mask2_ex;
 
-  TMapUtilRoutines.P_PathTraverse(t1.x, t1.y, x2, y2, PT_ADDLINES or PT_ADDTHINGS, PTR_AimTraverse);
+  TMapUtilRoutines.P_PathTraverse(t1.x, t1.y, x2, y2, PT_ADDLINES or PT_ADDTHINGS, TMapBaseRoutines.PTR_AimTraverse);
 
   if TMapAim.LineTarget <> nil then
     result := TMapAim.AimSlope
@@ -2266,7 +2273,7 @@ end;
 // that will leave TMapAim.LineTarget set.
 //
 //==============================================================================
-procedure P_LineAttack(t1: Pmobj_t; angle: angle_t;
+class procedure TMapBaseRoutines.P_LineAttack(t1: Pmobj_t; angle: angle_t;
   distance: fixed_t; slope: fixed_t; damage: integer);
 var
   x2: fixed_t;
@@ -2285,7 +2292,7 @@ begin
   TMapAim.AttackRange := distance;
   TMapAim.AimSlope := slope;
 
-  if TMapUtilRoutines.P_PathTraverse(t1.x, t1.y, x2, y2, TMapGameRules.LineAttackFlags(damage), PTR_ShootTraverse) then
+  if TMapUtilRoutines.P_PathTraverse(t1.x, t1.y, x2, y2, TMapGameRules.LineAttackFlags(damage), TMapBaseRoutines.PTR_ShootTraverse) then
     TMapGameRules.LineAttackMissed(t1, x2, y2, slope, distance);
 end;
 
@@ -2297,7 +2304,7 @@ end;
 // PTR_UseTraverse
 //
 //==============================================================================
-function PTR_UseTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_UseTraverse(intr: Pintercept_t): boolean;
 var
   side: integer;
   li: Pline_t;
@@ -2334,7 +2341,7 @@ end;
 // JVAL: mobjs interaction
 //
 //==============================================================================
-function PTR_UseThingTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_UseThingTraverse(intr: Pintercept_t): boolean;
 var
   mobj: Pmobj_t;
   p: Pplayer_t;
@@ -2397,7 +2404,7 @@ end;
 // Looks for special lines in front of the player to activate.
 //
 //==============================================================================
-procedure P_UseLines(player: Pplayer_t);
+class procedure TMapBaseRoutines.P_UseLines(player: Pplayer_t);
 var
   angle: angle_t;
   x1: fixed_t;
@@ -2419,12 +2426,12 @@ begin
   // JVAL: mobjs interaction!
   x2 := x1 + USETHINGRANGEINT * finecosine[angle];
   y2 := y1 + USETHINGRANGEINT * finesine[angle];
-  TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES or PT_ADDTHINGS, PTR_UseThingTraverse);
+  TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES or PT_ADDTHINGS, TMapBaseRoutines.PTR_UseThingTraverse);
 
   x2 := x1 + USERANGEINT * finecosine[angle];
   y2 := y1 + USERANGEINT * finesine[angle];
 
-  TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES, PTR_UseTraverse);
+  TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES, TMapBaseRoutines.PTR_UseTraverse);
 end;
 
 //
@@ -2437,7 +2444,7 @@ end;
 // that caused the explosion at "TMapBlast.Spot".
 //
 //==============================================================================
-function PIT_RadiusAttack(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_RadiusAttack(thing: Pmobj_t): boolean;
 var
   dx: fixed_t;
   dy: fixed_t;
@@ -2553,7 +2560,7 @@ end;
 // Source is the creature that caused the explosion at spot.
 //
 //==============================================================================
-procedure P_RadiusAttack(spot: Pmobj_t; source: Pmobj_t; const damage: integer;
+class procedure TMapBaseRoutines.P_RadiusAttack(spot: Pmobj_t; source: Pmobj_t; const damage: integer;
   const distance: integer = 0; const dmsource: boolean = true);
 var
   x: integer;
@@ -2587,7 +2594,7 @@ begin
 
   for y := yl to yh do
     for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_RadiusAttack);
+      TMapUtilRoutines.P_BlockThingsIterator(x, y, TMapBaseRoutines.PIT_RadiusAttack);
 
   TMapGameRules.AfterRadiusAttack(spot, dist);
 end;
@@ -2599,7 +2606,7 @@ end;
 // Source is the creature that caused the explosion at spot.
 //
 //==============================================================================
-procedure P_RadiusAttackEx(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
+class procedure TMapBaseRoutines.P_RadiusAttackEx(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
 var
   x: integer;
   y: integer;
@@ -2631,7 +2638,7 @@ begin
 
   for y := yl to yh do
     for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_RadiusAttack);
+      TMapUtilRoutines.P_BlockThingsIterator(x, y, TMapBaseRoutines.PIT_RadiusAttack);
 
   TMapGameRules.AfterRadiusAttack(spot, dist);
 end;
@@ -2641,7 +2648,7 @@ end;
 // PIT_RadiusAttackPlayer
 //
 //==============================================================================
-function PIT_RadiusAttackPlayer(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_RadiusAttackPlayer(thing: Pmobj_t): boolean;
 var
   dx: fixed_t;
   dy: fixed_t;
@@ -2733,7 +2740,7 @@ end;
 // P_RadiusAttackPlayer
 //
 //==============================================================================
-procedure P_RadiusAttackPlayer(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
+class procedure TMapBaseRoutines.P_RadiusAttackPlayer(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
 var
   x: integer;
   y: integer;
@@ -2766,7 +2773,7 @@ begin
 
   for y := yl to yh do
     for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_RadiusAttackPlayer);
+      TMapUtilRoutines.P_BlockThingsIterator(x, y, TMapBaseRoutines.PIT_RadiusAttackPlayer);
 end;
 
 //
@@ -2788,7 +2795,7 @@ end;
 // PIT_ChangeSector
 //
 //==============================================================================
-function PIT_ChangeSector(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_ChangeSector(thing: Pmobj_t): boolean;
 begin
   if P_ThingHeightClip(thing) then
   begin
@@ -2846,7 +2853,7 @@ end;
 // P_ChangeSector
 //
 //==============================================================================
-procedure P_DoChangeSector(sector: Psector_t; crunch: boolean);
+class procedure TMapBaseRoutines.P_DoChangeSector(sector: Psector_t; crunch: boolean);
 var
   x: integer;
   y: integer;
@@ -2860,7 +2867,7 @@ begin
     pbox := @sector.blockbox;
     for x := pbox[BOX_LEFT] to pbox[BOX_RIGHT] do
       for y := pbox[BOX_BOTTOM] to pbox[BOX_TOP] do
-        TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_ChangeSector);
+        TMapUtilRoutines.P_BlockThingsIterator(x, y, TMapBaseRoutines.PIT_ChangeSector);
   end;
 end;
 
@@ -2869,7 +2876,7 @@ end;
 // P_ChangeSector
 //
 //==============================================================================
-function P_ChangeSector(sector: Psector_t; crunch: boolean): boolean;
+class function TMapBaseRoutines.P_ChangeSector(sector: Psector_t; crunch: boolean): boolean;
 var
   i: integer;
 begin
@@ -2879,10 +2886,10 @@ begin
   if (G_PlayingEngineVersion >= TMapGameRules.SlopesVersion) and (sector.num_saffectees > 0) then
   begin
     for i := 0 to sector.num_saffectees - 1 do
-      P_DoChangeSector(@sectors[sector.saffectees[i]], crunch);
+      TMapBaseRoutines.P_DoChangeSector(@sectors[sector.saffectees[i]], crunch);
   end
   else
-    P_DoChangeSector(sector, crunch);
+    TMapBaseRoutines.P_DoChangeSector(sector, crunch);
 
   result := TMapCheck.NoFit;
 end;
@@ -2893,7 +2900,7 @@ end;
 // JVAL Allow jumps in sectors with sky ceiling.... (7/8/2007)
 //
 //==============================================================================
-function P_SectorJumpOverhead(const s: Psector_t; const p: Pplayer_t = nil): integer;
+class function TMapBaseRoutines.P_SectorJumpOverhead(const s: Psector_t; const p: Pplayer_t = nil): integer;
 begin
   // JVAL: 3d floors
   if s.midsec >= 0 then
@@ -2932,7 +2939,7 @@ end;
 //
 //
 //==============================================================================
-function P_TestMobjLocation(mobj: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_TestMobjLocation(mobj: Pmobj_t): boolean;
 var
   flags: integer;
 begin

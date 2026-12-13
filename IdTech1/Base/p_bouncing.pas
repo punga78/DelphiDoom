@@ -154,7 +154,7 @@ begin
   end;
   LNewx := AMo.x + AMo.momx;
   LNewy := AMo.y + AMo.momy;
-  if P_TryMove(AMo, LNewx, LNewy) then
+  if TMapBaseRoutines.P_TryMove(AMo, LNewx, LNewy) then
   begin
     AMo.x := LNewx;
     AMo.y := LNewy;

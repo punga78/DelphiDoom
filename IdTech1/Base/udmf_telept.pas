@@ -111,7 +111,7 @@ begin
   oldy := thing.y;
   oldz := thing.z;
   aboveFloor := thing.z - thing.floorz;
-  if not P_TeleportMove(thing, x, y) then
+  if not TMapBaseRoutines.P_TeleportMove(thing, x, y) then
   begin
     result := false;
     exit;

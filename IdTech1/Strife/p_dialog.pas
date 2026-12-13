@@ -2017,12 +2017,12 @@ begin
     exit;
 
   // are we facing towards our NPC?
-  P_AimLineAttack(APlayer.mo, APlayer.mo.angle, (128 * FRACUNIT));
+  TMapBaseRoutines.P_AimLineAttack(APlayer.mo, APlayer.mo.angle, (128 * FRACUNIT));
   if not Assigned(TMapAim.LineTarget) then
   begin
-    P_AimLineAttack(APlayer.mo, APlayer.mo.angle + (ANG90 div 16), (128 * FRACUNIT));
+    TMapBaseRoutines.P_AimLineAttack(APlayer.mo, APlayer.mo.angle + (ANG90 div 16), (128 * FRACUNIT));
     if not Assigned(TMapAim.LineTarget) then
-      P_AimLineAttack(APlayer.mo, APlayer.mo.angle - (ANG90 div 16), (128 * FRACUNIT));
+      TMapBaseRoutines.P_AimLineAttack(APlayer.mo, APlayer.mo.angle - (ANG90 div 16), (128 * FRACUNIT));
   end;
 
   if not Assigned(TMapAim.LineTarget) then

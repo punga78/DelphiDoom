@@ -2977,7 +2977,7 @@ begin
   begin
     if TGameSession.PlayerInGame[LI] then
     begin
-      P_TeleportMove(TGameSession.Players[LI].mo, TGameSession.Players[LI].mo.x, TGameSession.Players[LI].mo.y);
+      TMapBaseRoutines.P_TeleportMove(TGameSession.Players[LI].mo, TGameSession.Players[LI].mo.x, TGameSession.Players[LI].mo.y);
     end;
   end;
 

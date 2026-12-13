@@ -359,7 +359,7 @@ begin
     LSector.floorheight := AValue
   else
     LSector.ceilingheight := AValue;
-  P_ChangeSector(LSector, False);
+  TMapBaseRoutines.P_ChangeSector(LSector, False);
 end;
 
 function TEngineScriptWorld.SectorPicture(const AIndex: Integer; const APlane: TScriptPlane): string;
@@ -584,7 +584,7 @@ begin
   LSector := @sectors[AIndex];
   LSector.floorheight := LSector.floorheight + ADelta;
   LSector.ceilingheight := LSector.ceilingheight + ADelta;
-  P_ChangeSector(LSector, False);
+  TMapBaseRoutines.P_ChangeSector(LSector, False);
 end;
 
 procedure TEngineScriptWorld.PlaySectorSound(const AIndex: Integer; const AName: string);

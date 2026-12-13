@@ -2230,7 +2230,7 @@ class procedure TGameRoutines.G_RiftPlayer;
 begin
   if riftdest <> 0 then
   begin
-    P_TeleportMove(
+    TMapBaseRoutines.P_TeleportMove(
       TGameSession.Players[0].mo,
       riftSpots[riftdest - 1].x * FRACUNIT,
       riftSpots[riftdest - 1].y * FRACUNIT
@@ -2250,7 +2250,7 @@ end;
 //==============================================================================
 class function TGameRoutines.G_RiftCheat(ARiftSpotNum: integer): boolean;
 begin
-  result := P_TeleportMove(TGameSession.Players[0].mo,
+  result := TMapBaseRoutines.P_TeleportMove(TGameSession.Players[0].mo,
                            riftSpots[ARiftSpotNum - 1].x * FRACUNIT,
                            riftSpots[ARiftSpotNum - 1].y * FRACUNIT);
 end;

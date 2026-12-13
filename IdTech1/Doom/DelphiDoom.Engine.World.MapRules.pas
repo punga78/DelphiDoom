@@ -672,7 +672,7 @@ begin
     // If the MF2_EX_PASSMOBJ flag is set:
     //  -Skulls do no slam to pickable objects if the
     //  -Skulls must be in same "Z"
-      doslam := (thing.flags and MF_SPECIAL = 0) and P_ThingsInSameZ(TMapCheck.Thing, thing)
+      doslam := (thing.flags and MF_SPECIAL = 0) and TMapBaseRoutines.P_ThingsInSameZ(TMapCheck.Thing, thing)
     else
       doslam := true;
 
@@ -806,7 +806,7 @@ begin
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       // JVAL: Pushable things
-      P_PushByContact(thing);
+      TMapBaseRoutines.P_PushByContact(thing);
 
       TMapCheck.NumSpecHit := 0;
 
@@ -831,14 +831,14 @@ begin
   end;
 
   // JVAL: Pushable things
-  P_PushByContact(thing);
+  TMapBaseRoutines.P_PushByContact(thing);
 
   // a game with the physics of its own (Radix: touch damage)
   if TPhysicsExtension.Enabled then
     TPhysicsExtension.ThingContact(thing, TMapCheck.Thing);
 
   // check for special pickup
-  result := P_ContactPickup(thing);
+  result := TMapBaseRoutines.P_ContactPickup(thing);
 end;
 
 class function TMapGameRules.CanBePushed(thing: Pmobj_t): boolean;

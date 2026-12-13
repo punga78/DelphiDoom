@@ -572,7 +572,7 @@ end;
 //==============================================================================
 class function TMobjGameRules.CeilingLimit(mo: Pmobj_t): fixed_t;
 begin
-  result := mo.ceilingz + P_SectorJumpOverhead(Psubsector_t(mo.subsector).sector);
+  result := mo.ceilingz + TMapBaseRoutines.P_SectorJumpOverhead(Psubsector_t(mo.subsector).sector);
   // a game with the physics of its own: a missile may go past a sky ceiling (Radix)
   if TPhysicsExtension.Enabled then
     result := result + TPhysicsExtension.CeilingOffset(mo);
@@ -1232,7 +1232,7 @@ begin
   begin
     if not TLadderRoutines.P_LadderMove(mo) then
     begin
-      P_SlideMove(mo); // try to slide along it
+      TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
       // a game with the physics of its own counts the hit against the wall (Radix)
       if TPhysicsExtension.Enabled then
         TPhysicsExtension.PlayerHitWall(mo, ptryx, ptryy);
@@ -1241,7 +1241,7 @@ begin
   // JVAL: 20210209 - Sliding monsters
   else if (mo.flags3_ex and (MF3_EX_SLIDING or MF3_EX_SLIDEONWALLS) <> 0) or (mo.flags and MF_SLIDE <> 0) and (mo.flags and MF_MISSILE = 0) then
   begin
-    P_SlideMove(mo); // try to slide along it
+    TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
   end
   // a game with the physics of its own: a wall that can be shot is not a mirror, the missile
   // explodes against it and damages it (Radix)
@@ -1272,7 +1272,7 @@ begin
     mo.momx := mo.momx div 8;
     mo.momy := mo.momy div 8;
 
-    if P_TryMove(mo, mo.x - xmove, ymove + mo.y) then
+    if TMapBaseRoutines.P_TryMove(mo, mo.x - xmove, ymove + mo.y) then
       mo.momy := -mo.momy
     else
       mo.momx := -mo.momx;
@@ -1370,7 +1370,7 @@ begin
   begin
     if ((mobj.player <> nil) and (G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2_ex and MF2_EX_PASSMOBJ <> 0) then
     begin
-      onmo := P_CheckOnmobj(mobj);
+      onmo := TMapBaseRoutines.P_CheckOnmobj(mobj);
       if onmo = nil then
       begin
         TMobjBaseRoutines.P_ZMovement(mobj);

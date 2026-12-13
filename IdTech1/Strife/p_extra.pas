@@ -423,7 +423,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
-  slope := P_AimLineAttack(actor, bangle, range);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, range);
 
   TMobjSoundRoutines.A_AttackSound1(actor);
 
@@ -432,7 +432,7 @@ begin
   begin
     rnd := N_Random;
     angle := bangle + 128 * spread_xy - rnd * spread_xy;
-    P_LineAttack(actor, angle, range, slope, damageperbullet);
+    TMapBaseRoutines.P_LineAttack(actor, angle, range, slope, damageperbullet);
   end;
 end;
 

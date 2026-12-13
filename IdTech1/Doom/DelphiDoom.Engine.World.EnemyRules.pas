@@ -1206,12 +1206,12 @@ begin
 
   TEnemyBaseRoutines.A_FaceTarget(actor);
   angle := actor.angle;
-  slope := P_AimLineAttack(actor, angle, MISSILERANGE);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, angle, MISSILERANGE);
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_pistol));
   angle := angle + _SHLW(P_Random - P_Random, 20);
   damage := ((P_Random mod 5) + 1) * 3;
-  P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+  TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 end;
 
 //==============================================================================
@@ -1233,13 +1233,13 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_shotgn));
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
-  slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
 
   for i := 0 to 2 do
   begin
     angle := bangle + _SHLW(P_Random - P_Random, 20);
     damage := ((P_Random mod 5) + 1) * 3;
-    P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+    TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
 end;
 
@@ -1262,11 +1262,11 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
-  slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
 
   angle := bangle + _SHLW(P_Random - P_Random, 20);
   damage := ((P_Random mod 5) + 1) * 3;
-  P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+  TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 end;
 
 //==============================================================================
@@ -1620,7 +1620,7 @@ begin
   corpsehit.momx := 0;
   corpsehit.momy := 0;
   corpsehit.height := _SHL(corpsehit.height, 2);
-  check := P_CheckPosition(corpsehit, corpsehit.x, corpsehit.y);
+  check := TMapBaseRoutines.P_CheckPosition(corpsehit, corpsehit.x, corpsehit.y);
   corpsehit.height := _SHR2(corpsehit.height);
 
   if not check then
@@ -1853,7 +1853,7 @@ begin
   // move the fire between the vile and the player
   fire.x := actor.target.x - FixedMul(24 * FRACUNIT, finecosine[an]);
   fire.y := actor.target.y - FixedMul(24 * FRACUNIT, finesine[an]);
-  P_RadiusAttack(fire, actor, 70);
+  TMapBaseRoutines.P_RadiusAttack(fire, actor, 70);
 end;
 
 //
@@ -2066,7 +2066,7 @@ begin
   newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_SKULL));
 
   // Check for movements.
-  if not P_TryMove(newmobj, newmobj.x, newmobj.y) then
+  if not TMapBaseRoutines.P_TryMove(newmobj, newmobj.x, newmobj.y) then
   begin
     // kill it immediately
     TInteractionRoutines.P_DamageMobj(newmobj, actor, actor, 10000);
@@ -2175,23 +2175,23 @@ begin
   if G_PlayingEngineVersion >= VERSION205 then
   begin
     if thingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
-      P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
+      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
     else if thingy.state.params <> nil then
-      P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
+      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
     else
-      P_RadiusAttack(thingy, thingy.target, 128);
+      TMapBaseRoutines.P_RadiusAttack(thingy, thingy.target, 128);
     if thingy.z <= thingy.floorz then
       TMobjBaseRoutines.P_HitFloor(thingy);
   end
   else
   begin
     if thingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
-      P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
+      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
     else if thingy.state.params <> nil then
-      P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
+      TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
     else
     begin
-      P_RadiusAttack(thingy, thingy.target, 128);
+      TMapBaseRoutines.P_RadiusAttack(thingy, thingy.target, 128);
       TMobjBaseRoutines.P_HitFloor(thingy);
     end;
   end;
@@ -2806,7 +2806,7 @@ begin
     TMobjBaseRoutines.P_SetMobjState(newmobj, statenum_t(newmobj.info.seestate));
 
   // telefrag anything in this spot
-  P_TeleportMove(newmobj, newmobj.x, newmobj.y);
+  TMapBaseRoutines.P_TeleportMove(newmobj, newmobj.x, newmobj.y);
 
   // remove self (i.e., cube).
   TMobjBaseRoutines.P_RemoveMobj(mo);

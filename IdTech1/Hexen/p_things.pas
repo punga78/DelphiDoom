@@ -317,7 +317,7 @@ begin
     else
       LZ := LMobj.z;
     LNewMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LZ, Ord(LMobjType));
-    if not P_TestMobjLocation(LNewMobj) then
+    if not TMapBaseRoutines.P_TestMobjLocation(LNewMobj) then
     begin // Didn't fit
       TMobjBaseRoutines.P_RemoveMobj(LNewMobj);
     end

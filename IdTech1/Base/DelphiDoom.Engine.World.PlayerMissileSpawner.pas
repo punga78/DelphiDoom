@@ -64,17 +64,17 @@ var
 begin
   // see which target is to be aimed at
   an := source.angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+      slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
       TMobjGameRules.AimWithoutTarget(source, an, slope);
 

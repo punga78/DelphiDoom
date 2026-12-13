@@ -289,7 +289,7 @@ begin
     mobjitem := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
     mobjitem.flags := mobjitem.flags or (MF_SPECIAL or MF_DROPPED);
 
-    if P_CheckPosition(mobjitem, x, y) then
+    if TMapBaseRoutines.P_CheckPosition(mobjitem, x, y) then
     begin
       mobjitem.angle := angle * ANGLETOFINEUNIT;
       mobjitem.momx := FixedMul(finecosine[angle], (5 * FRACUNIT)) + mo.momx;
@@ -349,7 +349,7 @@ begin
   z := mo.z + (10 * FRACUNIT);
   beacon := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BEACON));
 
-  if P_CheckPosition(beacon, x, y) then
+  if TMapBaseRoutines.P_CheckPosition(beacon, x, y) then
   begin
     beacon.target := mo;
     beacon.miscdata := byte(player.allegiance);

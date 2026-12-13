@@ -1466,7 +1466,7 @@ begin
   oldChicken := actor^;
   TMobjBaseRoutines.P_SetMobjState(actor, S_FREETARGMOBJ);
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, moType);
-  if not P_TestMobjLocation(mo) then
+  if not TMapBaseRoutines.P_TestMobjLocation(mo) then
   begin // Didn't fit
     TMobjBaseRoutines.P_RemoveMobj(mo);
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICKEN));
@@ -1773,7 +1773,7 @@ begin
   prevX := actor.x;
   prevY := actor.y;
   prevZ := actor.z;
-  if P_TeleportMove(actor, x, y) then
+  if TMapBaseRoutines.P_TeleportMove(actor, x, y) then
   begin
     mo := TMobjBaseRoutines.P_SpawnMobj(prevX, prevY, prevZ, Ord(MT_SOR2TELEFADE));
     TSoundRoutines.S_StartSound(mo, Ord(sfx_telept));
@@ -1873,7 +1873,7 @@ var
   fog: Pmobj_t;
 begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z - mobjinfo[Ord(MT_WIZARD)].height div 2, Ord(MT_WIZARD));
-  if not P_TestMobjLocation(mo) then
+  if not TMapBaseRoutines.P_TestMobjLocation(mo) then
   begin // Didn't fit
     TMobjBaseRoutines.P_RemoveMobj(mo);
     exit;
@@ -2556,9 +2556,9 @@ var
   damage: integer;
 begin
   if actor.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
-    P_RadiusAttackEx(actor, actor.target, actor.info.explosiondamage, actor.info.explosionradius)
+    TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, actor.info.explosiondamage, actor.info.explosionradius)
   else if actor.state.params <> nil then
-    P_RadiusAttackEx(actor, actor.target, actor.state.params.IntVal[0], actor.state.params.IntVal[1])
+    TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, actor.state.params.IntVal[0], actor.state.params.IntVal[1])
   else
   begin
     damage := 128;
@@ -2577,7 +2577,7 @@ begin
           damage := 80 + (P_Random and 31);
         end;
     end;
-    P_RadiusAttack(actor, actor.target, damage);
+    TMapBaseRoutines.P_RadiusAttack(actor, actor.target, damage);
     TMobjBaseRoutines.P_HitFloor(actor);
   end;
 end;
@@ -2652,7 +2652,7 @@ begin
   x := actor.x;
   y := actor.y;
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, ONFLOORZ, Ord(MT_POD));
-  if not P_CheckPosition(mo, x, y) then
+  if not TMapBaseRoutines.P_CheckPosition(mo, x, y) then
   begin // Didn't fit
     TMobjBaseRoutines.P_RemoveMobj(mo);
     exit;
@@ -2976,7 +2976,7 @@ begin
     ball.z := ball.z + 28 * FRACUNIT;
     //ball.momz = 3*FRACUNIT;
   end;
-  P_RadiusAttack(ball, ball.target, 25);
+  TMapBaseRoutines.P_RadiusAttack(ball, ball.target, 25);
   for i := 0 to 3 do
   begin
     tiny := TMobjBaseRoutines.P_SpawnMobj(ball.x, ball.y, ball.z, Ord(MT_VOLCANOTBLAST));

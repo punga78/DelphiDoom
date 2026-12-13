@@ -810,9 +810,9 @@ begin
   damage := 1 + (P_Random and 3);
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  slope := P_AimLineAttack(player.mo, angle, mrange);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_BEAKPUFF;
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
   begin
     player.mo.angle := TRendererMain.R_PointToAngle2(player.mo.x, player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
@@ -839,9 +839,9 @@ begin
   damage := HITDICE(4);
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  slope := P_AimLineAttack(player.mo, angle, mrange);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_BEAKPUFF;
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
     player.mo.angle := TRendererMain.R_PointToAngle2(player.mo.x,  player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_chicpk1) + (P_Random mod 3));
@@ -867,9 +867,9 @@ begin
   angle := player.mo.angle;
   angle := angle + LongWord((P_Random - P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  slope := P_AimLineAttack(player.mo, angle, mrange);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_STAFFPUFF;
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
   begin
     //S_StartSound(player.mo, sfx_stfhit);
@@ -897,9 +897,9 @@ begin
   angle := player.mo.angle;
   angle := angle + LongWord((P_Random - P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  slope := P_AimLineAttack(player.mo, angle, mrange);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_STAFFPUFF2;
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
   begin
     //S_StartSound(player.mo, sfx_stfpow);
@@ -931,7 +931,7 @@ begin
     angle := angle + LongWord((P_Random - P_Random) * $40000);
 
   PuffType := MT_BLASTERPUFF1;
-  P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_blssht));
 end;
 
@@ -980,7 +980,7 @@ begin
   if player.refire <> 0 then
     angle := angle + LongWord((P_Random - P_Random) * $40000);
   PuffType := MT_GOLDWANDPUFF1;
-  P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gldhit));
 end;
 
@@ -1013,7 +1013,7 @@ begin
   for i := 0 to 4 do
   begin
     damage := 1 + (P_Random and 7);
-    P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+    TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
     angle := angle + ((ANG45 div 8) * 2) div 4;
   end;
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gldhit));
@@ -1262,7 +1262,7 @@ begin
     begin // Find new target
       for i := 0 to 15 do
       begin
-        P_AimLineAttack(ball, angle, 10 * 64 * FRACUNIT);
+        TMapBaseRoutines.P_AimLineAttack(ball, angle, 10 * 64 * FRACUNIT);
         if (TMapAim.LineTarget <> nil) and (ball.target <> TMapAim.LineTarget) then
         begin
           ball.special1 := NativeInt(TMapAim.LineTarget);
@@ -1746,8 +1746,8 @@ begin
     angle := angle + LongWord((P_Random - P_Random) * $40000);
     PuffType := MT_GAUNTLETPUFF1;
   end;
-  slope := P_AimLineAttack(player.mo, angle, dist);
-  P_LineAttack(player.mo, angle, dist, slope, damage);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, dist);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, dist, slope, damage);
   if TMapAim.LineTarget = nil then
   begin
     if P_Random > 64 then

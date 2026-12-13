@@ -563,7 +563,7 @@ begin
     TMapCheck.FloorZ := T3dFloorRoutines.P_3dFloorHeight(LPtryx, LPtryy, AMo.z);
     TMapCheck.CeilingZ := T3dFloorRoutines.P_3dCeilingHeight(LPtryx, LPtryy, AMo.z);
 
-    if not P_TryMove(AMo, LPtryx, LPtryy) then
+    if not TMapBaseRoutines.P_TryMove(AMo, LPtryx, LPtryy) then
       if TMobjGameRules.BlockedMove(AMo, LPtryx, LPtryy, LXmove, LYmove) then
         exit;
   until not ((LXmove <> 0) or (LYmove <> 0));
@@ -1092,7 +1092,7 @@ begin
     ATh.z := ATh.z + _SHR1(ATh.momz);
   end;
 
-  if not P_TryMove(ATh, ATh.x, ATh.y) then
+  if not TMapBaseRoutines.P_TryMove(ATh, ATh.x, ATh.y) then
   begin
     P_ExplodeMissile(ATh);
     result := false;

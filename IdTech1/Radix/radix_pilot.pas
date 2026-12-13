@@ -246,7 +246,7 @@ begin
   begin
     TRadixControlRules.DrainAfterburner(TTickState.LevelTime, ARp.energy_reserve, ARp.energy);
     // a wall in the way: no slide, the move of the engine has already found it
-    P_TryMove(LPmo,
+    TMapBaseRoutines.P_TryMove(LPmo,
       LPmo.x + TRadixControlRules.AfterburnerSlide(LPmo.momx),
       LPmo.y + TRadixControlRules.AfterburnerSlide(LPmo.momy));
   end;

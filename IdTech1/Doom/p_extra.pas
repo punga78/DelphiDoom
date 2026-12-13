@@ -472,7 +472,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
-  slope := P_AimLineAttack(actor, bangle, range);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, range);
 
   TMobjSoundRoutines.A_AttackSound(actor, actor);
 
@@ -481,7 +481,7 @@ begin
   begin
     rnd := N_Random;
     angle := bangle + 128 * spread_xy - rnd * spread_xy;
-    P_LineAttack(actor, angle, range, slope, damageperbullet);
+    TMapBaseRoutines.P_LineAttack(actor, angle, range, slope, damageperbullet);
   end;
 end;
 
@@ -606,7 +606,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
-  slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
 
   TMobjSoundRoutines.A_AttackSound(actor, actor);
 
@@ -621,7 +621,7 @@ begin
   begin
     angle := bangle + _SHLW(P_Random - P_Random, 20);
     damage := ((P_Random mod 5) + 1) * 3;
-    P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+    TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
 end;
 
@@ -1011,7 +1011,7 @@ begin
   newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, typ);
 
   // Check for movements.
-  if not P_TryMove(newmobj, newmobj.x, newmobj.y) then
+  if not TMapBaseRoutines.P_TryMove(newmobj, newmobj.x, newmobj.y) then
   begin
     // kill it immediately
     TInteractionRoutines.P_DamageMobj(newmobj, actor, actor, 10000);

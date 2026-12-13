@@ -646,14 +646,14 @@ begin
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   if G_PlayingEngineVersion >= VERSION207 then
   begin
-    slope := P_AimLineAttack(player.mo, angle, mrange, MF2_EX_FRIEND);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange, MF2_EX_FRIEND);
     if TMapAim.LineTarget = nil then
-      slope := P_AimLineAttack(player.mo, angle, mrange);
+      slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   end
   else
-    slope := P_AimLineAttack(player.mo, angle, mrange);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
 
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
 
   // turn to face target
   if TMapAim.LineTarget <> nil then
@@ -684,14 +684,14 @@ begin
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   if G_PlayingEngineVersion >= VERSION207 then
   begin
-    slope := P_AimLineAttack(player.mo, angle, mrange + 1, MF2_EX_FRIEND);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange + 1, MF2_EX_FRIEND);
     if TMapAim.LineTarget = nil then
-      slope := P_AimLineAttack(player.mo, angle, mrange + 1);
+      slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange + 1);
   end
   else
-    slope := P_AimLineAttack(player.mo, angle, mrange + 1);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange + 1);
 
-  P_LineAttack(player.mo, angle, mrange + 1, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange + 1, slope, damage);
 
   if TMapAim.LineTarget = nil then
   begin
@@ -776,7 +776,7 @@ begin
   if not accurate then
     angle := angle + _SHLW(P_Random - P_Random, 18);
 
-  P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
 end;
 
 //==============================================================================
@@ -845,7 +845,7 @@ begin
     damage := 5 * ((P_Random mod 3) + 1);
     angle := player.mo.angle;
     angle := angle + _SHLW(P_Random - P_Random, 19);
-    P_LineAttack(player.mo, angle, MISSILERANGE,
+    TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE,
       bulletslope + _SHL(P_Random - P_Random, 5), damage);
   end;
 end;
@@ -921,7 +921,7 @@ begin
 
     // mo->target is the originator (player)
     //  of the missile
-    P_AimLineAttack(mo.target, an, 16 * 64 * FRACUNIT);
+    TMapBaseRoutines.P_AimLineAttack(mo.target, an, 16 * 64 * FRACUNIT);
 
     if TMapAim.LineTarget = nil then
       continue;

@@ -109,7 +109,7 @@ begin
       player.teleporttics := 0;
   end;
 
-  P_AimLineAttack(player.mo, player.mo.angle, 16 * 64 * FRACUNIT);
+  TMapBaseRoutines.P_AimLineAttack(player.mo, player.mo.angle, 16 * 64 * FRACUNIT);
   if (player.plinetarget = nil) and (TMapAim.LineTarget <> nil) then
     player.pcrosstic := TTickState.LevelTime;
   player.plinetarget := TMapAim.LineTarget;
@@ -159,7 +159,7 @@ begin
     if not player.usedown then
     begin
       TUserGameRules.BeforeUseLines(player);
-      P_UseLines(player);
+      TMapBaseRoutines.P_UseLines(player);
       player.usedown := true;
     end;
   end

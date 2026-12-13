@@ -523,7 +523,7 @@ begin
       end;
   end;
 
-  P_ChangeSector(LSec, true);  // JVAL: 20200313
+  TMapBaseRoutines.P_ChangeSector(LSec, true);  // JVAL: 20200313
 end;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1068,7 +1068,7 @@ begin
   // JVAL: 20200504 - Disappear teleport fog
   RX_SpawnTeleportForceField(LP.mo);
 
-  if not P_TeleportMove(LP.mo, LX, LY) then
+  if not TMapBaseRoutines.P_TeleportMove(LP.mo, LX, LY) then
     exit;
 
   LAngle := LongWord(LParms.new_angle) * (ANGLE_MAX div 256);
@@ -1339,7 +1339,7 @@ begin
       end;
   end;
 
-  P_ChangeSector(LSec, true);  // JVAL: 20200313
+  TMapBaseRoutines.P_ChangeSector(LSec, true);  // JVAL: 20200313
 
   if not LFinished then
     exit;

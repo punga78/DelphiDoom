@@ -890,7 +890,7 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_MINOTAUR));
   if mo <> nil then
   begin
-    if not P_TestMobjLocation(mo) or (actor.special1 = 0) then
+    if not TMapBaseRoutines.P_TestMobjLocation(mo) or (actor.special1 = 0) then
     begin // Didn't fit - change back to artifact
       TMobjBaseRoutines.P_SetMobjState(mo, S_NULL);
       mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SUMMONMAULATOR));

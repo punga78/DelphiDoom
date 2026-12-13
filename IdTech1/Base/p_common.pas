@@ -2611,16 +2611,16 @@ var
 begin
   // see which target is to be aimed at
   an := mo.angle;
-  bulletslope := P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
+  bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
 
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    bulletslope := P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
+    bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      bulletslope := P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
+      bulletslope := TMapBaseRoutines.P_AimLineAttack(mo, an, 16 * 64 * FRACUNIT, igflags);
       if mo.player <> nil then
         if zaxisshift and (TMapAim.LineTarget = nil) then
           bulletslope := (Pplayer_t(mo.player).lookdir * FRACUNIT) div 173;
@@ -5370,7 +5370,7 @@ begin
 
   if flags and SIXF_TELEFRAG <> 0 then
   begin
-    P_TeleportMove(mo, mo.x, mo.y);
+    TMapBaseRoutines.P_TeleportMove(mo, mo.x, mo.y);
     // This is needed to ensure consistent behavior.
     // Otherwise it will only spawn if nothing gets telefragged
     flags := flags or SIXF_NOCHECKPOSITION;
@@ -5378,7 +5378,7 @@ begin
 
   if Info_IsMonster(mo._type) then
   begin
-    if (flags and SIXF_NOCHECKPOSITION = 0) and not P_TestMobjLocation(mo) then
+    if (flags and SIXF_NOCHECKPOSITION = 0) and not TMapBaseRoutines.P_TestMobjLocation(mo) then
     begin
       // The monster is blocked so don't spawn it at all!
       TMobjBaseRoutines.P_RemoveMobj(mo);
@@ -5637,7 +5637,7 @@ begin
   weaveXY := (weaveXY + 3) and 63;
   newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY]);
   newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY]);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
 {$IFDEF HEXEN}actor.special2
 {$ELSE}actor.bob
 {$ENDIF} := weaveXY;
@@ -8203,7 +8203,7 @@ end;
 //==============================================================================
 class procedure TCommonGameDependentActions.A_Detonate(actor: Pmobj_t);
 begin
-  P_RadiusAttack(actor, actor.target, actor.info.damage
+  TMapBaseRoutines.P_RadiusAttack(actor, actor.target, actor.info.damage
 {$IFDEF HEXEN}, actor.info.damage, true
 {$ENDIF});
 end;
@@ -8652,7 +8652,7 @@ begin
     actor.height := newheight;
   testpos := actor.state.params.BoolVal[2];
   if testpos then
-    if not P_TestMobjLocation(actor) then
+    if not TMapBaseRoutines.P_TestMobjLocation(actor) then
     begin
       actor.radius := oldradius;
       actor.height := oldheight;
@@ -8724,7 +8724,7 @@ begin
   thing.height := info.height;
   thing.radius := info.radius;
 
-  if not P_CheckPosition(thing, thing.x, thing.y) then
+  if not TMapBaseRoutines.P_CheckPosition(thing, thing.x, thing.y) then
   begin
     thing.height := oldheight;
     thing.radius := oldradius;
@@ -9542,7 +9542,7 @@ begin
   newX := newX - FixedMul(finecosine[angle], dist);
   dist := FixedMul(FloatBobOffsets[weaveZ], zdist);
   newY := newY - FixedMul(finesine[angle], dist);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
   dist := FixedMul(FloatBobOffsets[weaveXY], zdist);
   actor.z := actor.z - dist;
   weaveZ := (weaveZ + zspeed) and FLOATBOBMASK;
@@ -9659,7 +9659,7 @@ begin
 
   damage := actor.state.params.IntVal[0];
   radius := actor.state.params.IntVal[1];
-  P_RadiusAttackPlayer(actor, actor.target, damage, radius);
+  TMapBaseRoutines.P_RadiusAttackPlayer(actor, actor.target, damage, radius);
 
   if actor.z <= actor.floorz then
     TMobjBaseRoutines.P_HitFloor(actor);
@@ -10674,7 +10674,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
 
-  aimslope := P_AimLineAttack(actor, actor.angle, MISSILERANGE);
+  aimslope := TMapBaseRoutines.P_AimLineAttack(actor, actor.angle, MISSILERANGE);
 
   for i := 0 to numbullets - 1 do
   begin
@@ -10682,7 +10682,7 @@ begin
     angle := actor.angle + P_RandomHitscanAngle(hspread);
     slope := aimslope + P_RandomHitscanSlope(vspread);
 
-    P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+    TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
 end;
 
@@ -10758,7 +10758,7 @@ begin
   if actor.target = nil then
     exit;
 
-  P_RadiusAttackEx(actor, actor.target, actor.state.params.IntVal[0], actor.state.params.IntVal[1]);
+  TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, actor.state.params.IntVal[0], actor.state.params.IntVal[1]);
 end;
 
 //==============================================================================
@@ -10826,7 +10826,7 @@ begin
   healcorpsehit.momx := 0;
   healcorpsehit.momy := 0;
   healcorpsehit.height := _SHL(healcorpsehit.height, 2);
-  check := P_CheckPosition(healcorpsehit, healcorpsehit.x, healcorpsehit.y);
+  check := TMapBaseRoutines.P_CheckPosition(healcorpsehit, healcorpsehit.x, healcorpsehit.y);
   healcorpsehit.height := _SHR2(healcorpsehit.height);
 
   if not check then
@@ -12035,7 +12035,7 @@ begin
     angle := player.mo.angle + P_RandomHitscanAngle(hspread);
     slope := bulletslope + P_RandomHitscanSlope(vspread);
 
-    P_LineAttack(player.mo, angle, MISSILERANGE, slope, damage);
+    TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE, slope, damage);
   end;
 end;
 
@@ -12090,12 +12090,12 @@ begin
   angle := angle + _SHL((t - N_Random), 18);
 
   // make autoaim prefer enemies
-  slope := P_AimLineAttack(player.mo, angle, range, MF2_EX_FRIEND);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, range, MF2_EX_FRIEND);
   if TMapAim.LineTarget = nil then
-    slope := P_AimLineAttack(player.mo, angle, range);
+    slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, range);
 
   // attack, dammit!
-  P_LineAttack(player.mo, angle, range, slope, damage);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, range, slope, damage);
 
   // missed? ah, welp.
   if TMapAim.LineTarget = nil then

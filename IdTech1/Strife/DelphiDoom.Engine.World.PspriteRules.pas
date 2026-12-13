@@ -512,8 +512,8 @@ begin
   angle := player.mo.angle;
   angle := angle + _SHLW(P_Random - P_Random, 18);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-  slope := P_AimLineAttack(player.mo, angle, mrange);
-  P_LineAttack(player.mo, angle, mrange, slope, damage);
+  slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
+  TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
 
   // turn to face target
   if TMapAim.LineTarget <> nil then
@@ -726,7 +726,7 @@ begin
   // preserve proper P_Random call order.
   damage := 4 * ((P_Random mod 3) + 1);
 
-  P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
+  TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
 end;
 
 //==============================================================================
@@ -778,7 +778,7 @@ begin
       damage := 5 * ((P_Random and 3) + 1);
       angle := player.mo.angle;
       angle := angle + _SHLW(P_Random - P_Random, 19);
-      P_LineAttack(player.mo, angle, 2112 * FRACUNIT,
+      TMapBaseRoutines.P_LineAttack(player.mo, angle, 2112 * FRACUNIT,
                          bulletslope + (P_Random - P_Random) * 32, damage);
     end;
   end;

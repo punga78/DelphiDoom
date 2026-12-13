@@ -1824,7 +1824,7 @@ begin
   TMobjBaseRoutines.P_SetMobjState(actor, S_FREETARGMOBJ);
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(moType));
 
-  if not P_TestMobjLocation(mo) = false then
+  if not TMapBaseRoutines.P_TestMobjLocation(mo) = false then
   begin // Didn't fit
     TMobjBaseRoutines.P_RemoveMobj(mo);
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, oldMonster._type);
@@ -2455,13 +2455,13 @@ begin
   begin
     damage := actor.info.explosiondamage;
     distance := actor.info.explosionradius;
-    P_RadiusAttackEx(actor, actor.target, damage, distance);
+    TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, damage, distance);
   end
   else if actor.state.params <> nil then
   begin
     damage := actor.state.params.IntVal[0];
     distance := actor.state.params.IntVal[1];
-    P_RadiusAttackEx(actor, actor.target, damage, distance);
+    TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, damage, distance);
   end
   else
   begin
@@ -2546,7 +2546,7 @@ begin
           distance := 64;
         end;
     end;
-    P_RadiusAttack(actor, actor.target, damage, distance, damageSelf);
+    TMapBaseRoutines.P_RadiusAttack(actor, actor.target, damage, distance, damageSelf);
   end;
   if (actor.z <= actor.floorz + (distance * FRACUNIT)) or
      (actor._type <> Ord(MT_POISONCLOUD)) then
@@ -2889,7 +2889,7 @@ begin
 
   if Psubsector_t(actor.subsector).sector.floorpic <> oldFloor then
   begin
-    P_TryMove(actor, oldX, oldY);
+    TMapBaseRoutines.P_TryMove(actor, oldX, oldY);
     TEnemyBaseRoutines.P_NewChaseDir(actor);
   end;
 
@@ -3390,7 +3390,7 @@ begin
   weaveXY := (weaveXY + 2) and 63;
   newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 2);
   newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 2);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ];
   weaveZ := (weaveZ + 2) and 63;
   actor.z := actor.z + FloatBobOffsets[weaveZ];
@@ -5208,7 +5208,7 @@ var
 begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_BISHOP));
   if mo <> nil then
-    if not P_TestMobjLocation(mo) then
+    if not TMapBaseRoutines.P_TestMobjLocation(mo) then
       TMobjBaseRoutines.P_SetMobjState(mo, S_NULL);
   TMobjBaseRoutines.P_SetMobjState(actor, S_NULL);
 end;
@@ -6044,7 +6044,7 @@ begin
   weaveXY := (weaveXY + (P_Random mod 5)) and 63;
   newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
   newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
   weaveZ := (weaveZ + (P_Random mod 5)) and 63;
   actor.z := actor.z + FloatBobOffsets[weaveZ] * 2;
@@ -6237,7 +6237,7 @@ begin
 
   tryx := actor.x + actor.info.speed * xspeed[actor.movedir];
   tryy := actor.y + actor.info.speed * yspeed[actor.movedir];
-  if not P_TryMove(actor, tryx, tryy) then
+  if not TMapBaseRoutines.P_TryMove(actor, tryx, tryy) then
   begin // open any specials
     if (actor.flags and MF_FLOAT <> 0) and TMapCheck.FloatOk then
     begin
