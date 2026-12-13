@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit sc_consts;
+
+{$I Doom32.inc}
 
 interface
 
@@ -53,14 +53,39 @@ procedure SC_ShutDownConsts;
 // SC_AddConst
 //
 //==============================================================================
-function SC_AddConst(const name: string; const value: integer): boolean;
+function SC_AddConst(const AName: string; const AValue: integer): boolean;
 
 //==============================================================================
 //
 // SC_GetConst
 //
 //==============================================================================
-function SC_GetConst(const name: string; var value: integer): boolean;
+function SC_GetConst(const AName: string; var AValue: integer): boolean;
+
+type
+  /// <summary>
+  ///   The constants of the script expressions, as static methods
+  ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
+  /// </summary>
+  TScriptConstRoutines = class sealed
+  public
+    /// <summary>
+    ///   Builds the table with the built in constants
+    /// </summary>
+    class procedure SC_InitConsts; static;
+    /// <summary>
+    ///   Frees the table of the constants
+    /// </summary>
+    class procedure SC_ShutDownConsts; static;
+    /// <summary>
+    ///   Adds a constant; false, with a warning, if the name is empty or already there
+    /// </summary>
+    class function SC_AddConst(const AName: string; const AValue: integer): boolean; static;
+    /// <summary>
+    ///   Reads a constant; false, leaving the value unchanged, if there is none
+    /// </summary>
+    class function SC_GetConst(const AName: string; var AValue: integer): boolean; static;
+  end;
 
 implementation
 
@@ -77,12 +102,32 @@ var
   // the rules of the table (names, buckets, duplicates) are in Framework\Scanner
   consts: TScannerConstTable = nil;
 
+procedure SC_InitConsts;
+begin
+  TScriptConstRoutines.SC_InitConsts;
+end;
+
+procedure SC_ShutDownConsts;
+begin
+  TScriptConstRoutines.SC_ShutDownConsts;
+end;
+
+function SC_AddConst(const AName: string; const AValue: integer): boolean;
+begin
+  Result := TScriptConstRoutines.SC_AddConst(AName, AValue);
+end;
+
+function SC_GetConst(const AName: string; var AValue: integer): boolean;
+begin
+  Result := TScriptConstRoutines.SC_GetConst(AName, AValue);
+end;
+
 //==============================================================================
 //
 // SC_InitConsts
 //
 //==============================================================================
-procedure SC_InitConsts;
+class procedure TScriptConstRoutines.SC_InitConsts;
 begin
   FreeAndNil(consts);
   consts := TScannerConstTable.Create;
@@ -235,7 +280,7 @@ end;
 // SC_ShutDownConsts
 //
 //==============================================================================
-procedure SC_ShutDownConsts;
+class procedure TScriptConstRoutines.SC_ShutDownConsts;
 begin
   FreeAndNil(consts);
 end;
@@ -245,21 +290,21 @@ end;
 // SC_AddConst
 //
 //==============================================================================
-function SC_AddConst(const name: string; const value: integer): boolean;
+class function TScriptConstRoutines.SC_AddConst(const AName: string; const AValue: integer): boolean;
 begin
   // without SC_InitConsts the old table was nil and the call crashed
-  if consts = nil then
+  if not Assigned(consts) then
     consts := TScannerConstTable.Create;
 
-  case consts.Add(name, value) of
+  case consts.Add(AName, AValue) of
     carEmptyName:
       begin
-        I_Warning('SC_AddConst(): Trying to add const in hash without a name, value="%d"'#13#10, [value]);
+        I_Warning('SC_AddConst(): Trying to add const in hash without a name, value="%d"'#13#10, [AValue]);
         result := false;
       end;
     carDuplicate:
       begin
-        I_Warning('SC_AddConst(): Trying to add const "%s" twice in hash, value="%d"'#13#10, [name, value]);
+        I_Warning('SC_AddConst(): Trying to add const "%s" twice in hash, value="%d"'#13#10, [AName, AValue]);
         result := false;
       end;
   else
@@ -272,19 +317,19 @@ end;
 // SC_GetConst
 //
 //==============================================================================
-function SC_GetConst(const name: string; var value: integer): boolean;
+class function TScriptConstRoutines.SC_GetConst(const AName: string; var AValue: integer): boolean;
 var
-  v: integer;
+  LFound: integer;
 begin
-  if consts = nil then
+  if not Assigned(consts) then
   begin
     result := false;
     exit;
   end;
 
-  result := consts.TryGet(name, v);
+  result := consts.TryGet(AName, LFound);
   if result then
-    value := v;
+    AValue := LFound;
 end;
 
 end.

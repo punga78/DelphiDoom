@@ -49,7 +49,6 @@ type
   statesArray_t = packed array[0..$FFFF] of state_t;
   PstatesArray_t = ^statesArray_t;
 
-
   mobjinfoArray_t = packed array[0..Ord(DO_NUMMOBJTYPES) - 1] of mobjinfo_t;
   PmobjinfoArray_t = ^mobjinfoArray_t;
 
@@ -71,7 +70,7 @@ var
 // Info_Init
 //
 //==============================================================================
-procedure Info_Init(const usethinkers: boolean);
+procedure Info_Init(const AUseThinkers: boolean);
 
 //==============================================================================
 //
@@ -120,6 +119,23 @@ const // Strife Original Sprite Names
     'TELP', 'MONI', 'STEL', 'STLA', 'STLE', 'HUGE', 'STLG', 'SPSH',
     'LVAS', 'SLDG', 'SLDN', 'DD01', 'DD02', 'TNT1', 'NULL', ''
   );
+
+type
+  /// <summary>
+  ///   The start up routines of the info tables of the game, as static methods
+  ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
+  /// </summary>
+  TInfoRoutines = class sealed
+  public
+    /// <summary>
+    ///   Builds the tables of states, sprites and things from the built in ones
+    /// </summary>
+    class procedure Info_Init(const AUseThinkers: boolean); static;
+    /// <summary>
+    ///   Finds the things that the engine looks up by name; after the ACTORDEF lumps
+    /// </summary>
+    class procedure Info_ResolveActordefActors; static;
+  end;
 
 implementation
 
@@ -44707,51 +44723,61 @@ const // Strife Original mobjinfo
 
   );
 
+procedure Info_Init(const AUseThinkers: boolean);
+begin
+  TInfoRoutines.Info_Init(AUseThinkers);
+end;
+
+procedure Info_ResolveActordefActors;
+begin
+  TInfoRoutines.Info_ResolveActordefActors;
+end;
+
 //==============================================================================
 //
 // Info_Init
 //
 //==============================================================================
-procedure Info_Init(const usethinkers: boolean);
+class procedure TInfoRoutines.Info_Init(const AUseThinkers: boolean);
 var
-  i: integer;
+  LIndex: integer;
 begin
   Info_InitDnLookUp;
 
   pDO_mobjinfo := @DO_mobjinfo;
   originalstates := @DO_states;
-  if states = nil then
+  if not Assigned(states) then
   begin
     states := malloc(Ord(DO_NUMSTATES) * SizeOf(state_t));
     memcpy(states, @DO_states, Ord(DO_NUMSTATES) * SizeOf(state_t));
   end;
 
-  if sprnames = nil then
+  if not Assigned(sprnames) then
   begin
     sprnames := malloc(Ord(DO_NUMSPRITES) * 4 + 4);
-    for i := 0 to Ord(DO_NUMSPRITES) - 1 do
-      sprnames[i] := Ord(DO_sprnames[i][1]) +
-                     Ord(DO_sprnames[i][2]) shl 8 +
-                     Ord(DO_sprnames[i][3]) shl 16 +
-                     Ord(DO_sprnames[i][4]) shl 24;
+    for LIndex := 0 to Ord(DO_NUMSPRITES) - 1 do
+      sprnames[LIndex] := Ord(DO_sprnames[LIndex][1]) +
+                          Ord(DO_sprnames[LIndex][2]) shl 8 +
+                          Ord(DO_sprnames[LIndex][3]) shl 16 +
+                          Ord(DO_sprnames[LIndex][4]) shl 24;
     sprnames[Ord(DO_NUMSPRITES)] := 0;
   end;
 
   originalmobjinfo := @DO_mobjinfo;
-  if mobjinfo = nil then
+  if not Assigned(mobjinfo) then
   begin
     mobjinfo := malloc(Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
     memcpy(mobjinfo, @DO_mobjinfo, Ord(DO_NUMMOBJTYPES) * SizeOf(mobjinfo_t));
-    for i := 0 to Ord(DO_NUMMOBJTYPES) - 1 do
-      if mobjinfo[i].normalspeed = 0 then
-        mobjinfo[i].normalspeed := mobjinfo[i].speed;
+    for LIndex := 0 to Ord(DO_NUMMOBJTYPES) - 1 do
+      if mobjinfo[LIndex].normalspeed = 0 then
+        mobjinfo[LIndex].normalspeed := mobjinfo[LIndex].speed;
   end;
 
-  if not usethinkers then
+  if not AUseThinkers then
   begin
     Info_SaveActions;
-    for i := 0 to Ord(DO_NUMSTATES) - 1 do
-      states[i].action.acp1 := nil;
+    for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
+      states[LIndex].action.acp1 := nil;
     Info_InitExportCommands;
     exit;
   end;
@@ -45502,7 +45528,7 @@ end;
 // Must be called after parsing ACTORDEF lumps
 //
 //==============================================================================
-procedure Info_ResolveActordefActors;
+class procedure TInfoRoutines.Info_ResolveActordefActors;
 begin
   if not Info_ResolveMobjType('MT_MAPSPOT', @MT_MAPSPOT) then
     MT_MAPSPOT := Ord(MT_NONE);

@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit info_common;
+
+{$I Doom32.inc}
 
 interface
 
@@ -78,7 +78,7 @@ function Info_States: IEngineInfoStates;
 // Info_GetMobjNumForDoomNum
 //
 //==============================================================================
-function Info_GetMobjNumForDoomNum(const dn: integer): integer;
+function Info_GetMobjNumForDoomNum(const ADoomedNumber: integer): integer;
 
 //==============================================================================
 //
@@ -127,49 +127,49 @@ function Info_GetNewMobjInfo: integer;
 // Info_GetSpriteNumForName
 //
 //==============================================================================
-function Info_GetSpriteNumForName(const name: string): integer;
+function Info_GetSpriteNumForName(const AName: string): integer;
 
 //==============================================================================
 //
 // Info_GetSpriteNameForNum
 //
 //==============================================================================
-function Info_GetSpriteNameForNum(const id: integer): string;
+function Info_GetSpriteNameForNum(const ASpriteNumber: integer): string;
 
 //==============================================================================
 //
 // Info_CheckSpriteNumForName
 //
 //==============================================================================
-function Info_CheckSpriteNumForName(const name: string): integer;
+function Info_CheckSpriteNumForName(const AName: string): integer;
 
 //==============================================================================
 //
 // Info_GetMobjNumForName
 //
 //==============================================================================
-function Info_GetMobjNumForName(const name: string): integer;
+function Info_GetMobjNumForName(const AName: string): integer;
 
 //==============================================================================
 //
 // Info_SetMobjName
 //
 //==============================================================================
-procedure Info_SetMobjName(const mobj_no: integer; const name: string);
+procedure Info_SetMobjName(const AMobjNo: integer; const AName: string);
 
 //==============================================================================
 //
 // Info_GetMobjName
 //
 //==============================================================================
-function Info_GetMobjName(const mobj_no: integer): string; overload;
+function Info_GetMobjName(const AMobjNo: integer): string; overload;
 
 //==============================================================================
 //
 // Info_GetMobjName
 //
 //==============================================================================
-function Info_GetMobjName(const minfo: Pmobjinfo_t): string; overload;
+function Info_GetMobjName(const AMobjInfo: Pmobjinfo_t): string; overload;
 
 //==============================================================================
 //
@@ -183,28 +183,28 @@ procedure Info_ShutDown;
 // Info_GetInheritance
 //
 //==============================================================================
-function Info_GetInheritance(const imo: Pmobjinfo_t): integer;
+function Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
 
 //==============================================================================
 //
 // Info_AddMobjNameAlias
 //
 //==============================================================================
-function Info_AddMobjNameAlias(const alias1: string; const alias2: string): boolean;
+function Info_AddMobjNameAlias(const AAlias: string; const ATarget: string): boolean;
 
 //==============================================================================
 //
 // Info_GetStatesForMobjInfo
 //
 //==============================================================================
-function Info_GetStatesForMobjInfo(const mobjno: integer): TDNumberList;
+function Info_GetStatesForMobjInfo(const AMobjNo: integer): TDNumberList;
 
 //==============================================================================
 //
 // Info_AddStateOwner
 //
 //==============================================================================
-procedure Info_AddStateOwner(const st: Pstate_t; const moidx: integer);
+procedure Info_AddStateOwner(const AState: Pstate_t; const AMobjIndex: integer);
 
 //==============================================================================
 //
@@ -218,7 +218,7 @@ procedure Info_InitStateOwners;
 // Info_ResolveMobjType
 //
 //==============================================================================
-function Info_ResolveMobjType(const name: string; const mt: PInteger): boolean;
+function Info_ResolveMobjType(const AName: string; const AMobjType: PInteger): boolean;
 
 //==============================================================================
 //
@@ -260,42 +260,192 @@ const
 // Info_InfightingGroupToString
 //
 //==============================================================================
-function Info_InfightingGroupToString(const i: integer): string;
+function Info_InfightingGroupToString(const AGroup: integer): string;
 
 //==============================================================================
 //
 // Info_InfightingGroupToInt
 //
 //==============================================================================
-function Info_InfightingGroupToInt(const s: string): integer;
+function Info_InfightingGroupToInt(const AText: string): integer;
 
 //==============================================================================
 //
 // Info_ProjectileGroupToString
 //
 //==============================================================================
-function Info_ProjectileGroupToString(const i: integer): string;
+function Info_ProjectileGroupToString(const AGroup: integer): string;
 
 //==============================================================================
 //
 // Info_ProjectileGroupToInt
 //
 //==============================================================================
-function Info_ProjectileGroupToInt(const s: string): integer;
+function Info_ProjectileGroupToInt(const AText: string): integer;
 
 //==============================================================================
 //
 // Info_SplashGroupToString
 //
 //==============================================================================
-function Info_SplashGroupToString(const i: integer): string;
+function Info_SplashGroupToString(const AGroup: integer): string;
 
 //==============================================================================
 //
 // Info_SplashGroupToInt
 //
 //==============================================================================
-function Info_SplashGroupToInt(const s: string): integer;
+function Info_SplashGroupToInt(const AText: string): integer;
+
+type
+  /// <summary>
+  ///   The routines on the info tables shared by the games, as static methods
+  ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
+  /// </summary>
+  TInfoCommonRoutines = class sealed
+  strict private
+    /// <summary>
+    ///   The configured finder of the things; I_Error without configuration
+    /// </summary>
+    class function Info_Things: IEngineInfoThings; static;
+    /// <summary>
+    ///   The configured names of the groups; I_Error without configuration
+    /// </summary>
+    class function Info_Groups: IEngineInfoGroups; static;
+  public
+    /// <summary>
+    ///   Gives what finds the things and their ancestors (ComposeEngine)
+    /// </summary>
+    class procedure Info_ConfigureThings(const AThings: IEngineInfoThings); static;
+    /// <summary>
+    ///   Gives what walks the chains of states (ComposeEngine)
+    /// </summary>
+    class procedure Info_ConfigureStates(const AStates: IEngineInfoStates); static;
+    /// <summary>
+    ///   Gives the names of the MBF21 groups (ComposeEngine)
+    /// </summary>
+    class procedure Info_ConfigureGroups(const AGroups: IEngineInfoGroups); static;
+    /// <summary>
+    ///   The configured walker of the chains of states
+    /// </summary>
+    class function Info_States: IEngineInfoStates; static;
+    /// <summary>
+    ///   The thing with the given editor number
+    /// </summary>
+    class function Info_GetMobjNumForDoomNum(const ADoomedNumber: integer): integer; static;
+    /// <summary>
+    ///   Builds the lookup by editor number
+    /// </summary>
+    class procedure Info_InitDnLookUp; static;
+    /// <summary>
+    ///   Frees the lookup by editor number, if it was configured
+    /// </summary>
+    class procedure Info_ShutDownDnLookUp; static;
+    /// <summary>
+    ///   Warns about the states with an endless chain
+    /// </summary>
+    class procedure Info_CheckStates; static;
+    /// <summary>
+    ///   Checks the parameters of the actions of all the states
+    /// </summary>
+    class procedure Info_CheckStatesArgs; static;
+    /// <summary>
+    ///   Adds an empty state and returns its number
+    /// </summary>
+    class function Info_GetNewState: integer; static;
+    /// <summary>
+    ///   Adds a thing with the default values and returns its number
+    /// </summary>
+    class function Info_GetNewMobjInfo: integer; static;
+    /// <summary>
+    ///   The number of the sprite, adding it if it is new
+    /// </summary>
+    class function Info_GetSpriteNumForName(const AName: string): integer; static;
+    /// <summary>
+    ///   The name of the sprite, empty if the number is out of range
+    /// </summary>
+    class function Info_GetSpriteNameForNum(const ASpriteNumber: integer): string; static;
+    /// <summary>
+    ///   The number of the sprite, -1 if there is none
+    /// </summary>
+    class function Info_CheckSpriteNumForName(const AName: string): integer; static;
+    /// <summary>
+    ///   The thing with the given name
+    /// </summary>
+    class function Info_GetMobjNumForName(const AName: string): integer; static;
+    /// <summary>
+    ///   Writes the name of a thing, cut at the size of the field
+    /// </summary>
+    class procedure Info_SetMobjName(const AMobjNo: integer; const AName: string); static;
+    /// <summary>
+    ///   The name of the thing
+    /// </summary>
+    class function Info_GetMobjName(const AMobjNo: integer): string; overload; static;
+    /// <summary>
+    ///   The name of the thing
+    /// </summary>
+    class function Info_GetMobjName(const AMobjInfo: Pmobjinfo_t): string; overload; static;
+    /// <summary>
+    ///   Frees the tables and what hangs from the states
+    /// </summary>
+    class procedure Info_ShutDown; static;
+    /// <summary>
+    ///   The thing from which the given one descends
+    /// </summary>
+    class function Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer; static;
+    /// <summary>
+    ///   Adds a second name to a thing
+    /// </summary>
+    class function Info_AddMobjNameAlias(const AAlias: string; const ATarget: string): boolean; static;
+    /// <summary>
+    ///   The states of the thing; the caller frees the list
+    /// </summary>
+    class function Info_GetStatesForMobjInfo(const AMobjNo: integer): TDNumberList; static;
+    /// <summary>
+    ///   Adds a thing to the owners of a state
+    /// </summary>
+    class procedure Info_AddStateOwner(const AState: Pstate_t; const AMobjIndex: integer); static;
+    /// <summary>
+    ///   Fills the owners of all the states
+    /// </summary>
+    class procedure Info_InitStateOwners; static;
+    /// <summary>
+    ///   Resolves a thing type by name, once; false if there is none
+    /// </summary>
+    class function Info_ResolveMobjType(const AName: string; const AMobjType: PInteger): boolean; static;
+    /// <summary>
+    ///   Keeps a copy of the actions of the built in states
+    /// </summary>
+    class procedure Info_SaveActions; static;
+    /// <summary>
+    ///   Restores the saved actions; false if none were saved
+    /// </summary>
+    class function Info_RestoreActions: boolean; static;
+    /// <summary>
+    ///   The text of an infighting group
+    /// </summary>
+    class function Info_InfightingGroupToString(const AGroup: integer): string; static;
+    /// <summary>
+    ///   The infighting group of a text
+    /// </summary>
+    class function Info_InfightingGroupToInt(const AText: string): integer; static;
+    /// <summary>
+    ///   The text of a projectile group
+    /// </summary>
+    class function Info_ProjectileGroupToString(const AGroup: integer): string; static;
+    /// <summary>
+    ///   The projectile group of a text
+    /// </summary>
+    class function Info_ProjectileGroupToInt(const AText: string): integer; static;
+    /// <summary>
+    ///   The text of a splash group
+    /// </summary>
+    class function Info_SplashGroupToString(const AGroup: integer): string; static;
+    /// <summary>
+    ///   The splash group of a text
+    /// </summary>
+    class function Info_SplashGroupToInt(const AText: string): integer; static;
+  end;
 
 implementation
 
@@ -315,12 +465,177 @@ var
   states_service: IEngineInfoStates = nil;
   groups_service: IEngineInfoGroups = nil;
 
+procedure Info_ConfigureThings(const AThings: IEngineInfoThings);
+begin
+  TInfoCommonRoutines.Info_ConfigureThings(AThings);
+end;
+
+procedure Info_ConfigureStates(const AStates: IEngineInfoStates);
+begin
+  TInfoCommonRoutines.Info_ConfigureStates(AStates);
+end;
+
+procedure Info_ConfigureGroups(const AGroups: IEngineInfoGroups);
+begin
+  TInfoCommonRoutines.Info_ConfigureGroups(AGroups);
+end;
+
+function Info_States: IEngineInfoStates;
+begin
+  Result := TInfoCommonRoutines.Info_States;
+end;
+
+function Info_GetMobjNumForDoomNum(const ADoomedNumber: integer): integer;
+begin
+  Result := TInfoCommonRoutines.Info_GetMobjNumForDoomNum(ADoomedNumber);
+end;
+
+procedure Info_InitDnLookUp;
+begin
+  TInfoCommonRoutines.Info_InitDnLookUp;
+end;
+
+procedure Info_ShutDownDnLookUp;
+begin
+  TInfoCommonRoutines.Info_ShutDownDnLookUp;
+end;
+
+procedure Info_CheckStates;
+begin
+  TInfoCommonRoutines.Info_CheckStates;
+end;
+
+procedure Info_CheckStatesArgs;
+begin
+  TInfoCommonRoutines.Info_CheckStatesArgs;
+end;
+
+function Info_GetNewState: integer;
+begin
+  Result := TInfoCommonRoutines.Info_GetNewState;
+end;
+
+function Info_GetNewMobjInfo: integer;
+begin
+  Result := TInfoCommonRoutines.Info_GetNewMobjInfo;
+end;
+
+function Info_GetSpriteNumForName(const AName: string): integer;
+begin
+  Result := TInfoCommonRoutines.Info_GetSpriteNumForName(AName);
+end;
+
+function Info_GetSpriteNameForNum(const ASpriteNumber: integer): string;
+begin
+  Result := TInfoCommonRoutines.Info_GetSpriteNameForNum(ASpriteNumber);
+end;
+
+function Info_CheckSpriteNumForName(const AName: string): integer;
+begin
+  Result := TInfoCommonRoutines.Info_CheckSpriteNumForName(AName);
+end;
+
+function Info_GetMobjNumForName(const AName: string): integer;
+begin
+  Result := TInfoCommonRoutines.Info_GetMobjNumForName(AName);
+end;
+
+procedure Info_SetMobjName(const AMobjNo: integer; const AName: string);
+begin
+  TInfoCommonRoutines.Info_SetMobjName(AMobjNo, AName);
+end;
+
+function Info_GetMobjName(const AMobjNo: integer): string;
+begin
+  Result := TInfoCommonRoutines.Info_GetMobjName(AMobjNo);
+end;
+
+function Info_GetMobjName(const AMobjInfo: Pmobjinfo_t): string;
+begin
+  Result := TInfoCommonRoutines.Info_GetMobjName(AMobjInfo);
+end;
+
+procedure Info_ShutDown;
+begin
+  TInfoCommonRoutines.Info_ShutDown;
+end;
+
+function Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
+begin
+  Result := TInfoCommonRoutines.Info_GetInheritance(AMobjInfo);
+end;
+
+function Info_AddMobjNameAlias(const AAlias: string; const ATarget: string): boolean;
+begin
+  Result := TInfoCommonRoutines.Info_AddMobjNameAlias(AAlias, ATarget);
+end;
+
+function Info_GetStatesForMobjInfo(const AMobjNo: integer): TDNumberList;
+begin
+  Result := TInfoCommonRoutines.Info_GetStatesForMobjInfo(AMobjNo);
+end;
+
+procedure Info_AddStateOwner(const AState: Pstate_t; const AMobjIndex: integer);
+begin
+  TInfoCommonRoutines.Info_AddStateOwner(AState, AMobjIndex);
+end;
+
+procedure Info_InitStateOwners;
+begin
+  TInfoCommonRoutines.Info_InitStateOwners;
+end;
+
+function Info_ResolveMobjType(const AName: string; const AMobjType: PInteger): boolean;
+begin
+  Result := TInfoCommonRoutines.Info_ResolveMobjType(AName, AMobjType);
+end;
+
+procedure Info_SaveActions;
+begin
+  TInfoCommonRoutines.Info_SaveActions;
+end;
+
+function Info_RestoreActions: boolean;
+begin
+  Result := TInfoCommonRoutines.Info_RestoreActions;
+end;
+
+function Info_InfightingGroupToString(const AGroup: integer): string;
+begin
+  Result := TInfoCommonRoutines.Info_InfightingGroupToString(AGroup);
+end;
+
+function Info_InfightingGroupToInt(const AText: string): integer;
+begin
+  Result := TInfoCommonRoutines.Info_InfightingGroupToInt(AText);
+end;
+
+function Info_ProjectileGroupToString(const AGroup: integer): string;
+begin
+  Result := TInfoCommonRoutines.Info_ProjectileGroupToString(AGroup);
+end;
+
+function Info_ProjectileGroupToInt(const AText: string): integer;
+begin
+  Result := TInfoCommonRoutines.Info_ProjectileGroupToInt(AText);
+end;
+
+function Info_SplashGroupToString(const AGroup: integer): string;
+begin
+  Result := TInfoCommonRoutines.Info_SplashGroupToString(AGroup);
+end;
+
+function Info_SplashGroupToInt(const AText: string): integer;
+begin
+  Result := TInfoCommonRoutines.Info_SplashGroupToInt(AText);
+end;
+
 //==============================================================================
 //
 // Info_ConfigureThings
 //
 //==============================================================================
-procedure Info_ConfigureThings(const AThings: IEngineInfoThings);
+class procedure TInfoCommonRoutines.Info_ConfigureThings(const AThings: IEngineInfoThings);
 begin
   things_service := AThings;
 end;
@@ -330,7 +645,7 @@ end;
 // Info_ConfigureStates
 //
 //==============================================================================
-procedure Info_ConfigureStates(const AStates: IEngineInfoStates);
+class procedure TInfoCommonRoutines.Info_ConfigureStates(const AStates: IEngineInfoStates);
 begin
   states_service := AStates;
 end;
@@ -340,7 +655,7 @@ end;
 // Info_ConfigureGroups
 //
 //==============================================================================
-procedure Info_ConfigureGroups(const AGroups: IEngineInfoGroups);
+class procedure TInfoCommonRoutines.Info_ConfigureGroups(const AGroups: IEngineInfoGroups);
 begin
   groups_service := AGroups;
 end;
@@ -350,9 +665,9 @@ end;
 // Info_Things
 //
 //==============================================================================
-function Info_Things: IEngineInfoThings;
+class function TInfoCommonRoutines.Info_Things: IEngineInfoThings;
 begin
-  if things_service = nil then
+  if not Assigned(things_service) then
     I_Error('Info_Things(): the info tables are not configured (ComposeEngine was not called)');
   result := things_service;
 end;
@@ -362,9 +677,9 @@ end;
 // Info_States
 //
 //==============================================================================
-function Info_States: IEngineInfoStates;
+class function TInfoCommonRoutines.Info_States: IEngineInfoStates;
 begin
-  if states_service = nil then
+  if not Assigned(states_service) then
     I_Error('Info_States(): the info tables are not configured (ComposeEngine was not called)');
   result := states_service;
 end;
@@ -374,9 +689,9 @@ end;
 // Info_Groups
 //
 //==============================================================================
-function Info_Groups: IEngineInfoGroups;
+class function TInfoCommonRoutines.Info_Groups: IEngineInfoGroups;
 begin
-  if groups_service = nil then
+  if not Assigned(groups_service) then
     I_Error('Info_Groups(): the info tables are not configured (ComposeEngine was not called)');
   result := groups_service;
 end;
@@ -386,7 +701,7 @@ end;
 // Info_InitDnLookUp
 //
 //==============================================================================
-procedure Info_InitDnLookUp;
+class procedure TInfoCommonRoutines.Info_InitDnLookUp;
 begin
   Info_Things.Initialize;
 end;
@@ -396,9 +711,9 @@ end;
 // Info_ShutDownDnLookUp
 //
 //==============================================================================
-procedure Info_ShutDownDnLookUp;
+class procedure TInfoCommonRoutines.Info_ShutDownDnLookUp;
 begin
-  if things_service <> nil then
+  if Assigned(things_service) then
     things_service.ShutDown;
 end;
 
@@ -407,9 +722,9 @@ end;
 // Info_AddMobjNameAlias
 //
 //==============================================================================
-function Info_AddMobjNameAlias(const alias1: string; const alias2: string): boolean;
+class function TInfoCommonRoutines.Info_AddMobjNameAlias(const AAlias: string; const ATarget: string): boolean;
 begin
-  result := Info_Things.AddAlias(alias1, alias2);
+  result := Info_Things.AddAlias(AAlias, ATarget);
 end;
 
 //==============================================================================
@@ -417,9 +732,9 @@ end;
 // Info_GetMobjNumForDoomNum
 //
 //==============================================================================
-function Info_GetMobjNumForDoomNum(const dn: integer): integer;
+class function TInfoCommonRoutines.Info_GetMobjNumForDoomNum(const ADoomedNumber: integer): integer;
 begin
-  result := Info_Things.ThingForDoomedNumber(dn);
+  result := Info_Things.ThingForDoomedNumber(ADoomedNumber);
 end;
 
 //==============================================================================
@@ -427,14 +742,14 @@ end;
 // Info_CheckStates
 //
 //==============================================================================
-procedure Info_CheckStates;
+class procedure TInfoCommonRoutines.Info_CheckStates;
 var
-  endless: TArray<Integer>;
-  i: integer;
+  LEndless: TArray<Integer>;
+  LIndex: integer;
 begin
-  endless := Info_States.StatesWithEndlessChain;
-  for i := 0 to Length(endless) - 1 do
-    I_Warning('Info_CheckStates(): State %d has possible infinite loop.'#13#10, [endless[i]]);
+  LEndless := Info_States.StatesWithEndlessChain;
+  for LIndex := 0 to Length(LEndless) - 1 do
+    I_Warning('Info_CheckStates(): State %d has possible infinite loop.'#13#10, [LEndless[LIndex]]);
 end;
 
 //==============================================================================
@@ -442,12 +757,12 @@ end;
 // Info_CheckStatesArgs
 //
 //==============================================================================
-procedure Info_CheckStatesArgs;
+class procedure TInfoCommonRoutines.Info_CheckStatesArgs;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  for i := 0 to numstates - 1 do
-    TCommonStateParamActions.P_CheckStateArgs(@states[i]);
+  for LIndex := 0 to numstates - 1 do
+    TCommonStateParamActions.P_CheckStateArgs(@states[LIndex]);
 end;
 
 //==============================================================================
@@ -455,7 +770,7 @@ end;
 // Info_GetNewState
 //
 //==============================================================================
-function Info_GetNewState: integer;
+class function TInfoCommonRoutines.Info_GetNewState: integer;
 const
   ST_GROWSTEP = 256;
 begin
@@ -478,7 +793,7 @@ end;
 // Info_GetNewMobjInfo
 //
 //==============================================================================
-function Info_GetNewMobjInfo: integer;
+class function TInfoCommonRoutines.Info_GetNewMobjInfo: integer;
 const
   MI_GROWSTEP = 64;
 begin
@@ -509,27 +824,27 @@ end;
 // Info_GetSpriteNumForName
 //
 //==============================================================================
-function Info_GetSpriteNumForName(const name: string): integer;
+class function TInfoCommonRoutines.Info_GetSpriteNumForName(const AName: string): integer;
 var
-  i: integer;
-  check: integer;
+  LIndex: integer;
+  LCode: integer;
 begin
-  if TInfoSpriteNames.TryParseIndex(name, numsprites, result) then
+  if TInfoSpriteNames.TryParseIndex(AName, numsprites, result) then
     exit;
 
-  if not TInfoSpriteNames.TryCode(name, check) then
-    I_Error('Info_GetSpriteNumForName(): Sprite name "%s" must have 4 characters', [name]);
+  if not TInfoSpriteNames.TryCode(AName, LCode) then
+    I_Error('Info_GetSpriteNumForName(): Sprite name "%s" must have 4 characters', [AName]);
 
-  for i := 0 to numsprites - 1 do
-    if sprnames[i] = check then
+  for LIndex := 0 to numsprites - 1 do
+    if sprnames[LIndex] = LCode then
     begin
-      result := i;
+      result := LIndex;
       exit;
     end;
 
   result := numsprites;
 
-  sprnames[numsprites] := check;
+  sprnames[numsprites] := LCode;
   inc(numsprites);
   realloc(pointer(sprnames), numsprites * 4, (numsprites + 1) * 4);
   sprnames[numsprites] := 0;
@@ -540,13 +855,13 @@ end;
 // Info_GetSpriteNameForNum
 //
 //==============================================================================
-function Info_GetSpriteNameForNum(const id: integer): string;
+class function TInfoCommonRoutines.Info_GetSpriteNameForNum(const ASpriteNumber: integer): string;
 begin
   result := '';
-  if (id < 0) or (id >= numsprites) then
+  if (ASpriteNumber < 0) or (ASpriteNumber >= numsprites) then
     exit;
 
-  result := TInfoSpriteNames.NameOfCode(sprnames[id]);
+  result := TInfoSpriteNames.NameOfCode(sprnames[ASpriteNumber]);
 end;
 
 //==============================================================================
@@ -554,21 +869,21 @@ end;
 // Info_CheckSpriteNumForName
 //
 //==============================================================================
-function Info_CheckSpriteNumForName(const name: string): integer;
+class function TInfoCommonRoutines.Info_CheckSpriteNumForName(const AName: string): integer;
 var
-  i: integer;
-  check: integer;
+  LIndex: integer;
+  LCode: integer;
 begin
-  if TInfoSpriteNames.TryParseIndex(name, numsprites, result) then
+  if TInfoSpriteNames.TryParseIndex(AName, numsprites, result) then
     exit;
 
-  if not TInfoSpriteNames.TryCode(name, check) then
-    I_Error('Info_CheckSpriteNumForName(): Sprite name "%s" must have 4 characters', [name]);
+  if not TInfoSpriteNames.TryCode(AName, LCode) then
+    I_Error('Info_CheckSpriteNumForName(): Sprite name "%s" must have 4 characters', [AName]);
 
-  for i := 0 to numsprites - 1 do
-    if sprnames[i] = check then
+  for LIndex := 0 to numsprites - 1 do
+    if sprnames[LIndex] = LCode then
     begin
-      result := i;
+      result := LIndex;
       exit;
     end;
 
@@ -580,9 +895,9 @@ end;
 // Info_GetMobjNumForName
 //
 //==============================================================================
-function Info_GetMobjNumForName(const name: string): integer;
+class function TInfoCommonRoutines.Info_GetMobjNumForName(const AName: string): integer;
 begin
-  result := Info_Things.ThingForName(name);
+  result := Info_Things.ThingForName(AName);
 end;
 
 //==============================================================================
@@ -590,18 +905,18 @@ end;
 // Info_SetMobjName
 //
 //==============================================================================
-procedure Info_SetMobjName(const mobj_no: integer; const name: string);
+class procedure TInfoCommonRoutines.Info_SetMobjName(const AMobjNo: integer; const AName: string);
 var
-  i: integer;
-  len: integer;
+  LIndex: integer;
+  LNameLength: integer;
 begin
-  len := Length(name);
-  if len > MOBJINFONAMESIZE then
-    len := MOBJINFONAMESIZE;
-  for i := 0 to len - 1 do
-    mobjinfo[mobj_no].name[i] := AnsiChar(name[i + 1]);
-  for i := len to MOBJINFONAMESIZE - 1 do
-    mobjinfo[mobj_no].name[i] := #0;
+  LNameLength := Length(AName);
+  if LNameLength > MOBJINFONAMESIZE then
+    LNameLength := MOBJINFONAMESIZE;
+  for LIndex := 0 to LNameLength - 1 do
+    mobjinfo[AMobjNo].name[LIndex] := AnsiChar(AName[LIndex + 1]);
+  for LIndex := LNameLength to MOBJINFONAMESIZE - 1 do
+    mobjinfo[AMobjNo].name[LIndex] := #0;
 end;
 
 //==============================================================================
@@ -609,20 +924,20 @@ end;
 // Info_GetMobjName
 //
 //==============================================================================
-function Info_GetMobjName(const mobj_no: integer): string;
+class function TInfoCommonRoutines.Info_GetMobjName(const AMobjNo: integer): string;
 var
-  i: integer;
-  p: PAnsiChar;
+  LIndex: integer;
+  LCurrent: PAnsiChar;
 begin
   result := '';
-  p := @mobjinfo[mobj_no].name[0];
-  for i := 0 to MOBJINFONAMESIZE - 1 do
-    if p^ = #0 then
+  LCurrent := @mobjinfo[AMobjNo].name[0];
+  for LIndex := 0 to MOBJINFONAMESIZE - 1 do
+    if LCurrent^ = #0 then
       exit
     else
     begin
-      result := result + p^;
-      inc(p);
+      result := result + LCurrent^;
+      inc(LCurrent);
     end;
 end;
 
@@ -631,20 +946,20 @@ end;
 // Info_GetMobjName
 //
 //==============================================================================
-function Info_GetMobjName(const minfo: Pmobjinfo_t): string; overload;
+class function TInfoCommonRoutines.Info_GetMobjName(const AMobjInfo: Pmobjinfo_t): string;
 var
-  i: integer;
-  p: PAnsiChar;
+  LIndex: integer;
+  LCurrent: PAnsiChar;
 begin
   result := '';
-  p := @minfo.name[0];
-  for i := 0 to MOBJINFONAMESIZE - 1 do
-    if p^ = #0 then
+  LCurrent := @AMobjInfo.name[0];
+  for LIndex := 0 to MOBJINFONAMESIZE - 1 do
+    if LCurrent^ = #0 then
       exit
     else
     begin
-      result := result + p^;
-      inc(p);
+      result := result + LCurrent^;
+      inc(LCurrent);
     end;
 end;
 
@@ -653,25 +968,25 @@ end;
 // Info_ShutDown
 //
 //==============================================================================
-procedure Info_ShutDown;
+class procedure TInfoCommonRoutines.Info_ShutDown;
 var
-  i: integer;
+  LIndex: integer;
 begin
   Info_ShutDownDnLookUp;
-  for i := 0 to numstates - 1 do
+  for LIndex := 0 to numstates - 1 do
   begin
-    if states[i].params <> nil then
-      FreeAndNil(states[i].params);
-    if states[i].owners <> nil then
-      FreeAndNil(states[i].owners);
-    if states[i].dlights <> nil then
-      FreeAndNil(states[i].dlights);
+    if Assigned(states[LIndex].params) then
+      FreeAndNil(states[LIndex].params);
+    if Assigned(states[LIndex].owners) then
+      FreeAndNil(states[LIndex].owners);
+    if Assigned(states[LIndex].dlights) then
+      FreeAndNil(states[LIndex].dlights);
 {$IFDEF OPENGL}
-    if states[i].models <> nil then
-      FreeAndNil(states[i].models);
+    if Assigned(states[LIndex].models) then
+      FreeAndNil(states[LIndex].models);
 {$ENDIF}
-    if states[i].voxels <> nil then
-      FreeAndNil(states[i].voxels);
+    if Assigned(states[LIndex].voxels) then
+      FreeAndNil(states[LIndex].voxels);
   end;
 
   memfree(pointer(states), numrealstates * SizeOf(state_t));
@@ -684,9 +999,9 @@ end;
 // Info_GetInheritance
 //
 //==============================================================================
-function Info_GetInheritance(const imo: Pmobjinfo_t): integer;
+class function TInfoCommonRoutines.Info_GetInheritance(const AMobjInfo: Pmobjinfo_t): integer;
 begin
-  result := Info_Things.RootOf((NativeInt(imo) - NativeInt(@mobjinfo[0])) div SizeOf(mobjinfo_t));
+  result := Info_Things.RootOf((NativeInt(AMobjInfo) - NativeInt(@mobjinfo[0])) div SizeOf(mobjinfo_t));
 end;
 
 //==============================================================================
@@ -694,17 +1009,17 @@ end;
 // Info_GetStatesForMobjInfo
 //
 //==============================================================================
-function Info_GetStatesForMobjInfo(const mobjno: integer): TDNumberList;
+class function TInfoCommonRoutines.Info_GetStatesForMobjInfo(const AMobjNo: integer): TDNumberList;
 var
-  N: TDNumberList;
-  found: TArray<Integer>;
-  i: integer;
+  LNumbers: TDNumberList;
+  LFound: TArray<Integer>;
+  LIndex: integer;
 begin
-  N := TDNumberList.Create;
-  found := Info_States.StatesOfThing(mobjno);
-  for i := 0 to Length(found) - 1 do
-    N.Add(found[i]);
-  result := N;
+  LNumbers := TDNumberList.Create;
+  LFound := Info_States.StatesOfThing(AMobjNo);
+  for LIndex := 0 to Length(LFound) - 1 do
+    LNumbers.Add(LFound[LIndex]);
+  result := LNumbers;
 end;
 
 //==============================================================================
@@ -712,15 +1027,15 @@ end;
 // Info_AddStateOwner
 //
 //==============================================================================
-procedure Info_AddStateOwner(const st: Pstate_t; const moidx: integer);
+class procedure TInfoCommonRoutines.Info_AddStateOwner(const AState: Pstate_t; const AMobjIndex: integer);
 begin
-  if (moidx < 0) or (moidx >= nummobjtypes) then
+  if (AMobjIndex < 0) or (AMobjIndex >= nummobjtypes) then
     exit;
 
-  if st.owners = nil then
-    st.owners := TDNumberList.Create;
-  if st.owners.IndexOf(moidx) < 0 then
-    st.owners.Add(moidx);
+  if not Assigned(AState.owners) then
+    AState.owners := TDNumberList.Create;
+  if AState.owners.IndexOf(AMobjIndex) < 0 then
+    AState.owners.Add(AMobjIndex);
 end;
 
 //==============================================================================
@@ -728,17 +1043,17 @@ end;
 // Info_InitStateOwners
 //
 //==============================================================================
-procedure Info_InitStateOwners;
+class procedure TInfoCommonRoutines.Info_InitStateOwners;
 var
-  N: TDNumberList;
-  i, j: integer;
+  LNumbers: TDNumberList;
+  LIndex, LOther: integer;
 begin
-  for i := 0 to nummobjtypes - 1 do
+  for LIndex := 0 to nummobjtypes - 1 do
   begin
-    N := Info_GetStatesForMobjInfo(i);
-    for j := 0 to N.Count - 1 do
-      Info_AddStateOwner(@states[N.Numbers[j]], i);
-    N.Free;
+    LNumbers := Info_GetStatesForMobjInfo(LIndex);
+    for LOther := 0 to LNumbers.Count - 1 do
+      Info_AddStateOwner(@states[LNumbers.Numbers[LOther]], LIndex);
+    LNumbers.Free;
   end;
 end;
 
@@ -747,18 +1062,18 @@ end;
 // Info_ResolveMobjType
 //
 //==============================================================================
-function Info_ResolveMobjType(const name: string; const mt: PInteger): boolean;
+class function TInfoCommonRoutines.Info_ResolveMobjType(const AName: string; const AMobjType: PInteger): boolean;
 begin
-  if mt^ >= 0 then
+  if AMobjType^ >= 0 then
   begin
     result := true;
     exit;
   end;
 
-  if mt^ = -2 then
-    mt^ := Info_GetMobjNumForName(name);
+  if AMobjType^ = -2 then
+    AMobjType^ := Info_GetMobjNumForName(AName);
 
-  result := mt^ >= 0;
+  result := AMobjType^ >= 0;
 end;
 
 var
@@ -770,12 +1085,12 @@ var
 // Info_SaveActions
 //
 //==============================================================================
-procedure Info_SaveActions;
+class procedure TInfoCommonRoutines.Info_SaveActions;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  for i := 0 to Ord(DO_NUMSTATES) - 1 do
-    save_actions[i] := states[i].action;
+  for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
+    save_actions[LIndex] := states[LIndex].action;
   actions_saved := true;
 end;
 
@@ -784,16 +1099,16 @@ end;
 // Info_RestoreActions
 //
 //==============================================================================
-function Info_RestoreActions: boolean;
+class function TInfoCommonRoutines.Info_RestoreActions: boolean;
 var
-  i: integer;
+  LIndex: integer;
 begin
   result := actions_saved;
   if not result then
     exit;
 
-  for i := 0 to Ord(DO_NUMSTATES) - 1 do
-    states[i].action := save_actions[i];
+  for LIndex := 0 to Ord(DO_NUMSTATES) - 1 do
+    states[LIndex].action := save_actions[LIndex];
 end;
 
 //==============================================================================
@@ -801,9 +1116,9 @@ end;
 // Info_InfightingGroupToString
 //
 //==============================================================================
-function Info_InfightingGroupToString(const i: integer): string;
+class function TInfoCommonRoutines.Info_InfightingGroupToString(const AGroup: integer): string;
 begin
-  result := Info_Groups.InfightingToText(i);
+  result := Info_Groups.InfightingToText(AGroup);
 end;
 
 //==============================================================================
@@ -811,9 +1126,9 @@ end;
 // Info_InfightingGroupToInt
 //
 //==============================================================================
-function Info_InfightingGroupToInt(const s: string): integer;
+class function TInfoCommonRoutines.Info_InfightingGroupToInt(const AText: string): integer;
 begin
-  result := Info_Groups.InfightingToValue(s);
+  result := Info_Groups.InfightingToValue(AText);
 end;
 
 //==============================================================================
@@ -821,9 +1136,9 @@ end;
 // Info_ProjectileGroupToString
 //
 //==============================================================================
-function Info_ProjectileGroupToString(const i: integer): string;
+class function TInfoCommonRoutines.Info_ProjectileGroupToString(const AGroup: integer): string;
 begin
-  result := Info_Groups.ProjectileToText(i);
+  result := Info_Groups.ProjectileToText(AGroup);
 end;
 
 //==============================================================================
@@ -831,9 +1146,9 @@ end;
 // Info_ProjectileGroupToInt
 //
 //==============================================================================
-function Info_ProjectileGroupToInt(const s: string): integer;
+class function TInfoCommonRoutines.Info_ProjectileGroupToInt(const AText: string): integer;
 begin
-  result := Info_Groups.ProjectileToValue(s);
+  result := Info_Groups.ProjectileToValue(AText);
 end;
 
 //==============================================================================
@@ -841,9 +1156,9 @@ end;
 // Info_SplashGroupToString
 //
 //==============================================================================
-function Info_SplashGroupToString(const i: integer): string;
+class function TInfoCommonRoutines.Info_SplashGroupToString(const AGroup: integer): string;
 begin
-  result := Info_Groups.SplashToText(i);
+  result := Info_Groups.SplashToText(AGroup);
 end;
 
 //==============================================================================
@@ -851,9 +1166,9 @@ end;
 // Info_SplashGroupToInt
 //
 //==============================================================================
-function Info_SplashGroupToInt(const s: string): integer;
+class function TInfoCommonRoutines.Info_SplashGroupToInt(const AText: string): integer;
 begin
-  result := Info_Groups.SplashToValue(s);
+  result := Info_Groups.SplashToValue(AText);
 end;
 
 end.

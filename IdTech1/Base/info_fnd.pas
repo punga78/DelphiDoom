@@ -24,11 +24,11 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 // Facade (issue #185, slice 1b): the search is IdTech1\Info\DelphiDoom.Info.SpriteStates
 
 unit info_fnd;
+
+{$I Doom32.inc}
 
 interface
 
@@ -40,27 +40,45 @@ uses
 // Info_FindStatesFromSprite
 //
 //==============================================================================
-function Info_FindStatesFromSprite(const sp: string): TDNumberList;
+function Info_FindStatesFromSprite(const ASpriteName: string): TDNumberList;
+
+type
+  /// <summary>
+  ///   Search routines of the info tables, as static methods
+  ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
+  /// </summary>
+  TInfoFindRoutines = class sealed
+  public
+    /// <summary>
+    ///   The numbers of the states that use the sprite; the caller frees the list
+    /// </summary>
+    class function Info_FindStatesFromSprite(const ASpriteName: string): TDNumberList; static;
+  end;
 
 implementation
 
 uses
   info_common;
 
+function Info_FindStatesFromSprite(const ASpriteName: string): TDNumberList;
+begin
+  Result := TInfoFindRoutines.Info_FindStatesFromSprite(ASpriteName);
+end;
+
 //==============================================================================
 //
 // Info_FindStatesFromSprite
 //
 //==============================================================================
-function Info_FindStatesFromSprite(const sp: string): TDNumberList;
+class function TInfoFindRoutines.Info_FindStatesFromSprite(const ASpriteName: string): TDNumberList;
 var
-  found: TArray<Integer>;
-  i: integer;
+  LFound: TArray<Integer>;
+  LIndex: integer;
 begin
   result := TDNumberList.Create;
-  found := Info_States.StatesFromSprite(sp);
-  for i := 0 to Length(found) - 1 do
-    result.Add(found[i]);
+  LFound := Info_States.StatesFromSprite(ASpriteName);
+  for LIndex := 0 to Length(LFound) - 1 do
+    result.Add(LFound[LIndex]);
 end;
 
 end.

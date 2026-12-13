@@ -24,13 +24,13 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 // Facade (issue #185, slice 1b): the rules of an entry with several names live in
 // Framework\Scanner\DelphiDoom.Scanner.TokenEntry; the list stays a TDStringList because the
 // callers read statenames and the other token lists with Strings, Add and Count.
 
 unit sc_tokens;
+
+{$I Doom32.inc}
 
 interface
 
@@ -38,10 +38,24 @@ uses
   d_delphi;
 
 type
+  /// <summary>
+  ///   A list of names where one entry may carry more than one name, plus the routine that reads a token as a number
+  ///   (issue #266): the old name stays as a one line delegate
+  /// </summary>
   TTokenList = class(TDStringList)
   public
-    function IndexOfToken(const S: string): Integer; virtual;
+    /// <summary>
+    ///   The index of the entry that is, or lists, the given name; -1 if there is none
+    /// </summary>
+    function IndexOfToken(const AText: string): Integer; virtual;
+    /// <summary>
+    ///   Every name of every entry with its index as object; the caller frees the list
+    /// </summary>
     function AllTokensWithIndex: TDStringList;
+    /// <summary>
+    ///   The number written in the token, otherwise the index of the token in the names
+    /// </summary>
+    class function SC_EvalueateIntToken(const AToken: string; const ANames: array of string): integer; static;
   end;
 
 //==============================================================================
@@ -49,30 +63,35 @@ type
 // SC_EvalueateIntToken
 //
 //==============================================================================
-function SC_EvalueateIntToken(const token: string; const A: array of string): integer;
+function SC_EvalueateIntToken(const AToken: string; const ANames: array of string): integer;
 
 implementation
 
 uses
   DelphiDoom.Scanner.TokenEntry;
 
+function SC_EvalueateIntToken(const AToken: string; const ANames: array of string): integer;
+begin
+  Result := TTokenList.SC_EvalueateIntToken(AToken, ANames);
+end;
+
 //==============================================================================
 //
 // TTokenList.IndexOfToken
 //
 //==============================================================================
-function TTokenList.IndexOfToken(const S: string): Integer;
+function TTokenList.IndexOfToken(const AText: string): Integer;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  result := IndexOf(S);
+  result := IndexOf(AText);
   if result > -1 then
     exit;
 
-  for i := 0 to Count - 1 do
-    if TScannerTokenEntry.ListsToken(Strings[i], S) then
+  for LIndex := 0 to Count - 1 do
+    if TScannerTokenEntry.ListsToken(Strings[LIndex], AText) then
     begin
-      result := i;
+      result := LIndex;
       exit;
     end;
 end;
@@ -84,16 +103,16 @@ end;
 //==============================================================================
 function TTokenList.AllTokensWithIndex: TDStringList;
 var
-  i, j: integer;
-  names: TArray<string>;
+  LIndex, LOther: integer;
+  LNames: TArray<string>;
 begin
   Result := TDStringList.Create;
 
-  for i := 0 to Count - 1 do
+  for LIndex := 0 to Count - 1 do
   begin
-    names := TScannerTokenEntry.Split(Strings[i]);
-    for j := 0 to Length(names) - 1 do
-      Result.AddObject(names[j], TInteger.Create(i));
+    LNames := TScannerTokenEntry.Split(Strings[LIndex]);
+    for LOther := 0 to Length(LNames) - 1 do
+      Result.AddObject(LNames[LOther], TInteger.Create(LIndex));
   end;
 end;
 
@@ -102,18 +121,18 @@ end;
 // SC_EvalueateIntToken
 //
 //==============================================================================
-function SC_EvalueateIntToken(const token: string; const A: array of string): integer;
+class function TTokenList.SC_EvalueateIntToken(const AToken: string; const ANames: array of string): integer;
 var
-  i: integer;
+  LNumber: integer;
 begin
-  i := atoi(token);
-  if itoa(i) = token then
+  LNumber := atoi(AToken);
+  if itoa(LNumber) = AToken then
   begin
-    result := i;
+    result := LNumber;
     exit;
   end;
 
-  result := TScannerTokenEntry.IndexOfToken(A, token);
+  result := TScannerTokenEntry.IndexOfToken(ANames, AToken);
 end;
 
 end.

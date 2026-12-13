@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit deh_base;
+
+{$I Doom32.inc}
 
 interface
 
@@ -72,41 +72,41 @@ function DEH_CurrentSettings: TDStringList;
 // DEH_ActorDeclaration
 //
 //==============================================================================
-function DEH_ActorDeclaration(const index: integer): string;
+function DEH_ActorDeclaration(const AIndex: integer): string;
 //==============================================================================
 //
 // DEH_ParseText
 //
 //==============================================================================
-procedure DEH_ParseText(const deh_tx: string);
+procedure DEH_ParseText(const ADehText: string);
 
 //==============================================================================
 //
 // DEH_ParseLumpName
 //
 //==============================================================================
-function DEH_ParseLumpName(const lumpname: string): boolean;
+function DEH_ParseLumpName(const ALumpName: string): boolean;
 
 //==============================================================================
 //
 // DEH_ParseLumpNames
 //
 //==============================================================================
-function DEH_ParseLumpNames(const lumpname: string): boolean;
+function DEH_ParseLumpNames(const ALumpName: string): boolean;
 
 //==============================================================================
 //
 // DEH_ParseLumpNum
 //
 //==============================================================================
-procedure DEH_ParseLumpNum(const lump: integer);
+procedure DEH_ParseLumpNum(const ALump: integer);
 
 //==============================================================================
 //
 // DEH_ParseFile
 //
 //==============================================================================
-procedure DEH_ParseFile(const filename: string);
+procedure DEH_ParseFile(const AFileName: string);
 
 //==============================================================================
 //
@@ -119,14 +119,14 @@ procedure DEH_ParseFile(const filename: string);
 // DEH_CStringToString
 //
 //==============================================================================
-function DEH_CStringToString(const s: string): string;
+function DEH_CStringToString(const AText: string): string;
 
 //==============================================================================
 //
 // DEH_StringValue
 //
 //==============================================================================
-function DEH_StringValue(const s: string): string;
+function DEH_StringValue(const AText: string): string;
 
 //==============================================================================
 //
@@ -140,7 +140,7 @@ procedure DEH_PrintCurrentSettings;
 // DEH_SaveCurrentSettings
 //
 //==============================================================================
-procedure DEH_SaveCurrentSettings(const fname: string);
+procedure DEH_SaveCurrentSettings(const AFileName: string);
 
 //==============================================================================
 //
@@ -161,7 +161,7 @@ procedure DEH_PrintActordef;
 // DEH_SaveActordef
 //
 //==============================================================================
-procedure DEH_SaveActordef(const fname: string);
+procedure DEH_SaveActordef(const AFileName: string);
 
 //==============================================================================
 //
@@ -182,7 +182,7 @@ procedure DEH_PrintWeapondef;
 // DEH_SaveWeapondef
 //
 //==============================================================================
-procedure DEH_SaveWeapondef(const fname: string);
+procedure DEH_SaveWeapondef(const AFileName: string);
 
 //==============================================================================
 //
@@ -203,7 +203,7 @@ procedure DEH_PrintStateOwners;
 // DEH_SaveStateOwners
 //
 //==============================================================================
-procedure DEH_SaveStateOwners(const fname: string);
+procedure DEH_SaveStateOwners(const AFileName: string);
 
 //==============================================================================
 //
@@ -224,7 +224,7 @@ function DEH_MobjInfoCSV: TDStringList;
 // DEH_SaveMobjInfoCSV
 //
 //==============================================================================
-procedure DEH_SaveMobjInfoCSV(const fname: string);
+procedure DEH_SaveMobjInfoCSV(const AFileName: string);
 
 //==============================================================================
 //
@@ -238,7 +238,7 @@ function DEH_StatesCSV: TDStringList;
 // DEH_SaveStatesCSV
 //
 //==============================================================================
-procedure DEH_SaveStatesCSV(const fname: string);
+procedure DEH_SaveStatesCSV(const AFileName: string);
 
 //==============================================================================
 //
@@ -252,14 +252,14 @@ function DEH_SpritesCSV: TDStringList;
 // DEH_SaveSpritesCSV
 //
 //==============================================================================
-procedure DEH_SaveSpritesCSV(const fname: string);
+procedure DEH_SaveSpritesCSV(const AFileName: string);
 
 //==============================================================================
 //
 // DEH_ActionName
 //
 //==============================================================================
-function DEH_ActionName(action: actionf_t): string;
+function DEH_ActionName(AAction: actionf_t): string;
 
 //==============================================================================
 //
@@ -287,63 +287,63 @@ function DEH_ActionCount: integer;
 // DEH_ActionProc
 //
 //==============================================================================
-function DEH_ActionProc(const index: integer): actionf_p1;
+function DEH_ActionProc(const AIndex: integer): actionf_p1;
 
 //==============================================================================
 //
 // DEH_ActionDeclaration
 //
 //==============================================================================
-function DEH_ActionDeclaration(const index: integer): string;
+function DEH_ActionDeclaration(const AIndex: integer): string;
 
 //==============================================================================
 //
 // DEH_ActionEntry
 //
 //==============================================================================
-function DEH_ActionEntry(const action: actionf_t; var entry: TActionEntry): boolean;
+function DEH_ActionEntry(const AAction: actionf_t; var AEntry: TActionEntry): boolean;
 
 //==============================================================================
 //
 // DEH_SearchActionFromHash
 //
 //==============================================================================
-function DEH_SearchActionFromHash(const act: string): integer;
+function DEH_SearchActionFromHash(const AActionName: string): integer;
 
 //==============================================================================
 //
 // DEH_FindActionByName
 //
 //==============================================================================
-function DEH_FindActionByName(const aname: string): integer;
+function DEH_FindActionByName(const AName: string): integer;
 
 //==============================================================================
 //
 // DEH_AmmoType
 //
 //==============================================================================
-function DEH_AmmoType(const str: string): integer;
+function DEH_AmmoType(const AText: string): integer;
 
 //==============================================================================
 //
 // DEH_WeaponType
 //
 //==============================================================================
-function DEH_WeaponType(const str: string): integer;
+function DEH_WeaponType(const AText: string): integer;
 
 //==============================================================================
 //
 // DEH_AddAction
 //
 //==============================================================================
-procedure DEH_AddAction(const acp1: actionf_p1; const desc: string); overload;
+procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string); overload;
 
 //==============================================================================
 //
 // DEH_AddAction
 //
 //==============================================================================
-procedure DEH_AddAction(const acp1: actionf_p1; const desc: string; const def_args: array of integer); overload;
+procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string; const ADefaultArgs: array of integer); overload;
 
 {$IFDEF  HEXEN}
 
@@ -352,8 +352,231 @@ procedure DEH_AddAction(const acp1: actionf_p1; const desc: string; const def_ar
 // DEH_PlayerClass
 //
 //==============================================================================
-function DEH_PlayerClass(const str: string): integer;
+function DEH_PlayerClass(const AText: string): integer;
 {$ENDIF}
+
+type
+  /// <summary>
+  ///   The DEHACKED routines of the engine (patches, export, actions), as static methods
+  ///   (issue #266): same unit, no virtual call and no interface. The old names stay as one line delegates
+  /// </summary>
+  TDehBaseRoutines = class sealed
+  strict private
+    /// <summary>
+    ///   The configured registry of the actions; I_Error without configuration
+    /// </summary>
+    class function DEH_ActionRegistry: IActionRegistry; static;
+    /// <summary>
+    ///   A new list with the given lines
+    /// </summary>
+    class function LinesToList(const ALines: TArray<string>): TDStringList; static;
+    /// <summary>
+    ///   The lines of the list
+    /// </summary>
+    class function ListToLines(const AList: TDStringList): TArray<string>; static;
+    /// <summary>
+    ///   The configured saver of the exports; I_Error without configuration
+    /// </summary>
+    class function DEH_Saver: ITableExportSaver; static;
+    /// <summary>
+    ///   The lines of the current DEHACKED settings
+    /// </summary>
+    class function DEH_SettingsLines: TArray<string>; static;
+    /// <summary>
+    ///   The lines of the CSV of the things
+    /// </summary>
+    class function DEH_MobjInfoLines: TArray<string>; static;
+    /// <summary>
+    ///   The lines of the CSV of the states
+    /// </summary>
+    class function DEH_StatesLines: TArray<string>; static;
+    /// <summary>
+    ///   The lines of the CSV of the sprites
+    /// </summary>
+    class function DEH_SpritesLines: TArray<string>; static;
+    /// <summary>
+    ///   Gives the patch to the class of the game
+    /// </summary>
+    class procedure DEH_ApplyList(const ALines: TDStringList); static;
+  public
+    /// <summary>
+    ///   Gives what applies a patch to the tables of the game (ComposeEngine)
+    /// </summary>
+    class procedure DEH_ConfigureApplier(const AApplier: IEngineDehackedApplier); static;
+    /// <summary>
+    ///   Gives the writers of the current tables (ComposeEngine)
+    /// </summary>
+    class procedure DEH_ConfigureExport(const ADeh: IExportDehWriter; const ACsv: IExportCsvWriter;
+      const AActorDef: IExportActorDefWriter; const AWeaponDef: IExportWeaponDefWriter;
+      const AOwners: IExportStateOwnersWriter; const ASaver: ITableExportSaver); static;
+    /// <summary>
+    ///   The current tables as a DEHACKED patch; the caller frees the list
+    /// </summary>
+    class function DEH_CurrentSettings: TDStringList; static;
+    /// <summary>
+    ///   The ACTORDEF declaration of one thing
+    /// </summary>
+    class function DEH_ActorDeclaration(const AIndex: integer): string; static;
+    /// <summary>
+    ///   Applies a patch given as text
+    /// </summary>
+    class procedure DEH_ParseText(const ADehText: string); static;
+    /// <summary>
+    ///   Applies the patch of the lump; false if there is none
+    /// </summary>
+    class function DEH_ParseLumpName(const ALumpName: string): boolean; static;
+    /// <summary>
+    ///   Applies all the lumps and PK3 files with the name; false if there is none
+    /// </summary>
+    class function DEH_ParseLumpNames(const ALumpName: string): boolean; static;
+    /// <summary>
+    ///   Applies the patch of the lump number, if not negative
+    /// </summary>
+    class procedure DEH_ParseLumpNum(const ALump: integer); static;
+    /// <summary>
+    ///   Applies a patch file, searched in the folders of the patches
+    /// </summary>
+    class procedure DEH_ParseFile(const AFileName: string); static;
+    /// <summary>
+    ///   Replaces the C escapes of a text
+    /// </summary>
+    class function DEH_CStringToString(const AText: string): string; static;
+    /// <summary>
+    ///   The value of a string of a patch
+    /// </summary>
+    class function DEH_StringValue(const AText: string): string; static;
+    /// <summary>
+    ///   Prints the current DEHACKED settings
+    /// </summary>
+    class procedure DEH_PrintCurrentSettings; static;
+    /// <summary>
+    ///   Saves the current DEHACKED settings
+    /// </summary>
+    class procedure DEH_SaveCurrentSettings(const AFileName: string); static;
+    /// <summary>
+    ///   The current tables as ACTORDEF
+    /// </summary>
+    class function DEH_CurrentActordef: string; static;
+    /// <summary>
+    ///   Prints the current ACTORDEF
+    /// </summary>
+    class procedure DEH_PrintActordef; static;
+    /// <summary>
+    ///   Saves the current ACTORDEF
+    /// </summary>
+    class procedure DEH_SaveActordef(const AFileName: string); static;
+    /// <summary>
+    ///   The current tables as WEAPONDEF
+    /// </summary>
+    class function DEH_CurrentWeapondef: string; static;
+    /// <summary>
+    ///   Prints the current WEAPONDEF
+    /// </summary>
+    class procedure DEH_PrintWeapondef; static;
+    /// <summary>
+    ///   Saves the current WEAPONDEF
+    /// </summary>
+    class procedure DEH_SaveWeapondef(const AFileName: string); static;
+    /// <summary>
+    ///   The owners of the states as text
+    /// </summary>
+    class function DEH_CurrentStateOwners: string; static;
+    /// <summary>
+    ///   Prints the owners of the states
+    /// </summary>
+    class procedure DEH_PrintStateOwners; static;
+    /// <summary>
+    ///   Saves the owners of the states
+    /// </summary>
+    class procedure DEH_SaveStateOwners(const AFileName: string); static;
+    /// <summary>
+    ///   Prints the names of the actions
+    /// </summary>
+    class procedure DEH_PrintActions; static;
+    /// <summary>
+    ///   The CSV of the things; the caller frees the list
+    /// </summary>
+    class function DEH_MobjInfoCSV: TDStringList; static;
+    /// <summary>
+    ///   Saves the CSV of the things
+    /// </summary>
+    class procedure DEH_SaveMobjInfoCSV(const AFileName: string); static;
+    /// <summary>
+    ///   The CSV of the states; the caller frees the list
+    /// </summary>
+    class function DEH_StatesCSV: TDStringList; static;
+    /// <summary>
+    ///   Saves the CSV of the states
+    /// </summary>
+    class procedure DEH_SaveStatesCSV(const AFileName: string); static;
+    /// <summary>
+    ///   The CSV of the sprites; the caller frees the list
+    /// </summary>
+    class function DEH_SpritesCSV: TDStringList; static;
+    /// <summary>
+    ///   Saves the CSV of the sprites
+    /// </summary>
+    class procedure DEH_SaveSpritesCSV(const AFileName: string); static;
+    /// <summary>
+    ///   The name of an action
+    /// </summary>
+    class function DEH_ActionName(AAction: actionf_t): string; static;
+    /// <summary>
+    ///   Gives the registry of the actions (ComposeEngine)
+    /// </summary>
+    class procedure DEH_ConfigureActions(const ARegistry: IActionRegistry); static;
+    /// <summary>
+    ///   Registers the NULL action
+    /// </summary>
+    class procedure DEH_AddNullAction; static;
+    /// <summary>
+    ///   The number of the registered actions
+    /// </summary>
+    class function DEH_ActionCount: integer; static;
+    /// <summary>
+    ///   The routine of the action at the given index
+    /// </summary>
+    class function DEH_ActionProc(const AIndex: integer): actionf_p1; static;
+    /// <summary>
+    ///   The declaration of the action at the given index
+    /// </summary>
+    class function DEH_ActionDeclaration(const AIndex: integer): string; static;
+    /// <summary>
+    ///   Finds the entry of an action; false if it is not registered
+    /// </summary>
+    class function DEH_ActionEntry(const AAction: actionf_t; var AEntry: TActionEntry): boolean; static;
+    /// <summary>
+    ///   The index of the action with the given name, -1 if there is none
+    /// </summary>
+    class function DEH_SearchActionFromHash(const AActionName: string): integer; static;
+    /// <summary>
+    ///   The index of the action with the given name, -1 if there is none
+    /// </summary>
+    class function DEH_FindActionByName(const AName: string): integer; static;
+    /// <summary>
+    ///   The ammo type of a number or of a name
+    /// </summary>
+    class function DEH_AmmoType(const AText: string): integer; static;
+    /// <summary>
+    ///   The weapon type of a number or of a name
+    /// </summary>
+    class function DEH_WeaponType(const AText: string): integer; static;
+    /// <summary>
+    ///   Registers an action with its declaration
+    /// </summary>
+    class procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string); overload; static;
+    /// <summary>
+    ///   Registers an action with its declaration
+    /// </summary>
+    class procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string; const ADefaultArgs: array of integer); overload; static;
+{$IFDEF  HEXEN}
+    /// <summary>
+    ///   The player class of a number or of a name
+    /// </summary>
+    class function DEH_PlayerClass(const AText: string): integer; static;
+{$ENDIF}
+  end;
+
 implementation
 
 uses
@@ -380,14 +603,233 @@ var
   // given by ComposeEngine (DEH_ConfigureActions)
   dehactions: IActionRegistry = nil;
 
+procedure DEH_ConfigureApplier(const AApplier: IEngineDehackedApplier);
+begin
+  TDehBaseRoutines.DEH_ConfigureApplier(AApplier);
+end;
+
+procedure DEH_ConfigureExport(
+  const ADeh: IExportDehWriter; const ACsv: IExportCsvWriter; const AActorDef: IExportActorDefWriter;
+  const AWeaponDef: IExportWeaponDefWriter; const AOwners: IExportStateOwnersWriter; const ASaver: ITableExportSaver);
+begin
+  TDehBaseRoutines.DEH_ConfigureExport(ADeh, ACsv, AActorDef, AWeaponDef, AOwners, ASaver);
+end;
+
+function DEH_CurrentSettings: TDStringList;
+begin
+  Result := TDehBaseRoutines.DEH_CurrentSettings;
+end;
+
+function DEH_ActorDeclaration(const AIndex: integer): string;
+begin
+  Result := TDehBaseRoutines.DEH_ActorDeclaration(AIndex);
+end;
+
+procedure DEH_ParseText(const ADehText: string);
+begin
+  TDehBaseRoutines.DEH_ParseText(ADehText);
+end;
+
+function DEH_ParseLumpName(const ALumpName: string): boolean;
+begin
+  Result := TDehBaseRoutines.DEH_ParseLumpName(ALumpName);
+end;
+
+function DEH_ParseLumpNames(const ALumpName: string): boolean;
+begin
+  Result := TDehBaseRoutines.DEH_ParseLumpNames(ALumpName);
+end;
+
+procedure DEH_ParseLumpNum(const ALump: integer);
+begin
+  TDehBaseRoutines.DEH_ParseLumpNum(ALump);
+end;
+
+procedure DEH_ParseFile(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_ParseFile(AFileName);
+end;
+
+function DEH_CStringToString(const AText: string): string;
+begin
+  Result := TDehBaseRoutines.DEH_CStringToString(AText);
+end;
+
+function DEH_StringValue(const AText: string): string;
+begin
+  Result := TDehBaseRoutines.DEH_StringValue(AText);
+end;
+
+procedure DEH_PrintCurrentSettings;
+begin
+  TDehBaseRoutines.DEH_PrintCurrentSettings;
+end;
+
+procedure DEH_SaveCurrentSettings(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_SaveCurrentSettings(AFileName);
+end;
+
+function DEH_CurrentActordef: string;
+begin
+  Result := TDehBaseRoutines.DEH_CurrentActordef;
+end;
+
+procedure DEH_PrintActordef;
+begin
+  TDehBaseRoutines.DEH_PrintActordef;
+end;
+
+procedure DEH_SaveActordef(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_SaveActordef(AFileName);
+end;
+
+function DEH_CurrentWeapondef: string;
+begin
+  Result := TDehBaseRoutines.DEH_CurrentWeapondef;
+end;
+
+procedure DEH_PrintWeapondef;
+begin
+  TDehBaseRoutines.DEH_PrintWeapondef;
+end;
+
+procedure DEH_SaveWeapondef(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_SaveWeapondef(AFileName);
+end;
+
+function DEH_CurrentStateOwners: string;
+begin
+  Result := TDehBaseRoutines.DEH_CurrentStateOwners;
+end;
+
+procedure DEH_PrintStateOwners;
+begin
+  TDehBaseRoutines.DEH_PrintStateOwners;
+end;
+
+procedure DEH_SaveStateOwners(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_SaveStateOwners(AFileName);
+end;
+
+procedure DEH_PrintActions;
+begin
+  TDehBaseRoutines.DEH_PrintActions;
+end;
+
+function DEH_MobjInfoCSV: TDStringList;
+begin
+  Result := TDehBaseRoutines.DEH_MobjInfoCSV;
+end;
+
+procedure DEH_SaveMobjInfoCSV(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_SaveMobjInfoCSV(AFileName);
+end;
+
+function DEH_StatesCSV: TDStringList;
+begin
+  Result := TDehBaseRoutines.DEH_StatesCSV;
+end;
+
+procedure DEH_SaveStatesCSV(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_SaveStatesCSV(AFileName);
+end;
+
+function DEH_SpritesCSV: TDStringList;
+begin
+  Result := TDehBaseRoutines.DEH_SpritesCSV;
+end;
+
+procedure DEH_SaveSpritesCSV(const AFileName: string);
+begin
+  TDehBaseRoutines.DEH_SaveSpritesCSV(AFileName);
+end;
+
+function DEH_ActionName(AAction: actionf_t): string;
+begin
+  Result := TDehBaseRoutines.DEH_ActionName(AAction);
+end;
+
+procedure DEH_ConfigureActions(const ARegistry: IActionRegistry);
+begin
+  TDehBaseRoutines.DEH_ConfigureActions(ARegistry);
+end;
+
+procedure DEH_AddNullAction;
+begin
+  TDehBaseRoutines.DEH_AddNullAction;
+end;
+
+function DEH_ActionCount: integer;
+begin
+  Result := TDehBaseRoutines.DEH_ActionCount;
+end;
+
+function DEH_ActionProc(const AIndex: integer): actionf_p1;
+begin
+  Result := TDehBaseRoutines.DEH_ActionProc(AIndex);
+end;
+
+function DEH_ActionDeclaration(const AIndex: integer): string;
+begin
+  Result := TDehBaseRoutines.DEH_ActionDeclaration(AIndex);
+end;
+
+function DEH_ActionEntry(const AAction: actionf_t; var AEntry: TActionEntry): boolean;
+begin
+  Result := TDehBaseRoutines.DEH_ActionEntry(AAction, AEntry);
+end;
+
+function DEH_SearchActionFromHash(const AActionName: string): integer;
+begin
+  Result := TDehBaseRoutines.DEH_SearchActionFromHash(AActionName);
+end;
+
+function DEH_FindActionByName(const AName: string): integer;
+begin
+  Result := TDehBaseRoutines.DEH_FindActionByName(AName);
+end;
+
+function DEH_AmmoType(const AText: string): integer;
+begin
+  Result := TDehBaseRoutines.DEH_AmmoType(AText);
+end;
+
+function DEH_WeaponType(const AText: string): integer;
+begin
+  Result := TDehBaseRoutines.DEH_WeaponType(AText);
+end;
+
+procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string);
+begin
+  TDehBaseRoutines.DEH_AddAction(AHandler, ADeclaration);
+end;
+
+procedure DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string; const ADefaultArgs: array of integer);
+begin
+  TDehBaseRoutines.DEH_AddAction(AHandler, ADeclaration, ADefaultArgs);
+end;
+
+{$IFDEF  HEXEN}
+function DEH_PlayerClass(const AText: string): integer;
+begin
+  Result := TDehBaseRoutines.DEH_PlayerClass(AText);
+end;
+
+{$ENDIF}
 //==============================================================================
 //
 // DEH_ActionRegistry
 //
 //==============================================================================
-function DEH_ActionRegistry: IActionRegistry;
+class function TDehBaseRoutines.DEH_ActionRegistry: IActionRegistry;
 begin
-  if dehactions = nil then
+  if not Assigned(dehactions) then
     I_Error('DEH_ActionRegistry(): the registry of the actions is not configured');
   Result := dehactions;
 end;
@@ -397,7 +839,7 @@ end;
 // DEH_ConfigureActions
 //
 //==============================================================================
-procedure DEH_ConfigureActions(const ARegistry: IActionRegistry);
+class procedure TDehBaseRoutines.DEH_ConfigureActions(const ARegistry: IActionRegistry);
 begin
   dehactions := ARegistry;
 end;
@@ -411,7 +853,7 @@ var
 // DEH_ConfigureApplier
 //
 //==============================================================================
-procedure DEH_ConfigureApplier(const AApplier: IEngineDehackedApplier);
+class procedure TDehBaseRoutines.DEH_ConfigureApplier(const AApplier: IEngineDehackedApplier);
 begin
   dehapplier := AApplier;
 end;
@@ -429,7 +871,7 @@ var
 // DEH_ConfigureExport
 //
 //==============================================================================
-procedure DEH_ConfigureExport(const ADeh: IExportDehWriter; const ACsv: IExportCsvWriter;
+class procedure TDehBaseRoutines.DEH_ConfigureExport(const ADeh: IExportDehWriter; const ACsv: IExportCsvWriter;
   const AActorDef: IExportActorDefWriter; const AWeaponDef: IExportWeaponDefWriter;
   const AOwners: IExportStateOwnersWriter; const ASaver: ITableExportSaver);
 begin
@@ -446,13 +888,13 @@ end;
 // LinesToList
 //
 //==============================================================================
-function LinesToList(const ALines: TArray<string>): TDStringList;
+class function TDehBaseRoutines.LinesToList(const ALines: TArray<string>): TDStringList;
 var
-  i: integer;
+  LIndex: integer;
 begin
   result := TDStringList.Create;
-  for i := 0 to Length(ALines) - 1 do
-    result.Add(ALines[i]);
+  for LIndex := 0 to Length(ALines) - 1 do
+    result.Add(ALines[LIndex]);
 end;
 
 //==============================================================================
@@ -460,13 +902,13 @@ end;
 // ListToLines
 //
 //==============================================================================
-function ListToLines(const AList: TDStringList): TArray<string>;
+class function TDehBaseRoutines.ListToLines(const AList: TDStringList): TArray<string>;
 var
-  i: integer;
+  LIndex: integer;
 begin
   SetLength(result, AList.Count);
-  for i := 0 to AList.Count - 1 do
-    result[i] := AList.Strings[i];
+  for LIndex := 0 to AList.Count - 1 do
+    result[LIndex] := AList.Strings[LIndex];
 end;
 
 //==============================================================================
@@ -474,7 +916,7 @@ end;
 // DEH_Saver
 //
 //==============================================================================
-function DEH_Saver: ITableExportSaver;
+class function TDehBaseRoutines.DEH_Saver: ITableExportSaver;
 begin
   if not Assigned(GSaver) then
     I_Error('DEH_Saver(): the export is not configured (ComposeEngine was not called)');
@@ -486,15 +928,15 @@ end;
 // DEH_SettingsLines
 //
 //==============================================================================
-function DEH_SettingsLines: TArray<string>;
+class function TDehBaseRoutines.DEH_SettingsLines: TArray<string>;
 var
-  s: TDStringList;
+  LLines: TDStringList;
 begin
-  s := DEH_CurrentSettings;
+  LLines := TDehBaseRoutines.DEH_CurrentSettings;
   try
-    result := ListToLines(s);
+    result := ListToLines(LLines);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -503,15 +945,15 @@ end;
 // DEH_MobjInfoLines
 //
 //==============================================================================
-function DEH_MobjInfoLines: TArray<string>;
+class function TDehBaseRoutines.DEH_MobjInfoLines: TArray<string>;
 var
-  s: TDStringList;
+  LLines: TDStringList;
 begin
-  s := DEH_MobjInfoCSV;
+  LLines := TDehBaseRoutines.DEH_MobjInfoCSV;
   try
-    result := ListToLines(s);
+    result := ListToLines(LLines);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -520,15 +962,15 @@ end;
 // DEH_StatesLines
 //
 //==============================================================================
-function DEH_StatesLines: TArray<string>;
+class function TDehBaseRoutines.DEH_StatesLines: TArray<string>;
 var
-  s: TDStringList;
+  LLines: TDStringList;
 begin
-  s := DEH_StatesCSV;
+  LLines := TDehBaseRoutines.DEH_StatesCSV;
   try
-    result := ListToLines(s);
+    result := ListToLines(LLines);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -537,15 +979,15 @@ end;
 // DEH_SpritesLines
 //
 //==============================================================================
-function DEH_SpritesLines: TArray<string>;
+class function TDehBaseRoutines.DEH_SpritesLines: TArray<string>;
 var
-  s: TDStringList;
+  LLines: TDStringList;
 begin
-  s := DEH_SpritesCSV;
+  LLines := TDehBaseRoutines.DEH_SpritesCSV;
   try
-    result := ListToLines(s);
+    result := ListToLines(LLines);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -555,11 +997,11 @@ end;
 // The patch goes to the class of the game (it was DEH_Parse of deh_main)
 //
 //==============================================================================
-procedure DEH_ApplyList(const s: TDStringList);
+class procedure TDehBaseRoutines.DEH_ApplyList(const ALines: TDStringList);
 begin
-  if dehapplier = nil then
+  if not Assigned(dehapplier) then
     I_Error('DEH_Parse(): the DEHACKED parser is not configured (ComposeEngine was not called)');
-  dehapplier.Apply(ListToLines(s));
+  dehapplier.Apply(ListToLines(ALines));
 end;
 
 //==============================================================================
@@ -567,7 +1009,7 @@ end;
 // DEH_CurrentSettings
 //
 //==============================================================================
-function DEH_CurrentSettings: TDStringList;
+class function TDehBaseRoutines.DEH_CurrentSettings: TDStringList;
 begin
   if not Assigned(GDehWriter) then
     I_Error('DEH_CurrentSettings(): the export is not configured (ComposeEngine was not called)');
@@ -580,11 +1022,11 @@ end;
 // DEH_ActorDeclaration
 //
 //==============================================================================
-function DEH_ActorDeclaration(const index: integer): string;
+class function TDehBaseRoutines.DEH_ActorDeclaration(const AIndex: integer): string;
 begin
   if not Assigned(GActorDefWriter) then
     I_Error('DEH_ActorDeclaration(): the export is not configured (ComposeEngine was not called)');
-  result := GActorDefWriter.Write(index);
+  result := GActorDefWriter.Write(AIndex);
 end;
 
 //==============================================================================
@@ -592,16 +1034,16 @@ end;
 // DEH_ParseText
 //
 //==============================================================================
-procedure DEH_ParseText(const deh_tx: string);
+class procedure TDehBaseRoutines.DEH_ParseText(const ADehText: string);
 var
-  s: TDStringList;
+  LLines: TDStringList;
 begin
-  s := TDStringList.Create;
+  LLines := TDStringList.Create;
   try
-    s.Text := deh_tx;
-    DEH_ApplyList(s);
+    LLines.Text := ADehText;
+    DEH_ApplyList(LLines);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -610,14 +1052,14 @@ end;
 // DEH_ParseLumpName
 //
 //==============================================================================
-function DEH_ParseLumpName(const lumpname: string): boolean;
+class function TDehBaseRoutines.DEH_ParseLumpName(const ALumpName: string): boolean;
 var
-  lump: integer;
+  LLump: integer;
 begin
-  lump := TWadRoutines.W_CheckNumForName(lumpname);
-  if lump >= 0 then
+  LLump := TWadRoutines.W_CheckNumForName(ALumpName);
+  if LLump >= 0 then
   begin
-    DEH_ParseLumpNum(lump);
+    DEH_ParseLumpNum(LLump);
     result := true;
   end
   else
@@ -629,26 +1071,26 @@ end;
 // DEH_ParseLumpNames
 //
 //==============================================================================
-function DEH_ParseLumpNames(const lumpname: string): boolean;
+class function TDehBaseRoutines.DEH_ParseLumpNames(const ALumpName: string): boolean;
 var
-  i: integer;
-  cnt: integer;
-  uName: string;
+  LIndex: integer;
+  LCount: integer;
+  LUpperName: string;
 begin
-  cnt := 0;
-  uName := strupper(lumpname);
-  for i := 0 to TWadRoutines.W_NumLumps - 1 do
-    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(i)) = uName then
+  LCount := 0;
+  LUpperName := strupper(ALumpName);
+  for LIndex := 0 to TWadRoutines.W_NumLumps - 1 do
+    if TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)) = LUpperName then
     begin
-      DEH_ParseText(TWadRoutines.W_TextLumpNum(i));
-      inc(cnt);
+      DEH_ParseText(TWadRoutines.W_TextLumpNum(LIndex));
+      inc(LCount);
     end;
 
-  cnt := cnt + TPakRoutines.PAK_StringIterator(lumpname, DEH_ParseText);
-  cnt := cnt + TPakRoutines.PAK_StringIterator(lumpname + '.DEH', DEH_ParseText);
-  cnt := cnt + TPakRoutines.PAK_StringIterator(lumpname + '.BEX', DEH_ParseText);
+  LCount := LCount + TPakRoutines.PAK_StringIterator(ALumpName, DEH_ParseText);
+  LCount := LCount + TPakRoutines.PAK_StringIterator(ALumpName + '.DEH', DEH_ParseText);
+  LCount := LCount + TPakRoutines.PAK_StringIterator(ALumpName + '.BEX', DEH_ParseText);
 
-  result := cnt > 0;
+  result := LCount > 0;
 end;
 
 //==============================================================================
@@ -656,12 +1098,12 @@ end;
 // DEH_ParseLumpNum
 //
 //==============================================================================
-procedure DEH_ParseLumpNum(const lump: integer);
+class procedure TDehBaseRoutines.DEH_ParseLumpNum(const ALump: integer);
 begin
-  if lump < 0 then
+  if ALump < 0 then
     exit;
 
-  DEH_ParseText(TWadRoutines.W_TextLumpNum(lump));
+  DEH_ParseText(TWadRoutines.W_TextLumpNum(ALump));
 end;
 
 //==============================================================================
@@ -669,61 +1111,61 @@ end;
 // DEH_ParseFile
 //
 //==============================================================================
-procedure DEH_ParseFile(const filename: string);
+class procedure TDehBaseRoutines.DEH_ParseFile(const AFileName: string);
 var
-  fname: string;
-  fnames: TDStringList;
-  s: TDStringList;
-  i: integer;
-  done: boolean;
-  strm: TPakStream;
-  candidates: TArray<string>;
+  LFoundName: string;
+  LFileNames: TDStringList;
+  LLines: TDStringList;
+  LIndex: integer;
+  LDone: boolean;
+  LStream: TPakStream;
+  LCandidates: TArray<string>;
 begin
-  if filename = '' then
+  if AFileName = '' then
   begin
     I_Warning('DEH_ParseFile(): Please specify the dehacked file to parse'#13#10);
     exit;
   end;
 
-  fnames := TDStringList.Create;
-  s := TDStringList.Create;
+  LFileNames := TDStringList.Create;
+  LLines := TDStringList.Create;
   try
-    candidates := TDehackedFileNames.Candidates(filename,
+    LCandidates := TDehackedFileNames.Candidates(AFileName,
       function(AName: string): string
       begin
         Result := M_SaveFileName(AName);
       end);
-    for i := 0 to Length(candidates) - 1 do
-      fnames.Add(candidates[i]);
+    for LIndex := 0 to Length(LCandidates) - 1 do
+      LFileNames.Add(LCandidates[LIndex]);
 
-    fname := '';
-    done := false;
-    for i := 0 to fnames.Count - 1 do
+    LFoundName := '';
+    LDone := false;
+    for LIndex := 0 to LFileNames.Count - 1 do
     begin
-      strm := TPakStream.Create(fnames[i], pm_short, '', FOLDER_DEHACKED);
-      strm.OnBeginBusy := I_BeginDiskBusy;
-      if strm.IOResult = 0 then
-        done := s.LoadFromStream(strm) and (strm.IOResult = 0);
-      strm.Free;
-      if done then
+      LStream := TPakStream.Create(LFileNames[LIndex], pm_short, '', FOLDER_DEHACKED);
+      LStream.OnBeginBusy := I_BeginDiskBusy;
+      if LStream.IOResult = 0 then
+        LDone := LLines.LoadFromStream(LStream) and (LStream.IOResult = 0);
+      LStream.Free;
+      if LDone then
       begin
-        fname := fnames[i];
+        LFoundName := LFileNames[LIndex];
         break;
       end;
     end;
 
-    if not done then
+    if not LDone then
     begin
-      I_Warning('DEH_ParseFile(): %s not found'#13#10, [filename]);
+      I_Warning('DEH_ParseFile(): %s not found'#13#10, [AFileName]);
       exit;
     end;
 
-    printf(' parsing file %s'#13#10, [fname]);
-    DEH_ApplyList(s);
+    printf(' parsing file %s'#13#10, [LFoundName]);
+    DEH_ApplyList(LLines);
 
   finally
-    s.Free;
-    fnames.Free;
+    LLines.Free;
+    LFileNames.Free;
   end;
 end;
 
@@ -732,9 +1174,9 @@ end;
 // DEH_CStringToString
 //
 //==============================================================================
-function DEH_CStringToString(const s: string): string;
+class function TDehBaseRoutines.DEH_CStringToString(const AText: string): string;
 begin
-  result := TDehackedText.CStringToString(s);
+  result := TDehackedText.CStringToString(AText);
 end;
 
 //==============================================================================
@@ -742,9 +1184,9 @@ end;
 // DEH_StringValue
 //
 //==============================================================================
-function DEH_StringValue(const s: string): string;
+class function TDehBaseRoutines.DEH_StringValue(const AText: string): string;
 begin
-  result := TDehackedText.StringValue(s);
+  result := TDehackedText.StringValue(AText);
 end;
 
 //==============================================================================
@@ -752,17 +1194,17 @@ end;
 // DEH_PrintCurrentSettings
 //
 //==============================================================================
-procedure DEH_PrintCurrentSettings;
+class procedure TDehBaseRoutines.DEH_PrintCurrentSettings;
 var
-  s: TDSTringList;
-  i: integer;
+  LLines: TDSTringList;
+  LIndex: integer;
 begin
-  s := DEH_CurrentSettings;
+  LLines := DEH_CurrentSettings;
   try
-    for i := 0 to s.Count - 1 do
-      printf('%s'#13#10, [s[i]]);
+    for LIndex := 0 to LLines.Count - 1 do
+      printf('%s'#13#10, [LLines[LIndex]]);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -771,9 +1213,9 @@ end;
 // DEH_SaveCurrentSettings
 //
 //==============================================================================
-procedure DEH_SaveCurrentSettings(const fname: string);
+class procedure TDehBaseRoutines.DEH_SaveCurrentSettings(const AFileName: string);
 begin
-  DEH_Saver.SaveLines(fname, '.bex', 'Please specify the filename to save current DEHACKED settings'#13#10,
+  DEH_Saver.SaveLines(AFileName, '.bex', 'Please specify the filename to save current DEHACKED settings'#13#10,
     'DEHACKED settings saved to %s'#13#10, DEH_SettingsLines);
 end;
 
@@ -782,7 +1224,7 @@ end;
 // DEH_CurrentActordef
 //
 //==============================================================================
-function DEH_CurrentActordef: string;
+class function TDehBaseRoutines.DEH_CurrentActordef: string;
 begin
   if not Assigned(GActorDefWriter) then
     I_Error('DEH_CurrentActordef(): the export is not configured (ComposeEngine was not called)');
@@ -794,18 +1236,18 @@ end;
 // DEH_PrintActordef
 //
 //==============================================================================
-procedure DEH_PrintActordef;
+class procedure TDehBaseRoutines.DEH_PrintActordef;
 var
-  s: TDSTringList;
-  i: integer;
+  LLines: TDSTringList;
+  LIndex: integer;
 begin
-  s := TDSTringList.Create;
+  LLines := TDSTringList.Create;
   try
-    s.Text := DEH_CurrentActordef;
-    for i := 0 to s.Count - 1 do
-      printf('%s'#13#10, [s[i]]);
+    LLines.Text := DEH_CurrentActordef;
+    for LIndex := 0 to LLines.Count - 1 do
+      printf('%s'#13#10, [LLines[LIndex]]);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -814,9 +1256,9 @@ end;
 // DEH_SaveActordef
 //
 //==============================================================================
-procedure DEH_SaveActordef(const fname: string);
+class procedure TDehBaseRoutines.DEH_SaveActordef(const AFileName: string);
 begin
-  DEH_Saver.SaveText(fname, '.txt', 'Please specify the filename to save current ACTORDEF settings'#13#10,
+  DEH_Saver.SaveText(AFileName, '.txt', 'Please specify the filename to save current ACTORDEF settings'#13#10,
     'ACTORDEF settings saved to %s'#13#10, DEH_CurrentActordef);
 end;
 
@@ -825,7 +1267,7 @@ end;
 // DEH_CurrentWeapondef
 //
 //==============================================================================
-function DEH_CurrentWeapondef: string;
+class function TDehBaseRoutines.DEH_CurrentWeapondef: string;
 begin
   if not Assigned(GWeaponDefWriter) then
     I_Error('DEH_CurrentWeapondef(): the export is not configured (ComposeEngine was not called)');
@@ -837,18 +1279,18 @@ end;
 // DEH_PrintWeapondef
 //
 //==============================================================================
-procedure DEH_PrintWeapondef;
+class procedure TDehBaseRoutines.DEH_PrintWeapondef;
 var
-  s: TDSTringList;
-  i: integer;
+  LLines: TDSTringList;
+  LIndex: integer;
 begin
-  s := TDSTringList.Create;
+  LLines := TDSTringList.Create;
   try
-    s.Text := DEH_CurrentWeapondef;
-    for i := 0 to s.Count - 1 do
-      printf('%s'#13#10, [s[i]]);
+    LLines.Text := DEH_CurrentWeapondef;
+    for LIndex := 0 to LLines.Count - 1 do
+      printf('%s'#13#10, [LLines[LIndex]]);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -857,9 +1299,9 @@ end;
 // DEH_SaveWeapondef
 //
 //==============================================================================
-procedure DEH_SaveWeapondef(const fname: string);
+class procedure TDehBaseRoutines.DEH_SaveWeapondef(const AFileName: string);
 begin
-  DEH_Saver.SaveText(fname, '.txt', 'Please specify the filename to save current WEAPONDEF settings'#13#10,
+  DEH_Saver.SaveText(AFileName, '.txt', 'Please specify the filename to save current WEAPONDEF settings'#13#10,
     'WEAPONDEF settings saved to %s'#13#10, DEH_CurrentWeapondef);
 end;
 
@@ -868,7 +1310,7 @@ end;
 // DEH_CurrentStateOwners
 //
 //==============================================================================
-function DEH_CurrentStateOwners: string;
+class function TDehBaseRoutines.DEH_CurrentStateOwners: string;
 begin
   if not Assigned(GOwnersWriter) then
     I_Error('DEH_CurrentStateOwners(): the export is not configured (ComposeEngine was not called)');
@@ -880,18 +1322,18 @@ end;
 // DEH_PrintStateOwners
 //
 //==============================================================================
-procedure DEH_PrintStateOwners;
+class procedure TDehBaseRoutines.DEH_PrintStateOwners;
 var
-  s: TDSTringList;
-  i: integer;
+  LLines: TDSTringList;
+  LIndex: integer;
 begin
-  s := TDSTringList.Create;
+  LLines := TDSTringList.Create;
   try
-    s.Text := DEH_CurrentStateOwners;
-    for i := 0 to s.Count - 1 do
-      printf('%s'#13#10, [s[i]]);
+    LLines.Text := DEH_CurrentStateOwners;
+    for LIndex := 0 to LLines.Count - 1 do
+      printf('%s'#13#10, [LLines[LIndex]]);
   finally
-    s.Free;
+    LLines.Free;
   end;
 end;
 
@@ -900,9 +1342,9 @@ end;
 // DEH_SaveStateOwners
 //
 //==============================================================================
-procedure DEH_SaveStateOwners(const fname: string);
+class procedure TDehBaseRoutines.DEH_SaveStateOwners(const AFileName: string);
 begin
-  DEH_Saver.SaveText(fname, '.txt', 'Please specify the filename to save current state owners'#13#10,
+  DEH_Saver.SaveText(AFileName, '.txt', 'Please specify the filename to save current state owners'#13#10,
     'State owners saved to %s'#13#10, DEH_CurrentStateOwners);
 end;
 
@@ -911,12 +1353,12 @@ end;
 // DEH_PrintActions
 //
 //==============================================================================
-procedure DEH_PrintActions;
+class procedure TDehBaseRoutines.DEH_PrintActions;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  for i := 0 to DEH_ActionCount - 1 do
-    printf('A_%s'#13#10, [DEH_ActionRegistry.Entry(i).Name]);
+  for LIndex := 0 to DEH_ActionCount - 1 do
+    printf('A_%s'#13#10, [DEH_ActionRegistry.Entry(LIndex).Name]);
 end;
 
 //==============================================================================
@@ -924,16 +1366,16 @@ end;
 // DEH_MobjInfoCSV
 //
 //==============================================================================
-function DEH_MobjInfoCSV: TDStringList;
+class function TDehBaseRoutines.DEH_MobjInfoCSV: TDStringList;
 var
-  cs: TDStringList;
+  LSettings: TDStringList;
 begin
   TDehMainRoutines.DEH_Init;
-  cs := DEH_CurrentSettings;
+  LSettings := DEH_CurrentSettings;
   try
-    result := LinesToList(GCsvWriter.MobjInfo(ListToLines(cs)));
+    result := LinesToList(GCsvWriter.MobjInfo(ListToLines(LSettings)));
   finally
-    cs.Free;
+    LSettings.Free;
   end;
 end;
 
@@ -942,9 +1384,9 @@ end;
 // DEH_SaveMobjInfoCSV
 //
 //==============================================================================
-procedure DEH_SaveMobjInfoCSV(const fname: string);
+class procedure TDehBaseRoutines.DEH_SaveMobjInfoCSV(const AFileName: string);
 begin
-  DEH_Saver.SaveLines(fname, '.csv', 'Please specify the filename to save current MobjInfo'#13#10,
+  DEH_Saver.SaveLines(AFileName, '.csv', 'Please specify the filename to save current MobjInfo'#13#10,
     'MobjInfo saved to %s'#13#10, DEH_MobjInfoLines);
 end;
 
@@ -953,16 +1395,16 @@ end;
 // DEH_StatesCSV
 //
 //==============================================================================
-function DEH_StatesCSV: TDStringList;
+class function TDehBaseRoutines.DEH_StatesCSV: TDStringList;
 var
-  cs: TDStringList;
+  LSettings: TDStringList;
 begin
   TDehMainRoutines.DEH_Init;
-  cs := DEH_CurrentSettings;
+  LSettings := DEH_CurrentSettings;
   try
-    result := LinesToList(GCsvWriter.States(ListToLines(cs)));
+    result := LinesToList(GCsvWriter.States(ListToLines(LSettings)));
   finally
-    cs.Free;
+    LSettings.Free;
   end;
 end;
 
@@ -971,9 +1413,9 @@ end;
 // DEH_SaveStatesCSV
 //
 //==============================================================================
-procedure DEH_SaveStatesCSV(const fname: string);
+class procedure TDehBaseRoutines.DEH_SaveStatesCSV(const AFileName: string);
 begin
-  DEH_Saver.SaveLines(fname, '.csv', 'Please specify the filename to save current States'#13#10,
+  DEH_Saver.SaveLines(AFileName, '.csv', 'Please specify the filename to save current States'#13#10,
     'States saved to %s'#13#10, DEH_StatesLines);
 end;
 
@@ -982,7 +1424,7 @@ end;
 // DEH_SpritesCSV
 //
 //==============================================================================
-function DEH_SpritesCSV: TDStringList;
+class function TDehBaseRoutines.DEH_SpritesCSV: TDStringList;
 begin
   if not Assigned(GCsvWriter) then
     I_Error('DEH_SpritesCSV(): the export is not configured (ComposeEngine was not called)');
@@ -994,9 +1436,9 @@ end;
 // DEH_SaveSpritesCSV
 //
 //==============================================================================
-procedure DEH_SaveSpritesCSV(const fname: string);
+class procedure TDehBaseRoutines.DEH_SaveSpritesCSV(const AFileName: string);
 begin
-  DEH_Saver.SaveLines(fname, '.csv', 'Please specify the filename to save current Sprites'#13#10,
+  DEH_Saver.SaveLines(AFileName, '.csv', 'Please specify the filename to save current Sprites'#13#10,
     'Sprites saved to %s'#13#10, DEH_SpritesLines);
 end;
 
@@ -1005,9 +1447,9 @@ end;
 // DEH_ActionName
 //
 //==============================================================================
-function DEH_ActionName(action: actionf_t): string;
+class function TDehBaseRoutines.DEH_ActionName(AAction: actionf_t): string;
 begin
-  result := DEH_ActionRegistry.NameOfHandler(@action.acp1);
+  result := DEH_ActionRegistry.NameOfHandler(@AAction.acp1);
 end;
 
 //==============================================================================
@@ -1015,7 +1457,7 @@ end;
 // DEH_AddNullAction
 //
 //==============================================================================
-procedure DEH_AddNullAction;
+class procedure TDehBaseRoutines.DEH_AddNullAction;
 begin
   DEH_ActionRegistry.Register('NULL', nil, [], '');
 end;
@@ -1025,7 +1467,7 @@ end;
 // DEH_ActionCount
 //
 //==============================================================================
-function DEH_ActionCount: integer;
+class function TDehBaseRoutines.DEH_ActionCount: integer;
 begin
   result := DEH_ActionRegistry.Count;
 end;
@@ -1035,9 +1477,9 @@ end;
 // DEH_ActionProc
 //
 //==============================================================================
-function DEH_ActionProc(const index: integer): actionf_p1;
+class function TDehBaseRoutines.DEH_ActionProc(const AIndex: integer): actionf_p1;
 begin
-  result := actionf_p1(DEH_ActionRegistry.Entry(index).Handler);
+  result := actionf_p1(DEH_ActionRegistry.Entry(AIndex).Handler);
 end;
 
 //==============================================================================
@@ -1045,9 +1487,9 @@ end;
 // DEH_ActionDeclaration
 //
 //==============================================================================
-function DEH_ActionDeclaration(const index: integer): string;
+class function TDehBaseRoutines.DEH_ActionDeclaration(const AIndex: integer): string;
 begin
-  result := DEH_ActionRegistry.Entry(index).Declaration;
+  result := DEH_ActionRegistry.Entry(AIndex).Declaration;
 end;
 
 //==============================================================================
@@ -1055,14 +1497,14 @@ end;
 // DEH_ActionEntry
 //
 //==============================================================================
-function DEH_ActionEntry(const action: actionf_t; var entry: TActionEntry): boolean;
+class function TDehBaseRoutines.DEH_ActionEntry(const AAction: actionf_t; var AEntry: TActionEntry): boolean;
 var
-  idx: integer;
+  LIndex: integer;
 begin
-  idx := DEH_ActionRegistry.IndexOfHandler(@action.acp1);
-  result := idx >= 0;
+  LIndex := DEH_ActionRegistry.IndexOfHandler(@AAction.acp1);
+  result := LIndex >= 0;
   if result then
-    entry := DEH_ActionRegistry.Entry(idx);
+    AEntry := DEH_ActionRegistry.Entry(LIndex);
 end;
 
 //==============================================================================
@@ -1070,9 +1512,9 @@ end;
 // DEH_SearchActionFromHash
 //
 //==============================================================================
-function DEH_SearchActionFromHash(const act: string): integer;
+class function TDehBaseRoutines.DEH_SearchActionFromHash(const AActionName: string): integer;
 begin
-  result := DEH_ActionRegistry.IndexOfName(act);
+  result := DEH_ActionRegistry.IndexOfName(AActionName);
 end;
 
 //==============================================================================
@@ -1080,9 +1522,9 @@ end;
 // DEH_FindActionByName
 //
 //==============================================================================
-function DEH_FindActionByName(const aname: string): integer;
+class function TDehBaseRoutines.DEH_FindActionByName(const AName: string): integer;
 begin
-  result := DEH_ActionRegistry.IndexOfName(aname);
+  result := DEH_ActionRegistry.IndexOfName(AName);
 end;
 
 //==============================================================================
@@ -1090,29 +1532,29 @@ end;
 // DEH_AmmoType
 //
 //==============================================================================
-function DEH_AmmoType(const str: string): integer;
+class function TDehBaseRoutines.DEH_AmmoType(const AText: string): integer;
 var
-  stmp: string;
+  LToken: string;
 begin
-  if ammotype_tokens = nil then
+  if not Assigned(ammotype_tokens) then
   begin
-    result := atoi(str, -1);
+    result := atoi(AText, -1);
     exit;
   end;
 
-  if StrIsInteger(str) then
+  if StrIsInteger(AText) then
   begin
-    result := atoi(str, -1);
+    result := atoi(AText, -1);
     exit;
   end;
 
 {$IFNDEF HEXEN}
-  stmp := TDehackedTokenName.Canonical(str, 'AM_');
+  LToken := TDehackedTokenName.Canonical(AText, 'AM_');
 {$ELSE}
-  stmp := strupper(str);
+  LToken := strupper(AText);
 {$ENDIF}
 
-  result := ammotype_tokens.IndexOf(stmp);
+  result := ammotype_tokens.IndexOf(LToken);
 end;
 
 //==============================================================================
@@ -1120,25 +1562,25 @@ end;
 // DEH_WeaponType
 //
 //==============================================================================
-function DEH_WeaponType(const str: string): integer;
+class function TDehBaseRoutines.DEH_WeaponType(const AText: string): integer;
 var
-  stmp: string;
+  LToken: string;
 begin
-  if weapontype_tokens = nil then
+  if not Assigned(weapontype_tokens) then
   begin
-    result := atoi(str, -1);
+    result := atoi(AText, -1);
     exit;
   end;
 
-  if StrIsInteger(str) then
+  if StrIsInteger(AText) then
   begin
-    result := atoi(str, -1);
+    result := atoi(AText, -1);
     exit;
   end;
 
-  stmp := TDehackedTokenName.Canonical(str, 'WP_');
+  LToken := TDehackedTokenName.Canonical(AText, 'WP_');
 
-  result := weapontype_tokens.IndexOf(stmp);
+  result := weapontype_tokens.IndexOf(LToken);
 end;
 
 //==============================================================================
@@ -1146,10 +1588,10 @@ end;
 // DEH_AddAction
 //
 //==============================================================================
-procedure DEH_AddAction(const acp1: actionf_p1; const desc: string);
+class procedure TDehBaseRoutines.DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string);
 begin
   try
-    DEH_ActionRegistry.Register(TActionNames.FromDeclaration(desc), @acp1, [], desc);
+    DEH_ActionRegistry.Register(TActionNames.FromDeclaration(ADeclaration), @AHandler, [], ADeclaration);
   except
     on E: EActionRegistryException do
       I_Error('DEH_AddAction(): %s', [E.Message]);
@@ -1161,10 +1603,10 @@ end;
 // DEH_AddAction
 //
 //==============================================================================
-procedure DEH_AddAction(const acp1: actionf_p1; const desc: string; const def_args: array of integer); overload;
+class procedure TDehBaseRoutines.DEH_AddAction(const AHandler: actionf_p1; const ADeclaration: string; const ADefaultArgs: array of integer);
 begin
   try
-    DEH_ActionRegistry.Register(TActionNames.FromDeclaration(desc), @acp1, def_args, desc);
+    DEH_ActionRegistry.Register(TActionNames.FromDeclaration(ADeclaration), @AHandler, ADefaultArgs, ADeclaration);
   except
     on E: EActionRegistryException do
       I_Error('DEH_AddAction(): %s', [E.Message]);
@@ -1178,27 +1620,26 @@ end;
 // DEH_PlayerClass
 //
 //==============================================================================
-function DEH_PlayerClass(const str: string): integer;
+class function TDehBaseRoutines.DEH_PlayerClass(const AText: string): integer;
 var
-  stmp: string;
+  LToken: string;
 begin
-  if playerclass_tokens = nil then
+  if not Assigned(playerclass_tokens) then
   begin
-    result := atoi(str, -1);
+    result := atoi(AText, -1);
     exit;
   end;
 
-  if StrIsInteger(str) then
+  if StrIsInteger(AText) then
   begin
-    result := atoi(str, -1);
+    result := atoi(AText, -1);
     exit;
   end;
 
-  stmp := TDehackedTokenName.Canonical(str, 'PCLASS_');
+  LToken := TDehackedTokenName.Canonical(AText, 'PCLASS_');
 
-  result := playerclass_tokens.IndexOf(stmp);
+  result := playerclass_tokens.IndexOf(LToken);
 end;
 {$ENDIF}
 
 end.
-
