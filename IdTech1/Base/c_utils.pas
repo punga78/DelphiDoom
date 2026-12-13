@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit c_utils;
+
+{$I Doom32.inc}
 
 interface
 
@@ -48,6 +48,20 @@ procedure C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup);
 //==============================================================================
 procedure C_RegisterUtilityCommands;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TConsoleUtilityRoutines = class sealed
+  public
+    /// <summary>Gives the group of the utility commands (composition root)</summary>
+    class procedure C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup); static;
+
+    /// <summary>Registers the utility commands; I_Error when they were not configured</summary>
+    class procedure C_RegisterUtilityCommands; static;
+  end;
+
 implementation
 
 uses
@@ -56,12 +70,22 @@ uses
 var
   utility_commands: IConsoleCommandGroup = nil;
 
+procedure C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup);
+begin
+  TConsoleUtilityRoutines.C_ConfigureUtilityCommands(AGroup);
+end;
+
+procedure C_RegisterUtilityCommands;
+begin
+  TConsoleUtilityRoutines.C_RegisterUtilityCommands;
+end;
+
 //==============================================================================
 //
 // C_ConfigureUtilityCommands
 //
 //==============================================================================
-procedure C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup);
+class procedure TConsoleUtilityRoutines.C_ConfigureUtilityCommands(const AGroup: IConsoleCommandGroup);
 begin
   utility_commands := AGroup;
 end;
@@ -71,9 +95,9 @@ end;
 // C_RegisterUtilityCommands
 //
 //==============================================================================
-procedure C_RegisterUtilityCommands;
+class procedure TConsoleUtilityRoutines.C_RegisterUtilityCommands;
 begin
-  if utility_commands = nil then
+  if not Assigned(utility_commands) then
     I_Error('C_RegisterUtilityCommands(): The utility commands are not configured (ComposeEngine was not called)');
   utility_commands.Register;
 end;
