@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Collision.Intf;
 
+{$I DelphiDoom.Collision.inc}
+
 interface
 
 uses
@@ -34,10 +36,11 @@ type
   end;
 
   /// <summary>One side of a brush: its plane and its material (idMapBrushSide)</summary>
-  TCollisionBrushSide = record
+  TCollisionBrushSide = record // stile-ok: S05 i contratti storici della libreria restano in una unit
     Plane: TGeoPlane;
     Material: TCollisionMaterial;
   end;
+
 
   /// <summary>
   ///   The geometry a collision model is built from (replaces idMapEntity: its brushes and
@@ -46,13 +49,19 @@ type
   /// </summary>
   ICollisionGeometrySource = interface
     ['{C3A84F19-52E7-4D60-8B1A-6F9D0E27B351}']
+    /// <summary>The name of the model</summary>
     function ModelName: string;
+    /// <summary>How many brushes</summary>
     function BrushCount: Integer;
+    /// <summary>The sides of a brush</summary>
     function BrushSides(ABrushIndex: Integer): TArray<TCollisionBrushSide>;
+    /// <summary>How many polygons</summary>
     function PolygonCount: Integer;
     /// <summary>The caller owns nothing: the returned winding is a copy the builder frees</summary>
     function PolygonWinding(APolygonIndex: Integer): TGeoWinding;
+    /// <summary>The plane of a polygon</summary>
     function PolygonPlane(APolygonIndex: Integer): TGeoPlane;
+    /// <summary>The material of a polygon</summary>
     function PolygonMaterial(APolygonIndex: Integer): TCollisionMaterial;
   end;
 
@@ -76,10 +85,15 @@ type
     /// <summary>Creates a trace model from a collision model, true if successful (TrmFromModel)</summary>
     function TrmFromModel(AHandle: Integer; ATrm: TTraceModel): Boolean;
 
+    /// <summary>The name of a model, '' for an invalid handle</summary>
     function GetModelName(AHandle: Integer): string;
+    /// <summary>The box of a model; false for an invalid handle</summary>
     function GetModelBounds(AHandle: Integer; out ABounds: TGeoBounds): Boolean;
+    /// <summary>The contents of a model; false for an invalid handle</summary>
     function GetModelContents(AHandle: Integer; out AContents: Integer): Boolean;
+    /// <summary>A vertex of a model; false for an invalid handle or number</summary>
     function GetModelVertex(AHandle, AVertexNum: Integer; out AVertex: TGeoVec3): Boolean;
+    /// <summary>The two ends of an edge of a model; false for an invalid handle or number</summary>
     function GetModelEdge(AHandle, AEdgeNum: Integer; out AStart, AEnd: TGeoVec3): Boolean;
     /// <summary>
     ///   The points of a polygon of a model; APolygonNum is the Id of the polygon (the

@@ -14,6 +14,8 @@
 {******************************************************************************}
 unit DelphiDoom.Collision.Types;
 
+{$I DelphiDoom.Collision.inc}
+
 interface
 
 uses
@@ -86,13 +88,29 @@ type
     FName: string;
     FContents: Integer;
     FTwoSided: Boolean;
+    FCollisionSurface: Boolean;
   public
-    constructor Create(const AName: string; AContents: Integer; ATwoSided: Boolean = False);
+    /// <summary>A material with what the collision code reads of it</summary>
+    constructor Create(const AName: string; AContents: Integer; ATwoSided: Boolean = False;
+      ACollisionSurface: Boolean = False);
+    /// <summary>The name of the declaration</summary>
     property Name: string read FName;
     /// <summary>idMaterial::GetContentFlags</summary>
     property Contents: Integer read FContents;
     /// <summary>cull type two sided or a material that creates back sides</summary>
     property TwoSided: Boolean read FTwoSided;
+    /// <summary>SURF_COLLISION of idMaterial::GetSurfaceFlags: the surface is the collision hull of a model</summary>
+    property CollisionSurface: Boolean read FCollisionSurface;
+  end;
+
+  /// <summary>
+  ///   A surface of a render model as far as collision reads it (modelSurface_t): its material, the positions of
+  ///   its vertices and the indexes of its triangles, three each
+  /// </summary>
+  TCollisionRenderSurface = record
+    Material: TCollisionMaterial;
+    Positions: TArray<TGeoVec3>;
+    Indexes: TArray<Integer>;
   end;
 
   /// <summary>Contact information (contactInfo_t)</summary>
@@ -141,12 +159,13 @@ implementation
 
 { TCollisionMaterial }
 
-constructor TCollisionMaterial.Create(const AName: string; AContents: Integer; ATwoSided: Boolean);
+constructor TCollisionMaterial.Create(const AName: string; AContents: Integer; ATwoSided, ACollisionSurface: Boolean);
 begin
   inherited Create;
   FName := AName;
   FContents := AContents;
   FTwoSided := ATwoSided;
+  FCollisionSurface := ACollisionSurface;
 end;
 
 end.

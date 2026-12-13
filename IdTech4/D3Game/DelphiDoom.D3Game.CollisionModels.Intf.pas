@@ -20,7 +20,8 @@ type
     ['{5C0E7A91-2F4B-4D38-8A66-3B19D7E50C24}']
     /// <summary>
     ///   idCollisionModelManager::LoadModel( name, false ): the handle of the loaded model of that name, else the one
-    ///   of the <c>.cm</c> file beside the model. 0 if there is none (the render models are not converted)
+    ///   of the <c>.cm</c> file beside the model, else the one converted from the ASE, LWO or MA file. 0 if there is
+    ///   none
     /// </summary>
     function LoadModel(const AName: AnsiString): Integer;
   end;

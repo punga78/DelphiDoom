@@ -6,9 +6,9 @@
 {  and the clipSector_t / clipLink_t it links with). Not ported: render model  }
 {  clip models (no renderer), the shared trace model cache (every clip model   }
 {  owns a copy of its trace model: nothing can tell), the mass properties,     }
-{  Save and Restore. A name finds only a model already loaded (the inline      }
-{  models of the map): the .cm file of a single model and the conversion of    }
-{  ASE/LWO models by idCollisionModelManager::LoadModel are not ported.        }
+{  Save and Restore. A name finds only a model already loaded: who wants the   }
+{  .cm file of a single model or the converted ASE/LWO one asks                }
+{  ID3CollisionModels first.                                                   }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }

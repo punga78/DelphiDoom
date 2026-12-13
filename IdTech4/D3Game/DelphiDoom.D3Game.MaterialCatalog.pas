@@ -98,7 +98,8 @@ begin
   if not Supports(ADecl, IDeclMaterial, LMaterial) then
     raise ED3GameException.CreateFmt(SNotAMaterial, [string(ADecl.GetName)]);
   Result := TCollisionMaterial.Create(string(ADecl.GetName), LMaterial.GetContentFlags,
-    (LMaterial.GetCullType = TMaterialCullType.TwoSided) or LMaterial.ShouldCreateBackSides);
+    (LMaterial.GetCullType = TMaterialCullType.TwoSided) or LMaterial.ShouldCreateBackSides,
+    (LMaterial.GetSurfaceFlags and SURF_COLLISION) <> 0);
 end;
 
 end.

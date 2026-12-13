@@ -129,8 +129,10 @@ fisso.
   (`FindInternalEdges`): **limite reale**. Una mesh di poligoni complanari adiacenti (un pavimento fatto di due
   triangoli) senza gli spigoli interni marcati può dare urti spuri di un trace model con lo spigolo in comune. I modelli
   fatti di brush (scatole, convessi) non ne sono toccati: gli spigoli tra lati di un brush non sono interni.
-- Caricamento da modello di rendering (`LoadRenderModel`, ASE/LWO) e da mappa (`idMapFile`): la sorgente è
-  `ICollisionGeometrySource`; un adattatore sta nel chiamante.
+- Da modello di rendering (`LoadRenderModel`): portata la parte di geometria, `TCollisionModelBuilder.BuildFromRenderModel`
+  (superfici `TCollisionRenderSurface`: materiale, posizioni, indici); la lettura di ASE, LWO e MA sta in
+  `Framework\Models` e l'adattatore in `IdTech4\D3Game` (`TD3RenderModelCollision`, #255). Da mappa: `BuildFromEntity`;
+  altre sorgenti: `ICollisionGeometrySource`.
 - Disegno e debug (`DrawModel`, `DebugOutput`, `ModelInfo`, `ListModels`, cvar `cm_*`), `WriteCollisionModelForMapEntity`
   (il file system è del chiamante), `idTraceModel` ottaedro, dodecaedro, cono, osso, `Rotate`, `Shrink`, proprietà di massa.
 

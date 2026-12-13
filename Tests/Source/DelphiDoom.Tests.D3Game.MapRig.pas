@@ -19,7 +19,8 @@ uses
   System.SysUtils, DelphiDoom.Decl.Intf, DelphiDoom.Collision.Intf, DelphiDoom.D3Host.Session.Intf,
   DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.Local, DelphiDoom.D3Game.ScriptBridge,
   DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.MapRunner,
-  DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar;
+  DelphiDoom.Tests.DoomScript.Rig, DelphiDoom.D3Game.NightmareCVar.Intf, DelphiDoom.Tests.D3Game.FakeNightmareCVar,
+  DelphiDoom.D3Game.RenderModelCollision.Intf;
 
 type
   /// <summary>
@@ -32,6 +33,7 @@ type
     FManager: IDeclManager;
     FCatalog: ICollisionMaterialCatalog;
     FCollision: ICollisionModelManager;
+    FRenderModels: ID3RenderModelCollision;
     FEvents: TD3EntityEvents;
     FBridge: TD3ScriptBridge;
     FClasses: TD3ClassSystem;
@@ -58,6 +60,8 @@ type
     property Scripts: TDoomScriptTestRig read FScripts;
     /// <summary>The collision manager of the clip</summary>
     property Collision: ICollisionModelManager read FCollision;
+    /// <summary>The converter of the render models that have no .cm</summary>
+    property RenderModels: ID3RenderModelCollision read FRenderModels;
     /// <summary>The materials of the maps</summary>
     property Catalog: ICollisionMaterialCatalog read FCatalog;
     /// <summary>The game</summary>
@@ -81,7 +85,8 @@ uses
   DelphiDoom.D3Game.Mover.Periodic.Classes, DelphiDoom.D3Game.PathCorner, DelphiDoom.D3Game.LocationEntity,
   DelphiDoom.D3Game.Sound, DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.DeclSoundShaders,
-  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels,
+  DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
+  DelphiDoom.D3Game.StaticMaterialInfo,
   DelphiDoom.Tests.D3Game.FakeScriptClock, DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.Entity;
 
 const
@@ -185,7 +190,8 @@ begin
   FBridge := TD3ScriptBridge.Create(FScripts.Machine);
   LPrinter := TD3GameLogPrinter.Create(LLog);
   FClip := TD3Clip.Create(FCollision, nil, LPrinter);
-  FClip.CollisionModels := TD3CollisionModels.Create(FCollision, LFiles);
+  FRenderModels := TD3RenderModelCollision.Create(LFiles, FCatalog, TD3StaticMaterialInfo.Create(FManager), LLog);
+  FClip.CollisionModels := TD3CollisionModels.Create(FCollision, LFiles, FRenderModels);
   LServices := Default(TD3GameServices);
   LServices.Printer := LPrinter;
   LServices.EntityDefs := TD3DeclEntityDefs.Create(FManager);

@@ -59,7 +59,7 @@
         <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
-        <DCC_UnitSearchPath>..\D3Host;..\D3Game;..\DoomScript;..\MapFile;..\Decl;..\Collision;..\..\Framework\Console;..\..\Framework\Wad;..\..\Framework\Clock;..\..\Framework\Logging;..\..\Framework\Scanner;..\..\Framework\Geometry;..\..\Framework\Imaging;..\..\Framework\IdLib\Core;..\..\Framework\IdLib\Math;..\..\Framework\IdLib\Text;..\..\Framework\IdLib\Containers;..\..\Framework\IdLib\Hashing;..\..\Framework\MathCore;..\..\Framework\GameMath;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\D3Host;..\D3Game;..\DoomScript;..\MapFile;..\Decl;..\Collision;..\..\Framework\Models;..\..\Framework\Bytes;..\..\Framework\Console;..\..\Framework\Wad;..\..\Framework\Clock;..\..\Framework\Logging;..\..\Framework\Scanner;..\..\Framework\Geometry;..\..\Framework\Imaging;..\..\Framework\IdLib\Core;..\..\Framework\IdLib\Math;..\..\Framework\IdLib\Text;..\..\Framework\IdLib\Containers;..\..\Framework\IdLib\Hashing;..\..\Framework\MathCore;..\..\Framework\GameMath;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_ObjPath>$(DCC_ObjPath)</DCC_ObjPath>
         <DCC_ExeOutput>..\..\bin\$(Platform)\$(Config)\Tools</DCC_ExeOutput>
         <DCC_DcuOutput>..\..\dcu\$(Platform)\$(Config)\Tools\Doom3</DCC_DcuOutput>
