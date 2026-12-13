@@ -37,12 +37,22 @@ const
   MT_FLOORTOANGLE = 1158;
   MT_CEILINGTOANGLE = 1159;
 
-//==============================================================================
-//
-// P_AdjustEasyAngle
-//
-//==============================================================================
-procedure P_AdjustEasyAngle;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TEasyAngleRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_AdjustEasyAngle
+    //
+    //==============================================================================
+    class procedure P_AdjustEasyAngle; static;
+  end;
+
 
 implementation
 
@@ -58,7 +68,7 @@ uses
 // P_AdjustEasyAngle
 //
 //==============================================================================
-procedure P_AdjustEasyAngle;
+class procedure TEasyAngleRoutines.P_AdjustEasyAngle;
 var
   th: Pthinker_t;
   mo: Pmobj_t;

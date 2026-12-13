@@ -348,7 +348,7 @@ begin
   FThings.Load(AMapLump + Ord(ML_THINGS));
 
   // JVAL: 20201229 - Easy floor and ceiling texture angle
-  P_AdjustEasyAngle;
+  TEasyAngleRoutines.P_AdjustEasyAngle;
 
   // JVAL: 20220222 - Easy wind
   P_AdjustEasyWind;
