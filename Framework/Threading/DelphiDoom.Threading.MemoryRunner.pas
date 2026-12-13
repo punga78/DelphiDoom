@@ -40,6 +40,7 @@ type
     const
       MaxThreads = 16;
       MinimumElements = 1024;
+    class function ChunkJob(AParameter: Pointer): Integer; stdcall; static;
   strict private
     FPool: IWorkerPool;
     FOps: IWorkerMemoryOps;
@@ -69,7 +70,7 @@ uses
   System.SysUtils,
   DelphiDoom.Threading.Types;
 
-function ChunkJob(AParameter: Pointer): Integer; stdcall;
+class function TWorkerMemoryRunner.ChunkJob(AParameter: Pointer): Integer;
 begin
   TWorkerMemoryRunner(PWorkerMemoryChunk(AParameter).Runner).RunChunk(PWorkerMemoryChunk(AParameter)^);
   Result := 1;
