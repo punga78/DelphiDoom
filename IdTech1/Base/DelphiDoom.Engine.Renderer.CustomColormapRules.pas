@@ -1,0 +1,188 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: engine - renderer rules of the games with custom colormaps      }
+{  Copyright (C) 2004-2022 by Jim Valavanis (original DelphiDoom)              }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Engine.Renderer.CustomColormapRules;
+
+{$I Doom32.inc}
+
+interface
+
+uses
+  d_delphi,
+  d_player,
+  w_wad,
+  DelphiDoom.Engine.Renderer.Rules;
+
+type
+  /// <summary>
+  ///   Doom and Strife: the sides and the sectors can have a colormap of their own (Boom). Only the
+  ///   projects of those games compile this unit
+  /// </summary>
+  TRendererCustomColormapRules = class abstract(TRendererBaseRules)
+  strict private
+    // the colormap of the last frame: -2 is none yet
+    FLastColormap: Integer;
+  public
+    /// <summary>No custom colormap chosen yet</summary>
+    constructor Create;
+    /// <summary>Copies the COLORMAP in def_colormaps</summary>
+    procedure StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer); override;
+    /// <summary>A custom colormap has that name</summary>
+    function IsColormapName(const AName: string): Boolean; override;
+    /// <summary>The name of the custom colormap -ASide - 1</summary>
+    procedure ColormapSideName(const ASide: SmallInt; var AName: char8_t); override;
+    /// <summary>def_colormaps</summary>
+    function BaseColormaps: PByteArray; override;
+    /// <summary>def_zlight</summary>
+    function BaseZLight: Pointer; override;
+    /// <summary>def_scalelight</summary>
+    function BaseScaleLight: Pointer; override;
+    /// <summary>Makes current the colormap of the water or of the ceiling of the sector of the player</summary>
+    procedure SetupSectorColormap(const APlayer: Pplayer_t); override;
+    /// <summary>The colormap of the custom colormap in use, or the current one</summary>
+    function FixedColormapBase: PByteArray; override;
+    /// <summary>R_InitCustomColormaps</summary>
+    procedure InitCustomColormaps; override;
+    /// <summary>R_ShutDownCustomColormaps</summary>
+    procedure ShutDownCustomColormaps; override;
+    /// <summary>R_RecalcColormaps</summary>
+    procedure RecalcColormaps; override;
+  end;
+
+implementation
+
+uses
+  i_system,
+  p_setup,
+  r_colormaps,
+  r_data,
+  r_defs,
+  r_main,
+  r_hires,
+  v_video,
+  v_data,
+  z_zone;
+
+{ TRendererCustomColormapRules }
+
+constructor TRendererCustomColormapRules.Create;
+begin
+  inherited Create;
+  FLastColormap := -2;
+end;
+
+procedure TRendererCustomColormapRules.StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer);
+begin
+  def_colormaps := Z_Malloc(ALength, PU_STATIC, nil);
+  memcpy(def_colormaps, ABytes, ALength);
+  v_translation := def_colormaps;
+end;
+
+function TRendererCustomColormapRules.IsColormapName(const AName: string): Boolean;
+begin
+  Result := R_CustomColorMapForName(AName) >= 0;
+end;
+
+procedure TRendererCustomColormapRules.ColormapSideName(const ASide: SmallInt; var AName: char8_t);
+begin
+  if ASide < -numcustomcolormaps then
+    exit;
+  AName := TWadRoutines.stringtochar8(customcolormaps[- ASide - 1].name);
+end;
+
+function TRendererCustomColormapRules.BaseColormaps: PByteArray;
+begin
+  Result := def_colormaps;
+end;
+
+function TRendererCustomColormapRules.BaseZLight: Pointer;
+begin
+  Result := @def_zlight;
+end;
+
+function TRendererCustomColormapRules.BaseScaleLight: Pointer;
+begin
+  Result := @def_scalelight;
+end;
+
+procedure TRendererCustomColormapRules.SetupSectorColormap(const APlayer: Pplayer_t);
+var
+  LSector: Psector_t;
+  LColormap: Integer;
+begin
+  LColormap := -1;
+  if Psubsector_t(APlayer.mo.subsector).sector.heightsec > -1 then
+  begin
+    LSector := @sectors[Psubsector_t(APlayer.mo.subsector).sector.heightsec];
+    if viewz < LSector.floorheight then
+      LColormap := LSector.bottommap
+    else if viewz > LSector.ceilingheight then
+      LColormap := LSector.topmap
+    else
+      LColormap := LSector.midmap;
+  end;
+
+  if LColormap >= 0 then
+  begin
+    customcolormap := @customcolormaps[LColormap];
+    R_RecalcColormaps;
+    if LColormap <> FLastColormap then
+    begin
+      zlight := @customcolormap.zlight;
+      scalelight := @customcolormap.scalelight;
+      colormaps := customcolormap.colormap;
+{$IFNDEF OPENGL}
+      V_CalcColorMapPalette;
+{$ENDIF}
+      FLastColormap := LColormap;
+      recalctables32needed := true;
+    end;
+  end
+  else
+  begin
+    if LColormap <> FLastColormap then
+    begin
+      customcolormap := nil;
+      zlight := @def_zlight;
+      scalelight := @def_scalelight;
+      colormaps := def_colormaps;
+{$IFNDEF OPENGL}
+      V_CalcColorMapPalette;
+{$ENDIF}
+      FLastColormap := LColormap;
+      recalctables32needed := true;
+    end;
+  end;
+end;
+
+function TRendererCustomColormapRules.FixedColormapBase: PByteArray;
+begin
+  if Assigned(customcolormap) then
+    Result := customcolormap.colormap
+  else
+    Result := colormaps;
+end;
+
+procedure TRendererCustomColormapRules.InitCustomColormaps;
+begin
+  printf('R_InitCustomColormaps'#13#10);
+  R_InitCustomColormaps;
+end;
+
+procedure TRendererCustomColormapRules.ShutDownCustomColormaps;
+begin
+  printf(#13#10 + 'R_ShutDownCustomColormaps');
+  R_ShutDownCustomColormaps;
+end;
+
+procedure TRendererCustomColormapRules.RecalcColormaps;
+begin
+  R_RecalcColormaps;
+end;
+
+end.

@@ -49,7 +49,8 @@ uses
   DelphiDoom.MathCore.Intf,
   DelphiDoom.Pak.Intf,
   DelphiDoom.Renderer.Types,
-  DelphiDoom.Renderer.Intf;
+  DelphiDoom.Renderer.Intf,
+  DelphiDoom.Engine.Renderer.Rules.Intf;
 
 // Retrieve column data for span blitting.
 {$IFNDEF OPENGL}
@@ -396,6 +397,10 @@ type
 {$ELSEIF DEFINED(STRIFE)}
 {$ELSE}
 {$ENDIF}
+    /// <summary>Takes what the game has of its own in the renderer (composition root only)</summary>
+    class procedure R_ConfigureGameRules(const ARules: IRendererGameRules); static;
+    /// <summary>The rules given by R_ConfigureGameRules; I_Error without them</summary>
+    class function R_GameRules: IRendererGameRules; static;
     /// <summary>The rules of the renderer for the game, given by R_ConfigurePrecache</summary>
     class function R_RendererProfile: TRendererProfile; static;
   private
@@ -434,25 +439,16 @@ uses
   d_fpc,
 {$ENDIF}
   d_think,
-{$IFDEF STRIFE}
-  d_check,
-{$ENDIF}
   i_system,
   p_setup,
   p_tick,
   p_mobj_h,
   p_mobj,
   p_local,
-{$IFDEF HEXEN}
-  p_anim,
-{$ENDIF}
   r_sky,
   r_things,
   r_bsp,
   r_hires,
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  r_colormaps,
-{$ENDIF}
   r_pk3textures,
 {$IFNDEF OPENGL}
   r_column,
@@ -460,9 +456,6 @@ uses
   r_span,
   r_cache_walls,
   r_cache_flats,
-{$IFNDEF STRIFE}
-  r_col_fz,
-{$ENDIF}
   r_3dfloors, // JVAL: 3d Floors
   r_slopes, // JVAL: Slopes
   r_patch,
@@ -493,6 +486,7 @@ var
   sprite_table_builder: IRendererSpriteTableBuilder = nil;
   precache_planner: IRendererPrecachePlanner = nil;
   renderer_profile: TRendererProfile;
+  game_rules: IRendererGameRules = nil;
   // the last index found for a name of a flat or of a texture (one table for both, as the
   // old global hash of m_hash): every answer is checked against flats[] or textures[]
   name_hash: IStringHashTable = nil;
@@ -671,6 +665,28 @@ begin
   if not Assigned(precache_planner) then
     I_Error('R_RendererProfile(): R_ConfigurePrecache() was not called');
   Result := renderer_profile;
+end;
+
+//==============================================================================
+//
+// R_ConfigureGameRules
+//
+//==============================================================================
+class procedure TRendererData.R_ConfigureGameRules(const ARules: IRendererGameRules);
+begin
+  game_rules := ARules;
+end;
+
+//==============================================================================
+//
+// R_GameRules
+//
+//==============================================================================
+class function TRendererData.R_GameRules: IRendererGameRules;
+begin
+  if not Assigned(game_rules) then
+    I_Error('R_GameRules(): R_ConfigureGameRules() was not called');
+  Result := game_rules;
 end;
 
 //==============================================================================
@@ -1107,16 +1123,7 @@ begin
       I_DevWarning('R_InitTextures(): Can not find patch "%s" inside patch or sprite markers, retrying...'#13#10, [LPname]);
       LPatchlookup[LIndex] := TWadRoutines.W_CheckNumForName(LPname);
       if LPatchlookup[LIndex] = -1 then
-{$IFDEF STRIFE}
-      // JVAL: Display warning only if not teaser
-        if teaser = 0 then
-          I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [LPname]);
-{$ELSE}
-      begin
-        I_Warning('R_InitTextures(): Can not find patch "%s"'#13#10, [LPname]);
-        LPatchlookup[LIndex] := TWadRoutines.W_CheckNumForName('NULLA0');
-      end;
-{$ENDIF}
+        R_GameRules.ReportMissingPatch(LPname, LPatchlookup[LIndex]);
     end;
   end;
 
@@ -1542,9 +1549,7 @@ var
   LColormapbytes: TArray<Byte>;
   LFogbytes: TArray<Byte>;
   LFogdata: TFogMapData;
-{$IFDEF DOOM}
-  LInverse: TArray<Cardinal>;
-{$ENDIF}
+  LRules: IRendererGameRules;
 begin
   if (not Assigned(color_matcher)) or (not Assigned(colormap_preparer)) or (not Assigned(default_palette)) then
     I_Error('R_InitColormaps(): the colormap services are not configured (ComposeEngine was not called)');
@@ -1559,56 +1564,32 @@ begin
 
   // Load in the light tables,
   //  256 byte align tables.
-{$IFDEF HEXEN}
-  fogmaplump := TWadRoutines.W_GetNumForName('FOGMAP');
-{$ENDIF}
+  LRules := R_GameRules;
   LLump := TWadRoutines.W_GetNumForName('COLORMAP');
-{$IFDEF HEXEN}
-  colormaplump := LLump;
-{$ENDIF}
+  LRules.ColormapLoaded(LLump);
   LLength := TWadRoutines.W_LumpLength(LLump);
   SetLength(LColormapbytes, LLength);
   TWadRoutines.W_ReadLump(LLump, @LColormapbytes[0]);
   // where the colormap is 0 the color is the nearest to black
   LColormapbytes := colormap_preparer.ReplaceZeros(LColormapbytes, aprox_black);
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  colormaps := Z_Malloc(LLength, PU_STATIC, nil);
-  memcpy(colormaps, @LColormapbytes[0], LLength);
-  v_translation := colormaps;
-{$ELSE}
-  def_colormaps := Z_Malloc(LLength, PU_STATIC, nil);
-  memcpy(def_colormaps, @LColormapbytes[0], LLength);
-  v_translation := def_colormaps;
-{$ENDIF}
+  LRules.StoreBaseColormaps(@LColormapbytes[0], LLength);
   colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
-{$IFDEF DOOM}
-  LInverse := colormap_preparer.RowColors(LColormapbytes, NUMCOLORMAPS, LColors);
-  for LIndex := 0 to 255 do
-    inversecolormap32[LIndex] := LInverse[LIndex];
-{$ENDIF}
+  LRules.BuildInverseColormap(colormap_preparer, LColormapbytes, LColors);
 
   // JVAL: Mars fog sectors
-{$IFDEF HEXEN}
-  LLength := TWadRoutines.W_LumpLength(fogmaplump);
-{$ELSE}
-  LLump := TWadRoutines.W_GetNumForName('FOGMAP');
+  LLump := LRules.FogMapLump;
   LLength := TWadRoutines.W_LumpLength(LLump);
-{$ENDIF}
   fog_colormaps := Z_Malloc(LLength, PU_STATIC, nil);
   fog_colormaps32 := Z_Malloc(LLength * SizeOf(LongWord), PU_STATIC, nil);
   SetLength(LFogbytes, LLength);
-{$IFDEF HEXEN}
-  TWadRoutines.W_ReadLump(fogmaplump, @LFogbytes[0]);
-{$ELSE}
   TWadRoutines.W_ReadLump(LLump, @LFogbytes[0]);
-{$ENDIF}
   LFogdata := colormap_preparer.PrepareFog(LFogbytes, LColormapbytes, aprox_black, LColors);
   memcpy(fog_colormaps, @LFogdata.Indexes[0], LLength);
   for LIndex := 0 to LLength - 1 do
     fog_colormaps32[LIndex] := LFogdata.Colors[LIndex]; // JVAL: Mars fog sectors
+end;
 
 {$IFDEF HEXEN}
-end;
 
 //==============================================================================
 //
@@ -1639,8 +1620,8 @@ begin
   else
     TRendererHires.R_CalcHiResTables_SingleThread;
 {$ENDIF}
-{$ENDIF}
 end;
+{$ENDIF}
 
 //==============================================================================
 //
@@ -1653,21 +1634,12 @@ end;
 class procedure TRendererData.R_InitData;
 begin
   TRendererHires.R_InitHiRes;
-{$IFDEF STRIFE}
-  if D_UseOldTexture1 then
-    R_InitTextures(texturedefs_teaserloader)
-  else
-    R_InitTextures(texturedefs_loader);
-{$ELSE}
-  R_InitTextures(texturedefs_loader);
-{$ENDIF}
+  R_InitTextures(R_GameRules.SelectTextureLoader(texturedefs_loader, texturedefs_teaserloader));
   R_InitFlats;
   R_InitSpriteLumps;
   R_InitColormaps;
-{$IFNDEF STRIFE}
 {$IFNDEF OPENGL}
-  TRendererColFzDrawers.R_InitFuzzTable;
-{$ENDIF}
+  R_GameRules.InitFuzzTable;
 {$ENDIF}
 end;
 
@@ -1846,13 +1818,9 @@ begin
       result := LName.Index;
   else
     begin
-{$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-      I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [AName]);
-{$ELSE}
       // the name of a custom colormap is not missing
-      if R_CustomColorMapForName(AName) < 0 then
+      if not R_GameRules.IsColormapName(AName) then
         I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [AName]);
-{$ENDIF}
       result := renderer_profile.MissingTexture;
     end;
   end;
@@ -1895,12 +1863,8 @@ begin
     Exit;
   end;
 
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   // the games that have custom colormaps on the sides (the profile says which)
-  if ASide < -numcustomcolormaps then
-    exit;
-  Result := TWadRoutines.stringtochar8(customcolormaps[- ASide - 1].name);
-{$ENDIF}
+  R_GameRules.ColormapSideName(ASide, Result);
 end;
 
 //==============================================================================
@@ -1945,12 +1909,8 @@ begin
     LPlaninput.SectorFlats[LIndex * 2] := sectors[LIndex].floorpic;
     LPlaninput.SectorFlats[LIndex * 2 + 1] := sectors[LIndex].ceilingpic;
   end;
-{$IFDEF HEXEN}
   // JVAL: Precaching animated flats
-  SetLength(LPlaninput.ExtraFlats, animatedflatslist.Count);
-  for LIndex := 0 to animatedflatslist.Count - 1 do
-    LPlaninput.ExtraFlats[LIndex] := animatedflatslist[LIndex];
-{$ENDIF}
+  LPlaninput.ExtraFlats := R_GameRules.AnimatedFlats;
 
   SetLength(LPlaninput.SideTextures, numsides * 3);
   for LIndex := 0 to numsides - 1 do
@@ -1959,26 +1919,13 @@ begin
     LPlaninput.SideTextures[LIndex * 3 + 1] := sides[LIndex].midtexture;
     LPlaninput.SideTextures[LIndex * 3 + 2] := sides[LIndex].bottomtexture;
   end;
-{$IFDEF HEXEN}
-  // JVAL: Precaching animated textures
-  LNextra := animatedtextureslist.Count;
-{$ENDIF}
   // Sky texture is always present.
   // Note that F_SKY1 is the name used to
   //  indicate a sky floor/ceiling as a flat,
   //  while the sky texture is stored like
   //  a wall texture, with an episode dependend
   //  name.
-{$IFDEF HEXEN}
-  SetLength(LPlaninput.ExtraTextures, LNextra + 2);
-  for LIndex := 0 to LNextra - 1 do
-    LPlaninput.ExtraTextures[LIndex] := animatedtextureslist[LIndex];
-  LPlaninput.ExtraTextures[LNextra] := SkyTexture;
-  LPlaninput.ExtraTextures[LNextra + 1] := Sky2Texture;
-{$ELSE}
-  SetLength(LPlaninput.ExtraTextures, 1);
-  LPlaninput.ExtraTextures[0] := skytexture;
-{$ENDIF}
+  LPlaninput.ExtraTextures := R_GameRules.ExtraTextures;
 
   LNextra := 0;
   LThinker := TTickState.ThinkerCap.next;

@@ -1,0 +1,149 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: engine - the renderer rules of Hexen                            }
+{  Copyright (C) 2004-2022 by Jim Valavanis (original DelphiDoom)              }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Engine.Renderer.HexenRules;
+
+{$I Doom32.inc}
+
+interface
+
+uses
+  d_player,
+  DelphiDoom.Engine.Renderer.PlainColormapRules;
+
+type
+  /// <summary>Hexen: the animated flats of p_anim, the second sky, the earthquake and the fog map</summary>
+  THexenRendererRules = class(TRendererPlainColormapRules)
+  strict private
+    class procedure CmdUseClassicFuzzEffect(const AParm: string = ''); static;
+  public
+    /// <summary>FOGMAP, kept in fogmaplump</summary>
+    function FogMapLump: Integer; override;
+    /// <summary>Kept in colormaplump</summary>
+    procedure ColormapLoaded(const ALump: Integer); override;
+    /// <summary>The animated flats</summary>
+    function AnimatedFlats: TArray<Integer>; override;
+    /// <summary>The animated textures and the two skies</summary>
+    function ExtraTextures: TArray<Integer>; override;
+    /// <summary>TRendererColFzDrawers.R_InitFuzzTable</summary>
+    procedure InitFuzzTable; override;
+    /// <summary>useclassicfuzzeffect</summary>
+    procedure AddFuzzCommand; override;
+    /// <summary>Shakes the view of the player hit by a quake</summary>
+    procedure ApplyQuake(const APlayer: Pplayer_t); override;
+    /// <summary>Sets skytopy from the look direction</summary>
+    procedure SetupSkyTop(const APlayer: Pplayer_t); override;
+  end;
+
+implementation
+
+uses
+  d_delphi,
+  m_fixed,
+  DelphiDoom.Console.Numbers,
+  DelphiDoom.Engine.World.PlayerArtifacts,
+  a_action,
+  c_cmds,
+  g_game,
+  m_misc,
+  m_rnd,
+  p_anim,
+  w_wad,
+{$IFNDEF OPENGL}
+  r_col_fz,
+{$ENDIF}
+  r_data,
+  r_main,
+  r_sky;
+
+{ THexenRendererRules }
+
+class procedure THexenRendererRules.CmdUseClassicFuzzEffect(const AParm: string = '');
+var
+  LUse: Boolean;
+begin
+  if AParm = '' then
+  begin
+    printf('Current setting: useclassicfuzzeffect = %s.'#13#10, [truefalseStrings[useclassicfuzzeffect]]);
+    exit;
+  end;
+
+  LUse := TConsoleNumbers.EvaluateBoolean(AParm, useclassicfuzzeffect);
+  if LUse <> useclassicfuzzeffect then
+  begin
+    useclassicfuzzeffect := LUse;
+{$IFNDEF OPENGL}
+    TRendererMain.R_SetRenderingFunctions;
+{$ENDIF}
+  end;
+  CmdUseClassicFuzzEffect;
+end;
+
+function THexenRendererRules.FogMapLump: Integer;
+begin
+  fogmaplump := TWadRoutines.W_GetNumForName('FOGMAP');
+  Result := fogmaplump;
+end;
+
+procedure THexenRendererRules.ColormapLoaded(const ALump: Integer);
+begin
+  colormaplump := ALump;
+end;
+
+function THexenRendererRules.AnimatedFlats: TArray<Integer>;
+var
+  LIndex: Integer;
+begin
+  SetLength(Result, animatedflatslist.Count);
+  for LIndex := 0 to animatedflatslist.Count - 1 do
+    Result[LIndex] := animatedflatslist[LIndex];
+end;
+
+function THexenRendererRules.ExtraTextures: TArray<Integer>;
+var
+  LIndex: Integer;
+  LCount: Integer;
+begin
+  LCount := animatedtextureslist.Count;
+  SetLength(Result, LCount + 2);
+  for LIndex := 0 to LCount - 1 do
+    Result[LIndex] := animatedtextureslist[LIndex];
+  Result[LCount] := skytexture;
+  Result[LCount + 1] := Sky2Texture;
+end;
+
+procedure THexenRendererRules.InitFuzzTable;
+begin
+{$IFNDEF OPENGL}
+  TRendererColFzDrawers.R_InitFuzzTable;
+{$ENDIF}
+end;
+
+procedure THexenRendererRules.AddFuzzCommand;
+begin
+  C_AddCmd('useclassicfuzzeffect', @THexenRendererRules.CmdUseClassicFuzzEffect);
+end;
+
+procedure THexenRendererRules.ApplyQuake(const APlayer: Pplayer_t);
+var
+  LIntensity: Integer;
+begin
+  if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(APlayer)] <> 0) and not TGameSession.Paused then
+  begin
+    LIntensity := localQuakeHappening[displayplayer];
+    viewx := viewx + ((P_RandomFromSeed(TGameSession.GameTic) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
+    viewy := viewy + ((P_RandomFromSeed(TGameSession.GameTic + 1) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
+  end;
+end;
+
+procedure THexenRendererRules.SetupSkyTop(const APlayer: Pplayer_t);
+begin
+  skytopy := MAXLOOKDIR - APlayer.lookdir;
+end;
+
+end.
