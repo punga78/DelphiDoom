@@ -119,7 +119,7 @@ end;
 
 procedure TVclIdeMessageDialogs.ShowAbout(const AText: string);
 begin
-  IDEMessage(AText);
+  TfrmMessage.IDEMessage(AText);
 end;
 
 end.

@@ -14,7 +14,7 @@ uses
   SynEdit, SynHighlighterMulti, SynHighlighterDDScript, SynHighlighterActorDef,
   SynHighlighterDDDisasm, SynEditSearch, SynEditRegexSearch, SynEditPrint,
   SynEditPrintTypes, SynCompletionProposal, SynUnicode,
-  Buttons, Dialogs, Menus, Messages,
+  Buttons, Dialogs, Menus, Messages, SynEditTypes,
   DelphiDoom.Ide.Types, DelphiDoom.Ide.Intf, DelphiDoom.Ide.ProjectItem,
   DelphiDoom.Ide.ScriptEditorPresenter, DelphiDoom.Ide.Views.Intf,
   DelphiDoom.Ide.Composition;
@@ -94,6 +94,7 @@ type
     procedure UpdateEventsMenuItems;
     procedure UpdateNotFound(const AText: string; const AKind: TIdeMessageKind;
       const ABackwards: Boolean);
+    class function ToSynOptions(const AFlags: TIdeSearchFlags): TSynSearchOptions; static;
   public
     { public declarations }
     SynEditPrint: TSynEditPrint;
@@ -117,7 +118,6 @@ implementation
 
 uses
   Windows,
-  SynEditTypes,
   DelphiDoom.Ide.Messages,
   DelphiDoom.Ide.SearchPlan,
   DelphiDoom.Ide.SearchSettings,
@@ -127,7 +127,7 @@ uses
 
 {$R *.dfm}
 
-function ToSynOptions(const AFlags: TIdeSearchFlags): TSynSearchOptions;
+class function TFrame_ScriptEditor.ToSynOptions(const AFlags: TIdeSearchFlags): TSynSearchOptions;
 begin
   Result := [];
   if sfPrompt in AFlags then

@@ -114,7 +114,7 @@ end;
 
 function TIdeServices.VersionText: string;
 begin
-  Result := I_VersionBuilt;
+  Result := TIdeVersionRoutines.I_VersionBuilt;
 end;
 
 end.

@@ -70,6 +70,7 @@ type
     function GetCount: integer;
     function GetName(AI: integer): string;
     procedure SetName(AI: integer; const AValue: string);
+    class function ZipCRC32(const AData: string): LongWord; static;
   public
     property Count: integer read GetCount;
     function AddFile(const AName: string; AAttribute: LongWord = 0): integer;
@@ -84,13 +85,6 @@ type
   end;
 
   EZipFileCRCError = class(Exception);
-
-//==============================================================================
-//
-// ZipCRC32
-//
-//==============================================================================
-function ZipCRC32(const AData: string): LongWord;
 
 implementation
 
@@ -544,7 +538,7 @@ const
 // ZipCRC32
 //
 //==============================================================================
-function ZipCRC32(const AData: string): LongWord;
+class function TZipFile.ZipCRC32(const AData: string): LongWord;
 var
   LI: integer;
 begin
