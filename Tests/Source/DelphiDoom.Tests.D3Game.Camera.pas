@@ -295,7 +295,9 @@ end;
 procedure TTestD3GameCamera.DovrebbeObbedireASetCameraEFirstPerson;
 begin
   TD3SysGameEvents.Declare(FRig.Scripts.Machine, FRig.Game);
-  Load(EntityText('func_cameraview', 'view', ''), 'void main() {'#10'  sys.setCamera( $view );'#10 +
+  Load(EntityText('func_cameraview', 'view', ''), 'scriptEvent void setCamera( entity camera );'#10 +
+    'scriptEvent void firstPerson();'#10'scriptEvent void wait( float time );'#10'void main() {'#10 +
+    '  sys.setCamera( $view );'#10 +
     '  sys.wait( 0.1 );'#10'  sys.firstPerson();'#10'}'#10);
   FRig.Frames(2);
   Assert.IsTrue(FRig.Game.GetCamera = Find('view'));
