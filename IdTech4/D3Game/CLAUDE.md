@@ -390,3 +390,17 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Licenza**: `Moveable`, `PhysicsRigidBody`, `Geometry.TraceModel.Mass` e `TD3Clip.Contacts` derivano dal sorgente GPL di Doom 3 (GPL v3 o successiva con gli Additional Terms); `Physics.Impact.Intf`, `CollisionModels(.Intf)` e i test sono GPL v2 o successiva.
 
 - **Golden**: nessuno scenario di `Tests\Data` usa `idMoveable`; i golden del mondo e del clip non devono cambiare.
+
+**Ondata 37**: le classi della storia. `idTarget_Tip`, `_GiveEmail`, `_SetPrimaryObjective`, `_CallObjectFunction` (dichiarate da `TD3TargetClasses`), `idPDAItem`, `idVideoCDItem`, `idObjective`, `idItemRemover`, `idObjectiveComplete` (`TD3ItemClasses`, `Item.Classes`), `idLocationSeparatorEntity`, `idSplinePath`. Lo stato di PDA, mail, video, suggerimenti e obiettivi del giocatore e' `TD3PlayerJournal` (`TD3Player.Journal`; evento `hideTip` del giocatore).
+
+- **HUD e schermata del PDA sono considerati presenti** per lo stato (senza `hud` il C++ salterebbe gli obiettivi): non si disegna nulla. Le liste tengono l'ordine di inserimento senza doppioni e con le maiuscole distinte (`idList::AddUnique`).
+- **Scostamenti**: la mail non entra nella dichiarazione del PDA e i video delle `pda` non si copiano; nessun dizionario di lingua (il testo mancante dell'obiettivo principale e' la chiave `#str_04253`); `idObjective` non fa la foto (`<camshot>` non fa nulla); il separatore non avvisa che non tocca un portale; `idTarget_CallObjectFunction` non ha oggetti di script (avvisa solo per un bersaglio con `scriptobject`); dove il C++ dereferenzia un giocatore mancante il port esce.
+- **Parita': nessuna.** Test `D3Game.StoryClasses` (progetto `Tests.D3Host`), attesi ricavati a mano. **Golden**: nessuna riga deve cambiare (classi fuori da `WorldClasses`, eventi in coda; `idPlayer` ha un callback in piu', che nessun golden stampa).
+
+**Ondata 38**: `TD3EntityFx` (`idEntityFx`, `func_fx`; `EntityFx`), sopra `ID3FxDecls` (`TD3DeclFxDecls`). Sono portati i tempi, `restart`, `fire`, `sibling`, il suono e **le estrazioni casuali** allo stesso punto del C++: il ritardo `random` in `Setup` (**allo spawn** se non `triggered`), quello di `restart`, quello di `_killfx`, l'angolo della decalcomania (`idGameLocal::ProjectDecal` senza angolo, `g_decals` acceso) e i suoni. La stessa estrazione dell'angolo mancava in `TD3FuncSplat` (ora c'e' se `splatAngle` e' 0).
+
+- **Non portati**: luci, modelli, particelle, decalcomanie, scossa della vista, `RadiusPush`, i proiettili di `launch` (nel C++ generano un'entita'), `idEntityFx::StartFx` (quindi `<respawnFx>` degli oggetti resta vuoto), `idTeleporter`, `Save`/`Restore`, `g_skipFX`.
+- **Effetto in `mars_city1`**: la sequenza casuale si sposta per gli `func_fx` (come nel C++). **Golden**: nessuna riga deve cambiare.
+- Test `D3Game.EntityFx` (progetto `Tests.D3Host`); nessuna parita' col C++.
+
+- I tempi di `EntityFx` (ritardi, durata) si calcolano in `Double` e poi si troncano, per imitare la precisione estesa dell'x87; i mover periodici dell'ondata 26 troncano invece un `Single`. Nessuno dei due ha un oracolo C++.

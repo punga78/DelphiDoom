@@ -43,7 +43,9 @@ uses
   DelphiDoom.D3Game.Target.Remove, DelphiDoom.D3Game.Target.Show, DelphiDoom.D3Game.Target.Damage,
   DelphiDoom.D3Game.Target.SetShaderParm, DelphiDoom.D3Game.Target.SetShaderTime,
   DelphiDoom.D3Game.Target.FadeEntity, DelphiDoom.D3Game.Target.SessionCommand,
-  DelphiDoom.D3Game.Target.EndLevel, DelphiDoom.D3Game.Target.LightFadeIn, DelphiDoom.D3Game.Target.LightFadeOut;
+  DelphiDoom.D3Game.Target.EndLevel, DelphiDoom.D3Game.Target.LightFadeIn, DelphiDoom.D3Game.Target.LightFadeOut,
+  DelphiDoom.D3Game.Target.Tip, DelphiDoom.D3Game.Target.GiveEmail, DelphiDoom.D3Game.Target.SetPrimaryObjective,
+  DelphiDoom.D3Game.Target.CallObjectFunction;
 
 const
   STargetClass = 'idTarget';
@@ -106,6 +108,26 @@ begin
     function: TD3Class
     begin
       Result := TD3TargetLightFadeOut.Create(AGame, AGame);
+    end, TD3Entity.SpawnClass), AEvents);
+  TD3TargetTip.DeclareEvents(AClasses.Declare('idTarget_Tip', STargetClass,
+    function: TD3Class
+    begin
+      Result := TD3TargetTip.Create(AGame, AGame);
+    end, TD3Entity.SpawnClass), AEvents);
+  TD3TargetGiveEmail.DeclareEvents(AClasses.Declare('idTarget_GiveEmail', STargetClass,
+    function: TD3Class
+    begin
+      Result := TD3TargetGiveEmail.Create(AGame, AGame);
+    end, TD3Entity.SpawnClass), AEvents);
+  TD3TargetSetPrimaryObjective.DeclareEvents(AClasses.Declare('idTarget_SetPrimaryObjective', STargetClass,
+    function: TD3Class
+    begin
+      Result := TD3TargetSetPrimaryObjective.Create(AGame, AGame);
+    end, TD3Entity.SpawnClass), AEvents);
+  TD3TargetCallObjectFunction.DeclareEvents(AClasses.Declare('idTarget_CallObjectFunction', STargetClass,
+    function: TD3Class
+    begin
+      Result := TD3TargetCallObjectFunction.Create(AGame, AGame);
     end, TD3Entity.SpawnClass), AEvents);
 end;
 

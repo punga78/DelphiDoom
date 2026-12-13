@@ -32,7 +32,7 @@ type
     /// <summary>Frees the rig</summary>
     [TearDown]
     procedure TearDown;
-    /// <summary>The splat comes splatDelay after the activation and draws once for every decal</summary>
+    /// <summary>The splat comes splatDelay after the activation and draws the material and the angle of each</summary>
     [Test]
     procedure DovrebbeScegliereIMaterialiDopoIlRitardo;
     /// <summary>With no mtr_splat key nothing is drawn</summary>
@@ -96,7 +96,9 @@ begin
   Assert.AreEqual(2, Splat.SplatCount);
   LRandom := TIdRandom.Create(0);
   LRandom.RandomInt(2);
+  LRandom.RandomFloat;
   LRandom.RandomInt(2);
+  LRandom.RandomFloat;
   Assert.AreEqual(Double(LRandom.RandomFloat), Double(FRig.Game.RandomFloat), FLOAT_TOLERANCE);
 end;
 

@@ -76,3 +76,7 @@ Cosa non c'e' ancora: `idPush`/`Contacts`, `idTrigger_Touch`, il giocatore inter
 **Ondata 35**: suoni di porte, mover, oggetti e luci come stato dell'emettitore, con le estrazioni casuali del C++. Nessun audio; test su mappa sintetica, nessuna parita' col C++.
 
 **Ondata 36**: `idMoveable` (`TD3Moveable`) con la fisica a corpo rigido (`TD3PhysicsRigidBody`): cade, urta, si ferma, si attiva. Il modello di collisione viene dal file `.cm`; senza, l'oggetto resta fisso con un avviso. Ora anche le altre entita' caricano il `.cm` del loro modello. Test su dati sintetici; nessuna parita' col C++.
+
+**Classi della storia** (ondata 37): `TD3TargetClasses` (tip, email, obiettivo principale, chiamata di funzione), `TD3ItemClasses` (PDA, video, obiettivi), `TD3LocationSeparator`, `TD3SplinePath`; lo stato del PDA e dei suggerimenti e' `TD3Player.Journal`.
+
+**Effetti** (ondata 38): `TD3EntityFx` (`func_fx`) sulle dichiarazioni `fx`: tempi, suoni ed estrazioni casuali; nulla di disegnato.

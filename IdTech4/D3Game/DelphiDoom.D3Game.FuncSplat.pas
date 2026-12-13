@@ -114,7 +114,12 @@ begin
   LCount := SpawnArgs.GetInt('splatCount', '1');
   for LIndex := 0 to LCount - 1 do
     if Assigned(Game) and (Length(Game.RandomPrefix(SpawnArgs, 'mtr_splat')) > 0) then
+    begin
       Inc(FSplatCount);
+      // idGameLocal::ProjectDecal with no angle turns the decal by a random one (g_decals is on)
+      if SpawnArgs.GetFloat('splatAngle', '0') = 0 then
+        Game.RandomFloat;
+    end;
   StartSound('snd_splat', D3_SND_CHANNEL_ANY, 0, LLength);
 end;
 

@@ -163,7 +163,7 @@ begin
     begin
       TD3Item(ATarget).EventRespawn;
     end);
-  // idEntityFx is not ported: the event is answered and does nothing
+  // idEntityFx::StartFx is not ported: the event is answered and does nothing
   AType.AddEvent(ARegistry.Define('<respawnFx>'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
