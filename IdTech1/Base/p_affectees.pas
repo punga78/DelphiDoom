@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_affectees;
+
+{$I Doom32.inc}
 
 interface
 
@@ -38,14 +38,9 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TAffecteeRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // P_SetupSectorAffectees
-    //
-    //==============================================================================
+    /// <summary>Builds for every sector the list of the sectors that a change of its planes affects</summary>
     class procedure P_SetupSectorAffectees; static;
   end;
-
 
 implementation
 
@@ -62,49 +57,49 @@ uses
 //==============================================================================
 class procedure TAffecteeRoutines.P_SetupSectorAffectees;
 var
-  l: TDStringList;
-  n: TDNumberList;
-  i, j: integer;
-  sec: Psector_t;
+  LL: TDStringList;
+  LN: TDNumberList;
+  LI, LJ: integer;
+  LSec: Psector_t;
 begin
-  l := TDStringList.Create;
-  for i := 0 to numsectors - 1 do
+  LL := TDStringList.Create;
+  for LI := 0 to numsectors - 1 do
   begin
-    n := TDNumberList.Create;
-    n.Add(i);
-    l.AddObject('', n);
+    LN := TDNumberList.Create;
+    LN.Add(LI);
+    LL.AddObject('', LN);
   end;
 
-  for i := 0 to numsectors - 1 do
+  for LI := 0 to numsectors - 1 do
   begin
-    sec := @sectors[i];
-    if sec.midsec >= 0 then
+    LSec := @sectors[LI];
+    if LSec.midsec >= 0 then
     begin
-      n := l.Objects[sec.midsec] as TDNumberList;
-      if n.IndexOf(i) < 0 then
-        n.Add(i);
+      LN := LL.Objects[LSec.midsec] as TDNumberList;
+      if LN.IndexOf(LI) < 0 then
+        LN.Add(LI);
     end;
-    if sec.slopesec <> nil then
+    if Assigned(LSec.slopesec) then
     begin
-      n := l.Objects[sec.slopesec.iSectorID] as TDNumberList;
-      if n.IndexOf(i) < 0 then
-        n.Add(i);
+      LN := LL.Objects[LSec.slopesec.iSectorID] as TDNumberList;
+      if LN.IndexOf(LI) < 0 then
+        LN.Add(LI);
     end;
   end;
 
-  for i := 0 to numsectors - 1 do
+  for LI := 0 to numsectors - 1 do
   begin
-    sec := @sectors[i];
-    n := l.Objects[i] as TDNumberList;
-    sec.num_saffectees := n.Count;
-    sec.saffectees := Z_Realloc(sec.saffectees, n.Count * SizeOf(Integer), PU_LEVEL, nil);
-    for j := 0 to n.Count - 1 do
-      sec.saffectees[j] := n.Numbers[j];
+    LSec := @sectors[LI];
+    LN := LL.Objects[LI] as TDNumberList;
+    LSec.num_saffectees := LN.Count;
+    LSec.saffectees := Z_Realloc(LSec.saffectees, LN.Count * SizeOf(Integer), PU_LEVEL, nil);
+    for LJ := 0 to LN.Count - 1 do
+      LSec.saffectees[LJ] := LN.Numbers[LJ];
   end;
 
-  for i := 0 to l.Count - 1 do
-    l.Objects[i].Free;
-  l.Free;
+  for LI := 0 to LL.Count - 1 do
+    LL.Objects[LI].Free;
+  LL.Free;
 end;
 
 end.

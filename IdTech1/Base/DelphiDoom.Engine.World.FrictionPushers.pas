@@ -31,9 +31,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.FrictionPushers;
+
+{$I Doom32.inc}
 
 interface
 
@@ -49,42 +49,24 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TFrictionPusherRoutines = class sealed
   strict private
-    class procedure Add_Friction(friction: integer; movefactor: integer; affectee: integer); static;
-    class function PIT_PushThing(thing: Pmobj_t): boolean; static;
-    class procedure Add_Pusher(_type: pushertype_e; x_mag, y_mag: integer; source: Pmobj_t; affectee: integer); static;
+    /// <summary>Adds a friction thinker</summary>
+    class procedure Add_Friction(AFriction: integer; AMovefactor: integer; AAffectee: integer); static;
+    /// <summary>Blockmap iterator of the point pushers</summary>
+    class function PIT_PushThing(AThing: Pmobj_t): boolean; static;
+    /// <summary>Adds a pusher thinker</summary>
+    class procedure Add_Pusher(A_type: pushertype_e; AX_mag, AY_mag: integer; ASource: Pmobj_t; AAffectee: integer); static;
   public
-    //==============================================================================
-    //
-    // T_Friction
-    //
-    //==============================================================================
-    class procedure T_Friction(f: Pfriction_t); static;
-    //==============================================================================
-    //
-    // T_Pusher
-    //
-    //==============================================================================
-    class procedure T_Pusher(p: Ppusher_t); static;
-    //==============================================================================
-    //
-    // P_SpawnFriction
-    //
-    //==============================================================================
+    /// <summary>The tic of a friction thinker</summary>
+    class procedure T_Friction(AF: Pfriction_t); static;
+    /// <summary>The tic of a wind, current or point push thinker</summary>
+    class procedure T_Pusher(AP: Ppusher_t); static;
+    /// <summary>Spawns the friction of the special lines of the level</summary>
     class procedure P_SpawnFriction; static;
-    //==============================================================================
-    //
-    // P_SpawnPushers
-    //
-    //==============================================================================
+    /// <summary>Spawns the pushers of the special lines of the level</summary>
     class procedure P_SpawnPushers; static;
-    //==============================================================================
-    //
-    // P_GetPushThing
-    //
-    //==============================================================================
-    class function P_GetPushThing(const snum: integer): Pmobj_t; static;
+    /// <summary>The push or pull thing of a sector</summary>
+    class function P_GetPushThing(const ASnum: integer): Pmobj_t; static;
   end;
-
 
 implementation
 
@@ -149,18 +131,18 @@ const
 // the length of the controlling linedef.
 //
 //==============================================================================
-class procedure TFrictionPusherRoutines.T_Friction(f: Pfriction_t);
+class procedure TFrictionPusherRoutines.T_Friction(AF: Pfriction_t);
 var
-  sec: Psector_t;
-  thing: Pmobj_t;
-  node: Pmsecnode_t;
+  LSec: Psector_t;
+  LThing: Pmobj_t;
+  LNode: Pmsecnode_t;
 begin
-  sec := @sectors[f.affectee];
+  LSec := @sectors[AF.affectee];
 
   // Be sure the special sector type is still turned on. If so, proceed.
   // Else, bail out; the sector type has been changed on us.
 
-  if sec.special and FRICTION_MASK = 0 then
+  if LSec.special and FRICTION_MASK = 0 then
     exit;
 
   // Assign the friction value to players on the floor, non-floating,
@@ -173,22 +155,22 @@ begin
   // floorheight that have different frictions, use the lowest
   // friction value (muddy has precedence over icy).
 
-  node := sec.touching_thinglist;
-  while node <> nil do
+  LNode := LSec.touching_thinglist;
+  while Assigned(LNode) do
   begin
-    thing := node.m_thing;
-    if (thing.player <> nil) and
-       (thing.flags and (MF_NOGRAVITY or MF_NOCLIP) = 0) and
-       (thing.z <= sec.floorheight) then
+    LThing := LNode.m_thing;
+    if (Assigned(LThing.player)) and
+       (LThing.flags and (MF_NOGRAVITY or MF_NOCLIP) = 0) and
+       (LThing.z <= LSec.floorheight) then
     begin
-      if (thing.friction = ORIG_FRICTION) or     // normal friction?
-         (f.friction < thing.friction) then
+      if (LThing.friction = ORIG_FRICTION) or     // normal friction?
+         (AF.friction < LThing.friction) then
       begin
-        thing.friction := f.friction;
-        thing.movefactor := f.movefactor;
+        LThing.friction := AF.friction;
+        LThing.movefactor := AF.movefactor;
       end;
     end;
-    node := node.m_snext;
+    LNode := LNode.m_snext;
   end;
 end;
 
@@ -199,17 +181,17 @@ end;
 // Add_Friction adds a new friction thinker to the list of active thinkers.
 //
 //==============================================================================
-class procedure TFrictionPusherRoutines.Add_Friction(friction: integer; movefactor: integer; affectee: integer);
+class procedure TFrictionPusherRoutines.Add_Friction(AFriction: integer; AMovefactor: integer; AAffectee: integer);
 var
-  f: Pfriction_t;
+  LF: Pfriction_t;
 begin
-  f := Z_Malloc(SizeOf(friction_t), PU_LEVSPEC, nil);
+  LF := Z_Malloc(SizeOf(friction_t), PU_LEVSPEC, nil);
 
-  f.thinker._function.acp1 := @TFrictionPusherRoutines.T_Friction;
-  f.friction := friction;
-  f.movefactor := movefactor;
-  f.affectee := affectee;
-  TTickRoutines.P_AddThinker(@f.thinker);
+  LF.thinker._function.acp1 := @TFrictionPusherRoutines.T_Friction;
+  LF.friction := AFriction;
+  LF.movefactor := AMovefactor;
+  LF.affectee := AAffectee;
+  TTickRoutines.P_AddThinker(@LF.thinker);
 end;
 
 //==============================================================================
@@ -221,35 +203,35 @@ end;
 //==============================================================================
 class procedure TFrictionPusherRoutines.P_SpawnFriction;
 var
-  l, le: Pline_t;
-  s: integer;
-  len: integer;        // line length controls magnitude
-  friction: integer;   // friction value to be applied during movement
-  movefactor: integer; // applied to each player move to simulate inertia
+  LL, LLe: Pline_t;
+  LS: integer;
+  LLen: integer;        // line length controls magnitude
+  LFriction: integer;   // friction value to be applied during movement
+  LMovefactor: integer; // applied to each player move to simulate inertia
 begin
-  l := @lines[0];
-  le := @lines[numlines];
+  LL := @lines[0];
+  LLe := @lines[numlines];
 
-  while l <> le do
+  while LL <> LLe do
   begin
-    if l.special = 223 then
+    if LL.special = 223 then
     begin
-      len := TMapUtilRoutines.P_AproxDistance(l.dx, l.dy) div FRACUNIT;
-      friction := ($1EB8 * len) div $80 + $D000;
+      LLen := TMapUtilRoutines.P_AproxDistance(LL.dx, LL.dy) div FRACUNIT;
+      LFriction := ($1EB8 * LLen) div $80 + $D000;
 
       // The following check might seem odd. At the time of movement,
       // the move distance is multiplied by 'friction/0x10000', so a
       // higher friction value actually means 'less friction'.
 
-      if friction > ORIG_FRICTION then       // ice
-        movefactor := (($10092 - friction) * $70) div $158
+      if LFriction > ORIG_FRICTION then       // ice
+        LMovefactor := (($10092 - LFriction) * $70) div $158
       else
-        movefactor := ((friction - $DB34) * $A) div $80;
-      s := -1;
-      while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
-        TFrictionPusherRoutines.Add_Friction(friction, movefactor, s);
+        LMovefactor := ((LFriction - $DB34) * $A) div $80;
+      LS := -1;
+      while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+        TFrictionPusherRoutines.Add_Friction(LFriction, LMovefactor, LS);
     end;
-    inc(l);
+    inc(LL);
   end;
 end;
 
@@ -313,41 +295,41 @@ var
 // The object's x and y momentum values are changed.
 //
 //==============================================================================
-class function TFrictionPusherRoutines.PIT_PushThing(thing: Pmobj_t): boolean;
+class function TFrictionPusherRoutines.PIT_PushThing(AThing: Pmobj_t): boolean;
 var
-  pushangle: angle_t;
-  dist: integer;
-  speed: integer;
-  sx, sy: integer;
+  LPushangle: angle_t;
+  LDist: integer;
+  LSpeed: integer;
+  LSx, LSy: integer;
 begin
-  if thing.player = nil then
+  if not Assigned(AThing.player) then
   begin
     result := false;
     exit;
   end;
 
-  if (thing.flags and (MF_NOGRAVITY or MF_NOCLIP)) <> 0 then
+  if (AThing.flags and (MF_NOGRAVITY or MF_NOCLIP)) <> 0 then
   begin
     result := false;
     exit;
   end;
 
-  sx := tmpusher.x;
-  sy := tmpusher.y;
-  dist := TMapUtilRoutines.P_AproxDistance(thing.x - sx,thing.y - sy);
-  speed := (tmpusher.magnitude - (dist div (2 * FRACUNIT))) * (1 shl (FRACBITS - PUSH_FACTOR - 1));
+  LSx := tmpusher.x;
+  LSy := tmpusher.y;
+  LDist := TMapUtilRoutines.P_AproxDistance(AThing.x - LSx,AThing.y - LSy);
+  LSpeed := (tmpusher.magnitude - (LDist div (2 * FRACUNIT))) * (1 shl (FRACBITS - PUSH_FACTOR - 1));
 
   // If speed <= 0, you're outside the effective radius. You also have
   // to be able to see the push/pull source point.
 
-  if (speed > 0) and TSightRoutines.P_CheckSight(thing, tmpusher.source) then
+  if (LSpeed > 0) and TSightRoutines.P_CheckSight(AThing, tmpusher.source) then
   begin
-    pushangle := TRendererMain.R_PointToAngle2(thing.x, thing.y, sx, sy);
+    LPushangle := TRendererMain.R_PointToAngle2(AThing.x, AThing.y, LSx, LSy);
     if tmpusher.source._type = Ord(MT_PUSH) then
-      pushangle := pushangle + ANG180;    // away
-    pushangle := pushangle shr ANGLETOFINESHIFT;
-    thing.momx := thing.momx + FixedMul(speed, finecosine[pushangle]);
-    thing.momy := thing.momy + FixedMul(speed, finesine[pushangle]);
+      LPushangle := LPushangle + ANG180;    // away
+    LPushangle := LPushangle shr ANGLETOFINESHIFT;
+    AThing.momx := AThing.momx + FixedMul(LSpeed, finecosine[LPushangle]);
+    AThing.momy := AThing.momy + FixedMul(LSpeed, finesine[LPushangle]);
   end;
 
   result := true;
@@ -359,21 +341,21 @@ end;
 // the effect.
 //
 //==============================================================================
-class procedure TFrictionPusherRoutines.T_Pusher(p: Ppusher_t);
+class procedure TFrictionPusherRoutines.T_Pusher(AP: Ppusher_t);
 var
-  sec: Psector_t;
-  thing: Pmobj_t;
-  node: Pmsecnode_t;
-  xspeed, yspeed: integer;
-  xl, xh, yl, yh, bx, by: integer;
-  radius: integer;
-  ht: integer;
+  LSec: Psector_t;
+  LThing: Pmobj_t;
+  LNode: Pmsecnode_t;
+  LXspeed, LYspeed: integer;
+  LXl, LXh, LYl, LYh, LBx, LBy: integer;
+  LRadius: integer;
+  LHt: integer;
 begin
-  sec := @sectors[p.affectee];
+  LSec := @sectors[AP.affectee];
 
   // Be sure the special sector type is still turned on. If so, proceed.
   // Else, bail out; the sector type has been changed on us.
-  if sec.special and PUSH_MASK = 0 then
+  if LSec.special and PUSH_MASK = 0 then
     exit;
 
   // For constant pushers (wind/current) there are 3 situations:
@@ -394,44 +376,44 @@ begin
   //
   // In Phase II, you can apply these effects to Things other than players.
 
-  if p._type = p_push then
+  if AP._type = p_push then
   begin
 
     // Seek out all pushable things within the force radius of this
     // point pusher. Crosses sectors, so use blockmap.
 
-    tmpusher := p; // MT_PUSH/MT_PULL point source
-    radius := p.radius; // where force goes to zero
-    TMapCheck.BBox[BOX_TOP] := p.y + radius;
-    TMapCheck.BBox[BOX_BOTTOM] := p.y - radius;
-    TMapCheck.BBox[BOX_RIGHT] := p.x + radius;
-    TMapCheck.BBox[BOX_LEFT] := p.x - radius;
+    tmpusher := AP; // MT_PUSH/MT_PULL point source
+    LRadius := AP.radius; // where force goes to zero
+    TMapCheck.BBox[BOX_TOP] := AP.y + LRadius;
+    TMapCheck.BBox[BOX_BOTTOM] := AP.y - LRadius;
+    TMapCheck.BBox[BOX_RIGHT] := AP.x + LRadius;
+    TMapCheck.BBox[BOX_LEFT] := AP.x - LRadius;
 
     if internalblockmapformat then
     begin
-      xl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-      xh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-      yl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-      yh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+      LXl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+      LXh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+      LYl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+      LYh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
     end
     else
     begin
-      xl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-      xh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-      yl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-      yh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+      LXl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+      LXh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+      LYl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+      LYh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
     end;
 
-    bx := xl;
-    while bx <= xh do
+    LBx := LXl;
+    while LBx <= LXh do
     begin
-      by := yl;
-      while by <= yh do
+      LBy := LYl;
+      while LBy <= LYh do
       begin
-        TMapUtilRoutines.P_BlockThingsIterator(bx, by, TFrictionPusherRoutines.PIT_PushThing);
-        inc(by);
+        TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, TFrictionPusherRoutines.PIT_PushThing);
+        inc(LBy);
       end;
-      inc(bx);
+      inc(LBx);
     end;
 
     exit;
@@ -439,87 +421,87 @@ begin
 
   // constant pushers p_wind and p_current
 
-  if sec.heightsec <> -1 then // special water sector?
-    ht := sectors[sec.heightsec].floorheight
+  if LSec.heightsec <> -1 then // special water sector?
+    LHt := sectors[LSec.heightsec].floorheight
   else
-    ht := 0;
-  node := sec.touching_thinglist; // things touching this sector
-  while node <> nil do
+    LHt := 0;
+  LNode := LSec.touching_thinglist; // things touching this sector
+  while Assigned(LNode) do
   begin
-    thing := node.m_thing;
-    if (thing.player = nil) or (thing.flags and (MF_NOGRAVITY or MF_NOCLIP) <> 0) then
+    LThing := LNode.m_thing;
+    if (not Assigned(LThing.player)) or (LThing.flags and (MF_NOGRAVITY or MF_NOCLIP) <> 0) then
     begin
-      node := node.m_snext;
+      LNode := LNode.m_snext;
       continue;
     end;
 
-    if p._type = p_wind then
+    if AP._type = p_wind then
     begin
-      if sec.heightsec = -1 then // NOT special water sector
+      if LSec.heightsec = -1 then // NOT special water sector
       begin
-        if thing.z > thing.floorz then // above ground
+        if LThing.z > LThing.floorz then // above ground
         begin
-          xspeed := p.x_mag; // full force
-          yspeed := p.y_mag;
+          LXspeed := AP.x_mag; // full force
+          LYspeed := AP.y_mag;
         end
         else // on ground
         begin
-          xspeed := p.x_mag div 2; // half force
-          yspeed := p.y_mag div 2;
+          LXspeed := AP.x_mag div 2; // half force
+          LYspeed := AP.y_mag div 2;
         end;
       end
       else // special water sector
       begin
-        if thing.z > ht then // above ground
+        if LThing.z > LHt then // above ground
         begin
-          xspeed := p.x_mag; // full force
-          yspeed := p.y_mag;
+          LXspeed := AP.x_mag; // full force
+          LYspeed := AP.y_mag;
         end
-        else if Pplayer_t(thing.player).viewz < ht then  // underwater
+        else if Pplayer_t(LThing.player).viewz < LHt then  // underwater
         begin
-          xspeed := 0;
-          yspeed := 0 // no force
+          LXspeed := 0;
+          LYspeed := 0 // no force
         end
         else // wading in water
         begin
-          xspeed := p.x_mag div 2; // half force
-          yspeed := p.y_mag div 2;
+          LXspeed := AP.x_mag div 2; // half force
+          LYspeed := AP.y_mag div 2;
         end;
       end;
     end
     else // p_current
     begin
-      if sec.heightsec = -1 then // NOT special water sector
+      if LSec.heightsec = -1 then // NOT special water sector
       begin
-        if thing.z > sec.floorheight then // above ground
+        if LThing.z > LSec.floorheight then // above ground
         begin
-          xspeed := 0;
-          yspeed := 0; // no force
+          LXspeed := 0;
+          LYspeed := 0; // no force
         end
         else // on ground
         begin
-          xspeed := p.x_mag; // full force
-          yspeed := p.y_mag;
+          LXspeed := AP.x_mag; // full force
+          LYspeed := AP.y_mag;
         end
       end
       else // special water sector
       begin
-        if thing.z > ht then // above ground
+        if LThing.z > LHt then // above ground
         begin
-          xspeed := 0;
-          yspeed := 0; // no force
+          LXspeed := 0;
+          LYspeed := 0; // no force
         end
         else // underwater
         begin
-          xspeed := p.x_mag; // full force
-          yspeed := p.y_mag;
+          LXspeed := AP.x_mag; // full force
+          LYspeed := AP.y_mag;
         end;
       end;
     end;
 
-    thing.momx := thing.momx + (xspeed * (1 shl (FRACBITS - PUSH_FACTOR)));
-    thing.momy := thing.momy + (yspeed * (1 shl (FRACBITS - PUSH_FACTOR)));
-    node := node.m_snext
+    LThing.momx := LThing.momx + (LXspeed * (1 shl (FRACBITS - PUSH_FACTOR)));
+    LThing.momy := LThing.momy + (LYspeed * (1 shl (FRACBITS - PUSH_FACTOR)));
+    LNode := LNode.m_snext
   end;
 end;
 
@@ -530,26 +512,26 @@ end;
 // Add a push thinker to the thinker list
 //
 //==============================================================================
-class procedure TFrictionPusherRoutines.Add_Pusher(_type: pushertype_e; x_mag, y_mag: integer; source: Pmobj_t; affectee: integer);
+class procedure TFrictionPusherRoutines.Add_Pusher(A_type: pushertype_e; AX_mag, AY_mag: integer; ASource: Pmobj_t; AAffectee: integer);
 var
-  p: Ppusher_t;
+  LP: Ppusher_t;
 begin
-  p := Z_Malloc(SizeOf(pusher_t), PU_LEVSPEC, nil);
+  LP := Z_Malloc(SizeOf(pusher_t), PU_LEVSPEC, nil);
 
-  p.thinker._function.acp1 := @TFrictionPusherRoutines.T_Pusher;
-  p.source := source;
-  p._type := _type;
-  p.x_mag := x_mag div FRACUNIT;
-  p.y_mag := y_mag div FRACUNIT;
-  p.magnitude := TMapUtilRoutines.P_AproxDistance(p.x_mag, p.y_mag);
-  if source <> nil then // point source exist?
+  LP.thinker._function.acp1 := @TFrictionPusherRoutines.T_Pusher;
+  LP.source := ASource;
+  LP._type := A_type;
+  LP.x_mag := AX_mag div FRACUNIT;
+  LP.y_mag := AY_mag div FRACUNIT;
+  LP.magnitude := TMapUtilRoutines.P_AproxDistance(LP.x_mag, LP.y_mag);
+  if Assigned(ASource) then // point source exist?
   begin
-    p.radius := p.magnitude * (FRACUNIT * 2); // where force goes to zero
-    p.x := p.source.x;
-    p.y := p.source.y;
+    LP.radius := LP.magnitude * (FRACUNIT * 2); // where force goes to zero
+    LP.x := LP.source.x;
+    LP.y := LP.source.y;
   end;
-  p.affectee := affectee;
-  TTickRoutines.P_AddThinker(@p.thinker);
+  LP.affectee := AAffectee;
+  TTickRoutines.P_AddThinker(@LP.thinker);
 end;
 
 //==============================================================================
@@ -558,23 +540,23 @@ end;
 // nil otherwise.
 //
 //==============================================================================
-class function TFrictionPusherRoutines.P_GetPushThing(const snum: integer): Pmobj_t;
+class function TFrictionPusherRoutines.P_GetPushThing(const ASnum: integer): Pmobj_t;
 var
-  thing: Pmobj_t;
-  sec: Psector_t;
+  LThing: Pmobj_t;
+  LSec: Psector_t;
 begin
-  sec := @sectors[snum];
-  thing := sec.thinglist;
-  while thing <> nil do
+  LSec := @sectors[ASnum];
+  LThing := LSec.thinglist;
+  while Assigned(LThing) do
   begin
-    case thing._type of
+    case LThing._type of
       Ord(MT_PUSH), Ord(MT_PULL):
         begin
-          result := thing;
+          result := LThing;
           exit;
         end;
     else
-      thing := thing.snext;
+      LThing := LThing.snext;
     end;
   end;
 
@@ -590,39 +572,39 @@ end;
 //==============================================================================
 class procedure TFrictionPusherRoutines.P_SpawnPushers;
 var
-  l, le: Pline_t;
-  s: integer;
-  thing: Pmobj_t;
+  LL, LLe: Pline_t;
+  LS: integer;
+  LThing: Pmobj_t;
 begin
-  l := @lines[0];
-  le := @lines[numlines];
-  while l <> le do
+  LL := @lines[0];
+  LLe := @lines[numlines];
+  while LL <> LLe do
   begin
-    case l.special of
+    case LL.special of
       224: // wind
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
-            TFrictionPusherRoutines.Add_Pusher(p_wind, l.dx, l.dy, nil, s);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+            TFrictionPusherRoutines.Add_Pusher(p_wind, LL.dx, LL.dy, nil, LS);
         end;
       225: // current
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
-            TFrictionPusherRoutines.Add_Pusher(p_current, l.dx, l.dy, nil, s);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+            TFrictionPusherRoutines.Add_Pusher(p_current, LL.dx, LL.dy, nil, LS);
         end;
       226: // push/pull
         begin
-          s := -1;
-          while TSpecBaseRoutines.P_FindSectorFromLineTag2(l, s) >= 0 do
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
           begin
-            thing := P_GetPushThing(s);
-            if thing <> nil then // No MT_P* means no effect
-              TFrictionPusherRoutines.Add_Pusher(p_push, l.dx, l.dy, thing, s);
+            LThing := P_GetPushThing(LS);
+            if Assigned(LThing) then // No MT_P* means no effect
+              TFrictionPusherRoutines.Add_Pusher(p_push, LL.dx, LL.dy, LThing, LS);
           end;
         end;
     end;
-    inc(l);
+    inc(LL);
   end;
 end;
 

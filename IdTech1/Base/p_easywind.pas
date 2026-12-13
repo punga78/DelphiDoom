@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_easywind;
+
+{$I Doom32.inc}
 
 interface
 
@@ -48,14 +48,9 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TEasyWindRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // P_AdjustEasyWind
-    //
-    //==============================================================================
+    /// <summary>Sets the wind of the sectors from the easy wind things</summary>
     class procedure P_AdjustEasyWind; static;
   end;
-
 
 implementation
 
@@ -76,22 +71,22 @@ class procedure TEasyWindRoutines.P_AdjustEasyWind;
 const
   EASYWINDTAB: array[0..4] of integer = (2048 * 5, 2048 * 10, 2048 * 15, 2048 * 20, 2048 * 25);
 var
-  th: Pthinker_t;
-  mo: Pmobj_t;
+  LTh: Pthinker_t;
+  LMo: Pmobj_t;
 begin
-  th := TTickState.ThinkerCap.next;
-  while th <> @TTickState.ThinkerCap do
+  LTh := TTickState.ThinkerCap.next;
+  while LTh <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(th);
-      if IsIntegerInRange(mo.spawnpoint._type, MT_WIND_5, MT_WIND_25) then
+      LMo := Pmobj_t(LTh);
+      if IsIntegerInRange(LMo.spawnpoint._type, MT_WIND_5, MT_WIND_25) then
       begin
-        Psubsector_t(mo.subsector).sector.windthrust := EASYWINDTAB[mo.spawnpoint._type - MT_WIND_5];
-        Psubsector_t(mo.subsector).sector.windangle := mo.angle;
+        Psubsector_t(LMo.subsector).sector.windthrust := EASYWINDTAB[LMo.spawnpoint._type - MT_WIND_5];
+        Psubsector_t(LMo.subsector).sector.windangle := LMo.angle;
       end;
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
 end;
 

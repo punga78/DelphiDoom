@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Door.Thinker;
+
+{$I Doom32.inc}
 
 interface
 
@@ -23,82 +24,52 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TDoorThinkerRoutines = class sealed
   strict private
-    class procedure DoorLoadState(door: Pvldoor_t; out AState: TDoorState); static;
-    class procedure DoorStoreState(const AState: TDoorState; door: Pvldoor_t); static;
-    class function DoorSpawnInput(door: Pvldoor_t; ASpeed, ATopWait: integer): TDoorSpawnInput; static;
+    /// <summary>Reads the state of the door machine from the thinker</summary>
+    class procedure DoorLoadState(ADoor: Pvldoor_t; out AState: TDoorState); static;
+    /// <summary>Writes the state of the door machine in the thinker</summary>
+    class procedure DoorStoreState(const AState: TDoorState; ADoor: Pvldoor_t); static;
+    /// <summary>The input of the door machine at the spawn</summary>
+    class function DoorSpawnInput(ADoor: Pvldoor_t; ASpeed, ATopWait: integer): TDoorSpawnInput; static;
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
-    class procedure DoorLinkedLightsOff(door: Pvldoor_t); static;
-    class procedure DoorLinkedLightsOn(door: Pvldoor_t); static;
+    /// <summary>Turns off the lights linked to the door</summary>
+    class procedure DoorLinkedLightsOff(ADoor: Pvldoor_t); static;
+    /// <summary>Turns on the lights linked to the door</summary>
+    class procedure DoorLinkedLightsOn(ADoor: Pvldoor_t); static;
 {$IFEND}
-    class function DoorTick(door: Pvldoor_t; AUdmf: boolean): boolean; static;
+    /// <summary>One tic of a door with the given engine</summary>
+    class function DoorTick(ADoor: Pvldoor_t; AUdmf: boolean): boolean; static;
   public
-    //==============================================================================
-    //
-    // DoorTickClassic
-    //
     // One tic of a classic door (T_VerticalDoor). The thinker stays the vldoor_t
     // of the zone memory that the savegames know: the state is read from it, the
     // library runs it and the state is written back. Gives true when the door is
     // finished: the caller clears the sector and removes the thinker
-    //
-    //==============================================================================
-    class function DoorTickClassic(door: Pvldoor_t): boolean; static;
-    //==============================================================================
-    //
-    // DoorTickUdmf
-    //
+    /// <summary>One tic of a classic door; true when the thinker has to be removed</summary>
+    class function DoorTickClassic(ADoor: Pvldoor_t): boolean; static;
     // One tic of a scripted door (TH_VerticalDoor); the same result as above
-    //
-    //==============================================================================
-    class function DoorTickUdmf(door: Pvldoor_t): boolean; static;
-    //==============================================================================
-    //
-    // DoorInitTagged
-    //
+    /// <summary>One tic of a UDMF door; true when the thinker has to be removed</summary>
+    class function DoorTickUdmf(ADoor: Pvldoor_t): boolean; static;
     // The values of a new door made for a sector found by tag: the thinker already
     // exists and has its sector. Plays the sound of the kind
-    //
-    //==============================================================================
-    class procedure DoorInitTagged(door: Pvldoor_t; AKind: vldoor_e; ASpeed, ATopWait: integer;
+    /// <summary>Sets a door opened by a tagged line</summary>
+    class procedure DoorInitTagged(ADoor: Pvldoor_t; AKind: vldoor_e; ASpeed, ATopWait: integer;
       AUdmf: boolean); static;
-    //==============================================================================
-    //
-    // DoorInitManual
-    //
     // The values of a new door opened by hand from a line; plays the sound. Gives
     // true if the caller has to clear the special of the line
-    //
-    //==============================================================================
-    class function DoorInitManual(door: Pvldoor_t; ASpecial, ASpeed, ATopWait: integer;
+    /// <summary>Sets a door opened by hand</summary>
+    class function DoorInitManual(ADoor: Pvldoor_t; ASpecial, ASpeed, ATopWait: integer;
       AUdmf: boolean): boolean; static;
-    //==============================================================================
-    //
-    // DoorRetrigger
-    //
     // A line is used on a sector whose door is working: false if the special does
     // not touch it, otherwise AAction says what to do (the caller changes the door)
-    //
-    //==============================================================================
+    /// <summary>What a second use does to a moving door</summary>
     class function DoorRetrigger(ASpecial, ADirection: integer; AThingIsPlayer, AUdmf: boolean;
       out AAction: TDoorRetrigger): boolean; static;
-    //==============================================================================
-    //
-    // DoorInitCloseIn30
-    //
     // The values of the door of a sector that closes after 30 seconds
-    //
-    //==============================================================================
-    class procedure DoorInitCloseIn30(door: Pvldoor_t); static;
-    //==============================================================================
-    //
-    // DoorInitRaiseIn5Mins
-    //
+    /// <summary>Sets a door that closes after thirty seconds</summary>
+    class procedure DoorInitCloseIn30(ADoor: Pvldoor_t); static;
     // The values of the door of a sector that opens after 5 minutes
-    //
-    //==============================================================================
-    class procedure DoorInitRaiseIn5Mins(door: Pvldoor_t); static;
+    /// <summary>Sets a door that opens after five minutes</summary>
+    class procedure DoorInitRaiseIn5Mins(ADoor: Pvldoor_t); static;
   end;
-
 
 implementation
 
@@ -117,18 +88,18 @@ uses
 // DoorLoadState
 //
 //==============================================================================
-class procedure TDoorThinkerRoutines.DoorLoadState(door: Pvldoor_t; out AState: TDoorState);
+class procedure TDoorThinkerRoutines.DoorLoadState(ADoor: Pvldoor_t; out AState: TDoorState);
 begin
   AState := Default(TDoorState);
-  AState.Kind := DoorKindToNeutral(door._type);
-  AState.Direction := door.direction;
-  AState.TopHeight := door.topheight;
-  AState.Speed := door.speed;
-  AState.TopWait := door.topwait;
-  AState.TopCountdown := door.topcountdown;
+  AState.Kind := DoorKindToNeutral(ADoor._type);
+  AState.Direction := ADoor.direction;
+  AState.TopHeight := ADoor.topheight;
+  AState.Speed := ADoor.speed;
+  AState.TopWait := ADoor.topwait;
+  AState.TopCountdown := ADoor.topcountdown;
 {$IFDEF STRIFE}
-  AState.OpenSound := door.opensound;
-  AState.CloseSound := door.closesound;
+  AState.OpenSound := ADoor.opensound;
+  AState.CloseSound := ADoor.closesound;
 {$ENDIF}
 end;
 
@@ -140,16 +111,16 @@ end;
 // when it changed)
 //
 //==============================================================================
-class procedure TDoorThinkerRoutines.DoorStoreState(const AState: TDoorState; door: Pvldoor_t);
+class procedure TDoorThinkerRoutines.DoorStoreState(const AState: TDoorState; ADoor: Pvldoor_t);
 begin
-  door.direction := AState.Direction;
-  door.topheight := AState.TopHeight;
-  door.speed := AState.Speed;
-  door.topwait := AState.TopWait;
-  door.topcountdown := AState.TopCountdown;
+  ADoor.direction := AState.Direction;
+  ADoor.topheight := AState.TopHeight;
+  ADoor.speed := AState.Speed;
+  ADoor.topwait := AState.TopWait;
+  ADoor.topcountdown := AState.TopCountdown;
 {$IFDEF STRIFE}
-  door.opensound := AState.OpenSound;
-  door.closesound := AState.CloseSound;
+  ADoor.opensound := AState.OpenSound;
+  ADoor.closesound := AState.CloseSound;
 {$ENDIF}
 end;
 
@@ -161,14 +132,14 @@ end;
 // caller already found from the textures of the sector
 //
 //==============================================================================
-class function TDoorThinkerRoutines.DoorSpawnInput(door: Pvldoor_t; ASpeed, ATopWait: integer): TDoorSpawnInput;
+class function TDoorThinkerRoutines.DoorSpawnInput(ADoor: Pvldoor_t; ASpeed, ATopWait: integer): TDoorSpawnInput;
 begin
   result := Default(TDoorSpawnInput);
   result.Speed := ASpeed;
   result.TopWait := ATopWait;
 {$IFDEF STRIFE}
-  result.OpenSound := door.opensound;
-  result.CloseSound := door.closesound;
+  result.OpenSound := ADoor.opensound;
+  result.CloseSound := ADoor.closesound;
 {$ENDIF}
 end;
 
@@ -182,16 +153,16 @@ end;
 // the sector made by itself: their line is nil)
 //
 //==============================================================================
-class procedure TDoorThinkerRoutines.DoorLinkedLightsOff(door: Pvldoor_t);
+class procedure TDoorThinkerRoutines.DoorLinkedLightsOff(ADoor: Pvldoor_t);
 begin
-  if door.line <> nil then
-    if door.line.tag <> 0 then
+  if Assigned(ADoor.line) then
+    if ADoor.line.tag <> 0 then
     begin
-      if (door.line.special > CGENLOCKEDBASE) and
-         (door.line.special and 6 = 6) then //jff 3/9/98 all manual doors
-        TLightRoutines.EV_TurnTagLightsOff(door.line)
+      if (ADoor.line.special > CGENLOCKEDBASE) and
+         (ADoor.line.special and 6 = 6) then //jff 3/9/98 all manual doors
+        TLightRoutines.EV_TurnTagLightsOff(ADoor.line)
       else
-        case door.line.special of
+        case ADoor.line.special of
           1,
           26,
           27,
@@ -202,7 +173,7 @@ begin
           34,
           117,
           118:
-            TLightRoutines.EV_TurnTagLightsOff(door.line);
+            TLightRoutines.EV_TurnTagLightsOff(ADoor.line);
         end;
     end;
 end;
@@ -212,16 +183,16 @@ end;
 // DoorLinkedLightsOn
 //
 //==============================================================================
-class procedure TDoorThinkerRoutines.DoorLinkedLightsOn(door: Pvldoor_t);
+class procedure TDoorThinkerRoutines.DoorLinkedLightsOn(ADoor: Pvldoor_t);
 begin
-  if door.line <> nil then
-    if door.line.tag <> 0 then
+  if Assigned(ADoor.line) then
+    if ADoor.line.tag <> 0 then
     begin
-      if (door.line.special > CGENLOCKEDBASE) and
-         (door.line.special and 6 = 6) then //jff 3/9/98 all manual doors
-        TLightRoutines.EV_LightTurnOn(door.line, 0)
+      if (ADoor.line.special > CGENLOCKEDBASE) and
+         (ADoor.line.special and 6 = 6) then //jff 3/9/98 all manual doors
+        TLightRoutines.EV_LightTurnOn(ADoor.line, 0)
       else
-        case door.line.special of
+        case ADoor.line.special of
           1,
           26,
           27,
@@ -232,7 +203,7 @@ begin
           34,
           117,
           118:
-            TLightRoutines.EV_LightTurnOn(door.line, 0);
+            TLightRoutines.EV_LightTurnOn(ADoor.line, 0);
         end;
     end;
 end;
@@ -244,21 +215,21 @@ end;
 // DoorTick
 //
 //==============================================================================
-class function TDoorThinkerRoutines.DoorTick(door: Pvldoor_t; AUdmf: boolean): boolean;
+class function TDoorThinkerRoutines.DoorTick(ADoor: Pvldoor_t; AUdmf: boolean): boolean;
 var
   LState: TDoorState;
   LOutcome: TDoorTickOutcome;
 begin
-  DoorLoadState(door, LState);
-  LOutcome := DoorRunner(AUdmf).Tick(LState, door.sector, door.sector.floorheight);
-  DoorStoreState(LState, door);
+  DoorLoadState(ADoor, LState);
+  LOutcome := DoorRunner(AUdmf).Tick(LState, ADoor.sector, ADoor.sector.floorheight);
+  DoorStoreState(LState, ADoor);
   if LOutcome.KindChanged then
-    door._type := DoorKindFromNeutral(LState.Kind);
+    ADoor._type := DoorKindFromNeutral(LState.Kind);
 {$IF DEFINED(DOOM) OR DEFINED(STRIFE)}
   if LOutcome.TurnLightsOff then
-    DoorLinkedLightsOff(door);
+    DoorLinkedLightsOff(ADoor);
   if LOutcome.TurnLightsOn then
-    DoorLinkedLightsOn(door);
+    DoorLinkedLightsOn(ADoor);
 {$IFEND}
   result := LOutcome.Removed;
 end;
@@ -268,9 +239,9 @@ end;
 // DoorTickClassic
 //
 //==============================================================================
-class function TDoorThinkerRoutines.DoorTickClassic(door: Pvldoor_t): boolean;
+class function TDoorThinkerRoutines.DoorTickClassic(ADoor: Pvldoor_t): boolean;
 begin
-  result := TDoorThinkerRoutines.DoorTick(door, false);
+  result := TDoorThinkerRoutines.DoorTick(ADoor, false);
 end;
 
 //==============================================================================
@@ -278,9 +249,9 @@ end;
 // DoorTickUdmf
 //
 //==============================================================================
-class function TDoorThinkerRoutines.DoorTickUdmf(door: Pvldoor_t): boolean;
+class function TDoorThinkerRoutines.DoorTickUdmf(ADoor: Pvldoor_t): boolean;
 begin
-  result := TDoorThinkerRoutines.DoorTick(door, true);
+  result := TDoorThinkerRoutines.DoorTick(ADoor, true);
 end;
 
 //==============================================================================
@@ -288,15 +259,15 @@ end;
 // DoorInitTagged
 //
 //==============================================================================
-class procedure TDoorThinkerRoutines.DoorInitTagged(door: Pvldoor_t; AKind: vldoor_e; ASpeed, ATopWait: integer;
+class procedure TDoorThinkerRoutines.DoorInitTagged(ADoor: Pvldoor_t; AKind: vldoor_e; ASpeed, ATopWait: integer;
   AUdmf: boolean);
 var
   LState: TDoorState;
 begin
-  LState := DoorSpawner(AUdmf).SpawnTagged(door.sector, door.sector.ceilingheight,
-    DoorKindToNeutral(AKind), TDoorThinkerRoutines.DoorSpawnInput(door, ASpeed, ATopWait));
-  TDoorThinkerRoutines.DoorStoreState(LState, door);
-  door._type := AKind;
+  LState := DoorSpawner(AUdmf).SpawnTagged(ADoor.sector, ADoor.sector.ceilingheight,
+    DoorKindToNeutral(AKind), TDoorThinkerRoutines.DoorSpawnInput(ADoor, ASpeed, ATopWait));
+  TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
+  ADoor._type := AKind;
 end;
 
 //==============================================================================
@@ -304,16 +275,16 @@ end;
 // DoorInitManual
 //
 //==============================================================================
-class function TDoorThinkerRoutines.DoorInitManual(door: Pvldoor_t; ASpecial, ASpeed, ATopWait: integer;
+class function TDoorThinkerRoutines.DoorInitManual(ADoor: Pvldoor_t; ASpecial, ASpeed, ATopWait: integer;
   AUdmf: boolean): boolean;
 var
   LState: TDoorState;
   LConsume: boolean;
 begin
-  LState := DoorSpawner(AUdmf).SpawnManual(door.sector, ASpecial,
-    TDoorThinkerRoutines.DoorSpawnInput(door, ASpeed, ATopWait), LConsume);
-  TDoorThinkerRoutines.DoorStoreState(LState, door);
-  door._type := DoorKindFromNeutral(LState.Kind);
+  LState := DoorSpawner(AUdmf).SpawnManual(ADoor.sector, ASpecial,
+    TDoorThinkerRoutines.DoorSpawnInput(ADoor, ASpeed, ATopWait), LConsume);
+  TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
+  ADoor._type := DoorKindFromNeutral(LState.Kind);
   result := LConsume;
 end;
 
@@ -333,13 +304,13 @@ end;
 // DoorInitCloseIn30
 //
 //==============================================================================
-class procedure TDoorThinkerRoutines.DoorInitCloseIn30(door: Pvldoor_t);
+class procedure TDoorThinkerRoutines.DoorInitCloseIn30(ADoor: Pvldoor_t);
 var
   LState: TDoorState;
 begin
   LState := DoorSpawner(false).CloseInThirtySeconds;
-  TDoorThinkerRoutines.DoorStoreState(LState, door);
-  door._type := DoorKindFromNeutral(LState.Kind);
+  TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
+  ADoor._type := DoorKindFromNeutral(LState.Kind);
 end;
 
 //==============================================================================
@@ -347,13 +318,13 @@ end;
 // DoorInitRaiseIn5Mins
 //
 //==============================================================================
-class procedure TDoorThinkerRoutines.DoorInitRaiseIn5Mins(door: Pvldoor_t);
+class procedure TDoorThinkerRoutines.DoorInitRaiseIn5Mins(ADoor: Pvldoor_t);
 var
   LState: TDoorState;
 begin
-  LState := DoorSpawner(false).RaiseInFiveMinutes(door.sector);
-  TDoorThinkerRoutines.DoorStoreState(LState, door);
-  door._type := DoorKindFromNeutral(LState.Kind);
+  LState := DoorSpawner(false).RaiseInFiveMinutes(ADoor.sector);
+  TDoorThinkerRoutines.DoorStoreState(LState, ADoor);
+  ADoor._type := DoorKindFromNeutral(LState.Kind);
 end;
 
 end.

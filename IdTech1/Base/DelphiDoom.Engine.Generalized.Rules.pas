@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Generalized.Rules;
+
+{$I Doom32.inc}
 
 // The few points where the generalized lines of Doom and of Strife differ
 // (p_genlin.pas, one unit for the two games, names neither): the sounds of the
@@ -28,34 +29,18 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TGeneralizedRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // GenStairsStepBeforeLockout
-    //
     // True when the height of the next step grows before the check of the sector
     // that is already moving (the old demos of Doom: a skipped sector still counts
     // as a step); false when it grows after it (jff 6/19/98)
-    //
-    //==============================================================================
+    /// <summary>True when a generalized staircase makes the step before the lockout check</summary>
     class function GenStairsStepBeforeLockout: boolean; static;
-    //==============================================================================
-    //
-    // GenDoorStartOpenSound
-    //
     // The sound of a generalized door that opens at ASpeed
-    //
-    //==============================================================================
+    /// <summary>Plays the sound of a generalized door that opens</summary>
     class procedure GenDoorStartOpenSound(ASector: Psector_t; ASpeed: fixed_t); static;
-    //==============================================================================
-    //
-    // GenDoorStartCloseSound
-    //
     // The sound of a generalized door that closes
-    //
-    //==============================================================================
+    /// <summary>Plays the sound of a generalized door that closes</summary>
     class procedure GenDoorStartCloseSound(ASector: Psector_t); static;
   end;
-
 
 implementation
 

@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Floor.Thinker;
+
+{$I Doom32.inc}
 
 // What changes from Doom to Strife around a classic floor: the enumerations of
 // the kinds of floors and of stairs, the version of the engine (only Doom plays
@@ -29,41 +30,20 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TFloorThinkerRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // FloorKindOf
-    //
     // The kind of a classic floor (the floor_e of the game)
-    //
-    //==============================================================================
+    /// <summary>The kind of a classic floor</summary>
     class function FloorKindOf(AType: floor_e): TFloorKind; static;
-    //==============================================================================
-    //
-    // StairKindOf
-    //
     // The kind of a classic staircase (the stair_e of the game)
-    //
-    //==============================================================================
+    /// <summary>The kind of a classic staircase</summary>
     class function StairKindOf(AType: stair_e): TStairKind; static;
-    //==============================================================================
-    //
-    // FloorModernEngine
-    //
     // False while a demo of Doom 1.15 or older plays: floors, stairs and donuts
     // behave as they did then. Always true in Strife
-    //
-    //==============================================================================
+    /// <summary>True when the floors move with the rules of the later engines</summary>
     class function FloorModernEngine: boolean; static;
-    //==============================================================================
-    //
-    // FloorPlaneRules
-    //
     // The rules of T_MovePlane of the game, read at every step
-    //
-    //==============================================================================
+    /// <summary>The rules of the plane movement of the floors</summary>
     class function FloorPlaneRules: TPlaneMoveRules; static;
   end;
-
 
 implementation
 

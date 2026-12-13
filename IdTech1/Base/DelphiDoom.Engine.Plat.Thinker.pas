@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Plat.Thinker;
+
+{$I Doom32.inc}
 
 interface
 
@@ -27,73 +28,37 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TPlatThinkerRoutines = class sealed
   strict private
+    /// <summary>The status of the UDMF machine for a status of the game</summary>
     class function UdmfStatusOf(AStatus: plat_e): TPlatStatus; static;
+    /// <summary>The status of the game for a status of the UDMF machine</summary>
     class function UdmfEngineStatusOf(AStatus: TPlatStatus): plat_e; static;
   public
-    //==============================================================================
-    //
-    // UdmfPlatKindOf
-    //
     // The kind of a scripted platform (the PLAT_* of plattype_e, in every game)
-    //
-    //==============================================================================
+    /// <summary>The kind of a UDMF platform</summary>
     class function UdmfPlatKindOf(AType: plattype_e): TUdmfPlatKind; static;
-    //==============================================================================
-    //
-    // UdmfPlatLoadState
-    //
     // Copies the fields of the thinker of a scripted platform, which stays a record in the
     // zone memory, into the state that the library works on
-    //
-    //==============================================================================
+    /// <summary>Reads the state of a UDMF platform from the thinker</summary>
     class procedure UdmfPlatLoadState(APlat: Pplat_t; out AState: TPlatState); static;
-    //==============================================================================
-    //
-    // UdmfPlatStoreState
-    //
     // Writes the state back into the thinker (a status that the scripted platforms
     // do not have is left as it was)
-    //
-    //==============================================================================
+    /// <summary>Writes the state of a UDMF platform in the thinker</summary>
     class procedure UdmfPlatStoreState(APlat: Pplat_t; const AState: TPlatState); static;
 {$IFNDEF HEXEN}
-    //==============================================================================
-    //
-    // PlatKindOf
-    //
     // The kind of a classic platform (the plattype_e of the game)
-    //
-    //==============================================================================
+    /// <summary>The kind of a classic platform</summary>
     class function PlatKindOf(AType: plattype_e): TPlatKind; static;
-    //==============================================================================
-    //
-    // PlatStatusOf
-    //
-    //==============================================================================
+    /// <summary>The status of the machine for a status of the game</summary>
     class function PlatStatusOf(AStatus: plat_e): TPlatStatus; static;
-    //==============================================================================
-    //
-    // PlatEngineStatusOf
-    //
-    //==============================================================================
+    /// <summary>The status of the game for a status of the machine</summary>
     class function PlatEngineStatusOf(AStatus: TPlatStatus): plat_e; static;
-    //==============================================================================
-    //
-    // PlatLoadState
-    //
     // As UdmfPlatLoadState, for a classic platform
-    //
-    //==============================================================================
+    /// <summary>Reads the state of a classic platform from the thinker</summary>
     class procedure PlatLoadState(APlat: Pplat_t; out AState: TPlatState); static;
-    //==============================================================================
-    //
-    // PlatStoreState
-    //
-    //==============================================================================
+    /// <summary>Writes the state of a classic platform in the thinker</summary>
     class procedure PlatStoreState(APlat: Pplat_t; const AState: TPlatState); static;
 {$ENDIF}
   end;
-
 
 implementation
 

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_easyangle;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,14 +45,9 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TEasyAngleRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // P_AdjustEasyAngle
-    //
-    //==============================================================================
+    /// <summary>Sets the angle of floors and ceilings from the easy angle things</summary>
     class procedure P_AdjustEasyAngle; static;
   end;
-
 
 implementation
 
@@ -70,29 +65,29 @@ uses
 //==============================================================================
 class procedure TEasyAngleRoutines.P_AdjustEasyAngle;
 var
-  th: Pthinker_t;
-  mo: Pmobj_t;
+  LTh: Pthinker_t;
+  LMo: Pmobj_t;
 begin
-  th := TTickState.ThinkerCap.next;
-  while th <> @TTickState.ThinkerCap do
+  LTh := TTickState.ThinkerCap.next;
+  while LTh <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
-      mo := Pmobj_t(th);
-      if mo.spawnpoint._type = MT_FLOORTOANGLE then
+      LMo := Pmobj_t(LTh);
+      if LMo.spawnpoint._type = MT_FLOORTOANGLE then
       begin
-        Psubsector_t(mo.subsector).sector.floorangle := mo.angle;
-        Psubsector_t(mo.subsector).sector.flooranglex := mo.x;
-        Psubsector_t(mo.subsector).sector.floorangley := mo.y;
+        Psubsector_t(LMo.subsector).sector.floorangle := LMo.angle;
+        Psubsector_t(LMo.subsector).sector.flooranglex := LMo.x;
+        Psubsector_t(LMo.subsector).sector.floorangley := LMo.y;
       end
-      else if mo.spawnpoint._type = MT_CEILINGTOANGLE then
+      else if LMo.spawnpoint._type = MT_CEILINGTOANGLE then
       begin
-        Psubsector_t(mo.subsector).sector.ceilingangle := mo.angle;
-        Psubsector_t(mo.subsector).sector.ceilinganglex := mo.x;
-        Psubsector_t(mo.subsector).sector.ceilingangley := mo.y;
+        Psubsector_t(LMo.subsector).sector.ceilingangle := LMo.angle;
+        Psubsector_t(LMo.subsector).sector.ceilinganglex := LMo.x;
+        Psubsector_t(LMo.subsector).sector.ceilingangley := LMo.y;
       end;
     end;
-    th := th.next;
+    LTh := LTh.next;
   end;
 end;
 

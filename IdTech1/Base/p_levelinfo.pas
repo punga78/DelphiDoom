@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_levelinfo;
+
+{$I Doom32.inc}
 
 interface
 
@@ -38,6 +38,7 @@ uses
 
 type
   Plevelinfo_t = ^levelinfo_t;
+  // stile-ok: S06 historic record name of the engine
   levelinfo_t = record
     levelname: char8_t;
     musname: char8_t;
@@ -53,20 +54,11 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TLevelInfoRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // P_GetLevelInfo
-    //
-    //==============================================================================
-    class function P_GetLevelInfo(const levelname: string): Plevelinfo_t; static;
-    //==============================================================================
-    //
-    // P_LevelInfoChangeMusic
-    //
-    //==============================================================================
+    /// <summary>The level information of a map, nil when there is none</summary>
+    class function P_GetLevelInfo(const ALevelname: string): Plevelinfo_t; static;
+    /// <summary>Plays the music that the level information gives to the map</summary>
     class procedure P_LevelInfoChangeMusic; static;
   end;
-
 
 implementation
 
@@ -86,23 +78,23 @@ var
 // P_GetLevelInfo
 //
 //==============================================================================
-class function TLevelInfoRoutines.P_GetLevelInfo(const levelname: string): Plevelinfo_t;
+class function TLevelInfoRoutines.P_GetLevelInfo(const ALevelname: string): Plevelinfo_t;
 var
-  check: string;
+  LCheck: string;
 begin
-  check := strupper(levelname);
+  LCheck := strupper(ALevelname);
   result := levelinfo;
   while true do
   begin
-    if result = nil then
+    if not Assigned(result) then
     begin
       result := Z_Malloc(SizeOf(levelinfo_t), PU_STATIC, nil);
       ZeroMemory(result, SizeOf(levelinfo_t));
-      result.levelname := TWadRoutines.stringtochar8(check);
+      result.levelname := TWadRoutines.stringtochar8(LCheck);
       result.next := levelinfo;
       levelinfo := result;
     end;
-    if TWadRoutines.char8tostring(result.levelname) = check then
+    if TWadRoutines.char8tostring(result.levelname) = LCheck then
       break;
     result := result.next;
   end;
@@ -115,22 +107,22 @@ end;
 //==============================================================================
 class procedure TLevelInfoRoutines.P_LevelInfoChangeMusic;
 var
-  linfo: Plevelinfo_t;
-  levelname: string;
-  musname: string;
-  i: integer;
+  LLinfo: Plevelinfo_t;
+  LLevelname: string;
+  LMusname: string;
+  LI: integer;
 begin
-  levelname := TSetupBaseRoutines.P_GetMapName(
+  LLevelname := TSetupBaseRoutines.P_GetMapName(
 {$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
 {$ENDIF}TGameSession.GameMap);
-  linfo := P_GetLevelInfo(levelname);
-  musname := strtrim(strupper(TWadRoutines.char8tostring(linfo.musname)));
-  if musname = '' then
+  LLinfo := P_GetLevelInfo(LLevelname);
+  LMusname := strtrim(strupper(TWadRoutines.char8tostring(LLinfo.musname)));
+  if LMusname = '' then
     exit;
-  for i := 0 to nummusic - 1 do
-    if musname = strupper(S_music[i].name) then
+  for LI := 0 to nummusic - 1 do
+    if LMusname = strupper(S_music[LI].name) then
     begin
-      TSoundRoutines.S_ChangeMusic(i, true);
+      TSoundRoutines.S_ChangeMusic(LI, true);
       exit;
     end;
 end;

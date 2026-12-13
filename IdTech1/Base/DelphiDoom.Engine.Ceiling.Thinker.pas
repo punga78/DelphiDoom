@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Ceiling.Thinker;
+
+{$I Doom32.inc}
 
 // What changes from a game to the other around a classic ceiling (Doom, Heretic,
 // Strife): the enumeration of the kinds, the fields of ceiling_t, where a sector
@@ -34,56 +35,26 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TCeilingThinkerRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // CeilingKindOf
-    //
     // The kind of a classic ceiling (the ceiling_e of the game)
-    //
-    //==============================================================================
+    /// <summary>The kind of a classic ceiling of the game</summary>
     class function CeilingKindOf(AType: ceiling_e): TCeilingKind; static;
-    //==============================================================================
-    //
-    // CeilingLoadState
-    //
     // Copies the fields of the thinker, which stays a record in the zone memory,
     // that the tic works on
-    //
-    //==============================================================================
+    /// <summary>Reads the state of the ceiling machine from the thinker</summary>
     class procedure CeilingLoadState(ACeiling: Pceiling_t; out AState: TCeilingState); static;
-    //==============================================================================
-    //
-    // CeilingStoreState
-    //
-    //==============================================================================
+    /// <summary>Writes the state of the ceiling machine in the thinker</summary>
     class procedure CeilingStoreState(ACeiling: Pceiling_t; const AState: TCeilingState); static;
-    //==============================================================================
-    //
-    // CeilingSectorBusy
-    //
     // True when the sector already has a thinker that moves its ceiling
-    //
-    //==============================================================================
+    /// <summary>True when a ceiling movement is already on the sector</summary>
     class function CeilingSectorBusy(ASector: Psector_t): boolean; static;
-    //==============================================================================
-    //
-    // CeilingAttach
-    //
     // Writes in the sector the thinker of its ceiling (nil: none)
-    //
-    //==============================================================================
+    /// <summary>Records the ceiling thinker on the sector</summary>
     class procedure CeilingAttach(ASector: Psector_t; ACeiling: Pceiling_t); static;
-    //==============================================================================
-    //
-    // CeilingApply
-    //
     // Does what the tic decided for the sector: the sounds and, for the changers of
     // Boom, the special and the texture. The removal is left to the caller
-    //
-    //==============================================================================
+    /// <summary>Applies the actions of the ceiling machine to the thinker</summary>
     class procedure CeilingApply(ACeiling: Pceiling_t; const AActions: TCeilingActions); static;
   end;
-
 
 implementation
 
@@ -172,7 +143,7 @@ end;
 class function TCeilingThinkerRoutines.CeilingSectorBusy(ASector: Psector_t): boolean;
 begin
 {$IFDEF HERETIC}
-  result := ASector.specialdata <> nil;
+  result := Assigned(ASector.specialdata);
 {$ELSE}
   result := TSectorSearchRoutines.P_SectorActive(ceiling_special, ASector);
 {$ENDIF}

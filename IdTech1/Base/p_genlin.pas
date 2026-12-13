@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_genlin;
+
+{$I Doom32.inc}
 
 interface
 
@@ -285,50 +285,21 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TGenLineRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // EV_DoGenFloor
-    //
-    //==============================================================================
-    class function EV_DoGenFloor(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_DoGenCeiling
-    //
-    //==============================================================================
-    class function EV_DoGenCeiling(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_DoGenDoor
-    //
-    //==============================================================================
-    class function EV_DoGenDoor(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_DoGenLockedDoor
-    //
-    //==============================================================================
-    class function EV_DoGenLockedDoor(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_DoGenLift
-    //
-    //==============================================================================
-    class function EV_DoGenLift(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_DoGenStairs
-    //
-    //==============================================================================
-    class function EV_DoGenStairs(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_DoGenCrusher
-    //
-    //==============================================================================
-    class function EV_DoGenCrusher(line: Pline_t): integer; static;
+    /// <summary>Starts a generalized floor from the special of the line</summary>
+    class function EV_DoGenFloor(ALine: Pline_t): integer; static;
+    /// <summary>Starts a generalized ceiling from the special of the line</summary>
+    class function EV_DoGenCeiling(ALine: Pline_t): integer; static;
+    /// <summary>Opens a generalized door from the special of the line</summary>
+    class function EV_DoGenDoor(ALine: Pline_t): integer; static;
+    /// <summary>Opens a generalized locked door from the special of the line</summary>
+    class function EV_DoGenLockedDoor(ALine: Pline_t): integer; static;
+    /// <summary>Starts a generalized lift from the special of the line</summary>
+    class function EV_DoGenLift(ALine: Pline_t): integer; static;
+    /// <summary>Builds generalized stairs from the special of the line</summary>
+    class function EV_DoGenStairs(ALine: Pline_t): integer; static;
+    /// <summary>Starts a generalized crusher from the special of the line</summary>
+    class function EV_DoGenCrusher(ALine: Pline_t): integer; static;
   end;
-
 
 implementation
 
@@ -370,59 +341,59 @@ uses
 // floor movers using bit fields in the line special type.
 //
 //==============================================================================
-class function TGenLineRoutines.EV_DoGenFloor(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenFloor(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  manual: boolean;
-  sec: Psector_t;
-  floor: Pfloormove_t;
-  value: integer;
-  Crsh: integer;
-  ChgT: integer;
-  Targ: integer;
-  Dirn: integer;
-  ChgM: integer;
-  Sped: integer;
-  Trig: integer;
+  LSecnum: integer;
+  LManual: boolean;
+  LSec: Psector_t;
+  LFloor: Pfloormove_t;
+  LValue: integer;
+  LCrsh: integer;
+  LChgT: integer;
+  LTarg: integer;
+  LDirn: integer;
+  LChgM: integer;
+  LSped: integer;
+  LTrig: integer;
 label
   manual_floor;
 begin
-  value := word(line.special) - CGENFLOORBASE;
+  LValue := word(ALine.special) - CGENFLOORBASE;
 
   // parse the bit fields in the line's special type
-  Crsh := (value and gen_FloorCrush) shr FloorCrushShift;
-  ChgT := (value and gen_FloorChange) shr FloorChangeShift;
-  Targ := (value and gen_FloorTarget) shr FloorTargetShift;
-  Dirn := (value and gen_FloorDirection) shr FloorDirectionShift;
-  ChgM := (value and gen_FloorModel) shr FloorModelShift;
-  Sped := (value and gen_FloorSpeed) shr FloorSpeedShift;
-  Trig := (value and TriggerType) shr TriggerTypeShift;
+  LCrsh := (LValue and gen_FloorCrush) shr FloorCrushShift;
+  LChgT := (LValue and gen_FloorChange) shr FloorChangeShift;
+  LTarg := (LValue and gen_FloorTarget) shr FloorTargetShift;
+  LDirn := (LValue and gen_FloorDirection) shr FloorDirectionShift;
+  LChgM := (LValue and gen_FloorModel) shr FloorModelShift;
+  LSped := (LValue and gen_FloorSpeed) shr FloorSpeedShift;
+  LTrig := (LValue and TriggerType) shr TriggerTypeShift;
 
   result := 0;
 
   // check if a manual trigger, if so do just the sector on the backside
-  manual := false;
-  if (Trig = Ord(PushOnce)) or (Trig = Ord(PushMany)) then
+  LManual := false;
+  if (LTrig = Ord(PushOnce)) or (LTrig = Ord(PushMany)) then
   begin
-    sec := line.backsector;
-    if sec = nil then
+    LSec := ALine.backsector;
+    if not Assigned(LSec) then
       exit;
-    secnum := pDiff(sec, sectors, SizeOf(sector_t));
-    manual := true;
+    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LManual := true;
     goto manual_floor;
   end;
 
-  secnum := -1;
+  LSecnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    LSec := @sectors[LSecnum];
 
 manual_floor:
     // Do not start another function if floor already moving
-    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, LSec) then
     begin
-      if not manual then
+      if not LManual then
         continue
       else
         exit;
@@ -430,125 +401,125 @@ manual_floor:
 
     // new floor thinker
     result := 1;
-    floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@floor.thinker);
-    sec.floordata := floor;
-    floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
-    floor.crush := Crsh <> 0;
-    if Dirn <> 0 then
-      floor.direction := 1
+    LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LFloor.thinker);
+    LSec.floordata := LFloor;
+    LFloor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
+    LFloor.crush := LCrsh <> 0;
+    if LDirn <> 0 then
+      LFloor.direction := 1
     else
-      floor.direction := -1;
-    floor.sector := sec;
-    floor.texture := sec.floorpic;
-    floor.newspecial := sec.special;
+      LFloor.direction := -1;
+    LFloor.sector := LSec;
+    LFloor.texture := LSec.floorpic;
+    LFloor.newspecial := LSec.special;
     //jff 3/14/98 transfer old special field too
-    floor.oldspecial := sec.oldspecial;
-    floor._type := genFloor;
+    LFloor.oldspecial := LSec.oldspecial;
+    LFloor._type := genFloor;
 
     // set the speed of motion
-    case Sped of
+    case LSped of
       Ord(SpeedSlow):
-        floor.speed := FLOORSPEED;
+        LFloor.speed := FLOORSPEED;
       Ord(SpeedNormal):
-        floor.speed := FLOORSPEED * 2;
+        LFloor.speed := FLOORSPEED * 2;
       Ord(SpeedFast):
-        floor.speed := FLOORSPEED * 4;
+        LFloor.speed := FLOORSPEED * 4;
       Ord(SpeedTurbo):
-        floor.speed := FLOORSPEED * 8;
+        LFloor.speed := FLOORSPEED * 8;
     end;
 
     // set the destination height
-    case Targ of
+    case LTarg of
       Ord(FtoHnF):
-        floor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
+        LFloor.floordestheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
       Ord(FtoLnF):
-        floor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
+        LFloor.floordestheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(LSec);
       Ord(FtoNnF):
         begin
-          if Dirn <> 0 then
-            floor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight)
+          if LDirn <> 0 then
+            LFloor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(LSec, LSec.floorheight)
           else
-            floor.floordestheight := TSectorSearchRoutines.P_FindNextLowestFloor(sec, sec.floorheight);
+            LFloor.floordestheight := TSectorSearchRoutines.P_FindNextLowestFloor(LSec, LSec.floorheight);
         end;
       Ord(FtoLnC):
-        floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
+        LFloor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec);
       Ord(FtoC):
-        floor.floordestheight := sec.ceilingheight;
+        LFloor.floordestheight := LSec.ceilingheight;
       Ord(FbyST):
         begin
-          floor.floordestheight := FixedInt(floor.sector.floorheight) +
-              floor.direction * FixedInt(TSectorSearchRoutines.P_FindShortestTextureAround(secnum));
-          if floor.floordestheight > 32000 then  //jff 3/13/98 prevent overflow
-            floor.floordestheight := 32000;    // wraparound in floor height
-          if floor.floordestheight < -32000 then
-            floor.floordestheight := -32000;
-          floor.floordestheight := floor.floordestheight * FRACUNIT;
+          LFloor.floordestheight := FixedInt(LFloor.sector.floorheight) +
+              LFloor.direction * FixedInt(TSectorSearchRoutines.P_FindShortestTextureAround(LSecnum));
+          if LFloor.floordestheight > 32000 then  //jff 3/13/98 prevent overflow
+            LFloor.floordestheight := 32000;    // wraparound in floor height
+          if LFloor.floordestheight < -32000 then
+            LFloor.floordestheight := -32000;
+          LFloor.floordestheight := LFloor.floordestheight * FRACUNIT;
         end;
       Ord(Fby24):
-        floor.floordestheight := floor.sector.floorheight + floor.direction * 24 * FRACUNIT;
+        LFloor.floordestheight := LFloor.sector.floorheight + LFloor.direction * 24 * FRACUNIT;
       Ord(Fby32):
-        floor.floordestheight := floor.sector.floorheight + floor.direction * 32 * FRACUNIT;
+        LFloor.floordestheight := LFloor.sector.floorheight + LFloor.direction * 32 * FRACUNIT;
     end;
 
     // set texture/type change properties
-    if ChgT <> 0 then   // if a texture change is indicated
+    if LChgT <> 0 then   // if a texture change is indicated
     begin
-      if ChgM <> 0 then // if a numeric model change
+      if LChgM <> 0 then // if a numeric model change
       begin
         //jff 5/23/98 find model with ceiling at target height if target
         //is a ceiling type
-        if (Targ = Ord(FtoLnC)) or (Targ = Ord(FtoC)) then
-          sec := TSectorSearchRoutines.P_FindModelCeilingSector(floor.floordestheight, secnum)
+        if (LTarg = Ord(FtoLnC)) or (LTarg = Ord(FtoC)) then
+          LSec := TSectorSearchRoutines.P_FindModelCeilingSector(LFloor.floordestheight, LSecnum)
         else
-          sec := TSectorSearchRoutines.P_FindModelFloorSector(floor.floordestheight, secnum);
-        if sec <> nil then
+          LSec := TSectorSearchRoutines.P_FindModelFloorSector(LFloor.floordestheight, LSecnum);
+        if Assigned(LSec) then
         begin
-          floor.texture := sec.floorpic;
-          case ChgT of
+          LFloor.texture := LSec.floorpic;
+          case LChgT of
             Ord(FChgZero):  // zero type
               begin
-                floor.newspecial := 0;
+                LFloor.newspecial := 0;
                 //jff 3/14/98 change old field too
-                floor.oldspecial := 0;
-                floor._type := genFloorChg0;
+                LFloor.oldspecial := 0;
+                LFloor._type := genFloorChg0;
               end;
             Ord(FChgTyp):   // copy type
               begin
-                floor.newspecial := sec.special;
+                LFloor.newspecial := LSec.special;
                 //jff 3/14/98 change old field too
-                floor.oldspecial := sec.oldspecial;
-                floor._type := genFloorChgT;
+                LFloor.oldspecial := LSec.oldspecial;
+                LFloor._type := genFloorChgT;
               end;
             Ord(FChgTxt):   // leave type be
-              floor._type := genFloorChg;
+              LFloor._type := genFloorChg;
           end;
         end;
       end
       else     // else if a trigger model change
       begin
-        floor.texture := line.frontsector.floorpic;
-        case ChgT of
+        LFloor.texture := ALine.frontsector.floorpic;
+        case LChgT of
           Ord(FChgZero):    // zero type
             begin
-              floor.newspecial := 0;
+              LFloor.newspecial := 0;
               //jff 3/14/98 change old field too
-              floor.oldspecial := 0;
-              floor._type := genFloorChg0;
+              LFloor.oldspecial := 0;
+              LFloor._type := genFloorChg0;
             end;
           Ord(FChgTyp):     // copy type
             begin
-              floor.newspecial := line.frontsector.special;
+              LFloor.newspecial := ALine.frontsector.special;
               //jff 3/14/98 change old field too
-              floor.oldspecial := line.frontsector.oldspecial;
-              floor._type := genFloorChgT;
+              LFloor.oldspecial := ALine.frontsector.oldspecial;
+              LFloor._type := genFloorChgT;
             end;
           Ord(FChgTxt):     // leave type be
-            floor._type := genFloorChg;
+            LFloor._type := genFloorChg;
         end;
       end;
     end;
-    if manual then
+    if LManual then
       exit;
   end;
 end;
@@ -566,60 +537,60 @@ end;
 // floor movers using bit fields in the line special type.
 //
 //==============================================================================
-class function TGenLineRoutines.EV_DoGenCeiling(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenCeiling(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  manual: boolean;
-  sec: Psector_t;
-  targheight: fixed_t;
-  ceiling: Pceiling_t;
-  value: integer;
-  Crsh: integer;
-  ChgT: integer;
-  Targ: integer;
-  Dirn: integer;
-  ChgM: integer;
-  Sped: integer;
-  Trig: integer;
+  LSecnum: integer;
+  LManual: boolean;
+  LSec: Psector_t;
+  LTargheight: fixed_t;
+  LCeiling: Pceiling_t;
+  LValue: integer;
+  LCrsh: integer;
+  LChgT: integer;
+  LTarg: integer;
+  LDirn: integer;
+  LChgM: integer;
+  LSped: integer;
+  LTrig: integer;
 label
   manual_ceiling;
 begin
-  value := word(line.special) - CGENCEILINGBASE;
+  LValue := word(ALine.special) - CGENCEILINGBASE;
 
   // parse the bit fields in the line's special type
-  Crsh := (value and CeilingCrush) shr CeilingCrushShift;
-  ChgT := (value and CeilingChange) shr CeilingChangeShift;
-  Targ := (value and CeilingTarget) shr CeilingTargetShift;
-  Dirn := (value and CeilingDirection) shr CeilingDirectionShift;
-  ChgM := (value and CeilingModel) shr CeilingModelShift;
-  Sped := (value and CeilingSpeed) shr CeilingSpeedShift;
-  Trig := (value and TriggerType) shr TriggerTypeShift;
+  LCrsh := (LValue and CeilingCrush) shr CeilingCrushShift;
+  LChgT := (LValue and CeilingChange) shr CeilingChangeShift;
+  LTarg := (LValue and CeilingTarget) shr CeilingTargetShift;
+  LDirn := (LValue and CeilingDirection) shr CeilingDirectionShift;
+  LChgM := (LValue and CeilingModel) shr CeilingModelShift;
+  LSped := (LValue and CeilingSpeed) shr CeilingSpeedShift;
+  LTrig := (LValue and TriggerType) shr TriggerTypeShift;
 
   result := 0;
 
   // check if a manual trigger, if so do just the sector on the backside
-  manual := false;
-  if (Trig = Ord(PushOnce)) or (Trig = Ord(PushMany)) then
+  LManual := false;
+  if (LTrig = Ord(PushOnce)) or (LTrig = Ord(PushMany)) then
   begin
-    sec := line.backsector;
-    if sec = nil then
+    LSec := ALine.backsector;
+    if not Assigned(LSec) then
       exit;
-    secnum := pDiff(sec, sectors, SizeOf(sector_t));
-    manual := true;
+    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LManual := true;
     goto manual_ceiling;
   end;
 
-  secnum := -1;
+  LSecnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    LSec := @sectors[LSecnum];
 
 manual_ceiling:
     // Do not start another function if ceiling already moving
-    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, LSec) then //jff 2/22/98
     begin
-      if not manual then
+      if not LManual then
         continue
       else
         exit;
@@ -627,133 +598,133 @@ manual_ceiling:
 
     // new ceiling thinker
     result := 1;
-    ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker (@ceiling.thinker);
-    sec.ceilingdata := ceiling; //jff 2/22/98
-    ceiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
-    ceiling.crush := Crsh <> 0;
-    if Dirn <> 0 then
-      ceiling.direction := 1
+    LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker (@LCeiling.thinker);
+    LSec.ceilingdata := LCeiling; //jff 2/22/98
+    LCeiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
+    LCeiling.crush := LCrsh <> 0;
+    if LDirn <> 0 then
+      LCeiling.direction := 1
     else
-      ceiling.direction := -1;
-    ceiling.sector := sec;
-    ceiling.texture := sec.ceilingpic;
-    ceiling.newspecial := sec.special;
+      LCeiling.direction := -1;
+    LCeiling.sector := LSec;
+    LCeiling.texture := LSec.ceilingpic;
+    LCeiling.newspecial := LSec.special;
     //jff 3/14/98 change old field too
-    ceiling.oldspecial := sec.oldspecial;
-    ceiling.tag := sec.tag;
-    ceiling._type := genCeiling;
+    LCeiling.oldspecial := LSec.oldspecial;
+    LCeiling.tag := LSec.tag;
+    LCeiling._type := genCeiling;
 
     // set speed of motion
-    case Sped of
+    case LSped of
       Ord(SpeedSlow):
-        ceiling.speed := CEILSPEED;
+        LCeiling.speed := CEILSPEED;
       Ord(SpeedNormal):
-        ceiling.speed := CEILSPEED * 2;
+        LCeiling.speed := CEILSPEED * 2;
       Ord(SpeedFast):
-        ceiling.speed := CEILSPEED * 4;
+        LCeiling.speed := CEILSPEED * 4;
       Ord(SpeedTurbo):
-        ceiling.speed := CEILSPEED * 8;
+        LCeiling.speed := CEILSPEED * 8;
     end;
 
     // set destination target height
-    targheight := sec.ceilingheight;
-    case Targ of
+    LTargheight := LSec.ceilingheight;
+    case LTarg of
       Ord(CtoHnC):
-        targheight := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(sec);
+        LTargheight := TSpecBaseRoutines.P_FindHighestCeilingSurrounding(LSec);
       Ord(CtoLnC):
-        targheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
+        LTargheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec);
       Ord(CtoNnC):
         begin
-          if Dirn <> 0 then
-            targheight := TSectorSearchRoutines.P_FindNextHighestCeiling(sec,sec.ceilingheight)
+          if LDirn <> 0 then
+            LTargheight := TSectorSearchRoutines.P_FindNextHighestCeiling(LSec,LSec.ceilingheight)
           else
-            targheight := TSectorSearchRoutines.P_FindNextLowestCeiling(sec,sec.ceilingheight);
+            LTargheight := TSectorSearchRoutines.P_FindNextLowestCeiling(LSec,LSec.ceilingheight);
         end;
       Ord(CtoHnF):
-        targheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
+        LTargheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
       Ord(CtoF):
-        targheight := sec.floorheight;
+        LTargheight := LSec.floorheight;
       Ord(CbyST):
         begin
-          targheight :=  FixedInt(ceiling.sector.ceilingheight) +
-            ceiling.direction * FixedInt(TSectorSearchRoutines.P_FindShortestUpperAround(secnum));
-          if targheight > 32000 then  //jff 3/13/98 prevent overflow
-            targheight := 32000;    // wraparound in ceiling height
-          if targheight < -32000 then
-            targheight := -32000;
-          targheight := targheight * FRACUNIT;
+          LTargheight :=  FixedInt(LCeiling.sector.ceilingheight) +
+            LCeiling.direction * FixedInt(TSectorSearchRoutines.P_FindShortestUpperAround(LSecnum));
+          if LTargheight > 32000 then  //jff 3/13/98 prevent overflow
+            LTargheight := 32000;    // wraparound in ceiling height
+          if LTargheight < -32000 then
+            LTargheight := -32000;
+          LTargheight := LTargheight * FRACUNIT;
         end;
       Ord(Cby24):
-        targheight := ceiling.sector.ceilingheight + ceiling.direction * 24 * FRACUNIT;
+        LTargheight := LCeiling.sector.ceilingheight + LCeiling.direction * 24 * FRACUNIT;
       Ord(Cby32):
-        targheight := ceiling.sector.ceilingheight + ceiling.direction * 32 * FRACUNIT;
+        LTargheight := LCeiling.sector.ceilingheight + LCeiling.direction * 32 * FRACUNIT;
     end;
     // proff 6/17/98: Visual C doesn't like the other form
-    if Dirn <> 0 then
-      ceiling.topheight := targheight
+    if LDirn <> 0 then
+      LCeiling.topheight := LTargheight
     else
-      ceiling.bottomheight := targheight;
+      LCeiling.bottomheight := LTargheight;
 
     // set texture/type change properties
-    if ChgT <> 0 then     // if a texture change is indicated
+    if LChgT <> 0 then     // if a texture change is indicated
     begin
-      if ChgM <> 0 then   // if a numeric model change
+      if LChgM <> 0 then   // if a numeric model change
       begin
         //jff 5/23/98 find model with floor at target height if target
         //is a floor type
-        if (Targ = Ord(CtoHnF)) or (Targ = Ord(CtoF)) then
-          sec := TSectorSearchRoutines.P_FindModelFloorSector(targheight, secnum)
+        if (LTarg = Ord(CtoHnF)) or (LTarg = Ord(CtoF)) then
+          LSec := TSectorSearchRoutines.P_FindModelFloorSector(LTargheight, LSecnum)
         else
-          sec := TSectorSearchRoutines.P_FindModelCeilingSector(targheight, secnum);
-        if sec <> nil then
+          LSec := TSectorSearchRoutines.P_FindModelCeilingSector(LTargheight, LSecnum);
+        if Assigned(LSec) then
         begin
-          ceiling.texture := sec.ceilingpic;
-          case ChgT of
+          LCeiling.texture := LSec.ceilingpic;
+          case LChgT of
             Ord(CChgZero):  // type is zeroed
               begin
-                ceiling.newspecial := 0;
+                LCeiling.newspecial := 0;
                 //jff 3/14/98 change old field too
-                ceiling.oldspecial := 0;
-                ceiling._type := genCeilingChg0;
+                LCeiling.oldspecial := 0;
+                LCeiling._type := genCeilingChg0;
               end;
             Ord(CChgTyp):   // type is copied
               begin
-                ceiling.newspecial := sec.special;
+                LCeiling.newspecial := LSec.special;
                 //jff 3/14/98 change old field too
-                ceiling.oldspecial := sec.oldspecial;
-                ceiling._type := genCeilingChgT;
+                LCeiling.oldspecial := LSec.oldspecial;
+                LCeiling._type := genCeilingChgT;
               end;
             Ord(CChgTxt):   // type is left alone
-              ceiling._type := genCeilingChg;
+              LCeiling._type := genCeilingChg;
           end;
         end;
       end
       else        // else if a trigger model change
       begin
-        ceiling.texture := line.frontsector.ceilingpic;
-        case ChgT of
+        LCeiling.texture := ALine.frontsector.ceilingpic;
+        case LChgT of
           Ord(CChgZero):    // type is zeroed
             begin
-              ceiling.newspecial := 0;
+              LCeiling.newspecial := 0;
               //jff 3/14/98 change old field too
-              ceiling.oldspecial := 0;
-              ceiling._type := genCeilingChg0;
+              LCeiling.oldspecial := 0;
+              LCeiling._type := genCeilingChg0;
             end;
           Ord(CChgTyp):     // type is copied
             begin
-              ceiling.newspecial := line.frontsector.special;
+              LCeiling.newspecial := ALine.frontsector.special;
               //jff 3/14/98 change old field too
-              ceiling.oldspecial := line.frontsector.oldspecial;
-              ceiling._type := genCeilingChgT;
+              LCeiling.oldspecial := ALine.frontsector.oldspecial;
+              LCeiling._type := genCeilingChgT;
             end;
           Ord(CChgTxt):     // type is left alone
-            ceiling._type := genCeilingChg;
+            LCeiling._type := genCeilingChg;
         end;
       end;
     end;
-    TCeilingRoutines.P_AddActiveCeiling(ceiling);  // add this ceiling to the active list
-    if manual then
+    TCeilingRoutines.P_AddActiveCeiling(LCeiling);  // add this ceiling to the active list
+    if LManual then
       exit;
   end;
 end;
@@ -768,58 +739,58 @@ end;
 // Returns true if a thinker is created
 //
 //==============================================================================
-class function TGenLineRoutines.EV_DoGenLift(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenLift(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  manual: boolean;
-  sec: Psector_t;
-  plat: Pplat_t;
-  value: integer;
-  Targ: integer;
-  Dely: integer;
-  Sped: integer;
-  Trig: integer;
+  LSecnum: integer;
+  LManual: boolean;
+  LSec: Psector_t;
+  LPlat: Pplat_t;
+  LValue: integer;
+  LTarg: integer;
+  LDely: integer;
+  LSped: integer;
+  LTrig: integer;
 label
   manual_lift;
 begin
-  value := word(line.special) - CGENLIFTBASE;
+  LValue := word(ALine.special) - CGENLIFTBASE;
 
   // parse the bit fields in the line's special type
-  Targ := (value and LiftTarget) shr LiftTargetShift;
-  Dely := (value and LiftDelay) shr LiftDelayShift;
-  Sped := (value and LiftSpeed) shr LiftSpeedShift;
-  Trig := (value and TriggerType) shr TriggerTypeShift;
+  LTarg := (LValue and LiftTarget) shr LiftTargetShift;
+  LDely := (LValue and LiftDelay) shr LiftDelayShift;
+  LSped := (LValue and LiftSpeed) shr LiftSpeedShift;
+  LTrig := (LValue and TriggerType) shr TriggerTypeShift;
 
-  secnum := -1;
+  LSecnum := -1;
   result := 0;
 
   // Activate all <type> plats that are in_stasis
 
-  if Targ = Ord(LnF2HnF) then
-    TPlatRoutines.P_ActivateInStasis(line.tag);
+  if LTarg = Ord(LnF2HnF) then
+    TPlatRoutines.P_ActivateInStasis(ALine.tag);
 
   // check if a manual trigger, if so do just the sector on the backside
-  manual := false;
-  if (Trig = Ord(PushOnce)) or (Trig = Ord(PushMany)) then
+  LManual := false;
+  if (LTrig = Ord(PushOnce)) or (LTrig = Ord(PushMany)) then
   begin
-    sec := line.backsector;
-    if sec = nil then
+    LSec := ALine.backsector;
+    if not Assigned(LSec) then
       exit;
-    secnum := pDiff(sec, sectors, SizeOf(sector_t));
-    manual := true;
+    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LManual := true;
     goto manual_lift;
   end;
 
   // if not manual do all sectors tagged the same as the line
-  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    LSec := @sectors[LSecnum];
 
 manual_lift:
     // Do not start another function if floor already moving
-    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, LSec) then
     begin
-      if not manual then
+      if not LManual then
         continue
       else
         exit;
@@ -827,76 +798,76 @@ manual_lift:
 
     // Setup the plat thinker
     result := 1;
-    plat := Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@plat.thinker);
+    LPlat := Z_Malloc(SizeOf(plat_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LPlat.thinker);
 
-    plat.sector := sec;
-    plat.sector.floordata := plat;
-    plat.thinker._function.acp1 := @TPlatRoutines.T_PlatRaise;
-    plat.crush := false;
-    plat.tag := line.tag;
+    LPlat.sector := LSec;
+    LPlat.sector.floordata := LPlat;
+    LPlat.thinker._function.acp1 := @TPlatRoutines.T_PlatRaise;
+    LPlat.crush := false;
+    LPlat.tag := ALine.tag;
 
-    plat._type := genLift;
-    plat.high := sec.floorheight;
-    plat.status := down;
+    LPlat._type := genLift;
+    LPlat.high := LSec.floorheight;
+    LPlat.status := down;
 
     // setup the target destination height
-    case Targ of
+    case LTarg of
       Ord(F2LnF):
         begin
-          plat.low := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
-          if plat.low > sec.floorheight then
-            plat.low := sec.floorheight;
+          LPlat.low := TSpecBaseRoutines.P_FindLowestFloorSurrounding(LSec);
+          if LPlat.low > LSec.floorheight then
+            LPlat.low := LSec.floorheight;
         end;
       Ord(F2NnF):
-          plat.low := TSectorSearchRoutines.P_FindNextLowestFloor(sec, sec.floorheight);
+          LPlat.low := TSectorSearchRoutines.P_FindNextLowestFloor(LSec, LSec.floorheight);
       Ord(F2LnC):
         begin
-          plat.low := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
-          if plat.low > sec.floorheight then
-            plat.low := sec.floorheight;
+          LPlat.low := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec);
+          if LPlat.low > LSec.floorheight then
+            LPlat.low := LSec.floorheight;
         end;
       Ord(LnF2HnF):
         begin
-          plat._type := genPerpetual;
-          plat.low := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
-          if plat.low > sec.floorheight then
-            plat.low := sec.floorheight;
-          plat.high := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
-          if plat.high < sec.floorheight then
-            plat.high := sec.floorheight;
-          plat.status := plat_e(N_Random and 1);
+          LPlat._type := genPerpetual;
+          LPlat.low := TSpecBaseRoutines.P_FindLowestFloorSurrounding(LSec);
+          if LPlat.low > LSec.floorheight then
+            LPlat.low := LSec.floorheight;
+          LPlat.high := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
+          if LPlat.high < LSec.floorheight then
+            LPlat.high := LSec.floorheight;
+          LPlat.status := plat_e(N_Random and 1);
         end;
     end;
 
     // setup the speed of motion
-    case Sped of
+    case LSped of
       Ord(SpeedSlow):
-        plat.speed := PLATSPEED * 2;
+        LPlat.speed := PLATSPEED * 2;
       Ord(SpeedNormal):
-        plat.speed := PLATSPEED * 4;
+        LPlat.speed := PLATSPEED * 4;
       Ord(SpeedFast):
-        plat.speed := PLATSPEED * 8;
+        LPlat.speed := PLATSPEED * 8;
       Ord(SpeedTurbo):
-        plat.speed := PLATSPEED * 16;
+        LPlat.speed := PLATSPEED * 16;
     end;
 
     // setup the delay time before the floor returns
-    case Dely of
+    case LDely of
       0:
-        plat.wait := 1 * TICRATE;
+        LPlat.wait := 1 * TICRATE;
       1:
-        plat.wait := PLATWAIT * TICRATE;
+        LPlat.wait := PLATWAIT * TICRATE;
       2:
-        plat.wait := 5 * TICRATE;
+        LPlat.wait := 5 * TICRATE;
       3:
-        plat.wait := 10 * TICRATE;
+        LPlat.wait := 10 * TICRATE;
     end;
 
-    TSoundRoutines.S_StartSound(@sec.soundorg, Ord(sfx_pstart));
-    TPlatRoutines.P_AddActivePlat(plat); // add this plat to the list of active plats
+    TSoundRoutines.S_StartSound(@LSec.soundorg, Ord(sfx_pstart));
+    TPlatRoutines.P_AddActivePlat(LPlat); // add this plat to the list of active plats
 
-    if manual then
+    if LManual then
       exit;
   end;
 end;
@@ -911,66 +882,66 @@ end;
 // Returns true if a thinker is created
 //
 //==============================================================================
-class function TGenLineRoutines.EV_DoGenStairs(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenStairs(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  osecnum: integer; //jff 3/4/98 preserve loop index
-  height: integer;
-  i: integer;
-  newsecnum: integer;
-  texture: integer;
-  ok: integer;
-  manual: boolean;
-  sec: Psector_t;
-  tsec: Psector_t;
-  floor: Pfloormove_t;
-  stairsize: fixed_t;
-  speed: fixed_t;
-  value: integer;
-  Igno: integer;
-  Dirn: integer;
-  Step: integer;
-  Sped: integer;
-  Trig: integer;
+  LSecnum: integer;
+  LOsecnum: integer; //jff 3/4/98 preserve loop index
+  LHeight: integer;
+  LI: integer;
+  LNewsecnum: integer;
+  LTexture: integer;
+  LOk: integer;
+  LManual: boolean;
+  LSec: Psector_t;
+  LTsec: Psector_t;
+  LFloor: Pfloormove_t;
+  LStairsize: fixed_t;
+  LSpeed: fixed_t;
+  LValue: integer;
+  LIgno: integer;
+  LDirn: integer;
+  LStep: integer;
+  LSped: integer;
+  LTrig: integer;
 label
   manual_stair;
 begin
-  value := word(line.special) - CGENSTAIRSBASE;
+  LValue := word(ALine.special) - CGENSTAIRSBASE;
 
   // parse the bit fields in the line's special type
-  Igno := (value and StairIgnore) shr StairIgnoreShift;
-  Dirn := (value and StairDirection) shr StairDirectionShift;
-  Step := (value and StairStep) shr StairStepShift;
-  Sped := (value and StairSpeed) shr StairSpeedShift;
-  Trig := (value and TriggerType) shr TriggerTypeShift;
+  LIgno := (LValue and StairIgnore) shr StairIgnoreShift;
+  LDirn := (LValue and StairDirection) shr StairDirectionShift;
+  LStep := (LValue and StairStep) shr StairStepShift;
+  LSped := (LValue and StairSpeed) shr StairSpeedShift;
+  LTrig := (LValue and TriggerType) shr TriggerTypeShift;
 
   result := 0;
 
   // check if a manual trigger, if so do just the sector on the backside
-  manual := false;
-  if (Trig = Ord(PushOnce)) or (Trig = Ord(PushMany)) then
+  LManual := false;
+  if (LTrig = Ord(PushOnce)) or (LTrig = Ord(PushMany)) then
   begin
-    sec := line.backsector;
-    if sec = nil then
+    LSec := ALine.backsector;
+    if not Assigned(LSec) then
       exit;
-    secnum := pDiff(sec, sectors, SizeOf(sector_t));
-    manual := true;
+    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LManual := true;
     goto manual_stair;
   end;
 
-  secnum := -1;
+  LSecnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    LSec := @sectors[LSecnum];
 
 manual_stair:
     //Do not start another function if floor already moving
     //jff 2/26/98 add special lockout condition to wait for entire
     //staircase to build before retriggering
-    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) or (sec.stairlock <> 0) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, LSec) or (LSec.stairlock <> 0) then
     begin
-      if not manual then
+      if not LManual then
         continue
       else
         exit;
@@ -978,115 +949,115 @@ manual_stair:
 
     // new floor thinker
     result := 1;
-    floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@floor.thinker);
-    sec.floordata := floor;
-    floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
-    if Dirn <> 0 then
-      floor.direction := 1
+    LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LFloor.thinker);
+    LSec.floordata := LFloor;
+    LFloor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
+    if LDirn <> 0 then
+      LFloor.direction := 1
     else
-      floor.direction := -1;
-    floor.sector := sec;
+      LFloor.direction := -1;
+    LFloor.sector := LSec;
 
     // setup speed of stair building
-    case Sped of
-      Ord(SpeedNormal): floor.speed := FLOORSPEED div 2;
-      Ord(SpeedFast): floor.speed := FLOORSPEED * 2;
-      Ord(SpeedTurbo): floor.speed := FLOORSPEED * 4;
+    case LSped of
+      Ord(SpeedNormal): LFloor.speed := FLOORSPEED div 2;
+      Ord(SpeedFast): LFloor.speed := FLOORSPEED * 2;
+      Ord(SpeedTurbo): LFloor.speed := FLOORSPEED * 4;
     else
-      floor.speed := FLOORSPEED div 4;
+      LFloor.speed := FLOORSPEED div 4;
     end;
 
     // setup stepsize for stairs
-    case Step of
-      1: stairsize := 8 * FRACUNIT;
-      2: stairsize := 16 * FRACUNIT;
-      3: stairsize := 24 * FRACUNIT;
+    case LStep of
+      1: LStairsize := 8 * FRACUNIT;
+      2: LStairsize := 16 * FRACUNIT;
+      3: LStairsize := 24 * FRACUNIT;
     else
-      stairsize := 4 * FRACUNIT;
+      LStairsize := 4 * FRACUNIT;
     end;
 
-    speed := floor.speed;
-    height := sec.floorheight + floor.direction * stairsize;
-    floor.floordestheight := height;
-    texture := sec.floorpic;
-    floor.crush := false;
-    floor._type := genBuildStair; // jff 3/31/98 do not leave uninited
+    LSpeed := LFloor.speed;
+    LHeight := LSec.floorheight + LFloor.direction * LStairsize;
+    LFloor.floordestheight := LHeight;
+    LTexture := LSec.floorpic;
+    LFloor.crush := false;
+    LFloor._type := genBuildStair; // jff 3/31/98 do not leave uninited
 
-    sec.stairlock := -2;         // jff 2/26/98 set up lock on current sector
-    sec.nextsec := -1;
-    sec.prevsec := -1;
+    LSec.stairlock := -2;         // jff 2/26/98 set up lock on current sector
+    LSec.nextsec := -1;
+    LSec.prevsec := -1;
 
-    osecnum := secnum;            //jff 3/4/98 preserve loop index
+    LOsecnum := LSecnum;            //jff 3/4/98 preserve loop index
     // Find next sector to raise
     // 1.     Find 2-sided line with same sector side[0]
     // 2.     Other side is the next sector to raise
     repeat
-      ok := 0;
-      for i := 0 to sec.linecount - 1 do
+      LOk := 0;
+      for LI := 0 to LSec.linecount - 1 do
       begin
-        if sec.lines[i].backsector = nil then
+        if not Assigned(LSec.lines[LI].backsector) then
           continue;
 
-        tsec := sec.lines[i].frontsector;
-        newsecnum := pDiff(tsec, sectors, SizeOf(sector_t));
+        LTsec := LSec.lines[LI].frontsector;
+        LNewsecnum := pDiff(LTsec, sectors, SizeOf(sector_t));
 
-        if secnum <> newsecnum then
+        if LSecnum <> LNewsecnum then
           continue;
 
-        tsec := sec.lines[i].backsector;
-        newsecnum := pDiff(tsec, sectors, SizeOf(sector_t));
+        LTsec := LSec.lines[LI].backsector;
+        LNewsecnum := pDiff(LTsec, sectors, SizeOf(sector_t));
 
-        if (Igno = 0) and (tsec.floorpic <> texture) then
+        if (LIgno = 0) and (LTsec.floorpic <> LTexture) then
           continue;
 
         if TGeneralizedRoutines.GenStairsStepBeforeLockout then // jff 6/19/98 prevent double stepsize
-          height := height + floor.direction * stairsize;
+          LHeight := LHeight + LFloor.direction * LStairsize;
 
         //jff 2/26/98 special lockout condition for retriggering
-        if TSectorSearchRoutines.P_SectorActive(floor_special, tsec) or (tsec.stairlock <> 0) then
+        if TSectorSearchRoutines.P_SectorActive(floor_special, LTsec) or (LTsec.stairlock <> 0) then
           continue;
 
         if not TGeneralizedRoutines.GenStairsStepBeforeLockout then // jff 6/19/98 increase height AFTER continue
-          height := height + floor.direction * stairsize;
+          LHeight := LHeight + LFloor.direction * LStairsize;
 
         // jff 2/26/98
         // link the stair chain in both directions
         // lock the stair sector until building complete
-        sec.nextsec := newsecnum; // link step to next
-        tsec.prevsec := secnum;   // link next back
-        tsec.nextsec := -1;       // set next forward link as end
-        tsec.stairlock := -2;     // lock the step
+        LSec.nextsec := LNewsecnum; // link step to next
+        LTsec.prevsec := LSecnum;   // link next back
+        LTsec.nextsec := -1;       // set next forward link as end
+        LTsec.stairlock := -2;     // lock the step
 
-        sec := tsec;
-        secnum := newsecnum;
-        floor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
+        LSec := LTsec;
+        LSecnum := LNewsecnum;
+        LFloor := Z_Malloc(SizeOf(floormove_t), PU_LEVSPEC, nil);
 
-        TTickRoutines.P_AddThinker(@floor.thinker);
+        TTickRoutines.P_AddThinker(@LFloor.thinker);
 
-        sec.floordata := floor;
-        floor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
-        if Dirn <> 0 then
-          floor.direction := 1
+        LSec.floordata := LFloor;
+        LFloor.thinker._function.acp1 := @TFloorRoutines.T_MoveFloor;
+        if LDirn <> 0 then
+          LFloor.direction := 1
         else
-          floor.direction := -1;
-        floor.sector := sec;
-        floor.speed := speed;
-        floor.floordestheight := height;
-        floor.crush := false;
-        floor._type := genBuildStair; // jff 3/31/98 do not leave uninited
+          LFloor.direction := -1;
+        LFloor.sector := LSec;
+        LFloor.speed := LSpeed;
+        LFloor.floordestheight := LHeight;
+        LFloor.crush := false;
+        LFloor._type := genBuildStair; // jff 3/31/98 do not leave uninited
 
-        ok := 1;
+        LOk := 1;
         break;
       end;
-    until ok = 0;
-    if manual then
+    until LOk = 0;
+    if LManual then
       exit;
-    secnum := osecnum; //jff 3/4/98 restore old loop index
+    LSecnum := LOsecnum; //jff 3/4/98 restore old loop index
   end;
   // retriggerable generalized stairs build up or down alternately
   if result <> 0 then
-    line.special := line.special xor StairDirection; // alternate dir on succ activations
+    ALine.special := ALine.special xor StairDirection; // alternate dir on succ activations
 end;
 
 //==============================================================================
@@ -1099,53 +1070,53 @@ end;
 // Returns true if a thinker created
 //
 //==============================================================================
-class function TGenLineRoutines.EV_DoGenCrusher(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenCrusher(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  manual: boolean;
-  sec: Psector_t;
-  ceiling: Pceiling_t;
-  value: integer;
-  Slnt: integer;
-  Sped: integer;
-  Trig: integer;
+  LSecnum: integer;
+  LManual: boolean;
+  LSec: Psector_t;
+  LCeiling: Pceiling_t;
+  LValue: integer;
+  LSlnt: integer;
+  LSped: integer;
+  LTrig: integer;
 label
   manual_crusher;
 begin
-  value := word(line.special) - CGENCRUSHERBASE;
+  LValue := word(ALine.special) - CGENCRUSHERBASE;
 
   // parse the bit fields in the line's special type
-  Slnt := (value and CrusherSilent) shr CrusherSilentShift;
-  Sped := (value and CrusherSpeed) shr CrusherSpeedShift;
-  Trig := (value and TriggerType) shr TriggerTypeShift;
+  LSlnt := (LValue and CrusherSilent) shr CrusherSilentShift;
+  LSped := (LValue and CrusherSpeed) shr CrusherSpeedShift;
+  LTrig := (LValue and TriggerType) shr TriggerTypeShift;
 
   //jff 2/22/98  Reactivate in-stasis ceilings...for certain types.
   //jff 4/5/98 return if activated
-  result := TCeilingRoutines.P_ActivateInStasisCeiling(line);
+  result := TCeilingRoutines.P_ActivateInStasisCeiling(ALine);
 
   // check if a manual trigger, if so do just the sector on the backside
-  manual := false;
-  if (Trig = Ord(PushOnce)) or (Trig = Ord(PushMany)) then
+  LManual := false;
+  if (LTrig = Ord(PushOnce)) or (LTrig = Ord(PushMany)) then
   begin
-    sec := line.backsector;
-    if sec = nil then
+    LSec := ALine.backsector;
+    if not Assigned(LSec) then
       exit;
-    secnum := pDiff(sec, sectors, SizeOf(sector_t));
-    manual := true;
+    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LManual := true;
     goto manual_crusher;
   end;
 
-  secnum := -1;
+  LSecnum := -1;
   // if not manual do all sectors tagged the same as the line
-  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    LSec := @sectors[LSecnum];
 
 manual_crusher:
     // Do not start another function if ceiling already moving
-    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, LSec) then //jff 2/22/98
     begin
-      if not manual then
+      if not LManual then
         continue
       else
         exit;
@@ -1153,34 +1124,34 @@ manual_crusher:
 
     // new ceiling thinker
     result := 1;
-    ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker (@ceiling.thinker);
-    sec.ceilingdata := ceiling; //jff 2/22/98
-    ceiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
-    ceiling.crush := true;
-    ceiling.direction := -1;
-    ceiling.sector := sec;
-    ceiling.texture := sec.ceilingpic;
-    ceiling.newspecial := sec.special;
-    ceiling.tag := sec.tag;
-    if Slnt <> 0 then
-      ceiling._type := genSilentCrusher
+    LCeiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker (@LCeiling.thinker);
+    LSec.ceilingdata := LCeiling; //jff 2/22/98
+    LCeiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
+    LCeiling.crush := true;
+    LCeiling.direction := -1;
+    LCeiling.sector := LSec;
+    LCeiling.texture := LSec.ceilingpic;
+    LCeiling.newspecial := LSec.special;
+    LCeiling.tag := LSec.tag;
+    if LSlnt <> 0 then
+      LCeiling._type := genSilentCrusher
     else
-      ceiling._type := genCrusher;
-    ceiling.topheight := sec.ceilingheight;
-    ceiling.bottomheight := sec.floorheight + 8 * FRACUNIT;
+      LCeiling._type := genCrusher;
+    LCeiling.topheight := LSec.ceilingheight;
+    LCeiling.bottomheight := LSec.floorheight + 8 * FRACUNIT;
 
     // setup ceiling motion speed
-    case Sped of
-      Ord(SpeedSlow): ceiling.speed := CEILSPEED;
-      Ord(SpeedNormal): ceiling.speed := CEILSPEED * 2;
-      Ord(SpeedFast): ceiling.speed := CEILSPEED * 4;
-      Ord(SpeedTurbo): ceiling.speed := CEILSPEED * 8;
+    case LSped of
+      Ord(SpeedSlow): LCeiling.speed := CEILSPEED;
+      Ord(SpeedNormal): LCeiling.speed := CEILSPEED * 2;
+      Ord(SpeedFast): LCeiling.speed := CEILSPEED * 4;
+      Ord(SpeedTurbo): LCeiling.speed := CEILSPEED * 8;
     end;
-    ceiling.oldspeed := ceiling.speed;
+    LCeiling.oldspeed := LCeiling.speed;
 
-    TCeilingRoutines.P_AddActiveCeiling(ceiling);  // add to list of active ceilings
-    if manual then
+    TCeilingRoutines.P_AddActiveCeiling(LCeiling);  // add to list of active ceilings
+    if LManual then
       exit;
   end;
 end;
@@ -1195,54 +1166,54 @@ end;
 // Returns true if a thinker created
 //
 //==============================================================================
-class function TGenLineRoutines.EV_DoGenLockedDoor(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenLockedDoor(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  sec: Psector_t;
-  door: Pvldoor_t;
-  manual: boolean;
-  value: integer;
+  LSecnum: integer;
+  LSec: Psector_t;
+  LDoor: Pvldoor_t;
+  LManual: boolean;
+  LValue: integer;
   // parse the bit fields in the line's special type
-  Kind: integer;
-  Sped: integer;
-  Trig: integer;
+  LKind: integer;
+  LSped: integer;
+  LTrig: integer;
 label
   manual_locked;
 begin
-  value := word(line.special) - CGENLOCKEDBASE;
+  LValue := word(ALine.special) - CGENLOCKEDBASE;
 
   // parse the bit fields in the line's special type
-  Kind := (value and LockedKind) shr LockedKindShift;
-  Sped := (value and LockedSpeed) shr LockedSpeedShift;
-  Trig := (value and TriggerType) shr TriggerTypeShift;
+  LKind := (LValue and LockedKind) shr LockedKindShift;
+  LSped := (LValue and LockedSpeed) shr LockedSpeedShift;
+  LTrig := (LValue and TriggerType) shr TriggerTypeShift;
 
   result := 0;
 
   // check if a manual trigger, if so do just the sector on the backside
-  manual := false;
-  if (Trig = Ord(PushOnce)) or (Trig = Ord(PushMany)) then
+  LManual := false;
+  if (LTrig = Ord(PushOnce)) or (LTrig = Ord(PushMany)) then
   begin
-    sec := line.backsector;
-    if sec = nil then
+    LSec := ALine.backsector;
+    if not Assigned(LSec) then
       exit;
-    secnum := pDiff(sec, sectors, SizeOf(sector_t));
-    manual := true;
+    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LManual := true;
     goto manual_locked;
   end;
 
-  secnum := -1;
+  LSecnum := -1;
   result := 0;
 
   // if not manual do all sectors tagged the same as the line
-  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    LSec := @sectors[LSecnum];
 
 manual_locked:
     // Do not start another function if ceiling already moving
-    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, LSec) then //jff 2/22/98
     begin
-      if not manual then
+      if not LManual then
         continue
       else
         exit;
@@ -1250,56 +1221,56 @@ manual_locked:
 
     // new door thinker
     result := 1;
-    door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker (@door.thinker);
-    sec.ceilingdata := door; //jff 2/22/98
-    door.thinker._function.acp1 := @TDoorRoutines.T_VerticalDoor;
-    door.sector := sec;
-    door.topwait := VDOORWAIT;
-    door.line := line;
-    door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
-    door.direction := 1;
+    LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker (@LDoor.thinker);
+    LSec.ceilingdata := LDoor; //jff 2/22/98
+    LDoor.thinker._function.acp1 := @TDoorRoutines.T_VerticalDoor;
+    LDoor.sector := LSec;
+    LDoor.topwait := VDOORWAIT;
+    LDoor.line := ALine;
+    LDoor.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec) - 4 * FRACUNIT;
+    LDoor.direction := 1;
 
     // setup speed of door motion
-    case Sped of
+    case LSped of
       Ord(SpeedNormal):
         begin
-          if Kind <> 0 then
-            door._type := DoorKindFromNeutral(TDoorKind.GenOpen)
+          if LKind <> 0 then
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenOpen)
           else
-            door._type := DoorKindFromNeutral(TDoorKind.GenRaise);
-          door.speed := VDOORSPEED * 2;
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenRaise);
+          LDoor.speed := VDOORSPEED * 2;
         end;
       Ord(SpeedFast):
         begin
-          if Kind <> 0 then
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
+          if LKind <> 0 then
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
           else
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
-          door.speed := VDOORSPEED * 4;
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
+          LDoor.speed := VDOORSPEED * 4;
         end;
       Ord(SpeedTurbo):
         begin
-          if Kind <> 0 then
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
+          if LKind <> 0 then
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
           else
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
-          door.speed := VDOORSPEED * 8;
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
+          LDoor.speed := VDOORSPEED * 8;
         end;
     else
       begin
-        if Kind <> 0 then
-          door._type := DoorKindFromNeutral(TDoorKind.GenOpen)
+        if LKind <> 0 then
+          LDoor._type := DoorKindFromNeutral(TDoorKind.GenOpen)
         else
-          door._type := DoorKindFromNeutral(TDoorKind.GenRaise);
-        door.speed := VDOORSPEED;
+          LDoor._type := DoorKindFromNeutral(TDoorKind.GenRaise);
+        LDoor.speed := VDOORSPEED;
       end;
     end;
 
     // the opening sound of the game (killough 4/15/98 in Doom)
-    TGeneralizedRoutines.GenDoorStartOpenSound(door.sector, door.speed);
+    TGeneralizedRoutines.GenDoorStartOpenSound(LDoor.sector, LDoor.speed);
 
-    if manual then
+    if LManual then
       exit;
   end;
 end;
@@ -1314,54 +1285,54 @@ end;
 // Returns true if a thinker created
 //
 //==============================================================================
-class function TGenLineRoutines.EV_DoGenDoor(line: Pline_t): integer;
+class function TGenLineRoutines.EV_DoGenDoor(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  sec: Psector_t;
-  manual: boolean;
-  door: Pvldoor_t;
-  value: integer;
-  Dely: integer;
-  Kind: integer;
-  Sped: integer;
-  Trig: integer;
+  LSecnum: integer;
+  LSec: Psector_t;
+  LManual: boolean;
+  LDoor: Pvldoor_t;
+  LValue: integer;
+  LDely: integer;
+  LKind: integer;
+  LSped: integer;
+  LTrig: integer;
 label
   manual_door;
 begin
-  value := word(line.special) - CGENDOORBASE;
+  LValue := word(ALine.special) - CGENDOORBASE;
 
   // parse the bit fields in the line's special type
-  Dely := (value and DoorDelay) shr DoorDelayShift;
-  Kind := (value and DoorKind) shr DoorKindShift;
-  Sped := (value and DoorSpeed) shr DoorSpeedShift;
-  Trig := (value and TriggerType) shr TriggerTypeShift;
+  LDely := (LValue and DoorDelay) shr DoorDelayShift;
+  LKind := (LValue and DoorKind) shr DoorKindShift;
+  LSped := (LValue and DoorSpeed) shr DoorSpeedShift;
+  LTrig := (LValue and TriggerType) shr TriggerTypeShift;
 
   result := 0;
 
   // check if a manual trigger, if so do just the sector on the backside
-  manual := false;
-  if (Trig = Ord(PushOnce)) or (Trig = Ord(PushMany)) then
+  LManual := false;
+  if (LTrig = Ord(PushOnce)) or (LTrig = Ord(PushMany)) then
   begin
-    sec := line.backsector;
-    if sec = nil then
+    LSec := ALine.backsector;
+    if not Assigned(LSec) then
       exit;
-    secnum := pDiff(sec, sectors, SizeOf(sector_t));
-    manual := true;
+    LSecnum := pDiff(LSec, sectors, SizeOf(sector_t));
+    LManual := true;
     goto manual_door;
   end;
 
-  secnum := -1;
+  LSecnum := -1;
 
   // if not manual do all sectors tagged the same as the line
-  while TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0 do
+  while TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine, LSecnum) >= 0 do
   begin
-    sec := @sectors[secnum];
+    LSec := @sectors[LSecnum];
 
 manual_door:
     // Do not start another function if ceiling already moving
-    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, LSec) then //jff 2/22/98
     begin
-      if not manual then
+      if not LManual then
         continue
       else
         exit;
@@ -1369,84 +1340,84 @@ manual_door:
 
     // new door thinker
     result := 1;
-    door := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
-    TTickRoutines.P_AddThinker(@door.thinker);
-    sec.ceilingdata := door; //jff 2/22/98
+    LDoor := Z_Malloc(SizeOf(vldoor_t), PU_LEVSPEC, nil);
+    TTickRoutines.P_AddThinker(@LDoor.thinker);
+    LSec.ceilingdata := LDoor; //jff 2/22/98
 
-    door.thinker._function.acp1 := @TDoorRoutines.T_VerticalDoor;
-    door.sector := sec;
+    LDoor.thinker._function.acp1 := @TDoorRoutines.T_VerticalDoor;
+    LDoor.sector := LSec;
     // setup delay for door remaining open/closed
-    case Dely of
-      1: door.topwait := VDOORWAIT;
-      2: door.topwait := 2 * VDOORWAIT;
-      3: door.topwait := 7 * VDOORWAIT;
+    case LDely of
+      1: LDoor.topwait := VDOORWAIT;
+      2: LDoor.topwait := 2 * VDOORWAIT;
+      3: LDoor.topwait := 7 * VDOORWAIT;
     else
-      door.topwait := 35;
+      LDoor.topwait := 35;
     end;
 
     // setup speed of door motion
-    case Sped of
-      Ord(SpeedNormal): door.speed := VDOORSPEED * 2;
-      Ord(SpeedFast): door.speed := VDOORSPEED * 4;
-      Ord(SpeedTurbo): door.speed := VDOORSPEED * 8;
+    case LSped of
+      Ord(SpeedNormal): LDoor.speed := VDOORSPEED * 2;
+      Ord(SpeedFast): LDoor.speed := VDOORSPEED * 4;
+      Ord(SpeedTurbo): LDoor.speed := VDOORSPEED * 8;
     else
-      door.speed := VDOORSPEED;
+      LDoor.speed := VDOORSPEED;
     end;
-    door.line := line; // jff 1/31/98 remember line that triggered us
+    LDoor.line := ALine; // jff 1/31/98 remember line that triggered us
 
     // set kind of door, whether it opens then close, opens, closes etc.
     // assign target heights accordingly
-    case Kind of
+    case LKind of
 
       Ord(OdCDoor):
         begin
-          door.direction := 1;
-          door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
-          if door.topheight <> sec.ceilingheight then
-            TSoundRoutines.S_StartSound(@door.sector.soundorg, Ord(sfx_bdopn));
-          if Sped >= Ord(SpeedFast) then
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise)
+          LDoor.direction := 1;
+          LDoor.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec) - 4 * FRACUNIT;
+          if LDoor.topheight <> LSec.ceilingheight then
+            TSoundRoutines.S_StartSound(@LDoor.sector.soundorg, Ord(sfx_bdopn));
+          if LSped >= Ord(SpeedFast) then
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise)
           else
-            door._type := DoorKindFromNeutral(TDoorKind.GenRaise);
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenRaise);
         end;
 
       Ord(ODoor):
         begin
-          door.direction := 1;
-          door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
-          if door.topheight <> sec.ceilingheight then
-            TSoundRoutines.S_StartSound(@door.sector.soundorg, Ord(sfx_bdopn));
-          if Sped >= Ord(SpeedFast) then
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
+          LDoor.direction := 1;
+          LDoor.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec) - 4 * FRACUNIT;
+          if LDoor.topheight <> LSec.ceilingheight then
+            TSoundRoutines.S_StartSound(@LDoor.sector.soundorg, Ord(sfx_bdopn));
+          if LSped >= Ord(SpeedFast) then
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
           else
-            door._type := DoorKindFromNeutral(TDoorKind.GenOpen);
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenOpen);
         end;
 
       ord(CdODoor):
         begin
-          door.topheight := sec.ceilingheight;
-          door.direction := -1;
-          TGeneralizedRoutines.GenDoorStartCloseSound(door.sector);
-          if Sped >= Ord(SpeedFast) then
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeCdO)
+          LDoor.topheight := LSec.ceilingheight;
+          LDoor.direction := -1;
+          TGeneralizedRoutines.GenDoorStartCloseSound(LDoor.sector);
+          if LSped >= Ord(SpeedFast) then
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeCdO)
           else
-            door._type := DoorKindFromNeutral(TDoorKind.GenCdO);
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenCdO);
         end;
 
       Ord(CDoor):
         begin
-          door.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec) - 4 * FRACUNIT;
-          door.direction := -1;
-          TGeneralizedRoutines.GenDoorStartCloseSound(door.sector);
-          if Sped >= Ord(SpeedFast) then
-            door._type := DoorKindFromNeutral(TDoorKind.GenBlazeClose)
+          LDoor.topheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(LSec) - 4 * FRACUNIT;
+          LDoor.direction := -1;
+          TGeneralizedRoutines.GenDoorStartCloseSound(LDoor.sector);
+          if LSped >= Ord(SpeedFast) then
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeClose)
           else
-            door._type := DoorKindFromNeutral(TDoorKind.GenClose);
+            LDoor._type := DoorKindFromNeutral(TDoorKind.GenClose);
         end;
 
     end;
 
-    if manual then
+    if LManual then
       exit;
   end;
 end;

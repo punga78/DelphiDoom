@@ -33,9 +33,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_lights;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,74 +54,29 @@ type
   // stile-ok: S05 the class of the routines beside the historic declarations of the unit
   TLightRoutines = class sealed
   public
-    //==============================================================================
-    //
-    // P_SpawnFireFlicker
-    //
-    //==============================================================================
-    class procedure P_SpawnFireFlicker(sector: Psector_t); static;
-    //==============================================================================
-    //
-    // P_SpawnLightFlash
-    //
-    //==============================================================================
-    class procedure P_SpawnLightFlash(sector: Psector_t); static;
-    //==============================================================================
-    //
-    // T_StrobeFlash
-    //
-    //==============================================================================
-    class procedure T_StrobeFlash(flash: Pstrobe_t); static;
-    //==============================================================================
-    //
-    // P_SpawnStrobeFlash
-    //
-    //==============================================================================
-    class procedure P_SpawnStrobeFlash(sector: Psector_t; fastOrSlow, inSync: integer); static;
-    //==============================================================================
-    //
-    // EV_StartLightStrobing
-    //
-    //==============================================================================
-    class function EV_StartLightStrobing(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_TurnTagLightsOff
-    //
-    //==============================================================================
-    class function EV_TurnTagLightsOff(line: Pline_t): integer; static;
-    //==============================================================================
-    //
-    // EV_LightTurnOn
-    //
-    //==============================================================================
-    class function EV_LightTurnOn(line: Pline_t; bright: integer): integer; static;
-    //==============================================================================
-    //
-    // T_Glow
-    //
-    //==============================================================================
-    class procedure T_Glow(g: Pglow_t); static;
-    //==============================================================================
-    //
-    // P_SpawnGlowingLight
-    //
-    //==============================================================================
-    class procedure P_SpawnGlowingLight(sector: Psector_t); static;
-    //==============================================================================
-    //
-    // T_LightFlash
-    //
-    //==============================================================================
-    class procedure T_LightFlash(flash: Plightflash_t); static;
-    //==============================================================================
-    //
-    // T_FireFlicker
-    //
-    //==============================================================================
-    class procedure T_FireFlicker(flick: Pfireflicker_t); static;
+    /// <summary>Makes the light of the sector flicker like fire</summary>
+    class procedure P_SpawnFireFlicker(ASector: Psector_t); static;
+    /// <summary>Makes the light of the sector flash at random</summary>
+    class procedure P_SpawnLightFlash(ASector: Psector_t); static;
+    /// <summary>The tic of a strobe light</summary>
+    class procedure T_StrobeFlash(AFlash: Pstrobe_t); static;
+    /// <summary>Makes the light of the sector strobe</summary>
+    class procedure P_SpawnStrobeFlash(ASector: Psector_t; AFastOrSlow, AInSync: integer); static;
+    /// <summary>Starts strobing the sectors tagged by the line</summary>
+    class function EV_StartLightStrobing(ALine: Pline_t): integer; static;
+    /// <summary>Turns off the lights of the sectors tagged by the line</summary>
+    class function EV_TurnTagLightsOff(ALine: Pline_t): integer; static;
+    /// <summary>Turns on the lights of the sectors tagged by the line</summary>
+    class function EV_LightTurnOn(ALine: Pline_t; ABright: integer): integer; static;
+    /// <summary>The tic of a glowing light</summary>
+    class procedure T_Glow(AG: Pglow_t); static;
+    /// <summary>Makes the light of the sector glow</summary>
+    class procedure P_SpawnGlowingLight(ASector: Psector_t); static;
+    /// <summary>The tic of a randomly flashing light</summary>
+    class procedure T_LightFlash(AFlash: Plightflash_t); static;
+    /// <summary>The tic of a fire flicker light</summary>
+    class procedure T_FireFlicker(AFlick: Pfireflicker_t); static;
   end;
-
 
 implementation
 
@@ -143,9 +98,9 @@ uses
 // T_FireFlicker
 //
 //==============================================================================
-class procedure TLightRoutines.T_FireFlicker(flick: Pfireflicker_t);
+class procedure TLightRoutines.T_FireFlicker(AFlick: Pfireflicker_t);
 begin
-  TLightFireFlicker.Tick(flick.count, flick.sector.lightlevel, flick.minlight, flick.maxlight,
+  TLightFireFlicker.Tick(AFlick.count, AFlick.sector.lightlevel, AFlick.minlight, AFlick.maxlight,
     LightFlickerRules, LightRandom);
 end;
 
@@ -154,28 +109,28 @@ end;
 // P_SpawnFireFlicker
 //
 //==============================================================================
-class procedure TLightRoutines.P_SpawnFireFlicker(sector: Psector_t);
+class procedure TLightRoutines.P_SpawnFireFlicker(ASector: Psector_t);
 var
-  flick: Pfireflicker_t;
-  maxlight: integer;
-  minlight: integer;
-  count: integer;
+  LFlick: Pfireflicker_t;
+  LMaxlight: integer;
+  LMinlight: integer;
+  LCount: integer;
 begin
   // Note that we are resetting sector attributes.
   // Nothing special about it during gameplay.
-  sector.special := TSpecGameRules.SectorSpecialAfterLight(sector.special);
+  ASector.special := TSpecGameRules.SectorSpecialAfterLight(ASector.special);
 
-  flick := Z_Malloc(SizeOf(fireflicker_t), PU_LEVSPEC, nil);
+  LFlick := Z_Malloc(SizeOf(fireflicker_t), PU_LEVSPEC, nil);
 
-  TTickRoutines.P_AddThinker(@flick.thinker);
+  TTickRoutines.P_AddThinker(@LFlick.thinker);
 
-  flick.thinker._function.acp1 := @T_FireFlicker;
-  flick.sector := sector;
-  TLightFireFlicker.Initialize(TEngineLightSector.Wrap(sector), LightFlickerRules,
-    maxlight, minlight, count);
-  flick.maxlight := maxlight;
-  flick.minlight := minlight;
-  flick.count := count;
+  LFlick.thinker._function.acp1 := @T_FireFlicker;
+  LFlick.sector := ASector;
+  TLightFireFlicker.Initialize(TEngineLightSector.Wrap(ASector), LightFlickerRules,
+    LMaxlight, LMinlight, LCount);
+  LFlick.maxlight := LMaxlight;
+  LFlick.minlight := LMinlight;
+  LFlick.count := LCount;
 end;
 
 //==============================================================================
@@ -186,10 +141,10 @@ end;
 // Do flashing lights.
 //
 //==============================================================================
-class procedure TLightRoutines.T_LightFlash(flash: Plightflash_t);
+class procedure TLightRoutines.T_LightFlash(AFlash: Plightflash_t);
 begin
-  TLightFlash.Tick(flash.count, flash.sector.lightlevel, flash.maxlight, flash.minlight,
-    flash.maxtime, flash.mintime, LightRandom);
+  TLightFlash.Tick(AFlash.count, AFlash.sector.lightlevel, AFlash.maxlight, AFlash.minlight,
+    AFlash.maxtime, AFlash.mintime, LightRandom);
 end;
 
 //==============================================================================
@@ -199,31 +154,31 @@ end;
 // for specials that spawn thinkers
 //
 //==============================================================================
-class procedure TLightRoutines.P_SpawnLightFlash(sector: Psector_t);
+class procedure TLightRoutines.P_SpawnLightFlash(ASector: Psector_t);
 var
-  flash: Plightflash_t;
-  maxlight: integer;
-  minlight: integer;
-  maxtime: integer;
-  mintime: integer;
-  count: integer;
+  LFlash: Plightflash_t;
+  LMaxlight: integer;
+  LMinlight: integer;
+  LMaxtime: integer;
+  LMintime: integer;
+  LCount: integer;
 begin
   // nothing special about it during gameplay
-  sector.special := TSpecGameRules.SectorSpecialAfterLight(sector.special);
+  ASector.special := TSpecGameRules.SectorSpecialAfterLight(ASector.special);
 
-  flash := Z_Malloc(SizeOf(lightflash_t), PU_LEVSPEC, nil);
+  LFlash := Z_Malloc(SizeOf(lightflash_t), PU_LEVSPEC, nil);
 
-  TTickRoutines.P_AddThinker(@flash.thinker);
+  TTickRoutines.P_AddThinker(@LFlash.thinker);
 
-  flash.thinker._function.acp1 := @T_LightFlash;
-  flash.sector := sector;
-  TLightFlash.Initialize(TEngineLightSector.Wrap(sector), LightRandom,
-    maxlight, minlight, maxtime, mintime, count);
-  flash.maxlight := maxlight;
-  flash.minlight := minlight;
-  flash.maxtime := maxtime;
-  flash.mintime := mintime;
-  flash.count := count;
+  LFlash.thinker._function.acp1 := @T_LightFlash;
+  LFlash.sector := ASector;
+  TLightFlash.Initialize(TEngineLightSector.Wrap(ASector), LightRandom,
+    LMaxlight, LMinlight, LMaxtime, LMintime, LCount);
+  LFlash.maxlight := LMaxlight;
+  LFlash.minlight := LMinlight;
+  LFlash.maxtime := LMaxtime;
+  LFlash.mintime := LMintime;
+  LFlash.count := LCount;
 end;
 
 //==============================================================================
@@ -233,10 +188,10 @@ end;
 // T_StrobeFlash
 //
 //==============================================================================
-class procedure TLightRoutines.T_StrobeFlash(flash: Pstrobe_t);
+class procedure TLightRoutines.T_StrobeFlash(AFlash: Pstrobe_t);
 begin
-  TLightStrobe.Tick(flash.count, flash.sector.lightlevel, flash.minlight, flash.maxlight,
-    flash.darktime, flash.brighttime);
+  TLightStrobe.Tick(AFlash.count, AFlash.sector.lightlevel, AFlash.minlight, AFlash.maxlight,
+    AFlash.darktime, AFlash.brighttime);
 end;
 
 //==============================================================================
@@ -246,32 +201,32 @@ end;
 // for specials that spawn thinkers
 //
 //==============================================================================
-class procedure TLightRoutines.P_SpawnStrobeFlash(sector: Psector_t; fastOrSlow, inSync: integer);
+class procedure TLightRoutines.P_SpawnStrobeFlash(ASector: Psector_t; AFastOrSlow, AInSync: integer);
 var
-  flash: Pstrobe_t;
-  maxlight: integer;
-  minlight: integer;
-  darktime: integer;
-  brighttime: integer;
-  count: integer;
+  LFlash: Pstrobe_t;
+  LMaxlight: integer;
+  LMinlight: integer;
+  LDarktime: integer;
+  LBrighttime: integer;
+  LCount: integer;
 begin
-  flash := Z_Malloc(SizeOf(strobe_t), PU_LEVSPEC, nil);
+  LFlash := Z_Malloc(SizeOf(strobe_t), PU_LEVSPEC, nil);
 
-  TTickRoutines.P_AddThinker(@flash.thinker);
+  TTickRoutines.P_AddThinker(@LFlash.thinker);
 
-  flash.sector := sector;
-  TLightStrobe.Initialize(TEngineLightSector.Wrap(sector), fastOrSlow, inSync <> 0, LightRandom,
-    maxlight, minlight, darktime, brighttime, count);
-  flash.darktime := darktime;
-  flash.brighttime := brighttime;
-  flash.thinker._function.acp1 := @T_StrobeFlash;
-  flash.maxlight := maxlight;
-  flash.minlight := minlight;
+  LFlash.sector := ASector;
+  TLightStrobe.Initialize(TEngineLightSector.Wrap(ASector), AFastOrSlow, AInSync <> 0, LightRandom,
+    LMaxlight, LMinlight, LDarktime, LBrighttime, LCount);
+  LFlash.darktime := LDarktime;
+  LFlash.brighttime := LBrighttime;
+  LFlash.thinker._function.acp1 := @T_StrobeFlash;
+  LFlash.maxlight := LMaxlight;
+  LFlash.minlight := LMinlight;
 
   // nothing special about it during gameplay
-  sector.special := TSpecGameRules.SectorSpecialAfterLight(sector.special);
+  ASector.special := TSpecGameRules.SectorSpecialAfterLight(ASector.special);
 
-  flash.count := count;
+  LFlash.count := LCount;
 end;
 
 //==============================================================================
@@ -280,24 +235,24 @@ end;
 // Start strobing lights (usually from a trigger)
 //
 //==============================================================================
-class function TLightRoutines.EV_StartLightStrobing(line: Pline_t): integer;
+class function TLightRoutines.EV_StartLightStrobing(ALine: Pline_t): integer;
 var
-  secnum: integer;
-  sec: Psector_t;
+  LSecnum: integer;
+  LSec: Psector_t;
 begin
   result := 0;
-  secnum := -1;
+  LSecnum := -1;
   repeat
-    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
+    LSecnum := TSpecBaseRoutines.P_FindSectorFromLineTag(ALine, LSecnum);
 
-    if secnum >= 0 then
+    if LSecnum >= 0 then
     begin
       result := 1;
-      sec := @sectors[secnum];
-      if not TSpecGameRules.LightingBusy(sec) then
-        P_SpawnStrobeFlash(sec, SLOWDARK, 0);
+      LSec := @sectors[LSecnum];
+      if not TSpecGameRules.LightingBusy(LSec) then
+        P_SpawnStrobeFlash(LSec, SLOWDARK, 0);
     end;
-  until secnum < 0;
+  until LSecnum < 0;
 end;
 
 //==============================================================================
@@ -306,20 +261,20 @@ end;
 // TURN LINE'S TAG LIGHTS OFF
 //
 //==============================================================================
-class function TLightRoutines.EV_TurnTagLightsOff(line: Pline_t): integer;
+class function TLightRoutines.EV_TurnTagLightsOff(ALine: Pline_t): integer;
 var
-  i: integer;
-  sector: Psector_t;
+  LI: integer;
+  LSector: Psector_t;
 begin
   result := 0;
-  for i := 0 to numsectors - 1 do
+  for LI := 0 to numsectors - 1 do
   begin
-    sector := @sectors[i];
-    if sector.tag = line.tag then
+    LSector := @sectors[LI];
+    if LSector.tag = ALine.tag then
     begin
       result := 1;
       // the lowest light level among the sector and its neighbors
-      sector.lightlevel := TLightNeighbors.Lowest(TEngineLightSector.Wrap(sector), sector.lightlevel);
+      LSector.lightlevel := TLightNeighbors.Lowest(TEngineLightSector.Wrap(LSector), LSector.lightlevel);
     end;
   end;
 end;
@@ -330,24 +285,24 @@ end;
 // TURN LINE'S TAG LIGHTS ON
 //
 //==============================================================================
-class function TLightRoutines.EV_LightTurnOn(line: Pline_t; bright: integer): integer;
+class function TLightRoutines.EV_LightTurnOn(ALine: Pline_t; ABright: integer): integer;
 var
-  i: integer;
-  sector: Psector_t;
+  LI: integer;
+  LSector: Psector_t;
 begin
   result := 0;
-  for i := 0 to numsectors - 1 do
+  for LI := 0 to numsectors - 1 do
   begin
-    sector := @sectors[i];
-    if sector.tag = line.tag then
+    LSector := @sectors[LI];
+    if LSector.tag = ALine.tag then
     begin
       result := 1;
       // bright = 0 means to search
       // for highest light level
       // surrounding sector
-      if bright = 0 then
-        bright := TLightNeighbors.HighestAbove(TEngineLightSector.Wrap(sector), bright);
-      sector.lightlevel := bright;
+      if ABright = 0 then
+        ABright := TLightNeighbors.HighestAbove(TEngineLightSector.Wrap(LSector), ABright);
+      LSector.lightlevel := ABright;
     end;
   end;
 end;
@@ -358,9 +313,9 @@ end;
 // Spawn glowing light
 //
 //==============================================================================
-class procedure TLightRoutines.T_Glow(g: Pglow_t);
+class procedure TLightRoutines.T_Glow(AG: Pglow_t);
 begin
-  TLightGlow.Tick(g.sector.lightlevel, g.minlight, g.maxlight, g.direction);
+  TLightGlow.Tick(AG.sector.lightlevel, AG.minlight, AG.maxlight, AG.direction);
 end;
 
 //==============================================================================
@@ -368,25 +323,25 @@ end;
 // P_SpawnGlowingLight
 //
 //==============================================================================
-class procedure TLightRoutines.P_SpawnGlowingLight(sector: Psector_t);
+class procedure TLightRoutines.P_SpawnGlowingLight(ASector: Psector_t);
 var
-  g: Pglow_t;
-  minlight: integer;
-  maxlight: integer;
-  direction: integer;
+  LG: Pglow_t;
+  LMinlight: integer;
+  LMaxlight: integer;
+  LDirection: integer;
 begin
-  g := Z_Malloc(SizeOf(glow_t), PU_LEVSPEC, nil);
+  LG := Z_Malloc(SizeOf(glow_t), PU_LEVSPEC, nil);
 
-  TTickRoutines.P_AddThinker(@g.thinker);
+  TTickRoutines.P_AddThinker(@LG.thinker);
 
-  g.sector := sector;
-  TLightGlow.Initialize(TEngineLightSector.Wrap(sector), minlight, maxlight, direction);
-  g.minlight := minlight;
-  g.maxlight := maxlight;
-  g.thinker._function.acp1 := @T_Glow;
-  g.direction := direction;
+  LG.sector := ASector;
+  TLightGlow.Initialize(TEngineLightSector.Wrap(ASector), LMinlight, LMaxlight, LDirection);
+  LG.minlight := LMinlight;
+  LG.maxlight := LMaxlight;
+  LG.thinker._function.acp1 := @T_Glow;
+  LG.direction := LDirection;
 
-  sector.special := TSpecGameRules.SectorSpecialAfterLight(sector.special);
+  ASector.special := TSpecGameRules.SectorSpecialAfterLight(ASector.special);
 end;
 
 end.
