@@ -259,9 +259,7 @@ uses
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   m_rnd,
 {$ENDIF}
-{$IFNDEF CPUX86}
   DelphiDoom.MathCore.FixedMath,
-{$ENDIF}
   p_setup;
 
 //==============================================================================
@@ -269,18 +267,11 @@ uses
 // MapBlockInt
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineMapBlockRoutines.MapBlockInt(const ACoordinate: integer): integer; assembler;
-asm
-  sar eax, MAPBLOCKSHIFT
-end;
-{$ELSE}
 class function TEngineMapBlockRoutines.MapBlockInt(const ACoordinate: integer): integer;
 begin
   // arithmetic shift: the Delphi shr is a logical one
   result := TFixedMath.ShiftRight(ACoordinate, MAPBLOCKSHIFT);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
@@ -311,18 +302,11 @@ end;
 // MapToFrac
 //
 //==============================================================================
-{$IFDEF CPUX86}
-class function TEngineMapBlockRoutines.MapToFrac(const ACoordinate: integer): integer; assembler;
-asm
-  sar eax, MAPBTOFRAC
-end;
-{$ELSE}
 class function TEngineMapBlockRoutines.MapToFrac(const ACoordinate: integer): integer;
 begin
   // arithmetic shift: the Delphi shr is a logical one
   result := TFixedMath.ShiftRight(ACoordinate, MAPBTOFRAC);
 end;
-{$ENDIF}
 
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
 //==============================================================================
