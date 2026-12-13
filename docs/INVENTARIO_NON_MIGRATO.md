@@ -82,6 +82,8 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 
 **Decisione dell'utente (2026-12-13), che sostituisce la proposta qui sopra: va portato tutto.** Nessuna voce si chiude "con motivo" perche' non conviene: C4, C13, C16, C17, E7, E10, E14, A7, A9, A31, A32, A39, D1, D2 e D4 sono **aperte**. Si puo' semplificare: non una classe per ogni cosa, ma **una classe per area** che raccoglie le routine affini (per il percorso caldo con metodi statici, senza chiamate virtuali o a interfaccia, con le regole di parita' e di costo di `docs\PIANO_TUTTO_A_CLASSI.md`).
 
+**Piano di quel lavoro** (censimento sul codice, aree, ondate, prerequisiti e decisioni aperte): [PIANO_RESIDUO_A_CLASSI.md](PIANO_RESIDUO_A_CLASSI.md). Il suo censimento e' piu' largo di quello di questo paragrafo (comprende `ScriptEngine`, `Radix`, `Speed`, `OpenGl\Legacy` e le unit `DelphiDoom.*`).
+
 ## 1. Sintesi
 
 **Questo paragrafo e' la fotografia del 2026-11-17 piu' le ondate**: lo stato di oggi e' nel par. 0bis.
