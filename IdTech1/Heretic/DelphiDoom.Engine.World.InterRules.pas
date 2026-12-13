@@ -1324,7 +1324,7 @@ begin
         begin
           if inflictor.flags and MF_SKULLFLY <> 0 then
           begin // Slam only when in charge mode
-            P_MinotaurSlam(inflictor, target);
+            TMinotaurSlamRoutines.P_MinotaurSlam(inflictor, target);
             exit;
           end;
         end;
