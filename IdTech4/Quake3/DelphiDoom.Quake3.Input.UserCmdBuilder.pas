@@ -34,10 +34,12 @@ type
     FButtons: IQ3ButtonState;
     FMouse: IQ3MouseLook;
     FConsole: IQ3ConsoleState;
+    FChat: IQ3ChatState;
     FYaw: Single;
     FPitch: Single;
     FGamestate: Integer;
     function IsConsoleOpen: Boolean;
+    function IsTalking: Boolean;
     procedure AdjustAngles(AMilliseconds: Integer);
     procedure CommandButtons(var ACommand: TQ3UserCmd);
     procedure KeyMove(var ACommand: TQ3UserCmd);
@@ -47,11 +49,11 @@ type
   public
     /// <summary>
     ///   AKeys says whether any key is down, AButtons what the bindings pressed; AMouse may be nil (no mouse);
-    ///   AConsole is the console of the window (nil: there is none). EArgumentNilException if AKeys or AButtons
-    ///   is nil
+    ///   AConsole is the console of the window and AChat its chat line (nil: there is none); both make the player
+    ///   "talking", only the console stops the mouse. EArgumentNilException if AKeys or AButtons is nil
     /// </summary>
     constructor Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState; const AMouse: IQ3MouseLook;
-      const AConsole: IQ3ConsoleState = nil);
+      const AConsole: IQ3ConsoleState = nil; const AChat: IQ3ChatState = nil);
     /// <summary>The view angles start from 0 again with every gamestate (CL_ClearState)</summary>
     function CreateCommand(const AContext: TQ3CommandContext): TQ3HostUserCmd;
   end;
@@ -83,7 +85,7 @@ const
 { TQ3UserCmdBuilder }
 
 constructor TQ3UserCmdBuilder.Create(const AKeys: IQ3KeyInput; const AButtons: IQ3ButtonState;
-  const AMouse: IQ3MouseLook; const AConsole: IQ3ConsoleState);
+  const AMouse: IQ3MouseLook; const AConsole: IQ3ConsoleState; const AChat: IQ3ChatState);
 begin
   inherited Create;
   if not Assigned(AKeys) then
@@ -94,6 +96,13 @@ begin
   FButtons := AButtons;
   FMouse := AMouse;
   FConsole := AConsole;
+  FChat := AChat;
+end;
+
+// cls.keyCatchers of the window: the console or the chat line
+function TQ3UserCmdBuilder.IsTalking: Boolean;
+begin
+  Result := IsConsoleOpen or (Assigned(FChat) and FChat.IsActive);
 end;
 
 function TQ3UserCmdBuilder.IsConsoleOpen: Boolean;
@@ -142,7 +151,7 @@ begin
     if FButtons.IsActive(LButton) or FButtons.WasPressed(LButton) then
       ACommand.Buttons := ACommand.Buttons or (1 shl (Ord(LButton) - Ord(qbButton0)));
   // cls.keyCatchers: the others see the player talking, and no key counts as "any"
-  if IsConsoleOpen then
+  if IsTalking then
     ACommand.Buttons := ACommand.Buttons or BUTTON_TALK
   else if FKeys.IsAnyHeld then
     ACommand.Buttons := ACommand.Buttons or BUTTON_ANY;

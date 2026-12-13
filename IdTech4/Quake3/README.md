@@ -48,7 +48,8 @@ Solo con `-glwindow` (cvar ai valori predefiniti: `cl_run 1`, `sensitivity 5`, `
 | rotella avanti / indietro | arma precedente / successiva (`weapprev`, `weapnext`) |
 | Invio | usa l'oggetto tenuto |
 | tasto sotto Esc (`\` sulla tastiera italiana, `` ` `` su quella US) | apre e chiude la console |
-| Esc | chiude la console; a console chiusa esce |
+| T | chat a tutti (`messagemode`, dal `default.cfg` del gioco; vedi "La chat") |
+| Esc | chiude la chat, poi la console; a console chiusa esce |
 
 La finestra attiva tiene il cursore (nascosto, chiuso nell'immagine); Alt+Tab lo libera. Si legge un comando per frame del server (`sv_fps`, 20 al secondo).
 
@@ -67,9 +68,17 @@ All'avvio della finestra (`TQ3StartupConfig`), in quest'ordine:
 
 Tutto questo gira nella console del **client**: un `set g_gametype`, un `seta sv_*` o un `map` in `autoexec.cfg` non arrivano al server (nel C la console e' una sola); per il server si usa la riga di comando (`+set`, `+exec`).
 
-Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; Fine (`centerview`), `t` (`messagemode`), F3, F11 e Pausa vanno al server, che non li conosce.
+Dal `default.cfg` di OpenArena restano in piu': tasto destro `+strafe` (tenendolo il mouse sposta invece di girare), tasto centrale `+zoom`, Tab `+scores`, F1/F2 `vote yes`/`no`, `[` `]` `/` cambio arma, `-` `=` dimensione della vista, Canc `+lookdown`; `t` (`messagemode`) apre la chat (vedi "La chat"); Fine (`centerview`), F3, F11 e Pausa vanno al server, che non li conosce.
 
-Differenze dal C: `q3config.cfg` e l'opzione `safe` non ci sono; un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT`; `centerview` non c'e'.
+Differenze dal C: `q3config.cfg` e l'opzione `safe` non ci sono; un `default.cfg` che manca non e' fatale; lettere, cifre e tasti con nome si riconoscono dal tasto virtuale (quindi dal layout), la punteggiatura dallo scan code con la tabella US, il tastierino non ha numero; il tempo dei tasti e' 0 (un rilascio nel frame vale mezzo frame); dopo `unbind x` il comando `bind x` dice "is not bound" (il C stampa `""`); i tasti non arrivano a `cgame` come `CG_KEY_EVENT` (vedi "La chat"); `centerview` non c'e'.
+
+### La chat
+
+Come `Con_MessageMode_f` (`cl_console.c`) e `Message_Key` (`cl_keys.c`). `messagemode` (T nel `default.cfg` di OpenArena) apre la riga `say:`, `messagemode2` la riga `say_team:` (non ha un tasto: `bind y messagemode2`); un secondo `messagemode` o `messagemode2` la chiude. **Invio** manda `say "testo"` o `say_team "testo"` come comando affidabile (non passa dalla console) se si e' scritto qualcosa e si e' in partita, e chiude in ogni caso; **Esc** annulla. La riga mostra 30 caratteri (25 per la squadra) e si modifica come quella della console (Backspace, Canc, frecce, Home, Fine, Ctrl+V, Maiusc+Ins).
+
+A chat aperta (`KEYCATCH_MESSAGE`, che `cgame` legge con `trap_Key_GetCatcher`) tasti, tasti del mouse e rotella non arrivano al gioco (i rilasci si'), il comando utente porta `BUTTON_TALK` e, come nel C, **il mouse continua a girare la vista**. Con la console aperta sopra la chat i tasti vanno alla console e la riga di chat non si disegna; Esc chiude prima la chat. Le ripetizioni di un tasto preso dalla chat non arrivano al gioco finche' non lo si rilascia (l'Esc che l'ha chiusa non fa uscire il programma). Si disegna sotto le righe di notifica in caratteri 16x16 con l'ombra, con i colori `^x`; come le notifiche, solo quando `cgame` disegna.
+
+`CG_KEY_EVENT` e `CG_MOUSE_EVENT` non ci sono: li riceverebbe solo un `cgame` che mette `KEYCATCH_CGAME`, cosa che fa la versione MISSIONPACK (Team Arena); nel `cgame` di base `CG_KeyEvent` e' vuota.
 
 ### La console
 
@@ -129,6 +138,9 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 | `Cmd_Exec_f`, `FS_ReadFile` | `TQ3StandardCommands.Exec`, `TQ3GameFileSystem`, `TQ3DeferredFiles` |
 | `historyEditLines` e i tasti dello storico (`Console_Key`) | `TQ3ConsoleHistory`, `TQ3ConsoleInput` |
 | `Field_CompleteCommand` (`common.c`), tasto Tab | `TQ3ConsoleCompleter` sopra `TQ3FieldCompleter` (`Framework\Console`) |
+| `Con_MessageMode_f`, `Con_MessageMode2_f`, `Message_Key` | `TQ3ChatInput` |
+| `Field_CharEvent`, `Field_KeyDownEvent` (i tasti che modificano la riga) | `TQ3FieldKeys` |
+| `Con_DrawNotify` (riga di chat), `SCR_DrawBigString` | `TQ3ConsoleDrawer` |
 | `Con_Clear_f`, Ctrl+L | `TQ3ConsoleScrollBuffer.Clear`, `TQ3ConsoleInput` |
 | `CL_ForwardCommandToServer`, `CL_ForwardToServer_f` | `TQ3CommandForwarder` |
 | `IN_Win32Mouse` (`win_input.c`) | `TQ3CursorMouseLook` |
@@ -139,7 +151,7 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 ## Differenze dal C e cose non fatte
 
 - **Il server non ha socket**: la rete e' il filo in memoria con il client del processo; un client vero (anche OpenArena) non puo' collegarsi. Il protocollo e' il 68 (Quake III 1.32), non il 71 di OpenArena 0.8.8.
-- **Input**: `bind` e i file di configurazione solo con la finestra, niente cvar del client per mouse e velocita', niente joystick ne' riga di chat a parte (`messagemode`; la console c'e', vedi "La console"); gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
+- **Input**: `bind` e i file di configurazione solo con la finestra, niente cvar del client per mouse e velocita', niente joystick; `messagemode3` e `messagemode4` (chat a chi si ha nel mirino o a chi ha colpito) non ci sono; gli eventi non hanno il tempo, quindi un tasto di movimento lasciato durante il frame vale mezzo frame (il ripiego di `IN_KeyUp`); Esc a console chiusa esce invece di aprire il menu.
 - **Rotella**: un comando ogni 120 di `WHEEL_DELTA`, la strada `WM_MOUSEWHEEL` di `win_wndproc.c`; un mouse o touch pad con scatti piu' piccoli non cambia arma.
 - **Niente `dedicated 0`, menu, `connect`, `disconnect`, `rcon`, `kick`, `devmap`**, `q3config.cfg` e i `.cfg` del server all'avvio, master server, download, pure server (`sv_pure` resta 0), ping.
 - Il Hitch warning e il taglio sono quelli del C per un dedicato, ma il primo frame conta dal momento in cui il ciclo e' creato (il C parte da `lastTime = 0`).

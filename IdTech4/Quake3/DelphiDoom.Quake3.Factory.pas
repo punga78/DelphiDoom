@@ -73,7 +73,7 @@ uses
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
   DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Quake3.Console.Intf,
   DelphiDoom.Quake3.Console.Input, DelphiDoom.Quake3.Console.Drawer, DelphiDoom.Quake3.Console.HostCanvas,
-  DelphiDoom.Quake3.Console.ScrollBuffer, DelphiDoom.Quake3.Console.Completer;
+  DelphiDoom.Quake3.Console.ScrollBuffer, DelphiDoom.Quake3.Console.Completer, DelphiDoom.Quake3.Chat.Input;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
@@ -81,7 +81,8 @@ resourcestring
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
   SControls = 'Quake3Server: W A S D move, mouse look, Space jump, C crouch, Ctrl or left button fire, ' +
-    'Shift walk, 1-9 0 or wheel weapon, key below Esc console (/kill, /say text; Enter runs, Esc closes), Esc quit';
+    'Shift walk, 1-9 0 or wheel weapon, key below Esc console (/kill, /say text; Enter runs, Esc closes), ' +
+    'T chat (Enter sends, Esc cancels), Esc quit';
 
 const
   // the protocol that the server and the client of this process speak (Quake III 1.32)
@@ -250,7 +251,8 @@ begin
     LOverlay := TQ3ConsoleDrawer.Create(AServer.Parts.ConsoleLine,
       TQ3ConsoleHostCanvas.Create(AServer.Parts.CgameRendererIntf,
       AServer.Parts.CgameRendererIntf as IQ3Render2DColor), AServer.Parts.ConsoleText,
-      MillisecondsOf(AServer.Parts.Clock), NotifySecondsOf(AServer.Parts.ClientConsole.CVars));
+      MillisecondsOf(AServer.Parts.Clock), NotifySecondsOf(AServer.Parts.ClientConsole.CVars),
+      AServer.Parts.ChatLine);
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
     AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText);
 end;
@@ -276,6 +278,7 @@ var
   LEvents: IGameHostEventSink;
   LCommandSource: IQ3UserCmdSource;
   LConsoleInput: TQ3ConsoleInput;
+  LChatInput: TQ3ChatInput;
   LScrollBuffer: TQ3ConsoleScrollBuffer;
   LScrolling: IQ3ConsoleScrolling;
   LTranscript: IQ3ConsoleTranscript;
@@ -422,10 +425,18 @@ begin
             LServer.Parts.ClientConsole.CVars, LOutput), AClipboard);
           LServer.Parts.ConsoleLine := LConsoleInput;
           LEvents := LConsoleInput;
+          // CL_KeyEvent: Esc closes the chat line before the console, which takes the other keys first
+          LChatInput := TQ3ChatInput.Create(LEvents, LServer.Parts.ClientKeys, LServer.Parts.ConsoleLine,
+            PhaseOf(LServer), ReliableCommandOf(LServer), AClipboard);
+          LServer.Parts.ChatLine := LChatInput;
+          LEvents := LChatInput;
+          // Con_Init
+          LServer.Parts.ClientConsole.Commands.AddCommand('messagemode', LChatInput.MessageMode);
+          LServer.Parts.ClientConsole.Commands.AddCommand('messagemode2', LChatInput.MessageModeTeam);
         end;
         LServer.Parts.Screen := AScreenOpener(LEvents);
         LCommandSource := TQ3UserCmdBuilder.Create(LServer.Parts.Input, LServer.Parts.Buttons,
-          LServer.Parts.Screen.GetMouseLook, LServer.Parts.ConsoleLine);
+          LServer.Parts.Screen.GetMouseLook, LServer.Parts.ConsoleLine, LServer.Parts.ChatLine);
         LOutput.Print(AnsiString(Format(SScreenOpened, [Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT,
           LServer.Parts.Screen.GetContext.Describe]) + #10));
         LOutput.Print(AnsiString(SControls + #10));

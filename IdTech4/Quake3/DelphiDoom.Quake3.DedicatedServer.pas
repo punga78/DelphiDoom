@@ -62,6 +62,8 @@ type
     Buttons: IQ3ButtonState;
     /// <summary>With -glwindow: the console of the window and the line typed in it</summary>
     ConsoleLine: IQ3ConsoleLine;
+    /// <summary>With -glwindow: the chat line; its commands are on the console of the client</summary>
+    ChatLine: IQ3ChatLine;
     /// <summary>With -glwindow: the text printed in the console of the window</summary>
     ConsoleText: IQ3ConsoleLines;
     Commands: TQ3ServerCommands;
@@ -133,6 +135,8 @@ begin
   // the builder of the client's commands (and the mouse it reads) goes with it; it does not touch the window
   Parts.Dummy.Free;
   Parts.Input := nil;
+  // the chat stands before the console line
+  Parts.ChatLine := nil;
   // it holds the command buffer of the console of the client and, for Tab, its arguments, commands and cvars
   Parts.ConsoleLine := nil;
   Parts.ClientKeys := nil;

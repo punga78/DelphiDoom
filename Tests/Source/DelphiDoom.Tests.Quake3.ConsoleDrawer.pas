@@ -27,6 +27,23 @@ type
     function VisibleText(out ACursorColumn: Integer): AnsiString;
   end;
 
+  /// <summary>A chat line that says what it was told</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeChatLine = class(TInterfacedObject, IQ3ChatState, IQ3ChatLine)
+  public
+    /// <summary>The answers of the next calls</summary>
+    Active: Boolean;
+    Team: Boolean;
+    Text: AnsiString;
+    Column: Integer;
+    /// <inheritdoc/>
+    function IsActive: Boolean;
+    /// <inheritdoc/>
+    function IsTeam: Boolean;
+    /// <inheritdoc/>
+    function VisibleText(out ACursorColumn: Integer): AnsiString;
+  end;
+
   /// <summary>Printed text that says what it was told</summary>
   // stile-ok: S05 finto usato solo da questa fixture
   TQ3FakeConsoleLines = class(TInterfacedObject, IQ3ConsoleNotify, IQ3ConsoleLines)
@@ -75,6 +92,7 @@ type
     FLine: TQ3FakeConsoleLine;
     FCanvas: TQ3FakeConsoleCanvas;
     FLines: TQ3FakeConsoleLines;
+    FChat: TQ3FakeChatLine;
     FDrawer: IQ3ConsoleOverlay;
     FMilliseconds: Integer;
   public
@@ -98,6 +116,16 @@ type
     procedure SenzaShaderDellaConsoleDovrebbeUsareIlBianco;
     [Test]
     procedure TornataIndietroDovrebbeMettereLeFrecceRosseSottoIlTesto;
+    [Test]
+    procedure LaChatDovrebbeAvereLaScrittaLaRigaEIlCursoreGrandiConLOmbra;
+    [Test]
+    procedure LaChatDovrebbeStareSottoLeNotifiche;
+    [Test]
+    procedure LaChatDiSquadraDovrebbeCominciareDallaColonna11;
+    [Test]
+    procedure ICodiciColoreNonDovrebberoOccupareColonne;
+    [Test]
+    procedure ConLaConsoleApertaLaChatNonDovrebbeEsserci;
   end;
 
 implementation
@@ -113,6 +141,24 @@ begin
 end;
 
 function TQ3FakeConsoleLine.VisibleText(out ACursorColumn: Integer): AnsiString;
+begin
+  ACursorColumn := Column;
+  Result := Text;
+end;
+
+{ TQ3FakeChatLine }
+
+function TQ3FakeChatLine.IsActive: Boolean;
+begin
+  Result := Active;
+end;
+
+function TQ3FakeChatLine.IsTeam: Boolean;
+begin
+  Result := Team;
+end;
+
+function TQ3FakeChatLine.VisibleText(out ACursorColumn: Integer): AnsiString;
 begin
   ACursorColumn := Column;
   Result := Text;
@@ -187,6 +233,7 @@ begin
   FCanvas := TQ3FakeConsoleCanvas.Create(FCalls);
   FLines := TQ3FakeConsoleLines.Create;
   FMilliseconds := 0;
+  FChat := TQ3FakeChatLine.Create;
   FDrawer := TQ3ConsoleDrawer.Create(FLine, FCanvas, FLines,
     function: Integer
     begin
@@ -195,7 +242,7 @@ begin
     function: Single
     begin
       Result := 3;
-    end);
+    end, FChat);
 end;
 
 procedure TTestQ3ConsoleDrawer.TearDown;
@@ -302,6 +349,79 @@ begin
   Assert.AreEqual('pic 8 176 8 16 0.0625 0.375 0.125 0.4375 3', FCalls[26]);
   // then the color of the input, ']' and the white at the end
   Assert.AreEqual<Integer>(30, FCalls.Count);
+end;
+
+// 's' is in the cell 3 of the row 7, the cursor of the insert mode is the character 10
+procedure TTestQ3ConsoleDrawer.LaChatDovrebbeAvereLaScrittaLaRigaEIlCursoreGrandiConLOmbra;
+var
+  LCalls: string;
+begin
+  FChat.Active := True;
+  FChat.Text := 'a';
+  FChat.Column := 1;
+  FDrawer.Draw;
+  LCalls := string.Join('|', FCalls.ToStringArray);
+  // the shadow of "say:" in black, two pixels right and down, then the white text
+  Assert.IsTrue(LCalls.StartsWith('color 0.0 0.0 0.0 1.0|pic 10 2 16 16 0.1875 0.4375 0.25 0.5 3|'), LCalls);
+  Assert.IsTrue(LCalls.Contains('|color 1.0 1.0 1.0 1.0|pic 8 0 16 16 0.1875 0.4375 0.25 0.5 3|'), LCalls);
+  // the line in the sixth column, the cursor after its one character
+  Assert.IsTrue(LCalls.Contains('|pic 80 0 16 16 0.0625 0.375 0.125 0.4375 3|'), LCalls);
+  Assert.IsTrue(LCalls.Contains('|pic 98 2 16 16 0.625 0 0.6875 0.0625 3|'), LCalls);
+  Assert.IsTrue(LCalls.Contains('|pic 96 0 16 16 0.625 0 0.6875 0.0625 3|'), LCalls);
+  // off in the second half of the blink
+  FCalls.Clear;
+  FMilliseconds := 256;
+  FDrawer.Draw;
+  LCalls := string.Join('|', FCalls.ToStringArray);
+  Assert.IsFalse(LCalls.Contains(' 0.625 0 0.6875 0.0625 3'), LCalls);
+end;
+
+procedure TTestQ3ConsoleDrawer.LaChatDovrebbeStareSottoLeNotifiche;
+var
+  LCalls: string;
+begin
+  FLines.Notify := [TQ3ConsoleCells.Create($0761), TQ3ConsoleCells.Create($0720)];
+  FChat.Active := True;
+  FDrawer.Draw;
+  LCalls := string.Join('|', FCalls.ToStringArray);
+  Assert.IsTrue(LCalls.Contains('|pic 8 32 16 16 0.1875 0.4375 0.25 0.5 3|'), LCalls);
+end;
+
+procedure TTestQ3ConsoleDrawer.LaChatDiSquadraDovrebbeCominciareDallaColonna11;
+var
+  LCalls: string;
+begin
+  FChat.Active := True;
+  FChat.Team := True;
+  FChat.Text := 'a';
+  FDrawer.Draw;
+  LCalls := string.Join('|', FCalls.ToStringArray);
+  Assert.IsTrue(LCalls.Contains('|pic 176 0 16 16 0.0625 0.375 0.125 0.4375 3|'), LCalls);
+end;
+
+// "a^1b": the cursor is after two columns, 'b' is red
+procedure TTestQ3ConsoleDrawer.ICodiciColoreNonDovrebberoOccupareColonne;
+var
+  LCalls: string;
+begin
+  FChat.Active := True;
+  FChat.Text := 'a^1b';
+  FChat.Column := 4;
+  FDrawer.Draw;
+  LCalls := string.Join('|', FCalls.ToStringArray);
+  Assert.IsTrue(LCalls.Contains('|color 1.0 0.0 0.0 1.0|pic 96 0 16 16 0.125 0.375 0.1875 0.4375 3|'), LCalls);
+  Assert.IsTrue(LCalls.Contains('|pic 112 0 16 16 0.625 0 0.6875 0.0625 3|'), LCalls);
+end;
+
+procedure TTestQ3ConsoleDrawer.ConLaConsoleApertaLaChatNonDovrebbeEsserci;
+var
+  LCalls: string;
+begin
+  FLine.Open := True;
+  FChat.Active := True;
+  FDrawer.Draw;
+  LCalls := string.Join('|', FCalls.ToStringArray);
+  Assert.IsFalse(LCalls.Contains(' 16 16 0.1875 0.4375 '), LCalls);
 end;
 
 initialization
