@@ -27,27 +27,34 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_bouncing;
+
+{$I Doom32.inc}
 
 interface
 
 uses
+  m_fixed,
   p_mobj_h,
   r_defs;
 
-//==============================================================================
-//
-// P_WallBounceMobj
-//
-//==============================================================================
-procedure P_WallBounceMobj(const mo: Pmobj_t; const line: Pline_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TBouncingRoutines = class sealed
+  strict private
+    class function P_PointLineSqrDistance(const AX, AY: fixed_t; const ALine: Pline_t): integer; static;
+  public
+    /// <summary>Bounces a mobj off a wall</summary>
+    class procedure P_WallBounceMobj(const AMo: Pmobj_t; const ALine: Pline_t); static;
+  end;
 
 implementation
 
 uses
-  m_fixed,
   DelphiDoom.MathCore.Types,
   DelphiDoom.MathCore.VectorMath,
   p_map,
@@ -58,54 +65,54 @@ uses
 // P_PointLineSqrDistance
 //
 //==============================================================================
-function P_PointLineSqrDistance(const x, y: fixed_t; const line: Pline_t): integer;
+class function TBouncingRoutines.P_PointLineSqrDistance(const AX, AY: fixed_t; const ALine: Pline_t): integer;
 var
-  A, B, C, D: integer;
-  dot: int64;
-  len_sq: int64;
-  param: int64;
-  xx, yy: integer;
-  dx, dy: integer;
-  x1, x2, y1, y2: integer;
-  ix, iy: integer;
+  LA, LB, LC, LD: integer;
+  LDot: int64;
+  LLen_sq: int64;
+  LParam: int64;
+  LXx, LYy: integer;
+  LDx, LDy: integer;
+  LX1, LX2, LY1, LY2: integer;
+  LIx, LIy: integer;
 begin
-  x1 := line.v1.x div FRACUNIT;
-  y1 := line.v1.y div FRACUNIT;
-  x2 := line.v2.x div FRACUNIT;
-  y2 := line.v2.y div FRACUNIT;
-  ix := x div FRACUNIT;
-  iy := y div FRACUNIT;
+  LX1 := ALine.v1.x div FRACUNIT;
+  LY1 := ALine.v1.y div FRACUNIT;
+  LX2 := ALine.v2.x div FRACUNIT;
+  LY2 := ALine.v2.y div FRACUNIT;
+  LIx := AX div FRACUNIT;
+  LIy := AY div FRACUNIT;
 
-  A := ix - x1;
-  B := iy - y1;
-  C := x2 - x1;
-  D := y2 - y1;
+  LA := LIx - LX1;
+  LB := LIy - LY1;
+  LC := LX2 - LX1;
+  LD := LY2 - LY1;
 
-  dot := (A * C) + (B * D);
-  len_sq := (C * C) + (D * D);
-  param := -1;
-  if len_sq <> 0 then
-    param := (dot * FRACUNIT) div int64(len_sq);
+  LDot := (LA * LC) + (LB * LD);
+  LLen_sq := (LC * LC) + (LD * LD);
+  LParam := -1;
+  if LLen_sq <> 0 then
+    LParam := (LDot * FRACUNIT) div int64(LLen_sq);
 
-  if param < 0 then
+  if LParam < 0 then
   begin
-    xx := x1;
-    yy := y1;
+    LXx := LX1;
+    LYy := LY1;
   end
-  else if param > FRACUNIT then
+  else if LParam > FRACUNIT then
   begin
-    xx := x2;
-    yy := y2;
+    LXx := LX2;
+    LYy := LY2;
   end
   else
   begin
-    xx := x1 + (param * C) div FRACUNIT;
-    yy := y1 + (param * D) div FRACUNIT;
+    LXx := LX1 + (LParam * LC) div FRACUNIT;
+    LYy := LY1 + (LParam * LD) div FRACUNIT;
   end;
 
-  dx := ix - xx;
-  dy := iy - yy;
-  result := (dx * dx) + (dy * dy);
+  LDx := LIx - LXx;
+  LDy := LIy - LYy;
+  result := (LDx * LDx) + (LDy * LDy);
 end;
 
 //==============================================================================
@@ -113,34 +120,34 @@ end;
 // P_WallBounceMobj
 //
 //==============================================================================
-procedure P_WallBounceMobj(const mo: Pmobj_t; const line: Pline_t);
+class procedure TBouncingRoutines.P_WallBounceMobj(const AMo: Pmobj_t; const ALine: Pline_t);
 var
-  s1, s2: boolean;
-  d, wall, reflect: TVec2;
-  dist1, dist2: integer;
-  newx, newy: fixed_t;
+  LS1, LS2: boolean;
+  LD, LWall, LReflect: TVec2;
+  LDist1, LDist2: integer;
+  LNewx, LNewy: fixed_t;
 begin
-  dist1 := P_PointLineSqrDistance(mo.x, mo.y, line);
-  dist2 := P_PointLineSqrDistance(mo.x + mo.momx, mo.y + mo.momy, line);
-  s1 := TRendererMain.R_PointOnLineSide(mo.x, mo.y, line);
-  s2 := TRendererMain.R_PointOnLineSide(mo.x + mo.momx, mo.y + mo.momy, line);
-  if (s1 <> s2) or ((s1 = s2) and (dist2 < dist1)) then
+  LDist1 := P_PointLineSqrDistance(AMo.x, AMo.y, ALine);
+  LDist2 := P_PointLineSqrDistance(AMo.x + AMo.momx, AMo.y + AMo.momy, ALine);
+  LS1 := TRendererMain.R_PointOnLineSide(AMo.x, AMo.y, ALine);
+  LS2 := TRendererMain.R_PointOnLineSide(AMo.x + AMo.momx, AMo.y + AMo.momy, ALine);
+  if (LS1 <> LS2) or ((LS1 = LS2) and (LDist2 < LDist1)) then
   begin
-    d[0] := mo.momx / FRACUNIT;
-    d[1] := mo.momy / FRACUNIT;
-    wall[0] := line.dx / FRACUNIT;
-    wall[1] := line.dy / FRACUNIT;
-    TVectorMath.CalculateReflect2(d, wall, reflect);
-    mo.momx := Round(reflect[0] * FRACUNIT);
-    mo.momy := Round(reflect[1] * FRACUNIT);
-    mo.angle := TRendererMain.R_PointToAngle2(0, 0, mo.momx, mo.momy);
+    LD[0] := AMo.momx / FRACUNIT;
+    LD[1] := AMo.momy / FRACUNIT;
+    LWall[0] := ALine.dx / FRACUNIT;
+    LWall[1] := ALine.dy / FRACUNIT;
+    TVectorMath.CalculateReflect2(LD, LWall, LReflect);
+    AMo.momx := Round(LReflect[0] * FRACUNIT);
+    AMo.momy := Round(LReflect[1] * FRACUNIT);
+    AMo.angle := TRendererMain.R_PointToAngle2(0, 0, AMo.momx, AMo.momy);
   end;
-  newx := mo.x + mo.momx;
-  newy := mo.y + mo.momy;
-  if P_TryMove(mo, newx, newy) then
+  LNewx := AMo.x + AMo.momx;
+  LNewy := AMo.y + AMo.momy;
+  if P_TryMove(AMo, LNewx, LNewy) then
   begin
-    mo.x := newx;
-    mo.y := newy;
+    AMo.x := LNewx;
+    AMo.y := LNewy;
   end;
 end;
 

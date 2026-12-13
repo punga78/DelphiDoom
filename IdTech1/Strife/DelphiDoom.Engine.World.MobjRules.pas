@@ -1407,7 +1407,7 @@ begin
   else if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) and
     (mo.flags and MF_BOUNCE = 0) then
   begin
-    P_WallBounceMobj(mo, TMapCheck.BounceLine);
+    TBouncingRoutines.P_WallBounceMobj(mo, TMapCheck.BounceLine);
     xmove := 0;
     ymove := 0;
   end

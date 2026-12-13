@@ -189,7 +189,7 @@ begin
     LBounced := TRadixBounceRules.BouncesOnLine(LSolid, RX_ShootableLine(pDiff(LLine, @lines[0], SizeOf(line_t))),
       mo.z, LOpeningBottom, LOpeningTop);
     if LBounced then
-      P_WallBounceMobj(mo, LLine);
+      TBouncingRoutines.P_WallBounceMobj(mo, LLine);
   end
   else
   begin
