@@ -80,6 +80,8 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 2. **Tenere nella #266**: parita' sul master aggregato (con C18), misura a coppie ripetuta, copertura (A34), A8 (dopo la misura), D8; il buco di `R_InitTexturesOld`, che nessun golden esegue.
 3. **Spostare in Release 2 come lavori propri**: C10, A27, A35, A1/A36/D5/E18 (#252), E19.
 
+**Decisione dell'utente (2026-12-13):** le voci C4, C13, C16, C17, E7, E10, E14, A7, A9, A31, A32 e A39 sono **chiuse con motivo** (`[x]`, nessun lavoro; il motivo e' la riga di ciascuna nella tabella). D1, D2 e D4 restano aperte, in attesa di decidere se "tutto a classi" vale alla lettera.
+
 ## 1. Sintesi
 
 **Questo paragrafo e' la fotografia del 2026-11-17 piu' le ondate**: lo stato di oggi e' nel par. 0bis.
