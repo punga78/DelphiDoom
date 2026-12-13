@@ -35,9 +35,9 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_codepointers;
+
+{$I Doom32.inc}
 
 interface
 
@@ -60,140 +60,140 @@ procedure RX_RegisterActions;
 // S_AmbientSound of Rad-X: a sound at a place of the map
 //
 //==============================================================================
-function RX_AmbientSound(const x, y: fixed_t; const sndname: string): Pmobj_t;
+function RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
 
 //==============================================================================
 //
 // RX_SpawnRadixBigExplosion
 //
 //==============================================================================
-function RX_SpawnRadixBigExplosion(const x, y, z: fixed_t): Pmobj_t;
+function RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
 
 //==============================================================================
 //
 // A_AmbientSound(x, y, sound)
 //
 //==============================================================================
-procedure A_AmbientSound(actor: Pmobj_t);
+procedure A_AmbientSound(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_AmbientSoundFV(x, y, sound)
 //
 //==============================================================================
-procedure A_AmbientSoundFV(actor: Pmobj_t);
+procedure A_AmbientSoundFV(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_VericalLookForPlayers(z1, z1, radius=128,[state=see])
 //
 //==============================================================================
-procedure A_VericalLookForPlayers(actor: Pmobj_t);
+procedure A_VericalLookForPlayers(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_VerticalMissileUp(missiletype: string, x, y, z, maxmomxy)
 //
 //==============================================================================
-procedure A_VerticalMissileUp(actor: Pmobj_t);
+procedure A_VerticalMissileUp(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_VerticalMissileDown(missiletype: string, x, y, z, maxmomxy)
 //
 //==============================================================================
-procedure A_VerticalMissileDown(actor: Pmobj_t);
+procedure A_VerticalMissileDown(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_SpawnChildEx
 //
 //==============================================================================
-procedure A_SpawnChildEx(actor: Pmobj_t);
+procedure A_SpawnChildEx(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_CanSpawnChildren
 //
 //==============================================================================
-procedure A_CanSpawnChildren(actor: Pmobj_t);
+procedure A_CanSpawnChildren(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_NoCanSpawnChildren
 //
 //==============================================================================
-procedure A_NoCanSpawnChildren(actor: Pmobj_t);
+procedure A_NoCanSpawnChildren(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_LimitBounceControl(numbounces: integer)
 //
 //==============================================================================
-procedure A_LimitBounceControl(actor: Pmobj_t);
+procedure A_LimitBounceControl(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_WallBounceFactor(factor: float)
 //
 //==============================================================================
-procedure A_WallBounceFactor(actor: Pmobj_t);
+procedure A_WallBounceFactor(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_NoBobing
 //
 //==============================================================================
-procedure A_NoBobing(actor: Pmobj_t);
+procedure A_NoBobing(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_DropFarTarget(dist, propability)
 //
 //==============================================================================
-procedure A_DropFarTarget(actor: Pmobj_t);
+procedure A_DropFarTarget(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_CheckPlayerAndExplode(mindist: float)
 //
 //==============================================================================
-procedure A_CheckPlayerAndExplode(actor: Pmobj_t);
+procedure A_CheckPlayerAndExplode(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_IdleExplode([minidlevelocity: float=1.0])
 //
 //==============================================================================
-procedure A_IdleExplode(actor: Pmobj_t);
+procedure A_IdleExplode(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_PlayerPain
 //
 //==============================================================================
-procedure A_PlayerPain(actor: Pmobj_t);
+procedure A_PlayerPain(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_PlayerFloorSlide(dist: float)
 //
 //==============================================================================
-procedure A_PlayerFloorSlide(actor: Pmobj_t);
+procedure A_PlayerFloorSlide(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_BarrelExplosion
 //
 //==============================================================================
-procedure A_BarrelExplosion(actor: Pmobj_t);
+procedure A_BarrelExplosion(AActor: Pmobj_t);
 
 //==============================================================================
 //
 // A_DroneExplosion
 //
 //==============================================================================
-procedure A_DroneExplosion(actor: Pmobj_t);
+procedure A_DroneExplosion(AActor: Pmobj_t);
 
 const
   // the custom parameters of a mobj that stand for the fields of the mobj_t of Rad-X
@@ -205,6 +205,99 @@ const
 var
   // gameplay option of Rad-X (g_gameplay.pas)
   g_bigbarrelexplosion: boolean = false;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TRadixCodePointersRoutines = class sealed
+  strict private
+    class function P_PtInMap(const AX, AY, AZ: fixed_t; const AStep: fixed_t): boolean; static;
+    class function PIT_CheckVerticalSight(AThing: Pmobj_t): boolean; static;
+    class function P_FindVericalPlayerTarget(AVthing: Pmobj_t; const AZ1, AZ2: fixed_t; const ARadius: fixed_t): Pmobj_t; static;
+    class procedure P_VerticalMissile(AActor: Pmobj_t; const ADirection: integer); static;
+    class procedure RX_ShortenExplosion(const AMo: Pmobj_t); static;
+
+  public
+    /// <summary>
+    ///   Adds the codepointers of Radix to the actions of the engine. To call after
+    ///   DEH_Init and before GAMEDEF and the ACTORDEF lumps are parsed
+    /// </summary>
+    class procedure RX_RegisterActions; static;
+
+    /// <summary>S_AmbientSound of Rad-X: a sound at a place of the map</summary>
+    class function RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t; static;
+
+    /// <summary>Spawns the big explosion of Radix around an actor</summary>
+    class function RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t; static;
+
+    /// <summary>A_AmbientSound(x, y, sound)</summary>
+    class procedure A_AmbientSound(AActor: Pmobj_t); static;
+
+    /// <summary>A_AmbientSoundFV(x, y, sound)</summary>
+    class procedure A_AmbientSoundFV(AActor: Pmobj_t); static;
+
+    /// <summary>A_VericalLookForPlayers(z1, z1, radius=128,[state=see])</summary>
+    class procedure A_VericalLookForPlayers(AActor: Pmobj_t); static;
+
+    /// <summary>A_VerticalMissileUp(missiletype: string, x, y, z, maxmomxy)</summary>
+    class procedure A_VerticalMissileUp(AActor: Pmobj_t); static;
+
+    /// <summary>A_VerticalMissileDown(missiletype: string, x, y, z, maxmomxy)</summary>
+    class procedure A_VerticalMissileDown(AActor: Pmobj_t); static;
+
+    /// <summary>
+    ///   In Rad-X an actor spawned children while it had MF3_EX_CANSPAWNCHILDREN (a
+    ///   flag of its definition) and A_NoCanSpawnChildren took it away. The flag does
+    ///   not exist here: every actor can, until A_NoCanSpawnChildren says no.
+    ///   Missing: the child does not get the actor as master (A_SpawnItemEx of the
+    ///   engine does not return what it spawned) unless its flags ask for it
+    /// </summary>
+    class procedure A_SpawnChildEx(AActor: Pmobj_t); static;
+
+    /// <summary>State action: lets the actor spawn children</summary>
+    class procedure A_CanSpawnChildren(AActor: Pmobj_t); static;
+
+    /// <summary>State action: stops the actor from spawning children</summary>
+    class procedure A_NoCanSpawnChildren(AActor: Pmobj_t); static;
+
+    /// <summary>A_LimitBounceControl(numbounces: integer)</summary>
+    class procedure A_LimitBounceControl(AActor: Pmobj_t); static;
+
+    /// <summary>A_WallBounceFactor(factor: float)</summary>
+    class procedure A_WallBounceFactor(AActor: Pmobj_t); static;
+
+    /// <summary>
+    ///   Missing: MF3_EX_BOBING (the bobbing of Rad-X that P_MobjThinker applied) is
+    ///   not in the engine, so there is no bobbing to stop: the action does nothing
+    /// </summary>
+    class procedure A_NoBobing(AActor: Pmobj_t); static;
+
+    /// <summary>A_DropFarTarget(dist, propability)</summary>
+    class procedure A_DropFarTarget(AActor: Pmobj_t); static;
+
+    /// <summary>A_CheckPlayerAndExplode(mindist: float)</summary>
+    class procedure A_CheckPlayerAndExplode(AActor: Pmobj_t); static;
+
+    /// <summary>A_IdleExplode([minidlevelocity: float=1.0])</summary>
+    class procedure A_IdleExplode(AActor: Pmobj_t); static;
+
+    /// <summary>Missing: MF3_EX_NOSOUND of Rad-X (the sound is always played)</summary>
+    class procedure A_PlayerPain(AActor: Pmobj_t); static;
+
+    /// <summary>A_PlayerFloorSlide(dist: float)</summary>
+    class procedure A_PlayerFloorSlide(AActor: Pmobj_t); static;
+
+    /// <summary>
+    ///   Missing: MF3_EX_NOSOUND of Rad-X (the explosion that is added plays its own
+    ///   sound too); velz of Rad-X (the z the barrel really moved) is momz here
+    /// </summary>
+    class procedure A_BarrelExplosion(AActor: Pmobj_t); static;
+
+    /// <summary>Missing: MF3_EX_NOSOUND of Rad-X, as A_BarrelExplosion</summary>
+    class procedure A_DroneExplosion(AActor: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -239,12 +332,117 @@ var
 const
   STR_AMBIENTSOUND = 'AMBIENTSOUND';
 
+procedure RX_RegisterActions;
+begin
+  TRadixCodePointersRoutines.RX_RegisterActions;
+end;
+
+function RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
+begin
+  Result := TRadixCodePointersRoutines.RX_AmbientSound(AX, AY, ASndname);
+end;
+
+function RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
+begin
+  Result := TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(AX, AY, AZ);
+end;
+
+procedure A_AmbientSound(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_AmbientSound(AActor);
+end;
+
+procedure A_AmbientSoundFV(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_AmbientSoundFV(AActor);
+end;
+
+procedure A_VericalLookForPlayers(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_VericalLookForPlayers(AActor);
+end;
+
+procedure A_VerticalMissileUp(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_VerticalMissileUp(AActor);
+end;
+
+procedure A_VerticalMissileDown(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_VerticalMissileDown(AActor);
+end;
+
+procedure A_SpawnChildEx(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_SpawnChildEx(AActor);
+end;
+
+procedure A_CanSpawnChildren(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_CanSpawnChildren(AActor);
+end;
+
+procedure A_NoCanSpawnChildren(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_NoCanSpawnChildren(AActor);
+end;
+
+procedure A_LimitBounceControl(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_LimitBounceControl(AActor);
+end;
+
+procedure A_WallBounceFactor(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_WallBounceFactor(AActor);
+end;
+
+procedure A_NoBobing(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_NoBobing(AActor);
+end;
+
+procedure A_DropFarTarget(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_DropFarTarget(AActor);
+end;
+
+procedure A_CheckPlayerAndExplode(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_CheckPlayerAndExplode(AActor);
+end;
+
+procedure A_IdleExplode(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_IdleExplode(AActor);
+end;
+
+procedure A_PlayerPain(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_PlayerPain(AActor);
+end;
+
+procedure A_PlayerFloorSlide(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_PlayerFloorSlide(AActor);
+end;
+
+procedure A_BarrelExplosion(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_BarrelExplosion(AActor);
+end;
+
+procedure A_DroneExplosion(AActor: Pmobj_t);
+begin
+  TRadixCodePointersRoutines.A_DroneExplosion(AActor);
+end;
+
 //==============================================================================
 //
 // RX_AmbientSound
 //
 //==============================================================================
-function RX_AmbientSound(const x, y: fixed_t; const sndname: string): Pmobj_t;
+class function TRadixCodePointersRoutines.RX_AmbientSound(const AX, AY: fixed_t; const ASndname: string): Pmobj_t;
 begin
   if m_ambient = -1 then
     m_ambient := Info_GetMobjNumForName(STR_AMBIENTSOUND);
@@ -255,8 +453,8 @@ begin
     exit;
   end;
 
-  result := P_SpawnMobj(x, y, ONFLOATZ, m_ambient);
-  TSoundRoutines.S_StartSound(result, sndname);
+  result := P_SpawnMobj(AX, AY, ONFLOATZ, m_ambient);
+  TSoundRoutines.S_StartSound(result, ASndname);
 end;
 
 var
@@ -267,7 +465,7 @@ var
 // RX_SpawnRadixBigExplosion
 //
 //==============================================================================
-function RX_SpawnRadixBigExplosion(const x, y, z: fixed_t): Pmobj_t;
+class function TRadixCodePointersRoutines.RX_SpawnRadixBigExplosion(const AX, AY, AZ: fixed_t): Pmobj_t;
 begin
   if radixbigexposion_id < 0 then
     radixbigexposion_id := Info_GetMobjNumForName('MT_RADIXBIGEXPLOSION');
@@ -278,7 +476,7 @@ begin
     exit;
   end;
 
-  result := P_SpawnMobj(x, y, z, radixbigexposion_id);
+  result := P_SpawnMobj(AX, AY, AZ, radixbigexposion_id);
 end;
 
 //==============================================================================
@@ -286,22 +484,22 @@ end;
 // A_AmbientSound
 //
 //==============================================================================
-procedure A_AmbientSound(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_AmbientSound(AActor: Pmobj_t);
 var
-  dx, dy: fixed_t;
-  snd: string;
+  LDx, LDy: fixed_t;
+  LSnd: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  dx := actor.state.params.FixedVal[0];
-  dy := actor.state.params.FixedVal[1];
+  LDx := AActor.state.params.FixedVal[0];
+  LDy := AActor.state.params.FixedVal[1];
 
   // JVAL: 20200304 -
   //  Hack! Allow zero string length sound inside RANDOMPICK to avoid playing the sound :)
-  snd := actor.state.params.StrVal[2];
-  if snd <> '' then
-    RX_AmbientSound(actor.x + dx, actor.y + dy, snd);
+  LSnd := AActor.state.params.StrVal[2];
+  if LSnd <> '' then
+    RX_AmbientSound(AActor.x + LDx, AActor.y + LDy, LSnd);
 end;
 
 //==============================================================================
@@ -313,26 +511,26 @@ end;
 // of the game stays the one of Rad-X) and the sound is played without a place
 //
 //==============================================================================
-procedure A_AmbientSoundFV(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_AmbientSoundFV(AActor: Pmobj_t);
 var
-  dx, dy: fixed_t;
-  snd: string;
+  LDx, LDy: fixed_t;
+  LSnd: string;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 3) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 3) then
     exit;
 
-  dx := actor.state.params.FixedVal[0];
-  dy := actor.state.params.FixedVal[1];
+  LDx := AActor.state.params.FixedVal[0];
+  LDy := AActor.state.params.FixedVal[1];
 
-  snd := actor.state.params.StrVal[2];
-  if snd = '' then
+  LSnd := AActor.state.params.StrVal[2];
+  if LSnd = '' then
     exit;
 
   if m_ambient = -1 then
     m_ambient := Info_GetMobjNumForName(STR_AMBIENTSOUND);
   if m_ambient <> -1 then
-    P_SpawnMobj(actor.x + dx, actor.y + dy, ONFLOATZ, m_ambient);
-  TSoundRoutines.S_StartSound(nil, snd);
+    P_SpawnMobj(AActor.x + LDx, AActor.y + LDy, ONFLOATZ, m_ambient);
+  TSoundRoutines.S_StartSound(nil, LSnd);
 end;
 
 //==============================================================================
@@ -341,21 +539,21 @@ end;
 // Checks if a given point is in map boundaries, also checks 3d floors
 //
 //==============================================================================
-function P_PtInMap(const x, y, z: fixed_t; const step: fixed_t): boolean;
+class function TRadixCodePointersRoutines.P_PtInMap(const AX, AY, AZ: fixed_t; const AStep: fixed_t): boolean;
 var
-  s: Psubsector_t;
-  sec: Psector_t;
+  LS: Psubsector_t;
+  LSec: Psector_t;
 begin
-  s := TRendererMain.R_PointInSubsector(x, y);
-  if s.sector.midsec >= 0 then
+  LS := TRendererMain.R_PointInSubsector(AX, AY);
+  if LS.sector.midsec >= 0 then
   begin
-    sec := @sectors[s.sector.midsec];
-    result := (z >= sec.floorheight - step) and (z <= sec.ceilingheight + step);
+    LSec := @sectors[LS.sector.midsec];
+    result := (AZ >= LSec.floorheight - AStep) and (AZ <= LSec.ceilingheight + AStep);
   end
   else
     result := false;
   if not result then
-    result := (z + step > s.sector.floorheight) and (z - step < s.sector.ceilingheight);
+    result := (AZ + AStep > LS.sector.floorheight) and (AZ - AStep < LS.sector.ceilingheight);
 end;
 
 var
@@ -371,50 +569,50 @@ const
 // PIT_CheckVerticalSight
 //
 //==============================================================================
-function PIT_CheckVerticalSight(thing: Pmobj_t): boolean;
+class function TRadixCodePointersRoutines.PIT_CheckVerticalSight(AThing: Pmobj_t): boolean;
 var
-  x1, y1, z1: fixed_t;
-  x2, y2, z2: fixed_t;
-  dx, dy, dz: integer;
-  maxstep: integer;
-  i, iters: integer;
+  LX1, LY1, LZ1: fixed_t;
+  LX2, LY2, LZ2: fixed_t;
+  LDx, LDy, LDz: integer;
+  LMaxstep: integer;
+  LIndex, LIters: integer;
 begin
   result := true;
 
-  if thing = vsthing then
+  if AThing = vsthing then
     exit; // Don't check against self
 
-  if (abs(thing.x - vsthing.x) >= vsradius) or (abs(thing.y - vsthing.y) >= vsradius) then
+  if (abs(AThing.x - vsthing.x) >= vsradius) or (abs(AThing.y - vsthing.y) >= vsradius) then
     exit; // Don't see thing
 
-  if thing.z > MaxI(vsz1, vsz2) then
+  if AThing.z > MaxI(vsz1, vsz2) then
     exit
-  else if thing.z + thing.height < MinI(vsz1, vsz2) then
+  else if AThing.z + AThing.height < MinI(vsz1, vsz2) then
     exit; // under thing
 
   // JVAL: 20200424 - Trace to catch 3d floors or  sector obstacles
-  x1 := thing.x;
-  y1 := thing.y;
-  z1 := thing.z;
-  x2 := vsthing.x;
-  y2 := vsthing.y;
-  z2 := vsthing.z;
-  dx := x2 - x1;
-  dy := y2 - y1;
-  dz := z2 - z1;
+  LX1 := AThing.x;
+  LY1 := AThing.y;
+  LZ1 := AThing.z;
+  LX2 := vsthing.x;
+  LY2 := vsthing.y;
+  LZ2 := vsthing.z;
+  LDx := LX2 - LX1;
+  LDy := LY2 - LY1;
+  LDz := LZ2 - LZ1;
 
-  maxstep := Max3I(abs(dx), abs(dy), abs(dz));
-  iters := (maxstep div VSRADIUSSTEP) div FRACUNIT + 1;
-  dx := dx div iters;
-  dy := dy div iters;
-  dz := dz div iters;
+  LMaxstep := Max3I(abs(LDx), abs(LDy), abs(LDz));
+  LIters := (LMaxstep div VSRADIUSSTEP) div FRACUNIT + 1;
+  LDx := LDx div LIters;
+  LDy := LDy div LIters;
+  LDz := LDz div LIters;
 
-  for i := 0 to iters do
+  for LIndex := 0 to LIters do
   begin
-    x2 := x1 + i * dx;
-    y2 := y1 + i * dy;
-    z2 := z1 + i * dz;
-    if not P_PtInMap(x2, y2, z2, VSRADIUSSTEP * FRACUNIT) then
+    LX2 := LX1 + LIndex * LDx;
+    LY2 := LY1 + LIndex * LDy;
+    LZ2 := LZ1 + LIndex * LDz;
+    if not P_PtInMap(LX2, LY2, LZ2, VSRADIUSSTEP * FRACUNIT) then
       exit;
   end;
 
@@ -426,20 +624,20 @@ end;
 // P_FindVericalPlayerTarget
 //
 //==============================================================================
-function P_FindVericalPlayerTarget(vthing: Pmobj_t; const z1, z2: fixed_t; const radius: fixed_t): Pmobj_t;
+class function TRadixCodePointersRoutines.P_FindVericalPlayerTarget(AVthing: Pmobj_t; const AZ1, AZ2: fixed_t; const ARadius: fixed_t): Pmobj_t;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  vsthing := vthing;
-  vsz1 := z1;
-  vsz2 := z2;
-  vsradius := radius;
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].mo <> nil then
-        if not PIT_CheckVerticalSight(TGameSession.Players[i].mo) then
+  vsthing := AVthing;
+  vsz1 := AZ1;
+  vsz2 := AZ2;
+  vsradius := ARadius;
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] then
+      if Assigned(TGameSession.Players[LIndex].mo) then
+        if not PIT_CheckVerticalSight(TGameSession.Players[LIndex].mo) then
         begin
-          result := TGameSession.Players[i].mo;
+          result := TGameSession.Players[LIndex].mo;
           exit;
         end;
   result := nil;
@@ -451,40 +649,40 @@ end;
 // Missing: the inactive (stub) enemies of Rad-X (MF3_EX_INACTIVE) look too
 //
 //==============================================================================
-procedure A_VericalLookForPlayers(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_VericalLookForPlayers(AActor: Pmobj_t);
 var
-  z1, z2: fixed_t;
-  radius: fixed_t;
-  targ: Pmobj_t;
-  st: integer;
+  LZ1, LZ2: fixed_t;
+  LRadius: fixed_t;
+  LTarg: Pmobj_t;
+  LSt: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 2, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 2, CSP_AT_LEAST) then
     exit;
 
-  z1 := actor.state.params.FixedVal[0];
-  z2 := actor.state.params.FixedVal[1];
-  if actor.state.params.Count > 2 then
-    radius := actor.state.params.FixedVal[2]
+  LZ1 := AActor.state.params.FixedVal[0];
+  LZ2 := AActor.state.params.FixedVal[1];
+  if AActor.state.params.Count > 2 then
+    LRadius := AActor.state.params.FixedVal[2]
   else
-    radius := 128 * FRACUNIT;
+    LRadius := 128 * FRACUNIT;
 
-  targ := P_FindVericalPlayerTarget(actor, z1, z2, radius);
-  if targ <> nil then
+  LTarg := P_FindVericalPlayerTarget(AActor, LZ1, LZ2, LRadius);
+  if Assigned(LTarg) then
   begin
-    actor.threshold := 0;
-    actor.target := targ;
+    AActor.threshold := 0;
+    AActor.target := LTarg;
 
-    if actor.info.seesound <> 0 then
-      A_SeeSound(actor, actor);
+    if AActor.info.seesound <> 0 then
+      A_SeeSound(AActor, AActor);
 
-    if actor.state.params.Count > 3 then
+    if AActor.state.params.Count > 3 then
     begin
-      st := P_GetStateFromNameWithOffsetCheck(actor, actor.state.params.StrVal[3]);
-      if @states[st] <> actor.state then
-        P_SetMobjState(actor, statenum_t(st));
+      LSt := P_GetStateFromNameWithOffsetCheck(AActor, AActor.state.params.StrVal[3]);
+      if @states[LSt] <> AActor.state then
+        P_SetMobjState(AActor, statenum_t(LSt));
     end
     else
-      P_SetMobjState(actor, statenum_t(actor.info.seestate));
+      P_SetMobjState(AActor, statenum_t(AActor.info.seestate));
   end;
 end;
 
@@ -493,78 +691,78 @@ end;
 // P_VerticalMissile
 //
 //==============================================================================
-procedure P_VerticalMissile(actor: Pmobj_t; const direction: integer);
+class procedure TRadixCodePointersRoutines.P_VerticalMissile(AActor: Pmobj_t; const ADirection: integer);
 var
-  targ, th: Pmobj_t;
-  mobj_no: integer;
-  x, y, z: fixed_t;
-  speed: fixed_t;
-  tics: integer;
-  maxmomxy: fixed_t;
-  dx, dy, dz: fixed_t;
+  LTarg, LTh: Pmobj_t;
+  LMobj_no: integer;
+  LX, LY, LZ: fixed_t;
+  LSpeed: fixed_t;
+  LTics: integer;
+  LMaxmomxy: fixed_t;
+  LDx, LDy, LDz: fixed_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 4, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 4, CSP_AT_LEAST) then
     exit;
 
-  targ := actor.target;
-  if (targ = nil) or (targ = actor) then
+  LTarg := AActor.target;
+  if (not Assigned(LTarg)) or (LTarg = AActor) then
     exit;
 
-  if actor.state.params.IsComputed[0] then
-    mobj_no := actor.state.params.IntVal[0]
+  if AActor.state.params.IsComputed[0] then
+    LMobj_no := AActor.state.params.IntVal[0]
   else
   begin
-    mobj_no := Info_GetMobjNumForName(actor.state.params.StrVal[0]);
-    actor.state.params.IntVal[0] := mobj_no;
+    LMobj_no := Info_GetMobjNumForName(AActor.state.params.StrVal[0]);
+    AActor.state.params.IntVal[0] := LMobj_no;
   end;
-  if mobj_no = -1 then
+  if LMobj_no = -1 then
   begin
-    I_Warning('P_VerticalMissile(): Unknown missile %s'#13#10, [actor.state.params.StrVal[0]]);
+    I_Warning('P_VerticalMissile(): Unknown missile %s'#13#10, [AActor.state.params.StrVal[0]]);
     exit;
   end;
 
-  x := actor.x + actor.state.params.FixedVal[1];
-  y := actor.y + actor.state.params.FixedVal[2];
-  z := actor.z + actor.state.params.FixedVal[3];
+  LX := AActor.x + AActor.state.params.FixedVal[1];
+  LY := AActor.y + AActor.state.params.FixedVal[2];
+  LZ := AActor.z + AActor.state.params.FixedVal[3];
 
-  dx := targ.x - x;
-  dy := targ.y - y;
-  dz := targ.z - z;
+  LDx := LTarg.x - LX;
+  LDy := LTarg.y - LY;
+  LDz := LTarg.z - LZ;
 
   // the target must be on the side the missile goes to (Isign of Rad-X: 0 has no side)
-  if (dz = 0) or ((dz < 0) <> (direction < 0)) then
+  if (LDz = 0) or ((LDz < 0) <> (ADirection < 0)) then
     exit;
 
-  th := P_SpawnMobj(x, y, z, mobj_no);
+  LTh := P_SpawnMobj(LX, LY, LZ, LMobj_no);
 
-  speed := th.info.speed;
-  if speed < 2048 then
-    speed := speed * FRACUNIT;
-  if speed = 0 then
-    speed := 12 * FRACUNIT;
+  LSpeed := LTh.info.speed;
+  if LSpeed < 2048 then
+    LSpeed := LSpeed * FRACUNIT;
+  if LSpeed = 0 then
+    LSpeed := 12 * FRACUNIT;
 
-  tics := abs(dz) div speed;
-  if tics < 1 then
-    tics := 1;
+  LTics := abs(LDz) div LSpeed;
+  if LTics < 1 then
+    LTics := 1;
 
-  A_SeeSound(th, th);
+  A_SeeSound(LTh, LTh);
 
-  th.target := actor;  // where it came from
+  LTh.target := AActor;  // where it came from
 
-  if actor.state.params.Count >= 5 then
-    maxmomxy := abs(actor.state.params.FixedVal[4])
+  if AActor.state.params.Count >= 5 then
+    LMaxmomxy := abs(AActor.state.params.FixedVal[4])
   else
-    maxmomxy := speed;
+    LMaxmomxy := LSpeed;
   // Limit speed (Rad-X matched the velocity of the target first and then overwrote it here)
-  th.momx := GetIntegerInRange(dx div tics, -maxmomxy, maxmomxy);
-  th.momy := GetIntegerInRange(dy div tics, -maxmomxy, maxmomxy);
+  LTh.momx := GetIntegerInRange(LDx div LTics, -LMaxmomxy, LMaxmomxy);
+  LTh.momy := GetIntegerInRange(LDy div LTics, -LMaxmomxy, LMaxmomxy);
 
-  if dz < 0 then
-    th.momz := -speed
+  if LDz < 0 then
+    LTh.momz := -LSpeed
   else
-    th.momz := speed;
+    LTh.momz := LSpeed;
 
-  P_CheckMissileSpawn(th);
+  P_CheckMissileSpawn(LTh);
 end;
 
 //==============================================================================
@@ -572,9 +770,9 @@ end;
 // A_VerticalMissileUp
 //
 //==============================================================================
-procedure A_VerticalMissileUp(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_VerticalMissileUp(AActor: Pmobj_t);
 begin
-  P_VerticalMissile(actor, 1);
+  P_VerticalMissile(AActor, 1);
 end;
 
 //==============================================================================
@@ -582,9 +780,9 @@ end;
 // A_VerticalMissileDown
 //
 //==============================================================================
-procedure A_VerticalMissileDown(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_VerticalMissileDown(AActor: Pmobj_t);
 begin
-  P_VerticalMissile(actor, -1);
+  P_VerticalMissile(AActor, -1);
 end;
 
 //==============================================================================
@@ -597,10 +795,10 @@ end;
 // engine does not return what it spawned) unless its flags ask for it
 //
 //==============================================================================
-procedure A_SpawnChildEx(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_SpawnChildEx(AActor: Pmobj_t);
 begin
-  if P_GetMobjCustomParamValue(actor, S_PARAM_NOSPAWNCHILDREN) = 0 then
-    TCommonSpawnActions.A_SpawnItemEx(actor);
+  if P_GetMobjCustomParamValue(AActor, S_PARAM_NOSPAWNCHILDREN) = 0 then
+    TCommonSpawnActions.A_SpawnItemEx(AActor);
 end;
 
 //==============================================================================
@@ -608,10 +806,10 @@ end;
 // A_CanSpawnChildren
 //
 //==============================================================================
-procedure A_CanSpawnChildren(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_CanSpawnChildren(AActor: Pmobj_t);
 begin
-  if P_GetMobjCustomParamValue(actor, S_PARAM_NOSPAWNCHILDREN) <> 0 then
-    P_SetMobjCustomParam(actor, S_PARAM_NOSPAWNCHILDREN, 0);
+  if P_GetMobjCustomParamValue(AActor, S_PARAM_NOSPAWNCHILDREN) <> 0 then
+    P_SetMobjCustomParam(AActor, S_PARAM_NOSPAWNCHILDREN, 0);
 end;
 
 //==============================================================================
@@ -619,9 +817,9 @@ end;
 // A_NoCanSpawnChildren
 //
 //==============================================================================
-procedure A_NoCanSpawnChildren(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_NoCanSpawnChildren(AActor: Pmobj_t);
 begin
-  P_SetMobjCustomParam(actor, S_PARAM_NOSPAWNCHILDREN, 1);
+  P_SetMobjCustomParam(AActor, S_PARAM_NOSPAWNCHILDREN, 1);
 end;
 
 //==============================================================================
@@ -631,12 +829,12 @@ end;
 // P_ZMovement took a bounce away at every bounce and exploded the missile at 0)
 //
 //==============================================================================
-procedure A_LimitBounceControl(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_LimitBounceControl(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  P_SetMobjCustomParam(actor, S_PARAM_BOUNCECNT, actor.state.params.IntVal[0]);
+  P_SetMobjCustomParam(AActor, S_PARAM_BOUNCECNT, AActor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -646,12 +844,12 @@ end;
 // wall multiplied the momentum by it)
 //
 //==============================================================================
-procedure A_WallBounceFactor(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_WallBounceFactor(AActor: Pmobj_t);
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1) then
     exit;
 
-  P_SetMobjCustomParam(actor, S_PARAM_WALLBOUNCEFACTOR, actor.state.params.FixedVal[0]);
+  P_SetMobjCustomParam(AActor, S_PARAM_WALLBOUNCEFACTOR, AActor.state.params.FixedVal[0]);
 end;
 
 //==============================================================================
@@ -661,7 +859,7 @@ end;
 // not in the engine, so there is no bobbing to stop: the action does nothing
 //
 //==============================================================================
-procedure A_NoBobing(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_NoBobing(AActor: Pmobj_t);
 begin
 end;
 
@@ -670,27 +868,27 @@ end;
 // A_DropFarTarget(dist, propability)
 //
 //==============================================================================
-procedure A_DropFarTarget(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_DropFarTarget(AActor: Pmobj_t);
 var
-  dist: fixed_t;
-  propability: integer;
+  LDist: fixed_t;
+  LPropability: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  if actor.target = nil then
+  if not Assigned(AActor.target) then
     exit;
 
-  if actor.state.params.Count > 1 then
+  if AActor.state.params.Count > 1 then
   begin
-    propability := actor.state.params.IntVal[1];
-    if N_Random < propability then
+    LPropability := AActor.state.params.IntVal[1];
+    if N_Random < LPropability then
       exit;
   end;
 
-  dist := actor.state.params.FixedVal[0];
-  if TMapUtilRoutines.P_AproxDistance(actor.x - actor.target.x, actor.y - actor.target.y) > dist then
-    P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
+  LDist := AActor.state.params.FixedVal[0];
+  if TMapUtilRoutines.P_AproxDistance(AActor.x - AActor.target.x, AActor.y - AActor.target.y) > LDist then
+    P_SetMobjState(AActor, statenum_t(AActor.info.spawnstate));
 end;
 
 //==============================================================================
@@ -698,44 +896,44 @@ end;
 // A_CheckPlayerAndExplode
 //
 //==============================================================================
-procedure A_CheckPlayerAndExplode(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_CheckPlayerAndExplode(AActor: Pmobj_t);
 var
-  mindist: fixed_t;
-  dest: Pmobj_t;
-  i: integer;
-  nearest, distance: integer;
+  LMindist: fixed_t;
+  LDest: Pmobj_t;
+  LIndex: integer;
+  LNearest, LDistance: integer;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  mindist := actor.state.params.FixedVal[0];
+  LMindist := AActor.state.params.FixedVal[0];
 
-  dest := nil;
-  nearest := MAXINT;
+  LDest := nil;
+  LNearest := MAXINT;
 
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
-      if TGameSession.Players[i].mo <> nil then
-        if TGameSession.Players[i].mo.health >= 0 then
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] then
+      if Assigned(TGameSession.Players[LIndex].mo) then
+        if TGameSession.Players[LIndex].mo.health >= 0 then
         begin
-          distance := TMapUtilRoutines.P_AproxDistance(TGameSession.Players[i].mo.x - actor.x, TGameSession.Players[i].mo.y - actor.y);
-          if distance < nearest then
+          LDistance := TMapUtilRoutines.P_AproxDistance(TGameSession.Players[LIndex].mo.x - AActor.x, TGameSession.Players[LIndex].mo.y - AActor.y);
+          if LDistance < LNearest then
           begin
-            nearest := distance;
-            dest := TGameSession.Players[i].mo;
+            LNearest := LDistance;
+            LDest := TGameSession.Players[LIndex].mo;
           end;
         end;
 
-  if dest = nil then
+  if not Assigned(LDest) then
     exit;
 
-  if nearest > mindist then
+  if LNearest > LMindist then
     exit;
 
-  if abs(dest.z - actor.z) > mindist then
+  if abs(LDest.z - AActor.z) > LMindist then
     exit;
 
-  P_ExplodeMissile(actor);
+  P_ExplodeMissile(AActor);
 end;
 
 //==============================================================================
@@ -745,16 +943,16 @@ end;
 // exploded the missile that moved slower than it)
 //
 //==============================================================================
-procedure A_IdleExplode(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_IdleExplode(AActor: Pmobj_t);
 var
-  speed: fixed_t;
+  LSpeed: fixed_t;
 begin
-  speed := FRACUNIT;
-  if actor.state.params <> nil then
-    if actor.state.params.Count > 0 then
-      speed := actor.state.params.FixedVal[0];
+  LSpeed := FRACUNIT;
+  if Assigned(AActor.state.params) then
+    if AActor.state.params.Count > 0 then
+      LSpeed := AActor.state.params.FixedVal[0];
 
-  P_SetMobjCustomParam(actor, S_PARAM_IDLEEXPLODESPEED, speed);
+  P_SetMobjCustomParam(AActor, S_PARAM_IDLEEXPLODESPEED, LSpeed);
 end;
 
 //==============================================================================
@@ -763,9 +961,9 @@ end;
 // Missing: MF3_EX_NOSOUND of Rad-X (the sound is always played)
 //
 //==============================================================================
-procedure A_PlayerPain(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_PlayerPain(AActor: Pmobj_t);
 begin
-  TSoundRoutines.S_StartSound(actor, 'radix/SndPlaneHit');
+  TSoundRoutines.S_StartSound(AActor, 'radix/SndPlaneHit');
 end;
 
 //==============================================================================
@@ -775,28 +973,28 @@ end;
 // movement of the player of Doom does not slide on floors and ceilings with it
 //
 //==============================================================================
-procedure A_PlayerFloorSlide(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_PlayerFloorSlide(AActor: Pmobj_t);
 var
-  i: integer;
-  dist: integer;
-  x1, x2, y1, y2: integer;
-  pmo: Pmobj_t;
+  LIndex: integer;
+  LDist: integer;
+  LX1, LX2, LY1, LY2: integer;
+  LPmo: Pmobj_t;
 begin
-  if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
+  if not TCommonStateParamActions.P_CheckStateParams(AActor, 1, CSP_AT_LEAST) then
     exit;
 
-  dist := (actor.state.params.FixedVal[0] div 2) + 1;
-  x1 := actor.x - dist;
-  x2 := actor.x + dist;
-  y1 := actor.y - dist;
-  y2 := actor.y + dist;
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
+  LDist := (AActor.state.params.FixedVal[0] div 2) + 1;
+  LX1 := AActor.x - LDist;
+  LX2 := AActor.x + LDist;
+  LY1 := AActor.y - LDist;
+  LY2 := AActor.y + LDist;
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] then
     begin
-      pmo := TGameSession.Players[i].mo;
-      if pmo <> nil then
-        if IsIntegerInRange(pmo.x, x1, x2) and IsIntegerInRange(pmo.y, y1, y2) then
-          RX_PlayerState(@TGameSession.Players[i]).floorslidetics := 2;
+      LPmo := TGameSession.Players[LIndex].mo;
+      if Assigned(LPmo) then
+        if IsIntegerInRange(LPmo.x, LX1, LX2) and IsIntegerInRange(LPmo.y, LY1, LY2) then
+          RX_PlayerState(@TGameSession.Players[LIndex]).floorslidetics := 2;
     end;
 end;
 
@@ -806,14 +1004,14 @@ end;
 // A random part of the tics of an explosion that was just spawned
 //
 //==============================================================================
-procedure RX_ShortenExplosion(const mo: Pmobj_t);
+class procedure TRadixCodePointersRoutines.RX_ShortenExplosion(const AMo: Pmobj_t);
 begin
-  if mo.tics > 0 then
-    mo.tics := P_Random mod mo.tics
+  if AMo.tics > 0 then
+    AMo.tics := P_Random mod AMo.tics
   else
     P_Random; // Rad-X always took a number here
-  if mo.tics = 0 then
-    mo.tics := 1;
+  if AMo.tics = 0 then
+    AMo.tics := 1;
 end;
 
 //==============================================================================
@@ -823,23 +1021,23 @@ end;
 // sound too); velz of Rad-X (the z the barrel really moved) is momz here
 //
 //==============================================================================
-procedure A_BarrelExplosion(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_BarrelExplosion(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
+  LMo: Pmobj_t;
 begin
   if TGameSession.DemoPlayback or TGameSession.DemoRecording then
     exit;
-  if actor.momz < 0 then
+  if AActor.momz < 0 then
     exit;
   if g_bigbarrelexplosion then
   begin
-    mo := RX_SpawnRadixBigExplosion(actor.x, actor.y, actor.z);
-    if mo <> nil then
+    LMo := RX_SpawnRadixBigExplosion(AActor.x, AActor.y, AActor.z);
+    if Assigned(LMo) then
     begin
-      mo.momz := -FRACUNIT;
-      RX_ShortenExplosion(mo);
+      LMo.momz := -FRACUNIT;
+      RX_ShortenExplosion(LMo);
     end;
-    RX_AmbientSound(actor.x, actor.y, 'radix/SndExplode');
+    RX_AmbientSound(AActor.x, AActor.y, 'radix/SndExplode');
   end;
 end;
 
@@ -849,25 +1047,25 @@ end;
 // Missing: MF3_EX_NOSOUND of Rad-X, as A_BarrelExplosion
 //
 //==============================================================================
-procedure A_DroneExplosion(actor: Pmobj_t);
+class procedure TRadixCodePointersRoutines.A_DroneExplosion(AActor: Pmobj_t);
 var
-  mo: Pmobj_t;
-  i: integer;
+  LMo: Pmobj_t;
+  LIndex: integer;
 begin
   if TGameSession.DemoPlayback or TGameSession.DemoRecording then
     exit;
   if g_bigbarrelexplosion then
   begin
-    for i := 0 to 5 do
+    for LIndex := 0 to 5 do
     begin
-      mo := RX_SpawnRadixBigExplosion(actor.x, actor.y, actor.z);
-      if mo = nil then
+      LMo := RX_SpawnRadixBigExplosion(AActor.x, AActor.y, AActor.z);
+      if not Assigned(LMo) then
         break;
-      RX_ShortenExplosion(mo);
-      mo.momx := 2 * FRACUNIT - P_Random * 1024;
-      mo.momy := 2 * FRACUNIT - P_Random * 1024;
+      RX_ShortenExplosion(LMo);
+      LMo.momx := 2 * FRACUNIT - P_Random * 1024;
+      LMo.momy := 2 * FRACUNIT - P_Random * 1024;
     end;
-    RX_AmbientSound(actor.x, actor.y, 'radix/SndExplode');
+    RX_AmbientSound(AActor.x, AActor.y, 'radix/SndExplode');
   end;
 end;
 
@@ -876,7 +1074,7 @@ end;
 // RX_RegisterActions
 //
 //==============================================================================
-procedure RX_RegisterActions;
+class procedure TRadixCodePointersRoutines.RX_RegisterActions;
 begin
   // weapons (radix_weapons)
   DEH_AddAction(@A_RaiseRadixWeapon, 'A_RaiseRadixWeapon()');
