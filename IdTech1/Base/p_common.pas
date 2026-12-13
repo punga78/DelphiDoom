@@ -7731,7 +7731,7 @@ begin
 
   dojump := false;
 
-  mo := COPY_AAPTR(actor, actor.state.params.IntVal[2]);
+  mo := TActorPointerRoutines.COPY_AAPTR(actor, actor.state.params.IntVal[2]);
   if mo = nil then
     exit;
 
@@ -7852,7 +7852,7 @@ begin
   if not TCommonStateParamActions.P_CheckStateParams(actor, 1, CSP_AT_LEAST) then
     exit;
 
-  mo := COPY_AAPTR(actor, actor.state.params.IntVal[2]);
+  mo := TActorPointerRoutines.COPY_AAPTR(actor, actor.state.params.IntVal[2]);
   if mo = nil then
     exit;
 
@@ -8171,7 +8171,7 @@ class procedure TCommonDamageActions.A_Remove(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := COPY_AAPTR(actor, actor.state.params.IntVal[0]);
+  mo := TActorPointerRoutines.COPY_AAPTR(actor, actor.state.params.IntVal[0]);
   if mo = nil then
     exit;
 
@@ -9113,13 +9113,13 @@ begin
     begin
       actor.target := getmaster;
       if flags and PTROP_UNSAFETARGET = 0 then
-        VerifyTargetChain(actor);
+        TActorPointerRoutines.VerifyTargetChain(actor);
     end;
   AAPTR_TRACER:
     begin
       actor.target := gettracer;
       if (flags and PTROP_UNSAFETARGET = 0) then
-        VerifyTargetChain(actor);
+        TActorPointerRoutines.VerifyTargetChain(actor);
     end;
   AAPTR_NULL:
     actor.target := nil;
@@ -9132,13 +9132,13 @@ begin
     begin
       actor.master := gettarget;
       if (flags and PTROP_UNSAFEMASTER = 0) then
-        VerifyMasterChain(actor);
+        TActorPointerRoutines.VerifyMasterChain(actor);
     end;
   AAPTR_TRACER:
     begin
       actor.master := gettracer;
       if (flags and PTROP_UNSAFEMASTER = 0) then
-        VerifyMasterChain(actor);
+        TActorPointerRoutines.VerifyMasterChain(actor);
     end;
   AAPTR_NULL:
     actor.master := nil;
@@ -9179,14 +9179,14 @@ begin
   ptr_recipient := actor.state.params.IntVal[1];
 
   // Exchange pointers with actors to whom you have pointers (or with yourself, if you must)
-  source := COPY_AAPTR(actor, ptr_source);
-  recipient := COPY_AAPTR(actor, ptr_recipient); // pick an actor to store the provided pointer value
+  source := TActorPointerRoutines.COPY_AAPTR(actor, ptr_source);
+  recipient := TActorPointerRoutines.COPY_AAPTR(actor, ptr_recipient); // pick an actor to store the provided pointer value
   if recipient = nil then
     exit;
 
   ptr_sourcefield := actor.state.params.IntVal[2];
   // convert source from dataprovider to data
-  source := COPY_AAPTR(source, ptr_sourcefield);
+  source := TActorPointerRoutines.COPY_AAPTR(source, ptr_sourcefield);
 
   if source = recipient then
     source := nil;  // The recipient should not acquire a pointer to itself; will write nil
@@ -9196,7 +9196,7 @@ begin
     ptr_recipientfield := ptr_sourcefield;  // If default: Write to same field as data was read from
 
   flags := actor.state.params.IntVal[4];
-  ASSIGN_AAPTR(recipient, ptr_recipientfield, source, flags);
+  TActorPointerRoutines.ASSIGN_AAPTR(recipient, ptr_recipientfield, source, flags);
 end;
 
 var
