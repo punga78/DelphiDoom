@@ -51,6 +51,8 @@ type
   ///   Not ported: the functions that are only aliases of another one.
   /// </summary>
   TIdMath = class
+    strict private
+      class function SqrtF(const AValue: Single): Single; static;
   private
     class var FSqrtTable: array[0..511] of Cardinal;
     class constructor Create;
@@ -213,7 +215,7 @@ const
   C_LOG_4: Single = 0.2376245609;
 
 // the float overload of sqrt of the C++ library: the result is rounded to a float
-function SqrtF(const AValue: Single): Single;
+class function TIdMath.SqrtF(const AValue: Single): Single;
 var
   LRounded: Single;
 begin

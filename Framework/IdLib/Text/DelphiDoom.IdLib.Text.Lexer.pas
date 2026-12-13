@@ -36,6 +36,8 @@ type
   ///   <c>int</c> in C++ return Boolean (0 / 1).
   /// </summary>
   TIdLexer = class
+    strict private
+      class function CText(const AText: AnsiString): string; static;
   private
     FLoaded: Boolean;
     FFileName: AnsiString;
@@ -137,7 +139,7 @@ uses
   DelphiDoom.IdLib.Core.Exceptions, DelphiDoom.IdLib.Text.Strings, DelphiDoom.IdLib.Text.Str;
 
 // the text of a token as the C library prints it with %s: up to the first #0
-function CText(const AText: AnsiString): string;
+class function TIdLexer.CText(const AText: AnsiString): string;
 begin
   Result := string(Copy(AText, 1, TIdStrings.Length(AText)));
 end;

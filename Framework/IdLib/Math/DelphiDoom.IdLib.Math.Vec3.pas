@@ -36,6 +36,12 @@ type
     X: Single;
     Y: Single;
     Z: Single;
+    strict private
+      class function FloorDouble(const AValue: Double): Double; static;
+      class function SqrtF(const AValue: Single): Single; static;
+      class function SinF(const AValue: Single): Single; static;
+      class function ArcCosF(const AValue: Single): Single; static;
+      class function Atan2Degrees(const AY, AX: Single): Single; static;
   private
     function GetItem(const AIndex: Integer): Single;
     procedure SetItem(const AIndex: Integer; const AValue: Single);
@@ -103,7 +109,7 @@ uses
 const
   LERP_DELTA: Double = 1E-6;
 
-function FloorDouble(const AValue: Double): Double;
+class function TIdVec3.FloorDouble(const AValue: Double): Double;
 begin
   Result := System.Int(AValue);
   if (AValue < 0) and (Result <> AValue) then
@@ -111,7 +117,7 @@ begin
 end;
 
 // the float overloads of the math functions of the C++ library: the result is rounded to a float
-function SqrtF(const AValue: Single): Single;
+class function TIdVec3.SqrtF(const AValue: Single): Single;
 var
   LRounded: Single;
 begin
@@ -120,7 +126,7 @@ begin
   Result := LRounded;
 end;
 
-function SinF(const AValue: Single): Single;
+class function TIdVec3.SinF(const AValue: Single): Single;
 var
   LRounded: Single;
 begin
@@ -128,7 +134,7 @@ begin
   Result := LRounded;
 end;
 
-function ArcCosF(const AValue: Single): Single;
+class function TIdVec3.ArcCosF(const AValue: Single): Single;
 var
   LRounded: Single;
 begin
@@ -137,7 +143,7 @@ begin
 end;
 
 // RAD2DEG( atan2( y, x ) ) with the float overload of atan2 of the C++ library: the angle is a float before the product
-function Atan2Degrees(const AY, AX: Single): Single;
+class function TIdVec3.Atan2Degrees(const AY, AX: Single): Single;
 var
   LRadians: Single;
 begin
