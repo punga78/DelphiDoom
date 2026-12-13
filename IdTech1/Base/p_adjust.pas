@@ -30,15 +30,25 @@ unit p_adjust;
 
 interface
 
-//==============================================================================
-//
-// P_AdjustMissingTextures
-//
-//==============================================================================
-procedure P_AdjustMissingTextures;
-
 var
   autoadjustmissingtextures: boolean;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TTextureAdjustRoutines = class sealed
+  public
+    //==============================================================================
+    //
+    // P_AdjustMissingTextures
+    //
+    //==============================================================================
+    class procedure P_AdjustMissingTextures; static;
+  end;
+
 
 implementation
 
@@ -53,7 +63,7 @@ uses
 // JVAL: Try to adjust missing textures
 //
 //==============================================================================
-procedure P_AdjustMissingTextures;
+class procedure TTextureAdjustRoutines.P_AdjustMissingTextures;
 var
   i, j: integer;
   ld, sld: Pline_t;

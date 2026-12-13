@@ -188,7 +188,7 @@ begin
   FCommands.Add('doadjustmissingtextures',
     procedure(const AParameter1, AParameter2: string)
     begin
-      P_AdjustMissingTextures;
+      TTextureAdjustRoutines.P_AdjustMissingTextures;
     end);
 end;
 
@@ -312,7 +312,7 @@ begin
   TAffecteeRoutines.P_SetupSectorAffectees;
 
   if autoadjustmissingtextures then
-    P_AdjustMissingTextures;
+    TTextureAdjustRoutines.P_AdjustMissingTextures;
 
   Trace('P_CalcSubSectorsBridge');
   P_CalcSubSectorsBridge;
