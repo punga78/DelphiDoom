@@ -35,6 +35,8 @@ type
     procedure LoStessoNomeConMaiuscoleDiverseDovrebbeDareLoStessoMateriale;
     [Test]
     procedure SenzaTraceModelDovrebbeDareErrore;
+    [Test]
+    procedure SoloIlMaterialeCollisionDovrebbeEssereUnaSuperficieDiCollisione;
   end;
 
 implementation
@@ -94,6 +96,13 @@ begin
   Build('textures/clip { playerclip }'#10);
   LFirst := FCatalog.FindMaterial('textures/clip');
   Assert.IsTrue(LFirst = FCatalog.FindMaterial('Textures\CLIP'));
+end;
+
+procedure TTestD3GameMaterialCatalog.SoloIlMaterialeCollisionDovrebbeEssereUnaSuperficieDiCollisione;
+begin
+  Build('textures/hull { collision }'#10'textures/plain { playerclip }'#10);
+  Assert.IsTrue(FCatalog.FindMaterial('textures/hull').CollisionSurface);
+  Assert.IsFalse(FCatalog.FindMaterial('textures/plain').CollisionSurface);
 end;
 
 procedure TTestD3GameMaterialCatalog.SenzaTraceModelDovrebbeDareErrore;

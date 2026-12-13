@@ -98,6 +98,7 @@ uses
   DelphiDoom.D3Game.ModelPathResolver in '..\IdTech4\D3Game\DelphiDoom.D3Game.ModelPathResolver.pas',
   DelphiDoom.D3Game.StaticMaterialInfo in '..\IdTech4\D3Game\DelphiDoom.D3Game.StaticMaterialInfo.pas',
   DelphiDoom.Tests.D3Game.AseCube in 'Source\DelphiDoom.Tests.D3Game.AseCube.pas',
+  DelphiDoom.Tests.D3Game.StaticMaterialInfo in 'Source\DelphiDoom.Tests.D3Game.StaticMaterialInfo.pas',
   DelphiDoom.Tests.D3Game.RenderModelCollision in 'Source\DelphiDoom.Tests.D3Game.RenderModelCollision.pas',
   DelphiDoom.D3Game.Moveable in '..\IdTech4\D3Game\DelphiDoom.D3Game.Moveable.pas',
   DelphiDoom.Tests.D3Game.Moveable in 'Source\DelphiDoom.Tests.D3Game.Moveable.pas',
