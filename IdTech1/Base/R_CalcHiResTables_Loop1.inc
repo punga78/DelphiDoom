@@ -1,2 +1,2 @@
-      hrtp^ := vplc;
-      inc(hrtp);
+      LTable^ := LColor;
+      inc(LTable);

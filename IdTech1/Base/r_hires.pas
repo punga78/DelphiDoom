@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_hires;
+
+{$I Doom32.inc}
 
 // Description
 // Hi resolution support
@@ -127,115 +127,134 @@ type
     // R_CmdLowestRes
     //
     //==============================================================================
-    class procedure R_CmdLowestRes(const parm1: string = ''); static;
+    /// <summary>Console command "lowestres"</summary>
+    class procedure R_CmdLowestRes(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdLowRes
     //
     //==============================================================================
-    class procedure R_CmdLowRes(const parm1: string = ''); static;
+    /// <summary>Console command "lowres"</summary>
+    class procedure R_CmdLowRes(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdMediumRes
     //
     //==============================================================================
-    class procedure R_CmdMediumRes(const parm1: string = ''); static;
+    /// <summary>Console command "mediumres"</summary>
+    class procedure R_CmdMediumRes(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdNormalRes
     //
     //==============================================================================
-    class procedure R_CmdNormalRes(const parm1: string = ''); static;
+    /// <summary>Console command "normalres"</summary>
+    class procedure R_CmdNormalRes(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdHiRes
     //
     //==============================================================================
-    class procedure R_CmdHiRes(const parm1: string = ''); static;
+    /// <summary>Console command "hires"</summary>
+    class procedure R_CmdHiRes(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdUltraRes
     //
     //==============================================================================
-    class procedure R_CmdUltraRes(const parm1: string = ''); static;
+    /// <summary>Console command "ultrares"</summary>
+    class procedure R_CmdUltraRes(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdDetailLevel
     //
     //==============================================================================
-    class procedure R_CmdDetailLevel(const parm1: string = ''); static;
+    /// <summary>Console command "detaillevel"</summary>
+    class procedure R_CmdDetailLevel(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdExtremeflatfiltering
     //
     //==============================================================================
-    class procedure R_CmdExtremeflatfiltering(const parm1: string = ''); static;
+    /// <summary>Console command "extremeflatfiltering"</summary>
+    class procedure R_CmdExtremeflatfiltering(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdFullScreen
     //
     //==============================================================================
-    class procedure R_CmdFullScreen(const parm1: string = ''); static;
+    /// <summary>Console command "fullscreen"</summary>
+    class procedure R_CmdFullScreen(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_Cmd32bittexturepaletteeffects
     //
     //==============================================================================
-    class procedure R_Cmd32bittexturepaletteeffects(const parm1: string = ''); static;
+    /// <summary>Console command "32bittexturepaletteeffects"</summary>
+    class procedure R_Cmd32bittexturepaletteeffects(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_CmdUseExternalTextures
     //
     //==============================================================================
-    class procedure R_CmdUseExternalTextures(const parm1: string = ''); static;
+    /// <summary>Console command "useexternaltextures"</summary>
+    class procedure R_CmdUseExternalTextures(const AParm: string = ''); static;
     //==============================================================================
     //
     // R_ColorAdd
     //
     //==============================================================================
-    class function R_ColorAdd(const c1, c2: LongWord): LongWord; register; static;
+    /// <summary>Sum of two colours, every component stops at 255</summary>
+    class function R_ColorAdd(const AColor1, AColor2: LongWord): LongWord; register; static;
     //==============================================================================
     //
     // R_ColorSubtract
     //
     //==============================================================================
-    class function R_ColorSubtract(const c1, c2: LongWord): LongWord; register; static;
+    /// <summary>AColor1 minus AColor2, every component stops at 0</summary>
+    class function R_ColorSubtract(const AColor1, AColor2: LongWord): LongWord; register; static;
     //==============================================================================
     //
     // R_ColorAverage
     //
     //==============================================================================
-    class function R_ColorAverage(const c1, c2: LongWord; const factor: fixed_t): LongWord; register; static;
+    /// <summary>Weighted average: AFactor 0 gives AColor1, FRACUNIT gives AColor2</summary>
+    class function R_ColorAverage(const AColor1, AColor2: LongWord; const AFactor: fixed_t): LongWord; register; static;
     //==============================================================================
     //
     // R_ColorMean
     //
     //==============================================================================
-    class function R_ColorMean(const c1, c2: LongWord): LongWord; register; static;
+    /// <summary>Half and half of two colours</summary>
+    class function R_ColorMean(const AColor1, AColor2: LongWord): LongWord; register; static;
     //==============================================================================
     //
     // R_ColorMidAverage
     //
     //==============================================================================
-    class function R_ColorMidAverage(const c1, c2: LongWord): LongWord; static;
+    /// <summary>As R_ColorMean, without the register convention</summary>
+    class function R_ColorMidAverage(const AColor1, AColor2: LongWord): LongWord; static;
     //==============================================================================
     //
     // R_ColorLight
     //
     //==============================================================================
-    class function R_ColorLight(const c: LongWord; const lfactor: fixed_t): LongWord; static;
+    /// <summary>The colour AColor at the light ALight (FRACUNIT is full light)</summary>
+    class function R_ColorLight(const AColor: LongWord; const ALight: fixed_t): LongWord; static;
 {$IFNDEF OPENGL}
     //==============================================================================
     //
     // R_CalcHiResTables_SingleThread
     //
     //==============================================================================
+    /// <summary>Rebuilds the 32 bit colour tables when the palette has changed</summary>
     class procedure R_CalcHiResTables_SingleThread; static;
     //==============================================================================
     //
     // R_CalcHiResTables_MultiThread
     //
     //==============================================================================
+    /// <summary>As R_CalcHiResTables_SingleThread on the worker threads</summary>
     class procedure R_CalcHiResTables_MultiThread; static;
 {$ENDIF}
     //==============================================================================
@@ -243,13 +262,15 @@ type
     // R_InitHiRes
     //
     //==============================================================================
+    /// <summary>Creates the light boost tables and the light textures</summary>
     class procedure R_InitHiRes; static;
     //==============================================================================
     //
     // R_SetPalette
     //
     //==============================================================================
-    class procedure R_SetPalette(palette: integer); static;
+    /// <summary>Sets the tint of the screen for the palette APalette</summary>
+    class procedure R_SetPalette(APalette: integer); static;
   end;
 
 
@@ -263,6 +284,7 @@ uses
 {$IFDEF OPENGL}
   gl_main,
   gl_tex,
+  r_data,
 {$ELSE}
   mt_utils,
   i_system,
@@ -288,14 +310,36 @@ type
   TRendererHiresLocal = class sealed
   public
 {$IFNDEF OPENGL}
-    class function R_CalcHiResTables_thr1x8(foo: pointer): integer; stdcall; static;
-    class function R_CalcHiResTables_thr2x8(foo: pointer): integer; stdcall; static;
-    class function R_CalcHiResTables_thr1x4(foo: pointer): integer; stdcall; static;
-    class function R_CalcHiResTables_thr2x4(foo: pointer): integer; stdcall; static;
-    class function R_CalcHiResTables_thr3x4(foo: pointer): integer; stdcall; static;
-    class function R_CalcHiResTables_thr4x4(foo: pointer): integer; stdcall; static;
+    class procedure R_SelectHiResPalette; static;
+    class function R_CalcHiResTables_thr1x8(AParameter: pointer): integer; stdcall; static;
+    class function R_CalcHiResTables_thr2x8(AParameter: pointer): integer; stdcall; static;
+    class function R_CalcHiResTables_thr1x4(AParameter: pointer): integer; stdcall; static;
+    class function R_CalcHiResTables_thr2x4(AParameter: pointer): integer; stdcall; static;
+    class function R_CalcHiResTables_thr3x4(AParameter: pointer): integer; stdcall; static;
+    class function R_CalcHiResTables_thr4x4(AParameter: pointer): integer; stdcall; static;
 {$ENDIF}
   end;
+
+{$IFNDEF OPENGL}
+
+var
+  // the palette the tables are made of: set before the threads start, they only read it
+  hires_palette: PLongWordArray = nil;
+
+//==============================================================================
+//
+// R_SelectHiResPalette
+//
+//==============================================================================
+class procedure TRendererHiresLocal.R_SelectHiResPalette;
+begin
+  if TRendererData.R_RendererProfile.HiResFromCorrectedPalette then
+    hires_palette := @cvideopal
+  else
+    hires_palette := @videopal;
+end;
+
+{$ENDIF}
 
 ////////////////////////////////////////////////////////////////////////////////
 //
@@ -304,20 +348,20 @@ type
 // R_CmdLowestRes
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdLowestRes(const parm1: string = '');
+class procedure TRendererHires.R_CmdLowestRes(const AParm: string = '');
 var
-  newres: boolean;
+  LNewRes: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: lowestres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOWEST]]);
     exit;
   end;
 
-  newres := TConsoleNumbers.EvaluateBoolean(parm1, detailLevel = DL_LOWEST);
-  if newres <> (detailLevel = DL_LOWEST) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_LOWEST);
+  if LNewRes <> (detailLevel = DL_LOWEST) then
   begin
-    if newres then
+    if LNewRes then
       detailLevel := DL_LOWEST
     else
       detailLevel := DL_MEDIUM;
@@ -331,20 +375,20 @@ end;
 // R_CmdLowRes
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdLowRes(const parm1: string = '');
+class procedure TRendererHires.R_CmdLowRes(const AParm: string = '');
 var
-  newres: boolean;
+  LNewRes: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: lowres = %s.'#13#10, [truefalseStrings[detailLevel = DL_LOW]]);
     exit;
   end;
 
-  newres := TConsoleNumbers.EvaluateBoolean(parm1, detailLevel = DL_LOW);
-  if newres <> (detailLevel = DL_LOW) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_LOW);
+  if LNewRes <> (detailLevel = DL_LOW) then
   begin
-    if newres then
+    if LNewRes then
       detailLevel := DL_LOW
     else
       detailLevel := DL_MEDIUM;
@@ -358,20 +402,20 @@ end;
 // R_CmdMediumRes
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdMediumRes(const parm1: string = '');
+class procedure TRendererHires.R_CmdMediumRes(const AParm: string = '');
 var
-  newres: boolean;
+  LNewRes: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: mediumres = %s.'#13#10, [truefalseStrings[detailLevel = DL_MEDIUM]]);
     exit;
   end;
 
-  newres := TConsoleNumbers.EvaluateBoolean(parm1, detailLevel = DL_MEDIUM);
-  if newres <> (detailLevel = DL_MEDIUM) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_MEDIUM);
+  if LNewRes <> (detailLevel = DL_MEDIUM) then
   begin
-    if newres then
+    if LNewRes then
       detailLevel := DL_MEDIUM
     else
       detailLevel := DL_NORMAL;
@@ -385,20 +429,20 @@ end;
 // R_CmdNormalRes
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdNormalRes(const parm1: string = '');
+class procedure TRendererHires.R_CmdNormalRes(const AParm: string = '');
 var
-  newres: boolean;
+  LNewRes: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: normalres = %s.'#13#10, [truefalseStrings[detailLevel = DL_NORMAL]]);
     exit;
   end;
 
-  newres := TConsoleNumbers.EvaluateBoolean(parm1, detailLevel = DL_NORMAL);
-  if newres <> (detailLevel = DL_NORMAL) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_NORMAL);
+  if LNewRes <> (detailLevel = DL_NORMAL) then
   begin
-    if newres then
+    if LNewRes then
       detailLevel := DL_NORMAL
     else
       detailLevel := DL_MEDIUM;
@@ -412,20 +456,20 @@ end;
 // R_CmdHiRes
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdHiRes(const parm1: string = '');
+class procedure TRendererHires.R_CmdHiRes(const AParm: string = '');
 var
-  newres: boolean;
+  LNewRes: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: hires = %s.'#13#10, [truefalseStrings[detailLevel = DL_HIRES]]);
     exit;
   end;
 
-  newres := TConsoleNumbers.EvaluateBoolean(parm1, detailLevel = DL_HIRES);
-  if newres <> (detailLevel = DL_HIRES) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_HIRES);
+  if LNewRes <> (detailLevel = DL_HIRES) then
   begin
-    if newres then
+    if LNewRes then
       detailLevel := DL_HIRES
     else
       detailLevel := DL_NORMAL;
@@ -439,11 +483,11 @@ end;
 // R_CmdUltraRes
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdUltraRes(const parm1: string = '');
+class procedure TRendererHires.R_CmdUltraRes(const AParm: string = '');
 var
-  newres: boolean;
+  LNewRes: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: ultrares = %s.'#13#10, [truefalseStrings[detailLevel = DL_ULTRARES]]);
     if detailLevel = DL_ULTRARES then
@@ -453,10 +497,10 @@ begin
     exit;
   end;
 
-  newres := TConsoleNumbers.EvaluateBoolean(parm1, detailLevel = DL_ULTRARES);
-  if newres <> (detailLevel = DL_ULTRARES) then
+  LNewRes := TConsoleNumbers.EvaluateBoolean(AParm, detailLevel = DL_ULTRARES);
+  if LNewRes <> (detailLevel = DL_ULTRARES) then
   begin
-    if newres then
+    if LNewRes then
       detailLevel := DL_ULTRARES
     else
       detailLevel := DL_HIRES;
@@ -470,31 +514,31 @@ end;
 // R_CmdDetailLevel
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdDetailLevel(const parm1: string = '');
+class procedure TRendererHires.R_CmdDetailLevel(const AParm: string = '');
 var
-  i, newdetail: integer;
-  s_det: string;
+  LIndex, LDetail: integer;
+  LText: string;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: detailLevel = %s.'#13#10, [detailStrings[detailLevel]]);
     exit;
   end;
 
-  s_det := strupper(parm1);
-  newdetail := -1;
-  for i := 0 to DL_NUMRESOLUTIONS - 1 do
-    if s_det = detailStrings[i] then
+  LText := strupper(AParm);
+  LDetail := -1;
+  for LIndex := 0 to DL_NUMRESOLUTIONS - 1 do
+    if LText = detailStrings[LIndex] then
     begin
-      newdetail := i;
+      LDetail := LIndex;
       break;
     end;
 
-  if newdetail = -1 then
-    newdetail := atoi(parm1, detailLevel);
-  if newdetail <> detailLevel then
+  if LDetail = -1 then
+    LDetail := atoi(AParm, detailLevel);
+  if LDetail <> detailLevel then
   begin
-    detailLevel := newdetail;
+    detailLevel := LDetail;
     TRendererMain.R_SetViewSize;
   end;
 
@@ -506,12 +550,12 @@ end;
 // R_CmdFullScreen
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdFullScreen(const parm1: string = '');
+class procedure TRendererHires.R_CmdFullScreen(const AParm: string = '');
 {$IFDEF OPENGL}
 var
-  newfullscreen: boolean;
+  LFullScreen: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: fullscreen = ');
     if fullscreen then
@@ -521,18 +565,18 @@ begin
     exit;
   end;
 
-  newfullscreen := TConsoleNumbers.EvaluateBoolean(parm1, fullscreen);
+  LFullScreen := TConsoleNumbers.EvaluateBoolean(AParm, fullscreen);
 
-  if newfullscreen <> fullscreen then
-    GL_ChangeFullScreen(newfullscreen);
+  if LFullScreen <> fullscreen then
+    GL_ChangeFullScreen(LFullScreen);
   R_CmdFullScreen;
 end;
 {$ELSE}
 var
-  newfullscreen: integer;
-  check: string;
+  LFullScreen: integer;
+  LText: string;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: fullscreen = ');
     if fullscreen = FULLSCREEN_OFF then
@@ -542,16 +586,16 @@ begin
     exit;
   end;
 
-  check := strupper(parm1);
-  if (check = 'EXCLUSIVE') or (check = 'FULLSCREEN_EXCLUSIVE') or (check = '1') then
-    newfullscreen := FULLSCREEN_EXCLUSIVE
-  else if (check = 'SHARED') or (check = 'FULLSCREEN_SHARED') or (check = '0') or (check = 'YES') or (check = 'TRUE') then
-    newfullscreen := FULLSCREEN_SHARED
+  LText := strupper(AParm);
+  if (LText = 'EXCLUSIVE') or (LText = 'FULLSCREEN_EXCLUSIVE') or (LText = '1') then
+    LFullScreen := FULLSCREEN_EXCLUSIVE
+  else if (LText = 'SHARED') or (LText = 'FULLSCREEN_SHARED') or (LText = '0') or (LText = 'YES') or (LText = 'TRUE') then
+    LFullScreen := FULLSCREEN_SHARED
   else
-    newfullscreen := FULLSCREEN_OFF;
+    LFullScreen := FULLSCREEN_OFF;
 
-  if newfullscreen <> fullscreen then
-    I_ChangeFullScreen(newfullscreen);
+  if LFullScreen <> fullscreen then
+    I_ChangeFullScreen(LFullScreen);
   TRendererHires.R_CmdFullScreen;
 end;
 {$ENDIF}
@@ -561,28 +605,28 @@ end;
 // R_CmdExtremeflatfiltering
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdExtremeflatfiltering(const parm1: string = '');
+class procedure TRendererHires.R_CmdExtremeflatfiltering(const AParm: string = '');
 var
-  newflatfiltering: boolean;
-  parm: string;
+  LFiltering: boolean;
+  LText: string;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: extremeflatfiltering = %s.'#13#10, [flatfilteringstrings[extremeflatfiltering]]);
     exit;
   end;
 
-  parm := strupper(parm1);
-  if parm = flatfilteringstrings[true] then
-    newflatfiltering := true
-  else if parm = flatfilteringstrings[false] then
-    newflatfiltering := false
+  LText := strupper(AParm);
+  if LText = flatfilteringstrings[true] then
+    LFiltering := true
+  else if LText = flatfilteringstrings[false] then
+    LFiltering := false
   else
-    newflatfiltering := TConsoleNumbers.EvaluateBoolean(parm1, extremeflatfiltering);
+    LFiltering := TConsoleNumbers.EvaluateBoolean(AParm, extremeflatfiltering);
 
-  if extremeflatfiltering <> newflatfiltering then
+  if extremeflatfiltering <> LFiltering then
   begin
-    extremeflatfiltering := newflatfiltering;
+    extremeflatfiltering := LFiltering;
 {$IFNDEF OPENGL}
     TRendererCacheFlats.R_ResetDS32Cache;
 {$ENDIF}
@@ -595,21 +639,21 @@ end;
 // R_Cmd32bittexturepaletteeffects
 //
 //==============================================================================
-class procedure TRendererHires.R_Cmd32bittexturepaletteeffects(const parm1: string = '');
+class procedure TRendererHires.R_Cmd32bittexturepaletteeffects(const AParm: string = '');
 var
-  new_32bittexturepaletteeffects: boolean;
+  LEffects: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: 32bittexturepaletteeffects = %s.'#13#10, [truefalseStrings[dc_32bittexturepaletteeffects]]);
     exit;
   end;
 
- new_32bittexturepaletteeffects := TConsoleNumbers.EvaluateBoolean(parm1, dc_32bittexturepaletteeffects);
+ LEffects := TConsoleNumbers.EvaluateBoolean(AParm, dc_32bittexturepaletteeffects);
 
-  if dc_32bittexturepaletteeffects <> new_32bittexturepaletteeffects then
+  if dc_32bittexturepaletteeffects <> LEffects then
   begin
-    dc_32bittexturepaletteeffects := new_32bittexturepaletteeffects;
+    dc_32bittexturepaletteeffects := LEffects;
 {$IFNDEF OPENGL}
     R_Reset32Cache;
 {$ENDIF}
@@ -622,21 +666,21 @@ end;
 // R_CmdUseExternalTextures
 //
 //==============================================================================
-class procedure TRendererHires.R_CmdUseExternalTextures(const parm1: string = '');
+class procedure TRendererHires.R_CmdUseExternalTextures(const AParm: string = '');
 var
-  new_useexternaltextures: boolean;
+  LExternal: boolean;
 begin
-  if parm1 = '' then
+  if AParm = '' then
   begin
     printf('Current setting: useexternaltextures = %s.'#13#10, [truefalseStrings[useexternaltextures]]);
     exit;
   end;
 
-  new_useexternaltextures := TConsoleNumbers.EvaluateBoolean(parm1, useexternaltextures);
+  LExternal := TConsoleNumbers.EvaluateBoolean(AParm, useexternaltextures);
 
-  if useexternaltextures <> new_useexternaltextures then
+  if useexternaltextures <> LExternal then
   begin
-    useexternaltextures := new_useexternaltextures;
+    useexternaltextures := LExternal;
 {$IFDEF OPENGL}
     gld_ClearTextureMemory;
 {$ELSE}
@@ -652,29 +696,29 @@ end;
 ////////////////////////////////////////////////////////////////////////////////
 //
 //==============================================================================
-class function TRendererHires.R_ColorAdd(const c1, c2: LongWord): LongWord; register;
+class function TRendererHires.R_ColorAdd(const AColor1, AColor2: LongWord): LongWord; register;
 var
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  r, g, b: LongWord;
+  LRed1, LGreen1, LBlue1: byte;
+  LRed2, LGreen2, LBlue2: byte;
+  LRed, LGreen, LBlue: LongWord;
 begin
-  r1 := c1;
-  g1 := c1 shr 8;
-  b1 := c1 shr 16;
-  r2 := c2;
-  g2 := c2 shr 8;
-  b2 := c2 shr 16;
+  LRed1 := AColor1;
+  LGreen1 := AColor1 shr 8;
+  LBlue1 := AColor1 shr 16;
+  LRed2 := AColor2;
+  LGreen2 := AColor2 shr 8;
+  LBlue2 := AColor2 shr 16;
 
-  r := r1 + r2;
-  if r > 255 then
-    r := 255;
-  g := g1 + g2;
-  if g > 255 then
-    g := 255;
-  b := b1 + b2;
-  if b > 255 then
-    b := 255;
-  result := r + g shl 8 + b shl 16;
+  LRed := LRed1 + LRed2;
+  if LRed > 255 then
+    LRed := 255;
+  LGreen := LGreen1 + LGreen2;
+  if LGreen > 255 then
+    LGreen := 255;
+  LBlue := LBlue1 + LBlue2;
+  if LBlue > 255 then
+    LBlue := 255;
+  result := LRed + LGreen shl 8 + LBlue shl 16;
 end;
 
 //==============================================================================
@@ -682,32 +726,32 @@ end;
 // R_ColorSubtract
 //
 //==============================================================================
-class function TRendererHires.R_ColorSubtract(const c1, c2: LongWord): LongWord; register;
+class function TRendererHires.R_ColorSubtract(const AColor1, AColor2: LongWord): LongWord; register;
 var
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  r, g, b: LongWord;
+  LRed1, LGreen1, LBlue1: byte;
+  LRed2, LGreen2, LBlue2: byte;
+  LRed, LGreen, LBlue: LongWord;
 begin
-  r1 := c1;
-  g1 := c1 shr 8;
-  b1 := c1 shr 16;
-  r2 := c2;
-  g2 := c2 shr 8;
-  b2 := c2 shr 16;
+  LRed1 := AColor1;
+  LGreen1 := AColor1 shr 8;
+  LBlue1 := AColor1 shr 16;
+  LRed2 := AColor2;
+  LGreen2 := AColor2 shr 8;
+  LBlue2 := AColor2 shr 16;
 
-  if r2 >= r1 then
-    r := 0
+  if LRed2 >= LRed1 then
+    LRed := 0
   else
-    r := r1 - r2;
-  if g2 >= g1 then
-    g := 0
+    LRed := LRed1 - LRed2;
+  if LGreen2 >= LGreen1 then
+    LGreen := 0
   else
-    g := g1 - g2;
-  if b2 >= b1 then
-    b := 0
+    LGreen := LGreen1 - LGreen2;
+  if LBlue2 >= LBlue1 then
+    LBlue := 0
   else
-    b := b1 - b2;
-  result := r + g shl 8 + b shl 16;
+    LBlue := LBlue1 - LBlue2;
+  result := LRed + LGreen shl 8 + LBlue shl 16;
 end;
 
 //==============================================================================
@@ -715,23 +759,23 @@ end;
 // R_ColorMean
 //
 //==============================================================================
-class function TRendererHires.R_ColorMean(const c1, c2: LongWord): LongWord; register;
+class function TRendererHires.R_ColorMean(const AColor1, AColor2: LongWord): LongWord; register;
 var
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  r, g, b: LongWord;
+  LRed1, LGreen1, LBlue1: byte;
+  LRed2, LGreen2, LBlue2: byte;
+  LRed, LGreen, LBlue: LongWord;
 begin
-  r1 := c1;
-  g1 := c1 shr 8;
-  b1 := c1 shr 16;
-  r2 := c2;
-  g2 := c2 shr 8;
-  b2 := c2 shr 16;
+  LRed1 := AColor1;
+  LGreen1 := AColor1 shr 8;
+  LBlue1 := AColor1 shr 16;
+  LRed2 := AColor2;
+  LGreen2 := AColor2 shr 8;
+  LBlue2 := AColor2 shr 16;
 
-  r := (r1 + r2) shr 1;
-  g := (g1 + g2) shr 1;
-  b := (b1 + b2) shr 1;
-  result := r + g shl 8 + b shl 16;
+  LRed := (LRed1 + LRed2) shr 1;
+  LGreen := (LGreen1 + LGreen2) shr 1;
+  LBlue := (LBlue1 + LBlue2) shr 1;
+  result := LRed + LGreen shl 8 + LBlue shl 16;
 end;
 
 //==============================================================================
@@ -743,25 +787,25 @@ end;
 // If factor = FRACUNIT returns c2.
 //
 //==============================================================================
-class function TRendererHires.R_ColorAverage(const c1, c2: LongWord; const factor: fixed_t): LongWord;
+class function TRendererHires.R_ColorAverage(const AColor1, AColor2: LongWord; const AFactor: fixed_t): LongWord;
 var
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  r, g, b: LongWord;
-  factor1: fixed_t;
+  LRed1, LGreen1, LBlue1: byte;
+  LRed2, LGreen2, LBlue2: byte;
+  LRed, LGreen, LBlue: LongWord;
+  LFactor1: fixed_t;
 begin
-  r1 := c1;
-  g1 := c1 shr 8;
-  b1 := c1 shr 16;
-  r2 := c2;
-  g2 := c2 shr 8;
-  b2 := c2 shr 16;
+  LRed1 := AColor1;
+  LGreen1 := AColor1 shr 8;
+  LBlue1 := AColor1 shr 16;
+  LRed2 := AColor2;
+  LGreen2 := AColor2 shr 8;
+  LBlue2 := AColor2 shr 16;
 
-  factor1 := FRACUNIT - 1 - factor;
-  r := ((r2 * factor) + (r1 * factor1)) shr FRACBITS;
-  g := ((g2 * factor) + (g1 * factor1)) shr FRACBITS;
-  b := ((b2 * factor) + (b1 * factor1)) and $FF0000;
-  result := r + g shl 8 + b;
+  LFactor1 := FRACUNIT - 1 - AFactor;
+  LRed := ((LRed2 * AFactor) + (LRed1 * LFactor1)) shr FRACBITS;
+  LGreen := ((LGreen2 * AFactor) + (LGreen1 * LFactor1)) shr FRACBITS;
+  LBlue := ((LBlue2 * AFactor) + (LBlue1 * LFactor1)) and $FF0000;
+  result := LRed + LGreen shl 8 + LBlue;
 end;
 
 //==============================================================================
@@ -769,22 +813,22 @@ end;
 // R_ColorMidAverage
 //
 //==============================================================================
-class function TRendererHires.R_ColorMidAverage(const c1, c2: LongWord): LongWord;
+class function TRendererHires.R_ColorMidAverage(const AColor1, AColor2: LongWord): LongWord;
 var
-  r1, g1, b1: byte;
-  r2, g2, b2: byte;
-  r, g, b: LongWord;
+  LRed1, LGreen1, LBlue1: byte;
+  LRed2, LGreen2, LBlue2: byte;
+  LRed, LGreen, LBlue: LongWord;
 begin
-  r1 := c1;
-  g1 := c1 shr 8;
-  b1 := c1 shr 16;
-  r2 := c2;
-  g2 := c2 shr 8;
-  b2 := c2 shr 16;
-  r := (r1 + r2) shr 1;
-  g := (g1 + g2) shr 1;
-  b := (b1 + b2) shr 1;
-  result := r + g shl 8 + b shl 16;
+  LRed1 := AColor1;
+  LGreen1 := AColor1 shr 8;
+  LBlue1 := AColor1 shr 16;
+  LRed2 := AColor2;
+  LGreen2 := AColor2 shr 8;
+  LBlue2 := AColor2 shr 16;
+  LRed := (LRed1 + LRed2) shr 1;
+  LGreen := (LGreen1 + LGreen2) shr 1;
+  LBlue := (LBlue1 + LBlue2) shr 1;
+  result := LRed + LGreen shl 8 + LBlue shl 16;
 end;
 
 //==============================================================================
@@ -796,18 +840,18 @@ end;
 // If lfactor is equal to FRACUNIT - 1 returns the input color c.
 //
 //==============================================================================
-class function TRendererHires.R_ColorLight(const c: LongWord; const lfactor: fixed_t): LongWord;
+class function TRendererHires.R_ColorLight(const AColor: LongWord; const ALight: fixed_t): LongWord;
 var
-  r1, g1, b1: byte;
-  r, g, b: LongWord;
+  LRed1, LGreen1, LBlue1: byte;
+  LRed, LGreen, LBlue: LongWord;
 begin
-  r1 := c;
-  g1 := c shr 8;
-  b1 := c shr 16;
-  r := (r1 * lfactor) shr FRACBITS;
-  g := (g1 * lfactor) shr FRACBITS;
-  b := (b1 * lfactor) shr FRACBITS;
-  result := r + g shl 8 + b shl 16;
+  LRed1 := AColor;
+  LGreen1 := AColor shr 8;
+  LBlue1 := AColor shr 16;
+  LRed := (LRed1 * ALight) shr FRACBITS;
+  LGreen := (LGreen1 * ALight) shr FRACBITS;
+  LBlue := (LBlue1 * ALight) shr FRACBITS;
+  result := LRed + LGreen shl 8 + LBlue shl 16;
 end;
 
 {$IFNDEF OPENGL}
@@ -819,18 +863,18 @@ end;
 //==============================================================================
 class procedure TRendererHires.R_CalcHiResTables_SingleThread;
 var
-  i, j, k: integer;
-  vpli, vplj: PLongWord;
-  hrtp: PLongWord;
+  LIndex, LColumn, LShade: integer;
+  LSource, LTarget: PLongWord;
+  LTable: PLongWord;
 
-  c1, c2: LongWord;
-  r1, g1, b1,
-  r2, g2, b2: byte;
-  r, g, b: LongWord;
-  rA, gA, bA: fixed_t;
-  factor1, factor2: fixed_t;
-  vplc: LongWord;
-  cf2: array[0..255] of integer;
+  LColor1, LColor2: LongWord;
+  LRed1, LGreen1, LBlue1,
+  LRed2, LGreen2, LBlue2: byte;
+  LRed, LGreen, LBlue: LongWord;
+  LRedBase, LGreenBase, LBlueBase: fixed_t;
+  LFactor1, LFactor2: fixed_t;
+  LColor: LongWord;
+  LScaled: array[0..255] of integer;
 begin
   if not recalctables32needed then
     exit;
@@ -838,31 +882,30 @@ begin
   if videomode = vm8bit then
     exit;
 
+  TRendererHiresLocal.R_SelectHiResPalette;
+
   R_Reset32Cache;
 
-  for i := 0 to NUMCOLORMAPS * 256 - 1 do
+  for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
-    colormaps32[i] := curpal[colormaps[i]];
-    fog_colormaps32[i] := curpal[fog_colormaps[i]]; // JVAL: Mars fog sectors
+    colormaps32[LIndex] := curpal[colormaps[LIndex]];
+    fog_colormaps32[LIndex] := curpal[fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
   end;
 
-  hrtp := @hirestable[0, 0, 0];
+  LTable := @hirestable[0, 0, 0];
 
-  vpli :=
-{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
-{$ELSE}@videopal[0]
-{$ENDIF};
-  for i := 0 to 255 do
+  LSource := PLongWord(hires_palette);
+  for LIndex := 0 to 255 do
   begin
-    vplc := vpli^;
+    LColor := LSource^;
     {$UNDEF LASTLOOP}
 {$IFDEF NO_INLINE_LOOPS}
-    for j := 0 to 255 do
+    for LColumn := 0 to 255 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
     end;
 {$ELSE}
-    for j := 0 to 3 do
+    for LColumn := 0 to 3 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
       {$I R_CalcHiResTables_Loop1.inc}
@@ -930,41 +973,35 @@ begin
       {$I R_CalcHiResTables_Loop1.inc}
     end;
 {$ENDIF}
-    inc(vpli);
+    inc(LSource);
   end;
 
-  for k := 1 to DC_HIRESFACTOR - 1 do
+  for LShade := 1 to DC_HIRESFACTOR - 1 do
   begin
-    vpli :=
-{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
-{$ELSE}@videopal[0]
-{$ENDIF};
-    factor2 := k shl (FRACBITS - DC_HIRESBITS);
-    factor1 := (FRACUNIT - 1) - factor2;
-    for i := 0 to 255 do
-      cf2[i] := i * factor2;
-    for i := 0 to 255 do
+    LSource := PLongWord(hires_palette);
+    LFactor2 := LShade shl (FRACBITS - DC_HIRESBITS);
+    LFactor1 := (FRACUNIT - 1) - LFactor2;
+    for LIndex := 0 to 255 do
+      LScaled[LIndex] := LIndex * LFactor2;
+    for LIndex := 0 to 255 do
     begin
-      c1 := vpli^;
-      r1 := c1;
-      g1 := c1 shr 8;
-      b1 := c1 shr 16;
-      rA := r1 * factor1;
-      gA := g1 * factor1;
-      bA := b1 * factor1;
+      LColor1 := LSource^;
+      LRed1 := LColor1;
+      LGreen1 := LColor1 shr 8;
+      LBlue1 := LColor1 shr 16;
+      LRedBase := LRed1 * LFactor1;
+      LGreenBase := LGreen1 * LFactor1;
+      LBlueBase := LBlue1 * LFactor1;
 
-      vplj :=
-{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
-{$ELSE}@videopal[0]
-{$ENDIF};
+      LTarget := PLongWord(hires_palette);
       {$UNDEF LASTLOOP}
 {$IFDEF NO_INLINE_LOOPS}
-      for j := 0 to 255 do
+      for LColumn := 0 to 255 do
       begin
         {$I R_CalcHiResTables_Loop1.inc}
       end;
 {$ELSE}
-      for j := 0 to 3 do
+      for LColumn := 0 to 3 do
       begin
         {$I R_CalcHiResTables_Loop2.inc}
         {$I R_CalcHiResTables_Loop2.inc}
@@ -1032,7 +1069,7 @@ begin
         {$I R_CalcHiResTables_Loop2.inc}
       end;
 {$ENDIF}
-      inc(vpli);
+      inc(LSource);
     end;
   end;
 
@@ -1044,38 +1081,35 @@ end;
 // R_CalcHiResTables_thr1x8
 //
 //==============================================================================
-class function TRendererHiresLocal.R_CalcHiResTables_thr1x8(foo: pointer): integer; stdcall;
+class function TRendererHiresLocal.R_CalcHiResTables_thr1x8(AParameter: pointer): integer; stdcall;
 var
-  i, j: integer;
-  vpli: PLongWord;
-  hrtp: PLongWord;
-  vplc: LongWord;
+  LIndex, LColumn: integer;
+  LSource: PLongWord;
+  LTable: PLongWord;
+  LColor: LongWord;
 begin
   R_Reset32Cache;
 
-  for i := 0 to NUMCOLORMAPS * 256 - 1 do
+  for LIndex := 0 to NUMCOLORMAPS * 256 - 1 do
   begin
-    colormaps32[i] := curpal[colormaps[i]];
-    fog_colormaps32[i] := curpal[fog_colormaps[i]]; // JVAL: Mars fog sectors
+    colormaps32[LIndex] := curpal[colormaps[LIndex]];
+    fog_colormaps32[LIndex] := curpal[fog_colormaps[LIndex]]; // JVAL: Mars fog sectors
   end;
 
-  hrtp := @hirestable[0, 0, 0];
+  LTable := @hirestable[0, 0, 0];
 
-  vpli :=
-{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
-{$ELSE}@videopal[0]
-{$ENDIF};
-  for i := 0 to 255 do
+  LSource := PLongWord(hires_palette);
+  for LIndex := 0 to 255 do
   begin
-    vplc := vpli^;
+    LColor := LSource^;
     {$UNDEF LASTLOOP}
 {$IFDEF NO_INLINE_LOOPS}
-    for j := 0 to 255 do
+    for LColumn := 0 to 255 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
     end;
 {$ELSE}
-    for j := 0 to 3 do
+    for LColumn := 0 to 3 do
     begin
       {$I R_CalcHiResTables_Loop1.inc}
       {$I R_CalcHiResTables_Loop1.inc}
@@ -1143,7 +1177,7 @@ begin
       {$I R_CalcHiResTables_Loop1.inc}
     end;
 {$ENDIF}
-    inc(vpli);
+    inc(LSource);
   end;
   result := 0;
 end;
@@ -1153,52 +1187,46 @@ end;
 // R_CalcHiResTables_thr2x8
 //
 //==============================================================================
-class function TRendererHiresLocal.R_CalcHiResTables_thr2x8(foo: pointer): integer; stdcall;
+class function TRendererHiresLocal.R_CalcHiResTables_thr2x8(AParameter: pointer): integer; stdcall;
 var
-  i, j, k: integer;
-  vpli, vplj: PLongWord;
-  hrtp: PLongWord;
+  LIndex, LColumn, LShade: integer;
+  LSource, LTarget: PLongWord;
+  LTable: PLongWord;
 
-  c1, c2: LongWord;
-  r1, g1, b1,
-  r2, g2, b2: byte;
-  r, g, b: LongWord;
-  rA, gA, bA: fixed_t;
-  factor1, factor2: fixed_t;
-  cf2: array[0..255] of integer;
+  LColor1, LColor2: LongWord;
+  LRed1, LGreen1, LBlue1,
+  LRed2, LGreen2, LBlue2: byte;
+  LRed, LGreen, LBlue: LongWord;
+  LRedBase, LGreenBase, LBlueBase: fixed_t;
+  LFactor1, LFactor2: fixed_t;
+  LScaled: array[0..255] of integer;
 begin
-  k := PInteger(foo)^;
-  hrtp := @hirestable[k, 0, 0];
-  vpli :=
-{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
-{$ELSE}@videopal[0]
-{$ENDIF};
-  factor2 := k shl (FRACBITS - DC_HIRESBITS);
-  factor1 := (FRACUNIT - 1) - factor2;
-  for i := 0 to 255 do
-    cf2[i] := i * factor2;
-  for i := 0 to 255 do
+  LShade := PInteger(AParameter)^;
+  LTable := @hirestable[LShade, 0, 0];
+  LSource := PLongWord(hires_palette);
+  LFactor2 := LShade shl (FRACBITS - DC_HIRESBITS);
+  LFactor1 := (FRACUNIT - 1) - LFactor2;
+  for LIndex := 0 to 255 do
+    LScaled[LIndex] := LIndex * LFactor2;
+  for LIndex := 0 to 255 do
   begin
-    c1 := vpli^;
-    r1 := c1;
-    g1 := c1 shr 8;
-    b1 := c1 shr 16;
-    rA := r1 * factor1;
-    gA := g1 * factor1;
-    bA := b1 * factor1;
+    LColor1 := LSource^;
+    LRed1 := LColor1;
+    LGreen1 := LColor1 shr 8;
+    LBlue1 := LColor1 shr 16;
+    LRedBase := LRed1 * LFactor1;
+    LGreenBase := LGreen1 * LFactor1;
+    LBlueBase := LBlue1 * LFactor1;
 
-    vplj :=
-{$IFDEF DOOM_OR_STRIFE}@cvideopal[0]
-{$ELSE}@videopal[0]
-{$ENDIF};
+    LTarget := PLongWord(hires_palette);
     {$UNDEF LASTLOOP}
 {$IFDEF NO_INLINE_LOOPS}
-    for j := 0 to 255 do
+    for LColumn := 0 to 255 do
     begin
       {$I R_CalcHiResTables_Loop2.inc}
     end;
 {$ELSE}
-    for j := 0 to 3 do
+    for LColumn := 0 to 3 do
     begin
       {$I R_CalcHiResTables_Loop2.inc}
       {$I R_CalcHiResTables_Loop2.inc}
@@ -1266,7 +1294,7 @@ begin
       {$I R_CalcHiResTables_Loop2.inc}
     end;
 {$ENDIF}
-    inc(vpli);
+    inc(LSource);
   end;
   result := 0;
 end;
@@ -1276,13 +1304,13 @@ end;
 // R_CalcHiResTables_thr1x4
 //
 //==============================================================================
-class function TRendererHiresLocal.R_CalcHiResTables_thr1x4(foo: pointer): integer; stdcall;
+class function TRendererHiresLocal.R_CalcHiResTables_thr1x4(AParameter: pointer): integer; stdcall;
 var
-  a: integer;
+  LShade: integer;
 begin
   R_CalcHiResTables_thr1x8(nil);
-  a := 1;
-  R_CalcHiResTables_thr2x8(@a);
+  LShade := 1;
+  R_CalcHiResTables_thr2x8(@LShade);
   result := 0;
 end;
 
@@ -1291,14 +1319,14 @@ end;
 // R_CalcHiResTables_thr2x4
 //
 //==============================================================================
-class function TRendererHiresLocal.R_CalcHiResTables_thr2x4(foo: pointer): integer; stdcall;
+class function TRendererHiresLocal.R_CalcHiResTables_thr2x4(AParameter: pointer): integer; stdcall;
 var
-  a: integer;
+  LShade: integer;
 begin
-  a := 2;
-  R_CalcHiResTables_thr2x8(@a);
-  a := 3;
-  R_CalcHiResTables_thr2x8(@a);
+  LShade := 2;
+  R_CalcHiResTables_thr2x8(@LShade);
+  LShade := 3;
+  R_CalcHiResTables_thr2x8(@LShade);
   result := 0;
 end;
 
@@ -1307,14 +1335,14 @@ end;
 // R_CalcHiResTables_thr3x4
 //
 //==============================================================================
-class function TRendererHiresLocal.R_CalcHiResTables_thr3x4(foo: pointer): integer; stdcall;
+class function TRendererHiresLocal.R_CalcHiResTables_thr3x4(AParameter: pointer): integer; stdcall;
 var
-  a: integer;
+  LShade: integer;
 begin
-  a := 4;
-  R_CalcHiResTables_thr2x8(@a);
-  a := 5;
-  R_CalcHiResTables_thr2x8(@a);
+  LShade := 4;
+  R_CalcHiResTables_thr2x8(@LShade);
+  LShade := 5;
+  R_CalcHiResTables_thr2x8(@LShade);
   result := 0;
 end;
 
@@ -1323,14 +1351,14 @@ end;
 // R_CalcHiResTables_thr4x4
 //
 //==============================================================================
-class function TRendererHiresLocal.R_CalcHiResTables_thr4x4(foo: pointer): integer; stdcall;
+class function TRendererHiresLocal.R_CalcHiResTables_thr4x4(AParameter: pointer): integer; stdcall;
 var
-  a: integer;
+  LShade: integer;
 begin
-  a := 6;
-  R_CalcHiResTables_thr2x8(@a);
-  a := 7;
-  R_CalcHiResTables_thr2x8(@a);
+  LShade := 6;
+  R_CalcHiResTables_thr2x8(@LShade);
+  LShade := 7;
+  R_CalcHiResTables_thr2x8(@LShade);
   result := 0;
 end;
 
@@ -1341,8 +1369,8 @@ end;
 //==============================================================================
 class procedure TRendererHires.R_CalcHiResTables_MultiThread;
 var
-  k: integer;
-  A: array[1..DC_HIRESFACTOR - 1] of integer;
+  LShade: integer;
+  LShades: array[1..DC_HIRESFACTOR - 1] of integer;
 begin
   if not recalctables32needed then
     exit;
@@ -1350,19 +1378,21 @@ begin
   if videomode = vm8bit then
     exit;
 
+  TRendererHiresLocal.R_SelectHiResPalette;
+
   if I_GetNumCPUs >= 8 then
   begin
-    for k := 1 to DC_HIRESFACTOR - 1 do
-      A[k] := k;
+    for LShade := 1 to DC_HIRESFACTOR - 1 do
+      LShades[LShade] := LShade;
     MT_Execute8(
       @TRendererHiresLocal.R_CalcHiResTables_thr1x8, nil,
-      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @A[1],
-      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @A[2],
-      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @A[3],
-      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @A[4],
-      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @A[5],
-      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @A[6],
-      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @A[7]
+      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[1],
+      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[2],
+      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[3],
+      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[4],
+      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[5],
+      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[6],
+      @TRendererHiresLocal.R_CalcHiResTables_thr2x8, @LShades[7]
     );
   end
   else
@@ -1395,61 +1425,56 @@ end;
 // R_SetPalette
 //
 //==============================================================================
-class procedure TRendererHires.R_SetPalette(palette: integer);
+class procedure TRendererHires.R_SetPalette(APalette: integer);
 var
-  r_extra_red: LongWord;
-  r_extra_green: LongWord;
-  r_extra_blue: LongWord;
+  LExtraRed: LongWord;
+  LExtraGreen: LongWord;
+  LExtraBlue: LongWord;
 begin
 {$IFNDEF OPENGL}
-  cur_pal_index := palette;
+  cur_pal_index := APalette;
 {$ENDIF}
-  if palette > 0 then
+  if APalette > 0 then
   begin
-    if palette <= 8 then
+    if APalette <= 8 then
     begin
-      r_extra_red := palette * 24;
-      r_extra_green := 0;
-      r_extra_blue := 0;
+      LExtraRed := APalette * 24;
+      LExtraGreen := 0;
+      LExtraBlue := 0;
     end
-    else if palette <= 12 then
+    else if APalette <= 12 then
     begin
-      palette := palette - 8;
-      r_extra_red := palette * 32;
-      r_extra_green := palette * 25;
-      r_extra_blue := palette * 8;
+      APalette := APalette - 8;
+      LExtraRed := APalette * 32;
+      LExtraGreen := APalette * 25;
+      LExtraBlue := APalette * 8;
     end
-    else
-{$IFDEF HEXEN} if palette = 13 then
-{$ENDIF}
+    else if (APalette = 13) or not TRendererData.R_RendererProfile.HasPoisonAndIcePalettes then
     begin
-      r_extra_red := 32;
-      r_extra_green := 80;
-      r_extra_blue := 0;
+      LExtraRed := 32;
+      LExtraGreen := 80;
+      LExtraBlue := 0;
     end
-{$IFDEF HEXEN}
-    else if palette < 21 then
+    else if APalette < 21 then
     begin
-      palette := palette - 13;
-      r_extra_red := 0;
-      r_extra_green := palette * 24;
-      r_extra_blue := 0;
+      APalette := APalette - 13;
+      LExtraRed := 0;
+      LExtraGreen := APalette * 24;
+      LExtraBlue := 0;
     end
-    else if palette = 21 then
+    else if APalette = 21 then
     begin
-      r_extra_red := 0;
-      r_extra_green := 0;
-      r_extra_blue := 128;
+      LExtraRed := 0;
+      LExtraGreen := 0;
+      LExtraBlue := 128;
     end
     else
     begin
-      r_extra_red := 0;
-      r_extra_green := 0;
-      r_extra_blue := 0;
-    end
-{$ENDIF}
-    ;
-    pal_color := r_extra_red shl 16 + r_extra_green shl 8 + r_extra_blue;
+      LExtraRed := 0;
+      LExtraGreen := 0;
+      LExtraBlue := 0;
+    end;
+    pal_color := LExtraRed shl 16 + LExtraGreen shl 8 + LExtraBlue;
   end
   else
     pal_color := 0;

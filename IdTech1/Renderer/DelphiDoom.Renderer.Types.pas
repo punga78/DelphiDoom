@@ -193,6 +193,13 @@ type
     CompositeSkipsNonPatches: Boolean;
     /// <summary>A flat is first searched among the lumps marked as floor, not between F_START and F_END (Strife)</summary>
     FlatsByFloorMarker: Boolean;
+    /// <summary>
+    ///   The high detail colour tables are made of the gamma corrected palette and not of the screen palette
+    ///   (Doom, Strife)
+    /// </summary>
+    HiResFromCorrectedPalette: Boolean;
+    /// <summary>After the pickup palettes there are the poison and the ice palettes (Hexen)</summary>
+    HasPoisonAndIcePalettes: Boolean;
   end;
   /// <summary>A sprite to sort: the number that orders it (its scale) and the sprite itself</summary>
   TRendererSortItem = record
