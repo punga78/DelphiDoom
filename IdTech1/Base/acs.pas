@@ -24,9 +24,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit acs;
+{$I Doom32.inc}
 
 interface
 
@@ -36,7 +35,18 @@ interface
 // True if the lump is the text of an ACS script (SCRIPT or SCRIPTS)
 //
 //==============================================================================
-function acc_isscriptlump(const lump: integer): boolean;
+function acc_isscriptlump(const ALump: integer): boolean;
+
+type
+  /// <summary>
+  ///   The routines of the unit acs as static methods with the names of the old free routines (issue #266): no virtual call
+  ///   and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  TAcsLumpRoutines = class sealed
+  public
+    /// <summary>True when the lump is the text of an ACS script (SCRIPT or SCRIPTS)</summary>
+    class function acc_isscriptlump(const ALump: integer): boolean; static;
+  end;
 
 implementation
 
@@ -49,15 +59,20 @@ uses
 // acc_isscriptlump
 //
 //==============================================================================
-function acc_isscriptlump(const lump: integer): boolean;
+class function TAcsLumpRoutines.acc_isscriptlump(const ALump: integer): boolean;
 begin
-  if IsIntegerInRange(lump, 0, TWadRoutines.W_NumLumps - 1) then
-    if (TWadRoutines.W_GetNameForNum(lump) = 'SCRIPT') or (TWadRoutines.W_GetNameForNum(lump) = 'SCRIPTS') then
+  if IsIntegerInRange(ALump, 0, TWadRoutines.W_NumLumps - 1) then
+    if (TWadRoutines.W_GetNameForNum(ALump) = 'SCRIPT') or (TWadRoutines.W_GetNameForNum(ALump) = 'SCRIPTS') then
     begin
-      Result := TWadRoutines.W_LumpLength(lump) > 8;
+      Result := TWadRoutines.W_LumpLength(ALump) > 8;
       Exit;
     end;
   Result := False;
+end;
+
+function acc_isscriptlump(const ALump: integer): boolean;
+begin
+  Result := TAcsLumpRoutines.acc_isscriptlump(ALump);
 end;
 
 end.
