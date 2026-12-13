@@ -31,11 +31,17 @@
 //
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit radix_pilot;
 
+{$I Doom32.inc}
+
 interface
+
+uses
+  d_player,
+  d_think,
+  p_mobj_h,
+  radix_playerstate;
 
 //==============================================================================
 //
@@ -52,13 +58,46 @@ var
   // Rad-X): the debriefing takes them from the "proficient flying" mark
   radixwallhits: array[0..3] of integer;
 
+type
+  radixpilot_t = record  // stile-ok: S05, S06 historic record beside the class of the routines
+    thinker: thinker_t;
+  end;
+  Pradixpilot_t = ^radixpilot_t;
+
+  // the body a craft had at the end of the tic before
+  pilotlastmove_t = record  // stile-ok: S05, S06 historic record beside the class of the routines
+    mo: Pmobj_t;
+  end;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic records of the unit
+  TRadixPilotRoutines = class sealed
+  strict private
+    class procedure RX_PilotStartup(const APnum: integer; const AP: Pplayer_t); static;
+    class procedure RX_PlayerBecomesCraft(const AP: Pplayer_t); static;
+    class procedure RX_PilotFly(const AP: Pplayer_t; const ARp: Pradixplayer_t); static;
+    class procedure RX_PilotControls(const AP: Pplayer_t; const ARp: Pradixplayer_t); static;
+    class procedure RX_PilotFindsSecret(const AP: Pplayer_t); static;
+    class procedure T_RadixPilot(APilot: Pradixpilot_t); static;
+
+  public
+    /// <summary>
+    ///   Adds the thinker of the crafts to the level that has just been loaded, or to
+    ///   the one of a saved game that the engine has just read; nothing when the level
+    ///   already has it
+    /// </summary>
+    class procedure RX_SpawnPilotThinker; static;
+  end;
+
 implementation
 
 uses
   d_delphi,
   doomdef,
-  d_player,
-  d_think,
   d_ticcmd,
   d_englsh,
   g_game,
@@ -67,12 +106,10 @@ uses
   tables,
   p_genlin,
   p_map,
-  p_mobj_h,
   p_tick,
   r_defs,
   r_main,
   z_zone,
-  radix_playerstate,
   radix_pickups,
   radix_weapons,
   radix_controls,
@@ -83,22 +120,16 @@ uses
   DelphiDoom.Radix.Flight.Model,
   DelphiDoom.Radix.Messages;
 
-type
-  radixpilot_t = record
-    thinker: thinker_t;
-  end;
-  Pradixpilot_t = ^radixpilot_t;
-
-  // the body a craft had at the end of the tic before
-  pilotlastmove_t = record
-    mo: Pmobj_t;
-  end;
-
 const
   STARTUPMESSAGETICS = 2;
 
 var
   pilotlastmoves: array[0..MAXPLAYERS - 1] of pilotlastmove_t;
+
+procedure RX_SpawnPilotThinker;
+begin
+  TRadixPilotRoutines.RX_SpawnPilotThinker;
+end;
 
 //==============================================================================
 //
@@ -108,15 +139,15 @@ var
 // (P_SpawnPlayer of Rad-X)
 //
 //==============================================================================
-procedure RX_PilotStartup(const pnum: integer; const p: Pplayer_t);
+class procedure TRadixPilotRoutines.RX_PilotStartup(const APnum: integer; const AP: Pplayer_t);
 var
-  last: ^pilotlastmove_t;
+  LLast: ^pilotlastmove_t;
 begin
-  last := @pilotlastmoves[pnum];
+  LLast := @pilotlastmoves[APnum];
   // a saved game that is loaded has a new body too, later in the level
-  if (last.mo <> p.mo) and (TTickState.LevelTime <= STARTUPMESSAGETICS) then
-    p._message := ShortString(TRadixMessages.StartUp(TGameSession.GameEpisode, TGameSession.GameMap));
-  last.mo := p.mo;
+  if (LLast.mo <> AP.mo) and (TTickState.LevelTime <= STARTUPMESSAGETICS) then
+    AP._message := ShortString(TRadixMessages.StartUp(TGameSession.GameEpisode, TGameSession.GameMap));
+  LLast.mo := AP.mo;
 end;
 
 //==============================================================================
@@ -125,25 +156,25 @@ end;
 // What G_PlayerReborn of Rad-X gave to a new pilot
 //
 //==============================================================================
-procedure RX_PlayerBecomesCraft(const p: Pplayer_t);
+class procedure TRadixPilotRoutines.RX_PlayerBecomesCraft(const AP: Pplayer_t);
 var
-  i: integer;
+  LIndex: integer;
 begin
-  RX_ResetPlayerState(p);
-  p.armorpoints := PLAYERSPAWNARMOR;
-  p.armortype := p.armorpoints div 100;
+  RX_ResetPlayerState(AP);
+  AP.armorpoints := PLAYERSPAWNARMOR;
+  AP.armortype := AP.armorpoints div 100;
   // the neutron cannons are the first weapon (the slot of the fist of Doom) and need no ammo
-  for i := 0 to Ord(NUMWEAPONS) - 1 do
-    p.weaponowned[i] := 0;
-  p.weaponowned[Ord(rwp_neutroncannons)] := 1;
-  p.readyweapon := weapontype_t(Ord(rwp_neutroncannons));
-  p.pendingweapon := weapontype_t(Ord(rwp_neutroncannons));
-  for i := 0 to Ord(NUMAMMO) - 1 do
-    p.ammo[i] := 0;
+  for LIndex := 0 to Ord(NUMWEAPONS) - 1 do
+    AP.weaponowned[LIndex] := 0;
+  AP.weaponowned[Ord(rwp_neutroncannons)] := 1;
+  AP.readyweapon := weapontype_t(Ord(rwp_neutroncannons));
+  AP.pendingweapon := weapontype_t(Ord(rwp_neutroncannons));
+  for LIndex := 0 to Ord(NUMAMMO) - 1 do
+    AP.ammo[LIndex] := 0;
   // for the tests at runtime: at the skills of a script no plasma bomb of E1M1 can be reached
-  i := M_CheckParm('-radixbombs');
-  if (i > 0) and (i < myargc - 1) then
-    RX_PlayerState(p).plasmabombs := atoi(myargv[i + 1]);
+  LIndex := M_CheckParm('-radixbombs');
+  if (LIndex > 0) and (LIndex < myargc - 1) then
+    RX_PlayerState(AP).plasmabombs := atoi(myargv[LIndex + 1]);
 end;
 
 //==============================================================================
@@ -151,44 +182,44 @@ end;
 // RX_PilotFly
 //
 //==============================================================================
-procedure RX_PilotFly(const p: Pplayer_t; const rp: Pradixplayer_t);
+class procedure TRadixPilotRoutines.RX_PilotFly(const AP: Pplayer_t; const ARp: Pradixplayer_t);
 var
-  pmo: Pmobj_t;
-  has_mj: boolean;
-  an: angle_t;
-  xyspeed: fixed_t;
-  newthrust: fixed_t;
+  LPmo: Pmobj_t;
+  LHas_mj: boolean;
+  LAn: angle_t;
+  LXyspeed: fixed_t;
+  LNewthrust: fixed_t;
 begin
-  pmo := p.mo;
+  LPmo := AP.mo;
 
   // the engine thrusts a player in the air only in its "low gravity" flight
-  p.cheats := p.cheats or CF_LOWGRAVITY;
-  pmo.flags := pmo.flags or MF_NOGRAVITY;
+  AP.cheats := AP.cheats or CF_LOWGRAVITY;
+  LPmo.flags := LPmo.flags or MF_NOGRAVITY;
 
   // what hits a craft is scaled by the skill and by a random factor in TInterGameRules.DamageMobj
   // (the hook ScalesPlayerDamage of DelphiDoom.Engine.World.PhysicsExtension), as in P_DamageMobj
   // of Rad-X: the approximation that stood here (MF_EX_FIRERESIST, half the damage) is gone
 
-  has_mj := rp.radixpowers[Ord(rpu_maneuverjets)] > 0;
-  pmo.momx := TRadixFlightModel.Drag(pmo.momx, has_mj);
-  pmo.momy := TRadixFlightModel.Drag(pmo.momy, has_mj);
+  LHas_mj := ARp.radixpowers[Ord(rpu_maneuverjets)] > 0;
+  LPmo.momx := TRadixFlightModel.Drag(LPmo.momx, LHas_mj);
+  LPmo.momy := TRadixFlightModel.Drag(LPmo.momy, LHas_mj);
 
-  newthrust := 0;
-  if p.lookdir16 <> 0 then
+  LNewthrust := 0;
+  if AP.lookdir16 <> 0 then
   begin
-    an := (TRendererMain.R_PointToAngle2(0, 0, pmo.momx, pmo.momy) - pmo.angle) shr FRACBITS;
-    xyspeed := FixedMul(FixedSqrt(FixedMul(pmo.momx, pmo.momx) + FixedMul(pmo.momy, pmo.momy)), fixedcosine[an]);
-    newthrust := TRadixFlightModel.PitchThrust(xyspeed, p.lookdir16);
+    LAn := (TRendererMain.R_PointToAngle2(0, 0, LPmo.momx, LPmo.momy) - LPmo.angle) shr FRACBITS;
+    LXyspeed := FixedMul(FixedSqrt(FixedMul(LPmo.momx, LPmo.momx) + FixedMul(LPmo.momy, LPmo.momy)), fixedcosine[LAn]);
+    LNewthrust := TRadixFlightModel.PitchThrust(LXyspeed, AP.lookdir16);
   end;
-  pmo.momz := TRadixFlightModel.VerticalMomentum(pmo.momz, rp.thrustmomz, newthrust);
-  rp.thrustmomz := newthrust;
+  LPmo.momz := TRadixFlightModel.VerticalMomentum(LPmo.momz, ARp.thrustmomz, LNewthrust);
+  ARp.thrustmomz := LNewthrust;
 
   // the keys "fly up" and "fly down" of Rad-X are the jump and the crouch keys of the engine: its
   // ticcmd has no field for them (the jump of Doom pushes up only when the key goes down)
-  if p.cmd.jump_crouch and CMD_JUMP_MASK <> 0 then
-    pmo.momz := TRadixFlightModel.FLY_KEY_SPEED
-  else if p.cmd.jump_crouch and CMD_CROUCH_MASK <> 0 then
-    pmo.momz := -TRadixFlightModel.FLY_KEY_SPEED;
+  if AP.cmd.jump_crouch and CMD_JUMP_MASK <> 0 then
+    LPmo.momz := TRadixFlightModel.FLY_KEY_SPEED
+  else if AP.cmd.jump_crouch and CMD_CROUCH_MASK <> 0 then
+    LPmo.momz := -TRadixFlightModel.FLY_KEY_SPEED;
 end;
 
 //==============================================================================
@@ -203,25 +234,25 @@ end;
 // passed through RX_TiccmdKeys
 //
 //==============================================================================
-procedure RX_PilotControls(const p: Pplayer_t; const rp: Pradixplayer_t);
+class procedure TRadixPilotRoutines.RX_PilotControls(const AP: Pplayer_t; const ARp: Pradixplayer_t);
 var
-  pmo: Pmobj_t;
+  LPmo: Pmobj_t;
 begin
-  pmo := p.mo;
+  LPmo := AP.mo;
 
-  rp.afterburner := TRadixControlRules.AfterburnerOn(p.cmd.jump_crouch and RXCMD_AFTERBURNER <> 0,
-    rp.energy, p.cmd.forwardmove, p.cmd.sidemove);
-  if rp.afterburner then
+  ARp.afterburner := TRadixControlRules.AfterburnerOn(AP.cmd.jump_crouch and RXCMD_AFTERBURNER <> 0,
+    ARp.energy, AP.cmd.forwardmove, AP.cmd.sidemove);
+  if ARp.afterburner then
   begin
-    TRadixControlRules.DrainAfterburner(TTickState.LevelTime, rp.energy_reserve, rp.energy);
+    TRadixControlRules.DrainAfterburner(TTickState.LevelTime, ARp.energy_reserve, ARp.energy);
     // a wall in the way: no slide, the move of the engine has already found it
-    P_TryMove(pmo,
-      pmo.x + TRadixControlRules.AfterburnerSlide(pmo.momx),
-      pmo.y + TRadixControlRules.AfterburnerSlide(pmo.momy));
+    P_TryMove(LPmo,
+      LPmo.x + TRadixControlRules.AfterburnerSlide(LPmo.momx),
+      LPmo.y + TRadixControlRules.AfterburnerSlide(LPmo.momy));
   end;
 
-  if TRadixControlRules.PlasmaBombAsked(p.cmd.jump_crouch and RXCMD_PLASMABOMB <> 0, rp.plasmabombdown) then
-    RX_FirePlasmaBomb(p);
+  if TRadixControlRules.PlasmaBombAsked(AP.cmd.jump_crouch and RXCMD_PLASMABOMB <> 0, ARp.plasmabombdown) then
+    RX_FirePlasmaBomb(AP);
 end;
 
 //==============================================================================
@@ -233,18 +264,18 @@ end;
 // (RA_SecretSprite marks them with the generalized type) are counted here
 //
 //==============================================================================
-procedure RX_PilotFindsSecret(const p: Pplayer_t);
+class procedure TRadixPilotRoutines.RX_PilotFindsSecret(const AP: Pplayer_t);
 var
-  sec: Psector_t;
+  LSec: Psector_t;
 begin
-  sec := Psubsector_t(p.mo.subsector).sector;
-  if sec.special and SECRET_MASK = 0 then
+  LSec := Psubsector_t(AP.mo.subsector).sector;
+  if LSec.special and SECRET_MASK = 0 then
     exit;
-  inc(p.secretcount);
-  p._message := ShortString(MSGSECRETSECTOR);
-  sec.special := sec.special and not SECRET_MASK;
-  if sec.special < 32 then // if all extended bits clear,
-    sec.special := 0;      // sector is not special anymore
+  inc(AP.secretcount);
+  AP._message := ShortString(MSGSECRETSECTOR);
+  LSec.special := LSec.special and not SECRET_MASK;
+  if LSec.special < 32 then // if all extended bits clear,
+    LSec.special := 0;      // sector is not special anymore
 end;
 
 //==============================================================================
@@ -252,36 +283,36 @@ end;
 // T_RadixPilot
 //
 //==============================================================================
-procedure T_RadixPilot(pilot: Pradixpilot_t);
+class procedure TRadixPilotRoutines.T_RadixPilot(APilot: Pradixpilot_t);
 var
-  i: integer;
-  p: Pplayer_t;
+  LIndex: integer;
+  LP: Pplayer_t;
 begin
-  for i := 0 to MAXPLAYERS - 1 do
-    if TGameSession.PlayerInGame[i] then
+  for LIndex := 0 to MAXPLAYERS - 1 do
+    if TGameSession.PlayerInGame[LIndex] then
     begin
-      p := @TGameSession.Players[i];
-      if p.mo = nil then
+      LP := @TGameSession.Players[LIndex];
+      if not Assigned(LP.mo) then
         continue;
       // G_PlayerReborn clears the whole player and a level that ends does not: the flag of the
       // backpack of Doom (Radix has no backpack) tells a pilot that is already a craft, and it
       // goes into the savegames with the player
-      if not p.backpack then
+      if not LP.backpack then
       begin
-        p.backpack := true;
-        RX_PlayerBecomesCraft(p);
+        LP.backpack := true;
+        RX_PlayerBecomesCraft(LP);
       end;
-      if p.playerstate = PST_LIVE then
+      if LP.playerstate = PST_LIVE then
       begin
-        RX_PilotStartup(i, p);
-        RX_PilotImpacts(i, p);
-        RX_PilotFly(p, RX_PlayerState(p));
-        RX_PilotControls(p, RX_PlayerState(p));
-        RX_PilotFindsSecret(p);
-        RX_PilotInventoryTick(p);
-        RX_PilotWeaponsTick(p);
-        RX_PilotEngineSound(i, p, RX_PlayerState(p));
-        RX_PilotSiren(i, p, RX_PlayerState(p));
+        RX_PilotStartup(LIndex, LP);
+        RX_PilotImpacts(LIndex, LP);
+        RX_PilotFly(LP, RX_PlayerState(LP));
+        RX_PilotControls(LP, RX_PlayerState(LP));
+        RX_PilotFindsSecret(LP);
+        RX_PilotInventoryTick(LP);
+        RX_PilotWeaponsTick(LP);
+        RX_PilotEngineSound(LIndex, LP, RX_PlayerState(LP));
+        RX_PilotSiren(LIndex, LP, RX_PlayerState(LP));
       end;
     end;
   RX_StateLogTick;
@@ -292,19 +323,19 @@ end;
 // RX_SpawnPilotThinker
 //
 //==============================================================================
-procedure RX_SpawnPilotThinker;
+class procedure TRadixPilotRoutines.RX_SpawnPilotThinker;
 var
-  pilot: Pradixpilot_t;
-  think: Pthinker_t;
+  LPilot: Pradixpilot_t;
+  LThink: Pthinker_t;
 begin
   // one for a level: a saved game that is loaded asks again (the engine frees the thinkers it
   // does not know when it loads its own)
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @T_RadixPilot then
+    if @LThink._function.acp1 = @T_RadixPilot then
       exit;
-    think := think.next;
+    LThink := LThink.next;
   end;
 
   // a level that starts (a saved game puts its count back after this)
@@ -313,9 +344,9 @@ begin
   RX_PilotSoundsReset;
   RX_PhysicsReset;
 
-  pilot := Z_Malloc(SizeOf(radixpilot_t), PU_LEVSPEC, nil);
-  TTickRoutines.P_AddThinker(@pilot.thinker);
-  pilot.thinker._function.acp1 := @T_RadixPilot;
+  LPilot := Z_Malloc(SizeOf(radixpilot_t), PU_LEVSPEC, nil);
+  TTickRoutines.P_AddThinker(@LPilot.thinker);
+  LPilot.thinker._function.acp1 := @T_RadixPilot;
 end;
 
 end.
