@@ -28,9 +28,11 @@ type
         'textures/t/wall { bumpmap textures/t/wall_local diffusemap textures/t/wall_d ' +
         'specularmap textures/t/wall_s }'#10 +
         'textures/t/grate { { blend diffusemap map textures/t/grate alphaTest 0.5 } }'#10 +
-        'textures/t/decal { polygonOffset { blend filter map textures/t/stain } }'#10 +
+        'textures/t/decal { polygonOffset'#10 +
+        '{ blend filter map textures/t/stain } }'#10 +
         'textures/t/caulk { nonsolid noshadows }'#10 +
-        'textures/t/editor { qer_editorimage textures/t/ed.tga bumpmap textures/t/ed_local }'#10;
+        'textures/t/editor { qer_editorimage textures/t/ed.tga'#10 +
+        'bumpmap textures/t/ed_local }'#10;
       // the area of the world and the model of an entity; the triangle of caulk must not be drawn
       PROC: AnsiString =
         'mapProcFile003'#10 +
