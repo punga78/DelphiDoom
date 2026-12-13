@@ -304,6 +304,7 @@ end;
 procedure TTestQ3GlWindow.LaConsoleDelClientDovrebbeAvereIComandiDellaChatAUnGiocatore;
 begin
   FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  Assert.AreEqual('1', string(FServer.Parts.ClientConsole.CVars.VariableString('r_gamma')));
   FServer.Parts.ClientConsole.Commands.ExecuteString('cmdlist');
   Assert.IsTrue(FOutput.ToString.Contains('messagemode3'), FOutput.ToString);
   Assert.IsTrue(FOutput.ToString.Contains('messagemode4'), FOutput.ToString);

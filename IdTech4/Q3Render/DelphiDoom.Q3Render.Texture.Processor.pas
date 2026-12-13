@@ -2,7 +2,8 @@
 {                                                                              }
 {  DelphiDoom: Quake III renderer - Upload32 without OpenGL                    }
 {                                                                              }
-{  ResampleTexture, R_MipMap and Upload32 of renderer\tr_image.c, up to the    }
+{  ResampleTexture, R_MipMap, R_LightScaleTexture and Upload32 of              }
+{  renderer\tr_image.c (and the tables of R_SetColorMappings), up to the       }
 {  calls of qglTexImage2D, which are data here. Based on the Quake III Arena   }
 {  GPL Source Code (id Software). Copyright (C) 1999-2005 Id Software, Inc.    }
 {  This unit is derived from the Quake III Arena source code and is therefore  }
@@ -21,8 +22,8 @@ uses
 type
   /// <summary>
   ///   The levels and the parameters of the texture of an image. Not ported: R_MipMap2 (r_simpleMipMaps 0),
-  ///   r_texturebits 16 and 32, texture compression and r_colorMipLevels. R_LightScaleTexture changes nothing with
-  ///   r_gamma 1 and r_intensity 1, the only values here
+  ///   r_texturebits 16 and 32, texture compression and r_colorMipLevels. The gamma is the one of a card without a
+  ///   gamma ramp (in the texels): the ramp of the screen is never touched
   /// </summary>
   TQ3TextureProcessor = class sealed
   strict private
@@ -42,6 +43,12 @@ type
     class function Resample(const AImage: TQ3RenderImage; AWidth, AHeight: Integer): TQ3RenderImage; static;
     /// <summary>R_MipMap with r_simpleMipMaps 1: half the size (at least 1), a box filter that truncates</summary>
     class function MipMap(const AImage: TQ3RenderImage): TQ3RenderImage; static;
+    /// <summary>
+    ///   R_LightScaleTexture without a gamma ramp: the gamma on the colors and, unless AOnlyGamma, the intensity
+    ///   before it; the alpha stays. AImage is not changed
+    /// </summary>
+    class function LightScale(const AImage: TQ3RenderImage; AOnlyGamma: Boolean;
+      AGamma, AIntensity: Single): TQ3RenderImage; static;
   end;
 
 implementation
@@ -155,11 +162,49 @@ begin
   Result := LResult;
 end;
 
+class function TQ3TextureProcessor.LightScale(const AImage: TQ3RenderImage; AOnlyGamma: Boolean;
+  AGamma, AIntensity: Single): TQ3RenderImage;
+var
+  LTable: array[Byte] of Byte;
+  LGamma, LIntensity, LBase, LExponent, LScaled: Single;
+  LValue, LStep, LIndex, LChannel: Integer;
+  LResult: TQ3RenderImage;
+begin
+  // the limits of R_SetColorMappings
+  LGamma := EnsureRange(AGamma, 0.5, 3.0);
+  LIntensity := Max(1.0, AIntensity);
+  if AOnlyGamma then
+    LIntensity := 1;
+  if (LGamma = 1) and (LIntensity = 1) then
+    Exit(AImage);
+  for LValue := 0 to High(Byte) do
+  begin
+    // s_intensitytable, then s_gammatable (no overbright without a gamma ramp, so no shift)
+    LScaled := LValue * LIntensity;
+    LStep := Min(High(Byte), Trunc(LScaled));
+    if LGamma = 1 then
+      LTable[LValue] := LStep
+    else
+    begin
+      LBase := LStep / High(Byte);
+      LExponent := 1 / LGamma;
+      LTable[LValue] := Min(High(Byte), Trunc(High(Byte) * Power(LBase, LExponent) + 0.5));
+    end;
+  end;
+  LResult := AImage;
+  LResult.Pixels := Copy(AImage.Pixels);
+  for LIndex := 0 to LResult.Width * LResult.Height - 1 do
+    for LChannel := 0 to 2 do
+      LResult.Pixels[LIndex * 4 + LChannel] := LTable[LResult.Pixels[LIndex * 4 + LChannel]];
+  Result := LResult;
+end;
+
 class function TQ3TextureProcessor.Build(const AImage: TQ3RenderImage; const AParams: TQ3TextureParams;
   AIsLightmap: Boolean; const ASettings: TQ3TextureSettings): TQ3TextureData;
 var
   LImage: TQ3RenderImage;
   LWidth, LHeight, LCount: Integer;
+  LAsItIs: Boolean;
 begin
   if (AImage.Width < 1) or (AImage.Height < 1) or
     (Length(AImage.Pixels) < Int64(AImage.Width) * AImage.Height * 4) then
@@ -187,8 +232,12 @@ begin
   // the alpha is looked for before the picmip
   if (not AIsLightmap) and HasAlpha(LImage) then
     Result.Components := 4;
+  // Upload32 sends an image without mipmaps and already at its size before R_LightScaleTexture (goto done)
+  LAsItIs := not AParams.MipMap and (LImage.Width = LWidth) and (LImage.Height = LHeight);
   while (LImage.Width > LWidth) or (LImage.Height > LHeight) do
     LImage := MipMap(LImage);
+  if not LAsItIs then
+    LImage := LightScale(LImage, not AParams.MipMap, ASettings.Gamma, ASettings.Intensity);
   SetLength(Result.Levels, 1);
   Result.Levels[0] := LImage;
   if AParams.MipMap then

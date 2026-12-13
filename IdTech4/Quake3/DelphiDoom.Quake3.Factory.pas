@@ -234,7 +234,9 @@ begin
   begin
     LContext := AServer.Parts.Screen.GetContext;
     LSink := TQ3GlCountingSink.Create(TQ3GlDispatchSink.Create(LContext.GetApi), AServer.Parts.CgameGlCalls);
-    LTextures := TQ3RenderFactory.CreateTextureStore(LContext.GetApi, LFiles, LLog);
+    LTextures := TQ3RenderFactory.CreateTextureStore(LContext.GetApi, LFiles, LLog,
+      AServer.Parts.ClientConsole.CVars.VariableValue('r_gamma'),
+      AServer.Parts.ClientConsole.CVars.VariableValue('r_intensity'));
   end;
   AServer.Parts.CgameRendererIntf := TQ3RenderFactory.CreateRenderingHostRenderer(LRecorder,
     AServer.Parts.RenderSystem, AServer.Parts.CgameGlCalls, LLog, MillisecondsOf(AServer.Parts.Clock), LSink, LTextures,
@@ -494,6 +496,9 @@ begin
           if TQ3CommandLine.IsSetCommand(LLine) then
             LServer.Parts.ClientConsole.Commands.ExecuteString(LLine);
         LMask := nil;
+        // R_Register: the brightness of the textures, read once when the renderer is made
+        LServer.Parts.ClientConsole.CVars.Get('r_gamma', '1', Q3_CVAR_ARCHIVE);
+        LServer.Parts.ClientConsole.CVars.Get('r_intensity', '1', 0);
         // Com_WriteConfiguration: only what changes from here on is written, in fs_homepath
         LServer.Parts.Config := TQ3ConfigWriter.Create(LServer.Parts.ClientConsole.CVars, LServer.Parts.ClientKeys,
           TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings),

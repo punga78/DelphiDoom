@@ -32,6 +32,10 @@ type
     RoundImagesDown: Boolean;
     /// <summary>glConfig.maxTextureSize</summary>
     MaxTextureSize: Integer;
+    /// <summary>r_gamma of a card without a gamma ramp (0.5..3): 1 changes nothing</summary>
+    Gamma: Single;
+    /// <summary>r_intensity (at least 1), for the textures with mipmaps: 1 changes nothing</summary>
+    Intensity: Single;
     /// <summary>The defaults of tr_init.c (picmip 1, round down) for a card with this limit</summary>
     class function Defaults(AMaxTextureSize: Integer): TQ3TextureSettings; static;
   end;
@@ -62,6 +66,8 @@ begin
   Result.PicMip := 1;
   Result.RoundImagesDown := True;
   Result.MaxTextureSize := AMaxTextureSize;
+  Result.Gamma := 1;
+  Result.Intensity := 1;
 end;
 
 end.

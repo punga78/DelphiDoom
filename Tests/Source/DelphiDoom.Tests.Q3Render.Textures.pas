@@ -42,6 +42,19 @@ type
     procedure DovrebbeScegliereQuattroComponentiSoloConUnAlfaVero;
     [Test]
     procedure DovrebbeRifiutareImmaginiConPochiByte;
+    [TestCase('nero', '0,200,100,0')]
+    [TestCase('bianco', '255,200,100,255')]
+    [TestCase('gamma 2 di 1', '1,200,100,16')]
+    [TestCase('gamma 2 di 64', '64,200,100,128')]
+    [TestCase('gamma 2 di 128', '128,200,100,181')]
+    [TestCase('gamma oltre 3', '64,900,100,161')]
+    [TestCase('intensity troncata', '101,100,150,151')]
+    [TestCase('intensity al massimo', '200,100,150,255')]
+    [TestCase('intensity sotto 1', '101,100,50,101')]
+    procedure DovrebbeSchiarireITexelComeRLightScaleTexture(AValue, AGammaPercent, AIntensityPercent,
+      AExpected: Integer);
+    [Test]
+    procedure SenzaMipmapDovrebbeSchiarireSoloUnImmagineRidotta;
   end;
 
   [TestFixture]
@@ -72,6 +85,8 @@ type
     procedure DovrebbeSegnareLoShaderSenzaMipmap;
     [Test]
     procedure DovrebbeCancellareLeTextureCheHaFatto;
+    [Test]
+    procedure DovrebbeApplicareIlGammaAiTexelCaricati;
   end;
 
 implementation
@@ -247,6 +262,42 @@ begin
     end, EQ3RenderException);
 end;
 
+procedure TTestQ3TextureProcessor.DovrebbeSchiarireITexelComeRLightScaleTexture(AValue, AGammaPercent,
+  AIntensityPercent, AExpected: Integer);
+var
+  LImage, LScaled: TQ3RenderImage;
+begin
+  // 255 * pow(v / 255, 1 / gamma) + 0.5 troncato; v * intensity troncato; l'alfa resta
+  LImage := Image(1, 1, [AValue]);
+  LScaled := TQ3TextureProcessor.LightScale(LImage, False, AGammaPercent / 100, AIntensityPercent / 100);
+  Assert.AreEqual<Integer>(AExpected, LScaled.Pixels[0]);
+  Assert.AreEqual<Integer>(255, LScaled.Pixels[3]);
+  Assert.AreEqual<Integer>(AValue, LImage.Pixels[0], 'the source keeps its pixels');
+end;
+
+procedure TTestQ3TextureProcessor.SenzaMipmapDovrebbeSchiarireSoloUnImmagineRidotta;
+var
+  LSettings: TQ3TextureSettings;
+  LData: TQ3TextureData;
+begin
+  LSettings := Settings;
+  LSettings.Gamma := 2;
+  LSettings.Intensity := 1.5;
+  // gia' alla sua misura e senza mipmap: goto done, i texel restano
+  LData := TQ3TextureProcessor.Build(Image(2, 2, [64]), TQ3TextureParams.Make(False, False, False), False,
+    LSettings);
+  Assert.AreEqual<Integer>(64, LData.Levels[0].Pixels[0]);
+  // ridotta dal picmip: solo il gamma, senza intensity
+  LData := TQ3TextureProcessor.Build(Image(2, 2, [64]), TQ3TextureParams.Make(False, True, False), False,
+    LSettings);
+  Assert.AreEqual<Integer>(128, LData.Levels[0].Pixels[0]);
+  // con i mipmap: intensity (96) e poi gamma, 156
+  LData := TQ3TextureProcessor.Build(Image(2, 2, [64]), TQ3TextureParams.Make(True, False, False), False,
+    LSettings);
+  Assert.AreEqual<Integer>(156, LData.Levels[0].Pixels[0]);
+  Assert.AreEqual<Integer>(156, LData.Levels[1].Pixels[0], 'i livelli vengono da quello schiarito');
+end;
+
 { TTestQ3BuiltinImages }
 
 procedure TTestQ3BuiltinImages.DovrebbeFareLaScatolaDiDefault;
@@ -390,6 +441,24 @@ begin
   Assert.IsTrue(LApi.Lines.IndexOf('DeleteTexture 2') >= 0, LApi.Lines.Text);
   LStore.DeleteAll;
   Assert.AreEqual<Integer>(2, LApi.Count('DeleteTexture'), 'each one once');
+end;
+
+procedure TTestQ3TextureStore.DovrebbeApplicareIlGammaAiTexelCaricati;
+var
+  LApi: TQ3FakeGlApi;
+  LKeeper: IInterface;
+  LFiles: TMemoryFiles;
+  LStore: IQ3TextureStore;
+begin
+  LApi := TQ3FakeGlApi.Create;
+  LKeeper := LApi;
+  LFiles := TMemoryFiles.Create;
+  // R 30 G 20 B 10 A 255 nel file BGRA
+  LFiles.Add('gfx/wall.tga', TgaBytes(4, 4, 255));
+  LStore := TQ3GlTextureStore.Create(LApi, TQ3RenderFactory.CreateImageLoader(LFiles as IQ3RenderFiles), nil, 2);
+  LStore.Define(7, 'gfx/wall.tga', 0, TQ3TextureParams.Make(True, False, False));
+  // 255 * sqrt(30, 20, 10 / 255) + 0.5 = 87, 71, 50; il finto scrive AABBGGRR
+  Assert.AreEqual('TexImage2D 0 3 4x4 FF324757', LApi.Lines[1]);
 end;
 
 initialization

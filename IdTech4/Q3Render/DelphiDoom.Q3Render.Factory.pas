@@ -41,10 +41,10 @@ type
       const ALog: ILog = nil): IQ3HostRenderer; static;
     /// <summary>
     ///   The textures of the context of AApi, which is current: images are read from the file system with the search
-    ///   of ioquake3, as CreateSystem does by default
+    ///   of ioquake3, as CreateSystem does by default. AGamma and AIntensity are r_gamma and r_intensity
     /// </summary>
     class function CreateTextureStore(const AApi: IQ3GlApi; const AFileSystem: IGameFileSystem;
-      const ALog: ILog = nil): IQ3TextureStore; static;
+      const ALog: ILog = nil; AGamma: Single = 1; AIntensity: Single = 1): IQ3TextureStore; static;
     /// <summary>A recorder of GL calls that counts them and keeps no line</summary>
     class function CreateGlCallCounter: IQ3GlCallCounter; static;
     /// <summary>
@@ -116,9 +116,10 @@ begin
 end;
 
 class function TQ3RenderFactory.CreateTextureStore(const AApi: IQ3GlApi; const AFileSystem: IGameFileSystem;
-  const ALog: ILog): IQ3TextureStore;
+  const ALog: ILog; AGamma, AIntensity: Single): IQ3TextureStore;
 begin
-  Result := TQ3GlTextureStore.Create(AApi, CreateImageLoader(CreateFiles(AFileSystem), ALog, True), ALog);
+  Result := TQ3GlTextureStore.Create(AApi, CreateImageLoader(CreateFiles(AFileSystem), ALog, True), ALog, AGamma,
+    AIntensity);
 end;
 
 class function TQ3RenderFactory.CreateGlCallCounter: IQ3GlCallCounter;

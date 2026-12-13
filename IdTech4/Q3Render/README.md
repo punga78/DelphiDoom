@@ -163,10 +163,10 @@ Prova: casi calcolati a mano dal C (`TTestQ3TextureProcessor`, `TTestQ3BuiltinIm
 **Differenze dal C**
 1. La texture nasce al **primo disegno**, non alla registrazione: l'immagine si rilegge dai `.pk3` (nessun pixel tenuto in memoria), con un costo al primo fotogramma che la usa; tra due richieste dello stesso nome con parametri diversi vince la prima disegnata.
 2. (tolta nel quarto passo: `clampmap` fa `GL_CLAMP`, `TQ3TextureBundle.IsClampMap` di `IdTech4\Decl`.)
-3. Non portati: `R_MipMap2` (`r_simpleMipMaps 0`), `r_texturebits` 16 e 32, compressione, `r_colorMipLevels`, `GL_TextureMode` a runtime (`GL_LINEAR_MIPMAP_NEAREST` fisso). `R_LightScaleTexture` con `r_gamma 1` e `r_intensity 1` non cambia i pixel.
+3. Non portati: `R_MipMap2` (`r_simpleMipMaps 0`), `r_texturebits` 16 e 32, compressione, `r_colorMipLevels`, `GL_TextureMode` a runtime (`GL_LINEAR_MIPMAP_NEAREST` fisso). `R_LightScaleTexture` e' portata (`TQ3TextureProcessor.LightScale`, con le tabelle di `R_SetColorMappings` senza rampa gamma): con `r_gamma 1` e `r_intensity 1`, i valori predefiniti, non cambia i pixel.
 4. Il ciclo del massimo della scheda ferma i lati a 1 (il C puo' portarne uno a 0 e non finire).
 5. I numeri di texture sono 1, 2, ... (il C: 1024 + n) e non si ridanno dopo la cancellazione.
-6. Nessuna rampa gamma: a schermo intero (che non c'e') il default 1 darebbe un'immagine a meta' luminosita'.
+6. Nessuna rampa gamma (`r_gamma` agisce solo sui texel, come il C su una scheda senza rampa o con `r_ignorehwgamma 1`; le immagini senza mipmap gia' alla loro misura, lightmap comprese, non cambiano): a schermo intero (che non c'e') il default 1 darebbe un'immagine a meta' luminosita'.
 
 ## R2, quarto passo: overbright, clampmap, cambio di mondo (2026-12-11)
 
