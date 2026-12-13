@@ -1,8 +1,8 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Quake III Arena / OpenArena dedicated server, console program   }
-{  (no sound, no socket: the client of the process speaks to the server on a   }
-{  wire in memory; a window only with -cgame -glwindow)                        }
+{  (no socket: the client of the process speaks to the server on a wire in     }
+{  memory; a window and the sound effects only with -cgame -glwindow)          }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -18,6 +18,7 @@ uses
   DelphiDoom.Clock.Intf,
   DelphiDoom.Clock.Factory,
   DelphiDoom.Platform.WindowsClipboard,
+  DelphiDoom.GameHost.Win.PcmOutput,
   DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.Clock.Intf,
   DelphiDoom.Quake3.Clock.Adapter,
@@ -50,7 +51,9 @@ begin
         Result := TQ3GlScreen.Create('DelphiDoom - Quake III', Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT, AEvents);
       end,
       // Ctrl+V in the console of the window
-      TWindowsClipboardText.Create);
+      TWindowsClipboardText.Create,
+      // the only place that can open the sound device; only "-glwindow" does, unless "+set s_initsound 0"
+      TGameHostWinPcmOutput.Create);
   except
     on E: Exception do
     begin

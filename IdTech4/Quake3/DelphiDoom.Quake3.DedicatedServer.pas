@@ -18,7 +18,8 @@ uses
   DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.ClientGameDriver,
   DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Host.ClientRecordingRenderer, DelphiDoom.Q3Host.Client.Intf,
   DelphiDoom.Q3Render.Intf, DelphiDoom.Quake3.Screen.Intf, DelphiDoom.Quake3.Input.Intf,
-  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Input.BindCommands, DelphiDoom.Quake3.Config.Writer,
+  DelphiDoom.Quake3.Sound.Intf;
 
 type
   /// <summary>
@@ -56,6 +57,11 @@ type
     RenderSystem: IQ3RenderSystem;
     /// <summary>With -glwindow: the window and the context cgame is drawn in</summary>
     Screen: IQ3Screen;
+    /// <summary>
+    ///   With -glwindow, an output of the machine and s_initsound: the sound of cgame, which closes the output when
+    ///   it goes. nil: cgame has the sound that plays nothing
+    /// </summary>
+    Sound: IQ3ClientSound;
     /// <summary>With -glwindow: the keys and buttons of the window</summary>
     Input: IQ3KeyInput;
     /// <summary>With -glwindow: the buttons the bindings press; its commands are on the console of the client</summary>
@@ -131,6 +137,8 @@ begin
   // cgame goes before the client whose state it reads
   Parts.ClientDriver.Free;
   Parts.ClientGame := nil;
+  // after cgame, which calls it, and before the file system it reads and the variables it looks at
+  Parts.Sound := nil;
   Parts.CgameFrames := nil;
   Parts.CgameRendererIntf := nil;
   Parts.CgameGlCalls := nil;
@@ -276,6 +284,9 @@ begin
       Result := Q3_EXIT_FAILURE;
     end;
   end;
+  // CL_Shutdown: S_Shutdown, so that the last buffer is not heard again while the summary is printed
+  if Assigned(Parts.Sound) then
+    Parts.Sound.Shutdown;
   SaveConfiguration;
   if Assigned(Parts.Server) and Parts.Server.IsRunning then
     PrintSummary(LFrames, Parts.Clock.Milliseconds - LStart, Result);
