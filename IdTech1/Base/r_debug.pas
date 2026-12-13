@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_debug;
+
+{$I Doom32.inc}
 
 interface
 
@@ -43,22 +43,39 @@ uses
 // R_DebugCheckVisPlane
 //
 //==============================================================================
-procedure R_DebugCheckVisPlane(const pl: Pvisplane_t);
+procedure R_DebugCheckVisPlane(const APl: Pvisplane_t);
 
 //==============================================================================
 //
 // R_CheckClipTable
 //
 //==============================================================================
-procedure R_CheckClipTable(const tbl: PSmallIntArray; const a1, a2: integer);
+procedure R_CheckClipTable(const ATbl: PSmallIntArray; const AA1, AA2: integer);
 
 //==============================================================================
 //
 // R_CheckClipItem
 //
 //==============================================================================
-procedure R_CheckClipItem(const x: PSmallInt);
+procedure R_CheckClipItem(const AX: PSmallInt);
 {$ENDIF}
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererDebug = class sealed
+  public
+{$IFDEF DEBUG}
+    /// <summary>Checks the integrity of a visplane</summary>
+    class procedure R_DebugCheckVisPlane(const APl: Pvisplane_t); static;
+    /// <summary>Checks the integrity of a clipping table</summary>
+    class procedure R_CheckClipTable(const ATbl: PSmallIntArray; const AA1, AA2: integer); static;
+    /// <summary>Checks one item of a clipping table</summary>
+    class procedure R_CheckClipItem(const AX: PSmallInt); static;
+{$ENDIF}
+  end;
 
 implementation
 
@@ -67,29 +84,47 @@ uses
   i_system,
   r_draw;
 
+{$IFDEF DEBUG}
+procedure R_DebugCheckVisPlane(const APl: Pvisplane_t);
+begin
+  TRendererDebug.R_DebugCheckVisPlane(APl);
+end;
+
+procedure R_CheckClipTable(const ATbl: PSmallIntArray; const AA1, AA2: integer);
+begin
+  TRendererDebug.R_CheckClipTable(ATbl, AA1, AA2);
+end;
+
+procedure R_CheckClipItem(const AX: PSmallInt);
+begin
+  TRendererDebug.R_CheckClipItem(AX);
+end;
+
+{$ENDIF}
+
 //==============================================================================
 //
 // R_DebugCheckVisPlane
 //
 //==============================================================================
-procedure R_DebugCheckVisPlane(const pl: Pvisplane_t);
+class procedure TRendererDebug.R_DebugCheckVisPlane(const APl: Pvisplane_t);
 {$IFNDEF OPENGL}
 var
-  i: integer;
+  LI: integer;
 {$ENDIF}
 begin
   // The OpenGL visplane has no top/bottom columns: there is nothing to check.
 {$IFNDEF OPENGL}
-  for i := pl.minx - 1 to pl.maxx + 1 do
+  for LI := APl.minx - 1 to APl.maxx + 1 do
   begin
-    if pl.top[i] > viewheight then
-      if pl.top[i] <> VISEND then
+    if APl.top[LI] > viewheight then
+      if APl.top[LI] <> VISEND then
       begin
         I_Warning('R_DebugCheckVisPlane(): Invalid visplane'#13#10);
         exit;
       end;
-    if pl.bottom[i] > viewheight then
-      if pl.bottom[i] <> VISEND then
+    if APl.bottom[LI] > viewheight then
+      if APl.bottom[LI] <> VISEND then
       begin
         I_Warning('R_DebugCheckVisPlane(): Invalid visplane'#13#10);
         exit;
@@ -103,24 +138,24 @@ end;
 // R_CheckClipTable
 //
 //==============================================================================
-procedure R_CheckClipTable(const tbl: PSmallIntArray; const a1, a2: integer);
+class procedure TRendererDebug.R_CheckClipTable(const ATbl: PSmallIntArray; const AA1, AA2: integer);
 var
-  i: integer;
+  LI: integer;
 begin
-  if a1 < 0 then
+  if AA1 < 0 then
   begin
     I_Warning('R_CheckClipTable(): Invalid cliptable'#13#10);
     exit;
   end;
 
-  if a2 >= viewwidth then
+  if AA2 >= viewwidth then
   begin
     I_Warning('R_CheckClipTable(): Invalid cliptable'#13#10);
     exit;
   end;
 
-  for i := a1 to a2 do
-    if tbl[i] > viewheight then
+  for LI := AA1 to AA2 do
+    if ATbl[LI] > viewheight then
     begin
       I_Warning('R_CheckClipTable(): Invalid cliptable'#13#10);
       exit;
@@ -132,9 +167,9 @@ end;
 // R_CheckClipItem
 //
 //==============================================================================
-procedure R_CheckClipItem(const x: PSmallInt);
+class procedure TRendererDebug.R_CheckClipItem(const AX: PSmallInt);
 begin
-  if x^ > viewheight then
+  if AX^ > viewheight then
     I_Warning('R_CheckClipItem(): Invalid clipitem'#13#10);
 end;
 
