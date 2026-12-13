@@ -132,10 +132,23 @@ uses
 {$IFDEF USEGENERICS}
     Generics.Collections, Generics.Defaults,
 {$ENDIF}
-  Math;
+  Math
+{$IFNDEF CPUX86}
+  , DelphiDoom.Renderer.ClipperX87
+{$ENDIF}
+  ;
 
 const
   def_arc_tolerance = 0.25;
+
+// Used by the inline methods of TClipper (E2441: they cannot use symbols of the implementation section)
+const
+  Horizontal: Double = -3.4e+38;
+
+  Unassigned: Integer = -1;
+  Skip: Integer = -2; //flag for the edge that closes an open path
+  Tolerance: double = 1.0E-15;
+  Two_Pi: double = 2 * PI;
 
 type
 {$IFDEF use_int32}
@@ -370,6 +383,19 @@ type
   end;
 
   TClipper = class(TClipperBase)
+  private type
+{$IFNDEF use_int32}
+    //nb: TInt128.Lo is typed Int64 instead of UInt64 to provide Delphi 7
+    //compatability. However while UInt64 isn't a recognised type in
+    //Delphi 7, it can still be used in typecasts.
+    TInt128 = record
+      Hi   : Int64;
+      Lo   : Int64;
+    end;
+{$ENDIF}
+
+    TNodeType = (ntAny, ntOpen, ntClosed);
+
   private
     FJoinList         : TJoinList;
     FGhostJoinList    : TJoinList;
@@ -455,6 +481,231 @@ type
 {$IFDEF use_xyz}
     property ZFillFunction: TZFillCallback read FZFillCallback write FZFillCallback;
 {$ENDIF}
+  public
+{$IFDEF use_xyz}
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const X, Y: Int64; Z: Int64 = 0): TIntPoint; overload; static;
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const X, Y: Double; Z: Double = 0): TIntPoint; overload; static;
+{$ENDIF}
+{$IFNDEF use_xyz}
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const X, Y: cInt): TIntPoint; overload; static;
+    /// <summary>IntPoint of the Clipper library: see the body</summary>
+    class function IntPoint(const X, Y: Double): TIntPoint; overload; static;
+{$ENDIF}
+    /// <summary>DoublePoint of the Clipper library: see the body</summary>
+    class function DoublePoint(const X, Y: Double): TDoublePoint; overload; static;
+    /// <summary>DoublePoint of the Clipper library: see the body</summary>
+    class function DoublePoint(const Ip: TIntPoint): TDoublePoint; overload; static;
+    /// <summary>Area of the Clipper library: see the body</summary>
+    class function Area(const Pts: TPath): Double; overload; static;
+    /// <summary>Orientation of the Clipper library: see the body</summary>
+    class function Orientation(const Pts: TPath): Boolean; static;
+    /// <summary>ReversePath of the Clipper library: see the body</summary>
+    class function ReversePath(const Pts: TPath): TPath; static;
+    /// <summary>ReversePaths of the Clipper library: see the body</summary>
+    class function ReversePaths(const Pts: TPaths): TPaths; static;
+    /// <summary>GetBounds of the Clipper library: see the body</summary>
+    class function GetBounds(const polys: TPaths): TIntRect; static;
+    /// <summary>PointInPolygon of the Clipper library: see the body</summary>
+    class function PointInPolygon (const pt: TIntPoint; const poly: TPath): Integer; overload; static;
+    /// <summary>SimplifyPolygon of the Clipper library: see the body</summary>
+    class function SimplifyPolygon(const Poly: TPath; FillType: TPolyFillType = pftEvenOdd): TPaths; static;
+    /// <summary>SimplifyPolygons of the Clipper library: see the body</summary>
+    class function SimplifyPolygons(const Polys: TPaths; FillType: TPolyFillType = pftEvenOdd): TPaths; static;
+    /// <summary>CleanPolygon of the Clipper library: see the body</summary>
+    class function CleanPolygon(const Poly: TPath; Distance: double = 1.415): TPath; static;
+    /// <summary>CleanPolygons of the Clipper library: see the body</summary>
+    class function CleanPolygons(const Polys: TPaths; Distance: double = 1.415): TPaths; static;
+    /// <summary>MinkowskiSum of the Clipper library: see the body</summary>
+    class function MinkowskiSum(const Pattern, Path: TPath; PathIsClosed: Boolean): TPaths; overload; static;
+    /// <summary>MinkowskiSum of the Clipper library: see the body</summary>
+    class function MinkowskiSum(const Pattern: TPath; const Paths: TPaths;
+      PathFillType: TPolyFillType; PathIsClosed: Boolean): TPaths; overload; static;
+    /// <summary>MinkowskiDiff of the Clipper library: see the body</summary>
+    class function MinkowskiDiff(const Poly1, Poly2: TPath): TPaths; static;
+    /// <summary>PolyTreeToPaths of the Clipper library: see the body</summary>
+    class function PolyTreeToPaths(PolyTree: TPolyTree): TPaths; static;
+    /// <summary>ClosedPathsFromPolyTree of the Clipper library: see the body</summary>
+    class function ClosedPathsFromPolyTree(PolyTree: TPolyTree): TPaths; static;
+    /// <summary>OpenPathsFromPolyTree of the Clipper library: see the body</summary>
+    class function OpenPathsFromPolyTree(PolyTree: TPolyTree): TPaths; static;
+  protected
+    // of the library and never called: protected, a private one would raise H2219
+{$IFNDEF use_int32}
+    class function Int128IsNegative(const Int: TInt128): Boolean; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function Int128IsPositive(const Int: TInt128): Boolean; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function Int128Add(const Int1, Int2: TInt128): TInt128; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function Int128Div(Dividend, Divisor: TInt128{; out Remainder: TInt128}): TInt128; static;
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function Int128AsDouble(val: TInt128): Double; static;
+{$ENDIF}
+    class function NextIsHorz(Edge: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function NextIsHorzAt(Edge: PEdge; Y: cInt): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure SwapPoints(var Pt1, Pt2: TIntPoint); static;
+    class function IsMinima(E: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+  private
+    // issue #266: the free routines of the unit. Not strict: TClipperBase, TClipperOffset and TPolyNode call them
+{$IFNDEF use_int32}
+{$IFNDEF UInt64Support}
+    class function CompareUInt64(const i, j: Int64): Integer; static;
+{$ENDIF}
+{$ENDIF}
+{$IFNDEF use_int32}
+    class function UInt64LT(const i, j: Int64): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function UInt64GT(const i, j: Int64): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure Int128Negate(var Val: TInt128); static;
+    class function Int128(const val: Int64): TInt128; static;
+    class function Int128Equal(const Int1, Int2: TInt128): Boolean; static;
+    class function Int128LessThan(const Int1, Int2: TInt128): Boolean; static;
+    class function Int128Sub(const Int1, Int2: TInt128): TInt128; static;
+    class function Int128Mul(Int1, Int2: Int64): TInt128; static;
+{$ENDIF}
+    class function PointCount(Pts: POutPt): Integer; static;
+    class function PointsEqual(const P1, P2: TIntPoint): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function Area(Op: POutPt): Double; overload; static;
+    class function Area(OutRec: POutRec): Double; overload; static;
+    class function PointInPolygon (const pt: TIntPoint; ops: POutPt): Integer; overload; static;
+    class function Poly2ContainsPoly1(OutPt1, OutPt2: POutPt): Boolean; static;
+    class function SlopesEqual(E1, E2: PEdge;
+      UseFullInt64Range: Boolean): Boolean; overload; static;
+    class function SlopesEqual(const Pt1, Pt2, Pt3: TIntPoint;
+      UseFullInt64Range: Boolean): Boolean; overload; static;
+    class function SlopesEqual(const L1a, L1b, L2a, L2b: TIntPoint;
+      UseFullInt64Range: Boolean): Boolean; overload; static;
+    class function GetDx(const Pt1, Pt2: TIntPoint): Double; static;
+    class procedure SetDx(E: PEdge); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function IsHorizontal(E: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure Swap(var val1, val2: cInt); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure SwapSides(Edge1, Edge2: PEdge); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure SwapPolyIndexes(Edge1, Edge2: PEdge); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function TopX(Edge: PEdge; const currentY: cInt): cInt; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+{$IFDEF use_xyz}
+    class Procedure SetZ(var Pt: TIntPoint; E1, E2: PEdge; ZFillFunc: TZFillCallback); static;
+{$ENDIF}
+    class procedure IntersectPointEx(Edge1, Edge2: PEdge; out ip: TIntPoint); static;
+    class procedure ReversePolyPtLinks(PP: POutPt); static;
+    class function Pt2IsBetweenPt1AndPt3(const Pt1, Pt2, Pt3: TIntPoint): Boolean; static;
+    class function GetOverlap(const A1, A2, B1, B2: cInt; out Left, Right: cInt): Boolean; static;
+    class procedure UpdateOutPtIdxs(OutRec: POutRec); static;
+    class procedure RangeTest(const Pt: TIntPoint; var Use64BitRange: Boolean); static;
+    class procedure ReverseHorizontal(E: PEdge); static;
+    class procedure InitEdge(E, Next, Prev: PEdge;
+      const Pt: TIntPoint); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure InitEdge2(E: PEdge; PolyType: TPolyType); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function RemoveEdge(E: PEdge): PEdge; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function FindNextLocMin(E: PEdge): PEdge; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function GetUnitNormal(const Pt1, Pt2: TIntPoint): TDoublePoint; static;
+{$IFNDEF USEGENERICS}
+    class function LocMinListSort(item1, item2: Pointer): Integer; static;
+{$ENDIF}
+    class function HorzSegmentsOverlap(seg1a, seg1b, seg2a, seg2b: cInt): Boolean; static;
+    class function E2InsertsBeforeE1(E1, E2: PEdge): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function FirstParamIsBottomPt(btmPt1, btmPt2: POutPt): Boolean; static;
+    class function GetBottomPt(PP: POutPt): POutPt; static;
+    class function GetLowermostRec(OutRec1, OutRec2: POutRec): POutRec; static;
+    class function OutRec1RightOfOutRec2(OutRec1, OutRec2: POutRec): Boolean; static;
+    class function IsMaxima(E: PEdge; const Y: cInt): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function IsIntermediate(E: PEdge; const Y: cInt): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function GetMaximaPair(E: PEdge): PEdge; static;
+    class function GetMaximaPairEx(E: PEdge): PEdge; static;
+    class function GetNextInAEL(E: PEdge; Direction: TDirection): PEdge; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class procedure GetHorzDirection(HorzEdge: PEdge; out Dir: TDirection;
+      out Left, Right: cInt); static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function EdgesAdjacent(Inode: PIntersectNode): Boolean; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function IntersectListSort(Node1, Node2: Pointer): Integer; static;
+    class function DupOutPt(OutPt: POutPt; InsertAfter: Boolean = True): POutPt; static;
+    class function JoinHorz(Op1, Op1b, Op2, Op2b: POutPt;
+      const Pt: TIntPoint; DiscardLeft: Boolean): Boolean; static;
+    class function ParseFirstLeft(FirstLeft: POutRec): POutRec; static;
+    class function DistanceSqrd(const Pt1, Pt2: TIntPoint): Double; static;
+{$IFDEF INLINING}
+      inline;
+{$ENDIF}
+    class function DistanceFromLineSqrd(const pt, ln1, ln2: TIntPoint): double; static;
+    class function SlopesNearCollinear(const Pt1, Pt2, Pt3: TIntPoint;
+      DistSqrd: Double): Boolean; static;
+    class function PointsAreClose(const Pt1, Pt2: TIntPoint;
+      DistSqrd: Double): Boolean; static;
+    class function Minkowski(const Base, Path: TPath;
+      IsSum: Boolean; IsClosed: Boolean): TPaths; static;
+    class function TranslatePath(const Path: TPath; const Delta: TIntPoint): TPath; static;
+    class procedure AddPolyNodeToPaths(PolyNode: TPolyNode;
+      NodeType: TNodeType; var Paths: TPaths); static;
   end;
 
   TClipperOffset = class
@@ -495,161 +746,6 @@ type
 
   end;
 
-//==============================================================================
-//
-// Orientation
-//
-//==============================================================================
-function Orientation(const Pts: TPath): Boolean; overload;
-
-//==============================================================================
-//
-// Area
-//
-//==============================================================================
-function Area(const Pts: TPath): Double; overload;
-
-//==============================================================================
-//
-// PointInPolygon 
-//
-//==============================================================================
-function PointInPolygon (const pt: TIntPoint; const poly: TPath): Integer; overload;
-
-//==============================================================================
-//
-// GetBounds
-//
-//==============================================================================
-function GetBounds(const polys: TPaths): TIntRect;
-
-{$IFDEF use_xyz}
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: Int64; Z: Int64 = 0): TIntPoint; overload;
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: Double; Z: Double = 0): TIntPoint; overload;
-{$ELSE}
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: cInt): TIntPoint; overload;
-
-//==============================================================================
-//
-// IntPoint
-//
-//==============================================================================
-function IntPoint(const X, Y: Double): TIntPoint; overload;
-{$ENDIF}
-
-//==============================================================================
-//
-// DoublePoint
-//
-//==============================================================================
-function DoublePoint(const X, Y: Double): TDoublePoint; overload;
-
-//==============================================================================
-//
-// DoublePoint
-//
-//==============================================================================
-function DoublePoint(const Ip: TIntPoint): TDoublePoint; overload;
-
-//==============================================================================
-//
-// ReversePath
-//
-//==============================================================================
-function ReversePath(const Pts: TPath): TPath;
-
-//==============================================================================
-//
-// ReversePaths
-//
-//==============================================================================
-function ReversePaths(const Pts: TPaths): TPaths;
-
-//SimplifyPolygon converts a self-intersecting polygon into a simple polygon.
-//
-//==============================================================================
-function SimplifyPolygon(const Poly: TPath; FillType: TPolyFillType = pftEvenOdd): TPaths;
-
-//==============================================================================
-//
-// SimplifyPolygons
-//
-//==============================================================================
-function SimplifyPolygons(const Polys: TPaths; FillType: TPolyFillType = pftEvenOdd): TPaths;
-
-//CleanPolygon removes adjacent vertices closer than the specified distance.
-//
-//==============================================================================
-function CleanPolygon(const Poly: TPath; Distance: double = 1.415): TPath;
-
-//==============================================================================
-//
-// CleanPolygons
-//
-//==============================================================================
-function CleanPolygons(const Polys: TPaths; Distance: double = 1.415): TPaths;
-
-//==============================================================================
-//
-// MinkowskiSum
-//
-//==============================================================================
-function MinkowskiSum(const Pattern, Path: TPath; PathIsClosed: Boolean): TPaths; overload;
-
-//==============================================================================
-//
-// MinkowskiSum
-//
-//==============================================================================
-function MinkowskiSum(const Pattern: TPath; const Paths: TPaths;
-  PathFillType: TPolyFillType; PathIsClosed: Boolean): TPaths; overload;
-
-//==============================================================================
-//
-// MinkowskiDiff
-//
-//==============================================================================
-function MinkowskiDiff(const Poly1, Poly2: TPath): TPaths;
-
-//==============================================================================
-//
-// PolyTreeToPaths
-//
-//==============================================================================
-function PolyTreeToPaths(PolyTree: TPolyTree): TPaths;
-
-//==============================================================================
-//
-// ClosedPathsFromPolyTree
-//
-//==============================================================================
-function ClosedPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
-
-//==============================================================================
-//
-// OpenPathsFromPolyTree
-//
-//==============================================================================
-function OpenPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
-
 const
   //The SlopesEqual function places the most limits on coordinate values
   //So, to avoid overflow errors, they must not exceed the following values...
@@ -665,23 +761,10 @@ const
 
 implementation
 
-{$IFNDEF CPUX86}
-uses
-  DelphiDoom.Renderer.ClipperX87;
-{$ENDIF}
-
 //NOTE: The Clipper library has been developed with software that uses an
 //inverted Y axis display. Therefore 'above' and 'below' in the code's comments
 //will reflect this. For example: given coord A (0,20) and coord B (0,10),
 //A.Y would be considered BELOW B.Y to correctly understand the comments.
-
-const
-  Horizontal: Double = -3.4e+38;
-
-  Unassigned: Integer = -1;
-  Skip: Integer = -2; //flag for the edge that closes an open path
-  Tolerance: double = 1.0E-15;
-  Two_Pi: double = 2 * PI;
 
 resourcestring
   rsDoMaxima = 'DoMaxima error';
@@ -852,7 +935,7 @@ end;
 // CompareUInt64
 //
 //==============================================================================
-function CompareUInt64(const i, j: Int64): Integer;
+class function TClipper.CompareUInt64(const i, j: Int64): Integer;
 begin
   if Int64Rec(i).Hi < Int64Rec(j).Hi then
     Result := -1
@@ -872,9 +955,7 @@ end;
 // UInt64LT
 //
 //==============================================================================
-function UInt64LT(const i, j: Int64): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.UInt64LT(const i, j: Int64): Boolean;
 begin
 {$IFDEF UInt64Support}
   Result := UInt64(i) < UInt64(j);
@@ -888,9 +969,7 @@ end;
 // UInt64GT
 //
 //==============================================================================
-function UInt64GT(const i, j: Int64): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.UInt64GT(const i, j: Int64): Boolean;
 begin
 {$IFDEF UInt64Support}
   Result := UInt64(i) > UInt64(j);
@@ -907,16 +986,6 @@ end;
 const
   Mask32Bits = $FFFFFFFF;
 
-type
-
-  //nb: TInt128.Lo is typed Int64 instead of UInt64 to provide Delphi 7
-  //compatability. However while UInt64 isn't a recognised type in
-  //Delphi 7, it can still be used in typecasts.
-  TInt128 = record
-    Hi   : Int64;
-    Lo   : Int64;
-  end;
-
 {$OVERFLOWCHECKS OFF}
 
 //==============================================================================
@@ -924,7 +993,7 @@ type
 // Int128Negate
 //
 //==============================================================================
-procedure Int128Negate(var Val: TInt128);
+class procedure TClipper.Int128Negate(var Val: TInt128);
 begin
   if Val.Lo = 0 then
   begin
@@ -943,7 +1012,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128(const val: Int64): TInt128; overload;
+class function TClipper.Int128(const val: Int64): TInt128;
 begin
   Result.Lo := val;
   if val < 0 then
@@ -958,7 +1027,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Equal(const Int1, Int2: TInt128): Boolean;
+class function TClipper.Int128Equal(const Int1, Int2: TInt128): Boolean;
 begin
   Result := (Int1.Lo = Int2.Lo) and (Int1.Hi = Int2.Hi);
 end;
@@ -969,7 +1038,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128LessThan(const Int1, Int2: TInt128): Boolean;
+class function TClipper.Int128LessThan(const Int1, Int2: TInt128): Boolean;
 begin
   if (Int1.Hi <> Int2.Hi) then
     Result := Int1.Hi < Int2.Hi
@@ -983,7 +1052,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128IsNegative(const Int: TInt128): Boolean;
+class function TClipper.Int128IsNegative(const Int: TInt128): Boolean;
 begin
   Result := Int.Hi < 0;
 end;
@@ -994,7 +1063,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128IsPositive(const Int: TInt128): Boolean;
+class function TClipper.Int128IsPositive(const Int: TInt128): Boolean;
 begin
   Result := (Int.Hi > 0) or ((Int.Hi = 0) and (Int.Lo <> 0));
 end;
@@ -1005,7 +1074,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Add(const Int1, Int2: TInt128): TInt128;
+class function TClipper.Int128Add(const Int1, Int2: TInt128): TInt128;
 begin
   Result.Lo := Int1.Lo + Int2.Lo;
   Result.Hi := Int1.Hi + Int2.Hi;
@@ -1019,7 +1088,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Sub(const Int1, Int2: TInt128): TInt128;
+class function TClipper.Int128Sub(const Int1, Int2: TInt128): TInt128;
 begin
   Result.Hi := Int1.Hi - Int2.Hi;
   Result.Lo := Int1.Lo - Int2.Lo;
@@ -1033,7 +1102,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Mul(Int1, Int2: Int64): TInt128;
+class function TClipper.Int128Mul(Int1, Int2: Int64): TInt128;
 var
   A, B, C: Int64;
   Int1Hi, Int1Lo, Int2Hi, Int2Lo: Int64;
@@ -1075,7 +1144,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128Div(Dividend, Divisor: TInt128{; out Remainder: TInt128}): TInt128;
+class function TClipper.Int128Div(Dividend, Divisor: TInt128{; out Remainder: TInt128}): TInt128;
 var
   Cntr: TInt128;
   Negate: Boolean;
@@ -1167,7 +1236,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Int128AsDouble(val: TInt128): Double;
+class function TClipper.Int128AsDouble(val: TInt128): Double;
 const
   shift64: Double = 18446744073709551616.0;
 var
@@ -1198,7 +1267,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointCount(Pts: POutPt): Integer;
+class function TClipper.PointCount(Pts: POutPt): Integer;
 var
   P: POutPt;
 begin
@@ -1218,9 +1287,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointsEqual(const P1, P2: TIntPoint): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.PointsEqual(const P1, P2: TIntPoint): Boolean;
 begin
   Result := (P1.X = P2.X) and (P1.Y = P2.Y);
 end;
@@ -1233,7 +1300,7 @@ end;
 // IntPoint
 //
 //==============================================================================
-function IntPoint(const X, Y: Int64; Z: Int64 = 0): TIntPoint;
+class function TClipper.IntPoint(const X, Y: Int64; Z: Int64): TIntPoint;
 begin
   Result.X := X;
   Result.Y := Y;
@@ -1246,7 +1313,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IntPoint(const X, Y: Double; Z: Double = 0): TIntPoint;
+class function TClipper.IntPoint(const X, Y: Double; Z: Double): TIntPoint;
 begin
   Result.X := Round(X);
   Result.Y := Round(Y);
@@ -1261,7 +1328,7 @@ end;
 // IntPoint
 //
 //==============================================================================
-function IntPoint(const X, Y: cInt): TIntPoint;
+class function TClipper.IntPoint(const X, Y: cInt): TIntPoint;
 begin
   Result.X := X;
   Result.Y := Y;
@@ -1273,7 +1340,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IntPoint(const X, Y: Double): TIntPoint;
+class function TClipper.IntPoint(const X, Y: Double): TIntPoint;
 begin
   Result.X := Round(X);
   Result.Y := Round(Y);
@@ -1287,7 +1354,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DoublePoint(const X, Y: Double): TDoublePoint;
+class function TClipper.DoublePoint(const X, Y: Double): TDoublePoint;
 begin
   Result.X := X;
   Result.Y := Y;
@@ -1299,7 +1366,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DoublePoint(const Ip: TIntPoint): TDoublePoint;
+class function TClipper.DoublePoint(const Ip: TIntPoint): TDoublePoint;
 begin
   Result.X := Ip.X;
   Result.Y := Ip.Y;
@@ -1311,7 +1378,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Area(const Pts: TPath): Double;
+class function TClipper.Area(const Pts: TPath): Double;
 var
   I, J, Cnt: Integer;
   D: Double;
@@ -1336,7 +1403,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Area(Op: POutPt): Double; overload;
+class function TClipper.Area(Op: POutPt): Double;
 var
   op2: POutPt;
   d2: Double;
@@ -1358,7 +1425,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Area(OutRec: POutRec): Double; overload;
+class function TClipper.Area(OutRec: POutRec): Double;
 begin
   Result := Area(OutRec.Pts);
 end;
@@ -1369,7 +1436,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Orientation(const Pts: TPath): Boolean;
+class function TClipper.Orientation(const Pts: TPath): Boolean;
 begin
   Result := Area(Pts) >= 0;
 end;
@@ -1380,7 +1447,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ReversePath(const Pts: TPath): TPath;
+class function TClipper.ReversePath(const Pts: TPath): TPath;
 var
   I, HighI: Integer;
 begin
@@ -1396,7 +1463,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ReversePaths(const Pts: TPaths): TPaths;
+class function TClipper.ReversePaths(const Pts: TPaths): TPaths;
 var
   I, J, highJ: Integer;
 begin
@@ -1417,7 +1484,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetBounds(const polys: TPaths): TIntRect;
+class function TClipper.GetBounds(const polys: TPaths): TIntRect;
 var
   I,J,Len: Integer;
 begin
@@ -1459,7 +1526,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointInPolygon (const pt: TIntPoint; const poly: TPath): Integer;
+class function TClipper.PointInPolygon (const pt: TIntPoint; const poly: TPath): Integer;
 var
   i, cnt: Integer;
   d, d2, d3: double; //use cInt ???
@@ -1537,7 +1604,7 @@ end;
 //http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.88.5498&rep=rep1&type=pdf
 //
 //==============================================================================
-function PointInPolygon (const pt: TIntPoint; ops: POutPt): Integer; overload;
+class function TClipper.PointInPolygon (const pt: TIntPoint; ops: POutPt): Integer;
 var
   d, d2, d3: double; //nb: double not cInt avoids potential overflow errors
   opStart: POutPt;
@@ -1608,7 +1675,7 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function Poly2ContainsPoly1(OutPt1, OutPt2: POutPt): Boolean;
+class function TClipper.Poly2ContainsPoly1(OutPt1, OutPt2: POutPt): Boolean;
 var
   res: integer;
   op: POutPt;
@@ -1633,8 +1700,8 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesEqual(E1, E2: PEdge;
-  UseFullInt64Range: Boolean): Boolean; overload;
+class function TClipper.SlopesEqual(E1, E2: PEdge;
+  UseFullInt64Range: Boolean): Boolean;
 begin
 {$IFNDEF use_int32}
   if UseFullInt64Range then
@@ -1652,8 +1719,8 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesEqual(const Pt1, Pt2, Pt3: TIntPoint;
-  UseFullInt64Range: Boolean): Boolean; overload;
+class function TClipper.SlopesEqual(const Pt1, Pt2, Pt3: TIntPoint;
+  UseFullInt64Range: Boolean): Boolean;
 begin
 {$IFNDEF use_int32}
   if UseFullInt64Range then
@@ -1670,8 +1737,8 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesEqual(const L1a, L1b, L2a, L2b: TIntPoint;
-  UseFullInt64Range: Boolean): Boolean; overload;
+class function TClipper.SlopesEqual(const L1a, L1b, L2a, L2b: TIntPoint;
+  UseFullInt64Range: Boolean): Boolean;
 begin
 {$IFNDEF use_int32}
   if UseFullInt64Range then
@@ -1695,7 +1762,7 @@ end;
 // GetDx
 //
 //==============================================================================
-function GetDx(const Pt1, Pt2: TIntPoint): Double;
+class function TClipper.GetDx(const Pt1, Pt2: TIntPoint): Double;
 begin
   if (Pt1.Y = Pt2.Y) then
     Result := Horizontal
@@ -1709,9 +1776,7 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SetDx(E: PEdge);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.SetDx(E: PEdge);
 var
   dy: cInt;
 begin
@@ -1733,9 +1798,7 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function IsHorizontal(E: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsHorizontal(E: PEdge): Boolean;
 begin
   Result := E.Dx = Horizontal;
 end;
@@ -1746,9 +1809,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure Swap(var val1, val2: cInt);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.Swap(var val1, val2: cInt);
 var
   tmp: cInt;
 begin
@@ -1763,9 +1824,7 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SwapSides(Edge1, Edge2: PEdge);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.SwapSides(Edge1, Edge2: PEdge);
 var
   Side: TEdgeSide;
 begin
@@ -1780,9 +1839,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SwapPolyIndexes(Edge1, Edge2: PEdge);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.SwapPolyIndexes(Edge1, Edge2: PEdge);
 var
   OutIdx: Integer;
 begin
@@ -1797,9 +1854,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function NextIsHorz(Edge: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.NextIsHorz(Edge: PEdge): Boolean;
 begin
   Result := assigned(Edge.NextInLML) and (Edge.NextInLML.Dx = Horizontal);
 end;
@@ -1810,9 +1865,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function NextIsHorzAt(Edge: PEdge; Y: cInt): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.NextIsHorzAt(Edge: PEdge; Y: cInt): Boolean;
 begin
   Result :=
     (Edge.Top.Y = Y) and
@@ -1826,9 +1879,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TopX(Edge: PEdge; const currentY: cInt): cInt;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.TopX(Edge: PEdge; const currentY: cInt): cInt;
 begin
   if currentY = Edge.Top.Y then
     Result := Edge.Top.X
@@ -1844,7 +1895,7 @@ end;
 //------------------------------------------------------------------------------
 
 {$IFDEF use_xyz}
-Procedure SetZ(var Pt: TIntPoint; E1, E2: PEdge; ZFillFunc: TZFillCallback);
+class Procedure TClipper.SetZ(var Pt: TIntPoint; E1, E2: PEdge; ZFillFunc: TZFillCallback);
 begin
   if (Pt.Z <> 0) or not assigned(ZFillFunc) then
     Exit
@@ -1867,7 +1918,7 @@ end;
 // IntersectPointEx
 //
 //==============================================================================
-procedure IntersectPointEx(Edge1, Edge2: PEdge; out ip: TIntPoint);
+class procedure TClipper.IntersectPointEx(Edge1, Edge2: PEdge; out ip: TIntPoint);
 var
   B1,B2,M: Double;
 begin
@@ -1972,7 +2023,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure ReversePolyPtLinks(PP: POutPt);
+class procedure TClipper.ReversePolyPtLinks(PP: POutPt);
 var
   Pp1,Pp2: POutPt;
 begin
@@ -1993,7 +2044,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Pt2IsBetweenPt1AndPt3(const Pt1, Pt2, Pt3: TIntPoint): Boolean;
+class function TClipper.Pt2IsBetweenPt1AndPt3(const Pt1, Pt2, Pt3: TIntPoint): Boolean;
 begin
   //nb: assumes collinearity.
   if PointsEqual(Pt1, Pt3) or PointsEqual(Pt1, Pt2) or PointsEqual(Pt3, Pt2) then
@@ -2010,7 +2061,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetOverlap(const A1, A2, B1, B2: cInt; out Left, Right: cInt): Boolean;
+class function TClipper.GetOverlap(const A1, A2, B1, B2: cInt; out Left, Right: cInt): Boolean;
 begin
   if (A1 < A2) then
   begin
@@ -2047,7 +2098,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure UpdateOutPtIdxs(OutRec: POutRec);
+class procedure TClipper.UpdateOutPtIdxs(OutRec: POutRec);
 var
   op: POutPt;
 begin
@@ -2064,7 +2115,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure RangeTest(const Pt: TIntPoint; var Use64BitRange: Boolean);
+class procedure TClipper.RangeTest(const Pt: TIntPoint; var Use64BitRange: Boolean);
 begin
   if Use64BitRange then
   begin
@@ -2086,7 +2137,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure ReverseHorizontal(E: PEdge);
+class procedure TClipper.ReverseHorizontal(E: PEdge);
 begin
   //swap horizontal edges' top and bottom x's so they follow the natural
   //progression of the bounds - ie so their xbots will align with the
@@ -2103,10 +2154,8 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure InitEdge(E, Next, Prev: PEdge;
+class procedure TClipper.InitEdge(E, Next, Prev: PEdge;
   const Pt: TIntPoint);
-{$IFDEF INLINING} inline;
-{$ENDIF}
 begin
   E.Curr := Pt;
   E.Next := Next;
@@ -2120,9 +2169,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure InitEdge2(E: PEdge; PolyType: TPolyType);
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class procedure TClipper.InitEdge2(E: PEdge; PolyType: TPolyType);
 begin
   if E.Curr.Y >= E.Next.Curr.Y then
   begin
@@ -2144,9 +2191,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function RemoveEdge(E: PEdge): PEdge;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.RemoveEdge(E: PEdge): PEdge;
 begin
   //removes E from double_linked_list (but without disposing from memory)
   E.Prev.Next := E.Next;
@@ -2161,9 +2206,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function FindNextLocMin(E: PEdge): PEdge;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.FindNextLocMin(E: PEdge): PEdge;
 var
   E2: PEdge;
 begin
@@ -2195,7 +2238,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetUnitNormal(const Pt1, Pt2: TIntPoint): TDoublePoint;
+class function TClipper.GetUnitNormal(const Pt1, Pt2: TIntPoint): TDoublePoint;
 var
   Dx, Dy, F: Single;
 begin
@@ -2316,10 +2359,10 @@ begin
     if (EStart.Dx = Horizontal) then //ie an adjoining horizontal skip edge
     begin
       if (EStart.Bot.X <> E.Bot.X) and (EStart.Top.X <> E.Bot.X) then
-        ReverseHorizontal(E);
+        TClipper.ReverseHorizontal(E);
     end
     else if (EStart.Bot.X <> E.Bot.X) then
-      ReverseHorizontal(E);
+      TClipper.ReverseHorizontal(E);
   end;
 
   EStart := E;
@@ -2343,11 +2386,11 @@ begin
       e.NextInLML := e.Next;
       if (E.Dx = Horizontal) and (e <> EStart) and
         (E.Bot.X <> E.Prev.Top.X) then
-        ReverseHorizontal(E);
+        TClipper.ReverseHorizontal(E);
       E := E.Next;
     end;
     if (e <> EStart) and (E.Dx = Horizontal) and (E.Bot.X <> E.Prev.Top.X) then
-      ReverseHorizontal(E);
+      TClipper.ReverseHorizontal(E);
     Result := Result.Next; //move to the edge just beyond current bound
   end
   else
@@ -2367,11 +2410,11 @@ begin
       e.NextInLML := e.Prev;
       if (e.Dx = Horizontal) and (e <> EStart) and
         (E.Bot.X <> E.Next.Top.X) then
-        ReverseHorizontal(E);
+        TClipper.ReverseHorizontal(E);
       E := E.Prev;
     end;
     if (e <> EStart) and (E.Dx = Horizontal) and (E.Bot.X <> E.Next.Top.X) then
-      ReverseHorizontal(E);
+      TClipper.ReverseHorizontal(E);
     Result := Result.Prev; //move to the edge just beyond current bound
   end;
 end;
@@ -2405,9 +2448,9 @@ begin
   //1. Basic (first) edge initialization ...
   HighI := High(Path);
   if Closed then
-    while (HighI > 0) and PointsEqual(Path[HighI],Path[0]) do
+    while (HighI > 0) and TClipper.PointsEqual(Path[HighI],Path[0]) do
       Dec(HighI);
-  while (HighI > 0) and PointsEqual(Path[HighI],Path[HighI - 1]) do
+  while (HighI > 0) and TClipper.PointsEqual(Path[HighI],Path[HighI - 1]) do
     Dec(HighI);
   if (Closed and (HighI < 2)) or (not Closed and (HighI < 1)) then
     Exit;
@@ -2416,14 +2459,14 @@ begin
   try
     FillChar(Edges^, sizeof(TEdge) * (HighI + 1), 0);
     Edges[1].Curr := Path[1];
-    RangeTest(Path[0], FUse64BitRange);
-    RangeTest(Path[HighI], FUse64BitRange);
-    InitEdge(@Edges[0], @Edges[1], @Edges[HighI], Path[0]);
-    InitEdge(@Edges[HighI], @Edges[0], @Edges[HighI - 1], Path[HighI]);
+    TClipper.RangeTest(Path[0], FUse64BitRange);
+    TClipper.RangeTest(Path[HighI], FUse64BitRange);
+    TClipper.InitEdge(@Edges[0], @Edges[1], @Edges[HighI], Path[0]);
+    TClipper.InitEdge(@Edges[HighI], @Edges[0], @Edges[HighI - 1], Path[HighI]);
     for I := HighI - 1 downto 1 do
     begin
-      RangeTest(Path[I], FUse64BitRange);
-      InitEdge(@Edges[I], @Edges[I + 1], @Edges[I - 1], Path[I]);
+      TClipper.RangeTest(Path[I], FUse64BitRange);
+      TClipper.InitEdge(@Edges[I], @Edges[I + 1], @Edges[I - 1], Path[I]);
     end;
   except
     FreeMem(Edges);
@@ -2437,20 +2480,20 @@ begin
   while (E <> E.Next) do //ie in case loop reduces to a single vertex
   begin
     //allow matching start and end points when not Closed ...
-    if PointsEqual(E.Curr, E.Next.Curr) and
+    if TClipper.PointsEqual(E.Curr, E.Next.Curr) and
       (Closed or (E.Next <> EStart)) then
     begin
       if E = EStart then EStart := E.Next;
-      E := RemoveEdge(E);
+      E := TClipper.RemoveEdge(E);
       ELoopStop := E;
       Continue;
     end;
     if (E.Prev = E.Next) then
       Break //only two vertices
     else if Closed and
-      SlopesEqual(E.Prev.Curr, E.Curr, E.Next.Curr, FUse64BitRange) and
+      TClipper.SlopesEqual(E.Prev.Curr, E.Curr, E.Next.Curr, FUse64BitRange) and
       (not FPreserveCollinear or
-      not Pt2IsBetweenPt1AndPt3(E.Prev.Curr, E.Curr, E.Next.Curr)) then
+      not TClipper.Pt2IsBetweenPt1AndPt3(E.Prev.Curr, E.Curr, E.Next.Curr)) then
     begin
       //Collinear edges are allowed for open paths but in closed paths
       //the default is to merge adjacent collinear edges into a single edge.
@@ -2458,7 +2501,7 @@ begin
       //collinear edges (ie spikes) will be removed from closed paths.
       if E = EStart then
         EStart := E.Next;
-      E := RemoveEdge(E);
+      E := TClipper.RemoveEdge(E);
       E := E.Prev;
       ELoopStop := E;
       Continue;
@@ -2486,7 +2529,7 @@ begin
   //3. Do second stage of edge initialization ...
   E := EStart;
   repeat
-    InitEdge2(E, polyType);
+    TClipper.InitEdge2(E, polyType);
     E := E.Next;
     if IsFlat and (E.Curr.Y <> EStart.Curr.Y) then
       IsFlat := False;
@@ -2510,7 +2553,7 @@ begin
     locMin.RightBound.WindDelta := 0;
     while True do
     begin
-      if E.Bot.X <> E.Prev.Top.X then ReverseHorizontal(E);
+      if E.Bot.X <> E.Prev.Top.X then TClipper.ReverseHorizontal(E);
       if E.Next.OutIdx = Skip then
         Break;
       E.NextInLML := E.Next;
@@ -2528,11 +2571,11 @@ begin
 
   //workaround to avoid an endless loop in the while loop below when
   //open paths have matching start and end points ...
-  if PointsEqual(E.Prev.Bot, E.Prev.Top) then E := E.Next;
+  if TClipper.PointsEqual(E.Prev.Bot, E.Prev.Top) then E := E.Next;
 
   while True do
   begin
-    E := FindNextLocMin(E);
+    E := TClipper.FindNextLocMin(E);
     if (E = EMin) then
       Break
     else if (EMin = nil) then
@@ -2733,7 +2776,7 @@ end;
 // LocMinListSort
 //
 //==============================================================================
-function LocMinListSort(item1, item2: Pointer): Integer;
+class function TClipper.LocMinListSort(item1, item2: Pointer): Integer;
 var
   y: cInt;
 begin
@@ -2776,7 +2819,7 @@ begin
       end
     ));
 {$ELSE}
-  FLocMinList.Sort(LocMinListSort);
+  FLocMinList.Sort(TClipper.LocMinListSort);
 {$ENDIF}
   for i := 0 to FLocMinList.Count - 1 do
   begin
@@ -3796,7 +3839,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-procedure SwapPoints(var Pt1, Pt2: TIntPoint);
+class procedure TClipper.SwapPoints(var Pt1, Pt2: TIntPoint);
 var
   Tmp: TIntPoint;
 begin
@@ -3811,7 +3854,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function HorzSegmentsOverlap(seg1a, seg1b, seg2a, seg2b: cInt): Boolean;
+class function TClipper.HorzSegmentsOverlap(seg1a, seg1b, seg2a, seg2b: cInt): Boolean;
 begin
   if seg1a > seg1b then
     Swap(seg1a, seg1b);
@@ -3826,9 +3869,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function E2InsertsBeforeE1(E1, E2: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.E2InsertsBeforeE1(E1, E2: PEdge): Boolean;
 begin
   if E2.Curr.X = E1.Curr.X then
   begin
@@ -4216,7 +4257,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function FirstParamIsBottomPt(btmPt1, btmPt2: POutPt): Boolean;
+class function TClipper.FirstParamIsBottomPt(btmPt1, btmPt2: POutPt): Boolean;
 var
   Dx1n, Dx1p, Dx2n, Dx2p: Double;
   P: POutPt;
@@ -4257,7 +4298,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetBottomPt(PP: POutPt): POutPt;
+class function TClipper.GetBottomPt(PP: POutPt): POutPt;
 var
   P, Dups: POutPt;
 begin
@@ -4341,7 +4382,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetLowermostRec(OutRec1, OutRec2: POutRec): POutRec;
+class function TClipper.GetLowermostRec(OutRec1, OutRec2: POutRec): POutRec;
 var
   OutPt1, OutPt2: POutPt;
 begin
@@ -4375,7 +4416,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function OutRec1RightOfOutRec2(OutRec1, OutRec2: POutRec): Boolean;
+class function TClipper.OutRec1RightOfOutRec2(OutRec1, OutRec2: POutRec): Boolean;
 begin
   Result := True;
   repeat
@@ -4546,9 +4587,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IsMinima(E: PEdge): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsMinima(E: PEdge): Boolean;
 begin
   Result := Assigned(E) and (E.Prev.NextInLML <> E) and (E.Next.NextInLML <> E);
 end;
@@ -4559,9 +4598,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IsMaxima(E: PEdge; const Y: cInt): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsMaxima(E: PEdge; const Y: cInt): Boolean;
 begin
   Result := Assigned(E) and (E.Top.Y = Y) and not Assigned(E.NextInLML);
 end;
@@ -4572,9 +4609,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IsIntermediate(E: PEdge; const Y: cInt): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.IsIntermediate(E: PEdge; const Y: cInt): Boolean;
 begin
   Result := (E.Top.Y = Y) and Assigned(E.NextInLML);
 end;
@@ -4585,7 +4620,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetMaximaPair(E: PEdge): PEdge;
+class function TClipper.GetMaximaPair(E: PEdge): PEdge;
 begin
   if PointsEqual(E.Next.Top, E.Top) and not assigned(E.Next.NextInLML) then
     Result := E.Next
@@ -4601,7 +4636,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetMaximaPairEx(E: PEdge): PEdge;
+class function TClipper.GetMaximaPairEx(E: PEdge): PEdge;
 begin
   //as above but returns nil if MaxPair isn't in AEL (unless it's horizontal)
   Result := GetMaximaPair(E);
@@ -4675,9 +4710,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function GetNextInAEL(E: PEdge; Direction: TDirection): PEdge;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.GetNextInAEL(E: PEdge; Direction: TDirection): PEdge;
 begin
   if Direction = dLeftToRight then
     Result := E.NextInAEL
@@ -4691,10 +4724,8 @@ end;
 //------------------------------------------------------------------------
 //
 //==============================================================================
-procedure GetHorzDirection(HorzEdge: PEdge; out Dir: TDirection;
+class procedure TClipper.GetHorzDirection(HorzEdge: PEdge; out Dir: TDirection;
   out Left, Right: cInt);
-{$IFDEF INLINING} inline;
-{$ENDIF}
 begin
   if HorzEdge.Bot.X < HorzEdge.Top.X then
   begin
@@ -5449,9 +5480,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function EdgesAdjacent(Inode: PIntersectNode): Boolean;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.EdgesAdjacent(Inode: PIntersectNode): Boolean;
 begin
   Result := (Inode.Edge1.NextInSEL = Inode.Edge2) or
     (Inode.Edge1.PrevInSEL = Inode.Edge2);
@@ -5463,7 +5492,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function IntersectListSort(Node1, Node2: Pointer): Integer;
+class function TClipper.IntersectListSort(Node1, Node2: Pointer): Integer;
 var
   i: cInt;
 begin
@@ -5541,7 +5570,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DupOutPt(OutPt: POutPt; InsertAfter: Boolean = True): POutPt;
+class function TClipper.DupOutPt(OutPt: POutPt; InsertAfter: Boolean = True): POutPt;
 begin
   new(Result);
   Result.Pt := OutPt.Pt;
@@ -5568,7 +5597,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function JoinHorz(Op1, Op1b, Op2, Op2b: POutPt;
+class function TClipper.JoinHorz(Op1, Op1b, Op2, Op2b: POutPt;
   const Pt: TIntPoint; DiscardLeft: Boolean): Boolean;
 var
   Dir1, Dir2: TDirection;
@@ -5858,7 +5887,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ParseFirstLeft(FirstLeft: POutRec): POutRec;
+class function TClipper.ParseFirstLeft(FirstLeft: POutRec): POutRec;
 begin
   while Assigned(FirstLeft) and not Assigned(FirstLeft.Pts) do
     FirstLeft := FirstLeft.FirstLeft;
@@ -6206,13 +6235,13 @@ begin
 
   //strip duplicate points from path and also get index to the lowest point ...
   if EndType in [etClosedLine, etClosedPolygon] then
-    while (HighI > 0) and PointsEqual(Path[0], Path[HighI]) do
+    while (HighI > 0) and TClipper.PointsEqual(Path[0], Path[HighI]) do
       dec(HighI);
   SetLength(NewNode.FPath, HighI + 1);
   NewNode.FPath[0] := Path[0];
   J := 0; K := 0;
   for I := 1 to HighI do
-    if not PointsEqual(NewNode.FPath[J], Path[I]) then
+    if not TClipper.PointsEqual(NewNode.FPath[J], Path[I]) then
     begin
       inc(J);
       NewNode.FPath[J] := Path[I];
@@ -6236,7 +6265,7 @@ begin
   //if this path's lowest pt is lower than all the others then update FLowest
   if (FLowest.X < 0) then
   begin
-    FLowest := IntPoint(FPolyNodes.ChildCount - 1, K);
+    FLowest := TClipper.IntPoint(FPolyNodes.ChildCount - 1, K);
   end
   else
   begin
@@ -6244,7 +6273,7 @@ begin
     if (NewNode.FPath[K].Y > ip.Y) or
       ((NewNode.FPath[K].Y = ip.Y) and
       (NewNode.FPath[K].X < ip.X)) then
-        FLowest := IntPoint(FPolyNodes.ChildCount - 1, K);
+        FLowest := TClipper.IntPoint(FPolyNodes.ChildCount - 1, K);
   end;
 end;
 
@@ -6276,21 +6305,21 @@ begin
   //fixup orientations of all closed paths if the orientation of the
   //closed path with the lowermost vertex is wrong ...
   if (FLowest.X >= 0) and
-    not Orientation(FPolyNodes.Childs[FLowest.X].FPath) then
+    not TClipper.Orientation(FPolyNodes.Childs[FLowest.X].FPath) then
   begin
     for I := 0 to FPolyNodes.ChildCount - 1 do
       if FPolyNodes.Childs[I].FEndType = etClosedPolygon then
-        FPolyNodes.Childs[I].FPath := ReversePath(FPolyNodes.Childs[I].FPath)
+        FPolyNodes.Childs[I].FPath := TClipper.ReversePath(FPolyNodes.Childs[I].FPath)
       else if (FPolyNodes.Childs[I].FEndType = etClosedLine) and
-        Orientation(FPolyNodes.Childs[I].FPath) then
-          FPolyNodes.Childs[I].FPath := ReversePath(FPolyNodes.Childs[I].FPath);
+        TClipper.Orientation(FPolyNodes.Childs[I].FPath) then
+          FPolyNodes.Childs[I].FPath := TClipper.ReversePath(FPolyNodes.Childs[I].FPath);
   end
   else
   begin
     for I := 0 to FPolyNodes.ChildCount - 1 do
       if (FPolyNodes.Childs[I].FEndType = etClosedLine) and
-        not Orientation(FPolyNodes.Childs[I].FPath) then
-          FPolyNodes.Childs[I].FPath := ReversePath(FPolyNodes.Childs[I].FPath);
+        not TClipper.Orientation(FPolyNodes.Childs[I].FPath) then
+          FPolyNodes.Childs[I].FPath := TClipper.ReversePath(FPolyNodes.Childs[I].FPath);
   end;
 end;
 
@@ -6373,7 +6402,7 @@ begin
         Y := 0;
         for J := 1 to Round(Steps) do
         begin
-          AddPoint(IntPoint(
+          AddPoint(TClipper.IntPoint(
             Round(FInP[0].X + X * FDelta),
             Round(FInP[0].Y + Y * FDelta)));
           X2 := X;
@@ -6387,7 +6416,7 @@ begin
         Y := -1;
         for J := 1 to 4 do
         begin
-          AddPoint(IntPoint( Round(FInP[0].X + X * FDelta),
+          AddPoint(TClipper.IntPoint( Round(FInP[0].X + X * FDelta),
             Round(FInP[0].Y + Y * FDelta)));
           if X < 0 then
             X := 1
@@ -6406,11 +6435,11 @@ begin
     //build Normals ...
     SetLength(FNorms, Len);
     for J := 0 to Len - 2 do
-      FNorms[J] := GetUnitNormal(FInP[J], FInP[J + 1]);
+      FNorms[J] := TClipper.GetUnitNormal(FInP[J], FInP[J + 1]);
     if not (Node.FEndType in [etClosedLine, etClosedPolygon]) then
       FNorms[Len - 1] := FNorms[Len - 2]
     else
-      FNorms[Len - 1] := GetUnitNormal(FInP[Len - 1], FInP[0]);
+      FNorms[Len - 1] := TClipper.GetUnitNormal(FInP[Len - 1], FInP[0]);
 
     if Node.FEndType = etClosedPolygon then
     begin
@@ -6462,9 +6491,9 @@ begin
       if Node.FEndType = etOpenButt then
       begin
         J := Len - 1;
-        AddPoint(IntPoint(round(FInP[J].X + FNorms[J].X * FDelta),
+        AddPoint(TClipper.IntPoint(round(FInP[J].X + FNorms[J].X * FDelta),
           round(FInP[J].Y + FNorms[J].Y * FDelta)));
-        AddPoint(IntPoint(round(FInP[J].X - FNorms[J].X * FDelta),
+        AddPoint(TClipper.IntPoint(round(FInP[J].X - FNorms[J].X * FDelta),
           round(FInP[J].Y - FNorms[J].Y * FDelta)));
       end
       else
@@ -6497,9 +6526,9 @@ begin
       //finally handle the start (butt, round or square) ...
       if Node.FEndType = etOpenButt then
       begin
-        AddPoint(IntPoint(round(FInP[0].X - FNorms[0].X * FDelta),
+        AddPoint(TClipper.IntPoint(round(FInP[0].X - FNorms[0].X * FDelta),
           Round(FInP[0].Y - FNorms[0].Y * FDelta)));
-        AddPoint(IntPoint(round(FInP[0].X + FNorms[0].X * FDelta),
+        AddPoint(TClipper.IntPoint(round(FInP[0].X + FNorms[0].X * FDelta),
           Round(FInP[0].Y + FNorms[0].Y * FDelta)));
       end
       else
@@ -6542,12 +6571,12 @@ begin
     end
     else
     begin
-      Bounds := GetBounds(FSolution);
+      Bounds := TClipper.GetBounds(FSolution);
       SetLength(Outer, 4);
-      Outer[0] := IntPoint(Bounds.left - 10, Bounds.bottom + 10);
-      Outer[1] := IntPoint(Bounds.right + 10, Bounds.bottom + 10);
-      Outer[2] := IntPoint(Bounds.right + 10, Bounds.top - 10);
-      Outer[3] := IntPoint(Bounds.left - 10, Bounds.top - 10);
+      Outer[0] := TClipper.IntPoint(Bounds.left - 10, Bounds.bottom + 10);
+      Outer[1] := TClipper.IntPoint(Bounds.right + 10, Bounds.bottom + 10);
+      Outer[2] := TClipper.IntPoint(Bounds.right + 10, Bounds.top - 10);
+      Outer[3] := TClipper.IntPoint(Bounds.left - 10, Bounds.top - 10);
       AddPath(Outer, ptSubject, True);
       ReverseSolution := True;
       Execute(ctUnion, solution, pftNegative, pftNegative);
@@ -6593,12 +6622,12 @@ begin
     end
     else
     begin
-      Bounds := GetBounds(FSolution);
+      Bounds := TClipper.GetBounds(FSolution);
       SetLength(Outer, 4);
-      Outer[0] := IntPoint(Bounds.left - 10, Bounds.bottom + 10);
-      Outer[1] := IntPoint(Bounds.right + 10, Bounds.bottom + 10);
-      Outer[2] := IntPoint(Bounds.right + 10, Bounds.top - 10);
-      Outer[3] := IntPoint(Bounds.left - 10, Bounds.top - 10);
+      Outer[0] := TClipper.IntPoint(Bounds.left - 10, Bounds.bottom + 10);
+      Outer[1] := TClipper.IntPoint(Bounds.right + 10, Bounds.bottom + 10);
+      Outer[2] := TClipper.IntPoint(Bounds.right + 10, Bounds.top - 10);
+      Outer[3] := TClipper.IntPoint(Bounds.left - 10, Bounds.top - 10);
       AddPath(Outer, ptSubject, True);
       ReverseSolution := True;
       Execute(ctUnion, solution, pftNegative, pftNegative);
@@ -6649,10 +6678,10 @@ begin
   //see offset_triginometry.svg in the documentation folder ...
   A := ArcTan2(FSinA, FNorms[K].X * FNorms[J].X + FNorms[K].Y * FNorms[J].Y);
   Dx := tan(A / 4);
-  AddPoint(IntPoint(
+  AddPoint(TClipper.IntPoint(
     round(FInP[J].X + FDelta * (FNorms[K].X - FNorms[K].Y *Dx)),
     round(FInP[J].Y + FDelta * (FNorms[K].Y + FNorms[K].X *Dx))));
-  AddPoint(IntPoint(
+  AddPoint(TClipper.IntPoint(
     round(FInP[J].X + FDelta * (FNorms[J].X + FNorms[J].Y * Dx)),
     round(FInP[J].Y + FDelta * (FNorms[J].Y - FNorms[J].X * Dx))));
 end;
@@ -6668,7 +6697,7 @@ var
   Q: Double;
 begin
   Q := FDelta / R;
-  AddPoint(IntPoint(round(FInP[J].X + (FNorms[K].X + FNorms[J].X) * Q),
+  AddPoint(TClipper.IntPoint(round(FInP[J].X + (FNorms[K].X + FNorms[J].X) * Q),
     round(FInP[J].Y + (FNorms[K].Y + FNorms[J].Y) * Q)));
 end;
 
@@ -6690,14 +6719,14 @@ begin
   Y := FNorms[K].Y;
   for I := 1 to Steps do
   begin
-    AddPoint(IntPoint(
+    AddPoint(TClipper.IntPoint(
       round(FInP[J].X + X * FDelta),
       round(FInP[J].Y + Y * FDelta)));
     X2 := X;
     X := X * FCos - FSin * Y;
     Y := X2 * FSin + Y * FCos;
   end;
-  AddPoint(IntPoint(
+  AddPoint(TClipper.IntPoint(
     round(FInP[J].X + FNorms[J].X * FDelta),
     round(FInP[J].Y + FNorms[J].Y * FDelta)));
 end;
@@ -6724,7 +6753,7 @@ begin
     cosA := (FNorms[K].X * FNorms[J].X + FNorms[J].Y * FNorms[K].Y );
     if (cosA > 0) then // angle => 0 deg.
     begin
-      AddPoint(IntPoint(round(FInP[J].X + FNorms[K].X * FDelta),
+      AddPoint(TClipper.IntPoint(round(FInP[J].X + FNorms[K].X * FDelta),
         round(FInP[J].Y + FNorms[K].Y * FDelta)));
       Exit;
     end
@@ -6737,10 +6766,10 @@ begin
 
   if FSinA * FDelta < 0 then
   begin
-    AddPoint(IntPoint(round(FInP[J].X + FNorms[K].X * FDelta),
+    AddPoint(TClipper.IntPoint(round(FInP[J].X + FNorms[K].X * FDelta),
       round(FInP[J].Y + FNorms[K].Y * FDelta)));
     AddPoint(FInP[J]);
-    AddPoint(IntPoint(round(FInP[J].X + FNorms[J].X * FDelta),
+    AddPoint(TClipper.IntPoint(round(FInP[J].X + FNorms[J].X * FDelta),
       round(FInP[J].Y + FNorms[J].Y * FDelta)));
   end
   else
@@ -6765,7 +6794,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function SimplifyPolygon(const Poly: TPath; FillType: TPolyFillType = pftEvenOdd): TPaths;
+class function TClipper.SimplifyPolygon(const Poly: TPath; FillType: TPolyFillType): TPaths;
 begin
   with TClipper.Create do
   try
@@ -6783,7 +6812,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function SimplifyPolygons(const Polys: TPaths; FillType: TPolyFillType = pftEvenOdd): TPaths;
+class function TClipper.SimplifyPolygons(const Polys: TPaths; FillType: TPolyFillType): TPaths;
 begin
   with TClipper.Create do
   try
@@ -6801,9 +6830,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DistanceSqrd(const Pt1, Pt2: TIntPoint): Double;
-{$IFDEF INLINING} inline;
-{$ENDIF}
+class function TClipper.DistanceSqrd(const Pt1, Pt2: TIntPoint): Double;
 var
   dx, dy: Double;
 begin
@@ -6818,7 +6845,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function DistanceFromLineSqrd(const pt, ln1, ln2: TIntPoint): double;
+class function TClipper.DistanceFromLineSqrd(const pt, ln1, ln2: TIntPoint): double;
 var
   A, B, C: double;
 begin
@@ -6841,7 +6868,7 @@ end;
 //---------------------------------------------------------------------------
 //
 //==============================================================================
-function SlopesNearCollinear(const Pt1, Pt2, Pt3: TIntPoint;
+class function TClipper.SlopesNearCollinear(const Pt1, Pt2, Pt3: TIntPoint;
   DistSqrd: Double): Boolean;
 begin
   //this function is more accurate when the point that's geometrically
@@ -6873,7 +6900,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PointsAreClose(const Pt1, Pt2: TIntPoint;
+class function TClipper.PointsAreClose(const Pt1, Pt2: TIntPoint;
   DistSqrd: Double): Boolean;
 begin
   Result := DistanceSqrd(Pt1, Pt2) <= DistSqrd;
@@ -6885,7 +6912,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function CleanPolygon(const Poly: TPath; Distance: Double = 1.415): TPath;
+class function TClipper.CleanPolygon(const Poly: TPath; Distance: Double): TPath;
 var
   I, Len: Integer;
   DistSqrd: double;
@@ -6962,7 +6989,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function CleanPolygons(const Polys: TPaths; Distance: double = 1.415): TPaths;
+class function TClipper.CleanPolygons(const Polys: TPaths; Distance: double): TPaths;
 var
   I, Len: Integer;
 begin
@@ -6978,7 +7005,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function Minkowski(const Base, Path: TPath;
+class function TClipper.Minkowski(const Base, Path: TPath;
   IsSum: Boolean; IsClosed: Boolean): TPaths;
 var
   i, j, delta, baseLen, pathLen: integer;
@@ -7036,7 +7063,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function TranslatePath(const Path: TPath; const Delta: TIntPoint): TPath;
+class function TClipper.TranslatePath(const Path: TPath; const Delta: TIntPoint): TPath;
 var
   i, len: Integer;
 begin
@@ -7055,7 +7082,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function MinkowskiSum(const Pattern, Path: TPath; PathIsClosed: Boolean): TPaths;
+class function TClipper.MinkowskiSum(const Pattern, Path: TPath; PathIsClosed: Boolean): TPaths;
 begin
   Result := Minkowski(Pattern, Path, True, PathIsClosed);
   with TClipper.Create() do
@@ -7073,7 +7100,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function MinkowskiSum(const Pattern: TPath; const Paths: TPaths;
+class function TClipper.MinkowskiSum(const Pattern: TPath; const Paths: TPaths;
   PathFillType: TPolyFillType; PathIsClosed: Boolean): TPaths;
 var
   I, Cnt: Integer;
@@ -7108,7 +7135,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function MinkowskiDiff(const Poly1, Poly2: TPath): TPaths;
+class function TClipper.MinkowskiDiff(const Poly1, Poly2: TPath): TPaths;
 begin
   Result := Minkowski(Poly1, Poly2, False, True);
   with TClipper.Create() do
@@ -7121,15 +7148,12 @@ begin
 end;
 //------------------------------------------------------------------------------
 
-type
-  TNodeType = (ntAny, ntOpen, ntClosed);
-
 //==============================================================================
 //
 // AddPolyNodeToPaths
 //
 //==============================================================================
-procedure AddPolyNodeToPaths(PolyNode: TPolyNode;
+class procedure TClipper.AddPolyNodeToPaths(PolyNode: TPolyNode;
   NodeType: TNodeType; var Paths: TPaths);
 var
   I: Integer;
@@ -7157,7 +7181,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function PolyTreeToPaths(PolyTree: TPolyTree): TPaths;
+class function TClipper.PolyTreeToPaths(PolyTree: TPolyTree): TPaths;
 begin
   Result := nil;
   AddPolyNodeToPaths(PolyTree, ntAny, Result);
@@ -7169,7 +7193,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function ClosedPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
+class function TClipper.ClosedPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
 begin
   Result := nil;
   AddPolyNodeToPaths(PolyTree, ntClosed, Result);
@@ -7181,7 +7205,7 @@ end;
 //------------------------------------------------------------------------------
 //
 //==============================================================================
-function OpenPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
+class function TClipper.OpenPathsFromPolyTree(PolyTree: TPolyTree): TPaths;
 var
   I, J: Integer;
 begin

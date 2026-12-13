@@ -16,3 +16,4 @@ logs
 Tests\Data\Stile
 Tests\Data\Strati
 Tests\Data\Delega
+Tests\Source\DelphiDoom.Tests.Renderer.ClipperOriginal.pas

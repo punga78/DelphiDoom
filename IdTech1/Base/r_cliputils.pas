@@ -45,19 +45,15 @@ const
 const
   MAXZ = FRACUNIT * 16384;
 
-//==============================================================================
-//
-// R_MakeClipperPoint
-//
-//==============================================================================
-function R_MakeClipperPoint(v: Pvertex_t): TIntPoint; overload;
-
-//==============================================================================
-//
-// R_MakeClipperPoint
-//
-//==============================================================================
-function R_MakeClipperPoint(const x1, y1: fixed_t): TIntPoint; overload;
+type
+  /// <summary>Clipper points of the map vertexes, relative to the view point (3d floors and slopes)</summary>
+  TClipperUtils = class sealed
+  public
+    /// <summary>Clipper point of a map vertex</summary>
+    class function R_MakeClipperPoint(v: Pvertex_t): TIntPoint; overload; static;
+    /// <summary>Clipper point of a map position</summary>
+    class function R_MakeClipperPoint(const x1, y1: fixed_t): TIntPoint; overload; static;
+  end;
 
 const
   MAXSUBSECTORPOINTS = 16384;
@@ -72,7 +68,7 @@ uses
 // R_MakeClipperPoint
 //
 //==============================================================================
-function R_MakeClipperPoint(v: Pvertex_t): TIntPoint; overload;
+class function TClipperUtils.R_MakeClipperPoint(v: Pvertex_t): TIntPoint;
 begin
   result.X := (v.x - viewx) div POINTUNIT;
   result.Y := (v.y - viewy) div POINTUNIT;
@@ -83,7 +79,7 @@ end;
 // R_MakeClipperPoint
 //
 //==============================================================================
-function R_MakeClipperPoint(const x1, y1: fixed_t): TIntPoint; overload;
+class function TClipperUtils.R_MakeClipperPoint(const x1, y1: fixed_t): TIntPoint;
 begin
   result.X := (x1  - viewx) div POINTUNIT;
   result.Y := (y1  - viewy) div POINTUNIT;

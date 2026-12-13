@@ -1791,11 +1791,11 @@ begin
   seg := @segs[ssector.firstline];
   for j := 0 to ssector.numlines - 1 do
   begin
-    subjI[0][k] := R_MakeClipperPoint(seg.v1);
+    subjI[0][k] := TClipperUtils.R_MakeClipperPoint(seg.v1);
     Inc(k);
     for l := 1 to splitfactor - 1 do
     begin
-      subjI[0][k] := R_MakeClipperPoint(
+      subjI[0][k] := TClipperUtils.R_MakeClipperPoint(
         (seg.v1.x * (splitfactor - l) + seg.v2.x * l) div splitfactor,
         (seg.v1.y * (splitfactor - l) + seg.v2.y * l) div splitfactor
        );
@@ -1809,31 +1809,31 @@ begin
   SetLength(clipI, 1);
   SetLength(clipI[0], 4);
 {$IFDEF CPUX86}
-  clipI[0][0] := R_MakeClipperPoint(
+  clipI[0][0] := TClipperUtils.R_MakeClipperPoint(
     viewx + Round(cos((viewangle + fovhangle) * ANGLE_T_TO_RAD) * MINZ),
     viewy + Round(sin((viewangle + fovhangle) * ANGLE_T_TO_RAD) * MINZ));
-  clipI[0][1] := R_MakeClipperPoint(
+  clipI[0][1] := TClipperUtils.R_MakeClipperPoint(
     viewx + Round(cos((viewangle - fovhangle) * ANGLE_T_TO_RAD) * MINZ),
     viewy + Round(sin((viewangle - fovhangle) * ANGLE_T_TO_RAD) * MINZ));
-  clipI[0][2] := R_MakeClipperPoint(
+  clipI[0][2] := TClipperUtils.R_MakeClipperPoint(
     viewx + Round(cos((viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
     viewy + Round(sin((viewangle - fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
-  clipI[0][3] := R_MakeClipperPoint(
+  clipI[0][3] := TClipperUtils.R_MakeClipperPoint(
     viewx + Round(cos((viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ),
     viewy + Round(sin((viewangle + fovhangle) * ANGLE_T_TO_RAD) * MAXZ));
 
 {$ELSE}
   // the same numbers as the 32 bit FPU (issue #40)
-  clipI[0][0] := R_MakeClipperPoint(
+  clipI[0][0] := TClipperUtils.R_MakeClipperPoint(
     viewx + TRendererX87.RoundAngleProduct(angle_t(viewangle + fovhangle), MINZ, true),
     viewy + TRendererX87.RoundAngleProduct(angle_t(viewangle + fovhangle), MINZ, false));
-  clipI[0][1] := R_MakeClipperPoint(
+  clipI[0][1] := TClipperUtils.R_MakeClipperPoint(
     viewx + TRendererX87.RoundAngleProduct(angle_t(viewangle - fovhangle), MINZ, true),
     viewy + TRendererX87.RoundAngleProduct(angle_t(viewangle - fovhangle), MINZ, false));
-  clipI[0][2] := R_MakeClipperPoint(
+  clipI[0][2] := TClipperUtils.R_MakeClipperPoint(
     viewx + TRendererX87.RoundAngleProduct(angle_t(viewangle - fovhangle), MAXZ, true),
     viewy + TRendererX87.RoundAngleProduct(angle_t(viewangle - fovhangle), MAXZ, false));
-  clipI[0][3] := R_MakeClipperPoint(
+  clipI[0][3] := TClipperUtils.R_MakeClipperPoint(
     viewx + TRendererX87.RoundAngleProduct(angle_t(viewangle + fovhangle), MAXZ, true),
     viewy + TRendererX87.RoundAngleProduct(angle_t(viewangle + fovhangle), MAXZ, false));
 {$ENDIF}
