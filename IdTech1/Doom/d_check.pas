@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit d_check;
+
+{$I Doom32.inc}
 
 interface
 
@@ -38,7 +38,7 @@ interface
 // D_CheckCustomWad
 //
 //==============================================================================
-procedure D_CheckCustomWad(const filename: string);
+procedure D_CheckCustomWad(const AFileName: string);
 
 //==============================================================================
 //
@@ -46,6 +46,26 @@ procedure D_CheckCustomWad(const filename: string);
 //
 //==============================================================================
 function D_GetSavePath: string;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TWadCheckRoutines = class sealed
+  strict private
+    class function D_FileCRC32(const AFileName: string): string; static;
+    class function D_CheckCustomIWad(const AFileName: string): boolean; static;
+    class function D_CheckCustomPWad(const AFileName: string): boolean; static;
+    class function D_CheckUnknownWad(const AFileName: string): boolean; static;
+
+  public
+    /// <summary>Recognizes a WAD given by the player and chooses the folder of its savegames</summary>
+    class procedure D_CheckCustomWad(const AFileName: string); static;
+
+    /// <summary>Creates the folder of the savegames and returns it</summary>
+    class function D_GetSavePath: string; static;
+  end;
 
 implementation
 
@@ -61,7 +81,7 @@ uses
   w_wadreader;
 
 type
-  iwaddetect_t = record
+  iwaddetect_t = record // stile-ok: S06 nome storico
     crc32: string[8];
     numlumps: integer;
     size: integer;
@@ -91,7 +111,7 @@ const
   );
 
 type
-  pwaddetect_t = record
+  pwaddetect_t = record // stile-ok: S06 nome storico
     crc32: string[8];
     numlumps: integer;
     size: integer;
@@ -348,9 +368,18 @@ const
     (crc32: 'bd4c8385'; numlumps:  640; size:  43126602; nummaps1:  0; nummaps2: 32; savepath: 'ZOF'),
     (crc32: 'e4be5db7'; numlumps:  460; size:   3052784; nummaps1:  0; nummaps2: 33; savepath: 'zone300')
   );
-
 var
   savepath: string = 'doom';
+
+procedure D_CheckCustomWad(const AFileName: string);
+begin
+  TWadCheckRoutines.D_CheckCustomWad(AFileName);
+end;
+
+function D_GetSavePath: string;
+begin
+  Result := TWadCheckRoutines.D_GetSavePath;
+end;
 
 //==============================================================================
 //
@@ -360,20 +389,20 @@ var
 // GetCRC32 of m_crc32)
 //
 //==============================================================================
-function D_FileCRC32(const filename: string): string;
+class function TWadCheckRoutines.D_FileCRC32(const AFileName: string): string;
 var
-  stream: TFileStream;
+  LStream: TFileStream;
 begin
-  if not fexists(filename) then
+  if not fexists(AFileName) then
   begin
-    result := 'DEADDEAD';
-    exit;
+    Result := 'DEADDEAD';
+    Exit;
   end;
-  stream := TFileStream.Create(filename, fmOpenRead or fmShareDenyNone);
+  LStream := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone);
   try
-    result := TCrc32.ToHex(TCrc32.CalculateStream(stream));
+    Result := TCrc32.ToHex(TCrc32.CalculateStream(LStream));
   finally
-    stream.Free;
+    LStream.Free;
   end;
 end;
 
@@ -382,48 +411,48 @@ end;
 // D_CheckCustomIWad
 //
 //==============================================================================
-function D_CheckCustomIWad(const filename: string): boolean;
+class function TWadCheckRoutines.D_CheckCustomIWad(const AFileName: string): boolean;
 var
-  sname: string;
-  crc32: string[8];
-  wi: wadinfo_t;
-  numlmps: integer;
-  f: TFile;
-  size: integer;
-  i: integer;
+  LName: string;
+  LCrc: string[8];
+  LWadInfo: wadinfo_t;
+  LNumLumps: integer;
+  LFile: TFile;
+  LSize: integer;
+  LIndex: integer;
 begin
-  if not fexists(filename) then
+  if not fexists(AFileName) then
   begin
-    result := false;
-    exit;
+    Result := false;
+    Exit;
   end;
 
-  result := true; // Assuming we will find a valid IWAD
-  f := TFile.Create(filename, fOpenReadOnly);
-  size := f.Size;
-  if f.Read(wi, SizeOf(wadinfo_t)) <> SizeOf(wadinfo_t) then
-    numlmps := 0
+  Result := true; // Assuming we will find a valid IWAD
+  LFile := TFile.Create(AFileName, fOpenReadOnly);
+  LSize := LFile.Size;
+  if LFile.Read(LWadInfo, SizeOf(wadinfo_t)) <> SizeOf(wadinfo_t) then
+    LNumLumps := 0
   else
-    numlmps := wi.numlumps;
-  f.Free;
-  crc32 := '';
-  for i := 0 to NUMIWADDETECTITEMS - 1 do
-    if (iwadtbl[i].size = size) and (iwadtbl[i].numlumps = numlmps) then
+    LNumLumps := LWadInfo.numlumps;
+  LFile.Free;
+  LCrc := '';
+  for LIndex := 0 to NUMIWADDETECTITEMS - 1 do
+    if (iwadtbl[LIndex].size = LSize) and (iwadtbl[LIndex].numlumps = LNumLumps) then
     begin
-      if crc32 = '' then
-        crc32 := ShortString(D_FileCRC32(filename));
-      if iwadtbl[i].crc32 = crc32 then
+      if LCrc = '' then
+        LCrc := ShortString(D_FileCRC32(AFileName));
+      if iwadtbl[LIndex].crc32 = LCrc then
       begin
-        gameversion := iwadtbl[i].version;
-        customgame := iwadtbl[i].customgame;
-        savepath := string(iwadtbl[i].savepath);
-        exit;
+        gameversion := iwadtbl[LIndex].version;
+        customgame := iwadtbl[LIndex].customgame;
+        savepath := string(iwadtbl[LIndex].savepath);
+        Exit;
       end;
     end;
 
-  sname := strupper(fname(filename));
+  LName := strupper(fname(AFileName));
   // JVAL: Chex Support
-  if sname = 'CHEX.WAD' then
+  if LName = 'CHEX.WAD' then
     if customgame <> cg_chex2 then
     begin
       gameversion := exe_chex;
@@ -431,95 +460,95 @@ begin
       savepath := 'chex';
       Exit;
     end;
-  if sname = 'CHEX2.WAD' then
+  if LName = 'CHEX2.WAD' then
   begin
     gameversion := exe_chex;
     customgame := cg_chex2;
     savepath := 'chex2';
-    exit;
+    Exit;
   end;
   // JVAL: Hacx Support
-  if sname = 'HACX.WAD' then
+  if LName = 'HACX.WAD' then
   begin
     gameversion := exe_hacx;
     customgame := cg_hacx;
     savepath := 'hacx';
-    exit;
+    Exit;
   end;
   // JVAL: FreeDoom Support
   // Doomworld post -> https://www.doomworld.com/vb/freedoom/66965-source-port-support-for-new-iwad-names/
-  if sname = 'FREEDOOM.WAD' then
+  if LName = 'FREEDOOM.WAD' then
   begin
     customgame := cg_freedoom;
     savepath := 'freedoom';
-    exit;
+    Exit;
   end;
-  if sname = 'FREEDOOM1.WAD' then
+  if LName = 'FREEDOOM1.WAD' then
   begin
     customgame := cg_freedoom;
     savepath := 'freedoom1';
-    exit;
+    Exit;
   end;
-  if sname = 'FREEDOOM2.WAD' then
+  if LName = 'FREEDOOM2.WAD' then
   begin
     customgame := cg_freedoom;
     savepath := 'freedoom2';
-    exit;
+    Exit;
   end;
-  if sname = 'FREEDM.WAD' then
+  if LName = 'FREEDM.WAD' then
   begin
     customgame := cg_freedoom;
     savepath := 'freedm';
-    exit;
+    Exit;
   end;
   // JVAL: FINAL DOOM
-  if sname = 'TNT.WAD' then
+  if LName = 'TNT.WAD' then
   begin
     gameversion := exe_final2;
     savepath := 'tnt';
-    exit;
+    Exit;
   end;
-  if sname = 'PLUTONIA.WAD' then
+  if LName = 'PLUTONIA.WAD' then
   begin
     gameversion := exe_final2;
     savepath := 'plutonia';
-    exit;
+    Exit;
   end;
   // JVAL: DOOM2F
-  if sname = 'DOOM2F.WAD' then
+  if LName = 'DOOM2F.WAD' then
   begin
     gameversion := exe_doom_1_8;
     savepath := 'doom2f';
-    exit;
+    Exit;
   end;
   // JVAL: DOOM2
-  if sname = 'DOOM2.WAD' then
+  if LName = 'DOOM2.WAD' then
   begin
     gameversion := exe_doom_1_9;
     savepath := 'doom2';
-    exit;
+    Exit;
   end;
   // JVAL: ULTIMATE DOOM
-  if sname = 'DOOM.WAD' then
+  if LName = 'DOOM.WAD' then
   begin
     gameversion := exe_ultimate;
     savepath := 'doom';
-    exit;
+    Exit;
   end;
-  if sname = 'DOOM1.WAD' then
+  if LName = 'DOOM1.WAD' then
   begin
     gameversion := exe_ultimate;
     savepath := 'doom1';
-    exit;
+    Exit;
   end;
-  if sname = 'DOOMU.WAD' then
+  if LName = 'DOOMU.WAD' then
   begin
     gameversion := exe_ultimate;
     savepath := 'doomu';
-    exit;
+    Exit;
   end;
 
-  result := false; // Well, not valid IWAD found
+  Result := false; // Well, not valid IWAD found
 end;
 
 //==============================================================================
@@ -527,42 +556,42 @@ end;
 // D_CheckCustomPWad
 //
 //==============================================================================
-function D_CheckCustomPWad(const filename: string): boolean;
+class function TWadCheckRoutines.D_CheckCustomPWad(const AFileName: string): boolean;
 var
-  crc32: string[8];
-  wi: wadinfo_t;
-  numlmps: integer;
-  f: TFile;
-  size: integer;
-  i: integer;
+  LCrc: string[8];
+  LWadInfo: wadinfo_t;
+  LNumLumps: integer;
+  LFile: TFile;
+  LSize: integer;
+  LIndex: integer;
 begin
-  if not fexists(filename) then
+  if not fexists(AFileName) then
   begin
-    result := false;
-    exit;
+    Result := false;
+    Exit;
   end;
 
-  result := true; // Assuming we will find a valid IWAD
-  f := TFile.Create(filename, fOpenReadOnly);
-  size := f.Size;
-  if f.Read(wi, SizeOf(wadinfo_t)) <> SizeOf(wadinfo_t) then
-    numlmps := 0
+  Result := true; // Assuming we will find a valid IWAD
+  LFile := TFile.Create(AFileName, fOpenReadOnly);
+  LSize := LFile.Size;
+  if LFile.Read(LWadInfo, SizeOf(wadinfo_t)) <> SizeOf(wadinfo_t) then
+    LNumLumps := 0
   else
-    numlmps := wi.numlumps;
-  f.Free;
-  crc32 := '';
-  for i := 0 to NUMPWADDETECTITEMS - 1 do
-    if (pwadtbl[i].size = size) and (pwadtbl[i].numlumps = numlmps) then
+    LNumLumps := LWadInfo.numlumps;
+  LFile.Free;
+  LCrc := '';
+  for LIndex := 0 to NUMPWADDETECTITEMS - 1 do
+    if (pwadtbl[LIndex].size = LSize) and (pwadtbl[LIndex].numlumps = LNumLumps) then
     begin
-      if crc32 = '' then
-        crc32 := ShortString(D_FileCRC32(filename));
-      if pwadtbl[i].crc32 = crc32 then
+      if LCrc = '' then
+        LCrc := ShortString(D_FileCRC32(AFileName));
+      if pwadtbl[LIndex].crc32 = LCrc then
       begin
-        savepath := string(pwadtbl[i].savepath);
-        exit;
+        savepath := string(pwadtbl[LIndex].savepath);
+        Exit;
       end;
     end;
-  result := false;
+  Result := false;
 end;
 
 //==============================================================================
@@ -570,53 +599,53 @@ end;
 // D_CheckUnknownWad
 //
 //==============================================================================
-function D_CheckUnknownWad(const filename: string): boolean;
+class function TWadCheckRoutines.D_CheckUnknownWad(const AFileName: string): boolean;
 const
   sNUMS = '0123456789';
 var
-  numlumps: integer;
-  nummaps1, nummaps2: integer;
-  name, s: string;
-  crc: string;
-  wad: TWadReader;
-  i: integer;
+  LNumLumps: integer;
+  LNumMaps1, LNumMaps2: integer;
+  LName, LEntry: string;
+  LCrc: string;
+  LWad: TWadReader;
+  LIndex: integer;
 begin
-  crc := D_FileCRC32(filename);
+  LCrc := D_FileCRC32(AFileName);
 
-  wad := TWadReader.Create;
-  wad.OpenWadFile(filename);
-  numlumps := wad.NumEntries;
+  LWad := TWadReader.Create;
+  LWad.OpenWadFile(AFileName);
+  LNumLumps := LWad.NumEntries;
 
-  splitstring_ch(fname(filename), name, s, '.');
-  nummaps1 := 0;
-  nummaps2 := 0;
+  splitstring_ch(fname(AFileName), LName, LEntry, '.');
+  LNumMaps1 := 0;
+  LNumMaps2 := 0;
 
-  for i := 0 to numlumps - 1 do
+  for LIndex := 0 to LNumLumps - 1 do
   begin
-    s := strupper(wad.EntryName(i));
-    if Length(s) = 4 then
+    LEntry := strupper(LWad.EntryName(LIndex));
+    if Length(LEntry) = 4 then
     begin
-      if s[1] = 'E' then
-        if s[3] = 'M' then
-          if CharPos(s[2], sNUMS) > 0 then
-            if CharPos(s[4], sNUMS) > 0 then
-              inc(nummaps1);
+      if LEntry[1] = 'E' then
+        if LEntry[3] = 'M' then
+          if CharPos(LEntry[2], sNUMS) > 0 then
+            if CharPos(LEntry[4], sNUMS) > 0 then
+              inc(LNumMaps1);
     end
-    else if Length(s) = 5 then
+    else if Length(LEntry) = 5 then
     begin
-      if s[1] = 'M' then
-        if s[2] = 'A' then
-          if s[3] = 'P' then
-            if CharPos(s[4], sNUMS) > 0 then
-              if CharPos(s[5], sNUMS) > 0 then
-                inc(nummaps2);
-    end
+      if LEntry[1] = 'M' then
+        if LEntry[2] = 'A' then
+          if LEntry[3] = 'P' then
+            if CharPos(LEntry[4], sNUMS) > 0 then
+              if CharPos(LEntry[5], sNUMS) > 0 then
+                inc(LNumMaps2);
+    end;
   end;
-  wad.Free;
+  LWad.Free;
 
-  result := nummaps1 + nummaps2 > 0;
-  if result then
-    savepath := name + '_' + crc;
+  Result := LNumMaps1 + LNumMaps2 > 0;
+  if Result then
+    savepath := LName + '_' + LCrc;
 end;
 
 //==============================================================================
@@ -624,11 +653,11 @@ end;
 // D_CheckCustomWad
 //
 //==============================================================================
-procedure D_CheckCustomWad(const filename: string);
+class procedure TWadCheckRoutines.D_CheckCustomWad(const AFileName: string);
 begin
-  if not D_CheckCustomIWad(filename) then
-    if not D_CheckCustomPWad(filename) then
-      D_CheckUnknownWad(filename);
+  if not D_CheckCustomIWad(AFileName) then
+    if not D_CheckCustomPWad(AFileName) then
+      D_CheckUnknownWad(AFileName);
 end;
 
 //==============================================================================
@@ -636,17 +665,17 @@ end;
 // D_GetSavePath
 //
 //==============================================================================
-function D_GetSavePath: string;
+class function TWadCheckRoutines.D_GetSavePath: string;
 var
-  s: string;
+  LPath: string;
 begin
-  s := 'DATA';
-  MkDir(M_SaveFileName(s));
-  s := s + '\SAVES';
-  MkDir(M_SaveFileName(s));
-  s := s + '\' + savepath;
-  MkDir(M_SaveFileName(s));
-  result := 'DATA\SAVES\' + savepath + '\';
+  LPath := 'DATA';
+  MkDir(M_SaveFileName(LPath));
+  LPath := LPath + '\SAVES';
+  MkDir(M_SaveFileName(LPath));
+  LPath := LPath + '\' + savepath;
+  MkDir(M_SaveFileName(LPath));
+  Result := 'DATA\SAVES\' + savepath + '\';
 end;
 
 end.
