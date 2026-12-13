@@ -15,7 +15,7 @@ unit DelphiDoom.Racing.SaveGameCodec;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.MathCore.Intf, DelphiDoom.Racing.RaceController;
+  System.SysUtils, DelphiDoom.MathCore.Intf, DelphiDoom.Racing.RaceController, DelphiDoom.Racing.Types;
 
 type
   /// <summary>
@@ -26,6 +26,37 @@ type
   ///   state of the race
   /// </summary>
   TRacingSaveGameCodec = class
+    strict private
+      type
+        TWriter = class
+        strict private
+          FStream: TBytesStream;
+        public
+          constructor Create;
+          destructor Destroy; override;
+          procedure Int(AValue: Integer);
+          procedure Bool(AValue: Boolean);
+          procedure Dbl(AValue: Double);
+          function Bytes: TBytes;
+        end;
+        TReader = class
+        strict private
+          FBytes: TBytes;
+          FPosition: Integer;
+          FFailed: Boolean;
+        public
+          constructor Create(const ABytes: TBytes);
+          function Int: Integer;
+          function Bool: Boolean;
+          function Dbl: Double;
+          property Failed: Boolean read FFailed;
+          function Remaining: Integer;
+        end;
+    strict private
+      class procedure WriteScore(AWriter: TWriter; const AScore: TRacingScore); static;
+      class procedure ReadScore(AReader: TReader; var AScore: TRacingScore); static;
+      class procedure WriteCar(AWriter: TWriter; const ACar: TRacingCarState); static;
+      class procedure ReadCar(AReader: TReader; var ACar: TRacingCarState); static;
   public
     /// <summary>The state of the race of the controller as bytes</summary>
     class function Encode(const AController: TRacingRaceController; const ARandom: IGameRandom = nil): TBytes; static;
@@ -41,59 +72,32 @@ type
 implementation
 
 uses
-  System.Classes, DelphiDoom.Racing.Types, DelphiDoom.Racing.Intf;
+  System.Classes, DelphiDoom.Racing.Intf;
 
 const
   MAGIC: array[0..7] of AnsiChar = ('R', 'A', 'C', 'I', 'N', 'G', 'S', 'V');
   VERSION = 2;
 
-type
-  TWriter = class
-  strict private
-    FStream: TBytesStream;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Int(AValue: Integer);
-    procedure Bool(AValue: Boolean);
-    procedure Dbl(AValue: Double);
-    function Bytes: TBytes;
-  end;
+{ TRacingSaveGameCodec.TWriter }
 
-  TReader = class
-  strict private
-    FBytes: TBytes;
-    FPosition: Integer;
-    FFailed: Boolean;
-  public
-    constructor Create(const ABytes: TBytes);
-    function Int: Integer;
-    function Bool: Boolean;
-    function Dbl: Double;
-    property Failed: Boolean read FFailed;
-    function Remaining: Integer;
-  end;
-
-{ TWriter }
-
-constructor TWriter.Create;
+constructor TRacingSaveGameCodec.TWriter.Create;
 begin
   inherited Create;
   FStream := TBytesStream.Create;
 end;
 
-destructor TWriter.Destroy;
+destructor TRacingSaveGameCodec.TWriter.Destroy;
 begin
   FStream.Free;
   inherited Destroy;
 end;
 
-procedure TWriter.Int(AValue: Integer);
+procedure TRacingSaveGameCodec.TWriter.Int(AValue: Integer);
 begin
   FStream.WriteBuffer(AValue, 4);
 end;
 
-procedure TWriter.Bool(AValue: Boolean);
+procedure TRacingSaveGameCodec.TWriter.Bool(AValue: Boolean);
 var
   LByte: Byte;
 begin
@@ -101,30 +105,30 @@ begin
   FStream.WriteBuffer(LByte, 1);
 end;
 
-procedure TWriter.Dbl(AValue: Double);
+procedure TRacingSaveGameCodec.TWriter.Dbl(AValue: Double);
 begin
   FStream.WriteBuffer(AValue, 8);
 end;
 
-function TWriter.Bytes: TBytes;
+function TRacingSaveGameCodec.TWriter.Bytes: TBytes;
 begin
   Result := Copy(FStream.Bytes, 0, FStream.Size);
 end;
 
-{ TReader }
+{ TRacingSaveGameCodec.TReader }
 
-constructor TReader.Create(const ABytes: TBytes);
+constructor TRacingSaveGameCodec.TReader.Create(const ABytes: TBytes);
 begin
   inherited Create;
   FBytes := ABytes;
 end;
 
-function TReader.Remaining: Integer;
+function TRacingSaveGameCodec.TReader.Remaining: Integer;
 begin
   Result := Length(FBytes) - FPosition;
 end;
 
-function TReader.Int: Integer;
+function TRacingSaveGameCodec.TReader.Int: Integer;
 begin
   Result := 0;
   if FFailed or (Remaining < 4) then
@@ -136,7 +140,7 @@ begin
   Inc(FPosition, 4);
 end;
 
-function TReader.Bool: Boolean;
+function TRacingSaveGameCodec.TReader.Bool: Boolean;
 begin
   Result := False;
   if FFailed or (Remaining < 1) then
@@ -148,7 +152,7 @@ begin
   Inc(FPosition);
 end;
 
-function TReader.Dbl: Double;
+function TRacingSaveGameCodec.TReader.Dbl: Double;
 begin
   Result := 0;
   if FFailed or (Remaining < 8) then
@@ -160,7 +164,7 @@ begin
   Inc(FPosition, 8);
 end;
 
-procedure WriteScore(AWriter: TWriter; const AScore: TRacingScore);
+class procedure TRacingSaveGameCodec.WriteScore(AWriter: TWriter; const AScore: TRacingScore);
 var
   LIndex: Integer;
 begin
@@ -174,7 +178,7 @@ begin
   AWriter.Int(AScore.TotalTime);
 end;
 
-procedure ReadScore(AReader: TReader; var AScore: TRacingScore);
+class procedure TRacingSaveGameCodec.ReadScore(AReader: TReader; var AScore: TRacingScore);
 var
   LIndex: Integer;
 begin
@@ -188,7 +192,7 @@ begin
   AScore.TotalTime := AReader.Int;
 end;
 
-procedure WriteCar(AWriter: TWriter; const ACar: TRacingCarState);
+class procedure TRacingSaveGameCodec.WriteCar(AWriter: TWriter; const ACar: TRacingCarState);
 var
   LIndex: Integer;
 begin
@@ -232,7 +236,7 @@ begin
   AWriter.Bool(ACar.IsPlayer);
 end;
 
-procedure ReadCar(AReader: TReader; var ACar: TRacingCarState);
+class procedure TRacingSaveGameCodec.ReadCar(AReader: TReader; var ACar: TRacingCarState);
 var
   LIndex: Integer;
 begin
@@ -278,7 +282,8 @@ end;
 
 { TRacingSaveGameCodec }
 
-class function TRacingSaveGameCodec.Encode(const AController: TRacingRaceController; const ARandom: IGameRandom): TBytes;
+class function TRacingSaveGameCodec.Encode(const AController: TRacingRaceController;
+  const ARandom: IGameRandom): TBytes;
 var
   LWriter: TWriter;
   LIndex, LCar, LVisit: Integer;
