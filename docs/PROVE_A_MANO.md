@@ -407,6 +407,14 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
   - **`/kill`** + Invio: il giocatore muore (rinasce con Ctrl a console chiusa); **`/say ciao`** e la riga **`ciao`** senza barra mandano la chat: il messaggio del giocatore compare nel terminale, nella console aperta e, a console chiusa, in alto; attenzione: `kill` senza barra e' **chat**, non il comando;
   - `/team s`, `/team f`, `/give all` (rifiutato: senza `sv_cheats`, messaggio nel terminale e nella console), `/weapon 2`; un comando inventato (`/pippo`) va al server;
   - **Esc** a console aperta la chiude **senza uscire** dal programma, anche tenuto un secondo; un secondo Esc esce.
+- [ ] **Chat con T** (stessa esecuzione, senza `-frames`):
+  - **T** apre in alto, sotto le righe stampate, `say:` in caratteri grandi con l'ombra e il cursore lampeggiante; la lettera `t` non entra nella riga (se entra, annotarlo); i tasti W A S D, spazio, sparo, numeri e rotella scrivono o non fanno nulla, ma il **mouse gira ancora la vista** (come in Quake III);
+  - scrivere `ciao` + **Invio**: la riga sparisce e il messaggio `Dummy: ciao` compare nel terminale e in alto; Invio su riga vuota chiude senza mandare nulla;
+  - riaprire con T, scrivere qualcosa, **Esc**: la riga sparisce, il programma **non esce** (anche tenendo Esc un secondo); un secondo Esc esce;
+  - tenendo W premuto aprire la chat con T e poi lasciare W: il giocatore si ferma;
+  - `/bind y messagemode2` in console, poi Y: compare `say_team:`; Invio manda la chat di squadra (in `g_gametype 0` qagame la tratta come chat a tutti);
+  - una riga lunga (oltre 30 caratteri) scorre; Backspace, frecce, Home, Fine e Ctrl+V funzionano; `^1rosso` si disegna in rosso e il cursore resta dopo l'ultima lettera;
+  - con la chat aperta il tasto sotto Esc apre la console (la riga di chat non si vede finche' la console e' aperta); Esc chiude **prima la chat**, un secondo Esc la console.
 - [ ] **Testo stampato nella finestra** (stessa esecuzione):
   - a console aperta, sopra la riga `]` si vedono le ultime righe stampate (fino a 13), le piu' recenti in basso: quelle dell'avvio, i comandi scritti (`]/kill`), le risposte; le righe lunghe vanno a capo tra le parole entro la larghezza dello schermo; i nomi colorati hanno il loro colore e non si leggono `^1`, `^7`;
   - a console chiusa i messaggi (morti, `X entered the game`, chat) compaiono in alto a sinistra, al massimo 3 o 4 righe, e spariscono dopo circa **3 secondi**; `/set con_notifytime 8` li tiene 8 secondi, `/set con_notifytime 0` li toglie;

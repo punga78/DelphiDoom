@@ -34,8 +34,6 @@ type
   TQ3ConsoleInput = class(TInterfacedObject, IGameHostEventSink, IQ3ConsoleState, IQ3ConsoleLine)
   strict private
     const
-      // the scan code win_wndproc.c maps to '`': the key does not depend on the layout
-      SCAN_CONSOLE = $29;
       // the line of the console less its final zero
       MAXIMUM_LINE = 255;
       // Con_PageUp once, and twice more with Ctrl
@@ -60,7 +58,6 @@ type
     procedure ConsoleKey(const AEvent: TGameHostEvent);
     function HistoryKey(const AEvent: TGameHostEvent): Boolean;
     function ScrollKey(const AEvent: TGameHostEvent): Boolean;
-    function PasteKey(const AEvent: TGameHostEvent): Boolean;
     procedure Wheel(const AEvent: TGameHostEvent);
     procedure Complete;
     procedure RecallOlder;
@@ -70,7 +67,6 @@ type
     procedure Remember(const ALine: AnsiString);
     procedure SetOpen(AOpen: Boolean);
     class function IsSwallowable(AKey: Integer): Boolean; static;
-    class function IsControlOnly(const AModifiers: TGameHostModifiers): Boolean; static;
   public
     /// <summary>
     ///   ANext takes what the console does not; ABuffer is the command buffer of the client, APhase says how far
@@ -94,7 +90,7 @@ type
 implementation
 
 uses
-  Winapi.Windows;
+  Winapi.Windows, DelphiDoom.Quake3.Console.FieldKeys;
 
 { TQ3ConsoleInput }
 
@@ -134,12 +130,6 @@ end;
 class function TQ3ConsoleInput.IsSwallowable(AKey: Integer): Boolean;
 begin
   Result := (AKey >= 0) and (AKey <= High(Byte));
-end;
-
-// AltGr is Ctrl and Alt: it types, it does not command
-class function TQ3ConsoleInput.IsControlOnly(const AModifiers: TGameHostModifiers): Boolean;
-begin
-  Result := (hmControl in AModifiers) and not (hmAlt in AModifiers);
 end;
 
 function TQ3ConsoleInput.IsOpen: Boolean;
@@ -229,7 +219,7 @@ function TQ3ConsoleInput.HistoryKey(const AEvent: TGameHostEvent): Boolean;
 var
   LControl: Boolean;
 begin
-  LControl := IsControlOnly(AEvent.Modifiers);
+  LControl := TQ3FieldKeys.IsControlOnly(AEvent.Modifiers);
   Result := True;
   if (AEvent.VirtualKey = VK_UP) or (LControl and (AEvent.VirtualKey = Ord('P'))) then
     RecallOlder
@@ -263,17 +253,6 @@ begin
     Result := False;
 end;
 
-// Ctrl+V (the character 22 of Field_CharEvent) and Shift+Ins (Field_KeyDownEvent)
-function TQ3ConsoleInput.PasteKey(const AEvent: TGameHostEvent): Boolean;
-var
-  LText: AnsiString;
-begin
-  Result := ((AEvent.VirtualKey = Ord('V')) and IsControlOnly(AEvent.Modifiers)) or
-    ((AEvent.VirtualKey = VK_INSERT) and (hmShift in AEvent.Modifiers));
-  if Result and Assigned(FClipboard) and FClipboard.TryGetText(LText) then
-    FField.Paste(LText);
-end;
-
 procedure TQ3ConsoleInput.Wheel(const AEvent: TGameHostEvent);
 var
   LUp: Boolean;
@@ -305,12 +284,12 @@ end;
 procedure TQ3ConsoleInput.ConsoleKey(const AEvent: TGameHostEvent);
 begin
   // Console_Key: Ctrl+L before anything else; the line is not touched
-  if (AEvent.VirtualKey = Ord('L')) and IsControlOnly(AEvent.Modifiers) then
+  if (AEvent.VirtualKey = Ord('L')) and TQ3FieldKeys.IsControlOnly(AEvent.Modifiers) then
   begin
     FBuffer.AddText('clear' + #10);
     Exit;
   end;
-  if HistoryKey(AEvent) or ScrollKey(AEvent) or PasteKey(AEvent) then
+  if HistoryKey(AEvent) or ScrollKey(AEvent) then
     Exit;
   case AEvent.VirtualKey of
     VK_ESCAPE:
@@ -319,24 +298,8 @@ begin
       Submit;
     VK_TAB:
       Complete;
-    VK_BACK:
-      FField.Backspace;
-    VK_DELETE:
-      FField.Delete;
-    VK_LEFT:
-      FField.MoveLeft;
-    VK_RIGHT:
-      FField.MoveRight;
-    VK_HOME:
-      FField.MoveHome;
-    VK_END:
-      FField.MoveEnd;
   else
-    // the characters of the font are 8 bit; '`' and '~' are never typed (CL_CharEvent)
-    case AEvent.Character of
-      32..95, 97..125, 160..255:
-        FField.Insert(AnsiChar(AEvent.Character));
-    end;
+    TQ3FieldKeys.Apply(FField, AEvent, FClipboard);
   end;
 end;
 
@@ -345,7 +308,7 @@ var
   LWasSwallowed: Boolean;
 begin
   LWasSwallowed := IsSwallowable(AEvent.VirtualKey) and (Byte(AEvent.VirtualKey) in FSwallowed);
-  if AEvent.ScanCode = SCAN_CONSOLE then
+  if AEvent.ScanCode = Q3_SCAN_CONSOLE then
   begin
     // a held key does not open and close over and over
     if not LWasSwallowed then

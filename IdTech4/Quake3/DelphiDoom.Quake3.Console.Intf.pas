@@ -14,6 +14,10 @@ unit DelphiDoom.Quake3.Console.Intf;
 
 interface
 
+const
+  /// <summary>The scan code win_wndproc.c maps to the console key: it does not depend on the layout</summary>
+  Q3_SCAN_CONSOLE = $29;
+
 type
   /// <summary>A line of the console: a cell has the color (0..7) in the high byte and the character in the low one</summary>
   TQ3ConsoleCells = TArray<Word>;
@@ -89,6 +93,24 @@ type
   IQ3ConsoleLine = interface(IQ3ConsoleState)
     ['{B5E02F67-84AC-4D19-A3C1-6F970D2E58B4}']
     /// <summary>The part of the line that fits in the console and the column of the cursor in it</summary>
+    function VisibleText(out ACursorColumn: Integer): AnsiString;
+  end;
+
+  /// <summary>Whether the chat line is up (KEYCATCH_MESSAGE)</summary>
+  // stile-ok: S05 contratti della console
+  IQ3ChatState = interface
+    ['{8E3A5C17-42D9-4B6F-A0E8-3C71D2F95B84}']
+    /// <summary>The chat takes the keys; the mouse still moves the player</summary>
+    function IsActive: Boolean;
+  end;
+
+  /// <summary>The chat line the player is typing in the game</summary>
+  // stile-ok: S05 contratti della console
+  IQ3ChatLine = interface(IQ3ChatState)
+    ['{F4B90D62-1A7C-4E35-9C48-B6052E8AD137}']
+    /// <summary>The line goes to the team (messagemode2)</summary>
+    function IsTeam: Boolean;
+    /// <summary>The part of the line that fits and the column of the cursor in it</summary>
     function VisibleText(out ACursorColumn: Integer): AnsiString;
   end;
 

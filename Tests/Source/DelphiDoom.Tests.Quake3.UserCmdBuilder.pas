@@ -27,6 +27,16 @@ type
     procedure Read(out ADeltaX, ADeltaY: Integer);
   end;
 
+  /// <summary>A chat line that is up when it is told</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeChatState = class(TInterfacedObject, IQ3ChatState)
+  public
+    /// <summary>The answer of IsActive</summary>
+    Active: Boolean;
+    /// <inheritdoc/>
+    function IsActive: Boolean;
+  end;
+
   /// <summary>A console that is down when it is told</summary>
   // stile-ok: S05 finto usato solo da questa fixture
   TQ3FakeConsoleState = class(TInterfacedObject, IQ3ConsoleState)
@@ -45,6 +55,7 @@ type
     FRig: TQ3InputRig;
     FMouse: TQ3FakeMouseLook;
     FConsole: TQ3FakeConsoleState;
+    FChat: TQ3FakeChatState;
     FSource: IQ3UserCmdSource;
     FContext: TQ3CommandContext;
     procedure Down(AKey: Integer);
@@ -91,6 +102,8 @@ type
     procedure ConLaConsoleApertaDovrebbeDareSoloIlPulsanteDellaChat;
     [Test]
     procedure ConLaConsoleApertaIlMouseDovrebbeEssereLettoEScartato;
+    [Test]
+    procedure ConLaChatApertaDovrebbeDareIlPulsanteDellaChatEGirareColMouse;
   end;
 
 implementation
@@ -101,6 +114,11 @@ uses
 const
   ANGLE_PITCH = 0;
   ANGLE_YAW = 1;
+
+function TQ3FakeChatState.IsActive: Boolean;
+begin
+  Result := Active;
+end;
 
 function TQ3FakeConsoleState.IsOpen: Boolean;
 begin
@@ -122,7 +140,8 @@ begin
   FRig.Startup;
   FMouse := TQ3FakeMouseLook.Create;
   FConsole := TQ3FakeConsoleState.Create;
-  FSource := TQ3UserCmdBuilder.Create(FRig.State, FRig.Buttons, FMouse, FConsole);
+  FChat := TQ3FakeChatState.Create;
+  FSource := TQ3UserCmdBuilder.Create(FRig.State, FRig.Buttons, FMouse, FConsole, FChat);
   FContext := Default(TQ3CommandContext);
   FContext.ServerTime := 1000;
   FContext.Milliseconds := 50;
@@ -317,6 +336,17 @@ begin
   LCommand := Command;
   Assert.AreEqual(0, LCommand.Angles[ANGLE_YAW]);
   Assert.AreEqual(0, FMouse.X);
+end;
+
+procedure TTestQ3UserCmdBuilder.ConLaChatApertaDovrebbeDareIlPulsanteDellaChatEGirareColMouse;
+var
+  LCommand: TQ3UserCmd;
+begin
+  FChat.Active := True;
+  FMouse.X := 100;
+  LCommand := Command;
+  Assert.AreEqual(2, LCommand.Buttons);
+  Assert.AreNotEqual<Integer>(0, LCommand.Angles[ANGLE_YAW]);
 end;
 
 initialization

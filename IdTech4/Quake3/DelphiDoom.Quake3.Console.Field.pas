@@ -19,21 +19,25 @@ uses
 
 type
   /// <summary>
-  ///   field_t: a line of 8 bit characters with a cursor, of which a window of 78 columns is shown. Always in insert
-  ///   mode; no overstrike
+  ///   field_t: a line of 8 bit characters with a cursor, of which a window of WidthInChars columns is shown.
+  ///   Always in insert mode; no overstrike
   /// </summary>
   TQ3ConsoleField = class
   strict private
     const
-      // MAX_EDIT_LINE less the final zero, and g_console_field_width
+      // MAX_EDIT_LINE less the final zero
       MAXIMUM_LENGTH = 255;
-      WIDTH_IN_CHARS = 78;
+      // g_console_field_width
+      CONSOLE_WIDTH = 78;
     var
       FText: AnsiString;
       FCursor: Integer;
       FScroll: Integer;
+      FWidthInChars: Integer;
     procedure CharacterEvent(AChar: AnsiChar);
   public
+    /// <summary>An empty line as wide as the one of the console</summary>
+    constructor Create;
     /// <summary>Field_Clear</summary>
     procedure Clear;
     /// <summary>A typed character at the cursor; control characters are ignored, and all on a full line</summary>
@@ -67,6 +71,8 @@ type
     procedure Restore(const AState: TQ3ConsoleFieldState);
     /// <summary>The whole line</summary>
     property Text: AnsiString read FText;
+    /// <summary>field_t.widthInChars: the columns that are shown. Field_Clear leaves it</summary>
+    property WidthInChars: Integer read FWidthInChars write FWidthInChars;
   end;
 
 implementation
@@ -75,6 +81,12 @@ uses
   System.Math, System.SysUtils;
 
 { TQ3ConsoleField }
+
+constructor TQ3ConsoleField.Create;
+begin
+  inherited Create;
+  FWidthInChars := CONSOLE_WIDTH;
+end;
 
 procedure TQ3ConsoleField.Clear;
 begin
@@ -103,7 +115,7 @@ begin
     Exit;
   System.Insert(AChar, FText, FCursor + 1);
   Inc(FCursor);
-  if FCursor >= WIDTH_IN_CHARS then
+  if FCursor >= FWidthInChars then
     Inc(FScroll);
 end;
 
@@ -170,7 +182,7 @@ procedure TQ3ConsoleField.MoveRight;
 begin
   if FCursor < Length(FText) then
     Inc(FCursor);
-  if (FCursor >= FScroll + WIDTH_IN_CHARS) and (FCursor <= Length(FText)) then
+  if (FCursor >= FScroll + FWidthInChars) and (FCursor <= Length(FText)) then
     Inc(FScroll);
 end;
 
@@ -184,7 +196,7 @@ end;
 procedure TQ3ConsoleField.MoveEnd;
 begin
   FCursor := Length(FText);
-  FScroll := Max(0, FCursor - WIDTH_IN_CHARS + 1);
+  FScroll := Max(0, FCursor - FWidthInChars + 1);
 end;
 
 function TQ3ConsoleField.VisibleText(out ACursorColumn: Integer): AnsiString;
@@ -193,7 +205,7 @@ var
   LDrawLength: Integer;
   LPrestep: Integer;
 begin
-  LDrawLength := WIDTH_IN_CHARS;
+  LDrawLength := FWidthInChars;
   // the final zero counts: the cursor can stand on it
   LLength := Length(FText) + 1;
   LPrestep := 0;

@@ -54,6 +54,8 @@ type
     [Test]
     procedure ConLaConsoleApertaITastiNonDovrebberoArrivareAlGiocatore;
     [Test]
+    procedure ConLaChatApertaITastiNonDovrebberoArrivareAlGiocatore;
+    [Test]
     procedure LAvvioDellaFinestraDovrebbeEseguireIFileDiConfigurazione;
   end;
 
@@ -254,6 +256,33 @@ begin
   // the command line wins over the files (Com_StartupVariable)
   Assert.AreEqual('5', string(FServer.Parts.ClientConsole.CVars.VariableString('cg_prova')));
   Assert.AreEqual('', string(FServer.Parts.ClientConsole.Buffer.Pending));
+end;
+
+// "t" of default.cfg, then Con_MessageMode_f, Message_Key and Esc through the chain the factory assembles
+procedure TTestQ3GlWindow.ConLaChatApertaITastiNonDovrebberoArrivareAlGiocatore;
+
+  procedure Press(AKey, AScanCode: Integer; ACharacter: Cardinal);
+  var
+    LEvent: TGameHostEvent;
+  begin
+    LEvent := TGameHostEvent.Make(hekKeyDown);
+    LEvent.VirtualKey := AKey;
+    LEvent.ScanCode := AScanCode;
+    LEvent.Character := ACharacter;
+    FEvents.Post(LEvent);
+  end;
+
+begin
+  TFile.WriteAllText(TPath.Combine(FFolder, 'baseoa\default.cfg'), 'bind t messagemode'#10);
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow', '-frames', '1'], Opener());
+  Press(Ord('T'), $14, Ord('t'));
+  FServer.Parts.Loop.Run;
+  Assert.IsTrue(FServer.Parts.ChatLine.IsActive, FOutput.ToString);
+  Press(Ord('W'), $11, Ord('w'));
+  Assert.IsFalse(FServer.Parts.Input.IsHeld(Ord('W')), 'il tasto di movimento e'' della chat');
+  Press(VK_ESCAPE, 1, 27);
+  Assert.IsFalse(FServer.Parts.ChatLine.IsActive);
+  Assert.IsFalse(FServer.Parts.Input.IsQuitRequested, 'Esc ha chiuso solo la chat');
 end;
 
 initialization
