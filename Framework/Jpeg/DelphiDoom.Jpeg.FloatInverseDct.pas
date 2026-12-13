@@ -31,6 +31,9 @@ type
   ///   the fast one (<c>TJpegDecodeOptions</c>)
   /// </remarks>
   TJpegFloatInverseDct = class(TInterfacedObject, IJpegInverseDct)
+    strict private
+      class function ToInt32(AValue: Extended): Integer; static; inline;
+      class function Descale3(AValue: Integer): Integer; static; inline;
   private
     class var FRangeLimit: array[0..1023] of Byte;
     class constructor Create;
@@ -51,7 +54,7 @@ const
   AAN_SCALE_FACTOR: array[0..JPEG_DCT_SIZE - 1] of Double = (
     1.0, 1.387039845, 1.306562965, 1.175875602, 1.0, 0.785694958, 0.541196100, 0.275899379);
 
-function ToInt32(AValue: Extended): Integer; inline;
+class function TJpegFloatInverseDct.ToInt32(AValue: Extended): Integer;
 begin
   // (INT32) of a float: the value that does not fit is the "integer indefinite" of the processor
   if (AValue >= 2147483648.0) or (AValue < -2147483648.0) or (AValue <> AValue) then
@@ -60,7 +63,7 @@ begin
     Result := Trunc(AValue);
 end;
 
-function Descale3(AValue: Integer): Integer; inline;
+class function TJpegFloatInverseDct.Descale3(AValue: Integer): Integer;
 var
   LSum: Integer;
 begin
