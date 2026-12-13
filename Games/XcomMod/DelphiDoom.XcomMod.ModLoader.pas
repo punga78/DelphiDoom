@@ -1,4 +1,4 @@
-﻿{******************************************************************************}
+{******************************************************************************}
 {                                                                              }
 {  DelphiDoom: xcom ruleset library - loading the mods (Mod::loadAll and       }
 {  Mod::loadMod) Derived from OpenXcom (the OpenXcom Developers), available    }
@@ -43,6 +43,7 @@ type
     FParser: IYamlParser;
     FShared: IXcomSharedResources;
     FFiles: IXcomModFiles;
+    class function Failure(const AModName, AError: string): string; static;
   public
     /// <param name="AFiles">The virtual files of the mods (soldier names); nil if there are none</param>
     constructor Create(const AParser: IYamlParser; const AShared: IXcomSharedResources;
@@ -64,7 +65,7 @@ resourcestring
   SModLoaderNameUsed = 'this mod name is already used';
 
 /// <summary>throwModOnErrorHelper: the message of a mod that fails to load</summary>
-function Failure(const AModName, AError: string): string;
+class function TXcomModLoader.Failure(const AModName, AError: string): string;
 begin
   Result := Format(SModLoaderFailed, [AModName]) + sLineBreak + AError;
 end;
