@@ -53,6 +53,8 @@ type
     FFloatValue: Single;
     procedure UpdateValue;
     procedure DoSet(const ANewValue: AnsiString; const AForce, AFromServer: Boolean);
+    class function FloatToInteger(const AValue: Single): Integer; static;
+    class function BooleanText(const AValue: Boolean): AnsiString; static;
   public
     /// <summary>idInternalCVar( name, value, flags ): a variable made by "set", not declared</summary>
     constructor Create(const AContext: TCVarContext; const AName, AValue: AnsiString; const AFlags: Integer); overload;
@@ -107,7 +109,7 @@ uses
   DelphiDoom.IdLib.Text.Str, DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers;
 
 // (int) of a float: the value the processor gives when it does not fit is $80000000
-function FloatToInteger(const AValue: Single): Integer;
+class function TCVar.FloatToInteger(const AValue: Single): Integer;
 begin
   if (AValue <> AValue) or (AValue >= 2147483648.0) or (AValue < -2147483648.0) then
     Result := Low(Integer)
@@ -115,7 +117,7 @@ begin
     Result := Trunc(AValue);
 end;
 
-function BooleanText(const AValue: Boolean): AnsiString;
+class function TCVar.BooleanText(const AValue: Boolean): AnsiString;
 begin
   if AValue then
     Result := '1'

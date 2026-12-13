@@ -32,6 +32,8 @@ type
     FCVars: ICVarSystem;
     FLog: IIdLibLog;
     procedure Print(const AText: string);
+    class function PadRight(const AText: AnsiString; const AWidth: Integer): string; static;
+    class function Mark(const AFlags: Integer; const AFlag: Integer; const AOn, AOff: string): string; static;
   public
     constructor Create(const ACVars: ICVarSystem; const ALog: IIdLibLog);
     /// <summary>
@@ -56,14 +58,14 @@ uses
 type
   TShow = (shValue, shDescription, shType, shFlags);
 
-function PadRight(const AText: AnsiString; const AWidth: Integer): string;
+class function TCVarLister.PadRight(const AText: AnsiString; const AWidth: Integer): string;
 begin
   Result := string(AText);
   if Length(Result) < AWidth then
     Result := Result + StringOfChar(' ', AWidth - Length(Result));
 end;
 
-function Mark(const AFlags: Integer; const AFlag: Integer; const AOn, AOff: string): string;
+class function TCVarLister.Mark(const AFlags: Integer; const AFlag: Integer; const AOn, AOff: string): string;
 begin
   if (AFlags and AFlag) <> 0 then
     Result := AOn
