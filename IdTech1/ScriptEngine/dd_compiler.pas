@@ -27,8 +27,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
+// stile-ok: S03 l'unit non aveva include: le opzioni vengono dal progetto
 unit dd_compiler;
-{$I Doom32.inc}
 
 interface
 
