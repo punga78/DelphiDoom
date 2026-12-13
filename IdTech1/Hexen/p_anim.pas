@@ -25,9 +25,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_anim;
+{$I Doom32.inc}
 
 interface
 
@@ -40,7 +39,7 @@ uses
 // P_ForceLightning
 //
 //==============================================================================
-procedure P_ForceLightning(const tics: integer = 0);
+procedure P_ForceLightning(const ATics: integer = 0);
 
 //==============================================================================
 //
@@ -86,6 +85,30 @@ var
   animatedflatslist: TDNumberList;
   animatedtextureslist: TDNumberList;
 
+type
+  /// <summary>
+  ///   The animations and the lightning of Hexen as static methods with the names of the old free routines (issue #266):
+  ///   no virtual call and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  THexenAnimationRoutines = class sealed
+  strict private
+    /// <summary>Plays one tic of a lightning flash</summary>
+    class procedure P_LightningFlash; static;
+  public
+    /// <summary>Plays one tic of the animations, scrollers, skies and lightning</summary>
+    class procedure P_AnimateSurfaces; static;
+    /// <summary>Makes the next lightning flash happen after ATics tics</summary>
+    class procedure P_ForceLightning(const ATics: integer = 0); static;
+    /// <summary>Prepares the lightning of the level</summary>
+    class procedure P_InitLightning; static;
+    /// <summary>Reads the flat and texture animations of ANIMDEFS</summary>
+    class procedure P_InitFTAnims; static;
+    /// <summary>Creates the lists of the animated pictures</summary>
+    class procedure P_InitAnimations; static;
+    /// <summary>Frees the lists of the animated pictures</summary>
+    class procedure P_ShutDownAnimations; static;
+  end;
+
 implementation
 
 uses
@@ -126,13 +149,13 @@ const
 // TYPES -------------------------------------------------------------------
 
 type
-  frameDef_t = record
+  frameDef_t = record // stile-ok: S05, S06 record storico del motore
     index: integer;
     tics: integer;
   end;
   PframeDef_t = ^frameDef_t;
 
-  animDef_t = record
+  animDef_t = record // stile-ok: S05, S06 record storico del motore
     _type: integer;
     index: integer;
     tics: integer;
@@ -159,89 +182,89 @@ var
 // P_LightningFlash
 //
 //==============================================================================
-procedure P_LightningFlash;
+class procedure THexenAnimationRoutines.P_LightningFlash;
 var
-  i: integer;
-  tempSec: Psector_t;
-  tempLight: PInteger;
-  foundSec: boolean;
-  flashLight: integer;
+  LIndex: integer;
+  LSector: Psector_t;
+  LLight: PInteger;
+  LFound: boolean;
+  LFlashLight: integer;
 begin
   if LightningFlash <> 0 then
   begin
     dec(LightningFlash);
     if LightningFlash <> 0 then
     begin
-      tempLight := @LightningLightLevels[0];
-      tempSec := @sectors[0];
-      for i := 0 to numsectors - 1 do
+      LLight := @LightningLightLevels[0];
+      LSector := @sectors[0];
+      for LIndex := 0 to numsectors - 1 do
       begin
-        if (tempSec.ceilingpic = skyflatnum) or
-           (tempSec.special = LIGHTNING_SPECIAL) or
-           (tempSec.special = LIGHTNING_SPECIAL2) then
+        if (LSector.ceilingpic = skyflatnum) or
+           (LSector.special = LIGHTNING_SPECIAL) or
+           (LSector.special = LIGHTNING_SPECIAL2) then
         begin
-          if tempLight^ < tempSec.lightlevel - 4 then
-            tempSec.lightlevel := tempSec.lightlevel - 4;
-          inc(tempLight);
+          if LLight^ < LSector.lightlevel - 4 then
+            LSector.lightlevel := LSector.lightlevel - 4;
+          inc(LLight);
         end;
-        inc(tempSec);
+        inc(LSector);
       end;
     end
     else
     begin // remove the alternate lightning flash special
-      tempLight := @LightningLightLevels[0];
-      tempSec := @sectors[0];
-      for i := 0 to numsectors - 1 do
+      LLight := @LightningLightLevels[0];
+      LSector := @sectors[0];
+      for LIndex := 0 to numsectors - 1 do
       begin
-        if (tempSec.ceilingpic = skyflatnum) or
-           (tempSec.special = LIGHTNING_SPECIAL) or
-           (tempSec.special = LIGHTNING_SPECIAL2) then
+        if (LSector.ceilingpic = skyflatnum) or
+           (LSector.special = LIGHTNING_SPECIAL) or
+           (LSector.special = LIGHTNING_SPECIAL2) then
         begin
-          tempSec.lightlevel := tempLight^;
-          inc(tempLight);
+          LSector.lightlevel := LLight^;
+          inc(LLight);
         end;
-        inc(tempSec);
+        inc(LSector);
       end;
       SkyTexture := P_GetMapSky1Texture(TGameSession.GameMap);
     end;
     exit;
   end;
   LightningFlash := (P_Random and 7) + 8;
-  flashLight := 200 + (P_Random and 31);
-  tempSec := @sectors[0];
-  tempLight := @LightningLightLevels[0];
-  foundSec := false;
-  for i := 0 to numsectors - 1 do
+  LFlashLight := 200 + (P_Random and 31);
+  LSector := @sectors[0];
+  LLight := @LightningLightLevels[0];
+  LFound := false;
+  for LIndex := 0 to numsectors - 1 do
   begin
-    if (tempSec.ceilingpic = skyflatnum) or
-       (tempSec.special = LIGHTNING_SPECIAL) or
-       (tempSec.special = LIGHTNING_SPECIAL2) then
+    if (LSector.ceilingpic = skyflatnum) or
+       (LSector.special = LIGHTNING_SPECIAL) or
+       (LSector.special = LIGHTNING_SPECIAL2) then
     begin
-      tempLight^ := tempSec.lightlevel;
-      if tempSec.special = LIGHTNING_SPECIAL then
+      LLight^ := LSector.lightlevel;
+      if LSector.special = LIGHTNING_SPECIAL then
       begin
-        tempSec.lightlevel := tempSec.lightlevel + 64;
-        if tempSec.lightlevel > flashLight then
-          tempSec.lightlevel := flashLight;
+        LSector.lightlevel := LSector.lightlevel + 64;
+        if LSector.lightlevel > LFlashLight then
+          LSector.lightlevel := LFlashLight;
       end
-      else if tempSec.special = LIGHTNING_SPECIAL2 then
+      else if LSector.special = LIGHTNING_SPECIAL2 then
       begin
-        tempSec.lightlevel := tempSec.lightlevel + 32;
-        if tempSec.lightlevel > flashLight then
-          tempSec.lightlevel := flashLight;
+        LSector.lightlevel := LSector.lightlevel + 32;
+        if LSector.lightlevel > LFlashLight then
+          LSector.lightlevel := LFlashLight;
       end
       else
-        tempSec.lightlevel := flashLight;
-      if tempSec.lightlevel < tempLight^ then
+        LSector.lightlevel := LFlashLight;
+      if LSector.lightlevel < LLight^ then
       begin
-        tempSec.lightlevel := tempLight^;
+        LSector.lightlevel := LLight^;
       end;
-      inc(tempLight);
-      foundSec := true;
+      inc(LLight);
+      LFound := true;
     end;
-    inc(tempSec);
+    inc(LSector);
   end;
-  if foundSec then
+  if LFound then
   begin
     SkyTexture := P_GetMapSky2Texture(TGameSession.GameMap); // set alternate sky
     TSoundRoutines.S_StartSound(nil, Ord(SFX_THUNDER_CRASH));
@@ -268,57 +291,57 @@ end;
 // P_AnimateSurfaces
 //
 //==============================================================================
-procedure P_AnimateSurfaces;
+class procedure THexenAnimationRoutines.P_AnimateSurfaces;
 var
-  i: integer;
-  ad: PanimDef_t;
-  line: Pline_t;
+  LIndex: integer;
+  LAnim: PanimDef_t;
+  LLine: Pline_t;
 begin
   // Animate flats and textures
-  for i := 0 to AnimDefCount - 1 do
+  for LIndex := 0 to AnimDefCount - 1 do
   begin
-    ad := @AnimDefs[i];
-    dec(ad.tics);
-    if ad.tics = 0 then
+    LAnim := @AnimDefs[LIndex];
+    dec(LAnim.tics);
+    if LAnim.tics = 0 then
     begin
-      if ad.currentFrameDef = ad.endFrameDef then
-        ad.currentFrameDef := ad.startFrameDef
+      if LAnim.currentFrameDef = LAnim.endFrameDef then
+        LAnim.currentFrameDef := LAnim.startFrameDef
       else
-        inc(ad.currentFrameDef);
-      ad.tics := FrameDefs[ad.currentFrameDef].tics;
-      if ad.tics > 255 then
+        inc(LAnim.currentFrameDef);
+      LAnim.tics := FrameDefs[LAnim.currentFrameDef].tics;
+      if LAnim.tics > 255 then
       begin // Random tics
-        ad.tics := _SHR(ad.tics, 16) + P_Random mod _SHR(ad.tics and $ff00, 8);
+        LAnim.tics := _SHR(LAnim.tics, 16) + P_Random mod _SHR(LAnim.tics and $ff00, 8);
       end;
-      if ad._type = ANIM_FLAT then
+      if LAnim._type = ANIM_FLAT then
       begin
-        flats[ad.index].translation := FrameDefs[ad.currentFrameDef].index; // JVAL SOS
+        flats[LAnim.index].translation := FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
       end
       else
       begin // Texture
-        texturetranslation[ad.index] := FrameDefs[ad.currentFrameDef].index;
+        texturetranslation[LAnim.index] := FrameDefs[LAnim.currentFrameDef].index;
       end;
     end;
   end;
 
   // Update scrolling textures
-  for i := 0 to numlinespecials - 1 do
+  for LIndex := 0 to numlinespecials - 1 do
   begin
-    line := linespeciallist[i];
+    LLine := linespeciallist[LIndex];
 
-    case line.special of
+    case LLine.special of
 
       100: // Scroll_Texture_Left
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset + _SHL(line.arg1, 10);
+        sides[LLine.sidenum[0]].textureoffset := sides[LLine.sidenum[0]].textureoffset + _SHL(LLine.arg1, 10);
 
       101: // Scroll_Texture_Right
-        sides[line.sidenum[0]].textureoffset := sides[line.sidenum[0]].textureoffset - _SHL(line.arg1, 10);
+        sides[LLine.sidenum[0]].textureoffset := sides[LLine.sidenum[0]].textureoffset - _SHL(LLine.arg1, 10);
 
       102: // Scroll_Texture_Up
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset + _SHL(line.arg1, 10);
+        sides[LLine.sidenum[0]].rowoffset := sides[LLine.sidenum[0]].rowoffset + _SHL(LLine.arg1, 10);
 
       103: // Scroll_Texture_Down
-        sides[line.sidenum[0]].rowoffset := sides[line.sidenum[0]].rowoffset - _SHL(line.arg1, 10);
+        sides[LLine.sidenum[0]].rowoffset := sides[LLine.sidenum[0]].rowoffset - _SHL(LLine.arg1, 10);
 
     end;
 
@@ -342,9 +365,9 @@ end;
 // P_ForceLightning
 //
 //==============================================================================
-procedure P_ForceLightning(const tics: integer = 0);
+class procedure THexenAnimationRoutines.P_ForceLightning(const ATics: integer = 0);
 begin
-  NextLightningFlash := tics;
+  NextLightningFlash := ATics;
 end;
 
 //==============================================================================
@@ -352,10 +375,10 @@ end;
 // P_InitLightning
 //
 //==============================================================================
-procedure P_InitLightning;
+class procedure THexenAnimationRoutines.P_InitLightning;
 var
-  i: integer;
-  secCount: integer;
+  LIndex: integer;
+  LSectorCount: integer;
 begin
   if not P_GetMapLightning(TGameSession.GameMap) then
   begin
@@ -365,14 +388,14 @@ begin
   end;
 
   LightningFlash := 0;
-  secCount := 0;
-  for i := 0 to numsectors - 1 do
-    if (sectors[i].ceilingpic = skyflatnum) or
-       (sectors[i].special = LIGHTNING_SPECIAL) or
-       (sectors[i].special = LIGHTNING_SPECIAL2) then
-      inc(secCount);
+  LSectorCount := 0;
+  for LIndex := 0 to numsectors - 1 do
+    if (sectors[LIndex].ceilingpic = skyflatnum) or
+       (sectors[LIndex].special = LIGHTNING_SPECIAL) or
+       (sectors[LIndex].special = LIGHTNING_SPECIAL2) then
+      inc(LSectorCount);
 
-  if secCount > 0 then
+  if LSectorCount > 0 then
     LevelHasLightning := true
   else
   begin
@@ -380,7 +403,7 @@ begin
     exit;
   end;
 
-  LightningLightLevels := Z_Malloc(secCount * SizeOf(integer), PU_LEVEL, nil);
+  LightningLightLevels := Z_Malloc(LSectorCount * SizeOf(integer), PU_LEVEL, nil);
   NextLightningFlash := ((P_Random and 15) + 5) * TICRATE; // don't flash at level start
 end;
 
@@ -391,134 +414,134 @@ end;
 // Initialize flat and texture animation lists.
 //
 //==============================================================================
-procedure P_InitFTAnims;
+class procedure THexenAnimationRoutines.P_InitFTAnims;
 var
-  base: integer;
-  _mod: integer;
-  fd: integer;
-  ad: PanimDef_t;
-  ignore: boolean;
-  done: boolean;
-  sc: TScriptScanner;
+  LBase: integer;
+  LRange: integer;
+  LFrameCount: integer;
+  LAnim: PanimDef_t;
+  LIgnore: boolean;
+  LDone: boolean;
+  LScanner: TScriptScanner;
 begin
   animatedflatslist.Clear;
   animatedtextureslist.Clear;
-  fd := 0;
-  ad := @AnimDefs[0];
+  LFrameCount := 0;
+  LAnim := @AnimDefs[0];
   AnimDefCount := 0;
-  sc := TScriptScanner.Create(TScannerText.RemoveLineQuotes(TWadRoutines.W_TextLumpName(ANIM_SCRIPT_NAME)), TEngineScannerLog.Create);
-  while sc.GetString do
+  LScanner := TScriptScanner.Create(TScannerText.RemoveLineQuotes(TWadRoutines.W_TextLumpName(ANIM_SCRIPT_NAME)), TEngineScannerLog.Create);
+  while LScanner.GetString do
   begin
     if AnimDefCount = MAX_ANIM_DEFS then
       I_Error('P_InitFTAnims(): too many AnimDefs (%d).', [AnimDefCount]);
 
-    if sc.Compare(SCI_FLAT) then
+    if LScanner.Compare(SCI_FLAT) then
     begin
-      ad._type := ANIM_FLAT
+      LAnim._type := ANIM_FLAT
     end
-    else if sc.Compare(SCI_TEXTURE) then
+    else if LScanner.Compare(SCI_TEXTURE) then
     begin
-      ad._type := ANIM_TEXTURE
+      LAnim._type := ANIM_TEXTURE
     end
     else
     begin
-      sc.Warn('P_InitFTAnims(): Unknown animation type: %s'#13#10, [sc.AsString]);
+      LScanner.Warn('P_InitFTAnims(): Unknown animation type: %s'#13#10, [LScanner.AsString]);
     end;
-    sc.MustGetString; // Name
-    ignore := false;
-    if ad._type = ANIM_FLAT then
+    LScanner.MustGetString; // Name
+    LIgnore := false;
+    if LAnim._type = ANIM_FLAT then
     begin
-      if TWadRoutines.W_CheckNumForName(sc.AsString) = -1 then
+      if TWadRoutines.W_CheckNumForName(LScanner.AsString) = -1 then
       begin
-        ignore := true;
+        LIgnore := true;
       end
       else
       begin
-        ad.index := R_FlatNumForName(sc.AsString);
-        animatedflatslist.Add(ad.index);
+        LAnim.index := R_FlatNumForName(LScanner.AsString);
+        animatedflatslist.Add(LAnim.index);
       end;
     end
     else
     begin // Texture
-      if R_CheckTextureNumForName(sc.AsString) = -1 then
+      if R_CheckTextureNumForName(LScanner.AsString) = -1 then
       begin
-        ignore := true;
+        LIgnore := true;
       end
       else
       begin
-        ad.index := R_TextureNumForName(sc.AsString);
-        animatedtextureslist.Add(ad.index);
+        LAnim.index := R_TextureNumForName(LScanner.AsString);
+        animatedtextureslist.Add(LAnim.index);
       end;
     end;
-    ad.startFrameDef := fd;
-    done := false;
-    while not done do
+    LAnim.startFrameDef := LFrameCount;
+    LDone := false;
+    while not LDone do
     begin
-      if sc.GetString then
+      if LScanner.GetString then
       begin
-        if sc.Compare(SCI_PIC) then
+        if LScanner.Compare(SCI_PIC) then
         begin
-          if fd = MAX_FRAME_DEFS then
-            I_Error('P_InitFTAnims(): too many FrameDefs (%d).', [fd]);
+          if LFrameCount = MAX_FRAME_DEFS then
+            I_Error('P_InitFTAnims(): too many FrameDefs (%d).', [LFrameCount]);
 
-          sc.MustGetInteger;
-          if not ignore then
+          LScanner.MustGetInteger;
+          if not LIgnore then
           begin
-            FrameDefs[fd].index := ad.index + sc.AsInteger - 1;
-            if ad._type = ANIM_FLAT then
-              animatedflatslist.Add(FrameDefs[fd].index)
+            FrameDefs[LFrameCount].index := LAnim.index + LScanner.AsInteger - 1;
+            if LAnim._type = ANIM_FLAT then
+              animatedflatslist.Add(FrameDefs[LFrameCount].index)
             else
-              animatedtextureslist.Add(FrameDefs[fd].index);
+              animatedtextureslist.Add(FrameDefs[LFrameCount].index);
           end;
 
-          sc.MustGetString;
-          if sc.Compare(SCI_TICS) then
+          LScanner.MustGetString;
+          if LScanner.Compare(SCI_TICS) then
           begin
-            sc.MustGetInteger;
-            if not ignore then
+            LScanner.MustGetInteger;
+            if not LIgnore then
             begin
-              FrameDefs[fd].tics := sc.AsInteger;
-              inc(fd);
+              FrameDefs[LFrameCount].tics := LScanner.AsInteger;
+              inc(LFrameCount);
             end;
           end
-          else if sc.Compare(SCI_RAND) then
+          else if LScanner.Compare(SCI_RAND) then
           begin
-            sc.MustGetInteger;
-            base := sc.AsInteger;
-            sc.MustGetInteger;
-            if not ignore then
+            LScanner.MustGetInteger;
+            LBase := LScanner.AsInteger;
+            LScanner.MustGetInteger;
+            if not LIgnore then
             begin
-              _mod := sc.AsInteger - base + 1;
-              FrameDefs[fd].tics := (base * FRACUNIT) + (_mod * 256);
-              inc(fd);
+              LRange := LScanner.AsInteger - LBase + 1;
+              FrameDefs[LFrameCount].tics := (LBase * FRACUNIT) + (LRange * 256);
+              inc(LFrameCount);
             end;
           end
           else
-            sc.Warn('P_InitFTAnims(): Unknown animation type: %s'#13#10, [sc.AsString]);
+            LScanner.Warn('P_InitFTAnims(): Unknown animation type: %s'#13#10, [LScanner.AsString]);
         end
         else
         begin
-          sc.UnGet;
-          done := true;
+          LScanner.UnGet;
+          LDone := true;
         end;
       end
       else
       begin
-        done := true;
+        LDone := true;
       end;
     end;
-    if not ignore and (fd - ad.startFrameDef < 2) then
+    if not LIgnore and (LFrameCount - LAnim.startFrameDef < 2) then
       I_Error('P_InitFTAnims(): AnimDef has framecount < 2.');
-    if not ignore then
+    if not LIgnore then
     begin
-      ad.endFrameDef := fd - 1;
-      ad.currentFrameDef := ad.endFrameDef;
-      ad.tics := 1; // Force 1st game tic to animate
+      LAnim.endFrameDef := LFrameCount - 1;
+      LAnim.currentFrameDef := LAnim.endFrameDef;
+      LAnim.tics := 1; // Force 1st game tic to animate
       inc(AnimDefCount);
-      inc(ad);
+      inc(LAnim);
     end;
   end;
-  sc.Free;
+  LScanner.Free;
 end;
 
 //==============================================================================
@@ -526,7 +549,7 @@ end;
 // P_InitAnimations
 //
 //==============================================================================
-procedure P_InitAnimations;
+class procedure THexenAnimationRoutines.P_InitAnimations;
 begin
   animatedflatslist := TDNumberList.Create;
   animatedtextureslist := TDNumberList.Create;
@@ -537,10 +560,40 @@ end;
 // P_ShutDownAnimations
 //
 //==============================================================================
-procedure P_ShutDownAnimations;
+class procedure THexenAnimationRoutines.P_ShutDownAnimations;
 begin
   FreeAndNil(animatedflatslist);
   FreeAndNil(animatedtextureslist);
+end;
+
+procedure P_AnimateSurfaces;
+begin
+  THexenAnimationRoutines.P_AnimateSurfaces;
+end;
+
+procedure P_ForceLightning(const ATics: integer);
+begin
+  THexenAnimationRoutines.P_ForceLightning(ATics);
+end;
+
+procedure P_InitLightning;
+begin
+  THexenAnimationRoutines.P_InitLightning;
+end;
+
+procedure P_InitFTAnims;
+begin
+  THexenAnimationRoutines.P_InitFTAnims;
+end;
+
+procedure P_InitAnimations;
+begin
+  THexenAnimationRoutines.P_InitAnimations;
+end;
+
+procedure P_ShutDownAnimations;
+begin
+  THexenAnimationRoutines.P_ShutDownAnimations;
 end;
 
 end.
