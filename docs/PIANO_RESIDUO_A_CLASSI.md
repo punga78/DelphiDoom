@@ -167,6 +167,18 @@ Protocollo di ogni agente: converte solo le sue unit; script di conversione con 
 6. **`R_InitTexturesOld`** (Strife; **fatto**, par. 4.3): girava solo con il `TEXTURE1` del teaser (riconosciuto per CRC), che non c'e'. Proposta: nessun WAD; portare il lettore nel metodo di `r_data` e provarlo con un DUnitX che confronta, su `PNAMES`/`TEXTURE1` sintetici, con la copia letterale del testo di oggi (schema gia' usato per `TTextureDefsPk3Writer`). Se l'utente ha il WAD del teaser, vale un golden in piu'.
 7. **Eseguibili di riferimento** (Win32 e Win64, `.map` compresi) dell'albero di partenza, rifatti a ogni ondata.
 
+### 4.1 `asm` (A8, A9): un passo per sito
+
+Si toglie il ramo `{$IFDEF CPUX86}` e resta il Pascal che c'e' gia' (a Win64 e' gia' quello in uso). Ogni passo e' un commit a se' con **misura a coppie**: se supera il 5% si annulla. La misura di `m_fixed` (+3,4%) non e' confermata.
+
+| Sito | Occorrenze di `asm` | Ondata |
+|---|---:|---|
+| `m_fixed` (patch `Fetta-1c-m_fixed-pascal.patch`) | 19 | 4, con C1 |
+| `p_local` | 2 | 4, con C1 |
+| `r_mmx` | 6 | 5, con R2 |
+| `r_softlights` (`ASM_CalcFactor`, gia' metodo di `TRendererSoftLightsLocal`) | 1 | 5, con R2 |
+| `d_delphi` | 22 | 6, con F09 |
+
 ### 4.2 Esito delle sonde (2026-12-13, `Doom32` Win32 Release, `build clean`, base `ae80cfab4`)
 
 **Rumore di `Prova-Costo`**: due build dello stesso albero danno 0 routine di dimensione diversa e **circa 15 routine con 8-9 byte diversi** (`TList<>.Extract`, decoder audio, `R_TextureAsFlat`...). Sotto questa soglia una differenza di byte non dice nulla; la dimensione invece e' stabile.
@@ -196,18 +208,6 @@ L'`inline` salta nelle unit compilate prima che il corpo della delega sia visibi
 ### 4.4 Harness di C17: non compilano, non riallineati
 
 Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `149\light_parity.pas` (`Pstrobe_t`, `Pglow_t`...), `154\plat_parity.pas` (`Pplat_t`, `plattype_e`), `harness\harness_sweep.pas` e `harness_exit.pas` (`players`, `gameaction`, `P_UseSpecialLine`...), `scripthost\HarnessScriptHost.pas` (`thinkercap`, `players`). Gli `harness_save_*.inc` dipendono da `harness_sweep`. Delle patch `hook-*` di 149, 152, 153, 154, `harness`, `harness151` e `scripthost` **nessuna si applica** (percorsi di prima dello spostamento delle cartelle); si applica solo `opengl\hook-gl.patch` (non compilata). Riallineare vuol dire riscrivere le patch di confronti vecchio/nuovo di passi chiusi, il cui lato vecchio e' un commit di prima: **proposta, da decidere con l'utente: cancellarli** (restano nella storia di git).
-
-### 4.1 `asm` (A8, A9): un passo per sito
-
-Si toglie il ramo `{$IFDEF CPUX86}` e resta il Pascal che c'e' gia' (a Win64 e' gia' quello in uso). Ogni passo e' un commit a se' con **misura a coppie**: se supera il 5% si annulla. La misura di `m_fixed` (+3,4%) non e' confermata.
-
-| Sito | Occorrenze di `asm` | Ondata |
-|---|---:|---|
-| `m_fixed` (patch `Fetta-1c-m_fixed-pascal.patch`) | 19 | 4, con C1 |
-| `p_local` | 2 | 4, con C1 |
-| `r_mmx` | 6 | 5, con R2 |
-| `r_softlights` (`ASM_CalcFactor`, gia' metodo di `TRendererSoftLightsLocal`) | 1 | 5, con R2 |
-| `d_delphi` | 22 | 6, con F09 |
 
 ## 5. Decisioni (prese dall'utente il 2026-12-13)
 
