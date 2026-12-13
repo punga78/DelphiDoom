@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit f_wipe;
+
+{$I Doom32.inc}
 
 interface
 
@@ -65,7 +65,7 @@ procedure wipe_EndScreen;
 // wipe_Ticker
 //
 //==============================================================================
-function wipe_Ticker(ticks: integer): boolean;
+function wipe_Ticker(ATicks: integer): boolean;
 
 type
   // The wipe of a game that does not melt the screen (Radix fades): it draws on dest (count pixels)
@@ -82,7 +82,7 @@ type
 // renderer only). Without it, and for every other game, the screen melts.
 //
 //==============================================================================
-procedure wipe_ConfigureCustom(const custom: wipe_custom_t);
+procedure wipe_ConfigureCustom(const ACustom: wipe_custom_t);
 
 type
   wipe_t = (
@@ -108,6 +108,35 @@ var
 //==============================================================================
 procedure wipe_ClearMemory;
 {$ENDIF}
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TWipeRoutines = class sealed
+  strict private
+{$IFDEF OPENGL}
+    class function wipe_glsize(const AValue: integer): integer; static;
+{$ENDIF}
+    class procedure wipe_initMelt; static;
+    class procedure wipe_exitMelt; static;
+  public
+    /// <summary>Receives the melt from the composition root</summary>
+    class procedure wipe_Configure(const AMelt: IImagingMeltWipe); static;
+    /// <summary>Reads the screen the wipe starts from</summary>
+    class procedure wipe_StartScreen; static;
+    /// <summary>Reads the screen the wipe ends on</summary>
+    class procedure wipe_EndScreen; static;
+    /// <summary>Advances the wipe by ticks tics; true when it is over</summary>
+    class function wipe_Ticker(ATicks: integer): boolean; static;
+    /// <summary>Receives the wipe of a game that does not melt the screen</summary>
+    class procedure wipe_ConfigureCustom(const ACustom: wipe_custom_t); static;
+{$IFDEF OPENGL}
+    /// <summary>Frees the OpenGL buffer of the wipe</summary>
+    class procedure wipe_ClearMemory; static;
+{$ENDIF}
+  end;
 
 implementation
 
@@ -138,12 +167,45 @@ var
 var
   melt_wipe: IImagingMeltWipe = nil;
 
+procedure wipe_Configure(const AMelt: IImagingMeltWipe);
+begin
+  TWipeRoutines.wipe_Configure(AMelt);
+end;
+
+procedure wipe_StartScreen;
+begin
+  TWipeRoutines.wipe_StartScreen;
+end;
+
+procedure wipe_EndScreen;
+begin
+  TWipeRoutines.wipe_EndScreen;
+end;
+
+function wipe_Ticker(ATicks: integer): boolean;
+begin
+  Result := TWipeRoutines.wipe_Ticker(ATicks);
+end;
+
+procedure wipe_ConfigureCustom(const ACustom: wipe_custom_t);
+begin
+  TWipeRoutines.wipe_ConfigureCustom(ACustom);
+end;
+
+{$IFDEF OPENGL}
+procedure wipe_ClearMemory;
+begin
+  TWipeRoutines.wipe_ClearMemory;
+end;
+
+{$ENDIF}
+
 //==============================================================================
 //
 // wipe_Configure
 //
 //==============================================================================
-procedure wipe_Configure(const AMelt: IImagingMeltWipe);
+class procedure TWipeRoutines.wipe_Configure(const AMelt: IImagingMeltWipe);
 begin
   melt_wipe := AMelt;
 end;
@@ -155,10 +217,10 @@ end;
 // wipe_glsize
 //
 //==============================================================================
-function wipe_glsize(const value: integer): integer;
+class function TWipeRoutines.wipe_glsize(const AValue: integer): integer;
 begin
   result := 1;
-  while result < value do
+  while result < AValue do
     result := result * 2;
 end;
 {$ENDIF}
@@ -168,27 +230,27 @@ end;
 // wipe_initMelt
 //
 //==============================================================================
-procedure wipe_initMelt;
+class procedure TWipeRoutines.wipe_initMelt;
 var
-  settings: TImagingWipeSettings;
+  LSettings: TImagingWipeSettings;
 begin
-  if melt_wipe = nil then
+  if not Assigned(melt_wipe) then
     I_Error('wipe_initMelt(): wipe_Configure() has not been called');
 
-  settings.Width := SCREENWIDTH;
-  settings.Height := SCREENHEIGHT;
+  LSettings.Width := SCREENWIDTH;
+  LSettings.Height := SCREENHEIGHT;
 {$IFDEF OPENGL}
   WIPESCREENWIDTH := wipe_glsize(SCREENWIDTH);
   WIPESCREENHEIGHT := wipe_glsize(SCREENHEIGHT);
-  if w_screen32 = nil then
+  if not Assigned(w_screen32) then
     w_screen32 := malloc(WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
-  settings.DestinationPitch := WIPESCREENWIDTH;
-  settings.AlphaMask := $FF000000;
-  melt_wipe.StartOnBuffers(settings, @wipe_scr_start[0], @wipe_scr_end[0], @w_screen32[0]);
+  LSettings.DestinationPitch := WIPESCREENWIDTH;
+  LSettings.AlphaMask := $FF000000;
+  melt_wipe.StartOnBuffers(LSettings, @wipe_scr_start[0], @wipe_scr_end[0], @w_screen32[0]);
 {$ELSE}
-  settings.DestinationPitch := SCREENWIDTH;
-  settings.AlphaMask := 0;
-  melt_wipe.StartOnBuffers(settings, @wipe_scr_start[0], @wipe_scr_end[0], @screen32[0]);
+  LSettings.DestinationPitch := SCREENWIDTH;
+  LSettings.AlphaMask := 0;
+  melt_wipe.StartOnBuffers(LSettings, @wipe_scr_start[0], @wipe_scr_end[0], @screen32[0]);
 {$ENDIF}
 end;
 
@@ -197,7 +259,7 @@ end;
 // wipe_exitMelt
 //
 //==============================================================================
-procedure wipe_exitMelt;
+class procedure TWipeRoutines.wipe_exitMelt;
 begin
   memfree(pointer(wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   memfree(pointer(wipe_scr_end), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
@@ -210,9 +272,9 @@ end;
 // wipe_ClearMemory
 //
 //==============================================================================
-procedure wipe_ClearMemory;
+class procedure TWipeRoutines.wipe_ClearMemory;
 begin
-  if w_screen32 <> nil then
+  if Assigned(w_screen32) then
     memfree(pointer(w_screen32), WIPESCREENWIDTH * WIPESCREENHEIGHT * SizeOf(LongWord));
 end;
 {$ENDIF}
@@ -222,7 +284,7 @@ end;
 // wipe_StartScreen
 //
 //==============================================================================
-procedure wipe_StartScreen;
+class procedure TWipeRoutines.wipe_StartScreen;
 begin
   wipe_scr_start := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   I_ReadScreen32(wipe_scr_start);
@@ -236,7 +298,7 @@ end;
 // wipe_EndScreen
 //
 //==============================================================================
-procedure wipe_EndScreen;
+class procedure TWipeRoutines.wipe_EndScreen;
 begin
   wipe_scr_end := malloc(SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   I_ReadScreen32(wipe_scr_end);
@@ -254,9 +316,9 @@ var
 // wipe_ConfigureCustom
 //
 //==============================================================================
-procedure wipe_ConfigureCustom(const custom: wipe_custom_t);
+class procedure TWipeRoutines.wipe_ConfigureCustom(const ACustom: wipe_custom_t);
 begin
-  wipe_custom := custom;
+  wipe_custom := ACustom;
 end;
 
 //==============================================================================
@@ -265,18 +327,18 @@ end;
 // when zero, stop the wipe
 //
 //==============================================================================
-function wipe_Ticker(ticks: integer): boolean;
+class function TWipeRoutines.wipe_Ticker(ATicks: integer): boolean;
 {$IFNDEF OPENGL}
 var
-  first: boolean;
+  LFirst: boolean;
 {$ENDIF}
 begin
 {$IFNDEF OPENGL}
   if Assigned(wipe_custom) then
   begin
-    first := not wiping;
+    LFirst := not wiping;
     wiping := true;
-    if wipe_custom(wipe_scr_start, wipe_scr_end, screen32, SCREENWIDTH * SCREENHEIGHT, ticks, first) then
+    if wipe_custom(wipe_scr_start, wipe_scr_end, screen32, SCREENWIDTH * SCREENHEIGHT, ATicks, LFirst) then
     begin
       wiping := false;
       memfree(pointer(wipe_scr_start), SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
@@ -291,15 +353,15 @@ begin
   if not wiping then
   begin
     wiping := true;
-    wipe_initMelt;
+    TWipeRoutines.wipe_initMelt;
   end;
 
   // do a piece of wipe-in
-  if melt_wipe.Advance(ticks) then
+  if melt_wipe.Advance(ATicks) then
   begin
     // final stuff
     wiping := false;
-    wipe_exitMelt;
+    TWipeRoutines.wipe_exitMelt;
   end;
 
   result := not wiping;

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit am_map;
+
+{$I Doom32.inc}
 
 interface
 
@@ -52,6 +52,7 @@ uses
   m_cheat,
   DelphiDoom.Automap.Types,
   DelphiDoom.Automap.Intf,
+  DelphiDoom.Automap.KeyCommands,
 {$IF DEFINED(HERETIC)}
   i_system,
   h_strings,
@@ -116,7 +117,6 @@ type
 
   fline_t = TAutomapFrameLine;
   Pfline_t = PAutomapFrameLine;
-
 
   mline_t = TAutomapLine;
   Pmline_t = PAutomapLine;
@@ -227,7 +227,7 @@ var
 // AM_Responder
 //
 //==============================================================================
-function AM_Responder(ev: Pevent_t): boolean;
+function AM_Responder(AEv: Pevent_t): boolean;
 
 //==============================================================================
 // AM_Ticker
@@ -291,6 +291,63 @@ procedure AM_ShutDown;
 procedure AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator;
   const AMarks: IAutomapMarks);
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TAutomapRoutines = class sealed
+  strict private
+    class procedure CmdAllowautomapoverlay(const AParm: string); static;
+    class procedure AM_CheckConfigured; static;
+    class function AM_PlayerX: fixed_t; static;
+    class function AM_PlayerY: fixed_t; static;
+    class procedure AM_findMinMaxBoundaries; static;
+    class procedure AM_addMark; static;
+    class procedure AM_initVariables; static;
+    class procedure AM_loadPics; static;
+    class procedure AM_unloadPics; static;
+    class procedure AM_clearMarks; static;
+    class procedure AM_LevelInit; static;
+    class procedure AM_minOutWindowScale; static;
+    class procedure AM_GetKeyBindings(var ABindings: TAutomapKeyBindings); static;
+{$IFNDEF OPENGL}
+    class procedure AM_clearFB(AColor: integer); static;
+{$ENDIF}
+    class function AM_clipMline(AMl: Pmline_t; AFl: Pfline_t): boolean; static;
+    class procedure AM_drawFline(AFl: Pfline_t; AColor: integer); static;
+    class procedure AM_drawMline(AMl: Pmline_t; AColor: integer); static;
+    class procedure AM_drawGrid(AColor: integer); static;
+    class procedure AM_rotate_dbl(AX: Pfixed_t; AY: Pfixed_t; AA: angle_t; AXpos, AYpos: fixed_t); static;
+    class procedure AM_drawWalls; static;
+    class procedure AM_drawLineCharacter(ALineguy: Pmline_tArray; ALineguylines: integer;
+      AScale: fixed_t; AAngle: angle_t; AColor: integer;
+      AX: fixed_t; AY: fixed_t); static;
+    class procedure AM_drawPlayerTrace(const AP: Pplayer_t; const AColor1: Integer); static;
+    class procedure AM_drawPlayers; static;
+    class procedure AM_drawThings; static;
+    class procedure AM_drawMarks; static;
+    class procedure AM_drawCrosshair(AColor: integer); static;
+  public
+    /// <summary>Handles the keys of the automap</summary>
+    class function AM_Responder(AEv: Pevent_t): boolean; static;
+    /// <summary>Advances the automap by one tic</summary>
+    class procedure AM_Ticker; static;
+    /// <summary>Draws the automap</summary>
+    class procedure AM_Drawer; static;
+    /// <summary>Fills the line drawings, the cheat and the console command</summary>
+    class procedure AM_Init; static;
+    /// <summary>Closes the automap</summary>
+    class procedure AM_Stop; static;
+    /// <summary>Opens the automap</summary>
+    class procedure AM_Start; static;
+    /// <summary>Frees the textured automap</summary>
+    class procedure AM_ShutDown; static;
+    /// <summary>Receives the window on the map and the marks from the composition root</summary>
+    class procedure AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator;
+      const AMarks: IAutomapMarks); static;
+  end;
+
 implementation
 
 uses
@@ -305,7 +362,6 @@ uses
   DelphiDoom.Automap.LineRasterizer,
 {$ENDIF}
   DelphiDoom.Automap.Shapes,
-  DelphiDoom.Automap.KeyCommands,
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   d_englsh,
 {$ENDIF}
@@ -346,14 +402,58 @@ var
   am_navigator: IAutomapNavigator = nil;
   am_marks: IAutomapMarks = nil;
 
+const
+  NUMLITELEVELS = 8;
+
+
+function AM_Responder(AEv: Pevent_t): boolean;
+begin
+  Result := TAutomapRoutines.AM_Responder(AEv);
+end;
+
+procedure AM_Ticker;
+begin
+  TAutomapRoutines.AM_Ticker;
+end;
+
+procedure AM_Drawer;
+begin
+  TAutomapRoutines.AM_Drawer;
+end;
+
+procedure AM_Init;
+begin
+  TAutomapRoutines.AM_Init;
+end;
+
+procedure AM_Stop;
+begin
+  TAutomapRoutines.AM_Stop;
+end;
+
+procedure AM_Start;
+begin
+  TAutomapRoutines.AM_Start;
+end;
+
+procedure AM_ShutDown;
+begin
+  TAutomapRoutines.AM_ShutDown;
+end;
+
+procedure AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator; const AMarks: IAutomapMarks);
+begin
+  TAutomapRoutines.AM_Configure(AView, ANavigator, AMarks);
+end;
+
 //==============================================================================
 //
 // CmdAllowautomapoverlay
 //
 //==============================================================================
-procedure CmdAllowautomapoverlay(const parm: string);
+class procedure TAutomapRoutines.CmdAllowautomapoverlay(const AParm: string);
 begin
-  allowautomapoverlay := TConsoleNumbers.EvaluateBoolean(parm, allowautomapoverlay);
+  allowautomapoverlay := TConsoleNumbers.EvaluateBoolean(AParm, allowautomapoverlay);
   if not allowautomapoverlay and (amstate = am_overlay) then
     amstate := am_inactive;
 end;
@@ -363,7 +463,7 @@ end;
 // AM_Configure
 //
 //==============================================================================
-procedure AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator;
+class procedure TAutomapRoutines.AM_Configure(const AView: IAutomapView; const ANavigator: IAutomapNavigator;
   const AMarks: IAutomapMarks);
 begin
   am_view := AView;
@@ -376,7 +476,7 @@ end;
 // AM_CheckConfigured
 //
 //==============================================================================
-procedure AM_CheckConfigured;
+class procedure TAutomapRoutines.AM_CheckConfigured;
 begin
   if not (Assigned(am_view) and Assigned(am_navigator) and Assigned(am_marks)) then
     I_Error('AM_CheckConfigured(): the automap was not configured (see ComposeEngine)');
@@ -389,17 +489,17 @@ end;
 // Where the player is, in the coordinates of the level
 //
 //==============================================================================
-function AM_PlayerX: fixed_t;
+class function TAutomapRoutines.AM_PlayerX: fixed_t;
 begin
-  if (plr <> nil) and (plr.mo <> nil) then
+  if Assigned(plr) and Assigned(plr.mo) then
     result := plr.mo.x
   else
     result := 0;
 end;
 
-function AM_PlayerY: fixed_t;
+class function TAutomapRoutines.AM_PlayerY: fixed_t;
 begin
-  if (plr <> nil) and (plr.mo <> nil) then
+  if Assigned(plr) and Assigned(plr.mo) then
     result := plr.mo.y
   else
     result := 0;
@@ -412,7 +512,7 @@ end;
 // sets the limits of the zoom range.
 //
 //==============================================================================
-procedure AM_findMinMaxBoundaries;
+class procedure TAutomapRoutines.AM_findMinMaxBoundaries;
 begin
   am_navigator.FitToVertices(PAutomapPoint(@vertexes[0]), numvertexes, SizeOf(vertex_t));
 end;
@@ -423,12 +523,12 @@ end;
 // adds a marker at the current location
 //
 //==============================================================================
-procedure AM_addMark;
+class procedure TAutomapRoutines.AM_addMark;
 var
-  window: TAutomapWindow;
+  LWindow: TAutomapWindow;
 begin
-  window := am_view.Window;
-  am_marks.Add(window.MapX + window.MapWidth div 2, window.MapY + window.MapHeight div 2);
+  LWindow := am_view.Window;
+  am_marks.Add(LWindow.MapX + LWindow.MapWidth div 2, LWindow.MapY + LWindow.MapHeight div 2);
 end;
 
 //
@@ -442,12 +542,12 @@ var
 // AM_initVariables
 //
 //==============================================================================
-procedure AM_initVariables;
+class procedure TAutomapRoutines.AM_initVariables;
 var
-  pnum: integer;
-  i: integer;
-  hasplayer: boolean;
-  playerx, playery: fixed_t;
+  LPnum: integer;
+  LI: integer;
+  LHasplayer: boolean;
+  LPlayerx, LPlayery: fixed_t;
 begin
   fb := screens[SCN_FG];
   fb32 := screen32;
@@ -455,39 +555,39 @@ begin
   amclock := 0;
   lightlev := 0;
 
-  hasplayer := false;
-  playerx := 0;
-  playery := 0;
+  LHasplayer := false;
+  LPlayerx := 0;
+  LPlayery := 0;
 
   if TGameSession.GameState = GS_LEVEL then
   begin
     // find player to center on initially
-    pnum := TGameSession.ConsolePlayer;
-    if not TGameSession.PlayerInGame[pnum] then
+    LPnum := TGameSession.ConsolePlayer;
+    if not TGameSession.PlayerInGame[LPnum] then
     begin
-      pnum := -1;
-      for i := 0 to MAXPLAYERS - 1 do
-        if TGameSession.PlayerInGame[i] then
+      LPnum := -1;
+      for LI := 0 to MAXPLAYERS - 1 do
+        if TGameSession.PlayerInGame[LI] then
         begin
-          pnum := i;
+          LPnum := LI;
           break;
         end;
     end;
 
-    if pnum >= 0 then
+    if LPnum >= 0 then
     begin
-      plr := @TGameSession.Players[pnum];
-      if plr.mo <> nil then
+      plr := @TGameSession.Players[LPnum];
+      if Assigned(plr.mo) then
       begin
-        hasplayer := true;
-        playerx := plr.mo.x;
-        playery := plr.mo.y;
+        LHasplayer := true;
+        LPlayerx := plr.mo.x;
+        LPlayery := plr.mo.y;
       end;
     end;
   end;
 
   // no pan, no zoom, the window on the player; the place and scale are kept for recovery
-  am_navigator.StartWindow(hasplayer, playerx, playery);
+  am_navigator.StartWindow(LHasplayer, LPlayerx, LPlayery);
 
   // inform the status bar of the change
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
@@ -501,57 +601,57 @@ end;
 // AM_loadPics
 //
 //==============================================================================
-procedure AM_loadPics;
+class procedure TAutomapRoutines.AM_loadPics;
 var
-  i: integer;
-  namebuf: string;
+  LI: integer;
+  LNamebuf: string;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  lump: integer;
+  LLump: integer;
 {$ENDIF}
 begin
 {$IFDEF STRIFE}
   if TWadRoutines.W_CheckNumForName('PLMNUM0') >= 0 then
 {$ELSE}
-  for i := 0 to AM_NUMMARKPOINTS - 1 do
+  for LI := 0 to AM_NUMMARKPOINTS - 1 do
 {$ENDIF}
   begin
 {$IF DEFINED(DOOM)}
 {$IFDEF RADIX}
     // the marks are the digits of the small font of Radix
-    sprintf(namebuf, 'FNTA%.3d', [i + Ord('0')]);
+    sprintf(LNamebuf, 'FNTA%.3d', [LI + Ord('0')]);
 {$ELSE}
-    sprintf(namebuf, 'AMMNUM%d', [i]);
+    sprintf(LNamebuf, 'AMMNUM%d', [LI]);
 {$ENDIF}
-    marknumsid[i] := TWadRoutines.W_GetNumForName(namebuf);
-    marknums[i] := TWadRoutines.W_CacheLumpNum(marknumsid[i], PU_STATIC);
+    marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
+    marknums[LI] := TWadRoutines.W_CacheLumpNum(marknumsid[LI], PU_STATIC);
   end;
 {$ELSEIF DEFINED(STRIFE)}
-    for i := 0 to AM_NUMMARKPOINTS - 1 do
+    for LI := 0 to AM_NUMMARKPOINTS - 1 do
     begin
-      sprintf(namebuf, 'PLMNUM%d', [i]);
-      marknumsid[i] := TWadRoutines.W_GetNumForName(namebuf);
-      marknums[i] := TWadRoutines.W_CacheLumpNum(marknumsid[i], PU_STATIC);
+      sprintf(LNamebuf, 'PLMNUM%d', [LI]);
+      marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
+      marknums[LI] := TWadRoutines.W_CacheLumpNum(marknumsid[LI], PU_STATIC);
     end;
   end
   else  // JVAL: support for the old demo version
   begin
-    for i := 0 to AM_NUMMARKPOINTS - 1 do
+    for LI := 0 to AM_NUMMARKPOINTS - 1 do
     begin
-      sprintf(namebuf, 'AMMNUM%d', [i]);
-      marknumsid[i] := TWadRoutines.W_GetNumForName(namebuf);
-      marknums[i] := TWadRoutines.W_CacheLumpNum(marknumsid[i], PU_STATIC);
+      sprintf(LNamebuf, 'AMMNUM%d', [LI]);
+      marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
+      marknums[LI] := TWadRoutines.W_CacheLumpNum(marknumsid[LI], PU_STATIC);
     end;
   end
 {$ELSE}
-    sprintf(namebuf, 'SMALLIN%d', [i]);
-    marknumsid[i] := TWadRoutines.W_GetNumForName(namebuf);
-    marknums[i] := TWadRoutines.W_CacheLumpNum(marknumsid[i], PU_STATIC);
+    sprintf(LNamebuf, 'SMALLIN%d', [LI]);
+    marknumsid[LI] := TWadRoutines.W_GetNumForName(LNamebuf);
+    marknums[LI] := TWadRoutines.W_CacheLumpNum(marknumsid[LI], PU_STATIC);
   end;
-  lump := TWadRoutines.W_CheckNumForName('AUTOPAGE');
-  if lump >= 0 then
+  LLump := TWadRoutines.W_CheckNumForName('AUTOPAGE');
+  if LLump >= 0 then
   begin
-    maplump := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-    maplumpsize := TWadRoutines.W_LumpLength(lump);
+    maplump := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+    maplumpsize := TWadRoutines.W_LumpLength(LLump);
     maplumpheight := maplumpsize div 320;
   end
   else
@@ -569,12 +669,12 @@ end;
 // AM_unloadPics
 //
 //==============================================================================
-procedure AM_unloadPics;
+class procedure TAutomapRoutines.AM_unloadPics;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to AM_NUMMARKPOINTS - 1 do
-    Z_ChangeTag(marknums[i], PU_CACHE);
+  for LI := 0 to AM_NUMMARKPOINTS - 1 do
+    Z_ChangeTag(marknums[LI], PU_CACHE);
 end;
 
 //==============================================================================
@@ -582,7 +682,7 @@ end;
 // AM_clearMarks
 //
 //==============================================================================
-procedure AM_clearMarks;
+class procedure TAutomapRoutines.AM_clearMarks;
 begin
   am_marks.Clear;
 end;
@@ -594,7 +694,7 @@ end;
 // right now, i figure it out myself
 //
 //==============================================================================
-procedure AM_LevelInit;
+class procedure TAutomapRoutines.AM_LevelInit;
 begin
   leveljuststarted := 0;
 
@@ -628,11 +728,11 @@ var
 // AM_Stop
 //
 //==============================================================================
-procedure AM_Stop;
+class procedure TAutomapRoutines.AM_Stop;
 begin
   if not stopped then
   begin
-    AM_unloadPics;
+    TAutomapRoutines.AM_unloadPics;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
     TStatusBarRoutines.SB_Responder(@st_notify_AM_Stop);
 {$ELSE}
@@ -658,9 +758,9 @@ var
 // AM_Start
 //
 //==============================================================================
-procedure AM_Start;
+class procedure TAutomapRoutines.AM_Start;
 begin
-  AM_CheckConfigured;
+  TAutomapRoutines.AM_CheckConfigured;
 
   AM_Stop;
 
@@ -673,7 +773,7 @@ begin
 {$ENDIF}
      (lastscreenwidth <> SCREENWIDTH) or (lastscreenheight <> SCREENHEIGHT) then
   begin
-    AM_LevelInit;
+    TAutomapRoutines.AM_LevelInit;
     lastlevel := TGameSession.GameMap;
 {$IFNDEF STRIFE}
     lastepisode := TGameSession.GameEpisode;
@@ -681,8 +781,8 @@ begin
     lastscreenwidth := SCREENWIDTH;
     lastscreenheight := SCREENHEIGHT;
   end;
-  AM_initVariables;
-  AM_loadPics;
+  TAutomapRoutines.AM_initVariables;
+  TAutomapRoutines.AM_loadPics;
 end;
 
 //==============================================================================
@@ -691,7 +791,7 @@ end;
 // set the window scale to the maximum size
 //
 //==============================================================================
-procedure AM_minOutWindowScale;
+class procedure TAutomapRoutines.AM_minOutWindowScale;
 begin
   am_navigator.MinOutWindowScale;
 end;
@@ -707,23 +807,23 @@ var
 // AM_GetKeyBindings
 //
 //==============================================================================
-procedure AM_GetKeyBindings(var bindings: TAutomapKeyBindings);
+class procedure TAutomapRoutines.AM_GetKeyBindings(var ABindings: TAutomapKeyBindings);
 begin
-  bindings.PanRight := AM_PANRIGHTKEY;
-  bindings.PanLeft := AM_PANLEFTKEY;
-  bindings.PanUp := AM_PANUPKEY;
-  bindings.PanDown := AM_PANDOWNKEY;
-  bindings.ZoomOut := Ord(AM_ZOOMOUTKEY);
-  bindings.ZoomIn := Ord(AM_ZOOMINKEY);
-  bindings.ZoomInAlternative := Ord(AM_ZOOMINKEY2);
-  bindings.Toggle := AM_TONGLEKEY;
-  bindings.GoBig := AM_GOBIGKEY;
-  bindings.Follow := AM_FOLLOWKEY;
-  bindings.Grid := AM_GRIDKEY;
-  bindings.Rotate := AM_ROTATEKEY;
-  bindings.Textured := AM_TEXTUREDAUTOMAP;
-  bindings.Mark := AM_MARKKEY;
-  bindings.ClearMarks := AM_CLEARMARKKEY;
+  ABindings.PanRight := AM_PANRIGHTKEY;
+  ABindings.PanLeft := AM_PANLEFTKEY;
+  ABindings.PanUp := AM_PANUPKEY;
+  ABindings.PanDown := AM_PANDOWNKEY;
+  ABindings.ZoomOut := Ord(AM_ZOOMOUTKEY);
+  ABindings.ZoomIn := Ord(AM_ZOOMINKEY);
+  ABindings.ZoomInAlternative := Ord(AM_ZOOMINKEY2);
+  ABindings.Toggle := AM_TONGLEKEY;
+  ABindings.GoBig := AM_GOBIGKEY;
+  ABindings.Follow := AM_FOLLOWKEY;
+  ABindings.Grid := AM_GRIDKEY;
+  ABindings.Rotate := AM_ROTATEKEY;
+  ABindings.Textured := AM_TEXTUREDAUTOMAP;
+  ABindings.Mark := AM_MARKKEY;
+  ABindings.ClearMarks := AM_CLEARMARKKEY;
 end;
 
 //==============================================================================
@@ -731,16 +831,16 @@ end;
 // AM_Responder
 //
 //==============================================================================
-function AM_Responder(ev: Pevent_t): boolean;
+class function TAutomapRoutines.AM_Responder(AEv: Pevent_t): boolean;
 var
-  _message: string;
-  bindings: TAutomapKeyBindings;
+  LMessage: string;
+  LBindings: TAutomapKeyBindings;
 begin
   result := false;
 
   if amstate = am_inactive then
   begin
-    if (ev._type = ev_keydown) and (ev.data1 = AM_TONGLEKEY) then
+    if (AEv._type = ev_keydown) and (AEv.data1 = AM_TONGLEKEY) then
     begin
       if allowautomapoverlay then
         amstate := automapstate_t((Ord(amstate) + 1) mod Ord(AM_NUMSTATES))
@@ -756,11 +856,11 @@ begin
       result := true;
     end;
   end
-  else if ev._type = ev_keydown then
+  else if AEv._type = ev_keydown then
   begin
     result := true;
-    AM_GetKeyBindings(bindings);
-    case TAutomapKeys.Classify(bindings, ev.data1) of
+    TAutomapRoutines.AM_GetKeyBindings(LBindings);
+    case TAutomapKeys.Classify(LBindings, AEv.data1) of
       akcPanRight:
         begin
           if not am_navigator.FollowPlayer then
@@ -810,10 +910,10 @@ begin
           if bigstate then
           begin
             am_navigator.SaveScaleAndLocation;
-            AM_minOutWindowScale;
+            TAutomapRoutines.AM_minOutWindowScale;
           end
           else
-            am_navigator.RestoreScaleAndLocation(AM_PlayerX, AM_PlayerY);
+            am_navigator.RestoreScaleAndLocation(TAutomapRoutines.AM_PlayerX, TAutomapRoutines.AM_PlayerY);
         end;
       akcFollow:
         begin
@@ -850,24 +950,24 @@ begin
         end;
       akcMark:
         begin
-          sprintf(_message, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
-          plr._message := ShortString(_message);
-          AM_addMark;
+          sprintf(LMessage, '%s %d', [AMSTR_MARKEDSPOT, am_marks.NextIndex]);
+          plr._message := ShortString(LMessage);
+          TAutomapRoutines.AM_addMark;
         end;
       akcClearMarks:
         begin
-          AM_clearMarks;
+          TAutomapRoutines.AM_clearMarks;
           plr._message := ShortString(AMSTR_MARKSCLEARED);
         end;
     else
       result := false;
     end;
   end
-  else if ev._type = ev_keyup then
+  else if AEv._type = ev_keyup then
   begin
     result := false;
-    AM_GetKeyBindings(bindings);
-    case TAutomapKeys.Classify(bindings, ev.data1) of
+    TAutomapRoutines.AM_GetKeyBindings(LBindings);
+    case TAutomapKeys.Classify(LBindings, AEv.data1) of
       akcPanRight,
       akcPanLeft:
         begin
@@ -890,9 +990,6 @@ end;
 //
 //
 //
-const
-  NUMLITELEVELS = 8;
-
 var
   nexttic: integer = 0;
   litelevels: array[0..NUMLITELEVELS - 1] of integer = (0, 4, 7, 10, 12, 14, 15, 15);
@@ -903,7 +1000,7 @@ var
 // AM_Ticker
 //
 //==============================================================================
-procedure AM_Ticker;
+class procedure TAutomapRoutines.AM_Ticker;
 begin
   if amstate = am_inactive then
     exit;
@@ -911,8 +1008,8 @@ begin
   inc(amclock);
 
   // follow the player, change the zoom and the location of the window
-  AM_CheckConfigured;
-  am_navigator.Tick(AM_PlayerX, AM_PlayerY);
+  TAutomapRoutines.AM_CheckConfigured;
+  am_navigator.Tick(TAutomapRoutines.AM_PlayerX, TAutomapRoutines.AM_PlayerY);
 
     // Update light level
     // AM_updateLightLev();
@@ -929,22 +1026,22 @@ end;
 // AM_clearFB
 //
 //==============================================================================
-procedure AM_clearFB(color: integer);
+class procedure TAutomapRoutines.AM_clearFB(AColor: integer);
 var
-  c: LongWord;
+  LC: LongWord;
 {$IF DEFINED(HERETIC)}
-  dest: PLongWord;
-  deststop: PLongWord;
+  LDest: PLongWord;
+  LDeststop: PLongWord;
 {$ELSEIF DEFINED(HEXEN)}
-  dest: PLongWord;
-  deststop: PLongWord;
-  remain: integer;
-  actual: integer;
-  y: integer;
+  LDest: PLongWord;
+  LDeststop: PLongWord;
+  LRemain: integer;
+  LActual: integer;
+  LY: integer;
 {$ENDIF}
 begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  if (maplump <> nil) and (maplumpsize > 0) then
+  if Assigned(maplump) and (maplumpsize > 0) then
 {$ELSE}
   if videomode = vm32bit then
 {$ENDIF}
@@ -953,25 +1050,25 @@ begin
     memcpy(screens[SCN_TMP], maplump, maplumpsize);
     V_CopyRect(0, 0, SCN_TMP, 320, maplumpheight, 0, 0, SCN_FG, true);
 {$ELSEIF DEFINED(HEXEN)}
-    remain := SB_Y;
+    LRemain := SB_Y;
     memcpy(screens[SCN_TMP], maplump, maplumpsize);
-    y := 0;
-    while remain > 0 do
+    LY := 0;
+    while LRemain > 0 do
     begin
-      actual := remain;
-      if actual > maplumpheight then
+      LActual := LRemain;
+      if LActual > maplumpheight then
       begin
-        actual := maplumpheight;
-        remain := remain - maplumpheight;
+        LActual := maplumpheight;
+        LRemain := LRemain - maplumpheight;
       end
       else
-        remain := 0;
-      V_CopyRect(0, 0, SCN_TMP, 320, actual, 0, y, SCN_FG, true);
-      y := y + actual;
+        LRemain := 0;
+      V_CopyRect(0, 0, SCN_TMP, 320, LActual, 0, LY, SCN_FG, true);
+      LY := LY + LActual;
     end;
 {$ELSE}
-    c := videopal[color];
-    MT_memseti(fb32, c, f_w * f_h);
+    LC := videopal[AColor];
+    MT_memseti(fb32, LC, f_w * f_h);
 {$ENDIF}
   end
   else
@@ -979,20 +1076,20 @@ begin
   begin
     if videomode = vm32bit then
     begin
-      c := videopal[color];
-      dest := @fb32[0];
-      deststop := @fb32[f_w * f_h];
-      while NativeInt(dest) < NativeInt(deststop) do
+      LC := videopal[AColor];
+      LDest := @fb32[0];
+      LDeststop := @fb32[f_w * f_h];
+      while NativeInt(LDest) < NativeInt(LDeststop) do
       begin
-        dest^ := c;
-        inc(dest);
+        LDest^ := LC;
+        inc(LDest);
       end;
     end
     else
-      MT_memset(fb, color, f_w * f_h);
+      MT_memset(fb, AColor, f_w * f_h);
   end;
 {$ELSE}
-    MT_memset(fb, color, f_w * f_h);
+    MT_memset(fb, AColor, f_w * f_h);
 {$ENDIF}
 end;
 {$ENDIF}
@@ -1003,9 +1100,9 @@ end;
 // Automap clipping of lines (Cohen-Sutherland, in IdTech1\Automap).
 //
 //==============================================================================
-function AM_clipMline(ml: Pmline_t; fl: Pfline_t): boolean;
+class function TAutomapRoutines.AM_clipMline(AMl: Pmline_t; AFl: Pfline_t): boolean;
 begin
-  result := am_view.ClipLine(ml^, fl^);
+  result := am_view.ClipLine(AMl^, AFl^);
 end;
 //==============================================================================
 // AM_drawFline
@@ -1013,21 +1110,21 @@ end;
 // Classic Bresenham w/ whatever optimizations needed for speed
 //
 //==============================================================================
-procedure AM_drawFline(fl: Pfline_t; color: integer);
+class procedure TAutomapRoutines.AM_drawFline(AFl: Pfline_t; AColor: integer);
 {$IFDEF OPENGL}
 begin
-  gld_AddAutomapLine(fl.a.x, fl.a.y, fl.b.x, fl.b.y,  videopal[color]);
+  gld_AddAutomapLine(AFl.a.x, AFl.a.y, AFl.b.x, AFl.b.y,  videopal[AColor]);
 end;
 {$ELSE}
 var
-  target: TAutomapRasterTarget;
+  LTarget: TAutomapRasterTarget;
 begin
   // For debugging only
 {$IFDEF DEBUG}
-  if (fl.a.x < 0) or (fl.a.x >= f_w) or
-     (fl.a.y < 0) or (fl.a.y >= f_h) or
-     (fl.b.x < 0) or (fl.b.x >= f_w) or
-     (fl.b.y < 0) or (fl.b.y >= f_h) then
+  if (AFl.a.x < 0) or (AFl.a.x >= f_w) or
+     (AFl.a.y < 0) or (AFl.a.y >= f_h) or
+     (AFl.b.x < 0) or (AFl.b.x >= f_w) or
+     (AFl.b.y < 0) or (AFl.b.y >= f_h) then
   begin
     I_Error('AM_drawFline(): fuck!');
     exit;
@@ -1036,22 +1133,22 @@ begin
 
   // The Bresenham is TAutomapLineRasterizer of IdTech1\Automap: here the
   // buffer and, in overlay mode, the window of the view that clips the line
-  target.Width := f_w;
+  LTarget.Width := f_w;
   // JVAL Clip line if in overlay mode
-  target.Clipped := amstate = am_overlay;
-  target.ClipLeft := viewwindowx;
-  target.ClipTop := viewwindowy;
-  target.ClipRight := viewwindowx + viewwidth;
-  target.ClipBottom := viewwindowy + viewheight;
+  LTarget.Clipped := amstate = am_overlay;
+  LTarget.ClipLeft := viewwindowx;
+  LTarget.ClipTop := viewwindowy;
+  LTarget.ClipRight := viewwindowx + viewwidth;
+  LTarget.ClipBottom := viewwindowy + viewheight;
   if videomode = vm32bit then
   begin
-    target.Pixels := fb32;
-    TAutomapLineRasterizer.Draw32(target, fl^, videopal[color]);
+    LTarget.Pixels := fb32;
+    TAutomapLineRasterizer.Draw32(LTarget, AFl^, videopal[AColor]);
   end
   else
   begin
-    target.Pixels := fb;
-    TAutomapLineRasterizer.Draw8(target, fl^, color);
+    LTarget.Pixels := fb;
+    TAutomapLineRasterizer.Draw8(LTarget, AFl^, AColor);
   end;
 end;
 {$ENDIF}
@@ -1067,10 +1164,10 @@ var
 // AM_drawMline
 //
 //==============================================================================
-procedure AM_drawMline(ml: Pmline_t; color: integer);
+class procedure TAutomapRoutines.AM_drawMline(AMl: Pmline_t; AColor: integer);
 begin
-  if AM_clipMline(ml, @fl) then
-    AM_drawFline(@fl, color); // draws it on frame buffer using fb coords
+  if AM_clipMline(AMl, @fl) then
+    AM_drawFline(@fl, AColor); // draws it on frame buffer using fb coords
 end;
 
 //==============================================================================
@@ -1079,81 +1176,81 @@ end;
 // Draws flat (floor/ceiling tile) aligned grid lines.
 //
 //==============================================================================
-procedure AM_drawGrid(color: integer);
+class procedure TAutomapRoutines.AM_drawGrid(AColor: integer);
 var
-  x, y: fixed_t;
-  start, finish: fixed_t;
-  ml: mline_t;
-  dw, dh: double;
-  minlen, extx, exty: fixed_t;
-  minx, miny: fixed_t;
-  rx, ry: fixed_t;
-  window: TAutomapWindow;
+  LX, LY: fixed_t;
+  LStart, LFinish: fixed_t;
+  LMl: mline_t;
+  LDw, LDh: double;
+  LMinlen, LExtx, LExty: fixed_t;
+  LMinx, LMiny: fixed_t;
+  LRx, LRy: fixed_t;
+  LWindow: TAutomapWindow;
 begin
-  window := am_view.Window;
-  dw := window.MapWidth;
-  dh := window.MapHeight;
+  LWindow := am_view.Window;
+  LDw := LWindow.MapWidth;
+  LDh := LWindow.MapHeight;
 
-  minlen := trunc(sqrt(2.0 * dw * dw + 2.0 * dh * dh));
-  extx := (minlen - window.MapWidth) div 2;
-  exty := (minlen - window.MapHeight) div 2;
+  LMinlen := trunc(sqrt(2.0 * LDw * LDw + 2.0 * LDh * LDh));
+  LExtx := (LMinlen - LWindow.MapWidth) div 2;
+  LExty := (LMinlen - LWindow.MapHeight) div 2;
 
-  minx := window.MapX;
-  miny := window.MapY;
+  LMinx := LWindow.MapX;
+  LMiny := LWindow.MapY;
 
-  rx := plr.mo.x div FRACTOMAPUNIT;
-  ry := plr.mo.y div FRACTOMAPUNIT;
+  LRx := plr.mo.x div FRACTOMAPUNIT;
+  LRy := plr.mo.y div FRACTOMAPUNIT;
 
   // Figure out start of vertical gridlines
-  start := window.MapX - extx;
-  if ((start - bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
-    start := start {+ (MAPBLOCKUNITS * FRACUNIT)}
-          - ((start - bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT));
-  finish := minx + minlen - extx;
+  LStart := LWindow.MapX - LExtx;
+  if ((LStart - bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
+    LStart := LStart {+ (MAPBLOCKUNITS * FRACUNIT)}
+          - ((LStart - bmaporgx div FRACTOMAPUNIT) mod (MAPBLOCKUNITS * FRACUNIT));
+  LFinish := LMinx + LMinlen - LExtx;
 
   // draw vertical gridlines
-  x := start;
-  while x < finish do
+  LX := LStart;
+  while LX < LFinish do
   begin
-    ml.a.x := x;
-    ml.b.x := x;
-    ml.a.y := miny - exty;
-    ml.b.y := ml.a.y + minlen;
+    LMl.a.x := LX;
+    LMl.b.x := LX;
+    LMl.a.y := LMiny - LExty;
+    LMl.b.y := LMl.a.y + LMinlen;
 
     if allowautomaprotate then
     begin
-      TAutomapRotation.Rotate(ml.a.x, ml.a.y, ANG90 - plr.mo.angle, rx, ry);
-      TAutomapRotation.Rotate(ml.b.x, ml.b.y, ANG90 - plr.mo.angle, rx, ry);
+      TAutomapRotation.Rotate(LMl.a.x, LMl.a.y, ANG90 - plr.mo.angle, LRx, LRy);
+      TAutomapRotation.Rotate(LMl.b.x, LMl.b.y, ANG90 - plr.mo.angle, LRx, LRy);
     end;
 
-    AM_drawMline(@ml, color);
-    x := x + (MAPBLOCKUNITS * MAPUNIT);
+    AM_drawMline(@LMl, AColor);
+    LX := LX + (MAPBLOCKUNITS * MAPUNIT);
   end;
 
   // Figure out start of horizontal gridlines
-  start := miny - exty;
-  if ((start - bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
-    start := start {+ (MAPBLOCKUNITS * FRACUNIT)}
-          - ((start - bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT));
-  finish := miny + minlen - exty;
+  LStart := LMiny - LExty;
+  if ((LStart - bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT)) <> 0 then
+    LStart := LStart {+ (MAPBLOCKUNITS * FRACUNIT)}
+          - ((LStart - bmaporgy) mod (MAPBLOCKUNITS * FRACUNIT));
+  LFinish := LMiny + LMinlen - LExty;
 
   // draw horizontal gridlines
-  y := start;
-  while y < finish do
+  LY := LStart;
+  while LY < LFinish do
   begin
-    ml.a.x := minx - extx;
-    ml.b.x := ml.a.x + minlen;
-    ml.a.y := y;
-    ml.b.y := y;
+    LMl.a.x := LMinx - LExtx;
+    LMl.b.x := LMl.a.x + LMinlen;
+    LMl.a.y := LY;
+    LMl.b.y := LY;
 
     if allowautomaprotate then
     begin
-      TAutomapRotation.Rotate(ml.a.x, ml.a.y, ANG90 - plr.mo.angle, rx, ry);
-      TAutomapRotation.Rotate(ml.b.x, ml.b.y, ANG90 - plr.mo.angle, rx, ry);
+      TAutomapRotation.Rotate(LMl.a.x, LMl.a.y, ANG90 - plr.mo.angle, LRx, LRy);
+      TAutomapRotation.Rotate(LMl.b.x, LMl.b.y, ANG90 - plr.mo.angle, LRx, LRy);
     end;
 
-    AM_drawMline(@ml, color);
-    y := y + (MAPBLOCKUNITS * MAPUNIT);
+    AM_drawMline(@LMl, AColor);
+    LY := LY + (MAPBLOCKUNITS * MAPUNIT);
   end;
 end;
 
@@ -1162,9 +1259,9 @@ end;
 // AM_rotate_dbl
 //
 //==============================================================================
-procedure AM_rotate_dbl(x: Pfixed_t; y: Pfixed_t; a: angle_t; xpos, ypos: fixed_t);
+class procedure TAutomapRoutines.AM_rotate_dbl(AX: Pfixed_t; AY: Pfixed_t; AA: angle_t; AXpos, AYpos: fixed_t);
 begin
-  TAutomapRotation.RotateExact(x^, y^, a, xpos, ypos);
+  TAutomapRotation.RotateExact(AX^, AY^, AA, AXpos, AYpos);
 end;
 //==============================================================================
 // AM_drawWalls
@@ -1173,49 +1270,49 @@ end;
 // This is LineDef based, not LineSeg based.
 //
 //==============================================================================
-procedure AM_drawWalls;
+class procedure TAutomapRoutines.AM_drawWalls;
 var
-  i: integer;
-  l: mline_t;
-  pl: Pline_t;
-  plrx, plry: fixed_t;
-  plra: angle_t;
-  color: integer;
+  LI: integer;
+  LL: mline_t;
+  LPl: Pline_t;
+  LPlrx, LPlry: fixed_t;
+  LPlra: angle_t;
+  LColor: integer;
 begin
-  plrx := plr.mo.x div FRACTOMAPUNIT;
-  plry := plr.mo.y div FRACTOMAPUNIT;
-  plra := ANG90 - plr.mo.angle;
-  pl := @lines[0];
-  for i := 0 to numlines - 1 do
+  LPlrx := plr.mo.x div FRACTOMAPUNIT;
+  LPlry := plr.mo.y div FRACTOMAPUNIT;
+  LPlra := ANG90 - plr.mo.angle;
+  LPl := @lines[0];
+  for LI := 0 to numlines - 1 do
   begin
-    l.a.x := pl.v1.x div FRACTOMAPUNIT;
-    l.a.y := pl.v1.y div FRACTOMAPUNIT;
-    l.b.x := pl.v2.x div FRACTOMAPUNIT;
-    l.b.y := pl.v2.y div FRACTOMAPUNIT;
+    LL.a.x := LPl.v1.x div FRACTOMAPUNIT;
+    LL.a.y := LPl.v1.y div FRACTOMAPUNIT;
+    LL.b.x := LPl.v2.x div FRACTOMAPUNIT;
+    LL.b.y := LPl.v2.y div FRACTOMAPUNIT;
 
     if allowautomaprotate then
     begin
-      TAutomapRotation.Rotate(l.a.x, l.a.y, plra, plrx, plry);
-      TAutomapRotation.Rotate(l.b.x, l.b.y, plra, plrx, plry);
+      TAutomapRotation.Rotate(LL.a.x, LL.a.y, LPlra, LPlrx, LPlry);
+      TAutomapRotation.Rotate(LL.b.x, LL.b.y, LPlra, LPlrx, LPlry);
     end;
 
-    if (am_cheating <> 0) or (pl.flags and ML_MAPPED <> 0) then
+    if (am_cheating <> 0) or (LPl.flags and ML_MAPPED <> 0) then
     begin
-      if (pl.flags and LINE_NEVERSEE <> 0) and (am_cheating = 0) then
+      if (LPl.flags and LINE_NEVERSEE <> 0) and (am_cheating = 0) then
       begin
-        inc(pl);
+        inc(LPl);
         continue;
       end;
       // the color of a wall is a rule of the game (DelphiDoom.Engine.Automap.Rules)
-      if TAutomapGameRules.MappedWallColor(pl, am_cheating, lightlev, color) then
-        AM_drawMline(@l, color);
+      if TAutomapGameRules.MappedWallColor(LPl, am_cheating, lightlev, LColor) then
+        AM_drawMline(@LL, LColor);
     end
     else if TAutomapGameRules.ShowsAllMapLines(plr.powers[Ord(pw_allmap)] <> 0, TGameSession.GameMap) then
     begin
-      if pl.flags and LINE_NEVERSEE = 0 then
-        AM_drawMline(@l, TAutomapGameRules.AllMapWallColor);
+      if LPl.flags and LINE_NEVERSEE = 0 then
+        AM_drawMline(@LL, TAutomapGameRules.AllMapWallColor);
     end;
-    inc(pl);
+    inc(LPl);
   end;
 end;
 
@@ -1224,52 +1321,52 @@ end;
 // AM_drawLineCharacter
 //
 //==============================================================================
-procedure AM_drawLineCharacter(lineguy: Pmline_tArray; lineguylines: integer;
-  scale: fixed_t; angle: angle_t; color: integer;
-  x: fixed_t; y: fixed_t);
+class procedure TAutomapRoutines.AM_drawLineCharacter(ALineguy: Pmline_tArray; ALineguylines: integer;
+  AScale: fixed_t; AAngle: angle_t; AColor: integer;
+  AX: fixed_t; AY: fixed_t);
 var
-  i: integer;
-  l: mline_t;
-  plg: Pmline_t;
+  LI: integer;
+  LL: mline_t;
+  LPlg: Pmline_t;
 begin
   if allowautomaprotate then
-    angle := angle + ANG90 - plr.mo.angle;
+    AAngle := AAngle + ANG90 - plr.mo.angle;
 
-  plg := @lineguy[0];
-  for i := 0 to lineguylines - 1 do
+  LPlg := @ALineguy[0];
+  for LI := 0 to ALineguylines - 1 do
   begin
-    l.a.x := plg.a.x;
-    l.a.y := plg.a.y;
+    LL.a.x := LPlg.a.x;
+    LL.a.y := LPlg.a.y;
 
-    if scale <> 0 then
+    if AScale <> 0 then
     begin
-      l.a.x := FixedMul(scale, l.a.x);
-      l.a.y := FixedMul(scale, l.a.y);
+      LL.a.x := FixedMul(AScale, LL.a.x);
+      LL.a.y := FixedMul(AScale, LL.a.y);
     end;
 
-    if angle <> 0 then
-      AM_rotate_dbl(@l.a.x, @l.a.y, angle, 0, 0);
+    if AAngle <> 0 then
+      AM_rotate_dbl(@LL.a.x, @LL.a.y, AAngle, 0, 0);
 
-    l.a.x := l.a.x + x;
-    l.a.y := l.a.y + y;
+    LL.a.x := LL.a.x + AX;
+    LL.a.y := LL.a.y + AY;
 
-    l.b.x := plg.b.x;
-    l.b.y := plg.b.y;
+    LL.b.x := LPlg.b.x;
+    LL.b.y := LPlg.b.y;
 
-    if scale <> 0 then
+    if AScale <> 0 then
     begin
-      l.b.x := FixedMul(scale, l.b.x);
-      l.b.y := FixedMul(scale, l.b.y);
+      LL.b.x := FixedMul(AScale, LL.b.x);
+      LL.b.y := FixedMul(AScale, LL.b.y);
     end;
 
-    if angle <> 0 then
-      AM_rotate_dbl(@l.b.x, @l.b.y, angle, 0, 0);
+    if AAngle <> 0 then
+      AM_rotate_dbl(@LL.b.x, @LL.b.y, AAngle, 0, 0);
 
-    l.b.x := l.b.x + x;
-    l.b.y := l.b.y + y;
+    LL.b.x := LL.b.x + AX;
+    LL.b.y := LL.b.y + AY;
 
-    AM_drawMline(@l, color);
-    inc(plg);
+    AM_drawMline(@LL, AColor);
+    inc(LPlg);
   end;
 end;
 
@@ -1278,59 +1375,59 @@ end;
 // AM_drawPlayerTrace
 //
 //==============================================================================
-procedure AM_drawPlayerTrace(const p: Pplayer_t; const color1: Integer);
+class procedure TAutomapRoutines.AM_drawPlayerTrace(const AP: Pplayer_t; const AColor1: Integer);
 const
   PTRACECOLORRANGE = AM_TRACE_COLOR_RANGE;
 var
-  i: integer;
-  x, y, x2, y2: fixed_t;
-  trace: Pplayertrace_t;
-  plrx, plry: fixed_t;
-  plra: angle_t;
-  traceline: mline_t;
-  color: integer;
-  colordiff: integer;
+  LI: integer;
+  LX, LY, LX2, LY2: fixed_t;
+  LTrace: Pplayertrace_t;
+  LPlrx, LPlry: fixed_t;
+  LPlra: angle_t;
+  LTraceline: mline_t;
+  LColor: integer;
+  LColordiff: integer;
 begin
-  plrx := plr.mo.x div FRACTOMAPUNIT;
-  plry := plr.mo.y div FRACTOMAPUNIT;
-  plra := ANG90 - plr.mo.angle;
+  LPlrx := plr.mo.x div FRACTOMAPUNIT;
+  LPlry := plr.mo.y div FRACTOMAPUNIT;
+  LPlra := ANG90 - plr.mo.angle;
 
-  x2 := plrx;
-  y2 := plry;
+  LX2 := LPlrx;
+  LY2 := LPlry;
 
   automaptraceplayer := ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
-  for i := 1 to automaptraceplayer do
+  for LI := 1 to automaptraceplayer do
   begin
-    trace := P_GetPlayerTraceAtPos(p, i);
-    if trace <> nil then
+    LTrace := P_GetPlayerTraceAtPos(AP, LI);
+    if Assigned(LTrace) then
     begin
-      x := trace.x div FRACTOMAPUNIT;
-      y := trace.y div FRACTOMAPUNIT;
+      LX := LTrace.x div FRACTOMAPUNIT;
+      LY := LTrace.y div FRACTOMAPUNIT;
 
       if allowautomaprotate then
-        TAutomapRotation.Rotate(x, y, plra, plrx, plry);
+        TAutomapRotation.Rotate(LX, LY, LPlra, LPlrx, LPlry);
 
-      if TMapUtilRoutines.P_AproxDistance(x - x2, y - y2) < (128 * FRACUNIT) div FRACTOMAPUNIT then
+      if TMapUtilRoutines.P_AproxDistance(LX - LX2, LY - LY2) < (128 * FRACUNIT) div FRACTOMAPUNIT then
       begin
 
-        colordiff := (i + TTickState.LevelTime div 4) and (2 * PTRACECOLORRANGE - 1);
-        if colordiff > PTRACECOLORRANGE then
-          colordiff := 2 * PTRACECOLORRANGE - colordiff;
+        LColordiff := (LI + TTickState.LevelTime div 4) and (2 * PTRACECOLORRANGE - 1);
+        if LColordiff > PTRACECOLORRANGE then
+          LColordiff := 2 * PTRACECOLORRANGE - LColordiff;
 
-        color := color1 + colordiff;
+        LColor := AColor1 + LColordiff;
 
         AM_drawLineCharacter
-          (@traceplayer_guy, NUMTTRACEPLAYERLINES, 4 * FRACUNIT, trace.angle,
-           color, x, y);
+          (@traceplayer_guy, NUMTTRACEPLAYERLINES, 4 * FRACUNIT, LTrace.angle,
+           LColor, LX, LY);
 
-        traceline.a.x := x2 div 2 + x div 2;
-        traceline.a.y := y2 div 2 + y div 2;
-        traceline.b.x := x2;
-        traceline.b.y := y2;
-        AM_drawMline(@traceline, color);
+        LTraceline.a.x := LX2 div 2 + LX div 2;
+        LTraceline.a.y := LY2 div 2 + LY div 2;
+        LTraceline.b.x := LX2;
+        LTraceline.b.y := LY2;
+        AM_drawMline(@LTraceline, LColor);
       end;
-      x2 := x;
-      y2 := y;
+      LX2 := LX;
+      LY2 := LY;
     end;
   end;
 end;
@@ -1340,12 +1437,12 @@ end;
 // AM_drawPlayers
 //
 //==============================================================================
-procedure AM_drawPlayers;
+class procedure TAutomapRoutines.AM_drawPlayers;
 var
-  i: integer;
-  p: Pplayer_t;
-  their_color, color, trcolor: integer;
-  x, y: fixed_t;
+  LI: integer;
+  LP: Pplayer_t;
+  LTheir_color, LColor, LTrcolor: integer;
+  LX, LY: fixed_t;
 begin
   if not TGameSession.NetGame then
   begin
@@ -1361,32 +1458,32 @@ begin
     exit;
   end;
 
-  their_color := -1;
-  for i := 0 to MAXPLAYERS - 1 do
+  LTheir_color := -1;
+  for LI := 0 to MAXPLAYERS - 1 do
   begin
-    inc(their_color);
-    p := @TGameSession.Players[i];
+    inc(LTheir_color);
+    LP := @TGameSession.Players[LI];
 
-    if (TGameSession.DeathMatch <> 0) and not TGameSession.SingleDemo and (p <> plr) then
+    if (TGameSession.DeathMatch <> 0) and not TGameSession.SingleDemo and (LP <> plr) then
       continue;
 
-    if not TGameSession.PlayerInGame[i] then
+    if not TGameSession.PlayerInGame[LI] then
       continue;
 
     // the colors of the other players are a rule of the game (DelphiDoom.Engine.Automap.Rules)
-    TAutomapGameRules.OtherPlayerColors(their_color, p, color, trcolor);
+    TAutomapGameRules.OtherPlayerColors(LTheir_color, LP, LColor, LTrcolor);
 
-    x := p.mo.x;
-    y := p.mo.y;
+    LX := LP.mo.x;
+    LY := LP.mo.y;
 
     if allowautomaprotate then
-      TAutomapRotation.Rotate(x, y, ANG90 - plr.mo.angle, plr.mo.x div FRACTOMAPUNIT, plr.mo.y div FRACTOMAPUNIT);
+      TAutomapRotation.Rotate(LX, LY, ANG90 - plr.mo.angle, plr.mo.x div FRACTOMAPUNIT, plr.mo.y div FRACTOMAPUNIT);
 
     AM_drawLineCharacter
-      (@player_arrow, NUMPLYRLINES, 0, p.mo.angle,
-       color, x div FRACTOMAPUNIT, y div FRACTOMAPUNIT);
+      (@player_arrow, NUMPLYRLINES, 0, LP.mo.angle,
+       LColor, LX div FRACTOMAPUNIT, LY div FRACTOMAPUNIT);
 
-    AM_drawPlayerTrace(p, trcolor);
+    AM_drawPlayerTrace(LP, LTrcolor);
   end;
 end;
 
@@ -1395,48 +1492,48 @@ end;
 // AM_drawThings
 //
 //==============================================================================
-procedure AM_drawThings;
+class procedure TAutomapRoutines.AM_drawThings;
 var
-  i: integer;
-  t: Pmobj_t;
-  x, y: fixed_t;
-  plrx, plry: fixed_t;
-  plra: angle_t;
-  style: TAutomapThingStyle;
+  LI: integer;
+  LT: Pmobj_t;
+  LX, LY: fixed_t;
+  LPlrx, LPlry: fixed_t;
+  LPlra: angle_t;
+  LStyle: TAutomapThingStyle;
 begin
-  plrx := plr.mo.x div FRACTOMAPUNIT;
-  plry := plr.mo.y div FRACTOMAPUNIT;
-  plra := ANG90 - plr.mo.angle;
-  for i := 0 to numsectors - 1 do
+  LPlrx := plr.mo.x div FRACTOMAPUNIT;
+  LPlry := plr.mo.y div FRACTOMAPUNIT;
+  LPlra := ANG90 - plr.mo.angle;
+  for LI := 0 to numsectors - 1 do
   begin
-    t := sectors[i].thinglist;
-    while t <> nil do
+    LT := sectors[LI].thinglist;
+    while Assigned(LT) do
     begin
-      x := t.x div FRACTOMAPUNIT;
-      y := t.y div FRACTOMAPUNIT;
+      LX := LT.x div FRACTOMAPUNIT;
+      LY := LT.y div FRACTOMAPUNIT;
 
       if allowautomaprotate then
-        TAutomapRotation.Rotate(x, y, plra, plrx, plry);
+        TAutomapRotation.Rotate(LX, LY, LPlra, LPlrx, LPlry);
 
       // the figure and the color of a thing are a rule of the game (DelphiDoom.Engine.Automap.Rules)
-      TAutomapGameRules.DescribeThing(t, lightlev, style);
-      case style.Shape of
+      TAutomapGameRules.DescribeThing(LT, lightlev, LStyle);
+      case LStyle.Shape of
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
         atsKeySquare:
           AM_drawLineCharacter(
             @keysquare, NUMKEYSQUARELINES,
-            style.Scale, ANGLE_MAX - plra, style.Color, x, y);
+            LStyle.Scale, ANGLE_MAX - LPlra, LStyle.Color, LX, LY);
 {$ENDIF}
         atsTriangle:
           AM_drawLineCharacter
             (@triangle_guy, NUMTRIANGLEGUYLINES,
-            style.Scale, t.angle, style.Color, x, y);
+            LStyle.Scale, LT.angle, LStyle.Color, LX, LY);
       else
         AM_drawLineCharacter
           (@thintriangle_guy, NUMTHINTRIANGLEGUYLINES,
-          style.Scale, t.angle, style.Color, x, y);
+          LStyle.Scale, LT.angle, LStyle.Color, LX, LY);
       end;
-      t := t.snext;
+      LT := LT.snext;
     end;
   end;
 end;
@@ -1446,30 +1543,30 @@ end;
 // AM_drawMarks
 //
 //==============================================================================
-procedure AM_drawMarks;
+class procedure TAutomapRoutines.AM_drawMarks;
 var
-  i, fx, fy, w, h: integer;
+  LI, LFx, LFy, LW, LH: integer;
 begin
-  for i := 0 to AM_NUMMARKPOINTS - 1 do
+  for LI := 0 to AM_NUMMARKPOINTS - 1 do
   begin
-    if am_marks.IsUsed(i) then
+    if am_marks.IsUsed(LI) then
     begin
-      w := 5; // because something's wrong with the wad, i guess
-      h := 6; // because something's wrong with the wad, i guess
-      fx := am_marks.Point(i).X;
-      fy := am_marks.Point(i).Y;
+      LW := 5; // because something's wrong with the wad, i guess
+      LH := 6; // because something's wrong with the wad, i guess
+      LFx := am_marks.Point(LI).X;
+      LFy := am_marks.Point(LI).Y;
 
       if allowautomaprotate then
-        TAutomapRotation.Rotate(fx, fy, ANG90 - plr.mo.angle, plr.mo.x div FRACTOMAPUNIT, plr.mo.y div FRACTOMAPUNIT);
+        TAutomapRotation.Rotate(LFx, LFy, ANG90 - plr.mo.angle, plr.mo.x div FRACTOMAPUNIT, plr.mo.y div FRACTOMAPUNIT);
 
-      fx := am_view.MapToFrameX(fx);
-      fy := am_view.MapToFrameY(fy);
+      LFx := am_view.MapToFrameX(LFx);
+      LFy := am_view.MapToFrameY(LFy);
 
-      if (fx >= f_x) and (fx <= f_w - w) and (fy >= f_y) and (fy <= f_h - h) then
+      if (LFx >= f_x) and (LFx <= f_w - LW) and (LFy >= f_y) and (LFy <= f_h - LH) then
 {$IFDEF OPENGL}
-        gld_AddAutomapPatch(fx, fy, marknumsid[i])
+        gld_AddAutomapPatch(LFx, LFy, marknumsid[LI])
 {$ELSE}
-        V_DrawPatchZoomed(fx, fy, SCN_FG, marknums[i], false, FRACUNIT * SCREENHEIGHT div 200);
+        V_DrawPatchZoomed(LFx, LFy, SCN_FG, marknums[LI], false, FRACUNIT * SCREENHEIGHT div 200);
 {$ENDIF}
     end;
   end;
@@ -1480,16 +1577,16 @@ end;
 // AM_drawCrosshair
 //
 //==============================================================================
-procedure AM_drawCrosshair(color: integer);
+class procedure TAutomapRoutines.AM_drawCrosshair(AColor: integer);
 begin
 {$IFNDEF OPENGL}
   if videomode = vm32bit then
-    fb32[(f_w * (f_h div 2)) + (f_w div 2)] := videopal[color] // single point for now
+    fb32[(f_w * (f_h div 2)) + (f_w div 2)] := videopal[AColor] // single point for now
   else
-    fb[(f_w * (f_h div 2)) + (f_w div 2)] := color; // single point for now
+    fb[(f_w * (f_h div 2)) + (f_w div 2)] := AColor; // single point for now
 {$ELSE}
-  gld_AddAutomapLine(f_w div 2 - 1, f_h div 2, f_w div 2 + 1, f_h div 2,  videopal[color]);
-  gld_AddAutomapLine(f_w div 2, f_h div 2 - 1, f_w div 2, f_h div 2 + 1,  videopal[color]);
+  gld_AddAutomapLine(f_w div 2 - 1, f_h div 2, f_w div 2 + 1, f_h div 2,  videopal[AColor]);
+  gld_AddAutomapLine(f_w div 2, f_h div 2 - 1, f_w div 2, f_h div 2 + 1,  videopal[AColor]);
 {$ENDIF}
 end;
 
@@ -1498,7 +1595,7 @@ end;
 // AM_Drawer
 //
 //==============================================================================
-procedure AM_Drawer;
+class procedure TAutomapRoutines.AM_Drawer;
 begin
   if amstate = am_inactive then
     exit;
@@ -1511,7 +1608,7 @@ begin
 {$IFDEF OPENGL}
     gld_ClearAMBuffer(f_w, f_h, TAutomapGameRules.GlBackgroundColor);
 {$ELSE}
-    AM_clearFB(TAutomapGameRules.BackgroundIndex);
+    TAutomapRoutines.AM_clearFB(TAutomapGameRules.BackgroundIndex);
 {$ENDIF}
     if texturedautomap then
     begin
@@ -1520,15 +1617,15 @@ begin
     end;
   end;
   if automapgrid then
-    AM_drawGrid(GRIDCOLORS);
-  AM_drawWalls;
+    TAutomapRoutines.AM_drawGrid(GRIDCOLORS);
+  TAutomapRoutines.AM_drawWalls;
 
-  AM_drawMarks;
+  TAutomapRoutines.AM_drawMarks;
 
-  AM_drawPlayers;
+  TAutomapRoutines.AM_drawPlayers;
   if TAutomapGameRules.ShowsThings(am_cheating, plr.powers[Ord(pw_allmap)] <> 0) then
-    AM_drawThings;
-  AM_drawCrosshair(XHAIRCOLORS);
+    TAutomapRoutines.AM_drawThings;
+  TAutomapRoutines.AM_drawCrosshair(XHAIRCOLORS);
 
 {$IFDEF OPENGL}
   gld_DrawAutomap;
@@ -1540,7 +1637,7 @@ end;
 // AM_Init
 //
 //==============================================================================
-procedure AM_Init;
+class procedure TAutomapRoutines.AM_Init;
 begin
   TAutomapTextured.AM_InitTextured;
 
@@ -1572,7 +1669,7 @@ begin
   st_notify_AM_Stop._type := ev_keyup;
   st_notify_AM_Stop.data1 := AM_MSGEXITED;
 
-  C_AddCmd('allowautomapoverlay', @CmdAllowautomapoverlay);
+  C_AddCmd('allowautomapoverlay', @TAutomapRoutines.CmdAllowautomapoverlay);
 end;
 
 //==============================================================================
@@ -1580,7 +1677,7 @@ end;
 // AM_ShutDown
 //
 //==============================================================================
-procedure AM_ShutDown;
+class procedure TAutomapRoutines.AM_ShutDown;
 begin
   TAutomapTextured.AM_ShutDownTextured;
 end;

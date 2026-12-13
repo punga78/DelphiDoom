@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit v_displaymode;
+
+{$I Doom32.inc}
 
 interface
 
@@ -41,14 +41,14 @@ uses
 // V_SetDisplayMode
 //
 //==============================================================================
-function V_SetDisplayMode(const newwidth, newheight: integer): boolean;
+function V_SetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
 
 //==============================================================================
 //
 // V_DoSetDisplayMode
 //
 //==============================================================================
-function V_DoSetDisplayMode(const newwidth, newheight: integer): boolean;
+function V_DoSetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
 
 //==============================================================================
 //
@@ -57,6 +57,23 @@ function V_DoSetDisplayMode(const newwidth, newheight: integer): boolean;
 //
 //==============================================================================
 procedure V_ConfigureConsole(const AConsole: IEngineConsole);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TDisplayModeRoutines = class sealed
+  strict private
+    class function V_Console: IEngineConsole; static;
+  public
+    /// <summary>Changes the resolution of the screen, clamped to the limits; false when nothing changes</summary>
+    class function V_SetDisplayMode(const ANewwidth, ANewheight: integer): boolean; static;
+    /// <summary>Recreates screens and renderer buffers at the given resolution</summary>
+    class function V_DoSetDisplayMode(const ANewwidth, ANewheight: integer): boolean; static;
+    /// <summary>Receives the console from the composition root</summary>
+    class procedure V_ConfigureConsole(const AConsole: IEngineConsole); static;
+  end;
 
 implementation
 
@@ -86,12 +103,27 @@ var
   // given by the composition root
   v_console_ref: IEngineConsole = nil;
 
+function V_SetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
+begin
+  Result := TDisplayModeRoutines.V_SetDisplayMode(ANewwidth, ANewheight);
+end;
+
+function V_DoSetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
+begin
+  Result := TDisplayModeRoutines.V_DoSetDisplayMode(ANewwidth, ANewheight);
+end;
+
+procedure V_ConfigureConsole(const AConsole: IEngineConsole);
+begin
+  TDisplayModeRoutines.V_ConfigureConsole(AConsole);
+end;
+
 //==============================================================================
 //
 // V_ConfigureConsole
 //
 //==============================================================================
-procedure V_ConfigureConsole(const AConsole: IEngineConsole);
+class procedure TDisplayModeRoutines.V_ConfigureConsole(const AConsole: IEngineConsole);
 begin
   v_console_ref := AConsole;
 end;
@@ -101,9 +133,9 @@ end;
 // V_Console
 //
 //==============================================================================
-function V_Console: IEngineConsole;
+class function TDisplayModeRoutines.V_Console: IEngineConsole;
 begin
-  if v_console_ref = nil then
+  if not Assigned(v_console_ref) then
     I_Error('V_ConfigureConsole() was not called: the console is missing');
   result := v_console_ref;
 end;
@@ -114,19 +146,19 @@ end;
 // V_SetDisplayMode
 //
 //==============================================================================
-function V_SetDisplayMode(const newwidth, newheight: integer): boolean;
+class function TDisplayModeRoutines.V_SetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
 var
-  nwidth, nheight: integer;
+  LNwidth, LNheight: integer;
 begin
   result := false;
 
-  if (SCREENWIDTH = newwidth) and (SCREENHEIGHT = newheight) then
+  if (SCREENWIDTH = ANewwidth) and (SCREENHEIGHT = ANewheight) then
     exit;
 
-  TVideoDisplayModeClamp.Clamp(newwidth, newheight, MINWIDTH, MINHEIGHT, MAXWIDTH, MAXHEIGHT, nwidth, nheight);
+  TVideoDisplayModeClamp.Clamp(ANewwidth, ANewheight, MINWIDTH, MINHEIGHT, MAXWIDTH, MAXHEIGHT, LNwidth, LNheight);
 
-  if (SCREENWIDTH <> nwidth) or (SCREENHEIGHT <> nheight) then
-    result := V_DoSetDisplayMode(nwidth, nheight);
+  if (SCREENWIDTH <> LNwidth) or (SCREENHEIGHT <> LNheight) then
+    result := V_DoSetDisplayMode(LNwidth, LNheight);
 end;
 
 //==============================================================================
@@ -134,7 +166,7 @@ end;
 // V_DoSetDisplayMode
 //
 //==============================================================================
-function V_DoSetDisplayMode(const newwidth, newheight: integer): boolean;
+class function TDisplayModeRoutines.V_DoSetDisplayMode(const ANewwidth, ANewheight: integer): boolean;
 begin
   MT_WaitTasks;            // Wait for running tasks to stop
   TRendererDepthBuffer.R_ShutDownDepthBuffer;   // Shut down depthbuffer
@@ -147,8 +179,8 @@ begin
 
   I_ShutDownGraphics;      // Shut down graphics
 
-  SCREENWIDTH := newwidth;
-  SCREENHEIGHT := newheight;
+  SCREENWIDTH := ANewwidth;
+  SCREENHEIGHT := ANewheight;
 
   V_ReInit;                // Recreate screens
 
@@ -158,7 +190,7 @@ begin
   needsstatusbarback := True;
 {$ENDIF}
   AM_Start;                // Start the automap
-  V_Console.AdjustScreenSize;      // Notify console for screen resolution change
+  TDisplayModeRoutines.V_Console.AdjustScreenSize;      // Notify console for screen resolution change
   setsizeneeded := true;   // Set-up new SCREENWIDTH & SCREENHEIGHT
   TRendererDepthBuffer.R_InitDepthBuffer;       // Initialize the depth-buffer
   R_InitFake3D;            // Initialize fake 3d
