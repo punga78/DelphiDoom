@@ -186,6 +186,12 @@ L'`inline` salta nelle unit compilate prima che il corpo della delega sia visibi
 
 `Prova-Costo.ps1`: con la delega il metodo e il nome storico coincidevano dopo aver tolto la classe; ora la delega compare a parte (`DELEGA`).
 
+### 4.3 Golden mancanti (punti 4 e 6)
+
+- **Radix32 e SpeedHaste32**: voci in `Corpus.psd1` (`r_e1m1`, `r_menu`, `r_briefing`, `s_e1m1`, `s_e1m2`; copioni eseguiti con `-autoscript`, senza demo) e due righe in `Parity-Common.ps1`. **Golden non ancora registrati**: si registrano con eseguibili dell'albero di partenza. `Speed32` e' il programma da console (nessun fotogramma): non e' nel corpus. `e1m1_save`/`e1m1_load` restano fuori (la seconda dipende dal salvataggio della prima).
+- **Non fatti**: estensione del golden dell'automap (D8), la raccolta di patch DEH e lo script campione di F02. Il dettaglio alto si prova senza golden con `Confronta-Golden.ps1 -ExtraIni 'detaillevel=5' -RefExe`.
+- **`R_InitTexturesOld`** (fatto): cancellata, il lettore e' quello di `IdTech1\TextureDefs` (`Tests.TextureDefs.OldStrife`).
+
 ### 4.1 `asm` (A8, A9): un passo per sito
 
 Si toglie il ramo `{$IFDEF CPUX86}` e resta il Pascal che c'e' gia' (a Win64 e' gia' quello in uso). Ogni passo e' un commit a se' con **misura a coppie**: se supera il 5% si annulla. La misura di `m_fixed` (+3,4%) non e' confermata.
