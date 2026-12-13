@@ -192,6 +192,10 @@ L'`inline` salta nelle unit compilate prima che il corpo della delega sia visibi
 - **Non fatti**: estensione del golden dell'automap (D8), la raccolta di patch DEH e lo script campione di F02. Il dettaglio alto si prova senza golden con `Confronta-Golden.ps1 -ExtraIni 'detaillevel=5' -RefExe`.
 - **`R_InitTexturesOld`** (fatto): cancellata, il lettore e' quello di `IdTech1\TextureDefs` (`Tests.TextureDefs.OldStrife`).
 
+### 4.4 Harness di C17: non compilano, non riallineati
+
+Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `149\light_parity.pas` (`Pstrobe_t`, `Pglow_t`...), `154\plat_parity.pas` (`Pplat_t`, `plattype_e`), `harness\harness_sweep.pas` e `harness_exit.pas` (`players`, `gameaction`, `P_UseSpecialLine`...), `scripthost\HarnessScriptHost.pas` (`thinkercap`, `players`). Gli `harness_save_*.inc` dipendono da `harness_sweep`. Delle patch `hook-*` di 149, 152, 153, 154, `harness`, `harness151` e `scripthost` **nessuna si applica** (percorsi di prima dello spostamento delle cartelle); si applica solo `opengl\hook-gl.patch` (non compilata). Riallineare vuol dire riscrivere le patch di confronti vecchio/nuovo di passi chiusi, il cui lato vecchio e' un commit di prima: **proposta, da decidere con l'utente: cancellarli** (restano nella storia di git).
+
 ### 4.1 `asm` (A8, A9): un passo per sito
 
 Si toglie il ramo `{$IFDEF CPUX86}` e resta il Pascal che c'e' gia' (a Win64 e' gia' quello in uso). Ogni passo e' un commit a se' con **misura a coppie**: se supera il 5% si annulla. La misura di `m_fixed` (+3,4%) non e' confermata.
