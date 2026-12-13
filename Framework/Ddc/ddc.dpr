@@ -10,5 +10,5 @@ uses
 {$R ddc_icon.res}
 
 begin
-  CmdLineCompiler;
+  TDdcCommandLineRoutines.CmdLineCompiler;
 end.
