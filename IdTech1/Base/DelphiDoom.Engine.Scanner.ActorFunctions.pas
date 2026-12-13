@@ -400,7 +400,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_levelname(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := P_GetMapName(
+  result := TSetupBaseRoutines.P_GetMapName(
 {$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
 {$ENDIF}TGameSession.GameMap);
 end;

@@ -2811,7 +2811,7 @@ begin
 
   TMapName.FromArguments(False, AParm1, AParm2, LEpsd, LMap);
 
-  if TWadRoutines.W_CheckNumForName(P_GetMapName(LEpsd, LMap)) > -1 then
+  if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
@@ -2866,7 +2866,7 @@ begin
     AMap := 1
   else if AMap > 9 then
     AMap := 9;
-  LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(P_GetMapName(AEpisode, AMap)) < 0);
+  LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap)) < 0);
 
   case gamemode of
     shareware: LEdition := ngeShareware;
@@ -2876,7 +2876,7 @@ begin
   end;
   TNewGameLimits.Heretic(LMapMissing, LEdition, AEpisode, AMap);
 
-  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(P_GetMapName(AEpisode, AMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap));
   LLevelinf.musname := TWadRoutines.stringtochar8('');
   LLevelinf.skyflat := TWadRoutines.stringtochar8('');
 

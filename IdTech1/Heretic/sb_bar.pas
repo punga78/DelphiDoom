@@ -1842,7 +1842,7 @@ begin
       // If this is present the remaining checks should be skipped.
       entry := G_LookupMapinfo(epsd, map);
       if entry <> nil then
-        if TWadRoutines.W_CheckNumForName(P_GetMapName(epsd, map)) > -1 then
+        if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
         begin
           CPlayer._message := ShortString(STSTR_CLEV);
           G_DeferedInitNew(TGameSession.GameSkill, epsd, map);
@@ -1861,7 +1861,7 @@ begin
         exit;
 
       // So be it.
-      if TWadRoutines.W_CheckNumForName(P_GetMapName(epsd, map)) > -1 then
+      if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
       begin
         CPlayer._message := ShortString(STSTR_CLEV);
         G_DeferedInitNew(TGameSession.GameSkill, epsd, map);

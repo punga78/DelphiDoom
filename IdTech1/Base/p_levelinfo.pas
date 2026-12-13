@@ -120,7 +120,7 @@ var
   musname: string;
   i: integer;
 begin
-  levelname := P_GetMapName(
+  levelname := TSetupBaseRoutines.P_GetMapName(
 {$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
 {$ENDIF}TGameSession.GameMap);
   linfo := P_GetLevelInfo(levelname);

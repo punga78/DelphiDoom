@@ -118,13 +118,13 @@ end;
 
 function THereticLevelRules.MapName(AEpisode, AMap: Integer): string;
 begin
-  Result := P_GetMapName(AEpisode, AMap);
+  Result := TSetupBaseRoutines.P_GetMapName(AEpisode, AMap);
 end;
 
 procedure THereticLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
 begin
   printf(#13#10'-------------'#13#10);
-  printf('Loading %s (%s)'#13#10, [ALumpName, P_GetMapTitle(AEpisode, AMap)]);
+  printf('Loading %s (%s)'#13#10, [ALumpName, TSetupBaseRoutines.P_GetMapTitle(AEpisode, AMap)]);
   if spawnrandommonsters then
     printf(' Random monsters seed=%d'#13#10, [FRandom.SystemSeed]);
 end;
@@ -237,7 +237,7 @@ end;
 
 procedure THereticLevelRules.SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
 begin
-  if P_GameValidThing(AThing._type) then // Do spawn all other stuff.
+  if TSetupBaseRoutines.P_GameValidThing(AThing._type) then // Do spawn all other stuff.
     TMobjBaseRoutines.P_SpawnMapThing(AThing, AExtra);
 end;
 

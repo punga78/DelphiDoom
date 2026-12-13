@@ -116,7 +116,7 @@ begin
   if not LIsPlayer and
     not TRadixThingSpawnRules.IsSpawnedAtSkill(ARadix.RadixSkill, Ord(TGameSession.GameSkill), TGameSession.NetGame) then
     Exit;
-  if not P_GameValidThing(AThing._type) then
+  if not TSetupBaseRoutines.P_GameValidThing(AThing._type) then
     Exit;
 
   ZeroMemory(@LExtra, SizeOf(LExtra));

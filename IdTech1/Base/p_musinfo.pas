@@ -164,7 +164,7 @@ begin
     LMusid := TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_MUSINFO_PARAM, -1);
     if LMusid >= 0 then
     begin
-      LLevelname := P_GetMapName(
+      LLevelname := TSetupBaseRoutines.P_GetMapName(
 {$IFDEF DOOM_OR_HERETIC}TGameSession.GameEpisode,
 {$ENDIF}TGameSession.GameMap);
       if LMusid = 0 then

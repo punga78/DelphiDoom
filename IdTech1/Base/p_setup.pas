@@ -59,18 +59,9 @@ var
 //
 //==============================================================================
 {$IF DEFINED(DOOM)}
-function P_GetMapName(const episode, map: integer): string;
 {$ELSEIF DEFINED(HERETIC)}
-function P_GetMapName(const episode, map: integer): string;
 
-//==============================================================================
-//
-// P_GetMapTitle
-//
-//==============================================================================
-function P_GetMapTitle(const ep, map: integer): string;
 {$ELSE}
-function P_GetMapName(const map: integer): string;
 {$ENDIF}
 
 var
@@ -193,13 +184,6 @@ var
   playerstarts: array[0..MAXPLAYERS - 1] of mapthing_t;
 {$ENDIF}
 
-//==============================================================================
-//
-// P_GameValidThing
-//
-//==============================================================================
-function P_GameValidThing(const doomdnum: integer): boolean;
-
 var
   useglnodesifavailable: boolean;
 
@@ -210,6 +194,36 @@ var
 var
 {$ENDIF}
   largemap: boolean;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSetupBaseRoutines = class sealed
+  public
+{$IF DEFINED(DOOM)}
+    class function P_GetMapName(const episode, map: integer): string; static;
+{$ELSEIF DEFINED(HERETIC)}
+    class function P_GetMapName(const episode, map: integer): string; static;
+    //==============================================================================
+    //
+    // P_GetMapTitle
+    //
+    //==============================================================================
+    class function P_GetMapTitle(const ep, map: integer): string; static;
+{$ELSE}
+    class function P_GetMapName(const map: integer): string; static;
+{$ENDIF}
+    //==============================================================================
+    //
+    // P_GameValidThing
+    //
+    //==============================================================================
+    class function P_GameValidThing(const doomdnum: integer): boolean; static;
+  end;
+
 
 implementation
 
@@ -236,7 +250,7 @@ uses
 // P_GameValidThing
 //
 //==============================================================================
-function P_GameValidThing(const doomdnum: integer): boolean;
+class function TSetupBaseRoutines.P_GameValidThing(const doomdnum: integer): boolean;
 begin
   // Don't spawn DoomBuilder 3D Editing mode camera
   if doomdnum = 32000 then
@@ -335,9 +349,9 @@ end;
 //
 //==============================================================================
 {$IF DEFINED(HEXEN) OR DEFINED(STRIFE)}
-function P_GetMapName(const map: integer): string;
+class function TSetupBaseRoutines.P_GetMapName(const map: integer): string;
 {$ELSE}
-function P_GetMapName(const episode, map: integer): string;
+class function TSetupBaseRoutines.P_GetMapName(const episode, map: integer): string;
 {$ENDIF}
 begin
   // find map name
@@ -372,7 +386,7 @@ end;
 // P_GetMapTitle
 //
 //==============================================================================
-function P_GetMapTitle(const ep, map: integer): string;
+class function TSetupBaseRoutines.P_GetMapTitle(const ep, map: integer): string;
 var
   entry: Pmapentry_t;
   idx: integer;

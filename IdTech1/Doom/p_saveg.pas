@@ -748,7 +748,7 @@ var
   end;
 
 begin
-  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
   _put_char8(LLevelinf.musname);
   _put_char8(LLevelinf.skyflat);
 
@@ -832,7 +832,7 @@ begin
 
   if savegameversion >= VERSION205 then
   begin
-    LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
+    LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
     LLevelinf.musname := Pchar8_t(LGet)^;
     LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
     LLevelinf.skyflat := Pchar8_t(LGet)^;
@@ -1136,7 +1136,7 @@ begin
     exit;
   end;
 
-  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
   LLevelinf.musname := _get_char8;
   LLevelinf.skyflat := _get_char8;
 

@@ -788,7 +788,7 @@ begin
   end
   else
   begin
-    leveltitle := P_GetMapTitle(wbs.epsd + 1, wbs.last + 1);
+    leveltitle := TSetupBaseRoutines.P_GetMapTitle(wbs.epsd + 1, wbs.last + 1);
     x := 160 - TMenuRoutines.M_StringWidth2(leveltitle) div 2;
     IN_DrTextB(leveltitle, x, 3);
     y := 25;
@@ -826,7 +826,7 @@ begin
   end
   else
   begin
-    leveltitle := P_GetMapTitle(wbs.nextep + 1, wbs.next + 1);
+    leveltitle := TSetupBaseRoutines.P_GetMapTitle(wbs.nextep + 1, wbs.next + 1);
     x := 160 - TMenuRoutines.M_StringWidth2(leveltitle) div 2;
     IN_DrTextB(leveltitle, x, y + 10);
   end;
