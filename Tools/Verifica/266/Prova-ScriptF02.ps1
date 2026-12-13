@@ -51,7 +51,8 @@ $sources = Join-Path $PSScriptRoot 'F02'
 $main = [IO.File]::ReadAllText((Join-Path $sources 'main.ddscript'))
 $actorScript = [IO.File]::ReadAllText((Join-Path $sources 'actor.ddscript'))
 $marker = [IO.File]::ReadAllText((Join-Path $sources 'marker.actordef'))
-$lump = "SCRIPT $map`r`n$main`r`nENDSCRIPT`r`nSCRIPT F02ACTOR`r`n$actorScript`r`nENDSCRIPT`r`n$marker"
+$patch = @{ Doom = 'STBAR'; Heretic = 'BARBACK'; Hexen = 'H2BAR'; Strife = 'INVBACK' }[$Game]
+$lump = "SCRIPT $map`r`n$main`r`nENDSCRIPT`r`nSCRIPT F02ACTOR`r`n$actorScript`r`nENDSCRIPT`r`n$marker".Replace('%PATCH%', $patch)
 
 function New-TestWad([string]$Path, [string]$Text) {
   $data = [Text.Encoding]::ASCII.GetBytes($Text)
@@ -88,7 +89,7 @@ foreach ($pair in @(@('f02state.txt', 'state.txt'), @('f02frames.txt', 'frames.t
 $stdout = Get-ChildItem (Join-Path $dir 'DATA\LOGS') -Filter '*_stdout.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($stdout) {
   Copy-Item $stdout.FullName (Join-Path $out 'stdout.txt') -Force
-  Get-Content $stdout.FullName | Where-Object { $_.StartsWith('PS: ') -or $_.StartsWith('[') } | ForEach-Object { $_.TrimEnd() } |
+  Get-Content $stdout.FullName | Where-Object { $_.StartsWith('PS: ') -or $_ -cmatch '^\[[A-Z0-9_]+\](=| -)' } | ForEach-Object { $_.TrimEnd() } |
     Set-Content (Join-Path $out 'script.txt')
 }
 $lines = @(Get-Content (Join-Path $out 'script.txt') -ErrorAction SilentlyContinue)

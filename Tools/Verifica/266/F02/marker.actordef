@@ -1,3 +1,18 @@
+// attore di prova che esiste in ogni gioco (SpawnActorName)
+ACTOR F02Dummy 30267
+{
+  Health 100
+  Radius 16
+  Height 16
+  +NOBLOCKMAP
+  States
+  {
+  Spawn:
+    TNT1 A 35
+    Loop
+  }
+}
+
 ACTOR F02Marker 30266
 {
   +NOBLOCKMAP
@@ -12,8 +27,8 @@ ACTOR F02Marker 30266
     TNT1 A 1 A_OverlayDrawLeftText(200, "codepointer sinistra", 10, 130)
     TNT1 A 1 A_OverlayDrawRightText(200, "codepointer destra", 300, 140)
     TNT1 A 1 A_OverlayDrawCenterText(200, "codepointer centro", 160, 150)
-    TNT1 A 1 A_OverlayDrawPatch(200, STBAR, 0, 100)
-    TNT1 A 1 A_OverlayDrawPatchStretched(200, STBAR, 10, 10, 90, 30)
+    TNT1 A 1 A_OverlayDrawPatch(200, %PATCH%, 0, 100)
+    TNT1 A 1 A_OverlayDrawPatchStretched(200, %PATCH%, 10, 10, 90, 30)
     TNT1 A 1 A_OverlayDrawPixel(200, 255, 255, 255, 20, 20)
     TNT1 A 1 A_OverlayDrawRect(200, 128, 0, 128, 220, 10, 260, 30)
     TNT1 A 1 A_OverlayDrawLine(200, 0, 128, 128, 220, 40, 300, 60)

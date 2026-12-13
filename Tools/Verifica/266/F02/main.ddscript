@@ -8,6 +8,9 @@ var
   actorKey: LongWord;
   markerKey: LongWord;
   events: Integer;
+  // nomi presi dal livello: cosi' esistono in ogni gioco (%PATCH% lo sostituisce il copione)
+  wallName: string;
+  flatName: string;
 
 procedure Say(const s: string);
 begin
@@ -25,6 +28,21 @@ begin
     Say(name + '=T')
   else
     Say(name + '=F');
+end;
+
+procedure InitNames;
+var
+  i: Integer;
+begin
+  wallName := '-';
+  i := 0;
+  while ((wallName = '-') or (wallName = '')) and (i < Sides.Count) do
+  begin
+    wallName := Sides[i].MiddleTexture;
+    i := i + 1;
+  end;
+  flatName := Sectors[0].FloorPicture;
+  Say('names ' + wallName + ' ' + flatName);
 end;
 
 procedure TestSystem;
@@ -138,8 +156,8 @@ end;
 procedure TestOverlayFunctions;
 begin
   OverlayClear;
-  OverlayDrawPatch(300, 'STBAR', 0, 0);
-  OverlayDrawPatchStretched(300, 'STBAR', 10, 40, 100, 60);
+  OverlayDrawPatch(300, '%PATCH%', 0, 0);
+  OverlayDrawPatchStretched(300, '%PATCH%', 10, 40, 100, 60);
   OverlayDrawPixel(300, 255, 0, 0, 5, 5);
   OverlayDrawRect(300, 0, 255, 0, 10, 70, 60, 90);
   OverlayDrawLine(300, 0, 0, 255, 0, 100, 100, 130);
@@ -151,8 +169,8 @@ end;
 
 procedure TestOverlayClass;
 begin
-  Overlay.DrawPatch(200, 'STBAR', 0, 20);
-  Overlay.DrawPatchStretched(200, 'STBAR', 120, 40, 200, 60);
+  Overlay.DrawPatch(200, '%PATCH%', 0, 20);
+  Overlay.DrawPatchStretched(200, '%PATCH%', 120, 40, 200, 60);
   Overlay.DrawPixel(200, 255, 255, 0, 8, 8);
   Overlay.DrawRect(200, 0, 255, 255, 70, 70, 120, 90);
   Overlay.DrawLine(200, 255, 0, 255, 100, 100, 200, 130);
@@ -170,8 +188,8 @@ begin
   ConsoleCommand('overlaydrawpixel 250 12 12 255 128 0');
   ConsoleCommand('overlaydrawrect 250 200 120 240 140 10 200 10');
   ConsoleCommand('overlaydrawline 250 200 150 300 160 200 10 10');
-  ConsoleCommand('overlaydrawpatch 250 0 160 STBAR');
-  ConsoleCommand('overlaydrawpatchstretched 250 100 160 200 180 STBAR');
+  ConsoleCommand('overlaydrawpatch 250 0 160 %PATCH%');
+  ConsoleCommand('overlaydrawpatchstretched 250 100 160 200 180 %PATCH%');
 end;
 
 procedure TestMap;
@@ -187,7 +205,7 @@ begin
   N('pointtoangle2', R_PointToAngle2(0, 0, x, y));
   N('pointtodist', R_PointToDist(x, y));
   N('aproxdistance', P_AproxDistance(x, y));
-  N('texwidth', GetTextureWidth('STARTAN3'));
+  N('texwidth', GetTextureWidth(wallName));
   N('skill', GameSkill);
   N('map', GameMap);
 end;
@@ -284,9 +302,9 @@ begin
   Sides[i].TopRowOffset := 6;
   Sides[i].BottomRowOffset := 7;
   Sides[i].MidRowOffset := 8;
-  Sides[i].TopTexture := 'STARTAN3';
-  Sides[i].BottomTexture := 'STARTAN3';
-  Sides[i].MiddleTexture := 'STARTAN3';
+  Sides[i].TopTexture := wallName;
+  Sides[i].BottomTexture := wallName;
+  Sides[i].MiddleTexture := wallName;
   Say('w.side=' + Sides[i].TopTexture + ',' + IntToStr(Sides[i].TextureOffset) + ',' + IntToStr(Sides[i].BottomRowOffset));
   Lines[i].Special := 0;
   Lines[i].Arg1 := 1;
@@ -306,8 +324,8 @@ begin
   N('w.line.args', Lines[i].Arg1 + Lines[i].Arg2 + Lines[i].Arg3 + Lines[i].Arg4 + Lines[i].Arg5);
   Sectors[i].FloorHeight := Sectors[i].FloorHeight + 65536;
   Sectors[i].CeilingHeight := Sectors[i].CeilingHeight - 65536;
-  Sectors[i].FloorPicture := 'NUKAGE1';
-  Sectors[i].CeilingPicture := 'NUKAGE1';
+  Sectors[i].FloorPicture := flatName;
+  Sectors[i].CeilingPicture := flatName;
   Sectors[i].LightLevel := 123;
   Sectors[i].Tag := 4321;
   Sectors[i].FloorAngle := 111;
@@ -333,7 +351,7 @@ begin
   N('w.sector.angles', Sectors[i].FloorAngle + Sectors[i].FloorAngleX + Sectors[i].FloorAngleY +
     Sectors[i].CeilingAngle + Sectors[i].CeilingAngleX + Sectors[i].CeilingAngleY);
   Sectors[5].MoveZ(65536);
-  Sectors[5].PlaySound('pistol');
+  Sectors[5].PlaySound(Actors[actorKey].PainSound);
   Sectors[6].SetFloorSlope(0, 0, 0, 65536, 0, 0, 0, 65536, 0);
   Sectors[6].SetCeilingSlope(0, 0, 8388608, 65536, 0, 8388608, 0, 65536, 8388608);
   N('w.sector5', Sectors[5].FloorHeight);
@@ -475,7 +493,7 @@ begin
   N('alleditornumber', GetArrayLength(Actors.AllEditorNumber(2035)));
   N('alltype', GetArrayLength(Actors.AllType(1)));
   DumpActor(actorKey);
-  k := SpawnActorName(GetActorX(actorKey) + 64 * 65536, GetActorY(actorKey), GetActorZ(actorKey), 'Medikit');
+  k := SpawnActorName(GetActorX(actorKey) + 64 * 65536, GetActorY(actorKey), GetActorZ(actorKey), 'F02Dummy');
   DumpActor(k);
   Actors[k].MOMX := 65536;
   Actors[k].MOMY := 131072;
@@ -517,7 +535,7 @@ begin
   Actors[k].Z := Actors[k].Z + 65536;
   DumpActor(k);
   Actors[k].SetPosition(Actors[k].X + 65536, Actors[k].Y, Actors[k].Z);
-  Actors[k].PlaySound('pistol');
+  Actors[k].PlaySound(Actors[actorKey].PainSound);
   DumpActor(k);
   Actors[k].Remove;
   N('all2', GetArrayLength(Actors.AllActors));
@@ -616,6 +634,7 @@ end;
 event OnTick(const tick: Integer);
 begin
   ticks := ticks + 1;
+  if ticks = 2 then InitNames;
   if ticks = 3 then TestSystem;
   if ticks = 5 then TestConsole;
   if ticks = 7 then TestGlobals;
