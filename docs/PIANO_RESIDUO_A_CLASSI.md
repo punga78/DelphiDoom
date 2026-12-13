@@ -250,3 +250,11 @@ Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `
 **Resta**: nei corpi la sola direttiva di `R_GetColormap32` (`inversecolormap32` di Doom: calda, lo spostamento costava un caricamento per colonna ed e' stato annullato); intorno a dichiarazioni intere, comprese `R_PointOnSideVanilla` (Doom) e `R_ChangeColormap` (Hexen).
 
 **Verifica**: build e `Prova-Costo`; golden, giochi, test e misura a coppie **non eseguiti**.
+
+## 8. Esito di F13 + A2 (mappa e special)
+
+**Portate** (una classe `sealed` per unit, metodi statici, nessuna delega, chiamanti qualificati sul posto, parametri `A*` e locali `L*`): `p_map` (`TMapBaseRoutines`), `p_sounds` (`TMobjSoundRoutines`), `p_spec` (`TSpecBaseRoutines`), `p_easyslope`, `p_lights` (`TLightRoutines`), `p_genlin` (`TGenLineRoutines`), `w_sprite` (`TSpriteTextureRoutines`), `p_ceilng` (`TCeilingRoutines`), `p_adjust`, `p_affectees`, `p_bridge`, `p_easyangle`, `p_easywind`, `p_levelinfo`, `p_scroll`, `p_secnodes`, `p_setup` (`TSetupBaseRoutines`), `p_switch` (`TButtonRoutines`) e gli adattatori A2 `Engine.Door|Ceiling|Plat|Floor.Thinker`, `World.SectorSearch`, `World.FrictionPushers`, `World.SilentTeleport`, `Generalized.Rules`. **Restano libere** le facciate `W_ConfigureSpriteTextures` e `W_ConfigureSpritePatches` (composition root).
+
+Dove le firme delle routine solo-implementazione usano tipi che non sono nelle `uses` di interfaccia (`p_bridge`, `p_scroll`, `w_sprite`, `p_easyslope`) c'e' una seconda classe `T*Local` nell'implementazione.
+
+**Verifica** (Win32 Release, nessun programma eseguito): `Prova-Costo` su `Doom32` e `Heretic32` fra la base `b6f5943ca` e il ramo dopo lo stile: tre dimensioni diverse in `Doom32` e due in `Heretic32`, che sono dati spostati dopo una routine (`w_sprite`, `r_camera`) e `TActorDefFlagReader.TryAdd` +4 (gia' vista nella sonda del par. 4.2); ordine di inizializzazione invariato; nessun avviso nuovo.
