@@ -882,7 +882,7 @@ begin
      6:
       begin
         // Fast Ceiling Crush & Raise
-        if (EV_DoCeiling(line, fastCrushAndRaise) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -945,7 +945,7 @@ begin
     25:
       begin
         // Ceiling Crush and Raise
-        if (EV_DoCeiling(line, crushAndRaise) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, crushAndRaise) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -997,18 +997,18 @@ begin
         // RaiseCeilingLowerFloor
         if oldcompatibility then
         begin
-          EV_DoCeiling(line, raiseToHighest);
+          TCeilingRoutines.EV_DoCeiling(line, raiseToHighest);
           TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
           line.special := 0;
         end
-        else if EV_DoCeiling(line, raiseToHighest) <> 0 then
+        else if TCeilingRoutines.EV_DoCeiling(line, raiseToHighest) <> 0 then
           line.special := 0;
       end;
 
     44:
       begin
         // Ceiling Crush
-        if (EV_DoCeiling(line, lowerAndCrush) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -1042,7 +1042,7 @@ begin
     57:
       begin
         // Ceiling Crush Stop
-        if (EV_CeilingCrushStop(line) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_CeilingCrushStop(line) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -1135,7 +1135,7 @@ begin
    141:
       begin
         // Silent Ceiling Crush & Raise
-        if (EV_DoCeiling(line, silentCrushAndRaise) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -1143,19 +1143,19 @@ begin
     72:
       begin
         // Ceiling Crush
-        EV_DoCeiling(line, lowerAndCrush);
+        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
       end;
 
     73:
       begin
         // Ceiling Crush and Raise
-        EV_DoCeiling(line, crushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
       end;
 
     74:
       begin
         // Ceiling Crush Stop
-        EV_CeilingCrushStop(line);
+        TCeilingRoutines.EV_CeilingCrushStop(line);
       end;
 
     75:
@@ -1173,7 +1173,7 @@ begin
     77:
       begin
         // Fast Ceiling Crush & Raise
-        EV_DoCeiling(line, fastCrushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
       end;
 
     79:
@@ -1368,7 +1368,7 @@ begin
             begin
               // Lower Ceiling to Floor
               // 145 W1  EV_DoCeiling(lowerToFloor)
-              if EV_DoCeiling( line, lowerToFloor ) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling( line, lowerToFloor ) <> 0 then
                 line.special := 0;
             end;
 
@@ -1384,7 +1384,7 @@ begin
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 199 W1 EV_DoCeiling(lowerToLowest)
-              if EV_DoCeiling(line, lowerToLowest) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToLowest) <> 0 then
                 line.special := 0;
             end;
 
@@ -1392,7 +1392,7 @@ begin
             begin
               // Lower ceiling to highest surrounding floor
               // 200 W1 EV_DoCeiling(lowerToMaxFloor)
-              if EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
                 line.special := 0;
             end;
 
@@ -1524,7 +1524,7 @@ begin
             begin
               // Start slow silent crusher
               // 150 WR  EV_DoCeiling(silentCrushAndRaise)
-              EV_DoCeiling(line, silentCrushAndRaise);
+              TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise);
             end;
 
           151:
@@ -1532,7 +1532,7 @@ begin
               // RaiseCeilingLowerFloor
               // 151 WR  EV_DoCeiling(raiseToHighest),
               //         EV_DoFloor(lowerFloortoLowest)
-              EV_DoCeiling(line, raiseToHighest);
+              TCeilingRoutines.EV_DoCeiling(line, raiseToHighest);
               TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
             end;
 
@@ -1540,7 +1540,7 @@ begin
             begin
               // Lower Ceiling to Floor
               // 152 WR  EV_DoCeiling(lowerToFloor)
-              EV_DoCeiling(line, lowerToFloor);
+              TCeilingRoutines.EV_DoCeiling(line, lowerToFloor);
             end;
 
             //jff 3/16/98 renumber 153.256
@@ -1584,14 +1584,14 @@ begin
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 201 WR EV_DoCeiling(lowerToLowest)
-              EV_DoCeiling(line,lowerToLowest);
+              TCeilingRoutines.EV_DoCeiling(line,lowerToLowest);
             end;
 
           202:
             begin
               // Lower ceiling to highest surrounding floor
               // 202 WR EV_DoCeiling(lowerToMaxFloor)
-              EV_DoCeiling(line,lowerToMaxFloor);
+              TCeilingRoutines.EV_DoCeiling(line,lowerToMaxFloor);
             end;
 
           208:

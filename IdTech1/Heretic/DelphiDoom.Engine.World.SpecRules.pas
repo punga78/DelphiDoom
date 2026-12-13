@@ -468,7 +468,7 @@ begin
      6:
       begin
         // Fast Ceiling Crush & Raise
-        EV_DoCeiling(line, fastCrushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
         line.special := 0;
       end;
 
@@ -538,7 +538,7 @@ begin
     25:
       begin
         // Ceiling Crush and Raise
-        EV_DoCeiling(line, crushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
         line.special := 0;
       end;
 
@@ -588,7 +588,7 @@ begin
     40:
       begin
         // RaiseCeilingLowerFloor
-        EV_DoCeiling(line, raiseToHighest);
+        TCeilingRoutines.EV_DoCeiling(line, raiseToHighest);
         TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
         line.special := 0;
       end;
@@ -596,7 +596,7 @@ begin
     44:
       begin
         // Ceiling Crush
-        EV_DoCeiling(line, lowerAndCrush);
+        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
         line.special := 0;
       end;
 
@@ -631,7 +631,7 @@ begin
     57:
       begin
         // Ceiling Crush Stop
-        EV_CeilingCrushStop(line);
+        TCeilingRoutines.EV_CeilingCrushStop(line);
         line.special := 0;
       end;
 
@@ -666,19 +666,19 @@ begin
     72:
       begin
         // Ceiling Crush
-        EV_DoCeiling(line, lowerAndCrush);
+        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
       end;
 
     73:
       begin
         // Ceiling Crush and Raise
-        EV_DoCeiling(line, crushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
       end;
 
     74:
       begin
         // Ceiling Crush Stop
-        EV_CeilingCrushStop(line);
+        TCeilingRoutines.EV_CeilingCrushStop(line);
       end;
 
     75:
@@ -696,7 +696,7 @@ begin
     77:
       begin
         // Fast Ceiling Crush & Raise
-        EV_DoCeiling(line, fastCrushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
       end;
 
     79:

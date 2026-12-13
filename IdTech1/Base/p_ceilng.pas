@@ -39,41 +39,48 @@ uses
   p_spec,
   r_defs;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TCeilingRoutines = class sealed
+  strict private
+    class procedure P_RemoveActiveCeiling(c: Pceiling_t); static;
+  public
+    //==============================================================================
+    //
+    // T_MoveCeiling
+    //
+    //==============================================================================
+    class procedure T_MoveCeiling(ceiling: Pceiling_t); static;
+    //==============================================================================
+    //
+    // EV_DoCeiling
+    //
+    //==============================================================================
+    class function EV_DoCeiling(line: Pline_t; _type: ceiling_e): integer; static;
+    //==============================================================================
+    //
+    // P_AddActiveCeiling
+    //
+    //==============================================================================
+    class procedure P_AddActiveCeiling(c: Pceiling_t); static;
+    //==============================================================================
+    //
+    // EV_CeilingCrushStop
+    //
+    //==============================================================================
+    class function EV_CeilingCrushStop(line: Pline_t): integer; static;
+    //==============================================================================
+    //
+    // P_ActivateInStasisCeiling
+    //
+    //==============================================================================
+    class function P_ActivateInStasisCeiling(line: Pline_t): integer; static;
+  end;
 
-//==============================================================================
-//
-// T_MoveCeiling
-//
-//==============================================================================
-procedure T_MoveCeiling(ceiling: Pceiling_t);
-
-//==============================================================================
-//
-// EV_DoCeiling
-//
-//==============================================================================
-function EV_DoCeiling(line: Pline_t; _type: ceiling_e): integer;
-
-//==============================================================================
-//
-// P_AddActiveCeiling
-//
-//==============================================================================
-procedure P_AddActiveCeiling(c: Pceiling_t);
-
-//==============================================================================
-//
-// EV_CeilingCrushStop
-//
-//==============================================================================
-function EV_CeilingCrushStop(line: Pline_t): integer;
-
-//==============================================================================
-//
-// P_ActivateInStasisCeiling
-//
-//==============================================================================
-function P_ActivateInStasisCeiling(line: Pline_t): integer;
 
 implementation
 
@@ -95,7 +102,7 @@ uses
 // Add an active ceiling
 //
 //==============================================================================
-procedure P_AddActiveCeiling(c: Pceiling_t);
+class procedure TCeilingRoutines.P_AddActiveCeiling(c: Pceiling_t);
 var
   i: integer;
 begin
@@ -114,7 +121,7 @@ end;
 // Remove a ceiling's thinker
 //
 //==============================================================================
-procedure P_RemoveActiveCeiling(c: Pceiling_t);
+class procedure TCeilingRoutines.P_RemoveActiveCeiling(c: Pceiling_t);
 var
   i: integer;
 begin
@@ -134,7 +141,7 @@ end;
 // Restart a ceiling that's in-stasis
 //
 //==============================================================================
-function P_ActivateInStasisCeiling(line: Pline_t): integer;
+class function TCeilingRoutines.P_ActivateInStasisCeiling(line: Pline_t): integer;
 var
   i: integer;
 begin
@@ -159,7 +166,7 @@ end;
 // record that the savegames know
 //
 //==============================================================================
-procedure T_MoveCeiling(ceiling: Pceiling_t);
+class procedure TCeilingRoutines.T_MoveCeiling(ceiling: Pceiling_t);
 var
   res: result_e;
   moved: TPlaneMoveResult;
@@ -200,7 +207,7 @@ begin
   begin
     CeilingApply(ceiling, actions);
     if TCeilingAction.Remove in actions then
-      P_RemoveActiveCeiling(ceiling);
+      TCeilingRoutines.P_RemoveActiveCeiling(ceiling);
   end;
 end;
 
@@ -210,7 +217,7 @@ end;
 // Move a ceiling up/down and all around!
 //
 //==============================================================================
-function EV_DoCeiling(line: Pline_t; _type: ceiling_e): integer;
+class function TCeilingRoutines.EV_DoCeiling(line: Pline_t; _type: ceiling_e): integer;
 var
   initial: boolean;
   secnum: integer;
@@ -288,7 +295,7 @@ end;
 // Stop a ceiling from crushing!
 //
 //==============================================================================
-function EV_CeilingCrushStop(line: Pline_t): integer;
+class function TCeilingRoutines.EV_CeilingCrushStop(line: Pline_t): integer;
 var
   i: integer;
 begin

@@ -521,7 +521,7 @@ begin
     41:
       begin
         // Lower Ceiling to Floor
-        if EV_DoCeiling(line, lowerToFloor) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
           P_ChangeSwitchTexture(line, false);
       end;
 
@@ -535,7 +535,7 @@ begin
     49:
       begin
         // Ceiling Crush And Raise
-        if EV_DoCeiling(line, crushAndRaise) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, crushAndRaise) <> 0 then
           P_ChangeSwitchTexture(line, false);
       end;
 
@@ -649,7 +649,7 @@ begin
     43:
       begin
         // Lower Ceiling to Floor
-        if EV_DoCeiling(line, lowerToFloor) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
           P_ChangeSwitchTexture(line, true);
       end;
 
@@ -852,7 +852,7 @@ begin
             begin
               // Start fast crusher
               // 164 S1  EV_DoCeiling(fastCrushAndRaise)
-              if EV_DoCeiling(line, fastCrushAndRaise) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise) <> 0 then
                 P_ChangeSwitchTexture(line, false);
             end;
 
@@ -860,7 +860,7 @@ begin
             begin
               // Start slow silent crusher
               // 165 S1  EV_DoCeiling(silentCrushAndRaise)
-              if EV_DoCeiling(line, silentCrushAndRaise) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise) <> 0 then
                 P_ChangeSwitchTexture(line, false);
             end;
 
@@ -868,7 +868,7 @@ begin
             begin
               // Raise ceiling, Lower floor
               // 166 S1 EV_DoCeiling(raiseToHighest), EV_DoFloor(lowerFloortoLowest)
-              if (EV_DoCeiling(line, raiseToHighest) <> 0) or
+              if (TCeilingRoutines.EV_DoCeiling(line, raiseToHighest) <> 0) or
                  (TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest) <> 0) then
                 P_ChangeSwitchTexture(line, false);
             end;
@@ -877,7 +877,7 @@ begin
             begin
               // Lower floor and Crush
               // 167 S1 EV_DoCeiling(lowerAndCrush)
-              if EV_DoCeiling(line, lowerAndCrush) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush) <> 0 then
                 P_ChangeSwitchTexture(line, false);
             end;
 
@@ -885,7 +885,7 @@ begin
             begin
               // Stop crusher
               // 168 S1 EV_CeilingCrushStop
-              if EV_CeilingCrushStop(line) <> 0 then
+              if TCeilingRoutines.EV_CeilingCrushStop(line) <> 0 then
                 P_ChangeSwitchTexture(line, false);
             end;
 
@@ -958,7 +958,7 @@ begin
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 203 S1 EV_DoCeiling(lowerToLowest)
-              if EV_DoCeiling(line, lowerToLowest) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToLowest) <> 0 then
                 P_ChangeSwitchTexture(line, false);
             end;
 
@@ -966,7 +966,7 @@ begin
             begin
               // Lower ceiling to highest surrounding floor
               // 204 S1 EV_DoCeiling(lowerToMaxFloor)
-              if EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
                 P_ChangeSwitchTexture(line, false);
             end;
 
@@ -1094,7 +1094,7 @@ begin
             begin
               // Start fast crusher
               // 183 SR  EV_DoCeiling(fastCrushAndRaise)
-              if EV_DoCeiling(line, fastCrushAndRaise) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1102,7 +1102,7 @@ begin
             begin
               // Start slow crusher
               // 184 SR  EV_DoCeiling(crushAndRaise)
-              if EV_DoCeiling(line, crushAndRaise) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, crushAndRaise) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1110,7 +1110,7 @@ begin
             begin
               // Start slow silent crusher
               // 185 SR  EV_DoCeiling(silentCrushAndRaise)
-              if EV_DoCeiling(line, silentCrushAndRaise) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1118,7 +1118,7 @@ begin
             begin
               // Raise ceiling, Lower floor
               // 186 SR EV_DoCeiling(raiseToHighest), EV_DoFloor(lowerFloortoLowest)
-              if (EV_DoCeiling(line, raiseToHighest) <> 0) or
+              if (TCeilingRoutines.EV_DoCeiling(line, raiseToHighest) <> 0) or
                  (TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest) <> 0) then
                 P_ChangeSwitchTexture(line, true);
             end;
@@ -1127,7 +1127,7 @@ begin
             begin
               // Lower floor and Crush
               // 187 SR EV_DoCeiling(lowerAndCrush)
-              if EV_DoCeiling(line, lowerAndCrush) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1135,7 +1135,7 @@ begin
             begin
               // Stop crusher
               // 188 SR EV_CeilingCrushStop
-              if EV_CeilingCrushStop(line) <> 0 then
+              if TCeilingRoutines.EV_CeilingCrushStop(line) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1200,7 +1200,7 @@ begin
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 205 SR EV_DoCeiling(lowerToLowest)
-              if EV_DoCeiling(line, lowerToLowest) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToLowest) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 
@@ -1208,7 +1208,7 @@ begin
             begin
               // Lower ceiling to highest surrounding floor
               // 206 SR EV_DoCeiling(lowerToMaxFloor)
-              if EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
                 P_ChangeSwitchTexture(line, true);
             end;
 

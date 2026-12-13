@@ -361,7 +361,7 @@ begin
     41:
       begin
         // Lower Ceiling to Floor
-        if EV_DoCeiling(line, lowerToFloor) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
           P_ChangeSwitchTexture(line, false);
       end;
 
@@ -375,7 +375,7 @@ begin
     49:
       begin
         // Ceiling Crush And Raise
-        if EV_DoCeiling(line, lowerAndCrush) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush) <> 0 then
           P_ChangeSwitchTexture(line, false);
       end;
 
@@ -432,7 +432,7 @@ begin
     43:
       begin
         // Lower Ceiling to Floor
-        if EV_DoCeiling(line, lowerToFloor) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
           P_ChangeSwitchTexture(line, true);
       end;
 

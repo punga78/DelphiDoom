@@ -1582,7 +1582,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_MoveCeiling then
+    if @LTh._function.acp1 = @TCeilingRoutines.T_MoveCeiling then
     begin
       save_p[0] := Ord(tc_ceiling);
       save_p := @save_p[1];
@@ -1850,10 +1850,10 @@ begin
           LCeiling.sector.specialdata := LCeiling;
 
           if Assigned(LCeiling.thinker._function.acp1) then // JVAL works ???
-            @LCeiling.thinker._function.acp1 := @T_MoveCeiling;
+            @LCeiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
 
           TTickRoutines.P_AddThinker(@LCeiling.thinker);
-          P_AddActiveCeiling(LCeiling);
+          TCeilingRoutines.P_AddActiveCeiling(LCeiling);
         end;
 
       Ord(tc_door):

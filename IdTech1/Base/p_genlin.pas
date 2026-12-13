@@ -626,7 +626,7 @@ manual_ceiling:
     ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker (@ceiling.thinker);
     sec.ceilingdata := ceiling; //jff 2/22/98
-    ceiling.thinker._function.acp1 := @T_MoveCeiling;
+    ceiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
     ceiling.crush := Crsh <> 0;
     if Dirn <> 0 then
       ceiling.direction := 1
@@ -748,7 +748,7 @@ manual_ceiling:
         end;
       end;
     end;
-    P_AddActiveCeiling(ceiling);  // add this ceiling to the active list
+    TCeilingRoutines.P_AddActiveCeiling(ceiling);  // add this ceiling to the active list
     if manual then
       exit;
   end;
@@ -1117,7 +1117,7 @@ begin
 
   //jff 2/22/98  Reactivate in-stasis ceilings...for certain types.
   //jff 4/5/98 return if activated
-  result := P_ActivateInStasisCeiling(line);
+  result := TCeilingRoutines.P_ActivateInStasisCeiling(line);
 
   // check if a manual trigger, if so do just the sector on the backside
   manual := false;
@@ -1152,7 +1152,7 @@ manual_crusher:
     ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker (@ceiling.thinker);
     sec.ceilingdata := ceiling; //jff 2/22/98
-    ceiling.thinker._function.acp1 := @T_MoveCeiling;
+    ceiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
     ceiling.crush := true;
     ceiling.direction := -1;
     ceiling.sector := sec;
@@ -1175,7 +1175,7 @@ manual_crusher:
     end;
     ceiling.oldspeed := ceiling.speed;
 
-    P_AddActiveCeiling(ceiling);  // add to list of active ceilings
+    TCeilingRoutines.P_AddActiveCeiling(ceiling);  // add to list of active ceilings
     if manual then
       exit;
   end;
