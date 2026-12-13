@@ -249,7 +249,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     if actor.info.meleesound > 0 then
@@ -281,7 +281,7 @@ begin
       end;
       damage := dmin + N_Random mod (dmax - dmin + 1);
     end;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
 
@@ -295,9 +295,9 @@ begin
   actor.flags_ex := actor.flags_ex and not MF_EX_INVULNERABLE;  // Clear invulnerability flag
   actor.flags2_ex := actor.flags2_ex and not MF2_EX_NODAMAGE;   // Clear no damage flag
   if G_PlayingEngineVersion > VERSION114 then
-    P_DamageMobj(actor, nil, nil, 10000)
+    TInteractionRoutines.P_DamageMobj(actor, nil, nil, 10000)
   else
-    P_DamageMobj(actor, nil, nil, actor.health);
+    TInteractionRoutines.P_DamageMobj(actor, nil, nil, actor.health);
 end;
 
 //==============================================================================
@@ -331,7 +331,7 @@ begin
   if range <= 0 then
     range := MISSILERANGE;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
   slope := P_AimLineAttack(actor, bangle, range);
@@ -360,7 +360,7 @@ begin
   dec(actor.reactiontime);
   if actor.reactiontime <= 0 then
   begin
-    P_ExplodeMissile(actor);
+    TMobjBaseRoutines.P_ExplodeMissile(actor);
     actor.flags := actor.flags and not MF_SKULLFLY;
   end;
 end;
@@ -447,7 +447,7 @@ var
   missile: Pmobj_t;
   mobj_no: integer;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
@@ -458,7 +458,7 @@ begin
       else
         TSoundRoutines.S_StartSound(actor, actor.info.meleesound);
     end;
-    P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
   end
   else
   begin
@@ -471,7 +471,7 @@ begin
       mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
     actor.z := actor.z;
-    missile := P_SpawnMissile(actor, actor.target, mobj_no);
+    missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
     actor.z := actor.z;
 
     if missile <> nil then
@@ -498,7 +498,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
   slope := P_AimLineAttack(actor, bangle, MISSILERANGE);

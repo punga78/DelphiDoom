@@ -247,14 +247,14 @@ begin
     end;
   end;
 
-  result := P_SpawnMobj(x, y, z, i, mthing);
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, i, mthing);
   result.spawnpoint := mthing^;
 
   if mthing.options and MTF_FRIEND <> 0 then
     result.flags2_ex := result.flags2_ex or MF2_EX_FRIEND;
 
   if musinfoparam >= 0 then
-    P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
+    TMobjParamRoutines.P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
 
   if result.tics > 0 then
     result.tics := 1 + (P_Random mod result.tics);

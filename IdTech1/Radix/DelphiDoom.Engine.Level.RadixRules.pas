@@ -127,7 +127,7 @@ begin
     TRendererMain.R_PointInSubsector(LExtra.x, LExtra.y).sector.floorheight, LIsPlayer);
   LExtra.id := TRadixThingSpawnRules.ThingId(ARadix.RadixId);
 
-  LMobj := P_SpawnMapThing(AThing, @LExtra);
+  LMobj := TMobjBaseRoutines.P_SpawnMapThing(AThing, @LExtra);
   if Assigned(LMobj) and not Assigned(LMobj.player) and (LMobj.flags and MF_COUNTKILL <> 0) then
     Inc(totalradixkills);
 end;

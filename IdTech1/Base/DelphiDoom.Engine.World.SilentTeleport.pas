@@ -118,7 +118,7 @@ begin
     while th <> @TTickState.ThinkerCap do
     begin
       m := Pmobj_t(th);
-      if (@th._function.acp1 = @P_MobjThinker) and
+      if (@th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker) and
          (m._type = Ord(MT_TELEPORTMAN)) and
          (pDiff(Psubsector_t(m.subsector).sector, sectors, SizeOf(sector_t)) = i) then
         begin
@@ -171,7 +171,7 @@ begin
               player.deltaviewheight := 0;
 
               // Set player's view according to the newly set parameters
-              P_CalcHeight(player);
+              TPlayerThinkRoutines.P_CalcHeight(player);
 
               // Reset the delta to have the same dynamics as before
               player.deltaviewheight := deltaviewheight;
@@ -302,7 +302,7 @@ begin
         player.deltaviewheight := 0;
 
         // Set player's view according to the newly set parameters
-        P_CalcHeight(player);
+        TPlayerThinkRoutines.P_CalcHeight(player);
 
         // Reset the delta to have the same dynamics as before
         player.deltaviewheight := deltaviewheight;

@@ -36,9 +36,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_user;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,53 +54,30 @@ var
   /// unit, moved as it was: there is no other copy)
   onground: boolean;
 
-//==============================================================================
-//
-// P_PlayerThink
-//
-//==============================================================================
-procedure P_PlayerThink(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_CalcHeight
-// Calculate the walking / running height adjustment
-//
-//==============================================================================
-procedure P_CalcHeight(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_SlopesCalcHeight
-//
-// JVAL: Slopes
-//
-//==============================================================================
-procedure P_SlopesCalcHeight(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_DeathThink
-// Fall on your face when dying.
-// Decrease POV height to floor height.
-//
-//==============================================================================
-procedure P_DeathThink(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_MovePlayer
-//
-//==============================================================================
-procedure P_MovePlayer(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_Thrust
-// Moves the given origin along a given angle.
-//
-//==============================================================================
-procedure P_Thrust(player: Pplayer_t; angle: angle_t; const move: fixed_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TPlayerThinkRoutines = class sealed
+  strict private
+    class procedure P_CalcHeight205(APlayer: Pplayer_t); static;
+    class procedure P_JumpAndCrouch(APlayer: Pplayer_t; const ACmd_jump, ACmd_crouch: byte); static;
+  public
+    /// <summary>The thinking of a player for one tic</summary>
+    class procedure P_PlayerThink(APlayer: Pplayer_t); static;
+    /// <summary>Calculates the view height and the bobbing</summary>
+    class procedure P_CalcHeight(APlayer: Pplayer_t); static;
+    /// <summary>Calculates the view height on slopes</summary>
+    class procedure P_SlopesCalcHeight(APlayer: Pplayer_t); static;
+    /// <summary>The thinking of a dead player</summary>
+    class procedure P_DeathThink(APlayer: Pplayer_t); static;
+    /// <summary>Moves the player according to its command</summary>
+    class procedure P_MovePlayer(APlayer: Pplayer_t); static;
+    /// <summary>Pushes the player along an angle</summary>
+    class procedure P_Thrust(APlayer: Pplayer_t; AAngle: angle_t; const AMove: fixed_t); static;
+  end;
 
 implementation
 
@@ -132,9 +109,9 @@ const
 // P_PlayerThink
 //
 //==============================================================================
-procedure P_PlayerThink(player: Pplayer_t);
+class procedure TPlayerThinkRoutines.P_PlayerThink(APlayer: Pplayer_t);
 begin
-  TUserGameRules.PlayerThink(player);
+  TUserGameRules.PlayerThink(APlayer);
 end;
 
 //==============================================================================
@@ -143,16 +120,16 @@ end;
 // Moves the given origin along a given angle.
 //
 //==============================================================================
-procedure P_Thrust(player: Pplayer_t; angle: angle_t; const move: fixed_t);
+class procedure TPlayerThinkRoutines.P_Thrust(APlayer: Pplayer_t; AAngle: angle_t; const AMove: fixed_t);
 begin
 {$IFDEF FPC}
-  angle := _SHRW(angle, ANGLETOFINESHIFT);
+  AAngle := _SHRW(AAngle, ANGLETOFINESHIFT);
 {$ELSE}
-  angle := angle shr ANGLETOFINESHIFT;
+  AAngle := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  player.mo.momx := player.mo.momx + FixedMul(TUserGameRules.ThrustMove(player, move), finecosine[angle]);
-  player.mo.momy := player.mo.momy + FixedMul(TUserGameRules.ThrustMove(player, move), finesine[angle]);
+  APlayer.mo.momx := APlayer.mo.momx + FixedMul(TUserGameRules.ThrustMove(APlayer, AMove), finecosine[AAngle]);
+  APlayer.mo.momy := APlayer.mo.momy + FixedMul(TUserGameRules.ThrustMove(APlayer, AMove), finesine[AAngle]);
 end;
 
 //==============================================================================
@@ -161,12 +138,12 @@ end;
 // Calculate the walking / running height adjustment
 //
 //==============================================================================
-procedure P_CalcHeight(player: Pplayer_t);
+class procedure TPlayerThinkRoutines.P_CalcHeight(APlayer: Pplayer_t);
 var
-  angle: integer;
-  clheight: fixed_t; // JVAL: 20211101 - Crouch
-  flheight: fixed_t; // JVAL: 20211101 - Crouch
-  range: fixed_t; // JVAL: 20211101 - Crouch
+  LAngle: integer;
+  LClheight: fixed_t; // JVAL: 20211101 - Crouch
+  LFlheight: fixed_t; // JVAL: 20211101 - Crouch
+  LRange: fixed_t; // JVAL: 20211101 - Crouch
 begin
   // Regular movement bobbing
   // (needs to be calculated for gun swing
@@ -175,96 +152,96 @@ begin
   // Note: a LUT allows for effects
   //  like a ramp with low health.
 
-  if TUserGameRules.FlyBobs(player) then
-    player.bob := FRACUNIT div 2
+  if TUserGameRules.FlyBobs(APlayer) then
+    APlayer.bob := FRACUNIT div 2
   else
   begin
-    player.bob := FixedMul(player.mo.momx, player.mo.momx) +
-                  FixedMul(player.mo.momy, player.mo.momy);
-    player.bob := player.bob div 4;
+    APlayer.bob := FixedMul(APlayer.mo.momx, APlayer.mo.momx) +
+                  FixedMul(APlayer.mo.momy, APlayer.mo.momy);
+    APlayer.bob := APlayer.bob div 4;
 
-    if player.bob > MAXBOB then
-      player.bob := MAXBOB;
+    if APlayer.bob > MAXBOB then
+      APlayer.bob := MAXBOB;
   end;
 
-  player.oldviewz := player.viewz;  // JVAL: Slopes
+  APlayer.oldviewz := APlayer.viewz;  // JVAL: Slopes
 
   // JVAL: 20211101 - Crouch
-  if TUserGameRules.IsMorphed(player) then
-    player.crouchheight := 0
+  if TUserGameRules.IsMorphed(APlayer) then
+    APlayer.crouchheight := 0
   else
   begin
-    player.mo.height := player.mo.info.height - player.crouchheight;
-    clheight := T3dFloorRoutines.P_3dCeilingHeight(player.mo);
-    if player.mo.z + player.mo.height > clheight then
+    APlayer.mo.height := APlayer.mo.info.height - APlayer.crouchheight;
+    LClheight := T3dFloorRoutines.P_3dCeilingHeight(APlayer.mo);
+    if APlayer.mo.z + APlayer.mo.height > LClheight then
     begin
-      flheight := T3dFloorRoutines.P_3dFloorHeight(player.mo);
-      player.mo.z := clheight - player.mo.height;
-      if player.mo.z < flheight then
+      LFlheight := T3dFloorRoutines.P_3dFloorHeight(APlayer.mo);
+      APlayer.mo.z := LClheight - APlayer.mo.height;
+      if APlayer.mo.z < LFlheight then
       begin
-        player.mo.z := flheight;
-        player.lastautocrouchtime := TTickState.LevelTime;
-        player.lastongroundtime := TTickState.LevelTime;
-        range := clheight - flheight;
-        player.crouchheight := player.mo.info.height - range;
-        if player.crouchheight > PMAXCROUCHHEIGHT then
-          player.crouchheight := PMAXCROUCHHEIGHT;
-        player.mo.height := player.mo.info.height - player.crouchheight;
+        APlayer.mo.z := LFlheight;
+        APlayer.lastautocrouchtime := TTickState.LevelTime;
+        APlayer.lastongroundtime := TTickState.LevelTime;
+        LRange := LClheight - LFlheight;
+        APlayer.crouchheight := APlayer.mo.info.height - LRange;
+        if APlayer.crouchheight > PMAXCROUCHHEIGHT then
+          APlayer.crouchheight := PMAXCROUCHHEIGHT;
+        APlayer.mo.height := APlayer.mo.info.height - APlayer.crouchheight;
       end;
     end;
   end;
 
-  if (player.cheats and CF_NOMOMENTUM <> 0) or not onground then
+  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not onground then
   begin
-    player.viewz := player.mo.z + PVIEWHEIGHT - player.crouchheight;  // JVAL: 20211101 - Crouch
+    APlayer.viewz := APlayer.mo.z + PVIEWHEIGHT - APlayer.crouchheight;  // JVAL: 20211101 - Crouch
 
-    if player.viewz > player.mo.ceilingz - 4 * FRACUNIT then
-      player.viewz := player.mo.ceilingz - 4 * FRACUNIT;
+    if APlayer.viewz > APlayer.mo.ceilingz - 4 * FRACUNIT then
+      APlayer.viewz := APlayer.mo.ceilingz - 4 * FRACUNIT;
 
 //    player.viewz := player.mo.z + player.viewheight;  JVAL removed!
     exit;
   end;
 
-  angle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
-  player.viewbob := FixedMul(player.bob div 2, finesine[angle]);
+  LAngle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
+  APlayer.viewbob := FixedMul(APlayer.bob div 2, finesine[LAngle]);
 
   // move viewheight
-  if player.playerstate = PST_LIVE then
+  if APlayer.playerstate = PST_LIVE then
   begin
-    player.viewheight := player.viewheight + player.deltaviewheight;
+    APlayer.viewheight := APlayer.viewheight + APlayer.deltaviewheight;
 
-    if player.viewheight > PVIEWHEIGHT then
+    if APlayer.viewheight > PVIEWHEIGHT then
     begin
-      player.viewheight := PVIEWHEIGHT;
-      player.deltaviewheight := 0;
+      APlayer.viewheight := PVIEWHEIGHT;
+      APlayer.deltaviewheight := 0;
     end;
 
-    if player.viewheight < PVIEWHEIGHT div 2 then
+    if APlayer.viewheight < PVIEWHEIGHT div 2 then
     begin
-      player.viewheight := PVIEWHEIGHT div 2;
-      if player.deltaviewheight <= 0 then
-        player.deltaviewheight := 1;
+      APlayer.viewheight := PVIEWHEIGHT div 2;
+      if APlayer.deltaviewheight <= 0 then
+        APlayer.deltaviewheight := 1;
     end;
 
-    if player.deltaviewheight <> 0 then
+    if APlayer.deltaviewheight <> 0 then
     begin
-      player.deltaviewheight := player.deltaviewheight + FRACUNIT div 4;
-      if player.deltaviewheight = 0 then
-        player.deltaviewheight := 1;
+      APlayer.deltaviewheight := APlayer.deltaviewheight + FRACUNIT div 4;
+      if APlayer.deltaviewheight = 0 then
+        APlayer.deltaviewheight := 1;
     end;
   end;
 
-  if TUserGameRules.IsMorphed(player) then
-    player.viewz := player.mo.z + player.viewheight - (20 * FRACUNIT)
+  if TUserGameRules.IsMorphed(APlayer) then
+    APlayer.viewz := APlayer.mo.z + APlayer.viewheight - (20 * FRACUNIT)
   else
-    player.viewz := player.mo.z + player.viewheight + player.viewbob - player.crouchheight; // JVAL: 20211101 - Crouch
+    APlayer.viewz := APlayer.mo.z + APlayer.viewheight + APlayer.viewbob - APlayer.crouchheight; // JVAL: 20211101 - Crouch
 
-  TUserGameRules.AdjustViewZ(player);
+  TUserGameRules.AdjustViewZ(APlayer);
 
-  if player.viewz > player.mo.ceilingz - 4 * FRACUNIT then
-    player.viewz := player.mo.ceilingz - 4 * FRACUNIT;
+  if APlayer.viewz > APlayer.mo.ceilingz - 4 * FRACUNIT then
+    APlayer.viewz := APlayer.mo.ceilingz - 4 * FRACUNIT;
 
-  TUserGameRules.ClampViewZ(player);
+  TUserGameRules.ClampViewZ(APlayer);
 end;
 
 //==============================================================================
@@ -272,9 +249,9 @@ end;
 // P_CalcHeight205
 //
 //==============================================================================
-procedure P_CalcHeight205(player: Pplayer_t);
+class procedure TPlayerThinkRoutines.P_CalcHeight205(APlayer: Pplayer_t);
 var
-  angle: integer;
+  LAngle: integer;
 begin
   // Regular movement bobbing
   // (needs to be calculated for gun swing
@@ -283,71 +260,71 @@ begin
   // Note: a LUT allows for effects
   //  like a ramp with low health.
 
-  if TUserGameRules.FlyBobs(player) then
-    player.bob := FRACUNIT div 2
+  if TUserGameRules.FlyBobs(APlayer) then
+    APlayer.bob := FRACUNIT div 2
   else
   begin
-    player.bob := FixedMul(player.mo.momx, player.mo.momx) +
-                  FixedMul(player.mo.momy, player.mo.momy);
-    player.bob := player.bob div 4;
+    APlayer.bob := FixedMul(APlayer.mo.momx, APlayer.mo.momx) +
+                  FixedMul(APlayer.mo.momy, APlayer.mo.momy);
+    APlayer.bob := APlayer.bob div 4;
 
-    if player.bob > MAXBOB then
-      player.bob := MAXBOB;
+    if APlayer.bob > MAXBOB then
+      APlayer.bob := MAXBOB;
   end;
 
-  player.oldviewz := player.viewz;  // JVAL: Slopes
+  APlayer.oldviewz := APlayer.viewz;  // JVAL: Slopes
 
-  if (player.cheats and CF_NOMOMENTUM <> 0) or not onground then
+  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not onground then
   begin
-    player.viewz := player.mo.z + PVIEWHEIGHT;
+    APlayer.viewz := APlayer.mo.z + PVIEWHEIGHT;
 
-    if player.viewz > player.mo.ceilingz - 4 * FRACUNIT then
-      player.viewz := player.mo.ceilingz - 4 * FRACUNIT;
+    if APlayer.viewz > APlayer.mo.ceilingz - 4 * FRACUNIT then
+      APlayer.viewz := APlayer.mo.ceilingz - 4 * FRACUNIT;
 
 //    player.viewz := player.mo.z + player.viewheight;  JVAL removed!
     exit;
   end;
 
-  angle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
-  player.viewbob := FixedMul(player.bob div 2, finesine[angle]);
+  LAngle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
+  APlayer.viewbob := FixedMul(APlayer.bob div 2, finesine[LAngle]);
 
   // move viewheight
-  if player.playerstate = PST_LIVE then
+  if APlayer.playerstate = PST_LIVE then
   begin
-    player.viewheight := player.viewheight + player.deltaviewheight;
+    APlayer.viewheight := APlayer.viewheight + APlayer.deltaviewheight;
 
-    if player.viewheight > PVIEWHEIGHT then
+    if APlayer.viewheight > PVIEWHEIGHT then
     begin
-      player.viewheight := PVIEWHEIGHT;
-      player.deltaviewheight := 0;
+      APlayer.viewheight := PVIEWHEIGHT;
+      APlayer.deltaviewheight := 0;
     end;
 
-    if player.viewheight < PVIEWHEIGHT div 2 then
+    if APlayer.viewheight < PVIEWHEIGHT div 2 then
     begin
-      player.viewheight := PVIEWHEIGHT div 2;
-      if player.deltaviewheight <= 0 then
-        player.deltaviewheight := 1;
+      APlayer.viewheight := PVIEWHEIGHT div 2;
+      if APlayer.deltaviewheight <= 0 then
+        APlayer.deltaviewheight := 1;
     end;
 
-    if player.deltaviewheight <> 0 then
+    if APlayer.deltaviewheight <> 0 then
     begin
-      player.deltaviewheight := player.deltaviewheight + FRACUNIT div 4;
-      if player.deltaviewheight = 0 then
-        player.deltaviewheight := 1;
+      APlayer.deltaviewheight := APlayer.deltaviewheight + FRACUNIT div 4;
+      if APlayer.deltaviewheight = 0 then
+        APlayer.deltaviewheight := 1;
     end;
   end;
 
-  if TUserGameRules.IsMorphed(player) then
-    player.viewz := player.mo.z + player.viewheight - (20 * FRACUNIT)
+  if TUserGameRules.IsMorphed(APlayer) then
+    APlayer.viewz := APlayer.mo.z + APlayer.viewheight - (20 * FRACUNIT)
   else
-    player.viewz := player.mo.z + player.viewheight + player.viewbob;
+    APlayer.viewz := APlayer.mo.z + APlayer.viewheight + APlayer.viewbob;
 
-  TUserGameRules.AdjustViewZ(player);
+  TUserGameRules.AdjustViewZ(APlayer);
 
-  if player.viewz > player.mo.ceilingz - 4 * FRACUNIT then
-    player.viewz := player.mo.ceilingz - 4 * FRACUNIT;
+  if APlayer.viewz > APlayer.mo.ceilingz - 4 * FRACUNIT then
+    APlayer.viewz := APlayer.mo.ceilingz - 4 * FRACUNIT;
 
-  TUserGameRules.ClampViewZ(player);
+  TUserGameRules.ClampViewZ(APlayer);
 end;
 
 //==============================================================================
@@ -356,11 +333,11 @@ end;
 // JVAL: Slopes
 //
 //==============================================================================
-procedure P_SlopesCalcHeight(player: Pplayer_t);
+class procedure TPlayerThinkRoutines.P_SlopesCalcHeight(APlayer: Pplayer_t);
 var
-  angle: integer;
-  oldviewz: fixed_t;
-  oldviewz2: fixed_t;
+  LAngle: integer;
+  LOldviewz: fixed_t;
+  LOldviewz2: fixed_t;
 begin
   // Regular movement bobbing
   // (needs to be calculated for gun swing
@@ -371,115 +348,115 @@ begin
 
   if G_PlayingEngineVersion >= VERSION207 then
   begin
-    P_CalcHeight(player);
+    P_CalcHeight(APlayer);
     exit;
   end;
 
   if (G_PlayingEngineVersion < TMapGameRules.SlopesVersion) or
      (G_PlayingEngineVersion >= VERSION205) then
   begin
-    P_CalcHeight205(player);
+    P_CalcHeight205(APlayer);
     exit;
   end;
 
-  if TUserGameRules.FlyBobs(player) then
-    player.bob := FRACUNIT div 2
+  if TUserGameRules.FlyBobs(APlayer) then
+    APlayer.bob := FRACUNIT div 2
   else
   begin
-    player.bob := FixedMul(player.mo.momx, player.mo.momx) +
-                  FixedMul(player.mo.momy, player.mo.momy);
-    player.bob := player.bob div 4;
+    APlayer.bob := FixedMul(APlayer.mo.momx, APlayer.mo.momx) +
+                  FixedMul(APlayer.mo.momy, APlayer.mo.momy);
+    APlayer.bob := APlayer.bob div 4;
 
-    if player.bob > MAXBOB then
-      player.bob := MAXBOB;
+    if APlayer.bob > MAXBOB then
+      APlayer.bob := MAXBOB;
   end;
 
-  oldviewz := player.viewz;
+  LOldviewz := APlayer.viewz;
 
-  if (player.cheats and CF_NOMOMENTUM <> 0) or not onground then
+  if (APlayer.cheats and CF_NOMOMENTUM <> 0) or not onground then
   begin
-    player.viewz := player.mo.z + PVIEWHEIGHT;
+    APlayer.viewz := APlayer.mo.z + PVIEWHEIGHT;
 
-    if player.viewz > player.mo.ceilingz - 4 * FRACUNIT then
-      player.viewz := player.mo.ceilingz - 4 * FRACUNIT;
+    if APlayer.viewz > APlayer.mo.ceilingz - 4 * FRACUNIT then
+      APlayer.viewz := APlayer.mo.ceilingz - 4 * FRACUNIT;
 
     if TUserGameRules.KeepsOldViewZInAir then
-      player.oldviewz := oldviewz;
+      APlayer.oldviewz := LOldviewz;
 
 //    player.viewz := player.mo.z + player.viewheight;  JVAL removed!
     exit;
   end;
 
-  angle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
-  player.viewbob := FixedMul(player.bob div 2, finesine[angle]) div (player.slopetics + 1);
+  LAngle := (FINEANGLES div 20 * TTickState.LevelTime) and FINEMASK;
+  APlayer.viewbob := FixedMul(APlayer.bob div 2, finesine[LAngle]) div (APlayer.slopetics + 1);
 
   // move viewheight
-  if player.playerstate = PST_LIVE then
+  if APlayer.playerstate = PST_LIVE then
   begin
-    player.viewheight := player.viewheight + player.deltaviewheight;
+    APlayer.viewheight := APlayer.viewheight + APlayer.deltaviewheight;
 
-    if player.viewheight > PVIEWHEIGHT then
+    if APlayer.viewheight > PVIEWHEIGHT then
     begin
-      player.viewheight := PVIEWHEIGHT;
-      player.deltaviewheight := 0;
+      APlayer.viewheight := PVIEWHEIGHT;
+      APlayer.deltaviewheight := 0;
     end;
 
-    if player.viewheight < PVIEWHEIGHT div 2 then
+    if APlayer.viewheight < PVIEWHEIGHT div 2 then
     begin
-      player.viewheight := PVIEWHEIGHT div 2;
-      if player.deltaviewheight <= 0 then
-        player.deltaviewheight := 1;
+      APlayer.viewheight := PVIEWHEIGHT div 2;
+      if APlayer.deltaviewheight <= 0 then
+        APlayer.deltaviewheight := 1;
     end;
 
-    if player.deltaviewheight <> 0 then
+    if APlayer.deltaviewheight <> 0 then
     begin
-      if player.slopetics > 0 then
-        player.deltaviewheight := player.deltaviewheight + (FRACUNIT div 4) * player.slopetics
+      if APlayer.slopetics > 0 then
+        APlayer.deltaviewheight := APlayer.deltaviewheight + (FRACUNIT div 4) * APlayer.slopetics
       else
-        player.deltaviewheight := player.deltaviewheight + FRACUNIT div 4;
-      if player.deltaviewheight = 0 then
-        player.deltaviewheight := 1;
+        APlayer.deltaviewheight := APlayer.deltaviewheight + FRACUNIT div 4;
+      if APlayer.deltaviewheight = 0 then
+        APlayer.deltaviewheight := 1;
     end;
   end;
 
-  if TUserGameRules.IsMorphed(player) then
-    player.viewz := player.mo.z + player.viewheight - (20 * FRACUNIT)
-  else if player.slopetics > 0 then
+  if TUserGameRules.IsMorphed(APlayer) then
+    APlayer.viewz := APlayer.mo.z + APlayer.viewheight - (20 * FRACUNIT)
+  else if APlayer.slopetics > 0 then
   begin
-    oldviewz2 := player.oldviewz;
+    LOldviewz2 := APlayer.oldviewz;
 
-    player.viewz :=
-      (player.slopetics * player.viewz +
-       player.mo.z + player.viewheight + player.viewbob) div (player.slopetics + 1); // Extra smooth
+    APlayer.viewz :=
+      (APlayer.slopetics * APlayer.viewz +
+       APlayer.mo.z + APlayer.viewheight + APlayer.viewbob) div (APlayer.slopetics + 1); // Extra smooth
 
-    if oldviewz2 < oldviewz then
+    if LOldviewz2 < LOldviewz then
     begin
-      if player.viewz < oldviewz then
-        player.viewz := oldviewz;
+      if APlayer.viewz < LOldviewz then
+        APlayer.viewz := LOldviewz;
     end
-    else if oldviewz2 > oldviewz then
+    else if LOldviewz2 > LOldviewz then
     begin
-      if player.viewz > oldviewz then
-        player.viewz := oldviewz;
+      if APlayer.viewz > LOldviewz then
+        APlayer.viewz := LOldviewz;
     end;
 
-    if player.viewz < player.mo.floorz + PVIEWHEIGHT div 2 - 4 * FRACUNIT then
-      player.viewz := player.mo.floorz + PVIEWHEIGHT div 2 - 4 * FRACUNIT;
-    if player.viewz < player.mo.floorz + 4 * FRACUNIT then
-      player.viewz := player.mo.floorz + 4 * FRACUNIT;
+    if APlayer.viewz < APlayer.mo.floorz + PVIEWHEIGHT div 2 - 4 * FRACUNIT then
+      APlayer.viewz := APlayer.mo.floorz + PVIEWHEIGHT div 2 - 4 * FRACUNIT;
+    if APlayer.viewz < APlayer.mo.floorz + 4 * FRACUNIT then
+      APlayer.viewz := APlayer.mo.floorz + 4 * FRACUNIT;
   end
   else
-    player.viewz := player.mo.z + player.viewheight + player.viewbob;
+    APlayer.viewz := APlayer.mo.z + APlayer.viewheight + APlayer.viewbob;
 
-  TUserGameRules.AdjustViewZ(player);
+  TUserGameRules.AdjustViewZ(APlayer);
 
-  if player.viewz > player.mo.ceilingz - 4 * FRACUNIT then
-    player.viewz := player.mo.ceilingz - 4 * FRACUNIT;
+  if APlayer.viewz > APlayer.mo.ceilingz - 4 * FRACUNIT then
+    APlayer.viewz := APlayer.mo.ceilingz - 4 * FRACUNIT;
 
-  if player.viewz < player.mo.floorz + TUserGameRules.SlopesFloorMargin then
-    player.viewz := player.mo.floorz + TUserGameRules.SlopesFloorMargin;
+  if APlayer.viewz < APlayer.mo.floorz + TUserGameRules.SlopesFloorMargin then
+    APlayer.viewz := APlayer.mo.floorz + TUserGameRules.SlopesFloorMargin;
 
-  player.oldviewz := oldviewz;
+  APlayer.oldviewz := LOldviewz;
 end;
 
 //
@@ -496,65 +473,65 @@ const
 // P_DeathThink
 //
 //==============================================================================
-procedure P_DeathThink(player: Pplayer_t);
+class procedure TPlayerThinkRoutines.P_DeathThink(APlayer: Pplayer_t);
 var
-  angle: angle_t;
-  delta: angle_t;
+  LAngle: angle_t;
+  LDelta: angle_t;
 begin
   if TUserGameRules.OwnsDeathThink then
   begin
-    TUserGameRules.DeathThink(player);
+    TUserGameRules.DeathThink(APlayer);
     exit;
   end;
 
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(APlayer);
 
   // fall to the ground
-  if player.viewheight > 6 * FRACUNIT then
-    player.viewheight := player.viewheight - FRACUNIT;
+  if APlayer.viewheight > 6 * FRACUNIT then
+    APlayer.viewheight := APlayer.viewheight - FRACUNIT;
 
-  if player.viewheight < 6 * FRACUNIT then
-    player.viewheight := 6 * FRACUNIT;
+  if APlayer.viewheight < 6 * FRACUNIT then
+    APlayer.viewheight := 6 * FRACUNIT;
 
-  if player.viewheight > 6 * FRACUNIT then
-    if player.lookdir < 45 then
+  if APlayer.viewheight > 6 * FRACUNIT then
+    if APlayer.lookdir < 45 then
     begin
-      player.lookdir := player.lookdir + 5;
-      player.lookdir16 := player.lookdir * 16; // JVAL Smooth Look Up/Down
+      APlayer.lookdir := APlayer.lookdir + 5;
+      APlayer.lookdir16 := APlayer.lookdir * 16; // JVAL Smooth Look Up/Down
     end;
 
-  player.deltaviewheight := 0;
-  onground := player.mo.z <= player.mo.floorz;
-  P_SlopesCalcHeight(player); // JVAL: Slopes
+  APlayer.deltaviewheight := 0;
+  onground := APlayer.mo.z <= APlayer.mo.floorz;
+  P_SlopesCalcHeight(APlayer); // JVAL: Slopes
 
-  if (player.attacker <> nil) and (player.attacker <> player.mo) then
+  if (Assigned(APlayer.attacker)) and (APlayer.attacker <> APlayer.mo) then
   begin
 
-    angle := TRendererMain.R_PointToAngle2(
-      player.mo.x, player.mo.y, player.attackerx, player.attackery);
+    LAngle := TRendererMain.R_PointToAngle2(
+      APlayer.mo.x, APlayer.mo.y, APlayer.attackerx, APlayer.attackery);
 
-    delta := angle - player.mo.angle;
+    LDelta := LAngle - APlayer.mo.angle;
 
-    if (delta < ANG5) or (delta > ANG355) then
+    if (LDelta < ANG5) or (LDelta > ANG355) then
     begin
       // Looking at killer,
       //  so fade damage flash down.
-      player.mo.angle := angle;
+      APlayer.mo.angle := LAngle;
 
-      if player.damagecount <> 0 then
-        player.damagecount := player.damagecount - 1;
+      if APlayer.damagecount <> 0 then
+        APlayer.damagecount := APlayer.damagecount - 1;
     end
-    else if delta < ANG180 then
-      player.mo.angle := player.mo.angle + ANG5
+    else if LDelta < ANG180 then
+      APlayer.mo.angle := APlayer.mo.angle + ANG5
     else
-      player.mo.angle := player.mo.angle - ANG5;
+      APlayer.mo.angle := APlayer.mo.angle - ANG5;
 
   end
-  else if player.damagecount <> 0 then
-    player.damagecount := player.damagecount - 1;
+  else if APlayer.damagecount <> 0 then
+    APlayer.damagecount := APlayer.damagecount - 1;
 
-  if player.cmd.buttons and BT_USE <> 0 then
-    player.playerstate := PST_REBORN;
+  if APlayer.cmd.buttons and BT_USE <> 0 then
+    APlayer.playerstate := PST_REBORN;
 end;
 
 //==============================================================================
@@ -563,36 +540,36 @@ end;
 // The jump and the crouch of a move (JVAL: 20211101 - Crouch)
 //
 //==============================================================================
-procedure P_JumpAndCrouch(player: Pplayer_t; const cmd_jump, cmd_crouch: byte);
+class procedure TPlayerThinkRoutines.P_JumpAndCrouch(APlayer: Pplayer_t; const ACmd_jump, ACmd_crouch: byte);
 begin
-  if (onground or (player.cheats and CF_LOWGRAVITY <> 0)) and (cmd_jump > 1) then
+  if (onground or (APlayer.cheats and CF_LOWGRAVITY <> 0)) and (ACmd_jump > 1) then
   begin
     // JVAL: 20211101 - Crouch
-    if cmd_crouch > 0 then
-      player.mo.momz := 4 * FRACUNIT
+    if ACmd_crouch > 0 then
+      APlayer.mo.momz := 4 * FRACUNIT
     else
-      player.mo.momz := 8 * FRACUNIT;
+      APlayer.mo.momz := 8 * FRACUNIT;
   end;
 
   // JVAL: 20211101 - Crouch
-  if (TTickState.LevelTime - player.lastongroundtime < TICRATE) and (cmd_crouch <> 0) then
+  if (TTickState.LevelTime - APlayer.lastongroundtime < TICRATE) and (ACmd_crouch <> 0) then
   begin
-    player.crouchheight := player.crouchheight + cmd_crouch * FRACUNIT;
-    if player.crouchheight > PMAXCROUCHHEIGHT then
-      player.crouchheight := PMAXCROUCHHEIGHT;
+    APlayer.crouchheight := APlayer.crouchheight + ACmd_crouch * FRACUNIT;
+    if APlayer.crouchheight > PMAXCROUCHHEIGHT then
+      APlayer.crouchheight := PMAXCROUCHHEIGHT;
   end
-  else if (TTickState.LevelTime - player.lastautocrouchtime > TICRATE) and (player.crouchheight <> 0) then
+  else if (TTickState.LevelTime - APlayer.lastautocrouchtime > TICRATE) and (APlayer.crouchheight <> 0) then
   begin
-    player.crouchheight := player.crouchheight - 2 * FRACUNIT;
-    if player.crouchheight < 0 then
-      player.crouchheight := 0;
+    APlayer.crouchheight := APlayer.crouchheight - 2 * FRACUNIT;
+    if APlayer.crouchheight < 0 then
+      APlayer.crouchheight := 0;
   end;
-  if not onground and (cmd_crouch <> 0) then
-    if player.mo.momz > -4 * FRACUNIT then
+  if not onground and (ACmd_crouch <> 0) then
+    if APlayer.mo.momz > -4 * FRACUNIT then
     begin
-      player.mo.momz := player.mo.momz - FRACUNIT div 2;
-      if player.mo.momz < -4 * FRACUNIT then
-        player.mo.momz := -4 * FRACUNIT;
+      APlayer.mo.momz := APlayer.mo.momz - FRACUNIT div 2;
+      if APlayer.mo.momz < -4 * FRACUNIT then
+        APlayer.mo.momz := -4 * FRACUNIT;
     end;
 end;
 
@@ -601,130 +578,130 @@ end;
 // P_MovePlayer
 //
 //==============================================================================
-procedure P_MovePlayer(player: Pplayer_t);
+class procedure TPlayerThinkRoutines.P_MovePlayer(APlayer: Pplayer_t);
 var
-  cmd: Pticcmd_t;
-  look: integer;
-  look16: integer; // JVAL Smooth Look Up/Down
-  look2: integer;
-  cmd_crouch, cmd_jump: byte;
+  LCmd: Pticcmd_t;
+  LLook: integer;
+  LLook16: integer; // JVAL Smooth Look Up/Down
+  LLook2: integer;
+  LCmd_crouch, LCmd_jump: byte;
 begin
-  cmd := @player.cmd;
+  LCmd := @APlayer.cmd;
 
-  player.mo.angle := player.mo.angle + _SHLW(cmd.angleturn, 16);
+  APlayer.mo.angle := APlayer.mo.angle + _SHLW(LCmd.angleturn, 16);
 
   // Do not let the player control movement
   //  if not onground.
-  TUserGameRules.SetOnGround(player);
+  TUserGameRules.SetOnGround(APlayer);
 
   if onground then
-    player.lastongroundtime := TTickState.LevelTime; // JVAL: 20211101 - Crouch
+    APlayer.lastongroundtime := TTickState.LevelTime; // JVAL: 20211101 - Crouch
 
   // JVAL: 20220225 - NOJUMP sector flag (UDMF)
-  if Psubsector_t(player.mo.subsector).sector.flags and SF_NOJUMP <> 0 then
-    cmd_jump := 0
+  if Psubsector_t(APlayer.mo.subsector).sector.flags and SF_NOJUMP <> 0 then
+    LCmd_jump := 0
   else if TUserGameRules.MapNoJump then
-    cmd_jump := 0
+    LCmd_jump := 0
   else
-    cmd_jump := (cmd.jump_crouch and CMD_JUMP_MASK) shr CMD_JUMP_SHIFT;
+    LCmd_jump := (LCmd.jump_crouch and CMD_JUMP_MASK) shr CMD_JUMP_SHIFT;
 
   // JVAL: 20220226 - NOCROUCH sector flag (UDMF)
-  if Psubsector_t(player.mo.subsector).sector.flags and SF_NOCROUCH <> 0 then
-    cmd_crouch := 0
+  if Psubsector_t(APlayer.mo.subsector).sector.flags and SF_NOCROUCH <> 0 then
+    LCmd_crouch := 0
   else if TUserGameRules.MapNoCrouch then
-    cmd_crouch := 0
+    LCmd_crouch := 0
   else
-    cmd_crouch := (cmd.jump_crouch and CMD_CROUCH_MASK) shr CMD_CROUCH_SHIFT;
+    LCmd_crouch := (LCmd.jump_crouch and CMD_CROUCH_MASK) shr CMD_CROUCH_SHIFT;
 
-  TUserGameRules.MoveByCommand(player, cmd, cmd_jump, cmd_crouch);
+  TUserGameRules.MoveByCommand(APlayer, LCmd, LCmd_jump, LCmd_crouch);
 
 // JVAL Look UP and DOWN
   if zaxisshift then
   begin
     if G_PlayingEngineVersion < VERSION203 then // JVAL Smooth Look Up/Down
     begin
-      look := TUserGameRules.LookUpDown(cmd);
-      if look > 7 then
-        look := look - 16;
+      LLook := TUserGameRules.LookUpDown(LCmd);
+      if LLook > 7 then
+        LLook := LLook - 16;
 
-      if TUserGameRules.AimsAtTarget(player) then
-        player.centering := true
-      else if look <> 0 then
+      if TUserGameRules.AimsAtTarget(APlayer) then
+        APlayer.centering := true
+      else if LLook <> 0 then
       begin
-        if look = TOCENTER then
-          player.centering := true
+        if LLook = TOCENTER then
+          APlayer.centering := true
         else
         begin
-          player.lookdir := player.lookdir + 5 * look;
-          if player.lookdir > MAXLOOKDIR then
-            player.lookdir := MAXLOOKDIR
-          else if player.lookdir < MINLOOKDIR then
-            player.lookdir := MINLOOKDIR;
+          APlayer.lookdir := APlayer.lookdir + 5 * LLook;
+          if APlayer.lookdir > MAXLOOKDIR then
+            APlayer.lookdir := MAXLOOKDIR
+          else if APlayer.lookdir < MINLOOKDIR then
+            APlayer.lookdir := MINLOOKDIR;
         end;
       end;
-      player.lookdir16 := player.lookdir * 16;
+      APlayer.lookdir16 := APlayer.lookdir * 16;
     end
     else
     begin // JVAL Smooth Look Up/Down
-      look16 := cmd.lookupdown16;
-      if look16 > 7 * 256 then
-        look16 := look16 - 16 * 256;
+      LLook16 := LCmd.lookupdown16;
+      if LLook16 > 7 * 256 then
+        LLook16 := LLook16 - 16 * 256;
 
-      if TUserGameRules.AimsAtTarget(player) then
-        player.centering := true
-      else if look16 <> 0 then
+      if TUserGameRules.AimsAtTarget(APlayer) then
+        APlayer.centering := true
+      else if LLook16 <> 0 then
       begin
-        if look16 = TOCENTER * 256 then
-          player.centering := true
+        if LLook16 = TOCENTER * 256 then
+          APlayer.centering := true
         else
         begin
-          player.lookdir16 := player.lookdir16 + Round(5 * look16 / 16);
-          player.lookdir := player.lookdir16 div 16;
+          APlayer.lookdir16 := APlayer.lookdir16 + Round(5 * LLook16 / 16);
+          APlayer.lookdir := APlayer.lookdir16 div 16;
 
-          if player.lookdir16 > MAXLOOKDIR * 16 then
-            player.lookdir16 := MAXLOOKDIR * 16
-          else if player.lookdir16 < MINLOOKDIR * 16 then
-            player.lookdir16 := MINLOOKDIR * 16;
+          if APlayer.lookdir16 > MAXLOOKDIR * 16 then
+            APlayer.lookdir16 := MAXLOOKDIR * 16
+          else if APlayer.lookdir16 < MINLOOKDIR * 16 then
+            APlayer.lookdir16 := MINLOOKDIR * 16;
 
-          if player.lookdir > MAXLOOKDIR then
-            player.lookdir := MAXLOOKDIR
-          else if player.lookdir < MINLOOKDIR then
-            player.lookdir := MINLOOKDIR;
+          if APlayer.lookdir > MAXLOOKDIR then
+            APlayer.lookdir := MAXLOOKDIR
+          else if APlayer.lookdir < MINLOOKDIR then
+            APlayer.lookdir := MINLOOKDIR;
         end;
       end;
     end;
 
-    if player.centering then
+    if APlayer.centering then
     begin
       if G_PlayingEngineVersion < VERSION203 then // JVAL Smooth Look Up/Down
       begin
-        if player.lookdir > 0 then
-          player.lookdir := player.lookdir - 8
-        else if player.lookdir < 0 then
-          player.lookdir := player.lookdir + 8;
+        if APlayer.lookdir > 0 then
+          APlayer.lookdir := APlayer.lookdir - 8
+        else if APlayer.lookdir < 0 then
+          APlayer.lookdir := APlayer.lookdir + 8;
 
-        if abs(player.lookdir) < 8 then
+        if abs(APlayer.lookdir) < 8 then
         begin
-          player.lookdir := 0;
-          player.centering := false;
+          APlayer.lookdir := 0;
+          APlayer.centering := false;
         end;
 
-        player.lookdir16 := player.lookdir * 16;
+        APlayer.lookdir16 := APlayer.lookdir * 16;
       end
       else
       begin // JVAL Smooth Look Up/Down
-        if player.lookdir16 > 0 then
-          player.lookdir16 := player.lookdir16 - 8 * 16
-        else if player.lookdir16 < 0 then
-          player.lookdir16 := player.lookdir16 + 8 * 16;
+        if APlayer.lookdir16 > 0 then
+          APlayer.lookdir16 := APlayer.lookdir16 - 8 * 16
+        else if APlayer.lookdir16 < 0 then
+          APlayer.lookdir16 := APlayer.lookdir16 + 8 * 16;
 
-        if abs(player.lookdir16) < 8 * 16 then
+        if abs(APlayer.lookdir16) < 8 * 16 then
         begin
-          player.lookdir16 := 0;
-          player.centering := false;
+          APlayer.lookdir16 := 0;
+          APlayer.centering := false;
         end;
 
-        player.lookdir := player.lookdir16 div 16;
+        APlayer.lookdir := APlayer.lookdir16 div 16;
       end;
     end;
   end;
@@ -732,56 +709,56 @@ begin
   if not G_NeedsCompatibilityMode then
   begin
   // JVAL Look LEFT and RIGHT
-    look2 := cmd.lookleftright;
-    if look2 > 7 then
-      look2 := look2 - 16;
+    LLook2 := LCmd.lookleftright;
+    if LLook2 > 7 then
+      LLook2 := LLook2 - 16;
 
-    if TUserGameRules.AimsAtTarget(player) then
-      player.forwarding := true
-    else if look2 <> 0 then
+    if TUserGameRules.AimsAtTarget(APlayer) then
+      APlayer.forwarding := true
+    else if LLook2 <> 0 then
     begin
-      if look2 = TOFORWARD then
-        player.forwarding := true
+      if LLook2 = TOFORWARD then
+        APlayer.forwarding := true
       else
       begin
-        player.lookdir2 := (player.lookdir2 + 2 * look2) and 255;
-        if player.lookdir2 in [64..127] then
-          player.lookdir2 := 63
-        else if player.lookdir2 in [128..191] then
-          player.lookdir2 := 192;
+        APlayer.lookdir2 := (APlayer.lookdir2 + 2 * LLook2) and 255;
+        if APlayer.lookdir2 in [64..127] then
+          APlayer.lookdir2 := 63
+        else if APlayer.lookdir2 in [128..191] then
+          APlayer.lookdir2 := 192;
       end;
     end
     else
-      if player.oldlook2 <> 0 then
-        player.forwarding := true;
+      if APlayer.oldlook2 <> 0 then
+        APlayer.forwarding := true;
 
-    if player.forwarding then
+    if APlayer.forwarding then
     begin
-      if player.lookdir2 in [3..63] then
-        player.lookdir2 := player.lookdir2 - 6
-      else if player.lookdir2 in [192..251] then
-        player.lookdir2 := player.lookdir2 + 6;
+      if APlayer.lookdir2 in [3..63] then
+        APlayer.lookdir2 := APlayer.lookdir2 - 6
+      else if APlayer.lookdir2 in [192..251] then
+        APlayer.lookdir2 := APlayer.lookdir2 + 6;
 
-      if (player.lookdir2 < 8) or (player.lookdir2 > 247) then
+      if (APlayer.lookdir2 < 8) or (APlayer.lookdir2 > 247) then
       begin
-        player.lookdir2 := 0;
-        player.forwarding := false;
+        APlayer.lookdir2 := 0;
+        APlayer.forwarding := false;
       end;
     end;
-    player.mo.viewangle := player.lookdir2 shl 24;
+    APlayer.mo.viewangle := APlayer.lookdir2 shl 24;
 
-    player.oldlook2 := look2;
+    APlayer.oldlook2 := LLook2;
 
     if not TUserGameRules.JumpsAlways then
-      P_JumpAndCrouch(player, cmd_jump, cmd_crouch);
+      P_JumpAndCrouch(APlayer, LCmd_jump, LCmd_crouch);
   end
   else
-    player.lookdir2 := 0;
+    APlayer.lookdir2 := 0;
 
   if TUserGameRules.JumpsAlways then
-    P_JumpAndCrouch(player, cmd_jump, cmd_crouch);
+    P_JumpAndCrouch(APlayer, LCmd_jump, LCmd_crouch);
 
-  TUserGameRules.AfterMove(player, cmd);
+  TUserGameRules.AfterMove(APlayer, LCmd);
 end;
 
 end.

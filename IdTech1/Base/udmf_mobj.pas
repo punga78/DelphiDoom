@@ -77,7 +77,7 @@ begin
   th := th.next;
   while th <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(th);
       if mo.tid = tid then

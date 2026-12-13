@@ -1648,7 +1648,7 @@ begin
 
           MT_TOKEN_HEALTH: // Health token - from the Front's doctor
             begin
-              if not P_GiveBody(APlayer, healthamounts[Ord(TGameSession.GameSkill)]) then
+              if not TInteractionRoutines.P_GiveBody(APlayer, healthamounts[Ord(TGameSession.GameSkill)]) then
               begin
                 Result := false;
                 exit;
@@ -1657,7 +1657,7 @@ begin
 
           MT_TOKEN_ALARM: // Alarm token - particularly from the Oracle.
             begin
-              P_NoiseAlert(APlayer.mo, APlayer.mo);
+              TEnemyBaseRoutines.P_NoiseAlert(APlayer.mo, APlayer.mo);
               TStrifeMonsterActions.A_AlertSpectreC(dialogtalker); // BUG: assumes in a dialog o_O
             end;
 
@@ -1696,7 +1696,7 @@ begin
               end;
 
               APlayer.stamina := APlayer.stamina + 10;
-              P_GiveBody(APlayer, 200); // full healing
+              TInteractionRoutines.P_GiveBody(APlayer, 200); // full healing
             end;
 
           MT_TOKEN_NEW_ACCURACY: // Accuracy upgrade
@@ -1840,7 +1840,7 @@ begin
   begin
     LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
     if Ord(dialogtalkerstates.yes) <> 0 then
-      P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
+      TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
 
     LItem := LCurrentChoice.giveitem;
     if (LItem < 0) or P_GiveItemToPlayer(dialogplayer, states[mobjinfo[LItem].spawnstate].sprite, mobjtype_t(LItem)) then
@@ -1863,7 +1863,7 @@ begin
     // not successful
     LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
     if Ord(dialogtalkerstates.no) <> 0 then
-      P_SetMobjState(dialogtalker, dialogtalkerstates.no);
+      TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.no);
   end;
 
   if AChoice <> dialogmenu.numitems - 1 then
@@ -2045,11 +2045,11 @@ begin
   dialogtalkerangle := dialogtalker.angle;  // remember original angle
 
   // face talker towards player
-  A_FaceTarget(dialogtalker);
+  TEnemyBaseRoutines.A_FaceTarget(dialogtalker);
 
   // face towards NPC's direction
   // JVAL: use DelphiDoom's P_PlayerFaceMobj function, turn towards dialogtalker in half second
-  P_PlayerFaceMobj(APlayer, dialogtalker, TICRATE div 2);
+  TPlayerExtrasRoutines.P_PlayerFaceMobj(APlayer, dialogtalker, TICRATE div 2);
 
   APlayer.nextfire := TTickState.LevelTime + TICRATE div 2;
 
@@ -2095,7 +2095,7 @@ begin
 
   // have talker greet the player
   if dialogtalkerstates.greet <> S_NULL then
-    P_SetMobjState(dialogtalker, dialogtalkerstates.greet);
+    TMobjBaseRoutines.P_SetMobjState(dialogtalker, dialogtalkerstates.greet);
 
   // get talker's name
   dialogname := PascalText(PAnsiChar(@currentdialog.name), SizeOf(currentdialog.name));

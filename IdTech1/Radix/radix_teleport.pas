@@ -87,7 +87,7 @@ begin
       LAn := Sys_Random * (FINEANGLES div 256);
       LDist := 32 + P_Random and 63;
       LRnd := P_Random;
-      LTt := P_SpawnMobj(AMo.x + LDist * finecosine[LAn],
+      LTt := TMobjBaseRoutines.P_SpawnMobj(AMo.x + LDist * finecosine[LAn],
                         AMo.y + LDist * finesine[LAn],
                         AMo.z + (LRnd - 128) * FRACUNIT, radixteleportforcefield_id);
       LRnd := Sys_Random;

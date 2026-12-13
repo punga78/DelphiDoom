@@ -238,7 +238,7 @@ end;
 procedure THereticLevelRules.SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
 begin
   if P_GameValidThing(AThing._type) then // Do spawn all other stuff.
-    P_SpawnMapThing(AThing, AExtra);
+    TMobjBaseRoutines.P_SpawnMapThing(AThing, AExtra);
 end;
 
 procedure THereticLevelRules.AfterMapThingsSpawned;

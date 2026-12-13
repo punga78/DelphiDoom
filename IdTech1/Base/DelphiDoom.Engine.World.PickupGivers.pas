@@ -93,7 +93,7 @@ end;
 //==============================================================================
 function P_SpawnDroppedMobj(x, y, z: fixed_t; _type: integer): Pmobj_t;
 begin
-  result := P_SpawnMobj(x, y, z, _type);
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   result.flags := result.flags or MF_DROPPED; // special versions of items
   // JVAL Dropped items fall down to floor.
   if not TInterGameRules.NeedsCompatibility then

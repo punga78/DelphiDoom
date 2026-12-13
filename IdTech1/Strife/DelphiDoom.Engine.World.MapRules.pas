@@ -604,7 +604,7 @@ begin
   if thing.flags and MF_FEETCLIPPED <> 0 then
   begin
     if (thing.z = Psubsector_t(thing.subsector).sector.floorheight) and
-       (P_GetThingFloorType(thing) > FLOOR_SOLID) then
+       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
       thing.floorclip := FOOTCLIPSIZE
     else
       thing.floorclip := 0;
@@ -727,7 +727,7 @@ begin
 
       A_RipSound1(TMapCheck.Thing);
 
-      P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       // JVAL: Pushable things
       P_PushByContact(thing);
@@ -746,7 +746,7 @@ begin
     else
     // haleyjd 09/01/10: [STRIFE] Modified missile damage formula
       damage := ((P_Random and 3) + 1) * TMapCheck.Thing.info.damage;
-    P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
+    TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
     // don't traverse any more
     result := false;
@@ -783,9 +783,9 @@ begin
   begin
     // villsa [STRIFE] Test against Mauler attack range
     if TMapAim.AttackRange <> 2112 * FRACUNIT then
-      P_SpawnPuff(x, y, z)  // Spawn bullet puffs.
+      TMobjBaseRoutines.P_SpawnPuff(x, y, z)  // Spawn bullet puffs.
     else
-      P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF3));
+      TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF3));
   end;
 end;
 
@@ -808,9 +808,9 @@ begin
   // villsa [STRIFE] Check for Mauler attack range
   if TMapAim.AttackRange = 2112 * FRACUNIT then
   begin
-    th2 := P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF3));
+    th2 := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF3));
     th2.momz := -FRACUNIT;
-    P_DamageMobj(th, th2, TMapAim.ShootThing, TMapAim.Damage);
+    TInteractionRoutines.P_DamageMobj(th, th2, TMapAim.ShootThing, TMapAim.Damage);
     result := false;
     exit;
   end;
@@ -830,7 +830,7 @@ begin
       TMobjRoutines.P_SpawnBlood(x, y, z, TMapAim.Damage, intr.d.thing);
   end;
 
-  P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
+  TInteractionRoutines.P_DamageMobj(th, TMapAim.ShootThing, TMapAim.ShootThing, TMapAim.Damage);
 
   // don't go any farther
   result := false;
@@ -883,7 +883,7 @@ begin
     begin
       if thing.state <> @states[thing.info.crushstate] then
       begin
-        P_SetMobjState(thing, statenum_t(thing.info.crushstate));
+        TMobjBaseRoutines.P_SetMobjState(thing, statenum_t(thing.info.crushstate));
         if thing.bloodcolor <> 0 then
           R_SetMobjBloodTranslation(thing, thing.bloodcolor);
       end;
@@ -930,11 +930,11 @@ begin
   // spray blood in a random direction
   // JVAL: player with custom blood color :)
   if thing.flags2_ex and MF2_EX_BLUEBLOOD <> 0 then
-    mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLUEBLOOD))
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLUEBLOOD))
   else if thing.flags2_ex and MF2_EX_GREENBLOOD <> 0 then
-    mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_GREENBLOOD))
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_GREENBLOOD))
   else
-    mo := P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD_DEATH));
+    mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD_DEATH));
 
   mo.momx := _SHL(P_Random - P_Random, 12);
   mo.momy := _SHL(P_Random - P_Random, 12);

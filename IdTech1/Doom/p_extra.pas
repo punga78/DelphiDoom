@@ -388,7 +388,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     A_MeleeSound(actor, actor);
@@ -419,7 +419,7 @@ begin
         damage := dmin + N_Random mod (dmax - dmin + 1);
       end;
     end;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
 
@@ -433,9 +433,9 @@ begin
   actor.flags_ex := actor.flags_ex and not MF_EX_INVULNERABLE;  // Clear invulnerability flag
   actor.flags2_ex := actor.flags2_ex and not MF2_EX_NODAMAGE;   // Clear no damage flag
   if G_PlayingEngineVersion > VERSION121 then
-    P_DamageMobj(actor, nil, nil, 10000)
+    TInteractionRoutines.P_DamageMobj(actor, nil, nil, 10000)
   else
-    P_DamageMobj(actor, nil, nil, actor.health);
+    TInteractionRoutines.P_DamageMobj(actor, nil, nil, actor.health);
 end;
 
 //==============================================================================
@@ -469,7 +469,7 @@ begin
   if range <= 0 then
     range := MISSILERANGE;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
   slope := P_AimLineAttack(actor, bangle, range);
@@ -495,7 +495,7 @@ begin
   dec(actor.reactiontime);
   if actor.reactiontime <= 0 then
   begin
-    P_ExplodeMissile(actor);
+    TMobjBaseRoutines.P_ExplodeMissile(actor);
     actor.flags := actor.flags and not MF_SKULLFLY;
   end;
 end;
@@ -560,12 +560,12 @@ var
   missile: Pmobj_t;
   mobj_no: integer;
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     A_MeleeSound(actor, actor);
-    P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, actor.info.meleedamage);
   end
   else
   begin
@@ -577,7 +577,7 @@ begin
     if mobjinfo[mobj_no].speed < 256 then
       mobjinfo[mobj_no].speed := mobjinfo[mobj_no].speed * FRACUNIT;  // JVAL fix me!!!
 
-    missile := P_SpawnMissile(actor, actor.target, mobj_no);
+    missile := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, mobj_no);
 
     if missile <> nil then
     begin
@@ -603,7 +603,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
   slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
@@ -700,7 +700,7 @@ begin
     LZ := actor.z + ((N_Random * actor.height) div 256);
     LY := actor.y + ((N_Random - 128) shr 12);
     LX := actor.x + ((N_Random - 128) shr 12);
-    mo := P_SpawnMobj(LX, LY, LZ, mobj_no);
+    mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, mobj_no);
     if mo <> nil then
     begin
       mo.momz := FixedMul(mult_v, ((N_Random and 7) + 5) * FRACUNIT);
@@ -719,7 +719,7 @@ class procedure TExtraRoutines.A_SpawnSmokeUp(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(actor.x, actor.y, ONFLOORZ, Ord(MT_LAVASMOKE));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, ONFLOORZ, Ord(MT_LAVASMOKE));
   mo.momz := FRACUNIT + (P_Random * 128);
 end;
 
@@ -732,7 +732,7 @@ class procedure TExtraRoutines.A_SpawnSmokeDown(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(actor.x, actor.y, ONCEILINGZ, Ord(MT_LAVASMOKE));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, ONCEILINGZ, Ord(MT_LAVASMOKE));
   mo.momz := -2 * FRACUNIT + (P_Random * 128);
 end;
 
@@ -753,7 +753,7 @@ begin
 
   height := actor.state.params.IntVal[0];
 
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z + height * FRACUNIT, Ord(MT_LAVASMOKE));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + height * FRACUNIT, Ord(MT_LAVASMOKE));
   an := actor.angle shr ANGLETOFINESHIFT;
   speed := (5 - (N_Random mod 3)) * FRACUNIT;
   mo.momx := FixedMul(speed, finecosine[an]);
@@ -827,7 +827,7 @@ begin
   if actor.target.player = nil then
     Exit;
 
-  P_PlayerFaceMobj(actor.target.player, actor, actor.state.params.IntVal[0]);
+  TPlayerExtrasRoutines.P_PlayerFaceMobj(actor.target.player, actor, actor.state.params.IntVal[0]);
 end;
 
 //==============================================================================
@@ -839,7 +839,7 @@ class procedure TExtraRoutines.A_SetFloorClip(actor: Pmobj_t);
 begin
   actor.flags2_ex := actor.flags2_ex or MF2_EX_FLOORCLIP;
   if (actor.z = Psubsector_t(actor.subsector).sector.floorheight) and
-     (P_GetThingFloorType(actor) > FLOOR_SOLID) then
+     (TMobjBaseRoutines.P_GetThingFloorType(actor) > FLOOR_SOLID) then
       actor.floorclip := FOOTCLIPSIZE
     else
       actor.floorclip := 0;
@@ -867,8 +867,8 @@ var
   rnd: byte;
   speed: fixed_t;
 begin
-  A_FaceTarget(actor);
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
+  TEnemyBaseRoutines.A_FaceTarget(actor);
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
   if mo = nil then
     exit;
   rnd := N_Random;
@@ -879,7 +879,7 @@ begin
   mo.momy := FixedMul(speed, finesine[an]);
   mo.z := mo.z + 5 * FRACUNIT;
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_ROCKET));
   if mo = nil then
     exit;
   rnd := N_Random;
@@ -931,7 +931,7 @@ begin
       target.x := target.x + i * FRACUNIT;   // Aim in many directions from source
       target.y := target.y + j * FRACUNIT;
       target.z := target.z + TMapUtilRoutines.P_AproxDistance(i, j) * misc1; // Aim fairly high
-      mo := P_SpawnMissile(actor, @target, Ord(MT_FATSHOT));    // Launch fireball
+      mo := TMobjBaseRoutines.P_SpawnMissile(actor, @target, Ord(MT_FATSHOT));    // Launch fireball
       mo.momx := FixedMul(mo.momx, misc2);
       mo.momy := FixedMul(mo.momy, misc2); // Slow down a bit
       mo.momz := FixedMul(mo.momz, misc2);
@@ -956,9 +956,9 @@ begin
     exit;
 
   TSoundRoutines.S_StartSound(actor, actor.info.attacksound);
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   damage := (P_Random mod 8 + 1) * actor.info.damage;
-  P_DamageMobj(actor.target, actor, actor, damage);
+  TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
 end;
 
 //
@@ -1008,13 +1008,13 @@ begin
   y := actor.y + FixedMul(prestep, finesine[an]);
   z := actor.z + 8 * FRACUNIT;
 
-  newmobj := P_SpawnMobj(x, y, z, typ);
+  newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, typ);
 
   // Check for movements.
   if not P_TryMove(newmobj, newmobj.x, newmobj.y) then
   begin
     // kill it immediately
-    P_DamageMobj(newmobj, actor, actor, 10000);
+    TInteractionRoutines.P_DamageMobj(newmobj, actor, actor, 10000);
     exit;
   end;
 
@@ -1053,7 +1053,7 @@ begin
       end;
     end;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TExtraLocalRoutines.P_PainShootSkull(actor, actor.angle, typ);
 end;
 
@@ -1082,7 +1082,7 @@ begin
       end;
     end;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   TExtraLocalRoutines.P_PainShootSkull(actor, actor.angle + ANG45, typ);
   TExtraLocalRoutines.P_PainShootSkull(actor, actor.angle - ANG45, typ);
 end;

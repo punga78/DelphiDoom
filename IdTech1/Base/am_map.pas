@@ -1398,7 +1398,7 @@ begin
   automaptraceplayer := ibetween(automaptraceplayer, 0, NUMPLAYERTRACEHISTORY - 1);
   for LI := 1 to automaptraceplayer do
   begin
-    LTrace := P_GetPlayerTraceAtPos(AP, LI);
+    LTrace := TPlayerTraceRoutines.P_GetPlayerTraceAtPos(AP, LI);
     if Assigned(LTrace) then
     begin
       LX := LTrace.x div FRACTOMAPUNIT;

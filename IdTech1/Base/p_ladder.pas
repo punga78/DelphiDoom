@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_ladder;
+
+{$I Doom32.inc}
 
 interface
 
@@ -42,12 +42,17 @@ const
   MINLADDERMOVE = FRACUNIT * 3 div 2;
   LADDERCOUNTDOWN = 5;
 
-//==============================================================================
-//
-// P_LadderMove
-//
-//==============================================================================
-function P_LadderMove(mo: Pmobj_t): boolean;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TLadderRoutines = class sealed
+  public
+    /// <summary>Climbs a ladder sector; true when the move took place</summary>
+    class function P_LadderMove(AMo: Pmobj_t): boolean; static;
+  end;
 
 implementation
 
@@ -62,46 +67,46 @@ uses
 // P_LadderMove
 //
 //==============================================================================
-function P_LadderMove(mo: Pmobj_t): boolean;
+class function TLadderRoutines.P_LadderMove(AMo: Pmobj_t): boolean;
 var
-  player: Pplayer_t;
-  topz: fixed_t;
-  sec: Psector_t;
-  other: Psector_t;
-  i: integer;
-  l: Pline_t;
+  LPlayer: Pplayer_t;
+  LTopz: fixed_t;
+  LSec: Psector_t;
+  LOther: Psector_t;
+  LI: integer;
+  LLine: Pline_t;
 begin
-  player := mo.player;
-  if player = nil then
+  LPlayer := AMo.player;
+  if not Assigned(LPlayer) then
   begin
     Result := false;
     exit;
   end;
 
-  sec := Psubsector_t(mo.subsector).sector;
-  if sec.flags and SF_LADDER <> 0 then
+  LSec := Psubsector_t(AMo.subsector).sector;
+  if LSec.flags and SF_LADDER <> 0 then
   begin
-    topz := sec.floorheight;
-    for i := 0 to sec.linecount - 1 do
+    LTopz := LSec.floorheight;
+    for LI := 0 to LSec.linecount - 1 do
     begin
-      l := sec.lines[i];
-      if l.frontsector = sec then
-        other := l.backsector
+      LLine := LSec.lines[LI];
+      if LLine.frontsector = LSec then
+        LOther := LLine.backsector
       else
-        other := l.frontsector;
-      if other <> nil then
-        if other.floorheight > topz then
-          topz := other.floorheight;
+        LOther := LLine.frontsector;
+      if Assigned(LOther) then
+        if LOther.floorheight > LTopz then
+          LTopz := LOther.floorheight;
     end;
-    if mo.z < topz then
-      if player.cmd.forwardmove > 0 then
+    if AMo.z < LTopz then
+      if LPlayer.cmd.forwardmove > 0 then
       begin
-        mo.momz := TMapUtilRoutines.P_AproxDistance(mo.momx, mo.momy);
-        if mo.momz > MAXLADDERMOVE then
-          mo.momz := MAXLADDERMOVE;
-        if mo.momz < MINLADDERMOVE then
-          mo.momz := MINLADDERMOVE;
-        player.laddertics := LADDERCOUNTDOWN;
+        AMo.momz := TMapUtilRoutines.P_AproxDistance(AMo.momx, AMo.momy);
+        if AMo.momz > MAXLADDERMOVE then
+          AMo.momz := MAXLADDERMOVE;
+        if AMo.momz < MINLADDERMOVE then
+          AMo.momz := MINLADDERMOVE;
+        LPlayer.laddertics := LADDERCOUNTDOWN;
         result := True;
         exit;
       end;

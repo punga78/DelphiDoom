@@ -286,7 +286,7 @@ begin
     x := mo.x + FixedMul(finecosine[angle], dist);
     y := mo.y + FixedMul(finesine[angle], dist);
     z := mo.z + (10 * FRACUNIT);
-    mobjitem := P_SpawnMobj(x, y, z, _type);
+    mobjitem := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
     mobjitem.flags := mobjitem.flags or (MF_SPECIAL or MF_DROPPED);
 
     if P_CheckPosition(mobjitem, x, y) then
@@ -299,7 +299,7 @@ begin
       P_RemoveInventoryItem(player, invslot, amount);
     end
     else
-      P_RemoveMobj(mobjitem);
+      TMobjBaseRoutines.P_RemoveMobj(mobjitem);
   end;
 end;
 
@@ -347,7 +347,7 @@ begin
   x := mo.x + FixedMul(finecosine[angle], dist);
   y := mo.y + FixedMul(finesine[angle], dist);
   z := mo.z + (10 * FRACUNIT);
-  beacon := P_SpawnMobj(x, y, z, Ord(MT_BEACON));
+  beacon := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BEACON));
 
   if P_CheckPosition(beacon, x, y) then
   begin
@@ -357,12 +357,12 @@ begin
     beacon.momx := FixedMul(finecosine[angle], (5 * FRACUNIT));
     beacon.momy := FixedMul(finesine[angle], (5 * FRACUNIT));
     beacon.momz := FRACUNIT;
-    P_SetMobjState(beacon, statenum_t(beacon.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(beacon, statenum_t(beacon.info.seestate));
     result := true;
   end
   else
   begin
-    P_RemoveMobj(beacon);
+    TMobjBaseRoutines.P_RemoveMobj(beacon);
     result := false;
   end;
 end;
@@ -460,19 +460,19 @@ begin
 
     Ord(SPR_STMP):  // 180
       begin
-        result := P_GiveBody(player, 10);
+        result := TInteractionRoutines.P_GiveBody(player, 10);
         exit;
       end;
 
     Ord(SPR_MDKT):  // 181
       begin
-        result := P_GiveBody(player, 25);
+        result := TInteractionRoutines.P_GiveBody(player, 25);
         exit;
       end;
 
     Ord(SPR_FULL):  // 130
       begin
-        result := P_GiveBody(player, 200);
+        result := TInteractionRoutines.P_GiveBody(player, 200);
         exit;
       end;
 
@@ -596,7 +596,7 @@ begin
   // haleyjd 20110205: air control thrust should be 256, not cmd.forwardmove
   if not onground and (player.cheats and CF_LOWGRAVITY = 0) and (cmd.forwardmove <> 0) then
   begin
-    P_Thrust(player, player.mo.angle, 256);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, 256);
   end
   else
   begin
@@ -604,17 +604,17 @@ begin
 
     if player.cheats and CF_LOWGRAVITY = 0 then
       if Psubsector_t(player.mo.subsector).sector.special and FRICTION_MASK <> 0 then
-        movefactor := P_GetMoveFactor(player.mo);
+        movefactor := TPlayerExtrasRoutines.P_GetMoveFactor(player.mo);
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.forwardmove <> 0) and
        (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
-      P_Thrust(player, player.mo.angle, cmd.forwardmove * movefactor);
+      TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * movefactor);
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.sidemove <> 0) and
        (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
-      P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
+      TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
   end;
 
   // JVAL: Adjust speed while flying
@@ -638,7 +638,7 @@ begin
 
   if ((cmd.forwardmove <> 0) or (cmd.sidemove <> 0)) and
      (player.mo.state = @states[Ord(S_PLAY_00)]) then
-    P_SetMobjState(player.mo, S_PLAY_01);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_01);
 end;
 
 //==============================================================================
@@ -687,7 +687,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.BeforeMove(const player: Pplayer_t);
 begin
-  P_AngleTarget(player);
+  TPlayerExtrasRoutines.P_AngleTarget(player);
 end;
 
 //==============================================================================
@@ -698,7 +698,7 @@ end;
 class procedure TUserGameRules.AfterSector(const player: Pplayer_t; const cmd: Pticcmd_t);
 begin
   if not G_NeedsCompatibilityMode then
-    A_PlayerBreath(player);
+    TPlayerExtrasRoutines.A_PlayerBreath(player);
 
   // villsa [STRIFE] handle inventory input
   if cmd.buttons2 and (BT2_HEALTH or BT2_INVUSE or BT2_INVDROP) <> 0 then
@@ -821,21 +821,21 @@ begin
     dec(player.powers[Ord(pw_targeter)]);
     if player.powers[Ord(pw_targeter)] = 1 then
     begin
-      P_SetPsprite(player, Ord(ps_targcenter), S_NULL);
-      P_SetPsprite(player, Ord(ps_targleft),   S_NULL);
-      P_SetPsprite(player, Ord(ps_targright),  S_NULL);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_targcenter), S_NULL);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),   S_NULL);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright),  S_NULL);
     end
     else if player.powers[Ord(pw_targeter)] - 1 < 5 * TICRATE then
     begin
       if player.powers[Ord(pw_targeter)] and 32 <> 0 then
       begin
-        P_SetPsprite(player, Ord(ps_targright), S_NULL);
-        P_SetPsprite(player, Ord(ps_targleft),  S_TRGT_01);   // 11
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright), S_NULL);
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),  S_TRGT_01);   // 11
       end
       else if player.powers[Ord(pw_targeter)] and 16 <> 0 then // haleyjd 20110205: missing else
       begin
-        P_SetPsprite(player, Ord(ps_targright), S_TRGT_02);  // 12
-        P_SetPsprite(player, Ord(ps_targleft),  S_NULL);
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright), S_TRGT_02);  // 12
+        TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),  S_NULL);
       end;
     end;
   end;
@@ -870,7 +870,7 @@ begin
     dec(player.nukagecount);
     if TTickState.LevelTime and $1f = 0 then
       if player.nukagecount > 16 * TICRATE then
-        P_DamageMobj(player.mo, nil, nil, 5);
+        TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
   end;
 
   if player.damagecount > 0 then

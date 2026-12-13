@@ -423,7 +423,7 @@ begin
   APlayer.pendingweapon := wp_nochange;
   APlayer.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
 
 //==============================================================================
@@ -468,7 +468,7 @@ begin
     TRadixWeaponRules.NextWeapon(LOwned, LAmmos, LRp.neutroncannonlevel, gamemode = shareware));
 
   // Now set appropriate weapon overlay.
-  P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].downstate));
 
   result := false;
 end;
@@ -486,7 +486,7 @@ begin
   //  so change to the ready state.
   LNewstate := statenum_t(weaponinfo[Ord(APlayer.readyweapon)].readystate);
 
-  P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
+  TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), LNewstate);
 end;
 
 //==============================================================================
@@ -506,7 +506,7 @@ begin
   if APlayer.health = 0 then
   begin
     // Player is dead, so keep the weapon off screen.
-    P_SetPsprite(APlayer, Ord(ps_weapon), S_NULL);
+    TPspriteRoutines.P_SetPsprite(APlayer, Ord(ps_weapon), S_NULL);
     exit;
   end;
 
@@ -554,7 +554,7 @@ begin
     end;
   end;
 
-  LTh := P_SpawnMobj(ASource.x, ASource.y, ASource.z, A_type);
+  LTh := TMobjBaseRoutines.P_SpawnMobj(ASource.x, ASource.y, ASource.z, A_type);
 
   A_SeeSound(LTh, LTh);
 
@@ -566,7 +566,7 @@ begin
   LTh.momy := FixedMul(LSpeed, finesine[LAn]);
   LTh.momz := FixedMul(LSpeed, LSlope);
 
-  P_CheckMissileSpawn(LTh);
+  TMobjBaseRoutines.P_CheckMissileSpawn(LTh);
 end;
 
 //==============================================================================
@@ -648,7 +648,7 @@ end;
 //==============================================================================
 class procedure TRadixWeaponsRoutines.RX_WeaponFlash(const APlayer: Pplayer_t);
 begin
-  P_SetPsprite(APlayer,
+  TPspriteRoutines.P_SetPsprite(APlayer,
     Ord(ps_flash), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].flashstate + (P_Random and 1)));
 end;
 
@@ -1030,9 +1030,9 @@ var
   LMv: fixed_t;
   LAng: angle_t;
 begin
-  LMo := P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, radixphasetorpedo_id);
+  LMo := TMobjBaseRoutines.P_SpawnMobj(AActor.x + AActor.momx, AActor.y + AActor.momy, AActor.z + AActor.momz, radixphasetorpedo_id);
   LMo.flags3_ex := AActor.flags3_ex;
-  P_SetMobjCustomParam(LMo, S_PARAM_NOTORPEDOSPLIT, 1);
+  TMobjParamRoutines.P_SetMobjCustomParam(LMo, S_PARAM_NOTORPEDOSPLIT, 1);
   LMo.target := AActor.target;
   LMo.tracer := AActor.tracer;
   LMo.momx := AActor.momx;
@@ -1056,10 +1056,10 @@ end;
 //==============================================================================
 class procedure TRadixWeaponsRoutines.A_PhaseTorpedoSplit(AActor: Pmobj_t);
 begin
-  if P_GetMobjCustomParamValue(AActor, S_PARAM_NOTORPEDOSPLIT) <> 0 then
+  if TMobjParamRoutines.P_GetMobjCustomParamValue(AActor, S_PARAM_NOTORPEDOSPLIT) <> 0 then
     exit;
 
-  P_SetMobjCustomParam(AActor, S_PARAM_NOTORPEDOSPLIT, 1);
+  TMobjParamRoutines.P_SetMobjCustomParam(AActor, S_PARAM_NOTORPEDOSPLIT, 1);
 
   if radixphasetorpedo_id < 0 then
     radixphasetorpedo_id := Info_GetMobjNumForName('MT_RADIXPHASETORPEDO');
@@ -1171,7 +1171,7 @@ begin
   if TSightRoutines.P_CheckSight(AThing, pbplayer.mo) then
   begin
     // must be in direct path
-    P_DamageMobj(AThing, pbplayer.mo, pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
+    TInteractionRoutines.P_DamageMobj(AThing, pbplayer.mo, pbplayer.mo, TRadixWeaponRules.PLASMA_BOMB_DAMAGE);
   end;
 end;
 

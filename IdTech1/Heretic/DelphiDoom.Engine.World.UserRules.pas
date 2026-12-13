@@ -202,7 +202,7 @@ begin
   if (pmo.z <= pmo.floorz) and (P_Random < 32) then
   begin // Jump and noise
     pmo.momz := pmo.momz + FRACUNIT;
-    P_SetMobjState(pmo, S_CHICPLAY_PAIN);
+    TMobjBaseRoutines.P_SetMobjState(pmo, S_CHICPLAY_PAIN);
     exit;
   end;
 
@@ -272,7 +272,7 @@ begin
     begin // Found match - try to use
       if P_UseArtifact(player, arti) then
       begin // Artifact was used - remove it from inventory
-        P_PlayerRemoveArtifact(player, i);
+        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(player, i);
         if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           TSoundRoutines.S_StartSound(nil, Ord(sfx_artiuse));
@@ -280,7 +280,7 @@ begin
         end
       end
       else // Unable to use artifact, advance pointer
-        P_PlayerNextArtifact(player);
+        TPlayerArtifactRoutines.P_PlayerNextArtifact(player);
       break;
     end;
   end;
@@ -320,7 +320,7 @@ begin
       end;
     arti_health:
       begin
-        if not P_GiveBody(player, 25) then
+        if not TInteractionRoutines.P_GiveBody(player, 25) then
         begin
           result := false;
           exit;
@@ -328,7 +328,7 @@ begin
       end;
     arti_superhealth:
       begin
-        if not P_GiveBody(player, 100) then
+        if not TInteractionRoutines.P_GiveBody(player, 100) then
         begin
           result := false;
           exit;
@@ -339,7 +339,7 @@ begin
         if player.chickenTics <> 0 then
         begin // Attempt to undo chicken
           if P_UndoPlayerChicken(player) = false then
-            P_DamageMobj(player.mo, nil, nil, 10000)
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000)
           else
           begin // Succeeded
             player.chickenTics := 0;
@@ -355,9 +355,9 @@ begin
           end;
 
           if player.readyweapon = wp_staff then
-            P_SetPsprite(player, ps_weapon, S_STAFFREADY2_1)
+            TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_STAFFREADY2_1)
           else if player.readyweapon = wp_gauntlets then
-            P_SetPsprite(player, ps_weapon, S_GAUNTLETREADY2_1);
+            TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_GAUNTLETREADY2_1);
         end;
       end;
     arti_torch:
@@ -375,7 +375,7 @@ begin
           offs := 1
         else
           offs := 0;
-        mo := P_SpawnMobj(player.mo.x + 24 * finecosine[angle],
+        mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 24 * finecosine[angle],
                           player.mo.y + 24 * finesine[angle],
                           player.mo.z - 15 * FRACUNIT * offs,
                           Ord(MT_FIREBOMB));
@@ -384,7 +384,7 @@ begin
     arti_egg:
       begin
         mo := player.mo;
-        P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
+        TMobjBaseRoutines.P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle + (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 3));
@@ -448,12 +448,12 @@ begin
   weapon := weapontype_t(pmo.special1);
   oldFlags := pmo.flags;
   oldFlags2 := pmo.flags2;
-  P_SetMobjState(pmo, S_FREETARGMOBJ);
-  mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER));
+  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER));
   if not P_TestMobjLocation(mo) then
   begin // Didn't fit
-    P_RemoveMobj(mo);
-    mo := P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
+    TMobjBaseRoutines.P_RemoveMobj(mo);
+    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
     mo.angle := angle;
     mo.health := player.health;
     mo.special1 := Ord(weapon);
@@ -466,7 +466,7 @@ begin
     exit;
   end;
 
-  playerNum := P_GetPlayerNum(player);
+  playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
   if playerNum <> 0 then // Set color translation
     mo.flags := mo.flags or (playerNum shl MF_TRANSSHIFT);
 
@@ -484,7 +484,7 @@ begin
   mo.health := mobjinfo[Ord(MT_PLAYER)].spawnhealth;
   player.mo := mo;
   angle := angle shr ANGLETOFINESHIFT;
-  fog := P_SpawnMobj(x + 20 * finecosine[angle], y + 20 * finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle], y + 20 * finesine[angle], z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
   THereticWeaponActions.P_PostChickenWeapon(player, weapon);
   result := true;
@@ -602,11 +602,11 @@ begin
 
   if (cmd.forwardmove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle, cmd.forwardmove * mfactor);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * mfactor);
 
   if (cmd.sidemove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * mfactor);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * mfactor);
 
   // JVAL: Adjust speed while flying, bye-bye compatibility :(
   if onair and (player.mo.z > player.mo.floorz) then
@@ -632,12 +632,12 @@ begin
     if player.chickenTics <> 0 then
     begin
       if player.mo.state = @states[Ord(S_CHICPLAY)] then
-        P_SetMobjState(player.mo, S_CHICPLAY_RUN1);
+        TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY_RUN1);
     end
     else
     begin
       if player.mo.state = @states[Ord(S_PLAY)] then
-        P_SetMobjState(player.mo, S_PLAY_RUN1);
+        TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_RUN1);
     end;
   end;
 end;
@@ -734,7 +734,7 @@ begin
   if cmd.arti <> 0 then
   begin // Use an artifact
     if cmd.arti = $ff then
-      P_PlayerNextArtifact(player)
+      TPlayerArtifactRoutines.P_PlayerNextArtifact(player)
     else
       TUserRoutines.P_PlayerUseArtifact(player, artitype_t(cmd.arti));
   end;
@@ -844,7 +844,7 @@ begin
          (player.psprites[ps_weapon].state <> @states[Ord(S_PHOENIXREADY)]) and
          (player.psprites[ps_weapon].state <> @states[Ord(S_PHOENIXUP)])) then
       begin
-        P_SetPsprite(player, ps_weapon, S_PHOENIXREADY);
+        TPspriteRoutines.P_SetPsprite(player, ps_weapon, S_PHOENIXREADY);
         player.ammo[Ord(am_phoenixrod)] := player.ammo[Ord(am_phoenixrod)] - USE_PHRD_AMMO_2;
         player.refire := 0;
       end

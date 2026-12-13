@@ -72,7 +72,7 @@ begin
   th := TTickState.ThinkerCap.next;
   while th <> @TTickState.ThinkerCap do
   begin
-    if @th._function.acp1 = @P_MobjThinker then
+    if @th._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(th);
       if IsIntegerInRange(mo.spawnpoint._type, MT_WIND_5, MT_WIND_25) then

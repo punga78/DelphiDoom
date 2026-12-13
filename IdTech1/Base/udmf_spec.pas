@@ -637,7 +637,7 @@ begin
       if (dist < maxddist) and (pmo.z <= pmo.floorz) then
       begin
         if P_Random < 50 then
-          P_DamageMobj(TGameSession.Players[i].mo, nil, nil, (1 + (P_Random and 7)));
+          TInteractionRoutines.P_DamageMobj(TGameSession.Players[i].mo, nil, nil, (1 + (P_Random and 7)));
         // Thrust player around
         rnd := P_Random;
         an := pmo.angle + ANG1 * rnd;
@@ -1440,9 +1440,9 @@ begin
   mo := Pmobj_t(AContext.Actor);
   result := false;
   if args[0] <> 0 then
-    P_DamageMobj(mo, nil, nil, args[0])
+    TInteractionRoutines.P_DamageMobj(mo, nil, nil, args[0])
   else  // If arg1 is zero, then guarantee a kill
-    P_DamageMobj(mo, nil, nil, 10000);
+    TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
   result := true;
 end;
 

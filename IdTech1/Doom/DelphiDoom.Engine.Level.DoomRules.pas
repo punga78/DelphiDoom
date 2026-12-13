@@ -336,7 +336,7 @@ end;
 procedure TDoomLevelRules.SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
 begin
   if P_GameValidThing(AThing._type) then // Do spawn all other stuff.
-    P_SpawnMapThing(AThing, AExtra);
+    TMobjBaseRoutines.P_SpawnMapThing(AThing, AExtra);
 end;
 
 procedure TDoomLevelRules.AfterMapThingsSpawned;
@@ -353,7 +353,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       if Pmobj_t(LThinker)._type = AType then
         Inc(LCount);
     LThinker := LThinker.next;
@@ -367,7 +367,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       if Pmobj_t(LThinker)._type = AType then
       begin
         LMobjs[LIndex] := Pmobj_t(LThinker);

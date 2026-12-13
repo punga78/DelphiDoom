@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.PlayerArtifacts;
+
+{$I Doom32.inc}
 
 // The inventory routines Heretic and Hexen have in common (issue #185, step 2f-1):
 // the rest of the artifacts (P_UseArtifact, P_PlayerUseArtifact, P_ArtiTele) is of each
@@ -19,33 +20,23 @@ interface
 uses
   d_player;
 
-//==============================================================================
-//
-// P_PlayerNextArtifact
-//
-//==============================================================================
-procedure P_PlayerNextArtifact(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_GetPlayerNum
-//
-//==============================================================================
-function P_GetPlayerNum(player: Pplayer_t): integer;
-
-//==============================================================================
-//
-// P_PlayerRemoveArtifact
-//
-//==============================================================================
-procedure P_PlayerRemoveArtifact(player: Pplayer_t; slot: integer);
-
-//==============================================================================
-//
-// P_AutoUseHealth
-//
-//==============================================================================
-procedure P_AutoUseHealth(player: Pplayer_t; saveHealth: integer);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TPlayerArtifactRoutines = class sealed
+  public
+    /// <summary>Moves the player to the next artifact of the inventory</summary>
+    class procedure P_PlayerNextArtifact(APlayer: Pplayer_t); static;
+    /// <summary>The index of the player</summary>
+    class function P_GetPlayerNum(APlayer: Pplayer_t): integer; static;
+    /// <summary>Removes one artifact from a slot of the inventory</summary>
+    class procedure P_PlayerRemoveArtifact(APlayer: Pplayer_t; ASlot: integer); static;
+    /// <summary>Uses the health artifacts needed to save the player</summary>
+    class procedure P_AutoUseHealth(APlayer: Pplayer_t; ASaveHealth: integer); static;
+  end;
 
 implementation
 
@@ -55,9 +46,9 @@ uses
   sb_bar,
   DelphiDoom.Engine.World.UserRules;
 
-procedure P_PlayerNextArtifact(player: Pplayer_t);
+class procedure TPlayerArtifactRoutines.P_PlayerNextArtifact(APlayer: Pplayer_t);
 begin
-  if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+  if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
     dec(inv_ptr);
     if inv_ptr < 6 then
@@ -68,25 +59,25 @@ begin
     end;
     if inv_ptr < 0 then
     begin
-      inv_ptr := player.inventorySlotNum - 1;
+      inv_ptr := APlayer.inventorySlotNum - 1;
       if inv_ptr < 6 then
         curpos := inv_ptr
       else
         curpos := 6;
     end;
 
-    player.readyArtifact := artitype_t(player.inventory[inv_ptr]._type);
+    APlayer.readyArtifact := artitype_t(APlayer.inventory[inv_ptr]._type);
   end;
 end;
 
-function P_GetPlayerNum(player: Pplayer_t): integer;
+class function TPlayerArtifactRoutines.P_GetPlayerNum(APlayer: Pplayer_t): integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to MAXPLAYERS - 1 do
-    if player = @TGameSession.Players[i] then
+  for LI := 0 to MAXPLAYERS - 1 do
+    if APlayer = @TGameSession.Players[LI] then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
 
@@ -101,25 +92,25 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-procedure P_PlayerRemoveArtifact(player: Pplayer_t; slot: integer);
+class procedure TPlayerArtifactRoutines.P_PlayerRemoveArtifact(APlayer: Pplayer_t; ASlot: integer);
 var
-  i: integer;
+  LI: integer;
 begin
-  if TUserGameRules.SlotIsEmpty(player, slot) then
+  if TUserGameRules.SlotIsEmpty(APlayer, ASlot) then
     exit;
 
-  dec(player.artifactCount);
-  dec(player.inventory[slot].count);
-  if player.inventory[slot].count = 0 then
+  dec(APlayer.artifactCount);
+  dec(APlayer.inventory[ASlot].count);
+  if APlayer.inventory[ASlot].count = 0 then
   begin // Used last of a type - compact the artifact list
-    player.readyArtifact := arti_none;
-    player.inventory[slot]._type := Ord(arti_none);
-    for i := slot + 1 to player.inventorySlotNum - 1 do
-      player.inventory[i - 1] := player.inventory[i];
+    APlayer.readyArtifact := arti_none;
+    APlayer.inventory[ASlot]._type := Ord(arti_none);
+    for LI := ASlot + 1 to APlayer.inventorySlotNum - 1 do
+      APlayer.inventory[LI - 1] := APlayer.inventory[LI];
 
-    TUserGameRules.ClearFreedSlot(player);
-    dec(player.inventorySlotNum);
-    if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+    TUserGameRules.ClearFreedSlot(APlayer);
+    dec(APlayer.inventorySlotNum);
+    if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
     begin // Set position markers and get next readyArtifact
       dec(inv_ptr);
       if inv_ptr < 6 then
@@ -128,11 +119,11 @@ begin
         if curpos < 0 then
           curpos := 0;
       end;
-      if inv_ptr >= player.inventorySlotNum then
-        inv_ptr := player.inventorySlotNum - 1;
+      if inv_ptr >= APlayer.inventorySlotNum then
+        inv_ptr := APlayer.inventorySlotNum - 1;
       if inv_ptr < 0 then
         inv_ptr := 0;
-      player.readyArtifact := artitype_t(player.inventory[inv_ptr]._type);
+      APlayer.readyArtifact := artitype_t(APlayer.inventory[inv_ptr]._type);
     end;
   end;
 end;
@@ -142,69 +133,69 @@ end;
 // P_AutoUseHealth
 //
 //==============================================================================
-procedure P_AutoUseHealth(player: Pplayer_t; saveHealth: integer);
+class procedure TPlayerArtifactRoutines.P_AutoUseHealth(APlayer: Pplayer_t; ASaveHealth: integer);
 var
-  i: integer;
-  count: integer;
-  normalCount: integer;
-  normalSlot: integer;
-  superCount: integer;
-  superSlot: integer;
+  LI: integer;
+  LCount: integer;
+  LNormalCount: integer;
+  LNormalSlot: integer;
+  LSuperCount: integer;
+  LSuperSlot: integer;
 begin
-  normalCount := 0;
-  superCount := 0;
-  normalSlot := 0;
-  superSlot := 0;
+  LNormalCount := 0;
+  LSuperCount := 0;
+  LNormalSlot := 0;
+  LSuperSlot := 0;
 
-  for i := 0 to player.inventorySlotNum - 1 do
+  for LI := 0 to APlayer.inventorySlotNum - 1 do
   begin
-    if player.inventory[i]._type = Ord(arti_health) then
+    if APlayer.inventory[LI]._type = Ord(arti_health) then
     begin
-      normalSlot := i;
-      normalCount := player.inventory[i].count;
+      LNormalSlot := LI;
+      LNormalCount := APlayer.inventory[LI].count;
     end
-    else if player.inventory[i]._type = Ord(arti_superhealth) then
+    else if APlayer.inventory[LI]._type = Ord(arti_superhealth) then
     begin
-      superSlot := i;
-      superCount := player.inventory[i].count;
+      LSuperSlot := LI;
+      LSuperCount := APlayer.inventory[LI].count;
     end;
   end;
 
-  if (TGameSession.GameSkill = sk_baby) and (normalCount * 25 >= saveHealth) then
+  if (TGameSession.GameSkill = sk_baby) and (LNormalCount * 25 >= ASaveHealth) then
   begin // Use quartz flasks
-    count := (saveHealth + 24) div 25;
-    for i := 0 to count - 1 do
+    LCount := (ASaveHealth + 24) div 25;
+    for LI := 0 to LCount - 1 do
     begin
-      player.health := player.health + 25;
-      P_PlayerRemoveArtifact(player, normalSlot);
+      APlayer.health := APlayer.health + 25;
+      P_PlayerRemoveArtifact(APlayer, LNormalSlot);
     end;
   end
-  else if superCount * 100 >= saveHealth then
+  else if LSuperCount * 100 >= ASaveHealth then
   begin // Use mystic urns
-    count := (saveHealth + 99) div 100;
-    for i := 0 to count - 1 do
+    LCount := (ASaveHealth + 99) div 100;
+    for LI := 0 to LCount - 1 do
     begin
-      player.health := player.health + 100;
-      P_PlayerRemoveArtifact(player, superSlot);
+      APlayer.health := APlayer.health + 100;
+      P_PlayerRemoveArtifact(APlayer, LSuperSlot);
     end;
   end
-  else if (TGameSession.GameSkill = sk_baby) and (superCount * 100 + normalCount * 25 >= saveHealth) then
+  else if (TGameSession.GameSkill = sk_baby) and (LSuperCount * 100 + LNormalCount * 25 >= ASaveHealth) then
   begin // Use mystic urns and quartz flasks
-    count := (saveHealth + 24) div 25;
-    saveHealth := saveHealth - count * 25;
-    for i := 0 to count - 1 do
+    LCount := (ASaveHealth + 24) div 25;
+    ASaveHealth := ASaveHealth - LCount * 25;
+    for LI := 0 to LCount - 1 do
     begin
-      player.health := player.health + 25;
-      P_PlayerRemoveArtifact(player, normalSlot);
+      APlayer.health := APlayer.health + 25;
+      P_PlayerRemoveArtifact(APlayer, LNormalSlot);
     end;
-    count := (saveHealth + 99) div 100;
-    for i := 0 to count - 1 do
+    LCount := (ASaveHealth + 99) div 100;
+    for LI := 0 to LCount - 1 do
     begin
-      player.health := player.health + 100;
-      P_PlayerRemoveArtifact(player, normalSlot);
+      APlayer.health := APlayer.health + 100;
+      P_PlayerRemoveArtifact(APlayer, LNormalSlot);
     end;
   end;
 
-  player.mo.health := player.health;
+  APlayer.mo.health := APlayer.health;
 end;
 end.

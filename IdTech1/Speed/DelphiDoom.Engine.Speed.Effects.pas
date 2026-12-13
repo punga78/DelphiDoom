@@ -110,7 +110,7 @@ begin
     FParticleTypes[AKind] := Info_GetMobjNumForName(TSpeedWorldActors.ParticleActorName(AKind));
   if FParticleTypes[AKind] < 0 then
     Exit;
-  LMobj := P_SpawnMobj(AX, AY, AZ, FParticleTypes[AKind]);
+  LMobj := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, FParticleTypes[AKind]);
   if LMobj <> nil then
   begin
     LMobj.momx := AMomentumX;

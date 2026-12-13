@@ -387,7 +387,7 @@ begin
 
   if power = Ord(pw_strength) then
   begin
-    P_GiveBody(player, 100);
+    TInteractionRoutines.P_GiveBody(player, 100);
     player.powers[power] := 1;
     result := true;
     exit;
@@ -594,7 +594,7 @@ begin
   // medikits, heals
     Ord(SPR_STIM):
       begin
-        if not P_GiveBody(player, p_stimpackhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_stimpackhealth) then
           exit;
         player._message := ShortString(GOTSTIM);
       end;
@@ -602,7 +602,7 @@ begin
     Ord(SPR_MEDI):
       begin
         oldhealth := player.health;
-        if not P_GiveBody(player, p_medikithealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_medikithealth) then
           exit;
 
         // JVAL 20171210 Fix the https://doomwiki.org/wiki/Picked_up_a_medikit_that_you_REALLY_need! bug
@@ -843,7 +843,7 @@ begin
     special.special := 0;
   end;
 
-  P_RemoveMobj(special);
+  TMobjBaseRoutines.P_RemoveMobj(special);
   player.bonuscount := player.bonuscount + BONUSADD;
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
     TSoundRoutines.S_StartSound(nil, sound);
@@ -907,7 +907,7 @@ begin
       Pplayer_t(target.player).attackery := Pplayer_t(target.player).attacker.y;
     end;
 
-    P_DropWeapon(target.player);
+    TPspriteRoutines.P_DropWeapon(target.player);
 
     if (target.player = @TGameSession.Players[TGameSession.ConsolePlayer]) and (amstate = am_only) then
     begin
@@ -924,9 +924,9 @@ begin
     gibhealth := -target.info.spawnhealth;
 
   if (target.health < gibhealth) and (target.info.xdeathstate <> 0) then
-    P_SetMobjState(target, statenum_t(target.info.xdeathstate))
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
   else
-    P_SetMobjState(target, statenum_t(target.info.deathstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
   target.tics := target.tics - (P_Random and 3);
 
   if target.tics < 1 then
@@ -1030,7 +1030,7 @@ begin
     target.momz := 0;
   end;
 
-  if not P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
     exit;
 
   player := target.player;
@@ -1130,7 +1130,7 @@ begin
   if target.health <= 0 then
   begin
     TInterLocalRoutines.P_KillMobj(source, target);
-    P_Obituary(target, inflictor, source);
+    TObituaryRoutines.P_Obituary(target, inflictor, source);
     exit;
   end;
 
@@ -1138,7 +1138,7 @@ begin
      ((target.flags and MF_SKULLFLY) = 0) then
   begin
     target.flags := target.flags or MF_JUSTHIT; // fight back!
-    P_SetMobjState(target, statenum_t(target.info.painstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
   end;
 
   target.reactiontime := 0; // we're awake now...
@@ -1149,7 +1149,7 @@ begin
     // if not intent on another player,
     // chase after this one
     if G_PlayingEngineVersion >= VERSION207 then
-      ignore := P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
+      ignore := TFriendRoutines.P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
     else
       ignore := false;
 
@@ -1159,7 +1159,7 @@ begin
       target.threshold := BASETHRESHOLD;
       if (target.state = @states[target.info.spawnstate]) and
          (target.info.seestate <> Ord(S_NULL)) then
-        P_SetMobjState(target, statenum_t(target.info.seestate));
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
   end;
 end;

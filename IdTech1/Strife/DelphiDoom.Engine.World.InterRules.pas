@@ -460,9 +460,9 @@ begin
   if power = Ord(pw_targeter) then
   begin
     player.powers[power] := TARGTICS;
-    P_SetPsprite(player, Ord(ps_targcenter), S_TRGT_00); // 10
-    P_SetPsprite(player, Ord(ps_targleft),   S_TRGT_01); // 11
-    P_SetPsprite(player, Ord(ps_targright),  S_TRGT_02); // 12
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_targcenter), S_TRGT_00); // 10
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_targleft),   S_TRGT_01); // 11
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_targright),  S_TRGT_02); // 12
 
     player.psprites[Ord(ps_targcenter)].sx := (160 * FRACUNIT);
     player.psprites[Ord(ps_targleft)  ].sy := (100 * FRACUNIT);
@@ -497,7 +497,7 @@ begin
 
   if power = Ord(pw_strength) then
   begin
-    P_GiveBody(player, 100);
+    TInteractionRoutines.P_GiveBody(player, 100);
     player.powers[power] := 1;
     exit;
   end;
@@ -561,7 +561,7 @@ begin
      (special._type = Ord(MT_ENTITY)) or
      (special._type = Ord(MT_SUBENTITY)) then
   begin
-    P_DamageMobj(toucher, nil, nil, 5);
+    TInteractionRoutines.P_DamageMobj(toucher, nil, nil, 5);
     exit;
   end;
 
@@ -865,7 +865,7 @@ begin
     special.special := 0;
   end;
 
-  P_RemoveMobj(special);
+  TMobjBaseRoutines.P_RemoveMobj(special);
   player.bonuscount := player.bonuscount + BONUSADD;
   player._message := ShortString(pickupmsg);
   if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
@@ -953,7 +953,7 @@ begin
         item := p.inventory[0]._type;
         if item = Ord(MT_MONY_1) then
         begin
-          loot := P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), Ord(MT_MONY_25));
+          loot := TMobjBaseRoutines.P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), Ord(MT_MONY_25));
 
           // [STRIFE] TODO - what the hell is it doing here?
           loot.health := -p.inventory[0].amount;
@@ -961,7 +961,7 @@ begin
         end
         else
         begin
-          loot := P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), item);
+          loot := TMobjBaseRoutines.P_SpawnMobj(target.x, target.y, target.z + (24 * FRACUNIT), item);
           amount := 1;
         end;
 
@@ -985,7 +985,7 @@ begin
       p.attackery := p.attacker.y;
     end;
 
-    P_DropWeapon(p);
+    TPspriteRoutines.P_DropWeapon(p);
 
     if (p = @TGameSession.Players[TGameSession.ConsolePlayer]) and (amstate = am_only) then
     begin
@@ -1001,7 +1001,7 @@ begin
   if target.state <> @states[Ord(S_BURN_23)] then
   begin
     if target.health = -6666 then
-      P_SetMobjState(target, S_DISR_00)  // 373
+      TMobjBaseRoutines.P_SetMobjState(target, S_DISR_00)  // 373
     else
     begin
       gibhealth := target.info.gibhealth;
@@ -1009,9 +1009,9 @@ begin
         gibhealth := -target.info.spawnhealth;
 
       if (target.health < gibhealth) and (target.info.xdeathstate <> 0) then
-        P_SetMobjState(target, statenum_t(target.info.xdeathstate))
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
       else
-        P_SetMobjState(target, statenum_t(target.info.deathstate));
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
     end;
   end;
   if target.player <> nil then    // JVAL: Script Events
@@ -1134,7 +1134,7 @@ begin
       begin
         junk.tag := 222;
         TDoorRoutines.EV_DoDoor(@junk, vld_close);
-        P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
+        TEnemyBaseRoutines.P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
 
         if TGameSession.DeathMatch <> 0 then
         begin
@@ -1184,7 +1184,7 @@ begin
 
     Ord(MT_TOKEN_ALARM):
       begin
-        P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
+        TEnemyBaseRoutines.P_NoiseAlert(TGameSession.Players[0].mo, TGameSession.Players[0].mo);
 
         if TGameSession.DeathMatch <> 0 then
         begin
@@ -1204,7 +1204,7 @@ begin
     else
       zpos := target.z + 24 * FRACUNIT;
 
-    mo := P_SpawnMobj(target.x, target.y, zpos, item);
+    mo := TMobjBaseRoutines.P_SpawnMobj(target.x, target.y, zpos, item);
     r := P_Random;
     mo.momx := mo.momx + ((r and 7) - (P_Random and 7)) * FRACUNIT;
     r := P_Random;
@@ -1256,7 +1256,7 @@ begin
   if target.health <= 0 then
     exit;
 
-  if not P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
     exit;
 
   player := target.player;
@@ -1406,25 +1406,25 @@ begin
         tp.cheats := tp.cheats or CF_ONFIRE;
         tp.powers[Ord(pw_communicator)] := 0;
         tp.readyweapon := wp_fist;
-        P_SetPsprite(tp, Ord(ps_weapon), S_WAVE_00); // 02
-        P_SetPsprite(tp, Ord(ps_flash), S_NULL);
+        TPspriteRoutines.P_SetPsprite(tp, Ord(ps_weapon), S_WAVE_00); // 02
+        TPspriteRoutines.P_SetPsprite(tp, Ord(ps_flash), S_NULL);
       end;
 
-      P_SetMobjState(target, S_BURN_00);  // 349
+      TMobjBaseRoutines.P_SetMobjState(target, S_BURN_00);  // 349
       TSoundRoutines.S_StartSound(target, Ord(sfx_burnme));
 
       exit;
     end;
 
     TInterRoutines.P_KillMobj(source, target);
-    P_Obituary(target, inflictor, source);
+    TObituaryRoutines.P_Obituary(target, inflictor, source);
     exit;
   end;
 
   // villsa [STRIFE] set crash state
   if (target.health <= 6) and (target.info.crashstate <> 0) then
   begin
-    P_SetMobjState(target, statenum_t(target.info.crashstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.crashstate));
     exit;
   end;
 
@@ -1432,7 +1432,7 @@ begin
     if P_Random < target.painchance then
     begin
       target.flags := target.flags or MF_JUSTHIT; // fight back!
-      P_SetMobjState(target, statenum_t(target.info.painstate));
+      TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
     end;
 
   target.reactiontime := 0; // we're awake now...
@@ -1447,7 +1447,7 @@ begin
       // if not intent on another player,
       // chase after this one
       if G_PlayingEngineVersion >= VERSION207 then
-        ignore := P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
+        ignore := TFriendRoutines.P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
       else
         ignore := false;
 
@@ -1457,7 +1457,7 @@ begin
         target.threshold := BASETHRESHOLD;
         if (target.state = @states[target.info.spawnstate]) and
            (target.info.seestate <> Ord(S_NULL)) then
-          P_SetMobjState(target, statenum_t(target.info.seestate));
+          TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
       end;
     end;
 

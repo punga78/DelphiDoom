@@ -802,7 +802,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(mo, actor) then
   begin
     result := false;
     exit;
@@ -810,7 +810,7 @@ begin
 
   dist := TMapUtilRoutines.P_AproxDistance(mo.x - actor.x, mo.y - actor.y);
 
-  mrange := P_MeleeRange(actor) * factor;
+  mrange := TEnemyBaseRoutines.P_MeleeRange(actor) * factor;
 
   if dist >= mrange then
   begin
@@ -884,7 +884,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
     result := false;
     exit;
@@ -970,7 +970,7 @@ var
 begin
   if not TGameSession.NetGame and (TGameSession.Players[0].health <= 0) then
   begin
-    result := P_LookForMonsters(actor);
+    result := TFriendRoutines.P_LookForMonsters(actor);
     exit;
   end;
 
@@ -1077,13 +1077,13 @@ begin
 
   if not seeyou then
   begin
-    if not P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
+    if not TEnemyBaseRoutines.P_LookForTargets(actor, actor.flags_ex and MF_EX_LOOKALLAROUND <> 0) then
       exit;
   end;
 
   A_SeeSound1(actor);
   // go into chase state
-  P_SetMobjState(actor, statenum_t(actor.info.seestate));
+  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
 end;
 
 //==============================================================================
@@ -1116,7 +1116,7 @@ begin
   // turn towards movement direction if not there yet
   // killough 9/7/98: keep facing towards target if strafing or backing out
   if actor.strafecount > 0 then
-    A_FaceTarget(actor)
+    TEnemyBaseRoutines.A_FaceTarget(actor)
   else if actor.movedir < 8 then
   begin
     actor.angle := actor.angle and $E0000000;
@@ -1132,11 +1132,11 @@ begin
      (actor.target.flags and MF_SHOOTABLE = 0) then
   begin
     // look for a new target
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit; // got a new target
 
     if actor.state <> @states[actor.info.spawnstate] then
-      P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.spawnstate));
     exit;
   end;
 
@@ -1145,7 +1145,7 @@ begin
   begin
     actor.flags := actor.flags and not MF_JUSTATTACKED;
     if (TGameSession.GameSkill <> sk_nightmare) and not TGameSession.FastParm then
-      P_NewChaseDir(actor);
+      TEnemyBaseRoutines.P_NewChaseDir(actor);
     exit;
   end;
 
@@ -1153,7 +1153,7 @@ begin
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     A_AttackSound1(actor);
-    P_SetMobjState(actor, statenum_t(actor.info.meleestate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
 
@@ -1167,7 +1167,7 @@ begin
       nomissile := true;
     if not nomissile then
     begin
-      P_SetMobjState(actor, statenum_t(actor.info.missilestate));
+      TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.missilestate));
       actor.flags := actor.flags or MF_JUSTATTACKED;
       exit;
     end;
@@ -1178,14 +1178,14 @@ begin
     (actor.threshold = 0) and
     not TSightRoutines.P_CheckSight(actor, actor.target) then
   begin
-    if P_LookForTargets(actor, true) then
+    if TEnemyBaseRoutines.P_LookForTargets(actor, true) then
       exit;  // got a new target
   end;
 
   // chase towards player
   actor.movecount := actor.movecount - 1;
-  if (actor.movecount < 0) or not P_Move(actor) then
-    P_NewChaseDir(actor);
+  if (actor.movecount < 0) or not TEnemyBaseRoutines.P_Move(actor) then
+    TEnemyBaseRoutines.P_NewChaseDir(actor);
 
   if fast then
   begin
@@ -1254,7 +1254,7 @@ begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
   LY := actor.y + ((P_Random - P_Random) shl 11);
   LX := actor.x + ((P_Random-P_Random) shl 11);
-  mo := P_SpawnMobj(LX, LY, actor.z, Ord(MT_BLOOD));
+  mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, actor.z, Ord(MT_BLOOD));
   mo.momx := (P_Random - P_Random) shl 10;
   mo.momy := (P_Random - P_Random) shl 10;
   mo.flags2 := mo.flags2 or MF2_LOGRAV;
@@ -1272,7 +1272,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(3));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(3));
     TSoundRoutines.S_StartSound(actor, Ord(sfx_kgtat2));
     exit;
   end;
@@ -1280,11 +1280,11 @@ begin
   // Throw axe
   if (actor._type = Ord(MT_KNIGHTGHOST)) or (P_Random < 40) then
   begin // Red axe
-    P_SpawnMissile(actor, actor.target, Ord(MT_REDAXE));
+    TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_REDAXE));
     exit;
   end;
   // Green axe
-  P_SpawnMissile(actor, actor.target, Ord(MT_KNIGHTAXE));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_KNIGHTAXE));
 end;
 
 //==============================================================================
@@ -1296,17 +1296,17 @@ class procedure THereticMonsterActions.A_ImpExplode(actor: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_IMPCHUNK1));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_IMPCHUNK1));
   mo.momx := (P_Random - P_Random ) shl 10;
   mo.momy := (P_Random - P_Random ) shl 10;
   mo.momz := 9 * FRACUNIT;
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_IMPCHUNK2));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_IMPCHUNK2));
   mo.momx := (P_Random - P_Random ) shl 10;
   mo.momy := (P_Random - P_Random ) shl 10;
   mo.momz := 9 * FRACUNIT;
   if actor.special1 = 666 then
   begin // Extreme death crash
-    P_SetMobjState(actor, S_IMP_XCRASH1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_IMP_XCRASH1);
   end;
 end;
 
@@ -1325,7 +1325,7 @@ begin
     LZ := actor.z + ((P_Random-P_Random) shl 10);
     LY := actor.y + ((P_Random-P_Random) shl 10);
     LX := actor.x + ((P_Random-P_Random) shl 10);
-    P_SpawnMobj(LX, LY, LZ, Ord(MT_PUFFY));
+    TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_PUFFY));
   end;
 end;
 
@@ -1341,7 +1341,7 @@ begin
 
   A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
 end;
 
 //==============================================================================
@@ -1357,14 +1357,14 @@ var
 begin
   if (actor.target = nil) or (P_Random > 64) then
   begin
-    P_SetMobjState(actor, statenum_t(actor.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
     exit;
   end;
 
   dest := actor.target;
   actor.flags := actor.flags or MF_SKULLFLY;
   A_AttackSound1(actor);
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   an := actor.angle  shr ANGLETOFINESHIFT;
   actor.momx := FixedMul(12 * FRACUNIT, finecosine[an]);
   actor.momy := FixedMul(12 * FRACUNIT, finesine[an]);
@@ -1390,11 +1390,11 @@ begin
   A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
     exit;
   end;
 
-  P_SpawnMissile(actor, actor.target, Ord(MT_IMPBALL));
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_IMPBALL));
 end;
 
 //==============================================================================
@@ -1407,7 +1407,7 @@ begin
   actor.flags := actor.flags and not MF_SOLID;
   actor.flags2 := actor.flags2 or MF2_FOOTCLIP;
   if actor.z <= actor.floorz then
-    P_SetMobjState(actor, S_IMP_CRASH1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_IMP_CRASH1);
 end;
 
 //==============================================================================
@@ -1432,7 +1432,7 @@ class procedure THereticMonsterActions.A_ImpXDeath2(actor: Pmobj_t);
 begin
   actor.flags := actor.flags and not MF_NOGRAVITY;
   if actor.z <= actor.floorz then
-    P_SetMobjState(actor, S_IMP_CRASH1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_IMP_CRASH1);
 end;
 
 //==============================================================================
@@ -1464,12 +1464,12 @@ begin
   y := actor.y;
   z := actor.z;
   oldChicken := actor^;
-  P_SetMobjState(actor, S_FREETARGMOBJ);
-  mo := P_SpawnMobj(x, y, z, moType);
+  TMobjBaseRoutines.P_SetMobjState(actor, S_FREETARGMOBJ);
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, moType);
   if not P_TestMobjLocation(mo) then
   begin // Didn't fit
-    P_RemoveMobj(mo);
-    mo := P_SpawnMobj(x, y, z, Ord(MT_CHICKEN));
+    TMobjBaseRoutines.P_RemoveMobj(mo);
+    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICKEN));
     mo.angle := oldChicken.angle;
     mo.flags := oldChicken.flags;
     mo.health := oldChicken.health;
@@ -1482,7 +1482,7 @@ begin
 
   mo.angle := oldChicken.angle;
   mo.target := oldChicken.target;
-  fog := P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
   result := true;
 end;
@@ -1501,7 +1501,7 @@ begin
     exit;
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    P_DamageMobj(actor.target, actor, actor, 1 + (P_Random and 1));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 1 + (P_Random and 1));
 
 end;
 
@@ -1569,12 +1569,12 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    mo := P_SpawnMobj(actor.x, actor.y, actor.z+20 * FRACUNIT, Ord(MT_FEATHER));
+    mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z+20 * FRACUNIT, Ord(MT_FEATHER));
     mo.target := actor;
     mo.momx := (P_Random - P_Random) * 256;
     mo.momy := (P_Random - P_Random) * 256;
     mo.momz := FRACUNIT + (P_Random * 512);
-    P_SetMobjState(mo, statenum_t(Ord(S_FEATHER1) + (P_Random and 7)));
+    TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(Ord(S_FEATHER1) + (P_Random and 7)));
   end;
 end;
 
@@ -1592,7 +1592,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(2));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(2));
     TSoundRoutines.S_StartSound(actor, Ord(sfx_mumat2));
     exit;
   end;
@@ -1615,11 +1615,11 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(2));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(2));
     exit;
   end;
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_MUMMYFX1));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_MUMMYFX1));
   //mo = P_SpawnMissile(actor, actor.target, MT_EGGFX);
   if mo <> nil then
     mo.special1 := NativeInt(actor.target);
@@ -1632,7 +1632,7 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.A_MummyFX1Seek(actor: Pmobj_t);
 begin
-  P_SeekerMissile(actor, ANG1 * 10, ANG1 * 20);
+  TMobjBaseRoutines.P_SeekerMissile(actor, ANG1 * 10, ANG1 * 20);
 end;
 
 //==============================================================================
@@ -1644,7 +1644,7 @@ class procedure THereticMonsterActions.A_MummySoul(mummy: Pmobj_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(mummy.x, mummy.y, mummy.z + 10 * FRACUNIT, Ord(MT_MUMMYSOUL));
+  mo := TMobjBaseRoutines.P_SpawnMobj(mummy.x, mummy.y, mummy.z + 10 * FRACUNIT, Ord(MT_MUMMYSOUL));
   mo.momz := FRACUNIT;
 end;
 
@@ -1694,17 +1694,17 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(8));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(8));
     exit;
   end;
 
   if actor.health > (actor.info.spawnhealth div 3) * 2 then
   begin // Spit one fireball
-    P_SpawnMissile(actor, actor.target, Ord(MT_SRCRFX1));
+    TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_SRCRFX1));
   end
   else // Spit three fireballs
   begin
-    mo := P_SpawnMissile(actor, actor.target, Ord(MT_SRCRFX1));
+    mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_SRCRFX1));
     if mo <> nil then
     begin
       momz := mo.momz;
@@ -1721,7 +1721,7 @@ begin
       else
       begin // Set state to attack again
         actor.special1 := 1;
-        P_SetMobjState(actor, S_SRCR1_ATK4);
+        TMobjBaseRoutines.P_SetMobjState(actor, S_SRCR1_ATK4);
       end;
     end;
   end;
@@ -1737,8 +1737,8 @@ var
   mo: Pmobj_t;
 begin
   actor.flags := actor.flags and not MF_SOLID;
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SORCERER2));
-  P_SetMobjState(mo, S_SOR2_RISE1);
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SORCERER2));
+  TMobjBaseRoutines.P_SetMobjState(mo, S_SOR2_RISE1);
   mo.angle := actor.angle;
   mo.target := actor.target;
 end;
@@ -1775,9 +1775,9 @@ begin
   prevZ := actor.z;
   if P_TeleportMove(actor, x, y) then
   begin
-    mo := P_SpawnMobj(prevX, prevY, prevZ, Ord(MT_SOR2TELEFADE));
+    mo := TMobjBaseRoutines.P_SpawnMobj(prevX, prevY, prevZ, Ord(MT_SOR2TELEFADE));
     TSoundRoutines.S_StartSound(mo, Ord(sfx_telept));
-    P_SetMobjState(actor, S_SOR2_TELE1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_SOR2_TELE1);
     TSoundRoutines.S_StartSound(actor, Ord(sfx_telept));
     actor.z := actor.floorz;
     actor.angle := BossSpots[i mod BossSpotCount].angle;
@@ -1824,7 +1824,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(20));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(20));
     exit;
   end;
 
@@ -1839,7 +1839,7 @@ begin
   end
   else
   begin // Blue bolt
-    P_SpawnMissile(actor, actor.target, Ord(MT_SOR2FX1));
+    TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_SOR2FX1));
   end;
 end;
 
@@ -1855,7 +1855,7 @@ var
 begin
   for i := 0 to 1 do
   begin
-    mo := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SOR2FXSPARK));
+    mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SOR2FXSPARK));
     mo.momx := (P_Random - P_Random) * 512;
     mo.momy := (P_Random - P_Random) * 512;
     mo.momz := FRACUNIT + (P_Random * 256);
@@ -1872,18 +1872,18 @@ var
   mo: Pmobj_t;
   fog: Pmobj_t;
 begin
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z - mobjinfo[Ord(MT_WIZARD)].height div 2, Ord(MT_WIZARD));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z - mobjinfo[Ord(MT_WIZARD)].height div 2, Ord(MT_WIZARD));
   if not P_TestMobjLocation(mo) then
   begin // Didn't fit
-    P_RemoveMobj(mo);
+    TMobjBaseRoutines.P_RemoveMobj(mo);
     exit;
   end;
   actor.momx := 0;
   actor.momy := 0;
   actor.momz := 0;
-  P_SetMobjState(actor, statenum_t(mobjinfo[actor._type].deathstate));
+  TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(mobjinfo[actor._type].deathstate));
   actor.flags := actor.flags and not MF_MISSILE;
-  fog := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_TFOG));
+  fog := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
 end;
 
@@ -1907,7 +1907,7 @@ class procedure THereticMonsterActions.A_Sor2DthLoop(actor: Pmobj_t);
 begin
   dec(actor.special1);
   if actor.special1 <> 0 then // JVAL check!
-    P_SetMobjState(actor, S_SOR2_DIE4);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_SOR2_DIE4);
 end;
 
 //==============================================================================
@@ -1987,7 +1987,7 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_stfpow));
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(4));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(4));
     if actor.target.player <> nil then // Squish the player
       Pplayer_t(actor.target.player).deltaviewheight := -16 * FRACUNIT;
   end;
@@ -2021,9 +2021,9 @@ begin
      (P_Random < 150) then
   begin // Charge attack
     // Don't call the state function right away
-    P_SetMobjStateNF(actor, S_MNTR_ATK4_1);
+    TMobjBaseRoutines.P_SetMobjStateNF(actor, S_MNTR_ATK4_1);
     actor.flags := actor.flags or MF_SKULLFLY;
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     angle := actor.angle shr ANGLETOFINESHIFT;
     actor.momx := FixedMul(MNTR_CHARGE_SPEED, finecosine[angle]);
     actor.momy := FixedMul(MNTR_CHARGE_SPEED, finesine[angle]);
@@ -2033,11 +2033,11 @@ begin
           (dist < 9 * 64 * FRACUNIT) and
           (P_Random < 220) then
   begin // Floor fire attack
-    P_SetMobjState(actor, S_MNTR_ATK3_1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_MNTR_ATK3_1);
     actor.special2 := 0;
   end
   else // Swing attack
-    A_FaceTarget(actor);
+    TEnemyBaseRoutines.A_FaceTarget(actor);
     // Don't need to call P_SetMobjState because the current state
     // falls through to the swing attack
 end;
@@ -2053,14 +2053,14 @@ var
 begin
   if actor.special1 <> 0 then // JVAL: maybe > 0, not <> 0
   begin
-    puff := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
+    puff := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
     puff.momz := 2 * FRACUNIT;
     dec(actor.special1);
   end
   else
   begin
     actor.flags := actor.flags and not MF_SKULLFLY;
-    P_SetMobjState(actor, statenum_t(actor.info.seestate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
   end;
 end;
 
@@ -2083,10 +2083,10 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_minat2));
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(5));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(5));
     exit;
   end;
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_MNTRFX1));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_MNTRFX1));
   if mo <> nil then
   begin
     TSoundRoutines.S_StartSound(mo, Ord(sfx_minat2));
@@ -2115,19 +2115,19 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(5));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(5));
     if actor.target.player <> nil then // Squish the player
       Pplayer_t(actor.target.player).deltaviewheight := -16 * FRACUNIT;
   end
   else
   begin
-    mo := P_SpawnMissile(actor, actor.target, Ord(MT_MNTRFX2));
+    mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_MNTRFX2));
     if mo <> nil then
       TSoundRoutines.S_StartSound(mo, Ord(sfx_minat1));
   end;
   if (P_Random < 192) and (actor.special2 = 0) then
   begin
-    P_SetMobjState(actor, S_MNTR_ATK3_4);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_MNTR_ATK3_4);
     actor.special2 := 1;
   end;
 end;
@@ -2146,10 +2146,10 @@ begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
   LY := actor.y + ((P_Random - P_Random) * 1024);
   LX := actor.x + ((P_Random - P_Random) * 1024);
-  mo := P_SpawnMobj(LX, LY, ONFLOORZ, Ord(MT_MNTRFX3));
+  mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, ONFLOORZ, Ord(MT_MNTRFX3));
   mo.target := actor.target;
   mo.momx := 1; // Force block checking
-  P_CheckMissileSpawn(mo);
+  TMobjBaseRoutines.P_CheckMissileSpawn(mo);
 end;
 
 //==============================================================================
@@ -2165,9 +2165,9 @@ begin
   A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    P_DamageMobj(actor.target, actor, actor, HITDICE(3))
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(3))
   else
-    P_SpawnMissile(actor, actor.target, Ord(MT_BEASTBALL));
+    TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_BEASTBALL));
 end;
 
 const
@@ -2198,10 +2198,10 @@ begin
   if target = nil then
     exit;
 
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(target, actor, actor, HITDICE(6));
+    TInteractionRoutines.P_DamageMobj(target, actor, actor, HITDICE(6));
     exit;
   end;
 
@@ -2213,18 +2213,18 @@ begin
   randAttack := P_Random;
   if randAttack < atkResolve1[dist] then
   begin // Ice ball
-    P_SpawnMissile(actor, target, Ord(MT_HEADFX1));
+    TMobjBaseRoutines.P_SpawnMissile(actor, target, Ord(MT_HEADFX1));
     TSoundRoutines.S_StartSound(actor, Ord(sfx_hedat2));
   end
   else if randAttack < atkResolve2[dist] then
   begin // Fire column
-    baseFire := P_SpawnMissile(actor, target, Ord(MT_HEADFX3));
+    baseFire := TMobjBaseRoutines.P_SpawnMissile(actor, target, Ord(MT_HEADFX3));
     if baseFire <> nil then
     begin
-      P_SetMobjState(baseFire, S_HEADFX3_4); // Don't grow
+      TMobjBaseRoutines.P_SetMobjState(baseFire, S_HEADFX3_4); // Don't grow
       for i := 0 to 4 do
       begin
-        fire := P_SpawnMobj(baseFire.x, baseFire.y, baseFire.z, Ord(MT_HEADFX3));
+        fire := TMobjBaseRoutines.P_SpawnMobj(baseFire.x, baseFire.y, baseFire.z, Ord(MT_HEADFX3));
         if i = 0 then
           TSoundRoutines.S_StartSound(actor, Ord(sfx_hedat1));
         fire.target := baseFire.target;
@@ -2234,13 +2234,13 @@ begin
         fire.momz := baseFire.momz;
         fire.damage := 0;
         fire.health := (i + 1) * 2;
-        P_CheckMissileSpawn(fire);
+        TMobjBaseRoutines.P_CheckMissileSpawn(fire);
       end;
     end;
   end
   else
   begin // Whirlwind
-    mo := P_SpawnMissile(actor, target, Ord(MT_WHIRLWIND));
+    mo := TMobjBaseRoutines.P_SpawnMissile(actor, target, Ord(MT_WHIRLWIND));
     if mo <> nil then
     begin
       mo.z := mo.z - 32 * FRACUNIT;
@@ -2265,7 +2265,7 @@ begin
     actor.momx := 0;
     actor.momy := 0;
     actor.momz := 0;
-    P_SetMobjState(actor, statenum_t(mobjinfo[actor._type].deathstate));
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(mobjinfo[actor._type].deathstate));
     actor.flags := actor.flags and not MF_MISSILE;
     exit;
   end;
@@ -2282,7 +2282,7 @@ begin
     if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
       exit;
 
-  P_SeekerMissile(actor, ANG1 * 10, ANG1 * 30);
+  TMobjBaseRoutines.P_SeekerMissile(actor, ANG1 * 10, ANG1 * 30);
 end;
 
 //==============================================================================
@@ -2298,7 +2298,7 @@ var
 begin
   for i := 0 to 7 do
   begin
-    shard := P_SpawnMobj(ice.x, ice.y, ice.z, Ord(MT_HEADFX2));
+    shard := TMobjBaseRoutines.P_SpawnMobj(ice.x, ice.y, ice.z, Ord(MT_HEADFX2));
     angle := i * ANG45;
     shard.target := ice.target;
     shard.angle := angle;
@@ -2306,7 +2306,7 @@ begin
     shard.momx := FixedMul(shard.info.speed, finecosine[angle]);
     shard.momy := FixedMul(shard.info.speed, finesine[angle]);
     shard.momz := -39321;
-    P_CheckMissileSpawn(shard);
+    TMobjBaseRoutines.P_CheckMissileSpawn(shard);
   end;
 end;
 
@@ -2322,7 +2322,7 @@ begin
   if fire.health = 0 then
   begin
     fire.damage := fire.info.damage;
-    P_SetMobjState(fire, S_HEADFX3_4);
+    TMobjBaseRoutines.P_SetMobjState(fire, S_HEADFX3_4);
   end;
 end;
 
@@ -2335,14 +2335,14 @@ class procedure TMonsterLocalActions.P_SnakeAttack(actor: Pmobj_t; missiletype: 
 begin
   if actor.target = nil then
   begin
-    P_SetMobjState(actor, S_SNAKE_WALK1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_SNAKE_WALK1);
     exit;
   end;
 
   A_AttackSound1(actor);
 
-  A_FaceTarget(actor);
-  P_SpawnMissile(actor, actor.target, missiletype);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
+  TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, missiletype);
 end;
 
 //==============================================================================
@@ -2382,7 +2382,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     damage := (P_Random mod 7) + 3;
-    P_DamageMobj(actor.target, actor, actor, damage);
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
 
@@ -2393,7 +2393,7 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.A_WizAtk1(actor: Pmobj_t);
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   actor.flags := actor.flags and not MF_SHADOW;
 end;
 
@@ -2404,7 +2404,7 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.A_WizAtk2(actor: Pmobj_t);
 begin
-  A_FaceTarget(actor);
+  TEnemyBaseRoutines.A_FaceTarget(actor);
   actor.flags := actor.flags or MF_SHADOW;
 end;
 
@@ -2428,11 +2428,11 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    P_DamageMobj(actor.target, actor, actor, HITDICE(4));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(4));
     exit;
   end;
 
-  mo := P_SpawnMissile(actor, actor.target, Ord(MT_WIZFX1));
+  mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_WIZFX1));
   if mo <> nil then
   begin
     momz := mo.momz;
@@ -2494,7 +2494,7 @@ begin
   if P_Random > chance then
     exit;
 
-  mo := P_SpawnMobj(source.x, source.y, source.z + (source.height div 2), _type);
+  mo := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + (source.height div 2), _type);
   mo.momx := (P_Random - P_Random) * 256;
   mo.momy := (P_Random - P_Random) * 256;
   mo.momz := FRACUNIT * 5 + (P_Random * 1024);
@@ -2578,7 +2578,7 @@ begin
         end;
     end;
     P_RadiusAttack(actor, actor.target, damage);
-    P_HitFloor(actor);
+    TMobjBaseRoutines.P_HitFloor(actor);
   end;
 end;
 
@@ -2605,7 +2605,7 @@ begin
 
   for i := 0 to count - 1 do
   begin
-    goo := P_SpawnMobj(actor.x, actor.y, actor.z + 48 * FRACUNIT, Ord(MT_PODGOO));
+    goo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + 48 * FRACUNIT, Ord(MT_PODGOO));
     goo.target := actor;
     goo.momx := (P_Random - P_Random) * 512;
     goo.momy := (P_Random - P_Random) * 512;
@@ -2651,14 +2651,14 @@ begin
 
   x := actor.x;
   y := actor.y;
-  mo := P_SpawnMobj(x, y, ONFLOORZ, Ord(MT_POD));
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, ONFLOORZ, Ord(MT_POD));
   if not P_CheckPosition(mo, x, y) then
   begin // Didn't fit
-    P_RemoveMobj(mo);
+    TMobjBaseRoutines.P_RemoveMobj(mo);
     exit;
   end;
 
-  P_SetMobjState(mo, S_POD_GROW1);
+  TMobjBaseRoutines.P_SetMobjState(mo, S_POD_GROW1);
   TCommonMovementActions.P_ThrustMobj(mo, LongWord(P_Random) * $1000000, $48000);
   TSoundRoutines.S_StartSound(mo, Ord(sfx_newpod));
   inc(actor.special1); // Increment generated pod count
@@ -2680,13 +2680,13 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if (mo.flags and MF_COUNTKILL <> 0) and (mo.health > 0) then
       begin
         mo.flags_ex := mo.flags_ex and not MF_EX_INVULNERABLE;
-        P_DamageMobj(mo, nil, nil, 10000);
+        TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
       end;
     end;
    think := think.next;
@@ -2752,7 +2752,7 @@ begin
     think := TTickState.ThinkerCap.next;
     while think <> @TTickState.ThinkerCap do
     begin
-      if @think._function.acp1 = @P_MobjThinker then
+      if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       begin
         mo2 := Pmobj_t(think);
         if (mo2 <> actor) and (mo2._type = actor._type) and (mo2.health > 0) then
@@ -2805,7 +2805,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 = @P_MobjThinker then
+    if @think._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       mo := Pmobj_t(think);
       if (mo <> actor) and (mo._type = actor._type) and (mo.health > 0) then // Found a living boss
@@ -2854,7 +2854,7 @@ begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
   LY := actor.y + ((P_Random and 31) - 16) * FRACUNIT;
   LX := actor.x + ((P_Random and 31) - 16) * FRACUNIT;
-  mo := P_SpawnMobj(LX, LY, Psubsector_t(actor.subsector).sector.floorheight, _type);
+  mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, Psubsector_t(actor.subsector).sector.floorheight, _type);
   if mo <> nil then // JVAL: should never happen
     mo.momz := FRACUNIT div 4;
 end;
@@ -2913,8 +2913,8 @@ begin
     exit;
   end;
 
-  mo := P_SpawnMobj(gizmo.x, gizmo.y, gizmo.z + 60 * FRACUNIT, Ord(MT_KEYGIZMOFLOAT));
-  P_SetMobjState(mo, state);
+  mo := TMobjBaseRoutines.P_SpawnMobj(gizmo.x, gizmo.y, gizmo.z + 60 * FRACUNIT, Ord(MT_KEYGIZMOFLOAT));
+  TMobjBaseRoutines.P_SetMobjState(mo, state);
 end;
 
 //==============================================================================
@@ -2942,7 +2942,7 @@ begin
   count := 1 + (P_Random mod 3);
   for i := 0 to count - 1 do
   begin
-    blast := P_SpawnMobj(volcano.x, volcano.y, volcano.z + 44 * FRACUNIT, Ord(MT_VOLCANOBLAST)); // MT_VOLCANOBLAST
+    blast := TMobjBaseRoutines.P_SpawnMobj(volcano.x, volcano.y, volcano.z + 44 * FRACUNIT, Ord(MT_VOLCANOBLAST)); // MT_VOLCANOBLAST
     if blast <> nil then // JVAL: should never happen
     begin
       blast.target := volcano;
@@ -2953,7 +2953,7 @@ begin
       blast.momy := FixedMul(FRACUNIT, finesine[angle]);
       blast.momz := $28000 + (P_Random * 1024);
       TSoundRoutines.S_StartSound(blast, Ord(sfx_volsht));
-      P_CheckMissileSpawn(blast);
+      TMobjBaseRoutines.P_CheckMissileSpawn(blast);
     end;
   end;
 end;
@@ -2979,7 +2979,7 @@ begin
   P_RadiusAttack(ball, ball.target, 25);
   for i := 0 to 3 do
   begin
-    tiny := P_SpawnMobj(ball.x, ball.y, ball.z, Ord(MT_VOLCANOTBLAST));
+    tiny := TMobjBaseRoutines.P_SpawnMobj(ball.x, ball.y, ball.z, Ord(MT_VOLCANOTBLAST));
     if tiny <> nil then // JVAL: Should never happen
     begin
       tiny.target := ball;
@@ -2989,7 +2989,7 @@ begin
       tiny.momx := FixedMul(45875, finecosine[angle]);
       tiny.momy := FixedMul(45875, finesine[angle]);
       tiny.momz := FRACUNIT + (P_Random * 512);
-      P_CheckMissileSpawn(tiny);
+      TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
     end;
   end;
 end;
@@ -3005,7 +3005,7 @@ var
   player: Pplayer_t;
 begin
   actor.flags := actor.flags and not MF_SOLID;
-  mo := P_SpawnMobj(actor.x, actor.y, actor.z + 48 * FRACUNIT, Ord(MT_BLOODYSKULL));
+  mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + 48 * FRACUNIT, Ord(MT_BLOODYSKULL));
   if mo <> nil then
   begin
     //mo.target = actor;
@@ -3035,7 +3035,7 @@ end;
 class procedure THereticMonsterActions.A_CheckSkullFloor(actor: Pmobj_t);
 begin
   if actor.z <= actor.floorz then
-    P_SetMobjState(actor, S_BLOODYSKULLX1);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_BLOODYSKULLX1);
 end;
 
 //==============================================================================
@@ -3046,7 +3046,7 @@ end;
 class procedure THereticMonsterActions.A_CheckSkullDone(actor: Pmobj_t);
 begin
   if actor.special2 = 666 then
-    P_SetMobjState(actor, S_BLOODYSKULLX2);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_BLOODYSKULLX2);
 end;
 
 //==============================================================================
@@ -3057,7 +3057,7 @@ end;
 class procedure THereticMonsterActions.A_CheckBurnGone(actor: Pmobj_t);
 begin
   if actor.special2 = 666 then
-    P_SetMobjState(actor, S_PLAY_FDTH20);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_PLAY_FDTH20);
 end;
 
 //==============================================================================

@@ -267,7 +267,7 @@ begin
     // STRIFE-TODO: mystery array of 90xx objects
   end
   else if P_GameValidThing(AThing._type) then // Do spawn all other stuff.
-    P_SpawnMapThing(AThing, AExtra);
+    TMobjBaseRoutines.P_SpawnMapThing(AThing, AExtra);
 end;
 
 procedure TStrifeLevelRules.AfterMapThingsSpawned;

@@ -576,7 +576,7 @@ begin
   end;
 
   spot := P_Random mod MaceSpotCount;
-  P_SpawnMobj(MaceSpots[spot].x, MaceSpots[spot].y, ONFLOORZ, Ord(MT_WMACE));
+  TMobjBaseRoutines.P_SpawnMobj(MaceSpots[spot].x, MaceSpots[spot].y, ONFLOORZ, Ord(MT_WMACE));
 end;
 
 //==============================================================================
@@ -605,7 +605,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
 end;
 
 //==============================================================================
@@ -677,9 +677,9 @@ begin
   until player.pendingweapon <> wp_nochange;
 
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-    P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate))
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate))
   else
-    P_SetPsprite(player, Ord(ps_weapon),  statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate));
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon),  statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -696,7 +696,7 @@ var
 begin
   if P_CheckAmmo(player) then
   begin
-    P_SetMobjState(player.mo, S_PLAY_ATK2);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_ATK2);
     if player.powers[Ord(pw_weaponlevel2)] <> 0 then
       weaponinfo := @wpnlev2info
     else
@@ -705,8 +705,8 @@ begin
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
-    P_NoiseAlert(player.mo, player.mo);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
     if (player.readyweapon = wp_gauntlets) and (player.refire = 0) then
      // Play the sound for the initial gauntlet attack
       TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gntuse));
@@ -730,7 +730,7 @@ begin
   // get out of attack state
   if (player.mo.state = @states[Ord(S_PLAY_ATK1)]) or
      (player.mo.state = @states[Ord(S_PLAY_ATK2)]) then
-    P_SetMobjState(player.mo, S_PLAY);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
 
   // Check for staff PL2 active sound
   if (player.readyweapon = wp_staff) and
@@ -748,7 +748,7 @@ begin
       newstate := statenum_t(wpnlev2info[Ord(player.readyweapon)].downstate)
     else
       newstate := statenum_t(wpnlev1info[Ord(player.readyweapon)].downstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
 
@@ -784,7 +784,7 @@ end;
 class procedure THereticWeaponActions.A_BeakRaise(player: Pplayer_t; psp: Ppspdef_t);
 begin
   psp.sy := WEAPONTOP;
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(player.readyweapon)].readystate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(player.readyweapon)].readystate));
 end;
 
 //****************************************************************************
@@ -951,7 +951,7 @@ begin
   else
     player.ammo[Ord(am_blaster)] := player.ammo[Ord(am_blaster)] - USE_BLSR_AMMO_2;
 
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_BLASTERFX1));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_BLASTERFX1));
 
   if mo <> nil then
     mo.thinker._function.acp2 := @TMobjRoutines.P_BlasterMobjThinker;
@@ -1039,9 +1039,9 @@ begin
   pmo := player.mo;
 
   if pmo.flags2 and MF2_FEETARECLIPPED <> 0 then
-    ball := P_SpawnMobj(pmo.x, pmo.y, pmo.z + 28 * FRACUNIT - FOOTCLIPSIZE, Ord(MT_MACEFX2))
+    ball := TMobjBaseRoutines.P_SpawnMobj(pmo.x, pmo.y, pmo.z + 28 * FRACUNIT - FOOTCLIPSIZE, Ord(MT_MACEFX2))
   else
-    ball := P_SpawnMobj(pmo.x, pmo.y, pmo.z + 28 * FRACUNIT, Ord(MT_MACEFX2));
+    ball := TMobjBaseRoutines.P_SpawnMobj(pmo.x, pmo.y, pmo.z + 28 * FRACUNIT, Ord(MT_MACEFX2));
 
   ball.momz := 2 * FRACUNIT + player.lookdir * 2048;
   angle := pmo.angle;
@@ -1052,7 +1052,7 @@ begin
   ball.momx := (pmo.momx div 2) + FixedMul(ball.info.speed, finecosine[angle]);
   ball.momy := (pmo.momy div 2) + FixedMul(ball.info.speed, finesine[angle]);
   TSoundRoutines.S_StartSound(ball, Ord(sfx_lobsht));
-  P_CheckMissileSpawn(ball);
+  TMobjBaseRoutines.P_CheckMissileSpawn(ball);
 end;
 
 //----------------------------------------------------------------------------
@@ -1118,9 +1118,9 @@ end;
 //==============================================================================
 class procedure THereticWeaponActions.A_MaceBallImpact(ball: Pmobj_t);
 begin
-  if (ball.z <= ball.floorz) and (P_HitFloor(ball) <> FLOOR_SOLID) then
+  if (ball.z <= ball.floorz) and (TMobjBaseRoutines.P_HitFloor(ball) <> FLOOR_SOLID) then
   begin // Landed in some sort of liquid
-    P_RemoveMobj(ball);
+    TMobjBaseRoutines.P_RemoveMobj(ball);
     exit;
   end;
 
@@ -1129,7 +1129,7 @@ begin
     ball.health := MAGIC_JUNK;
     ball.momz := (ball.momz * 192) div 256;
     ball.flags2 := ball.flags2 and not MF2_FLOORBOUNCE;
-    P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
+    TMobjBaseRoutines.P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
     TSoundRoutines.S_StartSound(ball, Ord(sfx_bounce));
   end
   else
@@ -1152,9 +1152,9 @@ var
   tiny: Pmobj_t;
   angle: angle_t;
 begin
-  if (ball.z <= ball.floorz) and (P_HitFloor(ball) <> FLOOR_SOLID) then
+  if (ball.z <= ball.floorz) and (TMobjBaseRoutines.P_HitFloor(ball) <> FLOOR_SOLID) then
   begin // Landed in some sort of liquid
-    P_RemoveMobj(ball);
+    TMobjBaseRoutines.P_RemoveMobj(ball);
     exit;
   end;
 
@@ -1169,9 +1169,9 @@ begin
   else
   begin // Bounce
     ball.momz := (ball.momz * 192) div 256;
-    P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
+    TMobjBaseRoutines.P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
 
-    tiny := P_SpawnMobj(ball.x, ball.y, ball.z, Ord(MT_MACEFX3));
+    tiny := TMobjBaseRoutines.P_SpawnMobj(ball.x, ball.y, ball.z, Ord(MT_MACEFX3));
     angle := ball.angle + ANG90;
     tiny.target := ball.target;
     tiny.angle := angle;
@@ -1179,9 +1179,9 @@ begin
     tiny.momx := (ball.momx div 2) + FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
     tiny.momy := (ball.momy div 2) + FixedMul(ball.momz - FRACUNIT, finesine[angle]);
     tiny.momz := ball.momz;
-    P_CheckMissileSpawn(tiny);
+    TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
 
-    tiny := P_SpawnMobj(ball.x, ball.y, ball.z, Ord(MT_MACEFX3));
+    tiny := TMobjBaseRoutines.P_SpawnMobj(ball.x, ball.y, ball.z, Ord(MT_MACEFX3));
     angle := ball.angle - ANG90;
     tiny.target := ball.target;
     tiny.angle := angle;
@@ -1189,7 +1189,7 @@ begin
     tiny.momx := (ball.momx div 2) + FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
     tiny.momy := (ball.momy div 2) + FixedMul(ball.momz - FRACUNIT, finesine[angle]);
     tiny.momz := ball.momz;
-    P_CheckMissileSpawn(tiny);
+    TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
   end;
 end;
 
@@ -1209,7 +1209,7 @@ begin
   else
     player.ammo[Ord(am_mace)] := player.ammo[Ord(am_mace)] - USE_MACE_AMMO_2;
 
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_MACEFX4));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_MACEFX4));
   if mo <> nil then
   begin
     mo.momx := mo.momx + player.mo.momx;
@@ -1235,9 +1235,9 @@ var
   angle: angle_t;
   newAngle: boolean;
 begin
-  if (ball.z <= ball.floorz) and (P_HitFloor(ball) <> FLOOR_SOLID) then
+  if (ball.z <= ball.floorz) and (TMobjBaseRoutines.P_HitFloor(ball) <> FLOOR_SOLID) then
   begin // Landed in some sort of liquid
-    P_RemoveMobj(ball);
+    TMobjBaseRoutines.P_RemoveMobj(ball);
     exit;
   end;
 
@@ -1280,7 +1280,7 @@ begin
       ball.momx := FixedMul(ball.info.speed, finecosine[angle]);
       ball.momy := FixedMul(ball.info.speed, finesine[angle]);
     end;
-    P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
+    TMobjBaseRoutines.P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
     TSoundRoutines.S_StartSound(ball, Ord(sfx_pstop));
   end
   else
@@ -1306,14 +1306,14 @@ var
 begin
   for i := 0 to 7 do
   begin
-    ripper := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_RIPPER));
+    ripper := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_RIPPER));
     angle := i * ANG45;
     ripper.target := actor.target;
     ripper.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
     ripper.momx := FixedMul(ripper.info.speed, finecosine[angle]);
     ripper.momy := FixedMul(ripper.info.speed, finesine[angle]);
-    P_CheckMissileSpawn(ripper);
+    TMobjBaseRoutines.P_CheckMissileSpawn(ripper);
   end;
 end;
 
@@ -1330,7 +1330,7 @@ var
 begin
   pmo := player.mo;
   player.ammo[Ord(am_crossbow)] := player.ammo[Ord(am_crossbow)] - USE_CBOW_AMMO_1;
-  P_SpawnPlayerMissile(pmo, Ord(MT_CRBOWFX1));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(pmo, Ord(MT_CRBOWFX1));
   TMobjRoutines.P_SPMAngle(pmo, Ord(MT_CRBOWFX3), pmo.angle - (ANG45 div 10));
   TMobjRoutines.P_SPMAngle(pmo, Ord(MT_CRBOWFX3), pmo.angle + (ANG45 div 10));
 end;
@@ -1352,7 +1352,7 @@ begin
   else
     player.ammo[Ord(am_crossbow)] := player.ammo[Ord(am_crossbow)] - USE_CBOW_AMMO_2;
 
-  P_SpawnPlayerMissile(pmo, Ord(MT_CRBOWFX2));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(pmo, Ord(MT_CRBOWFX2));
   TMobjRoutines.P_SPMAngle(pmo, Ord(MT_CRBOWFX2), pmo.angle - (ANG45 div 10));
   TMobjRoutines.P_SPMAngle(pmo, Ord(MT_CRBOWFX2), pmo.angle + (ANG45 div 10));
   TMobjRoutines.P_SPMAngle(pmo, Ord(MT_CRBOWFX3), pmo.angle - (ANG45 div 5));
@@ -1372,7 +1372,7 @@ var
 begin
   if P_Random > 50 then
   begin
-    spark := P_SpawnMobj(bolt.x, bolt.y, bolt.z, Ord(MT_CRBOWFX4));
+    spark := TMobjBaseRoutines.P_SpawnMobj(bolt.x, bolt.y, bolt.z, Ord(MT_CRBOWFX4));
     spark.x := spark.x + (P_Random - P_Random) * 1024;
     spark.y := spark.y + (P_Random - P_Random) * 1024;
   end;
@@ -1393,10 +1393,10 @@ begin
     exit;
 
   player.ammo[Ord(am_skullrod)] := player.ammo[Ord(am_skullrod)] - USE_SKRD_AMMO_1;
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_HORNRODFX1));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_HORNRODFX1));
   // Randomize the first frame
   if (mo <> nil) and (P_Random > 128) then
-    P_SetMobjState(mo, S_HRODFX1_2);
+    TMobjBaseRoutines.P_SetMobjState(mo, S_HRODFX1_2);
 end;
 
 //----------------------------------------------------------------------------
@@ -1417,14 +1417,14 @@ begin
   else
     player.ammo[Ord(am_skullrod)] := player.ammo[Ord(am_skullrod)] - USE_SKRD_AMMO_2;
 
-  P_SpawnPlayerMissile(player.mo, Ord(MT_HORNRODFX2));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_HORNRODFX2));
 
   // Use MissileMobj instead of the return value from
   // P_SpawnPlayerMissile because we need to give info to the mobj
   // even if it exploded immediately.
 
   if TGameSession.NetGame then // Multi-player game
-    MissileMobj.special2 := P_GetPlayerNum(player)
+    MissileMobj.special2 := TPlayerArtifactRoutines.P_GetPlayerNum(player)
   else // Always use red missiles in single player games
     MissileMobj.special2 := 2;
 
@@ -1443,7 +1443,7 @@ end;
 //==============================================================================
 class procedure THereticWeaponActions.A_SkullRodPL2Seek(actor: Pmobj_t);
 begin
-  P_SeekerMissile(actor, ANG1 * 10, ANG1 * 30);
+  TMobjBaseRoutines.P_SeekerMissile(actor, ANG1 * 10, ANG1 * 30);
 end;
 
 //----------------------------------------------------------------------------
@@ -1510,7 +1510,7 @@ begin
   dec(actor.health);
   if actor.health <= 0 then // JVAL: check!
   begin
-    P_SetMobjState(actor, S_NULL);
+    TMobjBaseRoutines.P_SetMobjState(actor, S_NULL);
     if TGameSession.NetGame then
       playerNum := actor.special2
     else
@@ -1534,12 +1534,12 @@ begin
 
   x := actor.x + ((P_Random and 127) - 64) * FRACUNIT;
   y := actor.y + ((P_Random and 127) - 64) * FRACUNIT;
-  mo := P_SpawnMobj(x, y, ONCEILINGZ, Ord(MT_RAINPLR1) + actor.special2);
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, ONCEILINGZ, Ord(MT_RAINPLR1) + actor.special2);
   mo.target := actor.target;
   mo.momx := 1; // Force collision detection
   mo.momz := -mo.info.speed;
   mo.special2 := actor.special2; // Transfer player number
-  P_CheckMissileSpawn(mo);
+  TMobjBaseRoutines.P_CheckMissileSpawn(mo);
   if actor.special1 and 31 = 0 then
     TSoundRoutines.S_StartSound(actor, Ord(sfx_ramrain));
 
@@ -1556,9 +1556,9 @@ end;
 class procedure THereticWeaponActions.A_RainImpact(actor: Pmobj_t);
 begin
   if actor.z > actor.floorz then
-    P_SetMobjState(actor, statenum_t(Ord(S_RAINAIRXPLR1_1) + actor.special2))
+    TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(Ord(S_RAINAIRXPLR1_1) + actor.special2))
   else if P_Random < 40 then
-    P_HitFloor(actor);
+    TMobjBaseRoutines.P_HitFloor(actor);
 end;
 
 //----------------------------------------------------------------------------
@@ -1585,7 +1585,7 @@ var
   angle: angle_t;
 begin
   player.ammo[Ord(am_phoenixrod)] := player.ammo[Ord(am_phoenixrod)] - USE_PHRD_AMMO_1;
-  P_SpawnPlayerMissile(player.mo, Ord(MT_PHOENIXFX1));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_PHOENIXFX1));
   //P_SpawnPlayerMissile(player.mo, MT_MNTRFX2);
   angle := player.mo.angle+ANG180;
   angle := angle shr ANGLETOFINESHIFT;
@@ -1605,14 +1605,14 @@ var
   puff: Pmobj_t;
   angle: angle_t;
 begin
-  P_SeekerMissile(actor, ANG1 * 5, ANG1 * 10);
-  puff := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
+  TMobjBaseRoutines.P_SeekerMissile(actor, ANG1 * 5, ANG1 * 10);
+  puff := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
   angle := actor.angle + ANG90;
   angle := angle shr ANGLETOFINESHIFT;
   puff.momx := FixedMul(85196, finecosine[angle]);
   puff.momy := FixedMul(85196, finesine[angle]);
   puff.momz := 0;
-  puff := P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
+  puff := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
   angle := actor.angle - ANG90;
   angle := angle shr ANGLETOFINESHIFT;
   puff.momx := FixedMul(85196, finecosine[angle]);
@@ -1652,7 +1652,7 @@ begin
   dec(player.flamecount);
   if player.flamecount = 0 then
   begin // Out of flame
-    P_SetPsprite(player, Ord(ps_weapon), S_PHOENIXATK2_4);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_PHOENIXATK2_4);
     player.refire := 0;
     exit;
   end;
@@ -1666,7 +1666,7 @@ begin
     z := z - FOOTCLIPSIZE;
 
   slope := (player.lookdir * FRACUNIT) div 173 + FRACUNIT div 10;
-  mo := P_SpawnMobj(x, y, z, Ord(MT_PHOENIXFX2));
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PHOENIXFX2));
   mo.target := pmo;
   mo.angle := angle;
   mo.momx := pmo.momx + FixedMul(mo.info.speed, finecosine[angle shr ANGLETOFINESHIFT]);
@@ -1675,7 +1675,7 @@ begin
   if(player.refire = 0) or (TTickState.LevelTime mod 38 = 0) then
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_phopow));
 
-  P_CheckMissileSpawn(mo);
+  TMobjBaseRoutines.P_CheckMissileSpawn(mo);
 end;
 
 //----------------------------------------------------------------------------
@@ -1770,7 +1770,7 @@ begin
 
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
   begin
-    P_GiveBody(player, damage div 2);
+    TInteractionRoutines.P_GiveBody(player, damage div 2);
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gntpow));
   end
   else
@@ -1817,18 +1817,18 @@ begin
   if player.cmd.buttons and BT_ATTACK <> 0 then
   begin // Chicken beak attack
     player.attackdown := true;
-    P_SetMobjState(player.mo, S_CHICPLAY_ATK1);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY_ATK1);
     if player.powers[Ord(pw_weaponlevel2)] <> 0 then
-      P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK2_1)
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK2_1)
     else
-      P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK1_1);
+      TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_BEAKATK1_1);
 
-    P_NoiseAlert(player.mo, player.mo);
+    TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
   end
   else
   begin
     if player.mo.state = @states[Ord(S_CHICPLAY_ATK1)] then  // Take out of attack state
-      P_SetMobjState(player.mo, S_CHICPLAY);
+      TMobjBaseRoutines.P_SetMobjState(player.mo, S_CHICPLAY);
     player.attackdown := false;
   end;
 end;
@@ -1845,7 +1845,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.readyweapon := wp_beak;
   player.psprites[Ord(ps_weapon)].sy := WEAPONTOP;
-  P_SetPsprite(player, Ord(ps_weapon), S_BEAKREADY);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_BEAKREADY);
 end;
 
 //---------------------------------------------------------------------------
@@ -1863,7 +1863,7 @@ begin
   player.pendingweapon := wp_nochange;
   player.readyweapon := weapon;
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(weapon)].upstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(wpnlev1info[Ord(weapon)].upstate));
 end;
 
 //==============================================================================

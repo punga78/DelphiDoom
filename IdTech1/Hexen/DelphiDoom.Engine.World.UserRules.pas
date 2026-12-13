@@ -232,7 +232,7 @@ var
   lookDelta: integer;
   palette: PByteArray;
 begin
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(player);
 
   onground := player.mo.z <= player.mo.floorz;
 
@@ -279,7 +279,7 @@ begin
 
   player.lookdir16 := player.lookdir * 16;
 
-  P_SlopesCalcHeight(player); // JVAL: Slopes
+  TPlayerThinkRoutines.P_SlopesCalcHeight(player); // JVAL: Slopes
 
   if (player.attacker <> nil) and (player.attacker <> player.mo) then
   begin
@@ -426,20 +426,20 @@ begin
   oldFlags := pmo.flags;
   oldFlags2 := pmo.flags2;
   oldBeast := pmo._type;
-  P_SetMobjState(pmo, S_FREETARGMOBJ);
+  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
 
-  playerNum := P_GetPlayerNum(player);
+  playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
 
   case PlayerClass[playerNum] of
 
     PCLASS_FIGHTER:
-      mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_FIGHTER));
+      mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_FIGHTER));
 
     PCLASS_CLERIC:
-      mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_CLERIC));
+      mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_CLERIC));
 
     PCLASS_MAGE:
-      mo := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_MAGE));
+      mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_MAGE));
 
   else
     begin
@@ -450,8 +450,8 @@ begin
 
   if not P_TestMobjLocation(mo) then
   begin // Didn't fit
-    P_RemoveMobj(mo);
-    mo := P_SpawnMobj(x, y, z, oldBeast);
+    TMobjBaseRoutines.P_RemoveMobj(mo);
+    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, oldBeast);
     mo.angle := angle;
     mo.health := player.health;
     mo.special1 := Ord(weapon);
@@ -495,7 +495,7 @@ begin
   player.mo := mo;
   player._class := PlayerClass[playerNum];
   angle := angle shr ANGLETOFINESHIFT;
-  fog := P_SpawnMobj(x + 20 * finecosine[angle],
+  fog := TMobjBaseRoutines.P_SpawnMobj(x + 20 * finecosine[angle],
                      y + 20 * finesine[angle],
                      z + TELEFOGHEIGHT,
                      Ord(MT_TFOG));
@@ -571,12 +571,12 @@ begin
 
   if player.playerstate = PST_DEAD then
   begin
-    P_DeathThink(player);
+    TPlayerThinkRoutines.P_DeathThink(player);
     exit;
   end;
 
-  P_PlayerHistoryNotify(player);  // JVAL: 20211224 - Notify player history
-  P_HandleFriendsNearMe(player);  // JVAL: 20220107 - Handle nearby friends
+  TPlayerTraceRoutines.P_PlayerHistoryNotify(player);  // JVAL: 20211224 - Notify player history
+  TFriendRoutines.P_HandleFriendsNearMe(player);  // JVAL: 20220107 - Handle nearby friends
 
   if player.jumpTics > 0 then
     dec(player.jumpTics);
@@ -591,18 +591,18 @@ begin
   end
   else
   begin
-    P_MovePlayer(player);
+    TPlayerThinkRoutines.P_MovePlayer(player);
     pmo := player.mo;
     if (player.powers[Ord(pw_speed)] > 0) and
        (TTickState.LevelTime and 1 = 0) and
        (TMapUtilRoutines.P_AproxDistance(pmo.momx, pmo.momy) > 12 * FRACUNIT) then
     begin
 
-      speedMo := P_SpawnMobj(pmo.x, pmo.y, pmo.z, Ord(MT_PLAYER_SPEED));
+      speedMo := TMobjBaseRoutines.P_SpawnMobj(pmo.x, pmo.y, pmo.z, Ord(MT_PLAYER_SPEED));
       if speedMo <> nil then
       begin
         speedMo.angle := pmo.angle;
-        playerNum := P_GetPlayerNum(player);
+        playerNum := TPlayerArtifactRoutines.P_GetPlayerNum(player);
         if player._class = PCLASS_FIGHTER then
         begin
           // The first type should be blue, and the
@@ -630,7 +630,7 @@ begin
     end;
   end;
 
-  P_SlopesCalcHeight(player); // JVAL: Slopes
+  TPlayerThinkRoutines.P_SlopesCalcHeight(player); // JVAL: Slopes
 
   // JVAL: 3d Floors
   sec := Psubsector_t(player.mo.subsector).sector;
@@ -640,7 +640,7 @@ begin
     if sectors[sec.midsec].special <> 0 then
       TSpecRoutines.P_PlayerInSpecialSector(player, @sectors[sec.midsec], sectors[sec.midsec].ceilingheight);  // JVAL: 3d Floors
 
-  floorType := P_GetThingFloorType(player.mo);
+  floorType := TMobjBaseRoutines.P_GetThingFloorType(player.mo);
   if floorType <> FLOOR_SOLID then
     TSpecRoutines.P_PlayerOnSpecialFlat(player, floorType);
 
@@ -692,7 +692,7 @@ begin
     end
     else if cmd.arti and AFLAG_SUICIDE <> 0 then
     begin
-      P_DamageMobj(player.mo, nil, nil, 10000);
+      TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10000);
     end;
     if artitype_t(cmd.arti) = NUMARTIFACTS then
     begin // use one of each artifact (except puzzle artifacts)
@@ -742,7 +742,7 @@ begin
     end;
   end;
   // Cycle psprites
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(player);
 
   // Other Counters
   if player.powers[Ord(pw_invulnerability)] > 0 then
@@ -947,7 +947,7 @@ class procedure TUserLocalRoutines.P_ArtiTeleportOther(player: Pplayer_t);
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_TELOTHER_FX1));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_TELOTHER_FX1));
   if mo <> nil then
     mo.target := player.mo;
 end;
@@ -1110,7 +1110,7 @@ begin
     x := victim.x + FixedMul(victim.radius + FRACUNIT, finecosine[ang]);
     y := victim.y + FixedMul(victim.radius + FRACUNIT, finesine[ang]);
     z := victim.z - victim.floorclip + _SHR1(victim.height);
-    mo := P_SpawnMobj(x, y, z, Ord(MT_BLASTEFFECT));
+    mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLASTEFFECT));
     if mo <> nil then
     begin
       mo.momx := victim.momx;
@@ -1153,12 +1153,12 @@ var
 begin
   pmo := player.mo;
   TSoundRoutines.S_StartSound(pmo, Ord(SFX_ARTIFACT_BLAST));
-  P_NoiseAlert(player.mo, player.mo);
+  TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
 
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 <> @P_MobjThinker then
+    if @think._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin // Not a mobj thinker
       think := think.next;
       continue;
@@ -1247,7 +1247,7 @@ begin
   think := TTickState.ThinkerCap.next;
   while think <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 <> @P_MobjThinker then
+    if @think._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin // Not a mobj thinker
       think := think.next;
       continue;
@@ -1291,7 +1291,7 @@ begin
       PCLASS_CLERIC:      // Radius heal
         begin
           amount := 50 + (P_Random mod 50);
-          if P_GiveBody(mo.player, amount) then
+          if TInteractionRoutines.P_GiveBody(mo.player, amount) then
           begin
             result := true;
             TSoundRoutines.S_StartSound(mo, Ord(SFX_MYSTICINCANT));
@@ -1339,7 +1339,7 @@ begin
     begin // Found match - try to use
       if P_UseArtifact(player, arti) then
       begin // Artifact was used - remove it from inventory
-        P_PlayerRemoveArtifact(player, i);
+        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(player, i);
         if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           if Ord(arti) < arti_firstpuzzitem then
@@ -1351,7 +1351,7 @@ begin
       end
       else if Ord(arti) < arti_firstpuzzitem then
       begin // Unable to use artifact, advance pointer
-        P_PlayerNextArtifact(player);
+        TPlayerArtifactRoutines.P_PlayerNextArtifact(player);
       end;
 
       exit;
@@ -1386,7 +1386,7 @@ begin
 
     arti_health:
       begin
-        if not P_GiveBody(player, p_quartzflaskhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_quartzflaskhealth) then
         begin
           result := false;
           exit;
@@ -1395,7 +1395,7 @@ begin
 
     arti_superhealth:
       begin
-        if not P_GiveBody(player, p_mysticurnhealth) then
+        if not TInteractionRoutines.P_GiveBody(player, p_mysticurnhealth) then
         begin
           result := false;
           exit;
@@ -1423,7 +1423,7 @@ begin
     arti_egg:
       begin
         mo := player.mo;
-        P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
+        TMobjBaseRoutines.P_SpawnPlayerMissile(mo, Ord(MT_EGGFX));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle + (ANG45 div 6));
         TMobjRoutines.P_SPMAngle(mo, Ord(MT_EGGFX), mo.angle - (ANG45 div 3));
@@ -1445,7 +1445,7 @@ begin
 
     arti_summon:
       begin
-        mo := P_SpawnPlayerMissile(player.mo, Ord(MT_SUMMON_FX));
+        mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SUMMON_FX));
         if mo <> nil then
         begin
           mo.target := player.mo;
@@ -1469,7 +1469,7 @@ begin
         angle := player.mo.angle shr ANGLETOFINESHIFT;
         if player._class = PCLASS_CLERIC then
         begin
-          mo := P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
                             player.mo.y + 24 * finesine[angle],
                             player.mo.z - player.mo.floorclip + 8 * FRACUNIT,
                             Ord(MT_POISONBAG));
@@ -1478,7 +1478,7 @@ begin
         end
         else if player._class = PCLASS_MAGE then
         begin
-          mo := P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x + 16 * finecosine[angle],
                             player.mo.y + 24 * finesine[angle],
                             player.mo.z - player.mo.floorclip + 8 * FRACUNIT,
                             Ord(MT_FIREBOMB));
@@ -1487,7 +1487,7 @@ begin
         end
         else // PCLASS_FIGHTER, obviously (also pig, not so obviously)
         begin
-          mo := P_SpawnMobj(player.mo.x,
+          mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x,
                             player.mo.y,
                             player.mo.z - player.mo.floorclip + 35 * FRACUNIT,
                             Ord(MT_THROWINGBOMB));
@@ -1501,7 +1501,7 @@ begin
             mo.momy := mo.momy + _SHR1(player.mo.momy);
             mo.target := player.mo;
             mo.tics := mo.tics - P_Random and 3;
-            P_CheckMissileSpawn(mo);
+            TMobjBaseRoutines.P_CheckMissileSpawn(mo);
           end;
         end;
       end;
@@ -1613,7 +1613,7 @@ class function TUserGameRules.ThrustMove(const player: Pplayer_t; const move: fi
 begin
   if (player.powers[Ord(pw_flight)] <> 0) and (player.mo.z > player.mo.floorz) then
     result := move
-  else if P_GetThingFloorType(player.mo) = FLOOR_ICE then // Friction_Low
+  else if TMobjBaseRoutines.P_GetThingFloorType(player.mo) = FLOOR_ICE then // Friction_Low
     result := move div 4
   else
     result := move;
@@ -1706,11 +1706,11 @@ begin
 
   if (cmd.forwardmove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle, cmd.forwardmove * 2048);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * 2048);
 
   if (cmd.sidemove <> 0) and
      (onground or (onair and (player.powers[Ord(pw_flight)] > 0)) or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0))) then
-    P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * 2048);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * 2048);
 
   // JVAL: Adjust speed while flying, bye-bye compatibility :(
   if onair and (player.mo.z > player.mo.floorz) then
@@ -1734,7 +1734,7 @@ begin
   if (cmd.forwardmove <> 0) or (cmd.sidemove <> 0) then
   begin
     if player.mo.state = @states[Ord(PStateNormal[Ord(player._class)])] then
-      P_SetMobjState(player.mo, PStateRun[Ord(player._class)]);
+      TMobjBaseRoutines.P_SetMobjState(player.mo, PStateRun[Ord(player._class)]);
   end;
 end;
 

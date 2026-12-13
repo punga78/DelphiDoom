@@ -39,7 +39,7 @@ procedure TEngineTeleportFogSpawner.SpawnFog(AX, AY, AZ: Integer; ASound: Boolea
 var
   fog: Pmobj_t;
 begin
-  fog := P_SpawnMobj(AX, AY, AZ, Ord(MT_TFOG));
+  fog := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, Ord(MT_TFOG));
   if ASound then
 {$IFDEF HEXEN}
     TSoundRoutines.S_StartSound(fog, Ord(SFX_TELEPORT));

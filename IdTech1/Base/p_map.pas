@@ -426,7 +426,7 @@ begin
     exit;
   end;
 
-  P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, 10000);
+  TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, 10000);
 
   result := true;
 end;
@@ -811,7 +811,7 @@ begin
     if TMapGameRules.PicksUpOnContact then
     begin
       // can remove thing
-      P_TouchSpecialThing(thing, TMapCheck.Thing);
+      TInteractionRoutines.P_TouchSpecialThing(thing, TMapCheck.Thing);
     end;
     result := not solid;
   end
@@ -1144,23 +1144,23 @@ begin
   else if TMapGameRules.HasLowGravity(mo) then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 8) * 2
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 2
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 8;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 8;
   end
   else if mo.flags and MF_NOGRAVITY = 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -P_GetMobjGravity(mo) * 2
+      mo.momz := -TGravityRoutines.P_GetMobjGravity(mo) * 2
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo);
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo);
   end
   else if mo.flags2_ex and MF2_EX_MEDIUMGRAVITY <> 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 8) * 4
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 4
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 4;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 4;
   end;
 
   if mo.z + mo.height > mo.ceilingz then
@@ -2079,7 +2079,7 @@ var
           zoffs := (li.backsector.ceilingheight - z) * P_Random div 256;
           if zoffs > dist div 2 then
             zoffs := dist div 2;
-          P_SpawnPuff(x, y, z + zoffs);
+          TMobjBaseRoutines.P_SpawnPuff(x, y, z + zoffs);
           P_RestoreRandom;
           result := false;
           exit;
@@ -2383,7 +2383,7 @@ begin
     exit;
   end;
   mobj.target := TMapUse.Thing;
-  P_SetMobjState(mobj, statenum_t(mobj.info.interactstate));
+  TMobjBaseRoutines.P_SetMobjState(mobj, statenum_t(mobj.info.interactstate));
   p := TMapUse.Thing.player;
   if p <> nil then
     if G_PlayingEngineVersion >= VERSION207 then
@@ -2541,7 +2541,7 @@ begin
   if TSightRoutines.P_CheckSight(thing, TMapBlast.Spot) then
   begin
     // must be in direct path
-    P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapGameRules.BlastDamage(thing, TMapBlast.Damage, dist));
+    TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapGameRules.BlastDamage(thing, TMapBlast.Damage, dist));
   end;
 
   result := true;
@@ -2714,14 +2714,14 @@ begin
   begin
     // must be in direct path
     if TMapBlast.Radius = 0 then
-      P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapBlast.Damage)
+      TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapBlast.Damage)
     else
     begin
       cl := FixedDiv((TMapBlast.Radius - dist) * FRACUNIT, TMapBlast.Radius * FRACUNIT);
       damage := FixedInt(FixedMul(TMapBlast.Damage * FRACUNIT, cl));
       if damage < 1 then
         damage := 1;
-      P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, damage);
+      TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, damage);
     end;
   end;
 
@@ -2814,7 +2814,7 @@ begin
   // crunch dropped items
   if TMapGameRules.IsDroppedItem(thing) then
   begin
-    P_RemoveMobj(thing);
+    TMobjBaseRoutines.P_RemoveMobj(thing);
 
     // keep checking
     result := true;
@@ -2832,7 +2832,7 @@ begin
 
   if TMapCheck.CrushChange and (TTickState.LevelTime and 3 = 0) then
   begin
-    P_DamageMobj(thing, nil, nil, TMapGameRules.CrushDamage);
+    TInteractionRoutines.P_DamageMobj(thing, nil, nil, TMapGameRules.CrushDamage);
 
     TMapGameRules.CrushBlood(thing);
   end;

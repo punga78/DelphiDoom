@@ -167,14 +167,14 @@ begin
   if thing.flags2_ex and  MF2_EX_FLOORCLIP <> 0 then
   begin
     if (thing.z = thing.floorz) and
-       (P_GetThingFloorType(thing) > FLOOR_SOLID) then
+       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
       thing.floorclip := FOOTCLIPSIZE
     else
       thing.floorclip := 0;
   end;
 {$ENDIF}
 {$IFDEF HERETIC}
-  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (P_GetThingFloorType(thing) <> FLOOR_SOLID) then
+  if (thing.flags2 and MF2_FOOTCLIP <> 0) and (TMobjBaseRoutines.P_GetThingFloorType(thing) <> FLOOR_SOLID) then
     thing.flags2 := thing.flags2 or MF2_FEETARECLIPPED
   else if thing.flags2 and MF2_FEETARECLIPPED <> 0 then
     thing.flags2 := thing.flags2 and not MF2_FEETARECLIPPED;
@@ -183,7 +183,7 @@ begin
   if thing.flags2 and MF2_FLOORCLIP <> 0 then
   begin
     if (thing.z = thing.floorz) and
-       (P_GetThingFloorType(thing) > FLOOR_SOLID) then
+       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
       thing.floorclip := FOOTCLIPSIZE
     else
       thing.floorclip := 0;
@@ -193,7 +193,7 @@ begin
   if thing.flags and  MF_FEETCLIPPED <> 0 then
   begin
     if (thing.z = thing.floorz) and
-       (P_GetThingFloorType(thing) > FLOOR_SOLID) then
+       (TMobjBaseRoutines.P_GetThingFloorType(thing) > FLOOR_SOLID) then
       thing.floorclip := FOOTCLIPSIZE
     else
       thing.floorclip := 0;

@@ -109,7 +109,7 @@ end;
 
 procedure TCoopRebornHost.Spawn(const AIndex: Integer);
 begin
-  P_SpawnPlayer(@playerstarts[FRebornPosition^, AIndex], @uplayerstarts[FRebornPosition^, AIndex]);
+  TMobjBaseRoutines.P_SpawnPlayer(@playerstarts[FRebornPosition^, AIndex], @uplayerstarts[FRebornPosition^, AIndex]);
 end;
 
 procedure TCoopRebornHost.SetSpotType(const AIndex, AType: Integer);

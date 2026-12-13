@@ -356,7 +356,7 @@ begin
       if TUserRoutines.P_UseArtifact(player, arti) then
       begin
         // A puzzle item was found for the line
-        P_PlayerRemoveArtifact(player, i);
+        TPlayerArtifactRoutines.P_PlayerRemoveArtifact(player, i);
         if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
         begin
           if Ord(arti) < arti_firstpuzzitem then
@@ -653,9 +653,9 @@ begin
     73: // Damage Mobj
       begin
         if args[0] <> 0 then
-          P_DamageMobj(mo, nil, nil, args[0])
+          TInteractionRoutines.P_DamageMobj(mo, nil, nil, args[0])
         else  // If arg1 is zero, then guarantee a kill
-          P_DamageMobj(mo, nil, nil, 10000);
+          TInteractionRoutines.P_DamageMobj(mo, nil, nil, 10000);
         result := true;
       end;
 
@@ -950,42 +950,42 @@ begin
 
     201, 202, 203: // Scroll_North_xxx
       begin
-        P_Thrust(player, ANG90, pushTab[sector.special - 201]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG90, pushTab[sector.special - 201]);
       end;
 
     204, 205, 206: // Scroll_East_xxx
       begin
-        P_Thrust(player, 0, pushTab[sector.special - 204]);
+        TPlayerThinkRoutines.P_Thrust(player, 0, pushTab[sector.special - 204]);
       end;
 
     207, 208, 209: // Scroll_South_xxx
       begin
-        P_Thrust(player, ANG270, pushTab[sector.special - 207]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG270, pushTab[sector.special - 207]);
       end;
 
     210, 211, 212: // Scroll_West_xxx
       begin
-        P_Thrust(player, ANG180, pushTab[sector.special - 210]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG180, pushTab[sector.special - 210]);
       end;
 
     213, 214, 215: // Scroll_NorthWest_xxx
       begin
-        P_Thrust(player, ANG90 + ANG45, pushTab[sector.special - 213]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG90 + ANG45, pushTab[sector.special - 213]);
       end;
 
     216, 217, 218: // Scroll_NorthEast_xxx
       begin
-        P_Thrust(player, ANG45, pushTab[sector.special - 216]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG45, pushTab[sector.special - 216]);
       end;
 
     219, 220, 221: // Scroll_SouthEast_xxx
       begin
-        P_Thrust(player, ANG270 + ANG45, pushTab[sector.special - 219]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG270 + ANG45, pushTab[sector.special - 219]);
       end;
 
     222, 223, 224: // Scroll_SouthWest_xxx
       begin
-        P_Thrust(player, ANG180 + ANG45, pushTab[sector.special - 222]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG180 + ANG45, pushTab[sector.special - 222]);
       end;
 
     40, 41, 42, 43, 44, 45,
@@ -1023,7 +1023,7 @@ begin
   begin
     if TTickState.LevelTime and 31 = 0 then
     begin
-      P_DamageMobj(player.mo, @LavaInflictor, nil, 10);
+      TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 10);
       TSoundRoutines.S_StartSound(player.mo, Ord(SFX_LAVA_SIZZLE));
     end;
   end;

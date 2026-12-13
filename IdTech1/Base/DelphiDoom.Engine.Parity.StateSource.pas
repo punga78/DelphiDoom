@@ -433,7 +433,7 @@ begin
     if not TTickRoutines.P_ThinkerIsRemoved(LThinker) then
     begin
       Inc(LThinkerCount);
-      if @LThinker._function.acp1 = @P_MobjThinker then
+      if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       begin
         FMobjIndexes.Add(LThinker, LMobjCount);
         FKeys.Add(LThinker, Pmobj_t(LThinker).key);
@@ -448,7 +448,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if not TTickRoutines.P_ThinkerIsRemoved(LThinker) and (@LThinker._function.acp1 = @P_MobjThinker) then
+    if not TTickRoutines.P_ThinkerIsRemoved(LThinker) and (@LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker) then
     begin
       FSink.BeginObject(FMobjCategory, LIndex);
       FFieldIndex := 0;

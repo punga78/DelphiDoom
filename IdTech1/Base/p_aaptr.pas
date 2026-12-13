@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_aaptr;
+
+{$I Doom32.inc}
 
 interface
 
@@ -74,33 +74,25 @@ const
   PTROP_UNSAFEMASTER = 2;
   PTROP_NOSAFEGUARDS = PTROP_UNSAFETARGET or PTROP_UNSAFEMASTER;
 
-//==============================================================================
-//
-// COPY_AAPTR
-//
-//==============================================================================
-function COPY_AAPTR(const origin: Pmobj_t; const selector: integer): Pmobj_t;
-
-//==============================================================================
-//
-// ASSIGN_AAPTR
-//
-//==============================================================================
-procedure ASSIGN_AAPTR(const toActor: Pmobj_t; const toSlot: integer; const ptr: Pmobj_t; const flags: integer);
-
-//==============================================================================
-//
-// VerifyTargetChain
-//
-//==============================================================================
-procedure VerifyTargetChain(const self: Pmobj_t);
-
-//==============================================================================
-//
-// VerifyMasterChain
-//
-//==============================================================================
-procedure VerifyMasterChain(const self: Pmobj_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TActorPointerRoutines = class sealed
+  strict private
+    class function AAPTR_RESOLVE_PLAYERNUM(const APlayernum: integer): Pmobj_t; static;
+  public
+    /// <summary>The mobj that a DECORATE actor pointer selector points to</summary>
+    class function COPY_AAPTR(const AOrigin: Pmobj_t; const ASelector: integer): Pmobj_t; static;
+    /// <summary>Assigns an actor pointer of a mobj (DECORATE)</summary>
+    class procedure ASSIGN_AAPTR(const AToActor: Pmobj_t; const AToSlot: integer; const APtr: Pmobj_t; const AFlags: integer); static;
+    /// <summary>Breaks a loop in the chain of the targets</summary>
+    class procedure VerifyTargetChain(const AActor: Pmobj_t); static;
+    /// <summary>Breaks a loop in the chain of the masters</summary>
+    class procedure VerifyMasterChain(const AActor: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -117,16 +109,16 @@ uses
 // AAPTR_RESOLVE_PLAYERNUM
 //
 //==============================================================================
-function AAPTR_RESOLVE_PLAYERNUM(const playernum: integer): Pmobj_t;
+class function TActorPointerRoutines.AAPTR_RESOLVE_PLAYERNUM(const APlayernum: integer): Pmobj_t;
 begin
-  if not IsIntegerInRange(playernum, 0, MAXPLAYERS - 1) then
+  if not IsIntegerInRange(APlayernum, 0, MAXPLAYERS - 1) then
   begin
     result := nil;
     exit;
   end;
 
-  if TGameSession.PlayerInGame[playernum] then
-    result := TGameSession.Players[playernum].mo
+  if TGameSession.PlayerInGame[APlayernum] then
+    result := TGameSession.Players[APlayernum].mo
   else
     result := nil;
 end;
@@ -136,31 +128,31 @@ end;
 // COPY_AAPTR
 //
 //==============================================================================
-function COPY_AAPTR(const origin: Pmobj_t; const selector: integer): Pmobj_t;
+class function TActorPointerRoutines.COPY_AAPTR(const AOrigin: Pmobj_t; const ASelector: integer): Pmobj_t;
 var
-  i: integer;
+  LI: integer;
 begin
-  if selector = AAPTR_DEFAULT then
+  if ASelector = AAPTR_DEFAULT then
   begin
-    result := origin;
+    result := AOrigin;
     exit;
   end;
 
-  if origin <> nil then
+  if Assigned(AOrigin) then
   begin
-    if origin.player <> nil then
+    if Assigned(AOrigin.player) then
     begin
-      case selector and AAPTR_PLAYER_SELECTORS of
+      case ASelector and AAPTR_PLAYER_SELECTORS of
       AAPTR_PLAYER_GETTARGET:
         begin
-          TCommonAttackActions.P_BulletSlope(origin);
+          TCommonAttackActions.P_BulletSlope(AOrigin);
           result := TMapAim.LineTarget;
           exit;
         end;
       AAPTR_PLAYER_GETCONVERSATION:
         begin
 {$IFDEF STRIFE}
-          result := Pplayer_t(origin.player).lastdialogtalker;
+          result := Pplayer_t(AOrigin.player).lastdialogtalker;
 {$ELSE}
           result := nil;
 {$ENDIF}
@@ -170,43 +162,43 @@ begin
     end;
   end;
 
-  case selector and AAPTR_GENERAL_SELECTORS of
+  case ASelector and AAPTR_GENERAL_SELECTORS of
   AAPTR_TARGET:
     begin
-      result := origin.target;
+      result := AOrigin.target;
       exit;
     end;
   AAPTR_MASTER:
     begin
-      result := origin.master;
+      result := AOrigin.master;
       exit;
     end;
   AAPTR_TRACER:
     begin
-      result := origin.tracer;
+      result := AOrigin.tracer;
       exit;
     end;
   AAPTR_FRIENDPLAYER:
     begin
-      if origin.player <> nil then
+      if Assigned(AOrigin.player) then
         if TGameSession.NetGame and (TGameSession.DeathMatch = 0) then
-          for i := 0 to MAXPLAYERS - 1 do
-            if TGameSession.PlayerInGame[i] then
-              if origin.player <> @TGameSession.Players[i] then
+          for LI := 0 to MAXPLAYERS - 1 do
+            if TGameSession.PlayerInGame[LI] then
+              if AOrigin.player <> @TGameSession.Players[LI] then
               begin
-                result := TGameSession.Players[i].mo;
+                result := TGameSession.Players[LI].mo;
                 exit;
               end;
 
 {$IFDEF STRIFE}
-      if (origin.flags and MF_ALLY <> 0) or (origin.flags2_ex and MF2_EX_FRIEND <> 0) then
+      if (AOrigin.flags and MF_ALLY <> 0) or (AOrigin.flags2_ex and MF2_EX_FRIEND <> 0) then
 {$ELSE}
-      if origin.flags2_ex and MF2_EX_FRIEND <> 0 then
+      if AOrigin.flags2_ex and MF2_EX_FRIEND <> 0 then
 {$ENDIF}
-        for i := 0 to MAXPLAYERS - 1 do
-          if TGameSession.PlayerInGame[i] then
+        for LI := 0 to MAXPLAYERS - 1 do
+          if TGameSession.PlayerInGame[LI] then
           begin
-            result := TGameSession.Players[i].mo;
+            result := TGameSession.Players[LI].mo;
             exit;
           end;
 
@@ -215,13 +207,13 @@ begin
     end;
   AAPTR_GET_LINETARGET:
     begin
-      TCommonAttackActions.P_BulletSlope(origin);
+      TCommonAttackActions.P_BulletSlope(AOrigin);
       result := TMapAim.LineTarget;
       exit;
     end;
   end;
 
-  case selector and AAPTR_STATIC_SELECTORS of
+  case ASelector and AAPTR_STATIC_SELECTORS of
     AAPTR_PLAYER1:
       begin
         result := AAPTR_RESOLVE_PLAYERNUM(0);
@@ -269,7 +261,7 @@ begin
       end;
   end;
 
-  result := origin;
+  result := AOrigin;
 end;
 
 //==============================================================================
@@ -277,40 +269,40 @@ end;
 // VerifyTargetChain
 //
 //==============================================================================
-procedure VerifyTargetChain(const self: Pmobj_t);
+class procedure TActorPointerRoutines.VerifyTargetChain(const AActor: Pmobj_t);
 var
-  origin, next, compare: Pmobj_t;
+  LOrigin, LNext, LCompare: Pmobj_t;
 begin
-  if (self = nil) or (self.flags and MF_MISSILE = 0) then
+  if (not Assigned(AActor)) or (AActor.flags and MF_MISSILE = 0) then
     exit;
 
-  origin := self;
-  next := origin.target;
+  LOrigin := AActor;
+  LNext := LOrigin.target;
 
   // origin: the most recent actor that has been verified as appearing only once
   // next: the next actor to be verified; will be "origin" in the next iteration
 
-  while (next <> nil) and (next.flags and MF_MISSILE <> 0) do // we only care when there are missiles involved
+  while (Assigned(LNext)) and (LNext.flags and MF_MISSILE <> 0) do // we only care when there are missiles involved
   begin
-    compare := self;
+    LCompare := AActor;
     // every new actor must prove not to be the first actor in the chain, or any subsequent actor
     // any actor up to and including "origin" has only appeared once
     while true do
     begin
-      if compare = next then
+      if LCompare = LNext then
       begin
         // if any of the actors from self to (inclusive) origin match the next actor,
         // self has reached/created a loop
-        self.target := nil;
+        AActor.target := nil;
         exit;
       end;
-      if compare = origin then
+      if LCompare = LOrigin then
         break; // when "compare" = origin, we know that the next actor is, and should be "next"
-      compare := compare.target;
+      LCompare := LCompare.target;
     end;
 
-    origin := next;
-    next := next.target;
+    LOrigin := LNext;
+    LNext := LNext.target;
   end;
 end;
 
@@ -319,32 +311,32 @@ end;
 // VerifyMasterChain
 //
 //==============================================================================
-procedure VerifyMasterChain(const self: Pmobj_t);
+class procedure TActorPointerRoutines.VerifyMasterChain(const AActor: Pmobj_t);
 var
-  origin, next, compare: Pmobj_t;
+  LOrigin, LNext, LCompare: Pmobj_t;
 begin
   // See VerifyTargetChain for detailed comments.
-  if self = nil then
+  if not Assigned(AActor) then
     exit;
-  origin := self;
-  next := origin.master;
-  while next <> nil do  // We always care (See "VerifyTargetChain")
+  LOrigin := AActor;
+  LNext := LOrigin.master;
+  while Assigned(LNext) do  // We always care (See "VerifyTargetChain")
   begin
-    compare := self;
+    LCompare := AActor;
     while true do
     begin
-      if compare = next then
+      if LCompare = LNext then
       begin
-        self.master := nil;
+        AActor.master := nil;
         exit;
       end;
-      if compare = origin then
+      if LCompare = LOrigin then
         break;
-      compare := compare.master;
+      LCompare := LCompare.master;
     end;
 
-    origin := next;
-    next := next.master;
+    LOrigin := LNext;
+    LNext := LNext.master;
   end;
 end;
 
@@ -353,22 +345,22 @@ end;
 // ASSIGN_AAPTR
 //
 //==============================================================================
-procedure ASSIGN_AAPTR(const toActor: Pmobj_t; const toSlot: integer; const ptr: Pmobj_t; const flags: integer);
+class procedure TActorPointerRoutines.ASSIGN_AAPTR(const AToActor: Pmobj_t; const AToSlot: integer; const APtr: Pmobj_t; const AFlags: integer);
 begin
-  case toSlot of
+  case AToSlot of
   AAPTR_TARGET:
     begin
-      toActor.target := ptr;
-      if flags and PTROP_UNSAFETARGET = 0 then
-        VerifyTargetChain(toActor);
+      AToActor.target := APtr;
+      if AFlags and PTROP_UNSAFETARGET = 0 then
+        VerifyTargetChain(AToActor);
     end;
   AAPTR_MASTER:
     begin
-      toActor.master := ptr;
-      if flags and PTROP_UNSAFEMASTER = 0 then
-        VerifyMasterChain(toActor);
+      AToActor.master := APtr;
+      if AFlags and PTROP_UNSAFEMASTER = 0 then
+        VerifyMasterChain(AToActor);
     end;
-  AAPTR_TRACER: toActor.tracer := ptr;
+  AAPTR_TRACER: AToActor.tracer := APtr;
   end;
 end;
 

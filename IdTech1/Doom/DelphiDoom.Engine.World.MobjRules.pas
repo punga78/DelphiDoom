@@ -441,7 +441,7 @@ begin
         end;
 
       // villsa [STRIFE] get terrain type
-      if P_GetThingFloorType(mo) <> FLOOR_SOLID then
+      if TMobjBaseRoutines.P_GetThingFloorType(mo) <> FLOOR_SOLID then
         mo.flags3_ex := mo.flags3_ex and not MF3_EX_FLOORBOUNCE;
     end;
 
@@ -481,7 +481,7 @@ begin
     momomz := mo.momz;
     if mo.momz < 0 then
     begin
-      if (player <> nil) and (mo.momz < -P_GetMobjGravity(mo) * 8) then
+      if (player <> nil) and (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) then
       begin
         // Squat down.
         // Decrease viewheight for a moment
@@ -504,7 +504,7 @@ begin
 
     if mo.z - momomz > mo.floorz then
     begin // Spawn splashes, etc.
-      P_HitFloor(mo);
+      TMobjBaseRoutines.P_HitFloor(mo);
     end;
 
     mo.z := mo.floorz;
@@ -516,14 +516,14 @@ begin
     if (mo.flags and MF_MISSILE <> 0) and (mo.flags and MF_NOCLIP = 0) and
        not (TPhysicsExtension.Enabled and TPhysicsExtension.Bouncing) then
     begin
-      P_ExplodeMissile(mo);
+      TMobjBaseRoutines.P_ExplodeMissile(mo);
       exit;
     end;
 
     if (mo.info.crashstate > 0) and
        (mo.flags and MF_CORPSE <> 0) then
     begin
-      P_SetMobjState(mo, statenum_t(mo.info.crashstate));
+      TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.info.crashstate));
       exit;
     end;
 
@@ -543,7 +543,7 @@ begin
   player := Pplayer_t(mo.player);
   if mo.flags and MF_NOGRAVITY = 0 then
   begin
-    grav := P_GetMobjGravity(mo);
+    grav := TGravityRoutines.P_GetMobjGravity(mo);
     // JVAL
     // Low gravity cheat
     if player <> nil then
@@ -608,7 +608,7 @@ begin
     if (mo.flags and MF_MISSILE <> 0) and (mo.flags and MF_NOCLIP = 0) and
        not (TPhysicsExtension.Enabled and TPhysicsExtension.Bouncing) then
     begin
-      P_ExplodeMissile(mo);
+      TMobjBaseRoutines.P_ExplodeMissile(mo);
       exit;
     end;
 end;
@@ -631,9 +631,9 @@ end;
 class function TMobjGameRules.RespawnOldFog(mobj: Pmobj_t): Pmobj_t;
 begin
   if G_PlayingEngineVersion >= VERSION122 then
-    result := P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(MT_TFOG))  // JVAL: 3d floors
+    result := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(MT_TFOG))  // JVAL: 3d floors
   else
-    result := P_SpawnMobj(mobj.x, mobj.y, Psubsector_t(mobj.subsector).sector.floorheight, Ord(MT_TFOG));
+    result := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, Psubsector_t(mobj.subsector).sector.floorheight, Ord(MT_TFOG));
 end;
 
 //==============================================================================
@@ -787,7 +787,7 @@ begin
     begin
       playerstarts[mthing._type - 1] := mthing^;
       if TGameSession.DeathMatch = 0 then
-        spawned := P_SpawnPlayer(mthing, uthing)
+        spawned := TMobjBaseRoutines.P_SpawnPlayer(mthing, uthing)
       else
         spawned := nil;
       result := True;
@@ -850,7 +850,7 @@ var
 begin
   z := z + _SHL(P_Random - P_Random, 10);
 
-  th := P_SpawnMobj(x, y, z, Ord(MT_PUFF));
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PUFF));
   th.momz := FRACUNIT;
   th.tics := th.tics - (P_Random and 3);
 
@@ -859,7 +859,7 @@ begin
 
   // don't make punches spark on the wall
   if TMapAim.AttackRange = MELEERANGE then
-    P_SetMobjState(th, S_PUFF3);
+    TMobjBaseRoutines.P_SetMobjState(th, S_PUFF3);
 end;
 
 
@@ -874,7 +874,7 @@ var
 begin
   z := z + _SHL(N_Random - N_Random, 10);
 
-  th := P_SpawnMobj(x, y, z, MT_GREENBLOOD);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_GREENBLOOD);
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (N_Random and 3);
 
@@ -901,7 +901,7 @@ var
 begin
   z := z + _SHL(N_Random - N_Random, 10);
 
-  th := P_SpawnMobj(x, y, z, MT_BLUEBLOOD);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_BLUEBLOOD);
   th.momz := FRACUNIT * 2;
   th.tics := th.tics - (N_Random and 3);
 
@@ -936,11 +936,11 @@ end;
 class function TMobjGameRules.MissileOrigin(source: Pmobj_t; _type: integer): Pmobj_t;
 begin
   if source.info.missileheight = 0 then
-    result := P_SpawnMobj(source.x, source.y, source.z + 4 * 8 * FRACUNIT, _type)
+    result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + 4 * 8 * FRACUNIT, _type)
   else if source.info.missileheight < FRACUNIT div 2 then
-    result := P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight * FRACUNIT, _type)
+    result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight * FRACUNIT, _type)
   else
-    result := P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight, _type);
+    result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + source.info.missileheight, _type);
 end;
 
 //==============================================================================
@@ -1061,7 +1061,7 @@ end;
 
 class function TMobjGameRules.SetMobjStateNF(mobj: Pmobj_t; state: statenum_t): boolean;
 begin
-  result := P_DoSetMobjState(mobj, state, false);
+  result := TMobjBaseRoutines.P_DoSetMobjState(mobj, state, false);
 end;
 
 class function TMobjGameRules.DeathState(mo: Pmobj_t): statenum_t;
@@ -1109,7 +1109,7 @@ class procedure TMobjGameRules.SpawnItemFog(x, y, z: fixed_t; mthing: Pmapthing_
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(x, y, z, Ord(MT_IFOG), mthing);  // JVAL: Slopes
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_IFOG), mthing);  // JVAL: Slopes
   TSoundRoutines.S_StartSound(mo, Ord(sfx_itmbk));
 end;
 
@@ -1203,7 +1203,7 @@ begin
       mo.momy := 0;
       mo.momz := 0;
 
-      P_SetMobjState(mo, statenum_t(mo.info.spawnstate));
+      TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.info.spawnstate));
     end;
     result := true;
   end;
@@ -1230,7 +1230,7 @@ begin
   // blocked move
   if mo.player <> nil then
   begin
-    if not P_LadderMove(mo) then
+    if not TLadderRoutines.P_LadderMove(mo) then
     begin
       P_SlideMove(mo); // try to slide along it
       // a game with the physics of its own counts the hit against the wall (Radix)
@@ -1248,7 +1248,7 @@ begin
   else if TPhysicsExtension.Enabled and (mo.flags and MF_MISSILE <> 0) and
           TPhysicsExtension.MissileBlocked(mo) then
   begin
-    P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(mo);
     TPhysicsExtension.MissileExploded(mo);
   end
   // a game with the physics of its own: the bounce on walls of Rad-X (a count of bounces, a
@@ -1262,7 +1262,7 @@ begin
   // JVAL: 20211121 - New bounce on walls mechanics
   else if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) then
   begin
-    P_WallBounceMobj(mo, TMapCheck.BounceLine);
+    TBouncingRoutines.P_WallBounceMobj(mo, TMapCheck.BounceLine);
     xmove := 0;
     ymove := 0;
   end
@@ -1292,7 +1292,7 @@ begin
       // Does not handle sky floors.
       if (G_PlayingEngineVersion < VERSION207) or (mo.z > TMapCheck.CeilingLine.backsector.ceilingheight) then
       begin
-        P_RemoveMobj(mo);
+        TMobjBaseRoutines.P_RemoveMobj(mo);
         begin
           result := true;
           exit;
@@ -1303,7 +1303,7 @@ begin
     // explosion, and damages it after (Radix)
     if TPhysicsExtension.Enabled then
       TPhysicsExtension.MissileBlocked(mo);
-    P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(mo);
     if TPhysicsExtension.Enabled then
       TPhysicsExtension.MissileExploded(mo);
   end
@@ -1329,7 +1329,7 @@ begin
   // if in a walking frame, stop moving
   if (player <> nil) and
      (LongWord((pDiff(player.mo.state, @states[0], SizeOf(states[0]))) - Ord(S_PLAY_RUN1)) < 4) then
-    P_SetMobjState(player.mo, S_PLAY);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY);
 end;
 
 class procedure TMobjGameRules.ApplyFriction(mo: Pmobj_t; special: integer);
@@ -1373,7 +1373,7 @@ begin
       onmo := P_CheckOnmobj(mobj);
       if onmo = nil then
       begin
-        P_ZMovement(mobj);
+        TMobjBaseRoutines.P_ZMovement(mobj);
         mobj.flags2_ex := mobj.flags2_ex and not MF2_EX_ONMOBJ;
       end
       else
@@ -1417,7 +1417,7 @@ begin
       end;
     end
     else
-      P_ZMovement(mobj);
+      TMobjBaseRoutines.P_ZMovement(mobj);
 
     TSpecRoutines.P_MobjInSpecialSector(mobj);
 
@@ -1487,7 +1487,7 @@ end;
 class procedure TMobjGameRules.FootClipOnMidOrSlope(mobj: Pmobj_t);
 begin
   if (mobj.flags2_ex and MF2_EX_FLOORCLIP <> 0) and
-     (P_GetThingFloorType(mobj) > FLOOR_SOLID) and
+     (TMobjBaseRoutines.P_GetThingFloorType(mobj) > FLOOR_SOLID) and
      (mobj.z = mobj.floorz) then
     mobj.floorclip := FOOTCLIPSIZE
   else
@@ -1497,7 +1497,7 @@ end;
 class procedure TMobjGameRules.FootClipOnFloor(mobj: Pmobj_t; sec: Psector_t);
 begin
   if (mobj.flags2_ex and MF2_EX_FLOORCLIP <> 0) and
-     (P_GetThingFloorType(mobj) > FLOOR_SOLID) and
+     (TMobjBaseRoutines.P_GetThingFloorType(mobj) > FLOOR_SOLID) and
      (mobj.z = sec.floorheight) then
     mobj.floorclip := FOOTCLIPSIZE
   else

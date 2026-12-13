@@ -230,7 +230,7 @@ begin
   // haleyjd 20110205: air control thrust should be 256, not cmd.forwardmove
   if (G_PlayingEngineVersion >= VERSION121) and not onground and (player.cheats and CF_LOWGRAVITY = 0) and (cmd.forwardmove <> 0) then
   begin
-    P_Thrust(player, player.mo.angle, 256);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, 256);
   end
   else
   begin
@@ -239,7 +239,7 @@ begin
     if player.cheats and CF_LOWGRAVITY = 0 then
       if G_PlayingEngineVersion >= VERSION120 then
         if Psubsector_t(player.mo.subsector).sector.special and FRICTION_MASK <> 0 then
-          movefactor := P_GetMoveFactor(player.mo); //movefactor * 2;
+          movefactor := TPlayerExtrasRoutines.P_GetMoveFactor(player.mo); //movefactor * 2;
 
     // JVAL: 20211101 - Crouch
     if cmd_crouch > 0 then
@@ -248,12 +248,12 @@ begin
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.forwardmove <> 0) and
        (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
-      P_Thrust(player, player.mo.angle, cmd.forwardmove * movefactor);
+      TPlayerThinkRoutines.P_Thrust(player, player.mo.angle, cmd.forwardmove * movefactor);
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.sidemove <> 0) and
        (onground or ((cmd_jump > 0) and (player.mo.momx = 0) and (player.mo.momy = 0)))) then
-      P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
+      TPlayerThinkRoutines.P_Thrust(player, player.mo.angle - ANG90, cmd.sidemove * movefactor);
   end;
 
   if G_PlayingEngineVersion >= VERSION115 then
@@ -288,7 +288,7 @@ begin
 
   if ((cmd.forwardmove <> 0) or (cmd.sidemove <> 0)) and
      (player.mo.state = @states[Ord(S_PLAY)]) then
-    P_SetMobjState(player.mo, S_PLAY_RUN1);
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_RUN1);
 end;
 
 //==============================================================================
@@ -337,7 +337,7 @@ end;
 //==============================================================================
 class procedure TUserGameRules.BeforeMove(const player: Pplayer_t);
 begin
-  P_AngleTarget(player);
+  TPlayerExtrasRoutines.P_AngleTarget(player);
 end;
 
 //==============================================================================
@@ -467,7 +467,7 @@ end;
 class procedure TUserGameRules.AtEnd(const player: Pplayer_t);
 begin
   if G_PlayingEngineVersion >= VERSION119 then
-    A_PlayerBreath(player);
+    TPlayerExtrasRoutines.A_PlayerBreath(player);
 end;
 
 end.

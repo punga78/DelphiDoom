@@ -2883,7 +2883,7 @@ begin
   AM_Init;
 
   printf('MObj_Init: initializing mobj commands.'#13#10);
-  MObj_Init;
+  TMobjBaseRoutines.MObj_Init;
 
   SUC_Progress(57);
 
@@ -3230,7 +3230,7 @@ begin
   printf('AM_ShutDown: Shut down automap.'#13#10);
   AM_ShutDown;
   printf('MObj_ShutDown: Shut down mobjs.'#13#10);
-  MObj_ShutDown;
+  TMobjBaseRoutines.MObj_ShutDown;
   printf('SV_ShutDownSerializers: Shut down serializers.'#13#10);
   SV_ShutDownSerializers;
 

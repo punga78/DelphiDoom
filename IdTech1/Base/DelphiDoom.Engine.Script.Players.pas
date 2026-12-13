@@ -331,7 +331,7 @@ begin
   LActor := FContext.MobjFromKey(AActorKey);
   if LActor = nil then
     Exit;
-  P_PlayerFaceMobj(@TGameSession.Players[APlayer], LActor, ATicks);
+  TPlayerExtrasRoutines.P_PlayerFaceMobj(@TGameSession.Players[APlayer], LActor, ATicks);
 {$ENDIF}
 end;
 

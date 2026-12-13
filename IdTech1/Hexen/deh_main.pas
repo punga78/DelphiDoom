@@ -362,7 +362,7 @@ begin
   DEH_AddAction(@THexenActions.A_ESound, 'A_ESound()'); // 66
   DEH_AddAction(@THexenMonsterActions.A_EttinAttack, 'A_EttinAttack()'); // 67
   DEH_AddAction(@THexenMonsterActions.A_Explode, 'A_Explode()'); // 68
-  DEH_AddAction(@A_FaceTarget, 'A_FaceTarget()'); // 69
+  DEH_AddAction(@TEnemyBaseRoutines.A_FaceTarget, 'A_FaceTarget()'); // 69
   DEH_AddAction(@THexenMonsterActions.A_FastChase, 'A_FastChase()'); // 70
   DEH_AddAction(@THexenWeaponActions.A_FAxeAttack, 'A_FAxeAttack()'); // 71
   DEH_AddAction(@THexenWeaponActions.A_FHammerAttack, 'A_FHammerAttack()'); // 72
@@ -406,13 +406,13 @@ begin
   DEH_AddAction(@THexenActions.A_LeafCheck, 'A_LeafCheck()'); // 110
   DEH_AddAction(@THexenActions.A_LeafSpawn, 'A_LeafSpawn()'); // 111
   DEH_AddAction(@THexenActions.A_LeafThrust, 'A_LeafThrust()'); // 112
-  DEH_AddAction(@A_Light0, 'A_Light0()'); // 113
+  DEH_AddAction(@TPspriteRoutines.A_Light0, 'A_Light0()'); // 113
   DEH_AddAction(@THexenWeaponActions.A_LightningClip, 'A_LightningClip()'); // 114
   DEH_AddAction(@THexenWeaponActions.A_LightningReady, 'A_LightningReady()'); // 115
   DEH_AddAction(@THexenWeaponActions.A_LightningRemove, 'A_LightningRemove()'); // 116
   DEH_AddAction(@THexenWeaponActions.A_LightningZap, 'A_LightningZap()'); // 117
   DEH_AddAction(@THexenMonsterActions.A_Look, 'A_Look()'); // 118
-  DEH_AddAction(@A_Lower, 'A_Lower()'); // 119
+  DEH_AddAction(@TPspriteRoutines.A_Lower, 'A_Lower()'); // 119
   DEH_AddAction(@THexenMonsterActions.A_MageAttack, 'A_MageAttack()'); // 120
   DEH_AddAction(@THexenMonsterActions.A_MinotaurAtk1, 'A_MinotaurAtk1()'); // 121
   DEH_AddAction(@THexenMonsterActions.A_MinotaurAtk2, 'A_MinotaurAtk2()'); // 122
@@ -448,11 +448,11 @@ begin
   DEH_AddAction(@THexenActions.A_PotteryExplode, 'A_PotteryExplode()'); // 152
   DEH_AddAction(@THexenActions.A_Quake, 'A_Quake()'); // 153
   DEH_AddAction(@THexenMonsterActions.A_QueueCorpse, 'A_QueueCorpse()'); // 154
-  DEH_AddAction(@A_Raise, 'A_Raise()'); // 155
-  DEH_AddAction(@A_ReFire, 'A_ReFire()'); // 156
-  DEH_AddAction(@A_RestoreArtifact, 'A_RestoreArtifact()'); // 157
-  DEH_AddAction(@A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 158
-  DEH_AddAction(@A_RestoreSpecialThing2, 'A_RestoreSpecialThing2()'); // 159
+  DEH_AddAction(@TPspriteRoutines.A_Raise, 'A_Raise()'); // 155
+  DEH_AddAction(@TPspriteRoutines.A_ReFire, 'A_ReFire()'); // 156
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreArtifact, 'A_RestoreArtifact()'); // 157
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing1, 'A_RestoreSpecialThing1()'); // 158
+  DEH_AddAction(@TSpecialRespawnRoutines.A_RestoreSpecialThing2, 'A_RestoreSpecialThing2()'); // 159
   DEH_AddAction(@TMonsterBaseActions.A_Scream, 'A_Scream()'); // 160
   DEH_AddAction(@THexenMonsterActions.A_SerpentBirthScream, 'A_SerpentBirthScream()'); // 161
   DEH_AddAction(@THexenMonsterActions.A_SerpentChase, 'A_SerpentChase()'); // 162
@@ -579,7 +579,7 @@ begin
   DEH_AddAction(@TCommonAppearanceActions.A_FadeIn30, 'A_FadeIn30()'); // 283
   DEH_AddAction(@TCommonSpawnActions.A_SpawnItemEx, 'A_SpawnItemEx(itemtype: string, [xofs: float], [yofs: float], [zofs: float], [momx: float], [momy: float], [momz: float], [ang: angle], [flags: integer], [chance: integer])'); // 284
   DEH_AddAction(@TCommonSpawnActions.A_RandomMissile, 'A_RandomMissile(missile1: string, [missile2: string], ...)'); // 285
-  DEH_AddAction(@P_RemoveMobj, 'A_RemoveSelf()'); // 286
+  DEH_AddAction(@TMobjBaseRoutines.P_RemoveMobj, 'A_RemoveSelf()'); // 286
   DEH_AddAction(@TCommonJumpActions.A_GoTo, 'A_GoTo(propability: random_t, state: state_t)'); // 287
   DEH_AddAction(@TCommonJumpActions.A_GoToIfCloser, 'A_GoToIfCloser(distancetotarget: float, state: state_t)'); // 288
   DEH_AddAction(@TCommonJumpActions.A_GoToIfHealthLower, 'A_GoToIfHealthLower(health: integer, state: state_t)'); // 289
@@ -674,7 +674,7 @@ begin
   DEH_AddAction(@TCommonMovementActions.A_ScaleVelocity, 'A_ScaleVelocity(scale: float)'); // 378
   DEH_AddAction(@TCommonMovementActions.A_ChangeVelocity, 'A_ChangeVelocity(velx: float, vely: float, velz: float, flags: float)'); // 379
   DEH_AddAction(@TCommonJumpActions.A_JumpIf, 'A_JumpIf(propability: boolean, offset1: integer, [offset2: integer], ...)'); // 380
-  DEH_AddAction(@A_MusicChanger, 'A_MusicChanger()'); // 381
+  DEH_AddAction(@TMusInfoRoutines.A_MusicChanger, 'A_MusicChanger()'); // 381
   DEH_AddAction(@TCommonStateBitActions.A_SetPushFactor, 'A_SetPushFactor(f: float)'); // 382
   DEH_AddAction(@TCommonAppearanceActions.A_SetScale, 'A_SetScale(s: float)'); // 383
   DEH_AddAction(@TCommonStateBitActions.A_SetGravity, 'A_SetGravity(g: float)'); // 384

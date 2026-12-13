@@ -921,31 +921,31 @@ begin
       begin
         // Damage_LavaWimpy
         if TTickState.LevelTime and 15 = 0 then
-          P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
+          TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
       end;
 
      7:
       begin
         // Damage_Sludge
         if TTickState.LevelTime and 31 = 0 then
-          P_DamageMobj(player.mo, nil, nil, 4);
+          TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 4);
       end;
 
     16: // Damage_LavaHefty
       begin
         if TTickState.LevelTime and 15 = 0 then
         begin
-          P_DamageMobj(player.mo, @LavaInflictor, nil, 8);
-          P_HitFloor(player.mo);
+          TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 8);
+          TMobjBaseRoutines.P_HitFloor(player.mo);
         end;
       end;
      4: // Scroll_EastLavaDamage
       begin
-        P_Thrust(player, 0, 2048 * 28);
+        TPlayerThinkRoutines.P_Thrust(player, 0, 2048 * 28);
         if TTickState.LevelTime and 15 = 0 then
         begin
-          P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
-          P_HitFloor(player.mo);
+          TInteractionRoutines.P_DamageMobj(player.mo, @LavaInflictor, nil, 5);
+          TMobjBaseRoutines.P_HitFloor(player.mo);
         end;
       end;
 
@@ -959,22 +959,22 @@ begin
 
     25, 26, 27, 28, 29: // Scroll_North
       begin
-        P_Thrust(player, ANG90, pushTab[sector.special - 25]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG90, pushTab[sector.special - 25]);
       end;
 
     20, 21, 22, 23, 24: // Scroll_East
       begin
-        P_Thrust(player, 0, pushTab[sector.special - 20]);
+        TPlayerThinkRoutines.P_Thrust(player, 0, pushTab[sector.special - 20]);
       end;
 
     30, 31, 32, 33, 34: // Scroll_South
       begin
-        P_Thrust(player, ANG270, pushTab[sector.special - 30]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG270, pushTab[sector.special - 30]);
       end;
 
     35, 36, 37, 38, 39: // Scroll_West
       begin
-        P_Thrust(player, ANG180, pushTab[sector.special - 35]);
+        TPlayerThinkRoutines.P_Thrust(player, ANG180, pushTab[sector.special - 35]);
       end;
 
     40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51:

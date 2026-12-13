@@ -116,12 +116,12 @@ begin
 
   if player.playerstate = PST_DEAD then
   begin
-    P_DeathThink(player);
+    TPlayerThinkRoutines.P_DeathThink(player);
     exit;
   end;
 
-  P_PlayerHistoryNotify(player);  // JVAL: 20211224 - Notify player history
-  P_HandleFriendsNearMe(player);  // JVAL: 20220107 - Handle nearby friends
+  TPlayerTraceRoutines.P_PlayerHistoryNotify(player);  // JVAL: 20211224 - Notify player history
+  TFriendRoutines.P_HandleFriendsNearMe(player);  // JVAL: 20220107 - Handle nearby friends
 
   TUserGameRules.BeforeMove(player);
 
@@ -131,9 +131,9 @@ begin
   if player.mo.reactiontime <> 0 then
     player.mo.reactiontime := player.mo.reactiontime - 1
   else
-    P_MovePlayer(player);
+    TPlayerThinkRoutines.P_MovePlayer(player);
 
-  P_SlopesCalcHeight(player); // JVAL: Slopes
+  TPlayerThinkRoutines.P_SlopesCalcHeight(player); // JVAL: Slopes
 
   // JVAL: 3d Floors
   sec := Psubsector_t(player.mo.subsector).sector;
@@ -169,7 +169,7 @@ begin
   TUserGameRules.BeforePsprites(player);
 
   // cycle psprites
-  P_MovePsprites(player);
+  TPspriteRoutines.P_MovePsprites(player);
 
   // Counters, time dependend power ups.
 

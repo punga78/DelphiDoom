@@ -286,15 +286,15 @@ begin
 
   player.psprites[Ord(ps_weapon)].sy := WEAPONBOTTOM;
 
-  P_SetPsprite(player, Ord(ps_weapon), newstate);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
 
   // villsa [STRIFE] set various flash states
   if player.pendingweapon = wp_elecbow then
-    P_SetPsprite(player, Ord(ps_flash), S_XBOW_10) // 31
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), S_XBOW_10) // 31
   else if (player.pendingweapon = wp_sigil) and (player.sigiltype <> 0) then
-    P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype)) // 117
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype)) // 117
   else
-    P_SetPsprite(player, Ord(ps_flash), S_NULL);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), S_NULL);
 
   player.pendingweapon := wp_nochange;
 
@@ -371,7 +371,7 @@ begin
     player.pendingweapon := wp_fist;
 
   // Now set appropriate weapon overlay.
-  P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), statenum_t(weaponinfo[Ord(player.readyweapon)].downstate));
 
   result := false;
 end;
@@ -389,15 +389,15 @@ var
 begin
   if P_CheckAmmo(player) then
   begin
-    P_SetMobjState(player.mo, S_PLAY_05); // 292
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_05); // 292
     if (player.refire > 0) and (weaponinfo[Ord(player.readyweapon)].holdatkstate > 0) then
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].holdatkstate)
     else
       newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].atkstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     // villsa [STRIFE] exclude these weapons from causing noise
     if (Ord(player.readyweapon) > Ord(wp_elecbow)) and (player.readyweapon <> wp_poisonbow) then
-      P_NoiseAlert(player.mo, player.mo);
+      TEnemyBaseRoutines.P_NoiseAlert(player.mo, player.mo);
   end;
 end;
 
@@ -418,7 +418,7 @@ begin
   // get out of attack state
   if (player.mo.state = @states[Ord(S_PLAY_05)]) or     // 292
      (player.mo.state = @states[Ord(S_PLAY_06)]) then   // 293
-    P_SetMobjState(player.mo, S_PLAY_00); // 287
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_00); // 287
 
   // villsa [STRIFE] check for wp_flame instead of chainsaw
   // haleyjd 09/06/10: fixed state (00 rather than 01)
@@ -433,7 +433,7 @@ begin
     // change weapon
     //  (pending weapon should allready be validated)
     newstate := statenum_t(weaponinfo[Ord(player.readyweapon)].downstate);
-    P_SetPsprite(player, Ord(ps_weapon), newstate);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), newstate);
     exit;
   end;
 
@@ -470,7 +470,7 @@ begin
 
   // villsa [STRIFE] set animating sprite for crossbow
   if player.readyweapon = wp_elecbow then
-    P_SetPsprite(player, Ord(player.readyweapon), S_XBOW_10);
+    TPspriteRoutines.P_SetPsprite(player, Ord(player.readyweapon), S_XBOW_10);
 end;
 
 //==============================================================================
@@ -480,8 +480,8 @@ end;
 //==============================================================================
 class procedure TStrifeWeaponActions.A_GunFlash(player: Pplayer_t; psp: Ppspdef_t);
 begin
-  P_SetMobjState(player.mo, S_PLAY_06);
-  P_SetPsprite(player, Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate));
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate));
 end;
 
 //
@@ -548,11 +548,11 @@ class procedure TStrifeWeaponActions.A_FireFlameThrower(player: Pplayer_t; psp: 
 var
   mo: Pmobj_t;
 begin
-  P_SetMobjState(player.mo, S_PLAY_06);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
   player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 18);
 
-  mo := P_SpawnPlayerMissile(player.mo, Ord(MT_SFIREBALL));
+  mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SFIREBALL));
   mo.momz := mo.momz + (5 * FRACUNIT);
 end;
 
@@ -571,9 +571,9 @@ begin
   // accuracy * 5, not 4. Checks out with other sources.
   an := player.mo.angle;
   player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 19 - (player.accuracy * 5) div 100);
-  P_SetMobjState(player.mo, S_PLAY_06);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
-  P_SpawnPlayerMissile(player.mo, Ord(MT_MINIMISSLE));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_MINIMISSLE));
   player.mo.angle := an;
 end;
 
@@ -586,12 +586,12 @@ end;
 //==============================================================================
 class procedure TStrifeWeaponActions.A_FireMauler2(player: Pplayer_t; pspr: Ppspdef_t);
 begin
-  P_SetMobjState(player.mo, S_PLAY_06);
-  P_DamageMobj(player.mo, player.mo, nil, 20);
+  TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
+  TInteractionRoutines.P_DamageMobj(player.mo, player.mo, nil, 20);
   player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] :=
     player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] - 30;
-  P_SpawnPlayerMissile(player.mo, Ord(MT_TORPEDO));
-  P_Thrust(player, player.mo.angle + ANG180, 512000);
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_TORPEDO));
+  TPlayerThinkRoutines.P_Thrust(player, player.mo.angle + ANG180, 512000);
 end;
 
 //==============================================================================
@@ -625,7 +625,7 @@ begin
   // set flash frame
   st1 := @states[(NativeInt(pspr.state) - NativeInt(@states[0])) div SizeOf(state_t) + weaponinfo[Ord(player.readyweapon)].flashstate];
   st2 := @states[weaponinfo[Ord(player.readyweapon)].atkstate];
-  P_SetPsprite(player, Ord(ps_flash), statenum_t((NativeInt(st1) - NativeInt(st2)) div SizeOf(state_t)));
+  TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t((NativeInt(st1) - NativeInt(st2)) div SizeOf(state_t)));
 
   player.mo.z := player.mo.z + 32 * FRACUNIT; // ugh
   mo := TMobjRoutines.P_SpawnMortar(player.mo, _type);
@@ -668,7 +668,7 @@ begin
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
   player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 18 - (player.accuracy * 5) div 100);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
-  P_SpawnPlayerMissile(player.mo, Ord(MT_ELECARROW));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_ELECARROW));
   player.mo.angle := an;
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_xbow));
 end;
@@ -687,7 +687,7 @@ begin
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
   player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 18 - (player.accuracy * 5) div 100);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
-  P_SpawnPlayerMissile(player.mo, Ord(MT_POISARROW));
+  TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_POISARROW));
   player.mo.angle := an;
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_xbow));
 end;
@@ -742,7 +742,7 @@ begin
 
   if player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)] > 0 then
   begin
-    P_SetMobjState(player.mo, S_PLAY_06); // 293
+    TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06); // 293
     dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
     TCommonAttackActions.P_BulletSlope(player.mo);
     if TMapAim.LineTarget <> nil then
@@ -820,17 +820,17 @@ begin
   // toward the east, no matter what direction he is facing.
   damage := 4 * (player.sigiltype + 1);
   if G_NeedsCompatibilityMode then
-    P_DamageMobj(player.mo, player.mo, nil, damage)
+    TInteractionRoutines.P_DamageMobj(player.mo, player.mo, nil, damage)
   else
   // haleyjd 20140817: [SVE] fix sigil damage thrust to be directional
   // JVAL: Only if not compatibility mode.
   begin
-    P_DamageMobj(player.mo, nil, player.mo, damage);
+    TInteractionRoutines.P_DamageMobj(player.mo, nil, player.mo, damage);
     if player.mo.mass > 0 then
       thrust := (damage * (FRACUNIT div 8) * 100) div player.mo.mass
     else
       thrust := (damage * (FRACUNIT div 8) * 100) div 500;
-    P_Thrust(player, player.mo.angle + ANG180, thrust);
+    TPlayerThinkRoutines.P_Thrust(player, player.mo.angle + ANG180, thrust);
   end;
 
   // restore armor
@@ -848,14 +848,14 @@ begin
         if TMapAim.LineTarget <> nil then
         begin
           // haleyjd 09/18/10: corrected z coordinate
-          mo := P_SpawnMobj(TMapAim.LineTarget.x, TMapAim.LineTarget.y, ONFLOORZ,
+          mo := TMobjBaseRoutines.P_SpawnMobj(TMapAim.LineTarget.x, TMapAim.LineTarget.y, ONFLOORZ,
                             Ord(MT_SIGIL_A_GROUND));
           mo.tracer := TMapAim.LineTarget;
         end
         else
         begin
             an := player.mo.angle div ANGLETOFINEUNIT;
-            mo := P_SpawnMobj(player.mo.x, player.mo.y, player.mo.z, Ord(MT_SIGIL_A_GROUND));
+            mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x, player.mo.y, player.mo.z, Ord(MT_SIGIL_A_GROUND));
             mo.momx := mo.momx + FixedMul(28 * FRACUNIT, finecosine[an]);
             mo.momy := mo.momy + FixedMul(28 * FRACUNIT, finesine[an]);
         end;
@@ -866,7 +866,7 @@ begin
     // simple projectile
     1:
       begin
-        P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_B_SHOT)).health := -1;
+        TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_B_SHOT)).health := -1;
       end;
 
     // spread shot
@@ -891,13 +891,13 @@ begin
           player.mo.target := TMapAim.LineTarget;
         if TMapAim.LineTarget <> nil then
         begin
-          mo := P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_D_SHOT));
+          mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_D_SHOT));
           mo.tracer := TMapAim.LineTarget;
         end
         else
         begin
           an := player.mo.angle div ANGLETOFINEUNIT;
-          mo := P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_D_SHOT));
+          mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_D_SHOT));
           mo.momx := mo.momx + FixedMul(mo.info.speed, finecosine[an]);
           mo.momy := mo.momy + FixedMul(mo.info.speed, finesine[an]);
         end;
@@ -908,7 +908,7 @@ begin
     // JVAL: Doomworld forum thread: https://www.doomworld.com/vb/source-ports/84524-chocolate-strife-a-firesigil/
     4:
       begin
-        mo := P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_E_SHOT));
+        mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_E_SHOT));
         mo.health := -1;
         if TMapAim.LineTarget = nil then
         begin
@@ -931,9 +931,9 @@ end;
 class procedure TStrifeWeaponActions.A_GunFlashThinker(player: Pplayer_t; pspr: Ppspdef_t);
 begin
   if (player.readyweapon = wp_sigil) and (player.sigiltype <> 0) then
-    P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype))
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), statenum_t(Ord(S_SIGH_00) + player.sigiltype))
   else
-    P_SetPsprite(player, Ord(ps_flash), S_NULL);
+    TPspriteRoutines.P_SetPsprite(player, Ord(ps_flash), S_NULL);
 end;
 
 //==============================================================================

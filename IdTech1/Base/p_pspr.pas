@@ -36,9 +36,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_pspr;
+
+{$I Doom32.inc}
 
 interface
 
@@ -71,63 +71,31 @@ const
 // chains to the next one) before it takes them for an infinite cycle
   PSPR_CYCLE_LIMIT = 1000000;
 
-//==============================================================================
-//
-// P_SetPsprite
-//
-//==============================================================================
-procedure P_SetPsprite(player: Pplayer_t; position: integer; stnum: statenum_t);
-
-//==============================================================================
-//
-// A_Light0
-//
-//==============================================================================
-procedure A_Light0(player: Pplayer_t; psp: Ppspdef_t);
-
-//==============================================================================
-//
-// P_DropWeapon
-// The player died, so put the weapon away.
-//
-//==============================================================================
-procedure P_DropWeapon(player: Pplayer_t);
-
-//==============================================================================
-//
-// A_ReFire
-// The player can re fire the weapon without lowering it entirely.
-//
-//==============================================================================
-procedure A_ReFire(player: Pplayer_t; psp: Ppspdef_t);
-
-//==============================================================================
-//
-// A_Lower
-// Lowers current weapon, and changes weapon at bottom.
-//
-//==============================================================================
-procedure A_Lower(player: Pplayer_t; psp: Ppspdef_t);
-
-//==============================================================================
-//
-// A_Raise
-//
-//==============================================================================
-procedure A_Raise(player: Pplayer_t; psp: Ppspdef_t);
-//==============================================================================
-//
-// P_SetupPsprites
-//
-//==============================================================================
-procedure P_SetupPsprites(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_MovePsprites
-//
-//==============================================================================
-procedure P_MovePsprites(player: Pplayer_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TPspriteRoutines = class sealed
+  public
+    /// <summary>Sets the state of a player sprite, running its actions</summary>
+    class procedure P_SetPsprite(APlayer: Pplayer_t; APosition: integer; AStnum: statenum_t); static;
+    /// <summary>Action: no extra light</summary>
+    class procedure A_Light0(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+    /// <summary>The player lowers the weapon as it dies</summary>
+    class procedure P_DropWeapon(APlayer: Pplayer_t); static;
+    /// <summary>Action: fires again while the button is held</summary>
+    class procedure A_ReFire(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+    /// <summary>Action: lowers the weapon and changes it</summary>
+    class procedure A_Lower(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+    /// <summary>Action: raises the weapon</summary>
+    class procedure A_Raise(APlayer: Pplayer_t; APsp: Ppspdef_t); static;
+    /// <summary>Sets up the player sprites at the start of a level</summary>
+    class procedure P_SetupPsprites(APlayer: Pplayer_t); static;
+    /// <summary>Moves the player sprites; called every tic</summary>
+    class procedure P_MovePsprites(APlayer: Pplayer_t); static;
+  end;
 
 implementation
 
@@ -145,51 +113,51 @@ uses
 // P_SetPsprite
 //
 //==============================================================================
-procedure P_SetPsprite(player: Pplayer_t; position: integer; stnum: statenum_t);
+class procedure TPspriteRoutines.P_SetPsprite(APlayer: Pplayer_t; APosition: integer; AStnum: statenum_t);
 var
-  psp: Ppspdef_t;
-  state: Pstate_t;
-  cycle_counter: integer;
+  LPsp: Ppspdef_t;
+  LState: Pstate_t;
+  LCycle_counter: integer;
 begin
-  cycle_counter := 0;
-  psp := @player.psprites[position];
+  LCycle_counter := 0;
+  LPsp := @APlayer.psprites[APosition];
   repeat
-    if Ord(stnum) = 0 then
+    if Ord(AStnum) = 0 then
     begin
       // object removed itself
-      psp.state := nil;
+      LPsp.state := nil;
       break;
     end;
 
-    state := @states[Ord(stnum)];
-    psp.state := state;
-    psp.tics := TCommonStateParamActions.P_TicsFromState(state); // could be 0
+    LState := @states[Ord(AStnum)];
+    LPsp.state := LState;
+    LPsp.tics := TCommonStateParamActions.P_TicsFromState(LState); // could be 0
 
     // coordinate set
-    if state.misc1 <> 0 then
-      psp.sx := state.misc1 * FRACUNIT;
+    if LState.misc1 <> 0 then
+      LPsp.sx := LState.misc1 * FRACUNIT;
 
-    if state.misc2 <> 0 then
-      psp.sy := state.misc2 * FRACUNIT;
+    if LState.misc2 <> 0 then
+      LPsp.sy := LState.misc2 * FRACUNIT;
 
     // Call action routine.
     // Modified handling.
-    if Assigned(state.action.acp2) then
+    if Assigned(LState.action.acp2) then
     begin
-      if state.params <> nil then
-        state.params.actor := player.mo;
-      state.action.acp2(player, psp);
-      if psp.state = nil then
+      if Assigned(LState.params) then
+        LState.params.actor := APlayer.mo;
+      LState.action.acp2(APlayer, LPsp);
+      if not Assigned(LPsp.state) then
         break;
     end;
 
-    stnum := psp.state.nextstate;
+    AStnum := LPsp.state.nextstate;
 
-    inc(cycle_counter);
-    if cycle_counter > PSPR_CYCLE_LIMIT then
+    inc(LCycle_counter);
+    if LCycle_counter > PSPR_CYCLE_LIMIT then
       I_Error('P_SetPsprite(): Infinite state cycle detected in player sprites (readyweapon=%d, pendinfweapon=%d)!',
-        [Ord(player.readyweapon), Ord(player.pendingweapon)]);
-  until psp.tics <> 0;
+        [Ord(APlayer.readyweapon), Ord(APlayer.pendingweapon)]);
+  until LPsp.tics <> 0;
   // an initial state of 0 could cycle through
 end;
 
@@ -198,9 +166,9 @@ end;
 // A_Light0
 //
 //==============================================================================
-procedure A_Light0(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TPspriteRoutines.A_Light0(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  player.extralight := 0;
+  APlayer.extralight := 0;
 end;
 
 //==============================================================================
@@ -209,9 +177,9 @@ end;
 // The player died, so put the weapon away.
 //
 //==============================================================================
-procedure P_DropWeapon(player: Pplayer_t);
+class procedure TPspriteRoutines.P_DropWeapon(APlayer: Pplayer_t);
 begin
-  P_SetPsprite(player, Ord(ps_weapon), TPspriteGameRules.DropWeaponState(player));
+  P_SetPsprite(APlayer, Ord(ps_weapon), TPspriteGameRules.DropWeaponState(APlayer));
 end;
 
 //==============================================================================
@@ -220,21 +188,21 @@ end;
 // The player can re fire the weapon without lowering it entirely.
 //
 //==============================================================================
-procedure A_ReFire(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TPspriteRoutines.A_ReFire(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
   // check for fire
   //  (if a weaponchange is pending, let it go through instead)
-  if (player.cmd.buttons and BT_ATTACK <> 0) and
-     (player.pendingweapon = wp_nochange) and
-     (player.health > 0) then
+  if (APlayer.cmd.buttons and BT_ATTACK <> 0) and
+     (APlayer.pendingweapon = wp_nochange) and
+     (APlayer.health > 0) then
   begin
-    player.refire := player.refire + 1;
-    TWeaponBaseActions.P_FireWeapon(player);
+    APlayer.refire := APlayer.refire + 1;
+    TWeaponBaseActions.P_FireWeapon(APlayer);
   end
   else
   begin
-    player.refire := 0;
-    TPspriteGameRules.CheckSupplies(player);
+    APlayer.refire := 0;
+    TPspriteGameRules.CheckSupplies(APlayer);
   end;
 end;
 
@@ -244,39 +212,39 @@ end;
 // Lowers current weapon, and changes weapon at bottom.
 //
 //==============================================================================
-procedure A_Lower(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TPspriteRoutines.A_Lower(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  if TPspriteGameRules.StaysLowered(player) then
-    psp.sy := WEAPONBOTTOM
+  if TPspriteGameRules.StaysLowered(APlayer) then
+    APsp.sy := WEAPONBOTTOM
   else
-    psp.sy := psp.sy + LOWERSPEED;
+    APsp.sy := APsp.sy + LOWERSPEED;
 
   // Is already down.
-  if psp.sy < WEAPONBOTTOM then
+  if APsp.sy < WEAPONBOTTOM then
     exit;
 
   // Player is dead.
-  if player.playerstate = PST_DEAD then
+  if APlayer.playerstate = PST_DEAD then
   begin
-    psp.sy := WEAPONBOTTOM;
+    APsp.sy := WEAPONBOTTOM;
     // don't bring weapon back up
     exit;
   end;
 
   // The old weapon has been lowered off the screen,
   // so change the weapon and start raising it
-  if player.health = 0 then
+  if APlayer.health = 0 then
   begin
     // Player is dead, so keep the weapon off screen.
-    P_SetPsprite(player, Ord(ps_weapon), S_NULL);
+    P_SetPsprite(APlayer, Ord(ps_weapon), S_NULL);
     exit;
   end;
 
-  TPspriteGameRules.AfterLowered(player);
+  TPspriteGameRules.AfterLowered(APlayer);
 
-  player.readyweapon := player.pendingweapon;
+  APlayer.readyweapon := APlayer.pendingweapon;
 
-  TWeaponBaseActions.P_BringUpWeapon(player);
+  TWeaponBaseActions.P_BringUpWeapon(APlayer);
 end;
 
 //==============================================================================
@@ -284,18 +252,18 @@ end;
 // A_Raise
 //
 //==============================================================================
-procedure A_Raise(player: Pplayer_t; psp: Ppspdef_t);
+class procedure TPspriteRoutines.A_Raise(APlayer: Pplayer_t; APsp: Ppspdef_t);
 begin
-  psp.sy := psp.sy - RAISESPEED;
+  APsp.sy := APsp.sy - RAISESPEED;
 
-  if psp.sy > WEAPONTOP then // Not raised all the way yet
+  if APsp.sy > WEAPONTOP then // Not raised all the way yet
     exit;
 
-  psp.sy := WEAPONTOP;
+  APsp.sy := WEAPONTOP;
 
   // The weapon has been raised all the way,
   //  so change to the ready state.
-  P_SetPsprite(player, Ord(ps_weapon), TPspriteGameRules.RaisedState(player));
+  P_SetPsprite(APlayer, Ord(ps_weapon), TPspriteGameRules.RaisedState(APlayer));
 end;
 //==============================================================================
 //
@@ -303,17 +271,17 @@ end;
 // Called at start of level for each player.
 //
 //==============================================================================
-procedure P_SetupPsprites(player: Pplayer_t);
+class procedure TPspriteRoutines.P_SetupPsprites(APlayer: Pplayer_t);
 var
-  i: integer;
+  LI: integer;
 begin
   // remove all psprites
-  for i := 0 to Ord(NUMPSPRITES) - 1 do
-    player.psprites[i].state := nil;
+  for LI := 0 to Ord(NUMPSPRITES) - 1 do
+    APlayer.psprites[LI].state := nil;
 
   // spawn the gun
-  player.pendingweapon := player.readyweapon;
-  TWeaponBaseActions.P_BringUpWeapon(player);
+  APlayer.pendingweapon := APlayer.readyweapon;
+  TWeaponBaseActions.P_BringUpWeapon(APlayer);
 end;
 
 //==============================================================================
@@ -322,34 +290,34 @@ end;
 // Called every tic by player thinking routine.
 //
 //==============================================================================
-procedure P_MovePsprites(player: Pplayer_t);
+class procedure TPspriteRoutines.P_MovePsprites(APlayer: Pplayer_t);
 var
-  i: integer;
-  psp: Ppspdef_t;
-  state: Pstate_t;
+  LI: integer;
+  LPsp: Ppspdef_t;
+  LState: Pstate_t;
 begin
-  for i := 0 to Ord(NUMPSPRITES) - 1 do
+  for LI := 0 to Ord(NUMPSPRITES) - 1 do
   begin
-    psp := @player.psprites[i];
+    LPsp := @APlayer.psprites[LI];
     // a null state means not active
-    state := psp.state;
-    if state <> nil then
+    LState := LPsp.state;
+    if Assigned(LState) then
     begin
       // drop tic count and possibly change state
       // a -1 tic count never changes
-      if psp.tics <> -1 then
+      if LPsp.tics <> -1 then
       begin
-        psp.tics := psp.tics - 1;
-        if psp.tics = 0 then
-          P_SetPsprite(player, i, psp.state.nextstate);
+        LPsp.tics := LPsp.tics - 1;
+        if LPsp.tics = 0 then
+          P_SetPsprite(APlayer, LI, LPsp.state.nextstate);
       end;
     end;
   end;
 
-  player.psprites[Ord(ps_flash)].sx := player.psprites[Ord(ps_weapon)].sx;
-  player.psprites[Ord(ps_flash)].sy := player.psprites[Ord(ps_weapon)].sy;
+  APlayer.psprites[Ord(ps_flash)].sx := APlayer.psprites[Ord(ps_weapon)].sx;
+  APlayer.psprites[Ord(ps_flash)].sy := APlayer.psprites[Ord(ps_weapon)].sy;
 
-  TPspriteGameRules.AfterMovePsprites(player);
+  TPspriteGameRules.AfterMovePsprites(APlayer);
 end;
 
 end.

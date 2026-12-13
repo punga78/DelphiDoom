@@ -114,7 +114,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMobj := Pmobj_t(LThinker);
       if (LMobj.flags and MF_COUNTKILL <> 0) and (LMobj.flags and MF_SHOOTABLE <> 0) and (LMobj.health > 0) then

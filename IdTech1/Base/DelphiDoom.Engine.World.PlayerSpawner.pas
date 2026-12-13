@@ -101,7 +101,7 @@ begin
     if mthing.options and MTF_ONMIDSECTOR <> 0 then
       z := sectors[ss.midsec].ceilingheight;
 
-  result := P_SpawnMobj(x, y, z, Ord(MT_PLAYER), @mthing);
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER), @mthing);
 
   // set color translations for player sprites
   if mthing._type > 1 then
@@ -139,7 +139,7 @@ begin
   p.plinetarget := nil;
   p.pcrosstic := TTickState.LevelTime;
   // JVAL: 20211224 - Clear player history
-  P_ClearPlayerHistory(p);
+  TPlayerTraceRoutines.P_ClearPlayerHistory(p);
   p.nextfire := 0;
 
   // JVAL: 20220123 - Gravity & Health from UDMF
@@ -169,7 +169,7 @@ begin
   end;
 
   // setup gun psprite
-  P_SetupPsprites(p);
+  TPspriteRoutines.P_SetupPsprites(p);
 
   TMobjGameRules.FinishPlayerSpawn(p, plnum);
 end;

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_gravity;
+
+{$I Doom32.inc}
 
 interface
 
@@ -39,19 +39,19 @@ uses
   p_mobj_h,
   r_defs;
 
-//==============================================================================
-//
-// P_GetMobjGravity
-//
-//==============================================================================
-function P_GetMobjGravity(const mo: Pmobj_t): fixed_t;
-
-//==============================================================================
-//
-// P_GetSectorGravity
-//
-//==============================================================================
-function P_GetSectorGravity(const sec: Psector_t): fixed_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TGravityRoutines = class sealed
+  public
+    /// <summary>The gravity that pulls the mobj, by the engine version of the game being played</summary>
+    class function P_GetMobjGravity(const AMo: Pmobj_t): fixed_t; static;
+    /// <summary>The gravity of the sector, by the engine version of the game being played</summary>
+    class function P_GetSectorGravity(const ASec: Psector_t): fixed_t; static;
+  end;
 
 implementation
 
@@ -64,12 +64,12 @@ uses
 // P_GetMobjGravity
 //
 //==============================================================================
-function P_GetMobjGravity(const mo: Pmobj_t): fixed_t;
+class function TGravityRoutines.P_GetMobjGravity(const AMo: Pmobj_t): fixed_t;
 begin
   if G_PlayingEngineVersion > VERSION204 then
-    result := FixedMul(Psubsector_t(mo.subsector).sector.gravity, mo.gravity)
+    result := FixedMul(Psubsector_t(AMo.subsector).sector.gravity, AMo.gravity)
   else if G_PlayingEngineVersion = VERSION204 then
-    result := Psubsector_t(mo.subsector).sector.gravity
+    result := Psubsector_t(AMo.subsector).sector.gravity
   else
     result := GRAVITY;
 end;
@@ -79,12 +79,12 @@ end;
 // P_GetSectorGravity
 //
 //==============================================================================
-function P_GetSectorGravity(const sec: Psector_t): fixed_t;
+class function TGravityRoutines.P_GetSectorGravity(const ASec: Psector_t): fixed_t;
 begin
   if G_PlayingEngineVersion < VERSION204 then
     result := GRAVITY
   else
-    result := sec.gravity;
+    result := ASec.gravity;
 end;
 
 end.

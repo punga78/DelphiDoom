@@ -84,7 +84,7 @@ begin
     if mobj.spawnpoint.options and MTF_ONMIDSECTOR <> 0 then
       h := sectors[ss.midsec].ceilingheight;
 
-  mo := P_SpawnMobj(x, y, h, Ord(MT_TFOG));
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, h, Ord(MT_TFOG));
 
   TSoundRoutines.S_StartSound(mo, Ord(sfx_telept));
 
@@ -95,7 +95,7 @@ begin
   z := TMobjGameRules.RespawnSpawnZ(mobj);
 
   // inherit attributes from deceased one
-  mo := P_SpawnMobj(x, y, z, Ord(mobj._type), mthing);
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(mobj._type), mthing);
   mo.spawnpoint := mobj.spawnpoint;
   if mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
     mo.angle := ANG1 * mthing.angle
@@ -113,7 +113,7 @@ begin
   mo.reactiontime := 18;
 
   // remove the old monster,
-  P_RemoveMobj(mobj);
+  TMobjBaseRoutines.P_RemoveMobj(mobj);
 end;
 
 end.

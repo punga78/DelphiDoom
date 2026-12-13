@@ -373,7 +373,7 @@ uses
 //==============================================================================
 class function TMobjGameRules.SetMobjStateNF(mobj: Pmobj_t; state: statenum_t): boolean;
 begin
-  result := P_SetMobjStateOnce(mobj, state);
+  result := TMobjBaseRoutines.P_SetMobjStateOnce(mobj, state);
 end;
 
 
@@ -395,7 +395,7 @@ const
 class procedure TMobjRoutines.P_FloorBounceMissile(mo: Pmobj_t);
 begin
 
-  if P_HitFloor(mo) >= FLOOR_LIQUID then
+  if TMobjBaseRoutines.P_HitFloor(mo) >= FLOOR_LIQUID then
   begin
 
     case mo._type of
@@ -409,7 +409,7 @@ begin
 
     else
       begin
-        P_RemoveMobj(mo);
+        TMobjBaseRoutines.P_RemoveMobj(mo);
         exit;
       end;
     end;
@@ -437,7 +437,7 @@ begin
         mo.momz := FixedMul(mo.momz, -19661);
         if (mo.momz < FRACUNIT div 2) and (mo.momz > -FRACUNIT div 2) then
         begin
-          P_SetMobjState(mo, S_NULL);
+          TMobjBaseRoutines.P_SetMobjState(mo, S_NULL);
           exit;
         end;
       end;
@@ -501,7 +501,7 @@ begin
       damage := FixedInt((mom - (23 * FRACUNIT)) * 6);
     end;
   end;
-  P_DamageMobj(mo, nil, nil, damage);
+  TInteractionRoutines.P_DamageMobj(mo, nil, nil, damage);
 end;
 
 //==============================================================================
@@ -605,7 +605,7 @@ begin
       else if mo._type = Ord(MT_HOLY_FX) then
       begin // The spirit struck the ground
         mo.momz := 0;
-        P_HitFloor(mo);
+        TMobjBaseRoutines.P_HitFloor(mo);
         exit;
       end
       else if (mo._type = Ord(MT_MNTRFX2)) or (mo._type = Ord(MT_LIGHTNING_FLOOR)) then
@@ -614,8 +614,8 @@ begin
       end
       else
       begin
-        P_HitFloor(mo);
-        P_ExplodeMissile(mo);
+        TMobjBaseRoutines.P_HitFloor(mo);
+        TMobjBaseRoutines.P_ExplodeMissile(mo);
         exit;
       end;
     end;
@@ -630,14 +630,14 @@ begin
 
     if mo.z - mo.momz > mo.floorz then
     begin // Spawn splashes, etc.
-      P_HitFloor(mo);
+      TMobjBaseRoutines.P_HitFloor(mo);
     end;
 
     oldz := mo.z;
     mo.z := mo.floorz;
     if mo.momz < 0 then
     begin
-      if (mo.flags2 and MF2_ICEDAMAGE <> 0) and (mo.momz < -P_GetMobjGravity(mo) * 8) then
+      if (mo.flags2 and MF2_ICEDAMAGE <> 0) and (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) then
       begin
         mo.tics := 1;
         mo.momx := 0;
@@ -648,7 +648,7 @@ begin
       if pl <> nil then
       begin
         pl.jumpTics := 7;// delay any jumping for a short time
-        if (mo.momz < -P_GetMobjGravity(mo) * 8) and (mo.flags2 and MF2_FLY = 0) then
+        if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 8) and (mo.flags2 and MF2_FLY = 0) then
         begin // squat down
           pl.deltaviewheight := _SHR3(mo.momz);
           // JVAL: 20211101 - Crouch
@@ -657,9 +657,9 @@ begin
           if mo.momz < -23 * FRACUNIT then
           begin
             TInterRoutines.P_FallingDamage(mo.player);
-            P_NoiseAlert(mo, mo);
+            TEnemyBaseRoutines.P_NoiseAlert(mo, mo);
           end
-          else if (mo.momz < -P_GetMobjGravity(mo) * 12) and (pl.morphTics = 0) then
+          else if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 12) and (pl.morphTics = 0) then
           begin
             TSoundRoutines.S_StartSound(mo, Ord(SFX_PLAYER_LAND));
 
@@ -683,7 +683,7 @@ begin
 
             end;
           end
-          else if (P_GetThingFloorType(mo) < FLOOR_LIQUID) and
+          else if (TMobjBaseRoutines.P_GetThingFloorType(mo) < FLOOR_LIQUID) and
                   (pl.morphTics = 0) then
           begin
             TSoundRoutines.S_StartSound(mo, Ord(SFX_PLAYER_LAND));
@@ -694,7 +694,7 @@ begin
       else if (mo._type >= Ord(MT_POTTERY1)) and
               (mo._type <= Ord(MT_POTTERY3)) then
       begin
-        P_DamageMobj(mo, nil, nil, 25);
+        TInteractionRoutines.P_DamageMobj(mo, nil, nil, 25);
       end
       else if mo.flags and MF_COUNTKILL <> 0 then
       begin
@@ -723,7 +723,7 @@ begin
        (mo.flags and MF_CORPSE <> 0) and
        (mo.flags2 and MF2_ICEDAMAGE = 0) then
     begin
-      P_SetMobjState(mo, statenum_t(mo.info.crashstate));
+      TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.info.crashstate));
       exit;
     end;
   result := true;
@@ -739,23 +739,23 @@ begin
   if (mo.flags2 and MF2_LOGRAV <> 0) or (mo.flags_ex and MF_EX_LOWGRAVITY <> 0) then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 4)
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 4)
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 8;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 8;
   end
   else if mo.flags2_ex and MF2_EX_MEDIUMGRAVITY <> 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -(P_GetMobjGravity(mo) div 2)
+      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 2)
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo) div 4;
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 4;
   end
   else if mo.flags and MF_NOGRAVITY = 0 then
   begin
     if mo.momz = 0 then
-      mo.momz := -P_GetMobjGravity(mo) * 2
+      mo.momz := -TGravityRoutines.P_GetMobjGravity(mo) * 2
     else
-      mo.momz := mo.momz - P_GetMobjGravity(mo);
+      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo);
   end;
 end;
 
@@ -814,15 +814,15 @@ begin
         end
         else if mo._type = Ord(MT_HOLY_FX) then
         begin
-          P_ExplodeMissile(mo);
+          TMobjBaseRoutines.P_ExplodeMissile(mo);
         end
         else
         begin
-          P_RemoveMobj(mo);
+          TMobjBaseRoutines.P_RemoveMobj(mo);
         end;
         exit;
       end;
-      P_ExplodeMissile(mo);
+      TMobjBaseRoutines.P_ExplodeMissile(mo);
       exit;
     end;
 end;
@@ -858,7 +858,7 @@ begin
       begin
         if not P_TryMove(mobj, mobj.x + xfrac, mobj.y + yfrac) then
         begin // Blocked move
-          P_ExplodeMissile(mobj);
+          TMobjBaseRoutines.P_ExplodeMissile(mobj);
           exit;
         end;
       end;
@@ -867,15 +867,15 @@ begin
       if mobj.z <= mobj.floorz then
       begin // Hit the floor
         mobj.z := mobj.floorz;
-        P_HitFloor(mobj);
-        P_ExplodeMissile(mobj);
+        TMobjBaseRoutines.P_HitFloor(mobj);
+        TMobjBaseRoutines.P_ExplodeMissile(mobj);
         exit;
       end;
 
       if mobj.z + mobj.height > mobj.ceilingz then
       begin // Hit the ceiling
         mobj.z := mobj.ceilingz - mobj.height;
-        P_ExplodeMissile(mobj);
+        TMobjBaseRoutines.P_ExplodeMissile(mobj);
         exit;
       end;
 
@@ -888,7 +888,7 @@ begin
           begin
             z := mobj.floorz;
           end;
-          P_SpawnMobj(mobj.x, mobj.y, z, Ord(MT_MWANDSMOKE));
+          TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, z, Ord(MT_MWANDSMOKE));
         end
         else
         begin
@@ -900,7 +900,7 @@ begin
             begin
               z := mobj.floorz;
             end;
-            mo := P_SpawnMobj(mobj.x, mobj.y, z, Ord(MT_CFLAMEFLOOR));
+            mo := TMobjBaseRoutines.P_SpawnMobj(mobj.x, mobj.y, z, Ord(MT_CFLAMEFLOOR));
             if mo <> nil then
             begin
               mo.angle := mobj.angle;
@@ -917,7 +917,7 @@ begin
     dec(mobj.tics);
     while mobj.tics = 0 do
     begin
-      if not P_SetMobjState(mobj, mobj.state.nextstate) then
+      if not TMobjBaseRoutines.P_SetMobjState(mobj, mobj.state.nextstate) then
       begin // mobj was removed
         exit;
       end;
@@ -942,9 +942,9 @@ begin
   if mo.momz < -23 * FRACUNIT then
   begin
     TInterRoutines.P_FallingDamage(mo.player);
-    P_NoiseAlert(mo, mo);
+    TEnemyBaseRoutines.P_NoiseAlert(mo, mo);
   end
-  else if (mo.momz < -P_GetMobjGravity(mo) * 12) and
+  else if (mo.momz < -TGravityRoutines.P_GetMobjGravity(mo) * 12) and
           (pl.morphTics = 0) then
   begin
     TSoundRoutines.S_StartSound(mo, Ord(SFX_PLAYER_LAND));
@@ -1042,11 +1042,11 @@ begin
 
   case p._class of
     PCLASS_FIGHTER:
-      result := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_FIGHTER), @mthing);
+      result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_FIGHTER), @mthing);
     PCLASS_CLERIC:
-      result := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_CLERIC), @mthing);
+      result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_CLERIC), @mthing);
     PCLASS_MAGE:
-      result := P_SpawnMobj(x, y, z, Ord(MT_PLAYER_MAGE), @mthing);
+      result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PLAYER_MAGE), @mthing);
   else
     begin
       I_Error('P_SpawnPlayer(): Unknown class type');
@@ -1101,7 +1101,7 @@ begin
   p.plinetarget := nil;
   p.pcrosstic := TTickState.LevelTime;
   // JVAL: 20211224 - Clear player history
-  P_ClearPlayerHistory(p);
+  TPlayerTraceRoutines.P_ClearPlayerHistory(p);
   p.nextfire := 0;
 
   // JVAL: 20220123 - Gravity & Health from UDMF
@@ -1130,7 +1130,7 @@ begin
   end;
 
   // setup gun psprite
-  P_SetupPsprites(p);
+  TPspriteRoutines.P_SetupPsprites(p);
 
   // give all cards in death match mode
   if TGameSession.DeathMatch <> 0 then
@@ -1232,7 +1232,7 @@ begin
       uplayerstarts[mthing.arg1, mthing._type - 1].y := mthing.y * FRACUNIT;
     end;
     if (TGameSession.DeathMatch = 0) and (mthing.arg1 = 0) then
-      result := P_SpawnPlayer(mthing, uthing);
+      result := TMobjBaseRoutines.P_SpawnPlayer(mthing, uthing);
     exit;
   end;
 
@@ -1250,7 +1250,7 @@ begin
       uplayerstarts[mthing.arg1, mthing._type - 1].y := mthing.y * FRACUNIT;
     end;
     if (TGameSession.DeathMatch = 0) and (mthing.arg1 = 0) then
-      result := P_SpawnPlayer(mthing, uthing);
+      result := TMobjBaseRoutines.P_SpawnPlayer(mthing, uthing);
     exit;
   end;
 
@@ -1401,16 +1401,16 @@ begin
         z := msec.floorheight;
     end;
     if i = Ord(MT_ZLYNCHED_NOHEART) then
-      P_SpawnMobj(x, y, z, Ord(MT_BLOODPOOL));
+      TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOODPOOL));
   end
   else
   begin
   // Special stuff
     if i = Ord(MT_ZLYNCHED_NOHEART) then
-      P_SpawnMobj(x, y, ONFLOORZ, Ord(MT_BLOODPOOL));
+      TMobjBaseRoutines.P_SpawnMobj(x, y, ONFLOORZ, Ord(MT_BLOODPOOL));
   end;
 
-  result := P_SpawnMobj(x, y, z, i, mthing);
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z, i, mthing);
   result.spawnpoint := mthing^;
 
   if mthing.options and MTF_FRIEND <> 0 then
@@ -1435,7 +1435,7 @@ begin
   end;
 
   if musinfoparam >= 0 then
-    P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
+    TMobjParamRoutines.P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
 
   if result.tics > 0 then
     result.tics := 1 + (P_Random mod result.tics);
@@ -1463,7 +1463,7 @@ begin
   begin
     result.flags2 := result.flags2 or MF2_DORMANT;
     if result._type = Ord(MT_ICEGUY) then
-      P_SetMobjState(result, S_ICEGUY_DORMANT);
+      TMobjBaseRoutines.P_SetMobjState(result, S_ICEGUY_DORMANT);
     result.tics := -1;
   end;
 
@@ -1513,7 +1513,7 @@ begin
   t := TTickState.ThinkerCap.next;
   while t <> @TTickState.ThinkerCap do
   begin // Search all current thinkers
-    if @t._function.acp1 <> @P_MobjThinker then
+    if @t._function.acp1 <> @TMobjBaseRoutines.P_MobjThinker then
     begin // Not a mobj thinker
       t := t.next;
       continue;
@@ -1643,7 +1643,7 @@ var
   puff: Pmobj_t;
 begin
   z := z + (P_Random - P_Random) * 1024;
-  puff := P_SpawnMobj(x, y, z, Ord(PuffType));
+  puff := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(PuffType));
   if (TMapAim.LineTarget <> nil) and (puff.info.seesound <> 0) then
   begin // Hit thing sound
     A_SeeSound(puff, puff);
@@ -1670,7 +1670,7 @@ class procedure TMobjRoutines.P_BloodSplatter(x, y, z: fixed_t; originator: Pmob
 var
   mo: Pmobj_t;
 begin
-  mo := P_SpawnMobj(x, y, z, Ord(MT_BLOODSPLATTER));
+  mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOODSPLATTER));
 
   if originator.bloodcolor <> 0 then
     R_SetMobjBloodTranslation(mo, originator.bloodcolor);
@@ -1694,7 +1694,7 @@ begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
   LY := y + _SHL(P_Random - 128, 11);
   LX := x + _SHL(P_Random - 128, 11);
-  mo := P_SpawnMobj(LX, LY, z, Ord(MT_AXEBLOOD));
+  mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, z, Ord(MT_AXEBLOOD));
 
   if originator.bloodcolor <> 0 then
     R_SetMobjBloodTranslation(mo, originator.bloodcolor);
@@ -1715,7 +1715,7 @@ begin
   x := mo.x + (P_Random - P_Random) * 4096;
   y := mo.y + (P_Random - P_Random) * 4096;
   z := mo.z + (P_Random - P_Random) * 4096;
-  th := P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
   th.momx := mo.momx div 2;
   th.momy := mo.momy div 2;
   th.tics := th.tics + P_Random mod 3;
@@ -1773,26 +1773,26 @@ begin
   if thing.mass < 10 then
     smallsplash := true;
 
-  case P_GetThingFloorType(thing) of
+  case TMobjBaseRoutines.P_GetThingFloorType(thing) of
     FLOOR_WATER:
       begin
         if smallsplash then
         begin
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASHBASE));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASHBASE));
           if mo <> nil then
             mo.floorclip := mo.floorclip + SMALLSPLASHCLIP;
           TSoundRoutines.S_StartSound(mo, Ord(SFX_AMBIENT10));  // small drip
         end
         else
         begin
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASH));
           mo.target := thing;
           mo.momx := (P_Random - P_Random) * 256;
           mo.momy := (P_Random - P_Random) * 256;
           mo.momz := 2 * FRACUNIT + P_Random * 256;
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASHBASE));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASHBASE));
           if thing.player <> nil then
-            P_NoiseAlert(thing, thing);
+            TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
           TSoundRoutines.S_StartSound(mo, Ord(SFX_WATER_SPLASH));
         end;
         result := FLOOR_WATER;
@@ -1802,21 +1802,21 @@ begin
       begin
         if smallsplash then
         begin
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASPLASH));
           if mo <> nil then
             mo.floorclip := mo.floorclip + SMALLSPLASHCLIP;
         end
         else
         begin
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASMOKE));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASMOKE));
           mo.momz := FRACUNIT + P_Random * 128;
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASPLASH));
           if thing.player <> nil then
-            P_NoiseAlert(thing, thing);
+            TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
         end;
         TSoundRoutines.S_StartSound(mo, Ord(SFX_LAVA_SIZZLE));
         if (thing.player <> nil) and (TTickState.LevelTime and 31 <> 0) then
-          P_DamageMobj(thing, @LavaInflictor, nil, 5);
+          TInteractionRoutines.P_DamageMobj(thing, @LavaInflictor, nil, 5);
         result := FLOOR_LAVA;
         exit;
       end;
@@ -1824,20 +1824,20 @@ begin
       begin
         if smallsplash then
         begin
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGESPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGESPLASH));
           if mo <> nil then
             mo.floorclip := mo.floorclip + SMALLSPLASHCLIP;
         end
         else
         begin
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGECHUNK));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGECHUNK));
           mo.target := thing;
           mo.momx := (P_Random - P_Random) * 256;
           mo.momy := (P_Random - P_Random) * 256;
           mo.momz := FRACUNIT + (P_Random * 256);
-          mo := P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGESPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGESPLASH));
           if thing.player <> nil then
-            P_NoiseAlert(thing, thing);
+            TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
         end;
         TSoundRoutines.S_StartSound(mo, Ord(SFX_SLUDGE_GLOOP));
         result := FLOOR_SLUDGE;
@@ -1894,7 +1894,7 @@ begin
 
   z := z - source.floorclip;
 
-  th := P_SpawnMobj(source.x, source.y, z, _type);
+  th := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, z, _type);
   if th <> nil then
   begin
     A_SeeSound(th, th);
@@ -1918,7 +1918,7 @@ begin
         dist := 1;
     end;
     th.momz := (dest.z - source.z) div dist;
-    if P_CheckMissileSpawn(th) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
     else
       result := nil;
@@ -1968,7 +1968,7 @@ begin
   else if z <> ONFLOORZ then
     z := z - source.floorclip;
 
-  th := P_SpawnMobj(x, y, z, _type);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   A_SeeSound(th, th);
   th.target := source; // Originator
   an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
@@ -1994,7 +1994,7 @@ begin
     th.momz := 0
   else
     th.momz := (dest.z - source.z) div dist;
-  if P_CheckMissileSpawn(th) then
+  if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
     result := th
   else
     result := nil;
@@ -2037,7 +2037,7 @@ begin
 
   z := z - source.floorclip;
 
-  mo := P_SpawnMobj(source.x, source.y, z, _type);
+  mo := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, z, _type);
   if mo <> nil then
   begin
     A_SeeSound(mo, mo);
@@ -2047,7 +2047,7 @@ begin
     mo.momx := FixedMul(mo.info.speed, finecosine[angle]);
     mo.momy := FixedMul(mo.info.speed, finesine[angle]);
     mo.momz := momz;
-    if P_CheckMissileSpawn(mo) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(mo) then
       result := mo
     else
       result := nil;
@@ -2072,7 +2072,7 @@ var
 begin
   z := source.z;
   z := z - source.floorclip;
-  mo := P_SpawnMobj(source.x, source.y, z, _type);
+  mo := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, z, _type);
   if mo <> nil then
   begin
   //  A_SeeSound(mo, mo); JVAL SOS
@@ -2082,7 +2082,7 @@ begin
     mo.momx := FixedMul(speed, finecosine[angle]);
     mo.momy := FixedMul(speed, finesine[angle]);
     mo.momz := momz;
-    if P_CheckMissileSpawn(mo) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(mo) then
       result := mo
     else
       result := nil;
@@ -2157,7 +2157,7 @@ begin
     z := z - source.floorclip;
   end;
 
-  MissileMobj := P_SpawnMobj(x, y, z, _type);
+  MissileMobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   if MissileMobj <> nil then
   begin
 //    A_SeeSound(MissileMobj, MissileMobj); JVAL SOS
@@ -2180,7 +2180,7 @@ begin
     end;
     if not P_TryMove(MissileMobj, MissileMobj.x, MissileMobj.y) then
     begin // Exploded immediately
-      P_ExplodeMissile(MissileMobj);
+      TMobjBaseRoutines.P_ExplodeMissile(MissileMobj);
       result := nil;
     end
     else
@@ -2229,7 +2229,7 @@ begin
     z := source.z + 4 * 8 * FRACUNIT;
   z := z - source.floorclip;
 
-  th := P_SpawnMobj(x, y, z, _type);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   if th <> nil then
   begin
   //  A_SeeSound(th, th); JVAL SOS
@@ -2239,7 +2239,7 @@ begin
     th.momx := FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
     th.momy := FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
     th.momz := FixedMul(th.info.speed, slope);
-    if P_CheckMissileSpawn(th) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
     else
       result := nil;
@@ -2286,7 +2286,7 @@ begin
   else
     z := source.z + 4 * 8 * FRACUNIT;
   z := z - source.floorclip;
-  th := P_SpawnMobj(x, y, z, _type);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   if th <> nil then
   begin
 //  if th.info.seesound)      // JVAL SOS
@@ -2298,7 +2298,7 @@ begin
     th.momx := FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
     th.momy := FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
     th.momz := FixedMul(th.info.speed, slope);
-    if P_CheckMissileSpawn(th) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
     else
       result := nil;
@@ -2320,7 +2320,7 @@ var
   dist: integer;
 begin
   z := z - source.floorclip;
-  th := P_SpawnMobj(x, y, z, _type);
+  th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   if th <> nil then
   begin
     A_SeeSound(th, th);
@@ -2344,7 +2344,7 @@ begin
         dist := 1;
     end;
     th.momz := (dest.z - z + 30 * FRACUNIT) div dist;
-    if P_CheckMissileSpawn(th) then
+    if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
     else
       result := nil;
@@ -2499,7 +2499,7 @@ begin
       mo.momy := 0;
       mo.momz := 0;
 
-      P_SetMobjState(mo, statenum_t(mo.info.seestate));
+      TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(mo.info.seestate));
     end;
     result := true;
   end;
@@ -2558,16 +2558,16 @@ var
       end
       else if mo._type = Ord(MT_HOLY_FX) then
       begin
-        P_ExplodeMissile(mo);
+        TMobjBaseRoutines.P_ExplodeMissile(mo);
       end
       else
       begin
-        P_RemoveMobj(mo);
+        TMobjBaseRoutines.P_RemoveMobj(mo);
       end;
       result := true;
       exit;
     end;
-    P_ExplodeMissile(mo);
+    TMobjBaseRoutines.P_ExplodeMissile(mo);
     result := false;
   end;
 
@@ -2578,7 +2578,7 @@ begin
   begin // Try to slide along it
     if BlockingMobj = nil then
     begin
-      if not P_LadderMove(mo) then
+      if not TLadderRoutines.P_LadderMove(mo) then
         P_SlideMove(mo); // try to slide along it
     end
     else
@@ -2606,7 +2606,7 @@ begin
     if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) and
       (mo.flags2 and MF2_FLOORBOUNCE = 0) and (BlockingMobj = nil) then
     begin
-      P_WallBounceMobj(mo, TMapCheck.BounceLine);
+      TBouncingRoutines.P_WallBounceMobj(mo, TMapCheck.BounceLine);
       xmove := 0;
       ymove := 0;
     end
@@ -2635,7 +2635,7 @@ begin
         end
         else
         begin // Struck a player/creature
-           P_ExplodeMissile(mo);
+           TMobjBaseRoutines.P_ExplodeMissile(mo);
         end;
       end
       else
@@ -2761,7 +2761,7 @@ begin
   if player <> nil then
   begin
     if (NativeInt(player.mo.state) - NativeInt(@states[0])) div SizeOf(state_t) - Ord(PStateRun[Ord(player._class)]) < 4 then // JVAL SOS
-      P_SetMobjState(player.mo, statenum_t(PStateNormal[Ord(player._class)]));
+      TMobjBaseRoutines.P_SetMobjState(player.mo, statenum_t(PStateNormal[Ord(player._class)]));
   end;
 end;
 
@@ -2773,7 +2773,7 @@ begin
     mo.momx := FixedMul(mo.momx, FRICTION_FLY);
     mo.momy := FixedMul(mo.momy, FRICTION_FLY);
   end
-  else if P_GetThingFloorType(mo) = FLOOR_ICE then
+  else if TMobjBaseRoutines.P_GetThingFloorType(mo) = FLOOR_ICE then
   begin
     mo.momx := FixedMul(mo.momx, FRICTION_LOW);
     mo.momy := FixedMul(mo.momy, FRICTION_LOW);
@@ -2826,7 +2826,7 @@ begin
       onmo := P_CheckOnmobj(mobj);
       if onmo = nil then
       begin
-        P_ZMovement(mobj);
+        TMobjBaseRoutines.P_ZMovement(mobj);
         if (mobj.player <> nil) and (mobj.flags and MF2_ONMOBJ <> 0) then
         begin
           mobj.flags2 := mobj.flags2 and not MF2_ONMOBJ;
@@ -2837,7 +2837,7 @@ begin
         pl := mobj.player;
         if pl <> nil then
         begin
-          if (mobj.momz < -P_GetMobjGravity(mobj) * 8) and (mobj.flags2 and MF2_FLY = 0) then
+          if (mobj.momz < -TGravityRoutines.P_GetMobjGravity(mobj) * 8) and (mobj.flags2 and MF2_FLY = 0) then
           begin
             TMobjRoutines.P_PlayerLandedOnThing(mobj, onmo);
           end;
@@ -2857,7 +2857,7 @@ begin
       end;
     end
     else
-      P_ZMovement(mobj);
+      TMobjBaseRoutines.P_ZMovement(mobj);
 
     if TTickRoutines.P_ThinkerIsRemoved(@mobj.thinker) then
       begin // mobj was removed
@@ -2926,7 +2926,7 @@ end;
 class procedure TMobjGameRules.FootClipOnMidOrSlope(mobj: Pmobj_t);
 begin
   if (mobj.flags2_ex and MF2_FLOORCLIP <> 0) and
-     (P_GetThingFloorType(mobj) > FLOOR_SOLID) and
+     (TMobjBaseRoutines.P_GetThingFloorType(mobj) > FLOOR_SOLID) and
      (mobj.z = mobj.floorz) then
     mobj.floorclip := FOOTCLIPSIZE
   else
@@ -2936,7 +2936,7 @@ end;
 class procedure TMobjGameRules.FootClipOnFloor(mobj: Pmobj_t; sec: Psector_t);
 begin
   if (mobj.flags2_ex and MF2_FLOORCLIP <> 0) and
-     (P_GetThingFloorType(mobj) > FLOOR_SOLID) and
+     (TMobjBaseRoutines.P_GetThingFloorType(mobj) > FLOOR_SOLID) and
      (mobj.z = sec.floorheight) then
     mobj.floorclip := FOOTCLIPSIZE
   else

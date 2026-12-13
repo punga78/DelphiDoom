@@ -479,9 +479,9 @@ begin
   arti.flags := arti.flags and not MF_SPECIAL;
 
   if (TGameSession.DeathMatch <> 0) and (arti._type <> Ord(MT_ARTIINVULNERABILITY)) and (arti._type <> Ord(MT_ARTIINVISIBILITY)) then
-    P_SetMobjState(arti, S_DORMANTARTI1)
+    TMobjBaseRoutines.P_SetMobjState(arti, S_DORMANTARTI1)
   else // Don't respawn
-    P_SetMobjState(arti, S_DEADARTI1);
+    TMobjBaseRoutines.P_SetMobjState(arti, S_DEADARTI1);
 
   TSoundRoutines.S_StartSound(arti, Ord(sfx_artiup));
 end;
@@ -510,7 +510,7 @@ begin
       target.momz := 12 * FRACUNIT;
   end;
   if TTickState.LevelTime and 7 = 0 then
-    P_DamageMobj(target, nil, nil, 3);
+    TInteractionRoutines.P_DamageMobj(target, nil, nil, 3);
 end;
 
 //---------------------------------------------------------------------------
@@ -554,10 +554,10 @@ begin
   z := pmo.z;
   angle := pmo.angle;
   oldFlags2 := pmo.flags2;
-  P_SetMobjState(pmo, S_FREETARGMOBJ);
-  fog := P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  TMobjBaseRoutines.P_SetMobjState(pmo, S_FREETARGMOBJ);
+  fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
-  chicken := P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
+  chicken := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICPLAYER));
   chicken.special1 := Ord(player.readyweapon);
   chicken.angle := angle;
   chicken.player := player;
@@ -618,10 +618,10 @@ begin
   angle := actor.angle;
   ghost := actor.flags and MF_SHADOW;
   target := actor.target;
-  P_SetMobjState(actor, S_FREETARGMOBJ);
-  fog := P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
+  TMobjBaseRoutines.P_SetMobjState(actor, S_FREETARGMOBJ);
+  fog := TMobjBaseRoutines.P_SpawnMobj(x, y, z + TELEFOGHEIGHT, Ord(MT_TFOG));
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
-  chicken := P_SpawnMobj(x, y, z, Ord(MT_CHICKEN));
+  chicken := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_CHICKEN));
   chicken.special2 := moType;
   chicken.special1 := CHICKENTICS + P_Random;
   chicken.flags := chicken.flags or ghost;
@@ -688,7 +688,7 @@ begin
   // armor
     Ord(SPR_PTN1): // Item_HealingPotion
       begin
-        if not P_GiveBody(player, 10) then
+        if not TInteractionRoutines.P_GiveBody(player, 10) then
           exit;
 
         TInterRoutines.P_SetMessage(player, TXT_ITEMHEALTH);
@@ -1102,9 +1102,9 @@ begin
   end;
 
   if (TGameSession.DeathMatch <> 0) and respawn and (special.flags and MF_DROPPED = 0) then
-    P_HideSpecialThing(special)
+    TSpecialRespawnRoutines.P_HideSpecialThing(special)
   else
-    P_RemoveMobj(special);
+    TMobjBaseRoutines.P_RemoveMobj(special);
 
   player.bonuscount := player.bonuscount + BONUSADD;
 
@@ -1184,10 +1184,10 @@ begin
       Pplayer_t(target.player).attackerx := Pplayer_t(target.player).attacker.x;
       Pplayer_t(target.player).attackery := Pplayer_t(target.player).attacker.y;
     end;
-    P_DropWeapon(target.player);
+    TPspriteRoutines.P_DropWeapon(target.player);
     if target.flags2 and MF2_FIREDAMAGE <> 0 then
     begin // Player flame death
-      P_SetMobjState(target, S_PLAY_FDTH1);
+      TMobjBaseRoutines.P_SetMobjState(target, S_PLAY_FDTH1);
       //S_StartSound(target, sfx_hedat1); // Burn sound
       exit;
     end;
@@ -1207,9 +1207,9 @@ begin
     gibhealth := -(target.info.spawnhealth div 2);
 
   if (target.health < gibhealth) and (target.info.xdeathstate <> 0) then
-    P_SetMobjState(target, statenum_t(target.info.xdeathstate))
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.xdeathstate))
   else
-    P_SetMobjState(target, statenum_t(target.info.deathstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.deathstate));
   target.tics := target.tics - (P_Random and 3);
 
 //  if target.tics < 1 then
@@ -1296,7 +1296,7 @@ begin
     target.momz := 0;
   end;
 
-  if not P_DamageFlagFilter(target, inflictor, damage) then
+  if not TInteractionRoutines.P_DamageFlagFilter(target, inflictor, damage) then
     exit;
 
   player := target.player;
@@ -1324,7 +1324,7 @@ begin
         begin
           if inflictor.flags and MF_SKULLFLY <> 0 then
           begin // Slam only when in charge mode
-            P_MinotaurSlam(inflictor, target);
+            TMinotaurSlamRoutines.P_MinotaurSlam(inflictor, target);
             exit;
           end;
         end;
@@ -1467,7 +1467,7 @@ begin
        ((TGameSession.GameSkill = sk_baby) or (TGameSession.DeathMatch <> 0)) and
        (player.chickenTics = 0) then
      // Try to use some inventory health
-      P_AutoUseHealth(player, damage - player.health + 1);
+      TPlayerArtifactRoutines.P_AutoUseHealth(player, damage - player.health + 1);
 
     player.health := player.health - damage;  // mirror mobj health here for Dave
     if player.health < 0 then
@@ -1503,7 +1503,7 @@ begin
     end;
 
     TInterLocalRoutines.P_KillMobj(source, target);
-    P_Obituary(target, inflictor, source);
+    TObituaryRoutines.P_Obituary(target, inflictor, source);
     exit;
   end;
 
@@ -1511,7 +1511,7 @@ begin
      ((target.flags and MF_SKULLFLY) = 0) then
   begin
     target.flags := target.flags or MF_JUSTHIT; // fight back!
-    P_SetMobjState(target, statenum_t(target.info.painstate));
+    TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.painstate));
   end;
 
   target.reactiontime := 0; // we're awake now...
@@ -1525,7 +1525,7 @@ begin
     // if not intent on another player,
     // chase after this one
     if G_PlayingEngineVersion >= VERSION207 then
-      ignore := P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
+      ignore := TFriendRoutines.P_BothFriends(target, source) or TCommonFriendActions.P_InfightingImmune(target, source)
     else
       ignore := false;
 
@@ -1535,7 +1535,7 @@ begin
       target.threshold := BASETHRESHOLD;
       if (target.state = @states[target.info.spawnstate]) and
          (target.info.seestate <> Ord(S_NULL)) then
-        P_SetMobjState(target, statenum_t(target.info.seestate));
+        TMobjBaseRoutines.P_SetMobjState(target, statenum_t(target.info.seestate));
     end;
   end;
 end;

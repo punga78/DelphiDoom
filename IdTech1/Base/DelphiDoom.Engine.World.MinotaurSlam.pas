@@ -7,8 +7,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.World.MinotaurSlam;
+
+{$I Doom32.inc}
 
 // The thrust and the damage of a charging Maulotaur (issue #185, step 2f-2b). They
 // were in p_inter, the same in Heretic and Hexen but for the dice of the damage
@@ -19,12 +20,17 @@ interface
 uses
   p_mobj_h;
 
-//==============================================================================
-//
-// P_MinotaurSlam
-//
-//==============================================================================
-procedure P_MinotaurSlam(source: Pmobj_t; target: Pmobj_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TMinotaurSlamRoutines = class sealed
+  public
+    /// <summary>Throws the target away with the slam of the minotaur</summary>
+    class procedure P_MinotaurSlam(ASource: Pmobj_t; ATarget: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -42,19 +48,19 @@ uses
 // P_MinotaurSlam
 //
 //==============================================================================
-procedure P_MinotaurSlam(source: Pmobj_t; target: Pmobj_t);
+class procedure TMinotaurSlamRoutines.P_MinotaurSlam(ASource: Pmobj_t; ATarget: Pmobj_t);
 var
-  angle: angle_t;
-  thrust: fixed_t;
+  LAngle: angle_t;
+  LThrust: fixed_t;
 begin
-  angle := TRendererMain.R_PointToAngle2(source.x, source.y, target.x, target.y);
-  angle := angle shr ANGLETOFINESHIFT;
-  thrust := 16 * FRACUNIT + (P_Random * 1024);
-  target.momx := target.momx + FixedMul(thrust, finecosine[angle]);
-  target.momy := target.momy + FixedMul(thrust, finesine[angle]);
-  P_DamageMobj(target, nil, nil, HITDICE(TInterGameRules.MinotaurSlamDice));
-  if target.player <> nil then
-    target.reactiontime := 14 + (P_Random and 7);
+  LAngle := TRendererMain.R_PointToAngle2(ASource.x, ASource.y, ATarget.x, ATarget.y);
+  LAngle := LAngle shr ANGLETOFINESHIFT;
+  LThrust := 16 * FRACUNIT + (P_Random * 1024);
+  ATarget.momx := ATarget.momx + FixedMul(LThrust, finecosine[LAngle]);
+  ATarget.momy := ATarget.momy + FixedMul(LThrust, finesine[LAngle]);
+  TInteractionRoutines.P_DamageMobj(ATarget, nil, nil, HITDICE(TInterGameRules.MinotaurSlamDice));
+  if Assigned(ATarget.player) then
+    ATarget.reactiontime := 14 + (P_Random and 7);
 end;
 
 end.

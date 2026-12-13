@@ -539,7 +539,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -574,7 +574,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -602,7 +602,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -627,7 +627,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -649,7 +649,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -664,7 +664,7 @@ begin
     AP.lastongroundtime := 0;
     AP.lastautocrouchtime := 0;
     AP.crouchheight := 0;
-    P_ClearPlayerHistory(AP);
+    TPlayerTraceRoutines.P_ClearPlayerHistory(AP);
     AP.plinetarget := nil;
     AP.pcrosstic := 0;
 
@@ -1246,7 +1246,7 @@ begin
   LTh := TTickRoutines.P_ThinkerHead.next;
   while LTh <> TTickRoutines.P_ThinkerHead do
   begin
-    if @LTh._function.acp1 = @P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       save_p[0] := Ord(tc_mobj);
       save_p := @save_p[1];
@@ -1866,8 +1866,8 @@ begin
   begin
     LNext := LCurrentthinker.next;
 
-    if @LCurrentthinker._function.acp1 = @P_MobjThinker then
-      P_RemoveMobj(Pmobj_t(LCurrentthinker))
+    if @LCurrentthinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
+      TMobjBaseRoutines.P_RemoveMobj(Pmobj_t(LCurrentthinker))
     else
       Z_Free(LCurrentthinker);
 
@@ -1889,11 +1889,11 @@ begin
           begin
             LNext := LCurrentthinker.next;
 
-            if @LCurrentthinker._function.acp1 = @P_MobjThinker then
+            if @LCurrentthinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
             begin
-              Pmobj_t(LCurrentthinker).target := P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).target));
-              Pmobj_t(LCurrentthinker).tracer := P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).tracer));
-              Pmobj_t(LCurrentthinker).master := P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).master));
+              Pmobj_t(LCurrentthinker).target := TMobjBaseRoutines.P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).target));
+              Pmobj_t(LCurrentthinker).tracer := TMobjBaseRoutines.P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).tracer));
+              Pmobj_t(LCurrentthinker).master := TMobjBaseRoutines.P_FindMobjFromKey(NativeInt(Pmobj_t(LCurrentthinker).master));
             end;
 
             LCurrentthinker := LNext;
@@ -1901,7 +1901,7 @@ begin
 
           for LI := 0 to MAXPLAYERS - 1 do
             if TGameSession.PlayerInGame[LI] then
-              TGameSession.Players[LI].plinetarget := P_FindMobjFromKey(NativeInt(TGameSession.Players[LI].plinetarget));
+              TGameSession.Players[LI].plinetarget := TMobjBaseRoutines.P_FindMobjFromKey(NativeInt(TGameSession.Players[LI].plinetarget));
 
           exit; // end of list
         end;
@@ -1921,8 +1921,8 @@ begin
           LMobj.rendervalidcount := 0;
 
           if LMobj.key < 1 then
-            LMobj.key := P_GenGlobalMobjKey;
-          P_NotifyMobjKey(LMobj);
+            LMobj.key := TMobjList.P_GenGlobalMobjKey;
+          TMobjList.P_NotifyMobjKey(LMobj);
 
           LMobj.state := @states[NativeInt(LMobj.state)];
           LMobj.prevstate := @states[NativeInt(LMobj.prevstate)];
@@ -1934,7 +1934,7 @@ begin
             LMobj.customparams := nil;
             repeat
               P_GetRecord(pointer(save_p), TypeInfo(mobjcustomparam_t), @LParm);
-              P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
+              TMobjParamRoutines.P_SetMobjCustomParam(LMobj, LParm.name, LParm.value);
             until not Assigned(LParm.next);
           end;
 
@@ -1949,7 +1949,7 @@ begin
           TMapUtilRoutines.P_SetThingPosition(LMobj);
           LMobj.floorz := T3dFloorRoutines.P_3dFloorHeight(LMobj); // JVAL: 3d floors
           LMobj.ceilingz := T3dFloorRoutines.P_3dCeilingHeight(LMobj); // JVAL: 3d floors
-          @LMobj.thinker._function.acp1 := @P_MobjThinker;
+          @LMobj.thinker._function.acp1 := @TMobjBaseRoutines.P_MobjThinker;
           TTickRoutines.P_AddThinker(@LMobj.thinker);
         end;
       else
@@ -2010,7 +2010,7 @@ begin
   begin
     LTh := LTh1;
     LTh1 := LTh1.next;
-    if @LTh._function.acp1 = @P_MobjThinker then
+    if @LTh._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       continue;
 
     if not Assigned(LTh._function.acv) then
@@ -2680,7 +2680,7 @@ begin
           else
             LAcs.line := @lines[NativeInt(LAcs.line)];
           if Assigned(LAcs.activator) then
-            LAcs.activator := P_FindMobjFromKey(NativeInt(LAcs.activator));
+            LAcs.activator := TMobjBaseRoutines.P_FindMobjFromKey(NativeInt(LAcs.activator));
 
           if Assigned(LAcs.thinker._function.acp1) then
             @LAcs.thinker._function.acp1 := @TH_InterpretACS;

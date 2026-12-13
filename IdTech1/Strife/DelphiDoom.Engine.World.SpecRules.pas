@@ -1457,7 +1457,7 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] WR Raise Alarm if < 16 Above Floor
         if thing.z < thing.floorz + 16 * FRACUNIT then
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
       end;
 
     198,
@@ -1467,7 +1467,7 @@ begin
         if (P_PlayerHasItem(thing.player, MT_QUEST_GUARD_UNIFORM) = 0) or (line.special = 150) then
         begin
           // haleyjd 09/21/10: [STRIFE] WR Raise Alarm
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
         end;
       end;
 
@@ -1477,7 +1477,7 @@ begin
         // O_o - this is definitely unused. Was an entire flamethrower quest
         // cut out of the game before release?
         if Pplayer_t(thing.player).weaponowned[Ord(wp_flame)] then
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
       end;
 
     206:
@@ -1486,7 +1486,7 @@ begin
         // This *is* used, inside the Tavern in Tarnhill. Oddly there is also
         // one just randomly placed outside the entrance to the Power Station.
         if P_PlayerHasItem(thing.player, MT_INV_CHALICE) <> 0 then
-          P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
+          TEnemyBaseRoutines.P_NoiseAlert(Pplayer_t(thing.player).mo, Pplayer_t(thing.player).mo);
       end;
 
     184:
@@ -1506,7 +1506,7 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] Silent Teleport and Change Zombie
         TTeleportRoutines.EV_Teleport(line, side, thing, TF_FULLSILENCE);
-        P_SetMobjState(thing, S_AGRD_00); // 419
+        TMobjBaseRoutines.P_SetMobjState(thing, S_AGRD_00); // 419
       end;
 
     203:
@@ -2110,7 +2110,7 @@ begin
         // [STRIFE] Immediate 5 damage every 31 tics
         if player.powers[Ord(pw_ironfeet)] = 0 then
           if TTickState.LevelTime and $1f = 0 then
-            P_DamageMobj(player.mo, nil, nil, 5);
+            TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
       end;
 
      9:
@@ -2128,7 +2128,7 @@ begin
         player.cheats := player.cheats and not CF_GODMODE;
 
         if TTickState.LevelTime and $1f = 0 then
-          P_DamageMobj(player.mo, nil, nil, 20);
+          TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
 
         if player.health <= 10 then
           G_ExitLevel(0);
@@ -2137,7 +2137,7 @@ begin
     15:
       begin
         // haleyjd 08/30/10: [STRIFE] "Instant" Death sector
-        P_DamageMobj(player.mo, nil, nil, 999);
+        TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 999);
       end;
 
     18:
@@ -2151,7 +2151,7 @@ begin
         force := (tagval mod 10) * 4096;
         angle := (tagval div 10) * $20000000;
 
-        P_Thrust(player, angle, force);
+        TPlayerThinkRoutines.P_Thrust(player, angle, force);
       end;
   end;
 
@@ -2166,14 +2166,14 @@ begin
         begin
           if player.powers[Ord(pw_ironfeet)] = 0 then
             if TTickState.LevelTime and $1f = 0 then
-              P_DamageMobj(player.mo, nil, nil, 5);
+              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 5);
         end;
 
       2: // 5/10 damage per 31 ticks
         begin
           if player.powers[Ord(pw_ironfeet)] = 0 then
             if TTickState.LevelTime and $1f = 0 then
-              P_DamageMobj(player.mo, nil, nil, 10);
+              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 10);
         end;
 
       3: // 10/20 damage per 31 ticks
@@ -2182,7 +2182,7 @@ begin
              (N_Random < 5) then  // take damage even with suit
           begin
             if TTickState.LevelTime and $1f = 0 then
-              P_DamageMobj(player.mo, nil, nil, 20);
+              TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
           end;
         end;
     end;

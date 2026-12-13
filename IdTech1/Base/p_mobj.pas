@@ -34,9 +34,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_mobj;
+
+{$I Doom32.inc}
 
 interface
 
@@ -53,196 +53,76 @@ uses
   p_udmf,
   m_fixed;
 
-//==============================================================================
-//
-// P_DoSetMobjState
-//
-//==============================================================================
-function P_DoSetMobjState(mobj: Pmobj_t; state: statenum_t; const runthinker: boolean): boolean;
-
-//==============================================================================
-//
-// P_SetMobjState
-//
-//==============================================================================
-function P_SetMobjState(mobj: Pmobj_t; state: statenum_t): boolean;
-
-//==============================================================================
-//
-// P_SetMobjStateNF
-//
-//==============================================================================
-function P_SetMobjStateNF(mobj: Pmobj_t; state: statenum_t): boolean;
-
-//==============================================================================
-//
-// P_SetMobjStateOnce
-// Sets one state without calling its action and without going on through the
-// states of no tics (the P_SetMobjStateNF of Heretic and Hexen)
-//
-//==============================================================================
-function P_SetMobjStateOnce(mobj: Pmobj_t; state: statenum_t): boolean;
-//==============================================================================
-//
-// P_ExplodeMissile
-//
-//==============================================================================
-procedure P_ExplodeMissile(mo: Pmobj_t);
-
-//==============================================================================
-//
-// P_ZMovement
-//
-//==============================================================================
-procedure P_ZMovement(mo: Pmobj_t);
-
-//==============================================================================
-//
-// P_MobjThinker
-//
-//==============================================================================
-procedure P_MobjThinker(mobj: Pmobj_t);
-
-//==============================================================================
-//
-// P_SpawnMobj
-//
-//==============================================================================
-function P_SpawnMobj(x, y, z: fixed_t; _type: integer; const mthing: Pmapthing_t = nil): Pmobj_t;
-
-//==============================================================================
-//
-// P_RemoveMobj
-//
-//==============================================================================
-procedure P_RemoveMobj(mobj: Pmobj_t);
-
-//==============================================================================
-//
-// P_SpawnPlayer
-//
-//==============================================================================
-function P_SpawnPlayer(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t;
-
-//==============================================================================
-//
-// P_SpawnMapThing
-//
-//==============================================================================
-function P_SpawnMapThing(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t;
-
-//==============================================================================
-//
-// P_SpawnPuff
-//
-//==============================================================================
-procedure P_SpawnPuff(x, y, z: fixed_t);
-
-//==============================================================================
-//
-// P_SpawnMissile
-//
-//==============================================================================
-function P_SpawnMissile(source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t;
-
-//==============================================================================
-//
-// P_SpawnMissileXYZ
-//
-//==============================================================================
-function P_SpawnMissileXYZ(x, y, z: fixed_t; source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t;
-
-//==============================================================================
-//
-// P_SpawnMissileAngleZ
-//
-//==============================================================================
-function P_SpawnMissileAngleZ(source: Pmobj_t; z: fixed_t; _type: integer; angle: angle_t;
-  momz: fixed_t; speed: fixed_t): Pmobj_t;
-
-//==============================================================================
-//
-// P_SpawnMissileAngleZSpeed
-//
-//==============================================================================
-function P_SpawnMissileAngleZSpeed(source: Pmobj_t; z: fixed_t; _type: integer; angle: angle_t;
-  momz: fixed_t; speed: fixed_t; owner: Pmobj_t): Pmobj_t;
-
-//==============================================================================
-//
-// P_SpawnPlayerMissile
-//
-//==============================================================================
-function P_SpawnPlayerMissile(source: Pmobj_t; _type: integer): Pmobj_t;
-
-//==============================================================================
-//
-// P_RespawnSpecials
-//
-//==============================================================================
-procedure P_RespawnSpecials;
-
-//==============================================================================
-//
-// P_CheckMissileSpawn
-//
-//==============================================================================
-function P_CheckMissileSpawn(th: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_SeekerMissile
-//
-//==============================================================================
-function P_SeekerMissile(actor: Pmobj_t; thresh, turnMax: angle_t): boolean;
-
-//==============================================================================
-//
-// P_HitFloor
-//
-//==============================================================================
-function P_HitFloor(thing: Pmobj_t): integer;
-
-//==============================================================================
-//
-// P_GetThingFloorType
-//
-//==============================================================================
-function P_GetThingFloorType(thing: Pmobj_t): integer;
-
-//==============================================================================
-//
-// P_CreateTIDList
-//
-// Only Hexen keeps a list of the things with a TID (TMobjGameRules.CreateTIDList):
-// the name stays here because IdTech1\Hexen\sv_save.pas calls it and finds it in p_mobj
-//
-//==============================================================================
-procedure P_CreateTIDList;
-
-//==============================================================================
-//
-// MObj_Init
-//
-//==============================================================================
-procedure MObj_Init;
-
-//==============================================================================
-//
-// MObj_ShutDown
-//
-//==============================================================================
-procedure MObj_ShutDown;
-
 // The queue of the items that respawn is World.ItemRespawn (DelphiDoom.Engine.World):
 // the rules of the game put the items in it (TMobjGameRules.BeforeRemove)
 
-//==============================================================================
-//
-// P_FindMobjFromKey
-//
-//==============================================================================
-function P_FindMobjFromKey(const key: LongWord): Pmobj_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TMobjBaseRoutines = class sealed
+  strict private
+    class procedure CmdSpawnMobj(const AParm1, AParm2: string); static;
+    class procedure CmdSummon(const AParm1, AParm2: string); static;
+    class procedure P_XYMovement(AMo: Pmobj_t); static;
+  public
+    /// <summary>Sets the state of a mobj, running the thinker when asked; false when the mobj is removed</summary>
+    class function P_DoSetMobjState(AMobj: Pmobj_t; AState: statenum_t; const ARunthinker: boolean): boolean; static;
+    /// <summary>Sets the state of a mobj; false when the mobj is removed</summary>
+    class function P_SetMobjState(AMobj: Pmobj_t; AState: statenum_t): boolean; static;
+    /// <summary>Sets the state of a mobj without calling the actions</summary>
+    class function P_SetMobjStateNF(AMobj: Pmobj_t; AState: statenum_t): boolean; static;
+    /// <summary>Sets one state without its action and without going on through the states of no tics (Heretic and Hexen)</summary>
+    class function P_SetMobjStateOnce(AMobj: Pmobj_t; AState: statenum_t): boolean; static;
+    /// <summary>Explodes a missile</summary>
+    class procedure P_ExplodeMissile(AMo: Pmobj_t); static;
+    /// <summary>Vertical movement of a mobj</summary>
+    class procedure P_ZMovement(AMo: Pmobj_t); static;
+    /// <summary>The thinker of every mobj, for one tic</summary>
+    class procedure P_MobjThinker(AMobj: Pmobj_t); static;
+    /// <summary>Spawns a mobj of a type at a position</summary>
+    class function P_SpawnMobj(AX, AY, AZ: fixed_t; AType: integer; const AMthing: Pmapthing_t = nil): Pmobj_t; static;
+    /// <summary>Removes a mobj from the world</summary>
+    class procedure P_RemoveMobj(AMobj: Pmobj_t); static;
+    /// <summary>Spawns a player at its map start</summary>
+    class function P_SpawnPlayer(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t; static;
+    /// <summary>Spawns a thing of the map</summary>
+    class function P_SpawnMapThing(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t; static;
+    /// <summary>Spawns a bullet puff</summary>
+    class procedure P_SpawnPuff(AX, AY, AZ: fixed_t); static;
+    /// <summary>Fires a missile from the source at the destination</summary>
+    class function P_SpawnMissile(ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t; static;
+    /// <summary>Fires a missile from a position at the destination</summary>
+    class function P_SpawnMissileXYZ(AX, AY, AZ: fixed_t; ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t; static;
+    /// <summary>Fires a missile along an angle from a height</summary>
+    class function P_SpawnMissileAngleZ(ASource: Pmobj_t; AZ: fixed_t; AType: integer; AAngle: angle_t;
+      AMomz: fixed_t; ASpeed: fixed_t): Pmobj_t; static;
+    /// <summary>Fires a missile along an angle from a height with a speed and an owner</summary>
+    class function P_SpawnMissileAngleZSpeed(ASource: Pmobj_t; AZ: fixed_t; AType: integer; AAngle: angle_t;
+      AMomz: fixed_t; ASpeed: fixed_t; AOwner: Pmobj_t): Pmobj_t; static;
+    /// <summary>Fires a missile of the player, aiming it</summary>
+    class function P_SpawnPlayerMissile(ASource: Pmobj_t; AType: integer): Pmobj_t; static;
+    /// <summary>Respawns the picked up items (deathmatch)</summary>
+    class procedure P_RespawnSpecials; static;
+    /// <summary>Moves a new missile forward, exploding it when blocked</summary>
+    class function P_CheckMissileSpawn(ATh: Pmobj_t): boolean; static;
+    /// <summary>Turns a seeker missile towards its target</summary>
+    class function P_SeekerMissile(AActor: Pmobj_t; AThresh, ATurnMax: angle_t): boolean; static;
+    /// <summary>The splash of a thing that hits the floor</summary>
+    class function P_HitFloor(AThing: Pmobj_t): integer; static;
+    /// <summary>The terrain type of the floor under a thing</summary>
+    class function P_GetThingFloorType(AThing: Pmobj_t): integer; static;
+    /// <summary>Builds the list of the thing identifiers</summary>
+    class procedure P_CreateTIDList; static;
+    /// <summary>Initializes the module and its console commands</summary>
+    class procedure MObj_Init; static;
+    /// <summary>Releases the module</summary>
+    class procedure MObj_ShutDown; static;
+    /// <summary>The mobj with that key</summary>
+    class function P_FindMobjFromKey(const AKey: LongWord): Pmobj_t; static;
+  end;
 
 implementation
 
@@ -301,10 +181,10 @@ const
 // P_SpawnMissileAngleZ
 //
 //==============================================================================
-function P_SpawnMissileAngleZ(source: Pmobj_t; z: fixed_t; _type: integer; angle: angle_t;
-  momz: fixed_t; speed: fixed_t): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnMissileAngleZ(ASource: Pmobj_t; AZ: fixed_t; AType: integer; AAngle: angle_t;
+  AMomz: fixed_t; ASpeed: fixed_t): Pmobj_t;
 begin
-  result := P_SpawnMissileAngleZSpeed(source, z, _type, angle, momz, mobjinfo[Ord(_type)].speed, nil);
+  result := P_SpawnMissileAngleZSpeed(ASource, AZ, AType, AAngle, AMomz, mobjinfo[Ord(AType)].speed, nil);
 end;
 
 
@@ -313,14 +193,14 @@ end;
 // CmdSpawnMobj
 //
 //==============================================================================
-procedure CmdSpawnMobj(const parm1, parm2: string);
+class procedure TMobjBaseRoutines.CmdSpawnMobj(const AParm1, AParm2: string);
 var
-  sc: TScriptScanner;
-  x, y, z: fixed_t;
-  mobjno, dn: integer;
-  angle: angle_t;
-  parm, tmp: string;
-  mo: Pmobj_t;
+  LSc: TScriptScanner;
+  LX, LY, LZ: fixed_t;
+  LMobjno, LDn: integer;
+  LAngle: angle_t;
+  LParm, LTmp: string;
+  LMo: Pmobj_t;
 begin
   if TMobjGameRules.ConsoleSpawnForbidden then
   begin
@@ -328,56 +208,56 @@ begin
     exit;
   end;
 
-  parm := strtrim(parm1 + ' ' + parm2);
-  if parm = '' then
+  LParm := strtrim(AParm1 + ' ' + AParm2);
+  if LParm = '' then
   begin
     printf('Usage:'#13#10' spawnmobj [x y z angle doomednum/doomname]'#13#10);
     exit;
   end;
 
-  sc := TScriptScanner.Create(parm, TEngineScannerLog.Create);
-  sc.MustGetInteger;
-  x := sc.AsInteger * FRACUNIT;
-  sc.MustGetInteger;
-  y := sc.AsInteger * FRACUNIT;
-  sc.MustGetString;
-  tmp := strupper(sc.AsString);
-  if (tmp = 'ONFLOORZ') or (tmp = 'FLOORZ') then
-    z := ONFLOORZ
-  else if TMobjGameRules.IsFloatHeightName(tmp) then
-    z := TMobjGameRules.FloatSpawnZ
-  else if (tmp = 'ONCEILINGZ') or (tmp = 'CEILINGZ') then
-    z := ONCEILINGZ
+  LSc := TScriptScanner.Create(LParm, TEngineScannerLog.Create);
+  LSc.MustGetInteger;
+  LX := LSc.AsInteger * FRACUNIT;
+  LSc.MustGetInteger;
+  LY := LSc.AsInteger * FRACUNIT;
+  LSc.MustGetString;
+  LTmp := strupper(LSc.AsString);
+  if (LTmp = 'ONFLOORZ') or (LTmp = 'FLOORZ') then
+    LZ := ONFLOORZ
+  else if TMobjGameRules.IsFloatHeightName(LTmp) then
+    LZ := TMobjGameRules.FloatSpawnZ
+  else if (LTmp = 'ONCEILINGZ') or (LTmp = 'CEILINGZ') then
+    LZ := ONCEILINGZ
   else
-    z := atoi(tmp, ONFLOORZ) * FRACUNIT;
+    LZ := atoi(LTmp, ONFLOORZ) * FRACUNIT;
 
-  sc.MustGetInteger;
-  angle := sc.AsInteger * ANG1;
+  LSc.MustGetInteger;
+  LAngle := LSc.AsInteger * ANG1;
 
-  tmp := '';
-  while sc.GetString do
-    tmp := tmp + sc.AsString + ' ';
-  trimprocU(tmp);
+  LTmp := '';
+  while LSc.GetString do
+    LTmp := LTmp + LSc.AsString + ' ';
+  trimprocU(LTmp);
 
-  dn := atoi(tmp, 0);
-  if dn >= 1 then
-    mobjno := Info_GetMobjNumForDoomNum(dn)
+  LDn := atoi(LTmp, 0);
+  if LDn >= 1 then
+    LMobjno := Info_GetMobjNumForDoomNum(LDn)
   else
-    mobjno := Info_GetMobjNumForName(tmp);
-  if (mobjno > 0) and (mobjno < nummobjtypes) then
+    LMobjno := Info_GetMobjNumForName(LTmp);
+  if (LMobjno > 0) and (LMobjno < nummobjtypes) then
   begin
-    mo := P_SpawnMobj(x, y, z, mobjno);
-    if mo <> nil then
+    LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobjno);
+    if Assigned(LMo) then
     begin
-      mo.angle := angle;
-      printf('spawnmobj: mobj %s spawned, key=%d'#13#10, [tmp, mo.key]);
+      LMo.angle := LAngle;
+      printf('spawnmobj: mobj %s spawned, key=%d'#13#10, [LTmp, LMo.key]);
     end
     else
-      printf('spawnmobj: mobj %s can not be spawned'#13#10, [tmp]);
+      printf('spawnmobj: mobj %s can not be spawned'#13#10, [LTmp]);
   end
   else
-    printf('Unknown mobj %s'#13#10, [tmp]);
-  sc.Free;
+    printf('Unknown mobj %s'#13#10, [LTmp]);
+  LSc.Free;
 end;
 
 //==============================================================================
@@ -385,14 +265,14 @@ end;
 // CmdSummon
 //
 //==============================================================================
-procedure CmdSummon(const parm1, parm2: string);
+class procedure TMobjBaseRoutines.CmdSummon(const AParm1, AParm2: string);
 var
-  x, y, z: fixed_t;
-  mobjno, dn: integer;
-  an, angle: angle_t;
-  parm: string;
-  mo: Pmobj_t;
-  dist: fixed_t;
+  LX, LY, LZ: fixed_t;
+  LMobjno, LDn: integer;
+  LAn, LAngle: angle_t;
+  LParm: string;
+  LMo: Pmobj_t;
+  LDist: fixed_t;
 begin
   if TMobjGameRules.ConsoleSpawnForbidden then
   begin
@@ -400,43 +280,43 @@ begin
     exit;
   end;
 
-  parm := strtrim(parm1);
-  if parm = '' then
+  LParm := strtrim(AParm1);
+  if LParm = '' then
   begin
     printf('Usage:'#13#10' summon doomednum/doomname'#13#10);
     exit;
   end;
 
-  dn := atoi(parm, 0);
-  if dn >= 1 then
-    mobjno := Info_GetMobjNumForDoomNum(dn)
+  LDn := atoi(LParm, 0);
+  if LDn >= 1 then
+    LMobjno := Info_GetMobjNumForDoomNum(LDn)
   else
-    mobjno := Info_GetMobjNumForName(parm);
+    LMobjno := Info_GetMobjNumForName(LParm);
 
-  if (mobjno <= 0) or (mobjno >= nummobjtypes) then
+  if (LMobjno <= 0) or (LMobjno >= nummobjtypes) then
   begin
-    printf('Unknown mobj %s'#13#10, [parm]);
+    printf('Unknown mobj %s'#13#10, [LParm]);
     exit;
   end;
 
-  if TGameSession.Players[TGameSession.ConsolePlayer].mo = nil then
+  if not Assigned(TGameSession.Players[TGameSession.ConsolePlayer].mo) then
     exit;
 
-  angle := TGameSession.Players[TGameSession.ConsolePlayer].mo.angle;
-  an := angle shr ANGLETOFINESHIFT;
-  dist := TMobjGameRules.SummonerRadius + mobjinfo[mobjno].radius + 32 * FRACUNIT;
-  x := TGameSession.Players[TGameSession.ConsolePlayer].mo.x + FixedMul(dist, finecosine[an]);
-  y := TGameSession.Players[TGameSession.ConsolePlayer].mo.y + FixedMul(dist, finesine[an]);
-  z := TMobjGameRules.SpawnHeightOfType(mobjno);
+  LAngle := TGameSession.Players[TGameSession.ConsolePlayer].mo.angle;
+  LAn := LAngle shr ANGLETOFINESHIFT;
+  LDist := TMobjGameRules.SummonerRadius + mobjinfo[LMobjno].radius + 32 * FRACUNIT;
+  LX := TGameSession.Players[TGameSession.ConsolePlayer].mo.x + FixedMul(LDist, finecosine[LAn]);
+  LY := TGameSession.Players[TGameSession.ConsolePlayer].mo.y + FixedMul(LDist, finesine[LAn]);
+  LZ := TMobjGameRules.SpawnHeightOfType(LMobjno);
 
-  mo := P_SpawnMobj(x, y, z, mobjno);
-  if mo <> nil then
+  LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobjno);
+  if Assigned(LMo) then
   begin
-    mo.angle := angle;
-    printf('summon: mobj %s spawned, key=%d'#13#10, [parm, mo.key]);
+    LMo.angle := LAngle;
+    printf('summon: mobj %s spawned, key=%d'#13#10, [LParm, LMo.key]);
   end
   else
-    printf('summon: mobj %s can not be spawned'#13#10, [parm]);
+    printf('summon: mobj %s can not be spawned'#13#10, [LParm]);
 end;
 
 //==============================================================================
@@ -444,7 +324,7 @@ end;
 // MObj_Init
 //
 //==============================================================================
-procedure MObj_Init;
+class procedure TMobjBaseRoutines.MObj_Init;
 begin
   mobjlist := TMobjList.Create;
   C_AddCmd('spawnmobj, p_spawnmobj', @CmdSpawnMobj);
@@ -456,7 +336,7 @@ end;
 // MObj_ShutDown
 //
 //==============================================================================
-procedure MObj_ShutDown;
+class procedure TMobjBaseRoutines.MObj_ShutDown;
 begin
   mobjlist.Free;
 end;
@@ -466,20 +346,20 @@ end;
 // FUNC P_FindMobjFromKey
 //
 //==============================================================================
-function P_FindMobjFromKey(const key: LongWord): Pmobj_t;
+class function TMobjBaseRoutines.P_FindMobjFromKey(const AKey: LongWord): Pmobj_t;
 var
-  currentthinker: Pthinker_t;
+  LCurrentthinker: Pthinker_t;
 begin
-  currentthinker := TTickState.ThinkerCap.next;
-  while Pointer(currentthinker) <> Pointer(@TTickState.ThinkerCap) do
+  LCurrentthinker := TTickState.ThinkerCap.next;
+  while Pointer(LCurrentthinker) <> Pointer(@TTickState.ThinkerCap) do
   begin
-    if (@currentthinker._function.acp1 = @P_MobjThinker) and
-       (Pmobj_t(currentthinker).key = key) then
+    if (@LCurrentthinker._function.acp1 = @P_MobjThinker) and
+       (Pmobj_t(LCurrentthinker).key = AKey) then
     begin
-      result := Pmobj_t(currentthinker);
+      result := Pmobj_t(LCurrentthinker);
       exit;
     end;
-    currentthinker := currentthinker.next;
+    LCurrentthinker := LCurrentthinker.next;
   end;
 
   result := nil;
@@ -492,48 +372,48 @@ end;
 // Returns true if the mobj is still present.
 //
 //==============================================================================
-function P_DoSetMobjState(mobj: Pmobj_t; state: statenum_t; const runthinker: boolean): boolean;
+class function TMobjBaseRoutines.P_DoSetMobjState(AMobj: Pmobj_t; AState: statenum_t; const ARunthinker: boolean): boolean;
 var
-  st: Pstate_t;
-  cycle_counter: integer;
+  LSt: Pstate_t;
+  LCycle_counter: integer;
 begin
-  cycle_counter := 0;
+  LCycle_counter := 0;
   repeat
-    if state = S_NULL then
+    if AState = S_NULL then
     begin
-      if mobj.flags_ex and MF_EX_DONOTREMOVE = 0 then // JVAL Do not remove missile
+      if AMobj.flags_ex and MF_EX_DONOTREMOVE = 0 then // JVAL Do not remove missile
       begin
-        mobj.state := @states[Ord(S_NULL)];
-        P_RemoveMobj(mobj);
+        AMobj.state := @states[Ord(S_NULL)];
+        P_RemoveMobj(AMobj);
       end;
       result := false;
       exit;
     end;
 
-    TMobjGameRules.KeepPreviousState(mobj);
+    TMobjGameRules.KeepPreviousState(AMobj);
 
-    st := @states[Ord(state)];
+    LSt := @states[Ord(AState)];
 
-    mobj.state := st;
-    mobj.tics := TCommonStateParamActions.P_TicsFromState(st);
-    mobj.sprite := st.sprite;
-    mobj.frame := st.frame;
+    AMobj.state := LSt;
+    AMobj.tics := TCommonStateParamActions.P_TicsFromState(LSt);
+    AMobj.sprite := LSt.sprite;
+    AMobj.frame := LSt.frame;
 
     // Modified handling.
     // Call action functions when the state is set
-    if Assigned(st.action.acp1) and runthinker then
+    if Assigned(LSt.action.acp1) and ARunthinker then
     begin
-      if st.params <> nil then
-        st.params.Actor := mobj;
-      st.action.acp2(mobj, nil);
+      if Assigned(LSt.params) then
+        LSt.params.Actor := AMobj;
+      LSt.action.acp2(AMobj, nil);
     end;
 
-    state := st.nextstate;
+    AState := LSt.nextstate;
 
-    inc(cycle_counter);
-    if cycle_counter > MOBJ_CYCLE_LIMIT then
-      I_Error('P_SetMobjState(): Infinite state cycle detected in object "%s"!', [Info_GetMobjName(mobj.info)]);
-  until mobj.tics <> 0;
+    inc(LCycle_counter);
+    if LCycle_counter > MOBJ_CYCLE_LIMIT then
+      I_Error('P_SetMobjState(): Infinite state cycle detected in object "%s"!', [Info_GetMobjName(AMobj.info)]);
+  until AMobj.tics <> 0;
 
   result := true;
 end;
@@ -543,9 +423,9 @@ end;
 // P_SetMobjState
 //
 //==============================================================================
-function P_SetMobjState(mobj: Pmobj_t; state: statenum_t): boolean;
+class function TMobjBaseRoutines.P_SetMobjState(AMobj: Pmobj_t; AState: statenum_t): boolean;
 begin
-  result := P_DoSetMobjState(mobj, state, true);
+  result := P_DoSetMobjState(AMobj, AState, true);
 end;
 
 //==============================================================================
@@ -553,9 +433,9 @@ end;
 // P_SetMobjStateNF
 //
 //==============================================================================
-function P_SetMobjStateNF(mobj: Pmobj_t; state: statenum_t): boolean;
+class function TMobjBaseRoutines.P_SetMobjStateNF(AMobj: Pmobj_t; AState: statenum_t): boolean;
 begin
-  result := TMobjGameRules.SetMobjStateNF(mobj, state);
+  result := TMobjGameRules.SetMobjStateNF(AMobj, AState);
 end;
 
 //==============================================================================
@@ -563,23 +443,23 @@ end;
 // P_SetMobjStateOnce
 //
 //==============================================================================
-function P_SetMobjStateOnce(mobj: Pmobj_t; state: statenum_t): boolean;
+class function TMobjBaseRoutines.P_SetMobjStateOnce(AMobj: Pmobj_t; AState: statenum_t): boolean;
 var
-  st: Pstate_t;
+  LSt: Pstate_t;
 begin
-  if state = S_NULL then
+  if AState = S_NULL then
   begin // Remove mobj
-    mobj.state := @states[Ord(S_NULL)];
-    P_RemoveMobj(mobj);
+    AMobj.state := @states[Ord(S_NULL)];
+    P_RemoveMobj(AMobj);
     result := false;
   end
   else
   begin
-    st := @states[Ord(state)];
-    mobj.state := st;
-    mobj.tics := TCommonStateParamActions.P_TicsFromState(st);
-    mobj.sprite := st.sprite;
-    mobj.frame := st.frame;
+    LSt := @states[Ord(AState)];
+    AMobj.state := LSt;
+    AMobj.tics := TCommonStateParamActions.P_TicsFromState(LSt);
+    AMobj.sprite := LSt.sprite;
+    AMobj.frame := LSt.frame;
     result := true;
   end;
 end;
@@ -588,19 +468,19 @@ end;
 // P_ExplodeMissile
 //
 //==============================================================================
-procedure P_ExplodeMissile(mo: Pmobj_t);
+class procedure TMobjBaseRoutines.P_ExplodeMissile(AMo: Pmobj_t);
 begin
-  mo.momx := 0;
-  mo.momy := 0;
-  mo.momz := 0;
+  AMo.momx := 0;
+  AMo.momy := 0;
+  AMo.momz := 0;
 
-  P_SetMobjState(mo, TMobjGameRules.DeathState(mo));
+  P_SetMobjState(AMo, TMobjGameRules.DeathState(AMo));
 
-  TMobjGameRules.RandomizeExplosionTics(mo);
+  TMobjGameRules.RandomizeExplosionTics(AMo);
 
-  mo.flags := mo.flags and not MF_MISSILE;
+  AMo.flags := AMo.flags and not MF_MISSILE;
 
-  TMobjGameRules.ExplosionSound(mo);
+  TMobjGameRules.ExplosionSound(AMo);
 end;
 
 //
@@ -614,142 +494,142 @@ const
 // P_XYMovement
 //
 //==============================================================================
-procedure P_XYMovement(mo: Pmobj_t);
+class procedure TMobjBaseRoutines.P_XYMovement(AMo: Pmobj_t);
 var
-  ptryx: fixed_t;
-  ptryy: fixed_t;
-  player: Pplayer_t;
-  xmove: fixed_t;
-  ymove: fixed_t;
-  special: integer;
-  wasonfloorz: boolean;
-  wasonslope: boolean;
-  oldsector: Psector_t;
+  LPtryx: fixed_t;
+  LPtryy: fixed_t;
+  LPlayer: Pplayer_t;
+  LXmove: fixed_t;
+  LYmove: fixed_t;
+  LSpecial: integer;
+  LWasonfloorz: boolean;
+  LWasonslope: boolean;
+  LOldsector: Psector_t;
 begin
-  if TMobjGameRules.StoppedBeforeMoving(mo) then
+  if TMobjGameRules.StoppedBeforeMoving(AMo) then
     exit;
 
-  special := TMobjGameRules.SectorWind(mo);
+  LSpecial := TMobjGameRules.SectorWind(AMo);
 
-  wasonfloorz := mo.z <= mo.floorz;
-  oldsector := Psubsector_t(mo.subsector).sector;
+  LWasonfloorz := AMo.z <= AMo.floorz;
+  LOldsector := Psubsector_t(AMo.subsector).sector;
 
   // JVAL: 20220222 - Wind thrust
-  if TMobjGameRules.HasWindThrust(mo) then
-    if oldsector.windthrust <> 0 then
-      TCommonMovementActions.P_ThrustMobj(mo, oldsector.windangle, oldsector.windthrust);
+  if TMobjGameRules.HasWindThrust(AMo) then
+    if LOldsector.windthrust <> 0 then
+      TCommonMovementActions.P_ThrustMobj(AMo, LOldsector.windangle, LOldsector.windthrust);
 
-  wasonslope := oldsector.renderflags and SRF_SLOPED <> 0;
+  LWasonslope := LOldsector.renderflags and SRF_SLOPED <> 0;
 
-  player := mo.player;
+  LPlayer := AMo.player;
 
-  if mo.flags3_ex and MF3_EX_NOMAXMOVE = 0 then
+  if AMo.flags3_ex and MF3_EX_NOMAXMOVE = 0 then
   begin
-    if mo.momx > MAXMOVE then
-      mo.momx := MAXMOVE
-    else if mo.momx < -MAXMOVE then
-      mo.momx := -MAXMOVE;
+    if AMo.momx > MAXMOVE then
+      AMo.momx := MAXMOVE
+    else if AMo.momx < -MAXMOVE then
+      AMo.momx := -MAXMOVE;
 
-    if mo.momy > MAXMOVE then
-      mo.momy := MAXMOVE
-    else if mo.momy < -MAXMOVE then
-      mo.momy := -MAXMOVE;
+    if AMo.momy > MAXMOVE then
+      AMo.momy := MAXMOVE
+    else if AMo.momy < -MAXMOVE then
+      AMo.momy := -MAXMOVE;
   end;
 
-  xmove := mo.momx;
-  ymove := mo.momy;
+  LXmove := AMo.momx;
+  LYmove := AMo.momy;
 
   repeat
-    if (xmove > MAXMOVE div 2) or (ymove > MAXMOVE div 2) or
-       (TMobjGameRules.HalvesBackwardMoves and ((xmove < -MAXMOVE div 2) or (ymove < -MAXMOVE div 2))) then
+    if (LXmove > MAXMOVE div 2) or (LYmove > MAXMOVE div 2) or
+       (TMobjGameRules.HalvesBackwardMoves and ((LXmove < -MAXMOVE div 2) or (LYmove < -MAXMOVE div 2))) then
     begin
     // JVAL 20180107
     // Please do not change, the div and the _SHR1, problem with demo compatibility..
-      ptryx := mo.x + xmove div 2;
-      ptryy := mo.y + ymove div 2;
-      xmove := _SHR1(xmove);
-      ymove := _SHR1(ymove);
+      LPtryx := AMo.x + LXmove div 2;
+      LPtryy := AMo.y + LYmove div 2;
+      LXmove := _SHR1(LXmove);
+      LYmove := _SHR1(LYmove);
     end
     else
     begin
-      ptryx := mo.x + xmove;
-      ptryy := mo.y + ymove;
-      xmove := 0;
-      ymove := 0;
+      LPtryx := AMo.x + LXmove;
+      LPtryy := AMo.y + LYmove;
+      LXmove := 0;
+      LYmove := 0;
     end;
 
     // JVAL: Slopes
     // JVAL 20191209 - Fix 3d floor problem
-    TMapCheck.FloorZ := T3dFloorRoutines.P_3dFloorHeight(ptryx, ptryy, mo.z);
-    TMapCheck.CeilingZ := T3dFloorRoutines.P_3dCeilingHeight(ptryx, ptryy, mo.z);
+    TMapCheck.FloorZ := T3dFloorRoutines.P_3dFloorHeight(LPtryx, LPtryy, AMo.z);
+    TMapCheck.CeilingZ := T3dFloorRoutines.P_3dCeilingHeight(LPtryx, LPtryy, AMo.z);
 
-    if not P_TryMove(mo, ptryx, ptryy) then
-      if TMobjGameRules.BlockedMove(mo, ptryx, ptryy, xmove, ymove) then
+    if not P_TryMove(AMo, LPtryx, LPtryy) then
+      if TMobjGameRules.BlockedMove(AMo, LPtryx, LPtryy, LXmove, LYmove) then
         exit;
-  until not ((xmove <> 0) or (ymove <> 0));
+  until not ((LXmove <> 0) or (LYmove <> 0));
 
   // slow down
-  if (player <> nil) and (player.cheats and CF_NOMOMENTUM <> 0) then
+  if (Assigned(LPlayer)) and (LPlayer.cheats and CF_NOMOMENTUM <> 0) then
   begin
     // debug option for no sliding at all
-    mo.momx := 0;
-    mo.momy := 0;
+    AMo.momx := 0;
+    AMo.momy := 0;
     exit;
   end;
 
-  if mo.flags and TMobjGameRules.NoFrictionFlags <> 0 then
+  if AMo.flags and TMobjGameRules.NoFrictionFlags <> 0 then
     exit; // no friction for missiles ever
 
-  if mo.flags3_ex and MF3_EX_BOUNCE <> 0 then
+  if AMo.flags3_ex and MF3_EX_BOUNCE <> 0 then
     if G_PlayingEngineVersion <= VERSION206 then
       exit; // no friction for bouncing objects
 
-  if TMobjGameRules.AirborneFriction(mo, player, wasonfloorz, wasonslope, oldsector) then
+  if TMobjGameRules.AirborneFriction(AMo, LPlayer, LWasonfloorz, LWasonslope, LOldsector) then
     exit;
 
-  if TMobjGameRules.FallsFree(mo, player) then
+  if TMobjGameRules.FallsFree(AMo, LPlayer) then
   begin
     if G_PlayingEngineVersion <= VERSION203 then
       exit; // no friction when airborne
-    if wasonfloorz and wasonslope and (oldsector = Psubsector_t(mo.subsector).sector) then
+    if LWasonfloorz and LWasonslope and (LOldsector = Psubsector_t(AMo.subsector).sector) then
     begin
-      if oldsector.flags and SF_SLIPSLOPEDESCENT <> 0 then
+      if LOldsector.flags and SF_SLIPSLOPEDESCENT <> 0 then
         exit; // Slip sector while descenting slope
-      mo.z := mo.floorz;
+      AMo.z := AMo.floorz;
     end
     else
       exit;
   end;
 
-  if mo.flags and MF_CORPSE <> 0 then
+  if AMo.flags and MF_CORPSE <> 0 then
   begin
     // do not stop sliding
     //  if halfway off a step with some momentum
-    if (mo.momx > FRACUNIT div 4) or
-       (mo.momx < -FRACUNIT div 4) or
-       (mo.momy > FRACUNIT div 4) or
-       (mo.momy < -FRACUNIT div 4) then
+    if (AMo.momx > FRACUNIT div 4) or
+       (AMo.momx < -FRACUNIT div 4) or
+       (AMo.momy > FRACUNIT div 4) or
+       (AMo.momy < -FRACUNIT div 4) then
     begin
-      if mo.floorz <> T3dFloorRoutines.P_3dFloorHeight(mo) then // JVAL: 3d floors
+      if AMo.floorz <> T3dFloorRoutines.P_3dFloorHeight(AMo) then // JVAL: 3d floors
         exit;
     end;
   end;
 
-  if (mo.momx > -STOPSPEED) and
-     (mo.momx < STOPSPEED) and
-     (mo.momy > -STOPSPEED) and
-     (mo.momy < STOPSPEED) and
-     ((player = nil) or
-      ((player.cmd.forwardmove = 0) and
-       (player.cmd.sidemove = 0))) then
+  if (AMo.momx > -STOPSPEED) and
+     (AMo.momx < STOPSPEED) and
+     (AMo.momy > -STOPSPEED) and
+     (AMo.momy < STOPSPEED) and
+     ((not Assigned(LPlayer)) or
+      ((LPlayer.cmd.forwardmove = 0) and
+       (LPlayer.cmd.sidemove = 0))) then
   begin
-    TMobjGameRules.StopWalking(player);
+    TMobjGameRules.StopWalking(LPlayer);
 
-    mo.momx := 0;
-    mo.momy := 0;
+    AMo.momx := 0;
+    AMo.momy := 0;
   end
   else
-    TMobjGameRules.ApplyFriction(mo, special);
+    TMobjGameRules.ApplyFriction(AMo, LSpecial);
 end;
 
 //==============================================================================
@@ -762,41 +642,41 @@ end;
 // (splash, state, bounce, damage, explosion) is different in every game and decides states and sounds.
 //
 //==============================================================================
-procedure P_ZMovement(mo: Pmobj_t);
+class procedure TMobjBaseRoutines.P_ZMovement(AMo: Pmobj_t);
 var
-  ladderticks: integer;
-  ceilz: fixed_t;
+  LLadderticks: integer;
+  LCeilz: fixed_t;
 begin
-  ladderticks := TMobjGameRules.ZPrelude(mo);
+  LLadderticks := TMobjGameRules.ZPrelude(AMo);
 
   // adjust height
-  if ladderticks > 0 then
+  if LLadderticks > 0 then
   begin
-    mo.z := mo.z + mo.momz;
-    mo.momz := (mo.momz * 7) div 8;
-    if mo.momz < TMobjGameRules.LadderStopMomz then
-      mo.momz := 0;
+    AMo.z := AMo.z + AMo.momz;
+    AMo.momz := (AMo.momz * 7) div 8;
+    if AMo.momz < TMobjGameRules.LadderStopMomz then
+      AMo.momz := 0;
   end
   else
-    mo.z := mo.z + mo.momz;
+    AMo.z := AMo.z + AMo.momz;
 
-  TMobjGameRules.AfterZAdjust(mo);
+  TMobjGameRules.AfterZAdjust(AMo);
 
-  TMobjGameRules.ZFloat(mo);
+  TMobjGameRules.ZFloat(AMo);
 
   // clip movement
-  if mo.z <= mo.floorz then
+  if AMo.z <= AMo.floorz then
   begin
-    if not TMobjGameRules.ZHitFloor(mo) then
+    if not TMobjGameRules.ZHitFloor(AMo) then
       exit;
   end
   else
-    TMobjGameRules.ZGravity(mo);
+    TMobjGameRules.ZGravity(AMo);
 
-  ceilz := TMobjGameRules.CeilingLimit(mo);
+  LCeilz := TMobjGameRules.CeilingLimit(AMo);
 
-  if mo.z + mo.height > ceilz then
-    TMobjGameRules.ZHitCeiling(mo, ceilz);
+  if AMo.z + AMo.height > LCeilz then
+    TMobjGameRules.ZHitCeiling(AMo, LCeilz);
 end;
 
 //==============================================================================
@@ -806,61 +686,61 @@ end;
 // The one thinker of the map objects: its address is what marks a thinker as a mobj
 //
 //==============================================================================
-procedure P_MobjThinker(mobj: Pmobj_t);
+class procedure TMobjBaseRoutines.P_MobjThinker(AMobj: Pmobj_t);
 begin
   // JVAL: Clear just spawned flag
-  TMobjGameRules.ClearJustAppeared(mobj);
+  TMobjGameRules.ClearJustAppeared(AMobj);
 
   // momentum movement
   TMobjGameRules.BeginThink;
-  if (mobj.momx <> 0) or
-     (mobj.momy <> 0) or
-     TMapGameRules.IsSkullFlying(mobj) then
+  if (AMobj.momx <> 0) or
+     (AMobj.momy <> 0) or
+     TMapGameRules.IsSkullFlying(AMobj) then
   begin
-    P_XYMovement(mobj);
+    P_XYMovement(AMobj);
 
-    if TTickRoutines.P_ThinkerIsRemoved(@mobj.thinker) then
+    if TTickRoutines.P_ThinkerIsRemoved(@AMobj.thinker) then
       exit; // mobj was removed
 
-    TMobjGameRules.AfterXYMovement(mobj);
+    TMobjGameRules.AfterXYMovement(AMobj);
   end
   else
-    TMobjGameRules.StandsStill(mobj);
+    TMobjGameRules.StandsStill(AMobj);
 
-  if not TMobjGameRules.ZPhase(mobj) then
+  if not TMobjGameRules.ZPhase(AMobj) then
     exit; // mobj was removed
 
   // cycle through states,
   // calling action functions at transitions
-  if mobj.tics <> -1 then
+  if AMobj.tics <> -1 then
   begin
-    dec(mobj.tics);
+    dec(AMobj.tics);
 
-    TMobjGameRules.BeforeStateCycle(mobj);
+    TMobjGameRules.BeforeStateCycle(AMobj);
 
     // you can cycle through multiple states in a tic
     if TMobjGameRules.CyclesStatesWhileNoTics then
     begin
-      while mobj.tics = 0 do
-        if not P_SetMobjState(mobj, mobj.state.nextstate) then
+      while AMobj.tics = 0 do
+        if not P_SetMobjState(AMobj, AMobj.state.nextstate) then
           exit; // freed itself
     end
-    else if mobj.tics = 0 then
-      if not P_SetMobjState(mobj, mobj.state.nextstate) then
+    else if AMobj.tics = 0 then
+      if not P_SetMobjState(AMobj, AMobj.state.nextstate) then
         exit; // freed itself
   end
   else if TMobjGameRules.MonstersRespawn then
   begin
     // check for nightmare respawn
-    if mobj.flags and MF_COUNTKILL = 0 then
+    if AMobj.flags and MF_COUNTKILL = 0 then
       exit;
 
     if not TGameSession.RespawnMonsters then
       exit;
 
-    mobj.movecount := mobj.movecount + 1;
+    AMobj.movecount := AMobj.movecount + 1;
 
-    if mobj.movecount < TMobjGameRules.RespawnTime then
+    if AMobj.movecount < TMobjGameRules.RespawnTime then
       exit;
 
     if TTickState.LevelTime and 31 <> 0 then
@@ -869,10 +749,10 @@ begin
     if P_Random > 4 then
       exit;
 
-    if TMobjGameRules.NeverRespawns(mobj) then
+    if TMobjGameRules.NeverRespawns(AMobj) then
       exit;
 
-    TMobjGameRules.NightmareRespawn(mobj);
+    TMobjGameRules.NightmareRespawn(AMobj);
   end;
 end;
 
@@ -881,180 +761,180 @@ end;
 // P_SpawnMobj
 //
 //==============================================================================
-function P_SpawnMobj(x, y, z: fixed_t; _type: integer; const mthing: Pmapthing_t = nil): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ: fixed_t; AType: integer; const AMthing: Pmapthing_t = nil): Pmobj_t;
 var
-  mobj: Pmobj_t;
-  st: Pstate_t;
-  info: Pmobjinfo_t;
-  space: fixed_t;
-  sec: Psector_t;
-  msec: Psector_t;  // JVAL: 3d floors
-  lowfloorheight, hifloorheight: fixed_t; // JVAL: 3d floors
-  onmidfloor: Boolean;
-  spawnfloorheight, spawnceilingheight: fixed_t;  // JVAL: Slopes
+  LMobj: Pmobj_t;
+  LSt: Pstate_t;
+  LInfo: Pmobjinfo_t;
+  LSpace: fixed_t;
+  LSec: Psector_t;
+  LMsec: Psector_t;  // JVAL: 3d floors
+  LLowfloorheight, LHifloorheight: fixed_t; // JVAL: 3d floors
+  LOnmidfloor: Boolean;
+  LSpawnfloorheight, LSpawnceilingheight: fixed_t;  // JVAL: Slopes
 begin
-  mobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
+  LMobj := Z_Malloc(SizeOf(mobj_t), PU_LEVEL, nil);
 
-  ZeroMemory(mobj, SizeOf(mobj_t));
+  ZeroMemory(LMobj, SizeOf(mobj_t));
 
-  mobj.key := P_GenGlobalMobjKey;
+  LMobj.key := TMobjList.P_GenGlobalMobjKey;
 
-  info := @mobjinfo[_type];
-  mobj._type := _type;
-  mobj.info := info;
-  mobj.x := x;
-  mobj.y := y;
-  mobj.radius := info.radius;
-  mobj.height := info.height;
-  mobj.flags := info.flags;
-  mobj.flags_ex := info.flags_ex;
+  LInfo := @mobjinfo[AType];
+  LMobj._type := AType;
+  LMobj.info := LInfo;
+  LMobj.x := AX;
+  LMobj.y := AY;
+  LMobj.radius := LInfo.radius;
+  LMobj.height := LInfo.height;
+  LMobj.flags := LInfo.flags;
+  LMobj.flags_ex := LInfo.flags_ex;
   // The flags of the game, the "just appeared" flag, the fields only some games have
-  TMobjGameRules.InitGameFields(mobj, info);
-  mobj.flags3_ex := info.flags3_ex;
-  mobj.flags5_ex := info.flags5_ex;
-  mobj.flags6_ex := info.flags6_ex;
-  mobj.scale := info.scale;
-  mobj.gravity := info.gravity;
-  mobj.pushfactor := info.pushfactor;
-  mobj.friction := info.friction;
-  mobj.renderstyle := info.renderstyle;
-  mobj.alpha := info.alpha;
-  TMobjGameRules.InitBob(mobj);
-  mobj.health := info.spawnhealth;
-  mobj.mass := info.mass;
-  mobj.WeaveIndexXY := info.WeaveIndexXY;
-  mobj.WeaveIndexZ := info.WeaveIndexZ;
-  mobj.painchance := info.painchance;
-  mobj.spriteDX := info.spriteDX;
-  mobj.spriteDY := info.spriteDY;
+  TMobjGameRules.InitGameFields(LMobj, LInfo);
+  LMobj.flags3_ex := LInfo.flags3_ex;
+  LMobj.flags5_ex := LInfo.flags5_ex;
+  LMobj.flags6_ex := LInfo.flags6_ex;
+  LMobj.scale := LInfo.scale;
+  LMobj.gravity := LInfo.gravity;
+  LMobj.pushfactor := LInfo.pushfactor;
+  LMobj.friction := LInfo.friction;
+  LMobj.renderstyle := LInfo.renderstyle;
+  LMobj.alpha := LInfo.alpha;
+  TMobjGameRules.InitBob(LMobj);
+  LMobj.health := LInfo.spawnhealth;
+  LMobj.mass := LInfo.mass;
+  LMobj.WeaveIndexXY := LInfo.WeaveIndexXY;
+  LMobj.WeaveIndexZ := LInfo.WeaveIndexZ;
+  LMobj.painchance := LInfo.painchance;
+  LMobj.spriteDX := LInfo.spriteDX;
+  LMobj.spriteDY := LInfo.spriteDY;
   // mbf21+
-  mobj.infighting_group := info.infighting_group;
-  mobj.projectile_group := info.projectile_group;
-  mobj.splash_group := info.splash_group;
-  mobj.bloodcolor := info.bloodcolor;
-  mobj.translationname := info.translationname;
-  R_InitMobjTranslation(mobj);
+  LMobj.infighting_group := LInfo.infighting_group;
+  LMobj.projectile_group := LInfo.projectile_group;
+  LMobj.splash_group := LInfo.splash_group;
+  LMobj.bloodcolor := LInfo.bloodcolor;
+  LMobj.translationname := LInfo.translationname;
+  R_InitMobjTranslation(LMobj);
 
   if TMobjGameRules.HasReactionTime then
-    mobj.reactiontime := info.reactiontime;
+    LMobj.reactiontime := LInfo.reactiontime;
 
-  mobj.lastlook := P_Random mod MAXPLAYERS;
+  LMobj.lastlook := P_Random mod MAXPLAYERS;
   // do not set the state with P_SetMobjState,
   // because action routines can not be called yet
 
   // Set the state, but do not use P_SetMobjState, because action
   // routines can't be called yet.  If the spawnstate has an action
   // routine, it will not be called.
-  st := @states[info.spawnstate];
+  LSt := @states[LInfo.spawnstate];
 
-  mobj.state := st;
-  mobj.tics := TCommonStateParamActions.P_TicsFromState(st);
-  mobj.sprite := st.sprite;
-  mobj.frame := st.frame;
-  TMobjGameRules.InitStateMemory(mobj, st);
+  LMobj.state := LSt;
+  LMobj.tics := TCommonStateParamActions.P_TicsFromState(LSt);
+  LMobj.sprite := LSt.sprite;
+  LMobj.frame := LSt.frame;
+  TMobjGameRules.InitStateMemory(LMobj, LSt);
 
   // set subsector and/or block links
-  TMapUtilRoutines.P_SetThingPosition(mobj);
+  TMapUtilRoutines.P_SetThingPosition(LMobj);
 
-  sec := Psubsector_t(mobj.subsector).sector;
+  LSec := Psubsector_t(LMobj.subsector).sector;
 
   // JVAL: Slopes
-  spawnfloorheight := TSlopeRoutines.P_FloorHeight(sec, x, y);
-  spawnceilingheight := TSlopeRoutines.P_CeilingHeight(sec, x, y);
-  mobj.floorz := spawnfloorheight;  // JVAL: Slopes
-  mobj.ceilingz := spawnceilingheight;  // JVAL: Slopes
-  onmidfloor := false;
+  LSpawnfloorheight := TSlopeRoutines.P_FloorHeight(LSec, AX, AY);
+  LSpawnceilingheight := TSlopeRoutines.P_CeilingHeight(LSec, AX, AY);
+  LMobj.floorz := LSpawnfloorheight;  // JVAL: Slopes
+  LMobj.ceilingz := LSpawnceilingheight;  // JVAL: Slopes
+  LOnmidfloor := false;
 
 // JVAL: 3d floors
-  if sec.midsec >= 0 then
+  if LSec.midsec >= 0 then
   begin
-    msec := @sectors[sec.midsec];
-    if mthing <> nil then
-      if mthing.options and MTF_ONMIDSECTOR <> 0 then
-        onmidfloor := true;
-    if onmidfloor then
-      mobj.floorz := msec.ceilingheight
-    else if not onmidfloor and (z = ONCEILINGZ) then
-      mobj.ceilingz := msec.floorheight
-    else if z = TMobjGameRules.FloatSpawnZ then
+    LMsec := @sectors[LSec.midsec];
+    if Assigned(AMthing) then
+      if AMthing.options and MTF_ONMIDSECTOR <> 0 then
+        LOnmidfloor := true;
+    if LOnmidfloor then
+      LMobj.floorz := LMsec.ceilingheight
+    else if not LOnmidfloor and (AZ = ONCEILINGZ) then
+      LMobj.ceilingz := LMsec.floorheight
+    else if AZ = TMobjGameRules.FloatSpawnZ then
     begin
-      lowfloorheight := msec.floorheight - spawnfloorheight;  // JVAL: Slopes
-      hifloorheight := spawnceilingheight - msec.ceilingheight; // JVAL: Slopes
-      if lowfloorheight < mobj.info.height then
-        mobj.floorz := msec.ceilingheight
-      else if hifloorheight < mobj.info.height then
-        mobj.ceilingz := msec.floorheight
-      else if mthing = nil then
+      LLowfloorheight := LMsec.floorheight - LSpawnfloorheight;  // JVAL: Slopes
+      LHifloorheight := LSpawnceilingheight - LMsec.ceilingheight; // JVAL: Slopes
+      if LLowfloorheight < LMobj.info.height then
+        LMobj.floorz := LMsec.ceilingheight
+      else if LHifloorheight < LMobj.info.height then
+        LMobj.ceilingz := LMsec.floorheight
+      else if not Assigned(AMthing) then
       begin
-        if N_Random < Round(lowfloorheight / (lowfloorheight + hifloorheight) * 255) then
-          mobj.ceilingz := msec.floorheight
+        if N_Random < Round(LLowfloorheight / (LLowfloorheight + LHifloorheight) * 255) then
+          LMobj.ceilingz := LMsec.floorheight
         else
-          mobj.floorz := msec.ceilingheight;
+          LMobj.floorz := LMsec.ceilingheight;
       end;
     end
     else
     begin
-      if z > msec.floorheight then
-        mobj.floorz := msec.ceilingheight
+      if AZ > LMsec.floorheight then
+        LMobj.floorz := LMsec.ceilingheight
       else
-        mobj.ceilingz := msec.floorheight;
+        LMobj.ceilingz := LMsec.floorheight;
     end;
   end
   else
-    msec := nil;
+    LMsec := nil;
 
-  if z = ONFLOORZ then
+  if AZ = ONFLOORZ then
   begin
-    mobj.z := mobj.floorz;
-    TMobjGameRules.SpawnedOnFloor(mobj);
+    LMobj.z := LMobj.floorz;
+    TMobjGameRules.SpawnedOnFloor(LMobj);
   end
-  else if z = ONCEILINGZ then
-    mobj.z := mobj.ceilingz - mobj.info.height
-  else if z = TMobjGameRules.FloatSpawnZ then
+  else if AZ = ONCEILINGZ then
+    LMobj.z := LMobj.ceilingz - LMobj.info.height
+  else if AZ = TMobjGameRules.FloatSpawnZ then
   begin
-    space := mobj.ceilingz - mobj.info.height - mobj.floorz;
-    if space > 48 * FRACUNIT then
+    LSpace := LMobj.ceilingz - LMobj.info.height - LMobj.floorz;
+    if LSpace > 48 * FRACUNIT then
     begin
-      space := space - 40 * FRACUNIT;
-      mobj.z := TMobjGameRules.RandomFloatHeight(space) + mobj.floorz + 40 * FRACUNIT;
+      LSpace := LSpace - 40 * FRACUNIT;
+      LMobj.z := TMobjGameRules.RandomFloatHeight(LSpace) + LMobj.floorz + 40 * FRACUNIT;
     end
     else
-      mobj.z := mobj.floorz
+      LMobj.z := LMobj.floorz
   end
-  else if TMobjGameRules.SpawnZIsHeight(mobj) then
-    mobj.z := mobj.floorz + z    // artifact z passed in as height
+  else if TMobjGameRules.SpawnZIsHeight(LMobj) then
+    LMobj.z := LMobj.floorz + AZ    // artifact z passed in as height
   else
-    mobj.z := z;
+    LMobj.z := AZ;
 
-  if (msec <> nil) or (sec.renderflags and SRF_SLOPED <> 0) then  // JVAL: Slopes
+  if (Assigned(LMsec)) or (LSec.renderflags and SRF_SLOPED <> 0) then  // JVAL: Slopes
   begin
-    if mobj.z > mobj.ceilingz - mobj.info.height then
-      mobj.z := mobj.ceilingz - mobj.info.height;
-    if mobj.z < mobj.floorz then
-      mobj.z := mobj.floorz;
+    if LMobj.z > LMobj.ceilingz - LMobj.info.height then
+      LMobj.z := LMobj.ceilingz - LMobj.info.height;
+    if LMobj.z < LMobj.floorz then
+      LMobj.z := LMobj.floorz;
 
-    TMobjGameRules.FootClipOnMidOrSlope(mobj);
+    TMobjGameRules.FootClipOnMidOrSlope(LMobj);
   end
   else
-    TMobjGameRules.FootClipOnFloor(mobj, sec);
+    TMobjGameRules.FootClipOnFloor(LMobj, LSec);
 
-  mobj.momz := mobj.info.vspeed;
+  LMobj.momz := LMobj.info.vspeed;
 
-  mobj.thinker._function.acp1 := @P_MobjThinker;
+  LMobj.thinker._function.acp1 := @P_MobjThinker;
 
-  TTickRoutines.P_AddThinker(@mobj.thinker);
+  TTickRoutines.P_AddThinker(@LMobj.thinker);
 
-  mobj.prevx := mobj.x;
-  mobj.prevy := mobj.y;
-  mobj.prevz := mobj.z;
-  mobj.nextx := mobj.x;
-  mobj.nexty := mobj.y;
-  mobj.nextz := mobj.z;
-  mobj.prevangle := mobj.angle;
-  mobj.nextangle := mobj.angle;
-  mobj.intrplcnt := 0;
+  LMobj.prevx := LMobj.x;
+  LMobj.prevy := LMobj.y;
+  LMobj.prevz := LMobj.z;
+  LMobj.nextx := LMobj.x;
+  LMobj.nexty := LMobj.y;
+  LMobj.nextz := LMobj.z;
+  LMobj.prevangle := LMobj.angle;
+  LMobj.nextangle := LMobj.angle;
+  LMobj.intrplcnt := 0;
 
-  result := mobj;
+  result := LMobj;
 end;
 
 //==============================================================================
@@ -1062,32 +942,32 @@ end;
 // P_RemoveMobj
 //
 //==============================================================================
-procedure P_RemoveMobj(mobj: Pmobj_t);
+class procedure TMobjBaseRoutines.P_RemoveMobj(AMobj: Pmobj_t);
 begin
-  TMobjGameRules.BeforeRemove(mobj);
+  TMobjGameRules.BeforeRemove(AMobj);
 
   // unlink from sector and block lists
-  TMapUtilRoutines.P_UnsetThingPosition(mobj);
+  TMapUtilRoutines.P_UnsetThingPosition(AMobj);
 
   // Delete all nodes on the current sector_list               phares 3/16/98
 
   TMobjGameRules.ReleaseSectorList;
 
-  if mobj.flags4_ex and MF4_EX_ALWAYSFINISHSOUND <> 0 then
-    TSoundRoutines.S_UnlinkSound(mobj)
-  else if mobj.flags4_ex and MF4_EX_NEVERFINISHSOUND <> 0 then
-    TSoundRoutines.S_StopSound(mobj)
+  if AMobj.flags4_ex and MF4_EX_ALWAYSFINISHSOUND <> 0 then
+    TSoundRoutines.S_UnlinkSound(AMobj)
+  else if AMobj.flags4_ex and MF4_EX_NEVERFINISHSOUND <> 0 then
+    TSoundRoutines.S_StopSound(AMobj)
   // From Woof: [FG] removed map objects may finish their sounds
   else if full_sounds then
-    TSoundRoutines.S_UnlinkSound(mobj)
+    TSoundRoutines.S_UnlinkSound(AMobj)
   else
     // stop any playing sound
-    TSoundRoutines.S_StopSound(mobj);
+    TSoundRoutines.S_StopSound(AMobj);
 
-  P_RemoveMobjCustomParams(mobj.customparams);
+  TMobjParamRoutines.P_RemoveMobjCustomParams(AMobj.customparams);
 
   // free block
-  TTickRoutines.P_RemoveThinker(Pthinker_t(mobj));
+  TTickRoutines.P_RemoveThinker(Pthinker_t(AMobj));
 end;
 
 //==============================================================================
@@ -1095,61 +975,61 @@ end;
 // P_RespawnSpecials
 //
 //==============================================================================
-procedure P_RespawnSpecials;
+class procedure TMobjBaseRoutines.P_RespawnSpecials;
 var
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t;
-  ss: Psector_t;
-  mo: Pmobj_t;
-  mthing: Pmapthing_t;
-  i: integer;
-  queue: TRespawnQueue<mapthing_t>;
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t;
+  LSs: Psector_t;
+  LMo: Pmobj_t;
+  LMthing: Pmapthing_t;
+  LI: integer;
+  LQueue: TRespawnQueue<mapthing_t>;
 begin
   // only respawn items in deathmatch
   if TGameSession.DeathMatch <> 2 then
     exit; //
 
-  queue := TTickRoutines.P_World.ItemRespawn;
+  LQueue := TTickRoutines.P_World.ItemRespawn;
 
   // nothing left to respawn?
-  if queue.IsEmpty then
+  if LQueue.IsEmpty then
     exit;
 
   // wait at least 30 seconds
-  if TMobjGameRules.ItemRespawnWaits(queue.OldestTime) then
+  if TMobjGameRules.ItemRespawnWaits(LQueue.OldestTime) then
     exit;
 
-  mthing := Pmapthing_t(queue.Oldest);
+  LMthing := Pmapthing_t(LQueue.Oldest);
 
-  x := mthing.x * FRACUNIT;
-  y := mthing.y * FRACUNIT;
+  LX := LMthing.x * FRACUNIT;
+  LY := LMthing.y * FRACUNIT;
 
   // spawn a teleport fog at the new spot
-  ss := TMapGameRules.PointInSector(x, y);
-  TMobjGameRules.SpawnItemFog(x, y, ss.floorheight, mthing);
+  LSs := TMapGameRules.PointInSector(LX, LY);
+  TMobjGameRules.SpawnItemFog(LX, LY, LSs.floorheight, LMthing);
 
   // find which type to spawn
-  i := 0;
-  while i < nummobjtypes do
+  LI := 0;
+  while LI < nummobjtypes do
   begin
-    if mthing._type = mobjinfo[i].doomednum then
+    if LMthing._type = mobjinfo[LI].doomednum then
       break;
-    inc(i);
+    inc(LI);
   end;
 
   // spawn it
-  z := TMobjGameRules.SpawnHeightOfType(i);
+  LZ := TMobjGameRules.SpawnHeightOfType(LI);
 
-  mo := P_SpawnMobj(x, y, z, i, mthing);
-  mo.spawnpoint := mthing^;
-  if mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
-    mo.angle := ANG1 * mthing.angle
+  LMo := P_SpawnMobj(LX, LY, LZ, LI, LMthing);
+  LMo.spawnpoint := LMthing^;
+  if LMo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
+    LMo.angle := ANG1 * LMthing.angle
   else
-    mo.angle := ANG45 * (mthing.angle div 45);
+    LMo.angle := ANG45 * (LMthing.angle div 45);
 
   // pull it from the que
-  queue.DropOldest;
+  LQueue.DropOldest;
 end;
 
 //==============================================================================
@@ -1157,9 +1037,9 @@ end;
 // P_SpawnPlayer
 //
 //==============================================================================
-function P_SpawnPlayer(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnPlayer(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t;
 begin
-  result := TMobjGameRules.SpawnPlayer(mthing, uthing);
+  result := TMobjGameRules.SpawnPlayer(AMthing, AUthing);
 end;
 
 //==============================================================================
@@ -1167,9 +1047,9 @@ end;
 // P_SpawnMapThing
 //
 //==============================================================================
-function P_SpawnMapThing(mthing: Pmapthing_t; uthing: Pextrathing_t): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnMapThing(AMthing: Pmapthing_t; AUthing: Pextrathing_t): Pmobj_t;
 begin
-  result := TMobjGameRules.SpawnMapThing(mthing, uthing);
+  result := TMobjGameRules.SpawnMapThing(AMthing, AUthing);
 end;
 
 //
@@ -1181,9 +1061,9 @@ end;
 // P_SpawnPuff
 //
 //==============================================================================
-procedure P_SpawnPuff(x, y, z: fixed_t);
+class procedure TMobjBaseRoutines.P_SpawnPuff(AX, AY, AZ: fixed_t);
 begin
-  TMobjGameRules.SpawnPuff(x, y, z);
+  TMobjGameRules.SpawnPuff(AX, AY, AZ);
 end;
 
 //==============================================================================
@@ -1193,28 +1073,28 @@ end;
 //  and possibly explodes it right there.
 //
 //==============================================================================
-function P_CheckMissileSpawn(th: Pmobj_t): boolean;
+class function TMobjBaseRoutines.P_CheckMissileSpawn(ATh: Pmobj_t): boolean;
 begin
-  TMobjGameRules.RandomizeSpawnTics(th);
+  TMobjGameRules.RandomizeSpawnTics(ATh);
 
   // move a little forward so an angle can
   // be computed if it immediately explodes
   if TMobjGameRules.HalvesMissileStepByDivision then
   begin
-    th.x := th.x + th.momx div 2;
-    th.y := th.y + th.momy div 2;
-    th.z := th.z + th.momz div 2;
+    ATh.x := ATh.x + ATh.momx div 2;
+    ATh.y := ATh.y + ATh.momy div 2;
+    ATh.z := ATh.z + ATh.momz div 2;
   end
   else
   begin
-    th.x := th.x + _SHR1(th.momx);
-    th.y := th.y + _SHR1(th.momy);
-    th.z := th.z + _SHR1(th.momz);
+    ATh.x := ATh.x + _SHR1(ATh.momx);
+    ATh.y := ATh.y + _SHR1(ATh.momy);
+    ATh.z := ATh.z + _SHR1(ATh.momz);
   end;
 
-  if not P_TryMove(th, th.x, th.y) then
+  if not P_TryMove(ATh, ATh.x, ATh.y) then
   begin
-    P_ExplodeMissile(th);
+    P_ExplodeMissile(ATh);
     result := false;
   end
   else
@@ -1226,9 +1106,9 @@ end;
 // P_SpawnMissile
 //
 //==============================================================================
-function P_SpawnMissile(source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnMissile(ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t;
 begin
-  result := TMobjGameRules.SpawnMissile(source, dest, _type);
+  result := TMobjGameRules.SpawnMissile(ASource, ADest, AType);
 end;
 
 //==============================================================================
@@ -1236,9 +1116,9 @@ end;
 // P_SpawnMissileXYZ
 //
 //==============================================================================
-function P_SpawnMissileXYZ(x, y, z: fixed_t; source: Pmobj_t; dest: Pmobj_t; _type: integer): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnMissileXYZ(AX, AY, AZ: fixed_t; ASource: Pmobj_t; ADest: Pmobj_t; AType: integer): Pmobj_t;
 begin
-  result := TMobjGameRules.SpawnMissileXYZ(x, y, z, source, dest, _type);
+  result := TMobjGameRules.SpawnMissileXYZ(AX, AY, AZ, ASource, ADest, AType);
 end;
 
 //==============================================================================
@@ -1246,48 +1126,48 @@ end;
 // P_SpawnMissileAngleZSpeed
 //
 //==============================================================================
-function P_SpawnMissileAngleZSpeed(source: Pmobj_t; z: fixed_t; _type: integer; angle: angle_t;
-  momz: fixed_t; speed: fixed_t; owner: Pmobj_t): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnMissileAngleZSpeed(ASource: Pmobj_t; AZ: fixed_t; AType: integer; AAngle: angle_t;
+  AMomz: fixed_t; ASpeed: fixed_t; AOwner: Pmobj_t): Pmobj_t;
 var
-  mo: Pmobj_t;
-  flags_ex: integer;
+  LMo: Pmobj_t;
+  LFlags_ex: integer;
 begin
   TMobjGameRules.SaveRandom;
 
-  flags_ex := mobjinfo[Ord(_type)].flags_ex;
+  LFlags_ex := mobjinfo[Ord(AType)].flags_ex;
 
-  if flags_ex and MF_EX_FLOORHUGGER <> 0 then
+  if LFlags_ex and MF_EX_FLOORHUGGER <> 0 then
   begin
     if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
-      z := source.floorz
+      AZ := ASource.floorz
     else
-      z := ONFLOORZ;
+      AZ := ONFLOORZ;
   end
-  else if flags_ex and MF_EX_CEILINGHUGGER <> 0 then
+  else if LFlags_ex and MF_EX_CEILINGHUGGER <> 0 then
   begin
     if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
-      z := source.ceilingz
+      AZ := ASource.ceilingz
     else
-      z := ONCEILINGZ;
+      AZ := ONCEILINGZ;
   end
-  else if z <> ONFLOORZ then
-    z := z - source.floorz;
+  else if AZ <> ONFLOORZ then
+    AZ := AZ - ASource.floorz;
 
-  mo := P_SpawnMobj(source.x, source.y, z, _type);
+  LMo := P_SpawnMobj(ASource.x, ASource.y, AZ, AType);
 
-  TMobjGameRules.MissileSeeSound(mo);
+  TMobjGameRules.MissileSeeSound(LMo);
 
-  if owner <> nil then
-    mo.target := owner
+  if Assigned(AOwner) then
+    LMo.target := AOwner
   else
-    mo.target := source;  // Originator
-  mo.angle := angle;
-  angle := angle shr ANGLETOFINESHIFT;
-  mo.momx := FixedMul(speed, finecosine[angle]);
-  mo.momy := FixedMul(speed, finesine[angle]);
-  mo.momz := momz;
-  if P_CheckMissileSpawn(mo) then
-    result := mo
+    LMo.target := ASource;  // Originator
+  LMo.angle := AAngle;
+  AAngle := AAngle shr ANGLETOFINESHIFT;
+  LMo.momx := FixedMul(ASpeed, finecosine[AAngle]);
+  LMo.momy := FixedMul(ASpeed, finesine[AAngle]);
+  LMo.momz := AMomz;
+  if P_CheckMissileSpawn(LMo) then
+    result := LMo
   else
     result := nil;
 
@@ -1300,9 +1180,9 @@ end;
 // Tries to aim at a nearby monster
 //
 //==============================================================================
-function P_SpawnPlayerMissile(source: Pmobj_t; _type: integer): Pmobj_t;
+class function TMobjBaseRoutines.P_SpawnPlayerMissile(ASource: Pmobj_t; AType: integer): Pmobj_t;
 begin
-  result := TMobjGameRules.SpawnPlayerMissile(source, _type);
+  result := TMobjGameRules.SpawnPlayerMissile(ASource, AType);
 end;
 
 //==============================================================================
@@ -1313,63 +1193,63 @@ end;
 // target was tracked, false if not.
 //
 //==============================================================================
-function P_SeekerMissile(actor: Pmobj_t; thresh, turnMax: angle_t): boolean;
+class function TMobjBaseRoutines.P_SeekerMissile(AActor: Pmobj_t; AThresh, ATurnMax: angle_t): boolean;
 var
-  dir: integer;
-  dist: integer;
-  delta: angle_t;
-  angle: angle_t;
-  target: Pmobj_t;
-  speed: fixed_t;
+  LDir: integer;
+  LDist: integer;
+  LDelta: angle_t;
+  LAngle: angle_t;
+  LTarget: Pmobj_t;
+  LSpeed: fixed_t;
 begin
-  target := TMobjGameRules.SeekerTarget(actor);
-  speed := TMobjGameRules.SeekerSpeed(actor);
-  if (target = nil) or (TMobjGameRules.SeekerNeedsSpeed and (speed = 0)) then
+  LTarget := TMobjGameRules.SeekerTarget(AActor);
+  LSpeed := TMobjGameRules.SeekerSpeed(AActor);
+  if (not Assigned(LTarget)) or (TMobjGameRules.SeekerNeedsSpeed and (LSpeed = 0)) then
   begin
     result := false;
     exit;
   end;
 
-  if target.flags and MF_SHOOTABLE = 0 then
+  if LTarget.flags and MF_SHOOTABLE = 0 then
   begin // Target died
-    actor.tracer := nil;
+    AActor.tracer := nil;
     result := false;
     exit;
   end;
 
-  dir := TCommonMovementActions.P_FaceMobj(actor, target, delta);
-  if delta > thresh then
+  LDir := TCommonMovementActions.P_FaceMobj(AActor, LTarget, LDelta);
+  if LDelta > AThresh then
   begin
-    delta := delta shr 1;
-    if delta > turnMax then
-      delta := turnMax;
+    LDelta := LDelta shr 1;
+    if LDelta > ATurnMax then
+      LDelta := ATurnMax;
   end;
 
-  if dir <> 0 then
+  if LDir <> 0 then
   begin // Turn clockwise
-    actor.angle := actor.angle + delta;
+    AActor.angle := AActor.angle + LDelta;
   end
   else
   begin // Turn counter clockwise
-    actor.angle := actor.angle - delta;
+    AActor.angle := AActor.angle - LDelta;
   end;
 
-  angle := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := FixedMul(speed, finecosine[angle]);
-  actor.momy := FixedMul(speed, finesine[angle]);
-  if (actor.z + actor.height < target.z) or
-     (target.z + target.height < actor.z) then
+  LAngle := AActor.angle shr ANGLETOFINESHIFT;
+  AActor.momx := FixedMul(LSpeed, finecosine[LAngle]);
+  AActor.momy := FixedMul(LSpeed, finesine[LAngle]);
+  if (AActor.z + AActor.height < LTarget.z) or
+     (LTarget.z + LTarget.height < AActor.z) then
   begin // Need to seek vertically
-    dist := TMapUtilRoutines.P_AproxDistance(target.x - actor.x, target.y - actor.y);
-    if speed = 0 then
-      dist := 1
+    LDist := TMapUtilRoutines.P_AproxDistance(LTarget.x - AActor.x, LTarget.y - AActor.y);
+    if LSpeed = 0 then
+      LDist := 1
     else
     begin
-      dist := dist div speed;
-      if dist < 1 then
-        dist := 1;
+      LDist := LDist div LSpeed;
+      if LDist < 1 then
+        LDist := 1;
     end;
-    actor.momz := ((target.z + target.height div 2) - (actor.z + actor.height div 2)) div dist;
+    AActor.momz := ((LTarget.z + LTarget.height div 2) - (AActor.z + AActor.height div 2)) div LDist;
   end;
   result := true;
 end;
@@ -1381,9 +1261,9 @@ end;
 // JVAL: 9 December 2007, Added terrain types
 //
 //==============================================================================
-function P_GetThingFloorType(thing: Pmobj_t): integer;
+class function TMobjBaseRoutines.P_GetThingFloorType(AThing: Pmobj_t): integer;
 begin
-  result := flats[TMobjGameRules.TerrainFloorPic(thing)].terraintype;
+  result := flats[TMobjGameRules.TerrainFloorPic(AThing)].terraintype;
 end;
 
 //==============================================================================
@@ -1391,9 +1271,9 @@ end;
 // FUNC P_HitFloor
 //
 //==============================================================================
-function P_HitFloor(thing: Pmobj_t): integer;
+class function TMobjBaseRoutines.P_HitFloor(AThing: Pmobj_t): integer;
 begin
-  result := TMobjGameRules.HitFloor(thing);
+  result := TMobjGameRules.HitFloor(AThing);
 end;
 
 //==============================================================================
@@ -1401,7 +1281,7 @@ end;
 // P_CreateTIDList
 //
 //==============================================================================
-procedure P_CreateTIDList;
+class procedure TMobjBaseRoutines.P_CreateTIDList;
 begin
   TMobjGameRules.CreateTIDList;
 end;

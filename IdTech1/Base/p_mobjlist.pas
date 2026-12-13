@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_mobjlist;
+
+{$I Doom32.inc}
 
 interface
 
@@ -41,16 +41,30 @@ const
   MOBJHASHSIZE = 8192;
 
 type
+  /// <summary>
+  ///   The mobjs of the level, hashed by their key, and the generator of the keys (the old free routines of the unit
+  ///   are its static methods, issue #266)
+  /// </summary>
   TMobjList = class(TObject)
   private
-    containers: array[0..MOBJHASHSIZE - 1] of TSmartPointerList;
+    FContainers: array[0..MOBJHASHSIZE - 1] of TSmartPointerList;
   public
+    /// <summary>Creates the empty hash lists</summary>
     constructor Create; virtual;
+    /// <summary>Frees the hash lists</summary>
     destructor Destroy; override;
+    /// <summary>Empties the list</summary>
     procedure Clear; virtual;
-    procedure Add(const m: Pmobj_t); virtual;
-    procedure Remove(const m: Pmobj_t); virtual;
-    function FindMobjFromKey(const key: LongWord): Pmobj_t;
+    /// <summary>Adds a mobj to the list</summary>
+    procedure Add(const AMobj: Pmobj_t); virtual;
+    /// <summary>Removes a mobj from the list</summary>
+    procedure Remove(const AMobj: Pmobj_t); virtual;
+    /// <summary>The mobj with that key, or nil</summary>
+    function FindMobjFromKey(const AKey: LongWord): Pmobj_t;
+    /// <summary>A new unique key for a mobj</summary>
+    class function P_GenGlobalMobjKey: LongWord; static;
+    /// <summary>Keeps the next key above the key of a loaded mobj</summary>
+    class procedure P_NotifyMobjKey(const AMobj: Pmobj_t); static;
   end;
 
 var
@@ -58,20 +72,6 @@ var
 
 const
   MAXKEY = 2147483647;
-
-//==============================================================================
-//
-// P_GenGlobalMobjKey
-//
-//==============================================================================
-function P_GenGlobalMobjKey: LongWord;
-
-//==============================================================================
-//
-// P_NotifyMobjKey
-//
-//==============================================================================
-procedure P_NotifyMobjKey(const m: Pmobj_t);
 
 implementation
 
@@ -82,11 +82,11 @@ implementation
 //==============================================================================
 constructor TMobjList.Create;
 var
-  i: integer;
+  LI: integer;
 begin
   inherited;
-  for i := 0 to MOBJHASHSIZE - 1 do
-    containers[i] := TSmartPointerList.Create;
+  for LI := 0 to MOBJHASHSIZE - 1 do
+    FContainers[LI] := TSmartPointerList.Create;
 end;
 
 //==============================================================================
@@ -96,10 +96,10 @@ end;
 //==============================================================================
 destructor TMobjList.Destroy;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to MOBJHASHSIZE - 1 do
-    containers[i].Free;
+  for LI := 0 to MOBJHASHSIZE - 1 do
+    FContainers[LI].Free;
   inherited;
 end;
 
@@ -110,10 +110,10 @@ end;
 //==============================================================================
 procedure TMobjList.Clear;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to MOBJHASHSIZE - 1 do
-    containers[i].Clear;
+  for LI := 0 to MOBJHASHSIZE - 1 do
+    FContainers[LI].Clear;
 end;
 
 //==============================================================================
@@ -122,12 +122,12 @@ end;
 // Must be called from P_AddThinker
 //
 //==============================================================================
-procedure TMobjList.Add(const m: Pmobj_t);
+procedure TMobjList.Add(const AMobj: Pmobj_t);
 var
-  hash: LongWord;
+  LHash: LongWord;
 begin
-  hash := m.key and (MOBJHASHSIZE - 1);
-  containers[hash].AddItem(m);
+  LHash := AMobj.key and (MOBJHASHSIZE - 1);
+  FContainers[LHash].AddItem(AMobj);
 end;
 
 //==============================================================================
@@ -136,12 +136,12 @@ end;
 // Must be called from P_RemoveThinker
 //
 //==============================================================================
-procedure TMobjList.Remove(const m: Pmobj_t);
+procedure TMobjList.Remove(const AMobj: Pmobj_t);
 var
-  hash: LongWord;
+  LHash: LongWord;
 begin
-  hash := m.key and (MOBJHASHSIZE - 1);
-  containers[hash].DeleteItem(m);
+  LHash := AMobj.key and (MOBJHASHSIZE - 1);
+  FContainers[LHash].DeleteItem(AMobj);
 end;
 
 //==============================================================================
@@ -149,19 +149,19 @@ end;
 // TMobjList.FindMobjFromKey
 //
 //==============================================================================
-function TMobjList.FindMobjFromKey(const key: LongWord): Pmobj_t;
+function TMobjList.FindMobjFromKey(const AKey: LongWord): Pmobj_t;
 var
-  hash: LongWord;
-  i: integer;
-  L: TSmartPointerList;
+  LHash: LongWord;
+  LI: integer;
+  LList: TSmartPointerList;
 begin
-  hash := key and (MOBJHASHSIZE - 1);
-  L := containers[hash];
-  for i := 0 to L.Count - 1 do
-    if Pmobj_t(L.List[i]).key = key then
+  LHash := AKey and (MOBJHASHSIZE - 1);
+  LList := FContainers[LHash];
+  for LI := 0 to LList.Count - 1 do
+    if Pmobj_t(LList.List[LI]).key = AKey then
     begin
-      Result := L.List[i];
-      L.Priority(i);  // JVAL: Increase priority for last found item
+      Result := LList.List[LI];
+      LList.Priority(LI);  // JVAL: Increase priority for last found item
       Exit;
     end;
   Result := nil;
@@ -175,7 +175,7 @@ var
 // P_GenGlobalMobjKey
 //
 //==============================================================================
-function P_GenGlobalMobjKey: LongWord;
+class function TMobjList.P_GenGlobalMobjKey: LongWord;
 begin
   Result := mobjkeycnt;
   if (Result < 1) or (Result >= MAXKEY) then
@@ -193,15 +193,15 @@ end;
 // P_NotifyMobjKey
 //
 //==============================================================================
-procedure P_NotifyMobjKey(const m: Pmobj_t);
+class procedure TMobjList.P_NotifyMobjKey(const AMobj: Pmobj_t);
 begin
-  if m <> nil then
-    if mobjkeycnt <= m.key then
+  if Assigned(AMobj) then
+    if mobjkeycnt <= AMobj.key then
     begin
-      if m.key >= MAXKEY then
-        m.key := P_GenGlobalMobjKey
+      if AMobj.key >= MAXKEY then
+        AMobj.key := P_GenGlobalMobjKey
       else
-        mobjkeycnt := m.key + 1;
+        mobjkeycnt := AMobj.key + 1;
     end;
 end;
 

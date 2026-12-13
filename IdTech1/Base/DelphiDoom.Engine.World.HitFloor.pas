@@ -91,7 +91,7 @@ begin
   else
     z := ONFLOORZ;
 
-  case P_GetThingFloorType(thing) of
+  case TMobjBaseRoutines.P_GetThingFloorType(thing) of
     FLOOR_WATER:
       begin
       // JVAL
@@ -99,8 +99,8 @@ begin
       // then we force splashes
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASHBASE));
-          mo := P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASH));
+          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASHBASE));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASH));
           mo.target := thing;
           mo.momx := (P_Random - P_Random) * 256;
           mo.momy := (P_Random - P_Random) * 256;
@@ -114,8 +114,8 @@ begin
       begin
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASPLASH));
-          mo := P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASMOKE));
+          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASMOKE));
           mo.momz := FRACUNIT + (P_Random * 128);
           TSoundRoutines.S_StartSound(mo, Ord(sfx_burn));
         end;
@@ -126,8 +126,8 @@ begin
       begin
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGESPLASH));
-          mo := P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGECHUNK));
+          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGESPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGECHUNK));
           mo.target := thing;
           mo.momx := (P_Random - P_Random) * 256;
           mo.momy := (P_Random - P_Random) * 256;
@@ -141,8 +141,8 @@ begin
       begin
         if allowterrainsplashes or TGameSession.DemoRecording or TGameSession.DemoPlayback then
         begin
-          P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGESPLASH));
-          mo := P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGECHUNK));
+          TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGESPLASH));
+          mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGECHUNK));
           mo.target := thing;
           mo.momx := (P_Random - P_Random) * 256;
           mo.momy := (P_Random - P_Random) * 256;

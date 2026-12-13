@@ -339,7 +339,7 @@ begin
   LThink := TTickState.ThinkerCap.next;
   while LThink <> @TTickState.ThinkerCap do
   begin
-    if @LThink._function.acp1 = @P_MobjThinker then
+    if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LMo := Pmobj_t(LThink);
       if (LMo.tid <> TRadixThingSpawnRules.NO_THING_ID) and (not Assigned(LMo.player)) then
@@ -1098,7 +1098,7 @@ begin
   LP.deltaviewheight := 0;
 
   // Set player's view according to the newly set parameters
-  P_CalcHeight(LP);
+  TPlayerThinkRoutines.P_CalcHeight(LP);
 
   // Reset the delta to have the same dynamics as before
   LP.deltaviewheight := LDeltaviewheight;
@@ -1680,7 +1680,7 @@ begin
   if wallmissile_id >= 0 then
   begin
     LTarget :=
-      P_SpawnMobj(
+      TMobjBaseRoutines.P_SpawnMobj(
         ALi.v1.x div 2 + ALi.v2.x div 2,
         ALi.v1.y div 2 + ALi.v2.y div 2,
         ALi.frontsector.ceilingheight div 2 + ALi.frontsector.floorheight div 2,
@@ -1755,16 +1755,16 @@ begin
   LX := LX + WALLMISSILEOFFSET * LC;
   LY := LY + WALLMISSILEOFFSET * LS;
 
-  LMo := P_SpawnMobj(LX, LY, LZ, LMissile_id);
+  LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMissile_id);
   if not Assigned(LMo) then
     exit;
 
   LMo.angle := LAn;
   if AParms.mobjid <> 0 then
-    LMo.target := P_FindMobjFromKey(AParms.mobjid);
+    LMo.target := TMobjBaseRoutines.P_FindMobjFromKey(AParms.mobjid);
   LMo.momx := FixedMul(LMo.info.speed, LC);
   LMo.momy := FixedMul(LMo.info.speed, LS);
-  P_CheckMissileSpawn(LMo);
+  TMobjBaseRoutines.P_CheckMissileSpawn(LMo);
 end;
 
 //==============================================================================
@@ -2391,7 +2391,7 @@ begin
     LThink := TTickState.ThinkerCap.next;
     while LThink <> @TTickState.ThinkerCap do
     begin
-      if @LThink._function.acp1 = @P_MobjThinker then
+      if @LThink._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       begin
         LMo := Pmobj_t(LThink);
         if (LMo.flags and MF_COUNTKILL <> 0) and (LMo.health > 0) and (not Assigned(LMo.player)) then
@@ -2484,7 +2484,7 @@ begin
           LDamage := TRadixActionRules.ExplosionDamage(LParms.hit_points_at_center, PLAYERSPAWNSHIELD,
             LMax_radius, LMaxdist div FRACUNIT);
           if LDamage > 0 then
-            P_DamageMobj(LMo, nil, nil, LDamage);
+            TInteractionRoutines.P_DamageMobj(LMo, nil, nil, LDamage);
         end;
       end;
   end

@@ -317,7 +317,7 @@ begin
     acfAngle: LMobj.angle := angle_t(AValue);
     acfHealth:
       if AValue <= 0 then
-        P_DamageMobj(LMobj, nil, nil, 10000)
+        TInteractionRoutines.P_DamageMobj(LMobj, nil, nil, 10000)
       else
       begin
         LMobj.health := AValue;
@@ -467,7 +467,7 @@ begin
   if LMobj = nil then
     Result := 0
   else
-    Result := P_GetMobjCustomParamValue(LMobj, AName);
+    Result := TMobjParamRoutines.P_GetMobjCustomParamValue(LMobj, AName);
 end;
 
 procedure TEngineScriptActors.SetCustomParam(const AKey: Cardinal; const AName: string;
@@ -477,7 +477,7 @@ var
 begin
   LMobj := MobjOfKey(AKey);
   if LMobj <> nil then
-    P_SetMobjCustomParam(LMobj, AName, AValue);
+    TMobjParamRoutines.P_SetMobjCustomParam(LMobj, AName, AValue);
 end;
 
 procedure TEngineScriptActors.SetDefaultDropItem(const AKey: Cardinal);
@@ -646,7 +646,7 @@ begin
     LThinker := TTickState.ThinkerCap.next;
     while Pointer(LThinker) <> Pointer(@TTickState.ThinkerCap) do
     begin
-      if @LThinker._function.acp1 = @P_MobjThinker then
+      if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       begin
         LMobj := Pmobj_t(LThinker);
         LInfo := LMobj.info;
@@ -695,7 +695,7 @@ var
 begin
   LMobj := MobjOfKey(AKey);
   if LMobj <> nil then
-    P_SetMobjState(LMobj, statenum_t(AState));
+    TMobjBaseRoutines.P_SetMobjState(LMobj, statenum_t(AState));
 end;
 
 procedure TEngineScriptActors.PlayActorSound(const AKey: Cardinal; const AName: string);
@@ -716,7 +716,7 @@ function TEngineScriptActors.Spawn(const AX, AY, AZ: Integer; const AType: Integ
 var
   LMobj: Pmobj_t;
 begin
-  LMobj := P_SpawnMobj(AX, AY, AZ, AType);
+  LMobj := TMobjBaseRoutines.P_SpawnMobj(AX, AY, AZ, AType);
   if LMobj <> nil then
     Result := LMobj.key
   else
@@ -729,7 +729,7 @@ var
 begin
   LMobj := MobjOfKey(AKey);
   if LMobj <> nil then
-    P_RemoveMobj(LMobj);
+    TMobjBaseRoutines.P_RemoveMobj(LMobj);
 end;
 
 end.

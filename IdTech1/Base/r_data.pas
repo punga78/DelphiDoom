@@ -1984,7 +1984,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
       inc(LNextra);
     LThinker := LThinker.next;
   end;
@@ -1993,7 +1993,7 @@ begin
   LThinker := TTickState.ThinkerCap.next;
   while LThinker <> @TTickState.ThinkerCap do
   begin
-    if @LThinker._function.acp1 = @P_MobjThinker then
+    if @LThinker._function.acp1 = @TMobjBaseRoutines.P_MobjThinker then
     begin
       LPlaninput.ObjectSprites[LNextra] := Pmobj_t(LThinker).sprite;
       inc(LNextra);
