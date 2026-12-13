@@ -40,3 +40,4 @@ Tests/Data/Pmove/** -text
 Tools/Verifica/127/*.sh eol=lf
 Tools/Verifica/254/*.sh eol=lf
 Tests/Data/Q3Host/** -text
+Tests/Data/Delega/** -text

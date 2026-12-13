@@ -15,3 +15,4 @@ logs
 **\Win64
 Tests\Data\Stile
 Tests\Data\Strati
+Tests\Data\Delega

@@ -182,6 +182,8 @@ L'`inline` salta nelle unit compilate prima che il corpo della delega sia visibi
 
 **Nomi** (punto 2): parametri e locali di `P_PointOnLineSide` e `P_BoxOnLineSide` (`p_maputl`, gia' a classi) rinominati in `A*`/`L*`: **0 routine di dimensione diversa, tutte le routine di `p_maputl` identiche byte per byte**, stesso peso dell'eseguibile (13 routine di altre unit con byte diversi, entro il rumore). La decisione 6 si applica: conversione, poi rinomina, con la parita' provata dai byte.
 
+**Script** (punto 3, pronti): `Tools\Verifica\247\Converti-Renderer.ps1 -Delega [-Inline]` (conversione delle unit fredde) e `Togli-Deleghe.ps1` (ondata 7, soglia 5 file, omonimi lasciati stare); `Prova-Delega.ps1` li prova sui file di `Tests\Data\Delega` (confronto del testo e compilazione). `-Inline` resta spento: vedi la tabella. La forma a una sola classe per unit con le routine `strict private` non la fa lo script (le solo-implementazione restano nella seconda classe di `-Mode Impl`).
+
 `Prova-Costo.ps1`: con la delega il metodo e il nome storico coincidevano dopo aver tolto la classe; ora la delega compare a parte (`DELEGA`).
 
 ### 4.1 `asm` (A8, A9): un passo per sito

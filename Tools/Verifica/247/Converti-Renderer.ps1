@@ -11,9 +11,15 @@
                       gli usi nel resto della unit e nei file di -CallerDirs diventano Classe.Nome;
     -Mode Impl        le routine che esistono solo nell'implementazione: la classe sta nell'implementazione, prima della
                       prima routine; chiamate solo da questa unit.
+  -Delega (issue #266, solo con -Mode Interface): i chiamanti di fuori non si toccano. La dichiarazione resta
+  nell'interfaccia, il corpo passa al metodo e il nome storico diventa una delega di una riga
+  (`Classe.Nome(..)` o `Result := Classe.Nome(..)`), messa prima della prima routine dell'implementazione (con le stesse
+  direttive condizionali). Con -Inline la dichiarazione prende anche `inline;`. Dentro la unit gli usi diventano
+  Classe.Nome come senza -Delega. La delega si toglie poi con Togli-Deleghe.ps1.
+
   Uso:
     powershell -NoProfile -File Tools\Verifica\247\Converti-Renderer.ps1 -Unit IdTech1\Base\r_segs.pas -Mode Interface
-      -Class TRendererSegs -CallerDirs IdTech1,Games,Tests [-Names a,b] [-Exclude c]
+      -Class TRendererSegs -CallerDirs IdTech1,Games,Tests [-Names a,b] [-Exclude c] [-Delega [-Inline]]
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Unit,
@@ -22,7 +28,9 @@ param(
   [string[]]$Names = @(),
   [string[]]$Exclude = @(),
   [string[]]$CallerDirs = @(),
-  [string]$Root = ''
+  [string]$Root = '',
+  [switch]$Delega,
+  [switch]$Inline
 )
 $ErrorActionPreference = 'Stop'
 if ($Root -eq '') { $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path }
@@ -126,7 +134,87 @@ function Build-ClassBody($Entries) {
   $body
 }
 
+if ($Delega -and $Mode -ne 'Interface') { throw "-Delega vale solo con -Mode Interface" }
+if ($Inline -and -not $Delega) { throw "-Inline vale solo con -Delega" }
+
+# i parametri di una intestazione: i pezzi separati da ';' a livello zero, senza il valore di default
+function Split-Parameters([string]$Text) {
+  $parts = New-Object System.Collections.Generic.List[string]
+  $current = New-Object Text.StringBuilder
+  $depth = 0
+  $quoted = $false
+  $default = $false
+  foreach ($c in $Text.ToCharArray()) {
+    if ($quoted) { if (-not $default) { [void]$current.Append($c) }; if ($c -eq "'") { $quoted = $false }; continue }
+    if ($c -eq "'") { $quoted = $true; if (-not $default) { [void]$current.Append($c) }; continue }
+    if ($c -eq '(' -or $c -eq '[') { $depth++ }
+    elseif ($c -eq ')' -or $c -eq ']') { $depth-- }
+    if ($depth -eq 0 -and $c -eq ';') { $parts.Add($current.ToString().Trim()); [void]$current.Clear(); $default = $false; continue }
+    if ($depth -eq 0 -and $c -eq '=') { $default = $true }
+    if (-not $default) { [void]$current.Append($c) }
+  }
+  if ($current.ToString().Trim() -ne '') { $parts.Add($current.ToString().Trim()) }
+  $parts
+}
+# il testo della delega di una routine, dalla sua dichiarazione dell'interfaccia: stessa intestazione (senza default e
+# senza direttive) e una sola riga che chiama il metodo
+function New-Forwarder($Declaration, [string]$ClassName) {
+  $text = (@($Declaration | ForEach-Object { ($_ -replace '\{[^}$][^}]*\}', '') -replace '//[^'']*$', '' }) -join ' ').Trim()
+  $text = $text -replace '\s+', ' '
+  if ($text -notmatch '^(procedure|function) (\w+)') { throw "Intestazione non riconosciuta: $text" }
+  $kind = $Matches[1].ToLower()
+  $name = $Matches[2]
+  $pos = $Matches[0].Length
+  while ($pos -lt $text.Length -and $text[$pos] -eq ' ') { $pos++ }
+  $parameters = @()
+  if ($pos -lt $text.Length -and $text[$pos] -eq '(') {
+    $depth = 0
+    $quoted = $false
+    for ($end = $pos; $end -lt $text.Length; $end++) {
+      $c = $text[$end]
+      if ($quoted) { if ($c -eq "'") { $quoted = $false }; continue }
+      if ($c -eq "'") { $quoted = $true }
+      elseif ($c -eq '(') { $depth++ }
+      elseif ($c -eq ')') { $depth--; if ($depth -eq 0) { break } }
+    }
+    $parameters = @(Split-Parameters $text.Substring($pos + 1, $end - $pos - 1))
+    $pos = $end + 1
+  }
+  $result = ''
+  if ($kind -eq 'function') {
+    if ($text.Substring($pos) -notmatch '^\s*:\s*([^;]+);') { throw "Tipo di ritorno non riconosciuto: $text" }
+    $result = ': ' + $Matches[1].Trim()
+  }
+  $names = @()
+  foreach ($p in $parameters) {
+    $bare = $p -replace '^(\[ref\]\s*)?((const|var|out)\s+)?(\[ref\]\s*)?', ''
+    $names += @(($bare -split ':')[0] -split ',' | ForEach-Object { $_.Trim() })
+  }
+  $list = if ($parameters.Count -gt 0) { '(' + ($parameters -join '; ') + ')' } else { '' }
+  $header = "$kind $name$list$result;"
+  $call = "$ClassName.$name"
+  if ($names.Count -gt 0) { $call += '(' + ($names -join ', ') + ')' }
+  if ($kind -eq 'function') { $call = "Result := $call" }
+  if ($header.Length -le 120) { $header }
+  else {
+    "$kind $name("
+    '  ' + ($parameters -join '; ') + ")$result;"
+  }
+  'begin'
+  "  $call;"
+  'end;'
+  ''
+}
+
 $path = Join-Path $Root $Unit
+# una classe con lo stesso nome altrove (per esempio TMapRoutines delle regole per gioco) sposterebbe le chiamate
+# qualificate sulla classe sbagliata: ci si ferma prima di scrivere
+foreach ($dir in @('IdTech1', 'Framework', 'Games', 'IdTech4', 'Strumenti')) {
+  $folder = Join-Path $Root $dir
+  if (-not (Test-Path $folder)) { continue }
+  $clash = Get-ChildItem $folder -Recurse -Include *.pas -File | Select-String -Pattern "^\s*$Class\s*=\s*class\b" -List | Select-Object -First 1
+  if ($clash) { throw "La classe $Class esiste gia' in $($clash.Path): scegliere un altro nome" }
+}
 $src = Read-Source $path
 $raw = $src.Text
 $nl = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
@@ -234,10 +322,17 @@ $stack = New-Object System.Collections.Generic.List[int]
 $groupCounter = 0
 $selected = New-Object System.Collections.Generic.List[string]
 $out = New-Object System.Collections.Generic.List[string]
+$forwarders = New-Object System.Collections.Generic.List[object]
+$directivesSeen = 0
 $i = 0
 while ($i -lt $implementation) {
   $line = $lines[$i]
   Track-Directives $line $entries $stack
+  # le stesse direttive per il blocco delle deleghe
+  while ($directivesSeen -lt $entries.Count) {
+    if ($entries[$directivesSeen].Kind -eq 'dir') { $forwarders.Add($entries[$directivesSeen]) }
+    $directivesSeen++
+  }
   if ($line -match '^(procedure|function)\s+(\w+)\b') {
     $name = $Matches[2]
     $take = ($Exclude -notcontains $name) -and ($Names.Count -eq 0 -or $Names -contains $name)
@@ -245,7 +340,16 @@ while ($i -lt $implementation) {
       $d = Read-Declaration $lines $i
       $i = $d.End
       $header = New-Object System.Collections.Generic.List[string]
-      while ($out.Count -gt 0 -and $out[$out.Count - 1] -match '^//') { $header.Insert(0, $out[$out.Count - 1]); $out.RemoveAt($out.Count - 1) }
+      # con -Delega il commento resta sopra la dichiarazione, che rimane nell'interfaccia
+      while (-not $Delega -and $out.Count -gt 0 -and $out[$out.Count - 1] -match '^//') { $header.Insert(0, $out[$out.Count - 1]); $out.RemoveAt($out.Count - 1) }
+      if ($Delega) {
+        $forwarders.Add(@{ Kind = 'decl'; Lines = @(New-Forwarder $d.Lines $Class); Groups = @($stack) })
+        $kept = @($d.Lines)
+        if ($Inline -and ($kept -join ' ') -notmatch ';\s*inline\s*;') {
+          $kept[$kept.Count - 1] = ($kept[$kept.Count - 1] -replace ';(\s*(//.*)?)$', '; inline;$1')
+        }
+        foreach ($x in $kept) { $out.Add($x) }
+      }
       $declLines = New-Object System.Collections.Generic.List[string]
       foreach ($h in $header) { $declLines.Add('    ' + $h) }
       foreach ($x in $d.Lines) { $declLines.Add('    ' + ($x -replace '^(procedure|function)\s+', 'class $1 ')) }
@@ -272,8 +376,14 @@ $classText = New-Object System.Collections.Generic.List[string]
 $classText.Add('')
 $classText.Add('type')
 $classText.Add('  /// <summary>')
-$classText.Add('  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,')
-$classText.Add('  ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before')
+if ($Delega) {
+  $classText.Add('  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):')
+  $classText.Add('  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates')
+}
+else {
+  $classText.Add('  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,')
+  $classText.Add('  ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before')
+}
 $classText.Add('  /// </summary>')
 $classText.Add("  $Class = class sealed")
 $classText.Add('  public')
@@ -284,8 +394,22 @@ $all = @($selected | Sort-Object -Unique)
 Set-Names $all
 $impl = New-Object System.Collections.Generic.List[string]
 $inConverted = $false
+# dove vanno le deleghe: prima della prima routine dell'implementazione, sopra il gruppo {$IF} che la racchiude
+$insertAt = -1
+$level = 0
+$outerStart = 0
 for ($j = $implementation; $j -lt $lines.Count; $j++) {
   $l = $lines[$j]
+  if ($insertAt -lt 0) {
+    if ($l -match '^(class\s+)?(procedure|function|constructor|destructor)\s') {
+      $insertAt = $(if ($level -gt 0) { $outerStart } else { $impl.Count })
+      while ($insertAt -gt 0 -and $impl[$insertAt - 1] -match '^//') { $insertAt-- }
+    }
+    foreach ($m in [regex]::Matches($l, '\{\$(IFDEF|IFNDEF|IFOPT|IF|ENDIF|IFEND)\b[^}]*\}')) {
+      if ($m.Groups[1].Value -in @('ENDIF', 'IFEND')) { $level-- }
+      else { if ($level -eq 0) { $outerStart = $impl.Count }; $level++ }
+    }
+  }
   if ($l -match '^(procedure|function)\s+(\w+)\b' -and ($all -contains $Matches[2])) {
     $inConverted = $true
     $impl.Add((($l -replace '^(procedure|function)\s+(\w+)', ('class $1 {0}.$2' -f $Class)) -replace ';\s*overload;\s*$', ';'))
@@ -299,7 +423,15 @@ for ($j = $implementation; $j -lt $lines.Count; $j++) {
   if ($l -match '^\s*(//|\{\$I\b|\{[^$])') { $impl.Add($l); continue }
   $impl.Add((Convert-CodeLine $l))
 }
+if ($Delega) {
+  if ($insertAt -lt 0) { throw "Nessuna routine nell'implementazione: le deleghe non hanno posto" }
+  $impl.InsertRange($insertAt, [string[]]@(Build-ClassBody $forwarders))
+}
 Write-Source $path (($tidy -join $nl) + $nl + ($classText -join $nl) + $nl + $nl + ($impl -join $nl)) $src.Bom
+if ($Delega) {
+  Write-Output ('{0}: {1} routine in {2}, con la delega{3}; chiamanti non toccati' -f (Split-Path $Unit -Leaf), $all.Count, $Class, $(if ($Inline) { ' inline' } else { '' }))
+  return
+}
 
 # i chiamanti
 $changed = 0
