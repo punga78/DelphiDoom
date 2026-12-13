@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_translations;
+
+{$I Doom32.inc}
 
 interface
 
@@ -71,14 +71,35 @@ procedure R_ShutDownTranslations;
 // R_InitMobjTranslation
 //
 //==============================================================================
-procedure R_InitMobjTranslation(const mo: Pmobj_t);
+procedure R_InitMobjTranslation(const AMo: Pmobj_t);
 
 //==============================================================================
 //
 // R_SetMobjBloodTranslation
 //
 //==============================================================================
-procedure R_SetMobjBloodTranslation(const mo: Pmobj_t; const blood: integer);
+procedure R_SetMobjBloodTranslation(const AMo: Pmobj_t; const ABlood: integer);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererTranslations = class sealed
+  public
+    /// <summary>Takes the translation services of the composition root</summary>
+    class procedure R_ConfigureTranslations(const ANames: ITranslationNames; const APakFiles: IPakFileSystem); static;
+    /// <summary>Builds the colour translation tables</summary>
+    class procedure R_InitTranslations; static;
+    /// <summary>Frees the colour translation tables</summary>
+    class procedure R_ShutDownTranslations; static;
+    /// <summary>Sets the translation of a thing from its flags</summary>
+    class procedure R_InitMobjTranslation(const AMo: Pmobj_t); static;
+    /// <summary>Sets the blood colour translation of a thing</summary>
+    class procedure R_SetMobjBloodTranslation(const AMo: Pmobj_t; const ABlood: integer); static;
+  private // not strict: the unit reaches them outside the class too
+    class function R_GetTranslationTable(const AName: string): Ptranslationtable_t; static;
+  end;
 
 implementation
 
@@ -99,12 +120,37 @@ var
   // the table of each slot of translation_names: the first ones are the color regions
   translation_tables: TList = nil;
 
+procedure R_ConfigureTranslations(const ANames: ITranslationNames; const APakFiles: IPakFileSystem);
+begin
+  TRendererTranslations.R_ConfigureTranslations(ANames, APakFiles);
+end;
+
+procedure R_InitTranslations;
+begin
+  TRendererTranslations.R_InitTranslations;
+end;
+
+procedure R_ShutDownTranslations;
+begin
+  TRendererTranslations.R_ShutDownTranslations;
+end;
+
+procedure R_InitMobjTranslation(const AMo: Pmobj_t);
+begin
+  TRendererTranslations.R_InitMobjTranslation(AMo);
+end;
+
+procedure R_SetMobjBloodTranslation(const AMo: Pmobj_t; const ABlood: integer);
+begin
+  TRendererTranslations.R_SetMobjBloodTranslation(AMo, ABlood);
+end;
+
 //==============================================================================
 //
 // R_ConfigureTranslations
 //
 //==============================================================================
-procedure R_ConfigureTranslations(const ANames: ITranslationNames; const APakFiles: IPakFileSystem);
+class procedure TRendererTranslations.R_ConfigureTranslations(const ANames: ITranslationNames; const APakFiles: IPakFileSystem);
 begin
   translation_names := ANames;
   translation_pakfiles := APakFiles;
@@ -115,16 +161,16 @@ end;
 // R_InitTranslations
 //
 //==============================================================================
-procedure R_InitTranslations;
+class procedure TRendererTranslations.R_InitTranslations;
 var
-  i: integer;
+  LI: integer;
 begin
-  if translation_names = nil then
+  if not Assigned(translation_names) then
     I_Error('R_InitTranslations(): the translation names are not configured (ComposeEngine was not called)');
 
   translation_tables := TList.Create;
-  for i := 0 to REGION_COUNT - 1 do
-    translation_tables.Add(colorregions[i]);
+  for LI := 0 to REGION_COUNT - 1 do
+    translation_tables.Add(colorregions[LI]);
 end;
 
 //==============================================================================
@@ -132,7 +178,7 @@ end;
 // R_ShutDownTranslations
 //
 //==============================================================================
-procedure R_ShutDownTranslations;
+class procedure TRendererTranslations.R_ShutDownTranslations;
 begin
   translation_tables.Free;
   translation_tables := nil;
@@ -143,49 +189,49 @@ end;
 // R_GetTranslationTable
 //
 //==============================================================================
-function R_GetTranslationTable(const name: string): Ptranslationtable_t;
+class function TRendererTranslations.R_GetTranslationTable(const AName: string): Ptranslationtable_t;
 var
-  key: string;
-  slot: integer;
-  candidates: TArray<string>;
-  candidate: string;
-  found: boolean;
-  newtrans: Ptranslationtable_t;
+  LKey: string;
+  LSlot: integer;
+  LCandidates: TArray<string>;
+  LCandidate: string;
+  LFound: boolean;
+  LNewtrans: Ptranslationtable_t;
 
-  function _dotry_pk3(const pk3name: string): Boolean;
+  function _dotry_pk3(const APk3name: string): Boolean;
   var
-    strm: TDStream;
+    LStrm: TDStream;
   begin
-    strm := translation_pakfiles.Open(pk3name, TPakLookupMode.Short, nil, '');
-    strm.OnBeginBusy := I_BeginDiskBusy;
-    Result := (strm.IOResult = 0) and (strm.Size = SizeOf(translationtable_t));
+    LStrm := translation_pakfiles.Open(APk3name, TPakLookupMode.Short, nil, '');
+    LStrm.OnBeginBusy := I_BeginDiskBusy;
+    Result := (LStrm.IOResult = 0) and (LStrm.Size = SizeOf(translationtable_t));
     if Result then
     begin
-      newtrans := Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
-      strm.Read(newtrans^, SizeOf(translationtable_t));
+      LNewtrans := Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
+      LStrm.Read(LNewtrans^, SizeOf(translationtable_t));
     end;
-    strm.Free;
+    LStrm.Free;
   end;
 
-  function _dotry_wad(const wadname: string): Boolean;
+  function _dotry_wad(const AWadname: string): Boolean;
   var
-    lumpname: string;
-    lump: integer;
+    LLumpname: string;
+    LLump: integer;
   begin
     // 'CR_' + a name of 6 or more characters is not a lump name, and stringtochar8
     // stops the game with I_Error for it
-    if Length(wadname) > 8 then
+    if Length(AWadname) > 8 then
     begin
       Result := False;
       Exit;
     end;
-    lumpname := TWadRoutines.char8tostring(TWadRoutines.stringtochar8(wadname));
-    lump := TWadRoutines.W_CheckNumForName(lumpname);
-    if lump >= 0 then
-      if TWadRoutines.W_LumpLength(lump) = SizeOf(translationtable_t) then
+    LLumpname := TWadRoutines.char8tostring(TWadRoutines.stringtochar8(AWadname));
+    LLump := TWadRoutines.W_CheckNumForName(LLumpname);
+    if LLump >= 0 then
+      if TWadRoutines.W_LumpLength(LLump) = SizeOf(translationtable_t) then
       begin
-        newtrans := Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
-        TWadRoutines.W_ReadLump(lump, newtrans);
+        LNewtrans := Z_Malloc(SizeOf(translationtable_t), PU_STATIC, nil);
+        TWadRoutines.W_ReadLump(LLump, LNewtrans);
         Result := True;
         Exit;
       end;
@@ -194,12 +240,12 @@ var
 
   // The old code passed the nested functions as plain function pointers, which
   // lost the frame of this function: a table in a lump or a PK3 could not be loaded
-  function _try_load(const viapk3: boolean): Boolean;
+  function _try_load(const AViapk3: boolean): Boolean;
   var
-    c: string;
+    LC: string;
   begin
-    for c in candidates do
-      if (viapk3 and _dotry_pk3(c)) or (not viapk3 and _dotry_wad(c)) then
+    for LC in LCandidates do
+      if (AViapk3 and _dotry_pk3(LC)) or (not AViapk3 and _dotry_wad(LC)) then
       begin
         Result := True;
         Exit;
@@ -208,26 +254,26 @@ var
   end;
 
 begin
-  slot := translation_names.FindSlot(name, key);
-  if slot >= 0 then
+  LSlot := translation_names.FindSlot(AName, LKey);
+  if LSlot >= 0 then
   begin
-    Result := Ptranslationtable_t(translation_tables[slot]);
+    Result := Ptranslationtable_t(translation_tables[LSlot]);
     Exit;
   end;
 
-  newtrans := nil;
-  candidates := translation_names.LumpCandidates(name);
-  found := _try_load(true);
-  if not found then
+  LNewtrans := nil;
+  LCandidates := translation_names.LumpCandidates(AName);
+  LFound := _try_load(true);
+  if not LFound then
     _try_load(false);
 
-  Result := newtrans;
-  if Result <> nil then
+  Result := LNewtrans;
+  if Assigned(Result) then
   begin
-    slot := translation_names.AddSlot(key);
-    while translation_tables.Count <= slot do
+    LSlot := translation_names.AddSlot(LKey);
+    while translation_tables.Count <= LSlot do
       translation_tables.Add(nil);
-    translation_tables[slot] := Result;
+    translation_tables[LSlot] := Result;
   end;
 end;
 
@@ -236,12 +282,12 @@ end;
 // R_InitMobjTranslation
 //
 //==============================================================================
-procedure R_InitMobjTranslation(const mo: Pmobj_t);
+class procedure TRendererTranslations.R_InitMobjTranslation(const AMo: Pmobj_t);
 begin
-  if mo.translationname = '' then
-    mo.translationtable := nil
+  if AMo.translationname = '' then
+    AMo.translationtable := nil
   else
-    mo.translationtable := R_GetTranslationTable(string(mo.translationname));
+    AMo.translationtable := R_GetTranslationTable(string(AMo.translationname));
 end;
 
 //==============================================================================
@@ -249,10 +295,10 @@ end;
 // R_SetMobjBloodTranslation
 //
 //==============================================================================
-procedure R_SetMobjBloodTranslation(const mo: Pmobj_t; const blood: integer);
+class procedure TRendererTranslations.R_SetMobjBloodTranslation(const AMo: Pmobj_t; const ABlood: integer);
 begin
-  mo.translationname := ShortString(TTranslationBlood.NameOf(blood));
-  mo.translationtable := R_GetTranslationTable(string(mo.translationname));
+  AMo.translationname := ShortString(TTranslationBlood.NameOf(ABlood));
+  AMo.translationtable := R_GetTranslationTable(string(AMo.translationname));
 end;
 
 end.
