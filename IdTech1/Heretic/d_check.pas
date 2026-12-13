@@ -25,9 +25,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit d_check;
+
+{$I Doom32.inc}
 
 interface
 
@@ -36,7 +36,7 @@ interface
 // D_CheckCustomWad
 //
 //==============================================================================
-procedure D_CheckCustomWad(const filename: string);
+procedure D_CheckCustomWad(const AFileName: string);
 
 //==============================================================================
 //
@@ -44,6 +44,24 @@ procedure D_CheckCustomWad(const filename: string);
 //
 //==============================================================================
 function D_GetSavePath: string;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TWadCheckRoutines = class sealed
+  strict private
+    class function D_FileCRC32(const AFileName: string): string; static;
+    class function D_CheckUnknownWad(const AFileName: string): boolean; static;
+
+  public
+    /// <summary>Recognizes a WAD given by the player and chooses the folder of its savegames</summary>
+    class procedure D_CheckCustomWad(const AFileName: string); static;
+
+    /// <summary>Creates the folder of the savegames and returns it</summary>
+    class function D_GetSavePath: string; static;
+  end;
 
 implementation
 
@@ -58,6 +76,16 @@ uses
 var
   savepath: string = 'heretic';
 
+procedure D_CheckCustomWad(const AFileName: string);
+begin
+  TWadCheckRoutines.D_CheckCustomWad(AFileName);
+end;
+
+function D_GetSavePath: string;
+begin
+  Result := TWadCheckRoutines.D_GetSavePath;
+end;
+
 //==============================================================================
 //
 // D_FileCRC32
@@ -66,20 +94,20 @@ var
 // GetCRC32 of m_crc32)
 //
 //==============================================================================
-function D_FileCRC32(const filename: string): string;
+class function TWadCheckRoutines.D_FileCRC32(const AFileName: string): string;
 var
-  stream: TFileStream;
+  LStream: TFileStream;
 begin
-  if not fexists(filename) then
+  if not fexists(AFileName) then
   begin
-    result := 'DEADDEAD';
-    exit;
+    Result := 'DEADDEAD';
+    Exit;
   end;
-  stream := TFileStream.Create(filename, fmOpenRead or fmShareDenyNone);
+  LStream := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone);
   try
-    result := TCrc32.ToHex(TCrc32.CalculateStream(stream));
+    Result := TCrc32.ToHex(TCrc32.CalculateStream(LStream));
   finally
-    stream.Free;
+    LStream.Free;
   end;
 end;
 
@@ -88,43 +116,43 @@ end;
 // D_CheckUnknownWad
 //
 //==============================================================================
-function D_CheckUnknownWad(const filename: string): boolean;
+class function TWadCheckRoutines.D_CheckUnknownWad(const AFileName: string): boolean;
 const
   sNUMS = '0123456789';
 var
-  numlumps: integer;
-  nummaps: integer;
-  name, s: string;
-  crc: string;
-  wad: TWadReader;
-  i: integer;
+  LNumLumps: integer;
+  LNumMaps: integer;
+  LName, LEntry: string;
+  LCrc: string;
+  LWad: TWadReader;
+  LIndex: integer;
 begin
-  crc := D_FileCRC32(filename);
+  LCrc := D_FileCRC32(AFileName);
 
-  wad := TWadReader.Create;
-  wad.OpenWadFile(filename);
-  numlumps := wad.NumEntries;
+  LWad := TWadReader.Create;
+  LWad.OpenWadFile(AFileName);
+  LNumLumps := LWad.NumEntries;
 
-  splitstring_ch(fname(filename), name, s, '.');
-  nummaps := 0;
+  splitstring_ch(fname(AFileName), LName, LEntry, '.');
+  LNumMaps := 0;
 
-  for i := 0 to numlumps - 1 do
+  for LIndex := 0 to LNumLumps - 1 do
   begin
-    s := strupper(wad.EntryName(i));
-    if Length(s) = 4 then
+    LEntry := strupper(LWad.EntryName(LIndex));
+    if Length(LEntry) = 4 then
     begin
-      if s[1] = 'E' then
-        if s[3] = 'M' then
-          if CharPos(s[2], sNUMS) > 0 then
-            if CharPos(s[4], sNUMS) > 0 then
-              inc(nummaps);
+      if LEntry[1] = 'E' then
+        if LEntry[3] = 'M' then
+          if CharPos(LEntry[2], sNUMS) > 0 then
+            if CharPos(LEntry[4], sNUMS) > 0 then
+              inc(LNumMaps);
     end;
   end;
-  wad.Free;
+  LWad.Free;
 
-  result := nummaps > 0;
-  if result then
-    savepath := name + '_' + crc;
+  Result := LNumMaps > 0;
+  if Result then
+    savepath := LName + '_' + LCrc;
 end;
 
 //==============================================================================
@@ -132,9 +160,9 @@ end;
 // D_CheckCustomWad
 //
 //==============================================================================
-procedure D_CheckCustomWad(const filename: string);
+class procedure TWadCheckRoutines.D_CheckCustomWad(const AFileName: string);
 begin
-  D_CheckUnknownWad(filename);
+  D_CheckUnknownWad(AFileName);
 end;
 
 //==============================================================================
@@ -142,17 +170,17 @@ end;
 // D_GetSavePath
 //
 //==============================================================================
-function D_GetSavePath: string;
+class function TWadCheckRoutines.D_GetSavePath: string;
 var
-  s: string;
+  LPath: string;
 begin
-  s := 'DATA';
-  MkDir(M_SaveFileName(s));
-  s := s + '\SAVES';
-  MkDir(M_SaveFileName(s));
-  s := s + '\' + savepath;
-  MkDir(M_SaveFileName(s));
-  result := 'DATA\SAVES\' + savepath + '\';
+  LPath := 'DATA';
+  MkDir(M_SaveFileName(LPath));
+  LPath := LPath + '\SAVES';
+  MkDir(M_SaveFileName(LPath));
+  LPath := LPath + '\' + savepath;
+  MkDir(M_SaveFileName(LPath));
+  Result := 'DATA\SAVES\' + savepath + '\';
 end;
 
 end.

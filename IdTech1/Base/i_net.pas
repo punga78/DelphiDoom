@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_net;
+
+{$I Doom32.inc}
 
 // What is left of the facade of the network options (issue #185): the reading of the command line is
 // TNetCommandLineReader of IdTech1\EngineSystem, given by ComposeEngine (I_ConfigureNetOptions).
@@ -69,6 +69,20 @@ var
   net_port: integer = 5000 + $1d;
   net_peers: TArray<TNetNodeAddress>;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TNetOptionRoutines = class sealed
+  public
+    /// <summary>Gives the reader of the options of the network game (composition root)</summary>
+    class procedure I_ConfigureNetOptions(const AReader: INetCommandLineReader); static;
+
+    /// <summary>Reads the options of the network game from the command line</summary>
+    class procedure I_InitNetwork; static;
+  end;
+
 implementation
 
 uses
@@ -82,12 +96,22 @@ var
   // given by the composition root (I_ConfigureNetOptions)
   net_reader: INetCommandLineReader = nil;
 
+procedure I_ConfigureNetOptions(const AReader: INetCommandLineReader);
+begin
+  TNetOptionRoutines.I_ConfigureNetOptions(AReader);
+end;
+
+procedure I_InitNetwork;
+begin
+  TNetOptionRoutines.I_InitNetwork;
+end;
+
 //==============================================================================
 //
 // I_ConfigureNetOptions
 //
 //==============================================================================
-procedure I_ConfigureNetOptions(const AReader: INetCommandLineReader);
+class procedure TNetOptionRoutines.I_ConfigureNetOptions(const AReader: INetCommandLineReader);
 begin
   net_reader := AReader;
 end;
@@ -97,29 +121,29 @@ end;
 // I_InitNetwork
 //
 //==============================================================================
-procedure I_InitNetwork;
+class procedure TNetOptionRoutines.I_InitNetwork;
 var
-  options: TNetCommandLineOptions;
+  LOptions: TNetCommandLineOptions;
 begin
-  if net_reader = nil then
+  if not Assigned(net_reader) then
     I_Error('I_InitNetwork(): the network options were not configured (ComposeEngine)');
 
-  options := net_reader.Read(net_port);
+  LOptions := net_reader.Read(net_port);
 
-  net_ticdup := options.TicDup;
-  net_extratics := options.ExtraTics;
-  net_port := options.Port;
+  net_ticdup := LOptions.TicDup;
+  net_extratics := LOptions.ExtraTics;
+  net_port := LOptions.Port;
 
-  case options.Drone of
+  case LOptions.Drone of
     ndvLeft: TRendererMain.R_SetViewAngleOffset(ANG90);
     ndvRight: TRendererMain.R_SetViewAngleOffset(ANG270);
     ndvBack: TRendererMain.R_SetViewAngleOffset(ANG180);
   end;
 
-  TGameSession.NetGame := options.IsNetGame;
-  net_consoleplayer := options.ConsolePlayer;
-  net_numnodes := options.NumNodes;
-  net_peers := options.Peers;
+  TGameSession.NetGame := LOptions.IsNetGame;
+  net_consoleplayer := LOptions.ConsolePlayer;
+  net_numnodes := LOptions.NumNodes;
+  net_peers := LOptions.Peers;
 end;
 
 end.

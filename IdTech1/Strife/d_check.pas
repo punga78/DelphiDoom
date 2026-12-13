@@ -34,9 +34,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit d_check;
+
+{$I Doom32.inc}
 
 interface
 
@@ -71,6 +71,26 @@ var
 //==============================================================================
 procedure D_IdentifyTeaser;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TWadCheckRoutines = class sealed
+  public
+    /// <summary>The lump of the first panel of the story</summary>
+    class function D_Panel0Lump: integer; static;
+
+    /// <summary>The lump of the first help screen</summary>
+    class function D_Help0Lump: integer; static;
+
+    /// <summary>True when TEXTURE1 is the one of the teaser</summary>
+    class function D_UseOldTexture1: boolean; static;
+
+    /// <summary>Sets teaser from the lumps of the loaded WAD</summary>
+    class procedure D_IdentifyTeaser; static;
+  end;
+
 implementation
 
 uses
@@ -80,17 +100,40 @@ uses
 var
   panel0lump: integer = -2;
 
+var
+  help0lump: integer = -2;
+
+function D_Panel0Lump: integer;
+begin
+  Result := TWadCheckRoutines.D_Panel0Lump;
+end;
+
+function D_Help0Lump: integer;
+begin
+  Result := TWadCheckRoutines.D_Help0Lump;
+end;
+
+function D_UseOldTexture1: boolean;
+begin
+  Result := TWadCheckRoutines.D_UseOldTexture1;
+end;
+
+procedure D_IdentifyTeaser;
+begin
+  TWadCheckRoutines.D_IdentifyTeaser;
+end;
+
 //==============================================================================
 //
 // D_Panel0Lump
 //
 //==============================================================================
-function D_Panel0Lump: integer;
+class function TWadCheckRoutines.D_Panel0Lump: integer;
 begin
   if panel0lump <> -2 then
   begin
-    result := panel0lump;
-    exit;
+    Result := panel0lump;
+    Exit;
   end;
 
   panel0lump := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString('PANEL0'));
@@ -98,23 +141,20 @@ begin
   if panel0lump < 0 then
     panel0lump := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString('HLPBCK'));
 
-  result := panel0lump;
+  Result := panel0lump;
 end;
-
-var
-  help0lump: integer = -2;
 
 //==============================================================================
 //
 // D_Help0Lump
 //
 //==============================================================================
-function D_Help0Lump: integer;
+class function TWadCheckRoutines.D_Help0Lump: integer;
 begin
   if help0lump <> -2 then
   begin
-    result := help0lump;
-    exit;
+    Result := help0lump;
+    Exit;
   end;
 
   help0lump := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString('HELP0'));
@@ -122,7 +162,7 @@ begin
   if help0lump < 0 then
     help0lump := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString('HLPBCK'));
 
-  result := help0lump;
+  Result := help0lump;
 end;
 
 //==============================================================================
@@ -130,18 +170,18 @@ end;
 // D_UseOldTexture1
 //
 //==============================================================================
-function D_UseOldTexture1: boolean;
+class function TWadCheckRoutines.D_UseOldTexture1: boolean;
 var
-  lumpnum: integer;
+  LLump: integer;
 begin
-  lumpnum := TWadRoutines.W_CheckNumForName('TEXTURE1');
-  if lumpnum < 0 then
+  LLump := TWadRoutines.W_CheckNumForName('TEXTURE1');
+  if LLump < 0 then
   begin
-    result := false;
-    exit;
+    Result := false;
+    Exit;
   end;
 
-  result := (TWadRoutines.W_LumpLength(lumpnum) = 11564) and (TWadRoutines.W_LumpCRC32(lumpnum) = 'a5c7ddf4');
+  Result := (TWadRoutines.W_LumpLength(LLump) = 11564) and (TWadRoutines.W_LumpCRC32(LLump) = 'a5c7ddf4');
 end;
 
 //==============================================================================
@@ -149,7 +189,7 @@ end;
 // D_IdentifyTeaser
 //
 //==============================================================================
-procedure D_IdentifyTeaser;
+class procedure TWadCheckRoutines.D_IdentifyTeaser;
 begin
   if TWadRoutines.W_CheckNumForName('MAP35') >= 0 then
     if TWadRoutines.W_CheckNumForName('MAP36') >= 0 then
@@ -160,7 +200,7 @@ begin
               if TWadRoutines.W_LumpCRC32(TWadRoutines.W_CheckNumForName('SCRIPT00')) = '66042225' then
               begin
                 teaser := 1;
-                exit;
+                Exit;
               end;
 
   if TWadRoutines.W_CheckNumForName('MAP33') >= 0 then
@@ -172,7 +212,7 @@ begin
               if TWadRoutines.W_LumpCRC32(TWadRoutines.W_CheckNumForName('SCRIPT00')) = '4f407f19' then
               begin
                 teaser := 2;
-                exit;
+                Exit;
               end;
 
   teaser := 0;

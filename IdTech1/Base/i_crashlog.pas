@@ -30,9 +30,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_crashlog;
+
+{$I Doom32.inc}
 
 // The facade of the crash logger (issue #185): the filter, the report and the file are
 // TWindowsCrashLogger and TCrashReportWriter of IdTech1\EngineSystem.
@@ -56,6 +56,20 @@ procedure I_InstallCrashLogger;
 //==============================================================================
 procedure I_ReportMainException;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TCrashLogRoutines = class sealed
+  public
+    /// <summary>Installs the filter of the unhandled exceptions</summary>
+    class procedure I_InstallCrashLogger; static;
+
+    /// <summary>Writes crash.txt for the exception that is being handled and sets the exit code</summary>
+    class procedure I_ReportMainException; static;
+  end;
+
 implementation
 
 uses
@@ -65,12 +79,22 @@ uses
   DelphiDoom.EngineSystem.WindowsCrashLogger,
   DelphiDoom.EngineSystem.MainExceptionReport;
 
+procedure I_InstallCrashLogger;
+begin
+  TCrashLogRoutines.I_InstallCrashLogger;
+end;
+
+procedure I_ReportMainException;
+begin
+  TCrashLogRoutines.I_ReportMainException;
+end;
+
 //==============================================================================
 //
 // I_InstallCrashLogger
 //
 //==============================================================================
-procedure I_InstallCrashLogger;
+class procedure TCrashLogRoutines.I_InstallCrashLogger;
 begin
   TWindowsCrashLogger.Install;
 end;
@@ -80,7 +104,7 @@ end;
 // I_ReportMainException
 //
 //==============================================================================
-procedure I_ReportMainException;
+class procedure TCrashLogRoutines.I_ReportMainException;
 var
   LObject: TObject;
   LClass, LMessage, LPath: string;
@@ -95,7 +119,7 @@ begin
     LClass := LObject.ClassName;
     LMessage := Exception(LObject).Message;
   end
-  else if LObject <> nil then
+  else if Assigned(LObject) then
     LClass := LObject.ClassName;
   LText := TEncoding.ANSI.GetBytes(TMainExceptionReport.Build(LClass, LMessage, NativeUInt(ExceptAddr),
     NativeUInt(HInstance)));

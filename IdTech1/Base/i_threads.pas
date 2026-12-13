@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_threads;
+
+{$I Doom32.inc}
 
 interface
 
@@ -36,7 +36,7 @@ uses
 
 type
   // The job of a thread: the same type as TWorkerProc of Framework\Threading
-  threadfunc_t = TWorkerProc;
+  threadfunc_t = TWorkerProc; // stile-ok: S06 nome storico condiviso con il progetto originale
 
 type
   //
@@ -44,16 +44,22 @@ type
   // that create their own threads (walls, fake 3d, depth buffer, menu shader, automap).
   // The thread waits on an event, is never suspended and is joined by Free.
   //
-  TDThread = class
+  TDThread = class // stile-ok: S05 threadfunc_t e' un alias
   private
     FWorker: IWorkerThread;
     FFunc: threadfunc_t;
   public
-    constructor Create(const func: threadfunc_t = nil);
+    /// <summary>Creates the worker thread; AFunc is the job of Activate without a function</summary>
+    constructor Create(const AFunc: threadfunc_t = nil);
+    /// <summary>Waits for the running job and releases the thread</summary>
     destructor Destroy; override;
-    procedure Activate(const parms: pointer); overload;
-    procedure Activate(const func: threadfunc_t; const parms: pointer); overload;
+    /// <summary>Runs the job of the thread</summary>
+    procedure Activate(const AParms: pointer); overload;
+    /// <summary>Runs the given job</summary>
+    procedure Activate(const AFunc: threadfunc_t; const AParms: pointer); overload;
+    /// <summary>Waits for the running job</summary>
     procedure Wait;
+    /// <summary>True when no job is running</summary>
     function IsIdle: Boolean;
   end;
 
@@ -85,14 +91,34 @@ procedure TestActiveThreads;
 // ThreadInc
 //
 //==============================================================================
-function ThreadInc(var x: Integer): Integer;
+function ThreadInc(var AValue: Integer): Integer;
 
 //==============================================================================
 //
 // ThreadSet
 //
 //==============================================================================
-function ThreadSet(var x: Integer; const newvalue: Integer): Integer;
+function ThreadSet(var AValue: Integer; const ANewValue: Integer): Integer;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TThreadRoutines = class sealed // stile-ok: S05 classe delle routine accanto a TDThread
+  public
+    /// <summary>Gives the factory of worker threads (composition root)</summary>
+    class procedure I_ConfigureThreads(const AFactory: IWorkerThreadFactory); static;
+
+    /// <summary>Nothing to do: kept for the callers</summary>
+    class procedure TestActiveThreads; static;
+
+    /// <summary>Atomic increment; returns the new value</summary>
+    class function ThreadInc(var AValue: Integer): Integer; static;
+
+    /// <summary>Atomic exchange; returns the old value</summary>
+    class function ThreadSet(var AValue: Integer; const ANewValue: Integer): Integer; static;
+  end;
 
 implementation
 
@@ -103,12 +129,32 @@ uses
 var
   threadfactory: IWorkerThreadFactory = nil;
 
+procedure I_ConfigureThreads(const AFactory: IWorkerThreadFactory);
+begin
+  TThreadRoutines.I_ConfigureThreads(AFactory);
+end;
+
+procedure TestActiveThreads;
+begin
+  TThreadRoutines.TestActiveThreads;
+end;
+
+function ThreadInc(var AValue: Integer): Integer;
+begin
+  Result := TThreadRoutines.ThreadInc(AValue);
+end;
+
+function ThreadSet(var AValue: Integer; const ANewValue: Integer): Integer;
+begin
+  Result := TThreadRoutines.ThreadSet(AValue, ANewValue);
+end;
+
 //==============================================================================
 //
 // I_ConfigureThreads
 //
 //==============================================================================
-procedure I_ConfigureThreads(const AFactory: IWorkerThreadFactory);
+class procedure TThreadRoutines.I_ConfigureThreads(const AFactory: IWorkerThreadFactory);
 begin
   threadfactory := AFactory;
 end;
@@ -118,12 +164,12 @@ end;
 // TDThread.Create
 //
 //==============================================================================
-constructor TDThread.Create(const func: threadfunc_t = nil);
+constructor TDThread.Create(const AFunc: threadfunc_t = nil);
 begin
   inherited Create;
   if not Assigned(threadfactory) then
     I_Error('TDThread.Create(): Threads are not configured');
-  FFunc := func;
+  FFunc := AFunc;
   FWorker := threadfactory.CreateWorker;
 end;
 
@@ -146,11 +192,11 @@ end;
 // A new job waits for the previous one if it is still running
 //
 //==============================================================================
-procedure TDThread.Activate(const parms: pointer);
+procedure TDThread.Activate(const AParms: pointer);
 begin
   if not Assigned(FFunc) then
     I_Error('TDThread.Activate(): Null function pointer');
-  FWorker.Submit(FFunc, parms);
+  FWorker.Submit(FFunc, AParms);
 end;
 
 //==============================================================================
@@ -158,10 +204,10 @@ end;
 // TDThread.Activate
 //
 //==============================================================================
-procedure TDThread.Activate(const func: threadfunc_t; const parms: pointer);
+procedure TDThread.Activate(const AFunc: threadfunc_t; const AParms: pointer);
 begin
-  FFunc := func;
-  Activate(parms);
+  FFunc := AFunc;
+  Activate(AParms);
 end;
 
 //==============================================================================
@@ -189,7 +235,7 @@ end;
 // TestActiveThreads
 //
 //==============================================================================
-procedure TestActiveThreads;
+class procedure TThreadRoutines.TestActiveThreads;
 begin
 end;
 
@@ -198,9 +244,9 @@ end;
 // ThreadInc
 //
 //==============================================================================
-function ThreadInc(var x: Integer): Integer;
+class function TThreadRoutines.ThreadInc(var AValue: Integer): Integer;
 begin
-  Result := InterlockedIncrement(x);
+  Result := InterlockedIncrement(AValue);
 end;
 
 //==============================================================================
@@ -208,9 +254,9 @@ end;
 // ThreadSet
 //
 //==============================================================================
-function ThreadSet(var x: Integer; const newvalue: Integer): Integer;
+class function TThreadRoutines.ThreadSet(var AValue: Integer; const ANewValue: Integer): Integer;
 begin
-  Result := InterlockedExchange(x, newvalue);
+  Result := InterlockedExchange(AValue, ANewValue);
 end;
 
 end.

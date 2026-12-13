@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_mainwindow;
+
+{$I Doom32.inc}
 
 interface
 
@@ -50,30 +50,54 @@ const
 // I_GetWindowClientOffset
 //
 //==============================================================================
-procedure I_GetWindowClientOffset(var dw, dh: integer);
+procedure I_GetWindowClientOffset(var ADw, ADh: integer);
 
 //==============================================================================
 //
 // I_GetWindowPosition
 //
 //==============================================================================
-procedure I_GetWindowPosition(var dw, dh: integer);
+procedure I_GetWindowPosition(var ADw, ADh: integer);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TGameWindowRoutines = class sealed
+  public
+    /// <summary>Width and height of the frame of the main window around its client area</summary>
+    class procedure I_GetWindowClientOffset(var ADw, ADh: integer); static;
+
+    /// <summary>Position of the main window on the screen</summary>
+    class procedure I_GetWindowPosition(var ADw, ADh: integer); static;
+  end;
 
 implementation
+
+procedure I_GetWindowClientOffset(var ADw, ADh: integer);
+begin
+  TGameWindowRoutines.I_GetWindowClientOffset(ADw, ADh);
+end;
+
+procedure I_GetWindowPosition(var ADw, ADh: integer);
+begin
+  TGameWindowRoutines.I_GetWindowPosition(ADw, ADh);
+end;
 
 //==============================================================================
 //
 // I_GetWindowClientOffset
 //
 //==============================================================================
-procedure I_GetWindowClientOffset(var dw, dh: integer);
+class procedure TGameWindowRoutines.I_GetWindowClientOffset(var ADw, ADh: integer);
 var
-  rw, rc: TRect;
+  LWindow, LClient: TRect;
 begin
-  GetClientRect(hMainWnd, rc);
-  GetWindowRect(hMainWnd, rw);
-  dw := (rw.Right - rw.Left) - (rc.Right - rc.Left);
-  dh := (rw.Bottom - rw.Top) - (rc.Bottom - rc.Top);
+  GetClientRect(hMainWnd, LClient);
+  GetWindowRect(hMainWnd, LWindow);
+  ADw := (LWindow.Right - LWindow.Left) - (LClient.Right - LClient.Left);
+  ADh := (LWindow.Bottom - LWindow.Top) - (LClient.Bottom - LClient.Top);
 end;
 
 //==============================================================================
@@ -81,14 +105,13 @@ end;
 // I_GetWindowPosition
 //
 //==============================================================================
-procedure I_GetWindowPosition(var dw, dh: integer);
+class procedure TGameWindowRoutines.I_GetWindowPosition(var ADw, ADh: integer);
 var
-  rw: TRect;
+  LWindow: TRect;
 begin
-  GetWindowRect(hMainWnd, rw);
-  dw := rw.Left;
-  dh := rw.Top;
+  GetWindowRect(hMainWnd, LWindow);
+  ADw := LWindow.Left;
+  ADh := LWindow.Top;
 end;
 
 end.
-

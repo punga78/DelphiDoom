@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit c_cmds;
+
+{$I Doom32.inc}
 
 interface
 
@@ -34,7 +34,7 @@ uses
   DelphiDoom.Console.Intf;
 
 type
-  cmdproc_t = procedure(const parm1, parm2: string);
+  cmdproc_t = procedure(const parm1, parm2: string); // stile-ok: S06 nome storico condiviso con il progetto originale
 
 //==============================================================================
 //
@@ -49,28 +49,55 @@ procedure C_ConfigureCommands(const ARegistry: ICommandRegistry; const AInterpre
 // C_AddCmd
 //
 //==============================================================================
-procedure C_AddCmd(const name: string; proc: cmdproc_t);
+procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
 
 //==============================================================================
 //
 // C_ExecuteCmd
 //
 //==============================================================================
-function C_ExecuteCmd(const name: string): boolean; overload;
+function C_ExecuteCmd(const AName: string): boolean; overload;
 
 //==============================================================================
 //
 // C_ExecuteCmd
 //
 //==============================================================================
-function C_ExecuteCmd(const name: string; const parm: string): boolean; overload;
+function C_ExecuteCmd(const AName: string; const AParm: string): boolean; overload;
 
 //==============================================================================
 //
 // C_ExecuteCmd
 //
 //==============================================================================
-function C_ExecuteCmd(name: string; const parm1, parm2: string): boolean; overload;
+function C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean; overload;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TConsoleCommandRoutines = class sealed // stile-ok: S05 cmdproc_t e' un tipo procedurale
+  strict private
+    class procedure C_CheckConfigured; static;
+
+  public
+    /// <summary>Gives the registry and the interpreter of the console (composition root)</summary>
+    class procedure C_ConfigureCommands(const ARegistry: ICommandRegistry;
+      const AInterpreter: IConsoleInterpreter); static;
+
+    /// <summary>Registers a command; nothing when the name is empty</summary>
+    class procedure C_AddCmd(const AName: string; AProc: cmdproc_t); static;
+
+    /// <summary>Executes a command line</summary>
+    class function C_ExecuteCmd(const AName: string): boolean; overload; static;
+
+    /// <summary>Executes a command with one parameter</summary>
+    class function C_ExecuteCmd(const AName: string; const AParm: string): boolean; overload; static;
+
+    /// <summary>Executes a command with two parameters</summary>
+    class function C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean; overload; static;
+  end;
 
 implementation
 
@@ -81,20 +108,46 @@ var
   cmd_registry: ICommandRegistry;
   cmd_interpreter: IConsoleInterpreter;
 
+procedure C_ConfigureCommands(const ARegistry: ICommandRegistry; const AInterpreter: IConsoleInterpreter);
+begin
+  TConsoleCommandRoutines.C_ConfigureCommands(ARegistry, AInterpreter);
+end;
+
+procedure C_AddCmd(const AName: string; AProc: cmdproc_t);
+begin
+  TConsoleCommandRoutines.C_AddCmd(AName, AProc);
+end;
+
+function C_ExecuteCmd(const AName: string): boolean;
+begin
+  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName);
+end;
+
+function C_ExecuteCmd(const AName: string; const AParm: string): boolean;
+begin
+  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName, AParm);
+end;
+
+function C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean;
+begin
+  Result := TConsoleCommandRoutines.C_ExecuteCmd(AName, AParm1, AParm2);
+end;
+
 //==============================================================================
 //
 // C_ConfigureCommands
 //
 //==============================================================================
-procedure C_ConfigureCommands(const ARegistry: ICommandRegistry; const AInterpreter: IConsoleInterpreter);
+class procedure TConsoleCommandRoutines.C_ConfigureCommands(const ARegistry: ICommandRegistry;
+  const AInterpreter: IConsoleInterpreter);
 begin
   cmd_registry := ARegistry;
   cmd_interpreter := AInterpreter;
 end;
 
-procedure C_CheckConfigured;
+class procedure TConsoleCommandRoutines.C_CheckConfigured;
 begin
-  if cmd_registry = nil then
+  if not Assigned(cmd_registry) then
     I_Error('The console is not configured (ComposeEngine was not called)');
 end;
 
@@ -103,17 +156,17 @@ end;
 // C_AddCmd
 //
 //==============================================================================
-procedure C_AddCmd(const name: string; proc: cmdproc_t);
+class procedure TConsoleCommandRoutines.C_AddCmd(const AName: string; AProc: cmdproc_t);
 begin
-  if name = '' then
-    exit;
+  if AName = '' then
+    Exit;
   C_CheckConfigured;
 
   // The commands have always been called with both parameters, whatever their own declaration
-  cmd_registry.Add(name,
-    procedure(const aparm1, aparm2: string)
+  cmd_registry.Add(AName,
+    procedure(const AParm1, AParm2: string)
     begin
-      proc(aparm1, aparm2);
+      AProc(AParm1, AParm2);
     end);
 end;
 
@@ -122,10 +175,10 @@ end;
 // C_ExecuteCmd
 //
 //==============================================================================
-function C_ExecuteCmd(const name: string): boolean;
+class function TConsoleCommandRoutines.C_ExecuteCmd(const AName: string): boolean;
 begin
   C_CheckConfigured;
-  result := cmd_interpreter.Execute(name);
+  Result := cmd_interpreter.Execute(AName);
 end;
 
 //==============================================================================
@@ -133,10 +186,10 @@ end;
 // C_ExecuteCmd
 //
 //==============================================================================
-function C_ExecuteCmd(const name: string; const parm: string): boolean;
+class function TConsoleCommandRoutines.C_ExecuteCmd(const AName: string; const AParm: string): boolean;
 begin
   C_CheckConfigured;
-  result := cmd_interpreter.Execute(name, parm);
+  Result := cmd_interpreter.Execute(AName, AParm);
 end;
 
 //==============================================================================
@@ -144,10 +197,10 @@ end;
 // C_ExecuteCmd
 //
 //==============================================================================
-function C_ExecuteCmd(name: string; const parm1, parm2: string): boolean;
+class function TConsoleCommandRoutines.C_ExecuteCmd(const AName: string; const AParm1, AParm2: string): boolean;
 begin
   C_CheckConfigured;
-  result := cmd_interpreter.Execute(name, parm1, parm2);
+  Result := cmd_interpreter.Execute(AName, AParm1, AParm2);
 end;
 
 const

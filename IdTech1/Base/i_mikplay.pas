@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_mikplay;
+
+{$I Doom32.inc}
 
 // The facade of the tracker music (issue #185): TModuleMusicPlayer of IdTech1\EngineSystem does the work,
 // ComposeEngine gives it (I_ConfigureMik). The engine calls these routines from TModuleMusicBackend.
@@ -52,7 +52,7 @@ procedure I_ConfigureMik(const APlayer: IModuleMusicPlayer);
 // I_PlayMik
 //
 //==============================================================================
-procedure I_PlayMik(const data: pointer; const size: integer);
+procedure I_PlayMik(const AData: pointer; const ASize: integer);
 
 //==============================================================================
 //
@@ -94,7 +94,7 @@ procedure I_ShutDownMik;
 // I_SetMusicVolumeMik
 //
 //==============================================================================
-procedure I_SetMusicVolumeMik(volume: integer);
+procedure I_SetMusicVolumeMik(AVolume: integer);
 
 //==============================================================================
 //
@@ -102,6 +102,41 @@ procedure I_SetMusicVolumeMik(volume: integer);
 //
 //==============================================================================
 procedure I_ProcessMik;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TMikRoutines = class sealed
+  public
+    /// <summary>Gives the tracker music player (composition root)</summary>
+    class procedure I_ConfigureMik(const APlayer: IModuleMusicPlayer); static;
+
+    /// <summary>Plays the module in the given buffer</summary>
+    class procedure I_PlayMik(const AData: pointer; const ASize: integer); static;
+
+    /// <summary>Pauses the module</summary>
+    class procedure I_PauseMik; static;
+
+    /// <summary>Resumes the module</summary>
+    class procedure I_ResumeMik; static;
+
+    /// <summary>Stops the module</summary>
+    class procedure I_StopMik; static;
+
+    /// <summary>Starts the player; I_Error when it was not configured</summary>
+    class procedure I_InitMik; static;
+
+    /// <summary>Stops the player</summary>
+    class procedure I_ShutDownMik; static;
+
+    /// <summary>Sets the volume of the music</summary>
+    class procedure I_SetMusicVolumeMik(AVolume: integer); static;
+
+    /// <summary>Feeds the player; called every frame</summary>
+    class procedure I_ProcessMik; static;
+  end;
 
 implementation
 
@@ -112,12 +147,57 @@ var
   // given by the composition root (I_ConfigureMik)
   mik_player: IModuleMusicPlayer = nil;
 
+procedure I_ConfigureMik(const APlayer: IModuleMusicPlayer);
+begin
+  TMikRoutines.I_ConfigureMik(APlayer);
+end;
+
+procedure I_PlayMik(const AData: pointer; const ASize: integer);
+begin
+  TMikRoutines.I_PlayMik(AData, ASize);
+end;
+
+procedure I_PauseMik;
+begin
+  TMikRoutines.I_PauseMik;
+end;
+
+procedure I_ResumeMik;
+begin
+  TMikRoutines.I_ResumeMik;
+end;
+
+procedure I_StopMik;
+begin
+  TMikRoutines.I_StopMik;
+end;
+
+procedure I_InitMik;
+begin
+  TMikRoutines.I_InitMik;
+end;
+
+procedure I_ShutDownMik;
+begin
+  TMikRoutines.I_ShutDownMik;
+end;
+
+procedure I_SetMusicVolumeMik(AVolume: integer);
+begin
+  TMikRoutines.I_SetMusicVolumeMik(AVolume);
+end;
+
+procedure I_ProcessMik;
+begin
+  TMikRoutines.I_ProcessMik;
+end;
+
 //==============================================================================
 //
 // I_ConfigureMik
 //
 //==============================================================================
-procedure I_ConfigureMik(const APlayer: IModuleMusicPlayer);
+class procedure TMikRoutines.I_ConfigureMik(const APlayer: IModuleMusicPlayer);
 begin
   mik_player := APlayer;
 end;
@@ -127,9 +207,9 @@ end;
 // I_InitMik
 //
 //==============================================================================
-procedure I_InitMik;
+class procedure TMikRoutines.I_InitMik;
 begin
-  if mik_player = nil then
+  if not Assigned(mik_player) then
     I_Error('I_InitMik(): the tracker music was not configured (ComposeEngine)');
   mik_player.Initialize;
 end;
@@ -139,9 +219,9 @@ end;
 // I_ShutDownMik
 //
 //==============================================================================
-procedure I_ShutDownMik;
+class procedure TMikRoutines.I_ShutDownMik;
 begin
-  if mik_player <> nil then
+  if Assigned(mik_player) then
     mik_player.ShutDown;
 end;
 
@@ -150,10 +230,10 @@ end;
 // I_PlayMik
 //
 //==============================================================================
-procedure I_PlayMik(const data: pointer; const size: integer);
+class procedure TMikRoutines.I_PlayMik(const AData: pointer; const ASize: integer);
 begin
-  if mik_player <> nil then
-    mik_player.Play(data, size);
+  if Assigned(mik_player) then
+    mik_player.Play(AData, ASize);
 end;
 
 //==============================================================================
@@ -161,9 +241,9 @@ end;
 // I_PauseMik
 //
 //==============================================================================
-procedure I_PauseMik;
+class procedure TMikRoutines.I_PauseMik;
 begin
-  if mik_player <> nil then
+  if Assigned(mik_player) then
     mik_player.Pause;
 end;
 
@@ -172,9 +252,9 @@ end;
 // I_ResumeMik
 //
 //==============================================================================
-procedure I_ResumeMik;
+class procedure TMikRoutines.I_ResumeMik;
 begin
-  if mik_player <> nil then
+  if Assigned(mik_player) then
     mik_player.Resume;
 end;
 
@@ -183,9 +263,9 @@ end;
 // I_StopMik
 //
 //==============================================================================
-procedure I_StopMik;
+class procedure TMikRoutines.I_StopMik;
 begin
-  if mik_player <> nil then
+  if Assigned(mik_player) then
     mik_player.Stop;
 end;
 
@@ -194,10 +274,10 @@ end;
 // I_SetMusicVolumeMik
 //
 //==============================================================================
-procedure I_SetMusicVolumeMik(volume: integer);
+class procedure TMikRoutines.I_SetMusicVolumeMik(AVolume: integer);
 begin
-  if mik_player <> nil then
-    mik_player.SetVolume(volume);
+  if Assigned(mik_player) then
+    mik_player.SetVolume(AVolume);
 end;
 
 //==============================================================================
@@ -205,9 +285,9 @@ end;
 // I_ProcessMik
 //
 //==============================================================================
-procedure I_ProcessMik;
+class procedure TMikRoutines.I_ProcessMik;
 begin
-  if mik_player <> nil then
+  if Assigned(mik_player) then
     mik_player.Process;
 end;
 
