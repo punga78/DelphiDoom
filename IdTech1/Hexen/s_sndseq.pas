@@ -25,9 +25,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit s_sndseq;
+{$I Doom32.inc}
 
 interface
 
@@ -47,21 +46,21 @@ procedure S_InitSequenceScript;
 // S_StartSequence
 //
 //==============================================================================
-procedure S_StartSequence(mobj: Pmobj_t; sequence: integer);
+procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
 
 //==============================================================================
 //
 // S_StartSequenceName
 //
 //==============================================================================
-procedure S_StartSequenceName(mobj: Pmobj_t; name: string);
+procedure S_StartSequenceName(AMobj: Pmobj_t; AName: string); // stile-ok: S10 il nome viene messo in maiuscolo sul posto
 
 //==============================================================================
 //
 // S_StopSequence
 //
 //==============================================================================
-procedure S_StopSequence(mobj: Pmobj_t);
+procedure S_StopSequence(AMobj: Pmobj_t);
 
 //==============================================================================
 //
@@ -79,7 +78,7 @@ procedure S_UpdateActiveSequences;
 
 type
   Pseqnode_t = ^seqnode_t;
-  seqnode_t = record
+  seqnode_t = record // stile-ok: S05, S06 record storico del motore
     sequencePtr: PInteger;
     sequence: integer;
     mobj: Pmobj_t;
@@ -139,15 +138,46 @@ var
 // S_GetSequenceOffset
 //
 //==============================================================================
-function S_GetSequenceOffset(sequence: integer; sequencePtr: PInteger): integer;
+function S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer;
 
 //==============================================================================
 //
 // S_ChangeNodeData
 //
 //==============================================================================
-procedure S_ChangeNodeData(nodeNum: integer; seqOffset: integer; delayTics: integer;
-  volume: integer; currentSoundID: integer);
+procedure S_ChangeNodeData(ANodeNum: integer; ASeqOffset: integer; ADelayTics: integer;
+  AVolume: integer; ACurrentSoundID: integer);
+
+type
+  /// <summary>
+  ///   The sound sequences of Hexen (SNDSEQ) as static methods with the names of the old free routines (issue #266): no
+  ///   virtual call and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  TSoundSequenceRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  strict private
+    /// <summary>Stops the program when a script is longer than the temporary buffer</summary>
+    class procedure VerifySequencePtr(ABase: PIntegerArray; APtr: PInteger); static;
+    /// <summary>The index of the sound with the given name, zero when unknown</summary>
+    class function GetSoundOffset(const AName: string): integer; static;
+  public
+    /// <summary>Reads the SNDSEQ lump</summary>
+    class procedure S_InitSequenceScript; static;
+    /// <summary>Starts a sound sequence on an object</summary>
+    class procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer); static;
+    /// <summary>Starts the sound sequence with the given name</summary>
+    class procedure S_StartSequenceName(AMobj: Pmobj_t; AName: string); static; // stile-ok: S10 il nome viene messo in maiuscolo sul posto
+    /// <summary>Stops the sequence of an object</summary>
+    class procedure S_StopSequence(AMobj: Pmobj_t); static;
+    /// <summary>Plays one tic of the active sequences</summary>
+    class procedure S_UpdateActiveSequences; static;
+    /// <summary>Stops every sequence without the stop sounds</summary>
+    class procedure S_StopAllSequences; static;
+    /// <summary>The position of a sequence pointer inside its script, as saved in a game</summary>
+    class function S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer; static;
+    /// <summary>Restores the state of the active sequence number ANodeNum (saved games)</summary>
+    class procedure S_ChangeNodeData(ANodeNum: integer; ASeqOffset: integer; ADelayTics: integer;
+      AVolume: integer; ACurrentSoundID: integer); static;
+  end;
 
 implementation
 
@@ -199,7 +229,7 @@ type
 
 // PRIVATE DATA DEFINITIONS ------------------------------------------------
 
-  SequenceTranslateItem_t = record
+  SequenceTranslateItem_t = record // stile-ok: S05, S06 record storico del motore
     name: string[SS_SEQUENCE_NAME_LENGTH];
     scriptNum: integer;
     stopSound: integer;
@@ -243,9 +273,9 @@ var
 //     isn't exceeding the size of the temporary buffer
 //
 //==============================================================================
-procedure VerifySequencePtr(base: PIntegerArray; ptr: PInteger);
+class procedure TSoundSequenceRoutines.VerifySequencePtr(ABase: PIntegerArray; APtr: PInteger);
 begin
-  if NativeInt(ptr) - NativeInt(base) > SS_TEMPBUFFER_SIZE * SizeOf(integer) then
+  if NativeInt(APtr) - NativeInt(ABase) > SS_TEMPBUFFER_SIZE * SizeOf(integer) then
     I_Error('VerifySequencePtr:  tempPtr >= %d', [SS_TEMPBUFFER_SIZE]);
 end;
 
@@ -254,22 +284,22 @@ end;
 // GetSoundOffset
 //
 //==============================================================================
-function GetSoundOffset(const name: string): integer;
+class function TSoundSequenceRoutines.GetSoundOffset(const AName: string): integer;
 var
-  check: string;
-  i: integer;
+  LCheck: string;
+  LIndex: integer;
 begin
-  check := strupper(name);
-  for i := 0 to numsfx - 1 do
+  LCheck := strupper(AName);
+  for LIndex := 0 to numsfx - 1 do
   begin
-    if check = strupper(S_sfx[i].tagName) then
+    if LCheck = strupper(S_sfx[LIndex].tagName) then
     begin
-      result := i;
+      Result := LIndex;
       exit;
     end;
   end;
-  I_Warning('GetSoundOffset():  Unknown sound name %s', [name]);
-  result := 0;
+  I_Warning('GetSoundOffset():  Unknown sound name %s', [AName]);
+  Result := 0;
 end;
 
 //==============================================================================
@@ -277,163 +307,163 @@ end;
 // S_InitSequenceScript
 //
 //==============================================================================
-procedure S_InitSequenceScript;
+class procedure TSoundSequenceRoutines.S_InitSequenceScript;
 var
-  i, j: integer;
-  inSequence: integer;
-  freeSequence: integer;
-  tempDataStart: PIntegerArray;
-  tempDataPtr: PInteger;
-  sc: TScriptScanner;
-  tmp_str: string;
-  datasize: integer;
+  LIndex, LSubIndex: integer;
+  LInSequence: integer;
+  LFreeSequence: integer;
+  LTempDataStart: PIntegerArray;
+  LTempDataPtr: PInteger;
+  LScanner: TScriptScanner;
+  LSequenceName: string;
+  LDataSize: integer;
 begin
-  inSequence := -1;
+  LInSequence := -1;
   ActiveSequences := 0;
-  tempDataStart := nil; // Avoid compiler warning
-  tempDataPtr := nil;
-  freeSequence := 0;
+  LTempDataStart := nil; // Avoid compiler warning
+  LTempDataPtr := nil;
+  LFreeSequence := 0;
 
-  for i := 0 to SS_MAX_SCRIPTS - 1 do
-    SequenceData[i] := nil;
+  for LIndex := 0 to SS_MAX_SCRIPTS - 1 do
+    SequenceData[LIndex] := nil;
 
-  sc := TScriptScanner.Create(TWadRoutines.W_TextLumpName(SS_SCRIPT_NAME), TEngineScannerLog.Create);
-  while sc.GetString do
+  LScanner := TScriptScanner.Create(TWadRoutines.W_TextLumpName(SS_SCRIPT_NAME), TEngineScannerLog.Create);
+  while LScanner.GetString do
   begin
-    if sc.AsString[1] = ':' then
+    if LScanner.AsString[1] = ':' then
     begin
-      if inSequence <> -1 then
+      if LInSequence <> -1 then
         I_Warning('S_InitSequenceScript():  Nested Script Error'#13#10);
 
-      tempDataStart := PIntegerArray(Z_Malloc(SS_TEMPBUFFER_SIZE, PU_STATIC, nil));
-      memset(tempDataStart, 0, SS_TEMPBUFFER_SIZE);
-      tempDataPtr := @tempDataStart[0];
-      i := 0;
-      while i < SS_MAX_SCRIPTS do
+      LTempDataStart := PIntegerArray(Z_Malloc(SS_TEMPBUFFER_SIZE, PU_STATIC, nil));
+      memset(LTempDataStart, 0, SS_TEMPBUFFER_SIZE);
+      LTempDataPtr := @LTempDataStart[0];
+      LIndex := 0;
+      while LIndex < SS_MAX_SCRIPTS do
       begin
-        if SequenceData[i] = nil then
+        if not Assigned(SequenceData[LIndex]) then
         begin
-          freeSequence := i;
+          LFreeSequence := LIndex;
           break;
         end;
-        inc(i);
+        inc(LIndex);
       end;
 
-      if i = SS_MAX_SCRIPTS then
+      if LIndex = SS_MAX_SCRIPTS then
         I_Error('S_InitSequenceScript(): Number of SS Scripts >= SS_MAX_SCRIPTS');
 
-      tmp_str := strupper(Copy(sc.AsString, 2, Length(sc.AsString) - 1));
-      for j := 0 to Ord(SEQ_NUMSEQ) - 1 do
+      LSequenceName := strupper(Copy(LScanner.AsString, 2, Length(LScanner.AsString) - 1));
+      for LSubIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
       begin
-        if strupper(SequenceTranslate[j].name) = tmp_str then
+        if strupper(SequenceTranslate[LSubIndex].name) = LSequenceName then
         begin
-          SequenceTranslate[j].scriptNum := i;
-          inSequence := j;
+          SequenceTranslate[LSubIndex].scriptNum := LIndex;
+          LInSequence := LSubIndex;
           break;
         end;
       end;
       continue; // parse the next command
     end;
 
-    if inSequence = -1 then
+    if LInSequence = -1 then
       continue;
 
-    if sc.Compare(SS_STRING_PLAYUNTILDONE) then
+    if LScanner.Compare(SS_STRING_PLAYUNTILDONE) then
     begin
-      VerifySequencePtr(tempDataStart, tempDataPtr);
-      SC.MustGetString;
-      tempDataPtr^ := Ord(SS_CMD_PLAY);
-      inc(tempDataPtr);
-      tempDataPtr^ := GetSoundOffset(sc.AsString);
-      inc(tempDataPtr);
-      tempDataPtr^ := Ord(SS_CMD_WAITUNTILDONE);
-      inc(tempDataPtr);
+      VerifySequencePtr(LTempDataStart, LTempDataPtr);
+      LScanner.MustGetString;
+      LTempDataPtr^ := Ord(SS_CMD_PLAY);
+      inc(LTempDataPtr);
+      LTempDataPtr^ := GetSoundOffset(LScanner.AsString);
+      inc(LTempDataPtr);
+      LTempDataPtr^ := Ord(SS_CMD_WAITUNTILDONE);
+      inc(LTempDataPtr);
     end
-    else if sc.Compare(SS_STRING_PLAY) then
+    else if LScanner.Compare(SS_STRING_PLAY) then
     begin
-      VerifySequencePtr(tempDataStart, tempDataPtr);
-      sc.MustGetString;
-      tempDataPtr^ := Ord(SS_CMD_PLAY);
-      inc(tempDataPtr);
-      tempDataPtr^ := GetSoundOffset(sc.AsString);
-      inc(tempDataPtr);
+      VerifySequencePtr(LTempDataStart, LTempDataPtr);
+      LScanner.MustGetString;
+      LTempDataPtr^ := Ord(SS_CMD_PLAY);
+      inc(LTempDataPtr);
+      LTempDataPtr^ := GetSoundOffset(LScanner.AsString);
+      inc(LTempDataPtr);
     end
-    else if sc.Compare(SS_STRING_PLAYTIME) then
+    else if LScanner.Compare(SS_STRING_PLAYTIME) then
     begin
-      VerifySequencePtr(tempDataStart, tempDataPtr);
-      sc.MustGetString;
-      tempDataPtr^ := Ord(SS_CMD_PLAY);
-      inc(tempDataPtr);
-      tempDataPtr^ := GetSoundOffset(sc.AsString);
-      inc(tempDataPtr);
-      sc.MustGetInteger;
-      tempDataPtr^ := Ord(SS_CMD_DELAY);
-      inc(tempDataPtr);
-      tempDataPtr^ := sc.AsInteger;
-      inc(tempDataPtr);
+      VerifySequencePtr(LTempDataStart, LTempDataPtr);
+      LScanner.MustGetString;
+      LTempDataPtr^ := Ord(SS_CMD_PLAY);
+      inc(LTempDataPtr);
+      LTempDataPtr^ := GetSoundOffset(LScanner.AsString);
+      inc(LTempDataPtr);
+      LScanner.MustGetInteger;
+      LTempDataPtr^ := Ord(SS_CMD_DELAY);
+      inc(LTempDataPtr);
+      LTempDataPtr^ := LScanner.AsInteger;
+      inc(LTempDataPtr);
     end
-    else if sc.Compare(SS_STRING_PLAYREPEAT) then
+    else if LScanner.Compare(SS_STRING_PLAYREPEAT) then
     begin
-      VerifySequencePtr(tempDataStart, tempDataPtr);
-      sc.MustGetString;
-      tempDataPtr^ := Ord(SS_CMD_PLAYREPEAT);
-      inc(tempDataPtr);
-      tempDataPtr^ := GetSoundOffset(sc.AsString);
-      inc(tempDataPtr);
+      VerifySequencePtr(LTempDataStart, LTempDataPtr);
+      LScanner.MustGetString;
+      LTempDataPtr^ := Ord(SS_CMD_PLAYREPEAT);
+      inc(LTempDataPtr);
+      LTempDataPtr^ := GetSoundOffset(LScanner.AsString);
+      inc(LTempDataPtr);
     end
-    else if sc.Compare(SS_STRING_DELAY) then
+    else if LScanner.Compare(SS_STRING_DELAY) then
     begin
-      VerifySequencePtr(tempDataStart, tempDataPtr);
-      tempDataPtr^ := Ord(SS_CMD_DELAY);
-      inc(tempDataPtr);
-      sc.MustGetInteger;
-      tempDataPtr^ := sc.AsInteger;
-      inc(tempDataPtr);
+      VerifySequencePtr(LTempDataStart, LTempDataPtr);
+      LTempDataPtr^ := Ord(SS_CMD_DELAY);
+      inc(LTempDataPtr);
+      LScanner.MustGetInteger;
+      LTempDataPtr^ := LScanner.AsInteger;
+      inc(LTempDataPtr);
     end
-    else if sc.Compare(SS_STRING_DELAYRAND) then
+    else if LScanner.Compare(SS_STRING_DELAYRAND) then
     begin
-      VerifySequencePtr(tempDataStart, tempDataPtr);
-      tempDataPtr^ := Ord(SS_CMD_DELAYRAND);
-      inc(tempDataPtr);
-      sc.MustGetInteger;
-      tempDataPtr^ := sc.AsInteger;
-      inc(tempDataPtr);
-      sc.MustGetInteger;
-      tempDataPtr^ := sc.AsInteger;
-      inc(tempDataPtr);
+      VerifySequencePtr(LTempDataStart, LTempDataPtr);
+      LTempDataPtr^ := Ord(SS_CMD_DELAYRAND);
+      inc(LTempDataPtr);
+      LScanner.MustGetInteger;
+      LTempDataPtr^ := LScanner.AsInteger;
+      inc(LTempDataPtr);
+      LScanner.MustGetInteger;
+      LTempDataPtr^ := LScanner.AsInteger;
+      inc(LTempDataPtr);
     end
-    else if sc.Compare(SS_STRING_VOLUME) then
+    else if LScanner.Compare(SS_STRING_VOLUME) then
     begin
-      VerifySequencePtr(tempDataStart, tempDataPtr);
-      tempDataPtr^ := Ord(SS_CMD_VOLUME);
-      inc(tempDataPtr);
-      sc.MustGetInteger;
-      tempDataPtr^ := sc.AsInteger;
-      inc(tempDataPtr);
+      VerifySequencePtr(LTempDataStart, LTempDataPtr);
+      LTempDataPtr^ := Ord(SS_CMD_VOLUME);
+      inc(LTempDataPtr);
+      LScanner.MustGetInteger;
+      LTempDataPtr^ := LScanner.AsInteger;
+      inc(LTempDataPtr);
     end
-    else if sc.Compare(SS_STRING_END) then
+    else if LScanner.Compare(SS_STRING_END) then
     begin
-      tempDataPtr^ := Ord(SS_CMD_END);
-      inc(tempDataPtr);
-      dataSize := NativeInt(tempDataPtr) - NativeInt(tempDataStart);
-      SequenceData[freeSequence] := PIntegerArray(Z_Malloc(dataSize, PU_STATIC, nil));
-      memcpy(SequenceData[freeSequence], tempDataStart, dataSize);
-      Z_Free(tempDataStart);
-      inSequence := -1;
+      LTempDataPtr^ := Ord(SS_CMD_END);
+      inc(LTempDataPtr);
+      LDataSize := NativeInt(LTempDataPtr) - NativeInt(LTempDataStart);
+      SequenceData[LFreeSequence] := PIntegerArray(Z_Malloc(LDataSize, PU_STATIC, nil));
+      memcpy(SequenceData[LFreeSequence], LTempDataStart, LDataSize);
+      Z_Free(LTempDataStart);
+      LInSequence := -1;
     end
-    else if sc.Compare(SS_STRING_STOPSOUND) then
+    else if LScanner.Compare(SS_STRING_STOPSOUND) then
     begin
-      sc.MustGetString;
-      SequenceTranslate[inSequence].stopSound := GetSoundOffset(sc.AsString);
-      tempDataPtr^ := Ord(SS_CMD_STOPSOUND);
-      inc(tempDataPtr);
+      LScanner.MustGetString;
+      SequenceTranslate[LInSequence].stopSound := GetSoundOffset(LScanner.AsString);
+      LTempDataPtr^ := Ord(SS_CMD_STOPSOUND);
+      inc(LTempDataPtr);
     end
     else
     begin
       I_Warning('S_InitSequenceScript:() Unknown commmand.'#13#10);
     end;
   end;
-  sc.Free;
+  LScanner.Free;
 end;
 
 //==============================================================================
@@ -441,31 +471,31 @@ end;
 //  S_StartSequence
 //
 //==============================================================================
-procedure S_StartSequence(mobj: Pmobj_t; sequence: integer);
+class procedure TSoundSequenceRoutines.S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
 var
-  node: Pseqnode_t;
+  LNode: Pseqnode_t;
 begin
-  S_StopSequence(mobj); // Stop any previous sequence
-  node := Pseqnode_t(Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
-  node.sequencePtr := @SequenceData[SequenceTranslate[sequence].scriptNum][0];
-  node.sequence := sequence;
-  node.mobj := mobj;
-  node.delayTics := 0;
-  node.stopSound := SequenceTranslate[sequence].stopSound;
-  node.volume := 127; // Start at max volume
+  S_StopSequence(AMobj); // Stop any previous sequence
+  LNode := Pseqnode_t(Z_Malloc(SizeOf(seqnode_t), PU_STATIC, nil));
+  LNode.sequencePtr := @SequenceData[SequenceTranslate[ASequence].scriptNum][0];
+  LNode.sequence := ASequence;
+  LNode.mobj := AMobj;
+  LNode.delayTics := 0;
+  LNode.stopSound := SequenceTranslate[ASequence].stopSound;
+  LNode.volume := 127; // Start at max volume
 
-  if SequenceListHead = nil then
+  if not Assigned(SequenceListHead) then
   begin
-    SequenceListHead := node;
-    node.next := nil;
-    node.prev := nil;
+    SequenceListHead := LNode;
+    LNode.next := nil;
+    LNode.prev := nil;
   end
   else
   begin
-    SequenceListHead.prev := node;
-    node.next := SequenceListHead;
-    node.prev := nil;
-    SequenceListHead := node;
+    SequenceListHead.prev := LNode;
+    LNode.next := SequenceListHead;
+    LNode.prev := nil;
+    SequenceListHead := LNode;
   end;
   inc(ActiveSequences);
 end;
@@ -475,16 +505,16 @@ end;
 //  S_StartSequenceName
 //
 //==============================================================================
-procedure S_StartSequenceName(mobj: Pmobj_t; name: string);
+class procedure TSoundSequenceRoutines.S_StartSequenceName(AMobj: Pmobj_t; AName: string); // stile-ok: S10 il nome viene messo in maiuscolo sul posto
 var
-  i: integer;
+  LIndex: integer;
 begin
-  name := strupper(name);
-  for i := 0 to Ord(SEQ_NUMSEQ) - 1 do
+  AName := strupper(AName);
+  for LIndex := 0 to Ord(SEQ_NUMSEQ) - 1 do
   begin
-    if name = strupper(SequenceTranslate[i].name) then
+    if AName = strupper(SequenceTranslate[LIndex].name) then
     begin
-      S_StartSequence(mobj, i);
+      S_StartSequence(AMobj, LIndex);
       exit;
     end;
   end;
@@ -495,32 +525,32 @@ end;
 //  S_StopSequence
 //
 //==============================================================================
-procedure S_StopSequence(mobj: Pmobj_t);
+class procedure TSoundSequenceRoutines.S_StopSequence(AMobj: Pmobj_t);
 var
-  node: Pseqnode_t;
+  LNode: Pseqnode_t;
 begin
-  node := SequenceListHead;
-  while node <> nil do
+  LNode := SequenceListHead;
+  while Assigned(LNode) do
   begin
-    if node.mobj = mobj then
+    if LNode.mobj = AMobj then
     begin
-      TSoundRoutines.S_StopSound(mobj);
-      if node.stopSound <> 0 then
-        TSoundRoutines.S_StartSoundAtVolume(mobj, node.stopSound, node.volume);
+      TSoundRoutines.S_StopSound(AMobj);
+      if LNode.stopSound <> 0 then
+        TSoundRoutines.S_StartSoundAtVolume(AMobj, LNode.stopSound, LNode.volume);
 
-      if SequenceListHead = node then
-        SequenceListHead := node.next;
+      if SequenceListHead = LNode then
+        SequenceListHead := LNode.next;
 
-      if node.prev <> nil then
-        node.prev.next := node.next;
+      if Assigned(LNode.prev) then
+        LNode.prev.next := LNode.next;
 
-      if node.next <> nil then
-        node.next.prev := node.prev;
+      if Assigned(LNode.next) then
+        LNode.next.prev := LNode.prev;
 
-      Z_Free(node);
+      Z_Free(LNode);
       dec(ActiveSequences);
     end;
-    node := node.next;
+    LNode := LNode.next;
   end;
 end;
 
@@ -529,87 +559,87 @@ end;
 //  S_UpdateActiveSequences
 //
 //==============================================================================
-procedure S_UpdateActiveSequences;
+class procedure TSoundSequenceRoutines.S_UpdateActiveSequences;
 var
-  node: Pseqnode_t;
-  sndPlaying: boolean;
-  parm1, parm2: integer;
+  LNode: Pseqnode_t;
+  LSndPlaying: boolean;
+  LParm1, LParm2: integer;
 begin
   if (ActiveSequences = 0) or TGameSession.Paused then
     exit; // No sequences currently playing/game is paused
 
-  node := SequenceListHead;
-  while node <> nil do
+  LNode := SequenceListHead;
+  while Assigned(LNode) do
   begin
-    if node.delayTics <> 0 then
+    if LNode.delayTics <> 0 then
     begin
-      dec(node.delayTics);
-      node := node.next;
+      dec(LNode.delayTics);
+      LNode := LNode.next;
       continue;
     end;
 
-    sndPlaying := TSoundRoutines.S_GetSoundPlayingInfo(node.mobj, node.currentSoundID);
-    case node.sequencePtr^ of
+    LSndPlaying := TSoundRoutines.S_GetSoundPlayingInfo(LNode.mobj, LNode.currentSoundID);
+    case LNode.sequencePtr^ of
       Ord(SS_CMD_PLAY):
         begin
-          if not sndPlaying then
+          if not LSndPlaying then
           begin
-            inc(node.sequencePtr);
-            node.currentSoundID := node.sequencePtr^;
-            TSoundRoutines.S_StartSoundAtVolume(node.mobj, node.currentSoundID, node.volume);
+            inc(LNode.sequencePtr);
+            LNode.currentSoundID := LNode.sequencePtr^;
+            TSoundRoutines.S_StartSoundAtVolume(LNode.mobj, LNode.currentSoundID, LNode.volume);
           end;
-          inc(node.sequencePtr, 1);
+          inc(LNode.sequencePtr, 1);
         end;
       Ord(SS_CMD_WAITUNTILDONE):
         begin
-          if not sndPlaying then
+          if not LSndPlaying then
           begin
-            inc(node.sequencePtr);
-            node.currentSoundID := 0;
+            inc(LNode.sequencePtr);
+            LNode.currentSoundID := 0;
           end;
         end;
       Ord(SS_CMD_PLAYREPEAT):
         begin
-          if not sndPlaying then
+          if not LSndPlaying then
           begin
-            inc(node.sequencePtr);
-            node.currentSoundID := node.sequencePtr^;
-            dec(node.sequencePtr);
-            TSoundRoutines.S_StartSoundAtVolume(node.mobj, node.currentSoundID, node.volume);
+            inc(LNode.sequencePtr);
+            LNode.currentSoundID := LNode.sequencePtr^;
+            dec(LNode.sequencePtr);
+            TSoundRoutines.S_StartSoundAtVolume(LNode.mobj, LNode.currentSoundID, LNode.volume);
           end;
         end;
       Ord(SS_CMD_DELAY):
         begin
-          inc(node.sequencePtr);
-          node.delayTics := node.sequencePtr^;
-          inc(node.sequencePtr);
-          node.currentSoundID := 0;
+          inc(LNode.sequencePtr);
+          LNode.delayTics := LNode.sequencePtr^;
+          inc(LNode.sequencePtr);
+          LNode.currentSoundID := 0;
         end;
       Ord(SS_CMD_DELAYRAND):
         begin
-          inc(node.sequencePtr);
-          parm1 := node.sequencePtr^;
-          inc(node.sequencePtr);
-          parm2 := node.sequencePtr^;
-          node.delayTics := parm1 + M_Random mod (parm2 - parm1);
-          node.currentSoundID := 0;
+          inc(LNode.sequencePtr);
+          LParm1 := LNode.sequencePtr^;
+          inc(LNode.sequencePtr);
+          LParm2 := LNode.sequencePtr^;
+          LNode.delayTics := LParm1 + M_Random mod (LParm2 - LParm1);
+          LNode.currentSoundID := 0;
         end;
       Ord(SS_CMD_VOLUME):
         begin
-          inc(node.sequencePtr);
-          node.volume := (127 * node.sequencePtr^) div 100;
-          inc(node.sequencePtr);
+          inc(LNode.sequencePtr);
+          LNode.volume := (127 * LNode.sequencePtr^) div 100;
+          inc(LNode.sequencePtr);
         end;
       Ord(SS_CMD_STOPSOUND):
         begin // Wait until something else stops the sequence
         end;
       Ord(SS_CMD_END):
         begin
-          S_StopSequence(node.mobj);
+          S_StopSequence(LNode.mobj);
         end;
     end;
 
-    node := node.next;
+    LNode := LNode.next;
   end;
 end;
 
@@ -618,16 +648,16 @@ end;
 //  S_StopAllSequences
 //
 //==============================================================================
-procedure S_StopAllSequences;
+class procedure TSoundSequenceRoutines.S_StopAllSequences;
 var
-  node: Pseqnode_t;
+  LNode: Pseqnode_t;
 begin
-  node := SequenceListHead;
-  while node <> nil do
+  LNode := SequenceListHead;
+  while Assigned(LNode) do
   begin
-    node.stopSound := 0; // don't play any stop sounds
-    S_StopSequence(node.mobj);
-    node := node.next;
+    LNode.stopSound := 0; // don't play any stop sounds
+    S_StopSequence(LNode.mobj);
+    LNode := LNode.next;
   end;
 end;
 
@@ -636,10 +666,10 @@ end;
 //  S_GetSequenceOffset
 //
 //==============================================================================
-function S_GetSequenceOffset(sequence: integer; sequencePtr: PInteger): integer;
+class function TSoundSequenceRoutines.S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer;
 begin
   // integer(pointer) cut the address of the 64 bit program: the offset written in a saved game was garbage
-  result := (NativeInt(sequencePtr) - NativeInt(SequenceData[SequenceTranslate[sequence].scriptNum])) div SizeOf(integer);
+  Result := (NativeInt(ASequencePtr) - NativeInt(SequenceData[SequenceTranslate[ASequence].scriptNum])) div SizeOf(integer);
 end;
 
 //==============================================================================
@@ -649,28 +679,69 @@ end;
 //   nodeNum zero is the first node
 //
 //==============================================================================
-procedure S_ChangeNodeData(nodeNum: integer; seqOffset: integer; delayTics: integer;
-  volume: integer; currentSoundID: integer);
+class procedure TSoundSequenceRoutines.S_ChangeNodeData(ANodeNum: integer; ASeqOffset: integer; ADelayTics: integer;
+  AVolume: integer; ACurrentSoundID: integer);
 var
-  i: integer;
-  node: Pseqnode_t;
+  LIndex: integer;
+  LNode: Pseqnode_t;
 begin
-  i := 0;
-  node := SequenceListHead;
+  LIndex := 0;
+  LNode := SequenceListHead;
 
-  while (node <> nil) and (i < nodeNum) do
+  while (Assigned(LNode)) and (LIndex < ANodeNum) do
   begin
-    node := node.next;
-    inc(i);
+    LNode := LNode.next;
+    inc(LIndex);
   end;
 
-  if node = nil then
+  if not Assigned(LNode) then
     exit; // reach the end of the list before finding the nodeNum-th node
 
-  node.delayTics := delayTics;
-  node.volume := volume;
-  inc(node.sequencePtr, seqOffset);
-  node.currentSoundID := currentSoundID;
+  LNode.delayTics := ADelayTics;
+  LNode.volume := AVolume;
+  inc(LNode.sequencePtr, ASeqOffset);
+  LNode.currentSoundID := ACurrentSoundID;
+end;
+
+procedure S_InitSequenceScript;
+begin
+  TSoundSequenceRoutines.S_InitSequenceScript;
+end;
+
+procedure S_StartSequence(AMobj: Pmobj_t; ASequence: integer);
+begin
+  TSoundSequenceRoutines.S_StartSequence(AMobj, ASequence);
+end;
+
+procedure S_StartSequenceName(AMobj: Pmobj_t; AName: string); // stile-ok: S10 il nome viene messo in maiuscolo sul posto
+begin
+  TSoundSequenceRoutines.S_StartSequenceName(AMobj, AName);
+end;
+
+procedure S_StopSequence(AMobj: Pmobj_t);
+begin
+  TSoundSequenceRoutines.S_StopSequence(AMobj);
+end;
+
+procedure S_UpdateActiveSequences;
+begin
+  TSoundSequenceRoutines.S_UpdateActiveSequences;
+end;
+
+procedure S_StopAllSequences;
+begin
+  TSoundSequenceRoutines.S_StopAllSequences;
+end;
+
+function S_GetSequenceOffset(ASequence: integer; ASequencePtr: PInteger): integer;
+begin
+  Result := TSoundSequenceRoutines.S_GetSequenceOffset(ASequence, ASequencePtr);
+end;
+
+procedure S_ChangeNodeData(ANodeNum: integer; ASeqOffset: integer; ADelayTics: integer; AVolume: integer;
+  ACurrentSoundID: integer);
+begin
+  TSoundSequenceRoutines.S_ChangeNodeData(ANodeNum, ASeqOffset, ADelayTics, AVolume, ACurrentSoundID);
 end;
 
 end.

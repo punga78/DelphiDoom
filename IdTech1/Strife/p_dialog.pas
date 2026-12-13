@@ -34,9 +34,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_dialog;
+{$I Doom32.inc}
 
 interface
 
@@ -70,14 +69,14 @@ procedure M_InitDialogs;
 // P_GiveItemToPlayer
 //
 //==============================================================================
-function P_GiveItemToPlayer(player: Pplayer_t; sprnum: integer; _type: mobjtype_t): boolean;
+function P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
 
 //==============================================================================
 //
 // P_GiveVoiceObjective
 //
 //==============================================================================
-procedure P_GiveVoiceObjective(const voice, log: string; const minlumpnum: integer);
+procedure P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer);
 
 //==============================================================================
 //
@@ -91,28 +90,28 @@ procedure P_DialogStartP1;
 // P_DialogStart
 //
 //==============================================================================
-procedure P_DialogStart(player: Pplayer_t);
+procedure P_DialogStart(APlayer: Pplayer_t);
 
 //==============================================================================
 //
 // P_PlayerHasItem
 //
 //==============================================================================
-function P_PlayerHasItem(player: Pplayer_t; _type: mobjtype_t): integer;
+function P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer;
 
 //==============================================================================
 //
 // P_GiveObjective
 //
 //==============================================================================
-procedure P_GiveObjective(const x: string; const minlumpnum: integer);
+procedure P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer);
 
 //==============================================================================
 //
 // P_GiveInventoryItem
 //
 //==============================================================================
-function P_GiveInventoryItem(player: Pplayer_t; sprnum: integer; _type: mobjtype_t): boolean;
+function P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
 
 const
   MAXINVENTORYSLOTS = 30;
@@ -126,7 +125,7 @@ const
   MDLG_MAXITEMS = 3;
 
 type
-  mapdlgchoice_t = packed record
+  mapdlgchoice_t = packed record // stile-ok: S05, S06 record storico del motore
     giveitem: integer;                                    // item given when successful
     needitems: array[0..MDLG_MAXITEMS - 1] of integer;    // item needed for success
     needamounts: array[0..MDLG_MAXITEMS - 1] of integer;  // amount of items needed
@@ -139,7 +138,7 @@ type
   mapdlgchoice_p = ^mapdlgchoice_t;
 
 type
-  mapdialog_t = packed record
+  mapdialog_t = packed record // stile-ok: S05, S06 record storico del motore
     speakerid: integer;                                   // script ID# for mobjtype that will use this dialog
     dropitem: integer;                                    // item to drop if that thingtype is killed
     checkitem: array[0..MDLG_MAXITEMS - 1] of integer;    // item(s) needed to see this dialog
@@ -155,7 +154,7 @@ type
   mapdialog_a = array[0..255] of mapdialog_t;
   mapdialog_pa = ^mapdialog_a;
 
-  oldmapdialog_t = packed record
+  oldmapdialog_t = packed record // stile-ok: S05, S06 record storico del motore
     speakerid: integer;                                   // script ID# for mobjtype that will use this dialog
     dropitem: integer;                                    // item to drop if that thingtype is killed
     voice: LongWord;                                      // voice file to play
@@ -168,12 +167,23 @@ type
   oldmapdialog_a = array[0..255] of oldmapdialog_t;
   oldmapdialog_pa = ^oldmapdialog_a;
 
+// These are used to animate certain actors in response to what happens in
+// their dialog sequences.
+type
+  dialogstateset_t = record // stile-ok: S05, S06 record storico del motore
+    _type: mobjtype_t;  // the type of object
+    greet: statenum_t;  // greeting state, for start of dialog
+    yes: statenum_t;    // "yes" state, for an affirmative response
+    no: statenum_t;     // "no" state, when you don't have the right items
+  end;
+  dialogstateset_p = ^dialogstateset_t;
+
 //==============================================================================
 //
 // P_DialogFind
 //
 //==============================================================================
-function P_DialogFind(_type: mobjtype_t; jumptoconv: integer): mapdialog_p;
+function P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p;
 
 //==============================================================================
 //
@@ -181,6 +191,50 @@ function P_DialogFind(_type: mobjtype_t; jumptoconv: integer): mapdialog_p;
 //
 //==============================================================================
 procedure P_DialogLoad;
+
+type
+  /// <summary>
+  ///   The dialog engine of Strife as static methods with the names of the old free routines (issue #266): no virtual call
+  ///   and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  TDialogRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  strict private
+    /// <summary>Translates an item or speaker number of the old teaser scripts</summary>
+    class function P_IdFromXlat(const AId: integer): integer; static;
+    /// <summary>Reads a SCRIPTxx lump, also in the old demo format</summary>
+    class procedure P_ParseDialogLump(const ALumpName: string; const ATag: integer; var ADialogs: mapdialog_pa; var ANumDialogs: integer); static;
+    /// <summary>The greet, yes and no states of a thing type</summary>
+    class function P_DialogGetStates(const AType: mobjtype_t): dialogstateset_p; static;
+    /// <summary>Replaces a RANDOM message with one of the built in messages</summary>
+    class function P_DialogGetMsg(const AMessage: string): string; static;
+    /// <summary>Removes items from the inventory</summary>
+    class procedure P_TakeDialogItem(APlayer: Pplayer_t; AType: integer; AAmount: integer); static;
+    /// <summary>Menu callback: handles a choice of the dialog</summary>
+    class procedure P_DialogDoChoice(AChoice: integer); static;
+    /// <summary>Menu callback: draws the dialog</summary>
+    class procedure P_DialogDrawer; static;
+  public
+    /// <summary>Gives the objective log of a lump to the player</summary>
+    class procedure P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer); static;
+    /// <summary>Gives the objective and plays its voice</summary>
+    class procedure P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer); static;
+    /// <summary>Loads the dialogs of the current map and SCRIPT00</summary>
+    class procedure P_DialogLoad; static;
+    /// <summary>The amount of an item, key, sigil piece or quest token that the player owns</summary>
+    class function P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer; static;
+    /// <summary>The dialog of a thing type</summary>
+    class function P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p; static;
+    /// <summary>Adds an item to the inventory, sorted by type</summary>
+    class function P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean; static;
+    /// <summary>Gives an item, key, token, weapon or ammunition to the player</summary>
+    class function P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean; static;
+    /// <summary>Starts a dialog of the first player (used by the finale)</summary>
+    class procedure P_DialogStartP1; static;
+    /// <summary>Starts a dialog with the character in front of the player</summary>
+    class procedure P_DialogStart(APlayer: Pplayer_t); static;
+    /// <summary>Prepares the menu of the dialogs</summary>
+    class procedure M_InitDialogs; static;
+  end;
 
 implementation
 
@@ -221,7 +275,7 @@ uses
   v_video;
 
 type
-  teaserxlat_t = record
+  teaserxlat_t = record // stile-ok: S05, S06 record storico del motore
     id: integer;
     teaser1: integer;
     teaser2: integer;
@@ -564,36 +618,36 @@ const
 // JVAL: Support for old teasers
 //
 //==============================================================================
-function P_IdFromXlat(const id: integer): integer;
+class function TDialogRoutines.P_IdFromXlat(const AId: integer): integer;
 var
-  i: integer;
+  LIndex: integer;
 begin
   if teaser = 0 then
   begin
-    result := id;
+    Result := AId;
     exit;
   end;
 
-  if id <= 0 then
+  if AId <= 0 then
   begin
-    result := id;
+    Result := AId;
     exit;
   end;
 
-  result := id;
+  Result := AId;
   if teaser = 1 then
-    for i := 0 to TEASERXLATSIZE - 1 do
-      if teaserxlat[i].teaser1 = id then
+    for LIndex := 0 to TEASERXLATSIZE - 1 do
+      if teaserxlat[LIndex].teaser1 = AId then
       begin
-        result := teaserxlat[i].id;
+        Result := teaserxlat[LIndex].id;
         exit;
       end;
 
   if teaser = 2 then
-    for i := 0 to TEASERXLATSIZE - 1 do
-      if teaserxlat[i].teaser2 = id then
+    for LIndex := 0 to TEASERXLATSIZE - 1 do
+      if teaserxlat[LIndex].teaser2 = AId then
       begin
-        result := teaserxlat[i].id;
+        Result := teaserxlat[LIndex].id;
         exit;
       end;
 
@@ -606,13 +660,13 @@ end;
 // villsa - convenient macro for giving objective logs to player
 //
 //==============================================================================
-procedure P_GiveObjective(const x: string; const minlumpnum: integer);
+class procedure TDialogRoutines.P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer);
 var
-  obj_ln: integer;
+  LObjectiveLump: integer;
 begin
-  obj_ln := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString(x));
-  if obj_ln > minlumpnum then
-    mission_objective := TWadRoutines.W_TextLumpNum(obj_ln);
+  LObjectiveLump := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString(ALumpName));
+  if LObjectiveLump > AMinLumpNum then
+    mission_objective := TWadRoutines.W_TextLumpNum(LObjectiveLump);
 end;
 
 //==============================================================================
@@ -621,14 +675,14 @@ end;
 // haleyjd - voice and objective in one
 //
 //==============================================================================
-procedure P_GiveVoiceObjective(const voice, log: string; const minlumpnum: integer);
+class procedure TDialogRoutines.P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer);
 var
-  obj_ln: integer;
+  LObjectiveLump: integer;
 begin
-  obj_ln := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString(log));
-  TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString(voice));
-  if obj_ln > minlumpnum then
-    mission_objective := TWadRoutines.W_TextLumpNum(obj_ln);
+  LObjectiveLump := TWadRoutines.W_CheckNumForName(TDehMainRoutines.DEH_GetString(ALog));
+  TSoundRoutines.S_StartVoice(TDehMainRoutines.DEH_GetString(AVoice));
+  if LObjectiveLump > AMinLumpNum then
+    mission_objective := TWadRoutines.W_TextLumpNum(LObjectiveLump);
 end;
 
 //
@@ -686,20 +740,8 @@ var
 
 //=============================================================================
 //
-// Dialog State Sets
+// Dialog State Sets (the type is in the interface)
 //
-// These are used to animate certain actors in response to what happens in
-// their dialog sequences.
-//
-
-type
-  dialogstateset_t = record
-    _type: mobjtype_t;  // the type of object
-    greet: statenum_t;  // greeting state, for start of dialog
-    yes: statenum_t;    // "yes" state, for an affirmative response
-    no: statenum_t;     // "no" state, when you don't have the right items
-  end;
-  dialogstateset_p = ^dialogstateset_t;
 
 const
   NUMDIALOGSTATESETS = 5;
@@ -729,7 +771,7 @@ const
   NUMRNDMESSAGES = 5;
 
 type
-  rndmessage_t = record
+  rndmessage_t = record // stile-ok: S05, S06 record storico del motore
     type_name: string;
     messages: array[0..MAXRNDMESSAGES - 1] of string;
   end;
@@ -942,84 +984,84 @@ var
 // JVAL: changed to support the old demo format.
 //
 //==============================================================================
-procedure P_ParseDialogLump(const lumpname: string; const tag: integer; var dialogs: mapdialog_pa; var numdialogs: integer);
+class procedure TDialogRoutines.P_ParseDialogLump(const ALumpName: string; const ATag: integer; var ADialogs: mapdialog_pa; var ANumDialogs: integer);
 var
-  i, j, k: integer;
-  lumpnum: integer;
-  lumplen: integer;
-  olddialogs: oldmapdialog_pa;
-  oldformat: boolean;
-  voc: string;
+  LIndex, LSubIndex, LItemIndex: integer;
+  LLumpNumber: integer;
+  LLumpLength: integer;
+  LOldDialogs: oldmapdialog_pa;
+  LOldFormat: boolean;
+  LVoiceName: string;
 begin
-  lumpnum := TWadRoutines.W_CheckNumForName(lumpname);
-  if lumpnum < 0 then
+  LLumpNumber := TWadRoutines.W_CheckNumForName(ALumpName);
+  if LLumpNumber < 0 then
   begin
-    dialogs := nil;
-    numdialogs := 0;
+    ADialogs := nil;
+    ANumDialogs := 0;
     exit;
   end;
 
-  lumplen := TWadRoutines.W_LumpLength(lumpnum);
-  if lumplen = 0 then
+  LLumpLength := TWadRoutines.W_LumpLength(LLumpNumber);
+  if LLumpLength = 0 then
   begin
-    dialogs := nil;
-    numdialogs := 0;
+    ADialogs := nil;
+    ANumDialogs := 0;
     exit;
   end;
 
-  if lumplen mod SizeOf(mapdialog_t) = 0 then
+  if LLumpLength mod SizeOf(mapdialog_t) = 0 then
   begin
-    oldformat := false;
-    numdialogs := lumplen div SizeOf(mapdialog_t);
+    LOldFormat := false;
+    ANumDialogs := LLumpLength div SizeOf(mapdialog_t);
   end
-  else if lumplen mod SizeOf(oldmapdialog_t) = 0 then
+  else if LLumpLength mod SizeOf(oldmapdialog_t) = 0 then
   begin
-    oldformat := true;
-    numdialogs := lumplen div SizeOf(oldmapdialog_t);
+    LOldFormat := true;
+    ANumDialogs := LLumpLength div SizeOf(oldmapdialog_t);
   end
   else
   begin
-    I_Warning('P_ParseDialogLump(): Can not determine dialog version, lump=%s', [lumpname]);
-    dialogs := nil;
-    numdialogs := 0;
+    I_Warning('P_ParseDialogLump(): Can not determine dialog version, lump=%s', [ALumpName]);
+    ADialogs := nil;
+    ANumDialogs := 0;
     exit;
   end;
 
-  dialogs := Z_Malloc(numdialogs * SizeOf(mapdialog_t), tag, nil);
+  ADialogs := Z_Malloc(ANumDialogs * SizeOf(mapdialog_t), ATag, nil);
 
-  if oldformat then
+  if LOldFormat then
   begin
-    olddialogs := Z_Malloc(lumplen, PU_STATIC, nil);
-    TWadRoutines.W_ReadLump(lumpnum, olddialogs);
-    ZeroMemory(dialogs, numdialogs * SizeOf(mapdialog_t));
-    for i := 0 to numdialogs - 1 do
+    LOldDialogs := Z_Malloc(LLumpLength, PU_STATIC, nil);
+    TWadRoutines.W_ReadLump(LLumpNumber, LOldDialogs);
+    ZeroMemory(ADialogs, ANumDialogs * SizeOf(mapdialog_t));
+    for LIndex := 0 to ANumDialogs - 1 do
     begin
-      dialogs[i].speakerid := P_IdFromXlat(olddialogs[i].speakerid);
-      dialogs[i].dropitem := P_IdFromXlat(olddialogs[i].dropitem);
-      if olddialogs[i].voice <> 0 then
+      ADialogs[LIndex].speakerid := P_IdFromXlat(LOldDialogs[LIndex].speakerid);
+      ADialogs[LIndex].dropitem := P_IdFromXlat(LOldDialogs[LIndex].dropitem);
+      if LOldDialogs[LIndex].voice <> 0 then
       begin
-        sprintf(voc, 'VOC%d', [olddialogs[i].voice]);
-        for j := 1 to length(voc) do
-          dialogs[i].voice[j - 1] := AnsiChar(voc[j]);
-        for j := length(voc) to MDLG_LUMPLEN - 1 do
-          dialogs[i].voice[j] := #0;
+        sprintf(LVoiceName, 'VOC%d', [LOldDialogs[LIndex].voice]);
+        for LSubIndex := 1 to length(LVoiceName) do
+          ADialogs[LIndex].voice[LSubIndex - 1] := AnsiChar(LVoiceName[LSubIndex]);
+        for LSubIndex := length(LVoiceName) to MDLG_LUMPLEN - 1 do
+          ADialogs[LIndex].voice[LSubIndex] := #0;
       end;
-      for j := 0 to MDLG_NAMELEN - 1 do
-        dialogs[i].name[j] := olddialogs[i].name[j];
-      for j := 0 to MDLG_TEXTLEN - 1 do
-        dialogs[i].txt[j] := olddialogs[i].txt[j];
-      for j := 0 to MDLG_MAXCHOICES - 1 do
+      for LSubIndex := 0 to MDLG_NAMELEN - 1 do
+        ADialogs[LIndex].name[LSubIndex] := LOldDialogs[LIndex].name[LSubIndex];
+      for LSubIndex := 0 to MDLG_TEXTLEN - 1 do
+        ADialogs[LIndex].txt[LSubIndex] := LOldDialogs[LIndex].txt[LSubIndex];
+      for LSubIndex := 0 to MDLG_MAXCHOICES - 1 do
       begin
-        dialogs[i].choices[j] := olddialogs[i].choices[j];
-        dialogs[i].choices[j].giveitem := P_IdFromXlat(dialogs[i].choices[j].giveitem);
-        for k := 0 to MDLG_MAXITEMS - 1 do
-          dialogs[i].choices[j].needitems[k] := P_IdFromXlat(dialogs[i].choices[j].needitems[k]);
+        ADialogs[LIndex].choices[LSubIndex] := LOldDialogs[LIndex].choices[LSubIndex];
+        ADialogs[LIndex].choices[LSubIndex].giveitem := P_IdFromXlat(ADialogs[LIndex].choices[LSubIndex].giveitem);
+        for LItemIndex := 0 to MDLG_MAXITEMS - 1 do
+          ADialogs[LIndex].choices[LSubIndex].needitems[LItemIndex] := P_IdFromXlat(ADialogs[LIndex].choices[LSubIndex].needitems[LItemIndex]);
       end;
     end;
-    Z_Free(olddialogs);
+    Z_Free(LOldDialogs);
   end
   else
-    TWadRoutines.W_ReadLump(lumpnum, dialogs);
+    TWadRoutines.W_ReadLump(LLumpNumber, ADialogs);
 end;
 
 //==============================================================================
@@ -1033,7 +1075,7 @@ end;
 // JVAL: simplified :)
 //
 //==============================================================================
-procedure P_DialogLoad;
+class procedure TDialogRoutines.P_DialogLoad;
 begin
   // load the SCRIPTxy lump corresponding to MAPxy, if it exists.
   P_ParseDialogLump('SCRIPT' + IntToStrZFill(2, TGameSession.GameMap), PU_LEVEL, leveldialogs, numleveldialogs);
@@ -1054,49 +1096,49 @@ end;
 // Returns the amount possessed, or 0 if none.
 //
 //==============================================================================
-function P_PlayerHasItem(player: Pplayer_t; _type: mobjtype_t): integer;
+class function TDialogRoutines.P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer;
 var
-  i: integer;
+  LIndex: integer;
 begin
-  if Ord(_type) > 0 then
+  if Ord(AType) > 0 then
   begin
     // check keys
-    if (_type >= MT_KEY_BASE) and (_type < MT_INV_SHADOWARMOR) then
+    if (AType >= MT_KEY_BASE) and (AType < MT_INV_SHADOWARMOR) then
     begin
-      if player.cards[Ord(_type) - Ord(MT_KEY_BASE)] then
-        result := 1
+      if APlayer.cards[Ord(AType) - Ord(MT_KEY_BASE)] then
+        Result := 1
       else
-        result := 0;
+        Result := 0;
       exit;
     end;
 
     // check sigil pieces
-    if (_type >= MT_SIGIL_A) and (_type <= MT_SIGIL_E) then
+    if (AType >= MT_SIGIL_A) and (AType <= MT_SIGIL_E) then
     begin
-      if Ord(_type) - Ord(MT_SIGIL_A) <= player.sigiltype then
-        result := 1
+      if Ord(AType) - Ord(MT_SIGIL_A) <= APlayer.sigiltype then
+        Result := 1
       else
-        result := 0;
+        Result := 0;
       exit;
     end;
 
     // check quest tokens
-    if (_type >= MT_TOKEN_QUEST1) and (_type <= MT_TOKEN_QUEST31) then
+    if (AType >= MT_TOKEN_QUEST1) and (AType <= MT_TOKEN_QUEST31) then
     begin
-      result := player.questflags and _SHLW(1, Ord(_type) - Ord(MT_TOKEN_QUEST1));
+      Result := APlayer.questflags and _SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
       exit;
     end;
 
     // check inventory
-    for i := 0 to NUMINVENTORY - 1 do
-      if Ord(_type) = player.inventory[i]._type then
+    for LIndex := 0 to NUMINVENTORY - 1 do
+      if Ord(AType) = APlayer.inventory[LIndex]._type then
       begin
-        result := player.inventory[i].amount;
+        Result := APlayer.inventory[LIndex].amount;
         exit;
       end;
   end;
 
-  result := 0;
+  Result := 0;
 end;
 
 //==============================================================================
@@ -1108,33 +1150,33 @@ end;
 // Script ID # for an mobj.
 //
 //==============================================================================
-function P_DialogFind(_type: mobjtype_t; jumptoconv: integer): mapdialog_p;
+class function TDialogRoutines.P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p;
 var
-  i: integer;
+  LIndex: integer;
 begin
   // check the map-specific dialogs first
-  for i := 0 to numleveldialogs - 1 do
-    if Ord(_type) = leveldialogs[i].speakerid then
+  for LIndex := 0 to numleveldialogs - 1 do
+    if Ord(AType) = leveldialogs[LIndex].speakerid then
     begin
-      if jumptoconv <= 1 then
+      if AJumpToConv <= 1 then
       begin
-        result := @leveldialogs[i];
+        Result := @leveldialogs[LIndex];
         exit;
       end
       else
-        dec(jumptoconv);
+        dec(AJumpToConv);
     end;
 
   // check SCRIPT00 dialogs next
-  for i := 0 to numscript0dialogs - 1 do
-    if Ord(_type) = script0dialogs[i].speakerid then
+  for LIndex := 0 to numscript0dialogs - 1 do
+    if Ord(AType) = script0dialogs[LIndex].speakerid then
     begin
-      result := @script0dialogs[i];
+      Result := @script0dialogs[LIndex];
       exit;
     end;
 
   // the default dialog is script 0 in the SCRIPT00 lump.
-  result := @script0dialogs[0];
+  Result := @script0dialogs[0];
 end;
 
 //==============================================================================
@@ -1146,20 +1188,20 @@ end;
 // for a particular thing type.
 //
 //==============================================================================
-function P_DialogGetStates(const _type: mobjtype_t): dialogstateset_p;
+class function TDialogRoutines.P_DialogGetStates(const AType: mobjtype_t): dialogstateset_p;
 var
-  i: integer;
+  LIndex: integer;
 begin
   // look for a match by type
-  for i := 0 to NUMDIALOGSTATESETS - 1 do
-    if _type = dialogstatesets[i]._type then
+  for LIndex := 0 to NUMDIALOGSTATESETS - 1 do
+    if AType = dialogstatesets[LIndex]._type then
     begin
-      result := @dialogstatesets[i];
+      Result := @dialogstatesets[LIndex];
       exit;
     end;
 
   // return the default 0 record if no match.
-  result := @dialogstatesets[0];
+  Result := @dialogstatesets[0];
 end;
 
 //==============================================================================
@@ -1171,30 +1213,30 @@ end;
 // the actor should use a random message stored in the executable instead.
 //
 //==============================================================================
-function P_DialogGetMsg(const _message: string): string;
+class function TDialogRoutines.P_DialogGetMsg(const AMessage: string): string;
 var
-  i: integer;
-  nameloc: string;
+  LIndex: integer;
+  LNameLocation: string;
 begin
   // if the message starts with "RANDOM"...
-  if Pos1('RANDOM', strupper(_message)) then
-    if length(_message) >= 11 then
+  if Pos1('RANDOM', strupper(AMessage)) then
+    if length(AMessage) >= 11 then
     begin
-      nameloc := strupper(_message[8] + _message[9] + _message[10] + _message[11]);
+      LNameLocation := strupper(AMessage[8] + AMessage[9] + AMessage[10] + AMessage[11]);
 
       // look for a match in rndMessages for the string starting
       // 7 chars after "RANDOM_"
-      for i := 0 to numrndmessages - 1 do
-        if Pos(nameloc, rndMessages[i].type_name) = 1 then
+      for LIndex := 0 to numrndmessages - 1 do
+        if Pos(LNameLocation, rndMessages[LIndex].type_name) = 1 then
         begin
           // found a match, so return a random message
-          result := TDehMainRoutines.DEH_GetString(rndMessages[i].messages[M_Random mod MAXRNDMESSAGES]);
+          Result := TDehMainRoutines.DEH_GetString(rndMessages[LIndex].messages[M_Random mod MAXRNDMESSAGES]);
           exit;
         end;
     end;
 
   // otherwise, just return the message passed in.
-  result := _message;
+  Result := AMessage;
 end;
 
 //==============================================================================
@@ -1206,75 +1248,75 @@ end;
 // villsa 09/09/10: Fleshed out routine
 //
 //==============================================================================
-function P_GiveInventoryItem(player: Pplayer_t; sprnum: integer; _type: mobjtype_t): boolean;
+class function TDialogRoutines.P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
 var
-  curinv, i: integer;
-  item: integer;
-  invtail: Pinventory_a;
+  LCurrentIndex, LIndex: integer;
+  LItem: integer;
+  LInventoryTail: Pinventory_a;
 begin
-  curinv := 0;
-  result := false;
-  item := 0;
+  LCurrentIndex := 0;
+  Result := false;
+  LItem := 0;
 
   // repaint the status bar due to inventory changing
-  player.st_update := true;
+  APlayer.st_update := true;
 
   while true do
   begin
     // inventory is full
-    if curinv > player.numinventory then
+    if LCurrentIndex > APlayer.numinventory then
     begin
-      result := true;
+      Result := true;
       exit;
     end;
 
-    item := player.inventory[curinv]._type;
-    if Ord(_type) < item then
+    LItem := APlayer.inventory[LCurrentIndex]._type;
+    if Ord(AType) < LItem then
     begin
-      if curinv <> MAXINVENTORYSLOTS then
+      if LCurrentIndex <> MAXINVENTORYSLOTS then
       begin
         // villsa - sort inventory item if needed
-        invtail := @player.inventory[player.numinventory - 1];
-        if player.numinventory > curinv then
+        LInventoryTail := @APlayer.inventory[APlayer.numinventory - 1];
+        if APlayer.numinventory > LCurrentIndex then
         begin
-          for i := player.numinventory downto curinv + 1 do
+          for LIndex := APlayer.numinventory downto LCurrentIndex + 1 do
           begin
-            invtail[1].sprite := invtail[0].sprite;
-            invtail[1]._type := invtail[0]._type;
-            invtail[1].amount := invtail[0].amount;
-            invtail := Pinventory_a(NativeInt(invtail) - SizeOf(inventory_t));
+            LInventoryTail[1].sprite := LInventoryTail[0].sprite;
+            LInventoryTail[1]._type := LInventoryTail[0]._type;
+            LInventoryTail[1].amount := LInventoryTail[0].amount;
+            LInventoryTail := Pinventory_a(NativeInt(LInventoryTail) - SizeOf(inventory_t));
           end;
         end;
 
         // villsa - add inventory item
-        player.inventory[curinv].amount := 1;
-        player.inventory[curinv].sprite := sprnum;
-        player.inventory[curinv]._type := Ord(_type);
+        APlayer.inventory[LCurrentIndex].amount := 1;
+        APlayer.inventory[LCurrentIndex].sprite := ASpriteNum;
+        APlayer.inventory[LCurrentIndex]._type := Ord(AType);
 
         // sort cursor if needed
-        if player.numinventory > 0 then
-          if curinv <= player.inventorycursor then
-            inc(player.inventorycursor);
+        if APlayer.numinventory > 0 then
+          if LCurrentIndex <= APlayer.inventorycursor then
+            inc(APlayer.inventorycursor);
 
-        inc(player.numinventory);
+        inc(APlayer.numinventory);
 
-        result := true;
+        Result := true;
         exit;
       end;
 
       exit;
     end;
 
-    if Ord(_type) = item then
+    if Ord(AType) = LItem then
       break;
 
-    inc(curinv);
+    inc(LCurrentIndex);
   end;
 
   // check amount of inventory item by using the mass from mobjinfo
-  result := player.inventory[curinv].amount < mobjinfo[item].mass;
-  if result then
-    inc(player.inventory[curinv].amount);
+  Result := APlayer.inventory[LCurrentIndex].amount < mobjinfo[LItem].mass;
+  if Result then
+    inc(APlayer.inventory[LCurrentIndex].amount);
 end;
 
 //==============================================================================
@@ -1287,414 +1329,414 @@ end;
 // villsa 09/09/10: Fleshed out function
 //
 //==============================================================================
-function P_GiveItemToPlayer(player: Pplayer_t; sprnum: integer; _type: mobjtype_t): boolean;
+class function TDialogRoutines.P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
 var
-  i: integer;
-  junk: line_t;
-  sound: integer;
+  LIndex: integer;
+  LJunk: line_t;
+  LSound: integer;
 begin
-  sound := Ord(sfx_itemup); // haleyjd 09/21/10: different sounds for items
+  LSound := Ord(sfx_itemup); // haleyjd 09/21/10: different sounds for items
 
   // set quest if mf_givequest flag is set
-  if mobjinfo[Ord(_type)].flags and MF_GIVEQUEST <> 0 then
-    player.questflags := player.questflags or _SHLW(1, mobjinfo[Ord(_type)].speed - 1);
+  if mobjinfo[Ord(AType)].flags and MF_GIVEQUEST <> 0 then
+    APlayer.questflags := APlayer.questflags or _SHLW(1, mobjinfo[Ord(AType)].speed - 1);
 
   // check for keys
-  if (_type >= MT_KEY_BASE) and (_type <= MT_NEWKEY5) then
+  if (AType >= MT_KEY_BASE) and (AType <= MT_NEWKEY5) then
   begin
-    TInterRoutines.P_GiveCard(player, card_t(Ord(_type) - Ord(MT_KEY_BASE)));
-    result := true;
+    TInterRoutines.P_GiveCard(APlayer, card_t(Ord(AType) - Ord(MT_KEY_BASE)));
+    Result := true;
     exit;
   end;
 
   // check for quest tokens
-  if (_type >= MT_TOKEN_QUEST1) and (_type <= MT_TOKEN_QUEST31) then
+  if (AType >= MT_TOKEN_QUEST1) and (AType <= MT_TOKEN_QUEST31) then
   begin
-    if mobjinfo[Ord(_type)].name2 <> '' then
+    if mobjinfo[Ord(AType)].name2 <> '' then
     begin
-      pickupstring := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(_type)].name2);
-      player._message := ShortString(pickupstring);
+      pickupstring := TDehMainRoutines.DEH_GetString(mobjinfo[Ord(AType)].name2);
+      APlayer._message := ShortString(pickupstring);
     end;
-    player.questflags := player.questflags or _SHLW(1, Ord(_type) - Ord(MT_TOKEN_QUEST1));
+    APlayer.questflags := APlayer.questflags or _SHLW(1, Ord(AType) - Ord(MT_TOKEN_QUEST1));
 
-    if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
-      TSoundRoutines.S_StartSound(nil, sound);
-    result := true;
+    if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
+      TSoundRoutines.S_StartSound(nil, LSound);
+    Result := true;
     exit;
   end;
 
   // haleyjd 09/22/10: Refactored to give sprites higher priority than
   // mobjtypes and to implement missing logic.
-  case sprnum of
+  case ASpriteNum of
     Ord(SPR_HELT): // This is given only by the "DONNYTRUMP" cheat (aka Midas)
       begin
-        P_GiveInventoryItem(player, Ord(SPR_HELT), MT_TOKEN_TOUGHNESS);
-        P_GiveInventoryItem(player, Ord(SPR_GUNT), MT_TOKEN_ACCURACY);
+        P_GiveInventoryItem(APlayer, Ord(SPR_HELT), MT_TOKEN_TOUGHNESS);
+        P_GiveInventoryItem(APlayer, Ord(SPR_GUNT), MT_TOKEN_ACCURACY);
 
         // [STRIFE] Bizarre...
-        for i := 0 to 5 * player.accuracy + 299 do
-          P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+        for LIndex := 0 to 5 * APlayer.accuracy + 299 do
+          P_GiveInventoryItem(APlayer, Ord(SPR_COIN), MT_MONY_1);
       end;
 
     Ord(SPR_ARM1): // Armor 1
       begin
-        if not P_GiveArmor(player, -2) then
-          P_GiveInventoryItem(player, sprnum, _type);
+        if not P_GiveArmor(APlayer, -2) then
+          P_GiveInventoryItem(APlayer, ASpriteNum, AType);
       end;
 
     Ord(SPR_ARM2): // Armor 2
       begin
-        if not P_GiveArmor(player, -1) then
-          P_GiveInventoryItem(player, sprnum, _type);
+        if not P_GiveArmor(APlayer, -1) then
+          P_GiveInventoryItem(APlayer, ASpriteNum, AType);
       end;
 
     Ord(SPR_COIN): // 1 Gold
       begin
-        P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+        P_GiveInventoryItem(APlayer, Ord(SPR_COIN), MT_MONY_1);
       end;
 
     Ord(SPR_CRED): // 10 Gold
       begin
-        for i := 0 to 9 do
-          P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+        for LIndex := 0 to 9 do
+          P_GiveInventoryItem(APlayer, Ord(SPR_COIN), MT_MONY_1);
       end;
 
     Ord(SPR_SACK): // 25 gold
       begin
-        for i := 0 to 24 do
-          P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+        for LIndex := 0 to 24 do
+          P_GiveInventoryItem(APlayer, Ord(SPR_COIN), MT_MONY_1);
       end;
 
     Ord(SPR_CHST): // 50 gold
       begin
-        for i := 0 to 49 do
-          P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+        for LIndex := 0 to 49 do
+          P_GiveInventoryItem(APlayer, Ord(SPR_COIN), MT_MONY_1);
       end; // haleyjd 20141215: missing break, caused Rowan to not take ring from you.
 
     Ord(SPR_BBOX): // Box of Bullets
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_bullets, 5) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_bullets, 5) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_BLIT): // Bullet Clip
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_bullets, 1) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_bullets, 1) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_PMAP): // Map powerup
       begin
-        if not TInterRoutines.P_GivePower(player, Ord(pw_allmap)) then
+        if not TInterRoutines.P_GivePower(APlayer, Ord(pw_allmap)) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
-        sound := Ord(sfx_yeah); // bluh-doop!
+        LSound := Ord(sfx_yeah); // bluh-doop!
       end;
 
     Ord(SPR_COMM): // Communicator
       begin
-        if not TInterRoutines.P_GivePower(player, Ord(pw_communicator)) then
+        if not TInterRoutines.P_GivePower(APlayer, Ord(pw_communicator)) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
-        sound := Ord(sfx_yeah); // bluh-doop!
+        LSound := Ord(sfx_yeah); // bluh-doop!
       end;
 
     Ord(SPR_MSSL): // Mini-missile
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_missiles, 1) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_missiles, 1) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_ROKT): // Crate of missiles
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_missiles, 5) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_missiles, 5) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_BRY1): // Battery cell
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_cell, 1) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_cell, 1) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_CPAC): // Cell pack
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_cell, 5) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_cell, 5) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_PQRL): // Poison bolts
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_poisonbolts, 5) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_poisonbolts, 5) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_XQRL): // Electric bolts
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_elecbolts, 5) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_elecbolts, 5) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_GRN1): // HE Grenades
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_hegrenades, 1) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_hegrenades, 1) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_GRN2): // WP Grenades
       begin
-        if not TInterRoutines.P_GiveAmmo(player, am_wpgrenades, 1) then
+        if not TInterRoutines.P_GiveAmmo(APlayer, am_wpgrenades, 1) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
       end;
 
     Ord(SPR_BKPK): // Backpack (aka Ammo Satchel)
       begin
-        if not player.backpack then
+        if not APlayer.backpack then
         begin
-            for i := 0 to Ord(NUMAMMO) - 1 do
-              player.maxammo[i] := player.maxammo[i] * 2;
+            for LIndex := 0 to Ord(NUMAMMO) - 1 do
+              APlayer.maxammo[LIndex] := APlayer.maxammo[LIndex] * 2;
 
-            player.backpack := true;
+            APlayer.backpack := true;
         end;
-        for i := 0 to Ord(NUMAMMO) - 1 do
-          TInterRoutines.P_GiveAmmo(player, ammotype_t(i), 1);
+        for LIndex := 0 to Ord(NUMAMMO) - 1 do
+          TInterRoutines.P_GiveAmmo(APlayer, ammotype_t(LIndex), 1);
       end;
 
     Ord(SPR_RIFL): // Assault Rifle
       begin
-        if player.weaponowned[Ord(wp_rifle)] then
+        if APlayer.weaponowned[Ord(wp_rifle)] then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        if not TInterRoutines.P_GiveWeapon(player, wp_rifle, false) then
+        if not TInterRoutines.P_GiveWeapon(APlayer, wp_rifle, false) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        sound := Ord(sfx_wpnup); // SHK-CHK!
+        LSound := Ord(sfx_wpnup); // SHK-CHK!
       end;
 
     Ord(SPR_FLAM): // Flamethrower
       begin
-        if player.weaponowned[Ord(wp_flame)] then
+        if APlayer.weaponowned[Ord(wp_flame)] then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        if not TInterRoutines.P_GiveWeapon(player, wp_flame, false) then
+        if not TInterRoutines.P_GiveWeapon(APlayer, wp_flame, false) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        sound := Ord(sfx_wpnup); // SHK-CHK!
+        LSound := Ord(sfx_wpnup); // SHK-CHK!
       end;
 
     Ord(SPR_MMSL): // Mini-missile Launcher
       begin
-        if player.weaponowned[Ord(wp_missile)] then
+        if APlayer.weaponowned[Ord(wp_missile)] then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        if not TInterRoutines.P_GiveWeapon(player, wp_missile, false) then
+        if not TInterRoutines.P_GiveWeapon(APlayer, wp_missile, false) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        sound := Ord(sfx_wpnup); // SHK-CHK!
+        LSound := Ord(sfx_wpnup); // SHK-CHK!
       end;
 
     Ord(SPR_TRPD): // Mauler
       begin
-        if player.weaponowned[Ord(wp_mauler)] then
+        if APlayer.weaponowned[Ord(wp_mauler)] then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        if not TInterRoutines.P_GiveWeapon(player, wp_mauler, false) then
+        if not TInterRoutines.P_GiveWeapon(APlayer, wp_mauler, false) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        sound := Ord(sfx_wpnup); // SHK-CHK!
+        LSound := Ord(sfx_wpnup); // SHK-CHK!
       end;
 
     Ord(SPR_CBOW): // Here's a crossbow. Just aim straight, and *SPLAT!*
       begin
-        if player.weaponowned[Ord(wp_elecbow)] then
+        if APlayer.weaponowned[Ord(wp_elecbow)] then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        if not TInterRoutines.P_GiveWeapon(player, wp_elecbow, false) then
+        if not TInterRoutines.P_GiveWeapon(APlayer, wp_elecbow, false) then
         begin
-          result := false;
+          Result := false;
           exit;
         end;
 
-        sound := Ord(sfx_wpnup); // SHK-CHK!
+        LSound := Ord(sfx_wpnup); // SHK-CHK!
       end;
 
     Ord(SPR_TOKN): // Miscellaneous items - These are determined by thingtype.
       begin
-        case _type of
+        case AType of
           MT_KEY_HAND: // Severed hand
             begin
-              TInterRoutines.P_GiveCard(player, key_SeveredHand);
+              TInterRoutines.P_GiveCard(APlayer, key_SeveredHand);
             end;
 
           MT_MONY_300: // 300 Gold (this is the only way to get it, in fact)
             begin
-              for i := 0 to 299 do
-                P_GiveInventoryItem(player, Ord(SPR_COIN), MT_MONY_1);
+              for LIndex := 0 to 299 do
+                P_GiveInventoryItem(APlayer, Ord(SPR_COIN), MT_MONY_1);
             end;
 
           MT_TOKEN_AMMO: // Ammo token - you get this from the Weapons Trainer
             begin
-              if player.ammo[Ord(am_bullets)] >= 50 then
+              if APlayer.ammo[Ord(am_bullets)] >= 50 then
               begin
-                result := false;
+                Result := false;
                 exit;
               end;
 
-              player.ammo[Ord(am_bullets)] := 50;
+              APlayer.ammo[Ord(am_bullets)] := 50;
             end;
 
           MT_TOKEN_HEALTH: // Health token - from the Front's doctor
             begin
-              if not P_GiveBody(player, healthamounts[Ord(TGameSession.GameSkill)]) then
+              if not P_GiveBody(APlayer, healthamounts[Ord(TGameSession.GameSkill)]) then
               begin
-                result := false;
+                Result := false;
                 exit;
               end;
             end;
 
           MT_TOKEN_ALARM: // Alarm token - particularly from the Oracle.
             begin
-              P_NoiseAlert(player.mo, player.mo);
+              P_NoiseAlert(APlayer.mo, APlayer.mo);
               TStrifeMonsterActions.A_AlertSpectreC(dialogtalker); // BUG: assumes in a dialog o_O
             end;
 
           MT_TOKEN_DOOR1: // Door special 1
             begin
-              junk.tag := 222;
-              TDoorRoutines.EV_DoDoor(@junk, vld_open);
+              LJunk.tag := 222;
+              TDoorRoutines.EV_DoDoor(@LJunk, vld_open);
             end;
 
           MT_TOKEN_PRISON_PASS: // Door special 1 - Prison pass
             begin
-              junk.tag := 223;
-              TDoorRoutines.EV_DoDoor(@junk, vld_open);
+              LJunk.tag := 223;
+              TDoorRoutines.EV_DoDoor(@LJunk, vld_open);
               if TGameSession.GameMap = 2 then // If on Tarnhill, give Prison pass object
-                  P_GiveInventoryItem(player, sprnum, _type);
+                  P_GiveInventoryItem(APlayer, ASpriteNum, AType);
             end;
 
           MT_TOKEN_SHOPCLOSE: // Door special 3 - "Shop close" - unused?
             begin
-              junk.tag := 222;
-              TDoorRoutines.EV_DoDoor(@junk, vld_close);
+              LJunk.tag := 222;
+              TDoorRoutines.EV_DoDoor(@LJunk, vld_close);
             end;
 
           MT_TOKEN_DOOR3: // Door special 4 (or 3? :P )
             begin
-              junk.tag := 224;
-              TDoorRoutines.EV_DoDoor(@junk, vld_close);
+              LJunk.tag := 224;
+              TDoorRoutines.EV_DoDoor(@LJunk, vld_close);
             end;
 
           MT_TOKEN_STAMINA: // Stamina upgrade
             begin
-              if player.stamina >= 100 then
+              if APlayer.stamina >= 100 then
               begin
-                result := false;
+                Result := false;
                 exit;
               end;
 
-              player.stamina := player.stamina + 10;
-              P_GiveBody(player, 200); // full healing
+              APlayer.stamina := APlayer.stamina + 10;
+              P_GiveBody(APlayer, 200); // full healing
             end;
 
           MT_TOKEN_NEW_ACCURACY: // Accuracy upgrade
             begin
-              if player.accuracy >= 100 then
+              if APlayer.accuracy >= 100 then
               begin
-                result := false;
+                Result := false;
                 exit;
               end;
 
-              player.accuracy := player.accuracy + 10;
+              APlayer.accuracy := APlayer.accuracy + 10;
             end;
 
           MT_SLIDESHOW: // Slideshow (start a finale)
             begin
               TGameSession.GameAction := ga_victory;
               if TGameSession.GameMap = 10 then
-                P_GiveItemToPlayer(player, Ord(SPR_TOKN), MT_TOKEN_QUEST17);
+                P_GiveItemToPlayer(APlayer, Ord(SPR_TOKN), MT_TOKEN_QUEST17);
             end;
 
         else // The default is to just give it as an inventory item.
           begin
-            P_GiveInventoryItem(player, sprnum, _type);
+            P_GiveInventoryItem(APlayer, ASpriteNum, AType);
           end;
         end;
       end;
 
     else // The ultimate default: Give it as an inventory item.
-      if not P_GiveInventoryItem(player, sprnum, _type) then
+      if not P_GiveInventoryItem(APlayer, ASpriteNum, AType) then
       begin
-        result := false;
+        Result := false;
         exit;
       end;
   end;
 
   // Play sound.
-  if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
-    TSoundRoutines.S_StartSound(nil, sound);
+  if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
+    TSoundRoutines.S_StartSound(nil, LSound);
 
-  result := true;
+  Result := true;
 end;
 
 //==============================================================================
@@ -1705,22 +1747,22 @@ end;
 // haleyjd 09/03/10: Removes needed items from the player's inventory.
 //
 //==============================================================================
-procedure P_TakeDialogItem(player: Pplayer_t; _type: integer; amount: integer);
+class procedure TDialogRoutines.P_TakeDialogItem(APlayer: Pplayer_t; AType: integer; AAmount: integer);
 var
-  i, j: integer;
+  LIndex, LSubIndex: integer;
 begin
-  if amount <= 0 then
+  if AAmount <= 0 then
     exit;
 
-  for i := 0 to player.numinventory - 1 do
+  for LIndex := 0 to APlayer.numinventory - 1 do
   begin
     // find a matching item
-    if _type <> player.inventory[i]._type then
+    if AType <> APlayer.inventory[LIndex]._type then
       continue;
 
     // if there is none left...
-    player.inventory[i].amount := player.inventory[i].amount - amount;
-    if player.inventory[i].amount < 1 then
+    APlayer.inventory[LIndex].amount := APlayer.inventory[LIndex].amount - AAmount;
+    if APlayer.inventory[LIndex].amount < 1 then
     begin
       // ...shift everything above it down
 
@@ -1729,26 +1771,26 @@ begin
       // least one less than the max # of slots, otherwise it
       // pulls in data from the following player_t fields:
       // st_update, numinventory, inventorycursor, accuracy, stamina
-      for j := i + 1 to player.numinventory do
-        player.inventory[j - 1] := player.inventory[j];
+      for LSubIndex := LIndex + 1 to APlayer.numinventory do
+        APlayer.inventory[LSubIndex - 1] := APlayer.inventory[LSubIndex];
 
       // blank the topmost slot
       // BUG: This will overwrite the aforementioned fields if
       // numinventory is equal to the number of slots!
       // STRIFE-TODO: Overflow emulation?
       // JVAL: fix this
-      if player.numinventory < NUMINVENTORY then
+      if APlayer.numinventory < NUMINVENTORY then
       begin
-        player.inventory[player.numinventory]._type := nummobjtypes;
-        player.inventory[player.numinventory].sprite := -1;
-        player.inventory[player.numinventory].amount := 0;
+        APlayer.inventory[APlayer.numinventory]._type := nummobjtypes;
+        APlayer.inventory[APlayer.numinventory].sprite := -1;
+        APlayer.inventory[APlayer.numinventory].amount := 0;
       end;
-      dec(player.numinventory);
+      dec(APlayer.numinventory);
 
       // update cursor position
-      if player.inventorycursor >= player.numinventory then
-        if player.inventorycursor > 0 then
-          dec(player.inventorycursor);
+      if APlayer.inventorycursor >= APlayer.numinventory then
+        if APlayer.inventorycursor > 0 then
+          dec(APlayer.inventorycursor);
     end;  // end if
 
     exit; // done!
@@ -1765,84 +1807,84 @@ end;
 // callback for all items in the dialogmenu structure.
 //
 //==============================================================================
-procedure P_DialogDoChoice(choice: integer);
+class procedure TDialogRoutines.P_DialogDoChoice(AChoice: integer);
 var
-  i, nextdialog: integer;
-  candochoice: boolean;
-  _message: string;
-  currentchoice: mapdlgchoice_p;
-  item: integer;
-  count: integer;
-  objective: integer;
+  LIndex, LNextDialog: integer;
+  LCanDoChoice: boolean;
+  LMessage: string;
+  LCurrentChoice: mapdlgchoice_p;
+  LItem: integer;
+  LCount: integer;
+  LObjective: integer;
 begin
-  nextdialog := 0;
-  candochoice := true;
-  _message := '';
+  LNextDialog := 0;
+  LCanDoChoice := true;
+  LMessage := '';
 
-  if choice = -1 then
-    choice := dialogmenu.numitems - 1;
+  if AChoice = -1 then
+    AChoice := dialogmenu.numitems - 1;
 
-  currentchoice := @currentdialog.choices[choice];
+  LCurrentChoice := @currentdialog.choices[AChoice];
 
   TSoundRoutines.S_StopSound(nil);
 
   // villsa 09/08/10: converted into for loop
-  for i := 0 to MDLG_MAXITEMS - 1 do
-    if P_PlayerHasItem(dialogplayer, mobjtype_t(currentchoice.needitems[i])) < currentchoice.needamounts[i] then
+  for LIndex := 0 to MDLG_MAXITEMS - 1 do
+    if P_PlayerHasItem(dialogplayer, mobjtype_t(LCurrentChoice.needitems[LIndex])) < LCurrentChoice.needamounts[LIndex] then
     begin
-      candochoice := false; // nope, missing something
+      LCanDoChoice := false; // nope, missing something
       break;
     end;
 
-  if (choice <> dialogmenu.numitems - 1) and candochoice then
+  if (AChoice <> dialogmenu.numitems - 1) and LCanDoChoice then
   begin
-    _message := PascalText(PAnsiChar(@currentchoice.txtok), SizeOf(currentchoice.txtok));
+    LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtok), SizeOf(LCurrentChoice.txtok));
     if Ord(dialogtalkerstates.yes) <> 0 then
       P_SetMobjState(dialogtalker, dialogtalkerstates.yes);
 
-    item := currentchoice.giveitem;
-    if (item < 0) or P_GiveItemToPlayer(dialogplayer, states[mobjinfo[item].spawnstate].sprite, mobjtype_t(item)) then
+    LItem := LCurrentChoice.giveitem;
+    if (LItem < 0) or P_GiveItemToPlayer(dialogplayer, states[mobjinfo[LItem].spawnstate].sprite, mobjtype_t(LItem)) then
     begin
       // if successful, take needed items
       // villsa 09/08/10: converted into for loop
-      for count := 0 to MDLG_MAXITEMS - 1 do
-        P_TakeDialogItem(dialogplayer, currentchoice.needitems[count], currentchoice.needamounts[count]);
+      for LCount := 0 to MDLG_MAXITEMS - 1 do
+        P_TakeDialogItem(dialogplayer, LCurrentChoice.needitems[LCount], LCurrentChoice.needamounts[LCount]);
     end
     else
-      _message := TDehMainRoutines.DEH_GetString('You seem to have enough!');
+      LMessage := TDehMainRoutines.DEH_GetString('You seem to have enough!');
 
     // store next dialog into the talking actor
-    nextdialog := currentchoice.next;
-    if nextdialog <> 0 then
-      dialogtalker.miscdata := abs(nextdialog);
+    LNextDialog := LCurrentChoice.next;
+    if LNextDialog <> 0 then
+      dialogtalker.miscdata := abs(LNextDialog);
   end
   else
   begin
     // not successful
-    _message := PascalText(PAnsiChar(@currentchoice.txtno), SizeOf(currentchoice.txtno));
+    LMessage := PascalText(PAnsiChar(@LCurrentChoice.txtno), SizeOf(LCurrentChoice.txtno));
     if Ord(dialogtalkerstates.no) <> 0 then
       P_SetMobjState(dialogtalker, dialogtalkerstates.no);
   end;
 
-  if choice <> dialogmenu.numitems - 1 then
+  if AChoice <> dialogmenu.numitems - 1 then
   begin
-    objective := currentchoice.objective;
-    if objective <> 0 then
-      mission_objective := TWadRoutines.W_TextLumpName('LOG' + itoa(objective));
+    LObjective := LCurrentChoice.objective;
+    if LObjective <> 0 then
+      mission_objective := TWadRoutines.W_TextLumpName('LOG' + itoa(LObjective));
     // haleyjd 20130301: v1.31 hack: if first char of message is a period,
     // clear the player's message. Is this actually used anywhere?
     if gameversion = exe_strife_1_31 then
-      if _message <> '' then
-        if _message[1] = '.' then
-          _message := '';
-    dialogplayer._message := ShortString(_message);
+      if LMessage <> '' then
+        if LMessage[1] = '.' then
+          LMessage := '';
+    dialogplayer._message := ShortString(LMessage);
   end;
 
   dialogtalker.angle := dialogtalkerangle;
   dialogplayer.st_update := true;
   TMenuRoutines.M_ClearMenus;
 
-  if (nextdialog >= 0) or (TGameSession.GameAction = ga_victory) then // Macil hack
+  if (LNextDialog >= 0) or (TGameSession.GameAction = ga_victory) then // Macil hack
     menuindialog := false
   else
     P_DialogStart(dialogplayer);
@@ -1855,14 +1897,14 @@ end;
 // This function is set as the drawer callback for the dialog menu.
 //
 //==============================================================================
-procedure P_DialogDrawer;
+class procedure TDialogRoutines.P_DialogDrawer;
 var
-  angle: angle_t;
-  i: integer;
-  y: integer;
-  height: integer;
-  finaly: integer;
-  choicetext: string;
+  LAngle: angle_t;
+  LIndex: integer;
+  LY: integer;
+  LHeight: integer;
+  LFinalY: integer;
+  LChoiceText: string;
 begin
   MT_ZeroMemory(screens[SCN_TMP], 320 * 200);
   // Run down bonuscount faster than usual so that flashes from being given
@@ -1874,15 +1916,15 @@ begin
       dialogplayer.bonuscount := 0;
   end;
 
-  angle := TRendererMain.R_PointToAngle2(dialogplayer.mo.x,
+  LAngle := TRendererMain.R_PointToAngle2(dialogplayer.mo.x,
                            dialogplayer.mo.y,
                            dialogtalker.x,
                            dialogtalker.y);
-  angle := angle - dialogplayer.mo.angle;
+  LAngle := LAngle - dialogplayer.mo.angle;
 
   // Dismiss the dialog if the player is out of alignment, or the thing he was
   // talking to is now engaged in battle.
-  if ((angle > ANG45) and (angle < (ANG270 + ANG45))) or
+  if ((LAngle > ANG45) and (LAngle < (ANG270 + ANG45))) or
      ((dialogtalker.flags and MF_NODIALOG) <> 0) then
     P_DialogDoChoice(dialogmenu.numitems - 1);
 
@@ -1905,39 +1947,39 @@ begin
 
     // draw character name
     TMenuRoutines.M_WriteText(12, 18, dialogname);
-    y := 28;
+    LY := 28;
 
     // show text (optional for dialogs with voices)
     if dialogshowtext or (currentdialog.voice[0] = #0) then
-      y := TMenuRoutines.M_WriteText(20, 28, dialogtext).y;
+      LY := TMenuRoutines.M_WriteText(20, 28, dialogtext).y;
 
-    height := 20 * dialogmenu.numitems;
+    LHeight := 20 * dialogmenu.numitems;
 
-    finaly := 175 - height;     // preferred height
-    if y > finaly then
-      finaly := 199 - height; // height it will bump down to if necessary.
+    LFinalY := 175 - LHeight;     // preferred height
+    if LY > LFinalY then
+      LFinalY := 199 - LHeight; // height it will bump down to if necessary.
 
     // draw divider
-    TMenuRoutines.M_WriteText(42, finaly - 6, TDehMainRoutines.DEH_GetString('______________________________'));
+    TMenuRoutines.M_WriteText(42, LFinalY - 6, TDehMainRoutines.DEH_GetString('______________________________'));
 
-    dialogmenu.y := finaly + 6;
-    y := 0;
+    dialogmenu.y := LFinalY + 6;
+    LY := 0;
 
     // draw the menu items
-    for i := 0 to dialogmenu.numitems - 2 do
+    for LIndex := 0 to dialogmenu.numitems - 2 do
     begin
-      choicetext := itoa(i + 1) + ') ' + PascalText(currentdialog.choices[i].txt, SizeOf(currentdialog.choices[i].txt));
+      LChoiceText := itoa(LIndex + 1) + ') ' + PascalText(currentdialog.choices[LIndex].txt, SizeOf(currentdialog.choices[LIndex].txt));
 
       // alternate text for items that need money
-      if currentdialog.choices[i].needamounts[0] > 0 then
-        choicetext := choicetext + ' for ' + itoa(currentdialog.choices[i].needamounts[0]);
+      if currentdialog.choices[LIndex].needamounts[0] > 0 then
+        LChoiceText := LChoiceText + ' for ' + itoa(currentdialog.choices[LIndex].needamounts[0]);
 
-      TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + y, choicetext);
-      y := y + 19;
+      TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + LY, LChoiceText);
+      LY := LY + 19;
     end;
 
     // draw the final item for dismissing the dialog
-    TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + y, dialoglastmsgbuffer);
+    TMenuRoutines.M_WriteText(dialogmenu.x, dialogmenu.y + 3 + LY, dialoglastmsgbuffer);
   end;
   V_CopyRectTransparent(0, 0, SCN_TMP, 320, 200, 0, 0, SCN_FG, true);
 end;
@@ -1950,7 +1992,7 @@ end;
 // haleyjd 09/13/10: This is a hack used by the finale system.
 //
 //==============================================================================
-procedure P_DialogStartP1;
+class procedure TDialogRoutines.P_DialogStartP1;
 begin
   P_DialogStart(@TGameSession.Players[0]);
 end;
@@ -1962,28 +2004,28 @@ end;
 // villsa [STRIFE] New function
 //
 //==============================================================================
-procedure P_DialogStart(player: Pplayer_t);
+class procedure TDialogRoutines.P_DialogStart(APlayer: Pplayer_t);
 var
-  i: integer;
-  pic: integer;
-  rnd: integer;
-  byetext: string;
-  jumptoconv: integer;
-  stmp: string;
+  LIndex: integer;
+  LPic: integer;
+  LRandom: integer;
+  LByeText: string;
+  LJumpToConv: integer;
+  LText: string;
 begin
   if menuactive or TGameSession.NetGame then
     exit;
 
   // are we facing towards our NPC?
-  P_AimLineAttack(player.mo, player.mo.angle, (128 * FRACUNIT));
-  if TMapAim.LineTarget = nil then
+  P_AimLineAttack(APlayer.mo, APlayer.mo.angle, (128 * FRACUNIT));
+  if not Assigned(TMapAim.LineTarget) then
   begin
-    P_AimLineAttack(player.mo, player.mo.angle + (ANG90 div 16), (128 * FRACUNIT));
-    if TMapAim.LineTarget = nil then
-      P_AimLineAttack(player.mo, player.mo.angle - (ANG90 div 16), (128 * FRACUNIT));
+    P_AimLineAttack(APlayer.mo, APlayer.mo.angle + (ANG90 div 16), (128 * FRACUNIT));
+    if not Assigned(TMapAim.LineTarget) then
+      P_AimLineAttack(APlayer.mo, APlayer.mo.angle - (ANG90 div 16), (128 * FRACUNIT));
   end;
 
-  if TMapAim.LineTarget = nil then
+  if not Assigned(TMapAim.LineTarget) then
     exit;
 
   // already in combat, can't talk to it
@@ -1992,13 +2034,13 @@ begin
 
   // set pointer to the character talking
   dialogtalker := TMapAim.LineTarget;
-  player.lastdialogtalker := dialogtalker;
+  APlayer.lastdialogtalker := dialogtalker;
 
   // play a sound
-  if player = @TGameSession.Players[TGameSession.ConsolePlayer] then
+  if APlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
     TSoundRoutines.S_StartSound(nil, Ord(sfx_radio));
 
-  TMapAim.LineTarget.target := player.mo;           // target the player
+  TMapAim.LineTarget.target := APlayer.mo;           // target the player
   dialogtalker.reactiontime := 2;           // set reactiontime
   dialogtalkerangle := dialogtalker.angle;  // remember original angle
 
@@ -2007,46 +2049,46 @@ begin
 
   // face towards NPC's direction
   // JVAL: use DelphiDoom's P_PlayerFaceMobj function, turn towards dialogtalker in half second
-  P_PlayerFaceMobj(player, dialogtalker, TICRATE div 2);
+  P_PlayerFaceMobj(APlayer, dialogtalker, TICRATE div 2);
 
-  player.nextfire := TTickState.LevelTime + TICRATE div 2;
+  APlayer.nextfire := TTickState.LevelTime + TICRATE div 2;
 
   // set pointer to player talking
-  dialogplayer := player;
+  dialogplayer := APlayer;
 
   // haleyjd 09/08/10: get any stored dialog state from this object
-  jumptoconv := TMapAim.LineTarget.miscdata;
+  LJumpToConv := TMapAim.LineTarget.miscdata;
 
   // check item requirements
   while true do
   begin
-    currentdialog := P_DialogFind(mobjtype_t(TMapAim.LineTarget._type), jumptoconv);
+    currentdialog := P_DialogFind(mobjtype_t(TMapAim.LineTarget._type), LJumpToConv);
 
     // dialog's jumptoconv equal to 0? There's nothing to jump to.
     if currentdialog.jumptoconv = 0 then
       break;
 
     // villsa 09/08/10: converted into for loop
-    i := 0;
-    while i < MDLG_MAXITEMS do
+    LIndex := 0;
+    while LIndex < MDLG_MAXITEMS do
     begin
       // if the item is non-zero, the player must have at least one in his
       // or her inventory
-      if (currentdialog.checkitem[i] <> 0) and
-         (P_PlayerHasItem(dialogplayer, mobjtype_t(currentdialog.checkitem[i])) < 1) then
+      if (currentdialog.checkitem[LIndex] <> 0) and
+         (P_PlayerHasItem(dialogplayer, mobjtype_t(currentdialog.checkitem[LIndex])) < 1) then
         break;
-      inc(i);
+      inc(LIndex);
     end;
 
-    if i < MDLG_MAXITEMS then // didn't find them all? this is our dialog!
+    if LIndex < MDLG_MAXITEMS then // didn't find them all? this is our dialog!
       break;
 
-    jumptoconv := currentdialog.jumptoconv;
+    LJumpToConv := currentdialog.jumptoconv;
   end;
 
-  stmp := PascalText(PAnsiChar(@currentdialog.txt), SizeOf(currentdialog.txt));
-  stmp := P_DialogGetMsg(stmp);
-  dialogtext := TMenuRoutines.M_DialogDimMsg(20, 28, stmp, false);
+  LText := PascalText(PAnsiChar(@currentdialog.txt), SizeOf(currentdialog.txt));
+  LText := P_DialogGetMsg(LText);
+  dialogtext := TMenuRoutines.M_DialogDimMsg(20, 28, LText, false);
 
   // get states
   dialogtalkerstates := P_DialogGetStates(mobjtype_t(TMapAim.LineTarget._type));
@@ -2068,18 +2110,18 @@ begin
   end;
 
   // setup number of choices to choose from
-  i := 0;
-  while i < MDLG_MAXCHOICES do
+  LIndex := 0;
+  while LIndex < MDLG_MAXCHOICES do
   begin
-    if currentdialog.choices[i].giveitem = 0 then
+    if currentdialog.choices[LIndex].giveitem = 0 then
       break;
-    inc(i);
+    inc(LIndex);
   end;
 
   // set number of choices to menu
-  dialogmenu.numitems := i + 1;
+  dialogmenu.numitems := LIndex + 1;
 
-  rnd := M_Random mod 3;
+  LRandom := M_Random mod 3;
 
   // setup dialog menu
   TMenuRoutines.M_StartControlPanel;
@@ -2088,29 +2130,29 @@ begin
   menupausetime := TGameSession.GameTic + 17;
   currentMenu := @dialogmenu;
 
-  if i >= dialogmenu.lastOn then
+  if LIndex >= dialogmenu.lastOn then
     itemOn := dialogmenu.lastOn
   else
     itemOn := 0;
 
   // get backdrop
-  pic := TWadRoutines.W_CheckNumForName(string(currentdialog.backpic));
-  dialogbgpiclumpnum := pic;
-  if pic <> -1 then
-    V_DrawPatch(0, 0, SCN_TMP, pic, false);
+  LPic := TWadRoutines.W_CheckNumForName(string(currentdialog.backpic));
+  dialogbgpiclumpnum := LPic;
+  if LPic <> -1 then
+    V_DrawPatch(0, 0, SCN_TMP, LPic, false);
 
   // get voice
   TSoundRoutines.S_StartVoice(PascalText(PAnsiChar(@currentdialog.voice), SizeOf(currentdialog.voice)));
 
   // get bye text
-  if rnd = 2 then
-    byetext := TDehMainRoutines.DEH_GetString('BYE!')
-  else if rnd = 1 then
-    byetext := TDehMainRoutines.DEH_GetString('Thanks, Bye!')
+  if LRandom = 2 then
+    LByeText := TDehMainRoutines.DEH_GetString('BYE!')
+  else if LRandom = 1 then
+    LByeText := TDehMainRoutines.DEH_GetString('Thanks, Bye!')
   else
-    byetext := TDehMainRoutines.DEH_GetString('See you later!');
+    LByeText := TDehMainRoutines.DEH_GetString('See you later!');
 
-  sprintf(dialoglastmsgbuffer, '%d) %s', [i + 1, byetext]);
+  sprintf(dialoglastmsgbuffer, '%d) %s', [LIndex + 1, LByeText]);
 end;
 
 //==============================================================================
@@ -2118,21 +2160,21 @@ end;
 // M_InitDialogs
 //
 //==============================================================================
-procedure M_InitDialogs;
+class procedure TDialogRoutines.M_InitDialogs;
 var
-  i: integer;
-  pmi: Pmenuitem_t;
+  LIndex: integer;
+  LMenuItem: Pmenuitem_t;
 begin
-  pmi := @dialogmenuitems[0];
-  for i := 0 to NUMDIALOGMENUITEMS - 1 do
+  LMenuItem := @dialogmenuitems[0];
+  for LIndex := 0 to NUMDIALOGMENUITEMS - 1 do
   begin
-    pmi.status := 1;
-    pmi.name := '/';
-    pmi.cmd := '';
-    pmi.routine := @P_DialogDoChoice;
-    pmi.pBoolVal := nil;
-    pmi.alphaKey := itoa(i)[1];
-    inc(pmi);
+    LMenuItem.status := 1;
+    LMenuItem.name := '/';
+    LMenuItem.cmd := '';
+    LMenuItem.routine := @P_DialogDoChoice;
+    LMenuItem.pBoolVal := nil;
+    LMenuItem.alphaKey := itoa(LIndex)[1];
+    inc(LMenuItem);
   end;
 
   dialogmenu.numitems := NUMDIALOGMENUITEMS;
@@ -2143,6 +2185,56 @@ begin
   dialogmenu.y := 75;
   dialogmenu.lastOn := 0;
   dialogmenu.itemheight := 19; // LINEHEIGHT;
+end;
+
+procedure P_GiveObjective(const ALumpName: string; const AMinLumpNum: integer);
+begin
+  TDialogRoutines.P_GiveObjective(ALumpName, AMinLumpNum);
+end;
+
+procedure P_GiveVoiceObjective(const AVoice, ALog: string; const AMinLumpNum: integer);
+begin
+  TDialogRoutines.P_GiveVoiceObjective(AVoice, ALog, AMinLumpNum);
+end;
+
+procedure P_DialogLoad;
+begin
+  TDialogRoutines.P_DialogLoad;
+end;
+
+function P_PlayerHasItem(APlayer: Pplayer_t; AType: mobjtype_t): integer;
+begin
+  Result := TDialogRoutines.P_PlayerHasItem(APlayer, AType);
+end;
+
+function P_DialogFind(AType: mobjtype_t; AJumpToConv: integer): mapdialog_p;
+begin
+  Result := TDialogRoutines.P_DialogFind(AType, AJumpToConv);
+end;
+
+function P_GiveInventoryItem(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
+begin
+  Result := TDialogRoutines.P_GiveInventoryItem(APlayer, ASpriteNum, AType);
+end;
+
+function P_GiveItemToPlayer(APlayer: Pplayer_t; ASpriteNum: integer; AType: mobjtype_t): boolean;
+begin
+  Result := TDialogRoutines.P_GiveItemToPlayer(APlayer, ASpriteNum, AType);
+end;
+
+procedure P_DialogStartP1;
+begin
+  TDialogRoutines.P_DialogStartP1;
+end;
+
+procedure P_DialogStart(APlayer: Pplayer_t);
+begin
+  TDialogRoutines.P_DialogStart(APlayer);
+end;
+
+procedure M_InitDialogs;
+begin
+  TDialogRoutines.M_InitDialogs;
 end;
 
 end.

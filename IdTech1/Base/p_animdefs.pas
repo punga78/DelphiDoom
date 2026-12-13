@@ -27,9 +27,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_animdefs;
+{$I Doom32.inc}
 
 interface
 
@@ -52,13 +51,13 @@ const
 // TYPES -------------------------------------------------------------------
 
 type
-  frameDef_t = record
+  frameDef_t = record // stile-ok: S05, S06 record storico del motore
     index: integer;
     tics: integer;
   end;
   PframeDef_t = ^frameDef_t;
 
-  animDef_t = record
+  animDef_t = record // stile-ok: S05, S06 record storico del motore
     _type: integer;
     index: integer;
     tics: integer;
@@ -77,6 +76,17 @@ var
   FrameDefs: array[0..MAX_FRAME_DEFS - 1] of frameDef_t;
   AnimDefCount: integer;
 
+type
+  /// <summary>
+  ///   The routines of the unit p_animdefs as static methods with the names of the old free routines (issue #266): no virtual
+  ///   call and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  TAnimDefsRoutines = class sealed // stile-ok: S05 la unit tiene i record storici
+  public
+    /// <summary>Plays one tic of the animated flats and textures of ANIMDEFS</summary>
+    class procedure P_AnimateSurfaces; static;
+  end;
+
 implementation
 
 uses
@@ -90,38 +100,43 @@ uses
 //==========================================================================
 //
 //==============================================================================
-procedure P_AnimateSurfaces;
+class procedure TAnimDefsRoutines.P_AnimateSurfaces;
 var
-  i: integer;
-  ad: PanimDef_t;
+  LIndex: integer;
+  LAnim: PanimDef_t;
 begin
   // Animate flats and textures
-  for i := 0 to AnimDefCount - 1 do
+  for LIndex := 0 to AnimDefCount - 1 do
   begin
-    ad := @AnimDefs[i];
-    dec(ad.tics);
-    if ad.tics = 0 then
+    LAnim := @AnimDefs[LIndex];
+    dec(LAnim.tics);
+    if LAnim.tics = 0 then
     begin
-      if ad.currentFrameDef = ad.endFrameDef then
-        ad.currentFrameDef := ad.startFrameDef
+      if LAnim.currentFrameDef = LAnim.endFrameDef then
+        LAnim.currentFrameDef := LAnim.startFrameDef
       else
-        inc(ad.currentFrameDef);
-      ad.tics := FrameDefs[ad.currentFrameDef].tics;
-      if ad.tics > 255 then
+        inc(LAnim.currentFrameDef);
+      LAnim.tics := FrameDefs[LAnim.currentFrameDef].tics;
+      if LAnim.tics > 255 then
       begin // Random tics
-        ad.tics := _SHR(ad.tics, 16) + P_Random mod _SHR(ad.tics and $ff00, 8);
+        LAnim.tics := _SHR(LAnim.tics, 16) + P_Random mod _SHR(LAnim.tics and $ff00, 8);
       end;
-      if ad._type = ANIM_FLAT then
+      if LAnim._type = ANIM_FLAT then
       begin
-        flats[ad.index].translation := FrameDefs[ad.currentFrameDef].index; // JVAL SOS
+        flats[LAnim.index].translation := FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
       end
       else
       begin // Texture
-        texturetranslation[ad.index] := FrameDefs[ad.currentFrameDef].index;
+        texturetranslation[LAnim.index] := FrameDefs[LAnim.currentFrameDef].index;
       end;
     end;
   end;
 
+end;
+
+procedure P_AnimateSurfaces;
+begin
+  TAnimDefsRoutines.P_AnimateSurfaces;
 end;
 
 end.

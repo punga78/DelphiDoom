@@ -25,9 +25,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_ambient;
+{$I Doom32.inc}
 
 interface
 
@@ -43,7 +42,7 @@ procedure P_InitAmbientSound;
 // P_AddAmbientSfx
 //
 //==============================================================================
-procedure P_AddAmbientSfx(const sequence: integer);
+procedure P_AddAmbientSfx(const ASequence: integer);
 
 //==============================================================================
 //
@@ -51,6 +50,21 @@ procedure P_AddAmbientSfx(const sequence: integer);
 //
 //==============================================================================
 procedure P_AmbientSound;
+
+type
+  /// <summary>
+  ///   The ambient sounds of Heretic as static methods with the names of the old free routines (issue #266): no virtual call
+  ///   and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  TAmbientSoundRoutines = class sealed
+  public
+    /// <summary>Clears the ambient sequences of the level</summary>
+    class procedure P_InitAmbientSound; static;
+    /// <summary>Adds an ambient sequence found in the things of the level</summary>
+    class procedure P_AddAmbientSfx(const ASequence: integer); static;
+    /// <summary>Plays one tic of the ambient sounds of the level</summary>
+    class procedure P_AmbientSound; static;
+  end;
 
 implementation
 
@@ -328,7 +342,7 @@ var
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-procedure P_InitAmbientSound;
+class procedure TAmbientSoundRoutines.P_InitAmbientSound;
 begin
   AmbSfxCount := 0;
   AmbSfxVolume := 0;
@@ -356,7 +370,7 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-procedure P_AddAmbientSfx(const sequence: integer);
+class procedure TAmbientSoundRoutines.P_AddAmbientSfx(const ASequence: integer);
 begin
   if AmbSfxCount = MAX_AMBIENT_SFX then
   begin
@@ -364,7 +378,7 @@ begin
     exit;
   end;
 
-  LevelAmbientSfx[AmbSfxCount] := AmbientSfx[sequence];
+  LevelAmbientSfx[AmbSfxCount] := AmbientSfx[ASequence];
   inc(AmbSfxCount);
 end;
 
@@ -377,11 +391,11 @@ end;
 //----------------------------------------------------------------------------
 //
 //==============================================================================
-procedure P_AmbientSound;
+class procedure TAmbientSoundRoutines.P_AmbientSound;
 var
-  cmd: integer;
-  sound: integer;
-  done: boolean;
+  LCommand: integer;
+  LSound: integer;
+  LDone: boolean;
 begin
   if AmbSfxCount = 0 then // No ambient sound sequences on current level
     exit;
@@ -390,12 +404,12 @@ begin
   if AmbSfxTics <> 0 then
     exit;
 
-  done := false;
+  LDone := false;
 
   repeat
-    cmd := AmbSfxPtr^;
+    LCommand := AmbSfxPtr^;
     inc(AmbSfxPtr);
-    case cmd of
+    case LCommand of
       Ord(afxcmd_play):
         begin
           AmbSfxVolume := P_Random div 4;
@@ -404,15 +418,15 @@ begin
         end;
       Ord(afxcmd_playabsvol):
         begin
-          sound := AmbSfxPtr^;
+          LSound := AmbSfxPtr^;
           inc(AmbSfxPtr);
           AmbSfxVolume := AmbSfxPtr^;
           inc(AmbSfxPtr);
-          TSoundRoutines.S_StartSoundAtVolume(nil, sound, AmbSfxVolume);
+          TSoundRoutines.S_StartSoundAtVolume(nil, LSound, AmbSfxVolume);
         end;
       Ord(afxcmd_playrelvol):
         begin
-          sound := AmbSfxPtr^;
+          LSound := AmbSfxPtr^;
           inc(AmbSfxPtr);
           AmbSfxVolume := AmbSfxVolume + AmbSfxPtr^;
           inc(AmbSfxPtr);
@@ -420,30 +434,45 @@ begin
             AmbSfxVolume := 0
           else if AmbSfxVolume > 127 then
             AmbSfxVolume := 127;
-          TSoundRoutines.S_StartSoundAtVolume(nil, sound, AmbSfxVolume);
+          TSoundRoutines.S_StartSoundAtVolume(nil, LSound, AmbSfxVolume);
         end;
       Ord(afxcmd_delay):
         begin
           AmbSfxTics := AmbSfxPtr^;
           inc(AmbSfxPtr);
-          done := true;
+          LDone := true;
         end;
       Ord(afxcmd_delayrand):
         begin
           AmbSfxTics := P_Random and AmbSfxPtr^;
           inc(AmbSfxPtr);
-          done := true;
+          LDone := true;
         end;
       Ord(afxcmd_end):
         begin
           AmbSfxTics := 6 * TICRATE + P_Random;
           AmbSfxPtr := @LevelAmbientSfx[P_Random mod AmbSfxCount][0];
-          done := true;
+          LDone := true;
         end;
       else
-        I_Error('P_AmbientSound(): Unknown afxcmd %d', [cmd]);
+        I_Error('P_AmbientSound(): Unknown afxcmd %d', [LCommand]);
     end;
-  until done;
+  until LDone;
+end;
+
+procedure P_InitAmbientSound;
+begin
+  TAmbientSoundRoutines.P_InitAmbientSound;
+end;
+
+procedure P_AddAmbientSfx(const ASequence: integer);
+begin
+  TAmbientSoundRoutines.P_AddAmbientSfx(ASequence);
+end;
+
+procedure P_AmbientSound;
+begin
+  TAmbientSoundRoutines.P_AmbientSound;
 end;
 
 end.

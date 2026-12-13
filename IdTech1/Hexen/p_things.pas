@@ -25,15 +25,15 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_things;
+{$I Doom32.inc}
 
 interface
 
 uses
   d_delphi,
-  info_h;
+  info_h,
+  p_mobj_h;
 
 const
   TranslateThingType: array[0..108] of mobjtype_t = (
@@ -153,42 +153,68 @@ const
 // EVH_ThingActivate
 //
 //==============================================================================
-function EVH_ThingActivate(tid: integer): boolean;
+function EVH_ThingActivate(ATid: integer): boolean;
 
 //==============================================================================
 //
 // EVH_ThingDeactivate
 //
 //==============================================================================
-function EVH_ThingDeactivate(tid: integer): boolean;
+function EVH_ThingDeactivate(ATid: integer): boolean;
 
 //==============================================================================
 //
 // EVH_ThingRemove
 //
 //==============================================================================
-function EVH_ThingRemove(tid: integer): boolean;
+function EVH_ThingRemove(ATid: integer): boolean;
 
 //==============================================================================
 //
 // EVH_ThingDestroy
 //
 //==============================================================================
-function EVH_ThingDestroy(tid: integer): boolean;
+function EVH_ThingDestroy(ATid: integer): boolean;
 
 //==============================================================================
 //
 // EVH_ThingProjectile
 //
 //==============================================================================
-function EVH_ThingProjectile(args: PByteArray; gravity: boolean): boolean;
+function EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean;
 
 //==============================================================================
 //
 // EVH_ThingSpawn
 //
 //==============================================================================
-function EVH_ThingSpawn(args: PByteArray; fog: boolean): boolean;
+function EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean;
+
+type
+  /// <summary>
+  ///   The thing specials of Hexen as static methods with the names of the old free routines (issue #266): no virtual call
+  ///   and no interface. The old names stay in the interface as delegates
+  /// </summary>
+  THexenThingRoutines = class sealed
+  strict private
+    /// <summary>Activates a single thing</summary>
+    class function P_ActivateThing(AMobj: Pmobj_t): boolean; static;
+    /// <summary>Deactivates a single thing</summary>
+    class function P_DeactivateThing(AMobj: Pmobj_t): boolean; static;
+  public
+    /// <summary>Fires a missile from every thing with the given TID</summary>
+    class function EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean; static;
+    /// <summary>Spawns a thing at every thing with the given TID</summary>
+    class function EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean; static;
+    /// <summary>Activates the things with the given TID</summary>
+    class function EVH_ThingActivate(ATid: integer): boolean; static;
+    /// <summary>Deactivates the things with the given TID</summary>
+    class function EVH_ThingDeactivate(ATid: integer): boolean; static;
+    /// <summary>Removes the things with the given TID</summary>
+    class function EVH_ThingRemove(ATid: integer): boolean; static;
+    /// <summary>Destroys the shootable things with the given TID</summary>
+    class function EVH_ThingDestroy(ATid: integer): boolean; static;
+  end;
 
 implementation
 
@@ -199,7 +225,6 @@ uses
   m_fixed,
   p_mobj,
   DelphiDoom.Engine.World.MobjRules,
-  p_mobj_h,
   p_sounds,
   p_map,
   p_inter,
@@ -213,49 +238,49 @@ uses
 // EVH_ThingProjectile
 //
 //==============================================================================
-function EVH_ThingProjectile(args: PByteArray; gravity: boolean): boolean;
+class function THexenThingRoutines.EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean;
 var
-  tid: integer;
-  angle: angle_t;
-  fineAngle: integer;
-  speed: fixed_t;
-  vspeed: fixed_t;
-  moType: mobjtype_t;
-  mobj: Pmobj_t;
-  newMobj: Pmobj_t;
-  searcher: integer;
+  LTid: integer;
+  LAngle: angle_t;
+  LFineAngle: integer;
+  LSpeed: fixed_t;
+  LVerticalSpeed: fixed_t;
+  LMobjType: mobjtype_t;
+  LMobj: Pmobj_t;
+  LNewMobj: Pmobj_t;
+  LSearcher: integer;
 begin
-  result := false;
-  searcher := -1;
-  tid := args[0];
-  moType := TranslateThingType[args[1]];
-  if TGameSession.NoMonsters and (mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
+  Result := false;
+  LSearcher := -1;
+  LTid := AArgs[0];
+  LMobjType := TranslateThingType[AArgs[1]];
+  if TGameSession.NoMonsters and (mobjinfo[Ord(LMobjType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
 
-  angle := args[2] * $1000000;
-  fineAngle := angle shr ANGLETOFINESHIFT;
-  speed := args[3] * 8192;
-  vspeed := args[4] * 8192;
-  while P_FindMobjFromTID(tid, @searcher, mobj) <> nil do
+  LAngle := AArgs[2] * $1000000;
+  LFineAngle := LAngle shr ANGLETOFINESHIFT;
+  LSpeed := AArgs[3] * 8192;
+  LVerticalSpeed := AArgs[4] * 8192;
+  while P_FindMobjFromTID(LTid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
   begin
-    newMobj := P_SpawnMobj(mobj.x, mobj.y, mobj.z, Ord(moType));
-    A_SeeSound(newMobj, newMobj);
-    newMobj.target := mobj; // Originator
-    newMobj.angle := angle;
-    newMobj.momx := FixedMul(speed, finecosine[fineAngle]);
-    newMobj.momy := FixedMul(speed, finesine[fineAngle]);
-    newMobj.momz := vspeed;
-    newMobj.flags2 := newMobj.flags2 or MF2_DROPPED; // Don't respawn
-    if gravity then
+    LNewMobj := P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z, Ord(LMobjType));
+    A_SeeSound(LNewMobj, LNewMobj);
+    LNewMobj.target := LMobj; // Originator
+    LNewMobj.angle := LAngle;
+    LNewMobj.momx := FixedMul(LSpeed, finecosine[LFineAngle]);
+    LNewMobj.momy := FixedMul(LSpeed, finesine[LFineAngle]);
+    LNewMobj.momz := LVerticalSpeed;
+    LNewMobj.flags2 := LNewMobj.flags2 or MF2_DROPPED; // Don't respawn
+    if AGravity then
     begin
-      newMobj.flags := newMobj.flags and not MF_NOGRAVITY;
-      newMobj.flags2 := newMobj.flags2 or MF2_LOGRAV;
-      newMobj.flags_ex := newMobj.flags_ex or MF_EX_LOWGRAVITY;
+      LNewMobj.flags := LNewMobj.flags and not MF_NOGRAVITY;
+      LNewMobj.flags2 := LNewMobj.flags2 or MF2_LOGRAV;
+      LNewMobj.flags_ex := LNewMobj.flags_ex or MF_EX_LOWGRAVITY;
     end;
-    if P_CheckMissileSpawn(newMobj) then
-      result := true;
+    if P_CheckMissileSpawn(LNewMobj) then
+      Result := true;
   end;
 end;
 
@@ -264,50 +289,50 @@ end;
 // EVH_ThingSpawn
 //
 //==============================================================================
-function EVH_ThingSpawn(args: PByteArray; fog: boolean): boolean;
+class function THexenThingRoutines.EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean;
 var
-  tid: integer;
-  angle: angle_t;
-  mobj: Pmobj_t;
-  newMobj: Pmobj_t;
-  fogMobj: Pmobj_t;
-  moType: mobjtype_t;
-  searcher: integer;
-  z: fixed_t;
+  LTid: integer;
+  LAngle: angle_t;
+  LMobj: Pmobj_t;
+  LNewMobj: Pmobj_t;
+  LFogMobj: Pmobj_t;
+  LMobjType: mobjtype_t;
+  LSearcher: integer;
+  LZ: fixed_t;
 begin
-  result := false;
-  searcher := -1;
-  tid := args[0];
-  moType := TranslateThingType[args[1]];
-  if TGameSession.NoMonsters and (mobjinfo[Ord(moType)].flags and MF_COUNTKILL <> 0) then
+  Result := false;
+  LSearcher := -1;
+  LTid := AArgs[0];
+  LMobjType := TranslateThingType[AArgs[1]];
+  if TGameSession.NoMonsters and (mobjinfo[Ord(LMobjType)].flags and MF_COUNTKILL <> 0) then
   begin // Don't spawn monsters if -nomonsters
     exit;
   end;
 
-  angle := args[2] * $1000000;
-  while P_FindMobjFromTID(tid, @searcher, mobj) <> nil do
+  LAngle := AArgs[2] * $1000000;
+  while P_FindMobjFromTID(LTid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
   begin
-    if (mobjinfo[Ord(moType)].flags2 and MF2_FLOATBOB <> 0) or (mobjinfo[Ord(moType)].flags_ex and MF_EX_FLOATBOB <> 0) then
-      z := mobj.z - mobj.floorz
+    if (mobjinfo[Ord(LMobjType)].flags2 and MF2_FLOATBOB <> 0) or (mobjinfo[Ord(LMobjType)].flags_ex and MF_EX_FLOATBOB <> 0) then
+      LZ := LMobj.z - LMobj.floorz
     else
-      z := mobj.z;
-    newMobj := P_SpawnMobj(mobj.x, mobj.y, z, Ord(moType));
-    if not P_TestMobjLocation(newMobj) then
+      LZ := LMobj.z;
+    LNewMobj := P_SpawnMobj(LMobj.x, LMobj.y, LZ, Ord(LMobjType));
+    if not P_TestMobjLocation(LNewMobj) then
     begin // Didn't fit
-      P_RemoveMobj(newMobj);
+      P_RemoveMobj(LNewMobj);
     end
     else
     begin
-      newMobj.angle := angle;
-      if fog then
+      LNewMobj.angle := LAngle;
+      if AFog then
       begin
-        fogMobj := P_SpawnMobj(mobj.x, mobj.y, mobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
-        TSoundRoutines.S_StartSound(fogMobj, Ord(SFX_TELEPORT));
+        LFogMobj := P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z + TELEFOGHEIGHT, Ord(MT_TFOG));
+        TSoundRoutines.S_StartSound(LFogMobj, Ord(SFX_TELEPORT));
       end;
-      newMobj.flags2 := newMobj.flags2 or MF2_DROPPED; // Don't respawn
-      if (newMobj.flags2 and MF2_FLOATBOB <> 0) or (newMobj.flags_ex and MF_EX_FLOATBOB <> 0) then
-        newMobj.special1 := newMobj.z - newMobj.floorz;
-      result := true;
+      LNewMobj.flags2 := LNewMobj.flags2 or MF2_DROPPED; // Don't respawn
+      if (LNewMobj.flags2 and MF2_FLOATBOB <> 0) or (LNewMobj.flags_ex and MF_EX_FLOATBOB <> 0) then
+        LNewMobj.special1 := LNewMobj.z - LNewMobj.floorz;
+      Result := true;
     end;
   end;
 end;
@@ -317,108 +342,108 @@ end;
 // P_ActivateThing
 //
 //==============================================================================
-function P_ActivateThing(mobj: Pmobj_t): boolean;
+class function THexenThingRoutines.P_ActivateThing(AMobj: Pmobj_t): boolean;
 begin
-  if mobj.flags and MF_COUNTKILL <> 0 then
+  if AMobj.flags and MF_COUNTKILL <> 0 then
   begin // Monster
-    if mobj.flags2 and MF2_DORMANT <> 0 then
+    if AMobj.flags2 and MF2_DORMANT <> 0 then
     begin
-      mobj.flags2 := mobj.flags2 and not MF2_DORMANT;
-      mobj.tics := 1;
-      result := true;
+      AMobj.flags2 := AMobj.flags2 and not MF2_DORMANT;
+      AMobj.tics := 1;
+      Result := true;
     end
     else
-      result := false;
+      Result := false;
     exit;
   end;
 
-  case mobj._type of
+  case AMobj._type of
 
     Ord(MT_ZTWINEDTORCH),
     Ord(MT_ZTWINEDTORCH_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZTWINEDTORCH_1);
-        TSoundRoutines.S_StartSound(mobj, Ord(SFX_IGNITE));
+        P_SetMobjState(AMobj, S_ZTWINEDTORCH_1);
+        TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
     Ord(MT_ZWALLTORCH),
     Ord(MT_ZWALLTORCH_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZWALLTORCH1);
-        TSoundRoutines.S_StartSound(mobj, Ord(SFX_IGNITE));
+        P_SetMobjState(AMobj, S_ZWALLTORCH1);
+        TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
     Ord(MT_ZGEMPEDESTAL):
       begin
-        P_SetMobjState(mobj, S_ZGEMPEDESTAL2);
+        P_SetMobjState(AMobj, S_ZGEMPEDESTAL2);
       end;
 
     Ord(MT_ZWINGEDSTATUENOSKULL):
       begin
-        P_SetMobjState(mobj, S_ZWINGEDSTATUENOSKULL2);
+        P_SetMobjState(AMobj, S_ZWINGEDSTATUENOSKULL2);
       end;
 
     Ord(MT_THRUSTFLOOR_UP),
     Ord(MT_THRUSTFLOOR_DOWN):
       begin
-        if mobj.args[0] = 0 then
+        if AMobj.args[0] = 0 then
         begin
-          TSoundRoutines.S_StartSound(mobj, Ord(SFX_THRUSTSPIKE_LOWER));
-          mobj.flags2 := mobj.flags2 and not MF2_DONTDRAW;
-          if mobj.args[1] <> 0 then
-            P_SetMobjState(mobj, S_BTHRUSTRAISE1)
+          TSoundRoutines.S_StartSound(AMobj, Ord(SFX_THRUSTSPIKE_LOWER));
+          AMobj.flags2 := AMobj.flags2 and not MF2_DONTDRAW;
+          if AMobj.args[1] <> 0 then
+            P_SetMobjState(AMobj, S_BTHRUSTRAISE1)
           else
-            P_SetMobjState(mobj, S_THRUSTRAISE1);
+            P_SetMobjState(AMobj, S_THRUSTRAISE1);
         end;
       end;
 
     Ord(MT_ZFIREBULL),
     Ord(MT_ZFIREBULL_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZFIREBULL_BIRTH);
-        TSoundRoutines.S_StartSound(mobj, Ord(SFX_IGNITE));
+        P_SetMobjState(AMobj, S_ZFIREBULL_BIRTH);
+        TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
     Ord(MT_ZBELL):
       begin
-        if mobj.health > 0 then
+        if AMobj.health > 0 then
         begin
-          P_DamageMobj(mobj, nil, nil, 10); // 'ring' the bell
+          P_DamageMobj(AMobj, nil, nil, 10); // 'ring' the bell
         end;
       end;
 
     Ord(MT_ZCAULDRON),
     Ord(MT_ZCAULDRON_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZCAULDRON1);
-        TSoundRoutines.S_StartSound(mobj, Ord(SFX_IGNITE));
+        P_SetMobjState(AMobj, S_ZCAULDRON1);
+        TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
       end;
 
     Ord(MT_FLAME_SMALL):
       begin
-        TSoundRoutines.S_StartSound(mobj, Ord(SFX_IGNITE));
-        P_SetMobjState(mobj, S_FLAME_SMALL1);
+        TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
+        P_SetMobjState(AMobj, S_FLAME_SMALL1);
       end;
 
     Ord(MT_FLAME_LARGE):
       begin
-        TSoundRoutines.S_StartSound(mobj, Ord(SFX_IGNITE));
-        P_SetMobjState(mobj, S_FLAME_LARGE1);
+        TSoundRoutines.S_StartSound(AMobj, Ord(SFX_IGNITE));
+        P_SetMobjState(AMobj, S_FLAME_LARGE1);
       end;
 
     Ord(MT_BAT_SPAWNER):
       begin
-        P_SetMobjState(mobj, S_SPAWNBATS1);
+        P_SetMobjState(AMobj, S_SPAWNBATS1);
       end;
 
   else
     begin
-      result := false;
+      Result := false;
       exit;
     end;
 
   end;
-  result := true;
+  Result := true;
 end;
 
 //==============================================================================
@@ -426,16 +451,16 @@ end;
 // EVH_ThingActivate
 //
 //==============================================================================
-function EVH_ThingActivate(tid: integer): boolean;
+class function THexenThingRoutines.EVH_ThingActivate(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: integer;
+  LMobj: Pmobj_t;
+  LSearcher: integer;
 begin
-  result := false;
-  searcher := -1;
-  while P_FindMobjFromTID(tid, @searcher, mobj) <> nil do
-    if P_ActivateThing(mobj) then
-      result := true;
+  Result := false;
+  LSearcher := -1;
+  while P_FindMobjFromTID(ATid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
+    if P_ActivateThing(LMobj) then
+      Result := true;
 end;
 
 //==============================================================================
@@ -443,84 +468,84 @@ end;
 // P_DeactivateThing
 //
 //==============================================================================
-function P_DeactivateThing(mobj: Pmobj_t): boolean;
+class function THexenThingRoutines.P_DeactivateThing(AMobj: Pmobj_t): boolean;
 begin
-  if mobj.flags and MF_COUNTKILL <> 0 then
+  if AMobj.flags and MF_COUNTKILL <> 0 then
   begin // Monster
-    if mobj.flags2 and MF2_DORMANT = 0 then
+    if AMobj.flags2 and MF2_DORMANT = 0 then
     begin
-      mobj.flags2 := mobj.flags2 or MF2_DORMANT;
-      mobj.tics := -1;
-      result := true;
+      AMobj.flags2 := AMobj.flags2 or MF2_DORMANT;
+      AMobj.tics := -1;
+      Result := true;
     end
     else
-      result := false;
+      Result := false;
     exit;
   end;
 
-  case mobj._type of
+  case AMobj._type of
 
     Ord(MT_ZTWINEDTORCH),
     Ord(MT_ZTWINEDTORCH_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZTWINEDTORCH_UNLIT);
+        P_SetMobjState(AMobj, S_ZTWINEDTORCH_UNLIT);
       end;
 
     Ord(MT_ZWALLTORCH),
     Ord(MT_ZWALLTORCH_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZWALLTORCH_U);
+        P_SetMobjState(AMobj, S_ZWALLTORCH_U);
       end;
 
     Ord(MT_THRUSTFLOOR_UP),
     Ord(MT_THRUSTFLOOR_DOWN):
       begin
-        if mobj.args[0] = 1 then
+        if AMobj.args[0] = 1 then
         begin
-          TSoundRoutines.S_StartSound(mobj, Ord(SFX_THRUSTSPIKE_RAISE));
-          if mobj.args[1] <> 0 then
-            P_SetMobjState(mobj, S_BTHRUSTLOWER)
+          TSoundRoutines.S_StartSound(AMobj, Ord(SFX_THRUSTSPIKE_RAISE));
+          if AMobj.args[1] <> 0 then
+            P_SetMobjState(AMobj, S_BTHRUSTLOWER)
           else
-            P_SetMobjState(mobj, S_THRUSTLOWER);
+            P_SetMobjState(AMobj, S_THRUSTLOWER);
         end;
       end;
 
     Ord(MT_ZFIREBULL),
     Ord(MT_ZFIREBULL_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZFIREBULL_DEATH);
+        P_SetMobjState(AMobj, S_ZFIREBULL_DEATH);
       end;
 
     Ord(MT_ZCAULDRON),
     Ord(MT_ZCAULDRON_UNLIT):
       begin
-        P_SetMobjState(mobj, S_ZCAULDRON_U);
+        P_SetMobjState(AMobj, S_ZCAULDRON_U);
       end;
 
     Ord(MT_FLAME_SMALL):
       begin
-        P_SetMobjState(mobj, S_FLAME_SDORM1);
+        P_SetMobjState(AMobj, S_FLAME_SDORM1);
       end;
 
     Ord(MT_FLAME_LARGE):
       begin
-        P_SetMobjState(mobj, S_FLAME_LDORM1);
+        P_SetMobjState(AMobj, S_FLAME_LDORM1);
       end;
 
     Ord(MT_BAT_SPAWNER):
       begin
-        P_SetMobjState(mobj, S_SPAWNBATS_OFF);
+        P_SetMobjState(AMobj, S_SPAWNBATS_OFF);
       end;
 
   else
     begin
-      result := false;
+      Result := false;
       exit;
     end;
 
   end;
 
-  result := true;
+  Result := true;
 end;
 
 //==============================================================================
@@ -528,16 +553,16 @@ end;
 // EVH_ThingDeactivate
 //
 //==============================================================================
-function EVH_ThingDeactivate(tid: integer): boolean;
+class function THexenThingRoutines.EVH_ThingDeactivate(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: integer;
+  LMobj: Pmobj_t;
+  LSearcher: integer;
 begin
-  result := false;
-  searcher := -1;
-  while P_FindMobjFromTID(tid, @searcher, mobj) <> nil do
-    if P_DeactivateThing(mobj) then
-      result := true;
+  Result := false;
+  LSearcher := -1;
+  while P_FindMobjFromTID(ATid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
+    if P_DeactivateThing(LMobj) then
+      Result := true;
 end;
 
 //==============================================================================
@@ -545,22 +570,22 @@ end;
 // EVH_ThingRemove
 //
 //==============================================================================
-function EVH_ThingRemove(tid: integer): boolean;
+class function THexenThingRoutines.EVH_ThingRemove(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: integer;
+  LMobj: Pmobj_t;
+  LSearcher: integer;
 begin
-  result := false;
-  searcher := -1;
-  while P_FindMobjFromTID(tid, @searcher, mobj) <> nil do
+  Result := false;
+  LSearcher := -1;
+  while P_FindMobjFromTID(ATid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
   begin
-    result := true;
-    if mobj._type = Ord(MT_BRIDGE) then
+    Result := true;
+    if LMobj._type = Ord(MT_BRIDGE) then
     begin
-      THexenActions.A_BridgeRemove(mobj);
+      THexenActions.A_BridgeRemove(LMobj);
       exit;
     end;
-    P_RemoveMobj(mobj);
+    P_RemoveMobj(LMobj);
   end;
 end;
 
@@ -569,21 +594,51 @@ end;
 // EVH_ThingDestroy
 //
 //==============================================================================
-function EVH_ThingDestroy(tid: integer): boolean;
+class function THexenThingRoutines.EVH_ThingDestroy(ATid: integer): boolean;
 var
-  mobj: Pmobj_t;
-  searcher: integer;
+  LMobj: Pmobj_t;
+  LSearcher: integer;
 begin
-  result := false;
-  searcher := -1;
-  while P_FindMobjFromTID(tid, @searcher, mobj) <> nil do
+  Result := false;
+  LSearcher := -1;
+  while P_FindMobjFromTID(ATid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
   begin
-    if mobj.flags and MF_SHOOTABLE <> 0 then
+    if LMobj.flags and MF_SHOOTABLE <> 0 then
     begin
-      P_DamageMobj(mobj, nil, nil, 10000);
-      result := true;
+      P_DamageMobj(LMobj, nil, nil, 10000);
+      Result := true;
     end;
   end;
+end;
+
+function EVH_ThingProjectile(AArgs: PByteArray; AGravity: boolean): boolean;
+begin
+  Result := THexenThingRoutines.EVH_ThingProjectile(AArgs, AGravity);
+end;
+
+function EVH_ThingSpawn(AArgs: PByteArray; AFog: boolean): boolean;
+begin
+  Result := THexenThingRoutines.EVH_ThingSpawn(AArgs, AFog);
+end;
+
+function EVH_ThingActivate(ATid: integer): boolean;
+begin
+  Result := THexenThingRoutines.EVH_ThingActivate(ATid);
+end;
+
+function EVH_ThingDeactivate(ATid: integer): boolean;
+begin
+  Result := THexenThingRoutines.EVH_ThingDeactivate(ATid);
+end;
+
+function EVH_ThingRemove(ATid: integer): boolean;
+begin
+  Result := THexenThingRoutines.EVH_ThingRemove(ATid);
+end;
+
+function EVH_ThingDestroy(ATid: integer): boolean;
+begin
+  Result := THexenThingRoutines.EVH_ThingDestroy(ATid);
 end;
 
 end.

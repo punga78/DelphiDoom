@@ -28,9 +28,8 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_mapinfo;
+{$I Doom32.inc}
 
 interface
 
@@ -49,91 +48,131 @@ procedure P_InitMapInfo;
 // P_GetMapSky1Texture
 //
 //==============================================================================
-function P_GetMapSky1Texture(map: integer): integer;
+function P_GetMapSky1Texture(AMap: integer): integer;
 
 //==============================================================================
 //
 // P_GetMapSky2Texture
 //
 //==============================================================================
-function P_GetMapSky2Texture(map: integer): integer;
+function P_GetMapSky2Texture(AMap: integer): integer;
 
 //==============================================================================
 //
 // P_GetMapSky1ScrollDelta
 //
 //==============================================================================
-function P_GetMapSky1ScrollDelta(map: integer): fixed_t;
+function P_GetMapSky1ScrollDelta(AMap: integer): fixed_t;
 
 //==============================================================================
 //
 // P_GetMapSky2ScrollDelta
 //
 //==============================================================================
-function P_GetMapSky2ScrollDelta(map: integer): fixed_t;
+function P_GetMapSky2ScrollDelta(AMap: integer): fixed_t;
 
 //==============================================================================
 //
 // P_GetMapDoubleSky
 //
 //==============================================================================
-function P_GetMapDoubleSky(map: integer): boolean;
+function P_GetMapDoubleSky(AMap: integer): boolean;
 
 //==============================================================================
 //
 // P_GetMapLightning
 //
 //==============================================================================
-function P_GetMapLightning(map: integer): boolean;
+function P_GetMapLightning(AMap: integer): boolean;
 
 //==============================================================================
 //
 // P_GetMapNoJump
 //
 //==============================================================================
-function P_GetMapNoJump(map: integer): boolean;
+function P_GetMapNoJump(AMap: integer): boolean;
 
 //==============================================================================
 //
 // P_GetMapNoCrouch
 //
 //==============================================================================
-function P_GetMapNoCrouch(map: integer): boolean;
+function P_GetMapNoCrouch(AMap: integer): boolean;
 
 //==============================================================================
 //
 // P_TranslateMap
 //
 //==============================================================================
-function P_TranslateMap(map: integer): integer;
+function P_TranslateMap(AMap: integer): integer;
 
 //==============================================================================
 //
 // P_GetMapNextMap
 //
 //==============================================================================
-function P_GetMapNextMap(map: integer): integer;
+function P_GetMapNextMap(AMap: integer): integer;
 
 //==============================================================================
 //
 // P_GetMapDescName
 //
 //==============================================================================
-function P_GetMapDescName(const map: integer): string;
+function P_GetMapDescName(const AMap: integer): string;
 
 //==============================================================================
 //
 // P_GetMapCluster
 //
 //==============================================================================
-function P_GetMapCluster(map: integer): integer;
+function P_GetMapCluster(AMap: integer): integer;
 
 //==============================================================================
 //
 // P_GetMapFadeTable
 //
 //==============================================================================
-function P_GetMapFadeTable(map: integer): integer;
+function P_GetMapFadeTable(AMap: integer): integer;
+
+type
+  /// <summary>
+  ///   MAPINFO of Hexen as static methods with the names of the old free routines (issue #266): no virtual call and no
+  ///   interface. The old names stay in the interface as delegates
+  /// </summary>
+  TMapInfoRoutines = class sealed
+  strict private
+    /// <summary>The map number, or zero when it is out of range</summary>
+    class function P_QualifyMap(AMap: integer): integer; static;
+  public
+    /// <summary>The descriptive name of the map</summary>
+    class function P_GetMapDescName(const AMap: integer): string; static;
+    /// <summary>Reads the MAPINFO lump</summary>
+    class procedure P_InitMapInfo; static;
+    /// <summary>The cluster (hub) of the map</summary>
+    class function P_GetMapCluster(AMap: integer): integer; static;
+    /// <summary>The map that follows the map</summary>
+    class function P_GetMapNextMap(AMap: integer): integer; static;
+    /// <summary>The map number of a warp number, -1 when there is none</summary>
+    class function P_TranslateMap(AMap: integer): integer; static;
+    /// <summary>The first sky texture of the map</summary>
+    class function P_GetMapSky1Texture(AMap: integer): integer; static;
+    /// <summary>The second sky texture of the map</summary>
+    class function P_GetMapSky2Texture(AMap: integer): integer; static;
+    /// <summary>The scroll speed of the first sky</summary>
+    class function P_GetMapSky1ScrollDelta(AMap: integer): fixed_t; static;
+    /// <summary>The scroll speed of the second sky</summary>
+    class function P_GetMapSky2ScrollDelta(AMap: integer): fixed_t; static;
+    /// <summary>True when the map draws two skies</summary>
+    class function P_GetMapDoubleSky(AMap: integer): boolean; static;
+    /// <summary>True when the map has lightning</summary>
+    class function P_GetMapLightning(AMap: integer): boolean; static;
+    /// <summary>True when the map forbids jumping</summary>
+    class function P_GetMapNoJump(AMap: integer): boolean; static;
+    /// <summary>True when the map forbids crouching</summary>
+    class function P_GetMapNoCrouch(AMap: integer): boolean; static;
+    /// <summary>The lump of the fade table of the map</summary>
+    class function P_GetMapFadeTable(AMap: integer): integer; static;
+  end;
 
 implementation
 
@@ -197,7 +236,7 @@ const
   DEFAULT_FADE_TABLE = 'COLORMAP';
 
 type
-  mapinfo_t = record
+  mapinfo_t = record // stile-ok: S05, S06 record storico del motore
     cluster: smallint;
     warpTrans: smallint;
     nextMap: smallint;
@@ -227,9 +266,9 @@ var
 // P_GetMapDescName
 //
 //==============================================================================
-function P_GetMapDescName(const map: integer): string;
+class function TMapInfoRoutines.P_GetMapDescName(const AMap: integer): string;
 begin
-  result := string(MapInfo[map].name);
+  Result := string(MapInfo[AMap].name);
 end;
 
 //==============================================================================
@@ -237,142 +276,142 @@ end;
 // P_InitMapInfo
 //
 //==============================================================================
-procedure P_InitMapInfo;
+class procedure TMapInfoRoutines.P_InitMapInfo;
 var
-  map: integer;
-  mapMax: integer;
-  mcmdValue: integer;
-  info: Pmapinfo_t;
-  sc: TScriptScanner;
-  MapCmdNames: TArray<string>;
+  LMap: integer;
+  LMapMax: integer;
+  LCommandValue: integer;
+  LInfo: Pmapinfo_t;
+  LScanner: TScriptScanner;
+  LMapCmdNames: TArray<string>;
 begin
-  MapCmdNames := nil;
-  MapCmdNames := MapCmdNames + ['SKY1'];
-  MapCmdNames := MapCmdNames + ['SKY2'];
-  MapCmdNames := MapCmdNames + ['DOUBLESKY'];
-  MapCmdNames := MapCmdNames + ['LIGHTNING'];
-  MapCmdNames := MapCmdNames + ['FADETABLE'];
-  MapCmdNames := MapCmdNames + ['CLUSTER'];
-  MapCmdNames := MapCmdNames + ['WARPTRANS'];
-  MapCmdNames := MapCmdNames + ['NEXT'];
-  MapCmdNames := MapCmdNames + ['CDTRACK'];
-  MapCmdNames := MapCmdNames + ['CD_START_TRACK'];
-  MapCmdNames := MapCmdNames + ['CD_END1_TRACK'];
-  MapCmdNames := MapCmdNames + ['CD_END2_TRACK'];
-  MapCmdNames := MapCmdNames + ['CD_END3_TRACK'];
-  MapCmdNames := MapCmdNames + ['CD_INTERMISSION_TRACK'];
-  MapCmdNames := MapCmdNames + ['CD_TITLE_TRACK'];
-  MapCmdNames := MapCmdNames + ['NOJUMP'];
-  MapCmdNames := MapCmdNames + ['NOCROUCH'];
+  LMapCmdNames := nil;
+  LMapCmdNames := LMapCmdNames + ['SKY1'];
+  LMapCmdNames := LMapCmdNames + ['SKY2'];
+  LMapCmdNames := LMapCmdNames + ['DOUBLESKY'];
+  LMapCmdNames := LMapCmdNames + ['LIGHTNING'];
+  LMapCmdNames := LMapCmdNames + ['FADETABLE'];
+  LMapCmdNames := LMapCmdNames + ['CLUSTER'];
+  LMapCmdNames := LMapCmdNames + ['WARPTRANS'];
+  LMapCmdNames := LMapCmdNames + ['NEXT'];
+  LMapCmdNames := LMapCmdNames + ['CDTRACK'];
+  LMapCmdNames := LMapCmdNames + ['CD_START_TRACK'];
+  LMapCmdNames := LMapCmdNames + ['CD_END1_TRACK'];
+  LMapCmdNames := LMapCmdNames + ['CD_END2_TRACK'];
+  LMapCmdNames := LMapCmdNames + ['CD_END3_TRACK'];
+  LMapCmdNames := LMapCmdNames + ['CD_INTERMISSION_TRACK'];
+  LMapCmdNames := LMapCmdNames + ['CD_TITLE_TRACK'];
+  LMapCmdNames := LMapCmdNames + ['NOJUMP'];
+  LMapCmdNames := LMapCmdNames + ['NOCROUCH'];
 
-  mapMax := 1;
+  LMapMax := 1;
 
   // Put defaults into MapInfo[0]
-  info := @MapInfo[0];
-  info.cluster := 0;
-  info.warpTrans := 0;
-  info.nextMap := 1; // Always go to map 1 if not specified
-  info.cdTrack := 1;
-  info.sky1Texture := R_CheckTextureNumForName(DEFAULT_SKY_NAME); // JVAL: Originally was R_TextureNumForName
-  info.sky2Texture := info.sky1Texture;
-  info.sky1ScrollDelta := 0;
-  info.sky2ScrollDelta := 0;
-  info.doubleSky := false;
-  info.lightning := false;
-  info.nojump := false;
-  info.fadetable := TWadRoutines.W_GetNumForName(DEFAULT_FADE_TABLE);
-  info.name := UNKNOWN_MAP_NAME;
+  LInfo := @MapInfo[0];
+  LInfo.cluster := 0;
+  LInfo.warpTrans := 0;
+  LInfo.nextMap := 1; // Always go to map 1 if not specified
+  LInfo.cdTrack := 1;
+  LInfo.sky1Texture := R_CheckTextureNumForName(DEFAULT_SKY_NAME); // JVAL: Originally was R_TextureNumForName
+  LInfo.sky2Texture := LInfo.sky1Texture;
+  LInfo.sky1ScrollDelta := 0;
+  LInfo.sky2ScrollDelta := 0;
+  LInfo.doubleSky := false;
+  LInfo.lightning := false;
+  LInfo.nojump := false;
+  LInfo.fadetable := TWadRoutines.W_GetNumForName(DEFAULT_FADE_TABLE);
+  LInfo.name := UNKNOWN_MAP_NAME;
 
-  sc := TScriptScanner.Create(TScannerText.RemoveLineQuotes(TWadRoutines.W_TextLumpName(MAPINFO_SCRIPT_NAME)), TEngineScannerLog.Create);
-  while sc.GetString do
+  LScanner := TScriptScanner.Create(TScannerText.RemoveLineQuotes(TWadRoutines.W_TextLumpName(MAPINFO_SCRIPT_NAME)), TEngineScannerLog.Create);
+  while LScanner.GetString do
   begin
-    if not sc.Compare('MAP') then
+    if not LScanner.Compare('MAP') then
     begin
-      sc.Warn('"MAP" expected'#13#10);
+      LScanner.Warn('"MAP" expected'#13#10);
     end;
-    sc.MustGetInteger;
-    if (sc.AsInteger < 1) or (sc.AsInteger > 99) then
+    LScanner.MustGetInteger;
+    if (LScanner.AsInteger < 1) or (LScanner.AsInteger > 99) then
     begin //
-      sc.Warn('Map number (%d) must be in [1..99] range'#13#10, [sc.AsInteger]);
+      LScanner.Warn('Map number (%d) must be in [1..99] range'#13#10, [LScanner.AsInteger]);
     end;
-    map := sc.AsInteger;
+    LMap := LScanner.AsInteger;
 
-    info := @MapInfo[map];
+    LInfo := @MapInfo[LMap];
 
     // Copy defaults to current map definition
-    memcpy(info, @MapInfo[0], SizeOf(mapinfo_t));
+    memcpy(LInfo, @MapInfo[0], SizeOf(mapinfo_t));
 
     // The warp translation defaults to the map number
-    info.warpTrans := map;
+    LInfo.warpTrans := LMap;
 
     // Map name must follow the number
-    sc.MustGetString;
-    info.name := ShortString(sc.AsString);
+    LScanner.MustGetString;
+    LInfo.name := ShortString(LScanner.AsString);
 
     // Process optional tokens
-    while sc.GetString do
+    while LScanner.GetString do
     begin
-      if sc.Compare('MAP') then
+      if LScanner.Compare('MAP') then
       begin // Start next map definition
-        sc.UnGet;
+        LScanner.UnGet;
         break;
       end;
-      mcmdValue := MapCmdIDs[sc.MustMatchString(MapCmdNames)];
-      case mcmdValue of
+      LCommandValue := MapCmdIDs[LScanner.MustMatchString(LMapCmdNames)];
+      case LCommandValue of
         MCMD_CLUSTER:
           begin
-            sc.MustGetInteger;
-            info.cluster := sc.AsInteger;
+            LScanner.MustGetInteger;
+            LInfo.cluster := LScanner.AsInteger;
           end;
         MCMD_WARPTRANS:
           begin
-            sc.MustGetInteger;
-            info.warpTrans := sc.AsInteger;
+            LScanner.MustGetInteger;
+            LInfo.warpTrans := LScanner.AsInteger;
           end;
         MCMD_NEXT:
           begin
-            sc.MustGetInteger;
-            info.nextMap := sc.AsInteger;
+            LScanner.MustGetInteger;
+            LInfo.nextMap := LScanner.AsInteger;
           end;
         MCMD_CDTRACK:
           begin
-            sc.MustGetInteger;
-            info.cdTrack := sc.AsInteger;
+            LScanner.MustGetInteger;
+            LInfo.cdTrack := LScanner.AsInteger;
           end;
         MCMD_SKY1:
           begin
-            sc.MustGetString;
-            info.sky1Texture := R_TextureNumForName(sc.AsString);
-            sc.MustGetInteger;
-            info.sky1ScrollDelta := sc.AsInteger * 256;
+            LScanner.MustGetString;
+            LInfo.sky1Texture := R_TextureNumForName(LScanner.AsString);
+            LScanner.MustGetInteger;
+            LInfo.sky1ScrollDelta := LScanner.AsInteger * 256;
           end;
         MCMD_SKY2:
           begin
-            sc.MustGetString;
-            info.sky2Texture := R_TextureNumForName(sc.AsString);
-            sc.MustGetInteger;
-            info.sky2ScrollDelta := sc.AsInteger * 256;
+            LScanner.MustGetString;
+            LInfo.sky2Texture := R_TextureNumForName(LScanner.AsString);
+            LScanner.MustGetInteger;
+            LInfo.sky2ScrollDelta := LScanner.AsInteger * 256;
           end;
         MCMD_DOUBLESKY:
           begin
-            info.doubleSky := true;
+            LInfo.doubleSky := true;
           end;
         MCMD_LIGHTNING:
           begin
-            info.lightning := true;
+            LInfo.lightning := true;
           end;
         MCMD_NOJUMP:
           begin
-            info.nojump := true;
+            LInfo.nojump := true;
           end;
         MCMD_NOCROUCH:
           begin
-            info.nocrouch := true;
+            LInfo.nocrouch := true;
           end;
         MCMD_FADETABLE:
           begin
-            sc.MustGetString;
-            info.fadetable := TWadRoutines.W_GetNumForName(sc.AsString);
+            LScanner.MustGetString;
+            LInfo.fadetable := TWadRoutines.W_GetNumForName(LScanner.AsString);
           end;
         MCMD_CD_STARTTRACK,
         MCMD_CD_END1TRACK,
@@ -381,16 +420,16 @@ begin
         MCMD_CD_INTERTRACK,
         MCMD_CD_TITLETRACK:
           begin
-            sc.MustGetInteger;
-            cd_NonLevelTracks[mcmdValue - MCMD_CD_STARTTRACK] := sc.AsInteger;
+            LScanner.MustGetInteger;
+            cd_NonLevelTracks[LCommandValue - MCMD_CD_STARTTRACK] := LScanner.AsInteger;
           end;
       end;
     end;
-    if map > mapMax then
-      mapMax := map;
+    if LMap > LMapMax then
+      LMapMax := LMap;
   end;
-  sc.Free;
-  MapCount := mapMax;
+  LScanner.Free;
+  MapCount := LMapMax;
 end;
 
 //==============================================================================
@@ -398,12 +437,12 @@ end;
 // P_QualifyMap
 //
 //==============================================================================
-function P_QualifyMap(map: integer): integer;
+class function TMapInfoRoutines.P_QualifyMap(AMap: integer): integer;
 begin
-  if (map < 1) or (map > MapCount) then
-    result := 0
+  if (AMap < 1) or (AMap > MapCount) then
+    Result := 0
   else
-    result := map;
+    Result := AMap;
 end;
 
 //==============================================================================
@@ -411,9 +450,9 @@ end;
 // P_GetMapCluster
 //
 //==============================================================================
-function P_GetMapCluster(map: integer): integer;
+class function TMapInfoRoutines.P_GetMapCluster(AMap: integer): integer;
 begin
-  result := MapInfo[P_QualifyMap(map)].cluster;
+  Result := MapInfo[P_QualifyMap(AMap)].cluster;
 end;
 
 //==============================================================================
@@ -421,9 +460,9 @@ end;
 // P_GetMapNextMap
 //
 //==============================================================================
-function P_GetMapNextMap(map: integer): integer;
+class function TMapInfoRoutines.P_GetMapNextMap(AMap: integer): integer;
 begin
-  result := MapInfo[P_QualifyMap(map)].nextMap;
+  Result := MapInfo[P_QualifyMap(AMap)].nextMap;
 end;
 
 //==============================================================================
@@ -433,20 +472,20 @@ end;
 // Returns the actual map number given a warp map number.
 //
 //==============================================================================
-function P_TranslateMap(map: integer): integer;
+class function TMapInfoRoutines.P_TranslateMap(AMap: integer): integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 1 to 98 do // Make this a macro
+  for LI := 1 to 98 do // Make this a macro
   begin
-    if MapInfo[i].warpTrans = map then
+    if MapInfo[LI].warpTrans = AMap then
     begin
-      result := i;
+      Result := LI;
       exit;
     end;
   end;
   // Not found
-  result := -1;
+  Result := -1;
 end;
 
 //==============================================================================
@@ -454,9 +493,9 @@ end;
 // P_GetMapSky1Texture
 //
 //==============================================================================
-function P_GetMapSky1Texture(map: integer): integer;
+class function TMapInfoRoutines.P_GetMapSky1Texture(AMap: integer): integer;
 begin
-  result := MapInfo[P_QualifyMap(map)].sky1Texture;
+  Result := MapInfo[P_QualifyMap(AMap)].sky1Texture;
 end;
 
 //==============================================================================
@@ -464,9 +503,9 @@ end;
 // P_GetMapSky2Texture
 //
 //==============================================================================
-function P_GetMapSky2Texture(map: integer): integer;
+class function TMapInfoRoutines.P_GetMapSky2Texture(AMap: integer): integer;
 begin
-  result := MapInfo[P_QualifyMap(map)].sky2Texture;
+  Result := MapInfo[P_QualifyMap(AMap)].sky2Texture;
 end;
 
 //==============================================================================
@@ -474,9 +513,9 @@ end;
 // P_GetMapSky1ScrollDelta
 //
 //==============================================================================
-function P_GetMapSky1ScrollDelta(map: integer): fixed_t;
+class function TMapInfoRoutines.P_GetMapSky1ScrollDelta(AMap: integer): fixed_t;
 begin
-  result := MapInfo[P_QualifyMap(map)].sky1ScrollDelta;
+  Result := MapInfo[P_QualifyMap(AMap)].sky1ScrollDelta;
 end;
 
 //==============================================================================
@@ -484,9 +523,9 @@ end;
 // P_GetMapSky2ScrollDelta
 //
 //==============================================================================
-function P_GetMapSky2ScrollDelta(map: integer): fixed_t;
+class function TMapInfoRoutines.P_GetMapSky2ScrollDelta(AMap: integer): fixed_t;
 begin
-  result := MapInfo[P_QualifyMap(map)].sky2ScrollDelta;
+  Result := MapInfo[P_QualifyMap(AMap)].sky2ScrollDelta;
 end;
 
 //==============================================================================
@@ -494,9 +533,9 @@ end;
 // P_GetMapDoubleSky
 //
 //==============================================================================
-function P_GetMapDoubleSky(map: integer): boolean;
+class function TMapInfoRoutines.P_GetMapDoubleSky(AMap: integer): boolean;
 begin
-  result := MapInfo[P_QualifyMap(map)].doubleSky;
+  Result := MapInfo[P_QualifyMap(AMap)].doubleSky;
 end;
 
 //==============================================================================
@@ -504,9 +543,9 @@ end;
 // P_GetMapLightning
 //
 //==============================================================================
-function P_GetMapLightning(map: integer): boolean;
+class function TMapInfoRoutines.P_GetMapLightning(AMap: integer): boolean;
 begin
-  result := MapInfo[P_QualifyMap(map)].lightning;
+  Result := MapInfo[P_QualifyMap(AMap)].lightning;
 end;
 
 //==============================================================================
@@ -514,9 +553,9 @@ end;
 // P_GetMapNoJump
 //
 //==============================================================================
-function P_GetMapNoJump(map: integer): boolean;
+class function TMapInfoRoutines.P_GetMapNoJump(AMap: integer): boolean;
 begin
-  result := MapInfo[P_QualifyMap(map)].nojump;
+  Result := MapInfo[P_QualifyMap(AMap)].nojump;
 end;
 
 //==============================================================================
@@ -524,9 +563,9 @@ end;
 // P_GetMapNoCrouch
 //
 //==============================================================================
-function P_GetMapNoCrouch(map: integer): boolean;
+class function TMapInfoRoutines.P_GetMapNoCrouch(AMap: integer): boolean;
 begin
-  result := MapInfo[P_QualifyMap(map)].nocrouch;
+  Result := MapInfo[P_QualifyMap(AMap)].nocrouch;
 end;
 
 //==============================================================================
@@ -534,9 +573,79 @@ end;
 // P_GetMapFadeTable
 //
 //==============================================================================
-function P_GetMapFadeTable(map: integer): integer;
+class function TMapInfoRoutines.P_GetMapFadeTable(AMap: integer): integer;
 begin
-  result := MapInfo[P_QualifyMap(map)].fadetable;
+  Result := MapInfo[P_QualifyMap(AMap)].fadetable;
+end;
+
+function P_GetMapDescName(const AMap: integer): string;
+begin
+  Result := TMapInfoRoutines.P_GetMapDescName(AMap);
+end;
+
+procedure P_InitMapInfo;
+begin
+  TMapInfoRoutines.P_InitMapInfo;
+end;
+
+function P_GetMapCluster(AMap: integer): integer;
+begin
+  Result := TMapInfoRoutines.P_GetMapCluster(AMap);
+end;
+
+function P_GetMapNextMap(AMap: integer): integer;
+begin
+  Result := TMapInfoRoutines.P_GetMapNextMap(AMap);
+end;
+
+function P_TranslateMap(AMap: integer): integer;
+begin
+  Result := TMapInfoRoutines.P_TranslateMap(AMap);
+end;
+
+function P_GetMapSky1Texture(AMap: integer): integer;
+begin
+  Result := TMapInfoRoutines.P_GetMapSky1Texture(AMap);
+end;
+
+function P_GetMapSky2Texture(AMap: integer): integer;
+begin
+  Result := TMapInfoRoutines.P_GetMapSky2Texture(AMap);
+end;
+
+function P_GetMapSky1ScrollDelta(AMap: integer): fixed_t;
+begin
+  Result := TMapInfoRoutines.P_GetMapSky1ScrollDelta(AMap);
+end;
+
+function P_GetMapSky2ScrollDelta(AMap: integer): fixed_t;
+begin
+  Result := TMapInfoRoutines.P_GetMapSky2ScrollDelta(AMap);
+end;
+
+function P_GetMapDoubleSky(AMap: integer): boolean;
+begin
+  Result := TMapInfoRoutines.P_GetMapDoubleSky(AMap);
+end;
+
+function P_GetMapLightning(AMap: integer): boolean;
+begin
+  Result := TMapInfoRoutines.P_GetMapLightning(AMap);
+end;
+
+function P_GetMapNoJump(AMap: integer): boolean;
+begin
+  Result := TMapInfoRoutines.P_GetMapNoJump(AMap);
+end;
+
+function P_GetMapNoCrouch(AMap: integer): boolean;
+begin
+  Result := TMapInfoRoutines.P_GetMapNoCrouch(AMap);
+end;
+
+function P_GetMapFadeTable(AMap: integer): integer;
+begin
+  Result := TMapInfoRoutines.P_GetMapFadeTable(AMap);
 end;
 
 end.
