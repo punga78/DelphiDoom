@@ -80,7 +80,7 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 2. **Tenere nella #266**: parita' sul master aggregato (con C18), misura a coppie ripetuta, copertura (A34), A8 (dopo la misura), D8; il buco di `R_InitTexturesOld`, che nessun golden esegue.
 3. **Spostare in Release 2 come lavori propri**: C10, A27, A35, A1/A36/D5/E18 (#252), E19.
 
-**Decisione dell'utente (2026-12-13):** le voci C4, C13, C16, C17, E7, E10, E14, A7, A9, A31, A32 e A39 sono **chiuse con motivo** (`[x]`, nessun lavoro; il motivo e' la riga di ciascuna nella tabella). D1, D2 e D4 restano aperte, in attesa di decidere se "tutto a classi" vale alla lettera.
+**Decisione dell'utente (2026-12-13), che sostituisce la proposta qui sopra: va portato tutto.** Nessuna voce si chiude "con motivo" perche' non conviene: C4, C13, C16, C17, E7, E10, E14, A7, A9, A31, A32, A39, D1, D2 e D4 sono **aperte**. Si puo' semplificare: non una classe per ogni cosa, ma **una classe per area** che raccoglie le routine affini (per il percorso caldo con metodi statici, senza chiamate virtuali o a interfaccia, con le regole di parita' e di costo di `docs\PIANO_TUTTO_A_CLASSI.md`).
 
 ## 1. Sintesi
 
