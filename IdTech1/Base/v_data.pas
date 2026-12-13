@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit v_data;
+
+{$I Doom32.inc}
 
 interface
 
@@ -75,7 +75,7 @@ var
   screen32: PLongWordArray;
 
 type
-  screendimention_t = record
+  screendimention_t = record // stile-ok: S05, S06 historic record shared with the original project
     width: integer;
     height: integer;
     depth: byte;
@@ -144,7 +144,7 @@ const
 // V_ReadPalette
 //
 //==============================================================================
-function V_ReadPalette(tag: integer): PByteArray;
+function V_ReadPalette(ATag: integer): PByteArray;
 
 var
   pg_CREDIT: string = 'CREDIT';
@@ -170,6 +170,17 @@ var
   pg_TITLE: string = 'TITLEPIC';
 {$ENDIF}
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #266):
+  ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
+  /// </summary>
+  TVideoDataRoutines = class sealed // stile-ok: S05 the routines of the historic unit, next to its historic record
+  public
+    /// <summary>Returns the PLAYPAL lump, cached with the given zone tag</summary>
+    class function V_ReadPalette(ATag: integer): PByteArray; static;
+  end;
+
 implementation
 
 uses
@@ -178,6 +189,11 @@ uses
 const
   playpalnum: integer = -2;
 
+function V_ReadPalette(ATag: integer): PByteArray;
+begin
+  Result := TVideoDataRoutines.V_ReadPalette(ATag);
+end;
+
 //==============================================================================
 // V_ReadPalette
 //
@@ -185,11 +201,11 @@ const
 // Reads the 'PLAYPAL' lump, optimized, keep lump number
 //
 //==============================================================================
-function V_ReadPalette(tag: integer): PByteArray;
+class function TVideoDataRoutines.V_ReadPalette(ATag: integer): PByteArray;
 begin
   if playpalnum < 0 then
     playpalnum := TWadRoutines.W_GetNumForName(PLAYPAL);
-  result := TWadRoutines.W_CacheLumpNum(playpalnum, tag);
+  result := TWadRoutines.W_CacheLumpNum(playpalnum, ATag);
 end;
 
 end.
