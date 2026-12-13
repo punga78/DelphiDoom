@@ -335,7 +335,7 @@ begin
     sec := @sectors[secnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
-    if P_SectorActive(floor_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
       continue;
 
     // new floor thinker
@@ -386,7 +386,7 @@ begin
           TFloorTarget.LowestFloor:
             neighbor := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sec);
           TFloorTarget.NextLowestFloor:
-            neighbor := P_FindNextLowestFloor(sec, sec.floorheight);
+            neighbor := TSectorSearchRoutines.P_FindNextLowestFloor(sec, sec.floorheight);
           TFloorTarget.NextHighestFloor:
             neighbor := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight);
           TFloorTarget.LowestCeiling:
@@ -419,7 +419,7 @@ begin
         floor.oldspecial := sec.oldspecial;
 
         //jff 5/23/98 use model subroutine to unify fixes and handling
-        sec := P_FindModelFloorSector(floor.floordestheight, pDiff(sec, sectors, SizeOf(sector_t)));
+        sec := TSectorSearchRoutines.P_FindModelFloorSector(floor.floordestheight, pDiff(sec, sectors, SizeOf(sector_t)));
         if sec <> nil then
         begin
           floor.texture := sec.floorpic;
@@ -471,7 +471,7 @@ begin
         end;
       numChangeOnly:
         begin
-          secm := P_FindModelFloorSector(sec.floorheight,secnum);
+          secm := TSectorSearchRoutines.P_FindModelFloorSector(sec.floorheight,secnum);
           if secm <> nil then // if no model, no change
           begin
             sec.floorpic := secm.floorpic;
@@ -515,7 +515,7 @@ begin
     sec := @sectors[secnum];
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
-    if P_SectorActive(floor_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
       continue;
 
     // new floor thinker
@@ -570,7 +570,7 @@ begin
 
         height := height + stairsize;
 
-        if P_SectorActive(floor_special, tsec) then
+        if TSectorSearchRoutines.P_SectorActive(floor_special, tsec) then
           continue;
 
         sec := tsec;
@@ -622,7 +622,7 @@ begin
     s1 := @sectors[secnum];                // s1 is pillar's sector
 
     // do not start the donut if the pillar is already moving
-    if P_SectorActive(floor_special, s1) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(floor_special, s1) then //jff 2/22/98
       continue;
 
     s2 := TSpecBaseRoutines.getNextSector(s1.lines[0], s1); // s2 is pool's sector
@@ -630,7 +630,7 @@ begin
       continue;                           // pillar must be two-sided
 
     // do not start the donut if the pool is already moving
-    if P_SectorActive(floor_special, s2) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, s2) then
       continue;
 
     // find a two sided line around the pool whose other side isn't the pillar
@@ -702,7 +702,7 @@ begin
     secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
-    if P_SectorActive(floor_special, s1) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, s1) then
       continue;
 
     s2 := TSpecBaseRoutines.getNextSector(s1.lines[0], s1); // s2 is pool's sector
@@ -792,7 +792,7 @@ begin
           elevator.direction := -1;
           elevator.sector := sec;
           elevator.speed := ELEVATORSPEED;
-          elevator.floordestheight := P_FindNextLowestFloor(sec,sec.floorheight);
+          elevator.floordestheight := TSectorSearchRoutines.P_FindNextLowestFloor(sec,sec.floorheight);
           elevator.ceilingdestheight := elevator.floordestheight + sec.ceilingheight - sec.floorheight;
         end;
 

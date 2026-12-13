@@ -42,69 +42,73 @@ uses
   r_defs,
   p_spec_h;
 
-//==============================================================================
-// P_SectorActive
-//
-// JVAL: BOOM compatibility
-//
-//==============================================================================
-function P_SectorActive(const s: special_e; const sec: Psector_t): boolean;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSectorSearchRoutines = class sealed
+  strict private
+    class function getSector(currentSector: integer; line: integer; side: integer): Psector_t; static;
+  public
+    //==============================================================================
+    // P_SectorActive
+    //
+    // JVAL: BOOM compatibility
+    //
+    //==============================================================================
+    class function P_SectorActive(const s: special_e; const sec: Psector_t): boolean; static;
+    //==============================================================================
+    //
+    // P_FindNextLowestFloor
+    //
+    //==============================================================================
+    class function P_FindNextLowestFloor(sec: Psector_t; currentheight: fixed_t): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindNextLowestCeiling
+    //
+    //==============================================================================
+    class function P_FindNextLowestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindNextHighestCeiling
+    //
+    //==============================================================================
+    class function P_FindNextHighestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindShortestTextureAround
+    //
+    //==============================================================================
+    class function P_FindShortestTextureAround(secnum: integer): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindShortestUpperAround
+    //
+    //==============================================================================
+    class function P_FindShortestUpperAround(secnum: integer): fixed_t; static;
+    //==============================================================================
+    //
+    // P_FindModelFloorSector
+    //
+    //==============================================================================
+    class function P_FindModelFloorSector(floordestheight: fixed_t; secnum: integer): Psector_t; static;
+    //==============================================================================
+    //
+    // P_FindModelCeilingSector
+    //
+    //==============================================================================
+    class function P_FindModelCeilingSector(ceildestheight: fixed_t; secnum: integer): Psector_t; static;
+    //==============================================================================
+    //
+    // P_FindLineFromLineTag2
+    //
+    //==============================================================================
+    class function P_FindLineFromLineTag2(line: Pline_t; var start: integer): integer; static;
+  end;
 
-//==============================================================================
-//
-// P_FindNextLowestFloor
-//
-//==============================================================================
-function P_FindNextLowestFloor(sec: Psector_t; currentheight: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindNextLowestCeiling
-//
-//==============================================================================
-function P_FindNextLowestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindNextHighestCeiling
-//
-//==============================================================================
-function P_FindNextHighestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindShortestTextureAround
-//
-//==============================================================================
-function P_FindShortestTextureAround(secnum: integer): fixed_t;
-
-//==============================================================================
-//
-// P_FindShortestUpperAround
-//
-//==============================================================================
-function P_FindShortestUpperAround(secnum: integer): fixed_t;
-
-//==============================================================================
-//
-// P_FindModelFloorSector
-//
-//==============================================================================
-function P_FindModelFloorSector(floordestheight: fixed_t; secnum: integer): Psector_t;
-
-//==============================================================================
-//
-// P_FindModelCeilingSector
-//
-//==============================================================================
-function P_FindModelCeilingSector(ceildestheight: fixed_t; secnum: integer): Psector_t;
-
-//==============================================================================
-//
-// P_FindLineFromLineTag2
-//
-//==============================================================================
-function P_FindLineFromLineTag2(line: Pline_t; var start: integer): integer;
 
 implementation
 
@@ -123,7 +127,7 @@ uses
 //  the line number and the side (0/1) that you want.
 //
 //==============================================================================
-function getSector(currentSector: integer; line: integer; side: integer): Psector_t;
+class function TSectorSearchRoutines.getSector(currentSector: integer; line: integer; side: integer): Psector_t;
 var
   sidenum: integer;
 begin
@@ -140,7 +144,7 @@ end;
 // JVAL: BOOM compatibility
 //
 //==============================================================================
-function P_SectorActive(const s: special_e; const sec: Psector_t): boolean;
+class function TSectorSearchRoutines.P_SectorActive(const s: special_e; const sec: Psector_t): boolean;
 begin
   case s of
     floor_special: result := sec.floordata <> nil;
@@ -165,7 +169,7 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindNextLowestFloor(sec: Psector_t; currentheight: fixed_t): fixed_t;
+class function TSectorSearchRoutines.P_FindNextLowestFloor(sec: Psector_t; currentheight: fixed_t): fixed_t;
 var
   other: Psector_t;
   i: integer;
@@ -207,7 +211,7 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindNextLowestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
+class function TSectorSearchRoutines.P_FindNextLowestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
 var
   other: Psector_t;
   i: integer;
@@ -249,7 +253,7 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindNextHighestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
+class function TSectorSearchRoutines.P_FindNextHighestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
 var
   other: Psector_t;
   i: integer;
@@ -292,7 +296,7 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindShortestTextureAround(secnum: integer): fixed_t;
+class function TSectorSearchRoutines.P_FindShortestTextureAround(secnum: integer): fixed_t;
 var
   side: Pside_t;
   i: integer;
@@ -332,7 +336,7 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindShortestUpperAround(secnum: integer): fixed_t;
+class function TSectorSearchRoutines.P_FindShortestUpperAround(secnum: integer): fixed_t;
 var
   side: Pside_t;
   i: integer;
@@ -375,7 +379,7 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindModelFloorSector(floordestheight: fixed_t; secnum: integer): Psector_t;
+class function TSectorSearchRoutines.P_FindModelFloorSector(floordestheight: fixed_t; secnum: integer): Psector_t;
 var
   i: integer;
   linecount: integer;
@@ -399,9 +403,9 @@ begin
     if TSpecBaseRoutines.twoSided(secnum, i) then
     begin
       if pDiff(TSpecBaseRoutines.getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
-        result := getSector(secnum, i, 1)
+        result := TSectorSearchRoutines.getSector(secnum, i, 1)
       else
-        result := getSector(secnum, i, 0);
+        result := TSectorSearchRoutines.getSector(secnum, i, 0);
 
       if result <> nil then
         if result.floorheight = floordestheight then
@@ -431,7 +435,7 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindModelCeilingSector(ceildestheight: fixed_t; secnum: integer): Psector_t;
+class function TSectorSearchRoutines.P_FindModelCeilingSector(ceildestheight: fixed_t; secnum: integer): Psector_t;
 var
   i: integer;
   linecount: integer;
@@ -455,9 +459,9 @@ begin
     if TSpecBaseRoutines.twoSided(secnum, i) then
     begin
       if pDiff(TSpecBaseRoutines.getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
-        result := getSector(secnum, i, 1)
+        result := TSectorSearchRoutines.getSector(secnum, i, 1)
       else
-        result := getSector(secnum, i, 0);
+        result := TSectorSearchRoutines.getSector(secnum, i, 0);
 
       if result <> nil then
         if result.ceilingheight = ceildestheight then
@@ -473,7 +477,7 @@ end;
 // P_FindLineFromLineTag2
 //
 //==============================================================================
-function P_FindLineFromLineTag2(line: Pline_t; var start: integer): integer;
+class function TSectorSearchRoutines.P_FindLineFromLineTag2(line: Pline_t; var start: integer): integer;
 var
   i: integer;
 begin

@@ -2678,7 +2678,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.LightingBusy(sec: Psector_t): boolean;
 begin
-  result := P_SectorActive(lighting_special, sec);
+  result := TSectorSearchRoutines.P_SectorActive(lighting_special, sec);
 end;
 
 //==============================================================================
@@ -2708,7 +2708,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.PlatSectorBusy(sec: Psector_t): boolean;
 begin
-  result := P_SectorActive(floor_special, sec);
+  result := TSectorSearchRoutines.P_SectorActive(floor_special, sec);
 end;
 
 //==============================================================================

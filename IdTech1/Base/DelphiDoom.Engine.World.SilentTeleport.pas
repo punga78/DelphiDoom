@@ -223,7 +223,7 @@ begin
   end;
 
   i := -1;
-  while P_FindLineFromLineTag2(line, i) >= 0 do
+  while TSectorSearchRoutines.P_FindLineFromLineTag2(line, i) >= 0 do
   begin
     l := @lines[i];
     if (l <> line) and (l.backsector <> nil) then

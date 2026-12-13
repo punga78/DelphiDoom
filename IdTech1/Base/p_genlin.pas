@@ -420,7 +420,7 @@ begin
 
 manual_floor:
     // Do not start another function if floor already moving
-    if P_SectorActive(floor_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
     begin
       if not manual then
         continue
@@ -469,7 +469,7 @@ manual_floor:
           if Dirn <> 0 then
             floor.floordestheight := TSpecBaseRoutines.P_FindNextHighestFloor(sec, sec.floorheight)
           else
-            floor.floordestheight := P_FindNextLowestFloor(sec, sec.floorheight);
+            floor.floordestheight := TSectorSearchRoutines.P_FindNextLowestFloor(sec, sec.floorheight);
         end;
       Ord(FtoLnC):
         floor.floordestheight := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
@@ -478,7 +478,7 @@ manual_floor:
       Ord(FbyST):
         begin
           floor.floordestheight := FixedInt(floor.sector.floorheight) +
-              floor.direction * FixedInt(P_FindShortestTextureAround(secnum));
+              floor.direction * FixedInt(TSectorSearchRoutines.P_FindShortestTextureAround(secnum));
           if floor.floordestheight > 32000 then  //jff 3/13/98 prevent overflow
             floor.floordestheight := 32000;    // wraparound in floor height
           if floor.floordestheight < -32000 then
@@ -499,9 +499,9 @@ manual_floor:
         //jff 5/23/98 find model with ceiling at target height if target
         //is a ceiling type
         if (Targ = Ord(FtoLnC)) or (Targ = Ord(FtoC)) then
-          sec := P_FindModelCeilingSector(floor.floordestheight, secnum)
+          sec := TSectorSearchRoutines.P_FindModelCeilingSector(floor.floordestheight, secnum)
         else
-          sec := P_FindModelFloorSector(floor.floordestheight, secnum);
+          sec := TSectorSearchRoutines.P_FindModelFloorSector(floor.floordestheight, secnum);
         if sec <> nil then
         begin
           floor.texture := sec.floorpic;
@@ -617,7 +617,7 @@ begin
 
 manual_ceiling:
     // Do not start another function if ceiling already moving
-    if P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
     begin
       if not manual then
         continue
@@ -666,9 +666,9 @@ manual_ceiling:
       Ord(CtoNnC):
         begin
           if Dirn <> 0 then
-            targheight := P_FindNextHighestCeiling(sec,sec.ceilingheight)
+            targheight := TSectorSearchRoutines.P_FindNextHighestCeiling(sec,sec.ceilingheight)
           else
-            targheight := P_FindNextLowestCeiling(sec,sec.ceilingheight);
+            targheight := TSectorSearchRoutines.P_FindNextLowestCeiling(sec,sec.ceilingheight);
         end;
       Ord(CtoHnF):
         targheight := TSpecBaseRoutines.P_FindHighestFloorSurrounding(sec);
@@ -677,7 +677,7 @@ manual_ceiling:
       Ord(CbyST):
         begin
           targheight :=  FixedInt(ceiling.sector.ceilingheight) +
-            ceiling.direction * FixedInt(P_FindShortestUpperAround(secnum));
+            ceiling.direction * FixedInt(TSectorSearchRoutines.P_FindShortestUpperAround(secnum));
           if targheight > 32000 then  //jff 3/13/98 prevent overflow
             targheight := 32000;    // wraparound in ceiling height
           if targheight < -32000 then
@@ -703,9 +703,9 @@ manual_ceiling:
         //jff 5/23/98 find model with floor at target height if target
         //is a floor type
         if (Targ = Ord(CtoHnF)) or (Targ = Ord(CtoF)) then
-          sec := P_FindModelFloorSector(targheight, secnum)
+          sec := TSectorSearchRoutines.P_FindModelFloorSector(targheight, secnum)
         else
-          sec := P_FindModelCeilingSector(targheight, secnum);
+          sec := TSectorSearchRoutines.P_FindModelCeilingSector(targheight, secnum);
         if sec <> nil then
         begin
           ceiling.texture := sec.ceilingpic;
@@ -817,7 +817,7 @@ begin
 
 manual_lift:
     // Do not start another function if floor already moving
-    if P_SectorActive(floor_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) then
     begin
       if not manual then
         continue
@@ -849,7 +849,7 @@ manual_lift:
             plat.low := sec.floorheight;
         end;
       Ord(F2NnF):
-          plat.low := P_FindNextLowestFloor(sec, sec.floorheight);
+          plat.low := TSectorSearchRoutines.P_FindNextLowestFloor(sec, sec.floorheight);
       Ord(F2LnC):
         begin
           plat.low := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(sec);
@@ -968,7 +968,7 @@ manual_stair:
     //Do not start another function if floor already moving
     //jff 2/26/98 add special lockout condition to wait for entire
     //staircase to build before retriggering
-    if P_SectorActive(floor_special, sec) or (sec.stairlock <> 0) then
+    if TSectorSearchRoutines.P_SectorActive(floor_special, sec) or (sec.stairlock <> 0) then
     begin
       if not manual then
         continue
@@ -1044,7 +1044,7 @@ manual_stair:
           height := height + floor.direction * stairsize;
 
         //jff 2/26/98 special lockout condition for retriggering
-        if P_SectorActive(floor_special, tsec) or (tsec.stairlock <> 0) then
+        if TSectorSearchRoutines.P_SectorActive(floor_special, tsec) or (tsec.stairlock <> 0) then
           continue;
 
         if not GenStairsStepBeforeLockout then // jff 6/19/98 increase height AFTER continue
@@ -1143,7 +1143,7 @@ begin
 
 manual_crusher:
     // Do not start another function if ceiling already moving
-    if P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
     begin
       if not manual then
         continue
@@ -1240,7 +1240,7 @@ begin
 
 manual_locked:
     // Do not start another function if ceiling already moving
-    if P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
     begin
       if not manual then
         continue
@@ -1359,7 +1359,7 @@ begin
 
 manual_door:
     // Do not start another function if ceiling already moving
-    if P_SectorActive(ceiling_special, sec) then //jff 2/22/98
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then //jff 2/22/98
     begin
       if not manual then
         continue

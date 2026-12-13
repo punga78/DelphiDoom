@@ -355,7 +355,7 @@ begin
       254:
         begin
           s := -1;
-          while P_FindLineFromLineTag2(l, s) >= 0 do
+          while TSectorSearchRoutines.P_FindLineFromLineTag2(l, s) >= 0 do
             if s <> i then
               TScrollRoutinesLocal.P_AddWallScroller(dx, dy, @lines[s], control, accel);
         end;
@@ -386,7 +386,7 @@ begin
             dy := sides[s].rowoffset div 8;
 
             s := -1;
-            while P_FindLineFromLineTag2(l, s) >= 0 do
+            while TSectorSearchRoutines.P_FindLineFromLineTag2(l, s) >= 0 do
               if s <> i then
                 TScrollRoutinesLocal.P_AddScroller(sc_side, dx, dy, control, lines[s].sidenum[0], accel);
           end;

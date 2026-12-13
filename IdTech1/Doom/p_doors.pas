@@ -215,7 +215,7 @@ begin
       break;
 
     sec := @sectors[secnum];
-    if P_SectorActive(ceiling_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
       continue;
 
     // new door thinker
@@ -309,7 +309,7 @@ begin
   // back sides
   sec := sides[sd].sector;
 
-  if P_SectorActive(ceiling_special, sec) then
+  if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
   begin
     door := sec.ceilingdata;
     if TDoorThinkerRoutines.DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then

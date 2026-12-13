@@ -497,7 +497,7 @@ begin
       break;
 
     sec := @sectors[secnum];
-    if P_SectorActive(ceiling_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
       continue;
 
     // new door thinker
@@ -790,7 +790,7 @@ begin
   // back sides
   sec := sides[line.sidenum[1]].sector;
 
-  if P_SectorActive(ceiling_special, sec) then
+  if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
   begin
     door := sec.ceilingdata;
     // [STRIFE] Adjusted to handle linetypes handled here by Strife.

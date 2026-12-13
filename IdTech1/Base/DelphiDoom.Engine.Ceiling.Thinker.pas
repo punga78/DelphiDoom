@@ -174,7 +174,7 @@ begin
 {$IFDEF HERETIC}
   result := ASector.specialdata <> nil;
 {$ELSE}
-  result := P_SectorActive(ceiling_special, ASector);
+  result := TSectorSearchRoutines.P_SectorActive(ceiling_special, ASector);
 {$ENDIF}
 end;
 
