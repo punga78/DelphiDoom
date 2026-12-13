@@ -745,9 +745,12 @@ var
   LComposite: TArray<Byte>;
   LPatchbytes: TArray<Byte>;
   LMarks: TArray<Byte>;
+  LSkipNonPatches: Boolean;
 begin
   if (not Assigned(composite_painter)) or (not Assigned(composite_rebuilder)) then
     I_Error('R_GenerateComposite(): the composite builders are not configured (ComposeEngine was not called)');
+
+  LSkipNonPatches := R_RendererProfile.CompositeSkipsNonPatches;
 
   LTexture := textures[ATextureNumber];
   LTextureWidth := LTexture.width;
@@ -767,7 +770,7 @@ begin
     for LIndex := 0 to LTexture.patchcount - 1 do
     begin
       // in Doom the same patches that R_GenerateLookup counted: it ignores what is not a patch
-      if renderer_profile.CompositeSkipsNonPatches and
+      if LSkipNonPatches and
         ((LPatch.patch < 0) or (TWadRoutines.W_LumpFlags(LPatch.patch) and (TYPE_PATCH or TYPE_SPRITE) = 0)) then
       begin
         inc(LPatch);
@@ -1363,11 +1366,7 @@ begin
   numflats := lastflat - firstflat + 1;
 
   // Create translation table for global animation.
-{$IFDEF STRIFE}
-  flats := malloc(numflats * SizeOf(pointer));
-{$ELSE}
   flats := mallocz(numflats * SizeOf(pointer));
-{$ENDIF}
 
   for LIndex := 0 to numflats - 1 do
   begin
