@@ -117,6 +117,29 @@ var
   numcustomcolormaps: integer = 0;
   customcolormaps: Pcustomcolormap_tArray = nil;
 
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
+  /// </summary>
+  TRendererColormaps = class sealed // stile-ok: S05 record storici della unit
+  public
+    /// <summary>Takes the colormap services of the composition root</summary>
+    class procedure R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
+      const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator); static;
+    /// <summary>Loads the custom colormaps of the WADs</summary>
+    class procedure R_InitCustomColormaps; static;
+    /// <summary>Frees the custom colormaps</summary>
+    class procedure R_ShutDownCustomColormaps; static;
+    /// <summary>Number of the custom colormap named AName, -1 when missing</summary>
+    class function R_CustomColorMapForName(const AName: string): integer; static;
+    /// <summary>Rebuilds the light tables of the custom colormaps</summary>
+    class procedure R_RecalcColormaps; static;
+  private // not strict: the unit reaches them outside the class too
+    class procedure R_FillCustomZLight(const AColormap: Pcustomcolormap_t); static;
+    class procedure R_FillCustomScaleLight(const AColormap: Pcustomcolormap_t; const AViewWidth: integer); static;
+  end;
+
 implementation
 
 uses
@@ -135,12 +158,38 @@ var
   default_palette: IEngineDefaultPalette = nil;
   light_tables: ILightTableCalculator = nil;
 
+procedure R_ConfigureCustomColormaps(
+  const APreparer: IColormapPreparer; const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
+begin
+  TRendererColormaps.R_ConfigureCustomColormaps(APreparer, APalette, ALightTables);
+end;
+
+procedure R_InitCustomColormaps;
+begin
+  TRendererColormaps.R_InitCustomColormaps;
+end;
+
+procedure R_ShutDownCustomColormaps;
+begin
+  TRendererColormaps.R_ShutDownCustomColormaps;
+end;
+
+function R_CustomColorMapForName(const AName: string): integer;
+begin
+  Result := TRendererColormaps.R_CustomColorMapForName(AName);
+end;
+
+procedure R_RecalcColormaps;
+begin
+  TRendererColormaps.R_RecalcColormaps;
+end;
+
 //==============================================================================
 //
 // R_ConfigureCustomColormaps
 //
 //==============================================================================
-procedure R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
+class procedure TRendererColormaps.R_ConfigureCustomColormaps(const APreparer: IColormapPreparer;
   const APalette: IEngineDefaultPalette; const ALightTables: ILightTableCalculator);
 begin
   colormap_preparer := APreparer;
@@ -153,7 +202,7 @@ end;
 // R_InitCustomColormaps
 //
 //==============================================================================
-procedure R_InitCustomColormaps;
+class procedure TRendererColormaps.R_InitCustomColormaps;
 var
   LIndex: integer;
   LEntry: integer;
@@ -221,7 +270,7 @@ end;
 // R_ShutDownCustomColormaps
 //
 //==============================================================================
-procedure R_ShutDownCustomColormaps;
+class procedure TRendererColormaps.R_ShutDownCustomColormaps;
 begin
   if numcustomcolormaps > 0 then
   begin
@@ -235,7 +284,7 @@ end;
 // R_CustomColorMapForName
 //
 //==============================================================================
-function R_CustomColorMapForName(const AName: string): integer;
+class function TRendererColormaps.R_CustomColorMapForName(const AName: string): integer;
 var
   LIndex: integer;
   LName: string;
@@ -258,7 +307,7 @@ end;
 // (ILightTableCalculator, as R_InitLightTables)
 //
 //==============================================================================
-procedure R_FillCustomZLight(const AColormap: Pcustomcolormap_t);
+class procedure TRendererColormaps.R_FillCustomZLight(const AColormap: Pcustomcolormap_t);
 var
   LLevel: integer;
   LStep: integer;
@@ -277,7 +326,7 @@ end;
 // As the scalelight of R_ExecuteSetViewSize
 //
 //==============================================================================
-procedure R_FillCustomScaleLight(const AColormap: Pcustomcolormap_t; const AViewWidth: integer);
+class procedure TRendererColormaps.R_FillCustomScaleLight(const AColormap: Pcustomcolormap_t; const AViewWidth: integer);
 var
   LLevel: integer;
   LStep: integer;
@@ -298,7 +347,7 @@ end;
 // of finalization)
 //
 //==============================================================================
-procedure R_RecalcColormaps;
+class procedure TRendererColormaps.R_RecalcColormaps;
 begin
   if not Assigned(customcolormap) then
     Exit;
