@@ -16,10 +16,10 @@ uses
 
 type
   /// <summary>
-  ///   Parity of R_BatchColorAdd32_MMX and R_BatchColorShade_AMD of r_mmx (in the 32 bit build the
-  ///   MMX and 3DNow assembler) with TPixelBatch, on every length and misalignment. The 3DNow
+  ///   Parity of R_BatchColorAdd32_MMX and R_BatchColorShade_AMD of TRendererMmx (Pascal since issue
+  ///   #266, the MMX and 3DNow assembler before) with TPixelBatch, on every length and misalignment. The 3DNow
   ///   instruction (pavgusb) does not exist on the processors of today (AMD took it away with
-  ///   Zen): then the assembler is not run and the Pascal function is checked against the formula
+  ///   Zen): then R_BatchColorShade_AMD returns False and the Pascal function is checked against the formula
   ///   of the instruction.
   /// </summary>
   [TestFixture]
@@ -130,10 +130,10 @@ begin
       if LPixels > 0 then
       begin
         TPixelBatch.AddSaturated(@LExpected[0], LColor, LPixels * 4);
-        LResult := r_mmx.R_BatchColorAdd32_MMX(@LActual[0], LColor, LPixels);
+        LResult := TRendererMmx.R_BatchColorAdd32_MMX(@LActual[0], LColor, LPixels);
       end
       else
-        LResult := r_mmx.R_BatchColorAdd32_MMX(nil, LColor, 0);
+        LResult := TRendererMmx.R_BatchColorAdd32_MMX(nil, LColor, 0);
       // without MMX the old function gives false and does not write (the engine then adds in
       // Pascal): nothing to compare
       if (not LResult) and (not FHasMmx) then
@@ -154,7 +154,7 @@ begin
   LBuffer := RandomBuffer(64, LState);
   LReference := Copy(LBuffer);
   // 3 pixels are 12 bytes: not a multiple of 8
-  Assert.IsFalse(r_mmx.R_BatchColorAdd32_MMX(@LBuffer[0], $01010101, 3));
+  Assert.IsFalse(TRendererMmx.R_BatchColorAdd32_MMX(@LBuffer[0], $01010101, 3));
   AssertSameBytes(LReference, LBuffer, 'odd number of pixels');
 end;
 
@@ -168,7 +168,7 @@ begin
   LBuffer := RandomBuffer(64, LState);
   LReference := Copy(LBuffer);
   // true when MMX is there, false when it is not: in both cases the pixels do not change
-  r_mmx.R_BatchColorAdd32_MMX(@LBuffer[0], 0, 16);
+  TRendererMmx.R_BatchColorAdd32_MMX(@LBuffer[0], 0, 16);
   AssertSameBytes(LReference, LBuffer, 'color zero');
 end;
 
@@ -244,7 +244,7 @@ begin
     LExpected := RandomBuffer(LCount, LState);
     LActual := Copy(LExpected);
     TPixelBatch.HalveBytes(@LExpected[0], LCount);
-    Assert.IsTrue(r_mmx.R_BatchColorShade_AMD(@LActual[0], LCount));
+    Assert.IsTrue(TRendererMmx.R_BatchColorShade_AMD(@LActual[0], LCount));
     AssertSameBytes(LExpected, LActual, System.SysUtils.Format('R_BatchColorShade_AMD count=%d', [LCount]));
   end;
 end;

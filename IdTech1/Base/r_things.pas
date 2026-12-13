@@ -1105,7 +1105,7 @@ begin
   begin
     dc_alpha := vismo.alpha;
 {$IFDEF DOOM_OR_STRIFE}
-    curtrans8table := R_GetTransparency8table(dc_alpha);
+    curtrans8table := TRendererTrans8.R_GetTransparency8table(dc_alpha);
 {$ENDIF}
     colfunc := alphacolfunc;
     spritefunc_mt := alphacolfunc_mt;
@@ -1115,7 +1115,7 @@ begin
   else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_add) then
   begin
     dc_alpha := vismo.alpha;
-    curadd8table := R_GetAdditive8table(dc_alpha);
+    curadd8table := TRendererTrans8.R_GetAdditive8table(dc_alpha);
     if vis.scale > FRACUNIT then
     begin
       colfunc := addcolfunc_smallstep;
@@ -1132,7 +1132,7 @@ begin
   else if usetransparentsprites and (vismo <> nil) and (vismo.renderstyle = mrs_subtract) then
   begin
     dc_alpha := vismo.alpha;
-    cursubtract8table := R_GetSubtractive8table(dc_alpha);
+    cursubtract8table := TRendererTrans8.R_GetSubtractive8table(dc_alpha);
     colfunc := subtractcolfunc;
     spritefunc_mt := subtractcolfunc_mt;
     batchcolfunc := batchsubtractcolfunc;

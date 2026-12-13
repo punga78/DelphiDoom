@@ -84,13 +84,13 @@ type
     // R_StoreWallColumn32
     //
     //==============================================================================
-    class procedure R_StoreWallColumn32(const idx: PInteger); static;
+    class procedure R_StoreWallColumn32(const AIdx: PInteger); static;
     //==============================================================================
     //
     // R_FlashWallColumns32
     //
     //==============================================================================
-    class procedure R_FlashWallColumns32(const idx: PInteger); static;
+    class procedure R_FlashWallColumns32(const AIdx: PInteger); static;
     //==============================================================================
     //
     // R_InitWallsCache32
@@ -138,6 +138,49 @@ uses
   r_draw,
   r_precalc,
   r_main;
+
+type
+  /// <summary>
+  ///   The 32 bit batched wall columns (issue #266): the bodies are in R_Wall32_BatchFuncs.inc, one inclusion for each
+  ///   texture height; static methods of this unit, no virtual call and no interface
+  /// </summary>
+  TRendererWallBatch32 = class sealed
+  private
+    class procedure R_DrawBatchColumnHi8_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_TC(const AWalls: Pbatchwallrenderinfo32_t); static;
+{$IFNDEF OPTIMIZE_FOR_SIZE}
+    class procedure R_DrawBatchColumnHi8_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_128(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi8_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_256(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi8_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi7_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi6_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi5_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi4_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi3_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi2_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+    class procedure R_DrawBatchColumnHi1_512(const AWalls: Pbatchwallrenderinfo32_t); static;
+{$ENDIF}
+  end;
 
 {$IFNDEF OPTIMIZE_FOR_SIZE}
 
@@ -192,10 +235,10 @@ type
   TRendererWall32Local = class sealed
   public
     class procedure R_GrowWallsCache32; static;
-    class procedure R_AddWallsToCache32(const idx: PInteger); static;
-    class procedure R_DrawSingleThreadWall32(const w: Pwallrenderinfo32_t); static;
-    class procedure R_RenderWall32(walls: Pbatchwallrenderinfo32_t); static;
-    class function _wall_thread_worker32(parms: Pwallthreadparms32_t): integer; stdcall; static;
+    class procedure R_AddWallsToCache32(const AIdx: PInteger); static;
+    class procedure R_DrawSingleThreadWall32(const AW: Pwallrenderinfo32_t); static;
+    class procedure R_RenderWall32(AWalls: Pbatchwallrenderinfo32_t); static;
+    class function _wall_thread_worker32(AParms: Pwallthreadparms32_t): integer; stdcall; static;
   end;
 
 //==============================================================================
@@ -217,10 +260,10 @@ end;
 // R_AddWallsToCache32
 //
 //==============================================================================
-class procedure TRendererWall32Local.R_AddWallsToCache32(const idx: PInteger);
+class procedure TRendererWall32Local.R_AddWallsToCache32(const AIdx: PInteger);
 begin
   R_GrowWallsCache32;
-  idx^ := wallcachesize;
+  AIdx^ := wallcachesize;
   wallcache[wallcachesize].numwalls := 0;
   inc(wallcachesize);
 end;
@@ -230,17 +273,17 @@ end;
 // R_DrawSingleThreadWall32
 //
 //==============================================================================
-class procedure TRendererWall32Local.R_DrawSingleThreadWall32(const w: Pwallrenderinfo32_t);
+class procedure TRendererWall32Local.R_DrawSingleThreadWall32(const AW: Pwallrenderinfo32_t);
 begin
-  dc_source32 := w.dc_source32;
-  dc_texturefactorbits := w.dc_texturefactorbits;
-  dc_yh := w.dc_yh;
-  dc_yl := w.dc_yl;
-  dc_x := w.dc_x;
-  dc_iscale := w.dc_iscale;
-  dc_texturemid := w.dc_texturemid;
-  dc_lightlevel := w.dc_lightlevel;
-  dc_fog := w.dc_fog; // JVAL: Mars fog sectors
+  dc_source32 := AW.dc_source32;
+  dc_texturefactorbits := AW.dc_texturefactorbits;
+  dc_yh := AW.dc_yh;
+  dc_yl := AW.dc_yl;
+  dc_x := AW.dc_x;
+  dc_iscale := AW.dc_iscale;
+  dc_texturemid := AW.dc_texturemid;
+  dc_lightlevel := AW.dc_lightlevel;
+  dc_fog := AW.dc_fog; // JVAL: Mars fog sectors
   wallcolfunc;
 end;
 
@@ -249,141 +292,141 @@ end;
 // R_RenderWall32
 //
 //==============================================================================
-class procedure TRendererWall32Local.R_RenderWall32(walls: Pbatchwallrenderinfo32_t);
+class procedure TRendererWall32Local.R_RenderWall32(AWalls: Pbatchwallrenderinfo32_t);
 var
-  nwalls: integer;
-  w: Pwallrenderinfo32_t;
-  i: integer;
+  LNwalls: integer;
+  LW: Pwallrenderinfo32_t;
+  LI: integer;
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-  w_height: integer;
+  LW_height: integer;
 {$ENDIF}
 begin
-  nwalls := walls.numwalls;
+  LNwalls := AWalls.numwalls;
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-  w_height := walls.dc_height;
+  LW_height := AWalls.dc_height;
 {$ENDIF}
-  if nwalls = MAXBATCHWALLS then
+  if LNwalls = MAXBATCHWALLS then
   begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-    if w_height = 128 then
-      R_DrawBatchColumnHi8_128(walls)
-    else if w_height = 256 then
-      R_DrawBatchColumnHi8_256(walls)
-    else if w_height = 512 then
-      R_DrawBatchColumnHi8_512(walls)
+    if LW_height = 128 then
+      TRendererWallBatch32.R_DrawBatchColumnHi8_128(AWalls)
+    else if LW_height = 256 then
+      TRendererWallBatch32.R_DrawBatchColumnHi8_256(AWalls)
+    else if LW_height = 512 then
+      TRendererWallBatch32.R_DrawBatchColumnHi8_512(AWalls)
     else
 {$ENDIF}
-      R_DrawBatchColumnHi8_TC(walls);
-    walls.numwalls := 0;
+      TRendererWallBatch32.R_DrawBatchColumnHi8_TC(AWalls);
+    AWalls.numwalls := 0;
   end
-  else case nwalls of
+  else case LNwalls of
     7:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-        if w_height = 128 then
-          R_DrawBatchColumnHi7_128(walls)
-        else if w_height = 256 then
-          R_DrawBatchColumnHi7_256(walls)
-        else if w_height = 512 then
-          R_DrawBatchColumnHi7_512(walls)
+        if LW_height = 128 then
+          TRendererWallBatch32.R_DrawBatchColumnHi7_128(AWalls)
+        else if LW_height = 256 then
+          TRendererWallBatch32.R_DrawBatchColumnHi7_256(AWalls)
+        else if LW_height = 512 then
+          TRendererWallBatch32.R_DrawBatchColumnHi7_512(AWalls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi7_TC(walls);
-        walls.numwalls := 0;
+          TRendererWallBatch32.R_DrawBatchColumnHi7_TC(AWalls);
+        AWalls.numwalls := 0;
       end;
     6:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-        if w_height = 128 then
-          R_DrawBatchColumnHi6_128(walls)
-        else if w_height = 256 then
-          R_DrawBatchColumnHi6_256(walls)
-        else if w_height = 512 then
-          R_DrawBatchColumnHi6_512(walls)
+        if LW_height = 128 then
+          TRendererWallBatch32.R_DrawBatchColumnHi6_128(AWalls)
+        else if LW_height = 256 then
+          TRendererWallBatch32.R_DrawBatchColumnHi6_256(AWalls)
+        else if LW_height = 512 then
+          TRendererWallBatch32.R_DrawBatchColumnHi6_512(AWalls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi6_TC(walls);
-        walls.numwalls := 0;
+          TRendererWallBatch32.R_DrawBatchColumnHi6_TC(AWalls);
+        AWalls.numwalls := 0;
       end;
     5:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-        if w_height = 128 then
-          R_DrawBatchColumnHi5_128(walls)
-        else if w_height = 256 then
-          R_DrawBatchColumnHi5_256(walls)
-        else if w_height = 512 then
-          R_DrawBatchColumnHi5_512(walls)
+        if LW_height = 128 then
+          TRendererWallBatch32.R_DrawBatchColumnHi5_128(AWalls)
+        else if LW_height = 256 then
+          TRendererWallBatch32.R_DrawBatchColumnHi5_256(AWalls)
+        else if LW_height = 512 then
+          TRendererWallBatch32.R_DrawBatchColumnHi5_512(AWalls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi5_TC(walls);
-        walls.numwalls := 0;
+          TRendererWallBatch32.R_DrawBatchColumnHi5_TC(AWalls);
+        AWalls.numwalls := 0;
       end;
     4:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-        if w_height = 128 then
-          R_DrawBatchColumnHi4_128(walls)
-        else if w_height = 256 then
-          R_DrawBatchColumnHi4_256(walls)
-        else if w_height = 512 then
-          R_DrawBatchColumnHi4_512(walls)
+        if LW_height = 128 then
+          TRendererWallBatch32.R_DrawBatchColumnHi4_128(AWalls)
+        else if LW_height = 256 then
+          TRendererWallBatch32.R_DrawBatchColumnHi4_256(AWalls)
+        else if LW_height = 512 then
+          TRendererWallBatch32.R_DrawBatchColumnHi4_512(AWalls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi4_TC(walls);
-        walls.numwalls := 0;
+          TRendererWallBatch32.R_DrawBatchColumnHi4_TC(AWalls);
+        AWalls.numwalls := 0;
       end;
     3:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-        if w_height = 128 then
-          R_DrawBatchColumnHi3_128(walls)
-        else if w_height = 256 then
-          R_DrawBatchColumnHi3_256(walls)
-        else if w_height = 512 then
-          R_DrawBatchColumnHi3_512(walls)
+        if LW_height = 128 then
+          TRendererWallBatch32.R_DrawBatchColumnHi3_128(AWalls)
+        else if LW_height = 256 then
+          TRendererWallBatch32.R_DrawBatchColumnHi3_256(AWalls)
+        else if LW_height = 512 then
+          TRendererWallBatch32.R_DrawBatchColumnHi3_512(AWalls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi3_TC(walls);
-        walls.numwalls := 0;
+          TRendererWallBatch32.R_DrawBatchColumnHi3_TC(AWalls);
+        AWalls.numwalls := 0;
       end;
     2:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-        if w_height = 128 then
-          R_DrawBatchColumnHi2_128(walls)
-        else if w_height = 256 then
-          R_DrawBatchColumnHi2_256(walls)
-        else if w_height = 512 then
-          R_DrawBatchColumnHi2_512(walls)
+        if LW_height = 128 then
+          TRendererWallBatch32.R_DrawBatchColumnHi2_128(AWalls)
+        else if LW_height = 256 then
+          TRendererWallBatch32.R_DrawBatchColumnHi2_256(AWalls)
+        else if LW_height = 512 then
+          TRendererWallBatch32.R_DrawBatchColumnHi2_512(AWalls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi2_TC(walls);
-        walls.numwalls := 0;
+          TRendererWallBatch32.R_DrawBatchColumnHi2_TC(AWalls);
+        AWalls.numwalls := 0;
       end;
     1:
       begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-        if w_height = 128 then
-          R_DrawBatchColumnHi1_128(walls)
-        else if w_height = 256 then
-          R_DrawBatchColumnHi1_256(walls)
-        else if w_height = 512 then
-          R_DrawBatchColumnHi1_512(walls)
+        if LW_height = 128 then
+          TRendererWallBatch32.R_DrawBatchColumnHi1_128(AWalls)
+        else if LW_height = 256 then
+          TRendererWallBatch32.R_DrawBatchColumnHi1_256(AWalls)
+        else if LW_height = 512 then
+          TRendererWallBatch32.R_DrawBatchColumnHi1_512(AWalls)
         else
 {$ENDIF}
-          R_DrawBatchColumnHi1_TC(walls);
-        walls.numwalls := 0;
+          TRendererWallBatch32.R_DrawBatchColumnHi1_TC(AWalls);
+        AWalls.numwalls := 0;
       end;
   else  // JVAL: unreachable code
     begin
-      w := @walls.walls[0];
-      for i := 0 to walls.numwalls - 1 do
+      LW := @AWalls.walls[0];
+      for LI := 0 to AWalls.numwalls - 1 do
       begin
-        R_DrawSingleThreadWall32(w);
-        inc(w);
+        R_DrawSingleThreadWall32(LW);
+        inc(LW);
       end;
-      walls.numwalls := 0;
+      AWalls.numwalls := 0;
     end;
   end;
 end;
@@ -392,21 +435,21 @@ end;
 // R_FlashWallColumns32
 //
 //==============================================================================
-class procedure TRendererWall32.R_FlashWallColumns32(const idx: PInteger);
+class procedure TRendererWall32.R_FlashWallColumns32(const AIdx: PInteger);
 var
-  walls: Pbatchwallrenderinfo32_t;
+  LWalls: Pbatchwallrenderinfo32_t;
 begin
-  walls := @wallcache[idx^];
-  if walls.numwalls = 0 then
+  LWalls := @wallcache[AIdx^];
+  if LWalls.numwalls = 0 then
     exit;
 
   if usemultithread then
   begin
-    TRendererWall32Local.R_AddWallsToCache32(idx);
+    TRendererWall32Local.R_AddWallsToCache32(AIdx);
     exit;
   end;
 
-  TRendererWall32Local.R_RenderWall32(walls);
+  TRendererWall32Local.R_RenderWall32(LWalls);
 end;
 
 //==============================================================================
@@ -414,53 +457,53 @@ end;
 // R_StoreWallColumn32
 //
 //==============================================================================
-class procedure TRendererWall32.R_StoreWallColumn32(const idx: PInteger);
+class procedure TRendererWall32.R_StoreWallColumn32(const AIdx: PInteger);
 var
-  w: Pwallrenderinfo32_t;
-  walls: Pbatchwallrenderinfo32_t;
-  nwalls: integer;
-  w_height: integer;
+  LW: Pwallrenderinfo32_t;
+  LWalls: Pbatchwallrenderinfo32_t;
+  LNwalls: integer;
+  LW_height: integer;
 begin
-  walls := @wallcache[idx^];
-  nwalls := walls.numwalls;
-  w_height := dc_height;
-  if nwalls > 0 then
-    if (walls.walls[nwalls - 1].dc_x + 1 <> dc_x) or (walls.dc_height <> w_height) then
+  LWalls := @wallcache[AIdx^];
+  LNwalls := LWalls.numwalls;
+  LW_height := dc_height;
+  if LNwalls > 0 then
+    if (LWalls.walls[LNwalls - 1].dc_x + 1 <> dc_x) or (LWalls.dc_height <> LW_height) then
     begin
-      R_FlashWallColumns32(idx);
-      walls := @wallcache[idx^];
-      nwalls := 0;
+      R_FlashWallColumns32(AIdx);
+      LWalls := @wallcache[AIdx^];
+      LNwalls := 0;
     end;
 
-  w := @walls.walls[nwalls];
-  w.dc_source32 := dc_source32;
-  w.dc_texturefactorbits := dc_texturefactorbits;
-  w.dc_yh := dc_yh;
-  w.dc_yl := dc_yl;
-  w.dc_x := dc_x;
-  w.dc_iscale := dc_iscale;
-  w.dc_texturemid := dc_texturemid;
-  w.dc_lightlevel := dc_lightlevel;
-  w.dc_fog := dc_fog; // JVAL: Mars fog sectors
-  walls.dc_height := w_height;
-  inc(walls.numwalls);
-  if walls.numwalls = MAXBATCHWALLS then
+  LW := @LWalls.walls[LNwalls];
+  LW.dc_source32 := dc_source32;
+  LW.dc_texturefactorbits := dc_texturefactorbits;
+  LW.dc_yh := dc_yh;
+  LW.dc_yl := dc_yl;
+  LW.dc_x := dc_x;
+  LW.dc_iscale := dc_iscale;
+  LW.dc_texturemid := dc_texturemid;
+  LW.dc_lightlevel := dc_lightlevel;
+  LW.dc_fog := dc_fog; // JVAL: Mars fog sectors
+  LWalls.dc_height := LW_height;
+  inc(LWalls.numwalls);
+  if LWalls.numwalls = MAXBATCHWALLS then
   begin
     if usemultithread then
-      TRendererWall32Local.R_AddWallsToCache32(idx)
+      TRendererWall32Local.R_AddWallsToCache32(AIdx)
     else
     begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
       if dc_height = 128 then
-        R_DrawBatchColumnHi8_128(walls)
+        TRendererWallBatch32.R_DrawBatchColumnHi8_128(LWalls)
       else if dc_height = 256 then
-        R_DrawBatchColumnHi8_256(walls)
+        TRendererWallBatch32.R_DrawBatchColumnHi8_256(LWalls)
       else if dc_height = 512 then
-        R_DrawBatchColumnHi8_512(walls)
+        TRendererWallBatch32.R_DrawBatchColumnHi8_512(LWalls)
       else
 {$ENDIF}
-        R_DrawBatchColumnHi8_TC(walls);
-      walls.numwalls := 0;
+        TRendererWallBatch32.R_DrawBatchColumnHi8_TC(LWalls);
+      LWalls.numwalls := 0;
     end
   end;
 end;
@@ -474,31 +517,31 @@ var
 // _wall_thread_worker32
 //
 //==============================================================================
-class function TRendererWall32Local._wall_thread_worker32(parms: Pwallthreadparms32_t): integer; stdcall;
+class function TRendererWall32Local._wall_thread_worker32(AParms: Pwallthreadparms32_t): integer; stdcall;
 var
-  start, stop, part: integer;
-  i: integer;
+  LStart, LStop, LPart: integer;
+  LI: integer;
 begin
-  while parms.start <= parms.stop do
+  while AParms.start <= AParms.stop do
   begin
-    R_RenderWall32(@wallcache[parms.start]);
-    ThreadInc(parms.start);
+    R_RenderWall32(@wallcache[AParms.start]);
+    ThreadInc(AParms.start);
   end;
 
   while true do
   begin
-    parms := parms.next;
-    start := parms.start;
-    stop := parms.stop;
-    part := (stop - start) div 2;
-    if part > 2 then
+    AParms := AParms.next;
+    LStart := AParms.start;
+    LStop := AParms.stop;
+    LPart := (LStop - LStart) div 2;
+    if LPart > 2 then
     begin
-      ThreadSet(parms.stop, parms.stop - part);
-      start := parms.stop + 1;
-      for i := start to stop do
-        R_RenderWall32(@wallcache[i]);
+      ThreadSet(AParms.stop, AParms.stop - LPart);
+      LStart := AParms.stop + 1;
+      for LI := LStart to LStop do
+        R_RenderWall32(@wallcache[LI]);
     end
-    else if part < 1 then
+    else if LPart < 1 then
       Break;
   end;
 
@@ -515,7 +558,7 @@ var
 //==============================================================================
 class procedure TRendererWall32.R_InitWallsCache32;
 var
-  i: integer;
+  LI: integer;
 begin
   wallcache := nil;
   wallcachesize := 0;
@@ -546,8 +589,8 @@ begin
     numwallthreads32 := MAXWALLTHREADS32;
 
   default_numwallrenderingthreads_32bit := numwallthreads32;
-  for i := 0 to numwallthreads32 - 1 do
-    wallthreads32[i] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
+  for LI := 0 to numwallthreads32 - 1 do
+    wallthreads32[LI] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
 end;
 
 //==============================================================================
@@ -557,10 +600,10 @@ end;
 //==============================================================================
 class procedure TRendererWall32.R_ShutDownWallsCache32;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to numwallthreads32 - 1 do
-    wallthreads32[i].Free;
+  for LI := 0 to numwallthreads32 - 1 do
+    wallthreads32[LI].Free;
 
   memfree(Pointer(wallcache), wallcacherealsize * SizeOf(batchwallrenderinfo32_t));
 end;
@@ -592,58 +635,58 @@ var
 //==============================================================================
 class procedure TRendererWall32.R_RenderMultiThreadWalls32;
 var
-  i: integer;
-  newnumthreads: integer;
-  step: float;
+  LI: integer;
+  LNewnumthreads: integer;
+  LStep: float;
 begin
   if force_numwallrenderingthreads_32bit > 0 then
   begin
     if force_numwallrenderingthreads_32bit <> numwallthreads32 then
     begin
-      newnumthreads := force_numwallrenderingthreads_32bit;
-      if newnumthreads > MAXWALLTHREADS32 then
+      LNewnumthreads := force_numwallrenderingthreads_32bit;
+      if LNewnumthreads > MAXWALLTHREADS32 then
       begin
-        newnumthreads := MAXWALLTHREADS32;
+        LNewnumthreads := MAXWALLTHREADS32;
         force_numwallrenderingthreads_32bit := MAXWALLTHREADS32;
       end;
     end
     else
-      newnumthreads := numwallthreads32;
+      LNewnumthreads := numwallthreads32;
   end
   else
-    newnumthreads := default_numwallrenderingthreads_32bit;
+    LNewnumthreads := default_numwallrenderingthreads_32bit;
 
-  if newnumthreads <= 0 then
+  if LNewnumthreads <= 0 then
   begin
-    newnumthreads := I_GetNumCPUs - 1;
-    if newnumthreads <= 0 then
-      newnumthreads := 1;
+    LNewnumthreads := I_GetNumCPUs - 1;
+    if LNewnumthreads <= 0 then
+      LNewnumthreads := 1;
   end;
 
-  if newnumthreads <> numwallthreads32 then
+  if LNewnumthreads <> numwallthreads32 then
   begin
-    for i := numwallthreads32 to newnumthreads - 1 do
-      wallthreads32[i] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
-    for i := newnumthreads to numwallthreads32 - 1 do
-      wallthreads32[i].Free;
-    numwallthreads32 := newnumthreads;
+    for LI := numwallthreads32 to LNewnumthreads - 1 do
+      wallthreads32[LI] := TDThread.Create(@TRendererWall32Local._wall_thread_worker32);
+    for LI := LNewnumthreads to numwallthreads32 - 1 do
+      wallthreads32[LI].Free;
+    numwallthreads32 := LNewnumthreads;
   end;
 
-  step := wallcachesize / numwallthreads32;
+  LStep := wallcachesize / numwallthreads32;
   parms[0].start := 0;
-  for i := 1 to numwallthreads32 - 1 do
-    parms[i].start := Round(step * i);
-  for i := 0 to numwallthreads32 - 2 do
-    parms[i].stop := parms[i + 1].start - 1;
+  for LI := 1 to numwallthreads32 - 1 do
+    parms[LI].start := Round(LStep * LI);
+  for LI := 0 to numwallthreads32 - 2 do
+    parms[LI].stop := parms[LI + 1].start - 1;
   parms[numwallthreads32 - 1].stop := wallcachesize - 1;
 
-  for i := 0 to numwallthreads32 - 2 do
-    parms[i].next := @parms[i + 1];
+  for LI := 0 to numwallthreads32 - 2 do
+    parms[LI].next := @parms[LI + 1];
   parms[numwallthreads32 - 1].next := @parms[0];
 
-  for i := 0 to numwallthreads32 - 1 do
-    if parms[i].start <= parms[i].stop then
-      wallthreads32[i].Activate(@parms[i]);
+  for LI := 0 to numwallthreads32 - 1 do
+    if parms[LI].start <= parms[LI].stop then
+      wallthreads32[LI].Activate(@parms[LI]);
 end;
 
 //==============================================================================
@@ -653,11 +696,11 @@ end;
 //==============================================================================
 class procedure TRendererWall32.R_WaitWallsCache32;
 var
-  i: integer;
+  LI: integer;
 begin
   // The workers wake the waiter with an event: no polling loop
-  for i := 0 to numwallthreads32 - 1 do
-    wallthreads32[i].Wait;
+  for LI := 0 to numwallthreads32 - 1 do
+    wallthreads32[LI].Wait;
 end;
 
 end.

@@ -265,7 +265,7 @@ begin
     //  2) we will render in single thread only a portion of the total flats of the frame
     if usemultithread then
       if pds.lump <> lump then
-        R_RenderSingleThreadFlats32;
+        TRendererFlats32.R_RenderSingleThreadFlats32;
 
     inc(c_smiss);
     pds.lump := lump;
@@ -394,7 +394,7 @@ begin
           end
           else
           begin
-            if not R_BatchColorAdd32_MMX(plw, pal_color, numpixels) then
+            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, pal_color, numpixels) then
             begin
               {$UNDEF USEGAMMA}
               {$UNDEF TRANSPARENCYNEEDED}

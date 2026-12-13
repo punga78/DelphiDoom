@@ -37,20 +37,6 @@ uses
   d_delphi,
   m_fixed;
 
-//==============================================================================
-//
-// R_InitTransparency8Tables
-//
-//==============================================================================
-procedure R_InitTransparency8Tables;
-
-//==============================================================================
-//
-// R_FreeTransparency8Tables
-//
-//==============================================================================
-procedure R_FreeTransparency8Tables;
-
 type
   trans8table_t = packed array[0..$FFFF] of byte;
   Ptrans8table_t = ^trans8table_t;
@@ -67,27 +53,6 @@ var
   curtrans8table: Ptrans8table_t = nil;
   curadd8table: Ptrans8table_t = nil;
   cursubtract8table: Ptrans8table_t = nil;
-
-//==============================================================================
-//
-// R_GetTransparency8table
-//
-//==============================================================================
-function R_GetTransparency8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
-
-//==============================================================================
-//
-// R_GetAdditive8table
-//
-//==============================================================================
-function R_GetAdditive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
-
-//==============================================================================
-//
-// R_GetSubtractive8table
-//
-//==============================================================================
-function R_GetSubtractive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 
 //==============================================================================
 //
@@ -114,12 +79,70 @@ type
 var
   approxcolorindexarray: Papproxcolorindexarray_t;
 
-//==============================================================================
-//
-// R_Calc8bitTables
-//
-//==============================================================================
-procedure R_Calc8bitTables;
+type
+  approxparms_t = record
+    pal: PByteArray;
+    id: integer;
+  end;
+  Papproxparms_t = ^approxparms_t;
+
+type
+  /// <summary>
+  ///   The 8 bit transparency and approximate colour tables as static methods (issue #266)
+  /// </summary>
+  TRendererTrans8 = class sealed
+  strict private
+    class function R_GetPaletteHash(const AP: PLongWordArray): LongWord; static;
+    class procedure R_ExpandPalette(const AInpal: PByteArray; const AOutpal: PLongWordArray; const AGamma: integer); static;
+    class function R_MakeTrans8_thr(APal: PByteArray): Integer; stdcall; static;
+    class function R_MakeAdd8_thr(APal: PByteArray): Integer; stdcall; static;
+    class function R_MakeSub8_thr(APal: PByteArray): Integer; stdcall; static;
+    class function R_MakeApprox_thr(AParms: Papproxparms_t): Integer; stdcall; static;
+    class function R_PaletteEquals(const AP1, AP2: PLongWordArray): Boolean; static;
+  public
+    //==============================================================================
+    //
+    // R_InitTransparency8Tables
+    //
+    //==============================================================================
+    /// <summary>Builds the 8 bit transparency tables.</summary>
+    class procedure R_InitTransparency8Tables; static;
+    //==============================================================================
+    //
+    // R_FreeTransparency8Tables
+    //
+    //==============================================================================
+    /// <summary>Frees the 8 bit transparency tables.</summary>
+    class procedure R_FreeTransparency8Tables; static;
+    //==============================================================================
+    //
+    // R_GetTransparency8table
+    //
+    //==============================================================================
+    /// <summary>Returns the translucency table of the nearest factor.</summary>
+    class function R_GetTransparency8table(const AFactor: fixed_t = FRACUNIT div 2): Ptrans8table_t; static;
+    //==============================================================================
+    //
+    // R_GetAdditive8table
+    //
+    //==============================================================================
+    /// <summary>Returns the additive table of the nearest factor.</summary>
+    class function R_GetAdditive8table(const AFactor: fixed_t = FRACUNIT div 2): Ptrans8table_t; static;
+    //==============================================================================
+    //
+    // R_GetSubtractive8table
+    //
+    //==============================================================================
+    /// <summary>Returns the subtractive table of the nearest factor.</summary>
+    class function R_GetSubtractive8table(const AFactor: fixed_t = FRACUNIT div 2): Ptrans8table_t; static;
+    //==============================================================================
+    //
+    // R_Calc8bitTables
+    //
+    //==============================================================================
+    /// <summary>Selects or computes the approximate colour tables of the current palette.</summary>
+    class procedure R_Calc8bitTables; static;
+  end;
 
 implementation
 
@@ -150,13 +173,13 @@ var
 // R_GetPaletteHash
 //
 //==============================================================================
-function R_GetPaletteHash(const p: PLongWordArray): LongWord;
+class function TRendererTrans8.R_GetPaletteHash(const AP: PLongWordArray): LongWord;
 var
-  i: integer;
+  LI: integer;
 begin
-  result := p[0];
-  for i := 1 to 255 do
-    result := result xor (p[i] and $FFFFFF);
+  result := AP[0];
+  for LI := 1 to 255 do
+    result := result xor (AP[LI] and $FFFFFF);
 end;
 
 //==============================================================================
@@ -164,20 +187,20 @@ end;
 // R_ExpandPalette
 //
 //==============================================================================
-procedure R_ExpandPalette(const inpal: PByteArray; const outpal: PLongWordArray; const gamma: integer);
+class procedure TRendererTrans8.R_ExpandPalette(const AInpal: PByteArray; const AOutpal: PLongWordArray; const AGamma: integer);
 var
-  dest: PLongWord;
-  src: PByteArray;
+  LDest: PLongWord;
+  LSrc: PByteArray;
 begin
-  src := @inpal[0];
-  dest := @outpal[0];
-  while src <> @inpal[256 * 3] do
+  LSrc := @AInpal[0];
+  LDest := @AOutpal[0];
+  while LSrc <> @AInpal[256 * 3] do
   begin
-    dest^ := (LongWord(gammatable[gamma][src[0]]) shl 16) or
-             (LongWord(gammatable[gamma][src[1]]) shl 8) or
-             (LongWord(gammatable[gamma][src[2]]));
-    inc(dest);
-    src := @src[3];
+    LDest^ := (LongWord(gammatable[AGamma][LSrc[0]]) shl 16) or
+             (LongWord(gammatable[AGamma][LSrc[1]]) shl 8) or
+             (LongWord(gammatable[AGamma][LSrc[2]]));
+    inc(LDest);
+    LSrc := @LSrc[3];
   end;
 end;
 
@@ -186,30 +209,30 @@ end;
 // R_MakeTrans8_thr
 //
 //==============================================================================
-function R_MakeTrans8_thr(pal: PByteArray): Integer; stdcall;
+class function TRendererTrans8.R_MakeTrans8_thr(APal: PByteArray): Integer; stdcall;
 var
-  palL: array[0..255] of LongWord; // Longword palette indexes
-  i, j, k: integer;
-  factor: fixed_t;
-  c1: LongWord;
-  c: LongWord;
-  ptrans8: PByte;
+  LPalL: array[0..255] of LongWord; // Longword palette indexes
+  LI, LJ, LK: integer;
+  LFactor: fixed_t;
+  LC1: LongWord;
+  LC: LongWord;
+  LPtrans8: PByte;
 begin
-  R_ExpandPalette(pal, @palL, 0);
+  R_ExpandPalette(APal, @LPalL, 0);
 
-  for i := 0 to NUMTRANS8TABLES do
+  for LI := 0 to NUMTRANS8TABLES do
   begin
-    trans8tables[i] := malloc(SizeOf(trans8table_t));
-    ptrans8 := PByte(trans8tables[i]);
-    factor := i * (FRACUNIT div NUMTRANS8TABLES);
-    for j := 0 to 255 do
+    trans8tables[LI] := malloc(SizeOf(trans8table_t));
+    LPtrans8 := PByte(trans8tables[LI]);
+    LFactor := LI * (FRACUNIT div NUMTRANS8TABLES);
+    for LJ := 0 to 255 do
     begin
-      c1 := palL[j];
-      for k := 0 to 255 do
+      LC1 := LPalL[LJ];
+      for LK := 0 to 255 do
       begin
-        c := TRendererHires.R_ColorAverage(palL[k], c1, factor);
-        ptrans8^ := V_FindAproxColorIndex(@palL, c) and $FF;
-        inc(ptrans8);
+        LC := TRendererHires.R_ColorAverage(LPalL[LK], LC1, LFactor);
+        LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF;
+        inc(LPtrans8);
       end;
     end;
   end;
@@ -224,42 +247,42 @@ end;
 // R_MakeAdd8_thr
 //
 //==============================================================================
-function R_MakeAdd8_thr(pal: PByteArray): Integer; stdcall;
+class function TRendererTrans8.R_MakeAdd8_thr(APal: PByteArray): Integer; stdcall;
 var
-  palL: array[0..255] of LongWord; // Longword palette indexes
-  i, j, k: integer;
-  c1: LongWord;
-  c: LongWord;
-  ptrans8: PByte;
-  r, g, b: LongWord;
+  LPalL: array[0..255] of LongWord; // Longword palette indexes
+  LI, LJ, LK: integer;
+  LC1: LongWord;
+  LC: LongWord;
+  LPtrans8: PByte;
+  LR, LG, LB: LongWord;
 begin
-  R_ExpandPalette(pal, @palL, 0);
+  R_ExpandPalette(APal, @LPalL, 0);
 
-  for i := 0 to NUMTRANS8TABLES do
+  for LI := 0 to NUMTRANS8TABLES do
   begin
-    additive8tables[i] := malloc(SizeOf(trans8table_t));
-    ptrans8 := PByte(additive8tables[i]);
-    for j := 0 to 255 do
+    additive8tables[LI] := malloc(SizeOf(trans8table_t));
+    LPtrans8 := PByte(additive8tables[LI]);
+    for LJ := 0 to 255 do
     begin
-      c1 := palL[j];
-      r := ((c1 and $FF) * LongWord(i) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
-      if r > 255 then
-        r := 255;
-      g := (((c1 shr 8) and $FF) * LongWord(i) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
-      if g > 255 then
-        g := 255;
-      b := (((c1 shr 16) and $FF) * LongWord(i) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
-      if b > 255 then
-        b := 255;
-      c1 := r + g shl 8 + b shl 16;
-      for k := 0 to 255 do
+      LC1 := LPalL[LJ];
+      LR := ((LC1 and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      if LR > 255 then
+        LR := 255;
+      LG := (((LC1 shr 8) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      if LG > 255 then
+        LG := 255;
+      LB := (((LC1 shr 16) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      if LB > 255 then
+        LB := 255;
+      LC1 := LR + LG shl 8 + LB shl 16;
+      for LK := 0 to 255 do
       begin
-        c := TRendererHires.R_ColorAdd(palL[k], c1);
-        if (i = 0) or (i = 8) then
-          ptrans8^ := V_FindAproxColorIndex(@palL, c) and $FF
+        LC := TRendererHires.R_ColorAdd(LPalL[LK], LC1);
+        if (LI = 0) or (LI = 8) then
+          LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF
         else
-          ptrans8^ := V_FindAproxColorIndexExcluding(@palL, c, 0, 255, k) and $FF;
-        inc(ptrans8);
+          LPtrans8^ := V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
+        inc(LPtrans8);
       end;
     end;
   end;
@@ -272,42 +295,42 @@ end;
 // R_MakeSub8_thr
 //
 //==============================================================================
-function R_MakeSub8_thr(pal: PByteArray): Integer; stdcall;
+class function TRendererTrans8.R_MakeSub8_thr(APal: PByteArray): Integer; stdcall;
 var
-  palL: array[0..255] of LongWord; // Longword palette indexes
-  i, j, k: integer;
-  c1: LongWord;
-  c: LongWord;
-  ptrans8: PByte;
-  r, g, b: LongWord;
+  LPalL: array[0..255] of LongWord; // Longword palette indexes
+  LI, LJ, LK: integer;
+  LC1: LongWord;
+  LC: LongWord;
+  LPtrans8: PByte;
+  LR, LG, LB: LongWord;
 begin
-  R_ExpandPalette(pal, @palL, 0);
+  R_ExpandPalette(APal, @LPalL, 0);
 
-  for i := 0 to NUMTRANS8TABLES do
+  for LI := 0 to NUMTRANS8TABLES do
   begin
-    subtractive8tables[i] := malloc(SizeOf(trans8table_t));
-    ptrans8 := PByte(subtractive8tables[i]);
-    for j := 0 to 255 do
+    subtractive8tables[LI] := malloc(SizeOf(trans8table_t));
+    LPtrans8 := PByte(subtractive8tables[LI]);
+    for LJ := 0 to 255 do
     begin
-      c1 := palL[j];
-      r := ((c1 and $FF) * LongWord(i) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
-      if r > 255 then
-        r := 255;
-      g := (((c1 shr 8) and $FF) * LongWord(i) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
-      if g > 255 then
-        g := 255;
-      b := (((c1 shr 16) and $FF) * LongWord(i) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
-      if b > 255 then
-        b := 255;
-      c1 := r + g shl 8 + b shl 16;
-      for k := 0 to 255 do
+      LC1 := LPalL[LJ];
+      LR := ((LC1 and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      if LR > 255 then
+        LR := 255;
+      LG := (((LC1 shr 8) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      if LG > 255 then
+        LG := 255;
+      LB := (((LC1 shr 16) and $FF) * LongWord(LI) * (FRACUNIT div NUMTRANS8TABLES)) div FRACUNIT;
+      if LB > 255 then
+        LB := 255;
+      LC1 := LR + LG shl 8 + LB shl 16;
+      for LK := 0 to 255 do
       begin
-        c := TRendererHires.R_ColorSubtract(palL[k], c1);
-        if (i = 0) or (i = 8) then
-          ptrans8^ := V_FindAproxColorIndex(@palL, c) and $FF
+        LC := TRendererHires.R_ColorSubtract(LPalL[LK], LC1);
+        if (LI = 0) or (LI = 8) then
+          LPtrans8^ := V_FindAproxColorIndex(@LPalL, LC) and $FF
         else
-          ptrans8^ := V_FindAproxColorIndexExcluding(@palL, c, 0, 255, k) and $FF;
-        inc(ptrans8);
+          LPtrans8^ := V_FindAproxColorIndexExcluding(@LPalL, LC, 0, 255, LK) and $FF;
+        inc(LPtrans8);
       end;
     end;
   end;
@@ -315,46 +338,39 @@ begin
   Result := 0;
 end;
 
-type
-  approxparms_t = record
-    pal: PByteArray;
-    id: integer;
-  end;
-  Papproxparms_t = ^approxparms_t;
-
 //==============================================================================
 //
 // R_MakeApprox_thr
 //
 //==============================================================================
-function R_MakeApprox_thr(parms: Papproxparms_t): Integer; stdcall;
+class function TRendererTrans8.R_MakeApprox_thr(AParms: Papproxparms_t): Integer; stdcall;
 var
-  pal: PByteArray;
-  i: integer;
-  gamma: integer;
-  ptrans8: PByte;
-  r, g, b: LongWord;
-  palL: PLongWordArray;
+  LPal: PByteArray;
+  LI: integer;
+  LGamma: integer;
+  LPtrans8: PByte;
+  LR, LG, LB: LongWord;
+  LPalL: PLongWordArray;
 begin
-  pal := parms.pal;
-  gamma := parms.id;
-  for i := 0 to numapproxcolorstructitem - 1 do
+  LPal := AParms.pal;
+  LGamma := AParms.id;
+  for LI := 0 to numapproxcolorstructitem - 1 do
   begin
-    palL := @approxcolorstruct[i].palette[gamma];
-    R_ExpandPalette(@pal[i * 768], palL, gamma);
-    approxcolorstruct[i].hash[gamma] := R_GetPaletteHash(palL);
+    LPalL := @approxcolorstruct[LI].palette[LGamma];
+    R_ExpandPalette(@LPal[LI * 768], LPalL, LGamma);
+    approxcolorstruct[LI].hash[LGamma] := R_GetPaletteHash(LPalL);
 
-    ptrans8 := @approxcolorstruct[i].table[gamma];
-    for r := 0 to FASTTABLECHANNEL - 1 do
-      for g := 0 to FASTTABLECHANNEL - 1 do
-        for b := 0 to FASTTABLECHANNEL - 1 do
+    LPtrans8 := @approxcolorstruct[LI].table[LGamma];
+    for LR := 0 to FASTTABLECHANNEL - 1 do
+      for LG := 0 to FASTTABLECHANNEL - 1 do
+        for LB := 0 to FASTTABLECHANNEL - 1 do
         begin
-          ptrans8^ := V_FindAproxColorIndex(palL,
-                          r shl (16 + FASTTABLESHIFT) + g shl (8 + FASTTABLESHIFT) + b shl FASTTABLESHIFT +
+          LPtrans8^ := V_FindAproxColorIndex(LPalL,
+                          LR shl (16 + FASTTABLESHIFT) + LG shl (8 + FASTTABLESHIFT) + LB shl FASTTABLESHIFT +
                           // extra parenthesis help the compiler to precalc the whole expresion below
                           (((1 shl FASTTABLESHIFT) shr 1) shl 16 + ((1 shl FASTTABLESHIFT) shr 1) shl 8 + ((1 shl FASTTABLESHIFT) shr 1))
                     ) and $FF;
-          inc(ptrans8);
+          inc(LPtrans8);
         end;
   end;
 
@@ -366,59 +382,59 @@ end;
 // R_InitTransparency8Tables
 //
 //==============================================================================
-procedure R_InitTransparency8Tables;
+class procedure TRendererTrans8.R_InitTransparency8Tables;
 var
-  pal: PByteArray; // Palette lump data
-  lump: integer;
-  r1, r2, r3, r4, r5: approxparms_t;
+  LPal: PByteArray; // Palette lump data
+  LLump: integer;
+  LR1, LR2, LR3, LR4, LR5: approxparms_t;
 begin
   if trans8tablescalced then
     exit;
 
 // Expand WAD palette to longword values
-  lump := TWadRoutines.W_GetNumForName('PLAYPAL');
-  numapproxcolorstructitem := TWadRoutines.W_LumpLength(lump) div 768;
+  LLump := TWadRoutines.W_GetNumForName('PLAYPAL');
+  numapproxcolorstructitem := TWadRoutines.W_LumpLength(LLump) div 768;
   approxcolorstruct := mallocz(numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
 
-  pal := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
-  r1.pal := pal;
-  r1.id := 0;
-  r2.pal := pal;
-  r2.id := 1;
-  r3.pal := pal;
-  r3.id := 2;
-  r4.pal := pal;
-  r4.id := 3;
-  r5.pal := pal;
-  r5.id := 4;
+  LPal := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+  LR1.pal := LPal;
+  LR1.id := 0;
+  LR2.pal := LPal;
+  LR2.id := 1;
+  LR3.pal := LPal;
+  LR3.id := 2;
+  LR4.pal := LPal;
+  LR4.id := 3;
+  LR5.pal := LPal;
+  LR5.id := 4;
 
   if usemultithread then
     MT_Execute(
-      @R_MakeTrans8_thr, pal,
-      @R_MakeAdd8_thr, pal,
-      @R_MakeSub8_thr, pal,
-      @R_MakeApprox_thr, @r1,
-      @R_MakeApprox_thr, @r2,
-      @R_MakeApprox_thr, @r3,
-      @R_MakeApprox_thr, @r4,
-      @R_MakeApprox_thr, @r5
+      @R_MakeTrans8_thr, LPal,
+      @R_MakeAdd8_thr, LPal,
+      @R_MakeSub8_thr, LPal,
+      @R_MakeApprox_thr, @LR1,
+      @R_MakeApprox_thr, @LR2,
+      @R_MakeApprox_thr, @LR3,
+      @R_MakeApprox_thr, @LR4,
+      @R_MakeApprox_thr, @LR5
     )
   else
   begin
-    R_MakeTrans8_thr(pal);
-    R_MakeAdd8_thr(pal);
-    R_MakeSub8_thr(pal);
-    R_MakeApprox_thr(@r1);
-    R_MakeApprox_thr(@r2);
-    R_MakeApprox_thr(@r3);
-    R_MakeApprox_thr(@r4);
-    R_MakeApprox_thr(@r5);
+    R_MakeTrans8_thr(LPal);
+    R_MakeAdd8_thr(LPal);
+    R_MakeSub8_thr(LPal);
+    R_MakeApprox_thr(@LR1);
+    R_MakeApprox_thr(@LR2);
+    R_MakeApprox_thr(@LR3);
+    R_MakeApprox_thr(@LR4);
+    R_MakeApprox_thr(@LR5);
   end;
 
   approxcolorindexarray := @approxcolorstruct[0].table[0];
   currpalettehash := approxcolorstruct[0].hash[0];
 
-  Z_ChangeTag(pal, PU_CACHE);
+  Z_ChangeTag(LPal, PU_CACHE);
   trans8tablescalced := true;
 end;
 
@@ -427,15 +443,15 @@ end;
 // R_FreeTransparency8Tables
 //
 //==============================================================================
-procedure R_FreeTransparency8Tables;
+class procedure TRendererTrans8.R_FreeTransparency8Tables;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to NUMTRANS8TABLES do
+  for LI := 0 to NUMTRANS8TABLES do
   begin
-    memfree(pointer(trans8tables[i]), SizeOf(trans8table_t));
-    memfree(pointer(additive8tables[i]), SizeOf(trans8table_t));
-    memfree(pointer(subtractive8tables[i]), SizeOf(trans8table_t));
+    memfree(pointer(trans8tables[LI]), SizeOf(trans8table_t));
+    memfree(pointer(additive8tables[LI]), SizeOf(trans8table_t));
+    memfree(pointer(subtractive8tables[LI]), SizeOf(trans8table_t));
   end;
 
   memfree(pointer(approxcolorstruct), numapproxcolorstructitem * SizeOf(approxcolorstructitem_t));
@@ -451,17 +467,17 @@ end;
 // R_GetTransparency8table
 //
 //==============================================================================
-function R_GetTransparency8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
+class function TRendererTrans8.R_GetTransparency8table(const AFactor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := (factor * NUMTRANS8TABLES) div FRACUNIT;
-  if idx < 0 then
+  LIdx := (AFactor * NUMTRANS8TABLES) div FRACUNIT;
+  if LIdx < 0 then
     result := trans8tables[0]
-  else if idx > NUMTRANS8TABLES then
+  else if LIdx > NUMTRANS8TABLES then
     result := trans8tables[NUMTRANS8TABLES]
   else
-    result := trans8tables[idx];
+    result := trans8tables[LIdx];
 end;
 
 //==============================================================================
@@ -469,17 +485,17 @@ end;
 // R_GetAdditive8table
 //
 //==============================================================================
-function R_GetAdditive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
+class function TRendererTrans8.R_GetAdditive8table(const AFactor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := (factor * NUMTRANS8TABLES) div FRACUNIT;
-  if idx < 0 then
+  LIdx := (AFactor * NUMTRANS8TABLES) div FRACUNIT;
+  if LIdx < 0 then
     result := additive8tables[0]
-  else if idx > NUMTRANS8TABLES then
+  else if LIdx > NUMTRANS8TABLES then
     result := additive8tables[NUMTRANS8TABLES]
   else
-    result := additive8tables[idx];
+    result := additive8tables[LIdx];
 end;
 
 //==============================================================================
@@ -487,17 +503,17 @@ end;
 // R_GetSubtractive8table
 //
 //==============================================================================
-function R_GetSubtractive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
+class function TRendererTrans8.R_GetSubtractive8table(const AFactor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 var
-  idx: integer;
+  LIdx: integer;
 begin
-  idx := (factor * NUMTRANS8TABLES) div FRACUNIT;
-  if idx < 0 then
+  LIdx := (AFactor * NUMTRANS8TABLES) div FRACUNIT;
+  if LIdx < 0 then
     result := subtractive8tables[0]
-  else if idx > NUMTRANS8TABLES then
+  else if LIdx > NUMTRANS8TABLES then
     result := subtractive8tables[NUMTRANS8TABLES]
   else
-    result := subtractive8tables[idx];
+    result := subtractive8tables[LIdx];
 end;
 
 var
@@ -509,12 +525,12 @@ var
 // R_PaletteEquals
 //
 //==============================================================================
-function R_PaletteEquals(const p1, p2: PLongWordArray): Boolean;
+class function TRendererTrans8.R_PaletteEquals(const AP1, AP2: PLongWordArray): Boolean;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to 255 do
-    if p1[i] <> p2[i] then
+  for LI := 0 to 255 do
+    if AP1[LI] <> AP2[LI] then
     begin
       Result := False;
       Exit;
@@ -528,60 +544,60 @@ end;
 // R_Calc8bitTables
 //
 //==============================================================================
-procedure R_Calc8bitTables;
+class procedure TRendererTrans8.R_Calc8bitTables;
 var
-  i: integer;
-  ptrans8: PByte;
-  r, g, b: LongWord;
-  pal: PLongWordArray;
-  changed: integer;
+  LI: integer;
+  LPtrans8: PByte;
+  LR, LG, LB: LongWord;
+  LPal: PLongWordArray;
+  LChanged: integer;
 begin
   if videomode = vm32bit then
     exit;
 
 {$IFDEF DOOM_OR_STRIFE}
-  pal := @cvideopal;
+  LPal := @cvideopal;
 {$ELSE}
-  pal := @curpal;
+  LPal := @curpal;
 {$ENDIF}
 
-  changed := -1;
-  for i := 0 to 255 do
-    if pal[i] <> last8pal[i] then
+  LChanged := -1;
+  for LI := 0 to 255 do
+    if LPal[LI] <> last8pal[LI] then
     begin
-      changed := i;
+      LChanged := LI;
       break;
     end;
 
-  if changed < 0 then
+  if LChanged < 0 then
     exit;
 
-  for i := changed to 255 do
-    last8pal[i] := pal[i];
+  for LI := LChanged to 255 do
+    last8pal[LI] := LPal[LI];
 
-  currpalettehash := R_GetPaletteHash(pal);
+  currpalettehash := R_GetPaletteHash(LPal);
 
-  for i := 0 to numapproxcolorstructitem - 1 do
-    if currpalettehash = approxcolorstruct[i].hash[usegamma] then
-      if R_PaletteEquals(pal, @approxcolorstruct[i].palette[usegamma]) then
+  for LI := 0 to numapproxcolorstructitem - 1 do
+    if currpalettehash = approxcolorstruct[LI].hash[usegamma] then
+      if R_PaletteEquals(LPal, @approxcolorstruct[LI].palette[usegamma]) then
       begin
-        approxcolorindexarray := @approxcolorstruct[i].table[usegamma];
+        approxcolorindexarray := @approxcolorstruct[LI].table[usegamma];
         exit;
       end;
 
   approxcolorindexarray := @overflowapproxcolorindexarray;
 
-  ptrans8 := @approxcolorindexarray[0];
-  for r := 0 to FASTTABLECHANNEL - 1 do
-    for g := 0 to FASTTABLECHANNEL - 1 do
-      for b := 0 to FASTTABLECHANNEL - 1 do
+  LPtrans8 := @approxcolorindexarray[0];
+  for LR := 0 to FASTTABLECHANNEL - 1 do
+    for LG := 0 to FASTTABLECHANNEL - 1 do
+      for LB := 0 to FASTTABLECHANNEL - 1 do
       begin
-        ptrans8^ := V_FindAproxColorIndex(pal,
-                          r shl (16 + FASTTABLESHIFT) + g shl (8 + FASTTABLESHIFT) + b shl FASTTABLESHIFT +
+        LPtrans8^ := V_FindAproxColorIndex(LPal,
+                          LR shl (16 + FASTTABLESHIFT) + LG shl (8 + FASTTABLESHIFT) + LB shl FASTTABLESHIFT +
                           // extra parenthesis help the compiler to precalc the whole expresion below
                           (((1 shl FASTTABLESHIFT) shr 1) shl 16 + ((1 shl FASTTABLESHIFT) shr 1) shl 8 + ((1 shl FASTTABLESHIFT) shr 1))
                     ) and $FF;
-        inc(ptrans8);
+        inc(LPtrans8);
       end;
 end;
 

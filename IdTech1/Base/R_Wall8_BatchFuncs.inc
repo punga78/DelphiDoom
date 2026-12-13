@@ -1,14 +1,14 @@
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn8_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn8_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn8_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn8_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn8_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn8_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn8_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn8_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -52,7 +52,7 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -89,9 +89,9 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -154,7 +154,7 @@ begin
   while ypos < max_yl do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -213,7 +213,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -349,7 +349,7 @@ begin
   while ypos <= max_yh do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -408,7 +408,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -465,16 +465,16 @@ begin
 end;
 
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn7_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn7_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn7_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn7_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn7_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn7_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn7_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn7_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -514,7 +514,7 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -551,9 +551,9 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -609,7 +609,7 @@ begin
   while ypos < max_yl do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -661,7 +661,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -785,7 +785,7 @@ begin
   while ypos <= max_yh do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -835,7 +835,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -886,16 +886,16 @@ begin
 end;
 
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn6_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn6_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn6_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn6_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn6_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn6_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn6_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn6_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -936,7 +936,7 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -973,9 +973,9 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -1026,7 +1026,7 @@ begin
   while ypos < max_yl do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1071,7 +1071,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1181,7 +1181,7 @@ begin
   while ypos <= max_yh do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1226,7 +1226,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1272,16 +1272,16 @@ begin
 end;
 
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn5_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn5_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn5_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn5_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn5_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn5_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn5_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn5_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -1316,7 +1316,7 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -1353,9 +1353,9 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -1399,7 +1399,7 @@ begin
   while ypos < max_yl do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1437,7 +1437,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1532,7 +1532,7 @@ begin
   while ypos <= max_yh do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1570,7 +1570,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1609,16 +1609,16 @@ begin
 end;
 
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn4_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn4_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn4_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn4_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn4_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn4_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn4_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn4_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -1651,7 +1651,7 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -1688,9 +1688,9 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -1728,7 +1728,7 @@ begin
   while ypos < max_yl do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1759,7 +1759,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1839,7 +1839,7 @@ begin
   while ypos <= max_yh do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1870,7 +1870,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -1903,16 +1903,16 @@ begin
 end;
 
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn3_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn3_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn3_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn3_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn3_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn3_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn3_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn3_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -1943,7 +1943,7 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -1980,9 +1980,9 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -2014,7 +2014,7 @@ begin
   while ypos < max_yl do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2038,7 +2038,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2175,7 +2175,7 @@ begin
   while ypos <= max_yh do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2198,7 +2198,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2224,16 +2224,16 @@ begin
 end;
 
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn2_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn2_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn2_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn2_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn2_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn2_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn2_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn2_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -2261,7 +2261,7 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_yh := w.dc_yh;
   max_yl := w.dc_yl;
   max_yh := w.dc_yh;
@@ -2295,9 +2295,9 @@ begin
     max_yh := SCREENHEIGHT - 1;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
 
   xx := min_yl - centery;
@@ -2323,7 +2323,7 @@ begin
   while ypos < max_yl do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2339,7 +2339,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2444,7 +2444,7 @@ begin
   while ypos <= max_yh do
   begin
     {$IFDEF LEGACY_BLIT}
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       dest^ := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2460,7 +2460,7 @@ begin
 
     {$ELSE}
 
-    w := @walls.walls[0];
+    w := @AWalls.walls[0];
     if (ypos >= w.dc_yl) and (ypos <= w.dc_yh) then
       PByteArray(dest)[0] := dc_colormap1[dc_source1[(LongWord(frac1) shr FRACBITS)
         {$IFDEF WALL8_TC}mod mod_height{$ELSE}and {$IFDEF WALL8_128}127{$ENDIF}{$IFDEF WALL8_256}255{$ENDIF}{$IFDEF WALL8_512}511{$ENDIF}{$ENDIF}]];
@@ -2482,16 +2482,16 @@ end;
 
 
 {$IFDEF WALL8_128}
-procedure R_DrawBatchColumn1_128(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn1_128(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_256}
-procedure R_DrawBatchColumn1_256(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn1_256(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_512}
-procedure R_DrawBatchColumn1_512(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn1_512(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 {$IFDEF WALL8_TC}
-procedure R_DrawBatchColumn1_TC(const walls: Pbatchwallrenderinfo8_t);
+class procedure TRendererWallBatch8.R_DrawBatchColumn1_TC(const AWalls: Pbatchwallrenderinfo8_t);
 {$ENDIF}
 var
   w: Pwallrenderinfo8_t;
@@ -2513,12 +2513,12 @@ var
   mod_height: LongWord;
 {$ENDIF}
 begin
-  w := @walls.walls[0];
+  w := @AWalls.walls[0];
   min_y := w.dc_yl;
   max_y := w.dc_yh;
 
 {$IFDEF WALL8_TC}
-  mod_height := walls.dc_height;
+  mod_height := AWalls.dc_height;
 {$ENDIF}
   dest := @((ylookup[min_y]^)[columnofs[w.dc_x]]);
 

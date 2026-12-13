@@ -33,61 +33,51 @@ interface
 uses
   d_delphi;
 
-//==============================================================================
-//
-// R_BatchColorAdd32_MMX
-//
-//==============================================================================
-function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
-
-//==============================================================================
-//
-// R_BatchColorShade_AMD
-//
-//==============================================================================
-function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
+type
+  /// <summary>
+  ///   The batched colour operations of the renderer as static methods (issue #266)
+  /// </summary>
+  TRendererMmx = class sealed
+  public
+    //==============================================================================
+    //
+    // R_BatchColorAdd32_MMX
+    //
+    //==============================================================================
+    /// <summary>Adds a colour to a run of 32 bit pixels with saturation; False if the caller must do it.</summary>
+    class function R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: LongWord; const ANumpixels: integer): boolean; static;
+    //==============================================================================
+    //
+    // R_BatchColorShade_AMD
+    //
+    //==============================================================================
+    /// <summary>Halves a run of bytes; False if the caller must do it.</summary>
+    class function R_BatchColorShade_AMD(const ADest0: PByte; const ANumbytes: integer): boolean; static;
+  end;
 
 implementation
 
-{$IFNDEF CPUX86}
 uses
   DelphiDoom.MathCore.PixelBatch;
-{$ENDIF}
-
-type
-  rec_2lw = record
-    dwords: array[0..1] of LongWord;
-  end;
 
 //==============================================================================
 //
 // R_BatchColorAdd32_MMX
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
+// The same checks and the same bytes as the old MMX code, in Pascal (DelphiDoom.MathCore.PixelBatch)
+class function TRendererMmx.R_BatchColorAdd32_MMX(const ADest0: PLongWord; const AColor: LongWord; const ANumpixels: integer): boolean;
 var
-  data: rec_2lw;
-  pdat: pointer;
-  dest: PByte;
-  count: integer;
+  LCount: integer;
 begin
-  if mmxMachine = 0 then
-  begin
-    result := false;
-    exit;
-  end;
-
-  if color = 0 then
+  if AColor = 0 then
   begin
     result := true;
     exit;
   end;
 
-  dest := PByte(dest0);
-
-  count := numpixels * 4;
-  if count and 7 <> 0 then
+  LCount := ANumpixels * 4;
+  if LCount and 7 <> 0 then
   begin
     result := false;
     exit;
@@ -95,251 +85,21 @@ begin
 
   result := true;
 
-  if count = 0 then
+  if LCount = 0 then
     exit;
 
-  data.dwords[0] := color;
-  data.dwords[1] := color;
-  pdat := @data;
-
-  if count >= 64 then
-  begin
-    asm
-      push esi
-
-      mov eax, dest
-      mov esi, pdat
-
-      mov ecx, count
-      // 64 bytes per iteration
-      shr ecx, 6
-@@loop1:
-      // Read in source data
-      movq mm1, [esi]
-      movq mm2, mm1
-      movq mm3, mm1
-      movq mm4, mm1
-      movq mm5, mm1
-      movq mm6, mm1
-      movq mm7, mm1
-      movq mm0, mm1
-
-      paddusb mm1, [eax]
-      paddusb mm2, [eax + 8]
-      paddusb mm3, [eax + 16]
-      paddusb mm4, [eax + 24]
-      paddusb mm5, [eax + 32]
-      paddusb mm6, [eax + 40]
-      paddusb mm7, [eax + 48]
-      paddusb mm0, [eax + 56]
-
-      movntq [eax], mm1
-      movntq [eax + 8], mm2
-      movntq [eax + 16], mm3
-      movntq [eax + 24], mm4
-      movntq [eax + 32], mm5
-      movntq [eax + 40], mm6
-      movntq [eax + 48], mm7
-      movntq [eax + 56], mm0
-
-      add eax, 64
-      dec ecx
-      jnz @@loop1
-
-      pop esi
-    end;
-
-    inc(dest, count and not 63);
-    count := count and 63;
-  end;
-
-  if count >= 8 then
-  begin
-    asm
-      push esi
-
-      mov eax, dest
-      mov esi, pdat
-
-      mov ecx, count
-      // 8 bytes per iteration
-      shr ecx, 3
-      // Read in source data
-      movq mm1, [esi]
-@@loop2:
-      movq mm2, mm1
-      paddusb mm2, [eax]
-      movntq [eax], mm2
-
-      add eax, 8
-      dec ecx
-      jnz @@loop2
-
-      pop esi
-    end;
-  end;
-
-  asm
-    emms
-  end;
-
+  TPixelBatch.AddSaturated(System.PByte(ADest0), AColor, LCount);
 end;
-{$ELSE}
-// No MMX at 64 bit: the same checks and the same bytes, in Pascal (DelphiDoom.MathCore.PixelBatch)
-function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
-var
-  count: integer;
-begin
-  if color = 0 then
-  begin
-    result := true;
-    exit;
-  end;
-
-  count := numpixels * 4;
-  if count and 7 <> 0 then
-  begin
-    result := false;
-    exit;
-  end;
-
-  result := true;
-
-  if count = 0 then
-    exit;
-
-  TPixelBatch.AddSaturated(System.PByte(dest0), color, count);
-end;
-{$ENDIF}
 
 //==============================================================================
 //
 // R_BatchColorShade_AMD
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
-var
-  data: rec_2lw;
-  pdat: pointer;
-  dest: PByte;
-  count: integer;
+// The same bytes as the old 3DNow code, in Pascal (DelphiDoom.MathCore.PixelBatch)
+class function TRendererMmx.R_BatchColorShade_AMD(const ADest0: PByte; const ANumbytes: integer): boolean;
 begin
-  if AMD3DNowMachine = 0 then
-  begin
-    result := false;
-    exit;
-  end;
-
-  dest := dest0;
-
-  count := numbytes;
-
-  result := true;
-
-  if count = 0 then
-    exit;
-
-  data.dwords[0] := 0;
-  data.dwords[1] := 0;
-  pdat := @data;
-
-  if count >= 64 then
-  begin
-    asm
-      push esi
-
-      mov eax, dest
-      mov esi, pdat
-
-      mov ecx, count
-      // 64 bytes per iteration
-      shr ecx, 6
-@@loop1:
-      // Read in source data
-      movq mm1, [esi]
-      movq mm2, mm1
-      movq mm3, mm1
-      movq mm4, mm1
-      movq mm5, mm1
-      movq mm6, mm1
-      movq mm7, mm1
-      movq mm0, mm1
-
-      pavgusb mm1, [eax]
-      pavgusb mm2, [eax + 8]
-      pavgusb mm3, [eax + 16]
-      pavgusb mm4, [eax + 24]
-      pavgusb mm5, [eax + 32]
-      pavgusb mm6, [eax + 40]
-      pavgusb mm7, [eax + 48]
-      pavgusb mm0, [eax + 56]
-
-      movntq [eax], mm1
-      movntq [eax + 8], mm2
-      movntq [eax + 16], mm3
-      movntq [eax + 24], mm4
-      movntq [eax + 32], mm5
-      movntq [eax + 40], mm6
-      movntq [eax + 48], mm7
-      movntq [eax + 56], mm0
-
-      add eax, 64
-      dec ecx
-      jnz @@loop1
-
-      pop esi
-    end;
-
-    inc(dest, count and not 63);
-    count := count and 63;
-  end;
-
-  if count >= 8 then
-  begin
-    asm
-      push esi
-
-      mov eax, dest
-      mov esi, pdat
-
-      mov ecx, count
-      // 8 bytes per iteration
-      shr ecx, 3
-      // Read in source data
-      movq mm1, [esi]
-@@loop2:
-      movq mm2, mm1
-      pavgusb mm2, [eax]
-      movntq [eax], mm2
-
-      add eax, 8
-      dec ecx
-      jnz @@loop2
-
-      pop esi
-    end;
-    inc(dest, count and not 7);
-    count := count and 7;
-  end;
-
-  asm
-    emms
-  end;
-
-  while count > 0 do
-  begin
-    dest^ := dest^ shr 1;
-    inc(dest);
-    dec(count);
-  end;
-
-end;
-{$ELSE}
-// No 3DNow at 64 bit: the same bytes, in Pascal (DelphiDoom.MathCore.PixelBatch)
-function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
-begin
-  // Issue #40: as at 32 bit, only on a processor with 3DNow. pavgusb rounds the half up, the plain code of
+  // Issue #40: only on a processor with 3DNow. pavgusb rounds the half up, the plain code of
   // the caller rounds it down: on the same machine the two programs must shade the screen alike (a
   // processor without 3DNow, that is every recent one, gave a pixel one unit brighter at 64 bit)
   if AMD3DNowMachine = 0 then
@@ -350,11 +110,10 @@ begin
 
   result := true;
 
-  if numbytes = 0 then
+  if ANumbytes = 0 then
     exit;
 
-  TPixelBatch.HalveBytes(System.PByte(dest0), numbytes);
+  TPixelBatch.HalveBytes(System.PByte(ADest0), ANumbytes);
 end;
-{$ENDIF}
 
 end.

@@ -2013,10 +2013,10 @@ begin
       dc_lightlevel := -1
     else
       dc_lightlevel := TRendererMain.R_GetColormapLightLevel(dc_colormap);
-    putpixelfunc := @R_PutPixel32
+    putpixelfunc := @TRendererColorColumns.R_PutPixel32
   end
   else
-    putpixelfunc := @R_PutPixel8;
+    putpixelfunc := @TRendererColorColumns.R_PutPixel8;
 
   flag := false;
   if dc_colormap = nil then
@@ -2067,19 +2067,19 @@ begin
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_translucent) then
   begin
     dc_alpha := vis.mo.alpha;
-    curtrans8table := R_GetTransparency8table(dc_alpha);
+    curtrans8table := TRendererTrans8.R_GetTransparency8table(dc_alpha);
     batchcolfunc := batchtalphacolfunc;
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_add) then
   begin
     dc_alpha := vis.mo.alpha;
-    curadd8table := R_GetAdditive8table(dc_alpha);
+    curadd8table := TRendererTrans8.R_GetAdditive8table(dc_alpha);
     batchcolfunc := batchaddcolfunc;
   end
   else if usetransparentsprites and (vis.mo <> nil) and (vis.mo.renderstyle = mrs_subtract) then
   begin
     dc_alpha := vis.mo.alpha;
-    cursubtract8table := R_GetSubtractive8table(dc_alpha);
+    cursubtract8table := TRendererTrans8.R_GetSubtractive8table(dc_alpha);
     batchcolfunc := batchsubtractcolfunc;
   end
   else if usetransparentsprites and (vis.mobjflags_ex and MF_EX_TRANSPARENT <> 0) then
@@ -2089,18 +2089,18 @@ begin
   else
   begin
     if videomode = vm32bit then
-      batchcolfunc := @R_DrawColorColumnHi
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
-      batchcolfunc := @R_DrawColorColumnMedium;
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
     flag := true;
   end;
 
   if not Assigned(batchcolfunc) then
   begin
     if videomode = vm32bit then
-      batchcolfunc := @R_DrawColorColumnHi
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnHi
     else
-      batchcolfunc := @R_DrawColorColumnMedium;
+      batchcolfunc := @TRendererColorColumns.R_DrawColorColumnMedium;
     flag := true;
   end;
 

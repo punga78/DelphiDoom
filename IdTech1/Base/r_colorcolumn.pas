@@ -33,19 +33,6 @@ unit r_colorcolumn;
 
 interface
 
-//==============================================================================
-//
-// R_DrawColorColumnMedium
-//
-//==============================================================================
-procedure R_DrawColorColumnMedium;
-
-//==============================================================================
-//
-// R_DrawColorColumnHi
-//
-//==============================================================================
-procedure R_DrawColorColumnHi;
 {$IFDEF DOOM}
 
 //==============================================================================
@@ -85,19 +72,117 @@ type
 var
   putpixelfunc: putpixelfunc_t;
 
-//==============================================================================
-//
-// R_PutPixel8
-//
-//==============================================================================
-procedure R_PutPixel8(const x, y: integer);
-
-//==============================================================================
-//
-// R_PutPixel32
-//
-//==============================================================================
-procedure R_PutPixel32(const x, y: integer);
+type
+  /// <summary>
+  ///   The single colour columns of the voxel renderer as static methods (issue #266), batched ones included;
+  ///   the 64 unrolled widths from 5 up are in R_DrawColorColumnHi_bc.inc
+  /// </summary>
+  TRendererColorColumns = class sealed
+  strict private
+    class procedure R_DrawColorColumnMedium_cnt0; static;
+    class procedure R_DrawColorColumnMedium_cnt1; static;
+    class procedure R_DrawColorColumnHi_cnt0; static;
+    class procedure R_DrawColorColumnHi_cnt1; static;
+{$IFNDEF OPTIMIZE_FOR_SIZE}
+    class procedure R_DrawColorColumnHi_bc_len(const ACount: integer; const ALen: integer); static;
+{$ENDIF}
+  private
+    class procedure R_DrawColorColumnHi_bc1(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc2(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc3(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc4(const ACount: integer); static;
+{$IFNDEF OPTIMIZE_FOR_SIZE}
+    class procedure R_DrawColorColumnHi_bc5(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc6(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc7(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc8(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc9(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc10(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc11(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc12(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc13(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc14(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc15(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc16(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc17(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc18(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc19(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc20(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc21(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc22(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc23(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc24(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc25(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc26(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc27(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc28(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc29(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc30(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc31(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc32(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc33(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc34(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc35(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc36(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc37(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc38(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc39(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc40(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc41(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc42(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc43(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc44(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc45(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc46(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc47(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc48(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc49(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc50(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc51(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc52(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc53(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc54(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc55(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc56(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc57(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc58(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc59(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc60(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc61(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc62(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc63(const ACount: integer); static;
+    class procedure R_DrawColorColumnHi_bc64(const ACount: integer); static;
+{$ENDIF}
+  public
+    //==============================================================================
+    //
+    // R_DrawColorColumnMedium
+    //
+    //==============================================================================
+    /// <summary>Draws a single colour column, 8 bit.</summary>
+    class procedure R_DrawColorColumnMedium; static;
+    //==============================================================================
+    //
+    // R_DrawColorColumnHi
+    //
+    //==============================================================================
+    /// <summary>Draws a single colour column, 32 bit.</summary>
+    class procedure R_DrawColorColumnHi; static;
+    //==============================================================================
+    //
+    // R_PutPixel8
+    //
+    //==============================================================================
+    /// <summary>Writes one pixel of the current colour, 8 bit.</summary>
+    class procedure R_PutPixel8(const AX, AY: integer); static;
+    //==============================================================================
+    //
+    // R_PutPixel32
+    //
+    //==============================================================================
+    /// <summary>Writes one pixel of the current colour, 32 bit.</summary>
+    class procedure R_PutPixel32(const AX, AY: integer); static;
+  end;
 
 implementation
 
@@ -118,9 +203,9 @@ uses
 // R_PutPixel8
 //
 //==============================================================================
-procedure R_PutPixel8(const x, y: integer);
+class procedure TRendererColorColumns.R_PutPixel8(const AX, AY: integer);
 begin
-  PByte(@((ylookup[y]^)[columnofs[x]]))^ := dc_colormap[dc_color];
+  PByte(@((ylookup[AY]^)[columnofs[AX]]))^ := dc_colormap[dc_color];
 end;
 
 //==============================================================================
@@ -128,35 +213,35 @@ end;
 // R_PutPixel32
 //
 //==============================================================================
-procedure R_PutPixel32(const x, y: integer);
+class procedure TRendererColorColumns.R_PutPixel32(const AX, AY: integer);
 var
-  c: LongWord;
-  r1, g1, b1: byte;
-  pal: PLongWordArray;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
+  LC: LongWord;
+  LR1, LG1, LB1: byte;
+  LPal: PLongWordArray;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
   if dc_lightlevel >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(dc_lightlevel, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    PLongWord(@((ylookup[y]^)[columnofs[x]]))^ := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(dc_lightlevel, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    PLongWord(@((ylookup[AY]^)[columnofs[AX]]))^ := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    PLongWord(@((ylookup[y]^)[columnofs[x]]))^ := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    PLongWord(@((ylookup[AY]^)[columnofs[AX]]))^ := precal32_ic[LR1 + LG1 + LB1];
   end;
 end;
 
@@ -165,124 +250,124 @@ end;
 // R_DrawColorColumnMedium_cnt0
 //
 //==============================================================================
-procedure R_DrawColorColumnMedium_cnt0;
+class procedure TRendererColorColumns.R_DrawColorColumnMedium_cnt0;
 var
-  dest: PByte;
-  bdest: byte;
-  ldest: LongWord;
-  rest_batch_columns: integer;
-  num_iters: integer;
-  cnt: integer;
+  LDest: PByte;
+  LBdest: byte;
+  LLdest: LongWord;
+  LRest_batch_columns: integer;
+  LNum_iters: integer;
+  LCnt: integer;
 begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
 
-  bdest := dc_colormap[dc_color];
+  LBdest := dc_colormap[dc_color];
 
   case num_batch_columns of
     1:
       begin
-        dest^ := bdest;
+        LDest^ := LBdest;
         exit;
       end;
     2:
       begin
-        PWord(dest)^ := precal8_toword[bdest];
+        PWord(LDest)^ := precal8_toword[LBdest];
         exit;
       end;
     3:
       begin
-        dest^ := bdest;
-        inc(dest);
-        PWord(dest)^ := precal8_toword[bdest];
+        LDest^ := LBdest;
+        inc(LDest);
+        PWord(LDest)^ := precal8_toword[LBdest];
         exit;
       end;
     4:
       begin
-        PLongWord(dest)^ := precal8_tolong[bdest];
+        PLongWord(LDest)^ := precal8_tolong[LBdest];
         exit;
       end;
     5:
       begin
-        dest^ := bdest;
-        inc(dest);
-        PLongWord(dest)^ := precal8_tolong[bdest];
+        LDest^ := LBdest;
+        inc(LDest);
+        PLongWord(LDest)^ := precal8_tolong[LBdest];
         exit;
       end;
     6:
       begin
-        PWord(dest)^ := precal8_toword[bdest];
-        inc(dest, 2);
-        PLongWord(dest)^ := precal8_tolong[bdest];
+        PWord(LDest)^ := precal8_toword[LBdest];
+        inc(LDest, 2);
+        PLongWord(LDest)^ := precal8_tolong[LBdest];
         exit;
       end;
     7:
       begin
-        dest^ := bdest;
-        inc(dest);
-        PWord(dest)^ := precal8_toword[bdest];
-        inc(dest, 2);
-        PLongWord(dest)^ := precal8_tolong[bdest];
+        LDest^ := LBdest;
+        inc(LDest);
+        PWord(LDest)^ := precal8_toword[LBdest];
+        inc(LDest, 2);
+        PLongWord(LDest)^ := precal8_tolong[LBdest];
         exit;
       end;
     8:
       begin
-        ldest := precal8_tolong[bdest];
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        PLongWord(dest)^ := ldest;
+        LLdest := precal8_tolong[LBdest];
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        PLongWord(LDest)^ := LLdest;
         exit;
       end;
   end;
 
-  ldest := precal8_tolong[bdest];
+  LLdest := precal8_tolong[LBdest];
 
   if num_batch_columns > 4 then
   begin
-    rest_batch_columns := num_batch_columns mod 4;
-    num_iters := num_batch_columns div 4;
+    LRest_batch_columns := num_batch_columns mod 4;
+    LNum_iters := num_batch_columns div 4;
 
-    if rest_batch_columns = 0 then
+    if LRest_batch_columns = 0 then
     begin
       // Re-map color indices from wall texture column
       //  using a lighting/special effects LUT.
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
 
       exit;
     end;
 
-    cnt := num_iters;
-    while cnt > 0 do
+    LCnt := LNum_iters;
+    while LCnt > 0 do
     begin
-      PLongWord(dest)^ := ldest;
-      inc(dest, 4);
-      dec(cnt);
+      PLongWord(LDest)^ := LLdest;
+      inc(LDest, 4);
+      dec(LCnt);
     end;
-    cnt := rest_batch_columns;
-    while cnt > 0 do
+    LCnt := LRest_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
 
     exit;
   end;
 
-  cnt := num_batch_columns;
-  while cnt > 0 do
+  LCnt := num_batch_columns;
+  while LCnt > 0 do
   begin
-    dest^ := bdest;
-    inc(dest);
-    dec(cnt);
+    LDest^ := LBdest;
+    inc(LDest);
+    dec(LCnt);
   end;
 end;
 
@@ -291,144 +376,144 @@ end;
 // R_DrawColorColumnMedium_cnt1
 //
 //==============================================================================
-procedure R_DrawColorColumnMedium_cnt1;
+class procedure TRendererColorColumns.R_DrawColorColumnMedium_cnt1;
 var
-  dest: PByte;
-  swidth: integer;
-  bdest: byte;
-  wdest: word;
-  ldest: LongWord;
-  rest_batch_columns: integer;
-  num_iters: integer;
-  cnt: integer;
+  LDest: PByte;
+  LSwidth: integer;
+  LBdest: byte;
+  LWdest: word;
+  LLdest: LongWord;
+  LRest_batch_columns: integer;
+  LNum_iters: integer;
+  LCnt: integer;
 begin
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
 
-  bdest := dc_colormap[dc_color];
+  LBdest := dc_colormap[dc_color];
 
   case num_batch_columns of
     1:
       begin
-        dest^ := bdest;
-        inc(dest, SCREENWIDTH);
-        dest^ := bdest;
+        LDest^ := LBdest;
+        inc(LDest, SCREENWIDTH);
+        LDest^ := LBdest;
         exit;
       end;
     2:
       begin
-        wdest := precal8_toword[bdest];
-        PWord(dest)^ := wdest;
-        inc(dest, SCREENWIDTH);
-        PWord(dest)^ := wdest;
+        LWdest := precal8_toword[LBdest];
+        PWord(LDest)^ := LWdest;
+        inc(LDest, SCREENWIDTH);
+        PWord(LDest)^ := LWdest;
         exit;
       end;
     3:
       begin
-        wdest := precal8_toword[bdest];
-        dest^ := bdest;
-        inc(dest);
-        PWord(dest)^ := wdest;
-        inc(dest, SCREENWIDTH - 1);
-        dest^ := bdest;
-        inc(dest);
-        PWord(dest)^ := wdest;
+        LWdest := precal8_toword[LBdest];
+        LDest^ := LBdest;
+        inc(LDest);
+        PWord(LDest)^ := LWdest;
+        inc(LDest, SCREENWIDTH - 1);
+        LDest^ := LBdest;
+        inc(LDest);
+        PWord(LDest)^ := LWdest;
         exit;
       end;
     4:
       begin
-        ldest := precal8_tolong[bdest];
-        PLongWord(dest)^ := ldest;
-        inc(dest, SCREENWIDTH);
-        PLongWord(dest)^ := ldest;
+        LLdest := precal8_tolong[LBdest];
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, SCREENWIDTH);
+        PLongWord(LDest)^ := LLdest;
         exit;
       end;
   end;
 
-  ldest := precal8_tolong[bdest];
+  LLdest := precal8_tolong[LBdest];
 
-  swidth := SCREENWIDTH - num_batch_columns;
+  LSwidth := SCREENWIDTH - num_batch_columns;
 
   if num_batch_columns > 4 then
   begin
-    rest_batch_columns := num_batch_columns mod 4;
-    num_iters := num_batch_columns div 4;
+    LRest_batch_columns := num_batch_columns mod 4;
+    LNum_iters := num_batch_columns div 4;
 
-    if rest_batch_columns = 0 then
+    if LRest_batch_columns = 0 then
     begin
       // Re-map color indices from wall texture column
       //  using a lighting/special effects LUT.
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
 
       exit;
     end;
 
-    cnt := num_iters;
-    while cnt > 0 do
+    LCnt := LNum_iters;
+    while LCnt > 0 do
     begin
-      PLongWord(dest)^ := ldest;
-      inc(dest, 4);
-      dec(cnt);
+      PLongWord(LDest)^ := LLdest;
+      inc(LDest, 4);
+      dec(LCnt);
     end;
-    cnt := rest_batch_columns;
-    while cnt > 0 do
+    LCnt := LRest_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_iters;
-    while cnt > 0 do
+    LCnt := LNum_iters;
+    while LCnt > 0 do
     begin
-      PLongWord(dest)^ := ldest;
-      inc(dest, 4);
-      dec(cnt);
+      PLongWord(LDest)^ := LLdest;
+      inc(LDest, 4);
+      dec(LCnt);
     end;
-    cnt := rest_batch_columns;
-    while cnt > 0 do
+    LCnt := LRest_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
 
     exit;
   end;
 
-  cnt := num_batch_columns;
-  while cnt > 0 do
+  LCnt := num_batch_columns;
+  while LCnt > 0 do
   begin
-    dest^ := bdest;
-    inc(dest);
-    dec(cnt);
+    LDest^ := LBdest;
+    inc(LDest);
+    dec(LCnt);
   end;
-  inc(dest, swidth);
+  inc(LDest, LSwidth);
 
-  cnt := num_batch_columns;
-  while cnt > 0 do
+  LCnt := num_batch_columns;
+  while LCnt > 0 do
   begin
-    dest^ := bdest;
-    inc(dest);
-    dec(cnt);
+    LDest^ := LBdest;
+    inc(LDest);
+    dec(LCnt);
   end;
 end;
 
@@ -437,517 +522,517 @@ end;
 // R_DrawColorColumnMedium
 //
 //==============================================================================
-procedure R_DrawColorColumnMedium;
+class procedure TRendererColorColumns.R_DrawColorColumnMedium;
 var
-  count: integer;
-  dest: PByte;
-  swidth: integer;
-  bdest: byte;
-  wdest: word;
-  ldest: LongWord;
-  rest_batch_columns: integer;
-  num_iters: integer;
-  cnt: integer;
+  LCount: integer;
+  LDest: PByte;
+  LSwidth: integer;
+  LBdest: byte;
+  LWdest: word;
+  LLdest: LongWord;
+  LRest_batch_columns: integer;
+  LNum_iters: integer;
+  LCnt: integer;
 begin
-  count := dc_yh - dc_yl;
+  LCount := dc_yh - dc_yl;
 
-  if count = 1 then
+  if LCount = 1 then
   begin
     R_DrawColorColumnMedium_cnt1;
     exit;
   end;
 
-  if count = 0 then
+  if LCount = 0 then
   begin
     R_DrawColorColumnMedium_cnt0;
     exit;
   end;
 
   // Zero length, column does not exceed a pixel.
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
   // Framebuffer destination address.
   // Use ylookup LUT to avoid multiply with ScreenWidth.
   // Use columnofs LUT for subwindows?
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
+  LDest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
 
-  bdest := dc_colormap[dc_color];
+  LBdest := dc_colormap[dc_color];
 
   case num_batch_columns of
     1:
       begin
-        swidth := SCREENWIDTH;
-        while count >= 4 do
+        LSwidth := SCREENWIDTH;
+        while LCount >= 4 do
         begin
-          dest^ := bdest;
-          inc(dest, swidth);
-          dest^ := bdest;
-          inc(dest, swidth);
-          dest^ := bdest;
-          inc(dest, swidth);
-          dest^ := bdest;
-          inc(dest, swidth);
-          count := count - 4;
+          LDest^ := LBdest;
+          inc(LDest, LSwidth);
+          LDest^ := LBdest;
+          inc(LDest, LSwidth);
+          LDest^ := LBdest;
+          inc(LDest, LSwidth);
+          LDest^ := LBdest;
+          inc(LDest, LSwidth);
+          LCount := LCount - 4;
         end;
-        while count >= 0 do
+        while LCount >= 0 do
         begin
-          dest^ := bdest;
-          inc(dest, swidth);
-          dec(count);
+          LDest^ := LBdest;
+          inc(LDest, LSwidth);
+          dec(LCount);
         end;
 
         exit;
       end;
     2:
       begin
-        swidth := SCREENWIDTH;
-        wdest := precal8_toword[bdest];
-        while count >= 4 do
+        LSwidth := SCREENWIDTH;
+        LWdest := precal8_toword[LBdest];
+        while LCount >= 4 do
         begin
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          dec(count, 4);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          dec(LCount, 4);
         end;
-        while count >= 0 do
+        while LCount >= 0 do
         begin
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          dec(count);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          dec(LCount);
         end;
         exit;
       end;
     3:
       begin
-        swidth := SCREENWIDTH - 1;
-        wdest := precal8_toword[bdest];
-        while count >= 4 do
+        LSwidth := SCREENWIDTH - 1;
+        LWdest := precal8_toword[LBdest];
+        while LCount >= 4 do
         begin
-          dest^ := bdest;
-          inc(dest);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          dest^ := bdest;
-          inc(dest);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          dest^ := bdest;
-          inc(dest);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          dest^ := bdest;
-          inc(dest);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          dec(count, 4);
+          LDest^ := LBdest;
+          inc(LDest);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          LDest^ := LBdest;
+          inc(LDest);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          LDest^ := LBdest;
+          inc(LDest);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          LDest^ := LBdest;
+          inc(LDest);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          dec(LCount, 4);
         end;
-        while count >= 0 do
+        while LCount >= 0 do
         begin
-          dest^ := bdest;
-          inc(dest);
-          PWord(dest)^ := wdest;
-          inc(dest, swidth);
-          dec(count);
+          LDest^ := LBdest;
+          inc(LDest);
+          PWord(LDest)^ := LWdest;
+          inc(LDest, LSwidth);
+          dec(LCount);
         end;
         exit;
       end;
     4:
       begin
-        ldest := precal8_tolong[bdest];
-        swidth := SCREENWIDTH;
-        while count >= 4 do
+        LLdest := precal8_tolong[LBdest];
+        LSwidth := SCREENWIDTH;
+        while LCount >= 4 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, swidth);
-          PLongWord(dest)^ := ldest;
-          inc(dest, swidth);
-          PLongWord(dest)^ := ldest;
-          inc(dest, swidth);
-          PLongWord(dest)^ := ldest;
-          inc(dest, swidth);
-          dec(count, 4);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, LSwidth);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, LSwidth);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, LSwidth);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, LSwidth);
+          dec(LCount, 4);
         end;
-        while count >= 0 do
+        while LCount >= 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, swidth);
-          dec(count);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, LSwidth);
+          dec(LCount);
         end;
         exit;
       end;
   end;
 
-  ldest := precal8_tolong[bdest];
-  swidth := SCREENWIDTH - num_batch_columns;
+  LLdest := precal8_tolong[LBdest];
+  LSwidth := SCREENWIDTH - num_batch_columns;
 
   if num_batch_columns > 4 then
   begin
-    rest_batch_columns := num_batch_columns mod 4;
-    num_iters := num_batch_columns div 4;
+    LRest_batch_columns := num_batch_columns mod 4;
+    LNum_iters := num_batch_columns div 4;
 
-    if rest_batch_columns = 0 then
+    if LRest_batch_columns = 0 then
     begin
-      while count >= 8 do
+      while LCount >= 8 do
       begin
         // #1
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
         // #2
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
         // #3
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
         // #4
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
         // #5
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
         // #6
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
         // #7
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
         // #8
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
-        count := count - 8;
+        LCount := LCount - 8;
       end;
 
-      while count >= 0 do
+      while LCount >= 0 do
       begin
       // Re-map color indices from wall texture column
       //  using a lighting/special effects LUT.
-        cnt := num_iters;
-        while cnt > 0 do
+        LCnt := LNum_iters;
+        while LCnt > 0 do
         begin
-          PLongWord(dest)^ := ldest;
-          inc(dest, 4);
-          dec(cnt);
+          PLongWord(LDest)^ := LLdest;
+          inc(LDest, 4);
+          dec(LCnt);
         end;
-        inc(dest, swidth);
+        inc(LDest, LSwidth);
 
-        dec(count);
+        dec(LCount);
       end;
       exit;
     end;
 
-    while count >= 8 do
+    while LCount >= 8 do
     begin
       // #1
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
       // #2
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
       // #3
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
       // #4
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
       // #5
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
       // #6
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
       // #7
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
       // #8
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
-      count := count - 8;
+      LCount := LCount - 8;
     end;
 
-    while count >= 0 do
+    while LCount >= 0 do
     begin
-      cnt := num_iters;
-      while cnt > 0 do
+      LCnt := LNum_iters;
+      while LCnt > 0 do
       begin
-        PLongWord(dest)^ := ldest;
-        inc(dest, 4);
-        dec(cnt);
+        PLongWord(LDest)^ := LLdest;
+        inc(LDest, 4);
+        dec(LCnt);
       end;
-      cnt := rest_batch_columns;
-      while cnt > 0 do
+      LCnt := LRest_batch_columns;
+      while LCnt > 0 do
       begin
-        dest^ := bdest;
-        inc(dest);
-        dec(cnt);
+        LDest^ := LBdest;
+        inc(LDest);
+        dec(LCnt);
       end;
-      inc(dest, swidth);
+      inc(LDest, LSwidth);
 
-      dec(count);
+      dec(LCount);
     end;
     exit;
   end;
 
-  while count >= 8 do
+  while LCount >= 8 do
   begin
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
+    inc(LDest, LSwidth);
 
-    count := count - 8;
+    LCount := LCount - 8;
   end;
 
-  while count >= 0 do
+  while LCount >= 0 do
   begin
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      dest^ := bdest;
-      inc(dest);
-      dec(cnt);
+      LDest^ := LBdest;
+      inc(LDest);
+      dec(LCnt);
     end;
-    inc(dest, swidth);
-    dec(count);
+    inc(LDest, LSwidth);
+    dec(LCount);
   end;
 end;
 
@@ -956,57 +1041,57 @@ end;
 // R_DrawColorColumnHi_cnt0
 //
 //==============================================================================
-procedure R_DrawColorColumnHi_cnt0;
+class procedure TRendererColorColumns.R_DrawColorColumnHi_cnt0;
 var
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  cnt: integer;
-  lfactor: integer;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LCnt: integer;
+  LLfactor: integer;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
-  lfactor := dc_lightlevel;
-  if lfactor >= 0 then
+  LLfactor := dc_lightlevel;
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      inc(destl);
-      dec(cnt);
+      LDestl^ := LLdest;
+      inc(LDestl);
+      dec(LCnt);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      inc(destl);
-      dec(cnt);
+      LDestl^ := LLdest;
+      inc(LDestl);
+      dec(LCnt);
     end;
   end;
 end;
@@ -1016,75 +1101,75 @@ end;
 // R_DrawColorColumnHi_cnt1
 //
 //==============================================================================
-procedure R_DrawColorColumnHi_cnt1;
+class procedure TRendererColorColumns.R_DrawColorColumnHi_cnt1;
 var
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  cnt: integer;
-  swidth: integer;
-  lfactor: integer;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LCnt: integer;
+  LSwidth: integer;
+  LLfactor: integer;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
-  swidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LSwidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
 
-  lfactor := dc_lightlevel;
-  if lfactor >= 0 then
+  LLfactor := dc_lightlevel;
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      inc(destl);
-      dec(cnt);
+      LDestl^ := LLdest;
+      inc(LDestl);
+      dec(LCnt);
     end;
-    destl := PLongWord(NativeInt(destl) + swidth);
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      inc(destl);
-      dec(cnt);
+      LDestl^ := LLdest;
+      inc(LDestl);
+      dec(LCnt);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      inc(destl);
-      dec(cnt);
+      LDestl^ := LLdest;
+      inc(LDestl);
+      dec(LCnt);
     end;
-    destl := PLongWord(NativeInt(destl) + swidth);
-    cnt := num_batch_columns;
-    while cnt > 0 do
+    LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+    LCnt := num_batch_columns;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      inc(destl);
-      dec(cnt);
+      LDestl^ := LLdest;
+      inc(LDestl);
+      dec(LCnt);
     end;
   end;
 end;
@@ -1094,59 +1179,59 @@ end;
 // R_DrawColorColumnHi_bc1
 //
 //==============================================================================
-procedure R_DrawColorColumnHi_bc1(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc1(const ACount: integer);
 var
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  cnt: integer;
-  swidth: integer;
-  lfactor: integer;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LCnt: integer;
+  LSwidth: integer;
+  LLfactor: integer;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
-  swidth := SCREENWIDTH32PITCH;
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LSwidth := SCREENWIDTH32PITCH;
 
-  lfactor := dc_lightlevel;
-  if lfactor >= 0 then
+  LLfactor := dc_lightlevel;
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end;
 end;
@@ -1156,63 +1241,63 @@ end;
 // R_DrawColorColumnHi_bc2
 //
 //==============================================================================
-procedure R_DrawColorColumnHi_bc2(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc2(const ACount: integer);
 var
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  cnt: integer;
-  swidth: integer;
-  lfactor: integer;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LCnt: integer;
+  LSwidth: integer;
+  LLfactor: integer;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
-  swidth := SCREENWIDTH32PITCH - SizeOf(LongWord);
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LSwidth := SCREENWIDTH32PITCH - SizeOf(LongWord);
 
-  lfactor := dc_lightlevel;
-  if lfactor >= 0 then
+  LLfactor := dc_lightlevel;
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end;
 end;
@@ -1222,67 +1307,67 @@ end;
 // R_DrawColorColumnHi_bc3
 //
 //==============================================================================
-procedure R_DrawColorColumnHi_bc3(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc3(const ACount: integer);
 var
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  cnt: integer;
-  swidth: integer;
-  lfactor: integer;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LCnt: integer;
+  LSwidth: integer;
+  LLfactor: integer;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
-  swidth := SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LSwidth := SCREENWIDTH32PITCH - 2 * SizeOf(LongWord);
 
-  lfactor := dc_lightlevel;
-  if lfactor >= 0 then
+  LLfactor := dc_lightlevel;
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end;
 end;
@@ -1292,71 +1377,71 @@ end;
 // R_DrawColorColumnHi_bc4
 //
 //==============================================================================
-procedure R_DrawColorColumnHi_bc4(const count: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc4(const ACount: integer);
 var
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  cnt: integer;
-  swidth: integer;
-  lfactor: integer;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LCnt: integer;
+  LSwidth: integer;
+  LLfactor: integer;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
-  swidth := SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LSwidth := SCREENWIDTH32PITCH - 3 * SizeOf(LongWord);
 
-  lfactor := dc_lightlevel;
-  if lfactor >= 0 then
+  LLfactor := dc_lightlevel;
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      Inc(destl);
-      destl^ := ldest;
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      Inc(LDestl);
+      LDestl^ := LLdest;
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end;
 end;
@@ -1374,59 +1459,59 @@ const
 var
   R_DrawColorColumnHi_bcTable: array[1..R_DrawColorColumnHi_bc_cnt] of DrawColorColumnHi_bc_proc;
 
-procedure R_DrawColorColumnHi_bc_len(const count: integer; const len: integer);
+class procedure TRendererColorColumns.R_DrawColorColumnHi_bc_len(const ACount: integer; const ALen: integer);
 var
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  cnt: integer;
-  swidth: integer;
-  lfactor: integer;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LCnt: integer;
+  LSwidth: integer;
+  LLfactor: integer;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
-  swidth := SCREENWIDTH32PITCH;
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LSwidth := SCREENWIDTH32PITCH;
 
-  lfactor := dc_lightlevel;
-  if lfactor >= 0 then
+  LLfactor := dc_lightlevel;
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      FillDWord(destl, len, ldest);
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      FillDWord(LDestl, ALen, LLdest);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    cnt := count;
-    while cnt > 0 do
+    LCnt := ACount;
+    while LCnt > 0 do
     begin
-      FillDWord(destl, len, ldest);
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(cnt);
+      FillDWord(LDestl, ALen, LLdest);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCnt);
     end;
   end;
 end;
@@ -1438,43 +1523,43 @@ end;
 // R_DrawColorColumnHi
 //
 //==============================================================================
-procedure R_DrawColorColumnHi;
+class procedure TRendererColorColumns.R_DrawColorColumnHi;
 var
-  count: integer;
-  destl: PLongWord;
-  ldest: LongWord;
-  c: LongWord;
-  swidth: integer;
-  lfactor: integer;
-  batch_pitch: integer;
-  deststop: PLongWord;
-  r1, g1, b1: byte;
-  bf_r: PIntegerArray;
-  bf_g: PIntegerArray;
-  bf_b: PIntegerArray;
-  pal: PLongWordArray;
+  LCount: integer;
+  LDestl: PLongWord;
+  LLdest: LongWord;
+  LC: LongWord;
+  LSwidth: integer;
+  LLfactor: integer;
+  LBatch_pitch: integer;
+  LDeststop: PLongWord;
+  LR1, LG1, LB1: byte;
+  LBf_r: PIntegerArray;
+  LBf_g: PIntegerArray;
+  LBf_b: PIntegerArray;
+  LPal: PLongWordArray;
 begin
-  count := dc_yh - dc_yl;
+  LCount := dc_yh - dc_yl;
 
-  if count < 0 then
+  if LCount < 0 then
     exit;
 
 {$IFNDEF OPTIMIZE_FOR_SIZE}
   if num_batch_columns > 0 then
   begin
     if num_batch_columns <= R_DrawColorColumnHi_bc_cnt then
-      R_DrawColorColumnHi_bcTable[num_batch_columns](count + 1)
+      R_DrawColorColumnHi_bcTable[num_batch_columns](LCount + 1)
     else
-      R_DrawColorColumnHi_bc_len(count + 1, num_batch_columns);
+      R_DrawColorColumnHi_bc_len(LCount + 1, num_batch_columns);
     exit;
   end;
 
-  if count = 0 then
+  if LCount = 0 then
   begin
     R_DrawColorColumnHi_cnt0;
     exit;
   end
-  else if count = 1 then
+  else if LCount = 1 then
   begin
     R_DrawColorColumnHi_cnt1;
     exit;
@@ -1483,192 +1568,192 @@ begin
 
 {$IFDEF DOOM_OR_STRIFE}
   if customcolormap <> nil then
-    pal := @cvideopal
+    LPal := @cvideopal
   else
 {$ENDIF}
-    pal := @curpal;
+    LPal := @curpal;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  LDestl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
 
-  swidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
-  lfactor := dc_lightlevel;
-  batch_pitch := (num_batch_columns - 1) * SizeOf(LongWord);
-  if lfactor >= 0 then
+  LSwidth := SCREENWIDTH32PITCH - num_batch_columns * SizeOf(LongWord);
+  LLfactor := dc_lightlevel;
+  LBatch_pitch := (num_batch_columns - 1) * SizeOf(LongWord);
+  if LLfactor >= 0 then
   begin
-    TRendererPrecalc.R_GetPrecalc32Tables(lfactor, bf_r, bf_g, bf_b, dc_fog);  // JVAL: Mars fog sectors
-    c := pal[dc_color];
-    ldest := bf_r[c and $FF] + bf_g[(c shr 8) and $FF] + bf_b[(c shr 16) and $FF];
+    TRendererPrecalc.R_GetPrecalc32Tables(LLfactor, LBf_r, LBf_g, LBf_b, dc_fog);  // JVAL: Mars fog sectors
+    LC := LPal[dc_color];
+    LLdest := LBf_r[LC and $FF] + LBf_g[(LC shr 8) and $FF] + LBf_b[(LC shr 16) and $FF];
 
-    while count >= 8 do
+    while LCount >= 8 do
     begin
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      count := count - 8;
+      LCount := LCount - 8;
     end;
 
-    while count >= 0 do
+    while LCount >= 0 do
     begin
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
 
-      destl := PLongWord(NativeInt(destl) + swidth);
-      dec(count);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
+      dec(LCount);
     end;
   end
   else
   begin
-    c := pal[dc_color];
-    r1 := c;
-    g1 := c shr 8;
-    b1 := c shr 16;
-    ldest := precal32_ic[r1 + g1 + b1];
+    LC := LPal[dc_color];
+    LR1 := LC;
+    LG1 := LC shr 8;
+    LB1 := LC shr 16;
+    LLdest := precal32_ic[LR1 + LG1 + LB1];
 
-    while count >= 8 do
+    while LCount >= 8 do
     begin
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      count := count - 8;
+      LCount := LCount - 8;
     end;
 
-    while count >= 0 do
+    while LCount >= 0 do
     begin
-      deststop := PLongWord(NativeInt(destl) + batch_pitch);
-      while NativeInt(destl) <= NativeInt(deststop) do
+      LDeststop := PLongWord(NativeInt(LDestl) + LBatch_pitch);
+      while NativeInt(LDestl) <= NativeInt(LDeststop) do
       begin
-        destl^ := ldest;
-        inc(destl);
+        LDestl^ := LLdest;
+        inc(LDestl);
       end;
-      destl := PLongWord(NativeInt(destl) + swidth);
+      LDestl := PLongWord(NativeInt(LDestl) + LSwidth);
 
-      dec(count);
+      dec(LCount);
     end;
   end;
 end;
@@ -1683,70 +1768,70 @@ end;
 
 {$IFNDEF OPTIMIZE_FOR_SIZE}
 initialization
-  R_DrawColorColumnHi_bcTable[1] := @R_DrawColorColumnHi_bc1;
-  R_DrawColorColumnHi_bcTable[2] := @R_DrawColorColumnHi_bc2;
-  R_DrawColorColumnHi_bcTable[3] := @R_DrawColorColumnHi_bc3;
-  R_DrawColorColumnHi_bcTable[4] := @R_DrawColorColumnHi_bc4;
-  R_DrawColorColumnHi_bcTable[5] := @R_DrawColorColumnHi_bc5;
-  R_DrawColorColumnHi_bcTable[6] := @R_DrawColorColumnHi_bc6;
-  R_DrawColorColumnHi_bcTable[7] := @R_DrawColorColumnHi_bc7;
-  R_DrawColorColumnHi_bcTable[8] := @R_DrawColorColumnHi_bc8;
-  R_DrawColorColumnHi_bcTable[9] := @R_DrawColorColumnHi_bc9;
-  R_DrawColorColumnHi_bcTable[10] := @R_DrawColorColumnHi_bc10;
-  R_DrawColorColumnHi_bcTable[11] := @R_DrawColorColumnHi_bc11;
-  R_DrawColorColumnHi_bcTable[12] := @R_DrawColorColumnHi_bc12;
-  R_DrawColorColumnHi_bcTable[13] := @R_DrawColorColumnHi_bc13;
-  R_DrawColorColumnHi_bcTable[14] := @R_DrawColorColumnHi_bc14;
-  R_DrawColorColumnHi_bcTable[15] := @R_DrawColorColumnHi_bc15;
-  R_DrawColorColumnHi_bcTable[16] := @R_DrawColorColumnHi_bc16;
-  R_DrawColorColumnHi_bcTable[17] := @R_DrawColorColumnHi_bc17;
-  R_DrawColorColumnHi_bcTable[18] := @R_DrawColorColumnHi_bc18;
-  R_DrawColorColumnHi_bcTable[19] := @R_DrawColorColumnHi_bc19;
-  R_DrawColorColumnHi_bcTable[20] := @R_DrawColorColumnHi_bc20;
-  R_DrawColorColumnHi_bcTable[21] := @R_DrawColorColumnHi_bc21;
-  R_DrawColorColumnHi_bcTable[22] := @R_DrawColorColumnHi_bc22;
-  R_DrawColorColumnHi_bcTable[23] := @R_DrawColorColumnHi_bc23;
-  R_DrawColorColumnHi_bcTable[24] := @R_DrawColorColumnHi_bc24;
-  R_DrawColorColumnHi_bcTable[25] := @R_DrawColorColumnHi_bc25;
-  R_DrawColorColumnHi_bcTable[26] := @R_DrawColorColumnHi_bc26;
-  R_DrawColorColumnHi_bcTable[27] := @R_DrawColorColumnHi_bc27;
-  R_DrawColorColumnHi_bcTable[28] := @R_DrawColorColumnHi_bc28;
-  R_DrawColorColumnHi_bcTable[29] := @R_DrawColorColumnHi_bc29;
-  R_DrawColorColumnHi_bcTable[30] := @R_DrawColorColumnHi_bc30;
-  R_DrawColorColumnHi_bcTable[31] := @R_DrawColorColumnHi_bc31;
-  R_DrawColorColumnHi_bcTable[32] := @R_DrawColorColumnHi_bc32;
-  R_DrawColorColumnHi_bcTable[33] := @R_DrawColorColumnHi_bc33;
-  R_DrawColorColumnHi_bcTable[34] := @R_DrawColorColumnHi_bc34;
-  R_DrawColorColumnHi_bcTable[35] := @R_DrawColorColumnHi_bc35;
-  R_DrawColorColumnHi_bcTable[36] := @R_DrawColorColumnHi_bc36;
-  R_DrawColorColumnHi_bcTable[37] := @R_DrawColorColumnHi_bc37;
-  R_DrawColorColumnHi_bcTable[38] := @R_DrawColorColumnHi_bc38;
-  R_DrawColorColumnHi_bcTable[39] := @R_DrawColorColumnHi_bc39;
-  R_DrawColorColumnHi_bcTable[40] := @R_DrawColorColumnHi_bc40;
-  R_DrawColorColumnHi_bcTable[41] := @R_DrawColorColumnHi_bc41;
-  R_DrawColorColumnHi_bcTable[42] := @R_DrawColorColumnHi_bc42;
-  R_DrawColorColumnHi_bcTable[43] := @R_DrawColorColumnHi_bc43;
-  R_DrawColorColumnHi_bcTable[44] := @R_DrawColorColumnHi_bc44;
-  R_DrawColorColumnHi_bcTable[45] := @R_DrawColorColumnHi_bc45;
-  R_DrawColorColumnHi_bcTable[46] := @R_DrawColorColumnHi_bc46;
-  R_DrawColorColumnHi_bcTable[47] := @R_DrawColorColumnHi_bc47;
-  R_DrawColorColumnHi_bcTable[48] := @R_DrawColorColumnHi_bc48;
-  R_DrawColorColumnHi_bcTable[49] := @R_DrawColorColumnHi_bc49;
-  R_DrawColorColumnHi_bcTable[50] := @R_DrawColorColumnHi_bc50;
-  R_DrawColorColumnHi_bcTable[51] := @R_DrawColorColumnHi_bc51;
-  R_DrawColorColumnHi_bcTable[52] := @R_DrawColorColumnHi_bc52;
-  R_DrawColorColumnHi_bcTable[53] := @R_DrawColorColumnHi_bc53;
-  R_DrawColorColumnHi_bcTable[54] := @R_DrawColorColumnHi_bc54;
-  R_DrawColorColumnHi_bcTable[55] := @R_DrawColorColumnHi_bc55;
-  R_DrawColorColumnHi_bcTable[56] := @R_DrawColorColumnHi_bc56;
-  R_DrawColorColumnHi_bcTable[57] := @R_DrawColorColumnHi_bc57;
-  R_DrawColorColumnHi_bcTable[58] := @R_DrawColorColumnHi_bc58;
-  R_DrawColorColumnHi_bcTable[59] := @R_DrawColorColumnHi_bc59;
-  R_DrawColorColumnHi_bcTable[60] := @R_DrawColorColumnHi_bc60;
-  R_DrawColorColumnHi_bcTable[61] := @R_DrawColorColumnHi_bc61;
-  R_DrawColorColumnHi_bcTable[62] := @R_DrawColorColumnHi_bc62;
-  R_DrawColorColumnHi_bcTable[63] := @R_DrawColorColumnHi_bc63;
-  R_DrawColorColumnHi_bcTable[64] := @R_DrawColorColumnHi_bc64;
+  R_DrawColorColumnHi_bcTable[1] := @TRendererColorColumns.R_DrawColorColumnHi_bc1;
+  R_DrawColorColumnHi_bcTable[2] := @TRendererColorColumns.R_DrawColorColumnHi_bc2;
+  R_DrawColorColumnHi_bcTable[3] := @TRendererColorColumns.R_DrawColorColumnHi_bc3;
+  R_DrawColorColumnHi_bcTable[4] := @TRendererColorColumns.R_DrawColorColumnHi_bc4;
+  R_DrawColorColumnHi_bcTable[5] := @TRendererColorColumns.R_DrawColorColumnHi_bc5;
+  R_DrawColorColumnHi_bcTable[6] := @TRendererColorColumns.R_DrawColorColumnHi_bc6;
+  R_DrawColorColumnHi_bcTable[7] := @TRendererColorColumns.R_DrawColorColumnHi_bc7;
+  R_DrawColorColumnHi_bcTable[8] := @TRendererColorColumns.R_DrawColorColumnHi_bc8;
+  R_DrawColorColumnHi_bcTable[9] := @TRendererColorColumns.R_DrawColorColumnHi_bc9;
+  R_DrawColorColumnHi_bcTable[10] := @TRendererColorColumns.R_DrawColorColumnHi_bc10;
+  R_DrawColorColumnHi_bcTable[11] := @TRendererColorColumns.R_DrawColorColumnHi_bc11;
+  R_DrawColorColumnHi_bcTable[12] := @TRendererColorColumns.R_DrawColorColumnHi_bc12;
+  R_DrawColorColumnHi_bcTable[13] := @TRendererColorColumns.R_DrawColorColumnHi_bc13;
+  R_DrawColorColumnHi_bcTable[14] := @TRendererColorColumns.R_DrawColorColumnHi_bc14;
+  R_DrawColorColumnHi_bcTable[15] := @TRendererColorColumns.R_DrawColorColumnHi_bc15;
+  R_DrawColorColumnHi_bcTable[16] := @TRendererColorColumns.R_DrawColorColumnHi_bc16;
+  R_DrawColorColumnHi_bcTable[17] := @TRendererColorColumns.R_DrawColorColumnHi_bc17;
+  R_DrawColorColumnHi_bcTable[18] := @TRendererColorColumns.R_DrawColorColumnHi_bc18;
+  R_DrawColorColumnHi_bcTable[19] := @TRendererColorColumns.R_DrawColorColumnHi_bc19;
+  R_DrawColorColumnHi_bcTable[20] := @TRendererColorColumns.R_DrawColorColumnHi_bc20;
+  R_DrawColorColumnHi_bcTable[21] := @TRendererColorColumns.R_DrawColorColumnHi_bc21;
+  R_DrawColorColumnHi_bcTable[22] := @TRendererColorColumns.R_DrawColorColumnHi_bc22;
+  R_DrawColorColumnHi_bcTable[23] := @TRendererColorColumns.R_DrawColorColumnHi_bc23;
+  R_DrawColorColumnHi_bcTable[24] := @TRendererColorColumns.R_DrawColorColumnHi_bc24;
+  R_DrawColorColumnHi_bcTable[25] := @TRendererColorColumns.R_DrawColorColumnHi_bc25;
+  R_DrawColorColumnHi_bcTable[26] := @TRendererColorColumns.R_DrawColorColumnHi_bc26;
+  R_DrawColorColumnHi_bcTable[27] := @TRendererColorColumns.R_DrawColorColumnHi_bc27;
+  R_DrawColorColumnHi_bcTable[28] := @TRendererColorColumns.R_DrawColorColumnHi_bc28;
+  R_DrawColorColumnHi_bcTable[29] := @TRendererColorColumns.R_DrawColorColumnHi_bc29;
+  R_DrawColorColumnHi_bcTable[30] := @TRendererColorColumns.R_DrawColorColumnHi_bc30;
+  R_DrawColorColumnHi_bcTable[31] := @TRendererColorColumns.R_DrawColorColumnHi_bc31;
+  R_DrawColorColumnHi_bcTable[32] := @TRendererColorColumns.R_DrawColorColumnHi_bc32;
+  R_DrawColorColumnHi_bcTable[33] := @TRendererColorColumns.R_DrawColorColumnHi_bc33;
+  R_DrawColorColumnHi_bcTable[34] := @TRendererColorColumns.R_DrawColorColumnHi_bc34;
+  R_DrawColorColumnHi_bcTable[35] := @TRendererColorColumns.R_DrawColorColumnHi_bc35;
+  R_DrawColorColumnHi_bcTable[36] := @TRendererColorColumns.R_DrawColorColumnHi_bc36;
+  R_DrawColorColumnHi_bcTable[37] := @TRendererColorColumns.R_DrawColorColumnHi_bc37;
+  R_DrawColorColumnHi_bcTable[38] := @TRendererColorColumns.R_DrawColorColumnHi_bc38;
+  R_DrawColorColumnHi_bcTable[39] := @TRendererColorColumns.R_DrawColorColumnHi_bc39;
+  R_DrawColorColumnHi_bcTable[40] := @TRendererColorColumns.R_DrawColorColumnHi_bc40;
+  R_DrawColorColumnHi_bcTable[41] := @TRendererColorColumns.R_DrawColorColumnHi_bc41;
+  R_DrawColorColumnHi_bcTable[42] := @TRendererColorColumns.R_DrawColorColumnHi_bc42;
+  R_DrawColorColumnHi_bcTable[43] := @TRendererColorColumns.R_DrawColorColumnHi_bc43;
+  R_DrawColorColumnHi_bcTable[44] := @TRendererColorColumns.R_DrawColorColumnHi_bc44;
+  R_DrawColorColumnHi_bcTable[45] := @TRendererColorColumns.R_DrawColorColumnHi_bc45;
+  R_DrawColorColumnHi_bcTable[46] := @TRendererColorColumns.R_DrawColorColumnHi_bc46;
+  R_DrawColorColumnHi_bcTable[47] := @TRendererColorColumns.R_DrawColorColumnHi_bc47;
+  R_DrawColorColumnHi_bcTable[48] := @TRendererColorColumns.R_DrawColorColumnHi_bc48;
+  R_DrawColorColumnHi_bcTable[49] := @TRendererColorColumns.R_DrawColorColumnHi_bc49;
+  R_DrawColorColumnHi_bcTable[50] := @TRendererColorColumns.R_DrawColorColumnHi_bc50;
+  R_DrawColorColumnHi_bcTable[51] := @TRendererColorColumns.R_DrawColorColumnHi_bc51;
+  R_DrawColorColumnHi_bcTable[52] := @TRendererColorColumns.R_DrawColorColumnHi_bc52;
+  R_DrawColorColumnHi_bcTable[53] := @TRendererColorColumns.R_DrawColorColumnHi_bc53;
+  R_DrawColorColumnHi_bcTable[54] := @TRendererColorColumns.R_DrawColorColumnHi_bc54;
+  R_DrawColorColumnHi_bcTable[55] := @TRendererColorColumns.R_DrawColorColumnHi_bc55;
+  R_DrawColorColumnHi_bcTable[56] := @TRendererColorColumns.R_DrawColorColumnHi_bc56;
+  R_DrawColorColumnHi_bcTable[57] := @TRendererColorColumns.R_DrawColorColumnHi_bc57;
+  R_DrawColorColumnHi_bcTable[58] := @TRendererColorColumns.R_DrawColorColumnHi_bc58;
+  R_DrawColorColumnHi_bcTable[59] := @TRendererColorColumns.R_DrawColorColumnHi_bc59;
+  R_DrawColorColumnHi_bcTable[60] := @TRendererColorColumns.R_DrawColorColumnHi_bc60;
+  R_DrawColorColumnHi_bcTable[61] := @TRendererColorColumns.R_DrawColorColumnHi_bc61;
+  R_DrawColorColumnHi_bcTable[62] := @TRendererColorColumns.R_DrawColorColumnHi_bc62;
+  R_DrawColorColumnHi_bcTable[63] := @TRendererColorColumns.R_DrawColorColumnHi_bc63;
+  R_DrawColorColumnHi_bcTable[64] := @TRendererColorColumns.R_DrawColorColumnHi_bc64;
 {$ENDIF}
 
 end.

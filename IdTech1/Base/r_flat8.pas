@@ -57,41 +57,6 @@ type
   flatrenderinfo8_tArray = array[0..$FFF] of flatrenderinfo8_t;
   Pflatrenderinfo8_tArray = ^flatrenderinfo8_tArray;
 
-//==============================================================================
-//
-// R_StoreFlatSpan8
-//
-//==============================================================================
-procedure R_StoreFlatSpan8;
-
-//==============================================================================
-//
-// R_InitFlatsCache8
-//
-//==============================================================================
-procedure R_InitFlatsCache8;
-
-//==============================================================================
-//
-// R_ShutDownFlatsCache8
-//
-//==============================================================================
-procedure R_ShutDownFlatsCache8;
-
-//==============================================================================
-//
-// R_RenderMultiThreadFlats8
-//
-//==============================================================================
-procedure R_RenderMultiThreadFlats8;
-
-//==============================================================================
-//
-// R_RenderMultiThreadFFloors8
-//
-//==============================================================================
-procedure R_RenderMultiThreadFFloors8;
-
 var
   force_numflatrenderingthreads_8bit: integer = 0;
 
@@ -120,9 +85,63 @@ type
   /// </summary>
   TRendererFlat8Drawers = class sealed
   public
-    class procedure R_DrawSpanLowMT(const fi: pointer); static;
+    class procedure R_DrawSpanLowMT(const AFi: pointer); static;
     class procedure R_DrawSpanMediumMT(const fi: pointer); static;
     class procedure R_DrawSpanMedium_RippleMT(const fi: pointer); static;
+  end;
+
+type
+  Pflatthreadparams8_t = ^flatthreadparams8_t;
+  flatthreadparams8_t = record
+    start, stop: integer;
+    next: Pflatthreadparams8_t;
+  end;
+
+type
+  /// <summary>
+  ///   The cache of the 8 bit spans and its worker threads as static methods (issue #266)
+  /// </summary>
+  TRendererFlats8 = class sealed
+  strict private
+    class procedure R_GrowFlatsCache8; static;
+    class function _flat_thread_worker8(AParms: Pflatthreadparams8_t): integer; stdcall; static;
+    class function _flat3D_thread_worker8(AParms: Pflatthreadparams8_t): integer; stdcall; static;
+  public
+    //==============================================================================
+    //
+    // R_StoreFlatSpan8
+    //
+    //==============================================================================
+    /// <summary>Adds the current 8 bit span to the flat cache.</summary>
+    class procedure R_StoreFlatSpan8; static;
+    //==============================================================================
+    //
+    // R_InitFlatsCache8
+    //
+    //==============================================================================
+    /// <summary>Empties the 8 bit flat cache.</summary>
+    class procedure R_InitFlatsCache8; static;
+    //==============================================================================
+    //
+    // R_ShutDownFlatsCache8
+    //
+    //==============================================================================
+    /// <summary>Frees the 8 bit flat cache.</summary>
+    class procedure R_ShutDownFlatsCache8; static;
+    //==============================================================================
+    //
+    // R_RenderMultiThreadFlats8
+    //
+    //==============================================================================
+    /// <summary>Draws the cached 8 bit spans with the worker threads.</summary>
+    class procedure R_RenderMultiThreadFlats8; static;
+    //==============================================================================
+    //
+    // R_RenderMultiThreadFFloors8
+    //
+    //==============================================================================
+    /// <summary>Draws the cached 8 bit spans of the 3D floors with the worker threads.</summary>
+    class procedure R_RenderMultiThreadFFloors8; static;
   end;
 
 implementation
@@ -146,7 +165,7 @@ var
 // R_GrowFlatsCache8
 //
 //==============================================================================
-procedure R_GrowFlatsCache8;
+class procedure TRendererFlats8.R_GrowFlatsCache8;
 begin
   if flatcachesize8 >= flatcacherealsize8 then
   begin
@@ -160,28 +179,28 @@ end;
 // R_StoreFlatSpan8
 //
 //==============================================================================
-procedure R_StoreFlatSpan8;
+class procedure TRendererFlats8.R_StoreFlatSpan8;
 var
-  flat: Pflatrenderinfo8_t;
+  LFlat: Pflatrenderinfo8_t;
 begin
   if ds_x2 - ds_x1 < 0 then
     exit;
 
   R_GrowFlatsCache8;
-  flat := @flatcache8[flatcachesize8];
-  flat.ds_source := ds_source;
-  flat.ds_colormap := ds_colormap;
-  flat.ds_y := ds_y;
-  flat.ds_x1 := ds_x1;
-  flat.ds_x2 := ds_x2;
-  flat.ds_xfrac := ds_xfrac;
-  flat.ds_yfrac := ds_yfrac;
-  flat.ds_xstep := ds_xstep;
-  flat.ds_ystep := ds_ystep;
-  flat.ds_ripple := ds_ripple;
-  flat.ds_scale := ds_scale;
-  flat.ds_size := ds_size;
-  flat.func := spanfuncMT;
+  LFlat := @flatcache8[flatcachesize8];
+  LFlat.ds_source := ds_source;
+  LFlat.ds_colormap := ds_colormap;
+  LFlat.ds_y := ds_y;
+  LFlat.ds_x1 := ds_x1;
+  LFlat.ds_x2 := ds_x2;
+  LFlat.ds_xfrac := ds_xfrac;
+  LFlat.ds_yfrac := ds_yfrac;
+  LFlat.ds_xstep := ds_xstep;
+  LFlat.ds_ystep := ds_ystep;
+  LFlat.ds_ripple := ds_ripple;
+  LFlat.ds_scale := ds_scale;
+  LFlat.ds_size := ds_size;
+  LFlat.func := spanfuncMT;
   inc(flatcachesize8);
 end;
 
@@ -190,7 +209,7 @@ end;
 // R_InitFlatsCache8
 //
 //==============================================================================
-procedure R_InitFlatsCache8;
+class procedure TRendererFlats8.R_InitFlatsCache8;
 begin
   flatcache8 := nil;
   flatcachesize8 := 0;
@@ -202,7 +221,7 @@ end;
 // R_ShutDownFlatsCache8
 //
 //==============================================================================
-procedure R_ShutDownFlatsCache8;
+class procedure TRendererFlats8.R_ShutDownFlatsCache8;
 begin
   if flatcacherealsize8 <> 0 then
   begin
@@ -214,13 +233,6 @@ end;
 const
   MAXFLATRENDERINGTHREADS8 = 16;
 
-type
-  Pflatthreadparams8_t = ^flatthreadparams8_t;
-  flatthreadparams8_t = record
-    start, stop: integer;
-    next: Pflatthreadparams8_t;
-  end;
-
 var
   R: array[0..MAXFLATRENDERINGTHREADS8 - 1] of flatthreadparams8_t; // JVAL: 20220320 - Made global
 
@@ -229,21 +241,21 @@ var
 // _flat_thread_worker8
 //
 //==============================================================================
-function _flat_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall;
+class function TRendererFlats8._flat_thread_worker8(AParms: Pflatthreadparams8_t): integer; stdcall;
 var
-  item: Pflatrenderinfo8_t;
-  start, stop, part: integer;
-  i: integer;
+  LItem: Pflatrenderinfo8_t;
+  LStart, LStop, LPart: integer;
+  LI: integer;
 begin
-  while parms.start <= parms.stop do
+  while AParms.start <= AParms.stop do
   begin
-    item := @flatcache8[parms.start];
-    item.func(item);
-    ThreadInc(parms.start);
+    LItem := @flatcache8[AParms.start];
+    LItem.func(LItem);
+    ThreadInc(AParms.start);
   end;
 
   // No further operations in main thread
-  if parms = @R[0] then
+  if AParms = @R[0] then
   begin
     Result := 0;
     Exit;
@@ -251,21 +263,21 @@ begin
 
   while true do
   begin
-    parms := parms.next;
-    start := parms.start;
-    stop := parms.stop;
-    part := (stop - start) div 2;
-    if part > 2 then
+    AParms := AParms.next;
+    LStart := AParms.start;
+    LStop := AParms.stop;
+    LPart := (LStop - LStart) div 2;
+    if LPart > 2 then
     begin
-      ThreadSet(parms.stop, parms.stop - part);
-      start := parms.stop + 1;
-      for i := start to stop do
+      ThreadSet(AParms.stop, AParms.stop - LPart);
+      LStart := AParms.stop + 1;
+      for LI := LStart to LStop do
       begin
-        item := @flatcache8[i];
-        item.func(item);
+        LItem := @flatcache8[LI];
+        LItem.func(LItem);
       end;
     end
-    else if part < 1 then
+    else if LPart < 1 then
       Break;
   end;
 
@@ -277,39 +289,39 @@ end;
 // R_RenderMultiThreadFlats8
 //
 //==============================================================================
-procedure R_RenderMultiThreadFlats8;
+class procedure TRendererFlats8.R_RenderMultiThreadFlats8;
 var
-  step: float;
-  numthreads: integer;
-  i: integer;
+  LStep: float;
+  LNumthreads: integer;
+  LI: integer;
 begin
   if flatcachesize8 = 0 then
     exit;
 
   if force_numflatrenderingthreads_8bit > 0 then
   begin
-    numthreads := force_numflatrenderingthreads_8bit;
-    if numthreads < 2 then
+    LNumthreads := force_numflatrenderingthreads_8bit;
+    if LNumthreads < 2 then
     begin
-      numthreads := 2;
+      LNumthreads := 2;
       force_numflatrenderingthreads_8bit := 2;
     end
-    else if numthreads > MAXFLATRENDERINGTHREADS8 then
+    else if LNumthreads > MAXFLATRENDERINGTHREADS8 then
     begin
-      numthreads := MAXFLATRENDERINGTHREADS8;
+      LNumthreads := MAXFLATRENDERINGTHREADS8;
       force_numflatrenderingthreads_8bit := MAXFLATRENDERINGTHREADS8;
     end;
   end
   else
   begin
-    numthreads := I_GetNumCPUs;
-    if numthreads < 2 then
-      numthreads := 2
-    else if numthreads > MAXFLATRENDERINGTHREADS8 then
-      numthreads := MAXFLATRENDERINGTHREADS8;
+    LNumthreads := I_GetNumCPUs;
+    if LNumthreads < 2 then
+      LNumthreads := 2
+    else if LNumthreads > MAXFLATRENDERINGTHREADS8 then
+      LNumthreads := MAXFLATRENDERINGTHREADS8;
   end;
 
-  if flatcachesize8 < numthreads then
+  if flatcachesize8 < LNumthreads then
   begin
     R[0].start := 0;
     R[0].stop := flatcachesize8 - 1;
@@ -319,19 +331,19 @@ begin
     exit;
   end;
 
-  step := flatcachesize8 / numthreads;
+  LStep := flatcachesize8 / LNumthreads;
   R[0].start := 0;
-  for i := 1 to numthreads - 1 do
-    R[i].start := Round(step * i);
-  for i := 0 to numthreads - 2 do
-    R[i].stop := R[i + 1].start - 1;
-  R[numthreads - 1].stop := flatcachesize8 - 1;
+  for LI := 1 to LNumthreads - 1 do
+    R[LI].start := Round(LStep * LI);
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].stop := R[LI + 1].start - 1;
+  R[LNumthreads - 1].stop := flatcachesize8 - 1;
 
-  for i := 0 to numthreads - 2 do
-    R[i].next := @R[i + 1];
-  R[numthreads - 1].next := @R[0];
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].next := @R[LI + 1];
+  R[LNumthreads - 1].next := @R[0];
 
-  case numthreads of
+  case LNumthreads of
    2:
     MT_Execute(
       @_flat_thread_worker8, @R[0],
@@ -522,21 +534,21 @@ end;
 // _flat3D_thread_worker8
 //
 //==============================================================================
-function _flat3D_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall;
+class function TRendererFlats8._flat3D_thread_worker8(AParms: Pflatthreadparams8_t): integer; stdcall;
 var
-  item1, item2: Pflatrenderinfo8_t;
-  start, finish: integer;
+  LItem1, LItem2: Pflatrenderinfo8_t;
+  LStart, LFinish: integer;
 begin
-  item1 := @flatcache8[0];
-  item2 := @flatcache8[flatcachesize8 - 1];
-  start := parms.start;
-  finish := parms.stop;
-  while NativeInt(item1) <= NativeInt(item2) do
+  LItem1 := @flatcache8[0];
+  LItem2 := @flatcache8[flatcachesize8 - 1];
+  LStart := AParms.start;
+  LFinish := AParms.stop;
+  while NativeInt(LItem1) <= NativeInt(LItem2) do
   begin
-    if item1.ds_y >= start then
-      if item1.ds_y <= finish then
-        item1.func(item1);
-    inc(item1);
+    if LItem1.ds_y >= LStart then
+      if LItem1.ds_y <= LFinish then
+        LItem1.func(LItem1);
+    inc(LItem1);
   end;
 
   Result := 0;
@@ -547,39 +559,39 @@ end;
 // R_RenderMultiThreadFFloors8
 //
 //==============================================================================
-procedure R_RenderMultiThreadFFloors8;
+class procedure TRendererFlats8.R_RenderMultiThreadFFloors8;
 var
-  step: float;
-  numthreads: integer;
-  i: integer;
+  LStep: float;
+  LNumthreads: integer;
+  LI: integer;
 begin
   if flatcachesize8 = 0 then
     exit;
 
   if force_numflatrenderingthreads_8bit > 0 then
   begin
-    numthreads := force_numflatrenderingthreads_8bit;
-    if numthreads < 2 then
+    LNumthreads := force_numflatrenderingthreads_8bit;
+    if LNumthreads < 2 then
     begin
-      numthreads := 2;
+      LNumthreads := 2;
       force_numflatrenderingthreads_8bit := 2;
     end
-    else if numthreads > MAXFLATRENDERINGTHREADS8 then
+    else if LNumthreads > MAXFLATRENDERINGTHREADS8 then
     begin
-      numthreads := MAXFLATRENDERINGTHREADS8;
+      LNumthreads := MAXFLATRENDERINGTHREADS8;
       force_numflatrenderingthreads_8bit := MAXFLATRENDERINGTHREADS8;
     end;
   end
   else
   begin
-    numthreads := I_GetNumCPUs;
-    if numthreads < 2 then
-      numthreads := 2
-    else if numthreads > MAXFLATRENDERINGTHREADS8 then
-      numthreads := MAXFLATRENDERINGTHREADS8;
+    LNumthreads := I_GetNumCPUs;
+    if LNumthreads < 2 then
+      LNumthreads := 2
+    else if LNumthreads > MAXFLATRENDERINGTHREADS8 then
+      LNumthreads := MAXFLATRENDERINGTHREADS8;
   end;
 
-  if viewheight < numthreads then
+  if viewheight < LNumthreads then
   begin
     R[0].start := 0;
     R[0].stop := viewheight - 1;
@@ -589,19 +601,19 @@ begin
     exit;
   end;
 
-  step := viewheight / numthreads;
+  LStep := viewheight / LNumthreads;
   R[0].start := 0;
-  for i := 1 to numthreads - 1 do
-    R[i].start := Round(step * i);
-  for i := 0 to numthreads - 2 do
-    R[i].stop := R[i + 1].start - 1;
-  R[numthreads - 1].stop := viewheight - 1;
+  for LI := 1 to LNumthreads - 1 do
+    R[LI].start := Round(LStep * LI);
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].stop := R[LI + 1].start - 1;
+  R[LNumthreads - 1].stop := viewheight - 1;
 
-  for i := 0 to numthreads - 2 do
-    R[i].next := @R[i + 1];
-  R[numthreads - 1].next := @R[0];
+  for LI := 0 to LNumthreads - 2 do
+    R[LI].next := @R[LI + 1];
+  R[LNumthreads - 1].next := @R[0];
 
-  case numthreads of
+  case LNumthreads of
    2:
     MT_Execute(
       @_flat3D_thread_worker8, @R[0],
@@ -793,267 +805,267 @@ end;
 // Draws the actual span (Low resolution).
 //
 //==============================================================================
-class procedure TRendererFlat8Drawers.R_DrawSpanLowMT(const fi: pointer);
+class procedure TRendererFlat8Drawers.R_DrawSpanLowMT(const AFi: pointer);
 var
-  ds_source: PByteArray;
-  ds_colormap: PByteArray;
-  ds_y, ds_x1, ds_x2: integer;
-  ds_xfrac: fixed_t;
-  ds_yfrac: fixed_t;
-  ds_xstep: fixed_t;
-  ds_ystep: fixed_t;
-  ds_scale: dsscale_t;
-  ds_size: integer;
-  xfrac: fixed_t;
-  yfrac: fixed_t;
-  dest: PByte;
-  bdest: byte;
-  ds_xstep2: fixed_t;
-  ds_ystep2: fixed_t;
-  count: integer;
-  i: integer;
-  spot: integer;
-  _shift, _and1, _and2: integer;
-  rpl: PIntegerArray;
-  rpl_shift, rpl_factor: Integer;
+  LDs_source: PByteArray;
+  LDs_colormap: PByteArray;
+  LDs_y, LDs_x1, LDs_x2: integer;
+  LDs_xfrac: fixed_t;
+  LDs_yfrac: fixed_t;
+  LDs_xstep: fixed_t;
+  LDs_ystep: fixed_t;
+  LDs_scale: dsscale_t;
+  LDs_size: integer;
+  LXfrac: fixed_t;
+  LYfrac: fixed_t;
+  LDest: PByte;
+  LBdest: byte;
+  LDs_xstep2: fixed_t;
+  LDs_ystep2: fixed_t;
+  LCount: integer;
+  LI: integer;
+  LSpot: integer;
+  LShift, LAnd1, LAnd2: integer;
+  LRpl: PIntegerArray;
+  LRpl_shift, LRpl_factor: Integer;
 begin
-  ds_source := Pflatrenderinfo8_t(fi).ds_source;
-  ds_colormap := Pflatrenderinfo8_t(fi).ds_colormap;
-  ds_y := Pflatrenderinfo8_t(fi).ds_y;
-  ds_x1 := Pflatrenderinfo8_t(fi).ds_x1;
-  ds_x2 := Pflatrenderinfo8_t(fi).ds_x2;
-  ds_xfrac := Pflatrenderinfo8_t(fi).ds_xfrac;
-  ds_yfrac := Pflatrenderinfo8_t(fi).ds_yfrac;
-  ds_xstep := Pflatrenderinfo8_t(fi).ds_xstep;
-  ds_ystep := Pflatrenderinfo8_t(fi).ds_ystep;
-  ds_scale := Pflatrenderinfo8_t(fi).ds_scale;
-  ds_size := Pflatrenderinfo8_t(fi).ds_size;
+  LDs_source := Pflatrenderinfo8_t(AFi).ds_source;
+  LDs_colormap := Pflatrenderinfo8_t(AFi).ds_colormap;
+  LDs_y := Pflatrenderinfo8_t(AFi).ds_y;
+  LDs_x1 := Pflatrenderinfo8_t(AFi).ds_x1;
+  LDs_x2 := Pflatrenderinfo8_t(AFi).ds_x2;
+  LDs_xfrac := Pflatrenderinfo8_t(AFi).ds_xfrac;
+  LDs_yfrac := Pflatrenderinfo8_t(AFi).ds_yfrac;
+  LDs_xstep := Pflatrenderinfo8_t(AFi).ds_xstep;
+  LDs_ystep := Pflatrenderinfo8_t(AFi).ds_ystep;
+  LDs_scale := Pflatrenderinfo8_t(AFi).ds_scale;
+  LDs_size := Pflatrenderinfo8_t(AFi).ds_size;
 
-  dest := @((ylookup[ds_y]^)[columnofs[ds_x1]]);
+  LDest := @((ylookup[LDs_y]^)[columnofs[LDs_x1]]);
 
-  case ds_size of
+  case LDs_size of
   FS64x64:
     begin
-      if ds_scale = ds512x512 then
+      if LDs_scale = ds512x512 then
       begin
-        _shift := 7;
-        _and1 := 261632;
-        _and2 := 511;
-        xfrac := ds_xfrac * 8;
-        yfrac := ds_yfrac * 8;
+        LShift := 7;
+        LAnd1 := 261632;
+        LAnd2 := 511;
+        LXfrac := LDs_xfrac * 8;
+        LYfrac := LDs_yfrac * 8;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 24;
-        ds_ystep2 := ds_ystep * 24;
+        LDs_xstep2 := LDs_xstep * 24;
+        LDs_ystep2 := LDs_ystep * 24;
       end
-      else if ds_scale = ds256x256 then
+      else if LDs_scale = ds256x256 then
       begin
-        _shift := 8;
-        _and1 := 65280;
-        _and2 := 255;
-        xfrac := ds_xfrac * 4;
-        yfrac := ds_yfrac * 4;
+        LShift := 8;
+        LAnd1 := 65280;
+        LAnd2 := 255;
+        LXfrac := LDs_xfrac * 4;
+        LYfrac := LDs_yfrac * 4;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 12;
-        ds_ystep2 := ds_ystep * 12;
+        LDs_xstep2 := LDs_xstep * 12;
+        LDs_ystep2 := LDs_ystep * 12;
       end
-      else if ds_scale = ds128x128 then
+      else if LDs_scale = ds128x128 then
       begin
-        _shift := 9;
-        _and1 := 16256;
-        _and2 := 127;
-        xfrac := ds_xfrac * 2;
-        yfrac := ds_yfrac * 2;
+        LShift := 9;
+        LAnd1 := 16256;
+        LAnd2 := 127;
+        LXfrac := LDs_xfrac * 2;
+        LYfrac := LDs_yfrac * 2;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 6;
-        ds_ystep2 := ds_ystep * 6;
+        LDs_xstep2 := LDs_xstep * 6;
+        LDs_ystep2 := LDs_ystep * 6;
       end
       else
       begin
-        _shift := 10;
-        _and1 := 4032;
-        _and2 := 63;
-        xfrac := ds_xfrac;
-        yfrac := ds_yfrac;
+        LShift := 10;
+        LAnd1 := 4032;
+        LAnd2 := 63;
+        LXfrac := LDs_xfrac;
+        LYfrac := LDs_yfrac;
         // Blocky mode, multiply by 3 (!!).
-        ds_xstep2 := ds_xstep * 3;
-        ds_ystep2 := ds_ystep * 3;
+        LDs_xstep2 := LDs_xstep * 3;
+        LDs_ystep2 := LDs_ystep * 3;
       end;
     end;
   FS128x128:
     begin
-      _shift := 9;
-      _and1 := 16256;
-      _and2 := 127;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      LShift := 9;
+      LAnd1 := 16256;
+      LAnd2 := 127;
+      LXfrac := LDs_xfrac;
+      LYfrac := LDs_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      LDs_xstep2 := LDs_xstep * 3;
+      LDs_ystep2 := LDs_ystep * 3;
     end;
   FS256x256:
     begin
-      _shift := 8;
-      _and1 := 65280;
-      _and2 := 255;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      LShift := 8;
+      LAnd1 := 65280;
+      LAnd2 := 255;
+      LXfrac := LDs_xfrac;
+      LYfrac := LDs_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      LDs_xstep2 := LDs_xstep * 3;
+      LDs_ystep2 := LDs_ystep * 3;
     end;
   FS512x512:
     begin
-      _shift := 7;
-      _and1 := 261632;
-      _and2 := 511;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      LShift := 7;
+      LAnd1 := 261632;
+      LAnd2 := 511;
+      LXfrac := LDs_xfrac;
+      LYfrac := LDs_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      LDs_xstep2 := LDs_xstep * 3;
+      LDs_ystep2 := LDs_ystep * 3;
     end;
   FS1024x1024:
     begin
-      _shift := 6;
-      _and1 := 1047552;
-      _and2 := 1023;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      LShift := 6;
+      LAnd1 := 1047552;
+      LAnd2 := 1023;
+      LXfrac := LDs_xfrac;
+      LYfrac := LDs_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      LDs_xstep2 := LDs_xstep * 3;
+      LDs_ystep2 := LDs_ystep * 3;
     end;
   FS2048x2048:
     begin
-      _shift := 5;
-      _and1 := 4192256;
-      _and2 := 2047;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      LShift := 5;
+      LAnd1 := 4192256;
+      LAnd2 := 2047;
+      LXfrac := LDs_xfrac;
+      LYfrac := LDs_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      LDs_xstep2 := LDs_xstep * 3;
+      LDs_ystep2 := LDs_ystep * 3;
     end;
   else
     begin
-      _shift := 4;
-      _and1 := 16773120;
-      _and2 := 4095;
-      xfrac := ds_xfrac;
-      yfrac := ds_yfrac;
+      LShift := 4;
+      LAnd1 := 16773120;
+      LAnd2 := 4095;
+      LXfrac := LDs_xfrac;
+      LYfrac := LDs_yfrac;
       // Blocky mode, multiply by 3 (!!).
-      ds_xstep2 := ds_xstep * 3;
-      ds_ystep2 := ds_ystep * 3;
+      LDs_xstep2 := LDs_xstep * 3;
+      LDs_ystep2 := LDs_ystep * 3;
     end;
   end;
 
   if ds_ripple <> nil then
   begin
-    rpl := ds_ripple;
+    LRpl := ds_ripple;
 
-    case ds_size of
+    case LDs_size of
     FS64x64:
       begin
-        if ds_scale = ds512x512 then
+        if LDs_scale = ds512x512 then
         begin
-          rpl_shift := 19;
-          rpl_factor := 8;
+          LRpl_shift := 19;
+          LRpl_factor := 8;
         end
-        else if ds_scale = ds256x256 then
+        else if LDs_scale = ds256x256 then
         begin
-          rpl_shift := 18;
-          rpl_factor := 4;
+          LRpl_shift := 18;
+          LRpl_factor := 4;
         end
-        else if ds_scale = ds128x128 then
+        else if LDs_scale = ds128x128 then
         begin
-          rpl_shift := 17;
-          rpl_factor := 2;
+          LRpl_shift := 17;
+          LRpl_factor := 2;
         end
         else
         begin
-          rpl_shift := 16;
-          rpl_factor := 1;
+          LRpl_shift := 16;
+          LRpl_factor := 1;
         end;
       end;
     else
       begin
-        rpl_shift := 16;
-        rpl_factor := 1;
+        LRpl_shift := 16;
+        LRpl_factor := 1;
       end;
     end;
 
-    count := (ds_x2 - ds_x1) div 3;
-    if count < 0 then
+    LCount := (LDs_x2 - LDs_x1) div 3;
+    if LCount < 0 then
       exit;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (LongWord(yfrac + rpl_factor * rpl[(LongWord(xfrac) shr rpl_shift) and 127]) shr _shift) and (_and1) or
-              (LongWord(xfrac + rpl_factor * rpl[(LongWord(yfrac) shr rpl_shift) and 127]) shr FRACBITS) and _and2;
+      LSpot := (LongWord(LYfrac + LRpl_factor * LRpl[(LongWord(LXfrac) shr LRpl_shift) and 127]) shr LShift) and (LAnd1) or
+              (LongWord(LXfrac + LRpl_factor * LRpl[(LongWord(LYfrac) shr LRpl_shift) and 127]) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      bdest := ds_colormap[ds_source[spot]];
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
+      LBdest := LDs_colormap[LDs_source[LSpot]];
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
 
-      xfrac := xfrac + ds_xstep2;
-      yfrac := yfrac + ds_ystep2;
+      LXfrac := LXfrac + LDs_xstep2;
+      LYfrac := LYfrac + LDs_ystep2;
     end;
 
-    count := (ds_x2 - ds_x1) mod 3;
+    LCount := (LDs_x2 - LDs_x1) mod 3;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (LongWord(yfrac) shr _shift) and (_and1) or (LongWord(xfrac) shr FRACBITS) and _and2;
+      LSpot := (LongWord(LYfrac) shr LShift) and (LAnd1) or (LongWord(LXfrac) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      dest^ := ds_colormap[ds_source[spot]];
-      inc(dest);
+      LDest^ := LDs_colormap[LDs_source[LSpot]];
+      inc(LDest);
 
-      xfrac := xfrac + ds_xstep;
-      yfrac := yfrac + ds_ystep;
+      LXfrac := LXfrac + LDs_xstep;
+      LYfrac := LYfrac + LDs_ystep;
     end;
 
   end
   else
   begin
-    count := (ds_x2 - ds_x1) div 3;
-    if count < 0 then
+    LCount := (LDs_x2 - LDs_x1) div 3;
+    if LCount < 0 then
       exit;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (LongWord(yfrac) shr _shift) and (_and1) or (LongWord(xfrac) shr FRACBITS) and _and2;
+      LSpot := (LongWord(LYfrac) shr LShift) and (LAnd1) or (LongWord(LXfrac) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      bdest := ds_colormap[ds_source[spot]];
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
-      dest^ := bdest;
-      inc(dest);
+      LBdest := LDs_colormap[LDs_source[LSpot]];
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
+      LDest^ := LBdest;
+      inc(LDest);
 
-      xfrac := xfrac + ds_xstep2;
-      yfrac := yfrac + ds_ystep2;
+      LXfrac := LXfrac + LDs_xstep2;
+      LYfrac := LYfrac + LDs_ystep2;
     end;
 
-    count := (ds_x2 - ds_x1) mod 3;
+    LCount := (LDs_x2 - LDs_x1) mod 3;
 
-    for i := 0 to count do
+    for LI := 0 to LCount do
     begin
-      spot := (LongWord(yfrac) shr _shift) and (_and1) or (LongWord(xfrac) shr FRACBITS) and _and2;
+      LSpot := (LongWord(LYfrac) shr LShift) and (LAnd1) or (LongWord(LXfrac) shr FRACBITS) and LAnd2;
       // Lowres/blocky mode does it twice,
       //  while scale is adjusted appropriately.
-      dest^ := ds_colormap[ds_source[spot]];
-      inc(dest);
+      LDest^ := LDs_colormap[LDs_source[LSpot]];
+      inc(LDest);
 
-      xfrac := xfrac + ds_xstep;
-      yfrac := yfrac + ds_ystep;
+      LXfrac := LXfrac + LDs_xstep;
+      LYfrac := LYfrac + LDs_ystep;
     end;
   end;
 end;

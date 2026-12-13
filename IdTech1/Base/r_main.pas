@@ -2186,7 +2186,7 @@ begin
   R_InitTranslations;
 {$IFNDEF OPENGL}
   printf('R_InitTransparency8Tables'#13#10);
-  R_InitTransparency8Tables;
+  TRendererTrans8.R_InitTransparency8Tables;
 {$ENDIF}
   printf('R_InitPrecalc'#13#10);
   R_InitPrecalc;
@@ -2198,9 +2198,9 @@ begin
   printf('R_InitWallsCache32'#13#10);
   TRendererWall32.R_InitWallsCache32;
   printf('R_InitFlatsCache8'#13#10);
-  R_InitFlatsCache8;
+  TRendererFlats8.R_InitFlatsCache8;
   printf('R_InitFlatsCache32'#13#10);
-  R_InitFlatsCache32;
+  TRendererFlats32.R_InitFlatsCache32;
   printf('R_InitDepthBuffer'#13#10); // JVAL: 3d Floors
   TRendererDepthBuffer.R_InitDepthBuffer;
   printf('R_InitZBuffer'#13#10); // JVAL: version 205
@@ -2264,7 +2264,7 @@ begin
   TRendererInterpolation.R_ResetInterpolationBuffer;
 {$IFNDEF OPENGL}
   printf(#13#10 + 'R_FreeTransparency8Tables');
-  R_FreeTransparency8Tables;
+  TRendererTrans8.R_FreeTransparency8Tables;
 {$ENDIF}
   printf('R_ShutDownTranslations'#13#10);
   R_ShutDownTranslations;
@@ -2276,9 +2276,9 @@ begin
   printf(#13#10 + 'R_ShutDownWallsCache32');
   TRendererWall32.R_ShutDownWallsCache32;
   printf(#13#10 + 'R_ShutDownFlatsCache8');
-  R_ShutDownFlatsCache8;
+  TRendererFlats8.R_ShutDownFlatsCache8;
   printf(#13#10 + 'R_ShutDownFlatsCache32');
-  R_ShutDownFlatsCache32;
+  TRendererFlats32.R_ShutDownFlatsCache32;
 {$ENDIF}
 {$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
   printf(#13#10 + 'R_ShutDownCustomColormaps');
@@ -2689,7 +2689,7 @@ class procedure TRendererMainLocal.R_DoRenderPlayerView8_MultiThread(player: Ppl
 begin
   R_Fake3DPrepare(player);
   R_SetupFrame(player);
-  task_8bitlights := MT_ScheduleTask(@R_Calc8bitTables);
+  task_8bitlights := MT_ScheduleTask(@TRendererTrans8.R_Calc8bitTables);
   MT_ExecutePendingTask(task_8bitlights);
 
   // Clear buffers.
@@ -2728,7 +2728,7 @@ begin
   // Check for completed thread tasks
   TestActiveThreads;
 
-  R_RenderMultiThreadFlats8;
+  TRendererFlats8.R_RenderMultiThreadFlats8;
 
   TRendererWall8.R_WaitWallsCache8;
 
@@ -2737,7 +2737,7 @@ begin
   // Check for completed thread tasks
   TestActiveThreads;
 
-  R_RenderMultiThreadFFloors8;
+  TRendererFlats8.R_RenderMultiThreadFFloors8;
 
   MT_WaitTask(task_8bitlights);
   TRendererThings.R_SignalPrepareMasked;
@@ -2808,7 +2808,7 @@ begin
   // Check for completed thread tasks
   TestActiveThreads;
 
-  R_RenderMultiThreadFlats32;
+  TRendererFlats32.R_RenderMultiThreadFlats32;
 
   TRendererWall32.R_WaitWallsCache32;
 
@@ -2817,7 +2817,7 @@ begin
   // Check for completed thread tasks
   TestActiveThreads;
 
-  R_RenderMultiThreadFFloors32;
+  TRendererFlats32.R_RenderMultiThreadFFloors32;
 
   TRendererThings.R_SignalPrepareMasked;
   MT_WaitTask(task_maskedstuff);
@@ -2854,7 +2854,7 @@ begin
   R_SetupFrame(player);
 
 {$IFNDEF OPENGL}
-  R_Calc8bitTables;
+  TRendererTrans8.R_Calc8bitTables;
   TRendererHires.R_CalcHiResTables_SingleThread;
 {$ENDIF}
 
