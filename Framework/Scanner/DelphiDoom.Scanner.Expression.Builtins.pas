@@ -24,6 +24,10 @@ type
   ///   logarithms)
   /// </summary>
   TExpressionBuiltins = class
+    strict private
+      class function FloatOf(const AText: string): Single; static;
+      class function RadiansOf(const AText: string): Extended; static;
+      class function Text(AValue: Single): string; static;
   private
     FLog: ILog;
     procedure Warn(const AMessage: string);
@@ -54,7 +58,7 @@ uses
 // FloatOf
 //
 //==============================================================================
-function FloatOf(const AText: string): Single;
+class function TExpressionBuiltins.FloatOf(const AText: string): Single;
 begin
   Result := TScannerNumbers.ToFloat(AText);
 end;
@@ -66,7 +70,7 @@ end;
 // The old code computed this in the extended type: the same here
 //
 //==============================================================================
-function RadiansOf(const AText: string): Extended;
+class function TExpressionBuiltins.RadiansOf(const AText: string): Extended;
 begin
   Result := FloatOf(AText) / 360 * 2 * Pi;
 end;
@@ -76,7 +80,7 @@ end;
 // Text
 //
 //==============================================================================
-function Text(AValue: Single): string;
+class function TExpressionBuiltins.Text(AValue: Single): string;
 begin
   Result := TScannerNumbers.FloatToText(AValue);
 end;

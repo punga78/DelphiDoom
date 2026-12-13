@@ -25,6 +25,16 @@ type
   ///   are warnings to the log
   /// </summary>
   TExpressionEvaluator = class
+    strict private
+      class function CharAt(const AText: string; AIndex: Integer): Char; static;
+      class procedure SplitArgument(var AFirst, ARest: string); static;
+      // stile-ok: S10 la routine consuma la sua copia del testo
+      class function SplitArguments(AText: string): TArray<string>; static;
+      // stile-ok: S10 la routine consuma la sua copia del testo
+      class function SubstituteMarks(AText: string; const AOut, AIn: string): string; static;
+      class function SubstituteWords(const AText, AOut, AIn: string): string; static;
+      class function IsIdentifier(const AText: string): Boolean; static;
+      class function MarkPosition(const AText: string; const AMarks: TSysCharSet): Integer; static;
   private
     type
       TFunctionEntry = record
@@ -92,7 +102,7 @@ const
 // both are zero
 //
 //==============================================================================
-function CharAt(const AText: string; AIndex: Integer): Char;
+class function TExpressionEvaluator.CharAt(const AText: string; AIndex: Integer): Char;
 begin
   if (AIndex >= 1) and (AIndex <= Length(AText)) then
     Result := AText[AIndex]
@@ -108,7 +118,7 @@ end;
 // is never looked at
 //
 //==============================================================================
-procedure SplitArgument(var AFirst, ARest: string);
+class procedure TExpressionEvaluator.SplitArgument(var AFirst, ARest: string);
 var
   LIndex: Integer;
   LPosition: Integer;
@@ -150,7 +160,8 @@ end;
 // SplitArguments
 //
 //==============================================================================
-function SplitArguments(AText: string): TArray<string>;
+// stile-ok: S10 la routine consuma la sua copia del testo
+class function TExpressionEvaluator.SplitArguments(AText: string): TArray<string>;
 var
   LItem: string;
 begin
@@ -173,7 +184,8 @@ end;
 // Replaces a symbol with another, except in quotes
 //
 //==============================================================================
-function SubstituteMarks(AText, AOut, AIn: string): string;
+// stile-ok: S10 la routine consuma la sua copia del testo
+class function TExpressionEvaluator.SubstituteMarks(AText: string; const AOut, AIn: string): string;
 var
   LQuote: Boolean;
   LIndex: Integer;
@@ -199,7 +211,7 @@ end;
 // Replaces a word with another; the word has to be between brackets or spaces
 //
 //==============================================================================
-function SubstituteWords(AText, AOut, AIn: string): string;
+class function TExpressionEvaluator.SubstituteWords(const AText, AOut, AIn: string): string;
 var
   LPosition: Integer;
   LMatch: Boolean;
@@ -241,7 +253,7 @@ end;
 // IsIdentifier
 //
 //==============================================================================
-function IsIdentifier(const AText: string): Boolean;
+class function TExpressionEvaluator.IsIdentifier(const AText: string): Boolean;
 var
   LIndex: Integer;
 begin
@@ -261,7 +273,7 @@ end;
 // The last position of a mark outside quotes and brackets, or -1
 //
 //==============================================================================
-function MarkPosition(const AText: string; const AMarks: TSysCharSet): Integer;
+class function TExpressionEvaluator.MarkPosition(const AText: string; const AMarks: TSysCharSet): Integer;
 var
   LIndex: Integer;
   LBracket: Integer;

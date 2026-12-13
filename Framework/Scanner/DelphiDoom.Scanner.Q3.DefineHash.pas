@@ -28,6 +28,7 @@ type
       HashSize = 1024;
   strict private
     FBuckets: array[0..HashSize - 1] of TQ3Define;
+    class function ShiftRight(const AValue, ACount: Integer): Integer; static;
   public
     destructor Destroy; override;
     /// <summary>PC_NameHash</summary>
@@ -49,7 +50,7 @@ implementation
 
 { TQ3DefineHash }
 
-function ShiftRight(const AValue, ACount: Integer): Integer;
+class function TQ3DefineHash.ShiftRight(const AValue, ACount: Integer): Integer;
 begin
   if AValue >= 0 then
     Result := AValue shr ACount
