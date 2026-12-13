@@ -32,9 +32,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_switch;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,14 +45,18 @@ uses
 var
   buttonlist: array[0..MAXBUTTONS - 1] of button_t;
 
-//==============================================================================
-//
-// P_StartButton
-//
-// Start a button counting down till it turns off.
-//
-//==============================================================================
-procedure P_StartButton(line: Pline_t; w: bwhere_e; texture: integer; time: integer);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TButtonRoutines = class sealed
+  public
+    // Start a button counting down till it turns off.
+    /// <summary>Starts a button, counting down until it turns off</summary>
+    class procedure P_StartButton(ALine: Pline_t; AW: bwhere_e; ATexture: integer; ATime: integer); static;
+  end;
 
 implementation
 
@@ -65,24 +69,24 @@ uses
 // P_StartButton
 //
 //==============================================================================
-procedure P_StartButton(line: Pline_t; w: bwhere_e; texture: integer; time: integer);
+class procedure TButtonRoutines.P_StartButton(ALine: Pline_t; AW: bwhere_e; ATexture: integer; ATime: integer);
 var
-  i: integer;
+  LI: integer;
 begin
   // See if button is already pressed
-  for i := 0 to MAXBUTTONS - 1 do
-    if (buttonlist[i].btimer <> 0) and (buttonlist[i].line = line) then
+  for LI := 0 to MAXBUTTONS - 1 do
+    if (buttonlist[LI].btimer <> 0) and (buttonlist[LI].line = ALine) then
       exit;
 
-  for i := 0 to MAXBUTTONS - 1 do
+  for LI := 0 to MAXBUTTONS - 1 do
   begin
-    if buttonlist[i].btimer = 0 then
+    if buttonlist[LI].btimer = 0 then
     begin
-      buttonlist[i].line := line;
-      buttonlist[i].where := w;
-      buttonlist[i].btexture := texture;
-      buttonlist[i].btimer := time;
-      buttonlist[i].soundorg := Pmobj_t(@line.frontsector.soundorg);
+      buttonlist[LI].line := ALine;
+      buttonlist[LI].where := AW;
+      buttonlist[LI].btexture := ATexture;
+      buttonlist[LI].btimer := ATime;
+      buttonlist[LI].soundorg := Pmobj_t(@ALine.frontsector.soundorg);
       exit;
     end;
   end;

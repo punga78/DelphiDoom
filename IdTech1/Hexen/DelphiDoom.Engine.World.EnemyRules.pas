@@ -1619,7 +1619,7 @@ begin
       exit;
 
 // go into chase state
-  A_SeeSound1(actor);
+  TMobjSoundRoutines.A_SeeSound1(actor);
   TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
 end;
 
@@ -1688,7 +1688,7 @@ begin
   // check for melee attack
   if (actor.info.meleestate <> 0) and P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -1730,14 +1730,14 @@ begin
   begin
     if (actor._type = Ord(MT_BISHOP)) and (TEngineRandomRoutines.P_Random < 128) then
     begin
-      A_SeeSound1(actor);
+      TMobjSoundRoutines.A_SeeSound1(actor);
     end
     else if actor._type = Ord(MT_PIG) then
     begin
       TSoundRoutines.S_StartSound(actor, Ord(SFX_PIG_ACTIVE1) + (TEngineRandomRoutines.P_Random and 1));
     end
     else
-      A_ActiveSound1(actor);
+      TMobjSoundRoutines.A_ActiveSound1(actor);
   end;
 
   if actor.strafecount > 0 then
@@ -1751,7 +1751,7 @@ end;
 //==============================================================================
 class procedure THexenMonsterActions.A_Pain(actor: Pmobj_t);
 begin
-  A_PainSound1(actor);
+  TMobjSoundRoutines.A_PainSound1(actor);
 end;
 
 //==============================================================================
@@ -1824,7 +1824,7 @@ begin
   TMobjBaseRoutines.P_SetMobjState(actor, S_FREETARGMOBJ);
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(moType));
 
-  if not P_TestMobjLocation(mo) = false then
+  if not TMapBaseRoutines.P_TestMobjLocation(mo) = false then
   begin // Didn't fit
     TMobjBaseRoutines.P_RemoveMobj(mo);
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, oldMonster._type);
@@ -2161,7 +2161,7 @@ begin
   // Melee attack
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -2179,7 +2179,7 @@ begin
 
   // Active sound
   if TEngineRandomRoutines.P_Random < 6 then
-    A_ActiveSound1(actor);
+    TMobjSoundRoutines.A_ActiveSound1(actor);
 
 end;
 
@@ -2380,7 +2380,7 @@ begin
   begin
     if p.morphTics <> 0 then
     begin
-      A_DeathSound1(actor);
+      TMobjSoundRoutines.A_DeathSound1(actor);
     end
     else
     begin
@@ -2434,7 +2434,7 @@ begin
   end
   else
   begin
-    A_DeathSound1(actor);
+    TMobjSoundRoutines.A_DeathSound1(actor);
   end;
 end;
 
@@ -2455,13 +2455,13 @@ begin
   begin
     damage := actor.info.explosiondamage;
     distance := actor.info.explosionradius;
-    P_RadiusAttackEx(actor, actor.target, damage, distance);
+    TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, damage, distance);
   end
   else if actor.state.params <> nil then
   begin
     damage := actor.state.params.IntVal[0];
     distance := actor.state.params.IntVal[1];
-    P_RadiusAttackEx(actor, actor.target, damage, distance);
+    TMapBaseRoutines.P_RadiusAttackEx(actor, actor.target, damage, distance);
   end
   else
   begin
@@ -2546,7 +2546,7 @@ begin
           distance := 64;
         end;
     end;
-    P_RadiusAttack(actor, actor.target, damage, distance, damageSelf);
+    TMapBaseRoutines.P_RadiusAttack(actor, actor.target, damage, distance, damageSelf);
   end;
   if (actor.z <= actor.floorz + (distance * FRACUNIT)) or
      (actor._type <> Ord(MT_POISONCLOUD)) then
@@ -2865,7 +2865,7 @@ begin
 //
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState (actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -2889,7 +2889,7 @@ begin
 
   if Psubsector_t(actor.subsector).sector.floorpic <> oldFloor then
   begin
-    P_TryMove(actor, oldX, oldY);
+    TMapBaseRoutines.P_TryMove(actor, oldX, oldY);
     TEnemyBaseRoutines.P_NewChaseDir(actor);
   end;
 
@@ -2897,7 +2897,7 @@ begin
 // make active sound
 //
   if TEngineRandomRoutines.P_Random < 3 then
-    A_ActiveSound1(actor);
+    TMobjSoundRoutines.A_ActiveSound1(actor);
 end;
 
 //==============================================================================
@@ -3051,7 +3051,7 @@ begin
 //
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, S_SERPENT_ATK1);
     exit;
   end;
@@ -3336,7 +3336,7 @@ begin
   if actor.target = nil then
     exit;
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(4))
@@ -3390,7 +3390,7 @@ begin
   weaveXY := (weaveXY + 2) and 63;
   newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 2);
   newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 2);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ];
   weaveZ := (weaveZ + 2) and 63;
   actor.z := actor.z + FloatBobOffsets[weaveZ];
@@ -3704,7 +3704,7 @@ begin
   if TEngineRandomRoutines.P_Random < 240 then
     TSoundRoutines.S_StartSound(actor, Ord(SFX_DRAGON_WINGFLAP))
   else
-    A_ActiveSound1(actor)
+    TMobjSoundRoutines.A_ActiveSound1(actor)
 end;
 
 //==============================================================================
@@ -4412,7 +4412,7 @@ begin
 
   // make active sound
   if TEngineRandomRoutines.P_Random < 3 then
-    A_ActiveSound1(actor);
+    TMobjSoundRoutines.A_ActiveSound1(actor);
 end;
 
 //==============================================================================
@@ -4520,7 +4520,7 @@ begin
                     actor, actor.target,
                     Ord(MT_ICEGUY_FX));
 
-  A_AttackSound1(actor);
+  TMobjSoundRoutines.A_AttackSound1(actor);
 end;
 
 //==============================================================================
@@ -5208,7 +5208,7 @@ var
 begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_BISHOP));
   if mo <> nil then
-    if not P_TestMobjLocation(mo) then
+    if not TMapBaseRoutines.P_TestMobjLocation(mo) then
       TMobjBaseRoutines.P_SetMobjState(mo, S_NULL);
   TMobjBaseRoutines.P_SetMobjState(actor, S_NULL);
 end;
@@ -5231,7 +5231,7 @@ end;
 class procedure THexenMonsterActions.A_SorcererBishopEntry(actor: Pmobj_t);
 begin
   TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SORCFX3_EXPLOSION));
-  A_SeeSound1(actor);
+  TMobjSoundRoutines.A_SeeSound1(actor);
 end;
 
 //==============================================================================
@@ -6044,7 +6044,7 @@ begin
   weaveXY := (weaveXY + (TEngineRandomRoutines.P_Random mod 5)) and 63;
   newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
   newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
-  P_TryMove(actor, newX, newY);
+  TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
   weaveZ := (weaveZ + (TEngineRandomRoutines.P_Random mod 5)) and 63;
   actor.z := actor.z + FloatBobOffsets[weaveZ] * 2;
@@ -6237,7 +6237,7 @@ begin
 
   tryx := actor.x + actor.info.speed * xspeed[actor.movedir];
   tryy := actor.y + actor.info.speed * yspeed[actor.movedir];
-  if not P_TryMove(actor, tryx, tryy) then
+  if not TMapBaseRoutines.P_TryMove(actor, tryx, tryy) then
   begin // open any specials
     if (actor.flags and MF_FLOAT <> 0) and TMapCheck.FloatOk then
     begin

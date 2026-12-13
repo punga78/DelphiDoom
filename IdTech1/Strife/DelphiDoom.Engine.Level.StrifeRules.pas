@@ -123,7 +123,7 @@ end;
 
 function TStrifeLevelRules.MapName(AEpisode, AMap: Integer): string;
 begin
-  Result := P_GetMapName(AMap);
+  Result := TSetupBaseRoutines.P_GetMapName(AMap);
 end;
 
 procedure TStrifeLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
@@ -266,7 +266,7 @@ begin
   begin
     // STRIFE-TODO: mystery array of 90xx objects
   end
-  else if P_GameValidThing(AThing._type) then // Do spawn all other stuff.
+  else if TSetupBaseRoutines.P_GameValidThing(AThing._type) then // Do spawn all other stuff.
     TMobjBaseRoutines.P_SpawnMapThing(AThing, AExtra);
 end;
 

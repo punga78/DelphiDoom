@@ -188,7 +188,7 @@ begin
   FCommands.Add('doadjustmissingtextures',
     procedure(const AParameter1, AParameter2: string)
     begin
-      P_AdjustMissingTextures;
+      TTextureAdjustRoutines.P_AdjustMissingTextures;
     end);
 end;
 
@@ -309,13 +309,13 @@ begin
   FUdmf.ApplySectors;
 
   Trace('P_SetupSectorAffectees');
-  P_SetupSectorAffectees;
+  TAffecteeRoutines.P_SetupSectorAffectees;
 
   if autoadjustmissingtextures then
-    P_AdjustMissingTextures;
+    TTextureAdjustRoutines.P_AdjustMissingTextures;
 
   Trace('P_CalcSubSectorsBridge');
-  P_CalcSubSectorsBridge;
+  TBridgeRoutines.P_CalcSubSectorsBridge;
 
   Trace('R_PrecalcPointInSubSector');
   TRendererSubsectors.R_PrecalcPointInSubSector;
@@ -348,10 +348,10 @@ begin
   FThings.Load(AMapLump + Ord(ML_THINGS));
 
   // JVAL: 20201229 - Easy floor and ceiling texture angle
-  P_AdjustEasyAngle;
+  TEasyAngleRoutines.P_AdjustEasyAngle;
 
   // JVAL: 20220222 - Easy wind
-  P_AdjustEasyWind;
+  TEasyWindRoutines.P_AdjustEasyWind;
 
   FRules.AfterThings;
   TPolyobjRoutines.PO_Init(AMapLump + Ord(ML_THINGS)); // Initialize the polyobjs

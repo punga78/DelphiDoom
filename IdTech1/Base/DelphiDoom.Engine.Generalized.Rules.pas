@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Generalized.Rules;
+
+{$I Doom32.inc}
 
 // The few points where the generalized lines of Doom and of Strife differ
 // (p_genlin.pas, one unit for the two games, names neither): the sounds of the
@@ -20,34 +21,26 @@ uses
   m_fixed,
   r_defs;
 
-//==============================================================================
-//
-// GenStairsStepBeforeLockout
-//
-// True when the height of the next step grows before the check of the sector
-// that is already moving (the old demos of Doom: a skipped sector still counts
-// as a step); false when it grows after it (jff 6/19/98)
-//
-//==============================================================================
-function GenStairsStepBeforeLockout: boolean;
-
-//==============================================================================
-//
-// GenDoorStartOpenSound
-//
-// The sound of a generalized door that opens at ASpeed
-//
-//==============================================================================
-procedure GenDoorStartOpenSound(ASector: Psector_t; ASpeed: fixed_t);
-
-//==============================================================================
-//
-// GenDoorStartCloseSound
-//
-// The sound of a generalized door that closes
-//
-//==============================================================================
-procedure GenDoorStartCloseSound(ASector: Psector_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TGeneralizedRoutines = class sealed
+  public
+    // True when the height of the next step grows before the check of the sector
+    // that is already moving (the old demos of Doom: a skipped sector still counts
+    // as a step); false when it grows after it (jff 6/19/98)
+    /// <summary>True when a generalized staircase makes the step before the lockout check</summary>
+    class function GenStairsStepBeforeLockout: boolean; static;
+    // The sound of a generalized door that opens at ASpeed
+    /// <summary>Plays the sound of a generalized door that opens</summary>
+    class procedure GenDoorStartOpenSound(ASector: Psector_t; ASpeed: fixed_t); static;
+    // The sound of a generalized door that closes
+    /// <summary>Plays the sound of a generalized door that closes</summary>
+    class procedure GenDoorStartCloseSound(ASector: Psector_t); static;
+  end;
 
 implementation
 
@@ -65,7 +58,7 @@ uses
 // GenStairsStepBeforeLockout
 //
 //==============================================================================
-function GenStairsStepBeforeLockout: boolean;
+class function TGeneralizedRoutines.GenStairsStepBeforeLockout: boolean;
 begin
 {$IFDEF DOOM}
   result := G_IsOldDemoPlaying;
@@ -79,7 +72,7 @@ end;
 // GenDoorStartOpenSound
 //
 //==============================================================================
-procedure GenDoorStartOpenSound(ASector: Psector_t; ASpeed: fixed_t);
+class procedure TGeneralizedRoutines.GenDoorStartOpenSound(ASector: Psector_t; ASpeed: fixed_t);
 begin
 {$IFDEF DOOM}
   // killough 4/15/98: fix generalized door opening sounds
@@ -98,7 +91,7 @@ end;
 // GenDoorStartCloseSound
 //
 //==============================================================================
-procedure GenDoorStartCloseSound(ASector: Psector_t);
+class procedure TGeneralizedRoutines.GenDoorStartCloseSound(ASector: Psector_t);
 begin
 {$IFDEF DOOM}
   TSoundRoutines.S_StartSound(@ASector.soundorg, Ord(sfx_dorcls));

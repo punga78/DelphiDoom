@@ -95,7 +95,7 @@ end;
 
 function TEngineInfoRandomRules.IsValidThing(const ADoomedNum: Integer): Boolean;
 begin
-  Result := P_GameValidThing(ADoomedNum);
+  Result := TSetupBaseRoutines.P_GameValidThing(ADoomedNum);
 end;
 
 function TEngineInfoRandomRules.DiscardCount: Integer;

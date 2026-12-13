@@ -748,7 +748,7 @@ var
   end;
 
 begin
-  LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
   _put_char8(LLevelinf.musname);
   _put_char8(LLevelinf.skyflat);
 
@@ -832,7 +832,7 @@ begin
 
   if savegameversion >= VERSION205 then
   begin
-    LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
+    LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
     LLevelinf.musname := Pchar8_t(LGet)^;
     LGet := @LGet[SizeOf(char8_t) div SizeOf(SmallInt)];
     LLevelinf.skyflat := Pchar8_t(LGet)^;
@@ -1136,7 +1136,7 @@ begin
     exit;
   end;
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameEpisode, TGameSession.GameMap));
   LLevelinf.musname := _get_char8;
   LLevelinf.skyflat := _get_char8;
 
@@ -2038,7 +2038,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_MoveCeiling then
+    if @LTh._function.acp1 = @TCeilingRoutines.T_MoveCeiling then
     begin
       save_p[0] := Ord(tc_ceiling);
       save_p := @save_p[1];
@@ -2082,7 +2082,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_LightFlash then
+    if @LTh._function.acp1 = @TLightRoutines.T_LightFlash then
     begin
       save_p[0] := Ord(tc_flash);
       save_p := @save_p[1];
@@ -2092,7 +2092,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_StrobeFlash then
+    if @LTh._function.acp1 = @TLightRoutines.T_StrobeFlash then
     begin
       save_p[0] := Ord(tc_strobe);
       save_p := @save_p[1];
@@ -2102,7 +2102,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Glow then
+    if @LTh._function.acp1 = @TLightRoutines.T_Glow then
     begin
       save_p[0] := Ord(tc_glow);
       save_p := @save_p[1];
@@ -2112,7 +2112,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Scroll then
+    if @LTh._function.acp1 = @TScrollRoutines.T_Scroll then
     begin
       save_p[0] := Ord(tc_scroll);
       save_p := @save_p[1];
@@ -2121,7 +2121,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Friction then
+    if @LTh._function.acp1 = @TFrictionPusherRoutines.T_Friction then
     begin
       save_p[0] := Ord(tc_friction);
       save_p := @save_p[1];
@@ -2130,7 +2130,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_Pusher then
+    if @LTh._function.acp1 = @TFrictionPusherRoutines.T_Pusher then
     begin
       save_p[0] := Ord(tc_pusher);
       save_p := @save_p[1];
@@ -2139,7 +2139,7 @@ begin
       continue;
     end;
 
-    if @LTh._function.acp1 = @T_FireFlicker then
+    if @LTh._function.acp1 = @TLightRoutines.T_FireFlicker then
     begin
       save_p[0] := Ord(tc_fireflicker);
       save_p := @save_p[1];
@@ -2376,10 +2376,10 @@ begin
           LCeiling.sector.ceilingdata := LCeiling;
 
           if Assigned(LCeiling.thinker._function.acp1) then // JVAL works ???
-            @LCeiling.thinker._function.acp1 := @T_MoveCeiling;
+            @LCeiling.thinker._function.acp1 := @TCeilingRoutines.T_MoveCeiling;
 
           TTickRoutines.P_AddThinker(@LCeiling.thinker);
-          P_AddActiveCeiling(LCeiling);
+          TCeilingRoutines.P_AddActiveCeiling(LCeiling);
         end;
 
       Ord(tc_door):
@@ -2485,7 +2485,7 @@ begin
           LFlash := Z_Malloc(Sizeof(lightflash_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(lightflash_t), LFlash);
           LFlash.sector := @sectors[NativeInt(LFlash.sector)];
-          @LFlash.thinker._function.acp1 := @T_LightFlash;
+          @LFlash.thinker._function.acp1 := @TLightRoutines.T_LightFlash;
           TTickRoutines.P_AddThinker(@LFlash.thinker);
         end;
 
@@ -2495,7 +2495,7 @@ begin
           LStrobe := Z_Malloc(SizeOf(strobe_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(strobe_t), LStrobe);
           LStrobe.sector := @sectors[NativeInt(LStrobe.sector)];
-          @LStrobe.thinker._function.acp1 := @T_StrobeFlash;
+          @LStrobe.thinker._function.acp1 := @TLightRoutines.T_StrobeFlash;
           TTickRoutines.P_AddThinker(@LStrobe.thinker);
         end;
 
@@ -2505,7 +2505,7 @@ begin
           LGlow := Z_Malloc(SizeOf(glow_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(glow_t), LGlow);
           LGlow.sector := @sectors[NativeInt(LGlow.sector)];
-          @LGlow.thinker._function.acp1 := @T_Glow;
+          @LGlow.thinker._function.acp1 := @TLightRoutines.T_Glow;
           TTickRoutines.P_AddThinker(@LGlow.thinker);
         end;
 
@@ -2517,7 +2517,7 @@ begin
           TSaveGameRoutines.PADSAVEP;
           LScroll := Z_Malloc(SizeOf(scroll_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(scroll_t), LScroll);
-          @LScroll.thinker._function.acp1 := @T_Scroll;
+          @LScroll.thinker._function.acp1 := @TScrollRoutines.T_Scroll;
           TTickRoutines.P_AddThinker(@LScroll.thinker);
         end;
 
@@ -2529,7 +2529,7 @@ begin
           TSaveGameRoutines.PADSAVEP;
           LFriction := Z_Malloc(SizeOf(friction_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(friction_t), LFriction);
-          @LFriction.thinker._function.acp1 := @T_Friction;
+          @LFriction.thinker._function.acp1 := @TFrictionPusherRoutines.T_Friction;
           TTickRoutines.P_AddThinker(@LFriction.thinker);
         end;
 
@@ -2541,8 +2541,8 @@ begin
           TSaveGameRoutines.PADSAVEP;
           LPusher := Z_Malloc(SizeOf(pusher_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(pusher_t), LPusher);
-          @LPusher.thinker._function.acp1 := @T_Pusher;
-          LPusher.source := P_GetPushThing(LPusher.affectee);
+          @LPusher.thinker._function.acp1 := @TFrictionPusherRoutines.T_Pusher;
+          LPusher.source := TFrictionPusherRoutines.P_GetPushThing(LPusher.affectee);
           TTickRoutines.P_AddThinker(@LPusher.thinker);
         end;
 
@@ -2555,7 +2555,7 @@ begin
           LFlicker := Z_Malloc(SizeOf(fireflicker_t), PU_LEVEL, nil);
           P_GetRecord(pointer(save_p), TypeInfo(fireflicker_t), LFlicker);
 
-          @LFlicker.thinker._function.acp1 := @T_FireFlicker;
+          @LFlicker.thinker._function.acp1 := @TLightRoutines.T_FireFlicker;
           LFlicker.sector := @sectors[NativeInt(LFlicker.sector)];
           TTickRoutines.P_AddThinker(@LFlicker.thinker);
         end;

@@ -1035,11 +1035,11 @@ begin
 
       damage := ((TEngineRandomRoutines.P_Random and 3) + 2) * TMapCheck.Thing.damage;
 
-      A_RipSound1(TMapCheck.Thing);
+      TMobjSoundRoutines.A_RipSound1(TMapCheck.Thing);
 
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
-      P_PushByContact(thing);
+      TMapBaseRoutines.P_PushByContact(thing);
 
       TMapCheck.NumSpecHit := 0;
 
@@ -1075,10 +1075,10 @@ begin
     exit;
   end;
 
-  P_PushByContact(thing);
+  TMapBaseRoutines.P_PushByContact(thing);
 
   // check for special pickup
-  result := P_ContactPickup(thing);
+  result := TMapBaseRoutines.P_ContactPickup(thing);
 end;
 
 class function TMapGameRules.CanBePushed(thing: Pmobj_t): boolean;

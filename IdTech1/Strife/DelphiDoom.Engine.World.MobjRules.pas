@@ -584,7 +584,7 @@ end;
 //==============================================================================
 class function TMobjGameRules.CeilingLimit(mo: Pmobj_t): fixed_t;
 begin
-  result := mo.ceilingz + P_SectorJumpOverhead(Psubsector_t(mo.subsector).sector);
+  result := mo.ceilingz + TMapBaseRoutines.P_SectorJumpOverhead(Psubsector_t(mo.subsector).sector);
 end;
 
 //==============================================================================
@@ -1054,7 +1054,7 @@ var
 begin
   result := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + (32 * FRACUNIT), _type);
 
-  A_SeeSound1(result);
+  TMobjSoundRoutines.A_SeeSound1(result);
 
   result.target := source;    // where it came from
   result.angle := source.angle; // haleyjd 09/06/10: fix0red
@@ -1157,7 +1157,7 @@ begin
 
   TMobjBaseRoutines.P_CheckMissileSpawn(result);
 
-  slope := P_AimLineAttack(source, source.angle, 1024 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, source.angle, 1024 * FRACUNIT);
   result.momz := TEngineFixedRoutines.FixedMul(result.info.speed, slope);
 end;
 
@@ -1238,7 +1238,7 @@ end;
 
 class procedure TMobjGameRules.ExplosionSound(mo: Pmobj_t);
 begin
-  A_DeathSound1(mo);
+  TMobjSoundRoutines.A_DeathSound1(mo);
 end;
 
 class procedure TMobjGameRules.BeforeRemove(mobj: Pmobj_t);
@@ -1278,7 +1278,7 @@ class procedure TMobjGameRules.ReleaseSectorList;
 begin
   if sector_list <> nil then
     while sector_list <> nil do
-      sector_list := P_DelSecnode(sector_list);
+      sector_list := TSecnodeRoutines.P_DelSecnode(sector_list);
 end;
 
 class function TMobjGameRules.ItemRespawnWaits(const AQueuedTime: integer): boolean;
@@ -1326,7 +1326,7 @@ end;
 
 class procedure TMobjGameRules.MissileSeeSound(mo: Pmobj_t);
 begin
-  A_SeeSound1(mo);
+  TMobjSoundRoutines.A_SeeSound1(mo);
 end;
 
 class function TMobjGameRules.SeekerTarget(actor: Pmobj_t): Pmobj_t;
@@ -1396,12 +1396,12 @@ begin
   if mo.player <> nil then
   begin
     if not TLadderRoutines.P_LadderMove(mo) then
-      P_SlideMove(mo); // try to slide along it
+      TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
   end
   // JVAL: 20210209 - Sliding monsters
   else if (mo.flags3_ex and (MF3_EX_SLIDING or MF3_EX_SLIDE or MF3_EX_SLIDEONWALLS) <> 0) and (mo.flags and MF_MISSILE = 0) then
   begin
-    P_SlideMove(mo); // try to slide along it
+    TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
   end
   // JVAL: 20211121 - New bounch on walls mechanics
   else if (G_PlayingEngineVersion >= VERSION207) and (mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0) and (TMapCheck.BounceLine <> nil) and
@@ -1417,7 +1417,7 @@ begin
     mo.momx := mo.momx div 8;
     mo.momy := mo.momy div 8;
 
-    if P_TryMove(mo, mo.x - xmove, ymove + mo.y) then
+    if TMapBaseRoutines.P_TryMove(mo, mo.x - xmove, ymove + mo.y) then
       mo.momy := -mo.momy
     else
       mo.momx := -mo.momx;

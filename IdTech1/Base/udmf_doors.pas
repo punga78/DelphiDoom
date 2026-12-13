@@ -95,7 +95,7 @@ uses
 //==============================================================================
 class procedure TUdmfDoorRoutines.TH_VerticalDoor(door: Pvldoor_t);
 begin
-  if DoorTickUdmf(door) then
+  if TDoorThinkerRoutines.DoorTickUdmf(door) then
   begin
     door.sector.specialdata := nil;
     P_TagFinished(door.sector.tag);
@@ -145,7 +145,7 @@ begin
     door.thinker._function.acp1 := @TH_VerticalDoor;
     door.sector := sec;
     // direction, top, wait and sound of the kind: IdTech1\Thinkers
-    DoorInitTagged(door, _type, speed, args[2], true);
+    TDoorThinkerRoutines.DoorInitTagged(door, _type, speed, args[2], true);
   end;
 end;
 
@@ -180,7 +180,7 @@ begin
   door.sector := sec;
 
   // kind, speed, wait, top and sound of the special of the line: IdTech1\Thinkers
-  if DoorInitManual(door, line.special, line.arg2 * (FRACUNIT div 8), line.arg3, true) then
+  if TDoorThinkerRoutines.DoorInitManual(door, line.special, line.arg2 * (FRACUNIT div 8), line.arg3, true) then
     line.special := 0;
   result := true;
 end;

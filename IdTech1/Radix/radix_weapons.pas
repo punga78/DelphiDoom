@@ -533,17 +533,17 @@ var
 begin
   // see which target is to be aimed at
   LAn := ASource.angle;
-  LSlope := P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
+  LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
   if not Assigned(TMapAim.LineTarget) then
   begin
     LAn := LAn + $4000000;
-    LSlope := P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
+    LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
     if not Assigned(TMapAim.LineTarget) then
     begin
       LAn := LAn - $8000000;
-      LSlope := P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
+      LSlope := TMapBaseRoutines.P_AimLineAttack(ASource, LAn, 16 * 64 * FRACUNIT);
 
       if not Assigned(TMapAim.LineTarget) then
       begin
@@ -556,7 +556,7 @@ begin
 
   LTh := TMobjBaseRoutines.P_SpawnMobj(ASource.x, ASource.y, ASource.z, A_type);
 
-  A_SeeSound(LTh, LTh);
+  TMobjSoundRoutines.A_SeeSound(LTh, LTh);
 
   LTh.target := ASource;
   LTh.angle := LAn;
@@ -1250,7 +1250,7 @@ begin
     dec(LRp.floorslidetics);
 
   // JVAL: 20200501 - Retrieve TMapAim.LineTarget
-  P_AimLineAttack(AP.mo, AP.mo.angle, 16 * 64 * FRACUNIT);
+  TMapBaseRoutines.P_AimLineAttack(AP.mo, AP.mo.angle, 16 * 64 * FRACUNIT);
   if (not Assigned(LRp.plinetarget)) and (Assigned(TMapAim.LineTarget)) then
     LRp.pcrosstic := TTickState.LevelTime;
   LRp.plinetarget := TMapAim.LineTarget;
@@ -1260,9 +1260,9 @@ begin
   begin
     if not Assigned(TMapAim.LineTarget) then
     begin
-      P_AimLineAttack(AP.mo, AP.mo.angle + $4000000, 16 * 64 * FRACUNIT);
+      TMapBaseRoutines.P_AimLineAttack(AP.mo, AP.mo.angle + $4000000, 16 * 64 * FRACUNIT);
       if not Assigned(TMapAim.LineTarget) then
-        P_AimLineAttack(AP.mo, AP.mo.angle - $4000000, 16 * 64 * FRACUNIT);
+        TMapBaseRoutines.P_AimLineAttack(AP.mo, AP.mo.angle - $4000000, 16 * 64 * FRACUNIT);
     end;
     if Assigned(TMapAim.LineTarget) then
       A_FireALDS(AP);

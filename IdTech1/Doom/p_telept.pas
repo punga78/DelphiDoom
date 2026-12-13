@@ -160,7 +160,7 @@ begin
         oldz := thing.z;
         dz := oldz - thing.floorz;
 
-        if not P_TeleportMove(thing, m.x, m.y) then
+        if not TMapBaseRoutines.P_TeleportMove(thing, m.x, m.y) then
         begin
           result := 0;
           exit;

@@ -35,9 +35,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_map;
+
+{$I Doom32.inc}
 
 interface
 
@@ -104,6 +104,7 @@ type
   /// The state of P_UseLines and PTR_UseTraverse: the former global usething (issue #244).
   /// Declared here as a class variable for the same reason as TMapCheck.
   /// </summary>
+  // stile-ok: S05 the classes of the scratch variables of the movement beside the class of the routines
   TMapUse = class sealed
   public
     /// <summary>The thing that uses the lines.</summary>
@@ -169,155 +170,95 @@ type
     class var YMove: fixed_t;
   end;
 
-//==============================================================================
-//
-// P_TeleportMove
-//
-//==============================================================================
-function P_TeleportMove(thing: Pmobj_t; x, y: fixed_t): boolean;
-
-//==============================================================================
-//
-// P_CheckPosition
-//
-//==============================================================================
-function P_CheckPosition(thing: Pmobj_t; x, y: fixed_t): boolean;
-
-//==============================================================================
-//
-// P_TryMove
-//
-//==============================================================================
-function P_TryMove(thing: Pmobj_t; x, y: fixed_t): boolean;
-
-//==============================================================================
-//
-// P_AimLineAttack
-//
-//==============================================================================
-function P_AimLineAttack(t1: Pmobj_t; angle: angle_t; distance: fixed_t; mask2_ex: integer = 0): fixed_t;
-
-//==============================================================================
-//
-// P_LineAttack
-//
-//==============================================================================
-procedure P_LineAttack(t1: Pmobj_t; angle: angle_t;
-  distance: fixed_t; slope: fixed_t; damage: integer);
-
-//==============================================================================
-//
-// P_UseLines
-//
-//==============================================================================
-procedure P_UseLines(player: Pplayer_t);
-
-//==============================================================================
-//
-// P_RadiusAttack
-//
-//==============================================================================
-procedure P_RadiusAttack(spot: Pmobj_t; source: Pmobj_t; const damage: integer;
-  const distance: integer = 0; const dmsource: boolean = true);
-
-//==============================================================================
-//
-// P_RadiusAttackEx
-//
-//==============================================================================
-procedure P_RadiusAttackEx(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
-
-//==============================================================================
-//
-// P_RadiusAttackPlayer
-//
-//==============================================================================
-procedure P_RadiusAttackPlayer(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
-
-//==============================================================================
-//
-// PIT_ChangeSector
-//
-//==============================================================================
-function PIT_ChangeSector(thing: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_ChangeSector
-//
-//==============================================================================
-function P_ChangeSector(sector: Psector_t; crunch: boolean): boolean;
-
-//==============================================================================
-//
-// P_SlideMove
-//
-//==============================================================================
-procedure P_SlideMove(mo: Pmobj_t);
-
-//==============================================================================
-//
-// P_CheckOnmobj
-//
-//==============================================================================
-function P_CheckOnmobj(thing: Pmobj_t): Pmobj_t;
-
-//==============================================================================
-//
-// P_TestMobjLocation
-//
-//==============================================================================
-function P_TestMobjLocation(mobj: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_ThingsInSameZ
-//
-//==============================================================================
-function P_ThingsInSameZ(const A, B: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_ThingHeightClip
-//
-//==============================================================================
-function P_ThingHeightClip(thing: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_PushByContact
-// The moving thing pushes a thing that can be pushed (the last part of
-// PIT_CheckThing, and the ripper missiles)
-//
-//==============================================================================
-procedure P_PushByContact(thing: Pmobj_t);
-
-//==============================================================================
-//
-// P_ContactPickup
-// A special thing that is touched: picked up, or not; gives what
-// PIT_CheckThing gives (true when the thing does not block the move)
-//
-//==============================================================================
-function P_ContactPickup(thing: Pmobj_t): boolean;
-//==============================================================================
-//
-// PIT_CheckThing
-//
-//==============================================================================
-function PIT_CheckThing(thing: Pmobj_t): boolean;
-
 // (linetarget, attackrange, shootthing, shootz and la_damage are in TMapAim, and
 // floatok, spechit and ceilingline in TMapCheck)
 // If "TMapCheck.FloatOk" true, move would be ok
 // if within "TMapCheck.FloorZ - TMapCheck.CeilingZ".
 
-//==============================================================================
-//
-// P_SectorJumpOverhead
-//
-//==============================================================================
-function P_SectorJumpOverhead(const s: Psector_t; const p: Pplayer_t = nil): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TMapBaseRoutines = class sealed
+  strict private
+    /// <summary>Blockmap iterator: telefrag</summary>
+    class function PIT_StompThing(AThing: Pmobj_t): boolean; static;
+    /// <summary>Blockmap iterator: collision of the moving thing with a line</summary>
+    class function PIT_CheckLine(ALd: Pline_t): boolean; static;
+    /// <summary>As PIT_CheckLine for the teleport movement</summary>
+    class function PIT_CheckLineTM(ALd: Pline_t): boolean; static;
+    /// <summary>Vertical movement of a copy of a thing, for P_CheckOnmobj</summary>
+    class procedure P_FakeZMovement(AMo: Pmobj_t); static;
+    /// <summary>Blockmap iterator of P_CheckOnmobj</summary>
+    class function PIT_CheckOnmobjZ(AThing: Pmobj_t): boolean; static;
+    /// <summary>Turns the momentum of the sliding thing along the line</summary>
+    class procedure P_HitSlideLine(ALd: Pline_t); static;
+    /// <summary>Path traverser of P_SlideMove</summary>
+    class function PTR_SlideTraverse(AIntr: Pintercept_t): boolean; static;
+    /// <summary>Path traverser of P_AimLineAttack</summary>
+    class function PTR_AimTraverse(AIntr: Pintercept_t): boolean; static;
+    /// <summary>Path traverser of P_LineAttack</summary>
+    class function PTR_ShootTraverse(AIntr: Pintercept_t): boolean; static;
+    /// <summary>Path traverser of P_UseLines on the lines</summary>
+    class function PTR_UseTraverse(AIntr: Pintercept_t): boolean; static;
+    /// <summary>Path traverser of P_UseLines on the things</summary>
+    class function PTR_UseThingTraverse(AIntr: Pintercept_t): boolean; static;
+    /// <summary>Blockmap iterator of P_RadiusAttack</summary>
+    class function PIT_RadiusAttack(AThing: Pmobj_t): boolean; static;
+    /// <summary>Blockmap iterator of P_RadiusAttackPlayer</summary>
+    class function PIT_RadiusAttackPlayer(AThing: Pmobj_t): boolean; static;
+    /// <summary>Applies PIT_ChangeSector to the blocks of the sector</summary>
+    class procedure P_DoChangeSector(ASector: Psector_t; ACrunch: boolean); static;
+  public
+    /// <summary>Moves a thing to the destination, telefragging what is there</summary>
+    class function P_TeleportMove(AThing: Pmobj_t; AX, AY: fixed_t): boolean; static;
+    /// <summary>Tests whether a thing fits at the position and fills the data of TMapCheck</summary>
+    class function P_CheckPosition(AThing: Pmobj_t; AX, AY: fixed_t): boolean; static;
+    /// <summary>Moves a thing to the position when nothing blocks it</summary>
+    class function P_TryMove(AThing: Pmobj_t; AX, AY: fixed_t): boolean; static;
+    /// <summary>Finds the slope toward the first target along the angle</summary>
+    class function P_AimLineAttack(AT1: Pmobj_t; AAngle: angle_t; ADistance: fixed_t; AMask2_ex: integer = 0): fixed_t; static;
+    /// <summary>Fires a hit scan attack along the angle</summary>
+    class procedure P_LineAttack(AT1: Pmobj_t; AAngle: angle_t;
+      ADistance: fixed_t; ASlope: fixed_t; ADamage: integer); static;
+    /// <summary>Uses the special lines in front of the player</summary>
+    class procedure P_UseLines(APlayer: Pplayer_t); static;
+    /// <summary>Damages the things around a spot</summary>
+    class procedure P_RadiusAttack(ASpot: Pmobj_t; ASource: Pmobj_t; const ADamage: integer;
+      const ADistance: integer = 0; const ADmsource: boolean = true); static;
+    /// <summary>As P_RadiusAttack with a distance different from the damage</summary>
+    class procedure P_RadiusAttackEx(ASpot: Pmobj_t; ASource: Pmobj_t; const ADamage, ADistance: integer); static;
+    /// <summary>Damages the players around a spot</summary>
+    class procedure P_RadiusAttackPlayer(ASpot: Pmobj_t; ASource: Pmobj_t; const ADamage, ADistance: integer); static;
+    /// <summary>Blockmap iterator: crushes or clips a thing after a sector moved</summary>
+    class function PIT_ChangeSector(AThing: Pmobj_t): boolean; static;
+    /// <summary>Applies the movement of a sector to its things; true when something does not fit</summary>
+    class function P_ChangeSector(ASector: Psector_t; ACrunch: boolean): boolean; static;
+    /// <summary>Slides a blocked thing along the walls</summary>
+    class procedure P_SlideMove(AMo: Pmobj_t); static;
+    /// <summary>The thing on which the thing stands, nil when there is none</summary>
+    class function P_CheckOnmobj(AThing: Pmobj_t): Pmobj_t; static;
+    /// <summary>True when the thing can stay where it is</summary>
+    class function P_TestMobjLocation(AMobj: Pmobj_t): boolean; static;
+    /// <summary>True when two things overlap in height</summary>
+    class function P_ThingsInSameZ(const AA, AB: Pmobj_t): boolean; static;
+    /// <summary>Keeps a thing between floor and ceiling after a sector moved</summary>
+    class function P_ThingHeightClip(AThing: Pmobj_t): boolean; static;
+    // The moving thing pushes a thing that can be pushed (the last part of
+    // PIT_CheckThing, and the ripper missiles)
+    /// <summary>Pushes a pushable thing touched by the thing that is moving</summary>
+    class procedure P_PushByContact(AThing: Pmobj_t); static;
+    // A special thing that is touched: picked up, or not; gives what
+    // PIT_CheckThing gives (true when the thing does not block the move)
+    /// <summary>Lets the thing that is moving pick up what it touches</summary>
+    class function P_ContactPickup(AThing: Pmobj_t): boolean; static;
+    /// <summary>Blockmap iterator: collision of the moving thing with another thing</summary>
+    class function PIT_CheckThing(AThing: Pmobj_t): boolean; static;
+    /// <summary>Height that the jump of a player needs above the sector</summary>
+    class function P_SectorJumpOverhead(const ASector: Psector_t; const APlayer: Pplayer_t = nil): integer; static;
+  end;
 
 implementation
 
@@ -357,33 +298,33 @@ uses
 // PIT_StompThing
 //
 //==============================================================================
-function PIT_StompThing(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_StompThing(AThing: Pmobj_t): boolean;
 var
-  blockdist: fixed_t;
+  LBlockdist: fixed_t;
 begin
 // Can't shoot it? Can't stomp it!
-  if thing.flags and MF_SHOOTABLE = 0 then
+  if AThing.flags and MF_SHOOTABLE = 0 then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20210209 - MF3_EX_THRUACTORS flag - does not colide with actors
-  if (TMapCheck.Thing.flags3_ex and MF3_EX_THRUACTORS <> 0) or (thing.flags3_ex and MF3_EX_THRUACTORS <> 0) then
+  if (TMapCheck.Thing.flags3_ex and MF3_EX_THRUACTORS <> 0) or (AThing.flags3_ex and MF3_EX_THRUACTORS <> 0) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(thing._type) then
+  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(AThing._type) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
+  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
   begin
     result := true;
     exit;
@@ -392,21 +333,21 @@ begin
   // JVAL: 20210209 - MF3_EX_THRUSPECIES flag - does not colide with same species (also inheritance)
   if TMapCheck.Thing.flags3_ex and MF3_EX_THRUSPECIES <> 0 then
   begin
-    if TMapCheck.Thing._type = thing._type then
+    if TMapCheck.Thing._type = AThing._type then
     begin
       result := true;
       exit;
     end;
-    if Info_GetInheritance(TMapCheck.Thing.info) = Info_GetInheritance(thing.info) then
+    if Info_GetInheritance(TMapCheck.Thing.info) = Info_GetInheritance(AThing.info) then
     begin
       result := true;
       exit;
     end;
   end;
 
-  blockdist := thing.radius + TMapCheck.Thing.radius;
+  LBlockdist := AThing.radius + TMapCheck.Thing.radius;
 
-  if (abs(thing.x - TMapCheck.X) >= blockdist) or (abs(thing.y - TMapCheck.Y) >= blockdist) then
+  if (abs(AThing.x - TMapCheck.X) >= LBlockdist) or (abs(AThing.y - TMapCheck.Y) >= LBlockdist) then
   begin
     // didn't hit it
     result := true;
@@ -414,19 +355,19 @@ begin
   end;
 
   // don't clip against self
-  if thing = TMapCheck.Thing then
+  if AThing = TMapCheck.Thing then
   begin
     result := true;
     exit;
   end;
 
-  if not TMapGameRules.CanStomp(thing) then
+  if not TMapGameRules.CanStomp(AThing) then
   begin
     result := false;
     exit;
   end;
 
-  TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, 10000);
+  TInteractionRoutines.P_DamageMobj(AThing, TMapCheck.Thing, TMapCheck.Thing, 10000);
 
   result := true;
 end;
@@ -436,31 +377,31 @@ end;
 // P_TeleportMove
 //
 //==============================================================================
-function P_TeleportMove(thing: Pmobj_t; x, y: fixed_t): boolean;
+class function TMapBaseRoutines.P_TeleportMove(AThing: Pmobj_t; AX, AY: fixed_t): boolean;
 var
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  bx: integer;
-  by: integer;
-  newsec: Psector_t;
-  r: fixed_t;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LBx: integer;
+  LBy: integer;
+  LNewsec: Psector_t;
+  LR: fixed_t;
 begin
   // kill anything occupying the position
-  TMapCheck.Thing := thing;
-  TMapCheck.Flags := thing.flags;
+  TMapCheck.Thing := AThing;
+  TMapCheck.Flags := AThing.flags;
 
-  TMapCheck.X := x;
-  TMapCheck.Y := y;
+  TMapCheck.X := AX;
+  TMapCheck.Y := AY;
 
-  r := TMapCheck.Thing.radius;
-  TMapCheck.BBox[BOX_TOP] := y + r;
-  TMapCheck.BBox[BOX_BOTTOM] := y - r;
-  TMapCheck.BBox[BOX_RIGHT] := x + r;
-  TMapCheck.BBox[BOX_LEFT] := x - r;
+  LR := TMapCheck.Thing.radius;
+  TMapCheck.BBox[BOX_TOP] := AY + LR;
+  TMapCheck.BBox[BOX_BOTTOM] := AY - LR;
+  TMapCheck.BBox[BOX_RIGHT] := AX + LR;
+  TMapCheck.BBox[BOX_LEFT] := AX - LR;
 
-  newsec := TMapGameRules.PointInSector(x, y);
+  LNewsec := TMapGameRules.PointInSector(AX, AY);
   TMapCheck.CeilingLine := nil;
 
   // The base floor/ceiling is from the subsector
@@ -468,12 +409,12 @@ begin
   // Any contacted lines the step closer together
   // will adjust them.
   //**TMapCheck.DropOffZ := newsubsec.sector.floorheight;
-  TMapCheck.DropOffZ := TSlopeRoutines.P_FloorHeight(newsec, x, y); // JVAL: Slopes
+  TMapCheck.DropOffZ := TSlopeRoutines.P_FloorHeight(LNewsec, AX, AY); // JVAL: Slopes
   TMapCheck.FloorZ := TMapCheck.DropOffZ;
 
   //**TMapCheck.CeilingZ := newsubsec.sector.ceilingheight + P_SectorJumpOverhead(newsubsec.sector);
-  TMapCheck.CeilingZ := TSlopeRoutines.P_CeilingHeight(newsec, x, y) + P_SectorJumpOverhead(newsec, thing.player);  // JVAL: Slopes
-  TMapCheck.FloorPic := newsec.floorpic;
+  TMapCheck.CeilingZ := TSlopeRoutines.P_CeilingHeight(LNewsec, AX, AY) + P_SectorJumpOverhead(LNewsec, AThing.player);  // JVAL: Slopes
+  TMapCheck.FloorPic := LNewsec.floorpic;
 
   inc(validcount);
   TMapCheck.NumSpecHit := 0;
@@ -481,22 +422,22 @@ begin
   // stomp on any things contacted
   if internalblockmapformat then
   begin
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    xl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
   end;
 
-  for bx := xl to xh do
-    for by := yl to yh do
-      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_StompThing) then
+  for LBx := LXl to LXh do
+    for LBy := LYl to LYh do
+      if not TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, TMapBaseRoutines.PIT_StompThing) then
       begin
         result := false;
         exit;
@@ -504,22 +445,22 @@ begin
 
   // the move is ok,
   // so link the thing into its new position
-  TMapUtilRoutines.P_UnsetThingPosition(thing);
+  TMapUtilRoutines.P_UnsetThingPosition(AThing);
 
-  thing.floorz := TMapCheck.FloorZ;
-  thing.ceilingz := TMapCheck.CeilingZ;
-  thing.x := x;
-  thing.y := y;
+  AThing.floorz := TMapCheck.FloorZ;
+  AThing.ceilingz := TMapCheck.CeilingZ;
+  AThing.x := AX;
+  AThing.y := AY;
   if TMapGameRules.TeleportSetsZ then
-    thing.z := TMapCheck.FloorZ;
+    AThing.z := TMapCheck.FloorZ;
 
-  TMapUtilRoutines.P_SetThingPosition(thing);
+  TMapUtilRoutines.P_SetThingPosition(AThing);
 
-  if thing.player = viewplayer then
+  if AThing.player = viewplayer then
     TRendererInterpolation.R_SetInterpolateSkipTicks(1);
 
-  TMapGameRules.MarkJustAppeared(thing);
-  thing.intrplcnt := 0;
+  TMapGameRules.MarkJustAppeared(AThing);
+  AThing.intrplcnt := 0;
 
   result := true;
 end;
@@ -532,18 +473,18 @@ end;
 // Adjusts TMapCheck.FloorZ and TMapCheck.CeilingZ as lines are contacted
 //
 //==============================================================================
-function PIT_CheckLine(ld: Pline_t): boolean;
+class function TMapBaseRoutines.PIT_CheckLine(ALd: Pline_t): boolean;
 begin
-  if (TMapCheck.BBox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
-     (TMapCheck.BBox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
-     (TMapCheck.BBox[BOX_TOP] <= ld.bbox[BOX_BOTTOM]) or
-     (TMapCheck.BBox[BOX_BOTTOM] >= ld.bbox[BOX_TOP]) then
+  if (TMapCheck.BBox[BOX_RIGHT] <= ALd.bbox[BOX_LEFT]) or
+     (TMapCheck.BBox[BOX_LEFT] >= ALd.bbox[BOX_RIGHT]) or
+     (TMapCheck.BBox[BOX_TOP] <= ALd.bbox[BOX_BOTTOM]) or
+     (TMapCheck.BBox[BOX_BOTTOM] >= ALd.bbox[BOX_TOP]) then
   begin
     result := true;
     exit;
   end;
 
-  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ld) <> -1 then
+  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ALd) <> -1 then
   begin
     result := true;
     exit;
@@ -560,30 +501,30 @@ begin
   // so two special lines that are only 8 pixels apart
   // could be crossed in either order.
 
-  if ld.backsector = nil then
+  if not Assigned(ALd.backsector) then
   begin
     TMapGameRules.BlastedHitsWall(TMapCheck.Thing);
-    TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
+    TMapRoutines.P_CheckForPushSpecial(ALd, 0, TMapCheck.Thing);
     result := false;  // one sided line
-    TMapCheck.BounceLine := ld;
+    TMapCheck.BounceLine := ALd;
     exit;
   end;
 
   if TMapCheck.Thing.flags and MF_MISSILE = 0 then
-    if not TMapGameRules.CheckLineBlocking(ld) then
+    if not TMapGameRules.CheckLineBlocking(ALd) then
     begin
       result := false;
       exit;
     end;
 
   // set openrange, opentop, openbottom
-  TMapUtilRoutines.P_LineOpening(ld, true);
+  TMapUtilRoutines.P_LineOpening(ALd, true);
 
   // adjust floor / ceiling heights
   if opentop < TMapCheck.CeilingZ then
   begin
     TMapCheck.CeilingZ := opentop;
-    TMapCheck.CeilingLine := ld;
+    TMapCheck.CeilingLine := ALd;
   end;
 
   if openbottom > TMapCheck.FloorZ then
@@ -593,7 +534,7 @@ begin
     TMapCheck.DropOffZ := lowfloor;
 
   // if contacted a special line, add it to the list
-  if (ld.special <> 0) or (ld.flags and ML_TRIGGERSCRIPTS <> 0) then
+  if (ALd.special <> 0) or (ALd.flags and ML_TRIGGERSCRIPTS <> 0) then
   begin
     if TMapCheck.MaxSpecHit = 0 then
     begin
@@ -606,7 +547,7 @@ begin
       TMapCheck.SpecHit := Z_ReAlloc(TMapCheck.SpecHit, TMapCheck.MaxSpecHit * SizeOf(Pline_t), PU_STATIC, nil)
     end;
 
-    TMapCheck.SpecHit[TMapCheck.NumSpecHit] := ld;
+    TMapCheck.SpecHit[TMapCheck.NumSpecHit] := ALd;
     inc(TMapCheck.NumSpecHit);
 
   end;
@@ -620,25 +561,25 @@ end;
 // JVAL: Slopes
 //
 //==============================================================================
-function PIT_CheckLineTM(ld: Pline_t): boolean;
+class function TMapBaseRoutines.PIT_CheckLineTM(ALd: Pline_t): boolean;
 begin
-  if (TMapCheck.BBox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
-     (TMapCheck.BBox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
-     (TMapCheck.BBox[BOX_TOP] <= ld.bbox[BOX_BOTTOM]) or
-     (TMapCheck.BBox[BOX_BOTTOM] >= ld.bbox[BOX_TOP]) then
+  if (TMapCheck.BBox[BOX_RIGHT] <= ALd.bbox[BOX_LEFT]) or
+     (TMapCheck.BBox[BOX_LEFT] >= ALd.bbox[BOX_RIGHT]) or
+     (TMapCheck.BBox[BOX_TOP] <= ALd.bbox[BOX_BOTTOM]) or
+     (TMapCheck.BBox[BOX_BOTTOM] >= ALd.bbox[BOX_TOP]) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: VERSION 206
-  if ld.flags and ML_NOCLIP <> 0 then
+  if ALd.flags and ML_NOCLIP <> 0 then
   begin
     result := true;
     exit;
   end;
 
-  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ld) <> -1 then
+  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ALd) <> -1 then
   begin
     result := true;
     exit;
@@ -655,17 +596,17 @@ begin
   // so two special lines that are only 8 pixels apart
   // could be crossed in either order.
 
-  if ld.backsector = nil then
+  if not Assigned(ALd.backsector) then
   begin
     TMapGameRules.BlastedHitsWall(TMapCheck.Thing);
-    TMapRoutines.P_CheckForPushSpecial(ld, 0, TMapCheck.Thing);
+    TMapRoutines.P_CheckForPushSpecial(ALd, 0, TMapCheck.Thing);
     result := false;  // one sided line
-    TMapCheck.BounceLine := ld;
+    TMapCheck.BounceLine := ALd;
     exit;
   end;
 
   if TMapCheck.Thing.flags and MF_MISSILE = 0 then
-    if not TMapGameRules.CheckLineBlockingTM(ld) then
+    if not TMapGameRules.CheckLineBlockingTM(ALd) then
     begin
       result := false;
       exit;
@@ -675,13 +616,13 @@ begin
 {  if G_PlayingEngineVersion >= VERSION205 then
     P_LineOpeningTM206(ld, true)
   else}
-    TMapUtilRoutines.P_LineOpeningTM(ld, true);
+    TMapUtilRoutines.P_LineOpeningTM(ALd, true);
 
   // adjust floor / ceiling heights
   if opentop < TMapCheck.CeilingZ then
   begin
     TMapCheck.CeilingZ := opentop;
-    TMapCheck.CeilingLine := ld;
+    TMapCheck.CeilingLine := ALd;
   end;
 
   if openbottom > TMapCheck.FloorZ then
@@ -691,7 +632,7 @@ begin
     TMapCheck.DropOffZ := lowfloor;
 
   // if contacted a special line, add it to the list
-  if (ld.special <> 0) or (ld.flags and ML_TRIGGERSCRIPTS <> 0) then
+  if (ALd.special <> 0) or (ALd.flags and ML_TRIGGERSCRIPTS <> 0) then
   begin
     if TMapCheck.MaxSpecHit = 0 then
     begin
@@ -704,7 +645,7 @@ begin
       TMapCheck.SpecHit := Z_ReAlloc(TMapCheck.SpecHit, TMapCheck.MaxSpecHit * SizeOf(Pline_t), PU_STATIC, nil)
     end;
 
-    TMapCheck.SpecHit[TMapCheck.NumSpecHit] := ld;
+    TMapCheck.SpecHit[TMapCheck.NumSpecHit] := ALd;
     inc(TMapCheck.NumSpecHit);
 
   end;
@@ -717,57 +658,57 @@ end;
 // P_ThingsInSameZ
 //
 //==============================================================================
-function P_ThingsInSameZ(const A, B: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_ThingsInSameZ(const AA, AB: Pmobj_t): boolean;
 var
-  Az1, Az2, Bz1, Bz2: fixed_t;
+  LAz1, LAz2, LBz1, LBz2: fixed_t;
 
-  function _getheightoffs(const mo: Pmobj_t): fixed_t;
+  function _getheightoffs(const AMo: Pmobj_t): fixed_t;
   begin
-    if (G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(A, B) then
-      result := mo.height div 2
-    else if mo.flags and MF_SPAWNCEILING <> 0 then
-      result := mo.height
+    if (G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(AA, AB) then
+      result := AMo.height div 2
+    else if AMo.flags and MF_SPAWNCEILING <> 0 then
+      result := AMo.height
     else
       result := 0;
   end;
 
 begin
-  Az1 := A.z - _getheightoffs(A);
-  if Az1 < A.floorz then
-    Az1 := A.floorz;
-  Az2 := Az1 + A.height;
-  if Az2 > A.ceilingz then
+  LAz1 := AA.z - _getheightoffs(AA);
+  if LAz1 < AA.floorz then
+    LAz1 := AA.floorz;
+  LAz2 := LAz1 + AA.height;
+  if LAz2 > AA.ceilingz then
   begin
-    Az2 := A.ceilingz;
-    Az1 := Az2 - A.height;
-    if Az1 < A.floorz then
-      Az1 := A.floorz;
+    LAz2 := AA.ceilingz;
+    LAz1 := LAz2 - AA.height;
+    if LAz1 < AA.floorz then
+      LAz1 := AA.floorz;
   end;
 
-  Bz1 := B.z - _getheightoffs(B);
-  if Bz1 < B.floorz then
-    Bz1 := B.floorz;
-  Bz2 := Bz1 + B.height;
-  if Bz2 > B.ceilingz then
+  LBz1 := AB.z - _getheightoffs(AB);
+  if LBz1 < AB.floorz then
+    LBz1 := AB.floorz;
+  LBz2 := LBz1 + AB.height;
+  if LBz2 > AB.ceilingz then
   begin
-    Bz2 := B.ceilingz;
-    Bz1 := Bz2 - B.height;
-    if Bz1 < B.floorz then
-      Bz1 := B.floorz;
+    LBz2 := AB.ceilingz;
+    LBz1 := LBz2 - AB.height;
+    if LBz1 < AB.floorz then
+      LBz1 := AB.floorz;
   end;
 
-  if (G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(A, B) then
+  if (G_PlayingEngineVersion < VERSION207) or TMapGameRules.KeepsOldSameZ(AA, AB) then
     result :=
-      IsIntegerInRange(Az1, Bz1, Bz2) or
-      IsIntegerInRange(Az2, Bz1, Bz2) or
-      IsIntegerInRange(Bz1, Az1, Az2) or
-      IsIntegerInRange(Bz2, Az1, Az2)
+      IsIntegerInRange(LAz1, LBz1, LBz2) or
+      IsIntegerInRange(LAz2, LBz1, LBz2) or
+      IsIntegerInRange(LBz1, LAz1, LAz2) or
+      IsIntegerInRange(LBz2, LAz1, LAz2)
   else
     result :=
-      IsIntegerInRange(Az1, Bz1 + 1, Bz2 - 1) or
-      IsIntegerInRange(Az2, Bz1 + 1, Bz2 - 1) or
-      IsIntegerInRange(Bz1, Az1 + 1, Az2 - 1) or
-      IsIntegerInRange(Bz2, Az1 + 1, Az2 - 1)
+      IsIntegerInRange(LAz1, LBz1 + 1, LBz2 - 1) or
+      IsIntegerInRange(LAz2, LBz1 + 1, LBz2 - 1) or
+      IsIntegerInRange(LBz1, LAz1 + 1, LAz2 - 1) or
+      IsIntegerInRange(LBz2, LAz1 + 1, LAz2 - 1)
 end;
 
 //==============================================================================
@@ -775,22 +716,22 @@ end;
 // P_PushByContact
 //
 //==============================================================================
-procedure P_PushByContact(thing: Pmobj_t);
+class procedure TMapBaseRoutines.P_PushByContact(AThing: Pmobj_t);
 var
-  pushfactor: fixed_t;
+  LPushfactor: fixed_t;
 begin
-  if TMapGameRules.CanBePushed(thing) then
+  if TMapGameRules.CanBePushed(AThing) then
   begin // Push thing
-    pushfactor := thing.pushfactor;
-    if pushfactor <= 0 then
+    LPushfactor := AThing.pushfactor;
+    if LPushfactor <= 0 then
     begin
-      thing.momx := thing.momx + TMapGameRules.QuarterMomentum(TMapCheck.Thing.momx);
-      thing.momy := thing.momy + TMapGameRules.QuarterMomentum(TMapCheck.Thing.momy);
+      AThing.momx := AThing.momx + TMapGameRules.QuarterMomentum(TMapCheck.Thing.momx);
+      AThing.momy := AThing.momy + TMapGameRules.QuarterMomentum(TMapCheck.Thing.momy);
     end
     else
     begin
-      thing.momx := thing.momx + TEngineFixedRoutines.FixedMul(TMapCheck.Thing.momx, pushfactor);
-      thing.momy := thing.momy + TEngineFixedRoutines.FixedMul(TMapCheck.Thing.momy, pushfactor);
+      AThing.momx := AThing.momx + TEngineFixedRoutines.FixedMul(TMapCheck.Thing.momx, LPushfactor);
+      AThing.momy := AThing.momy + TEngineFixedRoutines.FixedMul(TMapCheck.Thing.momy, LPushfactor);
     end;
   end;
 end;
@@ -800,83 +741,83 @@ end;
 // P_ContactPickup
 //
 //==============================================================================
-function P_ContactPickup(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_ContactPickup(AThing: Pmobj_t): boolean;
 var
-  solid: boolean;
+  LSolid: boolean;
 begin
   // check for special pickup
-  if thing.flags and MF_SPECIAL <> 0 then
+  if AThing.flags and MF_SPECIAL <> 0 then
   begin
-    solid := thing.flags and MF_SOLID <> 0;
+    LSolid := AThing.flags and MF_SOLID <> 0;
     if TMapGameRules.PicksUpOnContact then
     begin
       // can remove thing
-      TInteractionRoutines.P_TouchSpecialThing(thing, TMapCheck.Thing);
+      TInteractionRoutines.P_TouchSpecialThing(AThing, TMapCheck.Thing);
     end;
-    result := not solid;
+    result := not LSolid;
   end
   else
-    result := thing.flags and MF_SOLID = 0;
+    result := AThing.flags and MF_SOLID = 0;
 end;
 //==============================================================================
 //
 // PIT_CheckThing
 //
 //==============================================================================
-function PIT_CheckThing(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_CheckThing(AThing: Pmobj_t): boolean;
 var
-  blockdist: fixed_t;
+  LBlockdist: fixed_t;
 begin
-  if thing.flags and (MF_SOLID or MF_SPECIAL or MF_SHOOTABLE) = 0 then
+  if AThing.flags and (MF_SOLID or MF_SPECIAL or MF_SHOOTABLE) = 0 then
   begin
     result := true;
     exit;
   end;
 
   // don't clip against self
-  if thing = TMapCheck.Thing then
+  if AThing = TMapCheck.Thing then
   begin
     result := true;
     exit;
   end;
 
   if G_PlayingEngineVersion >= VERSION205 then
-    if (thing.player <> nil) or (TMapCheck.Thing.player <> nil) then  // Only if a player is involved
-      if not P_ThingsInSameZ(thing, TMapCheck.Thing) then // JVAL: 20200413 -> Check z axis
+    if (Assigned(AThing.player)) or (Assigned(TMapCheck.Thing.player)) then  // Only if a player is involved
+      if not P_ThingsInSameZ(AThing, TMapCheck.Thing) then // JVAL: 20200413 -> Check z axis
       begin
         result := true;
         exit;
       end;
 
   // JVAL: 20200130 - MF2_EX_DONTBLOCKPLAYER flag - does not block players
-  if (thing.flags2_ex and MF2_EX_DONTBLOCKPLAYER <> 0) and (TMapCheck.Thing.player <> nil) then
+  if (AThing.flags2_ex and MF2_EX_DONTBLOCKPLAYER <> 0) and (Assigned(TMapCheck.Thing.player)) then
   begin
     result := true;
     exit;
   end;
 
-  if (TMapCheck.Thing.flags2_ex and MF2_EX_DONTBLOCKPLAYER <> 0) and (thing.player <> nil) then
+  if (TMapCheck.Thing.flags2_ex and MF2_EX_DONTBLOCKPLAYER <> 0) and (Assigned(AThing.player)) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20210209 - MF3_EX_THRUACTORS flag - does not colide with actors
-  if (TMapCheck.Thing.flags3_ex and MF3_EX_THRUACTORS <> 0) or (thing.flags3_ex and MF3_EX_THRUACTORS <> 0) then
+  if (TMapCheck.Thing.flags3_ex and MF3_EX_THRUACTORS <> 0) or (AThing.flags3_ex and MF3_EX_THRUACTORS <> 0) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(thing._type) then
+  if (TMapCheck.Thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(AThing._type) then
   begin
     result := true;
     exit;
   end;
 
   // JVAL: 20211031 - MF4_EX_THRUMONSTERS flag - does not colide with monsters
-  if (thing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
+  if (AThing.flags4_ex and MF4_EX_THRUMONSTERS <> 0) and Info_IsMonster(TMapCheck.Thing._type) then
   begin
     result := true;
     exit;
@@ -885,21 +826,21 @@ begin
   // JVAL: 20210209 - MF3_EX_THRUSPECIES flag - does not colide with same species (also inheritance)
   if TMapCheck.Thing.flags3_ex and MF3_EX_THRUSPECIES <> 0 then
   begin
-    if TMapCheck.Thing._type = thing._type then
+    if TMapCheck.Thing._type = AThing._type then
     begin
       result := true;
       exit;
     end;
-    if Info_GetInheritance(TMapCheck.Thing.info) = Info_GetInheritance(thing.info) then
+    if Info_GetInheritance(TMapCheck.Thing.info) = Info_GetInheritance(AThing.info) then
     begin
       result := true;
       exit;
     end;
   end;
 
-  blockdist := thing.radius + TMapCheck.Thing.radius;
+  LBlockdist := AThing.radius + TMapCheck.Thing.radius;
 
-  if (abs(thing.x - TMapCheck.X) >= blockdist) or (abs(thing.y - TMapCheck.Y) >= blockdist) then
+  if (abs(AThing.x - TMapCheck.X) >= LBlockdist) or (abs(AThing.y - TMapCheck.Y) >= LBlockdist) then
   begin
     // didn't hit it
     result := true;
@@ -909,16 +850,16 @@ begin
   // JVAL: 3d Floors
   if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
   begin
-    if (TMapCheck.Thing.player <> nil) or (thing.player <> nil) then
-      if TMapCheck.FloorZ <> thing.floorz then
+    if (Assigned(TMapCheck.Thing.player)) or (Assigned(AThing.player)) then
+      if TMapCheck.FloorZ <> AThing.floorz then
       begin
-        if TMapCheck.Thing.z > thing.z + thing.height then
+        if TMapCheck.Thing.z > AThing.z + AThing.height then
         begin
           result := true;
           exit;
         end;
 
-        if TMapCheck.Thing.z + TMapCheck.Thing.height < thing.z then
+        if TMapCheck.Thing.z + TMapCheck.Thing.height < AThing.z then
         begin // under thing
           result := true;
           exit;
@@ -926,7 +867,7 @@ begin
       end;
   end;
 
-  result := TMapGameRules.CheckThingContact(thing);
+  result := TMapGameRules.CheckThingContact(AThing);
 end;
 
 //
@@ -959,31 +900,31 @@ end;
 //  numspeciallines
 //
 //==============================================================================
-function P_CheckPosition(thing: Pmobj_t; x, y: fixed_t): boolean;
+class function TMapBaseRoutines.P_CheckPosition(AThing: Pmobj_t; AX, AY: fixed_t): boolean;
 var
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  bx: integer;
-  by: integer;
-  newsec: Psector_t;
-  msec: Psector_t;
-  r: fixed_t;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LBx: integer;
+  LBy: integer;
+  LNewsec: Psector_t;
+  LMsec: Psector_t;
+  LR: fixed_t;
 begin
-  TMapCheck.Thing := thing;
-  TMapCheck.Flags := thing.flags;
+  TMapCheck.Thing := AThing;
+  TMapCheck.Flags := AThing.flags;
 
-  TMapCheck.X := x;
-  TMapCheck.Y := y;
+  TMapCheck.X := AX;
+  TMapCheck.Y := AY;
 
-  r := TMapCheck.Thing.radius;
-  TMapCheck.BBox[BOX_TOP] := y + r;
-  TMapCheck.BBox[BOX_BOTTOM] := y - r;
-  TMapCheck.BBox[BOX_RIGHT] := x + r;
-  TMapCheck.BBox[BOX_LEFT] := x - r;
+  LR := TMapCheck.Thing.radius;
+  TMapCheck.BBox[BOX_TOP] := AY + LR;
+  TMapCheck.BBox[BOX_BOTTOM] := AY - LR;
+  TMapCheck.BBox[BOX_RIGHT] := AX + LR;
+  TMapCheck.BBox[BOX_LEFT] := AX - LR;
 
-  newsec := TMapGameRules.PointInSector(x, y);
+  LNewsec := TMapGameRules.PointInSector(AX, AY);
 
   TMapGameRules.BeginCheckPosition;
   TMapCheck.CeilingLine := nil;
@@ -993,22 +934,22 @@ begin
   // Any contacted lines the step closer together
   // will adjust them.
   // JVAL 20191209 - Fix 3d floor problems with A_SpawnItem & A_SpawnItemEx
-  TMapCheck.DropOffZ := T3dFloorRoutines.P_3dFloorHeight(newsec, x, y, thing.z); // JVAL: Slopes
+  TMapCheck.DropOffZ := T3dFloorRoutines.P_3dFloorHeight(LNewsec, AX, AY, AThing.z); // JVAL: Slopes
   TMapCheck.FloorZ := TMapCheck.DropOffZ;
-  TMapCheck.CeilingZ := T3dFloorRoutines.P_3dCeilingHeight(newsec, x, y, thing.z) + P_SectorJumpOverhead(newsec, thing.player);
+  TMapCheck.CeilingZ := T3dFloorRoutines.P_3dCeilingHeight(LNewsec, AX, AY, AThing.z) + P_SectorJumpOverhead(LNewsec, AThing.player);
 
   TMapCheck.BounceLine := nil;
 
-  if newsec.midsec >= 0 then
+  if LNewsec.midsec >= 0 then
   begin
-    msec := @sectors[newsec.midsec];
-    if thing.z < msec.ceilingheight then
-      TMapCheck.FloorPic := newsec.floorpic
+    LMsec := @sectors[LNewsec.midsec];
+    if AThing.z < LMsec.ceilingheight then
+      TMapCheck.FloorPic := LNewsec.floorpic
     else
-      TMapCheck.FloorPic := msec.ceilingpic
+      TMapCheck.FloorPic := LMsec.ceilingpic
   end
   else
-    TMapCheck.FloorPic := newsec.floorpic;
+    TMapCheck.FloorPic := LNewsec.floorpic;
 
   inc(validcount);
   TMapCheck.NumSpecHit := 0;
@@ -1026,23 +967,23 @@ begin
   // into adjacent blocks by up to MAXRADIUS units.
   if internalblockmapformat then
   begin
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    xl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
   end;
 
   TMapGameRules.ClearBlockingThing;
-  for bx := xl to xh do
-    for by := yl to yh do
-      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_CheckThing) then
+  for LBx := LXl to LXh do
+    for LBy := LYl to LYh do
+      if not TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, PIT_CheckThing) then
       begin
         result := false;
         exit;
@@ -1058,25 +999,25 @@ begin
   TMapGameRules.ClearBlockingThing;
   if internalblockmapformat then
   begin
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
   end
   else
   begin
-    xl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
-    yh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
   end;
 
   // JVAL: Slopes
   if G_PlayingEngineVersion >= TMapGameRules.SlopesVersion then
   begin
-    for bx := xl to xh do
-      for by := yl to yh do
-        if not TMapUtilRoutines.P_BlockLinesIterator(bx, by, PIT_CheckLineTM) then // JVAL: Slopes
+    for LBx := LXl to LXh do
+      for LBy := LYl to LYh do
+        if not TMapUtilRoutines.P_BlockLinesIterator(LBx, LBy, TMapBaseRoutines.PIT_CheckLineTM) then // JVAL: Slopes
         begin
           result := false;
           exit;
@@ -1084,9 +1025,9 @@ begin
   end
   else
   begin
-    for bx := xl to xh do
-      for by := yl to yh do
-        if not TMapUtilRoutines.P_BlockLinesIterator(bx, by, PIT_CheckLine) then
+    for LBx := LXl to LXh do
+      for LBy := LYl to LYh do
+        if not TMapUtilRoutines.P_BlockLinesIterator(LBx, LBy, TMapBaseRoutines.PIT_CheckLine) then
         begin
           result := false;
           exit;
@@ -1103,73 +1044,73 @@ end;
 //     Fake the zmovement so that we can check if a move is legal
 //
 //==============================================================================
-procedure P_FakeZMovement(mo: Pmobj_t);
+class procedure TMapBaseRoutines.P_FakeZMovement(AMo: Pmobj_t);
 var
-  dist: integer;
-  delta: integer;
+  LDist: integer;
+  LDelta: integer;
 begin
 //
 // adjust height
 //
-  mo.z := mo.z + mo.momz;
-  if(mo.flags and MF_FLOAT <> 0) and (mo.target <> nil) then
+  AMo.z := AMo.z + AMo.momz;
+  if(AMo.flags and MF_FLOAT <> 0) and (Assigned(AMo.target)) then
   begin  // float down towards target if too close
-    if not TMapGameRules.IsSkullFlying(mo) and (mo.flags and MF_INFLOAT = 0) then
+    if not TMapGameRules.IsSkullFlying(AMo) and (AMo.flags and MF_INFLOAT = 0) then
     begin
-      dist := TMapUtilRoutines.P_AproxDistance(mo.x - mo.target.x, mo.y - mo.target.y);
-      delta := mo.target.z + (mo.height div 2) - mo.z;
-      if (delta < 0) and (dist < -delta * 3) then
-        mo.z := mo.z - TCommonMovementActions.P_FloatSpeed(mo)
-      else if (delta > 0) and (dist < delta * 3) then
-        mo.z := mo.z + TCommonMovementActions.P_FloatSpeed(mo);
+      LDist := TMapUtilRoutines.P_AproxDistance(AMo.x - AMo.target.x, AMo.y - AMo.target.y);
+      LDelta := AMo.target.z + (AMo.height div 2) - AMo.z;
+      if (LDelta < 0) and (LDist < -LDelta * 3) then
+        AMo.z := AMo.z - TCommonMovementActions.P_FloatSpeed(AMo)
+      else if (LDelta > 0) and (LDist < LDelta * 3) then
+        AMo.z := AMo.z + TCommonMovementActions.P_FloatSpeed(AMo);
     end;
   end;
-  if TMapGameRules.FlightBobs(mo) then
-    if (mo.player <> nil) and (mo.z > mo.floorz) and (TTickState.LevelTime and 2 <> 0) then
-      mo.z := mo.z + finesine[(FINEANGLES div 20 * TTickState.LevelTime div 4) and FINEMASK];
+  if TMapGameRules.FlightBobs(AMo) then
+    if (Assigned(AMo.player)) and (AMo.z > AMo.floorz) and (TTickState.LevelTime and 2 <> 0) then
+      AMo.z := AMo.z + finesine[(FINEANGLES div 20 * TTickState.LevelTime div 4) and FINEMASK];
 
 //
 // clip movement
 //
-  if mo.z <= mo.floorz then
+  if AMo.z <= AMo.floorz then
   begin // Hit the floor
-    mo.z := mo.floorz;
-    if mo.momz < 0 then
-      mo.momz := 0;
-    if TMapGameRules.IsSkullFlying(mo) then // The skull slammed into something
-      mo.momz := -mo.momz;
-    if (mo.info.crashstate <> 0) and (mo.flags and MF_CORPSE <> 0) then
+    AMo.z := AMo.floorz;
+    if AMo.momz < 0 then
+      AMo.momz := 0;
+    if TMapGameRules.IsSkullFlying(AMo) then // The skull slammed into something
+      AMo.momz := -AMo.momz;
+    if (AMo.info.crashstate <> 0) and (AMo.flags and MF_CORPSE <> 0) then
       exit;
   end
-  else if TMapGameRules.HasLowGravity(mo) then
+  else if TMapGameRules.HasLowGravity(AMo) then
   begin
-    if mo.momz = 0 then
-      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 2
+    if AMo.momz = 0 then
+      AMo.momz := -(TGravityRoutines.P_GetMobjGravity(AMo) div 8) * 2
     else
-      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 8;
+      AMo.momz := AMo.momz - TGravityRoutines.P_GetMobjGravity(AMo) div 8;
   end
-  else if mo.flags and MF_NOGRAVITY = 0 then
+  else if AMo.flags and MF_NOGRAVITY = 0 then
   begin
-    if mo.momz = 0 then
-      mo.momz := -TGravityRoutines.P_GetMobjGravity(mo) * 2
+    if AMo.momz = 0 then
+      AMo.momz := -TGravityRoutines.P_GetMobjGravity(AMo) * 2
     else
-      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo);
+      AMo.momz := AMo.momz - TGravityRoutines.P_GetMobjGravity(AMo);
   end
-  else if mo.flags2_ex and MF2_EX_MEDIUMGRAVITY <> 0 then
+  else if AMo.flags2_ex and MF2_EX_MEDIUMGRAVITY <> 0 then
   begin
-    if mo.momz = 0 then
-      mo.momz := -(TGravityRoutines.P_GetMobjGravity(mo) div 8) * 4
+    if AMo.momz = 0 then
+      AMo.momz := -(TGravityRoutines.P_GetMobjGravity(AMo) div 8) * 4
     else
-      mo.momz := mo.momz - TGravityRoutines.P_GetMobjGravity(mo) div 4;
+      AMo.momz := AMo.momz - TGravityRoutines.P_GetMobjGravity(AMo) div 4;
   end;
 
-  if mo.z + mo.height > mo.ceilingz then
+  if AMo.z + AMo.height > AMo.ceilingz then
   begin  // hit the ceiling
-    if mo.momz > 0 then
-      mo.momz := 0;
-    mo.z := mo.ceilingz - mo.height;
-    if TMapGameRules.IsSkullFlying(mo) then // the skull slammed into something
-      mo.momz := -mo.momz;
+    if AMo.momz > 0 then
+      AMo.momz := 0;
+    AMo.z := AMo.ceilingz - AMo.height;
+    if TMapGameRules.IsSkullFlying(AMo) then // the skull slammed into something
+      AMo.momz := -AMo.momz;
   end;
 end;
 
@@ -1178,43 +1119,43 @@ end;
 // PIT_CheckOnmobjZ
 //
 //==============================================================================
-function PIT_CheckOnmobjZ(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_CheckOnmobjZ(AThing: Pmobj_t): boolean;
 var
-  blockdist: fixed_t;
+  LBlockdist: fixed_t;
 begin
-  if thing.flags and (MF_SOLID or MF_SPECIAL or MF_SHOOTABLE) = 0 then
+  if AThing.flags and (MF_SOLID or MF_SPECIAL or MF_SHOOTABLE) = 0 then
   begin // Can't hit thing
     result := true;
     exit;
   end;
 
-  blockdist := thing.radius + TMapCheck.Thing.radius;
-  if (abs(thing.x - TMapCheck.X) >= blockdist) or (abs(thing.y - TMapCheck.Y) >= blockdist) then
+  LBlockdist := AThing.radius + TMapCheck.Thing.radius;
+  if (abs(AThing.x - TMapCheck.X) >= LBlockdist) or (abs(AThing.y - TMapCheck.Y) >= LBlockdist) then
   begin // Didn't hit thing
     result := true;
     exit;
   end;
 
-  if thing = TMapCheck.Thing then
+  if AThing = TMapCheck.Thing then
   begin // Don't clip against self
     result := true;
     exit;
   end;
 
-  if TMapCheck.Thing.z > thing.z + thing.height then
+  if TMapCheck.Thing.z > AThing.z + AThing.height then
   begin
     result := true;
     exit;
   end
-  else if TMapCheck.Thing.z + TMapCheck.Thing.height < thing.z then
+  else if TMapCheck.Thing.z + TMapCheck.Thing.height < AThing.z then
   begin // under thing
     result := true;
     exit;
   end;
 
-  result := thing.flags and MF_SOLID = 0;
+  result := AThing.flags and MF_SOLID = 0;
   if not result then
-    TMapCheck.OnMobj := thing;
+    TMapCheck.OnMobj := AThing;
 
 end;
 
@@ -1225,41 +1166,41 @@ end;
 //     Checks if the new Z position is legal
 //
 //==============================================================================
-function P_CheckOnmobj(thing: Pmobj_t): Pmobj_t;
+class function TMapBaseRoutines.P_CheckOnmobj(AThing: Pmobj_t): Pmobj_t;
 var
-  xl, xh, yl, yh, bx, by: integer;
-  newsec: Psector_t;
-  x: fixed_t;
-  y: fixed_t;
-  oldmo: mobj_t;
-  r: fixed_t;
+  LXl, LXh, LYl, LYh, LBx, LBy: integer;
+  LNewsec: Psector_t;
+  LX: fixed_t;
+  LY: fixed_t;
+  LOldmo: mobj_t;
+  LR: fixed_t;
 begin
-  x := thing.x;
-  y := thing.y;
-  TMapCheck.Thing := thing;
-  TMapCheck.Flags := thing.flags;
-  oldmo := thing^; // save the old mobj before the fake zmovement
-  P_FakeZMovement(TMapCheck.Thing);
+  LX := AThing.x;
+  LY := AThing.y;
+  TMapCheck.Thing := AThing;
+  TMapCheck.Flags := AThing.flags;
+  LOldmo := AThing^; // save the old mobj before the fake zmovement
+  TMapBaseRoutines.P_FakeZMovement(TMapCheck.Thing);
 
-  TMapCheck.X := x;
-  TMapCheck.Y := y;
+  TMapCheck.X := LX;
+  TMapCheck.Y := LY;
 
-  r := TMapCheck.Thing.radius;
-  TMapCheck.BBox[BOX_TOP] := y + r;
-  TMapCheck.BBox[BOX_BOTTOM] := y - r;
-  TMapCheck.BBox[BOX_RIGHT] := x + r;
-  TMapCheck.BBox[BOX_LEFT] := x - r;
+  LR := TMapCheck.Thing.radius;
+  TMapCheck.BBox[BOX_TOP] := LY + LR;
+  TMapCheck.BBox[BOX_BOTTOM] := LY - LR;
+  TMapCheck.BBox[BOX_RIGHT] := LX + LR;
+  TMapCheck.BBox[BOX_LEFT] := LX - LR;
 
-  newsec := TMapGameRules.PointInSector(x, y);
+  LNewsec := TMapGameRules.PointInSector(LX, LY);
   TMapCheck.CeilingLine := nil;
 
 //
 // the base floor / ceiling is from the subsector that contains the
 // point.  Any contacted lines the step closer together will adjust them
 //
-  TMapCheck.FloorZ := TSlopeRoutines.P_FloorHeight(newsec, x, y);  // JVAL: Slopes
+  TMapCheck.FloorZ := TSlopeRoutines.P_FloorHeight(LNewsec, LX, LY);  // JVAL: Slopes
   TMapCheck.DropOffZ := TMapCheck.FloorZ;
-  TMapCheck.CeilingZ := TSlopeRoutines.P_CeilingHeight(newsec, x, y);  // JVAL: Slopes
+  TMapCheck.CeilingZ := TSlopeRoutines.P_CeilingHeight(LNewsec, LX, LY);  // JVAL: Slopes
 
   inc(validcount);
   TMapCheck.NumSpecHit := 0;
@@ -1278,29 +1219,29 @@ begin
 //
   if internalblockmapformat then
   begin
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    xl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    yh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
   end;
 
-  for bx := xl to xh do
-    for by := yl to yh do
-      if not TMapUtilRoutines.P_BlockThingsIterator(bx, by, PIT_CheckOnmobjZ) then
+  for LBx := LXl to LXh do
+    for LBy := LYl to LYh do
+      if not TMapUtilRoutines.P_BlockThingsIterator(LBx, LBy, TMapBaseRoutines.PIT_CheckOnmobjZ) then
       begin
-        TMapCheck.Thing^ := oldmo;
+        TMapCheck.Thing^ := LOldmo;
         result := TMapCheck.OnMobj;
         exit;
       end;
 
-  TMapCheck.Thing^ := oldmo;
+  TMapCheck.Thing^ := LOldmo;
   result := nil;
 end;
 
@@ -1311,42 +1252,42 @@ end;
 // crossing special lines unless MF_TELEPORT is set.
 //
 //==============================================================================
-function P_TryMove(thing: Pmobj_t; x, y: fixed_t): boolean;
+class function TMapBaseRoutines.P_TryMove(AThing: Pmobj_t; AX, AY: fixed_t): boolean;
 var
-  oldx: fixed_t;
-  oldy: fixed_t;
-  side: integer;
-  oldside: integer;
-  ld: Pline_t;
-  p: Pplayer_t;
-  oldfloorz: fixed_t; // JVAL: Slopes
-  oldonfloorz: boolean;
-  dropoffmargin: fixed_t;
-  jumpupmargin: fixed_t;
+  LOldx: fixed_t;
+  LOldy: fixed_t;
+  LSide: integer;
+  LOldside: integer;
+  LLd: Pline_t;
+  LP: Pplayer_t;
+  LOldfloorz: fixed_t; // JVAL: Slopes
+  LOldonfloorz: boolean;
+  LDropoffmargin: fixed_t;
+  LJumpupmargin: fixed_t;
 
   procedure pushline;
   var
-    numSpecHitTemp: integer;
+    LNumSpecHitTemp: integer;
   begin
-    if thing.flags and TMapGameRules.NoSpecHitFlags = 0 then
+    if AThing.flags and TMapGameRules.NoSpecHitFlags = 0 then
     begin
       TMapGameRules.BlastedHitsWall(TMapCheck.Thing);
-      numSpecHitTemp := TMapCheck.NumSpecHit;
-      while numSpecHitTemp > 0 do
+      LNumSpecHitTemp := TMapCheck.NumSpecHit;
+      while LNumSpecHitTemp > 0 do
       begin
-        dec(numSpecHitTemp);
+        dec(LNumSpecHitTemp);
         // see if the line was crossed
-        ld := TMapCheck.SpecHit[numSpecHitTemp];
-        side := TMapUtilRoutines.P_PointOnLineSide(thing.x, thing.y, ld);
-        TMapRoutines.P_CheckForPushSpecial(ld, side, thing);
+        LLd := TMapCheck.SpecHit[LNumSpecHitTemp];
+        LSide := TMapUtilRoutines.P_PointOnLineSide(AThing.x, AThing.y, LLd);
+        TMapRoutines.P_CheckForPushSpecial(LLd, LSide, AThing);
       end;
     end;
   end;
 
 begin
   TMapCheck.FloatOk := false;
-  if not P_CheckPosition(thing, x, y) then
-    if not TMapGameRules.StepsOnBlockingThing(thing) then
+  if not P_CheckPosition(AThing, AX, AY) then
+    if not TMapGameRules.StepsOnBlockingThing(AThing) then
     begin
       if TMapGameRules.PushesLinesWhenBlocked then
         pushline;
@@ -1354,9 +1295,9 @@ begin
       exit;
     end;
 
-  if thing.flags and MF_NOCLIP = 0 then
+  if AThing.flags and MF_NOCLIP = 0 then
   begin
-    if TMapCheck.CeilingZ - TMapCheck.FloorZ < thing.height then
+    if TMapCheck.CeilingZ - TMapCheck.FloorZ < AThing.height then
     begin
       pushline;
       result := false;  // doesn't fit
@@ -1365,103 +1306,103 @@ begin
 
     TMapCheck.FloatOk := true;
 
-    if not TMapGameRules.IgnoresCeilingFit(thing) and
-       (TMapCheck.CeilingZ - thing.z < thing.height) then
+    if not TMapGameRules.IgnoresCeilingFit(AThing) and
+       (TMapCheck.CeilingZ - AThing.z < AThing.height) then
     begin
       pushline;
       result := false;  // mobj must lower itself to fit
       exit;
     end;
 
-    if TMapGameRules.FlightBlocked(thing) then
+    if TMapGameRules.FlightBlocked(AThing) then
     begin
       pushline;
       result := false;
       exit;
     end;
 
-    if TMapGameRules.StepTooHighOnFoot(thing) then
+    if TMapGameRules.StepTooHighOnFoot(AThing) then
     begin
       result := false;
       exit;
     end;
 
     // JVAL: Do not step up in ladder movement
-    p := thing.player;
-    if p <> nil then
-      if p.laddertics > 0 then
-        if TMapCheck.FloorZ > thing.z then
+    LP := AThing.player;
+    if Assigned(LP) then
+      if LP.laddertics > 0 then
+        if TMapCheck.FloorZ > AThing.z then
         begin
           result := false;
           exit;
         end;
 
     // JVAL: 20210210 - maxstepheight field
-    if thing.flags4_ex and MF4_EX_CANNOTSTEP <> 0 then
-      jumpupmargin := 0
+    if AThing.flags4_ex and MF4_EX_CANNOTSTEP <> 0 then
+      LJumpupmargin := 0
     else
     begin
-      if thing.info.maxstepheight > 0 then
+      if AThing.info.maxstepheight > 0 then
       begin
-        jumpupmargin := thing.info.maxstepheight;
-        if jumpupmargin < 64 then
-          jumpupmargin := jumpupmargin * FRACUNIT;
+        LJumpupmargin := AThing.info.maxstepheight;
+        if LJumpupmargin < 64 then
+          LJumpupmargin := LJumpupmargin * FRACUNIT;
       end
       else
-        jumpupmargin := 24 * FRACUNIT;
+        LJumpupmargin := 24 * FRACUNIT;
     end;
 
     // JVAL: Version 205
     if G_PlayingEngineVersion >= VERSION205 then
-      if (thing.flags2_ex and MF2_EX_JUMPUP <> 0) and (TEngineRandomRoutines.N_Random > 20) then
-        jumpupmargin := jumpupmargin + 32 * FRACUNIT;
+      if (AThing.flags2_ex and MF2_EX_JUMPUP <> 0) and (TEngineRandomRoutines.N_Random > 20) then
+        LJumpupmargin := LJumpupmargin + 32 * FRACUNIT;
 
-    if not TMapGameRules.IgnoresStepHeight(thing) and
-       (TMapCheck.FloorZ - thing.z > jumpupmargin) then
+    if not TMapGameRules.IgnoresStepHeight(AThing) and
+       (TMapCheck.FloorZ - AThing.z > LJumpupmargin) then
     begin
       pushline;
       result := false;  // too big a step up
       exit;
     end;
 
-    if TMapGameRules.MissileStepTooHigh(thing) then
+    if TMapGameRules.MissileStepTooHigh(AThing) then
     begin
       result := false;
       exit;
     end;
 
-    if thing.flags4_ex and MF4_EX_CANNOTDROPOFF <> 0 then
-      dropoffmargin := 0
+    if AThing.flags4_ex and MF4_EX_CANNOTDROPOFF <> 0 then
+      LDropoffmargin := 0
     else
     begin
       // JVAL: 20210210 - maxdropoffheight field
-      if thing.info.maxdropoffheight > 0 then
+      if AThing.info.maxdropoffheight > 0 then
       begin
-        dropoffmargin := thing.info.maxdropoffheight;
-        if dropoffmargin < 64 then
-          dropoffmargin := dropoffmargin * FRACUNIT;
+        LDropoffmargin := AThing.info.maxdropoffheight;
+        if LDropoffmargin < 64 then
+          LDropoffmargin := LDropoffmargin * FRACUNIT;
       end
       else
-        dropoffmargin := TMapGameRules.DropoffHeight;
+        LDropoffmargin := TMapGameRules.DropoffHeight;
     end;
 
     // JVAL: Version 204
     if G_PlayingEngineVersion >= VERSION204 then
-      if (thing.flags2_ex and MF2_EX_JUMPDOWN <> 0) and (TEngineRandomRoutines.N_Random > 20) then
-        dropoffmargin := dropoffmargin + TMapGameRules.JumpDownMargin;
+      if (AThing.flags2_ex and MF2_EX_JUMPDOWN <> 0) and (TEngineRandomRoutines.N_Random > 20) then
+        LDropoffmargin := LDropoffmargin + TMapGameRules.JumpDownMargin;
 
-    if (thing.flags and (MF_DROPOFF or MF_FLOAT) = 0) and
-       (TMapCheck.FloorZ - TMapCheck.DropOffZ > dropoffmargin) and
-       not TMapGameRules.IgnoresDropoff(thing) then
+    if (AThing.flags and (MF_DROPOFF or MF_FLOAT) = 0) and
+       (TMapCheck.FloorZ - TMapCheck.DropOffZ > LDropoffmargin) and
+       not TMapGameRules.IgnoresDropoff(AThing) then
     begin
       result := false;  // don't stand over a dropoff
       exit;
     end;
 
     // JVAL: Version 204
-    if TMapGameRules.CannotLeaveFloorPic(thing) and
-       ((TMapCheck.FloorPic <> Psubsector_t(thing.subsector).sector.floorpic) or
-         (TMapCheck.FloorZ - thing.z <> 0)) then
+    if TMapGameRules.CannotLeaveFloorPic(AThing) and
+       ((TMapCheck.FloorPic <> Psubsector_t(AThing.subsector).sector.floorpic) or
+         (TMapCheck.FloorZ - AThing.z <> 0)) then
     begin // must stay within a sector of a certain floor type
       result := false;
       exit;
@@ -1471,63 +1412,63 @@ begin
 
   // the move is ok,
   // so link the thing into its new position
-  oldfloorz := TSlopeRoutines.P_FloorHeight(thing.x, thing.y); // JVAL: Slopes
-  oldonfloorz := oldfloorz >= thing.z; // JVAL: Slopes
-  TMapUtilRoutines.P_UnsetThingPosition(thing);
+  LOldfloorz := TSlopeRoutines.P_FloorHeight(AThing.x, AThing.y); // JVAL: Slopes
+  LOldonfloorz := LOldfloorz >= AThing.z; // JVAL: Slopes
+  TMapUtilRoutines.P_UnsetThingPosition(AThing);
 
-  oldx := thing.x;
-  oldy := thing.y;
+  LOldx := AThing.x;
+  LOldy := AThing.y;
 
-  thing.floorz := TMapCheck.FloorZ;
-  thing.ceilingz := TMapCheck.CeilingZ;
+  AThing.floorz := TMapCheck.FloorZ;
+  AThing.ceilingz := TMapCheck.CeilingZ;
 
-  TMapGameRules.StoreFloorPic(thing);
-  thing.x := x;
-  thing.y := y;
+  TMapGameRules.StoreFloorPic(AThing);
+  AThing.x := AX;
+  AThing.y := AY;
 
-  TMapUtilRoutines.P_SetThingPosition(thing);
+  TMapUtilRoutines.P_SetThingPosition(AThing);
 
   // JVAL: Slopes
-  if Psubsector_t(thing.subsector).sector.renderflags and SRF_SLOPED <> 0 then
+  if Psubsector_t(AThing.subsector).sector.renderflags and SRF_SLOPED <> 0 then
   begin
-    p := thing.player;
-    if p = nil then
+    LP := AThing.player;
+    if not Assigned(LP) then
     begin
-      if thing.z < TMapCheck.FloorZ then
-        thing.z := TMapCheck.FloorZ;
+      if AThing.z < TMapCheck.FloorZ then
+        AThing.z := TMapCheck.FloorZ;
     end
     else
     begin
-      p.slopetics := SLOPECOUNTDOWN;
-      if oldonfloorz then
-        if oldfloorz > TMapCheck.FloorZ then
-          thing.momz := thing.momz + (TMapCheck.FloorZ - oldfloorz);
+      LP.slopetics := SLOPECOUNTDOWN;
+      if LOldonfloorz then
+        if LOldfloorz > TMapCheck.FloorZ then
+          AThing.momz := AThing.momz + (TMapCheck.FloorZ - LOldfloorz);
     end;
 
   end;
 
   // JVAL: Slopes - 3d Floors SOS -> Get right P_GetThingFloorType()
-  TMapGameRules.UpdateFloorClip(thing);
+  TMapGameRules.UpdateFloorClip(AThing);
 
   // if any special lines were hit, do the effect
-  if thing.flags and TMapGameRules.NoSpecHitFlags = 0 then
+  if AThing.flags and TMapGameRules.NoSpecHitFlags = 0 then
   begin
     while TMapCheck.NumSpecHit > 0 do
     begin
       // see if the line was crossed
       dec(TMapCheck.NumSpecHit);
-      ld := TMapCheck.SpecHit[TMapCheck.NumSpecHit];
-      side := TMapUtilRoutines.P_PointOnLineSide(thing.x, thing.y, ld);
-      oldside := TMapUtilRoutines.P_PointOnLineSide(oldx, oldy, ld);
-      if side <> oldside then
+      LLd := TMapCheck.SpecHit[TMapCheck.NumSpecHit];
+      LSide := TMapUtilRoutines.P_PointOnLineSide(AThing.x, AThing.y, LLd);
+      LOldside := TMapUtilRoutines.P_PointOnLineSide(LOldx, LOldy, LLd);
+      if LSide <> LOldside then
       begin
         // JVAL: Script Events
-        if ld.flags and ML_TRIGGERSCRIPTS <> 0 then
-          if thing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-            PS_EventCrossLine(thing, pDiff(ld, lines, SizeOf(line_t)), oldside);
+        if LLd.flags and ML_TRIGGERSCRIPTS <> 0 then
+          if AThing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
+            PS_EventCrossLine(AThing, pDiff(LLd, lines, SizeOf(line_t)), LOldside);
 
-        if ld.special <> 0 then
-          TMapGameRules.CrossSpecialLine(ld, oldside, thing);
+        if LLd.special <> 0 then
+          TMapGameRules.CrossSpecialLine(LLd, LOldside, AThing);
       end;
     end;
   end;
@@ -1547,33 +1488,33 @@ end;
 // and false will be returned.
 //
 //==============================================================================
-function P_ThingHeightClip(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_ThingHeightClip(AThing: Pmobj_t): boolean;
 var
-  onfloor: boolean;
+  LOnfloor: boolean;
 begin
-  onfloor := thing.z = thing.floorz;
+  LOnfloor := AThing.z = AThing.floorz;
 
-  P_CheckPosition(thing, thing.x, thing.y);
+  P_CheckPosition(AThing, AThing.x, AThing.y);
   // what about stranding a monster partially off an edge?
 
-  thing.floorz := TMapCheck.FloorZ;
-  thing.ceilingz := TMapCheck.CeilingZ;
-  TMapGameRules.StoreFloorPic(thing);
+  AThing.floorz := TMapCheck.FloorZ;
+  AThing.ceilingz := TMapCheck.CeilingZ;
+  TMapGameRules.StoreFloorPic(AThing);
 
-  if onfloor then
+  if LOnfloor then
   begin
     // walking monsters rise and fall with the floor
-    if TMapGameRules.SnapsToFloor(thing) then
-      thing.z := thing.floorz;
+    if TMapGameRules.SnapsToFloor(AThing) then
+      AThing.z := AThing.floorz;
   end
   else
   begin
     // don't adjust a floating monster unless forced to
-    if thing.z + thing.height > thing.ceilingz then
-      thing.z := thing.ceilingz - thing.height;
+    if AThing.z + AThing.height > AThing.ceilingz then
+      AThing.z := AThing.ceilingz - AThing.height;
   end;
 
-  result := thing.ceilingz - thing.floorz >= thing.height;
+  result := AThing.ceilingz - AThing.floorz >= AThing.height;
 end;
 
 //
@@ -1589,54 +1530,54 @@ end;
 // so that the next move will slide along the wall.
 //
 //==============================================================================
-procedure P_HitSlideLine(ld: Pline_t);
+class procedure TMapBaseRoutines.P_HitSlideLine(ALd: Pline_t);
 var
-  side: integer;
-  lineangle: angle_t;
-  moveangle: angle_t;
-  deltaangle: angle_t;
-  movelen: fixed_t;
-  newlen: fixed_t;
+  LSide: integer;
+  LLineangle: angle_t;
+  LMoveangle: angle_t;
+  LDeltaangle: angle_t;
+  LMovelen: fixed_t;
+  LNewlen: fixed_t;
 begin
-  if ld.slopetype = ST_HORIZONTAL then
+  if ALd.slopetype = ST_HORIZONTAL then
   begin
     TMapSlide.YMove := 0;
     exit;
   end;
 
-  if ld.slopetype = ST_VERTICAL then
+  if ALd.slopetype = ST_VERTICAL then
   begin
     TMapSlide.XMove := 0;
     exit;
   end;
 
-  side := TMapUtilRoutines.P_PointOnLineSide(TMapSlide.Mobj.x, TMapSlide.Mobj.y, ld);
+  LSide := TMapUtilRoutines.P_PointOnLineSide(TMapSlide.Mobj.x, TMapSlide.Mobj.y, ALd);
 
-  lineangle := TRendererMain.R_PointToAngle2(0, 0, ld.dx, ld.dy);
+  LLineangle := TRendererMain.R_PointToAngle2(0, 0, ALd.dx, ALd.dy);
 
-  if side = 1 then
-    lineangle := lineangle + ANG180;
+  if LSide = 1 then
+    LLineangle := LLineangle + ANG180;
 
-  moveangle := TRendererMain.R_PointToAngle2(0, 0, TMapSlide.XMove, TMapSlide.YMove);
-  deltaangle := moveangle - lineangle;
+  LMoveangle := TRendererMain.R_PointToAngle2(0, 0, TMapSlide.XMove, TMapSlide.YMove);
+  LDeltaangle := LMoveangle - LLineangle;
 
-  if deltaangle > ANG180 then
-    deltaangle := deltaangle + ANG180;
+  if LDeltaangle > ANG180 then
+    LDeltaangle := LDeltaangle + ANG180;
     //  I_Error ("SlideLine: ang>ANG180");
 
 {$IFDEF FPC}
-  lineangle := _SHRW(lineangle, ANGLETOFINESHIFT);
-  deltaangle := _SHRW(deltaangle, ANGLETOFINESHIFT);
+  LLineangle := _SHRW(LLineangle, ANGLETOFINESHIFT);
+  LDeltaangle := _SHRW(LDeltaangle, ANGLETOFINESHIFT);
 {$ELSE}
-  lineangle := lineangle shr ANGLETOFINESHIFT;
-  deltaangle := deltaangle shr ANGLETOFINESHIFT;
+  LLineangle := LLineangle shr ANGLETOFINESHIFT;
+  LDeltaangle := LDeltaangle shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  movelen := TMapUtilRoutines.P_AproxDistance(TMapSlide.XMove, TMapSlide.YMove);
-  newlen := TEngineFixedRoutines.FixedMul(movelen, finecosine[deltaangle]);
+  LMovelen := TMapUtilRoutines.P_AproxDistance(TMapSlide.XMove, TMapSlide.YMove);
+  LNewlen := TEngineFixedRoutines.FixedMul(LMovelen, finecosine[LDeltaangle]);
 
-  TMapSlide.XMove := TEngineFixedRoutines.FixedMul(newlen, finecosine[lineangle]);
-  TMapSlide.YMove := TEngineFixedRoutines.FixedMul(newlen, finesine[lineangle]);
+  TMapSlide.XMove := TEngineFixedRoutines.FixedMul(LNewlen, finecosine[LLineangle]);
+  TMapSlide.YMove := TEngineFixedRoutines.FixedMul(LNewlen, finesine[LLineangle]);
 end;
 
 //==============================================================================
@@ -1644,31 +1585,31 @@ end;
 // PTR_SlideTraverse
 //
 //==============================================================================
-function PTR_SlideTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_SlideTraverse(AIntr: Pintercept_t): boolean;
 var
-  li: Pline_t;
-  margin: integer;
+  LLi: Pline_t;
+  LMargin: integer;
 
   procedure isblocking;
   begin
     // the line does block movement,
     // see if it is closer than best so far
-    if intr.frac < TMapSlide.BestFrac then
+    if AIntr.frac < TMapSlide.BestFrac then
     begin
-      TMapSlide.BestFrac := intr.frac;
-      TMapSlide.BestLine := li;
+      TMapSlide.BestFrac := AIntr.frac;
+      TMapSlide.BestLine := LLi;
     end;
   end;
 
 begin
-  if not intr.isaline then
+  if not AIntr.isaline then
     I_Error('PTR_SlideTraverse(): not a line?');
 
-  li := intr.d.line;
+  LLi := AIntr.d.line;
 
-  if li.flags and ML_TWOSIDED = 0 then
+  if LLi.flags and ML_TWOSIDED = 0 then
   begin
-    if TMapUtilRoutines.P_PointOnLineSide(TMapSlide.Mobj.x, TMapSlide.Mobj.y, li) <> 0 then
+    if TMapUtilRoutines.P_PointOnLineSide(TMapSlide.Mobj.x, TMapSlide.Mobj.y, LLi) <> 0 then
     begin
       // don't hit the back side
       result := true;
@@ -1680,7 +1621,7 @@ begin
   end;
 
   // set openrange, opentop, openbottom
-  TMapUtilRoutines.P_LineOpening(li, true);
+  TMapUtilRoutines.P_LineOpening(LLi, true);
 
   if openrange < TMapSlide.Mobj.height then
   begin
@@ -1697,20 +1638,20 @@ begin
   end;
 
   if TMapSlide.Mobj.flags4_ex and MF4_EX_CANNOTSTEP <> 0 then
-    margin := 0
+    LMargin := 0
   else
   begin
-    margin := TMapGameRules.SlideStepMargin;
+    LMargin := TMapGameRules.SlideStepMargin;
     if G_PlayingEngineVersion >= VERSION207 then
       if TMapSlide.Mobj.info.maxstepheight > 0 then
       begin
-        margin := TMapSlide.Mobj.info.maxstepheight;
-        if margin < 64 then
-          margin := margin * FRACUNIT
+        LMargin := TMapSlide.Mobj.info.maxstepheight;
+        if LMargin < 64 then
+          LMargin := LMargin * FRACUNIT
       end;
   end;
 
-  if openbottom - TMapSlide.Mobj.z > margin then
+  if openbottom - TMapSlide.Mobj.z > LMargin then
   begin
     isblocking; // too big a step up
     result := false; // stop
@@ -1732,66 +1673,66 @@ end;
 // This is a kludgy mess.
 //
 //==============================================================================
-procedure P_SlideMove(mo: Pmobj_t);
+class procedure TMapBaseRoutines.P_SlideMove(AMo: Pmobj_t);
 var
-  leadx: fixed_t;
-  leady: fixed_t;
-  trailx: fixed_t;
-  traily: fixed_t;
-  newx: fixed_t;
-  newy: fixed_t;
-  hitcount: integer;
+  LLeadx: fixed_t;
+  LLeady: fixed_t;
+  LTrailx: fixed_t;
+  LTraily: fixed_t;
+  LNewx: fixed_t;
+  LNewy: fixed_t;
+  LHitcount: integer;
 
   procedure stairstep;
   begin
-    if not P_TryMove(mo, mo.x, mo.y + mo.momy) then
-      P_TryMove(mo, mo.x + mo.momx, mo.y);
+    if not P_TryMove(AMo, AMo.x, AMo.y + AMo.momy) then
+      P_TryMove(AMo, AMo.x + AMo.momx, AMo.y);
   end;
 
 begin
-  TMapSlide.Mobj := mo;
-  hitcount := 0;
+  TMapSlide.Mobj := AMo;
+  LHitcount := 0;
 
   repeat
-    inc(hitcount);
+    inc(LHitcount);
 
-    if hitcount = 3 then
+    if LHitcount = 3 then
     begin
       stairstep;
       exit;  // don't loop forever
     end;
 
     // trace along the three leading corners
-    if mo.momx > 0 then
+    if AMo.momx > 0 then
     begin
-      leadx := mo.x + mo.radius;
-      trailx := mo.x - mo.radius;
+      LLeadx := AMo.x + AMo.radius;
+      LTrailx := AMo.x - AMo.radius;
     end
     else
     begin
-      leadx := mo.x - mo.radius;
-      trailx := mo.x + mo.radius;
+      LLeadx := AMo.x - AMo.radius;
+      LTrailx := AMo.x + AMo.radius;
     end;
 
-    if mo.momy > 0 then
+    if AMo.momy > 0 then
     begin
-      leady := mo.y + mo.radius;
-      traily := mo.y - mo.radius;
+      LLeady := AMo.y + AMo.radius;
+      LTraily := AMo.y - AMo.radius;
     end
     else
     begin
-      leady := mo.y - mo.radius;
-      traily := mo.y + mo.radius;
+      LLeady := AMo.y - AMo.radius;
+      LTraily := AMo.y + AMo.radius;
     end;
 
     TMapSlide.BestFrac := FRACUNIT + 1;
 
-    TMapUtilRoutines.P_PathTraverse(leadx, leady, leadx + mo.momx, leady + mo.momy,
-      PT_ADDLINES, PTR_SlideTraverse);
-    TMapUtilRoutines.P_PathTraverse(trailx, leady, trailx + mo.momx, leady + mo.momy,
-      PT_ADDLINES, PTR_SlideTraverse);
-    TMapUtilRoutines.P_PathTraverse(leadx, traily, leadx + mo.momx, traily + mo.momy,
-      PT_ADDLINES, PTR_SlideTraverse);
+    TMapUtilRoutines.P_PathTraverse(LLeadx, LLeady, LLeadx + AMo.momx, LLeady + AMo.momy,
+      PT_ADDLINES, TMapBaseRoutines.PTR_SlideTraverse);
+    TMapUtilRoutines.P_PathTraverse(LTrailx, LLeady, LTrailx + AMo.momx, LLeady + AMo.momy,
+      PT_ADDLINES, TMapBaseRoutines.PTR_SlideTraverse);
+    TMapUtilRoutines.P_PathTraverse(LLeadx, LTraily, LLeadx + AMo.momx, LTraily + AMo.momy,
+      PT_ADDLINES, TMapBaseRoutines.PTR_SlideTraverse);
 
     // move up to the wall
     if TMapSlide.BestFrac = FRACUNIT + 1 then
@@ -1805,10 +1746,10 @@ begin
     TMapSlide.BestFrac := TMapSlide.BestFrac - $800;
     if TMapSlide.BestFrac > 0 then
     begin
-      newx := TEngineFixedRoutines.FixedMul(mo.momx, TMapSlide.BestFrac);
-      newy := TEngineFixedRoutines.FixedMul(mo.momy, TMapSlide.BestFrac);
+      LNewx := TEngineFixedRoutines.FixedMul(AMo.momx, TMapSlide.BestFrac);
+      LNewy := TEngineFixedRoutines.FixedMul(AMo.momy, TMapSlide.BestFrac);
 
-      if not P_TryMove(mo, mo.x + newx, mo.y + newy) then
+      if not P_TryMove(AMo, AMo.x + LNewx, AMo.y + LNewy) then
       begin
         stairstep;
         exit;
@@ -1825,15 +1766,15 @@ begin
     if TMapSlide.BestFrac <= 0 then
       exit;
 
-    TMapSlide.XMove := TEngineFixedRoutines.FixedMul(mo.momx, TMapSlide.BestFrac);
-    TMapSlide.YMove := TEngineFixedRoutines.FixedMul(mo.momy, TMapSlide.BestFrac);
+    TMapSlide.XMove := TEngineFixedRoutines.FixedMul(AMo.momx, TMapSlide.BestFrac);
+    TMapSlide.YMove := TEngineFixedRoutines.FixedMul(AMo.momy, TMapSlide.BestFrac);
 
-    P_HitSlideLine(TMapSlide.BestLine);  // clip the moves
+    TMapBaseRoutines.P_HitSlideLine(TMapSlide.BestLine);  // clip the moves
 
-    mo.momx := TMapSlide.XMove;
-    mo.momy := TMapSlide.YMove;
+    AMo.momx := TMapSlide.XMove;
+    AMo.momy := TMapSlide.YMove;
 
-  until P_TryMove(mo, mo.x + TMapSlide.XMove, mo.y + TMapSlide.YMove);
+  until P_TryMove(AMo, AMo.x + TMapSlide.XMove, AMo.y + TMapSlide.YMove);
 
 end;
 
@@ -1850,26 +1791,26 @@ end;
 // Sets linetaget and TMapAim.AimSlope when a target is aimed at.
 //
 //==============================================================================
-function PTR_AimTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_AimTraverse(AIntr: Pintercept_t): boolean;
 var
-  li: Pline_t;
-  th: Pmobj_t;
-  slope: fixed_t;
-  thingtopslope: fixed_t;
-  thingbottomslope: fixed_t;
-  dist: fixed_t;
+  LLi: Pline_t;
+  LTh: Pmobj_t;
+  LSlope: fixed_t;
+  LThingtopslope: fixed_t;
+  LThingbottomslope: fixed_t;
+  LDist: fixed_t;
 begin
-  if intr.isaline then
+  if AIntr.isaline then
   begin
-    li := intr.d.line;
+    LLi := AIntr.d.line;
 
-    if li.flags and ML_TWOSIDED = 0 then
+    if LLi.flags and ML_TWOSIDED = 0 then
     begin
       result := false; // stop
       exit;
     end;
 
-    if li.backsector = nil then
+    if not Assigned(LLi.backsector) then
     begin
       result := false; // stop
       exit;
@@ -1878,7 +1819,7 @@ begin
     // Crosses a two sided line.
     // A two sided line will restrict
     // the possible target ranges.
-    TMapUtilRoutines.P_LineOpening(li, false); // JVAL: 3dFloors We do not aim at the side of the midsec
+    TMapUtilRoutines.P_LineOpening(LLi, false); // JVAL: 3dFloors We do not aim at the side of the midsec
 
     if openbottom >= opentop then
     begin
@@ -1886,20 +1827,20 @@ begin
       exit;
     end;
 
-    dist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, intr.frac);
+    LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
 
-    if li.frontsector.floorheight <> li.backsector.floorheight then
+    if LLi.frontsector.floorheight <> LLi.backsector.floorheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(openbottom - TMapAim.ShootZ, dist);
-      if slope > TMapAim.BottomSlope then
-        TMapAim.BottomSlope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(openbottom - TMapAim.ShootZ, LDist);
+      if LSlope > TMapAim.BottomSlope then
+        TMapAim.BottomSlope := LSlope;
     end;
 
-    if li.frontsector.ceilingheight <> li.backsector.ceilingheight then
+    if LLi.frontsector.ceilingheight <> LLi.backsector.ceilingheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(opentop - TMapAim.ShootZ, dist);
-      if slope < TMapAim.TopSlope then
-        TMapAim.TopSlope := slope;
+      LSlope := TEngineFixedRoutines.FixedDiv(opentop - TMapAim.ShootZ, LDist);
+      if LSlope < TMapAim.TopSlope then
+        TMapAim.TopSlope := LSlope;
     end;
 
     if TMapAim.TopSlope <= TMapAim.BottomSlope then
@@ -1913,14 +1854,14 @@ begin
   end;
 
   // shoot a thing
-  th := intr.d.thing;
-  if th = TMapAim.ShootThing then
+  LTh := AIntr.d.thing;
+  if LTh = TMapAim.ShootThing then
   begin
     result := true;  // can't shoot self
     exit;
   end;
 
-  if th.flags and MF_SHOOTABLE = 0 then
+  if LTh.flags and MF_SHOOTABLE = 0 then
   begin
     result := true; // corpse or something
     exit;
@@ -1928,52 +1869,52 @@ begin
 
   // killough 7/19/98, 8/2/98:
   // friends don't aim at friends (except players), at least not first
-  if (th.flags2_ex and TMapAim.ShootThing.flags2_ex and TMapAim.AimFlagsMask2Ex <> 0) and (th.player = nil) then
+  if (LTh.flags2_ex and TMapAim.ShootThing.flags2_ex and TMapAim.AimFlagsMask2Ex <> 0) and (not Assigned(LTh.player)) then
   begin
     result := true; // corpse or something
     exit;
   end;
 
   // JVAL: 20210210 - MF3_EX_NOTAUTOAIMED flag
-  if th.flags3_ex and MF3_EX_NOTAUTOAIMED <> 0 then
+  if LTh.flags3_ex and MF3_EX_NOTAUTOAIMED <> 0 then
   begin
     result := true; // Do not subject actor to autoaim
     exit;
   end;
 
-  if TMapGameRules.SkipsAimAt(th) then
+  if TMapGameRules.SkipsAimAt(LTh) then
   begin
     result := true;
     exit;
   end;
 
   // check angles to see if the thing can be aimed at
-  dist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, intr.frac);
-  thingtopslope := TEngineFixedRoutines.FixedDiv(th.z + th.height - TMapAim.ShootZ, dist);
+  LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
+  LThingtopslope := TEngineFixedRoutines.FixedDiv(LTh.z + LTh.height - TMapAim.ShootZ, LDist);
 
-  if thingtopslope < TMapAim.BottomSlope then
+  if LThingtopslope < TMapAim.BottomSlope then
   begin
     result := true; // shot over the thing
     exit;
   end;
 
-  thingbottomslope := TEngineFixedRoutines.FixedDiv(th.z - TMapAim.ShootZ, dist);
+  LThingbottomslope := TEngineFixedRoutines.FixedDiv(LTh.z - TMapAim.ShootZ, LDist);
 
-  if thingbottomslope > TMapAim.TopSlope then
+  if LThingbottomslope > TMapAim.TopSlope then
   begin
     result := true; // shot under the thing
     exit;
   end;
 
   // this thing can be hit!
-  if thingtopslope > TMapAim.TopSlope then
-    thingtopslope := TMapAim.TopSlope;
+  if LThingtopslope > TMapAim.TopSlope then
+    LThingtopslope := TMapAim.TopSlope;
 
-  if thingbottomslope < TMapAim.BottomSlope then
-    thingbottomslope := TMapAim.BottomSlope;
+  if LThingbottomslope < TMapAim.BottomSlope then
+    LThingbottomslope := TMapAim.BottomSlope;
 
-  TMapAim.AimSlope := (thingtopslope + thingbottomslope) div 2;
-  TMapAim.LineTarget := th;
+  TMapAim.AimSlope := (LThingtopslope + LThingbottomslope) div 2;
+  TMapAim.LineTarget := LTh;
 
   result := false; // don't go any farther
 end;
@@ -1983,62 +1924,62 @@ end;
 // PTR_ShootTraverse
 //
 //==============================================================================
-function PTR_ShootTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_ShootTraverse(AIntr: Pintercept_t): boolean;
 var
-  x: fixed_t;
-  y: fixed_t;
-  z: fixed_t;
-  frac: fixed_t;
-  li: Pline_t;
-  th: Pmobj_t;
-  slope: fixed_t;
-  dist: fixed_t;
-  thingtopslope: fixed_t;
-  thingbottomslope: fixed_t;
-  mid: Psector_t;  // JVAL: 3d Floors
-  midn: integer;
+  LX: fixed_t;
+  LY: fixed_t;
+  LZ: fixed_t;
+  LFrac: fixed_t;
+  LLi: Pline_t;
+  LTh: Pmobj_t;
+  LSlope: fixed_t;
+  LDist: fixed_t;
+  LThingtopslope: fixed_t;
+  LThingbottomslope: fixed_t;
+  LMid: Psector_t;  // JVAL: 3d Floors
+  LMidn: integer;
 
-  function hitline(const check3dfloors: boolean): boolean;
+  function hitline(const ACheck3dfloors: boolean): boolean;
   var
-    zoffs: fixed_t;
-    midfront: Psector_t;
-    midback: Psector_t;
-    ok: boolean;
+    LZoffs: fixed_t;
+    LMidfront: Psector_t;
+    LMidback: Psector_t;
+    LOk: boolean;
   begin
-    if check3dfloors then
+    if ACheck3dfloors then
     begin
       // JVAL: 3d Floors
-      if li.frontsector.midsec >= 0 then
-        midfront := @sectors[li.frontsector.midsec]
+      if LLi.frontsector.midsec >= 0 then
+        LMidfront := @sectors[LLi.frontsector.midsec]
       else
-        midfront := nil;
+        LMidfront := nil;
 
-      if li.backsector.midsec >= 0 then
-        midback := @sectors[li.backsector.midsec]
+      if LLi.backsector.midsec >= 0 then
+        LMidback := @sectors[LLi.backsector.midsec]
       else
-        midback := nil;
+        LMidback := nil;
 
-      if (midfront <> nil) or (midback <> nil) then
+      if (Assigned(LMidfront)) or (Assigned(LMidback)) then
       begin
-        if midfront = nil then
+        if not Assigned(LMidfront) then
         begin
-          midfront := midback;
-          midback := nil;
+          LMidfront := LMidback;
+          LMidback := nil;
         end;
-        ok := true;
-        if (TEngineFixedRoutines.FixedDiv(midfront.ceilingheight - TMapAim.ShootZ, dist) <= TMapAim.AimSlope) or
-           (TEngineFixedRoutines.FixedDiv(midfront.floorheight - TMapAim.ShootZ, dist) >= TMapAim.AimSlope) then
+        LOk := true;
+        if (TEngineFixedRoutines.FixedDiv(LMidfront.ceilingheight - TMapAim.ShootZ, LDist) <= TMapAim.AimSlope) or
+           (TEngineFixedRoutines.FixedDiv(LMidfront.floorheight - TMapAim.ShootZ, LDist) >= TMapAim.AimSlope) then
         else
-          ok := false;
-        if midback <> nil then
+          LOk := false;
+        if Assigned(LMidback) then
         begin
-          if (TEngineFixedRoutines.FixedDiv(midback.ceilingheight - TMapAim.ShootZ, dist) <= TMapAim.AimSlope) or
-             (TEngineFixedRoutines.FixedDiv(midback.floorheight - TMapAim.ShootZ, dist) >= TMapAim.AimSlope) then
-            ok := true
+          if (TEngineFixedRoutines.FixedDiv(LMidback.ceilingheight - TMapAim.ShootZ, LDist) <= TMapAim.AimSlope) or
+             (TEngineFixedRoutines.FixedDiv(LMidback.floorheight - TMapAim.ShootZ, LDist) >= TMapAim.AimSlope) then
+            LOk := true
           else
-            ok := false;
+            LOk := false;
         end;
-        if ok then
+        if LOk then
         begin
           result := true;
           exit;
@@ -2048,24 +1989,24 @@ var
 
     // hit line
     // position a bit closer
-    frac := intr.frac - TEngineFixedRoutines.FixedDiv(4 * FRACUNIT, TMapAim.AttackRange);
-    x := trace.x + TEngineFixedRoutines.FixedMul(trace.dx, frac);
-    y := trace.y + TEngineFixedRoutines.FixedMul(trace.dy, frac);
-    z := TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(TMapAim.AimSlope, TEngineFixedRoutines.FixedMul(frac, TMapAim.AttackRange));
+    LFrac := AIntr.frac - TEngineFixedRoutines.FixedDiv(4 * FRACUNIT, TMapAim.AttackRange);
+    LX := trace.x + TEngineFixedRoutines.FixedMul(trace.dx, LFrac);
+    LY := trace.y + TEngineFixedRoutines.FixedMul(trace.dy, LFrac);
+    LZ := TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(TMapAim.AimSlope, TEngineFixedRoutines.FixedMul(LFrac, TMapAim.AttackRange));
 
-    if li.frontsector.ceilingpic = skyflatnum then
+    if LLi.frontsector.ceilingpic = skyflatnum then
     begin
       // don't shoot the sky!
-      if z > li.frontsector.ceilingheight then
+      if LZ > LLi.frontsector.ceilingheight then
       begin
         result := false;
         exit;
       end;
 
       // it's a sky hack wall
-      if (li.backsector <> nil) and (li.backsector.ceilingpic = skyflatnum) then
+      if (Assigned(LLi.backsector)) and (LLi.backsector.ceilingpic = skyflatnum) then
       begin
-        if li.backsector.ceilingheight < z then
+        if LLi.backsector.ceilingheight < LZ then
         begin
           result := false;
           exit;
@@ -2076,10 +2017,10 @@ var
         if G_NeedsCompatibilityMode = TMapGameRules.SkyHackPuffInCompatibility then
         begin
           TEngineRandomRoutines.P_SaveRandom;
-          zoffs := (li.backsector.ceilingheight - z) * TEngineRandomRoutines.P_Random div 256;
-          if zoffs > dist div 2 then
-            zoffs := dist div 2;
-          TMobjBaseRoutines.P_SpawnPuff(x, y, z + zoffs);
+          LZoffs := (LLi.backsector.ceilingheight - LZ) * TEngineRandomRoutines.P_Random div 256;
+          if LZoffs > LDist div 2 then
+            LZoffs := LDist div 2;
+          TMobjBaseRoutines.P_SpawnPuff(LX, LY, LZ + LZoffs);
           TEngineRandomRoutines.P_RestoreRandom;
           result := false;
           exit;
@@ -2092,55 +2033,55 @@ var
       end;
     end;
     // Spawn bullet puffs.
-    TMapGameRules.SpawnWallPuff(x, y, z);
+    TMapGameRules.SpawnWallPuff(LX, LY, LZ);
 
     // don't go any farther
     result := false;
   end;
 
 begin
-  if intr.isaline then
+  if AIntr.isaline then
   begin
-    li := intr.d.line;
+    LLi := AIntr.d.line;
 
-    if li.flags and ML_TRIGGERSCRIPTS <> 0 then
+    if LLi.flags and ML_TRIGGERSCRIPTS <> 0 then
       if TMapAim.ShootThing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-        PS_EventShootLine(TMapAim.ShootThing, pDiff(li, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(TMapAim.ShootThing.x, TMapAim.ShootThing.y, li));
+        PS_EventShootLine(TMapAim.ShootThing, pDiff(LLi, lines, SizeOf(line_t)), TMapUtilRoutines.P_PointOnLineSide(TMapAim.ShootThing.x, TMapAim.ShootThing.y, LLi));
 
-    if li.special <> 0 then
-      TMapGameRules.ShootSpecialLine(TMapAim.ShootThing, li);
+    if LLi.special <> 0 then
+      TMapGameRules.ShootSpecialLine(TMapAim.ShootThing, LLi);
 
-    if li.flags and ML_TWOSIDED = 0 then
+    if LLi.flags and ML_TWOSIDED = 0 then
     begin
       result := hitline(false);
       exit;
     end;
 
-    if li.backsector = nil then
+    if not Assigned(LLi.backsector) then
     begin
       result := hitline(false);
       exit;
     end;
 
     // crosses a two sided line
-    TMapUtilRoutines.P_LineOpening(li, false);
+    TMapUtilRoutines.P_LineOpening(LLi, false);
 
-    dist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, intr.frac);
+    LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
 
-    if li.frontsector.floorheight <> li.backsector.floorheight then
+    if LLi.frontsector.floorheight <> LLi.backsector.floorheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(openbottom - TMapAim.ShootZ, dist);
-      if slope > TMapAim.AimSlope then
+      LSlope := TEngineFixedRoutines.FixedDiv(openbottom - TMapAim.ShootZ, LDist);
+      if LSlope > TMapAim.AimSlope then
       begin
         result := hitline(true);
         exit;
       end;
     end;
 
-    if li.frontsector.ceilingheight <> li.backsector.ceilingheight then
+    if LLi.frontsector.ceilingheight <> LLi.backsector.ceilingheight then
     begin
-      slope := TEngineFixedRoutines.FixedDiv(opentop - TMapAim.ShootZ, dist);
-      if slope < TMapAim.AimSlope then
+      LSlope := TEngineFixedRoutines.FixedDiv(opentop - TMapAim.ShootZ, LDist);
+      if LSlope < TMapAim.AimSlope then
       begin
         result := hitline(true);
         exit;
@@ -2153,38 +2094,38 @@ begin
   end;
 
   // shoot a thing
-  th := intr.d.thing;
-  if th = TMapAim.ShootThing then
+  LTh := AIntr.d.thing;
+  if LTh = TMapAim.ShootThing then
   begin
     result := true; // can't shoot self
     exit;
   end;
 
-  if th.flags and MF_SHOOTABLE = 0 then
+  if LTh.flags and MF_SHOOTABLE = 0 then
   begin
     result := true; // corpse or something
     exit;
   end;
 
-  if TMapGameRules.ShotPassesThrough(th) then
+  if TMapGameRules.ShotPassesThrough(LTh) then
   begin
     result := true;
     exit;
   end;
 
   // check angles to see if the thing can be aimed at
-  dist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, intr.frac);
-  thingtopslope := TEngineFixedRoutines.FixedDiv(th.z + th.height - TMapAim.ShootZ, dist);
+  LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
+  LThingtopslope := TEngineFixedRoutines.FixedDiv(LTh.z + LTh.height - TMapAim.ShootZ, LDist);
 
-  if thingtopslope < TMapAim.AimSlope then
+  if LThingtopslope < TMapAim.AimSlope then
   begin
     result := true; // shot over the thing
     exit;
   end;
 
-  thingbottomslope := TEngineFixedRoutines.FixedDiv(th.z - TMapAim.ShootZ, dist);
+  LThingbottomslope := TEngineFixedRoutines.FixedDiv(LTh.z - TMapAim.ShootZ, LDist);
 
-  if thingbottomslope > TMapAim.AimSlope then
+  if LThingbottomslope > TMapAim.AimSlope then
   begin
     result := true; // shot under the thing
     exit;
@@ -2192,15 +2133,15 @@ begin
 
   // JVAL: 3d Floors
   // Can not shoot if in same subsector but different floor
-  if TMapAim.ShootThing.subsector = th.subsector then
+  if TMapAim.ShootThing.subsector = LTh.subsector then
   begin
-    midn := Psubsector_t(TMapAim.ShootThing.subsector).sector.midsec;
+    LMidn := Psubsector_t(TMapAim.ShootThing.subsector).sector.midsec;
 
-    if midn > -1 then
+    if LMidn > -1 then
     begin
-      mid := @sectors[midn];
-      if ((TMapAim.ShootZ <= mid.floorheight) and (th.z >= mid.ceilingheight)) or
-         ((th.z + th.height <= mid.floorheight) and (TMapAim.ShootZ >= mid.ceilingheight)) then
+      LMid := @sectors[LMidn];
+      if ((TMapAim.ShootZ <= LMid.floorheight) and (LTh.z >= LMid.ceilingheight)) or
+         ((LTh.z + LTh.height <= LMid.floorheight) and (TMapAim.ShootZ >= LMid.ceilingheight)) then
       begin
         result := false;
         exit;
@@ -2210,14 +2151,14 @@ begin
 
   // hit thing
   // position a bit closer
-  frac := intr.frac - TEngineFixedRoutines.FixedDiv(10 * FRACUNIT, TMapAim.AttackRange);
+  LFrac := AIntr.frac - TEngineFixedRoutines.FixedDiv(10 * FRACUNIT, TMapAim.AttackRange);
 
-  x := trace.x + TEngineFixedRoutines.FixedMul(trace.dx, frac);
-  y := trace.y + TEngineFixedRoutines.FixedMul(trace.dy, frac);
-  z := TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(TMapAim.AimSlope, TEngineFixedRoutines.FixedMul(frac, TMapAim.AttackRange));
+  LX := trace.x + TEngineFixedRoutines.FixedMul(trace.dx, LFrac);
+  LY := trace.y + TEngineFixedRoutines.FixedMul(trace.dy, LFrac);
+  LZ := TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(TMapAim.AimSlope, TEngineFixedRoutines.FixedMul(LFrac, TMapAim.AttackRange));
 
   // Puff or blood, and the damage: never goes any farther
-  result := TMapGameRules.ShotHitsThing(intr, th, x, y, z);
+  result := TMapGameRules.ShotHitsThing(AIntr, LTh, LX, LY, LZ);
 end;
 
 //==============================================================================
@@ -2225,38 +2166,38 @@ end;
 // P_AimLineAttack
 //
 //==============================================================================
-function P_AimLineAttack(t1: Pmobj_t; angle: angle_t; distance: fixed_t; mask2_ex: integer = 0): fixed_t;
+class function TMapBaseRoutines.P_AimLineAttack(AT1: Pmobj_t; AAngle: angle_t; ADistance: fixed_t; AMask2_ex: integer = 0): fixed_t;
 var
-  x2: fixed_t;
-  y2: fixed_t;
+  LX2: fixed_t;
+  LY2: fixed_t;
 begin
 {$IFDEF FPC}
-  angle := _SHRW(angle, ANGLETOFINESHIFT);
+  AAngle := _SHRW(AAngle, ANGLETOFINESHIFT);
 {$ELSE}
-  angle := angle shr ANGLETOFINESHIFT;
+  AAngle := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  TMapAim.ShootThing := t1;
+  TMapAim.ShootThing := AT1;
 
-  x2 := t1.x + TEngineFixedRoutines.FixedInt(distance) * finecosine[angle];
-  y2 := t1.y + TEngineFixedRoutines.FixedInt(distance) * finesine[angle];
-  TMapAim.ShootZ := TMapGameRules.AimOriginZ(t1);
+  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * finecosine[AAngle];
+  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * finesine[AAngle];
+  TMapAim.ShootZ := TMapGameRules.AimOriginZ(AT1);
 
   // can't shoot outside view angles
   TMapAim.TopSlope := (100 * FRACUNIT) div 160;
   TMapAim.BottomSlope := -TMapAim.TopSlope; // JVAL
 
-  TMapAim.AttackRange := distance;
+  TMapAim.AttackRange := ADistance;
   TMapAim.LineTarget := nil;
 
   // killough 8/2/98: prevent friends from aiming at friends
-  TMapAim.AimFlagsMask2Ex := mask2_ex;
+  TMapAim.AimFlagsMask2Ex := AMask2_ex;
 
-  TMapUtilRoutines.P_PathTraverse(t1.x, t1.y, x2, y2, PT_ADDLINES or PT_ADDTHINGS, PTR_AimTraverse);
+  TMapUtilRoutines.P_PathTraverse(AT1.x, AT1.y, LX2, LY2, PT_ADDLINES or PT_ADDTHINGS, TMapBaseRoutines.PTR_AimTraverse);
 
-  if TMapAim.LineTarget <> nil then
+  if Assigned(TMapAim.LineTarget) then
     result := TMapAim.AimSlope
   else
-    result := TMapGameRules.NoTargetSlope(t1);
+    result := TMapGameRules.NoTargetSlope(AT1);
 end;
 
 //==============================================================================
@@ -2266,27 +2207,27 @@ end;
 // that will leave TMapAim.LineTarget set.
 //
 //==============================================================================
-procedure P_LineAttack(t1: Pmobj_t; angle: angle_t;
-  distance: fixed_t; slope: fixed_t; damage: integer);
+class procedure TMapBaseRoutines.P_LineAttack(AT1: Pmobj_t; AAngle: angle_t;
+  ADistance: fixed_t; ASlope: fixed_t; ADamage: integer);
 var
-  x2: fixed_t;
-  y2: fixed_t;
+  LX2: fixed_t;
+  LY2: fixed_t;
 begin
 {$IFDEF FPC}
-  angle := _SHRW(angle, ANGLETOFINESHIFT);
+  AAngle := _SHRW(AAngle, ANGLETOFINESHIFT);
 {$ELSE}
-  angle := angle shr ANGLETOFINESHIFT;
+  AAngle := AAngle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  TMapAim.ShootThing := t1;
-  TMapAim.Damage := damage;
-  x2 := t1.x + TEngineFixedRoutines.FixedInt(distance) * finecosine[angle];
-  y2 := t1.y + TEngineFixedRoutines.FixedInt(distance) * finesine[angle];
-  TMapAim.ShootZ := TMapGameRules.AttackOriginZ(t1);
-  TMapAim.AttackRange := distance;
-  TMapAim.AimSlope := slope;
+  TMapAim.ShootThing := AT1;
+  TMapAim.Damage := ADamage;
+  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * finecosine[AAngle];
+  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * finesine[AAngle];
+  TMapAim.ShootZ := TMapGameRules.AttackOriginZ(AT1);
+  TMapAim.AttackRange := ADistance;
+  TMapAim.AimSlope := ASlope;
 
-  if TMapUtilRoutines.P_PathTraverse(t1.x, t1.y, x2, y2, TMapGameRules.LineAttackFlags(damage), PTR_ShootTraverse) then
-    TMapGameRules.LineAttackMissed(t1, x2, y2, slope, distance);
+  if TMapUtilRoutines.P_PathTraverse(AT1.x, AT1.y, LX2, LY2, TMapGameRules.LineAttackFlags(ADamage), TMapBaseRoutines.PTR_ShootTraverse) then
+    TMapGameRules.LineAttackMissed(AT1, LX2, LY2, ASlope, ADistance);
 end;
 
 //
@@ -2297,21 +2238,21 @@ end;
 // PTR_UseTraverse
 //
 //==============================================================================
-function PTR_UseTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_UseTraverse(AIntr: Pintercept_t): boolean;
 var
-  side: integer;
-  li: Pline_t;
+  LSide: integer;
+  LLi: Pline_t;
 begin
-  side := TMapUtilRoutines.P_PointOnLineSide(TMapUse.Thing.x, TMapUse.Thing.y, intr.d.line);
-  li := intr.d.line;
+  LSide := TMapUtilRoutines.P_PointOnLineSide(TMapUse.Thing.x, TMapUse.Thing.y, AIntr.d.line);
+  LLi := AIntr.d.line;
 
-  if li.flags and ML_TRIGGERSCRIPTS <> 0 then
+  if LLi.flags and ML_TRIGGERSCRIPTS <> 0 then
     if TMapUse.Thing.flags2_ex and MF2_EX_DONTRUNSCRIPTS = 0 then
-      PS_EventUseLine(TMapUse.Thing, pDiff(li, lines, SizeOf(line_t)), side);
+      PS_EventUseLine(TMapUse.Thing, pDiff(LLi, lines, SizeOf(line_t)), LSide);
 
-  if li.special = 0 then
+  if LLi.special = 0 then
   begin
-    TMapUtilRoutines.P_LineOpening(li, true);
+    TMapUtilRoutines.P_LineOpening(LLi, true);
     if openrange <= 0 then
     begin
       TMapGameRules.UseBlockedByWall(TMapUse.Thing);
@@ -2325,7 +2266,7 @@ begin
     exit;
   end;
 
-  result := TMapGameRules.UseSpecialLine(TMapUse.Thing, li, side);
+  result := TMapGameRules.UseSpecialLine(TMapUse.Thing, LLi, LSide);
 end;
 
 //==============================================================================
@@ -2334,15 +2275,15 @@ end;
 // JVAL: mobjs interaction
 //
 //==============================================================================
-function PTR_UseThingTraverse(intr: Pintercept_t): boolean;
+class function TMapBaseRoutines.PTR_UseThingTraverse(AIntr: Pintercept_t): boolean;
 var
-  mobj: Pmobj_t;
-  p: Pplayer_t;
+  LMobj: Pmobj_t;
+  LP: Pplayer_t;
 begin
-  if intr.isaline then
-    if intr.d.line.flags and ML_TWOSIDED <> 0 then
+  if AIntr.isaline then
+    if AIntr.d.line.flags and ML_TWOSIDED <> 0 then
     begin
-      TMapUtilRoutines.P_LineOpening(intr.d.line, true);
+      TMapUtilRoutines.P_LineOpening(AIntr.d.line, true);
       if openrange <= 0 then
       begin
         // can't use through a wall
@@ -2359,35 +2300,35 @@ begin
       exit;
     end;
 
-  mobj := intr.d.thing;
-  if mobj.health <= 0 then
+  LMobj := AIntr.d.thing;
+  if LMobj.health <= 0 then
   begin
     result := true;
     exit;
   end;
-  if mobj.flags2_ex and MF2_EX_INTERACTIVE = 0 then
+  if LMobj.flags2_ex and MF2_EX_INTERACTIVE = 0 then
   begin
     result := true;
     exit;
   end;
-  if mobj.info.interactstate <= 0 then
+  if LMobj.info.interactstate <= 0 then
   begin
     result := true;
     exit;
   end;
   // Height.
-  if (TMapUse.Thing.z >= mobj.z + mobj.height) or
-     (TMapUse.Thing.z + TMapUse.Thing.height <= mobj.z) then
+  if (TMapUse.Thing.z >= LMobj.z + LMobj.height) or
+     (TMapUse.Thing.z + TMapUse.Thing.height <= LMobj.z) then
   begin
     result := true;
     exit;
   end;
-  mobj.target := TMapUse.Thing;
-  TMobjBaseRoutines.P_SetMobjState(mobj, statenum_t(mobj.info.interactstate));
-  p := TMapUse.Thing.player;
-  if p <> nil then
+  LMobj.target := TMapUse.Thing;
+  TMobjBaseRoutines.P_SetMobjState(LMobj, statenum_t(LMobj.info.interactstate));
+  LP := TMapUse.Thing.player;
+  if Assigned(LP) then
     if G_PlayingEngineVersion >= VERSION207 then
-      p.nextfire := TTickState.LevelTime + TICRATE div 2;
+      LP.nextfire := TTickState.LevelTime + TICRATE div 2;
   result := false;
 end;
 
@@ -2397,34 +2338,34 @@ end;
 // Looks for special lines in front of the player to activate.
 //
 //==============================================================================
-procedure P_UseLines(player: Pplayer_t);
+class procedure TMapBaseRoutines.P_UseLines(APlayer: Pplayer_t);
 var
-  angle: angle_t;
-  x1: fixed_t;
-  y1: fixed_t;
-  x2: fixed_t;
-  y2: fixed_t;
+  LAngle: angle_t;
+  LX1: fixed_t;
+  LY1: fixed_t;
+  LX2: fixed_t;
+  LY2: fixed_t;
 begin
-  TMapUse.Thing := player.mo;
+  TMapUse.Thing := APlayer.mo;
 
 {$IFDEF FPC}
-  angle := _SHRW(player.mo.angle, ANGLETOFINESHIFT);
+  LAngle := _SHRW(APlayer.mo.angle, ANGLETOFINESHIFT);
 {$ELSE}
-  angle := player.mo.angle shr ANGLETOFINESHIFT;
+  LAngle := APlayer.mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
 
-  x1 := player.mo.x;
-  y1 := player.mo.y;
+  LX1 := APlayer.mo.x;
+  LY1 := APlayer.mo.y;
 
   // JVAL: mobjs interaction!
-  x2 := x1 + USETHINGRANGEINT * finecosine[angle];
-  y2 := y1 + USETHINGRANGEINT * finesine[angle];
-  TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES or PT_ADDTHINGS, PTR_UseThingTraverse);
+  LX2 := LX1 + USETHINGRANGEINT * finecosine[LAngle];
+  LY2 := LY1 + USETHINGRANGEINT * finesine[LAngle];
+  TMapUtilRoutines.P_PathTraverse(LX1, LY1, LX2, LY2, PT_ADDLINES or PT_ADDTHINGS, TMapBaseRoutines.PTR_UseThingTraverse);
 
-  x2 := x1 + USERANGEINT * finecosine[angle];
-  y2 := y1 + USERANGEINT * finesine[angle];
+  LX2 := LX1 + USERANGEINT * finecosine[LAngle];
+  LY2 := LY1 + USERANGEINT * finesine[LAngle];
 
-  TMapUtilRoutines.P_PathTraverse(x1, y1, x2, y2, PT_ADDLINES, PTR_UseTraverse);
+  TMapUtilRoutines.P_PathTraverse(LX1, LY1, LX2, LY2, PT_ADDLINES, TMapBaseRoutines.PTR_UseTraverse);
 end;
 
 //
@@ -2437,41 +2378,41 @@ end;
 // that caused the explosion at "TMapBlast.Spot".
 //
 //==============================================================================
-function PIT_RadiusAttack(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_RadiusAttack(AThing: Pmobj_t): boolean;
 var
-  dx: fixed_t;
-  dy: fixed_t;
-  dist: fixed_t;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LDist: fixed_t;
 begin
-  if thing.flags and MF_SHOOTABLE = 0 then
+  if AThing.flags and MF_SHOOTABLE = 0 then
   begin
     result := true;
     exit;
   end;
 
-  if TCommonFriendActions.P_SplashImmune(thing, TMapBlast.Spot) then
+  if TCommonFriendActions.P_SplashImmune(AThing, TMapBlast.Spot) then
   begin
     result := true;
     exit;
   end;
 
   // The bosses of the game take no damage from concussion.
-  if TMapGameRules.IsConcussionProof(thing) then
+  if TMapGameRules.IsConcussionProof(AThing) then
   begin
     result := true;
     exit;
   end;
 
   // Other bosses
-  if thing.flags_ex and MF_EX_BOSS <> 0 then
+  if AThing.flags_ex and MF_EX_BOSS <> 0 then
   begin
     result := true;
     exit;
   end;
 
-  if thing.flags_ex and MF_EX_NORADIUSDMG <> 0 then
+  if AThing.flags_ex and MF_EX_NORADIUSDMG <> 0 then
   begin
-    if TMapBlast.Source <> nil then
+    if Assigned(TMapBlast.Source) then
     begin
       if TMapBlast.Source.flags4_ex and MF4_EX_FORCERADIUSDMG = 0 then
       begin
@@ -2486,33 +2427,33 @@ begin
     end;
   end;
 
-  if TMapGameRules.OutOfBlast(thing, TMapBlast.Spot, TMapBlast.Source) then
+  if TMapGameRules.OutOfBlast(AThing, TMapBlast.Spot, TMapBlast.Source) then
   begin
     result := true;
     exit;
   end;
 
-  if TMapBlast.Source <> nil then
+  if Assigned(TMapBlast.Source) then
   begin
     if TMapBlast.Source.flags3_ex and MF3_EX_FREEZEDAMAGE <> 0 then
-      if thing.flags3_ex and MF3_EX_NOFREEZEDAMAGE <> 0 then
+      if AThing.flags3_ex and MF3_EX_NOFREEZEDAMAGE <> 0 then
       begin
         result := true;
         exit;
       end;
 
     if TMapBlast.Source.flags3_ex and MF3_EX_FLAMEDAMAGE <> 0 then
-      if thing.flags3_ex and MF3_EX_NOFLAMEDAMAGE <> 0 then
+      if AThing.flags3_ex and MF3_EX_NOFLAMEDAMAGE <> 0 then
       begin
         result := true;
         exit;
       end;
 
-    if thing.player = nil then
+    if not Assigned(AThing.player) then
       if TMapBlast.Source.info.doomednum > 0 then
       begin
         if TMapBlast.Source.flags_ex and MF_EX_DONTHURTSPECIES <> 0 then
-          if Info_GetInheritance(thing.info) = Info_GetInheritance(TMapBlast.Source.info) then
+          if Info_GetInheritance(AThing.info) = Info_GetInheritance(TMapBlast.Source.info) then
           begin
             result := true;
             exit;
@@ -2520,28 +2461,28 @@ begin
       end;
   end;
 
-  dx := abs(thing.x - TMapBlast.Spot.x);
-  dy := abs(thing.y - TMapBlast.Spot.y);
+  LDx := abs(AThing.x - TMapBlast.Spot.x);
+  LDy := abs(AThing.y - TMapBlast.Spot.y);
 
-  if dx > dy then
-    dist := dx
+  if LDx > LDy then
+    LDist := LDx
   else
-    dist := dy;
-  dist := TEngineFixedRoutines.FixedInt(dist - thing.radius);
+    LDist := LDy;
+  LDist := TEngineFixedRoutines.FixedInt(LDist - AThing.radius);
 
-  if dist < 0 then
-    dist := 0;
+  if LDist < 0 then
+    LDist := 0;
 
-  if dist >= TMapBlast.Damage then
+  if LDist >= TMapBlast.Damage then
   begin
     result := true; // out of range
     exit;
   end;
 
-  if TSightRoutines.P_CheckSight(thing, TMapBlast.Spot) then
+  if TSightRoutines.P_CheckSight(AThing, TMapBlast.Spot) then
   begin
     // must be in direct path
-    TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapGameRules.BlastDamage(thing, TMapBlast.Damage, dist));
+    TInteractionRoutines.P_DamageMobj(AThing, TMapBlast.Spot, TMapBlast.Source, TMapGameRules.BlastDamage(AThing, TMapBlast.Damage, LDist));
   end;
 
   result := true;
@@ -2553,43 +2494,43 @@ end;
 // Source is the creature that caused the explosion at spot.
 //
 //==============================================================================
-procedure P_RadiusAttack(spot: Pmobj_t; source: Pmobj_t; const damage: integer;
-  const distance: integer = 0; const dmsource: boolean = true);
+class procedure TMapBaseRoutines.P_RadiusAttack(ASpot: Pmobj_t; ASource: Pmobj_t; const ADamage: integer;
+  const ADistance: integer = 0; const ADmsource: boolean = true);
 var
-  x: integer;
-  y: integer;
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  dist: fixed_t;
+  LX: integer;
+  LY: integer;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LDist: fixed_t;
 begin
-  dist := (damage + MAXRADIUS) * FRACUNIT;
+  LDist := (ADamage + MAXRADIUS) * FRACUNIT;
   if internalblockmapformat then
   begin
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(spot.y) + int64(dist) - int64(bmaporgy));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(spot.y) - int64(dist) - int64(bmaporgy));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(spot.x) + int64(dist) - int64(bmaporgx));
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(spot.x) - int64(dist) - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
   end
   else
   begin
-    yh := TEngineMapBlockRoutines.MapBlockInt(spot.y + dist - bmaporgy);
-    yl := TEngineMapBlockRoutines.MapBlockInt(spot.y - dist - bmaporgy);
-    xh := TEngineMapBlockRoutines.MapBlockInt(spot.x + dist - bmaporgx);
-    xl := TEngineMapBlockRoutines.MapBlockInt(spot.x - dist - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(ASpot.y + LDist - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(ASpot.y - LDist - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(ASpot.x + LDist - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(ASpot.x - LDist - bmaporgx);
   end;
 
-  TMapBlast.Spot := spot;
-  TMapBlast.Source := source;
-  TMapBlast.Damage := damage;
-  TMapGameRules.SetBlastExtent(distance, dmsource);
+  TMapBlast.Spot := ASpot;
+  TMapBlast.Source := ASource;
+  TMapBlast.Damage := ADamage;
+  TMapGameRules.SetBlastExtent(ADistance, ADmsource);
 
-  for y := yl to yh do
-    for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_RadiusAttack);
+  for LY := LYl to LYh do
+    for LX := LXl to LXh do
+      TMapUtilRoutines.P_BlockThingsIterator(LX, LY, TMapBaseRoutines.PIT_RadiusAttack);
 
-  TMapGameRules.AfterRadiusAttack(spot, dist);
+  TMapGameRules.AfterRadiusAttack(ASpot, LDist);
 end;
 
 //==============================================================================
@@ -2599,41 +2540,41 @@ end;
 // Source is the creature that caused the explosion at spot.
 //
 //==============================================================================
-procedure P_RadiusAttackEx(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
+class procedure TMapBaseRoutines.P_RadiusAttackEx(ASpot: Pmobj_t; ASource: Pmobj_t; const ADamage, ADistance: integer);
 var
-  x: integer;
-  y: integer;
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  dist: fixed_t;
+  LX: integer;
+  LY: integer;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LDist: fixed_t;
 begin
-  dist := distance * FRACUNIT;
+  LDist := ADistance * FRACUNIT;
   if internalblockmapformat then
   begin
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(spot.y) + int64(dist) - int64(bmaporgy));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(spot.y) - int64(dist) - int64(bmaporgy));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(spot.x) + int64(dist) - int64(bmaporgx));
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(spot.x) - int64(dist) - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
   end
   else
   begin
-    yh := TEngineMapBlockRoutines.MapBlockInt(spot.y + dist - bmaporgy);
-    yl := TEngineMapBlockRoutines.MapBlockInt(spot.y - dist - bmaporgy);
-    xh := TEngineMapBlockRoutines.MapBlockInt(spot.x + dist - bmaporgx);
-    xl := TEngineMapBlockRoutines.MapBlockInt(spot.x - dist - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(ASpot.y + LDist - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(ASpot.y - LDist - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(ASpot.x + LDist - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(ASpot.x - LDist - bmaporgx);
   end;
 
-  TMapBlast.Spot := spot;
-  TMapBlast.Source := source;
-  TMapBlast.Damage := damage;
+  TMapBlast.Spot := ASpot;
+  TMapBlast.Source := ASource;
+  TMapBlast.Damage := ADamage;
 
-  for y := yl to yh do
-    for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_RadiusAttack);
+  for LY := LYl to LYh do
+    for LX := LXl to LXh do
+      TMapUtilRoutines.P_BlockThingsIterator(LX, LY, TMapBaseRoutines.PIT_RadiusAttack);
 
-  TMapGameRules.AfterRadiusAttack(spot, dist);
+  TMapGameRules.AfterRadiusAttack(ASpot, LDist);
 end;
 
 //==============================================================================
@@ -2641,47 +2582,47 @@ end;
 // PIT_RadiusAttackPlayer
 //
 //==============================================================================
-function PIT_RadiusAttackPlayer(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_RadiusAttackPlayer(AThing: Pmobj_t): boolean;
 var
-  dx: fixed_t;
-  dy: fixed_t;
-  dist: fixed_t;
-  cl: fixed_t;
-  damage: integer;
+  LDx: fixed_t;
+  LDy: fixed_t;
+  LDist: fixed_t;
+  LCl: fixed_t;
+  LDamage: integer;
 begin
-  if thing.player = nil then
+  if not Assigned(AThing.player) then
   begin
     result := true;
     exit;
   end;
 
-  if TCommonFriendActions.P_SplashImmune(thing, TMapBlast.Spot) then
+  if TCommonFriendActions.P_SplashImmune(AThing, TMapBlast.Spot) then
   begin
     result := true;
     exit;
   end;
 
-  dx := abs(thing.x - TMapBlast.Spot.x);
-  dy := abs(thing.y - TMapBlast.Spot.y);
+  LDx := abs(AThing.x - TMapBlast.Spot.x);
+  LDy := abs(AThing.y - TMapBlast.Spot.y);
 
-  if dx > dy then
-    dist := dx
+  if LDx > LDy then
+    LDist := LDx
   else
-    dist := dy;
-  dist := TEngineFixedRoutines.FixedInt(dist - thing.radius);
+    LDist := LDy;
+  LDist := TEngineFixedRoutines.FixedInt(LDist - AThing.radius);
 
-  if dist < 0 then
-    dist := 0;
+  if LDist < 0 then
+    LDist := 0;
 
-  if dist >= TMapBlast.Radius then
+  if LDist >= TMapBlast.Radius then
   begin
     result := true; // out of range
     exit;
   end;
 
-  if thing.flags_ex and MF_EX_NORADIUSDMG <> 0 then
+  if AThing.flags_ex and MF_EX_NORADIUSDMG <> 0 then
   begin
-    if TMapBlast.Source <> nil then
+    if Assigned(TMapBlast.Source) then
     begin
       if TMapBlast.Source.flags4_ex and MF4_EX_FORCERADIUSDMG = 0 then
       begin
@@ -2697,31 +2638,31 @@ begin
   end;
 
   if TMapBlast.Source.flags3_ex and MF3_EX_FREEZEDAMAGE <> 0 then
-    if thing.flags3_ex and MF3_EX_NOFREEZEDAMAGE <> 0 then
+    if AThing.flags3_ex and MF3_EX_NOFREEZEDAMAGE <> 0 then
     begin
       result := true;
       exit;
     end;
 
   if TMapBlast.Source.flags3_ex and MF3_EX_FLAMEDAMAGE <> 0 then
-    if thing.flags3_ex and MF3_EX_NOFLAMEDAMAGE <> 0 then
+    if AThing.flags3_ex and MF3_EX_NOFLAMEDAMAGE <> 0 then
     begin
       result := true;
       exit;
     end;
 
-  if TSightRoutines.P_CheckSight(thing, TMapBlast.Spot) then
+  if TSightRoutines.P_CheckSight(AThing, TMapBlast.Spot) then
   begin
     // must be in direct path
     if TMapBlast.Radius = 0 then
-      TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, TMapBlast.Damage)
+      TInteractionRoutines.P_DamageMobj(AThing, TMapBlast.Spot, TMapBlast.Source, TMapBlast.Damage)
     else
     begin
-      cl := TEngineFixedRoutines.FixedDiv((TMapBlast.Radius - dist) * FRACUNIT, TMapBlast.Radius * FRACUNIT);
-      damage := TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(TMapBlast.Damage * FRACUNIT, cl));
-      if damage < 1 then
-        damage := 1;
-      TInteractionRoutines.P_DamageMobj(thing, TMapBlast.Spot, TMapBlast.Source, damage);
+      LCl := TEngineFixedRoutines.FixedDiv((TMapBlast.Radius - LDist) * FRACUNIT, TMapBlast.Radius * FRACUNIT);
+      LDamage := TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(TMapBlast.Damage * FRACUNIT, LCl));
+      if LDamage < 1 then
+        LDamage := 1;
+      TInteractionRoutines.P_DamageMobj(AThing, TMapBlast.Spot, TMapBlast.Source, LDamage);
     end;
   end;
 
@@ -2733,40 +2674,40 @@ end;
 // P_RadiusAttackPlayer
 //
 //==============================================================================
-procedure P_RadiusAttackPlayer(spot: Pmobj_t; source: Pmobj_t; const damage, distance: integer);
+class procedure TMapBaseRoutines.P_RadiusAttackPlayer(ASpot: Pmobj_t; ASource: Pmobj_t; const ADamage, ADistance: integer);
 var
-  x: integer;
-  y: integer;
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  dist: fixed_t;
+  LX: integer;
+  LY: integer;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LDist: fixed_t;
 begin
-  dist := distance * FRACUNIT;
+  LDist := ADistance * FRACUNIT;
   if internalblockmapformat then
   begin
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(spot.y) + int64(dist) - int64(bmaporgy));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(spot.y) - int64(dist) - int64(bmaporgy));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(spot.x) + int64(dist) - int64(bmaporgx));
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(spot.x) - int64(dist) - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
   end
   else
   begin
-    yh := TEngineMapBlockRoutines.MapBlockInt(spot.y + dist - bmaporgy);
-    yl := TEngineMapBlockRoutines.MapBlockInt(spot.y - dist - bmaporgy);
-    xh := TEngineMapBlockRoutines.MapBlockInt(spot.x + dist - bmaporgx);
-    xl := TEngineMapBlockRoutines.MapBlockInt(spot.x - dist - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(ASpot.y + LDist - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(ASpot.y - LDist - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(ASpot.x + LDist - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(ASpot.x - LDist - bmaporgx);
   end;
 
-  TMapBlast.Spot := spot;
-  TMapBlast.Source := source;
-  TMapBlast.Damage := damage;
-  TMapBlast.Radius := distance;
+  TMapBlast.Spot := ASpot;
+  TMapBlast.Source := ASource;
+  TMapBlast.Damage := ADamage;
+  TMapBlast.Radius := ADistance;
 
-  for y := yl to yh do
-    for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_RadiusAttackPlayer);
+  for LY := LYl to LYh do
+    for LX := LXl to LXh do
+      TMapUtilRoutines.P_BlockThingsIterator(LX, LY, TMapBaseRoutines.PIT_RadiusAttackPlayer);
 end;
 
 //
@@ -2788,9 +2729,9 @@ end;
 // PIT_ChangeSector
 //
 //==============================================================================
-function PIT_ChangeSector(thing: Pmobj_t): boolean;
+class function TMapBaseRoutines.PIT_ChangeSector(AThing: Pmobj_t): boolean;
 begin
-  if P_ThingHeightClip(thing) then
+  if P_ThingHeightClip(AThing) then
   begin
     // keep checking
     result := true;
@@ -2798,30 +2739,30 @@ begin
   end;
 
   // JVAL: 20200329 - New flag, can not be crushed by sector
-  if thing.flags3_ex and MF3_EX_NOCRUSH <> 0 then
+  if AThing.flags3_ex and MF3_EX_NOCRUSH <> 0 then
   begin
     result := true;
     exit;
   end;
 
   // crunch bodies to giblets
-  if TMapGameRules.IsCrushedBody(thing) then
+  if TMapGameRules.IsCrushedBody(AThing) then
   begin
-    result := TMapGameRules.CrunchBody(thing);
+    result := TMapGameRules.CrunchBody(AThing);
     exit;
   end;
 
   // crunch dropped items
-  if TMapGameRules.IsDroppedItem(thing) then
+  if TMapGameRules.IsDroppedItem(AThing) then
   begin
-    TMobjBaseRoutines.P_RemoveMobj(thing);
+    TMobjBaseRoutines.P_RemoveMobj(AThing);
 
     // keep checking
     result := true;
     exit;
   end;
 
-  if thing.flags and MF_SHOOTABLE = 0 then
+  if AThing.flags and MF_SHOOTABLE = 0 then
   begin
     // assume it is bloody gibs or something
     result := true;
@@ -2832,9 +2773,9 @@ begin
 
   if TMapCheck.CrushChange and (TTickState.LevelTime and 3 = 0) then
   begin
-    TInteractionRoutines.P_DamageMobj(thing, nil, nil, TMapGameRules.CrushDamage);
+    TInteractionRoutines.P_DamageMobj(AThing, nil, nil, TMapGameRules.CrushDamage);
 
-    TMapGameRules.CrushBlood(thing);
+    TMapGameRules.CrushBlood(AThing);
   end;
 
   // keep checking (crush other things)
@@ -2846,21 +2787,21 @@ end;
 // P_ChangeSector
 //
 //==============================================================================
-procedure P_DoChangeSector(sector: Psector_t; crunch: boolean);
+class procedure TMapBaseRoutines.P_DoChangeSector(ASector: Psector_t; ACrunch: boolean);
 var
-  x: integer;
-  y: integer;
-  pbox: PIntegerArray;
+  LX: integer;
+  LY: integer;
+  LPbox: PIntegerArray;
 begin
   // The games with the lists of the things of a sector (Boom) walk those lists, out of the
   // compatibility mode; the others, and the compatibility mode, walk the blockmap
-  if not TMapGameRules.ChangeSectorByThingList(sector) then
+  if not TMapGameRules.ChangeSectorByThingList(ASector) then
   begin
     // re-check heights for all things near the moving sector
-    pbox := @sector.blockbox;
-    for x := pbox[BOX_LEFT] to pbox[BOX_RIGHT] do
-      for y := pbox[BOX_BOTTOM] to pbox[BOX_TOP] do
-        TMapUtilRoutines.P_BlockThingsIterator(x, y, PIT_ChangeSector);
+    LPbox := @ASector.blockbox;
+    for LX := LPbox[BOX_LEFT] to LPbox[BOX_RIGHT] do
+      for LY := LPbox[BOX_BOTTOM] to LPbox[BOX_TOP] do
+        TMapUtilRoutines.P_BlockThingsIterator(LX, LY, TMapBaseRoutines.PIT_ChangeSector);
   end;
 end;
 
@@ -2869,20 +2810,20 @@ end;
 // P_ChangeSector
 //
 //==============================================================================
-function P_ChangeSector(sector: Psector_t; crunch: boolean): boolean;
+class function TMapBaseRoutines.P_ChangeSector(ASector: Psector_t; ACrunch: boolean): boolean;
 var
-  i: integer;
+  LI: integer;
 begin
   TMapCheck.NoFit := false;
-  TMapCheck.CrushChange := crunch;
+  TMapCheck.CrushChange := ACrunch;
 
-  if (G_PlayingEngineVersion >= TMapGameRules.SlopesVersion) and (sector.num_saffectees > 0) then
+  if (G_PlayingEngineVersion >= TMapGameRules.SlopesVersion) and (ASector.num_saffectees > 0) then
   begin
-    for i := 0 to sector.num_saffectees - 1 do
-      P_DoChangeSector(@sectors[sector.saffectees[i]], crunch);
+    for LI := 0 to ASector.num_saffectees - 1 do
+      TMapBaseRoutines.P_DoChangeSector(@sectors[ASector.saffectees[LI]], ACrunch);
   end
   else
-    P_DoChangeSector(sector, crunch);
+    TMapBaseRoutines.P_DoChangeSector(ASector, ACrunch);
 
   result := TMapCheck.NoFit;
 end;
@@ -2893,19 +2834,19 @@ end;
 // JVAL Allow jumps in sectors with sky ceiling.... (7/8/2007)
 //
 //==============================================================================
-function P_SectorJumpOverhead(const s: Psector_t; const p: Pplayer_t = nil): integer;
+class function TMapBaseRoutines.P_SectorJumpOverhead(const ASector: Psector_t; const APlayer: Pplayer_t = nil): integer;
 begin
   // JVAL: 3d floors
-  if s.midsec >= 0 then
+  if ASector.midsec >= 0 then
   begin
     result := 0;
     Exit;
   end;
 
-  if s.ceilingpic = skyflatnum then
+  if ASector.ceilingpic = skyflatnum then
   begin
-    if p <> nil then
-      if TMapGameRules.HasFlightPower(p) then
+    if Assigned(APlayer) then
+      if TMapGameRules.HasFlightPower(APlayer) then
       begin
         result := 0;
         exit;
@@ -2932,16 +2873,16 @@ end;
 //
 //
 //==============================================================================
-function P_TestMobjLocation(mobj: Pmobj_t): boolean;
+class function TMapBaseRoutines.P_TestMobjLocation(AMobj: Pmobj_t): boolean;
 var
-  flags: integer;
+  LFlags: integer;
 begin
-  flags := TMapGameRules.SuspendPickup(mobj);
-  if P_CheckPosition(mobj, mobj.x, mobj.y) then
+  LFlags := TMapGameRules.SuspendPickup(AMobj);
+  if P_CheckPosition(AMobj, AMobj.x, AMobj.y) then
   begin // XY is ok, now check Z
-    TMapGameRules.RestorePickup(mobj, flags);
-    if (mobj.z < mobj.floorz) or
-       (mobj.z + mobj.height > mobj.ceilingz) then
+    TMapGameRules.RestorePickup(AMobj, LFlags);
+    if (AMobj.z < AMobj.floorz) or
+       (AMobj.z + AMobj.height > AMobj.ceilingz) then
     begin // Bad Z
       result := false;
       exit;
@@ -2949,7 +2890,7 @@ begin
     result := true;
     exit;
   end;
-  TMapGameRules.RestorePickup(mobj, flags);
+  TMapGameRules.RestorePickup(AMobj, LFlags);
   result := false;
 end;
 

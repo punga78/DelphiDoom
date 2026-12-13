@@ -1047,7 +1047,7 @@ begin
     exit;
   if result.textype = GLDT_UNREGISTERED then
   begin
-    patch := W_CacheSpriteNum(lump, nil, PU_STATIC);
+    patch := TSpriteTextureRoutines.W_CacheSpriteNum(lump, nil, PU_STATIC);
     if patch = nil then
     begin
       result := nil;
@@ -1145,7 +1145,7 @@ begin
       trans := @translationtables[256 * (cm - Ord(CR_LIMIT) - 1)];
   end;
 
-  patch := W_CacheSpriteNum(gltexture.index, trans, PU_STATIC);
+  patch := TSpriteTextureRoutines.W_CacheSpriteNum(gltexture.index, trans, PU_STATIC);
   buffer := malloc(gltexture.buffer_size);
   if gl_paletted_texture then
     memset(buffer, transparent_pal_index, gltexture.buffer_size)

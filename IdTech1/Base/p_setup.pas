@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_setup;
+
+{$I Doom32.inc}
 
 interface
 
@@ -59,18 +59,9 @@ var
 //
 //==============================================================================
 {$IF DEFINED(DOOM)}
-function P_GetMapName(const episode, map: integer): string;
 {$ELSEIF DEFINED(HERETIC)}
-function P_GetMapName(const episode, map: integer): string;
 
-//==============================================================================
-//
-// P_GetMapTitle
-//
-//==============================================================================
-function P_GetMapTitle(const ep, map: integer): string;
 {$ELSE}
-function P_GetMapName(const map: integer): string;
 {$ENDIF}
 
 var
@@ -141,6 +132,7 @@ var
 
 // for thing chains
 type
+  // stile-ok: S06 historic record name of the engine
   blocklinkitem_t = record
     size: integer;
     realsize: integer;
@@ -193,13 +185,6 @@ var
   playerstarts: array[0..MAXPLAYERS - 1] of mapthing_t;
 {$ENDIF}
 
-//==============================================================================
-//
-// P_GameValidThing
-//
-//==============================================================================
-function P_GameValidThing(const doomdnum: integer): boolean;
-
 var
   useglnodesifavailable: boolean;
 
@@ -210,6 +195,30 @@ var
 var
 {$ENDIF}
   largemap: boolean;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSetupBaseRoutines = class sealed
+  public
+{$IF DEFINED(DOOM)}
+    /// <summary>The name of the lump of a map</summary>
+    class function P_GetMapName(const AEpisode, AMap: integer): string; static;
+{$ELSEIF DEFINED(HERETIC)}
+    /// <summary>The name of the lump of a map</summary>
+    class function P_GetMapName(const AEpisode, AMap: integer): string; static;
+    /// <summary>The title of a map</summary>
+    class function P_GetMapTitle(const AEp, AMap: integer): string; static;
+{$ELSE}
+    /// <summary>The name of the lump of a map</summary>
+    class function P_GetMapName(const AMap: integer): string; static;
+{$ENDIF}
+    /// <summary>True when the thing type exists in the current game</summary>
+    class function P_GameValidThing(const ADoomdnum: integer): boolean; static;
+  end;
 
 implementation
 
@@ -236,15 +245,15 @@ uses
 // P_GameValidThing
 //
 //==============================================================================
-function P_GameValidThing(const doomdnum: integer): boolean;
+class function TSetupBaseRoutines.P_GameValidThing(const ADoomdnum: integer): boolean;
 begin
   // Don't spawn DoomBuilder 3D Editing mode camera
-  if doomdnum = 32000 then
+  if ADoomdnum = 32000 then
   begin
     result := false;
     exit;
   end;
-  if P_IsEasySlopeItem(doomdnum) then
+  if TEasySlopeRoutines.P_IsEasySlopeItem(ADoomdnum) then
   begin
     result := false;
     exit;
@@ -253,23 +262,23 @@ begin
   // Do not registered monsters if shareware
   if gamemode = shareware then
   begin
-    if (doomdnum = mobjinfo[Ord(MT_WSKULLROD)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_WPHOENIXROD)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_AMSKRDWIMPY)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_AMSKRDHEFTY)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_AMPHRDWIMPY)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_AMPHRDHEFTY)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_AMMACEWIMPY)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_AMMACEHEFTY)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_ARTISUPERHEAL)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_ARTITELEPORT)].doomednum) or
-       (doomdnum = mobjinfo[Ord(MT_ITEMSHIELD2)].doomednum) then
+    if (ADoomdnum = mobjinfo[Ord(MT_WSKULLROD)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_WPHOENIXROD)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_AMSKRDWIMPY)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_AMSKRDHEFTY)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_AMPHRDWIMPY)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_AMPHRDHEFTY)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_AMMACEWIMPY)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_AMMACEHEFTY)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_ARTISUPERHEAL)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_ARTITELEPORT)].doomednum) or
+       (ADoomdnum = mobjinfo[Ord(MT_ITEMSHIELD2)].doomednum) then
     begin
       result := false;
       exit;
     end;
     // Enemies
-    case doomdnum of
+    case ADoomdnum of
        7, // MTSORCERER1
        9, // MT_MINOTAUR
       70, // MT_BEAST
@@ -286,7 +295,7 @@ begin
   // Do not registered monsters if shareware
   if gamemode = shareware then
   begin
-    case doomdnum of
+    case ADoomdnum of
       34,     // MT_WRAITG
       114,    // MT_BISHOP
       254,    // MT_DRAGON
@@ -307,7 +316,7 @@ begin
   // Do not spawn cool, new monsters if !commercial
   if gamemode <> commercial then
   begin
-    case doomdnum of
+    case ADoomdnum of
       68, // Arachnotron
       64, // Archvile
       88, // Boss Brain
@@ -335,34 +344,34 @@ end;
 //
 //==============================================================================
 {$IF DEFINED(HEXEN) OR DEFINED(STRIFE)}
-function P_GetMapName(const map: integer): string;
+class function TSetupBaseRoutines.P_GetMapName(const AMap: integer): string;
 {$ELSE}
-function P_GetMapName(const episode, map: integer): string;
+class function TSetupBaseRoutines.P_GetMapName(const AEpisode, AMap: integer): string;
 {$ENDIF}
 begin
   // find map name
 {$IF DEFINED(HERETIC)}
-  sprintf(result, 'E%dM%d', [episode, map]);
+  sprintf(result, 'E%dM%d', [AEpisode, AMap]);
 {$ELSEIF DEFINED(HEXEN)}
-  if map < 10 then
-    sprintf(result,'MAP0%d', [map])
+  if AMap < 10 then
+    sprintf(result,'MAP0%d', [AMap])
   else
-    sprintf(result,'MAP%d', [map]);
+    sprintf(result,'MAP%d', [AMap]);
 {$ELSEIF DEFINED(STRIFE)}
-  if map < 10 then
-    sprintf(result,'map0%d', [map])
+  if AMap < 10 then
+    sprintf(result,'map0%d', [AMap])
   else
-    sprintf(result,'map%d', [map]);
+    sprintf(result,'map%d', [AMap]);
 {$ELSE}
   if gamemode = commercial then
   begin
-    if map < 10 then
-      sprintf(result,'map0%d', [map])
+    if AMap < 10 then
+      sprintf(result,'map0%d', [AMap])
     else
-      sprintf(result,'map%d', [map]);
+      sprintf(result,'map%d', [AMap]);
   end
   else
-    sprintf(result, 'E%dM%d', [episode, map]);
+    sprintf(result, 'E%dM%d', [AEpisode, AMap]);
 {$ENDIF}
 end;
 
@@ -372,23 +381,23 @@ end;
 // P_GetMapTitle
 //
 //==============================================================================
-function P_GetMapTitle(const ep, map: integer): string;
+class function TSetupBaseRoutines.P_GetMapTitle(const AEp, AMap: integer): string;
 var
-  entry: Pmapentry_t;
-  idx: integer;
+  LEntry: Pmapentry_t;
+  LIdx: integer;
 begin
-  entry := G_LookupMapinfo(ep, map);
-  if (entry <> nil) and (entry.levelname <> '') and (entry.levelname <> '-') then
+  LEntry := G_LookupMapinfo(AEp, AMap);
+  if (Assigned(LEntry)) and (LEntry.levelname <> '') and (LEntry.levelname <> '-') then
   begin
-    result := entry.levelname
+    result := LEntry.levelname
   end
   else
   begin
-    idx := (ep - 1) * 9 + map - 1;
-    if IsIntegerInRange(idx, 0, 44) then
-      result := mapnames[idx]
+    LIdx := (AEp - 1) * 9 + AMap - 1;
+    if IsIntegerInRange(LIdx, 0, 44) then
+      result := mapnames[LIdx]
     else
-      result := P_GetMapName(ep, map);
+      result := P_GetMapName(AEp, AMap);
   end;
 end;
 {$ENDIF}

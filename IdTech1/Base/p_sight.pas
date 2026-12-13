@@ -732,9 +732,9 @@ begin
     // possible occluder
     // because of ceiling height differences
     if front_ceilingheight < back_ceilingheight then
-      opentop := front_ceilingheight + P_SectorJumpOverhead(front)
+      opentop := front_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
     else
-      opentop := back_ceilingheight + P_SectorJumpOverhead(back);
+      opentop := back_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
 
     // because of ceiling height differences
     if front_floorheight > back_floorheight then
@@ -824,9 +824,9 @@ begin
     // possible occluder
     // because of ceiling height differences
     if front_ceilingheight < back_ceilingheight then
-      opentop := front_ceilingheight + P_SectorJumpOverhead(front)
+      opentop := front_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
     else
-      opentop := back_ceilingheight + P_SectorJumpOverhead(back);
+      opentop := back_ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
 
     // because of ceiling height differences
     if front_floorheight > back_floorheight then

@@ -28,9 +28,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_secnodes;
+
+{$I Doom32.inc}
 
 interface
 
@@ -39,32 +39,31 @@ uses
   p_mobj_h,
   r_defs;
 
-//==============================================================================
-// P_CreateSecNodeList
-//
-// Boom compatibility
-//
-//==============================================================================
-procedure P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t);
-
-//==============================================================================
-//
-// P_DelSecnode
-//
-//==============================================================================
-function P_DelSecnode(node: Pmsecnode_t): Pmsecnode_t;
-
-//==============================================================================
-//
-// P_ChangeSectorNodes
-//
-// The part of P_DoChangeSector that walks the things touching the sector
-//
-//==============================================================================
-procedure P_ChangeSectorNodes(sector: Psector_t);
-
 var
   sector_list: Pmsecnode_t;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSecnodeRoutines = class sealed
+  strict private
+    /// <summary>Adds a sector node to the lists of a sector and of a thing</summary>
+    class function P_AddSecnode(ASector: Psector_t; AThing: Pmobj_t; ANextnode: Pmsecnode_t): Pmsecnode_t; static;
+    /// <summary>Blockmap iterator: adds the sectors of a line that the thing touches</summary>
+    class function PIT_GetSectors(ALd: Pline_t): boolean; static;
+  public
+    // Boom compatibility
+    /// <summary>Rebuilds the list of the sectors touched by a thing</summary>
+    class procedure P_CreateSecNodeList(AThing: Pmobj_t; AX, AY: fixed_t); static;
+    /// <summary>Removes a sector node and returns the next one of the thing</summary>
+    class function P_DelSecnode(ANode: Pmsecnode_t): Pmsecnode_t; static;
+    // The part of P_DoChangeSector that walks the things touching the sector
+    /// <summary>Applies a sector movement to the things touching the sector</summary>
+    class procedure P_ChangeSectorNodes(ASector: Psector_t); static;
+  end;
 
 implementation
 
@@ -89,48 +88,48 @@ uses
 // nodes that will get linked in later. Returns a pointer to the new node.
 //
 //==============================================================================
-function P_AddSecnode(s: Psector_t; thing: Pmobj_t; nextnode: Pmsecnode_t): Pmsecnode_t;
+class function TSecnodeRoutines.P_AddSecnode(ASector: Psector_t; AThing: Pmobj_t; ANextnode: Pmsecnode_t): Pmsecnode_t;
 var
-  node: Pmsecnode_t;
+  LNode: Pmsecnode_t;
 begin
-  node := nextnode;
-  while node <> nil do
+  LNode := ANextnode;
+  while Assigned(LNode) do
   begin
-    if node.m_sector = s then // Already have a node for this sector?
+    if LNode.m_sector = ASector then // Already have a node for this sector?
     begin
-      node.m_thing := thing; // Yes. Setting m_thing says 'keep it'.
-      result := nextnode;
+      LNode.m_thing := AThing; // Yes. Setting m_thing says 'keep it'.
+      result := ANextnode;
       exit;
     end;
     // JVAL: 20200105 - Prevent infinite loop
-    if node.m_tnext = nextnode then
-      node.m_tnext := nil;
-    node := node.m_tnext;
+    if LNode.m_tnext = ANextnode then
+      LNode.m_tnext := nil;
+    LNode := LNode.m_tnext;
   end;
 
   // Couldn't find an existing node for this sector. Add one at the head
   // of the list.
 
-  node := Z_Malloc(SizeOf(msecnode_t), PU_LEVEL, nil);
+  LNode := Z_Malloc(SizeOf(msecnode_t), PU_LEVEL, nil);
 
   // killough 4/4/98, 4/7/98: mark new nodes unvisited.
-  node.visited := false;
+  LNode.visited := false;
 
-  node.m_sector := s;       // sector
-  node.m_thing := thing;    // mobj
-  node.m_tprev := nil;      // prev node on Thing thread
-  node.m_tnext := nextnode; // next node on Thing thread
-  if nextnode <> nil then
-    nextnode.m_tprev := node; // set back link on Thing
+  LNode.m_sector := ASector;       // sector
+  LNode.m_thing := AThing;    // mobj
+  LNode.m_tprev := nil;      // prev node on Thing thread
+  LNode.m_tnext := ANextnode; // next node on Thing thread
+  if Assigned(ANextnode) then
+    ANextnode.m_tprev := LNode; // set back link on Thing
 
   // Add new node at head of sector thread starting at s.touching_thinglist
 
-  node.m_sprev := nil;    // prev node on sector thread
-  node.m_snext := s.touching_thinglist; // next node on sector thread
-  if s.touching_thinglist <> nil then
-    node.m_snext.m_sprev := node;
-  s.touching_thinglist := node;
-  result := node;
+  LNode.m_sprev := nil;    // prev node on sector thread
+  LNode.m_snext := ASector.touching_thinglist; // next node on sector thread
+  if Assigned(ASector.touching_thinglist) then
+    LNode.m_snext.m_sprev := LNode;
+  ASector.touching_thinglist := LNode;
+  result := LNode;
 end;
 
 // P_DelSecnode() deletes a sector node from the list of
@@ -138,40 +137,40 @@ end;
 // on the linked list, or nil.
 //
 //==============================================================================
-function P_DelSecnode(node: Pmsecnode_t): Pmsecnode_t;
+class function TSecnodeRoutines.P_DelSecnode(ANode: Pmsecnode_t): Pmsecnode_t;
 var
-  tp: Pmsecnode_t;  // prev node on thing thread
-  tn: Pmsecnode_t;  // next node on thing thread
-  sp: Pmsecnode_t;  // prev node on sector thread
-  sn: Pmsecnode_t;  // next node on sector thread
+  LTp: Pmsecnode_t;  // prev node on thing thread
+  LTn: Pmsecnode_t;  // next node on thing thread
+  LSp: Pmsecnode_t;  // prev node on sector thread
+  LSn: Pmsecnode_t;  // next node on sector thread
 begin
-  if node <> nil then
+  if Assigned(ANode) then
   begin
 
     // Unlink from the Thing thread. The Thing thread begins at
     // sector_list and not from mobj_t.touching_sectorlist.
 
-    tp := node.m_tprev;
-    tn := node.m_tnext;
-    if tp <> nil then
-      tp.m_tnext := tn;
-    if tn <> nil then
-      tn.m_tprev := tp;
+    LTp := ANode.m_tprev;
+    LTn := ANode.m_tnext;
+    if Assigned(LTp) then
+      LTp.m_tnext := LTn;
+    if Assigned(LTn) then
+      LTn.m_tprev := LTp;
 
     // Unlink from the sector thread. This thread begins at
     // sector_t.touching_thinglist.
 
-    sp := node.m_sprev;
-    sn := node.m_snext;
-    if sp <> nil then
-      sp.m_snext := sn
+    LSp := ANode.m_sprev;
+    LSn := ANode.m_snext;
+    if Assigned(LSp) then
+      LSp.m_snext := LSn
     else
-      node.m_sector.touching_thinglist := sn;
-    if sn <> nil then
-      sn.m_sprev := sp;
+      ANode.m_sector.touching_thinglist := LSn;
+    if Assigned(LSn) then
+      LSn.m_sprev := LSp;
 
-    Z_Free(node);
-    result := tn;
+    Z_Free(ANode);
+    result := LTn;
   end
   else
     result := nil;
@@ -186,18 +185,18 @@ end;  // phares 3/13/98
 // blocking lines.
 //
 //==============================================================================
-function PIT_GetSectors(ld: Pline_t): boolean;
+class function TSecnodeRoutines.PIT_GetSectors(ALd: Pline_t): boolean;
 begin
-  if (TMapCheck.BBox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
-     (TMapCheck.BBox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
-     (TMapCheck.BBox[BOX_TOP] <= ld.bbox[BOX_BOTTOM]) or
-     (TMapCheck.BBox[BOX_BOTTOM] >= ld.bbox[BOX_TOP]) then
+  if (TMapCheck.BBox[BOX_RIGHT] <= ALd.bbox[BOX_LEFT]) or
+     (TMapCheck.BBox[BOX_LEFT] >= ALd.bbox[BOX_RIGHT]) or
+     (TMapCheck.BBox[BOX_TOP] <= ALd.bbox[BOX_BOTTOM]) or
+     (TMapCheck.BBox[BOX_BOTTOM] >= ALd.bbox[BOX_TOP]) then
   begin
     result := true;
     exit;
   end;
 
-  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ld) <> -1 then
+  if TMapUtilRoutines.P_BoxOnLineSide(@TMapCheck.BBox, ALd) <> -1 then
   begin
     result := true;
     exit;
@@ -210,7 +209,7 @@ begin
   // allowed to move to this position, then the sector_list
   // will be attached to the Thing's mobj_t at touching_sectorlist.
 
-  sector_list := P_AddSecnode(ld.frontsector, TMapCheck.Thing, sector_list);
+  sector_list := P_AddSecnode(ALd.frontsector, TMapCheck.Thing, sector_list);
 
   // Don't assume all lines are 2-sided, since some Things
   // like MT_TFOG are allowed regardless of whether their radius takes
@@ -219,9 +218,9 @@ begin
   // killough 3/27/98, 4/4/98:
   // Use sidedefs instead of 2s flag to determine two-sidedness.
 
-  if ld.backsector <> nil then
-    if ld.backsector <> ld.frontsector then
-      sector_list := P_AddSecnode(ld.backsector, TMapCheck.Thing, sector_list);
+  if Assigned(ALd.backsector) then
+    if ALd.backsector <> ALd.frontsector then
+      sector_list := P_AddSecnode(ALd.backsector, TMapCheck.Thing, sector_list);
 
   result := true;
 end;
@@ -232,80 +231,80 @@ end;
 // the object resides in.
 //
 //==============================================================================
-procedure P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t);
+class procedure TSecnodeRoutines.P_CreateSecNodeList(AThing: Pmobj_t; AX, AY: fixed_t);
 var
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
-  bx: integer;
-  by: integer;
-  node: Pmsecnode_t;
-  r: fixed_t;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
+  LBx: integer;
+  LBy: integer;
+  LNode: Pmsecnode_t;
+  LR: fixed_t;
 begin
   // First, clear out the existing m_thing fields. As each node is
   // added or verified as needed, m_thing will be set properly. When
   // finished, delete all nodes where m_thing is still nil. These
   // represent the sectors the Thing has vacated.
 
-  node := sector_list;
-  while node <> nil do
+  LNode := sector_list;
+  while Assigned(LNode) do
   begin
-    node.m_thing := nil;
-    node := node.m_tnext;
+    LNode.m_thing := nil;
+    LNode := LNode.m_tnext;
   end;
 
-  TMapCheck.Thing := thing;
-  TMapCheck.Flags := thing.flags;
+  TMapCheck.Thing := AThing;
+  TMapCheck.Flags := AThing.flags;
 
-  TMapCheck.X := x;
-  TMapCheck.Y := y;
+  TMapCheck.X := AX;
+  TMapCheck.Y := AY;
 
-  r := TMapCheck.Thing.radius;
-  TMapCheck.BBox[BOX_TOP] := y + r;
-  TMapCheck.BBox[BOX_BOTTOM] := y - r;
-  TMapCheck.BBox[BOX_RIGHT] := x + r;
-  TMapCheck.BBox[BOX_LEFT] := x - r;
+  LR := TMapCheck.Thing.radius;
+  TMapCheck.BBox[BOX_TOP] := AY + LR;
+  TMapCheck.BBox[BOX_BOTTOM] := AY - LR;
+  TMapCheck.BBox[BOX_RIGHT] := AX + LR;
+  TMapCheck.BBox[BOX_LEFT] := AX - LR;
 
   inc(validcount); // used to make sure we only process a line once
 
   if internalblockmapformat then
   begin
-    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
-    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
-    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
-    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
   end
   else
   begin
-    xl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
-    xh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
-    yl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
-    yh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
   end;
 
-  for bx := xl to xh do
-    for by := yl to yh do
-      TMapUtilRoutines.P_BlockLinesIterator(bx, by, PIT_GetSectors);
+  for LBx := LXl to LXh do
+    for LBy := LYl to LYh do
+      TMapUtilRoutines.P_BlockLinesIterator(LBx, LBy, TSecnodeRoutines.PIT_GetSectors);
 
   // Add the sector of the (x,y) point to sector_list.
 
-  sector_list := P_AddSecnode(Psubsector_t(thing.subsector).sector, thing, sector_list);
+  sector_list := TSecnodeRoutines.P_AddSecnode(Psubsector_t(AThing.subsector).sector, AThing, sector_list);
 
   // Now delete any nodes that won't be used. These are the ones where
   // m_thing is still nil.
 
-  node := sector_list;
-  while node <> nil do
+  LNode := sector_list;
+  while Assigned(LNode) do
   begin
-    if node.m_thing = nil then
+    if not Assigned(LNode.m_thing) then
     begin
-      if node = sector_list then
-        sector_list := node.m_tnext;
-      node := P_DelSecnode(node);
+      if LNode = sector_list then
+        sector_list := LNode.m_tnext;
+      LNode := P_DelSecnode(LNode);
     end
     else
-      node := node.m_tnext;
+      LNode := LNode.m_tnext;
   end;
 
 end;
@@ -315,9 +314,9 @@ end;
 // P_ChangeSectorNodes
 //
 //==============================================================================
-procedure P_ChangeSectorNodes(sector: Psector_t);
+class procedure TSecnodeRoutines.P_ChangeSectorNodes(ASector: Psector_t);
 var
-  n: Pmsecnode_t;
+  LN: Pmsecnode_t;
 begin
   // killough 4/4/98: scan list front-to-back until empty or exhausted,
   // restarting from beginning after each thing is processed. Avoids
@@ -329,27 +328,27 @@ begin
 
   // Mark all things invalid
 
-  n := sector.touching_thinglist;
-  while n <> nil do
+  LN := ASector.touching_thinglist;
+  while Assigned(LN) do
   begin
-    n.visited := false;
-    n := n.m_snext;
+    LN.visited := false;
+    LN := LN.m_snext;
   end;
 
   repeat
-    n := sector.touching_thinglist;
-    while n <> nil do
+    LN := ASector.touching_thinglist;
+    while Assigned(LN) do
     begin
-      if not n.visited then
+      if not LN.visited then
       begin
-        n.visited := true;  // mark thing as processed
-        if n.m_thing.flags and MF_NOBLOCKMAP = 0 then//jff 4/7/98 don't do these
-          PIT_ChangeSector(n.m_thing);    // process it
+        LN.visited := true;  // mark thing as processed
+        if LN.m_thing.flags and MF_NOBLOCKMAP = 0 then//jff 4/7/98 don't do these
+          TMapBaseRoutines.PIT_ChangeSector(LN.m_thing);    // process it
         break;
       end;
-      n := n.m_snext;
+      LN := LN.m_snext;
     end;
-  until n = nil;
+  until not Assigned(LN);
 end;
 
 end.

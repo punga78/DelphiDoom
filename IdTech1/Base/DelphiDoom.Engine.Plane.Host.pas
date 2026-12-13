@@ -36,7 +36,7 @@ uses
 
 function TEnginePlaneHost.ChangeSector(ASector: Pointer; ACrush: Boolean): Boolean;
 begin
-  Result := P_ChangeSector(Psector_t(ASector), ACrush);
+  Result := TMapBaseRoutines.P_ChangeSector(Psector_t(ASector), ACrush);
 end;
 
 procedure TEnginePlaneHost.PlaneMoved(ASector: Pointer);

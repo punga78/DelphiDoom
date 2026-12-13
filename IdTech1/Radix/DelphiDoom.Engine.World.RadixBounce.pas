@@ -206,7 +206,7 @@ begin
       mo.momx := TRadixBounceRules.SlowDown(mo.momx, False, 0);
       mo.momy := TRadixBounceRules.SlowDown(mo.momy, False, 0);
     end;
-    TRadixBounceRules.Mirror(mo.momx, mo.momy, P_TryMove(mo, mo.x - xmove, ymove + mo.y));
+    TRadixBounceRules.Mirror(mo.momx, mo.momy, TMapBaseRoutines.P_TryMove(mo, mo.x - xmove, ymove + mo.y));
     mo.angle := TRendererMain.R_PointToAngle2(0, 0, -mo.momx, -mo.momy);
   end;
 

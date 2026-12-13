@@ -118,7 +118,7 @@ end;
 
 function THexenLevelRules.MapName(AEpisode, AMap: Integer): string;
 begin
-  Result := P_GetMapName(AMap);
+  Result := TSetupBaseRoutines.P_GetMapName(AMap);
 end;
 
 procedure THexenLevelRules.PrintLoading(const ALumpName: string; AEpisode, AMap: Integer);
@@ -247,7 +247,7 @@ end;
 
 procedure THexenLevelRules.SpawnMapThing(AThing: Pmapthing_t; AExtra: Pextrathing_t);
 begin
-  if P_GameValidThing(AThing._type) then // Do spawn all other stuff.
+  if TSetupBaseRoutines.P_GameValidThing(AThing._type) then // Do spawn all other stuff.
     TMobjBaseRoutines.P_SpawnMapThing(AThing, AExtra);
 end;
 

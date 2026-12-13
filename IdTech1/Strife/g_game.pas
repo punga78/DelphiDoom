@@ -2230,7 +2230,7 @@ class procedure TGameRoutines.G_RiftPlayer;
 begin
   if riftdest <> 0 then
   begin
-    P_TeleportMove(
+    TMapBaseRoutines.P_TeleportMove(
       TGameSession.Players[0].mo,
       riftSpots[riftdest - 1].x * FRACUNIT,
       riftSpots[riftdest - 1].y * FRACUNIT
@@ -2250,7 +2250,7 @@ end;
 //==============================================================================
 class function TGameRoutines.G_RiftCheat(ARiftSpotNum: integer): boolean;
 begin
-  result := P_TeleportMove(TGameSession.Players[0].mo,
+  result := TMapBaseRoutines.P_TeleportMove(TGameSession.Players[0].mo,
                            riftSpots[ARiftSpotNum - 1].x * FRACUNIT,
                            riftSpots[ARiftSpotNum - 1].y * FRACUNIT);
 end;
@@ -2477,7 +2477,7 @@ begin
   if setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
 
-  P_LevelInfoChangeMusic;
+  TLevelInfoRoutines.P_LevelInfoChangeMusic;
 
   // draw the pattern into the back screen
 {$IFNDEF OPENGL}
@@ -2727,7 +2727,7 @@ begin
 
   TMapName.FromArguments(True, AParm1, AParm2, LEpsd, LMap);
 
-  if TWadRoutines.W_CheckNumForName(P_GetMapName(LMap)) > -1 then
+  if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) > -1 then
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LMap);
@@ -2782,7 +2782,7 @@ begin
     LEdition := ngeRegistered;
   TNewGameLimits.Strife(LEdition, AMap);
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(AMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(AMap));
   LLevelinf.musname := TWadRoutines.stringtochar8('');
   LLevelinf.skyflat := TWadRoutines.stringtochar8('');
 

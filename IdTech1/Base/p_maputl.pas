@@ -608,9 +608,9 @@ begin
   back := linedef.backsector;
 
   if front.ceilingheight < back.ceilingheight then
-    opentop := front.ceilingheight + P_SectorJumpOverhead(front)
+    opentop := front.ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
   else
-    opentop := back.ceilingheight + P_SectorJumpOverhead(back);
+    opentop := back.ceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
 
   if front.floorheight > back.floorheight then
   begin
@@ -725,9 +725,9 @@ begin
   end;
 
   if frontceilingheight < backceilingheight then
-    opentop := frontceilingheight + P_SectorJumpOverhead(front)
+    opentop := frontceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(front)
   else
-    opentop := backceilingheight + P_SectorJumpOverhead(back);
+    opentop := backceilingheight + TMapBaseRoutines.P_SectorJumpOverhead(back);
 
   if frontfloorheight > backfloorheight then
   begin
@@ -952,7 +952,7 @@ begin
     // at sector_t->touching_thinglist) are broken. When a node is
     // added, new sector links are created.
 
-    P_CreateSecNodeList(thing, thing.x, thing.y);
+    TSecnodeRoutines.P_CreateSecNodeList(thing, thing.x, thing.y);
     thing.touching_sectorlist := sector_list; // Attach to Thing's mobj_t
     sector_list := nil; // clear for next time
 

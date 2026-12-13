@@ -40,17 +40,17 @@ uses
 
 function TEnginePlatSurroundings.LowestFloorSurrounding(ASector: Pointer): Integer;
 begin
-  Result := P_FindLowestFloorSurrounding(Psector_t(ASector));
+  Result := TSpecBaseRoutines.P_FindLowestFloorSurrounding(Psector_t(ASector));
 end;
 
 function TEnginePlatSurroundings.HighestFloorSurrounding(ASector: Pointer): Integer;
 begin
-  Result := P_FindHighestFloorSurrounding(Psector_t(ASector));
+  Result := TSpecBaseRoutines.P_FindHighestFloorSurrounding(Psector_t(ASector));
 end;
 
 function TEnginePlatSurroundings.NextHighestFloor(ASector: Pointer; AHeight: Integer): Integer;
 begin
-  Result := P_FindNextHighestFloor(Psector_t(ASector), AHeight);
+  Result := TSpecBaseRoutines.P_FindNextHighestFloor(Psector_t(ASector), AHeight);
 end;
 
 function TEnginePlatSurroundings.GetFloorHeight(ASector: Pointer): Integer;

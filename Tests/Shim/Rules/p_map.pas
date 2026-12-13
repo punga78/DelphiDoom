@@ -6,8 +6,9 @@
 {                                                                              }
 {******************************************************************************}
 // Stands in for the real p_map in DelphiDoom.Tests.Rules only: the scratch variables of the movement check that p_maputl reads (the real unit is the movement code).
-{$I Doom32.inc}
 unit p_map;
+
+{$I Doom32.inc}
 
 interface
 
@@ -25,11 +26,16 @@ type
     class var FloorPic: integer;
   end;
 
-function P_SectorJumpOverhead(const s: Psector_t; const p: pointer = nil): integer;
+  // stile-ok: S05 shim of the real unit, which declares both
+  TMapBaseRoutines = class sealed
+  public
+    /// <summary>The overhead that a jumping player needs: none in the sectors of the tests</summary>
+    class function P_SectorJumpOverhead(const ASector: Psector_t; const APlayer: pointer = nil): integer; static;
+  end;
 
 implementation
 
-function P_SectorJumpOverhead(const s: Psector_t; const p: pointer = nil): integer;
+class function TMapBaseRoutines.P_SectorJumpOverhead(const ASector: Psector_t; const APlayer: pointer = nil): integer;
 begin
   // the sectors of the tests have no jump overhead
   result := 0;

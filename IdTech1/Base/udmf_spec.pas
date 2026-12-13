@@ -615,7 +615,7 @@ var
 begin
   // JVAL: Actor's active sound is the quake sound
   if actor.info.activesound <> 0 then
-    A_ActiveSound(actor, actor)
+    TMobjSoundRoutines.A_ActiveSound(actor, actor)
   else
     TSoundRoutines.S_StartSound(actor, SND_QUAKE);
 

@@ -1992,7 +1992,7 @@ begin
     SV_UpdateRebornSlot;
   end;
   TStatusBarRoutines.SB_SetClassData;
-  P_LevelInfoChangeMusic;
+  TLevelInfoRoutines.P_LevelInfoChangeMusic;
   borderneedsrefresh := true;
 end;
 
@@ -2114,7 +2114,7 @@ begin
   end;
 
   LMap := atoi(AParm1, -1);
-  if TWadRoutines.W_CheckNumForName(P_GetMapName(LMap)) < 0 then
+  if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) < 0 then
   begin
     LMapname := strupper(AParm1);
 
@@ -2125,7 +2125,7 @@ begin
             LMap := atoi(LMapname[4] + LMapname[5], -1);
   end;
 
-  if TWadRoutines.W_CheckNumForName(P_GetMapName(LMap)) > -1 then
+  if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LMap)) > -1 then
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNewUntranslated(TGameSession.GameSkill, LMap);
@@ -2159,7 +2159,7 @@ begin
 
   TNewGameLimits.Hexen(AMap);
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(AMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(AMap));
   LLevelinf.musname := TWadRoutines.stringtochar8('');
   LLevelinf.skyflat := TWadRoutines.stringtochar8('');
 

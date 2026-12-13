@@ -266,7 +266,7 @@ begin
   while P_FindMobjFromTID(LTid, @LSearcher, LMobj) <> nil do // stile-ok: S14 Assigned vuole una variabile, qui c'e' una chiamata
   begin
     LNewMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LMobj.z, Ord(LMobjType));
-    A_SeeSound(LNewMobj, LNewMobj);
+    TMobjSoundRoutines.A_SeeSound(LNewMobj, LNewMobj);
     LNewMobj.target := LMobj; // Originator
     LNewMobj.angle := LAngle;
     LNewMobj.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LFineAngle]);
@@ -317,7 +317,7 @@ begin
     else
       LZ := LMobj.z;
     LNewMobj := TMobjBaseRoutines.P_SpawnMobj(LMobj.x, LMobj.y, LZ, Ord(LMobjType));
-    if not P_TestMobjLocation(LNewMobj) then
+    if not TMapBaseRoutines.P_TestMobjLocation(LNewMobj) then
     begin // Didn't fit
       TMobjBaseRoutines.P_RemoveMobj(LNewMobj);
     end

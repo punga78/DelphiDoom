@@ -775,12 +775,12 @@ begin
   DEH_AddAction(@TCommonStateBitActions.A_SetPainChance, 'A_SetPainChance(newchance: integer)'); // 479
   DEH_AddAction(@TCommonAppearanceActions.A_SetSpriteDX, 'A_SetSpriteDX(dx: float)'); // 480
   DEH_AddAction(@TCommonAppearanceActions.A_SetSpriteDY, 'A_SetSpriteDY(dy: float)'); // 481
-  DEH_AddAction(@A_SeeSound1, 'A_SeeSound()'); // 482
-  DEH_AddAction(@A_PainSound1, 'A_PainSound()'); // 483
-  DEH_AddAction(@A_AttackSound1, 'A_AttackSound()'); // 484
-  DEH_AddAction(@A_MeleeSound1, 'A_MeleeSound()'); // 485
-  DEH_AddAction(@A_DeathSound1, 'A_DeathSound()'); // 486
-  DEH_AddAction(@A_ActiveSound1, 'A_ActiveSound()'); // 487
+  DEH_AddAction(@TMobjSoundRoutines.A_SeeSound1, 'A_SeeSound()'); // 482
+  DEH_AddAction(@TMobjSoundRoutines.A_PainSound1, 'A_PainSound()'); // 483
+  DEH_AddAction(@TMobjSoundRoutines.A_AttackSound1, 'A_AttackSound()'); // 484
+  DEH_AddAction(@TMobjSoundRoutines.A_MeleeSound1, 'A_MeleeSound()'); // 485
+  DEH_AddAction(@TMobjSoundRoutines.A_DeathSound1, 'A_DeathSound()'); // 486
+  DEH_AddAction(@TMobjSoundRoutines.A_ActiveSound1, 'A_ActiveSound()'); // 487
   DEH_AddAction(@TCommonMovementActions.A_MatchTargetZ, 'A_MatchTargetZ(zspeed: integer; threshold: integer; maxmomz: integer)'); // 488
   DEH_AddAction(@TCommonStateBitActions.A_SetInteractive, 'A_SetInteractive()'); // 489
   DEH_AddAction(@TCommonStateBitActions.A_UnSetInteractive, 'A_UnSetInteractive()'); // 490
@@ -806,7 +806,7 @@ begin
   DEH_AddAction(@TCommonStateBitActions.A_SetMonsterInfight, 'A_SetMonsterInfight()');
   DEH_AddAction(@TCommonStateBitActions.A_UnSetMonsterInfight, 'A_UnSetMonsterInfight()');
   DEH_AddAction(@THexenMonsterActions.A_BossDeath, 'A_BossDeath()');
-  DEH_AddAction(@A_RipSound1, 'A_RipSound()');
+  DEH_AddAction(@TMobjSoundRoutines.A_RipSound1, 'A_RipSound()');
   DEH_AddAction(@TCommonAppearanceActions.A_ChangeSpriteFlip, 'A_ChangeSpriteFlip(propability: integer)');
   DEH_AddAction(@TCommonSpawnActions.A_SpawnObject, 'A_SpawnObject(dehackedtyp: integer; anglefixeddeg: integer; xoffs, yoffs, zoffs: integer; xvel, yvel, zvel: integer)', [0, 0, 0, 0, 0, 0, 0, 0]);
   DEH_AddAction(@TCommonSpawnActions.A_MonsterProjectile, 'A_MonsterProjectile(dehackedtyp: integer; anglefixeddeg: integer; pitchfixeddeg: integer; xyoffs, zoffs: integer)', [0, 0, 0, 0, 0]);

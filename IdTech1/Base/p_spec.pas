@@ -38,9 +38,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_spec;
+
+{$I Doom32.inc}
 
 interface
 
@@ -57,97 +57,57 @@ uses
 const
   MAX_ADJOINING_SECTORS = 64; // JVAL was = 20
 
-//==============================================================================
-// UTILITIES
-//
-// getSide()
-// Will return a side_t*
-//  given the number of the current sector,
-//  the line number, and the side (0/1) that you want.
-//
-//==============================================================================
-function getSide(currentSector: integer; line: integer; side: integer): Pside_t;
-
-//==============================================================================
-//
-// twoSided()
-// Given the sector number and the line number,
-//  it will tell you whether the line is two-sided or not.
-//
-//==============================================================================
-function twoSided(sector: integer; line: integer): boolean;
-
-//==============================================================================
-//
-// twoSidedS
-//
-//==============================================================================
-function twoSidedS(sector: Psector_t; line: integer): boolean;
-
-//==============================================================================
-//
-// getNextSector()
-// Return sector_t * of sector next to current.
-// NULL if not two-sided line
-//
-//==============================================================================
-function getNextSector(line: Pline_t; sec: Psector_t): Psector_t;
-
-//==============================================================================
-//
-// P_FindLowestFloorSurrounding()
-// FIND LOWEST FLOOR HEIGHT IN SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindLowestFloorSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindHighestFloorSurrounding()
-// FIND HIGHEST FLOOR HEIGHT IN SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindNextHighestFloor
-// FIND NEXT HIGHEST FLOOR IN SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindNextHighestFloor(sec: Psector_t; currentheight: integer): fixed_t;
-
-//==============================================================================
-//
-// P_FindLowestCeilingSurrounding()
-// FIND LOWEST CEILING IN THE SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindHighestCeilingSurrounding()
-// FIND HIGHEST CEILING IN THE SURROUNDING SECTORS
-//
-//==============================================================================
-function P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindSectorFromLineTag
-//
-// RETURN NEXT SECTOR # THAT LINE TAG REFERS TO
-//
-//==============================================================================
-function P_FindSectorFromLineTag(line: Pline_t; start: integer): integer;
-
-//==============================================================================
-//
-// P_FindSectorFromLineTag2
-//
-//==============================================================================
-function P_FindSectorFromLineTag2(line: Pline_t; var start: integer): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSpecBaseRoutines = class sealed
+  public
+    // getSide()
+    // Will return a side_t*
+    // given the number of the current sector,
+    // the line number, and the side (0/1) that you want.
+    /// <summary>The side of a line of a sector</summary>
+    class function getSide(ACurrentSector: integer; ALine: integer; ASide: integer): Pside_t; static;
+    // twoSided()
+    // Given the sector number and the line number,
+    // it will tell you whether the line is two-sided or not.
+    /// <summary>True when the line of the sector has two sides</summary>
+    class function twoSided(ASector: integer; ALine: integer): boolean; static;
+    /// <summary>True when the line has two sides</summary>
+    class function twoSidedS(ASector: Psector_t; ALine: integer): boolean; static;
+    // getNextSector()
+    // Return sector_t * of sector next to current.
+    // NULL if not two-sided line
+    /// <summary>The sector on the other side of a line, nil when there is none</summary>
+    class function getNextSector(ALine: Pline_t; ASec: Psector_t): Psector_t; static;
+    // P_FindLowestFloorSurrounding()
+    // FIND LOWEST FLOOR HEIGHT IN SURROUNDING SECTORS
+    /// <summary>Lowest floor height of the sector and its neighbours</summary>
+    class function P_FindLowestFloorSurrounding(ASec: Psector_t): fixed_t; static;
+    // P_FindHighestFloorSurrounding()
+    // FIND HIGHEST FLOOR HEIGHT IN SURROUNDING SECTORS
+    /// <summary>Highest floor height of the neighbours of the sector</summary>
+    class function P_FindHighestFloorSurrounding(ASec: Psector_t): fixed_t; static;
+    // FIND NEXT HIGHEST FLOOR IN SURROUNDING SECTORS
+    /// <summary>The next floor height of the neighbours above the given one</summary>
+    class function P_FindNextHighestFloor(ASec: Psector_t; ACurrentheight: integer): fixed_t; static;
+    // P_FindLowestCeilingSurrounding()
+    // FIND LOWEST CEILING IN THE SURROUNDING SECTORS
+    /// <summary>Lowest ceiling height of the neighbours of the sector</summary>
+    class function P_FindLowestCeilingSurrounding(ASec: Psector_t): fixed_t; static;
+    // P_FindHighestCeilingSurrounding()
+    // FIND HIGHEST CEILING IN THE SURROUNDING SECTORS
+    /// <summary>Highest ceiling height of the neighbours of the sector</summary>
+    class function P_FindHighestCeilingSurrounding(ASec: Psector_t): fixed_t; static;
+    // RETURN NEXT SECTOR # THAT LINE TAG REFERS TO
+    /// <summary>The next sector with the tag of the line, -1 when there are no more</summary>
+    class function P_FindSectorFromLineTag(ALine: Pline_t; AStart: integer): integer; static;
+    /// <summary>As P_FindSectorFromLineTag, keyed by the second tag of the games</summary>
+    class function P_FindSectorFromLineTag2(ALine: Pline_t; var AStart: integer): integer; static;
+  end;
 
 implementation
 
@@ -163,9 +123,9 @@ uses
 // getSide
 //
 //==============================================================================
-function getSide(currentSector: integer; line: integer; side: integer): Pside_t;
+class function TSpecBaseRoutines.getSide(ACurrentSector: integer; ALine: integer; ASide: integer): Pside_t;
 begin
-  result := @sides[(sectors[currentSector].lines[line]).sidenum[side]];
+  result := @sides[(sectors[ACurrentSector].lines[ALine]).sidenum[ASide]];
 end;
 
 //==============================================================================
@@ -173,12 +133,12 @@ end;
 // twoSided
 //
 //==============================================================================
-function twoSided(sector: integer; line: integer): boolean;
+class function TSpecBaseRoutines.twoSided(ASector: integer; ALine: integer): boolean;
 begin
   if TSpecGameRules.TwoSidedByFlag then
-    result := sectors[sector].lines[line].flags and ML_TWOSIDED <> 0
+    result := sectors[ASector].lines[ALine].flags and ML_TWOSIDED <> 0
   else
-    result := sectors[sector].lines[line].sidenum[1] <> -1;
+    result := sectors[ASector].lines[ALine].sidenum[1] <> -1;
 end;
 
 //==============================================================================
@@ -186,9 +146,9 @@ end;
 // twoSidedS
 //
 //==============================================================================
-function twoSidedS(sector: Psector_t; line: integer): boolean;
+class function TSpecBaseRoutines.twoSidedS(ASector: Psector_t; ALine: integer): boolean;
 begin
-  result := sector.lines[line].sidenum[1] <> -1;
+  result := ASector.lines[ALine].sidenum[1] <> -1;
 end;
 
 //==============================================================================
@@ -196,30 +156,30 @@ end;
 // getNextSector
 //
 //==============================================================================
-function getNextSector(line: Pline_t; sec: Psector_t): Psector_t;
+class function TSpecBaseRoutines.getNextSector(ALine: Pline_t; ASec: Psector_t): Psector_t;
 var
-  oldcompatibility: boolean;
+  LOldcompatibility: boolean;
 begin
-  oldcompatibility := TSpecGameRules.NextSectorCompatible;
-  if oldcompatibility then
+  LOldcompatibility := TSpecGameRules.NextSectorCompatible;
+  if LOldcompatibility then
   begin
-    if line.flags and ML_TWOSIDED = 0 then
+    if ALine.flags and ML_TWOSIDED = 0 then
     begin
       result := nil;
       exit;
     end;
   end;
 
-  if line.frontsector = sec then
+  if ALine.frontsector = ASec then
   begin
-    if oldcompatibility or (line.backsector <> sec) then
-      result := line.backsector
+    if LOldcompatibility or (ALine.backsector <> ASec) then
+      result := ALine.backsector
     else
       result := nil;
     exit;
   end;
 
-  result := line.frontsector;
+  result := ALine.frontsector;
 end;
 
 //==============================================================================
@@ -227,22 +187,22 @@ end;
 // P_FindLowestFloorSurrounding
 //
 //==============================================================================
-function P_FindLowestFloorSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindLowestFloorSurrounding(ASec: Psector_t): fixed_t;
 var
-  i: integer;
-  check: Pline_t;
-  other: Psector_t;
+  LI: integer;
+  LCheck: Pline_t;
+  LOther: Psector_t;
 begin
-  result := sec.floorheight;
+  result := ASec.floorheight;
 
-  for i := 0 to sec.linecount - 1 do
+  for LI := 0 to ASec.linecount - 1 do
   begin
-    check := sec.lines[i];
-    other := getNextSector(check, sec);
+    LCheck := ASec.lines[LI];
+    LOther := getNextSector(LCheck, ASec);
 
-    if other <> nil then
-      if other.floorheight < result then
-        result := other.floorheight;
+    if Assigned(LOther) then
+      if LOther.floorheight < result then
+        result := LOther.floorheight;
   end;
 end;
 
@@ -251,22 +211,22 @@ end;
 // P_FindHighestFloorSurrounding
 //
 //==============================================================================
-function P_FindHighestFloorSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindHighestFloorSurrounding(ASec: Psector_t): fixed_t;
 var
-  i: integer;
-  check: Pline_t;
-  other: Psector_t;
+  LI: integer;
+  LCheck: Pline_t;
+  LOther: Psector_t;
 begin
   result := TSpecGameRules.HighestFloorStart;
 
-  for i := 0 to sec.linecount - 1 do
+  for LI := 0 to ASec.linecount - 1 do
   begin
-    check := sec.lines[i];
-    other := getNextSector(check, sec);
+    LCheck := ASec.lines[LI];
+    LOther := getNextSector(LCheck, ASec);
 
-    if other <> nil then
-      if other.floorheight > result then
-        result := other.floorheight;
+    if Assigned(LOther) then
+      if LOther.floorheight > result then
+        result := LOther.floorheight;
   end;
 end;
 
@@ -275,55 +235,55 @@ end;
 // P_FindNextHighestFloor
 //
 //==============================================================================
-function P_FindNextHighestFloor(sec: Psector_t; currentheight: integer): fixed_t;
+class function TSpecBaseRoutines.P_FindNextHighestFloor(ASec: Psector_t; ACurrentheight: integer): fixed_t;
 var
-  i: integer;
-  h: integer;
-  check: Pline_t;
-  other: Psector_t;
-  height: fixed_t;
-  heightlist: array[0..MAX_ADJOINING_SECTORS] of fixed_t;
-  maxsecs: integer;
+  LI: integer;
+  LH: integer;
+  LCheck: Pline_t;
+  LOther: Psector_t;
+  LHeight: fixed_t;
+  LHeightlist: array[0..MAX_ADJOINING_SECTORS] of fixed_t;
+  LMaxsecs: integer;
 begin
-  maxsecs := TSpecGameRules.AdjoiningSectorsLimit;
-  height := currentheight;
+  LMaxsecs := TSpecGameRules.AdjoiningSectorsLimit;
+  LHeight := ACurrentheight;
 
-  h := 0;
-  for i := 0 to sec.linecount - 1 do
+  LH := 0;
+  for LI := 0 to ASec.linecount - 1 do
   begin
-    check := sec.lines[i];
-    other := getNextSector(check, sec);
+    LCheck := ASec.lines[LI];
+    LOther := getNextSector(LCheck, ASec);
 
-    if other <> nil then
+    if Assigned(LOther) then
     begin
-      if other.floorheight > height then
+      if LOther.floorheight > LHeight then
       begin
-        heightlist[h] := other.floorheight;
-        inc(h);
+        LHeightlist[LH] := LOther.floorheight;
+        inc(LH);
       end;
 
       // Check for overflow. Exit.
-      if h >= maxsecs then
+      if LH >= LMaxsecs then
       begin
-        I_Warning('P_FindNextHighestFloor(): Sector with more than %d adjoining sectors.'#13#10, [maxsecs]);
+        I_Warning('P_FindNextHighestFloor(): Sector with more than %d adjoining sectors.'#13#10, [LMaxsecs]);
         break;
       end;
     end;
   end;
 
   // Find lowest height in list
-  if h = 0 then
+  if LH = 0 then
   begin
-    result := currentheight;
+    result := ACurrentheight;
     exit;
   end;
 
-  result := heightlist[0];
+  result := LHeightlist[0];
 
   // Range checking?
-  for i := 1 to h - 1 do
-    if heightlist[i] < result then
-      result := heightlist[i];
+  for LI := 1 to LH - 1 do
+    if LHeightlist[LI] < result then
+      result := LHeightlist[LI];
 end;
 
 //==============================================================================
@@ -331,22 +291,22 @@ end;
 // P_FindLowestCeilingSurrounding
 //
 //==============================================================================
-function P_FindLowestCeilingSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindLowestCeilingSurrounding(ASec: Psector_t): fixed_t;
 var
-  i: integer;
-  check: Pline_t;
-  other: Psector_t;
+  LI: integer;
+  LCheck: Pline_t;
+  LOther: Psector_t;
 begin
   result := TSpecGameRules.LowestCeilingStart;
 
-  for i := 0 to sec.linecount - 1 do
+  for LI := 0 to ASec.linecount - 1 do
   begin
-    check := sec.lines[i];
-    other := getNextSector(check, sec);
+    LCheck := ASec.lines[LI];
+    LOther := getNextSector(LCheck, ASec);
 
-    if other <> nil then
-      if other.ceilingheight < result then
-        result := other.ceilingheight;
+    if Assigned(LOther) then
+      if LOther.ceilingheight < result then
+        result := LOther.ceilingheight;
   end;
 end;
 
@@ -355,22 +315,22 @@ end;
 // P_FindHighestCeilingSurrounding
 //
 //==============================================================================
-function P_FindHighestCeilingSurrounding(sec: Psector_t): fixed_t;
+class function TSpecBaseRoutines.P_FindHighestCeilingSurrounding(ASec: Psector_t): fixed_t;
 var
-  i: integer;
-  check: Pline_t;
-  other: Psector_t;
+  LI: integer;
+  LCheck: Pline_t;
+  LOther: Psector_t;
 begin
   result := TSpecGameRules.HighestCeilingStart;
 
-  for i := 0 to sec.linecount - 1 do
+  for LI := 0 to ASec.linecount - 1 do
   begin
-    check := sec.lines[i];
-    other := getNextSector(check, sec);
+    LCheck := ASec.lines[LI];
+    LOther := getNextSector(LCheck, ASec);
 
-    if other <> nil then
-      if other.ceilingheight > result then
-        result := other.ceilingheight;
+    if Assigned(LOther) then
+      if LOther.ceilingheight > result then
+        result := LOther.ceilingheight;
   end;
 end;
 
@@ -379,16 +339,16 @@ end;
 // P_FindSectorFromLineTag
 //
 //==============================================================================
-function P_FindSectorFromLineTag(line: Pline_t; start: integer): integer;
+class function TSpecBaseRoutines.P_FindSectorFromLineTag(ALine: Pline_t; AStart: integer): integer;
 var
-  i: integer;
-  tag: integer;
+  LI: integer;
+  LTag: integer;
 begin
-  tag := TSpecGameRules.LineSectorTag(line);
-  for i := start + 1 to numsectors - 1 do
-    if sectors[i].tag = tag then
+  LTag := TSpecGameRules.LineSectorTag(ALine);
+  for LI := AStart + 1 to numsectors - 1 do
+    if sectors[LI].tag = LTag then
     begin
-      result := i;
+      result := LI;
       exit;
     end;
 
@@ -400,22 +360,22 @@ end;
 // P_FindSectorFromLineTag2
 //
 //==============================================================================
-function P_FindSectorFromLineTag2(line: Pline_t; var start: integer): integer;
+class function TSpecBaseRoutines.P_FindSectorFromLineTag2(ALine: Pline_t; var AStart: integer): integer;
 var
-  i: integer;
-  tag: integer;
+  LI: integer;
+  LTag: integer;
 begin
-  tag := TSpecGameRules.LineSectorTag(line);
-  for i := start + 1 to numsectors - 1 do
-    if sectors[i].tag = tag then
+  LTag := TSpecGameRules.LineSectorTag(ALine);
+  for LI := AStart + 1 to numsectors - 1 do
+    if sectors[LI].tag = LTag then
     begin
-      result := i;
-      start := result;
+      result := LI;
+      AStart := result;
       exit;
     end;
 
   result := -1;
-  start := -1;
+  AStart := -1;
 end;
 
 end.

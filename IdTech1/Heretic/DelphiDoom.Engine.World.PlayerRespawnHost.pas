@@ -188,7 +188,7 @@ end;
 
 function TPlayerRespawnHost.PositionFree(const APlayer, AX, AY: Integer): Boolean;
 begin
-  Result := P_CheckPosition(TGameSession.Players[APlayer].mo, AX, AY);
+  Result := TMapBaseRoutines.P_CheckPosition(TGameSession.Players[APlayer].mo, AX, AY);
 end;
 
 procedure TPlayerRespawnHost.FlushCorpse(const APlayer: Integer);

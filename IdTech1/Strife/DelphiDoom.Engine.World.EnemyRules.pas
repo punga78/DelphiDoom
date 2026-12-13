@@ -868,7 +868,7 @@ begin
   begin
     bystander.target := puncher;
     if bystander.info.seesound <> 0 then
-      A_SeeSound1(bystander);
+      TMobjSoundRoutines.A_SeeSound1(bystander);
     TMobjBaseRoutines.P_SetMobjState(bystander, statenum_t(bystander.info.seestate));
   end;
 end;
@@ -1573,7 +1573,7 @@ begin
 
       if (actor.flags and MF_AMBUSH = 0) or TSightRoutines.P_CheckSight(actor, actor.target) then
       begin
-        A_SeeSound1(actor);
+        TMobjSoundRoutines.A_SeeSound1(actor);
         actor.threshold := 10;
         TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
       end;
@@ -1648,7 +1648,7 @@ begin
   // check for melee attack
   if (actor.info.meleestate <> 0) and TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    A_AttackSound1(actor);
+    TMobjSoundRoutines.A_AttackSound1(actor);
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.meleestate));
     exit;
   end;
@@ -1720,7 +1720,7 @@ begin
        (actor.info.activesound <= Ord(sfx_agrac4)) then
       TSoundRoutines.S_StartSound(actor, Ord(sfx_agrac1) + TEngineRandomRoutines.P_Random mod 4)
     else
-      A_ActiveSound1(actor);
+      TMobjSoundRoutines.A_ActiveSound1(actor);
   end;
 
   if actor.strafecount > 0 then
@@ -1782,7 +1782,7 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_reavat));
   TEnemyBaseRoutines.A_FaceTarget(actor);
 
-  slope := P_AimLineAttack(actor, actor.angle, 2048 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, actor.angle, 2048 * FRACUNIT);
 
   for i := 0 to 2 do
   begin
@@ -1790,7 +1790,7 @@ begin
     shootangle := actor.angle + _SHLW(t - TEngineRandomRoutines.P_Random, 20);
     damage := 3 * (TEngineRandomRoutines.P_Random and 7) + 1;
 
-    P_LineAttack(actor, shootangle, 2048 * FRACUNIT, slope, damage);
+    TMapBaseRoutines.P_LineAttack(actor, shootangle, 2048 * FRACUNIT, slope, damage);
   end;
 end;
 
@@ -1815,12 +1815,12 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_rifle));
   TEnemyBaseRoutines.A_FaceTarget(actor);
 
-  slope := P_AimLineAttack(actor, actor.angle, 2048 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, actor.angle, 2048 * FRACUNIT);
   t := TEngineRandomRoutines.P_Random;
   shootangle := actor.angle + _SHLW(t - TEngineRandomRoutines.P_Random, 19);
   damage := 3 * (TEngineRandomRoutines.P_Random mod 5 + 1);
 
-  P_LineAttack(actor, shootangle, 2048 * FRACUNIT, slope, damage);
+  TMapBaseRoutines.P_LineAttack(actor, shootangle, 2048 * FRACUNIT, slope, damage);
 end;
 
 //==============================================================================
@@ -2057,7 +2057,7 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_pgrdat));
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
-  slope := P_AimLineAttack(actor, bangle, 2048 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, 2048 * FRACUNIT);
 
   for i := 1 to 9 do
   begin
@@ -2067,7 +2067,7 @@ begin
     angle := bangle + _SHLW(t - TEngineRandomRoutines.P_Random, 19);
     t := TEngineRandomRoutines.P_Random;
     slope := (t - TEngineRandomRoutines.P_Random) * 32 + slope;
-    P_LineAttack(actor, angle, 2112 * FRACUNIT, slope, damage);
+    TMapBaseRoutines.P_LineAttack(actor, angle, 2112 * FRACUNIT, slope, damage);
   end;
 end;
 
@@ -2824,7 +2824,7 @@ end;
 //==============================================================================
 class procedure TMonsterBaseActions.A_Scream(actor: Pmobj_t);
 begin
-  A_DeathSound1(actor);
+  TMobjSoundRoutines.A_DeathSound1(actor);
 end;
 
 //==============================================================================
@@ -2837,7 +2837,7 @@ begin
   if actor.flags and MF_NOBLOOD <> 0 then
   begin
     if actor.info.deathsound <> 0 then
-      A_DeathSound1(actor);
+      TMobjSoundRoutines.A_DeathSound1(actor);
     exit;
   end;
 
@@ -2870,7 +2870,7 @@ begin
     exit;
   end;
 
-  A_PainSound1(actor);
+  TMobjSoundRoutines.A_PainSound1(actor);
 end;
 
 //==============================================================================
@@ -3212,7 +3212,7 @@ var
 begin
   sector := Psubsector_t(actor.subsector).sector;
   sector.lightlevel := 0;
-  sector.floorheight := P_FindLowestFloorSurrounding(sector);
+  sector.floorheight := TSpecBaseRoutines.P_FindLowestFloorSurrounding(sector);
 
   // spawn rubble
   for i := 0 to 7 do
@@ -3336,7 +3336,7 @@ class procedure TStrifeMonsterActions.A_CrystalRadiusAtk(actor: Pmobj_t);
 var
   p: Pplayer_t;
 begin
-  P_RadiusAttack(actor, actor.target, 512);
+  TMapBaseRoutines.P_RadiusAttack(actor, actor.target, 512);
 
   if actor.target = nil then
     exit;
@@ -3359,7 +3359,7 @@ end;
 //==============================================================================
 class procedure TMonsterLocalActions.P_DeathExplode(actor: Pmobj_t; damage: integer);
 begin
-  P_RadiusAttack(actor, actor.target, damage);
+  TMapBaseRoutines.P_RadiusAttack(actor, actor.target, damage);
   if actor.target <> nil then
     if actor.target.player <> nil then
       TEnemyBaseRoutines.P_NoiseAlert(actor.target, actor);
@@ -3543,12 +3543,12 @@ end;
 class procedure TStrifeMonsterActions.A_Explode(thingy: Pmobj_t);
 begin
   if thingy.flags_ex and MF_EX_CUSTOMEXPLODE <> 0 then
-    P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
+    TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.info.explosiondamage, thingy.info.explosionradius)
   else if thingy.state.params <> nil then
-    P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
+    TMapBaseRoutines.P_RadiusAttackEx(thingy, thingy.target, thingy.state.params.IntVal[0], thingy.state.params.IntVal[1])
   else
   begin
-    P_RadiusAttack(thingy, thingy.target, 128);
+    TMapBaseRoutines.P_RadiusAttack(thingy, thingy.target, 128);
     TMobjBaseRoutines.P_HitFloor(thingy);
   end;
 end;
@@ -3847,7 +3847,7 @@ begin
   // originally from master player to the rebel.
   mobj.miscdata := actor.miscdata;
 
-  if not P_TryMove(mobj, mobj.x, mobj.y) then
+  if not TMapBaseRoutines.P_TryMove(mobj, mobj.x, mobj.y) then
   begin
     // Rebel is probably stuck in something.. too bad
     TMobjBaseRoutines.P_RemoveMobj(mobj);
@@ -4017,7 +4017,7 @@ begin
   mo.momz := -FRACUNIT;
 
   actor._type := Ord(MT_SFIREBALL);
-  P_RadiusAttack(actor, actor, 64);
+  TMapBaseRoutines.P_RadiusAttack(actor, actor, 64);
   actor._type := typ;
 end;
 

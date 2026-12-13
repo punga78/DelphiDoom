@@ -85,7 +85,7 @@ end;
 
 function TEngineLightSector.GetNeighbor(AIndex: Integer): ILightSector;
 begin
-  Result := Wrap(getNextSector(FSector.lines[AIndex], FSector));
+  Result := Wrap(TSpecBaseRoutines.getNextSector(FSector.lines[AIndex], FSector));
 end;
 
 function TEngineLightSector.GetHandle: Pointer;

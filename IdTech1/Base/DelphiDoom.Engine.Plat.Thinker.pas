@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Plat.Thinker;
+
+{$I Doom32.inc}
 
 interface
 
@@ -15,77 +16,49 @@ uses
   p_spec_h,
   DelphiDoom.Thinkers.Platform.Types;
 
-//==============================================================================
-//
-// UdmfPlatKindOf
-//
-// The kind of a scripted platform (the PLAT_* of plattype_e, in every game)
-//
-//==============================================================================
-function UdmfPlatKindOf(AType: plattype_e): TUdmfPlatKind;
-
-//==============================================================================
-//
-// UdmfPlatLoadState
-//
-// Copies the fields of the thinker of a scripted platform, which stays a record in the
-// zone memory, into the state that the library works on
-//
-//==============================================================================
-procedure UdmfPlatLoadState(APlat: Pplat_t; out AState: TPlatState);
-
-//==============================================================================
-//
-// UdmfPlatStoreState
-//
-// Writes the state back into the thinker (a status that the scripted platforms
-// do not have is left as it was)
-//
-//==============================================================================
-procedure UdmfPlatStoreState(APlat: Pplat_t; const AState: TPlatState);
-
 {$IFNDEF HEXEN}
 
-//==============================================================================
-//
-// PlatKindOf
-//
-// The kind of a classic platform (the plattype_e of the game)
-//
-//==============================================================================
-function PlatKindOf(AType: plattype_e): TPlatKind;
-
-//==============================================================================
-//
-// PlatStatusOf
-//
-//==============================================================================
-function PlatStatusOf(AStatus: plat_e): TPlatStatus;
-
-//==============================================================================
-//
-// PlatEngineStatusOf
-//
-//==============================================================================
-function PlatEngineStatusOf(AStatus: TPlatStatus): plat_e;
-
-//==============================================================================
-//
-// PlatLoadState
-//
-// As UdmfPlatLoadState, for a classic platform
-//
-//==============================================================================
-procedure PlatLoadState(APlat: Pplat_t; out AState: TPlatState);
-
-//==============================================================================
-//
-// PlatStoreState
-//
-//==============================================================================
-procedure PlatStoreState(APlat: Pplat_t; const AState: TPlatState);
-
 {$ENDIF}
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TPlatThinkerRoutines = class sealed
+  strict private
+    /// <summary>The status of the UDMF machine for a status of the game</summary>
+    class function UdmfStatusOf(AStatus: plat_e): TPlatStatus; static;
+    /// <summary>The status of the game for a status of the UDMF machine</summary>
+    class function UdmfEngineStatusOf(AStatus: TPlatStatus): plat_e; static;
+  public
+    // The kind of a scripted platform (the PLAT_* of plattype_e, in every game)
+    /// <summary>The kind of a UDMF platform</summary>
+    class function UdmfPlatKindOf(AType: plattype_e): TUdmfPlatKind; static;
+    // Copies the fields of the thinker of a scripted platform, which stays a record in the
+    // zone memory, into the state that the library works on
+    /// <summary>Reads the state of a UDMF platform from the thinker</summary>
+    class procedure UdmfPlatLoadState(APlat: Pplat_t; out AState: TPlatState); static;
+    // Writes the state back into the thinker (a status that the scripted platforms
+    // do not have is left as it was)
+    /// <summary>Writes the state of a UDMF platform in the thinker</summary>
+    class procedure UdmfPlatStoreState(APlat: Pplat_t; const AState: TPlatState); static;
+{$IFNDEF HEXEN}
+    // The kind of a classic platform (the plattype_e of the game)
+    /// <summary>The kind of a classic platform</summary>
+    class function PlatKindOf(AType: plattype_e): TPlatKind; static;
+    /// <summary>The status of the machine for a status of the game</summary>
+    class function PlatStatusOf(AStatus: plat_e): TPlatStatus; static;
+    /// <summary>The status of the game for a status of the machine</summary>
+    class function PlatEngineStatusOf(AStatus: TPlatStatus): plat_e; static;
+    // As UdmfPlatLoadState, for a classic platform
+    /// <summary>Reads the state of a classic platform from the thinker</summary>
+    class procedure PlatLoadState(APlat: Pplat_t; out AState: TPlatState); static;
+    /// <summary>Writes the state of a classic platform in the thinker</summary>
+    class procedure PlatStoreState(APlat: Pplat_t; const AState: TPlatState); static;
+{$ENDIF}
+  end;
 
 implementation
 
@@ -94,7 +67,7 @@ implementation
 // UdmfPlatKindOf
 //
 //==============================================================================
-function UdmfPlatKindOf(AType: plattype_e): TUdmfPlatKind;
+class function TPlatThinkerRoutines.UdmfPlatKindOf(AType: plattype_e): TUdmfPlatKind;
 begin
   case AType of
     PLAT_PERPETUALRAISE:
@@ -124,7 +97,7 @@ end;
 // UdmfStatusOf
 //
 //==============================================================================
-function UdmfStatusOf(AStatus: plat_e): TPlatStatus;
+class function TPlatThinkerRoutines.UdmfStatusOf(AStatus: plat_e): TPlatStatus;
 begin
   case AStatus of
     PLAT_UP:
@@ -144,7 +117,7 @@ end;
 // UdmfEngineStatusOf
 //
 //==============================================================================
-function UdmfEngineStatusOf(AStatus: TPlatStatus): plat_e;
+class function TPlatThinkerRoutines.UdmfEngineStatusOf(AStatus: TPlatStatus): plat_e;
 begin
   case AStatus of
     TPlatStatus.Up:
@@ -161,15 +134,15 @@ end;
 // UdmfPlatLoadState
 //
 //==============================================================================
-procedure UdmfPlatLoadState(APlat: Pplat_t; out AState: TPlatState);
+class procedure TPlatThinkerRoutines.UdmfPlatLoadState(APlat: Pplat_t; out AState: TPlatState);
 begin
   AState.Speed := APlat.speed;
   AState.Low := APlat.low;
   AState.High := APlat.high;
   AState.Wait := APlat.wait;
   AState.Count := APlat.count;
-  AState.Status := UdmfStatusOf(APlat.status);
-  AState.OldStatus := UdmfStatusOf(APlat.oldstatus);
+  AState.Status := TPlatThinkerRoutines.UdmfStatusOf(APlat.status);
+  AState.OldStatus := TPlatThinkerRoutines.UdmfStatusOf(APlat.oldstatus);
   AState.Crush := APlat.crush;
   AState.Tag := APlat.tag;
 end;
@@ -179,7 +152,7 @@ end;
 // UdmfPlatStoreState
 //
 //==============================================================================
-procedure UdmfPlatStoreState(APlat: Pplat_t; const AState: TPlatState);
+class procedure TPlatThinkerRoutines.UdmfPlatStoreState(APlat: Pplat_t; const AState: TPlatState);
 begin
   APlat.speed := AState.Speed;
   APlat.low := AState.Low;
@@ -187,7 +160,7 @@ begin
   APlat.wait := AState.Wait;
   APlat.count := AState.Count;
   if AState.Status <> TPlatStatus.InStasis then
-    APlat.status := UdmfEngineStatusOf(AState.Status);
+    APlat.status := TPlatThinkerRoutines.UdmfEngineStatusOf(AState.Status);
   APlat.crush := AState.Crush;
   APlat.tag := AState.Tag;
 end;
@@ -199,7 +172,7 @@ end;
 // PlatKindOf
 //
 //==============================================================================
-function PlatKindOf(AType: plattype_e): TPlatKind;
+class function TPlatThinkerRoutines.PlatKindOf(AType: plattype_e): TPlatKind;
 begin
   case AType of
     perpetualRaise:
@@ -237,7 +210,7 @@ end;
 // PlatStatusOf
 //
 //==============================================================================
-function PlatStatusOf(AStatus: plat_e): TPlatStatus;
+class function TPlatThinkerRoutines.PlatStatusOf(AStatus: plat_e): TPlatStatus;
 begin
   case AStatus of
     up:
@@ -256,7 +229,7 @@ end;
 // PlatEngineStatusOf
 //
 //==============================================================================
-function PlatEngineStatusOf(AStatus: TPlatStatus): plat_e;
+class function TPlatThinkerRoutines.PlatEngineStatusOf(AStatus: TPlatStatus): plat_e;
 begin
   case AStatus of
     TPlatStatus.Up:
@@ -275,7 +248,7 @@ end;
 // PlatLoadState
 //
 //==============================================================================
-procedure PlatLoadState(APlat: Pplat_t; out AState: TPlatState);
+class procedure TPlatThinkerRoutines.PlatLoadState(APlat: Pplat_t; out AState: TPlatState);
 begin
   AState.Speed := APlat.speed;
   AState.Low := APlat.low;
@@ -293,7 +266,7 @@ end;
 // PlatStoreState
 //
 //==============================================================================
-procedure PlatStoreState(APlat: Pplat_t; const AState: TPlatState);
+class procedure TPlatThinkerRoutines.PlatStoreState(APlat: Pplat_t; const AState: TPlatState);
 begin
   APlat.speed := AState.Speed;
   APlat.low := AState.Low;

@@ -2588,7 +2588,7 @@ begin
   if setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
 
-  P_LevelInfoChangeMusic;
+  TLevelInfoRoutines.P_LevelInfoChangeMusic;
 
   // draw the pattern into the back screen
 {$IFNDEF OPENGL}
@@ -2818,7 +2818,7 @@ begin
 
   TMapName.FromArguments(gamemode = commercial, AParm1, AParm2, LEpsd, LMap);
 
-  if TWadRoutines.W_CheckNumForName(P_GetMapName(LEpsd, LMap)) > -1 then
+  if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
@@ -2854,7 +2854,7 @@ begin
     LMap := 9;
   end;
 
-  if TWadRoutines.W_CheckNumForName(P_GetMapName(LEpsd, LMap)) > -1 then
+  if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(LEpsd, LMap)) > -1 then
   begin
     TGameSession.Players[TGameSession.ConsolePlayer]._message := ShortString(STSTR_CLEV);
     G_DeferedInitNew(TGameSession.GameSkill, LEpsd, LMap);
@@ -2902,9 +2902,9 @@ begin
 
   // The episode is brought to 1 first, then the edition limits apply if the map is not in the WADs
   if AEpisode < 1 then
-    LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(P_GetMapName(1, AMap)) < 0)
+    LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(1, AMap)) < 0)
   else
-    LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(P_GetMapName(AEpisode, AMap)) < 0);
+    LMapMissing := not EpiCustom and (TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap)) < 0);
 
   case gamemode of
     shareware: LEdition := ngeShareware;
@@ -2921,7 +2921,7 @@ begin
   end;
   TNewGameLimits.Doom(LMapMissing, LEdition, LCustom, AEpisode, AMap);
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(AEpisode, AMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(AEpisode, AMap));
   LLevelinf.musname := TWadRoutines.stringtochar8('');
   LLevelinf.skyflat := TWadRoutines.stringtochar8('');
 

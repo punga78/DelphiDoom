@@ -147,17 +147,17 @@ end;
 
 function TEngineDoorHost.LowestCeilingSurrounding(ASector: Pointer): Integer;
 begin
-  Result := P_FindLowestCeilingSurrounding(Psector_t(ASector));
+  Result := TSpecBaseRoutines.P_FindLowestCeilingSurrounding(Psector_t(ASector));
 end;
 
 function TEngineDoorHost.LowestFloorSurrounding(ASector: Pointer): Integer;
 begin
-  Result := P_FindLowestFloorSurrounding(Psector_t(ASector));
+  Result := TSpecBaseRoutines.P_FindLowestFloorSurrounding(Psector_t(ASector));
 end;
 
 function TEngineDoorHost.HighestFloorSurrounding(ASector: Pointer): Integer;
 begin
-  Result := P_FindHighestFloorSurrounding(Psector_t(ASector));
+  Result := TSpecBaseRoutines.P_FindHighestFloorSurrounding(Psector_t(ASector));
 end;
 
 function TEngineDoorHost.GetCompatibilityMode: Boolean;

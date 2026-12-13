@@ -1324,7 +1324,7 @@ begin
 
   StreamOutLong(ASEG_WORLD);
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameMap));
   StreamOutChar8t(LLevelinf.musname);
   StreamOutChar8t(LLevelinf.skyflat);
 
@@ -1383,7 +1383,7 @@ begin
 
   if LOADVERSION >= VERSION205 then
   begin
-    LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
+    LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameMap));
     LLevelinf.musname := GET_CHAR8T;
     LLevelinf.skyflat := GET_CHAR8T;
   end;
@@ -1540,7 +1540,7 @@ begin
 
   AssertSegment(ASEG_WORLD);
 
-  LLevelinf := P_GetLevelInfo(P_GetMapName(TGameSession.GameMap));
+  LLevelinf := TLevelInfoRoutines.P_GetLevelInfo(TSetupBaseRoutines.P_GetMapName(TGameSession.GameMap));
   LLevelinf.musname := GET_CHAR8T;
   LLevelinf.skyflat := GET_CHAR8T;
 
@@ -2977,7 +2977,7 @@ begin
   begin
     if TGameSession.PlayerInGame[LI] then
     begin
-      P_TeleportMove(TGameSession.Players[LI].mo, TGameSession.Players[LI].mo.x, TGameSession.Players[LI].mo.y);
+      TMapBaseRoutines.P_TeleportMove(TGameSession.Players[LI].mo, TGameSession.Players[LI].mo.x, TGameSession.Players[LI].mo.y);
     end;
   end;
 

@@ -381,13 +381,13 @@ begin
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
   for i := 0 to sec.linecount - 1 do
-    if twoSided(secnum, i) then
+    if TSpecBaseRoutines.twoSided(secnum, i) then
     begin
-      side := getSide(secnum, i, 0);
+      side := TSpecBaseRoutines.getSide(secnum, i, 0);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.bottomtexture] < result then
           result := textureheight[side.bottomtexture];
-      side := getSide(secnum, i, 1);
+      side := TSpecBaseRoutines.getSide(secnum, i, 1);
       if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
         if textureheight[side.bottomtexture] < result then
           result := textureheight[side.bottomtexture];
@@ -468,7 +468,7 @@ begin
      6:
       begin
         // Fast Ceiling Crush & Raise
-        EV_DoCeiling(line, fastCrushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
         line.special := 0;
       end;
 
@@ -496,14 +496,14 @@ begin
     12:
       begin
         // Light Turn On - brightest near
-        EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(line, 0);
         line.special := 0;
       end;
 
     13:
       begin
         // Light Turn On 255
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
         line.special := 0;
       end;
 
@@ -517,7 +517,7 @@ begin
     17:
       begin
         // Start Light Strobing
-        EV_StartLightStrobing(line);
+        TLightRoutines.EV_StartLightStrobing(line);
         line.special := 0;
       end;
 
@@ -538,7 +538,7 @@ begin
     25:
       begin
         // Ceiling Crush and Raise
-        EV_DoCeiling(line, crushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
         line.special := 0;
       end;
 
@@ -553,7 +553,7 @@ begin
     35:
       begin
         // Lights Very Dark
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
         line.special := 0;
       end;
 
@@ -588,7 +588,7 @@ begin
     40:
       begin
         // RaiseCeilingLowerFloor
-        EV_DoCeiling(line, raiseToHighest);
+        TCeilingRoutines.EV_DoCeiling(line, raiseToHighest);
         TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
         line.special := 0;
       end;
@@ -596,7 +596,7 @@ begin
     44:
       begin
         // Ceiling Crush
-        EV_DoCeiling(line, lowerAndCrush);
+        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
         line.special := 0;
       end;
 
@@ -631,7 +631,7 @@ begin
     57:
       begin
         // Ceiling Crush Stop
-        EV_CeilingCrushStop(line);
+        TCeilingRoutines.EV_CeilingCrushStop(line);
         line.special := 0;
       end;
 
@@ -652,7 +652,7 @@ begin
    104:
       begin
         // Turn lights off in sector(tag)
-        EV_TurnTagLightsOff(line);
+        TLightRoutines.EV_TurnTagLightsOff(line);
         line.special := 0;
       end;
 
@@ -666,19 +666,19 @@ begin
     72:
       begin
         // Ceiling Crush
-        EV_DoCeiling(line, lowerAndCrush);
+        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
       end;
 
     73:
       begin
         // Ceiling Crush and Raise
-        EV_DoCeiling(line, crushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
       end;
 
     74:
       begin
         // Ceiling Crush Stop
-        EV_CeilingCrushStop(line);
+        TCeilingRoutines.EV_CeilingCrushStop(line);
       end;
 
     75:
@@ -696,25 +696,25 @@ begin
     77:
       begin
         // Fast Ceiling Crush & Raise
-        EV_DoCeiling(line, fastCrushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
       end;
 
     79:
       begin
         // Lights Very Dark
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
       end;
 
     80:
       begin
         // Light Turn On - brightest near
-        EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(line, 0);
       end;
 
     81:
       begin
         // Light Turn On 255
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
       end;
 
     82:
@@ -1125,18 +1125,18 @@ var
   floor: Pfloormove_t;
 begin
   result := 0;
-  secnum := P_FindSectorFromLineTag(line, -1);
+  secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, -1);
   while secnum >= 0 do
   begin
     s1 := @sectors[secnum];
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
 
     // ALREADY MOVING?  IF SO, KEEP GOING...
     if s1.specialdata <> nil then
       continue;
 
     result := 1;
-    s2 := getNextSector(s1.lines[0], s1);
+    s2 := TSpecBaseRoutines.getNextSector(s1.lines[0], s1);
     for i := 0 to s2.linecount - 1 do
     begin
       if (s2.lines[i].flags and ML_TWOSIDED = 0) or
@@ -1227,32 +1227,32 @@ begin
      1:
       begin
         // FLICKERING LIGHTS
-        P_SpawnLightFlash(sector);
+        TLightRoutines.P_SpawnLightFlash(sector);
       end;
 
      2:
       begin
         // STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
       end;
 
      3:
       begin
         // STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 0);
       end;
 
      4:
       begin
         // STROBE FAST/DEATH SLIME
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
         sector.special := 4;
       end;
 
      8:
       begin
         // GLOWING LIGHT
-        P_SpawnGlowingLight(sector);
+        TLightRoutines.P_SpawnGlowingLight(sector);
       end;
 
      9:
@@ -1270,13 +1270,13 @@ begin
     12:
       begin
         // SYNC STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 1);
       end;
 
     13:
       begin
         // SYNC STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 1);
       end;
 
     14:
@@ -1288,7 +1288,7 @@ begin
     17:
       begin
         // fire flickering
-        P_SpawnFireFlicker(sector);
+        TLightRoutines.P_SpawnFireFlicker(sector);
       end;
 
     LIGHT_SEQUENCE_START:
@@ -1337,28 +1337,28 @@ begin
       279:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_FLOOR;
         end;
       // JVAL: ripple effect to tagged sectors ceiling
       280:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_CEILING;
         end;
       // JVAL: ladder to tagged sectors (when sliding)
       282:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_LADDER;
         end;
       // JVAL: Slip while descenting a sloped sector
       283:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: 20200517 - Rotate sector floor
@@ -1366,7 +1366,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].floorangle := ang;
             sectors[s].flooranglex := lines[i].v1.x;
@@ -1378,7 +1378,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].ceilingangle := ang;
             sectors[s].ceilinganglex := lines[i].v1.x;
@@ -1509,7 +1509,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.PlatNextSector(line: Pline_t; var secnum: integer): boolean;
 begin
-  secnum := P_FindSectorFromLineTag(line, secnum);
+  secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
   result := secnum >= 0;
 end;
 

@@ -113,9 +113,9 @@ class procedure TPlatRoutines.T_PlatRaise(plat: Pplat_t);
 var
   state: TPlatState;
 begin
-  PlatLoadState(plat, state);
-  PlatMachine.Tick(plat, plat.sector, PlatKindOf(plat._type), state);
-  PlatStoreState(plat, state);
+  TPlatThinkerRoutines.PlatLoadState(plat, state);
+  PlatMachine.Tick(plat, plat.sector, TPlatThinkerRoutines.PlatKindOf(plat._type), state);
+  TPlatThinkerRoutines.PlatStoreState(plat, state);
 end;
 
 //==============================================================================
@@ -147,7 +147,7 @@ begin
     result := 0;
   end;
 
-  kind := PlatKindOf(_type);
+  kind := TPlatThinkerRoutines.PlatKindOf(_type);
 
   secnum := -1;
   while TSpecGameRules.PlatNextSector(line, secnum) do
@@ -176,9 +176,9 @@ begin
     else
       picture := 0;
 
-    PlatLoadState(plat, state);
+    TPlatThinkerRoutines.PlatLoadState(plat, state);
     PlatMachine.Configure(sec, kind, picture, amount, state);
-    PlatStoreState(plat, state);
+    TPlatThinkerRoutines.PlatStoreState(plat, state);
     P_AddActivePlat(plat);
   end;
 end;
@@ -201,8 +201,8 @@ begin
       (plt.status = in_stasis) then
     begin
       // the toggle goes the other way, the others do what they were doing
-      plt.status := PlatEngineStatusOf(
-        PlatMachine.WakeUpStatus(PlatKindOf(plt._type), PlatStatusOf(plt.oldstatus)));
+      plt.status := TPlatThinkerRoutines.PlatEngineStatusOf(
+        PlatMachine.WakeUpStatus(TPlatThinkerRoutines.PlatKindOf(plt._type), TPlatThinkerRoutines.PlatStatusOf(plt.oldstatus)));
       plt.thinker._function.acp1 := @T_PlatRaise;
     end;
   end;
@@ -228,10 +228,10 @@ begin
       (plt.tag = line.tag) then
     begin
       result := 1;
-      PlatLoadState(plt, state);
+      TPlatThinkerRoutines.PlatLoadState(plt, state);
       PlatMachine.Pause(state);
-      plt.oldstatus := PlatEngineStatusOf(state.OldStatus);
-      plt.status := PlatEngineStatusOf(state.Status);
+      plt.oldstatus := TPlatThinkerRoutines.PlatEngineStatusOf(state.OldStatus);
+      plt.status := TPlatThinkerRoutines.PlatEngineStatusOf(state.Status);
       plt.thinker._function.acv := nil;
     end;
   end;

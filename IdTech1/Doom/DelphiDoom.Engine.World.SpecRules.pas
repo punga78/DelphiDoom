@@ -729,7 +729,7 @@ begin
           exit;     // FloorModel is 'Allow Monsters' if FloorChange is 0
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenFloor;
+      linefunc := @TGenLineRoutines.EV_DoGenFloor;
     end
     else if word(line.special) >= CGENCEILINGBASE then
     begin
@@ -738,7 +738,7 @@ begin
           exit;     // CeilingModel is 'Allow Monsters' if CeilingChange is 0
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenCeiling;
+      linefunc := @TGenLineRoutines.EV_DoGenCeiling;
     end
     else if word(line.special) >= CGENDOORBASE then
     begin
@@ -751,7 +751,7 @@ begin
       end;
       if line.tag = 0 then //3/2/98 move outside the monster check
         exit;
-      linefunc := @EV_DoGenDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenDoor;
     end
     else if word(line.special) >= CGENLOCKEDBASE then
     begin
@@ -764,7 +764,7 @@ begin
       end
       else
         exit;
-      linefunc := @EV_DoGenLockedDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
     end
     else if word(line.special) >= CGENLIFTBASE then
     begin
@@ -773,7 +773,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenLift;
+      linefunc := @TGenLineRoutines.EV_DoGenLift;
     end
     else if word(line.special) >= CGENSTAIRSBASE then
     begin
@@ -782,7 +782,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenStairs;
+      linefunc := @TGenLineRoutines.EV_DoGenStairs;
     end
     else if (G_PlayingEngineVersion > VERSION207) and (word(line.special) >= CGENCRUSHERBASE) then
     begin
@@ -793,7 +793,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all walk generalized types require tag
         exit;
-      linefunc := @EV_DoGenCrusher;
+      linefunc := @TGenLineRoutines.EV_DoGenCrusher;
     end;
 
     if Assigned(linefunc) then // if it was a valid generalized type
@@ -882,7 +882,7 @@ begin
      6:
       begin
         // Fast Ceiling Crush & Raise
-        if (EV_DoCeiling(line, fastCrushAndRaise) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -903,14 +903,14 @@ begin
     12:
       begin
         // Light Turn On - brightest near
-        if (EV_LightTurnOn(line, 0) <> 0) or oldcompatibility then
+        if (TLightRoutines.EV_LightTurnOn(line, 0) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
     13:
       begin
         // Light Turn On 255
-        if (EV_LightTurnOn(line, 255) <> 0) or oldcompatibility then
+        if (TLightRoutines.EV_LightTurnOn(line, 255) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -924,7 +924,7 @@ begin
     17:
       begin
         // Start Light Strobing
-        if (EV_StartLightStrobing(line) <> 0) or oldcompatibility then
+        if (TLightRoutines.EV_StartLightStrobing(line) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -945,7 +945,7 @@ begin
     25:
       begin
         // Ceiling Crush and Raise
-        if (EV_DoCeiling(line, crushAndRaise) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, crushAndRaise) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -960,7 +960,7 @@ begin
     35:
       begin
         // Lights Very Dark
-        if (EV_LightTurnOn(line, 35) <> 0) or oldcompatibility then
+        if (TLightRoutines.EV_LightTurnOn(line, 35) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -997,18 +997,18 @@ begin
         // RaiseCeilingLowerFloor
         if oldcompatibility then
         begin
-          EV_DoCeiling(line, raiseToHighest);
+          TCeilingRoutines.EV_DoCeiling(line, raiseToHighest);
           TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
           line.special := 0;
         end
-        else if EV_DoCeiling(line, raiseToHighest) <> 0 then
+        else if TCeilingRoutines.EV_DoCeiling(line, raiseToHighest) <> 0 then
           line.special := 0;
       end;
 
     44:
       begin
         // Ceiling Crush
-        if (EV_DoCeiling(line, lowerAndCrush) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -1042,7 +1042,7 @@ begin
     57:
       begin
         // Ceiling Crush Stop
-        if (EV_CeilingCrushStop(line) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_CeilingCrushStop(line) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -1063,7 +1063,7 @@ begin
    104:
       begin
         // Turn lights off in sector(tag)
-        if (EV_TurnTagLightsOff(line) <> 0) or oldcompatibility then
+        if (TLightRoutines.EV_TurnTagLightsOff(line) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -1135,7 +1135,7 @@ begin
    141:
       begin
         // Silent Ceiling Crush & Raise
-        if (EV_DoCeiling(line, silentCrushAndRaise) <> 0) or oldcompatibility then
+        if (TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise) <> 0) or oldcompatibility then
           line.special := 0;
       end;
 
@@ -1143,19 +1143,19 @@ begin
     72:
       begin
         // Ceiling Crush
-        EV_DoCeiling(line, lowerAndCrush);
+        TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush);
       end;
 
     73:
       begin
         // Ceiling Crush and Raise
-        EV_DoCeiling(line, crushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, crushAndRaise);
       end;
 
     74:
       begin
         // Ceiling Crush Stop
-        EV_CeilingCrushStop(line);
+        TCeilingRoutines.EV_CeilingCrushStop(line);
       end;
 
     75:
@@ -1173,25 +1173,25 @@ begin
     77:
       begin
         // Fast Ceiling Crush & Raise
-        EV_DoCeiling(line, fastCrushAndRaise);
+        TCeilingRoutines.EV_DoCeiling(line, fastCrushAndRaise);
       end;
 
     79:
       begin
         // Lights Very Dark
-        EV_LightTurnOn(line, 35);
+        TLightRoutines.EV_LightTurnOn(line, 35);
       end;
 
     80:
       begin
         // Light Turn On - brightest near
-        EV_LightTurnOn(line, 0);
+        TLightRoutines.EV_LightTurnOn(line, 0);
       end;
 
     81:
       begin
         // Light Turn On 255
-        EV_LightTurnOn(line, 255);
+        TLightRoutines.EV_LightTurnOn(line, 255);
       end;
 
     82:
@@ -1368,7 +1368,7 @@ begin
             begin
               // Lower Ceiling to Floor
               // 145 W1  EV_DoCeiling(lowerToFloor)
-              if EV_DoCeiling( line, lowerToFloor ) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling( line, lowerToFloor ) <> 0 then
                 line.special := 0;
             end;
 
@@ -1384,7 +1384,7 @@ begin
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 199 W1 EV_DoCeiling(lowerToLowest)
-              if EV_DoCeiling(line, lowerToLowest) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToLowest) <> 0 then
                 line.special := 0;
             end;
 
@@ -1392,14 +1392,14 @@ begin
             begin
               // Lower ceiling to highest surrounding floor
               // 200 W1 EV_DoCeiling(lowerToMaxFloor)
-              if EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
+              if TCeilingRoutines.EV_DoCeiling(line, lowerToMaxFloor) <> 0 then
                 line.special := 0;
             end;
 
           207:
             begin
               // killough 2/16/98: W1 silent teleporter (normal kind)
-              if EV_SilentTeleport(line, side, thing) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
                 line.special := 0;
             end;
 
@@ -1458,14 +1458,14 @@ begin
             begin
               //jff 3/6/98 make fit within DCK's 256 linedef types
               // killough 2/16/98: W1 silent teleporter (linedef-linedef kind)
-              if EV_SilentLineTeleport(line, side, thing, false) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false) <> 0 then
                 line.special := 0;
             end;
 
           262:
             begin
               //jff 4/14/98 add silent line-line reversed
-              if EV_SilentLineTeleport(line, side, thing, true) <> 0 then
+              if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true) <> 0 then
                 line.special := 0;
             end;
 
@@ -1473,7 +1473,7 @@ begin
             begin
             //jff 4/14/98 add monster-only silent line-line reversed
               if thing.player = nil then
-                if EV_SilentLineTeleport(line, side, thing, true) <> 0 then
+                if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true) <> 0 then
                   line.special := 0;
             end;
 
@@ -1481,14 +1481,14 @@ begin
             begin
               //jff 4/14/98 add monster-only silent line-line
               if thing.player = nil then
-                if EV_SilentLineTeleport(line, side, thing, false) <> 0 then
+                if TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false) <> 0 then
                   line.special := 0;
             end;
 
           268: //jff 4/14/98 add monster-only silent
             begin
               if thing.player = nil then
-                if EV_SilentTeleport(line, side, thing) <> 0 then
+                if TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing) <> 0 then
                   line.special := 0;
             end;
 
@@ -1524,7 +1524,7 @@ begin
             begin
               // Start slow silent crusher
               // 150 WR  EV_DoCeiling(silentCrushAndRaise)
-              EV_DoCeiling(line, silentCrushAndRaise);
+              TCeilingRoutines.EV_DoCeiling(line, silentCrushAndRaise);
             end;
 
           151:
@@ -1532,7 +1532,7 @@ begin
               // RaiseCeilingLowerFloor
               // 151 WR  EV_DoCeiling(raiseToHighest),
               //         EV_DoFloor(lowerFloortoLowest)
-              EV_DoCeiling(line, raiseToHighest);
+              TCeilingRoutines.EV_DoCeiling(line, raiseToHighest);
               TFloorRoutines.EV_DoFloor(line, lowerFloorToLowest);
             end;
 
@@ -1540,7 +1540,7 @@ begin
             begin
               // Lower Ceiling to Floor
               // 152 WR  EV_DoCeiling(lowerToFloor)
-              EV_DoCeiling(line, lowerToFloor);
+              TCeilingRoutines.EV_DoCeiling(line, lowerToFloor);
             end;
 
             //jff 3/16/98 renumber 153.256
@@ -1570,34 +1570,34 @@ begin
             begin
               // Start lights strobing
               // 156 WR Lights EV_StartLightStrobing
-              EV_StartLightStrobing(line);
+              TLightRoutines.EV_StartLightStrobing(line);
             end;
 
           157:
             begin
               // Lights to dimmest near
               // 157 WR Lights EV_TurnTagLightsOff
-              EV_TurnTagLightsOff(line);
+              TLightRoutines.EV_TurnTagLightsOff(line);
             end;
 
           201:
             begin
               // Lower ceiling to lowest surrounding ceiling
               // 201 WR EV_DoCeiling(lowerToLowest)
-              EV_DoCeiling(line,lowerToLowest);
+              TCeilingRoutines.EV_DoCeiling(line,lowerToLowest);
             end;
 
           202:
             begin
               // Lower ceiling to highest surrounding floor
               // 202 WR EV_DoCeiling(lowerToMaxFloor)
-              EV_DoCeiling(line,lowerToMaxFloor);
+              TCeilingRoutines.EV_DoCeiling(line,lowerToMaxFloor);
             end;
 
           208:
             begin
               // killough 2/16/98: WR silent teleporter (normal kind)
-              EV_SilentTeleport(line, side, thing);
+              TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing);
             end;
 
           212:
@@ -1657,34 +1657,34 @@ begin
             begin
               //jff 3/6/98 make fit within DCK's 256 linedef types
               // killough 2/16/98: WR silent teleporter (linedef-linedef kind)
-              EV_SilentLineTeleport(line, side, thing, false);
+              TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false);
             end;
 
           263:
             begin
               //jff 4/14/98 add silent line-line reversed
-              EV_SilentLineTeleport(line, side, thing, true);
+              TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true);
             end;
 
           265:
             begin
               //jff 4/14/98 add monster-only silent line-line reversed
               if thing.player = nil then
-                EV_SilentLineTeleport(line, side, thing, true);
+                TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, true);
             end;
 
           267:
             begin
               //jff 4/14/98 add monster-only silent line-line
               if thing.player = nil then
-                EV_SilentLineTeleport(line, side, thing, false);
+                TSilentTeleportRoutines.EV_SilentLineTeleport(line, side, thing, false);
             end;
 
           269:
             begin
               //jff 4/14/98 add monster-only silent
               if thing.player = nil then
-                EV_SilentTeleport(line, side, thing);
+                TSilentTeleportRoutines.EV_SilentTeleport(line, side, thing);
             end;
 
             //jff 1/29/98 end of added WR linedef types
@@ -1729,7 +1729,7 @@ begin
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
 
-      linefunc := @EV_DoGenFloor;
+      linefunc := @TGenLineRoutines.EV_DoGenFloor;
     end
     else if word(line.special) >= CGENCEILINGBASE then
     begin
@@ -1738,7 +1738,7 @@ begin
           exit;   // CeilingModel is 'Allow Monsters' if CeilingChange is 0
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenCeiling;
+      linefunc := @TGenLineRoutines.EV_DoGenCeiling;
     end
     else if word(line.special) >= CGENDOORBASE then
     begin
@@ -1751,7 +1751,7 @@ begin
       end;
       if line.tag = 0 then //jff 3/2/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenDoor;
     end
     else if word(line.special) >= CGENLOCKEDBASE then
     begin
@@ -1767,14 +1767,14 @@ begin
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
 
-      linefunc := @EV_DoGenLockedDoor;
+      linefunc := @TGenLineRoutines.EV_DoGenLockedDoor;
     end
     else if word(line.special) >= CGENLIFTBASE then
     begin
       if thing.player = nil then
         if line.special and LiftMonster = 0 then
           exit; // monsters disallowed
-      linefunc := @EV_DoGenLift;
+      linefunc := @TGenLineRoutines.EV_DoGenLift;
     end
     else if word(line.special) >= CGENSTAIRSBASE then
     begin
@@ -1783,7 +1783,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenStairs;
+      linefunc := @TGenLineRoutines.EV_DoGenStairs;
     end
     else if word(line.special) >= CGENCRUSHERBASE then
     begin
@@ -1792,7 +1792,7 @@ begin
           exit; // monsters disallowed
       if line.tag = 0 then //jff 2/27/98 all gun generalized types require tag
         exit;
-      linefunc := @EV_DoGenCrusher;
+      linefunc := @TGenLineRoutines.EV_DoGenCrusher;
     end;
 
     if Assigned(linefunc) then
@@ -2228,32 +2228,32 @@ begin
      1:
       begin
         // FLICKERING LIGHTS
-        P_SpawnLightFlash(sector);
+        TLightRoutines.P_SpawnLightFlash(sector);
       end;
 
      2:
       begin
         // STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
       end;
 
      3:
       begin
         // STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 0);
       end;
 
      4:
       begin
         // STROBE FAST/DEATH SLIME
-        P_SpawnStrobeFlash(sector, FASTDARK, 0);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 0);
         sector.special := sector.special or (3 shl DAMAGE_SHIFT); //jff 3/14/98 put damage bits in
       end;
 
      8:
       begin
         // GLOWING LIGHT
-        P_SpawnGlowingLight(sector);
+        TLightRoutines.P_SpawnGlowingLight(sector);
       end;
 
      9:
@@ -2272,13 +2272,13 @@ begin
     12:
       begin
         // SYNC STROBE SLOW
-        P_SpawnStrobeFlash(sector, SLOWDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, SLOWDARK, 1);
       end;
 
     13:
       begin
         // SYNC STROBE FAST
-        P_SpawnStrobeFlash(sector, FASTDARK, 1);
+        TLightRoutines.P_SpawnStrobeFlash(sector, FASTDARK, 1);
       end;
 
     14:
@@ -2290,7 +2290,7 @@ begin
     17:
       begin
         // fire flickering
-        P_SpawnFireFlicker(sector);
+        TLightRoutines.P_SpawnFireFlicker(sector);
       end;
 
     LIGHT_SEQUENCE_START:
@@ -2331,11 +2331,11 @@ begin
   for i := 0 to MAXBUTTONS - 1 do
     ZeroMemory(@buttonlist[i], SizeOf(button_t));
 
-  P_SpawnScrollers;
+  TScrollRoutines.P_SpawnScrollers;
 
-  P_SpawnFriction;  // phares 3/12/98: New friction model using linedefs
+  TFrictionPusherRoutines.P_SpawnFriction;  // phares 3/12/98: New friction model using linedefs
 
-  P_SpawnPushers;   // phares 3/20/98: New pusher model using linedefs
+  TFrictionPusherRoutines.P_SpawnPushers;   // phares 3/20/98: New pusher model using linedefs
 
   for i := 0 to numlines - 1 do
     case lines[i].special of
@@ -2345,7 +2345,7 @@ begin
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].heightsec := sec;
         end;
 
@@ -2355,7 +2355,7 @@ begin
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].floorlightsec := sec;
         end;
 
@@ -2365,7 +2365,7 @@ begin
         begin
           sec := pDiff(sides[lines[i].sidenum[0]].sector, sectors, SizeOf(sector_t));
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].ceilinglightsec := sec;
         end;
 
@@ -2373,35 +2373,35 @@ begin
       272:  // Same, only flipped
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].sky := i or PL_SKYFLAT;
         end;
       // JVAL: ripple effect to tagged sectors floor
       279:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_FLOOR;
         end;
       // JVAL: ripple effect to tagged sectors ceiling
       280:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].renderflags := sectors[s].renderflags or SRF_RIPPLE_CEILING;
         end;
       // JVAL: ladder to tagged sectors (when sliding)
       282:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_LADDER;
         end;
       // JVAL: Slip while descenting a sloped sector
       283:
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
             sectors[s].flags := sectors[s].flags or SF_SLIPSLOPEDESCENT;
         end;
       // JVAL: 20200517 - Rotate sector floor
@@ -2409,7 +2409,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].floorangle := ang;
             sectors[s].flooranglex := lines[i].v1.x;
@@ -2421,7 +2421,7 @@ begin
         begin
           ang := TRendererMain.R_PointToAngle2(lines[i].v1.x, lines[i].v1.y, lines[i].v2.x, lines[i].v2.y);
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].ceilingangle := ang;
             sectors[s].ceilinganglex := lines[i].v1.x;
@@ -2431,7 +2431,7 @@ begin
       291:  // JVAL: 20200521 - Offset floor texture to vector
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].floor_xoffs := lines[i].dx;
             sectors[s].floor_yoffs := lines[i].dy;
@@ -2440,7 +2440,7 @@ begin
       292:  // JVAL: 20200521 - Offset ceiling texture to vector
         begin
           s := -1;
-          while P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(@lines[i], s) >= 0 do
           begin
             sectors[s].ceiling_xoffs := lines[i].dx;
             sectors[s].ceiling_yoffs := lines[i].dy;
@@ -2552,7 +2552,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.LightingBusy(sec: Psector_t): boolean;
 begin
-  result := P_SectorActive(lighting_special, sec);
+  result := TSectorSearchRoutines.P_SectorActive(lighting_special, sec);
 end;
 
 //==============================================================================
@@ -2572,7 +2572,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.PlatNextSector(line: Pline_t; var secnum: integer): boolean;
 begin
-  result := P_FindSectorFromLineTag2(line, secnum) >= 0;
+  result := TSpecBaseRoutines.P_FindSectorFromLineTag2(line, secnum) >= 0;
 end;
 
 //==============================================================================
@@ -2582,7 +2582,7 @@ end;
 //==============================================================================
 class function TSpecGameRules.PlatSectorBusy(sec: Psector_t): boolean;
 begin
-  result := P_SectorActive(floor_special, sec);
+  result := TSectorSearchRoutines.P_SectorActive(floor_special, sec);
 end;
 
 //==============================================================================

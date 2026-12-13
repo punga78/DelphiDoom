@@ -65,7 +65,7 @@ begin
   y := mobj.spawnpoint.y * FRACUNIT;
 
   // somthing is occupying it's position?
-  if not P_CheckPosition(mobj, x, y) then
+  if not TMapBaseRoutines.P_CheckPosition(mobj, x, y) then
     exit; // no respwan
 
   // spawn a teleport fog at old spot

@@ -180,7 +180,7 @@ begin
       sides[line.sidenum[0]].toptexture := switchlist[i xor 1];
 
       if useAgain then
-        P_StartButton(line, top, switchlist[i], BUTTONTIME);
+        TButtonRoutines.P_StartButton(line, top, switchlist[i], BUTTONTIME);
 
       exit;
     end
@@ -192,7 +192,7 @@ begin
         sides[line.sidenum[0]].midtexture := switchlist[i xor 1];
 
         if useAgain then
-          P_StartButton(line, middle, switchlist[i], BUTTONTIME);
+          TButtonRoutines.P_StartButton(line, middle, switchlist[i], BUTTONTIME);
 
         exit;
       end
@@ -204,7 +204,7 @@ begin
           sides[line.sidenum[0]].bottomtexture := switchlist[i xor 1];
 
           if useAgain then
-            P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
+            TButtonRoutines.P_StartButton(line, bottom, switchlist[i], BUTTONTIME);
 
           exit;
         end;
@@ -361,7 +361,7 @@ begin
     41:
       begin
         // Lower Ceiling to Floor
-        if EV_DoCeiling(line, lowerToFloor) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
           P_ChangeSwitchTexture(line, false);
       end;
 
@@ -375,7 +375,7 @@ begin
     49:
       begin
         // Ceiling Crush And Raise
-        if EV_DoCeiling(line, lowerAndCrush) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerAndCrush) <> 0 then
           P_ChangeSwitchTexture(line, false);
       end;
 
@@ -432,7 +432,7 @@ begin
     43:
       begin
         // Lower Ceiling to Floor
-        if EV_DoCeiling(line, lowerToFloor) <> 0 then
+        if TCeilingRoutines.EV_DoCeiling(line, lowerToFloor) <> 0 then
           P_ChangeSwitchTexture(line, true);
       end;
 

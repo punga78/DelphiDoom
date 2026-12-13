@@ -334,7 +334,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
-  slope := P_AimLineAttack(actor, bangle, range);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, range);
 
   if actor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
     TCommonSoundActions.P_RandomSound(actor, actor.info.attacksound)
@@ -346,7 +346,7 @@ begin
   begin
     rnd := TEngineRandomRoutines.N_Random;
     angle := bangle + 128 * spread_xy - rnd * spread_xy;
-    P_LineAttack(actor, angle, range, slope, damageperbullet);
+    TMapBaseRoutines.P_LineAttack(actor, angle, range, slope, damageperbullet);
   end;
 end;
 
@@ -501,7 +501,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   bangle := actor.angle;
 
-  slope := P_AimLineAttack(actor, bangle, MISSILERANGE);
+  slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
 
   if actor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
     TCommonSoundActions.P_RandomSound(actor, actor.info.attacksound)
@@ -519,7 +519,7 @@ begin
   begin
     angle := bangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
     damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
-    P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
+    TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
 end;
 

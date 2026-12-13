@@ -1424,7 +1424,7 @@ begin
   firstspritelump := LRange.First;
   lastspritelump := LRange.Last;
 
-  W_InitSprites; // JVAL: Images as sprites
+  TSpriteTextureRoutines.W_InitSprites; // JVAL: Images as sprites
   numspritelumps := lastspritelump - firstspritelump + 1;
   spritewidth := malloc(numspritelumps * SizeOf(fixed_t));
   spriteoffset := malloc(numspritelumps * SizeOf(fixed_t));
@@ -1531,7 +1531,7 @@ begin
   memfree(pointer(spritetopoffset), numspritelumps * SizeOf(fixed_t));
   memfree(pointer(spritepresent), numspritelumps * SizeOf(boolean));
 
-  W_ShutDownSprites; // JVAL: Images as sprites
+  TSpriteTextureRoutines.W_ShutDownSprites; // JVAL: Images as sprites
 end;
 
 //==============================================================================

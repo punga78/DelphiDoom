@@ -282,7 +282,7 @@ begin
   LTryx := AActor.x + AActor.info.speed * xspeed[AActor.movedir];
   LTryy := AActor.y + AActor.info.speed * yspeed[AActor.movedir];
 
-  LTry_ok := P_TryMove(AActor, LTryx, LTryy);
+  LTry_ok := TMapBaseRoutines.P_TryMove(AActor, LTryx, LTryy);
 
   if not LTry_ok then
   begin

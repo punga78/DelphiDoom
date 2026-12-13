@@ -24,21 +24,26 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_adjust;
+
+{$I Doom32.inc}
 
 interface
 
-//==============================================================================
-//
-// P_AdjustMissingTextures
-//
-//==============================================================================
-procedure P_AdjustMissingTextures;
-
 var
   autoadjustmissingtextures: boolean;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TTextureAdjustRoutines = class sealed
+  public
+    /// <summary>Gives a texture to the sides that are visible and have none</summary>
+    class procedure P_AdjustMissingTextures; static;
+  end;
 
 implementation
 
@@ -53,212 +58,212 @@ uses
 // JVAL: Try to adjust missing textures
 //
 //==============================================================================
-procedure P_AdjustMissingTextures;
+class procedure TTextureAdjustRoutines.P_AdjustMissingTextures;
 var
-  i, j: integer;
-  ld, sld: Pline_t;
-  sec: Psector_t;
+  LI, LJ: integer;
+  LLd, LSld: Pline_t;
+  LSec: Psector_t;
 begin
-  ld := @lines[0];
-  for i := 0 to numlines - 1 do
+  LLd := @lines[0];
+  for LI := 0 to numlines - 1 do
   begin
-    if (ld.frontsector <> nil) and (ld.backsector <> nil) then
-      if (ld.sidenum[0] >= 0) and (ld.sidenum[1] >= 0) then
+    if (Assigned(LLd.frontsector)) and (Assigned(LLd.backsector)) then
+      if (LLd.sidenum[0] >= 0) and (LLd.sidenum[1] >= 0) then
       begin
         // First pass: if missing toptexture/bottomtexture then
         // if the opposite sidedef has texture then use it!
-        if (ld.frontsector.ceilingheight < ld.backsector.ceilingheight) then
-          if sides[ld.sidenum[1]].toptexture = 0 then
-             sides[ld.sidenum[1]].toptexture := sides[ld.sidenum[0]].toptexture;
-        if (ld.frontsector.floorheight > ld.backsector.floorheight) then
-          if sides[ld.sidenum[1]].bottomtexture = 0 then
-             sides[ld.sidenum[1]].bottomtexture := sides[ld.sidenum[0]].bottomtexture;
-        if (ld.frontsector.ceilingheight > ld.backsector.ceilingheight) then
-          if sides[ld.sidenum[0]].toptexture = 0 then
-             sides[ld.sidenum[0]].toptexture := sides[ld.sidenum[1]].toptexture;
-        if (ld.frontsector.floorheight < ld.backsector.floorheight) then
-          if sides[ld.sidenum[0]].bottomtexture = 0 then
-             sides[ld.sidenum[0]].bottomtexture := sides[ld.sidenum[1]].bottomtexture;
+        if (LLd.frontsector.ceilingheight < LLd.backsector.ceilingheight) then
+          if sides[LLd.sidenum[1]].toptexture = 0 then
+             sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[0]].toptexture;
+        if (LLd.frontsector.floorheight > LLd.backsector.floorheight) then
+          if sides[LLd.sidenum[1]].bottomtexture = 0 then
+             sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[0]].bottomtexture;
+        if (LLd.frontsector.ceilingheight > LLd.backsector.ceilingheight) then
+          if sides[LLd.sidenum[0]].toptexture = 0 then
+             sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[1]].toptexture;
+        if (LLd.frontsector.floorheight < LLd.backsector.floorheight) then
+          if sides[LLd.sidenum[0]].bottomtexture = 0 then
+             sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[1]].bottomtexture;
 
         // Second pass, try to find a toptexture from other lines in sector
-        if (ld.frontsector.ceilingheight < ld.backsector.ceilingheight) then
-          if sides[ld.sidenum[1]].toptexture = 0 then
+        if (LLd.frontsector.ceilingheight < LLd.backsector.ceilingheight) then
+          if sides[LLd.sidenum[1]].toptexture = 0 then
           begin
-            sec := ld.backsector;
-            for j := 0 to sec.linecount - 1 do
+            LSec := LLd.backsector;
+            for LJ := 0 to LSec.linecount - 1 do
             begin
-              sld := sec.lines[j];
-              if sld.frontsector = ld.frontsector then
-                if sld.sidenum[1] >= 0 then
-                  if sides[sld.sidenum[1]].toptexture > 0 then
+              LSld := LSec.lines[LJ];
+              if LSld.frontsector = LLd.frontsector then
+                if LSld.sidenum[1] >= 0 then
+                  if sides[LSld.sidenum[1]].toptexture > 0 then
                   begin
-                    sides[ld.sidenum[1]].toptexture := sides[sld.sidenum[1]].toptexture;
+                    sides[LLd.sidenum[1]].toptexture := sides[LSld.sidenum[1]].toptexture;
                     break;
                   end;
             end;
-            if sides[ld.sidenum[1]].toptexture = 0 then
+            if sides[LLd.sidenum[1]].toptexture = 0 then
             begin
-              for j := 0 to sec.linecount - 1 do
+              for LJ := 0 to LSec.linecount - 1 do
               begin
-                sld := sec.lines[j];
-                if sld.sidenum[1] >= 0 then
-                  if sides[sld.sidenum[1]].toptexture > 0 then
+                LSld := LSec.lines[LJ];
+                if LSld.sidenum[1] >= 0 then
+                  if sides[LSld.sidenum[1]].toptexture > 0 then
                   begin
-                    sides[ld.sidenum[1]].toptexture := sides[sld.sidenum[1]].toptexture;
+                    sides[LLd.sidenum[1]].toptexture := sides[LSld.sidenum[1]].toptexture;
                     break;
                   end;
-                if sld.sidenum[0] >= 0 then
-                  if sides[sld.sidenum[0]].toptexture > 0 then
+                if LSld.sidenum[0] >= 0 then
+                  if sides[LSld.sidenum[0]].toptexture > 0 then
                   begin
-                    sides[ld.sidenum[1]].toptexture := sides[sld.sidenum[0]].toptexture;
+                    sides[LLd.sidenum[1]].toptexture := sides[LSld.sidenum[0]].toptexture;
                     break;
                   end;
               end;
             end;
-            if sides[ld.sidenum[1]].toptexture = 0 then
-              sides[ld.sidenum[1]].toptexture := sides[ld.sidenum[1]].bottomtexture;
-            if sides[ld.sidenum[1]].toptexture = 0 then
-              if ld.sidenum[0] >= 0 then
-                sides[ld.sidenum[1]].toptexture := sides[ld.sidenum[0]].bottomtexture;
-            if sides[ld.sidenum[1]].toptexture = 0 then
-              if ld.sidenum[0] >= 0 then
-                sides[ld.sidenum[1]].toptexture := sides[ld.sidenum[0]].toptexture;
+            if sides[LLd.sidenum[1]].toptexture = 0 then
+              sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[1]].bottomtexture;
+            if sides[LLd.sidenum[1]].toptexture = 0 then
+              if LLd.sidenum[0] >= 0 then
+                sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[0]].bottomtexture;
+            if sides[LLd.sidenum[1]].toptexture = 0 then
+              if LLd.sidenum[0] >= 0 then
+                sides[LLd.sidenum[1]].toptexture := sides[LLd.sidenum[0]].toptexture;
           end;
 
-        if (ld.frontsector.floorheight > ld.backsector.floorheight) then
-          if sides[ld.sidenum[1]].bottomtexture = 0 then
+        if (LLd.frontsector.floorheight > LLd.backsector.floorheight) then
+          if sides[LLd.sidenum[1]].bottomtexture = 0 then
           begin
-            sec := ld.backsector;
-            for j := 0 to sec.linecount - 1 do
+            LSec := LLd.backsector;
+            for LJ := 0 to LSec.linecount - 1 do
             begin
-              sld := sec.lines[j];
-              if sld.frontsector = ld.frontsector then
-                if sld.sidenum[1] >= 0 then
-                  if sides[sld.sidenum[1]].bottomtexture > 0 then
+              LSld := LSec.lines[LJ];
+              if LSld.frontsector = LLd.frontsector then
+                if LSld.sidenum[1] >= 0 then
+                  if sides[LSld.sidenum[1]].bottomtexture > 0 then
                   begin
-                    sides[ld.sidenum[1]].bottomtexture := sides[sld.sidenum[1]].bottomtexture;
+                    sides[LLd.sidenum[1]].bottomtexture := sides[LSld.sidenum[1]].bottomtexture;
                     break;
                   end;
             end;
-            if sides[ld.sidenum[1]].bottomtexture = 0 then
+            if sides[LLd.sidenum[1]].bottomtexture = 0 then
             begin
-              for j := 0 to sec.linecount - 1 do
+              for LJ := 0 to LSec.linecount - 1 do
               begin
-                sld := sec.lines[j];
-                if sld.sidenum[1] >= 0 then
-                  if sides[sld.sidenum[1]].bottomtexture > 0 then
+                LSld := LSec.lines[LJ];
+                if LSld.sidenum[1] >= 0 then
+                  if sides[LSld.sidenum[1]].bottomtexture > 0 then
                   begin
-                    sides[ld.sidenum[1]].bottomtexture := sides[sld.sidenum[1]].bottomtexture;
+                    sides[LLd.sidenum[1]].bottomtexture := sides[LSld.sidenum[1]].bottomtexture;
                     break;
                   end;
-                if sld.sidenum[0] >= 0 then
-                  if sides[sld.sidenum[0]].bottomtexture > 0 then
+                if LSld.sidenum[0] >= 0 then
+                  if sides[LSld.sidenum[0]].bottomtexture > 0 then
                   begin
-                    sides[ld.sidenum[1]].bottomtexture := sides[sld.sidenum[0]].bottomtexture;
+                    sides[LLd.sidenum[1]].bottomtexture := sides[LSld.sidenum[0]].bottomtexture;
                     break;
                   end;
               end;
             end;
-            if sides[ld.sidenum[1]].bottomtexture = 0 then
-              sides[ld.sidenum[1]].bottomtexture := sides[ld.sidenum[1]].toptexture;
-            if sides[ld.sidenum[1]].bottomtexture = 0 then
-              if ld.sidenum[0] >= 0 then
-                sides[ld.sidenum[1]].bottomtexture := sides[ld.sidenum[0]].toptexture;
-            if sides[ld.sidenum[1]].bottomtexture = 0 then
-              if ld.sidenum[0] >= 0 then
-                sides[ld.sidenum[1]].bottomtexture := sides[ld.sidenum[0]].bottomtexture;
+            if sides[LLd.sidenum[1]].bottomtexture = 0 then
+              sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[1]].toptexture;
+            if sides[LLd.sidenum[1]].bottomtexture = 0 then
+              if LLd.sidenum[0] >= 0 then
+                sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[0]].toptexture;
+            if sides[LLd.sidenum[1]].bottomtexture = 0 then
+              if LLd.sidenum[0] >= 0 then
+                sides[LLd.sidenum[1]].bottomtexture := sides[LLd.sidenum[0]].bottomtexture;
           end;
 
-        if (ld.frontsector.ceilingheight > ld.backsector.ceilingheight) then
-          if sides[ld.sidenum[0]].toptexture = 0 then
+        if (LLd.frontsector.ceilingheight > LLd.backsector.ceilingheight) then
+          if sides[LLd.sidenum[0]].toptexture = 0 then
           begin
-            sec := ld.frontsector;
-            for j := 0 to sec.linecount - 1 do
+            LSec := LLd.frontsector;
+            for LJ := 0 to LSec.linecount - 1 do
             begin
-              sld := sec.lines[j];
-              if sld.backsector = ld.backsector then
-                if sld.sidenum[0] >= 0 then
-                  if sides[sld.sidenum[0]].toptexture > 0 then
+              LSld := LSec.lines[LJ];
+              if LSld.backsector = LLd.backsector then
+                if LSld.sidenum[0] >= 0 then
+                  if sides[LSld.sidenum[0]].toptexture > 0 then
                   begin
-                    sides[ld.sidenum[0]].toptexture := sides[sld.sidenum[0]].toptexture;
+                    sides[LLd.sidenum[0]].toptexture := sides[LSld.sidenum[0]].toptexture;
                     break;
                   end;
             end;
-            if sides[ld.sidenum[0]].toptexture = 0 then
+            if sides[LLd.sidenum[0]].toptexture = 0 then
             begin
-              for j := 0 to sec.linecount - 1 do
+              for LJ := 0 to LSec.linecount - 1 do
               begin
-                sld := sec.lines[j];
-                if sld.sidenum[0] >= 0 then
-                  if sides[sld.sidenum[0]].toptexture > 0 then
+                LSld := LSec.lines[LJ];
+                if LSld.sidenum[0] >= 0 then
+                  if sides[LSld.sidenum[0]].toptexture > 0 then
                   begin
-                    sides[ld.sidenum[0]].toptexture := sides[sld.sidenum[0]].toptexture;
+                    sides[LLd.sidenum[0]].toptexture := sides[LSld.sidenum[0]].toptexture;
                     break;
                   end;
-                if sld.sidenum[1] >= 0 then
-                  if sides[sld.sidenum[1]].toptexture > 0 then
+                if LSld.sidenum[1] >= 0 then
+                  if sides[LSld.sidenum[1]].toptexture > 0 then
                   begin
-                    sides[ld.sidenum[0]].toptexture := sides[sld.sidenum[1]].toptexture;
+                    sides[LLd.sidenum[0]].toptexture := sides[LSld.sidenum[1]].toptexture;
                     break;
                   end;
               end;
             end;
-            if sides[ld.sidenum[0]].toptexture = 0 then
-              sides[ld.sidenum[0]].toptexture := sides[ld.sidenum[0]].bottomtexture;
-            if sides[ld.sidenum[0]].toptexture = 0 then
-              if ld.sidenum[1] > 0 then
-                sides[ld.sidenum[0]].toptexture := sides[ld.sidenum[1]].bottomtexture;
-            if sides[ld.sidenum[0]].toptexture = 0 then
-              if ld.sidenum[1] > 0 then
-                sides[ld.sidenum[0]].toptexture := sides[ld.sidenum[1]].toptexture;
+            if sides[LLd.sidenum[0]].toptexture = 0 then
+              sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[0]].bottomtexture;
+            if sides[LLd.sidenum[0]].toptexture = 0 then
+              if LLd.sidenum[1] > 0 then
+                sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[1]].bottomtexture;
+            if sides[LLd.sidenum[0]].toptexture = 0 then
+              if LLd.sidenum[1] > 0 then
+                sides[LLd.sidenum[0]].toptexture := sides[LLd.sidenum[1]].toptexture;
           end;
 
-        if (ld.frontsector.floorheight < ld.backsector.floorheight) then
-          if sides[ld.sidenum[0]].bottomtexture = 0 then
+        if (LLd.frontsector.floorheight < LLd.backsector.floorheight) then
+          if sides[LLd.sidenum[0]].bottomtexture = 0 then
           begin
-            sec := ld.frontsector;
-            for j := 0 to sec.linecount - 1 do
+            LSec := LLd.frontsector;
+            for LJ := 0 to LSec.linecount - 1 do
             begin
-              sld := sec.lines[j];
-              if sld.backsector = ld.backsector then
-                if sld.sidenum[0] >= 0 then
-                  if sides[sld.sidenum[0]].bottomtexture > 0 then
+              LSld := LSec.lines[LJ];
+              if LSld.backsector = LLd.backsector then
+                if LSld.sidenum[0] >= 0 then
+                  if sides[LSld.sidenum[0]].bottomtexture > 0 then
                   begin
-                    sides[ld.sidenum[0]].bottomtexture := sides[sld.sidenum[0]].bottomtexture;
+                    sides[LLd.sidenum[0]].bottomtexture := sides[LSld.sidenum[0]].bottomtexture;
                     break;
                   end;
             end;
-            if sides[ld.sidenum[0]].bottomtexture = 0 then
+            if sides[LLd.sidenum[0]].bottomtexture = 0 then
             begin
-              for j := 0 to sec.linecount - 1 do
+              for LJ := 0 to LSec.linecount - 1 do
               begin
-                sld := sec.lines[j];
-                if sld.sidenum[0] >= 0 then
-                  if sides[sld.sidenum[0]].bottomtexture > 0 then
+                LSld := LSec.lines[LJ];
+                if LSld.sidenum[0] >= 0 then
+                  if sides[LSld.sidenum[0]].bottomtexture > 0 then
                   begin
-                    sides[ld.sidenum[0]].bottomtexture := sides[sld.sidenum[0]].bottomtexture;
+                    sides[LLd.sidenum[0]].bottomtexture := sides[LSld.sidenum[0]].bottomtexture;
                     break;
                   end;
-                if sld.sidenum[1] >= 0 then
-                  if sides[sld.sidenum[1]].bottomtexture > 0 then
+                if LSld.sidenum[1] >= 0 then
+                  if sides[LSld.sidenum[1]].bottomtexture > 0 then
                   begin
-                    sides[ld.sidenum[0]].bottomtexture := sides[sld.sidenum[1]].bottomtexture;
+                    sides[LLd.sidenum[0]].bottomtexture := sides[LSld.sidenum[1]].bottomtexture;
                     break;
                   end;
               end;
             end;
-            if sides[ld.sidenum[0]].bottomtexture = 0 then
-              sides[ld.sidenum[0]].bottomtexture := sides[ld.sidenum[0]].toptexture;
-            if sides[ld.sidenum[0]].bottomtexture = 0 then
-              if ld.sidenum[1] >= 0 then
-                sides[ld.sidenum[0]].bottomtexture := sides[ld.sidenum[1]].toptexture;
-            if sides[ld.sidenum[0]].bottomtexture = 0 then
-              if ld.sidenum[1] >= 0 then
-                sides[ld.sidenum[0]].bottomtexture := sides[ld.sidenum[1]].bottomtexture;
+            if sides[LLd.sidenum[0]].bottomtexture = 0 then
+              sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[0]].toptexture;
+            if sides[LLd.sidenum[0]].bottomtexture = 0 then
+              if LLd.sidenum[1] >= 0 then
+                sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[1]].toptexture;
+            if sides[LLd.sidenum[0]].bottomtexture = 0 then
+              if LLd.sidenum[1] >= 0 then
+                sides[LLd.sidenum[0]].bottomtexture := sides[LLd.sidenum[1]].bottomtexture;
           end;
 
       end;
-    inc(ld);
+    inc(LLd);
   end;
 
 end;

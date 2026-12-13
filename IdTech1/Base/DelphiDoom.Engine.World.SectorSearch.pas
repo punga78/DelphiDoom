@@ -31,9 +31,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit DelphiDoom.Engine.World.SectorSearch;
+
+{$I Doom32.inc}
 
 interface
 
@@ -42,69 +42,37 @@ uses
   r_defs,
   p_spec_h;
 
-//==============================================================================
-// P_SectorActive
-//
-// JVAL: BOOM compatibility
-//
-//==============================================================================
-function P_SectorActive(const s: special_e; const sec: Psector_t): boolean;
-
-//==============================================================================
-//
-// P_FindNextLowestFloor
-//
-//==============================================================================
-function P_FindNextLowestFloor(sec: Psector_t; currentheight: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindNextLowestCeiling
-//
-//==============================================================================
-function P_FindNextLowestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindNextHighestCeiling
-//
-//==============================================================================
-function P_FindNextHighestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// P_FindShortestTextureAround
-//
-//==============================================================================
-function P_FindShortestTextureAround(secnum: integer): fixed_t;
-
-//==============================================================================
-//
-// P_FindShortestUpperAround
-//
-//==============================================================================
-function P_FindShortestUpperAround(secnum: integer): fixed_t;
-
-//==============================================================================
-//
-// P_FindModelFloorSector
-//
-//==============================================================================
-function P_FindModelFloorSector(floordestheight: fixed_t; secnum: integer): Psector_t;
-
-//==============================================================================
-//
-// P_FindModelCeilingSector
-//
-//==============================================================================
-function P_FindModelCeilingSector(ceildestheight: fixed_t; secnum: integer): Psector_t;
-
-//==============================================================================
-//
-// P_FindLineFromLineTag2
-//
-//==============================================================================
-function P_FindLineFromLineTag2(line: Pline_t; var start: integer): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSectorSearchRoutines = class sealed
+  strict private
+    /// <summary>The sector on a side of a line of a sector</summary>
+    class function getSector(ACurrentSector: integer; ALine: integer; ASide: integer): Psector_t; static;
+  public
+    // JVAL: BOOM compatibility
+    /// <summary>True when a movement of the given special is active on the sector</summary>
+    class function P_SectorActive(const ASpecial: special_e; const ASec: Psector_t): boolean; static;
+    /// <summary>The next floor height of the neighbours below the given one</summary>
+    class function P_FindNextLowestFloor(ASec: Psector_t; ACurrentheight: fixed_t): fixed_t; static;
+    /// <summary>The next ceiling height of the neighbours below the given one</summary>
+    class function P_FindNextLowestCeiling(ASec: Psector_t; ACurrentheight: fixed_t): fixed_t; static;
+    /// <summary>The next ceiling height of the neighbours above the given one</summary>
+    class function P_FindNextHighestCeiling(ASec: Psector_t; ACurrentheight: fixed_t): fixed_t; static;
+    /// <summary>Height of the shortest lower texture around the sector</summary>
+    class function P_FindShortestTextureAround(ASecnum: integer): fixed_t; static;
+    /// <summary>Height of the shortest upper texture around the sector</summary>
+    class function P_FindShortestUpperAround(ASecnum: integer): fixed_t; static;
+    /// <summary>The neighbour sector with the given floor height</summary>
+    class function P_FindModelFloorSector(AFloordestheight: fixed_t; ASecnum: integer): Psector_t; static;
+    /// <summary>The neighbour sector with the given ceiling height</summary>
+    class function P_FindModelCeilingSector(ACeildestheight: fixed_t; ASecnum: integer): Psector_t; static;
+    /// <summary>The next line with the tag of the line, -1 when there are no more</summary>
+    class function P_FindLineFromLineTag2(ALine: Pline_t; var AStart: integer): integer; static;
+  end;
 
 implementation
 
@@ -123,13 +91,13 @@ uses
 //  the line number and the side (0/1) that you want.
 //
 //==============================================================================
-function getSector(currentSector: integer; line: integer; side: integer): Psector_t;
+class function TSectorSearchRoutines.getSector(ACurrentSector: integer; ALine: integer; ASide: integer): Psector_t;
 var
-  sidenum: integer;
+  LSidenum: integer;
 begin
-  sidenum := (sectors[currentSector].lines[line]).sidenum[side];
-  if sidenum >= 0 then
-    result := sides[sidenum].sector
+  LSidenum := (sectors[ACurrentSector].lines[ALine]).sidenum[ASide];
+  if LSidenum >= 0 then
+    result := sides[LSidenum].sector
   else
     result := nil;
 end;
@@ -140,12 +108,12 @@ end;
 // JVAL: BOOM compatibility
 //
 //==============================================================================
-function P_SectorActive(const s: special_e; const sec: Psector_t): boolean;
+class function TSectorSearchRoutines.P_SectorActive(const ASpecial: special_e; const ASec: Psector_t): boolean;
 begin
-  case s of
-    floor_special: result := sec.floordata <> nil;
-    ceiling_special: result := sec.ceilingdata <> nil;
-    lighting_special:  result := sec.lightingdata <> nil;
+  case ASpecial of
+    floor_special: result := Assigned(ASec.floordata);
+    ceiling_special: result := Assigned(ASec.ceilingdata);
+    lighting_special:  result := Assigned(ASec.lightingdata);
   else
     result := false;
   end;
@@ -165,32 +133,32 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindNextLowestFloor(sec: Psector_t; currentheight: fixed_t): fixed_t;
+class function TSectorSearchRoutines.P_FindNextLowestFloor(ASec: Psector_t; ACurrentheight: fixed_t): fixed_t;
 var
-  other: Psector_t;
-  i: integer;
+  LOther: Psector_t;
+  LI: integer;
 begin
-  i := 0;
-  while i < sec.linecount - 1 do
+  LI := 0;
+  while LI < ASec.linecount - 1 do
   begin
-    other := getNextSector(sec.lines[i], sec);
-    if (other <> nil) and (other.floorheight < currentheight) then
+    LOther := TSpecBaseRoutines.getNextSector(ASec.lines[LI], ASec);
+    if (Assigned(LOther)) and (LOther.floorheight < ACurrentheight) then
     begin
-      result := other.floorheight;
-      inc(i);
-      while i < sec.linecount do
+      result := LOther.floorheight;
+      inc(LI);
+      while LI < ASec.linecount do
       begin
-        other := getNextSector(sec.lines[i], sec);
-        if other <> nil then
-          if (other.floorheight > result) and (other.floorheight < currentheight) then
-            result := other.floorheight;
-        inc(i);
+        LOther := TSpecBaseRoutines.getNextSector(ASec.lines[LI], ASec);
+        if Assigned(LOther) then
+          if (LOther.floorheight > result) and (LOther.floorheight < ACurrentheight) then
+            result := LOther.floorheight;
+        inc(LI);
       end;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
-  result := currentheight;
+  result := ACurrentheight;
 end;
 
 //==============================================================================
@@ -207,32 +175,32 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindNextLowestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
+class function TSectorSearchRoutines.P_FindNextLowestCeiling(ASec: Psector_t; ACurrentheight: fixed_t): fixed_t;
 var
-  other: Psector_t;
-  i: integer;
+  LOther: Psector_t;
+  LI: integer;
 begin
-  i := 0;
-  while i < sec.linecount - 1 do
+  LI := 0;
+  while LI < ASec.linecount - 1 do
   begin
-    other := getNextSector(sec.lines[i], sec);
-    if (other <> nil) and (other.ceilingheight < currentheight) then
+    LOther := TSpecBaseRoutines.getNextSector(ASec.lines[LI], ASec);
+    if (Assigned(LOther)) and (LOther.ceilingheight < ACurrentheight) then
     begin
-      result := other.ceilingheight;
-      inc(i);
-      while i < sec.linecount do
+      result := LOther.ceilingheight;
+      inc(LI);
+      while LI < ASec.linecount do
       begin
-        other := getNextSector(sec.lines[i], sec);
-        if other <> nil then
-          if (other.ceilingheight > result) and (other.ceilingheight < currentheight) then
-            result := other.ceilingheight;
-        inc(i);
+        LOther := TSpecBaseRoutines.getNextSector(ASec.lines[LI], ASec);
+        if Assigned(LOther) then
+          if (LOther.ceilingheight > result) and (LOther.ceilingheight < ACurrentheight) then
+            result := LOther.ceilingheight;
+        inc(LI);
       end;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
-  result := currentheight;
+  result := ACurrentheight;
 end;
 
 //==============================================================================
@@ -249,32 +217,32 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindNextHighestCeiling(sec: Psector_t; currentheight: fixed_t): fixed_t;
+class function TSectorSearchRoutines.P_FindNextHighestCeiling(ASec: Psector_t; ACurrentheight: fixed_t): fixed_t;
 var
-  other: Psector_t;
-  i: integer;
+  LOther: Psector_t;
+  LI: integer;
 begin
-  i := 0;
-  while i < sec.linecount - 1 do
+  LI := 0;
+  while LI < ASec.linecount - 1 do
   begin
-    other := getNextSector(sec.lines[i], sec);
-    if (other <> nil) and (other.ceilingheight > currentheight) then
+    LOther := TSpecBaseRoutines.getNextSector(ASec.lines[LI], ASec);
+    if (Assigned(LOther)) and (LOther.ceilingheight > ACurrentheight) then
     begin
-      result := other.ceilingheight;
-      inc(i);
-      while i < sec.linecount do
+      result := LOther.ceilingheight;
+      inc(LI);
+      while LI < ASec.linecount do
       begin
-        other := getNextSector(sec.lines[i], sec);
-        if other <> nil then
-          if (other.ceilingheight < result) and (other.ceilingheight > currentheight) then
-            result := other.ceilingheight;
-        inc(i);
+        LOther := TSpecBaseRoutines.getNextSector(ASec.lines[LI], ASec);
+        if Assigned(LOther) then
+          if (LOther.ceilingheight < result) and (LOther.ceilingheight > ACurrentheight) then
+            result := LOther.ceilingheight;
+        inc(LI);
       end;
       exit;
     end;
-    inc(i);
+    inc(LI);
   end;
-  result := currentheight;
+  result := ACurrentheight;
 end;
 
 //==============================================================================
@@ -292,27 +260,27 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindShortestTextureAround(secnum: integer): fixed_t;
+class function TSectorSearchRoutines.P_FindShortestTextureAround(ASecnum: integer): fixed_t;
 var
-  side: Pside_t;
-  i: integer;
-  sec: Psector_t;
+  LSide: Pside_t;
+  LI: integer;
+  LSec: Psector_t;
 begin
-  sec := @sectors[secnum];
+  LSec := @sectors[ASecnum];
 
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
-  for i := 0 to sec.linecount - 1 do
-    if twoSidedS(sec, i) then
+  for LI := 0 to LSec.linecount - 1 do
+    if TSpecBaseRoutines.twoSidedS(LSec, LI) then
     begin
-      side := getSide(secnum, i, 0);
-      if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[side.bottomtexture] < result then
-          result := textureheight[side.bottomtexture];
-      side := getSide(secnum, i, 1);
-      if side.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[side.bottomtexture] < result then
-          result := textureheight[side.bottomtexture];
+      LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 0);
+      if LSide.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
+        if textureheight[LSide.bottomtexture] < result then
+          result := textureheight[LSide.bottomtexture];
+      LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 1);
+      if LSide.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
+        if textureheight[LSide.bottomtexture] < result then
+          result := textureheight[LSide.bottomtexture];
     end;
 
 end;
@@ -332,27 +300,27 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindShortestUpperAround(secnum: integer): fixed_t;
+class function TSectorSearchRoutines.P_FindShortestUpperAround(ASecnum: integer): fixed_t;
 var
-  side: Pside_t;
-  i: integer;
-  sec: Psector_t;
+  LSide: Pside_t;
+  LI: integer;
+  LSec: Psector_t;
 begin
-  sec := @sectors[secnum];
+  LSec := @sectors[ASecnum];
 
   result := 32000 * FRACUNIT; //jff 3/13/98 prevent overflow in height calcs
 
-  for i := 0 to sec.linecount - 1 do
-    if twoSidedS(sec, i) then
+  for LI := 0 to LSec.linecount - 1 do
+    if TSpecBaseRoutines.twoSidedS(LSec, LI) then
     begin
-      side := getSide(secnum, i, 0);
-      if side.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[side.toptexture] < result then
-          result := textureheight[side.toptexture];
-      side := getSide(secnum, i, 1);
-      if side.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[side.toptexture] < result then
-          result := textureheight[side.toptexture];
+      LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 0);
+      if LSide.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
+        if textureheight[LSide.toptexture] < result then
+          result := textureheight[LSide.toptexture];
+      LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 1);
+      if LSide.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
+        if textureheight[LSide.toptexture] < result then
+          result := textureheight[LSide.toptexture];
     end;
 
 end;
@@ -375,39 +343,39 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindModelFloorSector(floordestheight: fixed_t; secnum: integer): Psector_t;
+class function TSectorSearchRoutines.P_FindModelFloorSector(AFloordestheight: fixed_t; ASecnum: integer): Psector_t;
 var
-  i: integer;
-  linecount: integer;
+  LI: integer;
+  LLinecount: integer;
 
-  function _getLcount(const sec: Psector_t): integer;
+  function _getLcount(const ASec: Psector_t): integer;
   begin
-    if G_NeedsCompatibilityMode and (sec.linecount < linecount) then
-      result := sec.linecount
+    if G_NeedsCompatibilityMode and (ASec.linecount < LLinecount) then
+      result := ASec.linecount
     else
-      result := linecount;
+      result := LLinecount;
   end;
 
 begin
-  result := @sectors[secnum]; //jff 3/2/98 woops! better do this
+  result := @sectors[ASecnum]; //jff 3/2/98 woops! better do this
   //jff 5/23/98 don't disturb sec->linecount while searching
   // but allow early exit in old demos
-  linecount := result.linecount;
-  i := 0;
-  while i < _getLcount(result) do
+  LLinecount := result.linecount;
+  LI := 0;
+  while LI < _getLcount(result) do
   begin
-    if twoSided(secnum, i) then
+    if TSpecBaseRoutines.twoSided(ASecnum, LI) then
     begin
-      if pDiff(getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
-        result := getSector(secnum, i, 1)
+      if pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
+        result := TSectorSearchRoutines.getSector(ASecnum, LI, 1)
       else
-        result := getSector(secnum, i, 0);
+        result := TSectorSearchRoutines.getSector(ASecnum, LI, 0);
 
-      if result <> nil then
-        if result.floorheight = floordestheight then
+      if Assigned(result) then
+        if result.floorheight = AFloordestheight then
           exit;
     end;
-    inc(i);
+    inc(LI);
   end;
   result := nil;
 end;
@@ -431,39 +399,39 @@ end;
 // JVAL BOOM compatibility
 //
 //==============================================================================
-function P_FindModelCeilingSector(ceildestheight: fixed_t; secnum: integer): Psector_t;
+class function TSectorSearchRoutines.P_FindModelCeilingSector(ACeildestheight: fixed_t; ASecnum: integer): Psector_t;
 var
-  i: integer;
-  linecount: integer;
+  LI: integer;
+  LLinecount: integer;
 
-  function _getLcount(const sec: Psector_t): integer;
+  function _getLcount(const ASec: Psector_t): integer;
   begin
-    if G_NeedsCompatibilityMode and (sec.linecount < linecount) then
-      result := sec.linecount
+    if G_NeedsCompatibilityMode and (ASec.linecount < LLinecount) then
+      result := ASec.linecount
     else
-      result := linecount;
+      result := LLinecount;
   end;
 
 begin
-  result := @sectors[secnum]; //jff 3/2/98 woops! better do this
+  result := @sectors[ASecnum]; //jff 3/2/98 woops! better do this
   //jff 5/23/98 don't disturb sec->linecount while searching
   // but allow early exit in old demos
-  linecount := result.linecount;
-  i := 0;
-  while i < _getLcount(result) do
+  LLinecount := result.linecount;
+  LI := 0;
+  while LI < _getLcount(result) do
   begin
-    if twoSided(secnum, i) then
+    if TSpecBaseRoutines.twoSided(ASecnum, LI) then
     begin
-      if pDiff(getSide(secnum, i, 0).sector, sectors, SizeOf(sector_t)) = secnum then
-        result := getSector(secnum, i, 1)
+      if pDiff(TSpecBaseRoutines.getSide(ASecnum, LI, 0).sector, sectors, SizeOf(sector_t)) = ASecnum then
+        result := TSectorSearchRoutines.getSector(ASecnum, LI, 1)
       else
-        result := getSector(secnum, i, 0);
+        result := TSectorSearchRoutines.getSector(ASecnum, LI, 0);
 
-      if result <> nil then
-        if result.ceilingheight = ceildestheight then
+      if Assigned(result) then
+        if result.ceilingheight = ACeildestheight then
           exit;
     end;
-    inc(i);
+    inc(LI);
   end;
   result := nil;
 end;
@@ -473,20 +441,20 @@ end;
 // P_FindLineFromLineTag2
 //
 //==============================================================================
-function P_FindLineFromLineTag2(line: Pline_t; var start: integer): integer;
+class function TSectorSearchRoutines.P_FindLineFromLineTag2(ALine: Pline_t; var AStart: integer): integer;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := start + 1 to numlines - 1 do
-    if lines[i].tag = line.tag then
+  for LI := AStart + 1 to numlines - 1 do
+    if lines[LI].tag = ALine.tag then
     begin
-      result := i;
-      start := result;
+      result := LI;
+      AStart := result;
       exit;
     end;
 
   result := -1;
-  start := -1;
+  AStart := -1;
 end;
 
 end.

@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_scroll;
+
+{$I Doom32.inc}
 
 interface
 
@@ -45,6 +45,7 @@ type
     sc_carry_ceiling  // killough 4/11/98: carry objects hanging on ceilings
   );
 
+  // stile-ok: S06 historic record name of the engine
   scroll_t = record
     thinker: thinker_t;   // Thinker structure for scrolling
     dx, dy: fixed_t;      // (dx,dy) scroll speeds
@@ -57,19 +58,19 @@ type
   end;
   Pscroll_t = ^scroll_t;
 
-//==============================================================================
-//
-// P_SpawnScrollers
-//
-//==============================================================================
-procedure P_SpawnScrollers;
-
-//==============================================================================
-//
-// T_Scroll
-//
-//==============================================================================
-procedure T_Scroll(s: Pscroll_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TScrollRoutines = class sealed
+  public
+    /// <summary>Spawns the scrollers of the special lines of the level</summary>
+    class procedure P_SpawnScrollers; static;
+    /// <summary>The tic of a scroller thinker</summary>
+    class procedure T_Scroll(AScroller: Pscroll_t); static;
+  end;
 
 implementation
 
@@ -86,6 +87,21 @@ uses
   z_zone,
   DelphiDoom.Thinkers.Scroll.Step,
   DelphiDoom.Thinkers.Scroll.Spawner;
+
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods with the names of the old free routines (issue #266): a
+  ///   class of the implementation, so the uses of the interface and the order of initialization stay as they were
+  /// </summary>
+  TScrollRoutinesLocal = class sealed
+  public
+    /// <summary>Adds a scroller thinker</summary>
+    class procedure P_AddScroller(A_type: scrolltype_e; ADx, ADy: fixed_t; AControl: integer;
+      AAffectee: integer; AAccel: integer); static;
+    /// <summary>Adds a scroller that moves a wall with the speed of a control line</summary>
+    class procedure P_AddWallScroller(ADx, ADy: fixed_t; AL: Pline_t;
+      AControl: integer; AAccel: integer); static;
+  end;
 
 //==============================================================================
 // T_Scroll
@@ -110,51 +126,51 @@ uses
 // killough 3/7/98
 //
 //==============================================================================
-procedure T_Scroll(s: Pscroll_t);
+class procedure TScrollRoutines.T_Scroll(AScroller: Pscroll_t);
 var
-  dx, dy: fixed_t;
-  height: fixed_t;
-  side: Pside_t;
-  sec: Psector_t;
-  waterheight: fixed_t;
-  thing: Pmobj_t;
-  node: Pmsecnode_t;
+  LDx, LDy: fixed_t;
+  LHeight: fixed_t;
+  LSide: Pside_t;
+  LSec: Psector_t;
+  LWaterheight: fixed_t;
+  LThing: Pmobj_t;
+  LNode: Pmsecnode_t;
 begin
-  dx := s.dx;
-  dy := s.dy;
+  LDx := AScroller.dx;
+  LDy := AScroller.dy;
 
   // compute scroll amounts based on a sector's height changes
-  if s.control <> -1 then
-    height := sectors[s.control].floorheight + sectors[s.control].ceilingheight
+  if AScroller.control <> -1 then
+    LHeight := sectors[AScroller.control].floorheight + sectors[AScroller.control].ceilingheight
   else
-    height := 0;
+    LHeight := 0;
 
   // the amounts of this tic (control sector, killough 3/14/98: acceleration)
   // are TScrollStep (IdTech1\Thinkers); no-op if both (x,y) offsets
-  if not TScrollStep.Advance(dx, dy, s.control <> -1, height, s.last_height,
-    s.accel <> 0, s.vdx, s.vdy) then
+  if not TScrollStep.Advance(LDx, LDy, AScroller.control <> -1, LHeight, AScroller.last_height,
+    AScroller.accel <> 0, AScroller.vdx, AScroller.vdy) then
     exit;
 
-  case s._type of
+  case AScroller._type of
     sc_side:                   // killough 3/7/98: Scroll wall texture
       begin
-        side := @sides[s.affectee];
-        side.textureoffset := side.textureoffset + dx;
-        side.rowoffset := side.rowoffset + dy;
+        LSide := @sides[AScroller.affectee];
+        LSide.textureoffset := LSide.textureoffset + LDx;
+        LSide.rowoffset := LSide.rowoffset + LDy;
       end;
 
     sc_floor:                  // killough 3/7/98: Scroll floor texture
       begin
-        sec := @sectors[s.affectee];
-        sec.floor_xoffs := sec.floor_xoffs + dx;
-        sec.floor_yoffs := sec.floor_yoffs + dy;
+        LSec := @sectors[AScroller.affectee];
+        LSec.floor_xoffs := LSec.floor_xoffs + LDx;
+        LSec.floor_yoffs := LSec.floor_yoffs + LDy;
       end;
 
     sc_ceiling:               // killough 3/7/98: Scroll ceiling texture
       begin
-        sec := @sectors[s.affectee];
-        sec.ceiling_xoffs := sec.ceiling_xoffs + dx;
-        sec.ceiling_yoffs := sec.ceiling_yoffs + dy;
+        LSec := @sectors[AScroller.affectee];
+        LSec.ceiling_xoffs := LSec.ceiling_xoffs + LDx;
+        LSec.ceiling_yoffs := LSec.ceiling_yoffs + LDy;
       end;
 
     sc_carry:
@@ -164,26 +180,26 @@ begin
         // killough 3/27/98: fix carrier bug
         // killough 4/4/98: Underwater, carry things even w/o gravity
 
-        sec := @sectors[s.affectee];
-        height := sec.floorheight;
-        if sec.heightsec > -1 then
-          waterheight := TScrollStep.WaterHeight(true, sectors[sec.heightsec].floorheight, height)
+        LSec := @sectors[AScroller.affectee];
+        LHeight := LSec.floorheight;
+        if LSec.heightsec > -1 then
+          LWaterheight := TScrollStep.WaterHeight(true, sectors[LSec.heightsec].floorheight, LHeight)
         else
-          waterheight := TScrollStep.WaterHeight(false, 0, height);
+          LWaterheight := TScrollStep.WaterHeight(false, 0, LHeight);
 
-        node := sec.touching_thinglist;
-        while node <> nil do
+        LNode := LSec.touching_thinglist;
+        while Assigned(LNode) do
         begin
-          thing := node.m_thing;
-          if TScrollStep.Carries(thing.flags and MF_NOCLIP <> 0,
-            thing.flags and MF_NOGRAVITY <> 0, thing.z, height, waterheight) then
+          LThing := LNode.m_thing;
+          if TScrollStep.Carries(LThing.flags and MF_NOCLIP <> 0,
+            LThing.flags and MF_NOGRAVITY <> 0, LThing.z, LHeight, LWaterheight) then
           begin
             // Move objects only if on floor or underwater,
             // non-floating, and clipped.
-            thing.momx := thing.momx + dx;
-            thing.momy := thing.momy + dy;
+            LThing.momx := LThing.momx + LDx;
+            LThing.momy := LThing.momy + LDy;
           end;
-          node := node.m_snext;
+          LNode := LNode.m_snext;
         end;
 
       end;
@@ -209,24 +225,24 @@ end;
 // accel: non-zero if this is an accelerative effect
 //
 //==============================================================================
-procedure P_AddScroller(_type: scrolltype_e; dx, dy: fixed_t; control: integer;
-  affectee: integer; accel: integer);
+class procedure TScrollRoutinesLocal.P_AddScroller(A_type: scrolltype_e; ADx, ADy: fixed_t; AControl: integer;
+  AAffectee: integer; AAccel: integer);
 var
-  s: Pscroll_t;
+  LS: Pscroll_t;
 begin
-  s := Z_Malloc(SizeOf(scroll_t), PU_LEVSPEC, nil);
-  s.thinker._function.acp1 := @T_Scroll;
-  s._type := _type;
-  s.dx := dx;
-  s.dy := dy;
-  s.accel := accel;
-  s.vdx := 0;
-  s.vdy := 0;
-  s.control := control;
-  if control <> -1 then
-    s.last_height := sectors[control].floorheight + sectors[control].ceilingheight;
-  s.affectee := affectee;
-  TTickRoutines.P_AddThinker(@s.thinker);
+  LS := Z_Malloc(SizeOf(scroll_t), PU_LEVSPEC, nil);
+  LS.thinker._function.acp1 := @TScrollRoutines.T_Scroll;
+  LS._type := A_type;
+  LS.dx := ADx;
+  LS.dy := ADy;
+  LS.accel := AAccel;
+  LS.vdx := 0;
+  LS.vdy := 0;
+  LS.control := AControl;
+  if AControl <> -1 then
+    LS.last_height := sectors[AControl].floorheight + sectors[AControl].ceilingheight;
+  LS.affectee := AAffectee;
+  TTickRoutines.P_AddThinker(@LS.thinker);
 end;
 
 //==============================================================================
@@ -240,13 +256,13 @@ end;
 // killough 5/25/98: cleaned up arithmetic to avoid drift due to roundoff
 //
 //==============================================================================
-procedure P_AddWallScroller(dx, dy: fixed_t; l: Pline_t;
-  control: integer; accel: integer);
+class procedure TScrollRoutinesLocal.P_AddWallScroller(ADx, ADy: fixed_t; AL: Pline_t;
+  AControl: integer; AAccel: integer);
 var
-  x, y: fixed_t;
+  LX, LY: fixed_t;
 begin
-  TScrollSpawner.WallVector(dx, dy, l.dx, l.dy, x, y);
-  P_AddScroller(sc_side, x, y, control, l.sidenum[0], accel);
+  TScrollSpawner.WallVector(ADx, ADy, AL.dx, AL.dy, LX, LY);
+  P_AddScroller(sc_side, LX, LY, AControl, AL.sidenum[0], AAccel);
 end;
 
 //==============================================================================
@@ -255,23 +271,23 @@ end;
 // Initialize the scrollers
 //
 //==============================================================================
-procedure P_SpawnScrollers;
+class procedure TScrollRoutines.P_SpawnScrollers;
 var
-  i: integer;
-  l: Pline_t;
-  dx, dy: fixed_t;
-  control: integer;
-  accel: integer;
-  special: integer;
-  s: integer;
-  kind: TScrollControl;
+  LI: integer;
+  LL: Pline_t;
+  LDx, LDy: fixed_t;
+  LControl: integer;
+  LAccel: integer;
+  LSpecial: integer;
+  LS: integer;
+  LKind: TScrollControl;
 begin
-  for i := 0 to numlines - 1 do
+  for LI := 0 to numlines - 1 do
   begin
-    l := @lines[i];
-    dx := TScrollSpawner.LineSpeed(l.dx);  // direction and speed of scrolling
-    dy := TScrollSpawner.LineSpeed(l.dy);
-    special := l.special;
+    LL := @lines[LI];
+    LDx := TScrollSpawner.LineSpeed(LL.dx);  // direction and speed of scrolling
+    LDy := TScrollSpawner.LineSpeed(LL.dy);
+    LSpecial := LL.special;
 
     // killough 3/7/98: Types 245-249 are same as 250-254 except that the
     // first side's sector's heights cause scrolling when they change, and
@@ -281,92 +297,92 @@ begin
     // killough 3/15/98: Add acceleration. Types 214-218 are the same but
     // are accelerative.
 
-    special := TScrollSpawner.Decode(special, kind);
-    if kind = TScrollControl.Accelerative then // accelerative scrollers
-      accel := 1
+    LSpecial := TScrollSpawner.Decode(LSpecial, LKind);
+    if LKind = TScrollControl.Accelerative then // accelerative scrollers
+      LAccel := 1
     else
-      accel := 0;     // no acceleration
-    if kind <> TScrollControl.None then // displacement scrollers
-      control := pDiff(sides[l.sidenum[0]].sector, sectors, SizeOf(sector_t))
+      LAccel := 0;     // no acceleration
+    if LKind <> TScrollControl.None then // displacement scrollers
+      LControl := pDiff(sides[LL.sidenum[0]].sector, sectors, SizeOf(sector_t))
     else
-      control := -1;  // no control sector
+      LControl := -1;  // no control sector
 
-    case special of
+    case LSpecial of
 
       250:   // scroll effect ceiling
         begin
-          s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_ceiling, -dx, dy, control, s, accel);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+            TScrollRoutinesLocal.P_AddScroller(sc_ceiling, -LDx, LDy, LControl, LS, LAccel);
         end;
 
       251:   // scroll effect floor
         begin
-          s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_floor, -dx, dy, control, s, accel);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+            TScrollRoutinesLocal.P_AddScroller(sc_floor, -LDx, LDy, LControl, LS, LAccel);
         end;
 
       252: // carry objects on floor
         begin
-          dx := TScrollSpawner.CarrySpeed(dx);
-          dy := TScrollSpawner.CarrySpeed(dy);
-          s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_carry, dx, dy, control, s, accel);
+          LDx := TScrollSpawner.CarrySpeed(LDx);
+          LDy := TScrollSpawner.CarrySpeed(LDy);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+            TScrollRoutinesLocal.P_AddScroller(sc_carry, LDx, LDy, LControl, LS, LAccel);
         end;
 
       253:   // scroll and carry objects on floor
         begin
-          s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_floor, -dx, dy, control, s, accel);
-          dx := TScrollSpawner.CarrySpeed(dx);
-          dy := TScrollSpawner.CarrySpeed(dy);
-          s := -1;
-          while P_FindSectorFromLineTag2(l, s) >= 0 do
-            P_AddScroller(sc_carry, dx, dy, control, s, accel);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+            TScrollRoutinesLocal.P_AddScroller(sc_floor, -LDx, LDy, LControl, LS, LAccel);
+          LDx := TScrollSpawner.CarrySpeed(LDx);
+          LDy := TScrollSpawner.CarrySpeed(LDy);
+          LS := -1;
+          while TSpecBaseRoutines.P_FindSectorFromLineTag2(LL, LS) >= 0 do
+            TScrollRoutinesLocal.P_AddScroller(sc_carry, LDx, LDy, LControl, LS, LAccel);
         end;
 
           // killough 3/1/98: scroll wall according to linedef
           // (same direction and speed as scrolling floors)
       254:
         begin
-          s := -1;
-          while P_FindLineFromLineTag2(l, s) >= 0 do
-            if s <> i then
-              P_AddWallScroller(dx, dy, @lines[s], control, accel);
+          LS := -1;
+          while TSectorSearchRoutines.P_FindLineFromLineTag2(LL, LS) >= 0 do
+            if LS <> LI then
+              TScrollRoutinesLocal.P_AddWallScroller(LDx, LDy, @lines[LS], LControl, LAccel);
         end;
 
       255:    // killough 3/2/98: scroll according to sidedef offsets
         begin
-          s := lines[i].sidenum[0];
-          P_AddScroller(sc_side, -sides[s].textureoffset,
-                        sides[s].rowoffset, -1, s, accel);
+          LS := lines[LI].sidenum[0];
+          TScrollRoutinesLocal.P_AddScroller(sc_side, -sides[LS].textureoffset,
+                        sides[LS].rowoffset, -1, LS, LAccel);
         end;
 
      1024, // special 255 with tag control
      1025,
      1026:
         begin
-          if l.tag = 0 then
-            I_Warning('P_SpawnScrollers(): Line %d with special %d is missing a tag!'#13#10, [i, special])
+          if LL.tag = 0 then
+            I_Warning('P_SpawnScrollers(): Line %d with special %d is missing a tag!'#13#10, [LI, LSpecial])
           else
           begin
-            s := lines[i].sidenum[0];
-            if special > 1024 then
-              control := sides[s].sector.iSectorID;
+            LS := lines[LI].sidenum[0];
+            if LSpecial > 1024 then
+              LControl := sides[LS].sector.iSectorID;
 
-            if special = 1026 then
-              accel := 1;
+            if LSpecial = 1026 then
+              LAccel := 1;
 
-            dx := -sides[s].textureoffset div 8;
-            dy := sides[s].rowoffset div 8;
+            LDx := -sides[LS].textureoffset div 8;
+            LDy := sides[LS].rowoffset div 8;
 
-            s := -1;
-            while P_FindLineFromLineTag2(l, s) >= 0 do
-              if s <> i then
-                P_AddScroller(sc_side, dx, dy, control, lines[s].sidenum[0], accel);
+            LS := -1;
+            while TSectorSearchRoutines.P_FindLineFromLineTag2(LL, LS) >= 0 do
+              if LS <> LI then
+                TScrollRoutinesLocal.P_AddScroller(sc_side, LDx, LDy, LControl, lines[LS].sidenum[0], LAccel);
           end;
         end;
     end;

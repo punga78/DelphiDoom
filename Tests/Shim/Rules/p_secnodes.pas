@@ -6,8 +6,9 @@
 {                                                                              }
 {******************************************************************************}
 // Stands in for the real p_secnodes in DelphiDoom.Tests.Rules only: the list head and the creation call that p_maputl names (the real unit keeps the sector lists of the things).
-{$I Doom32.inc}
 unit p_secnodes;
+
+{$I Doom32.inc}
 
 interface
 
@@ -18,11 +19,16 @@ uses
 var
   sector_list: pointer;
 
-procedure P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t);
+type
+  TSecnodeRoutines = class sealed
+  public
+    /// <summary>Does nothing: the tests do not keep the sector lists of the things</summary>
+    class procedure P_CreateSecNodeList(AThing: Pmobj_t; AX, AY: fixed_t); static;
+  end;
 
 implementation
 
-procedure P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t);
+class procedure TSecnodeRoutines.P_CreateSecNodeList(AThing: Pmobj_t; AX, AY: fixed_t);
 begin
 end;
 

@@ -27,18 +27,23 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_bridge;
+
+{$I Doom32.inc}
 
 interface
 
-//==============================================================================
-//
-// P_CalcSubSectorsBridge
-//
-//==============================================================================
-procedure P_CalcSubSectorsBridge;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TBridgeRoutines = class sealed
+  public
+    /// <summary>Marks the bridge subsectors of the level</summary>
+    class procedure P_CalcSubSectorsBridge; static;
+  end;
 
 implementation
 
@@ -46,30 +51,41 @@ uses
   r_defs,
   p_setup;
 
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods with the names of the old free routines (issue #266): a
+  ///   class of the implementation, so the uses of the interface and the order of initialization stay as they were
+  /// </summary>
+  TBridgeRoutinesLocal = class sealed
+  public
+    /// <summary>Marks the subsector as a bridge when its two sided lines ask for it</summary>
+    class procedure P_CalcSubSectorBridge(const ASs: Psubsector_t); static;
+  end;
+
 //==============================================================================
 //
 // P_CalcSubSectorBridge
 //
 //==============================================================================
-procedure P_CalcSubSectorBridge(const ss: Psubsector_t);
+class procedure TBridgeRoutinesLocal.P_CalcSubSectorBridge(const ASs: Psubsector_t);
 var
-  i: integer;
-  numsr: integer; // Number of lines that have both sides at the same sector
-  seg: Pseg_t;
+  LI: integer;
+  LNumsr: integer; // Number of lines that have both sides at the same sector
+  LSeg: Pseg_t;
 begin
-  numsr := 0;
-  for i := ss.firstline to ss.firstline + ss.numlines - 1 do
+  LNumsr := 0;
+  for LI := ASs.firstline to ASs.firstline + ASs.numlines - 1 do
   begin
-    seg := @segs[i];
-    if seg.miniseg then
+    LSeg := @segs[LI];
+    if LSeg.miniseg then
       Continue;
-    if seg.linedef.frontsector = seg.linedef.backsector then
-      inc(numsr)
-    else if (seg.linedef.frontsector <> nil) and (seg.linedef.backsector <> nil) then
+    if LSeg.linedef.frontsector = LSeg.linedef.backsector then
+      inc(LNumsr)
+    else if (Assigned(LSeg.linedef.frontsector)) and (Assigned(LSeg.linedef.backsector)) then
       exit; // 2s line encountered
   end;
-  if numsr > 0 then
-    ss.flags := ss.flags or SSF_BRIDGE;
+  if LNumsr > 0 then
+    ASs.flags := ASs.flags or SSF_BRIDGE;
 end;
 
 //==============================================================================
@@ -77,12 +93,12 @@ end;
 // P_CalcSubSectorsBridge
 //
 //==============================================================================
-procedure P_CalcSubSectorsBridge;
+class procedure TBridgeRoutines.P_CalcSubSectorsBridge;
 var
-  i: integer;
+  LI: integer;
 begin
-  for i := 0 to numsubsectors - 1 do
-    P_CalcSubSectorBridge(@subsectors[i]);
+  for LI := 0 to numsubsectors - 1 do
+    TBridgeRoutinesLocal.P_CalcSubSectorBridge(@subsectors[LI]);
 end;
 
 end.

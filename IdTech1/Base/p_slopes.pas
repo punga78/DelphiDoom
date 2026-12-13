@@ -279,7 +279,7 @@ begin
 {$ENDIF}
     begin
       start := -1;
-      sid := P_FindSectorFromLineTag2(line, start);
+      sid := TSpecBaseRoutines.P_FindSectorFromLineTag2(line, start);
       if sid < 0 then
         exit;
       refsec := @sectors[sid];
@@ -614,7 +614,7 @@ begin
     sec.renderflags := sec.renderflags and not SRF_SLOPEFLOOR;
     sec.renderflags := sec.renderflags and not SRF_INTERPOLATE_FLOORSLOPE;
     sec.floorheight := z1;
-    P_ChangeSector(sec, true);
+    TMapBaseRoutines.P_ChangeSector(sec, true);
   end
   else
   begin
@@ -668,7 +668,7 @@ begin
     sec.renderflags := sec.renderflags and not SRF_SLOPECEILING;
     sec.renderflags := sec.renderflags and not SRF_INTERPOLATE_CEILINGSLOPE;
     sec.ceilingheight := z1;
-    P_ChangeSector(sec, true);
+    TMapBaseRoutines.P_ChangeSector(sec, true);
   end
   else
   begin

@@ -6,8 +6,9 @@
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
 {******************************************************************************}
-{$I Doom32.inc}
 unit DelphiDoom.Engine.Floor.Thinker;
+
+{$I Doom32.inc}
 
 // What changes from Doom to Strife around a classic floor: the enumerations of
 // the kinds of floors and of stairs, the version of the engine (only Doom plays
@@ -21,42 +22,28 @@ uses
   DelphiDoom.Thinkers.Plane.Types,
   DelphiDoom.Thinkers.Floor.Types;
 
-//==============================================================================
-//
-// FloorKindOf
-//
-// The kind of a classic floor (the floor_e of the game)
-//
-//==============================================================================
-function FloorKindOf(AType: floor_e): TFloorKind;
-
-//==============================================================================
-//
-// StairKindOf
-//
-// The kind of a classic staircase (the stair_e of the game)
-//
-//==============================================================================
-function StairKindOf(AType: stair_e): TStairKind;
-
-//==============================================================================
-//
-// FloorModernEngine
-//
-// False while a demo of Doom 1.15 or older plays: floors, stairs and donuts
-// behave as they did then. Always true in Strife
-//
-//==============================================================================
-function FloorModernEngine: boolean;
-
-//==============================================================================
-//
-// FloorPlaneRules
-//
-// The rules of T_MovePlane of the game, read at every step
-//
-//==============================================================================
-function FloorPlaneRules: TPlaneMoveRules;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TFloorThinkerRoutines = class sealed
+  public
+    // The kind of a classic floor (the floor_e of the game)
+    /// <summary>The kind of a classic floor</summary>
+    class function FloorKindOf(AType: floor_e): TFloorKind; static;
+    // The kind of a classic staircase (the stair_e of the game)
+    /// <summary>The kind of a classic staircase</summary>
+    class function StairKindOf(AType: stair_e): TStairKind; static;
+    // False while a demo of Doom 1.15 or older plays: floors, stairs and donuts
+    // behave as they did then. Always true in Strife
+    /// <summary>True when the floors move with the rules of the later engines</summary>
+    class function FloorModernEngine: boolean; static;
+    // The rules of T_MovePlane of the game, read at every step
+    /// <summary>The rules of the plane movement of the floors</summary>
+    class function FloorPlaneRules: TPlaneMoveRules; static;
+  end;
 
 implementation
 
@@ -72,7 +59,7 @@ uses
 // FloorKindOf
 //
 //==============================================================================
-function FloorKindOf(AType: floor_e): TFloorKind;
+class function TFloorThinkerRoutines.FloorKindOf(AType: floor_e): TFloorKind;
 begin
   case AType of
     lowerFloor:
@@ -132,7 +119,7 @@ end;
 // StairKindOf
 //
 //==============================================================================
-function StairKindOf(AType: stair_e): TStairKind;
+class function TFloorThinkerRoutines.StairKindOf(AType: stair_e): TStairKind;
 begin
   case AType of
     build8:
@@ -153,7 +140,7 @@ end;
 // FloorModernEngine
 //
 //==============================================================================
-function FloorModernEngine: boolean;
+class function TFloorThinkerRoutines.FloorModernEngine: boolean;
 begin
 {$IFDEF DOOM}
   result := G_PlayingEngineVersion > VERSION115;
@@ -167,7 +154,7 @@ end;
 // FloorPlaneRules
 //
 //==============================================================================
-function FloorPlaneRules: TPlaneMoveRules;
+class function TFloorThinkerRoutines.FloorPlaneRules: TPlaneMoveRules;
 begin
 {$IFDEF DOOM}
   result := TPlaneRules.Doom(G_PlayingEngineVersion > VERSION115);

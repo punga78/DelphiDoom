@@ -139,7 +139,7 @@ begin
       LSec := TRendererMain.R_PointInSubSector(LCx, LCy).sector;
       LCz := viewz + chasecamera_viewz * FRACUNIT; // JVAL: Slopes
       LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec, LCx, LCy, LCz) +
-               P_SectorJumpOverhead(LSec
+               TMapBaseRoutines.P_SectorJumpOverhead(LSec
 {$IFDEF HERETIC_OR_HEXEN}, viewplayer
 {$ENDIF}) - 1 - CAMERARADIOUS; // JVAL: 3d floors
       if LCz > LCeilz then
@@ -171,7 +171,7 @@ begin
     if LCz < LFloorz then
       LCz := LFloorz + CAMERARADIOUS; // JVAL: Slopes
     LCeilz := T3dFloorRoutines.P_3dCeilingHeight(LSec2, viewx, viewy, LCz) +
-             P_SectorJumpOverhead(LSec2
+             TMapBaseRoutines.P_SectorJumpOverhead(LSec2
 {$IFDEF HERETIC_OR_HEXEN}, viewplayer
 {$ENDIF});  // JVAL: Slopes
     if LCz > LCeilz then

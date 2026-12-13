@@ -24,112 +24,55 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_sounds;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   p_mobj_h;
 
-//==============================================================================
-//
-// A_SeeSound
-//
-//==============================================================================
-procedure A_SeeSound(actor: Pmobj_t; origin: Pmobj_t);
-
-//==============================================================================
-//
-// A_SeeSound1
-//
-//==============================================================================
-procedure A_SeeSound1(actor: Pmobj_t);
-
-//==============================================================================
-//
-// A_PainSound
-//
-//==============================================================================
-procedure A_PainSound(actor: Pmobj_t; origin: Pmobj_t);
-
-//==============================================================================
-//
-// A_PainSound1
-//
-//==============================================================================
-procedure A_PainSound1(actor: Pmobj_t);
-
-//==============================================================================
-//
-// A_AttackSound
-//
-//==============================================================================
-procedure A_AttackSound(actor: Pmobj_t; origin: Pmobj_t);
-
-//==============================================================================
-//
-// A_AttackSound1
-//
-//==============================================================================
-procedure A_AttackSound1(actor: Pmobj_t);
-
-//==============================================================================
-//
-// A_MeleeSound
-//
-//==============================================================================
-procedure A_MeleeSound(actor: Pmobj_t; origin: Pmobj_t);
-
-//==============================================================================
-//
-// A_MeleeSound1
-//
-//==============================================================================
-procedure A_MeleeSound1(actor: Pmobj_t);
-
-//==============================================================================
-//
-// A_DeathSound
-//
-//==============================================================================
-procedure A_DeathSound(actor: Pmobj_t; origin: Pmobj_t);
-
-//==============================================================================
-//
-// A_DeathSound1
-//
-//==============================================================================
-procedure A_DeathSound1(actor: Pmobj_t);
-
-//==============================================================================
-//
-// A_ActiveSound
-//
-//==============================================================================
-procedure A_ActiveSound(actor: Pmobj_t; origin: Pmobj_t);
-
-//==============================================================================
-//
-// A_ActiveSound1
-//
-//==============================================================================
-procedure A_ActiveSound1(actor: Pmobj_t);
-
-//==============================================================================
-//
-// A_RipSound
-//
-//==============================================================================
-procedure A_RipSound(actor: Pmobj_t; origin: Pmobj_t);
-
-//==============================================================================
-//
-// A_RipSound1
-//
-//==============================================================================
-procedure A_RipSound1(actor: Pmobj_t);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TMobjSoundRoutines = class sealed
+  strict private
+    /// <summary>True for the actors that are heard at full volume</summary>
+    class function P_IsBossFV(const AActor: Pmobj_t): boolean; static;
+  public
+    /// <summary>Plays the see sound of the actor from the given origin</summary>
+    class procedure A_SeeSound(AActor: Pmobj_t; AOrigin: Pmobj_t); static;
+    /// <summary>Action of the states: see sound</summary>
+    class procedure A_SeeSound1(AActor: Pmobj_t); static;
+    /// <summary>Plays the pain sound of the actor from the given origin</summary>
+    class procedure A_PainSound(AActor: Pmobj_t; AOrigin: Pmobj_t); static;
+    /// <summary>Action of the states: pain sound</summary>
+    class procedure A_PainSound1(AActor: Pmobj_t); static;
+    /// <summary>Plays the attack sound of the actor from the given origin</summary>
+    class procedure A_AttackSound(AActor: Pmobj_t; AOrigin: Pmobj_t); static;
+    /// <summary>Action of the states: attack sound</summary>
+    class procedure A_AttackSound1(AActor: Pmobj_t); static;
+    /// <summary>Plays the melee sound of the actor from the given origin</summary>
+    class procedure A_MeleeSound(AActor: Pmobj_t; AOrigin: Pmobj_t); static;
+    /// <summary>Action of the states: melee sound</summary>
+    class procedure A_MeleeSound1(AActor: Pmobj_t); static;
+    /// <summary>Plays the death sound of the actor from the given origin</summary>
+    class procedure A_DeathSound(AActor: Pmobj_t; AOrigin: Pmobj_t); static;
+    /// <summary>Action of the states: death sound</summary>
+    class procedure A_DeathSound1(AActor: Pmobj_t); static;
+    /// <summary>Plays the active sound of the actor from the given origin</summary>
+    class procedure A_ActiveSound(AActor: Pmobj_t; AOrigin: Pmobj_t); static;
+    /// <summary>Action of the states: active sound</summary>
+    class procedure A_ActiveSound1(AActor: Pmobj_t); static;
+    /// <summary>Plays the rip sound of the actor from the given origin</summary>
+    class procedure A_RipSound(AActor: Pmobj_t; AOrigin: Pmobj_t); static;
+    /// <summary>Action of the states: rip sound</summary>
+    class procedure A_RipSound1(AActor: Pmobj_t); static;
+  end;
 
 implementation
 
@@ -145,21 +88,21 @@ uses
 // P_IsBossFV
 //
 //==============================================================================
-function P_IsBossFV(const actor: Pmobj_t): boolean;
+class function TMobjSoundRoutines.P_IsBossFV(const AActor: Pmobj_t): boolean;
 begin
   if
 {$IFDEF DOOM}
-     (actor._type = Ord(MT_SPIDER)) or
-     (actor._type = Ord(MT_CYBORG)) or
+     (AActor._type = Ord(MT_SPIDER)) or
+     (AActor._type = Ord(MT_CYBORG)) or
 {$ENDIF}
 {$IFDEF HERETIC_OR_HEXEN}
-     (actor.flags2 and MF2_BOSS <> 0) or
+     (AActor.flags2 and MF2_BOSS <> 0) or
 {$ENDIF}
 {$IFDEF STRIFE}
-     (actor._type = Ord(MT_ENTITY)) or
-     (actor._type = Ord(MT_INQUISITOR)) or
+     (AActor._type = Ord(MT_ENTITY)) or
+     (AActor._type = Ord(MT_INQUISITOR)) or
 {$ENDIF}
-     (actor.flags_ex and MF_EX_BOSS <> 0) then
+     (AActor.flags_ex and MF_EX_BOSS <> 0) then
   begin
     result := true;
     exit;
@@ -172,22 +115,22 @@ end;
 // A_SeeSound
 //
 //==============================================================================
-procedure A_SeeSound(actor: Pmobj_t; origin: Pmobj_t);
+class procedure TMobjSoundRoutines.A_SeeSound(AActor: Pmobj_t; AOrigin: Pmobj_t);
 begin
-  if actor.info.seesound = 0 then
+  if AActor.info.seesound = 0 then
     exit;
 
-  if actor.flags_ex and MF_EX_RANDOMSEESOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(origin, actor.info.seesound)
+  if AActor.flags_ex and MF_EX_RANDOMSEESOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AOrigin, AActor.info.seesound)
   else
-    TSoundRoutines.S_StartSound(origin, actor.info.seesound);
+    TSoundRoutines.S_StartSound(AOrigin, AActor.info.seesound);
 
-  if actor.flags4_ex and MF4_EX_ALWAYSFINISHSOUND <> 0 then
-    TSoundRoutines.S_UnlinkSound(origin)
-  else if actor.flags4_ex and MF4_EX_NEVERFINISHSOUND <> 0 then
+  if AActor.flags4_ex and MF4_EX_ALWAYSFINISHSOUND <> 0 then
+    TSoundRoutines.S_UnlinkSound(AOrigin)
+  else if AActor.flags4_ex and MF4_EX_NEVERFINISHSOUND <> 0 then
   // From Woof: [FG] make seesounds uninterruptible
   else if full_sounds then
-    TSoundRoutines.S_UnlinkSound(origin);
+    TSoundRoutines.S_UnlinkSound(AOrigin);
 end;
 
 //==============================================================================
@@ -195,13 +138,13 @@ end;
 // A_SeeSound1
 //
 //==============================================================================
-procedure A_SeeSound1(actor: Pmobj_t);
+class procedure TMobjSoundRoutines.A_SeeSound1(AActor: Pmobj_t);
 begin
-  if P_IsBossFV(actor) or
-     (actor.flags2_ex and MF2_EX_FULLVOLSEE <> 0) then
-    A_SeeSound(actor, nil)
+  if TMobjSoundRoutines.P_IsBossFV(AActor) or
+     (AActor.flags2_ex and MF2_EX_FULLVOLSEE <> 0) then
+    A_SeeSound(AActor, nil)
   else
-    A_SeeSound(actor, actor);
+    A_SeeSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -209,15 +152,15 @@ end;
 // A_PainSound
 //
 //==============================================================================
-procedure A_PainSound(actor: Pmobj_t; origin: Pmobj_t);
+class procedure TMobjSoundRoutines.A_PainSound(AActor: Pmobj_t; AOrigin: Pmobj_t);
 begin
-  if actor.info.painsound = 0 then
+  if AActor.info.painsound = 0 then
     exit;
 
-  if actor.flags_ex and MF_EX_RANDOMPAINSOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(origin, actor.info.painsound)
+  if AActor.flags_ex and MF_EX_RANDOMPAINSOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AOrigin, AActor.info.painsound)
   else
-    TSoundRoutines.S_StartSound(origin, actor.info.painsound);
+    TSoundRoutines.S_StartSound(AOrigin, AActor.info.painsound);
 end;
 
 //==============================================================================
@@ -225,12 +168,12 @@ end;
 // A_PainSound1
 //
 //==============================================================================
-procedure A_PainSound1(actor: Pmobj_t);
+class procedure TMobjSoundRoutines.A_PainSound1(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLPAIN <> 0 then
-    A_PainSound(actor, nil)
+  if AActor.flags2_ex and MF2_EX_FULLVOLPAIN <> 0 then
+    A_PainSound(AActor, nil)
   else
-    A_PainSound(actor, actor);
+    A_PainSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -238,15 +181,15 @@ end;
 // A_AttackSound
 //
 //==============================================================================
-procedure A_AttackSound(actor: Pmobj_t; origin: Pmobj_t);
+class procedure TMobjSoundRoutines.A_AttackSound(AActor: Pmobj_t; AOrigin: Pmobj_t);
 begin
-  if actor.info.attacksound = 0 then
+  if AActor.info.attacksound = 0 then
     exit;
 
-  if actor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(origin, actor.info.attacksound)
+  if AActor.flags_ex and MF_EX_RANDOMATTACKSOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AOrigin, AActor.info.attacksound)
   else
-    TSoundRoutines.S_StartSound(origin, actor.info.attacksound);
+    TSoundRoutines.S_StartSound(AOrigin, AActor.info.attacksound);
 end;
 
 //==============================================================================
@@ -254,12 +197,12 @@ end;
 // A_AttackSound1
 //
 //==============================================================================
-procedure A_AttackSound1(actor: Pmobj_t);
+class procedure TMobjSoundRoutines.A_AttackSound1(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLATTACK <> 0 then
-    A_AttackSound(actor, nil)
+  if AActor.flags2_ex and MF2_EX_FULLVOLATTACK <> 0 then
+    A_AttackSound(AActor, nil)
   else
-    A_AttackSound(actor, actor);
+    A_AttackSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -267,15 +210,15 @@ end;
 // A_MeleeSound
 //
 //==============================================================================
-procedure A_MeleeSound(actor: Pmobj_t; origin: Pmobj_t);
+class procedure TMobjSoundRoutines.A_MeleeSound(AActor: Pmobj_t; AOrigin: Pmobj_t);
 begin
-  if actor.info.meleesound = 0 then
+  if AActor.info.meleesound = 0 then
     exit;
 
-  if actor.flags_ex and MF_EX_RANDOMMELEESOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(origin, actor.info.meleesound)
+  if AActor.flags_ex and MF_EX_RANDOMMELEESOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AOrigin, AActor.info.meleesound)
   else
-    TSoundRoutines.S_StartSound(origin, actor.info.meleesound);
+    TSoundRoutines.S_StartSound(AOrigin, AActor.info.meleesound);
 end;
 
 //==============================================================================
@@ -283,12 +226,12 @@ end;
 // A_MeleeSound1
 //
 //==============================================================================
-procedure A_MeleeSound1(actor: Pmobj_t);
+class procedure TMobjSoundRoutines.A_MeleeSound1(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLATTACK <> 0 then
-    A_MeleeSound(actor, nil)
+  if AActor.flags2_ex and MF2_EX_FULLVOLATTACK <> 0 then
+    A_MeleeSound(AActor, nil)
   else
-    A_MeleeSound(actor, actor);
+    A_MeleeSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -296,15 +239,15 @@ end;
 // A_DeathSound
 //
 //==============================================================================
-procedure A_DeathSound(actor: Pmobj_t; origin: Pmobj_t);
+class procedure TMobjSoundRoutines.A_DeathSound(AActor: Pmobj_t; AOrigin: Pmobj_t);
 begin
-  if actor.info.deathsound = 0 then
+  if AActor.info.deathsound = 0 then
     exit;
 
-  if actor.flags_ex and MF_EX_RANDOMDEATHSOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(origin, actor.info.deathsound)
+  if AActor.flags_ex and MF_EX_RANDOMDEATHSOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AOrigin, AActor.info.deathsound)
   else
-    TSoundRoutines.S_StartSound(origin, actor.info.deathsound);
+    TSoundRoutines.S_StartSound(AOrigin, AActor.info.deathsound);
 end;
 
 //==============================================================================
@@ -312,13 +255,13 @@ end;
 // A_DeathSound1
 //
 //==============================================================================
-procedure A_DeathSound1(actor: Pmobj_t);
+class procedure TMobjSoundRoutines.A_DeathSound1(AActor: Pmobj_t);
 begin
-  if P_IsBossFV(actor) or
-     (actor.flags2_ex and MF2_EX_FULLVOLDEATH <> 0) then
-    A_DeathSound(actor, nil)
+  if TMobjSoundRoutines.P_IsBossFV(AActor) or
+     (AActor.flags2_ex and MF2_EX_FULLVOLDEATH <> 0) then
+    A_DeathSound(AActor, nil)
   else
-    A_DeathSound(actor, actor);
+    A_DeathSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -326,15 +269,15 @@ end;
 // A_ActiveSound
 //
 //==============================================================================
-procedure A_ActiveSound(actor: Pmobj_t; origin: Pmobj_t);
+class procedure TMobjSoundRoutines.A_ActiveSound(AActor: Pmobj_t; AOrigin: Pmobj_t);
 begin
-  if actor.info.activesound = 0 then
+  if AActor.info.activesound = 0 then
     exit;
 
-  if actor.flags_ex and MF_EX_RANDOMACTIVESOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(origin, actor.info.activesound)
+  if AActor.flags_ex and MF_EX_RANDOMACTIVESOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AOrigin, AActor.info.activesound)
   else
-    TSoundRoutines.S_StartSound(origin, actor.info.activesound);
+    TSoundRoutines.S_StartSound(AOrigin, AActor.info.activesound);
 end;
 
 //==============================================================================
@@ -342,12 +285,12 @@ end;
 // A_ActiveSound1
 //
 //==============================================================================
-procedure A_ActiveSound1(actor: Pmobj_t);
+class procedure TMobjSoundRoutines.A_ActiveSound1(AActor: Pmobj_t);
 begin
-  if actor.flags2_ex and MF2_EX_FULLVOLACTIVE <> 0 then
-    A_ActiveSound(actor, nil)
+  if AActor.flags2_ex and MF2_EX_FULLVOLACTIVE <> 0 then
+    A_ActiveSound(AActor, nil)
   else
-    A_ActiveSound(actor, actor);
+    A_ActiveSound(AActor, AActor);
 end;
 
 //==============================================================================
@@ -355,15 +298,15 @@ end;
 // A_RipSound
 //
 //==============================================================================
-procedure A_RipSound(actor: Pmobj_t; origin: Pmobj_t);
+class procedure TMobjSoundRoutines.A_RipSound(AActor: Pmobj_t; AOrigin: Pmobj_t);
 begin
-  if actor.info.ripsound = 0 then
+  if AActor.info.ripsound = 0 then
     exit;
 
-  if actor.flags4_ex and MF4_EX_RANDOMRIPSOUND <> 0 then
-    TCommonSoundActions.P_RandomSound(origin, actor.info.ripsound)
+  if AActor.flags4_ex and MF4_EX_RANDOMRIPSOUND <> 0 then
+    TCommonSoundActions.P_RandomSound(AOrigin, AActor.info.ripsound)
   else
-    TSoundRoutines.S_StartSound(origin, actor.info.ripsound);
+    TSoundRoutines.S_StartSound(AOrigin, AActor.info.ripsound);
 end;
 
 //==============================================================================
@@ -371,12 +314,12 @@ end;
 // A_RipSound1
 //
 //==============================================================================
-procedure A_RipSound1(actor: Pmobj_t);
+class procedure TMobjSoundRoutines.A_RipSound1(AActor: Pmobj_t);
 begin
-  if actor.flags4_ex and MF4_EX_FULLVOLRIP <> 0 then
-    A_RipSound(actor, nil)
+  if AActor.flags4_ex and MF4_EX_FULLVOLRIP <> 0 then
+    A_RipSound(AActor, nil)
   else
-    A_RipSound(actor, actor);
+    A_RipSound(AActor, AActor);
 end;
 
 end.

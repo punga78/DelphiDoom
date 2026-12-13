@@ -121,7 +121,7 @@ uses
 class procedure TDoorRoutines.T_VerticalDoor(door: Pvldoor_t);
 begin
   // the state machine of the door is in IdTech1\Thinkers (DelphiDoom.Thinkers.Door.*)
-  if DoorTickClassic(door) then
+  if TDoorThinkerRoutines.DoorTickClassic(door) then
   begin
     door.sector.ceilingdata := nil;
     TTickRoutines.P_RemoveThinker(@door.thinker); // unlink and free
@@ -210,12 +210,12 @@ begin
   while (secnum >= 0) or initial do
   begin
     initial := false;
-    secnum := P_FindSectorFromLineTag(line, secnum);
+    secnum := TSpecBaseRoutines.P_FindSectorFromLineTag(line, secnum);
     if secnum < 0 then
       break;
 
     sec := @sectors[secnum];
-    if P_SectorActive(ceiling_special, sec) then
+    if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
       continue;
 
     // new door thinker
@@ -228,7 +228,7 @@ begin
     door.sector := sec;
     door.line := nil;
     // direction, top, speed and sound of the kind: IdTech1\Thinkers
-    DoorInitTagged(door, _type, VDOORSPEED, VDOORWAIT, false);
+    TDoorThinkerRoutines.DoorInitTagged(door, _type, VDOORSPEED, VDOORWAIT, false);
   end;
 end;
 
@@ -309,10 +309,10 @@ begin
   // back sides
   sec := sides[sd].sector;
 
-  if P_SectorActive(ceiling_special, sec) then
+  if TSectorSearchRoutines.P_SectorActive(ceiling_special, sec) then
   begin
     door := sec.ceilingdata;
-    if DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then
+    if TDoorThinkerRoutines.DoorRetrigger(line.special, door.direction, thing.player <> nil, false, action) then
     begin
       case action of
         TDoorRetrigger.GoUp:
@@ -352,7 +352,7 @@ begin
 
   // kind, speed, top and sound (blazing doors and locked doors have their own)
   // of the special of the line: IdTech1\Thinkers
-  if DoorInitManual(door, line.special, VDOORSPEED, VDOORWAIT, false) then
+  if TDoorThinkerRoutines.DoorInitManual(door, line.special, VDOORSPEED, VDOORWAIT, false) then
     line.special := 0;
 end;
 
@@ -376,7 +376,7 @@ begin
   door.thinker._function.acp1 := @T_VerticalDoor;
   door.sector := sec;
   door.line := nil; // remember line that triggered us
-  DoorInitCloseIn30(door);
+  TDoorThinkerRoutines.DoorInitCloseIn30(door);
 end;
 
 //==============================================================================
@@ -399,7 +399,7 @@ begin
   door.thinker._function.acp1 := @T_VerticalDoor;
   door.sector := sec;
   door.line := nil; // remember line that triggered us
-  DoorInitRaiseIn5Mins(door);
+  TDoorThinkerRoutines.DoorInitRaiseIn5Mins(door);
 end;
 
 end.

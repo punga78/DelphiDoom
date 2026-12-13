@@ -1059,7 +1059,7 @@ begin
 
           map := (Ord(buf[1]) - Ord('0')) * 10 + Ord(buf[2]) - Ord('0');
 
-          if TWadRoutines.W_CheckNumForName(P_GetMapName(map)) > -1 then
+          if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(map)) > -1 then
           begin
             plyr._message := ShortString(STSTR_CLEV);
             G_RiftExitLevel(map, 0, plyr.mo.angle);

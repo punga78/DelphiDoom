@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit w_sprite;
+
+{$I Doom32.inc}
 
 interface
 
@@ -57,30 +57,25 @@ procedure W_ConfigureSpritePatches(const ABuilder: IImagingColorPatchBuilder);
 
 //==============================================================================
 //
-// W_InitSprites
-//
-//==============================================================================
-procedure W_InitSprites;
-
-//==============================================================================
-//
-// W_ShutDownSprites
-//
-//==============================================================================
-procedure W_ShutDownSprites;
-
-//==============================================================================
-//
-// W_CacheSpriteNum
-//
-//==============================================================================
-function W_CacheSpriteNum(const lump: integer; const ftranslation: pointer; const tag: integer): pointer;
-
-//==============================================================================
-//
 // W_CacheSpriteName
 //
 //==============================================================================
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSpriteTextureRoutines = class sealed
+  public
+    /// <summary>Loads the lumps of the sprites</summary>
+    class procedure W_InitSprites; static;
+    /// <summary>Frees the sprites</summary>
+    class procedure W_ShutDownSprites; static;
+    /// <summary>The patch of a sprite lump, translated to the given colour translation</summary>
+    class function W_CacheSpriteNum(const ALump: integer; const AFtranslation: pointer; const ATag: integer): pointer; static;
+  end;
 
 implementation
 
@@ -97,6 +92,57 @@ uses
 var
   sprite_texturefiles: IEngineTextureFiles = nil;
 
+const
+  MAXSPRITETRANSLATIONS = 16;
+
+
+type
+  // stile-ok: S06 historic record name of the engine
+  translationspriteitem_t = record
+    translation: PByteArray;
+    data: Pointer;
+  end;
+
+  // stile-ok: S06 historic record name of the engine
+  translationsprite_t = record
+    numsprites: integer;
+    overwrite: integer;
+    sprites: array[0..MAXSPRITETRANSLATIONS - 1] of translationspriteitem_t;
+  end;
+  Ptranslationsprite_t = ^translationsprite_t;
+  translationsprite_tArray = array[0..$FFFF] of translationsprite_t;
+  Ptranslationsprite_tArray = ^translationsprite_tArray;
+
+
+type
+  TSpriteLumpCache = class(TObject)
+  private
+    FSize: integer;
+    FItems: PPointerArray;
+    FTrasnlatedsprites: Ptranslationsprite_tArray;
+  public
+    constructor Create; virtual;
+    destructor Destroy; override;
+    procedure NotifySize(const ALastsprite: integer);
+    property Size: integer read FSize;
+    property Items: PPointerArray read FItems;
+    property Trasnlatedsprites: Ptranslationsprite_tArray read FTrasnlatedsprites;
+  end;
+
+
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods with the names of the old free routines (issue #266): a
+  ///   class of the implementation, so the uses of the interface and the order of initialization stay as they were
+  /// </summary>
+  TSpriteTextureRoutinesLocal = class sealed
+  public
+    /// <summary>Converts an external image to the patch format of the engine</summary>
+    class function W_TextureAsPatch(const ATex: PTexture; const ATag: integer; const AUser: pointer): pointer; static;
+    /// <summary>The patch of a sprite lump without colour translation</summary>
+    class function W_CacheSpriteNumUntranslated(const ALump: integer; const ATag: integer): pointer; static;
+  end;
+
 //==============================================================================
 //
 // W_ConfigureSpriteTextures
@@ -107,39 +153,6 @@ begin
   sprite_texturefiles := AFiles;
 end;
 
-const
-  MAXSPRITETRANSLATIONS = 16;
-
-type
-  translationspriteitem_t = record
-    translation: PByteArray;
-    data: Pointer;
-  end;
-
-  translationsprite_t = record
-    numsprites: integer;
-    overwrite: integer;
-    sprites: array[0..MAXSPRITETRANSLATIONS - 1] of translationspriteitem_t;
-  end;
-  Ptranslationsprite_t = ^translationsprite_t;
-  translationsprite_tArray = array[0..$FFFF] of translationsprite_t;
-  Ptranslationsprite_tArray = ^translationsprite_tArray;
-
-type
-  TSpriteLumpCache = class(TObject)
-  private
-    fsize: integer;
-    fitems: PPointerArray;
-    ftrasnlatedsprites: Ptranslationsprite_tArray;
-  public
-    constructor Create; virtual;
-    destructor Destroy; override;
-    procedure NotifySize(const lastsprite: integer);
-    property Size: integer read fSize;
-    property Items: PPointerArray read fitems;
-    property Trasnlatedsprites: Ptranslationsprite_tArray read ftrasnlatedsprites;
-  end;
-
 //==============================================================================
 //
 // TSpriteLumpCache.Create
@@ -147,9 +160,9 @@ type
 //==============================================================================
 constructor TSpriteLumpCache.Create;
 begin
-  fsize := 0;
-  fitems := nil;
-  ftrasnlatedsprites := nil;
+  FSize := 0;
+  FItems := nil;
+  FTrasnlatedsprites := nil;
   Inherited;
 end;
 
@@ -160,9 +173,9 @@ end;
 //==============================================================================
 destructor TSpriteLumpCache.Destroy;
 begin
-  memfree(pointer(fitems), fsize * SizeOf(pointer));
-  memfree(pointer(ftrasnlatedsprites), fsize * SizeOf(translationsprite_t));
-  fsize := 0;
+  memfree(pointer(FItems), FSize * SizeOf(pointer));
+  memfree(pointer(FTrasnlatedsprites), FSize * SizeOf(translationsprite_t));
+  FSize := 0;
   Inherited;
 end;
 
@@ -171,14 +184,14 @@ end;
 // TSpriteLumpCache.NotifySize
 //
 //==============================================================================
-procedure TSpriteLumpCache.NotifySize(const lastsprite: integer);
+procedure TSpriteLumpCache.NotifySize(const ALastsprite: integer);
 begin
-  if fsize <> 0 then
+  if FSize <> 0 then
     I_Error('TSpriteLumpCache.NotifySize(): Internal Error - Can not notify sprite cache size twice!');
 
-  fitems := mallocz(lastsprite * SizeOf(pointer));
-  ftrasnlatedsprites := mallocz(lastsprite * SizeOf(translationsprite_t));
-  fsize := lastsprite;
+  FItems := mallocz(ALastsprite * SizeOf(pointer));
+  FTrasnlatedsprites := mallocz(ALastsprite * SizeOf(translationsprite_t));
+  FSize := ALastsprite;
 end;
 
 var
@@ -189,7 +202,7 @@ var
 // W_InitSprites
 //
 //==============================================================================
-procedure W_InitSprites;
+class procedure TSpriteTextureRoutines.W_InitSprites;
 begin
   spritecache := TSpriteLumpCache.Create;
   spritecache.NotifySize(TWadRoutines.W_NumLumps);
@@ -200,7 +213,7 @@ end;
 // W_ShutDownSprites
 //
 //==============================================================================
-procedure W_ShutDownSprites;
+class procedure TSpriteTextureRoutines.W_ShutDownSprites;
 begin
   spritecache.Free;
 end;
@@ -225,37 +238,37 @@ end;
 // function only gathers the colors of the texture and the default palette
 //
 //==============================================================================
-function W_TextureAsPatch(const tex: PTexture; const tag: integer; const user: pointer): pointer;
+class function TSpriteTextureRoutinesLocal.W_TextureAsPatch(const ATex: PTexture; const ATag: integer; const AUser: pointer): pointer;
 var
-  colors: TImagingPixels;
-  palette: TImagingPixels;
-  patch: TArray<Byte>;
-  col: PLongWordArray;
-  w, h: integer;
-  x, y: integer;
+  LColors: TImagingPixels;
+  LPalette: TImagingPixels;
+  LPatch: TArray<Byte>;
+  LCol: PLongWordArray;
+  LW, LH: integer;
+  LX, LY: integer;
 begin
-  if sprite_patchbuilder = nil then
+  if not Assigned(sprite_patchbuilder) then
     I_Error('W_TextureAsPatch(): the sprite patch builder is not configured');
 
-  tex.SetDefaultAlphaChannel;
+  ATex.SetDefaultAlphaChannel;
 
-  w := tex.GetWidth;
-  h := tex.GetHeight;
-  SetLength(colors, w * h);
-  col := malloc(h * SizeOf(LongWord));
-  for x := 0 to w - 1 do
+  LW := ATex.GetWidth;
+  LH := ATex.GetHeight;
+  SetLength(LColors, LW * LH);
+  LCol := malloc(LH * SizeOf(LongWord));
+  for LX := 0 to LW - 1 do
   begin
-    tex.GetColumn32(x, h, col);
-    for y := 0 to h - 1 do
-      colors[y * w + x] := col[y];
+    ATex.GetColumn32(LX, LH, LCol);
+    for LY := 0 to LH - 1 do
+      LColors[LY * LW + LX] := LCol[LY];
   end;
-  memfree(pointer(col), h * SizeOf(LongWord));
+  memfree(pointer(LCol), LH * SizeOf(LongWord));
 
-  SetLength(palette, IMAGING_PALETTE_SIZE);
-  memcpy(@palette[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
+  SetLength(LPalette, IMAGING_PALETTE_SIZE);
+  memcpy(@LPalette[0], default_palette, IMAGING_PALETTE_SIZE * SizeOf(LongWord));
 
   try
-    patch := sprite_patchbuilder.Build(colors, w, h, tex.LeftOffset, tex.TopOffset, palette,
+    LPatch := sprite_patchbuilder.Build(LColors, LW, LH, ATex.LeftOffset, ATex.TopOffset, LPalette,
       IMAGING_SPRITE_POST_LENGTH);
   except
     on E: EImagingException do
@@ -266,8 +279,8 @@ begin
     end;
   end;
 
-  result := Z_Malloc(Length(patch), tag, user);
-  memcpy(result, @patch[0], Length(patch));
+  result := Z_Malloc(Length(LPatch), ATag, AUser);
+  memcpy(result, @LPatch[0], Length(LPatch));
 end;
 
 //==============================================================================
@@ -275,63 +288,63 @@ end;
 // W_CacheSpriteNumUntranslated
 //
 //==============================================================================
-function W_CacheSpriteNumUntranslated(const lump: integer; const tag: integer): pointer;
+class function TSpriteTextureRoutinesLocal.W_CacheSpriteNumUntranslated(const ALump: integer; const ATag: integer): pointer;
 var
-  ext: string;
-  strm: TAttachableMemoryStream;
-  buf: array[0..3] of byte;
-  tex: PTexture;
-  data: pointer;
-  N: integer;
+  LExt: string;
+  LStrm: TAttachableMemoryStream;
+  LBuf: array[0..3] of byte;
+  LTex: PTexture;
+  LData: pointer;
+  LN: integer;
 begin
-  data := spritecache.Items[lump];
-  if NativeInt(data) > 1 then
+  LData := spritecache.Items[ALump];
+  if NativeInt(LData) > 1 then
   begin
-    result := data;
+    result := LData;
     Exit;
   end
   else
-    result := TWadRoutines.W_CacheLumpNum(lump, tag);
+    result := TWadRoutines.W_CacheLumpNum(ALump, ATag);
 
-  if NativeInt(data) = 1 then
+  if NativeInt(LData) = 1 then
     Exit;
 
-  spritecache.Items[lump] := Pointer($1);
+  spritecache.Items[ALump] := Pointer($1);
 
-  strm := TAttachableMemoryStream.Create;
-  strm.Attach(result, TWadRoutines.W_LumpLength(lump));
+  LStrm := TAttachableMemoryStream.Create;
+  LStrm.Attach(result, TWadRoutines.W_LumpLength(ALump));
 
-  ZeroMemory(@buf, SizeOf(buf));
+  ZeroMemory(@LBuf, SizeOf(LBuf));
 
-  N := strm.Read(buf, 4);
-  if N <> 4 then
+  LN := LStrm.Read(LBuf, 4);
+  if LN <> 4 then
   begin
-    strm.Free;
+    LStrm.Free;
     Exit;
   end;
 
-  if (buf[1] = $50) and (buf[2] = $4E) and (buf[3] = $47) then // PNG
-    ext := TEXTURE_PNG_SPRITE_EXTENSION
-  else if (buf[0] = $42) and (buf[1] = $4D) then // BMP
-    ext := '.BMP'
+  if (LBuf[1] = $50) and (LBuf[2] = $4E) and (LBuf[3] = $47) then // PNG
+    LExt := TEXTURE_PNG_SPRITE_EXTENSION
+  else if (LBuf[0] = $42) and (LBuf[1] = $4D) then // BMP
+    LExt := '.BMP'
   else
   begin
-    strm.Free;
+    LStrm.Free;
     Exit;
   end;
 
-  strm.Seek(0, sFromBeginning);
+  LStrm.Seek(0, sFromBeginning);
 
-  if (sprite_texturefiles = nil) or not sprite_texturefiles.IsTextureExtension(ext) then
+  if (not Assigned(sprite_texturefiles)) or not sprite_texturefiles.IsTextureExtension(LExt) then
     I_Error('W_CacheSpriteNum(): Internal Error - texture manager is null');
 
-  tex := new(PTexture, Create);
-  if sprite_texturefiles.Decode(strm, ext, tex) then
-    result := W_TextureAsPatch(tex, tag, @spritecache.Items[lump])
+  LTex := new(PTexture, Create);
+  if sprite_texturefiles.Decode(LStrm, LExt, LTex) then
+    result := W_TextureAsPatch(LTex, ATag, @spritecache.Items[ALump])
   else
     result := nil;
-  Dispose(tex, Destroy);
-  strm.Free;
+  Dispose(LTex, Destroy);
+  LStrm.Free;
 end;
 
 //==============================================================================
@@ -339,110 +352,110 @@ end;
 // W_CacheSpriteNum
 //
 //==============================================================================
-function W_CacheSpriteNum(const lump: integer; const ftranslation: pointer; const tag: integer): pointer;
+class function TSpriteTextureRoutines.W_CacheSpriteNum(const ALump: integer; const AFtranslation: pointer; const ATag: integer): pointer;
 var
-  i: integer;
-  trn: Ptranslationsprite_t;
-  patch, newpatch: Ppatch_t;
-  freespot: integer;
-  sz: integer;
-  col: integer;
-  column: Pcolumn_t;
-  checkcols: TDNumberList;
-  offs, count: integer;
-  source: PByte;
-  ftrans: PByteArray;
+  LI: integer;
+  LTrn: Ptranslationsprite_t;
+  LPatch, LNewpatch: Ppatch_t;
+  LFreespot: integer;
+  LSz: integer;
+  LCol: integer;
+  LColumn: Pcolumn_t;
+  LCheckcols: TDNumberList;
+  LOffs, LCount: integer;
+  LSource: PByte;
+  LFtrans: PByteArray;
 begin
-  if ftranslation = nil then
+  if not Assigned(AFtranslation) then
   begin
-    result := W_CacheSpriteNumUntranslated(lump, tag);
+    result := TSpriteTextureRoutinesLocal.W_CacheSpriteNumUntranslated(ALump, ATag);
     exit;
   end;
 
-  trn := @spritecache.Trasnlatedsprites[lump];
-  for i := 0 to trn.numsprites - 1 do
+  LTrn := @spritecache.Trasnlatedsprites[ALump];
+  for LI := 0 to LTrn.numsprites - 1 do
   begin
-    if trn.sprites[i].translation = ftranslation then
+    if LTrn.sprites[LI].translation = AFtranslation then
     begin
-      result := trn.sprites[i].data;
+      result := LTrn.sprites[LI].data;
       exit;
     end;
   end;
 
-  if trn.numsprites < MAXSPRITETRANSLATIONS then
+  if LTrn.numsprites < MAXSPRITETRANSLATIONS then
   begin
-    freespot := trn.numsprites;
-    inc(trn.numsprites);
+    LFreespot := LTrn.numsprites;
+    inc(LTrn.numsprites);
   end
   else
   begin
-    freespot := -1;
-    for i := 0 to MAXSPRITETRANSLATIONS - 1 do
-      if trn.sprites[i].data = nil then
+    LFreespot := -1;
+    for LI := 0 to MAXSPRITETRANSLATIONS - 1 do
+      if not Assigned(LTrn.sprites[LI].data) then
       begin
-        freespot := i;
+        LFreespot := LI;
         break;
       end;
 
-    if freespot < 0 then
+    if LFreespot < 0 then
     begin
-      freespot := trn.overwrite;
-      Inc(trn.overwrite);
-      if trn.overwrite = MAXSPRITETRANSLATIONS then
-        trn.overwrite := 0;
+      LFreespot := LTrn.overwrite;
+      Inc(LTrn.overwrite);
+      if LTrn.overwrite = MAXSPRITETRANSLATIONS then
+        LTrn.overwrite := 0;
     end;
   end;
 
-  patch := W_CacheSpriteNumUntranslated(lump, tag);
-  if patch = nil then
+  LPatch := TSpriteTextureRoutinesLocal.W_CacheSpriteNumUntranslated(ALump, ATag);
+  if not Assigned(LPatch) then
   begin
     result := nil;
     exit;
   end;
 
-  if trn.sprites[freespot].data <> nil then
-    Z_Free(trn.sprites[freespot].data);
+  if Assigned(LTrn.sprites[LFreespot].data) then
+    Z_Free(LTrn.sprites[LFreespot].data);
 
-  sz := Z_Size(patch);
-  newpatch := Z_Malloc(sz, tag, @trn.sprites[freespot].data);
-  memcpy(newpatch, patch, sz);
+  LSz := Z_Size(LPatch);
+  LNewpatch := Z_Malloc(LSz, ATag, @LTrn.sprites[LFreespot].data);
+  memcpy(LNewpatch, LPatch, LSz);
 
-  ftrans := ftranslation;
-  trn.sprites[freespot].translation := ftranslation;
+  LFtrans := AFtranslation;
+  LTrn.sprites[LFreespot].translation := AFtranslation;
 
-  checkcols := TDNumberList.Create;
+  LCheckcols := TDNumberList.Create;
 
-  for col := 0 to newpatch.width - 1 do
+  for LCol := 0 to LNewpatch.width - 1 do
   begin
-    offs := newpatch.columnofs[col];
+    LOffs := LNewpatch.columnofs[LCol];
     // JVAL: Avoid compressed columns
-    if checkcols.IndexOf(offs) < 0 then
-      checkcols.Add(offs)
+    if LCheckcols.IndexOf(LOffs) < 0 then
+      LCheckcols.Add(LOffs)
     else
       Continue;
 
-    column := Pcolumn_t(NativeInt(newpatch) + offs);
+    LColumn := Pcolumn_t(NativeInt(LNewpatch) + LOffs);
 
     // step through the posts in a column
-    while column.topdelta <> $ff do
+    while LColumn.topdelta <> $ff do
     begin
-      source := PByte(NativeInt(column) + 3);
-      count := column.length;
+      LSource := PByte(NativeInt(LColumn) + 3);
+      LCount := LColumn.length;
 
-      while count > 0 do
+      while LCount > 0 do
       begin
-        source^ := ftrans[source^];
-        inc(source);
-        dec(count);
+        LSource^ := LFtrans[LSource^];
+        inc(LSource);
+        dec(LCount);
       end;
-      column := Pcolumn_t(NativeInt(column) + column.length + 4);
+      LColumn := Pcolumn_t(NativeInt(LColumn) + LColumn.length + 4);
     end;
 
   end;
 
-  checkcols.Free;
+  LCheckcols.Free;
 
-  result := newpatch;
+  result := LNewpatch;
 end;
 
 end.

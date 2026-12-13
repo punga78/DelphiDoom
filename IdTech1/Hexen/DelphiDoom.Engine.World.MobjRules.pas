@@ -456,10 +456,10 @@ begin
       Ord(MT_SORCBALL3):
         begin
           if mo.args[0] = 0 then
-            A_SeeSound(mo, mo);
+            TMobjSoundRoutines.A_SeeSound(mo, mo);
         end;
     else
-      A_SeeSound(mo, mo);
+      TMobjSoundRoutines.A_SeeSound(mo, mo);
     end;
     //S_StartSound(mo, mo.info.seesound);
   end;
@@ -788,7 +788,7 @@ begin
     begin
       // Maybe reverse momentum here for ceiling bounce
       // Currently won't happen
-      A_SeeSound(mo, mo);
+      TMobjSoundRoutines.A_SeeSound(mo, mo);
       exit;
     end;
 
@@ -856,7 +856,7 @@ begin
     begin
       if changexy then
       begin
-        if not P_TryMove(mobj, mobj.x + xfrac, mobj.y + yfrac) then
+        if not TMapBaseRoutines.P_TryMove(mobj, mobj.x + xfrac, mobj.y + yfrac) then
         begin // Blocked move
           TMobjBaseRoutines.P_ExplodeMissile(mobj);
           exit;
@@ -1646,10 +1646,10 @@ begin
   puff := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(PuffType));
   if (TMapAim.LineTarget <> nil) and (puff.info.seesound <> 0) then
   begin // Hit thing sound
-    A_SeeSound(puff, puff);
+    TMobjSoundRoutines.A_SeeSound(puff, puff);
   end
   else
-    A_AttackSound(puff, puff);
+    TMobjSoundRoutines.A_AttackSound(puff, puff);
 
   case PuffType of
     MT_PUNCHPUFF:
@@ -1897,7 +1897,7 @@ begin
   th := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, z, _type);
   if th <> nil then
   begin
-    A_SeeSound(th, th);
+    TMobjSoundRoutines.A_SeeSound(th, th);
     th.target := source; // Originator
     an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
@@ -1969,7 +1969,7 @@ begin
     z := z - source.floorclip;
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
-  A_SeeSound(th, th);
+  TMobjSoundRoutines.A_SeeSound(th, th);
   th.target := source; // Originator
   an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
   if dest.flags and MF_SHADOW <> 0 then
@@ -2040,7 +2040,7 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, z, _type);
   if mo <> nil then
   begin
-    A_SeeSound(mo, mo);
+    TMobjSoundRoutines.A_SeeSound(mo, mo);
     mo.target := source; // Originator
     mo.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
@@ -2108,17 +2108,17 @@ var
 begin
   // see which target is to be aimed at
   an := source.angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+      slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
 
       if zaxisshift and (TMapAim.LineTarget = nil) then
       begin
@@ -2178,7 +2178,7 @@ begin
       MissileMobj.y := MissileMobj.y + _SHR1(MissileMobj.momy);
       MissileMobj.z := MissileMobj.z + _SHR1(MissileMobj.momz);
     end;
-    if not P_TryMove(MissileMobj, MissileMobj.x, MissileMobj.y) then
+    if not TMapBaseRoutines.P_TryMove(MissileMobj, MissileMobj.x, MissileMobj.y) then
     begin // Exploded immediately
       TMobjBaseRoutines.P_ExplodeMissile(MissileMobj);
       result := nil;
@@ -2205,15 +2205,15 @@ begin
 // see which target is to be aimed at
 //
   an := angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    slope := P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
+    slope := TMapBaseRoutines.P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      slope := P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
+      slope := TMapBaseRoutines.P_AimLineAttack (source, an, 16 * 64 * FRACUNIT);
       if zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := angle;
@@ -2265,15 +2265,15 @@ begin
 // see which target is to be aimed at
 //
   an := angle;
-  slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+  slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
   if TMapAim.LineTarget = nil then
   begin
     an := an + $4000000;
-    slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+    slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
     if TMapAim.LineTarget = nil then
     begin
       an := an - $8000000;
-      slope := P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
+      slope := TMapBaseRoutines.P_AimLineAttack(source, an, 16 * 64 * FRACUNIT);
       if zaxisshift and (TMapAim.LineTarget = nil) then
       begin
         an := angle;
@@ -2323,7 +2323,7 @@ begin
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
   if th <> nil then
   begin
-    A_SeeSound(th, th);
+    TMobjSoundRoutines.A_SeeSound(th, th);
     th.target := source; // Originator
     an := TRendererMain.R_PointToAngle2(x, y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
@@ -2379,7 +2379,7 @@ begin
     Ord(MT_SORCFX1):
       TSoundRoutines.S_StartSound(nil, Ord(SFX_SORCERER_HEADSCREAM));
   else
-    A_DeathSound(mo, mo);
+    TMobjSoundRoutines.A_DeathSound(mo, mo);
   end;
 end;
 
@@ -2441,7 +2441,7 @@ end;
 
 class procedure TMobjGameRules.MissileSeeSound(mo: Pmobj_t);
 begin
-  A_SeeSound(mo, mo);
+  TMobjSoundRoutines.A_SeeSound(mo, mo);
 end;
 
 class function TMobjGameRules.SeekerTarget(actor: Pmobj_t): Pmobj_t;
@@ -2579,17 +2579,17 @@ begin
     if BlockingMobj = nil then
     begin
       if not TLadderRoutines.P_LadderMove(mo) then
-        P_SlideMove(mo); // try to slide along it
+        TMapBaseRoutines.P_SlideMove(mo); // try to slide along it
     end
     else
     begin // Slide against mobj
       //if(P_TryMove(mo, mo.x, mo.y+mo.momy))
-      if P_TryMove(mo, mo.x, ptryy) then
+      if TMapBaseRoutines.P_TryMove(mo, mo.x, ptryy) then
       begin
         mo.momx := 0;
       end
       //else if P_TryMove(mo, mo.x+mo.momx, mo.y))
-      else if P_TryMove(mo, ptryx, mo.y) then
+      else if TMapBaseRoutines.P_TryMove(mo, ptryx, mo.y) then
       begin
         mo.momy := 0;
       end
@@ -2627,7 +2627,7 @@ begin
           angle := angle shr ANGLETOFINESHIFT;
           mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
           mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
-          A_SeeSound(mo, mo);
+          TMobjSoundRoutines.A_SeeSound(mo, mo);
           begin
             result := true;
             exit;
@@ -2649,7 +2649,7 @@ begin
             begin
             end;
         else
-          A_SeeSound(mo, mo);
+          TMobjSoundRoutines.A_SeeSound(mo, mo);
         end;
         begin
           result := true;
@@ -2823,7 +2823,7 @@ begin
   begin  // Handle Z momentum and gravity
     if ((mobj.player <> nil) and (G_PlayingEngineVersion >= VERSION207)) or (mobj.flags2 and MF2_PASSMOBJ <> 0) then
     begin
-      onmo := P_CheckOnmobj(mobj);
+      onmo := TMapBaseRoutines.P_CheckOnmobj(mobj);
       if onmo = nil then
       begin
         TMobjBaseRoutines.P_ZMovement(mobj);
