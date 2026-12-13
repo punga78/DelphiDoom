@@ -28,6 +28,10 @@ type
     procedure ClearSprites;
     procedure Link(const AStateSprites, AStateNext: TStringList; const AActorNames: TArray<string>;
       const AFrameColumn: TArray<string>);
+    /// <summary>A new sorted list without duplicates</summary>
+    class function NewSortedList: TStringList; static;
+    /// <summary>The name of a frame of a sprite</summary>
+    class function FrameName(const ASpriteName: string; const ASubnumber: string): string; static;
   public
     constructor Create;
     destructor Destroy; override;
@@ -47,13 +51,13 @@ uses
   System.SysUtils,
   DelphiDoom.Ide.Csv;
 
-function NewSortedList: TStringList;
+class function TIdeSpriteCatalog.NewSortedList: TStringList;
 begin
   Result := TStringList.Create;
   Result.Sorted := True;
 end;
 
-function FrameName(const ASpriteName: string; const ASubnumber: string): string;
+class function TIdeSpriteCatalog.FrameName(const ASpriteName: string; const ASubnumber: string): string;
 begin
   Result := ASpriteName + Chr(Ord('A') + StrToIntDef(ASubnumber, 0) mod 32768);
 end;

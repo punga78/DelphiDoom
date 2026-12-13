@@ -20,6 +20,9 @@ type
   ///   as the old writer did, and made upper case
   /// </summary>
   TFontLumpNames = class sealed
+  strict private
+    /// <summary>Upper case and cut to the length of a lump name</summary>
+    class function Normalize(const AName: string): string; static;
   public
     class function RemoveSpaces(const AText: string): string; static;
     /// <summary>The number with leading zeros up to ADigits digits (a longer number is left as it is)</summary>
@@ -42,7 +45,7 @@ const
   /// <summary>A name of a lump has bytes: a character above $FF can not be one</summary>
   UNSUPPORTED_CHARACTER = '?';
 
-function Normalize(const AName: string): string;
+class function TFontLumpNames.Normalize(const AName: string): string;
 var
   LIndex: Integer;
   LChar: Char;

@@ -21,6 +21,9 @@ type
   ///   write for a number that is not valid, and both ways are kept
   /// </summary>
   TIdeFieldFormatter = class
+  strict private
+    /// <summary>The letter of a sprite frame number</summary>
+    class function FrameLetter(const ANumber: Integer; out AText: string): Boolean; static;
   public
     /// <summary>How the tree of a panel writes a value; an unknown number is written as it is</summary>
     class function ForTree(const AFieldName, AFieldValue: string; const ASpriteNames,
@@ -42,7 +45,7 @@ const
   BRIGHT_BIT = 32768;
   LAST_FRAME = 28;
 
-function FrameLetter(const ANumber: Integer; out AText: string): Boolean;
+class function TIdeFieldFormatter.FrameLetter(const ANumber: Integer; out AText: string): Boolean;
 var
   LBright: string;
   LFrame: Integer;
