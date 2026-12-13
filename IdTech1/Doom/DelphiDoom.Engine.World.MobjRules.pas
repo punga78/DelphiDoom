@@ -1230,7 +1230,7 @@ begin
   // blocked move
   if mo.player <> nil then
   begin
-    if not P_LadderMove(mo) then
+    if not TLadderRoutines.P_LadderMove(mo) then
     begin
       P_SlideMove(mo); // try to slide along it
       // a game with the physics of its own counts the hit against the wall (Radix)

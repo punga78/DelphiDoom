@@ -1562,7 +1562,7 @@ begin
   // blocked move
   if mo.player <> nil then
   begin
-    if not P_LadderMove(mo) then
+    if not TLadderRoutines.P_LadderMove(mo) then
       P_SlideMove(mo); // try to slide along it
   end
   // JVAL: 20210209 - Sliding monsters

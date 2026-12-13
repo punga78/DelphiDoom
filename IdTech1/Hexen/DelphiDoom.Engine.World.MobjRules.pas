@@ -2578,7 +2578,7 @@ begin
   begin // Try to slide along it
     if BlockingMobj = nil then
     begin
-      if not P_LadderMove(mo) then
+      if not TLadderRoutines.P_LadderMove(mo) then
         P_SlideMove(mo); // try to slide along it
     end
     else
