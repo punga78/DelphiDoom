@@ -19,7 +19,7 @@ Censimento dei moduli del C (`Reference\quake3\code`, righe contate il 2026-11-1
 | `server` (`sv_*`) | 8.980 | -- | manca; `NetQ3` ha solo codec |
 | `client` (`cl_*`) | 15.757 | `IdTech4\NetQ3` (parser dei messaggi), `Framework\Input` | poco: manca il ciclo, il parse dello snapshot a regime, `cl_cgame`, `cl_ui` |
 | `renderer` (`tr_*`) | 24.250 | `IdTech4\Decl` (shader), `IdTech4\MapFile` (BSP, superfici), `Framework\Models`, `Framework\Jpeg`, `Framework\Png` | circa un terzo; manca il backend (OpenGL via `Framework\OpenGlBinding`) |
-| suono (`snd_*`) | ~5.500 | `Framework\Audio` (spazializzazione, canali, mixer), `Framework\AudioMix` | logica fatta; manca il collegamento al dispositivo |
+| suono (`snd_*`) | ~5.500 | `Framework\Audio` (spazializzazione, canali, mixer), `Framework\AudioMix` | logica fatta; effetti di `cgame` collegati al dispositivo con `-glwindow` (par. 18), senza musica |
 | video RoQ (`cl_cin.c`) | ~1.700 | `Framework\Cinematic` | fatto (#114) |
 | menu di Team Arena (`ui_shared.c`) | ~7.000 | `IdTech4\Gui` | fatto in lettura, senza disegno |
 | `win32` | 11.615 | `Framework\GameHost`, `Framework\Platform`, `Framework\Input` | sostituibile, non portato |
@@ -48,7 +48,7 @@ Censimento dei moduli del C (`Reference\quake3\code`, righe contate il 2026-11-1
 | 3 | File system (`FS_*`), cvar e comandi nell'host, console | `Wad`, `Console` | 1 ondata | da fare (#251) |
 | 4 | Server: mondo, snapshot, client; client: ciclo, parse, `cl_cgame`; parita' con `parsegen.c` e una demo `.dm_68` | 2b, 2c, 3, `NetQ3` | 2-3 ondate | da fare |
 | 5 | Renderer backend OpenGL | `Decl`, `MapFile`, `Models`, `OpenGlBinding` | 3-4 ondate | da fare |
-| 6 | Suono e input | `Audio`, `GameHost` | 1 ondata | da fare |
+| 6 | Suono e input | `Audio`, `GameHost` | 1 ondata | input ed effetti sonori fatti (par. 16, 18); resta la musica |
 | 7 | Programma `Quake3` | 2-6 | 1 ondata | da fare |
 | 8 | Prove: avvio, menu (UI QVM), mappa con bot, demo; decine di esecuzioni senza finestra | 7 | 1 ondata (a macchina scarica) | da fare |
 
@@ -131,7 +131,7 @@ Dettaglio in `docs\Q3RENDER_CENSIMENTO.md` par. 4 e in `IdTech4\Q3Render` (READM
 
 - **Esecuzione vera** (Win32 Release, `-fs_basepath Reference\openarena\openarena-0.8.8 +set g_gametype 0 +set sv_maxclients 8 +map oa_dm1 +addbot Sarge 3 +addbot Major 3 -frames 300`, da `Tools\Esegui-gioco.ps1` con la console rediretta): **uscita 0, 300 frame in 15480 ms di tempo reale** (sv_fps 20), `oa_dm1` caricata con la AAS, 2 bot e il client in partita (`broadcast: print "Major entered the game"`, `"Dummy entered the game"`), 297 usercmd mandati e 297 snapshot ricevuti dal client; senza errori ne' trap non servite. Provato con un server di 300 frame anche in-process su un orologio manuale (`Tests.Quake3`, Win32 e Win64).
 - **Test**: `Tests\DelphiDoom.Tests.Quake3` 41 test (riga di comando, ciclo con `TManualClock`, console, calendario, programma su una cartella senza gioco, 300 frame con 2 bot e client e 60 frame con un bot senza client sui dati di OpenArena, che si ignorano se mancano), verdi a Win32 e Win64; `Tests.Q3Host` 210 e `Tests.Q3Render` 72 invariati.
-- **Per un client mancano**: (1) il **renderer vero** (R2: contesto WGL, texture, il resto del backend, `BeginFrame`/`EndFrame` dell'adattatore da `SCR_UpdateScreen`); (2) la **finestra e l'input** che producono gli usercmd al posto del comando fisso e i tasti per i `*_KEY_*` (il client senza schermo esiste gia' e va riusato: ha stato, parser, writer e rete); (3) **cgame** nel client (oggi solo nei test del ciclo: `CG_INIT` dal gamestate e `CG_DRAW_ACTIVE_FRAME` per snapshot) con la predizione (`IdTech4\Pmove` fuori dal QVM); (4) il **suono** sul dispositivo (fase 6); (5) la **ui** (il menu che lancia `map`, `connect`, `disconnect`) e lo schermo di console; (6) la **rete su socket** (`TWinsockNetTransport` non e' mai stato collegato; protocollo 71 di OpenArena invece del 68; ping e liste dei server); (7) i `.cfg` eseguiti da soli all'avvio (`default.cfg`, `autoexec.cfg`; il comando `exec` c'e' dal 2026-12-12), `devmap`, `kick`, rcon, pure server e download.
+- **Per un client mancano**: (1) il **renderer vero** (R2: contesto WGL, texture, il resto del backend, `BeginFrame`/`EndFrame` dell'adattatore da `SCR_UpdateScreen`); (2) la **finestra e l'input** che producono gli usercmd al posto del comando fisso e i tasti per i `*_KEY_*` (il client senza schermo esiste gia' e va riusato: ha stato, parser, writer e rete); (3) **cgame** nel client (oggi solo nei test del ciclo: `CG_INIT` dal gamestate e `CG_DRAW_ACTIVE_FRAME` per snapshot) con la predizione (`IdTech4\Pmove` fuori dal QVM); (4) il **suono** sul dispositivo (fase 6: gli effetti con `-glwindow` ci sono, par. 18; manca la musica); (5) la **ui** (il menu che lancia `map`, `connect`, `disconnect`) e lo schermo di console; (6) la **rete su socket** (`TWinsockNetTransport` non e' mai stato collegato; protocollo 71 di OpenArena invece del 68; ping e liste dei server); (7) i `.cfg` eseguiti da soli all'avvio (`default.cfg`, `autoexec.cfg`; il comando `exec` c'e' dal 2026-12-12), `devmap`, `kick`, rcon, pure server e download.
 
 ## 12. cgame nel client senza schermo (2026-12-10)
 
@@ -156,6 +156,10 @@ Con `-glwindow` il comando utente viene dalla finestra (`cl_input.c` al minimo, 
 ## 17. Cambio arma e inoltro dei comandi (2026-12-12)
 
 La console del client di `-cgame` finisce come `Cmd_ExecuteString`: `CL_GameCommand` (`CG_CONSOLE_COMMAND`), poi `CL_ForwardCommandToServer` (comando affidabile, `GAME_CLIENT_COMMAND` sul server); `cmd` e' `CL_ForwardToServer_f`. Con `-glwindow` i tasti 1..9 e 0 sono `weapon N` e la rotella `weapprev`/`weapnext` (`default.cfg` di OpenArena). **Provato solo con la compilazione**; test con finti da eseguire e prova a mano M1. Restano: `bind` configurabili, riga di console, chat, menu, `CG_KEY_EVENT`/`CG_MOUSE_EVENT`. La riga di console e' stata aggiunta il 2026-12-12 (`TQ3ConsoleInput`, `TQ3ConsoleDrawer`). La chat (`messagemode`, `messagemode2`) e' del 2026-12-13 (`TQ3ChatInput`); `messagemode3` e `messagemode4` dello stesso giorno (solo compilazione); `CG_KEY_EVENT` serve solo al `cgame` di Team Arena (`KEYCATCH_CGAME`).
+
+## 18. Effetti sonori nella finestra (2026-12-13)
+
+Con `-glwindow` gli effetti di `cgame` suonano: `TQ3SoundSystem` di `Framework\Audio` su `TQ3PcmSoundDevice` (`IdTech4\Quake3`) e `TGameHostWinPcmOutput` (nominato solo dal `.dpr`); `+set s_initsound 0` li spegne. Niente musica. Dettaglio: `IdTech4\Quake3\README.md`, "Suono". **Provato solo con la compilazione**; test con un'uscita finta da eseguire e ascolto in M1. Restano: musica di sottofondo (`S_StartBackgroundTrack`), `ui` e i suoi suoni, `s_stop`/`play`/`music`.
 
 ## 14. R1 nel programma (2026-12-11)
 

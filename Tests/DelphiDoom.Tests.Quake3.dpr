@@ -60,7 +60,10 @@ uses
   DelphiDoom.Tests.Quake3.ConsoleHostCanvas in 'Source\DelphiDoom.Tests.Quake3.ConsoleHostCanvas.pas',
   DelphiDoom.Tests.Quake3.ConsoleHistory in 'Source\DelphiDoom.Tests.Quake3.ConsoleHistory.pas',
   DelphiDoom.Tests.Quake3.ConsoleCompleter in 'Source\DelphiDoom.Tests.Quake3.ConsoleCompleter.pas',
-  DelphiDoom.Tests.Quake3.DeferredFiles in 'Source\DelphiDoom.Tests.Quake3.DeferredFiles.pas';
+  DelphiDoom.Tests.Quake3.DeferredFiles in 'Source\DelphiDoom.Tests.Quake3.DeferredFiles.pas',
+  DelphiDoom.Tests.Quake3.PcmOutputFake in 'Source\DelphiDoom.Tests.Quake3.PcmOutputFake.pas',
+  DelphiDoom.Tests.Quake3.SoundDevice in 'Source\DelphiDoom.Tests.Quake3.SoundDevice.pas',
+  DelphiDoom.Tests.Quake3.WindowSound in 'Source\DelphiDoom.Tests.Quake3.WindowSound.pas';
 
 var
   Runner: ITestRunner;

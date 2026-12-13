@@ -381,6 +381,15 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 - **Luminosita'** (due esecuzioni): la seconda con `+set r_gamma 2` mostra le texture piu' chiare (muri, modelli, icone ridotte dal picmip), le ombre delle lightmap restano; dopo, `+set r_gamma 1` per tornare (il valore puo' essere rimasto in `q3config.cfg`);
 - **Atteso, non un difetto**: "non risponde" durante il caricamento della mappa; primo fotogramma lento.
 - **Se fallisce**: `Fatal: This OpenGL has no ARB multitexture` (uscita 3) su un driver generico; `The GL call <X> of the backend is not known` o `does not take these arguments`: annotare `<X>`.
+- [ ] **Effetti sonori** (stessa esecuzione, senza `-frames`, con `+addbot Sarge 1`; altoparlanti o cuffie, **mai ascoltato**):
+  - all'avvio la riga `Quake3Server: sound effects at 22050 Hz (no music; +set s_initsound 0 turns the sound off)`; annotare i suoni che mancano (nessun messaggio li segnala);
+  - si sentono sparo, cambio arma, passi, salto e atterraggio, raccolta di armi e munizioni, dolore e morte, l'annuncio di inizio; **niente musica** (atteso);
+  - il bot vicino e lontano: piu' forte da vicino, a sinistra quando e' a sinistra e a destra quando e' a destra (girando su se stessi il suono si sposta);
+  - i suoni continui (motosega, lightning gun, razzo in volo, ronzii della mappa) non si interrompono e si spengono quando finiscono;
+  - **annotare**: ritardo percepito tra click e sparo (attesi circa 150 ms), scatti, fruscii, ripetizioni a loop, suoni che mancano o il "colpo a segno" (`hit.wav`) al posto di altri;
+  - durante il caricamento della mappa **silenzio**, non un pezzo ripetuto; `/set s_volume 0` ammutolisce, `/set s_volume 0.8` ripristina; chiudendo il programma il suono si ferma subito;
+  - una seconda esecuzione con `+set s_initsound 0`: la riga `sound not initializing` e silenzio completo; ripetere il tutto a Win64;
+  - **se fallisce**: `Fatal: ... EQ3SoundException` (uscita 3; per esempio un numero di entita' fuori da 0..1023, dove il C farebbe `ERR_DROP`): annotare il messaggio intero.
 - [ ] **Tastiera e mouse** (senza `-frames`, aggiungendo `+addbot Sarge 1` per avere un bersaglio): la console scrive la riga dei comandi (`W A S D move, mouse look, ...`). Da provare, una cosa alla volta:
   - W/S/A/D e frecce su/giu' muovono; Shift cammina piano; Spazio salta; C si abbassa;
   - il mouse gira la vista (a destra gira a destra, in avanti guarda in alto), senza scatti all'indietro e senza deriva a mouse fermo; frecce sinistra/destra girano, PagSu/PagGiu inclinano; Alt trasforma il mouse in movimento laterale e avanti;

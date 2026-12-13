@@ -1,8 +1,8 @@
 {******************************************************************************}
 {                                                                              }
 {  DelphiDoom: Quake III Arena / OpenArena dedicated server, console program   }
-{  (no sound, no socket: the client of the process speaks to the server on a   }
-{  wire in memory; a window only with -cgame -glwindow)                        }
+{  (no socket: the client of the process speaks to the server on a wire in     }
+{  memory; a window and the sound effects only with -cgame -glwindow)          }
 {                                                                              }
 {  Licensed under the GNU General Public License, version 2 or later           }
 {                                                                              }
@@ -18,6 +18,8 @@ uses
   DelphiDoom.Clock.Intf,
   DelphiDoom.Clock.Factory,
   DelphiDoom.Platform.WindowsClipboard,
+  DelphiDoom.GameHost.Audio.Intf,
+  DelphiDoom.GameHost.Win.PcmOutput,
   DelphiDoom.Quake3.Types,
   DelphiDoom.Quake3.Clock.Intf,
   DelphiDoom.Quake3.Clock.Adapter,
@@ -29,6 +31,7 @@ var
   LArguments: TArray<string>;
   LIndex: Integer;
   LTimer: ITimerResolutionLease;
+  LSoundOutput: IGameHostPcmOutput;
 begin
 {$IFDEF DEBUG}
   ReportMemoryLeaksOnShutdown := True;
@@ -36,6 +39,8 @@ begin
   SetLength(LArguments, ParamCount);
   for LIndex := 1 to ParamCount do
     LArguments[LIndex - 1] := ParamStr(LIndex);
+  // the only place that can open the sound device; only "-glwindow" does, unless "+set s_initsound 0"
+  LSoundOutput := TGameHostWinPcmOutput.Create;
   // a timer of 1 ms, so that the loop wakes up close to when a frame of the server is due
   LTimer := TClockFactory.AcquireTimerResolution(1);
   try
@@ -50,7 +55,7 @@ begin
         Result := TQ3GlScreen.Create('DelphiDoom - Quake III', Q3_SCREEN_WIDTH, Q3_SCREEN_HEIGHT, AEvents);
       end,
       // Ctrl+V in the console of the window
-      TWindowsClipboardText.Create);
+      TWindowsClipboardText.Create, LSoundOutput);
   except
     on E: Exception do
     begin
@@ -58,5 +63,6 @@ begin
       ExitCode := Q3_EXIT_FAILURE;
     end;
   end;
+  LSoundOutput := nil;
   LTimer := nil;
 end.
