@@ -36,14 +36,14 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 | C10 | salvataggi: `p_saveg` x3 (23-25 routine libere) e `Hexen\sv_save` (79) non migrati | XL | G, T sul layout, salvataggi vecchi (non ci sono) | **R2** (#266) |
 | C13 | `displayplayer`, `viewactive` globali di `g_game`, `wipegamestate` di `d_main` | S | G, M | **chiudere CM** (+1 load per fotogramma, nessuna regola) |
 | C16 | `TEngineAcsHost.LevelTime` corretto (`Result := TTickState.LevelTime`); manca il test | XS | T solo con il motore intero | **chiudere CM** |
-| C17 | strumenti in `Tools\Verifica`, fuori da `build.bat` | S | avvio dei giochi | non riverificata (fuori area) |
+| C17 | **ancora aperta**: usano i nomi globali vecchi `149\light_parity.pas`, `154\plat_parity.pas`, `harness\harness_save_{Doom,Hexen}.inc`, `scripthost\HarnessScriptHost.pas` (compilazione non provata) | S | avvio dei giochi | **chiudere CM**: strumenti di confronto di passi gia' chiusi |
 | C18 | prove dei salvataggi e demo: richiedono i giochi | S | G, H | unire alla "parita' sul master" della #266 |
-| C4 | `G_DoCompleted` di Hexen e Strife invariata, nessuna decisione da estrarre | M | G | **chiudere CM** |
+| C4 | `G_DoCompleted` e' ancora una procedura libera: Hexen 26 righe, Strife 42; nessuna decisione da estrarre | M | G | **chiudere CM** |
 | D1 | **non fatta** (lo "Stato" del par. 3.3 era copiato da A6): `V_PageDrawer`, `V_TileScreen8`, `V_DrawPatchFullScreenTMP*` sono libere in `v_video` | M | G (fotogrammi), P, M | **CM** o R2: percorso tiepido, sola forma |
 | D2 | `V_CopyAddRect`, `V_CopyCustomScreen*`, `V_CopyRawDataToScreen`, `V_RemoveTransparency` libere | M | G, P, M | **CM** o R2: sola forma |
 | D4 | `I_SetPalette64`, `I_FinishUpdate8_64`, `_64a`, `I_BlitBuffer` libere in `i_video` | M | G, P, M | **CM** o R2: ciclo per pixel |
 | D8 | golden dell'automap non aggiunti | S | registrazione con i giochi | resta aperta (prova, non migrazione) |
-| E7 | i calcoli di `R_ComputeFake3DTables` sono in `TRendererFake3DTables` (`IdTech1\Renderer`, con test); in `r_fake3d` restano 14 routine libere (zone, thread, regia) | M | G, M | **chiudere CM** |
+| E7 | **fatta in parte**: i calcoli di `R_ComputeFake3DTables` sono in `TRendererFake3DTables` (`IdTech1\Renderer`, test `DelphiDoom.Tests.Renderer.Fake3DTables`); in `r_fake3d` restano 14 routine libere (zone, thread, regia) | M | G, M | **chiudere CM** il resto |
 | E10 | librerie collegate (par. 3.4); restano libere in `r_data` 41, `r_colormaps` 7, `r_patch`, `r_precalc`, `r_translations` 6, `r_pk3textures` 8 | L | G, T | **chiudere CM**: resta allocazione e stato |
 | E10, `r_main` | vedi sotto | - | - | **chiudere CM** |
 | E14 | `{$IF}` di gioco: `r_main` 45, `r_data` 33, `r_defs` 26, `r_sky` 9, `r_hires` 2 | L | G, build dei giochi | **chiudere CM** (nomi che esistono per un solo gioco) |
@@ -54,19 +54,19 @@ Questa sezione **prevale** sulle colonne "Stato" e sulle proposte dei par. 1, 3 
 | A8 | `m_fixed` ha ancora l'`asm`; patch `Fetta-1c-m_fixed-pascal.patch` presente | S | G, M | resta **MC**: solo dopo M |
 | A9 | `asm` in `p_local`, `r_mmx`, `r_softlights`, `d_delphi` | M | G, M | **CM** |
 | A27 | `info`, `info_h`, `sounddata`: 184.892 righe | XL | T di uguaglianza delle tabelle, G | **R2** |
-| A31 | `d_main` x4: una sola libera (`D_DisplayHU`); classi `Startup.*` non estratte oltre le tre fasi | L | T, H | **chiudere CM** |
-| A32 | `DEH_AddAction`, `deh_strings`, `ApplyPatch` come prima; `deh_base` ha 52 routine libere | L | T, G con patch DEH | **chiudere CM** |
+| A31 | `d_main` x4: resta libera `D_DisplayHU` in tutti e quattro; estratte solo `Startup.TurboScale`, `DemoFileName`, `ZoneSize` (con test) | L | T, H | **chiudere CM** |
+| A32 | `DEH_AddAction` (due overload) e' libera in `deh_base` con altre (52 in tutto); `deh_strings` resta un record globale; `ApplyPatch` e' gia' metodo di `TEngineDehackedApplier` (x4) | L | T, G con patch DEH | **chiudere CM** |
 | A34 | quattro progetti `Tests.Rules*`; copertura al 90% non misurata | L | T, DelphiCodeCoverage | resta aperta in #266 |
 | A35 | `d_delphi`: 6820 righe, 147 routine libere | XL | T, G | **R2** (#266) |
-| A36 | facciate ancora usate | L | build di tutti i progetti | **R2** (#252) |
+| A36 | facciate ancora usate (dal testo del par. 11.35, non riverificato) | L | build di tutti i progetti | **R2** (#252) |
 
-**Freddo di `r_main`.** Tutte le routine sono gia' metodi di `TRendererMain`/`TRendererMainLocal`. `R_InitLightTables`, `R_InitTextureMapping`, `R_ExecuteSetViewSize` (tabelle della vista) e `R_MakeMenuThumbnail` chiedono i calcoli alle librerie; `R_Init`/`R_ShutDown` sono regia; `R_Cmd*` sono colla della console; `R_InitPointToAngle` e' vuota e `R_InitTables` assegna solo due puntatori; `R_GetColormapLightLevel` e `R_GetColormap32` sono nel percorso caldo. Resta **una sola regola pura fredda**: i limiti di `detailLevel` in testa a `R_SetViewSize` (`allowlowdetails`/`allowhidetails`, stessa forma di `TVideoDisplayModeClamp`). **Non fatta**: `r_main` (2971 righe) e' sotto la soglia delle unit enormi e non e' a norma (274 violazioni), quindi toccare quelle dieci righe obbliga a portare a norma tutta la unit, percorso caldo compreso. Lo stesso vale per `r_data` (190). Si fa, se mai, insieme al lotto di stile di quelle unit (#260).
+**Freddo di `r_main`.** Tutte le routine sono gia' metodi di `TRendererMain`/`TRendererMainLocal`. `R_InitLightTables`, `R_InitTextureMapping`, `R_ExecuteSetViewSize` (tabelle della vista) e `R_MakeMenuThumbnail` chiedono i calcoli alle librerie; `R_Init`/`R_ShutDown` sono regia; `R_Cmd*` sono colla della console; `R_InitPointToAngle` e' vuota e `R_InitTables` assegna solo due puntatori; `R_GetColormapLightLevel` e `R_GetColormap32` sono nel percorso caldo. Resta **una sola regola pura fredda**: i limiti di `detailLevel` in testa a `R_SetViewSize` (`allowlowdetails`/`allowhidetails`, stessa forma di `TVideoDisplayModeClamp`). **Non fatta**: `r_main` (2971 righe) e' sotto la soglia delle unit enormi e non e' a norma (267 violazioni, S17 esclusa), quindi toccare quelle dieci righe obbliga a portare a norma tutta la unit, percorso caldo compreso. Lo stesso vale per `r_data` (174). Si fa, se mai, insieme al lotto di stile di quelle unit (#260).
 
 **Altro visto in `r_data`.** `R_InitTexturesOld` (Strife) ripete `R_InitTextures` con un proprio lettore di `PNAMES`/`TEXTURE1..3` (formato standard di Doom). E' viva solo con il `TEXTURE1` del teaser (11564 byte, CRC `a5c7ddf4`, `D_UseOldTexture1`); lo `STRIFE0.WAD` in `bin\Strife` non lo e' (8348 byte), quindi **i golden non la eseguono**: non si unifica senza quel WAD.
 
 ### Cio' che l'inventario non elencava
 
-Il "residuo" delle 87 voci non e' tutto il codice non a classi. Fuori da `d_delphi` e `r_clipper` restano circa **1500 routine libere nelle unit storiche** (piu' circa 200 nelle unit `DelphiDoom.*`, in buona parte facciate e composition root per scelta). Le maggiori senza una voce propria: `g_game` x4 (41-64 ciascuno; le voci C trattano solo alcune routine), `v_video` (94, oltre D1-D3), `m_fixed` (52), `deh_base` (52), `i_system` (50), `info_common` (35), `am_map` (34, oltre D6-D7), `p_map` (34, callback di B2), `p_mobj` (29), `mt_utils` (24). E' forma, non regole da estrarre: **proposta CM in blocco** (nuova voce unica; le facciate sono materia di A36).
+**A39** (voce nuova). Il "residuo" delle 87 voci non e' tutto il codice non a classi. Fuori da `d_delphi` e `r_clipper` restano circa **1500 routine libere nelle unit storiche** (piu' circa 200 nelle unit `DelphiDoom.*`, in buona parte facciate e composition root per scelta). Le maggiori senza una voce propria: `g_game` x4 (41-64 ciascuno; le voci C trattano solo alcune routine), `v_video` (94, oltre D1-D3), `m_fixed` (52), `deh_base` (52), `i_system` (50), `info_common` (35), `am_map` (34, oltre D6-D7), `p_map` (34, callback di B2), `p_mobj` (29), `mt_utils` (24). E' forma, non regole da estrarre: **proposta CM in blocco** (nuova voce unica; le facciate sono materia di A36).
 
 ### Voci chiuse
 
@@ -76,11 +76,13 @@ Il "residuo" delle 87 voci non e' tutto il codice non a classi. Fuori da `d_delp
 
 ### Che cosa chiudere e che cosa no
 
-1. **Chiudere con motivo**: C4, C13, C16, E7, E10, E14, A7, A9, A31, A32 e la voce in blocco delle routine libere; D1, D2, D4 se non si vuole "tutto a classi" alla lettera.
-2. **Tenere nella #266**: parita' sul master aggregato (con C18), misura a coppie ripetuta, copertura (A34), A8 (dopo la misura), D8.
+1. **Chiudere con motivo**: C4, C13, C16, C17, E7, E10, E14, A7, A9, A31, A32 e A39; D1, D2, D4 se non si vuole "tutto a classi" alla lettera.
+2. **Tenere nella #266**: parita' sul master aggregato (con C18), misura a coppie ripetuta, copertura (A34), A8 (dopo la misura), D8; il buco di `R_InitTexturesOld`, che nessun golden esegue.
 3. **Spostare in Release 2 come lavori propri**: C10, A27, A35, A1/A36/D5/E18 (#252), E19.
 
 ## 1. Sintesi
+
+**Questo paragrafo e' la fotografia del 2026-11-17 piu' le ondate**: lo stato di oggi e' nel par. 0bis.
 
 **Stato dopo l'ondata 10 (2026-11-17, docs\PIANO_TUTTO_A_CLASSI.md par. 11.25):** delle 26 voci MF sono fatte C6, C12, D6, A20 e, in parte, A5 (tag ondata10-185-1..-5); le altre hanno la ragione nell'ultima colonna delle tabelle del par. 3.
 
@@ -278,7 +280,7 @@ Il corpo dell'issue ha **cinque spunte di fase** e quattro **regole**. Una spunt
 
 ### 4.1 Spunte di fase
 
-Aggiornamento 2026-12-13 (par. 0bis): la tabella qui sotto e' la fotografia del 2026-11-17. Delle fasi 1-3 non resta nessuna estrazione **MF** da fare (le **MF** aperte, C17, C18, D8 e A34, sono prove): restano voci da chiudere con motivo, prove da eseguire (#266) e lavori di Release 2.
+Aggiornamento 2026-12-13 (par. 0bis): la tabella qui sotto e' la fotografia del 2026-11-17. Delle fasi 1-3 resta una sola estrazione fredda, i limiti di `detailLevel` di `R_SetViewSize`, rinviata al lotto di stile (#260); C18, D8 e A34 sono prove: restano voci da chiudere con motivo, prove da eseguire (#266) e lavori di Release 2.
 
 | Spunta | Stato | Riferimento nel piano | Che cosa manca |
 |---|---|---|---|
