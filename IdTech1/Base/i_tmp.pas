@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit i_tmp;
+
+{$I Doom32.inc}
 
 // What is left of the facade of the temporary files (issue #133). The classes of the
 // engine receive the ITempFiles of Framework\Platform from ComposeEngine (the backends of the
@@ -64,14 +64,34 @@ procedure I_ShutDownTempFiles;
 // I_NewTempFile
 //
 //==============================================================================
-function I_NewTempFile(const name: string): string;
+function I_NewTempFile(const AName: string): string;
 
 //==============================================================================
 //
 // I_DeclareTempFile
 //
 //==============================================================================
-procedure I_DeclareTempFile(const name: string);
+procedure I_DeclareTempFile(const AName: string);
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266):
+  ///   the old names stay in the interface as one line delegates
+  /// </summary>
+  TTempFileRoutines = class sealed
+  public
+    /// <summary>Gives the temporary files the unit uses (composition root)</summary>
+    class procedure I_ConfigureTempFiles(const ATempFiles: ITempFiles); static;
+
+    /// <summary>Deletes all the temporary files; nothing when they were not configured</summary>
+    class procedure I_ShutDownTempFiles; static;
+
+    /// <summary>The path of a new temporary file with the given name</summary>
+    class function I_NewTempFile(const AName: string): string; static;
+
+    /// <summary>Declares a file to be deleted at the shut down</summary>
+    class procedure I_DeclareTempFile(const AName: string); static;
+  end;
 
 implementation
 
@@ -82,12 +102,32 @@ var
   // given by the composition root (I_ConfigureTempFiles)
   engine_tempfiles: ITempFiles = nil;
 
+procedure I_ConfigureTempFiles(const ATempFiles: ITempFiles);
+begin
+  TTempFileRoutines.I_ConfigureTempFiles(ATempFiles);
+end;
+
+procedure I_ShutDownTempFiles;
+begin
+  TTempFileRoutines.I_ShutDownTempFiles;
+end;
+
+function I_NewTempFile(const AName: string): string;
+begin
+  Result := TTempFileRoutines.I_NewTempFile(AName);
+end;
+
+procedure I_DeclareTempFile(const AName: string);
+begin
+  TTempFileRoutines.I_DeclareTempFile(AName);
+end;
+
 //==============================================================================
 //
 // I_ConfigureTempFiles
 //
 //==============================================================================
-procedure I_ConfigureTempFiles(const ATempFiles: ITempFiles);
+class procedure TTempFileRoutines.I_ConfigureTempFiles(const ATempFiles: ITempFiles);
 begin
   engine_tempfiles := ATempFiles;
 end;
@@ -97,7 +137,7 @@ end;
 // I_ShutDownTempFiles
 //
 //==============================================================================
-procedure I_ShutDownTempFiles;
+class procedure TTempFileRoutines.I_ShutDownTempFiles;
 begin
   if Assigned(engine_tempfiles) then
     engine_tempfiles.DeleteAll;
@@ -108,11 +148,11 @@ end;
 // I_NewTempFile
 //
 //==============================================================================
-function I_NewTempFile(const name: string): string;
+class function TTempFileRoutines.I_NewTempFile(const AName: string): string;
 begin
   if not Assigned(engine_tempfiles) then
     I_Error('I_NewTempFile(): the temporary files were not configured');
-  result := engine_tempfiles.NewTempFile(name);
+  Result := engine_tempfiles.NewTempFile(AName);
 end;
 
 //==============================================================================
@@ -120,11 +160,11 @@ end;
 // I_DeclareTempFile
 //
 //==============================================================================
-procedure I_DeclareTempFile(const name: string);
+class procedure TTempFileRoutines.I_DeclareTempFile(const AName: string);
 begin
   if not Assigned(engine_tempfiles) then
     I_Error('I_DeclareTempFile(): the temporary files were not configured');
-  engine_tempfiles.Declare(name);
+  engine_tempfiles.Declare(AName);
 end;
 
 end.
