@@ -260,7 +260,7 @@ function P_LookForTargets(actor: Pmobj_t; allaround: boolean): boolean;
 begin
   if actor.flags2_ex and MF2_EX_FRIEND <> 0 then
   begin
-    result := P_LookForMonsters(actor);
+    result := TFriendRoutines.P_LookForMonsters(actor);
     if not result then
       if P_Random < 200 then
         result := TMonsterBaseActions.P_LookForPlayers(actor, true);
@@ -511,7 +511,7 @@ begin
     deltax := -deltax;
     deltay := -deltay;
   end
-  else if (target.health > 0) and (actor.flags4_ex and MF4_EX_BACKINGMELEE <> 0) and not P_BothFriends(actor, actor.target) then
+  else if (target.health > 0) and (actor.flags4_ex and MF4_EX_BACKINGMELEE <> 0) and not TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
     if G_PlayingEngineVersion >= VERSION207 then
     begin

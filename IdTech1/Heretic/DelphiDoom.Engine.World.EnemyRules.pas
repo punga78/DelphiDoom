@@ -802,7 +802,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(mo, actor) then
   begin
     result := false;
     exit;
@@ -884,7 +884,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
     result := false;
     exit;
@@ -970,7 +970,7 @@ var
 begin
   if not TGameSession.NetGame and (TGameSession.Players[0].health <= 0) then
   begin
-    result := P_LookForMonsters(actor);
+    result := TFriendRoutines.P_LookForMonsters(actor);
     exit;
   end;
 

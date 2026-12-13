@@ -10027,7 +10027,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(mo, actor) then
   begin
     result := false;
     exit;
@@ -10163,7 +10163,7 @@ begin
 
     // skip actors on the same "team", unless infighting or deathmatching
     if mo.target <> nil then
-      if P_BothFriends(mobj, mo.target) and (mobj <> mo.target.target) then
+      if TFriendRoutines.P_BothFriends(mobj, mo.target) and (mobj <> mo.target.target) then
         continue;
 
     // skip actors outside of specified FOV

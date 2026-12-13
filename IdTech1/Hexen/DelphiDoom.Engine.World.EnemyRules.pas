@@ -1287,7 +1287,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(mo, actor) then
   begin
     result := false;
     exit;
@@ -1343,7 +1343,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(mo, actor) then
   begin
     result := false;
     exit;
@@ -1411,7 +1411,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
     result := false;
     exit;
@@ -1498,7 +1498,7 @@ var
 begin
   if not TGameSession.NetGame and (TGameSession.Players[0].health <= 0) then
   begin
-    result := P_LookForMonsters(actor);
+    result := TFriendRoutines.P_LookForMonsters(actor);
     exit;
   end;
 
@@ -3679,7 +3679,7 @@ begin
       angbool := (tangle <= ANG1 * 20) or (tangle >= ANGLE_MAX - ANG1 * 20);
       if angbool then
       begin
-        if P_BothFriends(actor, actor.target) then
+        if TFriendRoutines.P_BothFriends(actor, actor.target) then
         begin
           actor.target := nil;
           exit;
@@ -5667,7 +5667,7 @@ begin
   if actor.target = nil then
     exit;
 
-  if P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
     actor.target := nil;
     exit;

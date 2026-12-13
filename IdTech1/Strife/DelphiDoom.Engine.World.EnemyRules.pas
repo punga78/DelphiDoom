@@ -954,7 +954,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(mo, actor) then
+  if TFriendRoutines.P_BothFriends(mo, actor) then
   begin
     result := false;
     exit;
@@ -1031,7 +1031,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
     result := false;
     exit;
@@ -1131,7 +1131,7 @@ begin
   end;
 
   // Friendly monsters do not attack each other
-  if P_BothFriends(actor, actor.target) then
+  if TFriendRoutines.P_BothFriends(actor, actor.target) then
   begin
     result := false;
     exit;
@@ -1310,7 +1310,7 @@ begin
         actor.target := TMapAim.LineTarget;
 
       // Clear target if nothing is visible, or if the target is an ally.
-      if (TMapAim.LineTarget = nil) or (actor.target.flags and MF_ALLY <> 0) or P_BothFriends(actor, actor.target) then
+      if (TMapAim.LineTarget = nil) or (actor.target.flags and MF_ALLY <> 0) or TFriendRoutines.P_BothFriends(actor, actor.target) then
       begin
         actor.target := nil;
         result := false;

@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit p_friends;
+
+{$I Doom32.inc}
 
 interface
 
@@ -37,26 +37,23 @@ uses
   d_player,
   p_mobj_h;
 
-//==============================================================================
-//
-// P_HandleFriendsNearMe
-//
-//==============================================================================
-procedure P_HandleFriendsNearMe(const p: Pplayer_t);
-
-//==============================================================================
-//
-// P_BothFriends
-//
-//==============================================================================
-function P_BothFriends(mo1, mo2: Pmobj_t): boolean;
-
-//==============================================================================
-//
-// P_LookForMonsters
-//
-//==============================================================================
-function P_LookForMonsters(actor: Pmobj_t): boolean;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TFriendRoutines = class sealed
+  strict private
+    class function RIT_HandleFriendsNearMe(AMo: Pmobj_t): boolean; static;
+  public
+    /// <summary>Wakes up the friendly monsters close to the player</summary>
+    class procedure P_HandleFriendsNearMe(const AP: Pplayer_t); static;
+    /// <summary>True when the two mobjs are on the same side</summary>
+    class function P_BothFriends(AMo1, AMo2: Pmobj_t): boolean; static;
+    /// <summary>Looks for an enemy monster; true when a target is taken</summary>
+    class function P_LookForMonsters(AActor: Pmobj_t): boolean; static;
+  end;
 
 implementation
 
@@ -90,56 +87,56 @@ var
 // RIT_HandleFriendsNearMe
 //
 //==============================================================================
-function RIT_HandleFriendsNearMe(mo: Pmobj_t): boolean;
+class function TFriendRoutines.RIT_HandleFriendsNearMe(AMo: Pmobj_t): boolean;
 var
-  dist1: fixed_t;
-  dist2: fixed_t;
-  speed: fixed_t;
-  realangle: angle_t;
+  LDist1: fixed_t;
+  LDist2: fixed_t;
+  LSpeed: fixed_t;
+  LRealangle: angle_t;
 begin
   result := true;
 
-  if mo.flags2_ex and MF2_EX_FRIEND = 0 then
+  if AMo.flags2_ex and MF2_EX_FRIEND = 0 then
     exit;
 
-  if mo.health <= 0 then
+  if AMo.health <= 0 then
     exit;
 
-  dist1 := TMapUtilRoutines.P_AproxDistance(mo.x - dplayermo.x, mo.y - dplayermo.y);
-  if dist1 > MAXFRIENDRADIUS then
+  LDist1 := TMapUtilRoutines.P_AproxDistance(AMo.x - dplayermo.x, AMo.y - dplayermo.y);
+  if LDist1 > MAXFRIENDRADIUS then
     exit;
 
-  if mo.health < mo.info.spawnhealth then
-    inc(mo.health);
+  if AMo.health < AMo.info.spawnhealth then
+    inc(AMo.health);
 
-  dist2 := TMapUtilRoutines.P_AproxDistance(mo.x + mo.momx - dplayermo.x - dplayermo.momx, mo.y + mo.momx - dplayermo.y - dplayermo.momx);
-  if dist2 > dist1 then // Going away
+  LDist2 := TMapUtilRoutines.P_AproxDistance(AMo.x + AMo.momx - dplayermo.x - dplayermo.momx, AMo.y + AMo.momx - dplayermo.y - dplayermo.momx);
+  if LDist2 > LDist1 then // Going away
   begin
-    mo.momx := mo.momx * 15 div 16;
-    mo.momy := mo.momy * 15 div 16;
-    mo.momz := mo.momz * 15 div 16;
+    AMo.momx := AMo.momx * 15 div 16;
+    AMo.momy := AMo.momy * 15 div 16;
+    AMo.momz := AMo.momz * 15 div 16;
     exit;
   end;
 
-  if dist1 < MAXFRIENDRADIUS div 2 then
+  if LDist1 < MAXFRIENDRADIUS div 2 then
   begin
-    if mo.x < dplayermo.x then
-      mo.momx := -mo.info.speed * FRACUNIT
+    if AMo.x < dplayermo.x then
+      AMo.momx := -AMo.info.speed * FRACUNIT
     else
-      mo.momx := mo.info.speed * FRACUNIT;
-    if mo.y < dplayermo.y then
-      mo.momy := -mo.info.speed * FRACUNIT
+      AMo.momx := AMo.info.speed * FRACUNIT;
+    if AMo.y < dplayermo.y then
+      AMo.momy := -AMo.info.speed * FRACUNIT
     else
-      mo.momy := mo.info.speed * FRACUNIT;
+      AMo.momy := AMo.info.speed * FRACUNIT;
     exit;
   end;
 
-  speed := mo.info.speed * FRACUNIT;
+  LSpeed := AMo.info.speed * FRACUNIT;
 
-  realangle := TRendererMain.R_PointToAngle2(mo.x, mo.y, dplayermo.x, dplayermo.y) - ANG180;
+  LRealangle := TRendererMain.R_PointToAngle2(AMo.x, AMo.y, dplayermo.x, dplayermo.y) - ANG180;
 
-  mo.momx := FixedMul(speed, finecosine[realangle shr ANGLETOFINESHIFT]);
-  mo.momy := FixedMul(speed, finesine[realangle shr ANGLETOFINESHIFT]);
+  AMo.momx := FixedMul(LSpeed, finecosine[LRealangle shr ANGLETOFINESHIFT]);
+  AMo.momy := FixedMul(LSpeed, finesine[LRealangle shr ANGLETOFINESHIFT]);
 end;
 
 //==============================================================================
@@ -147,37 +144,37 @@ end;
 // P_HandleFriendsNearMe
 //
 //==============================================================================
-procedure P_HandleFriendsNearMe(const p: Pplayer_t);
+class procedure TFriendRoutines.P_HandleFriendsNearMe(const AP: Pplayer_t);
 var
-  x: integer;
-  y: integer;
-  xl: integer;
-  xh: integer;
-  yl: integer;
-  yh: integer;
+  LX: integer;
+  LY: integer;
+  LXl: integer;
+  LXh: integer;
+  LYl: integer;
+  LYh: integer;
 begin
-  dplayermo := p.mo;
-  if dplayermo = nil then
+  dplayermo := AP.mo;
+  if not Assigned(dplayermo) then
     exit;
 
   if internalblockmapformat then
   begin
-    yh := MapBlockIntY(int64(viewy) + MAXFRIENDRADIUS - int64(bmaporgy));
-    yl := MapBlockIntY(int64(viewy) - MAXFRIENDRADIUS - int64(bmaporgy));
-    xh := MapBlockIntX(int64(viewx) + MAXFRIENDRADIUS - int64(bmaporgx));
-    xl := MapBlockIntX(int64(viewx) - MAXFRIENDRADIUS - int64(bmaporgx));
+    LYh := MapBlockIntY(int64(viewy) + MAXFRIENDRADIUS - int64(bmaporgy));
+    LYl := MapBlockIntY(int64(viewy) - MAXFRIENDRADIUS - int64(bmaporgy));
+    LXh := MapBlockIntX(int64(viewx) + MAXFRIENDRADIUS - int64(bmaporgx));
+    LXl := MapBlockIntX(int64(viewx) - MAXFRIENDRADIUS - int64(bmaporgx));
   end
   else
   begin
-    yh := MapBlockInt(viewy + MAXFRIENDRADIUS - bmaporgy);
-    yl := MapBlockInt(viewy - MAXFRIENDRADIUS - bmaporgy);
-    xh := MapBlockInt(viewx + MAXFRIENDRADIUS - bmaporgx);
-    xl := MapBlockInt(viewx - MAXFRIENDRADIUS - bmaporgx);
+    LYh := MapBlockInt(viewy + MAXFRIENDRADIUS - bmaporgy);
+    LYl := MapBlockInt(viewy - MAXFRIENDRADIUS - bmaporgy);
+    LXh := MapBlockInt(viewx + MAXFRIENDRADIUS - bmaporgx);
+    LXl := MapBlockInt(viewx - MAXFRIENDRADIUS - bmaporgx);
   end;
 
-  for y := yl to yh do
-    for x := xl to xh do
-      TMapUtilRoutines.P_BlockThingsIterator(x, y, RIT_HandleFriendsNearMe);
+  for LY := LYl to LYh do
+    for LX := LXl to LXh do
+      TMapUtilRoutines.P_BlockThingsIterator(LX, LY, RIT_HandleFriendsNearMe);
 end;
 
 //==============================================================================
@@ -187,33 +184,33 @@ end;
 // JVAL: New function
 //
 //==============================================================================
-function P_BothFriends(mo1, mo2: Pmobj_t): boolean;
+class function TFriendRoutines.P_BothFriends(AMo1, AMo2: Pmobj_t): boolean;
 var
-  f1, f2: boolean;
+  LF1, LF2: boolean;
 begin
-  if (mo1 = nil) or (mo2 = nil) then
+  if (not Assigned(AMo1)) or (not Assigned(AMo2)) then
   begin
     result := false;
     exit;
   end;
 
-  f1 := (mo1.player <> nil) or (mo1.flags2_ex and MF2_EX_FRIEND <> 0);
-  if not f1 then
+  LF1 := (Assigned(AMo1.player)) or (AMo1.flags2_ex and MF2_EX_FRIEND <> 0);
+  if not LF1 then
   begin
     result := false;
     exit;
   end;
 
-  f2 := (mo2.player <> nil) or (mo2.flags2_ex and MF2_EX_FRIEND <> 0);
-  if not f2 then
+  LF2 := (Assigned(AMo2.player)) or (AMo2.flags2_ex and MF2_EX_FRIEND <> 0);
+  if not LF2 then
   begin
     result := false;
     exit;
   end;
 
   if TGameSession.DeathMatch <> 0 then
-    if mo1.player <> nil then
-      if mo2.player <> nil then
+    if Assigned(AMo1.player) then
+      if Assigned(AMo2.player) then
       begin
         result := false;
         exit;
@@ -231,108 +228,108 @@ const
 // P_LookForMonsters
 //
 //==============================================================================
-function P_LookForMonsters(actor: Pmobj_t): boolean;
+class function TFriendRoutines.P_LookForMonsters(AActor: Pmobj_t): boolean;
 var
-  i: integer;
-  visible: boolean;
-  count: integer;
-  mo: Pmobj_t;
-  think: Pthinker_t;
-  inher: integer;
-  maxrange: fixed_t;
+  LI: integer;
+  LVisible: boolean;
+  LCount: integer;
+  LMo: Pmobj_t;
+  LThink: Pthinker_t;
+  LInher: integer;
+  LMaxrange: fixed_t;
 begin
-  if actor.flags2_ex and MF2_EX_FRIEND = 0 then
+  if AActor.flags2_ex and MF2_EX_FRIEND = 0 then
   begin
-    visible := false;
-    for i := 0 to MAXPLAYERS - 1 do
-      if TGameSession.PlayerInGame[i] then
-        if TSightRoutines.P_CheckSight(TGameSession.Players[i].mo, actor) then
+    LVisible := false;
+    for LI := 0 to MAXPLAYERS - 1 do
+      if TGameSession.PlayerInGame[LI] then
+        if TSightRoutines.P_CheckSight(TGameSession.Players[LI].mo, AActor) then
         begin
-          visible := true;
+          LVisible := true;
           break;
         end;
 
     // Is there any player to see monster?
-    if not visible then
+    if not LVisible then
     begin
       result := false;
       exit;
     end;
   end;
 
-  count := 0;
-  think := TTickState.ThinkerCap.next;
-  while think <> @TTickState.ThinkerCap do
+  LCount := 0;
+  LThink := TTickState.ThinkerCap.next;
+  while LThink <> @TTickState.ThinkerCap do
   begin
-    if @think._function.acp1 <> @P_MobjThinker then
+    if @LThink._function.acp1 <> @P_MobjThinker then
     begin
-      think := think.next;
+      LThink := LThink.next;
       continue;
     end;
 
-    mo := Pmobj_t(think);
+    LMo := Pmobj_t(LThink);
 
-    if (mo.flags and MF_COUNTKILL = 0) or (mo = actor) or (mo.health <= 0) then
+    if (LMo.flags and MF_COUNTKILL = 0) or (LMo = AActor) or (LMo.health <= 0) then
     begin // Not a valid monster
-      think := think.next;
+      LThink := LThink.next;
       continue;
     end;
 
-    if P_BothFriends(mo, actor) then
+    if P_BothFriends(LMo, AActor) then
     begin // Friendly monsters do not hurt each other
-      think := think.next;
+      LThink := LThink.next;
       continue;
     end;
 
-    inher := Info_GetInheritance(mo.info);
-    if inher = Info_GetInheritance(actor.info) then
+    LInher := Info_GetInheritance(LMo.info);
+    if LInher = Info_GetInheritance(AActor.info) then
     begin
 {$IFDEF DOOM}
       // JVAL
       // Same monsters does not kill each other,
       // only humanoids with weapons.
-      if (inher <> Ord(MT_POSSESSED)) and
-         (inher <> Ord(MT_SHOTGUY)) and
-         (inher <> Ord(MT_CHAINGUY)) then
+      if (LInher <> Ord(MT_POSSESSED)) and
+         (LInher <> Ord(MT_SHOTGUY)) and
+         (LInher <> Ord(MT_CHAINGUY)) then
 {$ENDIF}
       begin
-        think := think.next;
+        LThink := LThink.next;
         continue;
       end;
     end;
 
-    if actor.info.maxtargetrange > 0 then
-      maxrange := actor.info.maxtargetrange * FRACUNIT
+    if AActor.info.maxtargetrange > 0 then
+      LMaxrange := AActor.info.maxtargetrange * FRACUNIT
     else
-      maxrange := MONS_LOOK_RANGE;
+      LMaxrange := MONS_LOOK_RANGE;
 
-    if TMapUtilRoutines.P_AproxDistance(actor.x - mo.x, actor.y - mo.y) > maxrange then
+    if TMapUtilRoutines.P_AproxDistance(AActor.x - LMo.x, AActor.y - LMo.y) > LMaxrange then
     begin // Out of range
-      think := think.next;
+      LThink := LThink.next;
       continue;
     end;
 
     if P_Random < 16 then
     begin // Skip
-      think := think.next;
+      LThink := LThink.next;
       continue;
     end;
 
-    inc(count);
-    if count > MONS_LOOK_LIMIT then
+    inc(LCount);
+    if LCount > MONS_LOOK_LIMIT then
     begin // Stop searching
       result := false;
       exit;
     end;
 
-    if not TSightRoutines.P_CheckSight(actor, mo) then
+    if not TSightRoutines.P_CheckSight(AActor, LMo) then
     begin // Out of sight
-      think := think.next;
+      LThink := LThink.next;
       continue;
     end;
 
     // Found a target monster
-    actor.target := mo;
+    AActor.target := LMo;
     result := true;
     exit;
   end;

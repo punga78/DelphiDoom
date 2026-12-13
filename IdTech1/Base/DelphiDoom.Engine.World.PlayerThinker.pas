@@ -121,7 +121,7 @@ begin
   end;
 
   P_PlayerHistoryNotify(player);  // JVAL: 20211224 - Notify player history
-  P_HandleFriendsNearMe(player);  // JVAL: 20220107 - Handle nearby friends
+  TFriendRoutines.P_HandleFriendsNearMe(player);  // JVAL: 20220107 - Handle nearby friends
 
   TUserGameRules.BeforeMove(player);
 
