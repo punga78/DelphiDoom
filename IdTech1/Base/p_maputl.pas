@@ -952,7 +952,7 @@ begin
     // at sector_t->touching_thinglist) are broken. When a node is
     // added, new sector links are created.
 
-    P_CreateSecNodeList(thing, thing.x, thing.y);
+    TSecnodeRoutines.P_CreateSecNodeList(thing, thing.x, thing.y);
     thing.touching_sectorlist := sector_list; // Attach to Thing's mobj_t
     sector_list := nil; // clear for next time
 

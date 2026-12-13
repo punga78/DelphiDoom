@@ -1097,7 +1097,7 @@ class procedure TMobjGameRules.ReleaseSectorList;
 begin
   if sector_list <> nil then
     while sector_list <> nil do
-      sector_list := P_DelSecnode(sector_list);
+      sector_list := TSecnodeRoutines.P_DelSecnode(sector_list);
 end;
 
 class function TMobjGameRules.ItemRespawnWaits(const AQueuedTime: integer): boolean;

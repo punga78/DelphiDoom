@@ -427,7 +427,7 @@ class function TMapGameRules.ChangeSectorByThingList(sector: Psector_t): boolean
 begin
   result := not G_NeedsCompatibilityMode;
   if result then
-    P_ChangeSectorNodes(sector);
+    TSecnodeRoutines.P_ChangeSectorNodes(sector);
 end;
 
 class procedure TMapGameRules.BlastedHitsWall(mo: Pmobj_t);

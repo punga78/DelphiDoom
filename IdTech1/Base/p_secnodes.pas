@@ -39,32 +39,43 @@ uses
   p_mobj_h,
   r_defs;
 
-//==============================================================================
-// P_CreateSecNodeList
-//
-// Boom compatibility
-//
-//==============================================================================
-procedure P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t);
-
-//==============================================================================
-//
-// P_DelSecnode
-//
-//==============================================================================
-function P_DelSecnode(node: Pmsecnode_t): Pmsecnode_t;
-
-//==============================================================================
-//
-// P_ChangeSectorNodes
-//
-// The part of P_DoChangeSector that walks the things touching the sector
-//
-//==============================================================================
-procedure P_ChangeSectorNodes(sector: Psector_t);
-
 var
   sector_list: Pmsecnode_t;
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit, no
+  ///   virtual call and no interface, the callers name the class
+  /// </summary>
+  // stile-ok: S05 the class of the routines beside the historic declarations of the unit
+  TSecnodeRoutines = class sealed
+  strict private
+    class function P_AddSecnode(s: Psector_t; thing: Pmobj_t; nextnode: Pmsecnode_t): Pmsecnode_t; static;
+    class function PIT_GetSectors(ld: Pline_t): boolean; static;
+  public
+    //==============================================================================
+    // P_CreateSecNodeList
+    //
+    // Boom compatibility
+    //
+    //==============================================================================
+    class procedure P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t); static;
+    //==============================================================================
+    //
+    // P_DelSecnode
+    //
+    //==============================================================================
+    class function P_DelSecnode(node: Pmsecnode_t): Pmsecnode_t; static;
+    //==============================================================================
+    //
+    // P_ChangeSectorNodes
+    //
+    // The part of P_DoChangeSector that walks the things touching the sector
+    //
+    //==============================================================================
+    class procedure P_ChangeSectorNodes(sector: Psector_t); static;
+  end;
+
 
 implementation
 
@@ -89,7 +100,7 @@ uses
 // nodes that will get linked in later. Returns a pointer to the new node.
 //
 //==============================================================================
-function P_AddSecnode(s: Psector_t; thing: Pmobj_t; nextnode: Pmsecnode_t): Pmsecnode_t;
+class function TSecnodeRoutines.P_AddSecnode(s: Psector_t; thing: Pmobj_t; nextnode: Pmsecnode_t): Pmsecnode_t;
 var
   node: Pmsecnode_t;
 begin
@@ -138,7 +149,7 @@ end;
 // on the linked list, or nil.
 //
 //==============================================================================
-function P_DelSecnode(node: Pmsecnode_t): Pmsecnode_t;
+class function TSecnodeRoutines.P_DelSecnode(node: Pmsecnode_t): Pmsecnode_t;
 var
   tp: Pmsecnode_t;  // prev node on thing thread
   tn: Pmsecnode_t;  // next node on thing thread
@@ -186,7 +197,7 @@ end;  // phares 3/13/98
 // blocking lines.
 //
 //==============================================================================
-function PIT_GetSectors(ld: Pline_t): boolean;
+class function TSecnodeRoutines.PIT_GetSectors(ld: Pline_t): boolean;
 begin
   if (TMapCheck.BBox[BOX_RIGHT] <= ld.bbox[BOX_LEFT]) or
      (TMapCheck.BBox[BOX_LEFT] >= ld.bbox[BOX_RIGHT]) or
@@ -232,7 +243,7 @@ end;
 // the object resides in.
 //
 //==============================================================================
-procedure P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t);
+class procedure TSecnodeRoutines.P_CreateSecNodeList(thing: Pmobj_t; x, y: fixed_t);
 var
   xl: integer;
   xh: integer;
@@ -286,11 +297,11 @@ begin
 
   for bx := xl to xh do
     for by := yl to yh do
-      TMapUtilRoutines.P_BlockLinesIterator(bx, by, PIT_GetSectors);
+      TMapUtilRoutines.P_BlockLinesIterator(bx, by, TSecnodeRoutines.PIT_GetSectors);
 
   // Add the sector of the (x,y) point to sector_list.
 
-  sector_list := P_AddSecnode(Psubsector_t(thing.subsector).sector, thing, sector_list);
+  sector_list := TSecnodeRoutines.P_AddSecnode(Psubsector_t(thing.subsector).sector, thing, sector_list);
 
   // Now delete any nodes that won't be used. These are the ones where
   // m_thing is still nil.
@@ -315,7 +326,7 @@ end;
 // P_ChangeSectorNodes
 //
 //==============================================================================
-procedure P_ChangeSectorNodes(sector: Psector_t);
+class procedure TSecnodeRoutines.P_ChangeSectorNodes(sector: Psector_t);
 var
   n: Pmsecnode_t;
 begin
