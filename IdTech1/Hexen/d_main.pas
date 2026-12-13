@@ -113,6 +113,11 @@ type
   ///   wave 11): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TMainRoutines = class sealed
+{$IFDEF OPENGL}
+  strict private
+    /// <summary>The part of D_Display that draws the screen with the HUD (OpenGL only)</summary>
+    class procedure D_DisplayHU; static;
+{$ENDIF}
   public
     //==============================================================================
     //
@@ -454,7 +459,6 @@ type
     class procedure D_DoomLoop; static;
 {$IFDEF OPENGL}
     class function D_GlbspRunner: IEngineGlbspRunner; static;
-    class procedure D_DisplayHU; static;
 {$ENDIF}
     class procedure D_WadsAutoLoad(fnames: string); static;
     class procedure D_PaksAutoload(fnames: string); static;
@@ -826,7 +830,7 @@ var
 {$IFNDEF OPENGL}
 class procedure TMainRoutines.D_Display;
 {$ELSE}
-class procedure TMainLocalRoutines.D_DisplayHU;
+class procedure TMainRoutines.D_DisplayHU;
 {$ENDIF}
 var
   LY: integer;
@@ -1083,7 +1087,7 @@ begin
   if TGameSession.GameState = GS_LEVEL then
     if amstate = am_overlay then
       AM_Drawer;
-  TMainLocalRoutines.D_DisplayHU;
+  D_DisplayHU;
   TMainLocalRoutines.D_FinishUpdate; // page flip or blit buffer
 end;
 {$ENDIF}
