@@ -58,48 +58,6 @@ type
   flatrenderinfo32_tArray = array[0..$FFF] of flatrenderinfo32_t;
   Pflatrenderinfo32_tArray = ^flatrenderinfo32_tArray;
 
-//==============================================================================
-//
-// R_StoreFlatSpan32
-//
-//==============================================================================
-procedure R_StoreFlatSpan32;
-
-//==============================================================================
-//
-// R_InitFlatsCache32
-//
-//==============================================================================
-procedure R_InitFlatsCache32;
-
-//==============================================================================
-//
-// R_ShutDownFlatsCache32
-//
-//==============================================================================
-procedure R_ShutDownFlatsCache32;
-
-//==============================================================================
-//
-// R_RenderSingleThreadFlats32
-//
-//==============================================================================
-procedure R_RenderSingleThreadFlats32;
-
-//==============================================================================
-//
-// R_RenderMultiThreadFlats32
-//
-//==============================================================================
-procedure R_RenderMultiThreadFlats32;
-
-//==============================================================================
-//
-// R_RenderMultiThreadFFloors32
-//
-//==============================================================================
-procedure R_RenderMultiThreadFFloors32;
-
 var
   force_numflatrenderingthreads_32bit: integer = 0;
 
@@ -117,6 +75,67 @@ type
   TRendererFlat32Drawers = class sealed
   public
     class procedure R_DrawSpanNormalMT(const fi: pointer); static;
+  end;
+
+type
+  Pflatthreadparams32_t = ^flatthreadparams32_t;
+  flatthreadparams32_t = record
+    start, stop: integer;
+    next: Pflatthreadparams32_t;
+  end;
+
+type
+  /// <summary>
+  ///   The cache of the 32 bit spans and its worker threads as static methods (issue #266)
+  /// </summary>
+  TRendererFlats32 = class sealed
+  strict private
+    class procedure R_GrowFlatsCache32; static;
+    class function _flat_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall; static;
+    class function _flat3D_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall; static;
+  public
+    //==============================================================================
+    //
+    // R_StoreFlatSpan32
+    //
+    //==============================================================================
+    /// <summary>Adds the current 32 bit span to the flat cache.</summary>
+    class procedure R_StoreFlatSpan32; static;
+    //==============================================================================
+    //
+    // R_InitFlatsCache32
+    //
+    //==============================================================================
+    /// <summary>Empties the 32 bit flat cache.</summary>
+    class procedure R_InitFlatsCache32; static;
+    //==============================================================================
+    //
+    // R_ShutDownFlatsCache32
+    //
+    //==============================================================================
+    /// <summary>Frees the 32 bit flat cache.</summary>
+    class procedure R_ShutDownFlatsCache32; static;
+    //==============================================================================
+    //
+    // R_RenderSingleThreadFlats32
+    //
+    //==============================================================================
+    /// <summary>Draws the cached 32 bit spans on the calling thread.</summary>
+    class procedure R_RenderSingleThreadFlats32; static;
+    //==============================================================================
+    //
+    // R_RenderMultiThreadFlats32
+    //
+    //==============================================================================
+    /// <summary>Draws the cached 32 bit spans with the worker threads.</summary>
+    class procedure R_RenderMultiThreadFlats32; static;
+    //==============================================================================
+    //
+    // R_RenderMultiThreadFFloors32
+    //
+    //==============================================================================
+    /// <summary>Draws the cached 32 bit spans of the 3D floors with the worker threads.</summary>
+    class procedure R_RenderMultiThreadFFloors32; static;
   end;
 
 implementation
@@ -142,7 +161,7 @@ var
 // R_GrowFlatsCache32
 //
 //==============================================================================
-procedure R_GrowFlatsCache32;
+class procedure TRendererFlats32.R_GrowFlatsCache32;
 begin
   if flatcachesize32 >= flatcacherealsize32 then
   begin
@@ -156,7 +175,7 @@ end;
 // R_StoreFlatSpan32
 //
 //==============================================================================
-procedure R_StoreFlatSpan32;
+class procedure TRendererFlats32.R_StoreFlatSpan32;
 var
   flat: Pflatrenderinfo32_t;
 begin
@@ -187,7 +206,7 @@ end;
 // R_InitFlatsCache32
 //
 //==============================================================================
-procedure R_InitFlatsCache32;
+class procedure TRendererFlats32.R_InitFlatsCache32;
 begin
   flatcache32 := nil;
   flatcachesize32 := 0;
@@ -199,7 +218,7 @@ end;
 // R_ShutDownFlatsCache32
 //
 //==============================================================================
-procedure R_ShutDownFlatsCache32;
+class procedure TRendererFlats32.R_ShutDownFlatsCache32;
 begin
   if flatcacherealsize32 <> 0 then
   begin
@@ -213,7 +232,7 @@ end;
 // R_RenderSingleThreadFlats32
 //
 //==============================================================================
-procedure R_RenderSingleThreadFlats32;
+class procedure TRendererFlats32.R_RenderSingleThreadFlats32;
 var
   item1, item2: Pflatrenderinfo32_t;
 begin
@@ -233,13 +252,6 @@ end;
 const
   MAXFLATRENDERINGTHREADS32 = 16;
 
-type
-  Pflatthreadparams32_t = ^flatthreadparams32_t;
-  flatthreadparams32_t = record
-    start, stop: integer;
-    next: Pflatthreadparams32_t;
-  end;
-
 var
   R: array[0..MAXFLATRENDERINGTHREADS32 - 1] of flatthreadparams32_t; // JVAL: 20220320 - Made global
 
@@ -248,7 +260,7 @@ var
 // _flat_thread_worker32
 //
 //==============================================================================
-function _flat_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall;
+class function TRendererFlats32._flat_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall;
 var
   item: Pflatrenderinfo32_t;
   start, stop, part: integer;
@@ -296,7 +308,7 @@ end;
 // R_RenderMultiThreadFlats32
 //
 //==============================================================================
-procedure R_RenderMultiThreadFlats32;
+class procedure TRendererFlats32.R_RenderMultiThreadFlats32;
 var
   step: float;
   numthreads: integer;
@@ -548,7 +560,7 @@ end;
 // _flat3D_thread_worker32
 //
 //==============================================================================
-function _flat3D_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall;
+class function TRendererFlats32._flat3D_thread_worker32(parms: Pflatthreadparams32_t): integer; stdcall;
 var
   item1, item2: Pflatrenderinfo32_t;
   start, finish: integer;
@@ -573,7 +585,7 @@ end;
 // R_RenderMultiThreadFFloors32
 //
 //==============================================================================
-procedure R_RenderMultiThreadFFloors32;
+class procedure TRendererFlats32.R_RenderMultiThreadFFloors32;
 var
   step: float;
   numthreads: integer;

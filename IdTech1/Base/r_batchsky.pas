@@ -30,33 +30,44 @@ unit r_batchsky;
 
 interface
 
-//==============================================================================
-//
-// R_StoreSkyColumn8
-//
-//==============================================================================
-procedure R_StoreSkyColumn8;
-
-//==============================================================================
-//
-// R_FlashSkyColumns8
-//
-//==============================================================================
-procedure R_FlashSkyColumns8;
-
-//==============================================================================
-//
-// R_StoreSkyColumn32
-//
-//==============================================================================
-procedure R_StoreSkyColumn32;
-
-//==============================================================================
-//
-// R_FlashSkyColumns32
-//
-//==============================================================================
-procedure R_FlashSkyColumns32;
+type
+  /// <summary>
+  ///   The batched sky columns as static methods (issue #266)
+  /// </summary>
+  TRendererBatchSky = class sealed
+  strict private
+    class procedure R_DrawBatchSkyColumns8; static;
+    class procedure R_DrawBatchSkyColumns32; static;
+  public
+    //==============================================================================
+    //
+    // R_StoreSkyColumn8
+    //
+    //==============================================================================
+    /// <summary>Adds the current 8 bit sky column to the batch.</summary>
+    class procedure R_StoreSkyColumn8; static;
+    //==============================================================================
+    //
+    // R_FlashSkyColumns8
+    //
+    //==============================================================================
+    /// <summary>Draws the pending 8 bit sky columns.</summary>
+    class procedure R_FlashSkyColumns8; static;
+    //==============================================================================
+    //
+    // R_StoreSkyColumn32
+    //
+    //==============================================================================
+    /// <summary>Adds the current 32 bit sky column to the batch.</summary>
+    class procedure R_StoreSkyColumn32; static;
+    //==============================================================================
+    //
+    // R_FlashSkyColumns32
+    //
+    //==============================================================================
+    /// <summary>Draws the pending 32 bit sky columns.</summary>
+    class procedure R_FlashSkyColumns32; static;
+  end;
 
 implementation
 
@@ -89,7 +100,7 @@ var
 // R_StoreSkyColumn8
 //
 //==============================================================================
-procedure R_StoreSkyColumn8;
+class procedure TRendererBatchSky.R_StoreSkyColumn8;
 var
   sk: Pskyrenderinfo8_t;
 begin
@@ -112,7 +123,7 @@ end;
 // R_DrawBatchSkyColumns8
 //
 //==============================================================================
-procedure R_DrawBatchSkyColumns8;
+class procedure TRendererBatchSky.R_DrawBatchSkyColumns8;
 var
   sk: Pskyrenderinfo8_t;
   ypos: integer;
@@ -348,7 +359,7 @@ end;
 // R_FlashSkyColumns8
 //
 //==============================================================================
-procedure R_FlashSkyColumns8;
+class procedure TRendererBatchSky.R_FlashSkyColumns8;
 var
   i: integer;
   sk: Pskyrenderinfo8_t;
@@ -410,7 +421,7 @@ var
 // R_StoreSkyColumn32
 //
 //==============================================================================
-procedure R_StoreSkyColumn32;
+class procedure TRendererBatchSky.R_StoreSkyColumn32;
 var
   sk: Pskyrenderinfo32_t;
 begin
@@ -433,7 +444,7 @@ end;
 // R_DrawBatchSkyColumns32
 //
 //==============================================================================
-procedure R_DrawBatchSkyColumns32;
+class procedure TRendererBatchSky.R_DrawBatchSkyColumns32;
 var
   sk: Pskyrenderinfo32_t;
   ypos: integer;
@@ -682,7 +693,7 @@ end;
 // R_FlashSkyColumns32
 //
 //==============================================================================
-procedure R_FlashSkyColumns32;
+class procedure TRendererBatchSky.R_FlashSkyColumns32;
 var
   i: integer;
   sk: Pskyrenderinfo32_t;

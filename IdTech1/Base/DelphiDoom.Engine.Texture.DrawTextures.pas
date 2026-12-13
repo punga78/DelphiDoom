@@ -198,7 +198,7 @@ begin
     else
     begin
       LTexture.GetRow32(LFracRow shr FRACBITS, LWidth, LSource);
-      if not R_BatchColorAdd32_MMX(@LSource[0], LColor, LWidth) then
+      if not TRendererMmx.R_BatchColorAdd32_MMX(@LSource[0], LColor, LWidth) then
       begin
         for LColumn := 0 to LWidth - 1 do
           LSource[LColumn] := TRendererHires.R_ColorAdd(LSource[LColumn], LColor);

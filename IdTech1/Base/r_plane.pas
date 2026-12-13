@@ -1377,11 +1377,11 @@ begin
               TRendererCacheWalls.R_ReadDC32Cache(skytexture, angle);
             // JVAL
             //  Store columns to buffer
-              R_StoreSkyColumn32;
+              TRendererBatchSky.R_StoreSkyColumn32;
             end;
           end;
         end;
-        R_FlashSkyColumns32;
+        TRendererBatchSky.R_FlashSkyColumns32;
       end
       else
       begin
@@ -1399,11 +1399,11 @@ begin
               dc_source := TRendererData.R_GetColumn(skytexture, angle);
               // JVAL
               //  Store columns to buffer
-              R_StoreSkyColumn8;
+              TRendererBatchSky.R_StoreSkyColumn8;
             end;
           end;
         end;
-        R_FlashSkyColumns8;
+        TRendererBatchSky.R_FlashSkyColumns8;
       end;
     end
     else
@@ -1444,11 +1444,11 @@ begin
               TRendererCacheWalls.R_ReadDC32Cache(skytexture, angle);
               // JVAL
               //  Store columns to buffer
-              R_StoreSkyColumn32;
+              TRendererBatchSky.R_StoreSkyColumn32;
             end;
           end;
         end;
-        R_FlashSkyColumns32;
+        TRendererBatchSky.R_FlashSkyColumns32;
       end
       else
       begin
@@ -1466,11 +1466,11 @@ begin
               dc_source := TRendererData.R_GetColumn(skytexture, angle);
               // JVAL
               //  Store columns to buffer
-              R_StoreSkyColumn8;
+              TRendererBatchSky.R_StoreSkyColumn8;
             end;
           end;
         end;
-        R_FlashSkyColumns8;
+        TRendererBatchSky.R_FlashSkyColumns8;
       end;
     end
     else
@@ -1540,11 +1540,11 @@ begin
               TRendererCacheWalls.R_ReadDC32Cache(skytexture1, angle);
               // JVAL
               //  Store columns to buffer
-              R_StoreSkyColumn32;
+              TRendererBatchSky.R_StoreSkyColumn32;
             end;
           end;
         end;
-        R_FlashSkyColumns32;
+        TRendererBatchSky.R_FlashSkyColumns32;
       end
       else
       begin
@@ -1565,11 +1565,11 @@ begin
               dc_source := TRendererData.R_GetColumn(skytexture1, angle);
               // JVAL
               //  Store columns to buffer
-              R_StoreSkyColumn8;
+              TRendererBatchSky.R_StoreSkyColumn8;
             end;
           end;
         end;
-        R_FlashSkyColumns8;
+        TRendererBatchSky.R_FlashSkyColumns8;
       end;
     end
     else

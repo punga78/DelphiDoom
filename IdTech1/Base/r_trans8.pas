@@ -37,20 +37,6 @@ uses
   d_delphi,
   m_fixed;
 
-//==============================================================================
-//
-// R_InitTransparency8Tables
-//
-//==============================================================================
-procedure R_InitTransparency8Tables;
-
-//==============================================================================
-//
-// R_FreeTransparency8Tables
-//
-//==============================================================================
-procedure R_FreeTransparency8Tables;
-
 type
   trans8table_t = packed array[0..$FFFF] of byte;
   Ptrans8table_t = ^trans8table_t;
@@ -67,27 +53,6 @@ var
   curtrans8table: Ptrans8table_t = nil;
   curadd8table: Ptrans8table_t = nil;
   cursubtract8table: Ptrans8table_t = nil;
-
-//==============================================================================
-//
-// R_GetTransparency8table
-//
-//==============================================================================
-function R_GetTransparency8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
-
-//==============================================================================
-//
-// R_GetAdditive8table
-//
-//==============================================================================
-function R_GetAdditive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
-
-//==============================================================================
-//
-// R_GetSubtractive8table
-//
-//==============================================================================
-function R_GetSubtractive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 
 //==============================================================================
 //
@@ -114,12 +79,70 @@ type
 var
   approxcolorindexarray: Papproxcolorindexarray_t;
 
-//==============================================================================
-//
-// R_Calc8bitTables
-//
-//==============================================================================
-procedure R_Calc8bitTables;
+type
+  approxparms_t = record
+    pal: PByteArray;
+    id: integer;
+  end;
+  Papproxparms_t = ^approxparms_t;
+
+type
+  /// <summary>
+  ///   The 8 bit transparency and approximate colour tables as static methods (issue #266)
+  /// </summary>
+  TRendererTrans8 = class sealed
+  strict private
+    class function R_GetPaletteHash(const p: PLongWordArray): LongWord; static;
+    class procedure R_ExpandPalette(const inpal: PByteArray; const outpal: PLongWordArray; const gamma: integer); static;
+    class function R_MakeTrans8_thr(pal: PByteArray): Integer; stdcall; static;
+    class function R_MakeAdd8_thr(pal: PByteArray): Integer; stdcall; static;
+    class function R_MakeSub8_thr(pal: PByteArray): Integer; stdcall; static;
+    class function R_MakeApprox_thr(parms: Papproxparms_t): Integer; stdcall; static;
+    class function R_PaletteEquals(const p1, p2: PLongWordArray): Boolean; static;
+  public
+    //==============================================================================
+    //
+    // R_InitTransparency8Tables
+    //
+    //==============================================================================
+    /// <summary>Builds the 8 bit transparency tables.</summary>
+    class procedure R_InitTransparency8Tables; static;
+    //==============================================================================
+    //
+    // R_FreeTransparency8Tables
+    //
+    //==============================================================================
+    /// <summary>Frees the 8 bit transparency tables.</summary>
+    class procedure R_FreeTransparency8Tables; static;
+    //==============================================================================
+    //
+    // R_GetTransparency8table
+    //
+    //==============================================================================
+    /// <summary>Returns the translucency table of the nearest factor.</summary>
+    class function R_GetTransparency8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t; static;
+    //==============================================================================
+    //
+    // R_GetAdditive8table
+    //
+    //==============================================================================
+    /// <summary>Returns the additive table of the nearest factor.</summary>
+    class function R_GetAdditive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t; static;
+    //==============================================================================
+    //
+    // R_GetSubtractive8table
+    //
+    //==============================================================================
+    /// <summary>Returns the subtractive table of the nearest factor.</summary>
+    class function R_GetSubtractive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t; static;
+    //==============================================================================
+    //
+    // R_Calc8bitTables
+    //
+    //==============================================================================
+    /// <summary>Selects or computes the approximate colour tables of the current palette.</summary>
+    class procedure R_Calc8bitTables; static;
+  end;
 
 implementation
 
@@ -150,7 +173,7 @@ var
 // R_GetPaletteHash
 //
 //==============================================================================
-function R_GetPaletteHash(const p: PLongWordArray): LongWord;
+class function TRendererTrans8.R_GetPaletteHash(const p: PLongWordArray): LongWord;
 var
   i: integer;
 begin
@@ -164,7 +187,7 @@ end;
 // R_ExpandPalette
 //
 //==============================================================================
-procedure R_ExpandPalette(const inpal: PByteArray; const outpal: PLongWordArray; const gamma: integer);
+class procedure TRendererTrans8.R_ExpandPalette(const inpal: PByteArray; const outpal: PLongWordArray; const gamma: integer);
 var
   dest: PLongWord;
   src: PByteArray;
@@ -186,7 +209,7 @@ end;
 // R_MakeTrans8_thr
 //
 //==============================================================================
-function R_MakeTrans8_thr(pal: PByteArray): Integer; stdcall;
+class function TRendererTrans8.R_MakeTrans8_thr(pal: PByteArray): Integer; stdcall;
 var
   palL: array[0..255] of LongWord; // Longword palette indexes
   i, j, k: integer;
@@ -224,7 +247,7 @@ end;
 // R_MakeAdd8_thr
 //
 //==============================================================================
-function R_MakeAdd8_thr(pal: PByteArray): Integer; stdcall;
+class function TRendererTrans8.R_MakeAdd8_thr(pal: PByteArray): Integer; stdcall;
 var
   palL: array[0..255] of LongWord; // Longword palette indexes
   i, j, k: integer;
@@ -272,7 +295,7 @@ end;
 // R_MakeSub8_thr
 //
 //==============================================================================
-function R_MakeSub8_thr(pal: PByteArray): Integer; stdcall;
+class function TRendererTrans8.R_MakeSub8_thr(pal: PByteArray): Integer; stdcall;
 var
   palL: array[0..255] of LongWord; // Longword palette indexes
   i, j, k: integer;
@@ -315,19 +338,12 @@ begin
   Result := 0;
 end;
 
-type
-  approxparms_t = record
-    pal: PByteArray;
-    id: integer;
-  end;
-  Papproxparms_t = ^approxparms_t;
-
 //==============================================================================
 //
 // R_MakeApprox_thr
 //
 //==============================================================================
-function R_MakeApprox_thr(parms: Papproxparms_t): Integer; stdcall;
+class function TRendererTrans8.R_MakeApprox_thr(parms: Papproxparms_t): Integer; stdcall;
 var
   pal: PByteArray;
   i: integer;
@@ -366,7 +382,7 @@ end;
 // R_InitTransparency8Tables
 //
 //==============================================================================
-procedure R_InitTransparency8Tables;
+class procedure TRendererTrans8.R_InitTransparency8Tables;
 var
   pal: PByteArray; // Palette lump data
   lump: integer;
@@ -427,7 +443,7 @@ end;
 // R_FreeTransparency8Tables
 //
 //==============================================================================
-procedure R_FreeTransparency8Tables;
+class procedure TRendererTrans8.R_FreeTransparency8Tables;
 var
   i: integer;
 begin
@@ -451,7 +467,7 @@ end;
 // R_GetTransparency8table
 //
 //==============================================================================
-function R_GetTransparency8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
+class function TRendererTrans8.R_GetTransparency8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 var
   idx: integer;
 begin
@@ -469,7 +485,7 @@ end;
 // R_GetAdditive8table
 //
 //==============================================================================
-function R_GetAdditive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
+class function TRendererTrans8.R_GetAdditive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 var
   idx: integer;
 begin
@@ -487,7 +503,7 @@ end;
 // R_GetSubtractive8table
 //
 //==============================================================================
-function R_GetSubtractive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
+class function TRendererTrans8.R_GetSubtractive8table(const factor: fixed_t = FRACUNIT div 2): Ptrans8table_t;
 var
   idx: integer;
 begin
@@ -509,7 +525,7 @@ var
 // R_PaletteEquals
 //
 //==============================================================================
-function R_PaletteEquals(const p1, p2: PLongWordArray): Boolean;
+class function TRendererTrans8.R_PaletteEquals(const p1, p2: PLongWordArray): Boolean;
 var
   i: integer;
 begin
@@ -528,7 +544,7 @@ end;
 // R_Calc8bitTables
 //
 //==============================================================================
-procedure R_Calc8bitTables;
+class procedure TRendererTrans8.R_Calc8bitTables;
 var
   i: integer;
   ptrans8: PByte;

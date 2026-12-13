@@ -136,4 +136,6 @@
   R_DrawColumnAddHi_SmallStepMT = @{ Expression = 'TRendererSpriteDrawers.R_DrawColumnAddHi_SmallStepMT'; Unit = 'r_sprite' }
   R_MapPlane = @{ Expression = 'TRendererPlaneMappers.R_MapPlane'; Unit = 'r_plane' }
   R_MapPlaneAngle = @{ Expression = 'TRendererPlaneMappers.R_MapPlaneAngle'; Unit = 'r_plane' }
+  R_StoreFlatSpan8 = @{ Expression = 'TRendererFlats8.R_StoreFlatSpan8'; Unit = 'r_flat8' }
+  R_StoreFlatSpan32 = @{ Expression = 'TRendererFlats32.R_StoreFlatSpan32'; Unit = 'r_flat32' }
 }

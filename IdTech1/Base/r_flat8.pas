@@ -57,41 +57,6 @@ type
   flatrenderinfo8_tArray = array[0..$FFF] of flatrenderinfo8_t;
   Pflatrenderinfo8_tArray = ^flatrenderinfo8_tArray;
 
-//==============================================================================
-//
-// R_StoreFlatSpan8
-//
-//==============================================================================
-procedure R_StoreFlatSpan8;
-
-//==============================================================================
-//
-// R_InitFlatsCache8
-//
-//==============================================================================
-procedure R_InitFlatsCache8;
-
-//==============================================================================
-//
-// R_ShutDownFlatsCache8
-//
-//==============================================================================
-procedure R_ShutDownFlatsCache8;
-
-//==============================================================================
-//
-// R_RenderMultiThreadFlats8
-//
-//==============================================================================
-procedure R_RenderMultiThreadFlats8;
-
-//==============================================================================
-//
-// R_RenderMultiThreadFFloors8
-//
-//==============================================================================
-procedure R_RenderMultiThreadFFloors8;
-
 var
   force_numflatrenderingthreads_8bit: integer = 0;
 
@@ -125,6 +90,60 @@ type
     class procedure R_DrawSpanMedium_RippleMT(const fi: pointer); static;
   end;
 
+type
+  Pflatthreadparams8_t = ^flatthreadparams8_t;
+  flatthreadparams8_t = record
+    start, stop: integer;
+    next: Pflatthreadparams8_t;
+  end;
+
+type
+  /// <summary>
+  ///   The cache of the 8 bit spans and its worker threads as static methods (issue #266)
+  /// </summary>
+  TRendererFlats8 = class sealed
+  strict private
+    class procedure R_GrowFlatsCache8; static;
+    class function _flat_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall; static;
+    class function _flat3D_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall; static;
+  public
+    //==============================================================================
+    //
+    // R_StoreFlatSpan8
+    //
+    //==============================================================================
+    /// <summary>Adds the current 8 bit span to the flat cache.</summary>
+    class procedure R_StoreFlatSpan8; static;
+    //==============================================================================
+    //
+    // R_InitFlatsCache8
+    //
+    //==============================================================================
+    /// <summary>Empties the 8 bit flat cache.</summary>
+    class procedure R_InitFlatsCache8; static;
+    //==============================================================================
+    //
+    // R_ShutDownFlatsCache8
+    //
+    //==============================================================================
+    /// <summary>Frees the 8 bit flat cache.</summary>
+    class procedure R_ShutDownFlatsCache8; static;
+    //==============================================================================
+    //
+    // R_RenderMultiThreadFlats8
+    //
+    //==============================================================================
+    /// <summary>Draws the cached 8 bit spans with the worker threads.</summary>
+    class procedure R_RenderMultiThreadFlats8; static;
+    //==============================================================================
+    //
+    // R_RenderMultiThreadFFloors8
+    //
+    //==============================================================================
+    /// <summary>Draws the cached 8 bit spans of the 3D floors with the worker threads.</summary>
+    class procedure R_RenderMultiThreadFFloors8; static;
+  end;
+
 implementation
 
 uses
@@ -146,7 +165,7 @@ var
 // R_GrowFlatsCache8
 //
 //==============================================================================
-procedure R_GrowFlatsCache8;
+class procedure TRendererFlats8.R_GrowFlatsCache8;
 begin
   if flatcachesize8 >= flatcacherealsize8 then
   begin
@@ -160,7 +179,7 @@ end;
 // R_StoreFlatSpan8
 //
 //==============================================================================
-procedure R_StoreFlatSpan8;
+class procedure TRendererFlats8.R_StoreFlatSpan8;
 var
   flat: Pflatrenderinfo8_t;
 begin
@@ -190,7 +209,7 @@ end;
 // R_InitFlatsCache8
 //
 //==============================================================================
-procedure R_InitFlatsCache8;
+class procedure TRendererFlats8.R_InitFlatsCache8;
 begin
   flatcache8 := nil;
   flatcachesize8 := 0;
@@ -202,7 +221,7 @@ end;
 // R_ShutDownFlatsCache8
 //
 //==============================================================================
-procedure R_ShutDownFlatsCache8;
+class procedure TRendererFlats8.R_ShutDownFlatsCache8;
 begin
   if flatcacherealsize8 <> 0 then
   begin
@@ -214,13 +233,6 @@ end;
 const
   MAXFLATRENDERINGTHREADS8 = 16;
 
-type
-  Pflatthreadparams8_t = ^flatthreadparams8_t;
-  flatthreadparams8_t = record
-    start, stop: integer;
-    next: Pflatthreadparams8_t;
-  end;
-
 var
   R: array[0..MAXFLATRENDERINGTHREADS8 - 1] of flatthreadparams8_t; // JVAL: 20220320 - Made global
 
@@ -229,7 +241,7 @@ var
 // _flat_thread_worker8
 //
 //==============================================================================
-function _flat_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall;
+class function TRendererFlats8._flat_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall;
 var
   item: Pflatrenderinfo8_t;
   start, stop, part: integer;
@@ -277,7 +289,7 @@ end;
 // R_RenderMultiThreadFlats8
 //
 //==============================================================================
-procedure R_RenderMultiThreadFlats8;
+class procedure TRendererFlats8.R_RenderMultiThreadFlats8;
 var
   step: float;
   numthreads: integer;
@@ -522,7 +534,7 @@ end;
 // _flat3D_thread_worker8
 //
 //==============================================================================
-function _flat3D_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall;
+class function TRendererFlats8._flat3D_thread_worker8(parms: Pflatthreadparams8_t): integer; stdcall;
 var
   item1, item2: Pflatrenderinfo8_t;
   start, finish: integer;
@@ -547,7 +559,7 @@ end;
 // R_RenderMultiThreadFFloors8
 //
 //==============================================================================
-procedure R_RenderMultiThreadFFloors8;
+class procedure TRendererFlats8.R_RenderMultiThreadFFloors8;
 var
   step: float;
   numthreads: integer;

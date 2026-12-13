@@ -462,7 +462,7 @@ begin
     Exit('R_DrawColumnAddLowestMT');
   if AValue = @TRendererSpriteDrawers.R_DrawColumnSubtractLowestMT then
     Exit('R_DrawColumnSubtractLowestMT');
-  if AValue = @R_StoreFlatSpan8 then
+  if AValue = @TRendererFlats8.R_StoreFlatSpan8 then
     Exit('R_StoreFlatSpan8');
   if AValue = @TRendererFlat8Drawers.R_DrawSpanLowMT then
     Exit('R_DrawSpanLowMT');
@@ -606,7 +606,7 @@ begin
     Exit('R_DrawColumnAddHi_SmallStepMT');
   if AValue = @TRendererSpriteDrawers.R_DrawColumnSubtractHiMT then
     Exit('R_DrawColumnSubtractHiMT');
-  if AValue = @R_StoreFlatSpan32 then
+  if AValue = @TRendererFlats32.R_StoreFlatSpan32 then
     Exit('R_StoreFlatSpan32');
   if AValue = @TRendererFlat32Drawers.R_DrawSpanNormalMT then
     Exit('R_DrawSpanNormalMT');
@@ -804,7 +804,7 @@ begin
     Exit('R_DrawColumnAddLowestMT');
   if AValue = @TRendererSpriteDrawers.R_DrawColumnSubtractLowestMT then
     Exit('R_DrawColumnSubtractLowestMT');
-  if AValue = @R_StoreFlatSpan8 then
+  if AValue = @TRendererFlats8.R_StoreFlatSpan8 then
     Exit('R_StoreFlatSpan8');
   if AValue = @TRendererFlat8Drawers.R_DrawSpanLowMT then
     Exit('R_DrawSpanLowMT');
@@ -958,7 +958,7 @@ begin
     Exit('R_DrawColumnAddHi_SmallStepMT');
   if AValue = @TRendererSpriteDrawers.R_DrawColumnSubtractHiMT then
     Exit('R_DrawColumnSubtractHiMT');
-  if AValue = @R_StoreFlatSpan32 then
+  if AValue = @TRendererFlats32.R_StoreFlatSpan32 then
     Exit('R_StoreFlatSpan32');
   if AValue = @TRendererFlat32Drawers.R_DrawSpanNormalMT then
     Exit('R_DrawSpanNormalMT');
@@ -1124,7 +1124,7 @@ begin
     Exit('R_DrawColumnAddLowestMT');
   if AValue = @TRendererSpriteDrawers.R_DrawColumnSubtractLowestMT then
     Exit('R_DrawColumnSubtractLowestMT');
-  if AValue = @R_StoreFlatSpan8 then
+  if AValue = @TRendererFlats8.R_StoreFlatSpan8 then
     Exit('R_StoreFlatSpan8');
   if AValue = @TRendererFlat8Drawers.R_DrawSpanLowMT then
     Exit('R_DrawSpanLowMT');
@@ -1270,7 +1270,7 @@ begin
     Exit('R_DrawColumnAddHi_SmallStepMT');
   if AValue = @TRendererSpriteDrawers.R_DrawColumnSubtractHiMT then
     Exit('R_DrawColumnSubtractHiMT');
-  if AValue = @R_StoreFlatSpan32 then
+  if AValue = @TRendererFlats32.R_StoreFlatSpan32 then
     Exit('R_StoreFlatSpan32');
   if AValue = @TRendererFlat32Drawers.R_DrawSpanNormalMT then
     Exit('R_DrawSpanNormalMT');

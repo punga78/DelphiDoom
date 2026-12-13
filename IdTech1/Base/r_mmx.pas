@@ -33,19 +33,27 @@ interface
 uses
   d_delphi;
 
-//==============================================================================
-//
-// R_BatchColorAdd32_MMX
-//
-//==============================================================================
-function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
-
-//==============================================================================
-//
-// R_BatchColorShade_AMD
-//
-//==============================================================================
-function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
+type
+  /// <summary>
+  ///   The batched colour operations of the renderer as static methods (issue #266)
+  /// </summary>
+  TRendererMmx = class sealed
+  public
+    //==============================================================================
+    //
+    // R_BatchColorAdd32_MMX
+    //
+    //==============================================================================
+    /// <summary>Adds a colour to a run of 32 bit pixels with saturation; False if the caller must do it.</summary>
+    class function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean; static;
+    //==============================================================================
+    //
+    // R_BatchColorShade_AMD
+    //
+    //==============================================================================
+    /// <summary>Halves a run of bytes; False if the caller must do it.</summary>
+    class function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean; static;
+  end;
 
 implementation
 
@@ -65,7 +73,7 @@ type
 //
 //==============================================================================
 {$IFDEF CPUX86}
-function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
+class function TRendererMmx.R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
 var
   data: rec_2lw;
   pdat: pointer;
@@ -186,7 +194,7 @@ begin
 end;
 {$ELSE}
 // No MMX at 64 bit: the same checks and the same bytes, in Pascal (DelphiDoom.MathCore.PixelBatch)
-function R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
+class function TRendererMmx.R_BatchColorAdd32_MMX(const dest0: PLongWord; const color: LongWord; const numpixels: integer): boolean;
 var
   count: integer;
 begin
@@ -218,7 +226,7 @@ end;
 //
 //==============================================================================
 {$IFDEF CPUX86}
-function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
+class function TRendererMmx.R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
 var
   data: rec_2lw;
   pdat: pointer;
@@ -337,7 +345,7 @@ begin
 end;
 {$ELSE}
 // No 3DNow at 64 bit: the same bytes, in Pascal (DelphiDoom.MathCore.PixelBatch)
-function R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
+class function TRendererMmx.R_BatchColorShade_AMD(const dest0: PByte; const numbytes: integer): boolean;
 begin
   // Issue #40: as at 32 bit, only on a processor with 3DNow. pavgusb rounds the half up, the plain code of
   // the caller rounds it down: on the same machine the two programs must shade the screen alike (a

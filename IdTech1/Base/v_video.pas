@@ -2896,7 +2896,7 @@ begin
 {$IFNDEF OPENGL}(videomode = vm32bit) and
 {$ENDIF} (AScn = SCN_FG) then
   begin
-    if R_BatchColorShade_AMD(LSrc, LCnt) then
+    if TRendererMmx.R_BatchColorShade_AMD(LSrc, LCnt) then
       exit;
 
     TVideoScreenOps.Shade32(System.PByte(LSrc), LCnt);
@@ -3216,7 +3216,7 @@ var
   LSwidth: integer;
   LTrans: Ptrans8table_t;
 begin
-  LTrans := R_GetTransparency8table;
+  LTrans := TRendererTrans8.R_GetTransparency8table;
   LSwidth := TVideoRoutines.V_GetScreenWidth(AScrn);
   if not TVideoRoutines.V_NeedsPreserve(AScrn, SCN_320x200, APreserve) then
   begin

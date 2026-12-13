@@ -502,7 +502,7 @@ begin
           end
           else
           begin
-            if not R_BatchColorAdd32_MMX(plw, pal_color, columnsize) then
+            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, pal_color, columnsize) then
             begin
               {$UNDEF USEGAMMA}
               {$DEFINE TRANSPARENCYNEEDED}
