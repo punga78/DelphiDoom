@@ -1091,33 +1091,27 @@ begin
 end;
 
 procedure V_CopyRect(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
-    ADesty: integer; ADestscrn: integer; APreserve: boolean);
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; APreserve: boolean);
 begin
   TVideoRoutines.V_CopyRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
 end;
 
 procedure V_CopyAddRect(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
-    ADesty: integer; ADestscrn: integer; APreserve: boolean; AAddfactor: fixed_t);
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; APreserve: boolean; AAddfactor: fixed_t);
 begin
-  TVideoRoutines.V_CopyAddRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve,
-    AAddfactor);
+  TVideoRoutines.V_CopyAddRect(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve, AAddfactor);
 end;
 
 procedure V_CopyRectTransparent(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
-    ADesty: integer; ADestscrn: integer; APreserve: boolean);
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; APreserve: boolean);
 begin
   TVideoRoutines.V_CopyRectTransparent(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, APreserve);
 end;
 
 procedure V_CopyRectTransparentEx(
-  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer;
-    ADesty: integer; ADestscrn: integer; ADestw: integer; ADesth: integer);
+  ASrcx: integer; ASrcy: integer; ASrcscrn: integer; AWidth: integer; AHeight: integer; ADestx: integer; ADesty: integer; ADestscrn: integer; ADestw: integer; ADesth: integer);
 begin
-  TVideoRoutines.V_CopyRectTransparentEx(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, ADestw,
-    ADesth);
+  TVideoRoutines.V_CopyRectTransparentEx(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestscrn, ADestw, ADesth);
 end;
 
 procedure V_CopyScreenTransparent(
@@ -1311,8 +1305,8 @@ begin
   Result := TVideoRoutines.V_ShrinkFlatTo64x64(AFin, ASz, AFout);
 end;
 
-procedure V_ScaleBuffer8(var AData: pointer; const ASourceWidth, ASourceHeight: integer;
-  const AWidth, AHeight: integer);
+procedure V_ScaleBuffer8(
+  var AData: pointer; const ASourceWidth, ASourceHeight: integer; const AWidth, AHeight: integer);
 begin
   TVideoRoutines.V_ScaleBuffer8(AData, ASourceWidth, ASourceHeight, AWidth, AHeight);
 end;
@@ -1334,8 +1328,7 @@ begin
 end;
 
 function V_FindAproxColorIndexExcluding(
-  const APal: PLongWordArray; const AC: LongWord; const AStart: integer; const AFinish: integer;
-    const AExclude: integer): integer;
+  const APal: PLongWordArray; const AC: LongWord; const AStart: integer; const AFinish: integer; const AExclude: integer): integer;
 begin
   Result := TVideoRoutines.V_FindAproxColorIndexExcluding(APal, AC, AStart, AFinish, AExclude);
 end;
