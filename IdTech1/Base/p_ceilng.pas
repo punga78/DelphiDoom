@@ -128,7 +128,7 @@ begin
   for i := 0 to TTickRoutines.P_World.ActiveCeilings.Capacity - 1 do
     if Pceiling_t(TTickRoutines.P_World.ActiveCeilings[i]) = c then
     begin
-      CeilingAttach(Pceiling_t(TTickRoutines.P_World.ActiveCeilings[i]).sector, nil);
+      TCeilingThinkerRoutines.CeilingAttach(Pceiling_t(TTickRoutines.P_World.ActiveCeilings[i]).sector, nil);
       TTickRoutines.P_RemoveThinker(@Pceiling_t(TTickRoutines.P_World.ActiveCeilings[i]).thinker);
       TTickRoutines.P_World.ActiveCeilings.Release(i);
       exit;
@@ -198,14 +198,14 @@ begin
   else
     moved := TPlaneMoveResult.Ok;
 
-  CeilingLoadState(ceiling, state);
-  actions := TCeilingMachine.AfterMove(CeilingKindOf(ceiling._type), state, moved,
+  TCeilingThinkerRoutines.CeilingLoadState(ceiling, state);
+  actions := TCeilingMachine.AfterMove(TCeilingThinkerRoutines.CeilingKindOf(ceiling._type), state, moved,
     TTickState.LevelTime and 7 = 0);
-  CeilingStoreState(ceiling, state);
+  TCeilingThinkerRoutines.CeilingStoreState(ceiling, state);
 
   if actions <> [] then
   begin
-    CeilingApply(ceiling, actions);
+    TCeilingThinkerRoutines.CeilingApply(ceiling, actions);
     if TCeilingAction.Remove in actions then
       TCeilingRoutines.P_RemoveActiveCeiling(ceiling);
   end;
@@ -228,7 +228,7 @@ var
   spawn: TCeilingSpawn;
 begin
   secnum := -1;
-  kind := CeilingKindOf(_type);
+  kind := TCeilingThinkerRoutines.CeilingKindOf(_type);
   profile := CeilingProfile;
 
   // Reactivate in-stasis ceilings...for certain types.
@@ -249,14 +249,14 @@ begin
       break;
 
     sec := @sectors[secnum];
-    if CeilingSectorBusy(sec) then
+    if TCeilingThinkerRoutines.CeilingSectorBusy(sec) then
       continue;
 
     // new door thinker
     result := 1;
     ceiling := Z_Malloc(SizeOf(ceiling_t), PU_LEVSPEC, nil);
     TTickRoutines.P_AddThinker(@ceiling.thinker);
-    CeilingAttach(sec, ceiling);
+    TCeilingThinkerRoutines.CeilingAttach(sec, ceiling);
     ceiling.thinker._function.acp1 := @T_MoveCeiling;
     ceiling.sector := sec;
     ceiling.crush := false;
