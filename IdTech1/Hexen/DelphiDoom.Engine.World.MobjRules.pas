@@ -434,7 +434,7 @@ begin
     Ord(MT_SGSHARD9),
     Ord(MT_SGSHARD0):
       begin
-        mo.momz := FixedMul(mo.momz, -19661);
+        mo.momz := TEngineFixedRoutines.FixedMul(mo.momz, -19661);
         if (mo.momz < FRACUNIT div 2) and (mo.momz > -FRACUNIT div 2) then
         begin
           TMobjBaseRoutines.P_SetMobjState(mo, S_NULL);
@@ -443,7 +443,7 @@ begin
       end;
 
   else
-    mo.momz := FixedMul(mo.momz, -45875);
+    mo.momz := TEngineFixedRoutines.FixedMul(mo.momz, -45875);
   end;
 
   mo.momx := 2 * mo.momx div 3;
@@ -498,7 +498,7 @@ begin
     end
     else
     begin
-      damage := FixedInt((mom - (23 * FRACUNIT)) * 6);
+      damage := TEngineFixedRoutines.FixedInt((mom - (23 * FRACUNIT)) * 6);
     end;
   end;
   TInteractionRoutines.P_DamageMobj(mo, nil, nil, damage);
@@ -653,7 +653,7 @@ begin
           pl.deltaviewheight := _SHR3(mo.momz);
           // JVAL: 20211101 - Crouch
           if G_PlayingEngineVersion >= VERSION207 then
-            pl.deltaviewheight := FixedMul(pl.deltaviewheight, FixedDiv(mo.height, mo.info.height));
+            pl.deltaviewheight := TEngineFixedRoutines.FixedMul(pl.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
           if mo.momz < -23 * FRACUNIT then
           begin
             TInterRoutines.P_FallingDamage(mo.player);
@@ -881,7 +881,7 @@ begin
 
       if changexy then
       begin
-        if (mobj._type = Ord(MT_MWAND_MISSILE)) and (P_Random < 128) then
+        if (mobj._type = Ord(MT_MWAND_MISSILE)) and (TEngineRandomRoutines.P_Random < 128) then
         begin
           z := mobj.z - 8 * FRACUNIT;
           if z < mobj.floorz then
@@ -1027,7 +1027,7 @@ begin
 
   if randomclass and (TGameSession.DeathMatch <> 0) then
   begin
-    p._class := Pclass_t(P_Random mod 3);
+    p._class := Pclass_t(TEngineRandomRoutines.P_Random mod 3);
     if p._class = PlayerClass[mthing._type - 1] then
     begin
       p._class := Pclass_t((Ord(p._class) + 1) mod 3);
@@ -1430,7 +1430,7 @@ begin
   result.args[4] := mthing.arg5;
   if (result.flags2 and MF2_FLOATBOB <> 0) or (result.flags_ex and MF_EX_FLOATBOB <> 0) then
   begin // Seed random starting index for bobbing motion
-    result.health := P_Random;
+    result.health := TEngineRandomRoutines.P_Random;
     result.special1 := mthing.height * FRACUNIT;
   end;
 
@@ -1438,7 +1438,7 @@ begin
     TMobjParamRoutines.P_SetMobjCustomParam(result, S_MUSINFO_PARAM, musinfoparam);
 
   if result.tics > 0 then
-    result.tics := 1 + (P_Random mod result.tics);
+    result.tics := 1 + (TEngineRandomRoutines.P_Random mod result.tics);
   if result.flags and MF_COUNTKILL <> 0 then
   begin
     // Quantize angle to 45 degree increments
@@ -1642,7 +1642,7 @@ class procedure TMobjGameRules.SpawnPuff(x, y, z: fixed_t);
 var
   puff: Pmobj_t;
 begin
-  z := z + (P_Random - P_Random) * 1024;
+  z := z + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
   puff := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(PuffType));
   if (TMapAim.LineTarget <> nil) and (puff.info.seesound <> 0) then
   begin // Hit thing sound
@@ -1676,8 +1676,8 @@ begin
     R_SetMobjBloodTranslation(mo, originator.bloodcolor);
 
   mo.target := originator;
-  mo.momx := (P_Random - P_Random) * 1024;
-  mo.momy := (P_Random - P_Random) * 1024;
+  mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
+  mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
   mo.momz := 3 * FRACUNIT;
 end;
 
@@ -1692,8 +1692,8 @@ var
   LX, LY: fixed_t;
 begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-  LY := y + _SHL(P_Random - 128, 11);
-  LX := x + _SHL(P_Random - 128, 11);
+  LY := y + _SHL(TEngineRandomRoutines.P_Random - 128, 11);
+  LX := x + _SHL(TEngineRandomRoutines.P_Random - 128, 11);
   mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, z, Ord(MT_AXEBLOOD));
 
   if originator.bloodcolor <> 0 then
@@ -1712,13 +1712,13 @@ var
   th: Pmobj_t;
   x, y, z: fixed_t;
 begin
-  x := mo.x + (P_Random - P_Random) * 4096;
-  y := mo.y + (P_Random - P_Random) * 4096;
-  z := mo.z + (P_Random - P_Random) * 4096;
+  x := mo.x + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 4096;
+  y := mo.y + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 4096;
+  z := mo.z + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 4096;
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD));
   th.momx := mo.momx div 2;
   th.momy := mo.momy div 2;
-  th.tics := th.tics + P_Random mod 3;
+  th.tics := th.tics + TEngineRandomRoutines.P_Random mod 3;
 end;
 
 const
@@ -1787,9 +1787,9 @@ begin
         begin
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASH));
           mo.target := thing;
-          mo.momx := (P_Random - P_Random) * 256;
-          mo.momy := (P_Random - P_Random) * 256;
-          mo.momz := 2 * FRACUNIT + P_Random * 256;
+          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momz := 2 * FRACUNIT + TEngineRandomRoutines.P_Random * 256;
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SPLASHBASE));
           if thing.player <> nil then
             TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
@@ -1809,7 +1809,7 @@ begin
         else
         begin
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASMOKE));
-          mo.momz := FRACUNIT + P_Random * 128;
+          mo.momz := FRACUNIT + TEngineRandomRoutines.P_Random * 128;
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_LAVASPLASH));
           if thing.player <> nil then
             TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
@@ -1832,9 +1832,9 @@ begin
         begin
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGECHUNK));
           mo.target := thing;
-          mo.momx := (P_Random - P_Random) * 256;
-          mo.momy := (P_Random - P_Random) * 256;
-          mo.momz := FRACUNIT + (P_Random * 256);
+          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, ONFLOORZ, Ord(MT_SLUDGESPLASH));
           if thing.player <> nil then
             TEnemyBaseRoutines.P_NoiseAlert(thing, thing);
@@ -1902,12 +1902,12 @@ begin
     an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
     begin // Invisible target
-      an := an + _SHLW(P_Random - P_Random, 21);
+      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     end;
     th.angle := an;
     an := an shr ANGLETOFINESHIFT;
-    th.momx := FixedMul(th.info.speed, finecosine[an]);
-    th.momy := FixedMul(th.info.speed, finesine[an]);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
     dist := TMapUtilRoutines.P_AproxDistance(dest.x - source.x, dest.y - source.y);
     if th.info.speed = 0 then
       dist := 1
@@ -1974,13 +1974,13 @@ begin
   an := TRendererMain.R_PointToAngle2(source.x, source.y, dest.x, dest.y);
   if dest.flags and MF_SHADOW <> 0 then
   begin // Invisible target
-    an := an + _SHLW(P_Random - P_Random, 21);
+    an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
   end;
 
   th.angle := an;
   an := an shr ANGLETOFINESHIFT;
-  th.momx := FixedMul(th.info.speed, finecosine[an]);
-  th.momy := FixedMul(th.info.speed, finesine[an]);
+  th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
+  th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - source.x, dest.y - source.y);
   if th.info.speed = 0 then
     dist := 1
@@ -2044,8 +2044,8 @@ begin
     mo.target := source; // Originator
     mo.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    mo.momx := FixedMul(mo.info.speed, finecosine[angle]);
-    mo.momy := FixedMul(mo.info.speed, finesine[angle]);
+    mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[angle]);
+    mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[angle]);
     mo.momz := momz;
     if TMobjBaseRoutines.P_CheckMissileSpawn(mo) then
       result := mo
@@ -2079,8 +2079,8 @@ begin
     mo.target := source; // Originator
     mo.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    mo.momx := FixedMul(speed, finecosine[angle]);
-    mo.momy := FixedMul(speed, finesine[angle]);
+    mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
+    mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
     mo.momz := momz;
     if TMobjBaseRoutines.P_CheckMissileSpawn(mo) then
       result := mo
@@ -2163,9 +2163,9 @@ begin
 //    A_SeeSound(MissileMobj, MissileMobj); JVAL SOS
     MissileMobj.target := source;
     MissileMobj.angle := an;
-    MissileMobj.momx := FixedMul(MissileMobj.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
-    MissileMobj.momy := FixedMul(MissileMobj.info.speed, finesine[an shr ANGLETOFINESHIFT]);
-    MissileMobj.momz := FixedMul(MissileMobj.info.speed, slope);
+    MissileMobj.momx := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
+    MissileMobj.momy := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, finesine[an shr ANGLETOFINESHIFT]);
+    MissileMobj.momz := TEngineFixedRoutines.FixedMul(MissileMobj.info.speed, slope);
     if (MissileMobj._type = Ord(MT_MWAND_MISSILE)) or (MissileMobj._type = Ord(MT_CFLAME_MISSILE)) then
     begin // Ultra-fast ripper spawning missile
       MissileMobj.x := MissileMobj.x + _SHR3(MissileMobj.momx);
@@ -2236,9 +2236,9 @@ begin
 
     th.target := source;
     th.angle := an;
-    th.momx := FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
-    th.momy := FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
-    th.momz := FixedMul(th.info.speed, slope);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
+    th.momz := TEngineFixedRoutines.FixedMul(th.info.speed, slope);
     if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
     else
@@ -2295,9 +2295,9 @@ begin
 //  end;
     th.target := source;
     th.angle := an;
-    th.momx := FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
-    th.momy := FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
-    th.momz := FixedMul(th.info.speed, slope);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an shr ANGLETOFINESHIFT]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an shr ANGLETOFINESHIFT]);
+    th.momz := TEngineFixedRoutines.FixedMul(th.info.speed, slope);
     if TMobjBaseRoutines.P_CheckMissileSpawn(th) then
       result := th
     else
@@ -2328,12 +2328,12 @@ begin
     an := TRendererMain.R_PointToAngle2(x, y, dest.x, dest.y);
     if dest.flags and MF_SHADOW <> 0 then
     begin // Invisible target
-      an := an + _SHLW(P_Random - P_Random, 21);
+      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     end;
     th.angle := an;
     an := an shr ANGLETOFINESHIFT;
-    th.momx := FixedMul(th.info.speed, finecosine[an]);
-    th.momy := FixedMul(th.info.speed, finesine[an]);
+    th.momx := TEngineFixedRoutines.FixedMul(th.info.speed, finecosine[an]);
+    th.momy := TEngineFixedRoutines.FixedMul(th.info.speed, finesine[an]);
     dist := TMapUtilRoutines.P_AproxDistance(dest.x - x, dest.y - y);
     if th.info.speed = 0 then
       dist := 1
@@ -2618,15 +2618,15 @@ begin
           ((BlockingMobj.player = nil) and
            (BlockingMobj.flags and MF_COUNTKILL = 0)) then
         begin
-          rnd := P_Random;
+          rnd := TEngineRandomRoutines.P_Random;
           angle := TRendererMain.R_PointToAngle2(BlockingMobj.x, BlockingMobj.y, mo.x, mo.y) +
                        ANG1 * ((rnd mod 16) - 8);
           speed := TMapUtilRoutines.P_AproxDistance(mo.momx, mo.momy);
-          speed := FixedMul(speed, 3 * FRACUNIT div 4);
+          speed := TEngineFixedRoutines.FixedMul(speed, 3 * FRACUNIT div 4);
           mo.angle := angle;
           angle := angle shr ANGLETOFINESHIFT;
-          mo.momx := FixedMul(speed, finecosine[angle]);
-          mo.momy := FixedMul(speed, finesine[angle]);
+          mo.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[angle]);
+          mo.momy := TEngineFixedRoutines.FixedMul(speed, finesine[angle]);
           TMobjSoundRoutines.A_SeeSound(mo, mo);
           begin
             result := true;
@@ -2692,7 +2692,7 @@ begin
         Ord(MT_SORCBOSS):
           begin
             // Deflection
-            if P_Random < 128 then
+            if TEngineRandomRoutines.P_Random < 128 then
               angle := angle + ANG45
             else
               angle := angle - ANG45;
@@ -2700,7 +2700,7 @@ begin
       else
         begin
           // Reflection
-          rnd := P_Random;
+          rnd := TEngineRandomRoutines.P_Random;
           angle := angle + ANG1 * ((rnd mod 16) - 8);
         end;
       end;
@@ -2710,8 +2710,8 @@ begin
         // Reflect the missile along angle
         mo.angle := angle;
         angle := angle shr ANGLETOFINESHIFT;
-        mo.momx := FixedMul(_SHR1(mo.info.speed), finecosine[angle]);
-        mo.momy := FixedMul(_SHR1(mo.info.speed), finesine[angle]);
+        mo.momx := TEngineFixedRoutines.FixedMul(_SHR1(mo.info.speed), finecosine[angle]);
+        mo.momy := TEngineFixedRoutines.FixedMul(_SHR1(mo.info.speed), finesine[angle]);
         if mo.flags2 and MF2_SEEKERMISSILE <> 0 then
         begin
           mo.special1 := NativeInt(mo.target);
@@ -2770,18 +2770,18 @@ begin
   if (mo.flags2 and MF2_FLY <> 0) and (mo.z >= mo.floorz) and
      (mo.flags2 and MF2_ONMOBJ = 0) then
   begin
-    mo.momx := FixedMul(mo.momx, FRICTION_FLY);
-    mo.momy := FixedMul(mo.momy, FRICTION_FLY);
+    mo.momx := TEngineFixedRoutines.FixedMul(mo.momx, FRICTION_FLY);
+    mo.momy := TEngineFixedRoutines.FixedMul(mo.momy, FRICTION_FLY);
   end
   else if TMobjBaseRoutines.P_GetThingFloorType(mo) = FLOOR_ICE then
   begin
-    mo.momx := FixedMul(mo.momx, FRICTION_LOW);
-    mo.momy := FixedMul(mo.momy, FRICTION_LOW);
+    mo.momx := TEngineFixedRoutines.FixedMul(mo.momx, FRICTION_LOW);
+    mo.momy := TEngineFixedRoutines.FixedMul(mo.momy, FRICTION_LOW);
   end
   else
   begin
-    mo.momx := FixedMul(mo.momx, mo.friction);
-    mo.momy := FixedMul(mo.momy, mo.friction);
+    mo.momx := TEngineFixedRoutines.FixedMul(mo.momx, mo.friction);
+    mo.momy := TEngineFixedRoutines.FixedMul(mo.momy, mo.friction);
   end;
 end;
 
@@ -2915,7 +2915,7 @@ end;
 
 class function TMobjGameRules.RandomFloatHeight(space: fixed_t): fixed_t;
 begin
-  result := _SHR8(space * P_Random);
+  result := _SHR8(space * TEngineRandomRoutines.P_Random);
 end;
 
 class function TMobjGameRules.SpawnZIsHeight(mobj: Pmobj_t): boolean;

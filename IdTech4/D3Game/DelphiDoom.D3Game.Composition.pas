@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
   DelphiDoom.D3Game.GravityCVar.Intf,
-  DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf;
+  DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation;
 
 type
   /// <summary>
@@ -58,6 +58,9 @@ type
     FCollisionModels: ID3CollisionModels;
     FFxDecls: ID3FxDecls;
     FGame: TD3GameLocal;
+    // the class reference is for Attach and Detach, the interface keeps the object alive
+    FAnimation: TD3Animation;
+    FAnimationRef: IInterface;
     FRunner: ID3GameRunner;
     FCommands: ID3SessionCommandSource;
     FLoader: ID3MapLoader;
@@ -107,7 +110,8 @@ uses
   DelphiDoom.D3Game.SysGameEvents, DelphiDoom.D3Game.DeclSoundShaders,
   DelphiDoom.D3Game.FuncEmitter, DelphiDoom.D3Game.FuncSplat,
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
-  DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes;
+  DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
+  DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -121,6 +125,9 @@ var
   LPrinter: ID3GamePrinter;
 begin
   inherited Create;
+  // the declarations of the models are made when the folders are read: their reader comes first
+  FAnimation := TD3Animation.Create(AManager, AFiles, ALog);
+  FAnimationRef := FAnimation as IInterface;
   RegisterDecls(AManager.GetRegistry);
   LPrinter := TD3GameLogPrinter.Create(ALog);
 
@@ -154,6 +161,9 @@ begin
   FClasses.Free;
   FBridge.Free;
   FEvents.Free;
+  // the declaration manager keeps the object: what it holds is released here
+  if Assigned(FAnimation) then
+    FAnimation.Detach;
   FClip.Free;
   // the models point to the materials of the catalog: the manager goes first (the loader of the models holds it too)
   FCollisionModels := nil;
@@ -166,13 +176,16 @@ begin
 end;
 
 procedure TD3GameComposition.RegisterDecls(const ARegistry: IDeclRegistry);
+var
+  LParsers: ID3ModelDefParsers;
 begin
-  // idGameLocal::Init: the types before the folders, the folders are read at once. idDeclModelDef (md5 and anims) is
-  // not ported: a model keeps its text only; the export declarations are skipped by the reader of the files
+  // idGameLocal::Init: the types before the folders, the folders are read at once; the export declarations are
+  // skipped by the reader of the files
+  LParsers := FAnimation;
   ARegistry.RegisterDeclType('model', DECL_MODELDEF,
     function: IDecl
     begin
-      Result := TDecl.Create;
+      Result := TD3DeclModelDef.Create(LParsers);
     end);
   ARegistry.RegisterDeclType('export', DECL_MODELEXPORT,
     function: IDecl
@@ -216,6 +229,7 @@ begin
   FBridge := TD3ScriptBridge.Create(FMachine);
   FClip := TD3Clip.Create(FCollision, nil, APrinter);
   FClip.CollisionModels := FCollisionModels;
+  FAnimation.Attach(FMachine);
 
   LServices := Default(TD3GameServices);
   LServices.Printer := APrinter;
@@ -271,6 +285,7 @@ begin
   TD3EntityFx.Declare(FClasses, FEvents, FGame, FFxDecls);
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
+  TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

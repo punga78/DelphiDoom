@@ -328,14 +328,14 @@ begin
   for LIndex := 0 to ANum_hit_smokes - 1 do
   begin
     // one random number for each statement: the order must not depend on the compiler
-    LRnd := Sys_Random;
+    LRnd := TEngineRandomRoutines.Sys_Random;
     LDist := APmo.radius + LRnd * 1024;
-    LX := APmo.x + FixedMul(LDist, finecosine[LAn shr ANGLETOFINESHIFT]);
-    LY := APmo.y + FixedMul(LDist, finesine[LAn shr ANGLETOFINESHIFT]);
+    LX := APmo.x + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn shr ANGLETOFINESHIFT]);
+    LY := APmo.y + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn shr ANGLETOFINESHIFT]);
     LSec := TRendererMain.R_PointInSubsector(LX, LY).sector;
     if LSec = LPsec then
     begin
-      LRnd := Sys_Random;
+      LRnd := TEngineRandomRoutines.Sys_Random;
       if ADir < 0 then
       begin
         LZ := TSlopeRoutines.P_FloorHeight(LSec, LX, LY) + 4 * FRACUNIT;
@@ -346,14 +346,14 @@ begin
         LZ := TSlopeRoutines.P_CeilingHeight(LSec, LX, LY) - 4 * FRACUNIT;
         LMomz := -FRACUNIT div 2 - LRnd * 64;
       end;
-      if Sys_Random < 128 then
+      if TEngineRandomRoutines.Sys_Random < 128 then
         LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, id_hitsmoke1)
       else
         LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, id_hitsmoke2);
-      LRnd := Sys_Random;
+      LRnd := TEngineRandomRoutines.Sys_Random;
       LDist := LRnd * 64;
-      LMo.momx := AVelx + FixedMul(LDist, finecosine[LAn1 shr ANGLETOFINESHIFT]);
-      LMo.momy := AVely + FixedMul(LDist, finesine[LAn1 shr ANGLETOFINESHIFT]);
+      LMo.momx := AVelx + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn1 shr ANGLETOFINESHIFT]);
+      LMo.momy := AVely + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn1 shr ANGLETOFINESHIFT]);
       LMo.momz := LMomz;
     end;
     LAn1 := LAn1 + ANGLE_MAX div LongWord(ANum_hit_smokes);
@@ -580,7 +580,7 @@ begin
     LLast.planehittics := 0;
   end;
 
-  LGate := Sys_Random;
+  LGate := TEngineRandomRoutines.Sys_Random;
   LImpact := TRadixCraftImpactRules.WallHit(LLast.planehittics, false,
     RX_InRadixSector(Psubsector_t(LPmo.subsector).sector), LGate);
   inc(radixwallhits[LPnum], LImpact.Penalty);
@@ -592,25 +592,25 @@ begin
   if (id_hitsmoke1 < 0) or (id_hitsmoke2 < 0) then
     exit;
 
-  LKind := Sys_Random;
+  LKind := TEngineRandomRoutines.Sys_Random;
   if LKind < 128 then
     LSmokeid := id_hitsmoke1
   else
     LSmokeid := id_hitsmoke2;
-  LHeightrnd := Sys_Random;
+  LHeightrnd := TEngineRandomRoutines.Sys_Random;
   LMo := TMobjBaseRoutines.P_SpawnMobj(LPmo.x div 2 + ATryx div 2, LPmo.y div 2 + ATryy div 2,
     LPmo.z + (LPmo.height div 256 * LHeightrnd), LSmokeid);
   LVelx := LPmo.x - LLast.x;
   LVely := LPmo.y - LLast.y;
   LVelz := LPmo.z - LLast.z;
-  LFirst := Sys_Random;
-  LSecond := Sys_Random;
+  LFirst := TEngineRandomRoutines.Sys_Random;
+  LSecond := TEngineRandomRoutines.Sys_Random;
   LMo.momx := LVelx + (LFirst - LSecond) * 64;
-  LFirst := Sys_Random;
-  LSecond := Sys_Random;
+  LFirst := TEngineRandomRoutines.Sys_Random;
+  LSecond := TEngineRandomRoutines.Sys_Random;
   LMo.momy := LVely + (LFirst - LSecond) * 64;
-  LFirst := Sys_Random;
-  LSecond := Sys_Random;
+  LFirst := TEngineRandomRoutines.Sys_Random;
+  LSecond := TEngineRandomRoutines.Sys_Random;
   LMo.momz := LVelz + (LFirst - LSecond) * 64;
 end;
 

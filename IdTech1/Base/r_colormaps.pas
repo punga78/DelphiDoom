@@ -225,7 +225,7 @@ begin
   numcustomcolormaps := Length(LLumps);
   if numcustomcolormaps > 0 then
   begin
-    R_InitNonUniformDiherFactor;
+    TRendererDiher.R_InitNonUniformDiherFactor;
 
     // JVAL: Read default palette
     SetLength(LColors, 256);
@@ -253,13 +253,11 @@ begin
       for LEntry := 0 to 255 do
         customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
 {$IFDEF OPENGL}
-      R_GetColormapFogColors(customcolormaps[LIndex].fog_r,
-                             customcolormaps[LIndex].fog_g,
-                             customcolormaps[LIndex].fog_b,
-                             customcolormaps[LIndex].fog_density,
-                             @customcolormaps[LIndex].basepal);
+      TRendererDiher.R_GetColormapFogColors(customcolormaps[LIndex].fog_r,
+        customcolormaps[LIndex].fog_g, customcolormaps[LIndex].fog_b, customcolormaps[LIndex].fog_density,
+        @customcolormaps[LIndex].basepal);
 {$ELSE}
-      R_CreateDiherTable(@customcolormaps[LIndex].dihertable, @customcolormaps[LIndex].basepal);
+      TRendererDiher.R_CreateDiherTable(@customcolormaps[LIndex].dihertable, @customcolormaps[LIndex].basepal);
 {$ENDIF}
     end;
   end;

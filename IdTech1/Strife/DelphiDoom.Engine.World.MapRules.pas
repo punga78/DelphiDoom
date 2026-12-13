@@ -713,7 +713,7 @@ begin
     // mbf21: ripper projectile
     if TMapCheck.Thing.flags4_ex and MF4_EX_RIP <> 0 then
     begin
-      damage := ((P_Random and 3) + 2) * TMapCheck.Thing.info.damage;
+      damage := ((TEngineRandomRoutines.P_Random and 3) + 2) * TMapCheck.Thing.info.damage;
       if (thing.flags and MF_NOBLOOD = 0) and
          (thing.flags_ex and MF_EX_INVULNERABLE = 0) then
       begin
@@ -742,10 +742,10 @@ begin
     if TMapCheck.Thing.flags3_ex and MF3_EX_ABSOLUTEDAMAGE <> 0 then
       damage := TMapCheck.Thing.info.damage
     else if TMapCheck.Thing.flags3_ex and MF3_EX_DOOMDAMAGE <> 0 then
-      damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.info.damage
+      damage := ((TEngineRandomRoutines.P_Random mod 8) + 1) * TMapCheck.Thing.info.damage
     else
     // haleyjd 09/01/10: [STRIFE] Modified missile damage formula
-      damage := ((P_Random and 3) + 1) * TMapCheck.Thing.info.damage;
+      damage := ((TEngineRandomRoutines.P_Random and 3) + 1) * TMapCheck.Thing.info.damage;
     TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
     // don't traverse any more
@@ -936,8 +936,8 @@ begin
   else
     mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD_DEATH));
 
-  mo.momx := _SHL(P_Random - P_Random, 12);
-  mo.momy := _SHL(P_Random - P_Random, 12);
+  mo.momx := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+  mo.momy := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
 end;
 
 //==============================================================================
@@ -999,17 +999,17 @@ begin
 
   if internalblockmapformat then
   begin
-    xl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    xh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-    yl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    yh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    xl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    xh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    yl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    yh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    xl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    xh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    yl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    yh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
   end;
 
   for bx := xl to xh do

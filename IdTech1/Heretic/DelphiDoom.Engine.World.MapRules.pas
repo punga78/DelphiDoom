@@ -626,7 +626,7 @@ begin
   // check for skulls slamming into things
   if TMapCheck.Thing.flags and MF_SKULLFLY <> 0 then
   begin
-    damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.info.damage;
+    damage := ((TEngineRandomRoutines.P_Random mod 8) + 1) * TMapCheck.Thing.info.damage;
     TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
 
     TMapCheck.Thing.flags := TMapCheck.Thing.flags and not MF_SKULLFLY;
@@ -727,7 +727,7 @@ begin
       else
         TSoundRoutines.S_StartSound(TMapCheck.Thing, Ord(sfx_ripslop));
 
-      damage := ((P_Random and 3) + 2) * TMapCheck.Thing.damage;
+      damage := ((TEngineRandomRoutines.P_Random and 3) + 2) * TMapCheck.Thing.damage;
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
 
       TMapBaseRoutines.P_PushByContact(thing);
@@ -742,12 +742,12 @@ begin
     if TMapCheck.Thing.flags3_ex and MF3_EX_ABSOLUTEDAMAGE <> 0 then
       damage := TMapCheck.Thing.info.damage
     else if TMapCheck.Thing.flags3_ex and MF3_EX_STRIFEDAMAGE <> 0 then
-      damage := ((P_Random mod 4) + 1) * TMapCheck.Thing.info.damage
+      damage := ((TEngineRandomRoutines.P_Random mod 4) + 1) * TMapCheck.Thing.info.damage
     else
-      damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.info.damage;
+      damage := ((TEngineRandomRoutines.P_Random mod 8) + 1) * TMapCheck.Thing.info.damage;
     if damage <> 0 then
     begin
-      if (thing.flags and MF_NOBLOOD = 0) and (P_Random < 192) then
+      if (thing.flags and MF_NOBLOOD = 0) and (TEngineRandomRoutines.P_Random < 192) then
         TMobjRoutines.P_BloodSplatter(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, thing);
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
     end;
@@ -874,8 +874,8 @@ begin
   // spray blood in a random direction
   mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 
-  mo.momx := _SHL(P_Random - P_Random, 12);
-  mo.momy := _SHL(P_Random - P_Random, 12);
+  mo.momx := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+  mo.momy := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
 end;
 
 end.

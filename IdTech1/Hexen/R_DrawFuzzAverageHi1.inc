@@ -1,5 +1,5 @@
 {$IFNDEF NO_INLINE_LOOPS}
-  while count >= 16 do
+  while LCount >= 16 do
   begin
     {$I R_DrawColumnFuzzHi_Loop1.inc}
     {$I R_DrawColumnFuzzHi_Loop1.inc}
@@ -17,19 +17,19 @@
     {$I R_DrawColumnFuzzHi_Loop1.inc}
     {$I R_DrawColumnFuzzHi_Loop1.inc}
     {$I R_DrawColumnFuzzHi_Loop1.inc}
-    count := count - 16;
+    LCount := LCount - 16;
   end;
-  while count >= 4 do
+  while LCount >= 4 do
   begin
     {$I R_DrawColumnFuzzHi_Loop1.inc}
     {$I R_DrawColumnFuzzHi_Loop1.inc}
     {$I R_DrawColumnFuzzHi_Loop1.inc}
     {$I R_DrawColumnFuzzHi_Loop1.inc}
-    count := count - 4;
+    LCount := LCount - 4;
   end;
 {$ENDIF}
 
-  for i := 0 to count do
+  for LIndex := 0 to LCount do
   begin
     {$I R_DrawColumnFuzzHi_Loop1.inc}
   end;

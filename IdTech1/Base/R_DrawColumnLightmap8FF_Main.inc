@@ -36,7 +36,7 @@
 
           if dfactor > 0 then
           begin
-            factor := FixedMulDiv256(dls, dfactor);
+            factor := TEngineFixedRoutines.FixedMulDiv256(dls, dfactor);
 
             if factor > 0 then
             begin

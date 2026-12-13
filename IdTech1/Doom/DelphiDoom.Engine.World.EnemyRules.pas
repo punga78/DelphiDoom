@@ -668,7 +668,7 @@ begin
   if actor.info.meleestate = 0 then
     dist := dist - 128 * FRACUNIT;  // no melee attack, so fire more
 
-  dist := FixedInt(dist);
+  dist := TEngineFixedRoutines.FixedInt(dist);
 
   if actor.flags4_ex and MF4_EX_SHORTMRANGE <> 0 then  // MT_VILE
     if dist > 14 * 64 then
@@ -709,7 +709,7 @@ begin
     if actor.info.minmissilechance < dist then
       dist := actor.info.minmissilechance;
 
-  if P_Random < dist then
+  if TEngineRandomRoutines.P_Random < dist then
     result := false
   else
     result := true;
@@ -845,7 +845,7 @@ begin
           result := true;
           exit;
         end;
-        if P_Random < 24 then
+        if TEngineRandomRoutines.P_Random < 24 then
         begin
           actor.target := nil;
           TCommonMovementActions.A_Wander(actor);
@@ -900,11 +900,11 @@ begin
       sfx_posit1,
       sfx_posit2,
       sfx_posit3:
-        sound := Ord(sfx_posit1) + P_Random mod 3;
+        sound := Ord(sfx_posit1) + TEngineRandomRoutines.P_Random mod 3;
 
       sfx_bgsit1,
       sfx_bgsit2:
-        sound := Ord(sfx_bgsit1) + P_Random mod 2;
+        sound := Ord(sfx_bgsit1) + TEngineRandomRoutines.P_Random mod 2;
     else
       sound := actor.info.seesound;
     end;
@@ -1045,10 +1045,10 @@ begin
       actor.momy := 0;
       dist := TMapUtilRoutines.P_AproxDistance(actor.x - actor.target.x, actor.y - actor.target.y);
       if dist < 64 * 10 * FRACUNIT then
-        if P_Random < 100 then
+        if TEngineRandomRoutines.P_Random < 100 then
         begin
           ang := TRendererMain.R_PointToAngle2(actor.x, actor.y, actor.target.x, actor.target.y);
-          if P_Random < 128 then
+          if TEngineRandomRoutines.P_Random < 128 then
             ang := ang + ANG90
           else
             ang := ang - ANG90;
@@ -1064,7 +1064,7 @@ begin
     Dec(actor.strafecount);
 
   // make active sound
-  if (actor.info.activesound <> 0) and (P_Random < 3) then
+  if (actor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
     TMobjSoundRoutines.A_ActiveSound(actor, actor);
 end;
 
@@ -1173,7 +1173,7 @@ begin
     TEnemyBaseRoutines.P_NewChaseDir(actor);
 
   // make active sound
-  if (actor.info.activesound <> 0) and (P_Random < 3) then
+  if (actor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
     TSoundRoutines.S_StartSound(actor, actor.info.activesound);
 end;
 
@@ -1209,8 +1209,8 @@ begin
   slope := TMapBaseRoutines.P_AimLineAttack(actor, angle, MISSILERANGE);
 
   TSoundRoutines.S_StartSound(actor, Ord(sfx_pistol));
-  angle := angle + _SHLW(P_Random - P_Random, 20);
-  damage := ((P_Random mod 5) + 1) * 3;
+  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+  damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
   TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 end;
 
@@ -1237,8 +1237,8 @@ begin
 
   for i := 0 to 2 do
   begin
-    angle := bangle + _SHLW(P_Random - P_Random, 20);
-    damage := ((P_Random mod 5) + 1) * 3;
+    angle := bangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+    damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
     TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
 end;
@@ -1264,8 +1264,8 @@ begin
 
   slope := TMapBaseRoutines.P_AimLineAttack(actor, bangle, MISSILERANGE);
 
-  angle := bangle + _SHLW(P_Random - P_Random, 20);
-  damage := ((P_Random mod 5) + 1) * 3;
+  angle := bangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+  damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
   TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
 end;
 
@@ -1279,7 +1279,7 @@ begin
   // keep firing unless target got out of sight
   TEnemyBaseRoutines.A_FaceTarget(actor);
 
-  if P_Random < 40 then
+  if TEngineRandomRoutines.P_Random < 40 then
     exit;
 
   if (actor.target = nil) or (actor.target.health <= 0) or
@@ -1297,7 +1297,7 @@ begin
   // keep firing unless target got out of sight
   TEnemyBaseRoutines.A_FaceTarget(actor);
 
-  if P_Random < 10 then
+  if TEngineRandomRoutines.P_Random < 10 then
     exit;
 
   if (actor.target = nil) or (actor.target.health <= 0) or
@@ -1337,7 +1337,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     TSoundRoutines.S_StartSound(actor, Ord(sfx_claw));
-    damage := (P_Random mod 8 + 1) * 3;
+    damage := (TEngineRandomRoutines.P_Random mod 8 + 1) * 3;
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
     exit;
   end;
@@ -1361,7 +1361,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    damage := ((P_Random mod 10) + 1) * 4;
+    damage := ((TEngineRandomRoutines.P_Random mod 10) + 1) * 4;
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
@@ -1381,7 +1381,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    damage := (P_Random mod 6 + 1) * 10;
+    damage := (TEngineRandomRoutines.P_Random mod 6 + 1) * 10;
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
     exit;
   end;
@@ -1419,7 +1419,7 @@ begin
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
     TSoundRoutines.S_StartSound(actor, Ord(sfx_claw));
-    damage := (P_Random mod 8 + 1) * 10;
+    damage := (TEngineRandomRoutines.P_Random mod 8 + 1) * 10;
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
     exit;
   end;
@@ -1482,7 +1482,7 @@ begin
                     actor.z, Ord(MT_SMOKE));
 
   th.momz := FRACUNIT;
-  th.tics := th.tics - P_Random and 3;
+  th.tics := th.tics - TEngineRandomRoutines.P_Random and 3;
   if th.tics < 1 then
     th.tics := 1;
 
@@ -1516,8 +1516,8 @@ begin
 {$ELSE}
   exact := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := FixedMul(actor.info.speed, finecosine[exact]);
-  actor.momy := FixedMul(actor.info.speed, finesine[exact]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[exact]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[exact]);
 
   // change slope
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
@@ -1564,7 +1564,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    damage := ((P_Random mod 10) + 1) * 6;
+    damage := ((TEngineRandomRoutines.P_Random mod 10) + 1) * 6;
     TSoundRoutines.S_StartSound(actor, Ord(sfx_skepch));
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
@@ -1656,17 +1656,17 @@ begin
 
     if internalblockmapformat then
     begin
-      xl := MapBlockIntX(int64(viletryx) - int64(bmaporgx) - MAXRADIUS * 2);
-      xh := MapBlockIntX(int64(viletryx) - int64(bmaporgx) + MAXRADIUS * 2);
-      yl := MapBlockIntY(int64(viletryy) - int64(bmaporgy) - MAXRADIUS * 2);
-      yh := MapBlockIntY(int64(viletryy) - int64(bmaporgy) + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockIntX(int64(viletryx) - int64(bmaporgx) - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockIntX(int64(viletryx) - int64(bmaporgx) + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockIntY(int64(viletryy) - int64(bmaporgy) - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockIntY(int64(viletryy) - int64(bmaporgy) + MAXRADIUS * 2);
     end
     else
     begin
-      xl := MapBlockInt(viletryx - bmaporgx - MAXRADIUS * 2);
-      xh := MapBlockInt(viletryx - bmaporgx + MAXRADIUS * 2);
-      yl := MapBlockInt(viletryy - bmaporgy - MAXRADIUS * 2);
-      yh := MapBlockInt(viletryy - bmaporgy + MAXRADIUS * 2);
+      xl := TEngineMapBlockRoutines.MapBlockInt(viletryx - bmaporgx - MAXRADIUS * 2);
+      xh := TEngineMapBlockRoutines.MapBlockInt(viletryx - bmaporgx + MAXRADIUS * 2);
+      yl := TEngineMapBlockRoutines.MapBlockInt(viletryy - bmaporgy - MAXRADIUS * 2);
+      yh := TEngineMapBlockRoutines.MapBlockInt(viletryy - bmaporgy + MAXRADIUS * 2);
     end;
 
     for bx := xl to xh do
@@ -1761,8 +1761,8 @@ begin
 {$ENDIF}
 
   TMapUtilRoutines.P_UnsetThingPosition(actor);
-  actor.x := dest.x + FixedMul(24 * FRACUNIT, finecosine[an]);
-  actor.y := dest.y + FixedMul(24 * FRACUNIT, finesine[an]);
+  actor.x := dest.x + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finecosine[an]);
+  actor.y := dest.y + TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finesine[an]);
   actor.z := dest.z;
   TMapUtilRoutines.P_SetThingPosition(actor);
 end;
@@ -1851,8 +1851,8 @@ begin
     exit;
 
   // move the fire between the vile and the player
-  fire.x := actor.target.x - FixedMul(24 * FRACUNIT, finecosine[an]);
-  fire.y := actor.target.y - FixedMul(24 * FRACUNIT, finesine[an]);
+  fire.x := actor.target.x - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finecosine[an]);
+  fire.y := actor.target.y - TEngineFixedRoutines.FixedMul(24 * FRACUNIT, finesine[an]);
   TMapBaseRoutines.P_RadiusAttack(fire, actor, 70);
 end;
 
@@ -1901,8 +1901,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
 end;
 
 //==============================================================================
@@ -1930,8 +1930,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
 end;
 
 //==============================================================================
@@ -1956,8 +1956,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
 
   mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_FATSHOT));
   if mo = nil then
@@ -1969,8 +1969,8 @@ begin
 {$ELSE}
   an := mo.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  mo.momx := FixedMul(mo.info.speed, finecosine[an]);
-  mo.momy := FixedMul(mo.info.speed, finesine[an]);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
 end;
 
 //
@@ -2004,8 +2004,8 @@ begin
 {$ELSE}
   an := actor.angle shr ANGLETOFINESHIFT;
 {$ENDIF}
-  actor.momx := FixedMul(SKULLSPEED, finecosine[an]);
-  actor.momy := FixedMul(SKULLSPEED, finesine[an]);
+  actor.momx := TEngineFixedRoutines.FixedMul(SKULLSPEED, finecosine[an]);
+  actor.momy := TEngineFixedRoutines.FixedMul(SKULLSPEED, finesine[an]);
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
   dist := dist div SKULLSPEED;
 
@@ -2059,8 +2059,8 @@ begin
   prestep := 4 * FRACUNIT +
              3 * (actor.info.radius + mobjinfo[Ord(MT_SKULL)].radius) div 2;
 
-  x := actor.x + FixedMul(prestep, finecosine[an]);
-  y := actor.y + FixedMul(prestep, finesine[an]);
+  x := actor.x + TEngineFixedRoutines.FixedMul(prestep, finecosine[an]);
+  y := actor.y + TEngineFixedRoutines.FixedMul(prestep, finesine[an]);
   z := actor.z + 8 * FRACUNIT;
 
   newmobj := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_SKULL));
@@ -2125,11 +2125,11 @@ begin
     Ord(sfx_podth1),
     Ord(sfx_podth2),
     Ord(sfx_podth3):
-      sound := Ord(sfx_podth1) + P_Random mod 3;
+      sound := Ord(sfx_podth1) + TEngineRandomRoutines.P_Random mod 3;
 
     Ord(sfx_bgdth1),
     Ord(sfx_bgdth2):
-      sound := Ord(sfx_bgdth1) + P_Random mod 2;
+      sound := Ord(sfx_bgdth1) + TEngineRandomRoutines.P_Random mod 2;
   else
     sound := actor.info.deathsound;
   end;
@@ -2582,13 +2582,13 @@ begin
   while x < mo.x + 320 * FRACUNIT do
   begin
     y := mo.y - 320 * FRACUNIT;
-    z := 128 + P_Random * 2 * FRACUNIT;
+    z := 128 + TEngineRandomRoutines.P_Random * 2 * FRACUNIT;
     th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
-    th.momz := P_Random * 512;
+    th.momz := TEngineRandomRoutines.P_Random * 512;
 
     TMobjBaseRoutines.P_SetMobjState(th, S_BRAINEXPLODE1);
 
-    th.tics := th.tics - (P_Random and 7);
+    th.tics := th.tics - (TEngineRandomRoutines.P_Random and 7);
     if th.tics < 1 then
       th.tics := 1;
     x := x + FRACUNIT * 8;
@@ -2609,15 +2609,15 @@ var
   z: integer;
   th: Pmobj_t;
 begin
-  x := mo.x + (P_Random - P_Random) * 2048;
+  x := mo.x + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 2048;
   y := mo.y;
-  z := 128 + P_Random * 2 * FRACUNIT;
+  z := 128 + TEngineRandomRoutines.P_Random * 2 * FRACUNIT;
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_ROCKET));
-  th.momz := P_Random * 512;
+  th.momz := TEngineRandomRoutines.P_Random * 512;
 
   TMobjBaseRoutines.P_SetMobjState(th, S_BRAINEXPLODE1);
 
-  th.tics := th.tics - (P_Random and 7);
+  th.tics := th.tics - (TEngineRandomRoutines.P_Random and 7);
   if th.tics < 1 then
     th.tics := 1;
 end;
@@ -2765,7 +2765,7 @@ begin
   TSoundRoutines.S_StartSound(fog, Ord(sfx_telept));
 
   // Randomly select monster to spawn.
-  r := P_Random;
+  r := TEngineRandomRoutines.P_Random;
 
   // Probability distribution (kind of :),
   // decreasing likelihood.
@@ -2977,7 +2977,7 @@ begin
   end;
 
   // make active sound
-  if (actor.info.activesound <> 0) and (P_Random < 3) then
+  if (actor.info.activesound <> 0) and (TEngineRandomRoutines.P_Random < 3) then
     TMobjSoundRoutines.A_ActiveSound(actor, actor);
 end;
 
@@ -3000,7 +3000,7 @@ class procedure TEnemyGameRules.BlurAim(actor: Pmobj_t);
 begin
   if actor.target.flags and MF_SHADOW <> 0 then
     if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      actor.angle := actor.angle + _SHLW(P_Random - P_Random, 21);
+      actor.angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
 end;
 
 //==============================================================================

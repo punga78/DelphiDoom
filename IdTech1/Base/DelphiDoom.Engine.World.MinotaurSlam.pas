@@ -55,12 +55,12 @@ var
 begin
   LAngle := TRendererMain.R_PointToAngle2(ASource.x, ASource.y, ATarget.x, ATarget.y);
   LAngle := LAngle shr ANGLETOFINESHIFT;
-  LThrust := 16 * FRACUNIT + (P_Random * 1024);
-  ATarget.momx := ATarget.momx + FixedMul(LThrust, finecosine[LAngle]);
-  ATarget.momy := ATarget.momy + FixedMul(LThrust, finesine[LAngle]);
-  TInteractionRoutines.P_DamageMobj(ATarget, nil, nil, HITDICE(TInterGameRules.MinotaurSlamDice));
+  LThrust := 16 * FRACUNIT + (TEngineRandomRoutines.P_Random * 1024);
+  ATarget.momx := ATarget.momx + TEngineFixedRoutines.FixedMul(LThrust, finecosine[LAngle]);
+  ATarget.momy := ATarget.momy + TEngineFixedRoutines.FixedMul(LThrust, finesine[LAngle]);
+  TInteractionRoutines.P_DamageMobj(ATarget, nil, nil, TEngineMapBlockRoutines.HITDICE(TInterGameRules.MinotaurSlamDice));
   if Assigned(ATarget.player) then
-    ATarget.reactiontime := 14 + (P_Random and 7);
+    ATarget.reactiontime := 14 + (TEngineRandomRoutines.P_Random and 7);
 end;
 
 end.

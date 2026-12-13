@@ -1,0 +1,145 @@
+{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Quake III program - the sound of the client                     }
+{                                                                              }
+{  Based on the Quake III Arena GPL Source Code (id Software): cl_main.c and   }
+{  snd_dma.c. Copyright (C) 1999-2005 Id Software, Inc.                        }
+{                                                                              }
+{  Licensed under the GNU General Public License, version 2 or later           }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.Quake3.Sound.Client;
+{$I DelphiDoom.Quake3.inc}
+
+interface
+
+uses
+  DelphiDoom.Audio.Q3.SoundSystem, DelphiDoom.Console.Q3.Intf, DelphiDoom.Q3Host.Client.Intf,
+  DelphiDoom.Quake3.Sound.Intf;
+
+type
+  /// <summary>
+  ///   What cl_main.c does with the sound system: S_BeginRegistration (with the default sound that takes the
+  ///   handle 0), S_Update once per frame with the s_* variables, S_DisableSounds at a new level and S_Shutdown.
+  ///   It owns the sound system and closes its device before freeing it
+  /// </summary>
+  TQ3ClientSound = class(TInterfacedObject, IQ3ClientSound)
+  strict private
+    FSystem: TQ3SoundSystem;
+    FDevice: IQ3OutputSoundDevice;
+    FClock: IQ3ClientSoundClock;
+    FCVars: IQ3CVarSystem;
+    FHost: IQ3HostSound;
+    procedure ReadVariables;
+  public
+    /// <summary>s_volume, s_mixahead, s_mixPreStep, s_doppler and the other archived variables of S_Init</summary>
+    class procedure RegisterVariables(const ACVars: IQ3CVarSystem); static;
+    /// <summary>
+    ///   ASystem (which becomes owned here) is on ADevice, already open, and on AClock; AHost is the IQ3HostSound
+    ///   of ASystem; ACVars have the variables of RegisterVariables. The system is initialised here
+    /// </summary>
+    constructor Create(ASystem: TQ3SoundSystem; const ADevice: IQ3OutputSoundDevice;
+      const AClock: IQ3ClientSoundClock; const ACVars: IQ3CVarSystem; const AHost: IQ3HostSound);
+    destructor Destroy; override;
+    /// <inheritdoc/>
+    function GetHost: IQ3HostSound;
+    /// <inheritdoc/>
+    procedure BeginLevel;
+    /// <inheritdoc/>
+    procedure Update;
+    /// <inheritdoc/>
+    procedure Shutdown;
+  end;
+
+implementation
+
+uses
+  System.SysUtils, DelphiDoom.Console.Q3.Types;
+
+const
+  // the first sound of S_BeginRegistration: handle 0, which is also "no sound" for cgame
+  DEFAULT_SOUND = 'sound/feedback/hit.wav';
+
+{ TQ3ClientSound }
+
+class procedure TQ3ClientSound.RegisterVariables(const ACVars: IQ3CVarSystem);
+begin
+  ACVars.Get('s_volume', '0.8', Q3_CVAR_ARCHIVE);
+  ACVars.Get('s_musicvolume', '0.25', Q3_CVAR_ARCHIVE);
+  ACVars.Get('s_separation', '0.5', Q3_CVAR_ARCHIVE);
+  ACVars.Get('s_doppler', '1', Q3_CVAR_ARCHIVE);
+  ACVars.Get('s_khz', '22', Q3_CVAR_ARCHIVE);
+  ACVars.Get('s_mixahead', '0.2', Q3_CVAR_ARCHIVE);
+  ACVars.Get('s_mixPreStep', '0.05', Q3_CVAR_ARCHIVE);
+end;
+
+constructor TQ3ClientSound.Create(ASystem: TQ3SoundSystem; const ADevice: IQ3OutputSoundDevice;
+  const AClock: IQ3ClientSoundClock; const ACVars: IQ3CVarSystem; const AHost: IQ3HostSound);
+begin
+  inherited Create;
+  // first, so that the system is freed with this object even if something below raises
+  FSystem := ASystem;
+  if not Assigned(ASystem) then
+    raise EArgumentNilException.Create('ASystem');
+  if not Assigned(ADevice) then
+    raise EArgumentNilException.Create('ADevice');
+  if not Assigned(AClock) then
+    raise EArgumentNilException.Create('AClock');
+  if not Assigned(ACVars) then
+    raise EArgumentNilException.Create('ACVars');
+  if not Assigned(AHost) then
+    raise EArgumentNilException.Create('AHost');
+  FDevice := ADevice;
+  FClock := AClock;
+  FCVars := ACVars;
+  FHost := AHost;
+  ReadVariables;
+  FSystem.Init;
+  FSystem.BeginRegistration;
+  FSystem.RegisterSound(DEFAULT_SOUND);
+end;
+
+destructor TQ3ClientSound.Destroy;
+begin
+  // the output stops reading the buffer before anything goes; the host of cgame points into the system
+  Shutdown;
+  FHost := nil;
+  FSystem.Free;
+  inherited Destroy;
+end;
+
+procedure TQ3ClientSound.ReadVariables;
+begin
+  FSystem.State.Volume := FCVars.VariableValue('s_volume');
+  FSystem.State.MixAhead := FCVars.VariableValue('s_mixahead');
+  FSystem.State.MixPreStep := FCVars.VariableValue('s_mixPreStep');
+  FSystem.State.Doppler := FCVars.VariableIntegerValue('s_doppler');
+end;
+
+function TQ3ClientSound.GetHost: IQ3HostSound;
+begin
+  Result := FHost;
+end;
+
+procedure TQ3ClientSound.BeginLevel;
+begin
+  FSystem.DisableSounds;
+  FSystem.BeginRegistration;
+end;
+
+procedure TQ3ClientSound.Update;
+begin
+  ReadVariables;
+  FSystem.Update;
+  FClock.NextFrame;
+end;
+
+procedure TQ3ClientSound.Shutdown;
+begin
+  if Assigned(FDevice) then
+    FDevice.Close;
+  if Assigned(FSystem) then
+    FSystem.Shutdown;
+end;
+
+end.

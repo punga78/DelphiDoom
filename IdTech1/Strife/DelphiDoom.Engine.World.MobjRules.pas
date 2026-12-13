@@ -499,7 +499,7 @@ begin
         player.deltaviewheight := _SHR3(mo.momz);
         // JVAL: 20211101 - Crouch
         if G_PlayingEngineVersion >= VERSION207 then
-          player.deltaviewheight := FixedMul(player.deltaviewheight, FixedDiv(mo.height, mo.info.height));
+          player.deltaviewheight := TEngineFixedRoutines.FixedMul(player.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
 
         // villsa [STRIFE] fall damage
         // haleyjd 09/18/10: Repaired calculation
@@ -874,7 +874,7 @@ class procedure TMobjGameRules.SpawnPuff(x, y, z: fixed_t);
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(P_Random - P_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_STRIFEPUFF)); // [STRIFE]: new type
 
@@ -893,7 +893,7 @@ end;
 //==============================================================================
 class function TMobjRoutines.P_SpawnSparkPuff(x, y, z: fixed_t): Pmobj_t;
 begin
-  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z + _SHL(P_Random - P_Random, 10), Ord(MT_SPARKPUFF));
+  result := TMobjBaseRoutines.P_SpawnMobj(x, y, z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10), Ord(MT_SPARKPUFF));
 end;
 
 //==============================================================================
@@ -909,7 +909,7 @@ class procedure TMobjRoutines.P_SpawnBlood(x, y, z: fixed_t; damage: integer; co
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(P_Random - P_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLOOD_DEATH));
 
   if originator.bloodcolor <> 0 then
@@ -938,11 +938,11 @@ class procedure TMobjRoutines.P_SpawnGreenBlood(x, y, z: fixed_t; damage: intege
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(N_Random - N_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_GREENBLOOD));
   th.momz := FRACUNIT * 2;
-  th.tics := th.tics - (N_Random and 3);
+  th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 
   if th.tics < 1 then
     th.tics := 1;
@@ -965,11 +965,11 @@ class procedure TMobjRoutines.P_SpawnBlueBlood(x, y, z: fixed_t; damage: integer
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(N_Random - N_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLUEBLOOD));
   th.momz := FRACUNIT * 2;
-  th.tics := th.tics - (N_Random and 3);
+  th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 
   if th.tics < 1 then
     th.tics := 1;
@@ -1021,9 +1021,9 @@ begin
   if source.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
   begin
     if dest.flags and MF_SHADOW <> 0 then
-      an := an + _SHLW(P_Random - P_Random, 21);
+      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     if dest.flags and MF_MVIS <> 0 then
-      an := an + _SHLW(P_Random - P_Random, 22);
+      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22);
   end;
   result := an;
 end;
@@ -1065,19 +1065,19 @@ begin
   begin
     if target.flags and MF_SHADOW <> 0 then
     begin
-      an := an + _SHLW(P_Random - P_Random, 21);
+      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
     end
     // villsa [STRIFE] check for heavily transparent things
     else if target.flags and MF_MVIS <> 0 then
     begin
-      an := an + _SHLW(P_Random - P_Random, 22);
+      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 22);
     end;
   end;
 
   an := an shr ANGLETOFINESHIFT;
 
-  result.momx := FixedMul(result.info.speed, finecosine[an]);
-  result.momy := FixedMul(result.info.speed, finesine[an]);
+  result.momx := TEngineFixedRoutines.FixedMul(result.info.speed, finecosine[an]);
+  result.momy := TEngineFixedRoutines.FixedMul(result.info.speed, finesine[an]);
 
   dist := TMapUtilRoutines.P_AproxDistance(target.x - source.x, target.y - source.y);
   if result.info.speed = 0 then
@@ -1152,13 +1152,13 @@ begin
   an := an div ANGLETOFINEUNIT;
 
   // haleyjd 20110203: corrected order of function calls
-  result.momx := FixedMul(result.info.speed, finecosine[an]);
-  result.momy := FixedMul(result.info.speed, finesine[an]);
+  result.momx := TEngineFixedRoutines.FixedMul(result.info.speed, finecosine[an]);
+  result.momy := TEngineFixedRoutines.FixedMul(result.info.speed, finesine[an]);
 
   TMobjBaseRoutines.P_CheckMissileSpawn(result);
 
   slope := TMapBaseRoutines.P_AimLineAttack(source, source.angle, 1024 * FRACUNIT);
-  result.momz := FixedMul(result.info.speed, slope);
+  result.momz := TEngineFixedRoutines.FixedMul(result.info.speed, slope);
 end;
 
 
@@ -1316,12 +1316,12 @@ end;
 
 class procedure TMobjGameRules.SaveRandom;
 begin
-  P_SaveRandom;
+  TEngineRandomRoutines.P_SaveRandom;
 end;
 
 class procedure TMobjGameRules.RestoreRandom;
 begin
-  P_RestoreRandom;
+  TEngineRandomRoutines.P_RestoreRandom;
 end;
 
 class procedure TMobjGameRules.MissileSeeSound(mo: Pmobj_t);
@@ -1491,8 +1491,8 @@ begin
   begin
     if player <> nil then
     begin
-      mo.momx := FixedMul(mo.momx, AIRFRICTION);
-      mo.momy := FixedMul(mo.momy, AIRFRICTION);
+      mo.momx := TEngineFixedRoutines.FixedMul(mo.momx, AIRFRICTION);
+      mo.momy := TEngineFixedRoutines.FixedMul(mo.momy, AIRFRICTION);
     end;
     result := true; // no friction when airborne
   end;
@@ -1514,8 +1514,8 @@ end;
 
 class procedure TMobjGameRules.ApplyFriction(mo: Pmobj_t; special: integer);
 begin
-  mo.momx := FixedMul(mo.momx, FRICTION);
-  mo.momy := FixedMul(mo.momy, FRICTION);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.momx, FRICTION);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.momy, FRICTION);
 end;
 
 class procedure TMobjGameRules.ClearJustAppeared(mobj: Pmobj_t);
@@ -1613,7 +1613,7 @@ end;
 class procedure TMobjGameRules.InitBob(mobj: Pmobj_t);
 begin
   if mobj.flags_ex and MF_EX_FLOATBOB <> 0 then
-    mobj.bob := N_Random and FLOATBOBMASK;
+    mobj.bob := TEngineRandomRoutines.N_Random and FLOATBOBMASK;
 end;
 
 class function TMobjGameRules.HasReactionTime: boolean;
@@ -1642,7 +1642,7 @@ end;
 
 class function TMobjGameRules.RandomFloatHeight(space: fixed_t): fixed_t;
 begin
-  result := FixedMul(space, N_Random * 256);
+  result := TEngineFixedRoutines.FixedMul(space, TEngineRandomRoutines.N_Random * 256);
 end;
 
 class function TMobjGameRules.SpawnZIsHeight(mobj: Pmobj_t): boolean;

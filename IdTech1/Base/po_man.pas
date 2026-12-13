@@ -484,8 +484,8 @@ begin
         pe.speed := -pe.dist * pe.speed
       else
         pe.speed := pe.dist * pe.speed;
-      pe.xSpeed := FixedMul(pe.speed, finecosine[pe.angle]);
-      pe.ySpeed := FixedMul(pe.speed, finesine[pe.angle]);
+      pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, finecosine[pe.angle]);
+      pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
     end;
   end;
 end;
@@ -530,8 +530,8 @@ begin
   an := args[2] * (ANG90 div 64);
 
   pe.angle := an shr ANGLETOFINESHIFT;
-  pe.xSpeed := FixedMul(pe.speed, finecosine[pe.angle]);
-  pe.ySpeed := FixedMul(pe.speed, finesine[pe.angle]);
+  pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, finecosine[pe.angle]);
+  pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
 {$IFDEF HEXEN}
   S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
@@ -557,8 +557,8 @@ begin
     pe.speed := args[1] * (FRACUNIT div 8);
     an := an + ANG180; // reverse the angle
     pe.angle := an shr ANGLETOFINESHIFT;
-    pe.xSpeed := FixedMul(pe.speed, finecosine[pe.angle]);
-    pe.ySpeed := FixedMul(pe.speed, finesine[pe.angle]);
+    pe.xSpeed := TEngineFixedRoutines.FixedMul(pe.speed, finecosine[pe.angle]);
+    pe.ySpeed := TEngineFixedRoutines.FixedMul(pe.speed, finesine[pe.angle]);
     polyNum := mirror;
 {$IFDEF HEXEN}
     S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
@@ -747,8 +747,8 @@ begin
     pd.dist := pd.totalDist;
     an := args[2] * (ANG90 div 64);
     pd.direction := an shr ANGLETOFINESHIFT;
-    pd.xSpeed := FixedMul(pd.speed, finecosine[pd.direction]);
-    pd.ySpeed := FixedMul(pd.speed, finesine[pd.direction]);
+    pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, finecosine[pd.direction]);
+    pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, finesine[pd.direction]);
 {$IFDEF HEXEN}
     S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
@@ -797,8 +797,8 @@ begin
       pd.dist := pd.totalDist;
       an := an + ANG180; // reverse the angle
       pd.direction := an shr ANGLETOFINESHIFT;
-      pd.xSpeed := FixedMul(pd.speed, finecosine[pd.direction]);
-      pd.ySpeed := FixedMul(pd.speed, finesine[pd.direction]);
+      pd.xSpeed := TEngineFixedRoutines.FixedMul(pd.speed, finecosine[pd.direction]);
+      pd.ySpeed := TEngineFixedRoutines.FixedMul(pd.speed, finesine[pd.direction]);
 {$IFDEF HEXEN}
       S_StartSequence(Pmobj_t(@poly.startSpot), Ord(SEQ_DOOR_STONE) + poly.seqType);
 {$ELSE}
@@ -860,8 +860,8 @@ begin
   else
     force := FRACUNIT;
 
-  thrustX := FixedMul(force, finecosine[thrustAngle]);
-  thrustY := FixedMul(force, finesine[thrustAngle]);
+  thrustX := TEngineFixedRoutines.FixedMul(force, finecosine[thrustAngle]);
+  thrustY := TEngineFixedRoutines.FixedMul(force, finesine[thrustAngle]);
   mobj.momx := mobj.momx + thrustX;
   mobj.momy := mobj.momy + thrustY;
   if po.crush then
@@ -912,7 +912,7 @@ begin
     line.slopetype := ST_HORIZONTAL
   else
   begin
-    if FixedDiv(line.dy, line.dx) > 0 then
+    if TEngineFixedRoutines.FixedDiv(line.dy, line.dx) > 0 then
       line.slopetype := ST_POSITIVE
     else
       line.slopetype := ST_NEGATIVE;
@@ -994,17 +994,17 @@ begin
   end;
   if internalblockmapformat then
   begin
-    po.bbox[BOX_RIGHT] := MapBlockIntX(int64(rightX) - int64(bmaporgx));
-    po.bbox[BOX_LEFT] := MapBlockIntX(int64(leftX) - int64(bmaporgx));
-    po.bbox[BOX_TOP] := MapBlockIntY(int64(topY) - int64(bmaporgy));
-    po.bbox[BOX_BOTTOM] := MapBlockIntY(int64(bottomY) - int64(bmaporgy));
+    po.bbox[BOX_RIGHT] := TEngineMapBlockRoutines.MapBlockIntX(int64(rightX) - int64(bmaporgx));
+    po.bbox[BOX_LEFT] := TEngineMapBlockRoutines.MapBlockIntX(int64(leftX) - int64(bmaporgx));
+    po.bbox[BOX_TOP] := TEngineMapBlockRoutines.MapBlockIntY(int64(topY) - int64(bmaporgy));
+    po.bbox[BOX_BOTTOM] := TEngineMapBlockRoutines.MapBlockIntY(int64(bottomY) - int64(bmaporgy));
   end
   else
   begin
-    po.bbox[BOX_RIGHT] := MapBlockInt(rightX - bmaporgx);
-    po.bbox[BOX_LEFT] := MapBlockInt(leftX - bmaporgx);
-    po.bbox[BOX_TOP] := MapBlockInt(topY - bmaporgy);
-    po.bbox[BOX_BOTTOM] := MapBlockInt(bottomY - bmaporgy);
+    po.bbox[BOX_RIGHT] := TEngineMapBlockRoutines.MapBlockInt(rightX - bmaporgx);
+    po.bbox[BOX_LEFT] := TEngineMapBlockRoutines.MapBlockInt(leftX - bmaporgx);
+    po.bbox[BOX_TOP] := TEngineMapBlockRoutines.MapBlockInt(topY - bmaporgy);
+    po.bbox[BOX_BOTTOM] := TEngineMapBlockRoutines.MapBlockInt(bottomY - bmaporgy);
   end;
   // add the polyobj to each blockmap section
   j := po.bbox[BOX_BOTTOM] * bmapwidth;
@@ -1070,17 +1070,17 @@ begin
 
   if internalblockmapformat then
   begin
-    top := MapBlockIntY(int64(ld.bbox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
-    bottom := MapBlockIntY(int64(ld.bbox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    left := MapBlockIntX(int64(ld.bbox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    right := MapBlockIntX(int64(ld.bbox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    top := TEngineMapBlockRoutines.MapBlockIntY(int64(ld.bbox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    bottom := TEngineMapBlockRoutines.MapBlockIntY(int64(ld.bbox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    left := TEngineMapBlockRoutines.MapBlockIntX(int64(ld.bbox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    right := TEngineMapBlockRoutines.MapBlockIntX(int64(ld.bbox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
   end
   else
   begin
-    top := MapBlockInt(ld.bbox[BOX_TOP] - bmaporgy + MAXRADIUS);
-    bottom := MapBlockInt(ld.bbox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    left := MapBlockInt(ld.bbox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    right := MapBlockInt(ld.bbox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    top := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    bottom := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    left := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    right := TEngineMapBlockRoutines.MapBlockInt(ld.bbox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
   end;
 
   blocked := false;
@@ -1325,12 +1325,12 @@ begin
   tr_x := x^;
   tr_y := y^;
 
-  gxt := FixedMul(tr_x, finecosine[an]);
-  gyt := FixedMul(tr_y, finesine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, finecosine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, finesine[an]);
   x^ := (gxt - gyt) + startSpotX;
 
-  gxt := FixedMul(tr_x, finesine[an]);
-  gyt := FixedMul(tr_y, finecosine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, finesine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, finecosine[an]);
   y^ := (gyt + gxt) + startSpotY;
 end;
 
@@ -1347,12 +1347,12 @@ begin
   tr_x := x^;
   tr_y := y^;
 
-  gxt := FixedMul(tr_x, fixedcosine[an]);
-  gyt := FixedMul(tr_y, fixedsine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, fixedcosine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, fixedsine[an]);
   x^ := (gxt - gyt) + startSpotX;
 
-  gxt := FixedMul(tr_x, fixedsine[an]);
-  gyt := FixedMul(tr_y, fixedcosine[an]);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, fixedsine[an]);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, fixedcosine[an]);
   y^ := (gyt + gxt) + startSpotY;
 end;
 
@@ -1877,8 +1877,8 @@ begin
         v1.x := v1.x - deltaX;
         v1.y := v1.y - deltaY;
       end;
-      avg.x := avg.x + FixedInt(v1.x);
-      avg.y := avg.y + FixedInt(v1.y);
+      avg.x := avg.x + TEngineFixedRoutines.FixedInt(v1.x);
+      avg.y := avg.y + TEngineFixedRoutines.FixedInt(v1.y);
       // the original Pts are based off the startSpot Pt, and are
       // unique to each seg, not each linedef
       tempPt.x := v1.x - po.startSpot.x;

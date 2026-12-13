@@ -94,6 +94,7 @@ uses
   r_slopes,
   r_3dfloors,
   r_col_fz,
+  r_data,
   r_fake3d,
   r_things,
   r_plane,
@@ -194,9 +195,7 @@ begin
   setsizeneeded := true;   // Set-up new SCREENWIDTH & SCREENHEIGHT
   TRendererDepthBuffer.R_InitDepthBuffer;       // Initialize the depth-buffer
   R_InitFake3D;            // Initialize fake 3d
-{$IFNDEF STRIFE}
-  R_InitFuzzTable;         // Re-calculate fuzz tabble offsets
-{$ENDIF}
+  TRendererData.R_GameRules.InitFuzzTable;         // Re-calculate fuzz tabble offsets
   TRendererThings.R_InitNegoArray;         // Re-calculate the nego-array
   overlay.ReCalcOverlayLookUp;
   result := true;

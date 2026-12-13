@@ -133,7 +133,7 @@ begin
   LRandomList := S_GetRandomSoundList(LSoundNumber);
   if LRandomList <> nil then
     if LRandomList.Count > 0 then
-      LSoundNumber := LRandomList[N_Random mod LRandomList.Count];
+      LSoundNumber := LRandomList[TEngineRandomRoutines.N_Random mod LRandomList.Count];
   TSoundRoutines.S_StartSound(AOrigin, LSoundNumber);
 end;
 
@@ -233,7 +233,7 @@ begin
         LX := LMobj.momx;
         LY := LMobj.momy;
         LZ := LMobj.momz;
-        Result := FixedSqrt(FixedMul(LX, LX) + FixedMul(LY, LY) + FixedMul(LZ, LZ));
+        Result := TEngineFixedRoutines.FixedSqrt(TEngineFixedRoutines.FixedMul(LX, LX) + TEngineFixedRoutines.FixedMul(LY, LY) + TEngineFixedRoutines.FixedMul(LZ, LZ));
       end;
     acfAngle: Result := Integer(LMobj.angle);
     acfHealth: Result := LMobj.health;
@@ -306,7 +306,7 @@ begin
         LX := LMobj.momx;
         LY := LMobj.momy;
         LZ := LMobj.momz;
-        LCurrentSpeed := FixedSqrt(FixedMul(LX, LX) + FixedMul(LY, LY) + FixedMul(LZ, LZ));
+        LCurrentSpeed := TEngineFixedRoutines.FixedSqrt(TEngineFixedRoutines.FixedMul(LX, LX) + TEngineFixedRoutines.FixedMul(LY, LY) + TEngineFixedRoutines.FixedMul(LZ, LZ));
         if LCurrentSpeed = 0 then
           Exit;
         LScale := AValue / LCurrentSpeed;
@@ -551,10 +551,10 @@ begin
   if AWithZ then
   begin
     LDZ := LFirst.z - LSecond.z;
-    Result := FixedSqrt(LDX * LDX + LDY * LDY + LDZ * LDZ);
+    Result := TEngineFixedRoutines.FixedSqrt(LDX * LDX + LDY * LDY + LDZ * LDZ);
   end
   else
-    Result := FixedSqrt(LDX * LDX + LDY * LDY);
+    Result := TEngineFixedRoutines.FixedSqrt(LDX * LDX + LDY * LDY);
 end;
 
 function TEngineScriptActors.PlayerNumber(const AKey: Cardinal): Integer;

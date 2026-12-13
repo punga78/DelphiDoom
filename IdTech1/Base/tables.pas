@@ -40,9 +40,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit tables;
+
+{$I Doom32.inc}
 
 interface
 
@@ -124,20 +124,6 @@ var
 const
   tantoangle_ex: Pangle_tArray = @TAN_TO_ANGLE_EX_TABLE;
 
-//==============================================================================
-//
-// SlopeDiv
-//
-//==============================================================================
-function SlopeDiv(const num: integer; const den: integer): LongWord;
-
-//==============================================================================
-//
-// SlopeDivEx
-//
-//==============================================================================
-function SlopeDivEx(const num: integer; const den: integer): LongWord;
-
 const
   FIXEDANGLES = FRACUNIT;
 
@@ -148,26 +134,40 @@ var
   // Re-use data, is just PI/2 pahse shift.
   fixedcosine: Pfixed_tArray;
 
-//==============================================================================
-//
-// DegToSlope
-//
-//==============================================================================
-function DegToSlope(a: fixed_t): fixed_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface, so the compiler produces the code it produced before
+  /// </summary>
+  TEngineTableRoutines = class sealed
+  strict private
+    /// <summary>
+    ///   The slope of a binary angle, clamped
+    /// </summary>
+    class function AngleToSlope(AAngle: integer): fixed_t; static;
+  public
+    /// <summary>
+    ///   The index of tantoangle for ANumerator / ADenominator, at most SLOPERANGE
+    /// </summary>
+    class function SlopeDiv(const ANumerator: integer; const ADenominator: integer): LongWord; static;
+    /// <summary>
+    ///   SlopeDiv with the precision of tantoangle_ex
+    /// </summary>
+    class function SlopeDivEx(const ANumerator: integer; const ADenominator: integer): LongWord; static;
+    /// <summary>
+    ///   The slope of an angle in fixed point degrees, clamped
+    /// </summary>
+    class function DegToSlope(ADegrees: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   The binary angle of an angle in fixed point degrees
+    /// </summary>
+    class function FixedToAngle(AValue: fixed_t): angle_t; static;
+    /// <summary>
+    ///   The fixed point degrees of a binary angle
+    /// </summary>
+    class function AngleToFixed(AAngle: angle_t): fixed_t; static;
+  end;
 
-//==============================================================================
-//
-// FixedToAngle
-//
-//==============================================================================
-function FixedToAngle(a: fixed_t): angle_t;
-
-//==============================================================================
-//
-// AngleToFixed
-//
-//==============================================================================
-function AngleToFixed(a: angle_t): fixed_t;
 
 implementation
 
@@ -179,13 +179,13 @@ uses
 // SlopeDiv
 //
 //==============================================================================
-function SlopeDiv(const num: integer; const den: integer): LongWord;
+class function TEngineTableRoutines.SlopeDiv(const ANumerator: integer; const ADenominator: integer): LongWord;
 begin
-  if den < 512 then
+  if ADenominator < 512 then
     result := SLOPERANGE
   else
   begin
-    result := (num * 8) div _SHR8(den);
+    result := (ANumerator * 8) div _SHR8(ADenominator);
     if result >= SLOPERANGE then
       result := SLOPERANGE;
   end;
@@ -196,13 +196,13 @@ end;
 // SlopeDivEx
 //
 //==============================================================================
-function SlopeDivEx(const num: integer; const den: integer): LongWord;
+class function TEngineTableRoutines.SlopeDivEx(const ANumerator: integer; const ADenominator: integer): LongWord;
 begin
-  if den < 32 then
+  if ADenominator < 32 then
     result := SLOPERANGE_EX
   else
   begin
-    result := Round(num / (den / FRACUNIT));
+    result := Round(ANumerator / (ADenominator / FRACUNIT));
     if result >= SLOPERANGE_EX then
       result := SLOPERANGE_EX;
   end;
@@ -215,9 +215,9 @@ end;
 // These are straight from Eternity so demos stay in sync.
 //
 //==============================================================================
-function FixedToAngle(a: fixed_t): angle_t;
+class function TEngineTableRoutines.FixedToAngle(AValue: fixed_t): angle_t;
 begin
-  result := trunc((a / FRACUNIT) * ANG1);
+  result := trunc((AValue / FRACUNIT) * ANG1);
 end;
 
 //==============================================================================
@@ -225,9 +225,9 @@ end;
 // AngleToFixed
 //
 //==============================================================================
-function AngleToFixed(a: angle_t): fixed_t;
+class function TEngineTableRoutines.AngleToFixed(AAngle: angle_t): fixed_t;
 begin
-  result := trunc((a / ANG1) * FRACUNIT);
+  result := trunc((AAngle / ANG1) * FRACUNIT);
 end;
 
 //==============================================================================
@@ -236,14 +236,14 @@ end;
 // [XA] Clamped angle->slope, for convenience
 //
 //==============================================================================
-function AngleToSlope(a: integer): fixed_t;
+class function TEngineTableRoutines.AngleToSlope(AAngle: integer): fixed_t;
 begin
-  if a > ANG90 then
+  if AAngle > ANG90 then
     result := finetangent[0]
-  else if -a > ANG90 then
+  else if -AAngle > ANG90 then
     result := finetangent[FINEANGLES div 2 - 1]
   else
-    result := finetangent[(ANG90 - a) div ANGLETOFINEUNIT];
+    result := finetangent[(ANG90 - AAngle) div ANGLETOFINEUNIT];
 end;
 
 //==============================================================================
@@ -252,16 +252,16 @@ end;
 // [XA] Ditto, using fixed-point-degrees input
 //
 //==============================================================================
-function DegToSlope(a: fixed_t): fixed_t;
+class function TEngineTableRoutines.DegToSlope(ADegrees: fixed_t): fixed_t;
 var
-  i: integer;
+  LAngle: integer;
 begin
-  if a >= 0 then
-    result := AngleToSlope(FixedToAngle(a))
+  if ADegrees >= 0 then
+    result := TEngineTableRoutines.AngleToSlope(TEngineTableRoutines.FixedToAngle(ADegrees))
   else
   begin
-    i := FixedToAngle(-a);
-    result := AngleToSlope(-i);
+    LAngle := TEngineTableRoutines.FixedToAngle(-ADegrees);
+    result := TEngineTableRoutines.AngleToSlope(-LAngle);
   end;
 end;
 

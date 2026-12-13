@@ -253,7 +253,7 @@ end;
 //==============================================================================
 class function TEngineActorExpressionFunctions.PF_rand(AContext: Pointer; const p: TArray<string>): string;
 begin
-  result := ftoa(P_Random / 255);
+  result := ftoa(TEngineRandomRoutines.P_Random / 255);
 end;
 
 //==============================================================================
@@ -266,17 +266,17 @@ var
   f1, f2: float;
 begin
   if Length(p) = 0 then
-    result := itoa(Sys_Random)
+    result := itoa(TEngineRandomRoutines.Sys_Random)
   else if Length(p) = 1 then
   begin
     f1 := atof(Param(p, 0));
-    result := itoa(Sys_Random * round(f1) div 256)
+    result := itoa(TEngineRandomRoutines.Sys_Random * round(f1) div 256)
   end
   else
   begin
     f1 := atof(Param(p, 0));
     f2 := atof(Param(p, 1));
-    result := itoa(round(f1) + Sys_Random * (round(f2) - round(f1) + 1) div 256);
+    result := itoa(round(f1) + TEngineRandomRoutines.Sys_Random * (round(f2) - round(f1) + 1) div 256);
   end;
 end;
 
@@ -290,17 +290,17 @@ var
   f1, f2: float;
 begin
   if Length(p) = 0 then
-    result := itoa(N_Random)
+    result := itoa(TEngineRandomRoutines.N_Random)
   else if Length(p) = 1 then
   begin
     f1 := atof(Param(p, 0));
-    result := itoa(N_Random * round(f1) div 256)
+    result := itoa(TEngineRandomRoutines.N_Random * round(f1) div 256)
   end
   else
   begin
     f1 := atof(Param(p, 0));
     f2 := atof(Param(p, 1));
-    result := itoa(round(f1) + N_Random * (round(f2) - round(f1) + 1) div 256);
+    result := itoa(round(f1) + TEngineRandomRoutines.N_Random * (round(f2) - round(f1) + 1) div 256);
   end;
 end;
 
@@ -317,7 +317,7 @@ begin
     mask := round(atof(Param(p, 0)))
   else
     mask := 255;
-  result := itoa((N_Random and mask) - (N_Random and mask));
+  result := itoa((TEngineRandomRoutines.N_Random and mask) - (TEngineRandomRoutines.N_Random and mask));
 end;
 
 //==============================================================================
@@ -330,17 +330,17 @@ var
   f1, f2: float;
 begin
   if Length(p) = 0 then
-    result := ftoa(N_Random)
+    result := ftoa(TEngineRandomRoutines.N_Random)
   else if Length(p) = 1 then
   begin
     f1 := atof(Param(p, 0));
-    result := ftoa(N_Random / 255 * f1)
+    result := ftoa(TEngineRandomRoutines.N_Random / 255 * f1)
   end
   else
   begin
     f1 := atof(Param(p, 0));
     f2 := atof(Param(p, 1));
-    result := ftoa(f1 + N_Random / 255 * (f2 - f1 + 1));
+    result := ftoa(f1 + TEngineRandomRoutines.N_Random / 255 * (f2 - f1 + 1));
   end;
 end;
 
@@ -356,7 +356,7 @@ begin
     result := '';
     exit;
   end;
-  result := Param(p, N_Random mod Length(p));
+  result := Param(p, TEngineRandomRoutines.N_Random mod Length(p));
 end;
 
 //==============================================================================
@@ -1089,7 +1089,7 @@ begin
     exit;
   end;
 
-  result := Param(p, N_Random mod Length(p));
+  result := Param(p, TEngineRandomRoutines.N_Random mod Length(p));
 end;
 
 end.

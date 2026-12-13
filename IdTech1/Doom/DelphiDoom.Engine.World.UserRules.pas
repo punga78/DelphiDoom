@@ -243,7 +243,7 @@ begin
 
     // JVAL: 20211101 - Crouch
     if cmd_crouch > 0 then
-      movefactor := FixedMul(FixedDiv(CROUCH_FRICTION_FACTOR, ORIG_FRICTION_FACTOR), movefactor);
+      movefactor := TEngineFixedRoutines.FixedMul(TEngineFixedRoutines.FixedDiv(CROUCH_FRICTION_FACTOR, ORIG_FRICTION_FACTOR), movefactor);
 
     if (player.cheats and CF_LOWGRAVITY <> 0) or
       ((cmd.forwardmove <> 0) and

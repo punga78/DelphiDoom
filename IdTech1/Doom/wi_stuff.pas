@@ -690,9 +690,9 @@ begin
 
     // specify the next time to draw it
     if a._type = ANIM_ALWAYS then
-      a.nexttic := bcnt + 1 + (M_Random mod a.period)
+      a.nexttic := bcnt + 1 + (TEngineRandomRoutines.M_Random mod a.period)
     else if a._type = ANIM_RANDOM then
-      a.nexttic := bcnt + 1 + a.data2 + (M_Random mod a.data1)
+      a.nexttic := bcnt + 1 + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1)
     else if a._type = ANIM_LEVEL then
       a.nexttic := bcnt + 1;
   end;
@@ -740,7 +740,7 @@ begin
             if a.ctr = a.nanims then
             begin
               a.ctr := -1;
-              a.nexttic := bcnt + a.data2 + (M_Random mod a.data1);
+              a.nexttic := bcnt + a.data2 + (TEngineRandomRoutines.M_Random mod a.data1);
             end
             else
               a.nexttic := bcnt + a.period;

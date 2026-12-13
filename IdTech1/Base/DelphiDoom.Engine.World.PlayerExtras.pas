@@ -119,7 +119,7 @@ begin
   if AP.playerstate = PST_DEAD then
     exit;
 
-  if TTickState.LevelTime - AP.lastbreath < 3 * TICRATE + (C_Random(rnd_breath) mod TICRATE) then
+  if TTickState.LevelTime - AP.lastbreath < 3 * TICRATE + (TEngineRandomRoutines.C_Random(rnd_breath) mod TICRATE) then
     exit;
 
   AP.lastbreath := TTickState.LevelTime;

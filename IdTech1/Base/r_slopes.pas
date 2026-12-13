@@ -455,16 +455,16 @@ begin
 {$ENDIF}
     end;
 
-    len := FixedMul(distance, distscale[x]);
+    len := TEngineFixedRoutines.FixedMul(distance, distscale[x]);
 
     angle := (viewangle + xtoviewangle[x]) shr FRACBITS;
 
-    ds_xfrac := viewx + FixedMul(fixedcosine[angle], len)
+    ds_xfrac := viewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + ds_xoffset
 {$ENDIF};
-    ds_yfrac := -viewy - FixedMul(fixedsine[angle], len)
+    ds_yfrac := -viewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + ds_yoffset
@@ -501,7 +501,7 @@ begin
     // JVAL: 20200430 - Cast lightmap to slopes
     if zbufferactive then
     begin
-      planeheight := FixedDivEx(distance, yslopey);
+      planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
       TRendererZBuffer.R_DrawSlopeToZBuffer;
     end;
 
@@ -627,16 +627,16 @@ begin
 {$ENDIF}
       end;
 
-      len := FixedMul(distance, distscale[x]);
+      len := TEngineFixedRoutines.FixedMul(distance, distscale[x]);
 
       angle := (viewangle + xtoviewangle[x]) shr FRACBITS;
 
-      xfrac1 := viewx + FixedMul(fixedcosine[angle], len)
+      xfrac1 := viewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + ds_xoffset
 {$ENDIF};
-      yfrac1 := -viewy - FixedMul(fixedsine[angle], len)
+      yfrac1 := -viewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + ds_yoffset
@@ -692,7 +692,7 @@ begin
       // JVAL: 20200430 - Cast lightmap to slopes
       if zbufferactive then
       begin
-        planeheight := FixedDivEx(distance, yslopey);
+        planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;
       end;
 
@@ -824,15 +824,15 @@ begin
 {$ENDIF}
       end;
 
-      len := FixedMul(distance, distscale[x]);
+      len := TEngineFixedRoutines.FixedMul(distance, distscale[x]);
       angle := (viewangle + xtoviewangle[x] - ds_angle) shr FRACBITS;
 
-      xfrac1 := ds_tviewx + FixedMul(fixedcosine[angle], len)
+      xfrac1 := ds_tviewx + TEngineFixedRoutines.FixedMul(fixedcosine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + xoffs
 {$ENDIF}
 {$IFDEF HEXEN} + ds_xoffset
 {$ENDIF};
-      yfrac1 := -ds_tviewy - FixedMul(fixedsine[angle], len)
+      yfrac1 := -ds_tviewy - TEngineFixedRoutines.FixedMul(fixedsine[angle], len)
 {$IFDEF DOOM_OR_STRIFE} + yoffs
 {$ENDIF}
 {$IFDEF HEXEN} + ds_yoffset
@@ -888,7 +888,7 @@ begin
       // JVAL: 20200430 - Cast lightmap to slopes
       if zbufferactive then
       begin
-        planeheight := FixedDivEx(distance, yslopey);
+        planeheight := TEngineFixedRoutines.FixedDivEx(distance, yslopey);
         TRendererZBuffer.R_DrawSlopeToZBuffer;
       end;
 
@@ -1232,10 +1232,10 @@ begin
   end;
 
   texturecolumn := rw_offset -
-    FixedMul(finetangent[(rw_centerangle + xtoviewangle[rw_x]) div ANGLETOFINEUNIT],
+    TEngineFixedRoutines.FixedMul(finetangent[(rw_centerangle + xtoviewangle[rw_x]) div ANGLETOFINEUNIT],
       rw_distance);
   texturecolumn2 := rw_offset -
-    FixedMul(finetangent[(rw_centerangle + xtoviewangle[stop]) div ANGLETOFINEUNIT],
+    TEngineFixedRoutines.FixedMul(finetangent[(rw_centerangle + xtoviewangle[stop]) div ANGLETOFINEUNIT],
       rw_distance);
 
   sc11 := TSlopeRoutines.P_CeilingHeight(frontsector, curline.v1.x, curline.v1.y) - viewz;
@@ -1297,11 +1297,11 @@ begin
 
     pixhigh := (int64(centeryfrac) div WORLDUNIT) - int64(sc1 div WORLDUNIT) * int64(rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-    pixhighstep := -FixedMul(rw_scalestep, sc2 div WORLDUNIT) +
-        Round(FixedMul(rw_scale, (sc1 - sc2) div WORLDUNIT) / (rw_stopx - rw_x));
+    pixhighstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sc2 div WORLDUNIT) +
+        Round(TEngineFixedRoutines.FixedMul(rw_scale, (sc1 - sc2) div WORLDUNIT) / (rw_stopx - rw_x));
 {$ELSE}
-    pixhighstep := -FixedMul(rw_scalestep, sc2 div WORLDUNIT) +
-        TX87Double.RoundQuotient(FixedMul(rw_scale, (sc1 - sc2) div WORLDUNIT), rw_stopx - rw_x);
+    pixhighstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sc2 div WORLDUNIT) +
+        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(rw_scale, (sc1 - sc2) div WORLDUNIT), rw_stopx - rw_x);
 {$ENDIF}
 
     if linedef.flslopestep[side] <> 0.0 then
@@ -1340,11 +1340,11 @@ begin
 
     pixlow := (int64(centeryfrac) div WORLDUNIT) - int64(sf1 div WORLDUNIT) * int64(rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-    pixlowstep := -FixedMul(rw_scalestep, sf2 div WORLDUNIT) +
-        Round(FixedMul(rw_scale, (sf1 - sf2) div WORLDUNIT) / (rw_stopx - rw_x));
+    pixlowstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sf2 div WORLDUNIT) +
+        Round(TEngineFixedRoutines.FixedMul(rw_scale, (sf1 - sf2) div WORLDUNIT) / (rw_stopx - rw_x));
 {$ELSE}
-    pixlowstep := -FixedMul(rw_scalestep, sf2 div WORLDUNIT) +
-        TX87Double.RoundQuotient(FixedMul(rw_scale, (sf1 - sf2) div WORLDUNIT), rw_stopx - rw_x);
+    pixlowstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sf2 div WORLDUNIT) +
+        TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(rw_scale, (sf1 - sf2) div WORLDUNIT), rw_stopx - rw_x);
 {$ENDIF}
   end;
 
@@ -1385,11 +1385,11 @@ begin
 
   topfrac := (int64(centeryfrac) div WORLDUNIT) - int64(sc11 div WORLDUNIT) * int64(rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-  topstep := -FixedMul(rw_scalestep, sc22 div WORLDUNIT) +
-      Round(FixedMul(rw_scale, (sc11 - sc22) div WORLDUNIT) / (rw_stopx - rw_x));
+  topstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sc22 div WORLDUNIT) +
+      Round(TEngineFixedRoutines.FixedMul(rw_scale, (sc11 - sc22) div WORLDUNIT) / (rw_stopx - rw_x));
 {$ELSE}
-  topstep := -FixedMul(rw_scalestep, sc22 div WORLDUNIT) +
-      TX87Double.RoundQuotient(FixedMul(rw_scale, (sc11 - sc22) div WORLDUNIT), rw_stopx - rw_x);
+  topstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sc22 div WORLDUNIT) +
+      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(rw_scale, (sc11 - sc22) div WORLDUNIT), rw_stopx - rw_x);
 {$ENDIF}
 
   if linedef.flslopestep[side] <> 0.0 then
@@ -1427,11 +1427,11 @@ begin
 
   bottomfrac := (int64(centeryfrac) div WORLDUNIT) - int64(sf11 div WORLDUNIT) * int64(rw_scale) div FRACUNIT;
 {$IFDEF CPUX86}
-  bottomstep := -FixedMul(rw_scalestep, sf22 div WORLDUNIT) +
-      Round(FixedMul(rw_scale, (sf11 - sf22) div WORLDUNIT) / (rw_stopx - rw_x));
+  bottomstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sf22 div WORLDUNIT) +
+      Round(TEngineFixedRoutines.FixedMul(rw_scale, (sf11 - sf22) div WORLDUNIT) / (rw_stopx - rw_x));
 {$ELSE}
-  bottomstep := -FixedMul(rw_scalestep, sf22 div WORLDUNIT) +
-      TX87Double.RoundQuotient(FixedMul(rw_scale, (sf11 - sf22) div WORLDUNIT), rw_stopx - rw_x);
+  bottomstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, sf22 div WORLDUNIT) +
+      TX87Double.RoundQuotient(TEngineFixedRoutines.FixedMul(rw_scale, (sf11 - sf22) div WORLDUNIT), rw_stopx - rw_x);
 {$ENDIF}
 
   midtexture := 0;

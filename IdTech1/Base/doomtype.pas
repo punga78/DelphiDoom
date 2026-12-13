@@ -29,9 +29,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit doomtype;
+
+{$I Doom32.inc}
 
 interface
 
@@ -40,19 +40,23 @@ const
   MININT = integer($80000000);
   MAXSHORT = $7fff;
 
-//==============================================================================
-//
-// smallintwarp1
-//
-//==============================================================================
-function smallintwarp1(var sm: Smallint): integer;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface, so the compiler produces the code it produced before
+  /// </summary>
+  TEngineSmallIntRoutines = class sealed
+  public
+    /// <summary>
+    ///   A 16 bit index of the WAD read as unsigned, keeping -1
+    /// </summary>
+    class function smallintwarp1(var AValue: Smallint): integer; static;
+    /// <summary>
+    ///   A 16 bit index of the WAD read as unsigned
+    /// </summary>
+    class function smallintwarp2(var AValue: Smallint): integer; static;
+  end;
 
-//==============================================================================
-//
-// smallintwarp2
-//
-//==============================================================================
-function smallintwarp2(var sm: Smallint): integer;
 
 implementation
 
@@ -61,12 +65,12 @@ implementation
 // smallintwarp1
 //
 //==============================================================================
-function smallintwarp1(var sm: Smallint): integer;
+class function TEngineSmallIntRoutines.smallintwarp1(var AValue: Smallint): integer;
 begin
-  if sm = -1 then
+  if AValue = -1 then
     result := -1
   else
-    Result := PWord(@sm)^;
+    Result := PWord(@AValue)^;
 end;
 
 //==============================================================================
@@ -74,9 +78,9 @@ end;
 // smallintwarp2
 //
 //==============================================================================
-function smallintwarp2(var sm: Smallint): integer;
+class function TEngineSmallIntRoutines.smallintwarp2(var AValue: Smallint): integer;
 begin
-  Result := PWord(@sm)^;
+  Result := PWord(@AValue)^;
 end;
 
 end.

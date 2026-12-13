@@ -279,7 +279,7 @@ begin
         dmax := dmin;
         dmin := damage;
       end;
-      damage := dmin + N_Random mod (dmax - dmin + 1);
+      damage := dmin + TEngineRandomRoutines.N_Random mod (dmax - dmin + 1);
     end;
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
@@ -344,7 +344,7 @@ begin
   spread_xy := spread_xy div 256;
   for i := 0 to numbullets - 1 do
   begin
-    rnd := N_Random;
+    rnd := TEngineRandomRoutines.N_Random;
     angle := bangle + 128 * spread_xy - rnd * spread_xy;
     TMapBaseRoutines.P_LineAttack(actor, angle, range, slope, damageperbullet);
   end;
@@ -517,8 +517,8 @@ begin
 
   for i := 0 to numbullets - 1 do
   begin
-    angle := bangle + _SHLW(P_Random - P_Random, 20);
-    damage := ((P_Random mod 5) + 1) * 3;
+    angle := bangle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
+    damage := ((TEngineRandomRoutines.P_Random mod 5) + 1) * 3;
     TMapBaseRoutines.P_LineAttack(actor, angle, MISSILERANGE, slope, damage);
   end;
 end;

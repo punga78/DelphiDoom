@@ -454,9 +454,9 @@ begin
 
   // bob the weapon based on movement speed
   angle := (128 * TTickState.LevelTime) and FINEMASK;
-  psp.sx := FRACUNIT + FixedMul(player.bob, finecosine[angle]);
+  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, finecosine[angle]);
   angle := angle and (FINEANGLES div 2 - 1);
-  psp.sy := WEAPONTOP + FixedMul(player.bob, finesine[angle]);
+  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, finesine[angle]);
 end;
 
 //==============================================================================
@@ -504,13 +504,13 @@ begin
   // villsa [STRIFE] new damage formula
   // haleyjd 09/19/10: seriously corrected...
   stamina := player.stamina;
-  damage := (P_Random and ((stamina div 10) + 7)) * ((stamina div 10) + 2);
+  damage := (TEngineRandomRoutines.P_Random and ((stamina div 10) + 7)) * ((stamina div 10) + 2);
 
   if player.powers[Ord(pw_strength)] <> 0 then
     damage := damage * 10;
 
   angle := player.mo.angle;
-  angle := angle + _SHLW(P_Random - P_Random, 18);
+  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
@@ -550,7 +550,7 @@ var
 begin
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
-  player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 18);
+  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SFIREBALL));
   mo.momz := mo.momz + (5 * FRACUNIT);
@@ -570,7 +570,7 @@ begin
   // haleyjd 09/19/10: I previously missed an add op that meant it should be
   // accuracy * 5, not 4. Checks out with other sources.
   an := player.mo.angle;
-  player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 19 - (player.accuracy * 5) div 100);
+  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19 - (player.accuracy * 5) div 100);
   TMobjBaseRoutines.P_SetMobjState(player.mo, S_PLAY_06);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_MINIMISSLE));
@@ -632,14 +632,14 @@ begin
   player.mo.z := player.mo.z - 32 * FRACUNIT; // ugh
 
   // change momz based on player's pitch
-  mo.momz := FixedMul((player.lookdir * FRACUNIT) div 160, mo.info.speed) + (8 * FRACUNIT);
+  mo.momz := TEngineFixedRoutines.FixedMul((player.lookdir * FRACUNIT) div 160, mo.info.speed) + (8 * FRACUNIT);
   TSoundRoutines.S_StartSound(mo, mo.info.seesound);
 
   radius := mobjinfo[_type].radius + player.mo.info.radius;
   an := player.mo.angle div ANGLETOFINEUNIT;
 
-  mo.x := mo.x + FixedMul(finecosine[an], radius + (4 * FRACUNIT));
-  mo.y := mo.y + FixedMul(finesine[an], radius + (4 * FRACUNIT));
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[an], radius + (4 * FRACUNIT));
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(finesine[an], radius + (4 * FRACUNIT));
 
   // shoot grenade from left or right side?
   if @states[weaponinfo[Ord(player.readyweapon)].atkstate] = pspr.state then
@@ -647,8 +647,8 @@ begin
   else
     an := (player.mo.angle + ANG90) div ANGLETOFINEUNIT;
 
-  mo.x := mo.x + FixedMul(15 * FRACUNIT, finecosine[an]);
-  mo.y := mo.y + FixedMul(15 * FRACUNIT, finesine[an]);
+  mo.x := mo.x + TEngineFixedRoutines.FixedMul(15 * FRACUNIT, finecosine[an]);
+  mo.y := mo.y + TEngineFixedRoutines.FixedMul(15 * FRACUNIT, finesine[an]);
 
   // set bounce flag
   mo.flags := mo.flags or MF_BOUNCE;
@@ -666,7 +666,7 @@ var
 begin
   an := player.mo.angle;
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
-  player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 18 - (player.accuracy * 5) div 100);
+  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_ELECARROW));
   player.mo.angle := an;
@@ -685,7 +685,7 @@ var
 begin
   an := player.mo.angle;
   // haleyjd 09/19/10: Use 5 mul on accuracy here as well
-  player.mo.angle := player.mo.angle + _SHLW(P_Random - P_Random, 18 - (player.accuracy * 5) div 100);
+  player.mo.angle := player.mo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18 - (player.accuracy * 5) div 100);
   dec(player.ammo[Ord(weaponinfo[Ord(player.readyweapon)].ammo)]);
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_POISARROW));
   player.mo.angle := an;
@@ -720,11 +720,11 @@ begin
   // haleyjd 09/18/10: made some corrections: use 5x accuracy;
   // eliminated order-of-evaluation dependency
   if not accurate then
-    angle := angle + _SHLW(P_Random - P_Random, 20 - (Pplayer_t(mo.player).accuracy * 5) div 100);
+    angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20 - (Pplayer_t(mo.player).accuracy * 5) div 100);
 
   // haleyjd 09/18/10 [STRIFE] corrected damage formula and moved down to
   // preserve proper P_Random call order.
-  damage := 4 * ((P_Random mod 3) + 1);
+  damage := 4 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
 
   TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
 end;
@@ -775,11 +775,11 @@ begin
 
     for i := 0 to 19 do
     begin
-      damage := 5 * ((P_Random and 3) + 1);
+      damage := 5 * ((TEngineRandomRoutines.P_Random and 3) + 1);
       angle := player.mo.angle;
-      angle := angle + _SHLW(P_Random - P_Random, 19);
+      angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
       TMapBaseRoutines.P_LineAttack(player.mo, angle, 2112 * FRACUNIT,
-                         bulletslope + (P_Random - P_Random) * 32, damage);
+                         bulletslope + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 32, damage);
     end;
   end;
 end;
@@ -856,8 +856,8 @@ begin
         begin
             an := player.mo.angle div ANGLETOFINEUNIT;
             mo := TMobjBaseRoutines.P_SpawnMobj(player.mo.x, player.mo.y, player.mo.z, Ord(MT_SIGIL_A_GROUND));
-            mo.momx := mo.momx + FixedMul(28 * FRACUNIT, finecosine[an]);
-            mo.momy := mo.momy + FixedMul(28 * FRACUNIT, finesine[an]);
+            mo.momx := mo.momx + TEngineFixedRoutines.FixedMul(28 * FRACUNIT, finecosine[an]);
+            mo.momy := mo.momy + TEngineFixedRoutines.FixedMul(28 * FRACUNIT, finesine[an]);
         end;
         mo.health := -1;
         mo.target := player.mo;
@@ -898,8 +898,8 @@ begin
         begin
           an := player.mo.angle div ANGLETOFINEUNIT;
           mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_SIGIL_D_SHOT));
-          mo.momx := mo.momx + FixedMul(mo.info.speed, finecosine[an]);
-          mo.momy := mo.momy + FixedMul(mo.info.speed, finesine[an]);
+          mo.momx := mo.momx + TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[an]);
+          mo.momy := mo.momy + TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[an]);
         end;
         mo.health := -1;
       end;
@@ -913,9 +913,9 @@ begin
         if TMapAim.LineTarget = nil then
         begin
           if player.lookdir < 0 then
-            mo.momz := mo.momz + FixedMul(finesine[8192], mo.info.speed)
+            mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(finesine[8192], mo.info.speed)
           else
-            mo.momz := mo.momz + FixedMul(finesine[0], mo.info.speed);
+            mo.momz := mo.momz + TEngineFixedRoutines.FixedMul(finesine[0], mo.info.speed);
         end;
       end;
   end;
@@ -998,8 +998,8 @@ end;
 class procedure TStrifeWeaponActions.A_MaulerSound(player: Pplayer_t; psp: pspdef_t);
 begin
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_proton));
-  psp.sx := psp.sx + (P_Random - P_Random) * 1024;
-  psp.sy := psp.sy + (P_Random - P_Random) * 1024;
+  psp.sx := psp.sx + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
+  psp.sy := psp.sy + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
 end;
 
 //==============================================================================

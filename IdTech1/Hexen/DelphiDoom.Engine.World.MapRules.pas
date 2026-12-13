@@ -380,7 +380,7 @@ begin
     MT_AXEPUFF_GLOW:
       TSoundRoutines.S_StartSound(t1, Ord(SFX_FIGHTER_HAMMER_MISS));
     MT_FLAMEPUFF:
-      TMobjBaseRoutines.P_SpawnPuff(x2, y2, TMapAim.ShootZ + FixedMul(slope, distance));
+      TMobjBaseRoutines.P_SpawnPuff(x2, y2, TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(slope, distance));
   end;
 end;
 
@@ -784,7 +784,7 @@ begin
         if (thing.flags and MF_COUNTKILL <> 0) or (thing.player <> nil) then
           TMapCheck.Thing.special1 := NativeInt(thing);
 
-        if P_Random < 96 then
+        if TEngineRandomRoutines.P_Random < 96 then
         begin
           damage := 12;
           if (thing.player <> nil) or (thing.flags2 and MF2_BOSS <> 0) or (thing.flags_ex and MF_EX_BOSS <> 0) then
@@ -794,11 +794,11 @@ begin
             TMapCheck.Thing.health := TMapCheck.Thing.health - 6;
           end;
           TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
-          if P_Random < 128 then
+          if TEngineRandomRoutines.P_Random < 128 then
           begin
             TMobjBaseRoutines.P_SpawnMobj(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, Ord(MT_HOLY_PUFF));
             TSoundRoutines.S_StartSound(TMapCheck.Thing, Ord(SFX_SPIRIT_ATTACK));
-            if (thing.flags and MF_COUNTKILL <> 0) and (P_Random < 128) and not TSoundRoutines.S_GetSoundPlayingInfo(thing, Ord(SFX_PUPPYBEAT)) then
+            if (thing.flags and MF_COUNTKILL <> 0) and (TEngineRandomRoutines.P_Random < 128) and not TSoundRoutines.S_GetSoundPlayingInfo(thing, Ord(SFX_PUPPYBEAT)) then
             begin
               if (thing._type = Ord(MT_CENTAUR)) or
                  (thing._type = Ord(MT_CENTAURLEADER)) or
@@ -814,7 +814,7 @@ begin
       result := true;
       exit;
     end;
-    damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.damage;
+    damage := ((TEngineRandomRoutines.P_Random mod 8) + 1) * TMapCheck.Thing.damage;
     TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing, damage);
     TMapCheck.Thing.flags := TMapCheck.Thing.flags and not MF_SKULLFLY;
     TMapCheck.Thing.momx := 0;
@@ -926,7 +926,7 @@ begin
             TSoundRoutines.S_StartSound(TMapCheck.Thing, Ord(SFX_MAGE_LIGHTNING_ZAP));
 
           if (thing.flags and MF_COUNTKILL <> 0) and
-             (P_Random < 64) and
+             (TEngineRandomRoutines.P_Random < 64) and
              (not TSoundRoutines.S_GetSoundPlayingInfo(thing, Ord(SFX_PUPPYBEAT))) then
           begin
             if (thing._type = Ord(MT_CENTAUR)) or
@@ -1033,7 +1033,7 @@ begin
         TMobjRoutines.P_RipperBlood(TMapCheck.Thing);
       end;
 
-      damage := ((P_Random and 3) + 2) * TMapCheck.Thing.damage;
+      damage := ((TEngineRandomRoutines.P_Random and 3) + 2) * TMapCheck.Thing.damage;
 
       TMobjSoundRoutines.A_RipSound1(TMapCheck.Thing);
 
@@ -1051,9 +1051,9 @@ begin
     if TMapCheck.Thing.flags3_ex and MF3_EX_ABSOLUTEDAMAGE <> 0 then
       damage := TMapCheck.Thing.info.damage
     else if TMapCheck.Thing.flags3_ex and MF3_EX_STRIFEDAMAGE <> 0 then
-      damage := ((P_Random mod 4) + 1) * TMapCheck.Thing.info.damage
+      damage := ((TEngineRandomRoutines.P_Random mod 4) + 1) * TMapCheck.Thing.info.damage
     else
-      damage := ((P_Random mod 8) + 1) * TMapCheck.Thing.damage;
+      damage := ((TEngineRandomRoutines.P_Random mod 8) + 1) * TMapCheck.Thing.damage;
     if damage > 0 then
     begin
       if (thing.flags and MF_NOBLOOD = 0) and
@@ -1065,7 +1065,7 @@ begin
          (TMapCheck.Thing._type <> Ord(MT_TELOTHER_FX3)) and
          (TMapCheck.Thing._type <> Ord(MT_TELOTHER_FX4)) and
          (TMapCheck.Thing._type <> Ord(MT_TELOTHER_FX5)) and
-         (P_Random < 192) then
+         (TEngineRandomRoutines.P_Random < 192) then
         TMobjRoutines.P_BloodSplatter(TMapCheck.Thing.x, TMapCheck.Thing.y, TMapCheck.Thing.z, thing);
       TInteractionRoutines.P_DamageMobj(thing, TMapCheck.Thing, TMapCheck.Thing.target, damage);
     end;
@@ -1123,7 +1123,7 @@ begin
     begin
       if (PuffType = MT_AXEPUFF) or (PuffType = MT_AXEPUFF_GLOW) then
         TMobjRoutines.P_BloodSplatter2(x, y, z, intr.d.thing);
-      if P_Random < 192 then
+      if TEngineRandomRoutines.P_Random < 192 then
         TMobjRoutines.P_BloodSplatter(x, y, z, intr.d.thing);
     end;
 
@@ -1223,8 +1223,8 @@ begin
     // spray blood in a random direction
     mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, thing.z + thing.height div 2, Ord(MT_BLOOD));
 
-    mo.momx := _SHL(P_Random - P_Random, 12);
-    mo.momy := _SHL(P_Random - P_Random, 12);
+    mo.momx := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
+    mo.momy := _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 12);
   end;
 end;
 
@@ -1297,17 +1297,17 @@ begin
 
   if internalblockmapformat then
   begin
-    xl := MapBlockIntX(int64(x0) - int64(bmaporgx) - MAXRADIUS);
-    xh := MapBlockIntX(int64(x2) - int64(bmaporgx) + MAXRADIUS);
-    yl := MapBlockIntY(int64(y0) - int64(bmaporgy) - MAXRADIUS);
-    yh := MapBlockIntY(int64(y2) - int64(bmaporgy) + MAXRADIUS);
+    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(x0) - int64(bmaporgx) - MAXRADIUS);
+    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(x2) - int64(bmaporgx) + MAXRADIUS);
+    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(y0) - int64(bmaporgy) - MAXRADIUS);
+    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(y2) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    xl := MapBlockInt(x0 - bmaporgx - MAXRADIUS);
-    xh := MapBlockInt(x2 - bmaporgx + MAXRADIUS);
-    yl := MapBlockInt(y0 - bmaporgy - MAXRADIUS);
-    yh := MapBlockInt(y2 - bmaporgy + MAXRADIUS);
+    xl := TEngineMapBlockRoutines.MapBlockInt(x0 - bmaporgx - MAXRADIUS);
+    xh := TEngineMapBlockRoutines.MapBlockInt(x2 - bmaporgx + MAXRADIUS);
+    yl := TEngineMapBlockRoutines.MapBlockInt(y0 - bmaporgy - MAXRADIUS);
+    yh := TEngineMapBlockRoutines.MapBlockInt(y2 - bmaporgy + MAXRADIUS);
   end;
 
   // stomp on any things contacted
@@ -1523,10 +1523,10 @@ begin
   deltaangle := deltaangle shr ANGLETOFINESHIFT;
 
   movelen := TMapUtilRoutines.P_AproxDistance(mo.momx, mo.momy);
-  movelen := FixedMul(movelen, 3 * FRACUNIT div 4); // friction
+  movelen := TEngineFixedRoutines.FixedMul(movelen, 3 * FRACUNIT div 4); // friction
   if movelen < FRACUNIT then
     movelen := 2 * FRACUNIT;
-  mo.momx := FixedMul(movelen, finecosine[deltaangle]);
-  mo.momy := FixedMul(movelen, finesine[deltaangle]);
+  mo.momx := TEngineFixedRoutines.FixedMul(movelen, finecosine[deltaangle]);
+  mo.momy := TEngineFixedRoutines.FixedMul(movelen, finesine[deltaangle]);
 end;
 end.

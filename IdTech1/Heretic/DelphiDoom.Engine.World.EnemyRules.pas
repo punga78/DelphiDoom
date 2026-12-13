@@ -897,7 +897,7 @@ begin
   if actor.info.meleestate = 0 then
     dist := dist - 128 * FRACUNIT;  // no melee attack, so fire more
 
-  dist := FixedInt(dist);
+  dist := TEngineFixedRoutines.FixedInt(dist);
 
   if actor.flags4_ex and MF4_EX_SHORTMRANGE <> 0 then
     if dist > 14 * 64 then
@@ -938,7 +938,7 @@ begin
     if actor.info.minmissilechance < dist then
       dist := actor.info.minmissilechance;
 
-  if P_Random < dist then
+  if TEngineRandomRoutines.P_Random < dist then
     result := false
   else
     result := true;
@@ -1031,7 +1031,7 @@ begin
           exit;
         end;
 
-        if P_Random < 225 then
+        if TEngineRandomRoutines.P_Random < 225 then
         begin // Player isn't sneaking, but still didn't detect
           result := false;
           exit;
@@ -1198,10 +1198,10 @@ begin
       actor.momy := 0;
       dist := TMapUtilRoutines.P_AproxDistance(actor.x - actor.target.x, actor.y - actor.target.y);
       if dist < 64 * 10 * FRACUNIT then
-        if P_Random < 100 then
+        if TEngineRandomRoutines.P_Random < 100 then
         begin
           ang := TRendererMain.R_PointToAngle2(actor.x, actor.y, actor.target.x, actor.target.y);
-          if P_Random < 128 then
+          if TEngineRandomRoutines.P_Random < 128 then
             ang := ang + ANG90
           else
             ang := ang - ANG90;
@@ -1217,7 +1217,7 @@ begin
     Dec(actor.strafecount);
 
   // make active sound
-  if P_Random < 3 then
+  if TEngineRandomRoutines.P_Random < 3 then
     TMobjSoundRoutines.A_ActiveSound1(actor);
 end;
 
@@ -1252,11 +1252,11 @@ var
   LX, LY: fixed_t;
 begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-  LY := actor.y + ((P_Random - P_Random) shl 11);
-  LX := actor.x + ((P_Random-P_Random) shl 11);
+  LY := actor.y + ((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) shl 11);
+  LX := actor.x + ((TEngineRandomRoutines.P_Random-TEngineRandomRoutines.P_Random) shl 11);
   mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, actor.z, Ord(MT_BLOOD));
-  mo.momx := (P_Random - P_Random) shl 10;
-  mo.momy := (P_Random - P_Random) shl 10;
+  mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) shl 10;
+  mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) shl 10;
   mo.flags2 := mo.flags2 or MF2_LOGRAV;
 end;
 
@@ -1272,13 +1272,13 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(3));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(3));
     TSoundRoutines.S_StartSound(actor, Ord(sfx_kgtat2));
     exit;
   end;
   TMobjSoundRoutines.A_AttackSound1(actor);
   // Throw axe
-  if (actor._type = Ord(MT_KNIGHTGHOST)) or (P_Random < 40) then
+  if (actor._type = Ord(MT_KNIGHTGHOST)) or (TEngineRandomRoutines.P_Random < 40) then
   begin // Red axe
     TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_REDAXE));
     exit;
@@ -1297,12 +1297,12 @@ var
   mo: Pmobj_t;
 begin
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_IMPCHUNK1));
-  mo.momx := (P_Random - P_Random ) shl 10;
-  mo.momy := (P_Random - P_Random ) shl 10;
+  mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random ) shl 10;
+  mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random ) shl 10;
   mo.momz := 9 * FRACUNIT;
   mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_IMPCHUNK2));
-  mo.momx := (P_Random - P_Random ) shl 10;
-  mo.momy := (P_Random - P_Random ) shl 10;
+  mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random ) shl 10;
+  mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random ) shl 10;
   mo.momz := 9 * FRACUNIT;
   if actor.special1 = 666 then
   begin // Extreme death crash
@@ -1319,12 +1319,12 @@ class procedure THereticMonsterActions.A_BeastPuff(actor: Pmobj_t);
 var
   LX, LY, LZ: fixed_t;
 begin
-  if P_Random > 64 then
+  if TEngineRandomRoutines.P_Random > 64 then
   begin
     // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-    LZ := actor.z + ((P_Random-P_Random) shl 10);
-    LY := actor.y + ((P_Random-P_Random) shl 10);
-    LX := actor.x + ((P_Random-P_Random) shl 10);
+    LZ := actor.z + ((TEngineRandomRoutines.P_Random-TEngineRandomRoutines.P_Random) shl 10);
+    LY := actor.y + ((TEngineRandomRoutines.P_Random-TEngineRandomRoutines.P_Random) shl 10);
+    LX := actor.x + ((TEngineRandomRoutines.P_Random-TEngineRandomRoutines.P_Random) shl 10);
     TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_PUFFY));
   end;
 end;
@@ -1341,7 +1341,7 @@ begin
 
   TMobjSoundRoutines.A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (TEngineRandomRoutines.P_Random and 7));
 end;
 
 //==============================================================================
@@ -1355,7 +1355,7 @@ var
   an: angle_t;
   dist: integer;
 begin
-  if (actor.target = nil) or (P_Random > 64) then
+  if (actor.target = nil) or (TEngineRandomRoutines.P_Random > 64) then
   begin
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.seestate));
     exit;
@@ -1366,8 +1366,8 @@ begin
   TMobjSoundRoutines.A_AttackSound1(actor);
   TEnemyBaseRoutines.A_FaceTarget(actor);
   an := actor.angle  shr ANGLETOFINESHIFT;
-  actor.momx := FixedMul(12 * FRACUNIT, finecosine[an]);
-  actor.momy := FixedMul(12 * FRACUNIT, finesine[an]);
+  actor.momx := TEngineFixedRoutines.FixedMul(12 * FRACUNIT, finecosine[an]);
+  actor.momy := TEngineFixedRoutines.FixedMul(12 * FRACUNIT, finesine[an]);
   dist := TMapUtilRoutines.P_AproxDistance(dest.x - actor.x, dest.y - actor.y);
   dist := dist div (12 * FRACUNIT);
   if dist < 1 then
@@ -1390,7 +1390,7 @@ begin
   TMobjSoundRoutines.A_AttackSound1(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (P_Random and 7));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 5 + (TEngineRandomRoutines.P_Random and 7));
     exit;
   end;
 
@@ -1501,7 +1501,7 @@ begin
     exit;
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 1 + (P_Random and 1));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, 1 + (TEngineRandomRoutines.P_Random and 1));
 
 end;
 
@@ -1557,24 +1557,24 @@ var
 begin
   if actor.health > 0 then
   begin // Pain
-    if P_Random < 32 then
+    if TEngineRandomRoutines.P_Random < 32 then
       count := 2
     else
       count := 1;
   end
   else
   begin // Death
-    count := 5 + (P_Random and 3);
+    count := 5 + (TEngineRandomRoutines.P_Random and 3);
   end;
 
   for i := 0 to count - 1 do
   begin
     mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z+20 * FRACUNIT, Ord(MT_FEATHER));
     mo.target := actor;
-    mo.momx := (P_Random - P_Random) * 256;
-    mo.momy := (P_Random - P_Random) * 256;
-    mo.momz := FRACUNIT + (P_Random * 512);
-    TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(Ord(S_FEATHER1) + (P_Random and 7)));
+    mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+    mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+    mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 512);
+    TMobjBaseRoutines.P_SetMobjState(mo, statenum_t(Ord(S_FEATHER1) + (TEngineRandomRoutines.P_Random and 7)));
   end;
 end;
 
@@ -1592,7 +1592,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(2));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(2));
     TSoundRoutines.S_StartSound(actor, Ord(sfx_mumat2));
     exit;
   end;
@@ -1615,7 +1615,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(2));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(2));
     exit;
   end;
 
@@ -1694,7 +1694,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(8));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(8));
     exit;
   end;
 
@@ -1763,7 +1763,7 @@ begin
     exit;
   end;
 
-  i := P_Random;
+  i := TEngineRandomRoutines.P_Random;
   repeat
     inc(i);
     x := BossSpots[i mod BossSpotCount].x;
@@ -1804,7 +1804,7 @@ begin
     exit;
   end;
 
-  if P_Random < Srcr2DecideChance[actor.health div (actor.info.spawnhealth div 8)] then
+  if TEngineRandomRoutines.P_Random < Srcr2DecideChance[actor.health div (actor.info.spawnhealth div 8)] then
     P_DSparilTeleport(actor);
 end;
 
@@ -1824,7 +1824,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(20));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(20));
     exit;
   end;
 
@@ -1832,7 +1832,7 @@ begin
     chance := 96
   else
     chance := 48;
-  if P_Random < chance then
+  if TEngineRandomRoutines.P_Random < chance then
   begin // Wizard spawners
     TMobjRoutines.P_SpawnMissileAngle(actor, Ord(MT_SOR2FX2), actor.angle - ANG45, FRACUNIT div 2);
     TMobjRoutines.P_SpawnMissileAngle(actor, Ord(MT_SOR2FX2), actor.angle + ANG45, FRACUNIT div 2);
@@ -1856,9 +1856,9 @@ begin
   for i := 0 to 1 do
   begin
     mo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_SOR2FXSPARK));
-    mo.momx := (P_Random - P_Random) * 512;
-    mo.momy := (P_Random - P_Random) * 512;
-    mo.momz := FRACUNIT + (P_Random * 256);
+    mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512;
+    mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512;
+    mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
   end;
 end;
 
@@ -1987,7 +1987,7 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_stfpow));
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(4));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(4));
     if actor.target.player <> nil then // Squish the player
       Pplayer_t(actor.target.player).deltaviewheight := -16 * FRACUNIT;
   end;
@@ -2018,20 +2018,20 @@ begin
      (target.z + target.height < actor.z + actor.height) and
      (dist < 8 * 64 * FRACUNIT) and
      (dist > 1 * 64 * FRACUNIT) and
-     (P_Random < 150) then
+     (TEngineRandomRoutines.P_Random < 150) then
   begin // Charge attack
     // Don't call the state function right away
     TMobjBaseRoutines.P_SetMobjStateNF(actor, S_MNTR_ATK4_1);
     actor.flags := actor.flags or MF_SKULLFLY;
     TEnemyBaseRoutines.A_FaceTarget(actor);
     angle := actor.angle shr ANGLETOFINESHIFT;
-    actor.momx := FixedMul(MNTR_CHARGE_SPEED, finecosine[angle]);
-    actor.momy := FixedMul(MNTR_CHARGE_SPEED, finesine[angle]);
+    actor.momx := TEngineFixedRoutines.FixedMul(MNTR_CHARGE_SPEED, finecosine[angle]);
+    actor.momy := TEngineFixedRoutines.FixedMul(MNTR_CHARGE_SPEED, finesine[angle]);
     actor.special1 := 17; // Charge duration
   end
   else if (target.z = target.floorz) and
           (dist < 9 * 64 * FRACUNIT) and
-          (P_Random < 220) then
+          (TEngineRandomRoutines.P_Random < 220) then
   begin // Floor fire attack
     TMobjBaseRoutines.P_SetMobjState(actor, S_MNTR_ATK3_1);
     actor.special2 := 0;
@@ -2083,7 +2083,7 @@ begin
   TSoundRoutines.S_StartSound(actor, Ord(sfx_minat2));
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(5));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(5));
     exit;
   end;
   mo := TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_MNTRFX1));
@@ -2115,7 +2115,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(5));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(5));
     if actor.target.player <> nil then // Squish the player
       Pplayer_t(actor.target.player).deltaviewheight := -16 * FRACUNIT;
   end
@@ -2125,7 +2125,7 @@ begin
     if mo <> nil then
       TSoundRoutines.S_StartSound(mo, Ord(sfx_minat1));
   end;
-  if (P_Random < 192) and (actor.special2 = 0) then
+  if (TEngineRandomRoutines.P_Random < 192) and (actor.special2 = 0) then
   begin
     TMobjBaseRoutines.P_SetMobjState(actor, S_MNTR_ATK3_4);
     actor.special2 := 1;
@@ -2144,8 +2144,8 @@ var
 begin
   actor.z := actor.floorz;
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-  LY := actor.y + ((P_Random - P_Random) * 1024);
-  LX := actor.x + ((P_Random - P_Random) * 1024);
+  LY := actor.y + ((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024);
+  LX := actor.x + ((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024);
   mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, ONFLOORZ, Ord(MT_MNTRFX3));
   mo.target := actor.target;
   mo.momx := 1; // Force block checking
@@ -2165,7 +2165,7 @@ begin
   TMobjSoundRoutines.A_AttackSound1(actor);
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(3))
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(3))
   else
     TMobjBaseRoutines.P_SpawnMissile(actor, actor.target, Ord(MT_BEASTBALL));
 end;
@@ -2201,7 +2201,7 @@ begin
   TEnemyBaseRoutines.A_FaceTarget(actor);
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(target, actor, actor, HITDICE(6));
+    TInteractionRoutines.P_DamageMobj(target, actor, actor, TEngineMapBlockRoutines.HITDICE(6));
     exit;
   end;
 
@@ -2210,7 +2210,7 @@ begin
     dist := 1
   else
     dist := 0;
-  randAttack := P_Random;
+  randAttack := TEngineRandomRoutines.P_Random;
   if randAttack < atkResolve1[dist] then
   begin // Ice ball
     TMobjBaseRoutines.P_SpawnMissile(actor, target, Ord(MT_HEADFX1));
@@ -2273,7 +2273,7 @@ begin
   actor.special2 := actor.special2 - 3;
   if actor.special2 < 0 then
   begin
-    actor.special2 := 58 + (P_Random and 31);
+    actor.special2 := 58 + (TEngineRandomRoutines.P_Random and 31);
     TSoundRoutines.S_StartSound(actor, Ord(sfx_hedat3));
   end;
 
@@ -2303,8 +2303,8 @@ begin
     shard.target := ice.target;
     shard.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    shard.momx := FixedMul(shard.info.speed, finecosine[angle]);
-    shard.momy := FixedMul(shard.info.speed, finesine[angle]);
+    shard.momx := TEngineFixedRoutines.FixedMul(shard.info.speed, finecosine[angle]);
+    shard.momy := TEngineFixedRoutines.FixedMul(shard.info.speed, finesine[angle]);
     shard.momz := -39321;
     TMobjBaseRoutines.P_CheckMissileSpawn(shard);
   end;
@@ -2381,7 +2381,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    damage := (P_Random mod 7) + 3;
+    damage := (TEngineRandomRoutines.P_Random mod 7) + 3;
     TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, damage);
   end;
 end;
@@ -2428,7 +2428,7 @@ begin
 
   if TMonsterBaseActions.P_CheckMeleeRange(actor) then
   begin
-    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, HITDICE(4));
+    TInteractionRoutines.P_DamageMobj(actor.target, actor, actor, TEngineMapBlockRoutines.HITDICE(4));
     exit;
   end;
 
@@ -2491,13 +2491,13 @@ class procedure TMonsterLocalActions.P_DropItem(source: Pmobj_t; _type: integer;
 var
   mo: Pmobj_t;
 begin
-  if P_Random > chance then
+  if TEngineRandomRoutines.P_Random > chance then
     exit;
 
   mo := TMobjBaseRoutines.P_SpawnMobj(source.x, source.y, source.z + (source.height div 2), _type);
-  mo.momx := (P_Random - P_Random) * 256;
-  mo.momy := (P_Random - P_Random) * 256;
-  mo.momz := FRACUNIT * 5 + (P_Random * 1024);
+  mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+  mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+  mo.momz := FRACUNIT * 5 + (TEngineRandomRoutines.P_Random * 1024);
   mo.flags := mo.flags or MF_DROPPED;
   mo.health := special;
 end;
@@ -2574,7 +2574,7 @@ begin
         end;
       Ord(MT_SOR2FX1): // D'Sparil missile
         begin
-          damage := 80 + (P_Random and 31);
+          damage := 80 + (TEngineRandomRoutines.P_Random and 31);
         end;
     end;
     TMapBaseRoutines.P_RadiusAttack(actor, actor.target, damage);
@@ -2594,7 +2594,7 @@ var
   chance: integer;
   goo: Pmobj_t;
 begin
-  chance := P_Random;
+  chance := TEngineRandomRoutines.P_Random;
   if chance < 128 then
     exit;
 
@@ -2607,9 +2607,9 @@ begin
   begin
     goo := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z + 48 * FRACUNIT, Ord(MT_PODGOO));
     goo.target := actor;
-    goo.momx := (P_Random - P_Random) * 512;
-    goo.momy := (P_Random - P_Random) * 512;
-    goo.momz := FRACUNIT div 2 + (P_Random * 512);
+    goo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512;
+    goo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512;
+    goo.momz := FRACUNIT div 2 + (TEngineRandomRoutines.P_Random * 512);
   end;
 end;
 
@@ -2659,7 +2659,7 @@ begin
   end;
 
   TMobjBaseRoutines.P_SetMobjState(mo, S_POD_GROW1);
-  TCommonMovementActions.P_ThrustMobj(mo, LongWord(P_Random) * $1000000, $48000);
+  TCommonMovementActions.P_ThrustMobj(mo, LongWord(TEngineRandomRoutines.P_Random) * $1000000, $48000);
   TSoundRoutines.S_StartSound(mo, Ord(sfx_newpod));
   inc(actor.special1); // Increment generated pod count
   mo.special2 := NativeInt(actor); // Link the generator to the pod
@@ -2852,8 +2852,8 @@ var
   LX, LY: fixed_t;
 begin
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-  LY := actor.y + ((P_Random and 31) - 16) * FRACUNIT;
-  LX := actor.x + ((P_Random and 31) - 16) * FRACUNIT;
+  LY := actor.y + ((TEngineRandomRoutines.P_Random and 31) - 16) * FRACUNIT;
+  LX := actor.x + ((TEngineRandomRoutines.P_Random and 31) - 16) * FRACUNIT;
   mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, Psubsector_t(actor.subsector).sector.floorheight, _type);
   if mo <> nil then // JVAL: should never happen
     mo.momz := FRACUNIT div 4;
@@ -2924,7 +2924,7 @@ end;
 //==============================================================================
 class procedure THereticMonsterActions.A_VolcanoSet(volcano: Pmobj_t);
 begin
-  volcano.tics := 105 + (P_Random and 127);
+  volcano.tics := 105 + (TEngineRandomRoutines.P_Random and 127);
 end;
 
 //==============================================================================
@@ -2939,19 +2939,19 @@ var
   blast: Pmobj_t;
   angle: angle_t;
 begin
-  count := 1 + (P_Random mod 3);
+  count := 1 + (TEngineRandomRoutines.P_Random mod 3);
   for i := 0 to count - 1 do
   begin
     blast := TMobjBaseRoutines.P_SpawnMobj(volcano.x, volcano.y, volcano.z + 44 * FRACUNIT, Ord(MT_VOLCANOBLAST)); // MT_VOLCANOBLAST
     if blast <> nil then // JVAL: should never happen
     begin
       blast.target := volcano;
-      angle := LongWord(P_Random) * $1000000;
+      angle := LongWord(TEngineRandomRoutines.P_Random) * $1000000;
       blast.angle := angle;
       angle := angle shr ANGLETOFINESHIFT;
-      blast.momx := FixedMul(FRACUNIT, finecosine[angle]);
-      blast.momy := FixedMul(FRACUNIT, finesine[angle]);
-      blast.momz := $28000 + (P_Random * 1024);
+      blast.momx := TEngineFixedRoutines.FixedMul(FRACUNIT, finecosine[angle]);
+      blast.momy := TEngineFixedRoutines.FixedMul(FRACUNIT, finesine[angle]);
+      blast.momz := $28000 + (TEngineRandomRoutines.P_Random * 1024);
       TSoundRoutines.S_StartSound(blast, Ord(sfx_volsht));
       TMobjBaseRoutines.P_CheckMissileSpawn(blast);
     end;
@@ -2986,9 +2986,9 @@ begin
       angle := i * ANG90;
       tiny.angle := angle;
       angle := angle shr ANGLETOFINESHIFT;
-      tiny.momx := FixedMul(45875, finecosine[angle]);
-      tiny.momy := FixedMul(45875, finesine[angle]);
-      tiny.momz := FRACUNIT + (P_Random * 512);
+      tiny.momx := TEngineFixedRoutines.FixedMul(45875, finecosine[angle]);
+      tiny.momy := TEngineFixedRoutines.FixedMul(45875, finesine[angle]);
+      tiny.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 512);
       TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
     end;
   end;
@@ -3009,9 +3009,9 @@ begin
   if mo <> nil then
   begin
     //mo.target = actor;
-    mo.momx := (P_Random - P_Random) * 512;
-    mo.momy := (P_Random - P_Random) * 512;
-    mo.momz := FRACUNIT * 2 + (P_Random * 64);
+    mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512;
+    mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512;
+    mo.momz := FRACUNIT * 2 + (TEngineRandomRoutines.P_Random * 64);
     // Attach player mobj to bloody skull
     player := actor.player;
     actor.player := nil;
@@ -3153,7 +3153,7 @@ class procedure TEnemyGameRules.BlurAim(actor: Pmobj_t);
 begin
   if actor.target.flags and MF_SHADOW <> 0 then
     if actor.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      actor.angle := actor.angle + _SHLW(P_Random - P_Random, 21);
+      actor.angle := actor.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 21);
 end;
 
 //==============================================================================

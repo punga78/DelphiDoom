@@ -1340,8 +1340,8 @@ begin
 
     if AScale <> 0 then
     begin
-      LL.a.x := FixedMul(AScale, LL.a.x);
-      LL.a.y := FixedMul(AScale, LL.a.y);
+      LL.a.x := TEngineFixedRoutines.FixedMul(AScale, LL.a.x);
+      LL.a.y := TEngineFixedRoutines.FixedMul(AScale, LL.a.y);
     end;
 
     if AAngle <> 0 then
@@ -1355,8 +1355,8 @@ begin
 
     if AScale <> 0 then
     begin
-      LL.b.x := FixedMul(AScale, LL.b.x);
-      LL.b.y := FixedMul(AScale, LL.b.y);
+      LL.b.x := TEngineFixedRoutines.FixedMul(AScale, LL.b.x);
+      LL.b.y := TEngineFixedRoutines.FixedMul(AScale, LL.b.y);
     end;
 
     if AAngle <> 0 then
@@ -1656,8 +1656,8 @@ begin
   TAutomapShapes.FillTracePlayerGuy(@traceplayer_guy[0]);
 
 ////////////////////////////////////////////////////////////////////////////////
-  cheat_amap.sequence := AnsiString(get_cheatseq_string(cheat_amap_seq));
-  cheat_amap.p := get_cheatseq_string(0);
+  cheat_amap.sequence := AnsiString(TEngineCheatRoutines.get_cheatseq_string(cheat_amap_seq));
+  cheat_amap.p := TEngineCheatRoutines.get_cheatseq_string(0);
 
 ////////////////////////////////////////////////////////////////////////////////
   ZeroMemory(@st_notify_AM_initVariables, SizeOf(st_notify_AM_initVariables));

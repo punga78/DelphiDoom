@@ -491,7 +491,7 @@ begin
 
         // JVAL: 20211101 - Crouch
         if G_PlayingEngineVersion >= VERSION207 then
-          player.deltaviewheight := FixedMul(player.deltaviewheight, FixedDiv(mo.height, mo.info.height));
+          player.deltaviewheight := TEngineFixedRoutines.FixedMul(player.deltaviewheight, TEngineFixedRoutines.FixedDiv(mo.height, mo.info.height));
 
         if TTickState.LevelTime > player.nextoof then
         begin
@@ -848,11 +848,11 @@ class procedure TMobjGameRules.SpawnPuff(x, y, z: fixed_t);
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(P_Random - P_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PUFF));
   th.momz := FRACUNIT;
-  th.tics := th.tics - (P_Random and 3);
+  th.tics := th.tics - (TEngineRandomRoutines.P_Random and 3);
 
   if th.tics < 1 then
     th.tics := 1;
@@ -872,11 +872,11 @@ class procedure TMobjRoutines.P_SpawnGreenBlood(x, y, z: fixed_t; damage: intege
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(N_Random - N_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_GREENBLOOD);
   th.momz := FRACUNIT * 2;
-  th.tics := th.tics - (N_Random and 3);
+  th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 
   if th.tics < 1 then
     th.tics := 1;
@@ -899,11 +899,11 @@ class procedure TMobjRoutines.P_SpawnBlueBlood(x, y, z: fixed_t; damage: integer
 var
   th: Pmobj_t;
 begin
-  z := z + _SHL(N_Random - N_Random, 10);
+  z := z + _SHL(TEngineRandomRoutines.N_Random - TEngineRandomRoutines.N_Random, 10);
 
   th := TMobjBaseRoutines.P_SpawnMobj(x, y, z, MT_BLUEBLOOD);
   th.momz := FRACUNIT * 2;
-  th.tics := th.tics - (N_Random and 3);
+  th.tics := th.tics - (TEngineRandomRoutines.N_Random and 3);
 
   if th.tics < 1 then
     th.tics := 1;
@@ -952,7 +952,7 @@ class function TMobjGameRules.FuzzyAim(source: Pmobj_t; dest: Pmobj_t; an: angle
 begin
   if dest.flags and MF_SHADOW <> 0 then
     if source.flags2_ex and MF2_EX_SEEINVISIBLE = 0 then
-      an := an + _SHLW(P_Random - P_Random, 20);
+      an := an + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 20);
   result := an;
 end;
 
@@ -1071,7 +1071,7 @@ end;
 
 class procedure TMobjGameRules.RandomizeExplosionTics(mo: Pmobj_t);
 begin
-  mo.tics := mo.tics - (P_Random and 3);
+  mo.tics := mo.tics - (TEngineRandomRoutines.P_Random and 3);
 
   if mo.tics < 1 then
     mo.tics := 1;
@@ -1125,7 +1125,7 @@ end;
 
 class procedure TMobjGameRules.RandomizeSpawnTics(th: Pmobj_t);
 begin
-  th.tics := th.tics - (P_Random and 3);
+  th.tics := th.tics - (TEngineRandomRoutines.P_Random and 3);
 
   if th.tics < 1 then
     th.tics := 1;
@@ -1138,12 +1138,12 @@ end;
 
 class procedure TMobjGameRules.SaveRandom;
 begin
-  P_SaveRandom;
+  TEngineRandomRoutines.P_SaveRandom;
 end;
 
 class procedure TMobjGameRules.RestoreRandom;
 begin
-  P_RestoreRandom;
+  TEngineRandomRoutines.P_RestoreRandom;
 end;
 
 class procedure TMobjGameRules.MissileSeeSound(mo: Pmobj_t);
@@ -1334,8 +1334,8 @@ end;
 
 class procedure TMobjGameRules.ApplyFriction(mo: Pmobj_t; special: integer);
 begin
-  mo.momx := FixedMul(mo.momx, FRICTION);
-  mo.momy := FixedMul(mo.momy, FRICTION);
+  mo.momx := TEngineFixedRoutines.FixedMul(mo.momx, FRICTION);
+  mo.momy := TEngineFixedRoutines.FixedMul(mo.momy, FRICTION);
 end;
 
 class procedure TMobjGameRules.ClearJustAppeared(mobj: Pmobj_t);
@@ -1455,7 +1455,7 @@ end;
 class procedure TMobjGameRules.InitBob(mobj: Pmobj_t);
 begin
   if mobj.flags_ex and MF_EX_FLOATBOB <> 0 then
-    mobj.bob := N_Random and FLOATBOBMASK;
+    mobj.bob := TEngineRandomRoutines.N_Random and FLOATBOBMASK;
 end;
 
 class function TMobjGameRules.HasReactionTime: boolean;
@@ -1476,7 +1476,7 @@ end;
 
 class function TMobjGameRules.RandomFloatHeight(space: fixed_t): fixed_t;
 begin
-  result := FixedMul(space, N_Random * 256);
+  result := TEngineFixedRoutines.FixedMul(space, TEngineRandomRoutines.N_Random * 256);
 end;
 
 class function TMobjGameRules.SpawnZIsHeight(mobj: Pmobj_t): boolean;

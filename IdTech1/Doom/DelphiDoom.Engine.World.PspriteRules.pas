@@ -553,9 +553,9 @@ begin
 
   // bob the weapon based on movement speed
   angle := (128 * TTickState.LevelTime) and FINEMASK;
-  psp.sx := FRACUNIT + FixedMul(player.bob, finecosine[angle]);
+  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, finecosine[angle]);
   angle := angle and (FINEANGLES div 2 - 1);
-  psp.sy := WEAPONTOP + FixedMul(player.bob, finesine[angle]);
+  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, finesine[angle]);
 end;
 
 //==============================================================================
@@ -636,13 +636,13 @@ var
   slope: integer;
   mrange: integer;
 begin
-  damage := (P_Random mod 10 + 1) * 2;
+  damage := (TEngineRandomRoutines.P_Random mod 10 + 1) * 2;
 
   if player.powers[Ord(pw_strength)] <> 0 then
     damage := damage * 10;
 
   angle := player.mo.angle;
-  angle := angle + _SHLW(P_Random - P_Random, 18);
+  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   if G_PlayingEngineVersion >= VERSION207 then
   begin
@@ -676,9 +676,9 @@ var
   slope: integer;
   mrange: integer;
 begin
-  damage := 2 * (P_Random mod 10 + 1);
+  damage := 2 * (TEngineRandomRoutines.P_Random mod 10 + 1);
   angle := player.mo.angle;
-  angle := angle + _SHLW(P_Random - P_Random, 18);
+  angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   // use meleerange + 1 so that the puff doesn't skip the flash
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
@@ -752,10 +752,10 @@ end;
 class procedure TDoomWeaponActions.A_FirePlasma(player: Pplayer_t; psp: Ppspdef_t);
 begin
   TWeaponLocalActions.P_SubtractAmmo(player, 1);
-  TWeaponLocalActions.A_FireSomething(player, P_Random and 1);
+  TWeaponLocalActions.A_FireSomething(player, TEngineRandomRoutines.P_Random and 1);
 
   TPspriteRoutines.P_SetPsprite(player,
-    Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + (P_Random and 1)));
+    Ord(ps_flash), statenum_t(weaponinfo[Ord(player.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
 
   TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_PLASMA));
 end;
@@ -770,11 +770,11 @@ var
   angle: angle_t;
   damage: integer;
 begin
-  damage := 5 * ((P_Random mod 3) + 1);
+  damage := 5 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
   angle := mo.angle;
 
   if not accurate then
-    angle := angle + _SHLW(P_Random - P_Random, 18);
+    angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 18);
 
   TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
 end;
@@ -842,11 +842,11 @@ begin
 
   for i := 0 to 19 do
   begin
-    damage := 5 * ((P_Random mod 3) + 1);
+    damage := 5 * ((TEngineRandomRoutines.P_Random mod 3) + 1);
     angle := player.mo.angle;
-    angle := angle + _SHLW(P_Random - P_Random, 19);
+    angle := angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
     TMapBaseRoutines.P_LineAttack(player.mo, angle, MISSILERANGE,
-      bulletslope + _SHL(P_Random - P_Random, 5), damage);
+      bulletslope + _SHL(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 5), damage);
   end;
 end;
 
@@ -931,7 +931,7 @@ begin
 
     damage := 0;
     for j := 0 to 14 do
-      damage := damage + (P_Random and 7) + 1;
+      damage := damage + (TEngineRandomRoutines.P_Random and 7) + 1;
 
     TInteractionRoutines.P_DamageMobj(TMapAim.LineTarget, mo.target, mo.target, damage);
   end;

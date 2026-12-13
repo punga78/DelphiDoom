@@ -372,16 +372,16 @@ begin
     exit;
 
   pmo := player.mo;
-  if (pmo.momx + pmo.momy = 0) and (P_Random < 64) then
+  if (pmo.momx + pmo.momy = 0) and (TEngineRandomRoutines.P_Random < 64) then
   begin // Snout sniff
     THexenWeaponActions.P_SetPspriteNF(player, ps_weapon, S_SNOUTATK2);
     TSoundRoutines.S_StartSound(pmo, Ord(SFX_PIG_ACTIVE1)); // snort
     exit;
   end;
 
-  if P_Random < 48 then
+  if TEngineRandomRoutines.P_Random < 48 then
   begin
-    if P_Random < 128 then
+    if TEngineRandomRoutines.P_Random < 128 then
       TSoundRoutines.S_StartSound(pmo, Ord(SFX_PIG_ACTIVE1))
     else
       TSoundRoutines.S_StartSound(pmo, Ord(SFX_PIG_ACTIVE2));
@@ -877,7 +877,7 @@ begin
       end
       else
       begin
-        newtorch := (M_Random and 7) + 1;
+        newtorch := (TEngineRandomRoutines.M_Random and 7) + 1;
         if newtorch = player.fixedcolormap then
           newtorchdelta := 0
         else if newtorch > player.fixedcolormap then
@@ -910,7 +910,7 @@ begin
   if TGameSession.DeathMatch <> 0 then
   begin
     selections := deathmatch_p;
-    i := P_Random mod selections;
+    i := TEngineRandomRoutines.P_Random mod selections;
     destX := deathmatchstarts[i].x * FRACUNIT;
     destY := deathmatchstarts[i].y * FRACUNIT;
     mt := @deathmatchstarts[i];
@@ -968,7 +968,7 @@ begin
   for i := 0 to MAXPLAYERS - 1 do
     if TGameSession.PlayerInGame[i] then
       inc(selections);
-  i := P_Random mod selections;
+  i := TEngineRandomRoutines.P_Random mod selections;
   destX := playerstarts[0][i].x * FRACUNIT;
   destY := playerstarts[0][i].y * FRACUNIT;
   if victim.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
@@ -992,7 +992,7 @@ begin
   selections := deathmatch_p;
   if selections > 0 then
   begin
-    i := P_Random mod selections;
+    i := TEngineRandomRoutines.P_Random mod selections;
     destX := deathmatchstarts[i].x * FRACUNIT;
     destY := deathmatchstarts[i].y * FRACUNIT;
     if victim.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then
@@ -1068,8 +1068,8 @@ begin
   angle := angle shr ANGLETOFINESHIFT;
   if strength < BLAST_FULLSTRENGTH then
   begin
-    victim.momx := FixedMul(strength, finecosine[angle]);
-    victim.momy := FixedMul(strength, finesine[angle]);
+    victim.momx := TEngineFixedRoutines.FixedMul(strength, finecosine[angle]);
+    victim.momy := TEngineFixedRoutines.FixedMul(strength, finesine[angle]);
     if victim.player = nil then // Players handled automatically
     begin
       victim.flags2 := victim.flags2 or MF2_SLIDE;
@@ -1101,14 +1101,14 @@ begin
         victim.target := source;
       end;
 
-    victim.momx := FixedMul(BLAST_SPEED, finecosine[angle]);
-    victim.momy := FixedMul(BLAST_SPEED, finesine[angle]);
+    victim.momx := TEngineFixedRoutines.FixedMul(BLAST_SPEED, finecosine[angle]);
+    victim.momy := TEngineFixedRoutines.FixedMul(BLAST_SPEED, finesine[angle]);
 
     // Spawn blast puff
     ang := TRendererMain.R_PointToAngle2(victim.x, victim.y, source.x, source.y);
     ang := ang shr ANGLETOFINESHIFT;
-    x := victim.x + FixedMul(victim.radius + FRACUNIT, finecosine[ang]);
-    y := victim.y + FixedMul(victim.radius + FRACUNIT, finesine[ang]);
+    x := victim.x + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, finecosine[ang]);
+    y := victim.y + TEngineFixedRoutines.FixedMul(victim.radius + FRACUNIT, finesine[ang]);
     z := victim.z - victim.floorclip + _SHR1(victim.height);
     mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BLASTEFFECT));
     if mo <> nil then
@@ -1290,7 +1290,7 @@ begin
 
       PCLASS_CLERIC:      // Radius heal
         begin
-          amount := 50 + (P_Random mod 50);
+          amount := 50 + (TEngineRandomRoutines.P_Random mod 50);
           if TInteractionRoutines.P_GiveBody(mo.player, amount) then
           begin
             result := true;
@@ -1300,7 +1300,7 @@ begin
 
       PCLASS_MAGE:      // Radius mana boost
         begin
-          amount := 50 + (P_Random mod 50);
+          amount := 50 + (TEngineRandomRoutines.P_Random mod 50);
           if (TInterRoutines.P_GiveMana(mo.player, MANA_1, amount)) or
              (TInterRoutines.P_GiveMana(mo.player, MANA_2, amount)) then
           begin
@@ -1493,14 +1493,14 @@ begin
                             Ord(MT_THROWINGBOMB));
           if mo <> nil then
           begin
-            mo.angle := player.mo.angle + _SHLW((P_Random and 7) - 4, 24);
+            mo.angle := player.mo.angle + _SHLW((TEngineRandomRoutines.P_Random and 7) - 4, 24);
             mo.momz := 4 * FRACUNIT + player.lookdir * 4096;
             mo.z := mo.z + player.lookdir * 4096;
             TCommonMovementActions.P_ThrustMobj(mo, mo.angle, mo.info.speed);
             mo.momx := mo.momx + _SHR1(player.mo.momx);
             mo.momy := mo.momy + _SHR1(player.mo.momy);
             mo.target := player.mo;
-            mo.tics := mo.tics - P_Random and 3;
+            mo.tics := mo.tics - TEngineRandomRoutines.P_Random and 3;
             TMobjBaseRoutines.P_CheckMissileSpawn(mo);
           end;
         end;

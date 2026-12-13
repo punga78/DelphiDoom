@@ -268,8 +268,8 @@ begin
       exit;
 
     angle := player.mo.angle;
-    r := P_Random;
-    angle := (angle + _SHLW(r - P_Random, 18)) div ANGLETOFINEUNIT;
+    r := TEngineRandomRoutines.P_Random;
+    angle := (angle + _SHLW(r - TEngineRandomRoutines.P_Random, 18)) div ANGLETOFINEUNIT;
 
     if (angle < 7618) and (angle >= 6718) then
       angle := 7618
@@ -283,8 +283,8 @@ begin
     mo := player.mo;
     dist := mobjinfo[_type].radius + mo.info.radius + (4 * FRACUNIT);
 
-    x := mo.x + FixedMul(finecosine[angle], dist);
-    y := mo.y + FixedMul(finesine[angle], dist);
+    x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
+    y := mo.y + TEngineFixedRoutines.FixedMul(finesine[angle], dist);
     z := mo.z + (10 * FRACUNIT);
     mobjitem := TMobjBaseRoutines.P_SpawnMobj(x, y, z, _type);
     mobjitem.flags := mobjitem.flags or (MF_SPECIAL or MF_DROPPED);
@@ -292,8 +292,8 @@ begin
     if TMapBaseRoutines.P_CheckPosition(mobjitem, x, y) then
     begin
       mobjitem.angle := angle * ANGLETOFINEUNIT;
-      mobjitem.momx := FixedMul(finecosine[angle], (5 * FRACUNIT)) + mo.momx;
-      mobjitem.momy := FixedMul(finesine[angle], (5 * FRACUNIT)) + mo.momy;
+      mobjitem.momx := TEngineFixedRoutines.FixedMul(finecosine[angle], (5 * FRACUNIT)) + mo.momx;
+      mobjitem.momy := TEngineFixedRoutines.FixedMul(finesine[angle], (5 * FRACUNIT)) + mo.momy;
       mobjitem.momz := FRACUNIT;
 
       P_RemoveInventoryItem(player, invslot, amount);
@@ -329,8 +329,8 @@ var
   x, y, z, dist: fixed_t;
 begin
   angle := player.mo.angle;
-  r := P_Random();
-  angle := (angle + _SHLW(r - P_Random, 18)) div ANGLETOFINEUNIT;
+  r := TEngineRandomRoutines.P_Random();
+  angle := (angle + _SHLW(r - TEngineRandomRoutines.P_Random, 18)) div ANGLETOFINEUNIT;
 
   if (angle < 7618) and (angle >= 6718) then
     angle := 7618
@@ -344,8 +344,8 @@ begin
   mo := player.mo;
   dist := mobjinfo[Ord(MT_BEACON)].radius + mo.info.radius + (4 * FRACUNIT);
 
-  x := mo.x + FixedMul(finecosine[angle], dist);
-  y := mo.y + FixedMul(finesine[angle], dist);
+  x := mo.x + TEngineFixedRoutines.FixedMul(finecosine[angle], dist);
+  y := mo.y + TEngineFixedRoutines.FixedMul(finesine[angle], dist);
   z := mo.z + (10 * FRACUNIT);
   beacon := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_BEACON));
 
@@ -354,8 +354,8 @@ begin
     beacon.target := mo;
     beacon.miscdata := byte(player.allegiance);
     beacon.angle := angle * ANGLETOFINEUNIT;
-    beacon.momx := FixedMul(finecosine[angle], (5 * FRACUNIT));
-    beacon.momy := FixedMul(finesine[angle], (5 * FRACUNIT));
+    beacon.momx := TEngineFixedRoutines.FixedMul(finecosine[angle], (5 * FRACUNIT));
+    beacon.momy := TEngineFixedRoutines.FixedMul(finesine[angle], (5 * FRACUNIT));
     beacon.momz := FRACUNIT;
     TMobjBaseRoutines.P_SetMobjState(beacon, statenum_t(beacon.info.seestate));
     result := true;

@@ -50,7 +50,7 @@ uses
 
 function TEngineParamRandom.Next: Integer;
 begin
-  Result := N_Random;
+  Result := TEngineRandomRoutines.N_Random;
 end;
 
 end.

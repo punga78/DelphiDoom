@@ -208,7 +208,7 @@ begin
   if AP.lookdir16 <> 0 then
   begin
     LAn := (TRendererMain.R_PointToAngle2(0, 0, LPmo.momx, LPmo.momy) - LPmo.angle) shr FRACBITS;
-    LXyspeed := FixedMul(FixedSqrt(FixedMul(LPmo.momx, LPmo.momx) + FixedMul(LPmo.momy, LPmo.momy)), fixedcosine[LAn]);
+    LXyspeed := TEngineFixedRoutines.FixedMul(TEngineFixedRoutines.FixedSqrt(TEngineFixedRoutines.FixedMul(LPmo.momx, LPmo.momx) + TEngineFixedRoutines.FixedMul(LPmo.momy, LPmo.momy)), fixedcosine[LAn]);
     LNewthrust := TRadixFlightModel.PitchThrust(LXyspeed, AP.lookdir16);
   end;
   LPmo.momz := TRadixFlightModel.VerticalMomentum(LPmo.momz, ARp.thrustmomz, LNewthrust);

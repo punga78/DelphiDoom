@@ -67,7 +67,7 @@ cgame e ui senza il renderer vero. Unit nuove (`DelphiDoom.Q3Host.*`, una classe
 
 ## Resta da fare
 
-Il renderer vero dietro `IQ3HostRenderer` (oggi `TQ3RecordingRenderer`), il collegamento di `IQ3HostSound` al dispositivo (oggi un finto o `TQ3SoundSystemAdapter` sul sound system senza musica di sottofondo), `PC_AddGlobalDefine` (il parser dei messaggi e' fatto: fase 2e); il ponte botlib (`BOTLIB_*`: `IdTech4\BotAi`, `IdTech4\Aas`, handle e numeri). **`IdTech4\Pmove` non ha una trap**: `bg_pmove.c` e' compilato dentro `qagame` e `cgame`, che lo eseguono nella VM usando `G_TRACE`, `G_POINT_CONTENTS`, `CG_CM_BOXTRACE` e `CG_CM_POINTCONTENTS`, tutte servite da questa fase (la libreria Pmove serve a un server o a un client che predice fuori dal QVM). Poi renderer e suono. Una trap senza gestore solleva con il nome.
+Il renderer vero dietro `IQ3HostRenderer` (oggi `TQ3RecordingRenderer`), la musica di sottofondo (gli effetti di `cgame` sono collegati al dispositivo da `Quake3Server -cgame -glwindow`; nel resto `IQ3HostSound` e' un finto), `PC_AddGlobalDefine` (il parser dei messaggi e' fatto: fase 2e); il ponte botlib (`BOTLIB_*`: `IdTech4\BotAi`, `IdTech4\Aas`, handle e numeri). **`IdTech4\Pmove` non ha una trap**: `bg_pmove.c` e' compilato dentro `qagame` e `cgame`, che lo eseguono nella VM usando `G_TRACE`, `G_POINT_CONTENTS`, `CG_CM_BOXTRACE` e `CG_CM_POINTCONTENTS`, tutte servite da questa fase (la libreria Pmove serve a un server o a un client che predice fuori dal QVM). Poi renderer e suono. Una trap senza gestore solleva con il nome.
 
 
 ## Fase 4 (ondata 11, 2026-11-17): server, client e rete in un processo

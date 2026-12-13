@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit m_fixed;
+
+{$I Doom32.inc}
 
 interface
 
@@ -54,226 +54,9 @@ type
 
 //==============================================================================
 //
-// FixedMul
-//
-//==============================================================================
-function FixedMul(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulShl3
-//
-//==============================================================================
-function FixedMulShl3(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulShl4
-//
-//==============================================================================
-function FixedMulShl4(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulShl5
-//
-//==============================================================================
-function FixedMulShl5(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulShl8
-//
-//==============================================================================
-function FixedMulShl8(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulShl10
-//
-//==============================================================================
-function FixedMulShl10(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulShl14
-//
-//==============================================================================
-function FixedMulShl14(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulDiv8
-//
-//==============================================================================
-function FixedMulDiv8(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulDiv16
-//
-//==============================================================================
-function FixedMulDiv16(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulDiv256
-//
-//==============================================================================
-function FixedMulDiv256(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMulEx
-//
-//==============================================================================
-function FixedMulEx(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMul88
-//
-//==============================================================================
-function FixedMul88(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedMul8
-//
-//==============================================================================
-function FixedMul8(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedIntMul
-//
-//==============================================================================
-function FixedIntMul(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// IntFixedMul
-//
-//==============================================================================
-function IntFixedMul(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedDiv
-//
-//==============================================================================
-function FixedDiv(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
 // FixedDiv_Positive
 //
 //==============================================================================
-
-//==============================================================================
-//
-// FixedDivLW
-//
-//==============================================================================
-function FixedDivLW(const a, b: LongWord): LongWord;
-
-//==============================================================================
-//
-// FixedDiv_fast
-//
-//==============================================================================
-function FixedDiv_fast(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedDivEx
-//
-//==============================================================================
-function FixedDivEx(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedDiv2
-//
-//==============================================================================
-function FixedDiv2(const a, b: fixed_t): fixed_t; register;
-
-//==============================================================================
-//
-// FixedInt
-//
-//==============================================================================
-function FixedInt(const x: integer): integer;
-
-//==============================================================================
-//
-// FloatToFixed
-//
-//==============================================================================
-function FloatToFixed(const f: float): fixed_t;
-
-//==============================================================================
-//
-// DoubleToFixed
-//
-//==============================================================================
-function DoubleToFixed(const f: double): fixed_t;
-
-//==============================================================================
-//
-// ExtendedToFixed
-//
-//==============================================================================
-function ExtendedToFixed(const f: extended): fixed_t;
-
-//==============================================================================
-//
-// FixedToFloat
-//
-//==============================================================================
-function FixedToFloat(const x: fixed_t): float;
-
-//==============================================================================
-//
-// FixedToDouble
-//
-//==============================================================================
-function FixedToDouble(const x: fixed_t): double;
-
-//==============================================================================
-//
-// FixedToExtended
-//
-//==============================================================================
-function FixedToExtended(const x: fixed_t): extended;
-
-//==============================================================================
-//
-// FixedInt_FixedMul
-//
-//==============================================================================
-function FixedInt_FixedMul(const a, b: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedSqrt
-//
-//==============================================================================
-function FixedSqrt(const a: fixed_t): fixed_t;
-
-//==============================================================================
-//
-// FixedInt64
-//
-//==============================================================================
-function FixedInt64(const x: fixed64_t): integer;
-
-//==============================================================================
-//
-// FixedMul64
-//
-//==============================================================================
-function FixedMul64(const a, b: fixed64_t): fixed64_t;
 
 //==============================================================================
 //
@@ -281,227 +64,266 @@ function FixedMul64(const a, b: fixed64_t): fixed64_t;
 //
 //==============================================================================
 
-//==============================================================================
-//
-// FloatMul
-//
-//==============================================================================
-function FloatMul(const a, b: fixedfloat_t): fixedfloat_t;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface, so the compiler produces the code it produced before
+  /// </summary>
+  TEngineFixedRoutines = class sealed
+  public
+    /// <summary>
+    ///   The product of two 16.16 numbers: (ALeft * ARight) shr 16 on 64 bits, the low 32 bits
+    /// </summary>
+    class function FixedMul(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   FixedMul shifted left by 3 (wraps around in 32 bits)
+    /// </summary>
+    class function FixedMulShl3(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   FixedMul shifted left by 4 (wraps around in 32 bits)
+    /// </summary>
+    class function FixedMulShl4(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   FixedMul shifted left by 5 (wraps around in 32 bits)
+    /// </summary>
+    class function FixedMulShl5(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   FixedMul shifted left by 8 (wraps around in 32 bits)
+    /// </summary>
+    class function FixedMulShl8(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   FixedMul shifted left by 10 (wraps around in 32 bits)
+    /// </summary>
+    class function FixedMulShl10(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   FixedMul shifted left by 14 (wraps around in 32 bits)
+    /// </summary>
+    class function FixedMulShl14(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   (ALeft * ARight) shr 19
+    /// </summary>
+    class function FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   (ALeft * ARight) shr 20
+    /// </summary>
+    class function FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   (ALeft * ARight) shr 24
+    /// </summary>
+    class function FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   The product rounded to the nearest, halves to the even one
+    /// </summary>
+    class function FixedMulEx(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   (ALeft sar 8) * (ARight sar 8) in fixed point
+    /// </summary>
+    class function FixedMul88(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   (ALeft sar 8) * ARight in fixed point
+    /// </summary>
+    class function FixedMul8(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   ALeft * (ARight sar 16): ARight is read as an integer
+    /// </summary>
+    class function FixedIntMul(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   (ALeft sar 16) * ARight: ALeft is read as an integer
+    /// </summary>
+    class function IntFixedMul(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   ADividend / ADivisor in fixed point, saturated when the quotient does not fit
+    /// </summary>
+    class function FixedDiv(const ADividend, ADivisor: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   The division of the unsigned values, MAXINT when the quotient does not fit
+    /// </summary>
+    class function FixedDivLW(const ADividend, ADivisor: LongWord): LongWord; static;
+    /// <summary>
+    ///   The division with only the zero divisor checked
+    /// </summary>
+    class function FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   The division in floating point, rounded and saturated
+    /// </summary>
+    class function FixedDivEx(const ADividend, ADivisor: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   The bare division, (ADividend shl 16) / ADivisor
+    /// </summary>
+    class function FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t; register; static;
+    /// <summary>
+    ///   The integer part of a 16.16 number
+    /// </summary>
+    class function FixedInt(const AValue: integer): integer; static;
+    /// <summary>
+    ///   The fixed point number nearest to AValue
+    /// </summary>
+    class function FloatToFixed(const AValue: float): fixed_t; static;
+    /// <summary>
+    ///   The fixed point number nearest to AValue
+    /// </summary>
+    class function DoubleToFixed(const AValue: double): fixed_t; static;
+    /// <summary>
+    ///   The fixed point number nearest to AValue
+    /// </summary>
+    class function ExtendedToFixed(const AValue: extended): fixed_t; static;
+    /// <summary>
+    ///   The fixed point number as a float
+    /// </summary>
+    class function FixedToFloat(const AValue: fixed_t): float; static;
+    /// <summary>
+    ///   The fixed point number as a double
+    /// </summary>
+    class function FixedToDouble(const AValue: fixed_t): double; static;
+    /// <summary>
+    ///   The fixed point number as an extended
+    /// </summary>
+    class function FixedToExtended(const AValue: fixed_t): extended; static;
+    /// <summary>
+    ///   The integer part of FixedMul
+    /// </summary>
+    class function FixedInt_FixedMul(const ALeft, ARight: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   The square root of a 16.16 number
+    /// </summary>
+    class function FixedSqrt(const AValue: fixed_t): fixed_t; static;
+    /// <summary>
+    ///   The integer part of a 16.16 number held in 64 bits
+    /// </summary>
+    class function FixedInt64(const AValue: fixed64_t): integer; static;
+    /// <summary>
+    ///   The product of two 16.16 numbers held in 64 bits
+    /// </summary>
+    class function FixedMul64(const ALeft, ARight: fixed64_t): fixed64_t; static;
+    /// <summary>
+    ///   The product of two 16.16 numbers held in floating point
+    /// </summary>
+    class function FloatMul(const ALeft, ARight: fixedfloat_t): fixedfloat_t; static;
+    /// <summary>
+    ///   ADividend mod ADivisor, in 0 .. ADivisor - 1
+    /// </summary>
+    class function FixedMod(const ADividend, ADivisor: fixed_t): fixed_t; static;
+  end;
 
-//==============================================================================
-//
-// FixedMod
-//
-//==============================================================================
-function FixedMod(const a, b: fixed_t): fixed_t;
 
 implementation
 
 uses
-  doomtype
-{$IFNDEF CPUX86}
-  , DelphiDoom.MathCore.FixedMath
-{$ENDIF}
-  ;
+  doomtype,
+  DelphiDoom.MathCore.FixedMath;
 
 //==============================================================================
 //
 // FixedMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMul(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-end;
-{$ELSE}
-function FixedMul(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.Mul(a, b);
+  result := TFixedMath.Mul(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl3
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulShl3(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-  shl eax, 3
-end;
-{$ELSE}
-function FixedMulShl3(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulShl3(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulShl3(a, b);
+  result := TFixedMath.MulShl3(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl4
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulShl4(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-  shl eax, 4
-end;
-{$ELSE}
-function FixedMulShl4(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulShl4(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulShl4(a, b);
+  result := TFixedMath.MulShl4(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl5
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulShl5(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-  shl eax, 5
-end;
-{$ELSE}
-function FixedMulShl5(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulShl5(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulShl5(a, b);
+  result := TFixedMath.MulShl5(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl8
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulShl8(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-  shl eax, 8
-end;
-{$ELSE}
-function FixedMulShl8(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulShl8(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulShl8(a, b);
+  result := TFixedMath.MulShl8(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl10
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulShl10(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-  shl eax, 10
-end;
-{$ELSE}
-function FixedMulShl10(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulShl10(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulShl10(a, b);
+  result := TFixedMath.MulShl10(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulShl14
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulShl14(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-  shl eax, 14
-end;
-{$ELSE}
-function FixedMulShl14(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulShl14(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulShl14(a, b);
+  result := TFixedMath.MulShl14(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulDiv8
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulDiv8(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 19
-end;
-{$ELSE}
-function FixedMulDiv8(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulDiv8(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulDiv8(a, b);
+  result := TFixedMath.MulDiv8(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulDiv16
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulDiv16(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 20
-end;
-{$ELSE}
-function FixedMulDiv16(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulDiv16(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulDiv16(a, b);
+  result := TFixedMath.MulDiv16(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulDiv256
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMulDiv256(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 24
-end;
-{$ELSE}
-function FixedMulDiv256(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulDiv256(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulDiv256(a, b);
+  result := TFixedMath.MulDiv256(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMulEx
 //
 //==============================================================================
-function FixedMulEx(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMulEx(const ALeft, ARight: fixed_t): fixed_t;
 begin
 {$IFDEF CPUX86}
-  result := Round(a / FRACUNIT * b);
+  result := Round(ALeft / FRACUNIT * ARight);
 {$ELSE}
   // the same number as the 32 bit FPU (issue #40)
-  result := TFixedMath.MulRounded(a, b);
+  result := TFixedMath.MulRounded(ALeft, ARight);
 {$ENDIF}
 end;
 
@@ -510,94 +332,57 @@ end;
 // FixedMul88
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMul88(const a, b: fixed_t): fixed_t; assembler;
-asm
-  sar a, 8
-  sar b, 8
-  imul b
-  shrd eax, edx, 16
-end;
-{$ELSE}
-function FixedMul88(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMul88(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.Mul88(a, b);
+  result := TFixedMath.Mul88(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedMul8
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedMul8(const a, b: fixed_t): fixed_t; assembler;
-asm
-  sar a, 8
-  imul b
-  shrd eax, edx, 16
-end;
-{$ELSE}
-function FixedMul8(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMul8(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.Mul8(a, b);
+  result := TFixedMath.Mul8(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedIntMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedIntMul(const a, b: fixed_t): fixed_t; assembler;
-asm
-  sar b, FRACBITS
-  imul b
-  shrd eax, edx, 16
-end;
-{$ELSE}
-function FixedIntMul(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedIntMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.MulByInteger(a, b);
+  result := TFixedMath.MulByInteger(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // IntFixedMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function IntFixedMul(const a, b: fixed_t): fixed_t; assembler;
-asm
-  sar eax, FRACBITS
-  imul b
-  shrd eax, edx, 16
-end;
-{$ELSE}
-function IntFixedMul(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.IntFixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.IntegerMul(a, b);
+  result := TFixedMath.IntegerMul(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedDiv
 //
 //==============================================================================
-function FixedDiv(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedDiv(const ADividend, ADivisor: fixed_t): fixed_t;
 begin
-  if _SHR14(abs(a)) >= abs(b) then
+  if _SHR14(abs(ADividend)) >= abs(ADivisor) then
   begin
-    if a xor b < 0 then
+    if ADividend xor ADivisor < 0 then
       result := MININT
     else
       result := MAXINT;
   end
   else
-    result := FixedDiv2(a, b);
+    result := TEngineFixedRoutines.FixedDiv2(ADividend, ADivisor);
 end;
 
 //==============================================================================
@@ -605,76 +390,33 @@ end;
 // FixedDivLW
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedDivLW(const a, b: LongWord): LongWord; assembler;
-asm
-  push ebx
-  mov ebx, eax
-  shr ebx, $0e
-  cmp edx, ebx
-  jbe @@retmax
-  mov ebx, edx
-  cmp ebx, 0
-  jne @@loop1
-@@retmax:
-  mov eax, MAXINT
-  jmp @@exit
-@@loop1:
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-@@exit:
-  pop ebx
-end;
-{$ELSE}
-function FixedDivLW(const a, b: LongWord): LongWord;
+class function TEngineFixedRoutines.FixedDivLW(const ADividend, ADivisor: LongWord): LongWord;
 begin
-  result := TFixedMath.DivideUnsigned(a, b);
+  result := TFixedMath.DivideUnsigned(ADividend, ADivisor);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedDiv_fast
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedDiv_fast(const a, b: fixed_t): fixed_t; assembler;
-asm
-  mov ebx, b
-  cmp ebx, 0
-  jne @@loop1
-  mov eax, MAXINT
-  jmp @@exit
-@@loop1:
-  mov ebx, b
-  mov eax, a
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-@@exit:
-end;
-{$ELSE}
-function FixedDiv_fast(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedDiv_fast(const ADividend, ADivisor: fixed_t): fixed_t;
 begin
-  result := TFixedMath.DivideFast(a, b);
+  result := TFixedMath.DivideFast(ADividend, ADivisor);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedDivEx
 //
 //==============================================================================
-function FixedDivEx(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedDivEx(const ADividend, ADivisor: fixed_t): fixed_t;
 var
-  ret: Double;
+  LQuotient: Double;
 begin
-  if b = 0 then
+  if ADivisor = 0 then
   begin
-    if a < 0 then
+    if ADividend < 0 then
       result := MININT
     else
       result := MAXINT;
@@ -684,19 +426,19 @@ begin
 {$IFNDEF CPUX86}
     // the same number as the 32 bit FPU, which rounds the quotient to 64 bits and then to 53 (issue #40):
     // the sprites and the lights take their scales from here
-    result := TFixedMath.DivideEx(a, b);
+    result := TFixedMath.DivideEx(ADividend, ADivisor);
     exit;
 {$ENDIF}
-    ret := (a / b) * FRACUNIT;
-    if ret < MININT + 1 then
+    LQuotient := (ADividend / ADivisor) * FRACUNIT;
+    if LQuotient < MININT + 1 then
       result := MININT
-    else if ret > MAXINT - 1 then
+    else if LQuotient > MAXINT - 1 then
       result := MAXINT
     else
     begin
       // http://stereopsis.com/sree/fpu2006.html - Fast round double
-      ret := ret + 6755399441055744.0;
-      result := PInteger(@ret)^;
+      LQuotient := LQuotient + 6755399441055744.0;
+      result := PInteger(@LQuotient)^;
     end;
   end;
 end;
@@ -706,47 +448,29 @@ end;
 // FixedDiv2
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedDiv2(const a, b: fixed_t): fixed_t;  register; assembler;
-asm
-  mov ebx, b
-  mov edx, eax
-  sal eax, 16
-  sar edx, 16
-  idiv ebx
-end;
-{$ELSE}
-function FixedDiv2(const a, b: fixed_t): fixed_t; register;
+class function TEngineFixedRoutines.FixedDiv2(const ADividend, ADivisor: fixed_t): fixed_t; register;
 begin
-  result := TFixedMath.DivideRaw(a, b);
+  result := TFixedMath.DivideRaw(ADividend, ADivisor);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedInt
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedInt(const x: integer): integer; assembler;
-asm
-  sar eax, FRACBITS
-end;
-{$ELSE}
-function FixedInt(const x: integer): integer;
+class function TEngineFixedRoutines.FixedInt(const AValue: integer): integer;
 begin
-  result := TFixedMath.ToInteger(x);
+  result := TFixedMath.ToInteger(AValue);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FloatToFixed
 //
 //==============================================================================
-function FloatToFixed(const f: float): fixed_t;
+class function TEngineFixedRoutines.FloatToFixed(const AValue: float): fixed_t;
 begin
-  result := Round(f * FRACUNIT);
+  result := Round(AValue * FRACUNIT);
 end;
 
 //==============================================================================
@@ -754,9 +478,9 @@ end;
 // DoubleToFixed
 //
 //==============================================================================
-function DoubleToFixed(const f: double): fixed_t;
+class function TEngineFixedRoutines.DoubleToFixed(const AValue: double): fixed_t;
 begin
-  result := Round(f * FRACUNIT);
+  result := Round(AValue * FRACUNIT);
 end;
 
 //==============================================================================
@@ -764,9 +488,9 @@ end;
 // ExtendedToFixed
 //
 //==============================================================================
-function ExtendedToFixed(const f: extended): fixed_t;
+class function TEngineFixedRoutines.ExtendedToFixed(const AValue: extended): fixed_t;
 begin
-  result := Round(f * FRACUNIT);
+  result := Round(AValue * FRACUNIT);
 end;
 
 //==============================================================================
@@ -774,9 +498,9 @@ end;
 // FixedToFloat
 //
 //==============================================================================
-function FixedToFloat(const x: fixed_t): float;
+class function TEngineFixedRoutines.FixedToFloat(const AValue: fixed_t): float;
 begin
-  result := x / FRACUNIT;
+  result := AValue / FRACUNIT;
 end;
 
 //==============================================================================
@@ -784,9 +508,9 @@ end;
 // FixedToDouble
 //
 //==============================================================================
-function FixedToDouble(const x: fixed_t): double;
+class function TEngineFixedRoutines.FixedToDouble(const AValue: fixed_t): double;
 begin
-  result := x / FRACUNIT;
+  result := AValue / FRACUNIT;
 end;
 
 //==============================================================================
@@ -794,9 +518,9 @@ end;
 // FixedToExtended
 //
 //==============================================================================
-function FixedToExtended(const x: fixed_t): extended;
+class function TEngineFixedRoutines.FixedToExtended(const AValue: fixed_t): extended;
 begin
-  result := x / FRACUNIT;
+  result := AValue / FRACUNIT;
 end;
 
 //==============================================================================
@@ -804,28 +528,19 @@ end;
 // FixedInt_FixedMul
 //
 //==============================================================================
-{$IFDEF CPUX86}
-function FixedInt_FixedMul(const a, b: fixed_t): fixed_t; assembler;
-asm
-  imul b
-  shrd eax, edx, 16
-  sar eax, FRACBITS
-end;
-{$ELSE}
-function FixedInt_FixedMul(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedInt_FixedMul(const ALeft, ARight: fixed_t): fixed_t;
 begin
-  result := TFixedMath.IntegerOfMul(a, b);
+  result := TFixedMath.IntegerOfMul(ALeft, ARight);
 end;
-{$ENDIF}
 
 //==============================================================================
 //
 // FixedSqrt
 //
 //==============================================================================
-function FixedSqrt(const a: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedSqrt(const AValue: fixed_t): fixed_t;
 begin
-  Result := Round(Sqrt(a / FRACUNIT) * FRACUNIT);
+  Result := Round(Sqrt(AValue / FRACUNIT) * FRACUNIT);
 end;
 
 //==============================================================================
@@ -834,17 +549,17 @@ end;
 // JVAL: This is 30 times faster than using  result := x div FRACUNIT;
 //
 //==============================================================================
-function FixedInt64(const x: fixed64_t): integer;
+class function TEngineFixedRoutines.FixedInt64(const AValue: fixed64_t): integer;
 var
-  x2: fixed64_t;
+  LNegated: fixed64_t;
 begin
-  if x < 0 then
+  if AValue < 0 then
   begin
-    x2 := -x;
-    result := -PInteger(NativeInt(@x2) + 2)^;
+    LNegated := -AValue;
+    result := -PInteger(NativeInt(@LNegated) + 2)^;
   end
   else
-    result := PInteger(NativeInt(@x) + 2)^;
+    result := PInteger(NativeInt(@AValue) + 2)^;
 end;
 
 //==============================================================================
@@ -852,12 +567,12 @@ end;
 // FixedMul64
 //
 //==============================================================================
-function FixedMul64(const a, b: fixed64_t): fixed64_t;
+class function TEngineFixedRoutines.FixedMul64(const ALeft, ARight: fixed64_t): fixed64_t;
 begin
 {$IFDEF CPUX86}
-  result := Round(a / FRACUNIT * b);
+  result := Round(ALeft / FRACUNIT * ARight);
 {$ELSE}
-  result := TFixedMath.Mul64(a, b);
+  result := TFixedMath.Mul64(ALeft, ARight);
 {$ENDIF}
 end;
 
@@ -866,9 +581,9 @@ end;
 // FloatMul
 //
 //==============================================================================
-function FloatMul(const a, b: fixedfloat_t): fixedfloat_t;
+class function TEngineFixedRoutines.FloatMul(const ALeft, ARight: fixedfloat_t): fixedfloat_t;
 begin
-  result := a / FRACUNIT * b;
+  result := ALeft / FRACUNIT * ARight;
 end;
 
 // CPhipps -
@@ -876,16 +591,16 @@ end;
 // (notice that the C standard for % does not guarantee this)
 //
 //==============================================================================
-function FixedMod(const a, b: fixed_t): fixed_t;
+class function TEngineFixedRoutines.FixedMod(const ADividend, ADivisor: fixed_t): fixed_t;
 begin
-  if b and (b - 1) <> 0 then
+  if ADivisor and (ADivisor - 1) <> 0 then
   begin
-    result := a mod b;
+    result := ADividend mod ADivisor;
     if result < 0 then
-      result := result + b;
+      result := result + ADivisor;
   end
   else
-    result := a and (b - 1);
+    result := ADividend and (ADivisor - 1);
 end;
 
 end.

@@ -210,7 +210,8 @@ begin
     '  -frames <n>              stop after n frames of the main loop (default: run until quit)',
     '  -noclient                no client in the process (without it a client joins and sends commands)',
     '  -cgame                   the client runs cgame.qvm on the snapshots (renderer that records, no sound)',
-    '  -glwindow                with -cgame: draw with OpenGL in a 640x480 window; closing it ends the program',
+    '  -glwindow                with -cgame: draw with OpenGL in a 640x480 window and play the sound effects',
+    '                           (+set s_initsound 0: none); closing the window ends the program',
     '  -help                    this text',
     '',
     'Exit code: 0 ok, 1 Com_Error of a module, 2 system call not served, 3 other failure, 4 bad command line'];

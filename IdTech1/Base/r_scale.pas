@@ -100,15 +100,15 @@ begin
   LAnglea := ANG90 + (AVisangle - viewangle);
   LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
-  LNum := FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
-  LDen := FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
+  LNum := TEngineFixedRoutines.FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := TEngineFixedRoutines.FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16
 //        fixed point
-  if LDen > FixedInt(LNum) then
+  if LDen > TEngineFixedRoutines.FixedInt(LNum) then
   begin
-    result := FixedDiv(LNum, LDen);
+    result := TEngineFixedRoutines.FixedDiv(LNum, LDen);
     // JVAL: Change it to 256 * FRACUNIT ??  - original
     // [kb] use R_WiggleFix clamp
     if result > max_rwscale then
@@ -146,15 +146,15 @@ begin
   LAnglea := ANG90 + (AVisangle - viewangle);
   LAngleb := ANG90 + (AVisangle - rw_normalangle);
 
-  LNum := FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
-  LDen := FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
+  LNum := TEngineFixedRoutines.FixedMul(projectiony, fixedsine[LAngleb shr FRACBITS]); // JVAL For correct aspect
+  LDen := TEngineFixedRoutines.FixedMul(rw_distance, fixedsine[LAnglea shr FRACBITS]);
 
 // JVAL: SOS -> Using  result := FixedDivEx(num, den); Exit; eliminates rendering
 //        precision erros but crash the game as rw_scale & rw_scalestep are 16:16
 //        fixed point
-  if LDen > FixedInt(LNum) then
+  if LDen > TEngineFixedRoutines.FixedInt(LNum) then
   begin
-    result := FixedDiv(LNum, LDen);
+    result := TEngineFixedRoutines.FixedDiv(LNum, LDen);
   // JVAL: Change it to 256 * FRACUNIT ??  - original
     if result > max_rwscale {64 * FRACUNIT} then
     begin

@@ -235,7 +235,7 @@ begin
     result := false
   else
   begin
-    AActor.movecount := P_Random and 15;
+    AActor.movecount := TEngineRandomRoutines.P_Random and 15;
     result := true;
   end;
 end;
@@ -251,7 +251,7 @@ begin
   begin
     result := TFriendRoutines.P_LookForMonsters(AActor);
     if not result then
-      if P_Random < 200 then
+      if TEngineRandomRoutines.P_Random < 200 then
         result := TMonsterBaseActions.P_LookForPlayers(AActor, true);
   end
   else
@@ -403,7 +403,7 @@ var
     end;
 
     // try other directions
-    if (P_Random > 200) or (abs(LDeltay) > abs(LDeltax)) then
+    if (TEngineRandomRoutines.P_Random > 200) or (abs(LDeltay) > abs(LDeltax)) then
     begin
       LTdir := LD[1];
       LD[1] := LD[2];
@@ -439,7 +439,7 @@ var
     end;
 
     // randomly determine direction of search
-    if P_Random and 1 <> 0 then
+    if TEngineRandomRoutines.P_Random and 1 <> 0 then
     begin
       for LTdir := DI_EAST to DI_SOUTHEAST do
       begin
@@ -511,7 +511,7 @@ begin
          ((Assigned(LTarget.player)) and (LDist < P_MeleeRange(LTarget) * 3) and
           TEnemyGameRules.FleesMeleeWeapon(Pplayer_t(LTarget.player)))) then
       begin// Back away from melee attacker
-        AActor.strafecount := P_Random and 15;
+        AActor.strafecount := TEngineRandomRoutines.P_Random and 15;
         LDeltax := -LDeltax;
         LDeltay := -LDeltay;
       end;

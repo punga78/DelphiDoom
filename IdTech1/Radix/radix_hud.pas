@@ -449,10 +449,10 @@ begin
       TRadixHudGauges.RADAR_BASE_COLOR, LNewcolor);
 
   LR := ARange * 128 * FRACUNIT;
-  LXl := MapBlockIntX(int64(LMo.x) - LR - int64(bmaporgx));
-  LXh := MapBlockIntX(int64(LMo.x) + LR - int64(bmaporgx));
-  LYl := MapBlockIntY(int64(LMo.y) - LR - int64(bmaporgy));
-  LYh := MapBlockIntY(int64(LMo.y) + LR - int64(bmaporgy));
+  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(LMo.x) - LR - int64(bmaporgx));
+  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(LMo.x) + LR - int64(bmaporgx));
+  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(LMo.y) - LR - int64(bmaporgy));
+  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(LMo.y) + LR - int64(bmaporgy));
 
   radar_list.count := 0;
   radar_friendlist.count := 0;

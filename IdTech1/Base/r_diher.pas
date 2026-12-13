@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit r_diher;
+
+{$I Doom32.inc}
 
 interface
 
@@ -42,35 +42,34 @@ const
   DIHERSHIFT = 8 - DIHERBITS;
 
 type
-  dihertable_t = array[0..DIHERRANGE - 1, 0..DIHERRANGE - 1, 0..DIHERRANGE - 1] of LongWord; // diheritem_t;
+  // stile-ok: S06 historical name, shared with the colormaps and the texture caches
+  dihertable_t = array[0..DIHERRANGE - 1, 0..DIHERRANGE - 1, 0..DIHERRANGE - 1] of LongWord;
+  // stile-ok: S06 historical name
   Pdihertable_t = ^dihertable_t;
-
-//==============================================================================
-//
-// R_CreateDiherTable
-//
-//==============================================================================
-procedure R_CreateDiherTable(const dihertable: Pdihertable_t; const pal: PLongWordArray);
-
-{$IFDEF OPENGL}
-
-//==============================================================================
-//
-// R_GetColormapFogColors
-//
-//==============================================================================
-procedure R_GetColormapFogColors(var r, g, b, dens: float; const pal: PLongWordArray);
-{$ENDIF}
-
-//==============================================================================
-//
-// R_InitNonUniformDiherFactor
-//
-//==============================================================================
-procedure R_InitNonUniformDiherFactor;
 
 var
   diher_precalc: array[0..255] of array[0..255] of byte;
+
+type
+  /// <summary>The tables that emulate a colormap on the colours of the 32 bit textures</summary>
+  TRendererDiher = class sealed
+  public
+    /// <summary>Fills the table that turns every colour into its dithered colour of the palette APalette</summary>
+    class procedure R_CreateDiherTable(const ADiherTable: Pdihertable_t; const APalette: PLongWordArray); static;
+{$IFDEF OPENGL}
+    /// <summary>The colour and the density of the fog that looks like the colormap of APalette</summary>
+    class procedure R_GetColormapFogColors(var ARed, AGreen, ABlue, ADensity: float;
+      const APalette: PLongWordArray); static;
+{$ENDIF}
+    /// <summary>Fills diher_precalc; to be called before R_CreateDiherTable</summary>
+    class procedure R_InitNonUniformDiherFactor; static;
+  strict private
+    class function R_DiherFactorToByte(const AFactor: Double): Byte; static;
+    class function R_GetDiherFactor(const ABefore, AAfter: Byte): Byte; static;
+{$IFDEF OPENGL}
+    class function R_GetDiherFactorDouble(const ABefore, AAfter: Byte): Double; static;
+{$ENDIF}
+  end;
 
 implementation
 
@@ -87,48 +86,48 @@ var
 // Maps double from [0.0 to 256.0] to 8 bits (1 byte) with non uniform way
 //
 //==============================================================================
-procedure R_InitNonUniformDiherFactor;
+class procedure TRendererDiher.R_InitNonUniformDiherFactor;
 const
   BYTEBITS = 6;
 var
-  d: double;
-  x, y: integer;
-  b: byte;
-  cc: integer;
+  LValue: double;
+  LX, LY: integer;
+  LByte: byte;
+  LRounded: integer;
 begin
   non_uniform_table[0] := 0.0;
 
-  b := 1;
-  while b < 255 do
+  LByte := 1;
+  while LByte < 255 do
   begin
-    x := b shr BYTEBITS;
-    y := b and (1 shl BYTEBITS - 1);
-    d := x + y / (1 shl BYTEBITS);
-    if d > 2.0 then
-      d := d * d / 2.0;
-    if d > 4.0 then
-      d := d * d / 4.0;
-    if d > 6.0 then
-      d := d * d / 6;
-    if d > 12.544908 then
-      d := d * d / 12.544908;
-    non_uniform_table[b] := d;
-    inc(b);
+    LX := LByte shr BYTEBITS;
+    LY := LByte and (1 shl BYTEBITS - 1);
+    LValue := LX + LY / (1 shl BYTEBITS);
+    if LValue > 2.0 then
+      LValue := LValue * LValue / 2.0;
+    if LValue > 4.0 then
+      LValue := LValue * LValue / 4.0;
+    if LValue > 6.0 then
+      LValue := LValue * LValue / 6;
+    if LValue > 12.544908 then
+      LValue := LValue * LValue / 12.544908;
+    non_uniform_table[LByte] := LValue;
+    inc(LByte);
   end;
   non_uniform_table[255] := 256.0;
 
-  for x := 0 to 255 do
-    for y := 0 to 255 do
+  for LX := 0 to 255 do
+    for LY := 0 to 255 do
     begin
-      d := non_uniform_table[x];
-      cc := Round(y * d);
-      if cc <= 0 then
-        b := 0
-      else if cc >= 255 then
-        b := 255
+      LValue := non_uniform_table[LX];
+      LRounded := Round(LY * LValue);
+      if LRounded <= 0 then
+        LByte := 0
+      else if LRounded >= 255 then
+        LByte := 255
       else
-        b := cc;
-      diher_precalc[x, y] := b;
+        LByte := LRounded;
+      diher_precalc[LX, LY] := LByte;
     end;
 end;
 
@@ -137,54 +136,54 @@ end;
 // R_DiherFactorToByte
 //
 //==============================================================================
-function R_DiherFactorToByte(const f: Double): Byte;
+class function TRendererDiher.R_DiherFactorToByte(const AFactor: Double): Byte;
 var
-  l, h, i: integer;
-  diff1, diff2: Double;
+  LLow, LHigh, LMiddle: integer;
+  LBelow, LAbove: Double;
 begin
-  if f <= non_uniform_table[0] then
+  if AFactor <= non_uniform_table[0] then
   begin
-    result := 0;
+    Result := 0;
     exit;
   end;
-  if f >= non_uniform_table[255] then
+  if AFactor >= non_uniform_table[255] then
   begin
-    result := 255;
+    Result := 255;
     exit;
   end;
 
-  l := 0;
-  h := 255;
-  while l <= h do
+  LLow := 0;
+  LHigh := 255;
+  while LLow <= LHigh do
   begin
-    i := (l + h) shr 1;
-    if non_uniform_table[i] < f then
+    LMiddle := (LLow + LHigh) shr 1;
+    if non_uniform_table[LMiddle] < AFactor then
     begin
-      l := i + 1;
-      if non_uniform_table[l] >= f then
+      LLow := LMiddle + 1;
+      if non_uniform_table[LLow] >= AFactor then
       begin
-        diff1 := f - non_uniform_table[i];
-        diff2 := non_uniform_table[l] - f;
-        if diff1 < diff2 then
-          result := i
+        LBelow := AFactor - non_uniform_table[LMiddle];
+        LAbove := non_uniform_table[LLow] - AFactor;
+        if LBelow < LAbove then
+          Result := LMiddle
         else
-          result := l;
+          Result := LLow;
         exit;
       end;
     end
     else
     begin
-      if non_uniform_table[i] = f then
+      if non_uniform_table[LMiddle] = AFactor then
       begin
-        result := i;
+        Result := LMiddle;
         exit;
       end;
-      h := i - 1;
+      LHigh := LMiddle - 1;
     end;
   end;
 
   // JVAL: Avoid compiler warning
-  result := 0;
+  Result := 0;
 end;
 
 //==============================================================================
@@ -192,82 +191,85 @@ end;
 // R_GetDiherFactor
 //
 //==============================================================================
-function R_GetDiherFactor(const before, after: Byte): byte;
+class function TRendererDiher.R_GetDiherFactor(const ABefore, AAfter: Byte): Byte;
 var
-  b, a: integer;
+  LBefore, LAfter: integer;
 begin
-  if after = 0 then
+  if AAfter = 0 then
   begin
-    result := 0;
+    Result := 0;
     exit;
   end;
 
-  if before = 0 then
-    b := 1
+  if ABefore = 0 then
+    LBefore := 1
   else
-    b := before;
-  a := after;
+    LBefore := ABefore;
+  LAfter := AAfter;
 
-  result := R_DiherFactorToByte(a / b);
+  Result := R_DiherFactorToByte(LAfter / LBefore);
 end;
+
+{$IFDEF OPENGL}
 
 //==============================================================================
 //
 // R_GetDiherFactorDouble
 //
 //==============================================================================
-function R_GetDiherFactorDouble(const before, after: Byte): double;
+class function TRendererDiher.R_GetDiherFactorDouble(const ABefore, AAfter: Byte): Double;
 var
-  b, a: integer;
+  LBefore, LAfter: integer;
 begin
-  if after = 0 then
+  if AAfter = 0 then
   begin
-    result := 0.0;
+    Result := 0.0;
     exit;
   end;
 
-  if before = 0 then
-    b := 1
+  if ABefore = 0 then
+    LBefore := 1
   else
-    b := before;
-  a := after;
+    LBefore := ABefore;
+  LAfter := AAfter;
 
-  result := (a / b);
+  Result := (LAfter / LBefore);
 end;
+{$ENDIF}
 
 //==============================================================================
 //
 // R_CreateDiherTable
 //
 //==============================================================================
-procedure R_CreateDiherTable(const dihertable: Pdihertable_t; const pal: PLongWordArray);
+class procedure TRendererDiher.R_CreateDiherTable(const ADiherTable: Pdihertable_t; const APalette: PLongWordArray);
 var
-  i, j, k: integer;
-  ic, jc, kc: LongWord;
-  palc: LongWord;
-  ib, jb, kb: Byte; // Actual diher table colors
-  ip, jp, kp: Byte; // Palette aproximates for diher table colors
+  LBlue, LGreen, LRed: integer;
+  LBlueBits, LGreenBits, LRedBits: LongWord;
+  LColor: LongWord;
+  LBlueValue, LGreenValue, LRedValue: Byte; // Actual diher table colors
+  LBlueNear, LGreenNear, LRedNear: Byte; // Palette aproximates for diher table colors
 begin
-  for i := 0 to DIHERRANGE - 1 do // Blue color
+  for LBlue := 0 to DIHERRANGE - 1 do // Blue color
   begin
-    ic := (i shl DIHERSHIFT) shl 16;
-    ib := i shl DIHERSHIFT;
-    for j := 0 to DIHERRANGE - 1 do // Green color
+    LBlueBits := (LBlue shl DIHERSHIFT) shl 16;
+    LBlueValue := LBlue shl DIHERSHIFT;
+    for LGreen := 0 to DIHERRANGE - 1 do // Green color
     begin
-      jc := (j shl DIHERSHIFT) shl 8;
-      jb := j shl DIHERSHIFT;
-      for k := 0 to DIHERRANGE - 1 do // Red color
+      LGreenBits := (LGreen shl DIHERSHIFT) shl 8;
+      LGreenValue := LGreen shl DIHERSHIFT;
+      for LRed := 0 to DIHERRANGE - 1 do // Red color
       begin
-        kc := (k shl DIHERSHIFT);
-        kb := k shl DIHERSHIFT;
-        palc := pal[V_FindAproxColorIndex(pal, ic + jc + kc)];
-        ip := palc shr 16;
-        jp := (palc shr 8) and $FF;
-        kp := palc and $FF; // JVAL: Just "kp := palc;" should work OK
-        dihertable[i, j, k] :=
-          diher_precalc[R_GetDiherFactor(kb, kp)][kb] +
-          (diher_precalc[R_GetDiherFactor(jb, jp)][jb] shl 8) +
-          (diher_precalc[R_GetDiherFactor(ib, ip)][ib] shl 16);
+        LRedBits := (LRed shl DIHERSHIFT);
+        LRedValue := LRed shl DIHERSHIFT;
+        LColor := APalette[V_FindAproxColorIndex(APalette, LBlueBits + LGreenBits + LRedBits)];
+        LBlueNear := LColor shr 16;
+        LGreenNear := (LColor shr 8) and $FF;
+        LRedNear := LColor and $FF; // JVAL: Just "LRedNear := LColor;" should work OK
+        ADiherTable[LBlue, LGreen, LRed] :=
+          diher_precalc[R_GetDiherFactor(LRedValue, LRedNear)][LRedValue] +
+          (diher_precalc[R_GetDiherFactor(LGreenValue, LGreenNear)][LGreenValue] shl 8) +
+          (diher_precalc[R_GetDiherFactor(LBlueValue, LBlueNear)][LBlueValue] shl 16);
       end;
     end;
   end;
@@ -280,80 +282,80 @@ end;
 // R_GetColormapFogColors
 //
 //==============================================================================
-procedure R_GetColormapFogColors(var r, g, b, dens: float; const pal: PLongWordArray);
+class procedure TRendererDiher.R_GetColormapFogColors(var ARed, AGreen, ABlue, ADensity: float;
+  const APalette: PLongWordArray);
 var
-  i, j, k: integer;
-  ic, jc, kc: LongWord;
-  palc: LongWord;
-  ib, jb, kb: Byte; // Actual diher table colors
-  ip, jp, kp: Byte; // Palette aproximates for diher table colors
-  r_factor, g_factor, b_factor: Double;
-  fmax: Double;
+  LBlue, LGreen, LRed: integer;
+  LBlueBits, LGreenBits, LRedBits: LongWord;
+  LColor: LongWord;
+  LBlueValue, LGreenValue, LRedValue: Byte; // Actual diher table colors
+  LBlueNear, LGreenNear, LRedNear: Byte; // Palette aproximates for diher table colors
+  LRedFactor, LGreenFactor, LBlueFactor: Double;
+  LMax: Double;
 begin
-  r_factor := 0.0;
-  g_factor := 0.0;
-  b_factor := 0.0;
-  for i := 0 to DIHERRANGE - 1 do
+  LRedFactor := 0.0;
+  LGreenFactor := 0.0;
+  LBlueFactor := 0.0;
+  for LBlue := 0 to DIHERRANGE - 1 do
   begin
-    ic := (i shl DIHERSHIFT) shl 16;
-    ib := i shl DIHERSHIFT;
-    for j := 0 to DIHERRANGE - 1 do
+    LBlueBits := (LBlue shl DIHERSHIFT) shl 16;
+    LBlueValue := LBlue shl DIHERSHIFT;
+    for LGreen := 0 to DIHERRANGE - 1 do
     begin
-      jc := (j shl DIHERSHIFT) shl 8;
-      jb := j shl DIHERSHIFT;
-      for k := 0 to DIHERRANGE - 1 do
+      LGreenBits := (LGreen shl DIHERSHIFT) shl 8;
+      LGreenValue := LGreen shl DIHERSHIFT;
+      for LRed := 0 to DIHERRANGE - 1 do
       begin
-        kc := (k shl DIHERSHIFT);
-        kb := k shl DIHERSHIFT;
-        palc := pal[V_FindAproxColorIndex(pal, ic + jc + kc)];
-        ip := palc shr 16;
-        jp := (palc shr 8) and $FF;
-        kp := palc and $FF; // JVAL: Just "kp := palc;" should work OK
-        b_factor := b_factor + R_GetDiherFactorDouble(kb, kp);
-        g_factor := g_factor + R_GetDiherFactorDouble(jb, jp);
-        r_factor := r_factor + R_GetDiherFactorDouble(ib, ip);
+        LRedBits := (LRed shl DIHERSHIFT);
+        LRedValue := LRed shl DIHERSHIFT;
+        LColor := APalette[V_FindAproxColorIndex(APalette, LBlueBits + LGreenBits + LRedBits)];
+        LBlueNear := LColor shr 16;
+        LGreenNear := (LColor shr 8) and $FF;
+        LRedNear := LColor and $FF; // JVAL: Just "LRedNear := LColor;" should work OK
+        LBlueFactor := LBlueFactor + R_GetDiherFactorDouble(LRedValue, LRedNear);
+        LGreenFactor := LGreenFactor + R_GetDiherFactorDouble(LGreenValue, LGreenNear);
+        LRedFactor := LRedFactor + R_GetDiherFactorDouble(LBlueValue, LBlueNear);
       end;
     end;
   end;
 
-  r_factor := (r_factor / (DIHERRANGE * DIHERRANGE * DIHERRANGE));
-  g_factor := (g_factor / (DIHERRANGE * DIHERRANGE * DIHERRANGE));
-  b_factor := (b_factor / (DIHERRANGE * DIHERRANGE * DIHERRANGE));
+  LRedFactor := (LRedFactor / (DIHERRANGE * DIHERRANGE * DIHERRANGE));
+  LGreenFactor := (LGreenFactor / (DIHERRANGE * DIHERRANGE * DIHERRANGE));
+  LBlueFactor := (LBlueFactor / (DIHERRANGE * DIHERRANGE * DIHERRANGE));
 
-  fmax := r_factor + g_factor + b_factor;
+  LMax := LRedFactor + LGreenFactor + LBlueFactor;
 
-  if fmax < 0.0001 then
+  if LMax < 0.0001 then
   begin
-    r := 0.0;
-    g := 0.0;
-    b := 0.0;
-    dens := 6.0;
+    ARed := 0.0;
+    AGreen := 0.0;
+    ABlue := 0.0;
+    ADensity := 6.0;
     exit;
   end;
 
-  r_factor := r_factor / fmax;
-  g_factor := g_factor / fmax;
-  b_factor := b_factor / fmax;
+  LRedFactor := LRedFactor / LMax;
+  LGreenFactor := LGreenFactor / LMax;
+  LBlueFactor := LBlueFactor / LMax;
 
-  dens := 5.0;
-  if r_factor < 1.0 then
-    dens := dens + 2 * (1 - r_factor)
+  ADensity := 5.0;
+  if LRedFactor < 1.0 then
+    ADensity := ADensity + 2 * (1 - LRedFactor)
   else
-    r_factor := 1.0;
-  r := r_factor;
+    LRedFactor := 1.0;
+  ARed := LRedFactor;
 
-  if g_factor < 1.0 then
-    dens := dens + 2 * (1 - g_factor)
+  if LGreenFactor < 1.0 then
+    ADensity := ADensity + 2 * (1 - LGreenFactor)
   else
-    g_factor := 1.0;
-  g := g_factor;
+    LGreenFactor := 1.0;
+  AGreen := LGreenFactor;
 
-  if b_factor < 1.0 then
-    dens := dens + 2 * (1 - b_factor)
+  if LBlueFactor < 1.0 then
+    ADensity := ADensity + 2 * (1 - LBlueFactor)
   else
-    b_factor := 1.0;
-  b := b_factor;
-
+    LBlueFactor := 1.0;
+  ABlue := LBlueFactor;
 end;
 {$ENDIF}
 

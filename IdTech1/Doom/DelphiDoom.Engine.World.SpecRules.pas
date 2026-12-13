@@ -1905,7 +1905,7 @@ begin
      4: // STROBE HURT
       begin
         if (player.powers[Ord(pw_ironfeet)] = 0) or
-           (P_Random < 5) then
+           (TEngineRandomRoutines.P_Random < 5) then
           if TTickState.LevelTime and $1f = 0 then
             TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);
       end;
@@ -1993,7 +1993,7 @@ begin
         3: // 10/20 damage per 31 ticks
           begin
             if (player.powers[Ord(pw_ironfeet)] = 0) or
-               (N_Random < 5) then  // take damage even with suit
+               (TEngineRandomRoutines.N_Random < 5) then  // take damage even with suit
             begin
               if TTickState.LevelTime and $1f = 0 then
                 TInteractionRoutines.P_DamageMobj(player.mo, nil, nil, 20);

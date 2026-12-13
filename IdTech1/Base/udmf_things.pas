@@ -725,8 +725,8 @@ begin
     TMobjSoundRoutines.A_SeeSound(newMobj, newMobj);
     newMobj.target := mobj; // Originator
     newMobj.angle := angle;
-    newMobj.momx := FixedMul(speed, finecosine[fineAngle]);
-    newMobj.momy := FixedMul(speed, finesine[fineAngle]);
+    newMobj.momx := TEngineFixedRoutines.FixedMul(speed, finecosine[fineAngle]);
+    newMobj.momy := TEngineFixedRoutines.FixedMul(speed, finesine[fineAngle]);
     newMobj.momz := vspeed;
     newMobj.flags := newMobj.flags or MF_DROPPED; // Don't respawn
     if gravity then

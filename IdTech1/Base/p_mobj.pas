@@ -305,8 +305,8 @@ begin
   LAngle := TGameSession.Players[TGameSession.ConsolePlayer].mo.angle;
   LAn := LAngle shr ANGLETOFINESHIFT;
   LDist := TMobjGameRules.SummonerRadius + mobjinfo[LMobjno].radius + 32 * FRACUNIT;
-  LX := TGameSession.Players[TGameSession.ConsolePlayer].mo.x + FixedMul(LDist, finecosine[LAn]);
-  LY := TGameSession.Players[TGameSession.ConsolePlayer].mo.y + FixedMul(LDist, finesine[LAn]);
+  LX := TGameSession.Players[TGameSession.ConsolePlayer].mo.x + TEngineFixedRoutines.FixedMul(LDist, finecosine[LAn]);
+  LY := TGameSession.Players[TGameSession.ConsolePlayer].mo.y + TEngineFixedRoutines.FixedMul(LDist, finesine[LAn]);
   LZ := TMobjGameRules.SpawnHeightOfType(LMobjno);
 
   LMo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, LMobjno);
@@ -746,7 +746,7 @@ begin
     if TTickState.LevelTime and 31 <> 0 then
       exit;
 
-    if P_Random > 4 then
+    if TEngineRandomRoutines.P_Random > 4 then
       exit;
 
     if TMobjGameRules.NeverRespawns(AMobj) then
@@ -818,7 +818,7 @@ begin
   if TMobjGameRules.HasReactionTime then
     LMobj.reactiontime := LInfo.reactiontime;
 
-  LMobj.lastlook := P_Random mod MAXPLAYERS;
+  LMobj.lastlook := TEngineRandomRoutines.P_Random mod MAXPLAYERS;
   // do not set the state with P_SetMobjState,
   // because action routines can not be called yet
 
@@ -866,7 +866,7 @@ begin
         LMobj.ceilingz := LMsec.floorheight
       else if not Assigned(AMthing) then
       begin
-        if N_Random < Round(LLowfloorheight / (LLowfloorheight + LHifloorheight) * 255) then
+        if TEngineRandomRoutines.N_Random < Round(LLowfloorheight / (LLowfloorheight + LHifloorheight) * 255) then
           LMobj.ceilingz := LMsec.floorheight
         else
           LMobj.floorz := LMsec.ceilingheight;
@@ -1163,8 +1163,8 @@ begin
     LMo.target := ASource;  // Originator
   LMo.angle := AAngle;
   AAngle := AAngle shr ANGLETOFINESHIFT;
-  LMo.momx := FixedMul(ASpeed, finecosine[AAngle]);
-  LMo.momy := FixedMul(ASpeed, finesine[AAngle]);
+  LMo.momx := TEngineFixedRoutines.FixedMul(ASpeed, finecosine[AAngle]);
+  LMo.momy := TEngineFixedRoutines.FixedMul(ASpeed, finesine[AAngle]);
   LMo.momz := AMomz;
   if P_CheckMissileSpawn(LMo) then
     result := LMo
@@ -1235,8 +1235,8 @@ begin
   end;
 
   LAngle := AActor.angle shr ANGLETOFINESHIFT;
-  AActor.momx := FixedMul(LSpeed, finecosine[LAngle]);
-  AActor.momy := FixedMul(LSpeed, finesine[LAngle]);
+  AActor.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LAngle]);
+  AActor.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LAngle]);
   if (AActor.z + AActor.height < LTarget.z) or
      (LTarget.z + LTarget.height < AActor.z) then
   begin // Need to seek vertically

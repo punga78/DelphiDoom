@@ -135,8 +135,8 @@ begin
 
   LRealangle := TRendererMain.R_PointToAngle2(AMo.x, AMo.y, dplayermo.x, dplayermo.y) - ANG180;
 
-  AMo.momx := FixedMul(LSpeed, finecosine[LRealangle shr ANGLETOFINESHIFT]);
-  AMo.momy := FixedMul(LSpeed, finesine[LRealangle shr ANGLETOFINESHIFT]);
+  AMo.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LRealangle shr ANGLETOFINESHIFT]);
+  AMo.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LRealangle shr ANGLETOFINESHIFT]);
 end;
 
 //==============================================================================
@@ -159,17 +159,17 @@ begin
 
   if internalblockmapformat then
   begin
-    LYh := MapBlockIntY(int64(viewy) + MAXFRIENDRADIUS - int64(bmaporgy));
-    LYl := MapBlockIntY(int64(viewy) - MAXFRIENDRADIUS - int64(bmaporgy));
-    LXh := MapBlockIntX(int64(viewx) + MAXFRIENDRADIUS - int64(bmaporgx));
-    LXl := MapBlockIntX(int64(viewx) - MAXFRIENDRADIUS - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) + MAXFRIENDRADIUS - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) - MAXFRIENDRADIUS - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) + MAXFRIENDRADIUS - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) - MAXFRIENDRADIUS - int64(bmaporgx));
   end
   else
   begin
-    LYh := MapBlockInt(viewy + MAXFRIENDRADIUS - bmaporgy);
-    LYl := MapBlockInt(viewy - MAXFRIENDRADIUS - bmaporgy);
-    LXh := MapBlockInt(viewx + MAXFRIENDRADIUS - bmaporgx);
-    LXl := MapBlockInt(viewx - MAXFRIENDRADIUS - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(viewy + MAXFRIENDRADIUS - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(viewy - MAXFRIENDRADIUS - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(viewx + MAXFRIENDRADIUS - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(viewx - MAXFRIENDRADIUS - bmaporgx);
   end;
 
   for LY := LYl to LYh do
@@ -309,7 +309,7 @@ begin
       continue;
     end;
 
-    if P_Random < 16 then
+    if TEngineRandomRoutines.P_Random < 16 then
     begin // Skip
       LThink := LThink.next;
       continue;

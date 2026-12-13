@@ -154,16 +154,16 @@ begin
   LNumff := (LItem.sector.ceilingheight - LItem.sector.floorheight) div LZstep;
   LZ := LItem.sector.floorheight + LZstep div 2;
   for LIndex := 0 to LNumff - 1 do
-    if Sys_Random < 128 then
+    if TEngineRandomRoutines.Sys_Random < 128 then
     begin
       // one random number for each statement: the order must not depend on the compiler
-      LRnd := Sys_Random;
+      LRnd := TEngineRandomRoutines.Sys_Random;
       LX := LItem.xpos + LRnd * 256 * RADIX_GRID_CELL_SIZE;
-      LRnd := Sys_Random;
+      LRnd := TEngineRandomRoutines.Sys_Random;
       LY := LItem.ypos - LRnd * 256 * RADIX_GRID_CELL_SIZE;
       LTh := TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, radixforcefield_id);
-      LRnd := Sys_Random;
-      if Sys_Random < 128 then
+      LRnd := TEngineRandomRoutines.Sys_Random;
+      if TEngineRandomRoutines.Sys_Random < 128 then
         LTh.momz := -LRnd * 1024
       else
         LTh.momz := LRnd * 1024;

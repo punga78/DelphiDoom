@@ -325,8 +325,8 @@ begin
   dx := x - line.v1.x;
   dy := y - line.v1.y;
 
-  left := IntFixedMul(line.dy, dx);
-  right := FixedIntMul(dy, line.dx);
+  left := TEngineFixedRoutines.IntFixedMul(line.dy, dx);
+  right := TEngineFixedRoutines.FixedIntMul(dy, line.dx);
 
   if right < left then
     result := 0  // front side
@@ -454,8 +454,8 @@ begin
     exit;
   end;
 
-  left := FixedMul88(line.dy, dx);
-  right := FixedMul88(dy, line.dx);
+  left := TEngineFixedRoutines.FixedMul88(line.dy, dx);
+  right := TEngineFixedRoutines.FixedMul88(dy, line.dx);
 
   if right < left then
     result := 0  // front side
@@ -565,16 +565,16 @@ var
   num: fixed_t;
   den: fixed_t;
 begin
-  den := FixedMul8(v1.dy, v2.dx) -
-         FixedMul8(v1.dx, v2.dy);
+  den := TEngineFixedRoutines.FixedMul8(v1.dy, v2.dx) -
+         TEngineFixedRoutines.FixedMul8(v1.dx, v2.dy);
 
   if den = 0 then
     result := 0 // Parallel
   else
   begin
-    num := FixedMul8(v1.x - v2.x, v1.dy) +
-           FixedMul8(v2.y - v1.y, v1.dx);
-    result := FixedDiv(num, den);
+    num := TEngineFixedRoutines.FixedMul8(v1.x - v2.x, v1.dy) +
+           TEngineFixedRoutines.FixedMul8(v2.y - v1.y, v1.dx);
+    result := TEngineFixedRoutines.FixedDiv(num, den);
   end;
 end;
 
@@ -864,13 +864,13 @@ begin
       begin
         if internalblockmapformat then
         begin
-          blockx := MapBlockIntX(int64(thing.x) - int64(bmaporgx));
-          blocky := MapBlockIntY(int64(thing.y) - int64(bmaporgy));
+          blockx := TEngineMapBlockRoutines.MapBlockIntX(int64(thing.x) - int64(bmaporgx));
+          blocky := TEngineMapBlockRoutines.MapBlockIntY(int64(thing.y) - int64(bmaporgy));
         end
         else
         begin
-          blockx := MapBlockInt(thing.x - bmaporgx);
-          blocky := MapBlockInt(thing.y - bmaporgy);
+          blockx := TEngineMapBlockRoutines.MapBlockInt(thing.x - bmaporgx);
+          blocky := TEngineMapBlockRoutines.MapBlockInt(thing.y - bmaporgy);
         end;
 
         if (blockx >= 0) and (blockx < bmapwidth) and (blocky >= 0) and
@@ -965,13 +965,13 @@ begin
     // inert things don't need to be in blockmap
     if internalblockmapformat then
     begin
-      blockx := MapBlockIntX(int64(thing.x) - int64(bmaporgx));
-      blocky := MapBlockIntY(int64(thing.y) - int64(bmaporgy));
+      blockx := TEngineMapBlockRoutines.MapBlockIntX(int64(thing.x) - int64(bmaporgx));
+      blocky := TEngineMapBlockRoutines.MapBlockIntY(int64(thing.y) - int64(bmaporgy));
     end
     else
     begin
-      blockx := MapBlockInt(thing.x - bmaporgx);
-      blocky := MapBlockInt(thing.y - bmaporgy);
+      blockx := TEngineMapBlockRoutines.MapBlockInt(thing.x - bmaporgx);
+      blocky := TEngineMapBlockRoutines.MapBlockInt(thing.y - bmaporgy);
     end;
 {$IFDEF DOOM}
 
@@ -1444,25 +1444,25 @@ begin
 
   x1 := x1 - bmaporgx;
   y1 := y1 - bmaporgy;
-  xt1 := MapBlockInt(x1);
-  yt1 := MapBlockInt(y1);
+  xt1 := TEngineMapBlockRoutines.MapBlockInt(x1);
+  yt1 := TEngineMapBlockRoutines.MapBlockInt(y1);
 
   x2 := x2 - bmaporgx;
   y2 := y2 - bmaporgy;
-  xt2 := MapBlockInt(x2);
-  yt2 := MapBlockInt(y2);
+  xt2 := TEngineMapBlockRoutines.MapBlockInt(x2);
+  yt2 := TEngineMapBlockRoutines.MapBlockInt(y2);
 
   if xt2 > xt1 then
   begin
     mapxstep := 1;
-    partial := FRACUNIT - (MapToFrac(x1) and (FRACUNIT - 1));
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    partial := FRACUNIT - (TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1));
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else if xt2 < xt1 then
   begin
     mapxstep := -1;
-    partial := MapToFrac(x1) and (FRACUNIT - 1);
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    partial := TEngineMapBlockRoutines.MapToFrac(x1) and (FRACUNIT - 1);
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else
   begin
@@ -1471,19 +1471,19 @@ begin
     ystep := 256 * FRACUNIT;
   end;
 
-  yintercept := MapToFrac(y1) + FixedMul(partial, ystep);
+  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
 
   if yt2 > yt1 then
   begin
     mapystep := 1;
-    partial := FRACUNIT - (MapToFrac(y1) and (FRACUNIT - 1));
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    partial := FRACUNIT - (TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1));
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else if yt2 < yt1 then
   begin
     mapystep := -1;
-    partial := MapToFrac(y1) and (FRACUNIT - 1);
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    partial := TEngineMapBlockRoutines.MapToFrac(y1) and (FRACUNIT - 1);
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else
   begin
@@ -1492,7 +1492,7 @@ begin
     xstep := 256 * FRACUNIT;
   end;
 
-  xintercept := MapToFrac(x1) + FixedMul(partial, xstep);
+  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
 
   // Step through map blocks.
   // Count is present to prevent a round off error
@@ -1523,12 +1523,12 @@ begin
     if (mapx = xt2) and (mapy = yt2) then
       break;
 
-    if FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
     begin
       yintercept := yintercept + ystep;
       mapx := mapx + mapxstep;
     end
-    else if FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
     begin
       xintercept := xintercept + xstep;
       mapy := mapy + mapystep;
@@ -1603,13 +1603,13 @@ begin
   begin
     mapxstep := 1;
     partial := FRACUNIT - (mapx1 and (FRACUNIT - 1));
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else if xt2 < xt1 then
   begin
     mapxstep := -1;
     partial := mapx1 and (FRACUNIT - 1);
-    ystep := FixedDiv(y2 - y1, abs(x2 - x1));
+    ystep := TEngineFixedRoutines.FixedDiv(y2 - y1, abs(x2 - x1));
   end
   else
   begin
@@ -1618,19 +1618,19 @@ begin
     ystep := 256 * FRACUNIT;
   end;
 
-  yintercept := MapToFrac(y1) + FixedMul(partial, ystep);
+  yintercept := TEngineMapBlockRoutines.MapToFrac(y1) + TEngineFixedRoutines.FixedMul(partial, ystep);
 
   if yt2 > yt1 then
   begin
     mapystep := 1;
     partial := FRACUNIT - (mapy1 and (FRACUNIT - 1));
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else if yt2 < yt1 then
   begin
     mapystep := -1;
     partial := mapy1 and (FRACUNIT - 1);
-    xstep := FixedDiv(x2 - x1, abs(y2 - y1));
+    xstep := TEngineFixedRoutines.FixedDiv(x2 - x1, abs(y2 - y1));
   end
   else
   begin
@@ -1639,7 +1639,7 @@ begin
     xstep := 256 * FRACUNIT;
   end;
 
-  xintercept := MapToFrac(x1) + FixedMul(partial, xstep);
+  xintercept := TEngineMapBlockRoutines.MapToFrac(x1) + TEngineFixedRoutines.FixedMul(partial, xstep);
 
   // Step through map blocks.
   // Count is present to prevent a round off error
@@ -1670,12 +1670,12 @@ begin
     if (mapx = xt2) and (mapy = yt2) then
       break;
 
-    if FixedInt(yintercept) = mapy then
+    if TEngineFixedRoutines.FixedInt(yintercept) = mapy then
     begin
       yintercept := yintercept + ystep;
       mapx := mapx + mapxstep;
     end
-    else if FixedInt(xintercept) = mapx then
+    else if TEngineFixedRoutines.FixedInt(xintercept) = mapx then
     begin
       xintercept := xintercept + xstep;
       mapy := mapy + mapystep;
@@ -1786,10 +1786,10 @@ begin
   LTbbox[BOX_BOTTOM] := MinI(fromy, toy);
   LTbbox[BOX_TOP] := MaxI(fromy, toy);
 
-  xl := MapBlockIntX(int64(LTbbox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-  xh := MapBlockIntX(int64(LTbbox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-  yl := MapBlockIntY(int64(LTbbox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-  yh := MapBlockIntY(int64(LTbbox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+  xl := TEngineMapBlockRoutines.MapBlockIntX(int64(LTbbox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+  xh := TEngineMapBlockRoutines.MapBlockIntX(int64(LTbbox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+  yl := TEngineMapBlockRoutines.MapBlockIntY(int64(LTbbox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+  yh := TEngineMapBlockRoutines.MapBlockIntY(int64(LTbbox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
 
   LTfromx := fromx;
   LTfromy := fromy;
@@ -1994,13 +1994,13 @@ var
 begin
   if internalblockmapformat then
   begin
-    startX := MapBlockIntX(int64(mo.x) - int64(bmaporgx));
-    startY := MapBlockIntY(int64(mo.y) - int64(bmaporgy));
+    startX := TEngineMapBlockRoutines.MapBlockIntX(int64(mo.x) - int64(bmaporgx));
+    startY := TEngineMapBlockRoutines.MapBlockIntY(int64(mo.y) - int64(bmaporgy));
   end
   else
   begin
-    startX := MapBlockInt(mo.x - bmaporgx);
-    startY := MapBlockInt(mo.y - bmaporgy);
+    startX := TEngineMapBlockRoutines.MapBlockInt(mo.x - bmaporgx);
+    startY := TEngineMapBlockRoutines.MapBlockInt(mo.y - bmaporgy);
   end;
 
   if (startX >= 0) and (startX < bmapwidth) and (startY >= 0) and (startY < bmapheight) then

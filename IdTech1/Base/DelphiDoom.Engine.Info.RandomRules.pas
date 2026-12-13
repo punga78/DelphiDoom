@@ -103,7 +103,7 @@ begin
 {$IFDEF HEXEN}
   Result := 0;
 {$ELSE}
-  Result := M_GetSystemRandomSeed;
+  Result := TEngineRandomRoutines.M_GetSystemRandomSeed;
 {$ENDIF}
 end;
 

@@ -422,17 +422,17 @@ begin
   // stomp on any things contacted
   if internalblockmapformat then
   begin
-    LXl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    LXh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-    LYl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    LYh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    LXl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    LXh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    LYl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    LYh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
   end;
 
   for LBx := LXl to LXh do
@@ -730,8 +730,8 @@ begin
     end
     else
     begin
-      AThing.momx := AThing.momx + FixedMul(TMapCheck.Thing.momx, LPushfactor);
-      AThing.momy := AThing.momy + FixedMul(TMapCheck.Thing.momy, LPushfactor);
+      AThing.momx := AThing.momx + TEngineFixedRoutines.FixedMul(TMapCheck.Thing.momx, LPushfactor);
+      AThing.momy := AThing.momy + TEngineFixedRoutines.FixedMul(TMapCheck.Thing.momy, LPushfactor);
     end;
   end;
 end;
@@ -967,17 +967,17 @@ begin
   // into adjacent blocks by up to MAXRADIUS units.
   if internalblockmapformat then
   begin
-    LXl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    LXh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-    LYl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    LYh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    LXl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    LXh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    LYl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    LYh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
   end;
 
   TMapGameRules.ClearBlockingThing;
@@ -999,17 +999,17 @@ begin
   TMapGameRules.ClearBlockingThing;
   if internalblockmapformat then
   begin
-    LXl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
-    LXh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
-    LYl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
-    LYh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy));
   end
   else
   begin
-    LXl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
-    LXh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
-    LYl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
-    LYh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy);
   end;
 
   // JVAL: Slopes
@@ -1219,17 +1219,17 @@ begin
 //
   if internalblockmapformat then
   begin
-    LXl := MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
-    LXh := MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
-    LYl := MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
-    LYh := MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_LEFT]) - int64(bmaporgx) - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(TMapCheck.BBox[BOX_RIGHT]) - int64(bmaporgx) + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_BOTTOM]) - int64(bmaporgy) - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(TMapCheck.BBox[BOX_TOP]) - int64(bmaporgy) + MAXRADIUS);
   end
   else
   begin
-    LXl := MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
-    LXh := MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
-    LYl := MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
-    LYh := MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_LEFT] - bmaporgx - MAXRADIUS);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_RIGHT] - bmaporgx + MAXRADIUS);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_BOTTOM] - bmaporgy - MAXRADIUS);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(TMapCheck.BBox[BOX_TOP] - bmaporgy + MAXRADIUS);
   end;
 
   for LBx := LXl to LXh do
@@ -1354,7 +1354,7 @@ begin
 
     // JVAL: Version 205
     if G_PlayingEngineVersion >= VERSION205 then
-      if (AThing.flags2_ex and MF2_EX_JUMPUP <> 0) and (N_Random > 20) then
+      if (AThing.flags2_ex and MF2_EX_JUMPUP <> 0) and (TEngineRandomRoutines.N_Random > 20) then
         LJumpupmargin := LJumpupmargin + 32 * FRACUNIT;
 
     if not TMapGameRules.IgnoresStepHeight(AThing) and
@@ -1388,7 +1388,7 @@ begin
 
     // JVAL: Version 204
     if G_PlayingEngineVersion >= VERSION204 then
-      if (AThing.flags2_ex and MF2_EX_JUMPDOWN <> 0) and (N_Random > 20) then
+      if (AThing.flags2_ex and MF2_EX_JUMPDOWN <> 0) and (TEngineRandomRoutines.N_Random > 20) then
         LDropoffmargin := LDropoffmargin + TMapGameRules.JumpDownMargin;
 
     if (AThing.flags and (MF_DROPOFF or MF_FLOAT) = 0) and
@@ -1574,10 +1574,10 @@ begin
 {$ENDIF}
 
   LMovelen := TMapUtilRoutines.P_AproxDistance(TMapSlide.XMove, TMapSlide.YMove);
-  LNewlen := FixedMul(LMovelen, finecosine[LDeltaangle]);
+  LNewlen := TEngineFixedRoutines.FixedMul(LMovelen, finecosine[LDeltaangle]);
 
-  TMapSlide.XMove := FixedMul(LNewlen, finecosine[LLineangle]);
-  TMapSlide.YMove := FixedMul(LNewlen, finesine[LLineangle]);
+  TMapSlide.XMove := TEngineFixedRoutines.FixedMul(LNewlen, finecosine[LLineangle]);
+  TMapSlide.YMove := TEngineFixedRoutines.FixedMul(LNewlen, finesine[LLineangle]);
 end;
 
 //==============================================================================
@@ -1746,8 +1746,8 @@ begin
     TMapSlide.BestFrac := TMapSlide.BestFrac - $800;
     if TMapSlide.BestFrac > 0 then
     begin
-      LNewx := FixedMul(AMo.momx, TMapSlide.BestFrac);
-      LNewy := FixedMul(AMo.momy, TMapSlide.BestFrac);
+      LNewx := TEngineFixedRoutines.FixedMul(AMo.momx, TMapSlide.BestFrac);
+      LNewy := TEngineFixedRoutines.FixedMul(AMo.momy, TMapSlide.BestFrac);
 
       if not P_TryMove(AMo, AMo.x + LNewx, AMo.y + LNewy) then
       begin
@@ -1766,8 +1766,8 @@ begin
     if TMapSlide.BestFrac <= 0 then
       exit;
 
-    TMapSlide.XMove := FixedMul(AMo.momx, TMapSlide.BestFrac);
-    TMapSlide.YMove := FixedMul(AMo.momy, TMapSlide.BestFrac);
+    TMapSlide.XMove := TEngineFixedRoutines.FixedMul(AMo.momx, TMapSlide.BestFrac);
+    TMapSlide.YMove := TEngineFixedRoutines.FixedMul(AMo.momy, TMapSlide.BestFrac);
 
     TMapBaseRoutines.P_HitSlideLine(TMapSlide.BestLine);  // clip the moves
 
@@ -1827,18 +1827,18 @@ begin
       exit;
     end;
 
-    LDist := FixedMul(TMapAim.AttackRange, AIntr.frac);
+    LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
 
     if LLi.frontsector.floorheight <> LLi.backsector.floorheight then
     begin
-      LSlope := FixedDiv(openbottom - TMapAim.ShootZ, LDist);
+      LSlope := TEngineFixedRoutines.FixedDiv(openbottom - TMapAim.ShootZ, LDist);
       if LSlope > TMapAim.BottomSlope then
         TMapAim.BottomSlope := LSlope;
     end;
 
     if LLi.frontsector.ceilingheight <> LLi.backsector.ceilingheight then
     begin
-      LSlope := FixedDiv(opentop - TMapAim.ShootZ, LDist);
+      LSlope := TEngineFixedRoutines.FixedDiv(opentop - TMapAim.ShootZ, LDist);
       if LSlope < TMapAim.TopSlope then
         TMapAim.TopSlope := LSlope;
     end;
@@ -1889,8 +1889,8 @@ begin
   end;
 
   // check angles to see if the thing can be aimed at
-  LDist := FixedMul(TMapAim.AttackRange, AIntr.frac);
-  LThingtopslope := FixedDiv(LTh.z + LTh.height - TMapAim.ShootZ, LDist);
+  LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
+  LThingtopslope := TEngineFixedRoutines.FixedDiv(LTh.z + LTh.height - TMapAim.ShootZ, LDist);
 
   if LThingtopslope < TMapAim.BottomSlope then
   begin
@@ -1898,7 +1898,7 @@ begin
     exit;
   end;
 
-  LThingbottomslope := FixedDiv(LTh.z - TMapAim.ShootZ, LDist);
+  LThingbottomslope := TEngineFixedRoutines.FixedDiv(LTh.z - TMapAim.ShootZ, LDist);
 
   if LThingbottomslope > TMapAim.TopSlope then
   begin
@@ -1967,14 +1967,14 @@ var
           LMidback := nil;
         end;
         LOk := true;
-        if (FixedDiv(LMidfront.ceilingheight - TMapAim.ShootZ, LDist) <= TMapAim.AimSlope) or
-           (FixedDiv(LMidfront.floorheight - TMapAim.ShootZ, LDist) >= TMapAim.AimSlope) then
+        if (TEngineFixedRoutines.FixedDiv(LMidfront.ceilingheight - TMapAim.ShootZ, LDist) <= TMapAim.AimSlope) or
+           (TEngineFixedRoutines.FixedDiv(LMidfront.floorheight - TMapAim.ShootZ, LDist) >= TMapAim.AimSlope) then
         else
           LOk := false;
         if Assigned(LMidback) then
         begin
-          if (FixedDiv(LMidback.ceilingheight - TMapAim.ShootZ, LDist) <= TMapAim.AimSlope) or
-             (FixedDiv(LMidback.floorheight - TMapAim.ShootZ, LDist) >= TMapAim.AimSlope) then
+          if (TEngineFixedRoutines.FixedDiv(LMidback.ceilingheight - TMapAim.ShootZ, LDist) <= TMapAim.AimSlope) or
+             (TEngineFixedRoutines.FixedDiv(LMidback.floorheight - TMapAim.ShootZ, LDist) >= TMapAim.AimSlope) then
             LOk := true
           else
             LOk := false;
@@ -1989,10 +1989,10 @@ var
 
     // hit line
     // position a bit closer
-    LFrac := AIntr.frac - FixedDiv(4 * FRACUNIT, TMapAim.AttackRange);
-    LX := trace.x + FixedMul(trace.dx, LFrac);
-    LY := trace.y + FixedMul(trace.dy, LFrac);
-    LZ := TMapAim.ShootZ + FixedMul(TMapAim.AimSlope, FixedMul(LFrac, TMapAim.AttackRange));
+    LFrac := AIntr.frac - TEngineFixedRoutines.FixedDiv(4 * FRACUNIT, TMapAim.AttackRange);
+    LX := trace.x + TEngineFixedRoutines.FixedMul(trace.dx, LFrac);
+    LY := trace.y + TEngineFixedRoutines.FixedMul(trace.dy, LFrac);
+    LZ := TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(TMapAim.AimSlope, TEngineFixedRoutines.FixedMul(LFrac, TMapAim.AttackRange));
 
     if LLi.frontsector.ceilingpic = skyflatnum then
     begin
@@ -2016,12 +2016,12 @@ var
         // the other games spawn it in the compatibility mode, and only then the shot stops here
         if G_NeedsCompatibilityMode = TMapGameRules.SkyHackPuffInCompatibility then
         begin
-          P_SaveRandom;
-          LZoffs := (LLi.backsector.ceilingheight - LZ) * P_Random div 256;
+          TEngineRandomRoutines.P_SaveRandom;
+          LZoffs := (LLi.backsector.ceilingheight - LZ) * TEngineRandomRoutines.P_Random div 256;
           if LZoffs > LDist div 2 then
             LZoffs := LDist div 2;
           TMobjBaseRoutines.P_SpawnPuff(LX, LY, LZ + LZoffs);
-          P_RestoreRandom;
+          TEngineRandomRoutines.P_RestoreRandom;
           result := false;
           exit;
         end;
@@ -2066,11 +2066,11 @@ begin
     // crosses a two sided line
     TMapUtilRoutines.P_LineOpening(LLi, false);
 
-    LDist := FixedMul(TMapAim.AttackRange, AIntr.frac);
+    LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
 
     if LLi.frontsector.floorheight <> LLi.backsector.floorheight then
     begin
-      LSlope := FixedDiv(openbottom - TMapAim.ShootZ, LDist);
+      LSlope := TEngineFixedRoutines.FixedDiv(openbottom - TMapAim.ShootZ, LDist);
       if LSlope > TMapAim.AimSlope then
       begin
         result := hitline(true);
@@ -2080,7 +2080,7 @@ begin
 
     if LLi.frontsector.ceilingheight <> LLi.backsector.ceilingheight then
     begin
-      LSlope := FixedDiv(opentop - TMapAim.ShootZ, LDist);
+      LSlope := TEngineFixedRoutines.FixedDiv(opentop - TMapAim.ShootZ, LDist);
       if LSlope < TMapAim.AimSlope then
       begin
         result := hitline(true);
@@ -2114,8 +2114,8 @@ begin
   end;
 
   // check angles to see if the thing can be aimed at
-  LDist := FixedMul(TMapAim.AttackRange, AIntr.frac);
-  LThingtopslope := FixedDiv(LTh.z + LTh.height - TMapAim.ShootZ, LDist);
+  LDist := TEngineFixedRoutines.FixedMul(TMapAim.AttackRange, AIntr.frac);
+  LThingtopslope := TEngineFixedRoutines.FixedDiv(LTh.z + LTh.height - TMapAim.ShootZ, LDist);
 
   if LThingtopslope < TMapAim.AimSlope then
   begin
@@ -2123,7 +2123,7 @@ begin
     exit;
   end;
 
-  LThingbottomslope := FixedDiv(LTh.z - TMapAim.ShootZ, LDist);
+  LThingbottomslope := TEngineFixedRoutines.FixedDiv(LTh.z - TMapAim.ShootZ, LDist);
 
   if LThingbottomslope > TMapAim.AimSlope then
   begin
@@ -2151,11 +2151,11 @@ begin
 
   // hit thing
   // position a bit closer
-  LFrac := AIntr.frac - FixedDiv(10 * FRACUNIT, TMapAim.AttackRange);
+  LFrac := AIntr.frac - TEngineFixedRoutines.FixedDiv(10 * FRACUNIT, TMapAim.AttackRange);
 
-  LX := trace.x + FixedMul(trace.dx, LFrac);
-  LY := trace.y + FixedMul(trace.dy, LFrac);
-  LZ := TMapAim.ShootZ + FixedMul(TMapAim.AimSlope, FixedMul(LFrac, TMapAim.AttackRange));
+  LX := trace.x + TEngineFixedRoutines.FixedMul(trace.dx, LFrac);
+  LY := trace.y + TEngineFixedRoutines.FixedMul(trace.dy, LFrac);
+  LZ := TMapAim.ShootZ + TEngineFixedRoutines.FixedMul(TMapAim.AimSlope, TEngineFixedRoutines.FixedMul(LFrac, TMapAim.AttackRange));
 
   // Puff or blood, and the damage: never goes any farther
   result := TMapGameRules.ShotHitsThing(AIntr, LTh, LX, LY, LZ);
@@ -2178,8 +2178,8 @@ begin
 {$ENDIF}
   TMapAim.ShootThing := AT1;
 
-  LX2 := AT1.x + FixedInt(ADistance) * finecosine[AAngle];
-  LY2 := AT1.y + FixedInt(ADistance) * finesine[AAngle];
+  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * finecosine[AAngle];
+  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * finesine[AAngle];
   TMapAim.ShootZ := TMapGameRules.AimOriginZ(AT1);
 
   // can't shoot outside view angles
@@ -2220,8 +2220,8 @@ begin
 {$ENDIF}
   TMapAim.ShootThing := AT1;
   TMapAim.Damage := ADamage;
-  LX2 := AT1.x + FixedInt(ADistance) * finecosine[AAngle];
-  LY2 := AT1.y + FixedInt(ADistance) * finesine[AAngle];
+  LX2 := AT1.x + TEngineFixedRoutines.FixedInt(ADistance) * finecosine[AAngle];
+  LY2 := AT1.y + TEngineFixedRoutines.FixedInt(ADistance) * finesine[AAngle];
   TMapAim.ShootZ := TMapGameRules.AttackOriginZ(AT1);
   TMapAim.AttackRange := ADistance;
   TMapAim.AimSlope := ASlope;
@@ -2468,7 +2468,7 @@ begin
     LDist := LDx
   else
     LDist := LDy;
-  LDist := FixedInt(LDist - AThing.radius);
+  LDist := TEngineFixedRoutines.FixedInt(LDist - AThing.radius);
 
   if LDist < 0 then
     LDist := 0;
@@ -2508,17 +2508,17 @@ begin
   LDist := (ADamage + MAXRADIUS) * FRACUNIT;
   if internalblockmapformat then
   begin
-    LYh := MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
-    LYl := MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
-    LXh := MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
-    LXl := MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
   end
   else
   begin
-    LYh := MapBlockInt(ASpot.y + LDist - bmaporgy);
-    LYl := MapBlockInt(ASpot.y - LDist - bmaporgy);
-    LXh := MapBlockInt(ASpot.x + LDist - bmaporgx);
-    LXl := MapBlockInt(ASpot.x - LDist - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(ASpot.y + LDist - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(ASpot.y - LDist - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(ASpot.x + LDist - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(ASpot.x - LDist - bmaporgx);
   end;
 
   TMapBlast.Spot := ASpot;
@@ -2553,17 +2553,17 @@ begin
   LDist := ADistance * FRACUNIT;
   if internalblockmapformat then
   begin
-    LYh := MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
-    LYl := MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
-    LXh := MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
-    LXl := MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
   end
   else
   begin
-    LYh := MapBlockInt(ASpot.y + LDist - bmaporgy);
-    LYl := MapBlockInt(ASpot.y - LDist - bmaporgy);
-    LXh := MapBlockInt(ASpot.x + LDist - bmaporgx);
-    LXl := MapBlockInt(ASpot.x - LDist - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(ASpot.y + LDist - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(ASpot.y - LDist - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(ASpot.x + LDist - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(ASpot.x - LDist - bmaporgx);
   end;
 
   TMapBlast.Spot := ASpot;
@@ -2609,7 +2609,7 @@ begin
     LDist := LDx
   else
     LDist := LDy;
-  LDist := FixedInt(LDist - AThing.radius);
+  LDist := TEngineFixedRoutines.FixedInt(LDist - AThing.radius);
 
   if LDist < 0 then
     LDist := 0;
@@ -2658,8 +2658,8 @@ begin
       TInteractionRoutines.P_DamageMobj(AThing, TMapBlast.Spot, TMapBlast.Source, TMapBlast.Damage)
     else
     begin
-      LCl := FixedDiv((TMapBlast.Radius - LDist) * FRACUNIT, TMapBlast.Radius * FRACUNIT);
-      LDamage := FixedInt(FixedMul(TMapBlast.Damage * FRACUNIT, LCl));
+      LCl := TEngineFixedRoutines.FixedDiv((TMapBlast.Radius - LDist) * FRACUNIT, TMapBlast.Radius * FRACUNIT);
+      LDamage := TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(TMapBlast.Damage * FRACUNIT, LCl));
       if LDamage < 1 then
         LDamage := 1;
       TInteractionRoutines.P_DamageMobj(AThing, TMapBlast.Spot, TMapBlast.Source, LDamage);
@@ -2687,17 +2687,17 @@ begin
   LDist := ADistance * FRACUNIT;
   if internalblockmapformat then
   begin
-    LYh := MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
-    LYl := MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
-    LXh := MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
-    LXl := MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
+    LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) + int64(LDist) - int64(bmaporgy));
+    LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(ASpot.y) - int64(LDist) - int64(bmaporgy));
+    LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) + int64(LDist) - int64(bmaporgx));
+    LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(ASpot.x) - int64(LDist) - int64(bmaporgx));
   end
   else
   begin
-    LYh := MapBlockInt(ASpot.y + LDist - bmaporgy);
-    LYl := MapBlockInt(ASpot.y - LDist - bmaporgy);
-    LXh := MapBlockInt(ASpot.x + LDist - bmaporgx);
-    LXl := MapBlockInt(ASpot.x - LDist - bmaporgx);
+    LYh := TEngineMapBlockRoutines.MapBlockInt(ASpot.y + LDist - bmaporgy);
+    LYl := TEngineMapBlockRoutines.MapBlockInt(ASpot.y - LDist - bmaporgy);
+    LXh := TEngineMapBlockRoutines.MapBlockInt(ASpot.x + LDist - bmaporgx);
+    LXl := TEngineMapBlockRoutines.MapBlockInt(ASpot.x - LDist - bmaporgx);
   end;
 
   TMapBlast.Spot := ASpot;

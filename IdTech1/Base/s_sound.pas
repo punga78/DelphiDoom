@@ -1183,12 +1183,12 @@ begin
   if (sfx_id >= Ord(sfx_sawup)) and
      (sfx_id <= Ord(sfx_sawhit)) then
   begin
-    pitch := TSfxAttenuation.PerturbPitch(pitch, M_Random, 15);
+    pitch := TSfxAttenuation.PerturbPitch(pitch, TEngineRandomRoutines.M_Random, 15);
   end
   else if (sfx_id <> Ord(sfx_itemup)) and
           (sfx_id <> Ord(sfx_tink)) then
   begin
-    pitch := TSfxAttenuation.PerturbPitch(pitch, M_Random, 31);
+    pitch := TSfxAttenuation.PerturbPitch(pitch, TEngineRandomRoutines.M_Random, 31);
   end;
 
   // kill old sound
@@ -1197,7 +1197,7 @@ begin
 
   if sfx_id <> Ord(sfx_itemup) then
   begin
-    pitch := TSfxAttenuation.PerturbPitch(pitch, M_Random, 31);
+    pitch := TSfxAttenuation.PerturbPitch(pitch, TEngineRandomRoutines.M_Random, 31);
   end;
 
   // kill old sound  [STRIFE] - nope!
@@ -1245,7 +1245,7 @@ begin
   // Assigns the handle to one of the channels in the
   //  mix/output buffer.
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-  pitch := 127 - (M_Random and 3) + (M_Random and 3);
+  pitch := 127 - (TEngineRandomRoutines.M_Random and 3) + (TEngineRandomRoutines.M_Random and 3);
 {$ENDIF}
   channels[cnum].handle := TSoundLocalRoutines.S_StartSfx(sfx_id, volume, sep, pitch, priority);
 end;

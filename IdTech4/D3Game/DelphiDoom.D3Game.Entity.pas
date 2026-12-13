@@ -263,6 +263,8 @@ type
     class procedure SpawnClass(const AInstance: TD3Class); static;
     /// <summary>idEntity::Think: nothing here (the original runs the physics and presents the entity)</summary>
     procedure Think; virtual;
+    /// <summary>idEntity::SetModel: the render model; nothing here without a renderer (idAnimatedEntity overrides)</summary>
+    procedure SetModel(const AModelName: AnsiString); virtual;
     /// <summary>
     ///   idEntity::Collide: the physics of the entity hit something; true puts the body to rest. Nothing here
     /// </summary>
@@ -641,6 +643,9 @@ begin
   SetOrigin(LOrigin);
   SetAxis(LAxis);
 
+  if FSpawnArgs.GetString('model', '', LClassname) and (Length(LClassname) > 0) then
+    SetModel(LClassname);
+
   if FSpawnArgs.GetString('bind', '', LClassname) and Assigned(FGame) and Assigned(FGame.GetEvents) then
     PostEventMS(FGame.GetEvents.SpawnBind, 0);
 
@@ -989,6 +994,10 @@ end;
 procedure TD3Entity.Think;
 begin
   RunPhysics;
+end;
+
+procedure TD3Entity.SetModel(const AModelName: AnsiString);
+begin
 end;
 
 function TD3Entity.Collide(const ACollision: TCollisionTrace; const AVelocity: TIdVec3): Boolean;

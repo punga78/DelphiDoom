@@ -194,19 +194,19 @@ begin
     exit;
 
   pmo := player.mo;
-  if (pmo.momx + pmo.momy = 0) and (P_Random < 160) then
+  if (pmo.momx + pmo.momy = 0) and (TEngineRandomRoutines.P_Random < 160) then
   begin // Twitch view angle
-    pmo.angle := pmo.angle + _SHLW(P_Random - P_Random, 19);
+    pmo.angle := pmo.angle + _SHLW(TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random, 19);
   end;
 
-  if (pmo.z <= pmo.floorz) and (P_Random < 32) then
+  if (pmo.z <= pmo.floorz) and (TEngineRandomRoutines.P_Random < 32) then
   begin // Jump and noise
     pmo.momz := pmo.momz + FRACUNIT;
     TMobjBaseRoutines.P_SetMobjState(pmo, S_CHICPLAY_PAIN);
     exit;
   end;
 
-  if P_Random < 48 then // Just noise
+  if TEngineRandomRoutines.P_Random < 48 then // Just noise
     TSoundRoutines.S_StartSound(pmo, Ord(sfx_chicact));
 end;
 
@@ -228,7 +228,7 @@ begin
   if TGameSession.DeathMatch <> 0 then
   begin
     selections := deathmatch_p;
-    i := P_Random mod selections;
+    i := TEngineRandomRoutines.P_Random mod selections;
     destX := deathmatchstarts[i].x * FRACUNIT;
     destY := deathmatchstarts[i].y * FRACUNIT;
     if player.mo.flags2_ex and MF2_EX_PRECISESPAWNANGLE <> 0 then

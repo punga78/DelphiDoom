@@ -562,9 +562,9 @@ begin
   LTh.angle := LAn;
   LAn := LAn shr ANGLETOFINESHIFT;
   LSpeed := LTh.info.speed;
-  LTh.momx := FixedMul(LSpeed, finecosine[LAn]);
-  LTh.momy := FixedMul(LSpeed, finesine[LAn]);
-  LTh.momz := FixedMul(LSpeed, LSlope);
+  LTh.momx := TEngineFixedRoutines.FixedMul(LSpeed, finecosine[LAn]);
+  LTh.momy := TEngineFixedRoutines.FixedMul(LSpeed, finesine[LAn]);
+  LTh.momz := TEngineFixedRoutines.FixedMul(LSpeed, LSlope);
 
   TMobjBaseRoutines.P_CheckMissileSpawn(LTh);
 end;
@@ -599,12 +599,12 @@ begin
   LAng := (ASource.angle - ANG90) shr ANGLETOFINESHIFT;
 
   LOffs := ADoffs + RX_Sign(ADoffs) * mobjinfo[A_type].radius;
-  LDx := FixedMul(LOffs, finecosine[LAng]);
-  LDy := FixedMul(LOffs, finesine[LAng]);
+  LDx := TEngineFixedRoutines.FixedMul(LOffs, finecosine[LAng]);
+  LDy := TEngineFixedRoutines.FixedMul(LOffs, finesine[LAng]);
 
   // A little forward
-  LStepx := FixedMul(ASource.radius div 2, finecosine[ASource.angle shr ANGLETOFINESHIFT]);
-  LStepy := FixedMul(ASource.radius div 2, finesine[ASource.angle shr ANGLETOFINESHIFT]);
+  LStepx := TEngineFixedRoutines.FixedMul(ASource.radius div 2, finecosine[ASource.angle shr ANGLETOFINESHIFT]);
+  LStepy := TEngineFixedRoutines.FixedMul(ASource.radius div 2, finesine[ASource.angle shr ANGLETOFINESHIFT]);
 
   LSpawnx := ASource.x + LDx + LStepx;
   LSpawny := ASource.y + LDy + LStepy;
@@ -616,8 +616,8 @@ begin
   if abs(LOldz - LNewz) > TRadixWeaponRules.MAX_WEAPON_Z_OFFSET then
     LNewz := LOldz + RX_Sign(LNewz - LOldz) * TRadixWeaponRules.MAX_WEAPON_Z_OFFSET;
 
-  LOffsx := FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finecosine[LAng]);
-  LOffsy := FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finesine[LAng]);
+  LOffsx := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finecosine[LAng]);
+  LOffsy := TEngineFixedRoutines.FixedMul(RX_Sign(ADoffs) * mobjinfo[A_type].radius, finesine[LAng]);
 
   ASource.x := LNewx - LOffsx;
   ASource.y := LNewy - LOffsy;
@@ -649,7 +649,7 @@ end;
 class procedure TRadixWeaponsRoutines.RX_WeaponFlash(const APlayer: Pplayer_t);
 begin
   TPspriteRoutines.P_SetPsprite(APlayer,
-    Ord(ps_flash), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].flashstate + (P_Random and 1)));
+    Ord(ps_flash), statenum_t(weaponinfo[Ord(APlayer.readyweapon)].flashstate + (TEngineRandomRoutines.P_Random and 1)));
 end;
 
 //==============================================================================
@@ -780,11 +780,11 @@ begin
     else
     begin
       // one random number for each statement: the order must be the same at 32 and at 64 bit
-      LR1 := P_Random mod LAccuracy;
-      LR2 := P_Random mod LAccuracy;
+      LR1 := TEngineRandomRoutines.P_Random mod LAccuracy;
+      LR2 := TEngineRandomRoutines.P_Random mod LAccuracy;
       LDoffs := LR1 * FRACUNIT - LR2 * FRACUNIT;
-      LR1 := P_Random mod LAccuracy;
-      LR2 := P_Random mod LAccuracy;
+      LR1 := TEngineRandomRoutines.P_Random mod LAccuracy;
+      LR2 := TEngineRandomRoutines.P_Random mod LAccuracy;
       LDz := LR1 * FRACUNIT - LR2 * FRACUNIT;
     end;
 
@@ -1039,14 +1039,14 @@ begin
   LMo.momy := AActor.momy;
   LMo.momz := AActor.momz;
 
-  LMv := (4 + (P_Random and 1)) * FRACUNIT div 4;
+  LMv := (4 + (TEngineRandomRoutines.P_Random and 1)) * FRACUNIT div 4;
   if ASide < 0 then
     LAng := (AActor.angle - ANG90 - ANG5) shr ANGLETOFINESHIFT
   else
     LAng := (AActor.angle + ANG90 + ANG5) shr ANGLETOFINESHIFT;
-  LMo.momx := LMo.momx + FixedMul(LMv, finecosine[LAng]);
-  LMo.momy := LMo.momy + FixedMul(LMv, finesine[LAng]);
-  LMo.momz := LMo.momz - (4 + (P_Random and 1)) * FRACUNIT div 16;
+  LMo.momx := LMo.momx + TEngineFixedRoutines.FixedMul(LMv, finecosine[LAng]);
+  LMo.momy := LMo.momy + TEngineFixedRoutines.FixedMul(LMv, finesine[LAng]);
+  LMo.momz := LMo.momz - (4 + (TEngineRandomRoutines.P_Random and 1)) * FRACUNIT div 16;
 end;
 
 //==============================================================================
@@ -1069,7 +1069,7 @@ begin
   RX_SplitTorpedo(AActor, -1);
   RX_SplitTorpedo(AActor, 1);
 
-  AActor.momz := AActor.momz + (4 + (P_Random and 1)) * FRACUNIT div 16;
+  AActor.momz := AActor.momz + (4 + (TEngineRandomRoutines.P_Random and 1)) * FRACUNIT div 16;
 end;
 
 //
@@ -1191,10 +1191,10 @@ var
   LDist: fixed_t;
 begin
   LDist := TRadixWeaponRules.PLASMA_BOMB_RADIUS;
-  LYh := MapBlockIntY(int64(AP.mo.y) + int64(LDist) - int64(bmaporgy));
-  LYl := MapBlockIntY(int64(AP.mo.y) - int64(LDist) - int64(bmaporgy));
-  LXh := MapBlockIntX(int64(AP.mo.x) + int64(LDist) - int64(bmaporgx));
-  LXl := MapBlockIntX(int64(AP.mo.x) - int64(LDist) - int64(bmaporgx));
+  LYh := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) + int64(LDist) - int64(bmaporgy));
+  LYl := TEngineMapBlockRoutines.MapBlockIntY(int64(AP.mo.y) - int64(LDist) - int64(bmaporgy));
+  LXh := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) + int64(LDist) - int64(bmaporgx));
+  LXl := TEngineMapBlockRoutines.MapBlockIntX(int64(AP.mo.x) - int64(LDist) - int64(bmaporgx));
   pbplayer := AP;
 
   for LY := LYl to LYh do

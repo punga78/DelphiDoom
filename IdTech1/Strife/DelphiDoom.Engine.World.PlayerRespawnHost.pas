@@ -158,7 +158,7 @@ end;
 
 function TPlayerRespawnHost.NextRandom: Integer;
 begin
-  Result := P_Random;
+  Result := TEngineRandomRoutines.P_Random;
 end;
 
 procedure TPlayerRespawnHost.TooFewDeathMatchSpots(const ACount: Integer);

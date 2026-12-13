@@ -274,12 +274,12 @@ begin
   if allowautomaprotate then
   begin
     tmpx := plx +
-      FixedMul(xx - plx, amcos) -
-      FixedMul(yy - ply, amsin);
+      TEngineFixedRoutines.FixedMul(xx - plx, amcos) -
+      TEngineFixedRoutines.FixedMul(yy - ply, amsin);
 
     yy := ply +
-      FixedMul(xx - plx, amsin) +
-      FixedMul(yy - ply, amcos);
+      TEngineFixedRoutines.FixedMul(xx - plx, amsin) +
+      TEngineFixedRoutines.FixedMul(yy - ply, amcos);
 
     xx := tmpx;
   end;
@@ -300,23 +300,23 @@ begin
   if allowautomaprotate then
   begin
     tmpx := plx +
-      FixedMul(xx - plx, amcos) -
-      FixedMul(yy - ply, amsin);
+      TEngineFixedRoutines.FixedMul(xx - plx, amcos) -
+      TEngineFixedRoutines.FixedMul(yy - ply, amsin);
 
     yy := ply +
-      FixedMul(xx - plx, amsin) +
-      FixedMul(yy - ply, amcos);
+      TEngineFixedRoutines.FixedMul(xx - plx, amsin) +
+      TEngineFixedRoutines.FixedMul(yy - ply, amcos);
 
     xx := tmpx;
   end;
 
   tmpx := fangx +
-    FixedMul(xx - fangx, fangcos) -
-    FixedMul(yy - fangy, fangsin);
+    TEngineFixedRoutines.FixedMul(xx - fangx, fangcos) -
+    TEngineFixedRoutines.FixedMul(yy - fangy, fangsin);
 
   yy := fangy +
-    FixedMul(xx - fangx, fangsin) +
-    FixedMul(yy - fangy, fangcos);
+    TEngineFixedRoutines.FixedMul(xx - fangx, fangsin) +
+    TEngineFixedRoutines.FixedMul(yy - fangy, fangcos);
 
   xx := tmpx;
 

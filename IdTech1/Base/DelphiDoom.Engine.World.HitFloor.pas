@@ -102,9 +102,9 @@ begin
           TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASHBASE));
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SPLASH));
           mo.target := thing;
-          mo.momx := (P_Random - P_Random) * 256;
-          mo.momy := (P_Random - P_Random) * 256;
-          mo.momz := 2 * FRACUNIT + (P_Random * 256);
+          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momz := 2 * FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
           TSoundRoutines.S_StartSound(mo, Ord(sfx_gloop));
         end;
         result := FLOOR_WATER;
@@ -116,7 +116,7 @@ begin
         begin
           TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASPLASH));
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_LAVASMOKE));
-          mo.momz := FRACUNIT + (P_Random * 128);
+          mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 128);
           TSoundRoutines.S_StartSound(mo, Ord(sfx_burn));
         end;
         result := FLOOR_LAVA;
@@ -129,9 +129,9 @@ begin
           TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGESPLASH));
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, z, Ord(MT_SLUDGECHUNK));
           mo.target := thing;
-          mo.momx := (P_Random - P_Random) * 256;
-          mo.momy := (P_Random - P_Random) * 256;
-          mo.momz := FRACUNIT + (P_Random * 256);
+          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
           TSoundRoutines.S_StartSound(mo, Ord(sfx_sgloop));
         end;
         result := FLOOR_SLUDGE;
@@ -144,9 +144,9 @@ begin
           TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGESPLASH));
           mo := TMobjBaseRoutines.P_SpawnMobj(thing.x, thing.y, TMobjGameRules.NukageSplashZ(z), Ord(MT_NUKAGECHUNK));
           mo.target := thing;
-          mo.momx := (P_Random - P_Random) * 256;
-          mo.momy := (P_Random - P_Random) * 256;
-          mo.momz := FRACUNIT + (P_Random * 256);
+          mo.momx := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momy := (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 256;
+          mo.momz := FRACUNIT + (TEngineRandomRoutines.P_Random * 256);
           TSoundRoutines.S_StartSound(mo, TMobjGameRules.NukageSplashSound);
         end;
         result := FLOOR_NUKAGE;

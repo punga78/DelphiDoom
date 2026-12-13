@@ -544,7 +544,7 @@ var
   ss: Psubsector_t;
 begin
   TMapUtilRoutines.P_UnsetThingPosition(mo);
-  spot := P_Random mod MaceSpotCount;
+  spot := TEngineRandomRoutines.P_Random mod MaceSpotCount;
   mo.x := MaceSpots[spot].x;
   mo.y := MaceSpots[spot].y;
   ss := TRendererMain.R_PointInSubsector(mo.x, mo.y);
@@ -570,12 +570,12 @@ begin
   if MaceSpotCount = 0 then // No maces placed
     exit;
 
-  if (TGameSession.DeathMatch <> 0) and (P_Random < 64) then
+  if (TGameSession.DeathMatch <> 0) and (TEngineRandomRoutines.P_Random < 64) then
   begin // Sometimes doesn't show up if not in deathmatch
     exit;
   end;
 
-  spot := P_Random mod MaceSpotCount;
+  spot := TEngineRandomRoutines.P_Random mod MaceSpotCount;
   TMobjBaseRoutines.P_SpawnMobj(MaceSpots[spot].x, MaceSpots[spot].y, ONFLOORZ, Ord(MT_WMACE));
 end;
 
@@ -735,7 +735,7 @@ begin
   // Check for staff PL2 active sound
   if (player.readyweapon = wp_staff) and
      (psp.state = @states[Ord(S_STAFFREADY2_1)]) then
-    if P_Random < 128 then
+    if TEngineRandomRoutines.P_Random < 128 then
       TSoundRoutines.S_StartSound(player.mo, Ord(sfx_stfcrk));
 
   // check for change
@@ -769,9 +769,9 @@ begin
 
   // bob the weapon based on movement speed
   angle := (128 * TTickState.LevelTime) and FINEMASK;
-  psp.sx := FRACUNIT + FixedMul(player.bob, finecosine[angle]);
+  psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, finecosine[angle]);
   angle := angle and (FINEANGLES div 2 - 1);
-  psp.sy := WEAPONTOP + FixedMul(player.bob, finesine[angle]);
+  psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, finesine[angle]);
 end;
 
 //---------------------------------------------------------------------------
@@ -807,7 +807,7 @@ var
   slope: integer;
   mrange: integer;
 begin
-  damage := 1 + (P_Random and 3);
+  damage := 1 + (TEngineRandomRoutines.P_Random and 3);
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
@@ -817,9 +817,9 @@ begin
   begin
     player.mo.angle := TRendererMain.R_PointToAngle2(player.mo.x, player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
   end;
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_chicpk1) + (P_Random mod 3));
+  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_chicpk1) + (TEngineRandomRoutines.P_Random mod 3));
   player.chickenPeck := 12;
-  psp.tics := psp.tics - P_Random and 7;
+  psp.tics := psp.tics - TEngineRandomRoutines.P_Random and 7;
 end;
 
 //----------------------------------------------------------------------------
@@ -836,7 +836,7 @@ var
   slope: integer;
   mrange: integer;
 begin
-  damage := HITDICE(4);
+  damage := TEngineMapBlockRoutines.HITDICE(4);
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
@@ -844,9 +844,9 @@ begin
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
   if TMapAim.LineTarget <> nil then
     player.mo.angle := TRendererMain.R_PointToAngle2(player.mo.x,  player.mo.y, TMapAim.LineTarget.x, TMapAim.LineTarget.y);
-  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_chicpk1) + (P_Random mod 3));
+  TSoundRoutines.S_StartSound(player.mo, Ord(sfx_chicpk1) + (TEngineRandomRoutines.P_Random mod 3));
   player.chickenPeck := 12;
-  psp.tics := psp.tics - P_Random and 3;
+  psp.tics := psp.tics - TEngineRandomRoutines.P_Random and 3;
 end;
 
 //----------------------------------------------------------------------------
@@ -863,9 +863,9 @@ var
   slope: integer;
   mrange: integer;
 begin
-  damage := 5 + (P_Random and 15);
+  damage := 5 + (TEngineRandomRoutines.P_Random and 15);
   angle := player.mo.angle;
-  angle := angle + LongWord((P_Random - P_Random) * $40000);
+  angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_STAFFPUFF;
@@ -893,9 +893,9 @@ var
   mrange: integer;
 begin
   // P_inter.c:P_DamageMobj handles target momentums
-  damage := 18 + (P_Random and 63);
+  damage := 18 + (TEngineRandomRoutines.P_Random and 63);
   angle := player.mo.angle;
-  angle := angle + LongWord((P_Random - P_Random) * $40000);
+  angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_STAFFPUFF2;
@@ -925,10 +925,10 @@ begin
   TSoundRoutines.S_StartSound(mo, Ord(sfx_gldhit));
   player.ammo[Ord(am_blaster)] := player.ammo[Ord(am_blaster)] - USE_BLSR_AMMO_1;
   TCommonAttackActions.P_BulletSlope(mo);
-  damage := HITDICE(4);
+  damage := TEngineMapBlockRoutines.HITDICE(4);
   angle := mo.angle;
   if player.refire <> 0 then
-    angle := angle + LongWord((P_Random - P_Random) * $40000);
+    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
 
   PuffType := MT_BLASTERPUFF1;
   TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
@@ -975,10 +975,10 @@ begin
   mo := player.mo;
   player.ammo[Ord(am_goldwand)] := player.ammo[Ord(am_goldwand)] - USE_GWND_AMMO_1;
   TCommonAttackActions.P_BulletSlope(mo);
-  damage := 7 + (P_Random and 7);
+  damage := 7 + (TEngineRandomRoutines.P_Random and 7);
   angle := mo.angle;
   if player.refire <> 0 then
-    angle := angle + LongWord((P_Random - P_Random) * $40000);
+    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
   PuffType := MT_GOLDWANDPUFF1;
   TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
   TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gldhit));
@@ -1006,13 +1006,13 @@ begin
     player.ammo[Ord(am_goldwand)] := player.ammo[Ord(am_goldwand)] - USE_GWND_AMMO_2;
   PuffType := MT_GOLDWANDPUFF2;
   TCommonAttackActions.P_BulletSlope(mo);
-  momz := FixedMul(mobjinfo[Ord(MT_GOLDWANDFX2)].speed, bulletslope);
+  momz := TEngineFixedRoutines.FixedMul(mobjinfo[Ord(MT_GOLDWANDFX2)].speed, bulletslope);
   TMobjRoutines.P_SpawnMissileAngle(mo, Ord(MT_GOLDWANDFX2), mo.angle - (ANG45 div 8), momz);
   TMobjRoutines.P_SpawnMissileAngle(mo, Ord(MT_GOLDWANDFX2), mo.angle + (ANG45 div 8), momz);
   angle := mo.angle - (ANG45 div 8);
   for i := 0 to 4 do
   begin
-    damage := 1 + (P_Random and 7);
+    damage := 1 + (TEngineRandomRoutines.P_Random and 7);
     TMapBaseRoutines.P_LineAttack(mo, angle, MISSILERANGE, bulletslope, damage);
     angle := angle + ((ANG45 div 8) * 2) div 4;
   end;
@@ -1049,8 +1049,8 @@ begin
   ball.angle := angle;
   ball.z := ball.z + player.lookdir * 4096;
   angle := angle shr ANGLETOFINESHIFT;
-  ball.momx := (pmo.momx div 2) + FixedMul(ball.info.speed, finecosine[angle]);
-  ball.momy := (pmo.momy div 2) + FixedMul(ball.info.speed, finesine[angle]);
+  ball.momx := (pmo.momx div 2) + TEngineFixedRoutines.FixedMul(ball.info.speed, finecosine[angle]);
+  ball.momy := (pmo.momy div 2) + TEngineFixedRoutines.FixedMul(ball.info.speed, finesine[angle]);
   TSoundRoutines.S_StartSound(ball, Ord(sfx_lobsht));
   TMobjBaseRoutines.P_CheckMissileSpawn(ball);
 end;
@@ -1066,7 +1066,7 @@ class procedure THereticWeaponActions.A_FireMacePL1(player: Pplayer_t; psp: Ppsp
 var
   ball: Pmobj_t;
 begin
-  if P_Random < 28 then
+  if TEngineRandomRoutines.P_Random < 28 then
   begin
     A_FireMacePL1B(player, psp);
     exit;
@@ -1076,9 +1076,9 @@ begin
     exit;
 
   player.ammo[Ord(am_mace)] := player.ammo[Ord(am_mace)] - USE_MACE_AMMO_1;
-  psp.sx := ((P_Random and 3) - 2) * FRACUNIT;
-  psp.sy := WEAPONTOP + (P_Random and 3) * FRACUNIT;
-  ball := TMobjRoutines.P_SPMAngle(player.mo, Ord(MT_MACEFX1), player.mo.angle + LongWord(((P_Random and 7) - 4) * $1000000));
+  psp.sx := ((TEngineRandomRoutines.P_Random and 3) - 2) * FRACUNIT;
+  psp.sy := WEAPONTOP + (TEngineRandomRoutines.P_Random and 3) * FRACUNIT;
+  ball := TMobjRoutines.P_SPMAngle(player.mo, Ord(MT_MACEFX1), player.mo.angle + LongWord(((TEngineRandomRoutines.P_Random and 7) - 4) * $1000000));
   if ball <> nil then
     ball.special1 := 16; // tics till dropoff
 end;
@@ -1104,8 +1104,8 @@ begin
   ball.special1 := 0;
   ball.flags2 := ball.flags2 or MF2_LOGRAV;
   angle := ball.angle shr ANGLETOFINESHIFT;
-  ball.momx := FixedMul(7 * FRACUNIT, finecosine[angle]);
-  ball.momy := FixedMul(7 * FRACUNIT, finesine[angle]);
+  ball.momx := TEngineFixedRoutines.FixedMul(7 * FRACUNIT, finecosine[angle]);
+  ball.momy := TEngineFixedRoutines.FixedMul(7 * FRACUNIT, finesine[angle]);
   ball.momz := ball.momz div 2;
 end;
 
@@ -1176,8 +1176,8 @@ begin
     tiny.target := ball.target;
     tiny.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    tiny.momx := (ball.momx div 2) + FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
-    tiny.momy := (ball.momy div 2) + FixedMul(ball.momz - FRACUNIT, finesine[angle]);
+    tiny.momx := (ball.momx div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
+    tiny.momy := (ball.momy div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finesine[angle]);
     tiny.momz := ball.momz;
     TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
 
@@ -1186,8 +1186,8 @@ begin
     tiny.target := ball.target;
     tiny.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    tiny.momx := (ball.momx div 2) + FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
-    tiny.momy := (ball.momy div 2) + FixedMul(ball.momz - FRACUNIT, finesine[angle]);
+    tiny.momx := (ball.momx div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finecosine[angle]);
+    tiny.momy := (ball.momy div 2) + TEngineFixedRoutines.FixedMul(ball.momz - FRACUNIT, finesine[angle]);
     tiny.momz := ball.momz;
     TMobjBaseRoutines.P_CheckMissileSpawn(tiny);
   end;
@@ -1277,8 +1277,8 @@ begin
     begin
       ball.angle := angle;
       angle := angle shr ANGLETOFINESHIFT;
-      ball.momx := FixedMul(ball.info.speed, finecosine[angle]);
-      ball.momy := FixedMul(ball.info.speed, finesine[angle]);
+      ball.momx := TEngineFixedRoutines.FixedMul(ball.info.speed, finecosine[angle]);
+      ball.momy := TEngineFixedRoutines.FixedMul(ball.info.speed, finesine[angle]);
     end;
     TMobjBaseRoutines.P_SetMobjState(ball, statenum_t(ball.info.spawnstate));
     TSoundRoutines.S_StartSound(ball, Ord(sfx_pstop));
@@ -1311,8 +1311,8 @@ begin
     ripper.target := actor.target;
     ripper.angle := angle;
     angle := angle shr ANGLETOFINESHIFT;
-    ripper.momx := FixedMul(ripper.info.speed, finecosine[angle]);
-    ripper.momy := FixedMul(ripper.info.speed, finesine[angle]);
+    ripper.momx := TEngineFixedRoutines.FixedMul(ripper.info.speed, finecosine[angle]);
+    ripper.momy := TEngineFixedRoutines.FixedMul(ripper.info.speed, finesine[angle]);
     TMobjBaseRoutines.P_CheckMissileSpawn(ripper);
   end;
 end;
@@ -1370,11 +1370,11 @@ class procedure THereticWeaponActions.A_BoltSpark(bolt: Pmobj_t);
 var
   spark: Pmobj_t;
 begin
-  if P_Random > 50 then
+  if TEngineRandomRoutines.P_Random > 50 then
   begin
     spark := TMobjBaseRoutines.P_SpawnMobj(bolt.x, bolt.y, bolt.z, Ord(MT_CRBOWFX4));
-    spark.x := spark.x + (P_Random - P_Random) * 1024;
-    spark.y := spark.y + (P_Random - P_Random) * 1024;
+    spark.x := spark.x + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
+    spark.y := spark.y + (TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 1024;
   end;
 end;
 
@@ -1395,7 +1395,7 @@ begin
   player.ammo[Ord(am_skullrod)] := player.ammo[Ord(am_skullrod)] - USE_SKRD_AMMO_1;
   mo := TMobjBaseRoutines.P_SpawnPlayerMissile(player.mo, Ord(MT_HORNRODFX1));
   // Randomize the first frame
-  if (mo <> nil) and (P_Random > 128) then
+  if (mo <> nil) and (TEngineRandomRoutines.P_Random > 128) then
     TMobjBaseRoutines.P_SetMobjState(mo, S_HRODFX1_2);
 end;
 
@@ -1529,11 +1529,11 @@ begin
       player.rain2 := nil;
     exit;
   end;
-  if P_Random < 25 then // Fudge rain frequency
+  if TEngineRandomRoutines.P_Random < 25 then // Fudge rain frequency
     exit;
 
-  x := actor.x + ((P_Random and 127) - 64) * FRACUNIT;
-  y := actor.y + ((P_Random and 127) - 64) * FRACUNIT;
+  x := actor.x + ((TEngineRandomRoutines.P_Random and 127) - 64) * FRACUNIT;
+  y := actor.y + ((TEngineRandomRoutines.P_Random and 127) - 64) * FRACUNIT;
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, ONCEILINGZ, Ord(MT_RAINPLR1) + actor.special2);
   mo.target := actor.target;
   mo.momx := 1; // Force collision detection
@@ -1557,7 +1557,7 @@ class procedure THereticWeaponActions.A_RainImpact(actor: Pmobj_t);
 begin
   if actor.z > actor.floorz then
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(Ord(S_RAINAIRXPLR1_1) + actor.special2))
-  else if P_Random < 40 then
+  else if TEngineRandomRoutines.P_Random < 40 then
     TMobjBaseRoutines.P_HitFloor(actor);
 end;
 
@@ -1589,8 +1589,8 @@ begin
   //P_SpawnPlayerMissile(player.mo, MT_MNTRFX2);
   angle := player.mo.angle+ANG180;
   angle := angle shr ANGLETOFINESHIFT;
-  player.mo.momx := player.mo.momx + FixedMul(4 * FRACUNIT, finecosine[angle]);
-  player.mo.momy := player.mo.momy + FixedMul(4 * FRACUNIT, finesine[angle]);
+  player.mo.momx := player.mo.momx + TEngineFixedRoutines.FixedMul(4 * FRACUNIT, finecosine[angle]);
+  player.mo.momy := player.mo.momy + TEngineFixedRoutines.FixedMul(4 * FRACUNIT, finesine[angle]);
 end;
 
 //----------------------------------------------------------------------------
@@ -1609,14 +1609,14 @@ begin
   puff := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
   angle := actor.angle + ANG90;
   angle := angle shr ANGLETOFINESHIFT;
-  puff.momx := FixedMul(85196, finecosine[angle]);
-  puff.momy := FixedMul(85196, finesine[angle]);
+  puff.momx := TEngineFixedRoutines.FixedMul(85196, finecosine[angle]);
+  puff.momy := TEngineFixedRoutines.FixedMul(85196, finesine[angle]);
   puff.momz := 0;
   puff := TMobjBaseRoutines.P_SpawnMobj(actor.x, actor.y, actor.z, Ord(MT_PHOENIXPUFF));
   angle := actor.angle - ANG90;
   angle := angle shr ANGLETOFINESHIFT;
-  puff.momx := FixedMul(85196, finecosine[angle]);
-  puff.momy := FixedMul(85196, finesine[angle]);
+  puff.momx := TEngineFixedRoutines.FixedMul(85196, finecosine[angle]);
+  puff.momy := TEngineFixedRoutines.FixedMul(85196, finesine[angle]);
   puff.momz := 0;
 end;
 
@@ -1659,8 +1659,8 @@ begin
 
   pmo := player.mo;
   angle := pmo.angle;
-  x := pmo.x + ((P_Random - P_Random) * 512);
-  y := pmo.y + ((P_Random - P_Random) * 512);
+  x := pmo.x + ((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512);
+  y := pmo.y + ((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * 512);
   z := pmo.z + 26 * FRACUNIT + (player.lookdir * FRACUNIT) div 173;
   if pmo.flags2 and MF2_FEETARECLIPPED <> 0 then
     z := z - FOOTCLIPSIZE;
@@ -1669,9 +1669,9 @@ begin
   mo := TMobjBaseRoutines.P_SpawnMobj(x, y, z, Ord(MT_PHOENIXFX2));
   mo.target := pmo;
   mo.angle := angle;
-  mo.momx := pmo.momx + FixedMul(mo.info.speed, finecosine[angle shr ANGLETOFINESHIFT]);
-  mo.momy := pmo.momy + FixedMul(mo.info.speed, finesine[angle shr ANGLETOFINESHIFT]);
-  mo.momz := FixedMul(mo.info.speed, slope);
+  mo.momx := pmo.momx + TEngineFixedRoutines.FixedMul(mo.info.speed, finecosine[angle shr ANGLETOFINESHIFT]);
+  mo.momy := pmo.momy + TEngineFixedRoutines.FixedMul(mo.info.speed, finesine[angle shr ANGLETOFINESHIFT]);
+  mo.momz := TEngineFixedRoutines.FixedMul(mo.info.speed, slope);
   if(player.refire = 0) or (TTickState.LevelTime mod 38 = 0) then
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_phopow));
 
@@ -1729,28 +1729,28 @@ var
   randVal: integer;
   dist: fixed_t;
 begin
-  psp.sx := ((P_Random and 3) - 2) * FRACUNIT;
-  psp.sy := WEAPONTOP + (P_Random and 3) * FRACUNIT;
+  psp.sx := ((TEngineRandomRoutines.P_Random and 3) - 2) * FRACUNIT;
+  psp.sy := WEAPONTOP + (TEngineRandomRoutines.P_Random and 3) * FRACUNIT;
   angle := player.mo.angle;
   if player.powers[Ord(pw_weaponlevel2)] <> 0 then
   begin
-    damage := HITDICE(2);
+    damage := TEngineMapBlockRoutines.HITDICE(2);
     dist := 4 * TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
-    angle := angle + LongWord((P_Random - P_Random) * $20000);
+    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $20000);
     PuffType := MT_GAUNTLETPUFF2;
   end
   else
   begin
-    damage := HITDICE(2);
+    damage := TEngineMapBlockRoutines.HITDICE(2);
     dist := TCommonGameDependentActions.P_GetPlayerMeleeRange(player) + 1;
-    angle := angle + LongWord((P_Random - P_Random) * $40000);
+    angle := angle + LongWord((TEngineRandomRoutines.P_Random - TEngineRandomRoutines.P_Random) * $40000);
     PuffType := MT_GAUNTLETPUFF1;
   end;
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, dist);
   TMapBaseRoutines.P_LineAttack(player.mo, angle, dist, slope, damage);
   if TMapAim.LineTarget = nil then
   begin
-    if P_Random > 64 then
+    if TEngineRandomRoutines.P_Random > 64 then
     begin
       if player.extralight > 0 then
         player.extralight := 0
@@ -1760,7 +1760,7 @@ begin
     TSoundRoutines.S_StartSound(player.mo, Ord(sfx_gntful));
     exit;
   end;
-  randVal := P_Random;
+  randVal := TEngineRandomRoutines.P_Random;
   if randVal < 64 then
     player.extralight := 0
   else if randVal < 160 then

@@ -448,8 +448,8 @@ manual_floor:
         LFloor.floordestheight := LSec.ceilingheight;
       Ord(FbyST):
         begin
-          LFloor.floordestheight := FixedInt(LFloor.sector.floorheight) +
-              LFloor.direction * FixedInt(TSectorSearchRoutines.P_FindShortestTextureAround(LSecnum));
+          LFloor.floordestheight := TEngineFixedRoutines.FixedInt(LFloor.sector.floorheight) +
+              LFloor.direction * TEngineFixedRoutines.FixedInt(TSectorSearchRoutines.P_FindShortestTextureAround(LSecnum));
           if LFloor.floordestheight > 32000 then  //jff 3/13/98 prevent overflow
             LFloor.floordestheight := 32000;    // wraparound in floor height
           if LFloor.floordestheight < -32000 then
@@ -647,8 +647,8 @@ manual_ceiling:
         LTargheight := LSec.floorheight;
       Ord(CbyST):
         begin
-          LTargheight :=  FixedInt(LCeiling.sector.ceilingheight) +
-            LCeiling.direction * FixedInt(TSectorSearchRoutines.P_FindShortestUpperAround(LSecnum));
+          LTargheight :=  TEngineFixedRoutines.FixedInt(LCeiling.sector.ceilingheight) +
+            LCeiling.direction * TEngineFixedRoutines.FixedInt(TSectorSearchRoutines.P_FindShortestUpperAround(LSecnum));
           if LTargheight > 32000 then  //jff 3/13/98 prevent overflow
             LTargheight := 32000;    // wraparound in ceiling height
           if LTargheight < -32000 then
@@ -836,7 +836,7 @@ manual_lift:
           LPlat.high := TSpecBaseRoutines.P_FindHighestFloorSurrounding(LSec);
           if LPlat.high < LSec.floorheight then
             LPlat.high := LSec.floorheight;
-          LPlat.status := plat_e(N_Random and 1);
+          LPlat.status := plat_e(TEngineRandomRoutines.N_Random and 1);
         end;
     end;
 

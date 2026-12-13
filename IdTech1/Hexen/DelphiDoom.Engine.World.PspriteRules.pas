@@ -783,9 +783,9 @@ begin
   begin
     // Bob the weapon based on movement speed.
     angle := (128 * TTickState.LevelTime) and FINEMASK;
-    psp.sx := FRACUNIT + FixedMul(player.bob, finecosine[angle]);
+    psp.sx := FRACUNIT + TEngineFixedRoutines.FixedMul(player.bob, finecosine[angle]);
     angle := angle and (FINEANGLES div 2-1);
-    psp.sy := WEAPONTOP + FixedMul(player.bob, finesine[angle]);
+    psp.sy := WEAPONTOP + TEngineFixedRoutines.FixedMul(player.bob, finesine[angle]);
   end;
 end;
 
@@ -837,14 +837,14 @@ var
   slope: integer;
   mrange: integer;
 begin
-  damage := 3 + (P_Random and 3);
+  damage := 3 + (TEngineRandomRoutines.P_Random and 3);
   angle := player.mo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   slope := TMapBaseRoutines.P_AimLineAttack(player.mo, angle, mrange);
   PuffType := MT_SNOUTPUFF;
   PuffSpawned := nil;
   TMapBaseRoutines.P_LineAttack(player.mo, angle, mrange, slope, damage);
-  TSoundRoutines.S_StartSound(player.mo, Ord(SFX_PIG_ACTIVE1) + (P_Random and 1));
+  TSoundRoutines.S_StartSound(player.mo, Ord(SFX_PIG_ACTIVE1) + (TEngineRandomRoutines.P_Random and 1));
   if TMapAim.LineTarget <> nil then
   begin
     P_AdjustPlayerAngle(player.mo);
@@ -905,7 +905,7 @@ var
 
 begin
   pmo := player.mo;
-  damage := 60 + (P_Random and 63);
+  damage := 60 + (TEngineRandomRoutines.P_Random and 63);
   power := 10 * FRACUNIT;
   PuffType := MT_HAMMERPUFF;
   d_an := 0;
@@ -1025,12 +1025,12 @@ var
   i: integer;
   LX, LY, LZ: fixed_t;
 begin
-  for i := 1 + (P_Random and 3) downto 0 do
+  for i := 1 + (TEngineRandomRoutines.P_Random and 3) downto 0 do
   begin
     // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-    LZ := actor.z + (P_Random - 128) * 2048;
-    LY := actor.y + (P_Random - 128) * 4096;
-    LX := actor.x + (P_Random - 128) * 4096;
+    LZ := actor.z + (TEngineRandomRoutines.P_Random - 128) * 2048;
+    LY := actor.y + (TEngineRandomRoutines.P_Random - 128) * 4096;
+    LX := actor.x + (TEngineRandomRoutines.P_Random - 128) * 4096;
     TMobjBaseRoutines.P_SpawnMobj(LX, LY, LZ, Ord(MT_FSWORD_FLAME));
   end;
 end;
@@ -1060,7 +1060,7 @@ end;
 class procedure THexenWeaponActions.A_LightningReady(player: Pplayer_t; psp: Ppspdef_t);
 begin
   A_WeaponReady(player, psp);
-  if P_Random < 160 then
+  if TEngineRandomRoutines.P_Random < 160 then
     TSoundRoutines.S_StartSound(player.mo, Ord(SFX_MAGE_LIGHTNING_READY));
 end;
 
@@ -1091,7 +1091,7 @@ begin
 
     // floor lightning zig-zags, and forces the ceiling lightning to mimic
     cMo := Pmobj_t(actor.special2);
-    zigZag := P_Random;
+    zigZag := TEngineRandomRoutines.P_Random;
     if ((zigZag > 128) and (actor.special1 < 2)) or (actor.special1 < -2) then
     begin
       TCommonMovementActions.P_ThrustMobj(actor, actor.angle + ANG90, ZAGSPEED);
@@ -1156,8 +1156,8 @@ begin
     deltaZ := -10 * FRACUNIT;
 
   // the arguments are evaluated from right to left by the 32 bit compiler: keep that order at 64 bit
-  LY := actor.y + (P_Random - 128) * actor.radius div 256;
-  LX := actor.x + (P_Random - 128) * actor.radius div 256;
+  LY := actor.y + (TEngineRandomRoutines.P_Random - 128) * actor.radius div 256;
+  LX := actor.x + (TEngineRandomRoutines.P_Random - 128) * actor.radius div 256;
   mo := TMobjBaseRoutines.P_SpawnMobj(LX, LY, actor.z + deltaZ, Ord(MT_LIGHTNING_ZAP));
   if mo <> nil then
   begin
@@ -1171,7 +1171,7 @@ begin
       mo.momz := -20 * FRACUNIT;
   end;
 
-  if (actor._type = Ord(MT_LIGHTNING_FLOOR)) and (P_Random < 160) then
+  if (actor._type = Ord(MT_LIGHTNING_FLOOR)) and (TEngineRandomRoutines.P_Random < 160) then
     TSoundRoutines.S_StartSound(actor, Ord(SFX_MAGE_LIGHTNING_CONTINUOUS));
 end;
 
@@ -1363,14 +1363,14 @@ var
   weaveXY, weaveZ: integer;
   angle: integer;
 begin
-  weaveXY := FixedInt(actor.special2);
+  weaveXY := TEngineFixedRoutines.FixedInt(actor.special2);
   weaveZ := actor.special2 and $FFFF;
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  newX := actor.x - FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := actor.y - FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
   weaveXY := (weaveXY + 6) and 63;
-  newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
   TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
   weaveZ := (weaveZ + 3) and 63;
@@ -1388,7 +1388,7 @@ end;
 //==============================================================================
 class procedure THexenWeaponActions.A_MStaffTrack(actor: Pmobj_t);
 begin
-  if (actor.special1 = 0) and (P_Random < 50) then
+  if (actor.special1 = 0) and (TEngineRandomRoutines.P_Random < 50) then
     actor.special1 := NativeInt(TMapUtilRoutines.P_RoughMonsterSearch(actor, 10));
   TMobjBaseRoutines.P_SeekerMissile(actor, ANG1 * 2, ANG1 * 10);
 end;
@@ -1454,7 +1454,7 @@ var
 
 begin
   pmo := player.mo;
-  damage := 40 + (P_Random and 15);
+  damage := 40 + (TEngineRandomRoutines.P_Random and 15);
   power := 2 * FRACUNIT;
   PuffType := MT_PUNCHPUFF;
   d_an := 0;
@@ -1552,7 +1552,7 @@ var
 
 begin
   pmo := player.mo;
-  damage := 40 + (P_Random and 15) + (P_Random and 7);
+  damage := 40 + (TEngineRandomRoutines.P_Random and 15) + (TEngineRandomRoutines.P_Random and 7);
   power := 0;
   if player.mana[Ord(MANA_1)] > 0 then
   begin
@@ -1621,7 +1621,7 @@ var
   i: integer;
   mrange: integer;
 begin
-  damage := 25 + (P_Random and 15);
+  damage := 25 + (TEngineRandomRoutines.P_Random and 15);
   PuffType := MT_HAMMERPUFF;
   d_an := 0;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
@@ -1670,7 +1670,7 @@ var
   mrange: integer;
 begin
   pmo := player.mo;
-  damage := 20 + (P_Random and 15);
+  damage := 20 + (TEngineRandomRoutines.P_Random and 15);
   PuffType := MT_CSTAFFPUFF;
   d_an := 0;
   mrange := 3 * TCommonGameDependentActions.P_GetPlayerMeleeRange(player) div 2;
@@ -1745,7 +1745,7 @@ end;
 //==============================================================================
 class procedure THexenWeaponActions.A_CStaffInitBlink(player: Pplayer_t; psp: Ppspdef_t);
 begin
-  player.mo.special1 := _SHR1(P_Random) + 20;
+  player.mo.special1 := _SHR1(TEngineRandomRoutines.P_Random) + 20;
 end;
 
 //==============================================================================
@@ -1760,7 +1760,7 @@ begin
   if player.mo.special1 = 0 then
   begin
     TPspriteRoutines.P_SetPsprite(player, Ord(ps_weapon), S_CSTAFFBLINK1);
-    player.mo.special1 := _SHR2(P_Random + 50);
+    player.mo.special1 := _SHR2(TEngineRandomRoutines.P_Random + 50);
   end;
 end;
 
@@ -1827,34 +1827,34 @@ begin
     begin
       an := (i * ANG45) shr ANGLETOFINESHIFT;
 
-      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x + FixedMul(dist, finecosine[an]),
-                        BlockingMobj.y + FixedMul(dist, finesine[an]),
+      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
+                        BlockingMobj.y + TEngineFixedRoutines.FixedMul(dist, finesine[an]),
                         BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
       if mo <> nil then
       begin
         mo.angle := an shl ANGLETOFINESHIFT;
         mo.target := actor.target;
-        mo.momx := FixedMul(FLAMESPEED, finecosine[an]);
+        mo.momx := TEngineFixedRoutines.FixedMul(FLAMESPEED, finecosine[an]);
         mo.special1 := mo.momx;
-        mo.momy := FixedMul(FLAMESPEED, finesine[an]);
+        mo.momy := TEngineFixedRoutines.FixedMul(FLAMESPEED, finesine[an]);
         mo.special2 := mo.momy;
-        mo.tics := mo.tics - (P_Random and 3);
+        mo.tics := mo.tics - (TEngineRandomRoutines.P_Random and 3);
       end;
 
-      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x - FixedMul(dist, finecosine[an]),
-                        BlockingMobj.y - FixedMul(dist, finesine[an]),
+      mo := TMobjBaseRoutines.P_SpawnMobj(BlockingMobj.x - TEngineFixedRoutines.FixedMul(dist, finecosine[an]),
+                        BlockingMobj.y - TEngineFixedRoutines.FixedMul(dist, finesine[an]),
                         BlockingMobj.z + 5 * FRACUNIT,
                         Ord(MT_CIRCLEFLAME));
       if mo <> nil then
       begin
         mo.angle := ANG180 + (an shl ANGLETOFINESHIFT);
         mo.target := actor.target;
-        mo.momx := FixedMul(-FLAMESPEED, finecosine[an]);
+        mo.momx := TEngineFixedRoutines.FixedMul(-FLAMESPEED, finecosine[an]);
         mo.special1 := mo.momx;
-        mo.momy := FixedMul(-FLAMESPEED, finesine[an]);
+        mo.momy := TEngineFixedRoutines.FixedMul(-FLAMESPEED, finesine[an]);
         mo.special2 := mo.momy;
-        mo.tics := mo.tics - (P_Random and 3);
+        mo.tics := mo.tics - (TEngineRandomRoutines.P_Random and 3);
       end;
     end;
     TMobjBaseRoutines.P_SetMobjState(actor, S_FLAMEPUFF2_1);
@@ -1878,8 +1878,8 @@ var
   an: angle_t;
 begin
   an := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  actor.momx := actor.special1 + FixedMul(FLAMEROTSPEED, finecosine[an]);
-  actor.momy := actor.special2 + FixedMul(FLAMEROTSPEED, finesine[an]);
+  actor.momx := actor.special1 + TEngineFixedRoutines.FixedMul(FLAMEROTSPEED, finecosine[an]);
+  actor.momy := actor.special2 + TEngineFixedRoutines.FixedMul(FLAMEROTSPEED, finesine[an]);
   actor.angle := actor.angle + ANG90 div 15;
 end;
 
@@ -1921,10 +1921,10 @@ begin
     end;
 
     case j of // float bob index
-      0: mo.special2 := P_Random and 7; // upper-left
-      1: mo.special2 := 32 + (P_Random and 7); // upper-right
-      2: mo.special2 := (32 + (P_Random and 7)) * FRACUNIT; // lower-left
-      3: mo.special2 := ((32 + (P_Random and 7)) * FRACUNIT) + 32 + (P_Random and 7);
+      0: mo.special2 := TEngineRandomRoutines.P_Random and 7; // upper-left
+      1: mo.special2 := 32 + (TEngineRandomRoutines.P_Random and 7); // upper-right
+      2: mo.special2 := (32 + (TEngineRandomRoutines.P_Random and 7)) * FRACUNIT; // lower-left
+      3: mo.special2 := ((32 + (TEngineRandomRoutines.P_Random and 7)) * FRACUNIT) + 32 + (TEngineRandomRoutines.P_Random and 7);
     end;
     mo.z := actor.z;
     mo.angle := actor.angle + (ANG45 + ANG45 div 2) - d_an;
@@ -2078,13 +2078,13 @@ begin
   end;
 
   angle := actor.angle shr ANGLETOFINESHIFT;
-  actor.momx := FixedMul(actor.info.speed, finecosine[angle]);
-  actor.momy := FixedMul(actor.info.speed, finesine[angle]);
+  actor.momx := TEngineFixedRoutines.FixedMul(actor.info.speed, finecosine[angle]);
+  actor.momy := TEngineFixedRoutines.FixedMul(actor.info.speed, finesine[angle]);
   if (TTickState.LevelTime and 15 = 0) or
      (actor.z > target.z + target.height) or
      (actor.z + actor.height < target.z) then
   begin
-    newZ := target.z + _SHR8(P_Random * target.height);
+    newZ := target.z + _SHR8(TEngineRandomRoutines.P_Random * target.height);
     deltaZ := newZ - actor.z;
     if abs(deltaZ) > 15 * FRACUNIT then
     begin
@@ -2121,17 +2121,17 @@ var
   weaveXY, weaveZ: integer;
   angle: angle_t;
 begin
-  weaveXY := FixedInt(actor.special2);
+  weaveXY := TEngineFixedRoutines.FixedInt(actor.special2);
   weaveZ := actor.special2 and $FFFF;
   angle := (actor.angle + ANG90) shr ANGLETOFINESHIFT;
-  newX := actor.x - FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := actor.y - FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
-  weaveXY := (weaveXY + (P_Random mod 5)) and 63;
-  newX := newX + FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
-  newY := newY + FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  newX := actor.x - TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := actor.y - TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
+  weaveXY := (weaveXY + (TEngineRandomRoutines.P_Random mod 5)) and 63;
+  newX := newX + TEngineFixedRoutines.FixedMul(finecosine[angle], FloatBobOffsets[weaveXY] * 4);
+  newY := newY + TEngineFixedRoutines.FixedMul(finesine[angle], FloatBobOffsets[weaveXY] * 4);
   TMapBaseRoutines.P_TryMove(actor, newX, newY);
   actor.z := actor.z - FloatBobOffsets[weaveZ] * 2;
-  weaveZ := (weaveZ + (P_Random mod 5)) and 63;
+  weaveZ := (weaveZ + (TEngineRandomRoutines.P_Random mod 5)) and 63;
   actor.z := actor.z + FloatBobOffsets[weaveZ] * 2;
   actor.special2 := weaveZ + (weaveXY * FRACUNIT);
 end;
@@ -2150,7 +2150,7 @@ begin
     actor.momy := _SHR2(actor.momy);
     actor.momz := 0;
     TMobjBaseRoutines.P_SetMobjState(actor, statenum_t(actor.info.deathstate));
-    actor.tics := actor.tics - P_Random and 3;
+    actor.tics := actor.tics - TEngineRandomRoutines.P_Random and 3;
     exit;
   end;
 
@@ -2158,7 +2158,7 @@ begin
   begin
     P_CHolySeekerMissile(actor, actor.args[0] * ANG1, actor.args[0] * ANG1 * 2);
     if (TTickState.LevelTime + 7) and 15 <> 0 then
-      actor.args[0] := 5 + (P_Random div 20);
+      actor.args[0] := 5 + (TEngineRandomRoutines.P_Random div 20);
   end;
   A_CHolyWeave(actor);
 end;
@@ -2179,7 +2179,7 @@ begin
   begin
     an := TRendererMain.R_PointToAngle2(actor.x, actor.y, child.x, child.y) shr ANGLETOFINESHIFT;
     oldDistance := TMapUtilRoutines.P_AproxDistance(child.x - actor.x, child.y - actor.y);
-    if TMapBaseRoutines.P_TryMove(child, actor.x + FixedMul(dist, finecosine[an]), actor.y + FixedMul(dist, finesine[an])) then
+    if TMapBaseRoutines.P_TryMove(child, actor.x + TEngineFixedRoutines.FixedMul(dist, finecosine[an]), actor.y + TEngineFixedRoutines.FixedMul(dist, finesine[an])) then
     begin
       newDistance := TMapUtilRoutines.P_AproxDistance(child.x - actor.x, child.y - actor.y) - FRACUNIT;
       if oldDistance < FRACUNIT then
@@ -2195,7 +2195,7 @@ begin
       end
       else
       begin
-        child.z := actor.z + FixedMul(FixedDiv(newDistance, oldDistance), child.z - actor.z);
+        child.z := actor.z + TEngineFixedRoutines.FixedMul(TEngineFixedRoutines.FixedDiv(newDistance, oldDistance), child.z - actor.z);
       end;
     end;
     P_CHolyTailFollow(child, dist - FRACUNIT);
@@ -2237,8 +2237,8 @@ begin
     end;
 
     if TMapBaseRoutines.P_TryMove(actor,
-          parent.x - FixedMul(14 * FRACUNIT, finecosine[parent.angle shr ANGLETOFINESHIFT]),
-          parent.y - FixedMul(14 * FRACUNIT, finesine[parent.angle shr ANGLETOFINESHIFT])) then
+          parent.x - TEngineFixedRoutines.FixedMul(14 * FRACUNIT, finecosine[parent.angle shr ANGLETOFINESHIFT]),
+          parent.y - TEngineFixedRoutines.FixedMul(14 * FRACUNIT, finesine[parent.angle shr ANGLETOFINESHIFT])) then
       actor.z := parent.z - 5 * FRACUNIT;
     P_CHolyTailFollow(actor, 10 * FRACUNIT);
   end;
@@ -2252,7 +2252,7 @@ end;
 class procedure THexenWeaponActions.A_CHolyCheckScream(actor: Pmobj_t);
 begin
   A_CHolySeek(actor);
-  if P_Random < 20 then
+  if TEngineRandomRoutines.P_Random < 20 then
     TSoundRoutines.S_StartSound(actor, Ord(SFX_SPIRIT_ACTIVE));
 
   if actor.special1 = 0 then
@@ -2300,7 +2300,7 @@ begin
   player.mana[Ord(MANA_1)] := player.mana[Ord(MANA_1)] - WeaponManaUse[Ord(player._class), Ord(player.readyweapon)];
   TSoundRoutines.S_StartSound(pmo, Ord(SFX_MAGE_SHARDS_FIRE));
 
-  damage := 90 + (P_Random and 15);
+  damage := 90 + (TEngineRandomRoutines.P_Random and 15);
   angle := pmo.angle;
   mrange := TCommonGameDependentActions.P_GetPlayerMeleeRange(player);
   for i := 0 to 15 do

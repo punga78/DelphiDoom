@@ -505,7 +505,7 @@ begin
   LHeader.NoMonsters := TGameSession.NoMonsters;
   LHeader.Compatibility := TGameSession.CompatibilityMode;
   LHeader.SpawnRandomMonsters := spawnrandommonsters;
-  LHeader.Seed := M_GetSystemRandomSeed;
+  LHeader.Seed := TEngineRandomRoutines.M_GetSystemRandomSeed;
   LHeader.ConsolePlayer := TGameSession.ConsolePlayer;
   for LIndex := 0 to MAXPLAYERS - 1 do
     LHeader.PlayersInGame[LIndex] := TGameSession.PlayerInGame[LIndex];
@@ -683,9 +683,9 @@ begin
   spawnrandommonsters := LHeader.SpawnRandomMonsters;
 
   if LHeader.HasSeed then
-    M_SetSystemRandomSeed(LHeader.Seed)
+    TEngineRandomRoutines.M_SetSystemRandomSeed(LHeader.Seed)
   else
-    M_SetSystemRandomSeed(0);
+    TEngineRandomRoutines.M_SetSystemRandomSeed(0);
 
   TGameSession.ConsolePlayer := LHeader.ConsolePlayer;
 

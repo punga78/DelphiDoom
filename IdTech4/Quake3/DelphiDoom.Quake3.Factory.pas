@@ -19,7 +19,7 @@ uses
   System.SysUtils, DelphiDoom.Quake3.Clock.Intf, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.DedicatedServer,
   DelphiDoom.Q3Host.Intf, DelphiDoom.Qvm.Types, DelphiDoom.Quake3.Screen.Intf,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Console.Q3.Intf,
-  DelphiDoom.Platform.Clipboard.Intf;
+  DelphiDoom.Platform.Clipboard.Intf, DelphiDoom.GameHost.Audio.Intf;
 
 type
   /// <summary>Assembles a dedicated server of Quake III from the command line, a clock and a place to write to</summary>
@@ -30,12 +30,17 @@ type
     ///   and sv_maxclients take the value from the start, fs_basepath and fs_game say where the paks are); then the
     ///   file system, the server and the rest are made, and the other lines wait in the command buffer. Raises
     ///   EQ3ProgramException when the folder of the game is not there. With "-glwindow" the screen comes from
-    ///   AScreenOpener (EQ3ProgramException without it) and cgame is drawn in its context
+    ///   AScreenOpener (EQ3ProgramException without it) and cgame is drawn in its context. With a window and
+    ///   ASoundOutput the sound effects of cgame are played on it, unless s_initsound is 0; without ASoundOutput
+    ///   nothing is heard
     /// </summary>
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
       const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener = nil;
-      const AClipboard: IClipboardText = nil): TQ3DedicatedServer; static;
+      const AClipboard: IClipboardText = nil;
+      const ASoundOutput: IGameHostPcmOutput = nil): TQ3DedicatedServer; static;
   strict private
+    class procedure AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+      const AOutput: IGameHostPcmOutput); static;
     class procedure AddClientConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALog: IQ3ConsoleLog); static;
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
@@ -76,13 +81,19 @@ uses
   DelphiDoom.Q3Render.Context.Intf, DelphiDoom.Q3Render.Context.PresentingFrames,
   DelphiDoom.Q3Render.Texture.Intf, DelphiDoom.Q3Render.Scene.Types, DelphiDoom.Quake3.Console.Intf,
   DelphiDoom.Quake3.Console.Input, DelphiDoom.Quake3.Console.Drawer, DelphiDoom.Quake3.Console.HostCanvas,
-  DelphiDoom.Quake3.Console.ScrollBuffer, DelphiDoom.Quake3.Console.Completer, DelphiDoom.Quake3.Chat.Input;
+  DelphiDoom.Quake3.Console.ScrollBuffer, DelphiDoom.Quake3.Console.Completer, DelphiDoom.Quake3.Chat.Input,
+  DelphiDoom.Audio.Q3.SoundSystem, DelphiDoom.Audio.Q3.Factory, DelphiDoom.Sound.Factory,
+  DelphiDoom.Q3Host.ClientSoundAdapter, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Sound.Device,
+  DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client;
 
 resourcestring
   SNoBasePath = 'The folder fs_basepath "%s" does not exist';
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
+  SSoundOpened = 'Quake3Server: sound effects at %d Hz (no music; +set s_initsound 0 turns the sound off)';
+  SSoundNotInitializing = 'Quake3Server: sound not initializing (s_initsound 0)';
+  SSoundNoDevice = 'Quake3Server: no sound device: the game goes on without sound';
   SControls = 'Quake3Server: W A S D move, mouse look, Space jump, C crouch, Ctrl or left button fire, ' +
     'Shift walk, 1-9 0 or wheel weapon, key below Esc console (/kill, /say text; Enter runs, Esc closes), ' +
     'T chat (Enter sends, Esc cancels), Esc quit';
@@ -198,6 +209,38 @@ begin
   AServer.Parts.BindCommands.Register(AServer.Parts.ClientConsole.Commands);
 end;
 
+// S_Init of snd_dma.c with the device of the program
+class procedure TQuake3Factory.AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
+  const AOutput: IGameHostPcmOutput);
+var
+  LCVars: IQ3CVarSystem;
+  LDevice: IQ3OutputSoundDevice;
+  LClock: IQ3ClientSoundClock;
+  LSystem: TQ3SoundSystem;
+begin
+  LCVars := AServer.Parts.ClientConsole.CVars;
+  TQ3ClientSound.RegisterVariables(LCVars);
+  LCVars.Get('s_initsound', '1', 0);
+  if LCVars.VariableIntegerValue('s_initsound') = 0 then
+  begin
+    APrint.Print(AnsiString(SSoundNotInitializing + #10));
+    Exit;
+  end;
+  LDevice := TQ3PcmSoundDevice.Create(AOutput);
+  if not LDevice.Open then
+  begin
+    APrint.Print(AnsiString(SSoundNoDevice + #10));
+    Exit;
+  end;
+  LClock := TQ3ClientSoundClock.Create(AServer.Parts.Clock);
+  LSystem := TQ3SoundSystemFactory.CreateSoundSystem(LDevice, LClock, TSoundFactory.CreateEngine,
+    TQ3PakSoundFiles.Create(AServer.Parts.Files));
+  // the client sound owns the system from here
+  AServer.Parts.Sound := TQ3ClientSound.Create(LSystem, LDevice, LClock, LCVars,
+    TQ3SoundSystemAdapter.Create(LSystem));
+  APrint.Print(AnsiString(Format(SSoundOpened, [Q3_SOUND_SPEED]) + #10));
+end;
+
 class procedure TQuake3Factory.AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
   const ALimits: TQvmLimits);
 var
@@ -255,7 +298,10 @@ begin
   // the client has a clipmap of its own: the one of the server is inside the server
   LSettings.ClipMap := TQ3HostClipMap.Create(TQ3HostMapLoader.Create(LFiles));
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
-  LSettings.Sound := TQ3NullSound.Create;
+  if Assigned(AServer.Parts.Sound) then
+    LSettings.Sound := AServer.Parts.Sound.Host
+  else
+    LSettings.Sound := TQ3NullSound.Create;
   LSettings.Cinematics := TQ3NullCinematics.Create;
   LSettings.ClientSystem := TQ3NullClientSystem.Create;
   LSettings.Keys := AServer.Parts.ClientKeys;
@@ -282,12 +328,12 @@ begin
       MillisecondsOf(AServer.Parts.Clock), NotifySecondsOf(AServer.Parts.ClientConsole.CVars),
       AServer.Parts.ChatLine);
   AServer.Parts.ClientDriver := TQ3ClientGameDriver.Create(AServer.Parts.Dummy.State, AServer.Parts.ClientGame,
-    AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText);
+    AServer.Parts.CgameFrames, LOverlay, AServer.Parts.ConsoleText, AServer.Parts.Sound);
 end;
 
 class function TQuake3Factory.CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
   const AWriter: TProc<string>; const AScreenOpener: TQ3ScreenOpener;
-  const AClipboard: IClipboardText): TQ3DedicatedServer;
+  const AClipboard: IClipboardText; const ASoundOutput: IGameHostPcmOutput): TQ3DedicatedServer;
 var
   LServer: TQ3DedicatedServer;
   LOutput: TQ3ConsoleOutput;
@@ -499,6 +545,13 @@ begin
         // R_Register: the brightness of the textures, read once when the renderer is made
         LServer.Parts.ClientConsole.CVars.Get('r_gamma', '1', Q3_CVAR_ARCHIVE);
         LServer.Parts.ClientConsole.CVars.Get('r_intensity', '1', 0);
+        // CL_Init: S_Init, after the files and the command line have said s_initsound and s_volume
+        if Assigned(ASoundOutput) then
+        begin
+          LMask := TQ3FloatMask.Enter;
+          AddClientSound(LServer, LOutput, ASoundOutput);
+          LMask := nil;
+        end;
         // Com_WriteConfiguration: only what changes from here on is written, in fs_homepath
         LServer.Parts.Config := TQ3ConfigWriter.Create(LServer.Parts.ClientConsole.CVars, LServer.Parts.ClientKeys,
           TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings),
@@ -581,6 +634,17 @@ begin
           // the renderer of Quake III never traps on an infinity or a NaN (the patches of some maps give them)
           LMask := TQ3FloatMask.Enter;
           LServer.Parts.ClientDriver.Update(LServer.Parts.Dummy.ServerMessageSequence);
+        end);
+    // CL_Frame: S_Update comes after the screen
+    if Assigned(LServer.Parts.Sound) then
+      LServer.Parts.Loop.AddStage(
+        procedure(AMilliseconds: Integer)
+        var
+          LMask: IInterface;
+        begin
+          // a loop sound that moves can have an infinite doppler scale
+          LMask := TQ3FloatMask.Enter;
+          LServer.Parts.Sound.Update;
         end);
 
     // Com_AddStartupCommands: the commands of the command line run in the first frame

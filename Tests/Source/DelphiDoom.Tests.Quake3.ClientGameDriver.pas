@@ -15,7 +15,7 @@ uses
   DUnitX.TestFramework, System.SysUtils, System.Classes, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf,
   DelphiDoom.Quake3.ClientGameDriver, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf,
-  DelphiDoom.Quake3.Console.Intf;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Sound.Intf;
 
 type
   /// <summary>A client game that only writes down what it is asked</summary>
@@ -85,6 +85,24 @@ type
     procedure ClearNotify;
   end;
 
+  /// <summary>A client sound that only writes down what the driver asks</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeClientSound = class(TInterfacedObject, IQ3ClientSound)
+  strict private
+    FCalls: TStrings;
+  public
+    /// <summary>The lines are not owned</summary>
+    constructor Create(const ACalls: TStrings);
+    /// <inheritdoc/>
+    function GetHost: IQ3HostSound;
+    /// <inheritdoc/>
+    procedure BeginLevel;
+    /// <inheritdoc/>
+    procedure Update;
+    /// <inheritdoc/>
+    procedure Shutdown;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -119,6 +137,8 @@ type
     procedure LaConsoleDovrebbeEssereDisegnataSopraCgameNelloStessoFrame;
     [Test]
     procedure LeNotificheDovrebberoSparireDopoLAvvioDiCgame;
+    [Test]
+    procedure IlSuonoDovrebbeRicominciarePrimaDiCgameAOgniGamestate;
   end;
 
 implementation
@@ -227,6 +247,34 @@ end;
 procedure TQ3FakeConsoleNotify.ClearNotify;
 begin
   FCalls.Add('clear');
+end;
+
+{ TQ3FakeClientSound }
+
+constructor TQ3FakeClientSound.Create(const ACalls: TStrings);
+begin
+  inherited Create;
+  FCalls := ACalls;
+end;
+
+function TQ3FakeClientSound.GetHost: IQ3HostSound;
+begin
+  Result := nil;
+end;
+
+procedure TQ3FakeClientSound.BeginLevel;
+begin
+  FCalls.Add('sound');
+end;
+
+procedure TQ3FakeClientSound.Update;
+begin
+  FCalls.Add('update');
+end;
+
+procedure TQ3FakeClientSound.Shutdown;
+begin
+  FCalls.Add('shutdown');
 end;
 
 { TTestQ3ClientGameDriver }
@@ -364,6 +412,19 @@ begin
   GiveSnapshot(5);
   FDriver.Update(5);
   Assert.AreEqual('start 4,clear,draw', Calls);
+end;
+
+procedure TTestQ3ClientGameDriver.IlSuonoDovrebbeRicominciarePrimaDiCgameAOgniGamestate;
+begin
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil, nil, nil,
+    TQ3FakeClientSound.Create(FCalls));
+  GiveGamestate;
+  FDriver.Update(4);
+  FDriver.Update(5);
+  GiveGamestate;
+  FDriver.Update(8);
+  Assert.AreEqual('sound,start 4,sound,start 8', Calls);
 end;
 
 initialization

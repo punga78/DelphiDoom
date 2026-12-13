@@ -16,7 +16,7 @@ interface
 
 uses
   System.SysUtils, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf, DelphiDoom.Q3Render.Intf,
-  DelphiDoom.Quake3.Console.Intf;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Sound.Intf;
 
 type
   /// <summary>
@@ -30,6 +30,7 @@ type
     FFrames: IQ3RenderFrames;
     FOverlay: IQ3ConsoleOverlay;
     FNotify: IQ3ConsoleNotify;
+    FSound: IQ3ClientSound;
     FGamestate: Integer;
     FLastSnapshot: Integer;
     FStarts: Integer;
@@ -40,11 +41,12 @@ type
     /// <summary>
     ///   The state is not owned: it must live as long as the driver. With AFrames every drawing of cgame is a frame
     ///   of the renderer (SCR_UpdateScreen); a drawing that raises aborts its frame. AOverlay (the console) is drawn
-    ///   over the picture of cgame, inside the frame. ANotify are the notify lines, cleared when cgame has started
+    ///   over the picture of cgame, inside the frame. ANotify are the notify lines, cleared when cgame has started.
+    ///   ASound begins a level before cgame starts on a new gamestate
     /// </summary>
     constructor Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
       const AFrames: IQ3RenderFrames = nil; const AOverlay: IQ3ConsoleOverlay = nil;
-      const ANotify: IQ3ConsoleNotify = nil);
+      const ANotify: IQ3ConsoleNotify = nil; const ASound: IQ3ClientSound = nil);
     /// <summary>AServerMessageNumber is the number of the last message of the server that was read</summary>
     procedure Update(AServerMessageNumber: Integer);
     /// <summary>How many times cgame was started</summary>
@@ -58,7 +60,8 @@ implementation
 { TQ3ClientGameDriver }
 
 constructor TQ3ClientGameDriver.Create(const AState: TQ3ClientState; const AGame: IQ3ClientGame;
-  const AFrames: IQ3RenderFrames; const AOverlay: IQ3ConsoleOverlay; const ANotify: IQ3ConsoleNotify);
+  const AFrames: IQ3RenderFrames; const AOverlay: IQ3ConsoleOverlay; const ANotify: IQ3ConsoleNotify;
+  const ASound: IQ3ClientSound);
 begin
   inherited Create;
   if not Assigned(AState) then
@@ -70,6 +73,7 @@ begin
   FFrames := AFrames;
   FOverlay := AOverlay;
   FNotify := ANotify;
+  FSound := ASound;
   FLastSnapshot := -1;
 end;
 
@@ -106,6 +110,9 @@ begin
   if FState.GamestateCount <> FGamestate then
   begin
     FGamestate := FState.GamestateCount;
+    // CL_FlushMemory: the sound starts again before CL_InitCGame
+    if Assigned(FSound) then
+      FSound.BeginLevel;
     FGame.Start(AServerMessageNumber);
     // CL_InitCGame: what was printed while loading is not shown over the game
     if Assigned(FNotify) then

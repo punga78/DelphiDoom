@@ -741,8 +741,8 @@ begin
       // top of texture at top
       rw_midtexturemid := worldtop;
     end;
-    rw_midtexturemid := rw_midtexturemid + FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
-    rw_midtexturemid := FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
+    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
+    rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
     pds.sprtopclip := @screenheightarray;
@@ -909,10 +909,10 @@ begin
       else // top of texture at top
         rw_bottomtexturemid := worldlow;
     end;
-    rw_toptexturemid := rw_toptexturemid + FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
-    rw_toptexturemid := FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
-    rw_bottomtexturemid := rw_bottomtexturemid + FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
-    rw_bottomtexturemid := FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
+    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
+    rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
+    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
+    rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
 
     // JVAL: 3d Floors
     TRenderer3dFloors.R_StoreThickSideRange(pds, frontsector, backsector);
@@ -1140,9 +1140,9 @@ begin
 
     if worldhigh_dbl < worldtop_dbl then
     begin
-      pixhigh := (centeryfrac div WORLDUNIT) - FixedMul(worldhigh, rw_scale);
+      pixhigh := (centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(worldhigh, rw_scale);
 //      pixhigh := (centeryfrac shr WORLDBITS) - FixedMul(worldhigh, rw_scale);
-      pixhighstep := -FixedMul(rw_scalestep, worldhigh);
+      pixhighstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldhigh);
 {$IFDEF CPUX86}
       pixhigh_dbl := (centeryfrac / WORLDUNIT) - worldhigh_dbl / FRACUNIT * rw_scale_dbl;
       pixhighstep_dbl := -rw_scalestep_dbl / FRACUNIT * worldhigh_dbl;
@@ -1154,9 +1154,9 @@ begin
 
     if worldlow_dbl > worldbottom_dbl then
     begin
-      pixlow := (centeryfrac div WORLDUNIT) - FixedMul(worldlow, rw_scale);
+      pixlow := (centeryfrac div WORLDUNIT) - TEngineFixedRoutines.FixedMul(worldlow, rw_scale);
 //      pixlow := (centeryfrac shr WORLDBITS) - FixedMul(worldlow, rw_scale);
-      pixlowstep := -FixedMul(rw_scalestep, worldlow);
+      pixlowstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldlow);
 {$IFDEF CPUX86}
       pixlow_dbl := (centeryfrac / WORLDUNIT) - worldlow_dbl / FRACUNIT * rw_scale_dbl;
       pixlowstep_dbl := -rw_scalestep_dbl / FRACUNIT * worldlow_dbl;
@@ -1465,8 +1465,8 @@ begin
       // top of texture at top
       rw_midtexturemid := worldtop;
     end;
-    rw_midtexturemid := rw_midtexturemid + FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
-    rw_midtexturemid := FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
+    rw_midtexturemid := rw_midtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.midrowoffset, textureheight[midtexture]);
+    rw_midtexturemid := TEngineFixedRoutines.FixedMod(rw_midtexturemid, texturecolumnheightfrac[midtexture]);
 
     pds.silhouette := SIL_BOTH;
     pds.sprtopclip := @screenheightarray;
@@ -1633,10 +1633,10 @@ begin
       else // top of texture at top
         rw_bottomtexturemid := worldlow;
     end;
-    rw_toptexturemid := rw_toptexturemid + FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
-    rw_toptexturemid := FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
-    rw_bottomtexturemid := rw_bottomtexturemid + FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
-    rw_bottomtexturemid := FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
+    rw_toptexturemid := rw_toptexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.toprowoffset, textureheight[toptexture]);
+    rw_toptexturemid := TEngineFixedRoutines.FixedMod(rw_toptexturemid, texturecolumnheightfrac[toptexture]);
+    rw_bottomtexturemid := rw_bottomtexturemid + TEngineFixedRoutines.FixedMod(sidedef.rowoffset + sidedef.bottomrowoffset, textureheight[bottomtexture]);
+    rw_bottomtexturemid := TEngineFixedRoutines.FixedMod(rw_bottomtexturemid, texturecolumnheightfrac[bottomtexture]);
 
     // JVAL: 3d Floors
     TRenderer3dFloors.R_StoreThickSideRange(pds, frontsector, backsector);
@@ -1834,11 +1834,11 @@ begin
   worldbottom := worldbottom div WORLDUNIT;
 //  worldbottom := worldbottom shr WORLDBITS;
 
-  topstep := - FixedMul(rw_scalestep, worldtop);
+  topstep := - TEngineFixedRoutines.FixedMul(rw_scalestep, worldtop);
 
   topfrac := (int64(centeryfrac) div WORLDUNIT) - (int64(worldtop) * int64(rw_scale)) shr FRACBITS; // R_WiggleFix
 
-  bottomstep := - FixedMul(rw_scalestep, worldbottom);
+  bottomstep := - TEngineFixedRoutines.FixedMul(rw_scalestep, worldbottom);
 
   bottomfrac := (int64(centeryfrac) div WORLDUNIT) - int64(worldbottom) * int64(rw_scale) shr FRACBITS;
 
@@ -1852,13 +1852,13 @@ begin
     if high_less_top then
     begin
       pixhigh := (int64(centeryfrac) div WORLDUNIT) - int64(worldhigh) * int64(rw_scale) shr FRACBITS;  // R_WiggleFix
-      pixhighstep := -FixedMul(rw_scalestep, worldhigh);
+      pixhighstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldhigh);
     end;
 
     if low_greater_bottom then
     begin
       pixlow := (int64(centeryfrac) div WORLDUNIT) - int64(worldlow) * int64(rw_scale) shr FRACBITS;  // R_WiggleFix
-      pixlowstep := -FixedMul(rw_scalestep, worldlow);
+      pixlowstep := -TEngineFixedRoutines.FixedMul(rw_scalestep, worldlow);
     end;
   end;
 

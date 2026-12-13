@@ -422,17 +422,17 @@ var
 begin
   if internalblockmapformat then
   begin
-    yh := MapBlockIntY(int64(viewy) + MAXLIGHTRADIUS - int64(bmaporgy));
-    yl := MapBlockIntY(int64(viewy) - MAXLIGHTRADIUS - int64(bmaporgy));
-    xh := MapBlockIntX(int64(viewx) + MAXLIGHTRADIUS - int64(bmaporgx));
-    xl := MapBlockIntX(int64(viewx) - MAXLIGHTRADIUS - int64(bmaporgx));
+    yh := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) + MAXLIGHTRADIUS - int64(bmaporgy));
+    yl := TEngineMapBlockRoutines.MapBlockIntY(int64(viewy) - MAXLIGHTRADIUS - int64(bmaporgy));
+    xh := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) + MAXLIGHTRADIUS - int64(bmaporgx));
+    xl := TEngineMapBlockRoutines.MapBlockIntX(int64(viewx) - MAXLIGHTRADIUS - int64(bmaporgx));
   end
   else
   begin
-    yh := MapBlockInt(viewy + MAXLIGHTRADIUS - bmaporgy);
-    yl := MapBlockInt(viewy - MAXLIGHTRADIUS - bmaporgy);
-    xh := MapBlockInt(viewx + MAXLIGHTRADIUS - bmaporgx);
-    xl := MapBlockInt(viewx - MAXLIGHTRADIUS - bmaporgx);
+    yh := TEngineMapBlockRoutines.MapBlockInt(viewy + MAXLIGHTRADIUS - bmaporgy);
+    yl := TEngineMapBlockRoutines.MapBlockInt(viewy - MAXLIGHTRADIUS - bmaporgy);
+    xh := TEngineMapBlockRoutines.MapBlockInt(viewx + MAXLIGHTRADIUS - bmaporgx);
+    xl := TEngineMapBlockRoutines.MapBlockInt(viewx - MAXLIGHTRADIUS - bmaporgx);
   end;
 
   for y := yl to yh do
@@ -466,8 +466,8 @@ begin
   tr_x := x - viewx;
   tr_y := y - viewy;
 
-  gxt := FixedMul(tr_x, viewcos);
-  gyt := -FixedMul(tr_y, viewsin);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, viewcos);
+  gyt := -TEngineFixedRoutines.FixedMul(tr_y, viewsin);
 
   tz := gxt - gyt;
 
@@ -475,12 +475,12 @@ begin
   if tz <= 4 * FRACUNIT then
     exit;
 
-  xscale := FixedDiv(projection, tz);
+  xscale := TEngineFixedRoutines.FixedDiv(projection, tz);
   if xscale > DEPTHBUFFER_NEAR then
     xscale := DEPTHBUFFER_NEAR;
 
-  gxt := -FixedMul(tr_x, viewsin);
-  gyt := FixedMul(tr_y, viewcos);
+  gxt := -TEngineFixedRoutines.FixedMul(tr_x, viewsin);
+  gyt := TEngineFixedRoutines.FixedMul(tr_y, viewcos);
   tx := -(gyt + gxt);
 
   // too far off the side?
@@ -489,14 +489,14 @@ begin
 
   // calculate edges of the shape
   tx := tx - radius;
-  x1 := FixedInt(centerxfrac + FixedMul(tx, xscale));
+  x1 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale));
 
   // off the right side?
   if x1 > viewwidth then
     exit;
 
   tx := tx + 2 * radius;
-  x2 := FixedInt(centerxfrac + FixedMul(tx, xscale)) - 1;
+  x2 := TEngineFixedRoutines.FixedInt(centerxfrac + TEngineFixedRoutines.FixedMul(tx, xscale)) - 1;
 
   // off the left side
   if x2 < 0 then
@@ -506,13 +506,13 @@ begin
   result := TRendererVisLight.R_NewVisLight;
 
   // store information in a vissprite
-  result.scale := FixedDiv(projectiony, tz); // JVAL For correct aspect
+  result.scale := TEngineFixedRoutines.FixedDiv(projectiony, tz); // JVAL For correct aspect
   result.gx := x;
   result.gy := y;
   result.gz := z;
   result.mo := mo;
   result.texturemid := z + radius - viewz;
-  result.xiscale := FixedDiv(FRACUNIT, xscale);
+  result.xiscale := TEngineFixedRoutines.FixedDiv(FRACUNIT, xscale);
 
   if x1 <= 0 then
   begin
@@ -532,14 +532,14 @@ begin
   // get depthbuffer range
   an := TRendererMain.R_PointToAngle(x, y);
   an := an shr ANGLETOFINESHIFT;
-  dx := FixedMul(radius, finecosine[an]);
-  dy := FixedMul(radius, finesine[an]);
+  dx := TEngineFixedRoutines.FixedMul(radius, finecosine[an]);
+  dy := TEngineFixedRoutines.FixedMul(radius, finesine[an]);
 
   tr_x := x - viewx + dx;
   tr_y := y - viewy + dy;
 
-  gxt := FixedMul(tr_x, viewcos);
-  gyt := -FixedMul(tr_y, viewsin);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, viewcos);
+  gyt := -TEngineFixedRoutines.FixedMul(tr_y, viewsin);
 
   tz := gxt - gyt;
 
@@ -547,7 +547,7 @@ begin
     result.dbmin := DEPTHBUFFER_NEAR
   else
   begin
-    result.dbmin := FixedDiv(projectiony, tz);
+    result.dbmin := TEngineFixedRoutines.FixedDiv(projectiony, tz);
     if result.dbmin > DEPTHBUFFER_NEAR then
       result.dbmin := DEPTHBUFFER_NEAR
     else if result.dbmin < 256 then
@@ -557,8 +557,8 @@ begin
   tr_x := x - viewx - dx;
   tr_y := y - viewy - dy;
 
-  gxt := FixedMul(tr_x, viewcos);
-  gyt := -FixedMul(tr_y, viewsin);
+  gxt := TEngineFixedRoutines.FixedMul(tr_x, viewcos);
+  gyt := -TEngineFixedRoutines.FixedMul(tr_y, viewsin);
 
   tz := gxt - gyt;
 
@@ -566,7 +566,7 @@ begin
     result.dbmax := DEPTHBUFFER_NEAR
   else
   begin
-    result.dbmax := FixedDiv(projectiony, tz);
+    result.dbmax := TEngineFixedRoutines.FixedDiv(projectiony, tz);
     if result.dbmax > DEPTHBUFFER_NEAR then
       result.dbmax := DEPTHBUFFER_NEAR
     else if result.dbmax < DEPTHBUFFER_FAR then
@@ -1513,10 +1513,10 @@ begin
   lcolumn.lightsourcey := psl.y;
   lcolumn.lightplanez := psl.z - viewz;
   lcolumn.lightsourcemo := psl.mo;
-  lcolumn.dl_iscale := FixedDivEx(FRACUNIT, spryscale);
-  lcolumn.dl_fracstep := FixedDivEx(FRACUNIT, spryscale);
+  lcolumn.dl_iscale := TEngineFixedRoutines.FixedDivEx(FRACUNIT, spryscale);
+  lcolumn.dl_fracstep := TEngineFixedRoutines.FixedDivEx(FRACUNIT, spryscale);
   lcolumn.dl_scale := vis.scale;
-  ltopscreen := centeryfrac - FixedMul(vis.texturemid, vis.scale);
+  ltopscreen := centeryfrac - TEngineFixedRoutines.FixedMul(vis.texturemid, vis.scale);
 
   lcolumn.db_min := vis.dbmin;
   lcolumn.db_max := vis.dbmax;
@@ -1538,8 +1538,8 @@ begin
     topscreen := ltopscreen + int64(spryscale) * int64(ltopdelta);
     bottomscreen := topscreen + int64(spryscale) * int64(llength);
 
-    lcolumn.dl_yl := FixedInt64(topscreen + (FRACUNIT - 1));
-    lcolumn.dl_yh := FixedInt64(bottomscreen - 1);
+    lcolumn.dl_yl := TEngineFixedRoutines.FixedInt64(topscreen + (FRACUNIT - 1));
+    lcolumn.dl_yh := TEngineFixedRoutines.FixedInt64(bottomscreen - 1);
     lcolumn.centery := lcolumn.dl_yl div 2 + lcolumn.dl_yh div 2;
     lcolumn.dl_texturemid := (lcolumn.centery - lcolumn.dl_yl) * lcolumn.dl_iscale;
 

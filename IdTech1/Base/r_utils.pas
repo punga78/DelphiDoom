@@ -105,8 +105,8 @@ begin
   result := true;
   LTr_x := AWx - viewx;
   LTr_y := AWy - viewy;
-  LGxt := FixedMul(LTr_x, viewcos);
-  LGyt := -FixedMul(LTr_y, viewsin);
+  LGxt := TEngineFixedRoutines.FixedMul(LTr_x, viewcos);
+  LGyt := -TEngineFixedRoutines.FixedMul(LTr_y, viewsin);
   LTz := LGxt - LGyt;
   if LTz < 0 then
   begin
@@ -114,18 +114,18 @@ begin
     exit;
   end;
 
-  LXscale := FixedDiv(projection, LTz);
+  LXscale := TEngineFixedRoutines.FixedDiv(projection, LTz);
   if LXscale <= 0 then
   begin
     result := false;
     exit;
   end;
 
-  LGxt := -FixedMul(LTr_x, viewsin);
-  LGyt := FixedMul(LTr_y, viewcos);
+  LGxt := -TEngineFixedRoutines.FixedMul(LTr_x, viewsin);
+  LGyt := TEngineFixedRoutines.FixedMul(LTr_y, viewcos);
   LTx := -(LGyt + LGxt);
 
-  AX := centerx + FixedInt(FixedMul(LTx, LXscale));
+  AX := centerx + TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(LTx, LXscale));
   if AX >= viewwidth then
   begin
     result := false;
@@ -137,8 +137,8 @@ begin
     exit;
   end;
 
-  LXscale := FixedDiv(projectiony, LTz);
-  AY := centery - FixedInt(FixedMul(AWz - viewz, LXscale));
+  LXscale := TEngineFixedRoutines.FixedDiv(projectiony, LTz);
+  AY := centery - TEngineFixedRoutines.FixedInt(TEngineFixedRoutines.FixedMul(AWz - viewz, LXscale));
   if AY >= viewheight then
   begin
     result := false;

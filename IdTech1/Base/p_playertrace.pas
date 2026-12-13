@@ -276,7 +276,7 @@ begin
           LDistfromplayer := LTracefromplayer;
         end;
       end
-      else if N_Random < 32 then
+      else if TEngineRandomRoutines.N_Random < 32 then
       begin
         TMapUtilRoutines.P_LineTrace(AMo.x, AMo.y, AMo.z, LItem.x, LItem.y, LItem.z, LNewx, LNewy, LNewz);
         if (LNewx = LItem.x) and (LNewy = LItem.y) then
