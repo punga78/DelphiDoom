@@ -34,6 +34,7 @@ type
     FScreen: Boolean;
     FThinBorder: Boolean;
     procedure DoPopup;
+    class function Wrap16(AValue: Integer): Integer; static; inline;
   public
     /// <param name="AState">The state the window belongs to (nil for a window without one); it must be given for a popup</param>
     constructor Create(AState: TXcomState; AWidth, AHeight: Integer; AX: Integer = 0; AY: Integer = 0;
@@ -58,7 +59,7 @@ implementation
 const
   POPUP_SPEED = 0.05;
 
-function Wrap16(AValue: Integer): Integer; inline;
+class function TXcomWindow.Wrap16(AValue: Integer): Integer;
 begin
   Result := AValue and $FFFF;
 end;
