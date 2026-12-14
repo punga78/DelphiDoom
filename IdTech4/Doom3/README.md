@@ -76,5 +76,7 @@ Il programma collega unit derivate dal sorgente GPL di Doom 3: **GPL v3 o succes
 
 ## Stato
 
-Provato solo con la compilazione (Win32 e Win64) e con i test su dati sintetici scritti ma non eseguiti
-dall'autore. **Mai provato con i dati del gioco.** Vedi `CLAUDE.md` per cio' che con i dati veri probabilmente non va.
+Con i dati del gioco: `-headless` esegue 60 fotogrammi di `game/mars_city1` (uscita 0, 1969 entita' nate, 25
+avvisi) e il caricamento di `-viewmap` e' provato con uno schermo finto (542 entita' con modello, 42 teste).
+**Non provati** la finestra e l'aspetto dei modelli (orientamento della posa di riferimento, posizione delle teste).
+I test su dati sintetici non sono stati eseguiti dall'autore. Vedi `CLAUDE.md`.
