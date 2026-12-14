@@ -11,7 +11,7 @@ unit DelphiDoom.Udmf.Games;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Udmf.Intf;
+  System.SysUtils, DelphiDoom.Udmf.Intf, DelphiDoom.Udmf.Types;
 
 type
   TUdmfGame = (Doom, Heretic, Hexen, Strife);
@@ -22,6 +22,13 @@ type
   ///   numbers are checked against the old converter by the tests
   /// </summary>
   TUdmfGames = class
+  strict private
+    class function CommonThingFlags(AOnMidSector, ADoNotTriggerScripts, AFriend: Integer): TUdmfCommonThingFlags;
+      static;
+    class function LineFlags(ATriggerScripts, ANoClip, ABlockLand, ABlockPlayers, APassUse, ATransparent1,
+      ATransparent2, AJumpOver, ABlockFloaters: Integer): TUdmfLineFlags; static;
+    class function SectorLayout(AHasPanning, AHasSound: Boolean): TUdmfSectorLayout; static;
+    class function HexenThingFlags: TUdmfHexenThingFlags; static;
   public
     /// <summary>DOOM, HERETIC, HEXEN or STRIFE</summary>
     class function NameOf(AGame: TUdmfGame): string; static;
@@ -34,7 +41,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Udmf.Types, DelphiDoom.Udmf.Profile, DelphiDoom.Udmf.ThingFormat.Vanilla,
+  DelphiDoom.Udmf.Profile, DelphiDoom.Udmf.ThingFormat.Vanilla,
   DelphiDoom.Udmf.ThingFormat.Hexen, DelphiDoom.Udmf.LineFormat.Vanilla,
   DelphiDoom.Udmf.LineFormat.Hexen, DelphiDoom.Udmf.SideFormat, DelphiDoom.Udmf.VertexFormat,
   DelphiDoom.Udmf.SectorFormat;
@@ -45,7 +52,7 @@ const
   // the specials of the format of the maps start at 1, the ones of the games at 700
   VANILLA_TRANSLATION: TUdmfSpecialTranslation = (SpecialStart: 700; NormalAdd: 300);
 
-function CommonThingFlags(AOnMidSector, ADoNotTriggerScripts, AFriend: Integer): TUdmfCommonThingFlags;
+class function TUdmfGames.CommonThingFlags(AOnMidSector, ADoNotTriggerScripts, AFriend: Integer): TUdmfCommonThingFlags;
 begin
   Result.OnMidSector := AOnMidSector;
   Result.DoNotTriggerScripts := ADoNotTriggerScripts;
@@ -53,7 +60,7 @@ begin
 end;
 
 /// the flags that every game has, with the bits of the game for the ones that change
-function LineFlags(ATriggerScripts, ANoClip, ABlockLand, ABlockPlayers, APassUse, ATransparent1,
+class function TUdmfGames.LineFlags(ATriggerScripts, ANoClip, ABlockLand, ABlockPlayers, APassUse, ATransparent1,
   ATransparent2, AJumpOver, ABlockFloaters: Integer): TUdmfLineFlags;
 begin
   Result.Blocking := 1;
@@ -75,13 +82,13 @@ begin
   Result.BlockFloaters := ABlockFloaters;
 end;
 
-function SectorLayout(AHasPanning, AHasSound: Boolean): TUdmfSectorLayout;
+class function TUdmfGames.SectorLayout(AHasPanning, AHasSound: Boolean): TUdmfSectorLayout;
 begin
   Result.HasPanning := AHasPanning;
   Result.HasSound := AHasSound;
 end;
 
-function HexenThingFlags: TUdmfHexenThingFlags;
+class function TUdmfGames.HexenThingFlags: TUdmfHexenThingFlags;
 begin
   Result.GameSingle := 256;
   Result.GameCoop := 512;
