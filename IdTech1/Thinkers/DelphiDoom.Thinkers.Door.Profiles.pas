@@ -21,6 +21,26 @@ type
   ///   the doors, written as data). They replace the compiler switches of the old code
   /// </summary>
   TDoorProfiles = class
+  strict private
+    class procedure SetWait(var AProfile: TDoorProfile; const AKinds: array of TDoorKind; AEnd: TDoorWaitEnd;
+      ASound: TDoorSound; ASpeed: Integer); static;
+    class procedure SetInitialWait(var AProfile: TDoorProfile; AKind, ANewKind: TDoorKind; ASound: TDoorSound); static;
+    class procedure SetDown(var AProfile: TDoorProfile; const AKinds: array of TDoorKind; ADone: TDoorDownDone;
+      ASound: TDoorSound; ANeedsCompatibility: Boolean); static;
+    class procedure SetUp(var AProfile: TDoorProfile; const AKinds: array of TDoorKind; ADone: TDoorUpDone;
+      AStopsSound: Boolean); static;
+    class procedure SetNotCrushed(var AProfile: TDoorProfile; const AKinds: array of TDoorKind); static;
+    class procedure SetSpawn(var AProfile: TDoorProfile; const AKinds: array of TDoorKind; ADirection: Integer;
+      ATopMode: TDoorTopMode; ASound: TDoorSound; AOnlyIfMoves: Boolean; ASpeedFactor, ASpeedOverride: Integer;
+      ASplitFloor: TDoorSplitFloor); static;
+    class procedure SetManual(var AProfile: TDoorProfile; AManual: TDoorManualKind; AKind: TDoorKind;
+      ASound: TDoorSound; ASpeedFactor: Integer; AConsumes: Boolean; const ASpecials: array of Integer); static;
+    class procedure SetRetrigger(var AProfile: TDoorProfile; const ASpecials: array of Integer); static;
+    class function NewProfile(AGame: TDoorGame; AFlavor: TDoorFlavor; ACrushedSound: TDoorSound): TDoorProfile; static;
+    class function DoomProfile: TDoorProfile; static;
+    class function HereticProfile: TDoorProfile; static;
+    class function StrifeProfile: TDoorProfile; static;
+    class function UdmfProfile(AGame: TDoorGame): TDoorProfile; static;
   public
     /// <summary>The profile of a game and flavor; Hexen has only the scripted doors</summary>
     class function ForGame(AGame: TDoorGame; AFlavor: TDoorFlavor): TDoorProfile; static;
@@ -42,8 +62,8 @@ const
 // the helpers that set the same rule on a list of kinds
 //==============================================================================
 
-procedure SetWait(var AProfile: TDoorProfile; const AKinds: array of TDoorKind;
-  AEnd: TDoorWaitEnd; ASound: TDoorSound; ASpeed: Integer);
+class procedure TDoorProfiles.SetWait(var AProfile: TDoorProfile; const AKinds: array of TDoorKind; AEnd: TDoorWaitEnd;
+  ASound: TDoorSound; ASpeed: Integer);
 var
   LIndex: Integer;
 begin
@@ -55,7 +75,7 @@ begin
   end;
 end;
 
-procedure SetInitialWait(var AProfile: TDoorProfile; AKind, ANewKind: TDoorKind;
+class procedure TDoorProfiles.SetInitialWait(var AProfile: TDoorProfile; AKind, ANewKind: TDoorKind;
   ASound: TDoorSound);
 begin
   AProfile.Rules[AKind].InitialWaitOpens := True;
@@ -63,7 +83,7 @@ begin
   AProfile.Rules[AKind].InitialWaitSound := ASound;
 end;
 
-procedure SetDown(var AProfile: TDoorProfile; const AKinds: array of TDoorKind;
+class procedure TDoorProfiles.SetDown(var AProfile: TDoorProfile; const AKinds: array of TDoorKind;
   ADone: TDoorDownDone; ASound: TDoorSound; ANeedsCompatibility: Boolean);
 var
   LIndex: Integer;
@@ -76,8 +96,8 @@ begin
   end;
 end;
 
-procedure SetUp(var AProfile: TDoorProfile; const AKinds: array of TDoorKind;
-  ADone: TDoorUpDone; AStopsSound: Boolean);
+class procedure TDoorProfiles.SetUp(var AProfile: TDoorProfile; const AKinds: array of TDoorKind; ADone: TDoorUpDone;
+  AStopsSound: Boolean);
 var
   LIndex: Integer;
 begin
@@ -88,7 +108,7 @@ begin
   end;
 end;
 
-procedure SetNotCrushed(var AProfile: TDoorProfile; const AKinds: array of TDoorKind);
+class procedure TDoorProfiles.SetNotCrushed(var AProfile: TDoorProfile; const AKinds: array of TDoorKind);
 var
   LIndex: Integer;
 begin
@@ -99,7 +119,7 @@ begin
   end;
 end;
 
-procedure SetSpawn(var AProfile: TDoorProfile; const AKinds: array of TDoorKind;
+class procedure TDoorProfiles.SetSpawn(var AProfile: TDoorProfile; const AKinds: array of TDoorKind;
   ADirection: Integer; ATopMode: TDoorTopMode; ASound: TDoorSound; AOnlyIfMoves: Boolean;
   ASpeedFactor, ASpeedOverride: Integer; ASplitFloor: TDoorSplitFloor);
 var
@@ -117,9 +137,8 @@ begin
   end;
 end;
 
-procedure SetManual(var AProfile: TDoorProfile; AManual: TDoorManualKind; AKind: TDoorKind;
-  ASound: TDoorSound; ASpeedFactor: Integer; AConsumes: Boolean;
-  const ASpecials: array of Integer);
+class procedure TDoorProfiles.SetManual(var AProfile: TDoorProfile; AManual: TDoorManualKind; AKind: TDoorKind;
+  ASound: TDoorSound; ASpeedFactor: Integer; AConsumes: Boolean; const ASpecials: array of Integer);
 var
   LIndex: Integer;
 begin
@@ -132,7 +151,7 @@ begin
     AProfile.ManualSpecials[AManual][LIndex] := ASpecials[LIndex];
 end;
 
-procedure SetRetrigger(var AProfile: TDoorProfile; const ASpecials: array of Integer);
+class procedure TDoorProfiles.SetRetrigger(var AProfile: TDoorProfile; const ASpecials: array of Integer);
 var
   LIndex: Integer;
 begin
@@ -145,7 +164,7 @@ end;
 ///   An empty profile: nothing happens in any moment, except that something under a door makes
 ///   it go back up (the "else" of every old case on the result of the move)
 /// </summary>
-function NewProfile(AGame: TDoorGame; AFlavor: TDoorFlavor;
+class function TDoorProfiles.NewProfile(AGame: TDoorGame; AFlavor: TDoorFlavor;
   ACrushedSound: TDoorSound): TDoorProfile;
 var
   LKind: TDoorKind;
@@ -173,7 +192,7 @@ end;
 //==============================================================================
 // Doom (T_VerticalDoor, EV_DoDoor, EV_VerticalDoor of IdTech1\Doom\p_doors.pas)
 //==============================================================================
-function DoomProfile: TDoorProfile;
+class function TDoorProfiles.DoomProfile: TDoorProfile;
 begin
   Result := NewProfile(TDoorGame.Doom, TDoorFlavor.Classic, TDoorSound.Open);
   Result.LinkLights := True;
@@ -234,7 +253,7 @@ end;
 // Heretic (IdTech1\Heretic\p_doors.pas): no blazing doors, no lights, and the sounds are not the
 // ones of Doom (the door that goes down because of the wait still says "open")
 //==============================================================================
-function HereticProfile: TDoorProfile;
+class function TDoorProfiles.HereticProfile: TDoorProfile;
 begin
   Result := NewProfile(TDoorGame.Heretic, TDoorFlavor.Classic, TDoorSound.Open);
 
@@ -271,7 +290,7 @@ end;
 //==============================================================================
 // Strife (IdTech1\Strife\p_doors.pas): split doors, shop doors, and the sounds that the door keeps
 //==============================================================================
-function StrifeProfile: TDoorProfile;
+class function TDoorProfiles.StrifeProfile: TDoorProfile;
 begin
   Result := NewProfile(TDoorGame.Strife, TDoorFlavor.Classic, TDoorSound.Open);
   Result.LinkLights := True;
@@ -337,7 +356,7 @@ end;
 //==============================================================================
 // the scripted doors (udmf_doors.pas): the same in every game
 //==============================================================================
-function UdmfProfile(AGame: TDoorGame): TDoorProfile;
+class function TDoorProfiles.UdmfProfile(AGame: TDoorGame): TDoorProfile;
 var
   LKind: TDoorKind;
 begin

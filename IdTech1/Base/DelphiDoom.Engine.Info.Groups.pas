@@ -64,7 +64,14 @@ uses
   DelphiDoom.Info.Types,
   info_common;
 
-function Fixed(const AName: string; const AValue: Integer): TInfoGroupName;
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TInfoGroupsLocalRoutines = class sealed
+  public
+    class function Fixed(const AName: string; const AValue: Integer): TInfoGroupName; static;
+  end;
+
+class function TInfoGroupsLocalRoutines.Fixed(const AName: string; const AValue: Integer): TInfoGroupName;
 begin
   Result.Name := AName;
   Result.Value := AValue;
@@ -79,19 +86,19 @@ begin
   inherited Create;
   LConsts := TEngineInfoConstSink.Create;
   FInfighting := TInfoGroupNames.Create('IG_', IG_INVALID,
-    [Fixed('IG_DEFAULT', IG_DEFAULT), Fixed('IG_INVALID', IG_INVALID)],
+    [TInfoGroupsLocalRoutines.Fixed('IG_DEFAULT', IG_DEFAULT), TInfoGroupsLocalRoutines.Fixed('IG_INVALID', IG_INVALID)],
     TEngineInfoNameList.Create(igkInfighting), LConsts);
   FProjectile := TInfoGroupNames.Create('PG_', PG_GROUPLESS,
 {$IFDEF DOOM}
-    [Fixed('PG_GROUPLESS', PG_GROUPLESS), Fixed('PG_INVALID', PG_INVALID),
-     Fixed('PG_DEFAULT', PG_DEFAULT), Fixed('PG_BARON', PG_BARON)],
+    [TInfoGroupsLocalRoutines.Fixed('PG_GROUPLESS', PG_GROUPLESS), TInfoGroupsLocalRoutines.Fixed('PG_INVALID', PG_INVALID),
+     TInfoGroupsLocalRoutines.Fixed('PG_DEFAULT', PG_DEFAULT), TInfoGroupsLocalRoutines.Fixed('PG_BARON', PG_BARON)],
 {$ELSE}
-    [Fixed('PG_GROUPLESS', PG_GROUPLESS), Fixed('PG_INVALID', PG_INVALID),
-     Fixed('PG_DEFAULT', PG_DEFAULT)],
+    [TInfoGroupsLocalRoutines.Fixed('PG_GROUPLESS', PG_GROUPLESS), TInfoGroupsLocalRoutines.Fixed('PG_INVALID', PG_INVALID),
+     TInfoGroupsLocalRoutines.Fixed('PG_DEFAULT', PG_DEFAULT)],
 {$ENDIF}
     TEngineInfoNameList.Create(igkProjectile), LConsts);
   FSplash := TInfoGroupNames.Create('SG_', SG_INVALID,
-    [Fixed('SG_DEFAULT', SG_DEFAULT), Fixed('SG_INVALID', SG_INVALID)],
+    [TInfoGroupsLocalRoutines.Fixed('SG_DEFAULT', SG_DEFAULT), TInfoGroupsLocalRoutines.Fixed('SG_INVALID', SG_INVALID)],
     TEngineInfoNameList.Create(igkSplash), LConsts);
 end;
 

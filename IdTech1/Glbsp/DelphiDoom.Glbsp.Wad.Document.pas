@@ -33,6 +33,9 @@ type
   ///   Messages that glbsp prints as warnings are collected in Warnings
   /// </remarks>
   TGlbspWad = class
+  strict private
+    class function IndexOfLevelLump(const AName: AnsiString): Integer; static;
+    class procedure SortChildren(const AChildren: TObjectList<TGlbspLump>; const ANames: array of AnsiString); static;
   private
     FKind: TGlbspWadKind;
     FNumEntries: Integer;
@@ -157,7 +160,7 @@ const
 type
   TLumpNames = array of AnsiString;
 
-function IndexOfLevelLump(const AName: AnsiString): Integer;
+class function TGlbspWad.IndexOfLevelLump(const AName: AnsiString): Integer;
 var
   LIndex: Integer;
 begin
@@ -169,8 +172,7 @@ begin
   Result := 0;
 end;
 
-procedure SortChildren(const AChildren: TObjectList<TGlbspLump>;
-  const ANames: array of AnsiString);
+class procedure TGlbspWad.SortChildren(const AChildren: TObjectList<TGlbspLump>; const ANames: array of AnsiString);
 var
   LNameIndex: Integer;
   LLumpIndex: Integer;

@@ -27,6 +27,7 @@ type
   strict private
     FPreprocessor: IScriptTextPreprocessor;
     FLumps: IEngineLumps;
+    class procedure CollectText(const AText: string); static;
   public
     /// <param name="APreprocessor">The script preprocessor of Filter</param>
     /// <param name="ALumps">The lumps of the loaded WADs</param>
@@ -46,7 +47,7 @@ var
   // PAK_StringIterator takes a plain procedure: what it gives is kept here until it returns
   GCollectedTexts: TArray<string>;
 
-procedure CollectText(const AText: string);
+class procedure TEngineMapInfoTextSource.CollectText(const AText: string);
 begin
   SetLength(GCollectedTexts, Length(GCollectedTexts) + 1);
   GCollectedTexts[High(GCollectedTexts)] := AText;

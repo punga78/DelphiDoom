@@ -38,31 +38,47 @@ uses
 const
   GAME_NAMES: array[TIwadGame] of string = ('DOOM', 'HERETIC', 'HEXEN', 'STRIFE', 'RADIX', 'SPEED');
 
-function WithSearchable(const AEntry: TIwadEntry; ASearchable: Boolean): TIwadEntry;
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TIwadGamesLocalRoutines = class sealed
+  public
+    class function WithSearchable(const AEntry: TIwadEntry; ASearchable: Boolean): TIwadEntry; static;
+    class function AsFrench(const AEntry: TIwadEntry): TIwadEntry; static;
+    class function AsBfg2(const AEntry: TIwadEntry): TIwadEntry; static;
+    class function WithCompanion(const AEntry: TIwadEntry; const AFileName: string): TIwadEntry; static;
+    class function DoomProfile: IIwadProfile; static;
+    class function HereticProfile: IIwadProfile; static;
+    class function HexenProfile: IIwadProfile; static;
+    class function StrifeProfile: IIwadProfile; static;
+    class function RadixProfile: IIwadProfile; static;
+    class function SpeedProfile: IIwadProfile; static;
+  end;
+
+class function TIwadGamesLocalRoutines.WithSearchable(const AEntry: TIwadEntry; ASearchable: Boolean): TIwadEntry;
 begin
   Result := AEntry;
   Result.Searchable := ASearchable;
 end;
 
-function AsFrench(const AEntry: TIwadEntry): TIwadEntry;
+class function TIwadGamesLocalRoutines.AsFrench(const AEntry: TIwadEntry): TIwadEntry;
 begin
   Result := AEntry;
   Result.IsFrench := True;
 end;
 
-function AsBfg2(const AEntry: TIwadEntry): TIwadEntry;
+class function TIwadGamesLocalRoutines.AsBfg2(const AEntry: TIwadEntry): TIwadEntry;
 begin
   Result := AEntry;
   Result.IsBfg2 := True;
 end;
 
-function WithCompanion(const AEntry: TIwadEntry; const AFileName: string): TIwadEntry;
+class function TIwadGamesLocalRoutines.WithCompanion(const AEntry: TIwadEntry; const AFileName: string): TIwadEntry;
 begin
   Result := AEntry;
   Result.CompanionFileName := AFileName;
 end;
 
-function DoomProfile: IIwadProfile;
+class function TIwadGamesLocalRoutines.DoomProfile: IIwadProfile;
 begin
   // the BFG editions are only taken where they are named: they were never looked for
   // in the other search paths
@@ -85,7 +101,7 @@ begin
     'DOOMWADDIR');
 end;
 
-function HereticProfile: IIwadProfile;
+class function TIwadGamesLocalRoutines.HereticProfile: IIwadProfile;
 begin
   Result := TIwadProfile.Create('HERETIC',
     TArray<TIwadEntry>.Create(
@@ -99,7 +115,7 @@ begin
     '');
 end;
 
-function HexenProfile: IIwadProfile;
+class function TIwadGamesLocalRoutines.HexenProfile: IIwadProfile;
 begin
   Result := TIwadProfile.Create('HEXEN',
     TArray<TIwadEntry>.Create(
@@ -115,7 +131,7 @@ begin
     '');
 end;
 
-function StrifeProfile: IIwadProfile;
+class function TIwadGamesLocalRoutines.StrifeProfile: IIwadProfile;
 begin
   Result := TIwadProfile.Create('STRIFE',
     TArray<TIwadEntry>.Create(
@@ -130,7 +146,7 @@ begin
     '');
 end;
 
-function RadixProfile: IIwadProfile;
+class function TIwadGamesLocalRoutines.RadixProfile: IIwadProfile;
 begin
   // Radix has no IWAD: its data are RADIX.DAT, a container that the engine translates into a WAD
   // in memory (IdTech1\Radix); the version (shareware or registered) is told by the CRC of the file
@@ -144,7 +160,7 @@ begin
     '');
 end;
 
-function SpeedProfile: IIwadProfile;
+class function TIwadGamesLocalRoutines.SpeedProfile: IIwadProfile;
 begin
   // Speed Haste has no IWAD: its data are SPEEDH.JCL, a container that the engine translates into
   // a WAD in memory (IdTech1\Speed); shareware or registered is told by the circuits it has
@@ -184,13 +200,13 @@ end;
 class function TIwadGames.CreateProfile(AGame: TIwadGame): IIwadProfile;
 begin
   case AGame of
-    igDoom: Result := DoomProfile;
-    igHeretic: Result := HereticProfile;
-    igHexen: Result := HexenProfile;
-    igRadix: Result := RadixProfile;
-    igSpeed: Result := SpeedProfile;
+    igDoom: Result := TIwadGamesLocalRoutines.DoomProfile;
+    igHeretic: Result := TIwadGamesLocalRoutines.HereticProfile;
+    igHexen: Result := TIwadGamesLocalRoutines.HexenProfile;
+    igRadix: Result := TIwadGamesLocalRoutines.RadixProfile;
+    igSpeed: Result := TIwadGamesLocalRoutines.SpeedProfile;
   else
-    Result := StrifeProfile;
+    Result := TIwadGamesLocalRoutines.StrifeProfile;
   end;
 end;
 

@@ -16,6 +16,10 @@ uses
 type
   /// <summary>The lists that were compiled in p_terrain.pas of each game (without the END entry)</summary>
   TTerrainTables = class
+  strict private
+    class function CopyEntries(const AEntries: array of TDefTerrainEntry): TArray<TDefTerrainEntry>; static;
+    class function FindKind(const AEntries: array of TDefTerrainEntry; const AUpperName: string): TDefTerrainKind;
+      static;
   public
     class function ForGame(AGame: TDefGame): TArray<TDefTerrainEntry>; static;
     /// <summary>
@@ -88,7 +92,7 @@ const
     (Name: 'F_PWATR1'; Kind: TDefTerrainKind.Sludge)
   );
 
-function CopyEntries(const AEntries: array of TDefTerrainEntry): TArray<TDefTerrainEntry>;
+class function TTerrainTables.CopyEntries(const AEntries: array of TDefTerrainEntry): TArray<TDefTerrainEntry>;
 var
   LIndex: Integer;
 begin
@@ -110,7 +114,7 @@ begin
   end;
 end;
 
-function FindKind(const AEntries: array of TDefTerrainEntry;
+class function TTerrainTables.FindKind(const AEntries: array of TDefTerrainEntry;
   const AUpperName: string): TDefTerrainKind;
 var
   LIndex: Integer;

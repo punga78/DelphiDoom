@@ -25,6 +25,8 @@ type
   ///   and strobe in time
   /// </summary>
   TLightScripted = class
+  strict private
+    class procedure ClampLevel(const ASector: ILightSector); static;
   public
     /// <summary>
     ///   Starts one light on one sector. The kinds that change the level at once do it here and
@@ -54,7 +56,7 @@ const
   FLICKER_SHORT_MASK = 7;
   FLICKER_LONG_MASK = 31;
 
-procedure ClampLevel(const ASector: ILightSector);
+class procedure TLightScripted.ClampLevel(const ASector: ILightSector);
 begin
   if ASector.LightLevel < LEVEL_MIN then
     ASector.LightLevel := LEVEL_MIN

@@ -11,7 +11,7 @@ unit DelphiDoom.Nodes.GwaReader;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Nodes.Intf;
+  System.SysUtils, DelphiDoom.Nodes.Intf, DelphiDoom.Nodes.Types;
 
 type
   /// <summary>
@@ -20,6 +20,10 @@ type
   ///   GL_SEGS; the records are those of TNodesGlParser
   /// </summary>
   TNodesGwaReader = class sealed
+  strict private
+    class function EntryName(const AEntry: TNodesWadEntry): string; static;
+    class function LumpBytes(const ABytes: TBytes; const AEntry: TNodesWadEntry): TBytes; static;
+    class function MagicOf(const ABytes: TBytes; const AEntry: TNodesWadEntry): Cardinal; static;
   public
     /// <summary>Reads the nodes from the bytes of the file</summary>
     /// <exception cref="ENodesException">The file is not a WAD with 1 to 10 lumps, or a lump is outside it</exception>
@@ -29,7 +33,7 @@ type
 implementation
 
 uses
-  DelphiDoom.Nodes.Types, DelphiDoom.Nodes.Gwa, DelphiDoom.Nodes.GlParser;
+  DelphiDoom.Nodes.Gwa, DelphiDoom.Nodes.GlParser;
 
 const
   SGwaTooShort = 'The GWA has %d bytes: too short for a WAD';
@@ -37,7 +41,7 @@ const
   SGwaBadDirectory = 'The directory of the GWA is outside the file';
   SGwaBadLump = 'The lump %s of the GWA is outside the file';
 
-function EntryName(const AEntry: TNodesWadEntry): string;
+class function TNodesGwaReader.EntryName(const AEntry: TNodesWadEntry): string;
 var
   LIndex: Integer;
 begin
@@ -50,7 +54,7 @@ begin
   end;
 end;
 
-function LumpBytes(const ABytes: TBytes; const AEntry: TNodesWadEntry): TBytes;
+class function TNodesGwaReader.LumpBytes(const ABytes: TBytes; const AEntry: TNodesWadEntry): TBytes;
 begin
   if (AEntry.Position < 0) or (AEntry.Size < 0) or
      (Int64(AEntry.Position) + AEntry.Size > Length(ABytes)) then
@@ -60,7 +64,7 @@ begin
     Move(ABytes[AEntry.Position], Result[0], AEntry.Size);
 end;
 
-function MagicOf(const ABytes: TBytes; const AEntry: TNodesWadEntry): Cardinal;
+class function TNodesGwaReader.MagicOf(const ABytes: TBytes; const AEntry: TNodesWadEntry): Cardinal;
 begin
   // a lump with less than four bytes has no magic number
   Result := 0;

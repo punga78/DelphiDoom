@@ -23,6 +23,8 @@ type
   ///   the segs of a whole block is then immediate
   /// </summary>
   TGlbspSuperBlocks = class
+  strict private
+    class function PointOnLineSide(const APart: TGlbspSeg; const AX, AY: Double): Integer; static;
   public
     /// <summary>
     ///   Relation between a box and the partition line: -1 if the box is on
@@ -46,7 +48,7 @@ implementation
 { TGlbspSuperBlocks }
 
 // -1 for left, +1 for right, 0 for intersect
-function PointOnLineSide(const APart: TGlbspSeg; const AX, AY: Double): Integer;
+class function TGlbspSuperBlocks.PointOnLineSide(const APart: TGlbspSeg; const AX, AY: Double): Integer;
 var
   LPerp: Double;
 begin

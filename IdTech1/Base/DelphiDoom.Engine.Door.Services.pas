@@ -56,12 +56,19 @@ var
   door_udmf_runner: IDoorRunner;
   door_udmf_spawner: IDoorSpawner;
 
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TDoorServicesLocalRoutines = class sealed
+  public
+    class procedure DoorsNotConfigured; static;
+  end;
+
 //==============================================================================
 //
 // DoorsNotConfigured
 //
 //==============================================================================
-procedure DoorsNotConfigured;
+class procedure TDoorServicesLocalRoutines.DoorsNotConfigured;
 begin
   I_Error('P_ConfigureDoors(): the services of the doors were not given');
 end;
@@ -93,7 +100,7 @@ begin
   else
     result := door_classic_runner;
   if result = nil then
-    DoorsNotConfigured;
+    TDoorServicesLocalRoutines.DoorsNotConfigured;
 end;
 
 //==============================================================================
@@ -108,7 +115,7 @@ begin
   else
     result := door_classic_spawner;
   if result = nil then
-    DoorsNotConfigured;
+    TDoorServicesLocalRoutines.DoorsNotConfigured;
 end;
 
 end.

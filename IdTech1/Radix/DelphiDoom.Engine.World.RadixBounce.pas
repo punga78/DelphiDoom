@@ -72,37 +72,45 @@ uses
   radix_walls,
   DelphiDoom.Radix.Physics.Bounce;
 
-procedure LoadState(mo: Pmobj_t; var AState: TRadixBounceState);
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TWorldRadixBounceLocalRoutines = class sealed
+  public
+    class procedure LoadState(AMo: Pmobj_t; var AState: TRadixBounceState); static;
+    class procedure StoreState(AMo: Pmobj_t; const AState: TRadixBounceState); static;
+  end;
+
+class procedure TWorldRadixBounceLocalRoutines.LoadState(AMo: Pmobj_t; var AState: TRadixBounceState);
 var
   LParameter: Pmobjcustomparam_t;
 begin
-  AState.Missile := mo.flags and MF_MISSILE <> 0;
-  AState.FloorBounce := mo.flags3_ex and MF3_EX_FLOORBOUNCE <> 0;
-  AState.CeilingBounce := mo.flags3_ex and MF3_EX_CEILINGBOUNCE <> 0;
-  AState.WallBounce := mo.flags3_ex and MF3_EX_WALLBOUNCE <> 0;
-  LParameter := TMobjParamRoutines.P_GetMobjCustomParam(mo, S_PARAM_BOUNCECNT);
-  AState.Limited := LParameter <> nil;
+  AState.Missile := AMo.flags and MF_MISSILE <> 0;
+  AState.FloorBounce := AMo.flags3_ex and MF3_EX_FLOORBOUNCE <> 0;
+  AState.CeilingBounce := AMo.flags3_ex and MF3_EX_CEILINGBOUNCE <> 0;
+  AState.WallBounce := AMo.flags3_ex and MF3_EX_WALLBOUNCE <> 0;
+  LParameter := TMobjParamRoutines.P_GetMobjCustomParam(AMo, S_PARAM_BOUNCECNT);
+  AState.Limited := Assigned(LParameter);
   if AState.Limited then
     AState.Count := LParameter.value
   else
     AState.Count := 0;
-  AState.MomentumZ := mo.momz;
-  AState.ReactionTime := mo.reactiontime;
+  AState.MomentumZ := AMo.momz;
+  AState.ReactionTime := AMo.reactiontime;
 end;
 
-procedure StoreState(mo: Pmobj_t; const AState: TRadixBounceState);
+class procedure TWorldRadixBounceLocalRoutines.StoreState(AMo: Pmobj_t; const AState: TRadixBounceState);
 begin
-  mo.flags3_ex := mo.flags3_ex and not MF3_EX_BOUNCE;
+  AMo.flags3_ex := AMo.flags3_ex and not MF3_EX_BOUNCE;
   if AState.FloorBounce then
-    mo.flags3_ex := mo.flags3_ex or MF3_EX_FLOORBOUNCE;
+    AMo.flags3_ex := AMo.flags3_ex or MF3_EX_FLOORBOUNCE;
   if AState.CeilingBounce then
-    mo.flags3_ex := mo.flags3_ex or MF3_EX_CEILINGBOUNCE;
+    AMo.flags3_ex := AMo.flags3_ex or MF3_EX_CEILINGBOUNCE;
   if AState.WallBounce then
-    mo.flags3_ex := mo.flags3_ex or MF3_EX_WALLBOUNCE;
+    AMo.flags3_ex := AMo.flags3_ex or MF3_EX_WALLBOUNCE;
   if AState.Limited then
-    TMobjParamRoutines.P_SetMobjCustomParam(mo, S_PARAM_BOUNCECNT, AState.Count);
-  mo.momz := AState.MomentumZ;
-  mo.reactiontime := AState.ReactionTime;
+    TMobjParamRoutines.P_SetMobjCustomParam(AMo, S_PARAM_BOUNCECNT, AState.Count);
+  AMo.momz := AState.MomentumZ;
+  AMo.reactiontime := AState.ReactionTime;
 end;
 
 class function TRadixBounceEngine.FloorBounce(mo: Pmobj_t; var ABouncing: Boolean): Boolean;
@@ -115,12 +123,12 @@ begin
     Result := True;
     Exit;
   end;
-  LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
   LState.Bouncing := ABouncing;
   Result := TRadixBounceRules.FloorImpact(LState,
     Psubsector_t(mo.subsector).sector.floorpic = skyflatnum, TMobjBaseRoutines.P_GetThingFloorType(mo) <> FLOOR_SOLID);
   ABouncing := LState.Bouncing;
-  StoreState(mo, LState);
+  TWorldRadixBounceLocalRoutines.StoreState(mo, LState);
   if not Result then
     TMobjBaseRoutines.P_ExplodeMissile(mo);
 end;
@@ -147,12 +155,12 @@ begin
       TMobjBaseRoutines.P_ExplodeMissile(mo);
     Exit;
   end;
-  LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
   LState.Bouncing := ABouncing;
   Result := TRadixBounceRules.CeilingImpact(LState, Psubsector_t(mo.subsector).sector.ceilingpic = skyflatnum);
   ABouncing := LState.Bouncing;
   if Result then
-    StoreState(mo, LState)
+    TWorldRadixBounceLocalRoutines.StoreState(mo, LState)
   else
     TMobjBaseRoutines.P_ExplodeMissile(mo);
 end;
@@ -211,11 +219,11 @@ begin
   end;
 
   // read after the movement: P_WallBounceMobj and P_TryMove ran
-  LoadState(mo, LState);
+  TWorldRadixBounceLocalRoutines.LoadState(mo, LState);
   if LBounced then
   begin
     TRadixBounceRules.Resolve(LState);
-    StoreState(mo, LState);
+    TWorldRadixBounceLocalRoutines.StoreState(mo, LState);
     xmove := 0;
     ymove := 0;
   end

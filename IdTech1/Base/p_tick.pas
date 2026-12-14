@@ -391,7 +391,7 @@ begin
   inc(TTickState.LevelTime);
 
   // the parity tools (nothing when they are off)
-  Parity_AfterTick;
+  TEngineParityCalls.Parity_AfterTick;
 end;
 
 initialization

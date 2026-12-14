@@ -1236,33 +1236,33 @@ manual_locked:
       Ord(SpeedNormal):
         begin
           if LKind <> 0 then
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenOpen)
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenOpen)
           else
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenRaise);
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenRaise);
           LDoor.speed := VDOORSPEED * 2;
         end;
       Ord(SpeedFast):
         begin
           if LKind <> 0 then
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
           else
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
           LDoor.speed := VDOORSPEED * 4;
         end;
       Ord(SpeedTurbo):
         begin
           if LKind <> 0 then
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
           else
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeRaise);
           LDoor.speed := VDOORSPEED * 8;
         end;
     else
       begin
         if LKind <> 0 then
-          LDoor._type := DoorKindFromNeutral(TDoorKind.GenOpen)
+          LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenOpen)
         else
-          LDoor._type := DoorKindFromNeutral(TDoorKind.GenRaise);
+          LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenRaise);
         LDoor.speed := VDOORSPEED;
       end;
     end;
@@ -1376,9 +1376,9 @@ manual_door:
           if LDoor.topheight <> LSec.ceilingheight then
             TSoundRoutines.S_StartSound(@LDoor.sector.soundorg, Ord(sfx_bdopn));
           if LSped >= Ord(SpeedFast) then
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeRaise)
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeRaise)
           else
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenRaise);
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenRaise);
         end;
 
       Ord(ODoor):
@@ -1388,9 +1388,9 @@ manual_door:
           if LDoor.topheight <> LSec.ceilingheight then
             TSoundRoutines.S_StartSound(@LDoor.sector.soundorg, Ord(sfx_bdopn));
           if LSped >= Ord(SpeedFast) then
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeOpen)
           else
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenOpen);
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenOpen);
         end;
 
       ord(CdODoor):
@@ -1399,9 +1399,9 @@ manual_door:
           LDoor.direction := -1;
           TGeneralizedRoutines.GenDoorStartCloseSound(LDoor.sector);
           if LSped >= Ord(SpeedFast) then
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeCdO)
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeCdO)
           else
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenCdO);
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenCdO);
         end;
 
       Ord(CDoor):
@@ -1410,9 +1410,9 @@ manual_door:
           LDoor.direction := -1;
           TGeneralizedRoutines.GenDoorStartCloseSound(LDoor.sector);
           if LSped >= Ord(SpeedFast) then
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenBlazeClose)
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenBlazeClose)
           else
-            LDoor._type := DoorKindFromNeutral(TDoorKind.GenClose);
+            LDoor._type := TEngineDoorKinds.DoorKindFromNeutral(TDoorKind.GenClose);
         end;
 
     end;

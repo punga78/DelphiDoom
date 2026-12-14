@@ -118,7 +118,14 @@ begin
   FParseText(LText);
 end;
 
-function ScriptTypeOf(AType: TActorDefScriptType): psscripttype_t;
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TActorDefHooksLocalRoutines = class sealed
+  public
+    class function ScriptTypeOf(AType: TActorDefScriptType): psscripttype_t; static;
+  end;
+
+class function TActorDefHooksLocalRoutines.ScriptTypeOf(AType: TActorDefScriptType): psscripttype_t;
 begin
   if AType = TActorDefScriptType.Global then
     Result := pst_global
@@ -128,12 +135,12 @@ end;
 
 procedure TEngineActorDefHooks.AddSourceScript(const AName, ASource: string; AType: TActorDefScriptType);
 begin
-  PS_AddSourceScript(AName, ASource, ScriptTypeOf(AType));
+  PS_AddSourceScript(AName, ASource, TActorDefHooksLocalRoutines.ScriptTypeOf(AType));
 end;
 
 procedure TEngineActorDefHooks.AddExternalScript(const AName, AFileName: string; AType: TActorDefScriptType);
 begin
-  PS_AddSourceScript(AName, TPakRoutines.PAK_ReadFileAsString(AFileName), ScriptTypeOf(AType));
+  PS_AddSourceScript(AName, TPakRoutines.PAK_ReadFileAsString(AFileName), TActorDefHooksLocalRoutines.ScriptTypeOf(AType));
 end;
 
 procedure TEngineActorDefHooks.AddCompiledScript(const AName, AFileName: string);

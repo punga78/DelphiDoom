@@ -24,6 +24,13 @@ type
   ///   (Tools\Verifica\247\Confronta-Funzioni.ps1). The variables of the renderer are the same when it ends
   /// </summary>
   TEngineRendererFunctionDump = class sealed
+  strict private
+    class function SlotAddress(AIndex: Integer): PPointer; static;
+    class function FlagAddress(AIndex: Integer): PBoolean; static;
+    class function FlagName(AIndex: Integer): string; static;
+    class function ValueName(AValue: Pointer): string; static;
+    class function VideoModeName(ADetail: Integer): string; static;
+    class function DetailOfIndex(AIndex: Integer): Integer; static;
   public
     class procedure Write(const AFileName: string); static;
   end;
@@ -316,7 +323,7 @@ const
 {$ENDIF}
 
 {$IF DEFINED(HEXEN)}
-function SlotAddress(AIndex: Integer): PPointer;
+class function TEngineRendererFunctionDump.SlotAddress(AIndex: Integer): PPointer;
 begin
   case AIndex of
     0: Result := @@basebatchcolfunc;
@@ -382,7 +389,7 @@ begin
   end;
 end;
 
-function FlagAddress(AIndex: Integer): PBoolean;
+class function TEngineRendererFunctionDump.FlagAddress(AIndex: Integer): PBoolean;
 begin
   case AIndex of
     0: Result := @usemultithread;
@@ -394,7 +401,7 @@ begin
   end;
 end;
 
-function FlagName(AIndex: Integer): string;
+class function TEngineRendererFunctionDump.FlagName(AIndex: Integer): string;
 begin
   case AIndex of
     0: Result := 'usemultithread';
@@ -406,9 +413,9 @@ begin
   end;
 end;
 
-function ValueName(AValue: Pointer): string;
+class function TEngineRendererFunctionDump.ValueName(AValue: Pointer): string;
 begin
-  if AValue = nil then
+  if not Assigned(AValue) then
     Exit('nil');
   if AValue = @TRendererBatchColumnDrawers.R_DrawColumnLow_Batch then
     Exit('R_DrawColumnLow_Batch');
@@ -649,7 +656,7 @@ begin
   Result := '?' + IntToHex(NativeUInt(AValue), 8);
 end;
 {$ELSEIF DEFINED(STRIFE)}
-function SlotAddress(AIndex: Integer): PPointer;
+class function TEngineRendererFunctionDump.SlotAddress(AIndex: Integer): PPointer;
 begin
   case AIndex of
     0: Result := @@basebatchcolfunc;
@@ -720,7 +727,7 @@ begin
   end;
 end;
 
-function FlagAddress(AIndex: Integer): PBoolean;
+class function TEngineRendererFunctionDump.FlagAddress(AIndex: Integer): PBoolean;
 begin
   case AIndex of
     0: Result := @usemultithread;
@@ -730,7 +737,7 @@ begin
   end;
 end;
 
-function FlagName(AIndex: Integer): string;
+class function TEngineRendererFunctionDump.FlagName(AIndex: Integer): string;
 begin
   case AIndex of
     0: Result := 'usemultithread';
@@ -740,9 +747,9 @@ begin
   end;
 end;
 
-function ValueName(AValue: Pointer): string;
+class function TEngineRendererFunctionDump.ValueName(AValue: Pointer): string;
 begin
-  if AValue = nil then
+  if not Assigned(AValue) then
     Exit('nil');
   if AValue = @TRendererBatchColumnDrawers.R_DrawColumnLow_Batch then
     Exit('R_DrawColumnLow_Batch');
@@ -979,7 +986,7 @@ begin
   Result := '?' + IntToHex(NativeUInt(AValue), 8);
 end;
 {$ELSE}
-function SlotAddress(AIndex: Integer): PPointer;
+class function TEngineRendererFunctionDump.SlotAddress(AIndex: Integer): PPointer;
 begin
   case AIndex of
     0: Result := @@basebatchcolfunc;
@@ -1046,7 +1053,7 @@ begin
   end;
 end;
 
-function FlagAddress(AIndex: Integer): PBoolean;
+class function TEngineRendererFunctionDump.FlagAddress(AIndex: Integer): PBoolean;
 begin
   case AIndex of
     0: Result := @usemultithread;
@@ -1057,7 +1064,7 @@ begin
   end;
 end;
 
-function FlagName(AIndex: Integer): string;
+class function TEngineRendererFunctionDump.FlagName(AIndex: Integer): string;
 begin
   case AIndex of
     0: Result := 'usemultithread';
@@ -1068,9 +1075,9 @@ begin
   end;
 end;
 
-function ValueName(AValue: Pointer): string;
+class function TEngineRendererFunctionDump.ValueName(AValue: Pointer): string;
 begin
-  if AValue = nil then
+  if not Assigned(AValue) then
     Exit('nil');
   if AValue = @TRendererBatchColumnDrawers.R_DrawColumnLow_Batch then
     Exit('R_DrawColumnLow_Batch');
@@ -1296,7 +1303,7 @@ begin
 end;
 {$ENDIF}
 
-function VideoModeName(ADetail: Integer): string;
+class function TEngineRendererFunctionDump.VideoModeName(ADetail: Integer): string;
 begin
   case ADetail of
     DL_LOWEST: Result := 'vm8bit';
@@ -1310,7 +1317,7 @@ begin
   end;
 end;
 
-function DetailOfIndex(AIndex: Integer): Integer;
+class function TEngineRendererFunctionDump.DetailOfIndex(AIndex: Integer): Integer;
 begin
   case AIndex of
     0: Result := DL_LOWEST;

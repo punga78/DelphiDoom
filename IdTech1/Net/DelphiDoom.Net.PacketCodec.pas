@@ -20,6 +20,9 @@ type
   ///   The checksum is $1234567 plus the words of the packet from offset 4, as the old code computed it
   /// </summary>
   TNetPacketCodec = class(TInterfacedObject, INetPacketCodec)
+  strict private
+    class function ReadWord(const AData: TBytes; AOffset, ASize: Integer): LongWord; static;
+    class procedure WriteWord(var AData: TBytes; AOffset: Integer; AValue: LongWord); static;
   private
     FCommandSize: Integer;
     FMaxTics: Integer;
@@ -46,7 +49,7 @@ const
   STooManyTics = 'A net packet cannot have %d tics (the most is %d).';
   SBadCommandBytes = 'A net packet of %d tics needs %d bytes of commands, not %d.';
 
-function ReadWord(const AData: TBytes; AOffset, ASize: Integer): LongWord;
+class function TNetPacketCodec.ReadWord(const AData: TBytes; AOffset, ASize: Integer): LongWord;
 var
   LIndex: Integer;
   LByte: LongWord;
@@ -60,7 +63,7 @@ begin
     end;
 end;
 
-procedure WriteWord(var AData: TBytes; AOffset: Integer; AValue: LongWord);
+class procedure TNetPacketCodec.WriteWord(var AData: TBytes; AOffset: Integer; AValue: LongWord);
 var
   LIndex: Integer;
 begin

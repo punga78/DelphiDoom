@@ -67,6 +67,11 @@ type
     FUdmfPlats: TActiveSlots;
     function GetPlayerCorpses: TBodyQueue;
     function GetEnemyCorpses: TBodyQueue;
+    class procedure WorldThinkersCleared; static;
+    class procedure WorldThinkerAdded(ANode: PThinkerNode); static;
+    class procedure WorldThinkerRemoved(ANode: PThinkerNode); static;
+    class procedure WorldThinkerRelease(ANode: PThinkerNode); static;
+    class function WorldThinkerRunsWhenFrozen(ANode: PThinkerNode): Boolean; static;
   public
     /// <param name="AThinkerCap">The head of the list of the thinkers (it stays where the saved games look for it)</param>
     /// <param name="ATime">Where the time of the level is kept; only TimerGame may be nil</param>
@@ -117,35 +122,35 @@ uses
 
 // The index of the map objects by key follows the list: it is emptied with it
 
-procedure WorldThinkersCleared;
+class procedure TEngineWorld.WorldThinkersCleared;
 begin
   mobjlist.Clear;
 end;
 
-procedure WorldThinkerAdded(ANode: PThinkerNode);
+class procedure TEngineWorld.WorldThinkerAdded(ANode: PThinkerNode);
 begin
   if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
     mobjlist.Add(Pmobj_t(ANode));
 end;
 
-procedure WorldThinkerRemoved(ANode: PThinkerNode);
+class procedure TEngineWorld.WorldThinkerRemoved(ANode: PThinkerNode);
 begin
   if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
     mobjlist.Remove(Pmobj_t(ANode));
 end;
 
 // The thinkers are blocks of the zone memory
-procedure WorldThinkerRelease(ANode: PThinkerNode);
+class procedure TEngineWorld.WorldThinkerRelease(ANode: PThinkerNode);
 begin
   Z_Free(ANode);
 end;
 
 // While the game is frozen only the players and the objects that ignore the freeze think
-function WorldThinkerRunsWhenFrozen(ANode: PThinkerNode): Boolean;
+class function TEngineWorld.WorldThinkerRunsWhenFrozen(ANode: PThinkerNode): Boolean;
 begin
   Result := False;
   if @ANode.Think = @TMobjBaseRoutines.P_MobjThinker then
-    if (Pmobj_t(ANode).player <> nil) or (Pmobj_t(ANode).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
+    if Assigned(Pmobj_t(ANode).player) or (Pmobj_t(ANode).flags3_ex and MF3_EX_NOTIMEFREEZE <> 0) then
       Result := True;
 end;
 

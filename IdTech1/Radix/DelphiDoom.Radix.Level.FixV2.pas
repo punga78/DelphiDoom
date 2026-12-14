@@ -29,6 +29,7 @@ type
     class procedure FixE3M2(const AMap: TRadixDoomMap; const ALevel: TRadixLevelData); static;
     class procedure FixE3M3(const AMap: TRadixDoomMap); static;
     class procedure FixE3M7(const AMap: TRadixDoomMap); static;
+    class procedure SetTextureOffset(const AMap: TRadixDoomMap; ASide, AOffset: Integer); static;
   public
     procedure FixRadix(const ALevel: TRadixLevelData);
     procedure FixDoom(const AMap: TRadixDoomMap; const ALevel: TRadixLevelData);
@@ -47,7 +48,7 @@ const
   E3M2DeltaX = RADIX_MAP_X_ADD2 - RADIX_MAP_X_ADD;
   E3M2DeltaY = RADIX_MAP_Y_ADD2 - RADIX_MAP_Y_ADD;
 
-procedure SetTextureOffset(const AMap: TRadixDoomMap; ASide, AOffset: Integer);
+class procedure TRadixLevelFixV2.SetTextureOffset(const AMap: TRadixDoomMap; ASide, AOffset: Integer);
 begin
   AMap.SideDefs[ASide].TextureOffset := SmallInt(AOffset);
 end;

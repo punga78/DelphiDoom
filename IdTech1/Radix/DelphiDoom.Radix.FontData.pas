@@ -20,6 +20,8 @@ uses
 type
   /// <summary>The grey level images of the fonts that the converter colors</summary>
   TRadixFontData = class
+  strict private
+    class function HexToBytes(const AHex: string): TBytes; static;
   public
     /// <summary>The 256x256 image of the DOS font (14x14 glyphs); 65536 bytes</summary>
     class function DosFont: TBytes; static;
@@ -1874,7 +1876,7 @@ const
     '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' +
     '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000';
 
-function HexToBytes(const AHex: string): TBytes;
+class function TRadixFontData.HexToBytes(const AHex: string): TBytes;
 var
   LIndex: Integer;
 begin

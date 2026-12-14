@@ -21,6 +21,10 @@ type
   ///   indexes, so here nothing is checked
   /// </summary>
   TEngineScriptWorld = class(TInterfacedObject, IScriptWorld)
+  strict private
+    class function FlatNameFromId(const AId: Integer): string; static;
+    class function TextureNameFromId(const AId: Integer): string; static;
+    class function LineFlagMask(const AFlag: TScriptLineFlag): Integer; static;
   public
     function VertexCount: Integer;
     function VertexX(const AIndex: Integer): Integer;
@@ -94,7 +98,7 @@ uses
   r_sky,
   w_wad;
 
-function FlatNameFromId(const AId: Integer): string;
+class function TEngineScriptWorld.FlatNameFromId(const AId: Integer): string;
 begin
   if (AId >= 0) and (AId < numflats) then
     Result := TWadRoutines.char8tostring(flats[AId].name)
@@ -103,7 +107,7 @@ begin
 end;
 
 
-function TextureNameFromId(const AId: Integer): string;
+class function TEngineScriptWorld.TextureNameFromId(const AId: Integer): string;
 begin
   if AId = TEXTURE_INVALID then
     Result := ''
@@ -115,7 +119,7 @@ begin
   end;
 end;
 
-function LineFlagMask(const AFlag: TScriptLineFlag): Integer;
+class function TEngineScriptWorld.LineFlagMask(const AFlag: TScriptLineFlag): Integer;
 begin
   case AFlag of
     slfBlocking: Result := ML_BLOCKING;

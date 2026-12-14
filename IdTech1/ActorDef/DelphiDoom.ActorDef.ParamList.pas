@@ -54,6 +54,8 @@ type
     procedure AddRandom(const ARest: string);
     procedure AddFloatRandom(const ARest: string);
     procedure ReadDeclaration;
+    class function WordAt(const AWords: TArray<string>; const AIndex: Integer): string; static;
+    class function IsMappedWord(const AWord: string): Boolean; static;
   public
     /// <summary>
     ///   ADeclaration is the text between the parentheses of the state. AEvaluator computes the
@@ -109,7 +111,7 @@ const
     'MAPSTR', 'WORLDSTR', 'MAPINT', 'WORLDINT', 'MAPFLOAT', 'WORLDFLOAT',
     'CUSTOMPARAM', 'TARGETCUSTOMPARAM', 'MASTERCUSTOMPARAM', 'TRACERCUSTOMPARAM');
 
-function WordAt(const AWords: TArray<string>; const AIndex: Integer): string;
+class function TActorDefParamList.WordAt(const AWords: TArray<string>; const AIndex: Integer): string;
 begin
   if (AIndex >= 0) and (AIndex < Length(AWords)) then
     Result := AWords[AIndex]
@@ -117,7 +119,7 @@ begin
     Result := '';
 end;
 
-function IsMappedWord(const AWord: string): Boolean;
+class function TActorDefParamList.IsMappedWord(const AWord: string): Boolean;
 var
   LName: string;
 begin

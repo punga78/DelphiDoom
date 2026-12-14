@@ -41,6 +41,7 @@ type
     /// <summary>The columns of the bitmap, stored by columns, 254 where there is no pixel</summary>
     function ReadBitmap(const AContext: TRadixTranslationContext;
       const ARecord: TRadixBitmapRecord): TBytes;
+    class function ToBytes(const AData: array of Byte): TBytes; static;
   public
     constructor Create(const AFill: TRadixSpriteFill);
     procedure Build(const AContext: TRadixTranslationContext);
@@ -57,7 +58,7 @@ const
   Hole = 254;
   ColumnRecordSize = 4;
 
-function ToBytes(const AData: array of Byte): TBytes;
+class function TRadixSpritePart.ToBytes(const AData: array of Byte): TBytes;
 begin
   SetLength(Result, Length(AData));
   Move(AData[0], Result[0], Length(AData));

@@ -70,7 +70,16 @@ begin
   end;
 end;
 
-function BuildFlagSets(const AData: TDehackedGameData; AGame: TDehackedGame): IDehackedFlagSets;
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TDehackedGamesLocalRoutines = class sealed
+  public
+    class function BuildFlagSets(const AData: TDehackedGameData; AGame: TDehackedGame): IDehackedFlagSets; static;
+    class function Messages(const AUnknown: string): TDehackedFieldMessages; static;
+  end;
+
+class function TDehackedGamesLocalRoutines.BuildFlagSets(const AData: TDehackedGameData;
+  AGame: TDehackedGame): IDehackedFlagSets;
 var
   LSets: TDehackedFlagSets;
   LExtraFrom: Integer;
@@ -97,7 +106,7 @@ begin
   LSets.Add('WEAPON_MBF21', TDehackedFlagSet.Create(AData.WeaponFlagsMbf21, nil, nil, False));
 end;
 
-function Messages(const AUnknown: string): TDehackedFieldMessages;
+class function TDehackedGamesLocalRoutines.Messages(const AUnknown: string): TDehackedFieldMessages;
 begin
   Result := Default(TDehackedFieldMessages);
   Result.UnknownField := AUnknown;
@@ -148,10 +157,10 @@ var
 
 begin
   LData := DataOf(AGame);
-  LSets := BuildFlagSets(LData, AGame);
+  LSets := TDehackedGamesLocalRoutines.BuildFlagSets(LData, AGame);
   LReaders := nil;
 
-  LMessages := Messages('DEH_Parse(): Wrong think field = %s (Think number = %d)'#13#10);
+  LMessages := TDehackedGamesLocalRoutines.Messages('DEH_Parse(): Wrong think field = %s (Think number = %d)'#13#10);
   LMessages.InvalidKeywordNumber :=
     'DEH_Parse(): After %s keyword found invalid numeric %s (Think number = %d)'#13#10;
   LMessages.Unsupported := 'DEH_Parse(): Unsupported Doom field: "%s".'#13#10;
@@ -162,24 +171,24 @@ begin
 
   Add(TDehackedFrameReader.Create(['FRAME', 'STATE'], ALog,
     Fields(TDehackedFieldKinds.FrameDefs(LData.FrameFields), False,
-      Messages('DEH_Parse(): Wrong state field = %s (State number = %d)'#13#10))));
+      TDehackedGamesLocalRoutines.Messages('DEH_Parse(): Wrong state field = %s (State number = %d)'#13#10))));
 
   Add(TDehackedTextReader.Create(['TEXT'], ALog));
   Add(TDehackedPointerReader.Create(['POINTER'], ALog));
 
   Add(TDehackedSoundReader.Create(['SOUND'], ALog,
     Fields(TDehackedFieldKinds.CountDefs(LData.SoundFields), False,
-      Messages('DEH_Parse(): Wrong sound field = %s (Sound number = %d)'#13#10))));
+      TDehackedGamesLocalRoutines.Messages('DEH_Parse(): Wrong sound field = %s (Sound number = %d)'#13#10))));
 
   // Hexen has no ammunition (its mana is the field MAX MANA of Misc). The old parser also compared the word
   // of a line with 'MAX MANA', which has a space and can never be a word: that block was never read
   if AGame <> dgHexen then
     Add(TDehackedAmmoReader.Create(['AMMO'], ALog,
       Fields(TDehackedFieldKinds.CountDefs(LData.AmmoFields), False,
-        Messages('DEH_Parse(): Wrong ammo field = %s (Ammo number = %d)'#13#10)),
+        TDehackedGamesLocalRoutines.Messages('DEH_Parse(): Wrong ammo field = %s (Ammo number = %d)'#13#10)),
       AMMO_COUNTS[AGame]));
 
-  LMessages := Messages('DEH_Parse(): Wrong weapon field = %s (Weapon number = %d)'#13#10);
+  LMessages := TDehackedGamesLocalRoutines.Messages('DEH_Parse(): Wrong weapon field = %s (Weapon number = %d)'#13#10);
   LMessages.InvalidKeywordNumber :=
     'DEH_Parse(): After %s keyword found invalid numeric %s (Weapon number = %d)'#13#10;
   LMessages.PositiveExpected :=

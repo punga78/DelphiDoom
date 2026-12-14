@@ -10,18 +10,23 @@ unit DelphiDoom.Engine.Startup.Numbers;
 
 interface
 
-/// <summary>
-///   The number of a text as the engine reads it (atoi of d_delphi: decimal, 0x or # prefixed,
-///   0 when it is not a number), for the classes that must not know d_delphi
-/// </summary>
-function EngineParseNumber(const AText: string): Integer;
+type
+  /// <summary>The numbers of the command line, as static methods (issue #266)</summary>
+  TEngineStartupNumbers = class sealed
+  public
+    /// <summary>
+    ///   The number of a text as the engine reads it (atoi of d_delphi: decimal, 0x or # prefixed,
+    ///   0 when it is not a number), for the classes that must not know d_delphi
+    /// </summary>
+    class function EngineParseNumber(const AText: string): Integer; static;
+  end;
 
 implementation
 
 uses
   d_delphi;
 
-function EngineParseNumber(const AText: string): Integer;
+class function TEngineStartupNumbers.EngineParseNumber(const AText: string): Integer;
 begin
   Result := atoi(AText);
 end;

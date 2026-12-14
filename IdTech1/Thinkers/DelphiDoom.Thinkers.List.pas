@@ -70,6 +70,7 @@ type
     FCleared: TThinkerListProc;
     FAdded: TThinkerNodeProc;
     FRemoved: TThinkerNodeProc;
+    class procedure ThinkerRemovedMarker; static;
   public
     /// <param name="AHead">The node that is both the head and the tail of the list</param>
     /// <param name="AHooks">What the owner does; every procedure is required</param>
@@ -98,7 +99,7 @@ type
 implementation
 
 // The function of a removed node: never called, only its address is compared
-procedure ThinkerRemovedMarker;
+class procedure TThinkerList.ThinkerRemovedMarker;
 begin
 end;
 

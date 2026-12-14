@@ -50,6 +50,8 @@ type
     procedure WriteDelta(AOldValue, ANewValue, ANumBits: Integer);
     function ReadDelta(AOldValue, ANumBits: Integer): Integer;
     function DeltaIsUnchanged: Boolean;
+    class function FloatBits(const AValue: Single): Integer; inline; static;
+    class function BitsFloat(const AValue: Integer): Single; inline; static;
   public
     /// <summary>Any of the four may be nil (no base, no new base, only writing, only reading)</summary>
     procedure Init(const ABase: IBitMessageReader; const ANewBase: IBitMessageWriter;
@@ -110,12 +112,12 @@ implementation
 uses
   DelphiDoom.IdLib.Math.Math, DelphiDoom.IdLib.Text.Strings, DelphiDoom.Net.BitMessage;
 
-function FloatBits(const AValue: Single): Integer; inline;
+class function TBitMessageDelta.FloatBits(const AValue: Single): Integer;
 begin
   Result := PInteger(@AValue)^;
 end;
 
-function BitsFloat(const AValue: Integer): Single; inline;
+class function TBitMessageDelta.BitsFloat(const AValue: Integer): Single;
 begin
   Result := PSingle(@AValue)^;
 end;

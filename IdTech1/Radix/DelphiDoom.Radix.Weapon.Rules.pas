@@ -100,6 +100,8 @@ type
     /// <summary>The tics of the flash of a plasma bomb: no other bomb until they are over</summary>
     PLASMA_BOMB_TICS = 8;
     NEUTRON_LEVELS = 7;
+  strict private
+    class procedure AddShot(var AVolley: TRadixVolley; AKind: TRadixShotKind; AOffset, AZ: Integer); static;
   public
     /// <summary>The tics between two shots of a weapon</summary>
     /// <param name="AFast">The "fast weapon refire" option of Rad-X</param>
@@ -184,7 +186,7 @@ const
     (Offset: -32 * SIDE div 32; Z: 0 * UNIT_ + ZOFS; Kind: TRadixShotKind.Standard),
     (Offset: -16 * SIDE div 32; Z: 28 * UNIT_ + ZOFS; Kind: TRadixShotKind.Standard));
 
-procedure AddShot(var AVolley: TRadixVolley; AKind: TRadixShotKind; AOffset, AZ: Integer);
+class procedure TRadixWeaponRules.AddShot(var AVolley: TRadixVolley; AKind: TRadixShotKind; AOffset, AZ: Integer);
 begin
   AVolley.Shots[AVolley.Count].Kind := AKind;
   AVolley.Shots[AVolley.Count].Offset := AOffset;

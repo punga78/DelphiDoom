@@ -27,7 +27,8 @@ uses
   DelphiDoom.Engine.Script.ActorContext.Intf,
   DelphiDoom.Logging.Intf,
   DelphiDoom.ScriptHost.Events.Intf,
-  DelphiDoom.ScriptHost.Services.Intf;
+  DelphiDoom.ScriptHost.Services.Intf,
+  ps_defs;
 
 type
   /// <summary>The kind of a script that is added: a normal one, the global one (its parts are merged) or none</summary>
@@ -38,6 +39,9 @@ type
   ///   interpreter that the events of the map run in. It was TPSExecManager of ps_main.pas
   /// </summary>
   TScriptManager = class
+  strict private
+    class function PS_BytesToStr(const ABytes: TbtString): string; static;
+    class function PS_StrToBytes(const AText: string): TbtString; static;
   private
     type
       TScriptItem = record
@@ -92,7 +96,6 @@ type
 implementation
 
 uses
-  ps_defs,
   ps_runtime,
   ps_utils,
   i_system,
@@ -304,13 +307,13 @@ end;
 // and character codes, independently of the system code page.
 //
 //==============================================================================
-function PS_BytesToStr(const a: TbtString): string;
+class function TScriptManager.PS_BytesToStr(const ABytes: TbtString): string;
 var
-  i: integer;
+  LIndex: Integer;
 begin
-  SetLength(Result, Length(a));
-  for i := 1 to Length(a) do
-    Result[i] := Char(Ord(a[i]));
+  SetLength(Result, Length(ABytes));
+  for LIndex := 1 to Length(ABytes) do
+    Result[LIndex] := Char(Ord(ABytes[LIndex]));
 end;
 
 //==============================================================================
@@ -318,13 +321,13 @@ end;
 // PS_StrToBytes
 //
 //==============================================================================
-function PS_StrToBytes(const s: string): TbtString;
+class function TScriptManager.PS_StrToBytes(const AText: string): TbtString;
 var
-  i: integer;
+  LIndex: Integer;
 begin
-  SetLength(Result, Length(s));
-  for i := 1 to Length(s) do
-    Result[i] := TbtChar(Ord(s[i]));
+  SetLength(Result, Length(AText));
+  for LIndex := 1 to Length(AText) do
+    Result[LIndex] := TbtChar(Ord(AText[LIndex]));
 end;
 
 //==============================================================================
