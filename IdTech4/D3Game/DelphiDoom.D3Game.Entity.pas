@@ -109,6 +109,10 @@ type
     function GetMsec: Integer;
     /// <summary>idGameLocal::CalcFov with the aspect ratio of the game</summary>
     procedure CalcViewFov(const ABaseFov: Single; out AFovX, AFovY: Single);
+    /// <summary>idGameLocal::SpawnEntityDef</summary>
+    function SpawnEntityDef(const AArgs: TIdDict; out AEntity: TD3Entity): Boolean;
+    /// <summary>idGameLocal::SpawnEntityType of the class of that name; nil if the class is not declared</summary>
+    function SpawnEntityClass(const AClassName: AnsiString; const AArgs: TIdDict): TD3Entity;
   end;
 
   /// <summary>
@@ -195,6 +199,7 @@ type
     FTouchTrace: TCollisionTrace;
     FBindMaster: TD3Entity;
     FBindBody: Integer;
+    FBindJoint: Integer;
     FBindOrientated: Boolean;
     FTeamMaster: TD3Entity;
     FTeamChain: TD3Entity;
@@ -218,6 +223,9 @@ type
     function CreateBoundsClipModel(const AClip: TD3Clip; const AMins, AMaxs: TIdVec3): TD3ClipModel;
     function InitBind(const AMaster: TD3Entity): Boolean;
     procedure FinishBind;
+    procedure BindMasterJoint(const AMaster: TD3Entity; const AJoint: Integer; const AOrientated: Boolean);
+    function GetBoundJointPosition(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
+    procedure SpawnBindToJoint(const AParent: TD3Entity; const AJointName: AnsiString; const AOrientated: Boolean);
     procedure EventSpawnBind;
     procedure EventGetShaderParm(const AIndex: Integer);
     procedure EventGetColor;
@@ -241,6 +249,13 @@ type
     procedure PreBind; virtual;
     /// <summary>idEntity::PostBind (empty)</summary>
     procedure PostBind; virtual;
+    /// <summary>
+    ///   The steps of <c>Event_SpawnBind</c> for a bind relative to an animation of this entity: the joints take the
+    ///   first frame of it. False (nothing changes) if the entity has no such animation.
+    /// </summary>
+    function BeginBindPose(const AAnimName: AnsiString): Boolean; virtual;
+    /// <summary>After the bind made between <c>BeginBindPose</c> and here: the joints are computed again</summary>
+    procedure EndBindPose; virtual;
     procedure PreUnbind; virtual;
     procedure PostUnbind; virtual;
     /// <summary>idEntity::StartSound where the caller does not ask for the length</summary>
@@ -445,9 +460,21 @@ type
     /// </summary>
     procedure Bind(const AMaster: TD3Entity; const AOrientated: Boolean);
     /// <summary>
-    ///   idEntity::BindToJoint: no entity has a skeleton here: the original warns and does nothing (after unbinding)
+    ///   idEntity::BindToJoint by name: a master with no skeleton is a warning and nothing is bound (after unbinding);
+    ///   a joint that is not there is a warning and the entity follows the render position of the master
     /// </summary>
-    procedure BindToJoint(const AMaster: TD3Entity; const AJointName: AnsiString; const AOrientated: Boolean);
+    procedure BindToJoint(const AMaster: TD3Entity; const AJointName: AnsiString; const AOrientated: Boolean); overload;
+    /// <summary>idEntity::BindToJoint by joint number (<c>D3_INVALID_JOINT</c>: the render position)</summary>
+    procedure BindToJoint(const AMaster: TD3Entity; const AJoint: Integer; const AOrientated: Boolean); overload;
+    /// <summary>The joint of the master the entity is bound to, <c>D3_INVALID_JOINT</c> if none</summary>
+    property BindJoint: Integer read FBindJoint;
+    /// <summary>The number of the joint of that name; <c>D3_INVALID_JOINT</c> for an entity with no such joint</summary>
+    function GetJointHandle(const AName: AnsiString): Integer; virtual;
+    /// <summary>
+    ///   idAnimator::GetJointTransform: the joint in model space at a time; false (outputs untouched) for an entity
+    ///   with no such joint
+    /// </summary>
+    function GetJointTransform(const AJoint, ATime: Integer; var AOrigin: TIdVec3; var AAxis: TIdMat3): Boolean; virtual;
     /// <summary>idEntity::BindToBody: a body of the physics of the master (all have one here: the id is ignored)</summary>
     procedure BindToBody(const AMaster: TD3Entity; const ABodyId: Integer; const AOrientated: Boolean);
     /// <summary>idEntity::Unbind</summary>
@@ -522,6 +549,9 @@ uses
 
 const
   SSelfTarget = 'Entity ''%s'' is targeting itself';
+  SNoSkeletalModels = 'idEntity::BindToJoint: entity ''%s'' cannot support skeletal models.';
+  SJointNotFound = 'idEntity::BindToJoint: joint ''%s'' not found on entity ''%s''.';
+  SBindAnimNotFound = 'Anim ''%s'' not found for bind on ''%s''';
   SInvalidBounds = 'Invalid bounds ''%s''-''%s'' on entity ''%s''';
   SInvalidSize = 'Invalid size ''%s'' on entity ''%s''';
   SReservedName = 'Cannot name entity ''%s''.  ''%s'' is reserved for script.';
@@ -544,6 +574,7 @@ begin
   if not Supports(AWorld, ID3EntityGame, FGame) then
     FGame := nil;
   FBindBody := -1;
+  FBindJoint := D3_INVALID_JOINT;
   FRenderOrigin.Zero;
   FRenderAxis := TIdMat3.Identity;
   FDefaultPhysics := TD3PhysicsStatic.Create(TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0), TIdVec3.Create(0, 0, 0),
@@ -1260,8 +1291,10 @@ function TD3Entity.GetMasterPosition(out AMasterOrigin: TIdVec3; out AMasterAxis
 begin
   if Assigned(FBindMaster) then
   begin
-    // bound to a body or to the visual position of the master (no entity has a skeleton here: the joint is never set)
-    if (FBindBody >= 0) and Assigned(FBindMaster.FPhysics) then
+    // bound to a joint of an animated model, to a body or to the visual position of the master
+    if FBindJoint <> D3_INVALID_JOINT then
+      Exit(GetBoundJointPosition(AMasterOrigin, AMasterAxis))
+    else if (FBindBody >= 0) and Assigned(FBindMaster.FPhysics) then
     begin
       AMasterOrigin := FBindMaster.GetPhysics.GetOrigin;
       AMasterAxis := FBindMaster.GetPhysics.GetAxis;
@@ -1279,6 +1312,50 @@ begin
     AMasterAxis := TIdMat3.Identity;
     Result := False;
   end;
+end;
+
+function TD3Entity.GetBoundJointPosition(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
+var
+  LTime: Integer;
+begin
+  AOrigin.Zero;
+  AAxis := TIdMat3.Identity;
+  if not FBindMaster.HasSkeleton then
+    Exit(False);
+  LTime := 0;
+  if Assigned(FGame) then
+    LTime := FGame.GetTime;
+  if FBindMaster.GetJointTransform(FBindJoint, LTime, AOrigin, AAxis) then
+  begin
+    AAxis := AAxis * FBindMaster.FRenderAxis;
+    AOrigin := FBindMaster.FRenderOrigin + AOrigin * FBindMaster.FRenderAxis;
+  end
+  else
+  begin
+    // the model of the master changed after the bind: the original leaves the outputs as they were
+    AOrigin := FBindMaster.FRenderOrigin;
+    AAxis := FBindMaster.FRenderAxis;
+  end;
+  Result := True;
+end;
+
+function TD3Entity.GetJointHandle(const AName: AnsiString): Integer;
+begin
+  Result := D3_INVALID_JOINT;
+end;
+
+function TD3Entity.GetJointTransform(const AJoint, ATime: Integer; var AOrigin: TIdVec3; var AAxis: TIdMat3): Boolean;
+begin
+  Result := False;
+end;
+
+function TD3Entity.BeginBindPose(const AAnimName: AnsiString): Boolean;
+begin
+  Result := False;
+end;
+
+procedure TD3Entity.EndBindPose;
+begin
 end;
 
 function TD3Entity.GetLocalVector(const AVector: TIdVec3): TIdVec3;
@@ -1367,6 +1444,7 @@ begin
   if not InitBind(AMaster) then
     Exit;
   PreBind;
+  FBindJoint := D3_INVALID_JOINT;
   FBindBody := -1;
   FBindMaster := AMaster;
   FBindOrientated := AOrientated;
@@ -1375,12 +1453,38 @@ begin
 end;
 
 procedure TD3Entity.BindToJoint(const AMaster: TD3Entity; const AJointName: AnsiString; const AOrientated: Boolean);
+var
+  LJoint: Integer;
 begin
   if not InitBind(AMaster) then
     Exit;
-  if Assigned(FGame) then
-    FGame.Warning(AnsiString(Format('idEntity::BindToJoint: entity ''%s'' cannot support skeletal models.',
-      [string(AMaster.GetName)])));
+  if not AMaster.HasSkeleton then
+  begin
+    if Assigned(FGame) then
+      FGame.Warning(AnsiString(Format(SNoSkeletalModels, [string(AMaster.GetName)])));
+    Exit;
+  end;
+  LJoint := AMaster.GetJointHandle(AJointName);
+  if (LJoint = D3_INVALID_JOINT) and Assigned(FGame) then
+    FGame.Warning(AnsiString(Format(SJointNotFound, [string(AJointName), string(AMaster.GetName)])));
+  BindMasterJoint(AMaster, LJoint, AOrientated);
+end;
+
+procedure TD3Entity.BindToJoint(const AMaster: TD3Entity; const AJoint: Integer; const AOrientated: Boolean);
+begin
+  if InitBind(AMaster) then
+    BindMasterJoint(AMaster, AJoint, AOrientated);
+end;
+
+procedure TD3Entity.BindMasterJoint(const AMaster: TD3Entity; const AJoint: Integer; const AOrientated: Boolean);
+begin
+  PreBind;
+  FBindJoint := AJoint;
+  FBindBody := -1;
+  FBindMaster := AMaster;
+  FBindOrientated := AOrientated;
+  FinishBind;
+  PostBind;
 end;
 
 procedure TD3Entity.BindToBody(const AMaster: TD3Entity; const ABodyId: Integer; const AOrientated: Boolean);
@@ -1391,6 +1495,7 @@ begin
     if Assigned(FGame) then
       FGame.Warning(AnsiString(Format('idEntity::BindToBody: body ''%d'' not found.', [ABodyId])));
   PreBind;
+  FBindJoint := D3_INVALID_JOINT;
   FBindBody := ABodyId;
   FBindMaster := AMaster;
   FBindOrientated := AOrientated;
@@ -1474,6 +1579,7 @@ begin
     // no longer a team
     FTeamMaster := nil;
 
+  FBindJoint := D3_INVALID_JOINT;
   FBindBody := -1;
   FBindMaster := nil;
 
@@ -1643,10 +1749,7 @@ begin
     if not LParent.HasSkeleton then
       FWorld.Error(AnsiString(Format('Cannot bind to joint ''%s'' on ''%s''.  Entity does not support skeletal models.',
         [string(LJoint), string(FName)])));
-    // idEntity::BindToJoint is not ported: the entity follows the parent and not its joint
-    FGame.Warning(AnsiString(Format('Binding to joint ''%s'' is not available: ''%s'' is bound to its parent',
-      [string(LJoint), string(FName)])));
-    Bind(LParent, LOrientated);
+    SpawnBindToJoint(LParent, LJoint, LOrientated);
   end
   // bind to a body of the physics object of the parent
   else if FSpawnArgs.GetInt('bindToBody', '0', LBodyId) then
@@ -1654,6 +1757,31 @@ begin
   // bind to the parent
   else
     Bind(LParent, LOrientated);
+end;
+
+procedure TD3Entity.SpawnBindToJoint(const AParent: TD3Entity; const AJointName: AnsiString;
+  const AOrientated: Boolean);
+var
+  LAnim: AnsiString;
+begin
+  // a joint that is not there is an error in the original; here it is the warning of BindToJoint, because the model
+  // of the parent may be one that this port cannot load
+  if not AParent.SpawnArgs.GetString('bindanim', '', LAnim) then
+    AParent.SpawnArgs.GetString('anim', '', LAnim);
+  if (Length(LAnim) = 0) or (AParent.GetJointHandle(AJointName) = D3_INVALID_JOINT) then
+  begin
+    BindToJoint(AParent, AJointName, AOrientated);
+    Exit;
+  end;
+  // bind it relative to a specific anim
+  if not AParent.BeginBindPose(LAnim) then
+  begin
+    FGame.Warning(AnsiString(Format(SBindAnimNotFound, [string(LAnim), string(FName)])));
+    BindToJoint(AParent, AJointName, AOrientated);
+    Exit;
+  end;
+  BindToJoint(AParent, AJointName, AOrientated);
+  AParent.EndBindPose;
 end;
 
 class function TD3Entity.EntityArg(const AEntity: TD3Entity): TDoomScriptEventArg;
@@ -1898,6 +2026,12 @@ begin
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin
       TD3Entity(ATarget).Bind(TD3Entity(ATarget).EntityFromArg(AArgs[0]), False);
+    end);
+  AType.AddEvent(AEvents.BindToJoint,
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3Entity(ATarget).BindToJoint(TD3Entity(ATarget).EntityFromArg(AArgs[0]), AArgs[1].StringValue,
+        AArgs[2].FloatValue <> 0);
     end);
   AType.AddEvent(AEvents.Unbind,
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)

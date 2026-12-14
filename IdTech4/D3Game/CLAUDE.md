@@ -441,11 +441,27 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 | `idScriptObject::SetType` | `ID3ScriptObjects` (`Intf`), implementata da `TD3ScriptBridge`; nil in `TD3GameServices` = nessun oggetto |
 
 - **Oggetto di script**: i soli dati, azzerati. Il costruttore (`init`), il thread dell'attore e `destroy` **non girano** (servono `idAnimState` e gli eventi di `idActor`/`idAI`); un tipo che manca e' `gameLocal.Error`, come nel C++. Le entita' non attori con `scriptobject` restano senza oggetto.
-- **Non si generano** (un avviso per tipo): la testa (`def_head`, `idAFAttachment`) e gli allegati (`def_attach`), che nel C++ si legano a un giunto. Il proiettile di `def_projectile` non viene preparato.
+- **Testa e allegati**: dall'ondata 42 (sotto). Il proiettile di `def_projectile` non viene preparato.
 - **Cinematiche non giocate**: `Activate` di una AI con `num_cinematics` avvisa e basta (senza la durata delle animazioni la catena dei bersagli partirebbe molto prima): resta nascosta e **non attiva i bersagli**.
-- **Sequenza casuale**: non coincide col C++: non si fanno le ricerche di `ik_pose`, `blink`, `def_head` (ognuna estrae un numero), ne' `GetAnim( "idle" )` di `idActor::SetupBody` (senza `eye_height`), ne' `CheckBlink` e il chiacchiericcio di `Think`; `SetChatSound` estrae come nell'originale.
+- **Sequenza casuale**: non coincide col C++: non si fanno le ricerche di `walkIK.Init`, ne' `GetAnim( "idle" )` di `idActor::SetupBody` (senza `eye_height`), ne' `CheckBlink` e il chiacchiericcio di `Think`; `SetChatSound` estrae come nell'originale.
 - **Non portati**: percezione, AAS e movimento (`idPhysics_Monster`: la fisica e' quella statica), combattimento, dolore e morte, IK, occhi, `talk_state`, eventi di `idActor`/`idAI` (restano neutri), `Save`/`Restore`.
 - **`g_monsters`** non e' portato (con 0 il C++ toglie le AI allo spawn).
 - **`cinematic_remove`**: `RemoveForCinematic` salta le `idAI` (il C++ le toglie solo con un nemico, che qui non c'e'); in `mars_city1` nessuna ha la chiave.
 - **Parita': nessuna** (attesi ricavati a mano). Test `D3Game.AI` (progetto `Tests.D3Host`), compilati e non eseguiti. **Golden**: nessuna riga deve cambiare.
 - **Effetto atteso in `mars_city1`** (non provato): 52 entita' `idAI` in piu' (49 con `scriptobject` `character`, 3 `char_sentry`), con clip model e modelli md5 caricati allo spawn (caricamento piu' lungo, avvisi nuovi dei modelli); classi non portate 16 -> 15; lo script di mappa non nomina nessuna di queste entita'.
+
+**Ondata 42**: il legame ai giunti, la testa e gli allegati degli attori.
+
+| C++ | Pascal |
+|---|---|
+| `idEntity::BindToJoint` (per nome e per numero), il giunto in `GetMasterPosition`, `bindJoint` | `TD3Entity.BindToJoint`, `BindJoint`; `GetJointHandle`, `GetJointTransform`, `BeginBindPose`/`EndBindPose` virtuali, ridefiniti da `TD3AnimatedEntity` |
+| il ramo `bindToJoint`/`bindanim` di `Event_SpawnBind`, `Event_BindToJoint` (`bindToJoint` degli script) | `TD3Entity` (evento aggiunto **in coda** a `TD3EntityEvents`) |
+| `gameEdit->ANIM_CreateAnimFrame` | `TAnimator.CreateAnimFrame` (`Framework\Models`) |
+| `idActor::Spawn` (posa `ik_pose`, `def_attach`, `blink`, `def_head`), `Attach`, `SetupHead`, `~idActor`, la testa in `Hide`/`Show` | `TD3Actor` |
+| `idAFAttachment` (`SetBody`, `ClearBody`, `GetBody`, `Damage`) | `TD3AFAttachment` (`AFAttachment`, dichiarata da `TD3AIClasses`) |
+| `gameLocal.SpawnEntityDef`/`SpawnEntityType` chiesti da un'entita' | `ID3EntityGame.SpawnEntityDef`, `SpawnEntityClass` |
+
+- **Errori del C++ diventati avvisi** (la causa puo' essere un buco del port: modello non caricato, classe non portata, e un errore ferma il caricamento): giunto mancante in `Event_SpawnBind`, animazione di bind mancante, `head_joint` mancante (niente testa), `joint` di un allegato mancante (l'allegato e' tolto), allegato che non si genera. Resta errore, come nel C++, un `bindToJoint` verso un'entita' senza scheletro.
+- **Non portati**: `copy_joint` (la testa non copia i giunti del corpo), `SetupDamageGroups` (il danno della testa va al suo giunto), `modelOffset`/`viewAxis` nella trasformazione visiva dell'attore (`idActor::GetPhysicsToVisualTransform`: le parti legate non hanno lo scostamento che il C++ aggiunge a `renderEntity.origin`), combat model, effetti del danno, la figura articolata del genitore (i giunti dei lampadari `idAFEntity_Generic` sono quelli della posa di partenza), `idMoveableItem`/`idMoveablePDAItem`.
+- `GetEntityByNumber` risponde nil mentre il gioco viene liberato (le entita' restano in tabella dopo essere sparite): il distruttore di `idActor` lo richiede.
+- **Parita': nessuna.** Test `D3Game.Bind` (progetto `Tests.D3Host`), attesi ricavati a mano sul cubo md5. **Golden**: nessuna riga deve cambiare (nessuno scenario di `Tests\Data` usa giunti, teste o allegati). In `mars_city1` (dati letti: 84 `bindToJoint`, 55 attori con `def_head`, allegati `idAnimated` e 7 `idMoveablePDAItem`; **mappa non eseguita**) cambiano: numero di entita' (teste e allegati), numeri delle entita' dopo ogni attore, sequenza casuale (`ik_pose`, `bindanim`, `blink`, spawn degli allegati), posizioni delle parti legate, avvisi (spariscono gli 84 del bind, compaiono quelli delle PDA).

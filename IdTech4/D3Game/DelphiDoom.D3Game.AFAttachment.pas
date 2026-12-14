@@ -1,0 +1,88 @@
+﻿{******************************************************************************}
+{                                                                              }
+{  DelphiDoom: Doom 3 game library - idAFAttachment (the head of an actor)     }
+{                                                                              }
+{  Port of Doom 3 (id Software): game\AFEntity.h, AFEntity.cpp (idAFAttachment:}
+{  SetBody, ClearBody, GetBody, Damage). The combat model, the damage effects, }
+{  the idle animation of the pain and the save game are not ported.            }
+{  Based on the Doom 3 GPL Source Code (id Software).                          }
+{  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
+{                                                                              }
+{  This unit is derived from the Doom 3 GPL source code and is therefore       }
+{  available under the GNU General Public License, version 3 or (at your       }
+{  option) any later version, with the additional terms of the Doom 3 Source   }
+{  Code License (Reference\doom3\COPYING.txt: preservation of legal notices    }
+{  and trademarks, no use of the licensors' names for publicity, warranty      }
+{  disclaimer). The repository as a whole is GPL v2 or later.                  }
+{                                                                              }
+{******************************************************************************}
+unit DelphiDoom.D3Game.AFAttachment;
+
+{$I DelphiDoom.D3Game.inc}
+
+interface
+
+uses
+  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.AnimatedEntity;
+
+type
+  /// <summary>
+  ///   idAFAttachment: an animated part of another entity (the head of an actor), with a model of its own. The damage
+  ///   it takes goes to the body.
+  /// </summary>
+  TD3AFAttachment = class(TD3AnimatedEntity)
+  strict private
+    FBody: TD3EntityPtr;
+    FAttachJoint: Integer;
+  public
+    /// <summary>idAFAttachment::SetBody: the body, the model of the part and the joint it is on</summary>
+    procedure SetBody(const ABody: TD3Entity; const AModelName: AnsiString; const AAttachJoint: Integer);
+    /// <summary>idAFAttachment::ClearBody: the part has no body any more and hides</summary>
+    procedure ClearBody;
+    /// <summary>idAFAttachment::GetBody: nil if the body is gone</summary>
+    function GetBody: TD3Entity;
+    /// <summary>idAFAttachment::Damage: the body takes it</summary>
+    procedure Damage(const ADamageDefName: AnsiString; const AScale: Single); override;
+    /// <summary>The joint of the body the part is on</summary>
+    property AttachJoint: Integer read FAttachJoint;
+  end;
+
+implementation
+
+uses
+  DelphiDoom.D3Game.Types;
+
+procedure TD3AFAttachment.SetBody(const ABody: TD3Entity; const AModelName: AnsiString; const AAttachJoint: Integer);
+begin
+  FBody := TD3EntityPtr.Make(Game, ABody);
+  FAttachJoint := AAttachJoint;
+  SetModel(AModelName);
+  TakeDamage := True;
+  SpawnArgs.SetBool('bleed', ABody.SpawnArgs.GetBool('bleed'));
+end;
+
+procedure TD3AFAttachment.ClearBody;
+begin
+  FBody := Default(TD3EntityPtr);
+  FAttachJoint := D3_INVALID_JOINT;
+  Hide;
+end;
+
+function TD3AFAttachment.GetBody: TD3Entity;
+begin
+  if Assigned(Game) then
+    Result := FBody.GetEntity(Game)
+  else
+    Result := nil;
+end;
+
+procedure TD3AFAttachment.Damage(const ADamageDefName: AnsiString; const AScale: Single);
+var
+  LBody: TD3Entity;
+begin
+  LBody := GetBody;
+  if Assigned(LBody) then
+    LBody.Damage(ADamageDefName, AScale);
+end;
+
+end.

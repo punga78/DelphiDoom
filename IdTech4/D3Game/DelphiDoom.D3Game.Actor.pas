@@ -3,9 +3,9 @@
 {  DelphiDoom: Doom 3 game library - idActor, the spawn state only             }
 {                                                                              }
 {  Port of Doom 3 (id Software): game\Actor.h, Actor.cpp (idActor: Spawn,      }
-{  FinishSetup, SetupBody, Hide, Show). The head, the attachments, the joints  }
-{  copied to the head, the articulated figure, the IK, the vision, the pain,   }
-{  the animation states and the script thread are not ported.                  }
+{  FinishSetup, SetupBody, SetupHead, Attach, Hide, Show, the destructor). The }
+{  joints copied to the head, the articulated figure, the IK, the vision, the  }
+{  pain, the animation states and the script thread are not ported.            }
 {  Based on the Doom 3 GPL Source Code (id Software).                          }
 {  Copyright (C) 1999-2011 id Software LLC, a ZeniMax Media company.           }
 {                                                                              }
@@ -25,13 +25,15 @@ interface
 
 uses
   DelphiDoom.IdLib.Math.Vec3, DelphiDoom.MathCore.Float.Mat3,
-  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable;
+  DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.AFEntity.Gibbable, DelphiDoom.D3Game.Entity,
+  DelphiDoom.D3Game.AFAttachment;
 
 type
   /// <summary>
-  ///   idActor: an animated creature. It has the state that <c>Spawn</c> reads from its arguments, hides and shows
-  ///   what is bound to it and gets the data of its script object. The script of the object does not run: its
-  ///   constructor is for the state machine, which is not ported.
+  ///   idActor: an animated creature. It has the state that <c>Spawn</c> reads from its arguments, spawns its head
+  ///   (<c>def_head</c>) and its attachments (<c>def_attach</c>) and binds them to its joints, hides and shows what is
+  ///   bound to it and gets the data of its script object. The script of the object does not run: its constructor is
+  ///   for the state machine, which is not ported.
   /// </summary>
   TD3Actor = class(TD3AFEntityGibbable)
   strict private
@@ -44,10 +46,18 @@ type
     FPainDelay: Integer;
     FPainThreshold: Integer;
     FFinalBoss: Boolean;
+    FHead: TD3EntityPtr;
+    FAttachments: TArray<TD3EntityPtr>;
     procedure SpawnActor;
     procedure ReadSpawnState;
     procedure CheckSoundJoint;
-    procedure WarnNotSpawned;
+    procedure SpawnAttachments;
+    procedure SpawnAttachment(const AClassName: AnsiString);
+    procedure Attach(const AEntity: TD3Entity);
+    procedure SetupHead;
+    procedure SetupHeadAnimations;
+    function CurrentTime: Integer;
+    procedure Warn(const AText: string);
     procedure FinishSetup;
     procedure ShowBound(const AShow: Boolean);
   protected
@@ -58,6 +68,14 @@ type
   public
     /// <summary>idActor::Spawn (the classes above it have run)</summary>
     class procedure SpawnClass(const AInstance: TD3Class); static;
+    /// <summary>idActor::~idActor: the head and the attachments are removed, also the ones that are not bound</summary>
+    destructor Destroy; override;
+    /// <summary>The head of <c>def_head</c>; nil if there is none or it is gone</summary>
+    function GetHead: TD3AFAttachment;
+    /// <summary>The number of entities attached by <c>def_attach</c></summary>
+    function NumAttachments: Integer;
+    /// <summary>The attached entity of that place; nil if it is gone</summary>
+    function GetAttachment(const AIndex: Integer): TD3Entity;
     /// <summary>idActor::Hide: the entity and what is bound to it, the lights off</summary>
     procedure Hide; override;
     /// <summary>idActor::Show</summary>
@@ -85,14 +103,24 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Models.Anim.Animator, DelphiDoom.D3Game.Intf,
-  DelphiDoom.D3Game.Entity, DelphiDoom.D3Game.Light;
+  System.SysUtils, DelphiDoom.MathCore.Float.Conversions, DelphiDoom.Scanner.IdDict, DelphiDoom.Models.Anim.Animator,
+  DelphiDoom.Models.Anim.Types, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.Types, DelphiDoom.D3Game.AnimatedEntity,
+  DelphiDoom.D3Game.Light;
 
 const
   SScriptObjectMissing = 'Script object ''%s'' not found on entity ''%s''.';
-  SHeadNotSpawned = 'idActor: the heads (''def_head'') are not spawned';
-  SAttachmentsNotSpawned = 'idActor: the attachments (''def_attach'') are not spawned';
+  SCannotSpawnAttachment = 'Couldn''t spawn ''%s'' to attach to entity ''%s''';
+  SAttachJointNotFound = 'Joint ''%s'' not found for attaching ''%s'' on ''%s''';
+  SHeadJointNotFound = 'Joint ''%s'' not found for ''head_joint'' on ''%s''';
+  SCannotSpawnHead = 'idActor: the head class is not declared, no head on ''%s''';
   SCannotFindSoundJoint = 'idAnimated ''%s'': cannot find joint ''%s'' for sound playback';
+  SHeadClassName = 'idAFAttachment';
+  SHeadSuffix = '_head';
+  SAttachPrefix = 'def_attach';
+  SSoundPrefix = 'snd_';
+  SPoseAnim = 'ik_pose';
+  SBlinkAnim = 'blink';
+  SHeadAnim = 'def_head';
   MILLISECONDS_PER_SECOND = 1000;
   DEGREES_TO_RADIANS = Pi / 180;
 
@@ -102,21 +130,36 @@ begin
 end;
 
 procedure TD3Actor.SpawnActor;
-var
-  LTime: Integer;
 begin
   ReadSpawnState;
-  WarnNotSpawned;
+  // the parts bind to the joints in the pose of the IK
+  Animator.ClearAllAnims(CurrentTime, 0);
+  Animator.SetFrame(ANIMCHANNEL_ALL, FindAnim(SPoseAnim), 0, 0, 0);
+  SpawnAttachments;
+  SetupHead;
+  // clear the bind anim
+  Animator.ClearAllAnims(CurrentTime, 0);
+  SetupHeadAnimations;
   CheckSoundJoint;
   FFinalBoss := SpawnArgs.GetBool('finalBoss');
   FinishSetup;
-  // idActor::SetupBody: the poses of the spawn are cleared. The look ups of those poses (ik_pose, blink, def_head),
-  // which draw a random number each, are not made
-  LTime := 0;
-  if Assigned(Game) then
-    LTime := Game.GetTime;
-  Animator.ClearAllAnims(LTime, 0);
+  // idActor::SetupBody: the poses of the spawn are cleared
+  Animator.ClearAllAnims(CurrentTime, 0);
   Animator.ClearAllJoints;
+end;
+
+function TD3Actor.CurrentTime: Integer;
+begin
+  if Assigned(Game) then
+    Result := Game.GetTime
+  else
+    Result := 0;
+end;
+
+procedure TD3Actor.Warn(const AText: string);
+begin
+  if Assigned(Game) then
+    Game.Warning(AnsiString(AText));
 end;
 
 procedure TD3Actor.ReadSpawnState;
@@ -134,17 +177,147 @@ begin
   FPainThreshold := SpawnArgs.GetInt('pain_threshold');
 end;
 
-procedure TD3Actor.WarnNotSpawned;
+procedure TD3Actor.SpawnAttachments;
 var
-  LHead: AnsiString;
+  LIndex: Integer;
+  LClassNames: TArray<AnsiString>;
+  LClassName: AnsiString;
+  LPair: TIdKeyValue;
 begin
   if not Assigned(Game) then
     Exit;
-  // idActor::SetupHead and the attachments make entities and bind them to joints: none of the two is ported
-  if SpawnArgs.GetString('def_head', '', LHead) and (Length(LHead) > 0) then
-    Game.Warning(SHeadNotSpawned);
-  if SpawnArgs.MatchPrefix('def_attach') >= 0 then
-    Game.Warning(SAttachmentsNotSpawned);
+  LClassNames := nil;
+  LIndex := SpawnArgs.MatchPrefix(SAttachPrefix);
+  while LIndex >= 0 do
+  begin
+    if SpawnArgs.TryGetKeyVal(LIndex, LPair) then
+      LClassNames := LClassNames + [LPair.Value];
+    LIndex := SpawnArgs.MatchPrefix(SAttachPrefix, LIndex);
+  end;
+  for LClassName in LClassNames do
+    SpawnAttachment(LClassName);
+end;
+
+procedure TD3Actor.SpawnAttachment(const AClassName: AnsiString);
+var
+  LArgs: TIdDict;
+  LEntity: TD3Entity;
+begin
+  LArgs := TIdDict.Create;
+  try
+    LArgs.SetValue('classname', AClassName);
+    // make items non-touchable so the player can't take them out of the character's hands
+    LArgs.SetValue('no_touch', '1');
+    // don't let them drop to the floor
+    LArgs.SetValue('dropToFloor', '0');
+    // an error in the original; a warning here: the class of the attachment may be one that is not ported
+    if Game.SpawnEntityDef(LArgs, LEntity) and Assigned(LEntity) then
+      Attach(LEntity)
+    else
+      Warn(Format(SCannotSpawnAttachment, [string(AClassName), string(GetName)]));
+  finally
+    LArgs.Free;
+  end;
+end;
+
+procedure TD3Actor.Attach(const AEntity: TD3Entity);
+var
+  LJointName: AnsiString;
+  LJoint: Integer;
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+begin
+  LJointName := AEntity.SpawnArgs.GetString('joint');
+  LJoint := Animator.GetJointHandle(LJointName);
+  LOrigin.Zero;
+  LAxis := TIdMat3.Identity;
+  if not GetJointWorldTransform(LJoint, LOrigin, LAxis) then
+  begin
+    // an error in the original; here the entity is left out: the model of the actor may not have been loaded
+    Warn(Format(SAttachJointNotFound, [string(LJointName), string(AEntity.GetClassname), string(GetName)]));
+    AEntity.PostEventMS(Game.GetEvents.Remove, 0);
+    Exit;
+  end;
+  FAttachments := FAttachments + [TD3EntityPtr.Make(Game, AEntity)];
+  AEntity.SetOrigin(LOrigin + AEntity.SpawnArgs.GetVector('origin') * RenderAxis);
+  AEntity.SetAxis(TIdRotationConversions.AnglesToMat(AEntity.SpawnArgs.GetAngles('angles')) * LAxis);
+  // the entity takes the cinematic flag of the actor as it binds
+  AEntity.BindToJoint(Self, LJoint, True);
+end;
+
+procedure TD3Actor.SetupHead;
+var
+  LModel, LJointName: AnsiString;
+  LJoint, LIndex: Integer;
+  LArgs: TIdDict;
+  LHead: TD3Entity;
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+  LPair: TIdKeyValue;
+begin
+  LModel := SpawnArgs.GetString('def_head', '');
+  if (Length(LModel) = 0) or not Assigned(Game) then
+    Exit;
+  LJointName := SpawnArgs.GetString('head_joint');
+  LJoint := Animator.GetJointHandle(LJointName);
+  if LJoint = D3_INVALID_JOINT then
+  begin
+    // an error in the original: the model of the actor may not have been loaded
+    Warn(Format(SHeadJointNotFound, [string(LJointName), string(GetName)]));
+    Exit;
+  end;
+  // copy any sounds in case we have frame commands on the head
+  LArgs := TIdDict.Create;
+  try
+    LIndex := SpawnArgs.MatchPrefix(SSoundPrefix);
+    while LIndex >= 0 do
+    begin
+      if SpawnArgs.TryGetKeyVal(LIndex, LPair) then
+        LArgs.SetValue(LPair.Key, LPair.Value);
+      LIndex := SpawnArgs.MatchPrefix(SSoundPrefix, LIndex);
+    end;
+    LHead := Game.SpawnEntityClass(SHeadClassName, LArgs);
+  finally
+    LArgs.Free;
+  end;
+  if not (LHead is TD3AFAttachment) then
+  begin
+    Warn(Format(SCannotSpawnHead, [string(GetName)]));
+    Exit;
+  end;
+  LHead.SetName(GetName + SHeadSuffix);
+  // the damage groups are not ported: the damage of the head goes to its joint
+  TD3AFAttachment(LHead).SetBody(Self, LModel, LJoint);
+  FHead := TD3EntityPtr.Make(Game, LHead);
+
+  LOrigin.Zero;
+  LAxis := TIdMat3.Identity;
+  Animator.GetJointTransform(LJoint, CurrentTime, LOrigin, LAxis);
+  LHead.SetOrigin(RenderOrigin + (LOrigin + FModelOffset) * RenderAxis);
+  LHead.SetAxis(RenderAxis);
+  LHead.BindToJoint(Self, LJoint, True);
+end;
+
+procedure TD3Actor.SetupHeadAnimations;
+var
+  LHead: TD3AFAttachment;
+  LTarget: TD3AnimatedEntity;
+  LAnim: Integer;
+begin
+  LHead := GetHead;
+  if Assigned(LHead) then
+    LTarget := LHead
+  else
+    LTarget := Self;
+  // the blinking is not ported: the look up draws a number of the game as the original does
+  LTarget.FindAnim(SBlinkAnim);
+  LAnim := LTarget.FindAnim(SHeadAnim);
+  if LAnim = 0 then
+    Exit;
+  if Assigned(LHead) then
+    LHead.Animator.CycleAnim(ANIMCHANNEL_ALL, LAnim, CurrentTime, 0)
+  else
+    Animator.CycleAnim(ANIMCHANNEL_HEAD, LAnim, CurrentTime, 0);
 end;
 
 procedure TD3Actor.CheckSoundJoint;
@@ -203,15 +376,70 @@ begin
   end;
 end;
 
+destructor TD3Actor.Destroy;
+var
+  LHead: TD3AFAttachment;
+  LEntity: TD3Entity;
+  LIndex: Integer;
+begin
+  if Assigned(Game) and Assigned(Game.GetEvents) then
+  begin
+    LHead := GetHead;
+    if Assigned(LHead) then
+    begin
+      LHead.ClearBody;
+      LHead.PostEventMS(Game.GetEvents.Remove, 0);
+    end;
+    // remove any attached entities
+    for LIndex := 0 to High(FAttachments) do
+    begin
+      LEntity := FAttachments[LIndex].GetEntity(Game);
+      if Assigned(LEntity) then
+        LEntity.PostEventMS(Game.GetEvents.Remove, 0);
+    end;
+  end;
+  inherited Destroy;
+end;
+
+function TD3Actor.GetHead: TD3AFAttachment;
+begin
+  Result := nil;
+  if Assigned(Game) then
+    Result := TD3AFAttachment(FHead.GetEntity(Game));
+end;
+
+function TD3Actor.NumAttachments: Integer;
+begin
+  Result := Length(FAttachments);
+end;
+
+function TD3Actor.GetAttachment(const AIndex: Integer): TD3Entity;
+begin
+  Result := nil;
+  if Assigned(Game) and (AIndex >= 0) and (AIndex < Length(FAttachments)) then
+    Result := FAttachments[AIndex].GetEntity(Game);
+end;
+
 procedure TD3Actor.Hide;
+var
+  LHead: TD3AFAttachment;
 begin
   inherited Hide;
+  // the head also when a script has unbound it
+  LHead := GetHead;
+  if Assigned(LHead) then
+    LHead.Hide;
   ShowBound(False);
 end;
 
 procedure TD3Actor.Show;
+var
+  LHead: TD3AFAttachment;
 begin
   inherited Show;
+  LHead := GetHead;
+  if Assigned(LHead) then
+    LHead.Show;
   ShowBound(True);
 end;
 

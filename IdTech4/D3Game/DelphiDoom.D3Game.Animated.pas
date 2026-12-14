@@ -42,7 +42,6 @@ type
     FActivated: Boolean;
     FActivator: TD3EntityPtr;
     procedure SpawnAnimated;
-    function FindAnim(const AName: AnsiString): Integer;
     function RequiredAnim(const AName: AnsiString): Integer;
     procedure StartCycle(const ACycle, AIndex: Integer);
     procedure FinishStart;
@@ -116,21 +115,6 @@ begin
   AType.AddEvent(ADefinitions.Define('footstep'), LFootstep);
   AType.AddEvent(ADefinitions.Define('leftFoot'), LFootstep);
   AType.AddEvent(ADefinitions.Define('rightFoot'), LFootstep);
-end;
-
-function TD3Animated.FindAnim(const AName: AnsiString): Integer;
-var
-  LGame: ID3EntityGame;
-begin
-  LGame := Game;
-  Result := Animator.GetAnim(AName,
-    function(const AMax: Integer): Integer
-    begin
-      if Assigned(LGame) then
-        Result := LGame.RandomInt(AMax)
-      else
-        Result := 0;
-    end);
 end;
 
 function TD3Animated.RequiredAnim(const AName: AnsiString): Integer;

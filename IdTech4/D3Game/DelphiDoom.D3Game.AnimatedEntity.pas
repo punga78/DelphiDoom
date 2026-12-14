@@ -43,7 +43,6 @@ type
     FModelBounds: TGeoBounds;
     procedure CreateAnimator;
     function GameTime: Integer;
-    function IsJointTransformWorld(const AJoint: Integer; out AOffset: TIdVec3; out AAxis: TIdMat3): Boolean;
     function ReturnedJoint(const AJoint: Integer; out AOffset: TIdVec3; out AAxis: TIdMat3): Boolean;
     procedure EventSetJointPos(const AJoint, ATransform: Integer; const APos: TIdVec3);
     procedure EventSetJointAngle(const AJoint, ATransform: Integer; const AAngles: TIdVec3);
@@ -56,6 +55,10 @@ type
     procedure UpdateVisuals;
     /// <summary>idAnimatedEntity::UpdateAnimation: the frame commands of the last frame and the new bounds</summary>
     procedure UpdateAnimation;
+    /// <inheritdoc/>
+    function BeginBindPose(const AAnimName: AnsiString): Boolean; override;
+    /// <inheritdoc/>
+    procedure EndBindPose; override;
   public
     /// <summary>An animator with no model</summary>
     constructor Create(const AWorld: ID3EntityWorld; const AEventCanceller: ID3EventCanceller;
@@ -68,6 +71,17 @@ type
     procedure Think; override;
     /// <inheritdoc/>
     function HasSkeleton: Boolean; override;
+    /// <inheritdoc/>
+    function GetJointHandle(const AName: AnsiString): Integer; override;
+    /// <inheritdoc/>
+    function GetJointTransform(const AJoint, ATime: Integer; var AOrigin: TIdVec3; var AAxis: TIdMat3): Boolean; override;
+    /// <summary>
+    ///   idAnimator::GetAnim: the number of an animation of that name, 0 if none. A variant is picked with a number of
+    ///   the game (<c>gameLocal.random</c>).
+    /// </summary>
+    function FindAnim(const AName: AnsiString): Integer;
+    /// <summary>idAnimatedEntity::GetJointWorldTransform; false (outputs untouched) for no such joint</summary>
+    function GetJointWorldTransform(const AJoint: Integer; var AOrigin: TIdVec3; var AAxis: TIdMat3): Boolean;
     /// <summary>The <c>EVENT</c> lines of the joints</summary>
     class procedure DeclareEvents(const AType: TD3TypeInfo; const ADefinitions: TDoomScriptEventRegistry); static;
     /// <summary>The animator of the entity</summary>
@@ -194,6 +208,63 @@ begin
   Result := True;
 end;
 
+function TD3AnimatedEntity.GetJointHandle(const AName: AnsiString): Integer;
+begin
+  // the animator is gone while the entity is being destroyed
+  if Assigned(FAnimator) then
+    Result := FAnimator.GetJointHandle(AName)
+  else
+    Result := D3_INVALID_JOINT;
+end;
+
+function TD3AnimatedEntity.GetJointTransform(const AJoint, ATime: Integer; var AOrigin: TIdVec3;
+  var AAxis: TIdMat3): Boolean;
+var
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
+begin
+  Result := Assigned(FAnimator) and FAnimator.GetJointTransform(AJoint, ATime, LOrigin, LAxis);
+  if Result then
+  begin
+    AOrigin := LOrigin;
+    AAxis := LAxis;
+  end;
+end;
+
+function TD3AnimatedEntity.FindAnim(const AName: AnsiString): Integer;
+var
+  LGame: ID3EntityGame;
+begin
+  LGame := Game;
+  Result := FAnimator.GetAnim(AName,
+    function(const AMax: Integer): Integer
+    begin
+      if Assigned(LGame) then
+        Result := LGame.RandomInt(AMax)
+      else
+        Result := 0;
+    end);
+end;
+
+function TD3AnimatedEntity.BeginBindPose(const AAnimName: AnsiString): Boolean;
+var
+  LAnim: Integer;
+begin
+  LAnim := FindAnim(AAnimName);
+  Result := LAnim <> 0;
+  if not Result then
+    Exit;
+  // make sure the render origin has been set
+  UpdateModelTransform;
+  FAnimator.CreateFrame(GameTime, True);
+  FAnimator.CreateAnimFrame(LAnim, 0);
+end;
+
+procedure TD3AnimatedEntity.EndBindPose;
+begin
+  FAnimator.ForceUpdate;
+end;
+
 procedure TD3AnimatedEntity.Think;
 begin
   RunPhysics;
@@ -201,15 +272,15 @@ begin
   Present;
 end;
 
-function TD3AnimatedEntity.IsJointTransformWorld(const AJoint: Integer; out AOffset: TIdVec3;
-  out AAxis: TIdMat3): Boolean;
+function TD3AnimatedEntity.GetJointWorldTransform(const AJoint: Integer; var AOrigin: TIdVec3;
+  var AAxis: TIdMat3): Boolean;
 begin
-  Result := FAnimator.GetJointTransform(AJoint, GameTime, AOffset, AAxis);
+  Result := GetJointTransform(AJoint, GameTime, AOrigin, AAxis);
   if not Result then
     Exit;
-  // idAnimatedEntity::GetJointWorldTransform: ConvertLocalToWorldTransform
+  // ConvertLocalToWorldTransform
   UpdateModelTransform;
-  AOffset := RenderOrigin + AOffset * RenderAxis;
+  AOrigin := RenderOrigin + AOrigin * RenderAxis;
   AAxis := AAxis * RenderAxis;
 end;
 
@@ -217,7 +288,7 @@ function TD3AnimatedEntity.ReturnedJoint(const AJoint: Integer; out AOffset: TId
 begin
   AOffset.Zero;
   AAxis := TIdMat3.Identity;
-  Result := IsJointTransformWorld(AJoint, AOffset, AAxis);
+  Result := GetJointWorldTransform(AJoint, AOffset, AAxis);
   if (not Result) and Assigned(Game) then
     Game.Warning(AnsiString(Format(SJointRange, [AJoint, string(GetName)])));
 end;

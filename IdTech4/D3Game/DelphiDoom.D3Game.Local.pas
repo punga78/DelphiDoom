@@ -248,6 +248,8 @@ type
     function RandomPrefix(const ASpawnArgs: TIdDict; const APrefix: AnsiString): AnsiString;
     /// <summary>gameLocal.entities[ number ]</summary>
     function GetEntityByNumber(const ANumber: Integer): TD3Entity;
+    /// <summary>idGameLocal::SpawnEntityType of the class of that name; nil if the class is not declared</summary>
+    function SpawnEntityClass(const AClassName: AnsiString; const AArgs: TIdDict): TD3Entity;
     /// <summary>gameLocal.spawnedEntities</summary>
     function GetSpawnedEntities: TIdLinkList<TD3Entity>;
     /// <summary>Where the entities post events; may be nil</summary>
@@ -610,7 +612,22 @@ end;
 
 function TD3GameLocal.GetEntityByNumber(const ANumber: Integer): TD3Entity;
 begin
-  Result := GetEntity(ANumber);
+  // while the game is being freed the entities stay in the table after they are gone
+  if FDisposing then
+    Result := nil
+  else
+    Result := GetEntity(ANumber);
+end;
+
+function TD3GameLocal.SpawnEntityClass(const AClassName: AnsiString; const AArgs: TIdDict): TD3Entity;
+var
+  LClass: TD3TypeInfo;
+begin
+  LClass := FClasses.GetClass(AClassName);
+  if Assigned(LClass) then
+    Result := SpawnEntityType(LClass, AArgs)
+  else
+    Result := nil;
 end;
 
 function TD3GameLocal.GetSpawnedEntities: TIdLinkList<TD3Entity>;
