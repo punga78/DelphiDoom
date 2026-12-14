@@ -240,7 +240,7 @@ begin
   scale := AVisSprite.scale / FRACUNIT;
   y1 := viewwindowy + centery - round((AVisSprite.texturemid / FRACUNIT) * scale);
   y2 := y1 + round(gltexture.realtexheight * scale) + 1;
-  light := gld_CalcLightLevel(ALightLevel);
+  light := TGlRenderRoutines.gld_CalcLightLevel(ALightLevel);
 
 // JVAL??  viewplayer.mo.renderstyle = mrs_translucent
   if viewplayer.mo.flags and MF_SHADOW <> 0 then
@@ -255,12 +255,12 @@ begin
     if (viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
        (viewplayer.mo.renderstyle = mrs_translucent) then
     begin
-      gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
+      TGlRenderRoutines.gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
       restoreblend := true;
     end
     else
     begin
-      gld_StaticLight(light);
+      TGlRenderRoutines.gld_StaticLight(light);
       restoreblend := false;
     end;
   end;

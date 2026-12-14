@@ -532,9 +532,9 @@ begin
 
 {$IFDEF OPENGL}
 {$IFDEF HEXEN}
-  gld_DrawBackground('F_022');
+  TGlRenderRoutines.gld_DrawBackground('F_022');
 {$ELSE}
-  gld_DrawBackground(name);
+  TGlRenderRoutines.gld_DrawBackground(name);
 {$ENDIF}
 {$ELSE}
 {$IF DEFINED(HERETIC)}

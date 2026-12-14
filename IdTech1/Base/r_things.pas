@@ -1868,7 +1868,7 @@ begin
 {$ENDIF}
 
 {$IFDEF OPENGL}
-  gld_AddSprite(vis); // JVAL: OPENGL
+  TGlRenderRoutines.gld_AddSprite(vis); // JVAL: OPENGL
 {$ENDIF}
 end;
 
@@ -2139,7 +2139,7 @@ begin
 
   vis.infoscale := FRACUNIT;
 {$IFDEF OPENGL}
-  gld_DrawWeapon(lump, vis, lightlevel); // JVAL OPENGL
+  TGlRenderRoutines.gld_DrawWeapon(lump, vis, lightlevel); // JVAL OPENGL
 {$ELSE}
   R_DrawVisSprite(vis, true); // JVAL OPENGL
 {$ENDIF}

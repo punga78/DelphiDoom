@@ -92,7 +92,7 @@ begin
 
   glColor4f(1.0, 1.0, 1.0, 1.0);
 
-  gld_DrawNumPatch(AItem.X1, AItem.Y1, AItem.Lump, 0, VPT_NOUNLOAD, SCREENWIDTH / 320, SCREENHEIGHT / 200);
+  TGlRenderRoutines.gld_DrawNumPatch(AItem.X1, AItem.Y1, AItem.Lump, 0, VPT_NOUNLOAD, SCREENWIDTH / 320, SCREENHEIGHT / 200);
 
   glDisable(GL_TEXTURE_2D);
 end;

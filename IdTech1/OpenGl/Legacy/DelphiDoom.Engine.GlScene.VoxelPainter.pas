@@ -96,20 +96,20 @@ begin
   begin
     if ASprite.flags and GLS_TRANSPARENT <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       LRestoreBlend := True;
     end
     else if ASprite.flags and GLS_ADDITIVE <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
       LRestoreBlend := True;
     end
     else if ASprite.flags and GLS_SUBTRACTIVE <> 0 then
     begin
-      gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
+      TGlRenderRoutines.gld_StaticLightAlpha(ASprite.light, ASprite.alpha);
       glAlphaFunc(GL_GEQUAL, 0.01);
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
       glBlendEquation(GL_FUNC_REVERSE_SUBTRACT);
@@ -117,7 +117,7 @@ begin
       LRestoreEquation := True;
     end
     else
-      gld_StaticLight(ASprite.light);
+      TGlRenderRoutines.gld_StaticLight(ASprite.light);
   end;
 
   last_gltexture := nil;

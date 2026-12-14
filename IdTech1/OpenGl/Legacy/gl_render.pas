@@ -24,9 +24,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_render;
+
+{$I Doom32.inc}
 
 interface
 
@@ -196,20 +196,6 @@ procedure gld_ConfigureSceneFrame(const AFrame: TEngineGlSceneFrame);
 
 //==============================================================================
 //
-// gld_CalcLightLevel
-//
-//==============================================================================
-function gld_CalcLightLevel(lightlevel: integer): float;
-
-//==============================================================================
-//
-// gld_StaticLightAlpha
-//
-//==============================================================================
-procedure gld_StaticLightAlpha(light: float; alpha: float);
-
-//==============================================================================
-//
 // gld_ConfigureSpriteCollector
 //
 // The class that collects the sprites of a frame (gld_AddSprite): gl_render owns it from then on.
@@ -240,15 +226,6 @@ procedure gld_ConfigureSectorPreprocessor(const APreprocessor: IGlSectorPreproce
 
 //==============================================================================
 //
-// gld_AddFlatLoop
-//
-// A polygon of a flat from the carver (called by the sink of the engine)
-//
-//==============================================================================
-procedure gld_AddFlatLoop(const sectorid: integer; const points: PGlFixedPoint; const count: integer);
-
-//==============================================================================
-//
 // gld_ConfigureDynamicLights
 //
 // The lights of the level (IdTech1\DynLights): gld_Init reads the lumps, R_ShutDownOpenGL
@@ -272,143 +249,64 @@ var
 
 //==============================================================================
 //
-// gld_DrawBackground
-//
-//==============================================================================
-procedure gld_DrawBackground(const name: string);
-
-//==============================================================================
-//
-// gld_DrawBackgroundFrame
-//
-//==============================================================================
-procedure gld_DrawBackgroundFrame;
-
-//==============================================================================
-//
-// gld_Finish
-//
-//==============================================================================
-procedure gld_Finish;
-
-//==============================================================================
-//
-// gld_AddSprite
-//
-//==============================================================================
-procedure gld_AddSprite(vspr: Pvissprite_t);
-
-//==============================================================================
-//
-// gld_AddWall
-//
-//==============================================================================
-procedure gld_AddWall(seg: Pseg_t; const ispolyobj: boolean = false; const ssec: Psector_t = nil);
-
-//==============================================================================
-//
-// gld_StartDrawScene
-//
-//==============================================================================
-procedure gld_StartDrawScene;
-
-//==============================================================================
-//
-// gld_DrawScene
-//
-//==============================================================================
-procedure gld_DrawScene(player: Pplayer_t);
-
-//==============================================================================
-//
-// gld_EndDrawScene
-//
-//==============================================================================
-procedure gld_EndDrawScene;
-
-//==============================================================================
-//
-// gld_AddPlane
-//
-//==============================================================================
-procedure gld_AddPlane(subsectornum: integer; floor, ceiling: Pvisplane_t);
-
-//==============================================================================
-//
-// gld_PreprocessLevel
-//
-//==============================================================================
-procedure gld_PreprocessLevel;
-
-//==============================================================================
-//
-// gld_DrawWeapon
-//
-//==============================================================================
-procedure gld_DrawWeapon(weaponlump: integer; vis: Pvissprite_t; lightlevel: integer);
-
-//==============================================================================
-//
-// gld_Init
-//
-//==============================================================================
-procedure gld_Init(width, height: integer);
-
-//==============================================================================
-//
-// gld_SetPalette
-//
-//==============================================================================
-procedure gld_SetPalette(palette: integer);
-
-//==============================================================================
-//
-// gld_DrawNumPatch
-//
-//==============================================================================
-procedure gld_DrawNumPatch(x, y: integer; lump: integer; cm: integer; flags: integer;
-  const zoomx: float = 1.0; const zoomy: float = 1.0);
-
-//==============================================================================
-//
-// gld_Enable2D
-//
-//==============================================================================
-procedure gld_Enable2D;
-
-//==============================================================================
-//
-// gld_Disable2D
-//
-//==============================================================================
-procedure gld_Disable2D;
-
-//==============================================================================
-//
-// gld_StaticLight
-//
-//==============================================================================
-procedure gld_StaticLight(light: float);
-
-//==============================================================================
-//
-// gld_CleanMemory
-//
-//==============================================================================
-procedure gld_CleanMemory;
-
-//==============================================================================
-//
-// R_ShutDownOpenGL
-//
-//==============================================================================
-procedure R_ShutDownOpenGL;
-
-//==============================================================================
-//
 // gld_DrawLine
 //
 //==============================================================================
+
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlRenderRoutines = class sealed
+  public
+    /// <summary>Light of the renderer for a light level of the map</summary>
+    class function gld_CalcLightLevel(ALightlevel: integer): float; static;
+    /// <summary>Sets the colour of a light with transparency</summary>
+    class procedure gld_StaticLightAlpha(ALight: float; AAlpha: float); static;
+    /// <summary>Adds a polygon of a subsector to the flat of its sector</summary>
+    class procedure gld_AddFlatLoop(const ASectorid: integer; const APoints: PGlFixedPoint; const ACount: integer); static;
+    /// <summary>Fills the screen with a flat</summary>
+    class procedure gld_DrawBackground(const AName: string); static;
+    /// <summary>Draws a part of the screen with a flat</summary>
+    class procedure gld_DrawBackgroundFrame; static;
+    /// <summary>Ends the drawing of the frame and shows it</summary>
+    class procedure gld_Finish; static;
+    /// <summary>Adds a sprite to the scene of the frame</summary>
+    class procedure gld_AddSprite(AVspr: Pvissprite_t); static;
+    /// <summary>Adds the walls of a seg to the scene of the frame</summary>
+    class procedure gld_AddWall(ASeg: Pseg_t; const AIspolyobj: boolean = false; const ASsec: Psector_t = nil); static;
+    /// <summary>Prepares OpenGL for the scene of the frame</summary>
+    class procedure gld_StartDrawScene; static;
+    /// <summary>Draws the walls, flats and sprites of the frame</summary>
+    class procedure gld_DrawScene(APlayer: Pplayer_t); static;
+    /// <summary>Ends the drawing of the scene</summary>
+    class procedure gld_EndDrawScene; static;
+    /// <summary>Adds the floor and the ceiling of a subsector to the scene of the frame</summary>
+    class procedure gld_AddPlane(ASubsectornum: integer; AFloor, ACeiling: Pvisplane_t); static;
+    /// <summary>Builds the geometry of the renderer for the loaded level</summary>
+    class procedure gld_PreprocessLevel; static;
+    /// <summary>Draws the weapon of the player</summary>
+    class procedure gld_DrawWeapon(AWeaponlump: integer; AVis: Pvissprite_t; ALightlevel: integer); static;
+    /// <summary>Initializes the OpenGL renderer</summary>
+    class procedure gld_Init(AWidth, AHeight: integer); static;
+    /// <summary>Applies a game palette as colour tint</summary>
+    class procedure gld_SetPalette(APalette: integer); static;
+    /// <summary>Draws a patch given by its lump number</summary>
+    class procedure gld_DrawNumPatch(AX, AY: integer; ALump: integer; ACm: integer; AFlags: integer;
+      const AZoomx: float = 1.0; const AZoomy: float = 1.0); static;
+    /// <summary>Starts the drawing in screen coordinates</summary>
+    class procedure gld_Enable2D; static;
+    /// <summary>Ends the drawing in screen coordinates</summary>
+    class procedure gld_Disable2D; static;
+    /// <summary>Sets the colour of a light</summary>
+    class procedure gld_StaticLight(ALight: float); static;
+    /// <summary>Releases what belongs to the level</summary>
+    class procedure gld_CleanMemory; static;
+    /// <summary>Shuts the OpenGL renderer down</summary>
+    class procedure R_ShutDownOpenGL; static;
+  end;
+
 
 implementation
 
@@ -683,9 +581,9 @@ const
 // gld_CalcLightLevel
 //
 //==============================================================================
-function gld_CalcLightLevel(lightlevel: integer): float;
+class function TGlRenderRoutines.gld_CalcLightLevel(ALightlevel: integer): float;
 begin
-  result := TGlSceneLight.Level(@gl_lighttable, usegamma, lightlevel);
+  result := TGlSceneLight.Level(@gl_lighttable, usegamma, ALightlevel);
 end;
 
 //==============================================================================
@@ -693,12 +591,12 @@ end;
 // gld_StaticLightAlpha
 //
 //==============================================================================
-procedure gld_StaticLightAlpha(light: float; alpha: float);
+class procedure TGlRenderRoutines.gld_StaticLightAlpha(ALight: float; AAlpha: float);
 begin
   if TGameSession.Players[displayplayer].fixedcolormap <> 0 then
-    glColor4f(1.0, 1.0, 1.0, alpha)
+    glColor4f(1.0, 1.0, 1.0, AAlpha)
   else
-    glColor4f(light, light, light, alpha);
+    glColor4f(ALight, ALight, ALight, AAlpha);
 end;
 
 //==============================================================================
@@ -706,12 +604,12 @@ end;
 // gld_StaticLight
 //
 //==============================================================================
-procedure gld_StaticLight(light: float);
+class procedure TGlRenderRoutines.gld_StaticLight(ALight: float);
 begin
   if TGameSession.Players[displayplayer].fixedcolormap <> 0 then
     glColor4f(1.0, 1.0, 1.0, 1.0)
   else
-    glColor4f(light, light, light, 1.0);
+    glColor4f(ALight, ALight, ALight, 1.0);
 end;
 
 //==============================================================================
@@ -719,11 +617,11 @@ end;
 // gld_Init
 //
 //==============================================================================
-procedure gld_Init(width, height: integer);
+class procedure TGlRenderRoutines.gld_Init(AWidth, AHeight: integer);
 begin
-  if gld_initializer = nil then
+  if not Assigned(gld_initializer) then
     I_Error('gld_Init(): the initializer is not configured (ComposeEngine was not called)');
-  gld_initializer.Initialize(width, height, gl_dynlights);
+  gld_initializer.Initialize(AWidth, AHeight, gl_dynlights);
 end;
 
 //==============================================================================
@@ -731,10 +629,10 @@ end;
 // gld_DrawNumPatch
 //
 //==============================================================================
-procedure gld_DrawNumPatch(x, y: integer; lump: integer; cm: integer; flags: integer;
-  const zoomx: float = 1.0; const zoomy: float = 1.0);
+class procedure TGlRenderRoutines.gld_DrawNumPatch(AX, AY: integer; ALump: integer; ACm: integer; AFlags: integer;
+  const AZoomx: float = 1.0; const AZoomy: float = 1.0);
 begin
-  TEngineGlHudPainter.DrawNumPatch(x, y, lump, cm, flags, zoomx, zoomy);
+  TEngineGlHudPainter.DrawNumPatch(AX, AY, ALump, ACm, AFlags, AZoomx, AZoomy);
 end;
 
 //==============================================================================
@@ -742,9 +640,9 @@ end;
 // gld_DrawBackground
 //
 //==============================================================================
-procedure gld_DrawBackground(const name: string);
+class procedure TGlRenderRoutines.gld_DrawBackground(const AName: string);
 begin
-  TEngineGlHudPainter.DrawBackground(name);
+  TEngineGlHudPainter.DrawBackground(AName);
 end;
 
 //==============================================================================
@@ -752,7 +650,7 @@ end;
 // gld_DrawBackgroundFrame
 //
 //==============================================================================
-procedure gld_DrawBackgroundFrame;
+class procedure TGlRenderRoutines.gld_DrawBackgroundFrame;
 begin
   TEngineGlHudPainter.DrawBackgroundFrame;
 end;
@@ -762,9 +660,9 @@ end;
 // gld_DrawWeapon
 //
 //==============================================================================
-procedure gld_DrawWeapon(weaponlump: integer; vis: Pvissprite_t; lightlevel: integer);
+class procedure TGlRenderRoutines.gld_DrawWeapon(AWeaponlump: integer; AVis: Pvissprite_t; ALightlevel: integer);
 begin
-  TEngineGlHudPainter.DrawWeapon(weaponlump, vis, lightlevel);
+  TEngineGlHudPainter.DrawWeapon(AWeaponlump, AVis, ALightlevel);
 end;
 var
   last_palette: integer = 0;
@@ -774,41 +672,41 @@ var
 // gld_SetPalette
 //
 //==============================================================================
-procedure gld_SetPalette(palette: integer);
+class procedure TGlRenderRoutines.gld_SetPalette(APalette: integer);
 var
-  playpal: PByteArray;
-  plpal: PByteArray;
-  pal: array[0..GL_SHARED_PALETTE_BYTES - 1] of byte;
-  tint: TGlScenePaletteTint;
+  LPlaypal: PByteArray;
+  LPlpal: PByteArray;
+  LPal: array[0..GL_SHARED_PALETTE_BYTES - 1] of byte;
+  LTint: TGlScenePaletteTint;
 begin
   extra_red := 0.0;
   extra_green := 0.0;
   extra_blue := 0.0;
   extra_alpha := 0.0;
-  if palette < 0 then
-    palette := last_palette;
-  last_palette := palette;
+  if APalette < 0 then
+    APalette := last_palette;
+  last_palette := APalette;
   if gl_shared_texture_palette then
   begin
 
-    playpal := V_ReadPalette(PU_STATIC);
-    plpal := @playpal[768];
-    TGlSceneSharedPalette.Build(System.PByte(plpal), System.PByte(fixedcolormap), transparent_pal_index,
-      System.PByte(@pal));
+    LPlaypal := V_ReadPalette(PU_STATIC);
+    LPlpal := @LPlaypal[768];
+    TGlSceneSharedPalette.Build(System.PByte(LPlpal), System.PByte(fixedcolormap), transparent_pal_index,
+      System.PByte(@LPal));
 
-    Z_ChangeTag(playpal, PU_CACHE);
-    gld_ColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @pal);
+    Z_ChangeTag(LPlaypal, PU_CACHE);
+    gld_ColorTableEXT(GL_SHARED_TEXTURE_PALETTE_EXT, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, @LPal);
   end
   else
   begin
-    tint := TGlScenePaletteTints.Compute(palette,
+    LTint := TGlScenePaletteTints.Compute(APalette,
 {$IFDEF HEXEN}True
 {$ELSE}False
 {$ENDIF});
-    extra_red := tint.Red;
-    extra_green := tint.Green;
-    extra_blue := tint.Blue;
-    extra_alpha := tint.Alpha;
+    extra_red := LTint.Red;
+    extra_green := LTint.Green;
+    extra_blue := LTint.Blue;
+    extra_alpha := LTint.Alpha;
   end;
 end;
 
@@ -817,7 +715,7 @@ end;
 // gld_Enable2D
 //
 //==============================================================================
-procedure gld_Enable2D;
+class procedure TGlRenderRoutines.gld_Enable2D;
 begin
   TEngineGl2dMode.Enable;
 end;
@@ -827,7 +725,7 @@ end;
 // gld_Disable2D
 //
 //==============================================================================
-procedure gld_Disable2D;
+class procedure TGlRenderRoutines.gld_Disable2D;
 begin
   TEngineGl2dMode.Disable;
 end;
@@ -837,7 +735,7 @@ end;
 // gld_Finish
 //
 //==============================================================================
-procedure gld_Finish;
+class procedure TGlRenderRoutines.gld_Finish;
 begin
   TEngineGl2dMode.Finish;
 end;
@@ -1086,9 +984,9 @@ end;
 // loops of its sector. The points of the carver are in fixed point.
 //
 //==============================================================================
-procedure gld_AddFlatLoop(const sectorid: integer; const points: PGlFixedPoint; const count: integer);
+class procedure TGlRenderRoutines.gld_AddFlatLoop(const ASectorid: integer; const APoints: PGlFixedPoint; const ACount: integer);
 begin
-  gld_levelpreprocessor.AddFlatLoop(sectorid, points, count);
+  gld_levelpreprocessor.AddFlatLoop(ASectorid, APoints, ACount);
 end;
 
 var
@@ -1124,7 +1022,7 @@ end;
 // gld_StartDrawScene
 //
 //==============================================================================
-procedure gld_StartDrawScene;
+class procedure TGlRenderRoutines.gld_StartDrawScene;
 begin
   gld_sceneframe.Start;
 end;
@@ -1134,7 +1032,7 @@ end;
 // gld_EndDrawScene
 //
 //==============================================================================
-procedure gld_EndDrawScene;
+class procedure TGlRenderRoutines.gld_EndDrawScene;
 begin
   gld_sceneframe.Finish;
 end;
@@ -1144,9 +1042,9 @@ end;
 // gld_AddWall
 //
 //==============================================================================
-procedure gld_AddWall(seg: Pseg_t; const ispolyobj: boolean = false; const ssec: Psector_t = nil);
+class procedure TGlRenderRoutines.gld_AddWall(ASeg: Pseg_t; const AIspolyobj: boolean = false; const ASsec: Psector_t = nil);
 begin
-  gld_walls.Add(seg, ispolyobj, ssec);
+  gld_walls.Add(ASeg, AIspolyobj, ASsec);
 end;
 
 //==============================================================================
@@ -1154,9 +1052,9 @@ end;
 // gld_AddPlane
 //
 //==============================================================================
-procedure gld_AddPlane(subsectornum: integer; floor, ceiling: Pvisplane_t);
+class procedure TGlRenderRoutines.gld_AddPlane(ASubsectornum: integer; AFloor, ACeiling: Pvisplane_t);
 begin
-  gld_flats.AddPlane(subsectornum, floor, ceiling);
+  gld_flats.AddPlane(ASubsectornum, AFloor, ACeiling);
 end;
 
 (*****************
@@ -1170,9 +1068,9 @@ end;
 // gld_AddSprite
 //
 //==============================================================================
-procedure gld_AddSprite(vspr: Pvissprite_t);
+class procedure TGlRenderRoutines.gld_AddSprite(AVspr: Pvissprite_t);
 begin
-  gld_sprites.Add(vspr);
+  gld_sprites.Add(AVspr);
 end;
 
 (*****************
@@ -1186,7 +1084,7 @@ end;
 // gld_DrawScene
 //
 //==============================================================================
-procedure gld_DrawScene(player: Pplayer_t);
+class procedure TGlRenderRoutines.gld_DrawScene(APlayer: Pplayer_t);
 begin
   gld_scenedrawer.Draw(gld_sceneframe.Pitch);
 end;
@@ -1196,32 +1094,32 @@ end;
 // gld_PreprocessLevel
 //
 //==============================================================================
-procedure gld_PreprocessLevel;
+class procedure TGlRenderRoutines.gld_PreprocessLevel;
 begin
-  if gld_drawlist = nil then
+  if not Assigned(gld_drawlist) then
     I_Error('gld_PreprocessLevel(): the draw list is not configured (ComposeEngine was not called)');
-  if gld_flats = nil then
+  if not Assigned(gld_flats) then
     I_Error('gld_PreprocessLevel(): the flat collector is not configured (ComposeEngine was not called)');
-  if gld_walls = nil then
+  if not Assigned(gld_walls) then
     I_Error('gld_PreprocessLevel(): the wall collector is not configured (ComposeEngine was not called)');
-  if gld_sprites = nil then
+  if not Assigned(gld_sprites) then
     I_Error('gld_PreprocessLevel(): the sprite collector is not configured (ComposeEngine was not called)');
-  if gld_wallpainter = nil then
+  if not Assigned(gld_wallpainter) then
     I_Error('gld_PreprocessLevel(): the wall painter is not configured (ComposeEngine was not called)');
-  if gld_flatpainter = nil then
+  if not Assigned(gld_flatpainter) then
     I_Error('gld_PreprocessLevel(): the flat painter is not configured (ComposeEngine was not called)');
-  if gld_spritepainter = nil then
+  if not Assigned(gld_spritepainter) then
     I_Error('gld_PreprocessLevel(): the sprite painter is not configured (ComposeEngine was not called)');
-  if gld_lightsorter = nil then
+  if not Assigned(gld_lightsorter) then
     I_Error('gld_PreprocessLevel(): the light sorter is not configured (ComposeEngine was not called)');
-  if gld_lightpainter = nil then
+  if not Assigned(gld_lightpainter) then
     I_Error('gld_PreprocessLevel(): the light painter is not configured (ComposeEngine was not called)');
-  if gld_scenedrawer = nil then
+  if not Assigned(gld_scenedrawer) then
     I_Error('gld_PreprocessLevel(): the scene drawer is not configured (ComposeEngine was not called)');
-  if gld_sceneframe = nil then
+  if not Assigned(gld_sceneframe) then
     I_Error('gld_PreprocessLevel(): the scene frame is not configured (ComposeEngine was not called)');
 
-  if gld_levelpreprocessor = nil then
+  if not Assigned(gld_levelpreprocessor) then
     I_Error('gld_PreprocessLevel(): the level preprocessor is not configured (ComposeEngine was not called)');
 
   gld_levelpreprocessor.Preprocess(gld_flatcarver, gld_sectorpreprocessor);
@@ -1232,7 +1130,7 @@ end;
 // gld_CleanMemory
 //
 //==============================================================================
-procedure gld_CleanMemory;
+class procedure TGlRenderRoutines.gld_CleanMemory;
 begin
   TEngineGlShutdown.CleanMemory;
 end;
@@ -1242,7 +1140,7 @@ end;
 // R_ShutDownOpenGL
 //
 //==============================================================================
-procedure R_ShutDownOpenGL;
+class procedure TGlRenderRoutines.R_ShutDownOpenGL;
 begin
   TEngineGlShutdown.ShutDown(gl_dynlights);
 end;

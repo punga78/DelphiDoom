@@ -816,9 +816,9 @@ begin
   end;
 
 {$IFDEF HEXEN}
-  gld_AddWall(line, false, nil); // JVAL OPENGL
+  TGlRenderRoutines.gld_AddWall(line, false, nil); // JVAL OPENGL
 {$ELSE}
-  gld_AddWall(line); // JVAL OPENGL
+  TGlRenderRoutines.gld_AddWall(line); // JVAL OPENGL
 {$ENDIF}
 {$ELSE}
 
@@ -1511,7 +1511,7 @@ begin
     begin
 {$IFDEF OPENGL}
       if not polySeg^.miniseg then
-        gld_AddWall(polySeg^, true, frontsector);
+        TGlRenderRoutines.gld_AddWall(polySeg^, true, frontsector);
 {$ELSE}
       if not polySeg^.miniseg then
         R_AddLine(polySeg^);
@@ -1532,9 +1532,9 @@ begin
       begin
         if line.linedef.flags and ML_TWOSIDED = 0 then
 {$IFDEF HEXEN}
-          gld_AddWall(line, false, nil)
+          TGlRenderRoutines.gld_AddWall(line, false, nil)
 {$ELSE}
-          gld_AddWall(line)
+          TGlRenderRoutines.gld_AddWall(line)
 {$ENDIF}
         else
           R_AddLine(line);
@@ -1559,7 +1559,7 @@ begin
   if ceilingplane <> nil then
     TRendererPlane.R_CalcPlaneOffsets(ceilingplane);
 {$ENDIF}
-  gld_AddPlane(num, floorplane, ceilingplane); // JVAL OPENGL
+  TGlRenderRoutines.gld_AddPlane(num, floorplane, ceilingplane); // JVAL OPENGL
 {$ELSE}
   while count <> 0 do
   begin

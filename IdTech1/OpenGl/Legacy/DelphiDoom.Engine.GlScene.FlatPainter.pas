@@ -177,7 +177,7 @@ begin
     TGlTextureRoutines.gld_BindFlat(AFlat.gltexture, TTickState.LevelTime and 31)
   else
     TGlTextureRoutines.gld_BindFlat(AFlat.gltexture, -1);
-  gld_StaticLight(AFlat.light);
+  TGlRenderRoutines.gld_StaticLight(AFlat.light);
   glMatrixMode(GL_MODELVIEW);
   glPushMatrix;
   LFloorZ := AFlat.z;

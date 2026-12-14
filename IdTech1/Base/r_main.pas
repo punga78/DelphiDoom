@@ -2236,7 +2236,7 @@ begin
 {$ENDIF}
 {$IFDEF OPENGL}
   printf(#13#10 + 'R_ShutDownOpenGL');
-  R_ShutDownOpenGL;
+  TGlRenderRoutines.R_ShutDownOpenGL;
 {$ENDIF}
   printf(#13#10);
 end;
@@ -2731,7 +2731,7 @@ begin
   TRendererThings.R_ClearSprites;
 
 {$IFDEF OPENGL}
-  gld_StartDrawScene; // JVAL OPENGL
+  TGlRenderRoutines.gld_StartDrawScene; // JVAL OPENGL
 {$ENDIF}
 
   // check for new console commands.
@@ -2750,11 +2750,11 @@ begin
   R_NetGame.Update;
 
 {$IFDEF OPENGL}
-  gld_DrawScene(APlayer);
+  TGlRenderRoutines.gld_DrawScene(APlayer);
 
   R_NetGame.Update;
 
-  gld_EndDrawScene;
+  TGlRenderRoutines.gld_EndDrawScene;
 
 {$ELSE}
   TRendererSegs2.R_SetUpDrawSegLists;

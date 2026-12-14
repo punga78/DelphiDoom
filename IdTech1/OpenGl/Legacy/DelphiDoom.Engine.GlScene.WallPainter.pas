@@ -154,7 +154,7 @@ begin
       glVertex3f(FPoints[3].x, AWall.ymid, FPoints[3].z);
     glEnd;
 
-    gld_StaticLightAlpha(AWall.light2, AWall.alpha);
+    TGlRenderRoutines.gld_StaticLightAlpha(AWall.light2, AWall.alpha);
 
     glBegin(GL_TRIANGLE_STRIP);
       glTexCoord2f(FPoints[0].u, LMiddleV);
@@ -332,11 +332,11 @@ var
 begin
   if AWall.glseg.backsector <> nil then
   begin
-    LLight := gld_CalcLightLevel(AWall.glseg.backsector.lightlevel + (extralight shr 5));
-    gld_StaticLightAlpha(LLight, AWall.alpha);
+    LLight := TGlRenderRoutines.gld_CalcLightLevel(AWall.glseg.backsector.lightlevel + (extralight shr 5));
+    TGlRenderRoutines.gld_StaticLightAlpha(LLight, AWall.alpha);
   end
   else
-    gld_StaticLightAlpha(AWall.light, AWall.alpha);
+    TGlRenderRoutines.gld_StaticLightAlpha(AWall.light, AWall.alpha);
 end;
 
 class procedure TEngineGlSceneWallPainter.DrawTriangleStrip(const ACoords: PStripCoords);
@@ -415,7 +415,7 @@ begin
   end
   else
   begin
-    gld_StaticLightAlpha(AWall.light, AWall.alpha);
+    TGlRenderRoutines.gld_StaticLightAlpha(AWall.light, AWall.alpha);
     LSeg := AWall.glseg;
 
     if AWall.blend then
@@ -568,7 +568,7 @@ begin
 
         WhiteFogSecond(AWall); // JVAL: Mars fog sectors
 
-        gld_StaticLightAlpha(AWall.light2, AWall.alpha);
+        TGlRenderRoutines.gld_StaticLightAlpha(AWall.light2, AWall.alpha);
 
         glBegin(GL_TRIANGLE_STRIP);
           glTexCoord2f(AWall.ul, LMiddleV);

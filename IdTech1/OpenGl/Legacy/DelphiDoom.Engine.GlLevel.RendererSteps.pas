@@ -105,7 +105,7 @@ end;
 
 procedure TEngineGlLevelRendererSteps.ReleaseLevel;
 begin
-  gld_CleanMemory; // JVAL OPENGL
+  TGlRenderRoutines.gld_CleanMemory; // JVAL OPENGL
 end;
 
 function TEngineGlLevelRendererSteps.FindOwnNodes(AMapLump: Integer): Boolean;
@@ -189,7 +189,7 @@ procedure TEngineGlLevelRendererSteps.PreprocessLevel;
 begin
   if FGame.IsDeveloperMode then
     printf('gld_PreprocessLevel()'#13#10);
-  gld_PreprocessLevel; // JVAL OPENGL
+  TGlRenderRoutines.gld_PreprocessLevel; // JVAL OPENGL
 end;
 
 end.

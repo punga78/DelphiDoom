@@ -170,7 +170,7 @@ var
 begin
   if gl_shared_texture_palette then
     glEnable(GL_SHARED_TEXTURE_PALETTE_EXT);
-  gld_SetPalette(-1);
+  TGlRenderRoutines.gld_SetPalette(-1);
 
   FVSync.Update;
 
@@ -273,7 +273,7 @@ begin
   if FScissorOn then
     glDisable(GL_SCISSOR_TEST);
 
-  gld_DrawBackgroundFrame;
+  TGlRenderRoutines.gld_DrawBackgroundFrame;
 
   if FScissorOn then
     glEnable(GL_SCISSOR_TEST);

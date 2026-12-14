@@ -27,6 +27,17 @@ function gld_CalcLightLevel(lightlevel: integer): float;
 procedure gld_StaticLight(light: float);
 procedure gld_StaticLightAlpha(light: float; alpha: float);
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlRenderRoutines = class sealed
+  public
+    class procedure gld_SetPalette(APalette: integer); static;
+    class procedure gld_DrawBackgroundFrame; static;
+    class function gld_CalcLightLevel(ALightlevel: integer): float; static;
+    class procedure gld_StaticLight(ALight: float); static;
+    class procedure gld_StaticLightAlpha(ALight: float; AAlpha: float); static;
+  end;
+
 implementation
 
 uses
@@ -61,6 +72,31 @@ end;
 procedure gld_StaticLightAlpha(light: float; alpha: float);
 begin
   ShimEvent('gld_StaticLightAlpha ' + FloatBits(light) + ' ' + FloatBits(alpha));
+end;
+
+class procedure TGlRenderRoutines.gld_SetPalette(APalette: integer);
+begin
+  gl_render.gld_SetPalette(APalette);
+end;
+
+class procedure TGlRenderRoutines.gld_DrawBackgroundFrame;
+begin
+  gl_render.gld_DrawBackgroundFrame;
+end;
+
+class function TGlRenderRoutines.gld_CalcLightLevel(ALightlevel: integer): float;
+begin
+  Result := gl_render.gld_CalcLightLevel(ALightlevel);
+end;
+
+class procedure TGlRenderRoutines.gld_StaticLight(ALight: float);
+begin
+  gl_render.gld_StaticLight(ALight);
+end;
+
+class procedure TGlRenderRoutines.gld_StaticLightAlpha(ALight: float; AAlpha: float);
+begin
+  gl_render.gld_StaticLightAlpha(ALight, AAlpha);
 end;
 
 end.

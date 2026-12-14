@@ -1573,7 +1573,7 @@ begin
     sb_palette := palette;
     sb_gamma := usegamma; 
 {$IFDEF OPENGL}
-    gld_SetPalette(palette);
+    TGlRenderRoutines.gld_SetPalette(palette);
 {$ELSE}
     TRendererHires.R_SetPalette(palette);
 {$ENDIF}

@@ -579,7 +579,7 @@ begin
   TEngineGlContext.ResizeViewport;
   TEngineGlContext.InitState;
 
-  gld_Init(SCREENWIDTH, SCREENHEIGHT);
+  TGlRenderRoutines.gld_Init(SCREENWIDTH, SCREENHEIGHT);
 
   allocscreensize := 2048 * (1536 + ERROR_OFFSET) * SizeOf(LongWord) and not (4095);
   screen := mallocA(allocscreensize, $10000, oscreen); // JVAL: Memory padding may increase performance until 4%
