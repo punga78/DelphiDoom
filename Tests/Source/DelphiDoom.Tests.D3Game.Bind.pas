@@ -292,8 +292,8 @@ begin
   LLamp := Entity('lamp6');
   LArgs := Default(TDoomScriptEventArgs);
   LArgs[0] := TD3Entity.EntityArg(Entity('parent1'));
-  LArgs[1].StringValue := 'arm';
-  LArgs[2].FloatValue := 1;
+  LArgs[1] := TDoomScriptConvert.StringArg('arm');
+  LArgs[2] := TDoomScriptConvert.FloatArg(1);
   Assert.IsTrue(LLamp.ProcessEvent(FComposition.Game.GetEvents.BindToJoint, LArgs), 'bindToJoint');
   Assert.IsTrue(LLamp.GetBindMaster = Entity('parent1'));
   Assert.AreEqual(ARM_JOINT, LLamp.BindJoint);
