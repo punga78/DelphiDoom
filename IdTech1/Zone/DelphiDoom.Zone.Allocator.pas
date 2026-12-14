@@ -43,6 +43,7 @@ type
     function DataOf(const ABlock: PZoneBlock): Pointer; inline;
     procedure Grow;
     procedure Release(ABlock: PZoneBlock);
+    class function AddressText(const APointer: Pointer): string; static;
   public
     /// <summary>The allocator frees every block it still holds when it is destroyed</summary>
     constructor Create(const AMemory: IZoneMemory);
@@ -79,7 +80,7 @@ const
   USER_LOWEST_ADDRESS = $10000;
   USER_HIGHEST_NUMBER = 100;
 
-function AddressText(const APointer: Pointer): string;
+class function TZoneAllocator.AddressText(const APointer: Pointer): string;
 begin
   Result := IntToHex(NativeUInt(APointer), SizeOf(Pointer) * 2);
 end;
