@@ -33,6 +33,11 @@ type
   ///   is not stable). The warnings glbsp prints go to AMessages
   /// </remarks>
   TGlbspLevelAnalyzer = class
+  strict private
+    class function LineVertexLowest(const ALine: TGlbspLinedef): Integer; static;
+    class function CompareTextureNames(const ALeft, ARight: array of AnsiChar): Integer; static;
+    class procedure AddWallTip(const AData: TGlbspLevelData; const AVertex: TGlbspVertex; const ADx, ADy: Double;
+      const ALeft, ARight: TGlbspSector); static;
   private
     FData: TGlbspLevelData;
     FOptions: TGlbspOptions;
@@ -110,7 +115,7 @@ const
   SNoSidedefs = 'Couldn''t find any Sidedefs';
   SNoSectors = 'Couldn''t find any Sectors';
 
-function LineVertexLowest(const ALine: TGlbspLinedef): Integer;
+class function TGlbspLevelAnalyzer.LineVertexLowest(const ALine: TGlbspLinedef): Integer;
 begin
   // The "lowest" vertex is normally the left-most one; if the line is
   // vertical, the bottom-most. 0 for the start, 1 for the end
@@ -123,7 +128,7 @@ begin
 end;
 
 // Same order as memcmp on the 8 bytes of two texture names
-function CompareTextureNames(const ALeft, ARight: array of AnsiChar): Integer;
+class function TGlbspLevelAnalyzer.CompareTextureNames(const ALeft, ARight: array of AnsiChar): Integer;
 var
   LIndex: Integer;
 begin
@@ -135,7 +140,7 @@ begin
   Result := 0;
 end;
 
-procedure AddWallTip(const AData: TGlbspLevelData; const AVertex: TGlbspVertex;
+class procedure TGlbspLevelAnalyzer.AddWallTip(const AData: TGlbspLevelData; const AVertex: TGlbspVertex;
   const ADx, ADy: Double; const ALeft, ARight: TGlbspSector);
 var
   LTip: TGlbspWallTip;
