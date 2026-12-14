@@ -32,6 +32,19 @@ type
     class function PascalStateLines: TArray<TExportPascalLine>; static;
     class function WeaponLines(const AAmmoToken: string; AWithLevel: Boolean): TArray<TExportLine>; static;
     class function MiscLines(const ATokens: array of string): TArray<TExportLine>; static;
+    class function MakeLine(const AToken: string; AKind: TExportLineKind; AIndex: Integer): TExportLine; static;
+    class function LNum(const AToken: string; AIndex: Integer): TExportLine; static;
+    class function LFlags(const AToken: string; AIndex: Integer; ASet: TExportFlagSet): TExportLine; static;
+    class function LName(const AToken: string; AIndex: Integer): TExportLine; static;
+    class function LQuoted(const AToken: string; AIndex: Integer): TExportLine; static;
+    class function LKind(AKind: TExportLineKind; const AToken: string; AIndex: Integer): TExportLine; static;
+    class function LGroup(const AToken: string; AIndex: Integer; AGroup: TExportGroup): TExportLine; static;
+    class function LComment(const AText: string): TExportLine; static;
+    class function MakePascal(const AName: string; AKind: TExportPascalKind; AIndex: Integer): TExportPascalLine;
+      static;
+    class function PL(const AName: string; AKind: TExportPascalKind; AIndex: Integer): TExportPascalLine; static;
+    class function PLF(const AName: string; AIndex: Integer; ASet: TExportFlagSet): TExportPascalLine; static;
+    class function PLG(const AName: string; AIndex: Integer; AGroup: TExportGroup): TExportPascalLine; static;
   public
     class function ForGame(AGame: TExportGame): TExportProfile; static;
     /// <summary>DOOM, HERETIC, HEXEN or STRIFE</summary>
@@ -45,7 +58,7 @@ implementation
 uses
   System.SysUtils;
 
-function MakeLine(const AToken: string; AKind: TExportLineKind; AIndex: Integer): TExportLine;
+class function TExportProfiles.MakeLine(const AToken: string; AKind: TExportLineKind; AIndex: Integer): TExportLine;
 begin
   Result := Default(TExportLine);
   Result.Token := AToken;
@@ -53,44 +66,45 @@ begin
   Result.Index := AIndex;
 end;
 
-function LNum(const AToken: string; AIndex: Integer): TExportLine;
+class function TExportProfiles.LNum(const AToken: string; AIndex: Integer): TExportLine;
 begin
   Result := MakeLine(AToken, lkNumber, AIndex);
 end;
 
-function LFlags(const AToken: string; AIndex: Integer; ASet: TExportFlagSet): TExportLine;
+class function TExportProfiles.LFlags(const AToken: string; AIndex: Integer; ASet: TExportFlagSet): TExportLine;
 begin
   Result := MakeLine(AToken, lkFlags, AIndex);
   Result.FlagSet := ASet;
 end;
 
-function LName(const AToken: string; AIndex: Integer): TExportLine;
+class function TExportProfiles.LName(const AToken: string; AIndex: Integer): TExportLine;
 begin
   Result := MakeLine(AToken, lkName, AIndex);
 end;
 
-function LQuoted(const AToken: string; AIndex: Integer): TExportLine;
+class function TExportProfiles.LQuoted(const AToken: string; AIndex: Integer): TExportLine;
 begin
   Result := MakeLine(AToken, lkQuoted, AIndex);
 end;
 
-function LKind(AKind: TExportLineKind; const AToken: string; AIndex: Integer): TExportLine;
+class function TExportProfiles.LKind(AKind: TExportLineKind; const AToken: string; AIndex: Integer): TExportLine;
 begin
   Result := MakeLine(AToken, AKind, AIndex);
 end;
 
-function LGroup(const AToken: string; AIndex: Integer; AGroup: TExportGroup): TExportLine;
+class function TExportProfiles.LGroup(const AToken: string; AIndex: Integer; AGroup: TExportGroup): TExportLine;
 begin
   Result := MakeLine(AToken, lkGroup, AIndex);
   Result.Group := AGroup;
 end;
 
-function LComment(const AText: string): TExportLine;
+class function TExportProfiles.LComment(const AText: string): TExportLine;
 begin
   Result := MakeLine(AText, lkComment, 0);
 end;
 
-function MakePascal(const AName: string; AKind: TExportPascalKind; AIndex: Integer): TExportPascalLine;
+class function TExportProfiles.MakePascal(const AName: string; AKind: TExportPascalKind;
+  AIndex: Integer): TExportPascalLine;
 begin
   Result := Default(TExportPascalLine);
   Result.Name := AName;
@@ -98,18 +112,18 @@ begin
   Result.Index := AIndex;
 end;
 
-function PL(const AName: string; AKind: TExportPascalKind; AIndex: Integer): TExportPascalLine;
+class function TExportProfiles.PL(const AName: string; AKind: TExportPascalKind; AIndex: Integer): TExportPascalLine;
 begin
   Result := MakePascal(AName, AKind, AIndex);
 end;
 
-function PLF(const AName: string; AIndex: Integer; ASet: TExportFlagSet): TExportPascalLine;
+class function TExportProfiles.PLF(const AName: string; AIndex: Integer; ASet: TExportFlagSet): TExportPascalLine;
 begin
   Result := MakePascal(AName, pkFlags, AIndex);
   Result.FlagSet := ASet;
 end;
 
-function PLG(const AName: string; AIndex: Integer; AGroup: TExportGroup): TExportPascalLine;
+class function TExportProfiles.PLG(const AName: string; AIndex: Integer; AGroup: TExportGroup): TExportPascalLine;
 begin
   Result := MakePascal(AName, pkGroup, AIndex);
   Result.Group := AGroup;

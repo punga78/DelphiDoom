@@ -82,8 +82,20 @@ type
     Group: TExportGroup;
   end;
 
-function Prop(const AName: string; AField: TExportThingField; AKind: TPropertyKind;
-  ADefault: Integer = 0): TPropertyDef;
+type
+  /// <summary>The helpers of this unit, as static methods (issue #266)</summary>
+  TTableExportActorDefWriterLocalRoutines = class sealed
+  public
+    class function Prop(const AName: string; AField: TExportThingField; AKind: TPropertyKind;
+      ADefault: Integer = 0): TPropertyDef; static;
+    class function TextProp(const AName: string; AText: TExportThingText): TPropertyDef; static;
+    class function GroupProp(const AName: string; AField: TExportThingField; AGroup: TExportGroup): TPropertyDef;
+      static;
+    class function PropertyDefs: TArray<TPropertyDef>; static;
+  end;
+
+class function TTableExportActorDefWriterLocalRoutines.Prop(const AName: string; AField: TExportThingField;
+  AKind: TPropertyKind; ADefault: Integer = 0): TPropertyDef;
 begin
   Result := Default(TPropertyDef);
   Result.Name := AName;
@@ -92,7 +104,8 @@ begin
   Result.Default := ADefault;
 end;
 
-function TextProp(const AName: string; AText: TExportThingText): TPropertyDef;
+class function TTableExportActorDefWriterLocalRoutines.TextProp(const AName: string;
+  AText: TExportThingText): TPropertyDef;
 begin
   Result := Default(TPropertyDef);
   Result.Name := AName;
@@ -100,14 +113,15 @@ begin
   Result.Kind := pkQuoted;
 end;
 
-function GroupProp(const AName: string; AField: TExportThingField; AGroup: TExportGroup): TPropertyDef;
+class function TTableExportActorDefWriterLocalRoutines.GroupProp(const AName: string; AField: TExportThingField;
+  AGroup: TExportGroup): TPropertyDef;
 begin
   Result := Prop(AName, AField, pkGroup);
   Result.Group := AGroup;
 end;
 
 /// <summary>The properties in the order that the old code wrote them</summary>
-function PropertyDefs: TArray<TPropertyDef>;
+class function TTableExportActorDefWriterLocalRoutines.PropertyDefs: TArray<TPropertyDef>;
 begin
   Result := [
     Prop('Health', tfSpawnHealth, pkPositive),
@@ -210,7 +224,7 @@ var
   LNumber: Integer;
   LText: string;
 begin
-  for LDef in PropertyDefs do
+  for LDef in TTableExportActorDefWriterLocalRoutines.PropertyDefs do
   begin
     if LDef.Kind = pkQuoted then
     begin
