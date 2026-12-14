@@ -18,6 +18,8 @@ type
   ///   the parity tools: it slows every allocation down
   /// </summary>
   TParityMemoryZeroing = class
+  strict private
+    class function ZeroedGetMem(ASize: NativeInt): Pointer; static;
   public
     /// <summary>The blocks given from now on are zeroed (once: a second call does nothing)</summary>
     class procedure Install; static;
@@ -37,10 +39,10 @@ var
   GInstalled: Boolean = False;
   GPrevious: TMemoryManagerEx;
 
-function ZeroedGetMem(ASize: NativeInt): Pointer;
+class function TParityMemoryZeroing.ZeroedGetMem(ASize: NativeInt): Pointer;
 begin
   Result := GPrevious.GetMem(ASize + OVERREAD_PADDING);
-  if Result <> nil then
+  if Assigned(Result) then
     FillChar(Result^, ASize + OVERREAD_PADDING, 0);
 end;
 
