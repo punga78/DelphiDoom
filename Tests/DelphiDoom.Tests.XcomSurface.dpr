@@ -56,7 +56,9 @@ uses
   DelphiDoom.XcomSurface.DetailGlyphBuilder in '..\Games\XcomSurface\DelphiDoom.XcomSurface.DetailGlyphBuilder.pas',
   DelphiDoom.XcomSurface.InkPainter in '..\Games\XcomSurface\DelphiDoom.XcomSurface.InkPainter.pas',
   DelphiDoom.Tests.XcomSurface.DetailGlyphBuilder in 'Source\DelphiDoom.Tests.XcomSurface.DetailGlyphBuilder.pas',
-  DelphiDoom.Tests.XcomSurface.InkPainter in 'Source\DelphiDoom.Tests.XcomSurface.InkPainter.pas';
+  DelphiDoom.Tests.XcomSurface.InkPainter in 'Source\DelphiDoom.Tests.XcomSurface.InkPainter.pas',
+  DelphiDoom.XcomSurface.EdgeScaler in '..\Games\XcomSurface\DelphiDoom.XcomSurface.EdgeScaler.pas',
+  DelphiDoom.Tests.XcomSurface.EdgeScaler in 'Source\DelphiDoom.Tests.XcomSurface.EdgeScaler.pas';
 
 var
   Runner: ITestRunner;

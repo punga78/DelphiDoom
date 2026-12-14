@@ -81,7 +81,9 @@ uses
   DelphiDoom.Tests.XcomEngine.InkComposer in 'Source\DelphiDoom.Tests.XcomEngine.InkComposer.pas',
   DelphiDoom.Tests.XcomEngine.TrueColorStale in 'Source\DelphiDoom.Tests.XcomEngine.TrueColorStale.pas',
   DelphiDoom.Tests.XcomEngine.TextDetail in 'Source\DelphiDoom.Tests.XcomEngine.TextDetail.pas',
-  DelphiDoom.Tests.XcomEngine.TextOriginal in 'Source\DelphiDoom.Tests.XcomEngine.TextOriginal.pas';
+  DelphiDoom.Tests.XcomEngine.TextOriginal in 'Source\DelphiDoom.Tests.XcomEngine.TextOriginal.pas',
+  DelphiDoom.Tests.XcomEngine.SmoothLayers in 'Source\DelphiDoom.Tests.XcomEngine.SmoothLayers.pas',
+  DelphiDoom.Tests.XcomEngine.SmoothingOptions in 'Source\DelphiDoom.Tests.XcomEngine.SmoothingOptions.pas';
 
 var
   Runner: ITestRunner;

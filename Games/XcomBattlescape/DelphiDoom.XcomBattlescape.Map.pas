@@ -8,6 +8,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomBattlescape.Map;
 
 interface
@@ -18,7 +19,7 @@ uses
   DelphiDoom.XcomBattle.Types, DelphiDoom.XcomBattle.Model, DelphiDoom.XcomBattle.SavedBattleGame,
   DelphiDoom.XcomMod.Random, DelphiDoom.XcomBattlescape.Camera, DelphiDoom.XcomBattlescape.Sprites.Intf,
   DelphiDoom.XcomBattlescape.Particle, DelphiDoom.XcomBattlescape.Explosion, DelphiDoom.XcomBattle.TileEngine,
-  DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay;
+  DelphiDoom.XcomBattle.Projectile, DelphiDoom.XcomSurface.BlendOverlay, DelphiDoom.XcomBattlescape.WalkSmoother;
 
 const
   /// <summary>Options::battleNewPreviewPath: the arrows of the previewed path</summary>
@@ -104,6 +105,7 @@ type
     FLaunch: Boolean;
     FSmoothCamera: Boolean;
     FOverlay: TXcomBlendOverlay;
+    FWalkSmoother: TXcomWalkSmoother;
     FInVeil: Boolean;
     FSmoothingEngaged: Boolean;
     FWaypoints: TList<TXcomPosition>;
@@ -210,6 +212,11 @@ type
     ///   shadows of the units): the picture itself is drawn as always. Not owned; nil: no blends are told
     /// </summary>
     property BlendOverlay: TXcomBlendOverlay read FOverlay write FOverlay;
+    /// <summary>
+    ///   Draws the walking units a pixel at a time between two steps of the battle (the owner gives it the time of
+    ///   the frame before Draw). Only the picture changes. Not owned; nil: a unit moves a whole step at a time
+    /// </summary>
+    property WalkSmoother: TXcomWalkSmoother read FWalkSmoother write FWalkSmoother;
     /// <summary>The cursor of the tiles (CT_*)</summary>
     property CursorType: Integer read FCursorType;
     /// <summary>The frame of the animation, 0 to 7</summary>
@@ -513,6 +520,20 @@ var
   LToLevel: Integer;
   LZ: Integer;
   LBelow: TXcomTile;
+  LRemaining: Integer;
+
+  // the height of the walk at a phase, between the level of the tile it leaves and of the one it goes to
+  function LevelAt(APhase: Integer): Integer;
+  begin
+    Result := ((LFromLevel * (LEndPhase - APhase)) div LEndPhase) + ((LToLevel * APhase) div LEndPhase);
+  end;
+
+  // what the walk adds to the height at this phase, short of the part of the last phase still to be shown
+  function SmoothedLevel: Integer;
+  begin
+    Result := LevelAt(LPhase) - ((LevelAt(LPhase) - LevelAt(LPhase - 1)) * LRemaining) div TXcomWalkSmoother.WHOLE;
+  end;
+
 begin
   AOffset := TXcomPosition.Make(0, 0, 0);
   LPhase := AUnit.WalkingPhase + AUnit.DiagonalWalkingPhase;
@@ -535,6 +556,10 @@ begin
     else
       LMidPhase := 1;
   end;
+  LRemaining := 0;
+  if Assigned(FWalkSmoother) then
+    LRemaining := FWalkSmoother.Remaining(AUnit, LPhase, LDir,
+      (AUnit.Status = STATUS_WALKING) or (AUnit.Status = STATUS_FLYING));
   if AUnit.VerticalDirection <> 0 then
   begin
     LMidPhase := 4;
@@ -552,6 +577,9 @@ begin
       AOffset.X := (LPhase - LEndPhase) * 2 * OFFSET_X[LDir];
       AOffset.Y := -(LPhase - LEndPhase) * OFFSET_Y[LDir];
     end;
+    // every phase moves the picture by the same amount: what is still to be shown of the last one is taken back
+    AOffset.X := AOffset.X - (2 * OFFSET_X[LDir] * LRemaining) div TXcomWalkSmoother.WHOLE;
+    AOffset.Y := AOffset.Y + (OFFSET_Y[LDir] * LRemaining) div TXcomWalkSmoother.WHOLE;
   end;
   // if we are walking in between tiles, interpolate its terrain level
   if (AUnit.Status = STATUS_WALKING) or (AUnit.Status = STATUS_FLYING) then
@@ -566,7 +594,7 @@ begin
       else if AUnit.Position.Z < AUnit.Destination.Z then
         // going up a level, so toLevel 0 becomes -24, -8 becomes -16
         LToLevel := -24 * (AUnit.Destination.Z - AUnit.Position.Z) + Abs(LToLevel);
-      AOffset.Y := AOffset.Y + ((LFromLevel * (LEndPhase - LPhase)) div LEndPhase) + ((LToLevel * LPhase) div LEndPhase);
+      AOffset.Y := AOffset.Y + SmoothedLevel;
     end
     else
     begin
@@ -579,7 +607,7 @@ begin
       else if AUnit.LastPosition.Z < AUnit.Destination.Z then
         // going up a level, so fromLevel 0 becomes +24, -8 becomes 16
         LFromLevel := 24 * (AUnit.Destination.Z - AUnit.LastPosition.Z) - Abs(LFromLevel);
-      AOffset.Y := AOffset.Y + ((LFromLevel * (LEndPhase - LPhase)) div LEndPhase) + ((LToLevel * LPhase) div LEndPhase);
+      AOffset.Y := AOffset.Y + SmoothedLevel;
     end;
   end
   else

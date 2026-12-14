@@ -8,6 +8,7 @@
 {  see Games\XcomFormats\README.md for the license of this unit                }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomEngine.TrueColorComposer;
 
 interface
@@ -28,10 +29,13 @@ type
   ///   the palette mixed with what is under it by its coverage.
   ///   The composer remembers what it composed the frame from (the base, the palette, the layers): the rows of the
   ///   game picture that are as they were keep the rows of the frame they have, only the others are composed again.
-  ///   The rectangle of an ink layer is always composed again (the ink is mixed over what is under it)
+  ///   The rectangle of an ink layer is always composed again (the ink is mixed over what is under it).
+  ///   The pixels of a smooth layer (IXcomSmoothLayers, issue 207) are enlarged with smooth edges after the blends
+  ///   and before the other layers, with the colors they have in the frame; a smooth layer with a row to compose
+  ///   again is composed again whole (a pixel depends on its neighbours)
   /// </summary>
   TXcomTrueColorComposer = class(TInterfacedObject, IXcomFrameComposer, IXcomDetailLayers, IXcomBlendLayers,
-    IXcomInkLayers, IXcomLastFrame)
+    IXcomInkLayers, IXcomSmoothLayers, IXcomLastFrame)
   public
     const
       /// <summary>The largest scale the detail layers are used at</summary>
@@ -55,6 +59,13 @@ type
       end;
       /// <summary>The colors of the pixels of a widget that are blends: the rectangle, what the widget left there
       /// (After) and, for the pixels that have one (Valid), the color</summary>
+      TSmooth = record
+        X: Integer;
+        Y: Integer;
+        Width: Integer;
+        Height: Integer;
+        After: TBytes;
+      end;
       TBlend = record
         X: Integer;
         Y: Integer;
@@ -96,6 +107,13 @@ type
       FBlendCount: Integer;
       FLastBlends: TArray<TBlend>;
       FLastBlendCount: Integer;
+      FSmooths: TArray<TSmooth>;
+      FSmoothCount: Integer;
+      FLastSmooths: TArray<TSmooth>;
+      FLastSmoothCount: Integer;
+      FSmoothCells: TArray<Cardinal>;
+      FSmoothPixels: TArray<Cardinal>;
+      FSmoothWork: TArray<Cardinal>;
     class function SourceIndexes(ASourceSize, ADestSize: Integer): TArray<Integer>; static;
     class procedure CopyRect(ABase: TXcomSurface; const ALayer: TLayer; var ATarget: TBytes); static;
     procedure ComposeLayer(ABase: TXcomSurface; const ALayer: TLayer; const AColors: array of Cardinal);
@@ -107,32 +125,50 @@ type
     procedure ComposeBlend(const ASource: TBytes; const ABlend: TBlend);
     procedure ComposeInk(ABase: TXcomSurface; const ALayer: TLayer; const AColors: array of Cardinal);
     class function Mix(AUnder, AColor: Cardinal; AAlpha: Cardinal): Cardinal; static; inline;
+    function SameSmooths: Boolean;
+    procedure FindDirtySmoothRows;
+    procedure ComposeSmooth(const ASource: TBytes; const ASmooth: TSmooth);
   public
+    /// <summary>A composer for a display of colors</summary>
     /// <param name="ADisplay">Where the frames go</param>
     constructor Create(const ADisplay: IXcomTrueColorDisplay);
+    /// <summary>IXcomFrameComposer.SetGeometry</summary>
     procedure SetGeometry(ABaseWidth, ABaseHeight, ADisplayWidth, ADisplayHeight: Integer;
       const ABands: TXcomBlackBands);
+    /// <summary>IXcomFrameComposer.Present: composes the frame and gives it to the display</summary>
     function Present(ABase: TXcomSurface; const APalette: TXcomColors): Boolean;
+    /// <summary>IXcomFrameComposer.DetailLayers: the composer itself</summary>
     function DetailLayers: IXcomDetailLayers;
+    /// <summary>IXcomDetailLayers.DetailScale</summary>
     function DetailScale: Integer;
+    /// <summary>IXcomDetailLayers.BeginLayer</summary>
     procedure BeginLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer);
+    /// <summary>IXcomDetailLayers.EndLayer</summary>
     procedure EndLayer(ABase, ADetail: TXcomSurface);
+    /// <summary>IXcomBlendLayers.AddBlendLayer</summary>
     procedure AddBlendLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer; const AValid: TBytes;
       const AColors: TXcomTrueColorPixels; AStride: Integer);
+    /// <summary>IXcomSmoothLayers.AddSmoothLayer: ignored unless the scale is one the edge scaler knows</summary>
+    procedure AddSmoothLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer);
     /// <summary>
     ///   IXcomInkLayers. Only on the picture the last frame was composed from, at a whole scale of 2 or more, and
     ///   not inside another layer
     /// </summary>
     function BeginInk(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer): Boolean;
+    /// <summary>IXcomInkLayers.EndInk</summary>
     procedure EndInk(ABase: TXcomSurface; const AInk: TXcomInkBuffer; const AUnder: TBytes);
     /// <summary>The last frame that was composed (the size of the display)</summary>
     function LastFrame(out AWidth, AHeight: Integer): TXcomTrueColorPixels;
+    /// <summary>The frame being composed (not a copy)</summary>
     property Frame: TXcomTrueColorPixels read FFrame;
     /// <summary>How many rows of the game picture the last frame composed again (all of them: its height)</summary>
     property ComposedRows: Integer read FComposedRows;
   end;
 
 implementation
+
+uses
+  DelphiDoom.XcomSurface.EdgeScaler;
 
 const
   OPAQUE_BLACK = $FF000000;
@@ -187,6 +223,8 @@ begin
   FLastLayerCount := 0;
   FBlendCount := 0;
   FLastBlendCount := 0;
+  FSmoothCount := 0;
+  FLastSmoothCount := 0;
   SetLength(FDirtyRows, ABaseHeight);
   SetLength(FFrame, ADisplayWidth * ADisplayHeight);
   for LIndex := 0 to High(FFrame) do
@@ -384,7 +422,7 @@ var
 begin
   FComposedRows := 0;
   if (not FLastValid) or (not CompareMem(@AColors[0], @FLastColors[0], SizeOf(FLastColors))) or (not SameLayers)
-    or (not SameBlends) then
+    or (not SameBlends) or (not SameSmooths) then
   begin
     for LRow := 0 to FBaseHeight - 1 do
       FDirtyRows[LRow] := True;
@@ -427,6 +465,8 @@ begin
         LWidth * SizeOf(Cardinal)))) then
         FDirtyRows[FBlends[LIndex].Y + LRow] := True;
   end;
+  // the last one: a smooth layer takes all its rows when one of them is composed again
+  FindDirtySmoothRows;
   for LRow := 0 to FBaseHeight - 1 do
     if FDirtyRows[LRow] then
       Inc(FComposedRows);
@@ -478,6 +518,14 @@ begin
     FBlends[LIndex].Colors := nil;
   end;
   FLastBlendCount := FBlendCount;
+  if Length(FLastSmooths) < FSmoothCount then
+    SetLength(FLastSmooths, FSmoothCount);
+  for LIndex := 0 to FSmoothCount - 1 do
+  begin
+    FLastSmooths[LIndex] := FSmooths[LIndex];
+    FSmooths[LIndex].After := nil;
+  end;
+  FLastSmoothCount := FSmoothCount;
   FLastLayerCount := FLayerCount;
   FLastValid := True;
 end;
@@ -553,6 +601,119 @@ begin
       LCell := (LBaseY - ABlend.Y) * ABlend.Width + LBaseX - ABlend.X;
       if (ABlend.Valid[LCell] <> 0) and (ASource[LBaseY * FBaseWidth + LBaseX] = ABlend.After[LCell]) then
         FFrame[LFrameRow + LX] := ABlend.Colors[LCell];
+    end;
+  end;
+end;
+
+procedure TXcomTrueColorComposer.AddSmoothLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer);
+var
+  LLayer: TLayer;
+begin
+  // only where the picture is enlarged a whole number of times that the scaler knows, with a rectangle inside it
+  if (not TXcomEdgeScaler.Supports(FDetailScale)) or (not Assigned(ABase)) or (ABase.Width <> FBaseWidth)
+    or (ABase.Height <> FBaseHeight) or (AX < 0) or (AY < 0) or (AWidth <= 0) or (AHeight <= 0)
+    or (AX + AWidth > FBaseWidth) or (AY + AHeight > FBaseHeight) then
+    Exit;
+  if FSmoothCount = Length(FSmooths) then
+    SetLength(FSmooths, FSmoothCount + 1);
+  FSmooths[FSmoothCount].X := AX;
+  FSmooths[FSmoothCount].Y := AY;
+  FSmooths[FSmoothCount].Width := AWidth;
+  FSmooths[FSmoothCount].Height := AHeight;
+  LLayer.X := AX;
+  LLayer.Y := AY;
+  LLayer.Width := AWidth;
+  LLayer.Height := AHeight;
+  CopyRect(ABase, LLayer, FSmooths[FSmoothCount].After);
+  Inc(FSmoothCount);
+end;
+
+function TXcomTrueColorComposer.SameSmooths: Boolean;
+var
+  LIndex: Integer;
+begin
+  Result := FSmoothCount = FLastSmoothCount;
+  if Result then
+    for LIndex := 0 to FSmoothCount - 1 do
+      if (FSmooths[LIndex].X <> FLastSmooths[LIndex].X) or (FSmooths[LIndex].Y <> FLastSmooths[LIndex].Y)
+        or (FSmooths[LIndex].Width <> FLastSmooths[LIndex].Width)
+        or (FSmooths[LIndex].Height <> FLastSmooths[LIndex].Height) then
+        Exit(False);
+end;
+
+procedure TXcomTrueColorComposer.FindDirtySmoothRows;
+var
+  LIndex: Integer;
+  LRow: Integer;
+  LWidth: Integer;
+  LDirty: Boolean;
+  LChanged: Boolean;
+begin
+  // again while something changes: two layers may share rows
+  repeat
+    LChanged := False;
+    for LIndex := 0 to FSmoothCount - 1 do
+    begin
+      LWidth := FSmooths[LIndex].Width;
+      LDirty := False;
+      for LRow := 0 to FSmooths[LIndex].Height - 1 do
+        if FDirtyRows[FSmooths[LIndex].Y + LRow] or (not CompareMem(@FSmooths[LIndex].After[LRow * LWidth],
+          @FLastSmooths[LIndex].After[LRow * LWidth], LWidth)) then
+        begin
+          LDirty := True;
+          Break;
+        end;
+      if not LDirty then
+        Continue;
+      for LRow := 0 to FSmooths[LIndex].Height - 1 do
+        if not FDirtyRows[FSmooths[LIndex].Y + LRow] then
+        begin
+          FDirtyRows[FSmooths[LIndex].Y + LRow] := True;
+          LChanged := True;
+        end;
+    end;
+  until not LChanged;
+end;
+
+procedure TXcomTrueColorComposer.ComposeSmooth(const ASource: TBytes; const ASmooth: TSmooth);
+var
+  LX: Integer;
+  LY: Integer;
+  LRow: Integer;
+  LCell: Integer;
+  LWidth: Integer;
+  LValue: Cardinal;
+  LFrameRow: Integer;
+begin
+  // the rows of a smooth layer are composed all or none: when none, the frame already holds them enlarged
+  if not FDirtyRows[ASmooth.Y] then
+    Exit;
+  LWidth := ASmooth.Width * FDetailScale;
+  if Length(FSmoothCells) < ASmooth.Width * ASmooth.Height then
+    SetLength(FSmoothCells, ASmooth.Width * ASmooth.Height);
+  // the color every pixel of the game has in the frame just composed (palette or blend); a hole where something
+  // drawn after the widget covers it
+  for LY := 0 to ASmooth.Height - 1 do
+  begin
+    LFrameRow := (ASmooth.Y + LY) * FDetailScale * FDisplayWidth + ASmooth.X * FDetailScale;
+    for LX := 0 to ASmooth.Width - 1 do
+    begin
+      LCell := LY * ASmooth.Width + LX;
+      if ASource[(ASmooth.Y + LY) * FBaseWidth + ASmooth.X + LX] = ASmooth.After[LCell] then
+        FSmoothCells[LCell] := FFrame[LFrameRow + LX * FDetailScale]
+      else
+        FSmoothCells[LCell] := TXcomEdgeScaler.HOLE;
+    end;
+  end;
+  TXcomEdgeScaler.Expand(FDetailScale, FSmoothCells, ASmooth.Width, ASmooth.Height, FSmoothPixels, FSmoothWork);
+  for LRow := 0 to ASmooth.Height * FDetailScale - 1 do
+  begin
+    LFrameRow := (ASmooth.Y * FDetailScale + LRow) * FDisplayWidth + ASmooth.X * FDetailScale;
+    for LX := 0 to LWidth - 1 do
+    begin
+      LValue := FSmoothPixels[LRow * LWidth + LX];
+      if LValue <> TXcomEdgeScaler.HOLE then
+        FFrame[LFrameRow + LX] := LValue;
     end;
   end;
 end;
@@ -779,6 +940,8 @@ begin
       ComposeBase(LSource, LColors);
       for LIndex := 0 to FBlendCount - 1 do
         ComposeBlend(LSource, FBlends[LIndex]);
+      for LIndex := 0 to FSmoothCount - 1 do
+        ComposeSmooth(LSource, FSmooths[LIndex]);
       for LIndex := 0 to FLayerCount - 1 do
         if FLayers[LIndex].IsInk then
           ComposeInk(ABase, FLayers[LIndex], LColors)
@@ -797,6 +960,7 @@ begin
     end;
     FLayerCount := 0;
     FBlendCount := 0;
+    FSmoothCount := 0;
     FOpenLayer := False;
     FOpenInk := False;
     // the widgets of the next frame leave their ink only on this picture

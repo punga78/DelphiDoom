@@ -7,6 +7,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomEngine.Screen;
 
 interface
@@ -64,6 +65,7 @@ type
     procedure TakeDisplayFilter;
     procedure GiveGeometry;
   public
+    /// <summary>The screen of the game on a video device</summary>
     /// <param name="AComposer">Makes and shows the frames in true color; nil: the 8 bit path of OpenXcom</param>
     constructor Create(AOptions: TXcomOptions; const ADevice: IXcomVideoDevice;
       const AComposer: IXcomFrameComposer = nil);
@@ -80,17 +82,25 @@ type
     procedure Clear;
     /// <summary>Screen::setPalette: the colors go to the base surface and, with the next flip, to the display</summary>
     procedure SetPalette(AColors: PXcomColor; AFirst: Integer = 0; ACount: Integer = 256);
+    /// <summary>The palette of the display as the next flip gives it</summary>
     function Palette: PXcomColors;
+    /// <summary>The width of the display</summary>
     function Width: Integer;
+    /// <summary>The height of the display</summary>
     function Height: Integer;
     /// <summary>Screen::resetDisplay: the display and the base surface take the sizes of the options</summary>
     procedure ResetDisplay(AResetVideo: Boolean = True);
+    /// <summary>Screen::getXScale</summary>
     function XScale: Double;
+    /// <summary>Screen::getYScale</summary>
     function YScale: Double;
+    /// <summary>Screen::getCursorTopBlackBand</summary>
     function CursorTopBlackBand: Integer;
+    /// <summary>Screen::getCursorLeftBlackBand</summary>
     function CursorLeftBlackBand: Integer;
     /// <summary>Screen::getDX: the shift to center an original size (320 x 200) screen in the base surface</summary>
     function DX: Integer;
+    /// <summary>Screen::getDY: the vertical shift, as DX</summary>
     function DY: Integer;
     /// <summary>The last flipped picture: Width x Height indexed pixels of the display (what screenshot saves)</summary>
     function DisplayPixels: TBytes;
@@ -110,6 +120,11 @@ type
     ///   the screen has no composer or the composer has no such thing
     /// </summary>
     function BlendLayers: IXcomBlendLayers;
+    /// <summary>
+    ///   Where a widget asks for smooth edges when its pixels are enlarged; nil when the screen has no composer or
+    ///   the composer has no such thing
+    /// </summary>
+    function SmoothLayers: IXcomSmoothLayers;
     /// <summary>
     ///   Asked for the composer at every ResetDisplay from when it is given (the options are confirmed with one):
     ///   without a source the screen keeps the composer of its constructor
@@ -431,6 +446,12 @@ end;
 function TXcomScreen.BlendLayers: IXcomBlendLayers;
 begin
   if not Supports(FComposer, IXcomBlendLayers, Result) then
+    Result := nil;
+end;
+
+function TXcomScreen.SmoothLayers: IXcomSmoothLayers;
+begin
+  if not Supports(FComposer, IXcomSmoothLayers, Result) then
     Result := nil;
 end;
 

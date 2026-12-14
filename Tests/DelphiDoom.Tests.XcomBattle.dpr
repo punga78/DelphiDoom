@@ -33,7 +33,8 @@ uses
   DelphiDoom.Tests.XcomBattle.CrosshairAccuracy in 'Source\DelphiDoom.Tests.XcomBattle.CrosshairAccuracy.pas',
   DelphiDoom.Tests.XcomBattle.RealAI in'Source\DelphiDoom.Tests.XcomBattle.RealAI.pas',
   DelphiDoom.Tests.XcomBattle.RealBattlescape in 'Source\DelphiDoom.Tests.XcomBattle.RealBattlescape.pas',
-  DelphiDoom.Tests.XcomBattlescape.Particle in 'Source\DelphiDoom.Tests.XcomBattlescape.Particle.pas';
+  DelphiDoom.Tests.XcomBattlescape.Particle in 'Source\DelphiDoom.Tests.XcomBattlescape.Particle.pas',
+  DelphiDoom.Tests.XcomBattlescape.WalkSmoother in 'Source\DelphiDoom.Tests.XcomBattlescape.WalkSmoother.pas';
 
 var
   Runner: ITestRunner;

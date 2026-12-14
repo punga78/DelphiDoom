@@ -8,6 +8,7 @@
 {  Games\XcomFormats\README.md for the license of this unit                    }
 {                                                                              }
 {******************************************************************************}
+// stile-ok: S03 the Games\Xcom libraries have no shared include file
 unit DelphiDoom.XcomEngine.TrueColor.Intf;
 
 interface
@@ -37,6 +38,7 @@ type
   ///   of the base surface that still are the ones the widget left take the detail; the ones that something drawn
   ///   later covered do not. The order of the blits of the game is therefore kept
   /// </summary>
+  // stile-ok: S05 contract unit: the small interfaces of the composition in true color live together
   IXcomDetailLayers = interface
     ['{7F3B1C90-5A2E-4D67-8B14-183000000002}']
     /// <summary>How many pixels of the display a pixel of the game picture takes on each side; 1: no detail is used</summary>
@@ -59,12 +61,28 @@ type
   /// </summary>
   IXcomBlendLayers = interface
     ['{7F3B1C90-5A2E-4D67-8B14-183000000004}']
+    /// <summary>Leaves the colors of the blends of a rectangle of the base surface</summary>
     /// <param name="AX">The rectangle of the base surface (in its pixels) the widget blitted on</param>
     /// <param name="AValid">Row after row from the top left corner of the rectangle, AStride bytes a row: not 0
     /// where the pixel has a color of its own</param>
     /// <param name="AColors">The colors ($FFRRGGBB) of those pixels, laid out as AValid</param>
     procedure AddBlendLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer; const AValid: TBytes;
       const AColors: TXcomTrueColorPixels; AStride: Integer);
+  end;
+
+  /// <summary>
+  ///   Where a widget asks for its pixels to be enlarged with smooth edges instead of by the nearest pixel (issue
+  ///   207: the sprites and the tiles of the battle). An optional interface of the composer; it works at a whole
+  ///   scale of 2, 3 or 4 without bands, at the others nothing changes. The widget calls it right after it blitted
+  ///   on the base surface: the pixels that still are the ones it left when the frame is composed are enlarged
+  ///   looking at each other, the ones something drawn later covered stay as they are and are not looked at. The
+  ///   layers are of one frame
+  /// </summary>
+  IXcomSmoothLayers = interface
+    ['{7F3B1C90-5A2E-4D67-8B14-183000000006}']
+    /// <summary>Asks for the pixels of a rectangle to be enlarged with smooth edges</summary>
+    /// <param name="AX">The rectangle of the base surface (in its pixels) the widget blitted on</param>
+    procedure AddSmoothLayer(ABase: TXcomSurface; AX, AY, AWidth, AHeight: Integer);
   end;
 
   /// <summary>
@@ -89,6 +107,7 @@ type
   /// </summary>
   IXcomLastFrame = interface
     ['{7F3B1C90-5A2E-4D67-8B14-183000000005}']
+    /// <summary>The frame and its size</summary>
     function LastFrame(out AWidth, AHeight: Integer): TXcomTrueColorPixels;
   end;
 
