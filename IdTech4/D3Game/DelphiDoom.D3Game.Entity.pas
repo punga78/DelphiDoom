@@ -29,7 +29,7 @@ uses
   DelphiDoom.D3Game.RefSound, DelphiDoom.D3Game.SoundEmitter, DelphiDoom.D3Game.SoundShaders.Intf,
   DelphiDoom.D3Game.ClassBase, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Physics.Intf,
   DelphiDoom.D3Game.Physics.Impact.Intf, DelphiDoom.D3Game.Clip, DelphiDoom.D3Game.ClipModel, DelphiDoom.D3Game.Types, DelphiDoom.Collision.Types,
-  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf;
+  DelphiDoom.IdLib.Math.Vec4, DelphiDoom.D3Game.ActorScripts.Intf, DelphiDoom.Aas.D3.Intf;
 
 type
   TD3Entity = class;
@@ -117,6 +117,8 @@ type
     function GetActorScripts: ID3ActorScripts;
     /// <summary>Whether the map is being cleared or the game freed: no script destructor runs then</summary>
     function IsShuttingDown: Boolean;
+    /// <summary>idGameLocal::GetAAS( name ): nil if the map has no navigation of that type</summary>
+    function FindAas(const AName: AnsiString): IAasNavigator;
   end;
 
   /// <summary>
@@ -249,6 +251,11 @@ type
     /// </summary>
     function CreatePhysicsHost: TD3PhysicsHost;
     function CreateMasterPositionFunc: TD3MasterPositionFunc;
+    /// <summary>
+    ///   idEntity::GetPhysicsToVisualTransform: the model relative to the physics; false (the default) draws it at
+    ///   the position and axis of the physics
+    /// </summary>
+    function GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean; virtual;
     /// <summary>idEntity::PreBind (empty): a class that keeps positions in the master's space converts them here</summary>
     procedure PreBind; virtual;
     /// <summary>idEntity::PostBind (empty)</summary>
@@ -1127,9 +1134,27 @@ begin
 end;
 
 procedure TD3Entity.UpdateModelTransform;
+var
+  LOrigin: TIdVec3;
+  LAxis: TIdMat3;
 begin
-  FRenderAxis := GetPhysics.GetAxis;
-  FRenderOrigin := GetPhysics.GetOrigin;
+  if GetPhysicsToVisualTransform(LOrigin, LAxis) then
+  begin
+    FRenderAxis := LAxis * GetPhysics.GetAxis;
+    FRenderOrigin := GetPhysics.GetOrigin + LOrigin * FRenderAxis;
+  end
+  else
+  begin
+    FRenderAxis := GetPhysics.GetAxis;
+    FRenderOrigin := GetPhysics.GetOrigin;
+  end;
+end;
+
+function TD3Entity.GetPhysicsToVisualTransform(out AOrigin: TIdVec3; out AAxis: TIdMat3): Boolean;
+begin
+  AOrigin.Zero;
+  AAxis := TIdMat3.Identity;
+  Result := False;
 end;
 
 procedure TD3Entity.UpdateFromPhysics(const AMoveBack: Boolean);

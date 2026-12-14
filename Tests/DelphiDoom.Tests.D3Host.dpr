@@ -296,6 +296,8 @@ uses
   DelphiDoom.Tests.D3Game.Animated in 'Source\DelphiDoom.Tests.D3Game.Animated.pas',
   DelphiDoom.Tests.D3Game.AI in 'Source\DelphiDoom.Tests.D3Game.AI.pas',
   DelphiDoom.Tests.D3Game.AITurn in 'Source\DelphiDoom.Tests.D3Game.AITurn.pas',
+  DelphiDoom.Tests.D3Game.AIMovement in 'Source\DelphiDoom.Tests.D3Game.AIMovement.pas',
+  DelphiDoom.Tests.D3Game.AasMaps in 'Source\DelphiDoom.Tests.D3Game.AasMaps.pas',
   DelphiDoom.Tests.D3Game.ActorScript in 'Source\DelphiDoom.Tests.D3Game.ActorScript.pas',
   DelphiDoom.Tests.D3Game.Bind in 'Source\DelphiDoom.Tests.D3Game.Bind.pas',
   DelphiDoom.Tests.D3Game.EventCatalog in 'Source\DelphiDoom.Tests.D3Game.EventCatalog.pas',

@@ -137,6 +137,15 @@ var
   LGame: TD3GameLocal;
 begin
   LGame := AGame;
+  AType.AddEvent(ARegistry.Define('moveStatus', '', 'd'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    var
+      LThreads: ID3ScriptThreads;
+    begin
+      LThreads := LGame.GetScriptThreads;
+      if Assigned(LThreads) then
+        LThreads.ReturnInteger(Ord(TD3AI(ATarget).GetMoveStatus));
+    end);
   AType.AddEvent(ARegistry.Define('facingIdeal', '', 'd'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     var
@@ -177,6 +186,11 @@ end;
 
 class procedure TD3AIEvents.DeclareMovement(const AType: TD3TypeInfo; const ARegistry: TDoomScriptEventRegistry);
 begin
+  AType.AddEvent(ARegistry.Define('moveToEntity', 'e'),
+    procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
+    begin
+      TD3AI(ATarget).MoveToEntity(TD3AI(ATarget).EntityFromArg(AArgs[0]));
+    end);
   AType.AddEvent(ARegistry.Define('stopMove'),
     procedure(const ATarget: TD3Class; const AEvent: TDoomScriptEventDef; const AArgs: TDoomScriptEventArgs)
     begin

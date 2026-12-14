@@ -24,7 +24,7 @@ interface
 uses
   DelphiDoom.DoomScript.EventRegistry, DelphiDoom.D3Game.ClassSystem, DelphiDoom.D3Game.EntityEvents,
   DelphiDoom.D3Game.Local,
-  DelphiDoom.D3Game.Animation.Intf;
+  DelphiDoom.D3Game.Animation.Intf, DelphiDoom.D3Game.GravityCVar.Intf;
 
 type
   /// <summary>
@@ -34,8 +34,10 @@ type
   TD3AIClasses = class sealed
   public
     /// <summary>The three classes with their events, spawn functions and factories</summary>
+    /// <param name="AGravity">g_gravity; nil for the default value</param>
     class procedure Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents; const AGame: TD3GameLocal;
-      const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation); static;
+      const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation;
+      const AGravity: ID3GravityCVar = nil); static;
   end;
 
 implementation
@@ -52,14 +54,17 @@ const
   SAIClass = 'idAI';
 
 class procedure TD3AIClasses.Declare(const AClasses: TD3ClassSystem; const AEvents: TD3EntityEvents;
-  const AGame: TD3GameLocal; const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation);
+  const AGame: TD3GameLocal; const ADefinitions: TDoomScriptEventRegistry; const AAnimation: ID3Animation;
+  const AGravity: ID3GravityCVar);
 var
   LGame: TD3GameLocal;
   LAnimation: ID3Animation;
+  LGravity: ID3GravityCVar;
   LType: TD3TypeInfo;
 begin
   LGame := AGame;
   LAnimation := AAnimation;
+  LGravity := AGravity;
   AClasses.Declare(SAttachmentClass, SAnimatedEntityClass,
     function: TD3Class
     begin
@@ -73,7 +78,7 @@ begin
   LType := AClasses.Declare(SAIClass, SActorClass,
     function: TD3Class
     begin
-      Result := TD3AI.Create(LGame, LGame, LAnimation);
+      Result := TD3AI.Create(LGame, LGame, LAnimation, LGravity);
     end, TD3AI.SpawnClass);
   TD3AI.DeclareEvents(LType, AEvents);
   TD3AIEvents.Declare(LType, ADefinitions, AGame);

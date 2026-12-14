@@ -517,3 +517,20 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **`moveToEntity`/`moveStatus` non portati** (nessun `moveStatus` finto: cambierebbe il flusso degli script). Servono: `idPhysics_Monster` (la fisica delle AI e' quella statica), `AnimMove` (spostamento dall'animazione), lo stato `move` (comando, stato, destinazione; `MoveToEntity`, `ReachedPos`, `GetMovePos`, `StopMove` intero), `SetAAS` col caricamento del file `maps/<nome>.aas<dimensione>` e il percorso verso `TD3AasNavigator`/`Router` di `IdTech4\Aas`, e in un secondo tempo `CheckObstacleAvoidance`.
 - Test `D3Game.AITurn` e due in `D3Game.ActorScript` (progetto `Tests.D3Host`), attesi ricavati a mano; **nessuna parita' col C++**.
 - **Misurato in `mars_city1`** (Win32, 60 fotogrammi): avvisi 29 -> 25, 2048 entita', nessun `runaway loop` ne' script fermato; restano senza gestore solo `moveToEntity` e `moveStatus` (`tim_char_marine_helmet_1`). `animTurn` non e' stato provato sulla mappa: non si sa se in 60 fotogrammi sia chiamato.
+
+**Ondata 47**: i personaggi camminano (`moveToEntity`, `moveStatus`, movimento dall'animazione).
+
+| C++ | Pascal |
+|---|---|
+| `idPhysics_Monster` | `TD3PhysicsMonster` (`Physics.Monster`) |
+| `idMoveState`, `moveCommand_t`, `moveStatus_t` | `TD3MoveState`, `TD3MoveCommand`, `TD3MoveStatus` (`AI.Move.Types`) |
+| `idAI::StopMove`, `ReachedPos`, `PointReachableAreaNum`, `PathToGoal`, `MoveToEntity`, `GetMovePos` | `TD3AIMovement` (`AI.Movement`) |
+| `SetAAS`, `AnimMove`, `DeadMove`, `GetMoveDelta`, `idEntity::GetFloorPos`, `Event_MoveToEntity`, `Event_MoveStatus` | `TD3AI`, `TD3AIEvents` |
+| `aasList`, `aasNames`, `GetAAS( name )`; il caricamento di `maps/<nome>.<aas>` in `LoadMap` col CRC della geometria | `ID3AasMaps` (`Aas.Intf`), `TD3AasMaps` (`AasMaps`), `TD3DeveloperLog` (`DWarning`), `TD3MapRunner` |
+| `GetPhysicsToVisualTransform` di `idEntity` e `idActor` | `TD3Entity`, `TD3Actor` (solo per le AI con la fisica dei mostri) |
+
+- La fisica dei mostri sostituisce quella statica solo se il gioco ha il clip e l'entita' ha un clip model; altrimenti tutto come prima.
+- **Scostamenti**: dove l'originale vaga (`NewWanderDir`/`StepDirection`, cioe' senza percorso o senza AAS) il movimento finisce con `DestinationUnreachable`; **nessun aggiramento degli ostacoli** (l'AI punta al punto del percorso e resta contro un attore fermo); `ValidForBounds` fallito e' un avviso (l'originale: errore).
+- **Non portati**: gli altri comandi di movimento (`moveToEnemy`, `moveToPosition`, `slideTo`, `wander`, `faceEntity`, `saveMove`/`restoreMove`, `waitMove`, `getObstacle`, `setMoveType`: i volanti camminano), `SlideMove`/`FlyMove`/`StaticMove`, `BlockedFailSafe` (senza nemici non fa nulla), `KickObstacles`, gravita' non verticale.
+- **Misurato in `mars_city1`** (Win32): caricamento circa 10 s (carica `aas48`; gli altri cinque tipi non hanno il file), avvisi 25 -> 23, nessun `runaway loop` ne' script fermato. `tim_char_marine_helmet_1` (diagnostica temporanea, 1800 fotogrammi): da `(-3405, -3052)` risale fino a `y = -2500`, gira verso `path_corner_12` `(-2678, -2484)` e si ferma a `x = -3100` contro `tim_char_marine_helmet_p90_1` (`(-3068, -2504)`): serve `CheckObstacleAvoidance` (`IdTech4\Aas`, `TAvoidPathFinder`).
+- Test `D3Game.AIMovement`, `D3Game.AasMaps` (progetto `Tests.D3Host`), attesi ricavati a mano; `TD3PhysicsMonster` non ha test propri; **nessuna parita' col C++**.

@@ -28,7 +28,7 @@ uses
   DelphiDoom.D3Host.Session.Intf, DelphiDoom.D3Game.Intf, DelphiDoom.D3Game.ClassSystem,
   DelphiDoom.D3Game.Local, DelphiDoom.D3Game.EntityEvents, DelphiDoom.D3Game.Clip,
   DelphiDoom.D3Game.ScriptBridge, DelphiDoom.D3Game.ScriptHost, DelphiDoom.D3Game.ScriptWorld,
-  DelphiDoom.D3Game.GravityCVar.Intf,
+  DelphiDoom.D3Game.GravityCVar.Intf, DelphiDoom.D3Game.Aas.Intf,
   DelphiDoom.D3Game.CollisionModels.Intf, DelphiDoom.D3Game.FxDecls.Intf, DelphiDoom.D3Game.Animation;
 
 type
@@ -65,6 +65,8 @@ type
     FCommands: ID3SessionCommandSource;
     FLoader: ID3MapLoader;
     procedure RegisterDecls(const ARegistry: IDeclRegistry);
+    function CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
+      const AEntityDefs: ID3EntityDefs): ID3AasMaps;
     procedure BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
       const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
     procedure DeclareClasses(const AFiles: IIdLibFileSystem);
@@ -113,7 +115,8 @@ uses
   DelphiDoom.D3Game.Moveable, DelphiDoom.D3Game.CollisionModels, DelphiDoom.D3Game.RenderModelCollision,
   DelphiDoom.D3Game.StaticMaterialInfo, DelphiDoom.D3Game.Camera.Classes,
   DelphiDoom.D3Game.ModelDefParsers.Intf, DelphiDoom.D3Game.DeclModelDef, DelphiDoom.D3Game.Animated.Classes,
-  DelphiDoom.D3Game.AI.Classes;
+  DelphiDoom.D3Game.AI.Classes, DelphiDoom.D3Game.AasMaps, DelphiDoom.D3Game.DeveloperLog,
+  DelphiDoom.MapFile.Aas.Intf, DelphiDoom.MapFile.Aas.Factory, DelphiDoom.Aas.D3.Intf, DelphiDoom.Aas.D3.Factory;
 
 const
   // SCRIPT_DEFAULT of Game_local.h
@@ -201,6 +204,21 @@ begin
   ARegistry.RegisterDeclFolder('newpdas', '.pda', DECL_PDA);
 end;
 
+function TD3GameComposition.CreateAasMaps(const AFiles: IIdLibFileSystem; const ALog: IIdLibLog;
+  const AEntityDefs: ID3EntityDefs): ID3AasMaps;
+var
+  LReader: IAasFileReader;
+  LLog: IIdLibLog;
+begin
+  LReader := TAasFileFactory.CreateReader(AFiles, ALog);
+  LLog := TD3DeveloperLog.Create(ALog);
+  Result := TD3AasMaps.Create(AEntityDefs,
+    function: IAasMapNavigator
+    begin
+      Result := TAasNavigationFactory.CreateNavigator(LReader, LLog);
+    end);
+end;
+
 procedure TD3GameComposition.BuildGame(const AFiles: IIdLibFileSystem; const APrinter: ID3GamePrinter;
   const ALog: IIdLibLog; const AManager: IDeclManager; const ACVars: ICVarSystem);
 var
@@ -254,6 +272,7 @@ begin
   LServices.NightmareCVar := LCVars;
   LServices.SoundShaders := TD3DeclSoundShaders.Create(AManager);
   LServices.Clock := FScriptHost;
+  LServices.AasMaps := CreateAasMaps(AFiles, ALog, LServices.EntityDefs);
   FFxDecls := TD3DeclFxDecls.Create(AManager);
 
   FClasses := TD3ClassSystem.Create(APrinter, FMachine.Events, FBridge);
@@ -290,7 +309,7 @@ begin
   TD3Sound.Declare(FClasses, FEvents, FMachine.Events, FGame);
   TD3CameraClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, AFiles);
   TD3AnimatedClasses.Declare(FClasses, FEvents, FMachine.Events, FGame, FAnimation);
-  TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation);
+  TD3AIClasses.Declare(FClasses, FEvents, FGame, FMachine.Events, FAnimation, FGravity);
   // idPlayerStart: an entity with nothing of its own here (its teleport is not ported); it is where the
   // player starts
   LGame := FGame;

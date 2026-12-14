@@ -125,6 +125,8 @@ begin
   FGame.MapName := FMap.Name;
   if Assigned(FCollision) then
     FCollision.LoadMap(FMap);
+  if Assigned(FGame.AasMaps) then
+    FGame.AasMaps.Load(FMap.Name, FMap.GeometryCrc);
 
   // the entity table, time zero
   FGame.NewMap;
@@ -152,6 +154,8 @@ begin
     FClip.Shutdown;
   if Assigned(FCollision) then
     FCollision.FreeMap;
+  if Assigned(FGame.AasMaps) then
+    FGame.AasMaps.Unload;
   FreeAndNil(FMap);
   FGame.MapName := '';
 end;

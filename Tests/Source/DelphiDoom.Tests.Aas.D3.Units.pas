@@ -8,6 +8,8 @@
 {******************************************************************************}
 unit DelphiDoom.Tests.Aas.D3.Units;
 
+{$I DelphiDoom.Aas.inc}
+
 {$Q-}
 {$R-}
 
@@ -32,6 +34,7 @@ type
 
   [TestFixture]
   [Category('AasD3')]
+  // stile-ok: S05 le tre fixture del routing stanno insieme
   TTestAasD3Files = class
   strict private
     FFile: TAasFile;
@@ -53,6 +56,8 @@ type
     procedure DovrebbeRifiutareUnaFacciaCheRimandaAdUnoSpigoloCheNonEsiste;
     [Test]
     procedure DovrebbeRifiutareUnClusterConPortaliFuoriDallIndice;
+    [Test]
+    procedure DovrebbeAccettareUnClusterSenzaPortaliConUnPrimoPortaleQualunque;
     [Test]
     procedure DovrebbeRifiutareTroppeRaggiungibilitaInUnArea;
   end;
@@ -231,6 +236,22 @@ begin
   LClusters := FFile.Clusters;
   LClusters[1].NumPortals := 99;
   ExpectRejected('cluster 1');
+end;
+
+// cluster 0 of the real files: no portals and a first portal that is garbage
+procedure TTestAasD3Files.DovrebbeAccettareUnClusterSenzaPortaliConUnPrimoPortaleQualunque;
+var
+  LClusters: TArray<TAasCluster>;
+begin
+  Load;
+  LClusters := FFile.Clusters;
+  LClusters[0].FirstPortal := 49730288;
+  LClusters[0].NumPortals := 0;
+  Assert.WillNotRaise(
+    procedure
+    begin
+      TAasNavigationFactory.CreateNavigatorForFile(FFile, False);
+    end);
 end;
 
 procedure TTestAasD3Files.DovrebbeRifiutareTroppeRaggiungibilitaInUnArea;
