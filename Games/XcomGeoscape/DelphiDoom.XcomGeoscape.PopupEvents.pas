@@ -100,7 +100,8 @@ uses
   DelphiDoom.XcomStrategy.MonthlyReport, DelphiDoom.XcomMod.Ruleset, DelphiDoom.XcomMod.RuleResearch,
   DelphiDoom.XcomMod.RuleItem, DelphiDoom.XcomSave.RulesetDiaryRules, DelphiDoom.XcomMenu.ErrorMessageState,
   DelphiDoom.XcomMenu.OptionsTypes, DelphiDoom.XcomMod.RuleBaseFacility, DelphiDoom.XcomGeoscape.BaseDefenseState,
-  DelphiDoom.XcomGeoscape.BaseDestroyedState, DelphiDoom.XcomMenu.SaveGameState;
+  DelphiDoom.XcomGeoscape.BaseDestroyedState, DelphiDoom.XcomMenu.SaveGameState,
+  DelphiDoom.XcomEngine.Session.Intf;
 
 { TXcomPopupGeoscapeEvents }
 
@@ -456,8 +457,10 @@ end;
 procedure TXcomPopupGeoscapeEvents.AutosaveDue(AIronman: Boolean);
 var
   LType: TXcomSaveType;
+  LSaver: IXcomSavedGameSaver;
 begin
-  if not Attached or (FHost.SavedGameSaver = nil) then
+  LSaver := FHost.SavedGameSaver;
+  if not Attached or not Assigned(LSaver) then
     Exit;
   if AIronman then
     LType := stIronman

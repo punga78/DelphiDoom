@@ -536,7 +536,7 @@ begin
     // the settings OpenXcom does not have: rows at the end of the advanced options (32-bit drawing, the fonts)
     Supports(LFontChoices, IXcomExtraOptions, LFontRows);
     Result.SetExtraOptions(TXcomExtraOptionSet.Create([TXcomTrueColorOption.Create(LOptions),
-      TXcomComfortRows.Create(LOptions), LFontRows]));
+      LFontRows, TXcomComfortRows.Create(LOptions)]));
     Result.SetFontReloader(CreateFontReloader(ASettings, LFontChoices, LRasterizers, LComposerSource));
     // the mods of the data folder and of the user (Options::refreshMods); the game that is installed is the master
     Result.SetModCatalog(TXcomDiskModCatalog.Create(

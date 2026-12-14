@@ -28,6 +28,7 @@ type
     function Rotate(const AFileName: string): Boolean;
     procedure Move(const AOldName, ANewName: string);
   public
+    /// <summary>The saver to decorate, the folder of the saves and the setting</summary>
     /// <param name="AEnabled">Asked at every save: the setting can change while the game runs</param>
     constructor Create(const AInner: IXcomSavedGameSaver; const ACatalog: IXcomSaveCatalog;
       const AEnabled: TFunc<Boolean>);
