@@ -2738,7 +2738,7 @@ begin
   R_NetGame.Update;
 
 {$IFDEF OPENGL}
-  gld_ClipperAddViewRange;
+  TGlClipperRoutines.gld_ClipperAddViewRange;
 {$ENDIF}
 
   // The head node is the last node output.
