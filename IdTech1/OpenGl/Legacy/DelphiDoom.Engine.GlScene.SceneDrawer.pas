@@ -205,11 +205,11 @@ begin
 
   glDisable(GL_DEPTH_TEST);
   if APitch <= -35.0 then
-    gld_DrawSky(True, False)
+    TGlSkyRoutines.gld_DrawSky(True, False)
   else if APitch >= 35.0 then
-    gld_DrawSky(False, True)
+    TGlSkyRoutines.gld_DrawSky(False, True)
   else
-    gld_DrawSky(True, True);
+    TGlSkyRoutines.gld_DrawSky(True, True);
 
   glEnable(GL_DEPTH_TEST);
   glDisable(GL_STENCIL_TEST); // Turn off the stencil buffer test
@@ -234,11 +234,11 @@ begin
     if not gl_stencilsky and FWalls.SkyMet then
     begin
       if APitch <= -35.0 then
-        gld_DrawSky(True, False)
+        TGlSkyRoutines.gld_DrawSky(True, False)
       else if APitch >= 35.0 then
-        gld_DrawSky(False, True)
+        TGlSkyRoutines.gld_DrawSky(False, True)
       else
-        gld_DrawSky(True, True);
+        TGlSkyRoutines.gld_DrawSky(True, True);
     end;
   end
   else

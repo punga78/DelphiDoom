@@ -24,35 +24,30 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit gl_sky;
+
+{$I Doom32.inc}
 
 interface
 
 uses
   r_sky;
 
-//==============================================================================
-//
-// gld_CalculateSky
-//
-//==============================================================================
-procedure gld_CalculateSky(const aSize : Double);
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TGlSkyRoutines = class sealed
+  public
+    /// <summary>Builds the display list of the sky dome</summary>
+    class procedure gld_CalculateSky(const ASize : Double); static;
+    /// <summary>Draws the sky dome</summary>
+    class procedure gld_DrawSky(const AUp, ADown: boolean); static;
+    /// <summary>Releases the display list of the sky</summary>
+    class procedure gld_SkyDone; static;
+  end;
 
-//==============================================================================
-//
-// gld_DrawSky
-//
-//==============================================================================
-procedure gld_DrawSky(const up, down: boolean);
-
-//==============================================================================
-//
-// gld_SkyDone
-//
-//==============================================================================
-procedure gld_SkyDone;
 
 implementation
 
@@ -74,7 +69,7 @@ var
 // gld_CalculateSky
 //
 //==============================================================================
-procedure gld_CalculateSky(const aSize : Double);
+class procedure TGlSkyRoutines.gld_CalculateSky(const ASize : Double);
 {$IFDEF STRIFE}
     (*
     --------------------------
@@ -106,49 +101,49 @@ begin
     glBegin(GL_QUADS);
 
     glTexCoord2f(0.0 * DUX, 0.0 * DUY);
-    glVertex3f(-asize, 0.0, -asize);
+    glVertex3f(-ASize, 0.0, -ASize);
     glTexCoord2f(0.6666 * DUX, 0.6666 * DUY);
-    glVertex3f(-asize / 3, asize / 8, -asize / 3);
+    glVertex3f(-ASize / 3, ASize / 8, -ASize / 3);
     glTexCoord2f(1.3333 * DUX, 0.6666 * DUY);
-    glVertex3f(asize / 3, asize / 8, -asize / 3);
+    glVertex3f(ASize / 3, ASize / 8, -ASize / 3);
     glTexCoord2f(2.0 * DUX, 0.0 * DUY);
-    glVertex3f(asize, 0, -asize);
+    glVertex3f(ASize, 0, -ASize);
 
     glTexCoord2f(0.0 * DUX, 0.0 * DUY);
-    glVertex3f(-asize, 0.0, -asize);
+    glVertex3f(-ASize, 0.0, -ASize);
     glTexCoord2f(0.6666 * DUX, 0.6666 * DUY);
-    glVertex3f(-asize / 3, asize / 8, -asize / 3);
+    glVertex3f(-ASize / 3, ASize / 8, -ASize / 3);
     glTexCoord2f(0.6666 * DUX, 1.3333 * DUY);
-    glVertex3f(-asize / 3, asize / 8, asize / 3);
+    glVertex3f(-ASize / 3, ASize / 8, ASize / 3);
     glTexCoord2f(0.0 * DUX, 2.0 * DUY);
-    glVertex3f(-asize, 0, asize);
+    glVertex3f(-ASize, 0, ASize);
 
     glTexCoord2f(0.6666 * DUX, 1.3333 * DUY);
-    glVertex3f(-asize / 3, asize / 8, asize / 3);
+    glVertex3f(-ASize / 3, ASize / 8, ASize / 3);
     glTexCoord2f(0.0 * DUX, 2.0 * DUY);
-    glVertex3f(-asize, 0, asize);
+    glVertex3f(-ASize, 0, ASize);
     glTexCoord2f(2.0 * DUX, 2.0 * DUY);
-    glVertex3f(asize, 0, asize);
+    glVertex3f(ASize, 0, ASize);
     glTexCoord2f(1.3333 * DUX, 1.3333 * DUY);
-    glVertex3f(asize / 3, asize / 8, asize / 3);
+    glVertex3f(ASize / 3, ASize / 8, ASize / 3);
 
     glTexCoord2f(2.0 * DUX, 2.0 * DUY);
-    glVertex3f(asize, 0, asize);
+    glVertex3f(ASize, 0, ASize);
     glTexCoord2f(1.3333 * DUX, 1.3333 * DUY);
-    glVertex3f(asize / 3, asize / 8, asize / 3);
+    glVertex3f(ASize / 3, ASize / 8, ASize / 3);
     glTexCoord2f(1.3333 * DUX, 0.6666 * DUY);
-    glVertex3f(asize / 3, asize / 8, -asize / 3);
+    glVertex3f(ASize / 3, ASize / 8, -ASize / 3);
     glTexCoord2f(2.0 * DUX, 0.0 * DUY);
-    glVertex3f(asize, 0, -asize);
+    glVertex3f(ASize, 0, -ASize);
 
     glTexCoord2f(1.3333 * DUX, 1.3333 * DUY);
-    glVertex3f(asize / 3, asize / 8, asize / 3);
+    glVertex3f(ASize / 3, ASize / 8, ASize / 3);
     glTexCoord2f(1.3333 * DUX, 0.6666 * DUY);
-    glVertex3f(asize / 3, asize / 8, -asize / 3);
+    glVertex3f(ASize / 3, ASize / 8, -ASize / 3);
     glTexCoord2f(0.6666 * DUX, 0.6666 * DUY);
-    glVertex3f(-asize / 3, asize / 8, -asize / 3);
+    glVertex3f(-ASize / 3, ASize / 8, -ASize / 3);
     glTexCoord2f(0.6666 * DUX, 1.3333 * DUY);
-    glVertex3f(-asize / 3, asize / 8, asize / 3);
+    glVertex3f(-ASize / 3, ASize / 8, ASize / 3);
 
     glEnd;
 
@@ -163,49 +158,49 @@ begin
     glBegin(GL_QUADS);
 
     glTexCoord2f(0.0 * DUX, 0.0 * DUY);
-    glVertex3f(-asize, 0.0, -asize);
+    glVertex3f(-ASize, 0.0, -ASize);
     glTexCoord2f(0.6666 * DUX, 0.6666 * DUY);
-    glVertex3f(-asize / 3, -asize / 8, -asize / 3);
+    glVertex3f(-ASize / 3, -ASize / 8, -ASize / 3);
     glTexCoord2f(1.3333 * DUX, 0.6666 * DUY);
-    glVertex3f(asize / 3, -asize / 8, -asize / 3);
+    glVertex3f(ASize / 3, -ASize / 8, -ASize / 3);
     glTexCoord2f(2.0 * DUX, 0.0 * DUY);
-    glVertex3f(asize, 0, -asize);
+    glVertex3f(ASize, 0, -ASize);
 
     glTexCoord2f(0.0 * DUX, 0.0 * DUY);
-    glVertex3f(-asize, 0.0, -asize);
+    glVertex3f(-ASize, 0.0, -ASize);
     glTexCoord2f(0.6666 * DUX, 0.6666 * DUY);
-    glVertex3f(-asize / 3, -asize / 8, -asize / 3);
+    glVertex3f(-ASize / 3, -ASize / 8, -ASize / 3);
     glTexCoord2f(0.6666 * DUX, 1.3333 * DUY);
-    glVertex3f(-asize / 3, -asize / 8, asize / 3);
+    glVertex3f(-ASize / 3, -ASize / 8, ASize / 3);
     glTexCoord2f(0.0 * DUX, 2.0 * DUY);
-    glVertex3f(-asize, 0, asize);
+    glVertex3f(-ASize, 0, ASize);
 
     glTexCoord2f(0.6666 * DUX, 1.3333 * DUY);
-    glVertex3f(-asize / 3, -asize / 8, asize / 3);
+    glVertex3f(-ASize / 3, -ASize / 8, ASize / 3);
     glTexCoord2f(0.0 * DUX, 2.0 * DUY);
-    glVertex3f(-asize, 0, asize);
+    glVertex3f(-ASize, 0, ASize);
     glTexCoord2f(2.0 * DUX, 2.0 * DUY);
-    glVertex3f(asize, 0, asize);
+    glVertex3f(ASize, 0, ASize);
     glTexCoord2f(1.3333 * DUX, 1.3333 * DUY);
-    glVertex3f(asize / 3, -asize / 8, asize / 3);
+    glVertex3f(ASize / 3, -ASize / 8, ASize / 3);
 
     glTexCoord2f(2.0 * DUX, 2.0 * DUY);
-    glVertex3f(asize, 0, asize);
+    glVertex3f(ASize, 0, ASize);
     glTexCoord2f(1.3333 * DUX, 1.3333 * DUY);
-    glVertex3f(asize / 3, -asize / 8, asize / 3);
+    glVertex3f(ASize / 3, -ASize / 8, ASize / 3);
     glTexCoord2f(1.3333 * DUX, 0.6666 * DUY);
-    glVertex3f(asize / 3, -asize / 8, -asize / 3);
+    glVertex3f(ASize / 3, -ASize / 8, -ASize / 3);
     glTexCoord2f(2.0 * DUX, 0.0 * DUY);
-    glVertex3f(asize, 0, -asize);
+    glVertex3f(ASize, 0, -ASize);
 
     glTexCoord2f(1.3333 * DUX, 1.3333 * DUY);
-    glVertex3f(asize / 3, -asize / 8, asize / 3);
+    glVertex3f(ASize / 3, -ASize / 8, ASize / 3);
     glTexCoord2f(1.3333 * DUX, 0.6666 * DUY);
-    glVertex3f(asize / 3, -asize / 8, -asize / 3);
+    glVertex3f(ASize / 3, -ASize / 8, -ASize / 3);
     glTexCoord2f(0.6666 * DUX, 0.6666 * DUY);
-    glVertex3f(-asize / 3, -asize / 8, -asize / 3);
+    glVertex3f(-ASize / 3, -ASize / 8, -ASize / 3);
     glTexCoord2f(0.6666 * DUX, 1.3333 * DUY);
-    glVertex3f(-asize / 3, -asize / 8, asize / 3);
+    glVertex3f(-ASize / 3, -ASize / 8, ASize / 3);
 
     glEnd;
 
@@ -214,63 +209,63 @@ begin
 end;
 {$ELSE}
 var
-  iRotationStep: double;
-  iRotationZ, iRotationY: double;
-  iStartPoint, iTemp: TGLVectorf3;
-  iI, iJ, iX, iY: Integer;
-  iUStep: Double;
-  iMatrix: TGLMatrixf4;
-  iVertices: array[0..(COMPLEXITY div 4 + 1) * (COMPLEXITY + 1) - 1] of TGLVectorf3;
-  iUVCoords: array[0..(COMPLEXITY div 4 + 1) * (COMPLEXITY + 1) - 1] of TGLVectorf2;
-  ipos: integer;
+  LIRotationStep: double;
+  LIRotationZ, LIRotationY: double;
+  LIStartPoint, LITemp: TGLVectorf3;
+  LII, LIJ, LIX, LIY: Integer;
+  LIUStep: Double;
+  LIMatrix: TGLMatrixf4;
+  LIVertices: array[0..(COMPLEXITY div 4 + 1) * (COMPLEXITY + 1) - 1] of TGLVectorf3;
+  LIUVCoords: array[0..(COMPLEXITY div 4 + 1) * (COMPLEXITY + 1) - 1] of TGLVectorf2;
+  LIpos: integer;
 begin
-  iRotationStep := 2 * __glPi / COMPLEXITY;
-  iStartPoint[0] := aSize;
-  iStartPoint[1] := 0.0;
-  iStartPoint[2] := 0.0;
+  LIRotationStep := 2 * __glPi / COMPLEXITY;
+  LIStartPoint[0] := ASize;
+  LIStartPoint[1] := 0.0;
+  LIStartPoint[2] := 0.0;
 
-  iUStep := - 4 / (COMPLEXITY);
-  iRotationZ := 0;
-  ipos := 0;
-  for iI := (COMPLEXITY div 4) downto 0 do
+  LIUStep := - 4 / (COMPLEXITY);
+  LIRotationZ := 0;
+  LIpos := 0;
+  for LII := (COMPLEXITY div 4) downto 0 do
   begin
-    iRotationY := 0;
-    for iJ := 0 to COMPLEXITY do
+    LIRotationY := 0;
+    for LIJ := 0 to COMPLEXITY do
     begin
-      ZeroMemory(@iMatrix, SizeOf(iMatrix));
-      iMatrix[0, 0] := cos(iRotationY);
-      iMatrix[0, 2] := sin(iRotationY);
-      iMatrix[1, 1] := 1.0;
-      iMatrix[2, 0] := -sin(iRotationY);
-      iMatrix[2, 2] := cos(iRotationY);
-      iMatrix[3, 3] := 1.0;
+      ZeroMemory(@LIMatrix, SizeOf(LIMatrix));
+      LIMatrix[0, 0] := cos(LIRotationY);
+      LIMatrix[0, 2] := sin(LIRotationY);
+      LIMatrix[1, 1] := 1.0;
+      LIMatrix[2, 0] := -sin(LIRotationY);
+      LIMatrix[2, 2] := cos(LIRotationY);
+      LIMatrix[3, 3] := 1.0;
 
-      iTemp[0] := iStartPoint[0] * iMatrix[0, 0] + iStartPoint[1] * iMatrix[1, 0] + iStartPoint[2] * iMatrix[2, 0] + iMatrix[3, 0];
-      iTemp[1] := iStartPoint[0] * iMatrix[0, 1] + iStartPoint[1] * iMatrix[1, 1] + iStartPoint[2] * iMatrix[2, 1] + iMatrix[3, 1];
-      iTemp[2] := iStartPoint[0] * iMatrix[0, 2] + iStartPoint[1] * iMatrix[1, 2] + iStartPoint[2] * iMatrix[2, 2] + iMatrix[3, 2];
+      LITemp[0] := LIStartPoint[0] * LIMatrix[0, 0] + LIStartPoint[1] * LIMatrix[1, 0] + LIStartPoint[2] * LIMatrix[2, 0] + LIMatrix[3, 0];
+      LITemp[1] := LIStartPoint[0] * LIMatrix[0, 1] + LIStartPoint[1] * LIMatrix[1, 1] + LIStartPoint[2] * LIMatrix[2, 1] + LIMatrix[3, 1];
+      LITemp[2] := LIStartPoint[0] * LIMatrix[0, 2] + LIStartPoint[1] * LIMatrix[1, 2] + LIStartPoint[2] * LIMatrix[2, 2] + LIMatrix[3, 2];
 
-      iVertices[ipos] := iTemp;
+      LIVertices[LIpos] := LITemp;
 
-      iUVCoords[ipos][0] := iJ * iUStep;
-      iUVCoords[ipos][1] := -(iTemp[1] / aSize * 1.2 + 0.01);
-      if iUVCoords[ipos][1] < -1.0 then
-        iUVCoords[ipos][1] := - 2 - iUVCoords[ipos][1];
-      inc(ipos);
-      iRotationY := iRotationY + iRotationStep;
+      LIUVCoords[LIpos][0] := LIJ * LIUStep;
+      LIUVCoords[LIpos][1] := -(LITemp[1] / ASize * 1.2 + 0.01);
+      if LIUVCoords[LIpos][1] < -1.0 then
+        LIUVCoords[LIpos][1] := - 2 - LIUVCoords[LIpos][1];
+      inc(LIpos);
+      LIRotationY := LIRotationY + LIRotationStep;
     end;
-    iStartPoint[0] := aSize;
-    iStartPoint[1] := 0.0;
-    iStartPoint[2] := 0.0;
-    iRotationZ := iRotationZ - iRotationStep;
-    ZeroMemory(@iMatrix, SizeOf(iMatrix));
-    iMatrix[0, 0] := cos(iRotationZ);
-    iMatrix[1, 0] := sin(iRotationZ);
-    iMatrix[0, 1] := -sin(iRotationZ);
-    iMatrix[1, 1] := cos(iRotationZ);
-    iTemp[0] := iStartPoint[0] * iMatrix[0, 0] + iStartPoint[1] * iMatrix[1, 0] + iStartPoint[2] * iMatrix[2, 0] + iMatrix[3, 0];
-    iTemp[1] := iStartPoint[0] * iMatrix[0, 1] + iStartPoint[1] * iMatrix[1, 1] + iStartPoint[2] * iMatrix[2, 1] + iMatrix[3, 1];
-    iTemp[2] := iStartPoint[0] * iMatrix[0, 2] + iStartPoint[1] * iMatrix[1, 2] + iStartPoint[2] * iMatrix[2, 2] + iMatrix[3, 2];
-    iStartPoint := iTemp;
+    LIStartPoint[0] := ASize;
+    LIStartPoint[1] := 0.0;
+    LIStartPoint[2] := 0.0;
+    LIRotationZ := LIRotationZ - LIRotationStep;
+    ZeroMemory(@LIMatrix, SizeOf(LIMatrix));
+    LIMatrix[0, 0] := cos(LIRotationZ);
+    LIMatrix[1, 0] := sin(LIRotationZ);
+    LIMatrix[0, 1] := -sin(LIRotationZ);
+    LIMatrix[1, 1] := cos(LIRotationZ);
+    LITemp[0] := LIStartPoint[0] * LIMatrix[0, 0] + LIStartPoint[1] * LIMatrix[1, 0] + LIStartPoint[2] * LIMatrix[2, 0] + LIMatrix[3, 0];
+    LITemp[1] := LIStartPoint[0] * LIMatrix[0, 1] + LIStartPoint[1] * LIMatrix[1, 1] + LIStartPoint[2] * LIMatrix[2, 1] + LIMatrix[3, 1];
+    LITemp[2] := LIStartPoint[0] * LIMatrix[0, 2] + LIStartPoint[1] * LIMatrix[1, 2] + LIStartPoint[2] * LIMatrix[2, 2] + LIMatrix[3, 2];
+    LIStartPoint := LITemp;
   end;
 
   fSkyListUpper := glGenLists(1);
@@ -278,62 +273,62 @@ begin
   glNewList(fSkyListUpper, GL_COMPILE);
 
   glColor4fv(@gl_whitecolor);
-  for iI := 0 to (COMPLEXITY div 4) - 1 do
+  for LII := 0 to (COMPLEXITY div 4) - 1 do
   begin
     glBegin(GL_TRIANGLE_STRIP);
-    for iJ := 0 to COMPLEXITY do
+    for LIJ := 0 to COMPLEXITY do
     begin
-      iX := iJ + (iI * (COMPLEXITY + 1));
-      iY := iJ + ((iI + 1) * (COMPLEXITY + 1));
+      LIX := LIJ + (LII * (COMPLEXITY + 1));
+      LIY := LIJ + ((LII + 1) * (COMPLEXITY + 1));
 
-      if iVertices[iY][1] > aSize / 1.8 then
-        glColor4f(1 - (iVertices[iY][1] - aSize / 1.6)/ iVertices[iY][1] * 4.8,
-                  1 - (iVertices[iY][1] - aSize / 1.6)/ iVertices[iY][1] * 4.8,
-                  1 - (iVertices[iY][1] - aSize / 1.6)/ iVertices[iY][1] * 4.8, 1.0);
-      glTexCoord2fv(@iUVCoords[iY]);
-      glVertex3fv(@iVertices[iY]);
+      if LIVertices[LIY][1] > ASize / 1.8 then
+        glColor4f(1 - (LIVertices[LIY][1] - ASize / 1.6)/ LIVertices[LIY][1] * 4.8,
+                  1 - (LIVertices[LIY][1] - ASize / 1.6)/ LIVertices[LIY][1] * 4.8,
+                  1 - (LIVertices[LIY][1] - ASize / 1.6)/ LIVertices[LIY][1] * 4.8, 1.0);
+      glTexCoord2fv(@LIUVCoords[LIY]);
+      glVertex3fv(@LIVertices[LIY]);
 
-      if iVertices[iX][1] > aSize / 1.8 then
-        glColor4f(1 - (iVertices[iX][1] - aSize / 1.6)/ iVertices[iX][1] * 4.8,
-                  1 - (iVertices[iX][1] - aSize / 1.6)/ iVertices[iX][1] * 4.8,
-                  1 - (iVertices[iX][1] - aSize / 1.6)/ iVertices[iX][1] * 4.8, 1.0);
-      glTexCoord2fv(@iUVCoords[iX]);
-      glVertex3fv(@iVertices[iX]);
+      if LIVertices[LIX][1] > ASize / 1.8 then
+        glColor4f(1 - (LIVertices[LIX][1] - ASize / 1.6)/ LIVertices[LIX][1] * 4.8,
+                  1 - (LIVertices[LIX][1] - ASize / 1.6)/ LIVertices[LIX][1] * 4.8,
+                  1 - (LIVertices[LIX][1] - ASize / 1.6)/ LIVertices[LIX][1] * 4.8, 1.0);
+      glTexCoord2fv(@LIUVCoords[LIX]);
+      glVertex3fv(@LIVertices[LIX]);
     end;
     glEnd;
   end;
 
   glEndList;
 
-  for iI := 0 to (COMPLEXITY div 4 + 1) * (COMPLEXITY + 1) - 1 do
-    iVertices[iI][1] := 1.0 -iVertices[iI][1];
+  for LII := 0 to (COMPLEXITY div 4 + 1) * (COMPLEXITY + 1) - 1 do
+    LIVertices[LII][1] := 1.0 -LIVertices[LII][1];
 
   fSkyListLower := glGenLists(1);
 
   glNewList(fSkyListLower, GL_COMPILE);
 
   glColor4fv(@gl_whitecolor);
-  for iI := 0 to (COMPLEXITY div 4) - 1 do
+  for LII := 0 to (COMPLEXITY div 4) - 1 do
   begin
     glBegin(GL_TRIANGLE_STRIP);
-    for iJ := 0 to COMPLEXITY do
+    for LIJ := 0 to COMPLEXITY do
     begin
-      iX := iJ + (iI * (COMPLEXITY + 1));
-      iY := iJ + ((iI + 1) * (COMPLEXITY + 1));
+      LIX := LIJ + (LII * (COMPLEXITY + 1));
+      LIY := LIJ + ((LII + 1) * (COMPLEXITY + 1));
 
-      if iVertices[iY][1] < -aSize / 1.8 then
-        glColor4f(1 + (-iVertices[iY][1] - aSize / 1.6)/ iVertices[iY][1] * 4.8,
-                  1 + (-iVertices[iY][1] - aSize / 1.6)/ iVertices[iY][1] * 4.8,
-                  1 + (-iVertices[iY][1] - aSize / 1.6)/ iVertices[iY][1] * 4.8, 1.0);
-      glTexCoord2fv(@iUVCoords[iY]);
-      glVertex3fv(@iVertices[iY]);
+      if LIVertices[LIY][1] < -ASize / 1.8 then
+        glColor4f(1 + (-LIVertices[LIY][1] - ASize / 1.6)/ LIVertices[LIY][1] * 4.8,
+                  1 + (-LIVertices[LIY][1] - ASize / 1.6)/ LIVertices[LIY][1] * 4.8,
+                  1 + (-LIVertices[LIY][1] - ASize / 1.6)/ LIVertices[LIY][1] * 4.8, 1.0);
+      glTexCoord2fv(@LIUVCoords[LIY]);
+      glVertex3fv(@LIVertices[LIY]);
 
-      if iVertices[iX][1] < -aSize / 1.8 then
-        glColor4f(1 + (-iVertices[iX][1] - aSize / 1.6)/ iVertices[iX][1] * 4.8,
-                  1 + (-iVertices[iX][1] - aSize / 1.6)/ iVertices[iX][1] * 4.8,
-                  1 + (-iVertices[iX][1] - aSize / 1.6)/ iVertices[iX][1] * 4.8, 1.0);
-      glTexCoord2fv(@iUVCoords[iX]);
-      glVertex3fv(@iVertices[iX]);
+      if LIVertices[LIX][1] < -ASize / 1.8 then
+        glColor4f(1 + (-LIVertices[LIX][1] - ASize / 1.6)/ LIVertices[LIX][1] * 4.8,
+                  1 + (-LIVertices[LIX][1] - ASize / 1.6)/ LIVertices[LIX][1] * 4.8,
+                  1 + (-LIVertices[LIX][1] - ASize / 1.6)/ LIVertices[LIX][1] * 4.8, 1.0);
+      glTexCoord2fv(@LIUVCoords[LIX]);
+      glVertex3fv(@LIVertices[LIX]);
     end;
     glEnd;
   end;
@@ -348,16 +343,16 @@ end;
 // gld_DrawSky
 //
 //==============================================================================
-procedure gld_DrawSky(const up, down: boolean);
+class procedure TGlSkyRoutines.gld_DrawSky(const AUp, ADown: boolean);
 var
-  stex: PGLTexture;
+  LStex: PGLTexture;
 begin
   gld_ResetLastTexture;
-  stex := gld_RegisterTexture(skytexture, false);
-  gld_BindTexture(stex);
-  if up then
+  LStex := gld_RegisterTexture(skytexture, false);
+  gld_BindTexture(LStex);
+  if AUp then
     glCallList(fSkyListUpper);
-  if down then
+  if ADown then
     glCallList(fSkyListLower);
 end;
 
@@ -366,7 +361,7 @@ end;
 // gld_SkyDone
 //
 //==============================================================================
-procedure gld_SkyDone;
+class procedure TGlSkyRoutines.gld_SkyDone;
 begin
   glDeleteLists(fSkyListLower, 1);
   glDeleteLists(fSkyListUpper, 1);

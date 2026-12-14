@@ -15,6 +15,13 @@ uses
 
 procedure gld_CalculateSky(const aSize : Double);
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlSkyRoutines = class sealed
+  public
+    class procedure gld_CalculateSky(const AASize: Double); static;
+  end;
+
 implementation
 
 uses
@@ -23,6 +30,11 @@ uses
 procedure gld_CalculateSky(const aSize : Double);
 begin
   ShimEvent('gld_CalculateSky ' + FloatToStr(aSize));
+end;
+
+class procedure TGlSkyRoutines.gld_CalculateSky(const AASize: Double);
+begin
+  gl_sky.gld_CalculateSky(AASize);
 end;
 
 end.

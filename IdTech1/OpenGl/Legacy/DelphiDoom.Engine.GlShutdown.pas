@@ -83,7 +83,7 @@ class procedure TEngineGlShutdown.ShutDown(const ADynamicLights: IDynLightRender
 begin
   if GL_Initialized then
   begin
-    gld_SkyDone;
+    TGlSkyRoutines.gld_SkyDone;
     if ADynamicLights <> nil then
       ADynamicLights.Clear;
     TRendererDynLights.R_FreeDynamicLightItems;

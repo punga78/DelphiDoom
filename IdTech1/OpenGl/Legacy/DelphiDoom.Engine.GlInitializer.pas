@@ -281,7 +281,7 @@ begin
   FVSync.Start;
 
   InitLightTable;
-  gld_CalculateSky(100000.0);
+  TGlSkyRoutines.gld_CalculateSky(100000.0);
   if ADynamicLights = nil then
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
