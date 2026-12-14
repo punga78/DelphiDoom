@@ -1,0 +1,193 @@
+diff --git a/IdTech1/Base/DelphiDoom.Engine.Composition.pas b/IdTech1/Base/DelphiDoom.Engine.Composition.pas
+index cd7255256..7d6799444 100644
+--- a/IdTech1/Base/DelphiDoom.Engine.Composition.pas
++++ b/IdTech1/Base/DelphiDoom.Engine.Composition.pas
+@@ -20,6 +20,7 @@ procedure ComposeEngine;
+ implementation
+ 
+ uses
++  HarnessGl,
+ {$IFDEF RADIX}
+   DelphiDoom.Engine.Radix.Composition,
+   DelphiDoom.Engine.Level.RadixRules,
+@@ -683,7 +684,7 @@ begin
+   // Windows: the choice of DirectInput (usedirectinput) was never set by anything
+   LPoller := TInputFactory.CreatePoller(TInputFactory.CreateWindowsKeyboard,
+     TInputFactory.CreateWindowsMouse, TInputFactory.CreateWindowsJoystick(LWindow),
+-    TEngineParityInputGate.Create(TEngineInputGate.Create, AParity), TEngineScreenSize.Create,
++    HarnessGl_InputGate(TEngineParityInputGate.Create(TEngineInputGate.Create, AParity)), TEngineScreenSize.Create,
+     TEngineKeyMap.Create,
+     TEngineInputSink.Create, ALog, NUMJOYBUTTONS);
+   Result := LPoller;
+@@ -1826,6 +1827,7 @@ begin
+   LParityClock := TParityFactory.CreateSwitchClock(LClock, LParitySwitch, TICRATE);
+   LClock := LParityClock;
+   LParity.AttachClock(LParityClock);
++  LClock := HarnessGl_Clock(LClock);
+   I_ConfigureClock(LClock);
+   I_ConfigureVideo(TVideoFactory.CreateServices);
+   ComposeDisplayModes;
+diff --git a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas b/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
+index 1926acfc4..63494c4cd 100644
+--- a/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
++++ b/IdTech1/Base/DelphiDoom.Engine.Level.Loader.pas
+@@ -74,6 +74,7 @@ type
+ implementation
+ 
+ uses
++  HarnessGl,
+   System.SysUtils,
+   d_delphi,
+   doomdata,
+@@ -494,6 +495,7 @@ begin
+   SetupGeometry;
+   SpawnThings(LMapLump);
+   FinishLevel;
++  HarnessGl_AfterLevel(LMapName, Self, AEpisode, AMap, APlayerMask, Ord(ASkill));
+ end;
+ 
+ end.
+diff --git a/IdTech1/Doom/GLDoom32.dpr b/IdTech1/Doom/GLDoom32.dpr
+index 4364c1ec6..d348d8122 100644
+--- a/IdTech1/Doom/GLDoom32.dpr
++++ b/IdTech1/Doom/GLDoom32.dpr
+@@ -57,6 +57,19 @@ uses
+   gl_clipper in '..\OpenGl\Legacy\gl_clipper.pas',
+   gl_tex in '..\OpenGl\Legacy\gl_tex.pas',
+   gl_defs in '..\OpenGl\Legacy\gl_defs.pas',
++  DelphiDoom.OpenGl.Recorder.Types in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Types.pas',
++  DelphiDoom.OpenGl.Recorder.Intf in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Intf.pas',
++  DelphiDoom.OpenGl.Recorder.Fnv in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Fnv.pas',
++  DelphiDoom.OpenGl.Recorder.PixelFormats in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.PixelFormats.pas',
++  DelphiDoom.OpenGl.Recorder.ClientArrays in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.ClientArrays.pas',
++  DelphiDoom.OpenGl.Recorder.Encoder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Encoder.pas',
++  DelphiDoom.OpenGl.Recorder.CallRecorder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.CallRecorder.pas',
++  DelphiDoom.OpenGl.Recorder.HookTable in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.HookTable.pas',
++  DelphiDoom.OpenGl.Recorder.Installer in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Installer.pas',
++  DelphiDoom.OpenGl.Recorder.Session in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Session.pas',
++  DelphiDoom.OpenGl.Recorder.Thunks in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas',
++  DelphiDoom.OpenGl.Recorder.Hook in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Hook.pas',
++  HarnessGl in '..\..\Tools\Verifica\opengl\HarnessGl.pas',
+   gl_main in '..\OpenGl\Legacy\gl_main.pas',
+   gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
+   gl_render in '..\OpenGl\Legacy\gl_render.pas',
+diff --git a/IdTech1/Heretic/GLHeretic32.dpr b/IdTech1/Heretic/GLHeretic32.dpr
+index 2d67f5c4e..5bcf9c1c5 100644
+--- a/IdTech1/Heretic/GLHeretic32.dpr
++++ b/IdTech1/Heretic/GLHeretic32.dpr
+@@ -59,6 +59,19 @@ uses
+   gl_clipper in '..\OpenGl\Legacy\gl_clipper.pas',
+   gl_tex in '..\OpenGl\Legacy\gl_tex.pas',
+   gl_defs in '..\OpenGl\Legacy\gl_defs.pas',
++  DelphiDoom.OpenGl.Recorder.Types in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Types.pas',
++  DelphiDoom.OpenGl.Recorder.Intf in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Intf.pas',
++  DelphiDoom.OpenGl.Recorder.Fnv in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Fnv.pas',
++  DelphiDoom.OpenGl.Recorder.PixelFormats in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.PixelFormats.pas',
++  DelphiDoom.OpenGl.Recorder.ClientArrays in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.ClientArrays.pas',
++  DelphiDoom.OpenGl.Recorder.Encoder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Encoder.pas',
++  DelphiDoom.OpenGl.Recorder.CallRecorder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.CallRecorder.pas',
++  DelphiDoom.OpenGl.Recorder.HookTable in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.HookTable.pas',
++  DelphiDoom.OpenGl.Recorder.Installer in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Installer.pas',
++  DelphiDoom.OpenGl.Recorder.Session in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Session.pas',
++  DelphiDoom.OpenGl.Recorder.Thunks in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas',
++  DelphiDoom.OpenGl.Recorder.Hook in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Hook.pas',
++  HarnessGl in '..\..\Tools\Verifica\opengl\HarnessGl.pas',
+   gl_main in '..\OpenGl\Legacy\gl_main.pas',
+   gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
+   gl_render in '..\OpenGl\Legacy\gl_render.pas',
+diff --git a/IdTech1/Hexen/GLHexen32.dpr b/IdTech1/Hexen/GLHexen32.dpr
+index 7bdf6267b..6a3a7d9f4 100644
+--- a/IdTech1/Hexen/GLHexen32.dpr
++++ b/IdTech1/Hexen/GLHexen32.dpr
+@@ -59,6 +59,19 @@ uses
+   gl_clipper in '..\OpenGl\Legacy\gl_clipper.pas',
+   gl_tex in '..\OpenGl\Legacy\gl_tex.pas',
+   gl_defs in '..\OpenGl\Legacy\gl_defs.pas',
++  DelphiDoom.OpenGl.Recorder.Types in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Types.pas',
++  DelphiDoom.OpenGl.Recorder.Intf in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Intf.pas',
++  DelphiDoom.OpenGl.Recorder.Fnv in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Fnv.pas',
++  DelphiDoom.OpenGl.Recorder.PixelFormats in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.PixelFormats.pas',
++  DelphiDoom.OpenGl.Recorder.ClientArrays in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.ClientArrays.pas',
++  DelphiDoom.OpenGl.Recorder.Encoder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Encoder.pas',
++  DelphiDoom.OpenGl.Recorder.CallRecorder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.CallRecorder.pas',
++  DelphiDoom.OpenGl.Recorder.HookTable in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.HookTable.pas',
++  DelphiDoom.OpenGl.Recorder.Installer in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Installer.pas',
++  DelphiDoom.OpenGl.Recorder.Session in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Session.pas',
++  DelphiDoom.OpenGl.Recorder.Thunks in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas',
++  DelphiDoom.OpenGl.Recorder.Hook in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Hook.pas',
++  HarnessGl in '..\..\Tools\Verifica\opengl\HarnessGl.pas',
+   gl_main in '..\OpenGl\Legacy\gl_main.pas',
+   gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
+   gl_render in '..\OpenGl\Legacy\gl_render.pas',
+diff --git a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
+index 4bd40d3ad..aca8fa264 100644
+--- a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
++++ b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlContext.pas
+@@ -62,6 +62,7 @@ type
+ implementation
+ 
+ uses
++  HarnessGl,
+   d_delphi,
+   d_main,
+   dglOpenGL,
+@@ -199,6 +200,7 @@ begin
+   // Read And Assign Extentions
+   ReadExtensions;
+   ReadImplementationProperties;
++  HarnessGl_AfterExtensions;
+ 
+   // Settings to ensure that the window is the topmost window
+   ShowWindow(hMainWnd, SW_SHOW);
+@@ -277,6 +279,7 @@ end;
+ procedure TEngineGlContext.SwapBuffers;
+ begin
+   Winapi.Windows.SwapBuffers(FDeviceContext);
++  HarnessGl_FrameEnd;
+ end;
+ 
+ end.
+diff --git a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
+index 66172e8af..772ab3c3e 100644
+--- a/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
++++ b/IdTech1/OpenGl/Legacy/DelphiDoom.Engine.GlLevel.Preprocessor.pas
+@@ -65,6 +65,7 @@ type
+ implementation
+ 
+ uses
++  HarnessGl,
+   System.SysUtils,
+   d_delphi,
+   dglOpenGL,
+@@ -235,6 +236,7 @@ begin
+     gld_Precache;
+   PreprocessSectors(ACarver, ASectors);
+   FWalls.BeginLevel(numsegs);
++  HarnessGl_AfterPreprocess(gld_vertexes, gld_texcoords, FNumVertexes, sectorloops);
+   FDrawList.Release;
+   glTexCoordPointer(2, GL_FLOAT, 0, gld_texcoords);
+   glVertexPointer(3, GL_FLOAT, 0, gld_vertexes);
+diff --git a/IdTech1/Strife/GLStrife32.dpr b/IdTech1/Strife/GLStrife32.dpr
+index 5787ea5d8..c898454d9 100644
+--- a/IdTech1/Strife/GLStrife32.dpr
++++ b/IdTech1/Strife/GLStrife32.dpr
+@@ -57,6 +57,19 @@ uses
+   gl_clipper in '..\OpenGl\Legacy\gl_clipper.pas',
+   gl_tex in '..\OpenGl\Legacy\gl_tex.pas',
+   gl_defs in '..\OpenGl\Legacy\gl_defs.pas',
++  DelphiDoom.OpenGl.Recorder.Types in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Types.pas',
++  DelphiDoom.OpenGl.Recorder.Intf in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Intf.pas',
++  DelphiDoom.OpenGl.Recorder.Fnv in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Fnv.pas',
++  DelphiDoom.OpenGl.Recorder.PixelFormats in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.PixelFormats.pas',
++  DelphiDoom.OpenGl.Recorder.ClientArrays in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.ClientArrays.pas',
++  DelphiDoom.OpenGl.Recorder.Encoder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Encoder.pas',
++  DelphiDoom.OpenGl.Recorder.CallRecorder in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.CallRecorder.pas',
++  DelphiDoom.OpenGl.Recorder.HookTable in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.HookTable.pas',
++  DelphiDoom.OpenGl.Recorder.Installer in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Installer.pas',
++  DelphiDoom.OpenGl.Recorder.Session in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Session.pas',
++  DelphiDoom.OpenGl.Recorder.Thunks in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Thunks.pas',
++  DelphiDoom.OpenGl.Recorder.Hook in '..\..\Framework\OpenGlBinding\Recorder\DelphiDoom.OpenGl.Recorder.Hook.pas',
++  HarnessGl in '..\..\Tools\Verifica\opengl\HarnessGl.pas',
+   gl_main in '..\OpenGl\Legacy\gl_main.pas',
+   gl_misc in '..\OpenGl\Legacy\gl_misc.pas',
+   gl_render in '..\OpenGl\Legacy\gl_render.pas',
