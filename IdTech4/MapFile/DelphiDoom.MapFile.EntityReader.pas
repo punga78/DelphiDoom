@@ -18,11 +18,14 @@ unit DelphiDoom.MapFile.EntityReader;
 interface
 
 uses
-  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Entity;
+  DelphiDoom.IdLib.Text.Lexer, DelphiDoom.MapFile.Entity, DelphiDoom.Geometry.Vec3;
 
 type
   /// <summary>Reads an entity: its key/value pairs, brushes and patches</summary>
   TMapEntityReader = class
+  strict private
+    class function StripTrailingWhitespace(const AText: AnsiString): AnsiString; static;
+    class function ScanOrigin(const AValue: AnsiString): TGeoVec3; static;
   public
     /// <summary>
     ///   The next entity, from its opening brace to its closing brace (idMapEntity::Parse); nil
@@ -37,17 +40,16 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Geometry.Vec3, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Str,
-  DelphiDoom.IdLib.Text.Strings, DelphiDoom.Scanner.IdCNumbers, DelphiDoom.MapFile.Brush,
-  DelphiDoom.MapFile.BrushReader, DelphiDoom.MapFile.Patch, DelphiDoom.MapFile.PatchReader,
-  DelphiDoom.MapFile.ParseFailure;
+  System.SysUtils, DelphiDoom.IdLib.Text.Token, DelphiDoom.IdLib.Text.Str, DelphiDoom.IdLib.Text.Strings,
+  DelphiDoom.Scanner.IdCNumbers, DelphiDoom.MapFile.Brush, DelphiDoom.MapFile.BrushReader, DelphiDoom.MapFile.Patch,
+  DelphiDoom.MapFile.PatchReader, DelphiDoom.MapFile.ParseFailure;
 
 resourcestring
   SEntityOpen = 'idMapEntity::Parse: { not found, found %s';
   SEntityEof = 'idMapEntity::Parse: EOF without closing brace';
   SEntityPrimitiveEof = 'idMapEntity::Parse: unexpected EOF';
 
-function StripTrailingWhitespace(const AText: AnsiString): AnsiString;
+class function TMapEntityReader.StripTrailingWhitespace(const AText: AnsiString): AnsiString;
 var
   LText: TIdStr;
 begin
@@ -57,7 +59,7 @@ begin
 end;
 
 // scanf into doubles, then assign, so the value does not depend on the size of the vector
-function ScanOrigin(const AValue: AnsiString): TGeoVec3;
+class function TMapEntityReader.ScanOrigin(const AValue: AnsiString): TGeoVec3;
 var
   LValues: array[0..2] of Single;
 begin

@@ -42,6 +42,7 @@ type
     function BoundsReachableAreaNumFrom(const ANodeNum: Integer; const ABounds: TGeoBounds;
       const AAreaFlags, AExcludeTravelFlags, ADepth: Integer): Integer;
     procedure FailOnStackOverflow(const ATop: Integer);
+    class function FloatLength(const AVector: TGeoVec3): Single; static;
   public
     constructor Create(const AFile: TAasFile);
     function PointAreaNum(const AOrigin: TGeoVec3): Integer;
@@ -74,7 +75,7 @@ const
 ///   idVec3::Length: idMath::Sqrt is x * InvSqrt(x) (a table and Newton steps), not the square
 ///   root of the C library that TGeoVec3.Length uses
 /// </summary>
-function FloatLength(const AVector: TGeoVec3): Single;
+class function TAasSampler.FloatLength(const AVector: TGeoVec3): Single;
 begin
   Result := TIdMath.Sqrt(AVector.X * AVector.X + AVector.Y * AVector.Y + AVector.Z * AVector.Z);
 end;

@@ -20,7 +20,7 @@ unit DelphiDoom.MapFile.Q3FileWriter;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf;
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Map, DelphiDoom.MapFile.Intf, DelphiDoom.MapFile.TextWriter;
 
 type
   /// <summary>
@@ -36,6 +36,7 @@ type
   strict private
     FFileSystem: IIdLibFileSystem;
     FLog: IIdLibLog;
+    class procedure WriteMap(const AOutput: TMapTextWriter; const AMap: TMapFile); static;
   public
     /// <summary>The file system is needed by Write (not by ToText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
@@ -46,13 +47,13 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Text.Str, DelphiDoom.MapFile.TextWriter, DelphiDoom.MapFile.Q3EntityWriter;
+  System.SysUtils, DelphiDoom.IdLib.Text.Str, DelphiDoom.MapFile.Q3EntityWriter;
 
 resourcestring
   SWriting = 'writing %s...'#10;
   SCouldNotOpen = 'Couldn''t open %s'#10;
 
-procedure WriteMap(const AOutput: TMapTextWriter; const AMap: TMapFile);
+class procedure TMapQ3FileWriter.WriteMap(const AOutput: TMapTextWriter; const AMap: TMapFile);
 var
   LIndex: Integer;
 begin

@@ -18,7 +18,8 @@ unit DelphiDoom.MapFile.Proc.FileWriter;
 interface
 
 uses
-  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.MapFile.Proc.Intf;
+  DelphiDoom.IdLib.Core.Intf, DelphiDoom.MapFile.Proc.ProcFile, DelphiDoom.MapFile.Proc.Intf,
+  DelphiDoom.MapFile.TextWriter;
 
 type
   /// <summary>
@@ -30,6 +31,7 @@ type
   strict private
     FFileSystem: IIdLibFileSystem;
     FLog: IIdLibLog;
+    class procedure WriteContent(const AOutput: TMapTextWriter; const AFile: TProcFile); static;
   public
     /// <summary>The file system is needed by Write (not by ToText); the log may be nil</summary>
     constructor Create(const AFileSystem: IIdLibFileSystem; const ALog: IIdLibLog = nil);
@@ -40,16 +42,15 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.IdLib.Text.Str, DelphiDoom.MapFile.TextWriter, DelphiDoom.MapFile.Proc.Types,
-  DelphiDoom.MapFile.Proc.Model, DelphiDoom.MapFile.Proc.ShadowModel, DelphiDoom.MapFile.Proc.ModelWriter,
-  DelphiDoom.MapFile.Proc.ShadowModelWriter, DelphiDoom.MapFile.Proc.PortalWriter,
-  DelphiDoom.MapFile.Proc.NodeWriter;
+  System.SysUtils, DelphiDoom.IdLib.Text.Str, DelphiDoom.MapFile.Proc.Types, DelphiDoom.MapFile.Proc.Model,
+  DelphiDoom.MapFile.Proc.ShadowModel, DelphiDoom.MapFile.Proc.ModelWriter, DelphiDoom.MapFile.Proc.ShadowModelWriter,
+  DelphiDoom.MapFile.Proc.PortalWriter, DelphiDoom.MapFile.Proc.NodeWriter;
 
 resourcestring
   SWriting = 'writing %s'#10;
   SCouldNotOpen = 'Couldn''t open %s'#10;
 
-procedure WriteContent(const AOutput: TMapTextWriter; const AFile: TProcFile);
+class procedure TProcFileWriter.WriteContent(const AOutput: TMapTextWriter; const AFile: TProcFile);
 var
   LModel: TProcModel;
   LShadowModel: TProcShadowModel;
