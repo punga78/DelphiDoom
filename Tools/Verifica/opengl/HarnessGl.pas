@@ -453,9 +453,16 @@ begin
   FillChar(LEvent, SizeOf(LEvent), 0);
   LEvent._type := ev_keydown;
   LEvent.data1 := AM_TONGLEKEY;
+  // amstate is a global in the old tree and a class var since wave 10 of issue #266
+{$IF DECLARED(amstate)}
   if amstate = am_inactive then
     AM_Responder(@LEvent);
   amstate := am_only;
+{$ELSE}
+  if TAutomapRoutines.amstate = am_inactive then
+    AM_Responder(@LEvent);
+  TAutomapRoutines.amstate := am_only;
+{$IFEND}
   texturedautomap := True;
   automapgrid := True;
   allowautomaprotate := False;
