@@ -92,7 +92,7 @@ begin
   zdist := camera.position[2] - ASprite.z;
 
   LItem := NewItem;
-  LItem.l := gld_GetDynamicShadow(ASprite.mo.info.radius div FRACUNIT);
+  LItem.l := TGlShadowRoutines.gld_GetDynamicShadow(ASprite.mo.info.radius div FRACUNIT);
   dx := xdist;
   dy := ydist;
   dz := zdist;

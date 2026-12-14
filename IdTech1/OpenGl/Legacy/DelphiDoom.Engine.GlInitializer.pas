@@ -287,7 +287,7 @@ begin
   printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if ADynamicLights.Load(gldefs_as_lightdef) then
     lightdeflumppresent := true;
-  gld_InitDynamicShadows;
+  TGlShadowRoutines.gld_InitDynamicShadows;
   gld_InitModels;
   gld_InitVoxels;
   gld_InitLightmap;

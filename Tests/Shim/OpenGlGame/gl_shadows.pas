@@ -18,6 +18,14 @@ uses
 function gld_GetDynamicShadow(const radious: integer): PGLDRenderLight;
 procedure gld_InitDynamicShadows;
 
+type
+  /// <summary>The class of the real unit: its methods call the free routines of the shim</summary>
+  TGlShadowRoutines = class sealed
+  public
+    class function gld_GetDynamicShadow(const ARadious: integer): PGLDRenderLight; static;
+    class procedure gld_InitDynamicShadows; static;
+  end;
+
 implementation
 
 uses
@@ -36,6 +44,16 @@ end;
 procedure gld_InitDynamicShadows;
 begin
   ShimEvent('gld_InitDynamicShadows');
+end;
+
+class function TGlShadowRoutines.gld_GetDynamicShadow(const ARadious: integer): PGLDRenderLight;
+begin
+  Result := gl_shadows.gld_GetDynamicShadow(ARadious);
+end;
+
+class procedure TGlShadowRoutines.gld_InitDynamicShadows;
+begin
+  gl_shadows.gld_InitDynamicShadows;
 end;
 
 end.

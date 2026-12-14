@@ -87,7 +87,7 @@ begin
     if ADynamicLights <> nil then
       ADynamicLights.Clear;
     TRendererDynLights.R_FreeDynamicLightItems;
-    gld_DynamicShadowsDone;
+    TGlShadowRoutines.gld_DynamicShadowsDone;
     gld_ModelsDone;
     gld_VoxelsDone;
     gld_LightmapDone;
