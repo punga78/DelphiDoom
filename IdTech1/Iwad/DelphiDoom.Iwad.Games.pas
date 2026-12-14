@@ -11,7 +11,7 @@ unit DelphiDoom.Iwad.Games;
 interface
 
 uses
-  DelphiDoom.Iwad.Intf;
+  DelphiDoom.Iwad.Intf, DelphiDoom.Iwad.Types;
 
 type
   TIwadGame = (igDoom, igHeretic, igHexen, igStrife, igRadix, igSpeed);
@@ -22,6 +22,17 @@ type
   ///   data here, not conditional compilation
   /// </summary>
   TIwadGames = class
+  strict private
+    class function WithSearchable(const AEntry: TIwadEntry; ASearchable: Boolean): TIwadEntry; static;
+    class function AsFrench(const AEntry: TIwadEntry): TIwadEntry; static;
+    class function AsBfg2(const AEntry: TIwadEntry): TIwadEntry; static;
+    class function WithCompanion(const AEntry: TIwadEntry; const AFileName: string): TIwadEntry; static;
+    class function DoomProfile: IIwadProfile; static;
+    class function HereticProfile: IIwadProfile; static;
+    class function HexenProfile: IIwadProfile; static;
+    class function StrifeProfile: IIwadProfile; static;
+    class function RadixProfile: IIwadProfile; static;
+    class function SpeedProfile: IIwadProfile; static;
   public
     /// <summary>DOOM, HERETIC, HEXEN, STRIFE, RADIX or SPEED</summary>
     class function NameOf(AGame: TIwadGame): string; static;
@@ -33,36 +44,36 @@ type
 implementation
 
 uses
-  System.SysUtils, DelphiDoom.Iwad.Types, DelphiDoom.Iwad.Profile;
+  System.SysUtils, DelphiDoom.Iwad.Profile;
 
 const
   GAME_NAMES: array[TIwadGame] of string = ('DOOM', 'HERETIC', 'HEXEN', 'STRIFE', 'RADIX', 'SPEED');
 
-function WithSearchable(const AEntry: TIwadEntry; ASearchable: Boolean): TIwadEntry;
+class function TIwadGames.WithSearchable(const AEntry: TIwadEntry; ASearchable: Boolean): TIwadEntry;
 begin
   Result := AEntry;
   Result.Searchable := ASearchable;
 end;
 
-function AsFrench(const AEntry: TIwadEntry): TIwadEntry;
+class function TIwadGames.AsFrench(const AEntry: TIwadEntry): TIwadEntry;
 begin
   Result := AEntry;
   Result.IsFrench := True;
 end;
 
-function AsBfg2(const AEntry: TIwadEntry): TIwadEntry;
+class function TIwadGames.AsBfg2(const AEntry: TIwadEntry): TIwadEntry;
 begin
   Result := AEntry;
   Result.IsBfg2 := True;
 end;
 
-function WithCompanion(const AEntry: TIwadEntry; const AFileName: string): TIwadEntry;
+class function TIwadGames.WithCompanion(const AEntry: TIwadEntry; const AFileName: string): TIwadEntry;
 begin
   Result := AEntry;
   Result.CompanionFileName := AFileName;
 end;
 
-function DoomProfile: IIwadProfile;
+class function TIwadGames.DoomProfile: IIwadProfile;
 begin
   // the BFG editions are only taken where they are named: they were never looked for
   // in the other search paths
@@ -85,7 +96,7 @@ begin
     'DOOMWADDIR');
 end;
 
-function HereticProfile: IIwadProfile;
+class function TIwadGames.HereticProfile: IIwadProfile;
 begin
   Result := TIwadProfile.Create('HERETIC',
     TArray<TIwadEntry>.Create(
@@ -99,7 +110,7 @@ begin
     '');
 end;
 
-function HexenProfile: IIwadProfile;
+class function TIwadGames.HexenProfile: IIwadProfile;
 begin
   Result := TIwadProfile.Create('HEXEN',
     TArray<TIwadEntry>.Create(
@@ -115,7 +126,7 @@ begin
     '');
 end;
 
-function StrifeProfile: IIwadProfile;
+class function TIwadGames.StrifeProfile: IIwadProfile;
 begin
   Result := TIwadProfile.Create('STRIFE',
     TArray<TIwadEntry>.Create(
@@ -130,7 +141,7 @@ begin
     '');
 end;
 
-function RadixProfile: IIwadProfile;
+class function TIwadGames.RadixProfile: IIwadProfile;
 begin
   // Radix has no IWAD: its data are RADIX.DAT, a container that the engine translates into a WAD
   // in memory (IdTech1\Radix); the version (shareware or registered) is told by the CRC of the file
@@ -144,7 +155,7 @@ begin
     '');
 end;
 
-function SpeedProfile: IIwadProfile;
+class function TIwadGames.SpeedProfile: IIwadProfile;
 begin
   // Speed Haste has no IWAD: its data are SPEEDH.JCL, a container that the engine translates into
   // a WAD in memory (IdTech1\Speed); shareware or registered is told by the circuits it has
