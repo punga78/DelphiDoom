@@ -258,3 +258,13 @@ Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `
 Dove le firme delle routine solo-implementazione usano tipi che non sono nelle `uses` di interfaccia (`p_bridge`, `p_scroll`, `w_sprite`, `p_easyslope`) c'e' una seconda classe `T*Local` nell'implementazione.
 
 **Verifica** (Win32 Release, nessun programma eseguito): `Prova-Costo` su `Doom32` e `Heretic32` fra la base `b6f5943ca` e il ramo dopo lo stile: tre dimensioni diverse in `Doom32` e due in `Heretic32`, che sono dati spostati dopo una routine (`w_sprite`, `r_camera`) e `TActorDefFlagReader.TryAdd` +4 (gia' vista nella sonda del par. 4.2); ordine di inizializzazione invariato; nessun avviso nuovo.
+
+## 9. Esito di F06 (OpenGL legacy)
+
+**Stato di #177**: le fette 1-13 sono fatte; `gl_setup` e `gl_slopes`, lasciate fuori li' per motivi di costo, sono entrate qui (la forma a metodi statici non aggiunge chiamate). Nessuna unit dell'area e' stata esclusa.
+
+**Portate** (circa 200 metodi statici, una classe `sealed` per unit, chiamanti qualificati sul posto, parametri `A*` e locali `L*`): `gl_ambient`, `gl_automap`, `gl_clipper`, `gl_lightmaps`, `gl_lights`, `gl_main`, `gl_misc`, `gl_models`, `gl_render`, `gl_setup`, `gl_shadows`, `gl_sky`, `gl_slopes`, `gl_tex`, `gl_voxels`, `mdl_script`, `mdl_script_functions`, `mdl_script_model`, `mdl_script_proclist`. `gl_setup`, `gl_voxels` e `mdl_script` hanno una seconda classe `T*LocalRoutines` nell'implementazione.
+
+**Restano libere**: `gld_Configure*`/`GL_Configure*` (composition root), i quattro accessori di `gl_render` usati solo da `Composition` (`gld_SceneItemSizes`, `gld_SceneDrawList`, `gld_LightTable`, `gld_FlatCollector`), le deleghe `I_*` di `gl_main` (scelte dalla `uses` come quelle di `i_video`) e `DoomMain` (lo chiamano i `.dpr`).
+
+**Verifica**: solo build e controlli statici; giochi, test, golden e flusso GL **non eseguiti**. Harness: la patch di prima e' `hook-gl.pre266.patch`.
