@@ -388,7 +388,7 @@ begin
       tempSec := @sectors[0];
       for i := 0 to numsectors - 1 do
       begin
-        if (tempSec.ceilingpic = skyflatnum) or
+        if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
            (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
            (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
         begin
@@ -403,7 +403,7 @@ begin
       tempSec := @sectors[0];
       for i := 0 to numsectors - 1 do
       begin
-        if (tempSec.ceilingpic = skyflatnum) or
+        if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
            (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
            (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
         begin
@@ -411,7 +411,7 @@ begin
         end;
         inc(tempSec);
       end;
-      skytexture := skytexture1;
+      TRendererSky.skytexture := TRendererSky.skytexture1;
     end;
     exit;
   end;
@@ -421,7 +421,7 @@ begin
   foundSec := false;
   for i := 0 to numsectors - 1 do
   begin
-    if (tempSec.ceilingpic = skyflatnum) or
+    if (tempSec.ceilingpic = TRendererSky.skyflatnum) or
        (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
        (tempSec.special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
     begin
@@ -450,7 +450,7 @@ begin
   end;
   if foundSec then
   begin
-    skytexture := skytexture2;
+    TRendererSky.skytexture := TRendererSky.skytexture2;
     TSoundRoutines.S_StartSound(nil, SND_THUNDR);
   end;
   // Calculate the next lighting flash
@@ -506,7 +506,7 @@ begin
   LightningFlash := 0;
   secCount := 0;
   for i := 0 to numsectors - 1 do
-    if (sectors[i].ceilingpic = skyflatnum) or
+    if (sectors[i].ceilingpic = TRendererSky.skyflatnum) or
        (sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL) or
        (sectors[i].special and LIGHTNING_SPECIAL_MASK = LIGHTNING_SPECIAL2) then
       inc(secCount);

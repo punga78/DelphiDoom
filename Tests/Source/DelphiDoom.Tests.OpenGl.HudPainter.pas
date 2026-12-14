@@ -213,13 +213,13 @@ procedure OldDrawBackgroundFrame;
 var
   x1, x2, y1, y2: integer;
 begin
-  if (viewwindowx <= 0) and (viewwindowy <= 0) then
+  if (TRendererDraw.viewwindowx <= 0) and (TRendererDraw.viewwindowy <= 0) then
     Exit;
 
-  x1 := viewwindowx - 1;
-  x2 := x1 + viewwidth + 2;
-  y1 := viewwindowy - 1;
-  y2 := y1 + viewheight + 2;
+  x1 := TRendererDraw.viewwindowx - 1;
+  x2 := x1 + TRendererDraw.viewwidth + 2;
+  y1 := TRendererDraw.viewwindowy - 1;
+  y2 := y1 + TRendererDraw.viewheight + 2;
 
   glDisable(GL_TEXTURE_2D);
 
@@ -244,7 +244,7 @@ var
   light: float;
   restoreblend: boolean;
 begin
-  gltexture := gld_RegisterPatch(firstspritelump + weaponlump, Ord(CR_DEFAULT));
+  gltexture := gld_RegisterPatch(TRendererData.firstspritelump + weaponlump, Ord(CR_DEFAULT));
   if gltexture = nil then
     exit;
   gld_BindPatch(gltexture, Ord(CR_DEFAULT));
@@ -252,15 +252,15 @@ begin
   fV1 := 0.0;
   fU2 := gltexture.width / gltexture.tex_width;
   fV2 := gltexture.height / gltexture.tex_height;
-  x1 := viewwindowx + vis.x1;
-  x2 := viewwindowx + vis.x2;
+  x1 := TRendererDraw.viewwindowx + vis.x1;
+  x2 := TRendererDraw.viewwindowx + vis.x2;
   scale := vis.scale / FRACUNIT;
-  y1 := viewwindowy + centery - round((vis.texturemid / FRACUNIT) * scale);
+  y1 := TRendererDraw.viewwindowy + TRendererMain.centery - round((vis.texturemid / FRACUNIT) * scale);
   y2 := y1 + round(gltexture.realtexheight * scale) + 1;
   light := gld_CalcLightLevel(lightlevel);
 
 // JVAL??  viewplayer.mo.renderstyle = mrs_translucent
-  if viewplayer.mo.flags and MF_SHADOW <> 0 then
+  if TRendererMain.viewplayer.mo.flags and MF_SHADOW <> 0 then
   begin
     glBlendFunc(GL_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
     glAlphaFunc(GL_GEQUAL, 0.1);
@@ -269,8 +269,8 @@ begin
   end
   else
   begin
-    if (viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
-       (viewplayer.mo.renderstyle = mrs_translucent) then
+    if (TRendererMain.viewplayer.mo.flags_ex and MF_EX_TRANSPARENT <> 0) or
+       (TRendererMain.viewplayer.mo.renderstyle = mrs_translucent) then
     begin
       gld_StaticLightAlpha(light, tran_filter_pct / 100.0);
       restoreblend := true;
@@ -317,14 +317,14 @@ begin
   FillChar(GMobj, SizeOf(GMobj), 0);
   FillChar(GPlayer, SizeOf(GPlayer), 0);
   GPlayer.mo := @GMobj;
-  viewplayer := @GPlayer;
+  TRendererMain.viewplayer := @GPlayer;
   statusbarstretch := True;
-  viewwindowx := 0;
-  viewwindowy := 0;
-  viewwidth := 0;
-  viewheight := 0;
-  centery := 0;
-  firstspritelump := 1000;
+  TRendererDraw.viewwindowx := 0;
+  TRendererDraw.viewwindowy := 0;
+  TRendererDraw.viewwidth := 0;
+  TRendererDraw.viewheight := 0;
+  TRendererMain.centery := 0;
+  TRendererData.firstspritelump := 1000;
   tran_filter_pct := 66;
   ShimTexture := @GTexture;
   UseTexture(False);
@@ -333,7 +333,7 @@ end;
 procedure TTestOpenGlHudPainter.TearDown;
 begin
   ShimTexture := nil;
-  viewplayer := nil;
+  TRendererMain.viewplayer := nil;
   d_delphi.EventLog := nil;
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
@@ -500,15 +500,15 @@ end;
 
 procedure TTestOpenGlHudPainter.DovrebbeNonDisegnareLaCorniceDentroLoSchermoIntero;
 begin
-  viewwindowx := 0;
-  viewwindowy := 0;
-  viewwidth := 800;
-  viewheight := 600;
+  TRendererDraw.viewwindowx := 0;
+  TRendererDraw.viewwindowy := 0;
+  TRendererDraw.viewwidth := 800;
+  TRendererDraw.viewheight := 600;
   TFakeGlLog.Clear;
   TEngineGlHudPainter.DrawBackgroundFrame;
   Assert.AreEqual('', Lines);
-  viewwindowx := 0;
-  viewwindowy := 5;
+  TRendererDraw.viewwindowx := 0;
+  TRendererDraw.viewwindowy := 5;
   TEngineGlHudPainter.DrawBackgroundFrame;
   Assert.AreNotEqual('', Lines, 'basta un solo scostamento positivo');
 end;
@@ -521,10 +521,10 @@ begin
   RandSeed := 20261119;
   for LCase := 1 to 200 do
   begin
-    viewwindowx := Random(200) - 30;
-    viewwindowy := Random(200) - 30;
-    viewwidth := Random(800);
-    viewheight := Random(600);
+    TRendererDraw.viewwindowx := Random(200) - 30;
+    TRendererDraw.viewwindowy := Random(200) - 30;
+    TRendererDraw.viewwidth := Random(800);
+    TRendererDraw.viewheight := Random(600);
     TFakeGlLog.Clear;
     OldDrawBackgroundFrame;
     LOld := Lines;
@@ -545,10 +545,10 @@ begin
   for LCase := 1 to 600 do
   begin
     UseTexture(True);
-    viewwindowx := Random(100);
-    viewwindowy := Random(100);
-    centery := Random(300);
-    firstspritelump := Random(2000);
+    TRendererDraw.viewwindowx := Random(100);
+    TRendererDraw.viewwindowy := Random(100);
+    TRendererMain.centery := Random(300);
+    TRendererData.firstspritelump := Random(2000);
     LSprite.x1 := Random(400) - 20;
     LSprite.x2 := LSprite.x1 + Random(300);
     LSprite.scale := Random(4 * FRACUNIT) + 1;
@@ -601,7 +601,7 @@ begin
   LSprite.x2 := 10;
   LSprite.scale := FRACUNIT;
   LSprite.texturemid := 0;
-  firstspritelump := 500;
+  TRendererData.firstspritelump := 500;
   TFakeGlLog.Clear;
   TEngineGlHudPainter.DrawWeapon(7, @LSprite, 100);
   Assert.AreEqual('gld_RegisterPatch 507 ' + IntToStr(Ord(CR_DEFAULT)) + ' True'#13#10, Lines);

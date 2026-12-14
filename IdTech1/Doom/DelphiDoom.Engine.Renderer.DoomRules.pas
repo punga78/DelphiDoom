@@ -82,7 +82,7 @@ var
 begin
   LInverse := APreparer.RowColors(AColormap, NUMCOLORMAPS, AColors);
   for LIndex := 0 to 255 do
-    inversecolormap32[LIndex] := LInverse[LIndex];
+    TRendererData.inversecolormap32[LIndex] := LInverse[LIndex];
 end;
 
 procedure TDoomRendererRules.InitFuzzTable;

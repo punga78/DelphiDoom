@@ -394,7 +394,7 @@ begin
 
   // In 32 bit mode the renderer draws directly in the frame: nothing to do.
   // The desktop depth does not matter: GDI converts the 32 bit frame when it shows it
-  if videomode <> vm32bit then
+  if TRendererHires.videomode <> vm32bit then
   begin
     if usemultithread then
     begin
@@ -481,7 +481,7 @@ end;
 class procedure TVideoOutputRoutines.I_SetPalette(const APalette: PByteArray);
 begin
   TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
-  if videomode = vm8bit then
+  if TRendererHires.videomode = vm8bit then
     I_SetPalette64;
 end;
 
@@ -493,7 +493,7 @@ end;
 class procedure TVideoOutputRoutines.IV_SetPalette(const APalette: PByteArray);
 begin
   TSystemRoutines.I_VideoServices.Palette.Convert(System.PByte(APalette), System.PByte(@gammatable[usegamma]), System.PCardinal(@curpal[0]));
-  if videomode = vm8bit then
+  if TRendererHires.videomode = vm8bit then
     I_SetPalette64;
   V_SetPalette(APalette);
 end;
@@ -553,7 +553,7 @@ var
   LDestl: PLongWord;
   LSrc: PByte;
 begin
-  if videomode = vm8bit then
+  if TRendererHires.videomode = vm8bit then
   begin
     LSrc := @(screens[SCN_FG]^);
     LDestl := ADest;

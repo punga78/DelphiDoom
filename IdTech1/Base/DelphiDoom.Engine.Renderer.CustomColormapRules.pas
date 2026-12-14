@@ -78,9 +78,9 @@ end;
 
 procedure TRendererCustomColormapRules.StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer);
 begin
-  def_colormaps := Z_Malloc(ALength, PU_STATIC, nil);
-  TDelphiRoutines.memcpy(def_colormaps, ABytes, ALength);
-  v_translation := def_colormaps;
+  TRendererData.def_colormaps := Z_Malloc(ALength, PU_STATIC, nil);
+  TDelphiRoutines.memcpy(TRendererData.def_colormaps, ABytes, ALength);
+  v_translation := TRendererData.def_colormaps;
 end;
 
 function TRendererCustomColormapRules.IsColormapName(const AName: string): Boolean;
@@ -90,24 +90,24 @@ end;
 
 procedure TRendererCustomColormapRules.ColormapSideName(const ASide: SmallInt; var AName: char8_t);
 begin
-  if ASide < -numcustomcolormaps then
+  if ASide < -TRendererColormapsState.numcustomcolormaps then
     exit;
-  AName := TWadRoutines.stringtochar8(customcolormaps[- ASide - 1].name);
+  AName := TWadRoutines.stringtochar8(TRendererColormapsState.customcolormaps[- ASide - 1].name);
 end;
 
 function TRendererCustomColormapRules.BaseColormaps: PByteArray;
 begin
-  Result := def_colormaps;
+  Result := TRendererData.def_colormaps;
 end;
 
 function TRendererCustomColormapRules.BaseZLight: Pointer;
 begin
-  Result := @def_zlight;
+  Result := @TRendererMain.def_zlight;
 end;
 
 function TRendererCustomColormapRules.BaseScaleLight: Pointer;
 begin
-  Result := @def_scalelight;
+  Result := @TRendererMain.def_scalelight;
 end;
 
 procedure TRendererCustomColormapRules.SetupSectorColormap(const APlayer: Pplayer_t);
@@ -119,9 +119,9 @@ begin
   if Psubsector_t(APlayer.mo.subsector).sector.heightsec > -1 then
   begin
     LSector := @sectors[Psubsector_t(APlayer.mo.subsector).sector.heightsec];
-    if viewz < LSector.floorheight then
+    if TRendererMain.viewz < LSector.floorheight then
       LColormap := LSector.bottommap
-    else if viewz > LSector.ceilingheight then
+    else if TRendererMain.viewz > LSector.ceilingheight then
       LColormap := LSector.topmap
     else
       LColormap := LSector.midmap;
@@ -129,13 +129,13 @@ begin
 
   if LColormap >= 0 then
   begin
-    customcolormap := @customcolormaps[LColormap];
+    TRendererColormapsState.customcolormap := @TRendererColormapsState.customcolormaps[LColormap];
     TRendererColormaps.R_RecalcColormaps;
     if LColormap <> FLastColormap then
     begin
-      zlight := @customcolormap.zlight;
-      scalelight := @customcolormap.scalelight;
-      colormaps := customcolormap.colormap;
+      TRendererMain.zlight := @TRendererColormapsState.customcolormap.zlight;
+      TRendererMain.scalelight := @TRendererColormapsState.customcolormap.scalelight;
+      TRendererData.colormaps := TRendererColormapsState.customcolormap.colormap;
 {$IFNDEF OPENGL}
       TVideoRoutines.V_CalcColorMapPalette;
 {$ENDIF}
@@ -147,10 +147,10 @@ begin
   begin
     if LColormap <> FLastColormap then
     begin
-      customcolormap := nil;
-      zlight := @def_zlight;
-      scalelight := @def_scalelight;
-      colormaps := def_colormaps;
+      TRendererColormapsState.customcolormap := nil;
+      TRendererMain.zlight := @TRendererMain.def_zlight;
+      TRendererMain.scalelight := @TRendererMain.def_scalelight;
+      TRendererData.colormaps := TRendererData.def_colormaps;
 {$IFNDEF OPENGL}
       TVideoRoutines.V_CalcColorMapPalette;
 {$ENDIF}
@@ -162,10 +162,10 @@ end;
 
 function TRendererCustomColormapRules.FixedColormapBase: PByteArray;
 begin
-  if Assigned(customcolormap) then
-    Result := customcolormap.colormap
+  if Assigned(TRendererColormapsState.customcolormap) then
+    Result := TRendererColormapsState.customcolormap.colormap
   else
-    Result := colormaps;
+    Result := TRendererData.colormaps;
 end;
 
 procedure TRendererCustomColormapRules.InitCustomColormaps;

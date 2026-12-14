@@ -100,8 +100,8 @@ uses
 
 class function TEngineScriptWorld.FlatNameFromId(const AId: Integer): string;
 begin
-  if (AId >= 0) and (AId < numflats) then
-    Result := TWadRoutines.char8tostring(flats[AId].name)
+  if (AId >= 0) and (AId < TRendererData.numflats) then
+    Result := TWadRoutines.char8tostring(TRendererData.flats[AId].name)
   else
     Result := '';
 end;
@@ -380,7 +380,7 @@ var
   LFlat: Integer;
 begin
   LFlat := TRendererData.R_SafeFlatNumForName(AName);
-  if (LFlat >= 0) and (LFlat < numflats) then
+  if (LFlat >= 0) and (LFlat < TRendererData.numflats) then
     if APlane = splFloor then
       sectors[AIndex].floorpic := LFlat
     else
@@ -578,7 +578,7 @@ end;
 
 function TEngineScriptWorld.SkyPicture: string;
 begin
-  Result := FlatNameFromId(skyflatnum);
+  Result := FlatNameFromId(TRendererSky.skyflatnum);
 end;
 
 procedure TEngineScriptWorld.MoveSectorZ(const AIndex: Integer; const ADelta: Integer);

@@ -740,7 +740,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -761,7 +761,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -782,7 +782,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         inc(destl);
@@ -803,7 +803,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac4, fracstep4);
         inc(destl);
@@ -824,7 +824,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac5, fracstep5);
         inc(destl);
@@ -845,7 +845,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac6, fracstep6);
         inc(destl);
@@ -866,7 +866,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac7, fracstep7);
         inc(destl);
@@ -887,7 +887,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac8, fracstep8);
 
@@ -910,7 +910,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac1, fracstep1);
         inc(destl);
 
@@ -927,7 +927,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac2, fracstep2);
         inc(destl);
 
@@ -944,7 +944,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac3, fracstep3);
         inc(destl);
 
@@ -961,7 +961,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac4, fracstep4);
         inc(destl);
 
@@ -978,7 +978,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac5, fracstep5);
         inc(destl);
 
@@ -995,7 +995,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac6, fracstep6);
         inc(destl);
 
@@ -1012,7 +1012,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac7, fracstep7);
         inc(destl);
 
@@ -1029,7 +1029,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac8, fracstep8);
 
         destl := PLongWord(NativeInt(destl) + swidth);
@@ -1054,7 +1054,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -1075,7 +1075,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -1096,7 +1096,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         inc(destl);
@@ -1117,7 +1117,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac4, fracstep4);
         inc(destl);
@@ -1138,7 +1138,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac5, fracstep5);
         inc(destl);
@@ -1159,7 +1159,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac6, fracstep6);
         inc(destl);
@@ -1180,7 +1180,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac7, fracstep7);
         inc(destl);
@@ -1201,7 +1201,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac8, fracstep8);
 
@@ -1229,7 +1229,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -1250,7 +1250,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -1271,7 +1271,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         inc(destl);
@@ -1292,7 +1292,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac4, fracstep4);
         inc(destl);
@@ -1313,7 +1313,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac5, fracstep5);
         inc(destl);
@@ -1334,7 +1334,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac6, fracstep6);
         inc(destl);
@@ -1355,7 +1355,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac7, fracstep7);
         inc(destl);
@@ -1376,7 +1376,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac8, fracstep8);
 
@@ -1402,7 +1402,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -1423,7 +1423,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -1444,7 +1444,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         inc(destl);
@@ -1465,7 +1465,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac4, fracstep4);
         inc(destl);
@@ -1486,7 +1486,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac5, fracstep5);
         inc(destl);
@@ -1507,7 +1507,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac6, fracstep6);
         inc(destl);
@@ -1528,7 +1528,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac7, fracstep7);
         inc(destl);
@@ -1549,7 +1549,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac8, fracstep8);
 

@@ -332,9 +332,9 @@ end;
 {$IFDEF DOOM}
 class function TEngineGlSceneWallCollector.SkyTexture(const AWall: PGLWall): Integer;
 begin
-  Result := r_sky.skytexture;
+  Result := TRendererSky.skytexture;
   if AWall.glseg.frontsector.sky and PL_SKYFLAT <> 0 then
-    Result := texturetranslation[sides[lines[r_bsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
+    Result := TRendererData.texturetranslation[sides[lines[TRendererBsp.frontsector.sky and not PL_SKYFLAT].sidenum[0]].toptexture];
 end;
 {$ENDIF}
 
@@ -342,7 +342,7 @@ procedure TEngineGlSceneWallCollector.SetSky(const AWall: PGLWall);
 begin
   AWall.gltexture := TGlTextureRoutines.gld_RegisterTexture(
 {$IFDEF DOOM}SkyTexture(AWall)
-{$ELSE}r_sky.skytexture
+{$ELSE}TRendererSky.skytexture
 {$ENDIF}, false);
   AWall.gltexture.textype := GLDT_SKY;
   AWall.skyyaw := -2.0 * ((FYaw + 90.0) / 90.0);
@@ -380,7 +380,7 @@ begin
   else
     LRelativeLight := 0;
 
-  LWall.light := LightLevel(ASector.lightlevel + LRelativeLight + (extralight shl 5));
+  LWall.light := LightLevel(ASector.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
   LWall.whitefog := ASector.renderflags and SRF_FOG <> 0;
 
   if ASector = ASeg.frontsector then
@@ -402,7 +402,7 @@ begin
   else
   begin
     LOther := @sectors[LOther.midsec];
-    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (extralight shl 5));
+    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
     LWall.whitefog2 := LOther.renderflags and SRF_FOG <> 0;
     LWall.doublelight := true;
     LWall.ymid := (LOther.floorheight / MAP_SCALE + LOther.ceilingheight / MAP_SCALE) / 2;
@@ -433,7 +433,7 @@ begin
   else
     Exit;
 
-  LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[LTextureId], true);
+  LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[LTextureId], true);
   if LTexture <> nil then
   begin
     LWall.gltexture := LTexture;
@@ -497,7 +497,7 @@ begin
   else
     LRelativeLight := 0;
 
-  LWall.light := LightLevel(LFrontSector.lightlevel + LRelativeLight + (extralight shl 5));
+  LWall.light := LightLevel(LFrontSector.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
   LWall.whitefog := LFrontSector.renderflags and SRF_FOG <> 0;
 
 // JVAL: 3d floors
@@ -505,7 +505,7 @@ begin
   begin
     LOther := @sectors[ASeg.frontsector.midsec];
     AddMidWall(ASeg, ASeg.frontsector, LOther);
-    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (extralight shl 5));
+    LWall.light2 := LightLevel(LOther.lightlevel + LRelativeLight + (TRendererMain.extralight shl 5));
     LWall.whitefog2 := LOther.renderflags and SRF_FOG <> 0;
     LWall.doublelight := true;
     LWall.ymid := (LOther.floorheight / MAP_SCALE + LOther.ceilingheight / MAP_SCALE) / 2;
@@ -543,7 +543,7 @@ begin
     LWall.glseg.z2 :=  ASeg.v2.y / MAP_SCALE;
     LWall.ytop := ASector.ceilingheight / MAP_SCALE;
     LWall.ybottom := ASector.floorheight / MAP_SCALE;
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -558,21 +558,21 @@ begin
 
   if ASeg.backsector = nil then // onesided
   begin
-    if LFrontSector.ceilingpic = skyflatnum then
+    if LFrontSector.ceilingpic = TRendererSky.skyflatnum then
     begin
       LWall.ytop := 255.0;
       LWall.ybottom := LFrontSector.ceilingheight / MAP_SCALE;
       SetSky(@LWall);
       Append(@LWall);
     end;
-    if LFrontSector.floorpic = skyflatnum then
+    if LFrontSector.floorpic = TRendererSky.skyflatnum then
     begin
       LWall.ytop := LFrontSector.floorheight / MAP_SCALE;
       LWall.ybottom := -255.0;
       SetSky(@LWall);
       Append(@LWall);
     end;
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
     if (LTexture <> nil) and (LFrontSector.ceilingheight > LFrontSector.floorheight) then
     begin
       LWall.gltexture := LTexture;
@@ -587,21 +587,21 @@ begin
   // JVAL: This corrects some problems with MAP18 from Doom2 and other similar maps
   else if ASeg.backsector.linecount = 1 then
   begin
-    if LFrontSector.ceilingpic = skyflatnum then
+    if LFrontSector.ceilingpic = TRendererSky.skyflatnum then
     begin
       LWall.ytop := 255.0;
       LWall.ybottom := LFrontSector.ceilingheight / MAP_SCALE;
       SetSky(@LWall);
       Append(@LWall);
     end;
-    if LFrontSector.floorpic = skyflatnum then
+    if LFrontSector.floorpic = TRendererSky.skyflatnum then
     begin
       LWall.ytop := LFrontSector.floorheight / MAP_SCALE;
       LWall.ybottom := -255.0;
       SetSky(@LWall);
       Append(@LWall);
     end;
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.toptexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -623,14 +623,14 @@ begin
     // toptexture
     LCeilingHeight := LFrontSector.ceilingheight;
     LFloorHeight := LBackSector.ceilingheight;
-    if LFrontSector.ceilingpic = skyflatnum then
+    if LFrontSector.ceilingpic = TRendererSky.skyflatnum then
     begin
       LWall.ytop := 255.0;
       if  // e6y
           // Fix for HOM in the starting area on Memento Mori map29 and on map30.
           // old code: (LBackSector.ceilingheight==LBackSector.floorheight) &&
           ((LBackSector.ceilingheight = LBackSector.floorheight) or (LBackSector.ceilingheight <= LFrontSector.floorheight)) and
-           (LBackSector.ceilingpic = skyflatnum) then
+           (LBackSector.ceilingpic = TRendererSky.skyflatnum) then
       begin
         if ASeg.sidedef.rowoffset > 0 then
           LWall.ybottom := (LBackSector.floorheight + ASeg.sidedef.rowoffset) / MAP_SCALE
@@ -641,7 +641,7 @@ begin
       end
       else
       begin
-        if texturetranslation[ASeg.sidedef.toptexture] <> NO_TEXTURE then
+        if TRendererData.texturetranslation[ASeg.sidedef.toptexture] <> NO_TEXTURE then
         begin
           // e6y
           // It corrects some problem with sky, but I do not remember which one
@@ -655,7 +655,7 @@ begin
           Append(@LWall);
         end
         else if (LBackSector.ceilingheight <= LFrontSector.floorheight) or
-                (LBackSector.ceilingpic <> skyflatnum) then
+                (LBackSector.ceilingpic <> TRendererSky.skyflatnum) then
         begin
           LWall.ybottom := LBackSector.ceilingheight / MAP_SCALE;
           SetSky(@LWall);
@@ -668,9 +668,9 @@ begin
        (LBackSector.renderflags and SRF_SLOPED <> 0) or // JVAL: Slopes
        (LFrontSector.renderflags and SRF_SLOPED <> 0) then
     begin
-      if not ((LFrontSector.ceilingpic = skyflatnum) and (LBackSector.ceilingpic = skyflatnum)) then
+      if not ((LFrontSector.ceilingpic = TRendererSky.skyflatnum) and (LBackSector.ceilingpic = TRendererSky.skyflatnum)) then
       begin
-        LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.toptexture], true);
+        LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.toptexture], true);
         if LTexture <> nil then
         begin
           LWall.gltexture := LTexture;
@@ -682,7 +682,7 @@ begin
           Append(@LWall);
         end
         else if (LBackSector <> nil) and (ASeg.linedef.renderflags and LRF_ISOLATED = 0) and
-                (LFrontSector.ceilingpic <> skyflatnum) and (LBackSector.ceilingpic <> skyflatnum) then
+                (LFrontSector.ceilingpic <> TRendererSky.skyflatnum) and (LBackSector.ceilingpic <> TRendererSky.skyflatnum) then
         begin
           LWall.ytop := LCeilingHeight / MAP_SCALE + SMALL_DELTA;
           LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
@@ -699,7 +699,7 @@ begin
     end;
 
     // midtexture
-    LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.midtexture], true);
+    LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.midtexture], true);
     if LTexture <> nil then
     begin
       LWall.gltexture := LTexture;
@@ -750,12 +750,12 @@ begin
 bottomtexture:
     LCeilingHeight := LBackSector.floorheight;
     LFloorHeight := LFrontSector.floorheight;
-    if LFrontSector.floorpic = skyflatnum then
+    if LFrontSector.floorpic = TRendererSky.skyflatnum then
     begin
       LWall.ybottom := -255.0;
       if (
           (LBackSector.ceilingheight = LBackSector.floorheight) and
-          (LBackSector.floorpic = skyflatnum)
+          (LBackSector.floorpic = TRendererSky.skyflatnum)
          ) then
       begin
         LWall.ytop := LBackSector.floorheight / MAP_SCALE;
@@ -764,7 +764,7 @@ bottomtexture:
       end
       else
       begin
-        if texturetranslation[ASeg.sidedef.bottomtexture] <> NO_TEXTURE then
+        if TRendererData.texturetranslation[ASeg.sidedef.bottomtexture] <> NO_TEXTURE then
         begin
           LWall.ytop := LFrontSector.floorheight / MAP_SCALE;
           SetSky(@LWall);
@@ -772,7 +772,7 @@ bottomtexture:
         end
         else
           if (LBackSector.floorheight >= LFrontSector.ceilingheight) or
-             (LBackSector.floorpic <> skyflatnum) then
+             (LBackSector.floorpic <> TRendererSky.skyflatnum) then
           begin
             LWall.ytop := LBackSector.floorheight / MAP_SCALE;
             SetSky(@LWall);
@@ -784,9 +784,9 @@ bottomtexture:
        (LBackSector.renderflags and SRF_SLOPED <> 0) or
        (LFrontSector.renderflags and SRF_SLOPED <> 0) then // JVAL: Slopes
     begin
-      if (LFrontSector.floorpic <> skyflatnum) and // JVAL 21/5/2011
+      if (LFrontSector.floorpic <> TRendererSky.skyflatnum) and // JVAL 21/5/2011
          (LBackSector.floorheight > LFrontSector.floorheight) and
-         (texturetranslation[ASeg.sidedef.bottomtexture] = NO_TEXTURE) then
+         (TRendererData.texturetranslation[ASeg.sidedef.bottomtexture] = NO_TEXTURE) then
       begin
         LWall.ytop := LCeilingHeight / MAP_SCALE + SMALL_DELTA;
         LWall.ybottom := LFloorHeight / MAP_SCALE - SMALL_DELTA;
@@ -804,7 +804,7 @@ bottomtexture:
       end
       else
       begin
-        LTexture := TGlTextureRoutines.gld_RegisterTexture(texturetranslation[ASeg.sidedef.bottomtexture], true);
+        LTexture := TGlTextureRoutines.gld_RegisterTexture(TRendererData.texturetranslation[ASeg.sidedef.bottomtexture], true);
         if LTexture <> nil then
         begin
           LWall.gltexture := LTexture;
@@ -817,7 +817,7 @@ bottomtexture:
           Append(@LWall);
         end
         else if (LBackSector <> nil) and (ASeg.linedef.renderflags and LRF_ISOLATED = 0) and
-                (LFrontSector.ceilingpic <> skyflatnum) and (LBackSector.ceilingpic <> skyflatnum) then
+                (LFrontSector.ceilingpic <> TRendererSky.skyflatnum) and (LBackSector.ceilingpic <> TRendererSky.skyflatnum) then
         begin
           FFlats.AddExtra(
             ASeg.frontsector.iSectorID, ASeg.backsector.floorpic, ASeg.frontsector.floorheight,

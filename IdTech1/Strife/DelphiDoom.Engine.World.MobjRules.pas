@@ -1177,7 +1177,7 @@ var
 begin
   ss := mobj.subsector;
   if mobj.z <= ss.sector.floorheight then
-    result := flats[ss.sector.floorpic].terraintype
+    result := TRendererData.flats[ss.sector.floorpic].terraintype
   else
     result := FLOOR_SOLID;
 end;
@@ -1456,7 +1456,7 @@ begin
     // explode a missile
     if (TMapCheck.CeilingLine <> nil) and
        (TMapCheck.CeilingLine.backsector <> nil) and
-       (TMapCheck.CeilingLine.backsector.ceilingpic = skyflatnum) then
+       (TMapCheck.CeilingLine.backsector.ceilingpic = TRendererSky.skyflatnum) then
     begin
       // Hack to prevent missiles exploding
       // against the sky.

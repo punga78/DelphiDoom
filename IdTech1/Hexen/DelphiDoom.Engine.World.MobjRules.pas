@@ -804,7 +804,7 @@ begin
         exit;
       end;
 
-      if Psubsector_t(mo.subsector).sector.ceilingpic = skyflatnum then
+      if Psubsector_t(mo.subsector).sector.ceilingpic = TRendererSky.skyflatnum then
       begin
         if mo._type = Ord(MT_BLOODYSKULL) then
         begin
@@ -2548,7 +2548,7 @@ var
     // Explode a missile
     if (TMapCheck.CeilingLine <> nil) and
        (TMapCheck.CeilingLine.backsector <> nil) and
-       (TMapCheck.CeilingLine.backsector.ceilingpic = skyflatnum) then
+       (TMapCheck.CeilingLine.backsector.ceilingpic = TRendererSky.skyflatnum) then
     begin // Hack to prevent missiles exploding against the sky
       if mo._type = Ord(MT_BLOODYSKULL) then
       begin

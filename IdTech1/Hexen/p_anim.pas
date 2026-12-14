@@ -185,7 +185,7 @@ begin
       LSector := @sectors[0];
       for LIndex := 0 to numsectors - 1 do
       begin
-        if (LSector.ceilingpic = skyflatnum) or
+        if (LSector.ceilingpic = TRendererSky.skyflatnum) or
            (LSector.special = LIGHTNING_SPECIAL) or
            (LSector.special = LIGHTNING_SPECIAL2) then
         begin
@@ -202,7 +202,7 @@ begin
       LSector := @sectors[0];
       for LIndex := 0 to numsectors - 1 do
       begin
-        if (LSector.ceilingpic = skyflatnum) or
+        if (LSector.ceilingpic = TRendererSky.skyflatnum) or
            (LSector.special = LIGHTNING_SPECIAL) or
            (LSector.special = LIGHTNING_SPECIAL2) then
         begin
@@ -211,7 +211,7 @@ begin
         end;
         inc(LSector);
       end;
-      SkyTexture := TMapInfoRoutines.P_GetMapSky1Texture(TGameSession.GameMap);
+      TRendererSky.SkyTexture := TMapInfoRoutines.P_GetMapSky1Texture(TGameSession.GameMap);
     end;
     exit;
   end;
@@ -222,7 +222,7 @@ begin
   LFound := false;
   for LIndex := 0 to numsectors - 1 do
   begin
-    if (LSector.ceilingpic = skyflatnum) or
+    if (LSector.ceilingpic = TRendererSky.skyflatnum) or
        (LSector.special = LIGHTNING_SPECIAL) or
        (LSector.special = LIGHTNING_SPECIAL2) then
     begin
@@ -252,7 +252,7 @@ begin
   end;
   if LFound then
   begin
-    SkyTexture := TMapInfoRoutines.P_GetMapSky2Texture(TGameSession.GameMap); // set alternate sky
+    TRendererSky.SkyTexture := TMapInfoRoutines.P_GetMapSky2Texture(TGameSession.GameMap); // set alternate sky
     TSoundRoutines.S_StartSound(nil, Ord(SFX_THUNDER_CRASH));
   end;
   // Calculate the next lighting flash
@@ -301,11 +301,11 @@ begin
       end;
       if LAnim._type = ANIM_FLAT then
       begin
-        flats[LAnim.index].translation := FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
+        TRendererData.flats[LAnim.index].translation := FrameDefs[LAnim.currentFrameDef].index; // JVAL SOS
       end
       else
       begin // Texture
-        texturetranslation[LAnim.index] := FrameDefs[LAnim.currentFrameDef].index;
+        TRendererData.texturetranslation[LAnim.index] := FrameDefs[LAnim.currentFrameDef].index;
       end;
     end;
   end;
@@ -334,8 +334,8 @@ begin
   end;
 
   // Update sky column offsets
-  Sky1ColumnOffset := Sky1ColumnOffset + Sky1ScrollDelta;
-  Sky2ColumnOffset := Sky2ColumnOffset + Sky2ScrollDelta;
+  TRendererSky.Sky1ColumnOffset := TRendererSky.Sky1ColumnOffset + TRendererSky.Sky1ScrollDelta;
+  TRendererSky.Sky2ColumnOffset := TRendererSky.Sky2ColumnOffset + TRendererSky.Sky2ScrollDelta;
 
   if LevelHasLightning then
   begin
@@ -376,7 +376,7 @@ begin
   LightningFlash := 0;
   LSectorCount := 0;
   for LIndex := 0 to numsectors - 1 do
-    if (sectors[LIndex].ceilingpic = skyflatnum) or
+    if (sectors[LIndex].ceilingpic = TRendererSky.skyflatnum) or
        (sectors[LIndex].special = LIGHTNING_SPECIAL) or
        (sectors[LIndex].special = LIGHTNING_SPECIAL2) then
       inc(LSectorCount);

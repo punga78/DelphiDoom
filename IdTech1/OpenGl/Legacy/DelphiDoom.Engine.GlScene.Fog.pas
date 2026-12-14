@@ -64,13 +64,13 @@ begin
     if TGameSession.Players[displayplayer].fixedcolormap = 0 then
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if customcolormap <> nil then
+      if TRendererColormapsState.customcolormap <> nil then
       begin
-        glFogf(GL_FOG_DENSITY, customcolormap.fog_density * fog_density / 1000.0);
+        glFogf(GL_FOG_DENSITY, TRendererColormapsState.customcolormap.fog_density * fog_density / 1000.0);
 
-        LFogColor[0] := customcolormap.fog_r;
-        LFogColor[1] := customcolormap.fog_g;
-        LFogColor[2] := customcolormap.fog_b;
+        LFogColor[0] := TRendererColormapsState.customcolormap.fog_r;
+        LFogColor[1] := TRendererColormapsState.customcolormap.fog_g;
+        LFogColor[2] := TRendererColormapsState.customcolormap.fog_b;
         LFogColor[3] := 0.0;
       end
       else
@@ -97,7 +97,7 @@ begin
 {$ENDIF}
 {$IFDEF HEXEN}
       glFogf(GL_FOG_DENSITY, fog_density / 1000.0);
-      if LevelUseFog then
+      if TRendererData.LevelUseFog then
       begin
         LFogColor[0] := 1.0;
         LFogColor[1] := 1.0;
@@ -132,11 +132,11 @@ begin
       glFogf(GL_FOG_DENSITY, white_fog_density / 1000.0);
 
 {$IFDEF DOOM_OR_STRIFE}
-      if customcolormap <> nil then
+      if TRendererColormapsState.customcolormap <> nil then
       begin
-        LFogColor[0] := (customcolormap.fog_r + 1.0) / 2.0;
-        LFogColor[1] := (customcolormap.fog_g + 1.0) / 2.0;
-        LFogColor[2] := (customcolormap.fog_b + 1.0) / 2.0;
+        LFogColor[0] := (TRendererColormapsState.customcolormap.fog_r + 1.0) / 2.0;
+        LFogColor[1] := (TRendererColormapsState.customcolormap.fog_g + 1.0) / 2.0;
+        LFogColor[2] := (TRendererColormapsState.customcolormap.fog_b + 1.0) / 2.0;
         LFogColor[3] := 0.0;
       end
       else

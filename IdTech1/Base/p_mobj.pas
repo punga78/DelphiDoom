@@ -1263,7 +1263,7 @@ end;
 //==============================================================================
 class function TMobjBaseRoutines.P_GetThingFloorType(AThing: Pmobj_t): integer;
 begin
-  result := flats[TMobjGameRules.TerrainFloorPic(AThing)].terraintype;
+  result := TRendererData.flats[TMobjGameRules.TerrainFloorPic(AThing)].terraintype;
 end;
 
 //==============================================================================

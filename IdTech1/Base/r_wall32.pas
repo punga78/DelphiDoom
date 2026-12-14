@@ -61,15 +61,6 @@ type
   Pbatchwallrenderinfo32_tArray = ^batchwallrenderinfo32_tArray;
 
 var
-  midwalls32: integer;
-  lowerwalls32: integer;
-  upperwalls32: integer;
-  // JVAL: 3d Floors
-  midwalls32b: integer;
-  lowerwalls32b: integer;
-  upperwalls32b: integer;
-
-var
   force_numwallrenderingthreads_32bit: integer = 0;
 
 type
@@ -78,6 +69,15 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererWall32 = class sealed
+  public
+    class var
+      midwalls32: integer;
+      lowerwalls32: integer;
+      upperwalls32: integer;
+      // JVAL: 3d Floors
+      midwalls32b: integer;
+      lowerwalls32b: integer;
+      upperwalls32b: integer;
   public
     //==============================================================================
     //
@@ -122,7 +122,6 @@ type
     //==============================================================================
     class procedure R_WaitWallsCache32; static;
   end;
-
 
 implementation
 
@@ -218,14 +217,12 @@ var
 const
   MAXWALLTHREADS32 = 256;
 
-
 type
   Pwallthreadparms32_t = ^wallthreadparms32_t;
   wallthreadparms32_t = record
     start, stop: integer;
     next: Pwallthreadparms32_t;
   end;
-
 
 type
   /// <summary>
@@ -276,15 +273,15 @@ end;
 class procedure TRendererWall32Local.R_DrawSingleThreadWall32(const AW: Pwallrenderinfo32_t);
 begin
   dc_source32 := AW.dc_source32;
-  dc_texturefactorbits := AW.dc_texturefactorbits;
-  dc_yh := AW.dc_yh;
-  dc_yl := AW.dc_yl;
-  dc_x := AW.dc_x;
-  dc_iscale := AW.dc_iscale;
-  dc_texturemid := AW.dc_texturemid;
-  dc_lightlevel := AW.dc_lightlevel;
-  dc_fog := AW.dc_fog; // JVAL: Mars fog sectors
-  wallcolfunc;
+  TRendererColumnDrawers.dc_texturefactorbits := AW.dc_texturefactorbits;
+  TRendererColumnDrawers.dc_yh := AW.dc_yh;
+  TRendererColumnDrawers.dc_yl := AW.dc_yl;
+  TRendererColumnDrawers.dc_x := AW.dc_x;
+  TRendererColumnDrawers.dc_iscale := AW.dc_iscale;
+  TRendererColumnDrawers.dc_texturemid := AW.dc_texturemid;
+  TRendererColumnDrawers.dc_lightlevel := AW.dc_lightlevel;
+  TRendererColumnDrawers.dc_fog := AW.dc_fog; // JVAL: Mars fog sectors
+  TRendererMain.wallcolfunc();
 end;
 
 //==============================================================================
@@ -466,9 +463,9 @@ var
 begin
   LWalls := @wallcache[AIdx^];
   LNwalls := LWalls.numwalls;
-  LW_height := dc_height;
+  LW_height := TRendererTallColumnDrawers.dc_height;
   if LNwalls > 0 then
-    if (LWalls.walls[LNwalls - 1].dc_x + 1 <> dc_x) or (LWalls.dc_height <> LW_height) then
+    if (LWalls.walls[LNwalls - 1].dc_x + 1 <> TRendererColumnDrawers.dc_x) or (LWalls.dc_height <> LW_height) then
     begin
       R_FlashWallColumns32(AIdx);
       LWalls := @wallcache[AIdx^];
@@ -477,14 +474,14 @@ begin
 
   LW := @LWalls.walls[LNwalls];
   LW.dc_source32 := dc_source32;
-  LW.dc_texturefactorbits := dc_texturefactorbits;
-  LW.dc_yh := dc_yh;
-  LW.dc_yl := dc_yl;
-  LW.dc_x := dc_x;
-  LW.dc_iscale := dc_iscale;
-  LW.dc_texturemid := dc_texturemid;
-  LW.dc_lightlevel := dc_lightlevel;
-  LW.dc_fog := dc_fog; // JVAL: Mars fog sectors
+  LW.dc_texturefactorbits := TRendererColumnDrawers.dc_texturefactorbits;
+  LW.dc_yh := TRendererColumnDrawers.dc_yh;
+  LW.dc_yl := TRendererColumnDrawers.dc_yl;
+  LW.dc_x := TRendererColumnDrawers.dc_x;
+  LW.dc_iscale := TRendererColumnDrawers.dc_iscale;
+  LW.dc_texturemid := TRendererColumnDrawers.dc_texturemid;
+  LW.dc_lightlevel := TRendererColumnDrawers.dc_lightlevel;
+  LW.dc_fog := TRendererColumnDrawers.dc_fog; // JVAL: Mars fog sectors
   LWalls.dc_height := LW_height;
   inc(LWalls.numwalls);
   if LWalls.numwalls = MAXBATCHWALLS then
@@ -494,11 +491,11 @@ begin
     else
     begin
 {$IFNDEF OPTIMIZE_FOR_SIZE}
-      if dc_height = 128 then
+      if TRendererTallColumnDrawers.dc_height = 128 then
         TRendererWallBatch32.R_DrawBatchColumnHi8_128(LWalls)
-      else if dc_height = 256 then
+      else if TRendererTallColumnDrawers.dc_height = 256 then
         TRendererWallBatch32.R_DrawBatchColumnHi8_256(LWalls)
-      else if dc_height = 512 then
+      else if TRendererTallColumnDrawers.dc_height = 512 then
         TRendererWallBatch32.R_DrawBatchColumnHi8_512(LWalls)
       else
 {$ENDIF}
@@ -704,4 +701,3 @@ begin
 end;
 
 end.
-

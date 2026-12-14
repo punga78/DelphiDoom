@@ -286,7 +286,7 @@ begin
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if ADynamicLights.Load(gldefs_as_lightdef) then
-    lightdeflumppresent := true;
+    TRendererDynLights.lightdeflumppresent := true;
   TGlShadowRoutines.gld_InitDynamicShadows;
   TGlModelRoutines.gld_InitModels;
   TGlVoxelRoutines.gld_InitVoxels;

@@ -104,7 +104,7 @@ begin
   ds_size := Pflatrenderinfo32_t(fi).ds_size;
   ds_fog := Pflatrenderinfo32_t(fi).ds_fog;
 
-  destl := @((ylookupl[ds_y]^)[columnofs[ds_x1]]);
+  destl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   // We do not check for zero spans here?
   count := ds_x2 - ds_x1;

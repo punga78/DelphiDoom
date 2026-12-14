@@ -37,24 +37,22 @@ uses
   d_delphi,
   m_fixed;
 
-var
-// db_distance: the depth buffer value
-// Lower value means far away
-// Depth buffer initialization -> Set buffer to 0
-// Draw with depth buffer chech ->
-//  if (current depth > depth buffer) { draw(); updatedepthbuffer();}
-  db_distance: LongWord;
-  depthbufferactive: boolean;
-
-var
-  spandepthbufferproc: PProcedure;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererDepthBuffer = class sealed
+  public
+    class var
+      // db_distance: the depth buffer value
+      // Lower value means far away
+      // Depth buffer initialization -> Set buffer to 0
+      // Draw with depth buffer chech ->
+      //  if (current depth > depth buffer) { draw(); updatedepthbuffer();}
+      db_distance: LongWord;
+      depthbufferactive: boolean;
+      spandepthbufferproc: PProcedure;
   public
     //==============================================================================
     //
@@ -154,7 +152,6 @@ type
     class procedure R_StopDepthBuffer; static;
   end;
 
-
 implementation
 
 uses
@@ -174,11 +171,8 @@ const
   NUMDEPTHBUFFERS = 1;
 
 var
-  depthbuffer: array[0..NUMDEPTHBUFFERS - 1] of PLongWordArray;
   depthbuffertic: Byte = 255;
   lastdepthbuffertic: Byte = 255;
-  depthbufferthread: TDThread;
-  ylookupdb: array[0..NUMDEPTHBUFFERS - 1] of array[0..MAXHEIGHT - 1] of PLongWordArray;
   curbuffer: integer = NUMDEPTHBUFFERS - 1;
 
 type
@@ -192,13 +186,11 @@ type
   dbSpanCacheInfo_tArray = array[0..$FFFF] of dbSpanCacheInfo_t;
   PdbSpanCacheInfo_tArray = ^dbSpanCacheInfo_tArray;
 
-
 type
   dbclear_t = record
     curbuffer: integer;
   end;
   Pdbclear_t = ^dbclear_t;
-
 
 type
   /// <summary>
@@ -206,6 +198,11 @@ type
   ///   (issue #247, wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererDepthBufferLocal = class sealed
+  public
+    class var
+      depthbuffer: array[0..NUMDEPTHBUFFERS - 1] of PLongWordArray;
+      depthbufferthread: TDThread;
+      ylookupdb: array[0..NUMDEPTHBUFFERS - 1] of array[0..MAXHEIGHT - 1] of PLongWordArray;
   public
     class procedure R_GrowDBSpanCacheInfo; static;
     class function _thr_span_db_writer(p: mt_range_p): integer; stdcall; static;
@@ -222,8 +219,8 @@ class procedure TRendererDepthBuffer.R_DrawSpanToDepthBuffer;
 var
   destl: PLongWord;
 begin
-  destl := @((ylookupdb[curbuffer][ds_y]^)[columnofs[ds_x1]]);
-  TDelphiRoutines.FillDWord(destl, ds_x2 - ds_x1 + 1, db_distance);
+  destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
+  TDelphiRoutines.FillDWord(destl, TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1 + 1, db_distance);
 end;
 
 var
@@ -261,17 +258,17 @@ class procedure TRendererDepthBuffer.R_StoreSpanToDepthBufferMT;
 var
   info: PdbSpanCacheInfo_t;
 begin
-  if ds_y < dbspan_y_min then
-    dbspan_y_min := ds_y;
-  if ds_y > dbspan_y_max then
-    dbspan_y_max := ds_y;
+  if TRendererSpanDrawers.ds_y < dbspan_y_min then
+    dbspan_y_min := TRendererSpanDrawers.ds_y;
+  if TRendererSpanDrawers.ds_y > dbspan_y_max then
+    dbspan_y_max := TRendererSpanDrawers.ds_y;
 
   TRendererDepthBufferLocal.R_GrowDBSpanCacheInfo;
   info := @dbspancacheinfo[dbspancacheinfo_size - 1];
-  info.destl := @((ylookupdb[curbuffer][ds_y]^)[columnofs[ds_x1]]);
+  info.destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererSpanDrawers.ds_y]^)[TRendererDraw.columnofs[TRendererSpanDrawers.ds_x1]]);
   info.distance := db_distance;
-  info.len := ds_x2 - ds_x1 + 1;
-  info.y := ds_y;
+  info.len := TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1 + 1;
+  info.y := TRendererSpanDrawers.ds_y;
 end;
 
 //==============================================================================
@@ -381,9 +378,9 @@ class procedure TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckWrite(const
 // db_distance := rw_scale/fracunit;
 begin
 {$IFDEF CPUX86}
-  R_DrawColumnWithDepthBufferCheckWrite(cfunc, trunc((FRACUNIT / dc_iscale) * FRACUNIT));
+  R_DrawColumnWithDepthBufferCheckWrite(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawColumnWithDepthBufferCheckWrite(cfunc, LongWord(TX87Double.TruncFixedReciprocal(dc_iscale)));
+  R_DrawColumnWithDepthBufferCheckWrite(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -403,15 +400,15 @@ var
   check, oldcheck: boolean;
   swidth: LongWord;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  old_yh := dc_yh;
-  old_yl := dc_yl;
+  old_yh := TRendererColumnDrawers.dc_yh;
+  old_yl := TRendererColumnDrawers.dc_yl;
 
-  destl := @((ylookupdb[curbuffer][dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   swidth := SCREENWIDTH;
   db_distance := depth;
@@ -429,8 +426,8 @@ begin
     end
     else if oldcheck then
     begin
-      dc_yl := start_y;
-      dc_yh := i - 1;
+      TRendererColumnDrawers.dc_yl := start_y;
+      TRendererColumnDrawers.dc_yh := i - 1;
       cfunc;
     end;
     oldcheck := check;
@@ -439,13 +436,13 @@ begin
   end;
   if oldcheck then
   begin
-    dc_yl := start_y;
-    dc_yh := old_yh;
+    TRendererColumnDrawers.dc_yl := start_y;
+    TRendererColumnDrawers.dc_yh := old_yh;
     cfunc;
   end;
 
-  dc_yh := old_yh;
-  dc_yl := old_yl;
+  TRendererColumnDrawers.dc_yh := old_yh;
+  TRendererColumnDrawers.dc_yl := old_yl;
 end;
 
 //==============================================================================
@@ -456,9 +453,9 @@ end;
 class procedure TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckWrite(const cfunc: Pprocedure);
 begin
 {$IFDEF CPUX86}
-  R_DrawBatchColumnWithDepthBufferCheckWrite(cfunc, trunc((FRACUNIT / dc_iscale) * FRACUNIT));
+  R_DrawBatchColumnWithDepthBufferCheckWrite(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawBatchColumnWithDepthBufferCheckWrite(cfunc, LongWord(TX87Double.TruncFixedReciprocal(dc_iscale)));
+  R_DrawBatchColumnWithDepthBufferCheckWrite(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -480,16 +477,16 @@ var
   xx: integer;
   swidth: LongWord;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  old_yh := dc_yh;
-  old_yl := dc_yl;
-  old_x := dc_x;
-  old_n := num_batch_columns;
-  num_batch_columns := 1; // Ouch!
+  old_yh := TRendererColumnDrawers.dc_yh;
+  old_yl := TRendererColumnDrawers.dc_yl;
+  old_x := TRendererColumnDrawers.dc_x;
+  old_n := TRendererBatchColumnDrawers.num_batch_columns;
+  TRendererBatchColumnDrawers.num_batch_columns := 1; // Ouch!
 
   swidth := SCREENWIDTH;
   db_distance := depth;
@@ -497,7 +494,7 @@ begin
 
   for xx := old_x to old_x + old_n do
   begin
-    destl := @((ylookupdb[curbuffer][old_yl]^)[columnofs[xx]]);
+    destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][old_yl]^)[TRendererDraw.columnofs[xx]]);
     start_y := old_yl;
     oldcheck := false;
     for i := old_yl to old_yh do
@@ -511,8 +508,8 @@ begin
       end
       else if oldcheck then
       begin
-        dc_yl := start_y;
-        dc_yh := i - 1;
+        TRendererColumnDrawers.dc_yl := start_y;
+        TRendererColumnDrawers.dc_yh := i - 1;
         cfunc;
       end;
       oldcheck := check;
@@ -521,17 +518,17 @@ begin
     end;
     if oldcheck then
     begin
-      dc_yl := start_y;
-      dc_yh := old_yh;
+      TRendererColumnDrawers.dc_yl := start_y;
+      TRendererColumnDrawers.dc_yh := old_yh;
       cfunc;
     end;
-    inc(dc_x);
+    inc(TRendererColumnDrawers.dc_x);
   end;
 
-  dc_yh := old_yh;
-  dc_yl := old_yl;
-  dc_x := old_x;
-  num_batch_columns := old_n;
+  TRendererColumnDrawers.dc_yh := old_yh;
+  TRendererColumnDrawers.dc_yl := old_yl;
+  TRendererColumnDrawers.dc_x := old_x;
+  TRendererBatchColumnDrawers.num_batch_columns := old_n;
 end;
 
 //==============================================================================
@@ -542,9 +539,9 @@ end;
 class procedure TRendererDepthBuffer.R_DrawColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure);
 begin
 {$IFDEF CPUX86}
-  R_DrawColumnWithDepthBufferCheckOnly(cfunc, trunc((FRACUNIT / dc_iscale) * FRACUNIT));
+  R_DrawColumnWithDepthBufferCheckOnly(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawColumnWithDepthBufferCheckOnly(cfunc, LongWord(TX87Double.TruncFixedReciprocal(dc_iscale)));
+  R_DrawColumnWithDepthBufferCheckOnly(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -565,15 +562,15 @@ var
   check, oldcheck: boolean;
   swidth: LongWord;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  old_yh := dc_yh;
-  old_yl := dc_yl;
+  old_yh := TRendererColumnDrawers.dc_yh;
+  old_yl := TRendererColumnDrawers.dc_yl;
 
-  destl := @((ylookupdb[curbuffer][dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
   swidth := SCREENWIDTH;
   db_distance := depth;
@@ -590,8 +587,8 @@ begin
     end
     else if oldcheck then
     begin
-      dc_yl := start_y;
-      dc_yh := i - 1;
+      TRendererColumnDrawers.dc_yl := start_y;
+      TRendererColumnDrawers.dc_yh := i - 1;
       cfunc;
     end;
     oldcheck := check;
@@ -600,13 +597,13 @@ begin
   end;
   if oldcheck then
   begin
-    dc_yl := start_y;
-    dc_yh := old_yh;
+    TRendererColumnDrawers.dc_yl := start_y;
+    TRendererColumnDrawers.dc_yh := old_yh;
     cfunc;
   end;
 
-  dc_yh := old_yh;
-  dc_yl := old_yl;
+  TRendererColumnDrawers.dc_yh := old_yh;
+  TRendererColumnDrawers.dc_yl := old_yl;
 end;
 
 //==============================================================================
@@ -617,9 +614,9 @@ end;
 class procedure TRendererDepthBuffer.R_DrawBatchColumnWithDepthBufferCheckOnly(const cfunc: Pprocedure);
 begin
 {$IFDEF CPUX86}
-  R_DrawBatchColumnWithDepthBufferCheckOnly(cfunc, trunc((FRACUNIT / dc_iscale) * FRACUNIT));
+  R_DrawBatchColumnWithDepthBufferCheckOnly(cfunc, trunc((FRACUNIT / TRendererColumnDrawers.dc_iscale) * FRACUNIT));
 {$ELSE}
-  R_DrawBatchColumnWithDepthBufferCheckOnly(cfunc, LongWord(TX87Double.TruncFixedReciprocal(dc_iscale)));
+  R_DrawBatchColumnWithDepthBufferCheckOnly(cfunc, LongWord(TX87Double.TruncFixedReciprocal(TRendererColumnDrawers.dc_iscale)));
 {$ENDIF}
 end;
 
@@ -641,16 +638,16 @@ var
   xx: integer;
   swidth: LongWord;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  old_yh := dc_yh;
-  old_yl := dc_yl;
-  old_x := dc_x;
-  old_n := num_batch_columns;
-  num_batch_columns := 1; // Ouch!
+  old_yh := TRendererColumnDrawers.dc_yh;
+  old_yl := TRendererColumnDrawers.dc_yl;
+  old_x := TRendererColumnDrawers.dc_x;
+  old_n := TRendererBatchColumnDrawers.num_batch_columns;
+  TRendererBatchColumnDrawers.num_batch_columns := 1; // Ouch!
 
   swidth := SCREENWIDTH;
   db_distance := depth;
@@ -658,7 +655,7 @@ begin
 
   for xx := old_x to old_x + old_n do
   begin
-    destl := @((ylookupdb[curbuffer][old_yl]^)[columnofs[xx]]);
+    destl := @((TRendererDepthBufferLocal.ylookupdb[curbuffer][old_yl]^)[TRendererDraw.columnofs[xx]]);
     start_y := old_yl;
     oldcheck := false;
     for i := old_yl to old_yh do
@@ -671,8 +668,8 @@ begin
       end
       else if oldcheck then
       begin
-        dc_yl := start_y;
-        dc_yh := i - 1;
+        TRendererColumnDrawers.dc_yl := start_y;
+        TRendererColumnDrawers.dc_yh := i - 1;
         cfunc;
       end;
       oldcheck := check;
@@ -681,17 +678,17 @@ begin
     end;
     if oldcheck then
     begin
-      dc_yl := start_y;
-      dc_yh := old_yh;
+      TRendererColumnDrawers.dc_yl := start_y;
+      TRendererColumnDrawers.dc_yh := old_yh;
       cfunc;
     end;
-    inc(dc_x);
+    inc(TRendererColumnDrawers.dc_x);
   end;
 
-  dc_yh := old_yh;
-  dc_yl := old_yl;
-  dc_x := old_x;
-  num_batch_columns := old_n;
+  TRendererColumnDrawers.dc_yh := old_yh;
+  TRendererColumnDrawers.dc_yl := old_yl;
+  TRendererColumnDrawers.dc_x := old_x;
+  TRendererBatchColumnDrawers.num_batch_columns := old_n;
 end;
 
 //==============================================================================
@@ -701,7 +698,7 @@ end;
 //==============================================================================
 class function TRendererDepthBuffer.R_DepthBufferAt(const x, y: integer): LongWord;
 begin
-  result := PLongWord(@((ylookupdb[curbuffer][y]^)[columnofs[x]]))^;
+  result := PLongWord(@((TRendererDepthBufferLocal.ylookupdb[curbuffer][y]^)[TRendererDraw.columnofs[x]]))^;
 end;
 
 var
@@ -716,7 +713,7 @@ var
 //==============================================================================
 class function TRendererDepthBufferLocal._cleardb_thread_worker(parms: Pdbclear_t): integer; stdcall;
 begin
-  TDelphiRoutines.ZeroMemory(depthbuffer[parms.curbuffer], SCREENWIDTH * viewheight * SizeOf(LongWord));
+  TDelphiRoutines.ZeroMemory(depthbuffer[parms.curbuffer], SCREENWIDTH * TRendererDraw.viewheight * SizeOf(LongWord));
   dbspan_y_min := MAXHEIGHT + 1;
   dbspan_y_max := -1;
   result := 0;
@@ -734,12 +731,12 @@ begin
   dbsize := (SCREENWIDTH * (SCREENHEIGHT + 20) * SizeOf(LongWord) + $10000) and not (4095);
   for i := 0 to NUMDEPTHBUFFERS - 1 do
   begin
-    depthbuffer[i] := TDelphiRoutines.mallocA(dbsize, $10000, depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
-    TDelphiRoutines.ZeroMemory(depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
+    TRendererDepthBufferLocal.depthbuffer[i] := TDelphiRoutines.mallocA(dbsize, $10000, depthbuffertmp[i]); // JVAL: Memory padding may increase performance until 4%
+    TDelphiRoutines.ZeroMemory(TRendererDepthBufferLocal.depthbuffer[i], SCREENWIDTH * SCREENHEIGHT * SizeOf(LongWord));
   end;
   dbspan_y_min := MAXHEIGHT + 1;
   dbspan_y_max := -1;
-  depthbufferthread := TDThread.Create(@TRendererDepthBufferLocal._cleardb_thread_worker);
+  TRendererDepthBufferLocal.depthbufferthread := TDThread.Create(@TRendererDepthBufferLocal._cleardb_thread_worker);
   depthbufferactive := false;
 end;
 
@@ -764,7 +761,7 @@ var
   i: integer;
 begin
   TRendererDepthBufferLocal.R_WaitDepthBuffer;
-  depthbufferthread.Free;
+  TRendererDepthBufferLocal.depthbufferthread.Free;
   for i := 0 to NUMDEPTHBUFFERS - 1 do
     memfree(Pointer(depthbuffertmp[i]), dbsize + $10000);
 
@@ -796,16 +793,16 @@ begin
     @spandepthbufferproc := @R_StoreSpanToDepthBufferMT
   else
     @spandepthbufferproc := @R_DrawSpanToDepthBuffer;
-  if (lastviewwindowy <> viewwindowy) or (lastviewheight <> viewheight) or
+  if (lastviewwindowy <> TRendererDraw.viewwindowy) or (lastviewheight <> TRendererDraw.viewheight) or
      (lastscreenwidth <> SCREENWIDTH) or (lastscreenheight <> SCREENHEIGHT) then
   begin
-    lastviewwindowy := viewwindowy;
-    lastviewheight := viewheight;
+    lastviewwindowy := TRendererDraw.viewwindowy;
+    lastviewheight := TRendererDraw.viewheight;
     lastscreenwidth := SCREENWIDTH;
     lastscreenheight := SCREENHEIGHT;
     for n := 0 to NUMDEPTHBUFFERS - 1 do
-      for i := 0 to viewheight - 1 do
-        ylookupdb[n][i] := PLongWordArray(@depthbuffer[n][(i) * SCREENWIDTH]);
+      for i := 0 to TRendererDraw.viewheight - 1 do
+        TRendererDepthBufferLocal.ylookupdb[n][i] := PLongWordArray(@TRendererDepthBufferLocal.depthbuffer[n][(i) * SCREENWIDTH]);
         // Draw depth buffer to screen
         // ylookupdb[n][i] := PLongWordArray(@screen32[(i + viewwindowy) * SCREENWIDTH]);
   end;
@@ -830,7 +827,7 @@ begin
   begin
     lastdepthbuffertic := depthbuffertic;
     parms.curbuffer := (curbuffer + 1) mod NUMDEPTHBUFFERS;
-    depthbufferthread.Activate(@parms);
+    TRendererDepthBufferLocal.depthbufferthread.Activate(@parms);
   end;
 end;
 

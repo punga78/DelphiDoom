@@ -862,9 +862,9 @@ begin
   end;
 
   if (LParms.flat_1 >= 0) and (LFlat >= 0) then
-    flats[LParms.flat_1].translation := LFlat;
+    TRendererData.flats[LParms.flat_1].translation := LFlat;
   if (LParms.texture_1 >= 0) and (LTexture >= 0) then
-    texturetranslation[LParms.texture_1] := LTexture;
+    TRendererData.texturetranslation[LParms.texture_1] := LTexture;
 end;
 
 ////////////////////////////////////////////////////////////////////////////////

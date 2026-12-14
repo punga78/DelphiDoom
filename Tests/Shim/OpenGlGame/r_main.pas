@@ -16,15 +16,22 @@ uses
   tables;
 
 var
-  viewplayer: Pplayer_t = nil;
-  centery: integer = 0;
-  viewx: fixed_t = 0;
-  viewy: fixed_t = 0;
-  viewz: fixed_t = 0;
-  viewangle: angle_t = 0;
   screenblocks: integer = 10;
   zaxisshift: boolean = true;
   monitor_relative_aspect: Double = 1.0;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererMain = class sealed
+  public
+    class var
+      viewplayer: Pplayer_t;
+      centery: integer;
+      viewx: fixed_t;
+      viewy: fixed_t;
+      viewz: fixed_t;
+      viewangle: angle_t;
+  end;
 
 implementation
 

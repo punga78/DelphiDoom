@@ -344,7 +344,7 @@ begin
           sub_y1 := V_PreserveY(THudRoutines.HU_Height);
           if sub_y1 > y1 then
             y1 := sub_y1;
-          sub_y1 := V_PreserveY(diskbusy_height);
+          sub_y1 := V_PreserveY(TRendererDraw.diskbusy_height);
           if sub_y1 > y1 then
             y1 := sub_y1;
           if FLastY1 = MAXINT then

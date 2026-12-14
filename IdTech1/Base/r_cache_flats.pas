@@ -121,7 +121,6 @@ type
     class procedure R_ShutDownDS32Cache; static;
   end;
 
-
 implementation
 
 uses
@@ -146,7 +145,6 @@ uses
   DelphiDoom.Imaging.Types;
 
 var
-  ds32cache: ds32cacheinfo_tPArray;
   span_grower: IImagingSpanGrower = nil;
   flat_texturefiles: IEngineTextureFiles = nil;
 
@@ -156,6 +154,9 @@ type
   ///   (issue #247, wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererCacheFlatsLocal = class sealed
+  public
+    class var
+      ds32cache: ds32cacheinfo_tPArray;
   public
     class procedure R_GrowSpan(const p: Pds32cacheinfo_t; const newscale: dsscale_t); static;
   end;
@@ -245,15 +246,15 @@ var
   numpixels: integer;
   flatname: string;
 begin
-  ds_source := nil;
+  TRendererSpanDrawers.ds_source := nil;
   cachemiss := false;
   hash := flat and CACHEFLATMASK;
-  if ds32cache[hash] = nil then
+  if TRendererCacheFlatsLocal.ds32cache[hash] = nil then
   begin
-    ds32cache[hash] := mallocz(SizeOf(ds32cacheinfo_t));
+    TRendererCacheFlatsLocal.ds32cache[hash] := mallocz(SizeOf(ds32cacheinfo_t));
     cachemiss := true;
   end;
-  pds := ds32cache[hash];
+  pds := TRendererCacheFlatsLocal.ds32cache[hash];
   lump := TRendererData.R_GetLumpForFlat(flat);
   if cachemiss or (pds.lump <> lump) then
   begin
@@ -267,9 +268,9 @@ begin
       if pds.lump <> lump then
         TRendererFlats32.R_RenderSingleThreadFlats32;
 
-    inc(c_smiss);
+    inc(TRendererCacheMain.c_smiss);
     pds.lump := lump;
-    t := flats[flats[flat].translation].flat32;
+    t := TRendererData.flats[TRendererData.flats[flat].translation].flat32;
     if useexternaltextures and (t = nil) then
     begin
       flatname := TWadRoutines.W_GetNameForNum(lump);
@@ -277,11 +278,11 @@ begin
       if t = nil then // JVAL: This allow to use Doomsday resource pack
         t := flat_texturefiles.LoadTexture('flat-' + flatname);
       if t = nil then
-        flats[flats[flat].translation].flat32 := pointer($1) // Mark as missing
+        TRendererData.flats[TRendererData.flats[flat].translation].flat32 := pointer($1) // Mark as missing
       else
       begin
-        if flats[flats[flat].translation].size > 0 then
-          fsize := dsscalesize[flats[flats[flat].translation].size].flatsize
+        if TRendererData.flats[TRendererData.flats[flat].translation].size > 0 then
+          fsize := dsscalesize[TRendererData.flats[TRendererData.flats[flat].translation].size].flatsize
         else
         begin
           if t.GetWidth <= 64 then
@@ -294,11 +295,11 @@ begin
             fsize := 512;
         end;
         t.ScaleTo(fsize, fsize);
-        flats[flats[flat].translation].flat32 := t;
+        TRendererData.flats[TRendererData.flats[flat].translation].flat32 := t;
       end;
     end;
 
-    pds.size := flats[flats[flat].translation].size;
+    pds.size := TRendererData.flats[TRendererData.flats[flat].translation].size;
     if useexternaltextures and (NativeInt(t) > $1) then // if we have a hi resolution flat
     begin
       fsize := t.GetWidth;
@@ -320,12 +321,12 @@ begin
       curgamma := @gammatable[usegamma]; // To Adjust gamma
 
       if (t.GetBytesPerPixel = 1)
-{$IFDEF DOOM_OR_STRIFE} and (customcolormap = nil)
+{$IFDEF DOOM_OR_STRIFE} and (TRendererColormapsState.customcolormap = nil)
 {$ENDIF} then
       begin
-        r1 := pal_color;
-        g1 := pal_color shr 8;
-        b1 := pal_color shr 16;
+        r1 := TRendererHires.pal_color;
+        g1 := TRendererHires.pal_color shr 8;
+        b1 := TRendererHires.pal_color shr 16;
         c := curgamma[r1] + curgamma[g1] shl 8 + curgamma[b1] shl 16;
         t.SetPalColor(c);
         plw := @pds32[0];
@@ -361,9 +362,9 @@ begin
           end;
           dec(plw, numpixels);
         end;}
-        if customcolormap <> nil then
+        if TRendererColormapsState.customcolormap <> nil then
         begin
-          dihertable := @customcolormap.dihertable;
+          dihertable := @TRendererColormapsState.customcolormap.dihertable;
           for i := 0 to numpixels - 1 do
           begin
             c := plw^;
@@ -377,11 +378,11 @@ begin
         end;
 {$ENDIF}
 
-        if dc_32bittexturepaletteeffects and (pal_color <> 0) then
+        if dc_32bittexturepaletteeffects and (TRendererHires.pal_color <> 0) then
         begin
-          r1 := pal_color;
-          g1 := pal_color shr 8;
-          b1 := pal_color shr 16;
+          r1 := TRendererHires.pal_color;
+          g1 := TRendererHires.pal_color shr 8;
+          b1 := TRendererHires.pal_color shr 16;
           loops := numpixels div 64;
           if usegamma > 0 then
           begin
@@ -394,7 +395,7 @@ begin
           end
           else
           begin
-            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, pal_color, numpixels) then
+            if not TRendererMmx.R_BatchColorAdd32_MMX(plw, TRendererHires.pal_color, numpixels) then
             begin
               {$UNDEF USEGAMMA}
               {$UNDEF TRANSPARENCYNEEDED}
@@ -428,15 +429,15 @@ begin
     end
     else
     begin
-      ds_source := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
+      TRendererSpanDrawers.ds_source := TWadRoutines.W_CacheLumpNum(lump, PU_STATIC);
       lumplen := TWadRoutines.W_LumpLength(lump);
-      pds.size := flats[flats[flat].translation].size;
+      pds.size := TRendererData.flats[TRendererData.flats[flat].translation].size;
       if pds.size = 0 then
         pds.scale := R_FlatScaleFromSize(flat, lumplen)
       else
         pds.scale := ds64x64;
 
-      src1 := @ds_source[0];
+      src1 := @TRendererSpanDrawers.ds_source[0];
       pds32 := R_Get_ds32(pds);
       plw := @pds32[0];
       if lumplen < $1000 then
@@ -519,7 +520,7 @@ begin
         {$I R_ReadDC32Cache_Loop1.inc}
 {$ENDIF}
       end;
-      Z_ChangeTag(ds_source, PU_CACHE);
+      Z_ChangeTag(TRendererSpanDrawers.ds_source, PU_CACHE);
     end;
     if (detailLevel >= DL_NORMAL) and (pds.scale = ds64x64) and (pds.size = FS64x64) then
     begin
@@ -553,7 +554,7 @@ begin
   ds_source32 := PLongWordArray(pds32);
   ds_scale := pds.scale;
   ds_size := pds.size;
-  inc(c_stot);
+  inc(TRendererCacheMain.c_stot);
 end;
 
 //==============================================================================
@@ -581,8 +582,8 @@ var
   i: integer;
 begin
   for i := 0 to FLAT32CACHESIZE - 1 do
-    if ds32cache[i] <> nil then
-      ds32cache[i].lump := -1;
+    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
+      TRendererCacheFlatsLocal.ds32cache[i].lump := -1;
 end;
 
 //==============================================================================
@@ -594,20 +595,20 @@ class procedure TRendererCacheFlats.R_ClearDS32Cache;
 var
   i, j: integer;
 begin
-  for i := 0 to numflats - 1 do
+  for i := 0 to TRendererData.numflats - 1 do
   begin
-    if LongWord(flats[i].flat32) > 1 then
-      dispose(flats[i].flat32, destroy);
-    flats[i].flat32 := nil;
+    if LongWord(TRendererData.flats[i].flat32) > 1 then
+      dispose(TRendererData.flats[i].flat32, destroy);
+    TRendererData.flats[i].flat32 := nil;
   end;
 
   for i := 0 to FLAT32CACHESIZE - 1 do
-    if ds32cache[i] <> nil then
+    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
     begin
       for j := FS64x64 to FS4096x4096 do
-        if ds32cache[i].ds32[j] <> nil then
-          memfree(pointer(ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(LongWord));
-      memfree(pointer(ds32cache[i]), SizeOf(ds32cacheinfo_t));
+        if TRendererCacheFlatsLocal.ds32cache[i].ds32[j] <> nil then
+          memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i].ds32[j]), dsscalesize[j].memsize * SizeOf(LongWord));
+      memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
     end
 end;
 
@@ -623,7 +624,7 @@ begin
   // JVAL
   // Determine hi-resolution flats inside wad
   // The lump size of a hi resolution flat must fit dsscalesize
-  if flats[flats[flat].translation].size = 0 then
+  if TRendererData.flats[TRendererData.flats[flat].translation].size = 0 then
     for i := FS64x64 to FS4096x4096 do
       if size = dsscalesize[i].memsize then
       begin
@@ -643,7 +644,7 @@ var
   i: integer;
 begin
   for i := 0 to FLAT32CACHESIZE - 1 do
-    ds32cache[i] := nil;
+    TRendererCacheFlatsLocal.ds32cache[i] := nil;
 end;
 
 //==============================================================================
@@ -657,9 +658,8 @@ var
 begin
   R_ClearDS32Cache;
   for i := 0 to FLAT32CACHESIZE - 1 do
-    if ds32cache[i] <> nil then
-      memfree(pointer(ds32cache[i]), SizeOf(ds32cacheinfo_t));
+    if TRendererCacheFlatsLocal.ds32cache[i] <> nil then
+      memfree(pointer(TRendererCacheFlatsLocal.ds32cache[i]), SizeOf(ds32cacheinfo_t));
 end;
 
 end.
-

@@ -225,13 +225,13 @@ end;
 //==============================================================================
 class function TGlTextureRoutines.gld_AddNewGLTexture(ATexture_num: integer): PGLTexture;
 begin
-  if (ATexture_num < 0) or (ATexture_num >= numtextures) then
+  if (ATexture_num < 0) or (ATexture_num >= TRendererData.numtextures) then
   begin
     result := nil;
     exit;
   end;
   if not Assigned(gld_GLTextures) then
-    gld_GLTextures := mallocz(numtextures * SizeOf(PGLTexture));
+    gld_GLTextures := mallocz(TRendererData.numtextures * SizeOf(PGLTexture));
   if not Assigned(gld_GLTextures[ATexture_num]) then
   begin
     gld_GLTextures[ATexture_num] := mallocz(SizeOf(GLTexture));
@@ -344,9 +344,9 @@ begin
 
   LPlaypal := V_ReadPalette(PU_STATIC);
   if ACm < Ord(CR_LIMIT) then
-    LTrans := colorregions[ACm]
+    LTrans := TRendererDraw.colorregions[ACm]
   else
-    LTrans := @translationtables[256 * (ACm - Ord(CR_LIMIT) - 1)];
+    LTrans := @TRendererDraw.translationtables[256 * (ACm - Ord(CR_LIMIT) - 1)];
   LPalette.Colors := System.PByte(LPlaypal);
   LPalette.ColorMap := @gld_palmap[0];
   TGlTexturePatchPainter.Paint(TGlTextureRoutines.gld_MakeTextureTarget(AGltexture, ABuffer), System.PByte(APatch),
@@ -363,7 +363,7 @@ class procedure TGlTextureRoutines.gld_RippleTransform(const ABuffer: pointer; c
 begin
   if ARipple < 0 then
     exit;
-  TGlTextureRipple.Transform(ABuffer, AW, AH, ABytepp, PGlRippleRow(@r_defripple[ARipple]));
+  TGlTextureRipple.Transform(ABuffer, AW, AH, ABytepp, PGlRippleRow(@TRendererRipple.r_defripple[ARipple]));
 end;
 
 //==============================================================================
@@ -428,7 +428,7 @@ begin
   end;
 
   // JVAL SKY is never transparent
-  if AGltexture.index = skytexture then
+  if AGltexture.index = TRendererSky.skytexture then
   begin
     result := false;
     exit;
@@ -437,9 +437,9 @@ begin
   LBufsize := AGltexture.realtexwidth * AGltexture.realtexheight;
   LBuffer := mallocz(LBufsize);
 
-  for LI := 0 to textures[AGltexture.index].patchcount - 1 do
+  for LI := 0 to TRendererData.textures[AGltexture.index].patchcount - 1 do
   begin
-    LTexpatch := @textures[AGltexture.index].patches[LI];
+    LTexpatch := @TRendererData.textures[AGltexture.index].patches[LI];
     LPatch := TWadRoutines.W_CacheLumpNum(LTexpatch.patch, PU_STATIC);
     TGlTextureTransparency.MarkPatch(System.PByte(LBuffer), AGltexture.realtexwidth, AGltexture.realtexheight,
       System.PByte(LPatch), LTexpatch.originx, LTexpatch.originy);
@@ -773,8 +773,8 @@ begin
 
   if result.textype = GLDT_UNREGISTERED then
   begin
-    if (ATexture_num >= 0) or (ATexture_num < numtextures) then
-      LTexture := textures[ATexture_num]
+    if (ATexture_num >= 0) or (ATexture_num < TRendererData.numtextures) then
+      LTexture := TRendererData.textures[ATexture_num]
     else
       exit;
     result.textype := GLDT_BROKEN;
@@ -861,7 +861,7 @@ begin
       exit;
   end;
 
-  if TGlTextureRoutines.gld_LoadHiresTexture(AGltexture, string(textures[AGltexture.index].name), -1) then
+  if TGlTextureRoutines.gld_LoadHiresTexture(AGltexture, string(TRendererData.textures[AGltexture.index].name), -1) then
     exit;
 
   LBuffer := malloc(AGltexture.buffer_size);
@@ -872,10 +872,10 @@ begin
 
   // JVAL: This fixes originx <> 0 or originy <> 0 for sky textures.
   LSkyhack := false;
-  if (AGltexture.index = skytexture) and (textures[skytexture].patchcount = 1) then
-    if (textures[skytexture].patches[0].originx <> 0) or (textures[skytexture].patches[0].originy <> 0) then
+  if (AGltexture.index = TRendererSky.skytexture) and (TRendererData.textures[TRendererSky.skytexture].patchcount = 1) then
+    if (TRendererData.textures[TRendererSky.skytexture].patches[0].originx <> 0) or (TRendererData.textures[TRendererSky.skytexture].patches[0].originy <> 0) then
     begin
-      LPatch := TWadRoutines.W_CacheLumpNum(textures[skytexture].patches[0].patch, PU_STATIC);
+      LPatch := TWadRoutines.W_CacheLumpNum(TRendererData.textures[TRendererSky.skytexture].patches[0].patch, PU_STATIC);
       gld_AddPatchToTexture_Untranslated(AGltexture, LBuffer, LPatch, 0, 0,
                                          not (AGltexture.mipmap and use_mipmapping) and gl_paletted_texture);
       Z_ChangeTag(LPatch, PU_CACHE);
@@ -883,9 +883,9 @@ begin
     end;
 
   if not LSkyhack then
-    for LI := 0 to textures[AGltexture.index].patchcount - 1 do
+    for LI := 0 to TRendererData.textures[AGltexture.index].patchcount - 1 do
     begin
-      LTexpatch := @textures[AGltexture.index].patches[LI];
+      LTexpatch := @TRendererData.textures[AGltexture.index].patches[LI];
       LPatch := TWadRoutines.W_CacheLumpNum(LTexpatch.patch, PU_STATIC);
       gld_AddPatchToTexture_Untranslated(AGltexture, LBuffer, LPatch, LTexpatch.originx, LTexpatch.originy, {13,}
                                          not (AGltexture.mipmap and use_mipmapping) and gl_paletted_texture);
@@ -1035,9 +1035,9 @@ begin
   else
   begin
     if ACm < Ord(CR_LIMIT) then
-      LTrans := colorregions[ACm]
+      LTrans := TRendererDraw.colorregions[ACm]
     else
-      LTrans := @translationtables[256 * (ACm - Ord(CR_LIMIT) - 1)];
+      LTrans := @TRendererDraw.translationtables[256 * (ACm - Ord(CR_LIMIT) - 1)];
   end;
 
   LPatch := TSpriteTextureRoutines.W_CacheSpriteNum(AGltexture.index, LTrans, PU_STATIC);
@@ -1108,10 +1108,10 @@ begin
       result.texturescale := 1.0
     else
     begin
-      if flats[flats[AFlat].translation].size = 0 then
+      if TRendererData.flats[TRendererData.flats[AFlat].translation].size = 0 then
         result.texturescale := 1.0
       else
-        result.texturescale := 64 / dsscalesize[flats[flats[AFlat].translation].size].flatsize;
+        result.texturescale := 64 / dsscalesize[TRendererData.flats[TRendererData.flats[AFlat].translation].size].flatsize;
     end;
     if result.mipmap and use_mipmapping then
     begin
@@ -1257,7 +1257,7 @@ var
 begin
   if not Assigned(gld_GLTextures) then
     exit;
-  for LI := 0 to numtextures - 1 do
+  for LI := 0 to TRendererData.numtextures - 1 do
   begin
     if Assigned(gld_GLTextures[LI]) then
     begin
@@ -1266,7 +1266,7 @@ begin
       memfree(pointer(gld_GLTextures[LI]), SizeOf(GLTexture));
     end;
   end;
-  ZeroMemory(gld_GLTextures, numtextures * SizeOf(PGLTexture));
+  ZeroMemory(gld_GLTextures, TRendererData.numtextures * SizeOf(PGLTexture));
 end;
 
 //==============================================================================
@@ -1307,7 +1307,7 @@ begin
 
   if Assigned(gld_GLTextures) then
   begin
-    for LI := 0 to numtextures - 1 do
+    for LI := 0 to TRendererData.numtextures - 1 do
     begin
       if Assigned(gld_GLTextures[LI]) then
       begin
@@ -1316,7 +1316,7 @@ begin
         memfree(pointer(gld_GLTextures[LI]), SizeOf(GLTexture));
       end;
     end;
-    memfree(pointer(gld_GLTextures), numtextures * SizeOf(PGLTexture));
+    memfree(pointer(gld_GLTextures), TRendererData.numtextures * SizeOf(PGLTexture));
   end;
 
   if Assigned(gld_GLPatchTextures) then
@@ -1353,18 +1353,18 @@ begin
   if TGameSession.DemoPlayback then
     exit;
 
-  if numflats > numsprites then
-    LSize := numflats
+  if TRendererData.numflats > numsprites then
+    LSize := TRendererData.numflats
   else
     LSize := numsprites;
-  if numtextures > LSize then
-    LSize := numtextures;
+  if TRendererData.numtextures > LSize then
+    LSize := TRendererData.numtextures;
 
   LHitlist := malloc(LSize);
 
   // Precache flats.
 
-  ZeroMemory(LHitlist, numflats);
+  ZeroMemory(LHitlist, TRendererData.numflats);
 
   LPsec := @sectors[numsectors];
   while NativeInt(LPsec) <> NativeInt(sectors) do
@@ -1374,13 +1374,13 @@ begin
     LHitlist[LPsec.ceilingpic] := true;
   end;
 
-  for LI := numflats - 1 downto 0 do
+  for LI := TRendererData.numflats - 1 downto 0 do
     if LHitlist[LI] then
-      gld_BindFlat(gld_RegisterFlat(flats[LI].lump, true, LI), -1);
+      gld_BindFlat(gld_RegisterFlat(TRendererData.flats[LI].lump, true, LI), -1);
 
   // Precache textures.
 
-  ZeroMemory(LHitlist, numtextures);
+  ZeroMemory(LHitlist, TRendererData.numtextures);
 
   LPsd := @sides[numsides];
   while NativeInt(LPsd) <> NativeInt(sides) do
@@ -1398,9 +1398,9 @@ begin
   //  a wall texture, with an episode dependend
   //  name.
 
-  LHitlist[skytexture] := true;
+  LHitlist[TRendererSky.skytexture] := true;
 
-  for LI := numtextures - 1 downto 0 do
+  for LI := TRendererData.numtextures - 1 downto 0 do
     if LHitlist[LI] then
       gld_BindTexture(gld_RegisterTexture(LI, true));
 
@@ -1418,13 +1418,13 @@ begin
   for LI := numsprites - 1 downto 0 do
     if LHitlist[LI] then
     begin
-      for LJ := sprites[LI].numframes - 1 downto 0 do
+      for LJ := TRendererThings.sprites[LI].numframes - 1 downto 0 do
       begin
-        if sprites[LI].spriteframes[LJ].rotate >= 0 then
+        if TRendererThings.sprites[LI].spriteframes[LJ].rotate >= 0 then
         begin
-          LSflump := @sprites[LI].spriteframes[LJ].lump;
+          LSflump := @TRendererThings.sprites[LI].spriteframes[LJ].lump;
           for LK := 7 downto 0 do
-            gld_BindPatch(gld_RegisterPatch(firstspritelump + LSflump[LK], Ord(CR_DEFAULT)), Ord(CR_DEFAULT));
+            gld_BindPatch(gld_RegisterPatch(TRendererData.firstspritelump + LSflump[LK], Ord(CR_DEFAULT)), Ord(CR_DEFAULT));
         end;
       end;
     end;

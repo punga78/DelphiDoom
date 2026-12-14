@@ -29,11 +29,18 @@ type
   Pdlsortitem_tArray = ^dlsortitem_tArray;
 
 var
-  dlbuffer: Pdlsortitem_tArray = nil;
-  numdlitems: integer = 0;
-  realdlitems: integer = 0;
-  lightdeflumppresent: boolean = false;
   gldefs_as_lightdef: boolean = true;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererDynLights = class sealed // stile-ok: S05 test shim, same class as the real unit
+  public
+    class var
+      dlbuffer: Pdlsortitem_tArray;
+      numdlitems: integer;
+      realdlitems: integer;
+      lightdeflumppresent: boolean;
+  end;
 
 implementation
 

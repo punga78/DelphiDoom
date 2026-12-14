@@ -47,12 +47,12 @@ type
   // stile-ok: S06 historical name
   Pdihertable_t = ^dihertable_t;
 
-var
-  diher_precalc: array[0..255] of array[0..255] of byte;
-
 type
   /// <summary>The tables that emulate a colormap on the colours of the 32 bit textures</summary>
   TRendererDiher = class sealed
+  public
+    class var
+      diher_precalc: array[0..255] of array[0..255] of byte;
   public
     /// <summary>Fills the table that turns every colour into its dithered colour of the palette APalette</summary>
     class procedure R_CreateDiherTable(const ADiherTable: Pdihertable_t; const APalette: PLongWordArray); static;
@@ -76,8 +76,13 @@ implementation
 uses
   v_video;
 
-var
-  non_uniform_table: array[0..255] of Double;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererDiherData = class sealed
+  public
+    class var
+      non_uniform_table: array[0..255] of Double;
+  end;
 
 //==============================================================================
 // R_InitNonUniformDiherFactor
@@ -95,7 +100,7 @@ var
   LByte: byte;
   LRounded: integer;
 begin
-  non_uniform_table[0] := 0.0;
+  TRendererDiherData.non_uniform_table[0] := 0.0;
 
   LByte := 1;
   while LByte < 255 do
@@ -111,15 +116,15 @@ begin
       LValue := LValue * LValue / 6;
     if LValue > 12.544908 then
       LValue := LValue * LValue / 12.544908;
-    non_uniform_table[LByte] := LValue;
+    TRendererDiherData.non_uniform_table[LByte] := LValue;
     inc(LByte);
   end;
-  non_uniform_table[255] := 256.0;
+  TRendererDiherData.non_uniform_table[255] := 256.0;
 
   for LX := 0 to 255 do
     for LY := 0 to 255 do
     begin
-      LValue := non_uniform_table[LX];
+      LValue := TRendererDiherData.non_uniform_table[LX];
       LRounded := Round(LY * LValue);
       if LRounded <= 0 then
         LByte := 0
@@ -141,12 +146,12 @@ var
   LLow, LHigh, LMiddle: integer;
   LBelow, LAbove: Double;
 begin
-  if AFactor <= non_uniform_table[0] then
+  if AFactor <= TRendererDiherData.non_uniform_table[0] then
   begin
     Result := 0;
     exit;
   end;
-  if AFactor >= non_uniform_table[255] then
+  if AFactor >= TRendererDiherData.non_uniform_table[255] then
   begin
     Result := 255;
     exit;
@@ -157,13 +162,13 @@ begin
   while LLow <= LHigh do
   begin
     LMiddle := (LLow + LHigh) shr 1;
-    if non_uniform_table[LMiddle] < AFactor then
+    if TRendererDiherData.non_uniform_table[LMiddle] < AFactor then
     begin
       LLow := LMiddle + 1;
-      if non_uniform_table[LLow] >= AFactor then
+      if TRendererDiherData.non_uniform_table[LLow] >= AFactor then
       begin
-        LBelow := AFactor - non_uniform_table[LMiddle];
-        LAbove := non_uniform_table[LLow] - AFactor;
+        LBelow := AFactor - TRendererDiherData.non_uniform_table[LMiddle];
+        LAbove := TRendererDiherData.non_uniform_table[LLow] - AFactor;
         if LBelow < LAbove then
           Result := LMiddle
         else
@@ -173,7 +178,7 @@ begin
     end
     else
     begin
-      if non_uniform_table[LMiddle] = AFactor then
+      if TRendererDiherData.non_uniform_table[LMiddle] = AFactor then
       begin
         Result := LMiddle;
         exit;

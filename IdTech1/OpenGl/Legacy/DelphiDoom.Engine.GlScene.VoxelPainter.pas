@@ -146,7 +146,7 @@ begin
   if LSpinAngle <> 0 then
   begin
     if not isgamesuspended then
-      LSpinAngle := Round(((TTickState.LevelTime + ticfrac / FRACUNIT) / TICRATE * LSpinAngle) * (ANGLE_MAX / 360))
+      LSpinAngle := Round(((TTickState.LevelTime + TRendererInterpolation.ticfrac / FRACUNIT) / TICRATE * LSpinAngle) * (ANGLE_MAX / 360))
     else
       LSpinAngle := Round((TTickState.LevelTime / TICRATE * LSpinAngle) * (ANGLE_MAX / 360));
   end;
@@ -183,7 +183,7 @@ begin
   // JVAL
   // Draw light effects (only if not invulnerability)
   if uselightboost then
-    if not lightdeflumppresent then
+    if not TRendererDynLights.lightdeflumppresent then
       if TGameSession.Players[displayplayer].fixedcolormap <> 32 then
       // JVAL: Use old color effects only if LIGHTDEF lump not found
         if ASprite.flags and GLS_LIGHT <> 0 then

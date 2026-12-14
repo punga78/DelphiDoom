@@ -43,17 +43,17 @@ end;
 
 function TEngineScriptTextures.TextureCount: Integer;
 begin
-  Result := r_data.numtextures;
+  Result := TRendererData.numtextures;
 end;
 
 function TEngineScriptTextures.TextureWidth(const AId: Integer): Integer;
 begin
-  Result := r_data.textures[AId].width;
+  Result := TRendererData.textures[AId].width;
 end;
 
 function TEngineScriptTextures.TextureHeight(const AId: Integer): Integer;
 begin
-  Result := r_data.textures[AId].height;
+  Result := TRendererData.textures[AId].height;
 end;
 
 end.

@@ -83,13 +83,6 @@ type
   // stile-ok: S06 historical name
   Pcustomcolormap_tArray = ^customcolormap_tArray;
 
-var
-  customcolormap: Pcustomcolormap_t = nil;
-
-var
-  numcustomcolormaps: integer = 0;
-  customcolormaps: Pcustomcolormap_tArray = nil;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
@@ -111,6 +104,16 @@ type
   private // not strict: the unit reaches them outside the class too
     class procedure R_FillCustomZLight(const AColormap: Pcustomcolormap_t); static;
     class procedure R_FillCustomScaleLight(const AColormap: Pcustomcolormap_t; const AViewWidth: integer); static;
+  end;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererColormapsState = class sealed
+  public
+    class var
+      customcolormap: Pcustomcolormap_t;
+      numcustomcolormaps: integer;
+      customcolormaps: Pcustomcolormap_tArray;
   end;
 
 implementation
@@ -179,8 +182,8 @@ begin
     LNames[LIndex] := strupper(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(LIndex)));
   LLumps := TCustomColormapLumps.Select(LNames);
 
-  numcustomcolormaps := Length(LLumps);
-  if numcustomcolormaps > 0 then
+  TRendererColormapsState.numcustomcolormaps := Length(LLumps);
+  if TRendererColormapsState.numcustomcolormaps > 0 then
   begin
     TRendererDiher.R_InitNonUniformDiherFactor;
 
@@ -189,8 +192,8 @@ begin
     for LEntry := 0 to 255 do
       LColors[LEntry] := default_palette.Colors^[LEntry];
 
-    customcolormaps := mallocz(numcustomcolormaps * SizeOf(customcolormap_t));
-    for LIndex := 0 to numcustomcolormaps - 1 do
+    TRendererColormapsState.customcolormaps := mallocz(TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
+    for LIndex := 0 to TRendererColormapsState.numcustomcolormaps - 1 do
     begin
       LLumpLength := TWadRoutines.W_LumpLength(LLumps[LIndex]);
       SetLength(LBytes, LLumpLength);
@@ -199,22 +202,22 @@ begin
       // number of colormaps of the game gets the last one repeated
       LBytes := colormap_preparer.ReplaceZeros(LBytes, aprox_black);
       LBytes := colormap_preparer.ExpandRows(LBytes, NUMCOLORMAPS, LMaps);
-      customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
-      TDelphiRoutines.memcpy(customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
-      customcolormaps[LIndex].lump := LLumps[LIndex];
-      customcolormaps[LIndex].name := ShortString(LNames[LLumps[LIndex]]);
-      customcolormaps[LIndex].nummaps := LMaps;
+      TRendererColormapsState.customcolormaps[LIndex].colormap := Z_Malloc(Length(LBytes), PU_STATIC, nil);
+      TDelphiRoutines.memcpy(TRendererColormapsState.customcolormaps[LIndex].colormap, @LBytes[0], Length(LBytes));
+      TRendererColormapsState.customcolormaps[LIndex].lump := LLumps[LIndex];
+      TRendererColormapsState.customcolormaps[LIndex].name := ShortString(LNames[LLumps[LIndex]]);
+      TRendererColormapsState.customcolormaps[LIndex].nummaps := LMaps;
 
       // JVAL: Create default colormap palette
       LRowColors := colormap_preparer.RowColors(LBytes, 0, LColors);
       for LEntry := 0 to 255 do
-        customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
+        TRendererColormapsState.customcolormaps[LIndex].basepal[LEntry] := LRowColors[LEntry];
 {$IFDEF OPENGL}
-      TRendererDiher.R_GetColormapFogColors(customcolormaps[LIndex].fog_r,
-        customcolormaps[LIndex].fog_g, customcolormaps[LIndex].fog_b, customcolormaps[LIndex].fog_density,
-        @customcolormaps[LIndex].basepal);
+      TRendererDiher.R_GetColormapFogColors(TRendererColormapsState.customcolormaps[LIndex].fog_r,
+        TRendererColormapsState.customcolormaps[LIndex].fog_g, TRendererColormapsState.customcolormaps[LIndex].fog_b, TRendererColormapsState.customcolormaps[LIndex].fog_density,
+        @TRendererColormapsState.customcolormaps[LIndex].basepal);
 {$ELSE}
-      TRendererDiher.R_CreateDiherTable(@customcolormaps[LIndex].dihertable, @customcolormaps[LIndex].basepal);
+      TRendererDiher.R_CreateDiherTable(@TRendererColormapsState.customcolormaps[LIndex].dihertable, @TRendererColormapsState.customcolormaps[LIndex].basepal);
 {$ENDIF}
     end;
   end;
@@ -227,10 +230,10 @@ end;
 //==============================================================================
 class procedure TRendererColormaps.R_ShutDownCustomColormaps;
 begin
-  if numcustomcolormaps > 0 then
+  if TRendererColormapsState.numcustomcolormaps > 0 then
   begin
-    memfree(Pointer(customcolormaps), numcustomcolormaps * SizeOf(customcolormap_t));
-    numcustomcolormaps := 0;
+    memfree(Pointer(TRendererColormapsState.customcolormaps), TRendererColormapsState.numcustomcolormaps * SizeOf(customcolormap_t));
+    TRendererColormapsState.numcustomcolormaps := 0;
   end;
 end;
 
@@ -245,8 +248,8 @@ var
   LName: string;
 begin
   LName := strupper(AName);
-  for LIndex := 0 to numcustomcolormaps - 1 do
-    if customcolormaps[LIndex].name = LName then
+  for LIndex := 0 to TRendererColormapsState.numcustomcolormaps - 1 do
+    if TRendererColormapsState.customcolormaps[LIndex].name = LName then
     begin
       Result := LIndex;
       Exit;
@@ -304,16 +307,16 @@ end;
 //==============================================================================
 class procedure TRendererColormaps.R_RecalcColormaps;
 begin
-  if not Assigned(customcolormap) then
+  if not Assigned(TRendererColormapsState.customcolormap) then
     Exit;
 
-  if customcolormap.lastviewwidth = 0 then
-    R_FillCustomZLight(customcolormap);
+  if TRendererColormapsState.customcolormap.lastviewwidth = 0 then
+    R_FillCustomZLight(TRendererColormapsState.customcolormap);
 
-  if customcolormap.lastviewwidth <> viewwidth then
+  if TRendererColormapsState.customcolormap.lastviewwidth <> TRendererDraw.viewwidth then
   begin
-    customcolormap.lastviewwidth := viewwidth;
-    R_FillCustomScaleLight(customcolormap, viewwidth);
+    TRendererColormapsState.customcolormap.lastviewwidth := TRendererDraw.viewwidth;
+    R_FillCustomScaleLight(TRendererColormapsState.customcolormap, TRendererDraw.viewwidth);
   end;
 end;
 

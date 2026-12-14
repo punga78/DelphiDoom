@@ -40,32 +40,12 @@ uses
 
 {$IFDEF DOOM}
 
-{$IFNDEF OPENGL}
-{$ENDIF}
-
 {$ELSE}
 
 {$ENDIF}
 
 var
   displaydiskbusyicon: boolean = true;
-
-  translationtables: PByteArray;
-{$IFDEF HEXEN}
-  tinttable: PByteArray;
-{$ENDIF}
-  dc_translation: PByteArray;
-
-  viewwidth: integer;
-  viewheight: integer;
-  scaledviewwidth: integer;
-
-  viewwindowx: integer;
-  viewwindowy: integer;
-{$IFDEF HEXEN}
-
-  borderneedsrefresh: boolean = false;
-{$ENDIF}
 
 //
 // All drawing to the view buffer is accomplished in this file.
@@ -75,11 +55,6 @@ var
 //  and we need only the base address,
 //  and the total size == width*height*depth/8.,
 //
-
-var
-  ylookup: array[0..MAXHEIGHT - 1] of PByteArray;
-  ylookupl: array[0..MAXHEIGHT - 1] of PLongWordArray;
-  columnofs: array[0..MAXWIDTH - 1] of integer;
 
 type
   crange_idx_e = (
@@ -110,26 +85,39 @@ type
     CR_LIMIT    //24
   );
 
-var
-  colorregions: array[0..Ord(CR_LIMIT) - 1] of PByteArray;
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-{$IFDEF OPENGL}
-  diskbusy_height: integer = 0;
-{$ENDIF}
-{$ENDIF}
-
-{$IFDEF STRIFE}
-var
-  xlatab: PByteArray;
-
-{$ENDIF}
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererDraw = class sealed
+  public
+    class var
+      translationtables: PByteArray;
+{$IFDEF HEXEN}
+      tinttable: PByteArray;
+{$ENDIF}
+      dc_translation: PByteArray;
+      viewwidth: integer;
+      viewheight: integer;
+      scaledviewwidth: integer;
+      viewwindowx: integer;
+      viewwindowy: integer;
+{$IFDEF HEXEN}
+      borderneedsrefresh: boolean;
+{$ENDIF}
+      ylookup: array[0..MAXHEIGHT - 1] of PByteArray;
+      ylookupl: array[0..MAXHEIGHT - 1] of PLongWordArray;
+      columnofs: array[0..MAXWIDTH - 1] of integer;
+      colorregions: array[0..Ord(CR_LIMIT) - 1] of PByteArray;
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+{$IFDEF OPENGL}
+      diskbusy_height: integer;
+{$ENDIF}
+{$ENDIF}
+{$IFDEF STRIFE}
+      xlatab: PByteArray;
+{$ENDIF}
   public
     //==============================================================================
     //
@@ -204,7 +192,6 @@ type
     //==============================================================================
     class procedure R_DrawDiskBusy; static;
   end;
-
 
 implementation
 
@@ -440,10 +427,10 @@ class procedure TRendererDrawLocal.R_ScreenBlanc(const scn: integer; const black
 var
   x, i: integer;
 begin
-  x := viewwindowy * SCREENWIDTH + viewwindowx;
-  for i := 0 to viewheight - 1 do
+  x := TRendererDraw.viewwindowy * SCREENWIDTH + TRendererDraw.viewwindowx;
+  for i := 0 to TRendererDraw.viewheight - 1 do
   begin
-    TRendererDraw.R_VideoBlanc(scn, x, scaledviewwidth, black);
+    TRendererDraw.R_VideoBlanc(scn, x, TRendererDraw.scaledviewwidth, black);
     inc(x, SCREENWIDTH);
   end;
 end;
@@ -489,7 +476,7 @@ begin
 {$IFDEF SPEED}
 {$IFNDEF OPENGL}
   // Speed Haste has no pictures for the border of the view (brdr_t ...): nothing is drawn around it
-  needsbackscreen := false;
+  TRendererDefsState.needsbackscreen := false;
   exit;
 {$ENDIF}
 {$ENDIF}
@@ -503,7 +490,7 @@ begin
   if scaledviewwidth = SCREENWIDTH then
     exit;
 {$ELSE}
-  needsbackscreen := false;
+  TRendererDefsState.needsbackscreen := false;
 {$ENDIF}
 
 {$IF DEFINED(HERETIC)}
@@ -543,7 +530,7 @@ begin
   src := TWadRoutines.W_CacheLumpName('F_022', PU_CACHE);
 {$ELSE}
 
-  needsbackscreen := false;
+  TRendererDefsState.needsbackscreen := false;
 
   src := TWadRoutines.W_CacheLumpName(name, PU_STATIC);
 {$ENDIF}
@@ -787,7 +774,7 @@ begin
   //  a 32bit CPU, as GNU GCC/Linux libc did
   //  at one point.
 {$IFNDEF OPENGL}
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
   begin
 {$ENDIF}
     src := PByte(NativeInt(screens[SCN_BG]) + ofs);
@@ -818,7 +805,7 @@ var
   lblack: LongWord;
 begin
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (scn = SCN_FG) then
   begin
     lblack := curpal[black];

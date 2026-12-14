@@ -44,11 +44,6 @@ var
   interpolateoncapped: boolean = false;
   interpolatepolyobjs: boolean = true;
   interpolatereducelag: boolean = false;
-  interpolationstarttime: fixed_t = 0;
-  didinterpolations: boolean;
-  storedpolyinterpolations: boolean;
-  ticfrac: fixed_t;
-  ticfrac_f: float;
 
 const
   NUM_SECTOR_INTERPOLATE_GROUPS = 4;
@@ -59,6 +54,13 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererInterpolation = class sealed
+  public
+    class var
+      interpolationstarttime: fixed_t;
+      didinterpolations: boolean;
+      storedpolyinterpolations: boolean;
+      ticfrac: fixed_t;
+      ticfrac_f: float;
   public
     //==============================================================================
     //
@@ -109,7 +111,6 @@ type
     //==============================================================================
     class procedure R_SetInterpolateSkipTicks(const ticks: integer); static;
   end;
-
 
 implementation
 
@@ -196,15 +197,8 @@ const
   IDS_SECTOR3 = 2;
   IDS_SECTOR4 = 3;
 
-var
-  istructs: array[0..NUMISTRUCTS - 1] of istruct_t;
-  isectors: array[0..NUM_SECTOR_INTERPOLATE_GROUPS - 1] of sectorinterpolatearray_t;
-  imobjs: array[0..$FFFF] of Pmobj_t;
-  numismobjs: integer;
-
 const
   II2MARGIN = 8 * FRACUNIT;
-
 
 type
   /// <summary>
@@ -212,6 +206,12 @@ type
   ///   (issue #247, wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererInterpolationLocal = class sealed
+  public
+    class var
+      istructs: array[0..NUMISTRUCTS - 1] of istruct_t;
+      isectors: array[0..NUM_SECTOR_INTERPOLATE_GROUPS - 1] of sectorinterpolatearray_t;
+      imobjs: array[0..$FFFF] of Pmobj_t;
+      numismobjs: integer;
   public
     class procedure CmdInterpolate(const parm: string = ''); static;
     class procedure CmdInterpolateOncapped(const parm: string = ''); static;
@@ -305,13 +305,13 @@ var
 begin
   for i := 0 to NUMISTRUCTS - 1 do
   begin
-    istructs[i].numitems := 0;
-    istructs[i].realsize := 0;
-    istructs[i].items := nil;
+    TRendererInterpolationLocal.istructs[i].numitems := 0;
+    TRendererInterpolationLocal.istructs[i].realsize := 0;
+    TRendererInterpolationLocal.istructs[i].items := nil;
   end;
-  MT_ZeroMemory(@imobjs, SizeOf(imobjs));
-  MT_ZeroMemory(@isectors, SizeOf(isectors));
-  numismobjs := 0;
+  MT_ZeroMemory(@TRendererInterpolationLocal.imobjs, SizeOf(TRendererInterpolationLocal.imobjs));
+  MT_ZeroMemory(@TRendererInterpolationLocal.isectors, SizeOf(TRendererInterpolationLocal.isectors));
+  TRendererInterpolationLocal.numismobjs := 0;
   C_AddCmd('interpolate, interpolation, setinterpolation, r_interpolate', @TRendererInterpolationLocal.CmdInterpolate);
   C_AddCmd('interpolateoncapped, r_interpolateoncapped', @TRendererInterpolationLocal.CmdInterpolateOncapped);
 end;
@@ -327,13 +327,13 @@ var
 begin
   for i := 0 to NUMISTRUCTS - 1 do
   begin
-    memfree(pointer(istructs[i].items), istructs[i].realsize * SizeOf(iitem_t));
-    istructs[i].numitems := 0;
-    istructs[i].realsize := 0;
+    memfree(pointer(TRendererInterpolationLocal.istructs[i].items), TRendererInterpolationLocal.istructs[i].realsize * SizeOf(iitem_t));
+    TRendererInterpolationLocal.istructs[i].numitems := 0;
+    TRendererInterpolationLocal.istructs[i].realsize := 0;
   end;
   for i := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
-    isectors[i].numsectors := 0;
-  numismobjs := 0;
+    TRendererInterpolationLocal.isectors[i].numsectors := 0;
+  TRendererInterpolationLocal.numismobjs := 0;
 end;
 
 //==============================================================================
@@ -346,7 +346,7 @@ begin
   if next = prev then
     result := prev
   else
-    result := prev + round((next - prev) * ticfrac_f);
+    result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -365,13 +365,13 @@ begin
     diff := prev - next;
     if (diff > II2MARGIN) or (diff < -II2MARGIN) then
     begin
-      if ticfrac < FRACUNIT div 2 then
+      if TRendererInterpolation.ticfrac < FRACUNIT div 2 then
         result := prev
       else
         result := next
     end
     else
-      result := prev + round((next - prev) * ticfrac_f);
+      result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
   end;
 end;
 
@@ -385,7 +385,7 @@ begin
   if next = prev then
     result := prev
   else
-    result := prev + round((next - prev) * ticfrac_f);
+    result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
 end;
 
 class function TRendererInterpolationLocal.R_InterpolationCalcFF(const prev, next: float): float;
@@ -394,13 +394,12 @@ begin
     result := prev
   else
 {$IFDEF CPUX86}
-    result := prev + (next - prev) * ticfrac_f;
+    result := prev + (next - prev) * TRendererInterpolation.ticfrac_f;
 {$ELSE}
     // issue #40: the same Single as the 32 bit FPU, which keeps 64 bits of mantissa in the expression
-    result := TRendererInterpolationX87.InterpolateSingle(prev, next, ticfrac_f);
+    result := TRendererInterpolationX87.InterpolateSingle(prev, next, TRendererInterpolation.ticfrac_f);
 {$ENDIF}
 end;
-
 
 //==============================================================================
 //
@@ -412,7 +411,7 @@ begin
   if pi.inext = pi.iprev then
     exit;
 
-  PInteger(pi.address)^ := pi.iprev + round((pi.inext - pi.iprev) * ticfrac_f);
+  PInteger(pi.address)^ := pi.iprev + round((pi.inext - pi.iprev) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -430,13 +429,13 @@ begin
   diff := pi.inext2 - pi.iprev2;
   if (diff > II2MARGIN) or (diff < -II2MARGIN) then
   begin
-    if ticfrac < FRACUNIT div 2 then
+    if TRendererInterpolation.ticfrac < FRACUNIT div 2 then
       PInteger(pi.address)^ := pi.iprev2
     else
       PInteger(pi.address)^ := pi.inext2
   end
   else
-    PInteger(pi.address)^ := pi.iprev2 + round((pi.inext2 - pi.iprev2) * ticfrac_f);
+    PInteger(pi.address)^ := pi.iprev2 + round((pi.inext2 - pi.iprev2) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -449,7 +448,7 @@ begin
   if pi.sinext = pi.siprev then
     exit;
 
-  PSmallInt(pi.address)^ := pi.siprev + round((pi.sinext - pi.siprev) * ticfrac_f);
+  PSmallInt(pi.address)^ := pi.siprev + round((pi.sinext - pi.siprev) * TRendererInterpolation.ticfrac_f);
 end;
 
 //==============================================================================
@@ -466,7 +465,7 @@ begin
   else if ((next > 247) and (prev < 8)) or ((next < 8) and (prev > 247)) then // Hack for player.lookdir2
     result := 0
   else
-    result := prev + (next - prev) * ticfrac div FRACUNIT;
+    result := prev + (next - prev) * TRendererInterpolation.ticfrac div FRACUNIT;
 end;
 
 //==============================================================================
@@ -495,22 +494,22 @@ begin
       else
         prev_e := prev_e + 1.0;
 
-      mid_e := prev_e + (next_e - prev_e) * ticfrac_f;
+      mid_e := prev_e + (next_e - prev_e) * TRendererInterpolation.ticfrac_f;
       if mid_e > 1.0 then
         mid_e := mid_e - 1.0;
       result := round(mid_e * ANGLE_MAX);
 {$ELSE}
       // issue #40: every Single is stored after an expression in 64 bits of mantissa, as the 32 bit FPU does
-      result := TRendererInterpolationX87.AngleAcrossZero(prev, next, ticfrac_f);
+      result := TRendererInterpolationX87.AngleAcrossZero(prev, next, TRendererInterpolation.ticfrac_f);
 {$ENDIF}
     end
     else if prev > next then
     begin
-      result := prev - round((prev - next) * ticfrac_f);
+      result := prev - round((prev - next) * TRendererInterpolation.ticfrac_f);
     end
     else
     begin
-      result := prev + round((next - prev) * ticfrac_f);
+      result := prev + round((next - prev) * TRendererInterpolation.ticfrac_f);
     end;
   end;
 end;
@@ -526,9 +525,9 @@ begin
     exit;
 
 {$IFDEF CPUX86}
-  Pfloat(pi.address)^ := pi.fprev + (pi.fnext - pi.fprev) * ticfrac_f;
+  Pfloat(pi.address)^ := pi.fprev + (pi.fnext - pi.fprev) * TRendererInterpolation.ticfrac_f;
 {$ELSE}
-  Pfloat(pi.address)^ := TRendererInterpolationX87.InterpolateSingle(pi.fprev, pi.fnext, ticfrac_f);
+  Pfloat(pi.address)^ := TRendererInterpolationX87.InterpolateSingle(pi.fprev, pi.fnext, TRendererInterpolation.ticfrac_f);
 {$ENDIF}
 end;
 
@@ -819,33 +818,33 @@ begin
   prevtic := TGameSession.GameTic;
   interpolationcount := counts;
   for i := 0 to NUMISTRUCTS - 1 do
-    istructs[i].numitems := 0;
+    TRendererInterpolationLocal.istructs[i].numitems := 0;
   for i := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
-    isectors[i].numsectors := 0;
-  numismobjs := 0;
+    TRendererInterpolationLocal.isectors[i].numsectors := 0;
+  TRendererInterpolationLocal.numismobjs := 0;
 
   // Interpolate player
   player := @TGameSession.Players[displayplayer];
 
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir, iinteger, @istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir16, iinteger, @istructs[IDS_PLAYER]); // JVAL Smooth Look Up/Down
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir2, ibyte, @istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.teleporttics, iinteger, @istructs[IDS_PLAYER]);
-  TRendererInterpolationLocal.R_AddInterpolationItem(@player.quaketics, iinteger, @istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir16, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]); // JVAL Smooth Look Up/Down
+  TRendererInterpolationLocal.R_AddInterpolationItem(@player.lookdir2, ibyte, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@player.teleporttics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+  TRendererInterpolationLocal.R_AddInterpolationItem(@player.quaketics, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
   for i := 0 to Ord(NUMPSPRITES) - 1 do
   begin
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sx, iinteger, @istructs[IDS_PLAYER]);
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sy, iinteger, @istructs[IDS_PLAYER]);
+    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sx, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
+    TRendererInterpolationLocal.R_AddInterpolationItem(@player.psprites[i].sy, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
   end;
-  sec := TRendererMain.R_PointInSubsector(viewx, viewy).sector;
+  sec := TRendererMain.R_PointInSubsector(TRendererMain.viewx, TRendererMain.viewy).sector;
   if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
-    TRendererInterpolationLocal.R_AddInterpolationItem(@player.viewz, iinteger, @istructs[IDS_PLAYER]);
+    TRendererInterpolationLocal.R_AddInterpolationItem(@player.viewz, iinteger, @TRendererInterpolationLocal.istructs[IDS_PLAYER]);
 
   // Interpolate Sectors
   sec := @sectors[0];
   for i := 0 to numsectors - 1 do
   begin
-    if sec.rendervalidcount = rendervalidcount then
+    if sec.rendervalidcount = TRendererMain.rendervalidcount then
       if sec.renderflags and SRF_NO_INTERPOLATE = 0 then
       begin
         TRendererInterpolationLocal.R_AddInterpolationItem(sec, isector, nil);
@@ -868,8 +867,8 @@ begin
         if li.sidenum[j] > -1 then
         begin
           si := @sides[li.sidenum[j]];
-          TRendererInterpolationLocal.R_AddInterpolationItem(@si.textureoffset, iinteger2, @istructs[IDS_LINES]);
-          TRendererInterpolationLocal.R_AddInterpolationItem(@si.rowoffset, iinteger2, @istructs[IDS_LINES]);
+          TRendererInterpolationLocal.R_AddInterpolationItem(@si.textureoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
+          TRendererInterpolationLocal.R_AddInterpolationItem(@si.rowoffset, iinteger2, @TRendererInterpolationLocal.istructs[IDS_LINES]);
         end;
       end;
     inc(li);
@@ -884,9 +883,9 @@ begin
         begin
           if (@Ppolyevent_t(polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_MovePoly) or
              ((@Ppolydoor_t(polyobjs[i].specialdata).thinker._function.acp1 = @TPolyobjRoutines.TH_PolyDoor) and (Ppolydoor_t(polyobjs[i].specialdata)._type = PODOOR_SLIDE)) then
-            TRendererInterpolationLocal.R_AddInterpolationItem(@polyobjs[i], ipolymove, @istructs[IDS_POLYS])
+            TRendererInterpolationLocal.R_AddInterpolationItem(@polyobjs[i], ipolymove, @TRendererInterpolationLocal.istructs[IDS_POLYS])
           else
-            TRendererInterpolationLocal.R_AddInterpolationItem(@polyobjs[i], ipolyrotate, @istructs[IDS_POLYS]);
+            TRendererInterpolationLocal.R_AddInterpolationItem(@polyobjs[i], ipolyrotate, @TRendererInterpolationLocal.istructs[IDS_POLYS]);
           storedpolyinterpolations := true;
         end;
 
@@ -902,7 +901,7 @@ begin
       if Pmobj_t(th).flags2_ex and MF2_EX_JUSTAPPEARED = 0 then
 {$ENDIF}
     // JVAL: 20200105 - Interpolate only mobjs that the renderer touched
-      if (Pmobj_t(th).rendervalidcount = rendervalidcount) or (Pmobj_t(th).player <> nil) then
+      if (Pmobj_t(th).rendervalidcount = TRendererMain.rendervalidcount) or (Pmobj_t(th).player <> nil) then
         if Pmobj_t(th).flags3_ex and MF3_EX_NORENDERINTERPOLATION = 0 then
         begin
           TRendererInterpolationLocal.R_AddInterpolationItem(th, imobj, nil);
@@ -1146,8 +1145,8 @@ begin
   if not interpolatepolyobjs then
     exit;
 
-  pi := @istructs[IDS_POLYS].items[0];
-  for i := 0 to istructs[IDS_POLYS].numitems - 1 do
+  pi := @TRendererInterpolationLocal.istructs[IDS_POLYS].items[0];
+  for i := 0 to TRendererInterpolationLocal.istructs[IDS_POLYS].numitems - 1 do
   begin
     case pi._type of
       ipolyrotate: TRendererInterpolationLocal.R_RestoreInterpolationPolyRotate(Ppolyobj_t(pi.address));
@@ -1396,7 +1395,7 @@ begin
     begin
       for j := 0 to NUMISTRUCTS - 1 do
       begin
-        istruct := @istructs[j];
+        istruct := @TRendererInterpolationLocal.istructs[j];
         pi := @istruct.items[0];
         for i := 0 to istruct.numitems - 1 do
         begin
@@ -1417,7 +1416,7 @@ begin
       end;
       for j := 0 to NUM_SECTOR_INTERPOLATE_GROUPS - 1 do
       begin
-        pisector := @isectors[j];
+        pisector := @TRendererInterpolationLocal.isectors[j];
         for i := 0 to pisector.numsectors - 1 do
         begin
           sec := pisector.sectors[i];
@@ -1425,9 +1424,9 @@ begin
             TRendererInterpolationLocal.R_InterpolationCalcSector(sec);
         end;
       end;
-      for i := 0 to numismobjs - 1 do
+      for i := 0 to TRendererInterpolationLocal.numismobjs - 1 do
       begin
-        mo := imobjs[i];
+        mo := TRendererInterpolationLocal.imobjs[i];
         if mo.intrplcnt > 1 then
           TRendererInterpolationLocal.R_InterpolationCalcMobj(mo);
       end;
@@ -1460,4 +1459,3 @@ begin
 end;
 
 end.
-

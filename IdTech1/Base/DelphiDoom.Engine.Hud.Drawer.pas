@@ -206,7 +206,7 @@ begin
   // Only erases when NOT in automap and the screen is reduced,
   // and the text must either need updating or refreshing
   // (because of a recent change back from the automap)
-  if (amstate <> am_only) and (viewwindowx <> 0) and (ALine.NeedsUpdate <> 0) then
+  if (amstate <> am_only) and (TRendererDraw.viewwindowx <> 0) and (ALine.NeedsUpdate <> 0) then
   begin
     lh := hu_font[0].height + 1;
     lh := lh * HUD_MAX_LINE_ROWS;
@@ -214,7 +214,7 @@ begin
     yoffset := y * SCREENWIDTH;
     while y < V_PreserveY(ALine.Y) + V_PreserveY(lh) + 1 do
     begin
-      if (y < viewwindowy) or (y >= viewwindowy + viewheight) then
+      if (y < TRendererDraw.viewwindowy) or (y >= TRendererDraw.viewwindowy + TRendererDraw.viewheight) then
 {$IFDEF OPENGL}
         TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), GLDRAWWIDTH) // erase entire line
 {$ELSE}
@@ -224,13 +224,13 @@ begin
       begin
         // erase left border
 {$IFDEF OPENGL}
-        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), TVideoRoutines.V_PreserveGLX(viewwindowx));
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset), TVideoRoutines.V_PreserveGLX(TRendererDraw.viewwindowx));
         // erase right border     asfa
-        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset + viewwindowx + viewwidth), TVideoRoutines.V_PreserveGLX(viewwindowx));
+        TRendererDraw.R_VideoErase(TVideoRoutines.V_PreserveGLY(yoffset + TRendererDraw.viewwindowx + TRendererDraw.viewwidth), TVideoRoutines.V_PreserveGLX(TRendererDraw.viewwindowx));
 {$ELSE}
-        TRendererDraw.R_VideoErase(yoffset, viewwindowx);
+        TRendererDraw.R_VideoErase(yoffset, TRendererDraw.viewwindowx);
         // erase right border
-        TRendererDraw.R_VideoErase(yoffset + viewwindowx + viewwidth, viewwindowx);
+        TRendererDraw.R_VideoErase(yoffset + TRendererDraw.viewwindowx + TRendererDraw.viewwidth, TRendererDraw.viewwindowx);
 {$ENDIF}
       end;
       inc(y);
@@ -307,11 +307,11 @@ begin
   end
   else
   begin
-    x := (viewwindowx + viewwidth) * 320 div SCREENWIDTH - 9;
+    x := (TRendererDraw.viewwindowx + TRendererDraw.viewwidth) * 320 div SCREENWIDTH - 9;
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
-    y := viewwindowy * 200 div SCREENHEIGHT;
+    y := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT;
 {$ELSE}
-    y := viewwindowy * 200 div SCREENHEIGHT + 1;
+    y := TRendererDraw.viewwindowy * 200 div SCREENHEIGHT + 1;
 {$ENDIF}
   end;
   for i := length(LText) downto 1 do
@@ -365,7 +365,7 @@ begin
   else
     target := THudCrosshairTarget.Enemy;
   cidx := THudCrosshair.PatchIndex(target, TTickState.LevelTime, plr.pcrosstic);
-  dx := THudCrosshair.OffsetX(plr.lookdir2, viewwidth);
+  dx := THudCrosshair.OffsetX(plr.lookdir2, TRendererDraw.viewwidth);
 
   p := FCrosshairs[cidx];
   if screenblocks > 10 then
@@ -389,16 +389,16 @@ var
   x, y: integer;
 begin
   dp := TWadRoutines.W_CacheLumpName('DEMOTIME', PU_STATIC);
-  x := viewwindowx
+  x := TRendererDraw.viewwindowx
 {$IFDEF OPENGL} * 320 div SCREENWIDTH
 {$ENDIF};
-  y := (viewwindowy + viewheight)
+  y := (TRendererDraw.viewwindowy + TRendererDraw.viewheight)
 {$IFDEF OPENGL} * 200 div SCREENHEIGHT
 {$ENDIF};
 {$IFDEF OPENGL}
-  i := round(TGameRoutines.G_DemoProgress * viewwidth / SCREENWIDTH * 320 / FRACUNIT);
+  i := round(TGameRoutines.G_DemoProgress * TRendererDraw.viewwidth / SCREENWIDTH * 320 / FRACUNIT);
 {$ELSE}
-  i := TGameRoutines.G_DemoProgress * viewwidth div FRACUNIT;
+  i := TGameRoutines.G_DemoProgress * TRendererDraw.viewwidth div FRACUNIT;
 {$ENDIF}
   while i > 0 do
   begin

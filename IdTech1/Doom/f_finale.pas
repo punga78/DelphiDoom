@@ -817,12 +817,12 @@ begin
   F_CastPrint(castorder[castnum].name);
 
   // draw the current frame in the middle of the screen
-  sprdef := @sprites[caststate.sprite];
+  sprdef := @TRendererThings.sprites[caststate.sprite];
   sprframe := @sprdef.spriteframes[caststate.frame and FF_FRAMEMASK];
   lump := sprframe.lump[0];
   flip := sprframe.flip[0];
 
-  patch := TWadRoutines.W_CacheLumpNum(lump + firstspritelump, PU_STATIC);
+  patch := TWadRoutines.W_CacheLumpNum(lump + TRendererData.firstspritelump, PU_STATIC);
   if flip then
     TVideoRoutines.V_DrawPatchFlipped(160, 170, SCN_TMP, patch)
   else

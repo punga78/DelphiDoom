@@ -291,3 +291,20 @@ Con `-timedemo` su Doom (coppie, eseguibile di `8b2076c32` contro `master`): con
 **Differenza dalle ondate di area**: sono state tolte anche le deleghe `*_Configure*` chiamate solo dal composition root (regola dei 5 file); le routine `*_Configure*` mai convertite (per esempio `gld_Configure*`, `W_Configure*`) restano facciate.
 
 **Verifica** (base `cff644ad8`, nessun programma eseguito): 34 programmi e 53 suite a Win32, gli 8 giochi e `ddc_*` a Win64, `Doom32` in Debug, 0 errori e stesso numero di avvisi della base progetto per progetto. `Prova-Costo` con `-Classes TNessuna` su `Doom32` e `Radix32`: nessun chiamante cambia dimensione; restano `V_ShrinkFlatTo64x64` +4 byte (una coppia `push eax`/`pop eax` del compilatore intorno al caricamento di un RTTI, sorgente invariato) e l'oscillazione di un `TList<>.ExtractItem` in `Radix32`. Suite, giochi e golden **non eseguiti**. Lo stile non aumenta per nessuna regola e unit (solo S17, informativa: +33).
+
+## 12. Esito dell'ondata 8 (variabili globali del renderer)
+
+**Portate** 483 delle 619 dichiarazioni di unit in `IdTech1` `r_*.pas` (una riga per ramo condizionale): sono `class var` della classe che la unit aveva gia'; classi nuove solo dove mancava (`TRendererColormapsState`, `TRendererDefsState`, `TRendererFlatInfoState`, `TRendererLightsState`) e, per lo stato di sola implementazione senza classe locale, `TRenderer*Data` (`TRendererDataState` in `r_data`). Lettori qualificati in `IdTech1` (compresi i `.inc` e `OpenGl`), `Tests` e negli shim; le variabili `PProcedure` usate come istruzione si chiamano con `()`.
+
+**Restano dati** 136:
+
+| Motivo | N | Quali |
+|---|---:|---|
+| legate per indirizzo (`m_defs`, menu, `Configuration.Locations`, `GlConfiguration.Locations`) | 49 | impostazioni video, interpolazione, lightmap, voxel, luci, `screenblocks`, `detailLevel`, telecamera, `force_num*renderingthreads*` |
+| interfacce, stringhe e array dinamici: una `class var` gestita aggiunge un class destructor e cambia l'ordine di rilascio | 47 | i riferimenti ai servizi iniettati con `R_Configure*`, `fl_text`, `sort_items` |
+| inizializzate a un valore diverso da zero (una `class var` non ha inizializzatore) | 32 | `validcount`, `HEIGHTBITS`, `HEIGHTUNIT`, `WORLDBITS`, `WORLDUNIT`, `aprox_black`, `aprox_red`, `monitor_relative_aspect` e simili |
+| nominate in un `.inc` incluso anche da routine che hanno una locale con lo stesso nome (qualificarle legherebbe la routine multithread alla variabile di unit) | 8 | `dc_source32`, `ds_source32`, `ds_size`, `ds_scale`, `ds_xfrac`, `ds_yfrac`, `ds_xstep`, `ds_ystep` |
+
+Le inizializzate esplicitamente a zero (`= nil`, `= 0`) sono portate e passano da `.data` a `.bss`: gli indirizzi dei dati si spostano, quindi `Prova-Costo` segnala byte diversi quasi ovunque. La prova usata confronta routine per routine e accetta un operando diverso solo se punta allo stesso simbolo (o sempre alla stessa coppia di indirizzi per le variabili senza nome nel `.map`).
+
+**Costo** (Win32 Release contro `e3e012dbd`, `build clean`, `Doom32`, `Heretic32`, `Hexen32`, `Strife32`, `GLDoom32`): da 1 a 7 routine di dimensione diversa, da -28 a +12 byte: `R_StoreWallRange` e `R_StoreWallRange_DBL` (l'`or` tra un booleano `class var` e un altro usa un salto invece di `or al,[mem]`), `R_DrawThingVoxel`, `R_DrawVisSpriteLight`, `R_FindPlane`, `R_SetupFrame`, `R_ChangeColormap` (registri e forma del ciclo). Colonne e span: dimensioni invariate. Misura a coppie **non eseguita**.

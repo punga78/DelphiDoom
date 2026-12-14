@@ -1,4 +1,4 @@
-  dest := @((ylookup[parms.dl_yl]^)[columnofs[x]]);
+  dest := @((TRendererDraw.ylookup[parms.dl_yl]^)[TRendererDraw.columnofs[x]]);
   pitch := SCREENWIDTH;
   fastzbuf.next := parms.dl_yl - 1;
   for y := parms.dl_yl to parms.dl_yh do
@@ -61,7 +61,7 @@
               {$ENDIF}
               bb := bb shr FASTTABLESHIFT;
 
-              dest^ := approxcolorindexarray[rr shl (16 - FASTTABLESHIFT - FASTTABLESHIFT) + gg shl (8 - FASTTABLESHIFT) + bb];
+              dest^ := TRendererTrans8.approxcolorindexarray[rr shl (16 - FASTTABLESHIFT - FASTTABLESHIFT) + gg shl (8 - FASTTABLESHIFT) + bb];
             end;
 
 

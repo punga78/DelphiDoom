@@ -17,12 +17,14 @@ uses
 
 var
   validcount: integer = 1;
-  viewx: fixed_t;
-  viewy: fixed_t;
-  viewz: fixed_t;
 
 type
   TRendererMain = class sealed
+  public
+    class var
+      viewx: fixed_t;
+      viewy: fixed_t;
+      viewz: fixed_t;
   public
     class function R_PointInSubsector(const x: fixed_t; const y: fixed_t): Psubsector_t; static;
   end;

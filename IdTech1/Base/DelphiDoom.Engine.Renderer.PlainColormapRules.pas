@@ -54,24 +54,24 @@ uses
 
 procedure TRendererPlainColormapRules.StoreBaseColormaps(const ABytes: Pointer; const ALength: Integer);
 begin
-  colormaps := Z_Malloc(ALength, PU_STATIC, nil);
-  TDelphiRoutines.memcpy(colormaps, ABytes, ALength);
-  v_translation := colormaps;
+  TRendererData.colormaps := Z_Malloc(ALength, PU_STATIC, nil);
+  TDelphiRoutines.memcpy(TRendererData.colormaps, ABytes, ALength);
+  v_translation := TRendererData.colormaps;
 end;
 
 function TRendererPlainColormapRules.BaseColormaps: PByteArray;
 begin
-  Result := colormaps;
+  Result := TRendererData.colormaps;
 end;
 
 function TRendererPlainColormapRules.BaseZLight: Pointer;
 begin
-  Result := @zlight;
+  Result := @TRendererMain.zlight;
 end;
 
 function TRendererPlainColormapRules.BaseScaleLight: Pointer;
 begin
-  Result := @scalelight;
+  Result := @TRendererMain.scalelight;
 end;
 
 procedure TRendererPlainColormapRules.ViewHeights(out AFullViewHeight, ABlockBase, ABlockDivisor: Integer);
@@ -89,7 +89,7 @@ end;
 
 function TRendererPlainColormapRules.FixedColormapBase: PByteArray;
 begin
-  Result := colormaps;
+  Result := TRendererData.colormaps;
 end;
 
 end.

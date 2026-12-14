@@ -78,17 +78,17 @@ var
 {$ENDIF}
 begin
   // Cache read of the caclulated dc_source32, 98-99% propability not to recalc...
-  hash := TRendererCacheWalls.R_GetHash(rtex, rcol, dc_mod);
-  UID := TRendererCacheWalls.R_GetUID(rtex, rcol, dc_mod);
+  hash := TRendererCacheWalls.R_GetHash(rtex, rcol, TRendererColumnDrawers.dc_mod);
+  UID := TRendererCacheWalls.R_GetUID(rtex, rcol, TRendererColumnDrawers.dc_mod);
   index := 0;
   cachemiss := true;
-  if dc32cache[hash] <> nil then
+  if TRendererCacheWalls.dc32cache[hash] <> nil then
   begin
-    while dc32cache[hash][index] <> nil do
+    while TRendererCacheWalls.dc32cache[hash][index] <> nil do
     begin
-      if dc32cache[hash][index].UID = $FFFFFFFF then
+      if TRendererCacheWalls.dc32cache[hash][index].UID = $FFFFFFFF then
         break;
-      cachemiss := dc32cache[hash][index].UID <> UID;
+      cachemiss := TRendererCacheWalls.dc32cache[hash][index].UID <> UID;
       if not cachemiss then
         break;
       if index = MAXEQUALHASH - 1 then
@@ -97,25 +97,25 @@ begin
     end;
   end
   else
-    dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
+    TRendererCacheWalls.dc32cache[hash] := mallocz(SizeOf(dc32cacheinfo_t));
 
   if cachemiss then
   begin
-    textures[rtex].factorbits := 0;
-    if dc32cache[hash][index] = nil then
-      dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
+    TRendererData.textures[rtex].factorbits := 0;
+    if TRendererCacheWalls.dc32cache[hash][index] = nil then
+      TRendererCacheWalls.dc32cache[hash][index] := mallocz(SizeOf(dc32cacheitem_t));
 
-    inc(c_cmiss); // Cache miss
+    inc(TRendererCacheMain.c_cmiss); // Cache miss
 {$IFDEF FPC}
-    pdc32 := TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], 256);
+    pdc32 := TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], 256);
     plw := @pdc32[0];
 {$ELSE}
-    plw := @TRendererCacheWalls.R_Get_dc32(dc32cache[hash][index], 256)[0];
+    plw := @TRendererCacheWalls.R_Get_dc32(TRendererCacheWalls.dc32cache[hash][index], 256)[0];
 {$ENDIF}
-    textures[rtex].factorbits := 0;
-    tbl := @hirestable[dc_mod];
-    dc_source := TRendererData.R_GetColumn(rtex, rcol);
-    src1 := @dc_source[0];
+    TRendererData.textures[rtex].factorbits := 0;
+    tbl := @TRendererHires.hirestable[TRendererColumnDrawers.dc_mod];
+    TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(rtex, rcol);
+    src1 := @TRendererColumnDrawers.dc_source[0];
     dc_source2 := TRendererData.R_GetColumn(rtex, rcol + 1);
     src2 := @dc_source2[0];
     frac := 0;
@@ -386,12 +386,12 @@ begin
     {$DEFINE LASTLOOP}
     {$I R_ReadDC32SkyCache_Loop2.inc}
 {$ENDIF}
-    plw^ := dc32cache[hash][index].dc32[254];
-    dc32cache[hash][index].UID := UID;
+    plw^ := TRendererCacheWalls.dc32cache[hash][index].dc32[254];
+    TRendererCacheWalls.dc32cache[hash][index].UID := UID;
   end;
-  dc_texturefactorbits := 0;
-  dc_columnsize := 256;
-  dc_source32 := PLongWordArray(dc32cache[hash][index].dc32);
+  TRendererColumnDrawers.dc_texturefactorbits := 0;
+  TRendererCacheWalls.dc_columnsize := 256;
+  dc_source32 := PLongWordArray(TRendererCacheWalls.dc32cache[hash][index].dc32);
 end;
 
 end.

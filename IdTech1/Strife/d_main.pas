@@ -967,7 +967,7 @@ begin
   LDrawhu := false;
 
   // change the view size if needed
-  if setsizeneeded then
+  if TRendererMain.setsizeneeded then
   begin
     TRendererMain.R_ExecuteSetViewSize;
     TGameSession.OldGameState := -1; // force background redraw
@@ -1005,11 +1005,11 @@ begin
             TAutomapRoutines.AM_Drawer;
           if
 {$IFNDEF OPENGL}LWipe or
-{$ENDIF}((viewheight <> SCREENHEIGHT) and viewfullscreen) then
+{$ENDIF}((TRendererDraw.viewheight <> SCREENHEIGHT) and viewfullscreen) then
             LRedrawsbar := true
           else if menuactivestate or (inhelpscreensstate and not inhelpscreens) then
             LRedrawsbar := true; // just put away the help screen
-          viewfullscreen := viewheight = SCREENHEIGHT;
+          viewfullscreen := TRendererDraw.viewheight = SCREENHEIGHT;
           if viewfullscreen then
             TStatusBarRoutines.ST_Drawer(stdo_no, LRedrawsbar)
           else
@@ -1053,7 +1053,7 @@ begin
   if TGameSession.GameState = GS_LEVEL then
   begin
 {$IFNDEF OPENGL}
-    if needsbackscreen or (TGameSession.OldGameState <> Ord(GS_LEVEL)) then
+    if TRendererDefsState.needsbackscreen or (TGameSession.OldGameState <> Ord(GS_LEVEL)) then
     begin
       viewactivestate := false; // view was not active
       TRendererDraw.R_FillBackScreen;         // draw the pattern into the back screen
@@ -1062,7 +1062,7 @@ begin
   // see if the border needs to be updated to the screen
     if amstate <> am_only then
     begin
-      if scaledviewwidth <> SCREENWIDTH then
+      if TRendererDraw.scaledviewwidth <> SCREENWIDTH then
       begin
         if menuactive or menuactivestate or not viewactivestate or TMainLocalRoutines.D_Console.IsActive then
         begin
@@ -1093,7 +1093,7 @@ begin
     if amstate = am_only then
       LY := 4
     else
-      LY := (viewwindowy * 200) div SCREENHEIGHT + 4;
+      LY := (TRendererDraw.viewwindowy * 200) div SCREENHEIGHT + 4;
     V_DrawPatch((320 - 68) div 2, LY, SCN_FG,
       'M_PAUSE', true);
   end;
@@ -1152,7 +1152,7 @@ begin
   else
   begin
 {$IFDEF OPENGL}
-    diskbusy_height := 0;
+    TRendererDraw.diskbusy_height := 0;
 {$ENDIF}
     // JVAL: Overlay Drawer before menus
     OVR_Drawer;
@@ -1177,8 +1177,8 @@ begin
   wipedisplay := true;
   LWipestart := I_GetTime - 1;
 
-  LOldvideomode := videomode;
-  videomode := vm32bit;
+  LOldvideomode := TRendererHires.videomode;
+  TRendererHires.videomode := vm32bit;
   repeat
     repeat
       LNowtime := I_GetTime;
@@ -1191,7 +1191,7 @@ begin
     TMainLocalRoutines.D_FinishUpdate;   // page flip or blit buffer
     THudRoutines.HU_DoFPSStuff;
   until LDone;
-  videomode := LOldvideomode;
+  TRendererHires.videomode := LOldvideomode;
   wipedisplay := false;
 {$ENDIF}
 end;

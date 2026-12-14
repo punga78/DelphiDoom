@@ -181,7 +181,7 @@ begin
   else
     height := (screenblocks * SCREENHEIGHT div 10) and not 7;
 
-  glViewport(viewwindowx, SCREENHEIGHT - (height + viewwindowy - ((height - viewheight) div 2)), viewwidth, height);
+  glViewport(TRendererDraw.viewwindowx, SCREENHEIGHT - (height + TRendererDraw.viewwindowy - ((height - TRendererDraw.viewheight) div 2)), TRendererDraw.viewwidth, height);
   if screenblocks > 10 then
   begin
     glDisable(GL_SCISSOR_TEST);
@@ -189,18 +189,18 @@ begin
   end
   else
   begin
-    glScissor(viewwindowx, SCREENHEIGHT - (viewheight + viewwindowy), viewwidth, viewheight);
+    glScissor(TRendererDraw.viewwindowx, SCREENHEIGHT - (TRendererDraw.viewheight + TRendererDraw.viewwindowy), TRendererDraw.viewwidth, TRendererDraw.viewheight);
     glEnable(GL_SCISSOR_TEST);
     FScissorOn := true;
   end;
 
   // Player coordinates
-  FCameraX := -viewx / MAP_SCALE;
-  FCameraY := viewy / MAP_SCALE;
-  FCameraZ := viewz / MAP_SCALE;
+  FCameraX := -TRendererMain.viewx / MAP_SCALE;
+  FCameraY := TRendererMain.viewy / MAP_SCALE;
+  FCameraZ := TRendererMain.viewz / MAP_SCALE;
 
-  FYaw := 270.0 - (viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
-  FInvYaw := -90.0 + (viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
+  FYaw := 270.0 - (TRendererMain.viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
+  FInvYaw := -90.0 + (TRendererMain.viewangle shr ANGLETOFINESHIFT) * 360.0 / FINEANGLES;
 
   glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT or GL_STENCIL_BUFFER_BIT);
 
@@ -242,7 +242,7 @@ begin
   FWallPainter.BeginFrame(FCameraX, FCameraY, FCameraZ);
   FSpritePainter.BeginFrame(FInvYaw);
   FLightPainter.BeginFrame(FInvYaw);
-  numdlitems := 0;
+  TRendererDynLights.numdlitems := 0;
 
   if gl_renderwireframe then
   begin
@@ -311,15 +311,15 @@ begin
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
 {$IFDEF DOOM_OR_STRIFE}
-  if customcolormap <> nil then
+  if TRendererColormapsState.customcolormap <> nil then
   begin
-    extra_red := extra_red + customcolormap.fog_r;
+    extra_red := extra_red + TRendererColormapsState.customcolormap.fog_r;
     if extra_red > 1.0 then
       extra_red := 1.0;
-    extra_green := extra_green + customcolormap.fog_g;
+    extra_green := extra_green + TRendererColormapsState.customcolormap.fog_g;
     if extra_green > 1.0 then
       extra_green := 1.0;
-    extra_blue := extra_blue + customcolormap.fog_b;
+    extra_blue := extra_blue + TRendererColormapsState.customcolormap.fog_b;
     if extra_blue > 1.0 then
       extra_blue := 1.0;
     extra_alpha := extra_alpha + 0.8;

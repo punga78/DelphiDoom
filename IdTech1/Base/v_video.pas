@@ -1224,7 +1224,7 @@ class procedure TVideoRoutines.V_CopyCustomScreen(
   ADestscrn: integer);
 begin
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
     TVideoRoutines.V_CopyCustomScreen32(ASrc, AWidth, AHeight)
   else
@@ -1285,7 +1285,7 @@ begin
       LParams.IndexCount := 1;
 
       if LSwidth = 320 then
-        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @precal8_toword[0], @precal8_tolong[0]) then
+        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @TRendererPrecalc.precal8_toword[0], @TRendererPrecalc.precal8_tolong[0]) then
           Exit;
 
       LParams.FracXStep := FRACUNIT * AWidth div LDestw;
@@ -1363,7 +1363,7 @@ begin
       LParams.IndexCount := ANumidxs;
 
       if LSwidth = 320 then
-        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @precal8_toword[0], @precal8_tolong[0]) then
+        if TVideoRectCopy.ExpandRows8(widthintmultiplier, LParams, @TRendererPrecalc.precal8_toword[0], @TRendererPrecalc.precal8_tolong[0]) then
           Exit;
 
       LParams.FracXStep := FRACUNIT * AWidth div LDestw;
@@ -1623,7 +1623,7 @@ begin
     LCr.destscrn := ADestscrn;
     LCr.preserve := APreserve;
     if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
       MT_Iterate(@TVideoRoutines.V_CopyRect32_thr, @LCr)
     else
@@ -1632,7 +1632,7 @@ begin
   else
   begin
     if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
       TVideoRoutines.V_CopyRect32(
         ASrcx,
@@ -1705,7 +1705,7 @@ begin
 {$ENDIF}
 
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
   begin
     LSwidth := V_GetScreenWidth(ASrcscrn);
@@ -2086,7 +2086,7 @@ begin
   if usemultithread then
   begin
     if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
     begin
       LR32.srcx := ASrcx;
@@ -2116,7 +2116,7 @@ begin
   else
   begin
     if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
       TVideoRoutines.V_CopyRectTransparent32(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, APreserve)
     else
@@ -2355,7 +2355,7 @@ begin
   if usemultithread then
   begin
     if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
     begin
       LR32.srcx := ASrcx;
@@ -2387,7 +2387,7 @@ begin
   else
   begin
     if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
       TVideoRoutines.V_CopyRectTransparentEx32(ASrcx, ASrcy, ASrcscrn, AWidth, AHeight, ADestx, ADesty, ADestw, ADesth)
     else
@@ -2434,7 +2434,7 @@ begin
   else
     LCnt := ACount;
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (AScn = SCN_FG) then
   begin
     LCnt := LCnt * 4;
@@ -2448,7 +2448,7 @@ begin
   end;
 
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (AScn = SCN_FG) then
   begin
     if TRendererMmx.R_BatchColorShade_AMD(LSrc, LCnt) then
@@ -2459,8 +2459,8 @@ begin
   else
   begin
     LCmap := @
-{$IFDEF DOOM_OR_STRIFE}def_colormaps
-{$ELSE}colormaps
+{$IFDEF DOOM_OR_STRIFE}TRendererData.def_colormaps
+{$ELSE}TRendererData.colormaps
 {$ENDIF}[(NUMCOLORMAPS div 2) * 256];
     TVideoScreenOps.ShadeIndexed(System.PByte(LSrc), System.PByte(LCmap), LCnt);
   end;
@@ -2523,7 +2523,7 @@ class procedure TVideoRoutines.V_CopyScreenTransparent(
   ADestscrn: integer; ASrcoffs: integer = 0; ADestoffs: integer = 0; ASize: integer = -1);
 begin
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (ADestscrn = SCN_FG) then
     TVideoRoutines.V_CopyScreenTransparent32(ASrcscrn, ASrcoffs, ADestoffs, ASize)
   else
@@ -2559,7 +2559,7 @@ begin
   Z_ChangeTag(LLmpdata, PU_CACHE);
 
 {$IFNDEF OPENGL}
-  if (videomode = vm32bit) and (AScrn = SCN_FG) then
+  if (TRendererHires.videomode = vm32bit) and (AScrn = SCN_FG) then
     TVideoRoutines.V_CopyRect32(0, 0, SCN_FG, 320, 200, 0, 0, true);
 {$ENDIF}
 end;
@@ -2715,7 +2715,7 @@ end;
 class procedure TVideoRoutines.V_DrawPatch(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean);
 begin
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (AScrn = SCN_FG) then
     TVideoRoutines.V_DrawPatch32(AX, AY, APatch, APreserve)
   else
@@ -2933,7 +2933,7 @@ begin
   else // JVAL unsupported :(
     V_DrawPatch(AX, AY, AScrn, APatch, APreserve);
 {$ELSE}
-  if (videomode = vm32bit) and (AScrn = SCN_FG) then
+  if (TRendererHires.videomode = vm32bit) and (AScrn = SCN_FG) then
     TVideoRoutines.V_DrawPatchTransparent32(AX, AY, APatch, APreserve)
   else
     TVideoRoutines.V_DrawPatchTransparent8(AX, AY, AScrn, APatch, APreserve);
@@ -2995,7 +2995,7 @@ begin
   LParm.patch := APatch;
   LParm.preserve := APreserve;
 
-  if (videomode = vm32bit) and (AScrn = SCN_FG) then
+  if (TRendererHires.videomode = vm32bit) and (AScrn = SCN_FG) then
     MT_Iterate(
       @TVideoRoutines.V_DrawPatchTransparent32_thr, @LParm)
   else
@@ -3114,7 +3114,7 @@ end;
 class procedure TVideoRoutines.V_DrawPatchZoomed(AX, AY: integer; AScrn: integer; APatch: Ppatch_t; APreserve: boolean; AFraczoom: fixed_t);
 begin
   if
-{$IFNDEF OPENGL}(videomode = vm32bit) and
+{$IFNDEF OPENGL}(TRendererHires.videomode = vm32bit) and
 {$ENDIF} (AScrn = SCN_FG) then
     TVideoRoutines.V_DrawPatchZoomed32(AX, AY, APatch, APreserve, AFraczoom)
   else
@@ -3335,7 +3335,7 @@ begin
   TVideoRoutines.V_CopyRect32(0, 0, SCN_TMP, 320, 200, 0, 0, true);
 
 {$ELSE}
-  if (videomode = vm32bit) and useexternaltextures then
+  if (TRendererHires.videomode = vm32bit) and useexternaltextures then
     if draw_textures.Draw(APagename, screen32) then
     begin
       V_FullScreenStretch;
@@ -3391,7 +3391,7 @@ begin
   videopal[0] := videopal[0] and $FFFFFF;
 {$ENDIF}
   recalctables32needed := true;
-  needsbackscreen := true; // force background redraw
+  TRendererDefsState.needsbackscreen := true; // force background redraw
 {$IFNDEF OPENGL}
 {$IFDEF DOOM_OR_STRIFE}
   V_CalcColorMapPalette;
@@ -3412,7 +3412,7 @@ var
   LP: pointer;
   LPalette: PByteArray;
 begin
-  if not Assigned(customcolormap) then
+  if not Assigned(TRendererColormapsState.customcolormap) then
   begin
     TDelphiRoutines.memmove(@cvideopal, @curpal, SizeOf(cvideopal));
     exit;
@@ -3421,7 +3421,7 @@ begin
   LP := TWadRoutines.W_CacheLumpNum(lu_palette, PU_STATIC);
   LPalette := PByteArray(NativeInt(LP) + st_palette * 768);
 
-  TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(customcolormap.colormap),
+  TScreenPalette.ConvertThroughColormap(System.PByte(LPalette), System.PByte(TRendererColormapsState.customcolormap.colormap),
     System.PByte(@gammatable[usegamma]), PCardinal(@cvideopal[0]), SCREEN_PALETTE_OPAQUE);
 
   cvideopal[0] := cvideopal[0] and $FFFFFF;
@@ -3677,7 +3677,7 @@ begin
   LStart := (LPct div 2) * SCREENWIDTH div 100;
   LStop := SCREENWIDTH - LStart;
 
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
   begin
     LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
 
@@ -3804,7 +3804,7 @@ begin
   LStart := LL * SCREENWIDTH div 320;
   LStop := SCREENWIDTH - LStart;
 
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
   begin
     LBufl := mallocz(SCREENWIDTH * SizeOf(LongWord));
 

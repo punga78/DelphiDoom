@@ -84,8 +84,15 @@ type
     next: Pfixedcolumnitem_t;
   end;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererFixedColumnsData = class sealed
+  public
+    class var
+      fixedcolumns: array[0..FIXEDCOLUMNSIZE - 1] of Pfixedcolumnitem_t;
+  end;
+
 var
-  fixedcolumns: array[0..FIXEDCOLUMNSIZE - 1] of Pfixedcolumnitem_t;
   fix_col_enabled: boolean = true;
   fixed_builder: IImagingFixedColumnBuilder = nil;
 
@@ -106,7 +113,7 @@ end;
 //==============================================================================
 class procedure TRendererFixedColumns.R_InitFixedColumn;
 begin
-  TDelphiRoutines.ZeroMemory(@fixedcolumns, SizeOf(fixedcolumns));
+  TDelphiRoutines.ZeroMemory(@TRendererFixedColumnsData.fixedcolumns, SizeOf(TRendererFixedColumnsData.fixedcolumns));
 end;
 
 //==============================================================================
@@ -182,7 +189,7 @@ begin
     exit;
   end;
 
-  LH1 := textures[ATex].height;
+  LH1 := TRendererData.textures[ATex].height;
   if LH1 = 128 then
   begin
     result := ASrc;
@@ -193,7 +200,7 @@ begin
   begin
     LH2 := 128;
     LHash := R_GetFixedColumnHash(ATex, ACol);
-    LItem := fixedcolumns[LHash];
+    LItem := TRendererFixedColumnsData.fixedcolumns[LHash];
     while Assigned(LItem) do
     begin
       if (LItem.tex = ATex) and (LItem.column = ACol) and (LItem.size = LH2) then
@@ -213,8 +220,8 @@ begin
 
     _generatedata128;
 
-    LItem.next := fixedcolumns[LHash];
-    fixedcolumns[LHash] := LItem;
+    LItem.next := TRendererFixedColumnsData.fixedcolumns[LHash];
+    TRendererFixedColumnsData.fixedcolumns[LHash] := LItem;
 
     result := LItem.data;
   end
@@ -222,7 +229,7 @@ begin
   begin
     LH2 := LH1;
     LHash := R_GetFixedColumnHash(ATex, ACol);
-    LItem := fixedcolumns[LHash];
+    LItem := TRendererFixedColumnsData.fixedcolumns[LHash];
     while Assigned(LItem) do
     begin
       if (LItem.tex = ATex) and (LItem.column = ACol) and (LItem.size = LH2) then
@@ -242,8 +249,8 @@ begin
 
     _generatedataTL;
 
-    LItem.next := fixedcolumns[LHash];
-    fixedcolumns[LHash] := LItem;
+    LItem.next := TRendererFixedColumnsData.fixedcolumns[LHash];
+    TRendererFixedColumnsData.fixedcolumns[LHash] := LItem;
 
     result := LItem.data;
   end

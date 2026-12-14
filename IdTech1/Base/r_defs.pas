@@ -65,9 +65,8 @@ const
 
   MAXDRAWSEGS = $10000;
 
-var
-  needsbackscreen: boolean = false;
 {$IFDEF DOOM}
+var
   needsstatusbarback: boolean = true;
 {$ENDIF}
 
@@ -966,7 +965,14 @@ var
 //  will have new column_ts generated.
 //
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererDefsState = class sealed
+  public
+    class var
+      needsbackscreen: boolean;
+  end;
+
 implementation
 
 end.
-

@@ -306,7 +306,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -327,7 +327,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -348,7 +348,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         destl := PLongWord(NativeInt(destl) + swidth);
@@ -370,7 +370,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac1, fracstep1);
         inc(destl);
 
@@ -387,7 +387,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac2, fracstep2);
         inc(destl);
 
@@ -404,7 +404,7 @@
         r1 := c;
         g1 := c shr 8;
         b1 := c shr 16;
-        destl^ := precal32_ic[r1 + g1 + b1];
+        destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         inc(frac3, fracstep3);
         destl := PLongWord(NativeInt(destl) + swidth);
         inc(ypos);
@@ -428,7 +428,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -449,7 +449,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -470,7 +470,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         destl := PLongWord(NativeInt(destl) + swidth);
@@ -497,7 +497,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -518,7 +518,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -539,7 +539,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         destl := PLongWord(NativeInt(destl) + swidth);
@@ -564,7 +564,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac1, fracstep1);
         inc(destl);
@@ -585,7 +585,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac2, fracstep2);
         inc(destl);
@@ -606,7 +606,7 @@
           r1 := c;
           g1 := c shr 8;
           b1 := c shr 16;
-          destl^ := precal32_ic[r1 + g1 + b1];
+          destl^ := TRendererPrecalc.precal32_ic[r1 + g1 + b1];
         end;
         inc(frac3, fracstep3);
         destl := PLongWord(NativeInt(destl) + swidth);

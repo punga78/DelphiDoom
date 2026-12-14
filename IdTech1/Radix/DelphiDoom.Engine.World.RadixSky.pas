@@ -65,9 +65,9 @@ begin
       LMiddleLimit := sectors[sector.midsec].ceilingheight;
   end;
   if ACeiling then
-    LIsSky := sector.ceilingpic = skyflatnum
+    LIsSky := sector.ceilingpic = TRendererSky.skyflatnum
   else
-    LIsSky := sector.floorpic = skyflatnum;
+    LIsSky := sector.floorpic = TRendererSky.skyflatnum;
   Result := TRadixMovementRules.SectorSkyOffset(ACeiling, sector.midsec >= 0, mo.z, LMiddleLimit, LIsSky,
     mo.flags and MF_MISSILE <> 0, LThruSky, LPrevent);
 end;

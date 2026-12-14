@@ -131,21 +131,21 @@ var
   dest: PByteArray;
   frac, fracstep: fixed_t;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   // Zero length.
   if count < 0 then
     exit;
 
   // Does not work with blocky mode.
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   for i := 0 to count do
   begin
-    dest[0] := xlatab[(dest[0] shl 8) +
-      dc_colormap[dc_source[(frac shr FRACBITS) and 127]]];
+    dest[0] := TRendererDraw.xlatab[(dest[0] shl 8) +
+      TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]]];
 
     dest := @dest[SCREENWIDTH];
     inc(frac, fracstep);
@@ -164,21 +164,21 @@ var
   dest: PByteArray;
   frac, fracstep: fixed_t;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   // Zero length.
   if count < 0 then
     exit;
 
   // Does not work with blocky mode.
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   for i := 0 to count do
   begin
-    dest[0] := xlatab[dest[0] +
-      (dc_colormap[dc_source[(frac shr FRACBITS) and 127]] shl 8)];
+    dest[0] := TRendererDraw.xlatab[dest[0] +
+      (TRendererColumnDrawers.dc_colormap[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]] shl 8)];
 
     dest := @dest[SCREENWIDTH];
     inc(frac, fracstep);
@@ -197,21 +197,21 @@ var
   dest: PByteArray;
   frac, fracstep: fixed_t;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   // Zero length.
   if count < 0 then
     exit;
 
   // Does not work with blocky mode.
-  dest := @((ylookup[dc_yl]^)[columnofs[dc_x]]);
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  dest := @((TRendererDraw.ylookup[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   for i := 0 to count do
   begin
-    dest[0] := xlatab[(dest[0] shl 8) +
-      dc_colormap[dc_translation[dc_source[(frac shr FRACBITS) and 127]]]];
+    dest[0] := TRendererDraw.xlatab[(dest[0] shl 8) +
+      TRendererColumnDrawers.dc_colormap[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(frac shr FRACBITS) and 127]]]];
 
     dest := @dest[SCREENWIDTH];
     inc(frac, fracstep);
@@ -240,15 +240,15 @@ var
   c1, c2, r, g, b: LongWord;
 
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -261,7 +261,7 @@ begin
   while frac < fraclimit do
   begin
     c1 := destl^;
-    c2 := dc_colormap32[dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
 
     // Color averaging
     r1 := c1;
@@ -304,15 +304,15 @@ var
   c1, c2, r, g, b: LongWord;
 
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -325,7 +325,7 @@ begin
   while frac < fraclimit do
   begin
     c1 := destl^;
-    c2 := dc_colormap32[dc_source[(LongWord(frac) shr FRACBITS) and 127]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]];
 
     // Color averaging
     r1 := c1;
@@ -368,15 +368,15 @@ var
   c1, c2, r, g, b: LongWord;
 
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
   // Inner loop that does the actual texture mapping,
   //  e.g. a DDA-lile scaling.
@@ -389,7 +389,7 @@ begin
   while frac < fraclimit do
   begin
     c1 := destl^;
-    c2 := dc_colormap32[dc_translation[dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
+    c2 := TRendererColumnDrawers.dc_colormap32[TRendererDraw.dc_translation[TRendererColumnDrawers.dc_source[(LongWord(frac) shr FRACBITS) and 127]]];
 
     // Color averaging
     r1 := c1;

@@ -191,7 +191,7 @@ begin
   LFlat.gltexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(APic), true, APic);
   if LFlat.gltexture = nil then
     Exit;
-  LFlat.light := LightLevel(LSector.lightlevel + (extralight shl 5));
+  LFlat.light := LightLevel(LSector.lightlevel + (TRendererMain.extralight shl 5));
   // calculate texture offsets
 {$IFDEF DOOM_OR_STRIFE}
   LFlat.hasoffset := (LSector.ceiling_xoffs <> 0) or (LSector.ceiling_yoffs <> 0);
@@ -256,7 +256,7 @@ begin
   LFlat.gltexture := TGlTextureRoutines.gld_RegisterFlat(TRendererData.R_GetLumpForFlat(APic), true, APic);
   if LFlat.gltexture = nil then
     Exit;
-  LFlat.light := LightLevel(ALight + (extralight shl 5));
+  LFlat.light := LightLevel(ALight + (TRendererMain.extralight shl 5));
   // calculate texture offsets
 {$IFDEF DOOM_OR_STRIFE}
   LFlat.hasoffset := (LSector.ceiling_xoffs <> 0) or (LSector.ceiling_yoffs <> 0);
@@ -309,7 +309,7 @@ begin
   LFlat.ceiling := ACeiling;
   if ACeiling then
   begin
-    if LSector.ceilingpic = skyflatnum then // don't draw if sky
+    if LSector.ceilingpic = TRendererSky.skyflatnum then // don't draw if sky
       Exit;
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame
@@ -319,7 +319,7 @@ begin
     LFlat.light := LightLevel(
 {$IFDEF DOOM_OR_STRIFE}LSector.ceilinglightlevel
 {$ELSE}LSector.lightlevel
-{$ENDIF} + (extralight shl 5));
+{$ENDIF} + (TRendererMain.extralight shl 5));
     // calculate texture offsets
 {$IFDEF DOOM_OR_STRIFE}
     LFlat.hasoffset := (LSector.ceiling_xoffs <> 0) or (LSector.ceiling_yoffs <> 0);
@@ -354,7 +354,7 @@ begin
   end
   else
   begin
-    if LSector.floorpic = skyflatnum then // don't draw if sky
+    if LSector.floorpic = TRendererSky.skyflatnum then // don't draw if sky
       Exit;
     // get the texture. flattranslation is maintained by doom and
     // contains the number of the current animation frame
@@ -368,7 +368,7 @@ begin
       LFlat.light := LightLevel(
 {$IFDEF DOOM_OR_STRIFE}LMidSector.floorlightlevel
 {$ELSE}LMidSector.lightlevel
-{$ENDIF} + (extralight shl 5));
+{$ENDIF} + (TRendererMain.extralight shl 5));
       LFlat.whitefog := LMidSector.renderflags and SRF_FOG <> 0; // JVAL: Mars fog sectors
     end
     else
@@ -376,7 +376,7 @@ begin
       LFlat.light := LightLevel(
 {$IFDEF DOOM_OR_STRIFE}LSector.floorlightlevel
 {$ELSE}LSector.lightlevel
-{$ENDIF} + (extralight shl 5));
+{$ENDIF} + (TRendererMain.extralight shl 5));
       LFlat.whitefog := LSector.renderflags and SRF_FOG <> 0; // JVAL: Mars fog sectors
     end;
     // calculate texture offsets
@@ -433,22 +433,22 @@ begin
   begin
     LSector := @sectors[LSectorId];
     if AFloor <> nil then
-      if (AFloor.height < viewz) or (LSector.renderflags and SRF_SLOPEFLOOR <> 0) then
+      if (AFloor.height < TRendererMain.viewz) or (LSector.renderflags and SRF_SLOPEFLOOR <> 0) then
         Add(LSectorId, false, AFloor);
     if ACeiling <> nil then
-      if (ACeiling.height > viewz) or (LSector.renderflags and SRF_SLOPECEILING <> 0) then
+      if (ACeiling.height > TRendererMain.viewz) or (LSector.renderflags and SRF_SLOPECEILING <> 0) then
         Add(LSectorId, true, ACeiling);
 
     if LSector.midsec >= 0 then
     begin
       LMidSector := @sectors[LSector.midsec];
-      if viewz < LMidSector.floorheight then
+      if TRendererMain.viewz < LMidSector.floorheight then
         AddMidFloor(
           LSectorId, LMidSector.floorpic, LMidSector.floorheight,
           LMidSector.renderflags and SRF_RIPPLE_FLOOR <> 0,
           LMidSector.lightlevel, LMidSector.floorangle, LMidSector.flooranglex, LMidSector.floorangley,
           LMidSector.renderflags and SRF_FOG <> 0);
-      if viewz > LMidSector.ceilingheight then
+      if TRendererMain.viewz > LMidSector.ceilingheight then
         AddMidFloor(
           LSectorId, LMidSector.ceilingpic, LMidSector.ceilingheight,
           LMidSector.renderflags and SRF_RIPPLE_CEILING <> 0,

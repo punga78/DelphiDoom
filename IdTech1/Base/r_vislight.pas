@@ -70,16 +70,16 @@ type
 const
   MAXVISLIGHTS = 1024;
 
-var
-  vislight_p: integer = 0;
-  vislights: array[0..MAXVISLIGHTS - 1] of vislight_t;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererVisLight = class sealed
+  public
+    class var
+      vislight_p: integer;
+      vislights: array[0..MAXVISLIGHTS - 1] of vislight_t;
   public
     //==============================================================================
     //
@@ -88,7 +88,6 @@ type
     //==============================================================================
     class function R_NewVisLight: Pvislight_t; static;
   end;
-
 
 implementation
 
@@ -109,4 +108,3 @@ begin
 end;
 
 end.
-

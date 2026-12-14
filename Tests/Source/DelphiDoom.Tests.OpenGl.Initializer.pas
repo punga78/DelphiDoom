@@ -341,7 +341,7 @@ begin
     I_Error('R_InitDynamicLights(): the dynamic lights are not configured (ComposeEngine was not called)');
   printf('SC_ParceDynamicLights: Parsing LIGHTDEF lumps.'#13#10);
   if GOldCache.Load(gldefs_as_lightdef) then
-    lightdeflumppresent := true;
+    TRendererDynLights.lightdeflumppresent := true;
   ShimEvent('gld_InitDynamicShadows');
   ShimEvent('gld_InitModels');
   ShimEvent('gld_InitVoxels');
@@ -415,7 +415,7 @@ begin
   gld_ColorTableEXT := nil;
   canuselightmaps := True;
   gl_uselightmaps := True;
-  lightdeflumppresent := False;
+  TRendererDynLights.lightdeflumppresent := False;
   gld_max_texturesize := 0;
   gld_max_texturesize3d := 0;
   gl_tex_format := GL_RGBA8;
@@ -440,7 +440,7 @@ begin
     [BoolToStr(gl_texture_filter_anisotropic, True), BoolToStr(gl_paletted_texture, True),
      BoolToStr(gl_shared_texture_palette, True), BoolToStr(Assigned(gld_ColorTableEXT), True),
      BoolToStr(canuselightmaps, True), BoolToStr(gl_uselightmaps, True), gld_max_texturesize,
-     gld_max_texturesize3d, gl_tex_format, gl_tex_format_string, BoolToStr(lightdeflumppresent, True)]);
+     gld_max_texturesize3d, gl_tex_format, gl_tex_format_string, BoolToStr(TRendererDynLights.lightdeflumppresent, True)]);
 end;
 
 function TTestOpenGlInitializer.RunOld(const ACase: TInitializerCase): string;

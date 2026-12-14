@@ -64,7 +64,7 @@
 
     // Lookup pixel from flat texture tile,
     //  re-index using light/colormap.
-    dest^ := ds_colormap[ds_source[spot]];
+    dest^ := TRendererSpanDrawers.ds_colormap[TRendererSpanDrawers.ds_source[spot]];
     inc(dest);
 
     // Next step in u,v.

@@ -450,7 +450,7 @@ end;
 
 procedure TEngineOverlayCanvas.MarkScreenDirty;
 begin
-  r_defs.needsbackscreen := True;
+  TRendererDefsState.needsbackscreen := True;
 end;
 
 procedure TEngineOverlayCanvas.Flash(const AData: TOverlayFlashData);
@@ -458,7 +458,7 @@ begin
 {$IFDEF OPENGL}
   TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread32);
 {$ELSE}
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
     TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread32)
   else
     TEngineOverlayFlashLocalRoutines.FlashParts(AData, @OverlayFlashThread8);

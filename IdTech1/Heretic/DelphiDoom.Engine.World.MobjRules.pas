@@ -628,7 +628,7 @@ begin
 //    if (mo.flags and MF_MISSILE <> 0) and (mo.flags and MF_NOCLIP = 0) then
     if mo.flags and MF_MISSILE <> 0 then
     begin
-      if Psubsector_t(mo.subsector).sector.ceilingpic = skyflatnum then
+      if Psubsector_t(mo.subsector).sector.ceilingpic = TRendererSky.skyflatnum then
       begin
         if mo._type = Ord(MT_BLOODYSKULL) then
         begin
@@ -1596,7 +1596,7 @@ begin
     // explode a missile
     if (TMapCheck.CeilingLine <> nil) and
        (TMapCheck.CeilingLine.backsector <> nil) and
-       (TMapCheck.CeilingLine.backsector.ceilingpic = skyflatnum) then
+       (TMapCheck.CeilingLine.backsector.ceilingpic = TRendererSky.skyflatnum) then
     begin
       // Hack to prevent missiles exploding
       // against the sky.

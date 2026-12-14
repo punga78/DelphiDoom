@@ -35,8 +35,8 @@ function TEngineFlatCatalog.LastIndexOf(const AUpperName: string): Integer;
 var
   LIndex: Integer;
 begin
-  for LIndex := numflats - 1 downto 0 do
-    if AUpperName = TWadRoutines.char8tostring(flats[LIndex].name) then
+  for LIndex := TRendererData.numflats - 1 downto 0 do
+    if AUpperName = TWadRoutines.char8tostring(TRendererData.flats[LIndex].name) then
       Exit(LIndex);
   Result := -1;
 end;

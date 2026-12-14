@@ -1488,13 +1488,13 @@ begin
   //  a flat. The data is in the WAD only because
   //  we look for an actual index, instead of simply
   //  setting one.
-  skyflatnum := R_FlatNumForName(SKYFLATNAME);
+  TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
 
   if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.skytexture <> '') then
   begin
-    skytexture := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
-    if skytexture < 0 then
-      skytexture := R_TextureNumForName(skyLumpNames[0]);
+    TRendererSky.skytexture := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
+    if TRendererSky.skytexture < 0 then
+      TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]);
   end
   else
   begin
@@ -1502,20 +1502,20 @@ begin
     // depending on the current episode.
     // Set the sky map
     if TGameSession.GameEpisode > 5 then
-      skytexture := R_TextureNumForName(skyLumpNames[0]) // ???
+      TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]) // ???
     else
     begin
-      skytexture := R_CheckTextureNumForName(skyLumpNames[TGameSession.GameEpisode - 1]);
-      if skytexture < 0 then
-        skytexture := R_TextureNumForName(skyLumpNames[0]);
+      TRendererSky.skytexture := R_CheckTextureNumForName(skyLumpNames[TGameSession.GameEpisode - 1]);
+      if TRendererSky.skytexture < 0 then
+        TRendererSky.skytexture := R_TextureNumForName(skyLumpNames[0]);
     end;
   end;
-  skytexture1 := skytexture;
-  skytexture2 := -1;
+  TRendererSky.skytexture1 := TRendererSky.skytexture;
+  TRendererSky.skytexture2 := -1;
   if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.skytexture2 <> '') then
-    skytexture2 := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
-  if skytexture2 < 0 then
-    skytexture2 := skytexture;
+    TRendererSky.skytexture2 := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
+  if TRendererSky.skytexture2 < 0 then
+    TRendererSky.skytexture2 := TRendererSky.skytexture;
 
   levelstarttic := TGameSession.GameTic;        // for time calculation
 
@@ -2460,7 +2460,7 @@ begin
   // done
   Z_Free(savebuffer);
 
-  if setsizeneeded then
+  if TRendererMain.setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
 
   TLevelInfoRoutines.P_LevelInfoChangeMusic;

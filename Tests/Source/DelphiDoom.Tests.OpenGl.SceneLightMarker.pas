@@ -162,14 +162,14 @@ begin
   ydist := camera.position[1] - sprite.y;
   zdist := camera.position[2] - sprite.z;
 
-  if numdlitems >= realdlitems then
+  if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
   begin
-    olddlitems := realdlitems;
-    realdlitems := numdlitems + 32;
-    realloc(pointer(dlbuffer), olddlitems * SizeOf(dlsortitem_t), realdlitems * SizeOf(dlsortitem_t));
+    olddlitems := TRendererDynLights.realdlitems;
+    TRendererDynLights.realdlitems := TRendererDynLights.numdlitems + 32;
+    realloc(pointer(TRendererDynLights.dlbuffer), olddlitems * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
   end;
 
-  psl := @dlbuffer[numdlitems];
+  psl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
   psl.l := gld_GetDynamicShadow(sprite.mo.info.radius div FRACUNIT);
   dx := xdist;
   dy := ydist;
@@ -178,7 +178,7 @@ begin
   psl.x := sprite.x;
   psl.y := sprite.mo.floorz / MAP_SCALE;
   psl.z := sprite.z;
-  inc(numdlitems);
+  inc(TRendererDynLights.numdlitems);
 end;
 
 procedure OldMarkDLights(sprite: PGLSprite);
@@ -201,14 +201,14 @@ begin
     if sprite.dlights[i].num1 = sprite.mo._type then
     begin
       l := GOldCache.GetLight(sprite.dlights[i].num2, TTickState.LevelTime);
-      if numdlitems >= realdlitems then
+      if TRendererDynLights.numdlitems >= TRendererDynLights.realdlitems then
       begin
-        olddlitems := realdlitems;
-        realdlitems := numdlitems + 32;
-        realloc(pointer(dlbuffer), olddlitems * SizeOf(dlsortitem_t), realdlitems * SizeOf(dlsortitem_t));
+        olddlitems := TRendererDynLights.realdlitems;
+        TRendererDynLights.realdlitems := TRendererDynLights.numdlitems + 32;
+        realloc(pointer(TRendererDynLights.dlbuffer), olddlitems * SizeOf(dlsortitem_t), TRendererDynLights.realdlitems * SizeOf(dlsortitem_t));
       end;
 
-      psl := @dlbuffer[numdlitems];
+      psl := @TRendererDynLights.dlbuffer[TRendererDynLights.numdlitems];
       psl.l := l;
       dx := xdist - l.x;
       dy := ydist - l.y;
@@ -217,7 +217,7 @@ begin
       psl.x := sprite.x + l.x;
       psl.y := sprite.y + l.y;
       psl.z := sprite.z + l.z;
-      inc(numdlitems);
+      inc(TRendererDynLights.numdlitems);
     end;
 end;
 
@@ -256,11 +256,11 @@ end;
 
 procedure TTestOpenGlSceneLightMarker.ResetBuffer;
 begin
-  if dlbuffer <> nil then
-    FreeMem(dlbuffer);
-  dlbuffer := nil;
-  numdlitems := 0;
-  realdlitems := 0;
+  if TRendererDynLights.dlbuffer <> nil then
+    FreeMem(TRendererDynLights.dlbuffer);
+  TRendererDynLights.dlbuffer := nil;
+  TRendererDynLights.numdlitems := 0;
+  TRendererDynLights.realdlitems := 0;
   if Assigned(FCache) then
     FCache.Requests.Clear;
 end;
@@ -270,10 +270,10 @@ var
   LIndex: Integer;
 begin
   Result := TStringList.Create;
-  Result.Add('num=' + IntToStr(numdlitems) + ' real=' + IntToStr(realdlitems));
-  for LIndex := 0 to numdlitems - 1 do
-    Result.Add(Format('%p %s %s %s %s', [Pointer(dlbuffer[LIndex].l), FloatBits(dlbuffer[LIndex].squaredist),
-      FloatBits(dlbuffer[LIndex].x), FloatBits(dlbuffer[LIndex].y), FloatBits(dlbuffer[LIndex].z)]));
+  Result.Add('num=' + IntToStr(TRendererDynLights.numdlitems) + ' real=' + IntToStr(TRendererDynLights.realdlitems));
+  for LIndex := 0 to TRendererDynLights.numdlitems - 1 do
+    Result.Add(Format('%p %s %s %s %s', [Pointer(TRendererDynLights.dlbuffer[LIndex].l), FloatBits(TRendererDynLights.dlbuffer[LIndex].squaredist),
+      FloatBits(TRendererDynLights.dlbuffer[LIndex].x), FloatBits(TRendererDynLights.dlbuffer[LIndex].y), FloatBits(TRendererDynLights.dlbuffer[LIndex].z)]));
 end;
 
 procedure TTestOpenGlSceneLightMarker.DovrebbeRifiutareUnaCacheNil;
@@ -294,7 +294,7 @@ begin
   LMobj._type := 5;
   LSprite.mo := @LMobj;
   FMarker.MarkLights(@LSprite);
-  Assert.AreEqual(0, numdlitems);
+  Assert.AreEqual(0, TRendererDynLights.numdlitems);
   Assert.AreEqual(0, FCache.Requests.Count);
 end;
 
@@ -315,11 +315,11 @@ begin
     LSprite.mo := @LMobj;
     LSprite.dlights := LLights;
     FMarker.MarkLights(@LSprite);
-    Assert.AreEqual(2, numdlitems);
+    Assert.AreEqual(2, TRendererDynLights.numdlitems);
     Assert.AreEqual('1@123|3@123', FCache.Requests[0] + '|' + FCache.Requests[1]);
     LMobj._type := 100;
     FMarker.MarkLights(@LSprite);
-    Assert.AreEqual(2, numdlitems);
+    Assert.AreEqual(2, TRendererDynLights.numdlitems);
   finally
     LLights.Free;
   end;
@@ -345,16 +345,16 @@ begin
     LSprite.z := -1.0;
     FMarker.MarkLights(@LSprite);
     LLight := FCache.GetLight(6, 123);
-    Assert.AreEqual(1, numdlitems);
-    Assert.IsTrue(dlbuffer[0].l = LLight, 'la luce e quella della cache');
+    Assert.AreEqual(1, TRendererDynLights.numdlitems);
+    Assert.IsTrue(TRendererDynLights.dlbuffer[0].l = LLight, 'la luce e quella della cache');
     LDx := (camera.position[0] - LSprite.x) - LLight.X;
     LDy := (camera.position[1] - LSprite.y) - LLight.Y;
     LDz := (camera.position[2] - LSprite.z) - LLight.Z;
     LExpected := LDx * LDx + LDy * LDy + LDz * LDz;
-    Assert.AreEqual(FloatBits(LExpected), FloatBits(dlbuffer[0].squaredist));
-    Assert.AreEqual(FloatBits(LSprite.x + LLight.X), FloatBits(dlbuffer[0].x));
-    Assert.AreEqual(FloatBits(LSprite.y + LLight.Y), FloatBits(dlbuffer[0].y));
-    Assert.AreEqual(FloatBits(LSprite.z + LLight.Z), FloatBits(dlbuffer[0].z));
+    Assert.AreEqual(FloatBits(LExpected), FloatBits(TRendererDynLights.dlbuffer[0].squaredist));
+    Assert.AreEqual(FloatBits(LSprite.x + LLight.X), FloatBits(TRendererDynLights.dlbuffer[0].x));
+    Assert.AreEqual(FloatBits(LSprite.y + LLight.Y), FloatBits(TRendererDynLights.dlbuffer[0].y));
+    Assert.AreEqual(FloatBits(LSprite.z + LLight.Z), FloatBits(TRendererDynLights.dlbuffer[0].z));
   finally
     LLights.Free;
   end;
@@ -397,11 +397,11 @@ begin
   LSprite.x := 3.0;
   LSprite.z := 2.0;
   FMarker.MarkShadow(@LSprite);
-  Assert.AreEqual(1, numdlitems);
-  Assert.IsTrue(dlbuffer[0].l = gld_GetDynamicShadow(31), 'ombra del raggio 31');
-  Assert.AreEqual(FloatBits(3.0), FloatBits(dlbuffer[0].x));
-  Assert.AreEqual(FloatBits(2.0), FloatBits(dlbuffer[0].z));
-  Assert.AreEqual(FloatBits(10 * FRACUNIT / MAP_SCALE), FloatBits(dlbuffer[0].y));
+  Assert.AreEqual(1, TRendererDynLights.numdlitems);
+  Assert.IsTrue(TRendererDynLights.dlbuffer[0].l = gld_GetDynamicShadow(31), 'ombra del raggio 31');
+  Assert.AreEqual(FloatBits(3.0), FloatBits(TRendererDynLights.dlbuffer[0].x));
+  Assert.AreEqual(FloatBits(2.0), FloatBits(TRendererDynLights.dlbuffer[0].z));
+  Assert.AreEqual(FloatBits(10 * FRACUNIT / MAP_SCALE), FloatBits(TRendererDynLights.dlbuffer[0].y));
 end;
 
 procedure TTestOpenGlSceneLightMarker.DovrebbeDareGliStessiElementiDelVecchioSuSpriteCasuali;

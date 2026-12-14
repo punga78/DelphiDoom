@@ -91,27 +91,27 @@ var
   bf_g: PIntegerArray;
   bf_b: PIntegerArray;
 begin
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
-  if dc_texturefactorbits > 0 then
+  if TRendererColumnDrawers.dc_texturefactorbits > 0 then
   begin
-    fracstep := fracstep * (1 shl dc_texturefactorbits);
-    frac := frac * (1 shl dc_texturefactorbits);
-    and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+    fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
   end
   else
     and_mask := 127;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if fracstep > 2 * FRACUNIT div 5 then
   begin
     if lfactor >= 0 then
@@ -185,27 +185,27 @@ var
   bf_b: PIntegerArray;
 begin
 
-  count := dc_yh - dc_yl;
+  count := TRendererColumnDrawers.dc_yh - TRendererColumnDrawers.dc_yl;
 
   if count < 0 then
     exit;
 
-  destl := @((ylookupl[dc_yl]^)[columnofs[dc_x]]);
+  destl := @((TRendererDraw.ylookupl[TRendererColumnDrawers.dc_yl]^)[TRendererDraw.columnofs[TRendererColumnDrawers.dc_x]]);
 
-  fracstep := dc_iscale;
-  frac := dc_texturemid + (dc_yl - centery) * fracstep;
+  fracstep := TRendererColumnDrawers.dc_iscale;
+  frac := TRendererColumnDrawers.dc_texturemid + (TRendererColumnDrawers.dc_yl - TRendererMain.centery) * fracstep;
 
-  if dc_texturefactorbits > 0 then
+  if TRendererColumnDrawers.dc_texturefactorbits > 0 then
   begin
-    fracstep := fracstep * (1 shl dc_texturefactorbits);
-    frac := frac * (1 shl dc_texturefactorbits);
-    and_mask := 128 * (1 shl dc_texturefactorbits) - 1;
+    fracstep := fracstep * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    frac := frac * (1 shl TRendererColumnDrawers.dc_texturefactorbits);
+    and_mask := 128 * (1 shl TRendererColumnDrawers.dc_texturefactorbits) - 1;
   end
   else
     and_mask := 127;
 
   swidth := SCREENWIDTH32PITCH;
-  lfactor := dc_lightlevel;
+  lfactor := TRendererColumnDrawers.dc_lightlevel;
   if lfactor >= 0 then
   begin
     TRendererPrecalc.R_GetFogPrecalc32Tables(lfactor, bf_r, bf_g, bf_b);

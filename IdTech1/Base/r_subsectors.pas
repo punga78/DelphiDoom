@@ -38,15 +38,15 @@ uses
   m_fixed,
   DelphiDoom.Renderer.Intf;
 
-var
-  map_max_bound: integer;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererSubsectors = class sealed
+  public
+    class var
+      map_max_bound: integer;
   public
     //==============================================================================
     //
@@ -69,7 +69,6 @@ type
       const ALocator: IRendererSubsectorLocator); static;
   end;
 
-
 implementation
 
 uses
@@ -89,12 +88,19 @@ type
 const
   POINTINSUBSECTORACCURACY = 32 * FRACUNIT;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererSubsectorsData = class sealed
+  public
+    class var
+      pointinsubsector: pointinsubsector_p;
+      // JVAL: 20200106 - Variables made int64, prevent overflow on big maps (eg Lost Civilization - MAP04)
+      p_in_ss_width: int64;
+      p_in_ss_height: int64;
+      p_in_ss_minx, p_in_ss_miny: int64;
+  end;
+
 var
-  pointinsubsector: pointinsubsector_p;
-  // JVAL: 20200106 - Variables made int64, prevent overflow on big maps (eg Lost Civilization - MAP04)
-  p_in_ss_width: int64;
-  p_in_ss_height: int64;
-  p_in_ss_minx, p_in_ss_miny: int64;
   p_in_ss_size: integer = -1;
   grid_builder: IRendererSubsectorGridBuilder;
   grid_locator: IRendererSubsectorLocator;
@@ -132,22 +138,22 @@ begin
   end;
 
   map_max_bound := grid.MaxBound;
-  p_in_ss_minx := grid.MinX;
-  p_in_ss_miny := grid.MinY;
-  p_in_ss_width := grid.Width;
-  p_in_ss_height := grid.Height;
+  TRendererSubsectorsData.p_in_ss_minx := grid.MinX;
+  TRendererSubsectorsData.p_in_ss_miny := grid.MinY;
+  TRendererSubsectorsData.p_in_ss_width := grid.Width;
+  TRendererSubsectorsData.p_in_ss_height := grid.Height;
 
-  p_in_ss_size := p_in_ss_width * p_in_ss_height;
-  pointinsubsector := Z_Malloc(p_in_ss_size * SizeOf(Psubsector_t), PU_LEVEL, nil);
-  TDelphiRoutines.ZeroMemory(pointinsubsector, p_in_ss_size * SizeOf(Psubsector_t));
+  p_in_ss_size := TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height;
+  TRendererSubsectorsData.pointinsubsector := Z_Malloc(p_in_ss_size * SizeOf(Psubsector_t), PU_LEVEL, nil);
+  TDelphiRoutines.ZeroMemory(TRendererSubsectorsData.pointinsubsector, p_in_ss_size * SizeOf(Psubsector_t));
 
   // the lookup of the renderer keeps pointers: it is read for every object
   for i := 0 to p_in_ss_size - 1 do
     if grid.Cells[i] >= 0 then
-      pointinsubsector[i] := @subsectors[grid.Cells[i]];
+      TRendererSubsectorsData.pointinsubsector[i] := @subsectors[grid.Cells[i]];
 
   printf('  Hit rate is %2.2f%s (%d/%d)'#13#10,
-    [grid.HitCount / (p_in_ss_width * p_in_ss_height) * 100, '%', grid.HitCount, p_in_ss_width * p_in_ss_height]);
+    [grid.HitCount / (TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height) * 100, '%', grid.HitCount, TRendererSubsectorsData.p_in_ss_width * TRendererSubsectorsData.p_in_ss_height]);
 end;
 
 //==============================================================================
@@ -172,13 +178,13 @@ class function TRendererSubsectors.R_PointInSubsectorPrecalc(const x: fixed_t; c
 var
   idx: integer;
 begin
-  idx := ((x - p_in_ss_minx) div POINTINSUBSECTORACCURACY) + p_in_ss_width * ((y - p_in_ss_miny) div POINTINSUBSECTORACCURACY);
+  idx := ((x - TRendererSubsectorsData.p_in_ss_minx) div POINTINSUBSECTORACCURACY) + TRendererSubsectorsData.p_in_ss_width * ((y - TRendererSubsectorsData.p_in_ss_miny) div POINTINSUBSECTORACCURACY);
   if (idx < 0) or (idx >= p_in_ss_size) then
   begin
     result := nil;
     exit;
   end;
-  result := pointinsubsector[idx];
+  result := TRendererSubsectorsData.pointinsubsector[idx];
 end;
 
 end.

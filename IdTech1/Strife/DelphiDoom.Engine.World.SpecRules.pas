@@ -399,10 +399,10 @@ begin
       lanim.picnum := R_FlatNumForName(string(ianimdef.endname));
       lanim.basepic := R_FlatNumForName(string(ianimdef.startname));
       lanim.istexture := false;
-      lanim.numpics := flats[lanim.picnum].lump - flats[lanim.basepic].lump + 1;
+      lanim.numpics := TRendererData.flats[lanim.picnum].lump - TRendererData.flats[lanim.basepic].lump + 1;
       // JVAL
       // Create new flats as nessesary
-      for i := flats[lanim.basepic].lump to flats[lanim.picnum].lump do
+      for i := TRendererData.flats[lanim.basepic].lump to TRendererData.flats[lanim.picnum].lump do
         R_NewFlatNumForLump(i);
     end;
 
@@ -2240,13 +2240,13 @@ begin
     begin
       pic := anim.basepic + ((TTickState.LevelTime div anim.speed + i) mod anim.numpics);
       if anim.istexture then
-        texturetranslation[i] := pic
+        TRendererData.texturetranslation[i] := pic
       else
-        flats[i].translation := pic;
+        TRendererData.flats[i].translation := pic;
     end;
   end;
 
-  curripple := @r_defripple[TTickState.LevelTime and 31];
+  TRendererRipple.curripple := @TRendererRipple.r_defripple[TTickState.LevelTime and 31];
 
   // ANIMATE LINE SPECIALS
   for i := 0 to numlinespecials - 1 do

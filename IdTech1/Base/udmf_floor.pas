@@ -453,12 +453,12 @@ begin
             begin
               side := TSpecBaseRoutines.getSide(secnum, i, 0);
               if side.bottomtexture >= 0 then
-                if textureheight[side.bottomtexture] < minsize then
-                  minsize := textureheight[side.bottomtexture];
+                if TRendererData.textureheight[side.bottomtexture] < minsize then
+                  minsize := TRendererData.textureheight[side.bottomtexture];
               side := TSpecBaseRoutines.getSide(secnum, i, 1);
               if side.bottomtexture >= 0 then
-                if textureheight[side.bottomtexture] < minsize then
-                  minsize := textureheight[side.bottomtexture];
+                if TRendererData.textureheight[side.bottomtexture] < minsize then
+                  minsize := TRendererData.textureheight[side.bottomtexture];
             end;
           end;
           floor.floordestheight := TEngineFixedRoutines.FixedInt(floor.sector.floorheight) + TEngineFixedRoutines.FixedInt(minsize);

@@ -151,10 +151,19 @@ uses
   r_span,
   r_span32;
 
-var
-  flatcache32: Pflatrenderinfo32_tArray;
-  flatcachesize32: integer;
-  flatcacherealsize32: integer;
+const
+  MAXFLATRENDERINGTHREADS32 = 16;
+
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererFlats32Data = class sealed
+  public
+    class var
+      flatcache32: Pflatrenderinfo32_tArray;
+      flatcachesize32: integer;
+      flatcacherealsize32: integer;
+      R: array[0..MAXFLATRENDERINGTHREADS32 - 1] of flatthreadparams32_t; // JVAL: 20220320 - Made global
+  end;
 
 //==============================================================================
 //
@@ -163,10 +172,10 @@ var
 //==============================================================================
 class procedure TRendererFlats32.R_GrowFlatsCache32;
 begin
-  if flatcachesize32 >= flatcacherealsize32 then
+  if TRendererFlats32Data.flatcachesize32 >= TRendererFlats32Data.flatcacherealsize32 then
   begin
-    realloc(Pointer(flatcache32), flatcacherealsize32 * SizeOf(flatrenderinfo32_t), (64 + flatcacherealsize32) * SizeOf(flatrenderinfo32_t));
-    flatcacherealsize32 := flatcacherealsize32 + 64;
+    realloc(Pointer(TRendererFlats32Data.flatcache32), TRendererFlats32Data.flatcacherealsize32 * SizeOf(flatrenderinfo32_t), (64 + TRendererFlats32Data.flatcacherealsize32) * SizeOf(flatrenderinfo32_t));
+    TRendererFlats32Data.flatcacherealsize32 := TRendererFlats32Data.flatcacherealsize32 + 64;
   end;
 end;
 
@@ -179,26 +188,26 @@ class procedure TRendererFlats32.R_StoreFlatSpan32;
 var
   LFlat: Pflatrenderinfo32_t;
 begin
-  if ds_x2 - ds_x1 < 0 then
+  if TRendererSpanDrawers.ds_x2 - TRendererSpanDrawers.ds_x1 < 0 then
     exit;
 
   R_GrowFlatsCache32;
-  LFlat := @flatcache32[flatcachesize32];
+  LFlat := @TRendererFlats32Data.flatcache32[TRendererFlats32Data.flatcachesize32];
   LFlat.ds_source32 := ds_source32;
-  LFlat.ds_lightlevel := ds_lightlevel;
-  LFlat.ds_y := ds_y;
-  LFlat.ds_x1 := ds_x1;
-  LFlat.ds_x2 := ds_x2;
+  LFlat.ds_lightlevel := TRendererSpan32Drawers.ds_lightlevel;
+  LFlat.ds_y := TRendererSpanDrawers.ds_y;
+  LFlat.ds_x1 := TRendererSpanDrawers.ds_x1;
+  LFlat.ds_x2 := TRendererSpanDrawers.ds_x2;
   LFlat.ds_xfrac := ds_xfrac;
   LFlat.ds_yfrac := ds_yfrac;
   LFlat.ds_xstep := ds_xstep;
   LFlat.ds_ystep := ds_ystep;
-  LFlat.ds_ripple := ds_ripple;
+  LFlat.ds_ripple := TRendererRipple.ds_ripple;
   LFlat.ds_scale := ds_scale;
   LFlat.ds_size := ds_size;
-  LFlat.ds_fog := ds_fog;  // JVAL: Mars fog sectors
-  LFlat.func := spanfuncMT;
-  inc(flatcachesize32);
+  LFlat.ds_fog := TRendererSpan32Drawers.ds_fog;  // JVAL: Mars fog sectors
+  LFlat.func := TRendererMain.spanfuncMT;
+  inc(TRendererFlats32Data.flatcachesize32);
 end;
 
 //==============================================================================
@@ -208,9 +217,9 @@ end;
 //==============================================================================
 class procedure TRendererFlats32.R_InitFlatsCache32;
 begin
-  flatcache32 := nil;
-  flatcachesize32 := 0;
-  flatcacherealsize32 := 0;
+  TRendererFlats32Data.flatcache32 := nil;
+  TRendererFlats32Data.flatcachesize32 := 0;
+  TRendererFlats32Data.flatcacherealsize32 := 0;
 end;
 
 //==============================================================================
@@ -220,10 +229,10 @@ end;
 //==============================================================================
 class procedure TRendererFlats32.R_ShutDownFlatsCache32;
 begin
-  if flatcacherealsize32 <> 0 then
+  if TRendererFlats32Data.flatcacherealsize32 <> 0 then
   begin
-    memfree(pointer(flatcache32), flatcacherealsize32 * SizeOf(flatrenderinfo32_t));
-    flatcacherealsize32 := 0;
+    memfree(pointer(TRendererFlats32Data.flatcache32), TRendererFlats32Data.flatcacherealsize32 * SizeOf(flatrenderinfo32_t));
+    TRendererFlats32Data.flatcacherealsize32 := 0;
   end;
 end;
 
@@ -236,24 +245,18 @@ class procedure TRendererFlats32.R_RenderSingleThreadFlats32;
 var
   LItem1, LItem2: Pflatrenderinfo32_t;
 begin
-  if flatcachesize32 = 0 then
+  if TRendererFlats32Data.flatcachesize32 = 0 then
     exit;
 
-  LItem1 := @flatcache32[0];
-  LItem2 := @flatcache32[flatcachesize32 - 1];
+  LItem1 := @TRendererFlats32Data.flatcache32[0];
+  LItem2 := @TRendererFlats32Data.flatcache32[TRendererFlats32Data.flatcachesize32 - 1];
   while NativeInt(LItem1) <= NativeInt(LItem2) do
   begin
     LItem1.func(LItem1);
     inc(LItem1);
   end;
-  flatcachesize32 := 0;
+  TRendererFlats32Data.flatcachesize32 := 0;
 end;
-
-const
-  MAXFLATRENDERINGTHREADS32 = 16;
-
-var
-  R: array[0..MAXFLATRENDERINGTHREADS32 - 1] of flatthreadparams32_t; // JVAL: 20220320 - Made global
 
 //==============================================================================
 //
@@ -268,13 +271,13 @@ var
 begin
   while AParms.start <= AParms.stop do
   begin
-    LItem := @flatcache32[AParms.start];
+    LItem := @TRendererFlats32Data.flatcache32[AParms.start];
     LItem.func(LItem);
     TThreadRoutines.ThreadInc(AParms.start);
   end;
 
   // No further operations in main thread
-  if AParms = @R[0] then
+  if AParms = @TRendererFlats32Data.R[0] then
   begin
     Result := 0;
     Exit;
@@ -292,7 +295,7 @@ begin
       LStart := AParms.stop + 1;
       for LI := LStart to LStop do
       begin
-        LItem := @flatcache32[LI];
+        LItem := @TRendererFlats32Data.flatcache32[LI];
         LItem.func(LItem);
       end;
     end
@@ -314,7 +317,7 @@ var
   LNumthreads: integer;
   LI: integer;
 begin
-  if flatcachesize32 = 0 then
+  if TRendererFlats32Data.flatcachesize32 = 0 then
     exit;
 
   // Honor the 'usemultithread' setting: render all flats in this thread
@@ -347,212 +350,212 @@ begin
       LNumthreads := MAXFLATRENDERINGTHREADS32;
   end;
 
-  if flatcachesize32 < LNumthreads then
+  if TRendererFlats32Data.flatcachesize32 < LNumthreads then
   begin
-    R[0].start := 0;
-    R[0].stop := flatcachesize32 - 1;
-    R[0].next := @R[0];
-    _flat_thread_worker32(@R[0]);
-    flatcachesize32 := 0;
+    TRendererFlats32Data.R[0].start := 0;
+    TRendererFlats32Data.R[0].stop := TRendererFlats32Data.flatcachesize32 - 1;
+    TRendererFlats32Data.R[0].next := @TRendererFlats32Data.R[0];
+    _flat_thread_worker32(@TRendererFlats32Data.R[0]);
+    TRendererFlats32Data.flatcachesize32 := 0;
     exit;
   end;
 
-  LStep := flatcachesize32 / LNumthreads;
-  R[0].start := 0;
+  LStep := TRendererFlats32Data.flatcachesize32 / LNumthreads;
+  TRendererFlats32Data.R[0].start := 0;
   for LI := 1 to LNumthreads - 1 do
-    R[LI].start := Round(LStep * LI);
+    TRendererFlats32Data.R[LI].start := Round(LStep * LI);
   for LI := 0 to LNumthreads - 2 do
-    R[LI].stop := R[LI + 1].start - 1;
-  R[LNumthreads - 1].stop := flatcachesize32 - 1;
+    TRendererFlats32Data.R[LI].stop := TRendererFlats32Data.R[LI + 1].start - 1;
+  TRendererFlats32Data.R[LNumthreads - 1].stop := TRendererFlats32Data.flatcachesize32 - 1;
 
   for LI := 0 to LNumthreads - 2 do
-    R[LI].next := @R[LI + 1];
-  R[LNumthreads - 1].next := @R[0];
+    TRendererFlats32Data.R[LI].next := @TRendererFlats32Data.R[LI + 1];
+  TRendererFlats32Data.R[LNumthreads - 1].next := @TRendererFlats32Data.R[0];
 
   case LNumthreads of
    2:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1]
     );
    3:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2]
     );
    4:
     MT_Execute4(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3]
     );
    5:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4]
     );
    6:
     MT_Execute6(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5]
     );
    7:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6]
     );
    8:
     MT_Execute8(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7]
     );
    9:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8]
     );
   10:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8],
-      @_flat_thread_worker32, @R[9]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[9]
     );
   11:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8],
-      @_flat_thread_worker32, @R[9],
-      @_flat_thread_worker32, @R[10]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[10]
     );
   12:
     MT_Execute12(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8],
-      @_flat_thread_worker32, @R[9],
-      @_flat_thread_worker32, @R[10],
-      @_flat_thread_worker32, @R[11]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[11]
     );
   13:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8],
-      @_flat_thread_worker32, @R[9],
-      @_flat_thread_worker32, @R[10],
-      @_flat_thread_worker32, @R[11],
-      @_flat_thread_worker32, @R[12]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[12]
     );
   14:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8],
-      @_flat_thread_worker32, @R[9],
-      @_flat_thread_worker32, @R[10],
-      @_flat_thread_worker32, @R[11],
-      @_flat_thread_worker32, @R[12],
-      @_flat_thread_worker32, @R[13]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[12],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[13]
     );
   15:
     MT_Execute(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8],
-      @_flat_thread_worker32, @R[9],
-      @_flat_thread_worker32, @R[10],
-      @_flat_thread_worker32, @R[11],
-      @_flat_thread_worker32, @R[12],
-      @_flat_thread_worker32, @R[13],
-      @_flat_thread_worker32, @R[14]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[12],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[13],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[14]
     );
   else
     MT_Execute16(
-      @_flat_thread_worker32, @R[0],
-      @_flat_thread_worker32, @R[1],
-      @_flat_thread_worker32, @R[2],
-      @_flat_thread_worker32, @R[3],
-      @_flat_thread_worker32, @R[4],
-      @_flat_thread_worker32, @R[5],
-      @_flat_thread_worker32, @R[6],
-      @_flat_thread_worker32, @R[7],
-      @_flat_thread_worker32, @R[8],
-      @_flat_thread_worker32, @R[9],
-      @_flat_thread_worker32, @R[10],
-      @_flat_thread_worker32, @R[11],
-      @_flat_thread_worker32, @R[12],
-      @_flat_thread_worker32, @R[13],
-      @_flat_thread_worker32, @R[14],
-      @_flat_thread_worker32, @R[15]
+      @_flat_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[12],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[13],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[14],
+      @_flat_thread_worker32, @TRendererFlats32Data.R[15]
     );
   end;
 
-  flatcachesize32 := 0;
+  TRendererFlats32Data.flatcachesize32 := 0;
 end;
 
 //==============================================================================
@@ -565,8 +568,8 @@ var
   LItem1, LItem2: Pflatrenderinfo32_t;
   LStart, LFinish: integer;
 begin
-  LItem1 := @flatcache32[0];
-  LItem2 := @flatcache32[flatcachesize32 - 1];
+  LItem1 := @TRendererFlats32Data.flatcache32[0];
+  LItem2 := @TRendererFlats32Data.flatcache32[TRendererFlats32Data.flatcachesize32 - 1];
   LStart := AParms.start;
   LFinish := AParms.stop;
   while NativeInt(LItem1) <= NativeInt(LItem2) do
@@ -591,7 +594,7 @@ var
   LNumthreads: integer;
   LI: integer;
 begin
-  if flatcachesize32 = 0 then
+  if TRendererFlats32Data.flatcachesize32 = 0 then
     exit;
 
   if force_numflatrenderingthreads_32bit > 0 then
@@ -617,212 +620,212 @@ begin
       LNumthreads := MAXFLATRENDERINGTHREADS32;
   end;
 
-  if viewheight < LNumthreads then
+  if TRendererDraw.viewheight < LNumthreads then
   begin
-    R[0].start := 0;
-    R[0].stop := viewheight - 1;
-    R[0].next := @R[0];
-    _flat3D_thread_worker32(@R[0]);
-    flatcachesize32 := 0;
+    TRendererFlats32Data.R[0].start := 0;
+    TRendererFlats32Data.R[0].stop := TRendererDraw.viewheight - 1;
+    TRendererFlats32Data.R[0].next := @TRendererFlats32Data.R[0];
+    _flat3D_thread_worker32(@TRendererFlats32Data.R[0]);
+    TRendererFlats32Data.flatcachesize32 := 0;
     exit;
   end;
 
-  LStep := viewheight / LNumthreads;
-  R[0].start := 0;
+  LStep := TRendererDraw.viewheight / LNumthreads;
+  TRendererFlats32Data.R[0].start := 0;
   for LI := 1 to LNumthreads - 1 do
-    R[LI].start := Round(LStep * LI);
+    TRendererFlats32Data.R[LI].start := Round(LStep * LI);
   for LI := 0 to LNumthreads - 2 do
-    R[LI].stop := R[LI + 1].start - 1;
-  R[LNumthreads - 1].stop := viewheight - 1;
+    TRendererFlats32Data.R[LI].stop := TRendererFlats32Data.R[LI + 1].start - 1;
+  TRendererFlats32Data.R[LNumthreads - 1].stop := TRendererDraw.viewheight - 1;
 
   for LI := 0 to LNumthreads - 2 do
-    R[LI].next := @R[LI + 1];
-  R[LNumthreads - 1].next := @R[0];
+    TRendererFlats32Data.R[LI].next := @TRendererFlats32Data.R[LI + 1];
+  TRendererFlats32Data.R[LNumthreads - 1].next := @TRendererFlats32Data.R[0];
 
   case LNumthreads of
    2:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1]
     );
    3:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2]
     );
    4:
     MT_Execute4(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3]
     );
    5:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4]
     );
    6:
     MT_Execute6(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5]
     );
    7:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6]
     );
    8:
     MT_Execute8(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7]
     );
    9:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8]
     );
   10:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8],
-      @_flat3D_thread_worker32, @R[9]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[9]
     );
   11:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8],
-      @_flat3D_thread_worker32, @R[9],
-      @_flat3D_thread_worker32, @R[10]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[10]
     );
   12:
     MT_Execute12(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8],
-      @_flat3D_thread_worker32, @R[9],
-      @_flat3D_thread_worker32, @R[10],
-      @_flat3D_thread_worker32, @R[11]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[11]
     );
   13:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8],
-      @_flat3D_thread_worker32, @R[9],
-      @_flat3D_thread_worker32, @R[10],
-      @_flat3D_thread_worker32, @R[11],
-      @_flat3D_thread_worker32, @R[12]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[12]
     );
   14:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8],
-      @_flat3D_thread_worker32, @R[9],
-      @_flat3D_thread_worker32, @R[10],
-      @_flat3D_thread_worker32, @R[11],
-      @_flat3D_thread_worker32, @R[12],
-      @_flat3D_thread_worker32, @R[13]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[12],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[13]
     );
   15:
     MT_Execute(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8],
-      @_flat3D_thread_worker32, @R[9],
-      @_flat3D_thread_worker32, @R[10],
-      @_flat3D_thread_worker32, @R[11],
-      @_flat3D_thread_worker32, @R[12],
-      @_flat3D_thread_worker32, @R[13],
-      @_flat3D_thread_worker32, @R[14]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[12],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[13],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[14]
     );
   else
     MT_Execute16(
-      @_flat3D_thread_worker32, @R[0],
-      @_flat3D_thread_worker32, @R[1],
-      @_flat3D_thread_worker32, @R[2],
-      @_flat3D_thread_worker32, @R[3],
-      @_flat3D_thread_worker32, @R[4],
-      @_flat3D_thread_worker32, @R[5],
-      @_flat3D_thread_worker32, @R[6],
-      @_flat3D_thread_worker32, @R[7],
-      @_flat3D_thread_worker32, @R[8],
-      @_flat3D_thread_worker32, @R[9],
-      @_flat3D_thread_worker32, @R[10],
-      @_flat3D_thread_worker32, @R[11],
-      @_flat3D_thread_worker32, @R[12],
-      @_flat3D_thread_worker32, @R[13],
-      @_flat3D_thread_worker32, @R[14],
-      @_flat3D_thread_worker32, @R[15]
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[0],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[1],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[2],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[3],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[4],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[5],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[6],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[7],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[8],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[9],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[10],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[11],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[12],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[13],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[14],
+      @_flat3D_thread_worker32, @TRendererFlats32Data.R[15]
     );
   end;
 
-  flatcachesize32 := 0;
+  TRendererFlats32Data.flatcachesize32 := 0;
 end;
 
 //==============================================================================
@@ -870,7 +873,7 @@ begin
   ds_size := Pflatrenderinfo32_t(fi).ds_size;
   ds_fog := Pflatrenderinfo32_t(fi).ds_fog;  // JVAL: Mars fog sectors
 
-  destl := @((ylookupl[ds_y]^)[columnofs[ds_x1]]);
+  destl := @((TRendererDraw.ylookupl[ds_y]^)[TRendererDraw.columnofs[ds_x1]]);
 
   count := ds_x2 - ds_x1;
 
@@ -894,4 +897,3 @@ begin
 end;
 
 end.
-

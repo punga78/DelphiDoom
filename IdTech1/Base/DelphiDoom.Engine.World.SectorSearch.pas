@@ -275,12 +275,12 @@ begin
     begin
       LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 0);
       if LSide.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[LSide.bottomtexture] < result then
-          result := textureheight[LSide.bottomtexture];
+        if TRendererData.textureheight[LSide.bottomtexture] < result then
+          result := TRendererData.textureheight[LSide.bottomtexture];
       LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 1);
       if LSide.bottomtexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[LSide.bottomtexture] < result then
-          result := textureheight[LSide.bottomtexture];
+        if TRendererData.textureheight[LSide.bottomtexture] < result then
+          result := TRendererData.textureheight[LSide.bottomtexture];
     end;
 
 end;
@@ -315,12 +315,12 @@ begin
     begin
       LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 0);
       if LSide.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[LSide.toptexture] < result then
-          result := textureheight[LSide.toptexture];
+        if TRendererData.textureheight[LSide.toptexture] < result then
+          result := TRendererData.textureheight[LSide.toptexture];
       LSide := TSpecBaseRoutines.getSide(ASecnum, LI, 1);
       if LSide.toptexture > 0 then  //jff 8/14/98 texture 0 is a placeholder
-        if textureheight[LSide.toptexture] < result then
-          result := textureheight[LSide.toptexture];
+        if TRendererData.textureheight[LSide.toptexture] < result then
+          result := TRendererData.textureheight[LSide.toptexture];
     end;
 
 end;

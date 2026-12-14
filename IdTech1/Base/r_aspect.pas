@@ -124,7 +124,7 @@ begin
   if LNeww <> widescreensupport then
   begin
     widescreensupport := LNeww;
-    setsizeneeded := true;
+    TRendererMain.setsizeneeded := true;
   end;
 
   R_CmdWideScreen('');
@@ -149,7 +149,7 @@ begin
   if LNeww <> excludewidescreenplayersprites then
   begin
     excludewidescreenplayersprites := LNeww;
-    setsizeneeded := true;
+    TRendererMain.setsizeneeded := true;
   end;
 
   R_CmdExcludeWideScreenPlayerSprites('');
@@ -201,7 +201,7 @@ begin
   end;
 
   forcedaspectstr := AParm;
-  setsizeneeded := true;
+  TRendererMain.setsizeneeded := true;
 
   R_CmdForcedAspect('');
 end;

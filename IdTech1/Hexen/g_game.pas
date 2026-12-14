@@ -1314,7 +1314,7 @@ begin
   //  a flat. The data is in the WAD only because
   //  we look for an actual index, instead of simply
   //  setting one.
-  skyflatnum := R_FlatNumForName(SKYFLATNAME);
+  TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
 
   levelstarttic := TGameSession.GameTic;        // for time calculation
 
@@ -1629,7 +1629,7 @@ begin
   LPlayer.poisoncount := 0;
   if LPlayer = @TGameSession.Players[TGameSession.ConsolePlayer] then
   begin
-    viewangleoffset := 0;
+    TRendererMain.viewangleoffset := 0;
   end;
 end;
 
@@ -1725,7 +1725,7 @@ begin
   LSettings.IsConsolePlayer := APlayer = TGameSession.ConsolePlayer;
   LSettings.InventoryPointer := @inv_ptr;
   LSettings.InventoryCursor := @curpos;
-  LSettings.ViewAngleOffset := @viewangleoffset;
+  LSettings.ViewAngleOffset := @TRendererMain.viewangleoffset;
 
   LReborn := THexenPlayerReborn.Create(LSettings);
   try
@@ -1909,7 +1909,7 @@ begin
   end;
   TStatusBarRoutines.SB_SetClassData;
   TLevelInfoRoutines.P_LevelInfoChangeMusic;
-  borderneedsrefresh := true;
+  TRendererDraw.borderneedsrefresh := true;
 end;
 
 //==============================================================================
@@ -1939,7 +1939,7 @@ begin
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
   TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], GGSAVED, true);
-  borderneedsrefresh := true;
+  TRendererDraw.borderneedsrefresh := true;
 end;
 
 //==============================================================================

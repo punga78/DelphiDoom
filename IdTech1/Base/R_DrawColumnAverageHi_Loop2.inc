@@ -2,7 +2,7 @@
       if spot <> lspot then
       begin
         lspot := spot;
-        c3 := dc_colormap32[dc_source[spot]];
+        c3 := TRendererColumnDrawers.dc_colormap32[TRendererColumnDrawers.dc_source[spot]];
       end;
       c4 := destl^;
       {$I R_ColorMidAverage.inc}

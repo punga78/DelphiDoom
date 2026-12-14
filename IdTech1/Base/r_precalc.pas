@@ -54,29 +54,26 @@ procedure R_InitPrecalc;
 //==============================================================================
 procedure R_ShutDownPrecalc;
 
-{$IFDEF HEXEN}
-{$ENDIF}
-
-var
-  // Invert colormap precalc
-  precal32_ic: array[0..767] of LongWord;
-  precal8_tolong: array[0..255] of LongWord;
-  precal8_toword: array[0..255] of LongWord;
-  precalc_fog_r: array[0..255] of PIntegerArray;
-  precalc_fog_g: array[0..255] of PIntegerArray;
-  precalc_fog_b: array[0..255] of PIntegerArray;
-  average_byte: array[0..511] of Byte;
-  average_r: array[0..511] of LongWord;
-  average_g: array[0..511] of LongWord;
-  average_b: array[0..511] of LongWord;
-  add32_c: array[0..511] of Byte;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
   ///   no virtual call and no interface. The old names of the cold ones stay as one line delegates
   /// </summary>
   TRendererPrecalc = class sealed
+  public
+    class var
+      // Invert colormap precalc
+      precal32_ic: array[0..767] of LongWord;
+      precal8_tolong: array[0..255] of LongWord;
+      precal8_toword: array[0..255] of LongWord;
+      precalc_fog_r: array[0..255] of PIntegerArray;
+      precalc_fog_g: array[0..255] of PIntegerArray;
+      precalc_fog_b: array[0..255] of PIntegerArray;
+      average_byte: array[0..511] of Byte;
+      average_r: array[0..511] of LongWord;
+      average_g: array[0..511] of LongWord;
+      average_b: array[0..511] of LongWord;
+      add32_c: array[0..511] of Byte;
   public
     /// <summary>Takes the builder of the precalculated tables</summary>
     class procedure R_ConfigurePrecalc(const ATables: IPrecalcTables); static;
@@ -109,10 +106,17 @@ implementation
 uses
   i_system;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererPrecalcData = class sealed
+  public
+    class var
+      precalc32_r: array[0..255] of PIntegerArray;
+      precalc32_g: array[0..255] of PIntegerArray;
+      precalc32_b: array[0..255] of PIntegerArray;
+  end;
+
 var
-  precalc32_r: array[0..255] of PIntegerArray;
-  precalc32_g: array[0..255] of PIntegerArray;
-  precalc32_b: array[0..255] of PIntegerArray;
   precalc_tables: IPrecalcTables = nil;
 
 procedure R_InitPrecalc;
@@ -170,9 +174,9 @@ begin
   if not Assigned(precalc_tables) then
     I_Error('R_InitPrecalc(): the precalculated tables are not configured (ComposeEngine was not called)');
 
-  CopyRows(precalc_tables.Multiply(0), precalc32_r);
-  CopyRows(precalc_tables.Multiply(1), precalc32_g);
-  CopyRows(precalc_tables.Multiply(2), precalc32_b);
+  CopyRows(precalc_tables.Multiply(0), TRendererPrecalcData.precalc32_r);
+  CopyRows(precalc_tables.Multiply(1), TRendererPrecalcData.precalc32_g);
+  CopyRows(precalc_tables.Multiply(2), TRendererPrecalcData.precalc32_b);
   CopyRows(precalc_tables.Fog(0), precalc_fog_r);
   CopyRows(precalc_tables.Fog(1), precalc_fog_g);
   CopyRows(precalc_tables.Fog(2), precalc_fog_b);
@@ -215,9 +219,9 @@ var
 begin
   for LI := 0 to 255 do
   begin
-    memfree(pointer(precalc32_r[LI]), 256 * SizeOf(Integer));
-    memfree(pointer(precalc32_g[LI]), 256 * SizeOf(Integer));
-    memfree(pointer(precalc32_b[LI]), 256 * SizeOf(Integer));
+    memfree(pointer(TRendererPrecalcData.precalc32_r[LI]), 256 * SizeOf(Integer));
+    memfree(pointer(TRendererPrecalcData.precalc32_g[LI]), 256 * SizeOf(Integer));
+    memfree(pointer(TRendererPrecalcData.precalc32_b[LI]), 256 * SizeOf(Integer));
     memfree(pointer(precalc_fog_r[LI]), 256 * SizeOf(Integer));
     memfree(pointer(precalc_fog_g[LI]), 256 * SizeOf(Integer));
     memfree(pointer(precalc_fog_b[LI]), 256 * SizeOf(Integer));
@@ -244,9 +248,9 @@ begin
   end
   else
   begin
-    ATr := precalc32_r[LLf];
-    ATg := precalc32_g[LLf];
-    ATb := precalc32_b[LLf];
+    ATr := TRendererPrecalcData.precalc32_r[LLf];
+    ATg := TRendererPrecalcData.precalc32_g[LLf];
+    ATb := TRendererPrecalcData.precalc32_b[LLf];
   end;
 end;
 

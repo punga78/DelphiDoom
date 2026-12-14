@@ -1522,13 +1522,13 @@ begin
   //  a flat. The data is in the WAD only because
   //  we look for an actual index, instead of simply
   //  setting one.
-  skyflatnum := R_FlatNumForName(SKYFLATNAME);
+  TRendererSky.skyflatnum := R_FlatNumForName(SKYFLATNAME);
 
   if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.skytexture <> '') then
   begin
-    skytexture := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
-    if skytexture < 0 then
-      skytexture := R_TextureNumForName('SKY1');
+    TRendererSky.skytexture := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture));
+    if TRendererSky.skytexture < 0 then
+      TRendererSky.skytexture := R_TextureNumForName('SKY1');
   end
   else
   begin
@@ -1539,30 +1539,30 @@ begin
        (gamemission = pack_plutonia) then
     begin
       if TGameSession.GameMap < 12 then
-        skytexture := R_CheckTextureNumForName('SKY1')
+        TRendererSky.skytexture := R_CheckTextureNumForName('SKY1')
       else if TGameSession.GameMap < 21 then
-        skytexture := R_CheckTextureNumForName('SKY2')
+        TRendererSky.skytexture := R_CheckTextureNumForName('SKY2')
       else
-        skytexture := R_CheckTextureNumForName('SKY3');
+        TRendererSky.skytexture := R_CheckTextureNumForName('SKY3');
     end
     else
     begin
       if TGameSession.GameEpisode < 5 then
       begin
-        skytexture := R_CheckTextureNumForName('SKY' + Chr(Ord('0') + TGameSession.GameEpisode));
-        if skytexture < 0 then
-          skytexture := R_TextureNumForName('SKY1');
+        TRendererSky.skytexture := R_CheckTextureNumForName('SKY' + Chr(Ord('0') + TGameSession.GameEpisode));
+        if TRendererSky.skytexture < 0 then
+          TRendererSky.skytexture := R_TextureNumForName('SKY1');
       end
       else
-        skytexture := R_TextureNumForName('SKY1');
+        TRendererSky.skytexture := R_TextureNumForName('SKY1');
     end;
   end;
-  skytexture1 := skytexture;
-  skytexture2 := -1;
+  TRendererSky.skytexture1 := TRendererSky.skytexture;
+  TRendererSky.skytexture2 := -1;
   if (Assigned(TGameSession.GameMapInfo)) and (TGameSession.GameMapInfo.skytexture2 <> '') then
-    skytexture2 := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
-  if skytexture2 < 0 then
-    skytexture2 := skytexture;
+    TRendererSky.skytexture2 := R_TextureNumForName(string(TGameSession.GameMapInfo.skytexture2));
+  if TRendererSky.skytexture2 < 0 then
+    TRendererSky.skytexture2 := TRendererSky.skytexture;
 
   if wipegamestate = Ord(GS_LEVEL) then
     wipegamestate := -1;  // force a wipe
@@ -2417,7 +2417,7 @@ begin
   if Assigned(game_loadgameextension) then
     game_loadgameextension(savename);
 
-  if setsizeneeded then
+  if TRendererMain.setsizeneeded then
     TRendererMain.R_ExecuteSetViewSize;
 
   TLevelInfoRoutines.P_LevelInfoChangeMusic;

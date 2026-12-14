@@ -102,13 +102,13 @@ begin
     lighttexture.textype := GLDT_LIGHT;
     glGenTextures(1, @lighttexture.glTexID[Ord(CR_DEFAULT)]);
     glBindTexture(GL_TEXTURE_2D, lighttexture.glTexID[Ord(CR_DEFAULT)]);
-    if not Assigned(lightboost) then
+    if not Assigned(TRendererLightsState.lightboost) then
       TRendererLights.R_InitLightBoost;
     LBuffer := malloc(lighttexture.buffer_size);
     // JVAL: Translate lightboost to texture
     for LI := 0 to LIGHTBOOSTSIZE * LIGHTBOOSTSIZE - 1 do
     begin
-      LC := (lightboost[LI] - FRACUNIT) shr 8;
+      LC := (TRendererLightsState.lightboost[LI] - FRACUNIT) shr 8;
       LBuffer[LI] := LC + LC shl 8 + LC shl 16 + LC shl 24;
     end;
     if use_mipmapping then

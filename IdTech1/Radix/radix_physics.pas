@@ -375,7 +375,7 @@ begin
     LRadixsector := RX_InRadixSector(LSec);
     LImpact := TRadixCraftImpactRules.PlaneHit(LLast.planehittics,
       LOnfloor, TMobjBaseRoutines.P_GetThingFloorType(LPmo) = FLOOR_SOLID,
-      LOnceiling, flats[LSec.ceilingpic].terraintype = FLOOR_SOLID,
+      LOnceiling, TRendererData.flats[LSec.ceilingpic].terraintype = FLOOR_SOLID,
       false, LRadixsector, LVelz);
     if LImpact.Hit then
     begin

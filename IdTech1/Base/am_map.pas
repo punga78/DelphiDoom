@@ -965,7 +965,7 @@ begin
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   if Assigned(maplump) and (maplumpsize > 0) then
 {$ELSE}
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
 {$ENDIF}
   begin
 {$IF DEFINED(HERETIC)}
@@ -996,7 +996,7 @@ begin
   else
 {$IF DEFINED(HERETIC) OR DEFINED(HEXEN)}
   begin
-    if videomode = vm32bit then
+    if TRendererHires.videomode = vm32bit then
     begin
       LC := videopal[AColor];
       LDest := @fb32[0];
@@ -1058,11 +1058,11 @@ begin
   LTarget.Width := f_w;
   // JVAL Clip line if in overlay mode
   LTarget.Clipped := amstate = am_overlay;
-  LTarget.ClipLeft := viewwindowx;
-  LTarget.ClipTop := viewwindowy;
-  LTarget.ClipRight := viewwindowx + viewwidth;
-  LTarget.ClipBottom := viewwindowy + viewheight;
-  if videomode = vm32bit then
+  LTarget.ClipLeft := TRendererDraw.viewwindowx;
+  LTarget.ClipTop := TRendererDraw.viewwindowy;
+  LTarget.ClipRight := TRendererDraw.viewwindowx + TRendererDraw.viewwidth;
+  LTarget.ClipBottom := TRendererDraw.viewwindowy + TRendererDraw.viewheight;
+  if TRendererHires.videomode = vm32bit then
   begin
     LTarget.Pixels := fb32;
     TAutomapLineRasterizer.Draw32(LTarget, AFl^, videopal[AColor]);
@@ -1502,7 +1502,7 @@ end;
 class procedure TAutomapRoutines.AM_drawCrosshair(AColor: integer);
 begin
 {$IFNDEF OPENGL}
-  if videomode = vm32bit then
+  if TRendererHires.videomode = vm32bit then
     fb32[(f_w * (f_h div 2)) + (f_w div 2)] := videopal[AColor] // single point for now
   else
     fb[(f_w * (f_h div 2)) + (f_w div 2)] := AColor; // single point for now

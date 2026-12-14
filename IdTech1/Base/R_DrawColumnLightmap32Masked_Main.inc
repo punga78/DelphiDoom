@@ -1,4 +1,4 @@
-  destb := @((ylookupl[yl]^)[columnofs[x]]);
+  destb := @((TRendererDraw.ylookupl[yl]^)[TRendererDraw.columnofs[x]]);
   pitch := SCREENWIDTH * SizeOf(LongWord);
   for y := yl to yh do
   begin

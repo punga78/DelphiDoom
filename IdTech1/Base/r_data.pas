@@ -53,15 +53,6 @@ uses
   DelphiDoom.Engine.Renderer.Rules.Intf;
 
 // Retrieve column data for span blitting.
-{$IFNDEF OPENGL}
-
-{$ENDIF}
-
-{$IFNDEF OPENGL}
-{$ENDIF}
-
-{$IFNDEF OPENGL}
-{$ENDIF}
 
 //==============================================================================
 // R_InitData
@@ -141,40 +132,6 @@ function R_NameForSideTexture(const ASide: SmallInt): char8_t;
 function R_TextureNumForName(const AName: string): integer;
 
 var
-// for global animation
-  texturetranslation: PIntegerArray;
-
-// needed for texture pegging
-  textureheight: Pfixed_tArray;
-// JVAL: 20200112 - For tall textures
-  texturecolumnheight: PIntegerArray;
-  texturecolumnheightfrac: PIntegerArray;
-  texturecompositesize: PIntegerArray;
-
-  firstspritelump: integer;
-  lastspritelump: integer;
-
-// needed for pre rendering
-  spritewidth: Pfixed_tArray;
-  spriteoffset: Pfixed_tArray;
-  spritetopoffset: Pfixed_tArray;
-  spritepresent: PBooleanArray;
-
-{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
-  def_colormaps: PByteArray;
-{$ENDIF}
-  fog_colormaps: PByteArray;  // JVAL: Mars fog sectors
-  colormaps: PByteArray;
-  colormaps32: PLongWordArray;
-  fog_colormaps32: PLongWordArray;  // JVAL: Mars fog sectors
-{$IFDEF DOOM}
-  inversecolormap32: array[0..255] of LongWord;
-{$ENDIF}
-
-var
-  firstflat: integer;
-  lastflat: integer;
-  numflats: integer;
   maxvisplane: integer = -1;
 
 //==============================================================================
@@ -185,16 +142,12 @@ var
 procedure R_SetupLevel;
 
 var
-  numtextures: integer;
-  textures: Ptexture_tPArray;
-  flats: PflatPArray;
 {$IF DEFINED(HERETIC)}
   aprox_black: byte = 254;
   aprox_red: byte = 160;
 {$ELSEIF DEFINED(HEXEN)}
   aprox_black: byte = 186;
   aprox_red: byte = 181;
-  LevelUseFog: boolean;
   fogmaplump: integer = -1;
   colormaplump: integer = -1;
 
@@ -215,6 +168,43 @@ type
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererData = class sealed
+  public
+    class var
+      // for global animation
+      texturetranslation: PIntegerArray;
+      // needed for texture pegging
+      textureheight: Pfixed_tArray;
+      // JVAL: 20200112 - For tall textures
+      texturecolumnheight: PIntegerArray;
+      texturecolumnheightfrac: PIntegerArray;
+      texturecompositesize: PIntegerArray;
+      firstspritelump: integer;
+      lastspritelump: integer;
+      // needed for pre rendering
+      spritewidth: Pfixed_tArray;
+      spriteoffset: Pfixed_tArray;
+      spritetopoffset: Pfixed_tArray;
+      spritepresent: PBooleanArray;
+{$IF NOT (DEFINED(HERETIC) OR DEFINED(HEXEN))}
+      def_colormaps: PByteArray;
+{$ENDIF}
+      fog_colormaps: PByteArray;  // JVAL: Mars fog sectors
+      colormaps: PByteArray;
+      colormaps32: PLongWordArray;
+      fog_colormaps32: PLongWordArray;  // JVAL: Mars fog sectors
+{$IFDEF DOOM}
+      inversecolormap32: array[0..255] of LongWord;
+{$ENDIF}
+      firstflat: integer;
+      lastflat: integer;
+      numflats: integer;
+      numtextures: integer;
+      textures: Ptexture_tPArray;
+      flats: PflatPArray;
+{$IF DEFINED(HERETIC)}
+{$ELSEIF DEFINED(HEXEN)}
+      LevelUseFog: boolean;
+{$ENDIF}
   public
 {$IFNDEF OPENGL}
     //==============================================================================
@@ -378,6 +368,14 @@ uses
   w_sprite,
   z_zone;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererDataState = class sealed
+  public
+    class var
+      renderer_profile: TRendererProfile;
+  end;
+
 var
   voxel_sprites: IEngineVoxelSprites = nil;
   color_matcher: IColorMatcher = nil;
@@ -394,7 +392,6 @@ var
   lump_ranges: IRendererLumpRanges = nil;
   sprite_table_builder: IRendererSpriteTableBuilder = nil;
   precache_planner: IRendererPrecachePlanner = nil;
-  renderer_profile: TRendererProfile;
   game_rules: IRendererGameRules = nil;
   // the last index found for a name of a flat or of a texture (one table for both, as the
   // old global hash of m_hash): every answer is checked against flats[] or textures[]
@@ -504,7 +501,7 @@ class procedure TRendererData.R_ConfigurePrecache(const APlanner: IRendererPreca
   const AProfile: TRendererProfile);
 begin
   precache_planner := APlanner;
-  renderer_profile := AProfile;
+  TRendererDataState.renderer_profile := AProfile;
 end;
 
 //==============================================================================
@@ -516,7 +513,7 @@ class function TRendererData.R_RendererProfile: TRendererProfile;
 begin
   if not Assigned(precache_planner) then
     I_Error('R_RendererProfile(): R_ConfigurePrecache() was not called');
-  Result := renderer_profile;
+  Result := TRendererDataState.renderer_profile;
 end;
 
 //==============================================================================
@@ -814,7 +811,7 @@ begin
   LOffset := texturecolumnofs[ATexture][AColumn];
 
 // JVAL: 20200112 - For tall textures
-  dc_height := texturecolumnheight[ATexture];
+  TRendererTallColumnDrawers.dc_height := texturecolumnheight[ATexture];
 
   if LLump = -2 then
   begin
@@ -846,10 +843,10 @@ class procedure TRendererData.R_GetDSs(const AFlat: integer);
 var
   LLump: integer;
 begin
-  if videomode = vm8bit then
+  if TRendererHires.videomode = vm8bit then
   begin
     LLump := R_GetLumpForFlat(AFlat);
-    ds_source := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
+    TRendererSpanDrawers.ds_source := TWadRoutines.W_CacheLumpNum(LLump, PU_STATIC);
     ds_scale := TRendererCacheFlats.R_FlatScaleFromSize(AFlat, TWadRoutines.W_LumpLength(LLump));
     ds_size := flats[flats[AFlat].translation].size;
   end
@@ -877,8 +874,8 @@ end;
 //==============================================================================
 class procedure TRendererData.R_GetDCs(const ATexture: integer; const AColumn: integer);
 begin
-  if videomode = vm8bit then
-    dc_source := TRendererData.R_GetColumn(ATexture, AColumn)
+  if TRendererHires.videomode = vm8bit then
+    TRendererColumnDrawers.dc_source := TRendererData.R_GetColumn(ATexture, AColumn)
   else
     TRendererCacheWalls.R_ReadDC32Cache(ATexture, AColumn);
 end;
@@ -1673,7 +1670,7 @@ begin
       // the name of a custom colormap is not missing
       if not R_GameRules.IsColormapName(AName) then
         I_Warning('R_SafeTextureNumForName(): %s not found.'#13#10, [AName]);
-      result := renderer_profile.MissingTexture;
+      result := TRendererDataState.renderer_profile.MissingTexture;
     end;
   end;
 end;
@@ -1709,7 +1706,7 @@ begin
   if ASide >= numtextures then
     exit;
 
-  if (ASide > 0) or not renderer_profile.CustomColormapsOnSides then
+  if (ASide > 0) or not TRendererDataState.renderer_profile.CustomColormapsOnSides then
   begin
     Result := textures[ASide].name;
     Exit;
@@ -1753,7 +1750,7 @@ begin
   // What the level uses is decided by TRendererPrecachePlanner; here the numbers are collected.
   LPlaninput.FlatCount := numflats;
   LPlaninput.TextureCount := numtextures;
-  LPlaninput.SpriteCount := numspritespresent;
+  LPlaninput.SpriteCount := TRendererThings.numspritespresent;
 
   SetLength(LPlaninput.SectorFlats, numsectors * 2);
   for LIndex := 0 to numsectors - 1 do
@@ -1832,8 +1829,8 @@ begin
 
   printf(' Precaching textures'#13#10);
 {$IFNDEF OPENGL}
-  dc_mod := 0;
-  dc_texturemod := 0;
+  TRendererColumnDrawers.dc_mod := 0;
+  TRendererColumnDrawers.dc_texturemod := 0;
 {$ENDIF}
   for LIndex := 0 to numtextures - 1 do
   begin
@@ -1860,13 +1857,13 @@ begin
   LAllocmemory := TDelphiRoutines.GetAllocMemSize;
 
   printf(' Precaching sprites'#13#10);
-  for LIndex := 0 to numspritespresent - 1 do
+  for LIndex := 0 to TRendererThings.numspritespresent - 1 do
   begin
     if LPlan.SpritePresent[LIndex] then
     begin
-      for LSecond := 0 to sprites[LIndex].numframes - 1 do
+      for LSecond := 0 to TRendererThings.sprites[LIndex].numframes - 1 do
       begin
-        LFrame := @sprites[LIndex].spriteframes[LSecond];
+        LFrame := @TRendererThings.sprites[LIndex].spriteframes[LSecond];
         for LThird := 0 to 7 do
         begin
           LLump := firstspritelump + LFrame.lump[LThird];
@@ -1893,8 +1890,8 @@ begin
   maxvisplane3d := -1;  // JVAL: 3d Floors
   maxvisslope := -1;  // JVAL: Slopes
 {$ENDIF}
-  max_ds_p := -1;
-  maxvissprite := -1;
+  TRendererBsp.max_ds_p := -1;
+  TRendererThings.maxvissprite := -1;
 end;
 
 end.

@@ -117,13 +117,13 @@ begin
 {$IFNDEF OPENGL}
   for LI := APl.minx - 1 to APl.maxx + 1 do
   begin
-    if APl.top[LI] > viewheight then
+    if APl.top[LI] > TRendererDraw.viewheight then
       if APl.top[LI] <> VISEND then
       begin
         I_Warning('R_DebugCheckVisPlane(): Invalid visplane'#13#10);
         exit;
       end;
-    if APl.bottom[LI] > viewheight then
+    if APl.bottom[LI] > TRendererDraw.viewheight then
       if APl.bottom[LI] <> VISEND then
       begin
         I_Warning('R_DebugCheckVisPlane(): Invalid visplane'#13#10);
@@ -148,14 +148,14 @@ begin
     exit;
   end;
 
-  if AA2 >= viewwidth then
+  if AA2 >= TRendererDraw.viewwidth then
   begin
     I_Warning('R_CheckClipTable(): Invalid cliptable'#13#10);
     exit;
   end;
 
   for LI := AA1 to AA2 do
-    if ATbl[LI] > viewheight then
+    if ATbl[LI] > TRendererDraw.viewheight then
     begin
       I_Warning('R_CheckClipTable(): Invalid cliptable'#13#10);
       exit;
@@ -169,7 +169,7 @@ end;
 //==============================================================================
 class procedure TRendererDebug.R_CheckClipItem(const AX: PSmallInt);
 begin
-  if AX^ > viewheight then
+  if AX^ > TRendererDraw.viewheight then
     I_Warning('R_CheckClipItem(): Invalid clipitem'#13#10);
 end;
 

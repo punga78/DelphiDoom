@@ -91,13 +91,13 @@ begin
     if TGameSession.Players[displayplayer].fixedcolormap = 0 then
     begin
 {$IFDEF DOOM_OR_STRIFE}
-      if customcolormap <> nil then
+      if TRendererColormapsState.customcolormap <> nil then
       begin
-        glFogf(GL_FOG_DENSITY, customcolormap.fog_density * fog_density / 1000.0);
+        glFogf(GL_FOG_DENSITY, TRendererColormapsState.customcolormap.fog_density * fog_density / 1000.0);
 
-        FogColor[0] := customcolormap.fog_r;
-        FogColor[1] := customcolormap.fog_g;
-        FogColor[2] := customcolormap.fog_b;
+        FogColor[0] := TRendererColormapsState.customcolormap.fog_r;
+        FogColor[1] := TRendererColormapsState.customcolormap.fog_g;
+        FogColor[2] := TRendererColormapsState.customcolormap.fog_b;
         FogColor[3] := 0.0;
       end
       else
@@ -124,7 +124,7 @@ begin
 {$ENDIF}
 {$IFDEF HEXEN}
       glFogf(GL_FOG_DENSITY, fog_density / 1000.0);
-      if LevelUseFog then
+      if TRendererData.LevelUseFog then
       begin
         FogColor[0] := 1.0;
         FogColor[1] := 1.0;
@@ -159,11 +159,11 @@ begin
       glFogf(GL_FOG_DENSITY, white_fog_density / 1000.0);
 
 {$IFDEF DOOM_OR_STRIFE}
-      if customcolormap <> nil then
+      if TRendererColormapsState.customcolormap <> nil then
       begin
-        FogColor[0] := (customcolormap.fog_r + 1.0) / 2.0;
-        FogColor[1] := (customcolormap.fog_g + 1.0) / 2.0;
-        FogColor[2] := (customcolormap.fog_b + 1.0) / 2.0;
+        FogColor[0] := (TRendererColormapsState.customcolormap.fog_r + 1.0) / 2.0;
+        FogColor[1] := (TRendererColormapsState.customcolormap.fog_g + 1.0) / 2.0;
+        FogColor[2] := (TRendererColormapsState.customcolormap.fog_b + 1.0) / 2.0;
         FogColor[3] := 0.0;
       end
       else
@@ -201,8 +201,8 @@ begin
   fog_density := 100;
   use_white_fog := True;
   white_fog_density := 200;
-  customcolormap := nil;
-  LevelUseFog := False;
+  TRendererColormapsState.customcolormap := nil;
+  TRendererData.LevelUseFog := False;
   GColormaps[0].fog_r := 0.25;
   GColormaps[0].fog_g := 0.5;
   GColormaps[0].fog_b := 0.75;
@@ -215,7 +215,7 @@ end;
 
 procedure TTestOpenGlSceneFog.TearDown;
 begin
-  customcolormap := nil;
+  TRendererColormapsState.customcolormap := nil;
   FFakeGl.Restore;
   FreeAndNil(FFakeGl);
 end;
@@ -239,10 +239,10 @@ begin
   fog_density := Densities[ADensityIndex];
   white_fog_density := Densities[2 - ADensityIndex] + 7;
   if AWithCustomColormap then
-    customcolormap := @GColormaps[ADensityIndex mod 2]
+    TRendererColormapsState.customcolormap := @GColormaps[ADensityIndex mod 2]
   else
-    customcolormap := nil;
-  LevelUseFog := ALevelFog;
+    TRendererColormapsState.customcolormap := nil;
+  TRendererData.LevelUseFog := ALevelFog;
 end;
 
 procedure TTestOpenGlSceneFog.CompareAll(const AOld, ANew: TProc; const AWhite: Boolean);
@@ -458,7 +458,7 @@ begin
     LLines.Free;
   end;
 {$IFDEF HEXEN}
-  LevelUseFog := False;
+  TRendererData.LevelUseFog := False;
   LLines := Run(procedure
     begin
       TEngineGlSceneFog.Start

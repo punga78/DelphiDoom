@@ -149,7 +149,7 @@ begin
   // JVAL
   // Draw light effects (only if not invulnerability)
   if uselightboost then
-    if not lightdeflumppresent then
+    if not TRendererDynLights.lightdeflumppresent then
       if TGameSession.Players[displayplayer].fixedcolormap <> 32 then
       // JVAL: Use old color effects only if LIGHTDEF lump not found
         if ASprite.flags and GLS_LIGHT <> 0 then

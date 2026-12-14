@@ -92,9 +92,9 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_yl - centery;
+  xx := min_yl - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -554,9 +554,9 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_yl - centery;
+  xx := min_yl - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -976,9 +976,9 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_yl - centery;
+  xx := min_yl - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -1356,9 +1356,9 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_yl - centery;
+  xx := min_yl - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -1691,9 +1691,9 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_yl - centery;
+  xx := min_yl - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -1983,9 +1983,9 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_yl - centery;
+  xx := min_yl - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -2298,9 +2298,9 @@ begin
   mod_height := AWalls.dc_height;
 {$ENDIF}
   w := @AWalls.walls[0];
-  dest := @((ylookup[min_yl]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_yl]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_yl - centery;
+  xx := min_yl - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;
@@ -2520,9 +2520,9 @@ begin
 {$IFDEF WALL8_TC}
   mod_height := AWalls.dc_height;
 {$ENDIF}
-  dest := @((ylookup[min_y]^)[columnofs[w.dc_x]]);
+  dest := @((TRendererDraw.ylookup[min_y]^)[TRendererDraw.columnofs[w.dc_x]]);
 
-  xx := min_y - centery;
+  xx := min_y - TRendererMain.centery;
 
   fracstep1 := w.dc_iscale;
   frac1 := w.dc_texturemid + xx * fracstep1;

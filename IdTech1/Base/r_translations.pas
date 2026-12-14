@@ -105,11 +105,18 @@ uses
   DelphiDoom.Palette.Types,
   DelphiDoom.Palette.TranslationBlood;
 
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererTranslationsData = class sealed
+  public
+    class var
+      // the table of each slot of translation_names: the first ones are the color regions
+      translation_tables: TList;
+  end;
+
 var
   translation_names: ITranslationNames = nil;
   translation_pakfiles: IPakFileSystem = nil;
-  // the table of each slot of translation_names: the first ones are the color regions
-  translation_tables: TList = nil;
 
 procedure R_InitTranslations;
 begin
@@ -154,9 +161,9 @@ begin
   if not Assigned(translation_names) then
     I_Error('R_InitTranslations(): the translation names are not configured (ComposeEngine was not called)');
 
-  translation_tables := TList.Create;
+  TRendererTranslationsData.translation_tables := TList.Create;
   for LI := 0 to REGION_COUNT - 1 do
-    translation_tables.Add(colorregions[LI]);
+    TRendererTranslationsData.translation_tables.Add(TRendererDraw.colorregions[LI]);
 end;
 
 //==============================================================================
@@ -166,8 +173,8 @@ end;
 //==============================================================================
 class procedure TRendererTranslations.R_ShutDownTranslations;
 begin
-  translation_tables.Free;
-  translation_tables := nil;
+  TRendererTranslationsData.translation_tables.Free;
+  TRendererTranslationsData.translation_tables := nil;
 end;
 
 //==============================================================================
@@ -243,7 +250,7 @@ begin
   LSlot := translation_names.FindSlot(AName, LKey);
   if LSlot >= 0 then
   begin
-    Result := Ptranslationtable_t(translation_tables[LSlot]);
+    Result := Ptranslationtable_t(TRendererTranslationsData.translation_tables[LSlot]);
     Exit;
   end;
 
@@ -257,9 +264,9 @@ begin
   if Assigned(Result) then
   begin
     LSlot := translation_names.AddSlot(LKey);
-    while translation_tables.Count <= LSlot do
-      translation_tables.Add(nil);
-    translation_tables[LSlot] := Result;
+    while TRendererTranslationsData.translation_tables.Count <= LSlot do
+      TRendererTranslationsData.translation_tables.Add(nil);
+    TRendererTranslationsData.translation_tables[LSlot] := Result;
   end;
 end;
 

@@ -209,7 +209,7 @@ begin
           if LSide >= 0 then
             if LSide < numsides then
             begin
-              skytexture := sides[LSide].toptexture;
+              TRendererSky.skytexture := sides[LSide].toptexture;
               Exit;
             end;
         end;

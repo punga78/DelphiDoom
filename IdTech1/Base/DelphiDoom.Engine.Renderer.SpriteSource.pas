@@ -45,17 +45,17 @@ uses
 
 function TEngineRendererSpriteSource.FirstLump: Integer;
 begin
-  Result := firstspritelump;
+  Result := TRendererData.firstspritelump;
 end;
 
 function TEngineRendererSpriteSource.LastLump: Integer;
 begin
-  Result := lastspritelump;
+  Result := TRendererData.lastspritelump;
 end;
 
 function TEngineRendererSpriteSource.IsPresent(ALump: Integer): Boolean;
 begin
-  Result := spritepresent[ALump - firstspritelump];
+  Result := TRendererData.spritepresent[ALump - TRendererData.firstspritelump];
 end;
 
 function TEngineRendererSpriteSource.LumpName(ALump: Integer): TRendererLumpName;

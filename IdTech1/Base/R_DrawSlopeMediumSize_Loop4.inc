@@ -64,7 +64,7 @@
 
     // Lookup pixel from flat texture tile,
     //  re-index using light/colormap.
-    PByteArray(dest)[0] := ds_colormap[ds_source[spot]];
+    PByteArray(dest)[0] := TRendererSpanDrawers.ds_colormap[TRendererSpanDrawers.ds_source[spot]];
 
     // Next step in u,v.
     xfrac := xfrac + xstep;
@@ -136,7 +136,7 @@
 
     // Lookup pixel from flat texture tile,
     //  re-index using light/colormap.
-    PByteArray(dest)[1] := ds_colormap[ds_source[spot]];
+    PByteArray(dest)[1] := TRendererSpanDrawers.ds_colormap[TRendererSpanDrawers.ds_source[spot]];
 
     // Next step in u,v.
     xfrac := xfrac + xstep;
@@ -208,7 +208,7 @@
 
     // Lookup pixel from flat texture tile,
     //  re-index using light/colormap.
-    PByteArray(dest)[2] := ds_colormap[ds_source[spot]];
+    PByteArray(dest)[2] := TRendererSpanDrawers.ds_colormap[TRendererSpanDrawers.ds_source[spot]];
 
     // Next step in u,v.
     xfrac := xfrac + xstep;
@@ -280,7 +280,7 @@
 
     // Lookup pixel from flat texture tile,
     //  re-index using light/colormap.
-    PByteArray(dest)[3] := ds_colormap[ds_source[spot]];
+    PByteArray(dest)[3] := TRendererSpanDrawers.ds_colormap[TRendererSpanDrawers.ds_source[spot]];
 
     // Next step in u,v.
     xfrac := xfrac + xstep;

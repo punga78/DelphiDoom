@@ -11,9 +11,14 @@ unit r_data;
 
 interface
 
-var
-  LevelUseFog: boolean = False;
-  firstspritelump: integer = 0;
+type
+  /// <summary>Global state of the unit (issue #266, wave 8)</summary>
+  TRendererData = class sealed
+  public
+    class var
+      LevelUseFog: boolean;
+      firstspritelump: integer;
+  end;
 
 implementation
 

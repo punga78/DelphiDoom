@@ -233,7 +233,7 @@ begin
     begin
       LNextFrame := FindNextFrame(ASprite.mo, LInfo.modelidx);
       LModelItem.model.Draw(LInfo.startframe, LNextFrame,
-        1.0 - (ASprite.mo.tics - ticfrac / FRACUNIT) / ASprite.mo.state.tics);
+        1.0 - (ASprite.mo.tics - TRendererInterpolation.ticfrac / FRACUNIT) / ASprite.mo.state.tics);
     end;
   end
   else if gl_smoothmodelmovement and not isgamesuspended and
@@ -241,7 +241,7 @@ begin
   begin
     LNextFrame := FindNextFrame(ASprite.mo, LInfo.modelidx);
     LModelItem.model.Draw(LInfo.startframe, LNextFrame,
-      1.0 - (ASprite.mo.tics - ticfrac / FRACUNIT) / ASprite.mo.state.tics);
+      1.0 - (ASprite.mo.tics - TRendererInterpolation.ticfrac / FRACUNIT) / ASprite.mo.state.tics);
   end
   else
     LModelItem.model.DrawSimple(LInfo.startframe);
@@ -275,7 +275,7 @@ begin
   // JVAL
   // Draw light effects (only if not invulnerability)
   if uselightboost then
-    if not lightdeflumppresent then
+    if not TRendererDynLights.lightdeflumppresent then
       if TGameSession.Players[displayplayer].fixedcolormap <> 32 then
       // JVAL: Use old color effects only if LIGHTDEF lump not found
         if ASprite.flags and GLS_LIGHT <> 0 then

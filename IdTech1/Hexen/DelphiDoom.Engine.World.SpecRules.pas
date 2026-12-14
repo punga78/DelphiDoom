@@ -1066,7 +1066,7 @@ begin
     end;
   end;
 
-  curripple := @r_defripple[TTickState.LevelTime and 31];
+  TRendererRipple.curripple := @TRendererRipple.r_defripple[TTickState.LevelTime and 31];
 
 end;
 

@@ -113,8 +113,8 @@ begin
   SetLength(Result, LCount + 2);
   for LIndex := 0 to LCount - 1 do
     Result[LIndex] := animatedtextureslist[LIndex];
-  Result[LCount] := skytexture;
-  Result[LCount + 1] := Sky2Texture;
+  Result[LCount] := TRendererSky.skytexture;
+  Result[LCount + 1] := TRendererSky.Sky2Texture;
 end;
 
 procedure THexenRendererRules.InitFuzzTable;
@@ -136,14 +136,14 @@ begin
   if (localQuakeHappening[TPlayerArtifactRoutines.P_GetPlayerNum(APlayer)] <> 0) and not TGameSession.Paused then
   begin
     LIntensity := localQuakeHappening[displayplayer];
-    viewx := viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
-    viewy := viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
+    TRendererMain.viewx := TRendererMain.viewx + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
+    TRendererMain.viewy := TRendererMain.viewy + ((TEngineRandomRoutines.P_RandomFromSeed(TGameSession.GameTic + 1) mod (LIntensity * 4)) - LIntensity * 2) * FRACUNIT;
   end;
 end;
 
 procedure THexenRendererRules.SetupSkyTop(const APlayer: Pplayer_t);
 begin
-  skytopy := MAXLOOKDIR - APlayer.lookdir;
+  TRendererMain.skytopy := MAXLOOKDIR - APlayer.lookdir;
 end;
 
 end.
