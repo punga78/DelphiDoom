@@ -20,7 +20,8 @@ unit DelphiDoom.EngineSystem.WindowsCrashLogger;
 interface
 
 uses
-  Winapi.Windows;
+  // Types is here for TCrashSnapshot64, in the signature of a private method
+  Winapi.Windows, DelphiDoom.EngineSystem.Types;
 
 type
   /// <summary>What the unhandled exception filter receives (EXCEPTION_POINTERS)</summary>
@@ -54,7 +55,7 @@ type
 implementation
 
 uses
-  DelphiDoom.EngineSystem.Types, DelphiDoom.EngineSystem.Intf, DelphiDoom.EngineSystem.FileCrashSink,
+  DelphiDoom.EngineSystem.Intf, DelphiDoom.EngineSystem.FileCrashSink,
 {$IFDEF CPUX86}
   DelphiDoom.EngineSystem.CrashReportWriter, DelphiDoom.EngineSystem.WindowsCrashMemory;
 {$ELSE}
