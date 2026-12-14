@@ -60,13 +60,19 @@ type
     procedure DovrebbeEseguireDestroyAllaRimozione;
     [Test]
     procedure NonDovrebbeEseguireDestroyAllaChiusuraDellaMappa;
+    [Test]
+    procedure DovrebbeAspettareCheIlPostoSiLiberiPrimaDiDiventareSolido;
+    [Test]
+    procedure DovrebbeLeggereEScrivereLeChiaviConGliEventiDellEntita;
+    [Test]
+    procedure DovrebbeRispondereAgliEventiDellaAI;
   end;
 
 implementation
 
 uses
   System.IOUtils, DelphiDoom.Decl.Factory, DelphiDoom.Decl.Source.Memory, DelphiDoom.DoomScript.Types,
-  DelphiDoom.D3Game.Entity, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
+  DelphiDoom.D3Game.Entity, DelphiDoom.Collision.Types, DelphiDoom.Tests.Shared.Files, DelphiDoom.Tests.D3Game.MapRig,
   DelphiDoom.Tests.D3Game.SyntheticData;
 
 const
@@ -138,13 +144,62 @@ const
     '  getEnemy();'#10 +
     '  getEnemy();'#10 +
     '  while( 1 ) { sys.waitFrame(); }'#10 +
+    '}'#10 +
+    'scriptEvent float canBecomeSolid();'#10 +
+    'scriptEvent void becomeSolid();'#10 +
+    'scriptEvent void stopMove();'#10 +
+    'scriptEvent void allowMovement( float flag );'#10 +
+    'scriptEvent void setBoneMod( float allow );'#10 +
+    'scriptEvent entity heardSound( float ignoreTeam );'#10 +
+    'scriptEvent entity randomPath();'#10 +
+    'scriptEvent void setKey( string key, string value );'#10 +
+    'scriptEvent string getKey( string key );'#10 +
+    'scriptEvent float getIntKey( string key );'#10 +
+    'scriptEvent float getFloatKey( string key );'#10 +
+    'scriptEvent vector getVectorKey( string key );'#10 +
+    'scriptEvent entity getEntityKey( string key );'#10 +
+    'scriptEvent string getName();'#10 +
+    'object shy { void init(); };'#10 +
+    'void shy::init() {'#10 +
+    '  while( !canBecomeSolid() ) { waitFrame(); }'#10 +
+    '  becomeSolid();'#10 +
+    '  sys.println( "solid now" );'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
+    '}'#10 +
+    'object keeper { boolean AI_MOVE_DONE; void init(); };'#10 +
+    'void keeper::init() {'#10 +
+    '  entity found;'#10 +
+    '  setKey( "greeting", "ciao" );'#10 +
+    '  setKey( "count", "7.5" );'#10 +
+    '  setKey( "friend", "walker1" );'#10 +
+    '  if ( getKey( "greeting" ) == "ciao" && getKey( "missing" ) == "" ) { sys.println( "key ok" ); }'#10 +
+    '  if ( getIntKey( "count" ) == 7 && getFloatKey( "count" ) == 7.5 ) { sys.println( "number ok" ); }'#10 +
+    '  if ( getVectorKey( "origin" ) == ''0 900 40'' ) { sys.println( "vector ok" ); }'#10 +
+    '  found = getEntityKey( "friend" );'#10 +
+    '  if ( found.getName() == "walker1" && !getEntityKey( "missing" ) ) { sys.println( "entity ok" ); }'#10 +
+    '  found = randomPath();'#10 +
+    '  if ( found.getName() == "corner1" ) { sys.println( "path ok" ); }'#10 +
+    '  if ( !heardSound( 1 ) ) { sys.println( "silence ok" ); }'#10 +
+    '  stopMove();'#10 +
+    '  if ( AI_MOVE_DONE ) { sys.println( "stop ok" ); }'#10 +
+    '  allowMovement( 0 );'#10 +
+    '  setBoneMod( 0 );'#10 +
+    '  while( 1 ) { waitFrame(); }'#10 +
     '}'#10;
   SDefinitions =
     'model test_cube {'#10 +
     '  mesh models/test/cube.md5mesh'#10 +
     '  anim idle models/test/cube.md5anim'#10 +
     '}'#10 +
-    'entityDef ai_thing { "spawnclass" "idAI" "model" "test_cube" "size" "16 16 64" "health" "20" }'#10;
+    'entityDef ai_thing { "spawnclass" "idAI" "model" "test_cube" "size" "16 16 64" "health" "20" }'#10 +
+    'entityDef corner { "spawnclass" "idPathCorner" }'#10;
+  // shy1 is hidden where ai1 stands; corner1 is the only target of keeper1
+  SExtraEntities =
+    '// entity 8'#10'{'#10'"classname" "ai_thing"'#10'"name" "shy1"'#10'"origin" "0 300 40"'#10 +
+    '"hide" "1"'#10'"scriptobject" "shy"'#10'}'#10 +
+    '// entity 9'#10'{'#10'"classname" "ai_thing"'#10'"name" "keeper1"'#10'"origin" "0 900 40"'#10 +
+    '"target" "corner1"'#10'"scriptobject" "keeper"'#10'}'#10 +
+    '// entity 10'#10'{'#10'"classname" "corner"'#10'"name" "corner1"'#10'"origin" "0 1200 40"'#10'}'#10;
   // at 16 ms a frame: far more than the 83 ms of the three frames of the cube
   ANIM_FRAMES = 30;
 
@@ -176,7 +231,7 @@ begin
   FFiles.SetFile('script/doom_main.script', TD3SyntheticData.DOOM_MAIN + SScript);
   FFiles.SetFile('maps/a.map', TD3MapRig.MapText(True) + MonsterText(3, 'ai1', 'monster') +
     MonsterText(4, 'ping1', 'pingpong') + MonsterText(5, 'broken1', 'broken') +
-    MonsterText(6, 'curious1', 'curious') + MonsterText(7, 'walker1', 'walker'));
+    MonsterText(6, 'curious1', 'curious') + MonsterText(7, 'walker1', 'walker') + SExtraEntities);
   SetDataFile('models/test/cube.md5mesh', 'cube.md5mesh');
   SetDataFile('models/test/cube.md5anim', 'cube.md5anim');
   FLog := TIdLibLogRecorder.Create;
@@ -334,6 +389,38 @@ begin
   Frames(3);
   FComposition.Loader.UnloadMap;
   Assert.AreEqual(0, Printed('destroy ran'), FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeAspettareCheIlPostoSiLiberiPrimaDiDiventareSolido;
+begin
+  Frames(5);
+  Assert.AreEqual(0, Printed('solid now'), 'ai1 occupa il posto');
+  AI('ai1').PostEventMS(FComposition.Game.GetEvents.Remove, 0);
+  Frames(3);
+  Assert.AreEqual(1, Printed('solid now'), FLog.Entries.Text);
+  Assert.AreEqual(CONTENTS_BODY, AI('shy1').GetPhysics.GetContents);
+  Assert.IsFalse(AI('shy1').ScriptFailed, FLog.Entries.Text);
+end;
+
+procedure TTestD3GameActorScript.DovrebbeLeggereEScrivereLeChiaviConGliEventiDellEntita;
+begin
+  Frames(3);
+  Assert.AreEqual(1, Printed('key ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('number ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('vector ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('entity ok'), FLog.Entries.Text);
+  Assert.AreEqual('ciao', string(AI('keeper1').SpawnArgs.GetString('greeting')));
+end;
+
+procedure TTestD3GameActorScript.DovrebbeRispondereAgliEventiDellaAI;
+begin
+  Frames(3);
+  Assert.AreEqual(1, Printed('path ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('silence ok'), FLog.Entries.Text);
+  Assert.AreEqual(1, Printed('stop ok'), FLog.Entries.Text);
+  Assert.IsFalse(AI('keeper1').AllowMovement);
+  Assert.IsFalse(AI('keeper1').AllowJointMod);
+  Assert.AreEqual(1, Printed('is not supported'), 'solo getEnemy: ' + FLog.Entries.Text);
 end;
 
 end.

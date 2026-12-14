@@ -487,3 +487,15 @@ Fatte nelle ondate 12a-14: `idMover`/`idDoor`/`idMover_Binary` (anche rotanti e 
 - **Parita': nessuna** (attesi ricavati a mano). Test `D3Game.ActorScript` (progetto `Tests.D3Host`), sul cubo md5. **Golden**: nessuna riga di `Tests\Data` deve cambiare. In `mars_city1` (non eseguita) cambiano numeri dei thread, sequenza casuale, avvisi (eventi non portati, script fermati) e durata della corsa.
 
 **Ondata 44**: gli eventi di thread di `idEntity` (`Event_WaitFrame`, `Event_Wait`, `Event_HasFunction`, `Event_CallFunction`), in `TD3EntityThreadEvents` (`Entity.ThreadEvents`, registrato dal composition root sul tipo `idEntity`). Dentro un metodo di un oggetto un `waitFrame()` nudo e' un evento **dell'entita'**, non di `sys`: senza il gestore rispondeva neutro, nessun ciclo aspettava e in `mars_city1` i 45 personaggi fermavano gli script con `runaway loop`. I test che usano solo `sys.waitFrame()` non lo vedono.
+
+**Ondata 45**: gli eventi di script che `mars_city1` trovava ancora senza gestore.
+
+| C++ | Pascal |
+|---|---|
+| `idEntity::Event_SetKey/GetKey/GetIntKey/GetFloatKey/GetVectorKey/GetEntityKey` | `TD3EntityKeyEvents` (`Entity.KeyEvents`, sul tipo `idEntity`) |
+| `idAI::Event_CanBecomeSolid`, `Event_BecomeSolid`, `Event_RandomPath`, `Event_StopMove`, `Event_HeardSound`, `Event_AllowMovement`, `setBoneMod` | `TD3AIEvents` (`AI.Events`); `TD3AI.CanBecomeSolid`, `BecomeSolid`, `StopMove`, `AllowMovement`, `AllowJointMod` |
+
+- `canBecomeSolid` serve agli script dei personaggi nascosti (`hide`, `trigger_anim`): senza rispondeva 0 e restavano in attesa per sempre.
+- `stopMove` scrive i soli flag di `StopMove` (`AI_MOVE_DONE`, `AI_FORWARD`, `AI_DEST_UNREACHABLE`, `AI_OBSTACLE_IN_PATH`, `AI_BLOCKED`): non c'e' uno stato di movimento. `allowMovement` e `setBoneMod` tengono il valore, che nulla legge (niente movimento ne' messa a fuoco degli occhi).
+- `heardSound` risponde sempre nessuno: niente avvisa le AI (`GetAlertEntity` non e' portato).
+- Test in `D3Game.ActorScript` (attesi ricavati a mano); **nessuna parita' col C++**.
