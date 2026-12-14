@@ -26,6 +26,9 @@ type
     FSource: INodesLumpSource;
     function ChecksumOf(ALabel: Integer; const AGlMapName: string): Cardinal;
     function MatchesAt(ALump: Integer; const AGlMapName: string; AChecksum: Cardinal): Boolean;
+    class function UpperAscii(const AText: string): string; static;
+    class function TrimControl(const AText: string): string; static;
+    class function ParseUnsigned(const AText: string): Cardinal; static;
   public
     constructor Create(const ASource: INodesLumpSource);
     function FindGlMapLump(AMapLump: Integer): Integer;
@@ -48,7 +51,7 @@ const
   // what glBSP writes in the label of a map with a long name (the old code looked for MAPNAME only)
   KEY_LEVEL = 'LEVEL';
 
-function UpperAscii(const AText: string): string;
+class function TNodesGlMapFinder.UpperAscii(const AText: string): string;
 var
   LIndex: Integer;
 begin
@@ -58,7 +61,7 @@ begin
       Dec(Result[LIndex], 32);
 end;
 
-function TrimControl(const AText: string): string;
+class function TNodesGlMapFinder.TrimControl(const AText: string): string;
 var
   LFirst: Integer;
   LLast: Integer;
@@ -73,7 +76,7 @@ begin
   Result := Copy(AText, LFirst, LLast - LFirst + 1);
 end;
 
-function ParseUnsigned(const AText: string): Cardinal;
+class function TNodesGlMapFinder.ParseUnsigned(const AText: string): Cardinal;
 var
   LCode: Integer;
   LValue: Cardinal;
