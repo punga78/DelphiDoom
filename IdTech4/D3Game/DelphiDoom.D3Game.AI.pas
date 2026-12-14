@@ -650,6 +650,7 @@ begin
   GetPhysics.UnlinkClip;
   StopSound(D3_SND_CHANNEL_AMBIENT);
   SetChatSound;
+  StopMove;
 end;
 
 function TD3AI.CanBecomeSolid: Boolean;
