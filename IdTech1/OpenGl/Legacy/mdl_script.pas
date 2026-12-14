@@ -27,9 +27,9 @@
 //  Site  : https://sourceforge.net/projects/delphidoom/
 //------------------------------------------------------------------------------
 
-{$I Doom32.inc}
-
 unit mdl_script;
+
+{$I Doom32.inc}
 
 interface
 
@@ -38,12 +38,17 @@ uses
   Classes,
   i_system;
 
-//==============================================================================
-//
-// MDL_ExecuteScript
-//
-//==============================================================================
-function MDL_ExecuteScript(const Script: string): boolean;
+type
+  /// <summary>
+  ///   The routines of this unit as static methods with the names of the old free routines (issue #266): same unit,
+  ///   no virtual call and no interface
+  /// </summary>
+  TModelScriptRoutines = class sealed
+  public
+    /// <summary>Compiles and runs the script of a procedural model</summary>
+    class function MDL_ExecuteScript(const AScript: string): boolean; static;
+  end;
+
 
 implementation
 
@@ -56,67 +61,78 @@ uses
   ps_defs,
   ps_runtime;
 
+type
+  /// <summary>
+  ///   The routines that only this unit calls, as static methods (issue #266): their signatures use types that the
+  ///   interface section does not see
+  /// </summary>
+  TModelScriptLocalRoutines = class sealed
+  public
+    /// <summary>Declares types and constants to the compiler of the model scripts</summary>
+    class function ScriptOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean; static;
+  end;
+
 //==============================================================================
 //
 // ScriptOnUses
 //
 //==============================================================================
-function ScriptOnUses(Sender: TPSPascalCompiler; const Name: TbtString): Boolean;
+class function TModelScriptLocalRoutines.ScriptOnUses(ASender: TPSPascalCompiler; const AName: TbtString): Boolean;
 var
-  uT_integer: TPSType;
-  uT_longword: TPSType;
-  uT_extended: TPSType;
+  LUT_integer: TPSType;
+  LUT_longword: TPSType;
+  LUT_extended: TPSType;
 begin
-  if Name = 'SYSTEM' then
+  if AName = 'SYSTEM' then
   begin
-    Sender.AddTypeS('TIntegerArray', 'array of integer');
-    Sender.AddTypeS('TInt64Array', 'array of int64');
-    Sender.AddTypeS('TLongWordArray', 'array of LongWord');
-    Sender.AddTypeS('TSingleArray', 'array of single');
-    Sender.AddTypeS('TFloatArray', 'array of single');
-    Sender.AddTypeS('TDoubleArray', 'array of double');
-    Sender.AddTypeS('TExtendedArray', 'array of extended');
-    Sender.AddTypeS('float', 'single');
-    Sender.AddTypeS('real', 'double');
-    Sender.AddTypeS('GLenum', 'longword');
-    Sender.AddTypeS('GLboolean', 'boolean');
-    Sender.AddTypeS('GLbitfield', 'longword');
-    Sender.AddTypeS('GLbyte', 'Shortint');
-    Sender.AddTypeS('GLshort', 'SmallInt');
-    Sender.AddTypeS('GLint', 'Integer');
-    Sender.AddTypeS('GLsizei', 'Integer');
-    Sender.AddTypeS('GLubyte', 'Byte');
-    Sender.AddTypeS('GLushort', 'Word');
-    Sender.AddTypeS('GLuint', 'longword');
-    Sender.AddTypeS('GLfloat', 'Single');
-    Sender.AddTypeS('GLclampf', 'Single');
-    Sender.AddTypeS('GLdouble', 'Double');
-    Sender.AddTypeS('GLclampd', 'Double');
-    Sender.AddTypeS('GLint64', 'int64');
+    ASender.AddTypeS('TIntegerArray', 'array of integer');
+    ASender.AddTypeS('TInt64Array', 'array of int64');
+    ASender.AddTypeS('TLongWordArray', 'array of LongWord');
+    ASender.AddTypeS('TSingleArray', 'array of single');
+    ASender.AddTypeS('TFloatArray', 'array of single');
+    ASender.AddTypeS('TDoubleArray', 'array of double');
+    ASender.AddTypeS('TExtendedArray', 'array of extended');
+    ASender.AddTypeS('float', 'single');
+    ASender.AddTypeS('real', 'double');
+    ASender.AddTypeS('GLenum', 'longword');
+    ASender.AddTypeS('GLboolean', 'boolean');
+    ASender.AddTypeS('GLbitfield', 'longword');
+    ASender.AddTypeS('GLbyte', 'Shortint');
+    ASender.AddTypeS('GLshort', 'SmallInt');
+    ASender.AddTypeS('GLint', 'Integer');
+    ASender.AddTypeS('GLsizei', 'Integer');
+    ASender.AddTypeS('GLubyte', 'Byte');
+    ASender.AddTypeS('GLushort', 'Word');
+    ASender.AddTypeS('GLuint', 'longword');
+    ASender.AddTypeS('GLfloat', 'Single');
+    ASender.AddTypeS('GLclampf', 'Single');
+    ASender.AddTypeS('GLdouble', 'Double');
+    ASender.AddTypeS('GLclampd', 'Double');
+    ASender.AddTypeS('GLint64', 'int64');
 
-    uT_extended := Sender.FindType('extended');
-    uT_integer := Sender.FindType('integer');
-    uT_longword := Sender.FindType('longword');
-    Sender.AddConstant('NaN', uT_extended).Value.textended := 0.0 / 0.0;
-    Sender.AddConstant('Infinity', uT_extended).Value.textended := 1.0 / 0.0;
-    Sender.AddConstant('NegInfinity', uT_extended).Value.textended := - 1.0 / 0.0;
-    Sender.AddConstant('MAXINT', uT_integer).Value.ts32 := MAXINT;
+    LUT_extended := ASender.FindType('extended');
+    LUT_integer := ASender.FindType('integer');
+    LUT_longword := ASender.FindType('longword');
+    ASender.AddConstant('NaN', LUT_extended).Value.textended := 0.0 / 0.0;
+    ASender.AddConstant('Infinity', LUT_extended).Value.textended := 1.0 / 0.0;
+    ASender.AddConstant('NegInfinity', LUT_extended).Value.textended := - 1.0 / 0.0;
+    ASender.AddConstant('MAXINT', LUT_integer).Value.ts32 := MAXINT;
 
-    Sender.AddConstant('GL_LINES', uT_longword).Value.tu32 := $0001;
-    Sender.AddConstant('GL_LINE_LOOP', uT_longword).Value.tu32 := $0002;
-    Sender.AddConstant('GL_LINE_STRIP', uT_longword).Value.tu32 := $0003;
-    Sender.AddConstant('GL_TRIANGLES', uT_longword).Value.tu32 := $0004;
-    Sender.AddConstant('GL_TRIANGLE_STRIP', uT_longword).Value.tu32 := $0005;
-    Sender.AddConstant('GL_TRIANGLE_FAN', uT_longword).Value.tu32 := $0006;
-    Sender.AddConstant('GL_QUADS', uT_longword).Value.tu32 := $0007;
-    Sender.AddConstant('GL_QUAD_STRIP', uT_longword).Value.tu32 := $0008;
-    Sender.AddConstant('GL_POLYGON', uT_longword).Value.tu32 := $0009;
-    Sender.AddConstant('GL_MODELVIEW', uT_longword).Value.tu32 := $1700;
-    Sender.AddConstant('GL_PROJECTION', uT_longword).Value.tu32 := $1701;
-    Sender.AddConstant('GL_TEXTURE', uT_longword).Value.tu32 := $1702;
-    Sender.AddConstant('GL_COLOR', uT_longword).Value.tu32 := $1800;
+    ASender.AddConstant('GL_LINES', LUT_longword).Value.tu32 := $0001;
+    ASender.AddConstant('GL_LINE_LOOP', LUT_longword).Value.tu32 := $0002;
+    ASender.AddConstant('GL_LINE_STRIP', LUT_longword).Value.tu32 := $0003;
+    ASender.AddConstant('GL_TRIANGLES', LUT_longword).Value.tu32 := $0004;
+    ASender.AddConstant('GL_TRIANGLE_STRIP', LUT_longword).Value.tu32 := $0005;
+    ASender.AddConstant('GL_TRIANGLE_FAN', LUT_longword).Value.tu32 := $0006;
+    ASender.AddConstant('GL_QUADS', LUT_longword).Value.tu32 := $0007;
+    ASender.AddConstant('GL_QUAD_STRIP', LUT_longword).Value.tu32 := $0008;
+    ASender.AddConstant('GL_POLYGON', LUT_longword).Value.tu32 := $0009;
+    ASender.AddConstant('GL_MODELVIEW', LUT_longword).Value.tu32 := $1700;
+    ASender.AddConstant('GL_PROJECTION', LUT_longword).Value.tu32 := $1701;
+    ASender.AddConstant('GL_TEXTURE', LUT_longword).Value.tu32 := $1702;
+    ASender.AddConstant('GL_COLOR', LUT_longword).Value.tu32 := $1800;
 
-    MDL_RegisterProcsCompiler(Sender);
+    MDL_RegisterProcsCompiler(ASender);
 
     Result := True;
   end
@@ -129,45 +145,45 @@ end;
 // MDL_ExecuteScript
 //
 //==============================================================================
-function MDL_ExecuteScript(const Script: string): boolean;
+class function TModelScriptRoutines.MDL_ExecuteScript(const AScript: string): boolean;
 var
-  i: integer;
-  Compiler: TPSPascalCompiler;
-  Exec: TPSExec;
-{$IFDEF UNICODE}Data: AnsiString;
-{$ELSE}Data: string;
+  LI: integer;
+  LCompiler: TPSPascalCompiler;
+  LExec: TPSExec;
+{$IFDEF UNICODE}LData: AnsiString;
+{$ELSE}LData: string;
 {$ENDIF}
 begin
   MDL_InitProcList;
 
-  Compiler := TPSPascalCompiler.Create(@DDModelScriptLookupTable, DDMODELSCRIPT_KEYWORD_COUNT); // create an instance of the compiler.
-  Compiler.OnUses := ScriptOnUses; // assign the OnUses event.
-  if not Compiler.Compile(AnsiString(Script)) then  // Compile the Pascal script into bytecode.
+  LCompiler := TPSPascalCompiler.Create(@DDModelScriptLookupTable, DDMODELSCRIPT_KEYWORD_COUNT); // create an instance of the compiler.
+  LCompiler.OnUses := TModelScriptLocalRoutines.ScriptOnUses; // assign the OnUses event.
+  if not LCompiler.Compile(AnsiString(AScript)) then  // Compile the Pascal script into bytecode.
   begin
-    for i := 0 to Compiler.MsgCount - 1 do
-      I_Warning(Format('MDL_ExecuteScript(): Pos: %.*d, "%s"', [6,  compiler.Msg[i].Pos, compiler.Msg[i].MessageToString]));
+    for LI := 0 to LCompiler.MsgCount - 1 do
+      I_Warning(Format('MDL_ExecuteScript(): Pos: %.*d, "%s"', [6,  LCompiler.Msg[LI].Pos, LCompiler.Msg[LI].MessageToString]));
 
-    Compiler.Free;
+    LCompiler.Free;
     MDL_ShutDownProcList;
     Result := False;
     Exit;
   end;
 
-  Compiler.GetOutput(Data); // Save the output of the compiler in the string Data.
-  Compiler.Free; // After compiling the script, there is no need for the compiler anymore.
+  LCompiler.GetOutput(LData); // Save the output of the compiler in the string Data.
+  LCompiler.Free; // After compiling the script, there is no need for the compiler anymore.
 
   printf('Compile successful'#13#10);
 
-  Exec := TPSExec.Create;  // Create an instance of the executer.
+  LExec := TPSExec.Create;  // Create an instance of the executer.
 
-  MDL_RegisterProcsExec(Exec);
+  MDL_RegisterProcsExec(LExec);
 
-  if not Exec.LoadData(Data) then // Load the data from the Data string.
+  if not LExec.LoadData(LData) then // Load the data from the Data string.
   begin
     I_Warning('MDL_ExecuteScript(): Can not run script, internal error!');
     { For some reason the script could not be loaded. This is usually the case when a
       library that has been used at compile time isn't registered at runtime. }
-    Exec.Free;
+    LExec.Free;
      // You could raise an exception here.
     MDL_ShutDownProcList;
     Result := False;
@@ -175,8 +191,8 @@ begin
   end;
 
   printf('Running...'#13#10);
-  Exec.RunScript; // Run the script.
-  Exec.Free; // Free the executer.
+  LExec.RunScript; // Run the script.
+  LExec.Free; // Free the executer.
 
   MDL_ShutDownProcList;
 

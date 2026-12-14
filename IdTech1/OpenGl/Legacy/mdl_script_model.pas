@@ -178,7 +178,7 @@ function MDL_AppendFromScript(const AStream: IModelCommandStream; const AScript:
 begin
   currentcommandstream := AStream;
   try
-    Result := MDL_ExecuteScript(AScript);
+    Result := TModelScriptRoutines.MDL_ExecuteScript(AScript);
     AStream.IdentifyFrames;
   finally
     currentcommandstream := nil;
