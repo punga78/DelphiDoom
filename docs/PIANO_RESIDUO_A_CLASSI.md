@@ -262,6 +262,44 @@ Dove le firme delle routine solo-implementazione usano tipi che non sono nelle `
 ## Misura del 2026-12-14: A8 e le luci morbide di A9 annullati
 
 Con `-timedemo` su Doom (coppie, eseguibile di `8b2076c32` contro `master`): con tutte le conversioni +7,8% a 32 bit e +9,2% a 8 bit; annullati `4f0d16d5e` (`ASM_CalcFactor` in `r_softlights`) e `048f107cc` (`m_fixed` in Pascal) si torna a **+0,0%** in entrambi. La conversione a classi non ha costo misurabile; `r_mmx` e `p_local` in Pascal restano. **A8 e la parte di A9 sulle luci morbide restano aperte**: il Pascal attuale e' troppo lento. Heretic, Hexen e Strife non sono misurati: l'eseguibile di riferimento non completa la demo.
+### Ricerca di una forma Pascal alla pari (2026-12-14): nessuna, motore invariato
+
+Programma di misura a console fuori dal repository (dcc32 35.0, `{$O+,Q-,R-}`, i7-11800H, varianti alternate 400 volte, minimo; due giri di operandi). Parita' al bit con l'`asm` di `FixedMul`, `MulDiv8/16/256`, `Mul88`, `Mul8`, `IntMul`, `IntegerMul`, `IntegerOfMul` e `FixedInt` provata su 576 coppie limite e 40 milioni di coppie casuali (0 differenze).
+
+**Cosa fa dcc32 con `Int64`**: `cdq`/`push`/`push`/`cdq`/`call System.__llmul`, poi `shrd`/`shr`; nessuna forma `Int64` o `UInt64` provata da' un `imul` solo. Con l'`asm` il chiamante fa `call` + `imul` + `shrd` + `ret`.
+
+`FixedMul` (ns per chiamata; `somma` = chiamate indipendenti, `catena` = ogni prodotto usa il precedente, `ciclo` = ciclo da renderer con due prodotti e piu' valori vivi):
+
+| Variante | somma | catena | ciclo | istruzioni del ciclo |
+|---|---|---|---|---|
+| `asm` | 0,66 | 1,84 | 1,62 | 56 |
+| Pascal annullato (`__llmul`) | 2,21 | 3,33 | 5,02 | 56 + libreria |
+| `Int64` `inline` | 2,17 | 3,45 | 4,58 | 71 + libreria |
+| `UInt64` e correzione del segno | 2,50 | 3,82 | 5,53 | - |
+| 3 `imul` a 32 bit, chiamata | 1,53 | 2,05 | 3,50 | - |
+| 3 `imul` a 32 bit, `inline` | 1,38 | 2,06 | 2,41 | 86 |
+| 3 `imul`, `inline` con `Word()` e un locale (la migliore) | 1,34 | 2,02 | 2,11 | 77 |
+| meta' lette dalla memoria, `inline` | 1,33 | 3,06 | 2,64 | - |
+| x87 con costante magica | non esatta (doppio arrotondamento) | | | |
+
+Rapporto della migliore con l'`asm`: 2,0 volte (somma), 1,09 (catena), 1,30 (ciclo). La forma, per un'eventuale ripresa (`LLow := Word(ALeft)`):
+`SmallInt(LongWord(ALeft) shr 16) * ARight + LLow * SmallInt(LongWord(ARight) shr 16) + Integer(LongWord(LLow) * Word(ARight) shr 16)`.
+
+Divisioni (`FixedDiv2` e `ASM_CalcFactor`, ns per chiamata, divisore fino a 2^24; dividendo non maggiore del divisore):
+
+| Variante | `FixedDiv2` | `ASM_CalcFactor` |
+|---|---|---|
+| `asm` (`idiv` 64/32) | 1,31 | 1,31 |
+| Pascal annullato | 5,48 | 5,69 |
+| `__lldiv` `inline` | 3,74 | 4,19 |
+| `Trunc` dell'x87 | 5,03 | 5,47 |
+| due `div` a 32 bit se il dividendo sta in 16 bit | 1,31 / 4,02 oltre | 1,33 / 4,32 oltre |
+| x87 con costante magica e correzione col resto a 32 bit | 1,54 | 1,90-1,99 |
+
+L'ultima e' esatta solo per dividendo e divisore positivi (`q := PInteger` di `a / b * 65536.0 + 6755399441055744.0`; se `(a shl 16) - q * b < 0` allora `Dec(q)`): sugli operandi misurati da' le stesse somme dell'`asm`, senza la prova sui limiti; `FixedDiv2` avrebbe in piu' la gestione del segno.
+
+**Esito**: nessuna variante e' alla pari dell'`asm`, quindi `m_fixed` e `ASM_CalcFactor` restano come sono; A8 e le luci di A9 restano aperte. Non provato sul gioco: la forma a 3 `imul` costa da un quinto a un terzo del sovraccarico di `__llmul` nei cicli misurati e potrebbe stare sotto il 5% su `-timedemo`, ma ingrandisce i cicli dei circa 700 punti che chiamano `FixedMul`; provarla richiede di decidere che basta il limite del 5% invece della parita'. `FixedInt` (`SmallInt(LongWord(x) shr 16)`, `inline`) e' esatta ma non e' stata misurata da sola.
+
 ## 9. Esito di F09 (`d_delphi`)
 
 **Portate**: i 107 nomi delle routine libere di `IdTech1\Common\d_delphi.pas` sono metodi statici di `TDelphiRoutines` (classe `sealed`, stessa unit, parametri `A*` e locali `L*`, documentati; l'`asm` e' rimasto nei metodi, per la misura del par. 4.1). `fmask` e' un metodo `strict private` della stessa classe e `BufferUtf16ToAnsi` un metodo privato di `TDStrings`: in `d_delphi` non restano routine libere diverse dalle deleghe. I nomi storici restano tutti nell'interfaccia come deleghe di una riga (facciata).
