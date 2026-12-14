@@ -28,6 +28,10 @@ type
     /// <summary>The server is not owned</summary>
     constructor Create(const AServer: TQ3Server);
     /// <inheritdoc/>
+    procedure AddRealTime(AMilliseconds: Integer);
+    /// <inheritdoc/>
+    function SetGameTime: Boolean;
+    /// <inheritdoc/>
     function IsReady: Boolean;
     /// <inheritdoc/>
     function CommandTime(AMilliseconds: Integer): Integer;
@@ -45,6 +49,17 @@ begin
   if not Assigned(AServer) then
     raise EArgumentNilException.Create('AServer');
   FServer := AServer;
+end;
+
+procedure TQ3LocalServerLink.AddRealTime(AMilliseconds: Integer);
+begin
+  // the client takes the time of the server itself
+end;
+
+function TQ3LocalServerLink.SetGameTime: Boolean;
+begin
+  // cgame draws at the time of the snapshot
+  Result := True;
 end;
 
 function TQ3LocalServerLink.IsReady: Boolean;

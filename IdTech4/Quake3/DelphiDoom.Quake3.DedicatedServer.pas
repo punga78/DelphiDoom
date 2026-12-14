@@ -11,7 +11,7 @@ unit DelphiDoom.Quake3.DedicatedServer;
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Console.Q3.Factory,
+  System.SysUtils, DelphiDoom.Net.LoopbackTransport, DelphiDoom.Wad.Fs.Intf, DelphiDoom.Wad.Fs.Write.Intf, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Scanner.Q3.GlobalDefines, DelphiDoom.Scanner.Q3.SourceHandles, DelphiDoom.Q3Host.Intf,
   DelphiDoom.Q3Host.Server, DelphiDoom.Q3Host.Server.Intf, DelphiDoom.Q3Host.ServerNetwork,
   DelphiDoom.Quake3.DummyClient, DelphiDoom.Quake3.ServerCommands, DelphiDoom.Quake3.DedicatedLoop,
@@ -33,6 +33,8 @@ type
     Console: TQ3Console;
     Print: IQ3HostConsole;
     Files: IGameFileSystem;
+    /// <summary>The writer of qagame, cgame, ui and of q3config.cfg: below fs_homepath and the game folder</summary>
+    Writer: IGameFileWriter;
     Globals: TQ3GlobalDefines;
     Sources: TQ3SourceHandles;
     Server: TQ3Server;

@@ -28,7 +28,7 @@ type
     [Test]
     procedure IlCanaleUdpDovrebbeTenereLaPortaNellOrdineDiRete;
     [Test]
-    procedure IlTempoDelServerRemotoDovrebbeCrescereSempre;
+    procedure IlTempoDelServerRemotoDovrebbeEssereQuelloDiCgame;
     [Test]
     procedure LaRigaDiComandoDovrebbeLeggereListenEConnect;
     [Test]
@@ -43,6 +43,7 @@ uses
   DelphiDoom.Net.Datagram.Types, DelphiDoom.Net.Datagram.Intf, DelphiDoom.Net.Datagram.PeerTransport,
   DelphiDoom.Net.Transport.Intf, DelphiDoom.Net.Q3.Types, DelphiDoom.Q3Host.PacketChannel.Intf,
   DelphiDoom.Q3Host.PacketChannel.Udp, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.Client.Intf,
+  DelphiDoom.Q3Host.Client.Types,
   DelphiDoom.Console.Q3.Intf, DelphiDoom.Console.Q3.CommandArguments, DelphiDoom.Quake3.ServerLink.Intf,
   DelphiDoom.Quake3.ServerLink.Remote, DelphiDoom.Quake3.Types, DelphiDoom.Quake3.CommandLine,
   DelphiDoom.Quake3.Application, DelphiDoom.Clock.Intf, DelphiDoom.Clock.ManualClock,
@@ -104,21 +105,33 @@ begin
   Assert.AreEqual<Integer>(27960, LFrom.Port);
 end;
 
-procedure TTestQ3NetLinks.IlTempoDelServerRemotoDovrebbeCrescereSempre;
+procedure TTestQ3NetLinks.IlTempoDelServerRemotoDovrebbeEssereQuelloDiCgame;
 var
   LState: TQ3ClientState;
   LKeeper: IQ3HostClientState;
   LArguments: IQ3CommandArguments;
   LLink: IQ3ServerLink;
+  LSnapshot: TQ3ClientSnapshot;
 begin
   LArguments := TQ3CommandArguments.Create;
   LState := TQ3ClientState.Create(LArguments);
   LKeeper := LState;
   LLink := TQ3RemoteServerLink.Create(LState, 'info', 7);
-  // no snapshot yet: a frame of the server, then the real time goes on
-  Assert.AreEqual<Integer>(50, LLink.CommandTime(50));
-  Assert.AreEqual<Integer>(100, LLink.CommandTime(50));
-  Assert.AreEqual<Integer>(101, LLink.CommandTime(0));
+  // no snapshot yet: cl.serverTime is 0, as in the C
+  LLink.AddRealTime(1000);
+  Assert.IsTrue(LLink.SetGameTime);
+  Assert.AreEqual<Integer>(0, LLink.CommandTime(50));
+  LState.GamestateEnd(0, 0);
+  LSnapshot := Default(TQ3ClientSnapshot);
+  LSnapshot.MessageNum := 1;
+  LSnapshot.ServerTime := 5000;
+  LState.AddSnapshot(LSnapshot, nil);
+  Assert.IsTrue(LLink.SetGameTime);
+  Assert.AreEqual<Integer>(5000, LLink.CommandTime(50));
+  LLink.AddRealTime(50);
+  Assert.IsTrue(LLink.SetGameTime);
+  Assert.AreEqual<Integer>(5050, LLink.CommandTime(50));
+  Assert.AreEqual<Integer>(5050, LState.ServerTime);
   Assert.AreEqual<Integer>(7, LLink.QPort);
   Assert.IsTrue(LLink.IsReady);
 end;

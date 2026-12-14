@@ -496,7 +496,7 @@ begin
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
   LSettings.Commands := AServer.Parts.ClientConsole.Commands;
-  LSettings.Files := TQ3GameHostFiles.Create(LFiles, nil);
+  LSettings.Files := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
   // one renderer, sound and key table for cgame and ui, as in the C
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
   LSettings.Sound := ASound;
@@ -671,7 +671,7 @@ begin
   LSettings.Arguments := AServer.Parts.ClientConsole.Arguments;
   LSettings.Buffer := AServer.Parts.ClientConsole.Buffer;
   LSettings.Commands := AServer.Parts.ClientConsole.Commands;
-  LSettings.Files := TQ3GameHostFiles.Create(LFiles, nil);
+  LSettings.Files := TQ3GameHostFiles.Create(LFiles, AServer.Parts.Writer);
   // the client has a clipmap of its own: the one of the server is inside the server
   LSettings.ClipMap := TQ3HostClipMap.Create(TQ3HostMapLoader.Create(LFiles));
   LSettings.Renderer := AServer.Parts.CgameRendererIntf;
@@ -827,6 +827,8 @@ begin
     LFsSettings.PakExtension := '.pk3';
     LServer.Parts.Files := TGameFileSystemFactory.CreateOnDisk(LFsSettings);
     LServer.Parts.Files.Startup;
+    // FS_FOpenFileWrite and FS_FOpenFileAppend write below fs_homepath and the game folder, never fs_basepath
+    LServer.Parts.Writer := TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings);
     LExecFiles.Connect(TQ3GameFileSystem.Create(LServer.Parts.Files));
 
     // the precompiler of the botlib reads its scripts from the paks
@@ -839,6 +841,7 @@ begin
     // SV_Init: the server and the host of qagame
     LSettings := Default(TQ3ServerSettings);
     LSettings.Files := LServer.Parts.Files;
+    LSettings.Writer := LServer.Parts.Writer;
     LSettings.Console := LServer.Parts.Console;
     LSettings.Print := LOutput;
     LSettings.Calendar := TQ3SystemCalendar.Create;
@@ -944,8 +947,7 @@ begin
         end;
         // Com_WriteConfiguration: only what changes from here on is written, in fs_homepath
         LServer.Parts.Config := TQ3ConfigWriter.Create(LServer.Parts.ClientConsole.CVars, LServer.Parts.ClientKeys,
-          TGameFileSystemFactory.CreateWriterOnDisk(LServer.Parts.Files, LFsSettings),
-          LServer.Parts.ClientConsole.Arguments, LOutput);
+          LServer.Parts.Writer, LServer.Parts.ClientConsole.Arguments, LOutput);
         LServer.Parts.Config.ForgetChanges;
         LServer.Parts.Config.Register(LServer.Parts.ClientConsole.Commands);
       end;

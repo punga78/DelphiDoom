@@ -29,6 +29,7 @@ type
     FClient: TQ3DedicatedServer;
     FServerOutput: TStringBuilder;
     FClientOutput: TStringBuilder;
+    FHome: string;
     function OpenArenaFolder: string;
     function CreateProgram(const AArguments: array of string; const AOutput: TStringBuilder;
       AHost: Byte): TQ3DedicatedServer;
@@ -70,6 +71,8 @@ begin
   FClock := TManualClock.Create;
   FServerOutput := TStringBuilder.Create;
   FClientOutput := TStringBuilder.Create;
+  // qagame writes its files (games.log): never in the folder of the machine
+  FHome := TPath.Combine(TPath.GetTempPath, 'ddq3net_' + TGUID.NewGuid.ToString.Substring(1, 8));
 end;
 
 procedure TTestQ3NetPlay.TearDown;
@@ -80,6 +83,8 @@ begin
   FServerOutput.Free;
   FClock := nil;
   FNetwork.Free;
+  if TDirectory.Exists(FHome) then
+    TDirectory.Delete(FHome, True);
 end;
 
 function TTestQ3NetPlay.OpenArenaFolder: string;
@@ -96,8 +101,14 @@ function TTestQ3NetPlay.CreateProgram(const AArguments: array of string; const A
 var
   LOptions: TQ3ProgramOptions;
   LError: string;
+  LArguments: TArray<string>;
+  LIndex: Integer;
 begin
-  Assert.IsTrue(TQ3CommandLine.Parse(AArguments, LOptions, LError), LError);
+  // a homepath for each machine
+  LArguments := ['-fs_homepath', TPath.Combine(FHome, IntToStr(AHost))];
+  for LIndex := 0 to High(AArguments) do
+    LArguments := LArguments + [AArguments[LIndex]];
+  Assert.IsTrue(TQ3CommandLine.Parse(LArguments, LOptions, LError), LError);
   Result := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(FClock),
     procedure(AText: string)
     begin

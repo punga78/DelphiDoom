@@ -7,36 +7,37 @@
 unit DelphiDoom.Quake3.ServerLink.Remote;
 {$I DelphiDoom.Quake3.inc}
 
-// Overflow and range checks are off: the times are 32 bit ints of the C.
-{$Q-}
-{$R-}
-
 interface
 
 uses
-  System.SysUtils, DelphiDoom.Q3Host.ClientState, DelphiDoom.Quake3.ServerLink.Intf;
+  System.SysUtils, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientServerTime,
+  DelphiDoom.Quake3.ServerLink.Intf;
 
 type
   /// <summary>
-  ///   A server whose clock is known only through its snapshots. A simple stand in for CL_SetCGameTime: the time
-  ///   of a command is the time of the last snapshot, plus the real time passed since it arrived, plus one frame;
-  ///   it never goes back within a level
+  ///   A server whose clock is known only through its snapshots: the time of the commands and of cgame is
+  ///   cl.serverTime of CL_SetCGameTime (TQ3ClientServerTime). As in the C it is 0 until the first snapshot of the
+  ///   game
   /// </summary>
   TQ3RemoteServerLink = class(TInterfacedObject, IQ3ServerLink)
   strict private
-    const
-      FRAME_MILLISECONDS = 50;
     var
       FState: TQ3ClientState;
       FUserinfo: AnsiString;
       FQPort: Integer;
-      FGamestate: Integer;
-      FSnapshot: Integer;
-      FElapsed: Integer;
-      FPrevious: Integer;
+      FTime: TQ3ClientServerTime;
   public
-    /// <summary>The state is not owned: it is the one the messages of the server fill</summary>
-    constructor Create(const AState: TQ3ClientState; const AUserinfo: AnsiString; AQPort: Integer);
+    /// <summary>
+    ///   The state is not owned: it is the one the messages of the server fill. ATimeNudge reads cl_timeNudge
+    ///   (nil: 0)
+    /// </summary>
+    constructor Create(const AState: TQ3ClientState; const AUserinfo: AnsiString; AQPort: Integer;
+      const ATimeNudge: TFunc<Integer> = nil);
+    destructor Destroy; override;
+    /// <inheritdoc/>
+    procedure AddRealTime(AMilliseconds: Integer);
+    /// <inheritdoc/>
+    function SetGameTime: Boolean;
     /// <inheritdoc/>
     function IsReady: Boolean;
     /// <inheritdoc/>
@@ -50,7 +51,7 @@ type
 implementation
 
 constructor TQ3RemoteServerLink.Create(const AState: TQ3ClientState; const AUserinfo: AnsiString;
-  AQPort: Integer);
+  AQPort: Integer; const ATimeNudge: TFunc<Integer>);
 begin
   inherited Create;
   if not Assigned(AState) then
@@ -58,7 +59,23 @@ begin
   FState := AState;
   FUserinfo := AUserinfo;
   FQPort := AQPort;
-  FSnapshot := -1;
+  FTime := TQ3ClientServerTime.Create(AState, ATimeNudge);
+end;
+
+destructor TQ3RemoteServerLink.Destroy;
+begin
+  FTime.Free;
+  inherited Destroy;
+end;
+
+procedure TQ3RemoteServerLink.AddRealTime(AMilliseconds: Integer);
+begin
+  FTime.AddRealTime(AMilliseconds);
+end;
+
+function TQ3RemoteServerLink.SetGameTime: Boolean;
+begin
+  Result := FTime.SetGameTime;
 end;
 
 function TQ3RemoteServerLink.IsReady: Boolean;
@@ -66,29 +83,10 @@ begin
   Result := True;
 end;
 
+// cmd->serverTime = cl.serverTime: the one of the last CL_SetCGameTime, as CL_SendCmd comes before it in CL_Frame
 function TQ3RemoteServerLink.CommandTime(AMilliseconds: Integer): Integer;
-var
-  LNumber, LServerTime: Integer;
 begin
-  FState.CurrentSnapshotNumber(LNumber, LServerTime);
-  // a new level starts its clock again
-  if FState.GamestateCount <> FGamestate then
-  begin
-    FGamestate := FState.GamestateCount;
-    FSnapshot := -1;
-    FPrevious := 0;
-  end;
-  if LNumber <> FSnapshot then
-  begin
-    FSnapshot := LNumber;
-    FElapsed := 0;
-  end
-  else
-    Inc(FElapsed, AMilliseconds);
-  Result := LServerTime + FElapsed + FRAME_MILLISECONDS;
-  if Result <= FPrevious then
-    Result := FPrevious + 1;
-  FPrevious := Result;
+  Result := FState.ServerTime;
 end;
 
 function TQ3RemoteServerLink.Userinfo: AnsiString;

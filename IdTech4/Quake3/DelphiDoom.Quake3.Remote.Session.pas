@@ -63,6 +63,7 @@ type
     procedure LeaveNow;
     procedure PrintServerTexts;
     function Userinfo: AnsiString;
+    class function TimeNudgeOf(const ACVars: IQ3CVarSystem): TFunc<Integer>; static;
     function ParseAddress(const AServerName: string; out AAddress: TNetDatagramAddress): Boolean;
   public
     const
@@ -99,8 +100,8 @@ implementation
 
 uses
   DelphiDoom.Net.Transport.Types, DelphiDoom.Net.Transport.Intf, DelphiDoom.Net.Datagram.PeerTransport,
-  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Quake3.ServerLink.Intf, DelphiDoom.Quake3.ServerLink.Local,
-  DelphiDoom.Quake3.ServerLink.Remote;
+  DelphiDoom.Net.Q3.InfoString, DelphiDoom.Console.Q3.Types, DelphiDoom.Quake3.ServerLink.Intf,
+  DelphiDoom.Quake3.ServerLink.Local, DelphiDoom.Quake3.ServerLink.Remote;
 
 resourcestring
   SConnectUsage = 'usage: connect [server]';
@@ -110,6 +111,7 @@ resourcestring
   SResolved = '%s resolved to %s';
   SServerDisconnected = 'Server disconnected';
   SServerTimedOut = 'Server connection timed out';
+  STimeWentBack = 'cl.snap.serverTime < cl.oldFrameServerTime';
 
 constructor TQ3RemoteSession.Create(const ASettings: TQ3RemoteSessionSettings);
 begin
@@ -119,6 +121,8 @@ begin
     not Assigned(ASettings.Leave) then
     raise EArgumentNilException.Create('ASettings');
   FSettings := ASettings;
+  // CL_Init
+  FSettings.CVars.Get('cl_timeNudge', '0', Q3_CVAR_TEMP);
 end;
 
 procedure TQ3RemoteSession.Print(const AText: string);
@@ -215,6 +219,16 @@ begin
     TQ3InfoString.SetValueForKey(Result, 'model', FSettings.CVars.VariableString('model'));
 end;
 
+// a function of its own: the closure keeps only the variables
+class function TQ3RemoteSession.TimeNudgeOf(const ACVars: IQ3CVarSystem): TFunc<Integer>;
+begin
+  Result :=
+    function: Integer
+    begin
+      Result := ACVars.VariableIntegerValue('cl_timeNudge');
+    end;
+end;
+
 procedure TQ3RemoteSession.Join(const AServerName: string);
 var
   LAddress: TNetDatagramAddress;
@@ -241,7 +255,8 @@ begin
   FServerName := AServerName;
   Print(Format(SResolved, [AServerName, LAddress.ToText]));
   FSocket := LSocket;
-  LLink := TQ3RemoteServerLink.Create(FSettings.Client.State, Userinfo, FSettings.Milliseconds() and $FFFF);
+  LLink := TQ3RemoteServerLink.Create(FSettings.Client.State, Userinfo, FSettings.Milliseconds() and $FFFF,
+    TimeNudgeOf(FSettings.CVars));
   LTransport := TNetDatagramPeerTransport.Create(LSocket, LAddress);
   FSettings.Client.ConnectLink(LLink, LTransport, False);
   FJoined := True;
@@ -289,6 +304,11 @@ begin
   if FSettings.Client.IsDropped then
   begin
     Print(SServerDisconnected);
+    LeaveNow;
+  end
+  else if FSettings.Client.TimeWentBack then
+  begin
+    Print(STimeWentBack);
     LeaveNow;
   end
   else if FSettings.Client.SilentMilliseconds > TIMEOUT_MILLISECONDS then

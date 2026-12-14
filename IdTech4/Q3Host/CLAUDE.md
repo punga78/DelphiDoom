@@ -1,4 +1,4 @@
-﻿# IdTech4\Q3Host — note per Claude
+# IdTech4\Q3Host — note per Claude
 
 Issue #254 (Quake III: dalle librerie a un eseguibile), fase 2a. Descrizione e tabella C -> Pascal: [README.md](README.md); piano e censimento: `docs\QUAKE3_CENSIMENTO.md`. Qui il metodo.
 
@@ -96,3 +96,7 @@ Un solo cambio per il programma `IdTech4\Quake3`: `TQ3Server.SendServerCommand` 
 ## La rete su UDP (2026-12-14)
 
 Unit `PacketChannel.*`, `ServerQueries`, `UiPingList` (README, "La rete su UDP"): superano il "socket vero" tra le cose non fatte della fase 4. `TQ3ServerNetwork.Create` (su `INetTransport`) resta per il filo e i golden `reach-net`: avvolge un `TQ3NodePacketChannel`, che da' gli stessi indirizzi di prima.
+
+## Scrittura e tempo del client (2026-12-14)
+
+`TQ3GameHostFiles` rifiuta in scrittura i nomi vuoti, con `..`, con `:` o che cominciano con una barra (il C solo `..` e `::`); `TQ3ServerSettings.Writer` (nil di default: i golden non cambiano) e' il writer di `qagame`. `ClientServerTime` (`TQ3ClientServerTime`) e' `CL_SetCGameTime`/`CL_FirstSnapshot`/`CL_AdjustTimeDelta`: scrive `cl.serverTime` in `TQ3ClientState` (`SetServerTime`, `HasServerTime`, azzerati da `ClearState`) e `TQ3ClientGame.Draw` lo usa solo se c'e'. Difetti del C conservati: `resetTime` 100 di un server locale e' calcolato e mai usato; `>> 1` di un valore negativo arrotonda in giu'. Nessuna risposta del C vero (`cl_cgame.c` non si compila da solo): test con risposte calcolate a mano.
