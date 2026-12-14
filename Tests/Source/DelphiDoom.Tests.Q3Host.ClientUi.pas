@@ -44,6 +44,8 @@ type
     [Test]
     procedure RefreshDovrebbeChiamareSoloConUnMenu;
     [Test]
+    procedure LaSchermataDiConnessioneDovrebbeChiamareIlModulo;
+    [Test]
     procedure StopDovrebbeTogliereIlCatcherELaPausa;
   end;
 
@@ -140,6 +142,18 @@ begin
   FKeys.SetCatcher(Q3_KEYCATCH_UI);
   FUi.Refresh;
   Assert.AreEqual('5 5000', Calls);
+end;
+
+procedure TTestQ3ClientUi.LaSchermataDiConnessioneDovrebbeChiamareIlModulo;
+begin
+  FUi.DrawConnectScreen(False);
+  Assert.AreEqual('', Calls);
+  FUi.Start(False);
+  FCalls.Clear;
+  FUi.DrawConnectScreen(False);
+  FUi.DrawConnectScreen(True);
+  // UI_DRAW_CONNECT_SCREEN
+  Assert.AreEqual('9 0,9 1', Calls);
 end;
 
 procedure TTestQ3ClientUi.StopDovrebbeTogliereIlCatcherELaPausa;

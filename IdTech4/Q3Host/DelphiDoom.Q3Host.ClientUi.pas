@@ -79,6 +79,8 @@ type
     /// <inheritdoc/>
     procedure OpenMenu(AMenu: Integer);
     /// <inheritdoc/>
+    procedure DrawConnectScreen(AOverlay: Boolean);
+    /// <inheritdoc/>
     procedure KeyEvent(AKey: Integer; ADown: Boolean);
     /// <inheritdoc/>
     procedure MouseEvent(ADeltaX, ADeltaY: Integer);
@@ -194,6 +196,12 @@ procedure TQ3ClientUi.OpenMenu(AMenu: Integer);
 begin
   if Assigned(FMachine) then
     FMachine.Call(UI_SET_ACTIVE_MENU, [AMenu]);
+end;
+
+procedure TQ3ClientUi.DrawConnectScreen(AOverlay: Boolean);
+begin
+  if Assigned(FMachine) then
+    FMachine.Call(UI_DRAW_CONNECT_SCREEN, [Ord(AOverlay)]);
 end;
 
 procedure TQ3ClientUi.KeyEvent(AKey: Integer; ADown: Boolean);

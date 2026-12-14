@@ -98,6 +98,11 @@ type
     /// </summary>
     procedure ClearState;
     /// <summary>
+    ///   CL_Disconnect: what ClearState clears, and the part of clc a new connection counts from zero (the sequences
+    ///   of the reliable and of the server commands). GamestateCount keeps counting
+    /// </summary>
+    procedure ResetConnection;
+    /// <summary>
     ///   CL_ParseCommandString: the command of sequence ASequence is stored when it is newer than the last one seen
     ///   (the sequence becomes ASequence, which may jump over lost commands); False for one already seen
     /// </summary>
@@ -306,6 +311,25 @@ begin
   Inc(FServerCommandSequence);
   Result := FServerCommandSequence;
   FServerCommands[Result and (Q3_MAX_RELIABLE_COMMANDS - 1)] := Copy(AText, 1, Q3_MAX_STRING_CHARS - 1);
+end;
+
+procedure TQ3ClientState.ResetConnection;
+var
+  LIndex: Integer;
+begin
+  ClearState;
+  for LIndex := 0 to Q3_MAX_RELIABLE_COMMANDS - 1 do
+  begin
+    FServerCommands[LIndex] := '';
+    FReliableCommands[LIndex] := '';
+  end;
+  FServerCommandSequence := 0;
+  FLastExecutedServerCommand := 0;
+  FReliableSequence := 0;
+  FReliableAcknowledge := 0;
+  FBigConfigString := '';
+  FConnectedClientNumber := 0;
+  FChecksumFeed := 0;
 end;
 
 procedure TQ3ClientState.ClearState;

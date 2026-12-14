@@ -69,6 +69,8 @@ type
     procedure ConSafeQ3ConfigNonDovrebbeEssereEseguito;
     [Test]
     procedure LaConsoleDelClientDovrebbeAvereIComandiDellaChatAUnGiocatore;
+    [Test]
+    procedure MapDallaConsoleDelClientDovrebbeArrivareAlServer;
   end;
 
 implementation
@@ -226,6 +228,15 @@ begin
   FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
   FServer.Parts.ClientConsole.Commands.ExecuteString('disconnect');
   Assert.IsTrue(FServer.Parts.Loop.IsQuitRequested);
+end;
+
+procedure TTestQ3GlWindow.MapDallaConsoleDelClientDovrebbeArrivareAlServer;
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FFolder, 'baseoa\maps'));
+  TFile.WriteAllText(TPath.Combine(FFolder, 'baseoa\maps\q3dm1.bsp'), 'x');
+  FServer := CreateServer(['-fs_basepath', FFolder, '-cgame', '-glwindow'], Opener());
+  FServer.Parts.ClientConsole.Commands.ExecuteString('map q3dm1');
+  Assert.AreEqual('map q3dm1'#10, string(FServer.Parts.Console.Buffer.Pending));
 end;
 
 // no map: the client is not connected, so the line that nobody takes is said to be unknown

@@ -21,6 +21,8 @@ type
   public
     [Test]
     procedure LaFaseDovrebbeDareLoStatoDellaConnessione;
+    [Test]
+    procedure UnaMappaInCaricamentoDovrebbeDareChallenging;
   end;
 
 implementation
@@ -57,6 +59,40 @@ begin
     // CA_ACTIVE
     Assert.AreEqual<Integer>(8, LClient.ConnectionState);
     Assert.AreEqual('localhost', string(LClient.ServerName));
+    LConnection := nil;
+    LStateKeeper := nil;
+  finally
+    LConsole.Free;
+  end;
+end;
+
+procedure TTestQ3MenuConnection.UnaMappaInCaricamentoDovrebbeDareChallenging;
+var
+  LConsole: TQ3Console;
+  LState: TQ3ClientState;
+  LStateKeeper: IQ3HostClientState;
+  LConnection: IQ3HostUiConnection;
+  LLoading: Boolean;
+begin
+  LConsole := TQ3Console.Create(nil, nil, nil, TQ3ConsoleInfoWriter.Create);
+  try
+    LConsole.Init;
+    LState := TQ3ClientState.Create(LConsole.Arguments);
+    LStateKeeper := LState;
+    LLoading := False;
+    LConnection := TQ3MenuConnection.Create(LState,
+      function: TQ3DummyClientPhase
+      begin
+        Result := TQ3DummyClientPhase.Waiting;
+      end,
+      function: Boolean
+      begin
+        Result := LLoading;
+      end);
+    Assert.AreEqual<Integer>(1, LConnection.GetClientState.ConnectionState);
+    LLoading := True;
+    // CA_CHALLENGING
+    Assert.AreEqual<Integer>(4, LConnection.GetClientState.ConnectionState);
     LConnection := nil;
     LStateKeeper := nil;
   finally

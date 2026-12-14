@@ -15,7 +15,8 @@ uses
   DUnitX.TestFramework, System.SysUtils, System.Classes, DelphiDoom.Console.Q3.Factory,
   DelphiDoom.Q3Host.Client.Intf, DelphiDoom.Q3Host.ClientState, DelphiDoom.Q3Host.ClientGame.Intf,
   DelphiDoom.Quake3.ClientGameDriver, DelphiDoom.Q3Render.Types, DelphiDoom.Q3Render.Intf,
-  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Sound.Intf;
+  DelphiDoom.Quake3.Console.Intf, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.LocalGame.Intf,
+  DelphiDoom.Console.Q3.Intf;
 
 type
   /// <summary>A client game that only writes down what it is asked</summary>
@@ -103,6 +104,20 @@ type
     procedure Shutdown;
   end;
 
+  /// <summary>A local game that is where the test says</summary>
+  // stile-ok: S05 finto usato solo da questa fixture
+  TQ3FakeLocalGame = class(TInterfacedObject, IQ3LocalGame)
+  public
+    /// <summary>The answer of Situation</summary>
+    Place: TQ3Situation;
+    /// <inheritdoc/>
+    function Situation: TQ3Situation;
+    /// <inheritdoc/>
+    procedure Register(const ACommands: IQ3CommandRegistry);
+    /// <inheritdoc/>
+    procedure Frame;
+  end;
+
   [TestFixture]
   [Category('Quake3')]
   // stile-ok: S05 finto usato solo da questa fixture
@@ -123,6 +138,12 @@ type
     procedure TearDown;
     [Test]
     procedure SenzaGamestateNonDovrebbeFareNulla;
+    [Test]
+    procedure SenzaPartitaDovrebbeAprireIlMenuPrincipaleEDisegnarloAOgniGiro;
+    [Test]
+    procedure UnMenuPrincipaleChiusoDovrebbeRiaprirsi;
+    [Test]
+    procedure DuranteIlCaricamentoDovrebbeDisegnareLaConnessione;
     [Test]
     procedure IlGamestateDovrebbeAvviareCgameUnaVolta;
     [Test]
@@ -284,6 +305,21 @@ begin
   FCalls.Add('shutdown');
 end;
 
+{ TQ3FakeLocalGame }
+
+function TQ3FakeLocalGame.Situation: TQ3Situation;
+begin
+  Result := Place;
+end;
+
+procedure TQ3FakeLocalGame.Register(const ACommands: IQ3CommandRegistry);
+begin
+end;
+
+procedure TQ3FakeLocalGame.Frame;
+begin
+end;
+
 { TTestQ3ClientGameDriver }
 
 procedure TTestQ3ClientGameDriver.Setup;
@@ -330,6 +366,56 @@ procedure TTestQ3ClientGameDriver.SenzaGamestateNonDovrebbeFareNulla;
 begin
   FDriver.Update(1);
   Assert.AreEqual('', Calls);
+end;
+
+procedure TTestQ3ClientGameDriver.SenzaPartitaDovrebbeAprireIlMenuPrincipaleEDisegnarloAOgniGiro;
+var
+  LGame: TQ3FakeLocalGame;
+begin
+  LGame := TQ3FakeLocalGame.Create;
+  LGame.Place := TQ3Situation.Disconnected;
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil,
+    TQ3FakeConsoleOverlay.Create(FCalls), nil, nil, TQ3FakeClientUi.Create(FCalls), LGame);
+  FDriver.Update(0);
+  FDriver.Update(0);
+  Assert.AreEqual('ui start 0,menu 1,refresh,console,refresh,console', Calls);
+  Assert.AreEqual<Integer>(0, FDriver.Draws, 'il menu non e'' un fotogramma di cgame');
+end;
+
+procedure TTestQ3ClientGameDriver.UnMenuPrincipaleChiusoDovrebbeRiaprirsi;
+var
+  LGame: TQ3FakeLocalGame;
+  LUi: TQ3FakeClientUi;
+begin
+  LGame := TQ3FakeLocalGame.Create;
+  LGame.Place := TQ3Situation.Disconnected;
+  LUi := TQ3FakeClientUi.Create(FCalls);
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil, nil, nil, nil, LUi, LGame);
+  FDriver.Update(0);
+  LUi.Active := False;
+  FCalls.Clear;
+  FDriver.Update(0);
+  Assert.AreEqual('menu 1,refresh', Calls);
+end;
+
+procedure TTestQ3ClientGameDriver.DuranteIlCaricamentoDovrebbeDisegnareLaConnessione;
+var
+  LGame: TQ3FakeLocalGame;
+  LUi: TQ3FakeClientUi;
+begin
+  LGame := TQ3FakeLocalGame.Create;
+  LGame.Place := TQ3Situation.Connecting;
+  LUi := TQ3FakeClientUi.Create(FCalls);
+  FDriver.Free;
+  FDriver := TQ3ClientGameDriver.Create(FState, TQ3FakeClientGame.Create(FCalls), nil, nil, nil, nil, LUi, LGame);
+  // ui non gira ancora (+map all'avvio): non si disegna nulla
+  FDriver.Update(0);
+  Assert.AreEqual('', Calls);
+  LUi.Running := True;
+  FDriver.Update(0);
+  Assert.AreEqual('connect 0', Calls);
 end;
 
 procedure TTestQ3ClientGameDriver.IlGamestateDovrebbeAvviareCgameUnaVolta;

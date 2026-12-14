@@ -22,7 +22,8 @@ uses
 type
   /// <summary>
   ///   Stands between the console of the window and the input of the game. While ui runs the events are kept until
-  ///   Deliver (without a ui they go on at once). Esc in a game opens the menu of the game. With a menu up the
+  ///   Deliver (without a ui they go on at once). Esc in a game opens the menu of the game, out of a server the
+  ///   main menu. With a menu up the
   ///   presses of keys, buttons and wheel and the characters go to ui and not to the game; releases go to both, so
   ///   that a key held before is let go
   /// </summary>
@@ -234,6 +235,9 @@ begin
   // "escape is always handled special": in a game it opens the menu
   if (AEvent.VirtualKey = VK_ESCAPE) and Assigned(LUi) and (FPhase() = TQ3DummyClientPhase.Playing) then
     LUi.OpenMenu(Q3_UIMENU_INGAME)
+  // disconnected: a second Esc may come before the main menu is opened again
+  else if (AEvent.VirtualKey = VK_ESCAPE) and Assigned(LUi) and (FPhase() = TQ3DummyClientPhase.Waiting) then
+    LUi.OpenMenu(Q3_UIMENU_MAIN)
   else
     FNext.Post(AEvent);
 end;

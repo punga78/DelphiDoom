@@ -23,6 +23,8 @@ type
   public
     [Test]
     procedure EscDovrebbeAprireEChiudereIlMenuDiGioco;
+    [Test]
+    procedure SenzaMappaDovrebbeAprireIlMenuPrincipaleEDisconnectTornarci;
   end;
 
 implementation
@@ -108,6 +110,75 @@ begin
   finally
     LServer.Free;
     LEvents := nil;
+    if TDirectory.Exists(LHome) then
+      TDirectory.Delete(LHome, True);
+  end;
+end;
+
+procedure TTestQ3MenuReach.SenzaMappaDovrebbeAprireIlMenuPrincipaleEDisconnectTornarci;
+const
+  MAXIMUM_FRAMES = 100;
+var
+  LOptions: TQ3ProgramOptions;
+  LError: string;
+  LHome: string;
+  LClock: IClock;
+  LScreen: IQ3Screen;
+  LServer: TQ3DedicatedServer;
+
+  procedure PlayMap;
+  var
+    LFrame: Integer;
+    LDraws: Integer;
+  begin
+    LDraws := LServer.Parts.ClientDriver.Draws;
+    LServer.Parts.ClientConsole.Commands.ExecuteString('map oa_dm1');
+    LFrame := 0;
+    while (LFrame < MAXIMUM_FRAMES) and (LServer.Parts.ClientDriver.Draws < LDraws + 3) do
+    begin
+      LServer.Parts.Loop.RunFrame;
+      Inc(LFrame);
+    end;
+    Assert.IsTrue(LServer.Parts.Server.IsRunning, 'il server non e'' partito');
+    Assert.IsTrue(LServer.Parts.Dummy.Phase = TQ3DummyClientPhase.Playing, 'il client non e'' in partita');
+  end;
+
+  procedure CheckMainMenu;
+  begin
+    LServer.Parts.Loop.RunFrame;
+    Assert.IsFalse(LServer.Parts.Server.IsRunning, 'il server gira');
+    Assert.IsTrue(LServer.Parts.ClientUi.IsRunning, 'ui non e'' partita');
+    Assert.IsTrue(LServer.Parts.ClientUi.IsActive, 'il menu principale non e'' su');
+    LServer.Parts.Loop.RunFrame;
+  end;
+
+begin
+  LHome := TPath.Combine(TPath.GetTempPath, 'ddq3main_' + TGUID.NewGuid.ToString.Substring(1, 8));
+  Assert.IsTrue(TQ3CommandLine.Parse(['-fs_basepath', OpenArenaFolder, '-fs_homepath', LHome, '-cgame',
+    '-glwindow'], LOptions, LError), LError);
+  LClock := TManualClock.Create;
+  LScreen := TQ3FakeScreen.Create(TQ3FakeGlContext.Create(TQ3FakeGlApi.Create));
+  LServer := TQuake3Factory.CreateDedicatedServer(LOptions, TQ3ClockAdapter.Create(LClock),
+    procedure(AText: string)
+    begin
+    end,
+    function(const ASink: IGameHostEventSink): IQ3Screen
+    begin
+      Result := LScreen;
+    end);
+  try
+    CheckMainMenu;
+    PlayMap;
+    // "Leave arena"
+    LServer.Parts.ClientConsole.Commands.ExecuteString('disconnect');
+    CheckMainMenu;
+    Assert.IsTrue(LServer.Parts.Dummy.Phase = TQ3DummyClientPhase.Waiting);
+    Assert.IsFalse(LServer.Parts.ClientGame.IsRunning);
+    // a second game after the first
+    PlayMap;
+    Assert.IsFalse(LServer.Parts.Loop.IsQuitRequested);
+  finally
+    LServer.Free;
     if TDirectory.Exists(LHome) then
       TDirectory.Delete(LHome, True);
   end;
