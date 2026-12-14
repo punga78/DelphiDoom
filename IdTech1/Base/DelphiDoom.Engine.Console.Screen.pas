@@ -773,7 +773,7 @@ begin
   V_CopyRawDataToScreen(SCN_TMP, 'TITLE');
 {$ENDIF}
 {$IFDEF STRIFE}
-  V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(D_Help0Lump)));
+  V_DrawPatchFullScreenTMP320x200(TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Help0Lump)));
 {$ENDIF}
 
   // A little bit darker background...

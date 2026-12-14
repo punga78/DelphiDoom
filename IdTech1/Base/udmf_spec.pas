@@ -1467,7 +1467,7 @@ begin
     if not ((mo <> nil) and (mo.player <> nil) and (Pplayer_t(mo.player).playerstate = PST_DEAD)) then // Players must be alive to teleport
     begin
       result := true;
-      G_RiftExitLevel(args[0], args[1], args[2] * ANGLEMAX_DIV_256);
+      TGameRoutines.G_RiftExitLevel(args[0], args[1], args[2] * ANGLEMAX_DIV_256);
     end;
   end;
 end;

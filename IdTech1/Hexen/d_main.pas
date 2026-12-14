@@ -729,7 +729,7 @@ begin
     else if TMenuRoutines.M_Responder(ev) then
       // menu ate the event
     else
-      G_Responder(ev);
+      TGameRoutines.G_Responder(ev);
     if I_GameFinished then
     begin
       eventtail := eventhead;
@@ -2430,7 +2430,7 @@ begin
   TStartupConsoleRoutines.SUC_Progress(52);
 
   printf('SV_Init: Initializing load/save game subsystem.'#13#10);
-  SV_Init;
+  THexenSaveRoutines.SV_Init;
 
   TStartupConsoleRoutines.SUC_Progress(53);
 

@@ -2215,7 +2215,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DoSave(slot: integer);
 begin
-  G_SaveGame(slot, savegamestrings[slot]);
+  TGameRoutines.G_SaveGame(slot, savegamestrings[slot]);
   M_ClearMenus;
 
   // PICK QUICKSAVE SLOT YET?
@@ -3378,7 +3378,7 @@ begin
 
   if EpiDef.numitems >= 8 then
     exit;
-  G_ValidateMapName(map, @episd, @mapnum);
+  TGameRoutines.G_ValidateMapName(map, @episd, @mapnum);
   EpiMenuEpi[EpiDef.numitems] := episd;
   EpiMenuMap[EpiDef.numitems] := mapnum;
   if gfx = '' then
@@ -4238,7 +4238,7 @@ begin
       M_StartSound(nil, quitsounds[TDelphiRoutines._SHR(TGameSession.GameTic, 2) and 7]);
     TSystemRoutines.I_WaitVBL(1000);
   end;
-  G_Quit;
+  TGameRoutines.G_Quit;
 end;
 
 //==============================================================================

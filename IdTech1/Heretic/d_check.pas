@@ -33,13 +33,6 @@ interface
 
 //==============================================================================
 //
-// D_CheckCustomWad
-//
-//==============================================================================
-procedure D_CheckCustomWad(const AFileName: string);
-
-//==============================================================================
-//
 // D_GetSavePath
 //
 //==============================================================================
@@ -75,11 +68,6 @@ uses
 
 var
   savepath: string = 'heretic';
-
-procedure D_CheckCustomWad(const AFileName: string);
-begin
-  TWadCheckRoutines.D_CheckCustomWad(AFileName);
-end;
 
 function D_GetSavePath: string;
 begin

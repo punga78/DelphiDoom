@@ -395,9 +395,9 @@ begin
 {$IFDEF OPENGL} * 200 div SCREENHEIGHT
 {$ENDIF};
 {$IFDEF OPENGL}
-  i := round(G_DemoProgress * viewwidth / SCREENWIDTH * 320 / FRACUNIT);
+  i := round(TGameRoutines.G_DemoProgress * viewwidth / SCREENWIDTH * 320 / FRACUNIT);
 {$ELSE}
-  i := G_DemoProgress * viewwidth div FRACUNIT;
+  i := TGameRoutines.G_DemoProgress * viewwidth div FRACUNIT;
 {$ENDIF}
   while i > 0 do
   begin

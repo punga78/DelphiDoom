@@ -182,7 +182,7 @@ begin
 
     if TGameSession.PlayerInGame[LIndex] then
       if (LPlayer.cmd.buttons and BT_ATTACK <> 0) or (LPlayer.cmd.buttons and BT_USE <> 0) then
-        G_WorldDone;
+        TGameRoutines.G_WorldDone;
   end;
 end;
 

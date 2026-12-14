@@ -1062,7 +1062,7 @@ begin
           if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(map)) > -1 then
           begin
             plyr._message := ShortString(STSTR_CLEV);
-            G_RiftExitLevel(map, 0, plyr.mo.angle);
+            TGameRoutines.G_RiftExitLevel(map, 0, plyr.mo.angle);
           end;
         end;
       end
@@ -1076,7 +1076,7 @@ begin
           if spot < 10 then
           begin
             plyr._message := ShortString(TDehMainRoutines.DEH_GetString('Spawning to spot'));
-            G_RiftCheat(spot);
+            TGameRoutines.G_RiftCheat(spot);
             result := false;
             exit;
           end;

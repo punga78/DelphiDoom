@@ -799,7 +799,7 @@ begin
     else if TMenuRoutines.M_Responder(ev) then
       // menu ate the event
     else
-      G_Responder(ev);
+      TGameRoutines.G_Responder(ev);
     if I_GameFinished then
     begin
       eventtail := eventhead;
@@ -1426,7 +1426,7 @@ begin
     try
       wadfiles.Add(fname2);
       TPakRoutines.PAK_AddFile(fname2);
-      D_CheckCustomWad(fname2);
+      TWadCheckRoutines.D_CheckCustomWad(fname2);
 {$IFDEF OPENGL}
     // JVAL: If exists automatically loads GWA file
     // GL_xxxx lumps has lower priority from GWA files, that's for we

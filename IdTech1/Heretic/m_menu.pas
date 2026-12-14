@@ -2095,7 +2095,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DoSave(slot: integer);
 begin
-  G_SaveGame(slot, savegamestrings[slot]);
+  TGameRoutines.G_SaveGame(slot, savegamestrings[slot]);
   M_ClearMenus;
 
   // PICK QUICKSAVE SLOT YET?
@@ -2332,11 +2332,11 @@ const
 class procedure TMenuRoutines.M_SetKeyboardMode(const mode: integer);
 begin
   if mode = 0 then
-    G_SetKeyboardMode(0)
+    TGameRoutines.G_SetKeyboardMode(0)
   else if mode = 1 then
-    G_SetKeyboardMode(1)
+    TGameRoutines.G_SetKeyboardMode(1)
   else if mode = 2 then
-    G_SetKeyboardMode(2);
+    TGameRoutines.G_SetKeyboardMode(2);
 end;
 
 //==============================================================================
@@ -3069,7 +3069,7 @@ begin
   end;
   if EpiDef.numitems >= 8 then
     exit;
-  G_ValidateMapName(map, @epi, @mapnum);
+  TGameRoutines.G_ValidateMapName(map, @epi, @mapnum);
   EpiMenuEpi[EpiDef.numitems] := epi;
   EpiMenuMap[EpiDef.numitems] := mapnum;
   if gfx = '' then
@@ -3901,7 +3901,7 @@ begin
     M_StartSound(nil, Ord(sfx_chat));
     TSystemRoutines.I_WaitVBL(1000);
   end;
-  G_Quit;
+  TGameRoutines.G_Quit;
 end;
 
 //==============================================================================

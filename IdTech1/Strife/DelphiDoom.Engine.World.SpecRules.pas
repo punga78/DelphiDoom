@@ -977,7 +977,7 @@ begin
       begin
         // haleyjd 09/21/10: [STRIFE] W1 Start Finale
         // Altered from G_SecretExitLevel.
-        G_StartFinale();
+        TGameRoutines.G_StartFinale();
       end;
 
     125:
@@ -1448,7 +1448,7 @@ begin
             if Pplayer_t(thing.player).health <= 0 then
               exit;
 
-            G_RiftExitLevel(map, spot, thing.angle);
+            TGameRoutines.G_RiftExitLevel(map, spot, thing.angle);
           end;
         end;
       end;

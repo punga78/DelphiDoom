@@ -40,36 +40,8 @@ unit d_check;
 
 interface
 
-//==============================================================================
-//
-// D_Panel0Lump
-//
-//==============================================================================
-function D_Panel0Lump: integer;
-
-//==============================================================================
-//
-// D_Help0Lump
-//
-//==============================================================================
-function D_Help0Lump: integer;
-
-//==============================================================================
-//
-// D_UseOldTexture1
-//
-//==============================================================================
-function D_UseOldTexture1: boolean;
-
 var
   teaser: integer = 0;
-
-//==============================================================================
-//
-// D_IdentifyTeaser
-//
-//==============================================================================
-procedure D_IdentifyTeaser;
 
 type
   /// <summary>
@@ -102,26 +74,6 @@ var
 
 var
   help0lump: integer = -2;
-
-function D_Panel0Lump: integer;
-begin
-  Result := TWadCheckRoutines.D_Panel0Lump;
-end;
-
-function D_Help0Lump: integer;
-begin
-  Result := TWadCheckRoutines.D_Help0Lump;
-end;
-
-function D_UseOldTexture1: boolean;
-begin
-  Result := TWadCheckRoutines.D_UseOldTexture1;
-end;
-
-procedure D_IdentifyTeaser;
-begin
-  TWadCheckRoutines.D_IdentifyTeaser;
-end;
 
 //==============================================================================
 //

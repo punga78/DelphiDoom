@@ -77,7 +77,7 @@ begin
   p := @TGameSession.Players[plnum];
 
   if p.playerstate = PST_REBORN then
-    G_PlayerReborn(plnum);
+    TGameRoutines.G_PlayerReborn(plnum);
 
   if uthing <> nil then
   begin

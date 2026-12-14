@@ -454,7 +454,7 @@ begin
   if cnt <= 0 then
   begin
     IN_Stop;
-    G_WorldDone;
+    TGameRoutines.G_WorldDone;
   end;
 end;
 

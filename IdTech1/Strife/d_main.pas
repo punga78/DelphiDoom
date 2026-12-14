@@ -826,7 +826,7 @@ begin
     else if TMenuRoutines.M_Responder(ev) then
       // menu ate the event
     else
-      G_Responder(ev);
+      TGameRoutines.G_Responder(ev);
     if I_GameFinished then
     begin
       eventtail := eventhead;
@@ -1368,7 +1368,7 @@ begin
   case demosequence of
     -5: //
       begin
-        G_Quit;
+        TGameRoutines.G_Quit;
         exit;
       end;
     -4:
@@ -1405,7 +1405,7 @@ begin
       begin
         pagetic := 10;
         TGameSession.GameState := GS_DEMOSCREEN;
-        pagename := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(D_Panel0Lump));
+        pagename := TWadRoutines.char8tostring(TWadRoutines.W_GetNameForNum(TWadCheckRoutines.D_Panel0Lump));
         TSoundRoutines.S_StartSound(nil, Ord(sfx_rb2act));
         wipegamestate := -1;
       end;
@@ -2189,7 +2189,7 @@ end;
 //==============================================================================
 class procedure TMainLocalRoutines.D_CheckInteterminedMode;
 begin
-  D_IdentifyTeaser;
+  TWadCheckRoutines.D_IdentifyTeaser;
 
   if gamemode = indetermined then
   begin
@@ -2952,10 +2952,10 @@ begin
   begin
     // A saved game of Strife is a folder for every slot: the same steps as M_LoadSelect of the menu
     // (the old G_LoadGame of a file name left loadpath empty and a new game started instead)
-    G_WriteSaveName(Ord(myargv[p + 1][1]) - Ord('0'), '');
+    TGameRoutines.G_WriteSaveName(Ord(myargv[p + 1][1]) - Ord('0'), '');
     TSaveSlotRoutines.M_ToCurr;
     filename := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(Ord(myargv[p + 1][1]) - Ord('0'), ''));
-    G_ReadCurrent(filename);
+    TGameRoutines.G_ReadCurrent(filename);
   end;
 
   if TGameSession.GameAction <> ga_loadgame then

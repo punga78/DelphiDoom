@@ -282,7 +282,7 @@ begin
     // the next course of the championship: the level after this one
     printf('SH_Intermission_Next: the next course of the championship'#13#10);
     in_struct.next := in_score.Map;
-    G_WorldDone;
+    TGameRoutines.G_WorldDone;
   end
   else
   begin

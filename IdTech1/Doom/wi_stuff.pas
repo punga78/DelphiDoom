@@ -948,7 +948,7 @@ begin
   if cnt = 0 then
   begin
     WI_End;
-    G_WorldDone;
+    TGameRoutines.G_WorldDone;
   end;
 end;
 
@@ -972,7 +972,7 @@ begin
   begin
     if TGameSession.GameMapInfo.endpic[0] <> '' then
     begin
-      G_WorldDone;
+      TGameRoutines.G_WorldDone;
       exit;
     end;
     state := ShowNextLoc;

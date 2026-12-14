@@ -415,7 +415,7 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_SaveWorldVars(const path: string);
 begin
-  P_ArchiveWorldVariables(M_SafeFilePath(path, 'world_vars'));
+  TSaveGameRoutines.P_ArchiveWorldVariables(M_SafeFilePath(path, 'world_vars'));
 end;
 
 //==============================================================================
@@ -457,7 +457,7 @@ end;
 //==============================================================================
 class procedure TSaveSlotRoutines.M_ReadWorldVars;
 begin
-  P_UnarchiveWorldVariables(M_SafeFilePath(savepathtemp, 'world_vars'));
+  TSaveGameRoutines.P_UnarchiveWorldVariables(M_SafeFilePath(savepathtemp, 'world_vars'));
 end;
 
 //==============================================================================

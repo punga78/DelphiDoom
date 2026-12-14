@@ -2163,13 +2163,13 @@ class procedure TMenuLocalRoutines.M_LoadSelect(choice: integer);
 var
   name: string;
 begin
-  G_WriteSaveName(choice, savegamestrings[choice]);
+  TGameRoutines.G_WriteSaveName(choice, savegamestrings[choice]);
   TSaveSlotRoutines.M_ToCurr();
 
   // use safe & portable filepath concatenation for Choco
   name := TSaveSlotRoutines.M_SafeFilePath(M_SaveFileName(''), TSaveSlotRoutines.M_MakeStrifeSaveDir(choice, ''));
 
-  G_ReadCurrent(name);
+  TGameRoutines.G_ReadCurrent(name);
   quickSaveSlot := choice;
   TMenuRoutines.M_ClearMenus;
 end;
@@ -2230,7 +2230,7 @@ begin
   if slot >= 0 then
   begin
     sendsave := true;
-    G_WriteSaveName(slot, savegamestrings[slot]);
+    TGameRoutines.G_WriteSaveName(slot, savegamestrings[slot]);
     TMenuRoutines.M_ClearMenus;
     quickSaveSlot := slot;
     TSaveSlotRoutines.M_ClearSlot;
@@ -4107,7 +4107,7 @@ begin
     M_StartSound(nil, Ord(sfx_swtchn));
     TSystemRoutines.I_WaitVBL(1000);
   end;
-  G_Quit;
+  TGameRoutines.G_Quit;
 end;
 
 //==============================================================================

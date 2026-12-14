@@ -76,7 +76,7 @@ end;
 
 function TCoopRebornHost.RebornSlotAvailable: Boolean;
 begin
-  Result := SV_RebornSlotAvailable;
+  Result := THexenSaveRoutines.SV_RebornSlotAvailable;
 end;
 
 procedure TCoopRebornHost.RequestGameAction(const ALoadHubPosition: Boolean);

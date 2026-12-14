@@ -1840,7 +1840,7 @@ begin
 
       // First check if we have a mapinfo entry for the requested level.
       // If this is present the remaining checks should be skipped.
-      entry := G_LookupMapinfo(epsd, map);
+      entry := TGameRoutines.G_LookupMapinfo(epsd, map);
       if entry <> nil then
         if TWadRoutines.W_CheckNumForName(TSetupBaseRoutines.P_GetMapName(epsd, map)) > -1 then
         begin

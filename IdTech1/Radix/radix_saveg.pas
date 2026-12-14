@@ -481,7 +481,7 @@ end;
 //==============================================================================
 class procedure TRadixSaveGameRoutines.RX_ScriptSaveGame(ASlot: integer);
 begin
-  G_SaveGame(ASlot, 'AUTOSCRIPT');
+  TGameRoutines.G_SaveGame(ASlot, 'AUTOSCRIPT');
 end;
 
 //==============================================================================

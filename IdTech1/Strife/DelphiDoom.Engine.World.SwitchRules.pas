@@ -952,7 +952,7 @@ begin
       begin
         // [STRIFE] Modifed into S1 Start Finale (was Secret Exit)
         P_ChangeSwitchTexture(line, false);
-        G_StartFinale();
+        TGameRoutines.G_StartFinale();
       end;
 
     55:

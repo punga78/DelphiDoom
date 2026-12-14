@@ -132,10 +132,10 @@ begin
   // the fields of Rad-X of the Thing blocks of DEHACKED (GAMEDEF has them) go to the same table
   AThingFields.Attach(ComposeRadixActorProperties(ALog) as IDehackedExtraThingFields);
   // the keys of the afterburner and of the plasma bomb
-  G_ConfigureTiccmdExtension(RX_TiccmdKeys);
+  TGameRoutines.G_ConfigureTiccmdExtension(RX_TiccmdKeys);
   // the state of Radix in a file beside each saved game of the engine
   RX_ConfigureSaveGame(ARandom);
-  G_ConfigureSaveGameExtension(RX_SaveGame, RX_LoadGame);
+  TGameRoutines.G_ConfigureSaveGameExtension(RX_SaveGame, RX_LoadGame);
   // the steps "save" and "load" of a script of commands
   TEngineParityPilotCommand.ConfigureSaveGames(RX_ScriptSaveGame, RX_ScriptLoadGame);
 end;

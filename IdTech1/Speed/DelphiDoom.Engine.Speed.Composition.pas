@@ -46,9 +46,9 @@ begin
   // the menu of the new race (course, car, laps, transmission, kind of game, skill)
   TMenuRoutines.M_ConfigureExtension(SH_MenuExtension);
   // the gear keys in the ticcmd (the transmission is manual with -manual or speed_transmission 1)
-  G_ConfigureTiccmdExtension(SH_TiccmdKeys);
+  TGameRoutines.G_ConfigureTiccmdExtension(SH_TiccmdKeys);
   // the state of the race in a file beside each saved game of the engine
-  G_ConfigureSaveGameExtension(SH_SaveGame, SH_LoadGame);
+  TGameRoutines.G_ConfigureSaveGameExtension(SH_SaveGame, SH_LoadGame);
   // the steps "save" and "load" of a script of commands
   TEngineParityPilotCommand.ConfigureSaveGames(SH_ScriptSaveGame, SH_ScriptLoadGame);
   // the result of the race and the tables of the records in the place of the intermission of Doom

@@ -70,13 +70,6 @@ procedure G_DeferedInitNew(ASkill: skill_t; AMap: integer);
 
 //==============================================================================
 //
-// G_DeferedInitNewUntranslated
-//
-//==============================================================================
-procedure G_DeferedInitNewUntranslated(ASkill: skill_t; AMap: integer);
-
-//==============================================================================
-//
 // G_CmdNewGame
 //
 //==============================================================================
@@ -103,20 +96,6 @@ procedure G_DoLoadGame;
 
 //==============================================================================
 //
-// G_SaveGame
-//
-//==============================================================================
-procedure G_SaveGame(ASlot: integer; const ADescription: string);
-
-//==============================================================================
-//
-// G_SaveGameNow
-//
-//==============================================================================
-procedure G_SaveGameNow(ASlot: integer; const ADescription: string);
-
-//==============================================================================
-//
 // G_CmdSaveGame
 //
 //==============================================================================
@@ -128,13 +107,6 @@ procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 //
 //==============================================================================
 procedure G_Ticker;
-
-//==============================================================================
-//
-// G_Responder
-//
-//==============================================================================
-function G_Responder(AEvent: Pevent_t): boolean;
 
 //==============================================================================
 //
@@ -284,27 +256,6 @@ var
   displayplayer: integer; // view being displayed
 
   viewactive: boolean;
-
-//==============================================================================
-//
-// G_SetKeyboardMode
-//
-//==============================================================================
-procedure G_SetKeyboardMode(const AMode: integer);
-
-//==============================================================================
-//
-// G_PlayerReborn
-//
-//==============================================================================
-procedure G_PlayerReborn(APlayer: integer);
-
-//==============================================================================
-//
-// G_BuildTiccmd
-//
-//==============================================================================
-procedure G_BuildTiccmd(ACommand: Pticcmd_t);
 
 //==============================================================================
 //
@@ -602,11 +553,6 @@ begin
   TGameRoutines.G_DeferedInitNew(ASkill, AMap);
 end;
 
-procedure G_DeferedInitNewUntranslated(ASkill: skill_t; AMap: integer);
-begin
-  TGameRoutines.G_DeferedInitNewUntranslated(ASkill, AMap);
-end;
-
 procedure G_CmdNewGame(const AParm1, AParm2: string);
 begin
   TGameRoutines.G_CmdNewGame(AParm1, AParm2);
@@ -622,16 +568,6 @@ begin
   TGameRoutines.G_DoLoadGame;
 end;
 
-procedure G_SaveGame(ASlot: integer; const ADescription: string);
-begin
-  TGameRoutines.G_SaveGame(ASlot, ADescription);
-end;
-
-procedure G_SaveGameNow(ASlot: integer; const ADescription: string);
-begin
-  TGameRoutines.G_SaveGameNow(ASlot, ADescription);
-end;
-
 procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 begin
   TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
@@ -642,29 +578,9 @@ begin
   TGameRoutines.G_Ticker;
 end;
 
-function G_Responder(AEvent: Pevent_t): boolean;
-begin
-  Result := TGameRoutines.G_Responder(AEvent);
-end;
-
 procedure G_ScreenShot;
 begin
   TGameRoutines.G_ScreenShot;
-end;
-
-procedure G_SetKeyboardMode(const AMode: integer);
-begin
-  TGameRoutines.G_SetKeyboardMode(AMode);
-end;
-
-procedure G_PlayerReborn(APlayer: integer);
-begin
-  TGameRoutines.G_PlayerReborn(APlayer);
-end;
-
-procedure G_BuildTiccmd(ACommand: Pticcmd_t);
-begin
-  TGameRoutines.G_BuildTiccmd(ACommand);
 end;
 
 procedure G_Completed(AMap, APosition: integer);
@@ -786,8 +702,8 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_StartNewInit;
 begin
-  SV_InitBaseSlot;
-  SV_ClearRebornSlot;
+  THexenSaveRoutines.SV_InitBaseSlot;
+  THexenSaveRoutines.SV_ClearRebornSlot;
   P_ACSInitNewGame;
   // Default the player start spot group to 0
   RebornPosition := 0;
@@ -838,8 +754,8 @@ var
 //==============================================================================
 class procedure TGameRoutines.G_DoInitNew;
 begin
-  SV_InitBaseSlot;
-  SV_ClearRebornSlot;
+  THexenSaveRoutines.SV_InitBaseSlot;
+  THexenSaveRoutines.SV_ClearRebornSlot;
   TGameRoutines.G_InitNew(TempSkill, TempEpisode, TempMap);
   TGameSession.GameAction := ga_nothing;
 end;
@@ -1875,7 +1791,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DoTeleportNewMap;
 begin
-  SV_MapTeleport(LeaveMap, LeavePosition);
+  THexenSaveRoutines.SV_MapTeleport(LeaveMap, LeavePosition);
   TGameSession.GameState := GS_LEVEL;
   TGameSession.GameAction := ga_nothing;
   RebornPosition := LeavePosition;
@@ -1952,7 +1868,7 @@ end;
 class procedure TGameRoutines.G_DoSingleReborn;
 begin
   TGameSession.GameAction := ga_nothing;
-  SV_LoadGame(SV_GetRebornSlot);
+  SV_LoadGame(THexenSaveRoutines.SV_GetRebornSlot);
   TStatusBarRoutines.SB_SetClassData;
 end;
 
@@ -1989,7 +1905,7 @@ begin
   SV_LoadGame(GameLoadSlot);
   if not TGameSession.NetGame then
   begin // Copy the base slot to the reborn slot
-    SV_UpdateRebornSlot;
+    THexenSaveRoutines.SV_UpdateRebornSlot;
   end;
   TStatusBarRoutines.SB_SetClassData;
   TLevelInfoRoutines.P_LevelInfoChangeMusic;
@@ -2019,7 +1935,7 @@ end;
 //==============================================================================
 class procedure TGameRoutines.G_DoSaveGame;
 begin
-  SV_SaveGame(savegameslot, savedescription);
+  THexenSaveRoutines.SV_SaveGame(savegameslot, savedescription);
   TGameSession.GameAction := ga_nothing;
   savedescription := '';
   TInterRoutines.P_SetMessage(@TGameSession.Players[TGameSession.ConsolePlayer], GGSAVED, true);

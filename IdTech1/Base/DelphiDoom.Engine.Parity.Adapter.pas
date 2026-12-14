@@ -264,7 +264,7 @@ begin
   if FOptions.AutoSave and not FSaved and (TGameSession.GameTic >= FOptions.AutoSaveTic) and (TGameSession.GameState = GS_LEVEL) then
   begin
     FSaved := True;
-    G_SaveGameNow(FOptions.AutoSaveSlot, 'AUTOSAVE');
+    TGameRoutines.G_SaveGameNow(FOptions.AutoSaveSlot, 'AUTOSAVE');
   end;
   // -autoquit: a run with no pilot (a game loaded with -loadgame) ends by itself
   if (FOptions.AutoQuitTic >= 0) and (TGameSession.GameTic >= FOptions.AutoQuitTic) and not FPilotDone then

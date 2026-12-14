@@ -113,20 +113,6 @@ procedure G_DoLoadGame;
 
 //==============================================================================
 //
-// G_SaveGame
-//
-//==============================================================================
-procedure G_SaveGame(ASlot: integer; const ADescription: string);
-
-//==============================================================================
-//
-// G_SaveGameNow
-//
-//==============================================================================
-procedure G_SaveGameNow(ASlot: integer; const ADescription: string);
-
-//==============================================================================
-//
 // G_CmdSaveGame
 //
 //==============================================================================
@@ -178,24 +164,10 @@ procedure G_SecretExitLevel;
 
 //==============================================================================
 //
-// G_WorldDone
-//
-//==============================================================================
-procedure G_WorldDone;
-
-//==============================================================================
-//
 // G_Ticker
 //
 //==============================================================================
 procedure G_Ticker;
-
-//==============================================================================
-//
-// G_Responder
-//
-//==============================================================================
-function G_Responder(AEvent: Pevent_t): boolean;
 
 //==============================================================================
 //
@@ -352,27 +324,6 @@ var
 
   viewactive: boolean;
 
-//==============================================================================
-//
-// G_SetKeyboardMode
-//
-//==============================================================================
-procedure G_SetKeyboardMode(const AMode: integer);
-
-//==============================================================================
-//
-// G_PlayerReborn
-//
-//==============================================================================
-procedure G_PlayerReborn(APlayer: integer);
-
-//==============================================================================
-//
-// G_BuildTiccmd
-//
-//==============================================================================
-procedure G_BuildTiccmd(ACommand: Pticcmd_t);
-
 var
   statcopy: pointer = nil;        // for statistics driver
 
@@ -394,27 +345,6 @@ function G_NeedsCompatibilityMode: boolean;
 //
 //==============================================================================
 function G_PlayingEngineVersion: byte;
-
-//==============================================================================
-//
-// G_Quit
-//
-//==============================================================================
-procedure G_Quit;
-
-//==============================================================================
-//
-// G_LookupMapinfo
-//
-//==============================================================================
-function G_LookupMapinfo(const AEpisode, AMap: integer): Pmapentry_t;
-
-//==============================================================================
-//
-// G_ValidateMapName
-//
-//==============================================================================
-function G_ValidateMapName(const AMapName: string; const AEpisode, AMapNumber: PInteger): boolean;
 
 type
 //
@@ -756,16 +686,6 @@ begin
   TGameRoutines.G_DoLoadGame;
 end;
 
-procedure G_SaveGame(ASlot: integer; const ADescription: string);
-begin
-  TGameRoutines.G_SaveGame(ASlot, ADescription);
-end;
-
-procedure G_SaveGameNow(ASlot: integer; const ADescription: string);
-begin
-  TGameRoutines.G_SaveGameNow(ASlot, ADescription);
-end;
-
 procedure G_CmdSaveGame(const ASlotName: string; const ADescription: string);
 begin
   TGameRoutines.G_CmdSaveGame(ASlotName, ADescription);
@@ -801,39 +721,14 @@ begin
   TGameRoutines.G_SecretExitLevel;
 end;
 
-procedure G_WorldDone;
-begin
-  TGameRoutines.G_WorldDone;
-end;
-
 procedure G_Ticker;
 begin
   TGameRoutines.G_Ticker;
 end;
 
-function G_Responder(AEvent: Pevent_t): boolean;
-begin
-  Result := TGameRoutines.G_Responder(AEvent);
-end;
-
 procedure G_ScreenShot;
 begin
   TGameRoutines.G_ScreenShot;
-end;
-
-procedure G_SetKeyboardMode(const AMode: integer);
-begin
-  TGameRoutines.G_SetKeyboardMode(AMode);
-end;
-
-procedure G_PlayerReborn(APlayer: integer);
-begin
-  TGameRoutines.G_PlayerReborn(APlayer);
-end;
-
-procedure G_BuildTiccmd(ACommand: Pticcmd_t);
-begin
-  TGameRoutines.G_BuildTiccmd(ACommand);
 end;
 
 function G_NeedsCompatibilityMode: boolean;
@@ -844,21 +739,6 @@ end;
 function G_PlayingEngineVersion: byte;
 begin
   Result := TGameRoutines.G_PlayingEngineVersion;
-end;
-
-procedure G_Quit;
-begin
-  TGameRoutines.G_Quit;
-end;
-
-function G_LookupMapinfo(const AEpisode, AMap: integer): Pmapentry_t;
-begin
-  Result := TGameRoutines.G_LookupMapinfo(AEpisode, AMap);
-end;
-
-function G_ValidateMapName(const AMapName: string; const AEpisode, AMapNumber: PInteger): boolean;
-begin
-  Result := TGameRoutines.G_ValidateMapName(AMapName, AEpisode, AMapNumber);
 end;
 
 procedure G_ConfigureInput(const APoller: IInputPoller);
@@ -2570,9 +2450,9 @@ begin
   P_UnArchiveWorld;
   P_UnArchiveThinkers;
   P_UnArchiveSpecials;
-  P_UnArchiveVariables;
-  P_UnArchivePSMapScript;
-  P_UnArchiveOverlay;
+  TSaveGameRoutines.P_UnArchiveVariables;
+  TSaveGameRoutines.P_UnArchivePSMapScript;
+  TSaveGameRoutines.P_UnArchiveOverlay;
 
   if save_p[0] <> $1d then
     I_Error('G_DoLoadGame(): Bad savegame');
@@ -2652,43 +2532,43 @@ begin
   G_Files.WriteFile(AName, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchivePlayers;
+  TSaveGameRoutines.P_ArchivePlayers;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(AName, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveWorld;
+  TSaveGameRoutines.P_ArchiveWorld;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(AName, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveThinkers;
+  TSaveGameRoutines.P_ArchiveThinkers;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(AName, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveSpecials;
+  TSaveGameRoutines.P_ArchiveSpecials;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(AName, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveVariables;
+  TSaveGameRoutines.P_ArchiveVariables;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(AName, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchivePSMapScript;
+  TSaveGameRoutines.P_ArchivePSMapScript;
 
   LLen := NativeInt(save_p) - NativeInt(savebuffer);
   G_Files.AppendFile(AName, savebuffer, LLen);
   save_p := savebuffer;
 
-  P_ArchiveOverlay;
+  TSaveGameRoutines.P_ArchiveOverlay;
 
   save_p[0] := $1d; // consistancy marker
 

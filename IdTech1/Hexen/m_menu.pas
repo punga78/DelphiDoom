@@ -2017,12 +2017,12 @@ begin
   for i := 0 to Ord(load_end) - 1 do
   begin
     TDelphiRoutines.ZeroMemory(@savegameshots[i], SizeOf(menuscreenbuffer_t));
-    if fexists(SV_GetSaveGameName(i)) then
+    if fexists(THexenSaveRoutines.SV_GetSaveGameName(i)) then
     begin
-      savegamestrings[i] := SV_GetSaveGameDescription(i);
+      savegamestrings[i] := THexenSaveRoutines.SV_GetSaveGameDescription(i);
       LoadMenu[i].status := 1;
       try
-        fopen(handle, SV_GetSaveGameName(i), fOpenReadOnly);
+        fopen(handle, THexenSaveRoutines.SV_GetSaveGameName(i), fOpenReadOnly);
         try
           seek(handle, Length(savegamestrings[i]) + Length(HXS_VERSION_TEXT) + 2);
           BlockRead(handle, savegameshots[i], SizeOf(menuscreenbuffer_t), numread);
@@ -2182,7 +2182,7 @@ end;
 //==============================================================================
 class procedure TMenuLocalRoutines.M_DoSave(slot: integer);
 begin
-  G_SaveGame(slot, savegamestrings[slot]);
+  TGameRoutines.G_SaveGame(slot, savegamestrings[slot]);
   M_ClearMenus;
 
   // PICK QUICKSAVE SLOT YET?
@@ -2407,11 +2407,11 @@ const
 class procedure TMenuRoutines.M_SetKeyboardMode(const mode: integer);
 begin
   if mode = 0 then
-    G_SetKeyboardMode(0)
+    TGameRoutines.G_SetKeyboardMode(0)
   else if mode = 1 then
-    G_SetKeyboardMode(1)
+    TGameRoutines.G_SetKeyboardMode(1)
   else if mode = 2 then
-    G_SetKeyboardMode(2);
+    TGameRoutines.G_SetKeyboardMode(2);
 end;
 
 //==============================================================================
