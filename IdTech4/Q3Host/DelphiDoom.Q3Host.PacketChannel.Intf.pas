@@ -16,9 +16,9 @@ type
   /// <summary>NET_SendPacket and Sys_GetPacket: the datagrams of the server, each with its address</summary>
   IQ3PacketChannel = interface
     ['{8A4D1E73-6B29-4C05-A8F1-3E97B0C5D218}']
-    /// <inheritdoc/>
+    /// <summary>One datagram to an address</summary>
     procedure Send(const AAddress: TQ3NetAddress; const AData: TBytes);
-    /// <inheritdoc/>
+    /// <summary>The next datagram and where it came from, if there is one</summary>
     function Receive(out AAddress: TQ3NetAddress; out AData: TBytes): Boolean;
   end;
 

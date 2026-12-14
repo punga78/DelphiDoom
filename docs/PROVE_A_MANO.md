@@ -479,10 +479,7 @@ Valore alto per chi ha una scheda grafica vera: i test e le catture sono fatti c
 
 ---
 
-### M2. Rete su UDP (`-listen`, `connect`, `localservers`), **mai provata con socket veri**
-
-I test usano una rete in memoria: nessun socket vero e' mai stato aperto. `<OA>` e' la cartella di openarena-0.8.8.
-
+- [ ] **Rete (UDP: `-listen`, `connect`, `localservers`), mai provata con socket veri**: i test usano una rete in memoria; `<OA>` e' la cartella di openarena-0.8.8. Sotto-prove:
 - [ ] **Server e client sullo stesso PC** (due console):
   - A: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <OA> -noclient -listen +set sv_maxclients 8 +map oa_dm1 +addbot Sarge 3`
   - B: `bin\Win32\Release\Tools\Quake3Server.exe -fs_basepath <OA> -cgame -glwindow +connect 127.0.0.1`
@@ -495,4 +492,4 @@ I test usano una rete in memoria: nessun socket vero e' mai stato aperto. `<OA>`
 
 ## Conteggio
 
-Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1-M2) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.
+Le prove con casella `[ ]` sono numerate per sezione (A1-A7, B1-B6, C1-C5, D1-D7, E1-E5, F1-F7, G1-G9, H1, I1-I2, K1, L1-L3, M1) piu' le sotto-caselle di D6, G9, H1, F7. Le voci **da verificare** sono quelle in cui il comando o l'opzione non si e' potuto controllare sul codice: vanno prima verificate e poi eseguite.

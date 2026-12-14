@@ -54,4 +54,4 @@ Uscita 0; 300 frame in circa 15,5 s di tempo reale (frame da 50 ms come `sv_fps 
 
 ## Resta da fare
 
-Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M2), l'interpolazione del tempo di un server remoto, `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.
+Il client vero (`CG_KEY_EVENT` e `KEYCATCH_CGAME`, la rampa gamma dello schermo (`r_gamma`/`r_intensity` sui texel, overbright in finestra e `clampmap` ci sono gia': `IdTech4\Q3Render`), demo, filmati e mod (oggi `Unknown command`), `kick` per nome; effetti e musica si sentono con `-glwindow`), la prova con socket veri (M1, "Rete"), l'interpolazione del tempo di un server remoto, `devmap`, `kick`, rcon: `docs\QUAKE3_CENSIMENTO.md` par. 11.

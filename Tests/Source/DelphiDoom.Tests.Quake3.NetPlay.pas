@@ -171,6 +171,7 @@ var
   function Ask(const AText: AnsiString): string;
   var
     LPacket: TBytes;
+    LRaw: AnsiString;
   begin
     SetLength(LPacket, 4 + Length(AText));
     FillChar(LPacket[0], 4, $FF);
@@ -178,7 +179,8 @@ var
     LProbe.Send(LServerAddress, LPacket);
     FServer.Parts.Loop.RunFrame;
     Assert.IsTrue(LProbe.Receive(LFrom, LData), 'nessuna risposta a ' + string(AText));
-    Result := string(Copy(AnsiString(PAnsiChar(@LData[4])), 1, Length(LData) - 4));
+    SetString(LRaw, PAnsiChar(@LData[4]), Length(LData) - 4);
+    Result := string(LRaw);
   end;
 
 var

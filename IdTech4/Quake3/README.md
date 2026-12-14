@@ -47,7 +47,9 @@ Il server risponde a `getinfo` e `getstatus` come `SVC_Info`/`SVC_Status`; non c
 - per la velocita' solo il loopback e' LAN (il C: anche gli indirizzi della rete locale), quindi vale il `rate` del client (25000);
 - ping 0 in `getstatus` e nella partita (niente `SV_CalcPings`);
 - `connect localhost` non fa nulla (e' la partita del processo); un indirizzo del menu "Specify server" con un nome e' risolto, `ping` no (solo numeri);
-- la scadenza di un server muto e' 200 s (`cl_timeout`), contata nei frame.
+- la scadenza di un server muto e' 200 s (`cl_timeout`), contata nei frame;
+- `cl_maxPing` (800) non finisce in `q3config.cfg`;
+- la lista del menu di Team Arena (`fs_game missionpack`) resta **vuota**: chiede i ping con `UI_LAN_UPDATEVISIBLEPINGS`, che non manda nulla, e mostra solo i server con ping. Il menu di `baseoa` usa `ping` (non provato a mano).
 
 ## Comandi della finestra
 
@@ -119,9 +121,9 @@ L'host di `ui.qvm` e' `TQ3ClientUi` (`IdTech4\Q3Host`: `CL_InitUI`, `CL_Shutdown
 
 **Aggiungi e togli bot, riavvia arena**: client e server hanno due console, quindi `TQ3ServerCvarMirror` copia in quella del client `sv_running` e, a server acceso, `bot_enable` e `g_gametype` (solo quando cambiano sul server), e `map_restart` e `clientkick` della console del client passano a quella del server come `addbot` (`clientkick <n>` e' `SV_KickNum_f`: il giocatore del processo non si caccia; il rifiuto si stampa sulla console del programma, il C lo manda come `print` a tutti).
 
-**Voci del menu principale non servite**: demo, filmati, mod e lista dei server finiscono in comandi che il programma non ha (`demo`, `cinematic`, `vid_restart`, `localservers`, `globalservers`, `connect`): la console scrive `Unknown command "..."` e il programma va avanti.
+**Voci del menu principale non servite**: demo, filmati, mod e server di Internet finiscono in comandi che il programma non ha (`demo`, `cinematic`, `vid_restart`, `globalservers`): la console scrive `Unknown command "..."` e il programma va avanti.
 
-Differenze dal C: le altre variabili del server non si vedono dal client; il menu principale, la schermata di connessione, la lista dei server, le demo, i filmati, le mod e la cd key non sono provati (una chiamata di `ui` che l'host non serve ferma il programma; di quelle dell'interfaccia manca solo `UI_CM_LOADMODEL`, che neanche il C serve); `devmap` non c'e'; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
+Differenze dal C: le altre variabili del server non si vedono dal client; il menu principale, la schermata di connessione, la lista dei server in LAN, le demo, i filmati, le mod e la cd key non sono provati (una chiamata di `ui` che l'host non serve ferma il programma; di quelle dell'interfaccia manca solo `UI_CM_LOADMODEL`, che neanche il C serve); `devmap` non c'e'; chiudendo il menu i tasti tenuti non vengono rilasciati (`trap_Key_ClearStates` nel C manda il rilascio: qui un W tenuto continua a camminare finche' non lo si lascia); le combinazioni con Ctrl non danno il carattere di controllo (Ctrl+A, Ctrl+E nei campi); il conteggio `cgame N frames` del riepilogo comprende i ridisegni a menu aperto; gli eventi della finestra vanno a `ui` dopo la procedura della finestra, una volta per giro.
 
 ### La console
 

@@ -402,8 +402,9 @@ begin
   end;
   if not Assigned(LChannel) then
     Exit;
+  // the log says which datagrams of the network were dropped
   AServer.Parts.ServerNetwork := TQ3ServerNetwork.CreateOnChannel(AServer.Parts.Server, LChannel,
-    AServer.Parts.Console.Arguments, ACoder);
+    AServer.Parts.Console.Arguments, ACoder, TLogFactory.CreateLog([TQ3ConsoleLogSink.Create(ASettings.Print)], nil));
   AServer.Parts.ServerNetworkIntf := AServer.Parts.ServerNetwork;
   AServer.Parts.Server.SetOutput(AServer.Parts.ServerNetworkIntf);
 end;

@@ -16,3 +16,7 @@ Il testo di riferimento sta in [CLAUDE.md](CLAUDE.md). Le unit `WinsockTransport
 ## Legami
 
 - [IdTech1\Net](../../IdTech1/Net/README.md) per il protocollo dei pacchetti e la sincronizzazione dei ticcmd; indice e regole generali nel [CLAUDE.md di radice](../../CLAUDE.md).
+
+## Datagrammi per indirizzo (issue #254)
+
+Unit `DelphiDoom.Net.Datagram.*`, per chi deve parlare con computer che non conosce (il server di Quake III): `Types`, `Intf` (`INetDatagramSocket`, `INetUdp`), `WinsockSocket`, `WinsockUdp`, `PeerTransport`. Il filo in memoria e' `DelphiDoom.Net.LoopbackTransport`.
