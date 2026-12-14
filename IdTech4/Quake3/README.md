@@ -111,16 +111,19 @@ Differenze dal C: `exec` scritto nella console della finestra gira nella console
 
 ## Suono
 
-Solo con `-cgame -glwindow`: **effetti sonori** di `cgame` (armi, passi, oggetti, voci, suoni continui), **senza musica** (`S_StartBackgroundTrack` non fa nulla). Il sistema e' `TQ3SoundSystem` di `Framework\Audio` (`snd_dma.c`, `snd_mix.c`) dietro `TQ3SoundSystemAdapter` di `Q3Host`; i `.wav` si leggono dai `.pk3` con il lettore di `Framework\Sound`. Il dispositivo vero (`TGameHostWinPcmOutput` di `Framework\GameHost`, waveOut; la sua unit e' GPL v3 o successiva) lo nomina **solo `Quake3Server.dpr`**: senza un'uscita data a `TQ3Application.Run` nulla suona (e' cosi' nei test).
+Solo con `-cgame -glwindow`: **effetti sonori** di `cgame` (armi, passi, oggetti, voci, suoni continui) e **musica di sottofondo** (`S_StartBackgroundTrack`: l'intro e poi il ciclo, dai `.pk3`, `.wav` o `.ogg`). Il sistema e' `TQ3SoundSystem` di `Framework\Audio` (`snd_dma.c`, `snd_mix.c`) dietro `TQ3SoundSystemAdapter` di `Q3Host`; i `.wav` si leggono dai `.pk3` con il lettore di `Framework\Sound`. Il dispositivo vero (`TGameHostWinPcmOutput` di `Framework\GameHost`, waveOut; la sua unit e' GPL v3 o successiva) lo nomina **solo `Quake3Server.dpr`**: senza un'uscita data a `TQ3Application.Run` nulla suona (e' cosi' nei test).
 
 | Cvar (console del client) | Significato |
 |---|---|
 | `s_initsound` | 1; con 0 il suono non si apre (`S_Init`). Si legge una volta all'avvio: riga di comando (`+set s_initsound 0`) o `autoexec.cfg` |
 | `s_volume` | 0.8 (archive) |
 | `s_doppler`, `s_mixahead`, `s_mixPreStep` | 1, 0.2, 0.05 (archive) |
-| `s_musicvolume`, `s_separation`, `s_khz` | registrate come nel C, qui senza effetto |
+| `s_musicvolume` | 0.25 (archive); come nel C il volume si assesta a due terzi del valore, e da 0 le prime frazioni di secondo di un brano si sentono piano |
+| `s_separation`, `s_khz` | registrate come nel C, qui senza effetto |
 
-Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 KB, 22050 Hz stereo 16 bit) e legge a 44100 Hz suonando ogni frame due volte; la coda di waveOut aggiunge circa 90 ms di latenza; cio' che e' stato letto torna a zero, quindi un ciclo fermo (caricamento di un livello) si sente come silenzio e non come l'ultimo secondo e mezzo ripetuto. `S_Update` gira una volta per frame del server (20 al secondo). Al cambio di livello `S_DisableSounds` e `S_BeginRegistration`; il primo suono registrato e' `sound/feedback/hit.wav` (handle 0, come nel C). Senza scheda audio una riga lo dice e il gioco prosegue. Non ci sono i comandi `play`, `music`, `s_list`, `s_info`, `s_stop`.
+**Musica.** `TQ3BackgroundTrack` di `Framework\Audio` (le tre funzioni di `snd_dma.c`) sta dietro `IQ3BackgroundMusic` del sistema sonoro e a ogni frame riempie con `S_RawSamples` lo spazio libero dell'anello (16384 coppie). `cgame` la avvia dalla configstring `CS_MUSIC` della mappa; nella console della finestra `music <file> [ciclo]` la avvia a mano (con un nome solo suona una volta). Un nome senza estensione vale `.wav`; se il `.wav` non c'e' si cerca `.ogg` e viceversa (come i codec di ioquake3). Un brano che manca scrive `WARNING: couldn't open music file ...` e il gioco prosegue. Differenze dal C: il file si legge e si decodifica **tutto** all'avvio del brano (resta in memoria l'ultimo, cosi' un ciclo non si ridecodifica; il primo passaggio dall'intro al ciclo si'), gli 8 bit stereo sono senza segno. In OpenArena 0.8.8 le mappe chiedono brani (`sonic*`, `fla22k_*`) che non sono nei `.pk3`: ci sono solo `music/OA01.ogg` ... `OA14.ogg`.
+
+Differenze dal C: `TQ3PcmSoundDevice` fa le veci del buffer di DirectSound (64 KB, 22050 Hz stereo 16 bit) e legge a 44100 Hz suonando ogni frame due volte; la coda di waveOut aggiunge circa 90 ms di latenza; cio' che e' stato letto torna a zero, quindi un ciclo fermo (caricamento di un livello) si sente come silenzio e non come l'ultimo secondo e mezzo ripetuto. `S_Update` gira una volta per frame del server (20 al secondo). Al cambio di livello `S_DisableSounds` e `S_BeginRegistration`; il primo suono registrato e' `sound/feedback/hit.wav` (handle 0, come nel C). Senza scheda audio una riga lo dice e il gioco prosegue. Non ci sono i comandi `play`, `s_list`, `s_info`, `s_stop`.
 
 ## Cosa fa
 

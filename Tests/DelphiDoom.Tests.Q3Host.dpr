@@ -140,6 +140,7 @@ uses
   DelphiDoom.Tests.Q3Host.ClientLan in 'Source\DelphiDoom.Tests.Q3Host.ClientLan.pas',
   DelphiDoom.Tests.Q3Host.ClientServices in 'Source\DelphiDoom.Tests.Q3Host.ClientServices.pas',
   DelphiDoom.Tests.Audio.Q3.Fakes in 'Source\DelphiDoom.Tests.Audio.Q3.Fakes.pas',
+  DelphiDoom.Tests.Audio.Q3.MusicFake in 'Source\DelphiDoom.Tests.Audio.Q3.MusicFake.pas',
   DelphiDoom.Tests.Q3Host.ClientSound in 'Source\DelphiDoom.Tests.Q3Host.ClientSound.pas',
   DelphiDoom.Tests.Q3Host.ClientRoq in 'Source\DelphiDoom.Tests.Q3Host.ClientRoq.pas',
   DelphiDoom.Tests.Q3Host.ClientReach in 'Source\DelphiDoom.Tests.Q3Host.ClientReach.pas',

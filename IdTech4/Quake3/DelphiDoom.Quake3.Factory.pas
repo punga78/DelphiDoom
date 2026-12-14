@@ -31,7 +31,7 @@ type
     ///   file system, the server and the rest are made, and the other lines wait in the command buffer. Raises
     ///   EQ3ProgramException when the folder of the game is not there. With "-glwindow" the screen comes from
     ///   AScreenOpener (EQ3ProgramException without it) and cgame is drawn in its context. With a window and
-    ///   ASoundOutput the sound effects of cgame are played on it, unless s_initsound is 0; without ASoundOutput
+    ///   ASoundOutput the sound effects and the music of cgame are played on it, unless s_initsound is 0; without ASoundOutput
     ///   nothing is heard
     /// </summary>
     class function CreateDedicatedServer(const AOptions: TQ3ProgramOptions; const AClock: IQ3Clock;
@@ -41,6 +41,7 @@ type
   strict private
     class procedure AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const AOutput: IGameHostPcmOutput); static;
+    class function MusicWarningOf(const APrint: IQ3HostConsole): TProc<string>; static;
     class procedure AddClientConsole(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
       const ALog: IQ3ConsoleLog); static;
     class procedure AddClientGame(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
@@ -83,6 +84,7 @@ uses
   DelphiDoom.Quake3.Console.Input, DelphiDoom.Quake3.Console.Drawer, DelphiDoom.Quake3.Console.HostCanvas,
   DelphiDoom.Quake3.Console.ScrollBuffer, DelphiDoom.Quake3.Console.Completer, DelphiDoom.Quake3.Chat.Input,
   DelphiDoom.Audio.Q3.SoundSystem, DelphiDoom.Audio.Q3.Factory, DelphiDoom.Sound.Factory,
+  DelphiDoom.Audio.Q3.BackgroundTrack, DelphiDoom.Audio.Q3.Intf, DelphiDoom.Sndfile.Intf,
   DelphiDoom.Q3Host.ClientSoundAdapter, DelphiDoom.Quake3.Sound.Intf, DelphiDoom.Quake3.Sound.Device,
   DelphiDoom.Quake3.Sound.Clock, DelphiDoom.Quake3.Sound.PakFiles, DelphiDoom.Quake3.Sound.Client;
 
@@ -91,7 +93,7 @@ resourcestring
   SNoCgameFile = 'vm/cgame.qvm is not in the game folder';
   SNoScreen = 'This program cannot open a window (-glwindow)';
   SScreenOpened = 'Quake3Server: window of %dx%d, %s';
-  SSoundOpened = 'Quake3Server: sound effects at %d Hz (no music; +set s_initsound 0 turns the sound off)';
+  SSoundOpened = 'Quake3Server: sound effects at %d Hz and music (+set s_initsound 0 turns the sound off)';
   SSoundNotInitializing = 'Quake3Server: sound not initializing (s_initsound 0)';
   SSoundNoDevice = 'Quake3Server: no sound device: the game goes on without sound';
   SControls = 'Quake3Server: W A S D move, mouse look, Space jump, C crouch, Ctrl or left button fire, ' +
@@ -209,6 +211,16 @@ begin
   AServer.Parts.BindCommands.Register(AServer.Parts.ClientConsole.Commands);
 end;
 
+// the lines of the background track; a function of its own: the closure holds the console and nothing else
+class function TQuake3Factory.MusicWarningOf(const APrint: IQ3HostConsole): TProc<string>;
+begin
+  Result :=
+    procedure(AText: string)
+    begin
+      APrint.Print(AnsiString(AText + #10));
+    end;
+end;
+
 // S_Init of snd_dma.c with the device of the program
 class procedure TQuake3Factory.AddClientSound(const AServer: TQ3DedicatedServer; const APrint: IQ3HostConsole;
   const AOutput: IGameHostPcmOutput);
@@ -217,6 +229,9 @@ var
   LDevice: IQ3OutputSoundDevice;
   LClock: IQ3ClientSoundClock;
   LSystem: TQ3SoundSystem;
+  LSndfile: ISndfile;
+  LFiles: IQ3SoundFileSource;
+  LSound: TQ3ClientSound;
 begin
   LCVars := AServer.Parts.ClientConsole.CVars;
   TQ3ClientSound.RegisterVariables(LCVars);
@@ -233,11 +248,15 @@ begin
     Exit;
   end;
   LClock := TQ3ClientSoundClock.Create(AServer.Parts.Clock);
-  LSystem := TQ3SoundSystemFactory.CreateSoundSystem(LDevice, LClock, TSoundFactory.CreateEngine,
-    TQ3PakSoundFiles.Create(AServer.Parts.Files));
+  LSndfile := TSoundFactory.CreateEngine;
+  LFiles := TQ3PakSoundFiles.Create(AServer.Parts.Files);
+  LSystem := TQ3SoundSystemFactory.CreateSoundSystem(LDevice, LClock, LSndfile, LFiles);
   // the client sound owns the system from here
-  AServer.Parts.Sound := TQ3ClientSound.Create(LSystem, LDevice, LClock, LCVars,
-    TQ3SoundSystemAdapter.Create(LSystem));
+  LSound := TQ3ClientSound.Create(LSystem, LDevice, LClock, LCVars, TQ3SoundSystemAdapter.Create(LSystem));
+  AServer.Parts.Sound := LSound;
+  LSystem.UseBackgroundMusic(TQ3BackgroundTrack.Create(LSystem.State, LSystem.Raw, LSndfile, LFiles,
+    MusicWarningOf(APrint)));
+  LSound.RegisterCommands(AServer.Parts.ClientConsole.Commands, AServer.Parts.ClientConsole.Arguments, APrint);
   APrint.Print(AnsiString(Format(SSoundOpened, [Q3_SOUND_SPEED]) + #10));
 end;
 

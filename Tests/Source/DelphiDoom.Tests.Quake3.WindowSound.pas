@@ -32,6 +32,7 @@ type
     procedure CreateServer(const AArguments: array of string; const ASound: IGameHostPcmOutput);
     procedure WriteWave(const AName: string; AValue: SmallInt; ACount: Integer);
     function PlayedPeak: Integer;
+    function OutputPeak: Integer;
   public
     [Setup]
     procedure Setup;
@@ -55,6 +56,10 @@ type
     procedure LaDistruzioneDelServerDovrebbeChiudereLUscita;
     [Test]
     procedure LeVariabiliDelSuonoNonDovrebberoFarScrivereQ3Config;
+    [Test]
+    procedure LaMusicaDiCgameDovrebbeArrivareAllUscitaEFermarsi;
+    [Test]
+    procedure IlComandoMusicDovrebbeAvviareLaMusica;
   end;
 
 implementation
@@ -159,13 +164,18 @@ end;
 
 // registers the sound as cgame does, starts it, mixes a frame and gives the loudest sample the output gets
 function TTestQ3WindowSound.PlayedPeak: Integer;
-var
-  LSample: SmallInt;
 begin
   WriteWave(SOUND_NAME, 10000, 4000);
   CreateServer(['-cgame', '-glwindow', '+set', 's_volume', '0.8'], FOutput);
   FServer.Parts.Sound.Host.StartLocalSound(FServer.Parts.Sound.Host.RegisterSound(SOUND_NAME, False), 1);
   FServer.Parts.Sound.Update;
+  Result := OutputPeak;
+end;
+
+function TTestQ3WindowSound.OutputPeak: Integer;
+var
+  LSample: SmallInt;
+begin
   Result := 0;
   for LSample in FOutput.Pull(8192) do
     if Abs(LSample) > Result then
@@ -244,6 +254,35 @@ begin
   CreateServer(['-cgame', '-glwindow', '-frames', '2'], FOutput);
   FServer.Run;
   Assert.IsFalse(TFile.Exists(TPath.Combine(FFolder, 'home\baseoa\q3config.cfg')));
+end;
+
+procedure TTestQ3WindowSound.LaMusicaDiCgameDovrebbeArrivareAllUscitaEFermarsi;
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FFolder, 'baseoa\music'));
+  WriteWave('music/test.wav', 10000, 40000);
+  CreateServer(['-cgame', '-glwindow', '+set', 's_musicvolume', '0.25'], FOutput);
+  FServer.Parts.Sound.Host.StartBackgroundTrack('music/test', '');
+  FServer.Parts.Sound.Update;
+  // 10000 * 64 (s_musicvolume 0.25, smoothed to 0.25) >> 8; a mono file on both sides
+  Assert.AreEqual<Integer>(2500, OutputPeak);
+  FServer.Parts.Sound.Host.StopBackgroundTrack;
+  // what was mixed before the stop is still in the buffer of the device: it is read away first
+  FServer.Parts.Sound.Update;
+  OutputPeak;
+  FServer.Parts.Sound.Update;
+  Assert.AreEqual<Integer>(0, OutputPeak);
+end;
+
+procedure TTestQ3WindowSound.IlComandoMusicDovrebbeAvviareLaMusica;
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FFolder, 'baseoa\music'));
+  WriteWave('music/test.wav', 10000, 40000);
+  CreateServer(['-cgame', '-glwindow', '+set', 's_musicvolume', '0.25'], FOutput);
+  FServer.Parts.ClientConsole.Commands.ExecuteString('music music/test');
+  FServer.Parts.Sound.Update;
+  Assert.AreEqual<Integer>(2500, OutputPeak);
+  FServer.Parts.ClientConsole.Commands.ExecuteString('music');
+  Assert.IsTrue(FLog.ToString.Contains('music <musicfile> [loopfile]'), FLog.ToString);
 end;
 
 initialization
