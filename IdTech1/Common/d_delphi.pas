@@ -1472,6 +1472,9 @@ type
   ///   same unit, no virtual call and no interface. The old names stay in the interface as one line delegates
   /// </summary>
   TDelphiRoutines = class sealed
+  strict private
+    /// <summary>The mask itself, or "*.*" when it is empty.</summary>
+    class function fmask(const AMask: string): string; static;
   public
     /// <summary>Formats AArgs with AFmt into AText.</summary>
     class procedure sprintf(var AText: string; const AFmt: string; const AArgs: array of const); static;
@@ -5934,7 +5937,7 @@ end;
 // fmask
 //
 //==============================================================================
-function fmask(const AMask: string): string;
+class function TDelphiRoutines.fmask(const AMask: string): string;
 begin
   result := AMask;
   if result = '' then
