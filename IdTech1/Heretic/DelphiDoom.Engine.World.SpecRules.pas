@@ -1038,7 +1038,7 @@ begin
     end;
   end;
 
-  curripple := @r_defripple[TTickState.LevelTime and 31];
+  TRendererRipple.curripple := @TRendererRipple.r_defripple[TTickState.LevelTime and 31];
 
   // ANIMATE LINE SPECIALS
   for i := 0 to numlinespecials - 1 do

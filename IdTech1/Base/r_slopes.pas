@@ -223,7 +223,7 @@ begin
 
   count := ds_x2 - ds_x1;
 
-  rpl := ds_ripple;
+  rpl := TRendererRipple.ds_ripple;
 
   {$DEFINE RIPPLE}
   {$I R_DrawSlopeMedium.inc}
@@ -960,13 +960,13 @@ begin
   if pl.renderflags and SRF_RIPPLE <> 0 then
   begin
     slopefunc := rippleslopefunc;
-    ds_ripple := curripple;
+    TRendererRipple.ds_ripple := TRendererRipple.curripple;
     spanfuncMT := rippleslopefuncMT;
   end
   else
   begin
     slopefunc := baseslopefunc;
-    ds_ripple := nil;
+    TRendererRipple.ds_ripple := nil;
     spanfuncMT := baseslopefuncMT;
   end;
 

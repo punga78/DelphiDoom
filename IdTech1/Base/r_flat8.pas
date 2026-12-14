@@ -197,7 +197,7 @@ begin
   LFlat.ds_yfrac := ds_yfrac;
   LFlat.ds_xstep := ds_xstep;
   LFlat.ds_ystep := ds_ystep;
-  LFlat.ds_ripple := ds_ripple;
+  LFlat.ds_ripple := TRendererRipple.ds_ripple;
   LFlat.ds_scale := ds_scale;
   LFlat.ds_size := ds_size;
   LFlat.func := spanfuncMT;
@@ -959,9 +959,9 @@ begin
     end;
   end;
 
-  if ds_ripple <> nil then
+  if TRendererRipple.ds_ripple <> nil then
   begin
-    LRpl := ds_ripple;
+    LRpl := TRendererRipple.ds_ripple;
 
     case LDs_size of
     FS64x64:

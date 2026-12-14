@@ -250,9 +250,9 @@ begin
     end;
   end;
 
-  if ds_ripple <> nil then
+  if TRendererRipple.ds_ripple <> nil then
   begin
-    rpl := ds_ripple;
+    rpl := TRendererRipple.ds_ripple;
 
     case ds_size of
     FS64x64:
@@ -411,7 +411,7 @@ begin
   if count < 0 then
     exit;
 
-  rpl := ds_ripple;
+  rpl := TRendererRipple.ds_ripple;
   {$DEFINE RIPPLE}
   {$I R_DrawSpanMedium.inc}
 end;

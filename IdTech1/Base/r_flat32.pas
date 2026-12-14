@@ -193,7 +193,7 @@ begin
   LFlat.ds_yfrac := ds_yfrac;
   LFlat.ds_xstep := ds_xstep;
   LFlat.ds_ystep := ds_ystep;
-  LFlat.ds_ripple := ds_ripple;
+  LFlat.ds_ripple := TRendererRipple.ds_ripple;
   LFlat.ds_scale := ds_scale;
   LFlat.ds_size := ds_size;
   LFlat.ds_fog := ds_fog;  // JVAL: Mars fog sectors

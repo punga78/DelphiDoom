@@ -39,17 +39,17 @@ uses
 type
   ripple_t = array[0..31, 0..127] of integer;
 
-var
-  r_defripple: ripple_t;
-  ds_ripple: PIntegerArray = nil;
-  curripple: PIntegerArray = nil;
-
 type
   /// <summary>
   ///   The routines of this unit as static methods with the text and the names of the old free routines (issue #247,
   ///   wave 12): same unit, no virtual call and no interface, so the compiler produces the code it produced before
   /// </summary>
   TRendererRipple = class sealed
+  public
+    class var
+      r_defripple: ripple_t;
+      ds_ripple: PIntegerArray;
+      curripple: PIntegerArray;
   public
     //==============================================================================
     //
@@ -58,7 +58,6 @@ type
     //==============================================================================
     class procedure R_InitRippleEffects; static;
   end;
-
 
 implementation
 
@@ -90,7 +89,7 @@ begin
   for i := 0 to 127 do
     for tic := 0 to 31 do
     begin
-      r_defripple[tic, i] := LongWord(round(factor * sin(2 * pi * (i / 128 + tic / 32))));
+      TRendererRipple.r_defripple[tic, i] := LongWord(round(factor * sin(2 * pi * (i / 128 + tic / 32))));
     end;
 end;
 

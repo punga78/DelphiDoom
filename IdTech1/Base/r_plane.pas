@@ -1785,13 +1785,13 @@ begin
   if pl.renderflags and SRF_RIPPLE <> 0 then
   begin
     spanfunc := ripplespanfunc;
-    ds_ripple := curripple;
+    TRendererRipple.ds_ripple := TRendererRipple.curripple;
     spanfuncMT := ripplespanfuncMT;
   end
   else
   begin
     spanfunc := basespanfunc;
-    ds_ripple := nil;
+    TRendererRipple.ds_ripple := nil;
     spanfuncMT := basespanfuncMT;
   end;
 

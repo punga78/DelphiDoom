@@ -89,7 +89,7 @@ begin
   if count < 0 then
     exit;
 
-  rpl := ds_ripple;
+  rpl := TRendererRipple.ds_ripple;
   lfactor := ds_lightlevel;
   if lfactor >= 0 then // Use hi detail lightlevel
   begin

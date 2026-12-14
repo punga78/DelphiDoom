@@ -363,7 +363,7 @@ class procedure TGlTextureRoutines.gld_RippleTransform(const ABuffer: pointer; c
 begin
   if ARipple < 0 then
     exit;
-  TGlTextureRipple.Transform(ABuffer, AW, AH, ABytepp, PGlRippleRow(@r_defripple[ARipple]));
+  TGlTextureRipple.Transform(ABuffer, AW, AH, ABytepp, PGlRippleRow(@TRendererRipple.r_defripple[ARipple]));
 end;
 
 //==============================================================================
