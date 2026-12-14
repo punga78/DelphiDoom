@@ -258,3 +258,15 @@ Provati uno per uno in `Doom32` (aggiunti alle `uses` del `.dpr` e poi tolti): `
 Dove le firme delle routine solo-implementazione usano tipi che non sono nelle `uses` di interfaccia (`p_bridge`, `p_scroll`, `w_sprite`, `p_easyslope`) c'e' una seconda classe `T*Local` nell'implementazione.
 
 **Verifica** (Win32 Release, nessun programma eseguito): `Prova-Costo` su `Doom32` e `Heretic32` fra la base `b6f5943ca` e il ramo dopo lo stile: tre dimensioni diverse in `Doom32` e due in `Heretic32`, che sono dati spostati dopo una routine (`w_sprite`, `r_camera`) e `TActorDefFlagReader.TryAdd` +4 (gia' vista nella sonda del par. 4.2); ordine di inizializzazione invariato; nessun avviso nuovo.
+
+## 9. Esito di F09 (`d_delphi`)
+
+**Portate**: i 107 nomi delle routine libere di `IdTech1\Common\d_delphi.pas` sono metodi statici di `TDelphiRoutines` (classe `sealed`, stessa unit, parametri `A*` e locali `L*`, documentati; l'`asm` e' rimasto nei metodi, per la misura del par. 4.1). `BufferUtf16ToAnsi` e' un metodo privato di `TDStrings`. I nomi storici restano tutti nell'interfaccia come deleghe di una riga (facciata).
+
+**Deleghe `inline`: scartate.** Su `Doom32` Win32 cambiano il codice dei chiamanti (dimensione diversa: 434 routine con tutte `inline`, 253 con le sole calde; 217 con i soli shift, 33 con le sole copie di memoria), e le routine con array aperto non possono essere `inline` (E2439). Senza `inline` i chiamanti non cambiano di un byte di dimensione.
+
+**Calde qualificate**: shift, `memcpy`/`memmove`/`memset*`, `ZeroMemory`, `FillDWord`, `pDiff`, `incp`, `IsIntegerInRange`, `GetIntegerInRange`, `ibetween`, `MinI`, `MaxI` e `intval` sono chiamate come `TDelphiRoutines.X` in `IdTech1` fuori da `OpenGl` (187 file, 1162 chiamate). `OpenGl` (F06 in parallelo), `Framework` e `Tests` usano il nome storico: una chiamata in piu' per chiamata, mai nei cicli dei renderer software.
+
+**Per chi chiude (ondata 7)**: le deleghe con al piu' 5 file chiamanti si possono togliere; le altre restano (`printf`, `itoa`, `strupper`, `memfree`...). La delega di una routine con array aperto (`sprintf`, `sfmt`, `printf`, `fprintf`) costa una chiamata in piu', come le altre.
+
+**Verifica** (Win32 Release, base `da498a63d`, nessun programma eseguito): `Prova-Costo` su `Doom32`, `Heretic32`, `Hexen32` nessuna routine di dimensione diversa dopo la qualifica (dopo lo stile la sola `TActorDefFlagReader.TryAdd` +4, gia' vista); confronto delle destinazioni di tutte le `call`/`jmp` rel32 per nome di routine: ogni chiamata va alla stessa routine di prima (le poche differenze sono byte di dati dentro i corpi di `r_wall32`, non chiamate). **Stile**: `d_delphi` ha solo `S16` (l'`asm` conservato) e righe lunghe; i chiamanti qualificati conservano le violazioni che avevano.
