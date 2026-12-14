@@ -21,6 +21,8 @@ type
   ///   to the log, as the old compiler did to the console
   /// </summary>
   TAcsCompiler = class(TInterfacedObject, IAcsCompiler)
+  strict private
+    class function OneOrMany(ACount: Integer; const AIfOne, AIfMany: string): string; static;
   private
     FProvider: IAcsSourceProvider;
     FLog: ILog;
@@ -44,7 +46,7 @@ const
     'Copyright (c) 1995 Raven Software, Corp.'#13#10;
   SByteOrder = 'Host byte order: LITTLE endian'#13#10;
 
-function OneOrMany(ACount: Integer; const AIfOne, AIfMany: string): string;
+class function TAcsCompiler.OneOrMany(ACount: Integer; const AIfOne, AIfMany: string): string;
 begin
   if ACount = 1 then
     Result := AIfOne

@@ -62,6 +62,10 @@ type
   ///   original ones). The statement for is not implemented by the original compiler
   /// </summary>
   TAcsParser = class
+  strict private
+    class function ShiftLeft(AValue, ACount: Integer): Integer; static;
+    class function ShiftRight(AValue, ACount: Integer): Integer; static;
+    class function IntVal(AValue: Boolean): Integer; static;
   private
     FDiagnostics: TAcsDiagnostics;
     FSymbols: TAcsSymbolTable;
@@ -240,19 +244,19 @@ const
 
 // the count of a shift is taken modulo 32, and a shift to the right keeps the sign: like the
 // commands that the interpreter runs
-function ShiftLeft(AValue, ACount: Integer): Integer;
+class function TAcsParser.ShiftLeft(AValue, ACount: Integer): Integer;
 begin
   Result := AValue shl (ACount and 31);
 end;
 
-function ShiftRight(AValue, ACount: Integer): Integer;
+class function TAcsParser.ShiftRight(AValue, ACount: Integer): Integer;
 begin
   if AValue >= 0 then
     Result := AValue shr (ACount and 31)
   else
     Result := not ((not AValue) shr (ACount and 31));
 end;
-function IntVal(AValue: Boolean): Integer;
+class function TAcsParser.IntVal(AValue: Boolean): Integer;
 begin
   if AValue then
     Result := 1
