@@ -309,22 +309,22 @@ begin
   proclist.Add('function Ceil(const X: Extended): Integer;', @TModelScriptFunctionRoutines.MDLS_Ceil);
   proclist.Add('function Floor(const X: Extended): Integer;', @TModelScriptFunctionRoutines.MDLS_Floor);
   //--- model drawing functions (OpenGL wrapper)
-  proclist.Add('procedure glBegin(const mode: GLenum);', @MDLS_glBegin);
-  proclist.Add('procedure glEnd;', @MDLS_glEnd);
-  proclist.Add('procedure glTexCoord2f(const s, t: GLfloat);', @MDLS_glTexCoord2f);
-  proclist.Add('procedure glVertex3f(const x, y, z: GLfloat);', @MDLS_glVertex3f);
-  proclist.Add('procedure glColor3f(const r, g, b: GLfloat);', @MDLS_glColor3f);
-  proclist.Add('procedure glColor4f(const r, g, b, a: GLfloat);', @MDLS_glColor4f);
-  proclist.Add('procedure glNormal3f(const nx, ny, nz: GLfloat);', @MDLS_glNormal3f);
-  proclist.Add('procedure glMatrixMode(const mode: LongWord);', @MDLS_glMatrixMode);
-  proclist.Add('procedure glPushMatrix;', @MDLS_glPushMatrix);
-  proclist.Add('procedure glPopMatrix;', @MDLS_glPopMatrix);
-  proclist.Add('procedure glTranslatef(const x, y, z: GLfloat);', @MDLS_glTranslatef);
-  proclist.Add('procedure glRotatef(const a, x, y, z: GLfloat);', @MDLS_glRotatef);
-  proclist.Add('procedure glLoadIdentity;', @MDLS_glLoadIdentity);
-  proclist.Add('procedure glScalef(const x, y, z: GLfloat);', @MDLS_glScalef);
-  proclist.Add('procedure SetFrame(const frm: integer);', @MDLS_SetFrame);
-  proclist.Add('procedure CallFrame(const frm: integer);', @MDLS_CallFrame);
+  proclist.Add('procedure glBegin(const mode: GLenum);', @TModelScriptModelRoutines.MDLS_glBegin);
+  proclist.Add('procedure glEnd;', @TModelScriptModelRoutines.MDLS_glEnd);
+  proclist.Add('procedure glTexCoord2f(const s, t: GLfloat);', @TModelScriptModelRoutines.MDLS_glTexCoord2f);
+  proclist.Add('procedure glVertex3f(const x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glVertex3f);
+  proclist.Add('procedure glColor3f(const r, g, b: GLfloat);', @TModelScriptModelRoutines.MDLS_glColor3f);
+  proclist.Add('procedure glColor4f(const r, g, b, a: GLfloat);', @TModelScriptModelRoutines.MDLS_glColor4f);
+  proclist.Add('procedure glNormal3f(const nx, ny, nz: GLfloat);', @TModelScriptModelRoutines.MDLS_glNormal3f);
+  proclist.Add('procedure glMatrixMode(const mode: LongWord);', @TModelScriptModelRoutines.MDLS_glMatrixMode);
+  proclist.Add('procedure glPushMatrix;', @TModelScriptModelRoutines.MDLS_glPushMatrix);
+  proclist.Add('procedure glPopMatrix;', @TModelScriptModelRoutines.MDLS_glPopMatrix);
+  proclist.Add('procedure glTranslatef(const x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glTranslatef);
+  proclist.Add('procedure glRotatef(const a, x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glRotatef);
+  proclist.Add('procedure glLoadIdentity;', @TModelScriptModelRoutines.MDLS_glLoadIdentity);
+  proclist.Add('procedure glScalef(const x, y, z: GLfloat);', @TModelScriptModelRoutines.MDLS_glScalef);
+  proclist.Add('procedure SetFrame(const frm: integer);', @TModelScriptModelRoutines.MDLS_SetFrame);
+  proclist.Add('procedure CallFrame(const frm: integer);', @TModelScriptModelRoutines.MDLS_CallFrame);
 end;
 
 //==============================================================================
