@@ -150,7 +150,9 @@ uses
   tables,
   v_video,
   p_tick,
+{$IFNDEF CPUX86}
   DelphiDoom.MathCore.FixedMath,
+{$ENDIF}
   z_zone;
 
 var
@@ -233,7 +235,11 @@ type
     class procedure R_SortDlights; static;
     class procedure calc_precalc32op1; static;
     class function R_FastZBufferAt(const x, y: integer; const pfdb: Pfastzbuf_t): Pzbufferitem_t; static;
+{$IFNDEF CPUX86}
     class function ASM_CalcFactor(const a, b: LongWord): LongWord; static;
+{$ELSE}
+    class function ASM_CalcFactor(const a, b: LongWord): LongWord; static;
+{$ENDIF}
     class procedure R_DrawColumnLightmap8(const parms: Plightparams_t); static;
     class procedure R_DrawColumnLightmap8FF(const parms: Plightparams_t); static;
     class procedure R_DrawColumnLightmap8Masked(const parms: Plightparams_t); static;
@@ -694,10 +700,36 @@ end;
 //  Calculate  FRACUNIT - FixedDivLW(a, b)
 //
 //==============================================================================
+{$IFNDEF CPUX86}
 class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: LongWord): LongWord;
 begin
   result := TFixedMath.OneMinusDivideUnsigned(a, b);
 end;
+{$ELSE}
+class function TRendererSoftLightsLocal.ASM_CalcFactor(const a, b: LongWord): LongWord; assembler;
+asm
+  push ebx
+  mov ebx, eax
+  shr ebx, $0e
+  cmp edx, ebx
+  jbe @@retmax
+  mov ebx, edx
+  cmp ebx, 0
+  jne @@loop1
+@@retmax:
+  mov eax, MAXINT
+  jmp @@exit
+@@loop1:
+  mov edx, eax
+  sal eax, 16
+  sar edx, 16
+  idiv ebx
+@@exit:
+  sub eax, FRACUNIT
+  neg eax
+  pop ebx
+end;
+{$ENDIF}
 
 //==============================================================================
 //
